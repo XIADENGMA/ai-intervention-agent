@@ -42,6 +42,15 @@ MCP 服务器配置与工具函数 — 配置数据类、常量、输入验证�
 
 验证清理输入：截断过长内容，过滤非法选项，并解析每项的"默认选中"状态。
 
+### `clean_predefined_options(predefined_options: list | None) -> tuple[list[str], list[bool]]`
+
+清理选项：任务显示的标签，以及同一位置上 AI 是否推荐它。
+
+``interactive_feedback``（经 ``validate_input_with_defaults``）和 ``POST /api/tasks``
+共用这一份规则（R930），同样的选项从哪个入口进来都得到同样的任务：标签去掉首尾空白，
+空白标签连同它的推荐一起丢掉，超过 ``MAX_OPTION_LENGTH`` 的标签截到这个长度并加
+``OPTION_TRUNCATION_MARK``。
+
 ### `validate_input(prompt: str, predefined_options: list | None = None) -> tuple[str, list[str]]`
 
 验证清理输入：截断过长内容，过滤非法选项（向后兼容签名）。

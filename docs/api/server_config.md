@@ -24,6 +24,8 @@
 
 ### `validate_input_with_defaults(prompt: str, predefined_options: list | None = None) -> tuple[str, list[str], list[bool]]`
 
+### `clean_predefined_options(predefined_options: list | None) -> tuple[list[str], list[bool]]`
+
 ### `validate_input(prompt: str, predefined_options: list | None = None) -> tuple[str, list[str]]`
 
 ### `_task_id_prefix() -> str`

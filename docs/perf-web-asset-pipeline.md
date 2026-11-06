@@ -240,7 +240,13 @@ What R21.2 deliberately does NOT do:
 3. **Does NOT implement an offline page fallback** — AIIA is
    LAN/loopback only; if the user is offline, the MCP server is also
    offline, the AI agent can't even invoke `interactive_feedback`,
-   nothing to fall back to;
+   nothing to fall back to. *(No longer true: feature-mining cycle 9
+   added one. The Web UI starts with the first `interactive_feedback`
+   call and stops with the MCP server, so the page is often opened, or
+   left open, while the server is down. A navigation that cannot reach the
+   server now gets `/offline.html`, which the worker caches when it
+   installs (`aiia-offline-v3` since R926); that page probes the server
+   every 5 s and reloads the Web UI when it answers.)*
 4. **Does NOT cache non-whitelisted static paths** — R459 only applies
    stale-while-revalidate to the explicit static asset allowlist; dynamic
    endpoints, HTML, and SSE keep their network semantics;

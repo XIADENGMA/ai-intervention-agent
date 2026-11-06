@@ -156,6 +156,100 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   the R715, R689 and R574 modules that put options into list entries now give their tasks the
   shape of the real list and remember the options through the page's own function; the fake
   options container of the R452 and R612 switch tests gets a class list.
+- A task created with `POST /api/tasks` gets its options cleaned exactly as `interactive_feedback`
+  cleans them (R930). CR#10 F-3 requires the two entry points to turn the same options into the
+  same task, but its test only ran the MCP side, and the HTTP side was separate code that differed
+  twice. It dropped blank labels while it cut or padded the recommendations by their old positions,
+  so every recommendation after a blank label moved one option up: `[" ", "Run the tests", "Roll
+  back"]` with `[true, false, true]` was stored as `["Run the tests", "Roll back"]` with `[true,
+  false]`, recommending the wrong option. And it kept a label longer than 10 000 characters whole,
+  where the MCP side cuts it there and adds `...`: ticked, such a label was thrown away by
+  `/api/submit` as longer than anything the server stores (the R858 case), and the task was
+  answered without it. MCP callers were not affected (their options arrive cleaned). Now both
+  paths use `clean_predefined_options`: a blank label goes together with its recommendation, an
+  overlong label is cut with the mark, and everything else is as before (labels trimmed,
+  recommendations as booleans, `true`/`"yes"`/`1` and the other spellings, a missing one read as
+  false, no recommendations stored when none were sent, a non-string option still refused with
+  `400`). The route's API description says so instead of "the same length is required", which it
+  never enforced. A new module of 15 tests posts real requests and compares the stored task with
+  the MCP side: 8 fail on the old code, 7 are controls; 5 one-point mutants are all caught.
+- A task you click on the page stays the active one; a task list that was already on its way no
+  longer takes the switch back (R931). `switchTask` makes the clicked task active at once and tells
+  the server with `POST /activate`; for 200 ms (`isManualSwitching`) the page reads no task list,
+  so that a list from before the activation cannot undo the switch. The lock only stopped reads
+  that started during those 200 ms. A list asked for just before the click (every stream event
+  asks for one, and loading the page asks twice) came back after it, still naming the previous
+  task, and the page made that task active again; the new task's details then arrived for a task
+  that was no longer active and were dropped. The event the server sends for the activation was
+  refused during the lock and never read again, so the page stayed on the previous task, with the
+  new task's prompt, until the next event or the 30 s safety poll. And the lock ended after 200 ms
+  however long the activation took: on a slow network a list read after that still named the
+  previous task. Now every switch is counted and a list that comes back after a switch, or while a
+  switch is in progress, is not applied: it is read again once the switch has settled (as a stream
+  read when it came from the stream, so a page in the background reads it too), or at once when the
+  switch settled while it was on its way. A switch settles when the server has answered its
+  activation (accepted or refused) and 200 ms have passed, only the latest switch can settle the
+  lock, and after 15 s it opens whatever happened (the activation request gives up after 10 s), so
+  something that throws during a switch can no longer leave the page without task lists for good.
+  In a real Chromium, with the activation slowed to 400 ms and a list asked for in the same moment
+  as the click: the old page was back on the previous task 250 ms later (its tab and options, under
+  the clicked task's prompt) and returned to the clicked task only after the activation's event;
+  the new page stays on the clicked task throughout. A new module of 13 tests: 9 fail on the old
+  code, 4 are controls; 9 one-point mutants are all caught.
+- The same in the VS Code panel: a task you click there stays the active one (R932). The panel's
+  polls take the server's word for the active task (`pollAllData` sets the task the list marks
+  `active`, `pollConfig` sets and draws the task of `/api/config`), so until the server had handled
+  the activation, any poll (one asked for before the click, or one that came along) took the
+  switch back and drew the previous task again. The refresh the panel asks for once the
+  activation succeeds was skipped when that poll had not finished yet (`pollingInFlight`), and then
+  the panel stayed on the previous task until the next poll, 30 s while the stream is connected.
+  And when two switches came quickly, the first one's failed activation took the active task back
+  to the one before it, undoing the second switch. Now the panel counts its switches and remembers
+  the one whose activation the server has not answered yet: a poll that started before a switch,
+  or runs while one is unanswered, keeps the panel's choice (tabs and the task list are still
+  updated) and does not draw the configuration it got, and asks for a fresh poll once the switch
+  is answered (while it is unanswered, the switch asks itself when the answer comes). A failed
+  activation goes back to the previous task only when no later switch has been made, and asks for
+  a fresh poll too. Verified by running the panel's real `pollAllData`, `pollConfig` and
+  `switchToTask` with a fake `fetch` and clock (no browser harness exists for the panel): a new
+  module of 12 tests, 11 fail on the old panel and 1 is a control (with nothing pending, the panel
+  still follows the server, also to a task another client activated); 10 one-point mutants are
+  all caught. The two R452 poll harnesses declare the panel's new switch state.
+- A page the offline page reloads no longer announces again the tasks it showed before the outage
+  (R933). Since R926 the reloaded page takes the open tasks of its first list for new ones, but a
+  reload drops everything the page knew: after a network blip the server had not restarted and
+  every task was announced again, and a restarted Web UI brings back the tasks it had (R825),
+  which the user had already seen. The extension host does not do this (it remembers the tasks it
+  knew, R925), nor does the panel once it has had a list. Now the page writes the ids of every
+  task list it shows to `sessionStorage` (`aiia:seen-task-ids`, kept by the tab across the
+  reload), and the first list of a recovered page announces only the open tasks that are not in
+  it. Without that record (a new tab, storage that cannot be read, a damaged value) every open
+  task is announced as before, and without the recovery mark the record changes nothing. In a real
+  Chromium, a tab that showed tasks A and B lost the server, showed the offline page, and came back
+  after a restart that restored A and B and added C: the old page notified "3 new requests", the
+  new one notified C alone, with C's words. A new module of 10 tests: 5 fail on the old code, 5
+  are controls; 5 one-point mutants are all caught. The architecture guides say so.
+- The VS Code panel counts a first task list that does not answer in time as the server being down,
+  as the extension host does (R934). Since R926 a panel that failed to reach the server before its
+  first list announces the open tasks of that list, but only a refused connection counted: a read
+  that timed out was aborted by the poll's own timer and left as if nothing had happened, while the
+  host takes a list that did not answer in time for an outage (R925). Now an abort while the poll
+  is still the current one (its own timeout: a newer poll or `stopPolling` would have moved the run
+  on) marks the outage when no list has been read yet; a superseded poll and a timeout after the
+  list was read do not. Running the panel's real `pollAllData` with a fake `fetch` that honours
+  the abort signal: a new module of 5 tests, 2 fail on the old panel, 3 are controls (a poll cut
+  short by `stopPolling`, a configuration timeout after the list, a refused connection); 3
+  one-point mutants are all caught.
+- A question nobody answered in time and a task the queue refuses are no longer logged as errors
+  (R935, user decision). The MCP server logged `ERROR 任务超时` whenever the wait ended without an
+  answer, which is what happens every time the user steps away (the agent gets the resubmit prompt
+  and asks again), and MCP clients show a server's errors as failures (Cursor's MCP output in red).
+  The Web UI logged `ERROR 添加任务失败` for the `409` of `POST /api/tasks` (queue full or task id
+  taken), a conflict for the caller that `task_queue` already logs as a warning with the reason.
+  Now the timeout is logged at INFO ("no answer within the wait, returning the resubmit prompt")
+  and the refusal at WARNING; real failures (the Web UI cannot be reached, bad parameters, a
+  failed start) stay errors. A new module of 2 tests replaces each module's logger and checks the
+  level it is called at; both fail on the old code with the old ERROR lines.
 
 ## [1.9.1] - 2026-10-28
 

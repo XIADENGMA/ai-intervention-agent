@@ -1192,7 +1192,12 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
                 if extension is None or extension <= 0:
                     timed_out = True
                     elapsed = time.monotonic() - start_time_monotonic
-                    logger.error(f"任务超时: {task_id}, 等待 {elapsed:.1f}s")
+                    # R935：没人在等待时间内回答是常态（人走开了），AI 收到 resubmit_prompt 后再问，
+                    # 不是故障，不记 ERROR。
+                    logger.info(
+                        f"任务在等待时间内没有得到回答，返回重新调用的提示: {task_id}, "
+                        f"等待 {elapsed:.1f}s"
+                    )
                     break
                 remaining_wait = extension
                 logger.info(

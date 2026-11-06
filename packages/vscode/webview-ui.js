@@ -1505,6 +1505,11 @@
   let pollSuggestedDelayMs = null
   let pollAbortController = null
   let pollingInFlight = false
+  // R932: counts the task switches made in the panel, and names the one whose activation the server
+  // has not answered yet (0 when none). A poll that started before a switch, or runs while one is
+  // unanswered, still names the previous task as the server's active one.
+  let panelSwitchSeq = 0
+  let panelSwitchUnanswered = 0
   let pollingVisibilityHandlerInstalled = false
 
   let pollingEnabled = false
@@ -2661,6 +2666,15 @@
     const runId = pollingRunId
     activePollingRunId = runId
     const isCurrentPollRun = () => activePollingRunId === runId
+    // R932: a switch made after this poll started, or one the server has not answered yet, wins
+    // over what this poll says the active task is; the poll is made again once the switch is answered.
+    const switchSeqAtStart = panelSwitchSeq
+    let heldBySwitch = false
+    const switchOutranksThisPoll = () => {
+      if (panelSwitchUnanswered === 0 && panelSwitchSeq === switchSeqAtStart) return false
+      heldBySwitch = true
+      return true
+    }
     let tasksTimeoutId = null
     let configTimeoutId = null
     let tasksAbortController = null
@@ -2762,6 +2776,7 @@
         allTasks = tasksData.tasks
         renderTaskTabs()
 
+        if (switchOutranksThisPoll()) return true
         const activeTask = allTasks.find(t => t && t.status === 'active')
         if (activeTask && activeTask.task_id) {
           activeTaskId = activeTask.task_id
@@ -2805,7 +2820,7 @@
             }
           }, POLL_CONFIG_TIMEOUT_MS)
         }
-        const okConfig = await pollConfig(fetchOptions)
+        const okConfig = await pollConfig(fetchOptions, switchOutranksThisPoll)
         if (configTimeoutId) {
           clearTimeout(configTimeoutId)
           configTimeoutId = null
@@ -2846,6 +2861,11 @@
       return true
     } catch (error) {
       if (error && (error.name === 'AbortError' || error.code === 20)) {
+        // R934: still this run, so its own timeout aborted it (a newer poll or stopPolling would
+        // have moved the run on): the server did not answer, as the extension host counts it (R925).
+        if (isCurrentPollRun() && !hasInitializedTaskIdTracking) {
+          serverUnreachableBeforeTracking = true
+        }
         return false
       }
       if (!isCurrentPollRun()) {
@@ -2866,6 +2886,10 @@
       }
       if (pollAbortController === tasksAbortController || pollAbortController === configAbortController) {
         pollAbortController = null
+      }
+      // While the switch is still unanswered, its answer asks for the poll (switchToTask).
+      if (heldBySwitch && panelSwitchUnanswered === 0) {
+        setTimeout(() => requestImmediateRefresh(), 0)
       }
     }
   }
@@ -3437,6 +3461,7 @@
       return
     }
 
+    let switchSeq = 0
     try {
 
       const prevTaskId = activeTaskId || (currentConfig && currentConfig.task_id)
@@ -3447,6 +3472,8 @@
       log('Switching to task: ' + taskId)
 
       activeTaskId = taskId
+      switchSeq = ++panelSwitchSeq
+      panelSwitchUnanswered = switchSeq
       restoreLocalStateForTask(taskId)
       showToast(t('ui.task.switchedTo', { id: taskId }), {
         kind: 'info',
@@ -3516,7 +3543,8 @@
           message: t('ui.task.switchFailed', { reason: taskId })
         })
 
-        if (prevTaskId) {
+        // A later switch has already moved on; going back to this one's previous task would undo it.
+        if (prevTaskId && switchSeq === panelSwitchSeq) {
           activeTaskId = prevTaskId
           restoreLocalStateForTask(prevTaskId)
           try {
@@ -3542,6 +3570,7 @@
 
           }
         }
+        requestImmediateRefresh()
       }
     } catch (error) {
       const isAbort = !!(
@@ -3562,7 +3591,7 @@
 
       try {
         const prevTaskId = currentConfig && currentConfig.task_id ? currentConfig.task_id : null
-        if (prevTaskId) {
+        if (prevTaskId && switchSeq === panelSwitchSeq) {
           activeTaskId = prevTaskId
           restoreLocalStateForTask(prevTaskId)
           try {
@@ -3591,6 +3620,9 @@
       } catch (e) {
 
       }
+      requestImmediateRefresh()
+    } finally {
+      if (switchSeq && panelSwitchUnanswered === switchSeq) panelSwitchUnanswered = 0
     }
   }
 
@@ -3858,11 +3890,14 @@
     }
   }
 
-  async function pollConfig(fetchOptions) {
+  // isOutranked (R932): true once a task switch has overtaken this poll; what came back then is not
+  // applied.
+  async function pollConfig(fetchOptions, isOutranked) {
     const tryFallback = async reason => {
       const id = pickFallbackTaskId()
       if (!id) return false
       const fallback = await fetchTaskDetailAsConfig(id)
+      if (isOutranked && isOutranked()) return true
       if (!fallback || !fallback.has_content) return false
       try {
         if (typeof fallback.server_time === 'number') {
@@ -3921,6 +3956,7 @@
       }
 
       const config = await response.json()
+      if (isOutranked && isOutranked()) return true
 
       if (config && config.language) {
         applyServerLanguage(config.language)

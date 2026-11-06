@@ -1791,8 +1791,10 @@ async function fetchAndApplyTasks(reason) {
   }
 
   if (isManualSwitching) {
+    holdTaskListReadUntilSwitchSettles(reason);
     return false;
   }
+  const switchSeqAtRequest = manualSwitchSeq;
 
   try {
     if (
@@ -1839,6 +1841,16 @@ async function fetchAndApplyTasks(reason) {
       throw new Error(`HTTP ${response.status}`);
     }
     const data = await response.json();
+
+    if (isManualSwitching || switchSeqAtRequest !== manualSwitchSeq) {
+      if (isManualSwitching) {
+        holdTaskListReadUntilSwitchSettles(reason);
+      } else {
+        // The switch settled while this list was on its way: nothing is held, read it again now.
+        setTimeout(() => fetchAndApplyTasks(reason), 0);
+      }
+      return false;
+    }
 
     if (data.success) {
 
@@ -2072,6 +2084,23 @@ function stopTasksHealthCheck() {
 let isManualSwitching = false;
 let manualSwitchingTimer = null;
 const MANUAL_SWITCH_LOCK_MS = 200;
+// R931: the lock lasts until the server has answered the activation, but never longer than this
+// (the activation request itself gives up after 10 s).
+const MANUAL_SWITCH_LOCK_MAX_MS = 15000;
+// R931: counts manual switches. A task list asked for before a switch still names the task that was
+// active then, and applied after it would take the switch back.
+let manualSwitchSeq = 0;
+// R931: the read a switch held back or threw away, made once the switch has settled; "sse" when one
+// of them came from the stream, which a page in the background still follows.
+let taskListReadAfterSwitch = "";
+
+function holdTaskListReadUntilSwitchSettles(reason) {
+  if (reason === "sse" || reason === "sse-gap" || reason === "sse-open") {
+    taskListReadAfterSwitch = "sse";
+  } else if (!taskListReadAfterSwitch) {
+    taskListReadAfterSwitch = "switch-settled";
+  }
+}
 
 Object.defineProperty(window, "isManualSwitching", {
   get: () => isManualSwitching,
@@ -2094,6 +2123,37 @@ function _newTaskSummary(task) {
 // was listening, so they are announced instead of being taken for what the user has already seen.
 var OFFLINE_RECOVERY_MARK_KEY = "aiia:offline-recovered-at";
 var OFFLINE_RECOVERY_MARK_FRESH_MS = 60000;
+// R933: the ids of the last task list this tab showed. They outlive the reload, so a recovered
+// page announces only what it had not shown before the outage: after a network blip nothing came,
+// and a restarted Web UI brings back the tasks it had (the extension host skips them the same way).
+var SEEN_TASK_IDS_KEY = "aiia:seen-task-ids";
+
+function _readSeenTaskIds() {
+  try {
+    if (typeof sessionStorage === "undefined" || !sessionStorage) return null;
+    const raw = sessionStorage.getItem(SEEN_TASK_IDS_KEY);
+    if (!raw) return null;
+    const ids = JSON.parse(raw);
+    return Array.isArray(ids) ? new Set(ids.map(String)) : null;
+  } catch (_e) {
+    return null;
+  }
+}
+
+function _rememberSeenTaskIds(tasks) {
+  try {
+    if (typeof sessionStorage === "undefined" || !sessionStorage) return;
+    const ids = [];
+    const taskCount = Array.isArray(tasks) ? tasks.length : 0;
+    for (let index = 0; index < taskCount; index += 1) {
+      const taskId = getTaskIdString(tasks[index]);
+      if (taskId) ids.push(taskId);
+    }
+    sessionStorage.setItem(SEEN_TASK_IDS_KEY, JSON.stringify(ids));
+  } catch (_e) {
+
+  }
+}
 
 // The announcement of a recovered page's first list can come before app.js has applied the
 // user's notification settings; it waits for them, but never longer than this.
@@ -2136,10 +2196,18 @@ function updateTasksList(tasks) {
     isInitialTaskSnapshot && _consumeOfflineRecoveryMark();
 
   const addedTasks = taskDiff.addedTaskIds;
-  // On a recovered page the first list may still hold tasks answered a moment ago.
+  // On a recovered page the first list may still hold tasks answered a moment ago, and tasks this
+  // tab already showed before the outage.
+  const seenBeforeOutage = announceInitialSnapshot ? _readSeenTaskIds() : null;
   const announcedTasks = announceInitialSnapshot
-    ? taskDiff.addedTasks.filter((task) => task && task.status !== "completed")
+    ? taskDiff.addedTasks.filter(
+        (task) =>
+          task &&
+          task.status !== "completed" &&
+          !(seenBeforeOutage && seenBeforeOutage.has(getTaskIdString(task))),
+      )
     : null;
+  _rememberSeenTaskIds(tasks);
   const announcedCount = announcedTasks
     ? announcedTasks.length
     : addedTasks.length;
@@ -2743,6 +2811,32 @@ function createTaskTab(task) {
 async function switchTask(taskId) {
 
   isManualSwitching = true;
+  // R931: this switch's lock opens once the server has answered the activation and
+  // MANUAL_SWITCH_LOCK_MS have passed, or after MANUAL_SWITCH_LOCK_MAX_MS whatever happened (also
+  // when something below throws); only the latest switch opens it, and reads it held back are made
+  // then.
+  const switchSeq = ++manualSwitchSeq;
+  let activationAnswered = false;
+  let minimumPassed = false;
+  let lockOpened = false;
+  let lockCapTimer = null;
+  const openLock = (force) => {
+    if (lockOpened || switchSeq !== manualSwitchSeq) return;
+    if (!force && !(activationAnswered && minimumPassed)) return;
+    lockOpened = true;
+    clearTimeout(lockCapTimer);
+    isManualSwitching = false;
+    manualSwitchingTimer = null;
+
+    window.dispatchEvent(
+      new CustomEvent("taskSwitchComplete", { detail: { taskId } }),
+    );
+    _debugLog("Task switch lock released; polling resumed");
+    const heldRead = taskListReadAfterSwitch;
+    taskListReadAfterSwitch = "";
+    if (heldRead) fetchAndApplyTasks(heldRead);
+  };
+  lockCapTimer = setTimeout(() => openLock(true), MANUAL_SWITCH_LOCK_MAX_MS);
 
   window.dispatchEvent(
     new CustomEvent("taskSwitchStart", { detail: { taskId } }),
@@ -2796,6 +2890,10 @@ async function switchTask(taskId) {
       .catch((err) => {
         console.error("Activate task failed:", err);
         _recoverFromFailedActivate(taskId);
+      })
+      .finally(() => {
+        activationAnswered = true;
+        openLock(false);
       });
 
     loadTaskDetails(taskId).catch((err) => {
@@ -2806,19 +2904,15 @@ async function switchTask(taskId) {
     });
   } catch (error) {
     console.error("Switch task failed:", error);
+    activationAnswered = true;
   } finally {
 
     if (manualSwitchingTimer) {
       clearTimeout(manualSwitchingTimer);
     }
     manualSwitchingTimer = setTimeout(() => {
-      isManualSwitching = false;
-      manualSwitchingTimer = null;
-
-      window.dispatchEvent(
-        new CustomEvent("taskSwitchComplete", { detail: { taskId } }),
-      );
-      _debugLog("Task switch lock released; polling resumed");
+      minimumPassed = true;
+      openLock(false);
     }, MANUAL_SWITCH_LOCK_MS);
   }
 }

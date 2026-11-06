@@ -18,7 +18,10 @@ parallel-array 形态：``predefined_options: list[str]`` + 独立的
   把 ``list[dict]`` 拆成 ``(list[str], list[bool])`` → 再调
   ``POST /api/tasks``（参数 ``predefined_options`` + ``predefined_options_defaults``）；
 - HTTP 路径：调用方直接传 ``(list[str], list[bool])``，``web_ui_routes/task.py``
-  做长度对齐 + bool normalization → ``Task.predefined_options{,_defaults}``。
+  把推荐值规范成 bool、按位置配给每个选项，再交给同一个 ``clean_predefined_options``
+  （R930）→ ``Task.predefined_options{,_defaults}``。本文件只跑 MCP 一侧；真的向
+  ``POST /api/tasks`` 发请求、和 MCP 一侧逐项比较的是
+  ``test_http_task_options_match_the_mcp_path_r930.py``。
 
 ## CR#10 F-3 invariant
 

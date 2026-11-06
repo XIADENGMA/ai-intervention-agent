@@ -1494,14 +1494,17 @@ class TaskRoutesMixin:
                       type: array
                       items:
                         type: string
-                      description: 预定义选项列表
+                      description: |
+                        预定义选项列表。和 interactive_feedback 同一套清理（R930）：去掉首尾
+                        空白，空白项丢掉，超过 10000 个字符的截到 10000 个并加 "..."。
                     predefined_options_defaults:
                       type: array
                       items:
                         type: boolean
                       description: |
-                        每个预定义选项的"默认是否选中"标记（与 predefined_options 一一对应，
-                        长度必须相同；省略时等价于全部 false）。
+                        每个预定义选项的"默认是否选中"标记，按位置和 predefined_options 对应：
+                        比选项少时缺的按 false，多出的忽略；某个选项因为是空白被丢掉时，它的
+                        标记一起丢掉。省略时不保存标记，等价于全部 false。
                     auto_resubmit_timeout:
                       type: integer
                       minimum: 0
@@ -1661,7 +1664,6 @@ class TaskRoutesMixin:
                     400,
                 )
             else:
-                cleaned: list[str] = []
                 for opt in options_raw:
                     if not isinstance(opt, str):
                         return (
@@ -1673,10 +1675,6 @@ class TaskRoutesMixin:
                             ),
                             400,
                         )
-                    s = opt.strip()
-                    if s:
-                        cleaned.append(s)
-                predefined_options = cleaned
 
             predefined_options_defaults: list[bool] | None = None
             if options_defaults_raw is not None:
@@ -1703,13 +1701,29 @@ class TaskRoutesMixin:
                         )
                     else:
                         normalized_defaults.append(False)
-                if predefined_options is not None:
-                    n = len(predefined_options)
-                    if len(normalized_defaults) > n:
-                        normalized_defaults = normalized_defaults[:n]
-                    elif len(normalized_defaults) < n:
-                        normalized_defaults += [False] * (n - len(normalized_defaults))
                 predefined_options_defaults = normalized_defaults
+
+            if isinstance(options_raw, list):
+                # R930：和 interactive_feedback 同一套清理。空白选项连同它的推荐一起丢掉，
+                # 后面的推荐不再往前错位；超长选项同样截断加标记，勾上它之后还能原样提交回来。
+                from ai_intervention_agent.server_config import (
+                    clean_predefined_options,
+                )
+
+                given_defaults = predefined_options_defaults or []
+                predefined_options, cleaned_defaults = clean_predefined_options(
+                    [
+                        {
+                            "label": label,
+                            "default": given_defaults[index]
+                            if index < len(given_defaults)
+                            else False,
+                        }
+                        for index, label in enumerate(options_raw)
+                    ]
+                )
+                if predefined_options_defaults is not None:
+                    predefined_options_defaults = cleaned_defaults
 
             default_timeout = _get_default_auto_resubmit_timeout_from_config()
             timeout_explicit = "auto_resubmit_timeout" in data or "timeout" in data
@@ -1784,7 +1798,8 @@ class TaskRoutesMixin:
                     resp["placeholder_max_length"] = PLACEHOLDER_MAX_LENGTH
                 return jsonify(resp)
 
-            logger.error(f"添加任务失败: {task_id}")
+            # R935：回给调用方的 409，原因已由 task_queue 记成 WARNING；这不是 Web UI 的故障。
+            logger.warning(f"添加任务失败（任务队列已满或任务ID重复）: {task_id}")
             return (
                 jsonify({"success": False, "error": "任务队列已满或任务ID重复"}),
                 409,

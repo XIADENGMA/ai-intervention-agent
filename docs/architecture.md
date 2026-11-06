@@ -148,7 +148,9 @@ sequenceDiagram
 the first question of a session usually arrives while the page and the VS Code panel cannot
 reach the server yet. Once it is up: an offline page in a background tab, which checks the
 server at 5s intervals, leaves a mark in `sessionStorage` and reloads the page, which then
-announces the open tasks of its first task list; a page that is already open (also in the
+announces the open tasks of its first task list that the tab had not shown before the outage
+(the page keeps the ids of the last list it showed in `sessionStorage` as well, so tasks a
+restarted Web UI restores are not announced twice); a page that is already open (also in the
 background) reconnects its SSE stream within 5s and reads the list again when it opens; the
 VS Code panel, when it could not reach the server before its first list, announces the open
 tasks of that list too. The VS Code extension host, which notifies whenever the panel is not in

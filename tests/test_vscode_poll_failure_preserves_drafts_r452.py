@@ -69,6 +69,8 @@ def test_success_false_tasks_payload_preserves_visible_task_drafts() -> None:
         let pollAbortController = null;
         let pollingRunId = 0;
         let activePollingRunId = 0;
+        let panelSwitchSeq = 0;
+        let panelSwitchUnanswered = 0;
         let tasksTimeoutId = null;
         let configTimeoutId = null;
         let currentConfig = {{ task_id: 'task-1' }};
@@ -176,6 +178,8 @@ def test_empty_successful_tasks_payload_still_clears_task_drafts() -> None:
         let pollAbortController = null;
         let pollingRunId = 0;
         let activePollingRunId = 0;
+        let panelSwitchSeq = 0;
+        let panelSwitchUnanswered = 0;
         let currentConfig = {{ task_id: 'task-1' }};
         let allTasks = [{{ task_id: 'task-1', status: 'active' }}];
         let activeTaskId = 'task-1';

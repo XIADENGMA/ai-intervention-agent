@@ -97,6 +97,8 @@ def test_stale_tasks_timeout_and_finally_do_not_touch_new_poll_controller() -> N
         let pollAbortController = null;
         let pollingRunId = 0;
         let activePollingRunId = 0;
+        let panelSwitchSeq = 0;
+        let panelSwitchUnanswered = 0;
         let currentConfig = {{ task_id: 'task-1' }};
         let allTasks = [];
         let activeTaskId = null;
@@ -222,6 +224,8 @@ def test_stale_config_timeout_does_not_abort_new_poll_controller() -> None:
         let pollAbortController = null;
         let pollingRunId = 0;
         let activePollingRunId = 0;
+        let panelSwitchSeq = 0;
+        let panelSwitchUnanswered = 0;
         let currentConfig = {{ task_id: 'task-1' }};
         let allTasks = [];
         let activeTaskId = null;

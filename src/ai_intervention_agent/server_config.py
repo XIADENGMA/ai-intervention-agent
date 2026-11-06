@@ -299,6 +299,20 @@ def validate_input_with_defaults(
         )
         cleaned_prompt = cleaned_prompt[:MAX_MESSAGE_LENGTH] + "..."
 
+    cleaned_options, cleaned_defaults = clean_predefined_options(predefined_options)
+    return cleaned_prompt, cleaned_options, cleaned_defaults
+
+
+def clean_predefined_options(
+    predefined_options: list | None,
+) -> tuple[list[str], list[bool]]:
+    """清理选项：任务显示的标签，以及同一位置上 AI 是否推荐它。
+
+    ``interactive_feedback``（经 ``validate_input_with_defaults``）和 ``POST /api/tasks``
+    共用这一份规则（R930），同样的选项从哪个入口进来都得到同样的任务：标签去掉首尾空白，
+    空白标签连同它的推荐一起丢掉，超过 ``MAX_OPTION_LENGTH`` 的标签截到这个长度并加
+    ``OPTION_TRUNCATION_MARK``。
+    """
     cleaned_options: list[str] = []
     cleaned_defaults: list[bool] = []
     if predefined_options:
@@ -350,7 +364,7 @@ def validate_input_with_defaults(
             cleaned_options.append(cleaned_option)
             cleaned_defaults.append(_normalize_option_default(default_raw))
 
-    return cleaned_prompt, cleaned_options, cleaned_defaults
+    return cleaned_options, cleaned_defaults
 
 
 def validate_input(
