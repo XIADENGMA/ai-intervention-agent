@@ -115,8 +115,8 @@ sequenceDiagram
     Note over Agent,Human: ① Auto-resubmit（人离开了）
     Agent->>AIIA: interactive_feedback
     AIIA->>UI: SSE task_changed（新任务）<br/>倒计时 = feedback.frontend_countdown
-    Note over UI: 倒计时归零<br/>（人未在输入）
-    UI->>AIIA: POST /api/tasks/{id}/submit<br/>（人输入的文字，以及和 AI 推荐不一样的勾选：<br/>AI 预勾而没人动过的选项不算回答，<br/>什么都没有时发配置的 resubmit_prompt）
+    Note over UI: 倒计时归零<br/>（人未在输入；不在屏幕上的任务<br/>用为它保存的内容回答）
+    UI->>AIIA: POST /api/tasks/{id}/submit<br/>（人输入的文字、贴的图片，以及和 AI 推荐不一样的勾选：<br/>AI 预勾而没人动过的选项不算回答，<br/>什么都没有时发配置的 resubmit_prompt）
     AIIA->>Agent: SSE task_changed（completed）<br/>agent 收到 resubmit prompt
 
     Note over UI,AIIA: ② SSE 断流 → 降级 polling → 重连

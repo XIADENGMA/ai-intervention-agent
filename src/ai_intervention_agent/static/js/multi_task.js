@@ -2338,17 +2338,14 @@ function updateTasksList(tasks) {
     }
     const existingCountdown = taskCountdowns[task.task_id];
 
-    const shouldEnsure =
-      !existingCountdown ||
-      (task.status === "active" && !existingCountdown.timer);
+    // R942: a countdown that ended (no timer left) is looked at again with every list, the one of
+    // a task in the background as well, since R938 answers it: an answer that did not go through
+    // is tried again (autoSubmitTask spaces the attempts), a deadline extended elsewhere restarts it.
+    const shouldEnsure = !existingCountdown || !existingCountdown.timer;
     if (shouldEnsure) {
       const remaining = task.remaining_time ?? total;
 
-      if (
-        task.status === "active" &&
-        typeof remaining === "number" &&
-        remaining <= 0
-      ) {
+      if (typeof remaining === "number" && remaining <= 0) {
         autoSubmitTask(task.task_id);
       } else {
         startTaskCountdown(task.task_id, remaining, total);
@@ -3597,22 +3594,9 @@ function tickTaskCountdown(taskId) {
     entry.timer = null;
     stopSharedTaskCountdownTickerIfIdle();
 
-    if (taskId === activeTaskId) {
-
-      autoSubmitTask(taskId);
-    } else {
-
-      if (!activeTaskId) {
-        _debugLog(
-          `Non-active task ${taskId} timed out with no active task; auto-submitting`,
-        );
-        autoSubmitTask(taskId);
-      } else {
-        _debugLog(
-          `Task ${taskId} timed out but user is working on ${activeTaskId}; deferring auto-submit`,
-        );
-      }
-    }
+    // R938 (user decision): a task in the background is answered when its countdown ends as well,
+    // with what was saved for it; it used to wait until it was on screen again.
+    autoSubmitTask(taskId);
   }
 }
 
@@ -3673,13 +3657,19 @@ async function autoSubmitTask(taskId) {
   const typedText = collectTypedFeedbackForTask(taskId);
   const combinedText = typedText || "";
   const selectedOpts = collectSelectedOptionsForTask(taskId);
+  const images = collectImagesForTask(taskId);
 
-  if ((combinedText && combinedText.trim()) || selectedOpts.length > 0) {
+  // R936: images the reviewer attached are an answer too, also without a word or a tick.
+  if (
+    (combinedText && combinedText.trim()) ||
+    selectedOpts.length > 0 ||
+    images.length > 0
+  ) {
     _debugLog(
       `Auto-submitting current content for ${taskId} ` +
-        `(${combinedText.length} chars, ${selectedOpts.length} options)`,
+        `(${combinedText.length} chars, ${selectedOpts.length} options, ${images.length} images)`,
     );
-    await submitTaskFeedback(taskId, combinedText || "", selectedOpts);
+    await submitTaskFeedback(taskId, combinedText || "", selectedOpts, images);
     return;
   }
 
@@ -3692,7 +3682,26 @@ async function autoSubmitTask(taskId) {
     );
     return;
   }
-  await submitTaskFeedback(taskId, defaultMessage, []);
+  await submitTaskFeedback(taskId, defaultMessage, [], []);
+}
+
+// R936: the images of the task whose countdown ended: the composer's for the task on screen, the
+// ones saved for it (saveComposerState) for a task in the background. The composer's images belong
+// to the task on screen and must never go out with another task's answer.
+function collectImagesForTask(taskId) {
+  const source =
+    taskId === activeTaskId
+      ? selectedImages
+      : taskImages && taskImages[taskId];
+  const images = [];
+  const imageCount =
+    source && Number.isFinite(source.length) ? source.length : 0;
+  for (let index = 0; index < imageCount; index += 1) {
+    if (!(index in source)) continue;
+    const image = source[index];
+    if (image && image.file) images.push(image);
+  }
+  return images;
 }
 
 function collectTypedFeedbackForTask(taskId) {
@@ -3807,23 +3816,25 @@ function _showSubmitFailure(response, result, error) {
   }
 }
 
-async function submitTaskFeedback(taskId, feedbackText, selectedOptions) {
+async function submitTaskFeedback(taskId, feedbackText, selectedOptions, images) {
   // True once the server has taken the answer: what goes wrong after that is the page's own
   // clean-up, not a failed submit, and must not be reported as one.
   let accepted = false;
+  // R938: a task answered in the background must not move the reviewer: no focus request, no
+  // switch to the next task, and a refusal is only logged (nobody is looking at that task).
+  const answeredOnScreen = !activeTaskId || taskId === activeTaskId;
   try {
     const formData = new FormData();
     formData.append("feedback_text", feedbackText);
     formData.append("selected_options", JSON.stringify(selectedOptions));
 
-    const selectedImageCount =
-      selectedImages && Number.isFinite(selectedImages.length)
-        ? selectedImages.length
-        : 0;
-    for (let imageIndex = 0; imageIndex < selectedImageCount; imageIndex += 1) {
-      if (!(imageIndex in selectedImages)) continue;
-      const img = selectedImages[imageIndex];
-      if (img.file) {
+    // R936: the images of this task (collectImagesForTask), not whatever the composer holds.
+    const imageCount =
+      images && Number.isFinite(images.length) ? images.length : 0;
+    for (let imageIndex = 0; imageIndex < imageCount; imageIndex += 1) {
+      if (!(imageIndex in images)) continue;
+      const img = images[imageIndex];
+      if (img && img.file) {
         formData.append(`image_${imageIndex}`, img.file);
       }
     }
@@ -3851,7 +3862,7 @@ async function submitTaskFeedback(taskId, feedbackText, selectedOptions) {
       accepted = true;
       _debugLog(`Task ${taskId} submitted successfully`);
 
-      requestFeedbackInputFocus();
+      if (answeredOnScreen) requestFeedbackInputFocus();
 
       if (taskCountdowns[taskId]) {
         _clearTaskCountdown(taskId);
@@ -3887,6 +3898,7 @@ async function submitTaskFeedback(taskId, feedbackText, selectedOptions) {
       if (!_sseConnected) {
         setTimeout(async () => {
           await refreshTasksList();
+          if (!answeredOnScreen) return;
           const nextTask = findFirstOpenTask(currentTasks, taskId);
           if (nextTask) {
             _debugLog(`Auto-switching to next task: ${nextTask.task_id}`);
@@ -3896,11 +3908,19 @@ async function submitTaskFeedback(taskId, feedbackText, selectedOptions) {
           }
         }, 200);
       }
-    } else {
+    } else if (answeredOnScreen) {
       console.error("Submit task failed:", data.error);
       _showSubmitFailure(response, data, null);
+    } else {
+      _debugLog(
+        `Task ${taskId} was not answered in the background: HTTP ${response.status}`,
+      );
     }
   } catch (error) {
+    if (!accepted && !answeredOnScreen) {
+      _debugLog(`Task ${taskId} was not answered in the background: ${error}`);
+      return;
+    }
     console.error("Submit task feedback failed:", error);
     if (!accepted) _showSubmitFailure(null, null, error);
   }

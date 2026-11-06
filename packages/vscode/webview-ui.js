@@ -1379,6 +1379,9 @@
   let taskTextareaContents = {}
   let taskOptionsStates = {}
   let taskImages = {}
+  // R938: the options and recommendations of each task whose config was shown (rememberTaskOptionSet);
+  // the task list carries no options, and a task's countdown can end while another one is on screen.
+  let taskOptionSets = {}
 
   const UI_STATE_VERSION = 1
   const UI_STATE_SAVE_DEBOUNCE_MS = 250
@@ -1441,6 +1444,9 @@
       if (s.taskOptionsStates && typeof s.taskOptionsStates === 'object') {
         taskOptionsStates = { ...s.taskOptionsStates }
       }
+      if (s.taskOptionSets && typeof s.taskOptionSets === 'object') {
+        taskOptionSets = { ...s.taskOptionSets }
+      }
       if (typeof s.activeTaskId === 'string') {
         activeTaskId = s.activeTaskId || null
       }
@@ -1468,6 +1474,7 @@
         activeTaskId: activeTaskId || '',
         taskTextareaContents: trimTextareaContents(taskTextareaContents),
         taskOptionsStates: taskOptionsStates || {},
+        taskOptionSets: optionSetsOfTasksWithSavedTicks(),
 
         textareaManualRows:
           typeof textareaManualRows === 'number' && Number.isFinite(textareaManualRows)
@@ -1481,6 +1488,33 @@
         savedAt: Date.now()
       })
     }, UI_STATE_SAVE_DEBOUNCE_MS)
+  }
+
+  // R938: a reload keeps the saved ticks, so it keeps the option sets they need with them.
+  function optionSetsOfTasksWithSavedTicks() {
+    const kept = {}
+    for (const taskId in taskOptionSets) {
+      if (!Object.prototype.hasOwnProperty.call(taskOptionSets, taskId)) continue
+      if (taskOptionsStates && taskOptionsStates[taskId]) kept[taskId] = taskOptionSets[taskId]
+    }
+    return kept
+  }
+
+  function rememberTaskOptionSet(config) {
+    const taskId = config && config.task_id ? String(config.task_id) : ''
+    if (!taskId) return
+    const options = Array.isArray(config.predefined_options) ? config.predefined_options : []
+    if (options.length === 0) {
+      delete taskOptionSets[taskId]
+      return
+    }
+    const defaults = Array.isArray(config.predefined_options_defaults)
+      ? config.predefined_options_defaults
+      : []
+    taskOptionSets[taskId] = {
+      options: options.map(option => String(option)),
+      defaults: options.map((option, index) => defaults[index] === true)
+    }
   }
 
   restorePersistedUiState()
@@ -2840,6 +2874,7 @@
       taskDeadlines = {}
       taskTextareaContents = {}
       taskOptionsStates = {}
+      taskOptionSets = {}
       taskImages = {}
       pendingImageUploadCounts = {}
       schedulePersistUiState()
@@ -3180,6 +3215,7 @@
     rememberTaskIds(taskDeadlines)
     rememberTaskIds(taskTextareaContents)
     rememberTaskIds(taskOptionsStates)
+    rememberTaskIds(taskOptionSets)
     rememberTaskIds(taskImages)
     rememberTaskIds(autoSubmitAttempted)
     try {
@@ -3211,6 +3247,7 @@
       delete taskDeadlines[existingId]
       delete taskTextareaContents[existingId]
       delete taskOptionsStates[existingId]
+      delete taskOptionSets[existingId]
       delete autoSubmitAttempted[existingId]
       delete taskImages[existingId]
       delete pendingImageUploadCounts[getPendingImageUploadKey(existingId)]
@@ -3667,6 +3704,7 @@
         delete tabCountdownTimers[taskId]
         delete tabCountdownRemaining[taskId]
         stopSharedTabCountdownTickerIfIdle()
+        answerTaskWhoseTabCountdownEnded(taskId)
         continue
       }
       tabCountdownRemaining[taskId] = remainingInfo.computedRemaining
@@ -3743,6 +3781,7 @@
       delete tabCountdownTimers[taskId]
       delete tabCountdownRemaining[taskId]
       stopSharedTabCountdownTickerIfIdle()
+      answerTaskWhoseTabCountdownEnded(taskId)
       return
     }
 
@@ -4067,6 +4106,7 @@
     const isSameTask = currentConfig && currentConfig.task_id === config.task_id
 
     currentConfig = config
+    rememberTaskOptionSet(config)
 
     setHiddenById('loadingState', true)
     setHiddenById('noContentState', true)
@@ -5093,7 +5133,9 @@
 
     const typedText = collectTypedFeedbackForAutoSubmit(taskId)
     const typedOptions = collectSelectedOptionsForAutoSubmit()
-    if ((typedText && typedText.trim()) || typedOptions.length > 0) {
+    // R936: images the reviewer attached are an answer too, also without a word or a tick.
+    const imageCount = countSendableUploadedImages()
+    if ((typedText && typedText.trim()) || typedOptions.length > 0 || imageCount > 0) {
       log(
         'Auto-submitting current content for ' +
           (taskId || '(unknown)') +
@@ -5101,7 +5143,9 @@
           (typedText || '').length +
           ' chars, ' +
           typedOptions.length +
-          ' options)'
+          ' options, ' +
+          imageCount +
+          ' images)'
       )
       const okTyped = await submitWithData(typedText || '', typedOptions, taskId)
       if (okTyped === null && taskId) {
@@ -5144,6 +5188,15 @@
 
         }
       }
+      return
+    }
+
+    // R940: the reviewer may have switched tasks while the prompt was on its way; the composer then
+    // holds the other task's images, so the task that left the screen is answered from what was
+    // saved for it, the way R938 answers a task in the background.
+    if (taskId && activeTaskId && taskId !== activeTaskId) {
+      delete autoSubmitAttempted[taskId]
+      await autoSubmitBackgroundTask(taskId)
       return
     }
 
@@ -5205,6 +5258,123 @@
 
     }
     return changedByReviewer ? selected : []
+  }
+
+  // R938 (user decision): the countdown of a task that is not on screen answers it too; the task on
+  // screen is answered by the main countdown (autoSubmit), so autoSubmitBackgroundTask leaves it.
+  function answerTaskWhoseTabCountdownEnded(taskId) {
+    autoSubmitBackgroundTask(taskId).catch(e => {
+      log('Background auto-submit for ' + taskId + ' failed: ' + (e && e.message ? e.message : e))
+    })
+  }
+
+  // R938: what was saved for a task that is not on screen answers it: its text, its ticks when they
+  // differ from the recommendation (R924), its images (R936); with none of these, the resubmit
+  // prompt. The composer, the Submit button and the main countdown belong to the task on screen and
+  // stay as they are. A refusal is only logged: nobody is looking at this task, and the next task
+  // list restarts its tab countdown, so the attempt is repeated once the retry interval has passed.
+  // There is no fallback to /api/submit, which would answer the task on screen.
+  async function autoSubmitBackgroundTask(taskId) {
+    if (!taskId || taskId === activeTaskId) return false
+    const now = Date.now()
+    const RETRY_INTERVAL_MS = 30 * 1000
+    const last = autoSubmitAttempted[taskId]
+    if (typeof last === 'number' && last > 0 && now - last < RETRY_INTERVAL_MS) return false
+    if (submitBackoffUntilMs && now < submitBackoffUntilMs) return false
+    autoSubmitAttempted[taskId] = now
+
+    const savedText =
+      typeof taskTextareaContents[taskId] === 'string' ? taskTextareaContents[taskId] : ''
+    const options = collectSavedOptionsForTask(taskId)
+    const images = sendableSavedImages(taskId)
+    let text = savedText
+    if (!savedText.trim() && options.length === 0 && images.length === 0) {
+      const prompts = await fetchFeedbackPrompts()
+      text = prompts && prompts.resubmit_prompt ? String(prompts.resubmit_prompt) : ''
+      if (!text) {
+        delete autoSubmitAttempted[taskId]
+        log('Skip auto-submit for ' + taskId + ': resubmit_prompt not configured or unavailable')
+        return false
+      }
+    }
+
+    const formData = new FormData()
+    formData.append('feedback_text', text)
+    formData.append('selected_options', JSON.stringify(options))
+    images.forEach((image, index) => formData.append('image_' + index, image.blob, image.name))
+    formData.append('task_id', taskId)
+    log(
+      'Countdown of ' +
+        taskId +
+        ' ended in the background; submitting ' +
+        text.length +
+        ' chars, ' +
+        options.length +
+        ' options, ' +
+        images.length +
+        ' images'
+    )
+
+    const requestOptions = { method: 'POST', body: formData }
+    let timeoutId = null
+    if (typeof AbortController !== 'undefined') {
+      const controller = new AbortController()
+      requestOptions.signal = controller.signal
+      timeoutId = setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS)
+    }
+    try {
+      const response = await fetch(
+        SERVER_URL + '/api/tasks/' + encodeURIComponent(taskId) + '/submit',
+        requestOptions
+      )
+      if (!response.ok) {
+        log('Background auto-submit for ' + taskId + ' refused: HTTP ' + response.status)
+        return false
+      }
+      delete taskTextareaContents[taskId]
+      delete taskOptionsStates[taskId]
+      delete taskOptionSets[taskId]
+      delete taskImages[taskId]
+      schedulePersistUiState()
+      setTimeout(() => requestImmediateRefresh(), 200)
+      return true
+    } catch (e) {
+      log('Background auto-submit for ' + taskId + ' failed: ' + (e && e.message ? e.message : e))
+      return false
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId)
+    }
+  }
+
+  // R938: the saved ticks of a task that is not on screen, by the rule of R924: they count only when
+  // they differ from the recommendation, and then every ticked option is sent.
+  function collectSavedOptionsForTask(taskId) {
+    const known = taskOptionSets[taskId]
+    const options = known && Array.isArray(known.options) ? known.options : []
+    const defaults = known && Array.isArray(known.defaults) ? known.defaults : []
+    const states = taskOptionsStates[taskId]
+    const selected = []
+    let changedByReviewer = false
+    options.forEach((option, index) => {
+      const recommended = defaults[index] === true
+      const checked = states && typeof states === 'object' ? states[index] === true : recommended
+      if (checked !== recommended) changedByReviewer = true
+      if (checked) selected.push(String(option))
+    })
+    return changedByReviewer ? selected : []
+  }
+
+  // R938: the saved images of a task that is not on screen that would really go out (data URLs that
+  // decode), ready for the form.
+  function sendableSavedImages(taskId) {
+    const images = Array.isArray(taskImages[taskId]) ? taskImages[taskId] : []
+    const files = []
+    images.forEach(image => {
+      const blob = dataURLtoBlob(image && image.data ? String(image.data) : '')
+      if (!blob || typeof blob.size !== 'number' || blob.size <= 0) return
+      files.push({ blob, name: sanitizeFileName(image && image.name ? image.name : '') || 'image' })
+    })
+    return files
   }
 
   async function submitFeedback() {
@@ -6289,6 +6459,18 @@
     if (activeTaskId) {
       syncImagesToTaskCache(activeTaskId)
     }
+  }
+
+  // R936: the composer's images that would really go out (appendUploadedImagesToFormData drops the
+  // ones that do not decode).
+  function countSendableUploadedImages() {
+    const images = Array.isArray(uploadedImages) ? uploadedImages : []
+    let count = 0
+    images.forEach(image => {
+      const blob = dataURLtoBlob(image && image.data ? String(image.data) : '')
+      if (blob && typeof blob.size === 'number' && blob.size > 0) count++
+    })
+    return count
   }
 
   function appendUploadedImagesToFormData(formData) {

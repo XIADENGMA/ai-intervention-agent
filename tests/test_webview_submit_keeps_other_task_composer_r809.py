@@ -122,6 +122,8 @@ function appendUploadedImagesToFormData(formData) {
   uploadedImages.forEach((image, index) => formData.append('image_' + index, image.name));
   return { dropped: 0, appended: uploadedImages.length };
 }
+// R936: images count as an answer; every image goes out with the stub above.
+function countSendableUploadedImages() { return uploadedImages.length; }
 const vscode = { postMessage() {} };
 globalThis.fetch = async (url, options) => {
   const body = {};

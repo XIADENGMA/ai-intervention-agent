@@ -424,6 +424,9 @@ const boxes = {
   'option-2': { checked: false },
 };
 const textarea = { value: '' };
+// R936: images in the composer count as an answer too; none here.
+let uploadedImages = [];
+const SUPPORTED_IMAGE_TYPES = ['image/png', 'image/jpeg'];
 const document = {
   getElementById(id) {
     if (id === 'feedbackText') return textarea;
@@ -453,6 +456,8 @@ def _run_vscode(case_js: str) -> dict:
         for name in (
             "collectTypedFeedbackForAutoSubmit",
             "collectSelectedOptionsForAutoSubmit",
+            "dataURLtoBlob",
+            "countSendableUploadedImages",
             "autoSubmit",
         )
     )

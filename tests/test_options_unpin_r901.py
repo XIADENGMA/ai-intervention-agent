@@ -1475,11 +1475,13 @@ class TestPanelPersistence:
             const UI_STATE_VERSION = 1, UI_STATE_SAVE_DEBOUNCE_MS = 250;
             const vscode = {{ setState() {{}} }};
             let uiStateSaveTimer = null, activeTaskId = 'a', taskTextareaContents = {{}}, taskOptionsStates = {{}};
+            let taskOptionSets = {{}};
             let textareaManualRows = null, optionsManualHeight = 180, optionsPinned = __PINNED__;
             const saved = [];
             const safeSetUiState = (state) => saved.push(state);
             const trimTextareaContents = (x) => x;
             const setTimeout = (fn) => {{ fn(); return 1; }};
+            {_extract_function(source, "optionSetsOfTasksWithSavedTicks")}
             {_extract_function(source, "schedulePersistUiState")}
             schedulePersistUiState();
             process.stdout.write(JSON.stringify(saved));

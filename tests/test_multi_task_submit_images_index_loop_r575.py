@@ -166,9 +166,13 @@ def test_submit_task_feedback_uses_indexed_image_loop() -> None:
     submit_body = _extract_function(_source(), "async function submitTaskFeedback(")
 
     assert "selectedImages.forEach((img, index)" not in submit_body
-    assert "const selectedImageCount =" in submit_body
-    assert "for (let imageIndex = 0; imageIndex < selectedImageCount;" in submit_body
-    assert "if (!(imageIndex in selectedImages)) continue" in submit_body
+    # R936: the images are passed in (collectImagesForTask); the composer's selectedImages are only
+    # cleared after a successful submit of the task on screen.
+    assert "selectedImageCount" not in submit_body
+    assert "selectedImages[imageIndex]" not in submit_body
+    assert "const imageCount =" in submit_body
+    assert "for (let imageIndex = 0; imageIndex < imageCount;" in submit_body
+    assert "if (!(imageIndex in images)) continue" in submit_body
     assert "formData.append(`image_${imageIndex}`, img.file)" in submit_body
 
 
@@ -176,17 +180,17 @@ def test_submit_task_feedback_uses_indexed_image_loop() -> None:
 def test_submit_task_feedback_appends_sparse_images_without_array_foreach() -> None:
     script = _multi_task_harness(
         """
-        selectedImages = [];
-        selectedImages[0] = { file: { name: 'first.png' } };
-        selectedImages[2] = { name: 'metadata-only' };
-        selectedImages[3] = { file: { name: 'third.png' } };
+        const images = [];
+        images[0] = { file: { name: 'first.png' } };
+        images[2] = { name: 'metadata-only' };
+        images[3] = { file: { name: 'third.png' } };
 
         const originalForEach = Array.prototype.forEach;
         Array.prototype.forEach = function disabledForEach() {
           throw new Error('Array.prototype.forEach must not be used for submit images');
         };
         try {
-          await submitTaskFeedback('task-1', 'approved', ['yes', 'fast']);
+          await submitTaskFeedback('task-1', 'approved', ['yes', 'fast'], images);
         } finally {
           Array.prototype.forEach = originalForEach;
         }

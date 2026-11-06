@@ -118,12 +118,16 @@ Request **interactive user feedback** through the Web UI (browser or VS Code Web
   - `null` / missing / `[]` means no predefined options
   - A recommendation is not an answer: when the countdown ends and the boxes
     stand exactly as recommended, the agent gets the configured
-    `resubmit_prompt` (or only the typed text, when the user typed
-    something), never the recommended options as the user's choice. When the
-    checked boxes differ from the recommendation (ticking a box and unticking
-    it again leaves them as recommended), the auto-submit sends every checked
-    box with the text. A manual Submit sends whatever is checked, recommended
-    boxes included.
+    `resubmit_prompt` (or only the typed text and the attached images, when
+    the user left some), never the recommended options as the user's choice.
+    Images alone are an answer: they are sent with an empty text, not with the
+    `resubmit_prompt`. When the checked boxes differ from the recommendation
+    (ticking a box and unticking it again leaves them as recommended), the
+    auto-submit sends every checked box with the text and the images. A manual
+    Submit sends whatever is checked, recommended boxes included. Every open
+    question has its own countdown: one that ends while another question is on screen
+    (in the Web UI or the VS Code panel) is answered at once by the same rule, with
+    what was saved for it.
   - **Removed in R167 (v1.6.0+)**: the legacy parallel-array shape
     `predefined_options_defaults` (sibling boolean array) has been removed —
     use the `list[dict]` shape above to express "recommended" options.

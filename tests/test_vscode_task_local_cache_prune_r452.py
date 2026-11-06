@@ -79,6 +79,10 @@ def test_prune_task_local_state_uses_all_task_local_cache_keys() -> None:
           active: {{ 0: true }},
           done: {{ 1: true }},
         }};
+        let taskOptionSets = {{
+          active: {{ options: ['a'], defaults: [true] }},
+          optionsOnly: {{ options: ['o'], defaults: [false] }},
+        }};
         let autoSubmitAttempted = {{
           done: 1234567890,
         }};
@@ -108,6 +112,7 @@ def test_prune_task_local_state_uses_all_task_local_cache_keys() -> None:
           taskDeadlines,
           taskTextareaContents,
           taskOptionsStates,
+          taskOptionSets,
           autoSubmitAttempted,
           taskImages,
           pendingImageUploadCounts,
@@ -123,6 +128,8 @@ def test_prune_task_local_state_uses_all_task_local_cache_keys() -> None:
         "taskDeadlines": {"active": 111},
         "taskTextareaContents": {"active": "keep"},
         "taskOptionsStates": {"active": {"0": True}},
+        # R938: the option set of a task that left the list goes with its other caches
+        "taskOptionSets": {"active": {"options": ["a"], "defaults": [True]}},
         "autoSubmitAttempted": {},
         "taskImages": {
             "active": [{"name": "keep.png", "data": "data:image/png;base64,AAEC"}]
@@ -145,6 +152,7 @@ def test_prune_task_local_state_returns_false_when_nothing_changed() -> None:
         let taskDeadlines = {{ active: 111 }};
         let taskTextareaContents = {{ active: 'keep' }};
         let taskOptionsStates = {{ active: {{ 0: true }} }};
+        let taskOptionSets = {{ active: {{ options: ['a'], defaults: [true] }} }};
         let autoSubmitAttempted = {{ active: 1234567890 }};
         let taskImages = {{
           active: [{{ name: 'keep.png', data: 'data:image/png;base64,AAEC' }}],

@@ -143,6 +143,10 @@ def test_runtime_starts_one_interval_for_multiple_tab_countdowns() -> None:
         function clearInterval(id) {{
           cleared.push(id);
         }}
+        const answered = [];
+        function answerTaskWhoseTabCountdownEnded(taskId) {{
+          answered.push(taskId);
+        }}
 
         {parts}
 
@@ -160,6 +164,7 @@ def test_runtime_starts_one_interval_for_multiple_tab_countdowns() -> None:
           timerKeys: Object.keys(tabCountdownTimers),
           tickerTimer: tabCountdownTickerTimer,
           cleared,
+          answered,
         }}));
         """
     )
@@ -178,4 +183,6 @@ def test_runtime_starts_one_interval_for_multiple_tab_countdowns() -> None:
         "timerKeys": [],
         "tickerTimer": None,
         "cleared": [1],
+        # R938: each countdown that ends answers its task (the one on screen is skipped there)
+        "answered": ["a", "b"],
     }

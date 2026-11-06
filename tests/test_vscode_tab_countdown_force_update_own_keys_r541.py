@@ -74,6 +74,10 @@ def test_force_update_all_tab_countdowns_only_resyncs_own_visible_timers() -> No
         function clearInterval(id) {{
           stopped.push(id);
         }}
+        const answered = [];
+        function answerTaskWhoseTabCountdownEnded(taskId) {{
+          answered.push(taskId);
+        }}
         forceUpdateAllTabCountdowns();
         const afterHidden = {{
           rendered: rendered.slice(),
@@ -92,6 +96,7 @@ def test_force_update_all_tab_countdowns_only_resyncs_own_visible_timers() -> No
             inheritedStillReadable: !!tabCountdownTimers.inherited,
             ticker: tabCountdownTickerTimer,
             stopped,
+            answered,
           }},
         }}));
         """
@@ -117,5 +122,7 @@ def test_force_update_all_tab_countdowns_only_resyncs_own_visible_timers() -> No
             "inheritedStillReadable": True,
             "ticker": 9,
             "stopped": [],
+            # R938: a countdown found expired on the way back answers its task
+            "answered": ["expired"],
         },
     }

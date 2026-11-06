@@ -89,11 +89,14 @@ def test_app_submit_success_cleanup_unchecks_without_nodelist_foreach() -> None:
         currentCheckboxes = [optionA, optionB, optionC];
         elements['feedback-text'] = textarea;
         elements['submit-btn'] = submitButton;
-        elements['options-container'] = makeOptionsContainer(currentCheckboxes);
-        document.querySelectorAll = function querySelectorAll(selector) {
+        // the clean-up reads the boxes of the options container (R941)
+        const optionsContainer = makeOptionsContainer(currentCheckboxes);
+        const checkedOnly = optionsContainer.querySelectorAll.bind(optionsContainer);
+        optionsContainer.querySelectorAll = function querySelectorAll(selector) {
           if (selector === 'input[type="checkbox"]') return allCheckboxes;
-          return [];
+          return checkedOnly(selector);
         };
+        elements['options-container'] = optionsContainer;
 
         fetchWithTimeout = async function fetchWithTimeout(url, options, timeoutMs) {
           fetchCalls.push({

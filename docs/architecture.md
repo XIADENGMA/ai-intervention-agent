@@ -123,8 +123,8 @@ sequenceDiagram
     Note over Agent,Human: ① Auto-resubmit (human stepped away)
     Agent->>AIIA: interactive_feedback
     AIIA->>UI: SSE task_changed (new task)<br/>countdown = feedback.frontend_countdown
-    Note over UI: countdown hits 0<br/>(human not typing)
-    UI->>AIIA: POST /api/tasks/{id}/submit<br/>(what the human typed, and the ticks when they differ from the AI's recommendation:<br/>options the AI pre-checked and nobody touched are no answer,<br/>so with nothing else the configured resubmit_prompt)
+    Note over UI: countdown hits 0<br/>(human not typing; a task not on screen is answered<br/>with what was saved for it)
+    UI->>AIIA: POST /api/tasks/{id}/submit<br/>(what the human typed, the images attached, and the ticks when they differ from the AI's recommendation:<br/>options the AI pre-checked and nobody touched are no answer,<br/>so with nothing else the configured resubmit_prompt)
     AIIA->>Agent: SSE task_changed (completed)<br/>the agent gets the resubmit prompt back
 
     Note over UI,AIIA: ② SSE drop → degraded poll → reconnect

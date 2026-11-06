@@ -130,27 +130,33 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   the resubmit prompt, and the tick stays with A. A new module of 11 tests: 10 fail on the old
   code, 1 is a control; 6 one-point mutants are all caught. The R616 and R452 autosave tests now
   mark their options as rendered for the task they save.
-- The page shows the options of the task you switch to, and the countdown of a task left in the
-  background sends what was ticked on it (R929). The task list (`GET /api/tasks`) carries a
-  100-character preview of the prompt and no options, yet two places looked for options in it, so
-  neither ever worked. `switchTask` updated the page from the list at once and only managed the
-  prompt: until the next task's details arrived, the previous task's boxes stood under its prompt,
-  where a tick or a Submit counted for the next task. And the countdown of a task that is not on
-  screen was meant to compare the ticks saved for it with its recommendation (R715) but never
-  found its options, so a tick on a task the user had left was lost: the task got the resubmit
-  prompt. A switch made by the server (the active task answered, the next one moves up) had the
-  same window. Now the page remembers each task's options and recommendations whenever its
-  details arrive, also when the user has moved on by then, and forgets them with the task's other
-  local state. Right after the active task changes, the options area shows the remembered options
-  with the task's saved ticks, or nothing until its details come, and is left alone when it
-  already shows this task; the first task after loading keeps the options `loadConfig` drew for
-  it, and a failure while drawing them is logged without stopping the switch. The countdown of a task in the background compares its saved ticks with the remembered
-  recommendation; a task never looked at has nothing ticked and still sends no answer. In a real
-  Chromium with task A (`a0`, `a1`) and task B (`b0` recommended, `b1`): ticking `a1` and switching
-  to B used to leave A's boxes on screen under B, switching back to A showed B's boxes, and when
-  A's countdown ended in the background it was answered with the resubmit prompt; now B shows
-  nothing until its details arrive, A comes back at once with `a1` ticked, and A is answered with
-  `selected_options: ["a1"]`. A new module of 15 tests: 11 fail on the old code, 4 are controls (the
+- The page shows the options of the task you switch to, and a task whose countdown ran out while
+  another task was on screen is answered with what was ticked on it (R929). The task list
+  (`GET /api/tasks`) carries a 100-character preview of the prompt and no options, yet two places
+  looked for options in it, so neither ever worked. `switchTask` updated the page from the list at
+  once and only managed the prompt: until the next task's details arrived, the previous task's
+  boxes stood under its prompt, where a tick or a Submit counted for the next task. A switch made
+  by the server (the active task answered, the next one moves up) had the same window. And a task
+  the page submits while it is not the one on screen was meant to compare the ticks saved for it
+  with its recommendation (R715) but never found its options, so the tick was lost and the task got
+  the resubmit prompt. The page does not submit a task whose countdown ends while another task is
+  on screen; it submits it when its turn comes, and when the server moves on to it after the task on
+  screen is answered, that happens before the page has switched to it. Now the page remembers each
+  task's options and recommendations whenever its details arrive, also when the user has moved on
+  by then, and forgets them with the task's other local state. Right after the active task
+  changes, the options area shows the remembered options with the task's saved ticks, or nothing
+  until its details come, and is left alone when it already shows this task; the first task after
+  loading keeps the options `loadConfig` drew for it, and a failure while drawing them is logged
+  without stopping the switch. A task submitted while it is not on screen compares its saved ticks
+  with the remembered recommendation; a task never looked at has nothing ticked and still sends no
+  answer. In a real Chromium with task A (`a0`, `a1`) and task B (`b0` recommended, `b1`): ticking
+  `a1` and switching to B used to leave A's boxes on screen under B, and switching back to A showed
+  B's boxes; now B shows nothing until its details arrive and A comes back at once with `a1`
+  ticked. With A's countdown run out while B was on screen and B then answered, the server moved
+  on to A and the page answered it with the resubmit prompt (the tick lost); now with
+  `selected_options: ["a1"]`. (This entry first said that the countdown sends the ticks when it
+  ends in the background. It does not: the run that seemed to show it had A switched back by a task
+  list in flight, the race fixed in R931. Corrected in R936.) A new module of 15 tests: 11 fail on the old code, 4 are controls (the
   active tab clicked again, the first task after loading, an untouched or never-seen task in the
   background, a failure while drawing the options); 10 one-point mutants are all caught. Tests in
   the R715, R689 and R574 modules that put options into list entries now give their tasks the
@@ -250,6 +256,130 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   and the refusal at WARNING; real failures (the Web UI cannot be reached, bad parameters, a
   failed start) stay errors. A new module of 2 tests replaces each module's logger and checks the
   level it is called at; both fail on the old code with the old ERROR lines.
+- The countdown sends the images the user attached, and only those of the task it answers (R936;
+  images alone counting as an answer is a user decision). Images alone used to be no answer: with
+  nothing typed and the boxes as recommended, the countdown sent the resubmit prompt and the images
+  went along with it. And the page's `submitTaskFeedback` always attached the composer's images,
+  whatever task it submitted. The page submits a task that is not on screen when the server moves
+  on to a task whose countdown ran out while another one was on screen (it answers it before it has
+  switched to it) or when another client makes such a task the active one; that answer carried the
+  composer's images (the task on screen's, or none) and never the task's own saved ones. The R928
+  page happened to catch the right image there (it waited for the resubmit prompt, and by then had
+  switched to the task and restored its composer); since R929 that answer goes out at once and the
+  image was lost. Now the page takes the images of the task being answered (the composer's for the
+  task on screen, the saved ones for another), `submitTaskFeedback` sends only the images it is
+  given, and typed text, ticks that differ from the recommendation and images each make an answer;
+  images alone go out with an empty text, and the resubmit prompt never carries images. The VS Code
+  panel (which answers only the task on screen) also counts the images that would really go out (a
+  data URL that decodes) as an answer. In a real Chromium: task A (tick `a1`, a 40×40 image) ran out
+  while B (a 90×60 image) was on screen, then B was answered and the server moved on to A. The R928
+  page sent A the resubmit prompt with A's image and without the tick, the R935 page `["a1"]` without
+  the image, the new page `["a1"]` with A's image; B got its own image every time. A new module of 12
+  tests: 9 fail on the old code (through the real submit, a task not on screen got the resubmit
+  prompt with the composer's image), 3 are controls; 6 one-point mutants are all caught. The R575
+  submit test passes its images in, the R715 panel harness extracts the image counter and the R809
+  one stubs it. The architecture guides, the MCP tool reference and the READMEs say that images
+  count. This round also corrects the R929 entry above, which had the countdown send a task's
+  ticks the moment it ends in the background.
+- The tool description tells the agent what a countdown that runs out returns (R937, user
+  decision). It said that the call blocks until the user submits, the countdown ends or the
+  backend wait runs out, and nothing about what comes back when the countdown ends: an agent could
+  not know that the options it marks `default: true` are not returned as the user's choice when
+  nobody changed them (R924), or that the resubmit prompt means "ask again". The Behavior list of
+  the description now says that what the user left (typed text, attached images, ticks that differ
+  from the recommendation) is the answer, that an unchanged recommendation is not their choice and
+  that otherwise the configured resubmit prompt comes back, meaning: call the tool again; the
+  `predefined_options` text says it where it explains `default: true`. The API reference is
+  regenerated. A new module of 2 tests reads the definition as a client receives it; both fail on
+  the old description, and the R873 rules (English, no tracking ids, no source files) still hold.
+- A wait whose cancellation gets lost in the HTTP client still ends (R939). The real-process test
+  of R905 (Ctrl-C during the wait) failed once in a full CI run with "the child did not exit". A
+  stress run under load reproduced it (1 child in 400): the call sat in the clean-up of
+  `wait_for_task_completion`, waiting for its poll task to end, and the poll task, cancelled, was
+  already asleep in its next round; the close of the task was never sent. When a cancellation
+  meets the request's own timeout, httpx (through anyio) raises `ReadTimeout` instead of
+  `CancelledError` (anyio 4.14.2, httpx 0.28.1, httpcore 1.0.9, Python 3.11: with the timeout set
+  to the server's latency, 6 of 600 cancellations came back as `ReadTimeout`). `_fetch_result`
+  takes that for a failed request, and the poll loop, which ended only on a cancellation, went on.
+  A wait cancelled once (Ctrl-C through `asyncio.run`) then never ended: the process did not exit
+  and the task stayed open; a wait that ran out did not return. The MCP runner's anyio
+  cancellation is repeated at every await and also reaches the poll through `await poll_task`, so
+  a call the client cancels was not affected. Now the clean-up sets a `stopping` event and wakes a
+  sleeping poll before it cancels the two background tasks, and the poll checks the event after
+  every request and after reviving the Web UI (the event stream after every line). A new module
+  of 3 tests uses a client whose first poll, when cancelled, raises `ReadTimeout`: the cancelled
+  wait and the wait that runs out fail on the old code (the first kept polling and never ended,
+  the second never returned), and the anyio cancellation is a control. The stress run (800
+  children, SIGINT right after the task was created, 24 at a time next to 10 busy processes) had
+  no hang.
+- A task whose countdown ends while another task is on screen is answered right away (R938, user
+  decision). The page only logged "deferring auto-submit" for it and answered it once it was back
+  on screen (the reviewer switching to it, or the server moving on to it after the task on screen
+  was answered), so a reviewer who stayed on another task kept the agent waiting until the backend
+  wait ran out. The VS Code panel answered only the task on screen: a tab countdown that ended just
+  removed its timer. Now both answer such a task with what was saved for it: its text, its ticks
+  when they differ from the recommendation and its images; with nothing saved, the resubmit
+  prompt. On the page `tickTaskCountdown` always calls `autoSubmitTask` (a reviewer who is typing
+  still holds the task on screen), and `submitTaskFeedback` answering a task in the background
+  requests no focus, does not switch to the next task and only logs a refusal or a failed request:
+  nobody is looking at that task. The panel remembers the options and recommendations of every
+  task it shows (`rememberTaskOptionSet`, kept with the saved ticks across a reload); when a tab
+  countdown ends, `autoSubmitBackgroundTask` posts the task's saved content to
+  `/api/tasks/<id>/submit` without touching the composer, the Submit button or the main countdown,
+  never falls back to `/api/submit` (that would answer the task on screen), only logs a refusal
+  and tries again at most every 30 s (the next task list restarts the tab countdown). The tool
+  reference and the architecture guides say it. In a real Chromium: task A (typed text, tick `a1`,
+  a 40×40 image) ran out while B (a draft and a 90×60 image) was on screen; the old page still had
+  A pending 8 s later, the new page had answered it at zero with `A typed`, `["a1"]` and A's image,
+  stayed on B with B's draft and image, and logged no warning or error. A new module of 19 tests:
+  15 fail on the old code (the panel ones because the old panel has no background answer), the
+  other 4 are 3 controls (the task on screen is still answered, an answer on screen still moves
+  on, a refusal on screen is still shown) and the guide check; 16 one-point mutants are all
+  caught. Six panel harnesses (R452 twice, R498, R537, R541, R901) declare the new state or stub
+  the new hook; R498 and R541 now also check that an ended tab countdown answers its task, and the
+  R452 prune test that the option set of a task that left goes with its other caches.
+- The panel's countdown answer no longer borrows the images of a task that came on screen while
+  the resubmit prompt was on its way (R940). With nothing left on the task, `autoSubmit` first
+  awaits `fetchFeedbackPrompts()` and then calls `submitWithData`, which attaches the composer's
+  images and stops the main countdown. A reviewer who switched to B during that request had B's
+  image sent with A's resubmit prompt, and B's countdown stopped until the next configuration poll
+  started it again. The page has no such gap since R936: its resubmit prompt goes out without
+  images, and `submitTaskFeedback` decides at that moment whether the task is still on screen. Now,
+  when the task whose countdown ended has left the screen by the time the prompt arrives, the panel
+  answers it with `autoSubmitBackgroundTask` (R938) from what was saved for it and leaves the
+  composer, the Submit button and B's countdown alone. A new module of 2 tests runs the real
+  `autoSubmit` with a prompt request during which the reviewer switches to B: on the old panel A's
+  resubmit prompt carried `for-B.png`; the other test is the control without a switch. 3 one-point
+  mutants are all caught.
+- A Submit on the page no longer unticks the settings toggles (R941). After a successful submit
+  `submitFeedback` clears the form: the text, the images and the ticks. It took the ticks from
+  `document.querySelectorAll('input[type="checkbox"]')`, every checkbox of the page, and the
+  toggles of the settings panel (notifications, browser notifications, asking for permission,
+  sound, mute, mobile layout, vibration, Bark) are checkboxes as well. In a real Chromium the
+  toggles read `11110110` before a submit and `00000000` after it; the settings panel then opened
+  with everything off until the settings came back and `updateUI` set them right, and stayed wrong
+  when another setting was changed while they loaded (`_refreshSettingsForOpen` returns false). The
+  saved settings did not change (each toggle saves itself on its own change event); what the panel
+  showed did. Now the clean-up reads the boxes of the options container, the one the ticks were
+  collected from. The same check on the new page: `11110110` before and after the submit. A new
+  module of 2 tests runs the real `submitFeedback` on a page that has both kinds of checkboxes: the
+  first fails on the old code, the other is the control for a task that left the screen during the
+  submit. The R578 harness now hands its NodeList-like object to the options container.
+- On the page, the answer of a task in the background that did not go through is tried again
+  (R942). R938 answers such a task when its countdown ends; the ended countdown keeps its entry
+  without a timer. When that answer was refused (a 5xx) or never reached the server (the service
+  restarting), the task stayed in the list, but `updateTasksList` looked again only at tasks
+  without an entry and at an ended countdown of the server's active task, so the task waited until
+  it became the active one, the reviewer switched to it, or the backend wait ran out. The panel
+  rebuilds its tab countdowns with the next task list and tries again after 30 s. Now every ended
+  countdown is looked at again with each task list: when the server says no time is left, the task
+  is answered again (`autoSubmitTask` keeps attempts 30 s apart); when another client extended it,
+  the countdown starts again. A countdown that is frozen or switched off
+  (`auto_resubmit_timeout <= 0`) is still left alone. In a real Chromium, with the first submit of A
+  answered 503: the old page still had A pending after the retry interval and the next task list,
+  the new page answered it then with its saved text and stayed on B. A new module of 5 tests: 2
+  fail on the old code (the retry, the restart after an extension), 1 guards the retry interval and
+  2 are controls (a frozen countdown, the task on screen); 2 one-point mutants are both caught.
 
 ## [1.9.1] - 2026-10-28
 

@@ -949,6 +949,11 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
     )
 
     completion = asyncio.Event()
+    # R939: set once the wait is over. A cancellation can get lost in the HTTP client: when it
+    # meets the request's own timeout, httpx (through anyio) raises ReadTimeout instead, which the
+    # loops below take for a failed request. They stop on this event as well, so the clean-up that
+    # waits for them cannot hang.
+    stopping = asyncio.Event()
 
     sse_connected = asyncio.Event()
     sse_ended = asyncio.Event()
@@ -1055,7 +1060,7 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
 
                 sse_connected.set()
                 async for line in resp.aiter_lines():
-                    if completion.is_set():
+                    if completion.is_set() or stopping.is_set():
                         return
                     stripped = line.strip()
                     if not stripped.startswith("data: "):
@@ -1105,8 +1110,12 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
                 result_box[0] = r
                 completion.set()
                 return
+            if stopping.is_set():
+                return
             if watch.revive_due():
                 await _revive_web_ui(config, task_id, watch)
+                if stopping.is_set():
+                    return
             sse_ended.clear()
             interval = (
                 _POLL_INTERVAL_SAFETY_NET_S
@@ -1205,6 +1214,8 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
                     f"{extension:.0f}s（R689）"
                 )
     finally:
+        stopping.set()
+        sse_ended.set()  # wakes a poll that is sleeping
         sse_task.cancel()
         poll_task.cancel()
         with contextlib.suppress(asyncio.CancelledError):
@@ -1437,7 +1448,9 @@ async def interactive_feedback(
             "dict form below to mark recommended options): "
             "(a) **RECOMMENDED** list[dict] of shape "
             '{"label": str, "default": bool} — mark the recommended option '
-            "with `default: true` so the UI shows a pre-checked checkbox "
+            "with `default: true` so the UI shows a pre-checked checkbox; "
+            "when the countdown expires, a recommendation the user left "
+            "unchanged is not returned as their choice "
             "(field aliases accepted: "
             '"label"/"text"/"value", "default"/"selected"/"checked"); '
             "(b) list[str] — simple labels, all initially unchecked "
@@ -1632,6 +1645,11 @@ async def interactive_feedback(
       a Web UI; the user submits text + selected options + optional images.
     - The call blocks until the user submits, the auto-resubmit countdown
       expires, or the configured backend timeout is reached.
+    - When the countdown expires, what the user left is their answer: the typed
+      text, the attached images, and the ticked options when they differ from
+      the ones you marked `default: true`. A recommendation the user did not
+      change is not their choice. With nothing of theirs you get the configured
+      resubmit prompt, which means: call this tool again.
     - On success, returns a list of MCP content blocks (text + image) that
       include the user reply, selected options, and an optional prompt suffix.
     - On parameter validation failure, raises `ToolError` so the agent can

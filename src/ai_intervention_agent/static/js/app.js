@@ -1799,9 +1799,10 @@ async function submitFeedback() {
             refreshFeedbackCharCounter();
           }
         }
-        const allCheckboxes = document.querySelectorAll(
-          'input[type="checkbox"]',
-        );
+        // R941: only the boxes of the answer; the settings toggles on this page are checkboxes too.
+        const allCheckboxes = optionsContainer
+          ? optionsContainer.querySelectorAll('input[type="checkbox"]')
+          : [];
         const allCheckboxCount =
           allCheckboxes && Number.isFinite(allCheckboxes.length)
             ? allCheckboxes.length

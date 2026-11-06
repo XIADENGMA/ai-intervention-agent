@@ -204,7 +204,7 @@ Please configure my IDE / AI tool to use the `ai-intervention-agent` MCP server:
 
 - Real-time intervention: the agent pauses and waits for your input via `interactive_feedback`
 - Web UI: Markdown, code highlighting, and math rendering out of the box
-- Multi-task tabs: concurrent requests with independent countdowns, per-task draft autosave, and auto re-submit that keeps long sessions alive (at zero your typed text is submitted, with your ticks when they differ from the agent's recommendation; a recommendation you left alone is never sent as your answer, and nothing of yours means the resubmit prompt, never an empty one)
+- Multi-task tabs: concurrent requests with independent countdowns, per-task draft autosave, and auto re-submit that keeps long sessions alive (at zero your typed text and attached images are submitted, with your ticks when they differ from the agent's recommendation; a recommendation you left alone is never sent as your answer, and nothing of yours means the resubmit prompt, never an empty one)
 - Typing-hold: the countdown auto-extends while you type and never fires mid-input (web page and VS Code extension alike)
 - Skill and command picker: type `/` in the feedback box to insert an installed Agent Skill or custom command (Cursor / Claude Code / Codex layouts, auto-detected or set with `[feedback] skill_dirs`)
 - Local images in prompts: write `![alt](path/to/image.png)` in the message and the Web UI shows the file; only images inside your workspace folders and the temp directory are read (adjust with `[feedback] local_image_dirs`); click any image in the message to see it larger (Web UI and VS Code panel)

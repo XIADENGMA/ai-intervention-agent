@@ -243,7 +243,8 @@ def test_render_task_tabs_missing_container_does_not_block_nonempty_tasks() -> N
 def test_update_ui_state_chrome_missing_does_not_block_task_render_path() -> None:
     source = _read_source()
     parts = "\n\n".join(
-        _extract_function(source, name) for name in ("setHiddenById", "updateUI")
+        _extract_function(source, name)
+        for name in ("setHiddenById", "rememberTaskOptionSet", "updateUI")
     )
     script = textwrap.dedent(
         f"""
@@ -268,6 +269,7 @@ def test_update_ui_state_chrome_missing_does_not_block_task_render_path() -> Non
           }},
         }};
         let currentConfig = null;
+        let taskOptionSets = {{}};
         let lastRenderedPrompt = '';
         let lastRenderedOptions = 'old';
         let markdownRenderSeq = 0;
@@ -314,7 +316,8 @@ def test_update_ui_state_chrome_missing_does_not_block_task_render_path() -> Non
 def test_update_ui_missing_options_container_does_not_block_task_render_path() -> None:
     source = _read_source()
     parts = "\n\n".join(
-        _extract_function(source, name) for name in ("setHiddenById", "updateUI")
+        _extract_function(source, name)
+        for name in ("setHiddenById", "rememberTaskOptionSet", "updateUI")
     )
     script = textwrap.dedent(
         f"""
@@ -338,6 +341,7 @@ def test_update_ui_missing_options_container_does_not_block_task_render_path() -
           }},
         }};
         let currentConfig = null;
+        let taskOptionSets = {{}};
         let lastRenderedPrompt = '';
         let lastRenderedOptions = 'stale-options-cache';
         let markdownRenderSeq = 0;
@@ -391,7 +395,8 @@ def test_update_ui_present_options_container_still_rebuilds_default_checked_opti
 ):
     source = _read_source()
     parts = "\n\n".join(
-        _extract_function(source, name) for name in ("setHiddenById", "updateUI")
+        _extract_function(source, name)
+        for name in ("setHiddenById", "rememberTaskOptionSet", "updateUI")
     )
     script = textwrap.dedent(
         f"""
@@ -455,6 +460,7 @@ def test_update_ui_present_options_container_still_rebuilds_default_checked_opti
           }},
         }};
         let currentConfig = null;
+        let taskOptionSets = {{}};
         let lastRenderedPrompt = '';
         let lastRenderedOptions = 'old-options';
         let markdownRenderSeq = 0;
