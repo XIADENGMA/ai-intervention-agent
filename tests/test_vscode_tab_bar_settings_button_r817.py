@@ -236,6 +236,7 @@ def _render_script(*, with_scroller: bool) -> str:
         let lastTasksHash = '';
         let lastTaskIds = new Set();
         let hasInitializedTaskIdTracking = false;
+        let serverUnreachableBeforeTracking = false;
         let tabCountdownTimers = {{}};
         let tabCountdownRemaining = {{}};
         function clearInterval() {{}}

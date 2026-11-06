@@ -15,13 +15,16 @@ right rule: the delay goes back to the base only when the connection has lived f
 
 The page and the panel now follow it.  ``onopen`` records when the stream opened and leaves the
 delay alone; ``onerror`` settles the account first: a stream that lived 10 s or more restarts the
-back-off at 1 s, anything shorter keeps doubling (1, 2, 4, 8, 16, 30, 30 ... s).  Every way of
-dropping a source without an ``onerror`` (``_disconnectSSE``, ``_closeSseSource``, a second
-``_connectDirectSSE``) ends the clock too, so a later attempt that never opened is not credited
-with an old stream.  Nothing new is scheduled: the check is a comparison of two timestamps.
+back-off at 1 s, anything shorter keeps doubling up to the 30 s cap (1, 2, 4, 8, 16, 30, 30 ... s).
+R926: an attempt that never opened (the server cannot be reached) is capped at 5 s instead, so the
+first question after a restart is heard within seconds; an accepted stream keeps the 30 s cap.
+Every way of dropping a source without an ``onerror`` (``_disconnectSSE``, ``_closeSseSource``, a
+second ``_connectDirectSSE``) ends the clock too, so a later attempt that never opened is not
+credited with an old stream.  Nothing new is scheduled: the check is a comparison of two
+timestamps.
 
 The tests run both scripts in Node against a fake ``EventSource``, a fake clock and recorded
-timers: streams that drop at once keep backing off up to the 30 s cap, a stream that never opened
+timers: streams that drop at once keep backing off up to the 30 s cap (5 s when never opened), a stream that never opened
 does too, a stream that lived 10 s (and not 9.999 s) starts again at the base, the leader of a tab
 group tells its followers the delay it really uses, the status indicator reaches "disconnected"
 for a server that keeps dropping, and the panel's block behaves like the page's.
@@ -328,6 +331,8 @@ def _results(target: str) -> dict[str, object]:
 
 
 BACKOFF = [1000, 2000, 4000, 8000, 16000, 30000, 30000, 30000]
+# R926: a server that cannot be reached at all is retried every 5 s at most
+NEVER_OPENED = [1000, 2000, 4000, 5000, 5000, 5000, 5000, 5000]
 
 
 @pytest.fixture(params=["page", "panel"])
@@ -341,16 +346,17 @@ class TestTheBackoffOfAStreamThatIsAcceptedAndDropped:
     ) -> None:
         assert target["quickDrops"] == BACKOFF
 
-    def test_a_server_that_cannot_be_reached_backs_off_the_same_way(
+    def test_a_server_that_cannot_be_reached_is_retried_every_five_seconds_at_most(
         self, target: dict[str, object]
     ) -> None:
-        assert target["neverOpened"] == BACKOFF
+        assert target["neverOpened"] == NEVER_OPENED
 
     def test_an_attempt_that_never_opens_is_not_credited_with_the_stream_before_it(
         self, target: dict[str, object]
     ) -> None:
         # five connections that dropped at once took 31 s in all; the attempt after them never
-        # opened, so it has no stream of its own to be credited with
+        # opened, so it has no stream of its own to be credited with, and the one after that is
+        # back to the 5 s cap of a server that cannot be reached (R926)
         assert target["neverOpenedAfterQuickDrops"] == [
             1000,
             2000,
@@ -358,7 +364,7 @@ class TestTheBackoffOfAStreamThatIsAcceptedAndDropped:
             8000,
             16000,
             30000,
-            30000,
+            5000,
         ]
 
     def test_a_stream_that_lived_ten_seconds_starts_the_backoff_again(
@@ -415,7 +421,7 @@ class TestThePagesOwnSurroundings:
         self,
     ) -> None:
         statuses = _results("page")["statusesAfterSevenQuickDrops"]
-        assert statuses == ["reconnecting"] * 5 + ["disconnected"] * 2
+        assert statuses == ["reconnecting"] * 3 + ["disconnected"] * 4
 
     def test_the_leader_of_a_tab_group_announces_the_delay_it_uses(self) -> None:
         results = _results("page")

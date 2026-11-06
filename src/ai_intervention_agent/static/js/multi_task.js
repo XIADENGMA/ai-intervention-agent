@@ -19,6 +19,9 @@ if (typeof window.taskTextareaContents === "undefined") {
 if (typeof window.taskOptionsStates === "undefined") {
   window.taskOptionsStates = {};
 }
+if (typeof window.taskOptionSets === "undefined") {
+  window.taskOptionSets = {};
+}
 
 if (typeof window.taskImages === "undefined") {
   window.taskImages = {};
@@ -288,6 +291,7 @@ var tasksCountdownTickerTimer = window.tasksCountdownTickerTimer;
 var tasksPollingTimer = window.tasksPollingTimer;
 var taskTextareaContents = window.taskTextareaContents;
 var taskOptionsStates = window.taskOptionsStates;
+var taskOptionSets = window.taskOptionSets;
 var taskImages = window.taskImages;
 var pendingNewTaskCount = window.pendingNewTaskCount;
 var pendingNewTaskSummary = window.pendingNewTaskSummary;
@@ -614,6 +618,9 @@ function clearTaskLocalState(taskId) {
   if (taskOptionsStates[normalizedTaskId] !== undefined) {
     delete taskOptionsStates[normalizedTaskId];
   }
+  if (taskOptionSets[normalizedTaskId] !== undefined) {
+    delete taskOptionSets[normalizedTaskId];
+  }
   if (taskImages[normalizedTaskId] !== undefined) {
     delete taskImages[normalizedTaskId];
   }
@@ -757,6 +764,14 @@ var _sseDebounceTimer = null;
 // back to 1 s only after a stream that lived this long (the VS Code host uses the same 10 s).
 var SSE_STABLE_CONNECTION_MS = 10000;
 
+// R926: the longest wait between two reconnect attempts while the server cannot be reached. A
+// server that is down refuses at once, so an attempt every 5 s costs next to nothing, and the
+// first question after the server is started again reaches the page within seconds instead of up
+// to 30 s later. A server that accepts the stream and drops it (R821) costs a stream and a list
+// read per attempt, so after an opened stream the back-off keeps its old 30 s cap.
+var SSE_RECONNECT_MAX_MS = 5000;
+var SSE_RECONNECT_MAX_AFTER_DROP_MS = 30000;
+
 var SSE_SHARED_CHANNEL_NAME = "aiia:sse:v1";
 var SSE_SHARED_ELECTION_DELAY_MS = 160;
 var SSE_SHARED_LEADER_STALE_MS = 5000;
@@ -774,7 +789,8 @@ var SSE_STATUS_CONNECTED = "connected";
 var SSE_STATUS_RECONNECTING = "reconnecting";
 var SSE_STATUS_DISCONNECTED = "disconnected";
 
-var SSE_STATUS_DISCONNECTED_DELAY_MS = 30000;
+// "Disconnected" once the back-off has reached its cap.
+var SSE_STATUS_DISCONNECTED_DELAY_MS = SSE_RECONNECT_MAX_MS;
 
 function _resolveExtendCountdownLabel(state) {
   var key;
@@ -1325,6 +1341,7 @@ function _connectDirectSSE(sharedLeaderMode) {
   source.onerror = function () {
     if (_sseSource !== source) return;
     _sseConnected = false;
+    var streamOpened = _sseOpenedAtMs > 0;
     _settleSseBackoff();
     try {
       source.close();
@@ -1343,8 +1360,10 @@ function _connectDirectSSE(sharedLeaderMode) {
       scheduleNextTasksPoll(0);
     }
     if (_sseReconnectTimer) clearTimeout(_sseReconnectTimer);
+    // R926: a hidden page reconnects too. Polling stops while the page is hidden, so the stream is
+    // the only way it hears of a new task; a timer set from this event handler is not throttled by
+    // Chrome beyond its 1 s alignment, even in a long-hidden tab.
     _sseReconnectTimer = setTimeout(function () {
-      if (typeof document !== "undefined" && document.hidden) return;
       if (sharedLeaderMode && !_sseSharedIsLeader) return;
       _connectDirectSSE(sharedLeaderMode);
     }, _sseReconnectDelay);
@@ -1360,7 +1379,10 @@ function _connectDirectSSE(sharedLeaderMode) {
         ? SSE_STATUS_DISCONNECTED
         : SSE_STATUS_RECONNECTING,
     );
-    _sseReconnectDelay = Math.min(30000, _sseReconnectDelay * 2);
+    _sseReconnectDelay = Math.min(
+      streamOpened ? SSE_RECONNECT_MAX_AFTER_DROP_MS : SSE_RECONNECT_MAX_MS,
+      _sseReconnectDelay * 2,
+    );
   };
 }
 
@@ -1601,9 +1623,21 @@ function _handleSseLeaderMessage(message) {
     return;
   }
 
+  var joining = _sseSharedLeaderId !== leaderId;
   _sseSharedLeaderId = leaderId;
   _sseSharedLeaderSeenAtMs = _sseNowMs();
   _markSharedSseConnected();
+  // R926: a hidden page does not poll, so one that joins a tab group before it has read any list
+  // reads it once now; the leader's stream only carries what happens from here on. A page in
+  // front polls, and heartbeats never fetch (R837).
+  if (
+    joining &&
+    !hasLoadedTaskSnapshot &&
+    typeof document !== "undefined" &&
+    document.hidden
+  ) {
+    _scheduleSharedSseFetch("sse-open", 0);
+  }
 }
 
 function _onSseSharedMessage(event) {
@@ -1911,19 +1945,24 @@ function scheduleNextTasksPoll(delayMs) {
 }
 
 function startTasksPolling() {
-  if (typeof document !== "undefined" && document.hidden) {
-    _debugLog("Page hidden; skip starting task polling");
-    return;
+  const hidden = typeof document !== "undefined" && document.hidden;
+  if (hidden) {
+    // R926: a page that starts in the background still listens; the offline page reloads it the
+    // moment the server answers, often in a background tab, and the stream is how a hidden page
+    // hears of a new task. Polling waits until the page is shown.
+    if (!_sseSource && !_sseSharedChannel && !_sseReconnectTimer) {
+      _connectSSE();
+    }
+  } else {
+    stopTasksPolling();
+
+    _connectSSE();
+
+    tasksPollBackoffMs = _sseConnected
+      ? TASKS_POLL_SSE_FALLBACK_MS
+      : TASKS_POLL_BASE_MS;
+    scheduleNextTasksPoll(0);
   }
-
-  stopTasksPolling();
-
-  _connectSSE();
-
-  tasksPollBackoffMs = _sseConnected
-    ? TASKS_POLL_SSE_FALLBACK_MS
-    : TASKS_POLL_BASE_MS;
-  scheduleNextTasksPoll(0);
 
   if (!tasksPollVisibilityHandlerInstalled && typeof document !== "undefined") {
     tasksPollVisibilityHandlerInstalled = true;
@@ -1945,8 +1984,8 @@ function startTasksPolling() {
 
     try {
       if (typeof window !== "undefined" && window.addEventListener) {
+        // A hidden page only re-opens its stream here (startTasksPolling, R926).
         window.addEventListener("online", function () {
-          if (typeof document !== "undefined" && document.hidden) return;
           _debugLog(
             "Browser back online; restarting polling + SSE for fast recovery",
           );
@@ -1962,7 +2001,6 @@ function startTasksPolling() {
       if (typeof window !== "undefined" && window.addEventListener) {
         window.addEventListener("pageshow", function (e) {
           if (!e || !e.persisted) return;
-          if (typeof document !== "undefined" && document.hidden) return;
           _debugLog(
             "Page restored from BFCache; restarting polling + SSE for fast recovery",
           );
@@ -1975,7 +2013,11 @@ function startTasksPolling() {
     }
   }
 
-  _debugLog("Task polling started (SSE preferred + polling safety-net)");
+  _debugLog(
+    hidden
+      ? "Page hidden; SSE listens, task polling waits until the page is shown"
+      : "Task polling started (SSE preferred + polling safety-net)",
+  );
 }
 
 function stopTasksPolling(options) {
@@ -2047,25 +2089,85 @@ function _newTaskSummary(task) {
   return prompt.trim() ? prompt : "";
 }
 
+// R926: the offline page writes this just before it reloads the page because the server answers
+// again (offline.html, markRecovered). The tasks the first list then holds arrived while nothing
+// was listening, so they are announced instead of being taken for what the user has already seen.
+var OFFLINE_RECOVERY_MARK_KEY = "aiia:offline-recovered-at";
+var OFFLINE_RECOVERY_MARK_FRESH_MS = 60000;
+
+// The announcement of a recovered page's first list can come before app.js has applied the
+// user's notification settings; it waits for them, but never longer than this.
+var NOTIFICATION_SETTINGS_WAIT_MS = 3000;
+
+function _afterNotificationSettings(callback) {
+  var applied =
+    typeof window !== "undefined" ? window.__aiiaNotificationSettingsApplied : null;
+  if (!applied || typeof applied.then !== "function") {
+    callback();
+    return;
+  }
+  var done = false;
+  var run = function () {
+    if (done) return;
+    done = true;
+    callback();
+  };
+  applied.then(run, run);
+  setTimeout(run, NOTIFICATION_SETTINGS_WAIT_MS);
+}
+
+function _consumeOfflineRecoveryMark() {
+  try {
+    if (typeof sessionStorage === "undefined" || !sessionStorage) return false;
+    const raw = sessionStorage.getItem(OFFLINE_RECOVERY_MARK_KEY);
+    if (raw === null) return false;
+    sessionStorage.removeItem(OFFLINE_RECOVERY_MARK_KEY);
+    const age = Date.now() - Number(raw);
+    return age >= 0 && age <= OFFLINE_RECOVERY_MARK_FRESH_MS;
+  } catch (_e) {
+    return false;
+  }
+}
+
 function updateTasksList(tasks) {
   const taskDiff = _buildTaskListDiff(currentTasks, tasks);
   const isInitialTaskSnapshot = !hasLoadedTaskSnapshot;
+  const announceInitialSnapshot =
+    isInitialTaskSnapshot && _consumeOfflineRecoveryMark();
 
   const addedTasks = taskDiff.addedTaskIds;
+  // On a recovered page the first list may still hold tasks answered a moment ago.
+  const announcedTasks = announceInitialSnapshot
+    ? taskDiff.addedTasks.filter((task) => task && task.status !== "completed")
+    : null;
+  const announcedCount = announcedTasks
+    ? announcedTasks.length
+    : addedTasks.length;
   if (addedTasks.length > 0) {
     _debugLog(`Detected ${addedTasks.length} new task(s)`);
 
-    if (!isInitialTaskSnapshot) {
+    if (
+      (!isInitialTaskSnapshot || announceInitialSnapshot) &&
+      announcedCount > 0
+    ) {
 
       const pageHidden =
         typeof document !== "undefined" && document.hidden === true;
 
       // One new request has words of its own; several are only counted.
       const addedSummary =
-        addedTasks.length === 1 ? _newTaskSummary(taskDiff.addedTasks[0]) : "";
+        announcedCount === 1
+          ? _newTaskSummary(
+              announcedTasks ? announcedTasks[0] : taskDiff.addedTasks[0],
+            )
+          : "";
 
-      if (activeTaskId && !pageHidden) {
-        pendingNewTaskCount += addedTasks.length;
+      if (announceInitialSnapshot) {
+        _afterNotificationSettings(function () {
+          showNewTaskNotification(announcedCount, undefined, addedSummary);
+        });
+      } else if (activeTaskId && !pageHidden) {
+        pendingNewTaskCount += announcedCount;
         window.pendingNewTaskCount = pendingNewTaskCount;
         pendingNewTaskSummary = pendingNewTaskCount === 1 ? addedSummary : "";
         window.pendingNewTaskSummary = pendingNewTaskSummary;
@@ -2091,7 +2193,7 @@ function updateTasksList(tasks) {
         }, 150);
         window.newTaskHintTimer = newTaskHintTimer;
       } else {
-        showNewTaskNotification(addedTasks.length, undefined, addedSummary);
+        showNewTaskNotification(announcedCount, undefined, addedSummary);
       }
     }
 
@@ -2194,6 +2296,9 @@ function updateTasksList(tasks) {
     setActiveTaskId(nextActiveTaskId);
     if (activeTaskId) {
       _debugLog(`Sync activeTaskId: ${oldActiveTaskId} -> ${activeTaskId}`);
+      // From one task to another. Without a previous task the boxes on screen are the ones
+      // loadConfig rendered for this very task before multi-task support started.
+      if (oldActiveTaskId) showRememberedOptionsOfActiveTask();
     } else if (oldActiveTaskId) {
       _debugLog(
         `No open tasks remain; reset activeTaskId: ${oldActiveTaskId} -> null`,
@@ -2665,17 +2770,12 @@ async function switchTask(taskId) {
     }
 
     updateDescriptionDisplay(cachedTask.prompt);
-    if (cachedTask.predefined_options) {
-      updateOptionsDisplay(
-        cachedTask.predefined_options,
-        cachedTask.predefined_options_defaults,
-      );
-    }
 
     updateFeedbackPlaceholder(cachedTask.feedback_placeholder);
 
     updateHeaderChip(cachedTask.header_label);
   }
+  showRememberedOptionsOfActiveTask();
 
   try {
 
@@ -2762,6 +2862,39 @@ function updateCountdownRingColors(oldActiveTaskId, newActiveTaskId) {
   }
 }
 
+// R929: each task's options and recommendations as its details gave them. The task list
+// (GET /api/tasks) carries neither, yet a switch has to show the next task's boxes before its
+// details arrive, and the countdown of a task in the background compares its saved ticks with them.
+function rememberTaskOptionSet(taskId, options, defaults) {
+  const key = normalizeTaskIdValue(taskId);
+  if (!key || !findOpenTaskById(currentTasks, key)) return;
+  taskOptionSets[key] = {
+    options: Array.isArray(options) ? options : [],
+    defaults: Array.isArray(defaults) ? defaults : [],
+  };
+}
+
+// R929: right after the active task changed, before its details arrive. The boxes on screen may
+// still be another task's, and a tick or a Submit would then count for this one: show this task's
+// remembered options, or none until its details come.
+function showRememberedOptionsOfActiveTask() {
+  if (!activeTaskId) return;
+  try {
+    const container = document.getElementById("options-container");
+    if (
+      container &&
+      container.dataset &&
+      container.dataset.renderedTaskId === String(activeTaskId)
+    ) {
+      return;
+    }
+    const known = taskOptionSets[activeTaskId];
+    updateOptionsDisplay(known ? known.options : [], known ? known.defaults : []);
+  } catch (error) {
+    console.warn("Showing the options of the active task failed:", error);
+  }
+}
+
 async function loadTaskDetails(taskId) {
   try {
     const response = await fetchWithTimeout(
@@ -2770,6 +2903,14 @@ async function loadTaskDetails(taskId) {
       10000,
     );
     const data = await response.json();
+
+    if (data && data.success && data.task) {
+      rememberTaskOptionSet(
+        taskId,
+        data.task.predefined_options,
+        data.task.predefined_options_defaults,
+      );
+    }
 
     if (taskId !== activeTaskId) {
       _debugLog(
@@ -3045,6 +3186,11 @@ function updateOptionsDisplay(options, optionDefaults) {
       checkbox.type = "checkbox";
       checkbox.id = `option-${index}`;
       checkbox.value = option;
+      // R924: what the AI recommended, so the countdown can tell a suggestion left alone from an
+      // answer (collectSelectedOptionsForTask).
+      if (defaults[index] === true && checkbox.dataset) {
+        checkbox.dataset.recommended = "true";
+      }
 
       const checkboxId = `option-${index}`;
       if (keepSelection) {
@@ -3477,8 +3623,14 @@ function collectTypedFeedbackForTask(taskId) {
   return "";
 }
 
+// R924: the options the reviewer chose when the countdown ends. A box the AI pre-checked
+// (``default: true``) and nobody touched is the AI's own suggestion, not an answer, so boxes that
+// still stand exactly as recommended count as no choice at all: the task then gets the typed text
+// alone, or the resubmit prompt when nothing was typed. Any difference from the recommendation is
+// the reviewer's doing, and then every checked box is sent, recommended ones included.
 function collectSelectedOptionsForTask(taskId) {
   const labels = [];
+  let changedByReviewer = false;
   try {
     if (taskId === activeTaskId && typeof document !== "undefined") {
       const container = document.getElementById("options-container");
@@ -3494,25 +3646,31 @@ function collectSelectedOptionsForTask(taskId) {
           for (let index = 0; index < boxCount; index += 1) {
             if (!(index in boxes)) continue;
             const box = boxes[index];
-            if (box.checked) labels.push(box.value);
+            const checked = box.checked === true;
+            const recommended = !!(
+              box.dataset && box.dataset.recommended === "true"
+            );
+            if (checked !== recommended) changedByReviewer = true;
+            if (checked) labels.push(box.value);
           }
-          return labels;
+          return changedByReviewer ? labels : [];
         }
       }
     }
-    const task = findTaskById(window.currentTasks || [], taskId);
-    const options = task && task.predefined_options;
+    // R929: the task list carries no options; what this task's details gave (rememberTaskOptionSet).
+    const known = taskOptionSets[normalizeTaskIdValue(taskId)];
+    const options = known && known.options;
     if (options && options.length) {
       const states = taskOptionsStates && taskOptionsStates[taskId];
-      const defaults = Array.isArray(task.predefined_options_defaults)
-        ? task.predefined_options_defaults
-        : [];
+      const defaults = known.defaults;
       const optionCount = options.length;
       for (let index = 0; index < optionCount; index += 1) {
         if (!(index in options)) continue;
+        const recommended = defaults[index] === true;
         const checked = states
-          ? states["option-" + index] || states[index]
-          : defaults[index] === true;
+          ? !!(states["option-" + index] || states[index])
+          : recommended;
+        if (checked !== recommended) changedByReviewer = true;
         if (checked) {
           labels.push(options[index]);
         }
@@ -3521,7 +3679,7 @@ function collectSelectedOptionsForTask(taskId) {
   } catch (e) {
     _debugLog(`collectSelectedOptionsForTask failed for ${taskId}: ${e}`);
   }
-  return labels;
+  return changedByReviewer ? labels : [];
 }
 
 // R854: nobody pressed anything when the countdown ends, so an automatic submit that is refused,
@@ -3862,6 +4020,12 @@ function handleRealtimeOptionsAutosave(event) {
   ) {
     return;
   }
+  // R928: the boxes belong to the task they were rendered for, which is not always the active
+  // one: switchTask points activeTaskId at the next task before that task's details arrive.
+  const ownerTaskId = optionsContainer.dataset
+    ? optionsContainer.dataset.renderedTaskId
+    : "";
+  if (!ownerTaskId) return;
   const checkboxes = optionsContainer.querySelectorAll(
     'input[type="checkbox"]',
   );
@@ -3872,7 +4036,7 @@ function handleRealtimeOptionsAutosave(event) {
     const checkbox = checkboxes[index];
     states[checkbox.id] = checkbox.checked;
   }
-  taskOptionsStates[activeTaskId] = states;
+  taskOptionsStates[ownerTaskId] = states;
 }
 
 function bindRealtimeTextareaAutosave(textarea) {

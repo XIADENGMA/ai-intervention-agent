@@ -372,19 +372,33 @@
         var activePingController = null;
         var pollGeneration = 0;
 
-        // R252 / cr45 §7 follow-up #2：exponential backoff
-        // 让长时间断网（小时级别）不会持续以 5s 间隔产生 720 req/h
-        // 的 idle-tab churn。窗口 5s → 10s → 20s → 40s → 60s (max)。
-        // 一次成功 ping 会让用户自动 reload，所以 backoff 累积不会
-        // 让"刚刚恢复"的检测被严重延迟（最坏多等 60s）。
+        // R926：每 5s 探测一次，标签页在后台也照常探测（R252 曾退避到 60s，
+        // 后台还完全不探测）。服务一般是第一个问题把它拉起来的，探测晚了，
+        // 第一个问题就没人通知；服务没起来时的探测是一个立刻被拒绝的 HEAD，
+        // 每小时 720 次的代价可以忽略。
         var BACKOFF_INITIAL_MS = 5000;
-        var BACKOFF_MAX_MS = 60000;
+        var BACKOFF_MAX_MS = 5000;
         var BACKOFF_FACTOR = 2;
         var PING_TIMEOUT_MS = 4000;
         var currentDelayMs = BACKOFF_INITIAL_MS;
 
         function reload() {
           window.location.reload();
+        }
+
+        // R926：告诉重新加载出来的页面，它看到的任务是没人在听的时候来的，
+        // 要照常通知（multi_task.js 读取后删除这个标记）。
+        function markRecovered() {
+          try {
+            if (typeof sessionStorage !== "undefined" && sessionStorage) {
+              sessionStorage.setItem(
+                "aiia:offline-recovered-at",
+                String(Date.now())
+              );
+            }
+          } catch (_e) {
+            /* 存储不可用：页面照旧加载，只是不带这个标记 */
+          }
         }
 
         function setStatus(msg, isOnline) {
@@ -435,7 +449,6 @@
 
         function scheduleAutoCheck(delayMs) {
           clearPingTimer();
-          if (isHidden()) return;
           var generation = (pollGeneration += 1);
           pingTimer = setTimeout(function () {
             pingTimer = null;
@@ -474,15 +487,16 @@
         }
 
         async function autoCheck(generation) {
-          if (generation !== pollGeneration || isHidden()) return;
+          if (generation !== pollGeneration) return;
           var ok = await ping();
-          if (generation !== pollGeneration || isHidden()) return;
+          if (generation !== pollGeneration) return;
           if (ok) {
+            markRecovered();
             setStatus(T.back, true);
             scheduleReload(600);
             return;
           }
-          // 失败 → 增长 delay 再调度（exponential backoff with cap）
+          // 失败 → 按 backoff 算下一次（R926 起初值与上限都是 5s，间隔固定）
           currentDelayMs = Math.min(
             currentDelayMs * BACKOFF_FACTOR,
             BACKOFF_MAX_MS
@@ -491,25 +505,20 @@
         }
 
         function resumeAutoCheck(immediate) {
-          if (isHidden()) return;
           currentDelayMs = BACKOFF_INITIAL_MS;
           scheduleAutoCheck(immediate ? 0 : currentDelayMs);
         }
 
-        // 浏览器 online 事件：连接恢复立刻自动重试
-        // 重置 backoff 让用户回到 fast-poll 模式（如果 online 事件
-        // 误报，下一轮失败会再次开始 backoff 累积）
+        // 浏览器 online 事件：连接恢复立刻探测一次，之后照常每 5s 一次
         window.addEventListener("online", function () {
           pauseAutoCheck();
           setStatus(T.online, true);
           resumeAutoCheck(true);
         });
 
+        // 隐藏时照常探测；回到前台时立刻探测一次。
         document.addEventListener("visibilitychange", function () {
-          if (isHidden()) {
-            pauseAutoCheck();
-            return;
-          }
+          if (isHidden()) return;
           resumeAutoCheck(true);
         });
 
@@ -518,7 +527,7 @@
           if (event && event.persisted) resumeAutoCheck(true);
         });
 
-        // 后台 ping：从 5s 开始，失败逐步 backoff 到 max 60s
+        // 后台 ping：每 5s 一次，标签页在后台也照常进行
         resumeAutoCheck(false);
 
         if (btn) {

@@ -43,7 +43,7 @@
       "label": "即時",
       "connected": "已連線 — 即時更新中",
       "reconnecting": "正在重新連線…",
-      "disconnected": "已中斷 — 每 30 秒重試"
+      "disconnected": "已中斷 — 正在自動重試"
     },
     "extendCountdown": {
       "label": "+60秒",

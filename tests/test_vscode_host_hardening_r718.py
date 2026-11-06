@@ -132,7 +132,8 @@ class TestExtensionUsesBoundedParser(unittest.TestCase):
 
     def test_backoff_constants(self) -> None:
         self.assertIn("const SSE_RECONNECT_BASE_MS = 1000;", self.src)
-        self.assertIn("const SSE_RECONNECT_MAX_MS = 30000;", self.src)
+        self.assertIn("const SSE_RECONNECT_MAX_MS = 5000;", self.src)
+        self.assertIn("const SSE_RECONNECT_MAX_AFTER_DROP_MS = 30000;", self.src)
         self.assertIn("const SSE_STABLE_CONNECTION_MS = 10000;", self.src)
 
     def test_200_response_no_longer_resets_the_backoff(self) -> None:
@@ -157,7 +158,12 @@ class TestExtensionUsesBoundedParser(unittest.TestCase):
             body.index("setTimeout("),
             "连接时长必须在安排重连之前结算并清零",
         )
-        self.assertIn("Math.min(SSE_RECONNECT_MAX_MS, _sseReconnectDelay * 2)", body)
+        # R925: the cap depends on whether this attempt's stream was ever accepted.
+        self.assertRegex(
+            body,
+            r"Math\.min\(\s*streamOpened \? SSE_RECONNECT_MAX_AFTER_DROP_MS : SSE_RECONNECT_MAX_MS,"
+            r"\s*_sseReconnectDelay \* 2,\s*\)",
+        )
 
     def test_every_teardown_ends_the_stability_clock(self) -> None:
         disconnect = _extract_function_body(_read(EXTENSION_TS), "_disconnectSSE")

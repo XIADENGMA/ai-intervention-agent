@@ -27,7 +27,8 @@ def test_realtime_options_autosave_uses_sparse_safe_indexed_loop() -> None:
     assert "if (!(index in checkboxes)) continue;" in body
     assert "const checkbox = checkboxes[index];" in body
     assert "states[checkbox.id] = checkbox.checked;" in body
-    assert "taskOptionsStates[activeTaskId] = states;" in body
+    # R928: filed under the task the boxes were rendered for, not whichever task is active.
+    assert "taskOptionsStates[ownerTaskId] = states;" in body
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
@@ -44,6 +45,7 @@ def test_realtime_options_autosave_preserves_state_without_nodelist_foreach() ->
           },
         };
         const optionsContainer = {
+          dataset: { renderedTaskId: 'task-a' },
           querySelectorAll(selector) {
             operations.push(['queryAll', selector]);
             return checkboxList;

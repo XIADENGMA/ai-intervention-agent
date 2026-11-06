@@ -234,20 +234,23 @@ class TestOnlineEventRecovery(unittest.TestCase):
             "'online' handler 必须调用 startTasksHealthCheck()",
         )
 
-    def test_online_handler_respects_document_hidden(self) -> None:
-        """``online`` handler 必须先检查 ``document.hidden``，避免后台标签页无谓重连。"""
+    def test_online_handler_wakes_no_polling_in_a_hidden_tab(self) -> None:
+        """``online`` 交给 ``startTasksPolling``，后台标签页只会重新打开 SSE（R926：后台也要
+        收得到新任务），不会被唤醒成 active polling；真正的轮询仍由回到前台时的
+        visibilitychange handler 开始。"""
         match = re.search(
-            r"window\.addEventListener\(\s*['\"]online['\"]\s*,\s*function\s*\([^)]*\)\s*\{(?P<body>.*?)\n\s*\}",
+            r"function startTasksPolling\(\) \{\n  const hidden = [^\n]*document\.hidden;\n"
+            r"  if \(hidden\) \{(?P<branch>.*?)\n  \} else \{",
             self.source,
             re.DOTALL,
         )
-        assert match is not None, "无法定位 online handler 函数体"
-        body = match.group("body")
-        self.assertIn(
-            "document.hidden",
-            body,
-            "'online' handler 应检查 document.hidden，避免后台标签页被网络恢复"
-            "事件唤醒成 active polling（visibilitychange handler 会负责真正可见时的重连）",
+        assert match is not None, "无法定位 startTasksPolling 的后台分支"
+        branch = match.group("branch")
+        self.assertIn("_connectSSE()", branch)
+        self.assertNotIn(
+            "scheduleNextTasksPoll",
+            branch,
+            "后台分支不能安排轮询（visibilitychange handler 会在真正可见时开始轮询）",
         )
 
     def test_online_listener_wrapped_in_try_catch(self) -> None:

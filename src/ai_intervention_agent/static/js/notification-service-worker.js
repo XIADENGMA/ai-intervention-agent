@@ -1,6 +1,8 @@
 const STATIC_CACHE_NAME = 'aiia-static-v2'
 
-const OFFLINE_CACHE_NAME = 'aiia-offline-v2'
+// Bump whenever offline.html changes: an installed worker re-installs, and only then fetches the
+// page again, when the bytes of this script change.
+const OFFLINE_CACHE_NAME = 'aiia-offline-v3'
 const OFFLINE_FALLBACK_URL = '/offline.html'
 
 const MAX_ENTRIES = 200

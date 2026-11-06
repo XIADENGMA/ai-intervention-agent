@@ -210,7 +210,14 @@
 
       logDebug('[notify-core] New task(s) detected: ' + msg)
 
-      refreshNotificationSettingsFromServer({ force: false, silent: true }).catch(function () {})
+      // R926: the first list after the server could not be reached is announced before the panel
+      // ever read the settings (the read at start-up failed), and the defaults would show a banner
+      // the user may have turned off; it waits for the read, which has its own timeout.
+      if (!notificationSettings) {
+        await refreshNotificationSettingsFromServer({ force: false, silent: true }).catch(function () {})
+      } else {
+        refreshNotificationSettingsFromServer({ force: false, silent: true }).catch(function () {})
+      }
 
       var settings = notificationSettings || { enabled: true, macosNativeEnabled: true }
       if (settings && settings.enabled === false) {

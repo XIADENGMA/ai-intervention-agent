@@ -194,6 +194,7 @@ def test_render_task_tabs_missing_container_does_not_block_nonempty_tasks() -> N
         let lastTasksHash = 'stale';
         let lastTaskIds = new Set();
         let hasInitializedTaskIdTracking = false;
+        let serverUnreachableBeforeTracking = false;
         let tabCountdownTimers = {{ old: 123 }};
         let tabCountdownRemaining = {{ old: 5 }};
         const cleared = [];

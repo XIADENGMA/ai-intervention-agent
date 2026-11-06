@@ -124,13 +124,13 @@ sequenceDiagram
     Agent->>AIIA: interactive_feedback
     AIIA->>UI: SSE task_changed (new task)<br/>countdown = feedback.frontend_countdown
     Note over UI: countdown hits 0<br/>(human not typing)
-    UI->>AIIA: POST /api/tasks/{id}/submit<br/>(what the human typed or ticked,<br/>else the configured resubmit_prompt)
+    UI->>AIIA: POST /api/tasks/{id}/submit<br/>(what the human typed, and the ticks when they differ from the AI's recommendation:<br/>options the AI pre-checked and nobody touched are no answer,<br/>so with nothing else the configured resubmit_prompt)
     AIIA->>Agent: SSE task_changed (completed)<br/>the agent gets the resubmit prompt back
 
     Note over UI,AIIA: ② SSE drop → degraded poll → reconnect
     UI--xAIIA: SSE disconnect (sleep/network jitter)
     UI->>AIIA: GET /api/tasks (fallback poll: 2s,<br/>backing off to 30s on errors)
-    UI->>AIIA: SSE reconnect (exponential backoff)
+    UI->>AIIA: SSE reconnect (exponential backoff: up to 5s while the server<br/>cannot be reached, up to 30s after a stream that opened and dropped,<br/>also while the tab is in the background)
     AIIA-->>UI: SSE resumed
     UI->>AIIA: GET /api/tasks (once, as soon as the stream<br/>is back: subscribe first, then read the list)
 
@@ -143,6 +143,17 @@ sequenceDiagram
     UI->>AIIA: POST /api/tasks/{id}/submit
     AIIA->>Agent: SSE task_changed (completed) (full reply)
 ```
+
+**The first question.** The Web UI is started by the first `interactive_feedback` call, so
+the first question of a session usually arrives while the page and the VS Code panel cannot
+reach the server yet. Once it is up: an offline page in a background tab, which checks the
+server at 5s intervals, leaves a mark in `sessionStorage` and reloads the page, which then
+announces the open tasks of its first task list; a page that is already open (also in the
+background) reconnects its SSE stream within 5s and reads the list again when it opens; the
+VS Code panel, when it could not reach the server before its first list, announces the open
+tasks of that list too. The VS Code extension host, which notifies whenever the panel is not in
+view (also in a window where the panel was never opened), does the same with its first list
+after an outage and reads the list as soon as its stream opens.
 
 ### Agent-side parameters (LLM passes these via MCP)
 

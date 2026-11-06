@@ -116,13 +116,13 @@ sequenceDiagram
     Agent->>AIIA: interactive_feedback
     AIIA->>UI: SSE task_changed（新任务）<br/>倒计时 = feedback.frontend_countdown
     Note over UI: 倒计时归零<br/>（人未在输入）
-    UI->>AIIA: POST /api/tasks/{id}/submit<br/>（人已输入/勾选的内容，否则配置的 resubmit_prompt）
+    UI->>AIIA: POST /api/tasks/{id}/submit<br/>（人输入的文字，以及和 AI 推荐不一样的勾选：<br/>AI 预勾而没人动过的选项不算回答，<br/>什么都没有时发配置的 resubmit_prompt）
     AIIA->>Agent: SSE task_changed（completed）<br/>agent 收到 resubmit prompt
 
     Note over UI,AIIA: ② SSE 断流 → 降级 polling → 重连
     UI--xAIIA: SSE 断开（休眠/网络抖动）
     UI->>AIIA: GET /api/tasks（降级 polling：2s，<br/>出错时退避到 30s）
-    UI->>AIIA: SSE 重连（指数退避）
+    UI->>AIIA: SSE 重连（指数退避：连不上服务时最长 5s，<br/>连上过又断开时最长 30s；标签页在后台时也照常重连）
     AIIA-->>UI: SSE 恢复
     UI->>AIIA: GET /api/tasks（流一恢复就读一次：<br/>先订阅、再读取列表）
 
@@ -135,6 +135,14 @@ sequenceDiagram
     UI->>AIIA: POST /api/tasks/{id}/submit
     AIIA->>Agent: SSE task_changed（completed）（完整回复）
 ```
+
+**第一个问题。** Web UI 是第一次调用 `interactive_feedback` 时才启动的，所以每个会话的
+第一个问题到来时，网页和 VS Code 面板通常还连不上服务。服务一起来：后台标签页里的离线页
+每隔 5s 探测一次服务，探测成功就在 `sessionStorage` 里留一个标记再重新加载页面，重新加载出来的
+页面据此把第一份任务列表里没完成的任务当作新任务通知；已经打开的页面（在后台也一样）在
+5s 内重连上 SSE，连上就重读一次任务列表；VS Code 面板在第一次读到列表之前连不上服务时，
+同样通知第一份列表里没完成的任务。面板不在视图里时（包括这个窗口里从没打开过面板）由 VS Code
+扩展宿主通知：它在服务不可达之后的第一份列表同样通知没完成的任务，事件流一打开就重读一次列表。
 
 ### Agent 端参数（LLM 通过 MCP 传入）
 

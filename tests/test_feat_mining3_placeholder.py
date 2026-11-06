@@ -202,18 +202,16 @@ class TestFrontendHelper(unittest.TestCase):
 
     def test_switch_task_calls_helper_from_cache(self) -> None:
         """switchTask cached 路径必须立即调 updateFeedbackPlaceholder。"""
-        # 上下文锚点：cachedTask.predefined_options 那块之后必须有
-        # updateFeedbackPlaceholder(cachedTask.feedback_placeholder)
-        m = re.search(
-            r"updateOptionsDisplay\(\s*cachedTask\.predefined_options[\s\S]*?\}",
-            self.src,
-        )
+        # R929：任务列表不带选项，switchTask 里读 cachedTask.predefined_options 的那段从没生效过，
+        # 已删除；锚点改为 switchTask 的函数体本身。
+        m = re.search(r"async function switchTask\([\s\S]*?\n\}", self.src)
         self.assertIsNotNone(m)
-        # 同一函数体内之后 1000 char 内必须出现 helper 调用
-        idx = self.src.find(
-            "updateFeedbackPlaceholder(cachedTask.feedback_placeholder)"
+        assert m is not None
+        self.assertIn(
+            "updateFeedbackPlaceholder(cachedTask.feedback_placeholder)",
+            m.group(0),
+            "cache 路径必须调 updateFeedbackPlaceholder",
         )
-        self.assertNotEqual(idx, -1, "cache 路径必须调 updateFeedbackPlaceholder")
 
     def test_load_task_details_calls_helper(self) -> None:
         """async loadTaskDetails 异步详情回来后也必须 sync placeholder。"""

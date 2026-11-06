@@ -234,7 +234,9 @@ def _offline_harness(case_js: str) -> str:
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
-def test_hidden_tabs_pause_and_visible_tabs_resume_offline_reconnect_polling() -> None:
+def test_hidden_tabs_keep_probing_and_visible_tabs_probe_at_once() -> None:
+    # R926: a hidden offline page keeps probing, so a background tab finds the server the first
+    # question started; coming back to the front probes at once.
     script = _offline_harness(
         """
         const initial = sandbox.__activeTimers();
@@ -242,6 +244,7 @@ def test_hidden_tabs_pause_and_visible_tabs_resume_offline_reconnect_polling() -
         sandbox.__document.visibilityState = 'hidden';
         sandbox.__documentListeners.visibilitychange[0]();
         const hidden = sandbox.__activeTimers();
+        const clearedWhileHidden = sandbox.__clearedTimers.length;
 
         sandbox.__document.hidden = false;
         sandbox.__document.visibilityState = 'visible';
@@ -251,6 +254,7 @@ def test_hidden_tabs_pause_and_visible_tabs_resume_offline_reconnect_polling() -
         process.stdout.write(JSON.stringify({
           initial,
           hidden,
+          clearedWhileHidden,
           clearedCount: sandbox.__clearedTimers.length,
           visible,
           listenerCounts: {
@@ -266,7 +270,8 @@ def test_hidden_tabs_pause_and_visible_tabs_resume_offline_reconnect_polling() -
 
     assert json.loads(_run_node(script)) == {
         "initial": [{"id": 1, "delay": 5000}],
-        "hidden": [],
+        "hidden": [{"id": 1, "delay": 5000}],
+        "clearedWhileHidden": 0,
         "clearedCount": 1,
         "visible": [{"id": 2, "delay": 0}],
         "listenerCounts": {

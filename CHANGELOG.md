@@ -9,9 +9,153 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
-### Changed
+### Fixed
 
-- Nothing yet.
+- A countdown that ends while nobody is at the page no longer sends the AI's own recommendation
+  back as the user's answer (R924). An option the AI marks with `default: true` is pre-checked on
+  the page and in the VS Code panel, and when the countdown ended the auto-submit sent every
+  checked box, so an untouched recommendation reached the AI as a choice the user had made: with
+  `{"label": "Run the tests", "default": true}` and the user away, the AI was told after four
+  minutes that the user agreed. R715 had made it so on purpose: it read the TODO item "nothing
+  typed, no option chosen: return the timeout prompt even if the AI has a recommendation" as a bug
+  report and reversed v1.8.10, which sent only the options the user had touched. Now boxes that
+  stand exactly as the AI recommended count as no choice: the task gets the configured
+  `resubmit_prompt`, or only the typed text when something was typed. Any difference from the
+  recommendation is the user's doing, and then every checked box is sent, recommended ones
+  included, as before. Nothing new is remembered for this: the page marks each recommended
+  checkbox (`data-recommended`) when it renders the options and the panel reads the task's
+  `predefined_options_defaults`, so a re-render, a task switch or a restored selection keeps the
+  comparison right. A manual Submit is unchanged. In a real Chromium against a Web UI with a 10 s
+  countdown and the options `同意跑测试` (recommended) and `回滚变更`, leaving the page alone used to
+  complete the task with `selected_options: ["同意跑测试"]` and no text; now it completes with the
+  resubmit prompt and no options, ticking the second box sends both, and typed text alone is sent
+  without options. A new module of 27 tests and the R715 module (22 tests, 6 of them with new
+  expectations): 21 of the 49 fail on the old code, the other 28 are controls; 10 one-point
+  mutants are all caught. The architecture guides, the MCP tool reference and the READMEs say
+  what the countdown sends.
+- The first question of a session reaches the browser page and the VS Code panel within
+  seconds, also in a background tab (R926). The Web UI is started by the first
+  `interactive_feedback` call and stops with the MCP server, so that question always arrived
+  while the page and the panel could not reach the server, and four things let it go
+  unannounced. While the server was down the service worker showed the offline page, which
+  reloaded the page once the server answered, and the reloaded page took its first task list for
+  what the user had already seen. In a background tab the offline page did not probe at all, the
+  page gave up reconnecting its stream as soon as `document.hidden` was true (polling stops while
+  hidden), and a page that started hidden opened no stream and installed no visibility handler,
+  so a hidden tab heard of nothing until it was shown again, against the design of 1f1eadcc
+  (keep the stream while hidden so that a background tab can show a desktop notification). The
+  panel took its first list for the baseline too. And the reconnects backed off to 30 s (stream)
+  and 60 s (offline page). Now the offline page probes every 5 s whether the tab is shown or not,
+  and when the server answers it writes `aiia:offline-recovered-at` to `sessionStorage` before it
+  reloads; the page reads and removes the mark with its first list and, when the mark is at most
+  60 s old, announces the tasks of that list that are not completed (without the mark the first
+  list stays silent, as before); that announcement waits for `app.js` to apply the user's
+  notification settings (3 s at most), so a user who turned notifications or sound off is not
+  overruled by the defaults. The stream reconnects while hidden too (the timer is set from the
+  stream's `error` handler, which Chrome aligns to 1 s but does not throttle further, even in a
+  tab hidden for long); a page that starts hidden, or comes back hidden from the back/forward
+  cache, or sees the network return, opens its stream without polling, and starts polling once it
+  is shown; a hidden page that joins a tab group as a follower reads the list once. An attempt
+  that never reached the server now backs off to 5 s at most on the page and in the panel, while
+  a stream that opened and then dropped keeps the 30 s cap of R821 (each such cycle costs a list
+  read); the status turns "disconnected" once the back-off reaches 5 s, and its tooltip no longer
+  promises "every 30s" ("retrying automatically"). The panel announces the open tasks of its
+  first list when a poll failed before it, forgets that failure while it is hidden (the extension
+  host announces then), and reads the notification settings before announcing when it never
+  managed to read them (they were defaults with a banner switched on). The service worker's
+  offline cache is now `aiia-offline-v3`, so an installed worker re-installs and caches the new
+  offline page (it did so within 2.8 s of the first page load in the run below). In a real
+  Chromium against an isolated Web UI, with the tab's documents reporting hidden: a tab on the
+  offline page used to stay there for 40 s after the first question had started the server, with
+  no notification; now it reloads 5.4 s after the question and shows the desktop notification
+  with the question's words at 5.6 s. A loaded page in the background that saw the server restart
+  used to hear nothing for 40 s; now its notification comes 1.0 s after the question. A new
+  module of 37 tests and updated R821, offline-page, PWA, status-indicator, online-recovery,
+  back/forward-cache and service-worker tests: 38 of them fail on the old code, and 30 one-point
+  mutants are all caught. The architecture guides describe how the first question is found.
+- The VS Code extension host announces the first question after the Web UI starts, reads the task
+  list as soon as its event stream opens, and finds a restarted Web UI within about 5 s (R925).
+  The host's status poll took its first successful task list for a baseline, so when the Web UI
+  had been started by the first question, that question was absorbed without a notification.
+  Opening the event stream only synced the language, and the stream carries only what happens
+  after it opened (a restarted server numbers its events from 1 again, so the `last_event_id` the
+  host remembers replays nothing): a task created before the stream opened waited for the next
+  scheduled poll, 60 s away while the stream is up. And reconnects backed off to 30 s. Now a
+  status poll or a stream request that gets no answer at all before the first list marks an
+  outage, and that list then counts its open tasks as new (the panel in view still keeps the host
+  quiet, the notification centre still dedupes, a Web UI that answered with an error status was
+  not down, and a `serverUrl` change starts over); an accepted stream asks for one poll at once,
+  joined to a poll already running so that polls stay single-flight; a successful poll no longer
+  reopens the stream while a reconnect is scheduled, so the back-off holds for a server that
+  accepts the stream and ends it; and an attempt that got no response is retried within 5 s,
+  while a stream that was accepted and dropped keeps the 30 s cap (each such cycle costs a poll).
+  Drafted by a subagent in its own worktree and finished here. 15 tests run in a real VS Code
+  extension host against a fake Web UI on a free port (13 of them fail on the old host): among
+  them, a question asked while the Web UI was down is announced once it answers, the host is back
+  within 6 s of a Web UI that returns after a longer outage, and a stream accepted and ended at
+  once is retried after 1, 2, 4 and 8 s with at most one poll per opening and never two polls at
+  once. A source module of 13 tests pins what they rely on; the R718 back-off test follows the
+  two caps.
+- In a VS Code or Cursor window where the AI Intervention Agent panel was never opened, the
+  plugin notifies new questions again (R927). The extension host leaves notifications to the panel
+  while the panel is in view (8da85e7a, so that the two do not both notify), and it learns whether
+  the panel is in view only from the panel, which reports when it is resolved, shown, hidden or
+  disposed; `isViewVisible` started as `true`. A panel that was never opened (another view in the
+  side bar, the side bar closed, the chat in front) never reported anything, so the host took it
+  for visible and stayed quiet, and there was no panel to notify either: no notification at all.
+  `isViewVisible` now starts as `false`, and only the panel's reports change it. The test window of
+  the extension-host suite never opens the panel either, so the extension activated there now
+  notifies for real: `.vscode-test.mjs` now points its `serverUrl` at a port that refuses (it used
+  to poll whatever Web UI runs on the machine at the default `http://localhost:8080`, the one the
+  developer is using), and the fake Web UI of the R925 suite switches notifications off. A new
+  extension-host test (a panel never opened: the first question after an outage and a later one
+  are both announced, nothing is skipped as "panel in view") fails on the old host; the "panel in
+  view" test now shows the panel first. A source module of 7 tests pins the default, the only
+  writer, the gate, the panel's reports and the isolation of the test window.
+- A box ticked while the page or the VS Code panel is switching tasks stays with the task it
+  belongs to (R928). Both make the next task the active one first and fetch its details after, and
+  until they arrive the boxes on screen are still the previous task's: one `loadTaskDetails` round
+  trip on the page, an activation request and a refresh in the panel. A tick in that moment was
+  saved for the next task: the page's realtime autosave and the panel's change listener filed
+  whatever was on screen under `activeTaskId`, and the panel's `saveLocalStateForTask` did the same
+  when a second switch came before the first one's config. The next task's options were then
+  rendered with that tick, and since R924 a selection that differs from the recommendation is an
+  answer, so its countdown sent an option the user had never chosen. The page's
+  `saveComposerState` already saved the boxes only for the task they were rendered for; the
+  realtime autosave now follows the same rule (`data-rendered-task-id`), and the panel files ticks
+  under `currentConfig.task_id`, the task whose config it rendered last, and only when that task
+  has options. In a real Chromium with task A (`a0`, `a1`) and task B (`b0` recommended, `b1`),
+  switching to B and ticking `a1` before B's details arrived used to show B with `b1` ticked and
+  complete it with `selected_options: ["b1"]`; now B shows its recommendation and completes with
+  the resubmit prompt, and the tick stays with A. A new module of 11 tests: 10 fail on the old
+  code, 1 is a control; 6 one-point mutants are all caught. The R616 and R452 autosave tests now
+  mark their options as rendered for the task they save.
+- The page shows the options of the task you switch to, and the countdown of a task left in the
+  background sends what was ticked on it (R929). The task list (`GET /api/tasks`) carries a
+  100-character preview of the prompt and no options, yet two places looked for options in it, so
+  neither ever worked. `switchTask` updated the page from the list at once and only managed the
+  prompt: until the next task's details arrived, the previous task's boxes stood under its prompt,
+  where a tick or a Submit counted for the next task. And the countdown of a task that is not on
+  screen was meant to compare the ticks saved for it with its recommendation (R715) but never
+  found its options, so a tick on a task the user had left was lost: the task got the resubmit
+  prompt. A switch made by the server (the active task answered, the next one moves up) had the
+  same window. Now the page remembers each task's options and recommendations whenever its
+  details arrive, also when the user has moved on by then, and forgets them with the task's other
+  local state. Right after the active task changes, the options area shows the remembered options
+  with the task's saved ticks, or nothing until its details come, and is left alone when it
+  already shows this task; the first task after loading keeps the options `loadConfig` drew for
+  it, and a failure while drawing them is logged without stopping the switch. The countdown of a task in the background compares its saved ticks with the remembered
+  recommendation; a task never looked at has nothing ticked and still sends no answer. In a real
+  Chromium with task A (`a0`, `a1`) and task B (`b0` recommended, `b1`): ticking `a1` and switching
+  to B used to leave A's boxes on screen under B, switching back to A showed B's boxes, and when
+  A's countdown ended in the background it was answered with the resubmit prompt; now B shows
+  nothing until its details arrive, A comes back at once with `a1` ticked, and A is answered with
+  `selected_options: ["a1"]`. A new module of 15 tests: 11 fail on the old code, 4 are controls (the
+  active tab clicked again, the first task after loading, an untouched or never-seen task in the
+  background, a failure while drawing the options); 10 one-point mutants are all caught. Tests in
+  the R715, R689 and R574 modules that put options into list entries now give their tasks the
+  shape of the real list and remember the options through the page's own function; the fake
+  options container of the R452 and R612 switch tests gets a class list.
 
 ## [1.9.1] - 2026-10-28
 

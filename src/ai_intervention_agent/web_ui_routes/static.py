@@ -309,9 +309,10 @@ class StaticRoutesMixin:
 
                 页面复用主界面设计 token（暖炭暗色 / 米白亮色 +
                 localStorage 主题偏好），文案按浏览器语言单语显示
-                （en / zh-CN / zh-TW 内联），并提供重连按钮、指数退避
-                后台 ping（5s → 60s）自动检测服务恢复、``online``
-                事件监听 —— 服务恢复时自动 reload。
+                （en / zh-CN / zh-TW 内联），并提供重连按钮、每 5s
+                一次的后台 ping（标签页在后台也照常进行，R926）自动检测
+                服务恢复、``online`` 事件监听 —— 服务恢复时写下恢复标记
+                再自动 reload。
 
             返回值：
                 offline.html 内容（text/html MIME；``Cache-Control:

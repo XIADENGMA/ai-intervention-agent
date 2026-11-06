@@ -249,6 +249,7 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
 
   let extKnownTaskIds = new Set<string>();
   let extTaskTrackingInitialized = false;
+  let extServerWasUnreachable = false;
 
   const formatTotalCount = (n: unknown): string => {
     const num =
@@ -405,12 +406,14 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
     const prevConnected = lastConnected;
     const prevActive = lastActive;
     const prevPending = lastPending;
+    let answered = false;
 
     try {
       const resp = await fetch(`${requestServerUrl}/api/tasks`, {
         signal: controller ? controller.signal : undefined,
         headers: { Accept: "application/json", "Cache-Control": "no-cache" },
       } as RequestInit);
+      answered = true;
 
       if (!resp.ok) {
         discardResponseBody(resp);
@@ -484,12 +487,16 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
             if (!t || !t.task_id) continue;
             const taskId = String(t.task_id);
             currentIds.add(taskId);
-            if (extTaskTrackingInitialized && !extKnownTaskIds.has(taskId)) {
+            const isNew =
+              !extKnownTaskIds.has(taskId) &&
+              (extTaskTrackingInitialized ||
+                (extServerWasUnreachable && t.status !== "completed"));
+            if (isNew) {
               newTaskData.push({ id: taskId, prompt: String(t.prompt || "") });
               newTaskIds.push(taskId);
             }
           }
-          if (newTaskData.length > 0 && extTaskTrackingInitialized) {
+          if (newTaskData.length > 0) {
             if (
               provider &&
               typeof (provider as unknown as Record<string, unknown>)
@@ -520,7 +527,10 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
             extTaskTrackingInitialized = true;
             logger.event(
               "ext.tracking_initialized",
-              { knownCount: currentIds.size },
+              {
+                knownCount: currentIds.size,
+                afterOutage: extServerWasUnreachable,
+              },
               { level: "info" },
             );
           }
@@ -534,6 +544,7 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
       if (isStaleStatusPoll()) {
         return null;
       }
+      if (!answered) extServerWasUnreachable = true;
       const durationMs = Date.now() - startedAt;
       const errName = e instanceof Error ? e.name : "";
       const errMsg = e instanceof Error ? e.message : String(e);
@@ -584,7 +595,10 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
   let statusPollTimer: ReturnType<typeof setTimeout> | null = null;
   let statusPollBackoffMs = STATUS_POLL_FAST_MS;
   let statusPollInFlight = false;
-  let isViewVisible = true;
+  let statusPollAgain = false;
+  // R927: false until the panel reports that it is shown. The host leaves new-task notifications to
+  // a visible panel; a panel that was never opened in this window must not keep the host quiet.
+  let isViewVisible = false;
   let isWindowFocused = vscode.window.state.focused;
   let lastWebviewStatsAtMs = 0;
 
@@ -592,7 +606,10 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
   let _sseConnected = false;
   let _sseReconnectTimer: ReturnType<typeof setTimeout> | null = null;
   const SSE_RECONNECT_BASE_MS = 1000;
-  const SSE_RECONNECT_MAX_MS = 30000;
+  // R925: an attempt that never got a response is retried within 5 s (a server that is down refuses
+  // at once); after a stream the server accepted and dropped, the R718 cap of 30 s stays.
+  const SSE_RECONNECT_MAX_MS = 5000;
+  const SSE_RECONNECT_MAX_AFTER_DROP_MS = 30000;
   const SSE_STABLE_CONNECTION_MS = 10000;
   let _sseReconnectDelay = SSE_RECONNECT_BASE_MS;
   let _sseConnectedAtMs = 0;
@@ -649,6 +666,7 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
       _sseConnectedAtMs = Date.now();
       logger.event("sse.connected", {}, { level: "debug" });
       syncHostLanguage();
+      pollOnStreamOpen();
 
       const handleSseEvent = (sseEvent: SseEvent): void => {
         const dataStr = sseEvent.data;
@@ -781,14 +799,16 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
     });
 
     req.on("error", () => {
-      if (_sseReq === req) _handleSSEError();
+      if (_sseReq !== req) return;
+      extServerWasUnreachable = true;
+      _handleSSEError();
     });
     _sseReq = req;
   };
 
   const _handleSSEError = (): void => {
-    const connectedForMs =
-      _sseConnectedAtMs > 0 ? Date.now() - _sseConnectedAtMs : 0;
+    const streamOpened = _sseConnectedAtMs > 0;
+    const connectedForMs = streamOpened ? Date.now() - _sseConnectedAtMs : 0;
     _sseConnectedAtMs = 0;
     if (connectedForMs >= SSE_STABLE_CONNECTION_MS) {
       _sseReconnectDelay = SSE_RECONNECT_BASE_MS;
@@ -813,7 +833,10 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
       _sseReconnectTimer = null;
       if (!statusPollDisposed) _connectSSE();
     }, _sseReconnectDelay);
-    _sseReconnectDelay = Math.min(SSE_RECONNECT_MAX_MS, _sseReconnectDelay * 2);
+    _sseReconnectDelay = Math.min(
+      streamOpened ? SSE_RECONNECT_MAX_AFTER_DROP_MS : SSE_RECONNECT_MAX_MS,
+      _sseReconnectDelay * 2,
+    );
   };
 
   const _disconnectSSE = (): void => {
@@ -877,7 +900,7 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
       const connected = await updateStatusBar();
       if (connected === true) {
         statusPollBackoffMs = STATUS_POLL_FAST_MS;
-        if (!_sseConnected && !_sseReq) _connectSSE();
+        if (!_sseConnected && !_sseReq && !_sseReconnectTimer) _connectSSE();
       } else if (connected === false) {
         statusPollBackoffMs = Math.min(
           STATUS_POLL_MAX_MS,
@@ -887,9 +910,18 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
     } finally {
       statusPollInFlight = false;
       if (!statusPollDisposed) {
-        scheduleStatusPoll(computeNextDelayMs());
+        scheduleStatusPoll(statusPollAgain ? 0 : computeNextDelayMs());
       }
+      statusPollAgain = false;
     }
+  };
+
+  const pollOnStreamOpen = (): void => {
+    if (statusPollInFlight) {
+      statusPollAgain = true;
+      return;
+    }
+    scheduleStatusPoll(0);
   };
 
   const provider = new WebviewProvider(
@@ -1000,6 +1032,7 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
       statusPollBackoffMs = STATUS_POLL_FAST_MS;
       extKnownTaskIds = new Set<string>();
       extTaskTrackingInitialized = false;
+      extServerWasUnreachable = false;
       _lastEventId = null;
       _sseReconnectDelay = SSE_RECONNECT_BASE_MS;
       statusBar.tooltip = `AI Intervention Agent\nserverUrl: ${serverUrl}\n${hostT("statusBar.language")}: ${hostLang}\n${hostT("statusBar.clickToOpen")}\n${hostT("statusBar.openSettings")}`;

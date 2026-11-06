@@ -103,9 +103,9 @@ class TestWebRuntimeBehavior(unittest.TestCase):
 
             activeTaskId = 't-typed';
             taskTextareaContents['t-typed'] = 'user typed feedback';
-            window.currentTasks = [
-              { task_id: 't-typed', predefined_options: ['A', 'B'] },
-            ];
+            // R929: the task list carries no options; the page remembers them from the details.
+            window.currentTasks = [{ task_id: 't-typed' }];
+            rememberTaskOptionSet('t-typed', ['A', 'B'], []);
             taskOptionsStates['t-typed'] = { 'option-1': true };
 
             await autoSubmitTask('t-typed');

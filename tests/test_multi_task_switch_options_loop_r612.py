@@ -45,6 +45,7 @@ def test_composer_saves_options_without_nodelist_foreach() -> None:
         };
         const optionsContainer = {
           dataset: { renderedTaskId: 'old' },
+          classList: { add() {}, remove() {} },
           querySelectorAll(selector) {
             if (selector !== 'input[type="checkbox"]') {
               throw new Error('unexpected selector: ' + selector);

@@ -1,25 +1,30 @@
-"""R715 回归护栏：倒计时自动提交必须带上 AI 推荐的预勾选项（TODO 修复一）。
+"""R715 回归护栏：倒计时自动提交时选项从哪里读、新任务从哪套勾选开始。
 
 背景：
 
-1. v1.8.10（``692170f``，移除 yesno 功能的提交）顺带引入了 ``taskUserOptionInteracted``
-   守卫——自动提交只在「用户碰过选项」时才携带选项。AI 用 ``{"label", "default": true}``
-   推荐的预勾选项在用户没点过的情况下被整个丢弃，AI 只收到 ``resubmit_prompt``。
-   R689 的原始契约是「归零自动提交已输入文本 / 已勾选选项」。
+1. v1.8.10（``692170f``，移除 yesno 功能的提交）引入了 ``taskUserOptionInteracted``
+   守卫——自动提交只在「用户碰过选项」时才携带选项。R715 当时把这当成回归，改成
+   「自动提交 = 手动提交」，连 AI 预勾、用户没碰过的推荐项一起发出。
 2. Web 端 ``updateOptionsDisplay`` 把容器里任何已存在的复选框都当成「用户已操作过」，
    按序号继承——不管它们属于哪个任务。上一个任务提交后残留的（全未勾选的）DOM 会
    覆盖下一个任务的 AI 推荐，甚至把上一个任务的勾选泄漏进下一次提交。
 
+R924 推翻了第 1 点：用户的本意是「未输入、未选中选项，即使 AI 有推荐也返回超时
+prompt」。AI 预勾、没人动过的推荐项是 AI 自己的建议，不是用户的回答；用户不在时把它
+当成回答发回去，AI 会以为用户同意了。新规则见 ``test_auto_submit_untouched_recommendation_r924.py``；
+本文件保留 R715 仍然成立的部分，并按 R924 改了期望值。
+
 契约：
 
-- 自动提交 = 手动点「提交」此刻会发送的内容（输入的文本 + 当前勾选项，含预勾选的
-  推荐项）；只有「没输入且一个选项都没勾」才回落到 ``resubmit_prompt``。
+- 勾选和 AI 推荐完全一致视为没有作答：没输入就回落到 ``resubmit_prompt``，输入了就只发
+  文字；和推荐有任何不同，就发全部已勾选项（含推荐项）和文字。
 - 当前任务的选项在屏幕上（``#options-container`` 的 ``renderedTaskId`` 与任务一致）时，
   DOM 是唯一真源：用户取消全部勾选 → 空数组，不得回落到 AI 默认值。
-- 选项不在屏幕上（后台任务 / 页面仍显示别的任务）时：任务保存的选择优先，其次 AI 推荐。
+- 选项不在屏幕上（后台任务 / 页面仍显示别的任务）时：任务保存的选择优先，其次 AI 推荐
+  （没人动过的推荐不算作答）。
 - 渲染选项时只有「同一个任务重渲染」才继承 DOM 的当前选择；换了任务必须从该任务自己的
   AI 推荐开始。
-- ``taskUserOptionInteracted`` 已删除，两端都不得再出现。
+- ``taskUserOptionInteracted`` 已删除，两端都不得再出现（R924 用和推荐比较代替标记）。
 """
 
 from __future__ import annotations
@@ -52,11 +57,14 @@ fetchFeedbackPromptsFresh = async () => {
   return { resubmit_prompt: 'RESUBMIT' };
 };
 
+// [label, checked, recommended]: ``updateOptionsDisplay`` marks a box the AI recommended with
+// ``dataset.recommended = "true"`` (R924).
 function makeBoxes(spec) {
   return spec.map((entry, index) => ({
     id: 'option-' + index,
     value: entry[0],
     checked: entry[1],
+    dataset: entry[2] ? { recommended: 'true' } : {},
   }));
 }
 
@@ -109,7 +117,7 @@ def _vscode_source() -> str:
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
 class TestWebAutoSubmitOptions(unittest.TestCase):
-    def test_untouched_ai_recommendation_is_auto_submitted(self) -> None:
+    def test_untouched_ai_recommendation_is_not_an_answer(self) -> None:
         result = _run(
             """
             activeTaskId = 't1';
@@ -118,15 +126,15 @@ class TestWebAutoSubmitOptions(unittest.TestCase):
               predefined_options: ['A', 'B', 'C'],
               predefined_options_defaults: [false, true, false],
             }];
-            mount(makeContainer('t1', makeBoxes([['A', false], ['B', true], ['C', false]])));
+            mount(makeContainer('t1', makeBoxes([['A', false], ['B', true, true], ['C', false]])));
             await autoSubmitTask('t1');
             process.stdout.write(JSON.stringify({ submissions, promptsFetched }));
             """
         )
         self.assertEqual(
-            result["submissions"], [{"taskId": "t1", "text": "", "options": ["B"]}]
+            result["submissions"], [{"taskId": "t1", "text": "RESUBMIT", "options": []}]
         )
-        self.assertEqual(result["promptsFetched"], 0)
+        self.assertEqual(result["promptsFetched"], 1)
 
     def test_unchecking_every_recommendation_falls_back_to_resubmit_prompt(
         self,
@@ -139,7 +147,7 @@ class TestWebAutoSubmitOptions(unittest.TestCase):
               predefined_options: ['A', 'B', 'C'],
               predefined_options_defaults: [false, true, false],
             }];
-            mount(makeContainer('t1', makeBoxes([['A', false], ['B', false], ['C', false]])));
+            mount(makeContainer('t1', makeBoxes([['A', false], ['B', false, true], ['C', false]])));
             await autoSubmitTask('t1');
             process.stdout.write(JSON.stringify({ submissions, promptsFetched }));
             """
@@ -149,7 +157,9 @@ class TestWebAutoSubmitOptions(unittest.TestCase):
         )
         self.assertEqual(result["promptsFetched"], 1)
 
-    def test_typed_text_and_checked_options_are_sent_together(self) -> None:
+    def test_typed_text_goes_alone_while_the_recommendation_is_untouched(
+        self,
+    ) -> None:
         result = _run(
             """
             activeTaskId = 't1';
@@ -159,7 +169,7 @@ class TestWebAutoSubmitOptions(unittest.TestCase):
               predefined_options_defaults: [false, true],
             }];
             mount(
-              makeContainer('t1', makeBoxes([['A', false], ['B', true]])),
+              makeContainer('t1', makeBoxes([['A', false], ['B', true, true]])),
               { value: 'hello' },
             );
             await autoSubmitTask('t1');
@@ -168,36 +178,62 @@ class TestWebAutoSubmitOptions(unittest.TestCase):
         )
         self.assertEqual(
             result["submissions"],
-            [{"taskId": "t1", "text": "hello", "options": ["B"]}],
+            [{"taskId": "t1", "text": "hello", "options": []}],
+        )
+        self.assertEqual(result["promptsFetched"], 0)
+
+    def test_typed_text_and_a_changed_selection_are_sent_together(self) -> None:
+        result = _run(
+            """
+            activeTaskId = 't1';
+            window.currentTasks = [{
+              task_id: 't1',
+              predefined_options: ['A', 'B'],
+              predefined_options_defaults: [false, true],
+            }];
+            mount(
+              makeContainer('t1', makeBoxes([['A', true], ['B', true, true]])),
+              { value: 'hello' },
+            );
+            await autoSubmitTask('t1');
+            process.stdout.write(JSON.stringify({ submissions, promptsFetched }));
+            """
+        )
+        self.assertEqual(
+            result["submissions"],
+            [{"taskId": "t1", "text": "hello", "options": ["A", "B"]}],
         )
         self.assertEqual(result["promptsFetched"], 0)
 
     def test_checkboxes_rendered_for_another_task_are_not_trusted(self) -> None:
+        # Trusted, the old task's checked B (not recommended there) would be sent as ["B"];
+        # the new task's own data is its untouched recommendation, which is no answer.
         result = _run(
             """
             activeTaskId = 'new';
-            window.currentTasks = [{
-              task_id: 'new',
-              predefined_options: ['A', 'B'],
-              predefined_options_defaults: [true, false],
-            }];
+            window.currentTasks = [{ task_id: 'new' }];
+            rememberTaskOptionSet('new', ['A', 'B'], [true, false]);
             mount(makeContainer('old', makeBoxes([['A', false], ['B', true]])));
             await autoSubmitTask('new');
             process.stdout.write(JSON.stringify({ submissions, promptsFetched }));
             """
         )
         self.assertEqual(
-            result["submissions"], [{"taskId": "new", "text": "", "options": ["A"]}]
+            result["submissions"],
+            [{"taskId": "new", "text": "RESUBMIT", "options": []}],
         )
 
-    def test_background_task_uses_saved_selection_then_ai_recommendation(self) -> None:
+    def test_background_task_sends_a_changed_saved_selection_not_the_bare_recommendation(
+        self,
+    ) -> None:
         result = _run(
             """
             activeTaskId = 'other';
-            window.currentTasks = [
-              { task_id: 'bg-saved', predefined_options: ['A', 'B'], predefined_options_defaults: [false, true] },
-              { task_id: 'bg-fresh', predefined_options: ['A', 'B'], predefined_options_defaults: [false, true] },
-            ];
+            // R929: the task list carries no options; the page remembers what each task's
+            // details gave.
+            window.currentTasks = [{ task_id: 'other' }, { task_id: 'bg-saved' }, { task_id: 'bg-fresh' }];
+            rememberTaskOptionSet('bg-saved', ['A', 'B'], [false, true]);
+            rememberTaskOptionSet('bg-fresh', ['A', 'B'], [false, true]);
             taskOptionsStates['bg-saved'] = { 'option-0': true, 'option-1': false };
             await autoSubmitTask('bg-saved');
             await autoSubmitTask('bg-fresh');
@@ -208,7 +244,7 @@ class TestWebAutoSubmitOptions(unittest.TestCase):
             result["submissions"],
             [
                 {"taskId": "bg-saved", "text": "", "options": ["A"]},
-                {"taskId": "bg-fresh", "text": "", "options": ["B"]},
+                {"taskId": "bg-fresh", "text": "RESUBMIT", "options": []},
             ],
         )
 
@@ -216,9 +252,8 @@ class TestWebAutoSubmitOptions(unittest.TestCase):
         result = _run(
             """
             activeTaskId = 'other';
-            window.currentTasks = [
-              { task_id: 'bg', predefined_options: ['A', 'B'], predefined_options_defaults: [false, true] },
-            ];
+            window.currentTasks = [{ task_id: 'other' }, { task_id: 'bg' }];
+            rememberTaskOptionSet('bg', ['A', 'B'], [false, true]);
             taskOptionsStates['bg'] = { 'option-0': false, 'option-1': false };
             await autoSubmitTask('bg');
             process.stdout.write(JSON.stringify({ submissions, promptsFetched }));
@@ -352,7 +387,8 @@ class TestSourceContract(unittest.TestCase):
     def test_web_collect_trusts_dom_only_when_rendered_for_the_task(self) -> None:
         body = _extract_function_body(_web_source(), "collectSelectedOptionsForTask")
         self.assertIn("renderedTaskId", body)
-        self.assertIn("predefined_options_defaults", body)
+        # R929: a task that is not on screen is compared with what its details gave.
+        self.assertIn("taskOptionSets", body)
 
     def test_web_render_records_which_task_the_checkboxes_belong_to(self) -> None:
         body = _extract_function_body(_web_source(), "updateOptionsDisplay")
@@ -377,7 +413,11 @@ let autoSubmitAttempted = {};
 let submitInFlight = false;
 let submitBackoffUntilMs = 0;
 let taskTextareaContents = {};
-let currentConfig = { task_id: 't1', predefined_options: ['A', 'B', 'C'] };
+let currentConfig = {
+  task_id: 't1',
+  predefined_options: ['A', 'B', 'C'],
+  predefined_options_defaults: [false, true, false],
+};
 const boxes = {
   'option-0': { checked: false },
   'option-1': { checked: false },
@@ -430,7 +470,7 @@ def _run_vscode(case_js: str) -> dict:
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
 class TestVscodeAutoSubmitOptions(unittest.TestCase):
-    def test_untouched_ai_recommendation_is_auto_submitted(self) -> None:
+    def test_untouched_ai_recommendation_is_not_an_answer(self) -> None:
         result = _run_vscode(
             """
             boxes['option-1'].checked = true;
@@ -439,9 +479,10 @@ class TestVscodeAutoSubmitOptions(unittest.TestCase):
             """
         )
         self.assertEqual(
-            result["submissions"], [{"text": "", "options": ["B"], "taskId": "t1"}]
+            result["submissions"],
+            [{"text": "RESUBMIT", "options": [], "taskId": "t1"}],
         )
-        self.assertEqual(result["promptsFetched"], 0)
+        self.assertEqual(result["promptsFetched"], 1)
 
     def test_nothing_typed_and_nothing_checked_falls_back_to_resubmit_prompt(
         self,
@@ -458,7 +499,9 @@ class TestVscodeAutoSubmitOptions(unittest.TestCase):
         )
         self.assertEqual(result["promptsFetched"], 1)
 
-    def test_typed_text_and_checked_options_are_sent_together(self) -> None:
+    def test_typed_text_goes_alone_while_the_recommendation_is_untouched(
+        self,
+    ) -> None:
         result = _run_vscode(
             """
             textarea.value = 'hello';
@@ -469,7 +512,23 @@ class TestVscodeAutoSubmitOptions(unittest.TestCase):
         )
         self.assertEqual(
             result["submissions"],
-            [{"text": "hello", "options": ["B"], "taskId": "t1"}],
+            [{"text": "hello", "options": [], "taskId": "t1"}],
+        )
+        self.assertEqual(result["promptsFetched"], 0)
+
+    def test_typed_text_and_a_changed_selection_are_sent_together(self) -> None:
+        result = _run_vscode(
+            """
+            textarea.value = 'hello';
+            boxes['option-0'].checked = true;
+            boxes['option-1'].checked = true;
+            await autoSubmit();
+            process.stdout.write(JSON.stringify({ submissions, promptsFetched }));
+            """
+        )
+        self.assertEqual(
+            result["submissions"],
+            [{"text": "hello", "options": ["A", "B"], "taskId": "t1"}],
         )
         self.assertEqual(result["promptsFetched"], 0)
 

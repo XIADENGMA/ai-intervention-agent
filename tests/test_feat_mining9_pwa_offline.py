@@ -107,11 +107,11 @@ class TestOfflineHtml(unittest.TestCase):
 
     def test_periodic_ping_check(self) -> None:
         # R252 cycle-10：从 setInterval 切到 setTimeout-recursion +
-        # exponential backoff 5s → 60s。仍有 5000 (initial delay) +
-        # 60000 (max) 常量保证后台 ping 可发生
+        # exponential backoff 5s → 60s。R926 把上限降到 5s（每 5s 探测一次，
+        # 后台也照常探测），让第一个问题拉起服务后几秒内就能被发现
         self.assertIn("scheduleAutoCheck", self.html)
         self.assertIn("BACKOFF_INITIAL_MS = 5000", self.html)
-        self.assertIn("BACKOFF_MAX_MS = 60000", self.html)
+        self.assertIn("BACKOFF_MAX_MS = 5000", self.html)
         self.assertIn("BACKOFF_FACTOR = 2", self.html)
         self.assertIn("PING_TIMEOUT_MS = 4000", self.html)
 
@@ -183,7 +183,8 @@ class TestServiceWorkerOfflineSupport(unittest.TestCase):
 
     def test_offline_cache_name_constant(self) -> None:
         self.assertIn("OFFLINE_CACHE_NAME", self.js)
-        self.assertIn("'aiia-offline-v2'", self.js)
+        # The version goes up whenever offline.html changes (R895, R926).
+        self.assertRegex(self.js, r"'aiia-offline-v\d+'")
 
     def test_offline_fallback_url_constant(self) -> None:
         self.assertIn("OFFLINE_FALLBACK_URL", self.js)

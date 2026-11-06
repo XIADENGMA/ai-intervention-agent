@@ -116,6 +116,14 @@ Request **interactive user feedback** through the Web UI (browser or VS Code Web
   - Each option max length: **10000** characters (overflow truncated)
   - Non-string / non-`{label,...}` items are silently dropped
   - `null` / missing / `[]` means no predefined options
+  - A recommendation is not an answer: when the countdown ends and the boxes
+    stand exactly as recommended, the agent gets the configured
+    `resubmit_prompt` (or only the typed text, when the user typed
+    something), never the recommended options as the user's choice. When the
+    checked boxes differ from the recommendation (ticking a box and unticking
+    it again leaves them as recommended), the auto-submit sends every checked
+    box with the text. A manual Submit sends whatever is checked, recommended
+    boxes included.
   - **Removed in R167 (v1.6.0+)**: the legacy parallel-array shape
     `predefined_options_defaults` (sibling boolean array) has been removed —
     use the `list[dict]` shape above to express "recommended" options.

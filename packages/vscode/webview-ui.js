@@ -1522,6 +1522,11 @@
   // A stream that the server accepts and then drops at once must not restart the back-off: it goes
   // back to 1 s only after a stream that lived this long (the extension host uses the same 10 s).
   const SSE_STABLE_CONNECTION_MS = 10000
+  // R926: the longest wait between two reconnect attempts while the server cannot be reached (the
+  // page uses the same caps). A server that is down refuses at once, so trying this often costs
+  // next to nothing; after an opened stream that dropped (R821) the old 30 s cap stays.
+  const SSE_RECONNECT_MAX_MS = 5000
+  const SSE_RECONNECT_MAX_AFTER_DROP_MS = 30000
 
   let _lastEventId = null
 
@@ -1529,6 +1534,10 @@
   let lastTaskIds = new Set()
 
   let hasInitializedTaskIdTracking = false
+  // R926: a poll failed before the first list was read. That list then holds what arrived while
+  // the panel could not reach the server (the server is started by the first question), and its
+  // open tasks are announced instead of being taken for what the user has already seen.
+  let serverUnreachableBeforeTracking = false
   let lastCountdownTaskId = null
 
   function getNextBackoffMs(currentMs) {
@@ -1637,6 +1646,7 @@
     source.onerror = function () {
       if (_sseSource !== source) return
       _sseConnected = false
+      const streamOpened = _sseOpenedAtMs > 0
       _settleSseBackoff()
       try {
         source.close()
@@ -1656,7 +1666,10 @@
         if (typeof document !== 'undefined' && document.hidden) return
         _connectSSE()
       }, _sseReconnectDelay)
-      _sseReconnectDelay = Math.min(30000, _sseReconnectDelay * 2)
+      _sseReconnectDelay = Math.min(
+        streamOpened ? SSE_RECONNECT_MAX_AFTER_DROP_MS : SSE_RECONNECT_MAX_MS,
+        _sseReconnectDelay * 2
+      )
     }
   }
 
@@ -1686,6 +1699,9 @@
     pollingVisibilityHandlerInstalled = true
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
+        // R926: while the panel is hidden the extension host announces new tasks, so a first list
+        // read after the panel is shown again must not announce them a second time.
+        serverUnreachableBeforeTracking = false
         stopPolling()
       } else {
 
@@ -2342,16 +2358,7 @@
 
       const optionsContainerEl = document.getElementById('optionsContainer')
       if (optionsContainerEl) {
-        optionsContainerEl.addEventListener('change', e => {
-          if (!activeTaskId) return
-          const checkboxes = optionsContainerEl.querySelectorAll('input[type="checkbox"]')
-          const states = {}
-          checkboxes.forEach((cb, index) => {
-            states[index] = !!cb.checked
-          })
-          taskOptionsStates[activeTaskId] = states
-          schedulePersistUiState()
-        })
+        optionsContainerEl.addEventListener('change', rememberOnScreenOptionStates)
       }
 
       const settingsBtn = document.getElementById('settingsBtn')
@@ -2630,6 +2637,7 @@
   }
 
   function handleTasksPollFailure() {
+    if (!hasInitializedTaskIdTracking) serverUnreachableBeforeTracking = true
     updateServerStatus(false)
     if (currentConfig && currentConfig.task_id) {
       return false
@@ -2823,6 +2831,7 @@
       lastTasksHash = ''
       lastTaskIds = new Set()
       hasInitializedTaskIdTracking = true
+      serverUnreachableBeforeTracking = false
       hideTabs()
       showNoContent()
       syncServerLanguage()
@@ -2935,6 +2944,28 @@
     return normalizedImages
   }
 
+  // R928: the option boxes on screen belong to the task whose config was rendered last, which is
+  // not always activeTaskId: switchToTask points it at the next task before that task's config
+  // arrives.
+  function taskWhoseOptionsAreOnScreen() {
+    if (!currentConfig || !currentConfig.task_id) return ''
+    const options = currentConfig.predefined_options
+    return Array.isArray(options) && options.length > 0 ? currentConfig.task_id : ''
+  }
+
+  function rememberOnScreenOptionStates() {
+    const ownerTaskId = taskWhoseOptionsAreOnScreen()
+    if (!activeTaskId || !ownerTaskId) return
+    const optionsContainer = document.getElementById('optionsContainer')
+    if (!optionsContainer) return
+    const states = {}
+    optionsContainer.querySelectorAll('input[type="checkbox"]').forEach((cb, index) => {
+      states[index] = !!cb.checked
+    })
+    taskOptionsStates[ownerTaskId] = states
+    schedulePersistUiState()
+  }
+
   function saveLocalStateForTask(taskId) {
     if (!taskId) return
     try {
@@ -2944,7 +2975,7 @@
       }
 
       const optionsContainer = document.getElementById('optionsContainer')
-      if (optionsContainer) {
+      if (optionsContainer && taskWhoseOptionsAreOnScreen() === taskId) {
         const states = {}
         const checkboxes = optionsContainer.querySelectorAll('input[type="checkbox"]')
         checkboxes.forEach((cb, index) => {
@@ -3168,7 +3199,7 @@
     return staleTaskIds.size > 0
   }
 
-  function buildTaskTabsRenderState(tasks, previousTaskIds, collectNewTaskData) {
+  function buildTaskTabsRenderState(tasks, previousTaskIds, collectNewTaskData, openTasksOnly) {
     const currentTaskIds = new Set()
     const newTaskData = []
     const activeTasks = []
@@ -3186,7 +3217,12 @@
       index += 1
 
       currentTaskIds.add(task.task_id)
-      if (collectNewTaskData && !knownTaskIds.has(task.task_id) && task.task_id) {
+      if (
+        collectNewTaskData &&
+        !knownTaskIds.has(task.task_id) &&
+        task.task_id &&
+        !(openTasksOnly && task.status === 'completed')
+      ) {
         newTaskData.push({ id: task.task_id, prompt: task.prompt || '' })
       }
 
@@ -3229,10 +3265,12 @@
       return
     }
 
+    const announceFirstList = !hasInitializedTaskIdTracking && serverUnreachableBeforeTracking
     const taskTabsState = buildTaskTabsRenderState(
       allTasks,
       lastTaskIds,
-      hasInitializedTaskIdTracking
+      hasInitializedTaskIdTracking || announceFirstList,
+      announceFirstList
     )
     const currentHash = taskTabsState.currentHash
 
@@ -3242,6 +3280,7 @@
 
     lastTaskIds = taskTabsState.currentTaskIds
     hasInitializedTaskIdTracking = true
+    serverUnreachableBeforeTracking = false
     const activeTaskChanged = reconcileActiveTaskId(taskTabsState)
 
     if (!container) {
@@ -5104,13 +5143,24 @@
     return ''
   }
 
+  // R924: the options the reviewer chose when the countdown ends. A box the AI pre-checked
+  // (`default: true`) and nobody touched is the AI's own suggestion, not an answer, so boxes that
+  // still stand exactly as recommended count as no choice at all: the task then gets the typed
+  // text alone, or the resubmit prompt when nothing was typed. Any difference from the
+  // recommendation is the reviewer's doing, and then every checked box is sent.
   function collectSelectedOptionsForAutoSubmit() {
     const selected = []
+    let changedByReviewer = false
     try {
       if (currentConfig && currentConfig.predefined_options) {
+        const recommended = Array.isArray(currentConfig.predefined_options_defaults)
+          ? currentConfig.predefined_options_defaults
+          : []
         currentConfig.predefined_options.forEach((option, index) => {
           const checkbox = document.getElementById('option-' + index)
-          if (checkbox && checkbox.checked) {
+          const checked = !!(checkbox && checkbox.checked)
+          if (checked !== (recommended[index] === true)) changedByReviewer = true
+          if (checked) {
             selected.push(option)
           }
         })
@@ -5118,7 +5168,7 @@
     } catch (e) {
 
     }
-    return selected
+    return changedByReviewer ? selected : []
   }
 
   async function submitFeedback() {

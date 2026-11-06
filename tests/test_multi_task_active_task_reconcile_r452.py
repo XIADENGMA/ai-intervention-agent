@@ -427,6 +427,7 @@ def test_manual_switch_keeps_window_active_task_id_in_sync() -> None:
         textarea.value = 'draft';
         const optionsContainer = {
           dataset: { renderedTaskId: 'old' },
+          classList: { add() {}, remove() {} },
           querySelectorAll(selector) {
             if (selector !== 'input[type="checkbox"]') return [];
             return [{ checked: true }, { checked: false }];

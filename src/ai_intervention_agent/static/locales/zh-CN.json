@@ -38,7 +38,7 @@
       "label": "实时",
       "connected": "已连接 — 实时更新中",
       "reconnecting": "正在重连…",
-      "disconnected": "已断开 — 每 30 秒重试"
+      "disconnected": "已断开 — 正在自动重试"
     },
     "extendCountdown": {
       "label": "+60秒",

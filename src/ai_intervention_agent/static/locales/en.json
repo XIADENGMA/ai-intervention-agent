@@ -38,7 +38,7 @@
       "label": "Live",
       "connected": "Connected — live updates active",
       "reconnecting": "Reconnecting…",
-      "disconnected": "Disconnected — retrying every 30s"
+      "disconnected": "Disconnected — retrying automatically"
     },
     "extendCountdown": {
       "label": "+60s",

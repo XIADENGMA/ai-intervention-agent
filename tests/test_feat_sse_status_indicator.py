@@ -326,17 +326,22 @@ class TestJsStateMachine(unittest.TestCase):
         )
 
     def test_disconnect_threshold_constant_matches_backoff_cap(self) -> None:
-        """``SSE_STATUS_DISCONNECTED_DELAY_MS`` 必须 = 30000，与 onerror
-        里 ``Math.min(30000, ...)`` 的 backoff 上限一致。"""
+        """``SSE_STATUS_DISCONNECTED_DELAY_MS`` 跟随 onerror 里的 backoff 上限
+        （R926 起是 ``SSE_RECONNECT_MAX_MS`` = 5000，此前是 30000）。"""
         self.assertRegex(
             self.code,
-            r"SSE_STATUS_DISCONNECTED_DELAY_MS\s*=\s*30000",
-            "阈值必须与既有 backoff cap (30000) 一致",
+            r"SSE_STATUS_DISCONNECTED_DELAY_MS\s*=\s*SSE_RECONNECT_MAX_MS",
+            "阈值必须与 backoff cap 一致",
         )
         self.assertRegex(
             self.code,
-            r"Math\.min\(30000,\s*_sseReconnectDelay\s*\*\s*2\)",
-            "既有 backoff cap 仍为 30000（同步 review）",
+            r"SSE_RECONNECT_MAX_MS\s*=\s*5000",
+            "连不上服务时的 backoff cap 为 5000（R926）",
+        )
+        self.assertRegex(
+            self.code,
+            r"streamOpened\s*\?\s*SSE_RECONNECT_MAX_AFTER_DROP_MS\s*:\s*SSE_RECONNECT_MAX_MS",
+            "onerror 按这次连接是否打开过选 cap（连上又断开的仍是 30000）",
         )
 
 

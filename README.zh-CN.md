@@ -203,7 +203,7 @@ pip install ai-intervention-agent
 
 - 实时介入：AI 在关键节点暂停，等待你的指示（通过 `interactive_feedback`）
 - Web UI：Markdown / 代码高亮 / 数学公式开箱即用
-- 多任务标签页：并发请求各自独立倒计时、每任务草稿自动保存；自动重调保持长会话不断开（归零时优先提交已输入的文本与勾选项，绝不发空提示）
+- 多任务标签页：并发请求各自独立倒计时、每任务草稿自动保存；自动重调保持长会话不断开（归零时提交你输入的文本；勾选和 AI 推荐不一样时连同勾选一起提交，你没动过的推荐项不会被当成你的回答；你什么都没留时发重调提示语，绝不发空提示）
 - 输入即延长（typing-hold）：正在输入时倒计时自动延长、归零也绝不打断（Web 页面与 VS Code 插件语义一致）
 - 技能与命令选择器：在反馈输入框里输入 `/`，即可插入已安装的 Agent Skill 或自定义命令（兼容 Cursor / Claude Code / Codex 目录布局，自动识别，也可用 `[feedback] skill_dirs` 指定）
 - 提示词里的本地图片：在提示词里写 `![说明](图片路径)`，Web UI 就会把图片显示出来；只读取工作区目录和临时目录内的图片（可用 `[feedback] local_image_dirs` 调整）；点击消息里的任意图片即可查看大图（Web UI 与 VS Code 面板均支持）
@@ -291,7 +291,7 @@ iPhone 上最顺手的用法是把 Web UI 包进快捷指令（Shortcuts），�
 | [interactive-feedback-mcp](https://github.com/poliva/interactive-feedback-mcp)（poliva） | 约 310 | 直系上游 fork（参见下方致谢）；最精简的 Python MCP，单一反馈对话框。 |
 | [interactive-feedback-mcp](https://github.com/Pursue-LLL/interactive-feedback-mcp)（Pursue-LLL） | 约 30 | 体量更小的独立 fork，强调"依赖最少"。 |
 
-AIIA 在光谱中的位置：AIIA 走的是完整运维栈路线。Web UI 与 VS Code 插件共享同一后端，可观测性由 `/api/system/metrics` Prometheus 端点和[参考 Grafana 仪表盘](docs/observability/README.zh-CN.md)提供。Web UI 内置三种界面语言，文档提供中英双语；项目遵循不变量测试纪律（15,500+ 测试 + 1,300+ subtests，40 cycles 持续审计），发布流水线有 4 个 job。只想要最轻量的 drop-in，选 poliva 版本；想要桌面应用，选 mcp-feedback-enhanced；想要语音输入或多 tab UI，看 Relay 或 Node.js 版本。
+AIIA 在光谱中的位置：AIIA 走的是完整运维栈路线。Web UI 与 VS Code 插件共享同一后端，可观测性由 `/api/system/metrics` Prometheus 端点和[参考 Grafana 仪表盘](docs/observability/README.zh-CN.md)提供。Web UI 内置三种界面语言，文档提供中英双语；项目遵循不变量测试纪律（16,000+ 测试 + 1,300+ subtests，40 cycles 持续审计），发布流水线有 4 个 job。只想要最轻量的 drop-in，选 poliva 版本；想要桌面应用，选 mcp-feedback-enhanced；想要语音输入或多 tab UI，看 Relay 或 Node.js 版本。
 
 功能缺口（欢迎贡献）：语音转文字输入、原生置顶窗口、Cursor 用量监控、多 tab 会话合并 UI。
 

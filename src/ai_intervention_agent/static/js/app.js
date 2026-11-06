@@ -2258,12 +2258,15 @@ function initializeApp() {
 
   initializeShortcutTooltip();
 
-  settingsManager
-    .init()
-    .then(() => {
-      settingsManager.applySettings({ syncBackend: false });
-      return notificationManager.init();
-    })
+  const settingsApplied = settingsManager.init().then(() => {
+    settingsManager.applySettings({ syncBackend: false });
+  });
+  // R926: the first task list of a page the offline page reloaded is announced at once; it waits
+  // for this (multi_task.js _afterNotificationSettings) so that the user's notification settings,
+  // not the defaults, decide how.
+  window.__aiiaNotificationSettingsApplied = settingsApplied.catch(() => {});
+  settingsApplied
+    .then(() => notificationManager.init())
     .then(() => {
       console.debug("Notification manager initialized");
     })

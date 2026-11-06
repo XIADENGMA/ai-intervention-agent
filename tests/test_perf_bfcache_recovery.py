@@ -87,6 +87,8 @@ class TestPageShowListenerRegistered(unittest.TestCase):
         )
 
     def test_respects_document_hidden(self) -> None:
+        """隐藏 tab 中 BFCache 恢复不启动轮询 timer：pageshow 交给 ``startTasksPolling``，
+        它的后台分支只重新打开 SSE（R926：后台也要收得到新任务），不安排轮询。"""
         m = re.search(
             r"window\.addEventListener\s*\(\s*['\"]pageshow['\"]\s*,\s*function\s*\(\s*\w+\s*\)\s*\{(.*?)\}\s*\)",
             self.code,
@@ -94,12 +96,19 @@ class TestPageShowListenerRegistered(unittest.TestCase):
         )
         self.assertIsNotNone(m, "未找到 pageshow handler 函数体")
         assert m is not None
-        body = m.group(1)
-        self.assertIn(
-            "document.hidden",
-            body,
-            "pageshow handler 必须尊重 document.hidden —— 隐藏 tab 中"
-            "BFCache 恢复不应启动 timer",
+        self.assertIn("startTasksPolling()", m.group(1))
+        hidden_branch = re.search(
+            r"function startTasksPolling\(\) \{\n  const hidden = [^\n]*document\.hidden;\n"
+            r"  if \(hidden\) \{(?P<branch>.*?)\n  \} else \{",
+            self.code,
+            flags=re.DOTALL,
+        )
+        self.assertIsNotNone(hidden_branch, "未找到 startTasksPolling 的后台分支")
+        assert hidden_branch is not None
+        self.assertNotIn(
+            "scheduleNextTasksPoll",
+            hidden_branch.group("branch"),
+            "后台分支不能安排轮询 timer",
         )
 
     def test_calls_both_recovery_functions(self) -> None:
