@@ -220,7 +220,10 @@ const KeyboardShortcuts = (function () {
       });
 
       const submitShortcut = navigator.platform.includes('Mac') ? 'meta+enter' : 'ctrl+enter';
-      this.register(submitShortcut, () => {
+      this.register(submitShortcut, (event) => {
+        // R943: a held key repeats; once the answer has gone out, it would send the draft
+        // of the next task.
+        if (event && event.repeat) return;
         const submitBtn = document.getElementById('submit-btn');
         if (submitBtn && !submitBtn.disabled) {
           submitBtn.click();

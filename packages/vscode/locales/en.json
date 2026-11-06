@@ -186,6 +186,7 @@
       "tooLarge": "Image too large: {{size}}MB > 10MB",
       "tooManyFiles": "Maximum {count, plural, one {# image} other {# images}} allowed",
       "processingFailedReason": "Image processing failed: {{reason}}",
+      "stillProcessing": "An image is still being processed. Submit again in a moment.",
       "enlarge": "View larger image",
       "enlargeNamed": "View larger image: {{name}}",
       "viewerTitle": "Image preview",

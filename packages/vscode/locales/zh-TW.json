@@ -191,6 +191,7 @@
       "tooLarge": "圖片過大：{{size}}MB > 10MB",
       "tooManyFiles": "最多只能上傳 {count, plural, other {# 張圖片}}",
       "processingFailedReason": "圖片處理失敗：{{reason}}",
+      "stillProcessing": "圖片仍在處理，請稍後再提交",
       "enlarge": "查看大圖",
       "enlargeNamed": "查看大圖：{{name}}",
       "viewerTitle": "圖片預覽",

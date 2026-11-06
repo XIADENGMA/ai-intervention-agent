@@ -380,6 +380,163 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   the new page answered it then with its saved text and stayed on B. A new module of 5 tests: 2
   fail on the old code (the retry, the restart after an extension), 1 guards the retry interval and
   2 are controls (a frozen countdown, the task on screen); 2 one-point mutants are both caught.
+- One press sends one answer, and a held key no longer sends the draft of the next task (R943).
+  On the page Cmd/Ctrl+Enter calls `submitFeedback()` directly (`handleGlobalKeydown`), whatever
+  the state of the Submit button, which is disabled while an answer is on its way so that a second
+  click does nothing. In a real Chromium two presses 50 ms apart sent the same task twice, 200 and
+  then 409, and the page said "反馈已提交" and right after it "这个任务已经被回答过了，这次的答案没有发送".
+  A held key also repeats (`event.repeat`): once the answer has gone out, the button is free again
+  and the page has moved to the next task and focused its textarea (R692), so the repeats sent the
+  draft saved for that task. The registered shortcut of `keyboard-shortcuts.js`, the Enter mode of
+  `feedback_submit_mode.js` and the panel's Cmd/Ctrl+Enter did the same. Now `submitFeedback`
+  returns at once while the Submit button is disabled, and the four submit keys ignore repeats (the
+  Enter mode still prevents the default, so no newline goes in). The same check on the new page:
+  one submit, one "反馈已提交". A new module of 6 tests: 5 fail on the old code (the second press
+  while an answer is on its way, a held key in each of the four places), 1 is the control.
+- With an image attached, the Delete key in a text field deletes text again (R944). The page's
+  `handleGlobalKeydown` listens on the whole document, and for `Delete` with images attached it
+  called `preventDefault()` and `clearAllImages()` wherever the focus was. Delete is the key that
+  removes the character after the caret (Delete on Windows and Linux, fn+Delete on macOS): in the
+  feedback text it deleted nothing and threw every attached image away, and so it did in the
+  fields of the settings panel. The key is not in the shortcut help, which speaks of shortcuts
+  pressed outside a field. In a real Chromium, with `abc` typed, the caret after the `a` and one
+  image attached, Delete left `abc` and no image; on the new page it leaves `ac` and the image.
+  Now the key is left to the focused field when that is an input, a textarea, a select or editable
+  content (`isEditableTarget`); with the focus elsewhere it still clears the images. A new module
+  of 2 tests runs the real `handleGlobalKeydown`: the field case fails on the old code, the other
+  is the control.
+- An image that is still being compressed when the reviewer switches tasks goes out compressed
+  (R945). `addImageToList` lists the image first and then awaits `compressImage(file)`; when the
+  item is no longer listed by then (`isImageItemActive`), it returns. A task switch, though, parks
+  the composer as copies (`saveComposerState` into `taskImages`) and a switch back restores copies
+  of those, so the item being compressed is no longer the listed one: the compressed file was
+  dropped and the copies kept the original without a preview URL. In a real Chromium, with a
+  6.4 MB image attached to A and a switch to B (and back) before its compression was over, A's
+  image was still 6595 KB without a preview, and the server received 6595 KB; the compression
+  keeps an image to 2 MB, and model APIs limit the size of an image. Now, when the compression is
+  over, every copy with the image's id (in `selectedImages` and in each task's `taskImages`) takes
+  the compressed file and a preview URL, and the one on screen is rendered again; when it fails,
+  those copies are removed and the failure is shown; an image the reviewer removed meanwhile
+  leaves nothing and no message. The same steps on the new page: 637 KB with a preview, also after
+  a quick switch back. A new module of 4 tests runs the real `addImageToList`: 3 fail on the old
+  code, 1 is the control; 4 one-point mutants are all caught.
+- The countdown field of the page's settings shows what the server keeps (R946).
+  `/api/update-feedback-config` keeps 0 (the countdown switched off) and clamps any other value to
+  `[AUTO_RESUBMIT_TIMEOUT_MIN, AUTO_RESUBMIT_TIMEOUT_MAX]` (10–3600 s), and its answer does not
+  carry the value it kept. `settings-manager.js` saved only `0 <= val <= 3600`, as typed: with 5
+  typed the server kept 10 and the countdown ran 10 s while the field kept saying 5 until the
+  settings were read again; 99999, -5 or no number saved nothing and the field went on showing it.
+  The settings of the VS Code panel (R900) already normalise the value by the server's rule before
+  they show and save it. Now the page does the same (`_normalizeFeedbackCountdown`): 0 stays 0, any
+  other number is rounded and clamped to 10–3600, the field shows the value saved, and no number
+  brings the last value back without saving. A negative value becomes 10, as on the server; the
+  configuration guide and the MCP tool reference say that any non-positive value switches the
+  countdown off, which neither the server nor the panel does (left for a decision). In a real
+  Chromium, 5 typed: the old page showed 5 with 10 kept, the new page shows 10. A new module of 4
+  tests runs the real change handler of `initEventListeners`: 3 fail on the old code (out of range,
+  no number, the bounds against the server constants), 1 is the control; the range parity test now
+  reads `FEEDBACK_COUNTDOWN_MAX`.
+- An answer sent while an attached image is still being compressed waits for the compression
+  (R947). `addImageToList` lists the image and then compresses it; the manual `submitFeedback` and
+  the countdown's `submitTaskFeedback` took each image's `file` as it was, the original while the
+  compression ran. In a real Chromium, a 6.4 MB image attached and the answer submitted at once
+  sent 6595 KB, where the compression keeps an image to 2 MB (model APIs limit the size of an
+  image); a full-screen Retina screenshot is often 5–10 MB and takes a second or two to compress.
+  The VS Code panel lists an image only once it has been processed. Now an image being compressed
+  keeps its compression (`processing`, also on the copies a task switch makes), and
+  `waitForImageProcessing` waits for those (at most 10 s) and then takes each image by id as it is
+  (R945 hands the compressed file to the copies), leaving out one removed meanwhile or that could
+  not be processed, at the same indexes. The manual submit fixes its task before that wait. The
+  same steps on the new page send 637 KB. A new module of 6 tests: the four on
+  `waitForImageProcessing` (compressed file, failed compression, a compression that never ends,
+  nothing to wait for) and the two submits (the manual one keeps its task through a tab click
+  during the wait) all fail on the old code. The R576 loop assertion follows the new list name.
+- An answer that the wait for its images left empty is not sent (R948). R947 leaves out an image
+  removed during the wait or that could not be processed. When that image was the whole answer
+  (no text, no tick), the manual submit sent an empty text and no options; the server takes an
+  empty answer as a real one (`request_holds_an_answer` looks at which fields are there), so the
+  agent read "用户未提供任何内容" where the reviewer had attached an image and then removed it, or
+  where its processing had failed (which the page reports). The countdown's `autoSubmitTask` had
+  already chosen "answer" because there was an image, and sent an empty answer too instead of the
+  resubmit prompt. Now the manual submit, once the wait is over, says "请输入反馈内容" and sends
+  nothing when the answer is empty, and the countdown waits for the compression before it chooses
+  between an answer and the resubmit prompt. In a real Chromium, with the only image removed right
+  after Submit was clicked, the R947 page sent an empty answer and completed the task; the new page
+  sends nothing, says so and keeps the task open. A new module of 4 tests: 2 fail on the old code,
+  2 are controls (text still goes out without the image, an image processed in time is the answer).
+- An image the browser cannot decode is refused instead of being sent to the agent (R949). When
+  `decodeImageSource` could not decode a file, the page's `compressImage` returned the original:
+  the image went into the composer with "已处理", a broken preview, and out with the answer. In a
+  real Chromium a 3 MB file with a PNG header and no image in it was sent as 3072 KB; a model API
+  rejects an image it cannot decode. The formats that reach the decoder (JPEG, PNG, WebP, BMP) are
+  all ones a browser decodes, so a file it cannot decode is damaged, and the VS Code panel's
+  `compressImageToDataURL` already refuses it. Now the page throws "无法读取这张图片，文件可能已损坏"
+  (`status.imageUndecodable`, in the three locales and the pseudo locale) and the image takes the
+  existing failure path: it is removed and the failure is shown. SVG and GIF are still taken as
+  they are, without decoding. The same file on the new page is refused with that message. A new
+  module of 2 tests runs the real `compressImage` with an image element that cannot decode: the
+  refusal fails on the old code, the GIF is the control.
+- When one image fails, the summary says "failed" once (R950). After a one-file upload
+  `handleFileUpload` sums up with "处理 {filename} 失败：{reason}" and repeats the reason it showed
+  (R736), taken from `_lastImageFailureReason`, the whole message shown. For a refused format that
+  message is the reason itself; for a failed compression it is "图片处理失败: {reason}", so the summary
+  read "处理 x.png 失败：图片处理失败: 无法读取这张图片……", which R949 makes more frequent. Now
+  `_reportImageFailure` takes the reason the summary repeats when the message wraps it, and the
+  compression failures pass the reason alone; refused formats are summed up as before. On the new
+  page the summary reads "处理 x.png 失败：无法读取这张图片，文件可能已损坏". A new module of 2 tests runs
+  the real `handleFileUpload`: the failed compression fails on the old code, the refused format is
+  the control.
+- The VS Code panel does not answer before the image being added is in it (R951). The panel's
+  `processImages` puts an image into the composer once it has been processed; until then only
+  `pendingImageUploadCounts` knows of it, and only the image limit looked there. A submit right
+  after a paste or a drop sent the answer without the image, and when the image was ready its task
+  was answered, so it was thrown away: the agent never saw it. A countdown that ended meanwhile sent
+  the resubmit prompt instead of the image. Now the manual submit sends nothing while an image of the
+  task on screen is being processed and says "图片还在处理，请稍后再提交" (`ui.image.stillProcessing`,
+  in the three locales and the pseudo locale); the countdown and the background countdown (R938)
+  send nothing either and keep their retry interval, so the next config poll or task list starts
+  them again and the image goes with the answer. An image processed for another task holds nobody
+  else's answer. In a real Chromium running the panel HTML of the compiled extension, a 6.4 MB
+  screenshot attached and submitted in the same moment: the old panel sent the text alone, completed
+  the task and dropped the image; the new panel said so, kept the task open, showed the image, and
+  the next click sent text and image (637 KB). A new module of 6 tests runs the real `processImages`
+  with the three submits: the three that wait fail on the old code; the controls (nothing being
+  processed, an image of another task) and the message in each language pass on both. 13
+  one-point mutants (each check removed, on the wrong task, counting every task, after the retry
+  interval, without or with another message) are all caught. The six harnesses that run the panel's
+  submits (R452, R715, R809, R936, R938, R940) now say that no image is being processed.
+- The VS Code panel leaves a task it has answered alone (R952). In a real Chromium running the panel
+  HTML of the compiled extension, about a second after a task was answered in the panel, the panel
+  sent the resubmit prompt to the same task and the server refused it with `409`. Three things
+  added up. `fetchTaskDetailAsConfig` did not look at the status: right after the answer the local
+  list still had the task open, `/api/config` had nothing, and `tryFallback` took the answered
+  task's details as the config, showed it again, made it the task on screen and started its
+  countdown at 0 s, so a poll that came more than a second later let the main countdown answer it a
+  second time. `renderTaskTabs` wrote `activeTaskChanged || pruneTaskLocalState(...)`, which skips
+  the prune exactly when the task on screen changed, as it does when it is answered, so the answered
+  task kept its tab countdown, its deadline and its draft (the prune's own comment says it is there
+  to drop them). And the server reports an answered task with 0 s left, so in the list its deadline
+  is "now": the tab countdown left behind ended at once and R938's background answer went to the
+  answered task. Now a completed task is not taken as the fallback config, the prune runs every
+  time, and the background answer goes only to a task the panel's list still has open. The same
+  steps in Chromium: one `200`, nothing more; with a second task open, the panel moves to it and its
+  countdown keeps running on both versions. A new module of 7 tests: 5 fail on the old code (the
+  fallback, the prune with one task and with an empty list, the next task, the countdown left
+  behind) and the 2 controls pass (an open task is still a fallback config and its countdown still
+  answers it). 9 one-point mutants are all caught. The R938 and R940 harnesses say that their tasks
+  are open.
+- The image preview of the page starts without a source (R953). `web_ui.html` had
+  `<img id="modal-image" src="" alt="" />`; an empty `src` is a broken image by the HTML standard, so
+  every page load sent an `error` event to an element nobody looks at (seen in Chromium during
+  capture, with the page's own address as the target's `src`), and the design detector reported a
+  broken image. `image-upload.js` closes the preview with `removeAttribute("src")`, so the code's
+  "no picture" is no attribute at all; the template now starts in that state. In a real Chromium, a
+  normal session on the page (two questions, typing, an image, a tab switch, an answer) has no
+  error, warning or failed load any more, and the preview still opens with the picture and closes
+  back to no source; the VS Code panel had none before either. A new module of 3 tests (no template
+  has an empty `src`, `href` or `srcset`; the preview image has no source; closing removes it): the
+  first two fail on the old template. Its subtests bring the estimate of R233 to 1503, more than 200
+  above the "1,300+ subtests" of the READMEs, which now say "1,500+".
 
 ## [1.9.1] - 2026-10-28
 

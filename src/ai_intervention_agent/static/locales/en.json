@@ -223,6 +223,7 @@
     "maxImages": "Maximum {count, plural, one {# image} other {# images}} allowed",
     "imageDuplicate": "This image has already been added",
     "imageError": "Image processing failed: {{reason}}",
+    "imageUndecodable": "this image cannot be read, the file may be damaged",
     "sizeLabelKB": "{{name}} ({{size}} KB)",
     "imageDimensionsLabel": "{{name}} ({{width}} × {{height}} px)",
     "processing": "Processing…",

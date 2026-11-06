@@ -223,6 +223,7 @@
     "maxImages": "最多只能上传 {count, plural, other {# 张图片}}",
     "imageDuplicate": "该图片已经添加过了",
     "imageError": "图片处理失败: {{reason}}",
+    "imageUndecodable": "无法读取这张图片，文件可能已损坏",
     "sizeLabelKB": "{{name}} ({{size}} KB)",
     "imageDimensionsLabel": "{{name}} ({{width}} × {{height}} 像素)",
     "processing": "处理中…",

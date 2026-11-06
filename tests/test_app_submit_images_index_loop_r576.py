@@ -56,7 +56,8 @@ def test_app_submit_feedback_uses_indexed_image_loop() -> None:
     assert "selectedImages.forEach((img, index)" not in submit_body
     assert "const selectedImageCount =" in submit_body
     assert "for (let imageIndex = 0; imageIndex < selectedImageCount;" in submit_body
-    assert "if (!(imageIndex in selectedImages)) continue" in submit_body
+    # R947: the loop runs over the images as they are once their compression is over
+    assert "if (!(imageIndex in imagesToSend)) continue" in submit_body
     assert "formData.append(`image_${imageIndex}`, img.file)" in submit_body
 
 

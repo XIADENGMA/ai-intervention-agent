@@ -124,6 +124,8 @@ function appendUploadedImagesToFormData(formData) {
 }
 // R936: images count as an answer; every image goes out with the stub above.
 function countSendableUploadedImages() { return uploadedImages.length; }
+// R951: no image is being processed here.
+function getPendingImageUploadCount() { return 0; }
 const vscode = { postMessage() {} };
 globalThis.fetch = async (url, options) => {
   const body = {};

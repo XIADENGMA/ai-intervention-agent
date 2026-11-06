@@ -186,6 +186,7 @@
       "tooLarge": "图片过大：{{size}}MB > 10MB",
       "tooManyFiles": "最多只能上传 {count, plural, other {# 张图片}}",
       "processingFailedReason": "图片处理失败：{{reason}}",
+      "stillProcessing": "图片还在处理，请稍后再提交",
       "enlarge": "查看大图",
       "enlargeNamed": "查看大图：{{name}}",
       "viewerTitle": "图片预览",

@@ -2388,6 +2388,9 @@
           if (e && e.isComposing) return
           if (ctrlOrCmd && isEnter) {
             e.preventDefault()
+            // R943: a held key repeats; once the answer has gone out, it would send the draft
+            // of the next task.
+            if (e.repeat) return
             submitFeedback()
           }
         })
@@ -3320,7 +3323,9 @@
       hideTabs()
       lastTasksHash = ''
       clearAllTabCountdowns()
-      if (activeTaskChanged || pruneTaskLocalState(new Set())) {
+      // R952: the prune runs also when the task on screen changed, which || would skip.
+      const pruned = pruneTaskLocalState(new Set())
+      if (activeTaskChanged || pruned) {
         schedulePersistUiState()
       }
       return
@@ -3398,7 +3403,10 @@
     const activeTaskIdSet = taskTabsState.activeTaskIdSet
     const tabsScroll = document.getElementById('tasksTabsScroll') || container
 
-    if (activeTaskChanged || pruneTaskLocalState(activeTaskIdSet)) {
+    // R952: answering the task on screen changes it, and that is when the answered task leaves a
+    // tab countdown, a deadline and a draft behind; || would skip the prune right then.
+    const pruned = pruneTaskLocalState(activeTaskIdSet)
+    if (activeTaskChanged || pruned) {
       schedulePersistUiState()
     }
 
@@ -3889,6 +3897,9 @@
       if (!data || !data.success || !data.task) return null
 
       const t = data.task || {}
+      // R952: an answered task is not one to show again; its countdown (0 s left) would answer it
+      // a second time.
+      if (t.status === 'completed') return null
       const prompt = t.prompt ? String(t.prompt) : ''
       const predefined = Array.isArray(t.predefined_options) ? t.predefined_options : []
       const predefinedDefaults = Array.isArray(t.predefined_options_defaults)
@@ -5110,6 +5121,14 @@
       return
     }
 
+    // R951: the image the reviewer is adding is the answer, not the resubmit prompt. The next
+    // config poll starts the countdown again, and by then the image is in the composer.
+    const composerTaskId = taskId || activeTaskId || (currentConfig && currentConfig.task_id) || ''
+    if (getPendingImageUploadCount(composerTaskId) > 0) {
+      log('Auto-submit for ' + (taskId || '(unknown)') + ' waits for an image still being processed')
+      return
+    }
+
     const now = Date.now()
     const RETRY_INTERVAL_MS = 30 * 1000
     if (taskId) {
@@ -5276,6 +5295,15 @@
   // There is no fallback to /api/submit, which would answer the task on screen.
   async function autoSubmitBackgroundTask(taskId) {
     if (!taskId || taskId === activeTaskId) return false
+    // R952: a task the list already shows as answered has its answer; the server would refuse
+    // another with 409.
+    if (!isTaskStillOpenForLocalState(taskId)) return false
+    // R951: an image still being processed for this task is not among its saved images yet; the
+    // next task list starts the tab countdown again.
+    if (getPendingImageUploadCount(taskId) > 0) {
+      log('Background auto-submit for ' + taskId + ' waits for an image still being processed')
+      return false
+    }
     const now = Date.now()
     const RETRY_INTERVAL_MS = 30 * 1000
     const last = autoSubmitAttempted[taskId]
@@ -5389,6 +5417,18 @@
       } catch (e) {
 
       }
+      return
+    }
+
+    // R951: an image joins the composer once it is processed. An answer sent before that goes
+    // without it, and the image, finished for a task already answered, is thrown away.
+    const composerTaskId = activeTaskId || (currentConfig && currentConfig.task_id) || ''
+    if (getPendingImageUploadCount(composerTaskId) > 0) {
+      showToast(t('ui.image.stillProcessing'), {
+        kind: 'info',
+        timeoutMs: 1600,
+        dedupeKey: 'submit:images-pending'
+      })
       return
     }
 

@@ -334,8 +334,9 @@ async function compressImage(file) {
   try {
     decoded = await decodeImageSource(file);
   } catch (_) {
-
-    return file;
+    // R949: every format that gets here is one a browser decodes, so a file it cannot decode is
+    // damaged; refused as the VS Code panel refuses it, not sent to the agent as an image.
+    throw new Error(t("status.imageUndecodable"));
   }
 
   return new Promise((resolve) => {
@@ -530,9 +531,116 @@ async function compressImage(file) {
 
 let _lastImageFailureReason = "";
 
-function _reportImageFailure(message) {
-  _lastImageFailureReason = message;
+// R950: ``reason`` is what the one-file summary repeats ("处理 x 失败：{reason}") when the message
+// shown already wraps it ("图片处理失败: {reason}"), so that "failed" is not said twice.
+function _reportImageFailure(message, reason) {
+  _lastImageFailureReason = reason || message;
   showStatus(message, "error");
+}
+
+// R945: a task switch during the compression parks the composer (saveComposerState keeps copies of
+// its images in taskImages, and a switch back restores copies of those), so the item being
+// compressed is no longer the one listed. The copies with its id take the compressed file, or the
+// original would go out (up to 10 MB, where the compression keeps an image to 2 MB).
+function _imageCopiesWithId(imageId) {
+  const copies = [];
+  const collect = (list) => {
+    const count = list && Number.isFinite(list.length) ? list.length : 0;
+    for (let index = 0; index < count; index += 1) {
+      if (!(index in list)) continue;
+      const image = list[index];
+      if (image && image.id === imageId) copies.push(image);
+    }
+  };
+  collect(selectedImages);
+  if (typeof taskImages !== "undefined" && taskImages) {
+    const taskIds = Object.keys(taskImages);
+    for (let index = 0; index < taskIds.length; index += 1) {
+      collect(taskImages[taskIds[index]]);
+    }
+  }
+  return copies;
+}
+
+function adoptCompressedImageCopies(imageId, processedFile) {
+  const copies = _imageCopiesWithId(imageId);
+  if (copies.length === 0) return;
+  const previewUrl = createObjectURL(processedFile);
+  for (let index = 0; index < copies.length; index += 1) {
+    const copy = copies[index];
+    copy.file = processedFile;
+    copy.size = processedFile.size;
+    copy.processing = null;
+    if (previewUrl) copy.previewUrl = previewUrl;
+    if (isImageItemActive(copy)) renderImagePreview(copy, false);
+  }
+  updateImageCounter();
+}
+
+// R947: an answer waits for its images that are still being compressed (at most timeoutMs), or
+// their originals would go out. Returns the images to send as they are then, at the same indexes:
+// the copy with the same id (R945 hands the copies the compressed file), and nothing for one
+// removed meanwhile or that could not be processed.
+async function waitForImageProcessing(images, timeoutMs = 10000) {
+  const count = images && Number.isFinite(images.length) ? images.length : 0;
+  const pending = [];
+  for (let index = 0; index < count; index += 1) {
+    if (index in images && images[index] && images[index].processing) {
+      pending.push(Promise.resolve(images[index].processing).catch(() => null));
+    }
+  }
+  if (pending.length === 0) return images;
+  let timer = null;
+  await Promise.race([
+    Promise.all(pending),
+    new Promise((resolve) => {
+      timer = setTimeout(resolve, timeoutMs);
+    }),
+  ]);
+  if (timer) clearTimeout(timer);
+  const toSend = new Array(count);
+  for (let index = 0; index < count; index += 1) {
+    if (!(index in images)) continue;
+    const image = images[index];
+    if (!image || !image.processing) {
+      toSend[index] = image;
+      continue;
+    }
+    const copies = _imageCopiesWithId(image.id);
+    if (copies.length > 0) toSend[index] = copies[0];
+  }
+  return toSend;
+}
+
+// R945: the image could not be processed; a copy parked for another task must not go out with it.
+// Returns whether there was a copy (an image the user removed meanwhile has none).
+function dropImageCopies(imageId) {
+  if (_imageCopiesWithId(imageId).length === 0) return false;
+  const keep = (list) => {
+    const kept = [];
+    const count = list && Number.isFinite(list.length) ? list.length : 0;
+    for (let index = 0; index < count; index += 1) {
+      if (!(index in list)) continue;
+      const image = list[index];
+      if (!image || image.id !== imageId) kept.push(image);
+    }
+    return kept;
+  };
+  if (typeof taskImages !== "undefined" && taskImages) {
+    const taskIds = Object.keys(taskImages);
+    for (let index = 0; index < taskIds.length; index += 1) {
+      const taskId = taskIds[index];
+      if (Array.isArray(taskImages[taskId])) taskImages[taskId] = keep(taskImages[taskId]);
+    }
+  }
+  if (selectedImages.some((image) => image && image.id === imageId)) {
+    selectedImages = keep(selectedImages);
+    const previewElement = document.getElementById(`preview-${imageId}`);
+    if (previewElement) previewElement.remove();
+    updateImageCounter();
+    updateImagePreviewVisibility();
+  }
+  return true;
 }
 
 async function addImageToList(file) {
@@ -580,13 +688,18 @@ async function addImageToList(file) {
     renderImagePreview(imageItem, true);
     updateImageCounter();
 
-    const processedFile = await compressImage(file);
+    // R947: kept on the item (and on the copies a task switch makes of it) so that an answer can
+    // wait for it (waitForImageProcessing).
+    imageItem.processing = compressImage(file);
+    const processedFile = await imageItem.processing;
     if (!isImageItemActive(imageItem)) {
+      adoptCompressedImageCopies(imageId, processedFile);
       return false;
     }
 
     imageItem.file = processedFile;
     imageItem.size = processedFile.size;
+    imageItem.processing = null;
 
     const previewUrl = createObjectURL(processedFile);
     if (previewUrl) {
@@ -605,11 +718,20 @@ async function addImageToList(file) {
     return true;
   } catch (error) {
     if (!isImageItemActive(imageItem)) {
+      if (dropImageCopies(imageId)) {
+        _reportImageFailure(
+          t("status.imageError", { reason: error.message }),
+          error.message,
+        );
+      }
       return false;
     }
 
     console.error("Image processing failed:", error);
-    _reportImageFailure(t("status.imageError", { reason: error.message }));
+    _reportImageFailure(
+      t("status.imageError", { reason: error.message }),
+      error.message,
+    );
 
     let failureRemoval = null;
     try {

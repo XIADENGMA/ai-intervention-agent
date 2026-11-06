@@ -581,11 +581,17 @@ class SettingsManager {
 
     if (feedbackCountdown) {
       feedbackCountdown.addEventListener("change", () => {
-        const val = parseInt(feedbackCountdown.value, 10);
-
-        if (!isNaN(val) && val >= 0 && val <= 3600) {
-          this._queueFeedbackConfigSaveFromUi({ frontend_countdown: val });
+        const val = this._normalizeFeedbackCountdown(feedbackCountdown.value);
+        if (val === null) {
+          const kept = this.feedbackConfig && this.feedbackConfig.frontend_countdown;
+          feedbackCountdown.value = String(kept ?? 240);
+          return;
         }
+        // R946: the field shows what the server keeps, not what was typed.
+        if (feedbackCountdown.value !== String(val)) {
+          feedbackCountdown.value = String(val);
+        }
+        this._queueFeedbackConfigSaveFromUi({ frontend_countdown: val });
       });
     }
     if (feedbackPrompt) {
@@ -1337,6 +1343,23 @@ class SettingsManager {
     if (countdownEl) countdownEl.value = fc.frontend_countdown ?? 240;
     if (promptEl) promptEl.value = fc.resubmit_prompt ?? "";
     if (suffixEl) suffixEl.value = fc.prompt_suffix ?? "";
+  }
+
+  // R946: the server keeps 0 (the countdown switched off) and clamps any other value to
+  // [AUTO_RESUBMIT_TIMEOUT_MIN, AUTO_RESUBMIT_TIMEOUT_MAX], as the VS Code panel does (R900).
+  // Returns null for a value that is no number.
+  _normalizeFeedbackCountdown(raw) {
+    const FEEDBACK_COUNTDOWN_MIN = 10;
+    const FEEDBACK_COUNTDOWN_MAX = 3600;
+    const text = String(raw === undefined || raw === null ? "" : raw).trim();
+    if (!text) return null;
+    const n = Number(text);
+    if (!Number.isFinite(n)) return null;
+    if (n === 0) return 0;
+    return Math.min(
+      FEEDBACK_COUNTDOWN_MAX,
+      Math.max(FEEDBACK_COUNTDOWN_MIN, Math.round(n)),
+    );
   }
 
   _queueFeedbackConfigSaveFromUi(updates) {

@@ -82,7 +82,8 @@ class TestFrontendInputMaxParity(unittest.TestCase):
         )
 
     def test_settings_manager_js_max_check(self) -> None:
-        """``static/js/settings-manager.js``: ``val <= N`` 的 N。"""
+        """``static/js/settings-manager.js``: ``FEEDBACK_COUNTDOWN_MAX = N`` 的 N（R946 起按服务端的
+        规则把输入夹进范围，上限在 ``_normalizeFeedbackCountdown`` 里）。"""
         text = _read(
             REPO_ROOT
             / "src"
@@ -91,13 +92,13 @@ class TestFrontendInputMaxParity(unittest.TestCase):
             / "js"
             / "settings-manager.js"
         )
-        m = re.search(r"val\s*<=\s*(\d+)", text)
+        m = re.search(r"const FEEDBACK_COUNTDOWN_MAX = (\d+);", text)
         self.assertIsNotNone(m)
         assert m is not None
         self.assertEqual(
             int(m.group(1)),
             self.expected,
-            f"static/js/settings-manager.js: val <= {m.group(1)} but "
+            f"static/js/settings-manager.js: FEEDBACK_COUNTDOWN_MAX = {m.group(1)} but "
             f"AUTO_RESUBMIT_TIMEOUT_MAX={self.expected}",
         )
 

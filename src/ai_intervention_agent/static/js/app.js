@@ -1691,6 +1691,10 @@ function _classifyHttpResponse(response) {
 }
 
 async function submitFeedback() {
+  // R943: an answer is already on its way (the Submit button is disabled for it). The keyboard
+  // shortcut calls this directly, so a second press would send the same answer again.
+  const busySubmitBtn = document.getElementById("submit-btn");
+  if (busySubmitBtn && busySubmitBtn.disabled) return;
   captureSubmitBtnOriginalHTML();
   let submitTargetTaskId = null;
 
@@ -1748,23 +1752,37 @@ async function submitFeedback() {
       submitBtn.innerHTML = t("status.submitting");
     }
 
+    // R947: fixed at the click, before the wait for the images below lets the reviewer switch tasks.
+    submitTargetTaskId = window.activeTaskId;
+
     const formData = new FormData();
     formData.append("feedback_text", feedbackText);
     formData.append("selected_options", JSON.stringify(selectedOptions));
 
+    // R947: images still being compressed are waited for, or their originals would go out.
+    const imagesToSend =
+      typeof waitForImageProcessing === "function"
+        ? await waitForImageProcessing(selectedImages)
+        : selectedImages;
     const selectedImageCount =
-      selectedImages && Number.isFinite(selectedImages.length)
-        ? selectedImages.length
+      imagesToSend && Number.isFinite(imagesToSend.length)
+        ? imagesToSend.length
         : 0;
+    let appendedImageCount = 0;
     for (let imageIndex = 0; imageIndex < selectedImageCount; imageIndex += 1) {
-      if (!(imageIndex in selectedImages)) continue;
-      const img = selectedImages[imageIndex];
-      if (img.file) {
+      if (!(imageIndex in imagesToSend)) continue;
+      const img = imagesToSend[imageIndex];
+      if (img && img.file) {
         formData.append(`image_${imageIndex}`, img.file);
+        appendedImageCount += 1;
       }
     }
-
-    submitTargetTaskId = window.activeTaskId;
+    // R948: the wait left nothing to send (the only image could not be processed, which the page
+    // has said): an empty answer would tell the agent that the reviewer gave nothing.
+    if (!feedbackText && selectedOptions.length === 0 && appendedImageCount === 0) {
+      showStatus(t("status.submitEmpty"), "error");
+      return;
+    }
 
     const submitUrl = submitTargetTaskId
       ? `/api/tasks/${encodeURIComponent(submitTargetTaskId)}/submit`
@@ -2138,6 +2156,15 @@ async function testNotification() {
   }
 }
 
+// R944: a key that edits text belongs to the field that has the focus.
+function isEditableTarget(target) {
+  if (!target) return false;
+  if (target.isContentEditable) return true;
+  const tagName =
+    typeof target.tagName === "string" ? target.tagName.toUpperCase() : "";
+  return tagName === "INPUT" || tagName === "TEXTAREA" || tagName === "SELECT";
+}
+
 function handleGlobalKeydown(event) {
   const isMac = detectPlatform() === "mac";
   const ctrlOrCmd = isMac ? event.metaKey : event.ctrlKey;
@@ -2145,6 +2172,9 @@ function handleGlobalKeydown(event) {
 
   if (ctrlOrCmd && event.key === "Enter") {
     event.preventDefault();
+    // R943: a held key repeats; once the answer has gone out, it would send the draft
+    // of the next task.
+    if (event.repeat) return;
     submitFeedback();
   } else if (altOrOption && event.key === "c") {
     event.preventDefault();
@@ -2161,7 +2191,11 @@ function handleGlobalKeydown(event) {
     } else {
       console.debug("Shortcut upload skipped: upload button unavailable");
     }
-  } else if (event.key === "Delete" && selectedImages.length > 0) {
+  } else if (
+    event.key === "Delete" &&
+    selectedImages.length > 0 &&
+    !isEditableTarget(event.target)
+  ) {
     event.preventDefault();
     clearAllImages();
     console.debug("Shortcut: Delete clear all images");

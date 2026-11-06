@@ -277,6 +277,10 @@ function renderTabCountdown() {}
 function getAdjustedNowSeconds() { return Date.now() / 1000; }
 function schedulePersistUiState() { persisted += 1; }
 function requestImmediateRefresh() {}
+// R951: no image is being processed here.
+function getPendingImageUploadCount() { return 0; }
+// R952: the tasks here are still open.
+function isTaskStillOpenForLocalState() { return true; }
 async function fetchFeedbackPrompts() { promptsFetched += 1; return { resubmit_prompt: 'RESUBMIT' }; }
 let replyStatus = 200;
 globalThis.fetch = async (url, options) => {

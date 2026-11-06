@@ -53,6 +53,10 @@ function log() {}
 function stopCountdown() { countdownStops += 1; }
 function requestImmediateRefresh() {}
 function schedulePersistUiState() {}
+// R951: no image is being processed here.
+function getPendingImageUploadCount() { return 0; }
+// R952: the tasks here are still open.
+function isTaskStillOpenForLocalState() { return true; }
 async function submitWithData(text, options, taskId) {
   submissions.push({ text, options, taskId, images: uploadedImages.map((image) => image.name) });
   return true;

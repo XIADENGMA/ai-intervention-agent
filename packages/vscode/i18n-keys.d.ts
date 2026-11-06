@@ -141,6 +141,7 @@ export type I18nKey =
   | "ui.image.invalid"
   | "ui.image.processingFailedReason"
   | "ui.image.readFailed"
+  | "ui.image.stillProcessing"
   | "ui.image.tooLarge"
   | "ui.image.tooManyFiles"
   | "ui.image.unsupportedFormat"
@@ -318,6 +319,7 @@ export const I18N_KEYS: readonly I18nKey[] = [
   "ui.image.invalid",
   "ui.image.processingFailedReason",
   "ui.image.readFailed",
+  "ui.image.stillProcessing",
   "ui.image.tooLarge",
   "ui.image.tooManyFiles",
   "ui.image.unsupportedFormat",

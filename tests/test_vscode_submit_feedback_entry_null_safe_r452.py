@@ -123,6 +123,9 @@ def test_submit_feedback_present_textarea_keeps_trim_and_selected_options() -> N
           }},
         }};
         const currentConfig = {{ predefined_options: ['Keep', 'Skip'] }};
+        // R951: no image is being processed here.
+        const activeTaskId = null;
+        function getPendingImageUploadCount() {{ return 0; }}
         async function submitWithData(text, selected) {{
           calls.push({{ text, selected }});
         }}

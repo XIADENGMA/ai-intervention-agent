@@ -3657,7 +3657,18 @@ async function autoSubmitTask(taskId) {
   const typedText = collectTypedFeedbackForTask(taskId);
   const combinedText = typedText || "";
   const selectedOpts = collectSelectedOptionsForTask(taskId);
-  const images = collectImagesForTask(taskId);
+  let images = collectImagesForTask(taskId);
+  // R948: images still being compressed are waited for before the answer is chosen, so that one
+  // that could not be processed is no answer (R947 leaves it out).
+  if (typeof waitForImageProcessing === "function") {
+    const processed = await waitForImageProcessing(images);
+    images = [];
+    for (let index = 0; index < processed.length; index += 1) {
+      if (index in processed && processed[index] && processed[index].file) {
+        images.push(processed[index]);
+      }
+    }
+  }
 
   // R936: images the reviewer attached are an answer too, also without a word or a tick.
   if (
@@ -3829,6 +3840,10 @@ async function submitTaskFeedback(taskId, feedbackText, selectedOptions, images)
     formData.append("selected_options", JSON.stringify(selectedOptions));
 
     // R936: the images of this task (collectImagesForTask), not whatever the composer holds.
+    // R947: those still being compressed are waited for, or their originals would go out.
+    if (typeof waitForImageProcessing === "function") {
+      images = await waitForImageProcessing(images);
+    }
     const imageCount =
       images && Number.isFinite(images.length) ? images.length : 0;
     for (let imageIndex = 0; imageIndex < imageCount; imageIndex += 1) {

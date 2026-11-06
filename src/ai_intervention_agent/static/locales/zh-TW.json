@@ -228,6 +228,7 @@
     "maxImages": "最多只能上傳 {count, plural, other {# 張圖片}}",
     "imageDuplicate": "該圖片已經新增過了",
     "imageError": "圖片處理失敗: {{reason}}",
+    "imageUndecodable": "無法讀取這張圖片，檔案可能已損壞",
     "sizeLabelKB": "{{name}} ({{size}} KB)",
     "imageDimensionsLabel": "{{name}} ({{width}} × {{height}} 像素)",
     "processing": "處理中…",

@@ -438,6 +438,8 @@ globalThis.setTimeout = () => 0;
 function log() {}
 function stopCountdown() {}
 function requestImmediateRefresh() {}
+// R951: no image is being processed here.
+function getPendingImageUploadCount() { return 0; }
 async function submitWithData(text, options, taskId) {
   submissions.push({ text, options, taskId });
   return true;
