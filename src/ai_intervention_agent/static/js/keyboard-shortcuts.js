@@ -139,6 +139,11 @@ const KeyboardShortcuts = (function () {
       event.stopPropagation();
     }
 
+    // R1031: a held key repeats (event.repeat) about 30 times a second. A shortcut acts once per
+    // press unless its registration says allowRepeat; the default stays prevented above, so the
+    // repeats of a held key still type nothing and open nothing of the browser's own.
+    if (event.repeat && !options.allowRepeat) return;
+
     try {
       callback(event);
     } catch (error) {
@@ -163,7 +168,8 @@ const KeyboardShortcuts = (function () {
       const defaultOptions = {
         preventDefault: true,
         stopPropagation: false,
-        allowInInputs: false
+        allowInInputs: false,
+        allowRepeat: false
       };
 
       const mergedOptions = { ...defaultOptions, ...options };
@@ -244,6 +250,9 @@ const KeyboardShortcuts = (function () {
           tabs[(currentIndex + step + tabs.length) % tabs.length].click();
         }
       };
+      // R1032: a held bracket switches once, like every other key (R1031). Every step asks the
+      // server to activate the task and that route allows 60 a minute; run through the tabs by
+      // pressing again.
       for (const prefix of ['', 'alt+', 'ctrl+alt+']) {
         this.register(prefix + ']', switchTask(1), { preventDefault: false });
         this.register(prefix + '[', switchTask(-1), { preventDefault: false });

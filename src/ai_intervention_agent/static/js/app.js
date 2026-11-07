@@ -1228,8 +1228,10 @@ function _showToast(message, durationMs) {
       fontWeight: "500",
       color: "var(--text-primary)",
       background: "var(--bg-tertiary)",
-      boxShadow: "0 4px 16px var(--shadow-color)",
-      border: "1px solid var(--border-color)",
+      // R1027: the theme's own tokens. The two this used to name were defined nowhere, so
+      // the browser dropped both declarations and the pill had no edge.
+      boxShadow: "var(--shadow-lg)",
+      border: "1px solid var(--border-primary)",
       zIndex: "9999",
       transition: "transform 0.3s ease, opacity 0.3s ease",
       opacity: "0",
@@ -2198,12 +2200,16 @@ function handleGlobalKeydown(event) {
     (event.key === "c" || (isMac && event.code === "KeyC"))
   ) {
     event.preventDefault();
+    // R1031: a held key repeats; each repeat would insert the clipboard again as one more code
+    // block (and ask the browser for the clipboard again). Same below: one press, one action.
+    if (event.repeat) return;
     insertCodeFromClipboard();
   } else if (ctrlOrCmd && event.key === "v") {
 
     console.debug(`Shortcut: ${isMac ? "Cmd" : "Ctrl"}+V paste`);
   } else if (ctrlOrCmd && event.key === "u") {
     event.preventDefault();
+    if (event.repeat) return;
     const uploadBtn = document.getElementById("upload-image-btn");
     if (uploadBtn && typeof uploadBtn.click === "function") {
       uploadBtn.click();
@@ -2222,6 +2228,7 @@ function handleGlobalKeydown(event) {
   } else if (ctrlOrCmd && event.shiftKey && event.key === "N") {
 
     event.preventDefault();
+    if (event.repeat) return;
     testNotification();
     console.debug(
       `Shortcut: ${isMac ? "Cmd" : "Ctrl"}+Shift+N test notification`,

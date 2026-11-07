@@ -126,7 +126,10 @@ confused operator.
 - **R63a** — backend appends `aiia_test=1` query param to the test
   Bark URL; frontend `getDeepLinkedTaskIdFromUrl()` recognises the
   sentinel, skips the deep-link attempt, and surfaces a friendly
-  "Bark connection verified" toast instead.
+  "Bark test notification opened — UI is working." toast instead.
+  (R1030: that toast was asked for while `multi_task.js` was still
+  loading, before `_showToast` existed, so it never appeared; it is now
+  shown, in the page's language, when the page starts.)
 - **R63a tests** — `tests/test_test_bark_aiia_test_sentinel_r63a.py`
   (8 assertions) covers both ends: backend appends the sentinel even
   when user-supplied template already has query params; frontend

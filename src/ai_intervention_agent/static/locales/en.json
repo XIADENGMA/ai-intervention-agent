@@ -241,7 +241,8 @@
     "notifFallbackPermDisabled": "System notifications disabled in settings; using in-page hint. Re-enable via the settings panel.",
     "notifFallbackUnsupported": "This browser does not support system notifications; using in-page hint as fallback.",
     "notifFallbackInsecure": "Notifications require HTTPS or localhost; current page is insecure context, falling back to in-page hint.",
-    "configChangedReload": "Configuration file changed. Reload the page to see the latest values."
+    "configChangedReload": "Configuration file changed. Reload the page to see the latest values.",
+    "barkTestOpened": "Bark test notification opened — UI is working."
   },
   "validation": {
     "invalidFile": "Invalid file object",

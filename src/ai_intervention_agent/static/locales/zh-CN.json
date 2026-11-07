@@ -241,7 +241,8 @@
     "notifFallbackPermDisabled": "系统通知已在设置中关闭；当前显示页面内提示。可在设置面板重新开启。",
     "notifFallbackUnsupported": "当前浏览器不支持系统通知；已改用页面内提示作为降级方案。",
     "notifFallbackInsecure": "通知功能需要 HTTPS 或 localhost；当前页面为不安全上下文，已降级为页面内提示。",
-    "configChangedReload": "配置文件已更新，刷新页面可看到最新值。"
+    "configChangedReload": "配置文件已更新，刷新页面可看到最新值。",
+    "barkTestOpened": "Bark 测试通知已打开，界面运行正常。"
   },
   "validation": {
     "invalidFile": "无效的文件对象",

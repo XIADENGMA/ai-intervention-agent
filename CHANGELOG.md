@@ -1530,6 +1530,182 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   fail on the old code, the other 4 are controls (the slider is still inside the label, the ids and
   classes the script uses, no other row wraps, the value keeps its box); 20 one-point mutants are
   all caught.
+- The strip of chosen pictures under the answer box is drawn for the light theme too (R1025). The
+  strip (the container with the count and "Clear all", and for each picture a tile with a caption and
+  a remove button) had been drawn with layers of translucent white and a near-white caption, for the
+  dark theme only. In the light theme, resolved through the cascade and read in Chromium on a
+  throw-away server with a white, a colourful and a dark picture: the caption was `#f5f5f7` on a 30 %
+  black layer over a white tile, 2.02:1 (AA asks 4.5:1; the dark theme has 12.1:1); the remove button
+  is a `button`, so the light theme's catch-all text colour for buttons (`var(--text-primary)`)
+  beat its white glyph and made it dark on the button's own dark disc, 3.87:1 over a white picture,
+  1.61:1 over a grey one and 1.14:1 over a dark one, where the "×" was simply not there; and the
+  frame of the container, the line under its header and the border of each tile were white at 10 to
+  12 %, 1.01:1 on the light card: a white screenshot had no edge, the header had no line, and the
+  panel and the tiles were 1.003:1 and 1.002:1 from the surface under them, so the strip did not
+  read as a panel at all. The light theme now has rules of its own, all under `[data-theme="light"]`:
+  the panel is a raised surface (`--bg-elevated`, the theme's white, as the dark theme's panel is
+  lighter than its card) with a frame (`--border-primary`) and the theme's small shadow, the header
+  has its line, a tile is a cream surface (`--bg-secondary`) with the same frame, the caption is
+  `--text-secondary` on a 5 % dark layer, the "×" is white again, and the hovered button is the
+  theme's own red (`--error-500`) with a glow of the same colour (the orange-red glow of the dark
+  theme would have sat round a dark-red disc). Resolved through the cascade: caption 6.02:1; "×"
+  4.76:1, 11.44:1 and 21.0:1 over a white, a grey and a black picture (the same numbers as in the
+  dark theme) and 5.88:1 when hovered (the dark theme's 3.41:1 is as it was); frame of the panel
+  1.22:1, line under the header 1.29:1, frame of a tile 1.34:1 (and the same against a white
+  picture, which now has an edge); the panel and the tiles are 1.05:1 from the surface under them.
+  A darker panel (`--bg-tertiary`) was tried first and dropped: the "Clear all" button is a tint
+  of red over whatever lies under it, and on that panel it fell to 4.34:1 when hovered, which the
+  contrast test of R1001 caught; on the white panel it is 5.18:1 at rest and 4.86:1 hovered, a
+  little better than before (4.95:1 and 4.65:1). The dark theme is untouched and pinned to its
+  numbers (within 1 %), so that a rule written for the light theme cannot leak into it. Looked at
+  in Chromium at 1280 and 390 px in both themes, with the pointer over the button, and with a
+  placeholder tile of R1019 next to the pictures. A new module of 27 tests (the real stylesheet
+  through the cascade of R992, the glyph over a white, a grey and a black picture): 10 fail on the
+  old code, the other 17 are controls (the dark theme's numbers, the glyph keeping its colour on
+  hover); 28 one-point mutants are all caught.
+- The picture viewer's close button and caption can be seen in both themes (R1026). Clicking a
+  thumbnail opens the viewer: a dark overlay in both themes, the picture, a round close button and
+  a caption. A sweep of the real page in both themes (every visible text against the colour under
+  it, in Chromium on a throw-away server, with two pictures chosen, the Settings panel open and
+  the viewer open) found one element under AA: the "×" of the viewer in the light theme. Resolved
+  through the cascade (the colours read in the browser are the same): the button is a `button`, so
+  the light theme's catch-all text colour for buttons made its glyph dark (`#141413`) on the dark
+  overlay, 1.98:1 (AA asks 4.5:1; the dark theme's white glyph is 11.96:1). A second problem sat
+  behind it: at 768 px and below the button is moved onto the picture (`top: 10px; right: 10px` of
+  the box that hugs it), where a 20 % white disc and a white glyph are whatever the picture makes
+  them: over a white picture the "×" of the dark theme was 1.00:1, which is nothing (on a phone, a
+  white screenshot had no close button to be seen), over a grey one 2.83:1, and over a black one
+  the dark "×" of the light theme was 1.46:1. The caption, white text on a 50 % black layer, lies
+  on the picture on a phone as well: 3.98:1 over a white one. The light theme's button now has a
+  white glyph (`[data-theme="light"] .image-modal-close`); at 768 px and below the disc is dark
+  (55 % black, 75 % when hovered), which keeps the white "×" at 4.76:1 over a white picture,
+  11.44:1 over a grey one and 21.0:1 over a black one, in both themes; and the layer under the
+  caption is 60 % black (5.74:1 over a white picture). The look on a desktop, where the button
+  sits on the overlay beside the picture (a light disc), is unchanged except that the glyph is white
+  in the light theme too (9.30:1). Looked at in Chromium at 1280 and 390 px in both themes with a
+  white and a dark picture. A new module of 26 tests (the real stylesheet through the cascade of
+  R992, in the layout of a desktop and in the one of a phone, the glyph and the caption over a
+  white, a grey and a black picture): 10 fail on the old code, the other 16 are controls (the dark
+  theme's glyph on a desktop, the caption on the overlay, the size of the button on a phone, the
+  cases that were already fine); 13 one-point mutants are all caught.
+- The toast has a border and a shadow, and the page no longer names a theme token that nobody
+  defines (R1027). `_showToast` in `app.js`, the pill that says "Submitted" or "Copied" or shows a
+  warning, was styled inline with `box-shadow: 0 4px 16px var(--shadow-color)` and
+  `border: 1px solid var(--border-color)`, and neither variable exists anywhere in the page's
+  files (the theme's tokens are `--shadow-*` and `--border-primary`). A declaration that uses an
+  undefined variable is invalid at computed-value time, so the browser throws the whole
+  declaration away: in Chromium the computed style of the toast was `border: 0px none` and
+  `box-shadow: none`. Its fill is `--bg-tertiary`, the colour of the page header that the pill
+  slides over from the top of the window, so on a phone the pill melted into the header, with its
+  text floating over the theme and settings buttons and no edge to say it was a layer (the same in
+  both themes). The toast now uses `border: 1px solid var(--border-primary)` and
+  `box-shadow: var(--shadow-lg)`: the frame is 1.24:1 against the fill in the light theme and
+  1.61:1 in the dark one, and the shadow is the theme's own (two layers in the light theme, one in
+  the dark). A scan of every first-party stylesheet, script and template of the web page (30
+  files; the extension's webview takes its `--vscode-*` variables from the editor) for a
+  `var(--name)` with neither a fallback nor a definition found these two uses and no others.
+  Looked at in Chromium at 1100 and 390 px in both themes: the computed border and shadow are set
+  and the pill stands off the header. A new module of 9 tests (the real inline style of the toast
+  read out of `app.js` and resolved through the real stylesheet's tokens in both themes, and the
+  scan above): 6 fail on the old code, the other 3 are controls (the text of the pill reaches AA
+  on its fill, 16.30:1 in the light theme and 12.55:1 in the dark one; the scan sees the tokens);
+  13 one-point mutants are all caught.
+- A tab can leave the bar whatever characters its task id holds (R1028). When a task leaves the
+  list while other tabs stay, `renderTaskTabs` in `multi_task.js` finds the tab that has to go with
+  `tabsContainer.querySelector('[data-task-id="<id>"]')`, and the id went into that selector as it
+  was. A task id is whatever the caller of `POST /api/tasks` chose (R1006 refuses only what a URL
+  cannot carry, and its own test accepts an id with a backslash), so it can hold a double quote or
+  a backslash. With a quote the selector is not valid, `querySelector` throws a `SyntaxError`, and
+  the throw came before the bar was updated and before the details of the task that became active
+  were asked for: the stale tab stayed, the list the page had just taken over no longer held its
+  task, so every later list (every 2 s, or every 30 s while the event stream is up) threw at the same
+  line and the page stopped following the queue until it was reloaded. With a backslash the
+  selector is valid but names another id (`\b` is an escape for a vertical tab), so no tab was
+  found, nothing was marked as leaving, and the tab stayed as a ghost. The id is now escaped for a
+  quoted attribute value: `CSS.escape`, and where that does not exist (an old webview, a test
+  runtime) the escapes a quoted value needs, written by hand: the quote and the backslash, and
+  every control character as a hex escape, because a raw line break ends a CSS string. The ids the
+  MCP server makes have been cleaned since R780, so for them nothing changes; the ones at risk are
+  the ids a client sends to the route and the ones an older version made. The other lookup of a
+  task id in a selector, the flash of the copied id, already used `CSS.escape`; a scan of every
+  first-party script (the web page's and the extension's webview) for a selector put together at
+  run time found these two and the data-attribute binding of the two `i18n.js` copies (a
+  constant), and no others. A new module of 18 tests runs the real script in Node over a fake tab
+  bar whose selector parser refuses what a browser refuses (an unescaped quote, a raw line break; a
+  control proves it), and has every id that the test of R1006 accepts leave the bar, with and
+  without `CSS.escape`: 13 fail on the old code, the other 5 are controls (4 of the 8 ids tried
+  leave fine on the old code too: a plain one, one that starts with a digit, a bracket, an
+  apostrophe; of the 13 ids the route's test accepts, only the one with the backslash failed);
+  9 one-point mutants are all caught. The lock of R607 now expects the escaped call.
+- A picture that is still attached keeps its preview (R1029). Every picture the reviewer attaches
+  gets a blob URL (`URL.createObjectURL` of the shrunk file, `previewUrl` of the item) that the
+  thumbnail and the large view load. `image-upload.js` keeps a list of the URLs it made and revokes
+  every one older than `OBJECT_URL_MAX_AGE_MS` (20 minutes), once every 5 minutes and when the page
+  becomes visible again, and that net never asked whether the URL was still in use. A picture that
+  had been attached for more than 20 minutes (a screenshot attached, then a long read before the
+  answer, or one parked behind another task) lost its preview: the thumbnail on screen kept its
+  pixels, but drawn again (switching to another task and back draws the whole strip again) it was a
+  broken image, the large view of a click on it had nothing to load, and picking the same file
+  again was refused as a duplicate, so the reviewer had a broken thumbnail they could not replace
+  without removing it first. The picture itself was fine: the file is what goes out with the
+  answer, and revoking a URL frees nothing while the item holds the file. The pass now leaves alone
+  every URL that is the `previewUrl` of a picture in the composer or parked for another task
+  (`taskImages`), and still reclaims the others: the pictures of a task that closed and a composer
+  that was emptied without revoking. The pictures are looked at only once a URL is old enough to
+  go, and the scan skips holes, empty slots and entries that have no preview. A new module of 12
+  tests runs the real script in Node: 10 fail on the old code, the other 2 are controls (a URL
+  that nobody uses still goes, one that is not old enough stays); 12 one-point mutants are all
+  caught.
+- The page that a Bark test notification opens now says so, in the page's language (R1030). The
+  Bark test button sends a notification whose link carries `aiia_test=1` (R63a), and the page that
+  link opens is meant to show the toast "Bark test notification opened — UI is working.", so that
+  whoever taps it on a phone sees that the whole way works. The toast never appeared. The check for
+  the marker runs while `multi_task.js` is being evaluated (one of the first statements of the
+  file), and the page loads that file before `app.js`, which is where `_showToast` is defined: the
+  guard around the call (`typeof _showToast === "function"`) was false at that moment and the call
+  was skipped, in every browser and every language. The words were English in the source, with no
+  entry in the language files. The check now only remembers that a test opened the page, and
+  `initMultiTaskSupport`, which `app.js` calls once the configuration is loaded (every script is
+  there by then), shows the toast once, with the new `status.barkTestOpened` of the language files
+  (English, Simplified and Traditional Chinese, and the pseudo-locale) and the English words as the
+  fallback. It stays 4 s instead of the 1.8 s of a plain toast, because it is the only sign of the
+  whole test and comes up while the page is still drawing itself. A start that finds no
+  `_showToast` keeps the toast for the next one, and a toast that throws does not stop the page
+  from starting. A new module of 17 tests runs the real script in Node in the order of the page
+  (the file first, `_showToast` defined after it): 12 fail on the old code, the other 5 are
+  controls (a page that no test opened says nothing, also with `aiia_test=0`, `no` and an empty
+  value; a test link still does not send the page after its made-up task id; a real link is still
+  followed; a page whose scripts came the other way round showed exactly one toast before and still
+  does; a toast that throws does not stop the start); 21 one-point mutants are all caught.
+- A held key fires a keyboard shortcut once (R1031). A key that is held down repeats
+  (`event.repeat`, about 30 times a second after half a second). R943 made the four submit keys
+  ignore the repeats; the other shortcuts of the page did not, and each does something that is
+  wrong thirty times a second: `t` toggled the theme on every repeat (the page flickered between
+  the two themes, every toggle starting a 1.5 s transition, and stopped in whichever one the parity
+  of the repeats left), `Ctrl/Cmd+,` clicked the settings button on every repeat (the panel opened
+  and closed again and again), `Alt/Option+C` read the clipboard and inserted it as one more code
+  block on every repeat (and asked the browser for the clipboard again each time),
+  `Ctrl/Cmd+U` opened the file chooser again and `Ctrl/Cmd+Shift+N` sent a test notification
+  again. `keyboard-shortcuts.js` now skips a repeat for every shortcut whose registration does not
+  say `allowRepeat: true` (a new option, `false` by default), and `handleGlobalKeydown` of
+  `app.js` does the same for the three keys it handles itself. The default is still prevented on
+  a repeat, so a held `Ctrl/Cmd+U` does not open the page source of the browser and a held key
+  types nothing. `[` and `]`, which switch the task, are registered with `allowRepeat: true` and
+  keep running through the tabs while held, as the tab keys of other programs do. A new module of
+  14 tests runs the real scripts in Node (the registry of `keyboard-shortcuts.js` and the real
+  `handleGlobalKeydown`, on macOS and on Windows keys): 12 fail on the old code, the other 2 are
+  controls (a text field is still left alone by `t`; the brackets still run through the tabs
+  while held); 16 one-point mutants are all caught.
+- A held `[` or `]` switches the task once (R1032, the user's decision). R1031 left the two task
+  keys out, so holding one kept running through the tabs about 30 times a second. Every step makes
+  the page ask the server to activate the task (`POST /api/tasks/<id>/activate`, 60 a minute at
+  most): holding a bracket for about two seconds used up the minute, and for the rest of it every
+  switch was answered with `429 rate_limit_exceeded`, which the page reports as "switching the
+  task failed". The three spellings of the keys (plain, with Option/Alt, with Ctrl+Alt) now act
+  once per press; to go on through the tabs, press again. No default shortcut asks for repeats
+  any more (`allowRepeat` stays an option of the registry). The two bracket tests of the R1031
+  module were turned round (a held bracket switches once; no default shortcut asks to repeat):
+  both fail on the R1031 code; 6 one-point mutants are all caught.
 
 ## [1.9.1] - 2026-10-28
 

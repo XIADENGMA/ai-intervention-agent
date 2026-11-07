@@ -196,12 +196,42 @@ function cleanupAllObjectURLs() {
   );
 }
 
+// R1029: the preview URLs that a picture still attached is shown and enlarged with: the pictures of
+// the composer and the ones parked for another task (taskImages, a switch back draws them again).
+// A URL that ages out while it is in this set leaves the strip with broken thumbnails and the large
+// view with nothing to load, for a picture that is still attached and still goes out with the answer
+// (its File is sent, not its URL). Revoking frees nothing while the item holds the File, so only what
+// nobody holds any more (a task that closed, a composer emptied without revoking) ages out.
+function _previewUrlsInUse() {
+  const inUse = new Set();
+  const collect = (list) => {
+    if (!Array.isArray(list)) return;
+    for (let index = 0; index < list.length; index += 1) {
+      if (!(index in list)) continue;
+      const image = list[index];
+      if (image && typeof image.previewUrl === "string") {
+        inUse.add(image.previewUrl);
+      }
+    }
+  };
+  collect(selectedImages);
+  if (typeof taskImages !== "undefined" && taskImages) {
+    const taskIds = Object.keys(taskImages);
+    for (let index = 0; index < taskIds.length; index += 1) {
+      collect(taskImages[taskIds[index]]);
+    }
+  }
+  return inUse;
+}
+
 function cleanupExpiredObjectURLs(now = Date.now()) {
   const expiredUrls = [];
+  let inUse = null;
 
   for (const [url, creationTime] of urlCreationTime) {
     if (now - creationTime > OBJECT_URL_MAX_AGE_MS) {
-      expiredUrls.push(url);
+      if (inUse === null) inUse = _previewUrlsInUse();
+      if (!inUse.has(url)) expiredUrls.push(url);
     }
   }
 

@@ -398,6 +398,9 @@ class TestRuntimeBehavior(unittest.TestCase):
                 }
                 // R981：init 绑定“未发送文字”提示条的按钮，与并行派发无关
                 function bindUnsentTextBar() {}
+                // R1030：init 一开头播报“Bark 测试通知已打开”（只有页面由测试通知打开时才有动作），
+                // 与并行派发无关；它的行为由 test_bark_test_page_says_it_opened_r1030.py 覆盖
+                function announceBarkTestOpened() {}
 
                 // 兼容 init body 内可能引用的浏览器 API
                 // 把 console 静默掉：init body 里 ``console.log('Initializing…')``

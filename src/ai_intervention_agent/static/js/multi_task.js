@@ -299,6 +299,9 @@ var newTaskHintTimer = window.newTaskHintTimer;
 var hasLoadedTaskSnapshot = window.hasLoadedTaskSnapshot;
 var feedbackPrompts = window.feedbackPrompts;
 var autoSubmitAttempted = window.autoSubmitAttempted;
+// R1030: set by the line below when a Bark test notification opened the page; announceBarkTestOpened
+// says so once the page can (declared first: the call below runs while this file is evaluated).
+var barkTestOpenedPending = false;
 var pendingDeepLinkedTaskId = getDeepLinkedTaskIdFromUrl();
 var realtimeTextareaAutosaveBinding = null;
 var realtimeOptionsAutosaveBinding = null;
@@ -705,13 +708,9 @@ function getDeepLinkedTaskIdFromUrl() {
 
     const aiiaTest = (params.get("aiia_test") || "").trim().toLowerCase();
     if (aiiaTest === "1" || aiiaTest === "true" || aiiaTest === "yes") {
-      try {
-        if (typeof _showToast === "function") {
-          _showToast("Bark test notification opened — UI is working.");
-        }
-      } catch (_) {
-
-      }
+      // R1030: only remember it. This runs while the file is evaluated, before app.js (which
+      // defines _showToast) and before the language files, so a toast asked for here never came.
+      barkTestOpenedPending = true;
       return "";
     }
 
@@ -723,6 +722,30 @@ function getDeepLinkedTaskIdFromUrl() {
   } catch (_e) {
     return "";
   }
+}
+
+// R1030: the toast that the Bark test notification promises (R63a): whoever tapped it sees that the
+// whole way works. Called when the page starts (initMultiTaskSupport), when app.js and the language
+// files are there. Once: the flag is cleared only after the toast was handed over, so a start that
+// finds no _showToast yet leaves it for the next one; a toast that fails must not fail the start.
+// It stays 4 s instead of the default 1.8 s: it is the only sign of the whole test, and it comes up
+// while the page is still drawing itself.
+var BARK_TEST_TOAST_MS = 4000;
+
+function announceBarkTestOpened() {
+  if (!barkTestOpenedPending) return false;
+  if (typeof _showToast !== "function") return false;
+  var message = _t("status.barkTestOpened");
+  if (!message || message === "status.barkTestOpened") {
+    message = "Bark test notification opened — UI is working.";
+  }
+  barkTestOpenedPending = false;
+  try {
+    _showToast(message, BARK_TEST_TOAST_MS);
+  } catch (_e) {
+
+  }
+  return true;
 }
 
 function tryApplyDeepLinkedTask(tasks) {
@@ -2241,6 +2264,25 @@ function _buildTaskTabRenderState(tasks, tabsContainer) {
   };
 }
 
+// R1028: a task id is whatever the caller of POST /api/tasks chose (R1006 refuses only what
+// a URL cannot carry), so it can hold a quote or a backslash. Put into a quoted attribute
+// selector as it was, a quote made querySelector throw, which stopped renderTaskTabs (and so
+// updateTasksList) at the first tab that had to leave, and a backslash found no tab at all, so
+// the tab stayed. Without CSS.escape (an old webview, a test runtime) the escapes a quoted
+// value needs are written by hand: the quote and the backslash, and every control character
+// (a raw line break would end the string) as a hex escape.
+function _cssEscape(value) {
+  const text = String(value);
+  if (typeof CSS !== "undefined" && typeof CSS.escape === "function") {
+    return CSS.escape(text);
+  }
+  return text.replace(/[\u0000-\u001f\u007f"\\]/g, (ch) =>
+    ch === '"' || ch === "\\"
+      ? "\\" + ch
+      : "\\" + ch.charCodeAt(0).toString(16) + " ",
+  );
+}
+
 function renderTaskTabs() {
   const tabsContainer = document.getElementById("task-tabs");
   const container = document.getElementById("task-tabs-container");
@@ -2282,7 +2324,9 @@ function renderTaskTabs() {
       for (let index = 0; index < removedTabCount; index += 1) {
         if (!(index in tabState.removedIds)) continue;
         const id = tabState.removedIds[index];
-        const el = tabsContainer.querySelector(`[data-task-id="${id}"]`);
+        const el = tabsContainer.querySelector(
+          `[data-task-id="${_cssEscape(id)}"]`,
+        );
         if (el) {
           el.classList.add("task-tab-exit");
           el.addEventListener("animationend", () => el.remove(), {
@@ -3738,6 +3782,8 @@ function showNewTaskNotification(count, taskIds, summary) {
 
 async function initMultiTaskSupport() {
   _debugLog("Initializing multi-task support…");
+
+  announceBarkTestOpened();
 
   try {
     await Promise.allSettled([fetchFeedbackPromptsFresh(), refreshTasksList()]);

@@ -2552,6 +2552,39 @@ h1 {
   box-shadow: 0 2px 8px rgba(255, 69, 58, 0.4);
 }
 
+/* R1025: the strip was drawn for the dark theme only: layers of translucent white, a near-white
+   caption, and a white "×" that the light theme's catch-all button colour turned dark.  On the
+   light card the frames were 1.01:1 (a white picture had no edge and the header no line), the
+   caption 2.02:1, and the "×" 1.1:1 over a dark picture. */
+[data-theme="light"] .image-preview-container {
+  background: var(--bg-elevated);
+  border-color: var(--border-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="light"] .image-preview-header {
+  border-bottom-color: var(--border-primary);
+}
+
+[data-theme="light"] .image-preview-item {
+  background: var(--bg-secondary);
+  border-color: var(--border-primary);
+}
+
+[data-theme="light"] .image-preview-info {
+  background: rgba(20, 20, 19, 0.05);
+  color: var(--text-secondary);
+}
+
+[data-theme="light"] .image-preview-remove {
+  color: #fff;
+}
+
+[data-theme="light"] .image-preview-remove:hover {
+  background: var(--error-500);
+  box-shadow: 0 2px 8px rgba(176, 61, 56, 0.4);
+}
+
 .image-modal {
   display: none;
   position: fixed;
@@ -2619,6 +2652,12 @@ h1 {
   transform: scale(1.1);
 }
 
+/* R1026: the overlay is dark in both themes, but a button's text colour in the light theme is the
+   dark one, which made the "×" 2:1 on it. */
+[data-theme="light"] .image-modal-close {
+  color: #fff;
+}
+
 /* R903: at least as wide as the image, wider when its text is (a tall image is a narrow strip). */
 .image-modal-info {
   position: absolute;
@@ -2631,7 +2670,7 @@ h1 {
   box-sizing: border-box;
   text-align: center;
   color: white;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.6);
   padding: 8px;
   border-radius: 4px;
   font-size: 14px;
@@ -2663,12 +2702,19 @@ h1 {
     right: 2px;
   }
 
+  /* R1026: here the button lies on the picture, whatever its colour: a dark disc keeps the white
+     "×" at 4.8:1 over a white picture (a 20 % white disc was 1.0:1 there). */
   .image-modal-close {
     top: 10px;
     right: 10px;
     width: 40px;
     height: 40px;
     font-size: 20px;
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .image-modal-close:hover {
+    background: rgba(0, 0, 0, 0.75);
   }
 
   .image-modal-info {

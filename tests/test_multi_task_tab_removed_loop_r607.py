@@ -100,9 +100,10 @@ def test_incremental_removed_tabs_use_sparse_safe_indexed_loop() -> None:
     assert "for (let index = 0; index < removedTabCount; index += 1)" in body
     assert "if (!(index in tabState.removedIds)) continue;" in body
     assert "const id = tabState.removedIds[index];" in body
+    # R1028: the id is escaped before it goes into the selector (an id may hold a quote).
     assert re.search(
         r"const el = tabsContainer\.querySelector"
-        r"\(`\[data-task-id=\"\$\{id\}\"\]`\);[\s\S]*?"
+        r"\(\s*`\[data-task-id=\"\$\{_cssEscape\(id\)\}\"\]`,?\s*\);[\s\S]*?"
         r"el\.classList\.add\(\"task-tab-exit\"\);",
         body,
     )
