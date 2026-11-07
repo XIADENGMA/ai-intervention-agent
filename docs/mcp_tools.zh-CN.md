@@ -194,7 +194,8 @@ schema 是严格的，没有列出的参数名会直接报错。下面这些名�
 是为了让为其他 feedback MCP 服务写的调用不用改也能工作：
 
 - `summary`、`prompt`——`message` 的别名；仅在 `message` 缺失或为空白时
-  才会采用。
+  才会采用。`message` 和两个别名都缺失或为空白时，调用按参数错误拒绝
+  （`Invalid argument: …`，不会建任务），而不是回复“请立即重调”的提示。
 - `options`——`predefined_options` 的别名；仅在未提供 `predefined_options`
   时才会采用。
 - `project_directory`、`submit_button_text`、`feedback_type`、`priority`、

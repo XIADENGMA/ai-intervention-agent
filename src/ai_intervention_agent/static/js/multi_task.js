@@ -2469,6 +2469,14 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
   window.addEventListener("aiia:langchange", refreshTaskTabTooltips);
 }
 
+// R1040: the server keeps a header_label at 16 code points once it is stripped
+// (HEADER_LABEL_MAX_LENGTH). ``slice`` counts UTF-16 units, so an emoji (two units) took the place
+// of two characters, and a cut through the middle of one left half of it, which the browser draws as
+// a replacement sign. The VS Code panel has the same function.
+function clampTabHeaderLabel(label) {
+  return Array.from(label.trim()).slice(0, 16).join("");
+}
+
 function createTaskTab(task) {
   const tab = document.createElement("div");
   tab.className = "task-tab";
@@ -2491,7 +2499,7 @@ function createTaskTab(task) {
     typeof task.header_label === "string" &&
     task.header_label.trim() !== ""
   ) {
-    displayName = task.header_label.trim().slice(0, 16);
+    displayName = clampTabHeaderLabel(task.header_label);
   } else {
 
     const taskParts = task.task_id.split("-");

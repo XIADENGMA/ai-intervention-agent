@@ -1792,6 +1792,146 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   server agree at 499,999, 500,000 and 500,001 bytes): 29 fail on the old code, the other 2 are
   controls; 37 one-point mutants are all caught. The counter tests of R138, R452 and R734 now say
   bytes.
+- The tests of the configuration writer no longer take one tomlkit version's defect for the right
+  answer (R1038). `pyproject.toml` allows any `tomlkit>=0.14.0` and the lock holds 0.14.0, so
+  everything the gate runs is tomlkit 0.14.0; the whole suite run on the newest versions the ranges
+  allow (a copy with `uv lock --upgrade`, tomlkit 0.15.2 among them) failed five tests, all of them
+  in the module of R917 and nothing else. tomlkit 0.14 replaces an inline table by a `[web_ui]`
+  heading where the table stood, which puts the dotted keys written after it inside that table
+  (`network_security.bind_interface` ends up in `web_ui`), so the writer's check of what it wrote
+  sent those files to the rebuild. tomlkit 0.15 moves the heading after those keys and the edit in
+  place says what it should: the product is right with both, the check passes the text, and there
+  is no rebuild and no warning. The tests that counted one rebuild (and 30 of 200 random layouts)
+  as the only good outcome were failing on the fix, not on a fault. They now ask the installed
+  tomlkit first whether the edit in place changes the meaning (the same check, run on the text the
+  writer would have written) and count the warnings accordingly; what matters (the listen address
+  and the block list stay at the top level, every section keeps its values, a token update leaves
+  the other sections alone) is asserted whichever way it goes. The rebuilt file, which tomlkit 0.15
+  no longer reaches on those layouts, is looked at in two new cases that make the check say no. The
+  mutation run for this turned up a branch with no test, a written text that is not TOML at all,
+  now covered. 32 tests (30 before, five of them failing on tomlkit 0.15.2), all passing on both
+  0.14.0 and 0.15.2; 24 one-point mutants of the writer are all caught except one that cannot
+  change behaviour (`whole.get(key)` for `key in whole`: TOML has no null). No product code
+  changed.
+
+- The number beside the volume slider follows the slider while it is dragged (R1039).
+  `#sound-volume` is the only slider on the page and its `80%` was written by the `change` handler
+  alone. A slider fires `change` once, when it is let go (or at each arrow-key step), so with the
+  mouse or a finger on it the number stayed at the value it had before the drag and jumped to the
+  new one on release: the person dragging could not see where they were. The number is now also
+  written by an `input` handler, which the slider fires at every step of a drag. Storing the
+  setting and sending it to the server stay with `change`, so a drag that fires `input` dozens of
+  times still makes one save and one request. A new module of 5 tests runs the real
+  `settings-manager.js` and the `settings-manager.min.js` the page loads in Node: 2 of the 5 (4 of
+  the 10 checks) fail on the old code, the other 3 are controls (letting go stores and sends the
+  final value once, an arrow key makes one step and one save, other fields leave the number
+  alone); 6 one-point mutants of both files are all caught. The module's five `subTest` blocks
+  took the estimate of R233 (nine runs for each `subTest` in `tests/`) past the 200 it allows
+  away from the READMEs' "2,100+ subtests", so the positioning paragraph of both READMEs now says
+  "16,900+ tests + 2,300+ subtests" (16,983 collected, so the old floor of 16,500 was 483 below
+  them and the limit is 500).
+
+- A tab name that holds an emoji is cut to 16 characters the way the server cuts it, and is no
+  longer left with half an emoji (R1040). `header_label` is the short name on a task's tab. The
+  server strips it and keeps 16 code points (`HEADER_LABEL_MAX_LENGTH`); the page and the VS Code
+  panel then cut it once more with `label.trim().slice(0, 16)`, and `slice` counts UTF-16 units,
+  of which an emoji takes two. So a name the server had kept whole lost its last character when it
+  held one emoji (`"🔧 "` and fourteen characters is 16 code points and showed 15), and when the
+  sixteenth unit fell in the middle of an emoji the tab showed half of it, a lone surrogate that
+  the browser draws as `�` (`"x"` and eight 🔧 is 9 code points and showed seven 🔧 and a `�`).
+  Both now use `clampTabHeaderLabel`: strip, then cut at 16 code points, the server's own measure.
+  A name without emoji comes out as before. A new module of 6 tests (87 checks) runs the real `createTaskTab`
+  of `multi_task.js` (and the `multi_task.min.js` the page loads) and the panel's function in Node
+  against `label.strip()[:16]` in Python, on 13 chosen names and 300 random ones: on the old code
+  the page cut 6 of the 13 and 176 of the 300 differently from the server (2 and 27 of them with a
+  lone surrogate), now none; 8 one-point mutants are all caught. The five assertions in four older
+  modules (R691, R896, R998 and the header-chip module) that pinned the text of the old
+  expression now pin the call of the new function.
+
+- A pytest process now leaves without a warning, without a wait and without a temp directory
+  behind (R1041). Running the whole suite once with `PYTHONDEVMODE=1` (which prints the
+  `ResourceWarning` Python hides otherwise) and then asking each xdist worker what it was doing at
+  exit turned up two things that only happen at interpreter exit. `tests/conftest.py` left its
+  session temp directory to the finalizer of `tempfile.TemporaryDirectory`, which cleans at exit and
+  says `ResourceWarning: Implicitly cleaning up ...` in every pytest process; the nine subprocess
+  tests of R798 that require an empty stderr failed under dev mode. And `ServiceManager` hands the
+  `cleanup_all` of every instance to `atexit`, which keeps the instance; tests reset the singleton
+  and build a new one all the time, so one worker ended with 55 managers holding nine fake
+  `MagicMock` processes that no test had unregistered, eight of them on the default port 8080. At exit each one ran `terminate_process`, then `_wait_for_port_release`, which connects to
+  the real `127.0.0.1:8080` and waits up to 10 seconds while something answers there. On a
+  developer machine something often does: `pytest tests/test_server_functions.py::TestServiceManager`
+  ran its 22 tests in 0.92 s and its process exited after 11.4 s. With `-n 4` the xdist master
+  waited its full 10 seconds for that worker and killed it, and the worker's temp directory stayed
+  in `$TMPDIR`: one per full run, 940 of them on the machine where this was found. A clean CI
+  machine has nothing on 8080, so none of it showed there. Now `conftest.py` removes the directory
+  itself in `atexit` (registered first, so it runs after the product's own exit handlers), and a
+  session fixture lets every `ServiceManager` forget the `unittest.mock` processes registered in it
+  before the interpreter exits; a real `subprocess.Popen` stays registered and is still terminated
+  at exit. A new module of 8 tests checks the temp directory in a fresh interpreter with
+  `-W always::ResourceWarning`; runs a test that leaves a fake process behind in a new pytest
+  process and watches `socket.connect_ex` once `pytest.main` has returned (a control run without
+  the repository's conftest must probe the port, so the check cannot pass by doing nothing, and the
+  port is a free one taken for the run, never a developer's service); and tests the forgetting
+  itself (mocks go; a real process and a lookalike stay; older instances and a reloaded class are
+  covered). On the old conftest 7 of the 8 fail (the eighth is the control); 7 one-point mutants are
+  all caught. The whole suite under `PYTHONDEVMODE=1` now prints no warning and leaves no
+  directory, and the process ends about a second after pytest's last line instead of ten.
+
+- The settings panel and the "Insert code" box no longer act on the keys of an input method
+  (R1042). Chinese, Japanese and Korean are typed through an IME. While it composes a word, Escape
+  cancels the composition, Tab moves among the candidates, and the browser still sends those keys to
+  the page as `keydown` events, marked `isComposing` (in Safari: with the key code 229, right after
+  `compositionend`). The page already let them pass in the Enter that submits and in the slash menu,
+  and the VS Code panel does so in every handler; two page handlers did not. The settings panel
+  closed on any Escape and trapped any Tab, and two of its boxes (the resubmit prompt and the suffix
+  added to every answer) are exactly where a Chinese user types, so cancelling a half-typed word
+  closed the whole panel. The "Insert code" box did the same, and took Cmd/Ctrl+Enter as "insert"
+  with a word still unconfirmed. Both handlers now return first for such an event, as the panel
+  does; the next Escape, with nothing left to compose, closes the dialog as before. 17 new tests run
+  the shipped handlers in Node (the settings one together with the real shared focus trap) for the
+  three ways a browser marks such a key and for the ordinary keys; 13 fail on the old scripts (the
+  other 4 are the controls) and 10 one-point mutants are all caught.
+
+- The Markdown export keeps every task in its own block, whatever the prompt says (R1043).
+  `GET /api/tasks/export?format=markdown` wrote each prompt inside a fence of four backticks. That is
+  enough for most prompts, but a prompt that shows an example of Markdown carries a four-backtick
+  fence of its own: the first of those lines closed the export's fence, the text after it was read as
+  Markdown, and the last line opened a fence that never closed, so every task after it, headings and
+  all, came out as one block of code. A task id with a backtick in it (the id starts with the name of
+  the workspace folder, which may be called anything) cut the code span of its heading short in the
+  same way. Now the fence is one backtick longer than the longest run of backticks in the text, four at
+  least as before, and the id goes into a code span whose delimiter is longer than any run in it,
+  padded with a space when it starts or ends with a backtick or a space (the CommonMark rules). 19
+  new tests read the export back with markdown-it: each prompt comes out as one code block with exactly
+  the text that was put in, every task keeps its heading, ids with backticks come back whole, and two
+  checks run 400 strings each through the two helpers. On the old code 15 of them fail (the other 4 are
+  the controls) and 12 one-point mutants are all caught.
+
+- An empty or blank `message` is refused as an argument error instead of being answered with "call
+  again" (R1044). The `interactive_feedback` schema says `message` MUST be a non-empty string, and since
+  BM-1 a wrong argument is a `ToolError`, so that the model can see the same call will not work. Only
+  a message that was not text at all (nothing, a number) was refused that way. An empty or
+  whitespace-only string passed the check, got a task id, started the Web UI if it was down, and was
+  turned away by `POST /api/tasks` with HTTP 400; the model was told to call `interactive_feedback`
+  again immediately, with the same empty message, twice before the third failure in a row said why
+  (R857), and the attempt counted as one created and one failed task in `aiia://server/info`. Now
+  the tool raises `Invalid argument: message is empty ...` before a task is made, the Web UI is
+  contacted or a counter moves. `summary` and `prompt` still stand in for a blank `message`, and
+  `validate_input("")` itself still returns an empty text for the callers that rely on it. 9 new
+  tests: 5 fail on the old code (the other 4 are the controls) and 5 one-point mutants are all caught.
+
+- An option with a line break in it can no longer forge a task in the Markdown export (R1045).
+  `GET /api/tasks/export?format=markdown` lists the options of a task as `- [x] text` lines. The prompt
+  is fenced (R1043), the result is JSON text and the task id cannot hold a control character, so the
+  option was the one text that went into the document as it came, and nothing forbids a line break in
+  an option (the tool only strips the ends and cuts the length). The line after the break is a line of
+  its own for Markdown: an option such as `Later\n## Task ... - completed` came out as the heading of
+  a task that does not exist, `---` as a rule, a line of backticks as a fence that swallowed the tasks
+  after it. Now the line breaks of an option (`\n`, `\r\n` and `\r`, the three CommonMark knows)
+  become single spaces, so an option is exactly one list item of one line; an ordinary option is
+  written as before (`- [x] A`), and the JSON export still keeps the text exactly. 7 new tests read
+  the export back with markdown-it and run 500 strings through the helper; 5 fail on the old code (the
+  other 2 are the controls) and 7 one-point mutants are all caught.
 
 ## [1.9.1] - 2026-10-28
 

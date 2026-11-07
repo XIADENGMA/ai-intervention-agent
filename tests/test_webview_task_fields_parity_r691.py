@@ -96,7 +96,7 @@ class TestWebviewSourceContract(unittest.TestCase):
     def test_header_label_names_the_tab(self) -> None:
         match = re.search(r"const tabLabel =.*?: task\.task_id", self.js, re.DOTALL)
         assert match is not None
-        self.assertIn("task.header_label.trim().slice(0, 16)", match.group(0))
+        self.assertIn("clampTabHeaderLabel(task.header_label)", match.group(0))
 
     def test_placeholder_updater_wired(self) -> None:
         self.assertIn("function updateFeedbackPlaceholder(", self.js)

@@ -237,7 +237,9 @@ These names are listed so that calls written for other feedback MCP servers
 keep working:
 
 - `summary`, `prompt` — aliases for `message`; used only when `message` is
-  missing or blank.
+  missing or blank. If `message` and both aliases are missing or blank, the
+  call is refused as an invalid argument (`Invalid argument: …`, no task is
+  created) rather than answered with the retry prompt.
 - `options` — alias for `predefined_options`; used only when
   `predefined_options` is missing.
 - `project_directory`, `submit_button_text`, `feedback_type`, `priority`,

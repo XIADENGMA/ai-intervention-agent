@@ -180,7 +180,7 @@ class TestFrontend(unittest.TestCase):
     src = MULTI_TASK_JS.read_text(encoding="utf-8")
 
     def test_the_tab_takes_the_label_clamped_to_16(self) -> None:
-        self.assertIn("displayName = task.header_label.trim().slice(0, 16);", self.src)
+        self.assertIn("displayName = clampTabHeaderLabel(task.header_label);", self.src)
 
     def test_no_chip_is_left_on_the_page(self) -> None:
         for path, needle in (

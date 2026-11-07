@@ -3489,6 +3489,14 @@
     }
   }
 
+  // R1040: the server keeps a header_label at 16 code points once it is stripped
+  // (HEADER_LABEL_MAX_LENGTH). `slice` counts UTF-16 units, so an emoji (two units) took the place of
+  // two characters, and a cut through the middle of one left half of it, which the browser draws as a
+  // replacement sign. The Web page has the same function.
+  function clampTabHeaderLabel(label) {
+    return Array.from(label.trim()).slice(0, 16).join('')
+  }
+
   function renderTaskTabs() {
     const container = document.getElementById('tasksTabsContainer')
 
@@ -3608,7 +3616,7 @@
 
       const tabLabel =
         typeof task.header_label === 'string' && task.header_label.trim() !== ''
-          ? task.header_label.trim().slice(0, 16)
+          ? clampTabHeaderLabel(task.header_label)
           : task.task_id
       taskId.textContent = tabLabel
       taskId.title = task.task_id

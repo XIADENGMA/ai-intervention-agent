@@ -1638,6 +1638,10 @@ function _safelySetInert(el, value) {
 }
 
 function handleCodePasteModalKeydown(event) {
+  // R1042: a key an input method is using (Escape cancels its composition, Tab moves among its
+  // candidates) is not for the dialog; the code may carry Chinese comments. Safari reports the
+  // key code 229 right after compositionend.
+  if (event.isComposing || event.keyCode === 229) return;
   if (event.key === "Escape") {
     closeCodePasteModal();
     return;

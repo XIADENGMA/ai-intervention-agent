@@ -59,15 +59,21 @@ B. 点号键写的 ``network_security``（令牌更新、整段设置两条路�
    令牌都在，排版保留；
 C. 被别的表隔开的表：嵌套的子表保留，表头的先后顺序不变；表里嵌套的点号键也原地改；
 D. 内联表和点号键混用：``network_security`` 仍在顶层、值不变，其他段的值不变，重新生成只告警一次，
-   下一次保存不再告警；
+   下一次保存不再告警（R1038：要不要重新生成，看装的 tomlkit。0.14 把内联表换成表头，后面的点号键归到
+   这张表底下，要重新生成；0.15 把表头排在那些键后面，原地改就是对的，一次也不告警。这几个测试先问
+   “原地改写出的文件意思还对不对”，再数告警，不假定 tomlkit 一定有这个毛病）；
 E. 对照：带注释的普通表、随包的 ``config.toml.default`` 保存之后注释都在，不触发重新生成；
-F. 重新生成的也读不回来：放弃写入，文件保持原样；
+F. 重新生成的也读不回来：放弃写入，文件保持原样；写出的文本根本解析不了：直接重新生成（R1038 补）；
 G. 核对用的三个小函数（相同、包含、叠加）；
 H. 随机排版：200 种，两条保存路径，每一种读回来的内容都要对，两条路径（原地改、重新生成）都走到。
 
 共 30 个。旧代码上 26 个失败、4 个通过：A、B、C、D、H 的 13 个是上面的两类问题；F、G 的 13 个测的是
 这次新增的核对和小函数，旧代码里没有；通过的 4 个是对照（E 的 3 个，A 里每段一个点号键的 1 个）。
 一点改动的变异检验 15 个，全部被杀。
+
+R1038 之后共 32 个：D 里“警告写了什么”那个换成了对两种排版强制重新生成的两个（tomlkit 0.15 不会自己走到
+这条路），F 补了一个“写出的文本解析不了”；24 个对核对和小函数的单点变异，除了一个等价的（``contains``
+里 ``whole.get(key)`` 代替 ``key in whole``，TOML 里没有空值，行为一样）全被杀。上面的统计是当时的。
 """
 
 from __future__ import annotations
@@ -85,6 +91,7 @@ from unittest.mock import patch
 
 import pytest
 import tomlkit
+from tomlkit.exceptions import TOMLKitError
 
 from ai_intervention_agent.config_manager import ConfigManager
 from ai_intervention_agent.config_modules import toml_engine
@@ -350,14 +357,56 @@ INLINE_BETWEEN_DOTTED = (
 )
 
 
+def the_edit_in_place_goes_wrong(
+    tmp_path: Path, layout: str, section: str, change: dict[str, Any]
+) -> bool:
+    """装着的 tomlkit 在原排版上改 ``section``，写出的文件意思对不对不上（R1038）。
+
+    写入前的核对问的就是这个（``_toml_as_intended``）。这里把核对拿掉，对它本来要看的那份文本做同样的
+    判断。tomlkit 0.14 把内联表换成表头，后面的点号键就归到这张表底下；0.15 把表头排到那些键后面，意思不
+    变，重新生成一次也不会发生。数告警的测试先问这一点，而不是假定 tomlkit 一定有这个毛病：升级依赖之后
+    测试不该因为它修好了而失败。
+    """
+    asked: list[tuple[str, str, dict[str, Any]]] = []
+
+    def record(
+        self: TomlEngineMixin, text: str, original: str, updates: dict[str, Any]
+    ) -> str:
+        asked.append((text, original, updates))
+        return text
+
+    manager = ConfigManager(str(put(tmp_path, layout, "probe.toml")))
+    manager.update_section(section, change)
+    with patch.object(TomlEngineMixin, "_toml_as_intended", record):
+        manager.force_save()
+    ((text, original, updates),) = asked
+    before = TomlEngineMixin._parse_toml(original)
+    try:
+        after = TomlEngineMixin._parse_toml(text)
+    except (ValueError, TOMLKitError):
+        return True
+    untouched = [key for key in before if key not in updates]
+    return not (
+        _contains_toml_data(after, updates)
+        and all(
+            key in after and _same_toml_data(after[key], before[key])
+            for key in untouched
+        )
+    )
+
+
 class TestAnInlineTableNextToDottedKeys:
     def test_network_security_is_not_pulled_into_the_section_that_was_edited(
         self, tmp_path: Path, lines: list[Line]
     ) -> None:
+        change = {"debug": True}
+        warnings = int(
+            the_edit_in_place_goes_wrong(tmp_path, INLINE_THEN_DOTTED, "web_ui", change)
+        )
         path = put(tmp_path, INLINE_THEN_DOTTED)
         manager = ConfigManager(str(path))
 
-        manager.update_section("web_ui", {"debug": True})
+        manager.update_section("web_ui", change)
         manager.force_save()
 
         saved = read(path)
@@ -372,15 +421,21 @@ class TestAnInlineTableNextToDottedKeys:
         settings = ConfigManager(str(path)).get_network_security_config()
         assert settings["bind_interface"] == "127.0.0.1"
         assert settings["blocked_ips"] == ["192.168.1.66"]
-        assert len(rebuilt(lines)) == 1
+        assert len(rebuilt(lines)) == warnings
 
     def test_every_section_keeps_its_values(
         self, tmp_path: Path, lines: list[Line]
     ) -> None:
+        change = {"backend_max_wait": 700}
+        warnings = int(
+            the_edit_in_place_goes_wrong(
+                tmp_path, INLINE_BETWEEN_DOTTED, "feedback", change
+            )
+        )
         path = put(tmp_path, INLINE_BETWEEN_DOTTED)
         manager = ConfigManager(str(path))
 
-        manager.update_section("feedback", {"backend_max_wait": 700})
+        manager.update_section("feedback", change)
         manager.force_save()
 
         saved = read(path)
@@ -393,35 +448,67 @@ class TestAnInlineTableNextToDottedKeys:
             "bind_interface": "127.0.0.1",
             "blocked_ips": ["192.168.1.66"],
         }
-        assert len(rebuilt(lines)) == 1
+        assert len(rebuilt(lines)) == warnings
 
     def test_the_next_save_does_not_warn_again(
         self, tmp_path: Path, lines: list[Line]
     ) -> None:
+        warnings = int(
+            the_edit_in_place_goes_wrong(
+                tmp_path, INLINE_THEN_DOTTED, "web_ui", {"debug": True}
+            )
+        )
         path = put(tmp_path, INLINE_THEN_DOTTED)
         manager = ConfigManager(str(path))
         manager.update_section("web_ui", {"debug": True})
         manager.force_save()
-        assert len(rebuilt(lines)) == 1
+        assert len(rebuilt(lines)) == warnings
 
         manager.update_section("web_ui", {"debug": False})
         manager.force_save()
 
-        assert len(rebuilt(lines)) == 1
+        assert len(rebuilt(lines)) == warnings
         assert read(path)["web_ui"]["debug"] is False
 
-    def test_the_warning_says_what_happens(
-        self, tmp_path: Path, lines: list[Line]
+    @pytest.mark.parametrize(
+        ("layout", "section", "change"),
+        [
+            (INLINE_THEN_DOTTED, "web_ui", {"debug": True}),
+            (INLINE_BETWEEN_DOTTED, "feedback", {"backend_max_wait": 700}),
+        ],
+        ids=["inline-then-dotted", "inline-between-dotted"],
+    )
+    def test_the_rebuilt_file_says_what_it_should_whichever_tomlkit_is_installed(
+        self,
+        tmp_path: Path,
+        lines: list[Line],
+        layout: str,
+        section: str,
+        change: dict[str, Any],
     ) -> None:
-        path = put(tmp_path, INLINE_THEN_DOTTED)
-
+        """核对说“对不上”时重新生成的那份文件：tomlkit 0.15 在这两种排版上不会走到这里，
+        所以让核对说“对不上”，直接看重新生成的结果（R1038）。"""
+        before = tomllib.loads(layout)
+        path = put(tmp_path, layout)
         manager = ConfigManager(str(path))
-        manager.update_section("web_ui", {"debug": True})
-        manager.force_save()
+        manager.update_section(section, change)
+
+        with patch.object(toml_engine, "_contains_toml_data", return_value=False):
+            manager.force_save()
 
         (warning,) = rebuilt(lines)
         assert "设置不变" in warning
         assert "注释和排版不再保留" in warning
+        saved = read(path)
+        assert saved["network_security"] == before["network_security"]
+        assert "network_security" not in saved[section]
+        assert _contains_toml_data(saved[section], {**before[section], **change})
+        for name in before:
+            if name not in (section, "network_security"):
+                assert _contains_toml_data(saved[name], before[name]), name
+        settings = ConfigManager(str(path)).get_network_security_config()
+        assert settings["bind_interface"] == "127.0.0.1"
+        assert settings["blocked_ips"] == ["192.168.1.66"]
 
 
 # ---- E. 对照：普通文件不受影响 -----------------------------------------------------------------------
@@ -517,6 +604,29 @@ class TestWhenTheRebuiltFileCannotBeReadBackEither:
             pytest.raises(ValueError, match="放弃写入"),
         ):
             engine._save_toml_with_comments({"web_ui": {"port": 18792, "debug": True}})
+
+
+class TestWhenWhatWasWrittenDoesNotParse:
+    def test_the_file_is_rebuilt_and_the_warning_says_why(
+        self, lines: list[Line]
+    ) -> None:
+        """写出的文本连 TOML 都不是：不用比较，直接重新生成（R1038 补上这条路的测试）。"""
+        engine = _Engine()
+        engine._original_content = INLINE_THEN_DOTTED
+
+        text = engine._toml_as_intended(
+            "web_ui = = nope", INLINE_THEN_DOTTED, {"web_ui": {"debug": True}}
+        )
+
+        saved = tomllib.loads(text)
+        assert saved["web_ui"] == {"port": 18792, "host": "127.0.0.1", "debug": True}
+        assert saved["network_security"] == {
+            "bind_interface": "127.0.0.1",
+            "blocked_ips": ["192.168.1.66"],
+        }
+        assert saved["notification"] == {"sound_volume": 33}
+        (warning,) = rebuilt(lines)
+        assert "解析失败" in warning
 
 
 # ---- G. 核对用的小函数 -------------------------------------------------------------------------------
@@ -735,6 +845,10 @@ class TestRandomLayouts:
                 )
 
         assert problems[:5] == []
-        # 两条路径都走到了，不是只走了其中一条
+        # 原地改的路径一定走到；重新生成的路径要看装的 tomlkit 还会不会把意思写错（R1038）：
+        # 0.14 会，内联表混点号键的排版要靠它；0.15 不会，那时一次也走不到，不能算测试失败
         assert tallies["in place"] >= 100, tallies
-        assert tallies["rebuilt"] >= 30, tallies
+        if the_edit_in_place_goes_wrong(
+            tmp_path, INLINE_THEN_DOTTED, "web_ui", {"debug": True}
+        ):
+            assert tallies["rebuilt"] >= 30, tallies

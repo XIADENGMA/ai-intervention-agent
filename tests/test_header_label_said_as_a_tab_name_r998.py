@@ -93,7 +93,7 @@ class TestTheDocs(unittest.TestCase):
 class TestTheCodeNamesTheTab(unittest.TestCase):
     def test_the_page_uses_the_label_and_keeps_the_id_in_the_tooltip(self) -> None:
         page = PAGE_JS.read_text(encoding="utf-8")
-        self.assertIn("displayName = task.header_label.trim().slice(0, 16);", page)
+        self.assertIn("displayName = clampTabHeaderLabel(task.header_label);", page)
         self.assertIn("textSpan.title = `${task.task_id}\\n${tooltipSuffix}`;", page)
 
     def test_the_panel_uses_the_label_and_keeps_the_id_in_the_tooltip(self) -> None:
@@ -101,7 +101,7 @@ class TestTheCodeNamesTheTab(unittest.TestCase):
         self.assertRegex(
             panel,
             r"const tabLabel =\s*typeof task\.header_label === 'string' && "
-            r"task\.header_label\.trim\(\) !== ''\s*\? task\.header_label\.trim\(\)\.slice\(0, 16\)"
+            r"task\.header_label\.trim\(\) !== ''\s*\? clampTabHeaderLabel\(task\.header_label\)"
             r"\s*: task\.task_id",
         )
         self.assertIn("taskId.title = task.task_id", panel)

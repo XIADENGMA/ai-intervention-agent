@@ -648,6 +648,15 @@ class SettingsManager {
       }
     });
 
+    // R1039: the number beside the slider follows it while it is dragged. ``change`` comes once, when
+    // the slider is let go, so a number set there alone stood at the old value for the whole drag.
+    // Storing and sending stay with ``change``: a drag fires ``input`` dozens of times a second.
+    document.addEventListener("input", (e) => {
+      if (e.target && e.target.id === "sound-volume") {
+        this._setFirstMatchText(".volume-value", `${e.target.value}%`);
+      }
+    });
+
     document.addEventListener("change", (e) => {
       const settingMap = {
         "notification-enabled": "enabled",
@@ -1162,6 +1171,10 @@ class SettingsManager {
   _attachSettingsKeydownHandler(panel) {
     if (this._settingsEscHandler) return;
     this._settingsEscHandler = (e) => {
+      // R1042: while an input method composes a word (a Chinese prompt typed into the boxes
+      // below), Escape cancels the composition and Tab moves among its candidates; neither is
+      // meant for the panel. Safari reports the key code 229 right after compositionend.
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === "Escape") {
         this.hideSettings();
         return;

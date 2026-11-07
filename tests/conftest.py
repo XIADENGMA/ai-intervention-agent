@@ -14,6 +14,8 @@
 
 from __future__ import annotations
 
+import atexit
+import gc
 import logging
 import os
 import re
@@ -24,6 +26,7 @@ import tempfile
 import textwrap
 from collections.abc import Callable
 from pathlib import Path
+from unittest.mock import NonCallableMock
 
 # R76 src/ layout 改造之后，让 ``import ai_intervention_agent.<module>`` 在
 # 不依赖 ``pip install -e .`` 的本地 / CI 测试环境也可以解析：把
@@ -37,9 +40,17 @@ if _SRC_ROOT_CONFTEST.is_dir() and str(_SRC_ROOT_CONFTEST) not in sys.path:
 # pytest 仅在测试运行时可用；conftest.py 只会被 pytest 加载
 import pytest
 
-# 会话级临时目录（pytest 退出时自动清理）
+# 会话级临时目录（pytest 退出时清理）
 _TEST_TMP_PREFIX = "ai-intervention-agent-pytest-"
-_TEST_TMP_DIR = tempfile.TemporaryDirectory(prefix=_TEST_TMP_PREFIX)
+_TEST_TMP_DIR = tempfile.TemporaryDirectory(
+    prefix=_TEST_TMP_PREFIX, ignore_cleanup_errors=True
+)
+# 退出时由这里显式清理，不留给 ``TemporaryDirectory`` 的终结器：终结器在解释器退出时清理目录，
+# 同时发出 ``ResourceWarning: Implicitly cleaning up <TemporaryDirectory …>``（``-X dev`` 或
+# ``-W default`` 下可见），每个 pytest 进程、每个 xdist worker 各一条（R1041）。``atexit`` 里
+# 后登记的先执行；这一行在 conftest 导入时就登记了，产品代码的退出回调都在它之后才登记，
+# 所以它们还能读写这个目录，它最后才删。
+atexit.register(_TEST_TMP_DIR.cleanup)
 _TEST_CONFIG_PATH = Path(_TEST_TMP_DIR.name) / "config.toml"
 # 全局 TaskQueue 单例的快照文件。生产路径是 <包目录>/data/tasks.json，而
 # ``get_task_queue()`` 构造时会从它恢复任务、之后每次变更都写回——测试若直接
@@ -148,6 +159,52 @@ def _silence_loguru_sinks_during_tests():
         # 静默 fallback：测试运行不应被日志静音失败拖垮
         pass
     yield
+
+
+def forget_fake_service_processes() -> int:
+    """让每个 ``ServiceManager`` 实例忘掉登记在里面的假进程（``unittest.mock`` 对象），返回忘掉的个数。
+
+    R1041。``ServiceManager`` 构造时给 ``atexit`` 登记 ``cleanup_all``，``atexit`` 从此一直拿着
+    这个实例；测试又常把单例重置（``ServiceManager._instance = None``）后重新造一个，于是一个
+    pytest 进程退出时有几十个实例排队清理。用例里登记的假进程多半没有注销：``poll()`` 回
+    ``None`` 的 ``MagicMock``，端口是 ``WebUIConfig`` 的默认值 8080。退出时每个都走
+    ``terminate_process`` → ``_wait_for_port_release``：去连真实的 127.0.0.1:8080，端口上有别的
+    服务就最多等 10 秒。开发者机器上 8080 常被占着，于是整个 pytest 进程的退出被拖慢 10 秒；
+    xdist 主进程等满 ``EXIT_TIMEOUT`` 后把这个 worker 杀掉，它的临时目录跟着留在 ``$TMPDIR``。
+    干净的 CI 机器上 8080 没人听，看不出来。
+
+    只忘 ``unittest.mock`` 对象：真的子进程（``subprocess.Popen``）原样留着，退出时仍由
+    ``cleanup_all`` 终止。类按名字认，不按 ``isinstance``：有用例会 ``reload`` 模块，旧实例
+    属于旧的类对象。
+    """
+    forgotten = 0
+    for candidate in gc.get_objects():
+        kind = type(candidate)
+        if (
+            kind.__name__ != "ServiceManager"
+            or kind.__module__ != "ai_intervention_agent.service_manager"
+        ):
+            continue
+        processes = getattr(candidate, "_processes", None)
+        if not isinstance(processes, dict):
+            continue
+        fake = [
+            name
+            for name, info in processes.items()
+            if isinstance(info, dict)
+            and isinstance(info.get("process"), NonCallableMock)
+        ]
+        for name in fake:
+            del processes[name]
+        forgotten += len(fake)
+    return forgotten
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _service_manager_forgets_fake_processes_at_the_end():
+    """会话结束时调用 :func:`forget_fake_service_processes`（R1041）。"""
+    yield
+    forget_fake_service_processes()
 
 
 def reset_log_duplicate_windows() -> None:

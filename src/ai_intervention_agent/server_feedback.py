@@ -1735,6 +1735,12 @@ async def interactive_feedback(
         ) = server_config.validate_input_with_defaults(
             cast(str, resolved_message), resolved_options
         )
+        if not cleaned_message:
+            # R1044：schema 写的是 "MUST be a non-empty string"，空串和纯空白也是参数错误
+            # （和 None、数字一样，BM-1）。放过去的话它会建任务号、必要时拉起 Web UI，再被
+            # ``POST /api/tasks`` 以 HTTP 400 拒绝，AI 只收到“请立即重调”，原样重试两次后
+            # 才由 R857 说明原因。``validate_input("")`` 本身仍返回 ``""``，别的调用方依赖它。
+            raise ValueError("message is empty (a blank message counts as empty)")
     except (ValueError, ValidationError) as e:
         logger.warning(f"interactive_feedback 参数错误: {e}")
         raise ToolError(

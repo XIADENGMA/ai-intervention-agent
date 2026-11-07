@@ -261,8 +261,8 @@ def test_the_tab_still_shows_the_iteration_badge() -> None:
 
 def test_header_label_still_names_the_tab() -> None:
     # R999 removed updateHeaderChip: its chip had been hidden on both sides since R699 / R700.
-    assert "displayName = task.header_label.trim().slice(0, 16);" in _text(WEB_JS)
-    assert "task.header_label.trim().slice(0, 16)" in _text(VS_JS)
+    assert "displayName = clampTabHeaderLabel(task.header_label);" in _text(WEB_JS)
+    assert "clampTabHeaderLabel(task.header_label)" in _text(VS_JS)
     for path in (WEB_JS, VS_JS):
         assert "updateHeaderChip" not in _text(path), path.name
 

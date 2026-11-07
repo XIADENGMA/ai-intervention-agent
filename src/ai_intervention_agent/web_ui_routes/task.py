@@ -6,6 +6,7 @@ import collections
 import json
 import os
 import queue
+import re
 import threading
 import time
 from datetime import UTC
@@ -109,6 +110,50 @@ def _task_id_unusable_reason(task_id: str) -> str | None:
     if len(task_id) > TASK_ID_MAX_LENGTH:
         return f"task_id 最长 {TASK_ID_MAX_LENGTH} 个字符"
     return None
+
+
+_BACKTICK_RUN = re.compile(r"`+")
+
+
+def _longest_backtick_run(text: str) -> int:
+    """``text`` 里最长的一串连续反引号有多长；一个也没有时是 0。"""
+    return max((len(run) for run in _BACKTICK_RUN.findall(text)), default=0)
+
+
+def _markdown_fence(text: str) -> str:
+    """围住 ``text`` 的代码栅栏：至少 4 个反引号，且比 ``text`` 里最长的一串还多一个。
+
+    栅栏块在第一行“至少和开头一样长的纯反引号行”处结束（CommonMark）。固定写 4 个的话，
+    正文里自带 4 个反引号的栅栏（任务提示常拿 Markdown 举例）会提前把它关掉，
+    后面的正文被当成 Markdown 渲染，最后一行又开出一个永远不关的块，把导出里后面的任务都吞进去（R1043）。
+    """
+    return "`" * max(4, _longest_backtick_run(text) + 1)
+
+
+def _markdown_code_span(text: str) -> str:
+    """把 ``text`` 写成行内代码，``text`` 里有没有反引号都读得回原样（CommonMark）。
+
+    界定符比 ``text`` 里最长的一串反引号多一个；``text`` 以反引号或空格开头或结尾时，两头各补一个空格，
+    因为 CommonMark 在两头都是空格时会各去掉一个，补上的正好被去掉（R1043）。
+    """
+    ticks = "`" * (_longest_backtick_run(text) + 1)
+    pad = " " if text[:1] in ("`", " ") or text[-1:] in ("`", " ") else ""
+    return f"{ticks}{pad}{text}{pad}{ticks}"
+
+
+_LINE_BREAK = re.compile(r"\r\n|\r|\n")
+
+
+def _markdown_list_item(marker: str, text: str) -> str:
+    """``- <marker> <text>`` 写成一行：``text`` 里的换行各换成一个空格。
+
+    换行有三种写法（``\\n``、``\\r\\n``、``\\r``，CommonMark 认的就这三种）；换行之后的每一行对
+    Markdown 都是新的一行，以 ``#``、``---``、四个反引号开头就是标题、分隔线、代码块。选项文字没有
+    “不能含换行”的限制（工具只去首尾空白、截长度），原样写进导出的话，一个选项就能伪造出一个不存在的任务标题，
+    或者开一个把后面的任务都吞掉的代码块（R1045）。提示放在栅栏里（R1043），任务 ID 不能含控制字符（R1006），
+    选项是导出里最后一处原样写入的文字。
+    """
+    return f"- {marker} {_LINE_BREAK.sub(' ', str(text))}"
 
 
 def _read_sse_schema_validate_mode() -> str:
@@ -1432,7 +1477,9 @@ class TaskRoutesMixin:
                     lines.append("_(No tasks in queue.)_")
                 else:
                     for t in exported:
-                        lines.append(f"## Task `{t['task_id']}` — `{t['status']}`")
+                        lines.append(
+                            f"## Task {_markdown_code_span(t['task_id'])} — `{t['status']}`"
+                        )
                         lines.append("")
                         lines.append(f"- Created: `{t['created_at']}`")
                         if t["completed_at"]:
@@ -1446,9 +1493,11 @@ class TaskRoutesMixin:
                         lines.append("### Prompt")
                         lines.append("")
 
-                        lines.append("````markdown")
-                        lines.append(t["prompt"] or "")
-                        lines.append("````")
+                        prompt_text = t["prompt"] or ""
+                        prompt_fence = _markdown_fence(prompt_text)
+                        lines.append(f"{prompt_fence}markdown")
+                        lines.append(prompt_text)
+                        lines.append(prompt_fence)
                         lines.append("")
                         if t["predefined_options"]:
                             lines.append("### Predefined options")
@@ -1461,16 +1510,18 @@ class TaskRoutesMixin:
                                     else False
                                 )
                                 marker = "[x]" if checked else "[ ]"
-                                lines.append(f"- {marker} {opt}")
+                                lines.append(_markdown_list_item(marker, opt))
                             lines.append("")
                         if t["result"]:
                             lines.append("### Result (feedback)")
                             lines.append("")
-                            lines.append("````json")
-                            lines.append(
-                                json.dumps(t["result"], ensure_ascii=False, indent=2)
+                            result_text = json.dumps(
+                                t["result"], ensure_ascii=False, indent=2
                             )
-                            lines.append("````")
+                            result_fence = _markdown_fence(result_text)
+                            lines.append(f"{result_fence}json")
+                            lines.append(result_text)
+                            lines.append(result_fence)
                             lines.append("")
                         lines.append("---")
                         lines.append("")
