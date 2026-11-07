@@ -299,7 +299,7 @@ class SettingsManager {
   resetSettings() {
     var confirmMsg = _tl(
       "settings.resetConfirm",
-      "Reset all local notification settings to defaults? Your overrides will be lost (server-stored feedback config is not affected).",
+      "Reset the notification settings to their defaults? They are kept on the server, so the change also reaches every other browser and the VS Code panel, and Bark is switched off with its Device Key cleared. The feedback settings (auto-resubmit countdown, resubmit prompt, feedback suffix) stay as they are; this browser's custom sound is removed.",
     );
     if (
       typeof window !== "undefined" &&

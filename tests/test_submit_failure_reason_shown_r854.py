@@ -354,7 +354,7 @@ def _panel_source() -> str:
             ),
             _extract_function(source, "isSubmitTargetStillCurrent"),
             _extract_function(source, "finishSuccessfulSubmit"),
-            _extract_function(source, "readSubmitFailureReason", async_function=True),
+            _extract_function(source, "readSubmitFailure", async_function=True),
             _extract_function(source, "submitWithData", async_function=True),
         )
     )

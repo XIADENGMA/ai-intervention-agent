@@ -103,6 +103,18 @@
     return fallback;
   }
 
+  // R958: on macOS the bindings use Cmd (keyboard-shortcuts.js registers meta+enter and meta+,
+  // there), as the shortcuts section of the page says.
+  function _keyLabel(key) {
+    var isMac = false;
+    try {
+      isMac = String(navigator.platform || "").indexOf("Mac") >= 0;
+    } catch (_e) {
+      isMac = false;
+    }
+    return key === "Ctrl" && isMac ? "Cmd" : key;
+  }
+
   function _renderShortcutRow(shortcut) {
     var row = document.createElement("div");
     row.className = "aiia-kshelp-row";
@@ -118,7 +130,7 @@
       }
       var kbd = document.createElement("kbd");
       kbd.className = "aiia-kshelp-key";
-      kbd.textContent = shortcut.keys[i];
+      kbd.textContent = _keyLabel(shortcut.keys[i]);
       keysDiv.appendChild(kbd);
     }
 

@@ -301,7 +301,7 @@ notification per-provider）。任何子系统探测失败仅会让对应 metric
 | `bark_url`                | string  | `""`                              | 必须以 `http://` 或 `https://` 开头                                                         |
 | `bark_device_key`         | string  | `""`                              | `bark_enabled=true` 时必填                                                                  |
 | `bark_icon`               | string  | `""`                              | 可选                                                                                        |
-| `bark_action`             | string  | `"none"`                          | `none` / `url` / `copy`                                                                     |
+| `bark_action`             | string  | `"none"`                          | `none` / `url` / `copy`，或点开时打开的完整 `http(s)://` 地址                               |
 | `bark_url_template`       | string  | `"{base_url}/?task_id={task_id}"` | `bark_action="url"` 且事件没有显式 URL 时使用；支持 `{task_id}`、`{event_id}`、`{base_url}` |
 | `retry_count`             | number  | `3`                               | 失败重试次数（不含首次），范围 `[0, 10]`                                                    |
 | `retry_delay`             | number  | `2`                               | 重试间隔秒数，范围 `[0, 60]`                                                                |

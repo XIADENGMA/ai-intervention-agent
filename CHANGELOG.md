@@ -537,6 +537,173 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   has an empty `src`, `href` or `srcset`; the preview image has no source; closing removes it): the
   first two fail on the old template. Its subtests bring the estimate of R233 to 1503, more than 200
   above the "1,300+ subtests" of the READMEs, which now say "1,500+".
+- A countdown that only had the resubmit prompt to send no longer reports a failure when another
+  window answered first (R954). With the page open in two tabs, or the page and the VS Code panel
+  open together, every window runs the countdown of every question (R938 answers the ones in the
+  background too), so at the deadline they all answer: one gets `200`, a later one `409
+  task_already_answered`. In a real Chromium with two tabs and a question nobody touched, one run in
+  three showed "这个任务已经被回答过了，这次的答案没有发送" in a tab (with a `console.error`), and the
+  panel showed it as a red toast, although nothing the reviewer wrote was at stake and the agent had
+  its answer. Now `autoSubmitTask` and the panel's `autoSubmit` say when their answer is only the
+  resubmit prompt, and `submitTaskFeedback` / `submitWithData` take that refusal quietly (a debug
+  line; the page reads the task list when its stream is down, the panel asks for a refresh); the
+  panel's `readSubmitFailureReason` became `readSubmitFailure`, which also returns the `error` code.
+  A countdown answer that carries text, changed ticks or images is still reported when refused that
+  way: what the reviewer left did not reach the agent (R854). In Chromium, with the competing answer
+  sent just before the countdown's own (a wrapper around `fetch`), the old page and panel showed the
+  error and the new ones show nothing; with a tick left by the reviewer, both still show it. A new
+  module of 10 tests: the quiet refusal on the page and in the panel and the panel countdown marking
+  its prompt fail on the old code; the controls (the reviewer's answer, another `409`, a `500`, the
+  typed answer unmarked) pass on both. 13 one-point mutants are all caught; the R854 harness extracts
+  the renamed function.
+- The VS Code panel asks the server before its countdown answers (R955). While hidden (the sidebar
+  switched to another view, `retainContextWhenHidden`), the panel stops polling and drops its event
+  stream, but its countdowns keep running, so it never hears that another window moved a deadline.
+  In a real Chromium with the page and the panel on one question and the panel in the background,
+  the reviewer typed on the page, which extended the countdown by 60 s (10 s left on the server
+  became 69 s); at the old deadline the hidden panel sent the resubmit prompt, the server took it,
+  and the answer being written on the page was gone. Now, when a countdown ends, the panel reads
+  `GET /api/tasks/<id>` first (`askServerWhetherDue`): when the server gives the task more time, the
+  panel moves the deadline and counts down again without answering; when the task is answered, gone,
+  or no longer counting down, it sends nothing; when the server has it due, or cannot be asked, it
+  answers as before. This holds for the main countdown and for the tab countdowns that answer tasks
+  in the background (R938); a reviewer who moved to another task while the server was asked does
+  not have that task's composer sent. The same steps in Chromium: the hidden panel logs that the
+  server gives the task 59 s more, counts down again, and the text typed on the page stays; the page,
+  which keeps its stream while hidden (R926), already followed a deadline moved in the panel. A new
+  module of 10 tests runs the real functions against what the server says: the seven cases that do
+  not answer fail on the old code; the controls (due on the server, the server cannot be asked, the
+  background task due) pass on both. 16 one-point mutants are all caught. The eight harnesses that
+  run the panel's countdowns (R715, R809, R936, R938, R940, R951, R952, R954) say that the server has
+  their tasks due.
+- Code read late from the clipboard fills the paste dialog instead of being dropped (R956). The
+  page's "insert code" calls `navigator.clipboard.readText()` and opens the paste dialog when nothing
+  came back within 1.5 s; whatever came back after that was thrown away. Chromium asks for permission
+  the first time a page reads the clipboard, and Safari (iOS included) shows its Paste button every
+  time; both wait for the reviewer, often longer than 1.5 s, so the code they had just agreed to share
+  was dropped and the dialog stood empty (in a real Chromium the button brought up the permission
+  prompt). Now text that arrives late goes into the dialog when it is still open and the reviewer has
+  not written in it yet, ready for Insert; a dialog that was closed, text written by hand, and blank
+  text are left alone, and text that arrives in time is still inserted straight into the answer. A new
+  module of 5 tests runs the whole `app.js` in a sandbox with a clipboard that answers when the test
+  says: the dialog filled late fails on the old code; the other four (written by hand, closed, blank,
+  in time) pass on both. 5 one-point mutants are all caught. The permission prompt itself needs a
+  person, so the browser was not driven through it.
+- Option+C inserts code on macOS, as the page says it does (R957). The shortcuts section of the page
+  shows "Option+C" on macOS and "Alt+C" elsewhere (`updateShortcutDisplay`), but
+  `handleGlobalKeydown` looked for `event.key === "c"`; on macOS Option+C types "ç", so `event.key` is
+  "ç" and the shortcut never fired there, while the "ç" landed in the answer. Now macOS also takes
+  the key itself (`event.code === "KeyC"`); elsewhere only the letter counts, as before, so no other
+  layout gains a second key for it. A new module of 7 tests runs the real handler: Option+C on macOS
+  (inserts, types nothing) fails on the old code; the controls (macOS reporting "c", Alt+C elsewhere,
+  the C key of Dvorak on Windows, Option with another key, C without Option, and the "Option+C" the
+  page shows) pass on both. 4 one-point mutants are all caught.
+- The shortcut cheatsheet says Cmd on macOS (R958). The cheatsheet that `?` opens listed "Ctrl +
+  Enter" to submit and "Ctrl + ," to open the settings on every platform. On macOS the bindings are
+  Cmd (`keyboard-shortcuts.js` registers `meta+enter` and `meta+,` there, and `handleGlobalKeydown`
+  takes only `metaKey`), so Ctrl+Enter as the cheatsheet said did nothing, and the shortcuts section
+  of the same page already said "Cmd+Enter". Now the `Ctrl` key caps of the cheatsheet read `Cmd` on
+  macOS and stay `Ctrl` elsewhere. A new module of 3 tests runs the whole
+  `keyboard_shortcut_help.js` with a small DOM, opens the cheatsheet and reads its key caps: macOS
+  fails on the old code; Windows and Linux, and the `meta` bindings it follows, pass on both. 3
+  one-point mutants are all caught.
+- The shortcut hint in the settings says what the key does (R959). Under "Common shortcuts" the
+  settings panel said "Press Ctrl+/ (or Cmd+/) anywhere to print the full keyboard shortcut reference
+  to the browser console" (R223). Since R267 that key opens the cheatsheet overlay; the console is
+  only the fallback when the cheatsheet script is missing, and the shortcut registry does not answer
+  it while the cursor is in a text field, which is where the cursor usually is. The R223 test even
+  required the hint to name the console. Now the hint reads "Press ? or Ctrl+/ (Cmd+/ on macOS) to
+  open the full keyboard shortcut cheatsheet (not while typing in a text field)" in the three locales
+  (the pseudo locale regenerated, the template fallback too), and R223 checks for the cheatsheet
+  instead of the console. A new module of 3 tests ties the text to the behaviour: every locale names
+  the cheatsheet and the text-field exception and no console (fails on the old texts), and
+  `keyboard-shortcuts.js`, run in a sandbox, opens the cheatsheet for Cmd+/ on the page without
+  printing anything and does nothing for it in a text field.
+- The panel's countdown ring follows a longer countdown (R960). The panel shows a task's countdown
+  only as the ring on its tab, drawn as the time left over the countdown's total. The total was
+  taken once, when the ring started. When typing (in the panel or in another window) made the
+  countdown 60 s longer (R883), the new deadline came through but the total stayed: a 30 s countdown
+  extended with 10 s left showed 70 s left of 30, so the ring stood still, then emptied while the
+  number still read 60, then filled up again from the other side. The web page updates its total on
+  every refresh and every extension; now the panel does too, through `setTabCountdownTotal`, on each
+  refresh (`updateTabCountdowns`, and the tab row that `renderTaskTabs` builds again) and when its
+  own typing extension succeeds (there also on the task in `allTasks`). A total that is no positive
+  number is left alone. A new module of 6 tests: 3 fail on the old code (the refresh, the panel's
+  own extension, the rebuilt tab row), the 3 controls pass on both; 6 one-point mutants are all
+  caught. R533's harness now includes the new helper.
+- When the macOS banner cannot be sent, the VS Code extension raises its toast after all (R961). With
+  the banner on and a macOS host, the extension shows a new request in the editor only as the quiet
+  status-bar message, which is gone after three seconds, because the banner is the notification
+  (R898). When the banner could not be sent (the AppleScript failed or timed out, the provider says
+  so), the host only logged it, and the status-bar message was all the user got: the case R898
+  set out to remove. Now `WebviewProvider._toastWhenTheBannerFailed` reads the dispatch result:
+  when `macos_native` was not delivered for an event that asked for `presentation: "auto"` and was
+  given the status bar, the same notification goes out once more to `vscode` alone as a toast, with
+  `:no-banner` added to its dedupe key (once per set of tasks within the dedupe window). The test
+  button goes the same way. An event that asked for the status bar itself, a dispatch skipped as a
+  duplicate, and a banner that was delivered raise nothing more. A banner that macOS itself hides
+  (the notification settings of the system) looks delivered to the extension, so it is not covered;
+  the README of the extension (both languages) says so. 6 tests in the extension-host suite
+  (`host-notification-delivery.test.js`, 3 of which fail on the old host; the suite goes from 144
+  to 150 passing) and a module of 6 that pins the host source they rely on (all fail on the old
+  sources); 6 one-point mutants of the host are all caught.
+- The confirmation of "Reset settings" in the web settings says what the button does (R962). It
+  read "Reset all local notification settings to defaults? ... (server-stored feedback config is not
+  affected)". The notification settings are kept on the server: the page reads them from
+  `/api/get-notification-config` and uses `localStorage` only when that fails, and `resetSettings`
+  sends the whole set of defaults to `/api/update-notification-config`, which writes the config file
+  and is broadcast as `config_changed`. So a reset reaches every other browser and the VS Code panel,
+  switches Bark off and clears its Device Key (to be fetched from the phone again); only the custom
+  sound lives in this browser. Now the confirmation says so in the three locales (the pseudo locale
+  regenerated), and the English fallback in `settings-manager.js` is the same text (minified and
+  precompressed copies rebuilt). What the button does is unchanged. A new module of 4 tests: every
+  locale names the server, the VS Code panel, Bark and its Device Key, the three feedback settings
+  that stay and the custom sound, and no longer says "local" (fails on the old texts); the fallback
+  equals the English text; the real `settings-manager.js` in Node asks with that text and, when
+  confirmed, posts the defaults once (Bark off, empty Device Key, no feedback setting) and clears
+  the custom sound, and when cancelled does nothing.
+- An m4a file can be uploaded as the notification sound in Chrome, Edge and Safari (R963). The
+  upload button says "≤ 700 KB, mp3/wav/ogg/m4a/flac", and a refused file is told "Use mp3, wav,
+  ogg, m4a, or flac". `saveCustomSoundFromFile` checked only `file.type` against a list, but a
+  browser derives that type from the file extension and browsers disagree: Chromium's own table
+  (`kPrimaryMappings` in `net/base/mime_util.cc`, which overrides the system) gives `.m4a` as
+  `audio/x-m4a`, as Safari does; Firefox asks the system (`audio/x-m4a` or `audio/mp4`) and else
+  takes the first entry of its own table, `video/mp4`; FLAC and WAV come as `audio/x-flac` and
+  `audio/vnd.wave` too. The list had only `audio/mp4`, so an m4a file picked in Chrome was refused
+  with a message naming m4a. Now the list also has `audio/x-m4a`, `audio/m4a`, `audio/x-flac` and
+  `audio/vnd.wave`, and a file whose extension is one of the supported formats counts as well
+  (a name that is only an extension, like `.m4a`, has none); decoding the file stays the real check
+  (`decode_failed` when the browser cannot play it). A new module of 7 tests runs the real
+  `notification-manager.js` in Node: m4a under each type browsers report, the FLAC and WAV
+  variants and a name without an extension that carries a type are taken (3 tests that fail on
+  the old code); mp3 and ogg, other files (a text, an image, an mp4 video, `chime.m4a.exe`, a
+  bare name) refused, the 700 KB limit and the texts naming m4a are the controls; 6 one-point
+  mutants are all caught. R216's check that the first 80 lines of the file mention `console` and
+  `debug` was meant for a banner comment that the comment cleanup (638c9155) removed, and it
+  passed only because a `console.debug` call sat on line 77, so this change broke it; it now checks
+  the docstring of the R216 module, where the convention has been explained since then.
+- `external_base_url = "http://0.0.0.0:8080"` is no longer taken for an address a phone can open
+  (R964). Troubleshooting §8 says `0.0.0.0` is not a valid `external_base_url` (it is the wildcard
+  a server binds to) and that the diagnostic status rejects it with the loopback warning. But
+  `is_loopback_url` knew only `localhost`, `127.0.0.0/8` and `::1`: with that setting
+  `/api/system/network-base-url-status` answered `recommendation: "ok"`, the settings said
+  "Current base_url: http://0.0.0.0:8080 (Bark notifications open correctly on mobile devices)",
+  and Bark pushes carried `http://0.0.0.0:8080/?task_id=…` to the phone, where a tap opens nothing;
+  `[::]` the same. Now `is_loopback_url` counts the unspecified addresses `0.0.0.0` and `::` too;
+  its three callers (resolving the address for external use, the status endpoint, Bark click
+  links) all ask whether another device can open the address. The same section quoted the status
+  texts of an older version (`OK: Click target = …`, `Loopback detected — …`, `Cannot detect any
+  LAN IP`, and the button as "复制 LAN URL" in Chinese) and named `bark_action = "default"`, which
+  is no value (the default is `"none"`); both languages now quote the screen, and the
+  configuration reference lists the absolute `http(s)://` URL that `bark_action` also takes; the
+  Bark row of §4 lists the wildcard among the suppressed addresses. A new module of 12 tests: the unspecified addresses count and reachable ones do not; the real status
+  endpoint answers the wildcard with the LAN suggestion (or asks to bind one) and a LAN address
+  with `ok`; Bark leaves a wildcard link out of the push (from the template and from
+  `bark_action`) and still sends a LAN one; every status quoted in §8 of both languages begins a
+  text of the web page and of the panel, the button is named as on screen, and `bark_action` is
+  named by a value it takes, and the Bark row of §4 names `0.0.0.0` and `::`. On the old code and
+  docs the wildcard and doc checks fail, the controls pass. The generated `docs/api.zh-CN` page of
+  `server_config` follows the docstring.
 
 ## [1.9.1] - 2026-10-28
 

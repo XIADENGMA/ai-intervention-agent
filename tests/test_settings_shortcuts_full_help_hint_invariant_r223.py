@@ -28,9 +28,10 @@ Invariant contract / what this test locks
 3. The hint message mentions the canonical shortcut binding
    (`Ctrl+/` in EN, both Cmd+/ and Ctrl+/ acceptable in zh-CN) —
    without this the hint is useless.
-4. The hint message mentions where the output goes (`console` in
-   EN, `控制台` in zh-CN) — otherwise users press Ctrl+/ and see
-   no apparent effect.
+4. The hint message says what pressing the key does. R267 made Ctrl+/
+   open the cheatsheet overlay, so since R959 the hint names the
+   cheatsheet (`cheatsheet` / `速查`), no longer sends users to the
+   console, and says the keys do nothing while typing in a text field.
 
 This protects against three common drift scenarios:
 
@@ -38,8 +39,8 @@ This protects against three common drift scenarios:
   binding — silently degrades discoverability.
 * Someone deletes the `data-i18n` attribute thinking it's
   unused — the i18n key remains but the page no longer renders it.
-* A translation rewrite drops "console" / "控制台" — users press
-  the key and don't know to open DevTools.
+* The hint describes an effect the key no longer has (it said
+  "print to the browser console" long after R267).
 
 Implemented 2026-05-14, 5 cases / 6 subtests.
 """
@@ -163,34 +164,30 @@ class TestShortcutBindingMentioned(unittest.TestCase):
 
 
 class TestOutputLocationMentioned(unittest.TestCase):
-    """4. The hint must tell users where the output appears (DevTools console)."""
+    """4. The hint must say what pressing the key does.
 
-    def test_en_hint_mentions_console(self) -> None:
+    Since R267 Ctrl+/ (Cmd+/) opens the cheatsheet overlay; the console is only
+    the fallback when the overlay script is missing. R959: the hint names the
+    cheatsheet and no longer sends users to DevTools, and it says the keys do
+    nothing while typing in a text field (the shortcut registry ignores inputs).
+    """
+
+    def test_en_hint_names_the_cheatsheet_not_the_console(self) -> None:
         en = _load_locale("en.json")
         value = _nested_get(en, I18N_KEY)
         assert isinstance(value, str)
-        self.assertIn(
-            "console",
-            value.lower(),
-            (
-                f"en.json `{I18N_KEY}` does not mention `console`. "
-                "Without this hint users press Ctrl+/ and see no "
-                "apparent effect because the output is in DevTools."
-            ),
-        )
+        self.assertIn("cheatsheet", value.lower())
+        self.assertNotIn("console", value.lower())
+        self.assertIn("text field", value.lower())
 
-    def test_zh_hint_mentions_console_in_chinese(self) -> None:
-        zh = _load_locale("zh-CN.json")
-        value = _nested_get(zh, I18N_KEY)
-        assert isinstance(value, str)
-        self.assertIn(
-            "控制台",
-            value,
-            (
-                f"zh-CN.json `{I18N_KEY}` 缺少 `控制台` 关键词。"
-                "用户按 Ctrl+/ 后看不到效果，因为输出在 DevTools 里。"
-            ),
-        )
+    def test_zh_hint_names_the_cheatsheet_not_the_console(self) -> None:
+        for name in ("zh-CN.json", "zh-TW.json"):
+            with self.subTest(locale=name):
+                value = _nested_get(_load_locale(name), I18N_KEY)
+                assert isinstance(value, str)
+                self.assertIn("速查", value)
+                self.assertNotIn("控制台", value)
+                self.assertIn("輸入框" if name == "zh-TW.json" else "输入框", value)
 
 
 if __name__ == "__main__":

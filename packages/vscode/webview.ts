@@ -1049,6 +1049,7 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
       Promise.resolve()
         .then(() => this._notificationCenter.dispatch(event))
         .then((result) => {
+          this._toastWhenTheBannerFailed(rawEvent, event, result);
           try {
             if (
               !this._notificationLogger ||
@@ -1142,6 +1143,46 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
       };
     } catch {
       return event;
+    }
+  }
+
+  /**
+   * R961: `_resolveNotificationDelivery` left the in-editor part a quiet status-bar message because
+   * the macOS banner was going to be shown. When the banner could not be shown, that message is all
+   * the user got, so the notification goes out once more, as a toast.
+   */
+  _toastWhenTheBannerFailed(
+    rawEvent: Record<string, unknown>,
+    event: Record<string, unknown>,
+    result: { delivered?: Record<string, boolean>; skipped?: boolean } | null,
+  ): void {
+    try {
+      const rawMd =
+        rawEvent && rawEvent.metadata && typeof rawEvent.metadata === "object"
+          ? (rawEvent.metadata as Record<string, unknown>)
+          : null;
+      const md =
+        event && event.metadata && typeof event.metadata === "object"
+          ? (event.metadata as Record<string, unknown>)
+          : null;
+      if (!rawMd || rawMd.presentation !== "auto") return;
+      if (!md || md.presentation !== "statusBar") return;
+      if (!result || result.skipped || !result.delivered) return;
+      if (result.delivered[NotificationType.MACOS_NATIVE] !== false) return;
+      const toast: Record<string, unknown> = {
+        ...event,
+        types: [NotificationType.VSCODE],
+        metadata: { ...md, presentation: "toast" },
+      };
+      delete toast.id;
+      if (typeof event.dedupeKey === "string" && event.dedupeKey) {
+        toast.dedupeKey = event.dedupeKey + ":no-banner";
+      }
+      Promise.resolve()
+        .then(() => this._notificationCenter.dispatch(toast))
+        .catch(() => {});
+    } catch {
+
     }
   }
 

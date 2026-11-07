@@ -79,6 +79,8 @@ function requestImmediateRefresh() {}
 function schedulePersistUiState() {}
 function renderUploadedImages() {}
 function getOpenTaskId(taskId) { return openTasks.has(taskId) ? taskId : null; }
+// R955: the server has these tasks due.
+async function askServerWhetherDue() { return { state: 'due' }; }
 async function fetchFeedbackPrompts() { return { resubmit_prompt: 'RESUBMIT' }; }
 // An answer that goes out completes its task, as the server does.
 async function submitWithData(text, options, taskId) {

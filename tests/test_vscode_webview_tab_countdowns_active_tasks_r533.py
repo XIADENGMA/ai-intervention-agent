@@ -58,6 +58,7 @@ def test_update_tab_countdowns_uses_explicit_active_tasks_and_preserves_fallback
     None
 ):
     update_countdowns = _extract_function(_source(), "function updateTabCountdowns(")
+    set_total = _extract_function(_source(), "function setTabCountdownTotal(")
     script = f"""
 let allTasks = [
   {{ task_id: 'active', status: 'active', auto_resubmit_timeout: 10 }},
@@ -78,6 +79,7 @@ function startTabCountdown(taskId, timeout, remaining) {{
 function computeRemainingForTask(task) {{
   return 'remaining:' + task.task_id
 }}
+{set_total}
 {update_countdowns}
 updateTabCountdowns([
   {{ task_id: 'active', status: 'active', auto_resubmit_timeout: 10 }}

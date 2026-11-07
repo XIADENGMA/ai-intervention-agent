@@ -134,7 +134,7 @@ does not show the task.
 | **Web**            | Browser tab is in the background and OS denied permission                                          | Click the bell icon on the page → "Allow notifications". On Safari, also enable in System Settings → Notifications → Safari.                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | **Sound**          | `notification.sound_mute = true` or volume = 0                                                    | Settings page → Sound → toggle "Mute" off, raise volume. iOS / iPadOS require the page to be foregrounded once per session.                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | **System (plyer)** | `system_enabled = false` (the default), or macOS missing `pyobjus` (intentional skip)              | Set `system_enabled = true` under `[notification]`. macOS native notifications via plyer are intentionally skipped; the project relies on `macos_native_enabled = true` (`osascript`-based) instead. Linux requires `libnotify`; Windows uses Toast.                                                                                                                                                                                                                                                                                           |
-| **Bark**           | Wrong device key, push server unreachable, or `bark_url` not pointing at your self-hosted instance | Test the URL with `curl -v "$BARK_URL/$DEVICE_KEY/test"`. Set `bark_action = "url"` + `bark_url_template = "{base_url}/?task_id={task_id}"` for a click-through deep link. **If the URL would resolve to a loopback address** (`localhost` / `127.x.x.x` / `::1`) the agent now suppresses it server-side — the phone never gets a useless click target — and the Web UI Bark settings panel surfaces a copy-pasteable LAN-IP suggestion (`http://<lan-ip>:<port>`). Apply that to `web_ui.external_base_url` (or expose mDNS) and re-trigger. |
+| **Bark**           | Wrong device key, push server unreachable, or `bark_url` not pointing at your self-hosted instance | Test the URL with `curl -v "$BARK_URL/$DEVICE_KEY/test"`. Set `bark_action = "url"` + `bark_url_template = "{base_url}/?task_id={task_id}"` for a click-through deep link. **If the URL would resolve to a loopback address** (`localhost` / `127.x.x.x` / `::1`, or the wildcard `0.0.0.0` / `::`) the agent now suppresses it server-side — the phone never gets a useless click target — and the Web UI Bark settings panel surfaces a copy-pasteable LAN-IP suggestion (`http://<lan-ip>:<port>`). Apply that to `web_ui.external_base_url` (or expose mDNS) and re-trigger. |
 
 **Bark behind a proxy.** The Bark push goes straight to `bark_url`: it does not read `HTTP_PROXY`, `HTTPS_PROXY` or `ALL_PROXY` (in either case) or the proxy settings of the operating system, and there is no proxy option. So when `curl -v "$BARK_URL/$DEVICE_KEY/test"` works in a terminal that has the proxy variables set, but the push never arrives, the push is not going through the proxy. On a network that reaches the Internet only through a proxy, route the traffic below the application (a VPN or a TUN-mode proxy, or a transparent proxy), or point `bark_url` at a Bark server that your network reaches directly.
 
@@ -219,22 +219,23 @@ AI Intervention Agent feedback page.
    resolved URL was a loopback address and stripped it (introduced in
    the `bark-r42` round). Loopback URLs cannot route from a phone back
    to your laptop's `localhost`; sending them would always fail.
-2. **`bark_action` is set to a value other than `"url"`** — `bark_action
-= "default"` lets the user tap to dismiss; only `"url"` (or any
-   absolute http/https URL) makes the Bark app deep-link.
+2. **`bark_action` is not `"url"`** — with the default `bark_action =
+   "none"` a tap only opens the Bark app; only `"url"` (or any absolute
+   http/https URL) makes the Bark app deep-link.
 
 **Fix**:
 
 1. Open the Web UI (or VS Code extension) → **Settings → Notifications →
-   Bark**. The new diagnostic panel under the URL template shows one of:
-   - `OK: Click target = http://<your-lan-ip>:<port>` — everything is
-     fine, retry from the AI client.
-   - `Loopback detected — phones cannot reach <url>` + a one-click "Copy
-     LAN URL" button. Click it, paste into `web_ui.external_base_url`,
-     save, and retry.
-   - `Cannot detect any LAN IP` — your machine is offline or only on a
-     VPN that hides interfaces. Switch to LAN-bound Wi-Fi or use the
-     mDNS `<host>.local` URL.
+   Bark**. The status under the URL template reads one of:
+   - `Current base_url: <url> (Bark notifications open correctly on mobile…)`
+     — everything is fine, retry from the AI client.
+   - `Current base_url is a loopback address (<url>)…` or `No externally
+     reachable base_url detected…`, then `Suggested fix: copy the LAN
+     address below…` and a **Copy LAN URL** button. Click it, paste into
+     `web_ui.external_base_url`, save, and retry.
+   - The same first line, then `No usable LAN interface detected…` — your
+     machine is offline or only on a VPN that hides interfaces. Switch to
+     LAN-bound Wi-Fi or use the mDNS `<host>.local` URL.
 2. (Optional) Verify with `curl http://127.0.0.1:<port>/api/system/network-base-url-status`
    — the `recommendation` field tells you exactly which knob to turn:
    `ok` / `configure_external_base_url` / `bind_lan_interface`.

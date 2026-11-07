@@ -440,6 +440,8 @@ function stopCountdown() {}
 function requestImmediateRefresh() {}
 // R951: no image is being processed here.
 function getPendingImageUploadCount() { return 0; }
+// R955: the server has these tasks due.
+async function askServerWhetherDue() { return { state: 'due' }; }
 async function submitWithData(text, options, taskId) {
   submissions.push({ text, options, taskId });
   return true;

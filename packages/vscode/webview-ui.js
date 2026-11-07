@@ -3487,6 +3487,7 @@
         countdown.title = t('ui.countdown.remaining', { seconds: remaining })
         tab.appendChild(countdown)
 
+        setTabCountdownTotal(task.task_id, task.auto_resubmit_timeout)
         if (!tabCountdownTimers[task.task_id]) {
           startTabCountdown(task.task_id, task.auto_resubmit_timeout, remaining)
         }
@@ -3845,10 +3846,20 @@
     tabCountdownRemaining = {}
   }
 
+  // R960: the ring shows the share of the countdown that is left, so its total follows the task
+  // when a typing extension (here or in another window) makes the countdown longer.
+  function setTabCountdownTotal(taskId, totalSeconds) {
+    const state = tabCountdownTimers[taskId]
+    if (!state || typeof state !== 'object') return
+    if (typeof totalSeconds !== 'number' || !(totalSeconds > 0)) return
+    state.totalSeconds = totalSeconds
+  }
+
   function updateTabCountdowns(tasks = allTasks) {
     const tasksForCountdown = Array.isArray(tasks) ? tasks : allTasks
     tasksForCountdown.forEach(task => {
       if (task.auto_resubmit_timeout > 0) {
+        setTabCountdownTotal(task.task_id, task.auto_resubmit_timeout)
         const progressCircle = document.getElementById('tab-countdown-progress-' + task.task_id)
 
         if (progressCircle && !tabCountdownTimers[task.task_id]) {
@@ -5036,6 +5047,17 @@
             remainingSeconds = Math.max(0, Math.floor(newRemaining))
           }
         }
+        const newTotal = res.data.new_auto_resubmit_timeout
+        if (typeof newTotal === 'number') {
+          setTabCountdownTotal(taskId, newTotal)
+          const task = Array.isArray(allTasks)
+            ? allTasks.find(item => getTaskIdString(item) === String(taskId))
+            : null
+          if (task) {
+            task.auto_resubmit_timeout = newTotal
+            if (typeof newRemaining === 'number') task.remaining_time = newRemaining
+          }
+        }
         log('Typing auto-extend applied for ' + taskId + ': +60s')
       })
       .catch(e => {
@@ -5111,6 +5133,40 @@
     return activeTaskId === taskId
   }
 
+  // R955: a deadline moved in another window (typing there extends it) reaches this one through the
+  // event stream, which a hidden panel does not hold, so a countdown here can end on a deadline that
+  // is no longer the task's. Before answering, the server says how the task stands: 'due' (answer
+  // it; also when it cannot say), 'closed' (answered, gone, or its countdown turned off), or 'later'
+  // with the seconds it still has.
+  async function askServerWhetherDue(taskId) {
+    if (!taskId) return { state: 'due' }
+    let timeoutId = null
+    try {
+      const options = { cache: 'no-store' }
+      if (typeof AbortController !== 'undefined') {
+        const controller = new AbortController()
+        options.signal = controller.signal
+        timeoutId = setTimeout(() => controller.abort(), POLL_CONFIG_TIMEOUT_MS)
+      }
+      const response = await fetch(SERVER_URL + '/api/tasks/' + encodeURIComponent(taskId), options)
+      if (response.status === 404) return { state: 'closed' }
+      if (!response.ok) return { state: 'due' }
+      const data = await response.json()
+      const task = data && data.task
+      if (!task) return { state: 'due' }
+      if (task.status === 'completed') return { state: 'closed' }
+      const total = typeof task.auto_resubmit_timeout === 'number' ? task.auto_resubmit_timeout : 0
+      if (total <= 0) return { state: 'closed' }
+      const remaining = typeof task.remaining_time === 'number' ? Math.floor(task.remaining_time) : 0
+      if (remaining > 0) return { state: 'later', remaining, total }
+      return { state: 'due' }
+    } catch (e) {
+      return { state: 'due' }
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId)
+    }
+  }
+
   async function autoSubmit() {
     const taskId = lastCountdownTaskId
     log('Countdown ended, auto-resubmitting')
@@ -5148,6 +5204,28 @@
 
     if (taskId) {
       autoSubmitAttempted[taskId] = now
+    }
+
+    const onServer = await askServerWhetherDue(taskId)
+    if (onServer.state === 'closed') {
+      log('Auto-submit for ' + taskId + ' skipped: the server has it answered or not counting down')
+      requestImmediateRefresh()
+      return
+    }
+    if (onServer.state === 'later') {
+      delete autoSubmitAttempted[taskId]
+      log('Countdown of ' + taskId + ' ended here; the server gives it ' + onServer.remaining + ' s more')
+      taskDeadlines[taskId] = getAdjustedNowSeconds() + onServer.remaining
+      if (!lastCountdownTaskId && (!activeTaskId || activeTaskId === taskId)) {
+        startCountdown(onServer.total, taskId, onServer.remaining)
+      }
+      return
+    }
+    // While the server was asked, the reviewer may have moved to another task; the tab countdown
+    // of this one answers it in the background (R938).
+    if (taskId && activeTaskId && taskId !== activeTaskId) {
+      delete autoSubmitAttempted[taskId]
+      return
     }
 
     const typedText = collectTypedFeedbackForAutoSubmit(taskId)
@@ -5219,7 +5297,7 @@
       return
     }
 
-    const ok = await submitWithData(defaultMessage, [], taskId)
+    const ok = await submitWithData(defaultMessage, [], taskId, true)
 
     if (ok === null && taskId) {
       try {
@@ -5310,6 +5388,21 @@
     if (typeof last === 'number' && last > 0 && now - last < RETRY_INTERVAL_MS) return false
     if (submitBackoffUntilMs && now < submitBackoffUntilMs) return false
     autoSubmitAttempted[taskId] = now
+
+    // R955: the deadline this tab countdown ended on may be one another window has moved.
+    const onServer = await askServerWhetherDue(taskId)
+    if (onServer.state === 'closed') return false
+    if (onServer.state === 'later') {
+      delete autoSubmitAttempted[taskId]
+      taskDeadlines[taskId] = getAdjustedNowSeconds() + onServer.remaining
+      log('Countdown of ' + taskId + ' ended in the background; the server gives it ' + onServer.remaining + ' s more')
+      startTabCountdown(taskId, onServer.total, onServer.remaining)
+      return false
+    }
+    if (taskId === activeTaskId) {
+      delete autoSubmitAttempted[taskId]
+      return false
+    }
 
     const savedText =
       typeof taskTextareaContents[taskId] === 'string' ? taskTextareaContents[taskId] : ''
@@ -5559,8 +5652,9 @@
   // the task already has an answer; 413: the request is too large). Anything else (a proxy's HTML
   // page, a body without a message) leaves the status code to speak. The headers have arrived by now
   // and the request's own timer is gone, so a body that never comes must not hold the panel: the wait
-  // is short. Returns '' when there is nothing to show; never throws.
-  async function readSubmitFailureReason(response) {
+  // is short. `reason` is '' when there is nothing to show, `code` the machine-readable `error` (R954)
+  // or ''; never throws.
+  async function readSubmitFailure(response) {
     let timer = null
     try {
       const body = await Promise.race([
@@ -5572,17 +5666,24 @@
         })
       ])
       const reason = body && typeof body.message === 'string' ? body.message.trim() : ''
-      return reason.length > SUBMIT_FAILURE_REASON_MAX_CHARS
-        ? reason.slice(0, SUBMIT_FAILURE_REASON_MAX_CHARS) + '…'
-        : reason
+      const code = body && typeof body.error === 'string' ? body.error : ''
+      return {
+        reason:
+          reason.length > SUBMIT_FAILURE_REASON_MAX_CHARS
+            ? reason.slice(0, SUBMIT_FAILURE_REASON_MAX_CHARS) + '…'
+            : reason,
+        code
+      }
     } catch (e) {
-      return ''
+      return { reason: '', code: '' }
     } finally {
       if (timer) clearTimeout(timer)
     }
   }
 
-  async function submitWithData(text, options, taskIdOverride) {
+  // onlyTheResubmitPrompt (R954): the countdown answers with the resubmit prompt, nothing of the
+  // reviewer's.
+  async function submitWithData(text, options, taskIdOverride, onlyTheResubmitPrompt) {
 
     try {
       const now0 = Date.now()
@@ -5753,10 +5854,21 @@
           return false
         }
 
-        const reason = await readSubmitFailureReason(response)
+        const failure = await readSubmitFailure(response)
+        // R954: another window (the page, a second panel) answered first. This answer held nothing
+        // of the reviewer's, so nothing was lost and nothing is reported.
+        if (
+          onlyTheResubmitPrompt &&
+          response.status === 409 &&
+          failure.code === 'task_already_answered'
+        ) {
+          log('Task ' + (taskIdToSubmit || '(unknown)') + ' was answered elsewhere before its countdown')
+          requestImmediateRefresh()
+          return false
+        }
         logError(
-          reason
-            ? t('ui.submit.failedReason', { reason: reason })
+          failure.reason
+            ? t('ui.submit.failedReason', { reason: failure.reason })
             : t('ui.submit.failed', { status: response.status })
         )
       }

@@ -3693,7 +3693,7 @@ async function autoSubmitTask(taskId) {
     );
     return;
   }
-  await submitTaskFeedback(taskId, defaultMessage, [], []);
+  await submitTaskFeedback(taskId, defaultMessage, [], [], true);
 }
 
 // R936: the images of the task whose countdown ended: the composer's for the task on screen, the
@@ -3827,7 +3827,13 @@ function _showSubmitFailure(response, result, error) {
   }
 }
 
-async function submitTaskFeedback(taskId, feedbackText, selectedOptions, images) {
+async function submitTaskFeedback(
+  taskId,
+  feedbackText,
+  selectedOptions,
+  images,
+  onlyTheResubmitPrompt = false,
+) {
   // True once the server has taken the answer: what goes wrong after that is the page's own
   // clean-up, not a failed submit, and must not be reported as one.
   let accepted = false;
@@ -3923,6 +3929,15 @@ async function submitTaskFeedback(taskId, feedbackText, selectedOptions, images)
           }
         }, 200);
       }
+    } else if (
+      onlyTheResubmitPrompt &&
+      response.status === 409 &&
+      data.error === "task_already_answered"
+    ) {
+      // R954: another window (a second tab, the VS Code panel) answered first. This answer held
+      // nothing of the reviewer's, so nothing was lost and nothing is reported.
+      _debugLog(`Task ${taskId} was answered elsewhere before its countdown`);
+      if (!_sseConnected) setTimeout(() => refreshTasksList(), 200);
     } else if (answeredOnScreen) {
       console.error("Submit task failed:", data.error);
       _showSubmitFailure(response, data, null);

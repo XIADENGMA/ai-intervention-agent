@@ -37,8 +37,22 @@ const CUSTOM_SOUND_ALLOWED_MIMES = [
   'audio/webm',
   'audio/aac',
   'audio/mp4',
-  'audio/flac'
+  'audio/flac',
+  'audio/x-m4a',
+  'audio/m4a',
+  'audio/x-flac',
+  'audio/vnd.wave'
 ]
+// R963: a browser derives the type of a chosen file from its extension, and they disagree (Chrome
+// and Safari call .m4a audio/x-m4a, Firefox may call it video/mp4), so one of these extensions is
+// enough as well; decoding the file is the real check.
+const CUSTOM_SOUND_ALLOWED_EXTENSIONS = ['mp3', 'wav', 'ogg', 'oga', 'opus', 'm4a', 'flac', 'webm', 'aac']
+
+function customSoundExtension(name) {
+  const text = String(name || '')
+  const dot = text.lastIndexOf('.')
+  return dot > 0 ? text.slice(dot + 1).toLowerCase() : ''
+}
 
 class NotificationManager {
   constructor() {
@@ -380,7 +394,10 @@ class NotificationManager {
       return { success: false, error: 'no_file' }
     }
     const mime = String(file.type || '').toLowerCase()
-    if (!CUSTOM_SOUND_ALLOWED_MIMES.includes(mime)) {
+    if (
+      !CUSTOM_SOUND_ALLOWED_MIMES.includes(mime) &&
+      !CUSTOM_SOUND_ALLOWED_EXTENSIONS.includes(customSoundExtension(file.name))
+    ) {
       return { success: false, error: 'invalid_mime', mime }
     }
     if (typeof file.size !== 'number' || file.size > CUSTOM_SOUND_MAX_BYTES) {

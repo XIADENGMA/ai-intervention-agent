@@ -55,6 +55,8 @@ function requestImmediateRefresh() {}
 function schedulePersistUiState() {}
 // R951: no image is being processed here.
 function getPendingImageUploadCount() { return 0; }
+// R955: the server has these tasks due.
+async function askServerWhetherDue() { return { state: 'due' }; }
 // R952: the tasks here are still open.
 function isTaskStillOpenForLocalState() { return true; }
 async function submitWithData(text, options, taskId) {

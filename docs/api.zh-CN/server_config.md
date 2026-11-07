@@ -95,6 +95,8 @@ MCP 服务访问 Web UI 的基地址 ``http://<可直连主机>:<port>``。
 
 判断 URL 的 host 是否解析到本机回环地址。
 
+服务端监听用的通配地址 ``0.0.0.0`` / ``::`` 也算：它不是另一台设备能打开的地址。
+
 ### `resolve_external_base_url(web_ui_config: WebUIConfig | None = None) -> str`
 
 解析"对外可访问"的 Web UI 基地址，用于通知点击跳转等场景。

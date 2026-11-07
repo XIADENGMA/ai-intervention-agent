@@ -238,6 +238,145 @@ suite('Host notification delivery (R898)', () => {
   })
 })
 
+// R961: with the banner on, the in-editor part is the quiet status-bar message because the banner is
+// the notification. When the banner could not be shown, the notification goes out once more as a toast.
+suite('Host notification delivery when the banner fails (R961)', () => {
+  /** Like recordingCenter, but the first dispatch reports the banner as given. */
+  function centerWhereTheBanner(bannerDelivered, { skipped = false } = {}) {
+    const seen = []
+    return {
+      seen,
+      async dispatch(event) {
+        seen.push(event)
+        if (seen.length > 1) return { event, delivered: { vscode: true }, skipped: false }
+        return { event, delivered: { vscode: true, macos_native: bannerDelivered }, skipped }
+      }
+    }
+  }
+
+  async function newTaskThrough(center) {
+    const provider = makeProvider()
+    provider._fetchNotificationConfig = async () => ({ enabled: true, macosNativeEnabled: true })
+    provider._nativeNotificationsAvailable = () => true
+    provider._notificationCenter = center
+    await provider.dispatchNewTaskNotification([{ id: 't-1', prompt: 'Review the diff' }])
+    await settle()
+    await settle()
+    provider.dispose()
+    return center.seen
+  }
+
+  test('a banner that could not be shown: the notification comes again as a toast', async () => {
+    const seen = await newTaskThrough(centerWhereTheBanner(false))
+    assert.strictEqual(seen.length, 2)
+    assert.deepStrictEqual(seen[0].types, ['vscode', 'macos_native'])
+    assert.strictEqual(seen[0].metadata.presentation, 'statusBar')
+    assert.deepStrictEqual(seen[1].types, ['vscode'])
+    assert.strictEqual(seen[1].metadata.presentation, 'toast')
+    assert.strictEqual(seen[1].message, 'Review the diff')
+    assert.strictEqual(seen[1].title, 'AI Intervention Agent')
+    assert.strictEqual(seen[1].metadata.kind, 'new_tasks')
+    assert.deepStrictEqual(seen[1].metadata.taskIds, ['t-1'])
+    assert.strictEqual(seen[1].dedupeKey, 'new_tasks:t-1:no-banner')
+    assert.strictEqual(seen[1].id, undefined)
+  })
+
+  test('a banner that was shown: nothing more (control)', async () => {
+    const seen = await newTaskThrough(centerWhereTheBanner(true))
+    assert.strictEqual(seen.length, 1)
+  })
+
+  test('a dispatch that was skipped (a duplicate) raises nothing more', async () => {
+    const seen = await newTaskThrough(centerWhereTheBanner(false, { skipped: true }))
+    assert.strictEqual(seen.length, 1)
+  })
+
+  test('an event that asked for the status bar itself stays there when the banner fails', async () => {
+    const provider = makeProvider()
+    provider._nativeNotificationsAvailable = () => true
+    const center = centerWhereTheBanner(false)
+    provider._notificationCenter = center
+    provider._dispatchNotificationEvent({
+      title: 'AI Intervention Agent',
+      message: 'Copied',
+      types: ['vscode', 'macos_native'],
+      metadata: { presentation: 'statusBar', severity: 'info', timeoutMs: 3000 }
+    })
+    await settle()
+    await settle()
+    provider.dispose()
+    assert.strictEqual(center.seen.length, 1)
+  })
+
+  test('the test button goes the same way: a failed banner gives the toast', async () => {
+    const provider = makeProvider()
+    provider._nativeNotificationsAvailable = () => true
+    const center = centerWhereTheBanner(false)
+    provider._notificationCenter = center
+    provider._dispatchNotificationEvent({
+      title: 'AI Intervention Agent Test',
+      message: 'This is a test notification.',
+      types: ['vscode', 'macos_native'],
+      metadata: { isTest: true, diagnostic: true, kind: 'test_notification', presentation: 'auto', severity: 'info', timeoutMs: 3000 },
+      dedupeKey: 'test:notification'
+    })
+    await settle()
+    await settle()
+    provider.dispose()
+    assert.deepStrictEqual(
+      center.seen.map(e => [e.types.join('+'), e.metadata.presentation, e.dedupeKey]),
+      [
+        ['vscode+macos_native', 'statusBar', 'test:notification'],
+        ['vscode', 'toast', 'test:notification:no-banner']
+      ]
+    )
+  })
+
+  test('through the real centre and providers: status-bar message, then the toast, once per task', async () => {
+    const { NotificationCenter } = require(dist('notification-center.js'))
+    const { VSCodeApiNotificationProvider } = require(dist('notification-providers.js'))
+
+    const calls = []
+    const stubVscode = {
+      window: {
+        showInformationMessage: text => calls.push(['toast', String(text)]),
+        setStatusBarMessage: (text, ms) => calls.push(['status', String(text), ms])
+      }
+    }
+    const center = new NotificationCenter({ dedupeWindowMs: 60000 })
+    center.registerProvider('vscode', new VSCodeApiNotificationProvider({ vscodeApi: stubVscode }))
+    let bannerTries = 0
+    center.registerProvider('macos_native', {
+      send() {
+        bannerTries += 1
+        return false
+      }
+    })
+
+    const provider = makeProvider()
+    provider._notificationCenter = center
+    provider._fetchNotificationConfig = async () => ({ enabled: true, macosNativeEnabled: true })
+    provider._nativeNotificationsAvailable = () => true
+    await provider.dispatchNewTaskNotification([{ id: 't-1', prompt: 'Review the diff' }])
+    await settle()
+    await settle()
+    assert.deepStrictEqual(calls, [
+      ['status', '$(info) Review the diff', 3000],
+      ['toast', 'AI Intervention Agent: Review the diff']
+    ])
+    assert.strictEqual(bannerTries, 1)
+
+    // the same task announced again inside the window is a duplicate: no second status message, no second toast
+    calls.length = 0
+    await provider.dispatchNewTaskNotification([{ id: 't-1', prompt: 'Review the diff' }])
+    await settle()
+    await settle()
+    provider.dispose()
+    assert.deepStrictEqual(calls, [])
+    assert.strictEqual(bannerTries, 1)
+  })
+})
+
 suite('Host notification config cache (R898)', () => {
   const CONFIG_URL = 'http://127.0.0.1:1/api/get-notification-config'
 

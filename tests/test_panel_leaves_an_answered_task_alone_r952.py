@@ -176,6 +176,8 @@ function renderTabCountdown() {}
 function getAdjustedNowSeconds() { return Date.now() / 1000; }
 function schedulePersistUiState() {}
 function requestImmediateRefresh() {}
+// R955: the server has these tasks due.
+async function askServerWhetherDue() { return { state: 'due' }; }
 async function fetchFeedbackPrompts() { return { resubmit_prompt: 'RESUBMIT' }; }
 globalThis.fetch = async (url, options) => {
   const entries = [];

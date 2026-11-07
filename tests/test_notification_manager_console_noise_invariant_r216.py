@@ -32,9 +32,10 @@ Chrome / Firefox / Safari / Edge DevTools 默认在 Console 顶部 filter
 3. **console.warn / console.error 保留**: 这两个 channel 是真正
    应当被看见的信号, R216 不允许碰它们; 测试守 ``console.warn(``
    存在 (≥ 10), ``console.error(`` 存在 (≥ 3)。
-4. **R216 banner 注释存在**: 文件头 ``/** ... */`` 注释中必须含
-   ``R216`` + ``console`` + ``demote`` 关键词, 让未来读者一眼看
-   到这个约定的来源 (而不是看到一堆 console.debug 不知所云)。
+4. **约定来源有记录**: 原先写在文件头 ``/** ... */`` 注释里；638c9155
+   统一清理了第一方网页 JS 的注释，此后来源就写在本模块的文档里，
+   测试守这份文档讲清 ``console.log`` → ``console.debug`` 的 demote,
+   让未来读者知道一堆 console.debug 从何而来。
 
 为什么是 static-text invariant 而不是 JS unit test？
 ====================================================
@@ -180,16 +181,14 @@ class TestR216BannerCommentPresent(unittest.TestCase):
         self.assertIn("console.debug", self.source)
         self.assertNotIn("console.log(", self.source)
 
-    def test_banner_explains_console_demote(self) -> None:
-        """banner 必须含 ``console`` + ``demote`` (或 ``debug``) 关键词。"""
-        banner = "\n".join(self.source.splitlines()[:80])
-        banner_lower = banner.lower()
-        self.assertIn("console", banner_lower, "banner 必须 mention 'console'")
-        has_demote_or_debug = "demote" in banner_lower or "debug" in banner_lower
-        self.assertTrue(
-            has_demote_or_debug,
-            "banner 必须含 'demote' 或 'debug' 词, 说明 console.log → console.debug 约定。",
-        )
+    def test_the_convention_is_explained_in_this_module(self) -> None:
+        """源码的 banner 注释已在 638c9155 清理；以前这里只看源码前 80 行有没有
+        ``console`` 和 ``debug``，只因第 77 行恰好有一处 ``console.debug`` 调用才通过。
+        现在检查约定来源所在的本模块文档。"""
+        doc = __doc__ or ""
+        self.assertIn("console.log", doc)
+        self.assertIn("console.debug", doc)
+        self.assertIn("demote", doc)
 
 
 if __name__ == "__main__":

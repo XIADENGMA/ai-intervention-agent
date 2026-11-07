@@ -126,6 +126,8 @@ function appendUploadedImagesToFormData(formData) {
 function countSendableUploadedImages() { return uploadedImages.length; }
 // R951: no image is being processed here.
 function getPendingImageUploadCount() { return 0; }
+// R955: the server has these tasks due.
+async function askServerWhetherDue() { return { state: 'due' }; }
 const vscode = { postMessage() {} };
 globalThis.fetch = async (url, options) => {
   const body = {};

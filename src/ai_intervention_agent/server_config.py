@@ -437,7 +437,10 @@ def get_target_base_url(host: str, port: int) -> str:
 
 
 def is_loopback_url(url: str) -> bool:
-    """判断 URL 的 host 是否解析到本机回环地址。"""
+    """判断 URL 的 host 是否解析到本机回环地址。
+
+    服务端监听用的通配地址 ``0.0.0.0`` / ``::`` 也算：它不是另一台设备能打开的地址。
+    """
     if not isinstance(url, str):
         return False
 
@@ -463,9 +466,10 @@ def is_loopback_url(url: str) -> bool:
     try:
         from ipaddress import ip_address
 
-        return bool(ip_address(host_lower).is_loopback)
+        address = ip_address(host_lower)
     except (TypeError, ValueError):
         return False
+    return bool(address.is_loopback or address.is_unspecified)
 
 
 def resolve_external_base_url(

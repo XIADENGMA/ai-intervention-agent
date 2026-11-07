@@ -1305,7 +1305,13 @@ async function insertCodeFromClipboard() {
     }
 
     const text = await navigator.clipboard.readText();
-    if (finished) return;
+    if (finished) {
+      // R956: the paste dialog opened while the browser still waited for the reviewer (the
+      // permission prompt of Chrome, the Paste button of Safari); what was read once they agreed
+      // goes into the dialog instead of being dropped.
+      _fillCodePasteDialogIfEmpty(text);
+      return;
+    }
     finish();
 
     if (!text || !text.trim()) {
@@ -1321,6 +1327,16 @@ async function insertCodeFromClipboard() {
     console.error("Clipboard read failed:", error);
     openCodePasteModal(error);
   }
+}
+
+// R956: only an open dialog the reviewer has not written in yet is filled.
+function _fillCodePasteDialogIfEmpty(text) {
+  if (!text || !String(text).trim()) return;
+  const panel = document.getElementById("code-paste-panel");
+  const textarea = document.getElementById("code-paste-textarea");
+  if (!panel || !textarea || !_isCodePasteModalOpen(panel)) return;
+  if (textarea.value) return;
+  textarea.value = String(text);
 }
 
 function buildMarkdownCodeFence(text, lang = "") {
@@ -2176,7 +2192,11 @@ function handleGlobalKeydown(event) {
     // of the next task.
     if (event.repeat) return;
     submitFeedback();
-  } else if (altOrOption && event.key === "c") {
+  } else if (
+    altOrOption &&
+    // R957: on macOS Option+C types "ç", so event.key is not "c"; the key itself is KeyC.
+    (event.key === "c" || (isMac && event.code === "KeyC"))
+  ) {
     event.preventDefault();
     insertCodeFromClipboard();
   } else if (ctrlOrCmd && event.key === "v") {
