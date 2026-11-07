@@ -13,6 +13,14 @@ function startFakeWebUi() {
   }
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1')
+    // The panel's page is a browser (Mozilla/5.0 ...); the host's own requests carry no such agent.
+    // An open panel's page also reads /api/config after config_changed, which would pass for the
+    // host.
+    if (/^Mozilla\//.test(String(req.headers['user-agent'] || ''))) {
+      res.writeHead(503, { 'Content-Type': 'application/json' })
+      res.end('{"success":false}')
+      return
+    }
     if (url.pathname === '/api/events') {
       state.eventRequests += 1
       res.writeHead(200, {
@@ -77,6 +85,8 @@ suite('Extension host language sync (real SSE)', function () {
 
     try {
       await ext.activate()
+      await vscode.commands.executeCommand('workbench.action.closeSidebar')
+      await new Promise(resolve => setTimeout(resolve, 300))
       await cfg.update(
         'serverUrl',
         `http://127.0.0.1:${fake.port}`,

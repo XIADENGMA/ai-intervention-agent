@@ -91,13 +91,6 @@ suite('Host new-task notification language', () => {
     assert.strictEqual(summarisedMany.message, 'Review the diff (2 tasks)')
   })
 
-  test('a long prompt summary is cut at 120 characters with an ellipsis', async () => {
-    const { provider, events } = makeProvider()
-    provider._cachedServerLang = 'en'
-    const event = await notify(provider, events, [{ id: 't-1', prompt: 'x'.repeat(300) }])
-    assert.strictEqual(event.message, 'x'.repeat(120) + '\u2026')
-  })
-
   test('every supported language renders exactly what the webview renders for the same task set', async () => {
     const { provider, events } = makeProvider()
     const translate = webviewTranslator()
@@ -218,5 +211,121 @@ suite('Host new-task notification language', () => {
     assert.deepStrictEqual(event.types, ['vscode'])
     assert.strictEqual(event.metadata.kind, 'new_tasks')
     assert.deepStrictEqual(event.metadata.taskIds, ['a', 'b'])
+  })
+})
+
+// The task list that the panel and the host poll keeps the first 100 characters of a prompt and says
+// nothing of the rest, so words that long were probably cut by the sender; the page (R831) ends them in
+// an ellipsis. One table for the three clients: a prompt is announced in the same words wherever it is
+// announced. Each row is [what it checks, the prompt, the words]; the words are '' when the prompt
+// says nothing.
+const EMOJI = '\u{1F600}'
+const SUMMARY_CASES = [
+  ['plain words stay as they are', 'Review the diff', 'Review the diff'],
+  ['white space of every kind is one space', 'line one\r\n\n  line\ttwo\u00a0\u2003end', 'line one line two end'],
+  ['99 characters were not cut', 'x'.repeat(99), 'x'.repeat(99)],
+  ['100 characters were probably cut by the sender', 'x'.repeat(100), 'x'.repeat(100) + '\u2026'],
+  ['101 characters are cut at 100', 'a'.repeat(60) + 'b'.repeat(41), 'a'.repeat(60) + 'b'.repeat(40) + '\u2026'],
+  ['300 characters are cut at 100', 'x'.repeat(300), 'x'.repeat(100) + '\u2026'],
+  [
+    'the cut counts after the white space is collapsed',
+    ('ab' + '\n'.repeat(4)).repeat(50),
+    'ab '.repeat(50).trim().slice(0, 100) + '\u2026'
+  ],
+  [
+    'words that collapse short but were cut by the sender end in an ellipsis',
+    'abc' + '\n'.repeat(90) + 'def' + '\n'.repeat(4),
+    'abc def\u2026'
+  ],
+  [
+    'the same words with a little less white space were not cut',
+    'abc' + '\n'.repeat(90) + 'def' + '\n'.repeat(3),
+    'abc def'
+  ],
+  ['the length is counted in code points: 99 emoji were not cut', EMOJI.repeat(99), EMOJI.repeat(99)],
+  ['a surrogate pair is never split', EMOJI.repeat(101), EMOJI.repeat(100) + '\u2026'],
+  ['Chinese is cut by character', '\u786e'.repeat(150), '\u786e'.repeat(100) + '\u2026'],
+  ['an empty prompt says nothing', '', ''],
+  ['blanks say nothing', ' '.repeat(150), ''],
+  ['line breaks cut at 100 say nothing, and no ellipsis stands alone', '\n'.repeat(100), '']
+]
+// what a task that came without text in its prompt carries
+const NOT_TEXT = [undefined, null, 42, {}, ['x']]
+
+function sliceBlock(source, header) {
+  const start = source.indexOf(header)
+  assert.ok(start >= 0, `${header} was not found`)
+  let depth = 0
+  for (let i = source.indexOf('{', start); i < source.length; i += 1) {
+    if (source[i] === '{') depth += 1
+    if (source[i] === '}') {
+      depth -= 1
+      if (depth === 0) return source.slice(start, i + 1)
+    }
+  }
+  return assert.fail(`${header} is not closed`)
+}
+
+suite('Host, panel and page announce a prompt in the same words', () => {
+  test('the host (R1013)', async () => {
+    const { provider, events } = makeProvider()
+    provider._cachedServerLang = 'en'
+    for (const [name, prompt, words] of SUMMARY_CASES) {
+      const event = await notify(provider, events, [{ id: 't-1', prompt }])
+      assert.strictEqual(event.message, words || 'New task added: t-1', name)
+    }
+  })
+
+  test('the host names a request whose prompt is not text', async () => {
+    const { provider, events } = makeProvider()
+    provider._cachedServerLang = 'en'
+    for (const prompt of NOT_TEXT) {
+      const event = await notify(provider, events, [{ id: 't-1', prompt }])
+      assert.strictEqual(event.message, 'New task added: t-1', String(prompt))
+    }
+  })
+
+  test('the host says the words of the first of several requests, and how many there are', async () => {
+    const { provider, events } = makeProvider()
+    provider._cachedServerLang = 'en'
+    const event = await notify(provider, events, [
+      { id: 't-1', prompt: 'x'.repeat(100) },
+      { id: 't-2', prompt: 'later' }
+    ])
+    assert.strictEqual(event.message, 'x'.repeat(100) + '\u2026 (2 tasks)')
+  })
+
+  test('the panel (R1013)', async () => {
+    const posted = []
+    const sandbox = { __AIIA_VSCODE_API: { postMessage: message => posted.push(message) } }
+    vm.runInNewContext(fs.readFileSync(path.join(getExtension().extensionPath, 'webview-notify-core.js'), 'utf8'), sandbox)
+    for (const [name, prompt, words] of SUMMARY_CASES) {
+      posted.length = 0
+      await sandbox.AIIAWebviewNotifyCore.showNewTaskNotification([{ id: 't-1', prompt }])
+      const events = posted.filter(message => message.type === 'notify')
+      assert.strictEqual(events.length, 1, `${name}: exactly one notification is posted`)
+      assert.strictEqual(events[0].event.message, words || 'ui.notification.newTask', name)
+    }
+    for (const prompt of NOT_TEXT) {
+      posted.length = 0
+      await sandbox.AIIAWebviewNotifyCore.showNewTaskNotification([{ id: 't-1', prompt }])
+      const events = posted.filter(message => message.type === 'notify')
+      assert.strictEqual(events.length, 1, `${String(prompt)}: exactly one notification is posted`)
+      assert.strictEqual(events[0].event.message, 'ui.notification.newTask', String(prompt))
+    }
+  })
+
+  test('the page (R831)', () => {
+    const source = fs.readFileSync(
+      path.resolve(getExtension().extensionPath, '..', '..', 'src', 'ai_intervention_agent', 'static', 'js', 'notification-manager.js'),
+      'utf8'
+    )
+    const page = vm.runInNewContext(`(class { ${sliceBlock(source, 'static summarizeNewTask(')} })`)
+    for (const [name, prompt, words] of SUMMARY_CASES) {
+      assert.strictEqual(page.summarizeNewTask(prompt), words, name)
+    }
+    for (const prompt of NOT_TEXT) {
+      assert.strictEqual(page.summarizeNewTask(prompt), '', String(prompt))
+    }
   })
 })

@@ -116,7 +116,10 @@ mining-6 Track A (cycle-5 §3.6 derivative): 把 task 的 auto-resubmit
 
 ##### `add_task(self, task_id: str, prompt: str, predefined_options: list[str] | None = None, auto_resubmit_timeout: int = AUTO_RESUBMIT_TIMEOUT_DEFAULT, predefined_options_defaults: list[bool] | None = None, feedback_placeholder: str | None = None, header_label: str | None = None, auto_resubmit_timeout_explicit: bool = False, loop_id: str | None = None, loop_objective: str | None = None, loop_phase: str | None = None, success_criteria: str | None = None, iteration_label: str | None = None, prompt_images: Sequence[PromptImage | None] = ()) -> bool`
 
-添加任务，无活动任务时自动激活
+添加任务，无活动任务时自动激活。
+
+未回答的任务已有 ``max_tasks`` 个，或者这个 ID 已在队列里（包括回答过、还没被清理的），
+就拒绝并答 ``False``。回答过的任务不占名额（R1009）。
 
 ##### `get_task(self, task_id: str) -> Task | None`
 

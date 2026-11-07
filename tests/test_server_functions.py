@@ -2536,6 +2536,7 @@ class TestStartWebService(unittest.TestCase):
     def test_success_start(self, mock_popen, mock_hc, mock_sleep):
         mock_proc = MagicMock()
         mock_proc.pid = 1000
+        mock_proc.poll.return_value = None
         mock_popen.return_value = mock_proc
         mock_hc.side_effect = [False, False, True]
 
@@ -2606,15 +2607,24 @@ class TestStartWebService(unittest.TestCase):
     @patch("ai_intervention_agent.service_manager.subprocess.Popen")
     @patch("ai_intervention_agent.service_manager.NOTIFICATION_AVAILABLE", False)
     def test_health_check_timeout_raises(self, mock_popen, mock_hc, mock_sleep):
-        """健康检查始终失败，触发超时清理"""
+        """子进程一直活着、健康检查始终失败，触发超时清理"""
         mock_proc = MagicMock()
         mock_proc.pid = 1001
+        mock_proc.poll.return_value = None
         mock_popen.return_value = mock_proc
 
         cfg = _make_config()
         script_dir = _SERVER_DIR
-        with self.assertRaises(ServiceTimeoutError):
+        # 活着的进程被终止后，管理器还要等端口释放：一次次真连 cfg.port，直到连不上。这里
+        # ``time.sleep`` 是空函数，开发机的 8080 上常有别的服务，那个等待就一秒内连上万次，
+        # 用光回环地址的临时端口，同时在跑的别的测试因此连不上。所以等待本身换成桩。
+        with (
+            patch.object(server.ServiceManager, "_wait_for_port_release") as waited,
+            self.assertRaises(ServiceTimeoutError),
+        ):
             server.start_web_service(cfg, script_dir)
+        mock_proc.terminate.assert_called_once()
+        waited.assert_called_once_with(cfg.host, cfg.port)
 
     @patch("ai_intervention_agent.server.time.sleep")
     @patch(
@@ -2625,15 +2635,24 @@ class TestStartWebService(unittest.TestCase):
     def test_health_check_timeout_cleanup_failure(
         self, mock_popen, mock_hc, mock_sleep
     ):
-        """健康检查超时后 cleanup 也失败"""
+        """健康检查超时后 cleanup 也失败：清理出的错误只记日志，抛出去的仍是超时"""
         mock_proc = MagicMock()
         mock_proc.pid = 1002
+        mock_proc.poll.return_value = None
         mock_popen.return_value = mock_proc
 
         cfg = _make_config()
         script_dir = _SERVER_DIR
-        with self.assertRaises(ServiceTimeoutError):
+        with (
+            patch.object(
+                server.ServiceManager,
+                "terminate_process",
+                side_effect=RuntimeError("terminate failed"),
+            ) as terminate,
+            self.assertRaises(ServiceTimeoutError),
+        ):
             server.start_web_service(cfg, script_dir)
+        terminate.assert_called_once()
 
     @patch("ai_intervention_agent.server.time.sleep")
     @patch("ai_intervention_agent.service_manager.health_check_service")

@@ -1913,21 +1913,18 @@ function updateTasksList(tasks) {
     isInitialTaskSnapshot && _consumeOfflineRecoveryMark();
 
   const addedTasks = taskDiff.addedTaskIds;
-  // On a recovered page the first list may still hold tasks answered a moment ago, and tasks this
-  // tab already showed before the outage.
+  // R1011: a request that was answered before this page saw it (from another client, or by its
+  // timeout) is no news. A recovered page's first list also holds tasks this tab showed before
+  // the outage.
   const seenBeforeOutage = announceInitialSnapshot ? _readSeenTaskIds() : null;
-  const announcedTasks = announceInitialSnapshot
-    ? taskDiff.addedTasks.filter(
-        (task) =>
-          task &&
-          task.status !== "completed" &&
-          !(seenBeforeOutage && seenBeforeOutage.has(getTaskIdString(task))),
-      )
-    : null;
+  const announcedTasks = taskDiff.addedTasks.filter(
+    (task) =>
+      task &&
+      task.status !== "completed" &&
+      !(seenBeforeOutage && seenBeforeOutage.has(getTaskIdString(task))),
+  );
   _rememberSeenTaskIds(tasks);
-  const announcedCount = announcedTasks
-    ? announcedTasks.length
-    : addedTasks.length;
+  const announcedCount = announcedTasks.length;
   if (addedTasks.length > 0) {
     _debugLog(`Detected ${addedTasks.length} new task(s)`);
 
@@ -1941,11 +1938,7 @@ function updateTasksList(tasks) {
 
       // One new request has words of its own; several are only counted.
       const addedSummary =
-        announcedCount === 1
-          ? _newTaskSummary(
-              announcedTasks ? announcedTasks[0] : taskDiff.addedTasks[0],
-            )
-          : "";
+        announcedCount === 1 ? _newTaskSummary(announcedTasks[0]) : "";
 
       if (announceInitialSnapshot) {
         _afterNotificationSettings(function () {

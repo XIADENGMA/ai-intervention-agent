@@ -11,7 +11,8 @@ The promises, in words:
 1. at most one task is active, it is the one ``get_active_task()`` returns, and while any task is
    unanswered one of them is active (the queue never parks questions with nobody in front);
 2. an answered task never becomes active again, and the first answer is the answer for good;
-3. the counts agree with the tasks, and the queue never holds more than ``max_tasks``;
+3. the counts agree with the tasks, and the queue never holds more than ``max_tasks`` unanswered
+   tasks (an answered task waits for the cleanup without taking a place, R1009);
 4. every operation answers what its docstring says and raises exactly the status events its
    transitions imply (add: ``None -> status``; switch: old ``active -> pending``, new ``-> active``;
    answer: ``-> completed`` and the next pending task ``-> active``; remove: ``-> removed`` and the
@@ -80,7 +81,8 @@ class Model:
         self.answer: dict[str, dict[str, Any]] = {}
 
     def add(self, task_id: str) -> tuple[bool, list[Event]]:
-        if len(self.status) >= self.capacity or task_id in self.status:
+        unanswered = sum(1 for status in self.status.values() if status != COMPLETED)
+        if unanswered >= self.capacity or task_id in self.status:
             return False, []
         self.status[task_id] = PENDING if self.active else ACTIVE
         self.active = self.active or task_id
@@ -161,7 +163,7 @@ def check_promises(queue: TaskQueue) -> None:
     if any(status != COMPLETED for status in statuses):
         assert active, f"unanswered tasks and nobody in front: {statuses}"
     assert len({task.task_id for task in tasks}) == len(tasks)
-    assert len(tasks) <= queue.max_tasks
+    assert sum(1 for status in statuses if status != COMPLETED) <= queue.max_tasks
     counts = queue.get_task_count()
     assert counts == {
         "total": len(tasks),
@@ -546,7 +548,7 @@ def watch(
             _, counts = queue.get_all_tasks_with_stats()
             assert counts["active"] <= 1, counts
             assert counts["active"] == 1 or counts["pending"] == 0, counts
-            assert counts["total"] <= counts["max"], counts
+            assert counts["pending"] + counts["active"] <= counts["max"], counts
             assert counts["total"] == (
                 counts["pending"] + counts["active"] + counts["completed"]
             ), counts
@@ -735,6 +737,16 @@ class TestTheModelIsTheContractAndNotJustTheCode:
             *[("add", name) for name in names], ("remove", "t0"), ("add", names[-1])
         )
         assert list(run.model.status) == [*names[1:CAPACITY], names[-1]]
+        run = play(
+            *[("add", name) for name in names], ("complete", "t0"), ("add", names[-1])
+        )
+        assert list(run.model.status) == names, "an answer frees its place at once"
+        run = play(
+            *[("add", name) for name in names], ("complete", "t0"), ("add", "t0")
+        )
+        assert list(run.model.status) == names[:CAPACITY], (
+            "an answered id is still taken"
+        )
 
     def test_the_events_of_a_switch_an_answer_and_a_removal(
         self, play: Callable[..., Run]

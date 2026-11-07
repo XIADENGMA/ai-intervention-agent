@@ -155,7 +155,9 @@ background) reconnects its SSE stream within 5s and reads the list again when it
 VS Code panel, when it could not reach the server before its first list, announces the open
 tasks of that list too. The VS Code extension host, which notifies whenever the panel is not in
 view (also in a window where the panel was never opened), does the same with its first list
-after an outage and reads the list as soon as its stream opens.
+after an outage and reads the list as soon as its stream opens. None of the three announces a
+question that was already answered when it first saw it (answered from another client, or its
+countdown ended), in that first list or in a later one.
 
 ### Agent-side parameters (LLM passes these via MCP)
 

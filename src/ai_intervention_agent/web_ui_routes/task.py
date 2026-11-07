@@ -1571,7 +1571,7 @@ class TaskRoutesMixin:
                       type: string
                       description: 说明哪一项不对的文字（固定的中文，不随 Accept-Language 变），例如 "缺少必要参数：task_id（或 id）"
               409:
-                description: 任务 ID 重复或队列已满
+                description: 任务 ID 重复，或未回答的任务已达上限（回答过、等待清理的任务不算，R1009）
                 schema:
                   type: object
                   properties:

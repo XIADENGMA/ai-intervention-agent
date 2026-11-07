@@ -12,6 +12,8 @@
 
 ### `_interpreter_is_exiting() -> bool`
 
+### `_deciding_types(types: list[NotificationType]) -> list[NotificationType]`
+
 ### `_shutdown_global_notification_manager()`
 
 ## Classes

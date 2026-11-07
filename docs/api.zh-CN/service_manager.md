@@ -306,6 +306,10 @@ TOCTOU 说明：
 其余等它起完，在锁里重新判断服务是否已在运行，不重复起、也不会因为撞上别的线程
 的端口探测而误报 ``port_in_use``。
 
+等待健康检查期间子进程退出了（导入出错、端口在预检之后被抢走……）就不再等满 15 秒：
+先再查一次健康（另一个 MCP 进程的 Web UI 可能已经在应答），仍不通就抛
+``ServiceUnavailableError(code="process_exited")``，消息写明退出码和日志文件。
+
 ### `_start_web_service_locked(config: WebUIConfig, script_dir: Path) -> None`
 
 ### `update_web_content(summary: str, predefined_options: list[str] | None, task_id: str | None, auto_resubmit_timeout: int, config: WebUIConfig) -> None`

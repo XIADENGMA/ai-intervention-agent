@@ -26,6 +26,7 @@
     "extension.ts",
     "lang.ts",
     "net-utils.ts",
+    "server-url.ts",
     "sse-parser.ts",
     "logger.ts",
     "message-format.ts",

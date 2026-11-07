@@ -48,6 +48,25 @@ function safeStringForInlineScript(value: unknown): string {
   }
 }
 
+// The task list keeps the first 100 characters of a prompt and says nothing of the rest, so words
+// that long were probably cut by the sender and end in an ellipsis, as the words of a longer text
+// are cut here. Counted by code point, so a surrogate pair is never split. The page and the panel
+// say a prompt the same way.
+const NEW_TASK_SUMMARY_MAX_CHARS = 100;
+
+function summarizeNewTask(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const text = raw.replace(/\s+/g, " ").trim();
+  if (!text) return "";
+  const chars = Array.from(text);
+  if (chars.length > NEW_TASK_SUMMARY_MAX_CHARS) {
+    return chars.slice(0, NEW_TASK_SUMMARY_MAX_CHARS).join("") + "\u2026";
+  }
+  return Array.from(raw).length >= NEW_TASK_SUMMARY_MAX_CHARS
+    ? text + "\u2026"
+    : text;
+}
+
 interface WebviewMessage {
   type: string;
   [key: string]: unknown;
@@ -1677,18 +1696,7 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
         return;
       }
 
-      const SUMMARY_MAX_LEN = 120;
-      const firstPrompt = (items[0] && items[0].prompt) || "";
-      const cleaned = firstPrompt
-        ? firstPrompt
-            .replace(/[\r\n]+/g, " ")
-            .replace(/\s+/g, " ")
-            .trim()
-        : "";
-      const truncated = cleaned.length > SUMMARY_MAX_LEN;
-      const summary = truncated
-        ? cleaned.slice(0, SUMMARY_MAX_LEN) + "\u2026"
-        : cleaned;
+      const summary = summarizeNewTask(items[0] && items[0].prompt);
       let msg: string;
       if (summary) {
         msg =

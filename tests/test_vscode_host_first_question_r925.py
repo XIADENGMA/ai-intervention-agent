@@ -174,8 +174,9 @@ class TestTheFirstSnapshotAfterAnOutage:
     def test_unfinished_unknown_tasks_of_that_snapshot_count_as_new(self) -> None:
         body = _squash(_body("updateStatusBar"))
         assert (
-            "const isNew = !extKnownTaskIds.has(taskId) && (extTaskTrackingInitialized || "
-            '(extServerWasUnreachable && t.status !== "completed"));'
+            "const isNew = !extKnownTaskIds.has(taskId) && "
+            't.status !== "completed" && '
+            "(extTaskTrackingInitialized || extServerWasUnreachable);"
         ) in body
         assert "if (newTaskData.length > 0) {" in body
         assert "if (newTaskData.length > 0 && extTaskTrackingInitialized)" not in body

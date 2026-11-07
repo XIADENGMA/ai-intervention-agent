@@ -5,6 +5,20 @@ const vscode = require('vscode')
 const EXTENSION_ID = 'xiadengma.ai-intervention-agent'
 const MIB = 1024 * 1024
 
+// The panel's page is a browser (Mozilla/5.0 ...); the host's own requests carry no such agent.
+// When the panel happens to be open in the test window, its page follows serverUrl too, opens its
+// own stream and polls the task list, and those requests are not what these tests measure.
+function fromThePanel(req) {
+  return /^Mozilla\//.test(String(req.headers['user-agent'] || ''))
+}
+
+// A panel that is open in the test window keeps a page running that talks to the server and makes
+// the host poll at the pace of a visible panel. Closing the side bar disposes that page.
+async function closeThePanel() {
+  await vscode.commands.executeCommand('workbench.action.closeSidebar')
+  await new Promise(resolve => setTimeout(resolve, 300))
+}
+
 function startFakeWebUi(initial = {}) {
   const state = {
     sseMode: 'ok',
@@ -12,6 +26,7 @@ function startFakeWebUi(initial = {}) {
     eventConnects: [],
     eventConnectInfo: [],
     taskRequests: 0,
+    panelRequests: 0,
     hugeLineStreams: [],
     errorBodies: [],
     sseResponses: [],
@@ -19,6 +34,12 @@ function startFakeWebUi(initial = {}) {
   }
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1')
+    if (fromThePanel(req)) {
+      state.panelRequests += 1
+      res.writeHead(503, { 'Content-Type': 'application/json' })
+      res.end('{"success":false}')
+      return
+    }
     if (url.pathname === '/api/events') {
       state.eventConnects.push(Date.now())
       state.eventConnectInfo.push({
@@ -141,6 +162,7 @@ async function withFakeWebUi(initial, body) {
   const previous = inspected ? inspected.globalValue : undefined
   try {
     await ext.activate()
+    await closeThePanel()
     await body(fake, cfg)
   } finally {
     await cfg.update('serverUrl', previous, vscode.ConfigurationTarget.Global)
@@ -203,7 +225,8 @@ suite('Extension host SSE / HTTP hardening (real extension host)', function () {
         const seen = fake.state.eventConnectInfo.filter(info => info.at - startedAt <= 12000)
         const timeline =
           `connects: ${seen.map(info => `${info.at - startedAt}ms port=${info.remotePort}`).join(' | ')}; ` +
-          `serverUrl events: ${urlEvents.map(event => `${event.at - startedAt}ms ${event.url}`).join(' | ')}`
+          `serverUrl events: ${urlEvents.map(event => `${event.at - startedAt}ms ${event.url}`).join(' | ')}; ` +
+          `requests from the panel's page: ${fake.state.panelRequests}`
         const connects = seen.length
         assert.ok(connects >= 3, `expected the host to keep retrying, saw ${connects} connects in 12 s (${timeline})`)
         assert.ok(

@@ -195,12 +195,9 @@ suite('Extension Test Suite', () => {
         webviewJs.includes('const inlineNoContentLottieDataLiteral = "null"'),
       '_getHtmlContent 不应将 445KB Lottie JSON 内联进 HTML'
     )
-    // 边界回归点：0.0.0.0/:: 仅适合作为监听地址，扩展侧应映射为 localhost（避免客户端无法访问）
-    // Quote-agnostic：源码 prettier 切到 double-quote 后不能让 single-quote 断言假 fail
-    assert.ok(
-      extensionJs.includes("host === '0.0.0.0' || host === '::'") ||
-        extensionJs.includes('host === "0.0.0.0" || host === "::"')
-    )
+    // 边界回归点：0.0.0.0/[::] 仅适合作为监听地址，扩展侧应映射为 localhost（避免客户端无法访问）。
+    // 映射本身在 server-url.test.js 里按行为验证；这里只确认配置值确实经过它。
+    assert.ok(/server_url_1\.normalizeServerUrl\)\(cfg\.get\(["']serverUrl["']/.test(extensionJs))
     // 稳定性/解耦：MathJax 应优先走 VSIX 内置资源（由 meta 注入 URL）
     assert.ok(webviewJs.includes('data-mathjax-script-url'))
     assert.ok(webviewJs.includes('tex-mml-svg.js'))

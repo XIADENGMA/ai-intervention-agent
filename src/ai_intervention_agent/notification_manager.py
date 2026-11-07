@@ -135,6 +135,16 @@ _NOTIFICATION_WORKER_COUNT = len(NotificationType)
 
 _RETRY_DELAY_JITTER_RATIO = 0.5
 
+# 网页和声音渠道在服务端只把数据写进事件的 metadata，没有代码读它，永远"成功"：
+# 不能拿它们判断通知有没有送到，只有这两个渠道才真的把通知送出进程。
+_SENDING_TYPES = frozenset({NotificationType.BARK, NotificationType.SYSTEM})
+
+
+def _deciding_types(types: list[NotificationType]) -> list[NotificationType]:
+    """决定事件是否送达、哪些渠道要重试的渠道：Bark 和系统通知；一个都没要求时才看其余渠道。"""
+    sending = [t for t in types if t in _SENDING_TYPES]
+    return sending or list(types)
+
 
 class NotificationConfig(BaseModel):
     """通知配置类 - 全局开关/Web/声音/触发时机/重试/移动优化/Bark 等配置。"""
@@ -910,13 +920,21 @@ class NotificationManager:
                 exc_info=True,
             )
 
-    def _schedule_retry(self, event: NotificationEvent) -> None:
+    def _schedule_retry(
+        self,
+        event: NotificationEvent,
+        types: list[NotificationType] | None = None,
+        delivered: bool = False,
+    ) -> None:
         """使用 Timer 调度事件重试。
 
         延迟 = ``retry_delay`` + ``jitter``，``jitter`` ∈ [0,
         ``retry_delay`` * ``_RETRY_DELAY_JITTER_RATIO``]。``retry_delay
         == 0`` 时退化为「立即重试」（jitter 也跳过；见模块级常量
         ``_RETRY_DELAY_JITTER_RATIO`` 的设计说明）。
+
+        ``types`` 是要重试的渠道（缺省为事件的全部渠道），``delivered`` 是此前的几轮里
+        是否已经送达；两者原样交给 ``_process_event``。
         """
         if getattr(self, "_shutdown_called", False):
             return
@@ -936,7 +954,7 @@ class NotificationManager:
 
         def _retry_run():
             try:
-                self._process_event(event)
+                self._process_event(event, types, delivered)
             finally:
                 with self._delayed_timers_lock:
                     self._delayed_timers.pop(timer_key, None)
@@ -1095,12 +1113,23 @@ class NotificationManager:
             filtered.append(entry)
         return filtered
 
-    def _process_event(self, event: NotificationEvent):
-        """并行发送通知到所有渠道，失败时重试或降级"""
+    def _process_event(
+        self,
+        event: NotificationEvent,
+        types: list[NotificationType] | None = None,
+        delivered: bool = False,
+    ):
+        """并行发送通知到各渠道；没送达的渠道单独重试，重试用尽仍没送达才降级。
+
+        ``types`` 和 ``delivered`` 只在重试时传：``types`` 是这一轮要重发的渠道，
+        ``delivered`` 是此前的几轮里已经有渠道送达了（哪些渠道算数见 ``_deciding_types``）。
+        """
 
         if getattr(self, "_shutdown_called", False):
             logger.debug(f"通知管理器已关闭，跳过事件处理: {event.id}")
             return
+
+        targets = list(event.types if types is None else types)
 
         try:
             logger.debug(f"处理通知事件: {event.id}")
@@ -1111,13 +1140,13 @@ class NotificationManager:
             except Exception:
                 pass
 
-            if not event.types:
+            if not targets:
                 logger.debug(f"通知事件无指定类型，跳过: {event.id}")
                 return
 
             futures = {}
             try:
-                for notification_type in event.types:
+                for notification_type in targets:
                     future = self._executor.submit(
                         self._send_single_notification, notification_type, event
                     )
@@ -1126,7 +1155,7 @@ class NotificationManager:
                 if getattr(self, "_shutdown_called", False):
                     logger.debug(
                         f"[R114] _executor.submit 与 shutdown 竞态，跳过事件: "
-                        f"{event.id} (submitted={len(futures)}/{len(event.types)}, "
+                        f"{event.id} (submitted={len(futures)}/{len(targets)}, "
                         f"reason={submit_err})"
                     )
 
@@ -1134,7 +1163,7 @@ class NotificationManager:
                 if _interpreter_is_exiting():
                     logger.debug(
                         f"[R777] 解释器正在退出，线程池已拒绝新任务，跳过事件: "
-                        f"{event.id} (submitted={len(futures)}/{len(event.types)}, "
+                        f"{event.id} (submitted={len(futures)}/{len(targets)}, "
                         f"reason={submit_err})"
                     )
 
@@ -1144,6 +1173,7 @@ class NotificationManager:
             success_count = 0
             completed_count = 0
             total_count = len(futures)
+            sent_types: set[NotificationType] = set()
 
             # 锁住 contract。
             try:
@@ -1157,6 +1187,7 @@ class NotificationManager:
                     try:
                         if future.result():
                             success_count += 1
+                            sent_types.add(notification_type)
                     except Exception as e:
                         logger.warning(
                             f"通知发送异常 {notification_type.value}: {e}",
@@ -1181,32 +1212,41 @@ class NotificationManager:
 
             self.trigger_callbacks("notification_sent", event, success_count)
 
-            if success_count == 0:
-                if event.retry_count < event.max_retries:
-                    event.retry_count += 1
-                    try:
-                        with self._stats_lock:
-                            self._stats["retries_scheduled"] += 1
-                    except Exception:
-                        pass
+            deciding = _deciding_types(event.types)
+            delivered = delivered or any(t in sent_types for t in deciding)
+            unsent: list[NotificationType] = [
+                t for t in targets if t in deciding and t not in sent_types
+            ]
 
-                    logger.warning(
-                        f"通知发送失败，将在 {self.config.retry_delay}s 后重试 "
-                        f"({event.retry_count}/{event.max_retries}): {event.id}"
-                    )
-                    self._schedule_retry(event)
-                    self.trigger_callbacks("notification_retry_scheduled", event)
-                    return
+            if unsent and event.retry_count < event.max_retries:
+                event.retry_count += 1
+                try:
+                    with self._stats_lock:
+                        self._stats["retries_scheduled"] += 1
+                except Exception:
+                    pass
 
-                self._mark_event_finalized(event, succeeded=False)
-                if self.config.fallback_enabled:
-                    logger.warning(f"所有通知方式失败，启用降级处理: {event.id}")
-                    self._handle_fallback(event)
-            else:
-                self._mark_event_finalized(event, succeeded=True)
+                logger.warning(
+                    f"通知发送失败，将在 {self.config.retry_delay}s 后重试 "
+                    f"({event.retry_count}/{event.max_retries}): {event.id}"
+                )
+                self._schedule_retry(event, unsent, delivered)
+                self.trigger_callbacks("notification_retry_scheduled", event)
+                return
+
+            self._mark_event_finalized(event, succeeded=delivered)
+            if delivered:
                 logger.info(
                     f"通知发送完成: {event.id} - 成功 {success_count}/{total_count}"
                 )
+                if unsent:
+                    logger.warning(
+                        f"通知渠道重试后仍未送达: "
+                        f"{', '.join(t.value for t in unsent)} ({event.id})"
+                    )
+            elif self.config.fallback_enabled:
+                logger.warning(f"所有通知方式失败，启用降级处理: {event.id}")
+                self._handle_fallback(event)
 
         except Exception as e:
             logger.error(f"处理通知事件失败: {event.id} - {e}", exc_info=True)
@@ -1222,12 +1262,12 @@ class NotificationManager:
                     f"处理通知事件异常，将在 {self.config.retry_delay}s 后重试 "
                     f"({event.retry_count}/{event.max_retries}): {event.id}"
                 )
-                self._schedule_retry(event)
+                self._schedule_retry(event, targets, delivered)
                 self.trigger_callbacks("notification_retry_scheduled", event)
                 return
 
-            self._mark_event_finalized(event, succeeded=False)
-            if self.config.fallback_enabled:
+            self._mark_event_finalized(event, succeeded=delivered)
+            if not delivered and self.config.fallback_enabled:
                 self._handle_fallback(event)
 
     def _send_single_notification(

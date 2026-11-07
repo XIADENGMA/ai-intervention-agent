@@ -1224,7 +1224,7 @@ def _render_prometheus_metrics() -> str:
                 _format_prom_metric(
                     "aiia_task_queue_max",
                     int(max_tasks),
-                    help_text="Configured TaskQueue capacity (max_tasks).",
+                    help_text="Configured TaskQueue capacity (max_tasks) for unanswered tasks; answered tasks waiting for cleanup do not count.",
                     metric_type="gauge",
                 )
             )

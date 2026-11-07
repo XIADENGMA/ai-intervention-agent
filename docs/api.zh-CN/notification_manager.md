@@ -47,6 +47,10 @@ R114 的二次确认认不出这是退出竞态。主线程在 ``threading._shut
 已结束，``threading.main_thread().is_alive()`` 因此变成 ``False``，是公开 API
 里能认出这一阶段的信号。
 
+### `_deciding_types(types: list[NotificationType]) -> list[NotificationType]`
+
+决定事件是否送达、哪些渠道要重试的渠道：Bark 和系统通知；一个都没要求时才看其余渠道。
+
 ### `_shutdown_global_notification_manager()`
 
 ## 类

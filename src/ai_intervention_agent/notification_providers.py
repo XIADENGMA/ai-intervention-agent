@@ -129,7 +129,7 @@ class BaseNotificationProvider(ABC):
 
 
 class WebNotificationProvider(BaseNotificationProvider):
-    """Web 浏览器通知 - 准备通知数据到 event.metadata 供前端轮询展示。"""
+    """Web 通知 - 把通知数据写进 event.metadata；没有代码读它，页面自己展示通知。"""
 
     def __init__(self, config):
         super().__init__(config)
@@ -189,7 +189,7 @@ class WebNotificationProvider(BaseNotificationProvider):
 
 
 class SoundNotificationProvider(BaseNotificationProvider):
-    """声音通知 - 准备音频数据到 event.metadata 供前端播放。"""
+    """声音通知 - 把音频数据写进 event.metadata；没有代码读它，页面自己播放声音。"""
 
     def __init__(self, config):
         super().__init__(config)

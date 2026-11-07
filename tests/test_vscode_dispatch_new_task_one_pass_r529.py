@@ -52,4 +52,4 @@ def test_dispatch_new_task_avoids_chained_filter_map_filter() -> None:
     assert "taskData.filter(Boolean)" not in body
     assert "items.map(" not in body
     assert ".filter(Boolean)" not in body
-    assert 'const firstPrompt = (items[0] && items[0].prompt) || "";' in body
+    assert "summarizeNewTask(items[0] && items[0].prompt)" in body

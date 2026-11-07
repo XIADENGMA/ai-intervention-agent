@@ -438,7 +438,11 @@ class TaskQueue:
         iteration_label: str | None = None,
         prompt_images: Sequence[PromptImage | None] = (),
     ) -> bool:
-        """添加任务，无活动任务时自动激活"""
+        """添加任务，无活动任务时自动激活。
+
+        未回答的任务已有 ``max_tasks`` 个，或者这个 ID 已在队列里（包括回答过、还没被清理的），
+        就拒绝并答 ``False``。回答过的任务不占名额（R1009）。
+        """
 
         try:
             prompt_bytes = _prompt_utf8_size_for_guard(prompt)
@@ -468,7 +472,11 @@ class TaskQueue:
                     min(auto_resubmit_timeout, AUTO_RESUBMIT_TIMEOUT_MAX),
                 )
 
-            if len(self._tasks) >= self.max_tasks:
+            # 回答过的任务还要留一会儿让 MCP 端取走答案，用户已经看不到它们，不占名额（R1009）
+            unanswered = sum(
+                1 for t in self._tasks.values() if t.status != TaskStatus.COMPLETED
+            )
+            if unanswered >= self.max_tasks:
                 logger.warning(
                     f"任务队列已满({self.max_tasks})，无法添加新任务: {task_id}"
                 )
@@ -535,7 +543,7 @@ class TaskQueue:
                 task.status = TaskStatus.PENDING
 
             logger.info(
-                f"添加任务成功: {task_id}, 当前任务数: {len(self._tasks)}/{self.max_tasks}"
+                f"添加任务成功: {task_id}, 未回答的任务: {unanswered + 1}/{self.max_tasks}"
             )
 
             new_status = task.status
@@ -1001,9 +1009,7 @@ class TaskQueue:
 
             self._tasks.pop(task_id, None)
 
-            logger.info(
-                f"移除任务: {task_id}, 剩余任务数: {len(self._tasks)}/{self.max_tasks}"
-            )
+            logger.info(f"移除任务: {task_id}, 剩余任务数: {len(self._tasks)}")
 
             status_events.append((task_id, old_status, TaskStatus.REMOVED))
             if next_activated_id:

@@ -170,13 +170,18 @@
     }
   }
 
-  var NOTIFY_SUMMARY_MAX_LEN = 120
+  // The task list keeps the first 100 characters of a prompt and says nothing of the rest, so words that long
+  // were probably cut by the sender and end in an ellipsis, as the words of a longer text are cut here. Counted
+  // by code point, so a surrogate pair is never split. The page and the extension host say a prompt the same way.
+  var NOTIFY_SUMMARY_MAX_LEN = 100
 
   function truncateSummary(text, maxLen) {
     if (!text || typeof text !== 'string') return ''
-    var s = text.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim()
-    if (s.length <= maxLen) return s
-    return s.slice(0, maxLen) + '…'
+    var s = text.replace(/\s+/g, ' ').trim()
+    if (!s) return ''
+    var chars = Array.from(s)
+    if (chars.length > maxLen) return chars.slice(0, maxLen).join('') + '…'
+    return Array.from(text).length >= maxLen ? s + '…' : s
   }
 
   async function showNewTaskNotification(taskData) {

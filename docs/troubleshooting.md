@@ -45,6 +45,13 @@ so once you have fixed the cause, ask the agent to call `interactive_feedback`
 again. An unanswered question is not a failure: while you are away the agent
 re-calls every few minutes, as designed, and never gets this message.
 
+**If the error says the process exited.** `Web 服务进程启动后退出了（退出码 N），没有开始监听端口 8080。原因写在它的日志里：…/logs/web_ui.log`
+(error code `process_exited`) means the Web UI process started and died before it began to
+listen, so the port is not the problem. The last lines of the log file the message names say
+why: an import error after an upgrade, a port taken at that moment, a crash while the app was
+built. You get this within about a second. A start that is only slow, with the process alive but
+not answering, still ends after 15 seconds with `Web 服务启动超时 (15秒)`.
+
 **Fix** (sorted from fastest to slowest):
 
 ```bash

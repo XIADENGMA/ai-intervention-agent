@@ -1200,6 +1200,113 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   two that send real notifications, the one that opens an editor and the one that stops the
   server were left out. A new module of 41 tests: 25 fail on the old code, the other 16 are
   controls; 7 one-point mutants are all caught.
+- An answered question no longer takes one of the ten places of the queue (R1009). An answered
+  task stays in the queue until the cleanup removes it (10 s after the answer; the cleanup
+  thread looks every 5 s), so that the MCP server can still fetch the answer, while the page and
+  the VS Code panel no longer show it. For those 10 to 15 s it counted against the ten places: with several agents asking at once, a new question could be
+  refused as "queue full" while the user saw fewer than ten questions, and the AI got an error.
+  Only unanswered questions count now. An answer frees its place at once; the answered task stays
+  until the cleanup, with its answer, and its ID stays taken; ten unanswered questions still
+  refuse the eleventh. In the counts, `total` can be above `max` while answers wait. The R911
+  promise "the queue never holds more than `max_tasks`" now says unanswered tasks, and its model
+  follows. A new module of 8 tests: 6 fail on the old code, the other 2 are controls; 3 one-point
+  mutants are all caught.
+- Two extension-host tests no longer fail at random (R1010). In one gate run the test window had
+  the AI Intervention Agent view open (the extension was activated by `onView`, not by the
+  tests, against what R927 assumes), so the panel's page was running too: it followed
+  `serverUrl` to each fake Web UI, opened its own stream and polled the task list with its own
+  back-off. The tests counted every request, so the two back-off tests saw two streams each time
+  (8 openings in 12 s instead of at most 6; 6 instead of 5), while the host itself backed off
+  exactly as it should. Opening the panel before the tests made them fail every time, and the
+  agent of each request showed the second stream was the panel's browser page. The three host
+  tests that point the real extension at a fake Web UI now close the side bar first (the page of
+  a closed panel is disposed, so the host polls at the pace of a hidden panel) and count only
+  requests without a browser user agent; the panel's requests are counted apart and named in the
+  failure text. With the panel forced open, all 153 tests pass.
+- No client announces a question that was already answered when it first saw it (R1011). A
+  question can be answered before a client reads it: from another client, or by its countdown.
+  For that client the task is `completed` the first time it appears. R925 and R926 left such
+  tasks out of the first list after an outage; in every other list the page, the VS Code panel
+  and the extension host announced every task they had not seen before, the answered one too.
+  The page counted it in "N new requests" and, when it was the only one, put its first words
+  into the notification; the panel passed it to its notification; in a real extension host, a
+  `completed` task that appeared once tracking had started made the host call
+  `dispatchNewTaskNotification`. The user opened the notification and found nothing to answer.
+  A task that is `completed` when a client first sees it is now not announced, in any list, and
+  not counted; a question announced while open and answered later is announced once. Open
+  questions, the count for several, the baseline of a first list and the first list after an
+  outage are as before. The panel's helper loses its `openTasksOnly` argument, the exception for
+  the first list. A new module of 23 tests: 16 fail on the old code, the other 7 are controls;
+  one test in a real extension host fails on the old condition; 8 one-point mutants are all
+  caught. R925, R531 and R606 pinned the old rule and now state the new one.
+- `http://[::]:8080` as the extension's `serverUrl` becomes `localhost`, as `0.0.0.0` does
+  (R1012). The extension replaces a listening address with `localhost`: `0.0.0.0` and `::` are
+  addresses a server listens on, not ones a client connects to. The check for the IPv6 form
+  compared the host name with `::`, but `URL` reports an IPv6 host with its brackets, `[::]`, so
+  it never matched and `http://[::]:8080` was used as written. It is compared with `[::]` now, and
+  so are the spellings `URL` turns into it (`[0:0:0:0:0:0:0:0]`, `[::0]`). The function moved to
+  its own module, `server-url.ts`, and has its first tests: 4 tests, one of them for the listening
+  addresses in 11 spellings; it fails on the old comparison at `http://[::]:8080`, and 8 of 9
+  one-point mutants are caught (the ninth drops a `.toLowerCase()` that changes nothing, since
+  `URL` lowercases the host itself). A check in `extension.test.js` matched the source text
+  `host === "::"`, which kept the dead comparison in place; it now checks that the configured
+  value goes through the function.
+- A long question ends in an ellipsis in the notifications of the VS Code panel and the extension
+  host, as it does on the page (R1013). `GET /api/tasks` keeps the first 100 characters of every
+  prompt, and the page reads a prompt of that length as cut by the sender and ends its words in an
+  ellipsis (R831); the push the server sends does the same. The panel and the host cut the words
+  of a notification at 120 characters and ended only longer words in an ellipsis, which the list
+  never delivers: a question of 300 characters reached the editor and the macOS desktop as its
+  first 100 characters, with nothing to say that more had been asked. They now say a prompt as the
+  page does: 100 characters counted by code point (a surrogate pair is never split), an ellipsis
+  when the words were cut or the prompt has the length the list keeps, white space collapsed,
+  nothing to say for a blank prompt. The host also names a request whose prompt is not text; it
+  used to drop that notification. One table of 15 prompts goes through the host, the panel and
+  the page's own function, so the three cannot drift apart without a test failing (4 of the 5
+  tests fail on the old code, the page is the control; 14 one-point mutants of the host and the
+  panel are all caught). A new module of 10 tests pins what no client can see: at the real route
+  the list keeps 100 code points of a prompt, and the number in each client is that one (1 test
+  fails on the old code, 9 are controls; 5 one-point mutants are all caught).
+- A Bark push that fails is retried also when the web and sound channels are on (R1014).
+  `retry_count` and `retry_delay` did nothing for it in the default configuration. The notification
+  manager retried a notification only when every channel had failed, and counted it as delivered as
+  soon as one channel had succeeded. The web and sound channels write the data a page would show or
+  play into the event's metadata, nothing in the project reads that, and they cannot fail, so with
+  both on, which is the default, a Bark push that failed was tried once, counted as delivered and
+  never tried again, and neither `events_failed` nor `delivery_success_rate` showed it. With a Bark
+  that always failed and `retry_count = 3`, Bark alone was tried 4 times and the event failed; with
+  sound or web beside it, once, and the event was delivered. Bark and the system notification now
+  decide whether a notification was delivered (web and sound only when neither was asked for), and a
+  channel that did not get through is retried on its own: one that sent is not sent again, so a
+  retry of Bark does not show the desktop banner a second time. A channel that raised, or had not
+  answered when the wait ended, counts as not sent. Bark failing on every try beside a system
+  notification that went out leaves the notification delivered, and the log names the channel that
+  never got through. `config.toml.default` and the configuration guides say that `retry_count`
+  covers Bark and the system notification. A new module of 13 tests: 10 fail on the old code, the
+  other 3 are controls; 16 one-point mutants are all caught.
+- A Web UI process that exits while it is being started is reported at once, with its exit code
+  (R1015). `start_web_service` waited 15 seconds for `/api/health` whatever became of the process
+  it had started. A process that died (an import error, a port taken between the pre-flight check
+  and the bind, a crash while the app was built) could never answer, so the call failed after
+  15.2 seconds with "Web 服务启动超时 (15秒)，请检查端口 N 是否被占用" (measured with a Web UI
+  script that exits at once): a hint about the port, while the reason sat in `logs/web_ui.log`,
+  a file the message never named. The AI passes that message on as the reason it stops calling, so
+  the user was sent looking at the port. The wait loop now looks at the process after every health
+  check that fails. A process that has exited ends the wait; one last health check still decides,
+  because with two MCP servers starting together the Web UI that answers may be the other one's
+  (the log says so instead of announcing a start); and when nothing answers, the call fails with
+  `ServiceUnavailableError(code="process_exited")`, which names the exit code and the log file (no
+  file when the log could not be written). The same script is now reported after 0.2 seconds. A
+  process that is alive but never answers is still the 15 second timeout. A new module of 14 tests:
+  10 fail on the old code, the other 4 are controls; 16 one-point mutants are all caught. Three tests
+  in `tests/test_server_functions.py` that used a bare mock as a live process now set its `poll()`
+  to `None`, and a mock that stands for a live process is now terminated and waited for like a real
+  one: the manager waits for the port of a process it has terminated to be released by connecting
+  to it again and again, and with `time.sleep` mocked and something listening on port 8080 (the
+  usual state of a development machine) that wait made some 16,000 connections a second, used up
+  the loopback ports, and failed the tests that were running at the same time. The tests that end
+  in a failed start now stub that wait, and the one named for a failing cleanup now makes the
+  cleanup fail (it never had).
 
 ## [1.9.1] - 2026-10-28
 

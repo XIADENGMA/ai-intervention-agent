@@ -188,8 +188,9 @@ def test_added_tasks_countdown_bootstrap_skips_sparse_slots_without_foreach() ->
         """
     )
 
+    # new-a, existing and fallback are news; done was answered and slot 1 is empty
     assert json.loads(_run_node(script)) == {
-        "notifications": [4],
+        "notifications": [3],
         "startedCountdowns": [
             {"taskId": "new-a", "remaining": 12, "total": 45},
             {"taskId": "fallback", "remaining": 240, "total": 240},

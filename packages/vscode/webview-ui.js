@@ -3440,7 +3440,7 @@
     return staleTaskIds.size > 0
   }
 
-  function buildTaskTabsRenderState(tasks, previousTaskIds, collectNewTaskData, openTasksOnly) {
+  function buildTaskTabsRenderState(tasks, previousTaskIds, collectNewTaskData) {
     const currentTaskIds = new Set()
     const newTaskData = []
     const activeTasks = []
@@ -3462,7 +3462,7 @@
         collectNewTaskData &&
         !knownTaskIds.has(task.task_id) &&
         task.task_id &&
-        !(openTasksOnly && task.status === 'completed')
+        task.status !== 'completed'
       ) {
         newTaskData.push({ id: task.task_id, prompt: task.prompt || '' })
       }
@@ -3512,8 +3512,7 @@
     const taskTabsState = buildTaskTabsRenderState(
       allTasks,
       lastTaskIds,
-      hasInitializedTaskIdTracking || announceFirstList,
-      announceFirstList
+      hasInitializedTaskIdTracking || announceFirstList
     )
     const currentHash = taskTabsState.currentHash
 

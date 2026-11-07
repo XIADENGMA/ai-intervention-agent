@@ -40,6 +40,7 @@ class FakeWebUi {
     this.holdFirstTasksMs = 0
     this.eventConnects = []
     this.taskRequests = []
+    this.panelRequests = 0
     this.inFlight = 0
     this.maxInFlight = 0
     this.streams = new Set()
@@ -92,6 +93,15 @@ class FakeWebUi {
   _handle(req, res) {
     const url = new URL(req.url, 'http://127.0.0.1')
     res.on('error', () => {})
+    // The panel's page is a browser (Mozilla/5.0 ...); the host's own requests carry no such agent.
+    // When the panel happens to be open in the test window, its page follows serverUrl too, and its
+    // stream and polls are not the host's.
+    if (/^Mozilla\//.test(String(req.headers['user-agent'] || ''))) {
+      this.panelRequests += 1
+      res.writeHead(503, { 'Content-Type': 'application/json' })
+      res.end('{"success":false}')
+      return
+    }
     if (this.unavailable && url.pathname !== '/api/config') {
       if (url.pathname === '/api/events') this.eventConnects.push(Date.now())
       if (url.pathname === '/api/tasks') this.taskRequests.push({ at: Date.now(), endedAt: Date.now() })
@@ -288,6 +298,10 @@ async function withServerUrl(url, body) {
   const inspected = cfg.inspect('serverUrl')
   const previous = inspected ? inspected.globalValue : undefined
   await ext.activate()
+  // A panel that is open in the test window makes the host poll at the pace of a visible panel;
+  // closing the side bar disposes its page.
+  await vscode.commands.executeCommand('workbench.action.closeSidebar')
+  await sleep(300)
   try {
     await cfg.update('serverUrl', url, vscode.ConfigurationTarget.Global)
     await body()
@@ -300,7 +314,8 @@ function describeTraffic(web) {
   const first = web.eventConnects[0] || web.taskRequests.map(r => r.at)[0] || Date.now()
   return (
     `streams opened at ${web.eventConnects.map(at => at - first).join(', ')} ms; ` +
-    `task list read at ${web.taskRequests.map(r => r.at - first).join(', ')} ms`
+    `task list read at ${web.taskRequests.map(r => r.at - first).join(', ')} ms; ` +
+    `requests from the panel's page: ${web.panelRequests}`
   )
 }
 
@@ -353,6 +368,31 @@ suite('Host: the first question after the Web UI starts (R925, fresh activation)
       web.addTask('asked-later')
       web.announce('asked-later')
       await waitFor(() => host.dispatched.length >= 1, 'a question asked after the start was not announced', 3000)
+      assert.deepStrictEqual(host.dispatched, [['asked-later']])
+    })
+  })
+
+  test('a question that was already answered when the host first saw it is not announced, the next open one is (R1011)', async () => {
+    const web = new FakeWebUi(await freePort())
+    web.addTask('already-open')
+    await web.start()
+    await withFreshHost(web.url, [web], async host => {
+      host.hidePanel()
+      await waitFor(
+        () => host.events('ext.tracking_initialized').length >= 1 && web.streams.size >= 1,
+        'the host never read the task list and opened its stream'
+      )
+
+      const reads = web.taskRequests.length
+      web.addTask('answered-elsewhere', 'completed')
+      web.announce('answered-elsewhere')
+      await waitFor(() => web.taskRequests.length > reads, 'the host did not read the list again after an event')
+      await sleep(300)
+      assert.deepStrictEqual(host.dispatched, [], 'a question that was already answered was announced')
+
+      web.addTask('asked-later')
+      web.announce('asked-later')
+      await waitFor(() => host.dispatched.length >= 1, 'a question asked after that was not announced', 3000)
       assert.deepStrictEqual(host.dispatched, [['asked-later']])
     })
   })

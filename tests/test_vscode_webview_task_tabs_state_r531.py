@@ -96,7 +96,7 @@ console.log(JSON.stringify({{
     assert payload == {
         "currentHash": "a:pending|b:completed|c:active",
         "currentTaskIds": ["a", "b", "c"],
-        "newTaskData": [{"id": "b", "prompt": "two"}, {"id": "c", "prompt": ""}],
+        "newTaskData": [{"id": "c", "prompt": ""}],
         "activeTaskIds": ["a", "c"],
         "activeTaskIdSet": ["a", "c"],
         "skippedNewTaskData": [],

@@ -48,7 +48,7 @@ bark_action = "none"
 # "shortcuts://run-shortcut?name=ai%20intervention%20agent" (tap the Bark
 # notification to launch a Shortcuts automation that opens the Web UI).
 bark_url_template = "{base_url}/?task_id={task_id}"
-# 发送失败重试次数 / Retry count on send failure (excluding first attempt) - range [0, 10]
+# Bark / 系统通知发送失败后的重试次数 / Retries after a Bark or system notification fails (excluding first attempt) - range [0, 10]
 retry_count = 3
 # 重试间隔(秒) / Retry interval (seconds) - range [0, 60]
 retry_delay = 2

@@ -74,7 +74,7 @@ str.format_map() 的兜底字典：未命中的 key 原样返回 "{key}"。
 
 ### `class WebNotificationProvider`
 
-Web 浏览器通知 - 准备通知数据到 event.metadata 供前端轮询展示。
+Web 通知 - 把通知数据写进 event.metadata；没有代码读它，页面自己展示通知。
 
 #### 方法
 
@@ -94,7 +94,7 @@ Web 浏览器通知 - 准备通知数据到 event.metadata 供前端轮询展示
 
 ### `class SoundNotificationProvider`
 
-声音通知 - 准备音频数据到 event.metadata 供前端播放。
+声音通知 - 把音频数据写进 event.metadata；没有代码读它，页面自己播放声音。
 
 #### 方法
 

@@ -1071,6 +1071,10 @@ def start_web_service(config: WebUIConfig, script_dir: Path) -> None:
     进程内串行：几个 ``interactive_feedback`` 同时冷启动时，只有第一个会起子进程，
     其余等它起完，在锁里重新判断服务是否已在运行，不重复起、也不会因为撞上别的线程
     的端口探测而误报 ``port_in_use``。
+
+    等待健康检查期间子进程退出了（导入出错、端口在预检之后被抢走……）就不再等满 15 秒：
+    先再查一次健康（另一个 MCP 进程的 Web UI 可能已经在应答），仍不通就抛
+    ``ServiceUnavailableError(code="process_exited")``，消息写明退出码和日志文件。
     """
     with _web_service_start_lock:
         _start_web_service_locked(config, script_dir)
@@ -1180,6 +1184,7 @@ def _start_web_service_locked(config: WebUIConfig, script_dir: Path) -> None:
 
     max_wait = 15
     check_start = time.monotonic()
+    exit_code: int | None = None
 
     try:
         for attempt in range(200):
@@ -1190,6 +1195,10 @@ def _start_web_service_locked(config: WebUIConfig, script_dir: Path) -> None:
                     f"（{elapsed:.1f}s）"
                 )
                 return
+
+            exit_code = process.poll()
+            if exit_code is not None:
+                break
 
             elapsed = time.monotonic() - check_start
             if elapsed >= max_wait:
@@ -1202,11 +1211,24 @@ def _start_web_service_locked(config: WebUIConfig, script_dir: Path) -> None:
 
         if health_check_service(config):
             elapsed = time.monotonic() - check_start
-            logger.info(
-                f"🌐 Web 服务启动成功: http://{format_url_host(config.host)}:{config.port}"
-                f"（{elapsed:.1f}s）"
-            )
+            if exit_code is not None:
+                logger.info(
+                    f"Web 服务进程已退出（退出码 {exit_code}），但端口 {config.port} 上"
+                    "已有本服务在运行（另一个 MCP 进程起的），继续使用它"
+                )
+            else:
+                logger.info(
+                    f"🌐 Web 服务启动成功: http://{format_url_host(config.host)}:{config.port}"
+                    f"（{elapsed:.1f}s）"
+                )
             return
+
+        if exit_code is not None:
+            raise ServiceUnavailableError(
+                f"Web 服务进程启动后退出了（退出码 {exit_code}），没有开始监听端口 {config.port}。"
+                + (f"原因写在它的日志里：{log_path}" if log_file is not None else ""),
+                code="process_exited",
+            )
 
         raise ServiceTimeoutError(
             f"Web 服务启动超时 ({max_wait}秒)，请检查端口 {config.port} 是否被占用",
