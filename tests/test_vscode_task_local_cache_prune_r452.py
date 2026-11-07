@@ -59,6 +59,7 @@ def test_prune_task_local_state_uses_all_task_local_cache_keys() -> None:
     script = textwrap.dedent(
         f"""
         const cleared = [];
+        function rememberUnsentText() {{}}
         let tabCountdownTimers = {{
           active: 101,
           done: 202,
@@ -147,6 +148,7 @@ def test_prune_task_local_state_returns_false_when_nothing_changed() -> None:
     script = textwrap.dedent(
         f"""
         const cleared = [];
+        function rememberUnsentText() {{}}
         let tabCountdownTimers = {{ active: 101 }};
         let tabCountdownRemaining = {{ active: 10 }};
         let taskDeadlines = {{ active: 111 }};

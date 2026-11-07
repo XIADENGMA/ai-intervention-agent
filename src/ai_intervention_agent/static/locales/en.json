@@ -14,6 +14,11 @@
     "codePastePlaceholder": "Paste code here…",
     "codePasteHint": "Due to browser security restrictions, clipboard cannot be read automatically. Please paste code below (iOS: long-press → paste), then click \"Insert\".",
     "feedbackPlaceholder": "Enter feedback…",
+    "unsentText": {
+      "message": "Unsent text from a question that closed:",
+      "restore": "Restore",
+      "dismiss": "Dismiss"
+    },
     "feedbackTextareaAriaLabel": "Feedback message",
     "codePasteTextareaAriaLabel": "Paste code to insert",
     "themeToggle": "Toggle theme",
@@ -39,20 +44,6 @@
       "connected": "Connected — live updates active",
       "reconnecting": "Reconnecting…",
       "disconnected": "Disconnected — retrying automatically"
-    },
-    "extendCountdown": {
-      "label": "+60s",
-      "title": "Extend countdown by 60 seconds (max 3 times per task)",
-      "ariaLabel": "Extend countdown by 60 seconds",
-      "limitReached": "Extension limit reached for this task",
-      "networkError": "Failed to extend countdown — please retry"
-    },
-    "freezeCountdown": {
-      "label": "Freeze",
-      "title": "Permanently disable auto-resubmit for this task",
-      "ariaLabel": "Freeze auto-resubmit countdown (one-time)",
-      "alreadyFrozen": "Task already frozen",
-      "networkError": "Failed to freeze countdown — please retry"
     },
     "iosA2hs": {
       "title": "Install as iOS app",
@@ -307,7 +298,7 @@
     "submitEnter": "Submit feedback (when Enter mode is selected)",
     "newline": "Insert newline (when Enter mode is selected)",
     "notifyTitle": "Keyboard shortcuts",
-    "notifyBody": "{{mod}}+Enter submit · {{mod}}+, settings · {{mod}}+/ help · T theme · Tab/Shift+Tab tasks · Esc close (full table in DevTools console)"
+    "notifyBody": "{{mod}}+Enter submit · {{mod}}+, settings · {{mod}}+/ help · T theme · [ / ] tasks · Esc close (full table in DevTools console)"
   },
   "aiia": {
     "state": {

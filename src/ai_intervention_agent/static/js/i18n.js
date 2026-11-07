@@ -1042,6 +1042,52 @@
 
   }
 
+  // R987: requests to this server's API say which language the page speaks, so what the server
+  // writes back (a refused answer, a rejected setting) is in the language on screen rather than
+  // the browser's. A request that already names a language keeps it.
+  function isOwnApiUrl(url) {
+    if (!url) return false
+    if (url.charAt(0) === '/') return url.indexOf('/api/') === 0
+    try {
+      var parsed = new URL(url, window.location.href)
+      return parsed.origin === window.location.origin && parsed.pathname.indexOf('/api/') === 0
+    } catch (e) {
+      return false
+    }
+  }
+
+  function installRequestLanguage() {
+    if (typeof window === 'undefined' || typeof window.fetch !== 'function') return
+    if (window.fetch.__aiiaRequestLanguage || typeof window.Headers !== 'function') return
+    var originalFetch = window.fetch
+    var fetchWithLanguage = function (input, init) {
+      try {
+        var isRequest = !!input && typeof input === 'object' && 'url' in input
+        var url = typeof input === 'string' ? input : isRequest ? String(input.url) : String(input || '')
+        if (isOwnApiUrl(url)) {
+          var headers = new window.Headers(
+            init && init.headers ? init.headers : isRequest ? input.headers : undefined
+          )
+          if (!headers.has('Accept-Language')) {
+            headers.set('Accept-Language', currentLang)
+            init = Object.assign({}, init || {}, { headers: headers })
+          }
+        }
+      } catch (e) {
+
+      }
+      return originalFetch.call(window, input, init)
+    }
+    fetchWithLanguage.__aiiaRequestLanguage = true
+    window.fetch = fetchWithLanguage
+  }
+
+  try {
+    installRequestLanguage()
+  } catch (e) {
+
+  }
+
   try {
     window.AIIA_I18N__test = {
       flushPendingLoads: _testingFlushPendingLoads,

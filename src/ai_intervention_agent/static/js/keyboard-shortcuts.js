@@ -248,27 +248,22 @@ const KeyboardShortcuts = (function () {
         }
       });
 
-      this.register('tab', (event) => {
+      // R977: [ and ] switch tasks; Tab stays the key that moves the focus, which a keyboard user
+      // needs to reach the buttons. Not in a text field, where [ and ] are typed. Layouts that put
+      // the brackets on Option or AltGr (German, French ...) send them with alt, or ctrl and alt.
+      const switchTask = (step) => (event) => {
         if (isModalDialogOpen()) return;
         const tabs = document.querySelectorAll('.task-tab:not(.hidden)');
         if (tabs.length > 1) {
           event.preventDefault();
           const currentIndex = getActiveTaskTabIndex(tabs);
-          const nextIndex = (currentIndex + 1) % tabs.length;
-          tabs[nextIndex].click();
+          tabs[(currentIndex + step + tabs.length) % tabs.length].click();
         }
-      }, { preventDefault: false });
-
-      this.register('shift+tab', (event) => {
-        if (isModalDialogOpen()) return;
-        const tabs = document.querySelectorAll('.task-tab:not(.hidden)');
-        if (tabs.length > 1) {
-          event.preventDefault();
-          const currentIndex = getActiveTaskTabIndex(tabs);
-          const prevIndex = (currentIndex - 1 + tabs.length) % tabs.length;
-          tabs[prevIndex].click();
-        }
-      }, { preventDefault: false });
+      };
+      for (const prefix of ['', 'alt+', 'ctrl+alt+']) {
+        this.register(prefix + ']', switchTask(1), { preventDefault: false });
+        this.register(prefix + '[', switchTask(-1), { preventDefault: false });
+      }
     },
 
     showHelp: function () {
@@ -298,8 +293,8 @@ const KeyboardShortcuts = (function () {
         `║  ${mod}+,        ${t('shortcuts.openSettings')}`,
         `║  ${mod}+/        ${t('shortcuts.showHelp')}`,
         `║  T             ${t('shortcuts.toggleTheme')}`,
-        `║  Tab           ${t('shortcuts.nextTask')}`,
-        `║  Shift+Tab     ${t('shortcuts.prevTask')}`,
+        `║  ]             ${t('shortcuts.nextTask')}`,
+        `║  [             ${t('shortcuts.prevTask')}`,
         `║  Escape        ${t('shortcuts.closeModal')}`,
         '╚══════════════════════════════════════╝'
       ].join('\n');

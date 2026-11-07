@@ -429,8 +429,6 @@ class TestIconButtonAriaLabelsAreTranslatable(unittest.TestCase):
     BUTTON_IDS = (
         "settingsBtn",
         "settingsBtnNoContent",
-        "countdownExtendBtn",
-        "countdownFreezeBtn",
         "insertCodeBtn",
         "uploadBtn",
         "submitBtn",

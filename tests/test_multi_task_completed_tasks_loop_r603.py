@@ -134,7 +134,6 @@ def test_completed_tasks_cleanup_skips_sparse_slots_without_instance_foreach() -
             hasActiveTasks: false,
             serverActiveTask: null,
             nextActiveTaskId: null,
-            activeTaskForControls: null,
           };
         };
         renderTaskTabs = function stubRenderTaskTabs() {};

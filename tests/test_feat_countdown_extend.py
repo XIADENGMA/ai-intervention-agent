@@ -1,8 +1,11 @@
 """feat-countdown-extend (§3.2) 回归契约
 
 对标 mcp-feedback-enhanced v2.6.0 的 "Auto-commit pause/resume" 控制：
-用户写长反馈时倒计时一直滴答压力大；现在可以点 +60s 按钮把单个 task
-的 auto-resubmit deadline 往后推 60 秒（每个 task 最多 3 次）。
+用户写长反馈时倒计时一直滴答压力大；当初加了 +60s 按钮把单个 task
+的 auto-resubmit deadline 往后推 60 秒（每个 task 最多 3 次）。R699 / R700
+起两端的按钮在界面上隐藏，由"输入即延长"（R883，``reason: "typing"``）取代；
+R978（用户决定 2）把两端按钮的标记、样式、脚本和文案一并删除，本模块只剩
+服务端部分：``POST /api/tasks/<id>/extend`` 仍在，供输入延长和 API 调用方使用。
 
 设计原则
 --------
@@ -13,9 +16,7 @@
 3. **零 SSE schema 改动**：不新增 SSE 事件类型，前端用 fetch response
    立即更新本地状态，其他 client 通过下一次 5s 轮询同步。
 4. **后端为 source-of-truth**：``extends_used`` 写在 Task model，
-   API 响应返回 ``extends_used + extends_max`` 让前端 stateless 计算
-   按钮 disabled 状态。
-5. **i18n + a11y**：5 个翻译 key + title/aria-label + disabled 状态切换。
+   API 响应返回 ``extends_used + extends_max``。
 
 锁定的不变量
 ------------
@@ -23,18 +24,12 @@ A. 后端 Task model：``extends_used`` 字段 + ``extend_deadline`` 方法
 B. 后端 endpoint：路由注册 + 速率限制 + 4 种错误码 + 422 上限保护
 C. 后端业务规则：completed task / disabled auto-resubmit / 超出 [10,300] /
    达到 max_extends 全部拒绝
-D. 前端 HTML：按钮元素 + i18n 属性 + initial disabled + hidden 状态
-E. 前端 CSS：按钮样式 + hover/focus/disabled state + .hidden 隐藏
-F. 前端 JS：updateCountdownExtendButton + handleExtendCountdownClick +
-   one-time DOMContentLoaded binding
-G. i18n：5 keys × 2 locale，中文 distinct
-H. 字段透传：GET /api/tasks 和 GET /api/tasks/export 都返回 extends_used
-   和 extends_max（前端 backward-compat 依赖）
+D. 字段透传：GET /api/tasks 和 GET /api/tasks/export 都返回 extends_used
+   和 extends_max（供 API 调用方读取）
 """
 
 from __future__ import annotations
 
-import json
 import re
 import unittest
 from pathlib import Path
@@ -44,21 +39,6 @@ TASK_QUEUE_PY = REPO_ROOT / "src" / "ai_intervention_agent" / "task_queue.py"
 TASK_ROUTE_PY = (
     REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes" / "task.py"
 )
-WEB_UI_HTML = REPO_ROOT / "src" / "ai_intervention_agent" / "templates" / "web_ui.html"
-MAIN_CSS = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "css" / "main.css"
-MULTI_TASK_JS = (
-    REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "multi_task.js"
-)
-EN_JSON = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales" / "en.json"
-ZH_JSON = (
-    REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales" / "zh-CN.json"
-)
-
-
-def _strip_js_comments(src: str) -> str:
-    src = re.sub(r"/\*.*?\*/", "", src, flags=re.DOTALL)
-    src = re.sub(r"//[^\n]*", "", src)
-    return src
 
 
 # ============================================================
@@ -323,235 +303,6 @@ class TestBackendEndpoint(unittest.TestCase):
 
 
 # ============================================================
-# C. HTML
-# ============================================================
-class TestHtmlButton(unittest.TestCase):
-    def setUp(self) -> None:
-        self.html = WEB_UI_HTML.read_text(encoding="utf-8")
-
-    def test_button_present_in_countdown_container(self) -> None:
-        """按钮必须放在 #countdown-container 内部（不能游离）。"""
-        m = re.search(
-            r'id="countdown-container"(.*?)</div>',
-            self.html,
-            flags=re.DOTALL,
-        )
-        self.assertIsNotNone(m, "未找到 #countdown-container")
-        assert m is not None
-        self.assertIn(
-            'id="countdown-extend-btn"',
-            m.group(1),
-            "+60s 按钮必须在 #countdown-container 内（视觉上同一控件组）",
-        )
-
-    def test_button_has_class_hidden_disabled_initially(self) -> None:
-        """初始 hidden + disabled，等 JS hydrate 后才显示。"""
-        m = re.search(
-            r'id="countdown-extend-btn"([^>]*)>',
-            self.html,
-            flags=re.DOTALL,
-        )
-        self.assertIsNotNone(m)
-        assert m is not None
-        attrs = m.group(1)
-        self.assertIn("hidden", attrs, "必须初始 .hidden")
-        self.assertIn("disabled", attrs, "必须初始 disabled")
-
-    def test_button_has_i18n_attributes(self) -> None:
-        m = re.search(
-            r'id="countdown-extend-btn"([^>]*)>',
-            self.html,
-            flags=re.DOTALL,
-        )
-        self.assertIsNotNone(m)
-        assert m is not None
-        attrs = m.group(1)
-        self.assertIn(
-            'data-i18n-title="page.extendCountdown.title"',
-            attrs,
-        )
-        self.assertIn(
-            'data-i18n-aria-label="page.extendCountdown.ariaLabel"',
-            attrs,
-        )
-
-
-# ============================================================
-# D. CSS
-# ============================================================
-class TestCss(unittest.TestCase):
-    def setUp(self) -> None:
-        self.css = MAIN_CSS.read_text(encoding="utf-8")
-
-    def test_base_class_defined(self) -> None:
-        self.assertIn(".countdown-extend-btn {", self.css)
-
-    def test_hidden_class_defined(self) -> None:
-        self.assertIn(".countdown-extend-btn.hidden {", self.css)
-        m = re.search(
-            r"\.countdown-extend-btn\.hidden\s*\{([^}]+)\}",
-            self.css,
-        )
-        self.assertIsNotNone(m)
-        assert m is not None
-        self.assertIn("display: none", m.group(1))
-
-    def test_disabled_state_no_pointer(self) -> None:
-        m = re.search(
-            r"\.countdown-extend-btn:disabled\s*\{([^}]+)\}",
-            self.css,
-            flags=re.DOTALL,
-        )
-        self.assertIsNotNone(
-            m,
-            "必须定义 :disabled 状态",
-        )
-        assert m is not None
-        self.assertIn(
-            "cursor: not-allowed",
-            m.group(1),
-            ":disabled 必须 cursor: not-allowed (a11y + UX hint)",
-        )
-
-    def test_focus_visible_outline_present(self) -> None:
-        self.assertRegex(
-            self.css,
-            r"\.countdown-extend-btn:focus-visible\s*\{[^}]*outline:",
-            "必须有 :focus-visible outline (键盘可访问性)",
-        )
-
-    def test_light_theme_override_present(self) -> None:
-        self.assertRegex(
-            self.css,
-            r'\[data-theme="light"\]\s+\.countdown-extend-btn\s*\{',
-            "必须有浅色主题 override (color contrast)",
-        )
-
-
-# ============================================================
-# E. JS
-# ============================================================
-class TestJsLogic(unittest.TestCase):
-    def setUp(self) -> None:
-        self.full = MULTI_TASK_JS.read_text(encoding="utf-8")
-        self.code = _strip_js_comments(self.full)
-
-    def test_update_function_defined(self) -> None:
-        self.assertIn(
-            "function updateCountdownExtendButton",
-            self.code,
-            "必须定义 updateCountdownExtendButton(task)",
-        )
-
-    def test_click_handler_defined(self) -> None:
-        self.assertIn(
-            "function handleExtendCountdownClick",
-            self.code,
-            "必须定义 handleExtendCountdownClick()",
-        )
-
-    def test_update_function_called_in_updateTasksList(self) -> None:
-        """updateTasksList 必须在每次任务列表刷新时同步按钮状态。"""
-        m = re.search(
-            r"function updateTasksList\([^)]+\)\s*\{(.*?)\n\}",
-            self.code,
-            flags=re.DOTALL,
-        )
-        self.assertIsNotNone(m, "未找到 updateTasksList 函数体")
-        assert m is not None
-        self.assertIn(
-            "updateCountdownExtendButton",
-            m.group(1),
-            "updateTasksList 必须调用 updateCountdownExtendButton 同步按钮",
-        )
-
-    def test_click_handler_posts_to_correct_endpoint(self) -> None:
-        m = re.search(
-            r"function handleExtendCountdownClick.*?\n\}",
-            self.code,
-            flags=re.DOTALL,
-        )
-        self.assertIsNotNone(m)
-        assert m is not None
-        body = m.group(0)
-        self.assertIn(
-            '"/api/tasks/"',
-            body,
-            "必须 POST 到 /api/tasks/<id>/extend",
-        )
-        self.assertIn(
-            '"/extend"',
-            body,
-            "URL 必须以 /extend 结尾",
-        )
-        self.assertIn(
-            '"POST"',
-            body,
-            "必须用 POST method",
-        )
-
-    def test_idempotent_click_binding(self) -> None:
-        """重复加载本脚本不应重复绑 click handler。"""
-        self.assertIn(
-            "__aiiaExtendBtnBound",
-            self.code,
-            "必须有 window.__aiiaExtendBtnBound 标志做 idempotent binding",
-        )
-
-    def test_respects_disabled_state(self) -> None:
-        """click handler 必须在 btn.disabled === true 时早 return。"""
-        m = re.search(
-            r"function handleExtendCountdownClick.*?\n\}",
-            self.code,
-            flags=re.DOTALL,
-        )
-        self.assertIsNotNone(m)
-        assert m is not None
-        body = m.group(0)
-        self.assertIn(
-            "btn.disabled",
-            body,
-            "必须检查 btn.disabled 早 return",
-        )
-
-
-# ============================================================
-# F. i18n
-# ============================================================
-class TestI18n(unittest.TestCase):
-    REQUIRED_KEYS = ["label", "title", "ariaLabel", "limitReached", "networkError"]
-
-    def _load(self, p: Path) -> dict:
-        return json.loads(p.read_text(encoding="utf-8"))
-
-    def test_en_has_all_keys(self) -> None:
-        ec = self._load(EN_JSON).get("page", {}).get("extendCountdown")
-        self.assertIsInstance(ec, dict, "en.json 必须有 page.extendCountdown")
-        for key in self.REQUIRED_KEYS:
-            self.assertIn(key, ec, f"en.json 缺 {key}")
-            self.assertIsInstance(ec[key], str)
-            self.assertGreater(len(ec[key].strip()), 0)
-
-    def test_zh_has_all_keys(self) -> None:
-        ec = self._load(ZH_JSON).get("page", {}).get("extendCountdown")
-        self.assertIsInstance(ec, dict, "zh-CN.json 必须有 page.extendCountdown")
-        for key in self.REQUIRED_KEYS:
-            self.assertIn(key, ec, f"zh-CN.json 缺 {key}")
-            self.assertIsInstance(ec[key], str)
-            self.assertGreater(len(ec[key].strip()), 0)
-
-    def test_zh_distinct_from_en(self) -> None:
-        en = self._load(EN_JSON).get("page", {}).get("extendCountdown", {})
-        zh = self._load(ZH_JSON).get("page", {}).get("extendCountdown", {})
-        for key in self.REQUIRED_KEYS:
-            self.assertNotEqual(
-                en.get(key),
-                zh.get(key),
-                f"page.extendCountdown.{key} 中英必须不同（防漏译）",
-            )
-
-
-# ============================================================
 # G. 设计锚点
 # ============================================================
 class TestDesignAnchors(unittest.TestCase):
@@ -567,30 +318,6 @@ class TestDesignAnchors(unittest.TestCase):
             "feat-countdown-extend",
             TASK_ROUTE_PY.read_text(encoding="utf-8"),
             "task.py 必须有 feat-countdown-extend 锚点",
-        )
-
-    def test_html_has_anchor(self) -> None:
-        # 注释锚点已清理，改锁功能的 DOM id 本身
-        self.assertIn(
-            'id="countdown-extend-btn"',
-            WEB_UI_HTML.read_text(encoding="utf-8"),
-            "web_ui.html 必须有 countdown-extend-btn 元素",
-        )
-
-    def test_css_has_anchor(self) -> None:
-        # 注释清理后锚点改为锁功能的 CSS 选择器本身
-        self.assertIn(
-            ".countdown-extend-btn",
-            MAIN_CSS.read_text(encoding="utf-8"),
-            "main.css 必须定义 .countdown-extend-btn 规则",
-        )
-
-    def test_js_has_anchor(self) -> None:
-        # 注释锚点已清理，改锁功能的核心 DOM id 引用
-        self.assertIn(
-            "countdown-extend-btn",
-            MULTI_TASK_JS.read_text(encoding="utf-8"),
-            "multi_task.js 必须引用 countdown-extend-btn",
         )
 
 

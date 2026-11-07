@@ -157,6 +157,7 @@ def test_submit_fallback_gets_fresh_timeout_controller() -> None:
         }}
         function renderUploadedImages() {{}}
         function syncImagesToTaskCache() {{}}
+        function schedulePersistUiState() {{}}
         function autoResizeFeedbackTextarea() {{}}
         function showToast(message, options) {{
           toasts.push({{ message, options }});

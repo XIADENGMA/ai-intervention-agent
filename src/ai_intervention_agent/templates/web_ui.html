@@ -591,42 +591,6 @@
               <span class="countdown-text" id="countdown-text"
                 >0s until auto-resubmit</span
               >
-
-              <button
-                type="button"
-                id="countdown-extend-btn"
-                class="countdown-extend-btn hidden"
-                aria-controls="countdown-text"
-                data-i18n-title="page.extendCountdown.title"
-                data-i18n-aria-label="page.extendCountdown.ariaLabel"
-                title="Extend countdown by 60 seconds (max 3 times per task)"
-                aria-label="Extend countdown by 60 seconds"
-                disabled
-              >
-                <span
-                  class="countdown-extend-label"
-                  data-i18n="page.extendCountdown.label"
-                  >+60s</span
-                >
-              </button>
-
-              <button
-                type="button"
-                id="countdown-freeze-btn"
-                class="countdown-freeze-btn hidden"
-                aria-controls="countdown-text"
-                data-i18n-title="page.freezeCountdown.title"
-                data-i18n-aria-label="page.freezeCountdown.ariaLabel"
-                title="Permanently disable auto-resubmit for this task"
-                aria-label="Freeze auto-resubmit countdown (one-time)"
-                disabled
-              >
-                <span
-                  class="countdown-freeze-label"
-                  data-i18n="page.freezeCountdown.label"
-                  >Freeze</span
-                >
-              </button>
             </div>
           </div>
 
@@ -877,6 +841,31 @@
             aria-hidden="true"
             tabindex="-1"
           />
+
+          <div id="unsent-text-bar" class="unsent-text-bar" role="status" hidden>
+            <span class="unsent-text-message">
+              <span data-i18n="page.unsentText.message"
+                >Unsent text from a question that closed:</span
+              >
+              <span id="unsent-text-preview" class="unsent-text-preview"></span>
+            </span>
+            <button
+              type="button"
+              class="btn btn-secondary unsent-text-btn"
+              id="unsent-text-restore-btn"
+              data-i18n="page.unsentText.restore"
+            >
+              Restore
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary unsent-text-btn"
+              id="unsent-text-dismiss-btn"
+              data-i18n="page.unsentText.dismiss"
+            >
+              Dismiss
+            </button>
+          </div>
 
           <div class="textarea-container">
             <textarea

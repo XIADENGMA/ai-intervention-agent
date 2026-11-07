@@ -206,8 +206,6 @@ suite('UI language resolution (VSCode)', () => {
       const ids = [
         'settingsBtn',
         'settingsBtnNoContent',
-        'countdownExtendBtn',
-        'countdownFreezeBtn',
         'insertCodeBtn',
         'uploadBtn',
         'submitBtn',

@@ -25,7 +25,8 @@ Cases (8 total):
 
 1. Both locales declare a non-empty `shortcuts.notifyBody`.
 2. EN body mentions every shortcut binding registered in
-   `keyboard-shortcuts.js` (`Enter`, `,`, `/`, `T`, `Tab`, `Esc`).
+   `keyboard-shortcuts.js` (`Enter`, `,`, `/`, `T`, `[`, `]`, `Esc`;
+   the task keys were `Tab` / `Shift+Tab` before R977).
 3. zh-CN body mentions every shortcut binding (same set).
 4. EN body mentions "console" (sets expectation about where the
    full reference lives).
@@ -78,7 +79,8 @@ _REQUIRED_BINDINGS = (
     (",", "settings / Ctrl+,"),
     ("/", "help / Ctrl+/"),
     ("T", "toggle theme / T"),
-    ("Tab", "task switch / Tab"),
+    ("[", "previous task / ["),
+    ("]", "next task / ]"),
     ("Esc", "close modal / Esc"),
 )
 

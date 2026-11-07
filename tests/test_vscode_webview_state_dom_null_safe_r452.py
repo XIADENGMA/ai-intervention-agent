@@ -280,6 +280,7 @@ def test_update_ui_state_chrome_missing_does_not_block_task_render_path() -> Non
         function stopCountdown() {{ countdownStopped = true; }}
         function log(message) {{ logs.push(String(message)); }}
         function restoreLocalStateForTask(taskId) {{ logs.push('restore:' + taskId); }}
+        function renderUnsentTextBar() {{}}
 
         {parts}
 
@@ -352,6 +353,7 @@ def test_update_ui_missing_options_container_does_not_block_task_render_path() -
         function stopCountdown() {{ countdownStopped = true; }}
         function log(message) {{ logs.push(String(message)); }}
         function restoreLocalStateForTask(taskId) {{ logs.push('restore:' + taskId); }}
+        function renderUnsentTextBar() {{}}
 
         {parts}
 
@@ -472,6 +474,7 @@ def test_update_ui_present_options_container_still_rebuilds_default_checked_opti
         function stopCountdown() {{ countdownStopped = true; }}
         function log(message) {{ logs.push(String(message)); }}
         function restoreLocalStateForTask(taskId) {{ logs.push('restore:' + taskId); }}
+        function renderUnsentTextBar() {{}}
         function escapeHtml(value) {{ return String(value).replace(/&/g, '&amp;'); }}
 
         {parts}

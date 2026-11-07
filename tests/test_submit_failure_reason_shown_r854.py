@@ -414,6 +414,7 @@ function stopCountdown() {}
 function appendUploadedImagesToFormData() { return { appended: 0, dropped: 0 }; }
 function renderUploadedImages() {}
 function syncImagesToTaskCache() {}
+function schedulePersistUiState() {}
 function autoResizeFeedbackTextarea() {}
 function showToast(message, options) { toasts.push({ message, options }); }
 function t(key, params) { return params ? key + JSON.stringify(params) : key; }

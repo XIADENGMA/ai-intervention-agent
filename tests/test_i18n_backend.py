@@ -200,15 +200,11 @@ class TestBackendDetectRequestLang:
         with app.test_request_context(headers={"Accept-Language": "en-US,en;q=0.5"}):
             assert i18n.detect_request_lang() == "en"
 
-    def test_detect_lang_unknown_accept_language_normalizes_to_default(self) -> None:
-        """Accept-Language: fr-FR → ``normalize_lang`` 把它映射到 DEFAULT_LANG (en)。
+    def test_detect_lang_unknown_accept_language_falls_back_to_config(self) -> None:
+        """Accept-Language: fr-FR → 列表里没有页面能说的语言，和没给一样，交给 config。
 
-        说明：``detect_request_lang`` 不会因为 fr-FR 「不在支持集」就跳过
-        header 路径——``normalize_lang`` 设计上永远返回支持集中的值（zh/en/
-        DEFAULT_LANG），fr-FR 经 normalize 后是 'en'，header 路径直接命中
-        返回，不查 config。本测试锁住这个事实，防止未来引入 ``ja`` 等新
-        语言后 ``normalize_lang`` 改成可能返回非支持值时出现意外的 config
-        穿透行为。
+        R987（决定 18A）：以前只看第一项，``normalize_lang`` 把 fr-FR 变成 'en' 直接返回、不查
+        config；现在按整张列表找页面能说的语言，一个也没有时回到 config 指定的语言。
         """
         from unittest.mock import MagicMock, patch
 
@@ -226,9 +222,8 @@ class TestBackendDetectRequestLang:
                 return_value=fake_config,
             ) as mock_get_config,
         ):
-            assert i18n.detect_request_lang() == "en"
-            # 关键断言：config 路径不应被触达——header 路径已经吃掉请求
-            mock_get_config.assert_not_called()
+            assert i18n.detect_request_lang() == "zh-CN"
+            mock_get_config.assert_called_once()
 
     def test_detect_lang_no_request_context_uses_config(self) -> None:
         """没有 Flask request context（``RuntimeError``）→ 直接走 config 路径。"""

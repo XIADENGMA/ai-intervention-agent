@@ -237,6 +237,42 @@
     __cfgEl && __cfgEl.getAttribute('data-server-url')
       ? __cfgEl.getAttribute('data-server-url')
       : ''
+  // R987 (the web page does the same in i18n.js): requests to the server's API say which language
+  // the panel speaks, so the server writes back (a refused answer, a rejected setting) in the
+  // panel's language rather than VS Code's. A request that already names a language keeps it.
+  function installRequestLanguage(serverUrl) {
+    if (!serverUrl || typeof window.fetch !== 'function' || typeof window.Headers !== 'function') return
+    if (window.fetch.__aiiaRequestLanguage) return
+    const apiPrefix = serverUrl.replace(/\/+$/, '') + '/api/'
+    const originalFetch = window.fetch
+    const fetchWithLanguage = function (input, init) {
+      try {
+        const isRequest = !!input && typeof input === 'object' && 'url' in input
+        const url = typeof input === 'string' ? input : isRequest ? String(input.url) : String(input || '')
+        const i18n = window.AIIA_I18N
+        const lang = i18n && typeof i18n.getLang === 'function' ? i18n.getLang() : ''
+        if (lang && url.indexOf(apiPrefix) === 0) {
+          const headers = new window.Headers(init && init.headers ? init.headers : isRequest ? input.headers : undefined)
+          if (!headers.has('Accept-Language')) {
+            headers.set('Accept-Language', lang)
+            init = Object.assign({}, init || {}, { headers })
+          }
+        }
+      } catch (e) {
+
+      }
+      return originalFetch.call(window, input, init)
+    }
+    fetchWithLanguage.__aiiaRequestLanguage = true
+    window.fetch = fetchWithLanguage
+  }
+
+  try {
+    installRequestLanguage(SERVER_URL)
+  } catch (e) {
+
+  }
+
   const CSP_NONCE =
     __cfgEl && __cfgEl.getAttribute('data-csp-nonce') ? __cfgEl.getAttribute('data-csp-nonce') : ''
   const LOTTIE_LIB_URL =
@@ -1487,7 +1523,80 @@
         optionsPinned: optionsPinned,
         savedAt: Date.now()
       })
+      syncKeptImagesToHost()
     }, UI_STATE_SAVE_DEBOUNCE_MS)
+  }
+
+  // R980: the extension host keeps the images attached to each task, so that they come back when
+  // VS Code recreates the hidden panel; setState keeps the text, not megabytes of images. Nothing
+  // is sent before the host has handed back what it kept, or the empty start would wipe it.
+  let keptImagesReceived = false
+  let keptImagesSignature = ''
+
+  function keptImagesSnapshot() {
+    const out = {}
+    for (const taskId in taskImages) {
+      if (!Object.prototype.hasOwnProperty.call(taskImages, taskId) || !taskId) continue
+      const images = normalizeTaskImages(taskImages[taskId])
+      if (images.length > 0) out[taskId] = images
+    }
+    return out
+  }
+
+  function keptImagesSignatureOf(snapshot) {
+    return Object.keys(snapshot)
+      .sort()
+      .map(taskId => {
+        const images = Array.isArray(snapshot[taskId]) ? snapshot[taskId] : []
+        return (
+          taskId +
+          ':' +
+          images
+            .map(image => {
+              const data = image && image.data ? String(image.data) : ''
+              const middle = Math.floor(data.length / 2)
+              return data.length + '/' + data.slice(middle, middle + 16) + data.slice(-24)
+            })
+            .join(',')
+        )
+      })
+      .join('|')
+  }
+
+  function syncKeptImagesToHost() {
+    if (!keptImagesReceived) return
+    const snapshot = keptImagesSnapshot()
+    const signature = keptImagesSignatureOf(snapshot)
+    if (signature === keptImagesSignature) return
+    keptImagesSignature = signature
+    try {
+      vscode.postMessage({ type: 'keepImages', images: snapshot })
+    } catch (e) {
+
+    }
+  }
+
+  function restoreKeptImages(images) {
+    const kept = {}
+    if (images && typeof images === 'object') {
+      for (const taskId in images) {
+        if (!Object.prototype.hasOwnProperty.call(images, taskId) || !taskId) continue
+        const list = normalizeTaskImages(images[taskId])
+        if (list.length > 0) kept[taskId] = list
+      }
+    }
+    keptImagesReceived = true
+    keptImagesSignature = keptImagesSignatureOf(kept)
+    const composerTaskId = currentConfig && currentConfig.task_id ? String(currentConfig.task_id) : ''
+    for (const taskId in kept) {
+      if (Array.isArray(taskImages[taskId]) && taskImages[taskId].length > 0) continue
+      taskImages[taskId] = kept[taskId]
+      if (taskId === composerTaskId && (!Array.isArray(uploadedImages) || uploadedImages.length === 0)) {
+        uploadedImages = normalizeTaskImages(kept[taskId])
+        renderUploadedImages()
+      }
+    }
+    schedulePersistUiState()
   }
 
   // R938: a reload keeps the saved ticks, so it keeps the option sets they need with them.
@@ -2347,13 +2456,13 @@
         insertCodeBtn.addEventListener('click', requestInsertCodeFromClipboard)
       }
 
-      const countdownExtendBtn = document.getElementById('countdownExtendBtn')
-      if (countdownExtendBtn) {
-        countdownExtendBtn.addEventListener('click', handleCountdownExtendClick)
+      const unsentTextRestoreBtn = document.getElementById('unsentTextRestoreBtn')
+      if (unsentTextRestoreBtn) {
+        unsentTextRestoreBtn.addEventListener('click', restoreUnsentText)
       }
-      const countdownFreezeBtn = document.getElementById('countdownFreezeBtn')
-      if (countdownFreezeBtn) {
-        countdownFreezeBtn.addEventListener('click', handleCountdownFreezeClick)
+      const unsentTextDismissBtn = document.getElementById('unsentTextDismissBtn')
+      if (unsentTextDismissBtn) {
+        unsentTextDismissBtn.addEventListener('click', dismissUnsentText)
       }
 
       const uploadBtn = document.getElementById('uploadBtn')
@@ -2819,10 +2928,6 @@
           activeTaskId = activeTask.task_id
         }
 
-        if (typeof updateCountdownControls === 'function') {
-          updateCountdownControls(null)
-        }
-
         if (typeof AbortController !== 'undefined') {
           try {
             configAbortController = new AbortController()
@@ -2868,11 +2973,9 @@
         return !!okConfig
       }
 
+      rememberUnsentText(() => true)
       allTasks = []
       activeTaskId = null
-      if (typeof updateCountdownControls === 'function') {
-        updateCountdownControls(null)
-      }
       clearAllTabCountdowns()
       taskDeadlines = {}
       taskTextareaContents = {}
@@ -3075,6 +3178,7 @@
     if (!taskId) return
     try {
       taskImages[taskId] = normalizeTaskImages(uploadedImages || [])
+      schedulePersistUiState()
     } catch (e) {
 
     }
@@ -3195,8 +3299,81 @@
     }
   }
 
+  // R982 (R981 on the web page): text typed for a question that closed before it was sent is
+  // offered back above the answer box until it is restored or dismissed. The panel empties the
+  // box when it sends an answer, so text still there never went out from here. The box keeps the
+  // closed question's text until the next question's config arrives, so the bar waits for that,
+  // and each question's text is offered once.
+  let unsentText = ''
+  let unsentTextTaskId = ''
+  const offeredUnsentTaskIds = new Set()
+
+  function composerTaskId() {
+    return currentConfig && currentConfig.task_id ? String(currentConfig.task_id) : ''
+  }
+
+  function rememberUnsentText(isClosed) {
+    const onScreenTaskId = composerTaskId()
+    let found = ''
+    let foundTaskId = ''
+    const consider = (taskId, typed) => {
+      if (found || !taskId || offeredUnsentTaskIds.has(taskId) || !isClosed(taskId)) return
+      if (typeof typed === 'string' && typed.trim()) {
+        found = typed
+        foundTaskId = taskId
+      }
+    }
+    if (onScreenTaskId) {
+      const textarea = document.getElementById('feedbackText')
+      consider(onScreenTaskId, textarea ? textarea.value : taskTextareaContents[onScreenTaskId])
+    }
+    for (const taskId in taskTextareaContents) {
+      if (!Object.prototype.hasOwnProperty.call(taskTextareaContents, taskId)) continue
+      if (taskId !== onScreenTaskId) consider(taskId, taskTextareaContents[taskId])
+    }
+    if (!found) return
+    offeredUnsentTaskIds.add(foundTaskId)
+    unsentText = found
+    unsentTextTaskId = foundTaskId
+    renderUnsentTextBar()
+  }
+
+  function unsentTextPreview(text) {
+    const characters = Array.from(String(text).replace(/\s+/g, ' ').trim())
+    return characters.length > 80 ? characters.slice(0, 79).join('') + '…' : characters.join('')
+  }
+
+  function renderUnsentTextBar() {
+    const bar = document.getElementById('unsentTextBar')
+    if (!bar) return
+    const preview = document.getElementById('unsentTextPreview')
+    if (preview) preview.textContent = unsentText ? unsentTextPreview(unsentText) : ''
+    bar.hidden = !unsentText || composerTaskId() === unsentTextTaskId
+  }
+
+  function restoreUnsentText() {
+    const textarea = document.getElementById('feedbackText')
+    if (!textarea || !unsentText || composerTaskId() === unsentTextTaskId) return
+    const current = textarea.value || ''
+    textarea.value = current.trim() ? current.replace(/\s+$/, '') + '\n\n' + unsentText : unsentText
+    unsentText = ''
+    renderUnsentTextBar()
+    textarea.focus()
+    const end = textarea.value.length
+    if (typeof textarea.setSelectionRange === 'function') textarea.setSelectionRange(end, end)
+    textarea.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+
+  function dismissUnsentText() {
+    unsentText = ''
+    renderUnsentTextBar()
+    const textarea = document.getElementById('feedbackText')
+    if (textarea) textarea.focus()
+  }
+
   function pruneTaskLocalState(activeTaskIdSet) {
     if (!activeTaskIdSet || typeof activeTaskIdSet.has !== 'function') return false
+    rememberUnsentText(taskId => !activeTaskIdSet.has(taskId))
 
     const staleTaskIds = new Set()
     const rememberTaskIds = source => {
@@ -3491,6 +3668,8 @@
         if (!tabCountdownTimers[task.task_id]) {
           startTabCountdown(task.task_id, task.auto_resubmit_timeout, remaining)
         }
+      } else {
+        stopTabCountdownOf(task.task_id)
       }
 
       tab.addEventListener('click', () => switchToTask(task.task_id))
@@ -3865,8 +4044,25 @@
         if (progressCircle && !tabCountdownTimers[task.task_id]) {
           startTabCountdown(task.task_id, task.auto_resubmit_timeout, computeRemainingForTask(task))
         }
+      } else {
+        stopTabCountdownOf(task.task_id)
       }
     })
+  }
+
+  // R986 (the web page does the same): a task whose countdown was switched off through the API
+  // (freeze) keeps no ring and no ticking state. The tabs are rebuilt only when a status changes.
+  function stopTabCountdownOf(taskId) {
+    if (!taskId) return
+    const entry = tabCountdownTimers[taskId]
+    if (entry !== undefined) {
+      if (typeof entry === 'number') clearInterval(entry)
+      delete tabCountdownTimers[taskId]
+      delete tabCountdownRemaining[taskId]
+      stopSharedTabCountdownTickerIfIdle()
+    }
+    const ring = document.getElementById('tab-countdown-' + taskId)
+    if (ring) ring.remove()
   }
 
   function pickFallbackTaskId() {
@@ -4273,10 +4469,6 @@
       stopCountdown()
     }
 
-    if (typeof updateCountdownControls === 'function') {
-      updateCountdownControls(null)
-    }
-
     if (typeof updateHeaderChip === 'function') {
       updateHeaderChip(config.header_label)
     }
@@ -4286,6 +4478,7 @@
 
     if (!isSameTask && config.task_id) {
       restoreLocalStateForTask(config.task_id)
+      renderUnsentTextBar()
 
       if (
         typeof pendingInputFocusAtMs !== 'undefined' &&
@@ -4855,151 +5048,6 @@
         textarea.setAttribute('placeholder', defaultText)
       }
     }
-  }
-
-  function findActiveTaskFromAllTasks() {
-    try {
-      if (!Array.isArray(allTasks)) return null
-      if (activeTaskId) {
-        const byId = allTasks.find(t => t && t.task_id === activeTaskId)
-        if (byId) return byId
-      }
-      return allTasks.find(t => t && t.status === 'active') || null
-    } catch (e) {
-      return null
-    }
-  }
-
-  function updateCountdownControls(task) {
-    const controls = document.getElementById('countdownControls')
-    if (!controls) return
-    const extendBtn = document.getElementById('countdownExtendBtn')
-    const freezeBtn = document.getElementById('countdownFreezeBtn')
-
-    const target = task || findActiveTaskFromAllTasks()
-    const hasCountdown =
-      target &&
-      target.status !== 'completed' &&
-      typeof target.auto_resubmit_timeout === 'number' &&
-      target.auto_resubmit_timeout > 0
-
-    if (!hasCountdown) {
-      controls.classList.add('hidden')
-      if (extendBtn) extendBtn.disabled = true
-      if (freezeBtn) freezeBtn.disabled = true
-      return
-    }
-
-    controls.classList.remove('hidden')
-    if (freezeBtn) freezeBtn.disabled = false
-    if (extendBtn) {
-      const atLimit =
-        typeof target.extends_used === 'number' &&
-        typeof target.extends_max === 'number' &&
-        target.extends_used >= target.extends_max
-      extendBtn.disabled = atLimit
-      extendBtn.title = atLimit
-        ? t('ui.countdown.extendLimitReached')
-        : t('ui.countdown.extendTitle')
-    }
-  }
-
-  function handleCountdownExtendClick() {
-    const extendBtn = document.getElementById('countdownExtendBtn')
-    if (!extendBtn || extendBtn.disabled) return
-    const target = findActiveTaskFromAllTasks()
-    const taskId = (target && target.task_id) || activeTaskId
-    if (!taskId) return
-    extendBtn.disabled = true
-    fetch(SERVER_URL + '/api/tasks/' + encodeURIComponent(taskId) + '/extend', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ seconds: 60 })
-    })
-      .then(resp => resp.json().then(data => ({ ok: resp.ok, data })))
-      .then(res => {
-        if (!res.ok || !res.data || !res.data.success) {
-          const code = (res.data && res.data.code) || 'unknown'
-          if (code !== 'extends_limit_reached') {
-            showToast(t('ui.countdown.extendFailed'), { kind: 'error' })
-            extendBtn.disabled = false
-          }
-          if (target && res.data && typeof res.data.extends_used === 'number') {
-            target.extends_used = res.data.extends_used
-            target.extends_max = res.data.extends_max || target.extends_max
-          }
-          updateCountdownControls(target)
-          return
-        }
-        const data = res.data
-        const newRemaining = data.new_remaining_time
-        if (typeof newRemaining === 'number') {
-          taskDeadlines[taskId] = getAdjustedNowSeconds() + newRemaining
-          if (lastCountdownTaskId === taskId) {
-            remainingSeconds = Math.max(0, Math.floor(newRemaining))
-          }
-        }
-        if (target) {
-          target.extends_used = data.extends_used
-          target.extends_max = data.extends_max
-          target.auto_resubmit_timeout = data.new_auto_resubmit_timeout
-          target.remaining_time = newRemaining
-        }
-        updateCountdownControls(target)
-        log('Countdown extended for ' + taskId + ': +60s')
-      })
-      .catch(e => {
-        log('Extend countdown network error: ' + e)
-        showToast(t('ui.countdown.extendFailed'), { kind: 'error' })
-        extendBtn.disabled = false
-      })
-  }
-
-  function handleCountdownFreezeClick() {
-    const freezeBtn = document.getElementById('countdownFreezeBtn')
-    if (!freezeBtn || freezeBtn.disabled) return
-    const target = findActiveTaskFromAllTasks()
-    const taskId = (target && target.task_id) || activeTaskId
-    if (!taskId) return
-    freezeBtn.disabled = true
-    fetch(SERVER_URL + '/api/tasks/' + encodeURIComponent(taskId) + '/freeze', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' }
-    })
-      .then(resp => resp.json().then(data => ({ ok: resp.ok, data })))
-      .then(res => {
-        if (!res.ok || !res.data || !res.data.success) {
-          const code = (res.data && res.data.code) || 'unknown'
-          showToast(
-            code === 'already_frozen'
-              ? t('ui.countdown.freezeAlreadyFrozen')
-              : t('ui.countdown.freezeFailed'),
-            { kind: 'error' }
-          )
-          freezeBtn.disabled = false
-          return
-        }
-        if (target) {
-          target.auto_resubmit_timeout = 0
-          target.remaining_time = 0
-        }
-        try {
-          delete taskDeadlines[taskId]
-        } catch (e) {
-
-        }
-        if (lastCountdownTaskId === taskId) {
-          stopCountdown()
-        }
-        updateCountdownControls(target)
-        log('Countdown frozen for ' + taskId)
-        setTimeout(() => requestImmediateRefresh(), 300)
-      })
-      .catch(e => {
-        log('Freeze countdown network error: ' + e)
-        showToast(t('ui.countdown.freezeFailed'), { kind: 'error' })
-        freezeBtn.disabled = false
-      })
   }
 
   function isUserActivelyTyping() {
@@ -5647,6 +5695,7 @@
       if (taskImages[taskIdToSubmit] !== undefined) {
         delete taskImages[taskIdToSubmit]
       }
+      schedulePersistUiState()
     }
 
     showToast(t('ui.submit.success'), {
@@ -6778,6 +6827,9 @@
         break
       case 'clipboardText':
         handleClipboardTextMessage(message)
+        break
+      case 'restoreImages':
+        restoreKeptImages(message.images)
         break
       case 'visibility-benchmark-probe':
         handleVisibilityBenchmarkProbe(message)

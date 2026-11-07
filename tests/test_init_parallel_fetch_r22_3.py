@@ -396,6 +396,8 @@ class TestRuntimeBehavior(unittest.TestCase):
                 function setupRealtimeAutosaveListeners() {
                   return { textarea: null, optionsContainer: null };
                 }
+                // R981：init 绑定“未发送文字”提示条的按钮，与并行派发无关
+                function bindUnsentTextBar() {}
 
                 // 兼容 init body 内可能引用的浏览器 API
                 // 把 console 静默掉：init body 里 ``console.log('Initializing…')``

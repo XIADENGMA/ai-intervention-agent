@@ -114,6 +114,7 @@ function showToast() {}
 function stopCountdown() { calls.push('stopCountdown'); lastCountdownTaskId = null; }
 function renderUploadedImages() { calls.push('renderUploadedImages'); }
 function syncImagesToTaskCache(id) { calls.push('syncImages:' + id); }
+function schedulePersistUiState() {}
 function applySubmitBackoffUi() {}
 function autoResizeFeedbackTextarea() { calls.push('autoResize'); }
 function requestImmediateRefresh() {}

@@ -837,6 +837,120 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   and stored as they were, the confirmation names both with the field labels and "kept" (fail on
   the old code), and the rest of Bark goes back to its defaults (control). R962's confirmed-reset
   test now expects the key kept.
+- The web page switches task tabs with `]` (next) and `[` (previous) instead of Tab and Shift+Tab
+  (R977). Tab is the key a keyboard user moves the focus with: with more than one task, every Tab
+  outside a text field switched the task, so the buttons could not be reached from the keyboard.
+  As decided (1), Tab is no longer a shortcut; the brackets keep R733's guards (the default is
+  prevented only when a task is switched, nothing happens while a dialog is open), do nothing in
+  a text field, where they are typed, and also work with Option or AltGr, which German, French and
+  other layouts need for the brackets. The cheatsheet, the table printed to the console and the
+  help notification (three locales) name the new keys. R733 and R555 now drive the brackets (and
+  check that Tab is always left to the browser); a new module of 6 tests renders the cheatsheet
+  and runs `showHelp` without it in Node with the real English locale (all fail on the old code).
+  16 one-point mutants, all killed.
+- The retired +60s and freeze buttons are deleted from the web page and the VS Code panel (R978).
+  R699 / R700 only hid them with `display: none`: the markup, about 500 lines of script, the
+  styles and 20 texts per language stayed, and every task-list refresh still worked out the state
+  of buttons nobody could see. As decided (2), they are gone; the `/extend` and `/freeze` routes
+  stay for the typing extension (`reason: "typing"`) and for API callers, and a typing extension
+  no longer copies the manual quota (`extends_used` / `extends_max`) onto the task, which only the
+  buttons read. The modules that locked the buttons (countdown extend, freeze, R690, R695, R527,
+  the panel language tests) keep their server and countdown checks; R780's scan now expects 11
+  task URLs. A new module of 7 tests (69 subtests) checks in source and in Node that no id,
+  function, rule or text of the buttons is left on either side, and that a granted typing
+  extension still updates the deadline, the countdown and the task (control). 15 one-point
+  mutants, all killed.
+- White text on the brand orange and the light-theme placeholder of the answer box reach WCAG AA
+  (R979). White on #d97757 is 3.12:1 where body text needs 4.5:1: the light-theme submit button
+  (hover #c56a4c, 3.79:1) and current task tab, and in both themes the skip-to-content link, the
+  custom sound upload button (whose hover faded it to about 3.6:1) and the flash after copying a
+  task ID; the round badge in the current tab was 3.2:1 and the placeholder #91918d on #e8e6dc
+  2.53:1. As decided (8A-1, P-1), they use the deeper orange the project already had for this,
+  `--primary-700` #b35730 (4.86:1) with `--primary-800` #9a4929 (6.25:1) on hover, as the dark
+  submit button and `.btn-primary` do; the sound button darkens on hover instead of fading; the
+  badge gets a dark wash (about 5.9:1); the placeholder uses `--text-secondary` (5.6:1) like the
+  other light-theme fields. A new module of 5 tests resolves the CSS variables per theme and
+  computes every pair with the WCAG formula, alpha blending included, and scans every rule for
+  white text on #d97757 / #c56a4c (all fail on the old stylesheet); 14 one-point mutants, all
+  killed. R65's pressed `.btn:active` state is left as it was.
+- Images attached in the VS Code panel survive the panel being hidden (R980). With
+  `retainContextWhenHidden` off, the default, VS Code disposes a hidden panel and creates it again
+  when it is shown; the text and ticks come back from `setState`, but the images lived only in the
+  panel's memory, so a screenshot attached before switching to another view was silently gone. As
+  decided (13A), the extension host keeps them per task in memory: whenever the panel saves its
+  state it hands the images over (`keepImages`, only when they changed), and a new panel that
+  reports ready gets them back (`restoreImages`), into each task and into the answer box of the
+  task on screen. Nothing is handed over before the host has answered, or the empty start would
+  wipe what it kept; what the panel already has wins; an answered task is dropped. The host takes
+  only `data:image/` entries, at most 10 per task, 20 tasks and 64 MB in all. The README and the
+  setting's description say what is kept where. 9 tests run the panel's functions in Node and 3
+  mocha tests drive the host with a fake panel that is created again (all fail on the old code);
+  12 + 5 one-point mutants, all killed. Five older harnesses that run these panel functions
+  (R452, R809, R854, R901, R938) get the new dependencies as stubs.
+- The web page keeps the text of a question that closed before it was sent and offers it back
+  (R981). A question can close while you type: with the countdown off `backend_max_wait` is a
+  hard limit, another window may answer it, the server may restart. The page then emptied the
+  answer box and dropped the task's saved text, so what was typed was gone and the agent's next
+  question started blank. As decided (14A), `updateTasksList` now notes, before it clears the
+  closed tasks, the text in the box of the question on screen (the page empties the box when it
+  sends an answer itself, so text still there never went out from here) or the saved text of one
+  in the background, the one on screen first. A bar above the answer box (`role="status"`) shows
+  a one-line preview with Restore, which puts the text back (after a blank line when something
+  was typed since) and fires `input`, and Dismiss. The README and the configuration guide say so.
+  A new module of 12 tests runs the real `multi_task.js` in Node through `updateTasksList` (all
+  fail on the old code); 13 one-point mutants, all killed. R22.3's harness gets a stub.
+- The VS Code panel does the same (R982). It dropped a closed question's saved text in
+  `pruneTaskLocalState`, emptied all of it when the server listed no task, and its answer box took
+  the next question's content when that question's config arrived. Now both clean-ups first note
+  the text in the box of the question on screen (the panel empties the box when it sends an
+  answer) or the saved text of one in the background, the one on screen first, each question
+  once. The box still holds the closed question's text until the next config arrives, so the bar
+  (`#unsentTextBar`, `role="status"`) and Restore wait until the box belongs to another question;
+  `updateUI` looks again when it changes question. Texts in three languages; the configuration
+  guide names both front ends. A new module of 12 tests runs the panel's real functions in Node
+  (all fail on the old code); 14 one-point mutants, all killed. Five harnesses that run
+  `pruneTaskLocalState`, the poll or `updateUI` (R452 x3, R537, R952) get stubs.
+- The flash after a failed copy of a task ID is readable in the dark theme (R983). It put white
+  text on the dark theme's `--error-500`, the light red #f87171 meant for text on dark
+  backgrounds: 2.77:1. As decided (15A), both themes use #b03d38 (the light theme's error red,
+  5.88:1), as `--error-700`. A new module generalises R979: every rule with white text on a
+  solid background reaches 4.5:1 in each theme (the scan sees all of them, and on the old
+  stylesheet finds exactly this one); 3 one-point mutants, all killed. R979's variable resolver
+  now matches parentheses, so a fallback such as `var(--x, rgba(...))` is resolved instead of the
+  rule being skipped (a mutant hiding the light orange behind such a fallback is caught).
+- The web page and the VS Code panel count typing as recent for the same time (R984): R883 checks
+  that `TYPING_HOLD_IDLE_MS` is equal in both and is the 10 s of `docs/architecture.md`, next to
+  its checks of the trigger window and the minimum gap (a panel at 8 s is caught).
+- The countdown number in the ring of a task tab reaches WCAG AA in both themes (R985). It is
+  7 px; in a tab in the background the light theme wrote #d4a27f on the tab's #faf9f5, 2.15:1, and
+  the dark theme a 95% brand orange on the translucent tab, about 4.0:1, while the README says
+  WCAG 2.1 AA. As decided (16A), the palette's `--primary-400` (dark, 5.1:1) and `--primary-700`
+  (light, 4.6:1); the ring is unchanged. A new module computes the number against the background
+  it really sits on, blending the page, `.container`, the tab bar and the tab of each theme
+  (desktop rules only), for tabs in the background and the current one; 4 one-point mutants, all
+  killed.
+- The VS Code panel stops the countdown of a task frozen through the API, as the web page does
+  (R986). The panel rebuilds its tabs only when a task's status changes, which a freeze does not,
+  and `updateTabCountdowns` looked only at countdowns above 0, so the ring and its state kept
+  counting and at zero asked the server whether to answer (R955 made it decline). As decided
+  (17A), `updateTabCountdowns` and the rebuild hand such a task to `stopTabCountdownOf`, which drops
+  its state (an old-style interval too), lets the shared ticker stop when idle and removes the
+  ring. A new module of 7 tests runs the panel's functions in Node, including that the ticker no
+  longer answers the task (all fail on the old code); 6 one-point mutants, all killed. R817's and
+  R952's harnesses get a stub.
+- What the server writes back is in the language on screen (R987). Refusals and setting errors
+  follow the request's `Accept-Language`, but neither front end said which language it speaks,
+  so an English browser showing the Chinese page got English reasons, and the server read only
+  the first entry: `fr-FR,zh-CN;q=0.9` gave English. As decided (18A), the server now takes the
+  supported language with the highest q (the earlier one on a tie, `q=0` meaning no), and a list
+  without one counts as no header (the configured language, then the default; before, `fr-FR`
+  gave English without looking at the configuration); the web page (`i18n.js`) and the VS Code
+  panel add their language to the requests for their server's `/api/`, keeping a language a
+  request already names and the headers of a `Request`. R658's and the backend i18n tests follow
+  the new reading. A new module of 6 tests (12 subtests) checks the parsing, a real route, the
+  page's whole `i18n.js` and the panel's `installRequestLanguage` in Node (all fail on the old
+  code); 11 one-point mutants, all killed. API docs regenerated. The subtest count in both
+  READMEs is now "1,900+", within R233's distance of the estimate.
 
 ## [1.9.1] - 2026-10-28
 

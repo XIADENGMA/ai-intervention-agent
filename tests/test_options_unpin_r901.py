@@ -1481,6 +1481,7 @@ class TestPanelPersistence:
             const safeSetUiState = (state) => saved.push(state);
             const trimTextareaContents = (x) => x;
             const setTimeout = (fn) => {{ fn(); return 1; }};
+            function syncKeptImagesToHost() {{}}
             {_extract_function(source, "optionSetsOfTasksWithSavedTicks")}
             {_extract_function(source, "schedulePersistUiState")}
             schedulePersistUiState();

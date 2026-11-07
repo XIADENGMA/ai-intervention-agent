@@ -53,6 +53,46 @@ interface WebviewMessage {
   [key: string]: unknown;
 }
 
+interface KeptImage {
+  name: string;
+  data: string;
+}
+
+// R980: the images attached in the panel, kept per task while VS Code may dispose the hidden
+// panel. Bounded: the panel itself takes at most 10 images per task (MAX_IMAGE_COUNT).
+const KEPT_IMAGES_MAX_TASKS = 20;
+const KEPT_IMAGES_PER_TASK = 10;
+const KEPT_IMAGES_MAX_CHARS = 64 * 1024 * 1024;
+
+export function keptImagesFrom(value: unknown): Record<string, KeptImage[]> {
+  const out: Record<string, KeptImage[]> = {};
+  if (!value || typeof value !== "object" || Array.isArray(value)) return out;
+  let chars = 0;
+  let tasks = 0;
+  for (const [taskId, images] of Object.entries(value)) {
+    if (tasks >= KEPT_IMAGES_MAX_TASKS) break;
+    if (!taskId || !Array.isArray(images)) continue;
+    const kept: KeptImage[] = [];
+    for (const image of images) {
+      if (kept.length >= KEPT_IMAGES_PER_TASK) break;
+      const data: unknown = image && typeof image === "object" ? image.data : undefined;
+      if (typeof data !== "string" || !data.startsWith("data:image/")) continue;
+      if (chars + data.length > KEPT_IMAGES_MAX_CHARS) continue;
+      const name: unknown = image.name;
+      kept.push({
+        name: typeof name === "string" && name ? name.slice(0, 255) : "image",
+        data,
+      });
+      chars += data.length;
+    }
+    if (kept.length > 0) {
+      out[taskId] = kept;
+      tasks += 1;
+    }
+  }
+  return out;
+}
+
 interface TaskStatsState {
   connected: boolean;
   active: number;
@@ -119,6 +159,7 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
 
   private _pendingNotifiedTaskId: string;
   private _pendingNotifiedTaskAtMs: number;
+  private _keptImages: Record<string, KeptImage[]>;
 
   constructor(
     extensionUri: vscode.Uri,
@@ -200,6 +241,7 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
     this._revealPanelUntilMs = 0;
     this._pendingNotifiedTaskId = "";
     this._pendingNotifiedTaskAtMs = 0;
+    this._keptImages = {};
     this._notificationConfig = null;
     this._notificationConfigFetchedAt = 0;
     this._notificationConfigFetchPromise = null;
@@ -845,6 +887,7 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
         } catch {
 
         }
+        this._sendMessage({ type: "restoreImages", images: this._keptImages });
         this._sendWindowFocus();
         try {
           if (this._logger && typeof this._logger.event === "function") {
@@ -859,6 +902,9 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
         } catch {
           this._log(vscode.l10n.t("Webview script ready"));
         }
+        break;
+      case "keepImages":
+        this._keptImages = keptImagesFrom(message.images);
         break;
       case "tasksStats":
         try {
@@ -2085,13 +2131,10 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
                 </div>
 
                 <div class="fixed-input-area">
-                    <div class="countdown-controls hidden" id="countdownControls">
-                        <button type="button" class="countdown-ctrl-btn" id="countdownExtendBtn" title="${tl("ui.countdown.extendTitle")}" aria-label="${tl("ui.countdown.extendAriaLabel")}" data-i18n-title="ui.countdown.extendTitle" data-i18n-aria-label="ui.countdown.extendAriaLabel">
-                            <span data-i18n="ui.countdown.extendLabel">${tl("ui.countdown.extendLabel")}</span>
-                        </button>
-                        <button type="button" class="countdown-ctrl-btn" id="countdownFreezeBtn" title="${tl("ui.countdown.freezeTitle")}" aria-label="${tl("ui.countdown.freezeAriaLabel")}" data-i18n-title="ui.countdown.freezeTitle" data-i18n-aria-label="ui.countdown.freezeAriaLabel">
-                            <span data-i18n="ui.countdown.freezeLabel">${tl("ui.countdown.freezeLabel")}</span>
-                        </button>
+                    <div class="unsent-text-bar" id="unsentTextBar" role="status" hidden>
+                        <span class="unsent-text-message"><span data-i18n="ui.unsentText.message">${tl("ui.unsentText.message")}</span> <span class="unsent-text-preview" id="unsentTextPreview"></span></span>
+                        <button type="button" class="unsent-text-btn" id="unsentTextRestoreBtn" data-i18n="ui.unsentText.restore">${tl("ui.unsentText.restore")}</button>
+                        <button type="button" class="unsent-text-btn" id="unsentTextDismissBtn" data-i18n="ui.unsentText.dismiss">${tl("ui.unsentText.dismiss")}</button>
                     </div>
                     <div class="uploaded-images" id="uploadedImages"></div>
 
@@ -2306,4 +2349,4 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
   }
 }
 
-module.exports = { WebviewProvider };
+module.exports = { WebviewProvider, keptImagesFrom };

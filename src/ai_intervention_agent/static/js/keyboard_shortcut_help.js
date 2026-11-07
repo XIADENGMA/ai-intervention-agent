@@ -40,12 +40,12 @@
       fallback: "Open settings panel",
     },
     {
-      keys: ["Tab"],
+      keys: ["]"],
       i18nKey: "shortcuts.nextTask",
       fallback: "Switch to next task tab",
     },
     {
-      keys: ["Shift", "Tab"],
+      keys: ["["],
       i18nKey: "shortcuts.prevTask",
       fallback: "Switch to previous task tab",
     },

@@ -459,6 +459,7 @@ const UI_STATE_VERSION = 1;
 const UI_STATE_SAVE_DEBOUNCE_MS = 250;
 const UI_STATE_TEXT_LIMIT_CHARS = 200000;
 const WEBVIEW_HELPERS = null;
+function syncKeptImagesToHost() {}
 let uiStateSaveTimer = null;
 let activeTaskId = 'B';
 let textareaManualRows = null;

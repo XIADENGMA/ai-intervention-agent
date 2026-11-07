@@ -168,6 +168,31 @@ def normalize_lang(raw: str) -> str:
     return DEFAULT_LANG
 
 
+def _preferred_request_lang(accept: str) -> str | None:
+    """``Accept-Language`` 里页面能说、q 值最高的语言；q 相同取先出现的，``q=0`` 表示不要。
+
+    R987：以前只看第一项，``fr-FR,zh-CN;q=0.9`` 得到英文。页面和面板现在把自己的界面语言放在这个头里，
+    其他调用方（curl、API）给什么列表都按列表算；一个也不支持时返回 ``None``，交给配置。
+    """
+    best: str | None = None
+    best_q = 0.0
+    for entry in accept.split(","):
+        tag, _, params = entry.partition(";")
+        lang = _supported_lang(tag)
+        if lang is None:
+            continue
+        q = 1.0
+        name, _, value = params.partition("=")
+        if name.strip().lower() == "q":
+            try:
+                q = float(value)
+            except ValueError:
+                q = 0.0
+        if q > best_q:
+            best, best_q = lang, q
+    return best
+
+
 def detect_request_lang() -> str:
     """从 Flask request 的 Accept-Language 头检测语言，回退到 config.toml 配置。"""
     request_proxy = _request_proxy()
@@ -175,9 +200,8 @@ def detect_request_lang() -> str:
         try:
             accept = request_proxy.headers.get("Accept-Language", "")
             if accept:
-                primary = accept.partition(",")[0].partition(";")[0].strip()
-                lang = normalize_lang(primary)
-                if lang in SUPPORTED_LANGS:
+                lang = _preferred_request_lang(accept)
+                if lang is not None:
                     return lang
         except RuntimeError:
             pass

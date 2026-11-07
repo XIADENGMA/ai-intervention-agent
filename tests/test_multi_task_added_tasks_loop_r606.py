@@ -164,7 +164,6 @@ def test_added_tasks_countdown_bootstrap_skips_sparse_slots_without_foreach() ->
             hasActiveTasks: false,
             serverActiveTask: null,
             nextActiveTaskId: null,
-            activeTaskForControls: null,
           };
         };
         renderTaskTabs = function stubRenderTaskTabs() {};

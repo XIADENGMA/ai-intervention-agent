@@ -118,6 +118,8 @@ function hideTabs() {}
 function showTabs() {}
 function clearAllTabCountdowns() { tabCountdownTimers = {}; tabCountdownRemaining = {}; }
 function schedulePersistUiState() { persisted += 1; }
+function rememberUnsentText() {}
+function stopTabCountdownOf() {}
 function stopSharedTabCountdownTickerIfIdle() {}
 function log() {}
 """

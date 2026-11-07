@@ -92,7 +92,6 @@ class TestTaskRefreshStateSourceR527(unittest.TestCase):
         self.assertIn("taskRefreshState.hasActiveTasks", self.update_body)
         self.assertIn("taskRefreshState.serverActiveTask", self.update_body)
         self.assertIn("taskRefreshState.nextActiveTaskId", self.update_body)
-        self.assertIn("taskRefreshState.activeTaskForControls", self.update_body)
         self.assertNotIn(
             '.filter((task) => task && task.status === "completed")', self.update_body
         )
@@ -154,8 +153,6 @@ class TestTaskRefreshStateRuntimeR527(unittest.TestCase):
               hasActiveTasks: state.hasActiveTasks,
               serverActiveTaskId: state.serverActiveTask && state.serverActiveTask.task_id,
               nextActiveTaskId: state.nextActiveTaskId,
-              activeTaskForControlsId:
-                state.activeTaskForControls && state.activeTaskForControls.task_id,
             }}));
             """
         )
@@ -166,7 +163,6 @@ class TestTaskRefreshStateRuntimeR527(unittest.TestCase):
         self.assertTrue(result["hasActiveTasks"])
         self.assertEqual(result["serverActiveTaskId"], "server")
         self.assertEqual(result["nextActiveTaskId"], "server")
-        self.assertEqual(result["activeTaskForControlsId"], "server")
 
     def test_refresh_state_falls_back_from_unidentified_server_active(self) -> None:
         script = textwrap.dedent(
@@ -214,8 +210,6 @@ class TestTaskRefreshStateRuntimeR527(unittest.TestCase):
             process.stdout.write(JSON.stringify({{
               hasActiveTasks: state.hasActiveTasks,
               nextActiveTaskId: state.nextActiveTaskId,
-              activeTaskForControlsId:
-                state.activeTaskForControls && state.activeTaskForControls.task_id,
             }}));
             """
         )
@@ -224,7 +218,6 @@ class TestTaskRefreshStateRuntimeR527(unittest.TestCase):
 
         self.assertTrue(result["hasActiveTasks"])
         self.assertEqual(result["nextActiveTaskId"], "preferred")
-        self.assertEqual(result["activeTaskForControlsId"], "preferred")
 
     def test_refresh_state_all_completed_has_no_active_task(self) -> None:
         script = textwrap.dedent(
@@ -272,7 +265,6 @@ class TestTaskRefreshStateRuntimeR527(unittest.TestCase):
               completedTaskIds: state.completedTaskIds,
               hasActiveTasks: state.hasActiveTasks,
               nextActiveTaskId: state.nextActiveTaskId,
-              activeTaskForControls: state.activeTaskForControls,
             }}));
             """
         )
@@ -282,7 +274,6 @@ class TestTaskRefreshStateRuntimeR527(unittest.TestCase):
         self.assertEqual(result["completedTaskIds"], ["done-1", "done-2"])
         self.assertFalse(result["hasActiveTasks"])
         self.assertIsNone(result["nextActiveTaskId"])
-        self.assertIsNone(result["activeTaskForControls"])
 
 
 if __name__ == "__main__":

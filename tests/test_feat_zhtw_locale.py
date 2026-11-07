@@ -159,13 +159,6 @@ class TestTranslationQuality(unittest.TestCase):
         v = self.tw["page"]["submitFeedbackBtn"]
         self.assertIn("回饋", v, f"submitFeedbackBtn 应含「回饋」（实际：{v!r}）")
 
-    def test_extend_countdown_traditional(self) -> None:
-        v = self.tw["page"]["extendCountdown"]["limitReached"]
-        # 「達」是 traditional only
-        self.assertIn("達", v, f"limitReached 应含「達」（实际：{v!r}）")
-        # 「任務」不是「任务」
-        self.assertIn("任務", v, f"limitReached 应含「任務」（实际：{v!r}）")
-
 
 # ============================================================
 # D. 前端 normalizeLang

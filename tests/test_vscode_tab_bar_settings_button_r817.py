@@ -247,6 +247,7 @@ def _render_script(*, with_scroller: bool) -> str:
         function hideTabs() {{}}
         function pruneTaskLocalState() {{ return false; }}
         function updateTabCountdowns() {{}}
+        function stopTabCountdownOf() {{}}
         function switchToTask() {{}}
 
         {parts}

@@ -56,6 +56,7 @@ def test_prune_task_local_state_ignores_inherited_cache_keys() -> None:
     script = textwrap.dedent(
         f"""
         const cleared = [];
+        function rememberUnsentText() {{}}
         const timerProto = {{ inheritedDone: 101 }};
         const pendingProto = {{ 'task:inheritedDone': 1 }};
         let tabCountdownTimers = Object.create(timerProto);

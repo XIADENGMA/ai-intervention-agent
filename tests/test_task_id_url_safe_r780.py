@@ -492,7 +492,8 @@ class TestWebFrontendsEncodeTheTaskId:
         total = sum(
             len(_task_url_sites(p.read_text(encoding="utf-8"))) for p in WEB_SOURCES
         )
-        assert total >= 12, "扫描规则失效：应能找到 Web UI 和 webview 里的全部站点"
+        # R978 删掉了两端 +60s / 冻结按钮的 4 处请求
+        assert total >= 11, "扫描规则失效：应能找到 Web UI 和 webview 里的全部站点"
 
     @pytest.mark.parametrize("path", WEB_SOURCES, ids=lambda p: p.name)
     def test_every_task_url_wraps_the_id_in_encode_uri_component(

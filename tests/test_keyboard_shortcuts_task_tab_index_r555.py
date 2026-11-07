@@ -173,22 +173,19 @@ def test_task_tab_shortcuts_preserve_wrap_and_no_active_semantics() -> None:
         KeyboardShortcuts.init();
 
         sandbox.__setTabs(makeTabs(1));
-        const forward = sandbox.__dispatchKeydown({ key: 'Tab' });
+        const forward = sandbox.__dispatchKeydown({ key: ']' });
 
         sandbox.__setTabs(makeTabs(1));
-        const backward = sandbox.__dispatchKeydown({ key: 'Tab', shiftKey: true });
+        const backward = sandbox.__dispatchKeydown({ key: '[' });
 
         sandbox.__setTabs(makeTabs(-1));
-        const noActiveForward = sandbox.__dispatchKeydown({ key: 'Tab' });
+        const noActiveForward = sandbox.__dispatchKeydown({ key: ']' });
 
         sandbox.__setTabs(makeTabs(-1));
-        const noActiveBackward = sandbox.__dispatchKeydown({
-          key: 'Tab',
-          shiftKey: true,
-        });
+        const noActiveBackward = sandbox.__dispatchKeydown({ key: '[' });
 
         sandbox.__setTabs(makeTabs(0, 1));
-        const single = sandbox.__dispatchKeydown({ key: 'Tab' });
+        const single = sandbox.__dispatchKeydown({ key: ']' });
 
         process.stdout.write(JSON.stringify({
           clicks,

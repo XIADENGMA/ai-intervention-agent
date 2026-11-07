@@ -102,6 +102,7 @@ def test_success_false_tasks_payload_preserves_visible_task_drafts() -> None:
         function showNoContent() {{ calls.push('showNoContent'); }}
         function clearAllTabCountdowns() {{ calls.push('clearCountdowns'); }}
         function schedulePersistUiState() {{ calls.push('persist'); }}
+        function rememberUnsentText() {{}}
         function renderTaskTabs() {{ calls.push('renderTabs'); }}
         async function pollConfig() {{
           calls.push('pollConfig');
@@ -209,6 +210,7 @@ def test_empty_successful_tasks_payload_still_clears_task_drafts() -> None:
         function showNoContent() {{ calls.push('showNoContent'); }}
         function clearAllTabCountdowns() {{ calls.push('clearCountdowns'); }}
         function schedulePersistUiState() {{ calls.push('persist'); }}
+        function rememberUnsentText() {{}}
         function renderTaskTabs() {{ calls.push('renderTabs'); }}
         function syncServerLanguage() {{ calls.push('syncLanguage'); }}
         async function pollConfig() {{

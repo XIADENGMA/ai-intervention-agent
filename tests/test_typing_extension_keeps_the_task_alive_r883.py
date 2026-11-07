@@ -332,6 +332,11 @@ class TestNumbersAgree:
         pattern = r"TYPING_HOLD_TRIGGER_S = (\d+)"
         assert _int_from(_web(), pattern) == _int_from(_vscode(), pattern)
 
+    def test_typing_counts_as_recent_for_the_same_time_in_both(self) -> None:
+        # R984: "typed in the last 10s" in docs/architecture.md
+        pattern = r"TYPING_HOLD_IDLE_MS = ([0-9 *]+)"
+        assert _int_from(_web(), pattern) == _int_from(_vscode(), pattern) == 10_000
+
     def test_the_minimum_gap_is_the_same_and_fits_the_route_limit(self) -> None:
         pattern = r"TYPING_EXTEND_MIN_GAP_MS = ([0-9 *]+)"
         gap = _int_from(_web(), pattern)

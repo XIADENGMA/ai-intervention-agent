@@ -47,7 +47,7 @@ npm install
 - `ai-intervention-agent.serverUrl`: server URL (default: `http://localhost:8080`)
 - `ai-intervention-agent.logLevel`: extension log level (default: `info`; view: Output → AI Intervention Agent)
 - `ai-intervention-agent.i18n.pseudoLocale` _(experimental)_: when `true`, swaps the active UI bundle for a pseudo-localised one — useful for spotting hardcoded strings, layout overflow, and Unicode issues without leaving English. Default: `false`.
-- `ai-intervention-agent.webview.retainContextWhenHidden` _(diagnostic)_: keep the sidebar webview alive while it is hidden. Leave it off for normal use; the panel keeps its state with `getState`/`setState`, and a retained webview costs memory. Default: `false`.
+- `ai-intervention-agent.webview.retainContextWhenHidden` _(diagnostic)_: keep the sidebar webview alive while it is hidden. Leave it off for normal use; the panel keeps its text and ticks with `getState`/`setState` and the extension keeps the attached images, and a retained webview costs memory. Default: `false`.
 
 > The **Notifications** section of the panel's **Settings** page holds the master switch (**Enable Notifications**), **macOS Native Notification** (shown only on a macOS host) and Bark; the browser and sound channels are set on the Web UI's settings page, and the system channel with `system_enabled` in `config.toml`. All of them are kept in the server-side `config.toml`, not in `settings.json`.
 

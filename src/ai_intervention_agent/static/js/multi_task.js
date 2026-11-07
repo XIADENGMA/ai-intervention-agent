@@ -573,32 +573,11 @@ function _buildTaskRefreshState(tasks, preferredTaskId) {
     (serverActiveTask && getTaskIdString(serverActiveTask)) ||
     (fallbackOpenTask && getTaskIdString(fallbackOpenTask)) ||
     null;
-  let activeTaskForControls = null;
-  if (nextActiveTaskId) {
-    if (
-      serverActiveTask &&
-      getTaskIdString(serverActiveTask) === nextActiveTaskId
-    ) {
-      activeTaskForControls = serverActiveTask;
-    } else if (
-      preferredOpenTask &&
-      getTaskIdString(preferredOpenTask) === nextActiveTaskId
-    ) {
-      activeTaskForControls = preferredOpenTask;
-    } else if (
-      firstOpenTask &&
-      getTaskIdString(firstOpenTask) === nextActiveTaskId
-    ) {
-      activeTaskForControls = firstOpenTask;
-    }
-  }
-
   return {
     completedTaskIds,
     hasActiveTasks,
     serverActiveTask,
     nextActiveTaskId,
-    activeTaskForControls,
   };
 }
 
@@ -630,6 +609,93 @@ function clearTaskLocalState(taskId) {
   ) {
     delete autoSubmitAttempted[normalizedTaskId];
   }
+}
+
+// R981: text typed for a question that closed before it was sent (it timed out, was answered in
+// another window, the server restarted) is offered back above the answer box until it is restored
+// or dismissed. This page empties the box when it sends an answer, so text still in it when the
+// task on screen closes never went out from here.
+let unsentText = "";
+let unsentTextBarBound = false;
+
+function rememberUnsentText(removedTaskIds, completedTaskIds) {
+  let found = "";
+  let foundOnScreen = false;
+  for (const closedTaskIds of [removedTaskIds, completedTaskIds]) {
+    const count =
+      closedTaskIds && Number.isFinite(closedTaskIds.length)
+        ? closedTaskIds.length
+        : 0;
+    for (let index = 0; index < count; index += 1) {
+      if (!(index in closedTaskIds)) continue;
+      const taskId = normalizeTaskIdValue(closedTaskIds[index]);
+      if (!taskId) continue;
+      const onScreen = taskId === activeTaskId;
+      let typed = taskTextareaContents[taskId];
+      if (onScreen) {
+        const textarea = document.getElementById("feedback-text");
+        if (textarea) typed = textarea.value;
+      }
+      if (typeof typed !== "string" || !typed.trim()) continue;
+      if (!found || (onScreen && !foundOnScreen)) {
+        found = typed;
+        foundOnScreen = onScreen;
+      }
+    }
+  }
+  if (!found) return;
+  unsentText = found;
+  renderUnsentTextBar();
+}
+
+function unsentTextPreview(text) {
+  const characters = Array.from(String(text).replace(/\s+/g, " ").trim());
+  return characters.length > 80
+    ? characters.slice(0, 79).join("") + "…"
+    : characters.join("");
+}
+
+function renderUnsentTextBar() {
+  if (typeof document === "undefined") return;
+  const bar = document.getElementById("unsent-text-bar");
+  if (!bar) return;
+  const preview = document.getElementById("unsent-text-preview");
+  if (preview) preview.textContent = unsentText ? unsentTextPreview(unsentText) : "";
+  bar.hidden = !unsentText;
+}
+
+function restoreUnsentText() {
+  const textarea = document.getElementById("feedback-text");
+  if (!textarea || !unsentText) return;
+  const current = textarea.value || "";
+  textarea.value = current.trim()
+    ? current.replace(/\s+$/, "") + "\n\n" + unsentText
+    : unsentText;
+  unsentText = "";
+  renderUnsentTextBar();
+  textarea.focus();
+  const end = textarea.value.length;
+  if (typeof textarea.setSelectionRange === "function") {
+    textarea.setSelectionRange(end, end);
+  }
+  textarea.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function dismissUnsentText() {
+  unsentText = "";
+  renderUnsentTextBar();
+  const textarea = document.getElementById("feedback-text");
+  if (textarea) textarea.focus();
+}
+
+function bindUnsentTextBar() {
+  if (unsentTextBarBound || typeof document === "undefined") return;
+  const restoreButton = document.getElementById("unsent-text-restore-btn");
+  const dismissButton = document.getElementById("unsent-text-dismiss-btn");
+  if (!restoreButton || !dismissButton) return;
+  restoreButton.addEventListener("click", restoreUnsentText);
+  dismissButton.addEventListener("click", dismissUnsentText);
+  unsentTextBarBound = true;
 }
 
 function getDeepLinkedTaskIdFromUrl() {
@@ -791,329 +857,6 @@ var SSE_STATUS_DISCONNECTED = "disconnected";
 
 // "Disconnected" once the back-off has reached its cap.
 var SSE_STATUS_DISCONNECTED_DELAY_MS = SSE_RECONNECT_MAX_MS;
-
-function _resolveExtendCountdownLabel(state) {
-  var key;
-  var fallback;
-  if (state === "ariaLabel") {
-    key = "page.extendCountdown.ariaLabel";
-    fallback = "Extend countdown by 60 seconds";
-  } else if (state === "title") {
-    key = "page.extendCountdown.title";
-    fallback = "Extend countdown by 60 seconds (max 3 times per task)";
-  } else if (state === "limitReached") {
-    key = "page.extendCountdown.limitReached";
-    fallback = "Extension limit reached";
-  } else if (state === "label") {
-    key = "page.extendCountdown.label";
-    fallback = "+60s";
-  } else {
-    key = "page.extendCountdown.networkError";
-    fallback = "Failed to extend countdown";
-  }
-  var v;
-  if (key === "page.extendCountdown.ariaLabel") {
-    v = _t("page.extendCountdown.ariaLabel");
-  } else if (key === "page.extendCountdown.title") {
-    v = _t("page.extendCountdown.title");
-  } else if (key === "page.extendCountdown.limitReached") {
-    v = _t("page.extendCountdown.limitReached");
-  } else if (key === "page.extendCountdown.label") {
-    v = _t("page.extendCountdown.label");
-  } else {
-    v = _t("page.extendCountdown.networkError");
-  }
-  return typeof v === "string" && v.length > 0 && v !== key ? v : fallback;
-}
-
-function updateCountdownExtendButton(task) {
-  if (typeof document === "undefined") return;
-  var btn = document.getElementById("countdown-extend-btn");
-  if (!btn) return;
-  if (
-    !task ||
-    typeof task.extends_used !== "number" ||
-    typeof task.extends_max !== "number" ||
-    task.status === "completed" ||
-    (task.auto_resubmit_timeout || 0) <= 0
-  ) {
-    btn.classList.add("hidden");
-    btn.disabled = true;
-    return;
-  }
-  btn.classList.remove("hidden");
-  var atLimit = task.extends_used >= task.extends_max;
-  btn.disabled = atLimit;
-  if (atLimit) {
-    btn.setAttribute("title", _resolveExtendCountdownLabel("limitReached"));
-    btn.setAttribute(
-      "aria-label",
-      _resolveExtendCountdownLabel("limitReached"),
-    );
-  } else {
-    btn.setAttribute("title", _resolveExtendCountdownLabel("title"));
-    btn.setAttribute("aria-label", _resolveExtendCountdownLabel("ariaLabel"));
-  }
-}
-
-function handleExtendCountdownClick() {
-  if (typeof document === "undefined" || typeof fetch === "undefined") return;
-  var btn = document.getElementById("countdown-extend-btn");
-  if (!btn || btn.disabled) return;
-  var taskId = window.activeTaskId;
-  if (!taskId) return;
-  btn.disabled = true;
-  try {
-    fetch("/api/tasks/" + encodeURIComponent(taskId) + "/extend", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ seconds: 60 }),
-    })
-      .then(function (resp) {
-        return resp.json().then(function (data) {
-          return { ok: resp.ok, data: data };
-        });
-      })
-      .then(function (res) {
-        if (!res.ok || !res.data || !res.data.success) {
-          var code = (res.data && res.data.code) || "unknown";
-          console.warn("Extend countdown failed:", code);
-          if (typeof window.showInPageMessage === "function") {
-            try {
-              window.showInPageMessage(
-                _resolveExtendCountdownLabel("networkError"),
-                "error",
-              );
-            } catch (_e) {
-
-            }
-          }
-
-          if (res.data && typeof res.data.extends_used === "number") {
-            var task = findTaskById(window.currentTasks || [], taskId);
-            if (task) {
-              task.extends_used = res.data.extends_used;
-              task.extends_max = res.data.extends_max || task.extends_max;
-              updateCountdownExtendButton(task);
-            }
-          } else {
-            btn.disabled = false;
-          }
-          return;
-        }
-
-        var data = res.data;
-        var newRemaining = data.new_remaining_time;
-        var newTimeout = data.new_auto_resubmit_timeout;
-
-        var adjustedNow =
-          Date.now() / 1000 + (window.serverTimeOffset || 0);
-        if (typeof window.taskDeadlines === "object" && window.taskDeadlines) {
-          window.taskDeadlines[taskId] = adjustedNow + newRemaining;
-        }
-
-        if (typeof window.taskCountdowns === "object" && window.taskCountdowns) {
-          var cd = window.taskCountdowns[taskId];
-          if (cd) {
-            cd.remaining = newRemaining;
-            cd.timeout = newTimeout;
-          }
-        }
-
-        var task = findTaskById(window.currentTasks || [], taskId);
-        if (task) {
-          task.extends_used = data.extends_used;
-          task.extends_max = data.extends_max;
-          task.auto_resubmit_timeout = newTimeout;
-          task.remaining_time = newRemaining;
-          updateCountdownExtendButton(task);
-
-          if (typeof updateFreezeCountdownButton === "function") {
-            updateFreezeCountdownButton(task);
-          }
-        }
-
-        if (typeof window.updateCountdownDisplay === "function") {
-          window.updateCountdownDisplay(newRemaining);
-        }
-      })
-      .catch(function (e) {
-        console.warn("Extend countdown network error:", e);
-        btn.disabled = false;
-      });
-  } catch (e) {
-    console.warn("Extend countdown invocation failed:", e);
-    btn.disabled = false;
-  }
-}
-
-if (
-  typeof document !== "undefined" &&
-  !window.__aiiaExtendBtnBound
-) {
-  window.__aiiaExtendBtnBound = true;
-  document.addEventListener("DOMContentLoaded", function () {
-    var btn = document.getElementById("countdown-extend-btn");
-    if (btn) {
-      btn.addEventListener("click", handleExtendCountdownClick);
-    }
-  });
-
-  if (
-    document.readyState === "interactive" ||
-    document.readyState === "complete"
-  ) {
-    var btnNow = document.getElementById("countdown-extend-btn");
-    if (btnNow && !btnNow.__aiiaExtendBound) {
-      btnNow.__aiiaExtendBound = true;
-      btnNow.addEventListener("click", handleExtendCountdownClick);
-    }
-  }
-}
-
-function _resolveFreezeCountdownLabel(state) {
-  var key;
-  var fallback;
-  if (state === "ariaLabel") {
-    key = "page.freezeCountdown.ariaLabel";
-    fallback = "Freeze auto-resubmit countdown (one-time)";
-  } else if (state === "title") {
-    key = "page.freezeCountdown.title";
-    fallback = "Permanently disable auto-resubmit for this task";
-  } else if (state === "label") {
-    key = "page.freezeCountdown.label";
-    fallback = "Freeze";
-  } else if (state === "alreadyFrozen") {
-    key = "page.freezeCountdown.alreadyFrozen";
-    fallback = "Already frozen";
-  } else {
-    key = "page.freezeCountdown.networkError";
-    fallback = "Failed to freeze countdown";
-  }
-  var v;
-  if (key === "page.freezeCountdown.ariaLabel") {
-    v = _t("page.freezeCountdown.ariaLabel");
-  } else if (key === "page.freezeCountdown.title") {
-    v = _t("page.freezeCountdown.title");
-  } else if (key === "page.freezeCountdown.label") {
-    v = _t("page.freezeCountdown.label");
-  } else if (key === "page.freezeCountdown.alreadyFrozen") {
-    v = _t("page.freezeCountdown.alreadyFrozen");
-  } else {
-    v = _t("page.freezeCountdown.networkError");
-  }
-  return typeof v === "string" && v.length > 0 && v !== key ? v : fallback;
-}
-
-function updateFreezeCountdownButton(task) {
-  if (typeof document === "undefined") return;
-  var btn = document.getElementById("countdown-freeze-btn");
-  if (!btn) return;
-  if (
-    !task ||
-    typeof task.auto_resubmit_timeout !== "number" ||
-    task.status === "completed" ||
-    task.auto_resubmit_timeout <= 0
-  ) {
-    btn.classList.add("hidden");
-    btn.disabled = true;
-    return;
-  }
-  btn.classList.remove("hidden");
-  btn.disabled = false;
-  btn.setAttribute("title", _resolveFreezeCountdownLabel("title"));
-  btn.setAttribute("aria-label", _resolveFreezeCountdownLabel("ariaLabel"));
-}
-
-function handleFreezeCountdownClick() {
-  if (typeof document === "undefined" || typeof fetch === "undefined") return;
-  var btn = document.getElementById("countdown-freeze-btn");
-  if (!btn || btn.disabled) return;
-  var taskId = window.activeTaskId;
-  if (!taskId) return;
-  btn.disabled = true;
-  try {
-    fetch("/api/tasks/" + encodeURIComponent(taskId) + "/freeze", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-    })
-      .then(function (resp) {
-        return resp.json().then(function (data) {
-          return { ok: resp.ok, data: data };
-        });
-      })
-      .then(function (res) {
-        if (!res.ok || !res.data || !res.data.success) {
-          var code = (res.data && res.data.code) || "unknown";
-          console.warn("Freeze countdown failed:", code);
-          if (typeof window.showInPageMessage === "function") {
-            try {
-              window.showInPageMessage(
-                code === "already_frozen"
-                  ? _resolveFreezeCountdownLabel("alreadyFrozen")
-                  : _resolveFreezeCountdownLabel("networkError"),
-                "warning",
-              );
-            } catch (_e) {
-
-            }
-          }
-          btn.disabled = false;
-          return;
-        }
-
-        var task = findTaskById(window.currentTasks || [], taskId);
-        if (task) {
-          task.auto_resubmit_timeout = 0;
-          task.remaining_time = 0;
-          updateFreezeCountdownButton(task);
-
-          if (typeof updateCountdownExtendButton === "function") {
-            updateCountdownExtendButton(task);
-          }
-        }
-
-        if (typeof window.taskDeadlines === "object" && window.taskDeadlines) {
-          delete window.taskDeadlines[taskId];
-        }
-
-        _clearTaskCountdown(taskId);
-        if (typeof window.updateCountdownDisplay === "function") {
-          window.updateCountdownDisplay(0);
-        }
-      })
-      .catch(function (e) {
-        console.warn("Freeze countdown network error:", e);
-        btn.disabled = false;
-      });
-  } catch (e) {
-    console.warn("Freeze countdown invocation failed:", e);
-    btn.disabled = false;
-  }
-}
-
-if (
-  typeof document !== "undefined" &&
-  !window.__aiiaFreezeBtnBound
-) {
-  window.__aiiaFreezeBtnBound = true;
-  document.addEventListener("DOMContentLoaded", function () {
-    var btn = document.getElementById("countdown-freeze-btn");
-    if (btn) {
-      btn.addEventListener("click", handleFreezeCountdownClick);
-    }
-  });
-  if (
-    document.readyState === "interactive" ||
-    document.readyState === "complete"
-  ) {
-    var btnFreezeNow = document.getElementById("countdown-freeze-btn");
-    if (btnFreezeNow && !btnFreezeNow.__aiiaFreezeBound) {
-      btnFreezeNow.__aiiaFreezeBound = true;
-      btnFreezeNow.addEventListener("click", handleFreezeCountdownClick);
-    }
-  }
-}
 
 function _resolveSseStatusLabel(state) {
   var key;
@@ -2292,7 +2035,10 @@ function updateTasksList(tasks) {
     }
   }
 
+  const taskRefreshState = _buildTaskRefreshState(tasks, activeTaskId);
+  const completedTaskIds = taskRefreshState.completedTaskIds;
   const removedTasks = taskDiff.removedTaskIds;
+  rememberUnsentText(removedTasks, completedTaskIds);
   if (removedTasks.length > 0) {
     _debugLog(`Detected ${removedTasks.length} removed task(s)`);
     const removedTaskCount = removedTasks.length;
@@ -2303,8 +2049,6 @@ function updateTasksList(tasks) {
     }
   }
 
-  const taskRefreshState = _buildTaskRefreshState(tasks, activeTaskId);
-  const completedTaskIds = taskRefreshState.completedTaskIds;
   const completedTaskCount = completedTaskIds.length;
   for (let index = 0; index < completedTaskCount; index += 1) {
     if (!(index in completedTaskIds)) continue;
@@ -2373,14 +2117,6 @@ function updateTasksList(tasks) {
     }
 
     updateCountdownRingColors(oldActiveTaskId, activeTaskId);
-  }
-
-  if (typeof updateCountdownExtendButton === "function") {
-    var _activeTask = taskRefreshState.activeTaskForControls;
-    updateCountdownExtendButton(_activeTask);
-    if (typeof updateFreezeCountdownButton === "function") {
-      updateFreezeCountdownButton(_activeTask);
-    }
   }
 
   const contentContainer = document.getElementById("content-container");
@@ -3487,18 +3223,6 @@ function maybeAutoExtendCountdownForTyping(taskId, remaining) {
         if (res.data && res.data.code === "extends_limit_reached") {
           window.__aiiaTypingAutoExtendBlocked[taskId] = true;
         }
-
-        if (res.data && typeof res.data.extends_used === "number") {
-          var failedTask = findTaskById(window.currentTasks || [], taskId);
-          if (failedTask) {
-            failedTask.extends_used = res.data.extends_used;
-            failedTask.extends_max =
-              res.data.extends_max || failedTask.extends_max;
-            if (typeof updateCountdownExtendButton === "function") {
-              updateCountdownExtendButton(failedTask);
-            }
-          }
-        }
         _debugLog(
           "Typing auto-extend rejected for " +
             taskId +
@@ -3521,13 +3245,8 @@ function maybeAutoExtendCountdownForTyping(taskId, remaining) {
       }
       var okTask = findTaskById(window.currentTasks || [], taskId);
       if (okTask) {
-        okTask.extends_used = data.extends_used;
-        okTask.extends_max = data.extends_max;
         okTask.auto_resubmit_timeout = newTimeout;
         okTask.remaining_time = newRemaining;
-        if (typeof updateCountdownExtendButton === "function") {
-          updateCountdownExtendButton(okTask);
-        }
       }
       _debugLog(
         "Typing auto-extend applied for " +
@@ -4079,6 +3798,8 @@ async function initMultiTaskSupport() {
   startTasksPolling();
 
   startTasksHealthCheck();
+
+  bindUnsentTextBar();
 
   const autosaveBindings = setupRealtimeAutosaveListeners();
   if (autosaveBindings.textarea) {

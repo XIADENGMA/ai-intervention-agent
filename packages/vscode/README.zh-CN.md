@@ -46,7 +46,7 @@ npm install
 - `ai-intervention-agent.serverUrl`：服务端地址（默认 `http://localhost:8080`）
 - `ai-intervention-agent.logLevel`：日志级别（默认 `info`；查看位置：Output → AI Intervention Agent）
 - `ai-intervention-agent.i18n.pseudoLocale` _（实验性）_：开启后用 pseudo-localised 文案替换当前 UI 语言包；用于在不切英文环境的前提下排查硬编码字符串、布局溢出与 Unicode 渲染问题。默认 `false`。
-- `ai-intervention-agent.webview.retainContextWhenHidden` _（诊断用）_：侧边栏 webview 隐藏时也保留。日常使用保持关闭：面板用 `getState`/`setState` 保存界面状态，保留 webview 会多占内存。默认 `false`。
+- `ai-intervention-agent.webview.retainContextWhenHidden` _（诊断用）_：侧边栏 webview 隐藏时也保留。日常使用保持关闭：面板用 `getState`/`setState` 保存文字和勾选，附加的图片由扩展保存，保留 webview 会多占内存。默认 `false`。
 
 > 面板 **设置** 页的 **通知** 部分有总开关（**启用通知**）、**macOS 原生通知**（只在 macOS 宿主上显示）和 Bark；浏览器和声音通知在 Web UI 的设置页里设置，系统通知用 `config.toml` 里的 `system_enabled`。它们都保存在服务端 `config.toml`，不放在 VS Code 的 `settings.json` 里。
 

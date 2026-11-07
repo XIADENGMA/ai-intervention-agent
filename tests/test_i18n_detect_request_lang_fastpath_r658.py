@@ -11,13 +11,16 @@ from flask import Flask
 from ai_intervention_agent import i18n
 
 
-def test_detect_request_lang_uses_module_request_proxy_and_partition() -> None:
+def test_detect_request_lang_uses_module_request_proxy_and_one_pass() -> None:
     source = inspect.getsource(i18n.detect_request_lang)
 
     assert "from flask import request" not in source
     assert "_flask_request" in inspect.getsource(i18n)
-    assert '.partition(",")[0].partition(";")[0].strip()' in source
-    assert ".split(" not in source
+    # R987: the whole list is read (q values) in one pass over its entries.
+    assert "_preferred_request_lang(accept)" in source
+    helper = inspect.getsource(i18n._preferred_request_lang)
+    assert helper.count(".split(") == 1
+    assert "import " not in helper
 
 
 def test_accept_language_request_header_still_wins_over_config() -> None:
@@ -34,14 +37,15 @@ def test_accept_language_request_header_still_wins_over_config() -> None:
             assert i18n.detect_request_lang() == "zh-TW"
 
 
-def test_accept_language_secondary_values_keep_existing_primary_semantics() -> None:
+def test_a_supported_language_later_in_the_list_is_used() -> None:
+    # R987 (decision 18A): the first entry was all that counted, so this was "en".
     app = Flask(__name__)
 
     with app.test_request_context(
         "/",
         headers={"Accept-Language": "fr-FR,zh-CN;q=0.9"},
     ):
-        assert i18n.detect_request_lang() == "en"
+        assert i18n.detect_request_lang() == "zh-CN"
 
 
 def test_outside_request_context_still_falls_back_to_config_language() -> None:

@@ -19,6 +19,11 @@
     "codePastePlaceholder": "在此貼上程式碼…",
     "codePasteHint": "由於瀏覽器安全限制無法自動讀取剪貼簿，請在下方貼上程式碼（iOS 可長按 → 貼上），然後點擊「插入」。",
     "feedbackPlaceholder": "請輸入回饋內容…",
+    "unsentText": {
+      "message": "已關閉的問題裡有未送出的文字：",
+      "restore": "恢復",
+      "dismiss": "忽略"
+    },
     "feedbackTextareaAriaLabel": "回饋內容",
     "codePasteTextareaAriaLabel": "貼上要插入的程式碼",
     "themeToggle": "切換主題",
@@ -44,20 +49,6 @@
       "connected": "已連線 — 即時更新中",
       "reconnecting": "正在重新連線…",
       "disconnected": "已中斷 — 正在自動重試"
-    },
-    "extendCountdown": {
-      "label": "+60秒",
-      "title": "延長倒數計時 60 秒（每個任務最多 3 次）",
-      "ariaLabel": "延長倒數計時 60 秒",
-      "limitReached": "本任務延長次數已達上限",
-      "networkError": "延長倒數計時失敗 — 請重試"
-    },
-    "freezeCountdown": {
-      "label": "凍結",
-      "title": "永久停用本任務的自動重新調用（僅本次任務）",
-      "ariaLabel": "凍結自動重新調用倒數計時（一次性）",
-      "alreadyFrozen": "任務已被凍結",
-      "networkError": "凍結倒數計時失敗 — 請重試"
     },
     "iosA2hs": {
       "title": "安裝到 iOS 主畫面",
@@ -312,7 +303,7 @@
     "submitEnter": "提交回饋（Enter 模式啟用時）",
     "newline": "插入換行（Enter 模式啟用時）",
     "notifyTitle": "快捷鍵",
-    "notifyBody": "{{mod}}+Enter 提交 · {{mod}}+, 設定 · {{mod}}+/ 幫助 · T 主題 · Tab/Shift+Tab 任務 · Esc 關閉（完整表格在瀏覽器 DevTools 控制台）"
+    "notifyBody": "{{mod}}+Enter 提交 · {{mod}}+, 設定 · {{mod}}+/ 幫助 · T 主題 · [ / ] 任務 · Esc 關閉（完整表格在瀏覽器 DevTools 控制台）"
   },
   "aiia": {
     "state": {

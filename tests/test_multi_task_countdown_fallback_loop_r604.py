@@ -173,11 +173,8 @@ def test_countdown_fallback_scan_preserves_branches_without_instance_foreach() -
             hasActiveTasks: true,
             serverActiveTask: null,
             nextActiveTaskId: null,
-            activeTaskForControls: null,
           };
         };
-        updateCountdownExtendButton = function stubExtendButton() {};
-        updateFreezeCountdownButton = function stubFreezeButton() {};
         renderTaskTabs = function stubRenderTaskTabs() {};
         tryApplyDeepLinkedTask = function stubTryApplyDeepLinkedTask() {
           return false;

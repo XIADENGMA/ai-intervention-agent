@@ -14,6 +14,11 @@
     "codePastePlaceholder": "在此粘贴代码…",
     "codePasteHint": "由于浏览器安全限制无法自动读取剪贴板，请在下方粘贴代码（iOS 可长按 → 粘贴），然后点击「插入」。",
     "feedbackPlaceholder": "请输入反馈内容…",
+    "unsentText": {
+      "message": "已关闭的问题里有未发送的文字：",
+      "restore": "恢复",
+      "dismiss": "忽略"
+    },
     "feedbackTextareaAriaLabel": "反馈内容",
     "codePasteTextareaAriaLabel": "粘贴要插入的代码",
     "themeToggle": "切换主题",
@@ -39,20 +44,6 @@
       "connected": "已连接 — 实时更新中",
       "reconnecting": "正在重连…",
       "disconnected": "已断开 — 正在自动重试"
-    },
-    "extendCountdown": {
-      "label": "+60秒",
-      "title": "延长倒计时 60 秒（每个任务最多 3 次）",
-      "ariaLabel": "延长倒计时 60 秒",
-      "limitReached": "本任务延长次数已达上限",
-      "networkError": "延长倒计时失败 — 请重试"
-    },
-    "freezeCountdown": {
-      "label": "冻结",
-      "title": "永久禁用本任务的自动重调（仅本次任务）",
-      "ariaLabel": "冻结自动重调倒计时（一次性）",
-      "alreadyFrozen": "任务已被冻结",
-      "networkError": "冻结倒计时失败 — 请重试"
     },
     "iosA2hs": {
       "title": "安装到 iOS 桌面",
@@ -307,7 +298,7 @@
     "submitEnter": "提交反馈（Enter 模式启用时）",
     "newline": "插入换行（Enter 模式启用时）",
     "notifyTitle": "快捷键",
-    "notifyBody": "{{mod}}+Enter 提交 · {{mod}}+, 设置 · {{mod}}+/ 帮助 · T 主题 · Tab/Shift+Tab 任务 · Esc 关闭（完整表格在浏览器 DevTools 控制台）"
+    "notifyBody": "{{mod}}+Enter 提交 · {{mod}}+, 设置 · {{mod}}+/ 帮助 · T 主题 · [ / ] 任务 · Esc 关闭（完整表格在浏览器 DevTools 控制台）"
   },
   "aiia": {
     "state": {

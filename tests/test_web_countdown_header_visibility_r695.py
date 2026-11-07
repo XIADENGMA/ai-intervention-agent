@@ -12,7 +12,9 @@
    两者叠加导致下一个 1Hz tick 触发 ``autoSubmitTask``——点击冻结的任务在
    约 1-2 秒内被自动提交，与冻结语义完全相反。
 
-本文件锁定修复后的源码形态，防止未来重构倒退。
+本文件锁定修复后的源码形态，防止未来重构倒退。R978（用户决定 2）删掉了冻结按钮
+和它的点击处理；通过 API 冻结的任务仍由下面的启动守卫和热更新兜底分支保证页面不再
+为它计时、不自动提交。
 """
 
 from __future__ import annotations
@@ -78,25 +80,6 @@ class TestHeaderChipOutsideTaskIdContainer(unittest.TestCase):
             tid_idx,
             "chip 必须排在 .task-id-container 之前（并列，不得嵌套其中）",
         )
-
-
-class TestFreezeClearsCountdownEntry(unittest.TestCase):
-    """冻结成功路径必须整体注销 countdown 条目。"""
-
-    def setUp(self) -> None:
-        self.js = JS_PATH.read_text(encoding="utf-8")
-
-    def test_freeze_success_calls_clear_task_countdown(self) -> None:
-        idx = self.js.find("function handleFreezeCountdownClick()")
-        self.assertGreater(idx, 0)
-        body = self.js[idx : idx + 4000]
-        self.assertIn("_clearTaskCountdown(taskId)", body)
-
-    def test_freeze_success_no_zeroed_entry_left(self) -> None:
-        """不允许回退到「只置 0 保留条目」的旧写法。"""
-        idx = self.js.find("function handleFreezeCountdownClick()")
-        body = self.js[idx : idx + 4000]
-        self.assertNotIn("cd.remaining = 0", body)
 
 
 class TestStartCountdownGuardsDisabledTimeout(unittest.TestCase):

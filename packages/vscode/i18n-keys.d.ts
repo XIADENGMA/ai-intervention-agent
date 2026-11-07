@@ -114,16 +114,6 @@ export type I18nKey =
   | "ui.copy.failed"
   | "ui.copy.label"
   | "ui.copy.success"
-  | "ui.countdown.extendAriaLabel"
-  | "ui.countdown.extendFailed"
-  | "ui.countdown.extendLabel"
-  | "ui.countdown.extendLimitReached"
-  | "ui.countdown.extendTitle"
-  | "ui.countdown.freezeAlreadyFrozen"
-  | "ui.countdown.freezeAriaLabel"
-  | "ui.countdown.freezeFailed"
-  | "ui.countdown.freezeLabel"
-  | "ui.countdown.freezeTitle"
   | "ui.countdown.remaining"
   | "ui.form.insertCode"
   | "ui.form.optionsLabel"
@@ -180,6 +170,9 @@ export type I18nKey =
   | "ui.task.switchedTo"
   | "ui.toast.configFallback"
   | "ui.toast.configFallbackReason"
+  | "ui.unsentText.dismiss"
+  | "ui.unsentText.message"
+  | "ui.unsentText.restore"
 
 export const I18N_KEYS: readonly I18nKey[] = [
   "aiia.slash.kindCommand",
@@ -293,16 +286,6 @@ export const I18N_KEYS: readonly I18nKey[] = [
   "ui.copy.failed",
   "ui.copy.label",
   "ui.copy.success",
-  "ui.countdown.extendAriaLabel",
-  "ui.countdown.extendFailed",
-  "ui.countdown.extendLabel",
-  "ui.countdown.extendLimitReached",
-  "ui.countdown.extendTitle",
-  "ui.countdown.freezeAlreadyFrozen",
-  "ui.countdown.freezeAriaLabel",
-  "ui.countdown.freezeFailed",
-  "ui.countdown.freezeLabel",
-  "ui.countdown.freezeTitle",
   "ui.countdown.remaining",
   "ui.form.insertCode",
   "ui.form.optionsLabel",
@@ -359,4 +342,7 @@ export const I18N_KEYS: readonly I18nKey[] = [
   "ui.task.switchedTo",
   "ui.toast.configFallback",
   "ui.toast.configFallbackReason",
+  "ui.unsentText.dismiss",
+  "ui.unsentText.message",
+  "ui.unsentText.restore",
 ] as const
