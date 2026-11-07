@@ -16,6 +16,7 @@ from ai_intervention_agent.web_ui_routes._request_body import (
     fields_that_are_not_text,
     invalid_value_response,
     loads_bounded,
+    normalize_line_breaks,
     require_json_object,
 )
 from ai_intervention_agent.web_ui_routes._task_answer import (
@@ -154,7 +155,7 @@ class FeedbackRoutesMixin:
               - in: formData
                 name: feedback_text
                 type: string
-                description: 反馈文本
+                description: 反馈文本（换行统一存成 LF，首尾空白被修剪）
               - in: formData
                 name: selected_options
                 type: string
@@ -273,9 +274,12 @@ class FeedbackRoutesMixin:
             logger.debug(f"request.files keys: {list(request.files.keys())}")
             logger.debug(f"request.form keys: {list(request.form.keys())}")
 
+            # R1020：三种读法都先把换行统一成 \n 再修剪（浏览器发的是 \r\n）。
             if request.files:
                 requested_task_id = request.form.get("task_id", "").strip()
-                feedback_text = request.form.get("feedback_text", "").strip()
+                feedback_text = normalize_line_breaks(
+                    request.form.get("feedback_text", "")
+                ).strip()
                 selected_options_str = request.form.get("selected_options", "[]")
                 selected_options = _selected_options_from_form(selected_options_str)
 
@@ -294,7 +298,9 @@ class FeedbackRoutesMixin:
                 if not request_holds_an_answer():
                     return no_answer_response()
                 requested_task_id = request.form.get("task_id", "").strip()
-                feedback_text = request.form.get("feedback_text", "").strip()
+                feedback_text = normalize_line_breaks(
+                    request.form.get("feedback_text", "")
+                ).strip()
                 selected_options_str = request.form.get("selected_options", "[]")
                 selected_options = _selected_options_from_form(selected_options_str)
 
@@ -327,7 +333,7 @@ class FeedbackRoutesMixin:
                 text_value = data.get("feedback_text")
                 if text_value is None:
                     text_value = data.get("user_input")
-                feedback_text = (text_value or "").strip()
+                feedback_text = normalize_line_breaks(text_value or "").strip()
                 selected_options = _sanitize_selected_options(
                     data.get("selected_options")
                 )

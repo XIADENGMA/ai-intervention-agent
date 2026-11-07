@@ -6103,8 +6103,11 @@
       let currentHeight = height
 
       const canvas = document.createElement('canvas')
+      // R1016: a canvas without alpha starts out black, so every transparent pixel drawn on it
+      // turns black. PNG and WebP can both be transparent, and a WebP is exported as a WebP,
+      // which can carry it; JPEG and BMP cannot.
       const ctx = canvas.getContext('2d', {
-        alpha: file.type === 'image/png',
+        alpha: file.type === 'image/png' || file.type === 'image/webp',
         willReadFrequently: false
       })
       if (!ctx) {

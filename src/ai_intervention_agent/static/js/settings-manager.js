@@ -378,11 +378,25 @@ class SettingsManager {
 
     const langSelect = document.getElementById("language-select");
     if (langSelect) {
-      const currentLang = window.AIIA_I18N
-        ? window.AIIA_I18N.getLang()
-        : "auto";
-      const cfgLang = window.AIIA_CONFIG_LANG || "auto";
-      langSelect.value = cfgLang !== "auto" ? cfgLang : currentLang || "auto";
+      // R1018: the box shows the preference that is saved, ``auto`` included (it used to show the
+      // language ``auto`` had resolved to, so "auto-detect" could never be seen as the setting, and
+      // choosing the language it showed fired no ``change``).  ``AIIA_CONFIG_LANG`` is what the
+      // template wrote at load, and ``_handleLanguageSelectChange`` keeps it current, so the panel
+      // opened again after a switch shows the switch.  A saved value that the box does not offer (a
+      // hand-edited config file; a real <select> would show nothing for it) gives way to the
+      // language the page shows, and to ``auto`` when that is not offered either.
+      const saved = window.AIIA_CONFIG_LANG || "auto";
+      const offered = langSelect.options
+        ? Array.from(langSelect.options, (option) => option.value)
+        : [];
+      if (offered.length === 0 || offered.includes(saved)) {
+        langSelect.value = saved;
+      } else {
+        const currentLang = window.AIIA_I18N
+          ? window.AIIA_I18N.getLang()
+          : "auto";
+        langSelect.value = offered.includes(currentLang) ? currentLang : "auto";
+      }
     }
 
     this._setElementPropertyById(
@@ -1447,6 +1461,10 @@ class SettingsManager {
       }
 
       if (changeEpoch !== this._languageChangeEpoch) return;
+      // R1018: from here on this page holds the new preference (the box shows it when the panel is
+      // opened again).  Only a selection that is still the newest gets here, so one that a newer
+      // selection has overtaken can never become the preference.
+      window.AIIA_CONFIG_LANG = newLang;
       this._queueLanguagePreferenceSave(newLang);
     } catch (e) {
       if (changeEpoch === this._languageChangeEpoch) {

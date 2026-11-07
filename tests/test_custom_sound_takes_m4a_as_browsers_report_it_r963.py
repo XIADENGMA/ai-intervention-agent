@@ -11,7 +11,8 @@ wav、ogg、m4a 或 flac”。``saveCustomSoundFromFile`` 只按 ``file.type`` �
 
 现在白名单补上了这些类型，扩展名在支持的格式里也算数；真正的检查仍是后面的解码
 （解码不了就报 ``decode_failed``）。这个模块在 Node 里运行真实的 ``notification-manager.js``，
-只替换 FileReader、fetch、localStorage 和音频解码。
+只替换 FileReader、localStorage 和音频解码（``atob`` 用 Node 自带的；R1022 起页面直接从
+data URI 里取字节，不再 ``fetch``，因为页面的 CSP 不许 ``fetch`` 一个 ``data:`` 地址）。
 """
 
 from __future__ import annotations
@@ -62,7 +63,7 @@ def _save_all(files: list[dict[str, Any]]) -> list[Any]:
               this.onload();
             }};
           }},
-          fetch: async () => ({{ arrayBuffer: async () => new ArrayBuffer(4) }}),
+          atob: globalThis.atob,
           setInterval() {{ return 1; }},
           clearInterval() {{}},
           setTimeout(fn) {{ fn(); return 1; }},

@@ -41,6 +41,7 @@
     "versionLinkTitle": "Open AI Intervention Agent on GitHub",
     "sseStatus": {
       "label": "Live",
+      "labelDisconnected": "Offline",
       "connected": "Connected — live updates active",
       "reconnecting": "Reconnecting…",
       "disconnected": "Disconnected — retrying automatically"
@@ -232,6 +233,7 @@
     "copied": "Copied",
     "copyFailed": "Copy failed",
     "batchComplete": "Processed: {{successful}}/{{total}} files successful",
+    "batchFailed": "None of the {{total}} files could be added: {{reasons}}",
     "fileProcessSuccess": "Processed {{filename}}",
     "fileProcessFailed": "Failed to process {{filename}}: {{reason}}",
     "notifFallbackPermDenied": "Notification permission denied; using in-page hint instead. Enable system notifications in your browser settings to receive desktop alerts.",

@@ -24,6 +24,7 @@ from ai_intervention_agent.task_constants import PLACEHOLDER_MAX_LENGTH
 from ai_intervention_agent.task_queue_singleton import get_task_queue
 from ai_intervention_agent.web_ui_routes._request_body import (
     loads_bounded,
+    normalize_line_breaks,
     optional_json_object,
 )
 from ai_intervention_agent.web_ui_routes._task_answer import (
@@ -2493,7 +2494,7 @@ class TaskRoutesMixin:
               - name: feedback_text
                 in: formData
                 type: string
-                description: 用户反馈文本
+                description: 用户反馈文本（换行统一存成 LF，不修剪首尾空白）
               - name: selected_options
                 in: formData
                 type: string
@@ -2593,7 +2594,10 @@ class TaskRoutesMixin:
                 if not request_holds_an_answer():
                     return no_answer_response(task_id)
 
-                feedback_text = request.form.get("feedback_text", "")
+                # R1020：浏览器把表单文本里的每个换行编码成 \r\n，agent 不该读到回车符。
+                feedback_text = normalize_line_breaks(
+                    request.form.get("feedback_text", "")
+                )
                 selected_options_raw = request.form.get("selected_options", "[]")
                 try:
                     selected_options = loads_bounded(selected_options_raw)

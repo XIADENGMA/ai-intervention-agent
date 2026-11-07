@@ -54,6 +54,25 @@ function customSoundExtension(name) {
   return dot > 0 ? text.slice(dot + 1).toLowerCase() : ''
 }
 
+// R1022: the bytes of a ``data:`` URI, read here and not fetched.  A ``fetch`` is a connection, and
+// the page's Content-Security-Policy says ``connect-src 'self'``, so the browser refused it: the
+// trial decode of an upload and the reload of the kept sound both ended in "could not decode", for
+// every file.  Only the base64 form is taken: it is the only one ``readAsDataURL`` writes, and
+// everything else (or text that is not valid base64: ``atob`` throws) is not a sound.
+function customSoundBytes(dataUri) {
+  const text = String(dataUri)
+  const comma = text.indexOf(',')
+  if (!text.startsWith('data:') || comma < 0 || !/;base64$/i.test(text.slice(5, comma))) {
+    throw new Error('not a base64 data URI')
+  }
+  const binary = atob(text.slice(comma + 1))
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i)
+  }
+  return bytes.buffer
+}
+
 class NotificationManager {
   constructor() {
     this.isSupported = 'Notification' in window
@@ -375,9 +394,7 @@ class NotificationManager {
       return false
     }
     try {
-      const response = await fetch(obj.dataUri)
-      const arrayBuffer = await response.arrayBuffer()
-      const audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer)
+      const audioBuffer = await this.audioContext.decodeAudioData(customSoundBytes(obj.dataUri))
       this.audioBuffers.set('custom', audioBuffer)
       console.debug(`Custom sound loaded: ${obj.name || '(unnamed)'}`)
       return true
@@ -426,9 +443,7 @@ class NotificationManager {
     if (this.audioContext) {
       let preflightBuffer = null
       try {
-        const r = await fetch(dataUri)
-        const ab = await r.arrayBuffer()
-        preflightBuffer = await this.audioContext.decodeAudioData(ab)
+        preflightBuffer = await this.audioContext.decodeAudioData(customSoundBytes(dataUri))
       } catch (e) {
         return { success: false, error: 'decode_failed', detail: String(e && e.message ? e.message : e) }
       }
@@ -962,7 +977,11 @@ class NotificationManager {
     }
 
     try {
-      await this.playSound('default')
+      // R1022: no sound by name, like every other notification: the custom sound when one was
+      // uploaded, the built-in one otherwise.  This used to say ``'default'`` and so the sound
+      // that Settings calls "Custom sound active" stayed silent for the one notification people
+      // wait for.  Asking for ``'default'`` by name still means the built-in sound.
+      await this.playSound()
     } catch (e) {
 
     }

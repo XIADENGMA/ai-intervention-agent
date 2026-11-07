@@ -322,8 +322,11 @@ async function compressImage(file) {
   const isLargeFile = file.size > 5 * 1024 * 1024;
 
   const canvas = document.createElement("canvas");
+  // R1016: a canvas without alpha starts out black, so every transparent pixel drawn on it turns
+  // black. PNG and WebP can both be transparent, and a WebP is exported as a WebP, which can carry
+  // it; JPEG and BMP cannot.
   const ctx = canvas.getContext("2d", {
-    alpha: file.type === "image/png",
+    alpha: file.type === "image/png" || file.type === "image/webp",
     willReadFrequently: false,
   });
   if (!ctx) {
@@ -529,13 +532,33 @@ async function compressImage(file) {
   });
 }
 
-let _lastImageFailureReason = "";
+// R1019: why a file was not added, kept by file. Every refusal is shown for an instant and then the
+// summary of the upload replaces it; the summary (of one file since R736, of a batch since R1019)
+// repeats the reasons from here. Keyed by the file, not "the last one reported": uploads can
+// overlap, and a reason must stay with the file it was for.
+const _failureReasonByFile = new WeakMap();
 
-// R950: ``reason`` is what the one-file summary repeats ("处理 x 失败：{reason}") when the message
-// shown already wraps it ("图片处理失败: {reason}"), so that "failed" is not said twice.
-function _reportImageFailure(message, reason) {
-  _lastImageFailureReason = reason || message;
+// R950: ``reason`` is what the summary repeats ("处理 x 失败：{reason}") when the message shown
+// already wraps it ("图片处理失败: {reason}"), so that "failed" is not said twice.
+function _reportImageFailure(file, message, reason) {
+  if (file !== null && typeof file === "object") {
+    _failureReasonByFile.set(file, reason || message);
+  }
   showStatus(message, "error");
+}
+
+// R1019: why none of the files of a batch was added: the distinct reasons in the order of the
+// files, at most three (each can be a sentence), so that the message stays a message.
+const MAX_BATCH_FAILURE_REASONS = 3;
+
+function _batchFailureReasons(files) {
+  const reasons = [];
+  for (let index = 0; index < files.length; index += 1) {
+    const reason = _failureReasonByFile.get(files[index]);
+    if (reason && !reasons.includes(reason)) reasons.push(reason);
+  }
+  const shown = reasons.slice(0, MAX_BATCH_FAILURE_REASONS).join("; ");
+  return reasons.length > MAX_BATCH_FAILURE_REASONS ? `${shown}; …` : shown;
 }
 
 // R945: a task switch during the compression parks the composer (saveComposerState keeps copies of
@@ -644,27 +667,32 @@ function dropImageCopies(imageId) {
 }
 
 async function addImageToList(file) {
-  _lastImageFailureReason = "";
+  // The reason of an earlier try with this very object (a file picked again) is stale.
+  _failureReasonByFile.delete(file);
 
   if (selectedImages.length >= MAX_IMAGE_COUNT) {
-    _reportImageFailure(t("status.maxImages", { count: MAX_IMAGE_COUNT }));
+    _reportImageFailure(file, t("status.maxImages", { count: MAX_IMAGE_COUNT }));
     return false;
   }
 
   const errors = validateImageFile(file);
   if (errors.length > 0) {
-    _reportImageFailure(errors.join("; "));
+    _reportImageFailure(file, errors.join("; "));
     return false;
   }
 
+  // R1021: a file picked again is the same file when it has the size the file had when it was picked.
+  // ``size`` of an item becomes the size of the shrunk picture once that is ready, so comparing it
+  // let a shrunk picture in a second time (and refused a different file of that size).
   const isDuplicate = selectedImages.some(
     (img) =>
       img.name === file.name &&
-      img.size === file.size &&
+      (img.originalSize !== undefined ? img.originalSize : img.size) ===
+        file.size &&
       img.lastModified === file.lastModified,
   );
   if (isDuplicate) {
-    _reportImageFailure(t("status.imageDuplicate"));
+    _reportImageFailure(file, t("status.imageDuplicate"));
     return false;
   }
 
@@ -679,6 +707,8 @@ async function addImageToList(file) {
       file: file,
       name: file.name,
       size: file.size,
+      // R1021: ``size`` is replaced by the size of the shrunk picture; this stays what was picked.
+      originalSize: file.size,
       base64: null,
       timestamp: timestamp,
       lastModified: file.lastModified,
@@ -687,6 +717,10 @@ async function addImageToList(file) {
     selectedImages.push(imageItem);
     renderImagePreview(imageItem, true);
     updateImageCounter();
+    // R1019: the placeholder with the spinner is in the strip, and the strip is shown now, not when
+    // the whole batch is done: shrinking a large photo takes a second or more, ten of them several
+    // seconds, and until then a picked file looked as if nothing had happened.
+    updateImagePreviewVisibility();
 
     // R947: kept on the item (and on the copies a task switch makes of it) so that an answer can
     // wait for it (waitForImageProcessing).
@@ -720,6 +754,7 @@ async function addImageToList(file) {
     if (!isImageItemActive(imageItem)) {
       if (dropImageCopies(imageId)) {
         _reportImageFailure(
+          file,
           t("status.imageError", { reason: error.message }),
           error.message,
         );
@@ -729,6 +764,7 @@ async function addImageToList(file) {
 
     console.error("Image processing failed:", error);
     _reportImageFailure(
+      file,
       t("status.imageError", { reason: error.message }),
       error.message,
     );
@@ -994,23 +1030,29 @@ async function handleFileUpload(pickedFiles) {
   updateImagePreviewVisibility();
 
   if (fileCount > 1) {
-    showStatus(
-      t("status.batchComplete", { successful, total: fileCount }),
-      successful > 0 ? "success" : "error",
-    );
+    // R1019: a batch of which nothing was added says why (the count alone said "0/5" and the
+    // reasons shown one by one were gone); a batch with files added, or one that was only
+    // cancelled (nothing to say), keeps the count.
+    const reasons = successful === 0 ? _batchFailureReasons(files) : "";
+    if (reasons) {
+      showStatus(
+        t("status.batchFailed", { total: fileCount, reasons }),
+        "error",
+      );
+    } else {
+      showStatus(
+        t("status.batchComplete", { successful, total: fileCount }),
+        successful > 0 ? "success" : "error",
+      );
+    }
   } else if (fileCount === 1) {
     const file = files[0];
     const filename = file && file.name ? file.name : "";
+    const reason = _failureReasonByFile.get(file);
     if (successful > 0) {
       showStatus(t("status.fileProcessSuccess", { filename }), "success");
-    } else if (_lastImageFailureReason) {
-      showStatus(
-        t("status.fileProcessFailed", {
-          filename,
-          reason: _lastImageFailureReason,
-        }),
-        "error",
-      );
+    } else if (reason) {
+      showStatus(t("status.fileProcessFailed", { filename, reason }), "error");
     }
   }
 }

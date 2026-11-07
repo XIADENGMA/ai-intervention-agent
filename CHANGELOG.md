@@ -1307,6 +1307,229 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   the loopback ports, and failed the tests that were running at the same time. The tests that end
   in a failed start now stub that wait, and the one named for a failing cleanup now makes the
   cleanup fail (it never had).
+- A transparent WebP is still transparent after the page and the VS Code panel have compressed it
+  (R1016). Both draw an image on a canvas before they export it, and created that canvas with an
+  alpha channel for PNG only. A canvas without one starts out black, so every transparent pixel
+  drawn on it became black: a WebP sticker, or a screenshot with its background cut out, reached
+  the agent as a picture on a black background, although a WebP is exported as a WebP and can carry
+  the transparency (a PNG always kept it). Measured in Chromium through the real upload of the
+  page, with an 800 x 600 WebP whose corners are transparent: the corner pixel of what the page
+  keeps for the answer was `[0,0,0,255]` before and is `[0,0,0,0]` now (the same for the panel's
+  `compressImageToDataURL`), and the image the server stores for the answer is an RGBA WebP with
+  those corners transparent. JPEG and BMP cannot carry transparency and keep their opaque canvas.
+  A WebP without any transparent pixel comes out at exactly the same size as before (21,372
+  bytes for the one measured). A new module of 8 tests (the page and the panel each: a WebP asks
+  for an alpha channel, and three controls for PNG, JPEG and BMP): the two WebP tests fail on the
+  old code; 10 one-point mutants are all caught.
+- A task whose countdown is switched off no longer has a countdown ring on its tab (R1017). A task
+  made with `auto_resubmit_timeout: 0` has no countdown: the server never auto-resubmits it, and
+  the page starts none for it (`loadTaskDetails`, the added-task path and the list pass all read a
+  timeout that is a number and not positive as off). `createTaskTab` did not read it: every tab of
+  a task that was not completed got a ring, so with the countdown off each tab showed a small ring
+  with a `0` in the middle and, when hovered, the tooltip "0 秒后自动重调" ("0 seconds until
+  auto-resubmit"), a promise of a resubmit that never comes (seen on the real page in Chromium: a
+  21 x 21 px ring reading 0 on every tab of a task made with `auto_resubmit_timeout: 0`; with the
+  change, the same page shows no ring on those tabs, and the tab of a task with a 120 second
+  countdown keeps its ring, reading 110 a few seconds in). The tooltip of such a ring was also the
+  one string that a pseudo-locale sweep of the page still found in the old language after a
+  language switch, because a ring that never ticks is never rewritten (a running ring writes its
+  tooltip every second). The VS Code panel has always drawn its tab countdown only for a positive
+  timeout; the page now does the same, so a tab has a ring exactly when a countdown runs for it.
+  A new module of 15 tests (the real `createTaskTab` in a node vm): 6 fail on the old code, the
+  other 9 are controls (a running countdown, a task in the background, one that has run out and
+  still reads 0, a one-second countdown, a missing and a `null` timeout, a ring that reads a
+  countdown already running, a completed task, and the panel's own rule); 11 one-point mutants are
+  all caught.
+- The language box in the settings panel shows the language preference that is saved (R1018).
+  `updateUI()` runs every time the panel is opened, and it set the box from `window.AIIA_CONFIG_LANG`,
+  the value the template wrote into the page when it was loaded, and for `auto` it put the language
+  the page had resolved to. Measured on the real page in Chromium: a page switched from 简体中文 to
+  English (the server saved `en`, the whole page was English) showed 简体中文 in the box after the
+  panel was closed and opened again, and a saved `auto` was never shown: after a reload the box read
+  简体中文, so "自动检测" could not be seen as the setting in force, and the language the box showed
+  could not be pinned (choosing it fired no `change`, because the value did not change). The box now
+  shows the saved preference, `auto` included. `_handleLanguageSelectChange` keeps
+  `AIIA_CONFIG_LANG` current at the point where the choice is queued for saving, which only a
+  selection that is still the newest reaches: one that a newer selection has overtaken never becomes
+  the preference, and a switch that could not be applied leaves the preference as it was. A saved
+  value that the box does not offer (a hand-edited config file; a real `<select>` shows nothing for
+  it) gives way to the language the page shows, and to `auto` if that is not offered either. With the
+  change the same page shows English after the switch, "自动检测" for a saved `auto` before and after
+  a reload, and choosing 简体中文 from there is saved as `zh-CN`. One visible difference follows: a
+  default configuration (`auto`) shows "自动检测" the first time the panel is opened, where it showed
+  the resolved language. A new module of 16 tests (the real `settings-manager.js` in a node vm, with
+  a `<select>` that shows nothing for a value it does not offer): 9 fail on the old code, the other
+  7 are controls (a saved language, a language the page does not show, a box without an option
+  list, a switch that could not be applied, and the call that saves the choice); 12 one-point
+  mutants are all caught.
+- Picking pictures shows that something is happening, and a batch of which nothing could be added
+  says why (R1019). On the page of the Web UI, `addImageToList` puts a placeholder with a spinner
+  into the strip, but the strip (`#image-preview-container`) was brought up only by
+  `updateImagePreviewVisibility()`, which an upload called when the whole batch was finished (the
+  end of `handleFileUpload`), so for the second or more that shrinking a large photo takes, and for
+  several seconds with ten of them, the spinner sat in a hidden container and a picked file looked
+  as if nothing had happened. Measured on the real
+  page in Chromium with a 4032 px photo: the strip was `display: none` until the picture was done;
+  it is `display: block` 9 ms after the picture is picked. The strip is now shown as soon as the
+  placeholder is in it; a refused picture never shows it, and a picture that cannot be processed
+  takes it away again when it was the only one. The placeholder itself had been drawn for the dark
+  theme only (a white tile, a near-white label, a white ring), so on the light card the label was
+  1.02:1 and the ring 1.01:1, and all that showed was a small orange arc; the light theme now has
+  its own tile, a label of 6.05:1 (WCAG AA asks for 4.5:1) and a ring of 1.4:1, and the dark theme
+  is unchanged. Second, every refused picture shows its reason for an instant and the summary then
+  replaces it, so five PDFs, or a full gallery, ended in the same unexplained "Processed: 0/5 files
+  successful". `addImageToList` now remembers why it refused each file, by file (a `WeakMap`
+  replacing the module variable `_lastImageFailureReason`, so uploads that overlap cannot mix up
+  their reasons), and a batch of which nothing was added names the distinct reasons, at most three,
+  in the order of the files, with an ellipsis after the third: the new message `status.batchFailed`
+  ("None of the {{total}} files could be added: {{reasons}}", in English, 简体中文 and 繁體中文). A
+  batch with at least one picture added keeps "Processed: n/m", and so does a batch that was only
+  cancelled, which has no reason to give. A single file works as before (R736, R950), now from the
+  same per-file reasons. Checked on the real page: five files that cannot be added gave "5 个文件都没能添加：
+  不支持的文件格式：text/plain; 不支持的文件格式：image/svg+xml; 文件太小（0 字节），可能为空或已损坏; …", and
+  3 files for a full gallery gave "3 个文件都没能添加：最多只能上传 10 张图片". A new module of 30 tests
+  (the real `image-upload.js` in a node vm, with a strip that records every state it takes, and the
+  colours of `main.css` worked out for each theme as R979 does): 19 fail on the old code, the other
+  11 are controls (a refused picture that never shows the strip, a batch with one picture added, a
+  batch that was only cancelled, a file picked again, the dark theme, the orange arc); 30 one-point
+  mutants (22 in `image-upload.js`, 8 in `main.css`) are all caught.
+- The text of an answer reaches the agent with `\n` line breaks only (R1020). A browser encodes
+  every line break of a text field in a `multipart/form-data` body as CR LF (Node's `fetch` does
+  the same), and the page and the VS Code panel both post their answer as `FormData`, while the
+  text area itself holds `\n`. An answer typed on two lines therefore arrived at
+  `POST /api/tasks/<id>/submit` as `first line\r\nsecond line`, was stored like that and was handed
+  to the agent like that: the block the agent reads had the server's own line breaks in `\n`
+  (`选择的选项:\n- a`, the blank line between the parts) and the user's in `\r\n`, and the carriage
+  returns followed the text into the files the agent writes, the regular expressions it runs and
+  the commit messages it makes. Measured on the real page in Chromium: `line one`, `line two`, an
+  empty line and `line four` typed into the box were stored by the old server as
+  `"line one\r\nline two\r\n\r\nline four"` and by the new one as `"line one\nline two\n\nline four"`
+  (the page itself trims the text first, which is why the trailing spaces are gone in both). The
+  server now turns CR LF and a lone CR into `\n` where it takes the text in: one helper,
+  `normalize_line_breaks` in `web_ui_routes/_request_body.py`, used by `POST /api/tasks/<id>/submit`
+  and by the three ways `POST /api/submit` reads the text (a form with files, a form without, a
+  JSON object, also under its old name `user_input`). Nothing else about the text changes: the task
+  route still does not trim it and the legacy route still does (after the line breaks are turned),
+  the other Unicode line separators (U+2028, U+2029, U+0085, VT, FF) are left alone, and the
+  pictures and the ticks are not touched. Checked as well with Node's `fetch` and `FormData`, which
+  is how the extension host talks to the server (CR LF on the wire, `\n` stored), and with `curl` on
+  each of the three legacy readings (a form with an image kept its image). A new module of 41 tests
+  (the Flask routes in process, sent the bytes a browser sends; `parse_structured_response` on the
+  stored answer; the helper against a regular expression for every text of up to seven characters
+  from CR, LF, a letter and a space): 31 fail on the old code (14 of them only because the helper is
+  not there), the other 10 are controls (a text with no CR, the other line separators, the layout of
+  the block the agent reads, the picture and the ticks, the task route not trimming, the legacy
+  route trimming); 17 one-point mutants are all caught.
+- A picture that was shrunk is still recognised as already added when it is picked again (R1021).
+  On the page of the Web UI `addImageToList` refuses a file that is already in the strip (same
+  name, size and date), but the `size` of an item is replaced by the size of the shrunk picture
+  once that is ready, and the comparison looked at it: a picture picked again after it had been
+  shrunk, which every large photo is, was not seen to be the same file and went in a second time
+  (picked again while it was still being shrunk, the placeholder still had the original size and
+  the second one was refused, so whether it worked depended on how long the shrinking took).
+  Measured on the real page in Chromium with the old code: a 9,017,503-byte photo picked twice
+  gave two items of 226,968 bytes; with the change the second pick is refused with "该图片已经添加过了"
+  and the list keeps one item. The other way round, a different file with the same name and date
+  whose size happens to be the size an earlier picture was shrunk to was refused as a duplicate;
+  it is added now. The item remembers the size of the file as it was picked (`originalSize`) and
+  the check compares that one, falling back to `size` for an item that has none; what the
+  thumbnail shows (the size that will be sent) is unchanged. A new module of 12 tests (the real
+  `image-upload.js` in a node vm, with a compression stand-in that returns a picture of a chosen
+  size): 3 fail on the old code, the other 9 are controls (picked again while still being shrunk,
+  a picture that needed no shrinking, another date, size or name, the same file twice in one pick,
+  a picture removed and picked again, the size shown, an item without the original size); 11
+  one-point mutants are all caught.
+- The custom notification sound can be uploaded, is kept across visits and is the sound a new
+  request plays (R1022). Settings has an "Upload audio" control under the name "Custom notification
+  sound", and none of it worked in a browser: `saveCustomSoundFromFile` read the chosen file into a
+  `data:` URI and then `fetch`-ed that URI to get the bytes back for a trial decode, and
+  `loadCustomSoundFromStorage` did the same for the copy in `localStorage`. A `fetch` is a
+  connection and the page's Content-Security-Policy says `connect-src 'self'`, so the browser
+  refused it and the `catch` reported "无法解码此音频文件。" for every file, a good WAV included
+  (real Chromium on a throw-away server: the violation was reported, nothing was kept, and decoding
+  the same bytes taken out of the data URI by hand worked on the same page). No test could tell,
+  because each of them stubbed `fetch` to always succeed. The bytes now come out of the data URI
+  itself (`customSoundBytes`, with `atob`), no connection is made and the policy is unchanged
+  (`connect-src` stays `'self'`). Second, a sound that was in place was not the one a new request
+  played: `notifyNewTasks` asked for `playSound('default')`, the built-in chime, while "Test" and an
+  ordinary notification ask for no sound by name and get the custom one (real Chromium with a
+  custom buffer in place: a new request played `default`, the test notification `custom`). It asks
+  for no sound by name now; `playSound('default')` still means the built-in sound, and without an
+  upload the built-in sound still plays. Checked on the real page: a file that is not audio, one
+  longer than 30 seconds and one larger than 700 KB are each refused with their own message and
+  leave the sound that was already kept alone, 30 seconds exactly is taken, the kept sound is
+  loaded again on a new visit, a new request (through the page's own `showNewTaskNotification`),
+  the test notification and the Test button play the custom sound, Remove brings the built-in sound
+  back, and no policy violation was reported in any of it. A new module of 33 tests (the real
+  `notification-manager.js` in a node vm; `fetch` refuses what the page's real `connect-src`
+  refuses; the audio stand-in only decodes bytes that start with `RIFF`, insists on an
+  `ArrayBuffer` and records which buffer is started): 17 fail on the old code, the other 16 are
+  controls (a file that is not audio, text that is not a sound, no custom sound, sound off or muted,
+  an ordinary notification, a sound asked for by name, Remove); 17 one-point mutants are all
+  caught. The harness of R963 now gets the page's `atob` and no longer stubs `fetch`.
+- The connection pill in the header of the Web UI says what is wrong, in the colour of what is
+  wrong (R1023). The pill is drawn only while the live-update stream is down (`reconnecting`, then
+  `disconnected`), and its words were the label of the connected state, `Live` ("实时"), in both:
+  the badge that told you the stream was gone said "Live". The tooltip and the screen-reader name,
+  which `_setSseStatus` did keep current, said the right thing (real Chromium on a throw-away
+  server, language changed through the Settings box: `disconnected` in English showed `Live` under
+  the tooltip "Disconnected — retrying automatically"). The colours were wrong as well: the dot and
+  the words are `span`s and the light theme has a catch-all
+  `[data-theme="light"] span { color: var(--text-primary) }` that beats the colour they would
+  inherit from the pill, so in the light theme both came out black in every state, and in the dark
+  theme the hand-made amber and red were 3.74:1 and 2.94:1 on their own tint (AA asks 4.5:1;
+  resolved through the cascade, and 3.74:1 measured in the browser). The words are now `Live`,
+  `Reconnecting…` and `Offline` ("实时", "正在重连…", "已断开"; "即時", "正在重新連線…", "已中斷"):
+  `_setSseStatus` writes them together with the `data-i18n` key of the state, so a change of
+  language translates the words that belong to the state the pill is in (checked through the real
+  language box, in all three languages, with the pill shown). Reconnecting reuses
+  `page.sseStatus.reconnecting`, offline has a new short string, `page.sseStatus.labelDisconnected`,
+  in the three locale files, and a translation that is missing or empty falls back to English.
+  The colours are the theme's own (`--warning-500` on `--warning-bg`; `--error-300` in the dark
+  theme and `--error-500` in the light one, on `--error-bg`) and the dot and the words take the
+  colour of the pill: amber 5.20:1 in both themes, red 6.22:1 in the dark theme and 4.51:1 in the
+  light one. Longer words must not break the header of a phone, so the pill no longer wraps or
+  shrinks (`white-space: nowrap`, `flex-shrink: 0`; the old two-character label, "实时" or "即時",
+  broke into two lines inside its 24 px pill at 390, 360 and 320 px), and at 480 px and below it is
+  a little tighter (padding 4px 8px) and the words of the reconnecting state, which lasts a few
+  seconds, are taken out of the flow without being taken from the screen reader (a one-pixel
+  clipped box, not `display: none`): the pulsing dot stays, in a 24 px circle. `Offline` keeps its
+  words. Measured in Chromium at 390, 360 and 320 px in the three languages, the header is never
+  taller than it was with the old pill (at 390 px 64 px high while reconnecting where it was 77 px,
+  77 px when offline as before; at 320 px 77 px while reconnecting where it was 103 px), the words
+  never break and nothing overflows sideways. A real stop and start of the server gave the pill
+  hidden, then `正在重连…` within a second of the stop, `已断开` about seven seconds later, and the
+  pill hidden again once the restarted server was up. A new module of 79 tests (the real
+  `_setSseStatus` in a node vm over the real locale files; the cascade resolver of R992 for the
+  colours; the phone rules read from the stylesheet): 44 fail on the old code, the other 35 are
+  controls (the long description in the tooltip and the aria label, a page without the words
+  element, the strings that already existed, `Live` while connected, the words of `Offline` on a
+  phone); 35 one-point mutants are all caught.
+- The volume row of the Settings panel no longer squeezes its title on a phone (R1024). The row was
+  one flex line, `title | slider | value`; a range input cannot be made narrower than the 129 px the
+  browser gives it and the title had `flex: 1` (a basis of zero), so the title got what was left.
+  Measured in Chromium on a throw-away server with the panel open: at 390 px the title was 53 px
+  wide and broke into two lines (in English "Volume" did not fit in its 56 px and the row
+  overflowed sideways), at 360 px the Chinese title "音量调节" was 23 px wide on four lines of one
+  character each, and at 320 px it was 16 px wide and the value "80%" was cut off to "8". A
+  breakpoint would only have moved the problem (the panel is 85 % of the screen between 481 and
+  768 px and the whole screen below, so the row is narrower at 520 px, 305 px, than at 480 px,
+  378 px, and a longer translation needs more room again), so the row wraps by itself: the title
+  and the slider with its value each ask for a width of their own (`flex: 1 1 14rem`), and when the
+  two do not fit side by side the slider and its value move to a line below the title. An item of
+  a wrapping line is only made narrower than its basis when it is alone on its line, so the title
+  is never squeezed. The slider and its value now sit in one wrapper, `span.volume-control`
+  (the page script finds them by `#sound-volume` and `.volume-value`, which are unchanged), so that
+  a wrap cannot part them (without the wrapper the value could be left alone on a line); the row
+  carries `has-slider`, and the slider has no margin on its left, so it lines up with the title
+  when it has a line of its own. Measured again at 1280, 768, 520, 480,
+  390, 360 and 320 px in English, 简体中文 and 繁體中文: the title is one line everywhere, the
+  slider is at least 152 px wide and nothing overflows; the row is one line from 768 px up and two
+  below that (59 px high at 520 px, 70 px at 480 px and below, where the slider keeps its 44 px
+  touch height). A new module of 17 tests (the page template parsed as a tree, the stylesheet): 13
+  fail on the old code, the other 4 are controls (the slider is still inside the label, the ids and
+  classes the script uses, no other row wraps, the value keeps its box); 20 one-point mutants are
+  all caught.
 
 ## [1.9.1] - 2026-10-28
 

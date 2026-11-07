@@ -41,6 +41,7 @@
     "versionLinkTitle": "在 GitHub 打开 AI Intervention Agent",
     "sseStatus": {
       "label": "实时",
+      "labelDisconnected": "已断开",
       "connected": "已连接 — 实时更新中",
       "reconnecting": "正在重连…",
       "disconnected": "已断开 — 正在自动重试"
@@ -232,6 +233,7 @@
     "copied": "已复制",
     "copyFailed": "复制失败",
     "batchComplete": "完成处理：{{successful}}/{{total}} 个文件成功",
+    "batchFailed": "{{total}} 个文件都没能添加：{{reasons}}",
     "fileProcessSuccess": "已处理 {{filename}}",
     "fileProcessFailed": "处理 {{filename}} 失败：{{reason}}",
     "notifFallbackPermDenied": "通知权限已被拒绝；已改用页面内提示。请在浏览器设置中重新开启系统通知后即可收到桌面提醒。",

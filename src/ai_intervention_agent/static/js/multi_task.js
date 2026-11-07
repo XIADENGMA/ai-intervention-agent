@@ -856,6 +856,34 @@ function _resolveSseStatusLabel(state) {
   return typeof v === "string" && v.length > 0 && v !== key ? v : fallback;
 }
 
+// R1023: the words on the pill itself.  "Reconnecting…" is short enough to be both the words and the
+// description above (the tooltip and the screen reader); the other states have a short form of
+// their own.  The words used to stay "Live" in every state, so the pill, which is shown only while
+// the stream is down, said "Live" in red.  The key goes onto the element too, so a change of
+// language translates the words that belong to the state the pill is in.
+function _sseStatusWords(state) {
+  var key;
+  var fallback;
+  var v;
+  if (state === SSE_STATUS_CONNECTED) {
+    key = "page.sseStatus.label";
+    fallback = "Live";
+    v = _t("page.sseStatus.label");
+  } else if (state === SSE_STATUS_RECONNECTING) {
+    key = "page.sseStatus.reconnecting";
+    fallback = "Reconnecting…";
+    v = _t("page.sseStatus.reconnecting");
+  } else {
+    key = "page.sseStatus.labelDisconnected";
+    fallback = "Offline";
+    v = _t("page.sseStatus.labelDisconnected");
+  }
+  return {
+    key: key,
+    text: typeof v === "string" && v.length > 0 && v !== key ? v : fallback,
+  };
+}
+
 function _setSseStatus(state) {
   if (typeof document === "undefined") return;
   var el = document.getElementById("sse-status-indicator");
@@ -874,6 +902,13 @@ function _setSseStatus(state) {
         : "page.sseStatus.disconnected";
   el.setAttribute("data-i18n-title", stateKey);
   el.setAttribute("data-i18n-aria-label", stateKey);
+
+  var words = el.querySelector(".sse-status-label");
+  if (words) {
+    var shown = _sseStatusWords(state);
+    words.setAttribute("data-i18n", shown.key);
+    words.textContent = shown.text;
+  }
 }
 
 var _suppressConfigChangedToastUntilMs = 0;
@@ -2458,7 +2493,15 @@ function createTaskTab(task) {
     tab.appendChild(iterBadge);
   }
 
-  if (task.status !== "completed") {
+  // R1017: a task whose countdown is off (``auto_resubmit_timeout`` 0) gets no ring: the page starts
+  // no countdown for it (the same test as in ``addedTimeoutDisabled`` and
+  // ``detailsTimeoutDisabled``), so the ring would sit there reading "0" with the tooltip "0 seconds
+  // until auto-resubmit", for a resubmit that never comes. The VS Code panel has always drawn its
+  // tab countdown for a positive timeout only.
+  const countdownIsOff =
+    typeof task.auto_resubmit_timeout === "number" &&
+    task.auto_resubmit_timeout <= 0;
+  if (task.status !== "completed" && !countdownIsOff) {
     const countdownRing = document.createElement("div");
     countdownRing.className = "countdown-ring";
     countdownRing.id = `countdown-${task.task_id}`;

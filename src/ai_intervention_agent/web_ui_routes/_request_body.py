@@ -50,6 +50,16 @@
 ``text_safety``：MCP 服务进程会在序列化工具结果时退出）。``loads_bounded`` 读完文档、查过深度之后
 把它们换成 U+FFFD，所以所有读 JSON 文本的入口——任何路由的体、表单里的 JSON 字段——拿到的都是
 能编码的文本。路由里不该再有自己的 ``json.loads``。
+
+换行（R1020）
+~~~~~~~~~~~~~
+浏览器（Node 的 ``fetch`` 也一样）把 multipart 表单里文本字段的每个换行编码成 ``\\r\\n``，而页面和
+VS Code 面板都用 ``FormData`` 提交答案：用户在文本框里敲的两行字（文本框的值里是 ``\\n``）到服务端是
+``第一行\\r\\n第二行``，原样存进任务结果、原样交给 agent。agent 读到的文本块里，服务端自己写的换行
+（``选择的选项:\\n- a``、各段之间的空行）是 ``\\n``，用户的是 ``\\r\\n``，文本之后进文件、进正则、进
+提交说明时多出游离的回车符。``normalize_line_breaks`` 在读答案文本的每个地方（``/api/tasks/<id>/submit``
+和 ``/api/submit`` 的三种读法）把 ``\\r\\n`` 和单独的 ``\\r`` 换成 ``\\n``：只动回车符，其他 Unicode
+换行符（U+2028、U+2029、U+0085、VT、FF）、首尾空白和别的字符都不变。
 """
 
 from __future__ import annotations
@@ -186,6 +196,19 @@ def fields_that_are_not_text(**values: Any) -> list[str]:
         for name, value in values.items()
         if value is not None and not isinstance(value, str)
     ]
+
+
+def normalize_line_breaks(text: str) -> str:
+    r"""``text`` with every CR LF and every lone CR turned into ``\n`` (R1020).
+
+    A browser sends each line break of a form text field as CR LF while the text area
+    itself holds ``\n``, so a two-line answer arrives as ``one\r\ntwo``; a text pasted by a
+    script can also hold lone CRs or any mix.  The agent reads the answer inside a block
+    whose own line breaks are ``\n``, so the text is made to use them too, where it is taken
+    in.  Only the carriage return changes: the other Unicode line separators (U+2028,
+    U+2029, U+0085, VT, FF), the white space at the ends and every other character stay.
+    """
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def invalid_value_response(fields: list[str]) -> ResponseReturnValue:
