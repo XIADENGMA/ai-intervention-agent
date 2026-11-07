@@ -1124,6 +1124,16 @@ function _isModalDialogOpen() {
   });
 }
 
+// R1033: any dialog over the page (settings, insert code, the large picture, the shortcut list),
+// asked the way the task keys of keyboard-shortcuts.js ask it: the dialogs are aria-modal, and a
+// closed one is hidden (attribute or class) or not in the page at all.
+function _isAriaModalOpen() {
+  return (
+    document.querySelector('[aria-modal="true"]:not([hidden]):not(.hidden)') !==
+    null
+  );
+}
+
 function showStatus(message, type) {
   const noContentContainer = document.getElementById("no-content-container");
   const isNoContentPage =
@@ -1631,6 +1641,17 @@ function handleCodePasteModalKeydown(event) {
   if (event.key === "Escape") {
     closeCodePasteModal();
     return;
+  }
+  // R1033: Cmd/Ctrl+Enter says "done" here, as the Insert button does (it used to send the answer
+  // behind the dialog). A held key inserts once: the box is closed after the first.
+  if (event.key === "Enter") {
+    const ctrlOrCmd =
+      detectPlatform() === "mac" ? event.metaKey : event.ctrlKey;
+    if (ctrlOrCmd) {
+      event.preventDefault();
+      if (!event.repeat) handleCodePasteInsertClick();
+      return;
+    }
   }
   const panel = document.getElementById("code-paste-panel");
   window.DOMSecurity.trapTabFocus(panel, event);
@@ -2193,6 +2214,9 @@ function handleGlobalKeydown(event) {
     // R943: a held key repeats; once the answer has gone out, it would send the draft
     // of the next task.
     if (event.repeat) return;
+    // R1033: the answer is behind a dialog, which is inert, and the key is meant for the dialog
+    // (the insert-code box takes it itself: handleCodePasteModalKeydown).
+    if (_isAriaModalOpen()) return;
     submitFeedback();
   } else if (
     altOrOption &&
@@ -2242,48 +2266,6 @@ function installGlobalKeydownHandler() {
   if (_globalKeydownHandlerWired) return;
   document.addEventListener("keydown", handleGlobalKeydown);
   _globalKeydownHandlerWired = true;
-}
-
-var AUDIO_UNLOCK_EVENTS = ["click", "keydown", "touchstart"];
-let _audioUnlockListenersWired = false;
-
-function removeAudioUnlockListeners() {
-  if (!_audioUnlockListenersWired) return;
-  for (var i = 0; i < AUDIO_UNLOCK_EVENTS.length; i++) {
-    document.removeEventListener(
-      AUDIO_UNLOCK_EVENTS[i],
-      enableAudioOnFirstInteraction,
-    );
-  }
-  _audioUnlockListenersWired = false;
-}
-
-function enableAudioOnFirstInteraction() {
-  removeAudioUnlockListeners();
-  if (
-    notificationManager.audioContext &&
-    notificationManager.audioContext.state === "suspended"
-  ) {
-    notificationManager.audioContext
-      .resume()
-      .then(() => {
-        console.debug("Audio context enabled");
-      })
-      .catch((error) => {
-        console.warn("Enable audio context failed:", error);
-      });
-  }
-}
-
-function installAudioUnlockListeners() {
-  if (_audioUnlockListenersWired) return;
-  for (var i = 0; i < AUDIO_UNLOCK_EVENTS.length; i++) {
-    document.addEventListener(
-      AUDIO_UNLOCK_EVENTS[i],
-      enableAudioOnFirstInteraction,
-    );
-  }
-  _audioUnlockListenersWired = true;
 }
 
 function initializeApp() {
@@ -2350,7 +2332,9 @@ function initializeApp() {
 
   installGlobalKeydownHandler();
 
-  installAudioUnlockListeners();
+  // R1035: the audio is unlocked by the notification manager, which owns the context (it used to
+  // be here, as a one-shot on click/keydown/touchstart: it was used up by a touch that does not
+  // unlock audio on iOS, by a key such as Escape, and by any gesture before the context existed).
 }
 
 if (document.readyState === "loading") {

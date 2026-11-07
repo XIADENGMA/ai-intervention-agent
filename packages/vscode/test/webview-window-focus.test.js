@@ -104,6 +104,11 @@ suite('Webview window focus (VSCode)', () => {
       await sleep(50)
       assert.deepStrictEqual(focusMessages(page.posted), [], 'nothing is posted to a page that cannot receive it yet')
 
+      // R1034: the window is a real one and can gain or lose focus at any moment, and the page hears how
+      // things stand when it reports ready, which happens inside reportReady(). That is the moment to
+      // read the window: read after the sleep, a change of focus in those 50 ms (this provider is not
+      // wired to the window events, only the one of the extension is) made this test fail at random.
+      const frontWhenReady = windowIsInFront()
       page.reportReady()
       await sleep(50)
       const heard = focusMessages(page.posted)
@@ -112,7 +117,7 @@ suite('Webview window focus (VSCode)', () => {
       assert.deepStrictEqual(heard[0], { type: 'window-focus', focused: false }, 'the queued message comes first')
       assert.deepStrictEqual(
         heard[heard.length - 1],
-        { type: 'window-focus', focused: windowIsInFront() },
+        { type: 'window-focus', focused: frontWhenReady },
         'the state of the window right now comes last, so it is the one that stays'
       )
     })

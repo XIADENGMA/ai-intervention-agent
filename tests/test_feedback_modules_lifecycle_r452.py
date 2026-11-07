@@ -284,7 +284,7 @@ def test_char_counter_repeated_init_keeps_one_input_listener() -> None:
         "addInputCalls": 1,
         "inputListeners": 1,
         "removeInputCalls": 0,
-        "counterText": "5 chars",
+        "counterText": "5 bytes",
         "counterHidden": False,
     }
 
@@ -321,7 +321,7 @@ def test_char_counter_dom_replacement_removes_old_input_listener() -> None:
         "oldRemoveInputCalls": 1,
         "nextAddInputCalls": 1,
         "nextInputListeners": 1,
-        "nextCounterText": "5 chars",
+        "nextCounterText": "5 bytes",
     }
 
 

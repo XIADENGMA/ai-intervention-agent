@@ -66,7 +66,7 @@
     "skipToContent": "跳转到内容"
   },
   "feedback": {
-    "charCounter": "{{count}} 字符"
+    "byteCounter": "{{size}} 字节"
   },
   "settings": {
     "main": "设置",

@@ -60,6 +60,17 @@ VS Code 面板都用 ``FormData`` 提交答案：用户在文本框里敲的两�
 提交说明时多出游离的回车符。``normalize_line_breaks`` 在读答案文本的每个地方（``/api/tasks/<id>/submit``
 和 ``/api/submit`` 的三种读法）把 ``\\r\\n`` 和单独的 ``\\r`` 换成 ``\\n``：只动回车符，其他 Unicode
 换行符（U+2028、U+2029、U+0085、VT、FF）、首尾空白和别的字符都不变。
+
+回答文字的上限（R1037）
+~~~~~~~~~~~~~~~~~~~~~~~
+``multipart/form-data`` 里的文本字段超过 ``MAX_FORM_MEMORY_SIZE`` 字节，Werkzeug 就答 413（恰好等于
+上限的字段照收，多一个字节就拒）。页面的字数提示原来按字符数计，变色的两个固定数字（80 万、100 万）
+跟的是 ``MAX_MESSAGE_LENGTH``——那是 agent 发来的**问题**的上限，不是回答的：回答超过 50 万字节、
+被拒绝的时候，提示仍然是灰的。``MAX_TEXT_FIELD_BYTES`` 把这个数写明白（500 000，正是 Flask 本来的
+默认值），``web_ui.py`` 把它配置成 ``MAX_FORM_MEMORY_SIZE``；页面把配置里的值写在提示的
+``data-max-bytes`` 上，提示按请求里的字节数计数（UTF-8，每个换行按 CR LF 算，那是浏览器把文本
+字段放进 multipart 体的写法；文字先去掉首尾空白，``submitFeedback`` 也是这样发的），到 80 % 变黄，
+超过就变红。没有上限（配置成 ``None``、0、负数或不是整数）时 ``data-max-bytes`` 是空的，提示只计数。
 """
 
 from __future__ import annotations
@@ -79,6 +90,11 @@ from ai_intervention_agent.text_safety import scrub_lone_surrogates
 # 容器（对象 / 数组）最多嵌套几层。第一方客户端最深 5 层（任务 → prompt_images → 条目 …）；
 # 32 层留足余地，又远在会让 str() / repr() 变慢的深度之下。
 MAX_JSON_NESTING: Final = 32
+
+# 表单里一个文本字段（回答的文字 ``feedback_text`` 是其中之一）最多多少字节：超过它 Werkzeug 就答
+# 413（``MAX_FORM_MEMORY_SIZE``）。数字是 Flask 本来的默认值，现在写明白了（R1037）：页面的字数
+# 提示读的是配置里的这个值。
+MAX_TEXT_FIELD_BYTES: Final = 500_000
 
 
 def json_nesting_exceeds(value: object, limit: int = MAX_JSON_NESTING) -> bool:

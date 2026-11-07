@@ -118,8 +118,9 @@ def test_the_page_shortcut_ignores_a_held_key() -> None:
         function insertCodeFromClipboard() {}
         function clearAllImages() {}
         function testNotification() {}
-        const document = { getElementById() { return null; } };
+        const document = { getElementById() { return null; }, querySelector() { return null; } };
         """
+        + _extract_function(source, "_isAriaModalOpen")
         + _extract_function(source, "handleGlobalKeydown")
         + """
         const press = (repeat) => {

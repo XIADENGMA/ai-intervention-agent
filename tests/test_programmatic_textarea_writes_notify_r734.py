@@ -245,10 +245,12 @@ def test_counter_follows_a_code_insert_through_the_real_counter_module() -> None
         """
     )
     outcome = json.loads(_run_node(script))
-    assert outcome["before"] == {"hidden": False, "text": "3 chars"}
+    assert outcome["before"] == {"hidden": False, "text": "3 bytes"}
     assert outcome["afterSilentWrite"] == outcome["before"]
     assert outcome["length"] == 18
-    assert outcome["afterInsert"] == {"hidden": False, "text": "18 chars"}
+    # R1037: bytes, as the request carries them, of the trimmed text: 17 characters (the closing
+    # line break is trimmed) and three line breaks that go out as CR LF
+    assert outcome["afterInsert"] == {"hidden": False, "text": "20 bytes"}
 
 
 _SUBMIT_COUNTER_PRELUDE = """

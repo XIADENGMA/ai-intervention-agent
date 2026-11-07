@@ -264,7 +264,11 @@ class TestFinallyBlockMetaLint(unittest.TestCase):
                 # itself and touches no DOM directly.
                 "refreshFeedbackCharCounter",
             ],
-            "notification-manager.js": ["permissionRequestPromise"],  # safe (state)
+            # safe (state); R1035: ``_awaitAudioRunning`` clears its wait timer (no DOM)
+            "notification-manager.js": [
+                "permissionRequestPromise",
+                "clearTimeout(timer)",
+            ],
         }
 
         # 扫所有 .js (排除 .min.js 和 vendor 第三方库)

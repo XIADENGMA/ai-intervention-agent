@@ -8,13 +8,17 @@ LLM 输出 / 复制粘贴长技术文档时常常超出心理预期，counter �
 
 约束 / 不变式（覆盖 6 类）：
 
-1.  **JS 模块文件存在 + 体积合理** — 模块文件存在；约 100-180 行（实
-    际实现 ≈ 145 行），防误删 / 意外膨胀。
-2.  **常量值锁定** — TARGET_ID / COUNTER_ID / WARN_THRESHOLD /
-    DANGER_THRESHOLD / WARN_CLASS / DANGER_CLASS / I18N_KEY 字面值
+（R1037：计数器改成按字节数、对着服务端写在计数器上的上限 ``data-max-bytes`` 计数，
+变色阈值固定为上限的 80 % / 上限；下面第 2、3、4、6 类相应更新，行为本身由
+``test_the_answer_counter_counts_bytes_against_the_servers_limit_r1037.py`` 在运行时锁定。）
+
+1.  **JS 模块文件存在 + 体积合理** — 模块文件存在；约 100-230 行（实
+    际实现 ≈ 190 行），防误删 / 意外膨胀。
+2.  **常量值锁定** — TARGET_ID / COUNTER_ID / WARN_PERCENT /
+    LIMIT_ATTRIBUTE / WARN_CLASS / DANGER_CLASS / I18N_KEY 字面值
     不漂移，确保模板 / CSS / JS 三方对齐。
-3.  **API 函数签名** — _formatCount / _resolveLabel /
-    _applyThresholdClass / updateCounter / init 全部可见；
+3.  **API 函数签名** — _wireBytes / _readLimit / _formatCount /
+    _resolveLabel / _applyThresholdClass / updateCounter / init 全部可见；
     ``window.AIIA_FEEDBACK_CHAR_COUNTER`` 暴露完整 API。
 4.  **graceful failure** — Intl.NumberFormat 抛异常 / i18n helper 缺
     失 / I18N runtime 抛异常时全部走 fallback 路径，输出仍可读。
@@ -24,9 +28,9 @@ LLM 输出 / 复制粘贴长技术文档时常常超出心理预期，counter �
     ``?v={{ feedback_char_counter_version }}``；
     ``_get_template_context`` 用 ``_compute_file_version`` 计算
     ``feedback_char_counter_version``。
-6.  **i18n 三 locale 全覆盖** — ``feedback.charCounter`` key 在
+6.  **i18n 三 locale 全覆盖** — ``feedback.byteCounter`` key 在
     ``zh-CN.json`` / ``en.json`` / ``_pseudo/pseudo.json`` 同时存在；
-    含 ``{{count}}`` mustache 占位与 i18n runtime
+    含 ``{{size}}`` mustache 占位（可能是「已用 / 上限」）与 i18n runtime
     ``_interpolateMustache`` 兼容。
 """
 
@@ -77,9 +81,9 @@ class TestJsFileExistsAndSize(unittest.TestCase):
 
     def test_js_file_line_count_in_envelope(self) -> None:
         line_count = len(_read_js().splitlines())
-        # 100-180 行：当前 ≈ 145 行，envelope 防误删 / 意外膨胀
+        # 100-230 行：当前 ≈ 190 行（R1037 加了按字节计数和读上限），envelope 防误删 / 意外膨胀
         self.assertGreaterEqual(line_count, 100, "R138 JS 模块过短，疑似空壳")
-        self.assertLessEqual(line_count, 180, "R138 JS 模块超出预期，疑似膨胀")
+        self.assertLessEqual(line_count, 230, "R138 JS 模块超出预期，疑似膨胀")
 
 
 # ----------------------------------------------------------------------
@@ -97,13 +101,16 @@ class TestConstantsLocked(unittest.TestCase):
     def test_counter_id_constant(self) -> None:
         self.assertIn('COUNTER_ID = "feedback-char-counter"', self.js)
 
-    def test_warn_threshold_constant(self) -> None:
-        # R166：WARN/DANGER 阈值随 ``MAX_MESSAGE_LENGTH`` 抬升到 ~1MB 量级，
-        # 避免在合法长 prompt（LLM 长上下文 / 长技术文档粘贴）下提前标红。
-        self.assertIn("WARN_THRESHOLD = 800_000", self.js)
+    def test_warn_percent_constant(self) -> None:
+        # R1037：不再有写死的字符数阈值（R166 曾把它们抬到 80 万 / 100 万，跟的是
+        # ``MAX_MESSAGE_LENGTH``，那是**问题**的上限，不是回答的）；上限由服务端写在
+        # 计数器的 ``data-max-bytes`` 上，从它的 80 % 起变黄，超过变红。
+        self.assertIn("WARN_PERCENT = 80", self.js)
+        self.assertNotIn("WARN_THRESHOLD", self.js)
+        self.assertNotIn("DANGER_THRESHOLD", self.js)
 
-    def test_danger_threshold_constant(self) -> None:
-        self.assertIn("DANGER_THRESHOLD = 1_000_000", self.js)
+    def test_limit_attribute_constant(self) -> None:
+        self.assertIn('LIMIT_ATTRIBUTE = "data-max-bytes"', self.js)
 
     def test_warn_class_constant(self) -> None:
         self.assertIn('WARN_CLASS = "warn"', self.js)
@@ -112,16 +119,14 @@ class TestConstantsLocked(unittest.TestCase):
         self.assertIn('DANGER_CLASS = "danger"', self.js)
 
     def test_i18n_key_constant(self) -> None:
-        self.assertIn('I18N_KEY = "feedback.charCounter"', self.js)
+        self.assertIn('I18N_KEY = "feedback.byteCounter"', self.js)
 
-    def test_threshold_ordering(self) -> None:
-        # WARN < DANGER 是阈值变色逻辑前提；R166 后两者抬升到 800k / 1M
-        # 字符，仍保留 80% / 100% 的递进关系。
-        self.assertLess(
-            800_000,
-            1_000_000,
-            "WARN_THRESHOLD 必须 < DANGER_THRESHOLD（变色递进顺序）",
-        )
+    def test_warn_comes_before_danger(self) -> None:
+        # 变色递进：80 % 起变黄，超过上限才变红（恰好等于上限的字段服务端照收）
+        match = re.search(r"WARN_PERCENT = (\d+)", self.js)
+        self.assertIsNotNone(match)
+        percent = int(match.group(1)) if match else 0
+        self.assertTrue(0 < percent < 100, "WARN_PERCENT 必须在 0 与 100 之间")
 
 
 # ----------------------------------------------------------------------
@@ -136,13 +141,21 @@ class TestApiSurface(unittest.TestCase):
     def test_format_count_function_present(self) -> None:
         self.assertRegex(self.js, r"function\s+_formatCount\s*\(\s*count\s*\)")
 
+    def test_wire_bytes_function_present(self) -> None:
+        self.assertRegex(self.js, r"function\s+_wireBytes\s*\(\s*text\s*\)")
+
+    def test_read_limit_function_present(self) -> None:
+        self.assertRegex(self.js, r"function\s+_readLimit\s*\(\s*counter\s*\)")
+
     def test_resolve_label_function_present(self) -> None:
-        self.assertRegex(self.js, r"function\s+_resolveLabel\s*\(\s*count\s*\)")
+        self.assertRegex(
+            self.js, r"function\s+_resolveLabel\s*\(\s*bytes\s*,\s*limit\s*\)"
+        )
 
     def test_apply_threshold_class_function_present(self) -> None:
         self.assertRegex(
             self.js,
-            r"function\s+_applyThresholdClass\s*\(\s*node\s*,\s*count\s*\)",
+            r"function\s+_applyThresholdClass\s*\(\s*node\s*,\s*bytes\s*,\s*limit\s*\)",
         )
 
     def test_update_counter_function_present(self) -> None:
@@ -160,11 +173,13 @@ class TestApiSurface(unittest.TestCase):
         for name in (
             "TARGET_ID",
             "COUNTER_ID",
-            "WARN_THRESHOLD",
-            "DANGER_THRESHOLD",
+            "WARN_PERCENT",
             "WARN_CLASS",
             "DANGER_CLASS",
+            "LIMIT_ATTRIBUTE",
             "I18N_KEY",
+            "_wireBytes",
+            "_readLimit",
             "_formatCount",
             "_resolveLabel",
             "_applyThresholdClass",
@@ -211,15 +226,15 @@ class TestGracefulFallback(unittest.TestCase):
         # ——而非 ``_t(I18N_KEY, ...)`` indirect。这里锁定字面值调用。
         self.assertRegex(
             self.js,
-            r'_t\(\s*"feedback\.charCounter"',
+            r'_t\(\s*"feedback\.byteCounter"',
         )
 
-    def test_fallback_table_has_feedback_charcounter(self) -> None:
-        # FALLBACK_TEXT 必须含 "feedback.charCounter" → 英文兜底
+    def test_fallback_table_has_feedback_bytecounter(self) -> None:
+        # FALLBACK_TEXT 必须含 "feedback.byteCounter" → 英文兜底
         # （CJK 护栏 + base locale 对齐）
         self.assertRegex(
             self.js,
-            r'FALLBACK_TEXT[\s\S]*?"feedback\.charCounter"\s*:\s*"\{\{count\}\}',
+            r'FALLBACK_TEXT[\s\S]*?"feedback\.byteCounter"\s*:\s*"\{\{size\}\}',
         )
 
     def test_t_helper_uses_mustache_replacement(self) -> None:
@@ -237,10 +252,10 @@ class TestGracefulFallback(unittest.TestCase):
         )
 
     def test_update_counter_zero_count_hides(self) -> None:
-        # count == 0 时 hidden = true 且 textContent = ""
+        # bytes == 0 时 hidden = true 且 textContent = ""
         self.assertRegex(
             self.js,
-            r"if\s*\(\s*count\s*===\s*0\s*\)[\s\S]*?counter\.hidden\s*=\s*true",
+            r"if\s*\(\s*bytes\s*===\s*0\s*\)[\s\S]*?counter\.hidden\s*=\s*true",
         )
 
 
@@ -331,38 +346,41 @@ class TestHtmlIntegration(unittest.TestCase):
 
 
 class TestI18nCoverage(unittest.TestCase):
-    def test_zh_cn_has_feedback_char_counter(self) -> None:
+    def test_zh_cn_has_feedback_byte_counter(self) -> None:
         data = _read_locale(LOCALE_ZH)
         self.assertIn("feedback", data, "zh-CN.json 缺 feedback namespace")
         self.assertIn(
-            "charCounter",
+            "byteCounter",
             data["feedback"],
-            "zh-CN.json 缺 feedback.charCounter",
+            "zh-CN.json 缺 feedback.byteCounter",
         )
-        self.assertIn("{{count}}", data["feedback"]["charCounter"])
-        self.assertIn("字符", data["feedback"]["charCounter"])
+        self.assertIn("{{size}}", data["feedback"]["byteCounter"])
+        self.assertIn("字节", data["feedback"]["byteCounter"])
+        self.assertNotIn("charCounter", data["feedback"])
 
-    def test_en_has_feedback_char_counter(self) -> None:
+    def test_en_has_feedback_byte_counter(self) -> None:
         data = _read_locale(LOCALE_EN)
         self.assertIn("feedback", data, "en.json 缺 feedback namespace")
         self.assertIn(
-            "charCounter",
+            "byteCounter",
             data["feedback"],
-            "en.json 缺 feedback.charCounter",
+            "en.json 缺 feedback.byteCounter",
         )
-        self.assertIn("{{count}}", data["feedback"]["charCounter"])
-        self.assertIn("char", data["feedback"]["charCounter"].lower())
+        self.assertIn("{{size}}", data["feedback"]["byteCounter"])
+        self.assertIn("byte", data["feedback"]["byteCounter"].lower())
+        self.assertNotIn("charCounter", data["feedback"])
 
-    def test_pseudo_has_feedback_char_counter(self) -> None:
+    def test_pseudo_has_feedback_byte_counter(self) -> None:
         data = _read_locale(LOCALE_PSEUDO)
         self.assertIn("feedback", data, "_pseudo/pseudo.json 缺 feedback")
         self.assertIn(
-            "charCounter",
+            "byteCounter",
             data["feedback"],
-            "_pseudo/pseudo.json 缺 feedback.charCounter",
+            "_pseudo/pseudo.json 缺 feedback.byteCounter",
         )
         # pseudo locale 必须保留原占位
-        self.assertIn("{{count}}", data["feedback"]["charCounter"])
+        self.assertIn("{{size}}", data["feedback"]["byteCounter"])
+        self.assertNotIn("charCounter", data["feedback"])
 
 
 if __name__ == "__main__":

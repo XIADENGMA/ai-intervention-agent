@@ -24,6 +24,14 @@ const AUTO_PERMISSION_REQUEST_LISTENER_OPTIONS = {
   passive: true
 }
 
+// R1035: how long a sound waits for a locked audio context before it is given up (see playSound),
+// and the gestures that unlock one. A browser keeps an AudioContext locked until the person has
+// used the page, and resume() before that is a promise that does not settle. ``touchend``, not
+// ``touchstart``: iOS Safari counts only the end of a touch.
+const AUDIO_RESUME_WAIT_MS = 300
+const AUDIO_UNLOCK_EVENTS = ['click', 'keydown', 'touchend']
+const AUDIO_UNLOCK_LISTENER_OPTIONS = { passive: true }
+
 const CUSTOM_SOUND_LS_KEY = 'aiia.notif.customSound.v1'
 const CUSTOM_SOUND_MAX_BYTES = 700 * 1024
 
@@ -79,6 +87,8 @@ class NotificationManager {
     this.permission = this.isSupported ? Notification.permission : 'denied'
     this.audioContext = null
     this.audioBuffers = new Map()
+    this.audioUnlockHandler = null
+    this.audioStateWatched = false
     this.serviceWorkerRegistration = null
     this.initPromise = null
     this.permissionRequestPromise = null
@@ -326,6 +336,7 @@ class NotificationManager {
       }
 
       this.audioContext = new AudioContextClass()
+      this.watchAudioUnlock()
 
       await this.loadAudioFile('default', DEFAULT_NOTIFICATION_SOUND_URL)
       if (!this.audioBuffers.has('default')) {
@@ -340,6 +351,79 @@ class NotificationManager {
 
       this.config.soundEnabled = false
     }
+  }
+
+  // R1035: a context the browser keeps locked is unlocked by the first click, key press or touch on
+  // the page: these handlers resume it and go away once it runs. When it stops running later
+  // (Safari interrupts it when another app takes the audio) they are put back, so the next touch
+  // unlocks it again.
+  watchAudioUnlock() {
+    const ctx = this.audioContext
+    if (!ctx) return
+    if (!this.audioStateWatched && typeof ctx.addEventListener === 'function') {
+      this.audioStateWatched = true
+      ctx.addEventListener('statechange', () => {
+        if (ctx.state === 'running') this.removeAudioUnlock()
+        else this.bindAudioUnlock()
+      })
+    }
+    if (ctx.state !== 'running') this.bindAudioUnlock()
+  }
+
+  bindAudioUnlock() {
+    if (this.audioUnlockHandler || !this.audioContext) return
+    this.audioUnlockHandler = () => {
+      this.unlockAudio()
+    }
+    for (const type of AUDIO_UNLOCK_EVENTS) {
+      document.addEventListener(type, this.audioUnlockHandler, AUDIO_UNLOCK_LISTENER_OPTIONS)
+    }
+  }
+
+  removeAudioUnlock() {
+    const handler = this.audioUnlockHandler
+    if (!handler) return
+    this.audioUnlockHandler = null
+    for (const type of AUDIO_UNLOCK_EVENTS) {
+      document.removeEventListener(type, handler, AUDIO_UNLOCK_LISTENER_OPTIONS)
+    }
+  }
+
+  // Resume inside the gesture. A gesture the browser does not count (Escape) leaves the context
+  // locked and the handlers in place for the next one.
+  async unlockAudio() {
+    const ctx = this.audioContext
+    if (!ctx) return false
+    if (ctx.state !== 'running') {
+      try {
+        await ctx.resume()
+      } catch (_e) {
+        return false
+      }
+    }
+    if (ctx.state !== 'running') return false
+    this.removeAudioUnlock()
+    return true
+  }
+
+  // R1035: resume a context that is not running and say whether it runs, but wait for no more than
+  // AUDIO_RESUME_WAIT_MS. A context the browser keeps locked never answers resume(): a sound that
+  // awaited it was held until the first click and then played, late, together with every sound
+  // held behind it. A sound that cannot play now is given up (the person is told of the request in
+  // other ways); the first gesture unlocks the context for the ones after it (watchAudioUnlock).
+  async _awaitAudioRunning() {
+    const ctx = this.audioContext
+    if (ctx.state === 'running') return true
+    let timer = null
+    const waited = new Promise(resolve => {
+      timer = setTimeout(resolve, AUDIO_RESUME_WAIT_MS)
+    })
+    try {
+      await Promise.race([ctx.resume(), waited])
+    } finally {
+      clearTimeout(timer)
+    }
+    return ctx.state === 'running'
   }
 
   hasCustomSound() {
@@ -688,10 +772,11 @@ class NotificationManager {
       return this.playSoundFallback(soundName)
     }
 
-    if (this.audioContext.state === 'suspended') {
+    // R1035: 'interrupted' is Safari's word for a context another app has taken the audio from.
+    if (this.audioContext.state === 'suspended' || this.audioContext.state === 'interrupted') {
+      let running = false
       try {
-        await this.audioContext.resume()
-        console.debug('Audio context resumed')
+        running = await this._awaitAudioRunning()
       } catch (error) {
         console.warn('Resume audio context failed:', error)
         this.recordFallbackEvent('audio', {
@@ -701,6 +786,15 @@ class NotificationManager {
         })
         return this.playSoundFallback(soundName)
       }
+      if (!running) {
+        // The browser keeps the audio locked until the page is used: this sound is given up (a
+        // buffer started now would be held and play at the unlock, long after the request it
+        // announces); the first click, key press or touch unlocks the context for the next ones.
+        console.debug('Audio is locked until the page is used; this sound is skipped')
+        this.recordFallbackEvent('audio', { reason: 'audio_locked', soundName })
+        return false
+      }
+      console.debug('Audio context resumed')
     }
 
     const audioBuffer = this.audioBuffers.get(soundName)
@@ -783,9 +877,11 @@ class NotificationManager {
   playSoundFallback(soundName) {
     console.debug(`Using audio fallback: ${soundName}`)
 
-    if (this.audioContext && this._synthBuffer) {
+    // R1035: only on a context that is running. A buffer started on one that is not would be held
+    // and play at the unlock, long after the event it announced (this used to resume() without
+    // waiting and start the buffer at once); the audio element below is the way left there.
+    if (this.audioContext && this._synthBuffer && this.audioContext.state === 'running') {
       try {
-        if (this.audioContext.state === 'suspended') this.audioContext.resume()
         const src = this.audioContext.createBufferSource()
         const gain = this.audioContext.createGain()
         src.buffer = this._synthBuffer

@@ -66,7 +66,7 @@
     "skipToContent": "[!! Šķ·íþ· ŧö· çö·ñŧ·éñ·ŧ !!]"
   },
   "feedback": {
-    "charCounter": "[!! {{count}} çĥ·ář·š !!]"
+    "byteCounter": "[!! {{size}} ƀý·ŧé·š !!]"
   },
   "settings": {
     "main": "[!! Šé·ŧŧ·íñ·ğš· !!]",

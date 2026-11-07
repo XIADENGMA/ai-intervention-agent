@@ -249,7 +249,7 @@ def test_initialize_app_continues_when_main_buttons_are_missing() -> None:
           knownElements: Array.from(sandbox.__elements.keys()),
           keydownListenerNames: (sandbox.__documentListeners.keydown || [])
             .map((handler) => handler.name),
-          audioUnlockListenerCounts: {
+          pageListenerCounts: {
             click: (sandbox.__documentListeners.click || []).length,
             keydown: (sandbox.__documentListeners.keydown || []).length,
             touchstart: (sandbox.__documentListeners.touchstart || []).length,
@@ -263,14 +263,11 @@ def test_initialize_app_continues_when_main_buttons_are_missing() -> None:
     assert json.loads(_run_node(script)) == {
         "threw": False,
         "knownElements": [],
-        "keydownListenerNames": [
-            "handleGlobalKeydown",
-            "enableAudioOnFirstInteraction",
-        ],
-        "audioUnlockListenerCounts": {
-            "click": 1,
-            "keydown": 2,
-            "touchstart": 1,
+        "keydownListenerNames": ["handleGlobalKeydown"],
+        "pageListenerCounts": {
+            "click": 0,
+            "keydown": 1,
+            "touchstart": 0,
         },
         "debugMessages": [
             "App button binding skipped: #insert-code-btn unavailable",
@@ -391,16 +388,20 @@ def test_initialize_app_does_not_duplicate_page_level_bindings() -> None:
         },
         "calls": ["insert", "submit", "close"],
         "documentListeners": {
-            "click": ["enableAudioOnFirstInteraction"],
-            "keydown": ["handleGlobalKeydown", "enableAudioOnFirstInteraction"],
-            "touchstart": ["enableAudioOnFirstInteraction"],
+            "click": [],
+            "keydown": ["handleGlobalKeydown"],
+            "touchstart": [],
         },
         "warnings": [],
     }
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
-def test_audio_unlock_listener_set_is_single_and_self_removing() -> None:
+def test_the_page_script_leaves_the_audio_unlock_to_the_notification_manager() -> None:
+    # R1035: the one-shot unlock that used to live here (click/keydown/touchstart, used up by the first
+    # gesture of any kind) is gone; the notification manager, which owns the audio context, unlocks it
+    # (tests/test_a_locked_audio_gives_up_and_unlocks_r1035.py). Starting the page twice adds nothing
+    # to the document but the one key handler, and a suspended context is left alone.
     script = _app_button_harness(
         """
         for (const id of ['insert-code-btn', 'submit-btn', 'close-btn']) {
@@ -417,11 +418,11 @@ def test_audio_unlock_listener_set_is_single_and_self_removing() -> None:
 
         vm.runInContext('initializeApp()', sandbox);
         vm.runInContext('initializeApp()', sandbox);
-
-        const unlock = sandbox.__documentListeners.click.find(
-          (candidate) => candidate.name === 'enableAudioOnFirstInteraction',
-        );
-        unlock();
+        for (const type of ['click', 'keydown', 'touchstart']) {
+          for (const handler of (sandbox.__documentListeners[type] || []).slice()) {
+            if (handler.name !== 'handleGlobalKeydown') handler();
+          }
+        }
         await Promise.resolve();
 
         process.stdout.write(JSON.stringify({
@@ -439,18 +440,14 @@ def test_audio_unlock_listener_set_is_single_and_self_removing() -> None:
     )
 
     assert json.loads(_run_node(script)) == {
-        "resumeCalls": 1,
+        "resumeCalls": 0,
         "listenerCounts": {
             "click": 0,
             "keydown": 1,
             "touchstart": 0,
         },
-        "removeCalls": [
-            {"type": "click", "handlerName": "enableAudioOnFirstInteraction"},
-            {"type": "keydown", "handlerName": "enableAudioOnFirstInteraction"},
-            {"type": "touchstart", "handlerName": "enableAudioOnFirstInteraction"},
-        ],
-        "debugMessages": ["Audio context enabled"],
+        "removeCalls": [],
+        "debugMessages": [],
         "warnings": [],
     }
 

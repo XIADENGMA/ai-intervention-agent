@@ -71,7 +71,7 @@
     "skipToContent": "跳轉到內容"
   },
   "feedback": {
-    "charCounter": "{{count}} 字元"
+    "byteCounter": "{{size}} 位元組"
   },
   "settings": {
     "main": "設定",

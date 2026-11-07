@@ -48,11 +48,22 @@
     }
   }
 
+  // R1036: the height written in the style attribute of the box. The native resize grip
+  // leaves the dragged height there and nowhere else; layout (a narrower window, a turned
+  // phone, the max-height of the narrow-screen rules) never writes it.
+  function _inlineHeight(textarea) {
+    return (textarea.style && textarea.style.height) || "";
+  }
+
   function applyPersistedHeight(textarea) {
     if (!textarea) return false;
     const persisted = readPersistedHeight();
     if (persisted === null) return false;
     textarea.style.height = persisted + "px";
+    // The height applied here is not a drag: the observer must not save it back.
+    if (activeResizeBinding && activeResizeBinding.textarea === textarea) {
+      activeResizeBinding.inlineHeight = _inlineHeight(textarea);
+    }
     return true;
   }
 
@@ -87,17 +98,29 @@
       observer: null,
       handler: null,
       timeoutId: null,
+      // R1036: the inline height this binding has accounted for: the one the box had when
+      // it was bound (the one applied from the store included) or the last one it saved.
+      inlineHeight: _inlineHeight(textarea),
     };
     const handler = function () {
       if (binding.timeoutId) {
         clearTimeout(binding.timeoutId);
       }
       binding.timeoutId = setTimeout(function () {
+        binding.timeoutId = null;
+        // R1036: the box also changes size by itself (the observer reports its first size
+        // at load, a click in the box ends in the fallback below). Only a drag of the grip
+        // is the person's choice, and a drag is what changes the inline height: anything
+        // else must not become the saved height, or a size the person never chose (the
+        // default one, the one a small window allowed for a moment) would replace the
+        // style sheet's size, and the height the person did choose, at the next visit.
+        const inline = _inlineHeight(textarea);
+        if (inline === binding.inlineHeight) return;
+        binding.inlineHeight = inline;
         const h = textarea.offsetHeight;
         if (h >= MIN_HEIGHT_PX && h <= MAX_HEIGHT_PX) {
           persistHeight(h);
         }
-        binding.timeoutId = null;
       }, DEBOUNCE_MS);
     };
     binding.handler = handler;

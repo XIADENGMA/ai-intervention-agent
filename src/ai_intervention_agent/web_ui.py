@@ -97,6 +97,7 @@ from ai_intervention_agent.web_ui_routes import (
     TaskRoutesMixin,
 )
 from ai_intervention_agent.web_ui_routes._request_body import (
+    MAX_TEXT_FIELD_BYTES,
     BoundedJSONProvider,
     request_too_large_response,
     require_json_object,
@@ -577,6 +578,9 @@ class WebFeedbackUI(
         self._write_origin_allowlist = tuple(_cors_origins)
 
         self.app.config["MAX_CONTENT_LENGTH"] = MAX_TOTAL_UPLOAD_BYTES + 1024 * 1024
+        # 一个文本字段（回答的文字）的上限，写明白而不是依赖 Flask 的默认值；答案框下面的
+        # 字数提示读的就是这个值（R1037）。
+        self.app.config["MAX_FORM_MEMORY_SIZE"] = MAX_TEXT_FIELD_BYTES
 
         self.app.config["SWAGGER"] = {
             "title": "AI Intervention Agent API",
@@ -1516,6 +1520,20 @@ class WebFeedbackUI(
         except Exception:
             ios_a2hs_dismissed = False
 
+        # R1037: the biggest text field the server takes, in bytes: the counter under the answer box
+        # measures the answer against it. Empty when there is no usable limit (the counter only
+        # counts), which includes a bare instance without an app, as the context tests build one.
+        # A string like every value the template interpolates with ``{{ }}``.
+        app = getattr(self, "app", None)
+        text_limit = app.config.get("MAX_FORM_MEMORY_SIZE") if app is not None else None
+        feedback_text_max_bytes = (
+            str(text_limit)
+            if isinstance(text_limit, int)
+            and not isinstance(text_limit, bool)
+            and text_limit > 0
+            else ""
+        )
+
         return {
             "csp_nonce": self._get_csp_nonce(),
             "version": get_project_version(),
@@ -1602,6 +1620,7 @@ class WebFeedbackUI(
             "feedback_char_counter_version": _compute_file_version(
                 str(static_dir / "js" / "feedback_char_counter.js")
             ),
+            "feedback_text_max_bytes": feedback_text_max_bytes,
             "feedback_drafts_version": _compute_file_version(
                 str(static_dir / "js" / "feedback_drafts.js")
             ),

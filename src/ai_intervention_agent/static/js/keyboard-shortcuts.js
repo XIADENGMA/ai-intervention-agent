@@ -214,6 +214,8 @@ const KeyboardShortcuts = (function () {
         // R943: a held key repeats; once the answer has gone out, it would send the draft
         // of the next task.
         if (event && event.repeat) return;
+        // R1033: the answer is behind a dialog (inert, yet a click from a script goes through).
+        if (isModalDialogOpen()) return;
         const submitBtn = document.getElementById('submit-btn');
         if (submitBtn && !submitBtn.disabled) {
           submitBtn.click();

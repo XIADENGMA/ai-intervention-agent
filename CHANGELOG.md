@@ -1706,6 +1706,92 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   any more (`allowRepeat` stays an option of the registry). The two bracket tests of the R1031
   module were turned round (a held bracket switches once; no default shortcut asks to repeat):
   both fail on the R1031 code; 6 one-point mutants are all caught.
+- Cmd/Ctrl+Enter no longer sends the answer from behind a dialog (R1033, the user's decision). The
+  page has four dialogs over the answer: the settings panel, the "Insert code" box, the large view
+  of a picture and the list of keyboard shortcuts. While one is open the rest of the page is inert,
+  yet Cmd/Ctrl+Enter stayed a page-wide shortcut: the handler of `app.js` called `submitFeedback()`
+  and the shortcut of `keyboard-shortcuts.js` clicked the Submit button (a click from a script goes
+  through an inert button). In the "Insert code" box, where the key is the natural way to say
+  "done", it sent the answer instead; in a settings field (the Bark address, the device key) it
+  sent whatever was in the answer box. Both now ignore the key while a dialog is open (they ask the
+  question the task keys of `keyboard-shortcuts.js` already ask: an `aria-modal` element that is not
+  hidden), and the key still has its default prevented there. In the "Insert code" box the key now
+  inserts the code, as the Insert button does: a held key inserts once, and an empty box says so
+  once and stays open. A new module of 19 tests runs the real scripts in Node (the page handler,
+  the registry, the key handler of the box, and the whole `app.js` with each dialog opened and
+  closed the way the page does it): 16 fail on the old code, the other 3 are controls; 13
+  one-point mutants are all caught. An older test that runs the page shortcut of `app.js` on its
+  own (R943) learned the one new helper it calls.
+- An extension-host test no longer fails when the window changes focus (R1034). "a page that has
+  not reported ready hears nothing, then hears how things stand when it does" reads the state of
+  the real VS Code window twice: the page hears it when it reports ready, inside `reportReady()`,
+  and the test compared that with the state read 50 ms later. The provider of the test is not
+  wired to the window events (only the one of the extension is), so a change of focus in those
+  50 ms (the test window losing focus to another application) made the comparison fail, as in one
+  gate run (heard `focused: true`, window now `false`) while the extension did what it should.
+  The test now reads the state in the same tick as `reportReady()`, as the test of a panel shown
+  again already does.
+- A sound that cannot play yet is given up, not held until the first click (R1035, the user's
+  decision). A browser keeps an `AudioContext` locked until the person has used the page, and
+  `resume()` before that is a promise that does not settle. `playSound` awaited it, so on a page
+  nobody had clicked yet (a request arrives while the tab is open in the background: the usual way
+  this page is used) the chime of every new request waited for the first click and then played,
+  late and together with every other chime that had piled up behind it; the fallback called
+  `resume()` without waiting and started its buffer on the locked context, which held the sound and
+  played it at the unlock too. Now a sound waits 0.3 s for the context to run and is given up when
+  it does not (recorded in the page's event log as `audio_locked`; the page still tells the person
+  of the request in the other ways it has), the fallback starts its buffer only on a context that
+  is running, and `interrupted`, Safari's word for a context another app has taken the audio from,
+  is resumed like `suspended`. The first click, key press or touch on the page unlocks the context
+  for the sounds after it: the handlers belong to the notification manager, which owns the
+  context, go away once it runs and come back when it stops running again. The one-shot unlock
+  that lived in `app.js` is gone: the first gesture of any kind used it up, among them a touch on
+  iOS (where only the end of a touch unlocks audio), an Escape key press and a click before the
+  context existed (it is created only after the settings are loaded and the service worker is
+  registered), and none of those unlocked anything. A new module of 13 tests runs the real
+  `notification-manager.js` in Node against a browser stand-in (a context that starts locked,
+  settles `resume()` only inside a counted gesture and plays at the unlock what was started while
+  locked): 9 fail on the old code, the other 4 are controls; 22 one-point mutants are all caught.
+  Three tests of the button wiring of `app.js` (R452) now say that the page script adds no audio
+  handlers of its own, and the finally-block audit (R279) lists the timer cleanup.
+- The answer box remembers a height only after the person has dragged it (R1036, the user's
+  decision). `feedback_textarea_height.js` saved the height of the box whenever the box changed
+  size, for whatever reason: the `ResizeObserver` reports the first size of the box at load, so
+  every person who never touched the grip had the default height saved, and it reports again every
+  time the page lays the box out anew (a narrower window, a turned phone, the `max-height` of the
+  narrow-screen layout, a tab that shows the box again). The next visit applied that number as an
+  inline height: a size nobody chose, now overriding the style sheet, and worse, a height the
+  person had chosen (600 px, say) was overwritten by the 250 px a small window allowed the box for
+  a moment. The browser writes the dragged height into the style attribute of the box (the native
+  grip leaves its result nowhere else) and layout never does, so the module now remembers the
+  inline height it has accounted for (the one the box had when it was bound, the one it applied
+  from the store, the last one it saved) and saves the height of the box only when the inline
+  height has become something else; without a `ResizeObserver` the same check runs when the mouse
+  is released, so a click in the box saves nothing. A height that an earlier version saved is
+  kept: it cannot be told from a chosen one. A new module of 14 tests runs the real script in Node
+  (a box whose inline and rendered heights are separate things: a drag sets both, a layout change
+  only the second): 9 fail on the old code, the other 5 are controls; 15 one-point mutants are all
+  caught.
+- The counter under the answer box counts bytes, against the limit the server states (R1037, the
+  user's decision). `feedback_char_counter.js` counted characters and turned amber at 800,000 and
+  red at 1,000,000: numbers that follow the limit of the agent's *question*
+  (`MAX_MESSAGE_LENGTH`). The server refuses an answer whose text field is larger than 500,000
+  *bytes* (Werkzeug's `MAX_FORM_MEMORY_SIZE`, applied to each text field of the form), and a
+  browser sends every line break of a text field as CR LF. So a 300,000-character Chinese answer,
+  900,000 bytes, showed a calm "300,000 chars" and was refused with a 413, and the counter would
+  have turned red only far beyond anything the server takes. The limit is now stated once
+  (`MAX_TEXT_FIELD_BYTES`, the same 500,000 that Flask used by default), configured as
+  `MAX_FORM_MEMORY_SIZE`, and written on the counter by the page as `data-max-bytes`; the counter
+  measures the trimmed text, which is what is sent, as the request carries it (UTF-8 bytes, a line
+  break as two), reads "N bytes", from 80 % of the limit "N / LIMIT bytes" in amber, above the
+  limit in red (a field of exactly the limit is taken), and with no usable limit on the page it
+  only counts. The translation key is now `feedback.byteCounter` (`{{size}}`; the old
+  `feedback.charCounter` is gone). The panel in VS Code has no counter and is not changed. A new
+  module of 31 tests runs the real script in Node and the server through the Flask test client
+  (600 random strings against the size of the field Node's `FormData` builds; the counter and the
+  server agree at 499,999, 500,000 and 500,001 bytes): 29 fail on the old code, the other 2 are
+  controls; 37 one-point mutants are all caught. The counter tests of R138, R452 and R734 now say
+  bytes.
 
 ## [1.9.1] - 2026-10-28
 
