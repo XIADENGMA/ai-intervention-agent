@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Callable
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ai_intervention_agent.enhanced_logging import EnhancedLogger
 
@@ -26,6 +26,7 @@ class FileWatcherMixin:
         _file_watcher_stop_event: threading.Event
         _file_watcher_thread: threading.Thread | None
         _save_timer: threading.Timer | None
+        _pending_changes: dict[str, Any]
         _config_change_callbacks: list[Callable[[], None]]
 
         def reload(self) -> None: ...
@@ -95,11 +96,17 @@ class FileWatcherMixin:
         logger.info("配置文件监听器已停止")
 
     def shutdown(self) -> None:
-        """关闭配置管理器：刷新待保存变更、停止文件监听、取消定时器（幂等）"""
+        """关闭配置管理器：刷新待保存变更、停止文件监听、取消定时器（幂等）
+
+        只在有排着的保存时才写：没改动的进程退出时不碰文件。内存里的配置填满了默认值，文件
+        缺键时（手写的精简配置、升级后缺新键的旧配置）序列化出来总和文件不同，无条件保存会把
+        默认值写进文件，别的进程也会收到一次没人做过的修改（R1005）。
+        """
 
         try:
-            if hasattr(self, "force_save") and callable(self.force_save):
-                self.force_save()
+            with self._lock:
+                if self._save_timer is not None or self._pending_changes:
+                    self.force_save()
         except Exception as e:
             logger.debug(f"shutdown 时强制保存失败（忽略）: {e}")
 

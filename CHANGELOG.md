@@ -1128,6 +1128,78 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   Dark Modern, Monokai and High Contrast. Every token that the panel colours and its Prism can
   produce reaches 4.5:1 in every one of them. 178 checks fail on the old CSS, and 4 one-point
   mutants are all killed.
+- Saving the config no longer overwrites an edit made to the file by hand or by another
+  process (R1003). The agent keeps the config in memory and writes it 3 s after a change. The
+  file watcher looks at the file every 2 s; when the file changed, it loads it and drops what was
+  not saved yet ("the external edit wins", R876). The save itself never looked at the file: it
+  wrote the in-memory config onto the text this process had last read. When the save came first,
+  a hand edit made in the last two seconds, or a setting saved by another process on the same
+  file, was overwritten with the old copy, comments included. A process that exited with an old
+  copy did the same to a change saved a moment before. The network-security save (API token
+  rotation, the access-control settings) did it every time: it patched its section into the text
+  it had last read. A hand edit to any other section that the watcher had not loaded yet was
+  reverted, and a file that was empty at load and filled in by hand afterwards was written back
+  empty. In a probe, a page setting waiting to be saved overwrote a hand edit, the
+  network-security save put `sound_volume = 33` back to 80, and a second process that exited
+  without changes of its own undid the first one's saved `bark_url`. Both saves now compare the
+  file with what this process last read or wrote:
+  - the debounced save and the save at exit write nothing when the file changed, and load it
+    instead; the file watcher still sees the change and tells the other components;
+  - the network-security save loads the file first and then changes only its own section, all
+    inside the lock;
+  - a file that no longer parses is refused, as at load time (R783).
+
+  The comparison is by content, so a touched file, a BOM, CRLF line endings and a deleted file
+  are not edits. A test that expected the network-security save to replace a file that had
+  become invalid JSON with only its own section now expects the refusal, and the two R119 tests
+  that call the save on a bare host give that host a lock. A new module of 25 tests: 18 fail on
+  the old code, the other 7 are controls; 11 one-point mutants are all caught.
+- A JSON config file keeps its `network_security` section when the agent saves it (R1004). The
+  in-memory config never holds that section; it is read from the file when it is needed. A TOML
+  save writes into the text it last read, so the section stays, but the JSON save wrote only the
+  in-memory config. Every save of a JSON config file removed the API token, the allowed networks,
+  the blocked addresses and the access-control switch from the file: a setting changed on the
+  page, a language switch, even a process that exited without changes (the text without the
+  section never equals the file, so the save at exit always wrote). The next read fell back to
+  the defaults (loopback only, no token), so remote access stopped working. JSON is used only
+  when the config path is given explicitly; an auto-discovered `config.json` is migrated to TOML.
+  The JSON save now carries the section over from the text this process last read or wrote, as
+  it was written and in its place; a file without the section does not get one. A new module of
+  8 tests: 6 fail on the old code, the other 2 are controls; 5 one-point mutants are all caught.
+- A process that changed nothing leaves the config file alone when it exits (R1005). Every
+  process (the MCP server, the Web UI) saved the config at exit. R751 skipped that write when the
+  text equalled the file, but the text is the file plus the defaults it lacks: for a short
+  hand-written config, or a config from an older version without the keys added since, it
+  always differed. A three-line hand-written file came back with fifty lines of defaults the
+  first time a process exited, the other processes reloaded it, and the Web UI announced a
+  configuration change nobody had made. The exit now writes only what was waiting to be saved:
+  a change from the page or the API whose 3 s delay had not run out. `force_save()` and a save
+  from the page still write every setting, defaults included. The configuration guide described
+  the write-back at exit as expected (R795's note); it now says the exit writes only a change
+  that was not saved yet. The R795 test that looked for the write-back in the file after a real
+  process exited now checks that the file is as the user wrote it, and the R1003 test of a
+  process exiting with an old copy gives that process a change of its own, since an exit without
+  one no longer saves. A new module of 13 tests: 7 fail on the old code and docs, the other 6
+  are controls; 4 one-point mutants are all caught.
+- `POST /api/tasks` refuses task IDs that the page and the VS Code panel cannot address
+  (R1006). The MCP server makes every ID it uses (a cleaned project name, `-` and a UUID), but the
+  route took any non-blank string from any client that can reach the API. The page and the panel
+  ask for a task at `/api/tasks/<encoded id>/…`:
+  - a task called `a/b` was created and then answered 404 to its details, its answer and its
+    closing, because the server decodes `%2F` before it picks the route: a question nobody could
+    answer or remove, kept across restarts and taking one of the ten places of the queue;
+  - `.` and `..` are not encoded, and a browser resolves them as path steps: the answer to a task
+    called `..` went to `/api/submit`, which gives an answer without a task to the active task,
+    so it reached another question;
+  - a 100 000-character ID was created, and no URL could name it.
+
+  The route now answers 400 for `.`, `..`, an ID with `/` or a control character, and one longer
+  than 512 characters, and says which. Every other ID is taken as before, and every ID it takes
+  can be reached from the page. Found by a malformed-input sweep of 16 of the 20 mutating routes
+  against a real Web UI (about 3,200 requests; apart from this, no 5xx and no logged error); the
+  two that send real notifications, the one that opens an editor and the one that stops the
+  server were left out. A new module of 41 tests: 25 fail on the old code, the other 16 are
+  controls; 7 one-point mutants are all caught.
 
 ## [1.9.1] - 2026-10-28
 

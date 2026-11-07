@@ -37,6 +37,7 @@ CHANGELOG 详细论证。
 
 from __future__ import annotations
 
+import threading
 import unittest
 from unittest.mock import MagicMock
 
@@ -223,6 +224,8 @@ class TestNetworkSecurityCreateDefaultConfigR119(unittest.TestCase):
             pass
 
         host = _Host()
+        # 读改写在宿主的锁里进行（R1003），没走 __init__ 的宿主要自己带一把
+        host._lock = threading.RLock()
         host.config_file = MagicMock()
         host.config_file.exists = MagicMock(return_value=False)
 
@@ -269,6 +272,7 @@ class TestNetworkSecurityCreateDefaultConfigR119(unittest.TestCase):
             pass
 
         host = _Host()
+        host._lock = threading.RLock()
         host.config_file = MagicMock()
         host.config_file.exists = MagicMock(return_value=False)
         # ty: 同上方注释——unittest.mock monkey-patch 的标准用法。

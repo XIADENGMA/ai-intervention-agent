@@ -924,11 +924,49 @@ class ConfigManager(
         """触发延迟保存（通过 _schedule_save 调度）"""
         self._schedule_save()
 
+    def _json_to_save(self) -> dict[str, Any]:
+        """JSON 文件要写的内容。
+
+        内存里的配置不含 ``network_security``，这一段从本进程最近一次读到或写出的文本里照原样、
+        在原来的位置带上；否则每次保存都把它从文件里删掉（R1004）。TOML 在原文上改，本来就带着。
+        """
+        try:
+            previous = json.loads(self._original_content or "{}")
+        except ValueError:
+            previous = None
+        if not isinstance(previous, dict) or "network_security" not in previous:
+            return self._config
+        data: dict[str, Any] = {}
+        for key in previous:
+            if key == "network_security":
+                data[key] = previous[key]
+            elif key in self._config:
+                data[key] = self._config[key]
+        for key, value in self._config.items():
+            data.setdefault(key, value)
+        return data
+
+    def _changed_on_disk_since_last_seen(self) -> bool:
+        """磁盘上的文件不是本进程最近一次读到或写出的内容：别的进程或手动编辑改过它。
+
+        读不到（不存在、没有权限）时无从比较，按没改过处理；不是合法的 UTF-8 就一定不是本进程写的。
+        """
+        try:
+            on_disk = self.config_file.read_text(encoding="utf-8-sig")
+        except UnicodeDecodeError:
+            return True
+        except OSError:
+            return False
+        return on_disk != (self._original_content or "")
+
     def _save_config_immediate(self):
         """原子写入配置文件（tempfile + os.replace，防崩溃截断）；内容与最近一次读写一致时不写盘。
 
         磁盘上的文件加载失败时（``_on_disk_config_invalid``）一律不写：此时内存里是默认配置或
         上一份好配置，写回去会盖掉用户的内容。退出时的 ``force_save`` 也走这里（R783）。
+
+        文件在本进程上次读写之后被改过时也不写，改为重新加载（external-edit-wins）：文件监听
+        每 2 秒才看一次，延迟保存可能先到，用旧内容盖掉刚做的修改（R1003）。
         """
         if self._on_disk_config_invalid:
             logger.warning(
@@ -944,10 +982,19 @@ class ConfigManager(
             elif self._is_toml_file():
                 content = tomlkit.dumps(tomlkit.item(self._config))
             else:
-                content = json.dumps(self._config, indent=2, ensure_ascii=False)
+                content = json.dumps(self._json_to_save(), indent=2, ensure_ascii=False)
 
             if content == self._original_content and self.config_file.exists():
                 logger.debug(f"配置内容无变化，跳过写入: {self.config_file}")
+                return
+
+            if self._changed_on_disk_since_last_seen():
+                # _last_file_mtime 不动：文件监听照样会发现这次修改，通知其他组件
+                logger.warning(
+                    "配置文件在本进程上次读写之后被改过（另一个进程或手动编辑），"
+                    f"本进程尚未保存的修改作废，改为重新加载: {self.config_file}"
+                )
+                self.reload()
                 return
 
             atomic_write_text(self.config_file, content, keep_existing_mode=True)

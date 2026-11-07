@@ -33,8 +33,9 @@
 * 加载本身不改文件，旧键留在原处；日志里有一条 INFO 提示"这是旧名字，已按新名字读取"。
 * 旧版的 ``config.jsonc`` / ``config.json`` 迁移成 TOML 时也一样：模板里的新键带着默认值，
   旧名字不先放到新名字上就会被盖住。
-* 进程退出时会把合并了默认值的配置写回文件（既有行为）；写回去的是旧名字对应的值，不是默认值——
-  否则退出一次，用户写的旧值就在文件里被默认值永久盖掉。
+* 保存时（通过 Web UI 或接口改了设置）会把合并了默认值的配置写回文件；写回去的是旧名字对应的值，
+  不是默认值——否则保存一次，用户写的旧值就在文件里被默认值永久盖掉。没有改动的进程退出时
+  不写文件（R1005），旧值原样留着。
 """
 
 from __future__ import annotations
@@ -739,10 +740,9 @@ class TestRealProcess:
         assert sections["web_ui"]["http_retry_delay"] == 2.5
         assert sections["web_ui"]["http_request_timeout"] == 41
 
-        # 进程退出时会把合并了默认值的配置写回文件（既有行为）。写回去的必须是旧名字对应的值：
-        # 修之前这里是默认值（frontend_countdown = 240），旧值在第一次退出时就被盖死了。
+        # R795 之前，退出时写回的是默认值（frontend_countdown = 240），旧值在第一次退出时就被盖死；
+        # 没有改动的进程退出时不写文件（R1005），文件就是用户写的样子，旧值还在。
         text = path.read_text(encoding="utf-8")
-        assert re.search(r"^frontend_countdown = 120$", text, re.MULTILINE), text
-        assert re.search(r"^backend_max_wait = 900$", text, re.MULTILINE), text
-        assert re.search(r"^http_retry_delay = 2.5$", text, re.MULTILINE), text
+        assert text == _toml(LEGACY_ONLY)
         assert re.search(r"^auto_resubmit_timeout = 120$", text, re.MULTILINE), text
+        assert not re.search(r"^frontend_countdown = ", text, re.MULTILINE), text

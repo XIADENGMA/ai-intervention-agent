@@ -86,6 +86,29 @@ COUNTDOWN_EXTEND_REASONS: tuple[str, ...] = (
 # 转而提交已输入的内容，而不是 backend 先放弃任务。
 COUNTDOWN_TYPING_EXTENDS_MAX: int = 30
 
+# 生成的任务 ID 是工作目录名（最长 255 个字符）加 ``-`` 和 36 位的 UUID
+TASK_ID_MAX_LENGTH: int = 512
+
+
+def _task_id_unusable_reason(task_id: str) -> str | None:
+    """这个任务 ID 放不进页面和 VS Code 面板拼出来的地址时，说明原因；放得进时返回 ``None``。
+
+    两边都用 ``/api/tasks/<encodeURIComponent(id)>/submit`` 这样的地址。``/`` 在 Werkzeug 匹配
+    路由之前就被解码回来，这样的任务建得出来，却打不开、答不了、关不掉。``.`` 和 ``..`` 不会被
+    编码，浏览器按 URL 规范把它们当成“当前目录”和“上一级”：``/api/tasks/../submit`` 实际发到
+    ``/api/submit``，没带 ``task_id`` 的答案落到当前活动的任务上。控制字符会混进日志，太长的 ID
+    超出 URL 的长度上限（R1006）。
+    """
+    if task_id in (".", ".."):
+        return "task_id 不能是 . 或 .."
+    if "/" in task_id:
+        return "task_id 不能含 /"
+    if any(ord(char) < 0x20 or 0x7F <= ord(char) < 0xA0 for char in task_id):
+        return "task_id 不能含控制字符"
+    if len(task_id) > TASK_ID_MAX_LENGTH:
+        return f"task_id 最长 {TASK_ID_MAX_LENGTH} 个字符"
+    return None
+
 
 def _read_sse_schema_validate_mode() -> str:
     """读 ``AIIA_SSE_SCHEMA_VALIDATE`` 环境变量, 返回合法的 mode。
@@ -411,14 +434,15 @@ class _SSEBus:
         ``after_id``（来自 ``Last-Event-ID`` header / query）= 客户端最后看到
         的事件 id。补发策略：
         - ``None``：纯订阅，从订阅时刻起的下一条 emit 开始收。
-        - 落在 history 范围内（``oldest_id <= after_id < latest_id``）：把
-          history 里 ``id > after_id`` 的事件按序压入新 queue，客户端无感补齐。
-        - ``after_id`` 太旧（已被 evict）或 ``after_id < 0`` 但 history 非空：
-          塞一个 ``gap_warning`` 事件 + 后续所有 history（如 history 仍非空），
-          告诉客户端"我可能丢了若干事件，请主动 refetch 全量"。
-        - ``after_id`` 比 ``_next_id - 1`` 还大（客户端比 server 还新，说明
-          server 重启了 _next_id 归零）：当作首次订阅，可选发 reset 事件，但
-          为了简单先按 ``None`` 处理，gap_warning 已经覆盖兜底。
+        - ``oldest_id - 1 <= after_id < latest_id``：把 history 里 ``id > after_id``
+          的事件按序压入新 queue，从最旧的开始，放不下（超过 queue 容量）的丢掉，不另行提示。
+          页面、面板和扩展宿主都不靠补发：它们在连上时重新拉一次任务列表（R837）。
+        - ``after_id < oldest_id - 1``（缺的事件已被 evict，或 ``after_id < 0``）且
+          history 非空：塞一个 ``gap_warning`` 事件 + history 里的事件（不超过 queue
+          容量），告诉客户端"我可能丢了若干事件，请主动 refetch 全量"。
+        - ``after_id >= latest_id``：客户端已经是最新的。比最新的还大说明 server 重启过、
+          编号从 1 重来，同样按 ``None`` 处理：不补发，也不发 ``gap_warning``。重启后、
+          连上之前的事件由页面和面板在连上时重新拉一次任务列表补齐（R837）。
         """
         q: queue.Queue = queue.Queue(maxsize=self._QUEUE_MAXSIZE)
 
@@ -1486,7 +1510,10 @@ class TaskRoutesMixin:
                   properties:
                     task_id:
                       type: string
-                      description: 任务唯一标识符
+                      maxLength: 512
+                      description: |
+                        任务唯一标识符（首尾空白去掉）。不能是 "." 或 ".."，不能含 "/" 和控制字符：
+                        页面和 VS Code 面板把它编码进 URL 路径，这样的 ID 拼出来的地址到不了这个任务（R1006）。
                     prompt:
                       type: string
                       description: 提示文本（Markdown 格式）
@@ -1648,6 +1675,9 @@ class TaskRoutesMixin:
                 )
 
             task_id = task_id_raw.strip()
+            unusable = _task_id_unusable_reason(task_id)
+            if unusable is not None:
+                return jsonify({"success": False, "error": unusable}), 400
             prompt = prompt_raw
 
             predefined_options: list[str] | None = None

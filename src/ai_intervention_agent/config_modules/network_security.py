@@ -131,6 +131,7 @@ class NetworkSecurityMixin:
         def _trigger_config_change_callbacks(self) -> None: ...
         def _parse_config_content(self, content: str) -> dict[str, Any]: ...
         def _validate_config_structure(self, content: str) -> None: ...
+        def reload(self) -> None: ...
 
     def _validate_network_security_config(self, raw: Any) -> dict[str, Any]:
         """强校验并归一化 network_security（与文档/模板对齐，兼容旧字段）。
@@ -218,67 +219,77 @@ class NetworkSecurityMixin:
         atomic_write_text(self.config_file, new_content, keep_existing_mode=True)
 
     def _save_network_security_config_immediate(self, validated_ns: dict[str, Any]):
-        """将 network_security 原子写回配置文件（不走通用保存逻辑，避免被排除）。"""
-        if self._on_disk_config_invalid:
-            raise RuntimeError(
-                f"配置文件无法解析，为避免覆盖你的内容已拒绝写入: {self.config_file}"
-            )
-        try:
-            if not self.config_file.exists():
-                self._create_default_config_file()
-        except Exception as e:
-            try:
-                import logging
+        """将 network_security 原子写回配置文件（不走通用保存逻辑，避免被排除）。
 
-                logging.getLogger(__name__).debug(
-                    "[R119] _save_network_security_config_immediate "
-                    f"_create_default_config_file 失败 (将由后续 read 兜底): "
-                    f"{type(e).__name__}: {e}"
+        文件在本进程上次读写之后被改过（另一个进程或手动编辑）时先重新加载，再在读进来的内容上
+        只改这一段：在旧内容上改会把别人的修改盖掉。读、改、写都在锁里，延迟保存插不进来（R1003）。
+        """
+        with self._lock:
+            if self._on_disk_config_invalid:
+                raise RuntimeError(
+                    f"配置文件无法解析，为避免覆盖你的内容已拒绝写入: {self.config_file}"
                 )
+            try:
+                if not self.config_file.exists():
+                    self._create_default_config_file()
+            except Exception as e:
+                try:
+                    import logging
+
+                    logging.getLogger(__name__).debug(
+                        "[R119] _save_network_security_config_immediate "
+                        f"_create_default_config_file 失败 (将由后续 read 兜底): "
+                        f"{type(e).__name__}: {e}"
+                    )
+                except Exception:
+                    pass
+
+            content = ""
+            try:
+                if self.config_file.exists():
+                    content = self.config_file.read_text(encoding="utf-8-sig")
+            except Exception as e:
+                raise RuntimeError(f"读取配置文件失败: {e}") from e
+
+            if content != (self._original_content or ""):
+                self.reload()
+                if self._on_disk_config_invalid:
+                    raise RuntimeError(
+                        f"配置文件无法解析，为避免覆盖你的内容已拒绝写入: {self.config_file}"
+                    )
+
+            if self._is_toml_file():
+                base = content or (self._original_content or "")
+                if base:
+                    new_content = self._save_network_security_toml(validated_ns)
+                else:
+                    import tomlkit as _tk
+
+                    doc = _tk.document()
+                    doc["network_security"] = validated_ns
+                    new_content = _tk.dumps(doc)
+                try:
+                    self._atomic_write_config(new_content)
+                except Exception as e:
+                    raise RuntimeError(f"写入配置文件失败: {e}") from e
+                self._original_content = new_content
+                self._update_file_mtime()
+                return
+
+            try:
+                full = json.loads(content) if content.strip() else {}
+                if not isinstance(full, dict):
+                    full = {}
             except Exception:
-                pass
-
-        content = ""
-        try:
-            if self.config_file.exists():
-                content = self.config_file.read_text(encoding="utf-8-sig")
-        except Exception as e:
-            raise RuntimeError(f"读取配置文件失败: {e}") from e
-
-        if self._is_toml_file():
-            base = content or (self._original_content or "")
-            if base:
-                new_content = self._save_network_security_toml(validated_ns)
-            else:
-                import tomlkit as _tk
-
-                doc = _tk.document()
-                doc["network_security"] = validated_ns
-                new_content = _tk.dumps(doc)
+                full = {}
+            full["network_security"] = validated_ns
+            new_content = json.dumps(full, indent=2, ensure_ascii=False)
             try:
                 self._atomic_write_config(new_content)
             except Exception as e:
                 raise RuntimeError(f"写入配置文件失败: {e}") from e
-            with self._lock:
-                self._original_content = new_content
-            self._update_file_mtime()
-            return
-
-        try:
-            full = json.loads(content) if content.strip() else {}
-            if not isinstance(full, dict):
-                full = {}
-        except Exception:
-            full = {}
-        full["network_security"] = validated_ns
-        new_content = json.dumps(full, indent=2, ensure_ascii=False)
-        try:
-            self._atomic_write_config(new_content)
-        except Exception as e:
-            raise RuntimeError(f"写入配置文件失败: {e}") from e
-        with self._lock:
             self._original_content = new_content
-        self._update_file_mtime()
+            self._update_file_mtime()
 
     def set_network_security_config(
         self, config: dict[str, Any], save: bool = True, trigger_callbacks: bool = True

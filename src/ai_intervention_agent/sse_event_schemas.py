@@ -41,12 +41,16 @@ EVENT_SCHEMAS: dict[str, EventSchema] = {
         required_fields=frozenset({"reason", "hint"}),
         optional_fields=frozenset(),
         description=(
-            "The ``config.toml`` file's mtime changed (file-watcher loop "
-            "detected). Subscribers should prompt the user / reload "
-            "client-side config. ``reason`` is currently always "
-            "``config_file_modified`` but reserved for future expansion "
-            "(e.g. ``config_api_modified`` if an admin endpoint ever "
-            "edits config without touching disk)."
+            "The configuration changed, by either of two routes: the file "
+            "watcher saw ``config.toml`` change on disk (a hand edit, another "
+            "process), or this process changed a setting (the settings page, "
+            "the network-security save, an import or a restore), which is "
+            "sent at once, before the debounced save writes the file. At most "
+            "one event per 250 ms. ``reason`` is ``config_file_modified`` for "
+            "both, so a subscriber cannot tell them apart: the page shows the "
+            "hint except for 5 s after its own save, the VS Code panel syncs "
+            "its language, and the extension host syncs its language and shows "
+            "the hint in the status bar for 6 s."
         ),
         emitted_by=("src/ai_intervention_agent/web_ui_config_sync.py",),
     ),
