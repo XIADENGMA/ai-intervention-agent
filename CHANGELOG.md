@@ -704,6 +704,88 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   named by a value it takes, and the Bark row of §4 names `0.0.0.0` and `::`. On the old code and
   docs the wildcard and doc checks fail, the controls pass. The generated `docs/api.zh-CN` page of
   `server_config` follows the docstring.
+- Troubleshooting §4 ("No notifications arrive") points at controls the page has (R965). The Web
+  row said to click the bell icon on the page and choose "Allow notifications" (the Chinese page:
+  the bell at the top right); there is no bell. The browser is asked at the first click or key
+  press on the page while "Auto-request browser notification permission" is on (the default), and
+  by "Test desktop notification" under "Test functions"; the "Notification permission" row of the
+  settings shows the state, `Denied (please allow in browser site settings)` when refused. The Sound
+  row said "Settings → Sound → toggle Mute off"; the controls are "Mute mode" and "Volume control"
+  under "Sound notifications". Both languages now name them as on screen. A new module of 3 tests:
+  every bold name in the Web and Sound rows is a text of the page in that language, the Web row
+  names the test button, the permission row and its refused state, and no bell is left (all fail on
+  the old docs).
+- The README of the VS Code extension says which settings and switches the extension has (R966).
+  It said the notification toggles "Web / sound / system / Bark" live in the Notifications section
+  of the panel's Settings page; that section has the master switch ("Enable Notifications"),
+  "macOS Native Notification" (only on a macOS host) and Bark, while the browser and sound
+  channels are set on the Web UI's settings page and the system channel only in `config.toml`
+  (`system_enabled`). Its list of settings also missed
+  `ai-intervention-agent.webview.retainContextWhenHidden`, which `package.json` declares. Both
+  languages now describe the extension as it is. A new module of 4 tests: the list names every key
+  of `contributes.configuration`, the note names the panel's switches with their labels and says
+  where the other channels are set, it no longer gives the panel the web, sound and system switches,
+  and the panel markup indeed has none (3 fail on the old READMEs; the markup check is the control).
+- The README of the VS Code extension sends users to the app that really shows the macOS banners
+  (R967). It said the extension attributes notifications to the host editor and told users to look
+  for Cursor or Visual Studio Code under System Settings → Notifications. The banners come first
+  from the notifier the extension bundles (`vendor/terminal-notifier/terminal-notifier.app`, run
+  with `-title`, `-message` and `-activate`, no `-sender`), whose bundle name is
+  "AI Intervention Agent" (`com.xiadengma.aiinterventionagent.notifier`), so macOS lists them under
+  that name; `-activate` only picks the app a click brings to the front. Only when the notifier
+  cannot run does the `osascript` fallback inject `__CFBundleIdentifier` to try the editor. Both
+  languages now say so. A new module of 5 tests: the section names the notifier by the bundle name
+  in its `Info.plist`, the System Settings step looks for it first and names the editor for the
+  fallback (both fail on the old READMEs); the provider runs the notifier before the fallback,
+  passes `-activate` and no `-sender`, the fallback injects the editor's bundle id, and the bundle
+  is this project's notifier (controls). The subtest count in both READMEs is now "1,700+", as
+  R233 asks once the estimate is more than 200 ahead.
+- The configuration reference says where an empty `external_base_url` falls back to (R968). It said
+  mDNS (`http://ai.local:{port}`) and then `http://{host}:{port}`. `resolve_external_base_url` uses
+  `http://{mdns.hostname}:{port}` while mDNS is on (`ai.local` is only the default name), else the
+  listen address `network_security.bind_interface` (the row for `host` just above says that key is
+  ignored once `bind_interface` is set), with `0.0.0.0` read as `localhost`; and for notification
+  click links a loopback or wildcard result is dropped, so with the defaults (`127.0.0.1`, mDNS on
+  "auto", which is off there) Bark pushes carry no link. Both languages now say so. A new module of
+  5 tests: the row names `mdns.hostname`, `bind_interface`, `localhost` and the Bark consequence and
+  no longer `http://{host}:{port}` (fails on the old docs), and the real `resolve_external_base_url`
+  takes each route the row describes (controls).
+- Troubleshooting §6 (the "Open in IDE" button) says what the button and its endpoint do (R969).
+  It said a click does nothing, pointed at `.github/SECURITY.md` for three guards that neither
+  security policy mentions, called the first guard "loopback only", and gave the editor order as
+  environment variable → request `editor` field → cursor / code / windsurf / subl / webstorm /
+  pycharm → system opener. The settings page asks `/api/system/open-config-file/info` first and,
+  when the button cannot work, greys it out with the reason under it ("only available on the local
+  machine", or no editor and no system opener on `PATH`); the endpoint takes this computer or a
+  valid API token; it looks at the request's `editor` first (the page sends none) and only then at
+  `AI_INTERVENTION_AGENT_OPEN_WITH` and the auto-detect list, which also has code-insiders, zed,
+  mate and idea. Both languages now say so, with the button and the reasons quoted as on screen. A
+  new module of 6 tests: the button name and both reasons match the locales, no stale SECURITY
+  reference, the editors listed are `_AUTO_DETECT_EDITORS` in its order, the request field comes
+  before the environment variable and the API token is named (all fail on the old docs); the
+  endpoint and the page take that order (control).
+- Troubleshooting §1 and §2 give the command and the wait the program has (R970). §1 told users to
+  find the config file with `ai-intervention-agent --help` ("version + bin path") or by starting
+  `uvx ai-intervention-agent` and reading `config_file_path=...` from its banner: `--help` prints the
+  usage, the `event=server.boot` banner has the version, transport, Python and middleware only, and
+  that command waits as a stdio MCP server. `--print-config` prints the merged config as JSON, with
+  `config_file_path` in it. §2 said the panel polls (every second, in Chinese) and renders within
+  about 2 seconds once the Web UI is up; its polling backs off from 2 to 30 s, and its event stream
+  reconnects at most 5 s apart while the server cannot be reached (R926) and reads the task list as
+  soon as it opens, so it is about 5 seconds. Both languages now say so. A new module of 5 tests:
+  §1 uses `--print-config` and `config_file_path`, §2 says about 5 seconds (both fail on the old
+  docs); `--print-config` does print `config_file_path`, the boot banner has none, and the panel
+  reconnects within 5 s and reads the list on open (controls). The R969 entry had been written
+  twice into this changelog and into both catalogues; the copies are gone, and a second module of
+  2 tests keeps an identical row out of the catalogues and an identical entry out of [Unreleased].
+- The extension's own changelog says where the releases after 1.8.9 are (R971). It is the
+  Changelog tab of the Open VSX listing, its last entry is 1.8.9 and its [Unreleased] was empty,
+  while the project has shipped up to 1.9.1 and records the extension's changes only in this file;
+  a reader of the listing would take the extension for unchanged since July. [Unreleased] there now
+  says so and links here. A new module of 2 tests: the note links the root changelog and names the
+  last release the file has (fails on the old file), and the root changelog has releases after it.
+  Also cleaned up, outside the repository: the R925 worktree (its files were an earlier draft of
+  what 3ca8880b committed) went to the Trash and its branch, already contained in main, was deleted.
 
 ## [1.9.1] - 2026-10-28
 

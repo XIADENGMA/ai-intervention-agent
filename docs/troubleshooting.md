@@ -59,8 +59,8 @@ export AI_INTERVENTION_AGENT_WEB_UI_PORT=8181
 # Option B — Permanent change (edit config.toml)
 #
 # Locate the file with:
-#   ai-intervention-agent --help  # version + bin path
-#   uvx ai-intervention-agent     # then check banner: "config_file_path=..."
+#   ai-intervention-agent --print-config      # JSON; "config_file_path" is the file in use
+#   uvx ai-intervention-agent --print-config  # the same when it runs through uvx
 #
 # Then edit:
 #   [web_ui]
@@ -87,8 +87,9 @@ empty / spinning panel.
   Open it in a browser; if the browser fails too, see issue #1.
 - **MCP server has not started yet** — call any MCP tool once
   (e.g. `interactive_feedback`) so the server can spawn the Web UI
-  subprocess. The panel polls; once the URL is up, it renders within
-  ~2 seconds.
+  subprocess. The panel keeps trying (its event stream reconnects at
+  most 5 seconds apart) and reads the task list as soon as it connects,
+  so it renders within about 5 seconds of the Web UI coming up.
 - **The panel's script did not start** — open Output → "AI Intervention
   Agent". A healthy panel logs `event=webview.ready` once its script is
   running. If the panel is visible and the script has not reported ready
@@ -131,8 +132,8 @@ does not show the task.
 
 | Channel            | Most common cause                                                                                  | Fix                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | ------------------ | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Web**            | Browser tab is in the background and OS denied permission                                          | Click the bell icon on the page → "Allow notifications". On Safari, also enable in System Settings → Notifications → Safari.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| **Sound**          | `notification.sound_mute = true` or volume = 0                                                    | Settings page → Sound → toggle "Mute" off, raise volume. iOS / iPadOS require the page to be foregrounded once per session.                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| **Web**            | Browser tab is in the background and OS denied permission                                          | With **Auto-request browser notification permission** on (the default) the browser asks at your first click or key press on the page; Settings → **Test functions** → **Test desktop notification** asks as well. Choose Allow. If **Notification permission** reads `Denied (please allow in browser site settings)`, allow notifications for this site in the browser's site settings. On Safari, also enable in System Settings → Notifications → Safari. |
+| **Sound**          | `notification.sound_mute = true` or volume = 0                                                    | Settings → **Sound notifications** → turn **Mute mode** off and raise **Volume control**. iOS / iPadOS require the page to be foregrounded once per session. |
 | **System (plyer)** | `system_enabled = false` (the default), or macOS missing `pyobjus` (intentional skip)              | Set `system_enabled = true` under `[notification]`. macOS native notifications via plyer are intentionally skipped; the project relies on `macos_native_enabled = true` (`osascript`-based) instead. Linux requires `libnotify`; Windows uses Toast.                                                                                                                                                                                                                                                                                           |
 | **Bark**           | Wrong device key, push server unreachable, or `bark_url` not pointing at your self-hosted instance | Test the URL with `curl -v "$BARK_URL/$DEVICE_KEY/test"`. Set `bark_action = "url"` + `bark_url_template = "{base_url}/?task_id={task_id}"` for a click-through deep link. **If the URL would resolve to a loopback address** (`localhost` / `127.x.x.x` / `::1`, or the wildcard `0.0.0.0` / `::`) the agent now suppresses it server-side — the phone never gets a useless click target — and the Web UI Bark settings panel surfaces a copy-pasteable LAN-IP suggestion (`http://<lan-ip>:<port>`). Apply that to `web_ui.external_base_url` (or expose mDNS) and re-trigger. |
 
@@ -159,18 +160,27 @@ does not show the task.
 
 ## 6. `Open in IDE` button does nothing / opens the wrong editor
 
-**Symptom**: clicking "Open in IDE" on the settings page is silently
-ignored.
+**Symptom**: the **Open config file in IDE** button on the settings
+page is greyed out with a reason under it, reports an error, or opens an
+editor you did not expect.
 
-**Why**: the endpoint enforces three guards (see `.github/SECURITY.md`):
+**Why**: the endpoint behind it enforces three guards:
 
-1. **Loopback only** — non-loopback origins are 403'd.
+1. **This computer or an API token** — a request from another machine
+   is refused (403) unless it carries `network_security.api_token`, and
+   the settings page never sends one: opened from another machine, the
+   button is greyed out with `Open-in-IDE is only available on the local
+   machine running the server.`
 2. **Path whitelist** — the only paths it will hand to a child
    process are the resolved active config file and `config.toml.default`.
-3. **Editor priority**: `AI_INTERVENTION_AGENT_OPEN_WITH` env var →
-   request body's `editor` field → auto-detect chain
-   (cursor / code / windsurf / subl / webstorm / pycharm) → system
-   default opener (`open` / `xdg-open` / `start`).
+3. **Editor choice**: the request's `editor` field when it names one of
+   the editors below that is on `PATH` (the settings page sends none) →
+   `AI_INTERVENTION_AGENT_OPEN_WITH` → the first of `cursor` / `code` /
+   `code-insiders` / `windsurf` / `zed` / `subl` / `mate` / `webstorm` /
+   `pycharm` / `idea` on `PATH` → the system default opener (`open` /
+   `xdg-open` or `gio open` / `cmd /c start`). With none of them the
+   button is greyed out with `No supported IDE (Cursor / VS Code /
+   Sublime / etc.) found in PATH.`
 
 **Fix**:
 

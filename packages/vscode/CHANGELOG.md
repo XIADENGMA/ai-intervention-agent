@@ -14,6 +14,11 @@ package, MCP server, Web UI internals), see the
 
 ## [Unreleased]
 
+From 1.8.10 on, the extension's changes are recorded only in the
+[root `CHANGELOG.md`][root-changelog]: this file stops at 1.8.9. The
+entries there that concern the extension name the VS Code panel or the
+extension host.
+
 ## [1.8.9] — 2026-07-28
 
 ### Changed

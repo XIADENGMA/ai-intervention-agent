@@ -52,8 +52,8 @@ export AI_INTERVENTION_AGENT_WEB_UI_PORT=8181
 # 方案 B —— 永久换端口（编辑 config.toml）
 #
 # 找配置文件位置：
-#   ai-intervention-agent --help  # 看版本 / 二进制路径
-#   uvx ai-intervention-agent     # 启动 banner 含 "config_file_path=..."
+#   ai-intervention-agent --print-config      # 输出 JSON，"config_file_path" 就是正在用的文件
+#   uvx ai-intervention-agent --print-config  # 通过 uvx 运行时同样适用
 #
 # 然后编辑：
 #   [web_ui]
@@ -78,7 +78,7 @@ lsof -nP -iTCP:8080 -sTCP:LISTEN  # 确认端口已空闲
   在浏览器里打开试试；浏览器都打不开就先解决问题 1。
 - **MCP server 还没启动** —— 让 AI 调用一次任意 MCP 工具
   （比如 `interactive_feedback`），server 才会拉起 Web UI 子进程。
-  面板每秒轮询，一旦 URL 通了大约 2 秒内就渲染。
+  面板会一直尝试连接（事件流最长每 5 秒重连一次），一连上就读取任务列表，所以 Web UI 起来后大约 5 秒内就会渲染。
 - **面板里的脚本没有启动** —— 打开 Output → "AI Intervention Agent"。面板
   正常时，脚本跑起来后会记录一行 `event=webview.ready`。如果面板可见、脚本却在
   2.5 秒内没有报告就绪，扩展会以 `WARN` 级别记录 `event=webview.ready_timeout`；
@@ -113,8 +113,8 @@ lsof -nP -iTCP:8080 -sTCP:LISTEN  # 确认端口已空闲
 
 | 渠道              | 最常见原因                                                   | 修复                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ----------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Web**           | 浏览器 tab 在后台 + 系统拒绝授权                             | 页面右上角铃铛 → "允许通知"。Safari 还要去 系统设置 → 通知 → Safari 单独允许。                                                                                                                                                                                                                                                                                                                                                               |
-| **声音**          | `notification.sound_mute = true` 或音量 0                   | 设置页 → 声音 → 关闭"静音"，调高音量。iOS / iPadOS 需要每次会话至少把页面置前一次。                                                                                                                                                                                                                                                                                                                                                          |
+| **Web**           | 浏览器 tab 在后台 + 系统拒绝授权                             | 开着 **自动请求浏览器通知权限**（默认开）时，浏览器会在你第一次点击页面或按键时询问；设置 → **测试功能** → **测试桌面通知** 也会询问。选择允许。如果 **通知权限** 显示 `已拒绝（请在浏览器网站设置中允许）`，请在浏览器的网站设置里允许本站通知。Safari 还要去 系统设置 → 通知 → Safari 单独允许。 |
+| **声音**          | `notification.sound_mute = true` 或音量 0                   | 设置 → **声音通知** → 关闭 **静音模式**，调高 **音量调节**。iOS / iPadOS 需要每次会话至少把页面置前一次。 |
 | **系统（plyer）** | `system_enabled = false`（默认）或 macOS 缺 `pyobjus`        | 在 `[notification]` 里设置 `system_enabled = true`。macOS 通过 plyer 走的系统通知有意跳过；项目改用 `macos_native_enabled = true`（基于 `osascript`）。Linux 需要 `libnotify`；Windows 走 Toast。                                                                                                                                                                                                                                            |
 | **Bark**          | device key 错 / 推送服务不可达 / `bark_url` 没指向你自建实例 | 用 `curl -v "$BARK_URL/$DEVICE_KEY/test"` 单测。设 `bark_action = "url"` + `bark_url_template = "{base_url}/?task_id={task_id}"` 做点击直达。**如果解析出来的 URL 是 loopback 地址**（`localhost` / `127.x.x.x` / `::1`，或通配地址 `0.0.0.0` / `::`），agent 现在会在服务端直接过滤——手机不会再收到一个无法点击打开的 URL；同时 Web UI 的 Bark 设置面板会推荐对应的 LAN IP（`http://<lan-ip>:<port>`）让你一键复制并写入 `web_ui.external_base_url`（或开 mDNS）后重试。 |
 
@@ -141,17 +141,17 @@ lsof -nP -iTCP:8080 -sTCP:LISTEN  # 确认端口已空闲
 
 ## 6. "Open in IDE" 按钮没反应 / 开错了编辑器
 
-**症状**：设置页点 "Open in IDE" 后无任何动静。
+**症状**：设置页的 **用 IDE 打开配置文件** 按钮是灰的、下方写着原因，或者点了报错，或者打开的不是你想要的编辑器。
 
-**为什么这么严**：这个端点强制三道 guard（见 `.github/SECURITY.zh-CN.md`）：
+**为什么这么严**：按钮背后的端点有三道 guard：
 
-1. **仅 loopback** —— 非 loopback 源直接 403。
+1. **本机或 API 令牌** —— 来自其他机器的请求除非带着 `network_security.api_token`，一律 403；设置页从不发送令牌，所以在其他机器上打开时，这个按钮是灰的，下方写着 `出于安全考虑，仅本机访问可使用 IDE 打开配置文件。`
 2. **路径白名单** —— 只允许打开"当前生效配置文件" + `config.toml.default`，
    绝对不接受任意路径。
-3. **编辑器优先级**：`AI_INTERVENTION_AGENT_OPEN_WITH` 环境变量 →
-   请求体里的 `editor` 字段 → 自动探测链
-   （cursor / code / windsurf / subl / webstorm / pycharm）→
-   系统默认 opener（`open` / `xdg-open` / `start`）。
+3. **编辑器选择**：请求体里的 `editor` 字段（必须是下面列出的、且在 `PATH` 上的编辑器；设置页不发这个字段）→
+   `AI_INTERVENTION_AGENT_OPEN_WITH` 环境变量 → `PATH` 上第一个找到的
+   `cursor` / `code` / `code-insiders` / `windsurf` / `zed` / `subl` / `mate` / `webstorm` / `pycharm` / `idea` →
+   系统默认 opener（`open` / `xdg-open` 或 `gio open` / `cmd /c start`）。都没有时按钮是灰的，下方写着 `未在 PATH 中找到受支持的 IDE（Cursor / VS Code / Sublime 等）。`
 
 **修复**：
 

@@ -47,8 +47,9 @@ npm install
 - `ai-intervention-agent.serverUrl`: server URL (default: `http://localhost:8080`)
 - `ai-intervention-agent.logLevel`: extension log level (default: `info`; view: Output → AI Intervention Agent)
 - `ai-intervention-agent.i18n.pseudoLocale` _(experimental)_: when `true`, swaps the active UI bundle for a pseudo-localised one — useful for spotting hardcoded strings, layout overflow, and Unicode issues without leaving English. Default: `false`.
+- `ai-intervention-agent.webview.retainContextWhenHidden` _(diagnostic)_: keep the sidebar webview alive while it is hidden. Leave it off for normal use; the panel keeps its state with `getState`/`setState`, and a retained webview costs memory. Default: `false`.
 
-> Notification toggles (Web / sound / system / Bark) are managed in the **Notifications** section of the panel's **Settings** page and persisted in the server-side `config.toml`, not in `settings.json`.
+> The **Notifications** section of the panel's **Settings** page holds the master switch (**Enable Notifications**), **macOS Native Notification** (shown only on a macOS host) and Bark; the browser and sound channels are set on the Web UI's settings page, and the system channel with `system_enabled` in `config.toml`. All of them are kept in the server-side `config.toml`, not in `settings.json`.
 
 > **How a new request reaches you.** **Enable Notifications** is the master switch: when it is off, nothing is raised. When it is on, each new request is announced by a regular VS Code notification (a toast at the bottom right). If **macOS Native Notification** is on as well and the extension runs on macOS, the macOS banner is the notification and the editor keeps only the quiet status-bar message instead of a toast; when the extension cannot send the banner (the script fails or times out), the toast follows after all (a banner that macOS itself hides, see the system settings below, looks sent to the extension). A remote or non-macOS host cannot show the banner, so there the toast is always used and the **macOS Native Notification** row is not shown at all. The panel's **Test Notification** button sends a test through exactly this route. While **Enable Notifications** is off, the options under it are dimmed; they can still be edited, so Bark can be set up first.
 
@@ -74,7 +75,7 @@ If you want to disable the AppleScript path entirely, toggle macOS native notifi
 
 - Native notifications are delivered via a bundled `terminal-notifier` app on macOS (preferred), with a fallback to `osascript display notification`.
 - Notification content shows the task's **feedback content summary** (consistent with Bark push), not just the task ID.
-- Sender attribution (app icon/name) is **best-effort**. The extension tries to attribute notifications to the host editor app (e.g. VS Code / Cursor). If the attribution mechanism is unavailable on your system, notifications may fall back to the default sender.
+- macOS lists the banners of the bundled notifier under **AI Intervention Agent** (the notifier's own name); clicking one brings your editor (e.g. VS Code / Cursor) to the front. When the notifier cannot run, the `osascript` fallback tries to attribute the banner to your editor; that part is best-effort, and where it is unavailable the banner shows the default sender.
 - You can enable/disable it in the sidebar panel → **Settings** → **Notifications** → **macOS Native Notification** (default: enabled; the row is only shown when the extension runs on macOS). With it off, a new request is announced by a VS Code notification instead (see above).
 
 ### macOS notification display settings
@@ -82,7 +83,7 @@ If you want to disable the AppleScript path entirely, toggle macOS native notifi
 The notification display style (banner / notification center only) is controlled by **macOS System Settings**, not by the extension:
 
 1. Open **System Settings** → **Notifications**
-2. Find your host editor in the app list (e.g. **Cursor** or **Visual Studio Code**)
+2. Find **AI Intervention Agent** in the app list (the notifier the extension bundles). If your banners come from the `osascript` fallback, look for your editor (e.g. **Cursor** or **Visual Studio Code**) instead.
 3. Set the notification style to **Banners** (not "None" or "Notification Center" only)
 4. Make sure **Allow Notifications** is enabled and **Play sound for notifications** is checked
 
