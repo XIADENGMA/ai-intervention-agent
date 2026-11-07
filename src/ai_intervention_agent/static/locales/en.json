@@ -51,7 +51,6 @@
       "dismissTitle": "Dismiss",
       "dismissAriaLabel": "Dismiss this hint"
     },
-    "taskLabel": "Task:",
     "imageCountPrefix": "Selected",
     "imageCountSuffix": "images",
     "insertCodeTitle": "Insert code",

@@ -93,27 +93,20 @@ class TestWebviewSourceContract(unittest.TestCase):
         self.ts = WEBVIEW_TS.read_text(encoding="utf-8")
         self.js = WEBVIEW_UI_JS.read_text(encoding="utf-8")
 
-    def test_header_chip_element_and_updater(self) -> None:
-        self.assertIn('id="taskHeaderChip"', self.ts)
-        self.assertIn("function updateHeaderChip(", self.js)
-        self.assertIn("updateHeaderChip(config.header_label)", self.js)
+    def test_header_label_names_the_tab(self) -> None:
+        match = re.search(r"const tabLabel =.*?: task\.task_id", self.js, re.DOTALL)
+        assert match is not None
+        self.assertIn("task.header_label.trim().slice(0, 16)", match.group(0))
 
     def test_placeholder_updater_wired(self) -> None:
         self.assertIn("function updateFeedbackPlaceholder(", self.js)
         self.assertIn("updateFeedbackPlaceholder(config.feedback_placeholder)", self.js)
 
-    def test_chip_clamped_to_sixteen_chars(self) -> None:
-        match = re.search(r"function updateHeaderChip\(.*?\n  \}", self.js, re.DOTALL)
-        assert match is not None
-        self.assertIn(
-            "slice(0, 16)",
-            match.group(0),
-            "header chip 必须与后端/web 端一致地截断到 16 字符",
-        )
-
-    def test_css_styles_exist(self) -> None:
-        css = WEBVIEW_CSS.read_text(encoding="utf-8")
-        self.assertIn(".task-header-chip", css)
+    def test_the_hidden_header_chip_is_gone(self) -> None:
+        # R999: the chip above the prompt was hidden since R699 / R700 and is removed.
+        self.assertNotIn("taskHeaderChip", self.ts)
+        self.assertNotIn("updateHeaderChip", self.js)
+        self.assertNotIn(".task-header-chip", WEBVIEW_CSS.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

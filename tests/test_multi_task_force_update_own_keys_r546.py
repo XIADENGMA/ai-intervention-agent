@@ -52,7 +52,6 @@ def test_force_update_all_task_countdowns_only_resyncs_own_running_keys() -> Non
         f"""
         {body}
         const helperCalls = [];
-        const displayUpdates = [];
         const titles = [];
         const numbers = [];
         const strokes = [];
@@ -75,13 +74,9 @@ def test_force_update_all_task_countdowns_only_resyncs_own_running_keys() -> Non
         function _t(key, params) {{
           return `${{key}}:${{params.seconds}}`;
         }}
-        function updateCountdownDisplay(remaining) {{
-          displayUpdates.push(remaining);
-        }}
         forceUpdateAllTaskCountdowns();
         console.log(JSON.stringify({{
           helperCalls,
-          displayUpdates,
           titles,
           numbers,
           strokes,
@@ -99,7 +94,6 @@ def test_force_update_all_task_countdowns_only_resyncs_own_running_keys() -> Non
 
     assert json.loads(result.stdout) == {
         "helperCalls": [["ownA", 3.7], ["ownB", 0]],
-        "displayUpdates": [0],
         "titles": [["ownA", "page.countdown:3"], ["ownB", "page.countdown:0"]],
         "numbers": [["ownA", 3], ["ownB", 0]],
         "strokes": [

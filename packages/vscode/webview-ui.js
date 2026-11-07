@@ -4469,9 +4469,6 @@
       stopCountdown()
     }
 
-    if (typeof updateHeaderChip === 'function') {
-      updateHeaderChip(config.header_label)
-    }
     if (typeof updateFeedbackPlaceholder === 'function') {
       updateFeedbackPlaceholder(config.feedback_placeholder)
     }
@@ -5020,21 +5017,6 @@
       window._mathJaxLoading = false
     }
     document.head.appendChild(script)
-  }
-
-  function updateHeaderChip(label) {
-    const chip = document.getElementById('taskHeaderChip')
-    if (!chip) return
-    if (typeof label === 'string' && label.trim() !== '') {
-      const text = label.trim().slice(0, 16)
-      chip.textContent = text
-      chip.classList.remove('hidden')
-      chip.setAttribute('aria-label', text)
-    } else {
-      chip.textContent = ''
-      chip.classList.add('hidden')
-      chip.removeAttribute('aria-label')
-    }
   }
 
   function updateFeedbackPlaceholder(placeholder) {

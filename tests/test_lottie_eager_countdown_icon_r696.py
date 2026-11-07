@@ -135,25 +135,10 @@ class TestCountdownLabelIsThemedSvg(unittest.TestCase):
     def test_no_alarm_clock_emoji(self) -> None:
         self.assertNotIn("⏰", self.template)
 
-    def test_label_contains_current_color_svg(self) -> None:
-        idx = self.template.find('class="countdown-label"')
-        self.assertGreater(idx, 0)
-        snippet = self.template[idx : idx + 900]
-        self.assertIn("<svg", snippet)
-        self.assertIn('stroke="currentColor"', snippet)
-        self.assertIn('aria-hidden="true"', snippet)
-
-    def test_label_color_follows_theme_tokens(self) -> None:
-        """R698：倒计时行降级为 quiet 元信息，图标随次要文字色令牌。"""
-        match = re.search(r"\.countdown-label\s*\{([^}]*)\}", self.css)
-        self.assertIsNotNone(match)
-        assert match is not None
-        self.assertIn("--text-secondary", match.group(1))
-        self.assertIn(
-            '[data-theme="light"] .countdown-label',
-            self.css,
-            "浅色主题必须有 countdown-label 覆盖（quiet 次要文字色）",
-        )
+    def test_the_retired_countdown_row_is_gone(self) -> None:
+        """R1000：R700 起被藏起来的倒计时行已删除，倒计时只显示在标签页的圆环上。"""
+        self.assertNotIn('class="countdown-label"', self.template)
+        self.assertNotIn(".countdown-label", self.css)
 
 
 if __name__ == "__main__":

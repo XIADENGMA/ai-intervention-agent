@@ -88,7 +88,7 @@ sequenceDiagram
     MCP->>AIIA: POST /api/tasks
     AIIA->>UI: SSE task_changed (new task)
     UI->>Human: Browser/system notification<br/>+ countdown timer
-    Note over Human: Reads chip + prompt,<br/>clicks Yes/No or types reply
+    Note over Human: Reads tab name + prompt,<br/>clicks Yes/No or types reply
     Human->>UI: Submit
     UI->>AIIA: POST /api/tasks/{id}/submit
     AIIA->>MCP: SSE task_changed (completed) (+ ctx.info)
@@ -110,7 +110,7 @@ gone answers `404`.
 Beyond the happy path above, three boundary cases keep long-running
 Agent / Glass-mode sessions resilient: **auto-resubmit** (human steps
 away), **SSE reconnect** (network drop), and **typing-hold** (human is
-typing — never interrupt).
+typing — hold the answer back).
 
 ```mermaid
 sequenceDiagram
@@ -134,7 +134,7 @@ sequenceDiagram
     AIIA-->>UI: SSE resumed
     UI->>AIIA: GET /api/tasks (once, as soon as the stream<br/>is back: subscribe first, then read the list)
 
-    Note over Agent,Human: ③ Typing-hold (human typing — never interrupt)
+    Note over Agent,Human: ③ Typing-hold (human typing — hold the answer back)
     Agent->>AIIA: interactive_feedback
     UI->>Human: countdown ring
     Human->>UI: starts typing feedback
@@ -161,7 +161,7 @@ after an outage and reads the list as soon as its stream opens.
 
 | Parameter | Purpose | Max | Source |
 |---|---|---|---|
-| `header_label` | One-word context chip in task pane (`Auth`, `DB`, `i18n`) | 16 chars | gemini-cli `ask_user.header` |
+| `header_label` | Short name on the task's tab (`Auth`, `DB`, `i18n`) | 16 chars | gemini-cli `ask_user.header` |
 | `feedback_placeholder` | Per-task textarea hint (overrides global i18n) | 200 chars | gemini-cli `ask_user` |
 | `predefined_options` | Multi-select chips with optional `default: true` recommendation | 10000 chars/each | AIIA + upstream parity |
 | `loop_id` + 4 loop fields | Group multi-round feedback into one loop: objective, phase, success criteria, iteration label | 32–500 chars | AIIA loop engineering |
@@ -182,8 +182,9 @@ See [`mcp_tools.md#loop-engineering-parameters-long-autonomous-runs`](mcp_tools.
 - **Per-task draft autosave** — switching tabs never loses an
   in-progress reply
 - **Typing-hold auto-extension** — the countdown extends itself while
-  you type and never fires mid-input (up to 30 extensions a task, apart
-  from the manual quota; past that, what you typed is submitted, not lost)
+  you type instead of sending the answer (up to 30 extensions a task,
+  apart from the manual quota; past that, what you typed is submitted,
+  not lost)
 - **Custom notification sound** — upload a short audio file for a
   distinct Agent-mode chime
 - **Per-task images** — paste screenshots inline, returned to the agent

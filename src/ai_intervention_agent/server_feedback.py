@@ -1525,14 +1525,14 @@ async def interactive_feedback(
     header_label: str | None = Field(
         default=None,
         description=(
-            "Optional short chip / tag rendered above the prompt in the task "
-            "pane to give a one-word context cue (e.g. 'Auth', 'DB', 'Layout', "
-            "'CSS', 'i18n'). Length: clamped to 16 characters server-side; "
+            "Optional short name for the task's tab (e.g. 'Auth', 'DB', "
+            "'Layout', 'CSS', 'i18n'), shown instead of the task ID on the web "
+            "page and in the VS Code panel; the full ID stays in the tab's "
+            "tooltip. Length: clamped to 16 characters server-side; "
             "single-word recommendation, no spaces if avoidable. Especially "
             "useful in multi-task mode where the user juggles 3+ concurrent "
-            "feedback requests — the chip lets them visually distinguish "
-            "task domains at a glance. If omitted or empty, no chip is shown "
-            "(default existing layout)."
+            "feedback requests — the tab names let them tell the tasks apart "
+            "at a glance. If omitted or empty, the tab shows the task ID."
         ),
     ),
     loop_id: str | None = Field(

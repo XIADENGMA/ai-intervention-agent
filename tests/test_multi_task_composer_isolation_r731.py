@@ -319,7 +319,6 @@ def test_loading_task_details_does_not_touch_what_the_user_is_typing() -> None:
         updateDescriptionDisplay = () => {};
         updateOptionsDisplay = () => {};
         updateFeedbackPlaceholder = () => {};
-        updateHeaderChip = () => {};
 
         setActiveTaskId('a');
         textarea.value = 'typing right now';

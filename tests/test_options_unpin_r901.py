@@ -1225,7 +1225,6 @@ class FakeNode {
 let focused = null;
 const form = new FakeNode('feedbackForm', 'feedback-form');
 const scroller = new FakeNode('', 'scrollable-content');
-const chip = new FakeNode('taskHeaderChip');
 const message = new FakeNode('markdownContent');
 const dock = new FakeNode('optionsSection', 'options-dock hidden');
 const grip = new FakeNode('optionsResizeHandle', 'options-resize-handle');
@@ -1234,17 +1233,17 @@ const label = new FakeNode('', 'form-label');
 const button = new FakeNode('optionsPinBtn', 'options-pin-btn');
 const list = new FakeNode('optionsContainer', 'options-container');
 const composer = new FakeNode('', 'fixed-input-area');
-scroller.appendChild(chip); scroller.appendChild(message);
+scroller.appendChild(message);
 dock.appendChild(grip); dock.appendChild(head); head.appendChild(label); head.appendChild(button); dock.appendChild(list);
 form.appendChild(scroller); form.appendChild(dock); form.appendChild(composer);
-for (const n of [scroller, chip, message, dock, grip, head, label, button, list, composer]) n.moves = 0;
+for (const n of [scroller, message, dock, grip, head, label, button, list, composer]) n.moves = 0;
 const ids = { feedbackForm: form, optionsSection: dock, optionsPinBtn: button, optionsContainer: list, optionsResizeHandle: grip };
 if (config.drop) for (const id of config.drop) delete ids[id];
 const document = { getElementById: (id) => ids[id] || null };
 const layout = () => ({
   dockParent: dock.parentElement === form ? 'form' : dock.parentElement === scroller ? 'scroller' : String(dock.parentElement && dock.parentElement.id),
   formOrder: form.children.map((c) => c === scroller ? 'scroller' : c === dock ? 'dock' : c === composer ? 'composer' : '?'),
-  scrollerOrder: scroller.children.map((c) => c === chip ? 'chip' : c === message ? 'message' : c === dock ? 'dock' : '?'),
+  scrollerOrder: scroller.children.map((c) => c === message ? 'message' : c === dock ? 'dock' : '?'),
   unpinnedClass: dock.classList.contains('is-unpinned'),
   hiddenClass: dock.classList.contains('hidden'),
   pressed: button.getAttribute('aria-pressed'),
@@ -1301,7 +1300,7 @@ class TestPanelScript:
         out = _panel("initOptionsPin(); out.push(layout());", pinned=False)
 
         assert out[0]["dockParent"] == "scroller"
-        assert out[0]["scrollerOrder"] == ["chip", "message", "dock"]
+        assert out[0]["scrollerOrder"] == ["message", "dock"]
         assert out[0]["formOrder"] == ["scroller", "composer"]
         assert out[0]["unpinnedClass"] is True
         assert out[0]["pressed"] == "false"
@@ -1323,13 +1322,13 @@ class TestPanelScript:
         )
 
         unpinned, pinned, unpinned_again = out
-        assert unpinned["scrollerOrder"] == ["chip", "message", "dock"]
+        assert unpinned["scrollerOrder"] == ["message", "dock"]
         assert unpinned["formOrder"] == ["scroller", "composer"]
         assert (unpinned["unpinnedClass"], unpinned["pressed"]) == (True, "false")
         assert pinned["formOrder"] == ["scroller", "dock", "composer"]
-        assert pinned["scrollerOrder"] == ["chip", "message"]
+        assert pinned["scrollerOrder"] == ["message"]
         assert (pinned["unpinnedClass"], pinned["pressed"]) == (False, "true")
-        assert unpinned_again["scrollerOrder"] == ["chip", "message", "dock"]
+        assert unpinned_again["scrollerOrder"] == ["message", "dock"]
         assert unpinned_again["dockMoves"] == 3
         assert all(step["headIntact"] for step in out)
 

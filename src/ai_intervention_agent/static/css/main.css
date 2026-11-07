@@ -63,6 +63,7 @@
   --warning-500: #f59e0b;
   --warning-bg: rgba(245, 158, 11, 0.15);
 
+  --error-300: #fca5a5;
   --error-500: #f87171;
   --error-700: #b03d38;
   --error-800: #973330;
@@ -935,7 +936,7 @@ h1 {
   border-color: rgba(255, 69, 58, 0.4);
   transform: translateY(-1px);
   box-shadow: var(--shadow-md);
-  color: #ff453a;
+  color: var(--error-500);
 }
 
 .settings-close-btn:active {
@@ -1346,11 +1347,15 @@ h1 {
 }
 
 .config-path-status.is-error {
-  color: #ff453a;
+  color: var(--error-300);
+}
+
+[data-theme="light"] .config-path-status.is-error {
+  color: var(--error-500);
 }
 
 .config-path-status.is-success {
-  color: #34c759;
+  color: var(--success-500);
 }
 
 .setting-item.bark-enable-item {
@@ -1607,68 +1612,6 @@ h1 {
   border: none;
   padding: 0;
   margin: 0;
-}
-
-.header-info-container {
-  display: none;
-}
-
-.task-id-container {
-
-  display: none;
-}
-
-.task-id-label {
-  font-weight: 600;
-  color: rgba(100, 181, 246, 1);
-}
-
-.task-id-text {
-  color: rgba(180, 220, 255, 0.95);
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-}
-
-.task-id-container.hidden {
-  display: none;
-}
-
-.countdown-container {
-
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.125rem 0;
-  background: transparent;
-  border: none;
-  font-size: 0.85rem;
-  white-space: nowrap;
-}
-
-[data-theme="light"] .countdown-container {
-  background: transparent;
-}
-
-.countdown-label {
-  display: inline-flex;
-  align-items: center;
-  color: var(--text-secondary);
-}
-
-[data-theme="light"] .countdown-label {
-  color: var(--text-secondary);
-}
-
-.countdown-text {
-
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 500;
-}
-
-.countdown-container.hidden {
-  display: none;
 }
 
 .ios-a2hs-banner {
@@ -2416,14 +2359,18 @@ h1 {
 
 .status-success {
   background: rgba(52, 199, 89, 0.08);
-  color: #34c759;
+  color: var(--success-500);
   border: 0.5px solid rgba(52, 199, 89, 0.2);
 }
 
 .status-error {
   background: rgba(255, 69, 58, 0.08);
-  color: #ff453a;
+  color: var(--error-300);
   border: 0.5px solid rgba(255, 69, 58, 0.2);
+}
+
+[data-theme="light"] .status-error {
+  color: var(--error-500);
 }
 
 .image-preview-container {
@@ -2458,7 +2405,7 @@ h1 {
 
 .clear-all-images-btn {
   background: rgba(255, 69, 58, 0.1);
-  color: #ff453a;
+  color: var(--error-300);
   border: 1px solid rgba(255, 69, 58, 0.2);
   border-radius: 12px;
   padding: 0.5rem 1rem;
@@ -2470,6 +2417,10 @@ h1 {
 .clear-all-images-btn:hover {
   background: rgba(255, 69, 58, 0.15);
   border-color: rgba(255, 69, 58, 0.3);
+}
+
+[data-theme="light"] .clear-all-images-btn {
+  color: var(--error-500);
 }
 
 .image-previews {
@@ -3915,24 +3866,6 @@ code,
 }
 
 
-.task-header-chip {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 2px 8px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--primary-700, #1d4ed8);
-  background: var(--primary-50, rgba(29, 78, 216, 0.08));
-  border: 1px solid var(--primary-200, rgba(29, 78, 216, 0.25));
-  border-radius: 9999px;
-  white-space: nowrap;
-  vertical-align: middle;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  user-select: text;
-}
-
 .task-tab-iter {
   display: inline-block;
   margin-left: 6px;
@@ -4129,7 +4062,6 @@ code,
 [data-theme="light"] .settings-title,
 [data-theme="light"] .markdown-content,
 [data-theme="light"] .task-tab,
-[data-theme="light"] .countdown-text,
 [data-theme="light"] .feedback-textarea {
   color: var(--text-primary);
 }
@@ -4449,11 +4381,6 @@ code,
 
 [data-theme="light"] .countdown-ring {
   stroke: var(--border-primary);
-}
-
-[data-theme="light"] .countdown-text {
-
-  color: var(--text-secondary);
 }
 
 [data-theme="light"] .btn {

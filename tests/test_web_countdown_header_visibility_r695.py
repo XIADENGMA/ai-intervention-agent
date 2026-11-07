@@ -36,50 +36,32 @@ class TestHeaderContainerIntentionallyRetired(unittest.TestCase):
     与 R695 的历史区别：R695 修的是「误藏在售功能」（当时 +60s/冻结
     按钮是在售功能却被祖先 display:none 遮蔽）；R699 按用户决策下线
     按钮；R700 用户进一步确认 chip/倒计时文字与标签页圆环重复，整行
-    有意隐藏。本测试锁定「有意下线」状态必须带 R700 注释标记，防止
-    未来把它当作 R695 式事故误"修复"回来。
+    有意隐藏；R999 / R1000 把藏着的 chip 和整行连同脚本一起删掉。本测试锁定
+    “整行已不存在”，防止未来把它当作 R695 式事故误"修复"回来。
     """
 
     def setUp(self) -> None:
         self.css = CSS_PATH.read_text(encoding="utf-8")
 
-    def _rule_body(self, selector: str) -> str:
-        idx = self.css.find(selector + " {")
-        self.assertGreater(idx, 0, f"selector missing: {selector}")
-        end = self.css.find("}", idx)
-        return self.css[idx:end]
-
-    def test_header_info_container_intentionally_hidden(self) -> None:
-        """R700 决策：容器有意隐藏（区别于 R695 式实现事故）。
-        决策溯源由本测试 docstring + git blame 承载（CSS 注释已清理）。"""
-        body = self._rule_body(".header-info-container")
-        self.assertIn("display: none", body)
-
-    def test_task_id_container_stays_hidden(self) -> None:
-        """任务 ID 在标签页展示，容器本体保持隐藏避免重复。"""
-        body = self._rule_body(".task-id-container")
-        self.assertIn("display: none", body)
+    def test_the_retired_header_row_is_gone(self) -> None:
+        """R1000：R700 起有意隐藏的整行已删除（任务 ID 在标签页，倒计时在圆环），不会再被当成事故“修”回来。"""
+        html = HTML_PATH.read_text(encoding="utf-8")
+        for name in (
+            "header-info-container",
+            "task-id-container",
+            "countdown-container",
+        ):
+            with self.subTest(name=name):
+                self.assertNotIn(name, html)
+                self.assertNotIn("." + name, self.css)
 
 
-class TestHeaderChipOutsideTaskIdContainer(unittest.TestCase):
-    """chip 锚点必须位于被隐藏的 ``.task-id-container`` 之外。"""
+class TestTheHeaderChipIsGone(unittest.TestCase):
+    """R999：R699 / R700 起被藏起来的 chip 已删除，``header_label`` 只用作标签页的名字。"""
 
-    def setUp(self) -> None:
-        self.html = HTML_PATH.read_text(encoding="utf-8")
-
-    def test_chip_anchor_present(self) -> None:
-        self.assertIn('id="task-header-chip"', self.html)
-
-    def test_chip_precedes_task_id_container(self) -> None:
-        chip_idx = self.html.find('id="task-header-chip"')
-        tid_idx = self.html.find('id="task-id-container"')
-        self.assertGreater(chip_idx, 0)
-        self.assertGreater(tid_idx, 0)
-        self.assertLess(
-            chip_idx,
-            tid_idx,
-            "chip 必须排在 .task-id-container 之前（并列，不得嵌套其中）",
-        )
+    def test_no_chip_anchor_is_left(self) -> None:
+        html = HTML_PATH.read_text(encoding="utf-8")
+        self.assertNotIn("task-header-chip", html)
 
 
 class TestStartCountdownGuardsDisabledTimeout(unittest.TestCase):

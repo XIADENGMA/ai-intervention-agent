@@ -784,32 +784,6 @@ async function fetchFeedbackPromptsFresh() {
   return window.feedbackPrompts;
 }
 
-if (typeof window.remainingSeconds === "undefined") {
-  window.remainingSeconds = 0;
-}
-
-if (typeof window.updateCountdownDisplay !== "function") {
-  window.updateCountdownDisplay = function (seconds) {
-    const countdownContainer = document.getElementById("countdown-container");
-    const countdownText = document.getElementById("countdown-text");
-
-    if (!countdownContainer || !countdownText) return;
-
-    const displaySeconds =
-      typeof seconds === "number" ? seconds : window.remainingSeconds;
-
-    if (displaySeconds > 0) {
-      countdownText.textContent = _t("page.countdown", {
-        seconds: displaySeconds,
-      });
-      countdownContainer.classList.remove("hidden");
-    } else {
-      countdownContainer.classList.add("hidden");
-    }
-  };
-}
-var updateCountdownDisplay = window.updateCountdownDisplay;
-
 var TASKS_POLL_BASE_MS = 2000;
 var TASKS_POLL_MAX_MS = 30000;
 var TASKS_POLL_SSE_FALLBACK_MS = 30000;
@@ -2585,22 +2559,9 @@ async function switchTask(taskId) {
   if (cachedTask && cachedTask.prompt) {
     _debugLog(`Updating UI from cached task info immediately: ${taskId}`);
 
-    const taskIdContainer = document.getElementById("task-id-container");
-    const taskIdText = document.getElementById("task-id-text");
-    if (taskIdContainer && taskIdText) {
-      if (cachedTask.task_id && cachedTask.task_id.trim()) {
-        taskIdText.textContent = cachedTask.task_id;
-        taskIdContainer.classList.remove("hidden");
-      } else {
-        taskIdContainer.classList.add("hidden");
-      }
-    }
-
     updateDescriptionDisplay(cachedTask.prompt);
 
     updateFeedbackPlaceholder(cachedTask.feedback_placeholder);
-
-    updateHeaderChip(cachedTask.header_label);
   }
   showRememberedOptionsOfActiveTask();
 
@@ -2749,17 +2710,6 @@ async function loadTaskDetails(taskId) {
     if (data.success) {
       const task = data.task;
 
-      const taskIdContainer = document.getElementById("task-id-container");
-      const taskIdText = document.getElementById("task-id-text");
-      if (taskIdContainer && taskIdText) {
-        if (task.task_id && task.task_id.trim()) {
-          taskIdText.textContent = task.task_id;
-          taskIdContainer.classList.remove("hidden");
-        } else {
-          taskIdContainer.classList.add("hidden");
-        }
-      }
-
       updateDescriptionDisplay(task.prompt);
       updateOptionsDisplay(
         task.predefined_options,
@@ -2769,8 +2719,6 @@ async function loadTaskDetails(taskId) {
       window.lastLoadedDetailsTaskId = taskId;
 
       updateFeedbackPlaceholder(task.feedback_placeholder);
-
-      updateHeaderChip(task.header_label);
 
       const detailsTimeoutDisabled =
         typeof task.auto_resubmit_timeout === "number" &&
@@ -2898,20 +2846,6 @@ async function updateDescriptionDisplay(prompt) {
     if (descriptionDataset) {
       descriptionDataset.renderedPrompt = prompt;
     }
-  }
-}
-
-function updateHeaderChip(label) {
-  var chip = document.getElementById("task-header-chip");
-  if (!chip) return;
-  if (typeof label === "string" && label.trim() !== "") {
-    chip.textContent = label.trim().slice(0, 16);
-    chip.style.display = "";
-    chip.setAttribute("aria-label", label.trim().slice(0, 16));
-  } else {
-    chip.textContent = "";
-    chip.style.display = "none";
-    chip.removeAttribute("aria-label");
   }
 }
 
@@ -3101,15 +3035,6 @@ function forceUpdateAllTaskCountdowns() {
       if (cache.numberSpan) cache.numberSpan.textContent = remaining;
       cache.ring.title = _t("page.countdown", { seconds: remaining });
     }
-
-    if (tid === activeTaskId) {
-      try {
-        updateCountdownDisplay(remaining);
-      } catch (err) {
-
-        console.debug("forceUpdateAllTaskCountdowns: skip main display", err);
-      }
-    }
   }
 }
 
@@ -3294,10 +3219,6 @@ function tickTaskCountdown(taskId) {
 
       cache.ring.title = _t("page.countdown", { seconds: remaining });
     }
-
-    if (taskId === activeTaskId) {
-      updateCountdownDisplay(entry.remaining);
-    }
   }
 
   maybeAutoExtendCountdownForTyping(taskId, entry.remaining);
@@ -3340,10 +3261,6 @@ function startTaskCountdown(taskId, remaining, total = null) {
     timeout: timeout,
     timer: TASK_COUNTDOWN_SHARED_TIMER_SENTINEL,
   };
-
-  if (taskId === activeTaskId) {
-    updateCountdownDisplay(remaining);
-  }
 
   ensureSharedTaskCountdownTicker();
 

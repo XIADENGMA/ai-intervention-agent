@@ -460,6 +460,94 @@ body {
   word-break: break-word;
 }
 
+/* The block takes the editor background of the VS Code theme, but prism.min.css is the dark okaidia theme. */
+.token.property,
+.token.tag,
+.token.constant,
+.token.symbol {
+  color: #ff6188;
+}
+
+body.vscode-light .markdown-content pre,
+body.vscode-light .markdown-content pre code,
+body.vscode-high-contrast-light .markdown-content pre,
+body.vscode-high-contrast-light .markdown-content pre code {
+  text-shadow: none;
+}
+
+body.vscode-light .token.keyword,
+body.vscode-light .token.tag,
+body.vscode-light .token.selector,
+body.vscode-high-contrast-light .token.keyword,
+body.vscode-high-contrast-light .token.tag,
+body.vscode-high-contrast-light .token.selector {
+  color: #9a4929;
+}
+
+body.vscode-light .token.class-name,
+body.vscode-light .token.number,
+body.vscode-light .token.boolean,
+body.vscode-light .token.operator,
+body.vscode-light .token.regex,
+body.vscode-light .token.constant,
+body.vscode-light .token.symbol,
+body.vscode-light .token.important,
+body.vscode-high-contrast-light .token.class-name,
+body.vscode-high-contrast-light .token.number,
+body.vscode-high-contrast-light .token.boolean,
+body.vscode-high-contrast-light .token.operator,
+body.vscode-high-contrast-light .token.regex,
+body.vscode-high-contrast-light .token.constant,
+body.vscode-high-contrast-light .token.symbol,
+body.vscode-high-contrast-light .token.important {
+  color: #a85234;
+}
+
+body.vscode-light .token.function,
+body.vscode-light .token.property,
+body.vscode-light .token.attr-name,
+body.vscode-light .token.atrule,
+body.vscode-high-contrast-light .token.function,
+body.vscode-high-contrast-light .token.property,
+body.vscode-high-contrast-light .token.attr-name,
+body.vscode-high-contrast-light .token.atrule {
+  color: #0066cc;
+}
+
+body.vscode-light .token.string,
+body.vscode-light .token.template-string,
+body.vscode-light .token.attr-value,
+body.vscode-light .token.inserted,
+body.vscode-high-contrast-light .token.string,
+body.vscode-high-contrast-light .token.template-string,
+body.vscode-high-contrast-light .token.attr-value,
+body.vscode-high-contrast-light .token.inserted {
+  color: #2e7d32;
+}
+
+body.vscode-light .token.comment,
+body.vscode-light .token.prolog,
+body.vscode-light .token.doctype,
+body.vscode-light .token.cdata,
+body.vscode-high-contrast-light .token.comment,
+body.vscode-high-contrast-light .token.prolog,
+body.vscode-high-contrast-light .token.doctype,
+body.vscode-high-contrast-light .token.cdata {
+  color: #5c6670;
+}
+
+body.vscode-light .token.punctuation,
+body.vscode-light .token.parameter,
+body.vscode-light .token.entity,
+body.vscode-light .token.url,
+body.vscode-high-contrast-light .token.punctuation,
+body.vscode-high-contrast-light .token.parameter,
+body.vscode-high-contrast-light .token.entity,
+body.vscode-high-contrast-light .token.url {
+  color: #141413;
+}
+
+
 .markdown-content ul,
 .markdown-content ol {
   margin-bottom: 12px;
@@ -946,23 +1034,6 @@ body {
   width: 16px;
   height: 16px;
   display: block;
-}
-
-.task-header-chip {
-  display: none;
-  max-width: 160px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  margin: 2px 0 6px;
-  padding: 1px 10px;
-  font-size: 11px;
-  line-height: 18px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--vscode-badge-foreground);
-  background: var(--vscode-badge-background);
-  border-radius: 9px;
 }
 
 .task-tab-iter {

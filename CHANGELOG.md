@@ -1042,6 +1042,92 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `OFFLINE_CACHE_NAME` goes to `aiia-offline-v5`. A new module runs the page's `i18n.js` and
   the offline page's script in Node: 5 of its 8 tests fail on the old files, and 5 one-point
   mutants are all killed.
+- The documentation describes typing-hold the way it works (R997). The README said that the
+  countdown extends while you type and "never fires mid-input" (Chinese: 归零也绝不打断), and
+  the architecture guides said the same, next to the cap. What R883 does:
+  - While a key was pressed within the last 10 seconds and 15 or fewer seconds are left, the
+    page or the panel adds 60 seconds, and holds at zero instead of submitting.
+  - This happens at most 30 times per question (`COUNTDOWN_TYPING_EXTENDS_MAX`), apart from
+    the 3 manual extensions.
+  - Once the server refuses, both front ends submit what has been typed.
+
+  The READMEs and the architecture guides now say so, and the configuration guide gives the
+  numbers. A new module ties these passages to the constants of the server, the page and the
+  panel, and keeps the absolute wording out. 7 checks fail on the old documents, and 6
+  one-point mutants are all killed.
+- `header_label` is described as what it is: the short name of the task's tab (R998). Since
+  R699 / R700, the web page and the VS Code panel use it as the tab's name, with the full ID
+  in the tab's tooltip. The "chip" above the prompt is hidden by CSS on both. Several texts
+  still described the chip:
+  - the tool description the agent reads ("rendered above the prompt in the task pane",
+    "no chip is shown");
+  - the README ("context chips");
+  - the example and "UX result" of `docs/mcp_tools`;
+  - the parameter table and sequence diagram of the architecture guides.
+
+  They now say "tab name; the tab shows the task ID when it is omitted". A new module ties the
+  description and the six documents to the code that names the tabs. 14 checks fail on the
+  old wording, and 4 one-point mutants are all killed.
+- The hidden header chip is gone from the page and the panel (R999). R699 / R700 retired the
+  row above the prompt, but only hid it. The page kept its `#task-header-chip` inside the
+  hidden `.header-info-container`, and the panel kept a `#taskHeaderChip` whose rule was
+  `display: none`. Both sides still updated them on every task switch through
+  `updateHeaderChip`, and that left-over code is what kept "chip" alive in the descriptions
+  R998 corrected. The markup, the CSS rules and `updateHeaderChip` are removed on both sides,
+  along with the stubs that test harnesses kept for it. The tests that pinned the chip
+  (mining-3, R691, R695, R896) now check that the tab is named after `header_label` and that
+  no chip is left; R901's model of the panel's DOM no longer has one. In a real browser,
+  switching between three tasks raised no error. These checks fail on the old code in 6
+  places. The README's count of subtests becomes "2,100+", because R233 found the old
+  "1,900+" more than 200 behind.
+- The rest of the retired header row is gone from the page (R1000). Besides the chip, the
+  hidden `.header-info-container` held the task ID and a countdown text. Every second,
+  `updateCountdownDisplay` still wrote the time into that `display: none` element, and every
+  task switch wrote the ID into it. Removed:
+  - the markup of the row, together with its `page.taskLabel` text in three languages;
+  - its CSS, including `.countdown-text` in the light theme's text-colour rule;
+  - `updateCountdownDisplay` and its three calls, and the two task-ID writers;
+  - `window.remainingSeconds`, which only that function read.
+
+  The tab ring is the countdown's only display, as R700 decided, and its title still comes
+  from `page.countdown`. The tests that pinned the hidden row (R546, R695, R696, R709) now
+  check that it is gone; they fail on the old code in 6 places. In a real browser the rings
+  kept counting down, switching between three tasks raised no error, and the page looked the
+  same.
+- Status messages and the other red and green texts reach WCAG AA and take their colours from
+  the tokens (R1001). The page's status message (saved, submit failed, image errors), the
+  config file path's status line and "Clear all images" used fixed iOS colours: green
+  #34c759 and red #ff453a. When cycle-2 (R257b) raised the status colours to AA, it changed
+  the tokens, and these rules never used them. Measured in the browser:
+  - light theme: success 1.98:1, error 2.93:1;
+  - dark theme: error 3.68:1;
+  - "Clear all images" showed dark text on its red tint in the light theme, because the light
+    theme's rule for every button outranks it.
+
+  Earlier scans had missed these because the message text sits directly on the scanned
+  element. Success now uses `--success-500`. Errors use `--error-500` (#b03d38) in the light
+  theme and a new `--error-300` (#fca5a5) in the dark theme, because #f87171 on the red tint
+  is about 4.2:1. The settings close button's hover icon uses `--error-500`. No iOS colour is
+  left in `main.css`. A new module checks every kind of status message on both pages, the
+  path status and the clear button (also hovered), in both themes, with the R992 resolver.
+  19 checks fail on the old CSS, and 4 one-point mutants are all killed.
+- Code in the VS Code panel is readable in light themes (R1002). The panel's code blocks take
+  the editor background of the VS Code theme, but their token colours come from the dark
+  okaidia theme of `prism.min.css`, and the panel had no colours of its own for light themes.
+  Rendered with Light+ values:
+  - punctuation and operators were #f8f8f2 on white (1.07:1, all but invisible);
+  - functions were 1.42:1, strings 1.55:1, keywords 1.65:1, numbers 2.84:1, comments 3.19:1
+    and properties 3.79:1;
+  - every glyph had a dark `text-shadow`.
+
+  In the dark themes, properties (#f92672) were 4.4:1 on Dark+. Under `body.vscode-light` and
+  `body.vscode-high-contrast-light`, the panel now uses the web page's light token colours
+  (R992) and no shadow. Properties become #ff6188 in the dark themes, as on the web page. A
+  new module resolves the panel's own `prism.min.css` and `webview.css` with the R992 resolver
+  against the editor backgrounds of Light+, Quiet Light and Solarized Light, and of Dark+,
+  Dark Modern, Monokai and High Contrast. Every token that the panel colours and its Prism can
+  produce reaches 4.5:1 in every one of them. 178 checks fail on the old CSS, and 4 one-point
+  mutants are all killed.
 
 ## [1.9.1] - 2026-10-28
 

@@ -2112,7 +2112,6 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
 
             <div class="feedback-form hidden" id="feedbackForm">
                 <div class="scrollable-content">
-                    <div class="task-header-chip hidden" id="taskHeaderChip" aria-hidden="false"></div>
                     <div class="markdown-content" id="markdownContent"></div>
                 </div>
 

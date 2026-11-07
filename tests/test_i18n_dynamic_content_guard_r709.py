@@ -142,14 +142,12 @@ class TestClipboardHintKeySync(unittest.TestCase):
 
 
 class TestCountdownTextHasNoI18nAttr(unittest.TestCase):
-    """#countdown-text 由 JS 每秒参数插值重写，模板不得带 data-i18n。"""
+    """R1000：隐藏的 #countdown-text 已删除；``page.countdown`` 只由脚本写进标签页圆环的提示。"""
 
-    def test_template_countdown_text_attr_free(self) -> None:
+    def test_template_has_no_countdown_text(self) -> None:
         template = TEMPLATE.read_text(encoding="utf-8")
-        idx = template.find('id="countdown-text"')
-        self.assertGreater(idx, 0)
-        snippet = template[max(0, idx - 300) : idx + 120]
-        self.assertNotIn('data-i18n="page.countdown"', snippet)
+        self.assertNotIn('id="countdown-text"', template)
+        self.assertNotIn('data-i18n="page.countdown"', template)
 
 
 class TestSseStatusAttrFollowsState(unittest.TestCase):

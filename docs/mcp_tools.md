@@ -338,7 +338,7 @@ interactive_feedback(
     "- Adds a 30s clock-skew tolerance\n\n"
     "**Shall I proceed to run the auth integration suite?**"
   ),
-  header_label="Auth",                      # 1-word chip in task pane
+  header_label="Auth",                      # short name on the task's tab
   predefined_options=[                      # multi-select checkboxes
     {"label": "Proceed with tests", "default": True},
     {"label": "Roll back changes"},
@@ -348,7 +348,7 @@ interactive_feedback(
 )
 ```
 
-UX result: the user sees an `Auth` chip + a clear 1-paragraph summary
+UX result: the user sees a tab named `Auth` + a clear 1-paragraph summary
 + pre-checked option checkboxes + a free-text area with a task-specific
 hint. If the user steps away, the countdown (`feedback.frontend_countdown`,
 4 minutes by default) ends and the agent gets the configured resubmit

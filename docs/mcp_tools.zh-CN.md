@@ -290,7 +290,7 @@ interactive_feedback(
     "- 新增 30s 时钟漂移容忍\n\n"
     "**是否同意运行 auth 集成测试套件？**"
   ),
-  header_label="Auth",                      # 1 个词 chip 显示在 prompt 上方
+  header_label="Auth",                      # 任务标签页上的短名称
   predefined_options=[                      # 多选 checkbox
     {"label": "同意跑测试", "default": True},
     {"label": "回滚变更"},
@@ -300,7 +300,7 @@ interactive_feedback(
 )
 ```
 
-UX 效果：用户看到 `Auth` chip + 1 段清晰摘要 + 预选 checkbox +
+UX 效果：用户看到名为 `Auth` 的任务标签页 + 1 段清晰摘要 + 预选 checkbox +
 带任务专属提示的自由文本框。若用户离开，倒计时
 （`feedback.frontend_countdown`，默认 4 分钟）结束后 agent 会自动拿到
 配置好的 resubmit prompt，而不是一直被卡住。`header_label` /

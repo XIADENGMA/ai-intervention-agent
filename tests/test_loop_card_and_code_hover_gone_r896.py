@@ -18,7 +18,8 @@
   “历史轮次”脚本（``updateLoopContext``、``toggleLoopHistory`` 等），两边的文案键（Web 的 ``page.loop*`` 八个，
   VS Code 的 ``ui.loop.*`` 八个，含 pseudo 语言和 ``i18n-keys.d.ts``）都没有了。
 * 留下的：后端对 ``loop_*`` 的接收、存储、沿用（R803）、台账和 ``GET /api/loops``；任务标签上的 ``iter-3`` 小徽标
-  （``.task-tab-iter``）；``header_label`` 的 ``updateHeaderChip``。因为页面不再显示这些字段，``interactive_feedback``
+  （``.task-tab-iter``）；``header_label`` 给标签页起的名字（它的 ``updateHeaderChip`` 在 R999 删掉了：那个 chip
+  从 R699 / R700 起两边都被藏着）。因为页面不再显示这些字段，``interactive_feedback``
   的参数描述不再说“显示在提示上方”，``success_criteria`` 还提醒 agent：人必须读到的内容写进 ``message``。
 * 代码块容器没有任何 ``:hover`` 规则（也没有互相抵消的空规则）；它的投影在任何状态下都是 ``none``。复制按钮自己的
   hover 变色（浅色主题）不动，VS Code 面板的代码块工具栏也不动。
@@ -30,7 +31,7 @@
 2. VS Code 的 ``webview.ts`` / ``webview-ui.js`` / ``webview.css`` / ``i18n-keys.d.ts`` 里同样找不到，面板脚本也不再读
    ``loop_id`` 等字段；
 3. 六个语言文件（Web 三个 + VS Code 三个）和两个 pseudo 文件里没有 loop 文案键；
-4. 任务标签上的 ``iteration_label`` 徽标、``updateHeaderChip`` 两边都还在；
+4. 任务标签上的 ``iteration_label`` 徽标两边都还在，标签页仍以 ``header_label`` 命名（R999 起没有 ``updateHeaderChip``）；
 5. ``interactive_feedback`` 仍带五个 ``loop_*`` 参数，``GET /api/loops`` 仍在；五个参数描述里没有“页面会显示它”的旧说法，
    ``success_criteria`` 提醒写进 ``message``，``iteration_label`` 说明它是标签上的徽标；
 6. ``main.css`` 与 ``main.min.css`` 里没有任何选择器同时含 ``code-block-container`` 和 ``:hover``；以代码块容器为主体的规则
@@ -258,11 +259,12 @@ def test_the_tab_still_shows_the_iteration_badge() -> None:
         assert ".task-tab-iter" in _selectors(_text(path)), path.name
 
 
-def test_the_header_chip_helper_is_still_there() -> None:
-    assert "function updateHeaderChip(" in _text(WEB_JS)
-    assert "updateHeaderChip(task.header_label)" in _text(WEB_JS)
-    assert "function updateHeaderChip(" in _text(VS_JS)
-    assert "updateHeaderChip(config.header_label)" in _text(VS_JS)
+def test_header_label_still_names_the_tab() -> None:
+    # R999 removed updateHeaderChip: its chip had been hidden on both sides since R699 / R700.
+    assert "displayName = task.header_label.trim().slice(0, 16);" in _text(WEB_JS)
+    assert "task.header_label.trim().slice(0, 16)" in _text(VS_JS)
+    for path in (WEB_JS, VS_JS):
+        assert "updateHeaderChip" not in _text(path), path.name
 
 
 # ------------------------------------------------ 5. 后端还在，说明不再撒谎

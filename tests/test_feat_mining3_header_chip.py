@@ -7,9 +7,7 @@
 - 持久化 round-trip
 - MCP schema 暴露
 - POST /api/tasks 接受 + GET /api/tasks 返回（list + detail）
-- 前端 helper updateHeaderChip 定义 + 调用站点
-- HTML anchor 存在
-- CSS class .task-header-chip 存在
+- 前端：标签页名取 header_label（截到 16 字符）；R699 / R700 起藏起来的 chip 已在 R999 删除
 """
 
 from __future__ import annotations
@@ -177,33 +175,21 @@ class TestRoute(unittest.TestCase):
 
 
 class TestFrontend(unittest.TestCase):
+    """R999: the chip above the prompt (hidden since R699 / R700) is gone; the label names the tab."""
+
     src = MULTI_TASK_JS.read_text(encoding="utf-8")
 
-    def test_helper_defined(self) -> None:
-        self.assertIn("function updateHeaderChip(label)", self.src)
+    def test_the_tab_takes_the_label_clamped_to_16(self) -> None:
+        self.assertIn("displayName = task.header_label.trim().slice(0, 16);", self.src)
 
-    def test_helper_clamps_16(self) -> None:
-        self.assertIn(".trim().slice(0, 16)", self.src)
-
-    def test_switch_task_calls_helper(self) -> None:
-        # very loose check: somewhere within switchTask/loadTaskDetails
-        self.assertIn("updateHeaderChip(cachedTask.header_label)", self.src)
-
-    def test_load_task_details_calls_helper(self) -> None:
-        self.assertIn("updateHeaderChip(task.header_label)", self.src)
-
-
-class TestHtmlAnchor(unittest.TestCase):
-    def test_chip_anchor_exists(self) -> None:
-        src = WEB_UI_HTML.read_text(encoding="utf-8")
-        self.assertIn('id="task-header-chip"', src)
-        self.assertIn('class="task-header-chip"', src)
-
-
-class TestCSS(unittest.TestCase):
-    def test_chip_class_defined(self) -> None:
-        src = MAIN_CSS.read_text(encoding="utf-8")
-        self.assertIn(".task-header-chip", src)
+    def test_no_chip_is_left_on_the_page(self) -> None:
+        for path, needle in (
+            (MULTI_TASK_JS, "updateHeaderChip"),
+            (WEB_UI_HTML, "task-header-chip"),
+            (MAIN_CSS, ".task-header-chip"),
+        ):
+            with self.subTest(file=path.name):
+                self.assertNotIn(needle, path.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
