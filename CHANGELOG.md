@@ -786,6 +786,57 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   last release the file has (fails on the old file), and the root changelog has releases after it.
   Also cleaned up, outside the repository: the R925 worktree (its files were an earlier draft of
   what 3ca8880b committed) went to the Trash and its branch, already contained in main, was deleted.
+- A negative countdown turns the countdown off, as the documentation says (R972). The configuration
+  reference and the MCP tool reference say `frontend_countdown` = 0 "or any non-positive integer"
+  disables it, and reading the config file does that (the section model stores 0), as does the task
+  queue. Changing it from the settings did not: the web page's `_normalizeFeedbackCountdown` (R946),
+  the panel's `normalizeFeedbackCountdown` (R900), `/api/update-feedback-config` and the validator
+  of `FeedbackConfig` took only 0 for off and held -5 to 10, so someone switching the countdown off
+  got one that answers after 10 seconds. As decided (5A), all four now take a value that is not
+  positive for 0. The negative row of the R946 and R900 tests is now 0; a new module of 10 tests
+  covers the route (-5, -1, -3600, "-5" and 0 saved as 0, positive values still held to 10..3600)
+  and the model (the negative cases fail on the old code; 0 and positive values are the controls).
+- The agent reads the options the user ticked one per line (R973). The reply said
+  `选择的选项: A, B`; options are sentences the agent wrote and often hold `, ` themselves ("A, B
+  都要", "好的，按方案 C 来"), so two such options joined that way do not say how many were ticked
+  or which. As decided (6A), they are now listed one per line after `选择的选项:`, each starting
+  with `- `, a line break inside an option indented by two spaces (so a second line that starts
+  with `- ` is not read as another option). `web_ui.py` run on its own prints the same way. A new
+  module of 6 tests: options with commas stay apart, the order is the order ticked, a line break is
+  indented, the text after the options keeps its label and blank line, the standalone run uses the
+  same helper (all fail on the old code); "nothing given" is unchanged (control). The generated API
+  pages of `server_config` (both languages) list the helper, and R845's check of the tool result
+  reads the options one per line.
+- The VS Code panel does not send an empty answer, as the web page does not (R974). The page's
+  `submitFeedback` stops when there is no text, no ticked option and no image and says "Please
+  enter feedback, select an option, or upload an image" (`status.submitEmpty`); the panel's sent the
+  empty answer, which reaches the agent as "用户未提供任何内容" and is taken for the reviewer's reply.
+  As decided (7A), the panel now stops too when the text (trimmed) is empty, nothing is ticked and
+  no image can be read (`countSendableUploadedImages`), and shows `ui.submit.empty`, the page's
+  sentence in en, zh-CN and zh-TW (pseudo locale and `i18n-keys.d.ts` regenerated). The countdown's
+  answer does not go through there and still sends the resubmit prompt. A new module of 8 tests
+  (3 subtests) runs the real `submitFeedback` in Node: nothing, blank text and an unreadable image
+  alone are refused with the message (fail on the old panel), a ticked option, text or a readable
+  image alone are sent and the countdown still answers (controls), and each language's message
+  equals the page's; the mutant that counts unreadable images is caught.
+- Ctrl+/ (Cmd+/ on macOS) opens the keyboard shortcut cheatsheet also while typing (R975). The
+  shortcut registry skipped it in a text field like every other shortcut, and the answer box is
+  where the cursor usually is; unlike `?` on its own, the modified key types nothing, so it is safe
+  there. As decided (9), the binding now has `allowInInputs`; `?` still only works outside a text
+  field. The settings hint says so in the three locales and the template fallback: "Press Ctrl+/
+  (Cmd+/ on macOS) anywhere, or ? outside a text field, to open the full keyboard shortcut
+  cheatsheet." R959's runtime test now expects Cmd+/ in a textarea and an input to open the
+  cheatsheet (fails on the old registry), and the R223 docstrings follow.
+- "Reset settings" in the web settings keeps the Bark Device Key and push URL (R976). The reset
+  posts the defaults to the server (R962), which cleared the Device Key, to be copied from the
+  Bark app on the phone again, and the push URL, which may be a server of one's own. As decided
+  (12), both are now kept; Bark itself and its other fields (icon, click action, link template) go
+  back to their defaults. The confirmation says so in the three locales and the English fallback:
+  "Bark is switched off, but its Device Key and Push URL are kept" (the labels of the two fields).
+  A new module of 3 tests runs the real `settings-manager.js` in Node: the key and URL are posted
+  and stored as they were, the confirmation names both with the field labels and "kept" (fail on
+  the old code), and the rest of Bark goes back to its defaults (control). R962's confirmed-reset
+  test now expects the key kept.
 
 ## [1.9.1] - 2026-10-28
 

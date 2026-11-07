@@ -5537,6 +5537,17 @@
       })
     }
 
+    // R974: as on the web page, an answer with no text, no ticked option and no readable image is
+    // not sent; the agent would read it as the reviewer having given nothing.
+    if (!feedbackText && selected.length === 0 && countSendableUploadedImages() === 0) {
+      showToast(t('ui.submit.empty'), {
+        kind: 'error',
+        timeoutMs: 2400,
+        dedupeKey: 'submit:empty'
+      })
+      return
+    }
+
     const submitOk = await submitWithData(feedbackText, selected)
 
     if (submitOk === true) {

@@ -10,8 +10,8 @@
   规范化再显示和保存。
 
 现在网页的 ``_normalizeFeedbackCountdown`` 用同样的规则：0 是 0，别的取整后夹进 10–3600；输入框改成
-保存的值；不是数字时恢复成上次的值、不保存。负数和服务端一样变成 10（文档说非正数关闭倒计时，
-与代码不一致，见 CHANGELOG）。
+保存的值；不是数字时恢复成上次的值、不保存。负数原先和服务端一样变成 10，与文档“非正数关闭倒计时”
+不一致；R972 起服务端和两个前端都把不是正数的值当作 0（关闭）。
 """
 
 from __future__ import annotations
@@ -89,7 +89,7 @@ class TestTheCountdownField(unittest.TestCase):
     ) -> None:
         self.assertEqual(
             _type("5", "99999", "45.6", "-5"),
-            [["10", 10], ["3600", 3600], ["46", 46], ["10", 10]],
+            [["10", 10], ["3600", 3600], ["46", 46], ["0", 0]],
         )
 
     def test_no_number_goes_back_to_the_last_value_and_saves_nothing(self) -> None:

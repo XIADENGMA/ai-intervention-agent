@@ -175,6 +175,7 @@
     "submit": {
       "label": "提交回饋",
       "submitting": "正在提交…",
+      "empty": "請輸入回饋內容、選擇預定義選項或上傳圖片",
       "rateLimited": "提交過於頻繁，請等待 {seconds, plural, other {# 秒}}",
       "rateLimited429": "提交過於頻繁（HTTP 429）{{hint}}",
       "rateLimitHint": "，建議等待 {seconds, plural, other {# 秒}}後再試",

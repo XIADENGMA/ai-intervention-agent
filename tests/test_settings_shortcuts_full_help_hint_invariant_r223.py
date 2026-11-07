@@ -31,7 +31,8 @@ Invariant contract / what this test locks
 4. The hint message says what pressing the key does. R267 made Ctrl+/
    open the cheatsheet overlay, so since R959 the hint names the
    cheatsheet (`cheatsheet` / `速查`), no longer sends users to the
-   console, and says the keys do nothing while typing in a text field.
+   console, and names the text field: since R975 Ctrl+/ works there too,
+   and only `?` is kept for outside a text field.
 
 This protects against three common drift scenarios:
 
@@ -168,8 +169,9 @@ class TestOutputLocationMentioned(unittest.TestCase):
 
     Since R267 Ctrl+/ (Cmd+/) opens the cheatsheet overlay; the console is only
     the fallback when the overlay script is missing. R959: the hint names the
-    cheatsheet and no longer sends users to DevTools, and it says the keys do
-    nothing while typing in a text field (the shortcut registry ignores inputs).
+    cheatsheet and no longer sends users to DevTools. R975: Ctrl+/ also works
+    while typing, and the hint keeps the text field for `?`, which types a
+    character there.
     """
 
     def test_en_hint_names_the_cheatsheet_not_the_console(self) -> None:

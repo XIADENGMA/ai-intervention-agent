@@ -170,6 +170,7 @@
     "submit": {
       "label": "Submit feedback",
       "submitting": "Submitting…",
+      "empty": "Please enter feedback, select an option, or upload an image",
       "rateLimited": "Submitting too frequently, please wait {seconds, plural, one {#s} other {#s}}",
       "rateLimited429": "Too many requests (HTTP 429){{hint}}",
       "rateLimitHint": ", please retry after {seconds, plural, one {#s} other {#s}}",

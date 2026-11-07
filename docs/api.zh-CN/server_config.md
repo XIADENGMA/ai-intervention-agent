@@ -117,6 +117,12 @@ MCP 服务访问 Web UI 的基地址 ``http://<可直连主机>:<port>``。
 
 处理单张图片，返回 (ImageContent, 文本描述)
 
+### `_options_one_per_line(options: list[str]) -> str`
+
+每个选项一行、以 ``- `` 开头；选项内部的换行缩进两格。
+
+选项本身可以含 ``, ``，用逗号连起来时 AI 分不出选项的边界（R973）。
+
 ### `parse_structured_response(response_data: dict[str, Any] | None) -> list[ContentBlock]`
 
 解析反馈数据为 MCP Content 列表

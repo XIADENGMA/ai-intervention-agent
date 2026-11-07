@@ -1126,7 +1126,7 @@ class NotificationRoutesMixin:
                       type: integer
                       minimum: 0
                       maximum: 3600
-                      description: 倒计时秒数；0=禁用；非零值范围 [10, 3600]，与 server_config.AUTO_RESUBMIT_TIMEOUT_MAX 对齐
+                      description: 倒计时秒数；0=禁用（负数同样存成 0）；正数范围 [10, 3600]，与 server_config.AUTO_RESUBMIT_TIMEOUT_MAX 对齐
                     resubmit_prompt:
                       type: string
                       maxLength: 100000
@@ -1212,7 +1212,7 @@ class NotificationRoutesMixin:
                     return invalid_value_response(unusable)
 
                 if "frontend_countdown" in data:
-                    if val == 0:
+                    if val <= 0:
                         feedback_config["frontend_countdown"] = 0
                     else:
                         feedback_config["frontend_countdown"] = int(

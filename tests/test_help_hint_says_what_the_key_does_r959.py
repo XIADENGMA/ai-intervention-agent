@@ -6,9 +6,11 @@ R267 起这个快捷键打开的是速查表（``AIIA_KEYBOARD_SHORTCUT_HELP.sho
 速查表脚本缺失时的退路；而快捷键注册表在输入框里不响应它（``shouldIgnore``，回答框正是
 光标最常待的地方），“任意位置”也不成立。R223 的测试还把“提示要提到控制台”锁成了契约。
 
-现在三种语言的提示都说：按 ? 或 Ctrl+/（macOS 用 Cmd+/）打开完整的快捷键速查，光标在输入框
-里时不生效。这个模块把这两句话和真实行为绑在一起：在 vm 里运行 ``keyboard-shortcuts.js``，
-页面上的 Cmd+/ 打开速查表、不往控制台打印，输入框里的 Cmd+/ 什么都不做。
+R959 让三种语言的提示说：按 ? 或 Ctrl+/（macOS 用 Cmd+/）打开完整的快捷键速查，光标在输入框
+里时不生效。R975（用户的决定 9）让 Ctrl+/ / Cmd+/ 在输入框里也打开速查表（它不像单独的 ? 那样
+会输入字符），提示随之改成：在任何地方按 Ctrl+/（macOS 用 Cmd+/），或在输入框之外按 ?。这个模块
+把提示和真实行为绑在一起：在 vm 里运行 ``keyboard-shortcuts.js``，页面上和输入框里的 Cmd+/ 都
+打开速查表、不往控制台打印。
 """
 
 from __future__ import annotations
@@ -108,10 +110,10 @@ class TestWhatTheKeyDoes(unittest.TestCase):
     ) -> None:
         self.assertEqual(_press("BODY"), {"overlays": 1, "printed": 0})
 
-    def test_cmd_slash_in_a_text_field_does_nothing(self) -> None:
+    def test_cmd_slash_in_a_text_field_opens_the_cheatsheet_too(self) -> None:
         for tag in ("TEXTAREA", "INPUT"):
             with self.subTest(tag=tag):
-                self.assertEqual(_press(tag), {"overlays": 0, "printed": 0})
+                self.assertEqual(_press(tag), {"overlays": 1, "printed": 0})
 
 
 if __name__ == "__main__":

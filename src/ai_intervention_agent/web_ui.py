@@ -2013,7 +2013,9 @@ if __name__ == "__main__":
 
     输出格式：
         收到反馈:
-        选择的选项: option1, option2
+        选择的选项:
+        - option1
+        - option2
         用户输入: <user text>
         包含 <N> 张图片
 
@@ -2102,7 +2104,9 @@ if __name__ == "__main__":
 
         print("\n收到反馈:")
         if selected_options:
-            print(f"选择的选项: {', '.join(selected_options)}")
+            from ai_intervention_agent.server_config import _options_one_per_line
+
+            print("选择的选项:\n" + _options_one_per_line(selected_options))
         if user_input:
             print(f"用户输入: {user_input}")
         if images:

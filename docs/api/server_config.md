@@ -50,6 +50,8 @@
 
 ### `_process_image(image: dict, index: int) -> tuple[ImageContent | None, str | None]`
 
+### `_options_one_per_line(options: list[str]) -> str`
+
 ### `parse_structured_response(response_data: dict[str, Any] | None) -> list[ContentBlock]`
 
 ## Classes

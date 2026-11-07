@@ -8,8 +8,9 @@
 其它浏览器和 VS Code 面板都跟着变，Bark 被关掉，设备 Key 被清空（要从手机上重新拿）。
 只有自定义提示音是真的存在本浏览器里的。
 
-现在三种语言的确认框都说：这些设置保存在服务端，改动会同步到其他浏览器和 VS Code 面板，
-Bark 会被关闭并清空设备 Key；反馈配置（自动重调倒计时、重调提示语、反馈后缀）保持不变；
+现在三种语言的确认框都说：这些设置保存在服务端，改动会同步到其他浏览器和 VS Code 面板；
+R976（用户的决定 12）起重置保留 Bark 的设备 Key 和推送地址，确认框随之改说“Bark 会被关闭，
+但设备 Key 和推送地址会保留”；反馈配置（自动重调倒计时、重调提示语、反馈后缀）保持不变；
 这个浏览器的自定义提示音会被移除。``settings-manager.js`` 里的英文兜底文案相同。这个模块
 把这些话和真实的 ``settings-manager.js`` 绑在一起（在 Node 里运行，只替换 fetch 等外部依赖）。
 """
@@ -144,11 +145,12 @@ class TestWhatTheButtonDoes(unittest.TestCase):
         )
         body = out["posts"][0]["body"]
         self.assertIs(body["barkEnabled"], False)
-        self.assertEqual(body["barkDeviceKey"], "")
+        # R976: the Device Key and the push URL survive the reset
+        self.assertEqual(body["barkDeviceKey"], "KEY-FROM-THE-PHONE")
         self.assertEqual(body["soundVolume"], 80)
         for feedback_key in ("frontend_countdown", "resubmit_prompt", "prompt_suffix"):
             self.assertNotIn(feedback_key, body)
-        self.assertEqual(out["stored"][-1]["barkDeviceKey"], "")
+        self.assertEqual(out["stored"][-1]["barkDeviceKey"], "KEY-FROM-THE-PHONE")
         self.assertEqual(out["soundsCleared"], 1)
 
     def test_a_cancelled_reset_changes_nothing(self) -> None:

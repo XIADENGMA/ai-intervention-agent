@@ -165,6 +165,7 @@ export type I18nKey =
   | "ui.status.serverConnected"
   | "ui.status.serverDisconnected"
   | "ui.status.serverStatus"
+  | "ui.submit.empty"
   | "ui.submit.failed"
   | "ui.submit.failedReason"
   | "ui.submit.label"
@@ -343,6 +344,7 @@ export const I18N_KEYS: readonly I18nKey[] = [
   "ui.status.serverConnected",
   "ui.status.serverDisconnected",
   "ui.status.serverStatus",
+  "ui.submit.empty",
   "ui.submit.failed",
   "ui.submit.failedReason",
   "ui.submit.label",

@@ -844,7 +844,7 @@ class TestTheToolResult:
         blocks = parse_structured_response(_wait_for(poisoned_result()))
         sent = json.loads(wire(blocks))["result"]["content"]
         text = next(block["text"] for block in sent if block["type"] == "text")
-        assert f"ok, a{FFFD}b" in text
+        assert f"- ok\n- a{FFFD}b" in text
         assert f"typed {FFFD} here" in text
         assert f"x{FFFD}.png" in text
 

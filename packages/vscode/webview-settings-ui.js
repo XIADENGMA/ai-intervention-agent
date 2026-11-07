@@ -672,14 +672,15 @@
     if (event.key === "Tab") trapSettingsTab(event);
   }
 
-  // What the server does with a countdown: 0 turns auto-resubmit off, anything else is held to 10..3600.
+  // What the server does with a countdown: a value that is not positive turns auto-resubmit off,
+  // anything else is held to 10..3600.
   // null: not a number (the field is put back and the user is told).
   function normalizeFeedbackCountdown(raw) {
     const text = String(raw === undefined || raw === null ? "" : raw).trim();
     if (!text) return null;
     const n = Number(text);
     if (!Number.isFinite(n)) return null;
-    if (n === 0) return 0;
+    if (n <= 0) return 0;
     return Math.min(
       FEEDBACK_COUNTDOWN_MAX,
       Math.max(FEEDBACK_COUNTDOWN_MIN, Math.round(n)),

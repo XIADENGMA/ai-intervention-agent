@@ -299,7 +299,7 @@ class SettingsManager {
   resetSettings() {
     var confirmMsg = _tl(
       "settings.resetConfirm",
-      "Reset the notification settings to their defaults? They are kept on the server, so the change also reaches every other browser and the VS Code panel, and Bark is switched off with its Device Key cleared. The feedback settings (auto-resubmit countdown, resubmit prompt, feedback suffix) stay as they are; this browser's custom sound is removed.",
+      "Reset the notification settings to their defaults? They are kept on the server, so the change also reaches every other browser and the VS Code panel; Bark is switched off, but its Device Key and Push URL are kept. The feedback settings (auto-resubmit countdown, resubmit prompt, feedback suffix) stay as they are; this browser's custom sound is removed.",
     );
     if (
       typeof window !== "undefined" &&
@@ -311,7 +311,14 @@ class SettingsManager {
       );
       return;
     }
-    this.settings = { ...this.defaultSettings };
+    // R976: the Bark Device Key comes from the phone and the push URL may be a server of one's
+    // own; a reset keeps both (Bark itself goes back to off).
+    const kept = this.settings || {};
+    this.settings = {
+      ...this.defaultSettings,
+      barkUrl: kept.barkUrl ?? this.defaultSettings.barkUrl,
+      barkDeviceKey: kept.barkDeviceKey ?? this.defaultSettings.barkDeviceKey,
+    };
     this.saveSettings();
     this.updateUI();
     this.applySettings();
@@ -1345,9 +1352,9 @@ class SettingsManager {
     if (suffixEl) suffixEl.value = fc.prompt_suffix ?? "";
   }
 
-  // R946: the server keeps 0 (the countdown switched off) and clamps any other value to
-  // [AUTO_RESUBMIT_TIMEOUT_MIN, AUTO_RESUBMIT_TIMEOUT_MAX], as the VS Code panel does (R900).
-  // Returns null for a value that is no number.
+  // R946 / R972: the server keeps 0 (the countdown switched off) for any value that is not
+  // positive and clamps the others to [AUTO_RESUBMIT_TIMEOUT_MIN, AUTO_RESUBMIT_TIMEOUT_MAX], as
+  // the VS Code panel does (R900). Returns null for a value that is no number.
   _normalizeFeedbackCountdown(raw) {
     const FEEDBACK_COUNTDOWN_MIN = 10;
     const FEEDBACK_COUNTDOWN_MAX = 3600;
@@ -1355,7 +1362,7 @@ class SettingsManager {
     if (!text) return null;
     const n = Number(text);
     if (!Number.isFinite(n)) return null;
-    if (n === 0) return 0;
+    if (n <= 0) return 0;
     return Math.min(
       FEEDBACK_COUNTDOWN_MAX,
       Math.max(FEEDBACK_COUNTDOWN_MIN, Math.round(n)),

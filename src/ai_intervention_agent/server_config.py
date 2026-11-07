@@ -149,8 +149,8 @@ class FeedbackConfig(BaseModel):
     @field_validator("auto_resubmit_timeout")
     @classmethod
     def clamp_auto_resubmit(cls, v: int) -> int:
-        if v == 0:
-            return v
+        if v <= 0:
+            return 0
         return clamp_value(
             v,
             AUTO_RESUBMIT_TIMEOUT_MIN,
@@ -681,6 +681,14 @@ def _process_image(image: dict, index: int) -> tuple[ImageContent | None, str | 
     )
 
 
+def _options_one_per_line(options: list[str]) -> str:
+    """每个选项一行、以 ``- `` 开头；选项内部的换行缩进两格。
+
+    选项本身可以含 ``, ``，用逗号连起来时 AI 分不出选项的边界（R973）。
+    """
+    return "\n".join("- " + option.replace("\n", "\n  ") for option in options)
+
+
 def parse_structured_response(
     response_data: dict[str, Any] | None,
 ) -> list[ContentBlock]:
@@ -710,7 +718,7 @@ def parse_structured_response(
     )
 
     if selected_options:
-        text_parts.append(f"选择的选项: {', '.join(selected_options)}")
+        text_parts.append("选择的选项:\n" + _options_one_per_line(selected_options))
     if user_input:
         text_parts.append(f"用户输入: {user_input}")
 

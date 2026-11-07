@@ -230,10 +230,11 @@ const KeyboardShortcuts = (function () {
         }
       }, { allowInInputs: true });
 
+      // R975: also while typing; "/" with the modifier inserts nothing, unlike "?" on its own.
       const helpShortcut = navigator.platform.includes('Mac') ? 'meta+/' : 'ctrl+/';
       this.register(helpShortcut, () => {
         this.showHelp();
-      });
+      }, { allowInInputs: true });
 
       const settingsShortcut = navigator.platform.includes('Mac') ? 'meta+,' : 'ctrl+,';
       this.register(settingsShortcut, () => {

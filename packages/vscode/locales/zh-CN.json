@@ -170,6 +170,7 @@
     "submit": {
       "label": "提交反馈",
       "submitting": "正在提交…",
+      "empty": "请输入反馈内容、选择预定义选项或上传图片",
       "rateLimited": "提交过于频繁，请等待 {seconds, plural, other {# 秒}}",
       "rateLimited429": "提交过于频繁（HTTP 429）{{hint}}",
       "rateLimitHint": "，建议等待 {seconds, plural, other {# 秒}}后再试",
