@@ -542,6 +542,12 @@
     } catch (e) {
 
     }
+    // offline.html cannot ask the server which language the page shows, so it reads it here.
+    try {
+      window.localStorage.setItem('aiia-page-language', currentLang)
+    } catch (e) {
+
+    }
   }
 
   function getLang() {

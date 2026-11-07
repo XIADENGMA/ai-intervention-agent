@@ -119,9 +119,10 @@ class TestServerInfoResourceR44Fields(unittest.TestCase):
     def test_task_queue_block_best_effort(self) -> None:
         tq = self.info.get("task_queue")
         self.assertIsInstance(tq, dict)
-        # 必含 ``initialized`` 字段，True/False 都接受
-        self.assertIn("initialized", cast(dict, tq))
-        self.assertIsInstance(cast(dict, tq)["initialized"], bool)
+        # R989: says which process holds the queue (it used to be "initialized": False here,
+        # read as "no queue" while the Web UI process held it).
+        self.assertIn(cast(dict, tq).get("held_by"), ("web_ui", "this_process"))
+        self.assertNotIn("initialized", cast(dict, tq))
 
 
 class TestServerInfoResourceR44ErrorIsolation(unittest.TestCase):

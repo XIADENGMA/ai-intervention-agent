@@ -1,5 +1,8 @@
 """R60 — ``server_info_resource`` 暴露 process 块（pid / thread_count /
-rss_bytes / user_cpu_seconds / sys_cpu_seconds / open_fds）。
+peak_rss_bytes / user_cpu_seconds / sys_cpu_seconds / open_fds）。
+
+R988（决定 19A）：``ru_maxrss`` 是进程到现在为止最大的常驻内存，不是当前值，字段从 ``rss_bytes``
+改名为 ``peak_rss_bytes``。
 
 设计：
 
@@ -15,6 +18,7 @@ rss_bytes / user_cpu_seconds / sys_cpu_seconds / open_fds）。
 from __future__ import annotations
 
 import unittest
+from types import SimpleNamespace
 from typing import Any, cast
 from unittest.mock import patch
 
@@ -42,10 +46,10 @@ class TestProcessBlockShape(unittest.TestCase):
         block = cast(dict[str, Any], info["process"])
         # 测试运行时 rss 至少要 ≥ 1 MB（Python 解释器自身基线）；
         # 上限放宽到 4 GB —— 任何超过这个的几乎肯定是单位 bug。
-        self.assertIn("rss_bytes", block, "rss_bytes 字段必须存在")
-        self.assertIsInstance(block["rss_bytes"], int)
-        self.assertGreaterEqual(block["rss_bytes"], 1024 * 1024)
-        self.assertLess(block["rss_bytes"], 4 * 1024 * 1024 * 1024)
+        self.assertIn("peak_rss_bytes", block, "peak_rss_bytes 字段必须存在")
+        self.assertIsInstance(block["peak_rss_bytes"], int)
+        self.assertGreaterEqual(block["peak_rss_bytes"], 1024 * 1024)
+        self.assertLess(block["peak_rss_bytes"], 4 * 1024 * 1024 * 1024)
 
     def test_cpu_fields_are_floats(self) -> None:
         info = server.server_info_resource()
@@ -79,8 +83,8 @@ class TestRssUnitNormalizationDarwin(unittest.TestCase):
             info = server.server_info_resource()
             block = cast(dict[str, Any], info["process"])
         # 不能直接 mock getrusage，但 macOS 路径下 rss 应该 < 4 GB（合理范围）
-        self.assertIn("rss_bytes", block)
-        self.assertLess(block["rss_bytes"], 4 * 1024 * 1024 * 1024)
+        self.assertIn("peak_rss_bytes", block)
+        self.assertLess(block["peak_rss_bytes"], 4 * 1024 * 1024 * 1024)
 
 
 class TestSubFieldFailureIsolation(unittest.TestCase):
@@ -91,7 +95,7 @@ class TestSubFieldFailureIsolation(unittest.TestCase):
         with patch("resource.getrusage", side_effect=RuntimeError("simulated")):
             info = server.server_info_resource()
             block = cast(dict[str, Any], info["process"])
-        # rss_bytes / cpu_seconds 缺失，但 pid / thread_count 仍在
+        # peak_rss_bytes / cpu_seconds 缺失，但 pid / thread_count 仍在
         self.assertIn("pid", block)
         self.assertIn("thread_count", block)
         self.assertIn("resource_error", block)
@@ -103,7 +107,7 @@ class TestSubFieldFailureIsolation(unittest.TestCase):
                 info = server.server_info_resource()
                 block = cast(dict[str, Any], info["process"])
         # rss / cpu 仍在
-        self.assertIn("rss_bytes", block)
+        self.assertIn("peak_rss_bytes", block)
         self.assertIn("fd_error", block)
         self.assertIn("OSError", str(block["fd_error"]))
 
@@ -121,6 +125,27 @@ class TestProcessBlockIsLastFailureSafe(unittest.TestCase):
         # 其他主块仍然要在（top-level keys：name/version/runtime/...）
         self.assertIn("name", info)
         self.assertIn("runtime", info)
+
+
+class TestTheFieldIsThePeak(unittest.TestCase):
+    """R988：值是 ``ru_maxrss``（macOS 字节、Linux KB）换算成字节，名字说它是峰值。"""
+
+    def _block(self, system: str, maxrss: int) -> dict[str, Any]:
+        usage = SimpleNamespace(ru_maxrss=maxrss, ru_utime=0.5, ru_stime=0.25)
+        with (
+            patch("resource.getrusage", return_value=usage),
+            patch("platform.system", return_value=system),
+        ):
+            return cast(dict[str, Any], server.server_info_resource()["process"])
+
+    def test_macos_reports_the_bytes_it_is_given(self) -> None:
+        self.assertEqual(self._block("Darwin", 1234567)["peak_rss_bytes"], 1234567)
+
+    def test_linux_kilobytes_become_bytes(self) -> None:
+        self.assertEqual(self._block("Linux", 1234)["peak_rss_bytes"], 1234 * 1024)
+
+    def test_the_old_name_that_read_as_the_current_size_is_gone(self) -> None:
+        self.assertNotIn("rss_bytes", self._block("Linux", 1234))
 
 
 if __name__ == "__main__":

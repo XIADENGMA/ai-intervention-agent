@@ -19,6 +19,8 @@
         --border-secondary: rgba(255, 255, 255, 0.08);
         --card-hairline: rgba(255, 255, 255, 0.1);
         --primary-500: #d97757;
+        --primary-700: #b35730;
+        --primary-800: #9a4929;
         --focus-ring-color: #d97757;
         --success-500: #22c55e;
         --shadow-card: 0 6px 12px rgba(0, 0, 0, 0.3);
@@ -164,9 +166,9 @@
         flex-direction: column;
         gap: 0.5rem;
       }
-      /* 按钮 —— 对齐 main.css .btn（半透明陶土橙 + hover 提亮） */
+      /* 按钮 —— 对齐 main.css .btn-primary（深陶土橙配白字，hover 更深） */
       button {
-        background: rgba(217, 119, 87, 0.8);
+        background: var(--primary-700);
         border: 1px solid rgba(217, 119, 87, 0.3);
         border-radius: 10px;
         color: #ffffff;
@@ -180,14 +182,14 @@
         box-shadow: 0 2px 8px rgba(217, 119, 87, 0.2);
       }
       button:hover {
-        background: rgba(217, 119, 87, 0.9);
+        background: var(--primary-800);
         border-color: rgba(217, 119, 87, 0.5);
         transform: var(--btn-hover-transform);
         box-shadow: var(--btn-hover-shadow);
       }
       button:active {
         transform: translateY(0);
-        background: rgba(217, 119, 87, 0.7);
+        background: var(--primary-800);
       }
       button:focus-visible {
         outline: 2px solid var(--focus-ring-color);
@@ -260,7 +262,8 @@
       (function () {
         "use strict";
 
-        /* ---- 单语言文案：运行时按浏览器语言选择 ----
+        /* ---- 单语言文案：用主界面最后显示的语言（i18n.js 的 setLang 写进
+           localStorage['aiia-page-language']），没有时按浏览器语言 ----
            离线页无法 fetch /static/locales/*.json，三份文案全部内联；
            HTML 静态默认为英文，非英文环境由下方逻辑整体替换。 */
         var MESSAGES = {
@@ -314,6 +317,17 @@
         }
 
         function detectLang() {
+          try {
+            var shown =
+              typeof localStorage !== "undefined" && localStorage
+                ? localStorage.getItem("aiia-page-language")
+                : null;
+            if (shown && Object.prototype.hasOwnProperty.call(MESSAGES, shown)) {
+              return shown;
+            }
+          } catch (_e) {
+            /* noop：存储不可用时按浏览器语言 */
+          }
           try {
             if (typeof navigator !== "undefined" && navigator.language) {
               return normalizeLang(navigator.language);

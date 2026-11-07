@@ -10,6 +10,7 @@ rejected ``respondWith`` promises.
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 import textwrap
@@ -25,6 +26,14 @@ SW_JS = (
     / "js"
     / "notification-service-worker.js"
 )
+
+
+def _offline_cache_name() -> str:
+    match = re.search(
+        r"const OFFLINE_CACHE_NAME = '([^']+)'", SW_JS.read_text(encoding="utf-8")
+    )
+    assert match, "OFFLINE_CACHE_NAME not found"
+    return match.group(1)
 
 
 def _node_available() -> bool:
@@ -238,9 +247,10 @@ def _service_worker_harness(case_js: str) -> str:
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
 def test_navigation_fetch_event_uses_offline_fallback_after_network_failure() -> None:
+    cache = _offline_cache_name()
     script = _service_worker_harness(
         """
-        sandbox.__stores['aiia-offline-v3'] = new Map([
+        sandbox.__stores['__OFFLINE_CACHE__'] = new Map([
           ['/offline.html', new MiniResponse('offline shell', { status: 200 })],
         ]);
         let networkCalls = 0;
@@ -263,11 +273,11 @@ def test_navigation_fetch_event_uses_offline_fallback_after_network_failure() ->
             openedCaches: sandbox.__openedCaches,
           })
         );
-        """
+        """.replace("__OFFLINE_CACHE__", cache)
     )
 
     assert _run_node(script) == (
-        '{"body":"offline shell","networkCalls":1,"openedCaches":["aiia-offline-v3"]}'
+        f'{{"body":"offline shell","networkCalls":1,"openedCaches":["{cache}"]}}'
     )
 
 

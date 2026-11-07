@@ -139,7 +139,7 @@
     "unsentText": {
       "message": "Unsent text from a question that closed:",
       "restore": "Restore",
-      "dismiss": "Dismiss"
+      "dismiss": "Discard"
     },
     "task": {
       "switchedTo": "Switched to task: {{id}}",

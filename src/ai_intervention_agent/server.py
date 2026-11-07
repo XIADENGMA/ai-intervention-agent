@@ -66,7 +66,7 @@ import random
 import sys
 import threading
 import time
-from typing import cast
+from typing import Any, cast
 
 # The process start time and the build info live in ``process_meta``: the Web UI
 # process answers /api/system/health too, and must not import this module (the whole
@@ -482,6 +482,40 @@ def _fetch_recent_logs_cached(
     return result
 
 
+def _web_ui_up(host: str, port: int) -> bool:
+    """Whether the Web UI the server info reports on answers on ``host:port``."""
+    return bool(is_web_service_running(host, port))
+
+
+def _task_counts(counts: Any) -> dict[str, object]:
+    """``total`` / ``pending`` / ``active`` of a ``get_task_count()`` result."""
+    if not isinstance(counts, dict):
+        return {}
+    return {
+        key: counts[key]
+        for key in ("total", "pending", "active")
+        if isinstance(counts.get(key), int)
+    }
+
+
+def _web_ui_task_counts() -> dict[str, object]:
+    """The counts of the queue the Web UI holds: ``stats`` of its ``GET /api/tasks``."""
+    try:
+        config, _auto_resubmit = get_web_ui_config()
+        response = create_http_session(config).get(
+            f"{get_target_base_url(config.host, config.port)}/api/tasks", timeout=1.0
+        )
+        if response.status_code != 200:
+            return {"probe_error": f"HTTP {response.status_code}"}
+        body = response.json()
+    except Exception as exc:
+        return {"probe_error": f"{type(exc).__name__}: {exc}"}
+    counts = _task_counts(body.get("stats") if isinstance(body, dict) else None)
+    if not counts:
+        return {"probe_error": "no task counts in the answer"}
+    return counts
+
+
 @mcp.resource(
     "aiia://server/info",
     name="Server Info",
@@ -537,10 +571,11 @@ def server_info_resource() -> dict[str, object]:
 
             ru = _resource.getrusage(_resource.RUSAGE_SELF)
 
+            # ru_maxrss is the largest resident size so far, not the current one (R988).
             if _proc_platform.system() == "Darwin":
-                process_info["rss_bytes"] = int(ru.ru_maxrss)
+                process_info["peak_rss_bytes"] = int(ru.ru_maxrss)
             else:
-                process_info["rss_bytes"] = int(ru.ru_maxrss) * 1024
+                process_info["peak_rss_bytes"] = int(ru.ru_maxrss) * 1024
             process_info["user_cpu_seconds"] = round(ru.ru_utime, 3)
             process_info["sys_cpu_seconds"] = round(ru.ru_stime, 3)
         except Exception as ru_exc:
@@ -584,7 +619,7 @@ def server_info_resource() -> dict[str, object]:
         web_ui_info["host"] = host
         web_ui_info["port"] = port
         try:
-            web_ui_info["running"] = bool(is_web_service_running(host, port))
+            web_ui_info["running"] = _web_ui_up(host, port)
         except Exception as probe_exc:
             web_ui_info["running"] = False
             web_ui_info["probe_error"] = f"{type(probe_exc).__name__}: {probe_exc}"
@@ -598,16 +633,16 @@ def server_info_resource() -> dict[str, object]:
 
         existing = getattr(_tq_singleton, "_global_task_queue", None)
         if existing is None:
-            task_queue_info["initialized"] = False
+            # R989: the MCP process does not hold the queue, the Web UI process does.
+            task_queue_info["held_by"] = "web_ui"
+            if web_ui_info.get("running") is True:
+                task_queue_info.update(_web_ui_task_counts())
         else:
-            task_queue_info["initialized"] = True
+            task_queue_info["held_by"] = "this_process"
             try:
                 count_attr = getattr(existing, "get_task_count", None)
                 if callable(count_attr):
-                    counts = count_attr()
-                    if isinstance(counts, dict):
-                        task_queue_info["size"] = int(counts.get("total", 0))
-                        task_queue_info["pending"] = int(counts.get("pending", 0))
+                    task_queue_info.update(_task_counts(count_attr()))
             except Exception as q_probe_exc:
                 task_queue_info["probe_error"] = (
                     f"{type(q_probe_exc).__name__}: {q_probe_exc}"

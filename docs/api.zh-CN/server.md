@@ -36,6 +36,18 @@ R352 (cycle-39 #C2) · **Test-only**: 清空 ``_recent_logs_cache`` +
 
 1.0s TTL 包装 GET /api/system/recent-logs（R55）。
 
+### `_web_ui_up(host: str, port: int) -> bool`
+
+Whether the Web UI the server info reports on answers on ``host:port``.
+
+### `_task_counts(counts: Any) -> dict[str, object]`
+
+``total`` / ``pending`` / ``active`` of a ``get_task_count()`` result.
+
+### `_web_ui_task_counts() -> dict[str, object]`
+
+The counts of the queue the Web UI holds: ``stats`` of its ``GET /api/tasks``.
+
 ### `server_info_resource() -> dict[str, object]`
 
 Return diagnostic self-information for this MCP server.

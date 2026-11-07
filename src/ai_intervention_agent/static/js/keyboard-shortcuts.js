@@ -189,24 +189,8 @@ const KeyboardShortcuts = (function () {
 
     registerDefaults: function () {
 
+      // R990: the settings panel closes itself on Escape (settings-manager's _settingsEscHandler).
       this.register('escape', () => {
-
-        const settingsPanel = document.getElementById('settings-panel');
-        if (settingsPanel && settingsPanel.classList.contains('show')) {
-          if (
-            typeof settingsManager !== 'undefined' &&
-            settingsManager &&
-            typeof settingsManager.hideSettings === 'function'
-          ) {
-            settingsManager.hideSettings();
-          } else {
-
-            settingsPanel.classList.remove('show');
-            settingsPanel.classList.add('hidden');
-          }
-          return;
-        }
-
         const imageModal = document.getElementById('image-modal');
         if (imageModal && imageModal.classList.contains('show')) {
           if (typeof closeImageModal === 'function') {

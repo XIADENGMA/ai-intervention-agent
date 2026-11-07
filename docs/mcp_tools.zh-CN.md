@@ -84,7 +84,7 @@ FastMCP 4.1 能动态 add/remove 工具，保留 annotations/tags/version，
   - 本地图片：目标为运行 agent 的这台机器上文件的 Markdown 图片
     （`![chart](/abs/chart.png)`、相对工作区的路径、`~/…`、`<img src>` 或 `file:` URL）
     会由 MCP 服务端读取并展示给用户。只显示工作区目录或临时目录内的
-    png / jpg / gif / webp / bmp / avif（每条消息最多 8 张，单张不超过 8 MB）；
+    png / jpg / gif / webp / bmp / avif（每条消息最多 8 张，单张不超过 8 MB，合计不超过 16 MB）；
     其余路径会被替换成一行说明，且不会被读取。详见
     [configuration.zh-CN.md](configuration.zh-CN.md) 中的 `local_image_dirs`。
   - 查看大图：用户可以点击（或聚焦后按 Enter / 空格）消息里显示的任意图片

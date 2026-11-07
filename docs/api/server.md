@@ -18,6 +18,12 @@
 
 ### `_fetch_recent_logs_cached(host: str, port: int, limit: int = 20) -> dict[str, object]`
 
+### `_web_ui_up(host: str, port: int) -> bool`
+
+### `_task_counts(counts: Any) -> dict[str, object]`
+
+### `_web_ui_task_counts() -> dict[str, object]`
+
 ### `server_info_resource() -> dict[str, object]`
 
 ### `cleanup_services(shutdown_notification_manager: bool = True) -> None`

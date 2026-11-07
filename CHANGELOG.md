@@ -951,6 +951,97 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   page's whole `i18n.js` and the panel's `installRequestLanguage` in Node (all fail on the old
   code); 11 one-point mutants, all killed. API docs regenerated. The subtest count in both
   READMEs is now "1,900+", within R233's distance of the estimate.
+- `aiia://server/info` calls the process memory `peak_rss_bytes` (R988). The field was
+  `rss_bytes`, which reads as the current size, but its value is `ru_maxrss`, the largest resident
+  size so far. As decided (19A) it is renamed; R60's tests follow, and three new ones replace
+  `getrusage` with a known value: macOS bytes as given, Linux kilobytes times 1024, and no
+  `rss_bytes` any more (6 of R60's 12 tests fail on the old code; 2 one-point mutants, both
+  killed).
+- `aiia://server/info` says which process holds the task queue (R989). It reported the MCP
+  process's own queue singleton, which that process never creates, so `task_queue` was always
+  `{"initialized": false}` while the Web UI process held the queue. As decided (20A), `held_by`
+  is `web_ui` or `this_process`; with the queue in a Web UI that is up, `total` / `pending` /
+  `active` come from the `stats` of its `GET /api/tasks` (1 s timeout, `probe_error` when that
+  fails); a local queue is read as before. The server info now probes the Web UI through
+  `_web_ui_up`, and a `conftest` fixture makes it count as down in tests that do not replace
+  `server.is_web_service_running`: the test configuration uses port 8080, where the
+  developer's own Web UI may run, and tests that did not stub the probe were asking it for its
+  SSE stats and recent logs. R44's check follows. A new module of 5 tests (3 subtests), all
+  failing on the old code; 8 one-point mutants, the fixture's included, all killed. API docs
+  regenerated.
+- The Escape shortcut of the web page loses a branch that could not run (R990). It closed the
+  settings panel when that had the class `show`, which the panel never gets (it opens by losing
+  `hidden`); the panel closes itself on Escape through the `_settingsEscHandler` that
+  `showSettings` adds and `hideSettings` removes. As decided (21A), the branch is deleted and
+  the image-preview branch stays. R272's module, which locked the dead branch, now checks that
+  the shortcut has no settings branch, that the panel's own handler calls `hideSettings()`, and
+  that the image-preview branch delegates and returns (1 of 6 fails on the old code; 3
+  one-point mutants, all killed).
+- The tool description and `docs/mcp_tools` give all three limits of the local images a message
+  can show (R991): at most 8, 8 MB each and 16 MB in all (`local_images.MAX_TOTAL_BYTES`); they
+  left out the total, which the configuration guide had, so 8 images of 8 MB read as fine. A new
+  module ties the numbers in the description and in both languages of the tool docs to the
+  constants (2 of 3 tests fail on the old text; 4 one-point mutants, all killed). The
+  configuration guide's `language` row also
+  says that what the server writes back follows the language of the page or panel (R987).
+- Colours that measured below WCAG AA in the browser now reach it (R992). Retaking the README
+  screenshots, every element of the page was measured in both themes:
+  - In the light theme, "Upload audio" and "Test" (custom sound) showed dark text on the deep
+    orange of R979, at 3.79:1. A light-theme rule for every label and button outranks the one
+    class that asks for white. They now show white, at 4.86:1.
+  - "Remove" is #b03d38 with white text in both themes. It was 3.13:1 in the light theme and
+    2.77:1 in the dark theme. When hovered it now turns a deeper red instead of orange.
+  - The volume percentage is plain text. The light theme uses `--text-secondary` (it was a grey
+    gradient at 2.09:1). The dark theme uses `--primary-400` (the end of its gradient was about
+    3.2:1).
+  - Code highlighting uses the nearest shades that reach AA. In the light theme, #9a4929,
+    #a85234 and #5c6670 replace oranges and a grey at 2.79–4.30:1. Nine token types that the
+    light theme did not cover, including `entity` and `url` in near-white, now have light
+    colours. In the dark theme, #ff6188 replaces #f92672 (4.01:1).
+
+  A new module works out which colour each of these elements actually gets: it resolves the
+  cascade (importance, specificity, order, inheritance and layered backgrounds), using ancestor
+  chains taken from the page. The R979 check of the light theme now reads the light rule.
+  40 checks fail on the old CSS, and 8 one-point mutants are all killed.
+- The button that drops the unsent text of a closed question says "Discard" in English (R993),
+  on the page and in the VS Code panel. It said "Dismiss", the word of the iOS install hint's
+  close button, so the duplicate-value check of the gate warned on every run. The Chinese
+  wording stays.
+- The README screenshots show the current page (R994). The four shots of the feedback page
+  still had the orange from before R979 / R985 and no options pin, and the four settings shots
+  had the old sound buttons and volume number. They were retaken with the colours of R992,
+  under the same conditions as the last set: 1280×900 at 2× and 393×852 at 3×, zh-CN, and the
+  same demo questions. They are losslessly optimised. The four empty-page shots did not change
+  and stay as they were.
+- The empty page and the offline page reach WCAG AA too (R995). After R992, more states of the
+  page were measured in the browser: the empty page, toasts, in-page notifications, the
+  shortcut help, the round badge, the code paste dialog, the unsent-text bar and the offline
+  page. Two still fell short:
+  - On the dark empty page, the line under the title was a fixed iOS grey (#8e8e93), at 4.16:1.
+    It now uses `--text-secondary` (6.6:1). The light theme already showed it in the main text
+    colour.
+  - The "Try again" button of the offline page was 80 % brand orange with white text, at 2.48:1
+    (light) and 4.19:1 (dark). Its comment said it matched the buttons of the main page, but
+    since R979 those are a solid #b35730. It now uses that colour, with #9a4929 when hovered or
+    pressed.
+
+  The service worker keeps the offline page in a cache, so `OFFLINE_CACHE_NAME` goes to
+  `aiia-offline-v4`. Without that, installed browsers would keep showing the old page. A new
+  module checks these colours, the status line and the product name of the offline page. It
+  also ties the digest of `offline.html` to the cache name, so changing the page without a new
+  name fails. The runtime test of the service worker now reads the cache name from the script
+  instead of repeating it. The two dark empty-page README shots were retaken. 8 checks fail on
+  the old files, and 6 one-point mutants are all killed.
+- The offline page speaks the language the page last showed (R996). The offline page already
+  followed the page's theme, but for the language it only looked at the browser. With
+  `language = "zh-CN"` in the configuration and an English browser, the page was in Chinese and
+  the offline page in English. The offline page usually comes from the service worker's cache,
+  so it cannot ask the server. Instead, `setLang` of the page's `i18n.js` now writes the
+  language it settled on to `localStorage['aiia-page-language']`. The offline page uses that
+  value when it is one of its three languages, and falls back to the browser otherwise.
+  `OFFLINE_CACHE_NAME` goes to `aiia-offline-v5`. A new module runs the page's `i18n.js` and
+  the offline page's script in Node: 5 of its 8 tests fail on the old files, and 5 one-point
+  mutants are all killed.
 
 ## [1.9.1] - 2026-10-28
 

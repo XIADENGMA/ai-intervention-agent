@@ -65,6 +65,7 @@
 
   --error-500: #f87171;
   --error-700: #b03d38;
+  --error-800: #973330;
   --error-bg: rgba(248, 113, 113, 0.15);
   --info-500: #60a5fa;
   --info-bg: rgba(96, 165, 250, 0.15);
@@ -699,7 +700,7 @@ h1 {
 }
 
 .no-content-description {
-  color: #8e8e93;
+  color: var(--text-secondary);
   font-size: 1rem;
   margin-bottom: 2rem;
 }
@@ -1164,7 +1165,15 @@ h1 {
   cursor: not-allowed;
 }
 .custom-sound-btn-danger {
-  background: var(--error-500);
+  background: var(--error-700);
+}
+.custom-sound-btn-danger:not(:disabled):hover {
+  background: var(--error-800);
+}
+/* The light theme gives every label and button var(--text-primary) with a higher specificity than one class. */
+[data-theme="light"] .upload-btn-label,
+[data-theme="light"] .custom-sound-btn {
+  color: #fff;
 }
 @media (prefers-reduced-motion: reduce) {
   .upload-btn-label,
@@ -1252,14 +1261,6 @@ h1 {
   font-weight: 700;
   min-width: 50px;
   text-align: right;
-  background: linear-gradient(
-    135deg,
-    var(--primary-400),
-    rgba(217, 119, 87, 0.8)
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
   text-shadow: 0 0 10px rgba(217, 119, 87, 0.3);
 }
 
@@ -4419,15 +4420,7 @@ code,
 }
 
 [data-theme="light"] .volume-value {
-  color: #b0aea5;
-  background: linear-gradient(
-    135deg,
-    #b0aea5,
-    rgba(176, 174, 165, 0.8)
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--text-secondary);
   text-shadow: none;
 }
 
@@ -4698,9 +4691,17 @@ code,
   text-shadow: none !important;
 }
 
+.token.property,
+.token.tag,
+.token.constant,
+.token.symbol,
+.token.deleted {
+  color: #ff6188;
+}
+
 [data-theme="light"] .markdown-content pre code span[style*="66D9EF"],
 [data-theme="light"] .code-block-container pre code span[style*="66D9EF"] {
-  color: #cc785c !important;
+  color: #9a4929 !important;
 }
 
 [data-theme="light"] .markdown-content pre code span[style*="A6E22E"],
@@ -4715,12 +4716,12 @@ code,
 
 [data-theme="light"] .markdown-content pre code span[style*="AE81FF"],
 [data-theme="light"] .code-block-container pre code span[style*="AE81FF"] {
-  color: #d97757 !important;
+  color: #a85234 !important;
 }
 
 [data-theme="light"] .markdown-content pre code span[style*="75715E"],
 [data-theme="light"] .code-block-container pre code span[style*="75715E"] {
-  color: #6a737d !important;
+  color: #5c6670 !important;
 }
 
 [data-theme="light"] .markdown-content pre code span[style*="F8F8F2"],
@@ -4730,11 +4731,11 @@ code,
 
 [data-theme="light"] .markdown-content pre code span[style*="F92672"],
 [data-theme="light"] .code-block-container pre code span[style*="F92672"] {
-  color: #d97757 !important;
+  color: #a85234 !important;
 }
 
 [data-theme="light"] .token.keyword {
-  color: #cc785c !important;
+  color: #9a4929 !important;
 }
 
 [data-theme="light"] .token.function {
@@ -4742,7 +4743,7 @@ code,
 }
 
 [data-theme="light"] .token.class-name {
-  color: #d97757 !important;
+  color: #a85234 !important;
 }
 
 [data-theme="light"] .token.string {
@@ -4754,15 +4755,15 @@ code,
 }
 
 [data-theme="light"] .token.number {
-  color: #d97757 !important;
+  color: #a85234 !important;
 }
 
 [data-theme="light"] .token.boolean {
-  color: #d97757 !important;
+  color: #a85234 !important;
 }
 
 [data-theme="light"] .token.comment {
-  color: #6a737d !important;
+  color: #5c6670 !important;
 }
 
 [data-theme="light"] .token.punctuation {
@@ -4770,7 +4771,7 @@ code,
 }
 
 [data-theme="light"] .token.operator {
-  color: #d97757 !important;
+  color: #a85234 !important;
 }
 
 [data-theme="light"] .token.parameter {
@@ -4782,7 +4783,7 @@ code,
 }
 
 [data-theme="light"] .token.regex {
-  color: #d97757 !important;
+  color: #a85234 !important;
 }
 
 [data-theme="light"] .token.variable {
@@ -4790,15 +4791,15 @@ code,
 }
 
 [data-theme="light"] .token.constant {
-  color: #d97757 !important;
+  color: #a85234 !important;
 }
 
 [data-theme="light"] .token.symbol {
-  color: #d97757 !important;
+  color: #a85234 !important;
 }
 
 [data-theme="light"] .token.tag {
-  color: #cc785c !important;
+  color: #9a4929 !important;
 }
 
 [data-theme="light"] .token.attr-name {
@@ -4810,15 +4811,39 @@ code,
 }
 
 [data-theme="light"] .token.builtin {
-  color: #d97757 !important;
+  color: #a85234 !important;
 }
 
 [data-theme="light"] .token.selector {
-  color: #cc785c !important;
+  color: #9a4929 !important;
 }
 
 [data-theme="light"] .token.important {
-  color: #d97757 !important;
+  color: #a85234 !important;
+}
+
+[data-theme="light"] .token.prolog,
+[data-theme="light"] .token.doctype,
+[data-theme="light"] .token.cdata {
+  color: #5c6670 !important;
+}
+
+[data-theme="light"] .token.char,
+[data-theme="light"] .token.inserted {
+  color: #2e7d32 !important;
+}
+
+[data-theme="light"] .token.entity,
+[data-theme="light"] .token.url {
+  color: #141413 !important;
+}
+
+[data-theme="light"] .token.atrule {
+  color: #0066cc !important;
+}
+
+[data-theme="light"] .token.deleted {
+  color: var(--error-700) !important;
 }
 
 @keyframes skeleton-shimmer {

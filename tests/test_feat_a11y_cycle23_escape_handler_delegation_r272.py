@@ -59,15 +59,19 @@ keyboard shortcut）都必须**唯一 delegate** 到那个 dialog 的 ``closeXxx
 公开 API，不能裸 DOM 操作。否则未来 owner 给 close 函数加新清理逻辑时，
 所有 entry point 都得记得跟着改 → 高出错率。R272 是这一规则的强制 invariant。
 
+R990（决定 21A）：设置面板那一支从来走不到。面板打开时只是去掉 ``hidden``，从不加 ``show``，
+``classList.contains('show')`` 永远为假；真正处理 Escape 的是 ``showSettings`` 注册、``hideSettings``
+解绑的 ``_settingsEscHandler``，它调用的正是 ``hideSettings()``。这支死代码被删掉，本模块改为锁定：
+快捷键的 Escape 里没有设置面板的分支，面板自己的 Escape 交给 ``hideSettings()``。
+
 Invariant
 ---------
 
-1. ``escape`` handler 必须包含 ``settingsManager.hideSettings()`` 调用
+1. ``escape`` handler 不含设置面板分支（R990）；设置面板的 ``_settingsEscHandler`` 调
+   ``this.hideSettings()``
 2. ``escape`` handler 必须包含 ``closeImageModal()`` 调用
 3. ``escape`` handler 必须做 ``typeof`` 守卫（兼容 partial bundle / 延迟加载）
-4. ``escape`` handler 内必须**不**包含裸 ``classList.add('hidden')`` 作为
-   设置面板的关闭手段（仅允许在 fallback 分支内，且必须明确标注 fallback
-   注释）
+4. 图片预览分支处理完必须 ``return``
 """
 
 from __future__ import annotations
@@ -77,6 +81,14 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+SETTINGS_MANAGER_JS = (
+    REPO_ROOT
+    / "src"
+    / "ai_intervention_agent"
+    / "static"
+    / "js"
+    / "settings-manager.js"
+)
 SHORTCUTS_JS = (
     REPO_ROOT
     / "src"
@@ -114,34 +126,35 @@ def _extract_escape_handler_body(source: str) -> str:
     return ""
 
 
-class TestEscapeHandlerDelegatesSettings(unittest.TestCase):
-    def test_escape_calls_settings_manager_hide_settings(self) -> None:
-        source = _read_shortcuts_js()
-        body = _extract_escape_handler_body(source)
+class TestTheSettingsPanelClosesItself(unittest.TestCase):
+    def test_the_escape_shortcut_has_no_settings_branch(self) -> None:
+        body = _extract_escape_handler_body(_read_shortcuts_js())
         self.assertTrue(
             body,
             "R272: cannot locate ``this.register('escape', ...)`` handler "
             "in keyboard-shortcuts.js — did it get renamed or removed?",
         )
-        self.assertIn(
-            "settingsManager.hideSettings",
-            body,
-            "R272: escape handler 必须调 ``settingsManager.hideSettings()`` "
-            "以触发完整清理：focus 回归 (R264) + inert 解除 (R237) + "
-            "_settingsEscHandler 解绑 + overflow 复原。裸 classList swap "
-            "全部漏掉。",
-        )
+        self.assertNotIn("settings-panel", body)
+        self.assertNotIn("hideSettings", body)
 
-    def test_escape_has_typeof_guard_for_settings_manager(self) -> None:
-        source = _read_shortcuts_js()
-        body = _extract_escape_handler_body(source)
-        self.assertIn(
-            "typeof settingsManager",
-            body,
-            "R272: settingsManager.hideSettings() 调用必须有 "
-            "``typeof settingsManager !== 'undefined'`` 守卫，"
-            "兼容 settings-manager.js 未加载的极端 race 场景。",
+    def test_the_panel_escape_handler_hides_it_through_hide_settings(self) -> None:
+        source = SETTINGS_MANAGER_JS.read_text(encoding="utf-8")
+        handler = re.search(
+            r"this\._settingsEscHandler = \(e\) => \{(.*?)\n    \};", source, re.DOTALL
         )
+        self.assertIsNotNone(
+            handler, "settings-manager.js no longer has _settingsEscHandler"
+        )
+        assert handler is not None
+        self.assertIn('e.key === "Escape"', handler.group(1))
+        self.assertIn("this.hideSettings()", handler.group(1))
+        self.assertIn(
+            'document.addEventListener("keydown", this._settingsEscHandler)', source
+        )
+        self.assertIn(
+            'document.removeEventListener("keydown", this._settingsEscHandler)', source
+        )
+        self.assertNotIn('classList.add("show")', source)
 
 
 class TestEscapeHandlerDelegatesImageModal(unittest.TestCase):
@@ -186,31 +199,10 @@ class TestEscapeHandlerNoBareClassListAsPrimaryPath(unittest.TestCase):
 
 
 class TestEscapeHandlerPreservesEarlyReturn(unittest.TestCase):
-    """关键不变量：处理完一个 modal 必须 ``return`` 阻止继续走 image-modal
-    分支；否则 settings 关闭后 image-modal 分支也会再被 evaluate（虽然不
-    会误关，但增加冗余 DOM 查询）。"""
-
-    def test_settings_branch_returns_early(self) -> None:
-        source = _read_shortcuts_js()
-        body = _extract_escape_handler_body(source)
-        settings_block = re.search(
-            r"settingsPanel.*?(?=\s*//\s*关闭图片|\s*const imageModal)",
-            body,
-            re.DOTALL,
-        )
-        self.assertIsNotNone(
-            settings_block,
-            "R272: cannot find settings-panel block before image-modal "
-            "block; handler 结构可能已被重构 — 请同步更新本测试。",
-        )
-        assert settings_block is not None
-        self.assertIn(
-            "return",
-            settings_block.group(0),
-            "R272: settings-panel 分支必须 ``return`` 提前退出 escape "
-            "handler，否则 image-modal 分支被冗余执行（虽不致命但浪费 "
-            "DOM 查询）。",
-        )
+    def test_the_image_modal_branch_returns(self) -> None:
+        body = _extract_escape_handler_body(_read_shortcuts_js())
+        block = re.search(r"const imageModal.*?return;", body, re.DOTALL)
+        self.assertIsNotNone(block, "R272: the image-modal branch must end with return")
 
 
 if __name__ == "__main__":

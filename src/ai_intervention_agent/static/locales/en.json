@@ -17,7 +17,7 @@
     "unsentText": {
       "message": "Unsent text from a question that closed:",
       "restore": "Restore",
-      "dismiss": "Dismiss"
+      "dismiss": "Discard"
     },
     "feedbackTextareaAriaLabel": "Feedback message",
     "codePasteTextareaAriaLabel": "Paste code to insert",

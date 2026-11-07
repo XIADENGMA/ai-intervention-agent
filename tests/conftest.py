@@ -222,6 +222,27 @@ def _reset_inflight_feedback_tasks():
     reset()
 
 
+@pytest.fixture(autouse=True)
+def _server_info_leaves_a_real_web_ui_alone(monkeypatch: pytest.MonkeyPatch):
+    """``aiia://server/info`` 不去问开发者自己可能正开着的 Web UI（R989）。
+
+    测试配置用默认端口 8080。Web UI 在线时，``server_info_resource`` 会去取它的 SSE 统计、
+    最近日志和任务数：不打桩的用例会真的请求那个 Web UI，结果还取决于它开没开。用例没有
+    替换 ``server.is_web_service_running`` 时当它不在线；替换了就照它说的办。只在模块已经
+    被导入时才动它。
+    """
+    module = sys.modules.get("ai_intervention_agent.server")
+    if module is not None and hasattr(module, "_web_ui_up"):
+        real_probe = module.is_web_service_running
+
+        def web_ui_up(host: str, port: int) -> bool:
+            probe = module.is_web_service_running
+            return bool(probe(host, port)) if probe is not real_probe else False
+
+        monkeypatch.setattr(module, "_web_ui_up", web_ui_up)
+    yield
+
+
 def snapshot_global_log_levels() -> Callable[[], None]:
     """记录 root logger、root 上所有 handler 和 werkzeug 当前的级别，返回还原它们的函数。"""
     root = logging.getLogger()

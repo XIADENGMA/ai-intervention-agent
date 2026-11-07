@@ -97,7 +97,7 @@ Request **interactive user feedback** through the Web UI (browser or VS Code Web
     `~/…`, `<img src>` or a `file:` URL) is read by the MCP server and shown to
     the user. Only png / jpg / gif / webp / bmp / avif files inside the
     workspace folders or the temp directory are shown (max 8 per message, 8 MB
-    each); anything else is replaced by a one-line note and never read. See
+    each, 16 MB in all); anything else is replaced by a one-line note and never read. See
     `local_image_dirs` in [configuration.md](configuration.md).
   - Looking closer: the user can click (or focus and press Enter / Space) any
     image the message shows, local or not, to see it larger: a viewer in the

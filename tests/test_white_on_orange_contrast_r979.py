@@ -136,6 +136,11 @@ def _ratio(a: tuple[float, float, float], b: tuple[float, float, float]) -> floa
     return (high + 0.05) / (low + 0.05)
 
 
+# R992: the light theme's label / button text rule outranks the one class of the base rule.
+LIGHT_SOUND_TEXT = (
+    '[data-theme="light"] .upload-btn-label, [data-theme="light"] .custom-sound-btn'
+)
+
 WHITE_ON_ORANGE = (
     ("dark", ".skip-to-content", ".skip-to-content"),
     ("light", ".skip-to-content", ".skip-to-content"),
@@ -147,7 +152,7 @@ WHITE_ON_ORANGE = (
     (
         "light",
         ".upload-btn-label, .custom-sound-btn",
-        ".upload-btn-label, .custom-sound-btn",
+        LIGHT_SOUND_TEXT,
     ),
     (
         "dark",
@@ -157,7 +162,7 @@ WHITE_ON_ORANGE = (
     (
         "light",
         ".upload-btn-label:hover, .custom-sound-btn:not(:disabled):hover",
-        ".upload-btn-label, .custom-sound-btn",
+        LIGHT_SOUND_TEXT,
     ),
     ("dark", ".task-tab-text.copy-flash-ok", ".task-tab-text.copy-flash-ok"),
     ("light", ".task-tab-text.copy-flash-ok", ".task-tab-text.copy-flash-ok"),

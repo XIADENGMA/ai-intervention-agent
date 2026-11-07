@@ -1427,7 +1427,7 @@ async def interactive_feedback(
             "Markdown image whose destination is the file path, e.g. "
             "`![chart](/abs/path/chart.png)` or a path relative to the workspace: "
             "png/jpg/gif/webp/bmp/avif files inside the workspace or the temp "
-            "directory are displayed (max 8 per message, 8 MB each); any other "
+            "directory are displayed (max 8 per message, 8 MB each, 16 MB in all); any other "
             "local path is replaced by a short note and never read. "
             "Recommended length: 1-2000 characters; soft cap 1,000,000 characters "
             "(~1 MB UTF-8); inputs longer than the cap are truncated with a "

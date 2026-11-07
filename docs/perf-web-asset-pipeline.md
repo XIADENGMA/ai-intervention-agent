@@ -245,7 +245,7 @@ What R21.2 deliberately does NOT do:
    call and stops with the MCP server, so the page is often opened, or
    left open, while the server is down. A navigation that cannot reach the
    server now gets `/offline.html`, which the worker caches when it
-   installs (`aiia-offline-v3` since R926); that page probes the server
+   installs (`aiia-offline-v5` since R996); that page probes the server
    every 5 s and reloads the Web UI when it answers.)*
 4. **Does NOT cache non-whitelisted static paths** — R459 only applies
    stale-while-revalidate to the explicit static asset allowlist; dynamic
