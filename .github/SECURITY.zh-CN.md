@@ -7,10 +7,10 @@
 只有 `main` 上的 **最新 minor** 会收到安全修复。新的 minor 一旦发布到 PyPI /
 Open VSX，旧 minor 立即 EOL。
 
-| 版本  | 状态    |
-| ----- | ------- |
-| 1.6.x | ✅ 支持 |
-| < 1.6 | ❌ EOL  |
+| 版本                              | 状态    |
+| --------------------------------- | ------- |
+| PyPI / Open VSX 上的最新 minor    | ✅ 支持 |
+| 所有更旧的 minor                  | ❌ EOL  |
 
 需要向旧线回移补丁？先开 discussion，我们按 CVSS 与暴露面逐例评估。
 
@@ -40,7 +40,7 @@ Open VSX，旧 minor 立即 EOL。
 
 ## 非 loopback 部署的加固建议
 
-默认部署（`make run` / `uvx ai-intervention-agent`）只把 Web UI 绑到
+默认部署（`uvx ai-intervention-agent`）只把 Web UI 绑到
 `127.0.0.1`，仅接受 loopback 流量。如果你有意绑定到非 loopback 地址 ——
 例如通过 `AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0` 用于 SSH 远程 / 局域网
 访问 —— 下列端点就会对同网段所有设备可达，且响应中含有 user-specific 凭证：

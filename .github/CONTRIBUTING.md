@@ -30,8 +30,8 @@ npm install
 
 > macOS / Linux users are recommended to use `fnm`; Windows users should use
 > `nvm-windows`.
-> The authoritative Node version is `engines.node` in
-> `packages/vscode/package.json`.
+> CI runs Node 24 (the `node-version` of the workflows in `.github/workflows/`),
+> so use the same major locally.
 
 ---
 

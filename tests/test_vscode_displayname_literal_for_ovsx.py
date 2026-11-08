@@ -10,7 +10,7 @@ its ``displayName`` field:
     { "displayName": "%displayName%" }
 
 …with the resolved string living in ``package.nls.json`` /
-``package.nls.zh-CN.json``. The VS Code Marketplace and ``vsce`` happily
+``package.nls.zh-cn.json`` / ``package.nls.zh-tw.json``. The VS Code Marketplace and ``vsce`` happily
 resolve ``%displayName%`` against the NLS bundles when generating the
 ``.vsix``: the manifest inside the archive carries the **literal**
 "AI Intervention Agent", while the on-disk ``package.json`` keeps
@@ -28,8 +28,8 @@ resolved ``<DisplayName>`` in ``extension.vsixmanifest``.  With the NLS
 placeholder the two will *never* match — the publish always fails.
 
 This test locks the canonical fix: ``displayName`` must be a **literal
-string** in ``package.json``, equal to whatever ``package.nls.json`` and
-``package.nls.zh-CN.json`` carry. That keeps Open VSX happy without
+string** in ``package.json``, equal to whatever ``package.nls.json``,
+``package.nls.zh-cn.json`` and ``package.nls.zh-tw.json`` carry. That keeps Open VSX happy without
 sacrificing localised display in the actual VS Code UI (the NLS files
 still drive the locale-aware menu / activity-bar labels because VS Code
 resolves NLS keys for *runtime* strings; ``displayName`` happens to be
@@ -40,8 +40,8 @@ What this test pins
 -------------------
 1.  ``package.json`` ``displayName`` is a non-empty literal string,
     **not** the ``%displayName%`` NLS placeholder.
-2.  Both NLS bundles (``package.nls.json`` and ``package.nls.zh-CN.json``)
-    carry the same literal value, so localised installs see the exact
+2.  Every NLS bundle (``package.nls.json``, ``package.nls.zh-cn.json`` and
+    ``package.nls.zh-tw.json``) carries the same literal value, so localised installs see the exact
     same display name that the marketplace does — drift between them
     has historically been a sneaky bug source.
 3.  A negative assertion that *no* file under ``packages/vscode/`` writes
@@ -66,7 +66,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PKG_JSON = ROOT / "packages" / "vscode" / "package.json"
 NLS_EN = ROOT / "packages" / "vscode" / "package.nls.json"
-NLS_ZH = ROOT / "packages" / "vscode" / "package.nls.zh-CN.json"
+NLS_ZH = ROOT / "packages" / "vscode" / "package.nls.zh-cn.json"
+NLS_ZH_TW = ROOT / "packages" / "vscode" / "package.nls.zh-tw.json"
 
 # Fixed value the entire toolchain must agree on. If the project ever
 # wants to rename the extension, update this constant + all three files
@@ -129,7 +130,15 @@ class TestDisplayNameLiteralForOvsx(unittest.TestCase):
         self.assertEqual(
             data.get("displayName"),
             EXPECTED_DISPLAY_NAME,
-            "package.nls.zh-CN.json displayName must match canonical literal",
+            "package.nls.zh-cn.json displayName must match canonical literal",
+        )
+
+    def test_nls_zh_tw_matches_displayname(self) -> None:
+        data = _load(NLS_ZH_TW)
+        self.assertEqual(
+            data.get("displayName"),
+            EXPECTED_DISPLAY_NAME,
+            "package.nls.zh-tw.json displayName must match canonical literal",
         )
 
     def test_no_other_source_file_uses_nls_displayname_placeholder(self) -> None:

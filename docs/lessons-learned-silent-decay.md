@@ -191,8 +191,9 @@ commits:
 
 1. **Pre-commit must surface every gate, including advisory ones.**
    If `prettier --check` warns but exits 0, the warning gets ignored
-   for weeks. Either upgrade the gate to fail on drift or pipe the
-   warning into `make verify-warnings` so a human sees it.
+   for weeks. Either upgrade the gate to fail on drift or print the
+   warning where a human sees it (the gate summary, not a log nobody
+   opens).
 2. **Type-checker complaints on optional imports usually mean the
    `try/except ImportError` block is missing a paired `cast()` or
    `# type: ignore[unused-ignore]` on the *successful* import line.**

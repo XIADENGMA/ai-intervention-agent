@@ -67,29 +67,46 @@ def check_locale_pair(dir_path: Path, label: str) -> list[str]:
     return errors
 
 
+#: 清单字符串（``package.nls*.json``）的翻译文件及其语言名。文件名里的语言标记必须是小写：
+#: VS Code 先把界面语言转成小写（``zh-CN`` → ``zh-cn``）再去找 ``package.nls.<语言>.json``，
+#: 在区分大小写的文件系统（Linux、Remote-SSH、WSL、容器）上带大写标记的文件名永远找不到
+#: （R1072）。繁体中文语言包的语言 id 是 ``zh-tw``（系统语言是 zh-HK、zh-MO、zh-Hant 时
+#: VS Code 也映射到它，R1073）。
+NLS_TRANSLATIONS: tuple[tuple[str, str], ...] = (
+    ("package.nls.zh-cn.json", "zh-CN"),
+    ("package.nls.zh-tw.json", "zh-TW"),
+)
+
+
 def check_nls_pair(dir_path: Path) -> list[str]:
-    """校验 VS Code package.nls.json 和 package.nls.zh-CN.json。"""
+    """校验 VS Code package.nls.json 和每一份翻译文件（``NLS_TRANSLATIONS``）的 key 一致。"""
     errors: list[str] = []
     en_file = dir_path / "package.nls.json"
-    zh_file = dir_path / "package.nls.zh-CN.json"
-
-    if not en_file.exists() or not zh_file.exists():
+    if not en_file.exists():
         return errors
 
     try:
-        en_data = json.loads(en_file.read_text(encoding="utf-8"))
-        zh_data = json.loads(zh_file.read_text(encoding="utf-8"))
+        en_keys = set(json.loads(en_file.read_text(encoding="utf-8")).keys())
     except json.JSONDecodeError as e:
         errors.append(f"[package.nls] JSON 解析失败: {e}")
         return errors
 
-    en_keys = set(en_data.keys())
-    zh_keys = set(zh_data.keys())
+    for file_name, label in NLS_TRANSLATIONS:
+        translated_file = dir_path / file_name
+        if not translated_file.exists():
+            continue
+        try:
+            translated_keys = set(
+                json.loads(translated_file.read_text(encoding="utf-8")).keys()
+            )
+        except json.JSONDecodeError as e:
+            errors.append(f"[package.nls] JSON 解析失败: {e}")
+            return errors
 
-    for key in sorted(en_keys - zh_keys):
-        errors.append(f"[package.nls] zh-CN 缺少 key: {key}")
-    for key in sorted(zh_keys - en_keys):
-        errors.append(f"[package.nls] en 缺少 key: {key}")
+        for key in sorted(en_keys - translated_keys):
+            errors.append(f"[package.nls] {label} 缺少 key: {key}")
+        for key in sorted(translated_keys - en_keys):
+            errors.append(f"[package.nls] en 缺少 key: {key}（{label} 里有）")
 
     return errors
 
@@ -141,7 +158,8 @@ def main() -> int:
         (vscode_locales_dir / "en.json", "VS Code 源 locale"),
         (vscode_locales_dir / "zh-CN.json", "VS Code zh-CN locale"),
         (vscode_dir / "package.nls.json", "VS Code package.nls 源"),
-        (vscode_dir / "package.nls.zh-CN.json", "VS Code package.nls zh-CN"),
+        (vscode_dir / "package.nls.zh-cn.json", "VS Code package.nls zh-CN"),
+        (vscode_dir / "package.nls.zh-tw.json", "VS Code package.nls zh-TW"),
     ]
     missing = [(path, label) for path, label in required_paths if not path.exists()]
     if missing:

@@ -104,7 +104,8 @@
     "language": "Language",
     "active": "Active",
     "pending": "Pending",
-    "total": "Total"
+    "total": "Total",
+    "configChanged": "AI Intervention Agent: configuration file changed."
   },
   "ui": {
     "settingsBtn": "Settings",

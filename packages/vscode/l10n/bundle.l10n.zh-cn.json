@@ -21,6 +21,7 @@
   "[i18n] Language prefetch failed, waiting for front-end langDetected": "[i18n] 语言预取失败，等待前端 langDetected 回传",
   "[i18n] Client detected language: {0}": "[i18n] 客户端检测到语言：{0}",
   "Clipboard is empty; please copy code first.": "剪贴板为空，请先复制一段代码。",
+  "Failed to open config file: {0}": "无法打开配置文件：{0}",
   "$(sparkle-filled) Offline": "$(sparkle-filled) 离线",
   "AI Intervention Agent connected, {0} task(s) total": "AI Intervention Agent 已连接，任务总数 {0}",
   "AI Intervention Agent not connected": "AI Intervention Agent 未连接",

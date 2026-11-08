@@ -48,6 +48,12 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "scripts" / "gen_zhtw_from_zhcn.py"
 RELEASE_CHECKLIST = REPO_ROOT / "docs" / "release-checklist.md"
 
+# Every target of the generator.  ``nls`` and ``l10n`` (R1073) are the two files VS Code itself
+# reads for the extension host; a test below fails when the generator gains one that is not here.
+VARIANTS = ("web", "vscode", "nls", "l10n")
+# Loose lower bounds on the number of strings of each zh-CN source: they only prove it was read.
+MIN_SOURCE_STRINGS = {"web": 250, "vscode": 150, "nls": 10, "l10n": 25}
+
 # Text no Traditional Chinese contains, and the rule that once produced it.
 CONVERSION_ARTEFACTS = {
     "尚尚": "a phrase replaced inside its own output (未授予 on 尚未授予)",
@@ -88,7 +94,12 @@ def pair(
 # -- the derivation is clean ------------------------------------------------------
 
 
-@pytest.mark.parametrize("variant", ["web", "vscode"])
+def test_every_variant_of_the_generator_is_exercised(gen: ModuleType) -> None:
+    assert sorted(gen._VARIANTS) == sorted(VARIANTS)
+    assert sorted(MIN_SOURCE_STRINGS) == sorted(VARIANTS)
+
+
+@pytest.mark.parametrize("variant", VARIANTS)
 def test_fresh_derivation_of_the_shipped_zh_cn_text_is_clean(
     gen: ModuleType, variant: str
 ) -> None:
@@ -108,7 +119,9 @@ def test_fresh_derivation_of_the_shipped_zh_cn_text_is_clean(
     assert simplified == {}, "the generator left Simplified-only text behind"
     assert artefacts == {}, "the generator produced a known conversion artefact"
     assert doubled_conversion_artifacts(derived, source) == []
-    assert len(source) > 100, "the source must really have been read"
+    assert len(source) >= MIN_SOURCE_STRINGS[variant], (
+        "the source must really have been read"
+    )
 
 
 def test_shipped_zh_tw_text_has_no_known_conversion_artefact() -> None:
@@ -178,10 +191,45 @@ def test_one_character_phrases_only_rewrite_to_one_character(gen: ModuleType) ->
         ("格式异常", "格式異常"),
         ("查看日志", "查看日誌"),
         ("代码块", "程式碼區塊"),
+        # The host texts of the extension (R1073): a phrase that fires inside another word
+        # (断开 inside 诊断开关 gave 診中斷關), a word left half converted (复杂 -> 复雜), and
+        # the terms the manifest uses.
+        ("开发/诊断开关", "開發/診斷開關"),
+        ("判断开始，推断开关", "判斷開始，推斷開關"),
+        ("连接断开", "連線中斷"),
+        ("复杂的内存和文档", "複雜的記憶體和文件"),
+        ("Webview 脚本已就绪", "Webview 指令碼已就緒"),
+        ("销毁级别报告", "銷毀級別報告"),
     ],
 )
 def test_derivation_examples(gen: ModuleType, source: str, expected: str) -> None:
     assert gen._convert_value(source) == expected
+
+
+@pytest.mark.parametrize(
+    ("simplified", "traditional"),
+    [
+        ("别", "別"),
+        ("杂", "雜"),
+        ("档", "檔"),
+        ("级", "級"),
+        ("编", "編"),
+        ("觉", "覺"),
+        ("译", "譯"),
+        ("销", "銷"),
+        ("报", "報"),
+        ("毁", "毀"),
+        ("脚", "腳"),
+    ],
+)
+def test_each_character_the_host_texts_needed_has_a_table_entry(
+    gen: ModuleType, simplified: str, traditional: str
+) -> None:
+    # R1073: deriving the manifest strings and the host bundle left these Simplified.  Some are
+    # reached only through a phrase today (脚 inside 脚本), so the shipped texts alone would not
+    # notice an entry going missing.
+    assert gen.CHAR_MAP_v2[simplified] == traditional
+    assert gen._convert_value(f"一{simplified}一") == f"一{traditional}一"
 
 
 def test_phrase_output_is_never_scanned_again(
@@ -427,7 +475,7 @@ def test_all_covers_every_variant(
 ) -> None:
     variants = {
         name: (tmp_path / f"{name}-cn.json", tmp_path / f"{name}-tw.json")
-        for name in ("web", "vscode")
+        for name in VARIANTS
     }
     for cn, _tw in variants.values():
         _write(cn, {"a": "设置"})
@@ -439,7 +487,7 @@ def test_all_covers_every_variant(
 # -- the shipped files ------------------------------------------------------------
 
 
-@pytest.mark.parametrize("variant", ["web", "vscode"])
+@pytest.mark.parametrize("variant", VARIANTS)
 def test_default_run_on_copies_of_the_shipped_files_changes_nothing(
     gen: ModuleType,
     tmp_path: Path,
@@ -459,7 +507,7 @@ def test_default_run_on_copies_of_the_shipped_files_changes_nothing(
     assert "已是最新" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("variant", ["web", "vscode"])
+@pytest.mark.parametrize("variant", VARIANTS)
 def test_check_passes_on_the_shipped_files(gen: ModuleType, variant: str) -> None:
     assert gen._check(variant) == 0
 

@@ -74,6 +74,9 @@ host = "127.0.0.1"
 # Web 服务端口 / Web server port - range [1, 65535], ports <1024 require admin privileges
 port = 8080
 # 调试模式 / Debug mode
+# 目前未生效 / Currently has no effect: the value is validated, but nothing reads it. The Web UI
+# never runs in Flask debug mode, whatever this is set to; for more logs raise log_level below.
+# (The notification module has its own debug key in [notification].)
 debug = false
 # HTTP 请求超时(秒) / HTTP request timeout (seconds) - range [1, 600]
 http_request_timeout = 30

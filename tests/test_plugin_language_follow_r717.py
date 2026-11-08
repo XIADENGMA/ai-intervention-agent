@@ -396,7 +396,18 @@ class TestHostLanguageContract(unittest.TestCase):
         config_block = src[
             config_idx : src.index('if (evType === "heartbeat")', config_idx)
         ]
-        self.assertIn("syncHostLanguage();", config_block)
+        # What counts is that the branch starts the sync, not how the call is written: the status bar
+        # message (R1077) waits for it with ``.then(...)``.  Comment lines do not count as a call.
+        config_code = "\n".join(
+            line
+            for line in config_block.splitlines()
+            if not line.lstrip().startswith("//")
+        )
+        self.assertRegex(
+            config_code,
+            r"\bsyncHostLanguage\(\)",
+            "config_changed 必须触发一次语言同步：改动的文件可能正是设置语言的那一个",
+        )
 
     def test_forced_prefetch_skips_the_cache_and_aborts_the_in_flight_request(
         self,

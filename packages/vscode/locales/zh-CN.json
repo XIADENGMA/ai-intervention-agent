@@ -104,7 +104,8 @@
     "language": "语言",
     "active": "进行中",
     "pending": "待处理",
-    "total": "共"
+    "total": "共",
+    "configChanged": "AI Intervention Agent：配置文件已更新。"
   },
   "ui": {
     "settingsBtn": "设置",

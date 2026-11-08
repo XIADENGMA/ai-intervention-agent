@@ -101,6 +101,7 @@ export type I18nKey =
   | "settings.title"
   | "statusBar.active"
   | "statusBar.clickToOpen"
+  | "statusBar.configChanged"
   | "statusBar.connected"
   | "statusBar.disconnected"
   | "statusBar.language"
@@ -278,6 +279,7 @@ export const I18N_KEYS: readonly I18nKey[] = [
   "settings.title",
   "statusBar.active",
   "statusBar.clickToOpen",
+  "statusBar.configChanged",
   "statusBar.connected",
   "statusBar.disconnected",
   "statusBar.language",

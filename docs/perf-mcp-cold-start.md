@@ -159,7 +159,7 @@ content. Adding `defer` lets HTML parsing continue without waiting. **Saves
 
 **R20.12-B · inline locale JSON when language is known**
 
-When `web_ui.config.language ∈ {'en', 'zh-CN'}` (anything except `'auto'`),
+When `web_ui.config.language ∈ {'en', 'zh-CN', 'zh-TW'}` (anything except `'auto'`),
 `_get_template_context` reads the corresponding `static/locales/<lang>.json`
 via `@lru_cache(maxsize=8)` and ships it inline as `window._AIIA_INLINE_LOCALE`.
 The `i18n.init()` JS picks it up before doing any network fetch.

@@ -32,7 +32,9 @@ cr32 §3.2 fix
 
 from __future__ import annotations
 
+import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
@@ -208,9 +210,16 @@ class TestGenScriptVariantSupport(unittest.TestCase):
             self.src,
             "_VARIANTS 必须有 'vscode' 入口",
         )
-        self.assertIn(
-            'packages" / "vscode" / "locales"',
-            self.src,
+        # 看生成脚本真正指向的路径，而不是它的源码怎么拼（R1073 把路径拆成了两个常量）。
+        spec = importlib.util.spec_from_file_location("gen_zhtw_cr32", GEN_SCRIPT)
+        assert spec is not None and spec.loader is not None
+        gen = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = gen  # the generator's dataclass looks its module up
+        self.addCleanup(sys.modules.pop, spec.name, None)
+        spec.loader.exec_module(gen)
+        self.assertEqual(
+            gen._VARIANTS["vscode"],
+            (VSCODE_ZH_CN, VSCODE_ZH_TW),
             "_VARIANTS['vscode'] 必须指向 packages/vscode/locales/",
         )
 

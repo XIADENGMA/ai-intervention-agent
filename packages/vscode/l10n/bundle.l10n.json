@@ -21,6 +21,7 @@
   "[i18n] Language prefetch failed, waiting for front-end langDetected": "[i18n] Language prefetch failed, waiting for front-end langDetected",
   "[i18n] Client detected language: {0}": "[i18n] Client detected language: {0}",
   "Clipboard is empty; please copy code first.": "Clipboard is empty; please copy code first.",
+  "Failed to open config file: {0}": "Failed to open config file: {0}",
   "$(sparkle-filled) Offline": "$(sparkle-filled) Offline",
   "AI Intervention Agent connected, {0} task(s) total": "AI Intervention Agent connected, {0} task(s) total",
   "AI Intervention Agent not connected": "AI Intervention Agent not connected",

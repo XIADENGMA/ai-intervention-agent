@@ -75,7 +75,8 @@ const includeList = [
 
   "l10n",
   "package.nls.json",
-  "package.nls.zh-CN.json",
+  "package.nls.zh-cn.json",
+  "package.nls.zh-tw.json",
 ];
 
 const SHARED_TRI_STATE_PANEL_FILES = [

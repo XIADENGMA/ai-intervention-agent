@@ -59,7 +59,7 @@ Fixes #
 
 - [ ] Code style is consistent with existing conventions; comments follow the "only when necessary" principle
 - [ ] All user-visible strings go through i18n (`t('...')` / `vscode.l10n.t(...)`); **no** hard-coded CJK characters
-- [ ] New / modified locale keys are aligned across every locale (`en`, `zh-CN`, `_pseudo`)
+- [ ] New / modified locale keys are aligned across every locale (`en`, `zh-CN`, `zh-TW`, `_pseudo`)
 - [ ] Self-reviewed at least once; the primary affected paths were exercised locally
 - [ ] User-facing changes → README / CHANGELOG / docs updated in this PR
 - [ ] Breaking changes → PR title is explicitly flagged and the description spells out the migration path

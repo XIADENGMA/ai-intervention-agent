@@ -7,10 +7,10 @@
 Only the **latest minor** on the `main` branch receives security fixes. Older
 minors are end-of-life the moment a new minor is published on PyPI / Open VSX.
 
-| Version | Status         |
-| ------- | -------------- |
-| 1.6.x   | ✅ Supported   |
-| < 1.6   | ❌ End-of-life |
+| Version                                    | Status         |
+| ------------------------------------------ | -------------- |
+| The latest minor on PyPI / Open VSX        | ✅ Supported   |
+| Every older minor                          | ❌ End-of-life |
 
 If you need a backport to an older line, open a discussion first — we evaluate
 case by case based on CVSS and exposure.
@@ -43,7 +43,7 @@ listed on the GitHub profile `@xiadengma`. Please tag the subject with
 
 ## Hardening recommendations for non-loopback deployments
 
-The default deployment (`make run` / `uvx ai-intervention-agent`) binds the
+The default deployment (`uvx ai-intervention-agent`) binds the
 Web UI to `127.0.0.1` and only accepts loopback traffic. If you intentionally
 bind to a non-loopback address — e.g. via
 `AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0` for SSH-remote / LAN access — the

@@ -18,6 +18,10 @@
    key 从 zh-CN 派生；zh-CN 里已不存在的 key 会被删除；key 顺序跟随
    zh-CN；``_meta`` 保留；内容没变就不写文件（重跑 idempotent，也不会
    动 mtime）。``--force`` 才整体重新派生（丢弃全部手改）。
+5. **宿主文案（R1073）**：``--variant nls`` / ``--variant l10n`` 派生 VS Code 自己按文件名
+   读取的两份宿主文案（``package.nls.zh-tw.json``、``l10n/bundle.l10n.zh-tw.json``）。它们是
+   纯 key → 文案的映射，没有地方放 ``_meta``（那会多出一条字符串），所以这两个 variant 不
+   注入 ``_meta``，其余规则相同。
 
 什么时候重跑
 ------------
@@ -50,7 +54,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 _WEB_LOCALES_DIR = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales"
-_VSCODE_LOCALES_DIR = REPO_ROOT / "packages" / "vscode" / "locales"
+_VSCODE_DIR = REPO_ROOT / "packages" / "vscode"
+_VSCODE_LOCALES_DIR = _VSCODE_DIR / "locales"
 
 _VARIANTS: dict[str, tuple[Path, Path]] = {
     "web": (
@@ -61,7 +66,23 @@ _VARIANTS: dict[str, tuple[Path, Path]] = {
         _VSCODE_LOCALES_DIR / "zh-CN.json",
         _VSCODE_LOCALES_DIR / "zh-TW.json",
     ),
+    # The two files VS Code itself reads for the extension host (R1073): the manifest strings and
+    # the strings of ``vscode.l10n.t``.  VS Code lower-cases the display language and looks for the
+    # file by that exact name, so the tag is ``zh-tw`` (the id of the Traditional Chinese language
+    # pack; an operating system set to zh-HK, zh-MO or zh-Hant is mapped to it as well).
+    "nls": (
+        _VSCODE_DIR / "package.nls.zh-cn.json",
+        _VSCODE_DIR / "package.nls.zh-tw.json",
+    ),
+    "l10n": (
+        _VSCODE_DIR / "l10n" / "bundle.l10n.zh-cn.json",
+        _VSCODE_DIR / "l10n" / "bundle.l10n.zh-tw.json",
+    ),
 }
+
+#: The variants whose file is a plain key -> text map read by VS Code, which has no place for the
+#: ``_meta`` block the locale files of the page and the panel carry (it would be an extra string).
+_NO_META_VARIANTS = frozenset({"nls", "l10n"})
 
 
 LOCALES_DIR = _WEB_LOCALES_DIR
@@ -326,6 +347,15 @@ PHRASE_MAP: dict[str, str] = {
     "解压": "解壓",
     "构建": "建置",
     "编译": "編譯",
+    "脚本": "指令碼",
+    # 诊断开关 holds the phrase 断开 (-> 中斷): without 诊断 here it came out as 診中斷關 (R1073).
+    # 判断 and 推断 end in the same 断 and are followed by 开 as often (判断开关, 推断开始).
+    "诊断": "診斷",
+    "判断": "判斷",
+    "推断": "推斷",
+    "复杂": "複雜",
+    "内存": "記憶體",
+    "文档": "文件",
     "运行时": "執行階段",
     "网址": "網址",
     "链接": "連結",
@@ -714,6 +744,19 @@ CHAR_MAP_v2: dict[str, str] = {
     "静": "靜",
     "横": "橫",
     "进": "進",
+    # R1073: characters of the extension host's own texts (the manifest strings and the
+    # ``vscode.l10n.t`` bundle) that had no entry, so deriving them left Simplified text behind.
+    "别": "別",
+    "杂": "雜",
+    "档": "檔",
+    "级": "級",
+    "编": "編",
+    "觉": "覺",
+    "译": "譯",
+    "销": "銷",
+    "报": "報",
+    "毁": "毀",
+    "脚": "腳",
 }
 
 
@@ -852,10 +895,9 @@ def _plan(variant: str, *, force: bool) -> tuple[str, _MergeReport, str | None]:
         existing = _parse_existing(dst_path, old_text)
         meta = existing.pop(_META_KEY, None)
     report = _MergeReport()
-    tree = {
-        _META_KEY: meta if isinstance(meta, dict) else _default_meta(),
-        **_merge_children(source, existing, "", report),
-    }
+    tree = _merge_children(source, existing, "", report)
+    if variant not in _NO_META_VARIANTS:
+        tree = {_META_KEY: meta if isinstance(meta, dict) else _default_meta(), **tree}
     return json.dumps(tree, ensure_ascii=False, indent=2) + "\n", report, old_text
 
 
@@ -933,7 +975,10 @@ def main(argv: list[str]) -> int:
         help=(
             "Locale target. 'web' = src/.../static/locales/ (default). "
             "'vscode' = packages/vscode/locales/ (cr32 §3.2 fix, extension's "
-            "zh-CN.json → zh-TW.json with the same PHRASE/CHAR mapping)."
+            "zh-CN.json → zh-TW.json with the same PHRASE/CHAR mapping). "
+            "'nls' = packages/vscode/package.nls.zh-cn.json → package.nls.zh-tw.json and "
+            "'l10n' = packages/vscode/l10n/bundle.l10n.zh-cn.json → bundle.l10n.zh-tw.json "
+            "(the host strings VS Code reads by file name; no _meta block)."
         ),
     )
     parser.add_argument(

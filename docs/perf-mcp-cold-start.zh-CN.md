@@ -143,7 +143,7 @@ appendChild。加 `defer` 让 HTML parsing 不再被它卡住。**省 5–10 ms 
 
 **R20.12-B · 已知语言时内联 locale JSON**
 
-当 `web_ui.config.language ∈ {'en', 'zh-CN'}`（即非 `'auto'`），
+当 `web_ui.config.language ∈ {'en', 'zh-CN', 'zh-TW'}`（即非 `'auto'`），
 `_get_template_context` 通过 `@lru_cache(maxsize=8)` 包裹的
 `_read_inline_locale_json()` 读取对应 `static/locales/<lang>.json`，把
 压缩后的 JSON 内联进 HTML 的 `window._AIIA_INLINE_LOCALE`。`i18n.init()`

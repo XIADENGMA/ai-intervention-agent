@@ -671,6 +671,9 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
 
     });
     this._view = webviewView;
+    // Whatever is still queued was meant for an earlier view: this one starts with nothing. Emptied here,
+    // before anything can be queued for the new view (the visibility callback below does that).
+    this._pendingMessages = [];
 
     webviewView.webview.options = {
       enableScripts: true,
@@ -744,6 +747,8 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
 
       try {
         this._webviewReady = false;
+        // What was queued for a page that is gone is not for the next one.
+        this._pendingMessages = [];
         if (this._webviewReadyTimer) {
           clearTimeout(this._webviewReadyTimer);
           this._webviewReadyTimer = null;

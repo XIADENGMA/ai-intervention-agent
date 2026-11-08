@@ -27,8 +27,10 @@ How Simplified-only text is recognised
 * A doubled ideograph (``尚尚``) is a generator artefact unless the zh-CN
   source has a doubled ideograph there too (``谢谢`` -> ``謝謝``).
 
-Scope: both ``zh-TW.json`` files, the server's own zh-TW message table
-(``i18n._MESSAGES``) and the inline zh-TW block of the offline page.
+Scope: both ``zh-TW.json`` files, the two ``zh-tw`` text files VS Code itself reads for
+the extension host (``package.nls.zh-tw.json`` and ``l10n/bundle.l10n.zh-tw.json``,
+R1073), the server's own zh-TW message table (``i18n._MESSAGES``) and the inline zh-TW
+block of the offline page.
 
 Pattern: A (data invariant) with negative self-checks of the detector.
 """
@@ -46,7 +48,8 @@ from ai_intervention_agent import i18n
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 WEB_LOCALES = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales"
-VSCODE_LOCALES = REPO_ROOT / "packages" / "vscode" / "locales"
+VSCODE_DIR = REPO_ROOT / "packages" / "vscode"
+VSCODE_LOCALES = VSCODE_DIR / "locales"
 OFFLINE_PAGE = (
     REPO_ROOT / "src" / "ai_intervention_agent" / "templates" / "offline.html"
 )
@@ -163,6 +166,16 @@ def _paired_sources() -> list[tuple[str, dict[str, str], dict[str, str]]]:
             _load_leaves(VSCODE_LOCALES / "zh-CN.json"),
         ),
         (
+            "vscode manifest strings",
+            _load_leaves(VSCODE_DIR / "package.nls.zh-tw.json"),
+            _load_leaves(VSCODE_DIR / "package.nls.zh-cn.json"),
+        ),
+        (
+            "vscode host messages",
+            _load_leaves(VSCODE_DIR / "l10n" / "bundle.l10n.zh-tw.json"),
+            _load_leaves(VSCODE_DIR / "l10n" / "bundle.l10n.zh-cn.json"),
+        ),
+        (
             "server messages",
             dict(i18n._MESSAGES["zh-TW"]),
             dict(i18n._MESSAGES["zh-CN"]),
@@ -272,12 +285,16 @@ def test_every_shipped_zh_tw_source_is_scanned() -> None:
     assert set(by_source) == {
         "web locale",
         "vscode locale",
+        "vscode manifest strings",
+        "vscode host messages",
         "server messages",
         "offline page",
     }
     # Sizes are loose lower bounds: they only prove each source was really read.
     assert len(by_source["web locale"]) > 250
     assert len(by_source["vscode locale"]) > 150
+    assert len(by_source["vscode manifest strings"]) >= 10
+    assert len(by_source["vscode host messages"]) >= 25
     assert len(by_source["server messages"]) >= 20
     assert "離線" in by_source["offline page"][0]
 

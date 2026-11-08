@@ -610,13 +610,13 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
 
   let _lastEventId: string | null = null;
 
-  const syncHostLanguage = (): void => {
+  const syncHostLanguage = (): Promise<void> => {
     try {
-      provider.syncServerLanguage().catch(() => {
+      return provider.syncServerLanguage().catch(() => {
 
       });
     } catch {
-
+      return Promise.resolve();
     }
   };
 
@@ -658,7 +658,7 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
       _sseConnected = true;
       _sseConnectedAtMs = Date.now();
       logger.event("sse.connected", {}, { level: "debug" });
-      syncHostLanguage();
+      void syncHostLanguage();
       pollOnStreamOpen();
 
       const handleSseEvent = (sseEvent: SseEvent): void => {
@@ -686,22 +686,20 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
         if (evType === "config_changed") {
 
           logger.event("sse.config_changed", { dataStr }, { level: "info" });
-          syncHostLanguage();
-          let hint = "AI Intervention Agent: configuration file changed.";
-          try {
-            const detail = JSON.parse(dataStr);
-            if (detail && typeof detail.hint === "string" && detail.hint) {
-              hint = detail.hint;
+          // The file that changed may be the one that sets the language, so the message waits for the
+          // language sync this event starts and is said in the language the host has after it. The hint the
+          // server sends along is English whatever the language and is written for the browser page
+          // ("reload the page"), so it is not shown.
+          void syncHostLanguage().then(() => {
+            try {
+              vscode.window.setStatusBarMessage(
+                `$(sync) ${hostT("statusBar.configChanged")}`,
+                6000,
+              );
+            } catch {
+
             }
-          } catch {
-
-          }
-          try {
-
-            vscode.window.setStatusBarMessage(`$(sync) ${hint}`, 6000);
-          } catch {
-
-          }
+          });
           return;
         }
 

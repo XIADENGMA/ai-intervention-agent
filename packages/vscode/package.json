@@ -67,7 +67,8 @@
     "locales/**",
     "l10n/**",
     "package.nls.json",
-    "package.nls.zh-CN.json",
+    "package.nls.zh-cn.json",
+    "package.nls.zh-tw.json",
     "README.md",
     "README.zh-CN.md",
     "CHANGELOG.md"

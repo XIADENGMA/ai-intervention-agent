@@ -29,7 +29,7 @@ npm install
 ```
 
 > macOS / Linux 用户推荐 `fnm`，Windows 用户用 `nvm-windows`。
-> Node 版本以 `packages/vscode/package.json` `engines.node` 为准。
+> CI 用 Node 24（`.github/workflows/` 里各工作流的 `node-version`），本地请用同一个主版本。
 
 ---
 

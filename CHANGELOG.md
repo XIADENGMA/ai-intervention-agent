@@ -2326,6 +2326,106 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `"images"` key did). It now reads `parameters` as YAML and checks `type: file` parameters against the upload rule.
   187 new tests (95 fail on the old source, and the R378 guard fails on the old docs) and 56 one-point mutants are all
   caught.
+- **VS Code extension: the Chinese texts of the host were English on Linux, Remote-SSH, WSL and containers.** VS Code
+  lower-cases the display language (`zh-CN` becomes `zh-cn`) and then looks for `package.nls.zh-cn.json` (command
+  titles, the view container title, setting descriptions) and `l10n/bundle.l10n.zh-cn.json` (the strings of
+  `vscode.l10n.t`). The extension shipped both with an upper-case `CN`; macOS and Windows do not tell the two
+  spellings apart, so the files were found there, but a case-sensitive file system, which includes the Linux machine
+  the extension host runs on in a remote session, never found them and a Chinese user saw English everywhere. Measured
+  on VS Code 1.110.0 on a case-sensitive volume with the official Simplified Chinese language pack
+  (`vscode.env.language` is `zh-cn`): with the old names the command title, `Webview ready` and the other strings
+  stayed English, with the new names they come out in Chinese. The two files are renamed, and `package.json`
+  (`files`), the VSIX packaging script, `check_locales.py` and the display-name test name the new ones. Nothing could
+  have caught it: `check_locales.py` asks `Path.exists()`, which does not tell the spellings apart on macOS, and no
+  test compared the host bundles at all. Looking at them turned up a second gap: the message `Failed to open config
+  file: {0}` (shown when the config file cannot be opened) had no entry in either bundle and so could never be
+  translated; both bundles have it now. The new guard reads file names with `os.listdir`, requires every
+  `package.nls.*.json` and every bundle to carry a lower-case language tag and to be listed by `package.json`, the
+  VSIX script and `check_locales.py`, requires every translated file to have the keys of the English one (and every
+  bundle string the same `{n}` placeholders), and requires the strings passed to `vscode.l10n.t` and the entries of
+  the bundle to be the same set. 15 new tests (5 fail on the old tree, the other 10 pin what was already right) and 28
+  one-point mutants are all caught.
+- **VS Code extension: Traditional Chinese users saw English in the extension's own texts.** Only the Simplified
+  Chinese host files existed, so with the Traditional Chinese language pack (`vscode.env.language` is `zh-tw`) the
+  command titles, the setting descriptions and every string of `vscode.l10n.t` (the status bar, the host log lines,
+  the command messages) stayed English, while the panel itself, which reads its own `locales/zh-TW.json`, was
+  Traditional. Measured on VS Code 1.110.0 on a case-sensitive volume with the official Traditional Chinese language
+  pack, through the shipped files: `AI Intervention Agent: Open Panel` and `Failed to open config file: /tmp/x.toml`
+  before, `AI Intervention Agent: 打開面板` and `無法打開設定檔：/tmp/x.toml` after. The extension now ships
+  `package.nls.zh-tw.json` and `l10n/bundle.l10n.zh-tw.json`; VS Code 1.110.0 maps an operating system set to zh-HK,
+  zh-MO or zh-Hant to the same `zh-tw` tag, so two tags cover every Chinese language it resolves. `package.json`
+  (`files`), the VSIX script, `check_locales.py` and the display-name test list them, and
+  `scripts/gen_zhtw_from_zhcn.py` has two new variants, `nls` and `l10n` (plain key-to-text maps, so no `_meta`
+  block), which the release checklist's `--all --check` covers. Deriving the texts exposed three gaps in the
+  generator, now fixed: 11 characters had no table entry (`别 杂 档 级 编 觉 译 销 报 毁 脚`), the phrase `断开` fired inside
+  `诊断开关` and produced `診中斷關` (`判断开始` came out as `判中斷始`), and `复杂` was left half converted as `复雜`; the terms `脚本` →
+  `指令碼`, `内存` → `記憶體` and `文档` → `文件` came with them. The R737 scan of Simplified-only text and the R738 generator
+  checks now read the new files, the R1072 guard covers them, and a new guard pins the file names and the tags VS Code
+  resolves for Chinese, the generator variants and the `check_locales.py` checks. 57 new tests (40 fail on the old
+  tree, and 5 existing tests that now read the new files fail there too) and 31 one-point mutants are all caught.
+- **`[web_ui] debug` was documented as "Debug mode" and does nothing.** `config.toml.default` and both configuration
+  pages described the key as a debug mode, but nothing reads it: `WebFeedbackUI.run` starts Flask with `debug=False`
+  and `use_reloader=False` whatever the config says (the `[notification] debug` key is a different one and does work).
+  Someone who turned it on to get a debug mode got nothing, and had reason to expect more than log lines, since
+  Flask's debug mode is the Werkzeug debugger, a console that runs code for whoever can reach the page. The key stays
+  valid, so existing config files keep loading; the template comment and the `debug` row of the `web_ui` table in both
+  pages now say that it currently has no effect, the way `http_retry_delay` already does, and point at `log_level` for
+  more logs. A new test sets `web_ui.debug = true`, runs the Web UI and checks that Flask still gets `debug=False` and
+  `use_reloader=False` (if the key ever becomes effective, the test fails and the documentation has to change with
+  it), and pins the three pieces of documentation while the `[notification] debug` row stays as it is. 8 new tests (3
+  fail on the old tree, the other 5 pin what was already right) and 11 one-point mutants are all caught.
+- **A VS Code panel that was closed before it was ready left its queued messages for the next one.** The host keeps
+  what it wants to send to a panel that has not reported `ready` in a queue and posts the lot when the page does. Of
+  the three places that let go of a page, `dispose()` and `updateServerUrl` emptied the queue; the handler of
+  `onDidDispose`, which VS Code fires when the view is closed or moved to another container, did not. What had been
+  queued for the closed view (a `switchToTask` for a notification that was clicked, a `refresh`, a `force-repaint`)
+  stayed and went to the next view VS Code resolved, the moment that one reported ready. The close handler now empties
+  the queue, and `resolveWebviewView` empties it when it takes the new view, before the visibility callback it calls
+  can queue something for that view, so a view starts with nothing from an earlier one even if the earlier one never
+  reported its close. 7 new tests play it in a VS Code 1.110.0 extension host (5 fail on the old build) and 8 tests
+  pin the source (5 fail there); 9 one-point mutants are all caught, 8 of them by the host tests, the ninth (the reset
+  in `dispose()`, which nothing can observe after it) by the source pins.
+- **Pages that tell a reader what to do named things the repository does not have.** `SECURITY.md` called `1.6.x` the
+  supported line (the project is at 1.9) and `make run` the default deployment (the Makefile has never had that
+  target); `CONTRIBUTING.md` said the authoritative Node version is `engines.node` of the extension's `package.json`
+  (there is no such key; CI uses Node 24); the pull-request templates, `docs/i18n.md`, `docs/perf-mcp-cold-start.md`
+  and `scripts/README.md` listed the locales as `en` and `zh-CN` although `zh-TW` is shipped, and the steps for adding
+  a string never said that a script derives `zh-TW` from `zh-CN`, so a contributor who followed them left Traditional
+  Chinese users with an English string; `docs/i18n.md` said the panel follows `vscode.env.language` where it follows
+  the Web UI's `language` first; a lessons-learned page told the reader to pipe warnings into a `make verify-warnings`
+  that does not exist. All of it is corrected, in both languages where a page has a twin. A new test module checks
+  facts, not wording: every Makefile target a page tells the reader to run exists, a fixed supported line in
+  `SECURITY.md` is the current minor of `pyproject.toml` (and an end-of-life row leaves no minor unlisted),
+  `CONTRIBUTING.md` names only the Node major that the workflows use and no `engines.node` that nobody declares, and
+  each list of locales is the set of files in `static/locales/`; its scanners are tested on samples, so a pin that
+  matches nothing cannot pass. 28 new tests (14 fail on the old tree); 28 one-point mutants of the pages and of the
+  scanners are all caught.
+- **The VS Code host told its user in English that the configuration file changed.** When `config.toml` changes, the
+  Web UI puts a `config_changed` event on its stream and the extension host shows a message in the status bar for six
+  seconds. It showed the `hint` the server sends along, "Configuration file changed. Reload the page to see the latest
+  values.": English in every language, and written for the browser page, where there is a page to reload (the page
+  translates it itself). Every other text the host shows goes through its locale files or `vscode.l10n.t`. The host
+  now shows `statusBar.configChanged` from `en`, `zh-CN` and `zh-TW`, in the language it has once the language of the
+  server is known, since the file that changed may be the one that sets the language: the message waits for the
+  language sync that the event starts (the provider bounds it at one second, and a failed sync does not hold the
+  message back). 9 new tests play it in a VS Code 1.110.0 extension host (7 fail on the old build); 14 tests pin the
+  source and the three texts (4 fail on the old tree); 18 one-point mutants of the code and of the locale files are
+  all killed. The older R717 pin, which read the call in this branch as the literal statement `syncHostLanguage();`,
+  now asks that the branch starts the sync, however the call is written.
+- **The extension README said when a request is announced, not when the extension is running to announce it.**
+  `package.json` starts the extension only when its view is first shown or one of its two commands runs (no `*`, no
+  `onStartupFinished`; a VS Code 1.110.0 extension host confirms that it is not active at startup, nor four seconds
+  later, and that the command and the view each start it), so a window where none of that has happened announces
+  nothing, while the README said that each new request "is announced by a regular VS Code notification" with no
+  condition. It did not say either that every window whose extension is running announces on its own (the poll and the
+  notification state live in `activate()`, so a request gives one toast, and on macOS one banner, per window), nor
+  that a request announced by a macOS banner while the window is not in front opens the panel when the window comes
+  back within 30 seconds (`_armRevealPanelOnNextFocus`). Both READMEs now have a paragraph, "Which windows announce,
+  and when". 15 new tests tie it to the manifest and the code (10 fail on the old tree): it says "only when something
+  asks for it" exactly while the manifest has no activation event beyond the view and its commands, it names the view
+  and every command that starts the extension by the titles the manifest gives them in that language, its 30 seconds
+  are the ones in `webview.ts`, and nothing in the extension keeps state that windows share; 19 one-point mutants are
+  all killed.
 
 ### Security
 

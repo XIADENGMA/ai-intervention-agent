@@ -57,7 +57,7 @@ Fixes #
 
 - [ ] 代码风格与既有约定一致；注释以「非必要不保留」为原则
 - [ ] 用户可见字符串已走 i18n（`t('...')` / `vscode.l10n.t(...)`），**没有**硬编码 CJK
-- [ ] 新增 / 修改的 locale key 在所有 locale 对齐（`en`, `zh-CN`, `_pseudo`）
+- [ ] 新增 / 修改的 locale key 在所有 locale 对齐（`en`, `zh-CN`, `zh-TW`, `_pseudo`）
 - [ ] 已 self-review，至少本地运行过一次受影响的主路径
 - [ ] 若是面向用户的变更 → README / CHANGELOG / docs 已同步
 - [ ] 若是破坏性变更 → PR 标题已显式标注并在描述中说明迁移路径

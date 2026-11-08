@@ -51,7 +51,7 @@ diverges.
 
 - [`check_i18n_locale_parity.py`](check_i18n_locale_parity.py) —
   locale JSON keys + types + ICU placeholders must match across
-  `en` / `zh-CN` / `_pseudo`.
+  `en` / `zh-CN` / `zh-TW` / `_pseudo`.
 - [`check_i18n_locale_shape.py`](check_i18n_locale_shape.py) —
   every locale must be a tree of objects with string leaves
   (Batch-3 H13 contract).
