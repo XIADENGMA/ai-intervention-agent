@@ -2215,7 +2215,7 @@ function bindCodePasteModalControls() {
 
 async function testNotification() {
   try {
-    await notificationManager.sendNotification(
+    const results = await notificationManager.sendNotification(
       t("status.testNotifyTitle"),
       t("status.testNotifyBody"),
       {
@@ -2223,7 +2223,15 @@ async function testNotification() {
         requireInteraction: false,
       },
     );
-    showStatus(t("status.testNotifySent"), "success");
+    // R1070: "sent" only when the notification was shown (or, with that channel off, the sound
+    // played). ``sendNotification`` never throws, so this used to say "sent" whatever had happened;
+    // now a failure says why (the fallback's own sentence) or, when it has none, what to check.
+    const outcome = notificationManager.describeTestResult(results);
+    if (outcome.ok) {
+      showStatus(t("status.testNotifySent"), "success");
+    } else {
+      showStatus(outcome.hint || t("status.testNotifyNotShown"), "error");
+    }
   } catch (error) {
     console.error("Test notification failed:", error);
     showStatus(t("status.testNotifyFailed"), "error");
@@ -2262,6 +2270,10 @@ function handleGlobalKeydown(event) {
     // R1031: a held key repeats; each repeat would insert the clipboard again as one more code
     // block (and ask the browser for the clipboard again). Same below: one press, one action.
     if (event.repeat) return;
+    // R1063: the keys of the page that act on the answer do nothing while a dialog is over it (as
+    // R1033 did for Cmd/Ctrl+Enter): the code would land in the answer box behind the dialog, and
+    // the browser would ask for the clipboard from behind it.
+    if (_isAriaModalOpen()) return;
     insertCodeFromClipboard();
   } else if (ctrlOrCmd && event.key === "v") {
 
@@ -2269,6 +2281,9 @@ function handleGlobalKeydown(event) {
   } else if (ctrlOrCmd && event.key === "u") {
     event.preventDefault();
     if (event.repeat) return;
+    // R1063: the file picker would add its pictures to the answer behind the dialog (and the key
+    // stays taken: without it the browser would show the source of the page).
+    if (_isAriaModalOpen()) return;
     const uploadBtn = document.getElementById("upload-image-btn");
     if (uploadBtn && typeof uploadBtn.click === "function") {
       uploadBtn.click();
@@ -2279,7 +2294,10 @@ function handleGlobalKeydown(event) {
   } else if (
     event.key === "Delete" &&
     selectedImages.length > 0 &&
-    !isEditableTarget(event.target)
+    !isEditableTarget(event.target) &&
+    // R1063: Delete clears every picture of the answer, with no question and no way back; with
+    // the focus on a button of a dialog (the one that was just opened, say) it is not meant for that.
+    !_isAriaModalOpen()
   ) {
     event.preventDefault();
     clearAllImages();

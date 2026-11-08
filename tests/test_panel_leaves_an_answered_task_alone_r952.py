@@ -104,7 +104,7 @@ let pendingImageUploadCounts = {};
 const container = { querySelectorAll() { return []; }, appendChild() {} };
 const element = () => ({
   dataset: {},
-  classList: { add() {} },
+  classList: { add() {}, toggle() {} },
   appendChild() {},
   addEventListener() {},
   setAttribute() {},
@@ -132,6 +132,9 @@ TABS_FUNCTIONS = (
     "getPendingImageUploadKey",
     "pruneTaskLocalState",
     "buildTaskTabsRenderState",
+    "paintTabActive",
+    "focusedTaskTabId",
+    "restoreTaskTabFocus",
     "renderTaskTabs",
 )
 

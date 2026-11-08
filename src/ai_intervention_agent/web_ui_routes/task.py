@@ -2550,10 +2550,14 @@ class TaskRoutesMixin:
                 in: formData
                 type: string
                 description: 已选选项（JSON 数组字符串）
-              - name: images
+              - name: image_0
                 in: formData
                 type: file
-                description: 上传的图片文件
+                description: |
+                  上传的图片文件。字段名只要以 ``image_`` 开头就行（``image_0``、``image_1`` …，区分大小写）；
+                  每个请求最多 10 张，单张不超过 10 MB，合计不超过 100 MB，超出的丢弃。放在别的字段名
+                  （比如 ``images``、``file``）里的文件不会被读取：请求里只有这样的文件、没有
+                  ``feedback_text`` 和 ``selected_options`` 时是 400
             responses:
               200:
                 description: 反馈提交成功
@@ -2570,7 +2574,7 @@ class TaskRoutesMixin:
                   （``error`` 是说明文字，没有 ``status`` 和 ``message``）；或者请求里没有答案
                   （``error`` 固定为 ``invalid_body``）——不是表单（空体、JSON、纯文本、读不了的
                   multipart），或者是表单却既没有 ``feedback_text`` 也没有 ``selected_options``，
-                  也没有上传文件
+                  也没有字段名以 ``image_`` 开头的图片文件
                 schema:
                   type: object
                   properties:

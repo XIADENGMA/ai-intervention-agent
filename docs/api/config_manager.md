@@ -72,6 +72,8 @@
 
 ##### `cache_epoch(self) -> int`
 
+##### `on_disk_config_invalid(self) -> bool`
+
 ##### `invalidate_all_caches(self) -> None`
 
 ##### `get_cache_stats(self) -> dict[str, Any]`

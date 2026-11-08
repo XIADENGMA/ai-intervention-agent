@@ -40,6 +40,9 @@ PANEL_FUNCTIONS = (
     "setTabCountdownTotal",
     "updateTabCountdowns",
     "buildTaskTabsRenderState",
+    "paintTabActive",
+    "focusedTaskTabId",
+    "restoreTaskTabFocus",
     "renderTaskTabs",
     "maybeAutoExtendCountdownForTyping",
 )

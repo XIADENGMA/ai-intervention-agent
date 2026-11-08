@@ -40,13 +40,27 @@ R378 invariant (3 层)
 3. **Layer 3 (Whitelist)**: 显式列出豁免 param (e.g., ``body`` 作为
    通用 wrapper 名占位, 不是真实字段), whitelist 不为空 (机制运转
    证明)
+
+R1071 修订 (两个漏洞)
+---------------------
+
+- ``_extract_param_names`` 原来按行找 ``name:`` 开头的行, 漏掉了写成 ``- name: X`` 的参数:
+  ``task.py`` 的 ``submit_task_feedback`` 整个没被检查过。现在按 YAML 读 ``parameters``。
+- 原来 "被消费" 的意思是 "函数体里有这个字符串常量"。文档写 ``images`` (``type: file``),
+  处理函数里恰好有 ``result["images"] = ...``, 守卫就放行了, 而真正读文件的 ``extract_uploaded_images``
+  只读字段名以 ``image_`` 开头的文件: 文档教人用的字段名, 服务端根本不读 (请求照样 200)。
+  ``type: file`` 的参数现在按上传读取的规则查 (``_file_field_violations``): 名字要以
+  ``IMAGE_FIELD_PREFIX`` 开头, 处理函数要调用 ``extract_uploaded_images``。
 """
 
 from __future__ import annotations
 
 import ast
-import re
 from pathlib import Path
+
+import yaml
+
+from ai_intervention_agent.web_ui_routes._upload_helpers import is_image_field
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ROUTES_DIR = REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes"
@@ -100,39 +114,74 @@ def _iter_post_endpoints() -> list[tuple[str, ast.FunctionDef, str]]:
     return results
 
 
+def _documented_params(docstring: str) -> list[tuple[str, str, str]]:
+    """``parameters:`` 块里的字段: ``[(name, 位置, 类型), ...]``。
+
+    Flasgger 把 docstring 里 ``---`` 之后的部分当 YAML 读, 这里也一样。``in: body`` 的参数
+    本身只是个 wrapper (名字多半是 ``body``), 真实字段是 ``schema.properties`` 的键 (位置记为
+    ``body``); 其余参数 (``formData`` / ``query`` / ``path``) 取 ``name`` 和 ``type``。
+    """
+    if "---" not in docstring:
+        return []
+    spec = yaml.safe_load(docstring.split("---", 1)[1]) or {}
+    found: list[tuple[str, str, str]] = []
+    for param in spec.get("parameters") or []:
+        if not isinstance(param, dict):
+            continue
+        where = str(param.get("in", ""))
+        if where == "body":
+            properties = (param.get("schema") or {}).get("properties") or {}
+            for key, definition in properties.items():
+                kind = (definition or {}).get("type", "")
+                found.append((str(key), "body", str(kind)))
+            continue
+        name = param.get("name")
+        if name:
+            found.append((str(name), where, str(param.get("type", ""))))
+    return found
+
+
 def _extract_param_names(docstring: str) -> list[str]:
-    """从 docstring 内提取 ``parameters:`` 块下的 ``name: X`` 字段。"""
-    names: list[str] = []
-    # 找 parameters: ... responses: 之间的块
-    m = re.search(
-        r"parameters:\s*\n(.*?)(?=\n\s{0,12}responses:|\Z)",
-        docstring,
-        re.DOTALL,
-    )
-    if not m:
-        return names
-    block = m.group(1)
-    # 在 in: body 的 schema/properties 块内, 也提取 properties: 下的字段
-    # 但 in: formData 的 name: X 是 top-level
-    for line in block.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("name:"):
-            name = stripped[len("name:") :].strip()
-            if name and not name.startswith("-"):
-                names.append(name)
-    # 同时提取 in: body schema 下 properties 内字段名
-    properties_block_match = re.search(
-        r"properties:\s*\n((?:\s{14,}\S.*\n)+)",
-        block,
-    )
-    if properties_block_match:
-        for line in properties_block_match.group(1).splitlines():
-            stripped = line.strip()
-            # 字段名行格式: ``fieldname:`` (后续 type: 等是子行)
-            m2 = re.match(r"^([a-zA-Z_][a-zA-Z0-9_]*):\s*$", stripped)
-            if m2:
-                names.append(m2.group(1))
-    return names
+    """从 docstring 内提取 ``parameters:`` 块下的字段名。"""
+    return [name for name, _where, _kind in _documented_params(docstring)]
+
+
+def _calls(fn: ast.FunctionDef, name: str) -> bool:
+    """函数体里有没有 ``name(...)`` 或 ``something.name(...)`` 这样的调用。"""
+    for node in ast.walk(fn):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        if isinstance(func, ast.Name) and func.id == name:
+            return True
+        if isinstance(func, ast.Attribute) and func.attr == name:
+            return True
+    return False
+
+
+def _file_field_violations(
+    label: str, fn: ast.FunctionDef, params: list[tuple[str, str, str]]
+) -> list[str]:
+    """``type: file`` 的参数要按上传读取的规则查, 不能只看函数体里有没有这个字符串。
+
+    上传的图片由 ``extract_uploaded_images`` 读, 它只读字段名以 ``IMAGE_FIELD_PREFIX`` 开头的
+    文件。所以文档里的文件字段名必须是这样的名字, 并且处理函数确实调用了那个读取函数。
+    """
+    violations: list[str] = []
+    for name, where, kind in params:
+        if where != "formData" or kind != "file":
+            continue
+        if not is_image_field(name):
+            violations.append(
+                f"  {label}: documented file field {name!r} is not read: "
+                f"extract_uploaded_images only reads fields that start with image_"
+            )
+        elif not _calls(fn, "extract_uploaded_images"):
+            violations.append(
+                f"  {label}: documented file field {name!r}, but the handler "
+                f"never calls extract_uploaded_images"
+            )
+    return violations
 
 
 def _extract_consumed_strings(fn: ast.FunctionDef) -> set[str]:
@@ -167,13 +216,19 @@ class TestLayer2ForwardConsumption:
         eps = _iter_post_endpoints()
         violations: list[str] = []
         for filename, fn, doc in eps:
-            params = _extract_param_names(doc)
-            if not params:
+            documented = _documented_params(doc)
+            if not documented:
                 continue
+            violations.extend(
+                _file_field_violations(f"{filename}:{fn.name}", fn, documented)
+            )
             consumed = _extract_consumed_strings(fn)
-            for param in params:
+            for param, _where, kind in documented:
                 with subtests.test(file=filename, fn=fn.name, param=param):
                     if param in PARAM_NAME_WHITELIST:
+                        continue
+                    if kind == "file":
+                        # 上面按上传读取的规则查过了, 函数体里有没有这个字符串说明不了什么
                         continue
                     if param not in consumed:
                         violations.append(

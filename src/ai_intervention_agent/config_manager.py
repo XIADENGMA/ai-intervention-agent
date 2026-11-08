@@ -1400,6 +1400,20 @@ class ConfigManager(
         """
         return self._cache_epoch
 
+    @property
+    def on_disk_config_invalid(self) -> bool:
+        """磁盘上的配置文件现在解析不了：此时任何保存都被跳过，改动只在本进程里生效（R1065）。
+
+        ``_load_config`` 因文件内容本身的错（解码、解析、结构校验）失败时置位，之后一次成功的加载
+        （用户修好文件，文件监听 2 秒内重新加载）清除。置位期间 ``_save_config_immediate`` 不动
+        文件（R783），调用方却看不出来：``update_section`` 照常返回。改配置的接口用它告诉页面
+        “已生效，但没有写进文件”（响应里的 ``persisted: false``），而不是一句“已保存”。
+
+        只说“现在一定写不进去”，不说“一定写得进去”：目录只读、磁盘已满这类失败要到延迟保存
+        真正写盘时才知道，这里看不到。
+        """
+        return self._on_disk_config_invalid
+
     def invalidate_all_caches(self) -> None:
         """清空所有配置缓存（最后把 ``cache_epoch`` 加一：先清缓存、再加，读到新数字的人一定读到新内容）"""
         with self._lock:

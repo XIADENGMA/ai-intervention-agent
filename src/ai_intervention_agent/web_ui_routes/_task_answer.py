@@ -17,7 +17,11 @@ multipart），或者表单里既没有这两个字段也没有文件，两个�
 ``200``。agent 收到“用户未提供任何内容”，页面上的问题没了，真正的答案再送来只会得到 ``409``。
 R829 在 ``/api/submit`` 的 JSON 分支上堵过读不了的体；这里规定表单一侧的同一条规则，两个路由
 共用：一个请求里有 ``feedback_text`` 或 ``selected_options`` 字段（值为空也算：页面在什么都没输入
-时就是这样发的），或者带了上传文件，才算带了答案，否则 ``400 invalid_body``，任务保持未回答。
+时就是这样发的），或者带了上传的图片文件，才算带了答案，否则 ``400 invalid_body``，任务保持未回答。
+
+“上传的图片文件”指字段名以 ``image_`` 开头的文件（R1071，``IMAGE_FIELD_PREFIX``）。读图片的
+``extract_uploaded_images`` 只读这样的字段；原来这里只看有没有文件，于是一个只带 ``images=@a.png``
+（接口文档曾经这样写）的请求算“有答案”，图片没人读，任务却以空答案完成，答 ``200``。
 """
 
 from __future__ import annotations
@@ -29,14 +33,15 @@ from flask.typing import ResponseReturnValue
 
 from ai_intervention_agent.enhanced_logging import EnhancedLogger
 from ai_intervention_agent.i18n import msg
+from ai_intervention_agent.web_ui_routes._upload_helpers import is_image_field
 
 if TYPE_CHECKING:
     from ai_intervention_agent.task_queue import TaskQueue
 
 logger = EnhancedLogger(__name__)
 
-# 一个答案由这两个表单字段（外加上传的图片文件）组成。页面、VS Code 面板和自动重提交的
-# ``FormData`` 永远两个都带，没内容时也带空值。
+# 一个答案由这两个表单字段（外加字段名以 ``image_`` 开头的上传图片文件）组成。页面、VS Code
+# 面板和自动重提交的 ``FormData`` 永远两个都带，没内容时也带空值。
 ANSWER_FIELDS: Final[tuple[str, ...]] = ("feedback_text", "selected_options")
 
 
@@ -62,13 +67,17 @@ def refused_answer_response(queue: TaskQueue, task_id: str) -> ResponseReturnVal
 
 
 def request_holds_an_answer() -> bool:
-    """这个请求的表单里有答案吗：``feedback_text`` / ``selected_options`` 字段，或上传的文件。
+    """这个请求的表单里有答案吗：``feedback_text`` / ``selected_options`` 字段，或上传的图片文件。
 
     字段只看在不在，不看值：空文字（``feedback_text=``）是用户在什么都没输入时点了提交，
-    是一个真实的、明确的空答案。读表单时 Werkzeug 抛的 413（整体超限、单个文本字段超限、
-    字段过多）原样往上走，由应用级的错误处理函数回答（R800）。
+    是一个真实的、明确的空答案。图片文件只认字段名以 ``image_`` 开头的（R1071，
+    ``extract_uploaded_images`` 读的也只是这样的字段）；放在别的字段名里的文件算不上答案。
+    读表单时 Werkzeug 抛的 413（整体超限、单个文本字段超限、字段过多）原样往上走，由应用级的
+    错误处理函数回答（R800）。
     """
-    return bool(request.files) or any(name in request.form for name in ANSWER_FIELDS)
+    return any(is_image_field(name) for name in request.files) or any(
+        name in request.form for name in ANSWER_FIELDS
+    )
 
 
 def no_answer_response(task_id: str | None = None) -> ResponseReturnValue:
@@ -76,13 +85,15 @@ def no_answer_response(task_id: str | None = None) -> ResponseReturnValue:
 
     信封与 409 一样（``success`` + ``status`` + ``error`` + 本地化的 ``message``）。任务没有被
     动过：不收下答案、不发状态事件、不改队列，下一个正常的表单照常被收下。日志只记请求头里的
-    ``Content-Type`` 和长度（``task_id`` 只在调用方已经确认任务存在时才传）。
+    ``Content-Type`` 和长度，以及上传文件的字段名（只有名字，没有内容；字段名写错是这种请求
+    最常见的原因，R1071）。``task_id`` 只在调用方已经确认任务存在时才传。
     """
     subject = f"任务 {task_id} 的提交" if task_id else "提交"
+    file_fields = [name[:40] for name in list(request.files)[:5]]
     logger.warning(
         f"{subject}里没有答案，已拒绝 | "
         f"content_type={(request.content_type or '')[:80]!r} "
-        f"content_length={request.content_length}"
+        f"content_length={request.content_length} file_fields={file_fields!r}"
     )
     return (
         jsonify(

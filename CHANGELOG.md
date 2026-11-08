@@ -2164,6 +2164,168 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   other 11 are the controls) and 22 one-point mutants are all caught; the 3 R726 tests that pinned the in-place rewrite
   now pin the Markdown image. The positioning paragraph of both READMEs says "17,700+ tests" (17,729 collected, so the
   old floor of 17,200 was 529 below them and the limit is 500).
+- **Delete, Cmd/Ctrl+U and Option/Alt+C no longer act on the answer behind a dialog (R1063, user decision).**
+  R1033 stopped Cmd/Ctrl+Enter from sending the answer that sits behind a dialog (the settings panel, the "Insert code"
+  box, the large picture, the list of shortcuts: all `aria-modal`), and three more keys of the page's `keydown` handler
+  acted behind a dialog the same way. Delete cleared every picture of the answer, with no question and no way back,
+  whenever the focus was not in a field: on the button that had just opened the settings, for instance. Cmd/Ctrl+U opened
+  the file picker, and what was picked went into the answer behind the dialog. Option/Alt+C put the clipboard into the
+  answer box behind the dialog as a code block (or, when the browser could not read the clipboard, opened the "Insert
+  code" box on top of the settings). All three now ask the question of R1033, `_isAriaModalOpen()`. Cmd/Ctrl+U and
+  Option/Alt+C still take their key while a dialog is open (without that the browser shows the source of the page, and on
+  a Mac Option+C types a `ç`); Delete is not taken, so it keeps deleting a character wherever the focus can;
+  Cmd/Ctrl+Shift+N (the test notification), which touches nothing behind a dialog, is unchanged. 17 new tests run the
+  handler of `app.js` and of `app.min.js` on their own, and the whole `app.js` with the settings panel, the large
+  picture and the shortcut list opened and closed the way the page does it, with the keys of macOS, Windows and Linux:
+  13 fail on the old code (the other 4 are the controls) and 11 one-point mutants are all caught. The harnesses of R452,
+  R944, R957 and R1031, which run the handler on its own, now say that no dialog is open.
+- **Dropping more pictures than fit now adds the ones that fit (R1064, user decision).** The page of the Web UI treated
+  a number of pictures above the limit of 10 differently depending on how they came: the file dialog and the paste added
+  as many as fit, but a drop added the number of pictures in the strip to the number of files dropped and, above 10,
+  refused the whole drop with "at most 10 images": eight pictures in the strip and five dropped, none of the five came
+  in although two fitted; twelve files dropped on an empty strip, none came in although ten fitted. A drop now goes
+  through the same upload as a pick, so what fits is added, and once the summary is shown ("Processed: 2/5 files
+  successful") the limit is said once if a file was refused because the strip was full. A file refused for its own
+  reason (a PDF, a file that is too large) does not make the limit the thing to say: a drop of three PDFs and two
+  pictures that fit says nothing about a limit. A strip that is full says so at once and processes nothing, as before.
+  The list of a drop is read at once, because the browser empties it when the event is over. The panel of the VS Code
+  extension has no drop target for pictures, so it is unchanged. 26 new tests run the real `image-upload.js` and its
+  minified copy with the listeners that `initializeDragAndDrop` puts on the document: 18 fail on the old code (the other
+  8 are the controls) and 13 one-point mutants are all caught.
+- **A config file that cannot be parsed no longer gets an "updated" for a change it cannot hold (R1065, user
+  decision).** `config.toml` is edited by hand, and a slip makes it unparseable. The running server copes (R783): it
+  keeps the last good configuration and skips every write, so that the person's file is never overwritten with
+  defaults. But the three routes that change the configuration, `POST /api/update-notification-config`, `POST
+  /api/update-feedback-config` and `POST /api/reset-feedback-config`, still answered `200 {"status": "success"}`; the
+  page said "Feedback config saved", and after the next restart the change was gone, with a line in a log as the only
+  word about why. While the file cannot be parsed the three answers now carry `"persisted": false`, and the log says
+  that the change is in memory only (a WARNING, instead of the line that says it was written). The page of the Web UI
+  and the panel of the VS Code extension say, in the same words, "Applied, but not written to the config file: it
+  cannot be parsed. Fix the file, then save again." (new keys `settings.configNotPersisted` and
+  `settings.hint.notPersisted`, in English, Simplified and Traditional Chinese): after a notification setting, after a
+  feedback setting and after a reset of the feedback settings (the panel has no reset). The field is only ever sent as
+  `false`, so every client that does not know it reads an answer exactly as before; an answer in which nothing was
+  changed (no field it knows, or a value refused with 400) does not carry it; a run of queued notification snapshots
+  speaks once, for the last answer. `ConfigManager.on_disk_config_invalid` is the public form of the flag. Not
+  covered, as decided: a read-only folder or a full disk is known only to the background writer, three seconds later,
+  and the answer to the change is still "saved". 82 new tests (42 on the three routes, with a real `ConfigManager` on
+  a throw-away file; 40 that run the real `settings-manager.js`, its minified copy and the real
+  `webview-settings-ui.js` with a scripted `fetch`, and read the locale files): 47 fail on the old code (the other 35
+  are the controls) and 32 one-point mutants are all caught.
+- **The VS Code panel can be driven from the keyboard and read by a screen reader (R1066, user decision).** The Web UI
+  page has had `[` and `]` for the previous and the next task since R977, its task tabs are tabs and the button that
+  removes a picture has a name; the panel had none of the three. The only way to another task was the mouse (the tabs
+  were `div` elements that could not take the focus), the tabs did not say that they were tabs or which one is
+  selected, and the cross that removes a picture from the answer was a button whose only text is `×`: a screen reader
+  said "times, button", and there was no tooltip. Now `[` and `]` switch the task in the panel as they do on the page:
+  not in a text field (where they are typed), not while the settings or the large picture are open, once per press
+  (every switch asks the server to activate the task, which that route allows 60 times a minute), and also with Alt or
+  Ctrl+Alt (the layouts that type a bracket with Option or AltGr), but not with Shift, Ctrl alone or Cmd. The strip of
+  tabs is a `tablist`, every tab is a `tab` with `aria-selected`, and the selected one is the one in the tab order
+  (`tabindex` 0, the others -1), as on the page; the list of tabs is rebuilt whenever it changes, so a tab that held
+  the focus gets it back on its successor. One thing found on the way: after a rebuild, the server's own idea of the
+  active task (status `active`) made a second tab look selected when it disagreed with the task on screen (the quick
+  path and every switch already went by the task on screen alone); the selected tab is now the task on screen only,
+  and the dot keeps showing the server's status. The remove button has a name and a tooltip, the new key
+  `ui.image.remove` ("Remove image", "删除图片", "刪除圖片": the page's own words), in the attributes the language switch
+  re-translates. Left as it is: the tablist has no label of its own (there is only one, and a second key was not asked
+  for), and a tab that is not selected is not in the tab order (as on the page; the brackets are the way from one task
+  to another). 75 new tests run the real functions of `webview-ui.js` in Node with a small DOM, and the real `i18n.js`
+  for the language switch: 67 fail on the old code (the other 8 are the controls) and 40 one-point mutants are all
+  caught.
+  Three older tests that cut `renderTaskTabs` out of the panel to run it (R817, R952, R960) now cut the three new
+  helpers out with it, and the small DOM of R952 knows `classList.toggle` (the full gate found R952 and R960; the
+  first run of the new tests had found R817).
+- **82 tests that skipped on every tree installed from the lock run again (R1067, user decision).** Since the lock
+  holds TypeScript 7 (the native compiler, 2026-10-25), `require('typescript')` gives nothing but a version: no
+  `transpileModule`, no `createSourceFile`. Two groups of tests needed them and skipped on every tree installed from
+  the lock, CI's Python job included, which showed as 82 "skipped" in the summary line of every run: the 80 tests of
+  `test_terminal_notifier_value_escape_r824.py` that run the provider's TypeScript with a fake `vscode` and a fake
+  `execFile` (which arguments does the macOS banner really get), and the 2 comparisons of
+  `test_js_source_scan_r753.py` between the i18n scanner and a real tokenizer. The first group now lets Node take the
+  types out (`module.stripTypeScriptTypes`, Node 22.13 and newer: no `node_modules` needed, so it also runs on CI's
+  Node 24), turns the `import` and `export` lines of the stripped source into `require` calls and no keyword (any
+  other module syntax is refused, not guessed at), and runs the provider as before; a mutant provider that passes the
+  message unescaped fails 78 of them. The second compares the scanner with the tokenizer of `acorn` (the parser ESLint
+  is built on, so any tree that ran `npm ci` has it) literal for literal and line for line: on the fixture of the
+  tricky cases and on all 86 JS/TS sources of the repository there is no difference. 25 one-point mutants of the
+  scanner showed two things the fixture could not tell apart, a `/` after a string and a `/` after a template literal
+  read as the start of a regular expression, so the fixture has two lines more (`'10' / "2" / 5` and `` `a${1}b` / "x"
+  / 3 ``); 23 of the 25 are now caught by the comparison alone and the other two (a hashbang that is not skipped, a
+  regular expression that may span a line) by other tests of the file. Two guards keep the 82 from skipping unseen
+  again: with Node 24 or newer a missing `stripTypeScriptTypes` fails a test, and so does an installed ESLint whose
+  `acorn` cannot be found. The summary line of the gate went from 83 skipped to 1: the soft check of the VSIX size,
+  which has nothing to look at before the package step has run.
+- **The English tooltip of the VS Code status bar item has no full-width punctuation any more (R1068).** The title and
+  the task and reason lines of the tooltip were written with the full-width brackets and colon of Chinese typography
+  in every language: an English window read `AI Intervention Agent（Connected）` and `Tasks：Active 1  Pending 2  Total
+  3`. R1055 had moved the labels into the locale files, and the host test of it wrote the full-width colon into the
+  line it expects for English too, so the test held the oddity in place. `tooltipPunctuation` now picks the
+  punctuation: `zh-CN` and `zh-TW` keep the full-width colon and brackets, every other language gets `: ` and ` (…)`,
+  so a language added later does not inherit Chinese typography by default; `Language: …` and `serverUrl: …`, which
+  were ASCII already, stay. The host test (the real VS Code extension host) expects the new text in each of the three
+  languages and has a second case for each, a server that refuses the first poll, for the `Reason:` line: the two
+  English cases fail on the old code, the Chinese ones are the controls. 52 new tests run the real
+  `tooltipPunctuation` and `buildStatusBarTooltip` in Node (the functions cut out of `extension.ts`, their types taken
+  out by Node itself as in R1067) against the real locale files, for the three languages and a fourth that has none of
+  its own, in nine states each, with the expected lines written out in the test; 20 one-point mutants (each line
+  written full-width, the old behaviour, ASCII for all, only one of the two Chinese languages, `!== "en"`, a missing
+  space or bracket, the language and `serverUrl` lines taking the colon, a full-width character written anywhere else
+  in the host) are all caught.
+- **Choosing a language says "not written to the file" when the server could not write it (R1069, user decision
+  71A).** R1065 made the three configuration routes answer `"persisted": false` while `config.toml` cannot be parsed;
+  the language menu of the page is the fourth thing that writes to that file, and `POST /api/update-language` still
+  answered `200 {"status": "success", "language": …}` in that state. The page is in the new language at once and in
+  the old one after the next restart, and nothing said why (the page logged a status code with `console.warn` and
+  nothing else). Now the answer carries `"persisted": false` in that one state, the log says that the language is in
+  memory only (a WARNING), and the page says, in the words of R1065 (`settings.configNotPersisted`, no new key),
+  "Applied, but not written to the config file: it cannot be parsed. Fix the file, then save again.", once, after the
+  last answer of a run of selections. A request that failed says nothing, as before; an answer that cannot be read is
+  a normal answer; the field is only ever sent as `false`. The judgement moved into one function, `persistence_note`
+  (`web_ui_routes/_config_persistence.py`), so the four routes cannot disagree about when a change counts as not
+  written. `POST /api/system/ios-a2hs-dismiss` stays as it is (decision 72A): a hint that comes back once more is no
+  loss worth a message. The VS Code panel has no language menu and posts nothing to this route. 82 new tests (the
+  route with a real `ConfigManager` on a throw-away file; the real `settings-manager.js` and its minified copy with a
+  scripted `fetch`; one test that feeds the answer of the real route to the real page): 29 fail on the old code (the
+  other 53 are the controls) and 22 one-point mutants are all caught.
+- **Web UI: the "test notification" button and `Ctrl/Cmd+Shift+N` said "Test notification sent" whatever had
+  happened** (decision 73A). Both awaited `NotificationManager.sendNotification`, which never throws (it answers with
+  one `{type, success}` entry per channel), and then showed the success toast unconditionally: a browser that had
+  refused notifications, a page opened over plain HTTP (no Notification API at all, the usual case for the Web UI on a
+  phone or another machine), a master switch that was off and a system that refused to show the notification all got
+  "sent". The fallback had just raised a warning that said why ("Notification permission denied; ..."), and the second
+  toast replaced it in the single toast element within the same tick. Now `sendNotification` adds `reason` (and
+  `hint`, the translated sentence the fallback showed) to the web entry when the system notification failed and a
+  fallback spoke during that very call, and the new `NotificationManager.describeTestResult` turns the answer into
+  `{ok, hint}`: `ok` when the system notification was shown or, with that channel switched off, when the sound played;
+  a system notification that was tried and failed is never "sent", not even when the sound played. The two buttons
+  show "sent" when `ok`, and otherwise an error with the fallback's own sentence or, when it had none, the new
+  `status.testNotifyNotShown` ("No desktop notification was shown. Check that notifications are switched on in
+  Settings and that your browser allows them for this site."; en, zh-CN, zh-TW). The VS Code panel's test button is
+  unchanged (it already tells the in-app and the macOS-native case apart). The README test-count floor moved from
+  17,700+ to 18,200+ (the lag rule of R233). 147 new tests (the real manager and the real `testNotification` of both
+  pages, source and minified copies, with a fake browser, in twelve situations): 131 fail on the old code (the other
+  16 are the controls) and 40 one-point mutants are all caught.
+- **Submit routes: a file only counts in an `image_*` field, and the docs now say so** (decision 74A). The upload
+  reader (`extract_uploaded_images`) has always read only the files of fields whose name starts with `image_`
+  (`image_0`, `image_1` ...: what the page, the VS Code panel and the auto-resubmit send), but the OpenAPI text of
+  `POST /api/tasks/<id>/submit` and `POST /api/submit` documented a file field called `images`, and the rule of R912
+  ("the form holds an answer: `feedback_text`, `selected_options` or a file") counted any file at all. A script
+  written from the Swagger page sent `images=@shot.png`: the server read no file, completed the question with an empty
+  answer and said `200`, and the agent got "the user gave no content" (the files branch of `/api/submit` did not even
+  ask the rule). Now both routes document `image_0` (any name that starts with `image_`, case-sensitive; at most 10
+  pictures, 10 MB each, 100 MB together; files in other fields are not read), `request_holds_an_answer` counts only
+  `image_*` files, a request whose only files sit in other fields is `400 invalid_body` and the question stays open,
+  the files branch of `/api/submit` asks the rule too, and a file in another field next to `feedback_text` or
+  `selected_options` still answers (the text is the answer, the file is left out, with a WARNING that names the
+  field). What an image field is has one definition now (`IMAGE_FIELD_PREFIX` and `is_image_field` in
+  `_upload_helpers.py`, used by the reader and by the rule). The log line of the refusal lists the file fields (names
+  only, at most five, cut at 40 characters), and `feedback.bodyMustBeForm` names `image_0, image_1` in en, zh-CN and
+  zh-TW. The R378 guard (documented request fields are read by the handler) had two holes: it skipped parameters
+  written as `- name: X` (all of `task.py`), and any string constant in the handler satisfied it (the answer's own
+  `"images"` key did). It now reads `parameters` as YAML and checks `type: file` parameters against the upload rule.
+  187 new tests (95 fail on the old source, and the R378 guard fails on the old docs) and 56 one-point mutants are all
+  caught.
 
 ### Security
 

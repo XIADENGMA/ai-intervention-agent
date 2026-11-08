@@ -179,28 +179,25 @@ function localeOf(extensionPath, name) {
 }
 
 // What the tooltip says about the tasks is a sentence of the language of the window, like the rest of
-// it: the labels of the three counts come from the locale file, not from the code.
-suite('Host: the status bar tooltip speaks the language of the window (R1055)', function () {
+// it: the labels of the three counts come from the locale file, not from the code. The punctuation
+// that goes with a label is the language's own (R1068): a Chinese window keeps the full-width colon
+// and brackets, English gets "Tasks: ..." and "(Connected)".
+suite('Host: the status bar tooltip speaks the language of the window (R1055, R1068)', function () {
   this.timeout(30000)
 
   const cases = [
-    ['en', 'en'],
-    ['zh-CN', 'zh-cn'],
-    ['zh-TW', 'zh-tw']
+    ['en', 'en', { colon: ': ', open: ' (', close: ')' }],
+    ['zh-CN', 'zh-cn', { colon: '：', open: '（', close: '）' }],
+    ['zh-TW', 'zh-tw', { colon: '：', open: '（', close: '）' }]
   ]
 
-  for (const [name, vscodeLanguage] of cases) {
+  for (const [name, vscodeLanguage, punctuation] of cases) {
     test(`the counts of the tasks are labelled in ${name}`, async () => {
       const web = new FakeWebUi(await freePort())
       await web.start()
       const host = freshHost(web.url, vscodeLanguage)
       try {
         await host.activate()
-        // The first tooltip is written before the first answer and says nothing about the tasks.
-        await waitFor(
-          () => host.statusBar && /(^|\n)[^\n]*：[^\n]*\b3\b/.test(host.statusBar.tooltip),
-          () => `the tooltip never showed the counts: ${JSON.stringify(host.statusBar && host.statusBar.tooltip)}`
-        )
         const status = localeOf(host.extensionPath, name).statusBar
         for (const key of ['active', 'pending', 'total']) {
           assert.ok(
@@ -208,18 +205,57 @@ suite('Host: the status bar tooltip speaks the language of the window (R1055)', 
             `locales/${name}.json has no statusBar.${key}`
           )
         }
+        const tasksLine = `${status.tasks}${punctuation.colon}${status.active} 1  ${status.pending} 2  ${status.total} 3`
+        // The first tooltip is written before the first answer and says nothing about the tasks.
+        await waitFor(
+          () => host.statusBar && host.statusBar.tooltip.split('\n').includes(tasksLine),
+          () => `the tooltip never showed the counts: ${JSON.stringify(host.statusBar && host.statusBar.tooltip)}`
+        )
         const lines = host.statusBar.tooltip.split('\n')
         assert.strictEqual(
+          lines[0],
+          `AI Intervention Agent${punctuation.open}${status.connected}${punctuation.close}`,
+          `the first line of the tooltip is not the state in the punctuation of ${name}: ${JSON.stringify(lines)}`
+        )
+        assert.strictEqual(
           lines[1],
-          `${status.tasks}：${status.active} 1  ${status.pending} 2  ${status.total} 3`,
+          tasksLine,
           `the tasks line of the tooltip is not made of the labels of ${name}: ${JSON.stringify(lines)}`
         )
-        if (name !== 'en') {
+        if (name === 'en') {
+          assert.ok(!/[（）：]/.test(host.statusBar.tooltip), 'full-width punctuation in an English tooltip')
+        } else {
           assert.ok(!/Active|Pending|Total/.test(host.statusBar.tooltip), 'English labels in a Chinese tooltip')
         }
       } finally {
         host.deactivate()
         await web.stop()
+      }
+    })
+
+    test(`the reason of a failed poll is written in the punctuation of ${name}`, async () => {
+      // Nothing listens on this port: the first poll is refused and the tooltip says why.
+      const host = freshHost(`http://127.0.0.1:${await freePort()}`, vscodeLanguage)
+      try {
+        await host.activate()
+        const status = localeOf(host.extensionPath, name).statusBar
+        const reason = `${status.reason}${punctuation.colon}`
+        await waitFor(
+          () => host.statusBar && host.statusBar.tooltip.split('\n').some(line => line.startsWith(reason)),
+          () => `the tooltip never gave a reason: ${JSON.stringify(host.statusBar && host.statusBar.tooltip)}`
+        )
+        const lines = host.statusBar.tooltip.split('\n')
+        assert.strictEqual(
+          lines[0],
+          `AI Intervention Agent${punctuation.open}${status.disconnected}${punctuation.close}`,
+          `the first line of the tooltip is not the state in the punctuation of ${name}: ${JSON.stringify(lines)}`
+        )
+        assert.strictEqual(lines[1], `${status.tasks}${punctuation.colon}--`, JSON.stringify(lines))
+        if (name === 'en') {
+          assert.ok(!/[（）：]/.test(host.statusBar.tooltip), 'full-width punctuation in an English tooltip')
+        }
+      } finally {
+        host.deactivate()
       }
     })
   }

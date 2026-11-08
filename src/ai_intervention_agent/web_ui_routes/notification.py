@@ -49,6 +49,7 @@ from flask.typing import ResponseReturnValue
 from ai_intervention_agent.config_utils import clamp_value
 from ai_intervention_agent.enhanced_logging import EnhancedLogger
 from ai_intervention_agent.i18n import msg
+from ai_intervention_agent.web_ui_routes._config_persistence import persistence_note
 from ai_intervention_agent.web_ui_routes._request_body import (
     fields_that_are_not_text,
     invalid_value_response,
@@ -653,6 +654,13 @@ class NotificationRoutesMixin:
                       example: success
                     message:
                       type: string
+                    persisted:
+                      type: boolean
+                      enum: [false]
+                      description: |
+                        仅在配置文件现在解析不了时出现（``ConfigManager.on_disk_config_invalid``），固定为 false：
+                        改动已在本进程里生效，但没有写进文件，重启后会丢失（修好文件后要再保存一次）。
+                        写盘失败（目录只读、磁盘已满）要到后台线程真正写盘时才知道，不在其中。正常时没有这个字段。
               400:
                 description: 请求体不是 JSON 对象，或某个字段的值不能用（配置一概不改）
                 schema:
@@ -934,9 +942,19 @@ class NotificationRoutesMixin:
                         ), 400
                     config_mgr.update_section("notification", notification_config)
 
-                    logger.info("通知配置已更新到配置文件和内存")
+                    not_persisted = persistence_note(config_mgr)
+                    if not_persisted:
+                        logger.warning(
+                            "通知配置只在内存里更新了：配置文件无法解析，没有写入（见前面的“加载配置文件失败”）"
+                        )
+                    else:
+                        logger.info("通知配置已更新到配置文件和内存")
                     return jsonify(
-                        {"status": "success", "message": msg("notify.configUpdated")}
+                        {
+                            "status": "success",
+                            "message": msg("notify.configUpdated"),
+                            **not_persisted,
+                        }
                     )
 
                 except ImportError as e:
@@ -1138,6 +1156,21 @@ class NotificationRoutesMixin:
             responses:
               200:
                 description: 配置已更新
+                schema:
+                  type: object
+                  properties:
+                    status:
+                      type: string
+                      example: success
+                    message:
+                      type: string
+                    persisted:
+                      type: boolean
+                      enum: [false]
+                      description: |
+                        仅在配置文件现在解析不了时出现（``ConfigManager.on_disk_config_invalid``），固定为 false：
+                        改动已在本进程里生效，但没有写进文件，重启后会丢失（修好文件后要再保存一次）。
+                        写盘失败（目录只读、磁盘已满）要到后台线程真正写盘时才知道，不在其中。正常时没有这个字段。
               400:
                 description: 请求体不是 JSON 对象，或某个字段的值不能用（配置一概不改）
                 schema:
@@ -1249,9 +1282,17 @@ class NotificationRoutesMixin:
                     )
 
                 config_mgr.update_section("feedback", feedback_config)
-                logger.info(f"反馈配置已更新: {changed_keys}")
+                not_persisted = persistence_note(config_mgr)
+                if not_persisted:
+                    logger.warning(
+                        f"反馈配置只在内存里更新了（配置文件无法解析，没有写入）: {changed_keys}"
+                    )
+                else:
+                    logger.info(f"反馈配置已更新: {changed_keys}")
 
-                return jsonify({"status": "success", "message": "反馈配置已更新"})
+                return jsonify(
+                    {"status": "success", "message": "反馈配置已更新", **not_persisted}
+                )
 
             except Exception as e:
                 logger.error(f"更新反馈配置失败: {e}", exc_info=True)
@@ -1274,6 +1315,24 @@ class NotificationRoutesMixin:
             responses:
               200:
                 description: 配置已重置
+                schema:
+                  type: object
+                  properties:
+                    status:
+                      type: string
+                      example: success
+                    message:
+                      type: string
+                    defaults:
+                      type: object
+                      description: 写回的默认值
+                    persisted:
+                      type: boolean
+                      enum: [false]
+                      description: |
+                        仅在配置文件现在解析不了时出现（``ConfigManager.on_disk_config_invalid``），固定为 false：
+                        改动已在本进程里生效，但没有写进文件，重启后会丢失（修好文件后要再保存一次）。
+                        写盘失败（目录只读、磁盘已满）要到后台线程真正写盘时才知道，不在其中。正常时没有这个字段。
               500:
                 description: 重置失败
                 schema:
@@ -1310,13 +1369,20 @@ class NotificationRoutesMixin:
                 current = config_mgr.get_section("feedback")
                 current.update(defaults)
                 config_mgr.update_section("feedback", current)
-                logger.info("反馈配置已重置为默认值")
+                not_persisted = persistence_note(config_mgr)
+                if not_persisted:
+                    logger.warning(
+                        "反馈配置只在内存里重置了（配置文件无法解析，没有写入）"
+                    )
+                else:
+                    logger.info("反馈配置已重置为默认值")
 
                 return jsonify(
                     {
                         "status": "success",
                         "message": "反馈配置已重置为默认值",
                         "defaults": defaults,
+                        **not_persisted,
                     }
                 )
 

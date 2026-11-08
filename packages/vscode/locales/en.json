@@ -62,6 +62,7 @@
     "hint": {
       "loading": "Loading…",
       "synced": "Synced",
+      "notPersisted": "Applied, but not written to the config file: it cannot be parsed. Fix the file, then save again.",
       "syncing": "Syncing…",
       "syncFailed": "Sync failed: {{reason}}",
       "syncFailedNoUrl": "Sync failed: serverUrl is empty",
@@ -188,6 +189,7 @@
       "stillProcessing": "An image is still being processed. Submit again in a moment.",
       "enlarge": "View larger image",
       "enlargeNamed": "View larger image: {{name}}",
+      "remove": "Remove image",
       "viewerTitle": "Image preview",
       "viewerClose": "Close image preview",
       "viewerActualSize": "Actual size",

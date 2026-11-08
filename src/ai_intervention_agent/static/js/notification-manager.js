@@ -96,6 +96,10 @@ class NotificationManager {
     this.boundPermissionRequestHandler = null
     this._titleFlashInterval = null
     this._titleFlashOriginalTitle = null
+    // R1070: the last fallback that spoke, with a running number, so that ``sendNotification`` can tell
+    // whether a fallback was raised during its own call and what it said.
+    this._fallbackSeq = 0
+    this._lastFallback = null
     this.config = {
       enabled: true,
       webEnabled: true,
@@ -933,11 +937,22 @@ class NotificationManager {
     const promises = []
 
     if (this.config.webEnabled) {
+      const fallbacksBefore = this._fallbackSeq
       promises.push(
-        this.showNotification(title, message, options).then(notification => ({
-          type: 'web',
-          success: notification !== null
-        }))
+        this.showNotification(title, message, options).then(notification => {
+          const entry = { type: 'web', success: notification !== null }
+          // R1070: when the system notification could not be shown and a fallback spoke during this
+          // very call, the answer says why: ``reason`` always, ``hint`` (the translated sentence the
+          // fallback showed: permission denied, no HTTPS, ...) when it had one.  A caller that
+          // reports the outcome (the "test notification" buttons) can then say what the fallback
+          // said instead of "sent".
+          const fallback = this._lastFallback
+          if (!entry.success && fallback && fallback.seq > fallbacksBefore) {
+            entry.reason = fallback.reason
+            if (fallback.hint) entry.hint = fallback.hint
+          }
+          return entry
+        })
       )
     }
 
@@ -960,6 +975,23 @@ class NotificationManager {
     }
 
     return results
+  }
+
+  // R1070: what the "test notification" buttons may tell the person who pressed one.  The answer of
+  // ``sendNotification`` says which channels delivered, and it never throws, so a button that said
+  // "sent" after awaiting it said so whatever had happened (permission refused, no HTTPS, nothing
+  // switched on, a muted sound).  A system notification that was tried and failed is the case the
+  // button exists for: it is not "sent", even when the sound played, and the fallback's own
+  // sentence (``hint``, '' when it had none) is the reason to show.  With that channel switched off
+  // the sound is all there is to test: it counts when it played.
+  describeTestResult(results) {
+    const list = Array.isArray(results) ? results : []
+    const web = list.find(entry => entry && entry.type === 'web')
+    if (web) {
+      if (web.success === true) return { ok: true, hint: '' }
+      return { ok: false, hint: typeof web.hint === 'string' ? web.hint : '' }
+    }
+    return { ok: list.some(entry => entry && entry.success === true), hint: '' }
   }
 
   async dispatchEvent(event) {
@@ -1098,14 +1130,18 @@ class NotificationManager {
       insecure_context: () => tOrFallback('status.notifFallbackInsecure')
     }
     let toastMessage = `${title}: ${message}`
+    let reasonHint = ''
     const hintFn = reasonHintMap[reason]
     if (typeof hintFn === 'function') {
       const hint = hintFn()
 
       if (hint && !hint.startsWith('status.notifFallback')) {
         toastMessage = `${title}: ${message} — ${hint}`
+        reasonHint = hint
       }
     }
+    this._fallbackSeq += 1
+    this._lastFallback = { seq: this._fallbackSeq, reason, hint: reasonHint }
 
     if (typeof showStatus === 'function') {
       showStatus(toastMessage, 'warning')

@@ -812,7 +812,13 @@
         settingsRemoteChangedWhileDirty = false;
       }
 
-      setSettingsHint(t("settings.hint.synced"), false, 1200);
+      if (data.persisted === false) {
+        // R1065: the server took the settings but could not write them (its config file cannot
+        // be parsed): they hold until it restarts. "Synced" would be only half of the truth.
+        setSettingsHint(t("settings.hint.notPersisted"), true);
+      } else {
+        setSettingsHint(t("settings.hint.synced"), false, 1200);
+      }
     } catch (e) {
       const msg =
         e && e.name === "AbortError"
@@ -1302,7 +1308,8 @@
       });
       const data = await resp.json().catch(() => ({}));
       if (resp.ok && data.status === "success") {
-        return { ok: true };
+        // ``persisted: false`` is only ever sent as false (R1065).
+        return { ok: true, persisted: data.persisted !== false };
       }
       return {
         ok: false,
@@ -1323,7 +1330,10 @@
   }
 
   function showFeedbackConfigSaveResult(result) {
-    if (result && result.ok) {
+    if (result && result.ok && result.persisted === false) {
+      // R1065: taken by the server, not written to its config file: not "saved".
+      setSettingsHint(t("settings.hint.notPersisted"), true);
+    } else if (result && result.ok) {
       setSettingsHint(t("settings.feedback.saved"), false, 1200);
     } else {
       setSettingsHint(

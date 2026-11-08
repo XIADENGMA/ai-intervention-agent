@@ -180,7 +180,8 @@
     "feedbackConfigSaved": "回饋設定已儲存",
     "feedbackConfigReset": "回饋設定已重置為預設值",
     "feedbackConfigSaveFailed": "回饋設定儲存失敗",
-    "notificationConfigSaveFailed": "通知設定儲存失敗"
+    "notificationConfigSaveFailed": "通知設定儲存失敗",
+    "configNotPersisted": "已生效，但沒有寫入設定檔案：檔案無法解析。請修好檔案後再儲存一次。"
   },
   "status": {
     "loadFailed": "載入設定失敗",
@@ -232,6 +233,7 @@
     "enterCode": "請輸入要插入的程式碼",
     "testNotifySent": "測試通知已傳送",
     "testNotifyFailed": "測試通知失敗",
+    "testNotifyNotShown": "沒有顯示桌面通知。請確認已在設定中開啟通知，並且瀏覽器允許此網站傳送通知。",
     "testNotifyTitle": "通知測試",
     "testNotifyBody": "這是一個測試通知，用於驗證通知功能是否正常工作",
     "waiting": "等待中",

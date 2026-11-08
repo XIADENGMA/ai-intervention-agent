@@ -47,6 +47,7 @@ def _press(platform: str, key: str, code: str, *, alt: bool = True) -> dict:
             function insertCodeFromClipboard() {{ inserted += 1; }}
             function clearAllImages() {{}}
             function testNotification() {{}}
+            function _isAriaModalOpen() {{ return false; }}  // R1063: no dialog is over the page here
             const document = {{ getElementById() {{ return null; }} }};
             """
         )

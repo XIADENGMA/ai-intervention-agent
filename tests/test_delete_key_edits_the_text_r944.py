@@ -46,6 +46,7 @@ def _press(targets_js: str) -> list:
             function insertCodeFromClipboard() {}
             function clearAllImages() { cleared += 1; selectedImages = []; }
             function testNotification() {}
+            function _isAriaModalOpen() { return false; }  // R1063: no dialog is over the page here
             const document = { getElementById() { return null; } };
             """
         )

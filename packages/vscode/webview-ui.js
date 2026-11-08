@@ -2759,6 +2759,7 @@
       initOptionsPin()
       initAmbientAnimations()
       initImageViewer()
+      initTaskKeys()
 
       log('Event listeners installed')
     } catch (error) {
@@ -3221,6 +3222,82 @@
         setTimeout(() => requestImmediateRefresh(), 0)
       }
     }
+  }
+
+  // R1066: one place says what "this tab is the one on screen" means: the look (``active``) and what a
+  // screen reader and the Tab key are told (``aria-selected``, and the one tab in the tab order, the way
+  // the page does it in ``multi_task.js``).
+  function paintTabActive(tab, isActive) {
+    tab.classList.toggle('active', isActive)
+    tab.setAttribute('aria-selected', isActive ? 'true' : 'false')
+    tab.setAttribute('tabindex', isActive ? '0' : '-1')
+  }
+
+  // The list of tabs is rebuilt when it changes. A tab that holds the keyboard focus would take the focus
+  // with it (to the page, where the next Tab starts from the top), so the task is remembered and its new
+  // tab gets the focus back.
+  function focusedTaskTabId() {
+    const el = document.activeElement
+    if (!el || !el.classList || !el.classList.contains('task-tab')) return ''
+    return el.dataset && el.dataset.taskId ? String(el.dataset.taskId) : ''
+  }
+
+  function restoreTaskTabFocus(taskId) {
+    if (!taskId) return
+    const tabs = document.querySelectorAll('#tasksTabsContainer .task-tab')
+    for (let index = 0; index < tabs.length; index += 1) {
+      const tab = tabs[index]
+      if (tab.dataset && tab.dataset.taskId === taskId) {
+        if (typeof tab.focus === 'function') tab.focus({ preventScroll: true })
+        return
+      }
+    }
+  }
+
+  // R1066: [ and ] switch the task, as on the page (R977). Not in a text field, where they are typed; not
+  // while a dialog is over the answer (the settings, the large picture); once per press (every switch asks
+  // the server to activate the task, which that route allows 60 times a minute: R1032). Alt and Ctrl+Alt
+  // are the ways the layouts that have no bracket key of their own type one (German, French ... AltGr).
+  function isTextEntryTarget(target) {
+    if (!target) return false
+    const tag = typeof target.tagName === 'string' ? target.tagName.toUpperCase() : ''
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable
+  }
+
+  function isPanelDialogOpen() {
+    if (isImageViewerOpen()) return true
+    const overlay = document.getElementById('settingsOverlay')
+    return !!(overlay && overlay.classList && !overlay.classList.contains('hidden'))
+  }
+
+  function onTaskKeysKeydown(event) {
+    if (!event || event.defaultPrevented || event.isComposing || event.keyCode === 229) return
+    const step = event.key === ']' ? 1 : event.key === '[' ? -1 : 0
+    if (step === 0) return
+    if (event.metaKey || event.shiftKey || (event.ctrlKey && !event.altKey)) return
+    if (event.repeat) return
+    if (isTextEntryTarget(event.target) || isPanelDialogOpen()) return
+    const container = document.getElementById('tasksTabsContainer')
+    const tabs = container ? container.querySelectorAll('.task-tab') : []
+    if (tabs.length < 2) return
+    event.preventDefault()
+    let current = -1
+    for (let index = 0; index < tabs.length && current < 0; index += 1) {
+      const id = tabs[index].dataset ? tabs[index].dataset.taskId : ''
+      if (activeTaskId ? id === activeTaskId : tabs[index].classList.contains('active')) current = index
+    }
+    const next =
+      current < 0
+        ? step > 0
+          ? 0
+          : tabs.length - 1
+        : (current + step + tabs.length) % tabs.length
+    const taskId = tabs[next].dataset ? tabs[next].dataset.taskId : ''
+    if (taskId) switchToTask(taskId)
+  }
+
+  function initTaskKeys() {
+    document.addEventListener('keydown', onTaskKeysKeydown)
   }
 
   function hideTabs() {
@@ -3740,7 +3817,7 @@
           tabs.forEach(tab => {
             const id = tab && tab.dataset ? tab.dataset.taskId : ''
             const shouldActive = !!(id && id === activeTaskId)
-            tab.classList.toggle('active', shouldActive)
+            paintTabActive(tab, shouldActive)
             const dot = tab.querySelector('.task-tab-status')
             if (dot) {
               if (shouldActive) {
@@ -3768,6 +3845,7 @@
     lastTasksHash = currentHash
     showTabs()
 
+    const focusedTabTaskId = focusedTaskTabId()
     const existingTabs = container.querySelectorAll('.task-tab')
     existingTabs.forEach(tab => tab.remove())
 
@@ -3785,12 +3863,15 @@
     activeTasks.forEach(task => {
       const tab = document.createElement('div')
       tab.className = 'task-tab'
+      tab.setAttribute('role', 'tab')
       tab.dataset.taskId = task.task_id
 
+      // R1066: the selected tab is the task the answer box belongs to (activeTaskId, which was just
+      // reconciled with the list, so exactly one tab is it). The server's own idea of which task is active
+      // is the dot; as a second reason to look selected it put two tabs in the tablist when the two disagreed
+      // (the quick path above and every switch already go by activeTaskId alone).
       const isUiActive = !!(activeTaskId && task.task_id && task.task_id === activeTaskId)
-      if (isUiActive || task.status === 'active') {
-        tab.classList.add('active')
-      }
+      paintTabActive(tab, isUiActive)
 
       const statusDot = document.createElement('div')
       statusDot.className = 'task-tab-status'
@@ -3872,6 +3953,8 @@
       tabsScroll.appendChild(tab)
     })
 
+    restoreTaskTabFocus(focusedTabTaskId)
+
     log('Rendered ' + activeTasks.length + ' task tab(s) (completed tasks filtered)')
   }
 
@@ -3906,7 +3989,7 @@
         tabs.forEach(tab => {
           const id = tab && tab.dataset ? tab.dataset.taskId : ''
           const isActive = !!(id && id === taskId)
-          tab.classList.toggle('active', isActive)
+          paintTabActive(tab, isActive)
           const dot = tab.querySelector('.task-tab-status')
           if (dot) {
             if (isActive) {
@@ -3972,7 +4055,7 @@
             tabs.forEach(tab => {
               const id = tab && tab.dataset ? tab.dataset.taskId : ''
               const isActive = !!(id && id === prevTaskId)
-              tab.classList.toggle('active', isActive)
+              paintTabActive(tab, isActive)
               const dot = tab.querySelector('.task-tab-status')
               if (dot) {
                 if (isActive) {
@@ -4019,7 +4102,7 @@
             tabs.forEach(tab => {
               const id = tab && tab.dataset ? tab.dataset.taskId : ''
               const isActive = !!(id && id === prevTaskId)
-              tab.classList.toggle('active', isActive)
+              paintTabActive(tab, isActive)
               const dot = tab.querySelector('.task-tab-status')
               if (dot) {
                 if (isActive) {
@@ -6837,6 +6920,12 @@
       const removeBtn = document.createElement('button')
       removeBtn.className = 'image-remove'
       removeBtn.textContent = '×'
+      // R1066: the cross is no name. The key is the one the language switch re-translates.
+      const removeLabel = t('ui.image.remove')
+      removeBtn.title = removeLabel
+      removeBtn.setAttribute('aria-label', removeLabel)
+      removeBtn.setAttribute('data-i18n-title', 'ui.image.remove')
+      removeBtn.setAttribute('data-i18n-aria-label', 'ui.image.remove')
       removeBtn.addEventListener('click', () => removeImage(index))
 
       div.appendChild(img)

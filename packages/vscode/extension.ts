@@ -236,6 +236,19 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
     return num > 99 ? "99+" : String(num);
   };
 
+  // The punctuation that goes with a label belongs to the language, like the label: a Chinese
+  // window keeps the full-width colon and brackets, every other language gets "Tasks: ..." and
+  // "(Connected)". It used to be full-width in all of them, so the English tooltip read
+  // "Tasks：Active 1" with a full-width colon and "AI Intervention Agent（Connected）".
+  const tooltipPunctuation = (): {
+    colon: string;
+    open: string;
+    close: string;
+  } =>
+    hostLang === "zh-CN" || hostLang === "zh-TW"
+      ? { colon: "：", open: "（", close: "）" }
+      : { colon: ": ", open: " (", close: ")" };
+
   const buildStatusBarTooltip = ({
     connected,
     active,
@@ -253,15 +266,16 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
       const p =
         typeof pending === "number" && Number.isFinite(pending) ? pending : 0;
       const total = a + p;
+      const { colon, open, close } = tooltipPunctuation();
 
       const lines: string[] = [];
-      lines.push(`AI Intervention Agent（${statusText}）`);
+      lines.push(`AI Intervention Agent${open}${statusText}${close}`);
       if (connected === true) {
         lines.push(
-          `${hostT("statusBar.tasks")}：${hostT("statusBar.active")} ${a}  ${hostT("statusBar.pending")} ${p}  ${hostT("statusBar.total")} ${total}`,
+          `${hostT("statusBar.tasks")}${colon}${hostT("statusBar.active")} ${a}  ${hostT("statusBar.pending")} ${p}  ${hostT("statusBar.total")} ${total}`,
         );
       } else {
-        lines.push(`${hostT("statusBar.tasks")}：--`);
+        lines.push(`${hostT("statusBar.tasks")}${colon}--`);
       }
 
       lines.push(`${hostT("statusBar.language")}: ${hostLang}`);
@@ -271,7 +285,9 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
       }
       if ((connected === false || connected === null) && lastPollError) {
         const name = lastPollErrorName ? `${lastPollErrorName}: ` : "";
-        lines.push(`${hostT("statusBar.reason")}：${name}${lastPollError}`);
+        lines.push(
+          `${hostT("statusBar.reason")}${colon}${name}${lastPollError}`,
+        );
       }
 
       return lines.join("\n");

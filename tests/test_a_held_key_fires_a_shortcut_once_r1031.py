@@ -183,6 +183,7 @@ def _page_handler(case_js: str, platform: str) -> str:
         function clearAllImages() {{ calls.push('clear'); }}
         function testNotification() {{ calls.push('notify'); }}
         function isEditableTarget() {{ return false; }}
+        function _isAriaModalOpen() {{ return false; }}  // R1063: no dialog is over the page here
         const uploadButton = {{ click() {{ calls.push('upload'); }} }};
         const document = {{
           getElementById(id) {{ return id === 'upload-image-btn' ? uploadButton : null; }},

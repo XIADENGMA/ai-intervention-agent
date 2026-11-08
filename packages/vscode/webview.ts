@@ -2046,7 +2046,7 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
             <div class="status-indicator">
                 <div class="breathing-light" id="statusLight" title="${tl("ui.status.serverStatus")}" data-i18n-title="ui.status.serverStatus"></div>
             </div>
-            <div class="tabs-scroll" id="tasksTabsScroll"></div>
+            <div class="tabs-scroll" id="tasksTabsScroll" role="tablist"></div>
             <button class="settings-btn" id="settingsBtn" title="${tl("ui.settingsBtn")}" aria-label="${tl("ui.settingsBtn")}" data-i18n-title="ui.settingsBtn" data-i18n-aria-label="ui.settingsBtn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                     <circle cx="12" cy="12" r="3"></circle>

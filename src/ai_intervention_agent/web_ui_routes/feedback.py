@@ -161,9 +161,14 @@ class FeedbackRoutesMixin:
                 type: string
                 description: 已选选项（JSON 数组字符串）
               - in: formData
-                name: images
+                name: image_0
                 type: file
-                description: 上传的图片文件
+                description: |
+                  上传的图片文件。字段名只要以 ``image_`` 开头就行（``image_0``、``image_1`` …，区分大小写）；
+                  每个请求最多 10 张，单张不超过 10 MB，合计不超过 100 MB，超出的丢弃。放在别的字段名
+                  （比如 ``images``、``file``）里的文件不会被读取：请求里只有这样的文件、没有
+                  ``feedback_text`` 和 ``selected_options`` 时是 400。JSON 体里的 ``images`` 是图片对象的
+                  数组，与这个字段无关
             responses:
               200:
                 description: 提交成功
@@ -184,7 +189,8 @@ class FeedbackRoutesMixin:
               400:
                 description: |
                   请求体不能用，任务保持未回答：表单里既没有 ``feedback_text`` 也没有
-                  ``selected_options``（也没有文件）；或者既没有文件也没有表单字段，按 JSON 读体时
+                  ``selected_options``（也没有字段名以 ``image_`` 开头的图片文件）；或者既没有文件
+                  也没有表单字段，按 JSON 读体时
                   读不了（空体、纯文本、语法错、嵌套过深）或不是 JSON 对象
                 schema:
                   type: object
@@ -276,6 +282,11 @@ class FeedbackRoutesMixin:
 
             # R1020：三种读法都先把换行统一成 \n 再修剪（浏览器发的是 \r\n）。
             if request.files:
+                # R1071：有文件不等于有答案：只认字段名以 ``image_`` 开头的图片。一个请求只带
+                # ``images=@a.png`` 这样的文件、没有任何答案字段时，图片没人读，原来却以空答案
+                # 完成目标任务并答 200；与 /api/tasks/<id>/submit 一样答 400。
+                if not request_holds_an_answer():
+                    return no_answer_response()
                 requested_task_id = request.form.get("task_id", "").strip()
                 feedback_text = normalize_line_breaks(
                     request.form.get("feedback_text", "")

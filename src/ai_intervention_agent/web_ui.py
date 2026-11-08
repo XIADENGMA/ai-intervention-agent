@@ -96,6 +96,7 @@ from ai_intervention_agent.web_ui_routes import (
     SystemRoutesMixin,
     TaskRoutesMixin,
 )
+from ai_intervention_agent.web_ui_routes._config_persistence import persistence_note
 from ai_intervention_agent.web_ui_routes._request_body import (
     MAX_TEXT_FIELD_BYTES,
     BoundedJSONProvider,
@@ -1305,6 +1306,13 @@ class WebFeedbackUI(
                       type: string
                       enum: [auto, en, zh-CN, zh-TW]
                       description: 已保存的界面语言
+                    persisted:
+                      type: boolean
+                      enum: [false]
+                      description: |
+                        仅在配置文件现在解析不了时出现（``ConfigManager.on_disk_config_invalid``），固定为 false：
+                        语言已在本进程里生效，但没有写进文件，重启后会丢失（修好文件后要再选一次）。
+                        写盘失败（目录只读、磁盘已满）要到后台线程真正写盘时才知道，不在其中。正常时没有这个字段。
               400:
                 description: 请求体不是 JSON 对象，或语言不在支持的取值里（配置一概不改）
                 schema:
@@ -1347,7 +1355,12 @@ class WebFeedbackUI(
                 config_mgr = get_config()
                 config_mgr.update_section("web_ui", {"language": lang})
 
-                return jsonify({"status": "success", "language": lang})
+                not_persisted = persistence_note(config_mgr)
+                if not_persisted:
+                    logger.warning(
+                        "界面语言只在内存里更新了：配置文件无法解析，没有写入（见前面的“加载配置文件失败”）"
+                    )
+                return jsonify({"status": "success", "language": lang, **not_persisted})
             except Exception as e:
                 logger.error(f"更新语言配置失败: {e}", exc_info=True)
                 return jsonify(

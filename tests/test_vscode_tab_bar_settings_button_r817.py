@@ -113,7 +113,7 @@ class TestTemplate:
 
         assert re.search(
             r'id="tasksTabsContainer">\s*<div class="status-indicator">.*?</div>\s*</div>'
-            r'\s*<div class="tabs-scroll" id="tasksTabsScroll"></div>'
+            r'\s*<div class="tabs-scroll" id="tasksTabsScroll" role="tablist"></div>'
             r'\s*<button class="settings-btn" id="settingsBtn"',
             template,
             flags=re.S,
@@ -174,6 +174,9 @@ def _render_script(*, with_scroller: bool) -> str:
             "pickOpenTaskId",
             "reconcileActiveTaskId",
             "buildTaskTabsRenderState",
+            "paintTabActive",
+            "focusedTaskTabId",
+            "restoreTaskTabFocus",
             "renderTaskTabs",
         )
     )

@@ -175,7 +175,8 @@
     "feedbackConfigSaved": "Feedback config saved",
     "feedbackConfigReset": "Feedback config reset to defaults",
     "feedbackConfigSaveFailed": "Failed to save feedback config",
-    "notificationConfigSaveFailed": "Failed to save notification settings"
+    "notificationConfigSaveFailed": "Failed to save notification settings",
+    "configNotPersisted": "Applied, but not written to the config file: it cannot be parsed. Fix the file, then save again."
   },
   "status": {
     "loadFailed": "Failed to load config",
@@ -227,6 +228,7 @@
     "enterCode": "Please enter code to insert",
     "testNotifySent": "Test notification sent",
     "testNotifyFailed": "Test notification failed",
+    "testNotifyNotShown": "No desktop notification was shown. Check that notifications are switched on in Settings and that your browser allows them for this site.",
     "testNotifyTitle": "Notification test",
     "testNotifyBody": "This is a test notification to verify the notification feature is working.",
     "waiting": "Waiting",

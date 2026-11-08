@@ -252,21 +252,23 @@ class SettingsManager {
   }
 
   async _drainBackendConfigSyncQueue() {
-    let lastSynced = true;
+    let last = { ok: true, persisted: true };
     try {
       while (this._pendingBackendSyncSettings) {
         const settingsSnapshot = this._pendingBackendSyncSettings;
         this._pendingBackendSyncSettings = null;
-        lastSynced = await this._postNotificationConfigToBackend(
-          settingsSnapshot,
-        );
+        last = await this._postNotificationConfigToBackend(settingsSnapshot);
       }
     } finally {
 
       this._backendSyncPromise = null;
     }
-    if (!lastSynced) {
+    if (!last.ok) {
       showStatus(t("settings.notificationConfigSaveFailed"), "error");
+    } else if (!last.persisted) {
+      // R1065: the server took the change but could not write it (the config file cannot be
+      // parsed): it holds until the server restarts, and the person should know.
+      showStatus(t("settings.configNotPersisted"), "error");
     }
   }
 
@@ -284,7 +286,8 @@ class SettingsManager {
       const result = await response.json();
       if (response.ok && result.status === "success") {
         console.debug("Notification config synced to server");
-        return true;
+        // ``persisted: false`` is only ever sent as false (R1065).
+        return { ok: true, persisted: result.persisted !== false };
       }
       console.warn(
         "Sync notification config to server failed:",
@@ -293,7 +296,7 @@ class SettingsManager {
     } catch (error) {
       console.error("Sync notification config to server failed:", error);
     }
-    return false;
+    return { ok: false, persisted: false };
   }
 
   resetSettings() {
@@ -1285,7 +1288,7 @@ class SettingsManager {
 
   async testNotification() {
     try {
-      await notificationManager.sendNotification(
+      const results = await notificationManager.sendNotification(
         t("notify.testTitle"),
         t("notify.testBody"),
         {
@@ -1293,7 +1296,13 @@ class SettingsManager {
           requireInteraction: false,
         },
       );
-      showStatus(t("status.testNotifySent"), "success");
+      // R1070: see app.js ``testNotification``: "sent" only when something was delivered.
+      const outcome = notificationManager.describeTestResult(results);
+      if (outcome.ok) {
+        showStatus(t("status.testNotifySent"), "success");
+      } else {
+        showStatus(outcome.hint || t("status.testNotifyNotShown"), "error");
+      }
     } catch (error) {
       console.error("Test notification failed:", error);
       showStatus(t("status.testNotifyFailed") + ": " + error.message, "error");
@@ -1522,15 +1531,23 @@ class SettingsManager {
   }
 
   async _drainLanguagePreferenceSaveQueue() {
+    let last = { ok: true, persisted: true };
     try {
       while (this._pendingLanguagePreference !== null) {
         const language = this._pendingLanguagePreference;
         this._pendingLanguagePreference = null;
-        await this._postLanguagePreference(language);
+        last = await this._postLanguagePreference(language);
       }
     } finally {
 
       this._languagePersistPromise = null;
+    }
+    // R1069: the server took the language but could not write it (the config file cannot be
+    // parsed): the page is in the new language now and will not be after a restart. Said once,
+    // for the last answer of a run of selections, as R1065 does for the other settings. A
+    // request that failed says nothing here, as before.
+    if (last.ok && !last.persisted) {
+      showStatus(t("settings.configNotPersisted"), "error");
     }
   }
 
@@ -1544,9 +1561,20 @@ class SettingsManager {
       });
       if (!resp.ok) {
         console.warn("Persist language preference failed:", resp.status);
+        return { ok: false, persisted: false };
       }
+      // The answer is only read for ``persisted``; one that cannot be read is a normal answer.
+      let data = null;
+      try {
+        data = await resp.json();
+      } catch (_e) {
+        data = null;
+      }
+      // ``persisted: false`` is only ever sent as false (R1069).
+      return { ok: true, persisted: !data || data.persisted !== false };
     } catch (e) {
       console.warn("Persist language preference failed:", e);
+      return { ok: false, persisted: false };
     }
   }
 
@@ -1618,7 +1646,8 @@ class SettingsManager {
       });
       const data = await resp.json().catch(() => ({}));
       if (resp.ok && data.status === "success") {
-        return { ok: true };
+        // ``persisted: false`` is only ever sent as false (R1065).
+        return { ok: true, persisted: data.persisted !== false };
       }
       return {
         ok: false,
@@ -1634,7 +1663,10 @@ class SettingsManager {
   }
 
   _showFeedbackConfigSaveResult(result) {
-    if (result && result.ok) {
+    if (result && result.ok && result.persisted === false) {
+      // R1065: taken by the server, not written to the file: not "saved".
+      showStatus(t("settings.configNotPersisted"), "error");
+    } else if (result && result.ok) {
       showStatus(t("settings.feedbackConfigSaved"), "success");
     } else {
       showStatus(
@@ -1665,6 +1697,7 @@ class SettingsManager {
     }
     await this._flushStaleFeedbackConfigSaveBeforeReset();
 
+    let notPersisted = false;
     try {
       _suppressConfigChangedEchoIfAvailable();
       const resp = await fetch("/api/reset-feedback-config", {
@@ -1679,6 +1712,7 @@ class SettingsManager {
         );
         return;
       }
+      notPersisted = data.persisted === false;
       if (data.defaults && typeof data.defaults === "object") {
         Object.assign(
           this.feedbackConfig || (this.feedbackConfig = {}),
@@ -1693,7 +1727,12 @@ class SettingsManager {
       return;
     }
     this.updateFeedbackUI();
-    showStatus(t("settings.feedbackConfigReset"), "success");
+    if (notPersisted) {
+      // R1065: reset in the running server, not written to the file.
+      showStatus(t("settings.configNotPersisted"), "error");
+    } else {
+      showStatus(t("settings.feedbackConfigReset"), "success");
+    }
   }
 }
 

@@ -33,11 +33,13 @@ Two kinds of test below:
 * the source of the provider is read and checked for the one rule that matters (every
   ``-title`` / ``-message`` value goes through the helper, the helper is exported, no raw
   value is left anywhere);
-* the TypeScript of the provider is transpiled and run in Node with a fake ``vscode``, a
-  fake ``child_process.execFile`` and ``process.platform`` set to ``darwin``, so the
-  arguments the provider really builds can be read on any machine. These skip when
-  ``node`` is missing or the installed ``typescript`` has no ``lib/typescript.js`` (no
-  ``node_modules`` yet, or the native TypeScript 7 that the lock installs). The host tests in
+* the TypeScript of the provider is run in Node, its types stripped by Node itself
+  (``module.stripTypeScriptTypes``, so no ``node_modules`` is needed), with a fake
+  ``vscode``, a fake ``child_process.execFile`` and ``process.platform`` set to ``darwin``,
+  so the arguments the provider really builds can be read on any machine. These skip when
+  ``node`` is missing or older than 22.13 (no ``stripTypeScriptTypes``); they used to skip
+  on every tree installed from the lock, which holds the native TypeScript 7 that has no
+  ``lib/typescript.js`` to transpile with. The host tests in
   ``packages/vscode/test/notification-providers.test.js`` check the same on a real macOS
   host and, when asked to (``AIIA_REAL_TERMINAL_NOTIFIER=1``), against the real binary run
   the way the provider runs it.
@@ -58,7 +60,6 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parent.parent
 HOST_DIR = REPO_ROOT / "packages" / "vscode"
 PROVIDERS_TS = HOST_DIR / "notification-providers.ts"
-TYPESCRIPT_MODULE = REPO_ROOT / "node_modules" / "typescript" / "lib" / "typescript.js"
 
 # What the bundled binary misreads when the value is passed as it is (see the module
 # docstring). One text for each way of misreading, then the shapes a real summary has.
@@ -182,8 +183,8 @@ def test_corpus_has_every_first_character_the_binary_misreads() -> None:
 HARNESS = r"""
 const fs = require('fs')
 const path = require('path')
-const [tsPath, srcDir, scenarioJson] = process.argv.slice(1)
-const ts = require(tsPath)
+const { stripTypeScriptTypes } = require('node:module')
+const [srcDir, scenarioJson] = process.argv.slice(1)
 const scenarios = JSON.parse(scenarioJson)
 const realPlatform = process.platform
 const realChildProcess = require('child_process')
@@ -202,13 +203,28 @@ const fakeChildProcess = Object.assign({}, realChildProcess, {
     return { kill() {}, on() {} }
   }
 })
+// Node only takes the types out (what is left is the source with blanks where they were).
+// These files are written as TypeScript modules that the host's own tests ``require``: an
+// ``import`` for each dependency, ``export`` in front of a declaration, and at the end a
+// ``module.exports = { ... }`` that lists what they hand out. That is turned into what a
+// function body can run (``require`` for the imports, no ``export`` keyword), and anything
+// else that is still module syntax is refused rather than guessed at.
+function toCommonJs(js, file) {
+  const out = js
+    .replace(/^import\s+\*\s+as\s+(\w+)\s+from\s+'([^']+)'[ \t]*;?[ \t]*$/gm,
+      (_, name, id) => `const ${name} = require('${id}')`)
+    .replace(/^import\s+\{([\w\s,]*)\}\s+from\s+'([^']+)'[ \t]*;?[ \t]*$/gm,
+      (_, names, id) => `const {${names.replace(/(\w+)\s+as\s+(\w+)/g, '$1: $2')}} = require('${id}')`)
+    .replace(/^export\s+(?=(?:async\s+)?(?:function|class|const|let|var)\b)/gm, '')
+  const left = /^[ \t]*(?:import|export)\b.*$/m.exec(out)
+  if (left) throw new Error(`${file}: module syntax that the harness does not convert: ${left[0]}`)
+  return out
+}
 const cache = {}
 function load(name) {
   if (cache[name]) return cache[name].exports
   const file = path.join(srcDir, name + '.ts')
-  const js = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true }
-  }).outputText
+  const js = toCommonJs(stripTypeScriptTypes(fs.readFileSync(file, 'utf8')), file)
   const mod = { exports: {} }
   cache[name] = mod
   const req = id =>
@@ -216,7 +232,7 @@ function load(name) {
     : id === 'child_process' ? fakeChildProcess
     : id.startsWith('./') ? load(id.slice(2))
     : require(id)
-  new Function('module', 'exports', 'require', '__dirname', '__filename', js)(
+  new Function('module', 'exports', 'require', '__dirname', '__filename', '"use strict";\n' + js)(
     mod, mod.exports, req, srcDir, path.join(srcDir, name + '.js'))
   return mod.exports
 }
@@ -249,28 +265,46 @@ function load(name) {
 })().catch(e => { process.stderr.write(String((e && e.stack) || e)); process.exit(1) })
 """
 
+# ``stripTypeScriptTypes`` prints an "experimental feature" notice on the error stream. The call
+# works the same with or without the flag; without the notice a real error stays easy to see.
+NODE_FLAGS = ["--disable-warning=ExperimentalWarning"]
 
-def _can_run_typescript() -> bool:
-    return shutil.which("node") is not None and TYPESCRIPT_MODULE.exists()
+
+@functools.cache
+def _node_that_strips_types() -> str | None:
+    """``node`` when it has ``module.stripTypeScriptTypes`` (22.13 and newer), else ``None``."""
+    node = shutil.which("node")
+    if node is None:
+        return None
+    probe = subprocess.run(
+        [
+            node,
+            "-e",
+            "process.exit(typeof require('node:module').stripTypeScriptTypes === 'function' ? 0 : 3)",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return node if probe.returncode == 0 else None
 
 
-needs_typescript = pytest.mark.skipif(
-    not _can_run_typescript(),
-    reason=(
-        "needs node and a typescript with lib/typescript.js (6 or older; "
-        "the typescript 7 that the lock installs has none)"
-    ),
+needs_node_that_strips_types = pytest.mark.skipif(
+    _node_that_strips_types() is None,
+    reason="needs node 22.13 or newer (module.stripTypeScriptTypes)",
 )
 
 
 def run_provider(scenarios: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Send each scenario's event through the real MacOSNativeNotificationProvider."""
+    node = _node_that_strips_types()
+    assert node is not None
     proc = subprocess.run(
         [
-            shutil.which("node") or "node",
+            node,
+            *NODE_FLAGS,
             "-e",
             HARNESS,
-            str(TYPESCRIPT_MODULE),
             str(HOST_DIR),
             json.dumps(scenarios),
         ],
@@ -284,6 +318,32 @@ def run_provider(scenarios: list[dict[str, Any]]) -> list[dict[str, Any]]:
     )
     assert proc.returncode == 0, proc.stderr
     return json.loads(proc.stdout)
+
+
+def test_the_provider_runs_are_not_skipped_by_mistake() -> None:
+    """Where CI's Node (24) is, the type stripping must be there: a skip would hide it.
+
+    ``module.stripTypeScriptTypes`` is still marked experimental. The skip of the tests below
+    is for a machine whose Node is too old, not for the day the function is renamed or taken
+    out: with Node 24 or newer, finding none fails here, so the 80 tests cannot go back to
+    skipping unseen, as they did for as long as the lock held a TypeScript with no JS API.
+    """
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("no node on this machine")
+    major = int(
+        subprocess.run(
+            [node, "-p", "process.versions.node.split('.')[0]"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    )
+    if major < 24:
+        pytest.skip(f"node {major} is older than the 24 that CI sets up")
+    assert _node_that_strips_types() is not None, (
+        f"node {major} has no module.stripTypeScriptTypes: the provider tests would skip"
+    )
 
 
 def _pair(text: str) -> dict[str, Any]:
@@ -319,7 +379,7 @@ def ran() -> dict[str, dict[str, Any]]:
     return dict(zip(named, results, strict=True))
 
 
-@needs_typescript
+@needs_node_that_strips_types
 class TestTheArgumentsTheProviderReallyBuilds:
     @pytest.mark.parametrize("text", MISREAD + READ_RIGHT)
     def test_title_and_message_arrive_with_one_backslash_in_front(

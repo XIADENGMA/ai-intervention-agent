@@ -12,7 +12,8 @@ host-side new-task notification kept a Chinese title and body in ``webview.ts``.
 ``scripts/js_source_scan.py`` now walks the source once: strings, template
 literals (substitutions lexed as code), regex literals and comments. These
 tests pin its behaviour on the cases that broke the regexes and compare it with
-the TypeScript scanner on fixtures and on the repository's own sources.
+the tokenizer of ``acorn`` (the parser ESLint is built on) on fixtures and on the
+repository's own sources.
 """
 
 from __future__ import annotations
@@ -258,14 +259,14 @@ class TestCheckers(unittest.TestCase):
         self.assertEqual(self._scan(self.js, ".js", source), [(4, "文")])
 
 
-def _node_with_typescript() -> str | None:
-    """``node`` when the extension's ``typescript`` can scan a file, else ``None``.
+def _node_with_acorn() -> str | None:
+    """``node`` when ``acorn`` can be required from the extension's folder, else ``None``.
 
-    The package resolving is not enough: TypeScript 7, the native compiler the lock has held
-    since 2026-10-25, exports nothing but its version to ``require``, so a tree installed from
-    the lock has a ``typescript`` without ``createSourceFile``. That counts as not installed
-    (the comparison needs the compiler API of TypeScript 6 or older), as it does for a tree
-    that has no ``node_modules`` at all.
+    ``acorn`` is not a dependency of its own: it comes with ESLint, which the extension's
+    ``devDependencies`` list, so any tree that ran ``npm ci`` has it and a tree that did not
+    (the Python job of CI, a fresh clone) does not. The comparison skips there. The
+    ``typescript`` package cannot do this job any more: TypeScript 7, the native compiler the
+    lock has held since 2026-10-25, exports nothing but its version to ``require``.
     """
     node = shutil.which("node")
     if node is None:
@@ -274,8 +275,8 @@ def _node_with_typescript() -> str | None:
         [
             node,
             "-e",
-            "const ts = require('module').createRequire(process.argv[1])('typescript');"
-            " process.exit(typeof ts.createSourceFile === 'function' ? 0 : 3)",
+            "const acorn = require('module').createRequire(process.argv[1])('acorn');"
+            " process.exit(typeof acorn.tokenizer === 'function' ? 0 : 3)",
             str(REPO_ROOT / "packages" / "vscode" / "package.json"),
         ],
         capture_output=True,
@@ -285,27 +286,53 @@ def _node_with_typescript() -> str | None:
     return node if probe.returncode == 0 else None
 
 
+# What the comparison wants of a tokenizer: every string literal (decoded) and every template
+# literal (its text pieces joined with ``${…}``), each with the line it starts on. acorn's
+# tokenizer is the one the parser uses, so what is a regular expression and what is a division
+# is decided the way a real parser decides it, and it tokenizes the TypeScript sources too
+# (their annotations are made of the same tokens). A template is rebuilt from its tokens: the
+# opening backtick pushes a template, a `template` token adds a piece, ``${`` and the ``}``
+# that matches it switch between text and code, and a backtick met while in text closes it.
 _ORACLE_JS = r"""
 const { createRequire } = require('module')
-const ts = createRequire(process.argv[1])('typescript')
+const acorn = createRequire(process.argv[1])('acorn')
 const files = JSON.parse(require('fs').readFileSync(0, 'utf8'))
-const out = {}
-for (const file of files) {
-  const kind = file.name.endsWith('.ts') ? ts.ScriptKind.TS : ts.ScriptKind.JS
-  const sf = ts.createSourceFile(file.name, file.text, ts.ScriptTarget.Latest, true, kind)
-  const found = []
-  const visit = node => {
-    if (node.kind === ts.SyntaxKind.StringLiteral || node.kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral) {
-      found.push([node.getStart(sf), node.text])
-    } else if (node.kind === ts.SyntaxKind.TemplateExpression) {
-      found.push([node.getStart(sf), [node.head.text, ...node.templateSpans.map(s => s.literal.text)].join('${…}')])
-    }
-    ts.forEachChild(node, visit)
-  }
-  visit(sf)
-  found.sort((a, b) => a[0] - b[0])
-  out[file.name] = found.map(item => [sf.getLineAndCharacterOfPosition(item[0]).line + 1, item[1]])
+const tt = acorn.tokTypes
+const options = {
+  ecmaVersion: 'latest', sourceType: 'module', locations: true,
+  allowHashBang: true, allowReturnOutsideFunction: true,
 }
+function literalsOf(text) {
+  const found = []
+  const templates = []
+  for (const token of acorn.tokenizer(text, options)) {
+    const top = templates[templates.length - 1]
+    if (token.type === tt.backQuote) {
+      if (top && top.inText) {
+        templates.pop()
+        found.push([top.start, top.line, top.pieces.join('${…}')])
+      } else {
+        templates.push({ inText: true, braces: 0, pieces: [], start: token.start, line: token.loc.start.line })
+      }
+    } else if (token.type === tt.template) {
+      top.pieces.push(token.value)
+    } else if (token.type === tt.dollarBraceL) {
+      top.inText = false
+      top.braces = 0
+    } else if (top && !top.inText && token.type === tt.braceL) {
+      top.braces += 1
+    } else if (top && !top.inText && token.type === tt.braceR) {
+      if (top.braces === 0) top.inText = true
+      else top.braces -= 1
+    } else if (token.type === tt.string) {
+      found.push([token.start, token.loc.start.line, token.value])
+    }
+  }
+  found.sort((a, b) => a[0] - b[0])
+  return found.map(item => [item[1], item[2]])
+}
+const out = {}
+for (const file of files) out[file.name] = literalsOf(file.text)
 process.stdout.write(JSON.stringify(out))
 """
 
@@ -334,19 +361,38 @@ label: for (const k of "abc") { break label }
 const re2 = a ? /x'/ : /y"/;
 x = a /* c */ / 2 / "w";
 const pr = it.return / '键' / map.delete / "值";
+const s1 = '10' / "2" / 5;
+const s2 = `a${1}b` / "x" / 3;
 """
 
 
+class TestTheComparisonIsNotSkippedByMistake(unittest.TestCase):
+    @unittest.skipUnless(
+        shutil.which("node") and (REPO_ROOT / "node_modules" / "eslint").is_dir(),
+        "no node, or no installed ESLint",
+    )
+    def test_acorn_is_found_wherever_eslint_is(self) -> None:
+        """ESLint brings ``acorn``: a tree that has the one must be able to run the comparison.
+
+        Without this, a layout change of ``node_modules`` (acorn no longer hoisted) would turn
+        the comparison below back into a skip that nobody sees.
+        """
+        self.assertIsNotNone(
+            _node_with_acorn(),
+            "ESLint is installed but acorn cannot be required from packages/vscode",
+        )
+
+
 @unittest.skipUnless(
-    _node_with_typescript(),
-    "needs node and a typescript with the compiler API (6 or older; the locked 7 has none)",
+    _node_with_acorn(),
+    "needs node and acorn (comes with ESLint: run npm ci)",
 )
-class TestAgainstTheTypeScriptScanner(unittest.TestCase):
-    """Literal for literal (line and decoded value) the same as ``typescript``."""
+class TestAgainstAcornsTokenizer(unittest.TestCase):
+    """Literal for literal (line and decoded value) the same as the tokenizer of ``acorn``."""
 
     @staticmethod
     def _oracle(files: list[dict[str, str]]) -> dict[str, list[list]]:
-        node = _node_with_typescript()
+        node = _node_with_acorn()
         assert node is not None
         result = subprocess.run(
             [
@@ -364,16 +410,10 @@ class TestAgainstTheTypeScriptScanner(unittest.TestCase):
         return json.loads(result.stdout)
 
     def test_the_tricky_fixture(self) -> None:
-        expected = self._oracle(
-            [
-                {"name": "fixture.js", "text": _TRICKY_FIXTURE},
-                {"name": "fixture.ts", "text": _TRICKY_FIXTURE},
-            ]
-        )
+        expected = self._oracle([{"name": "fixture.js", "text": _TRICKY_FIXTURE}])
         mine = [[lit.line, lit.text] for lit in scan.string_literals(_TRICKY_FIXTURE)]
         self.assertGreater(len(mine), 20)
         self.assertEqual(mine, expected["fixture.js"])
-        self.assertEqual(mine, expected["fixture.ts"])
 
     def test_every_source_file_of_the_repository(self) -> None:
         roots = [

@@ -258,9 +258,16 @@ class TestAnInsecurePageStillTellsTheUserAboutTheRequest:
             "Settings Test: Everything works"
         )
         # ...and the page is told the web notification was not delivered (``null``, not
-        # ``undefined``): the sound still plays.
+        # ``undefined``): the sound still plays.  R1070: the entry also says why, when a fallback
+        # spoke during the call (here it did: the page is not a secure context), so that the test
+        # button can say it instead of "sent".
         assert out["results"] == [
-            {"type": "web", "success": False},
+            {
+                "type": "web",
+                "success": False,
+                "reason": "insecure_context",
+                "hint": "<<status.notifFallbackInsecure|{}>>",
+            },
             {"type": "sound", "success": True},
         ]
 

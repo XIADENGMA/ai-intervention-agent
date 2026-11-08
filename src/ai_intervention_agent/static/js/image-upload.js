@@ -1183,13 +1183,31 @@ function initializeDragAndDrop() {
     const files = e && e.dataTransfer ? e.dataTransfer.files : null;
     if (!files || files.length === 0) return;
 
-    const totalFiles = selectedImages.length + files.length;
-    if (totalFiles > MAX_IMAGE_COUNT) {
-      showStatus(t("status.maxImages", { count: MAX_IMAGE_COUNT }), "error");
+    // R1064: a drop adds what fits, as picking and pasting do, and then says once that the strip
+    // is full. It used to refuse the whole drop above the limit (eight pictures in the strip, five
+    // dropped: none of the five came in although two would have fitted). A strip that is full
+    // says so at once. The list of a drop is emptied when the event is over, so it is read now.
+    const limitMessage = t("status.maxImages", { count: MAX_IMAGE_COUNT });
+    if (selectedImages.length >= MAX_IMAGE_COUNT) {
+      showStatus(limitMessage, "error");
       return;
     }
 
-    handleFileUpload(files);
+    const dropped = [];
+    for (let index = 0; index < files.length; index += 1) {
+      dropped.push(files[index]);
+    }
+
+    // The limit is said only if a file was refused because the strip was full (the reason R1019
+    // keeps for it): a PDF refused for being no picture does not make the limit the thing to say.
+    Promise.resolve(handleFileUpload(dropped)).then(() => {
+      for (let index = 0; index < dropped.length; index += 1) {
+        if (_failureReasonByFile.get(dropped[index]) === limitMessage) {
+          showStatus(limitMessage, "error");
+          return;
+        }
+      }
+    });
   };
 
   addDocumentListener("dragenter", dragEnterHandler);

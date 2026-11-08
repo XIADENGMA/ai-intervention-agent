@@ -37,7 +37,7 @@ import base64
 import hashlib
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 from flask import Request
 
@@ -46,11 +46,20 @@ from ai_intervention_agent.file_validator import validate_uploaded_file
 
 logger = EnhancedLogger(__name__)
 
+#: 上传的图片文件要放在名字以它开头的表单字段里（``image_0``、``image_1`` …，区分大小写）。
+#: 页面、VS Code 面板和自动重提交都这样发；放在别的字段名里的文件不会被读取（R1071）。
+IMAGE_FIELD_PREFIX: Final[str] = "image_"
+
 MAX_IMAGES_PER_REQUEST: int = 10
 MAX_TOTAL_UPLOAD_BYTES: int = 100 * 1024 * 1024
 
 
 MAX_FILE_SIZE_BYTES: int = 10 * 1024 * 1024
+
+
+def is_image_field(name: str) -> bool:
+    """这个表单字段名是放图片文件的字段吗（以 ``IMAGE_FIELD_PREFIX`` 开头）。"""
+    return name.startswith(IMAGE_FIELD_PREFIX)
 
 
 def extract_uploaded_images(
@@ -75,8 +84,10 @@ def extract_uploaded_images(
     total_bytes = 0
     cap_logged_count = False
     cap_logged_bytes = False
+    ignored_fields: list[str] = []
     for key in request.files:
-        if not key.startswith("image_"):
+        if not is_image_field(key):
+            ignored_fields.append(key)
             continue
 
         if len(images) >= MAX_IMAGES_PER_REQUEST:
@@ -158,4 +169,11 @@ def extract_uploaded_images(
             )
         except Exception as e:
             logger.error(f"处理文件 {file.filename} 时出错: {e}", exc_info=True)
+    if ignored_fields:
+        # R1071：这些文件没人读，发送方却会收到 200：日志是唯一能让第三方客户端的作者发现
+        # 字段名写错的地方。名字来自请求，截短后用 repr 写（不让换行进日志）。
+        logger.warning(
+            f"已忽略 {len(ignored_fields)} 个字段名不以 {IMAGE_FIELD_PREFIX} 开头的上传文件: "
+            f"{[name[:40] for name in ignored_fields[:5]]!r}"
+        )
     return images

@@ -67,6 +67,7 @@
     "hint": {
       "loading": "載入中…",
       "synced": "已同步",
+      "notPersisted": "已生效，但沒有寫入設定檔案：檔案無法解析。請修好檔案後再儲存一次。",
       "syncing": "同步中…",
       "syncFailed": "同步失敗：{{reason}}",
       "syncFailedNoUrl": "同步失敗：serverUrl 為空",
@@ -193,6 +194,7 @@
       "stillProcessing": "圖片仍在處理，請稍後再提交",
       "enlarge": "查看大圖",
       "enlargeNamed": "查看大圖：{{name}}",
+      "remove": "刪除圖片",
       "viewerTitle": "圖片預覽",
       "viewerClose": "關閉圖片預覽",
       "viewerActualSize": "實際大小",

@@ -76,6 +76,7 @@ export type I18nKey =
   | "settings.hint.loading"
   | "settings.hint.macosTestTriggered"
   | "settings.hint.noChange"
+  | "settings.hint.notPersisted"
   | "settings.hint.notifyDisabled"
   | "settings.hint.postFailed"
   | "settings.hint.remoteChanged"
@@ -134,6 +135,7 @@ export type I18nKey =
   | "ui.image.invalid"
   | "ui.image.processingFailedReason"
   | "ui.image.readFailed"
+  | "ui.image.remove"
   | "ui.image.stillProcessing"
   | "ui.image.tooLarge"
   | "ui.image.tooManyFiles"
@@ -251,6 +253,7 @@ export const I18N_KEYS: readonly I18nKey[] = [
   "settings.hint.loading",
   "settings.hint.macosTestTriggered",
   "settings.hint.noChange",
+  "settings.hint.notPersisted",
   "settings.hint.notifyDisabled",
   "settings.hint.postFailed",
   "settings.hint.remoteChanged",
@@ -309,6 +312,7 @@ export const I18N_KEYS: readonly I18nKey[] = [
   "ui.image.invalid",
   "ui.image.processingFailedReason",
   "ui.image.readFailed",
+  "ui.image.remove",
   "ui.image.stillProcessing",
   "ui.image.tooLarge",
   "ui.image.tooManyFiles",
