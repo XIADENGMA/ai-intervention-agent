@@ -285,13 +285,14 @@ def _safe_build_info() -> dict[str, str] | None:
     树吗」三个问题。
 
     实现策略：
-    1. ``resolve_build_info`` 是 lazy + module-level cache，第一次调
-       fork 3 个 ``git`` subprocess，后续只是 dict 浅拷贝——监控按
-       10 s 一次 K8s probe 拉这个端点，性能开销可忽略；
-    2. pip install / docker / pyinstaller 等没有 ``.git`` 的部署，
-       cache 里全是 ``"unknown"``，handler 仍然返回 dict 而不是
-       None——「unknown 不是失败」是 R63 的契约；只有 import 阶段
-       炸了（罕见）才返回 None；
+    1. ``resolve_build_info`` 是 lazy + module-level cache，源码检出里第
+       一次调 fork 3 个 ``git`` subprocess（安装副本一个都不 fork），后
+       续只是 dict 浅拷贝——监控按 10 s 一次 K8s probe 拉这个端点，性能
+       开销可忽略；
+    2. pip install / uvx / docker / pyinstaller 等不是本项目源码检出的
+       部署（包括装在别的 git 仓库目录里的副本，R1081），cache 里全是
+       ``"unknown"``，handler 仍然返回 dict 而不是 None——「unknown 不是
+       失败」是 R63 的契约；只有 import 阶段炸了（罕见）才返回 None；
     3. 任何错误一律 swallow（与 ``_safe_notification_summary`` /
        ``_safe_uptime_seconds`` / ``_safe_project_version`` 同款防
        御策略）。
@@ -2174,8 +2175,9 @@ class SystemRoutesMixin:
                   字段元信息，比 ``version`` 字符串精确——``v1.5.45`` 可能对应
                   过 100 个 commit，``git_commit`` 只对应一份代码。监控做 PR
                   rollout 时可借此立刻区分"新版本上线了吗 / 这个实例还在跑老
-                  commit 吗 / 是 dirty 工作树吗"三个问题；pip install / docker /
-                  pyinstaller 等没有 ``.git`` 的部署里字段值是 ``"unknown"``，
+                  commit 吗 / 是 dirty 工作树吗"三个问题；pip install / uvx /
+                  docker / pyinstaller 等不是本项目源码检出的部署里字段值是
+                  ``"unknown"``（安装目录恰好在别的 git 仓库里也一样，R1081），
                   探测整体失败为 ``null``。
 
                 * ``checks.notification.per_provider``（R142）：``bark`` /

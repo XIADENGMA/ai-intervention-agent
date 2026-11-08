@@ -16,6 +16,14 @@ time, and that path imports ``shared_types`` / Pydantic section models.
 a route, so keep the public ``web_ui.get_config`` patch surface but defer the
 heavy import until first use.
 
+### `_version_from_unparsable_pyproject(content: str) -> str | None`
+
+``tomllib`` 读不了的 ``pyproject.toml``：只在 ``[project]`` 表里按行找名字和版本（R1083）。
+
+名字不是本项目的、没有 ``[project]`` 表、或表里缺名字 / 版本都返回 ``None``。
+不看别的表：``[tool.ruff]`` 的 ``target-version``、``[tool.commitizen]`` 的
+``version`` 都不是本项目的版本号。
+
 ### `get_project_version() -> str`
 
 读取本包版本号，结果用 ``lru_cache`` 缓存。
@@ -34,6 +42,9 @@ BUG3 修复 — 历史实现把 ``pyproject.toml`` 拼成
        dist-info（罕见，但 ``python -m`` 直接跑源码会命中）的兜底。
        ``Path(__file__).parents[2]`` 才是仓库根（parent 是 module
        dir、parent.parent 是 src/、parent.parent.parent 是 repo root）。
+       只认本项目自己的文件（R1083）：``project.name`` 不是本项目的（比如
+       本包被收进别的项目的目录，旁边是那个项目的 ``pyproject.toml``）就当它
+       不存在，不去报别人的版本号。
     3. 返回 ``"unknown"`` — 上述两层全失败时的最终兜底，前端会自行
        隐藏版本号或显示为 ``vunknown``（仍可用，但代表上游真异常）。
 

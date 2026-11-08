@@ -3291,7 +3291,7 @@ class TestGetProjectVersionRegexFallback(unittest.TestCase):
 
         get_project_version.cache_clear()
 
-        fake_toml = 'version = "9.8.7"\n[project]\nversion = "1.2.3"'
+        fake_toml = 'version = "9.8.7"\n[project]\nname = "ai-intervention-agent"\nversion = "1.2.3"'
 
         with (
             patch(
@@ -3329,7 +3329,8 @@ class TestGetProjectVersionRegexFallback(unittest.TestCase):
 
             mock_open_fn.side_effect = fake_open
             result = get_project_version()
-            self.assertIn(result, ["9.8.7", "1.2.3", "unknown"])
+            # R1083: the regex reads the ``[project]`` table only, so a root-level ``version`` is not it.
+            self.assertEqual(result, "1.2.3")
 
         get_project_version.cache_clear()
 

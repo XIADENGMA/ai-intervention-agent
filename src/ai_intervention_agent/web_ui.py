@@ -39,7 +39,7 @@ from typing import Any, cast
 
 # /api/system/health reports the uptime of this process from ``process_meta``, whose
 # first import is the start time: so it is imported before Flask (a few hundred ms).
-from ai_intervention_agent import process_meta as _process_meta  # isort: skip  # noqa: F401
+from ai_intervention_agent import process_meta as _process_meta  # isort: skip
 
 from flask import (
     Flask,
@@ -147,6 +147,31 @@ def get_config() -> Any:
 
 GITHUB_URL = "https://github.com/XIADENGMA/ai-intervention-agent"
 
+_PROJECT_TABLE_RE = re.compile(
+    r"^\[[ \t]*project[ \t]*\][ \t]*(?:#[^\n]*)?$([\s\S]*?)(?=^\[|\Z)", re.MULTILINE
+)
+_PROJECT_NAME_RE = re.compile(r"""^name[ \t]*=[ \t]*["']([^"']+)["']""", re.MULTILINE)
+_PROJECT_VERSION_RE = re.compile(
+    r"""^version[ \t]*=[ \t]*["']([^"']+)["']""", re.MULTILINE
+)
+
+
+def _version_from_unparsable_pyproject(content: str) -> str | None:
+    """``tomllib`` 读不了的 ``pyproject.toml``：只在 ``[project]`` 表里按行找名字和版本（R1083）。
+
+    名字不是本项目的、没有 ``[project]`` 表、或表里缺名字 / 版本都返回 ``None``。
+    不看别的表：``[tool.ruff]`` 的 ``target-version``、``[tool.commitizen]`` 的
+    ``version`` 都不是本项目的版本号。
+    """
+    table = _PROJECT_TABLE_RE.search(content)
+    if table is None:
+        return None
+    name = _PROJECT_NAME_RE.search(table.group(1))
+    version = _PROJECT_VERSION_RE.search(table.group(1))
+    if name is None or version is None:
+        return None
+    return version.group(1) if _process_meta.is_this_project(name.group(1)) else None
+
 
 @lru_cache(maxsize=1)
 def get_project_version() -> str:
@@ -166,6 +191,9 @@ def get_project_version() -> str:
            dist-info（罕见，但 ``python -m`` 直接跑源码会命中）的兜底。
            ``Path(__file__).parents[2]`` 才是仓库根（parent 是 module
            dir、parent.parent 是 src/、parent.parent.parent 是 repo root）。
+           只认本项目自己的文件（R1083）：``project.name`` 不是本项目的（比如
+           本包被收进别的项目的目录，旁边是那个项目的 ``pyproject.toml``）就当它
+           不存在，不去报别人的版本号。
         3. 返回 ``"unknown"`` — 上述两层全失败时的最终兜底，前端会自行
            隐藏版本号或显示为 ``vunknown``（仍可用，但代表上游真异常）。
     """
@@ -191,18 +219,18 @@ def get_project_version() -> str:
                 with open(pyproject_path, "rb") as f:
                     data = tomllib.load(f)
                 project_data = data.get("project")
-                raw_version: Any = (
-                    project_data.get("version", "unknown")
-                    if isinstance(project_data, dict)
-                    else "unknown"
-                )
+                if not isinstance(project_data, dict) or not (
+                    _process_meta.is_this_project(project_data.get("name"))
+                ):
+                    return "unknown"
+                raw_version: Any = project_data.get("version", "unknown")
                 return raw_version if isinstance(raw_version, str) else str(raw_version)
             except Exception:
                 with open(pyproject_path, encoding="utf-8") as f:
                     content = f.read()
-                match = re.search(r'version\s*=\s*["\']([^"\']+)["\']', content)
-                if match:
-                    return match.group(1)
+                version_text = _version_from_unparsable_pyproject(content)
+                if version_text is not None:
+                    return version_text
     except Exception as e:
         logger.warning(f"读取 pyproject.toml 版本号失败：{e}", exc_info=True)
 

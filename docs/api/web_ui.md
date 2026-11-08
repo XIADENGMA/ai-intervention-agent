@@ -6,6 +6,8 @@
 
 ### `get_config() -> Any`
 
+### `_version_from_unparsable_pyproject(content: str) -> str | None`
+
 ### `get_project_version() -> str`
 
 ### `_read_inline_locale_json(locale_path_str: str) -> str | None`

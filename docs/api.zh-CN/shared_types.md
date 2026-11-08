@@ -2,7 +2,7 @@
 
 > 英文 signature-only 版本（仅函数 / 类签名速查）：[`docs/api/shared_types.md`](../api/shared_types.md)
 
-共享类型定义（Pydantic 配置段模型 + TypedDict 反馈结构）
+共享类型定义（Pydantic 配置段模型；反馈载荷 TypedDict 的定义在 feedback_types）
 
 ## 函数
 
@@ -35,14 +35,6 @@ TOML/JSON 安全浮点转换
 TOML/JSON 安全字符串转换（None → 默认由 Pydantic 处理）
 
 ## 类
-
-### `class FeedbackImage`
-
-单张图片的结构（Web UI / MCP 交互中使用）
-
-### `class FeedbackResult`
-
-Web UI 反馈结果结构（与 /api/feedback 返回一致）
 
 ### `class NotificationSectionConfig`
 

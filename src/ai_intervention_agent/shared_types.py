@@ -1,9 +1,13 @@
-"""共享类型定义（Pydantic 配置段模型 + TypedDict 反馈结构）"""
+"""共享类型定义（Pydantic 配置段模型；反馈载荷 TypedDict 的定义在 feedback_types）"""
 
-from typing import Annotated, Any, TypedDict
+from typing import Annotated, Any
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict
 
+# 反馈载荷类型的定义只在 feedback_types（仅依赖标准库，Web UI 请求路径因此不必导入 pydantic）；
+# 这里重新导出，供沿用旧导入路径的代码继续使用，不能在本模块再定义一份。
+from ai_intervention_agent.feedback_types import FeedbackImage as FeedbackImage
+from ai_intervention_agent.feedback_types import FeedbackResult as FeedbackResult
 from ai_intervention_agent.local_images import DEFAULT_IMAGE_DIRS, normalize_image_dirs
 from ai_intervention_agent.skill_catalog import DEFAULT_SKILL_DIRS, normalize_skill_dirs
 from ai_intervention_agent.web_ui_validators import (
@@ -100,25 +104,6 @@ SafeBool = Annotated[bool, BeforeValidator(_coerce_bool)]
 SafeInt = Annotated[int, BeforeValidator(_coerce_int)]
 SafeFloat = Annotated[float, BeforeValidator(_coerce_float)]
 SafeStr = Annotated[str, BeforeValidator(_coerce_str)]
-
-
-class FeedbackImage(TypedDict, total=False):
-    """单张图片的结构（Web UI / MCP 交互中使用）"""
-
-    data: str
-    filename: str
-    size: int
-    content_type: str
-    mimeType: str
-    mime_type: str
-
-
-class FeedbackResult(TypedDict):
-    """Web UI 反馈结果结构（与 /api/feedback 返回一致）"""
-
-    user_input: str
-    selected_options: list[str]
-    images: list[FeedbackImage]
 
 
 class NotificationSectionConfig(BaseModel):

@@ -2426,6 +2426,64 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   and every command that starts the extension by the titles the manifest gives them in that language, its 30 seconds
   are the ones in `webview.ts`, and nothing in the extension keeps state that windows share; 19 one-point mutants are
   all killed.
+- **The package metadata did not list Traditional Chinese.** `pyproject.toml` carries the `Natural Language ::`
+  classifiers that PyPI shows on the project page and lets people filter by. The Web UI has had three languages since
+  1.7.11 (`en`, `zh-CN`, `zh-TW`), and the classifiers named two: `Chinese (Simplified)` and `English`. `Natural
+  Language :: Chinese (Traditional)` is now listed, spelled as the `trove-classifiers` package lists it (PyPI refuses
+  an upload with a classifier that is not on its list). 7 new tests keep a table from each shipped locale to its
+  classifier and compare it with the metadata both ways (1 fails on the old tree); 8 one-point mutants of the metadata
+  and of the set of locales are all killed.
+- **The bug report form told reporters to read the version with a command that does not work for the install the
+  README leads with.** `.github/ISSUE_TEMPLATE/bug_report.yml` said to take the version from `pip show
+  ai-intervention-agent` (or from the extension's settings page). The README's quick start is `uvx
+  ai-intervention-agent`, which installs into no environment that `pip` can see, so there `pip show` answers
+  `Package(s) not found` (or gives the version of some other copy), and the form's list of install channels had no
+  entry for `uvx`. The CLI has a `--version` flag for exactly this: the form now names `ai-intervention-agent
+  --version` (and `uvx ai-intervention-agent --version`), and the list starts with `uvx`. 7 new tests parse the form
+  and run the parser of the CLI (3 fail on the old tree): the version field names both commands, each as a span of its
+  own, and not `pip show`; the CLI prints its name and version and exits 0; the first channel is the one the README
+  leads with; 9 one-point mutants of the form, the README and the CLI are all killed.
+- **The build info of the health page, the metrics and the server-info resource could be that of someone else's
+  repository.** `process_meta.resolve_build_info()` runs `git` with the package directory as its working directory,
+  and `git` finds a repository by walking up from there. An installation that sits inside another working tree
+  therefore answered for that tree: after `pip install` into a `.venv` in the root of a project that is under git
+  (`<project>/.venv/lib/python3.x/site-packages/ai_intervention_agent`), `/api/system/health` (`build`), the
+  `aiia_build_info` metric and the `aiia://server/info` resource reported that project's commit, branch and dirtiness
+  (a probe copy under a scratch project answered its commit, `main` and `yes`), where the documented answer for an
+  installation is `unknown`. That is wrong, it hands the name of a private branch to whatever can reach the Web UI,
+  and the first request ran three `git` processes (two seconds each at most) in a repository that has nothing to do
+  with the tool. `process_meta` now asks `git` only when it is the source of this project's own checkout:
+  `<root>/src/<package>` next to a `pyproject.toml` whose `project.name` is this project (compared the way pip does)
+  and a `.git` (a file in a linked worktree or a submodule); any other copy (in `site-packages`, a cache directory, an
+  application directory, vendored into another project, an archive without `.git`) reports `unknown` three times and
+  starts no `git`. 27 new tests build real git trees and load a copy of the module from each place (20 fail on the old
+  tree; the other 7 are controls: a checkout, a dirty checkout, a linked worktree, two spellings of the name, this
+  checkout, and the answer being found once); 17 one-point mutants are all killed.
+- **The API reference described the feedback payload twice.** `shared_types.py` (the Pydantic models of `config.toml`)
+  still carried a `FeedbackImage` and a `FeedbackResult` `TypedDict` that had been copied into the
+  standard-library-only `feedback_types.py` when the Web UI's hot paths were made light, and never removed. Nothing
+  imported the copies, yet the generated API page of `shared_types` presented them as the contract of `/api/feedback`,
+  next to the real pair on the `feedback_types` page. Two definitions of one payload drift apart without anyone
+  noticing, because the type checker only sees the pair a module imports. `shared_types` now re-exports the two names
+  from `feedback_types` (code that imported them from there keeps working and gets the same objects) and its API pages
+  no longer list them. 4 new tests pin the identity and that no module of the package, in a sub-package or not,
+  defines a class with either name except `feedback_types` (2 fail on the old tree; the other 2 check the scanner);
+  the direction of the import is pinned by the existing cold-start guard, and 11 one-point mutants, the reversed
+  direction among them, are all killed.
+- **A copy without installed metadata could announce the version of another project.** `web_ui.get_project_version()`
+  asks `importlib.metadata` first and, when a copy has no `dist-info` (it runs from source, or it is vendored into
+  another project's tree), reads `project.version` from the `pyproject.toml` two directories above the module without
+  asking whose file that is. A copy vendored as `<project>/vendor/ai_intervention_agent/` therefore gave the version
+  of `<project>` as its own, in the tooltip of the page footer, in `/api/health` and in `/api/system/health` (a probe
+  copy next to a project at `7.7.7` answered `7.7.7` in all three), where the honest answer is `unknown`. The regex
+  that reads a `pyproject.toml` that cannot be parsed was as careless: it took the first `version = "..."` anywhere in
+  the text, so the `target-version` of a `[tool.ruff]` table or the `version` of `[tool.commitizen]` could pass for
+  the version. Now only a file whose `[project]` names this project is believed (`process_meta.is_this_project`, which
+  compares the way pip does and is what the build info of R1081 uses too), and the regex reads whole lines of the
+  `[project]` table only. 42 new tests (30 fail on the old tree, 13 of them because the helper is missing; the rest
+  are controls: this project's file under three spellings, an inline table, a version that is a number, the installed
+  metadata coming first) and 22 one-point mutants are all killed; the existing regex-fallback test accepted `unknown`
+  as a success and now pins the version.
 
 ### Security
 

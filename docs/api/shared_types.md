@@ -20,10 +20,6 @@
 
 ## Classes
 
-### `class FeedbackImage`
-
-### `class FeedbackResult`
-
 ### `class NotificationSectionConfig`
 
 ### `class WebUISectionConfig`
