@@ -122,8 +122,8 @@ def _send_with_optional_gzip(
     所有响应都打 ``Vary: Accept-Encoding``。
 
     函数名仍带 ``gzip`` 是历史包袱（R20.14-D 时只有 gzip）；R21.4 改实现
-    增加 brotli 协商但不改函数名以免破坏既有调用。新代码可以直接用此函数，
-    它实质是 ``_send_with_optional_compressed``。
+    增加 brotli 协商但不改函数名以免破坏既有调用。新代码照常调用此函数，
+    它实际协商的是 br 和 gzip 两种压缩。
 
     R463: 热路径只解析一次 ``Accept-Encoding``。旧实现先调用
     ``_client_accepts_brotli()``，再在 br 不命中时调用
@@ -217,7 +217,7 @@ class StaticRoutesMixin:
             注意事项：
                 - **R112**：仅允许 ``.woff / .woff2 / .ttf / .otf / .eot /
                   .ttc`` 六种字体扩展名（与 ``/sounds/`` ``.mp3/.wav/.ogg``
-                  / ``/static/lottie/`` ``.json`` / ``/api/locales/``
+                  / ``/static/lottie/`` ``.json`` / ``/static/locales/``
                   ``.json`` 的白名单防御同构）。意图：
                   ``send_from_directory`` 仅防路径穿越，没有"只暴露字体"
                   的语义保证；如果将来 ``fonts/`` 目录被误放入 ``.txt``
@@ -253,7 +253,7 @@ class StaticRoutesMixin:
             注意事项：
                 - **R112**：仅允许 ``.png / .ico / .svg / .webmanifest /
                   .jpg / .jpeg / .gif`` 七种图像 + manifest 扩展名（与
-                  ``/sounds/`` ``/static/lottie/`` ``/api/locales/`` 同构
+                  ``/sounds/`` ``/static/lottie/`` ``/static/locales/`` 同构
                   的白名单防御）。意图：
                   ``send_from_directory`` 仅防路径穿越，没有"只暴露图标
                   / manifest"的语义保证；如果将来 ``icons/`` 目录被误放

@@ -342,12 +342,15 @@ def _classify_last_error(last_error: str | None) -> str | None:
     """R143：把 NotificationManager 写入的 ``last_error`` 字符串归一化成
     一个稳定的错误类。
 
-    输入约定（来自 ``NotificationManager._send_to_provider`` line 1117-1126）：
+    输入约定（``NotificationManager._send_single_notification`` 在一次发送失败
+    时写入，截断到 800 字符）：
 
     * Bark：``str(dict)``，含 ``status_code`` / ``detail`` 子键，如
-      ``"{'status_code': 401, 'detail': 'Bark API returned 401...'}"``
+      ``"{'status_code': 401, 'detail': 'Bark API returned 401...'}"``——只有
+      debug 或测试事件才会留下这份细节，平时 Bark 失败不写 last_error
     * provider not registered：固定字符串 ``"provider_not_registered"``
-    * 其他 provider 暂未写 last_error，None / "" 都会回 None
+    * provider 抛出异常：``"<异常类名>: <消息>"``，如 ``"TimeoutError: ..."``
+    * 其余失败（provider 只返回 False）不写 last_error，None / "" 都会回 None
 
     设计契约：
 
@@ -2039,8 +2042,10 @@ class SystemRoutesMixin:
 
         # NOTE(feat-remove-test): 设置页"活动面板"已下线（见 ``templates/web_ui.html``
         # 中说明注释 + ``tests/test_feat_remove_test_uis_removed.py``）。
-        # 此 endpoint 仍**保留**供性能基线脚本、dev 调试、监控 dashboards
-        # 程序化拉取 SSE 总线指标。删除前请先 grep ``/api/system/sse-stats``。
+        # 此 endpoint 仍**保留**：MCP 服务器的 ``aiia://server/info`` 资源（``sse_bus``
+        # 子块，见 ``server._fetch_sse_stats_cached``）、``scripts/smoke_test_r50.py``，
+        # 以及监控 / dev 调试都靠它程序化拉取 SSE 总线指标；本项目自己的页面、
+        # VS Code 面板和扩展不调用它（R1085）。删除前请先 grep ``/api/system/sse-stats``。
         @self.app.route("/api/system/sse-stats", methods=["GET"])
         @self.limiter.limit("60 per minute")
         def sse_stats() -> ResponseReturnValue:
@@ -2050,9 +2055,13 @@ class SystemRoutesMixin:
             tags:
               - System
             description: |
-                给运维 / VS Code 状态栏 / Web UI 状态面板提供 ``_SSEBus`` 的健康指标快照：
+                给运维脚本 / 监控系统提供 ``_SSEBus`` 的健康指标快照（MCP 服务器的
+                ``aiia://server/info`` 资源，``sse_bus`` 子块，取的就是本端点；本项目自己的
+                页面、VS Code 面板和扩展不调用它）：
                 ``emit_total`` / ``latest_event_id`` / ``gap_warnings_emitted`` /
-                ``backpressure_discards`` / ``subscriber_count`` / ``history_size``。
+                ``backpressure_discards`` / ``subscriber_count`` / ``history_size`` /
+                ``heartbeat_total`` / ``oversize_drops`` / ``emit_by_type`` /
+                ``latency_ms`` / ``schema_validate_mode`` / ``schema_violation_total``。
 
                 所有字段都是单调累计或瞬时值；caller 可以记两次快照算速率。
                 **任意来源** 的请求都允许查询——这是只读诊断元数据，不暴露任何
@@ -2083,6 +2092,24 @@ class SystemRoutesMixin:
                     history_size:
                       type: integer
                       description: 当前 history deque 长度（瞬时值，≤ _HISTORY_MAXLEN）
+                    heartbeat_total:
+                      type: integer
+                      description: 订阅者的生成器因等待超时而发出 heartbeat 帧的累计次数
+                    oversize_drops:
+                      type: integer
+                      description: 序列化后超过字节上限、被一条 oversize_drop 提示事件顶替的 emit 累计次数
+                    emit_by_type:
+                      type: object
+                      description: 事件类型 → emit 累计次数；类型超过 100 种时多出来的计入 __other__
+                      additionalProperties:
+                        type: integer
+                    schema_validate_mode:
+                      type: string
+                      enum: ["off", warn, strict]
+                      description: 环境变量 AIIA_SSE_SCHEMA_VALIDATE 在进程启动时读到的模式；非法取值回落为 off
+                    schema_violation_total:
+                      type: integer
+                      description: 校验开启（warn / strict）时，payload 不符合事件 schema 的 emit 累计次数
                     latency_ms:
                       type: object
                       description: |
@@ -2956,8 +2983,11 @@ class SystemRoutesMixin:
             )
 
         # NOTE(feat-remove-test): 设置页"活动面板"已下线（同上）。
-        # 此 endpoint 仍**保留**供 CI 调试、用户支持工单时手动 curl 查看
-        # 最近日志（``curl /api/system/recent-logs?limit=50``）。
+        # 此 endpoint 仍**保留**：MCP 服务器的 ``aiia://server/info`` 资源靠它取 Web UI
+        # 进程的日志（``recent_logs`` 子块，见 ``server._fetch_recent_logs_cached``），
+        # CI 调试、用户支持工单时也手动 curl 查看最近日志
+        # （``curl /api/system/recent-logs?limit=50``）；本项目自己的页面、VS Code 面板
+        # 和扩展不调用它（R1085）。
         @self.app.route("/api/system/recent-logs", methods=["GET"])
         @self.limiter.limit("30 per minute")
         def recent_logs() -> ResponseReturnValue:
@@ -2967,16 +2997,17 @@ class SystemRoutesMixin:
             tags:
               - System
             description: |
-                给运维 / 状态面板拉取最近的 WARNING/ERROR 日志摘要，**已脱敏**
+                给运维脚本 / 监控系统拉取最近的 WARNING/ERROR 日志摘要，**已脱敏**
                 （password / sk- key / ghp_ token 等被 ``LogSanitizer`` 替换为
                 ``***REDACTED***``）、单条 message 截断到 500 字符。
 
                 ``limit`` query 参数可选，默认 50，上限 200（即 ring buffer 容量）；
                 返回顺序按时间正序（旧 → 新）。
 
-                ``aiia://server/info`` 资源已经默认带了最新 20 条；本端点存在的
-                意义是：(1) 让 PWA / VS Code 状态面板可以独立拉日志而不依赖
-                MCP；(2) ``server_info`` 默认 20 条不够时可以拿更多。
+                ``aiia://server/info`` 资源的 ``recent_logs`` 子块，是 MCP 进程自己的日志
+                加上从本端点取到的 Web UI 进程最新 20 条；本端点存在的意义是：
+                (1) 不经过 MCP 也能直接看 Web UI 进程的日志（``curl``、监控脚本；本项目
+                自己的页面、VS Code 面板和扩展不调用它）；(2) 默认 20 条不够时可以拿更多。
 
                 **任意来源** 的请求都允许查询——payload 已脱敏，无敏感信息。
                 rate-limit 30/min 比 sse-stats 更紧（500 字节/条 × 200 条 ≈ 100KB
@@ -3084,6 +3115,9 @@ class SystemRoutesMixin:
                       items:
                         type: string
                       description: 允许打开的配置文件绝对路径列表 (R20 安全策略)
+                    primary_path:
+                      type: [string, "null"]
+                      description: allowed_paths 的第一项，即「打开配置文件」默认打开的那个；列表为空时为 null
               403:
                 description: 非 loopback + 未携带有效 API token
                 schema:

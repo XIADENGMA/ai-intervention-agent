@@ -18,7 +18,8 @@ quote 字符串（在 ``[data-theme='dark']`` / ``url('./icon.svg')`` /
 
 本脚本作为护栏（guardrail）：
 
-* 扫描 ``src/ai_intervention_agent/static/css/*.css``（排除 ``.min.css``）；
+* 扫描 ``DEFAULT_TARGETS``：项目自有的 ``main.css`` 和 ``tri-state-panel.css``
+  （``prism.css`` 是上游 vendor 代码，``.min.css`` 是派生产物，都不扫）；
 * 统计"裸露"的 single-quote 字符串 —— 跳过 ``url(...)`` 内部（合法地嵌套 SVG
   ``xmlns='http://...'`` 时引号需要交错）和 ``/* ... */`` 注释；
 * 当前 baseline ``0`` 处违规作为收敛后基线 —— 任何**新增**的"裸露"
@@ -29,8 +30,8 @@ quote 字符串（在 ``[data-theme='dark']`` / ``url('./icon.svg')`` /
 设计要点（与 ``check_brand_color_consistency.py`` 同模式）
 --------------------------------------------------------
 
-* 一条 baseline + 一个文件夹 + 一个正则 —— 与 R66 / R99 / R109 的家族
-  对齐，避免发明新约定让 maintainer 学习成本翻倍。
+* 一条 baseline + 一份固定的文件清单 + 一个正则 —— 与 R66 / R99 / R109 的
+  家族对齐，避免发明新约定让 maintainer 学习成本翻倍。
 * ``--quiet`` 让 hook 在 baseline 通过时不输出 —— pre-commit 友好。
 * 退出码：``0`` 通过 / ``1`` 新增违规 / ``2`` 参数 / I/O 错误。
 

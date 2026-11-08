@@ -8,7 +8,7 @@ R112 修复发现：
 * ``serve_sounds`` 路由：白名单 ``.mp3 / .wav / .ogg``（拒绝 ``.txt``
   ``.bak`` 等→ 404）
 * ``serve_lottie`` 路由：白名单 ``.json``（拒绝其他后缀→ 404）
-* ``serve_locale``（``/api/locales/``）路由：白名单 ``.json``
+* ``serve_locales``（``/static/locales/``）路由：白名单 ``.json``
 * ``serve_fonts`` / ``serve_icons`` 路由：**完全没白名单**——
   ``send_from_directory`` 仅防路径穿越，不防"任意文件类型对外暴露"
 

@@ -3,8 +3,8 @@
 覆盖三个新指标族 + 一个新 API：
 
 1. ``_SSEBus`` 三个累计计数器（``_emit_total`` / ``_gap_warnings_emitted`` /
-   ``_backpressure_discards``）+ ``stats_snapshot()`` 公开接口，让 web UI /
-   状态栏 / 监控面板能不订阅 SSE 流就拿到健康度指标。
+   ``_backpressure_discards``）+ ``stats_snapshot()`` 公开接口，让 MCP 服务器的
+   ``aiia://server/info`` 资源和监控脚本能不订阅 SSE 流就拿到健康度指标。
 2. ``server_feedback._FEEDBACK_COUNTERS`` 三个生命周期计数（``created_total`` /
    ``completed_total`` / ``failed_total``）+ ``get_feedback_counters()`` 公开接口；
    通过直接调 ``_bump_feedback_counter`` 验证（``interactive_feedback`` 整体
@@ -375,7 +375,7 @@ class TestSSEStatsRouteRegistered(unittest.TestCase):
         )
 
     def test_route_uses_get_method(self) -> None:
-        # 只读诊断接口必须是 GET，让 PWA / 状态栏可以普通 fetch
+        # 只读诊断接口必须是 GET，让 MCP 服务器、监控脚本和 curl 可以直接拉取
         self.assertRegex(
             self.source,
             r'"/api/system/sse-stats",\s*methods=\["GET"\]',

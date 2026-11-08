@@ -4,8 +4,12 @@
 # 参考：https://docs.github.com/repositories/releasing-projects-on-github/automatically-generated-release-notes
 #
 # 匹配规则：按下方 categories 顺序从上到下 first-match-wins，未命中的进入
-# "Other Changes"。label 与仓库现有 label 对齐；依赖类走 Dependabot 打出的
-# `dependencies` + 生态标签。
+# "Other changes"。分类靠 PR 上的标签匹配，标签得先存在才能打：`enhancement`、
+# `bug`、`documentation`、`dependencies` 仓库里有；`security`、`breaking-change`、
+# `ignore-for-release` 仓库里没有，仓库里也没有任何东西会创建它们——第一次要用
+# 之前先在 Settings → Labels 里建好，否则对应的分类永远是空的。
+# Dependabot 的 PR 按作者整个排除（见下面的 `exclude.authors`），不会进任何分类；
+# “Dependencies”只收别的作者打了 `dependencies` 标签的 PR。
 
 changelog:
   exclude:

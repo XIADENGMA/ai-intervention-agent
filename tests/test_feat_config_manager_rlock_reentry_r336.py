@@ -10,21 +10,26 @@ chain。R336 把同样的 "**锁定 why**" 方法学应用到 ``config_manager.p
 
 **reentry chain 证据**:
 
-1. ``ConfigManager.set()`` (line 1131) 内 ``with self._lock:`` (持锁)
-2. → line 1167 调用 ``self._save_config()``
-3. → line 997 调用 ``self._schedule_save()``
-4. → line 948 ``with self._lock:`` (**同一线程重入获取同一锁**)
+1. ``ConfigManager.set()`` 内 ``with self._lock:`` (持锁)
+2. → 调用 ``self._save_config()``
+3. → 调用 ``self._schedule_save()``
+4. → ``with self._lock:`` (**同一线程重入获取同一锁**)
 
-同理: ``set_section`` + 其他 mutate API 都走相同 chain。Lock 会
-self-deadlock, **RLock 是 hard requirement**。
+同理: ``update()`` 和 ``update_section()`` 也在 ``with self._lock:`` 里调用
+``self._save_config()``, 走相同 chain（network_security 的 ``set_`` / ``update_``
+方法是即时写入, 不经过这条链）。读也重入: ``set()`` / ``update()`` 持锁调
+``self.get()``, ``update_section()`` 持锁调 ``self.get_section()``, 它再调
+``self.get()``。Lock 会 self-deadlock, **RLock 是 hard requirement**。运行时
+证明（R1088）: 上面每一条路径上, 锁的嵌套深度都达到 2 以上, 见
+``tests/test_references_into_the_code_resolve_r1088.py``。
 
 R336 invariant (5 层)
 ---------------------
 
 1. **Layer 1 (Anchor)**: ``self._lock = threading.RLock()`` 必须存在 + 必
-   须有 ``R336 contract`` 关键字 + 必须显式提到 ``set_value`` /
+   须有 ``R336 contract`` 关键字 + 必须显式提到 ``set`` /
    ``_save_config`` / ``_schedule_save`` chain
-2. **Layer 2 (Reentry chain proof - 出口侧)**: ``set_value`` (或同类 mutate
+2. **Layer 2 (Reentry chain proof - 出口侧)**: ``set`` (或同类 mutate
    方法) 必须在 ``with self._lock:`` 块内调用 ``self._save_config()``
 3. **Layer 3 (Reentry chain proof - 入口侧)**: ``_schedule_save`` 必须用
    ``with self._lock:`` (这是 reentry 发生地)
@@ -83,7 +88,7 @@ class TestLayer1RationaleAnchor:
 
 
 class TestLayer2ReentryChainProofExitSide:
-    """Layer 2 (出口侧): ``set_value`` 必须在 ``with self._lock:`` 块内调
+    """Layer 2 (出口侧): ``set`` 必须在 ``with self._lock:`` 块内调
     用 ``self._save_config()`` (这是 reentry 触发地)。"""
 
     def test_set_calls_save_within_lock(self):
@@ -122,7 +127,7 @@ class TestLayer3ReentryChainProofEntrySide:
         assert "with self._lock:" in body, (
             "R336-L3: _schedule_save must use `with self._lock:` (this is "
             "the reentry site that makes RLock necessary). Same-thread "
-            "set_value→_save_config→_schedule_save chain re-acquires lock "
+            "set→_save_config→_schedule_save chain re-acquires lock "
             "here."
         )
 

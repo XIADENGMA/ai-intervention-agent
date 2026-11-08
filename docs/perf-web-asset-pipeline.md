@@ -2,6 +2,10 @@
 
 > 中文版：[`perf-web-asset-pipeline.zh-CN.md`](perf-web-asset-pipeline.zh-CN.md)
 
+> **Status (2026-11-08, R1089)**: the figures on this page (milliseconds, sizes, and the counts of
+> files, tags, lines and tests) were measured when each change landed (R21.x, v1.5.28). The code base
+> has grown since, so read them as the evidence for each decision, not as a description of the tree today.
+
 This document captures the design rationale, measurements, and trade-offs of
 the **R21.x performance optimization batch** (R21.1 → R21.4), which closes
 out the **browser-side network / cache layer** sitting between the
@@ -99,8 +103,8 @@ slow-LAN deployment the wins compound.
 
 - **URL byte-parity**: the preload `href` MUST be byte-identical to the
   corresponding `<script src>` (including `?v=` query) or the preload
-  cache misses. `tests/test_critical_preload_r21_1.py` (24 tests) enforces
-  this byte-for-byte;
+  cache misses. `tests/test_critical_preload_r21_1.py` enforces this
+  byte-for-byte;
 - **No `nonce` on preload links**: per HTML spec, `<link rel="preload">`
   doesn't execute scripts; it just kicks off network. Adding a `nonce`
   would be CSP-redundant and reads as the developer not understanding the
@@ -111,7 +115,7 @@ slow-LAN deployment the wins compound.
 
 #### Source
 
-Commit `4cc367a` · 24 tests in `tests/test_critical_preload_r21_1.py`.
+Commit `4cc367a` · tests in `tests/test_critical_preload_r21_1.py`.
 
 ### R21.2/R459 · Service Worker static asset stale-while-revalidate
 
@@ -257,12 +261,12 @@ What R21.2 deliberately does NOT do:
 Tests deliberately go through source-text invariants rather than jsdom
 integration testing because Service Workers are notoriously
 underspecified in jsdom: `Cache` / `self.clients` / `self.skipWaiting`
-are all stubs that don't catch realistic regressions. 26 tests in
+are all stubs that don't catch realistic regressions. The tests are in
 `tests/test_sw_static_cache_r21_2.py`.
 
 #### Source
 
-Commit `ba30a61` · 26 tests in `tests/test_sw_static_cache_r21_2.py`.
+Commit `ba30a61` · tests in `tests/test_sw_static_cache_r21_2.py`.
 
 ### R21.4 · Brotli precompression (br > gzip > identity)
 
@@ -350,7 +354,7 @@ What R21.4 deliberately does NOT do:
 
 #### Source
 
-Commit `c095185` · 43 tests in `tests/test_brotli_precompress_r21_4.py`.
+Commit `c095185` · tests in `tests/test_brotli_precompress_r21_4.py`.
 
 ## Layer 3 · VSCode plugin (R21.3 · DECLINED, with reasoning preserved)
 
@@ -425,7 +429,7 @@ To land R21.3 cleanly we would need:
 5. **Test rewrites**: 30+ tests in `tests/test_vscode_*.py` directly
    read `packages/vscode/webview-ui.js` as a string and grep for
    patterns. Bundling would reorder/rename symbols, breaking ~all
-   of them; we'd need `tests/test_vscode_bundle_*.py` from scratch.
+   of them; we'd need a new set of bundle-level tests from scratch.
 
 Estimated cost: **2-3 days of careful engineering + ~50 test rewrites**
 for **2-10 ms** of wall-time. ROI is firmly negative.

@@ -208,7 +208,7 @@
     "closeFailed": "Failed to stop the service, refreshing page…",
     "closeUIFailed": "Stop-service request failed, refreshing page…",
     "enableBarkFirst": "Please enable Bark notification first",
-    "configureBark": "Please enter the Push URL and Device Key first",
+    "configureBark": "Please enter the Device Key first",
     "sendingBark": "Sending Bark test notification…",
     "barkFailed": "Bark notification send failed",
     "barkTestFailed": "Bark test notification failed: {{reason}}",

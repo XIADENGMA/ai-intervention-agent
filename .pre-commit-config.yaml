@@ -52,12 +52,12 @@ repos:
 
   # R66：CSS 品牌色硬编码漂移检测器（local hook）。
   #
-  # 背景：``src/ai_intervention_agent/static/css/main.css`` 里历史遗留
+  # 背景：``src/ai_intervention_agent/static/css/main.css`` 里曾有
   # 34 处 ``rgba(0, 122, 255, X)``（iOS 系统蓝），与项目品牌色（dark
   # mode 紫 #a855f7 / light mode Anthropic Orange #d97757）不符。
   # R64/R65 先为 7 个高频组件加了 ``[data-theme='light']`` override，
-  # 但底层硬编码替换风险大、推迟到后续 PR 渐进重构。本 hook 防止
-  # 「PR 又新增更多 iOS 蓝硬编码」的倒退（参见
+  # R697 的 Claude 暖炭主题把 iOS 蓝家族整体换成了品牌色，基线现在是 0。
+  # 本 hook 防止「PR 又新增 iOS 蓝硬编码」的倒退（参见
   # scripts/check_brand_color_consistency.py 的 docstring）。
   #
   # R88：R76 把 ``static/`` 从仓库根挪进 ``src/ai_intervention_agent/``
@@ -171,7 +171,7 @@ repos:
   # R236 / Cycle 15 · F-cycle14-1 护栏：ty 静态类型检查。
   #
   # 背景：``ty`` (astral-sh, mypy-spirit type checker) 之前只在 CI 跑
-  # (``scripts/ci_gate.py`` 第 148 行)。v1.7.5 release (Cycle 13) 在
+  # (``scripts/ci_gate.py`` 里的 ``ty check`` 步骤)。v1.7.5 release (Cycle 13) 在
   # ``Release.yml`` 步骤 53 触发 ``ci_gate.py --ci`` 时被 ``ty`` 卡住——
   # ``tests/test_submit_btn_disabled_visible_invariant_r229.py`` 用了
   # ``self.assertIsNotNone(match)``, runtime 上完全正确, 但 ``ty`` (与
@@ -239,10 +239,12 @@ repos:
   # R242 / Cycle 16 · F-cycle15-9 护栏：``.min.js`` / ``.min.css``
   # 与源 ``.js`` / ``.css`` 内容漂移检测。
   #
-  # 背景：``_get_minified_file()`` (web_ui.py L1387-1429) **优先 serve**
+  # 背景：``WebFeedbackUI._get_minified_file()`` (web_ui.py) **优先 serve**
   # 同目录下的 ``.min.js`` / ``.min.css``（如果存在），意图是给本地开发
-  # / VSCode extension 提供 parse-time 优化。但该函数只判定 "minified
-  # 文件是否存在"，**不判定其新鲜度**：
+  # / VSCode extension 提供 parse-time 优化。R242 提交时该函数只判定
+  # "minified 文件是否存在"，**不判定其新鲜度**（R243 随后在运行时加了
+  # mtime 检查：``.min`` 比源文件旧就回落到源文件并告警一次，作为第二层；
+  # 这个 hook 在提交时就挡住，而且按内容比较、不看 mtime）：
   #
   #   - 开发者修改 ``app.js`` 之后, 如果不手动跑 ``minify_assets.py``,
   #     ``app.min.js`` 仍是修改前的旧内容
@@ -262,11 +264,12 @@ repos:
   # over ``.js``" 这条链路, 不知道还有第二条链路 "Flask 优先 ``.min.js``
   # over ``.js``" 也会复制同样的 footgun。R242 是 R226 的姊妹篇。
   #
-  # ``.gitignore`` L267-274 把 ``*.min.js`` / ``*.min.css`` 排除在
-  # tracked 文件之外, 所以 production fresh checkout 不存在 .min 文件
-  # → ``_get_minified_file()`` fallback 回 ``.js``, 不受此 bug 影响。
-  # **本 hook 主要保护开发者本地 dev loop**, 避免 "明明改了代码,
-  # 浏览器 reload 看不到效果, 然后浪费半小时 debug"。
+  # R242 当时 ``.gitignore`` 把 ``*.min.js`` / ``*.min.css`` 排除在 tracked
+  # 文件之外；自 v1.8.1 起它们入库跟踪（``.gitignore`` 里有说明理由的注释：
+  # ``ci_gate --ci`` 会检查 .min 与源文件一致），所以 fresh checkout 和发布
+  # 出去的 wheel 里都带着 .min 文件，Flask 就 serve 它们。这个 hook 因此既保护
+  # 开发者本地 dev loop ("明明改了代码, 浏览器 reload 看不到效果, 然后浪费半
+  # 小时 debug")，也保证提交进仓库、随包发布的 .min 与源文件一致。
   #
   # 性能：``minify_assets.py --check`` 用 ``content_drifts()`` 内容比较
   # (避开 mtime 不稳定), 约 40-60 ms (rjsmin / rcssmin 都是 pure-Python

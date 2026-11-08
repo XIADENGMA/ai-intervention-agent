@@ -118,17 +118,24 @@ class WebUIConfig(BaseModel):
     @field_validator("timeout")
     @classmethod
     def clamp_timeout(cls, v: int) -> int:
-        return clamp_value(v, cls.TIMEOUT_MIN, cls.TIMEOUT_MAX, "timeout")
+        # 警告里写配置文件里的键名（字段 ``timeout`` 读的是 http_request_timeout，R1086）
+        return clamp_value(
+            v, cls.TIMEOUT_MIN, cls.TIMEOUT_MAX, "web_ui.http_request_timeout"
+        )
 
     @field_validator("max_retries")
     @classmethod
     def clamp_max_retries(cls, v: int) -> int:
-        return clamp_value(v, cls.MAX_RETRIES_MIN, cls.MAX_RETRIES_MAX, "max_retries")
+        return clamp_value(
+            v, cls.MAX_RETRIES_MIN, cls.MAX_RETRIES_MAX, "web_ui.http_max_retries"
+        )
 
     @field_validator("retry_delay")
     @classmethod
     def clamp_retry_delay(cls, v: float) -> float:
-        return clamp_value(v, cls.RETRY_DELAY_MIN, cls.RETRY_DELAY_MAX, "retry_delay")
+        return clamp_value(
+            v, cls.RETRY_DELAY_MIN, cls.RETRY_DELAY_MAX, "web_ui.http_retry_delay"
+        )
 
 
 class FeedbackConfig(BaseModel):
@@ -142,8 +149,10 @@ class FeedbackConfig(BaseModel):
     @field_validator("timeout")
     @classmethod
     def clamp_timeout(cls, v: int) -> int:
+        # 配置文件里现行的键是 backend_max_wait / frontend_countdown（timeout /
+        # auto_resubmit_timeout 是旧名）；警告要写用户在文件里看得到的那个（R1086）
         return clamp_value(
-            v, FEEDBACK_TIMEOUT_MIN, FEEDBACK_TIMEOUT_MAX, "feedback.timeout"
+            v, FEEDBACK_TIMEOUT_MIN, FEEDBACK_TIMEOUT_MAX, "feedback.backend_max_wait"
         )
 
     @field_validator("auto_resubmit_timeout")
@@ -155,7 +164,7 @@ class FeedbackConfig(BaseModel):
             v,
             AUTO_RESUBMIT_TIMEOUT_MIN,
             AUTO_RESUBMIT_TIMEOUT_MAX,
-            "feedback.auto_resubmit_timeout",
+            "feedback.frontend_countdown",
         )
 
     @field_validator("resubmit_prompt")

@@ -63,6 +63,25 @@ class SettingsManager {
 
   }
 
+  // R1093: a blank Push URL or click-link template means the default, here and in the VS Code
+  // panel alike (the input shows the default URL as its placeholder, and the panel fills it in).
+  // The server keeps what it is given: with no URL it sends nothing, with no template it adds no
+  // link, so the page never hands it a blank one. Whitespace alone is blank: the server strips
+  // a URL, and a URL that is only spaces would be no URL at all.
+  _barkUrlOrDefault(value) {
+    return (
+      (typeof value === "string" ? value.trim() : "") ||
+      this.defaultSettings.barkUrl
+    );
+  }
+
+  _barkUrlTemplateOrDefault(value) {
+    return (
+      (typeof value === "string" ? value.trim() : "") ||
+      this.defaultSettings.barkUrlTemplate
+    );
+  }
+
   _setElementPropertyById(id, propertyName, value) {
     const element = document.getElementById(id);
     if (element) {
@@ -163,16 +182,16 @@ class SettingsManager {
               serverConfig.mobile_vibrate ?? this.defaultSettings.mobileVibrate,
             barkEnabled:
               serverConfig.bark_enabled ?? this.defaultSettings.barkEnabled,
-            barkUrl: serverConfig.bark_url ?? this.defaultSettings.barkUrl,
+            barkUrl: this._barkUrlOrDefault(serverConfig.bark_url),
             barkDeviceKey:
               serverConfig.bark_device_key ??
               this.defaultSettings.barkDeviceKey,
             barkIcon: serverConfig.bark_icon ?? this.defaultSettings.barkIcon,
             barkAction:
               serverConfig.bark_action ?? this.defaultSettings.barkAction,
-            barkUrlTemplate:
-              serverConfig.bark_url_template ??
-              this.defaultSettings.barkUrlTemplate,
+            barkUrlTemplate: this._barkUrlTemplateOrDefault(
+              serverConfig.bark_url_template,
+            ),
           };
           console.debug("Loaded settings from server");
           return settings;
@@ -189,7 +208,12 @@ class SettingsManager {
       const stored = localStorage.getItem(this.storageKey);
       if (stored) {
         const parsed = JSON.parse(stored);
-        return { ...this.defaultSettings, ...parsed };
+        const merged = { ...this.defaultSettings, ...parsed };
+        merged.barkUrl = this._barkUrlOrDefault(merged.barkUrl);
+        merged.barkUrlTemplate = this._barkUrlTemplateOrDefault(
+          merged.barkUrlTemplate,
+        );
+        return merged;
       }
     } catch (error) {
       console.warn("Load settings failed; using defaults:", error);
@@ -280,7 +304,13 @@ class SettingsManager {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(settingsSnapshot),
+        body: JSON.stringify({
+          ...settingsSnapshot,
+          barkUrl: this._barkUrlOrDefault(settingsSnapshot.barkUrl),
+          barkUrlTemplate: this._barkUrlTemplateOrDefault(
+            settingsSnapshot.barkUrlTemplate,
+          ),
+        }),
       });
 
       const result = await response.json();
@@ -1316,7 +1346,8 @@ class SettingsManager {
         return;
       }
 
-      if (!this.settings.barkUrl || !this.settings.barkDeviceKey) {
+      // R1093: only the Device Key has no default; a blank Push URL is the default one.
+      if (!this.settings.barkDeviceKey) {
         showStatus(t("status.configureBark"), "warning");
         return;
       }
@@ -1329,13 +1360,13 @@ class SettingsManager {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          bark_url: this.settings.barkUrl,
+          bark_url: this._barkUrlOrDefault(this.settings.barkUrl),
           bark_device_key: this.settings.barkDeviceKey,
           bark_icon: this.settings.barkIcon,
           bark_action: this.settings.barkAction,
-          bark_url_template:
-            this.settings.barkUrlTemplate ||
-            this.defaultSettings.barkUrlTemplate,
+          bark_url_template: this._barkUrlTemplateOrDefault(
+            this.settings.barkUrlTemplate,
+          ),
         }),
       });
 

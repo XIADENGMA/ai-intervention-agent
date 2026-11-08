@@ -8,15 +8,20 @@ cycle-35 通过 R330 把 ``web_ui.py`` 的 2 处 RLock 加入白名单, 但仅�
 单存在 + 附近有任意 # 注释"层级的 audit。R331 进一步**证明 reentry 必要
 性的具体来源**:
 
-1. ``_FEEDBACK_TIMEOUT_CALLBACK_LOCK`` (web_ui.py:284) — RLock 必需, 因为
-   存在**显式 reentry chain**:
-   - ``web_ui_config_sync.py:128`` `with _FEEDBACK_TIMEOUT_CALLBACK_LOCK:`
-   - 内部 line 137 调用 ``_sync_existing_tasks_timeout_from_config()``
-   - 后者 line 47 又 ``with _FEEDBACK_TIMEOUT_CALLBACK_LOCK:`` (同一线程
-     重入)
+1. ``_FEEDBACK_TIMEOUT_CALLBACK_LOCK`` (web_ui.py) — RLock 必需, 因为
+   存在**显式 reentry**:
+   - ``web_ui_config_sync._ensure_feedback_timeout_hot_reload_callback_registered``
+     先 ``with _FEEDBACK_TIMEOUT_CALLBACK_LOCK:`` 做双检注册
+   - 在这个 with 块里记录基准 (``_LAST_APPLIED_AUTO_RESUBMIT_TIMEOUT``) 时又
+     ``with _FEEDBACK_TIMEOUT_CALLBACK_LOCK:`` (同一线程重入, 嵌套深度 2)
    - Lock 会 self-deadlock, **RLock 是 hard requirement**
+   - R702 之前的重入链是注册 → ``_sync_existing_tasks_timeout_from_config()``
+     → 同一把锁; 注册路径不再调用那次同步之后, 上面这处嵌套成了唯一的重入来源
+     (R1088 在运行时记录嵌套深度来证明, 见
+     ``tests/test_references_into_the_code_resolve_r1088.py``)。回调
+     ``_sync_existing_tasks_timeout_from_config`` 本身只取一次锁, 不嵌套
 
-2. ``WebFeedbackUI._state_lock`` (web_ui.py:458) — RLock 是**防御性选
+2. ``WebFeedbackUI._state_lock`` (web_ui.py) — RLock 是**防御性选
    择**, 当前 codebase 内无实际 reentry chain, 但保留 RLock 防御未来扩展
    (callback 在持锁状态下回调访问同一状态)
 
@@ -95,8 +100,8 @@ class TestLayer1RationaleAnchor:
 
 
 class TestLayer2ReentryChainProof:
-    """Layer 2: ``_FEEDBACK_TIMEOUT_CALLBACK_LOCK`` 必须有 reentry chain
-    证据 (callback registration → callback execution → 重入同一锁)。"""
+    """Layer 2: ``_FEEDBACK_TIMEOUT_CALLBACK_LOCK`` 必须有 reentry 证据
+    (注册函数在持锁的 with 块里又取同一把锁; 运行时证明见 R1088)。"""
 
     def test_register_callback_holds_lock_when_recording_baseline(self):
         """``_ensure_feedback_timeout_hot_reload_callback_registered`` 在持
@@ -107,9 +112,9 @@ class TestLayer2ReentryChainProof:
         重启后第一个请求时把 API 显式传入的 per-task timeout 无差别覆盖
         为 config 值——幽灵提交根因）。注册时只在锁内记录基准；同步仅
         在 config 文件真正变更时由回调触发。原重入链
-        （register 持锁 → sync → 同一锁）随之消失，但 RLock 保留：
-        callback 本身仍 acquire 同一锁（见下一测试），且未来扩展可能
-        重新引入嵌套调用，RLock 防御成本为零。
+        （register 持锁 → sync → 同一锁）随之消失，但注册函数在持锁的
+        with 块里记录基准时又 ``with`` 了同一把锁，重入仍然存在，所以
+        RLock 仍是必需的（不是防御性的）。
         """
         text = _WEB_UI_CONFIG_SYNC_PY.read_text(encoding="utf-8")
         # 找 _ensure_feedback_timeout_hot_reload_callback_registered 函数体
@@ -138,8 +143,9 @@ class TestLayer2ReentryChainProof:
         )
 
     def test_callback_function_acquires_same_lock(self):
-        """``_sync_existing_tasks_timeout_from_config`` 必须也用
-        ``with _FEEDBACK_TIMEOUT_CALLBACK_LOCK:`` (这是 reentry 发生地)。"""
+        """``_sync_existing_tasks_timeout_from_config`` 也用
+        ``with _FEEDBACK_TIMEOUT_CALLBACK_LOCK:`` 比较并记录基准——取一次，
+        不嵌套（R702 之前注册路径调用它，那时它是 reentry 发生地）。"""
         text = _WEB_UI_CONFIG_SYNC_PY.read_text(encoding="utf-8")
         m = re.search(
             r"def\s+_sync_existing_tasks_timeout_from_config"
@@ -151,13 +157,14 @@ class TestLayer2ReentryChainProof:
         body = m.group("body")
         assert "_FEEDBACK_TIMEOUT_CALLBACK_LOCK" in body and "with" in body, (
             "R331-L2: _sync_existing_tasks_timeout_from_config must use "
-            "`with _FEEDBACK_TIMEOUT_CALLBACK_LOCK:` (this is the reentry "
-            "site that makes RLock necessary)"
+            "`with _FEEDBACK_TIMEOUT_CALLBACK_LOCK:` to compare and record "
+            "the baseline"
         )
 
     def test_reentry_chain_is_documented_in_source_comment(self):
         """``_FEEDBACK_TIMEOUT_CALLBACK_LOCK`` 的 rationale 必须显式提到
-        ``web_ui_config_sync.py`` 行号或函数名 (使 reentry chain 可追溯)。"""
+        ``web_ui_config_sync`` 里的函数名, 不写行号 (使 reentry 可追溯, 又不会
+        随编辑过期)。"""
         text = _WEB_UI_PY.read_text(encoding="utf-8")
         idx = text.find("_FEEDBACK_TIMEOUT_CALLBACK_LOCK = threading.RLock()")
         assert idx >= 0

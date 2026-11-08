@@ -1,6 +1,7 @@
 """R52-B：``GET /api/system/recent-logs`` 端点契约。
 
-让 PWA / VS Code 状态面板可以独立拉 R51-C ring buffer，不依赖 MCP。
+让运维脚本、监控和 ``curl`` 可以不经过 MCP 直接拉 Web UI 进程的 R51-C ring buffer
+（本项目自己的页面、VS Code 面板和扩展不调用它，见 R1085）。
 本测试用静态扫源码 + 单元行为两层覆盖：
 
   1. 路由 path / method / rate-limit / 调用 ``get_recent_logs`` 的契约
@@ -8,7 +9,7 @@
      副作用，单测不能依赖）。
   2. ``get_recent_logs(limit=...)`` 在 ``limit`` 边界条件下的行为
      —— 直接调函数验证。
-  3. 端点不应做 loopback 限制（与 ``sse-stats`` 一致，PWA / LAN 可用）。
+  3. 端点不应做 loopback 限制（与 ``sse-stats`` 一致，LAN 上的工具可用）。
 """
 
 from __future__ import annotations

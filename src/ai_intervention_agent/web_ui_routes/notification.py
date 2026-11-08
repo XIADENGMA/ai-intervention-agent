@@ -205,8 +205,9 @@ class NotificationRoutesMixin:
                       type: string
                       default: "https://api.day.app/push"
                       description: |
-                        Bark 服务器 endpoint, 默认 day.app 官方实例。自部署
-                        Bark Server 时填自己的 URL。
+                        Bark 服务器 endpoint。没给这个键时用 day.app 官方实例；给了空字符串
+                        就是没有地址，发不出去（500）。设置页和 VS Code 面板在输入框为空时
+                        替你发默认地址。自部署 Bark Server 时填自己的 URL。
                     bark_device_key:
                       type: string
                       description: Bark 设备密钥
@@ -219,8 +220,16 @@ class NotificationRoutesMixin:
                       type: string
                       default: "none"
                       description: |
-                        点击通知后的行为, none 为静默 (不跳转), 其他枚举值
-                        见 Bark 文档 (e.g., "url" 跳转链接)。
+                        点击通知后的行为：none（默认，不加任何点击行为）、url（打开
+                        bark_url_template 渲染出的地址）、copy（复制通知正文）、或一个以
+                        http:// 或 https:// 开头的完整地址（点击后打开它；回环地址会被忽略）。
+                        其他值同样被忽略。
+                    bark_url_template:
+                      type: string
+                      default: "{base_url}/?task_id={task_id}"
+                      description: |
+                        bark_action 为 url 时点击跳转的地址模板，支持 {task_id}、{event_id}、
+                        {base_url}。测试通知的链接会再加上 aiia_test=1，点开它不会碰真实任务。
             responses:
               200:
                 description: 测试通知发送成功
@@ -432,12 +441,21 @@ class NotificationRoutesMixin:
                   properties:
                     count:
                       type: integer
-                      description: 新任务数量
+                      description: |
+                        新任务数量。没给、不是数字或不大于 0 时取 taskIds 的个数；
+                        还是 0 就不推送（200，status 为 skipped）。
                     taskIds:
                       type: array
                       items:
                         type: string
-                      description: 新任务 ID 列表
+                      description: |
+                        新任务 ID 列表。只取前 50 个，每个最多 200 个字符，空项跳过；
+                        推送正文在只有 1 个新任务时带上它的 ID。
+                    task_ids:
+                      type: array
+                      items:
+                        type: string
+                      description: taskIds 的另一种写法，规则相同；两个键都给时只看 taskIds。
             responses:
               200:
                 description: 通知已触发或已跳过（优雅降级）
@@ -524,7 +542,7 @@ class NotificationRoutesMixin:
                     import logging
 
                     logging.getLogger(__name__).debug(
-                        "[R119] /api/notification/test-bark refresh_config_from_file "
+                        "[R119] /api/notify-new-tasks refresh_config_from_file "
                         f"失败 (将继续用 in-memory config): {type(e).__name__}: {e}"
                     )
 
@@ -580,6 +598,12 @@ class NotificationRoutesMixin:
         @self.app.route("/api/update-notification-config", methods=["POST"])
         def update_notification_config() -> ResponseReturnValue:
             """更新通知配置
+
+            请求体是 JSON 对象：里面有哪些键就改哪些键，其余不动。每个键有两种写法，页面用的
+            camelCase（``webEnabled``）和配置文件里的 snake_case（``web_enabled``），含义相同；
+            两种都给时用 camelCase 的那个。下面没列的键一概忽略，包括 ``debug``、
+            ``system_enabled``、``retry_count``、``retry_delay``、``bark_timeout``：它们只能在配置文件里改。
+            一个认得的键都没有时答 200，message 说明没有可更新的字段，什么也没改。
             ---
             tags:
               - Notification
@@ -601,11 +625,35 @@ class NotificationRoutesMixin:
                       description: |
                         浏览器 Web Notification 通道开关 (Notification API);
                         首次启用会触发浏览器权限请求。
+                    webIcon:
+                      type: string
+                      default: "default"
+                      description: Web 通知图标：default（内置图标）或自定义图标的 URL。
+                    webTimeout:
+                      type: integer
+                      minimum: 1
+                      maximum: 600000
+                      default: 5000
+                      description: |
+                        Web 通知停留的毫秒数。超出范围的值按边界收下（0 存成 1，
+                        999999999 存成 600000），不是数字的值保持原来的设置。
+                    autoRequestPermission:
+                      type: boolean
+                      default: true
+                      description: 打开页面时自动请求浏览器的通知权限。
                     soundEnabled:
                       type: boolean
                       description: |
                         声音提示开关; 与 webEnabled 独立, 仅 web channel 受
                         soundVolume 控制。
+                    soundFile:
+                      type: string
+                      default: "default"
+                      description: 页面用的提示音名称（如 default、deng）。
+                    soundMute:
+                      type: boolean
+                      default: false
+                      description: 静音；true 时不出声，音量设置保留。
                     soundVolume:
                       type: integer
                       minimum: 0
@@ -613,6 +661,15 @@ class NotificationRoutesMixin:
                       description: |
                         提示音音量 0-100, 0 = 静音 (等价 soundEnabled=false);
                         前端按线性映射到 HTMLAudioElement.volume (0.0-1.0)。
+                        超出范围的值按边界收下（150 存成 100），不是数字的值保持原来的设置。
+                    mobileOptimized:
+                      type: boolean
+                      default: true
+                      description: 移动端界面优化。
+                    mobileVibrate:
+                      type: boolean
+                      default: true
+                      description: 移动端通知时振动（浏览器要求先有用户手势）。
                     barkEnabled:
                       type: boolean
                       description: |
@@ -621,8 +678,11 @@ class NotificationRoutesMixin:
                     barkUrl:
                       type: string
                       description: |
-                        Bark 服务器 endpoint, 默认 https://api.day.app/push;
-                        自部署 Bark Server 时填自己的 URL。
+                        Bark 服务器 endpoint。接口收到什么就存什么：配置文件里的默认值是
+                        空字符串，空着就不发送。设置页和 VS Code 面板在这一项为空时显示
+                        https://api.day.app/push，并在保存时把它写进来；自部署 Bark Server
+                        时填自己的 URL。要以 http:// 或 https:// 开头，否则发送时被跳过；
+                        首尾空白会去掉。
                     barkDeviceKey:
                       type: string
                       description: |
@@ -635,9 +695,19 @@ class NotificationRoutesMixin:
                         Bark App 内置图标。
                     barkAction:
                       type: string
+                      default: "none"
                       description: |
-                        点击 Bark 通知后行为; none 为静默 (不跳转), 其他枚举
-                        值见 Bark 文档 (e.g., "url" 跳转链接)。
+                        点击 Bark 通知后的行为：none（默认，不加任何点击行为）、url（打开
+                        barkUrlTemplate 渲染出的地址）、copy（复制通知正文）、或一个以
+                        http:// 或 https:// 开头的完整地址（点击后打开它；回环地址会被忽略）。
+                        其他值同样被忽略。
+                    barkUrlTemplate:
+                      type: string
+                      default: "{base_url}/?task_id={task_id}"
+                      description: |
+                        barkAction 为 url 且事件没有自己的链接时，点击跳转的地址模板，
+                        支持 {task_id}、{event_id}、{base_url}。接口收到什么就存什么，空着
+                        就不加链接；设置页和 VS Code 面板在这一项为空时保存默认模板。
                     macosNativeEnabled:
                       type: boolean
                       description: |
@@ -993,7 +1063,80 @@ class NotificationRoutesMixin:
                       example: success
                     config:
                       type: object
-                      description: 完整通知配置项
+                      description: |
+                        配置文件 notification 段的全部配置项，键名是 snake_case（含义和默认值见
+                        docs/configuration.md 的 notification 一节）。POST /api/update-notification-config
+                        能改其中大部分，debug、system_enabled、retry_count、retry_delay、bark_timeout 只能改配置文件。
+                      properties:
+                        enabled:
+                          type: boolean
+                          description: 通知总开关
+                        debug:
+                          type: boolean
+                          description: 只管通知模块的日志详细程度，不影响其他日志
+                        web_enabled:
+                          type: boolean
+                          description: 浏览器通知
+                        auto_request_permission:
+                          type: boolean
+                          description: 打开页面时自动请求浏览器通知权限
+                        web_icon:
+                          type: string
+                          description: default 或自定义图标的 URL
+                        web_timeout:
+                          type: integer
+                          description: Web 通知停留的毫秒数，范围 [1, 600000]
+                        system_enabled:
+                          type: boolean
+                          description: 经 plyer 发桌面通知（macOS 还要 pyobjus）
+                        macos_native_enabled:
+                          type: boolean
+                          description: macOS 原生通知（主要给 VS Code / Cursor 扩展用）
+                        sound_enabled:
+                          type: boolean
+                          description: 声音提示
+                        sound_mute:
+                          type: boolean
+                          description: 静音
+                        sound_file:
+                          type: string
+                          description: 页面用的提示音名称（如 default、deng）
+                        sound_volume:
+                          type: integer
+                          description: 提示音音量，范围 [0, 100]
+                        mobile_optimized:
+                          type: boolean
+                          description: 移动端界面优化
+                        mobile_vibrate:
+                          type: boolean
+                          description: 移动端通知时振动
+                        bark_enabled:
+                          type: boolean
+                          description: Bark 推送
+                        bark_url:
+                          type: string
+                          description: Bark 服务器 endpoint，默认空字符串
+                        bark_device_key:
+                          type: string
+                          description: Bark 设备密钥，默认空字符串
+                        bark_icon:
+                          type: string
+                          description: Bark 通知图标 URL，默认空字符串
+                        bark_action:
+                          type: string
+                          description: none / url / copy，或一个 http(s):// 开头的完整地址
+                        bark_url_template:
+                          type: string
+                          description: bark_action 为 url 且事件没有自己的链接时用的地址模板
+                        retry_count:
+                          type: integer
+                          description: Bark 或系统通知失败后的重试次数（不含第一次），范围 [0, 10]
+                        retry_delay:
+                          type: integer
+                          description: 重试间隔秒数，范围 [0, 60]
+                        bark_timeout:
+                          type: integer
+                          description: Bark 请求超时秒数，范围 [1, 300]
               500:
                 description: 读取配置失败
                 schema:
@@ -1403,7 +1546,7 @@ class NotificationRoutesMixin:
         def system_notifications_test() -> ResponseReturnValue:
             """R141: 系统级通知 self-test endpoint（运维 / 监控用）。
 
-            ``/api/test-bark`` 是 **配置阶段** 的 Bark 验证（参数从 form 传入），
+            ``/api/test-bark`` 是 **配置阶段** 的 Bark 验证（参数在 JSON 请求体里），
             而本端点是 **运行阶段** 的 self-test：用既有 NotificationManager 配置
             触发一条测试通知到指定（或全部已启用的）provider，返回 ``event_id``
             + 已 dispatch 的 provider 列表，调用方结合 ``GET /api/system/health``

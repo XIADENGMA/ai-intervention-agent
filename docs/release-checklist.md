@@ -70,17 +70,20 @@ graph, so manually re-run if pre-commit didn't fire them:
 
 ## Version bump
 
-### B.1 Triplet sync (failure mode: v1.7.5 released with `pyproject.toml` ahead of `package.json`)
+### B.1 Version sync (failure mode: v1.7.5 released with `pyproject.toml` ahead of `package.json`)
 
-Four locations must update **together**:
+These files must update **together**:
 
 1. `pyproject.toml` — `[project]` section `version = "X.Y.Z"`
 2. `package.json` — `"version": "X.Y.Z"`
 3. `packages/vscode/package.json` — `"version": "X.Y.Z"`
-4. `package-lock.json` — `"version": "X.Y.Z"` in **2 places**:
+4. `package-lock.json` — `"version": "X.Y.Z"` in **3 places**:
    - top-level `"version"`
    - `"packages"."": { "version": "X.Y.Z" }`
    - `"packages"."packages/vscode": { "version": "X.Y.Z" }`
+5. `CITATION.cff` — `version: "X.Y.Z"` (and `date-released`, see below)
+6. `.github/ISSUE_TEMPLATE/bug_report.yml` — the example version in its
+   `placeholder: e.g. X.Y.Z` line
 
 Then:
 
@@ -89,11 +92,10 @@ Then:
 **Strongly prefer `scripts/bump_version.py X.Y.Z`** for
 atomic bump — the existing script (pre-dates this doc;
 shipped in v1.5.x) handles all of the above **plus**
-`uv.lock`, `.github/ISSUE_TEMPLATE/bug_report.yml`, and
-`CITATION.cff` (its `version` and its `date-released`: the date comes
-from the `## [X.Y.Z] - YYYY-MM-DD` heading you promoted in A.1, so
-promote first; without that heading the script leaves the date alone and
-warns on stderr). Run as:
+`uv.lock`, and it sets the `date-released` of `CITATION.cff` as well as
+its `version`: the date comes from the `## [X.Y.Z] - YYYY-MM-DD`
+heading you promoted in A.1, so promote first; without that heading the
+script leaves the date alone and warns on stderr. Run as:
 
 ```sh
 uv run python scripts/bump_version.py X.Y.Z --dry-run  # preview: same checks and warnings, writes nothing

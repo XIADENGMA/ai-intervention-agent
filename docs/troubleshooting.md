@@ -642,7 +642,7 @@ If it still reproduces, open an [issue][bug] with the crash timestamp, the `Jets
    npm run vscode:webview-bench -- --input /tmp/aiia-webview.ndjson
    ```
 
-4. If only long prompts are slow, time the request the panel makes for the active task (the server renders and caches the Markdown): `curl -s -o /dev/null -w '%{time_total}\n' http://localhost:8081/api/config`.
+4. If only long prompts are slow, time the request the panel makes for the active task (the server renders and caches the Markdown): `curl -s -o /dev/null -w '%{time_total}\n' http://localhost:8080/api/config`.
 
 If it still feels slow, open an [issue][bug] with the probe summary, the editor and its version, and whether the first open after startup or every re-show is slow.
 

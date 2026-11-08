@@ -14,7 +14,8 @@ feat-remove-test 把**前端 UI 与对应 JS / CSS / locale / route-bound js 版
 - ``POST /api/system/notifications/test``：CI 烟测脚本与外部健康检查仍调用；
 - ``GET /api/system/health``：监控面板（Prometheus exporter / k8s liveness 等）
   以及 R59/R60 server-info 路由内部用；
-- ``GET /api/system/sse-stats``：性能基线脚本 + dev 调试；
+- ``GET /api/system/sse-stats``：MCP 服务器的 ``aiia://server/info`` 资源、
+  ``scripts/smoke_test_r50.py`` + dev 调试；
 - ``GET /api/system/recent-logs``：CI 调试 + 用户支持工单时手动 curl。
 
 本测试覆盖

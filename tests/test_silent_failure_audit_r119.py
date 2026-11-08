@@ -43,7 +43,7 @@ from unittest.mock import MagicMock
 
 
 class TestNotificationTestBarkRefreshConfigR119(unittest.TestCase):
-    """守护 ``web_ui_routes/notification.py`` ``/api/notification/test-bark``
+    """守护 ``web_ui_routes/notification.py`` ``/api/test-bark``
     路径在 ``refresh_config_from_file()`` 失败时的 R119 debug 日志。
 
     设计思路：源码扫描 + 反向 marker 断言。直接驱动 Flask 端点会拉起整个

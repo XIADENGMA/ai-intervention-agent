@@ -64,7 +64,7 @@ The extension ships an internal AppleScript executor (`applescript-executor.ts`)
 - **stdin script delivery**: passes the script body via stdin (`osascript -`) instead of as command-line arguments, eliminating shell-quoting bugs.
 - **Hard timeout**: 8 s default (`APPLE_SCRIPT_TIMEOUT` thrown on overrun); kills the child via SIGTERM/SIGKILL.
 - **Output cap**: 1 MiB stdout/stderr buffer ceiling.
-- **Log redaction**: `sanitizeForLog()` collapses newlines and truncates to 160 chars before any debug log line is emitted.
+- **Log redaction**: `sanitizeForLog()` collapses newlines and truncates to 160 chars by default (240 for the `osascript` stdout preview) before any debug log line is emitted.
 - **No user-supplied scripts**: the only call sites compose the script from constants + `toAppleScriptStringLiteral()`-escaped values pulled from the notification payload.
 
 If you want to disable the AppleScript path entirely, toggle macOS native notifications off in the panel's **Settings** page (Notifications section) — the executor will not be invoked.

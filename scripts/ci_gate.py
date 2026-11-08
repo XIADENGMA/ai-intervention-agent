@@ -140,10 +140,6 @@ def _main_impl(argv: list[str]) -> int:
 
     _run(["uv", "run", "python", "scripts/check_i18n_locale_parity.py"])
 
-    #   - 跨端 ``aiia.*`` namespace 一致：Web UI ↔ VSCode 两侧的 ``aiia.*``
-
-    # 缺这一道时，单端补 ``aiia.*`` key、忘了同步另一端，CI 会沉默放过，
-
     _run(["uv", "run", "python", "scripts/check_locales.py"])
     _run(["uv", "run", "python", "scripts/check_i18n_html_coverage.py"])
     _run(["uv", "run", "python", "scripts/check_i18n_js_no_cjk.py", "--scope", "all"])

@@ -1,7 +1,7 @@
 <!--
-  中文模板。需要切换到此模板时，在 PR URL 末尾追加
-  `?template=PULL_REQUEST_TEMPLATE.zh-CN.md`，或直接在 GitHub 的 PR 创建页选择
-  "PULL_REQUEST_TEMPLATE.zh-CN.md"。
+  中文模板。GitHub 新建 PR 时自动填入的是 `PULL_REQUEST_TEMPLATE.md`（英文）；要用中文，把本文件的内容
+  复制到 PR 描述里。`?template=` 参数选不中本文件，它只读 `PULL_REQUEST_TEMPLATE/` 子目录里的文件
+  （https://docs.github.com/en/pull-requests/reference/using-query-parameters-to-create-a-pull-request）。
   English template: `PULL_REQUEST_TEMPLATE.md`.
 
   无关章节可直接删除；Dependabot 生成的依赖升级 PR 可整段删除本注释下方内容。

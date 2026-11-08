@@ -30,13 +30,15 @@ R109 把 hex 端的正则扩成 union（``#007aff|#0a84ff|#0056cc``），
 alpha 通道（``0.05/0.1/0.5/0.8``）合并到同一条 rgba baseline 的设计
 **同构**——同一品牌漂移家族用一条 baseline 锁住，保持简单。后续清理
 重构（把 ``#0a84ff`` 替换成 ``var(--brand-accent-dark)`` 等）会让
-hex 计数下降，脚本会 ``ℹ️`` 提示同步降 baseline。
+hex 计数下降，脚本会 ``ℹ️`` 提示同步降 baseline。之后 ``#0045a0``（暗色主题
+``.btn-primary:hover`` 用过的更深一档）也并进了同一个 union。
 
 本脚本作为 **护栏（guardrail）**：
-* 当前 baseline ``34 (rgba decimal) + 9 (hex 家族 = #007aff + #0a84ff +
-  #0056cc)`` 处硬编码作为「已知技术债」，允许保留；
+* 当前 baseline 是 ``0 (rgba decimal) + 0 (hex 家族 = #007aff + #0a84ff +
+  #0056cc + #0045a0)``：R697 的 Claude 暖炭主题把 iOS 蓝家族全部换成了品牌色，
+  上面历史里的 34 + 9 处「已知技术债」已经清零；
 * 任何**新增**的 ``rgba(0, 122, 255, X)`` 或 ``#007aff`` /
-  ``#0a84ff`` / ``#0056cc`` 直接 fail —— 强迫开发者使用品牌色 / CSS
+  ``#0a84ff`` / ``#0056cc`` / ``#0045a0`` 直接 fail —— 强迫开发者使用品牌色 / CSS
   变量；
 * 后续如果有人把硬编码逐步重构成 ``rgba(var(--brand-accent-rgb), X)``
   之类（baseline 减少），只 warn 提示更新对应 baseline 数字，不 fail。

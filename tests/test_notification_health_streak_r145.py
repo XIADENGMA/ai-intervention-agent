@@ -30,7 +30,7 @@ R145 在 ``stats.providers.{ptype}`` 里新增两个互斥的连续计数字段�
 3. **互斥语义** — 同一 provider，``success_streak`` 与 ``failure_streak``
    不能同时 > 0；至少一个是 0。
 
-4. **success_streak 累加** — NotificationManager._send_to_provider
+4. **success_streak 累加** — NotificationManager._send_single_notification
    连续 N 次 ``ok=True`` → ``success_streak == N``，``failure_streak == 0``。
 
 5. **failure_streak 累加** — 连续 M 次 ``ok=False`` → ``failure_streak
@@ -253,7 +253,7 @@ class TestStreakMutualExclusion(unittest.TestCase):
 
 class TestStreakIntegrationViaNotificationManager(unittest.TestCase):
     """端到端：通过真实的 NotificationManager.send_notification 路径，
-    验证 _send_to_provider 在 ok=True / ok=False / 异常路径上正确累加
+    验证 _send_single_notification 在 ok=True / ok=False / 异常路径上正确累加
     streak。"""
 
     def setUp(self):
@@ -395,7 +395,7 @@ class TestStreakIntegrationViaNotificationManager(unittest.TestCase):
 
 
 class TestStreakInRealNotificationManagerSendPath(unittest.TestCase):
-    """通过 NotificationManager._send_to_provider 真路径验证 streak。"""
+    """通过 NotificationManager._send_single_notification 真路径验证 streak。"""
 
     def setUp(self):
         # R319 (cycle-33 #A2): 用 NotificationManager._create_test_instance()

@@ -28,7 +28,7 @@ help:
 	@echo "  make install-hooks     install pre-commit + pre-push git hooks (R209 / F-release-2)"
 	@echo "  make lint              ruff format + check + ty type-check"
 	@echo "  make test              pytest only (no i18n / minify gates)"
-	@echo "  make ci                full CI Gate (ruff + ty + 8x i18n + minify + pytest + red-team)"
+	@echo "  make ci                full CI Gate (ruff, ty, i18n, brand colour, API docs, version, minify, pytest, red-team)"
 	@echo "  make coverage          full CI Gate + coverage XML / term-missing report"
 	@echo "  make docs              regenerate docs/api/ + docs/api.zh-CN/ from Python source"
 	@echo "  make docs-check        verify docs/api/ + docs/api.zh-CN/ are in sync (no writes)"

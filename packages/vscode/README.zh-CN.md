@@ -63,7 +63,7 @@ npm install
 - **stdin 传脚本**：脚本体通过 stdin 传给 `osascript -`，不作为命令行参数，杜绝 shell quoting 漏洞。
 - **硬超时**：默认 8 秒（超时抛 `APPLE_SCRIPT_TIMEOUT`），子进程通过 SIGTERM/SIGKILL 终止。
 - **输出上限**：stdout / stderr 各 1 MiB 缓冲。
-- **日志脱敏**：`sanitizeForLog()` 折行 + 截断至 160 字符后才允许进入 debug 日志。
+- **日志脱敏**：`sanitizeForLog()` 折行 + 默认截断至 160 字符（`osascript` 的 stdout 预览为 240 字符）后才允许进入 debug 日志。
 - **不接受用户脚本**：仅有的调用点用常量 + `toAppleScriptStringLiteral()` 转义后的通知字段拼装脚本。
 
 若想完全关闭这条路径，在面板 **设置** 页的通知部分关掉 macOS 原生通知，执行器就不会被触发。

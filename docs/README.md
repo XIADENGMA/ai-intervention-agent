@@ -13,7 +13,7 @@ Find your role below to jump straight to the page you need.
   — local desktop vs optional WSGI / reverse-proxy profiles, including
   SSE buffering requirements and the single-worker task-queue constraint.
 - [`troubleshooting.md`](troubleshooting.md) · [`troubleshooting.zh-CN.md`](troubleshooting.zh-CN.md)
-  — nine most common issues ("port in use", "VS Code panel blank",
+  — the most common issues ("port in use", "VS Code panel blank",
   "notifications silent", "mDNS broken", "Bark notification opens
   Bark instead of the PWA", etc.) with symptom → cause → fix.
 - [`mcp_tools.md`](mcp_tools.md) · [`mcp_tools.zh-CN.md`](mcp_tools.zh-CN.md)

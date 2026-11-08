@@ -70,7 +70,7 @@ body:
       placeholder: |
         - OS: macOS 15.3 / Windows 11 / Ubuntu 24.04
         - Python: 3.12.2
-        - VSCode: 1.96.4（若使用扩展）
+        - VSCode: 1.110.0（若使用扩展）
         - Node: 24.x（若影响 VSIX 构建）
     validations:
       required: true

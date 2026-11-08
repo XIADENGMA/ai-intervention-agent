@@ -107,7 +107,8 @@ _LOCK_WATCHDOG_TIMEOUT_S: float = 30.0
 
 _LOCK_WATCHDOG_SCAN_INTERVAL_S: float = 5.0
 """watchdog 扫描周期。``_LOCK_WATCHDOG_TIMEOUT_S / _LOCK_WATCHDOG_SCAN_INTERVAL_S
-≈ 6`` 意味着真出现 deadlock 时最快 5 s、最慢 35 s 就会有 dump 进入日志。"""
+≈ 6``：等待超过 30 s 之后的下一次扫描才会 dump，所以真出现 deadlock 时，
+最快 30 s、最慢 35 s 就会有 dump 进入日志。"""
 
 _pending_acquisitions: dict[int, dict[str, Any]] = {}
 """``rec_id -> {label, thread_id, start, dumped}``：当前正持有 / 等待

@@ -13,7 +13,7 @@
 5. ``static/css/main.css`` 实际"裸露"single-quote 数 == 脚本默认 baseline，
    保证 R174 commit 时刻的 baseline 数字与代码同步；
 6. ``.pre-commit-config.yaml`` 里 R174 hook 配置正确（entry 指向脚本、
-   files glob 只匹配 main.css）。
+   files glob 只匹配 main.css 和 tri-state-panel.css）。
 
 这是「护栏脚本本身的测试」，对应 R66 ``test_brand_color_consistency_r66.py``
 的同模式实现。

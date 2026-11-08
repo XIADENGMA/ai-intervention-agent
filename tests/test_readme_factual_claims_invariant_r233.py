@@ -4,7 +4,7 @@ Why this invariant
 ------------------
 
 Both ``README.md`` and ``README.zh-CN.md`` contain a positioning
-paragraph ("Where AIIA sits on the spectrum") with three factual
+paragraph ("Where AIIA sits on the spectrum") with four factual
 claims about repository scale:
 
 1. ``5,600+ tests`` — count of pytest-collected test items
@@ -12,6 +12,9 @@ claims about repository scale:
    "passed" in the pytest run output
 3. ``5-job release pipeline`` — count of ``jobs:`` keys in
    ``.github/workflows/release.yml``
+4. ``50+ audit cycles`` — the newest cycle that a code review in
+   ``docs/code-reviews/`` closes (R1090: this claim said "40" while
+   ``cr82`` had already closed cycle 52, and nothing compared the two)
 
 These numbers were correct at v1.7.6 (Cycle 14 R233). Without
 guardrails, they silently rot:
@@ -36,6 +39,9 @@ R233 lock:
 - **Exact-match check** for release-pipeline job count: this number
   is non-monotonic (jobs can be added OR consolidated), so exact
   equality is the right contract.
+- **Lower-bound + lag check** for the audit-cycle count (R1090): the
+  claim must not exceed the newest closed cycle and must not trail it
+  by more than ``MAX_LAG_CYCLES``.
 
 What we DON'T check
 -------------------
@@ -63,8 +69,11 @@ README_EN = REPO_ROOT / "README.md"
 README_ZH = REPO_ROOT / "README.zh-CN.md"
 RELEASE_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "release.yml"
 
+CODE_REVIEWS = REPO_ROOT / "docs" / "code-reviews"
+
 MAX_LAG_TESTS = 500
 MAX_LAG_SUBTESTS = 200
+MAX_LAG_CYCLES = 10
 
 
 def _read(path: Path) -> str:
@@ -110,6 +119,36 @@ def _extract_release_job_count_claim(readme: str) -> int:
         "R233: cannot find '<N>-job release pipeline' / '<N> 个 job' claim in README."
     )
     return int(match.group(1))
+
+
+def _extract_cycle_count_claim(readme: str) -> int:
+    # "50+ audit cycles" (EN) / "50+ cycles 持续审计" (zh-CN)
+    match = re.search(r"([0-9]+)\+?\s*(?:audit\s+)?cycles", readme)
+    assert match is not None, (
+        "R233: cannot find '<N>+ audit cycles' / '<N>+ cycles' claim in README; "
+        "if positioning paragraph was rewritten, update this regex."
+    )
+    return int(match.group(1))
+
+
+def _latest_closed_cycle() -> int:
+    """The newest cycle a code review closes, read from the review titles.
+
+    Titles look like ``# CR-82 · Cycle-52 收官 — …`` or ``# Code Review ·
+    CR-70 (cycle-40 收官)``; the oldest ones (``# Code Review #10 — … cycle``)
+    carry no cycle number and are skipped.
+    """
+    numbers = []
+    for review in sorted(CODE_REVIEWS.glob("cr*.md")):
+        lines = _read(review).splitlines()
+        found = re.search(r"[Cc]ycle[- #*]*([0-9]+)", lines[0]) if lines else None
+        if found is not None:
+            numbers.append(int(found.group(1)))
+    assert numbers, (
+        "R233: no 'Cycle-N' title found under docs/code-reviews/; if the review "
+        "titles changed shape, update _latest_closed_cycle()."
+    )
+    return max(numbers)
 
 
 def _count_release_workflow_jobs() -> int:
@@ -165,19 +204,25 @@ def _collect_pytest_test_count() -> int:
 def _estimate_subtest_run_count() -> int:
     """Estimate runtime subTest() execution count via static loop+subTest scan.
 
-    True count requires a full pytest run (~165s). For an invariant test
+    True count requires a full pytest run (~4 min). For an invariant test
     that runs on every CI gate, we approximate by:
     1. Counting ``with self.subTest(...)`` blocks (static call sites)
     2. Multiplying each by the heuristic loop-iteration factor
        ``HEURISTIC_LOOP_FACTOR`` based on observed empirical ratio
-       (89 call sites in v1.7.6 → 809 runtime executions = factor ~9.1).
+       (89 call sites in v1.7.6 → 809 runtime executions = factor ~9.1;
+       266 call sites in R1090 → 3,721 runtime executions, the
+       "N subtests passed" figure of the CI gate = factor ~14.0).
 
     The factor is wide because some subTest blocks live inside small
     loops (2-5 iter) and others inside large generated suites (50+ iter).
     For staleness lint a coarse estimate is enough — refresh threshold is
     ``MAX_LAG_SUBTESTS`` = 200 so the heuristic doesn't have to be tight.
+    It does have to be *calibrated*, though: left at 9 while the real ratio
+    grew to 14, it kept the README at "2,300+ subtests" for a suite that
+    ran 3,700. Recalibrate it (``runtime count / call sites``) whenever the
+    gate's "N subtests passed" line drifts away from the estimate.
     """
-    HEURISTIC_LOOP_FACTOR = 9
+    HEURISTIC_LOOP_FACTOR = 14
     tests_dir = REPO_ROOT / "tests"
     total = 0
     for entry in tests_dir.iterdir():
@@ -276,6 +321,52 @@ class TestSubtestCountClaimNotTooStale(unittest.TestCase):
         actual_est = _estimate_subtest_run_count()
         diff = abs(actual_est - claim)
         self.assertLessEqual(diff, MAX_LAG_SUBTESTS)
+
+
+class TestCycleCountClaim(unittest.TestCase):
+    def test_en_readme_claim_not_above_the_newest_closed_cycle(self) -> None:
+        claim = _extract_cycle_count_claim(_read(README_EN))
+        latest = _latest_closed_cycle()
+        self.assertLessEqual(
+            claim,
+            latest,
+            (
+                f"R233 invariant: README.md claims '{claim}+ audit cycles' but the "
+                f"newest code review under docs/code-reviews/ closes cycle {latest}."
+            ),
+        )
+
+    def test_zh_readme_claim_not_above_the_newest_closed_cycle(self) -> None:
+        claim = _extract_cycle_count_claim(_read(README_ZH))
+        self.assertLessEqual(claim, _latest_closed_cycle())
+
+    def test_en_readme_claim_within_lag_threshold(self) -> None:
+        claim = _extract_cycle_count_claim(_read(README_EN))
+        latest = _latest_closed_cycle()
+        self.assertLessEqual(
+            latest - claim,
+            MAX_LAG_CYCLES,
+            (
+                f"R233 invariant: README.md claims '{claim}+ audit cycles' while "
+                f"cycle {latest} is closed, more than MAX_LAG_CYCLES = "
+                f"{MAX_LAG_CYCLES} behind. Raise the floor to roughly "
+                f"'{(latest // 10) * 10}+' in both EN + zh-CN."
+            ),
+        )
+
+    def test_zh_readme_claim_within_lag_threshold(self) -> None:
+        claim = _extract_cycle_count_claim(_read(README_ZH))
+        self.assertLessEqual(_latest_closed_cycle() - claim, MAX_LAG_CYCLES)
+
+    def test_cycle_count_matches_across_locales(self) -> None:
+        self.assertEqual(
+            _extract_cycle_count_claim(_read(README_EN)),
+            _extract_cycle_count_claim(_read(README_ZH)),
+            (
+                "R233 invariant: EN and zh-CN README must claim the same "
+                "audit-cycle floor. Update both when refreshing."
+            ),
+        )
 
 
 class TestBilingualClaimParity(unittest.TestCase):

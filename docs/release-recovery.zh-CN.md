@@ -35,9 +35,9 @@ ovsx@0.10.9 publish ...`（R149 pin）。Open VSX 是本项目唯一发布
 
 ## 失败模式 1 —— Build job 失败（无 Publish 跑过）
 
-**现象**：GitHub Actions 显示 `Build (sdist + wheel)` 为 ✗，四个
-Publish job 都是 `-`（依赖失败被 skip）。哪里都没上传 artefact，
-GitHub Release 也没创建。
+**现象**：GitHub Actions 显示 `Build (sdist + wheel)` 为 ✗，它后面
+的三个 job（PyPI、Open VSX 和 GitHub Release）都是 `-`（依赖失败被
+skip）。哪里都没上传 artefact，GitHub Release 也没创建。
 
 **示例**：v1.6.3 attempt #1（commit `a5c12b0`）在 "Python CI Gate"
 失败，原因是 `test_housekeeping_r151` fossilisation（见 R180
@@ -289,7 +289,7 @@ Issue 跟踪器发条简报：
 
 ## Tag 推送前清单（R206 / Cycle 9 · F-release-1）
 
-> **本节存在的理由**：除了上面六种 `release.yml` 失败模式（都在
+> **本节存在的理由**：除了上面三种 `release.yml` 失败模式（都在
 > `git push v*.*.*` **之后** 触发），`main` 上的 `Tests` workflow
 > 在 tag-push 时也会跑——它失败会让 tag 停在 **CI 红的 commit**
 > 上，而 Publish job 一个都不跑。v1.7.2 正好踩中：初始 tag commit

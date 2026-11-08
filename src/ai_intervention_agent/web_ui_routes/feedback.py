@@ -141,6 +141,11 @@ class FeedbackRoutesMixin:
         @self.limiter.limit("60 per minute")
         def submit_feedback() -> ResponseReturnValue:
             """提交用户反馈（文本 / 选项 / 图片）
+
+            体有两种读法：请求里有文件或表单字段时按表单读（字段见下面的参数），否则体必须是
+            JSON 对象，键是 ``task_id``、``feedback_text``（``user_input`` 是旧名字，只在
+            ``feedback_text`` 没给或为 null 时用）、``selected_options``（字符串数组）和
+            ``images``（图片对象数组，原样交给任务，不做表单上传那样的校验和限额）。
             ---
             tags:
               - Feedback

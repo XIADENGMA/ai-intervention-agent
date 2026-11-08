@@ -27,9 +27,9 @@ This file routes questions to the right channel so they get the fastest, most us
 
 This is a maintainer-driven open-source project. Best-effort SLOs:
 
-- **Acknowledgement**: within 1–3 business days for issues, same day for security reports.
+- **Acknowledgement**: within 1–3 business days for issues; within 72 hours for security reports (the [security policy](SECURITY.md) has the full timeline).
 - **Resolution**: depends on severity, complexity, and reproducibility — please be patient and provide reproduction steps to speed things up.
-- **Pull requests**: tagged with `needs-review` once they pass CI; reviewed in FIFO order, security-tagged PRs jump the queue.
+- **Pull requests**: reviewed in the order they arrive once CI passes; a pull request that fixes a security problem goes first.
 
 If a thread has been silent for two weeks, feel free to bump it once with a comment.
 

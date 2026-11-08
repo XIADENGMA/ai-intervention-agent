@@ -3,9 +3,10 @@
 
 项目维护 5+ 个版本号来源, 历史上 v1.7.5 release 因为 ``pyproject.toml``
 版本号已 bump 但 ``package.json`` 未同步导致 release 失败 (详见
-``docs/release-checklist.md:71`` "B.1 Triplet sync (failure mode: v1.7.5
-released with pyproject.toml ahead of package.json)"). R341 / R322 等历史
-invariant 部分覆盖, 但缺少**单一 invariant 同时锁定所有 5+ 来源**。
+``docs/release-checklist.md`` 的 "B.1 Version sync (failure mode: v1.7.5
+released with pyproject.toml ahead of package.json)", 当时标题还叫
+"Triplet sync"). R341 / R322 等历史 invariant 部分覆盖, 但缺少**单一
+invariant 同时锁定所有 5+ 来源**。
 
 R416 是 **完整版本来源 quintet sync invariant**, 一次性锁住:
 
@@ -13,7 +14,9 @@ R416 是 **完整版本来源 quintet sync invariant**, 一次性锁住:
 2. ``CITATION.cff`` ``version: "X.Y.Z"``
 3. ``package.json`` ``"version": "X.Y.Z"`` (npm root)
 4. ``packages/vscode/package.json`` ``"version": "X.Y.Z"`` (VS Code 插件子包)
-5. ``package-lock.json`` 两处 (root metadata + packages."" self-reference)
+5. ``package-lock.json`` 三处 (root metadata + packages."" self-reference +
+   packages."packages/vscode" 工作区条目, 与 ``scripts/bump_version.py`` 写入、
+   ``--check`` 比对的三个字段一致)
 
 可选第 6 源 ``uv.lock`` (含 ai-intervention-agent 自包 version), 但
 ``uv.lock`` 是 generated artifact 由 ``uv`` 工具自动维护, 不要求与其他源
@@ -34,16 +37,16 @@ R416 invariant (4 层)
 
 历史 release-checklist 称之为 "triplet" (pyproject.toml + CITATION.cff +
 package.json), 但实际项目演化新增了 ``packages/vscode/package.json`` (cycle-30+
-VS Code 插件子包) 和 ``package-lock.json`` 两处, 所以现状是 quintet (5 源)
-或 sextet (6 源, 若计入 package-lock.json 的两处). R416 称之为 quintet 是
-基于 "version 字段名" 计数:
+VS Code 插件子包) 和 ``package-lock.json`` 三处, 所以现状是 quintet (5 个
+文件). R416 称之为 quintet 是基于 "文件" 计数:
 - pyproject.toml (1)
 - CITATION.cff (1)
 - package.json (1)
 - packages/vscode/package.json (1)
-- package-lock.json (1, 但实际有 2 处 — root + packages."")
+- package-lock.json (1, 但实际有 3 处 — root + packages."" +
+  packages."packages/vscode")
 
-5 个文件, 6 个 version 字段。
+5 个文件, 7 个 version 字段。
 
 R416 vs R341
 ------------
@@ -107,14 +110,20 @@ def _extract_package_json_version(path: Path) -> str:
 
 
 def _extract_package_lock_versions() -> dict[str, str]:
-    """package-lock.json 有 2 处 version: 顶层 + packages."" self-reference。"""
+    """package-lock.json 有 3 处 version: 顶层 + packages."" self-reference +
+    packages."packages/vscode" 工作区条目 (``scripts/bump_version.py`` 同样写入并
+    ``--check`` 这三处)。"""
     data = json.loads(PACKAGE_LOCK_JSON.read_text(encoding="utf-8"))
     out: dict[str, str] = {}
     if isinstance(data.get("version"), str):
         out["root"] = data["version"]
-    packages_self = data.get("packages", {}).get("", {})
+    packages = data.get("packages", {})
+    packages_self = packages.get("", {})
     if isinstance(packages_self.get("version"), str):
         out["packages-self"] = packages_self["version"]
+    packages_vscode = packages.get("packages/vscode", {})
+    if isinstance(packages_vscode.get("version"), str):
+        out["packages-vscode"] = packages_vscode["version"]
     return out
 
 
@@ -156,6 +165,21 @@ class TestLayer1AnchorFilesExist:
         assert len(versions) >= 5, (
             f"R416-L1: only {len(versions)} version source(s) found, "
             f"expected >= 5. Sources: {sorted(versions.keys())}"
+        )
+
+    def test_package_lock_carries_all_three_fields(self):
+        """The lock holds the project's version three times (top level, the root
+        package, the ``packages/vscode`` workspace); ``scripts/bump_version.py``
+        writes and checks all three, so this invariant compares all three too."""
+        labels = set(_collect_all_versions())
+        expected = {
+            "package-lock.json[root]",
+            "package-lock.json[packages-self]",
+            "package-lock.json[packages-vscode]",
+        }
+        assert expected <= labels, (
+            f"R416-L1: package-lock.json fields missing from the comparison: "
+            f"{sorted(expected - labels)}"
         )
 
 

@@ -287,9 +287,9 @@ subprocess cold-start fast (saves ~75 ms by skipping <code>flasgger</code> impor
 <p>To enable the Swagger UI, set the environment variable
 <code>AI_AGENT_ENABLE_SWAGGER=1</code> (or <code>true</code> / <code>yes</code> / <code>on</code>)
 when launching <code>web_ui.py</code> and reload this page.</p>
-<p>The Web UI's REST API itself is fully functional — only the human-friendly documentation
-viewer is gated. See the <a href="{github_url}#api-docs">project README</a> for the
-complete API reference.</p>
+<p>The Web UI's REST API itself is fully functional — only the interactive documentation
+viewer is gated. The <a href="{github_url}/blob/main/docs/api/index.md">API docs</a> in the
+repository describe the Python modules and the request flow.</p>
 </body></html>
 """
 
@@ -337,11 +337,14 @@ _LAST_APPLIED_AUTO_RESUBMIT_TIMEOUT: int | None = None
 _CURRENT_WEB_UI_INSTANCE: Any | None = None
 _NETWORK_SECURITY_CALLBACK_REGISTERED: bool = False
 _NETWORK_SECURITY_CALLBACK_LOCK = threading.Lock()
-# RLock rationale (R331 contract): _ensure_feedback_timeout_hot_reload_
-# callback_registered 在持有此锁的 with 块内直接调用 _sync_existing_tasks_
-# timeout_from_config (web_ui_config_sync.py:128 → :137), 而后者**也会**
-# `with _FEEDBACK_TIMEOUT_CALLBACK_LOCK:` (line 47), 即同一线程在持锁状态
-# 下重入获取同一锁。Lock 会 self-deadlock, 必须 RLock。
+# RLock rationale (R331 contract): web_ui_config_sync 里的 _ensure_feedback_
+# timeout_hot_reload_callback_registered 先 `with _FEEDBACK_TIMEOUT_CALLBACK_
+# LOCK:` 做双检注册，在这个 with 块里记录基准 (_LAST_APPLIED_AUTO_RESUBMIT_
+# TIMEOUT) 时又 `with` 了同一把锁，即同一线程在持锁状态下重入获取同一锁
+# (reentry)。Lock 会 self-deadlock, 必须 RLock。R702 之前的重入链是注册 →
+# _sync_existing_tasks_timeout_from_config → 同一把锁；注册路径不再调用那次
+# 同步之后，上面这处嵌套就是唯一的重入来源（tests/test_references_into_the_
+# code_resolve_r1088.py 在运行时记录嵌套深度来证明它）。
 _FEEDBACK_TIMEOUT_CALLBACK_LOCK = threading.RLock()
 
 
@@ -720,8 +723,9 @@ class WebFeedbackUI(
 
         why：访问 ``/apidocs/`` 拿到 404 时，开发者的第一反应是「我哪里配错
         了」，会去翻 README / 提 issue。返回一个 200 + 内嵌 HTML 的提示页
-        让"为什么文档没了"在第一时间被解释清楚，并指向 GitHub README 的
-        启用方式 —— 符合 OWASP "fail informatively, not silently" 准则。
+        让"为什么文档没了"在第一时间被解释清楚，页面里写明启用方式（环境变量）
+        和仓库里 API 文档的位置 —— 符合 OWASP "fail informatively, not
+        silently" 准则。
 
         页面纯 inline（< 2 KB，无 JS / 无外链 CSS），所以即使下游 CSP 把
         ``script-src`` / ``style-src`` 锁得很紧也能正常显示；模板里的
@@ -995,6 +999,50 @@ class WebFeedbackUI(
                       type: boolean
                     initial_empty:
                       type: boolean
+                    language:
+                      type: string
+                      enum: [auto, en, zh-CN, zh-TW]
+                      description: web_ui.language 的当前值
+                    persistent:
+                      type: boolean
+                      description: 恒为 true（保留字段，页面只把它写进调试日志）
+                    remaining_time:
+                      type: number
+                      description: 倒计时剩余秒数；有内容可显示时才出现，单任务模式下等于 auto_resubmit_timeout
+                    server_time:
+                      type: number
+                      description: 服务器当前时间（Unix timestamp 秒，客户端用来校准 remaining_time）；仅在显示任务队列里的任务时出现
+                    deadline:
+                      type: number
+                      description: 截止时间（Unix timestamp 秒，created_at + auto_resubmit_timeout）；仅在显示任务队列里的任务时出现
+                    feedback_placeholder:
+                      type: string
+                      nullable: true
+                      description: interactive_feedback 的同名参数，没传为 null；仅在显示任务队列里的任务时出现
+                    header_label:
+                      type: string
+                      nullable: true
+                      description: interactive_feedback 的同名参数，没传为 null；仅在显示任务队列里的任务时出现
+                    loop_id:
+                      type: string
+                      nullable: true
+                      description: interactive_feedback 的同名参数，没传为 null；仅在显示任务队列里的任务时出现
+                    loop_objective:
+                      type: string
+                      nullable: true
+                      description: interactive_feedback 的同名参数，没传为 null；仅在显示任务队列里的任务时出现
+                    loop_phase:
+                      type: string
+                      nullable: true
+                      description: interactive_feedback 的同名参数，没传为 null；仅在显示任务队列里的任务时出现
+                    success_criteria:
+                      type: string
+                      nullable: true
+                      description: interactive_feedback 的同名参数，没传为 null；仅在显示任务队列里的任务时出现
+                    iteration_label:
+                      type: string
+                      nullable: true
+                      description: interactive_feedback 的同名参数，没传为 null；仅在显示任务队列里的任务时出现
               500:
                 description: 服务器内部错误
             """
@@ -1249,8 +1297,8 @@ class WebFeedbackUI(
             - 依据 `protocol_version` 决定是否需要兼容模式或提示升级
             - 依据 `features` 决定是否启用某个 UI 入口
 
-            `server_version` 来自 pyproject.toml；`build_id` 若可得则为 git short SHA。
-            详见 `protocol.py`。
+            `server_version` 来自 pyproject.toml；`build_id` 是环境变量 `AIIA_BUILD_ID`
+            的值，没设置时为空字符串。详见 `protocol.py`。
             ---
             tags:
               - System
@@ -1269,6 +1317,7 @@ class WebFeedbackUI(
                     build_id:
                       type: string
                       example: ""
+                      description: 环境变量 AIIA_BUILD_ID 的值；没设置时为空字符串
                     features:
                       type: object
             """

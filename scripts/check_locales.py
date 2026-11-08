@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Locale 文件一致性校验：确保 en.json 和 zh-CN.json 的 key 完全对齐。
+"""Locale 文件一致性校验：Web UI 和 VS Code 两处的 en.json / zh-CN.json、VS Code
+清单文案（``package.nls.json`` 与 zh-cn / zh-tw 两份翻译）的 key 完全对齐，
+跨端 ``aiia.*`` namespace 一致。
 
-可集成到 CI Gate，也可单独运行：
+``check_i18n_locale_parity.py`` 不看清单文案，也不比跨端的 ``aiia.*``，这里补上；
+``ci_gate.py`` 两个都跑。也可单独运行：
     uv run python scripts/check_locales.py
 
 退出码
@@ -149,8 +152,6 @@ def main() -> int:
     web_locales_dir = root / "src" / "ai_intervention_agent" / "static" / "locales"
     vscode_locales_dir = root / "packages" / "vscode" / "locales"
     vscode_dir = root / "packages" / "vscode"
-
-    #   - ``check_cross_platform_aiia_parity`` 内部同款 silent ``continue``。
 
     required_paths = [
         (web_locales_dir / "en.json", "Web UI 源 locale"),

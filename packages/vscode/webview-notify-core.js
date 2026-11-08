@@ -79,11 +79,12 @@
       mobileOptimized: c.mobile_optimized !== false,
       mobileVibrate: c.mobile_vibrate !== false,
       barkEnabled: !!c.bark_enabled,
-      barkUrl: c.bark_url || 'https://api.day.app/push',
+      // R1093: blank, or only whitespace, is the default (see collectSettingsForm).
+      barkUrl: String(c.bark_url || '').trim() || 'https://api.day.app/push',
       barkDeviceKey: c.bark_device_key || '',
       barkIcon: c.bark_icon || '',
       barkAction: c.bark_action || 'none',
-      barkUrlTemplate: c.bark_url_template || '{base_url}/?task_id={task_id}'
+      barkUrlTemplate: String(c.bark_url_template || '').trim() || '{base_url}/?task_id={task_id}'
     }
   }
 

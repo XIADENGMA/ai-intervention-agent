@@ -234,6 +234,15 @@ transient internal error.
   **omit-when-off** — use `absent(aiia_sse_schema_violation_total)` to
   distinguish "monitoring off" from "monitoring on with 0 violations").
   Multi-field violation on one emit counts as 1 (no noise inflation).
+- `AI_AGENT_ENABLE_SWAGGER` — opt-in switch for the interactive API docs. `1`, `true`, `yes` and `on`
+  (case-insensitive, surrounding spaces ignored) turn it on; anything else, or unset, leaves it off.
+  On, the Web UI serves the Swagger UI at `/apidocs/` and the OpenAPI document at `/apispec_1.json`.
+  Off (the default), it does not import `flasgger` (about 75 ms less start-up, R23.3) and `/apidocs/`
+  answers with a short page that says how to switch it on and links to the [API docs](api/index.md).
+  Read **once, when the Web UI process starts**. That process inherits the environment of the MCP
+  server that starts it, so set the variable in the `env` of the MCP server entry and restart.
+- `AIIA_BUILD_ID` — free text (a commit hash, a CI build number) that the Web UI returns as `build_id`
+  in `GET /api/capabilities`; empty when unset. Nothing else reads it.
 
 ### Auto-migration
 
@@ -343,6 +352,8 @@ Controls web/sound/system/Bark notifications.
 | `bark_timeout`            | number  | `10`                              | Seconds, range `[1, 300]`                                                                                        |
 
 The Bark request goes straight to `bark_url`. It does not read `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` or the operating system's proxy settings, and there is no proxy option; see [Troubleshooting §4](troubleshooting.md#4-no-notifications-arrive-web--sound--system--bark) for a network that reaches the Internet only through a proxy.
+
+An empty `bark_url` means Bark is not set up: nothing is sent. The Web UI settings page and the VS Code panel show `https://api.day.app/push` in that case and save it with the next change, and an empty `bark_url_template` (no link is added to the notification) is saved by both as the default template; a client that edits `config.toml` or calls the REST API directly gets exactly what it writes.
 
 ### `web_ui`
 
@@ -489,7 +500,7 @@ app-like experience:
 1. Open the built-in **Shortcuts** app on your iPhone.
 2. Tap **+** to create a new shortcut and name it `ai intervention agent`.
 3. Add the first action: search for **URL** and enter your Web UI address
-   (e.g. `http://ai.local:8081`).
+   (e.g. `http://ai.local:8080`).
 4. Add the second action: search for **Show Web Page** (older iOS versions
    call it "Show Web View"); it automatically consumes the URL from step 3.
 

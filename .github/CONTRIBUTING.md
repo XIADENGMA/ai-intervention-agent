@@ -173,13 +173,15 @@ The project has these i18n wrapper functions; all
 
 | Wrapper | Where defined | Used for |
 |---------|---------------|----------|
-| `_t` / `t` | `static/js/i18n.js` | universal Web UI t() |
-| `_tl` | `static/js/i18n.js` | t() + locale interpolation |
+| `t` | `static/js/app.js`, `packages/vscode/webview-ui.js`, `packages/vscode/webview-settings-ui.js` | the page's and the panel's own t(), a thin wrapper over `AIIA_I18N.t` |
+| `_t` | `static/js/multi_task.js`, `static/js/feedback_char_counter.js`, `static/js/slash-commands.js`, `packages/vscode/slash-commands.js` | the private t() of those files, also over `AIIA_I18N.t` |
+| `_tl` | `static/js/settings-manager.js` | t() with a fallback string |
+| `tl` | `packages/vscode/webview.ts` | renders the panel's HTML on the extension host: looks the key up in the locale JSON and fills in the `{{params}}` |
 | `hostT` | `packages/vscode/extension.ts` | VSCode extension host |
 | `__vuT` | `static/js/validation-utils.js` | local helper (avoid import cycle) |
 | `__domSecT` | `static/js/dom-security.js` | local helper |
 | `__ncT` | `packages/vscode/webview-notify-core.js` | local helper (P8) |
-| `AIIA_I18N.t` | `static/js/i18n.js` (namespace) | multi_task.js dot-access |
+| `AIIA_I18N.t` | `static/js/i18n.js`, `packages/vscode/i18n.js` (namespace) | the implementation behind the wrappers above; `multi_task.js` also calls it directly |
 | `_resolveLabel` | `static/js/ios_a2hs_hint.js` | fallback-aware i18n |
 | `tOrFallback` | `static/js/notification-manager.js` | fallback-aware i18n (R884) |
 

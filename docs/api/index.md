@@ -214,7 +214,7 @@ point, gated on proven client support for `notifications/tools/list_changed`.
 - **file_validator**: File validation
 - **enhanced_logging**: Logging enhancements
 - **remote_environment**: SSH / WSL remote-environment detection (R225) — pure-function probes used by the Web UI startup banner to surface actionable port-forwarding hints when bound to loopback on a remote host
-- **web_ui_config_sync**: Hot-reload callbacks — propagate `feedback.auto_resubmit_timeout` and network-security config changes into running tasks / Web UI instances
+- **web_ui_config_sync**: Hot-reload callbacks — propagate `feedback.frontend_countdown` and network-security config changes into running tasks / Web UI instances
 - **web_ui_markdown**: Python-Markdown extension that shows raw HTML in a message as text (only `<br>` is a line break), the same policy as the page and the panel's own `marked` configuration (R1058)
 - **web_ui_mdns**: mDNS / DNS-SD lifecycle mixin — service discovery, registration, deregistration
 - **web_ui_mdns_utils**: mDNS pure helpers — hostname normalisation, virtual-NIC filtering, IPv4 detection

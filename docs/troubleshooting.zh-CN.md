@@ -563,7 +563,7 @@ R152 的 `_formatLogs` 写的是 `var entries = logs.logs`，而服务端
    npm run vscode:webview-bench -- --input /tmp/aiia-webview.ndjson
    ```
 
-4. 只有长提示词慢：给面板为当前任务发出的请求计时（服务端负责渲染并缓存 Markdown）：`curl -s -o /dev/null -w '%{time_total}\n' http://localhost:8081/api/config`。
+4. 只有长提示词慢：给面板为当前任务发出的请求计时（服务端负责渲染并缓存 Markdown）：`curl -s -o /dev/null -w '%{time_total}\n' http://localhost:8080/api/config`。
 
 如果仍然觉得慢，请开一个 [issue][bug]，附上探针汇总、编辑器及其版本，并说明是启动后的第一次打开慢，还是每次重新显示都慢。
 

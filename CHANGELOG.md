@@ -2484,6 +2484,224 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   are controls: this project's file under three spellings, an inline table, a version that is a number, the installed
   metadata coming first) and 22 one-point mutants are all killed; the existing regex-fallback test accepted `unknown`
   as a success and now pins the version.
+- **The SSE event registry described clients that do not exist.** `sse_event_schemas.EVENT_SCHEMAS` said that the
+  subscribers of `task_changed` "update the activity dashboard and PWA status bar" and that those of
+  `log_level_changed` "render a top-of-dashboard banner"; there is no such dashboard or banner. What the clients do is
+  this: the page and the VS Code panel re-read the task list (the payload only reaches their debug logs), the
+  extension host shows `stats` in its status bar at once and then polls, and nothing in this project handles
+  `log_level_changed` or `oversize_drop`, which are for outside subscribers of `GET /api/events`. The descriptions now
+  say that. Nothing could have noticed: the cross-language test of the registry reads the page's script only. 5 new
+  tests (they pass on the old tree: the facts were right and the words wrong) check that the events the panel and the
+  extension host listen for are ones the server sends, so a typo or a leftover handler fails, and that the registered
+  events no client handles are exactly the two the registry calls server-only, so a client that starts to handle one
+  of them has to update the description; 11 one-point mutants are all killed.
+- **The server-info resource was documented in a shape it no longer has, and two diagnostic endpoints named clients
+  that never call them.** `docs/mcp_tools.md` (and the zh-CN copy) described `aiia://server/info` with a `task_queue`
+  of "initialized + size + pending"; since R989 the block is `held_by` plus the counts `total`, `pending` and
+  `active`, and five blocks (`build`, `process`, `interactive_feedback`, `sse_bus`, `recent_logs`) were in no doc, nor
+  in the description that MCP clients are given. Both docs now have a table of the keys, and the description names
+  them all. The OpenAPI text of `GET /api/system/sse-stats` said it serves the VS Code status bar and a Web UI status
+  panel, and that of `GET /api/system/recent-logs` said a "PWA / VS Code status panel" can use it; no page, panel or
+  extension calls either (the activity panel that did was removed), and the caller they have is the MCP server, which
+  takes the `sse_bus` block and the Web UI's part of `recent_logs` from them. The texts now say so. 18 new tests: the
+  table lists exactly the keys of the resource's real answer (given with a Web UI behind it, in three states), the
+  keys named inside a block are that block's, both languages agree, the description names every key, the resource
+  really asks for both endpoints, and no client names either (9 fail on the old tree); 26 one-point mutants are all
+  killed.
+- **`scripts/manual_test.py --timeout` wrote a key nobody reads, and the texts around it named retired config keys as
+  live ones.** The option wrote `feedback.timeout`, the old name of `backend_max_wait` (R795): the loader merges the
+  defaults first, so the new key is always there and the old one is never read, and the script printed that it had set
+  the feedback timeout while the app kept its 600 seconds. It also printed the Web UI client's HTTP request timeout
+  under "feedback timeout", said in its help that the default is 300 (it is 600), and accepted `--timeout 5`, which
+  the key turns into 10. The option now writes `backend_max_wait`, accepts the key's own range (10-7200), the help
+  names the key, the range and the default, and the printed configuration shows the feedback timeout and labels the
+  HTTP settings as HTTP. Around it, the clamp warnings of `FeedbackConfig` and `WebUIConfig` named `feedback.timeout`,
+  `feedback.auto_resubmit_timeout`, `timeout`, `max_retries` and `retry_delay` (they now name
+  `feedback.backend_max_wait`, `feedback.frontend_countdown`, `web_ui.http_request_timeout`, `web_ui.http_max_retries`
+  and `web_ui.http_retry_delay`), and the docstring and debug line of the countdown's hot-reload callback and the API
+  index named `feedback.auto_resubmit_timeout`. 40 new tests: each option of the script changes the value the app then
+  reads (real config loader), the range it accepts and the default are the key's at load and in the template, the help
+  and the printed configuration say what is true, no `.py` file of the package or of `scripts/`, no page script,
+  template, locale or panel file names a retired dotted key, and the dotted label of a `clamp_value` call is a key the
+  template has (16 fail on the old tree); 47 one-point mutants are all killed.
+- **`scripts/README.md` was "the index of every script" but named 33 of the 39 files, and the texts around the gates
+  described code that had changed.** The CSS quote guard, the two CHANGELOG checks (inline-code style, freshness), the
+  zh-TW generator, the silent-failure audit and the TODO audit were missing from it. Around that gap: the `ci_gate.py`
+  entry and `make help` said "8x i18n parity gates" (it runs eleven i18n steps, the brand-colour guard, both API-doc
+  checks and the version check besides); `check_locales.py` was a "minimal smoke ... kept for legacy invocations" in
+  the README and "key-only ... kept for backward compatibility" in both workflow pages, though it is the only check of
+  the VS Code manifest strings (`package.nls*.json`) and of the `aiia.*` keys the Web UI and the extension share, and
+  `ci_gate.py` runs it; the brand-colour guard was documented as "baseline 34 + 9, known debt" in its docstring, the
+  README and a pre-commit comment, and as three hex colours (the regex has four), while both baselines have been 0
+  since R697; `bump_version.py` was said to bump "README badges" (it writes seven other files); `gen_pseudo_locale.py`
+  to lengthen text by "35 %" (it is 43 %); `check_changelog_freshness.py` to be called by pre-commit and CI (CI
+  reaches it through a test); the CSS quote guard to scan `static/css/*.css` (it scans two files); `docs/i18n.md` to
+  gate "HTML coverage >= threshold" (there is no threshold); and `ci_gate.py` and `check_locales.py` carried comment
+  fragments left over from a removed block. All of it now says what the code does. 34 new tests: every file in
+  `scripts/` is named in the index and every script it names exists; the scripts the README lists as consumed by
+  `ci_gate.py` are run by it, in the order its entry gives (read from the `_run` calls); no count of i18n gates; the
+  Makefile table, the workflow pages' `make X` lines and `make help` match the real recipes and `.PHONY` targets; the
+  texts that name `check_locales.py` say what its `main()` covers; the README and the docstring give the constants as
+  the brand-colour baselines and name all four hex colours; the CSS quote guard's entry names the files it scans
+  (which have no bare single quote); the pseudo-locale step and the `bump_version.py` file list are the code's (16
+  fail on the old tree); 66 one-point mutants are all killed.
+- **Comments, docstrings and pages cited source lines that had moved, and named code that does not exist.** The lock
+  rationales of `web_ui.py` (R331) and `config_manager.py` (R336) explained why the locks must be re-entrant by a call
+  chain R702 had removed (the callback registration no longer calls the callback; its own nested `with` is what
+  re-enters) and by one of the chains that exist (`set` / `update` / `update_section` -> `_save_config` ->
+  `_schedule_save`), leaving out the reads (`set` and `update` call `get` under the lock, `update_section` calls
+  `get_section`, which calls `get`). The R314 page said the five-step backoff retries the orphan close; it retries the
+  re-fetch of the answer inside `_settle_unanswered_task`, within a 600 s default budget (the page said 240 s), and
+  the page listed telemetry that does not exist; its test locked the wrong consumer by text match. The
+  `_classify_last_error` docstring and the R145 test named `NotificationManager._send_to_provider` (the method is
+  `_send_single_notification`) and listed two kinds of `last_error`, Bark's details and `provider_not_registered`: an
+  exception writes its class name and message too, and Bark's details are kept only for a test event or in debug mode.
+  The lock-watchdog page and the constant's docstring promised a dump after 5 seconds (the real one comes 30 to 35
+  seconds after the wait began). The pre-commit comments for R236 and R242 and the Pygments comment in
+  `pyproject.toml` pointed at lines of `ci_gate.py`, `web_ui.py` and `.gitignore` and at `scripts/check_unused_deps`,
+  which does not exist, and called the minified assets untracked (they have been tracked since v1.8.1). The
+  noise-levels pages named `updateIndicators` (it is `applyStatusBarPresentation`) and cited lines of the webview
+  script as code references, the cold-start pages cited lines of `_resolvePath`, and the asset-pipeline pages named a
+  test file that never existed. All of it now names the function, not its line, and says what the code does. 101 new
+  tests: no living page and no comment in code, config or the Makefile cites a source line (colon, `L`, word and
+  code-reference forms; vendored and minified files, test docstrings and dated records are out of scope, each for a
+  stated reason); every repo path a living page names in backticks is a file or glob git knows; a recording `RLock`
+  proves each reentry the rationales name (the registration holds the callback lock twice at once, the callback once,
+  `ConfigManager` re-enters through `get`, `get_section` and `_schedule_save`, and the network-security setters write
+  at once without it); `last_error` is `provider_not_registered`, the exception's class and message cut at 800, or
+  Bark's details, nothing else; the scanners are checked on synthetic input (3 of the 101 fail on the old tree, as do
+  3 checks of the R314 test); 98 one-point mutants are all killed and the 11 that stay outside a stated scope go
+  unnoticed.
+- **Comments, docstrings and pages named routes, helpers, functions and library calls that do not exist, and counts
+  that had drifted.** `web_ui_routes/static.py` named a route `/api/locales/` (the locales are served at
+  `/static/locales/`) and a helper `_send_with_optional_compressed` (it is `_send_with_optional_gzip`); the debug text
+  of the Bark route named `/api/notification/test-bark` (the route is `/api/test-bark`); a docstring of
+  `notification_manager.py` named `_create_event` (it is `send_notification`); `scripts/silent_failure_audit.py` named
+  a `module_level` that is `<module>`; four test docstrings had the same kind of slip (`serve_locale`,
+  `/api/feedback-config`, FormatJS's `maxCacheSize`). The R321 lock-watchdog page justified its 30 s threshold with
+  functions that do not exist (`append_task_to_queue`, `finalize_task_completion`, `atomic_write`), a P99.9 nobody
+  measured, a user study nobody ran, an `auto_resubmit_timeout` default of 120 s (it is 240 s) and an HTTP-timeout row
+  taken from gunicorn; it now says what the timer covers (the wait for the write lock plus the hold, which does only
+  in-memory work) and when the dump comes (30 to 35 s after the request). The cold-start pages called the SSE event
+  `task_status_change` (it is `task_changed`). The i18n page gave ICU4J a `MessageFormatter.formatWithBidiIsolate`
+  (MessageFormat 2 has `Builder.setBidiIsolation`, a draft API since ICU 78), FormatJS a cache option `maxCacheSize`
+  it does not have, day.js, luxon and date-fns-tz the relative-time thresholds of moment.js (only day.js's plugin
+  keeps them) and an example comment naming `DOMPurify.sanitize` (the project does not use DOMPurify). The MCP tools
+  pages shortened the middleware chain to four names (it has six, `ToolCallCounterMiddleware` and
+  `DereferenceRefsMiddleware` among them), and the R308 page gave the suite of June as today's. Counts: the perf pages
+  gave the number of tests in eight places, a glob and seven files (19, 24, 25, 22, 26, 27, 35 and 43; there are 86,
+  45, 26, 23, 27, 28, 37 and 48); the release checklist put the version in 2 places of `package-lock.json` (it is 3)
+  and listed four files for a manual bump (the script updates and checks six, and `uv.lock`);
+  `docs/release-recovery.md` and its zh-CN twin spoke of six failure patterns (there are three) and of four Publish
+  jobs after a failed build (three jobs follow it); the docs index called the troubleshooting page nine common
+  problems (it has 21); the VS Code README said log lines are cut to 160 characters (the stdout preview is cut to
+  240). The R416 invariant had the blind spot of the checklist: it compared 2 of the 3 version fields of
+  `package-lock.json`, so a stale `packages/vscode` entry passed it and only `bump_version.py --check` noticed; it
+  compares all three now. 134 new tests: every route a comment, a string of the code or a living page names is served
+  by the real URL map (placeholders stand for any segment, a trailing slash or star names a family) and every asset
+  file it names exists; every `_private` name in backticks is defined or used in the code (a short list of names that
+  are not ours, each with its reason, and an entry that is a name of the repo after all, or that nothing writes any
+  more, fails); every compound identifier in backticks is a word of the code, of the config and data files (a comment
+  inside a data file does not count), of the tests, or is on a list of external names, each with its reason and, where
+  the library can answer, checked in the library (`Context.enable_components` is importable, `Context.list_roots` is
+  gone); the scanners are checked on synthetic input (4 of the 134 fail on the old tree, which holds 3 stale route
+  mentions, 2 stale helpers and 16 stale identifiers); 244 one-point mutants, the 199 that bring a stale name back or
+  break a check all killed and the 45 that stay outside a stated scope unnoticed.
+- **Pages and templates named things the repository, or GitHub, does not have (R1090).** The README gave the suite as
+  18,700+ tests and 2,300+ subtests across 40 audit cycles; at R1089 the suite ran 18,969 tests and 3,721 subtests,
+  and `docs/code-reviews/` had closed cycle 52. The test that guards those numbers (R233) estimated subtests as 9 per
+  `subTest` call site, the ratio of an old release (it is 14), so the README stayed 38% low with the guard green, and
+  it did not look at the cycle count at all. The figures are 18,900+, 3,700+ and 50+ now, the estimate uses the
+  measured ratio and says how to recalibrate it, and five tests keep the cycle claim at or below the newest closed
+  cycle and at most 10 behind it (12 one-point mutants, all killed). The troubleshooting example that times the
+  request the VS Code panel makes used port 8081, and the iOS Shortcuts example used `ai.local:8081`; the Web UI
+  listens on 8080 unless told otherwise. `SUPPORT.md` promised an answer to a security report the same day while
+  `SECURITY.md` promises 72 hours, and said that pull requests are tagged `needs-review` and that security-tagged ones
+  go first, but the repository has neither label and nothing applies one (its labels are `bug`, `documentation`,
+  `duplicate`, `enhancement`, `good first issue`, `help wanted`, `invalid`, `question`, `wontfix`, `dependencies` and
+  `python:uv`); both pages say 72 hours now, and that pull requests are reviewed in the order they arrive, security
+  fixes first. The header of `.github/release.yml` said its categories use the repository's labels; `security`,
+  `breaking-change` and `ignore-for-release` are not among them and nothing creates them, and Dependabot's pull
+  requests are left out by author, not sorted by label; it says so now. The two pull request templates told
+  contributors to append `?template=PULL_REQUEST_TEMPLATE.zh-CN.md` to the URL, or to pick the file on the creation
+  page; GitHub reads that parameter only from a `PULL_REQUEST_TEMPLATE/` subdirectory, so the file in `.github/` could
+  not be selected, and the headers now say to copy the Chinese text into the description. The bug report form's
+  example VS Code version (1.96.4) was below the extension's minimum (1.105.0). The i18n wrapper table of CONTRIBUTING
+  sent a contributor to `static/js/i18n.js` for `_t`, `t` and `_tl`: `i18n.js` holds the `AIIA_I18N` namespace, `t` is
+  the one of `app.js`, `_t` the one of `multi_task.js` (three more files keep a private copy), `_tl` is a
+  fallback-string helper of `settings-manager.js`, and the wrapper that fills in locale parameters is `tl` of
+  `webview.ts`, which the table did not list at all. The table now names every file, and 30 new tests check that the
+  regex of the scanner recognises each wrapper and each wrapper is defined, outside comments, in every file its row
+  lists, that both pages agree, that every registered wrapper some script defines is in the table, that the regex
+  printed on the page is the scanner's, and that each `file` and `NAME` pair a living page points at names something
+  the file defines (25 one-point mutants, all killed).
+- **The docs said things the Web UI does not do, and left out things it does (R1091).** The page the Web UI serves at
+  `/apidocs/` while Swagger is off (the default) linked to `#api-docs`, an anchor the README never had, and sent the
+  reader to the README for "the complete API reference", which it does not hold; it links to `docs/api/index.md` now
+  and says what that holds. `GET /api/capabilities` described `build_id` as the git short SHA, but nothing computes
+  one: it is the value of the `AIIA_BUILD_ID` variable, empty when unset. `AIIA_BUILD_ID` and
+  `AI_AGENT_ENABLE_SWAGGER` (the switch for `/apidocs/`) were on neither configuration page; both are in the 'Ops /
+  debug env vars' section of both now. Five GET routes answered with fields their OpenAPI schema did not list:
+  `/api/config` (`language`, `persistent`, `remaining_time`, `server_time`, `deadline` and seven label fields),
+  `/api/system/sse-stats` (five fields), `/api/system/open-config-file/info` (`primary_path`), `/api/tasks` (the `max`
+  of `stats`) and `/api/tasks/{task_id}` (seven label fields). `GET /api/tasks` documented a `completed_at` that no
+  task carries, which is gone, while `GET /api/tasks/export`, the one route that does return it, had no schema for its
+  JSON answer at all (R368 had been satisfied by the line the list never honoured); the export has one now, nine
+  fields around the tasks and twenty per task. The request schema of `POST /api/tasks` listed none of the seven label
+  keys the MCP server sends (`feedback_placeholder`, `header_label`, `loop_id`, `loop_objective`, `loop_phase`,
+  `success_criteria`, `iteration_label`), nor the limits the route applies to them (200, 16, 64, 500, 32, 500 and 32
+  characters). Three new guards: 18 tests ask every JSON `GET` route in two states and compare the answer with its
+  schema in both directions, check the keys the MCP server sends against the request schema, and check that no string
+  enum lists a value that YAML read as a boolean (an unquoted `off`); 14 tests check that every link into the
+  repository (written in a file, built by the code, or on the page served at `/apidocs/`) lands on a file git knows
+  and an anchor the file has; 12 tests check that every variable name with the project's prefixes that the package
+  spells out is on both configuration pages, that the pages name nothing the package does not know, and that the two
+  agree (35 one-point mutants, all killed).
+- **The OpenAPI document left out keys the routes read, and got three sentences wrong (R1092).** `POST
+  /api/update-notification-config` reads eight settings its schema never listed (`webIcon`, `webTimeout`,
+  `autoRequestPermission`, `soundFile`, `soundMute`, `mobileOptimized`, `mobileVibrate`, `barkUrlTemplate`), takes
+  every key in a second spelling (the snake_case of the config file; the camelCase one wins when both are given),
+  ignores the five settings only the config file can change (`debug`, `system_enabled`, `retry_count`, `retry_delay`,
+  `bark_timeout`) and answers 200 without changing anything when it knows none of the keys; all of that is written
+  down now, with the clamping of `webTimeout` and `soundVolume`. `GET /api/get-notification-config` described its
+  `config` as 'the complete configuration' and listed no property; it names its 23 settings now. `POST /api/test-bark`
+  read `bark_url_template`, `POST /api/notify-new-tasks` read `task_ids` (an alias of `taskIds`; only the first 50 ids
+  of at most 200 characters count, and `count` falls back on their number), `POST /api/tasks` still honours four old
+  key names (`id`, `message`, `options`, `timeout`), `POST /api/submit` reads a JSON body (`task_id`, `feedback_text`
+  with the old name `user_input`, `selected_options`, `images`) when the request has no form fields or files, and `GET
+  /api/events` resumes after `last_event_id` (or the `Last-Event-ID` header a browser sends), replays the last 128
+  events and says `gap_warning` when the gap is wider: none of that was in the document. Three sentences were wrong:
+  `barkAction` sent the reader to the Bark documentation for values (`url`, `copy`, a full address) that are this
+  project's own, `barkUrl` was said to default to `https://api.day.app/push` (the default is empty; that address is
+  only the placeholder of the settings page), and the description of `POST /api/system/notifications/test` said
+  `/api/test-bark` takes its parameters from a form (it reads a JSON body); a debug line of `/api/notify-new-tasks`
+  named `/api/test-bark`. A new guard calls the 12 write routes that read a JSON body with a body that holds every key
+  they can read, records the keys they ask for, and compares them with the schema in both directions (an unnamed key;
+  a documented key nobody reads), checks that no route walks its whole body, that no write route escapes the scan,
+  that every query parameter, header and form field a route reads is a parameter of its schema, and that every value a
+  request enum lists is accepted while a value outside it is refused (36 tests; 44 one-point mutants, all killed). The
+  longer docstrings broke `tests/test_notification_lazy_import.py`, whose three source checks looked for the lazy-load
+  call within a fixed number of characters after each route's `def` (73 characters from failing at HEAD): they read
+  the calls of the function from its syntax tree now, so a call that a comment or the docstring only mentions no
+  longer counts (10 one-point mutants, all killed).
+- **The Web UI settings page and the VS Code panel disagreed about a blank Bark Push URL or click-link template
+  (R1093).** The panel showed, tested and saved `https://api.day.app/push` and `{base_url}/?task_id={task_id}` for an
+  empty box; the page loaded the empty value, posted it and tested with it, and its Test button refused to run ('enter
+  the Push URL and the Device Key first') although the box shows `https://api.day.app/push` as its placeholder. So one
+  screen gave a working Bark and the other a silent 'Bark配置不完整', and a setting written by one screen was read
+  differently by the other. The page now takes a blank or whitespace-only Push URL or template for the default when it
+  loads the settings (from the server and from its copy in the browser), when it saves them and when it tests; its
+  Test button asks for the Device Key alone and the warning (`status.configureBark`, all three languages) names only
+  the key. The panel trims the two boxes and the two loaded values as well, so a URL of spaces is blank on both
+  screens. The server is unchanged: a client that calls the REST route gets what it writes (an empty `bark_url` still
+  means that Bark is not set up, and an explicit empty `bark_url` sent to `POST /api/test-bark` still cannot be sent,
+  whereas an absent key means the day.app instance); the configuration pages and the schemas of
+  `POST /api/update-notification-config` and `POST /api/test-bark` say so. A new guard runs the real
+  `settings-manager.js`, `webview-settings-ui.js` and `webview-notify-core.js` in Node through 'loaded', 'saved' and
+  'tested' with the same four inputs and requires the two screens to answer alike, checks the Test button, the copy in
+  the browser and the reset, the behaviour of the server, that every spelling of the two defaults in code, locales,
+  `config.toml.default` and the documentation is the same text, and the documentation (31 tests; 54 one-point mutants,
+  all killed).
 
 ### Security
 

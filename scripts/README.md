@@ -33,13 +33,17 @@ diverges.
 
 ## CI Gate orchestrator
 
-- [`ci_gate.py`](ci_gate.py) — single-entry façade:
-  `uv sync` → `ruff format/check` → `ty` → 8× i18n parity gates →
-  `minify_assets.py` → `precompress_static.py` → `pytest`
-  (optionally `--with-coverage`) → red-team i18n smoke → optional
-  `--with-vscode` (npm `vscode:check`). In local mode, minify and
-  precompress steps regenerate static artifacts; in `--ci` mode they
-  run `--check` only. Consumed by both local pre-commit loops and
+- [`ci_gate.py`](ci_gate.py) — single-entry façade. It runs `uv sync` →
+  `ruff format` → `ruff check` → `ty` → the i18n gates (the next section,
+  and the `--check` modes of `gen_pseudo_locale.py` and `gen_i18n_types.py`
+  from _Generators_) → `check_brand_color_consistency.py` →
+  `generate_docs.py --check` (English, then zh-CN) →
+  `bump_version.py --check` → `minify_assets.py` → `precompress_static.py`
+  → `pytest` (optionally `--with-coverage`) → `red_team_i18n_runtime.mjs` →
+  optional `--with-vscode` (npm `vscode:check`). In local mode
+  `ruff format` rewrites files and the minify and precompress steps
+  regenerate static artifacts; in `--ci` mode all three only check.
+  Consumed by both local pre-commit loops and
   `.github/workflows/test.yml`. The `Tests` matrix emits coverage only
   on Python 3.11, the same axis that uploads `coverage.xml`; newer
   Python axes run the same gate without `--with-coverage`. Workflows
@@ -75,35 +79,54 @@ diverges.
   _(warn-level)_ — locale keys with no matching call site.
 - [`check_i18n_duplicate_values.py`](check_i18n_duplicate_values.py)
   _(warn-level)_ — same string value reused under multiple keys.
-- [`check_locales.py`](check_locales.py) — minimal smoke (`en` +
-  `zh-CN` parity), kept for legacy invocations.
+- [`check_locales.py`](check_locales.py) — what the parity gate above
+  leaves out: the VS Code manifest strings (`package.nls.json` against the
+  `zh-cn` and `zh-tw` files, R1072 / R1073) and the `aiia.*` keys that the
+  Web UI and the extension must carry alike. It also compares the `en` and
+  `zh-CN` key sets of both locale folders, and exits 2 when a file it reads
+  is missing.
 
 ## Visual / brand guardrails
 
 - [`check_brand_color_consistency.py`](check_brand_color_consistency.py)
   _(R66 / R99 / R103 / R109)_ — fail if `static/css/main.css`
-  re-introduces the iOS-system-blue `rgba(0, 122, 255, …)` family
-  (R66, baseline 34) **or** the iOS-blue hex family
-  `#007aff / #0a84ff / #0056cc` (R99 + R109, baseline 9 = 7 + 1 + 1)
-  the project's brand palette (dark-mode `#a855f7`, light-mode
-  Anthropic Orange `#d97757`) was meant to replace. The hex family
-  union covers light-mode `#007aff`, dark-mode systemBlue
-  `#0a84ff` and the darker hover variant `#0056cc` — same drift
-  source, same baseline, mirrors how R65's rgba baseline already
-  collapses every alpha channel into one number. Two wiring layers
-  (R103): `.pre-commit-config.yaml` for fast staged feedback **and**
-  `ci_gate.py` for CI-side fallback so a developer who skipped
+  carries the iOS-system-blue `rgba(0, 122, 255, …)` family **or** the
+  iOS-blue hex family `#007aff / #0a84ff / #0056cc / #0045a0`, which the
+  project's brand palette (dark-mode `#a855f7`, light-mode Anthropic Orange
+  `#d97757`) replaced. Both baselines have been `0` since the R697 theme
+  migration, so a single new occurrence fails; a count below a baseline only
+  prints a note to lower it. The hex family union covers light-mode
+  `#007aff`, dark-mode systemBlue `#0a84ff` and the darker hover variants
+  `#0056cc` and `#0045a0` — same drift source, same baseline, mirrors how
+  R65's rgba baseline already collapses every alpha channel into one number. Two
+  wiring layers (R103): `.pre-commit-config.yaml` for fast staged feedback
+  **and** `ci_gate.py` for CI-side fallback so a developer who skipped
   `pre-commit install` still gets the baseline lock enforced before
   merge.
+- [`check_css_quote_consistency.py`](check_css_quote_consistency.py)
+  _(R174)_ — fail on a bare single-quoted string in `main.css` or
+  `tri-state-panel.css` (`url(...)` contents and comments are skipped;
+  baseline `0`). `prism.css` is upstream code and stays out. A change to
+  one of the two files runs it from `.pre-commit-config.yaml`; `ci_gate.py`
+  does not call it, CI sees it through the tests that scan the same files.
 
 ## Generators
 
 - [`gen_pseudo_locale.py`](gen_pseudo_locale.py) — synthesise
-  `_pseudo/pseudo.json` from `en.json` via accent substitution + 35 %
-  expansion. `--check` enforces "pseudo is in sync" in CI.
+  `_pseudo/pseudo.json` from `en.json` via accent substitution plus a `·`
+  after every 2nd non-space character (about 40 % longer text).
+  `--check` enforces "pseudo is in sync" in CI.
 - [`gen_i18n_types.py`](gen_i18n_types.py) — emit
   `packages/vscode/i18n-keys.d.ts` from `en.json` so TypeScript
   `hostT(key: I18nKey)` catches typos at build time.
+- [`gen_zhtw_from_zhcn.py`](gen_zhtw_from_zhcn.py) — derive the zh-TW
+  files from the zh-CN ones: only the keys zh-TW lacks are derived, hand
+  edits stay, keys zh-CN no longer has are dropped (`--force` re-derives
+  everything and discards hand edits). `--variant web|vscode|nls|l10n`
+  picks the Web UI locale, the extension's webview locale or one of the two
+  host-string files; `--all` runs every variant; `--check` reports missing
+  and extra keys and writes nothing (exit 1 on any), as the release
+  checklist uses it.
 - [`generate_docs.py`](generate_docs.py) — auto-generate
   `docs/api/*.md` (and `docs/api.zh-CN/*.md` with `--lang zh-CN`)
   from Python source docstrings + signatures. `--check` mode
@@ -142,8 +165,10 @@ diverges.
   `@vscode/test-electron` passes to it); each kind is counted and named in a
   note of its own; results, failures and the exit code pass through unchanged.
 - [`bump_version.py`](bump_version.py) — bump version across
-  `pyproject.toml`, `package.json`, README badges, etc. `--check`
-  validates cross-file consistency.
+  `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json`,
+  `packages/vscode/package.json`, `.github/ISSUE_TEMPLATE/bug_report.yml`
+  and `CITATION.cff`. `--check` validates cross-file consistency;
+  `--dry-run` lists what a bump would change.
 - [`check_changelog_diff_scope.py`](check_changelog_diff_scope.py)
   _(CR#16 F-4)_ — pre-commit governance. Fails the commit if
   `CHANGELOG.md` has > 100 lines of changes outside the
@@ -153,6 +178,16 @@ diverges.
   `--threshold N`; emergency escape hatch
   `--allow-massive-changelog-rewrite` for the rare case of
   intentional history cleanup (emits WARNING to stderr).
+- [`check_changelog_inline_code_style.py`](check_changelog_inline_code_style.py)
+  _(R219)_ — pre-commit governance. Fails the commit if `CHANGELOG.md`
+  writes inline code with double backticks (reStructuredText style) where
+  one pair is enough; `--fix` rewrites them in place.
+- [`check_changelog_freshness.py`](check_changelog_freshness.py)
+  _(cr36)_ — `CHANGELOG.md` must have a section for the latest git tag,
+  and an `[Unreleased]` section with content when `HEAD` is past that tag.
+  Warns by default; `--strict` exits 1. Not a pre-commit hook: CI runs it
+  through `tests/test_changelog_freshness_invariant.py`, and the release
+  checklist (`docs/release-checklist.md`) has you run it by hand.
 
 - [`check_tag_push_safety.py`](check_tag_push_safety.py)
   _(R19.1 + R185)_ — fail `make release-check` if more than three
@@ -217,8 +252,8 @@ diverges.
 ## Tests / QA
 
 - [`manual_test.py`](manual_test.py) — interactive end-to-end
-  smoke for the Web UI (config, health, multi-task, Markdown,
-  theming). Used for pre-release real-machine verification.
+  smoke for the Web UI (config, health, the feedback workflow with Markdown
+  rendering, multi-task). Used for pre-release real-machine verification.
 - [`test_mcp_client.py`](test_mcp_client.py) — MCP client
   regression for resubmit timer + image-return wire format.
 - [`smoke_test_r50.py`](smoke_test_r50.py) _(R50)_ — out-of-mock
@@ -232,6 +267,17 @@ diverges.
   VSCode) under a frozen `Date.now()`. Enforces ICU / apostrophe
   / nested `#` / LRU / miss-key / prototype-pollution /
   byte-parity edges.
+- [`silent_failure_audit.py`](silent_failure_audit.py) _(R120)_ — finds
+  every `except Exception: pass` site with `ast`. `list` prints them,
+  `check` compares them with the committed baseline
+  (`tests/data/silent_failure_baseline_r120.json`) and exits 1 on a new one,
+  `update-baseline` rewrites the baseline after a human review.
+  `tests/test_silent_failure_regression_guard_r120.py` runs the same check
+  in CI.
+- [`audit_todo_status.py`](audit_todo_status.py) _(R286)_ — reads the
+  maintainer's local, gitignored `TODO.md` and `CHANGELOG.md` and prints
+  which TODO items the changelog has answered (`--md` for a Markdown table,
+  `--strict` exits 1 when one has no answer).
 
 ## Coverage
 
@@ -242,10 +288,7 @@ diverges.
 ---
 
 _Refresh this file when you add or rename a script so the index
-never lies. Last refreshed for v1.6.0 (added 7 scripts that
-shipped between v1.5.22 and v1.6.0:
-`check_brand_color_consistency.py`, `check_tag_push_safety.py`,
-`generate_pwa_icons.py`, `perf_e2e_bench.py`, `perf_gate.py`,
-`precompress_static.py`, `smoke_test_r50.py`).
-v1.6.5: `check_tag_push_safety.py` gained R185 opt-in
-`--check-cve` Dependabot gate (description updated above)._
+never lies:
+`tests/test_scripts_readme_is_the_index_r1087.py` fails when a file in
+`scripts/` is not named here, or when a claim here about what
+`ci_gate.py` runs or what the `Makefile` does stops being true._

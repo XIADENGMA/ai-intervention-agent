@@ -65,12 +65,40 @@ R20.10 修复：
 
 from __future__ import annotations
 
+import ast
 import subprocess
 import sys
 import unittest
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+def calls_in(source: str, function: str) -> set[str]:
+    """Names called in the body of the one function called ``function`` (nested ones count).
+
+    The route functions sit inside a method, behind an OpenAPI docstring that grows with every response
+    code or request key it documents. A slice of N characters after the ``def`` has to cover that docstring
+    before it reaches the first statement, so each documented key moved the call closer to the edge: R789
+    widened one window, R1092 found it 73 characters from the edge at HEAD, and the window of
+    ``update_notification_config`` 801 characters from the edge once its docstring was complete. The syntax
+    tree has no such limit, and a call that only a comment or the docstring mentions does not count.
+    """
+    found = [
+        node
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.FunctionDef) and node.name == function
+    ]
+    if len(found) != 1:
+        raise AssertionError(f"expected one def {function}, found {len(found)}")
+    names: set[str] = set()
+    for node in ast.walk(found[0]):
+        if isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name):
+                names.add(node.func.id)
+            elif isinstance(node.func, ast.Attribute):
+                names.add(node.func.attr)
+    return names
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -422,47 +450,69 @@ class TestSourceTextInvariants(unittest.TestCase):
 
     def test_lazy_load_in_test_bark_route(self) -> None:
         """test_bark_notification 函数体内必须调用 _ensure_*_loaded()"""
-        marker = "def test_bark_notification("
-        idx = self.src.find(marker)
-        self.assertGreater(idx, 0, "未找到 test_bark_notification 函数定义")
-        # 窗口要盖住 OpenAPI docstring（每多文档一个响应码就长一截，R789 补了 400）
-        window = self.src[idx : idx + 5000]
+        called = calls_in(self.src, "test_bark_notification")
         self.assertIn(
-            "_ensure_notification_loaded()",
-            window,
+            "_ensure_notification_loaded",
+            called,
             "test_bark_notification 函数体内必须调用 _ensure_notification_loaded()"
             " 触发 first-touch hoist",
         )
         self.assertIn(
-            "_ensure_bark_provider_loaded()",
-            window,
+            "_ensure_bark_provider_loaded",
+            called,
             "test_bark_notification 函数体内必须调用 _ensure_bark_provider_loaded()"
             " 触发 BarkNotificationProvider first-touch hoist",
         )
 
     def test_lazy_load_in_notify_new_tasks_route(self) -> None:
-        marker = "def notify_new_tasks("
-        idx = self.src.find(marker)
-        self.assertGreater(idx, 0, "未找到 notify_new_tasks 函数定义")
-        # 窗口要盖住 OpenAPI docstring（每多文档一个响应码就长一截，R789 补了 400）
-        window = self.src[idx : idx + 5000]
         self.assertIn(
-            "_ensure_notification_loaded()",
-            window,
+            "_ensure_notification_loaded",
+            calls_in(self.src, "notify_new_tasks"),
             "notify_new_tasks 函数体内必须调用 _ensure_notification_loaded()",
         )
 
     def test_lazy_load_in_update_notification_config_route(self) -> None:
-        marker = "def update_notification_config("
-        idx = self.src.find(marker)
-        self.assertGreater(idx, 0, "未找到 update_notification_config 函数定义")
-        # update_notification_config 函数体超长（18 个 field_specs）；放宽窗口
-        window = self.src[idx : idx + 8000]
         self.assertIn(
-            "_ensure_notification_loaded()",
-            window,
+            "_ensure_notification_loaded",
+            calls_in(self.src, "update_notification_config"),
             "update_notification_config 函数体内必须调用 _ensure_notification_loaded()",
         )
+
+
+class TestTheCallScanReadsCallsNotText(unittest.TestCase):
+    """``calls_in`` answers "is it called", not "does the text after the def mention it"."""
+
+    def test_a_call_in_the_body_is_found(self) -> None:
+        source = (
+            "def route():\n    _ensure_notification_loaded()\n    self.helper.run()\n"
+        )
+        self.assertEqual(
+            calls_in(source, "route"), {"_ensure_notification_loaded", "run"}
+        )
+
+    def test_a_call_only_the_docstring_mentions_is_not(self) -> None:
+        source = (
+            "def route():\n"
+            '    """Call _ensure_notification_loaded() first."""\n'
+            "    return 1\n"
+        )
+        self.assertEqual(calls_in(source, "route"), set())
+
+    def test_a_call_far_behind_a_long_docstring_is_found(self) -> None:
+        docs = "documented key\n" * 5000
+        source = f'def route():\n    """{docs}"""\n    _ensure_notification_loaded()\n'
+        self.assertGreater(source.index("_ensure_notification_loaded"), 50_000)
+        self.assertEqual(calls_in(source, "route"), {"_ensure_notification_loaded"})
+
+    def test_a_call_in_a_nested_function_is_found(self) -> None:
+        source = "def route():\n    def inner():\n        load()\n    return inner\n"
+        self.assertEqual(calls_in(source, "route"), {"load"})
+
+    def test_a_missing_or_duplicated_function_is_an_error(self) -> None:
+        with self.assertRaises(AssertionError):
+            calls_in("def other():\n    pass\n", "route")
+        with self.assertRaises(AssertionError):
+            calls_in("def route():\n    pass\n\ndef route():\n    pass\n", "route")
 
 
 # ═══════════════════════════════════════════════════════════════════════════

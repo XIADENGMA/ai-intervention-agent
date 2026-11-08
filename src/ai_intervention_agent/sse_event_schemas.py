@@ -28,8 +28,10 @@ EVENT_SCHEMAS: dict[str, EventSchema] = {
             "``old_status == new_status`` — its countdown changed (R890: "
             "extend / freeze, or a new default countdown in the config), "
             "which only asks subscribers to re-read the "
-            "task list. Subscribers update "
-            "the activity dashboard and PWA status bar in response. "
+            "task list. The page and the VS Code panel do exactly that, "
+            "using nothing else of the payload (their debug logs print it); "
+            "the VS Code extension host shows ``stats`` in its status bar "
+            "at once, then polls. "
             "``stats`` field (optional) carries the current per-status "
             "task counts so subscribers can refresh totals without an "
             "extra API call."
@@ -60,9 +62,11 @@ EVENT_SCHEMAS: dict[str, EventSchema] = {
         optional_fields=frozenset(),
         description=(
             "An admin successfully invoked ``POST /api/system/log-level`` "
-            "(R188 endpoint). Subscribers render a top-of-dashboard banner "
-            "so other operators see the runtime log-level dial moved. "
-            "``changed_by`` is the client IP (or ``unknown`` if not "
+            "(R188 endpoint). Server-only: no page, panel or extension of "
+            "this project handles it (R297). It is there for outside "
+            "subscribers of ``GET /api/events``, such as a monitoring "
+            "dashboard that shows operators the runtime log-level dial "
+            "moved. ``changed_by`` is the client IP (or ``unknown`` if not "
             "determinable). R192 introduced this event."
         ),
         emitted_by=("src/ai_intervention_agent/web_ui_routes/system.py",),
@@ -74,9 +78,10 @@ EVENT_SCHEMAS: dict[str, EventSchema] = {
         description=(
             "The SSE bus itself replaced a fan-out attempt when the "
             "serialized payload exceeded ``_OVERSIZE_LIMIT_BYTES`` (R58 "
-            "guard). Subscribers can render a warning toast or surface "
-            "the count in observability metrics. Not emitted by feature "
-            "code directly — this is the bus's self-protective "
+            "guard). Server-only, like ``log_level_changed``: no client of "
+            "this project handles it (R297); an outside subscriber can warn "
+            "on it or count it in observability metrics. Not emitted by "
+            "feature code directly — this is the bus's self-protective "
             "replacement path."
         ),
         emitted_by=("src/ai_intervention_agent/web_ui_routes/task.py",),

@@ -16,8 +16,9 @@ mutation**」——POST 成功后，唯一发现方式是：
 
 R192 让 POST handler 在 ``apply_runtime_log_level()`` 成功后通过现有
 SSE bus 推送 ``log_level_changed`` 事件，payload 包含旧/新 level + 触发
-方 client IP + logger 名。Activity dashboard / PWA 状态栏可订阅展示
-横幅：「Log level changed to DEBUG by 127.0.0.1 at 14:35:22」。
+方 client IP + logger 名。订阅 ``GET /api/events`` 的外部工具（例如监控面板）可以据此
+展示「Log level changed to DEBUG by 127.0.0.1 at 14:35:22」这样的提示；本项目自己的页面、
+VS Code 面板和扩展不处理这个事件（R1084）。
 
 设计取舍
 ========

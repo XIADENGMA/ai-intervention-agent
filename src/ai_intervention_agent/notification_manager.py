@@ -976,7 +976,7 @@ class NotificationManager:
     def _track_event_inflight(self, event: NotificationEvent) -> None:
         """R136 — 把事件 id 加入持久化集合并刷盘。
 
-        与 ``_create_event`` 入队后路径同步调用；自带 ``_queue_lock``
+        与 ``send_notification`` 入队后路径同步调用；自带 ``_queue_lock``
         保护，复用既有锁避免引入新锁等级冲突。
 
         ``getattr`` 兜底：兼容绕开 ``__init__`` 的测试 helper / 老调

@@ -8,7 +8,7 @@ provider 是否真的能投得出去」只能：
 
 1. 等真实任务触发 —— 慢、不可控；
 2. 在设置面板里点「测试 Bark」—— 但 ``/api/test-bark`` 是 **配置阶段**
-   验证（参数从 form 传），不能验证「当前生效的 NotificationManager 配置」
+   验证（参数在 JSON 请求体里传），不能验证「当前生效的 NotificationManager 配置」
    能不能 dispatch 到既有 provider；
 3. 直接 SSH 上服务器手动 ``curl`` notification_manager —— 运维不友好。
 

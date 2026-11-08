@@ -39,8 +39,9 @@ and **the one rule that everything hinges on**:
 ## Failure pattern 1 — Build job fails (no Publish ran)
 
 **Symptom**: GitHub Actions shows `Build (sdist + wheel)` as ✗,
-the four Publish jobs all show `-` (skipped because dependency
-failed). No artefact uploaded anywhere. No GitHub Release created.
+the three jobs after it (PyPI, Open VSX and the GitHub Release) all
+show `-` (skipped because dependency failed). No artefact uploaded
+anywhere. No GitHub Release created.
 
 **Example**: v1.6.3 attempt #1 (commit `a5c12b0`) failed at
 "Python CI Gate" because of `test_housekeeping_r151` fossilisation
@@ -329,7 +330,7 @@ move?" detective work in future bisect sessions.
 
 ## Pre-tag-push checklist (R206 / Cycle 9 · F-release-1)
 
-> **Why this section exists**: in addition to the six `release.yml`
+> **Why this section exists**: in addition to the three `release.yml`
 > failure patterns above (which fire **after** `git push v*.*.*`), the
 > `Tests` workflow on `main` also runs on tag-push and can leave the
 > tag pointing at a **CI-red commit** without any Publish job running.

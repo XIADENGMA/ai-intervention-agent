@@ -59,7 +59,7 @@ AI Intervention Agent 智能介入代理测试工具
 - 指定端口：`--port 8080`
 - 指定主机：`--host 127.0.0.1`
 - 指定线程等待超时（秒）：`--thread-timeout 600`
-- 指定反馈超时（秒）：`--timeout 60`
+- 指定反馈超时（秒，写入 feedback.backend_max_wait）：`--timeout 60`
 - 启用详细日志：`--verbose`
 - 组合使用：支持同时使用多个参数
 
@@ -67,7 +67,7 @@ AI Intervention Agent 智能介入代理测试工具
 
 - `--port, -p`: 指定测试使用的端口号
 - `--host`: 指定测试使用的主机地址
-- `--timeout`: 指定反馈超时时间（秒）
+- `--timeout`: 指定反馈超时时间（秒），即 feedback.backend_max_wait
 - `--thread-timeout`: 指定线程等待超时时间（秒）
 - `--verbose, -v`: 显示详细日志信息
 - `--help, -h`: 显示帮助信息
@@ -1000,11 +1000,21 @@ def parse_arguments():
         help="指定测试使用的主机地址 (默认使用配置文件 network_security.bind_interface 的设置，没写则 127.0.0.1)",
     )
 
+    from ai_intervention_agent.runtime_constants import (
+        FEEDBACK_TIMEOUT_DEFAULT,
+        FEEDBACK_TIMEOUT_MAX,
+        FEEDBACK_TIMEOUT_MIN,
+    )
+
     parser.add_argument(
         "--timeout",
         type=int,
         default=None,
-        help="指定超时时间（秒）(默认使用配置文件中的设置或300)",
+        help=(
+            "指定反馈超时时间（秒），写入 feedback.backend_max_wait "
+            f"(范围 {FEEDBACK_TIMEOUT_MIN}-{FEEDBACK_TIMEOUT_MAX}，"
+            f"默认使用配置文件中的设置，没写则 {FEEDBACK_TIMEOUT_DEFAULT})"
+        ),
     )
 
     parser.add_argument(
@@ -1101,9 +1111,11 @@ def setup_test_environment(args):
             print(f"📌 设置主机: {args.host}")
 
         if args.timeout is not None:
-            config_mgr.set("feedback.timeout", args.timeout, save=False)
+            # 旧名 ``timeout``（feedback 段）只在文件里没有 ``backend_max_wait`` 时才被读到，
+            # 而默认值合并总会补上新键，写旧名等于没写（R1086）。
+            config_mgr.set("feedback.backend_max_wait", args.timeout, save=False)
             config_updated = True
-            print(f"📌 设置反馈超时: {args.timeout}秒")
+            print(f"📌 设置反馈超时 (feedback.backend_max_wait): {args.timeout}秒")
 
         if getattr(args, "resubmit_prompt", None) is not None:
             config_mgr.set("feedback.resubmit_prompt", args.resubmit_prompt, save=False)
@@ -1162,9 +1174,18 @@ def validate_args(args):
         print("❌ 错误: 线程等待超时时间不能为负数")
         return False
 
-    if args.timeout is not None and args.timeout <= 0:
-        print("❌ 错误: 反馈超时时间必须大于0")
-        return False
+    if args.timeout is not None:
+        from ai_intervention_agent.runtime_constants import (
+            FEEDBACK_TIMEOUT_MAX,
+            FEEDBACK_TIMEOUT_MIN,
+        )
+
+        if not FEEDBACK_TIMEOUT_MIN <= args.timeout <= FEEDBACK_TIMEOUT_MAX:
+            print(
+                "❌ 错误: 反馈超时时间必须在 "
+                f"{FEEDBACK_TIMEOUT_MIN}-{FEEDBACK_TIMEOUT_MAX} 秒之间"
+            )
+            return False
 
     if args.port is not None and (
         args.port < TestConfig.PORT_MIN or args.port > TestConfig.PORT_MAX
@@ -1178,7 +1199,11 @@ def validate_args(args):
 def get_test_config(args):
     """获取测试配置信息"""
     try:
-        from ai_intervention_agent.server import get_feedback_prompts, get_web_ui_config
+        from ai_intervention_agent.server import (
+            get_feedback_config,
+            get_feedback_prompts,
+            get_web_ui_config,
+        )
 
         config, auto_resubmit_timeout = get_web_ui_config()
         resubmit_prompt, prompt_suffix = get_feedback_prompts()
@@ -1191,6 +1216,9 @@ def get_test_config(args):
 
         return {
             "server_config": config,
+            # ``config.timeout`` 是 HTTP 请求超时（web_ui.http_request_timeout），
+            # 反馈超时是 feedback.backend_max_wait（R1086）。
+            "feedback_timeout": get_feedback_config().timeout,
             "auto_resubmit_timeout": auto_resubmit_timeout,
             "resubmit_prompt": resubmit_prompt,
             "prompt_suffix": prompt_suffix,
@@ -1220,8 +1248,9 @@ def display_test_config(config_info):
         server_config = config_info["server_config"]
         print(f"   主机: {server_config.host}")
         print(f"   端口: {server_config.port}")
-        print(f"   反馈超时: {server_config.timeout}秒")
-        print(f"   重试: {server_config.max_retries}次")
+        print(f"   反馈超时 (backend_max_wait): {config_info['feedback_timeout']}秒")
+        print(f"   HTTP 请求超时: {server_config.timeout}秒")
+        print(f"   HTTP 重试: {server_config.max_retries}次")
     else:
         print("   ⚠️ 无法获取服务器配置，使用默认值")
         if config_info.get("error"):

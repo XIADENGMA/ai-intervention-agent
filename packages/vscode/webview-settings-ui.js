@@ -346,12 +346,16 @@
       macosNativeEnabled: getChecked("notifyMacOSNativeEnabled"),
 
       barkEnabled: getChecked("notifyBarkEnabled"),
-      barkUrl: getValue("notifyBarkUrl") || "https://api.day.app/push",
+      // R1093: a blank Push URL or click-link template means the default, here and on the
+      // Web UI page alike; whitespace alone is blank (the server strips a URL, so a URL of
+      // spaces would be no URL at all).
+      barkUrl: getValue("notifyBarkUrl").trim() || "https://api.day.app/push",
       barkDeviceKey: getValue("notifyBarkDeviceKey"),
       barkIcon: getValue("notifyBarkIcon"),
       barkAction: getValue("notifyBarkAction") || "none",
       barkUrlTemplate:
-        getValue("notifyBarkUrlTemplate") || "{base_url}/?task_id={task_id}",
+        getValue("notifyBarkUrlTemplate").trim() ||
+        "{base_url}/?task_id={task_id}",
     };
   }
 

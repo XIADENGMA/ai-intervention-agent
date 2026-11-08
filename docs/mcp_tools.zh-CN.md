@@ -224,8 +224,10 @@ schema 是严格的，没有列出的参数名会直接报错。下面这些名�
 - 通过 `ctx.info(...)` 把 `task.created` / `task.notified` / `task.completed`
   等事件回送 MCP client，让 Cursor / Claude Desktop / ChatGPT Desktop 在 chat
   sidebar 实时渲染进度
-- 受生产级中间件链保护（`ErrorHandling` + `RateLimiting` 10 req/s burst 20 +
-  `Timing` + `Logging`）
+- 受生产级中间件链保护，按调用顺序：`ErrorHandlingMiddleware`、`RateLimitingMiddleware`
+  （10 req/s，burst 20）、`ToolCallCounterMiddleware`（工具调用指标的计数器）、
+  `DereferenceRefsMiddleware`（FastMCP 自己加的）、`TimingMiddleware`、
+  `LoggingMiddleware`（实时列表见服务器信息资源的 `middleware` 字段）
 - 若发生异常/超时，会返回可配置提示语（见 `feedback.resubmit_prompt`）引导调用方
   重新调用该工具
 
@@ -233,12 +235,26 @@ schema 是严格的，没有列出的参数名会直接报错。下面这些名�
 
 Client 端可以通过 MCP `resources/read` 读取 `aiia://server/info`（MIME
 `application/json`，tags `diagnostics` / `self-info`）拿到当前 server 的
-JSON 快照：`name` / `version` / `transport` / `runtime`（Python 版本 +
-解释器路径 + 平台）/ `fastmcp.version` / `middleware`（中间件链）/
-`error_stats` / `web_ui`（host + port + reachability）/ `task_queue`
-（initialized + size + pending）。这个 resource 是**只读自检**——绝不会
-唤醒 Web UI 子进程或构造新的 task queue 单例，可以放心从状态面板里
-轮询。
+JSON 快照。表里反引号括起来的是应答里的 key，"web_ui" 这样的取值用普通引号。
+读不出来的块不给出它的值，而是在 error 字段里写明原因。
+
+| Key | 内容 |
+| --- | --- |
+| `name`、`version`、`transport` | 服务器名、版本，以及 "stdio" |
+| `error_stats` | 到目前为止 MCP 累计的异常，按 "异常类型:方法" 计数（没出过异常时为空） |
+| `build` | 源码检出的 `git_commit`、`git_branch`、`git_dirty`；安装出来的副本三项都是 "unknown" |
+| `runtime` | `python_version`、`python_executable`、`platform`、`python_implementation`、`started_at_unix`、`uptime_seconds` |
+| `process` | `pid`、`thread_count`、`peak_rss_bytes`、`user_cpu_seconds`、`sys_cpu_seconds`（后三项 Windows 上没有）、`open_fds`（Linux 上是个数，其他系统是 -1） |
+| `fastmcp` | FastMCP 库的 `version` |
+| `middleware` | 中间件链，按调用顺序列出类名 |
+| `web_ui` | `host`、`port`，以及 `running`：Web UI 在不在这个地址上应答 |
+| `task_queue` | `held_by`（"web_ui"：队列在 Web UI 进程里，常见情形；"this_process"：就在本进程里），以及读得到队列时的任务数 `total`、`pending`、`active` |
+| `interactive_feedback` | 该工具调用的 `created_total`、`completed_total`、`failed_total`；创建数减去另外两项就是还在等的 |
+| `sse_bus` | Web UI 的事件总线计数，和 `GET /api/system/sse-stats` 的应答一致，应答来自 1 秒缓存时多出 `cached` 和 `cache_age_s`；Web UI 没在运行时改为 `available` 和 `reason` |
+| `recent_logs` | 本进程和 Web UI 最近的 WARNING / ERROR 日志：`entries`（每条标明来源，"mcp" 或 "web_ui"）、`count`、`mcp_count`、`web_ui_count`，以及关于 Web UI 那部分有话要说时才出现的 `web_ui_meta`（Web UI 没在运行、取日志失败，或应答来自 1 秒缓存） |
+
+这个 resource 是**只读自检**——绝不会唤醒 Web UI 子进程或构造新的 task queue
+单例，可以放心轮询。
 
 #### 关于超时
 

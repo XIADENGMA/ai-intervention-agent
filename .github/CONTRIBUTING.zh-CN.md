@@ -162,13 +162,15 @@ locale 处理，照搬 anti-FOUC 模式：`localStorage.getItem
 
 | Wrapper | 定义位置 | 用途 |
 |---------|----------|------|
-| `_t` / `t` | `static/js/i18n.js` | 通用 Web UI t() |
-| `_tl` | `static/js/i18n.js` | t() + locale interpolation |
+| `t` | `static/js/app.js`、`packages/vscode/webview-ui.js`、`packages/vscode/webview-settings-ui.js` | 页面和面板各自的 t()，是 `AIIA_I18N.t` 的薄封装 |
+| `_t` | `static/js/multi_task.js`、`static/js/feedback_char_counter.js`、`static/js/slash-commands.js`、`packages/vscode/slash-commands.js` | 这几个文件私有的 t()，同样包着 `AIIA_I18N.t` |
+| `_tl` | `static/js/settings-manager.js` | 带 fallback 字符串的 t() |
+| `tl` | `packages/vscode/webview.ts` | 在扩展主进程里渲染面板 HTML：到语言文件里按 key 查句子并填入 `{{params}}` |
 | `hostT` | `packages/vscode/extension.ts` | VSCode 扩展主进程 |
 | `__vuT` | `static/js/validation-utils.js` | 本地 helper (避 import 循环) |
 | `__domSecT` | `static/js/dom-security.js` | 本地 helper |
 | `__ncT` | `packages/vscode/webview-notify-core.js` | 本地 helper (P8) |
-| `AIIA_I18N.t` | `static/js/i18n.js`（命名空间） | multi_task.js dot-access |
+| `AIIA_I18N.t` | `static/js/i18n.js`、`packages/vscode/i18n.js`（命名空间） | 上面这些 wrapper 背后的实现；`multi_task.js` 也直接调用它 |
 | `_resolveLabel` | `static/js/ios_a2hs_hint.js` | 带 fallback 的 i18n |
 | `tOrFallback` | `static/js/notification-manager.js` | 带 fallback 的 i18n (R884) |
 

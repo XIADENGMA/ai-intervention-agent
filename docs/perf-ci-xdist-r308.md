@@ -24,6 +24,12 @@ to `-n auto` by running `pytest -n auto --dist=loadfile` directly; a
 `ci_gate.py` switch for it is only a proposal (see "Per-environment
 override" below).
 
+> **Status (2026-11-08, R1089)**: the figures on this page are the
+> 2026-06-07 measurements on a suite of about 6.5k tests. The suite is now
+> about 18.8k tests in 1,072 files, and the pytest step of `ci_gate.py`
+> takes about four minutes with `-n 4`. Re-benchmark trigger 2 below has
+> fired and the table was not re-measured; the locked default is unchanged.
+
 ---
 
 ## Why not `-n auto`?
@@ -71,7 +77,7 @@ GitHub Actions runners as of 2026 are mostly 4 vCPU (standard tier), so
 | `loadgroup` | Manual grouping via `@pytest.mark.xdist_group` | N/A | N/A | Heavier maintenance |
 
 `loadfile` matches our test architecture: ~140 test files, each ~30-50
-tests. Same-file tests share `setUp` / fixtures more often than
+tests (on 2026-06-07; by 2026-11-08, 1,072 files of about 18 tests). Same-file tests share `setUp` / fixtures more often than
 cross-file, so loadfile both preserves locality (less fixture
 re-initialization) and provides natural test isolation against
 pollution. `worksteal` shaves only ~0.4s but introduces non-deterministic

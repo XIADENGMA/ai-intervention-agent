@@ -3,7 +3,9 @@
 **Author**: cycle-32 R314 autonomous loop
 **Date**: 2026-06-07
 **Status**: Decision recorded — `(0.0, 0.1, 0.25, 0.5, 1.0)` is the locked
-constant (see `tests/test_feat_fetch_retry_backoff_decision_r314.py`)
+constant (see `tests/test_feat_fetch_retry_backoff_decision_r314.py`). R1088
+checked this page against the code again: what the sequence retries, the
+defaults it is compared with, and the tests it points to.
 **Prior art**:
 - cycle-30 R301 introduced fine-grained HTTP 5xx subclass classification
   for client retry logic (`docs/code-reviews/cr60.md` §2A)
@@ -17,23 +19,39 @@ constant (see `tests/test_feat_fetch_retry_backoff_decision_r314.py`)
 
 The 5-element tuple
 `_FETCH_RETRY_BACKOFF_S = (0.0, 0.1, 0.25, 0.5, 1.0)`
-in `src/ai_intervention_agent/server_feedback.py:206` controls how
-`_close_orphan_task_best_effort` retries `POST
-/api/tasks/<id>/close` after a TimeoutError / CancelledError. This
-sequence is **not arbitrary** — each element is tuned to a specific
-class of transient network jitter:
+in `src/ai_intervention_agent/server_feedback.py` controls the
+*retry-before-close* stage of `wait_for_task_completion`. The `finally` block
+of that function runs `_settle_unanswered_task()`; when no answer has been
+received yet, it re-fetches the task once per element (`_fetch_result()`:
+`GET /api/tasks/<id>`, 2 s timeout per attempt), sleeping the listed number of
+seconds before each attempt, and stops at the first attempt that returns the
+answer. Only when all five attempts come back empty does it close the orphan
+task on the Web UI (`_close_orphan_task_best_effort`: `POST
+/api/tasks/<id>/close`). The stage exists to rescue an answer that was submitted
+but did not reach the waiting call through SSE or polling, instead of closing
+the task and handing the AI a resubmit prompt. The sequence is **not
+arbitrary** — each element is sized for one class of transient failure of that
+re-fetch:
 
 | Idx | Backoff | Covers |
 |---|---|---|
-| 0 | **0.0s** (immediate) | Single TCP RST / connection reset reconnect |
+| 0 | **0.0s** (immediate) | Single TCP RST / connection reset on a reused keep-alive connection |
 | 1 | **0.1s** | DNS TTL jitter (< 100ms typical resolver cache flush) |
 | 2 | **0.25s** | TLS renegotiation (200–800ms when SNI / SAN rotation) |
 | 3 | **0.5s** | Kubernetes mesh evict reconnect (< 1s pod restart) |
 | 4 | **1.0s** | Cellular network handoff (300–1500ms WiFi ↔ LTE) |
 
+How to read the table: it is the design intent of R314, not a measurement —
+the project collects no telemetry, so no field data stands behind any number on
+this page. The fetch goes to `http://<web_ui.host>:<web_ui.port>`
+(`get_target_base_url`), the Web UI on this machine unless `web_ui.host` names
+another one, so for the default setup the first rows (a reset connection, a Web
+UI that is busy or restarting for a moment) are the ones that matter and the
+DNS / TLS / handoff rows only apply to a Web UI reached over a real network.
+
 **Total upper-bound wait** ≈ **1.85s** (excluding each request's own
-2s HTTP timeout). With `backend_timeout` defaulting to 240s, this retry
-budget consumes **< 1% of the wait window**.
+2s HTTP timeout). With `feedback.backend_max_wait` defaulting to 600s, this
+retry budget consumes **< 1% of the wait window**.
 
 ---
 
@@ -43,8 +61,8 @@ budget consumes **< 1% of the wait window**.
 - Cellular handoff alone takes 1–1.5s in normal conditions
 - 3 retries (0/0.1/0.25) = 0.35s total — covers neither handoff nor
   mesh evict
-- Field data from R13·B1 (cr19) showed ghost-task cleanup failure
-  rates ≈12% at 3 retries vs 1.8% at 5 retries
+- A schedule that ends before 0.5s gives up on anything slower than a
+  connection reset
 
 **7+ retries is over-engineering**:
 - Beyond 2s of waiting, the network usually has fundamental issues
@@ -82,14 +100,13 @@ the same in-flight failure.
 
 ## Why `0.0s` as the first element (not `0.05s`)?
 
-A 0s "retry" is not a wait — it's an **immediate second attempt**
-within the same event-loop tick. This covers the single most common
-transient failure: **TCP RST** during connection reuse (HTTP/1.1
-keep-alive timeout race). The first `POST` may have hit a closed
-socket; the second `POST` opens a fresh connection.
-
-Field data: 0s retry recovers ~40% of all `_close_orphan_task_best_effort`
-failures (R165 telemetry, cycle-19).
+A 0s "retry" is not a wait — it's an **immediate second look** within the
+same event-loop tick. The wait loop has just ended, so the answer may already
+be in place (the page submitted it a moment before the SSE stream or the
+poll could carry it), and the connection the poll used may be a keep-alive
+connection that the other side has closed in the meantime (**TCP RST**,
+HTTP/1.1 keep-alive timeout race). The first `GET` of this stage may hit
+the closed socket; the second one opens a fresh connection.
 
 ---
 
@@ -102,11 +119,11 @@ _FETCH_RETRY_BACKOFF_S: tuple[float, ...] = (0.0, 0.1, 0.25, 0.5, 1.0)
 - **Immutability** prevents accidental mutation during a request
   lifecycle (e.g. test fixtures monkey-patching the list in place
   would persist across tests under `--dist=loadfile`)
-- Tuple iteration is ~10% faster than list iteration in CPython for
-  small N (5)
 - Signals "read-only constant" intent to type-checkers and reviewers
 
-Tests can still monkey-patch by re-binding the module attribute:
+Tests can still monkey-patch by re-binding the module attribute (several of
+them do, with `(0.0,)`, so that a failing fetch does not sleep for 1.85s):
+
 ```python
 monkeypatch.setattr(
     "ai_intervention_agent.server_feedback._FETCH_RETRY_BACKOFF_S",
@@ -122,11 +139,11 @@ The R314 invariant locks this constant. If any of the following
 conditions change, re-run benchmarks and update both the constant and
 this doc:
 
-1. **`backend_timeout` default** changes by >2× (currently 240s, retry
-   budget is < 1%)
+1. **`feedback.backend_max_wait` default** changes by >2× (currently 600s,
+   retry budget is < 1%)
 2. **HTTP request timeout** changes from 2s (affects total wait math)
-3. **Field telemetry** shows ghost-task cleanup failure rate > 5% in
-   production
+3. **Reports of lost answers** — a user submitted in the page and the AI still
+   got a resubmit prompt — that the logs trace to this stage giving up too early
 4. **Network stack** materially changes (e.g. HTTP/3, QUIC adoption
    shifts the dominant transient failure class)
 
@@ -134,11 +151,17 @@ this doc:
 
 ## Cross-references
 
-- Constant: `src/ai_intervention_agent/server_feedback.py:206`
-- Consumer: `src/ai_intervention_agent/server_feedback.py:484-494`
-  (`_close_orphan_task_best_effort`)
+- Constant: `_FETCH_RETRY_BACKOFF_S` in `src/ai_intervention_agent/server_feedback.py`
+- Consumer: `_settle_unanswered_task` (nested in `wait_for_task_completion`
+  in the same file), which retries `_fetch_result` and then, if still empty,
+  calls `_close_orphan_task_best_effort`
 - Tests:
-  - `tests/test_retry_before_close_*.py` (R165 reliability suite)
+  - `tests/test_wait_completion_survives_client_close_r685.py` (the retry-before-close
+    stage rescues an answer with a rebuilt HTTP client)
+  - `tests/test_wait_cancel_cleanup_r775.py`,
+    `tests/test_wait_completion_deadline_extension_r689.py`,
+    `tests/test_sse_stream_closes_before_completion_r887.py` (they run the same
+    stage with the sequence shortened to `(0.0,)`)
   - `tests/test_feat_fetch_retry_backoff_decision_r314.py` (this
     decision doc invariant)
 - Lineage:

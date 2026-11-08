@@ -1,7 +1,10 @@
 <!--
-  English template.  For the Chinese version, append `?template=PULL_REQUEST_TEMPLATE.zh-CN.md`
-  to the PR URL, or open the PR with that template selected.
-  中文模板请在 PR URL 末尾追加 `?template=PULL_REQUEST_TEMPLATE.zh-CN.md`。
+  English template: GitHub fills a new pull request with this file.  For the Chinese version, copy the
+  text of `PULL_REQUEST_TEMPLATE.zh-CN.md` into the description.  The `?template=` URL parameter cannot
+  select it: it only reads files inside a `PULL_REQUEST_TEMPLATE/` subdirectory
+  (https://docs.github.com/en/pull-requests/reference/using-query-parameters-to-create-a-pull-request).
+  中文模板：把 `PULL_REQUEST_TEMPLATE.zh-CN.md` 的内容复制到 PR 描述里。`?template=` 参数选不中它，
+  它只读 `PULL_REQUEST_TEMPLATE/` 子目录里的文件。
 
   Delete sections that do not apply.  Dependabot-generated dependency PRs may
   delete everything below this comment.

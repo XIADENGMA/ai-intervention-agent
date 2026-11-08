@@ -796,10 +796,18 @@ class _SSEBus:
         - ``subscriber_count``：当前活跃订阅者数（基线指标）；
         - ``history_size``：当前 history deque 长度（≤ ``_HISTORY_MAXLEN``）；
         - ``heartbeat_total``（R51-B）：generator 因 ``q.get`` 超时而 yield
-          一帧 ``event: heartbeat`` 的累计次数。
+          一帧 ``event: heartbeat`` 的累计次数；
+        - ``oversize_drops``：序列化后超过字节上限、被 ``oversize_drop`` 提示
+          事件顶替的 ``emit()`` 累计次数；
+        - ``emit_by_type``：事件类型 → ``emit()`` 累计次数（类型超过
+          ``_EMIT_BY_TYPE_MAX_CARDINALITY`` 种时，多出来的计入 ``__other__``）；
+        - ``latency_ms``（R134）：emit→deliver 延迟分布快照；
+        - ``schema_validate_mode`` / ``schema_violation_total``：payload schema
+          校验的模式（``off`` / ``warn`` / ``strict``）和违规累计次数。
 
-        所有字段都是单调累计（除了 ``subscriber_count`` / ``history_size`` 是
-        瞬时值），caller 可以记录两次快照后做差，得到一段窗口内的速率。
+        所有字段都是单调累计（除了 ``subscriber_count`` / ``history_size`` /
+        ``latency_ms`` / ``schema_validate_mode`` 是瞬时值），caller 可以记录两次
+        快照后做差，得到一段窗口内的速率。
         """
         with self._lock:
             emit_by_type = dict(self._emit_by_type) if self._emit_by_type else {}
@@ -894,9 +902,24 @@ class TaskRoutesMixin:
               - Tasks
             produces:
               - text/event-stream
+            parameters:
+              - in: query
+                name: last_event_id
+                type: integer
+                required: false
+                description: |
+                  断线重连时带上最后收到的事件 id（事件帧 ``id:`` 行的值）。服务端先把缓冲区
+                  （最近 128 条）里 id 更大的事件按序补发；缺的事件已被挤出缓冲时，先收到一条
+                  ``gap_warning`` 事件（没有 ``id:`` 行），客户端应重新读一次 ``GET /api/tasks``。
+                  不是正整数的值按没带处理；服务重启后事件编号从 1 重来，比最新编号还大的值同样按没带处理。
+              - in: header
+                name: Last-Event-ID
+                type: integer
+                required: false
+                description: 与 last_event_id 相同；浏览器 EventSource 自动重连时自带。两个都给时用 last_event_id。
             responses:
               200:
-                description: SSE 事件流（连接后立即发一个注释帧，之后是 task_changed 事件 + 25s 心跳）
+                description: SSE 事件流（连接后立即发一个注释帧，之后是 task_changed 事件 + 25s 心跳；续传有缺口时多一条 gap_warning）
             """
             # No ``Connection`` header: PEP 3333 forbids a WSGI application to set a hop-by-hop
             # header, and Waitress (the server docs/deployment.md recommends) enforces it by
@@ -1031,11 +1054,6 @@ class TaskRoutesMixin:
                           deadline:
                             type: number
                             description: 截止时间戳 (server_time + remaining_time)
-                          completed_at:
-                            type: string
-                            format: date-time
-                            nullable: true
-                            description: 完成时间 (任务未完成时为 null)
                           extends_used:
                             type: integer
                             description: 用户主动扩展倒计时次数 (>= extends_max 时按钮 disabled)
@@ -1085,6 +1103,9 @@ class TaskRoutesMixin:
                         completed:
                           type: integer
                           description: 已完成任务数
+                        max:
+                          type: integer
+                          description: 队列最多同时容纳的未回答任务数（默认 10）；已有这么多未回答的任务时，新任务加不进去
                     server_time:
                       type: number
                       description: 服务器当前时间 (Unix timestamp 秒), 客户端用于校准 remaining_time
@@ -1320,9 +1341,145 @@ class TaskRoutesMixin:
                   晚于此 ISO 8601 时间戳的任务。缺失则全量导出（与 R125
                   行为一致）。例：since=2024-01-15T00:00:00Z 或
                   since=2024-01-15T08:00:00+00:00。
+            produces:
+              - application/json
+              - text/markdown
             responses:
               200:
-                description: 任务快照文件（带 Content-Disposition 触发下载）
+                description: |
+                  任务快照文件，带 Content-Disposition 触发下载（文件名 ``ai-intervention-agent-tasks-<UTC 时间戳>.json``
+                  或 ``.md``）。``format=json``（默认）答 ``application/json``，结构见下面的 schema；
+                  ``format=markdown`` 答 ``text/markdown`` 文本，不是 JSON。
+                schema:
+                  type: object
+                  properties:
+                    success:
+                      type: boolean
+                      description: 恒为 true
+                    schema_version:
+                      type: integer
+                      description: 导出文档的结构版本号，目前恒为 1
+                    exported_at:
+                      type: string
+                      format: date-time
+                      description: 导出的时刻 (UTC, ISO 8601)
+                    server_time:
+                      type: number
+                      description: 服务器当前时间 (Unix timestamp 秒)，各任务的 remaining_time / deadline 按这一刻算
+                    stats:
+                      type: object
+                      description: 导出时队列里的任务数（与 GET /api/tasks 的 stats 相同，不受 since 过滤影响）
+                      properties:
+                        total:
+                          type: integer
+                          description: 任务总数
+                        pending:
+                          type: integer
+                          description: 待处理任务数
+                        active:
+                          type: integer
+                          description: 激活中任务数
+                        completed:
+                          type: integer
+                          description: 已完成任务数
+                        max:
+                          type: integer
+                          description: 队列最多同时容纳的未回答任务数（默认 10）
+                    include_images:
+                      type: boolean
+                      description: 请求里 include_images 的取值（没带为 true）；false 时每个任务 result.images 里每张图的 data 被剔除
+                    since:
+                      type: string
+                      format: date-time
+                      nullable: true
+                      description: 请求里 since 解析出的时间点 (ISO 8601)；没带为 null
+                    incremental:
+                      type: boolean
+                      description: 是否按 since 过滤过（带了 since 为 true）
+                    tasks:
+                      type: array
+                      description: 导出的任务（带 since 时只含 created_at 或 completed_at 晚于它的任务）
+                      items:
+                        type: object
+                        properties:
+                          task_id:
+                            type: string
+                            description: 任务唯一 ID
+                          status:
+                            type: string
+                            enum: [pending, active, completed]
+                            description: 任务状态 (pending=待处理, active=激活, completed=已完成)
+                          prompt:
+                            type: string
+                            description: 提示文本 (完整内容, 不截断；GET /api/tasks 只给前 100 字符)
+                          predefined_options:
+                            type: array
+                            nullable: true
+                            items:
+                              type: string
+                            description: 预定义选项列表；任务没带选项时为 null
+                          predefined_options_defaults:
+                            type: array
+                            nullable: true
+                            items:
+                              type: boolean
+                            description: 与 predefined_options 一一对应的默认选中状态；任务没带默认值时为 null
+                          auto_resubmit_timeout:
+                            type: number
+                            description: 倒计时秒数, 0=禁用
+                          remaining_time:
+                            type: number
+                            description: 剩余倒计时秒数
+                          deadline:
+                            type: number
+                            description: 截止时间戳 (server_time + remaining_time)
+                          extends_used:
+                            type: integer
+                            description: 用户主动扩展倒计时次数
+                          extends_max:
+                            type: integer
+                            description: 倒计时扩展次数上限 (来自 server_config)
+                          feedback_placeholder:
+                            type: string
+                            nullable: true
+                            description: 每任务可选 textarea placeholder, null = 走 i18n 默认值
+                          header_label:
+                            type: string
+                            nullable: true
+                            description: 短标签 chip (≤16 chars)
+                          loop_id:
+                            type: string
+                            nullable: true
+                            description: 同一目标多轮任务共享的稳定 ID (≤64 chars, agent 自定义)
+                          loop_objective:
+                            type: string
+                            nullable: true
+                            description: loop 目标一句话描述 (≤500 chars)
+                          loop_phase:
+                            type: string
+                            nullable: true
+                            description: 当前阶段 (investigate/implement/verify/review 等自由文本, ≤32 chars)
+                          success_criteria:
+                            type: string
+                            nullable: true
+                            description: 可验证的完成判据 (≤500 chars)
+                          iteration_label:
+                            type: string
+                            nullable: true
+                            description: 轮次标签 (如 iter-3 / attempt-2, ≤32 chars)
+                          created_at:
+                            type: string
+                            format: date-time
+                            description: 任务创建时间 (ISO 8601)
+                          completed_at:
+                            type: string
+                            format: date-time
+                            nullable: true
+                            description: 任务完成时间 (ISO 8601)；任务还没完成时为 null
+                          result:
+                            type: object
+                            nullable: true
+                            description: 反馈结果 (任务未完成时为 null, 完成后含 user_input/selected_options/images)；include_images=false 时 images 里每张图只剩元数据，result 顶层加 images_stripped=true
               400:
                 description: 不支持的 format 参数 / since 不是合法 ISO 8601
                 schema:
@@ -1545,6 +1702,10 @@ class TaskRoutesMixin:
         @self.limiter.limit("60 per minute")
         def create_task() -> ResponseReturnValue:
             """创建新任务
+
+            旧客户端用的四个键名 ``id``、``message``、``options``、``timeout`` 仍然认：
+            它们分别顶替 ``task_id``、``prompt``、``predefined_options``、
+            ``auto_resubmit_timeout``，只在请求里没有后者这个键时才用。
             ---
             tags:
               - Tasks
@@ -1590,6 +1751,40 @@ class TaskRoutesMixin:
                       maximum: 3600
                       default: 240
                       description: 倒计时秒数；0=禁用；非零值范围 [10, 3600]，与 server_config.AUTO_RESUBMIT_TIMEOUT_MAX 对齐（与 POST /api/update-feedback-config 同字段一致）
+                    feedback_placeholder:
+                      type: string
+                      maxLength: 200
+                      description: |
+                        这个任务的 textarea placeholder。去掉首尾空白；空白或不是字符串按没传；
+                        超过 200 个字符的部分被截掉。没传时页面用默认文案。
+                    header_label:
+                      type: string
+                      maxLength: 16
+                      description: 渲染在提示上方的短标签。清理同 feedback_placeholder，超过 16 个字符的部分被截掉。
+                    loop_id:
+                      type: string
+                      maxLength: 64
+                      description: 同一个目标的多轮任务共用的 ID（agent 自己取）。清理同 feedback_placeholder，超过 64 个字符的部分被截掉。
+                    loop_objective:
+                      type: string
+                      maxLength: 500
+                      description: |
+                        这个 loop 的目标，一句话。清理同 feedback_placeholder，超过 500 个字符的部分被截掉；
+                        没传而 loop_id 有值时，沿用同一个 loop_id 上一轮的值。
+                    loop_phase:
+                      type: string
+                      maxLength: 32
+                      description: 这一轮所处的阶段（investigate / implement / verify / review 等自由文本）。清理同 feedback_placeholder，超过 32 个字符的部分被截掉。
+                    success_criteria:
+                      type: string
+                      maxLength: 500
+                      description: |
+                        可以验证的完成判据。清理同 feedback_placeholder，超过 500 个字符的部分被截掉；
+                        没传而 loop_id 有值时，沿用同一个 loop_id 上一轮的值。
+                    iteration_label:
+                      type: string
+                      maxLength: 32
+                      description: 轮次标签（如 iter-3）。清理同 feedback_placeholder，超过 32 个字符的部分被截掉。
                     prompt_images:
                       type: array
                       items:
@@ -1599,6 +1794,22 @@ class TaskRoutesMixin:
                         每项形如 {"data": "<base64>"}（单张 ≤ 8 MB，最多 8 张，合计 ≤ 16 MB）。
                         格式只看文件头（png/jpeg/gif/webp/bmp/avif），不合格的条目保留位置但
                         不可访问（GET 返回 404）。仅保存在内存里，不写入持久化文件。
+                    id:
+                      type: string
+                      description: task_id 的旧名字；请求里没有 task_id 键时才用，规则相同。
+                    message:
+                      type: string
+                      description: prompt 的旧名字；请求里没有 prompt 键时才用，规则相同。
+                    options:
+                      type: array
+                      items:
+                        type: string
+                      description: predefined_options 的旧名字；请求里没有 predefined_options 键时才用，规则相同。
+                    timeout:
+                      type: integer
+                      minimum: 0
+                      maximum: 3600
+                      description: auto_resubmit_timeout 的旧名字；请求里没有 auto_resubmit_timeout 键时才用，规则相同。
             responses:
               200:
                 description: 任务创建成功
@@ -1953,6 +2164,34 @@ class TaskRoutesMixin:
                           type: object
                           nullable: true
                           description: 反馈结果 (任务未完成时为 null, 完成后含 user_input/selected_options/images)
+                        feedback_placeholder:
+                          type: string
+                          nullable: true
+                          description: 每任务可选 textarea placeholder, null = 走 i18n 默认值
+                        header_label:
+                          type: string
+                          nullable: true
+                          description: 短标签 chip (≤16 chars), 渲染在 task pane prompt 之上
+                        loop_id:
+                          type: string
+                          nullable: true
+                          description: 同一目标多轮任务共享的稳定 ID (≤64 chars, agent 自定义)
+                        loop_objective:
+                          type: string
+                          nullable: true
+                          description: loop 目标一句话描述 (≤500 chars)
+                        loop_phase:
+                          type: string
+                          nullable: true
+                          description: 当前阶段 (investigate/implement/verify/review 等自由文本, ≤32 chars)
+                        success_criteria:
+                          type: string
+                          nullable: true
+                          description: 可验证的完成判据 (≤500 chars)
+                        iteration_label:
+                          type: string
+                          nullable: true
+                          description: 轮次标签 (如 iter-3 / attempt-2, ≤32 chars)
               404:
                 description: 任务不存在
                 schema:

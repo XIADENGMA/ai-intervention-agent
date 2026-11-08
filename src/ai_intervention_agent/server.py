@@ -520,9 +520,12 @@ def _web_ui_task_counts() -> dict[str, object]:
     "aiia://server/info",
     name="Server Info",
     description=(
-        "Self-information for ai-intervention-agent MCP server. Returns version, "
-        "transport, runtime details, middleware chain, accumulated error stats, "
-        "Web UI runtime status, and task-queue snapshot as JSON."
+        "Self-information for ai-intervention-agent MCP server, as JSON. Top-level "
+        "keys: name, version, transport, error_stats, build (git commit of a source "
+        "checkout), runtime, process, fastmcp, middleware, web_ui (host, port, "
+        "running), task_queue (which process holds the queue, and its counts), "
+        "interactive_feedback (tool-call counters), sse_bus (event bus counters of "
+        "the Web UI) and recent_logs (latest WARNING / ERROR lines of both processes)."
     ),
     mime_type="application/json",
     tags={"diagnostics", "self-info"},

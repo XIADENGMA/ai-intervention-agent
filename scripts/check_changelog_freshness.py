@@ -13,7 +13,9 @@ v2.6.0，PR 标题甚至提到 v2.6.1 — three-way doc drift。
      ``### Added / Changed / Fixed`` 子节有内容）—— 否则积压了
      无文档的工作。
 
-通过 ``pre-commit`` / CI 调用：
+``pre-commit`` 不调用它；CI 通过 ``tests/test_changelog_freshness_invariant.py``
+在 HEAD 上跑它（默认和 ``--strict`` 两种模式）；发版前再手动跑一遍
+（``docs/release-checklist.md``）：
 
     uv run python scripts/check_changelog_freshness.py [--strict]
 

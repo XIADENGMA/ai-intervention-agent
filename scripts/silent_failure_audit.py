@@ -58,7 +58,7 @@ BASELINE_PATH = REPO_ROOT / "tests" / "data" / "silent_failure_baseline_r120.jso
 
 
 def _qualified_name(node: ast.AST, parents: list[ast.AST]) -> str:
-    """根据 AST 父链拼出 ``ClassName.method_name`` / ``module_level`` 名字。"""
+    """根据 AST 父链拼出 ``ClassName.method_name`` / ``<module>`` 名字。"""
     chain: list[str] = []
     for parent in parents:
         if isinstance(

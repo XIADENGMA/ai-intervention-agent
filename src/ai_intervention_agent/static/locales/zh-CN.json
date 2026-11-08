@@ -208,7 +208,7 @@
     "closeFailed": "关闭服务失败，正在刷新页面…",
     "closeUIFailed": "关闭服务请求失败，正在刷新页面…",
     "enableBarkFirst": "请先启用 Bark 通知",
-    "configureBark": "请先填写推送地址和设备 Key",
+    "configureBark": "请先填写设备 Key",
     "sendingBark": "正在发送 Bark 测试通知…",
     "barkFailed": "Bark 通知发送失败",
     "barkTestFailed": "Bark 测试通知失败: {{reason}}",

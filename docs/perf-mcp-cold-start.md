@@ -2,6 +2,10 @@
 
 > 中文版：[`perf-mcp-cold-start.zh-CN.md`](perf-mcp-cold-start.zh-CN.md)
 
+> **Status (2026-11-08, R1089)**: the figures on this page (milliseconds, sizes, and the counts of
+> files, tags, lines and tests) were measured when each change landed (R20.x). The code base has
+> grown since, so read them as the evidence for each decision, not as a description of the tree today.
+
 This document captures the design rationale, measurements, and trade-offs of
 the **R20.x performance optimization batch** (R20.4 → R20.14), which took the
 end-to-end "AI agent calls `interactive_feedback` → user sees the Web UI"
@@ -82,7 +86,7 @@ session, so the cost is permanently amortized.
   this is invisible against typical AI-tool latency (network round-trip
   ~200–500 ms). Acceptable.
 - **`find_spec` calls add up if you forget them** — a missing `_HAS_FOO`
-  guard re-imports `foo` at hot-path entry. The 19 mock-friendly tests in
+  guard re-imports `foo` at hot-path entry. The mock-friendly tests in
   `tests/test_lazy_*` lock the discipline.
 
 ## Layer 1.5 · Subprocess spawn-to-listen (R20.11)
@@ -178,7 +182,7 @@ Safari 14+.
 
 ### Measurements
 
-`tests/test_browser_perf_r20_12.py` (27 invariant tests) locks the source
+`tests/test_browser_perf_r20_12.py` locks the source
 behavior. End-to-end FCP isn't a stable CI metric (depends on browser, GPU,
 DPI), so we don't have a single number — but each cut is well-contained and
 individually measurable.
@@ -220,9 +224,9 @@ but unblocks future async-friendly init.)
 
 **R20.13-D · lazy locale registration** — `webview-ui.js::ensureI18nReady`
 used to eager-register *all* locales (`Object.keys(__AIIA_I18N_ALL_LOCALES)`).
-Now eager-registers only the active language + `'en'` fallback (the
-`i18n.js::_resolvePath` line 558–559 contract requires `'en'` always
-registered for missing-key fallback). A new `ensureLocaleRegistered(lang)`
+Now eager-registers only the active language + `'en'` fallback (`i18n.js`'s
+`_resolvePath` and `t()` fall back to the `'en'` locale for a missing key, so
+`'en'` must always be registered). A new `ensureLocaleRegistered(lang)`
 helper lazy-registers any other locale on-demand when `applyServerLanguage`
 detects a runtime language switch. **Saves 50–100 µs at startup.**
 
@@ -245,7 +249,7 @@ A is the headline number. C/D/E are noise-floor optimizations; we kept them
 because the user explicitly insisted ("领导表态类坚持") and they're
 zero-risk pure refactors.
 
-`tests/test_vscode_perf_r20_13.py` (25 tests) locks all six cuts.
+`tests/test_vscode_perf_r20_13.py` locks all six cuts.
 
 ### Trade-offs
 
@@ -299,7 +303,8 @@ benchmarks that are inherently more deterministic.
 
 ### R20.14-C · Cross-process hot-path optimizations
 
-The "MCP `task_status_change` → plugin status bar updates" round-trip:
+The "task status change → plugin status bar updates" round-trip (the SSE event
+it travels as is `task_changed`):
 
 ```
 TaskQueue._trigger_status_change
@@ -352,7 +357,7 @@ TaskQueue._trigger_status_change
   emitted from a stale snapshot (race between `_trigger_status_change` and
   another mutation). The fetch corrects within ~85 ms. Acceptable trade.
 
-`tests/test_cross_process_perf_r20_14c.py` (22 tests) covers the contract.
+`tests/test_cross_process_perf_r20_14c.py` covers the contract.
 
 ### R20.14-D · Static asset gzip pre-compression
 
@@ -397,7 +402,7 @@ uv run python scripts/precompress_static.py --check
 uv run python scripts/precompress_static.py --clean
 ```
 
-`tests/test_static_compression_r20_14d.py` (35 tests) covers the script,
+`tests/test_static_compression_r20_14d.py` covers the script,
 the negotiator (`_client_accepts_gzip`), the helper
 (`_send_with_optional_gzip`), and end-to-end integration through the real
 `WebFeedbackUI` test client.

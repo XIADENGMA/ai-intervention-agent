@@ -2,6 +2,9 @@
 
 > English: [`perf-web-asset-pipeline.md`](perf-web-asset-pipeline.md)
 
+> **状态（2026-11-08，R1089）**：本页的数字（毫秒、体积，以及文件、标签、行数、测试的数量）都是各项改动
+> 落地时（R21.x，v1.5.28）测的。之后代码库又长大了，请把它们当作每个决策的依据，而不是今天这棵代码树的描述。
+
 本文档记录 **R21.x 性能优化批次**（R21.1 → R21.4）的设计动因、测量数据
 与权衡取舍。R21.x 关注的是**浏览器侧网络/缓存层**——介于已优化好的服务端
 （R20.x）与用户浏览器之间。R21.x 不再针对服务端冷启动（R20.x 已经把那条
@@ -89,8 +92,7 @@ script 请求" 之间有 ~30-50 ms 的间隙。
 
 - **URL 字节级一致**：preload `href` 必须和对应 `<script src>` 字节级
   完全相同（包括 `?v=` query），否则 preload cache 命中失败。
-  `tests/test_critical_preload_r21_1.py`（24 测试）用字节级 byte-parity
-  锁住；
+  `tests/test_critical_preload_r21_1.py` 用字节级 byte-parity 锁住；
 - **preload 链接不带 nonce**：HTML spec 规定 `<link rel="preload">` 不
   执行脚本，只是发起网络请求。加 `nonce` 在 CSP 上是冗余的，且会让
   reviewer 误以为开发者不懂规范；
@@ -100,7 +102,7 @@ script 请求" 之间有 ~30-50 ms 的间隙。
 
 #### 来源
 
-Commit `4cc367a` · 24 测试在 `tests/test_critical_preload_r21_1.py`。
+Commit `4cc367a` · 测试在 `tests/test_critical_preload_r21_1.py`。
 
 ### R21.2/R459 · Service Worker 静态资源 stale-while-revalidate
 
@@ -222,12 +224,12 @@ R21.2 故意**不**做的事：
 测试故意走 source-text invariant 而非 jsdom 集成测试，因为 Service
 Worker 在 jsdom 中规范支持极差：`Cache` / `self.clients` /
 `self.skipWaiting` 全是 stub，"通过"的 jsdom SW 测试主要证明 mock
-内部一致，并不证明 SW 在真实浏览器里行为正确。26 个测试在
+内部一致，并不证明 SW 在真实浏览器里行为正确。测试在
 `tests/test_sw_static_cache_r21_2.py`。
 
 #### 来源
 
-Commit `ba30a61` · 26 测试在 `tests/test_sw_static_cache_r21_2.py`。
+Commit `ba30a61` · 测试在 `tests/test_sw_static_cache_r21_2.py`。
 
 ### R21.4 · Brotli 预压缩（br > gzip > identity）
 
@@ -306,7 +308,7 @@ R21.4 故意**不**做的事：
 
 #### 来源
 
-Commit `c095185` · 43 测试在 `tests/test_brotli_precompress_r21_4.py`。
+Commit `c095185` · 测试在 `tests/test_brotli_precompress_r21_4.py`。
 
 ## 第 3 层 · VSCode 插件（R21.3 · 否决，保留推理）
 
@@ -374,8 +376,8 @@ R21.3 假设的粗略估算：
    还是 build-on-demand？
 5. **测试重写**：`tests/test_vscode_*.py` 中 30+ 个测试直接读
    `packages/vscode/webview-ui.js` 当字符串然后 grep 模式。Bundling 会
-   重排/重命名符号，破坏 ~所有这些测试；要从头写
-   `tests/test_vscode_bundle_*.py`。
+   重排/重命名符号，破坏 ~所有这些测试；要从头写一整套面向 bundle 的
+   测试。
 
 估计成本：**2-3 天细致工程 + ~50 个测试重写**，换来 **2-10 ms**
 wall-time。ROI 明显是负的。

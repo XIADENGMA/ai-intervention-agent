@@ -215,6 +215,13 @@ notification per-provider）。任何子系统探测失败仅会让对应 metric
   `absent(aiia_sse_schema_violation_total)` 可分清「监控关闭」vs「监控开启且 0
   violation」两类 ops 状态）暴露。一条 emit 多字段错只算 1 次 violation（避免噪声
   膨胀）。
+- `AI_AGENT_ENABLE_SWAGGER` —— 交互式 API 文档的 opt-in 开关。`1`、`true`、`yes`、`on`（不区分大小写，忽略首尾空格）
+  为开启；其它取值或没设置都是关闭。开启时 Web UI 在 `/apidocs/` 提供 Swagger UI，在 `/apispec_1.json` 提供
+  OpenAPI 文档；关闭（默认）时不导入 `flasgger`（启动少约 75 ms，R23.3），`/apidocs/` 返回一个简短页面，
+  写明怎么打开，并链到 [API 文档](api.zh-CN/index.md)。**Web UI 进程启动时读一次**。这个进程继承启动它的
+  MCP 服务器的环境，所以要写在 MCP 服务器条目的 `env` 里，然后重启。
+- `AIIA_BUILD_ID` —— 一段自由文本（提交哈希、CI 构建号），Web UI 把它作为 `build_id` 放在
+  `GET /api/capabilities` 的返回里；没设置时为空字符串。没有别处读它。
 
 ### 跨平台用户配置目录
 
@@ -308,6 +315,8 @@ notification per-provider）。任何子系统探测失败仅会让对应 metric
 | `bark_timeout`            | number  | `10`                              | 请求超时秒数，范围 `[1, 300]`                                                               |
 
 Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` 和操作系统的代理设置，也没有代理选项；网络只能经代理访问外网时见[故障排查 §4](troubleshooting.zh-CN.md#4-通知没响web--声音--系统--bark)。
+
+`bark_url` 为空表示没有设置 Bark：什么都不会发送。网页设置页和 VS Code 面板在这种情况下显示 `https://api.day.app/push`，并在下一次保存时把它写进来；`bark_url_template` 为空表示不给通知加链接，两个界面保存时都用默认模板而不是空值；直接改 `config.toml` 或调用 REST 接口的客户端，写什么就是什么。
 
 ### `web_ui`（Web UI）
 
@@ -452,7 +461,7 @@ frontend_countdown = 240
 
 1. 打开 iPhone 自带的「快捷指令」（Shortcuts）App。
 2. 点击右上角 **+** 新建一个快捷指令，顶部命名为 `ai intervention agent`。
-3. 添加第一个动作：搜索 **URL**，填入你的 Web UI 地址（例如 `http://ai.local:8081`）。
+3. 添加第一个动作：搜索 **URL**，填入你的 Web UI 地址（例如 `http://ai.local:8080`）。
 4. 添加第二个动作：搜索 **显示网页**（旧版本叫「显示网页视图」），它会自动连接上一步的 URL。
 
 然后在 `config.toml` 的 `[notification]` 段启用 Bark，并把点击行为指向这个快捷指令：

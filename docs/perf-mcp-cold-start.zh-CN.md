@@ -2,6 +2,9 @@
 
 > English: [`perf-mcp-cold-start.md`](perf-mcp-cold-start.md)
 
+> **状态（2026-11-08，R1089）**：本页的数字（毫秒、体积，以及文件、标签、行数、测试的数量）都是各项改动
+> 落地时（R20.x）测的。之后代码库又长大了，请把它们当作每个决策的依据，而不是今天这棵代码树的描述。
+
 本文档汇总 **R20.x 性能优化批次**（R20.4 → R20.14）的设计依据、测量数据
 和取舍记录。这一批改造把"AI agent 调用 `interactive_feedback` → 用户看到
 Web UI"的端到端 wall-clock 延迟从 **~1980 ms** 压到 **~360 ms**（-82%），
@@ -71,7 +74,7 @@ R20.4 没去逐个追大依赖，而是引入一种范式（之后 R20.5–R20.1
 - **首请求慢约 50 ms**（lazy 路径下）。我们核对过：在典型 AI 工具
   ~200–500 ms 网络 round-trip 面前不可见。可以接受。
 - **`find_spec` 调用要散布在每个用得到的地方**，否则漏一个
-  `_HAS_FOO` 守卫就会让 `foo` 在 hot path 进入时再 import 一次。19 条
+  `_HAS_FOO` 守卫就会让 `foo` 在 hot path 进入时再 import 一次。
   mock-friendly 测试（`tests/test_lazy_*`）锁住这个纪律。
 
 ## 第 1.5 层 · 子进程 spawn-to-listen（R20.11）
@@ -161,7 +164,7 @@ img.onload` 同步路径，迁到现代的 `createImageBitmap(file)` async 路�
 
 ### 测量
 
-`tests/test_browser_perf_r20_12.py`（27 条不变量测试）锁住源码行为。
+`tests/test_browser_perf_r20_12.py` 锁住源码行为。
 端到端 FCP 在 CI 上不是稳定指标（受浏览器、GPU、DPI 影响），所以没
 单一数字 —— 但每条改动都自包含且可单独测量。
 
@@ -197,8 +200,8 @@ R20.13 深挖了 VSCode 插件激活 + webview HTML 生成两条路：
 
 **R20.13-D · 惰性 locale 注册** —— `webview-ui.js::ensureI18nReady`
 原本 eager 注册所有 locale（`Object.keys(__AIIA_I18N_ALL_LOCALES)`），
-现在只 eager 注册 active 语言 + `'en'` 兜底（`i18n.js::_resolvePath` 行
-558–559 契约要求 `'en'` 永远存在做 missing-key fallback）。新增
+现在只 eager 注册 active 语言 + `'en'` 兜底（`i18n.js` 的 `_resolvePath` 和
+`t()` 对缺失的 key 回落到 `'en'`，所以 `'en'` 必须永远注册）。新增
 `ensureLocaleRegistered(lang)` helper 在 `applyServerLanguage` 检测到
 运行时切语言时按需补注册。**启动期省 50–100 µs。**
 
@@ -220,7 +223,7 @@ R20.13 深挖了 VSCode 插件激活 + webview HTML 生成两条路：
 A 是头条数字。C/D/E 是噪声地板级优化；之所以保留是因为用户明确表态
 （"领导表态类坚持"）且都是零风险纯重构。
 
-`tests/test_vscode_perf_r20_13.py`（25 条测试）锁住所有六条改动。
+`tests/test_vscode_perf_r20_13.py` 锁住所有六条改动。
 
 ### 取舍
 
@@ -270,7 +273,7 @@ baseline JSON 仍是本地发版门，不是跨硬件通用 CI 契约。顶层�
 
 ### R20.14-C · 跨进程热路径优化
 
-"MCP `task_status_change` → 插件状态栏更新" 完整链路：
+"任务状态变化 → 插件状态栏更新" 完整链路（SSE 事件名是 `task_changed`）：
 
 ```
 TaskQueue._trigger_status_change
@@ -317,7 +320,7 @@ TaskQueue._trigger_status_change
   `_trigger_status_change` 和另一个变更竞态）。fetch 在 ~85 ms 内
   纠正。可接受的 trade-off。
 
-`tests/test_cross_process_perf_r20_14c.py`（22 条测试）锁住契约。
+`tests/test_cross_process_perf_r20_14c.py` 锁住契约。
 
 ### R20.14-D · 静态资源 gzip 预压缩
 
@@ -358,7 +361,7 @@ uv run python scripts/precompress_static.py --check
 uv run python scripts/precompress_static.py --clean
 ```
 
-`tests/test_static_compression_r20_14d.py`（35 条测试）覆盖脚本、
+`tests/test_static_compression_r20_14d.py` 覆盖脚本、
 协商器（`_client_accepts_gzip`）、helper（`_send_with_optional_gzip`）
 和通过真实 `WebFeedbackUI` test client 跑的端到端集成。
 

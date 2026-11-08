@@ -2,8 +2,8 @@
 
 MSDN / Material / Apple HIG 一致的行业目标：pseudo 串比源串长 ≥30%，
 才能挤出 fixed-width 按钮 / chip / ``max-width`` tooltip / ``text-overflow: ellipsis``
-/ 两行 sidebar 等布局问题。``gen_pseudo_locale.py`` docstring 声称 ~35%，
-本文件把这个数字钉住：
+/ 两行 sidebar 等布局问题。``gen_pseudo_locale.py`` docstring 声称约 40%
+（每两个非空白字符插一个 ``·``，实测 43%），本文件钉住行业下限：
   1. 每份文件平均膨胀 ≥30%；
   2. 每个叶子被 ``[!! ... !!]`` 包裹（未包等于漏了 ``t()``，是 i18n 空洞）；
   3. ``{{name}}`` mustache 占位符逐字回传（改内层就破坏 runtime substitution）；
@@ -36,9 +36,9 @@ VSCODE_EN = ROOT / "packages" / "vscode" / "locales" / "en.json"
 VSCODE_PSEUDO = ROOT / "packages" / "vscode" / "locales" / "_pseudo" / "pseudo.json"
 
 # Industry-standard target. We allow a small relaxation on short
-# strings because the ``·`` expansion char is inserted every 3 chars,
-# which means very short strings round-down to less than 30%. The
-# *average* across a corpus, however, must exceed the target.
+# strings because the ``·`` expansion char is inserted after every 2nd
+# non-space character, which means very short strings round-down to less
+# than 30%. The *average* across a corpus, however, must exceed the target.
 INFLATION_TARGET = 0.30
 
 MUSTACHE_RE = re.compile(r"\{\{\s*\w+\s*\}\}")

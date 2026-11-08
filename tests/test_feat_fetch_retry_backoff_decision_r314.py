@@ -22,9 +22,9 @@ backoff 数字"。
 
 R314 锁定三层
 -------------
-- **Layer 1 (Code)**: ``server_feedback.py:206`` 的 ``_FETCH_RETRY_BACKOFF_S``
+- **Layer 1 (Code)**: ``server_feedback.py`` 里的 ``_FETCH_RETRY_BACKOFF_S``
   必须是 ``tuple[float, ...]`` 字面量 ``(0.0, 0.1, 0.25, 0.5, 1.0)``,
-  恰好 5 个元素
+  恰好 5 个元素, 并且被某个函数实际消费（R1088: 消费者用 AST 找，不再写死名字）
 - **Layer 2 (Decision doc)**: ``docs/perf-fetch-retry-backoff-r314.md``
   必须存在, 含 R308 references / R314 marker / 5 个具体退避值 / 总等待时间 /
   retry 次数 / 关键失败类别说明 (TLS / DNS / cellular handoff)
@@ -43,6 +43,7 @@ methodology: 决策三层 pattern 的核心是 "把魔法数字配上 *为什么
 
 from __future__ import annotations
 
+import ast
 import re
 import unittest
 from pathlib import Path
@@ -54,6 +55,40 @@ DOC = REPO_ROOT / "docs" / "perf-fetch-retry-backoff-r314.md"
 
 def _read(p: Path) -> str:
     return p.read_text(encoding="utf-8")
+
+
+class _ConsumerFinder(ast.NodeVisitor):
+    """The innermost function that loops over ``_FETCH_RETRY_BACKOFF_S`` with ``enumerate``."""
+
+    def __init__(self) -> None:
+        self.stack: list[str] = []
+        self.found: list[str] = []
+
+    def _function(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
+        self.stack.append(node.name)
+        self.generic_visit(node)
+        self.stack.pop()
+
+    visit_FunctionDef = _function
+    visit_AsyncFunctionDef = _function
+
+    def visit_Call(self, node: ast.Call) -> None:
+        if (
+            isinstance(node.func, ast.Name)
+            and node.func.id == "enumerate"
+            and node.args
+            and isinstance(node.args[0], ast.Name)
+            and node.args[0].id == "_FETCH_RETRY_BACKOFF_S"
+            and self.stack
+        ):
+            self.found.append(self.stack[-1])
+        self.generic_visit(node)
+
+
+def _backoff_consumers(source: str) -> list[str]:
+    finder = _ConsumerFinder()
+    finder.visit(ast.parse(source))
+    return finder.found
 
 
 # Expected baseline (locked by R314)
@@ -127,12 +162,18 @@ class TestFetchRetryBackoffConstant(unittest.TestCase):
         )
 
     def test_constant_is_actually_used_by_consumer(self) -> None:
-        """R314-L1: 常量必须被 ``_close_orphan_task_best_effort`` 实际消费 (防 dead code)。"""
-        # 必须出现 for retry_idx, backoff_s in enumerate(_FETCH_RETRY_BACKOFF_S)
-        self.assertRegex(
-            self.src,
-            r"enumerate\s*\(\s*_FETCH_RETRY_BACKOFF_S\s*\)",
-            "R314-L1: _FETCH_RETRY_BACKOFF_S 必须被 enumerate 实际消费",
+        """R314-L1: 常量必须被某个函数实际消费 (防 dead code)；消费者是谁由 AST 找出来。
+
+        R1088 之前这里的 docstring 和文档都说消费者是 ``_close_orphan_task_best_effort``，
+        断言却只匹配 ``enumerate(_FETCH_RETRY_BACKOFF_S)`` 这段文本：真正的消费者是
+        ``wait_for_task_completion`` 里的 ``_settle_unanswered_task``（先重试 ``_fetch_result``，
+        仍没有结果才调用 ``_close_orphan_task_best_effort``）。
+        """
+        self.assertEqual(
+            _backoff_consumers(self.src),
+            ["_settle_unanswered_task"],
+            "R314-L1: _FETCH_RETRY_BACKOFF_S 必须被 enumerate 实际消费，而且只被 "
+            "_settle_unanswered_task 消费；换了消费者就要同步改决策文档",
         )
 
     def test_total_wait_time_matches_decision(self) -> None:
@@ -285,18 +326,42 @@ class TestCrossLayerDecisionLockConsistency(unittest.TestCase):
         )
 
     def test_doc_cross_references_actual_code_path(self) -> None:
-        """R314-L3: 文档必须指向真实的代码路径 (server_feedback.py:206 或函数名)。"""
+        """R314-L3: 文档必须指向真实的代码路径和真正的消费函数（不带行号）。"""
         self.assertIn(
             "server_feedback.py",
             self.doc,
             "R314-L3: 文档必须引用代码路径 src/.../server_feedback.py",
         )
-        # 还要 reference consumer 函数
-        self.assertIn(
-            "_close_orphan_task_best_effort",
-            self.doc,
-            "R314-L3: 文档必须 reference consumer 函数 _close_orphan_task_best_effort",
-        )
+        # 消费者由 AST 找，不写死名字
+        for consumer in _backoff_consumers(_read(SRC_PY)):
+            self.assertIn(
+                consumer,
+                self.doc,
+                f"R314-L3: 文档必须 reference consumer 函数 {consumer}",
+            )
+
+    def test_doc_names_the_two_calls_the_consumer_makes(self) -> None:
+        """R314-L3: 消费者重试的是取结果 (``_fetch_result``)，用尽后才关孤儿任务
+        (``_close_orphan_task_best_effort``)；文档两个都要点名，且这两个函数都存在。"""
+        for name in ("_fetch_result", "_close_orphan_task_best_effort"):
+            self.assertIn(name, self.doc, f"R314-L3: 文档必须点名 {name}")
+            self.assertRegex(
+                _read(SRC_PY),
+                rf"(?:async )?def {name}\(",
+                f"R314-L3: server_feedback.py 里没有 {name}，文档要同步改",
+            )
+
+    def test_doc_tests_exist(self) -> None:
+        """R314-L3: 文档 Cross-references 里点名的测试文件都存在（有一条曾指向从不存在的
+        ``tests/test_retry_before_close_*.py``）。"""
+        named = re.findall(r"`(tests/[\w./*-]+\.py)`", self.doc)
+        self.assertGreaterEqual(len(named), 3)
+        for path in named:
+            with self.subTest(path=path):
+                self.assertTrue(
+                    list(REPO_ROOT.glob(path)),
+                    f"R314-L3: 文档点名的 {path} 不存在",
+                )
 
 
 # ============================================================================

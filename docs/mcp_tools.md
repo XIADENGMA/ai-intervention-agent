@@ -272,21 +272,40 @@ keep working:
 - Forwards `task.created` / `task.notified` / `task.completed` events to the MCP
   client via `ctx.info(...)`, so chat-style clients (Cursor / Claude Desktop /
   ChatGPT Desktop) can render a live progress entry in the sidebar
-- Subject to the production middleware chain
-  (`ErrorHandling` + `RateLimiting` 10 req/s burst 20 + `Timing` + `Logging`)
+- Subject to the production middleware chain, in call order:
+  `ErrorHandlingMiddleware`, `RateLimitingMiddleware` (10 req/s, burst 20),
+  `ToolCallCounterMiddleware` (the counters behind the tool-call metrics),
+  `DereferenceRefsMiddleware` (added by FastMCP itself), `TimingMiddleware` and
+  `LoggingMiddleware` (the live list is the `middleware` field of the server-info
+  resource)
 - On failure/timeout, returns a configurable prompt (see `feedback.resubmit_prompt`)
   to encourage the client to call the tool again
 
 #### Server self-info resource
 
 Clients can read `aiia://server/info` (MIME `application/json`, tags
-`diagnostics` / `self-info`) to obtain a JSON snapshot of the running server:
-`name` / `version` / `transport` / `runtime` (Python version + executable +
-platform) / `fastmcp.version` / `middleware` chain / `error_stats` /
-`web_ui` (host + port + reachability) / `task_queue` (initialized + size +
-pending). The resource is **side-effect free** — it never wakes the Web UI
-process or constructs a new task queue, so it's safe to poll from a status
-panel.
+`diagnostics` / `self-info`) to obtain a JSON snapshot of the running server.
+In the table, a name in backticks is a key of the answer, and a value such as
+"web_ui" is written in plain quotes. A block that cannot be read says why in an
+error field instead of its values.
+
+| Key | What it holds |
+| --- | --- |
+| `name`, `version`, `transport` | the server's name, its version, and "stdio" |
+| `error_stats` | the MCP errors counted so far, per "error type:method" pair (empty until one happens) |
+| `build` | `git_commit`, `git_branch`, `git_dirty` of a source checkout; all three are "unknown" for an installed copy |
+| `runtime` | `python_version`, `python_executable`, `platform`, `python_implementation`, `started_at_unix`, `uptime_seconds` |
+| `process` | `pid`, `thread_count`, `peak_rss_bytes`, `user_cpu_seconds`, `sys_cpu_seconds` (these three are missing on Windows), `open_fds` (a count on Linux, -1 elsewhere) |
+| `fastmcp` | the `version` of the FastMCP library |
+| `middleware` | the middleware chain, as class names in call order |
+| `web_ui` | `host`, `port`, and `running`: whether the Web UI answers there |
+| `task_queue` | `held_by` ("web_ui": the Web UI process holds the queue, the usual case; "this_process": this one does) and, when the queue can be read, its counts `total`, `pending`, `active` |
+| `interactive_feedback` | `created_total`, `completed_total`, `failed_total` of the tool's calls; created minus the other two is what is still waiting |
+| `sse_bus` | the event bus counters of the Web UI, the same as `GET /api/system/sse-stats` answers, plus `cached` and `cache_age_s` when the answer came from a 1-second cache; `available` and `reason` instead when the Web UI is not running |
+| `recent_logs` | the latest WARNING / ERROR lines of this process and of the Web UI: `entries` (each tagged with its source, "mcp" or "web_ui"), `count`, `mcp_count`, `web_ui_count`, and `web_ui_meta`, which is there only when there is something to say about the Web UI's part (it is not running, the fetch failed, or the answer came from a 1-second cache) |
+
+The resource is **side-effect free** — it never wakes the Web UI process or
+constructs a new task queue, so it is safe to poll.
 
 #### Notes on timeouts
 

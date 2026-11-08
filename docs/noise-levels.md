@@ -218,11 +218,11 @@ just cannot be deleted.
 
 | Existing function                          | Current behaviour                                                                                  | Spec level                              | Gap                                                                                              |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `log(message)` (webview-ui.js L1509)       | Only `log:debug` channel                                                                            | **quiet**                               | ✅ already aligned                                                                               |
-| `logError(message)` (webview-ui.js L1517)  | Three channels simultaneously: `log:error` + `postMessage('error')` + `showToast('error')`         | **critical** (four channels)            | ❌ missing status-bar channel; but the message contents are often not critical-grade (most `logError` calls are really only important) |
-| `showToast(message, options)` (webview-ui.js L1542) | kind ∈ `info/success/warn/error`                                                          | important (info/success/warn) or critical (error) | ✅ broadly aligned; missing the explicit level label                                            |
-| `postStatusInfo(message)` (webview-ui.js L1723) | Sends `severity:info, presentation:statusBar` to the extension                                  | **important**                           | ✅ already aligned                                                                               |
-| `statusBar.tooltip` (extension.ts L166/L252/L718) | Every `updateIndicators` overwrites the tooltip immediately                                  | **quiet**                               | ❌ no throttle; SSE jitter rewrites the tooltip at high frequency                                |
+| `log(message)` (webview-ui.js)             | Only `log:debug` channel                                                                           | **quiet**                               | ✅ already aligned                                                                                |
+| `logError(message)` (webview-ui.js)        | Three channels simultaneously: `log:error` + `postMessage('error')` + `showToast('error')`         | **critical** (four channels)            | ❌ missing status-bar channel; but the message contents are often not critical-grade (most `logError` calls are really only important) |
+| `showToast(message, options)` (webview-ui.js) | kind ∈ `info/success/warn/error`                                                                   | important (info/success/warn) or critical (error) | ✅ broadly aligned; missing the explicit level label                                              |
+| `postStatusInfo(message)` (webview-ui.js)  | Sends `severity:info, presentation:statusBar` to the extension                                     | **important**                           | ✅ already aligned                                                                                |
+| `statusBar.tooltip` (extension.ts)         | Every `applyStatusBarPresentation` call overwrites the tooltip immediately                         | **quiet**                               | ❌ no throttle; SSE jitter rewrites the tooltip at high frequency                                 |
 
 > **P1 / P3 consumption guidance** — see §7.
 
@@ -232,7 +232,7 @@ just cannot be deleted.
 
 ### 6.1 Anti-pattern A: `logError` broadcasts on three channels at the same level
 
-```1517:1534:packages/vscode/webview-ui.js
+```javascript
   function logError(message) {
     const text = String(message || '')
     try {
@@ -272,11 +272,11 @@ function logError(message) {
 
 ### 6.2 Anti-pattern B: status-bar tooltip with no throttle
 
-```245:252:packages/vscode/extension.ts
-      if (connected) {
+```typescript
+      if (connected === true) {
         statusBar.text = `$(sparkle-filled) ${formatTotalCount(total)}`
-      } else if (offline) {
-        statusBar.text = '$(sparkle-filled) offline'
+      } else if (connected === false) {
+        statusBar.text = vscode.l10n.t('$(sparkle-filled) Offline')
       } else {
         statusBar.text = '$(sparkle-filled) --'
       }
@@ -284,7 +284,7 @@ function logError(message) {
       statusBar.tooltip = buildStatusBarTooltip({ connected, active: a, pending: p })
 ```
 
-**Problem**: `updateIndicators` is called at high frequency by the SSE main
+**Problem**: `applyStatusBarPresentation` is called at high frequency by the SSE main
 loop, overwriting the tooltip every time. Although there is no direct
 visual noise (VSCode only renders the tooltip on hover), it wastes
 serialization cost on the VSCode side and violates this convention's "quiet

@@ -605,12 +605,17 @@ class ConfigManager(
         self._config: dict[str, Any] = {}
 
         # 初始化锁机制
-        # RLock rationale (R336 contract): set() (config_manager.py:1131)
-        # 在持有 self._lock 状态下调用 self._save_config() (line 1167),
-        # 后者 → self._schedule_save() → `with self._lock:`
-        # 即**同一线程在持锁状态下重入获取同一锁**。Lock 会 self-deadlock,
-        # RLock 必需。同理: set_section + set_network_security_config 等
-        # mutate API 都走相同 set→_save_config→_schedule_save chain。
+        # RLock rationale (R336 contract): 公开方法各自 `with self._lock:`，
+        # 又在持锁状态下调用别的同样取这把锁的方法，即**同一线程在持锁状态下
+        # 重入获取同一锁**。读：set() / update() 里调 self.get()，
+        # update_section() 里调 self.get_section()，get_section() 里又调
+        # self.get()。写：set() 在持有 self._lock 状态下调用
+        # self._save_config(), 后者 → self._schedule_save() →
+        # `with self._lock:`，update() 和 update_section() 走相同的
+        # set→_save_config→_schedule_save chain（network_security 的
+        # set_/update_ 方法是即时写入，不经过这条链）。Lock 会 self-deadlock,
+        # RLock 必需。运行时证明见
+        # tests/test_references_into_the_code_resolve_r1088.py。
         self._lock = threading.RLock()
 
         self._original_content: str | None = None

@@ -206,7 +206,7 @@ class TestFrontendCountdownFallbackDefault(unittest.TestCase):
 class TestSettingsManagerFallbackDefault(unittest.TestCase):
     """``static/js/settings-manager.js`` 中 ``updateFeedbackUI`` 的 ``?? N`` fallback = ``AUTO_RESUBMIT_TIMEOUT_DEFAULT``。
 
-    设置面板首次打开（``feedbackConfig`` 还没从 ``/api/feedback-config``
+    设置面板首次打开（``feedbackConfig`` 还没从 ``/api/get-feedback-prompts``
     fetch 回来时）会用这个 fallback 显示输入框默认值。如果 fallback 与
     server-side ``AUTO_RESUBMIT_TIMEOUT_DEFAULT`` 漂移，用户看到的"默认
     值"和服务器实际默认值就不一致——属于和 ``multi_task.js`` 同类型的

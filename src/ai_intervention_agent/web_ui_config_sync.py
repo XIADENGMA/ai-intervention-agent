@@ -113,7 +113,7 @@ def _ensure_network_security_hot_reload_callback_registered() -> None:
 
 
 def _ensure_feedback_timeout_hot_reload_callback_registered() -> None:
-    """确保仅注册一次 feedback.auto_resubmit_timeout 热更新回调。
+    """确保仅注册一次 feedback.frontend_countdown 热更新回调。
 
     R702：注册时只记录当前配置基线（_LAST_APPLIED_AUTO_RESUBMIT_TIMEOUT），
     不立即同步已存在任务——同步只在配置真正变更的回调里发生。
@@ -137,7 +137,7 @@ def _ensure_feedback_timeout_hot_reload_callback_registered() -> None:
                     _wu._get_default_auto_resubmit_timeout_from_config()
                 )
             logger.debug(
-                "已注册 feedback.auto_resubmit_timeout 热更新回调（同步已存在任务倒计时）"
+                "已注册 feedback.frontend_countdown 热更新回调（同步已存在任务倒计时）"
             )
         except Exception as e:
             logger.warning(

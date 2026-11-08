@@ -20,70 +20,77 @@ _LOCK_WATCHDOG_TIMEOUT_S: float = 30.0
 
 _LOCK_WATCHDOG_SCAN_INTERVAL_S: float = 5.0
 """watchdog 扫描周期。_LOCK_WATCHDOG_TIMEOUT_S / _LOCK_WATCHDOG_SCAN_INTERVAL_S
-≈ 6 意味着真出现 deadlock 时最快 5 s、最慢 35 s 就会有 dump 进入日志。"""
+≈ 6：等待超过 30 s 之后的下一次扫描才会 dump，所以真出现 deadlock 时，
+最快 30 s、最慢 35 s 就会有 dump 进入日志。"""
 ```
 
 **类型**: `float` (秒)  
 **值**: `30.0`  
-**消费者**: `_scan_pending_and_dump_slow()` (task_queue.py:147),
-`_lock_watchdog_loop()` (task_queue.py:173)
+**消费者**: `task_queue.py` 里的 `_scan_pending_and_dump_slow()` 拿它和每次
+写锁等待的时长比较；`_lock_watchdog_loop()` 每隔 `_LOCK_WATCHDOG_SCAN_INTERVAL_S`
+调用它一次
 
 ---
 
 ## 2. 决策依据 (为什么是 30s 不是 10s / 60s / 300s)
 
-### 2.1 上界: 不能 < 10s
+先说清楚量的是什么：`_watched_write_lock` 从线程**请求**写锁起计时，到离开 `with`
+块止，等待和持有合在一起。写锁里只做内存操作：`TaskQueue` 的并发契约要求写后副作用
+(`_persist` 落盘、`_trigger_status_change` 回调) 在写锁外触发，所以磁盘或回调慢不会
+拖长这段时间；`_persist` 取快照时只持有读锁，请求写锁的线程最多多等一个快照。健康时
+一次等待加持有是毫秒级，没有哪条正常路径需要几十秒。真超过阈值的只有两类：死锁 (锁不
+支持升级，持读锁的线程再请求写锁就是一例)，或持锁线程卡在锁内的调用上。
 
-- TaskQueue 正常 write critical section (e.g. ``append_task_to_queue`` /
-  ``finalize_task_completion``) **极少**超过 100ms (内存操作 + 1 次磁盘
-  ``atomic_write`` JSON dump, 典型 << 50ms)
-- 但**异常情况** (磁盘满 / NFS hang / fsync 慢) 可能让 ``atomic_write``
-  阻塞数秒到 10s+
-- 如果 watchdog 阈值 < 10s, 这些**临时 I/O 抖动**会被误报为 deadlock,
-  dump 全栈到 stderr / stdout, 污染日志
-- **30s 是 ``atomic_write`` 在最差 (NFS) 条件下 P99.9 的 ~3x 安全余量**
+### 2.1 不能太小 (10s)
 
-### 2.2 下界: 不能 > 60s
+- 写锁内有 `logger.info` 这类调用；进程被换出、整机高负载、日志 handler 阻塞，
+  都可能让一次正常的持有停顿几秒
+- 阈值落在这个量级，就分不清「停顿」和「死锁」：每次误报都要采集全部线程的栈
+  (`_capture_all_thread_stacks()`) 并写一条 `logger.error`，误报多了，真死锁的那一条
+  就被淹没
+- 30s 比任何这类停顿都长一个数量级，到了这个时间还没放掉，就不是停顿
 
-- 真的发生 deadlock 时, **运维 / 监控** 需要尽快看到信号 (用户已经在等)
-- 用户等待 60s 还不见 task feedback 已经会怀疑系统出问题 (用户的注意力
-  曲线在 30-60s 之间陡降, 见 web UI 习惯研究)
-- 30s 是个**典型用户超时心理界限** (与 ``auto_resubmit_timeout=120``
-  的一半相符, 让 watchdog dump 与用户体感同步)
-- 如果 watchdog 阈值 > 60s, 第一次 dump 出现在 60s+5s = 65s 时, 此时用
-  户体验已经"明显异常", 信号迟到
+### 2.2 不能太大 (60s、300s)
 
-### 2.3 SCAN_INTERVAL = 5s 的 ratio
+- 死锁时挂住的是处理请求的线程：页面或 MCP 调用那头一直没有回答，日志是唯一的信号，
+  越早越好
+- dump 出现在阈值之后的下一次扫描，也就是 30-35s；阈值取 60s 是 60-65s，取 300s 是
+  300-305s。服务端等待上限 (`backend_max_wait`) 的默认值是 600s，300s 的阈值意味着
+  等了一半才有第一条日志
 
-- ``_LOCK_WATCHDOG_TIMEOUT_S / _LOCK_WATCHDOG_SCAN_INTERVAL_S = 30/5 = 6``
-- 意味着 watchdog 至少有 5 个 scan cycle 在 deadlock 范围内, 能避免**单
-  次 missed schedule** 导致 dump 完全丢失
-- R315 invariant 锁定 ``TIMEOUT / SCAN_INTERVAL >= 5`` 这条比例不可破
+### 2.3 SCAN_INTERVAL = 5s 的比例
+
+- `_LOCK_WATCHDOG_TIMEOUT_S / _LOCK_WATCHDOG_SCAN_INTERVAL_S = 30/5 = 6`：dump 比
+  阈值晚的时间不超过一个扫描周期，也就是阈值的 1/6
+- 周期短，daemon 醒得勤，每次要取 `_pending_acquisitions_lock` (每次写锁请求登记
+  和注销都要取它)；周期长，dump 更晚。5s 是个两边都不贵的值
+- 一条记录只 dump 一次 (`dumped` 标记)，所以这个比例管的是 dump 的延迟，不是重复
+  报警；R315 的 meta-lint 要求 `TIMEOUT / SCAN_INTERVAL >= 5`，防止这个延迟比例被改坏
 
 ### 2.4 与其他数字的关联
 
 | 名字 | 值 | 与 watchdog 的关系 |
 |---|---|---|
-| ``auto_resubmit_timeout`` (默认) | 120s | watchdog 阈值 = 1/4, 让运维比用户更早看到信号 |
-| ``HTTP request timeout`` (Flask) | 30s (gunicorn 默认) | 同档, 让 watchdog dump 与 worker timeout 同步触发, 便于关联 |
-| ``MCP tool call timeout`` | 600s 上限 | 远 > watchdog, 因 MCP 是人机交互 (人类思考) 主导 |
-| ``_FETCH_RETRY_BACKOFF_S`` 总和 | 1.85s | 远 < watchdog, 因 fetch retry 是网络抖动恢复 |
+| `AUTO_RESUBMIT_TIMEOUT_DEFAULT` (页面倒计时的默认) | 240s | 阈值是它的 1/8，运维比用户更早看到信号 |
+| `backend_max_wait` (服务端等待上限的默认) | 600s | 远大于阈值：一次提问的等待主要是人在想，写锁的持有是毫秒级 |
+| `_FETCH_RETRY_BACKOFF_S` 总和 | 1.85s | 远小于阈值：重试是网络抖动恢复，和写锁无关 |
 
 ---
 
 ## 3. 何时 re-tune
 
-考虑改 ``_LOCK_WATCHDOG_TIMEOUT_S`` 前必须重新评估:
+考虑改 `_LOCK_WATCHDOG_TIMEOUT_S` 前必须重新评估:
 
-1. **加新 I/O 类型**: 如果 TaskQueue 开始用 SQLite / Redis / S3 等远程
-   存储, 单次 critical section 时长分布可能整体右移, 30s 阈值可能误报
-2. **改 ``atomic_write`` 实现**: 如果不再用 ``fsync``, P99.9 可能从 ~10s
-   降到 ~100ms, 30s 阈值过于宽松, 错过一些早期 deadlock 信号
-3. **平台改变**: 默认 30s 适合本机 (developer-friendly) 和典型 VPS。
-   如果 deploy 到边缘 (高磁盘抖动) 或专用机房 (磁盘极快), 应分平台调优
+1. **把慢的操作放进写锁**: 现在落盘和状态回调都在写锁外 (见上)。如果哪天某个写锁里
+   开始做磁盘、网络或别的外部调用，一次持有的时长会整体右移，30s 可能误报；先考虑把
+   它挪出锁，再考虑调阈值
+2. **写锁里的内存操作变重**: 例如被遍历的任务数从 `max_tasks` (默认 10) 涨到很大。
+   只要持有时长仍在毫秒到秒级，阈值不用动
+3. **想更早看到信号**: 阈值只能和误报一起降；先看真实日志里 `waited=` 这一项的分布，
+   不要凭感觉改
 
 re-tune 时**必须**: 更新本文档 + R321 invariant baseline + R315
-invariant baseline + ``task_queue.py`` 内 docstring 中的数字提及。
+invariant baseline + `task_queue.py` 内 docstring 中的数字提及。
 
 ---
 

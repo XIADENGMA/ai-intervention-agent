@@ -187,11 +187,11 @@ error 日志 + 红色状态栏，不能"只打 error 日志不出 toast"或者"�
 
 | 现有函数 | 当前行为 | 规范对应级别 | 差距 |
 |----------|----------|-------------|------|
-| `log(message)`（webview-ui.js L1509） | 只走 `log:debug` 通道 | **quiet** | ✅ 已合规 |
-| `logError(message)`（webview-ui.js L1517） | 三通道同时广播：`log:error` + `postMessage('error')` + `showToast('error')` | **critical**（四通道） | ❌ 少状态栏通道；但消息内容不一定够 critical（大量 logError 其实只是 important 级） |
-| `showToast(message, options)`（webview-ui.js L1542） | kind ∈ `info/success/warn/error` | important（info/success/warn）或 critical（error） | ✅ 大致合规，缺 level 的显式标注 |
-| `postStatusInfo(message)`（webview-ui.js L1723） | 发 `severity:info, presentation:statusBar` 到 extension | **important** | ✅ 已合规 |
-| `statusBar.tooltip`（extension.ts L166/L252/L718）| 每次 `updateIndicators` 都立即覆写 tooltip | **quiet** | ❌ 无节流；SSE 抖动会高频改 tooltip |
+| `log(message)`（webview-ui.js） | 只走 `log:debug` 通道 | **quiet** | ✅ 已合规 |
+| `logError(message)`（webview-ui.js） | 三通道同时广播：`log:error` + `postMessage('error')` + `showToast('error')` | **critical**（四通道） | ❌ 少状态栏通道；但消息内容不一定够 critical（大量 logError 其实只是 important 级） |
+| `showToast(message, options)`（webview-ui.js） | kind ∈ `info/success/warn/error` | important（info/success/warn）或 critical（error） | ✅ 大致合规，缺 level 的显式标注 |
+| `postStatusInfo(message)`（webview-ui.js） | 发 `severity:info, presentation:statusBar` 到 extension | **important** | ✅ 已合规 |
+| `statusBar.tooltip`（extension.ts）| 每次 `applyStatusBarPresentation` 都立即覆写 tooltip | **quiet** | ❌ 无节流；SSE 抖动会高频改 tooltip |
 
 > **P1 / P3 消费本文时的改法提示**——见 §七。
 
@@ -201,7 +201,7 @@ error 日志 + 红色状态栏，不能"只打 error 日志不出 toast"或者"�
 
 ### 6.1 反例 A：`logError` 三通道同级广播
 
-```1517:1534:packages/vscode/webview-ui.js
+```javascript
   function logError(message) {
     const text = String(message || '')
     try {
@@ -240,11 +240,11 @@ function logError(message) {
 
 ### 6.2 反例 B：状态栏 tooltip 无节流
 
-```245:252:packages/vscode/extension.ts
-      if (connected) {
+```typescript
+      if (connected === true) {
         statusBar.text = `$(sparkle-filled) ${formatTotalCount(total)}`
-      } else if (offline) {
-        statusBar.text = '$(sparkle-filled) 离线'
+      } else if (connected === false) {
+        statusBar.text = vscode.l10n.t('$(sparkle-filled) Offline')
       } else {
         statusBar.text = '$(sparkle-filled) --'
       }
@@ -252,7 +252,7 @@ function logError(message) {
       statusBar.tooltip = buildStatusBarTooltip({ connected, active: a, pending: p })
 ```
 
-**问题**：`updateIndicators` 在 SSE 主轮询里被高频调用，tooltip 每次都被
+**问题**：`applyStatusBarPresentation` 在 SSE 主轮询里被高频调用，tooltip 每次都被
 覆写。虽然不直接产生视觉噪音（VSCode 只在 hover 时才渲染 tooltip），但
 浪费 VSCode 侧的序列化成本，也违反本规范"quiet 级别 tooltip 节流 5s"。
 
