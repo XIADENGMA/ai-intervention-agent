@@ -526,7 +526,7 @@ def find_config_file(config_filename: str = "config.toml") -> Path:
                         "[R113] macOS 上检测到非标准 XDG 配置路径残留且内容与"
                         f"标准路径不一致: {legacy_macos_hit}。已使用标准路径 "
                         f"{user_hit}；请人工确认后删除非标准路径以避免歧义： "
-                        f"`rm -rf {legacy_macos_dir}`"
+                        f"`rm -rf {shlex.quote(str(legacy_macos_dir))}`"
                     )
             logger.info(f"使用用户配置目录的配置文件: {user_hit}")
             return user_hit

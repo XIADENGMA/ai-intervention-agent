@@ -2173,11 +2173,11 @@
 
       }
 
-      if (activeTaskId && typeof taskTextareaContents !== 'undefined') {
-        taskTextareaContents[activeTaskId] = textarea.value || ''
-      }
-      autoResizeFeedbackTextarea(textarea)
-      schedulePersistUiState()
+      // R1050: assigning `value` raises nothing, so tell the listeners of the box the way the page
+      // does (R734) and `restoreUnsentText` does: one `input` once value, caret and focus are final.
+      // The listener keeps the draft, the height and the saved state, and stamps the typing marker
+      // that holds the countdown of a task about to close while somebody is editing it.
+      textarea.dispatchEvent(new Event('input', { bubbles: true }))
       return true
     } catch (e) {
       return false

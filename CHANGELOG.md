@@ -1933,6 +1933,151 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   the export back with markdown-it and run 500 strings through the helper; 5 fail on the old code (the
   other 2 are the controls) and 7 one-point mutants are all caught.
 
+- Tests that need the compiler API of TypeScript 6 no longer fail, or skip under a reason that cannot
+  help, on the TypeScript 7 the lock installs (R1048). `typescript` 7.0.2, the native compiler the
+  lock has held since 2026-10-25 (6.0.3 before), gives `require` its version and nothing else: no
+  `createSourceFile`, no `lib/typescript.js`. A tree made by `npm ci` therefore failed the two
+  tests of `tests/test_js_source_scan_r753.py` that compare the lexer with the TypeScript scanner
+  (the package resolved, so the probe said "installed", and `ts.createSourceFile` then was not a
+  function) and skipped the 80 tests of `tests/test_terminal_notifier_value_escape_r824.py` under a
+  reason that told the reader to run `npm ci`, which cannot help. The `node_modules` of the author
+  was still a tree from before the bump, which hid both; CI never meets them, since its Python
+  gate runs before any `npm ci`. The probe of R753 now asks for `createSourceFile`, and both skip
+  reasons say what is needed. On a tree made from the lock the two files give 39 passed and 82
+  skipped (the old probe: 2 failed); on a TypeScript 6 tree they give 121 passed, so nothing that
+  ran before stops running. Those 82 checks stay unable to run on a tree made from the lock until
+  the tests stop depending on TypeScript's JavaScript API.
+
+- The dependency audit reads the package check of every npm that prints it (R1049).
+  `scripts/dependency_audit.py` lets an accepted dev-only npm finding through only after
+  `npm pack --workspace ai-intervention-agent --dry-run --json` shows that no `node_modules` path
+  would be packed, and it read that JSON as a list of package objects: npm 11 (the npm of Node 24 on
+  CI) prints exactly that, npm 12 prints an object keyed by the workspace name, and the check ended
+  with `returned non-list JSON` instead of a verdict. No finding has been accepted since R1047, so
+  nothing met it yet; the next one, checked with npm 12 on a developer's machine, would have. The
+  check now takes the list, the object keyed by workspace and a lone package object (the list and the
+  object were run for real, 69 files each). The reverse mistake is closed too: an answer that lists no
+  file at all, which gave an empty list and so passed, is an error now, and so is a root that is
+  neither a list nor an object. 16 new tests; 12 fail on the old code (the other 4 are the controls)
+  and 12 one-point mutants are all caught.
+
+- "Insert code" in the VS Code panel now counts as editing the answer box (R1050). The page raises one
+  `input` event after it writes the box (R734), so the typing marker of the countdown, the draft
+  stores and the character counter learn about the change. The panel's function of the same name
+  assigned `textarea.value` and copied the draft, the height and the saved state by hand, but not the
+  typing marker, and the slash-command popup, which listens to `input`, was not told either. A draft
+  changed that way was sent as it stood when the countdown reached zero, while the same code pasted
+  with the keyboard (which raises `input`) held the countdown and extended the task by a minute. The
+  function now raises one bubbling `input` once value, caret and focus are final, as the page does and
+  as `restoreUnsentText` of the panel already did, and copies nothing by hand. 6 new tests run the
+  real functions and the real listener (cut out of `setupEventListeners`) in Node; 2 fail on the old
+  code (the other 4 are the controls) and 7 one-point mutants are all caught.
+- The `rm -rf` that the macOS legacy-config warning suggests is now safe to paste (R1051). When
+  `~/.config/ai-intervention-agent/` and the Apple standard directory both hold a config and the two
+  differ, `find_config_file` keeps the standard one and logs a warning that names the leftover and
+  gives a command in backticks to delete it. The command wrote the path as it is, while the other
+  advice of the same function (the `mkdir`, `mv` and `rmdir` of a failed migration) goes through
+  `shlex.quote`. A home directory with a space in it (`/Users/Jo Doe`) turned the pasted command into
+  one that removes `/Users/Jo` and `Doe/.config/ai-intervention-agent`, and an apostrophe left a quote
+  open. The path now goes through `shlex.quote`, so the command reads back by shell rules as exactly
+  `rm -rf <the leftover directory>`; a path that needs no quotes still gets none. 4 new tests run the
+  real `find_config_file` over throwaway homes (a space; a space and an apostrophe; `$`, `;`, double
+  quotes and `&`; an ordinary one); 3 fail on the old code (the ordinary one is the control) and 6
+  one-point mutants (no quoting, the file quoted instead of the directory, hand-made double or single
+  quotes, `rm -r` without `-f`, the parent directory) are all caught.
+- The three waiting dots of the VS Code panel keep moving when the system asks for less motion
+  (R1052). R712, the maintainer's on-device decision, exempts the two waiting hints of the no-task
+  state (the sprout and the dots) from Reduce Motion; `main.css` carries that exemption on
+  `.no-content-progress-dot`. `webview.css` never got it: the panel's sprout is drawn by script and
+  kept looping, but the global rule of the stylesheet (`animation-iteration-count: 1 !important`,
+  0.01 ms) ran the dots once and left three solid ones, so with Reduce Motion on the same state
+  looked alive on the page and half frozen in the panel. R894's test of the exemption looked at the
+  page's style sheets only. `webview.css` now has the same rule as `main.css` (1.8 s, `infinite`,
+  both `!important`; the class wins over `*` by specificity) and the test runs over all three style
+  sheets. 1 test fails on the old code (the other 35 are the controls) and 6 one-point mutants (no
+  exemption, another cycle, no `!important` on either property, only the second dot, a finite
+  count) are all caught.
+- The test suite refuses to run against a config file outside a temporary directory (R1053).
+  `tests/conftest.py` gives every pytest process a config file in a temporary directory of its own, but
+  it leaves alone a value of `AI_INTERVENTION_AGENT_CONFIG_FILE` that is already set (R798: pointing
+  the suite at a config of your own keeps working) and resets the file only while it lies in its own
+  directory. A shell that had the variable exported for another reason (the MCP server of the same
+  checkout is usually started that way, with the real config) therefore ran all the tests against the
+  real config: `ConfigManager.reload()` before every test, and the tests that save settings, rotate the
+  API token or edit the notification section wrote to it, with no warning. A scratch config of a probe
+  that was left exported in a persistent shell was changed that way. `pytest_configure` now stops with a
+  usage error (exit code 4; the message names the variable and the path, nothing is collected, no
+  fixture runs) when the value does not resolve to a place inside a temporary directory
+  (`tempfile.gettempdir()`, `/tmp`, `/var/tmp`). The path is resolved first, so `..`, a symlink out of
+  the temporary directory, a sibling such as `/tmp-elsewhere`, a `~` and a directory merely called `tmp`
+  do not get through. Nothing set, an empty value and a path inside a temporary directory work as
+  before. 19 new tests (12 on the check, 7 with fresh pytest processes that load the real conftest under
+  a throwaway `HOME`); 15 fail on the old code (the other 4 are the controls) and 12 one-point mutants
+  are all caught (one breaks the whole run, one is equivalent: the import-time code already replaces an
+  empty value).
+- **A package folder that cannot be written to is warned about once, not at every Web UI start (R1054).**
+  R755 made a read-only install (a system-wide install run by another user, a container with a read-only
+  root, a read-only store) harmless: the Web UI starts without a log file and says so. It said so at every
+  start, and the Web UI is started again whenever it was closed or crashed; MCP clients show the stderr
+  of a server as errors, so one more red line appeared in the log pane each time for a folder that nobody
+  can change from where the server runs. `EnhancedLogger` gets `warning_once(cause, message, ...)`: the
+  first message for a cause is a WARNING and every later one for the same cause is a DEBUG line, still
+  there for whoever looks. The two read-only messages (`logs` folder cannot be created, log file cannot be
+  opened) use it, with the failure kind and the path as the cause: another folder, or the other kind of
+  failure, warns again. The test conftest forgets the causes before each test. 15 new tests; 11 fail on
+  the old code (the other 4 are the controls) and 16 one-point mutants are all caught (a lock-free
+  version is caught by a set that is slow to answer, so every thread gets its "not seen yet").
+- **The status bar tooltip of the VS Code extension labels its task counts in the language of the window (R1055).**
+  Every label in the tooltip came from the host locale files except the three words of the counts: the
+  line read `任务：Active 1  Pending 2  Total 3` in a Chinese window, and `任務：…` in a Traditional
+  Chinese one. They are now the keys `statusBar.active`, `statusBar.pending` and `statusBar.total` of the
+  `en`, `zh-CN` and `zh-TW` locales (the pseudo locale and `i18n-keys.d.ts` regenerated), and
+  `buildStatusBarTooltip` asks `hostT` for them; `serverUrl` stays as it is, it is the name of the setting.
+  A new host test activates the compiled extension a second time in the real extension host, once per
+  language, and compares the tasks line of the tooltip it writes with the locale file (3 tests; 2 fail
+  once the keys exist but the code still holds the words, `en` is the control), and 13 Python tests pin
+  the sources, the locale files and the generator (12 fail on the old code). The zh-TW generator
+  `scripts/gen_zhtw_from_zhcn.py` had no entry for `进` (only the word `进度`), so a fresh derivation of
+  `进行中` stayed Simplified, which the R738 check of the shipped zh-CN text reported; the character is in
+  `CHAR_MAP_v2` now. 22 one-point mutants are all caught.
+
+### Security
+
+- Refresh `uv.lock` so the Python half of the dependency gate (`scripts/dependency_audit.py`, which
+  the pull-request and the release workflow both run) passes again (R1046). `pip-audit` passed on
+  the 1.9.1 lock on 2026-10-28 and now reports two advisories in it, both in `joserfc` 1.6.8:
+  GHSA-jpxq-7h8p-2q76 (CVE-2026-119283, fixed in 1.7.5: `jwe.decrypt_json()` took a `recipients`
+  list of any length and ran one private-key decryption per entry) and GHSA-9pg5-8c7x-5hfx
+  (CVE-2026-119284, fixed in 1.7.6: the size limits of a compact JWS were checked only after
+  `bytes.split()` had copied the segments). `uv lock --upgrade-package joserfc` moves exactly that
+  package, 1.6.8 → 1.8.0: `uv.lock` changes by 6 lines and `pyproject.toml` is unchanged. This
+  project does not call `joserfc`; `fastmcp` loads it at start-up, but only its authentication
+  providers (JWT verification, OAuth proxy) hand it a token, and this server runs over stdio
+  without authentication, so nothing here was exposed: it was the locked development and CI
+  environment that was behind. `pip-audit` finds no known vulnerability in the 110 packages again.
+- Hold `glob` and `minimatch` at their patched majors so the npm half of the dependency gate passes
+  again (R1047). Two advisories published on 2026-10-30, two days after 1.9.1, stop the audit step
+  of the `Tests` workflow on the Python 3.11 job of every pull request since: all four Dependabot
+  runs of 2026-11-01 and 2026-11-04 end there. GHSA-3g3m-2fjr-6pw4 is an AbortSignal cancellation
+  bypass in `glob` 9.0.0 to 14.0.1 that allows filesystem traversal after the timeout;
+  GHSA-g3hv-75wg-m249 is a potential denial of service through globparts amplification in
+  `minimatch` 7.0.0 to 11.0.0. Both sit in the dev toolchain of `packages/vscode` (ESLint, Mocha,
+  c8, the VS Code test runner) and in no shipped artifact: the wheel has no `node_modules`, and the
+  VSIX is staged from a file list and packed with `--no-dependencies`. No update could move them:
+  the latest `@vscode/test-cli`, `mocha`, `test-exclude` (under `c8`) and `eslint` still ask for
+  `glob` 13 or `minimatch` 10 at the newest, the first patched copies are `glob` 14.0.2 and
+  `minimatch` 11.0.1, and `npm audit` offers no fix but a downgrade of ESLint. The root `overrides`,
+  which already hold `flatted`, `serialize-javascript` and `diff`, now also hold `glob` at
+  `^14.0.4` and `minimatch` at `^11.0.5`: the lock goes from 13.0.6 / 10.5.0 and 10.2.5 / 9.0.9 to
+  one copy each (14.0.4 and 11.0.5) and 25 dev packages fewer (26 leave, Mocha's private `glob` 10
+  tree and what only it needed; `@isaacs/nonrecursive-glob-match`, which `minimatch` 11 asks for,
+  joins); nothing else in it moves but `path-scurry` 2.0.2 to 3.0.0 and `lru-cache` 11.5.2 to
+  11.5.3. The tree was tried before it was kept: `npm ci` and `npm audit` are clean with npm
+  12.2.2 and with npm 11.19.1 (the npm of Node 24 on CI), `tsc` and ESLint 10.13.0 print nothing,
+  the 162 host tests pass inside VS Code (2 pending, as before), and Mocha's glob lookup, `c8` and
+  both libraries' own APIs work with the new copies. `docs/security/npm-audit-2026-11-08.md` has
+  the triage, the evidence and the condition for dropping the two entries again.
+
 ## [1.9.1] - 2026-10-28
 
 ### Changed

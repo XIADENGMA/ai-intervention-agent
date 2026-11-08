@@ -1003,7 +1003,11 @@ def _get_web_ui_log_path(script_dir: Path) -> Path | None:
     try:
         log_dir.mkdir(exist_ok=True)
     except OSError as e:
-        logger.warning(f"无法创建日志目录 {log_dir}: {e}，子进程日志将被丢弃")
+        # 每次重启 Web UI 都会再撞上同一个只读目录：只在第一次警告（R1054）
+        logger.warning_once(
+            f"create-log-dir:{log_dir}",
+            f"无法创建日志目录 {log_dir}: {e}，子进程日志将被丢弃",
+        )
         return None
     log_path = log_dir / "web_ui.log"
 
@@ -1148,7 +1152,10 @@ def _start_web_service_locked(config: WebUIConfig, script_dir: Path) -> None:
                 )
                 logger.info(f"Web UI 子进程日志将写入: {log_path}")
             except OSError as e:
-                logger.warning(f"无法打开日志文件 {log_path}: {e}，子进程日志将被丢弃")
+                logger.warning_once(
+                    f"open-log-file:{log_path}",
+                    f"无法打开日志文件 {log_path}: {e}，子进程日志将被丢弃",
+                )
 
         try:
             logger.info(f"启动 Web 服务进程: {' '.join(args)}")

@@ -32,7 +32,9 @@ infinite``，网页 240 px、面板 180 px），标题是“暂无交互反馈�
 2. ``main.css``、网页实际加载的 ``main.min.css`` 和 ``webview.css`` 里，圆点的动画是只改 ``opacity``
    的分步循环（不是 ``linear`` / ``ease``），三个点从左到右依次最亮、相隔 1/3 圈；旧的 ``loading`` 关键帧和
    ``.no-content-progress-bar`` 不再出现；外层容器是 ``display: flex``，没有固定宽高；
-3. 减弱动态效果的豁免（R712）改写在圆点上，时长与基础动画一致；手机宽度下没有再按位置缩短容器的规则；
+3. 减弱动态效果的豁免（R712）改写在圆点上，时长与基础动画一致，网页的样式表和面板的 ``webview.css``
+   各有一条（面板那条 R1052 才补上：之前面板的嫩芽照常循环，三个点却被全局规则压成实心点）；
+   手机宽度下没有再按位置缩短容器的规则；
    面板里 ``.hidden`` 仍压得住容器的 ``display``（连接断开时 ``webview-ui.js`` 靠它隐藏圆点）；
 4. 三种语言的文字就是上面这两句，面板标题与网页标题相同，繁体与简体不同（VS Code 的宿主测试也要求
    这一点），模板里没翻译前显示的英文就是 ``en.json`` 的那两句。
@@ -299,7 +301,7 @@ class TestTheOldBarIsGone:
 
 
 class TestReducedMotionAndHiding:
-    @pytest.mark.parametrize("path", PAGE_STYLESHEETS, ids=lambda p: p.name)
+    @pytest.mark.parametrize("path", STYLESHEETS, ids=lambda p: p.name)
     def test_the_reduced_motion_exemption_runs_the_same_cycle(self, path: Path) -> None:
         _, period, _ = _base_dot_animation(path)
         exemptions = [
@@ -309,7 +311,11 @@ class TestReducedMotionAndHiding:
             )
             if selector == ".no-content-progress-dot"
         ]
-        assert len(exemptions) == 1, "R712：减弱动态效果的豁免应写在圆点上"
+        assert len(exemptions) == 1, (
+            f"{path.name}：R712 的豁免（减弱动态效果下两个等待提示照常动）应写在圆点上，"
+            "网页和面板各一条；面板的全局规则会把没有豁免的动画压成 0.01 ms 一次，"
+            "三个点就成了三个实心点（R1052）"
+        )
         assert exemptions[0]["animation-iteration-count"].replace(" ", "") == (
             "infinite!important"
         )

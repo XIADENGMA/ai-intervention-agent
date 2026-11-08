@@ -74,6 +74,8 @@
 
 ##### `warning(self, message: str) -> None`
 
+##### `warning_once(self, cause: str, message: str) -> None`
+
 ##### `error(self, message: str) -> None`
 
 ##### `event(self, name: str) -> None`

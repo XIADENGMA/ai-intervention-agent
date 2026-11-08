@@ -127,6 +127,19 @@ Return ``(error_count, buffer_total)`` for entries newer than ``cutoff``.
 
 ##### `warning(self, message: str) -> None`
 
+##### `warning_once(self, cause: str, message: str) -> None`
+
+同一个 ``cause`` 第一次记 WARNING，之后记 DEBUG（R1054）。
+
+给"环境本身的问题"用：包目录只读、日志目录建不出来这类，运行中的服务改不了它，
+而同一个 Web UI 每次重启都会再撞上一次。每次都写 WARNING 只会让 MCP 客户端把
+服务器的 stderr 一次次显示成错误；第一次要让人看到，之后留在 DEBUG 里备查。
+
+``cause`` 由调用方决定粒度，写成"哪一类失败 + 哪个路径"：换了路径或换了失败方式
+就是新的原因，会重新警告一次。已警告的原因记在 logger 实例上，活到进程结束；
+个数由调用点决定（每个路径至多一两条），不会无界增长。重复窗口（5 秒）管的是
+"短时间内完全相同的一行"，和这里互不相干。
+
 ##### `error(self, message: str) -> None`
 
 ##### `event(self, name: str) -> None`

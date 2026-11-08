@@ -2061,4 +2061,12 @@ body.vscode-light .aiia-boot-skeleton__bar {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  /* The waiting hint of the no-task state is exempt, as it is on the web page (R712, the maintainer's on-device
+     decision): the sprout drawn by script keeps looping, and the three dots beside it must not turn into three
+     solid dots. Both are small decorations with no large movement; everything else keeps honouring the setting. */
+  .no-content-progress-dot {
+    animation-duration: 1.8s !important;
+    animation-iteration-count: infinite !important;
+  }
 }

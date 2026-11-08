@@ -36,7 +36,8 @@ Two kinds of test below:
 * the TypeScript of the provider is transpiled and run in Node with a fake ``vscode``, a
   fake ``child_process.execFile`` and ``process.platform`` set to ``darwin``, so the
   arguments the provider really builds can be read on any machine. These skip when
-  ``node`` or the ``typescript`` package is not installed. The host tests in
+  ``node`` is missing or the installed ``typescript`` has no ``lib/typescript.js`` (no
+  ``node_modules`` yet, or the native TypeScript 7 that the lock installs). The host tests in
   ``packages/vscode/test/notification-providers.test.js`` check the same on a real macOS
   host and, when asked to (``AIIA_REAL_TERMINAL_NOTIFIER=1``), against the real binary run
   the way the provider runs it.
@@ -255,7 +256,10 @@ def _can_run_typescript() -> bool:
 
 needs_typescript = pytest.mark.skipif(
     not _can_run_typescript(),
-    reason="needs node and the typescript package (npm ci at the repository root)",
+    reason=(
+        "needs node and a typescript with lib/typescript.js (6 or older; "
+        "the typescript 7 that the lock installs has none)"
+    ),
 )
 
 

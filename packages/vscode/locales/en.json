@@ -100,7 +100,10 @@
     "reason": "Reason",
     "clickToOpen": "Click to open panel",
     "openSettings": "Command: AI Intervention Agent: Open settings (serverUrl)",
-    "language": "Language"
+    "language": "Language",
+    "active": "Active",
+    "pending": "Pending",
+    "total": "Total"
   },
   "ui": {
     "settingsBtn": "Settings",

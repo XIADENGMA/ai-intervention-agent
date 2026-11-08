@@ -152,20 +152,44 @@ def _is_accepted_npm_finding(name: str, finding: dict[str, Any]) -> bool:
     return _is_accepted_brace_expansion_family(name, finding)
 
 
+def _pack_packages(data: Any) -> list[dict[str, Any]]:
+    """``npm pack --dry-run --json`` 的 JSON 里的包对象。
+
+    npm 11 打印包对象的列表；npm 12 带 ``--workspace`` 时打印以 workspace 名为键的对象
+    （``{"ai-intervention-agent": {...}}``）；没有 ``--workspace`` 的写法可能直接给一个包对象。
+    三种都认，别的形状报错（R1049）。
+    """
+    if isinstance(data, list):
+        return [item for item in data if isinstance(item, dict)]
+    if isinstance(data, dict):
+        if isinstance(data.get("files"), list):
+            return [data]
+        return [item for item in data.values() if isinstance(item, dict)]
+    raise RuntimeError(
+        "npm pack --dry-run --json returned JSON that is neither a list nor an object: "
+        f"{type(data).__name__}"
+    )
+
+
 def _packaged_paths() -> list[str]:
     data = _load_json_stdout(
         ["npm", "pack", "--workspace", "ai-intervention-agent", "--dry-run", "--json"],
         allowed_returncodes={0},
     )
-    if not isinstance(data, list):
-        raise RuntimeError("npm pack --dry-run --json returned non-list JSON")
     paths: list[str] = []
-    for package in data:
-        if not isinstance(package, dict):
+    for package in _pack_packages(data):
+        files = package.get("files")
+        if not isinstance(files, list):
             continue
-        for file_entry in package.get("files", []):
+        for file_entry in files:
             if isinstance(file_entry, dict) and isinstance(file_entry.get("path"), str):
                 paths.append(file_entry["path"])
+    if not paths:
+        # 一份没有任何文件的清单什么也证明不了：空列表会让“没有 node_modules 路径”的检查白白通过。
+        raise RuntimeError(
+            "npm pack --dry-run --json listed no files, so it cannot show that the "
+            "package holds no dev-only paths"
+        )
     return paths
 
 

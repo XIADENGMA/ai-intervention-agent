@@ -28,6 +28,13 @@ is clean. The 2026-06-21 test-runner exception
 `mocha`, `diff`, `serialize-javascript`) was closed on 2026-10-20 and removed
 from the script, so a regression on any of those packages now fails the gate.
 
+The root `package.json` also carries `overrides` that hold dev-toolchain packages at patched
+versions even where an upstream range still reaches a vulnerable one: `flatted`,
+`serialize-javascript`, `diff` and, since 2026-11-08, `glob` and `minimatch`
+([`npm-audit-2026-11-08.md`](npm-audit-2026-11-08.md), which also says when to drop them).
+They are not exceptions: the audit stays clean, and the gate fails when a new advisory
+reaches a package they do not cover.
+
 The script keeps one narrow valve, triaged in
 [`npm-audit-2026-07-26.md`](npm-audit-2026-07-26.md). A finding on the
 `brace-expansion` dev-toolchain chain (`brace-expansion`, `minimatch`, `glob`,

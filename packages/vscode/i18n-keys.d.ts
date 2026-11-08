@@ -98,13 +98,16 @@ export type I18nKey =
   | "settings.testBark"
   | "settings.testNotify"
   | "settings.title"
+  | "statusBar.active"
   | "statusBar.clickToOpen"
   | "statusBar.connected"
   | "statusBar.disconnected"
   | "statusBar.language"
   | "statusBar.openSettings"
+  | "statusBar.pending"
   | "statusBar.reason"
   | "statusBar.tasks"
+  | "statusBar.total"
   | "statusBar.unknown"
   | "ui.clipboard.empty"
   | "ui.clipboard.insertFailed"
@@ -270,13 +273,16 @@ export const I18N_KEYS: readonly I18nKey[] = [
   "settings.testBark",
   "settings.testNotify",
   "settings.title",
+  "statusBar.active",
   "statusBar.clickToOpen",
   "statusBar.connected",
   "statusBar.disconnected",
   "statusBar.language",
   "statusBar.openSettings",
+  "statusBar.pending",
   "statusBar.reason",
   "statusBar.tasks",
+  "statusBar.total",
   "statusBar.unknown",
   "ui.clipboard.empty",
   "ui.clipboard.insertFailed",

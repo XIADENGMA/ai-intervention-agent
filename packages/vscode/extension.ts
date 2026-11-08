@@ -258,7 +258,7 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
       lines.push(`AI Intervention Agent（${statusText}）`);
       if (connected === true) {
         lines.push(
-          `${hostT("statusBar.tasks")}：Active ${a}  Pending ${p}  Total ${total}`,
+          `${hostT("statusBar.tasks")}：${hostT("statusBar.active")} ${a}  ${hostT("statusBar.pending")} ${p}  ${hostT("statusBar.total")} ${total}`,
         );
       } else {
         lines.push(`${hostT("statusBar.tasks")}：--`);

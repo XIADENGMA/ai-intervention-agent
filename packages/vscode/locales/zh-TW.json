@@ -105,7 +105,10 @@
     "reason": "原因",
     "clickToOpen": "點擊打開面板",
     "openSettings": "命令：AI Intervention Agent: 打開設定（serverUrl）",
-    "language": "語言"
+    "language": "語言",
+    "active": "進行中",
+    "pending": "待處理",
+    "total": "共"
   },
   "ui": {
     "settingsBtn": "設定",

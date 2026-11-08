@@ -10,6 +10,8 @@
 
 注意：
 - 这里使用 TemporaryDirectory，并把对象保存在模块全局，确保整个 pytest 会话期间目录不被提前清理
+- 环境变量若已被显式设成临时目录之外的路径，``pytest_configure`` 直接以 ``UsageError`` 退出（R1053），
+  不会在真实配置上跑
 """
 
 from __future__ import annotations
@@ -67,6 +69,53 @@ _SESSION_DIR_NAME = re.compile(re.escape(_TEST_TMP_PREFIX) + r"[a-z0-9_]{8}")
 def _is_path_in_a_pytest_session_dir(raw: str) -> bool:
     """``raw`` 落在某个 pytest 会话（本进程或别的进程）建出来的临时目录里。"""
     return any(_SESSION_DIR_NAME.fullmatch(part) for part in Path(raw).parts)
+
+
+def _temporary_roots() -> list[Path]:
+    """算作“临时目录”的几个根：解释器自己的 ``tempfile.gettempdir()``，加上 POSIX 上约定的 ``/tmp``、``/var/tmp``。"""
+    candidates = [tempfile.gettempdir()]
+    if os.name != "nt":
+        candidates += ["/tmp", "/var/tmp"]
+    roots: list[Path] = []
+    for candidate in candidates:
+        try:
+            roots.append(Path(candidate).resolve())
+        except (OSError, RuntimeError, ValueError):
+            continue
+    return roots
+
+
+def _is_in_a_temporary_directory(raw: str) -> bool:
+    """``raw`` 展开 ``~``、``..`` 和符号链接之后落在某个临时目录里（R1053）。解析不了的路径算不在。
+
+    先解析再比：``/tmp/../home/x``、临时目录里指向别处的符号链接、``/tmp-elsewhere``（只是前缀相同）、
+    以及某个恰好叫 ``tmp`` 的普通目录，都不能靠写法混进来。
+    """
+    if "\0" in raw:
+        return False
+    try:
+        path = Path(raw).expanduser().resolve()
+    except (OSError, RuntimeError, ValueError):
+        return False
+    return any(root == path or root in path.parents for root in _temporary_roots())
+
+
+def pytest_configure() -> None:
+    """配置文件的环境变量已经设了、又不在临时目录里：拒绝运行（R1053）。
+
+    上面的注入只在变量没设时才发生（R798：自己指定一份配置文件照样可用），而且只在自己的临时目录里才
+    重置文件。于是一个 shell 里为别的目的导出了这个变量（同一个检出的 MCP 服务通常就是这样启动的，指着真实
+    配置），整个套件就在真实配置上跑：每个用例前 ``ConfigManager.reload()``，保存设置、轮换 token、改通知配置
+    的用例都会写它，而且没有任何提示。这里在收集之前、任何 fixture 运行之前就用 ``UsageError`` 停下
+    （退出码 4）。空值当作没设。
+    """
+    raw = os.environ.get(_CONFIG_ENV, "")
+    if raw and not _is_in_a_temporary_directory(raw):
+        raise pytest.UsageError(
+            f"{_CONFIG_ENV}={raw!r} 指向临时目录之外。测试会读写这个配置文件"
+            "（保存设置、轮换 token、改通知配置……），不应该在真实配置上跑。"
+            "请 unset 这个变量（测试会自己建一份临时配置），或者把它指到临时目录里。"
+        )
 
 
 # 仅当外部未显式指定时才注入，方便本地/CI 自定义。
@@ -208,7 +257,7 @@ def _service_manager_forgets_fake_processes_at_the_end():
 
 
 def reset_log_duplicate_windows() -> None:
-    """清空所有包内模块级 ``EnhancedLogger`` 的重复日志窗口。"""
+    """清空所有包内模块级 ``EnhancedLogger`` 的重复日志窗口和 ``warning_once`` 的记录。"""
     for name, loaded in list(sys.modules.items()):
         if not name.startswith("ai_intervention_agent"):
             continue
@@ -223,6 +272,13 @@ def reset_log_duplicate_windows() -> None:
                 continue
             with candidate.deduplicator.lock:
                 candidate.deduplicator.cache.clear()
+            # ``warning_once`` 记住的"已经警告过的原因"（R1054）：同样随 logger 活整个进程，
+            # 不清的话先跑的用例会让后跑的用例只看到 DEBUG。
+            once_lock = getattr(candidate, "_once_lock", None)
+            once_causes = getattr(candidate, "_once_causes", None)
+            if once_lock is not None and once_causes is not None:
+                with once_lock:
+                    once_causes.clear()
 
 
 @pytest.fixture(autouse=True)

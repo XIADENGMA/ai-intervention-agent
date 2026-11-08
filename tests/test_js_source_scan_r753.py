@@ -259,6 +259,14 @@ class TestCheckers(unittest.TestCase):
 
 
 def _node_with_typescript() -> str | None:
+    """``node`` when the extension's ``typescript`` can scan a file, else ``None``.
+
+    The package resolving is not enough: TypeScript 7, the native compiler the lock has held
+    since 2026-10-25, exports nothing but its version to ``require``, so a tree installed from
+    the lock has a ``typescript`` without ``createSourceFile``. That counts as not installed
+    (the comparison needs the compiler API of TypeScript 6 or older), as it does for a tree
+    that has no ``node_modules`` at all.
+    """
     node = shutil.which("node")
     if node is None:
         return None
@@ -266,7 +274,8 @@ def _node_with_typescript() -> str | None:
         [
             node,
             "-e",
-            "require('module').createRequire(process.argv[1])('typescript')",
+            "const ts = require('module').createRequire(process.argv[1])('typescript');"
+            " process.exit(typeof ts.createSourceFile === 'function' ? 0 : 3)",
             str(REPO_ROOT / "packages" / "vscode" / "package.json"),
         ],
         capture_output=True,
@@ -329,7 +338,8 @@ const pr = it.return / '键' / map.delete / "值";
 
 
 @unittest.skipUnless(
-    _node_with_typescript(), "node with the TypeScript package is not installed"
+    _node_with_typescript(),
+    "needs node and a typescript with the compiler API (6 or older; the locked 7 has none)",
 )
 class TestAgainstTheTypeScriptScanner(unittest.TestCase):
     """Literal for literal (line and decoded value) the same as ``typescript``."""
