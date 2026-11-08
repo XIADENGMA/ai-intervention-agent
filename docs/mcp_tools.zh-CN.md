@@ -79,11 +79,11 @@ FastMCP 4.1 能动态 add/remove 工具，保留 annotations/tags/version，
 #### 参数
 
 - `message`（string，必填）
-  - 展示给用户的问题/提示（支持 Markdown）
+  - 展示给用户的问题/提示（支持 Markdown；原始 HTML 按文字显示，只有 `<br>` 会换行）
   - 最大长度：**1000000** 字符（超出会截断；`task_queue` 仍保留 10 MB 字节硬上限作为 DoS 防御）
   - 本地图片：目标为运行 agent 的这台机器上文件的 Markdown 图片
     （`![chart](/abs/chart.png)`、相对工作区的路径、`~/…`、`<img src>` 或 `file:` URL）
-    会由 MCP 服务端读取并展示给用户。只显示工作区目录或临时目录内的
+    会由 MCP 服务端读取并展示给用户（`<img>` 标签会显示成一张只保留 `alt` 文本的 Markdown 图片）。只显示工作区目录或临时目录内的
     png / jpg / gif / webp / bmp / avif（每条消息最多 8 张，单张不超过 8 MB，合计不超过 16 MB）；
     其余路径会被替换成一行说明，且不会被读取。详见
     [configuration.zh-CN.md](configuration.zh-CN.md) 中的 `local_image_dirs`。

@@ -383,17 +383,15 @@ def test_a_four_space_indent_is_not_a_fence(shots: Path):
 @pytest.mark.parametrize(
     ("tag", "expected"),
     [
-        ('<img src="a.png">', f'<img src="{url(0)}">'),
-        ("<img src='a.png' alt='x'>", f"<img src='{url(0)}' alt='x'>"),
-        ("<img alt=x src=a.png>", f"<img alt=x src={url(0)}>"),
-        ('<IMG SRC = "a.png" />', f'<IMG SRC = "{url(0)}" />'),
-        (
-            '<img\n  src="a.png"\n  width="10">',
-            f'<img\n  src="{url(0)}"\n  width="10">',
-        ),
+        ('<img src="a.png">', f"![]({url(0)})"),
+        ("<img src='a.png' alt='x'>", f"![x]({url(0)})"),
+        ("<img alt=x src=a.png>", f"![x]({url(0)})"),
+        ('<IMG SRC = "a.png" />', f"![]({url(0)})"),
+        ('<img\n  src="a.png"\n  width="10">', f"![]({url(0)})"),
     ],
 )
-def test_html_images_are_rewritten_in_place(shots: Path, tag: str, expected: str):
+def test_html_images_become_markdown_images(shots: Path, tag: str, expected: str):
+    # R1062: raw HTML is shown as text (R1058), so a tag that was read cannot stay a tag
     result = run(tag, only(shots))
     assert result.prompt == expected
     assert len(result.images) == 1
@@ -408,12 +406,12 @@ def test_html_attributes_that_merely_contain_src_are_ignored(shots: Path):
 def test_html_entities_in_the_path_are_decoded(shots: Path):
     (shots / "a&b.png").write_bytes(PNG)
     result = run('<img src="a&amp;b.png">', only(shots))
-    assert result.prompt == f'<img src="{url(0)}">'
+    assert result.prompt == f"![]({url(0)})"
 
 
 def test_markdown_and_html_to_the_same_file_share_one_image(shots: Path):
     result = run('![x](a.png) <img src="./a.png">', only(shots))
-    assert result.prompt == f'![x]({url(0)}) <img src="{url(0)}">'
+    assert result.prompt == f"![x]({url(0)}) ![]({url(0)})"
     assert len(result.images) == 1
 
 

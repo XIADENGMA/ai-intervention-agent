@@ -30,8 +30,8 @@ marked v15 在解析任何标题 / 列表 / 代码块 / 表格时都会抛::
 1. 源码契约：``configureMarkedOnce`` 必须走 ``marked.use`` 且
    ``setOptions`` 参数里不得出现 ``renderer:``。
 2. 运行时行为：用 bundled ``marked.min.js`` 按源码同款配置序列真实解析
-   代表性 Markdown，断言标题 / 列表 / 代码块 / 表格全部渲染成功且原生
-   HTML 被丢弃。
+   代表性 Markdown，断言标题 / 列表 / 代码块 / 表格全部渲染成功，且原生
+   HTML 不会变成元素（R1058 起它按文字显示，而不是整个丢弃）。
 """
 
 from __future__ import annotations
@@ -64,6 +64,13 @@ def _extract_configure_marked_once(source: str) -> str:
     return match.group(0)
 
 
+def _extract_raw_html_as_text(source: str) -> str:
+    """R1058：原生 HTML 当文字显示的那段配置（``configureMarkedOnce`` 在自己的 try 里调用它）。"""
+    match = re.search(r"function rawHtmlAsText\(\) \{.*?\n  \}", source, re.DOTALL)
+    assert match is not None, "未找到 rawHtmlAsText —— 函数被重命名后请更新本测试"
+    return match.group(0)
+
+
 def test_configure_marked_uses_use_for_renderer_merge() -> None:
     body = _extract_configure_marked_once(_source())
     assert "marked.use(" in body, (
@@ -85,11 +92,13 @@ def test_configure_marked_uses_use_for_renderer_merge() -> None:
 def test_bundled_marked_renders_full_markdown_with_source_config() -> None:
     """用 bundled marked + 源码同款配置序列做真实解析（运行时行为验证）。"""
     configure_fn = _extract_configure_marked_once(_source())
+    raw_html_fn = _extract_raw_html_as_text(_source())
     script = f"""
     global.window = {{}};
     const loaded = require({str(MARKED_MIN_JS)!r});
     const marked = global.window.marked || loaded;
     let markedOptionsConfigured = false;
+    {raw_html_fn}
     {configure_fn}
     configureMarkedOnce();
     if (!markedOptionsConfigured) {{
@@ -98,7 +107,7 @@ def test_bundled_marked_renders_full_markdown_with_source_config() -> None:
     const input = [
       '# Heading',
       '',
-      '<div>raw html should be dropped</div>',
+      '<div>raw html is shown as text</div>',
       '',
       '- item1',
       '- [ ] task item',
@@ -130,8 +139,10 @@ def test_bundled_marked_renders_full_markdown_with_source_config() -> None:
     assert "<ul>" in html and "<li>" in html, "列表必须渲染成功"
     assert "<pre><code" in html, "代码块必须渲染成功"
     assert "<table>" in html, "GFM 表格必须渲染成功"
-    assert "raw html should be dropped" not in html, (
-        "原生 HTML 必须仍被 html() 覆盖丢弃（安全语义不变）"
+    # R1058：原生 HTML 不再整个丢弃，而是转义成文字显示——安全语义（不产生元素）不变
+    assert "<div>" not in html, "原生 HTML 不得变成元素（安全语义不变）"
+    assert "&lt;div&gt;raw html is shown as text&lt;/div&gt;" in html, (
+        "原生 HTML 必须按作者写的样子当文字显示（R1058）"
     )
 
 

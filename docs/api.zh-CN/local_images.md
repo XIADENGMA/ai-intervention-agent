@@ -33,6 +33,12 @@ references that are not local (``http(s):``, ``data:``, ``#fragment``) are left
 alone. Only the inline syntaxes ``![alt](dest "title")`` and ``<img src="...">``
 are recognised, and nothing inside fenced code or inline code is touched.
 
+Raw HTML is shown as text everywhere the message is drawn, so an ``<img>`` tag
+that is read cannot stay a tag: the whole tag becomes a Markdown image with the
+tag's alt text (``<img src="a.png" alt="x" width="10">`` becomes
+``![x](/api/tasks/<task_id>/images/0)``; the tag's other attributes are not
+kept). A Markdown image keeps everything it had, only its destination changes.
+
 ## 函数
 
 ### `normalize_image_dirs(value: Any) -> list[str]`
@@ -90,6 +96,10 @@ Half-open spans of fenced code blocks and inline code spans, sorted.
 
 ### `_match_markdown_image(text: str, bang: int) -> _Ref | None`
 
+### `_is_escaped(text: str, position: int) -> bool`
+
+Is the character at ``position`` preceded by an odd run of backslashes?
+
 ### `_find_refs(text: str) -> list[_Ref]`
 
 ### `_spellings(text: str) -> list[str]`
@@ -106,12 +116,33 @@ Path spellings for a local destination; ``None`` when it is not local.
 
 ### `_placeholder(ref: _Ref, reason: Reason) -> str`
 
+### `_html_attribute(tag: str, wanted: str) -> str`
+
+The decoded value of attribute ``wanted`` of an ``<img ...>`` tag.
+
+The first attribute of that name wins and a missing or value-less one is
+empty. A quoted value ends at its closing quote, so the text inside one
+attribute's value never passes for another attribute. One pass, no nested
+scanning: a tag is at most :data:`_MAX_IMG_TAG_CHARS` characters long and
+up to :data:`_MAX_REFS_SCANNED` of them are read per prompt.
+
+### `_markdown_image(tag: str, url: str) -> str`
+
+The Markdown image that stands in for a resolved ``<img>`` tag.
+
+Raw HTML is drawn as text, so the tag itself cannot survive. Its alt text
+does: on one line, cut to :data:`_MAX_ALT_CHARS`, with the characters that
+could end the label early or turn part of it into emphasis, a code span or
+a link (``\``, a backtick, ``[``, ``]``, ``*`` and ``_``) escaped.
+
 ### `prepare_prompt_images(prompt: str, task_id: str, roots: Sequence[Path]) -> PreparedPrompt`
 
 Resolve the local images referenced by ``prompt``.
 
-Every readable image becomes an entry of ``images`` and its reference is
-rewritten to :func:`image_url`; every other local reference becomes a text
+Every readable image becomes an entry of ``images``: a Markdown image keeps
+its text and only its destination is rewritten to :func:`image_url`, an
+``<img>`` tag is replaced as a whole by a Markdown image (see
+:func:`_markdown_image`). Every other local reference becomes a text
 placeholder. ``roots`` are the already resolved allowed folders (see
 :func:`resolve_allowed_dirs`).
 

@@ -106,12 +106,43 @@ function configureMarkedSecurity() {
             return "";
           },
         },
+        // After the tag that opens a <code>, <pre>, <kbd> or <script> run, marked stops escaping the text (it
+        // expects that tag to come out as HTML). Here the tag never does, so the text after it went in as it
+        // was written: "t <code><img src=x onerror=alert(1) more" became a real <img onerror> (R1058).
+        walkTokens(token) {
+          if (token.type === "text" && token.escaped) token.escaped = false;
+        },
       });
     }
 
     if (typeof marked.setOptions === "function") {
+      // breaks: a single line break of the message is a line break on the page, as it is in the panel
+      // (Python-Markdown's nl2br on the server, ``breaks: true`` in the panel's own marked) (R1056)
+      marked.setOptions({ mangle: false, headerIds: false, breaks: true });
+    }
 
-      marked.setOptions({ mangle: false, headerIds: false });
+    // raw HTML in the message is shown as text instead of dropped, as in the panel and on the server (R1058);
+    // its own try, so that a marked that cannot take it keeps the configuration above (which drops it)
+    try {
+      const rawHtmlAsText =
+        window.DOMSecurity && typeof window.DOMSecurity.rawHtmlAsText === "function"
+          ? window.DOMSecurity.rawHtmlAsText()
+          : null;
+      if (rawHtmlAsText && typeof marked.use === "function") marked.use(rawHtmlAsText);
+    } catch (e) {
+      console.warn("marked raw HTML config failed (ignored):", e);
+    }
+
+    // bold and italic next to Chinese, Japanese and Korean text, as in the panel (R1057); its own try, so that
+    // a marked that cannot take the extension still keeps the security configuration above
+    try {
+      const cjkFriendly =
+        window.DOMSecurity && typeof window.DOMSecurity.cjkFriendlyEmphasis === "function"
+          ? window.DOMSecurity.cjkFriendlyEmphasis(marked)
+          : null;
+      if (cjkFriendly && typeof marked.use === "function") marked.use(cjkFriendly);
+    } catch (e) {
+      console.warn("marked CJK emphasis config failed (ignored):", e);
     }
 
     window.__aiiaMarkedSecurityConfigured = true;

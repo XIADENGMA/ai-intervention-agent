@@ -271,10 +271,35 @@ function configureMarkedSecurityOnce() {
             return "";
           },
         },
+        // the text after the tag that opens a <code> or <pre> run is escaped again, as in app.js (R1058)
+        walkTokens(token) {
+          if (token.type === "text" && token.escaped) token.escaped = false;
+        },
       });
     }
     if (typeof marked.setOptions === "function") {
-      marked.setOptions({ mangle: false, headerIds: false });
+      // the same options as app.js: whichever of the two scripts runs first configures marked (R1056)
+      marked.setOptions({ mangle: false, headerIds: false, breaks: true });
+    }
+    // raw HTML in the message is shown as text instead of dropped, as in app.js (R1058)
+    try {
+      const rawHtmlAsText =
+        window.DOMSecurity && typeof window.DOMSecurity.rawHtmlAsText === "function"
+          ? window.DOMSecurity.rawHtmlAsText()
+          : null;
+      if (rawHtmlAsText && typeof marked.use === "function") marked.use(rawHtmlAsText);
+    } catch (e) {
+
+    }
+    // bold and italic next to Chinese, Japanese and Korean text, as in app.js (R1057)
+    try {
+      const cjkFriendly =
+        window.DOMSecurity && typeof window.DOMSecurity.cjkFriendlyEmphasis === "function"
+          ? window.DOMSecurity.cjkFriendlyEmphasis(marked)
+          : null;
+      if (cjkFriendly && typeof marked.use === "function") marked.use(cjkFriendly);
+    } catch (e) {
+
     }
     window.__aiiaMarkedSecurityConfigured = true;
   } catch (e) {

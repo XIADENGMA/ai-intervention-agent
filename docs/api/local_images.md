@@ -34,6 +34,8 @@
 
 ### `_match_markdown_image(text: str, bang: int) -> _Ref | None`
 
+### `_is_escaped(text: str, position: int) -> bool`
+
 ### `_find_refs(text: str) -> list[_Ref]`
 
 ### `_spellings(text: str) -> list[str]`
@@ -47,6 +49,10 @@
 ### `_read_image(real: Path, remaining_total: int) -> PromptImage`
 
 ### `_placeholder(ref: _Ref, reason: Reason) -> str`
+
+### `_html_attribute(tag: str, wanted: str) -> str`
+
+### `_markdown_image(tag: str, url: str) -> str`
 
 ### `prepare_prompt_images(prompt: str, task_id: str, roots: Sequence[Path]) -> PreparedPrompt`
 

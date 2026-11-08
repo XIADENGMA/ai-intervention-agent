@@ -330,7 +330,9 @@ _MD_EXTENSIONS: list[str] = [
     "def_list",
     "abbr",
     "footnotes",
-    "md_in_html",
+    # R1058：原始 HTML 一律当文字显示，只有 <br> 是换行。按名字加载（模块:类），
+    # 所以 ``markdown`` 仍然只在第一次渲染时才被导入（R26.3）。它取代了 ``md_in_html``。
+    "ai_intervention_agent.web_ui_markdown:RawHtmlAsTextExtension",
 ]
 
 _MD_EXTENSION_CONFIGS: dict[str, dict[str, Any]] = {
@@ -731,7 +733,8 @@ class WebFeedbackUI(
             - def_list：定义列表
             - abbr：缩写词
             - footnotes：脚注支持
-            - md_in_html：HTML中嵌入Markdown
+            - web_ui_markdown.RawHtmlAsTextExtension：原始 HTML 一律当文字显示，
+              只有 ``<br>`` 是换行（R1058；取代 ``md_in_html``）
 
         代码高亮配置：
             - css_class: highlight（用于CSS样式）
@@ -807,7 +810,10 @@ class WebFeedbackUI(
 
         注意事项：
             - 空文本返回空字符串（避免None错误）
-            - HTML未进行额外的XSS过滤，依赖Markdown库的安全性
+            - 原始 HTML 的标签、注释在这里就被转义成文字，只有 ``<br>`` 变成换行（R1058；
+              以前 Python-Markdown 会把 ``<script>`` / ``<img onerror>`` 原样放行，只靠面板的
+              ``sanitizePromptHtml`` 兜底）。这不是净化器：``attr_list`` 仍允许 Markdown
+              语法给元素加属性，消费这份 HTML 的一方仍要自己净化
             - cache 不在 ``/api/update`` 时显式失效——新 prompt 会作为新 key
               进入 cache，旧 key 自然 LRU evict，简化逻辑且无正确性问题。
             - R892：超过 ``_MD_RENDER_MAX_CHARS``（200,000 个字符）的文本不渲染，直接

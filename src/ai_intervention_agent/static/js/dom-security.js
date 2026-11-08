@@ -265,6 +265,245 @@ class DOMSecurity {
     }
   }
 
+  // Emphasis next to Chinese, Japanese and Korean text (R1057), as a ``marked`` extension for
+  // ``marked.use(...)``; null when this ``marked`` has no ``emStrong`` tokenizer to build on.
+  //
+  // CommonMark lets a run of ``*`` close only when it is right-flanking, and a run with
+  // punctuation on one side and a letter on the other is flanking on one side only. These
+  // languages put no spaces between words, so "a bold sentence that ends in a full-width colon
+  // or a closing quote, then more text" never closed: the asterisks were printed. Python-Markdown,
+  // which draws the same message in the VS Code panel, has no such rule. A Han, Hiragana,
+  // Katakana, Hangul or Bopomofo letter now counts as the other side of that punctuation (the
+  // CJK-friendly amendment to CommonMark, commonmark-spec#650):
+  //  - opening: the letter before a run of ``*`` counts as a space, so the run may open when
+  //    punctuation follows it;
+  //  - closing: the punctuation before a run of ``*`` that is followed by such a letter is shown
+  //    to ``marked`` as a letter, so the run may close. The letter has as many UTF-16 units as
+  //    the character it replaces: ``emStrong`` cuts the masked text from its end, so a copy that
+  //    is shorter or longer would move the end of an emphasis that closes before that character.
+  // Text without a CJK letter next to a run of ``*`` goes to ``marked``'s own tokenizer with
+  // the arguments it was given, so its output does not change. Only the argument that goes to
+  // ``emStrong`` is rewritten, never the text the lexer keeps, so links, code and strikethrough
+  // see the original. It relies on the ``emStrong(src, maskedSrc, prevChar)`` signature that
+  // ``marked`` 15 and 18 share. A side effect is speed: a run that could not close made
+  // ``marked`` search the rest of the text for a closer every time (80,000 characters of an
+  // ideographic full stop, two stars and a Han letter took 84 s); now such a run closes at once.
+  //
+  // The same extension keeps ``marked`` from freezing on emphasis and strikethrough that cannot
+  // close (R1061). To find the end of ``*a`` or ``~~a``, ``marked`` searches the rest of the
+  // paragraph for a closer, and does it again for every opener that finds none: 48,000
+  // characters of ``*a `` repeated took 13 s, 128,000 took 40 s, and a run of 50,000 asterisks
+  // (a model that loops can write one) took seconds. A size limit cannot stop that: a paragraph
+  // that costs a second is a few thousand characters long, and 48,000 characters of ordinary
+  // Markdown take 9 ms. So the work is counted, in characters. Every call that searches adds the
+  // length of what it searched (the rest of the text when it found nothing, the emphasis when
+  // it did) and the length of the run of delimiters it started from; calls that stop at once
+  // (``snake_case``, ``a*(b)``, a lone ``*`` before a space) add almost nothing. The count
+  // starts again with every ``marked.parse`` (a ``preprocess`` hook). Once it passes
+  // ``scanBudget`` (10,000,000 characters, a third of a second: what 200 openers that find no
+  // closer cost in a paragraph of 100,000 characters) the ``*``, ``_`` and ``~`` in the rest of
+  // that text are plain characters. Headings, lists, tables, links and code are not touched, and
+  // a text that stays below the limit renders exactly as before. The count needs
+  // ``marked.Hooks`` for the reset: a ``marked`` without it gets no count (never one that
+  // nothing resets), and without a ``del`` tokenizer strikethrough is not counted. Two more
+  // quadratic cases, which have nothing to do with a closer, are cut off below (the long runs).
+  static cjkFriendlyEmphasis(marked, scanBudget = 10000000) {
+    const original = marked && marked.Tokenizer && marked.Tokenizer.prototype.emStrong
+    if (typeof original !== 'function') return null
+    const originalDel = marked.Tokenizer.prototype.del
+    const star = 42
+    const underscore = 95
+    const tilde = 126
+    const cjk = new RegExp(
+      '[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}\\p{Script=Bopomofo}\\u30FC]',
+      'u'
+    )
+    const punct = new RegExp('^[\\p{P}\\p{S}]$', 'u')
+    const alnum = new RegExp('^[\\p{L}\\p{N}]$', 'u')
+    const blank = /^\s$/u
+    const pointBefore = (text, at) => {
+      const low = text.charCodeAt(at - 1)
+      if (low >= 0xdc00 && low <= 0xdfff && at >= 2) {
+        const high = text.charCodeAt(at - 2)
+        if (high >= 0xd800 && high <= 0xdbff) return text.slice(at - 2, at)
+      }
+      return text.slice(at - 1, at)
+    }
+    // The masked text of one inline run is the same string for every emStrong call that
+    // reads it: it is rewritten once, then looked up (a few entries, so nested runs fit).
+    const rewritten = new Map()
+    const rewrite = (masked) => {
+      let entry = rewritten.get(masked)
+      if (entry) return entry
+      let pieces = null
+      let copied = 0
+      let at = masked.indexOf('*')
+      while (at !== -1) {
+        let end = at + 1
+        while (end < masked.length && masked.charCodeAt(end) === star) end += 1
+        if (at > 0 && end < masked.length && cjk.test(String.fromCodePoint(masked.codePointAt(end)))) {
+          const before = pointBefore(masked, at)
+          // a letter with as many code units as the punctuation it replaces
+          if (punct.test(before)) {
+            if (pieces === null) pieces = []
+            pieces.push(masked.slice(copied, at - before.length), before.length === 1 ? 'a' : '\u{1d41a}')
+            copied = at
+          }
+        }
+        at = masked.indexOf('*', end)
+      }
+      if (pieces !== null) pieces.push(masked.slice(copied))
+      entry = { text: pieces === null ? masked : pieces.join(''), changed: pieces !== null }
+      if (rewritten.size >= 16) rewritten.clear()
+      rewritten.set(masked, entry)
+      return entry
+    }
+    // The work done so far in the text that is being parsed (see above), in characters.
+    let spent = 0
+    const counting = typeof marked.Hooks === 'function'
+    // Whether ``marked`` goes on to search for a closer (the part that takes time) after the run
+    // of ``run`` delimiters that starts ``src``. It decides from the character after the run and
+    // the one before it, and only the calls that surely stop at once say no here.
+    const searches = (src, run, delimiter, before) => {
+      if (delimiter === tilde && run > 2) return false
+      if (run >= src.length) return false
+      const next = String.fromCodePoint(src.codePointAt(run))
+      if (blank.test(next)) return false
+      // an underscore inside a word opens nothing
+      if (delimiter === underscore && alnum.test(before)) return false
+      // punctuation after the run and a letter before it: it cannot open
+      return !(next !== '~' && punct.test(next) && alnum.test(before))
+    }
+    // Calls ``tokenize`` (marked's own emStrong or del) for the delimiter that starts ``src`` and
+    // counts what that costs; ``false`` when ``marked`` would stop at once, so that it goes on
+    // as it always did.
+    const measured = (that, tokenize, src, masked, before, delimiter) => {
+      let run = 1
+      const longest = delimiter === tilde ? 3 : src.length
+      while (run < longest && src.charCodeAt(run) === delimiter) run += 1
+      spent += run
+      if (!searches(src, run, delimiter, before)) return false
+      const token = tokenize.call(that, src, masked, before)
+      spent += token ? token.raw.length : src.length
+      return token
+    }
+    const tokenizer = {
+      emStrong(src, maskedSrc, prevChar) {
+        const delimiter = src.charCodeAt(0)
+        if (delimiter !== star && delimiter !== underscore) return false
+        // the count is spent: no more emphasis in this text (``undefined``: not a token, and
+        // marked does not ask the tokenizer it replaces)
+        if (counting && spent > scanBudget) return undefined
+        let before = prevChar
+        let text = maskedSrc
+        let changed = false
+        if (delimiter === star) {
+          const index = maskedSrc.length - src.length
+          const previous = index > 0 ? pointBefore(maskedSrc, index) : ''
+          if (previous && cjk.test(previous)) before = ' '
+          const masked = rewrite(maskedSrc)
+          changed = masked.changed
+          text = masked.text
+        }
+        if (counting) return measured(this, original, src, text, before, delimiter)
+        if (before === prevChar && !changed) return false
+        return original.call(this, src, text, before)
+      },
+    }
+    // ``marked``'s text rule looks ahead, from every character it takes, over the run of letters,
+    // digits and ``.!#$%&'*+/=?_`{|}~-`` that follows (for an e-mail address), and it stops at
+    // every ``*``, ``_`` and ``!`` it meets: a run of those without a space costs the square of
+    // its length (8,000 asterisks 50 ms, 128,000 asterisks 10 s, 192,000 characters of ``x_y_z_``
+    // 20 s). A run of ``longRun`` characters or more that reaches ``inlineText``, that is, one that
+    // nothing else took, is taken whole as text. Nothing that starts inside a run that long, with
+    // no space in it (emphasis, a code span, the ``!`` of an image), is Markdown: it is a blob of
+    // base64 or hex, not a sentence.
+    const longRun = 1024
+    const blob = new RegExp("[A-Za-z0-9.!#$%&'*+\\/=?_`{|}~-]{" + longRun + ',}', 'y')
+    if (typeof marked.Tokenizer.prototype.inlineText === 'function') {
+      tokenizer.inlineText = function (src) {
+        if (src.length < longRun) return false
+        blob.lastIndex = 0
+        const found = blob.exec(src)
+        if (found === null) return false
+        return { type: 'text', raw: found[0], text: found[0] }
+      }
+    }
+    const extension = { tokenizer }
+    if (counting) {
+      if (typeof originalDel === 'function') {
+        tokenizer.del = function (src, maskedSrc, prevChar) {
+          if (src.charCodeAt(0) !== tilde) return false
+          if (spent > scanBudget) return undefined
+          return measured(this, originalDel, src, maskedSrc, prevChar, tilde)
+        }
+      }
+      // A run of spaces this long is cut to just below ``longRun``: ``marked`` looks ahead over it
+      // once for every one of its characters (32,000 spaces cost 0.4 s, 128,000 cost 7 s), and the
+      // page cannot show the difference.
+      const spaces = ' '.repeat(longRun)
+      extension.hooks = {
+        preprocess(markdown) {
+          spent = 0
+          if (typeof markdown !== 'string') return markdown
+          let at = markdown.indexOf(spaces)
+          if (at === -1) return markdown
+          let shortened = ''
+          let copied = 0
+          while (at !== -1) {
+            let end = at + longRun
+            while (end < markdown.length && markdown.charCodeAt(end) === 32) end += 1
+            shortened += markdown.slice(copied, at) + spaces.slice(1)
+            copied = end
+            at = markdown.indexOf(spaces, end)
+          }
+          return shortened + markdown.slice(copied)
+        },
+      }
+    }
+    return extension
+  }
+
+  // Raw HTML in an agent's message is shown as text (R1058), as a ``marked`` extension for
+  // ``marked.use(...)``: every tag, comment, declaration and processing instruction comes out
+  // escaped, exactly as the agent wrote it, and only ``<br>`` / ``<br/>`` / ``<br />`` (any
+  // case) is a line break. The server's Python-Markdown (``web_ui_markdown.py``) and the VS Code
+  // panel's copy of this do the same, so the three renderers show one message the same way.
+  // Before, this page dropped inline tags and swallowed a block of HTML together with the lines
+  // after it (up to the next blank line), the server let raw HTML through, and the panel's
+  // fallback behaved like the page.
+  //  - the block-level ``html`` tokenizer is turned off, so a line that starts with a tag is an
+  //    ordinary paragraph: the Markdown inside it works, as it does in Python-Markdown;
+  //  - the ``html`` renderer escapes what is left (the inline tags); ``token.block`` is a
+  //    safety net for a ``marked`` whose tokenizer cannot be turned off.
+  // The caller applies it after the configuration that drops raw HTML, so a ``marked`` that
+  // refuses part of it keeps that configuration.
+  static rawHtmlAsText() {
+    const lineBreak = /^<br\s*\/?>$/i
+    const escapeText = text =>
+      text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+    return {
+      renderer: {
+        html(token) {
+          const text = (token && token.text) || ''
+          if (lineBreak.test(text)) return '<br>'
+          const shown = escapeText(text)
+          return token && token.block ? '<p>' + shown.replace(/\n/g, '<br>') + '</p>\n' : shown
+        },
+      },
+      tokenizer: {
+        html() {
+          return undefined
+        },
+      },
+    }
+  }
+
   static replaceContent(element, content) {
     if (!element) return
 

@@ -28,6 +28,12 @@ that names the reason, so the person reading the prompt knows what is missing;
 references that are not local (``http(s):``, ``data:``, ``#fragment``) are left
 alone. Only the inline syntaxes ``![alt](dest "title")`` and ``<img src="...">``
 are recognised, and nothing inside fenced code or inline code is touched.
+
+Raw HTML is shown as text everywhere the message is drawn, so an ``<img>`` tag
+that is read cannot stay a tag: the whole tag becomes a Markdown image with the
+tag's alt text (``<img src="a.png" alt="x" width="10">`` becomes
+``![x](/api/tasks/<task_id>/images/0)``; the tag's other attributes are not
+kept). A Markdown image keeps everything it had, only its destination changes.
 """
 
 from __future__ import annotations
@@ -89,6 +95,10 @@ _WINDOWS_URI_DRIVE_RE: Final = re.compile(r"/[A-Za-z]:")
 _FENCE_RE: Final = re.compile(r"(`{3,}|~{3,})([^\n]*)")
 _PARAGRAPH_BREAK_RE: Final = re.compile(r"\n[ \t]*\n")
 _PLACEHOLDER_UNSAFE_RE: Final = re.compile(r"[`|\x00-\x1f\x7f]")
+_ALT_CONTROL_RE: Final = re.compile(r"[\x00-\x1f\x7f]")
+_ALT_ESCAPE_RE: Final = re.compile(r"([\\`\[\]*_])")
+_ATTRIBUTE_NAME_STOP: Final = " \t\r\n/>=\"'<"
+_UNQUOTED_VALUE_STOP: Final = " \t\r\n\"'<>=`"
 
 
 class Reason(StrEnum):
@@ -486,6 +496,14 @@ def _match_markdown_image(text: str, bang: int) -> _Ref | None:
     return _Ref(bang, index + 1, dest_start, dest_end, _unescape_markdown(raw), True)
 
 
+def _is_escaped(text: str, position: int) -> bool:
+    """Is the character at ``position`` preceded by an odd run of backslashes?"""
+    backslashes = 0
+    while position - backslashes - 1 >= 0 and text[position - backslashes - 1] == "\\":
+        backslashes += 1
+    return bool(backslashes % 2)
+
+
 def _find_refs(text: str) -> list[_Ref]:
     if not has_image_candidates(text):
         return []
@@ -503,10 +521,7 @@ def _find_refs(text: str) -> list[_Ref]:
         if _in_code(bang, spans, starts):
             continue
         examined += 1
-        backslashes = 0
-        while bang - backslashes - 1 >= 0 and text[bang - backslashes - 1] == "\\":
-            backslashes += 1
-        if backslashes % 2:
+        if _is_escaped(text, bang):
             continue
         ref = _match_markdown_image(text, bang)
         if ref is not None:
@@ -519,6 +534,8 @@ def _find_refs(text: str) -> list[_Ref]:
         if _in_code(tag.start(), spans, starts):
             continue
         examined += 1
+        if _is_escaped(text, tag.start()):
+            continue
         source = _SRC_ATTR_RE.search(tag.group(0))
         if source is None:
             continue
@@ -670,6 +687,63 @@ def _placeholder(ref: _Ref, reason: Reason) -> str:
     return html.escape(f"🖼️ (image not shown: {reason.value}) {shown}")
 
 
+def _html_attribute(tag: str, wanted: str) -> str:
+    """The decoded value of attribute ``wanted`` of an ``<img ...>`` tag.
+
+    The first attribute of that name wins and a missing or value-less one is
+    empty. A quoted value ends at its closing quote, so the text inside one
+    attribute's value never passes for another attribute. One pass, no nested
+    scanning: a tag is at most :data:`_MAX_IMG_TAG_CHARS` characters long and
+    up to :data:`_MAX_REFS_SCANNED` of them are read per prompt.
+    """
+    length = len(tag)
+    index = 4
+    while index < length:
+        if tag[index] in _WHITESPACE or tag[index] in "/>":
+            index += 1
+            continue
+        start = index
+        while index < length and tag[index] not in _ATTRIBUTE_NAME_STOP:
+            index += 1
+        if index == start:
+            index += 1
+            continue
+        name = tag[start:index].lower()
+        value = ""
+        cursor = _skip_whitespace(tag, index)
+        if cursor < length and tag[cursor] == "=":
+            cursor = _skip_whitespace(tag, cursor + 1)
+            if cursor < length and tag[cursor] in "\"'":
+                closer = tag.find(tag[cursor], cursor + 1)
+                end = length - 1 if closer < 0 else closer
+                value = tag[cursor + 1 : end]
+                index = min(length, end + 1)
+            else:
+                end = cursor
+                while end < length and tag[end] not in _UNQUOTED_VALUE_STOP:
+                    end += 1
+                value = tag[cursor:end]
+                index = end
+        if name == wanted:
+            return html.unescape(value)
+    return ""
+
+
+def _markdown_image(tag: str, url: str) -> str:
+    """The Markdown image that stands in for a resolved ``<img>`` tag.
+
+    Raw HTML is drawn as text, so the tag itself cannot survive. Its alt text
+    does: on one line, cut to :data:`_MAX_ALT_CHARS`, with the characters that
+    could end the label early or turn part of it into emphasis, a code span or
+    a link (``\\``, a backtick, ``[``, ``]``, ``*`` and ``_``) escaped.
+    """
+    alt = " ".join(_ALT_CONTROL_RE.sub(" ", _html_attribute(tag, "alt")).split())
+    if len(alt) > _MAX_ALT_CHARS:
+        alt = alt[: _MAX_ALT_CHARS - 1] + "…"
+    label = _ALT_ESCAPE_RE.sub(r"\\\1", alt)
+    return f"![{label}]({url})"
+
+
 def prepare_prompt_images(
     prompt: str,
     task_id: str,
@@ -677,8 +751,10 @@ def prepare_prompt_images(
 ) -> PreparedPrompt:
     """Resolve the local images referenced by ``prompt``.
 
-    Every readable image becomes an entry of ``images`` and its reference is
-    rewritten to :func:`image_url`; every other local reference becomes a text
+    Every readable image becomes an entry of ``images``: a Markdown image keeps
+    its text and only its destination is rewritten to :func:`image_url`, an
+    ``<img>`` tag is replaced as a whole by a Markdown image (see
+    :func:`_markdown_image`). Every other local reference becomes a text
     placeholder. ``roots`` are the already resolved allowed folders (see
     :func:`resolve_allowed_dirs`).
     """
@@ -711,7 +787,12 @@ def prepare_prompt_images(
             skipped.append(SkippedImage(ref.dest, skip.reason))
             edits.append((ref.full_start, ref.full_end, _placeholder(ref, skip.reason)))
             continue
-        edits.append((ref.dest_start, ref.dest_end, image_url(task_id, index)))
+        url = image_url(task_id, index)
+        if ref.markdown:
+            edits.append((ref.dest_start, ref.dest_end, url))
+        else:
+            tag = prompt[ref.full_start : ref.full_end]
+            edits.append((ref.full_start, ref.full_end, _markdown_image(tag, url)))
 
     if not edits:
         return PreparedPrompt(prompt)

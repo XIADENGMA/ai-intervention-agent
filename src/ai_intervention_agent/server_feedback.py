@@ -1423,6 +1423,8 @@ async def interactive_feedback(
             "Question, summary, or proposal to display to the human user. "
             "MUST be a non-empty string. Supports CommonMark / GitHub-Flavored Markdown "
             "(headings, lists, tables, fenced code blocks, links, inline code). "
+            "Raw HTML is not rendered: every tag is shown as text, except that `<br>` is a "
+            "line break, so write formatting in Markdown. "
             "To show a screenshot or chart that lives on this machine, embed it as a "
             "Markdown image whose destination is the file path, e.g. "
             "`![chart](/abs/path/chart.png)` or a path relative to the workspace: "

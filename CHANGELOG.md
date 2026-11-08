@@ -2040,6 +2040,130 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `scripts/gen_zhtw_from_zhcn.py` had no entry for `进` (only the word `进度`), so a fresh derivation of
   `进行中` stayed Simplified, which the R738 check of the shipped zh-CN text reported; the character is in
   `CHAR_MAP_v2` now. 22 one-point mutants are all caught.
+- **A single line break in the agent's message is a line break on the web page, as it is in the panel (R1056).**
+  The same message is drawn by two renderers. The VS Code panel shows the HTML that the server makes with
+  Python-Markdown and `nl2br` (its fallback `marked` has `breaks: true`). The browser page renders `prompt`
+  itself with `marked`, and that was configured with `mangle` and `headerIds` only, so `breaks` stayed `false`:
+  a message written as three lines ("Step one", "Step two", "Step three") was three lines in the panel and
+  one run-on paragraph on the page. Both places that configure `marked` for the page
+  (`configureMarkedSecurity` in `app.js`, `configureMarkedSecurityOnce` in `multi_task.js`) now pass
+  `breaks: true`. A blank line is still a new paragraph, two trailing spaces are still one line break, and
+  code fences, lists, tables and headings gain none. 20 new tests run the real functions against the real
+  `marked.js` and compare the lines with what Python-Markdown makes of the same text; 16 fail on the old
+  code (the other 4 are the controls) and 6 one-point mutants are all caught.
+- **Bold and italic work next to Chinese, Japanese and Korean text on the web page, as they do in the panel (R1057).**
+  CommonMark lets a run of `*` close only when it is right-flanking, and a run with punctuation on one side and a
+  letter on the other is flanking on one side only. These languages put no spaces between words, so
+  `**说明：**内容` (a bold label that ends in a full-width colon), `这是**“重点”**内容` and
+  `**이 용어(This term)**를` were never emphasis: the page printed the asterisks. The VS Code panel normally shows
+  the HTML that the server makes with Python-Markdown, which has no flanking rule, so it was right there; only the
+  page and the panel's own fallback renderer (`marked` again) were wrong. The CJK-friendly amendment to CommonMark
+  (commonmark-spec#650) lets a Han, Hiragana, Katakana, Hangul or Bopomofo letter count as the other side of that
+  punctuation, and `DOMSecurity.cjkFriendlyEmphasis` (page) and a copy of it in `webview-ui.js` (panel) now do
+  that as a `marked` extension that only rewrites the argument given to `emStrong`. Text with no such letter next
+  to a run of `*` goes to `marked` unchanged, strikethrough and underscores are untouched, and raw HTML is still
+  dropped. It also removes a freeze: `marked` searches the rest of the text for the closing run of every opener it
+  cannot close, which is quadratic, and 80,000 characters of `。**中` took 84 s (50,000 characters of
+  `**说明：**内容` took 20 s); they take 40 ms and 15 ms now. 84 new tests run the real functions against the real
+  `marked` files in Node (the page's 18.1.1, and the panel's bundled 15.0.12 as well as 18): 30 written cases,
+  17 controls that must not change, 1,400 random strings, a `marked` that refuses the extension, and agreement
+  with the words that Python-Markdown emphasises for the same text. 29 fail on the old code (the other 55 are
+  the controls) and 31 one-point mutants are all caught.
+- **Raw HTML in the agent's message is shown as text on the page, in the panel and on the server, and only `<br>` is a line break (R1058).**
+  The same message is drawn by three renderers, and each had its own idea of raw HTML. The web page and the
+  panel's fallback `marked` dropped inline tags (`html() { return '' }`: `Press <kbd>Esc</kbd> to stop` came out as
+  `Press Esc to stop`) and swallowed a block of HTML together with the lines after it, up to the next blank line:
+  `<div class="x">hi</div>` vanished. The server's Python-Markdown (with
+  `md_in_html`) let raw HTML through into `prompt_html`: `<script>`, `<img onerror>`, `<meta http-equiv=refresh>`.
+  Now every tag, comment, declaration and processing instruction is text, shown as the author wrote it, and the
+  Markdown around it works as before; only `<br>`, `<br/>` and `<br />` (any case) are a line break, and
+  `<br class=x>` is text. On the page and in the panel's fallback that is a `marked` extension
+  (`DOMSecurity.rawHtmlAsText`, and a copy in `webview-ui.js`): the block-level `html` tokenizer is turned off,
+  so a line that starts with a tag is an ordinary paragraph and the Markdown inside it works, and the `html`
+  renderer escapes the inline tags. On the server `md_in_html` (Markdown inside `<div markdown="1">`) is replaced
+  by `web_ui_markdown.RawHtmlAsTextExtension`: it removes the `html_block` preprocessor, replaces the inline
+  `html` pattern by one with the same expression that keeps a tag as one piece of text (so `*x*` or `&lt;`
+  inside a tag stay as written, as they do in `marked`), and adds a `<br>` pattern; fenced code is not affected.
+  A line of block HTML starts a new paragraph in `marked` and not in Python-Markdown, so the spacing around
+  such a line can differ; the text is the same. 97 new tests run the real helpers, extracted from the sources and
+  the minified files, on the real `marked` files in Node (the page's 18.1.1; the panel's bundled 15.0.12, and 18)
+  and on the real server: 41 written cases, a 400-text corpus that may produce only Markdown's own elements, 300
+  plain texts that keep every `<`, 500 inline texts that the page, the panel and the server must show as the same
+  text, a `marked` that lacks the helper or refuses part of it, and the shipped files. 73 fail on the old code (the
+  other 24 are the controls) and 47 one-point mutants are all caught. The baselines of the R688 and R1057 tests now
+  include the new configuration, and the positioning paragraph of both READMEs says "17,200+ tests" (17,325
+  collected, so the old floor of 16,900 was 425 below them and the limit is 500).
+- **The VS Code panel bundles the `marked` release that the lockfile pins, and a test keeps it there (R1059).**
+  `packages/vscode/marked.min.js` was `marked` 15.0.12 while `package-lock.json` resolved 18.1.1: R768 moved the page's
+  copy to the lockfile and left the panel's alone, because the panel sanitises everything it renders, and nothing
+  watched the panel's afterwards, so Dependabot's bumps reached the page and stopped there. The panel draws the
+  agent's message itself whenever the server sends no HTML, and the three majors in between fix two things that
+  matter there. An image's alt text ended the attribute and added others (`![a" onerror=x y="](p.png)` came out as
+  `<img src="p.png" alt="a" onerror=x y="">`; the sanitiser removes the handler, but it was the only thing in the
+  way), and two inputs froze the panel: `a[b](c` repeated 1,000 times (6 kB) took 2.2 s, and `[a](` followed by 4,000
+  em spaces took 21 s (5 ms or less on 18.1.1). The bundle is now `lib/marked.umd.js` of 18.1.1, byte for byte the
+  file the page loads (39,903 bytes became 47,956). 8 new tests pin its version to the lockfile's and its bytes to the
+  page's copy, and check that, loaded as the webview loads it (a plain script), it defines a global `marked`, escapes
+  alt text and parses those two inputs within 2 s; 7 fail on the old bundle (the 8th is the control) and 5 mutants of
+  the bundle are all caught. The R1057 and R1058 tests now run the panel's code on that one bundle instead of on 15
+  and on the page's 18 (13 and 14 cases fewer; 25 of 71 and 63 of 83 fail on the old code; the workaround for a
+  masking bug that 15 had after a backslash and an emoji is gone), and their 31 and 47 mutants are all still caught.
+- **The tool description tells the agent that raw HTML is shown as text (R1060, user decision).**
+  The `message` parameter said "Supports CommonMark / GitHub-Flavored Markdown" and nothing about HTML, so an agent
+  that writes what a README has (`<kbd>Esc</kbd>`, `<details>`, `<div align=center>`) could not know that since R1058
+  every such tag is shown to the user as text on the page, in the panel and on the server, and that only `<br>` is a
+  line break. The description now has one sentence for it, right after the list of what Markdown supports: "Raw HTML
+  is not rendered: every tag is shown as text, except that `<br>` is a line break, so write formatting in Markdown."
+  The API reference is regenerated. 4 new tests read the definition as a client receives it and hold the sentence to
+  the server's renderer: 2 fail on the old description (the other 2 are the controls) and 7 one-point mutants (the
+  sentence reworded, moved behind the image sentence, naming another tag, saying HTML is rendered or removed; the server
+  letting raw HTML through again or dropping the break tag) are all caught.
+- **A message that Markdown cannot finish quickly no longer freezes the page or the panel (R1061, user decision).**
+  `marked` finds the end of `*a`, `_a` or `~~a` by searching the rest of the paragraph for a closer, and does it again
+  for every opener that finds none, so a paragraph full of openers that cannot close (`*args`, `_private`, `~/path`, a
+  list of globs, a pasted log) costs the square of its length: `*a ` repeated 20,000 times (60,000 characters) took
+  21 s and `~~a ` 20,000 times 13 s (`marked` alone is just as slow), and one realistic paragraph (names with
+  underscores, `*args`, globs, `~/path`, a link, Chinese text with bold) took 66 ms at 480 kB with `marked` alone, and
+  with the CJK emphasis extension of R1057 1.1 s at 120 kB and 17 s at 480 kB. The text rule has two more quadratic
+  cases that need no closer: a run of letters and digits with `*`, `_` or `!` in it and no space (100,000 asterisks
+  and a letter 26 s, 150,000 characters of `x_y_z_` 12 s) and a run of spaces (200,000 of them 16 s). A model that
+  loops can write any of these, and the page and the panel stood still while `marked` worked. R892's size limit cannot
+  guard it (a paragraph that costs a second is a few thousand characters long, and 48,000 characters of ordinary
+  Markdown take 9 ms), so the extension of R1057 (`DOMSecurity.cjkFriendlyEmphasis` on the page, its copy in
+  `webview-ui.js` in the panel) now bounds the work itself: every call that searches adds the length of what it
+  searched to a count that starts again with each `marked.parse`, and once the count passes 10,000,000 characters (a
+  third of a second) the `*`, `_` and `~` in the rest of that text are plain characters; a space-free run of 1,024
+  characters or more of the text rule's run characters is taken whole as text; a run of 1,024 spaces or more is cut to
+  1,023. Headings, lists, tables, links and code are untouched, and a text without such a run that stays below the
+  limit renders byte for byte as before (120,000 random texts, and the READMEs, the guides in `docs/` and this
+  changelog at a tenth of the limit). All 17 shapes now take 5 to 350 ms; the realistic paragraph takes 0.3 s at any
+  length, and past the limit the rest of such a paragraph shows its delimiters as typed. 157 new tests run the shipped
+  configuration of `app.js`, `app.min.js` and the panel (two shapes also `multi_task.js` and `multi_task.min.js`) and
+  the three copies of the extension with budgets small enough to see what is counted, each pathological text in a
+  worker that is stopped when it takes too long: 130 fail on the old code (the other 27 are the controls) and 78
+  one-point mutants (26 edits on each of the three copies) are all caught.
+- **A local `<img>` tag that was read is shown as a picture again (R1062).**
+  The docs promise `<img src="chart.png">` next to `![chart](chart.png)` as a way to show a local picture (R726), and
+  the MCP server read the file and rewrote only the `src` to `/api/tasks/<id>/images/<n>`. Since R1058 shows raw HTML
+  as text, the message then held a tag that nothing draws: the page, the panel and the server all showed the text
+  `<img src="/api/tasks/…/images/0">` and no picture. The MCP server now replaces the whole tag by a Markdown image,
+  `![alt](/api/tasks/<id>/images/<n>)`, and keeps the tag's `alt` text: found attribute by attribute (an `alt=` inside
+  the value of `title` is not an alt text, the first of two wins), with entities decoded, on one line, cut at 300
+  characters, and with `\`, a backtick, `[`, `]`, `*` and `_` escaped so that the label can neither end early nor turn
+  into emphasis, code or a link; `width`, `height`, `title` and the other attributes are dropped, because a message
+  that shows HTML as text has no use for them. A tag that follows an odd number of backslashes is text, as an escaped
+  `![` already was, and a tag that cannot be read still becomes the one-line note. The docs (`docs/mcp_tools*.md`,
+  `docs/configuration*.md`) say what happens to the tag, and `docs/mcp_tools*.md` now also say that raw HTML is shown
+  as text. Two limits remain: `marked` reads a label as text (CommonMark), so a `~~` pair or a nested link or image
+  inside an alt text is flattened to its words on the page and in the panel (the server keeps it as written, and
+  Python-Markdown has no escape for `~`), and a tag with a raw `<` or `>` inside it is not recognised (the scanner reads
+  `<img` up to the first `>`) and stays text. 262 new tests read the rewritten message back through `app.js`,
+  `multi_task.js`, their minified copies, the panel and the server renderer (one picture with the `src` and the alt text
+  written, no link, no text left over: 14 ordinary alt texts agree to the letter and 5 that `marked` flattens keep the
+  structure), and check the label, the attribute reader and 256 hostile tags in one pass: 251 fail on the old code (the
+  other 11 are the controls) and 22 one-point mutants are all caught; the 3 R726 tests that pinned the in-place rewrite
+  now pin the Markdown image. The positioning paragraph of both READMEs says "17,700+ tests" (17,729 collected, so the
+  old floor of 17,200 was 529 below them and the limit is 500).
 
 ### Security
 
@@ -2077,6 +2201,19 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   the 162 host tests pass inside VS Code (2 pending, as before), and Mocha's glob lookup, `c8` and
   both libraries' own APIs work with the new copies. `docs/security/npm-audit-2026-11-08.md` has
   the triage, the evidence and the condition for dropping the two entries again.
+- Close a hole in `marked`'s raw-block handling and stop passing raw HTML through on the server (R1058).
+  `marked` escapes the text of a message, except after a tag that opens a raw block (`<code>`, `<pre>`, `<kbd>`,
+  `<script>`, ...): it marks the text that follows `escaped` and emits it as it is, expecting that tag to come out
+  as HTML. The page and the panel's fallback dropped the tag but kept the flag, so `t <code><img src=x onerror=alert(1)
+  more` put a real `<img>` with a handler into the document. The page's content-security policy (no inline
+  scripts or handlers) and, in the panel, `sanitizePromptHtml` were all that stood between that text and the
+  document; no exploit was built, but the renderer itself did not limit what a message could create. A
+  `walkTokens` hook in the three `marked` configurations (`app.js`, `multi_task.js`, `webview-ui.js`) now clears
+  the flag, so the text is escaped as everywhere else. The server's Python-Markdown passed raw HTML through into
+  `prompt_html` (read only by the panel, which cleans it again); it now shows all of it as text, `<br>` aside, and
+  the docstring of `render_markdown`, which said that the library takes care of it, says what is true: the output
+  has no raw HTML, but `attr_list` can still give an element attributes, so whoever reads `prompt_html` still
+  sanitises it.
 
 ## [1.9.1] - 2026-10-28
 

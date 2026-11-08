@@ -423,6 +423,7 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 在 `interactive_feedback` 的 `message` 里写 Markdown 图片，目标是运行 agent 的这台机器上的文件，例如 `![图表](/work/proj/out/chart.png)`、`![截图](docs/shot.png)`、`![x](~/Pictures/x.png)`、`<img src="shot.png">` 或 `file:` URL，Web UI（以及 VS Code 面板）就会把图片显示出来。
 
 - 读取文件的是和文件在同一台机器上的 MCP 服务，它把图片字节随任务一起发送；Web UI 自己从不按路径打开文件。远程（`https:`）、`data:` 和 `#锚点` 目标保持原样，围栏代码块和行内代码里的内容也不处理。
+- `<img src="…">` 标签的读取方式相同，随后消息里会用一张 Markdown 图片取代它，只保留标签的 `alt` 文本（`width`、`height`、`style` 等其他属性会被丢弃）：消息里的原始 HTML 只按文字显示，从不执行。
 - `"auto"` = MCP 客户端声明的工作区目录（MCP `roots`；客户端没有声明时，取工作目录，但工作目录是文件系统根或你的主目录时不取）加上系统临时目录（`/tmp`、`$TMPDIR`）。其他条目视为目录：展开 `~`，相对路径按工作目录解析，不存在的目录会被忽略。文件系统根（`/`、`C:\`）永远不会被允许。
 - roots 经由 MCP 会话传递，而无会话的 `2026-07-28` 协议没有会话（并且弃用了 roots），所以协商到该协议的客户端无法被询问，只能回退到工作目录和临时目录。这时请自己写明项目目录，例如 `local_image_dirs = ["auto", "~/work"]`。
 - 路径先解析再检查：`..` 和指向允许目录之外的符号链接会被拒绝，UNC（`\\server\share`）和远程 `file://host/` 路径同样会被拒绝。

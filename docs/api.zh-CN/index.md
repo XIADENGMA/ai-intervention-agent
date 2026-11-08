@@ -156,6 +156,7 @@ ChatGPT Desktop / Claude Desktop / Cursor 等客户端原生渲染，避免在�
 - [text_safety](text_safety.md)
 - [web_ui](web_ui.md)
 - [web_ui_config_sync](web_ui_config_sync.md)
+- [web_ui_markdown](web_ui_markdown.md)
 - [web_ui_mdns](web_ui_mdns.md)
 - [web_ui_mdns_utils](web_ui_mdns_utils.md)
 - [web_ui_rate_limiter](web_ui_rate_limiter.md)
@@ -206,6 +207,7 @@ ChatGPT Desktop / Claude Desktop / Cursor 等客户端原生渲染，避免在�
 - **enhanced_logging**: 日志增强
 - **remote_environment**: SSH / WSL 远程环境探测（R225）—— 纯函数探针；Web UI 启动横幅据此在 host 为回环且检测到远程会话时，给出可操作的端口转发提示
 - **web_ui_config_sync**: 配置热更新回调 —— 把 `feedback.auto_resubmit_timeout` 与网络安全配置变更同步到运行中的任务 / Web UI 实例
+- **web_ui_markdown**: Python-Markdown 扩展 —— 消息里的原始 HTML 一律当文字显示（只有 `<br>` 是换行），与网页和面板自带 `marked` 配置的策略一致（R1058）
 - **web_ui_mdns**: mDNS / DNS-SD 生命周期 Mixin —— 服务发现、注册、注销
 - **web_ui_mdns_utils**: mDNS 纯函数辅助 —— 主机名规范化、虚拟网卡过滤、IPv4 探测
 - **web_ui_rate_limiter**: Web UI 轻量内存限流器 —— 保留 Flask-Limiter 的装饰器接口（`limit`、`exempt`），不依赖任何第三方包

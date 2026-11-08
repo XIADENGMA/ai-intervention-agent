@@ -973,6 +973,174 @@
   let prismLoadPromise = null
   let markedOptionsConfigured = false
 
+  // Emphasis next to Chinese, Japanese and Korean text (R1057) and a bound on the time marked can
+  // spend on emphasis, strikethrough and long runs (R1061), as a marked extension for
+  // marked.use(...); null when this marked has no emStrong tokenizer to build on. The same code
+  // as DOMSecurity.cjkFriendlyEmphasis in the page's dom-security.js (this file is the VS Code
+  // panel's own script, it cannot load that one); the explanation is there.
+  function cjkFriendlyEmphasis(scanBudget = 10000000) {
+    const original = marked && marked.Tokenizer && marked.Tokenizer.prototype.emStrong
+    if (typeof original !== 'function') return null
+    const originalDel = marked.Tokenizer.prototype.del
+    const star = 42
+    const underscore = 95
+    const tilde = 126
+    const cjk = new RegExp(
+      '[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}\\p{Script=Bopomofo}\\u30FC]',
+      'u'
+    )
+    const punct = new RegExp('^[\\p{P}\\p{S}]$', 'u')
+    const alnum = new RegExp('^[\\p{L}\\p{N}]$', 'u')
+    const blank = /^\s$/u
+    const pointBefore = (text, at) => {
+      const low = text.charCodeAt(at - 1)
+      if (low >= 0xdc00 && low <= 0xdfff && at >= 2) {
+        const high = text.charCodeAt(at - 2)
+        if (high >= 0xd800 && high <= 0xdbff) return text.slice(at - 2, at)
+      }
+      return text.slice(at - 1, at)
+    }
+    const rewritten = new Map()
+    const rewrite = masked => {
+      let entry = rewritten.get(masked)
+      if (entry) return entry
+      let pieces = null
+      let copied = 0
+      let at = masked.indexOf('*')
+      while (at !== -1) {
+        let end = at + 1
+        while (end < masked.length && masked.charCodeAt(end) === star) end += 1
+        if (at > 0 && end < masked.length && cjk.test(String.fromCodePoint(masked.codePointAt(end)))) {
+          const before = pointBefore(masked, at)
+          if (punct.test(before)) {
+            if (pieces === null) pieces = []
+            pieces.push(masked.slice(copied, at - before.length), before.length === 1 ? 'a' : '\u{1d41a}')
+            copied = at
+          }
+        }
+        at = masked.indexOf('*', end)
+      }
+      if (pieces !== null) pieces.push(masked.slice(copied))
+      entry = { text: pieces === null ? masked : pieces.join(''), changed: pieces !== null }
+      if (rewritten.size >= 16) rewritten.clear()
+      rewritten.set(masked, entry)
+      return entry
+    }
+    let spent = 0
+    const counting = typeof marked.Hooks === 'function'
+    const searches = (src, run, delimiter, before) => {
+      if (delimiter === tilde && run > 2) return false
+      if (run >= src.length) return false
+      const next = String.fromCodePoint(src.codePointAt(run))
+      if (blank.test(next)) return false
+      if (delimiter === underscore && alnum.test(before)) return false
+      return !(next !== '~' && punct.test(next) && alnum.test(before))
+    }
+    const measured = (that, tokenize, src, masked, before, delimiter) => {
+      let run = 1
+      const longest = delimiter === tilde ? 3 : src.length
+      while (run < longest && src.charCodeAt(run) === delimiter) run += 1
+      spent += run
+      if (!searches(src, run, delimiter, before)) return false
+      const token = tokenize.call(that, src, masked, before)
+      spent += token ? token.raw.length : src.length
+      return token
+    }
+    const tokenizer = {
+      emStrong(src, maskedSrc, prevChar) {
+        const delimiter = src.charCodeAt(0)
+        if (delimiter !== star && delimiter !== underscore) return false
+        if (counting && spent > scanBudget) return undefined
+        let before = prevChar
+        let text = maskedSrc
+        let changed = false
+        if (delimiter === star) {
+          const index = maskedSrc.length - src.length
+          const previous = index > 0 ? pointBefore(maskedSrc, index) : ''
+          if (previous && cjk.test(previous)) before = ' '
+          const masked = rewrite(maskedSrc)
+          changed = masked.changed
+          text = masked.text
+        }
+        if (counting) return measured(this, original, src, text, before, delimiter)
+        if (before === prevChar && !changed) return false
+        return original.call(this, src, text, before)
+      }
+    }
+    const longRun = 1024
+    const blob = new RegExp("[A-Za-z0-9.!#$%&'*+\\/=?_`{|}~-]{" + longRun + ',}', 'y')
+    if (typeof marked.Tokenizer.prototype.inlineText === 'function') {
+      tokenizer.inlineText = function (src) {
+        if (src.length < longRun) return false
+        blob.lastIndex = 0
+        const found = blob.exec(src)
+        if (found === null) return false
+        return { type: 'text', raw: found[0], text: found[0] }
+      }
+    }
+    const extension = { tokenizer }
+    if (counting) {
+      if (typeof originalDel === 'function') {
+        tokenizer.del = function (src, maskedSrc, prevChar) {
+          if (src.charCodeAt(0) !== tilde) return false
+          if (spent > scanBudget) return undefined
+          return measured(this, originalDel, src, maskedSrc, prevChar, tilde)
+        }
+      }
+      const spaces = ' '.repeat(longRun)
+      extension.hooks = {
+        preprocess(markdown) {
+          spent = 0
+          if (typeof markdown !== 'string') return markdown
+          let at = markdown.indexOf(spaces)
+          if (at === -1) return markdown
+          let shortened = ''
+          let copied = 0
+          while (at !== -1) {
+            let end = at + longRun
+            while (end < markdown.length && markdown.charCodeAt(end) === 32) end += 1
+            shortened += markdown.slice(copied, at) + spaces.slice(1)
+            copied = end
+            at = markdown.indexOf(spaces, end)
+          }
+          return shortened + markdown.slice(copied)
+        }
+      }
+    }
+    return extension
+  }
+
+  // Raw HTML in the agent's message is shown as text (R1058), as a marked extension for
+  // marked.use(...). The same code as DOMSecurity.rawHtmlAsText in the page's dom-security.js (this
+  // file is the panel's own script, it cannot load that one); the explanation is there. The server's
+  // Python-Markdown (web_ui_markdown.py) does the same, so the panel shows one message the same way
+  // with the server's HTML and with this fallback.
+  function rawHtmlAsText() {
+    const lineBreak = /^<br\s*\/?>$/i
+    const escapeText = text =>
+      text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+    return {
+      renderer: {
+        html(token) {
+          const text = (token && token.text) || ''
+          if (lineBreak.test(text)) return '<br>'
+          const shown = escapeText(text)
+          return token && token.block ? '<p>' + shown.replace(/\n/g, '<br>') + '</p>\n' : shown
+        }
+      },
+      tokenizer: {
+        html() {
+          return undefined
+        }
+      }
+    }
+  }
+
   function configureMarkedOnce() {
     if (markedOptionsConfigured) return
     if (typeof marked === 'undefined' || !marked || typeof marked.setOptions !== 'function') return
@@ -985,6 +1153,11 @@
             html() {
               return ''
             }
+          },
+          // After the tag that opens a <code>, <pre>, <kbd> or <script> run, marked stops escaping the text
+          // (it expects that tag to come out as HTML); here the tag never does (R1058)
+          walkTokens(token) {
+            if (token.type === 'text' && token.escaped) token.escaped = false
           }
         })
       }
@@ -994,6 +1167,21 @@
         headerIds: false,
         mangle: false
       })
+      // raw HTML is shown as text instead of dropped (R1058); its own try: a marked that cannot take it keeps
+      // the configuration above, which drops it
+      try {
+        const rawText = rawHtmlAsText()
+        if (rawText && typeof marked.use === 'function') marked.use(rawText)
+      } catch (e) {
+
+      }
+      // its own try: a marked that cannot take the extension keeps the configuration above
+      try {
+        const cjkFriendly = cjkFriendlyEmphasis()
+        if (cjkFriendly && typeof marked.use === 'function') marked.use(cjkFriendly)
+      } catch (e) {
+
+      }
       markedOptionsConfigured = true
     } catch (e) {
 
