@@ -18,6 +18,14 @@ from ai_intervention_agent.config_utils import (
 )
 from ai_intervention_agent.dir_settings import safe_cwd
 from ai_intervention_agent.enhanced_logging import EnhancedLogger
+from ai_intervention_agent.prompt_switching import (
+    RESUBMIT_MODE_DEFAULT,
+    normalize_resubmit_followups,
+    normalize_resubmit_mode,
+    normalize_suffix_presets,
+    pick_prompt_suffix,
+    pick_resubmit_prompt,
+)
 from ai_intervention_agent.runtime_constants import (
     AUTO_RESUBMIT_TIMEOUT_DEFAULT,
     AUTO_RESUBMIT_TIMEOUT_MAX,
@@ -145,6 +153,9 @@ class FeedbackConfig(BaseModel):
     auto_resubmit_timeout: int
     resubmit_prompt: str
     prompt_suffix: str
+    resubmit_followups: list[str] = []
+    resubmit_mode: str = RESUBMIT_MODE_DEFAULT
+    prompt_suffix_presets: list[dict[str, str]] = []
 
     @field_validator("timeout")
     @classmethod
@@ -186,6 +197,21 @@ class FeedbackConfig(BaseModel):
             "feedback.prompt_suffix",
         )
 
+    @field_validator("resubmit_followups", mode="before")
+    @classmethod
+    def read_followups(cls, v: Any) -> list[str]:
+        return normalize_resubmit_followups(v)
+
+    @field_validator("resubmit_mode", mode="before")
+    @classmethod
+    def read_mode(cls, v: Any) -> str:
+        return normalize_resubmit_mode(v)
+
+    @field_validator("prompt_suffix_presets", mode="before")
+    @classmethod
+    def read_presets(cls, v: Any) -> list[dict[str, str]]:
+        return normalize_suffix_presets(v)
+
 
 def get_feedback_config() -> FeedbackConfig:
     """从配置文件加载反馈配置"""
@@ -216,6 +242,9 @@ def get_feedback_config() -> FeedbackConfig:
             auto_resubmit_timeout=auto_resubmit_timeout,
             resubmit_prompt=resubmit_prompt,
             prompt_suffix=prompt_suffix,
+            resubmit_followups=feedback_config.get("resubmit_followups", []),
+            resubmit_mode=feedback_config.get("resubmit_mode", RESUBMIT_MODE_DEFAULT),
+            prompt_suffix_presets=feedback_config.get("prompt_suffix_presets", []),
         )
     except (ValueError, TypeError) as e:
         logger.warning(f"获取反馈配置失败（类型错误），使用默认值: {e}", exc_info=True)
@@ -259,9 +288,29 @@ def get_feedback_prompts() -> tuple[str, str]:
     return config.resubmit_prompt, config.prompt_suffix
 
 
-def _append_prompt_suffix(text: str) -> str:
-    """为用户反馈类文本追加 prompt_suffix（若已存在则不重复追加）"""
-    _, prompt_suffix = get_feedback_prompts()
+def pick_resubmit_text(first: str, attempt: int) -> str:
+    """连续第 ``attempt`` 轮没人回答时，AI 该读的那句；``first`` 是第 1 轮的那句（R1099）。
+
+    配置里没有 ``resubmit_followups`` 时每一轮都是 ``first``。
+    """
+    config = get_feedback_config()
+    return pick_resubmit_prompt(
+        attempt, first, config.resubmit_followups, config.resubmit_mode
+    )
+
+
+def _append_prompt_suffix(
+    text: str, *, loop_phase: str | None = None, header_label: str | None = None
+) -> str:
+    """为用户反馈类文本追加 prompt_suffix（若已存在则不重复追加）。
+
+    ``loop_phase`` 和 ``header_label`` 是任务的两个值：``prompt_suffix_presets`` 里有项符合它们时，
+    追加那一项的后缀（R1099）。
+    """
+    config = get_feedback_config()
+    prompt_suffix = pick_prompt_suffix(
+        config.prompt_suffix, config.prompt_suffix_presets, loop_phase, header_label
+    )
     if not prompt_suffix:
         return text
     return text if text.endswith(prompt_suffix) else (text + prompt_suffix)
@@ -700,8 +749,14 @@ def _options_one_per_line(options: list[str]) -> str:
 
 def parse_structured_response(
     response_data: dict[str, Any] | None,
+    *,
+    loop_phase: str | None = None,
+    header_label: str | None = None,
 ) -> list[ContentBlock]:
-    """解析反馈数据为 MCP Content 列表"""
+    """解析反馈数据为 MCP Content 列表。
+
+    ``loop_phase`` 和 ``header_label`` 是任务的两个值，决定追加哪一个后缀（见 ``_append_prompt_suffix``）。
+    """
     result: list[ContentBlock] = []
     text_parts: list[str] = []
 
@@ -747,7 +802,9 @@ def parse_structured_response(
 
     combined_text = "\n\n".join(text_parts) if text_parts else "用户未提供任何内容"
 
-    combined_text = _append_prompt_suffix(combined_text)
+    combined_text = _append_prompt_suffix(
+        combined_text, loop_phase=loop_phase, header_label=header_label
+    )
 
     _mt = _lazy_mcp_types()
     text_cls = _mt.TextContent

@@ -170,6 +170,38 @@ class TestResetFeedbackConfig(_ResetFeedbackBase):
         payload["local_image_dirs"].append("mutated")
         self.assertEqual(DEFAULT_IMAGE_DIRS, ("auto",))
 
+    @patch("ai_intervention_agent.web_ui_routes.notification.get_config")
+    def test_resets_the_prompt_switching_settings(
+        self, mock_get_cfg: MagicMock
+    ) -> None:
+        """R1099: the follow-up sentences, their mode and the suffix presets are part of
+        the ``feedback`` section, so the reset empties the lists and restores the mode
+        (fresh lists each time, never a shared module-level one)."""
+        mock_cfg = MagicMock()
+        mock_cfg.get_section.return_value = {
+            "resubmit_followups": ["second", "third"],
+            "resubmit_mode": "rotate",
+            "prompt_suffix_presets": [{"phase": "review", "label": "", "suffix": "x"}],
+        }
+        mock_get_cfg.return_value = mock_cfg
+
+        resp = self._client.post("/api/reset-feedback-config")
+        self.assertEqual(resp.status_code, 200)
+        defaults = resp.get_json()["defaults"]
+        self.assertEqual(defaults["resubmit_followups"], [])
+        self.assertEqual(defaults["resubmit_mode"], "escalate")
+        self.assertEqual(defaults["prompt_suffix_presets"], [])
+
+        _, payload = mock_cfg.update_section.call_args.args
+        self.assertEqual(payload["resubmit_followups"], [])
+        self.assertEqual(payload["resubmit_mode"], "escalate")
+        self.assertEqual(payload["prompt_suffix_presets"], [])
+        payload["resubmit_followups"].append("mutated")
+        payload["prompt_suffix_presets"].append({"phase": "mutated"})
+        again = self._client.post("/api/reset-feedback-config").get_json()["defaults"]
+        self.assertEqual(again["resubmit_followups"], [])
+        self.assertEqual(again["prompt_suffix_presets"], [])
+
     @patch(
         "ai_intervention_agent.web_ui_routes.notification.get_config",
         side_effect=RuntimeError("boom"),

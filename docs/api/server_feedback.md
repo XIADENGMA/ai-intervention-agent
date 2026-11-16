@@ -12,6 +12,8 @@
 
 ### `reset_failure_streak_for_testing() -> None`
 
+### `reset_unanswered_streak_for_testing() -> None`
+
 ### `_one_line(text: str, limit: int) -> str`
 
 ### `_describe_failure(exc: BaseException) -> str`
@@ -72,7 +74,7 @@
 
 ## Classes
 
-### `class _FailureStreak`
+### `class _Streak`
 
 #### Methods
 

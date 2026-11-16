@@ -305,9 +305,14 @@ def _reset_feedback_failure_streak():
 
     def reset() -> None:
         module = sys.modules.get("ai_intervention_agent.server_feedback")
-        clear = getattr(module, "reset_failure_streak_for_testing", None)
-        if clear is not None:
-            clear()
+        # R1099：还有一个数“连续没人回答”的计数，同样跟着模块活整个进程。
+        for name in (
+            "reset_failure_streak_for_testing",
+            "reset_unanswered_streak_for_testing",
+        ):
+            clear = getattr(module, name, None)
+            if clear is not None:
+                clear()
 
     reset()
     yield

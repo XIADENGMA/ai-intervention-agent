@@ -2789,6 +2789,14 @@ class TaskRoutesMixin:
                 in: formData
                 type: string
                 description: 已选选项（JSON 数组字符串）
+              - name: auto_resubmit
+                in: formData
+                type: string
+                description: |
+                  ``1`` 或 ``true`` 表示这个答案是倒计时代答的，里面只有重调提示语，不是人答的（页面和 VS Code
+                  面板的倒计时结束时这样提交）。只有答案里有文字、没有选项、没有图片时才算数，否则忽略；
+                  算数时结果里多一个 ``auto_resubmit: true``，MCP 进程据此把这一轮记为"没人回答"，
+                  并按 ``resubmit_followups`` 换一句话给 AI。省略等于 ``false``
               - name: image_0
                 in: formData
                 type: file
@@ -2943,6 +2951,17 @@ class TaskRoutesMixin:
 
                 if images:
                     result["images"] = images
+
+                # R1099：页面和面板的倒计时代答时会带上 ``auto_resubmit=1``（答案里只有重调提示语）。
+                # 只有答案里除了那句话什么也没有时才算数：MCP 进程据此把它当作"没人回答"的一轮，
+                # 而不是一个人的回答；人写的字、勾的选项、传的图都不会被它改动。
+                if (
+                    _parse_bool_query(request.form.get("auto_resubmit"), default=False)
+                    and feedback_text.strip()
+                    and not selected_options
+                    and not images
+                ):
+                    result["auto_resubmit"] = True
 
                 # R846：表单（含上传）是在上面查过任务之后才读完的；这段时间里任务可能已被
                 # 移除（MCP 调用放弃并关闭它、用户在别处关了它、清理线程跑了）。R851：也可能

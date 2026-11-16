@@ -3593,6 +3593,9 @@ async function submitTaskFeedback(
     const formData = new FormData();
     formData.append("feedback_text", feedbackText);
     formData.append("selected_options", JSON.stringify(selectedOptions));
+    // R1099: the countdown answers with the resubmit prompt alone. Saying so lets the server count the
+    // round as "nobody answered" (the AI reads the next of resubmit_followups) rather than as a person.
+    if (onlyTheResubmitPrompt) formData.append("auto_resubmit", "1");
 
     // R936: the images of this task (collectImagesForTask), not whatever the composer holds.
     // R947: those still being compressed are waited for, or their originals would go out.

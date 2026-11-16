@@ -31,6 +31,7 @@ from ai_intervention_agent.runtime_constants import (
 )
 from ai_intervention_agent.rw_lock import ReadWriteLock
 from ai_intervention_agent.task_constants import (
+    HEADER_LABEL_MAX_LENGTH,
     LOOP_HISTORY_MAX_LOOPS,
     LOOP_HISTORY_MAX_ROUNDS,
     LOOP_ID_MAX_LENGTH,
@@ -63,13 +64,6 @@ def _prompt_utf8_size_for_guard(prompt: str) -> int:
     if prompt.isascii():
         return char_count
     return len(prompt.encode("utf-8", errors="replace"))
-
-
-HEADER_LABEL_MAX_LENGTH: int = 16
-"""mining-cycle-3 §2.1 borrow #1 — header chip clamp。
-源自 gemini-cli ``ask_user.header`` 设计（≤16 chars, "chip/tag" 显示）。
-理由：chip 必须能在 multi-task pane 顶部窄横条内 fit；长 label
-会折行或被截断，反而损害"快速识别领域"的本意。"""
 
 
 def _normalize_optional_text(value: Any, max_length: int) -> str | None:

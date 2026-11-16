@@ -95,8 +95,36 @@ export type I18nKey =
   | "settings.enabledHint"
   | "settings.feedback.countdown"
   | "settings.feedback.countdownHint"
+  | "settings.feedback.followupAdd"
+  | "settings.feedback.followupEmpty"
+  | "settings.feedback.followupMoveDown"
+  | "settings.feedback.followupMoveUp"
+  | "settings.feedback.followupPlaceholder"
+  | "settings.feedback.followupRemove"
+  | "settings.feedback.followupRound"
+  | "settings.feedback.followupsIntro"
+  | "settings.feedback.followupsSummary"
+  | "settings.feedback.presetAdd"
+  | "settings.feedback.presetEmpty"
+  | "settings.feedback.presetLabel"
+  | "settings.feedback.presetLabelPlaceholder"
+  | "settings.feedback.presetLine"
+  | "settings.feedback.presetMoveDown"
+  | "settings.feedback.presetMoveUp"
+  | "settings.feedback.presetPhase"
+  | "settings.feedback.presetPhasePlaceholder"
+  | "settings.feedback.presetRemove"
+  | "settings.feedback.presetSuffix"
+  | "settings.feedback.presetSuffixPlaceholder"
+  | "settings.feedback.presetsIntro"
+  | "settings.feedback.presetsSummary"
+  | "settings.feedback.promptListCount"
   | "settings.feedback.promptSuffix"
   | "settings.feedback.promptSuffixPlaceholder"
+  | "settings.feedback.resubmitMode"
+  | "settings.feedback.resubmitModeEscalate"
+  | "settings.feedback.resubmitModeHint"
+  | "settings.feedback.resubmitModeRotate"
   | "settings.feedback.resubmitPrompt"
   | "settings.feedback.resubmitPromptPlaceholder"
   | "settings.feedback.saveFailed"
@@ -311,8 +339,36 @@ export const I18N_KEYS: readonly I18nKey[] = [
   "settings.enabledHint",
   "settings.feedback.countdown",
   "settings.feedback.countdownHint",
+  "settings.feedback.followupAdd",
+  "settings.feedback.followupEmpty",
+  "settings.feedback.followupMoveDown",
+  "settings.feedback.followupMoveUp",
+  "settings.feedback.followupPlaceholder",
+  "settings.feedback.followupRemove",
+  "settings.feedback.followupRound",
+  "settings.feedback.followupsIntro",
+  "settings.feedback.followupsSummary",
+  "settings.feedback.presetAdd",
+  "settings.feedback.presetEmpty",
+  "settings.feedback.presetLabel",
+  "settings.feedback.presetLabelPlaceholder",
+  "settings.feedback.presetLine",
+  "settings.feedback.presetMoveDown",
+  "settings.feedback.presetMoveUp",
+  "settings.feedback.presetPhase",
+  "settings.feedback.presetPhasePlaceholder",
+  "settings.feedback.presetRemove",
+  "settings.feedback.presetSuffix",
+  "settings.feedback.presetSuffixPlaceholder",
+  "settings.feedback.presetsIntro",
+  "settings.feedback.presetsSummary",
+  "settings.feedback.promptListCount",
   "settings.feedback.promptSuffix",
   "settings.feedback.promptSuffixPlaceholder",
+  "settings.feedback.resubmitMode",
+  "settings.feedback.resubmitModeEscalate",
+  "settings.feedback.resubmitModeHint",
+  "settings.feedback.resubmitModeRotate",
   "settings.feedback.resubmitPrompt",
   "settings.feedback.resubmitPromptPlaceholder",
   "settings.feedback.saveFailed",

@@ -310,7 +310,9 @@ class TestTheAgentReadsPlainLineBreaks:
     @pytest.fixture(autouse=True)
     def _no_prompt_suffix(self, monkeypatch: pytest.MonkeyPatch) -> None:
         # What follows the answer comes from the configuration of whoever runs the tests.
-        monkeypatch.setattr(server_config, "_append_prompt_suffix", lambda text: text)
+        monkeypatch.setattr(
+            server_config, "_append_prompt_suffix", lambda text, **_task: text
+        )
 
     @staticmethod
     def _block_text(answer: dict[str, Any]) -> str:

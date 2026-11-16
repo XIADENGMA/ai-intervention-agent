@@ -140,6 +140,99 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   mutants, all killed. Checked as well in a real browser with a stand-in for the webview (the real markup, style and
   scripts), against a real Web UI process and a local Bark server that received the test push, in a dark and a light
   theme and in English and Chinese.
+- **The sentences of the loop change with the number of rounds nobody answered, and with the kind of task (R1099).**
+  Two sentences of the feedback loop were one fixed string each. `resubmit_prompt` is what the AI reads when nobody
+  answered (the person is away, the wait ran out, or the countdown of the page or the panel answered): it means
+  "call the tool again", and in the fiftieth round the AI read the same words as in the first, which a model that has
+  learned to skip them skips again. `prompt_suffix` is added to every real answer, a review round and a coding round
+  alike. Three new keys in `[feedback]` change that, and with their defaults (an empty list, `"escalate"`, an empty
+  list) every sentence is byte for byte what it was. `resubmit_followups` is a list of up to 20 sentences: round 1
+  says `resubmit_prompt`, round k says `resubmit_followups[k-2]`; `resubmit_mode = "escalate"` keeps saying the last
+  one, `"rotate"` goes back to the first after the last. The MCP process counts the rounds in a row that nobody
+  answered. A round counts when the wait ran out, when the task was lost, and when the countdown of the page or the
+  panel answered; any answer from a person starts the count over, and a failure neither counts nor clears. A
+  countdown answer looks like any answer to the server, so the page and the panel mark it with `auto_resubmit=1` on
+  the submit form, and the route keeps the mark only when the answer is that sentence alone, with no option and no
+  image. It is a flag and never a comparison of text: a person who types the very words of `resubmit_prompt` is
+  still a person. `prompt_suffix_presets` is a list of up to 20 tables `{ phase, label, suffix }`; the first one
+  whose `phase` fits the `loop_phase` of the task and whose `label` fits its `header_label` gives the suffix of the
+  answer, and when none fits the answer gets `prompt_suffix`. A condition ignores case and the white space around
+  it, is cut at the limits the task side has (32 and 16 characters), and an entry with no condition fits every
+  task; an empty `suffix` means no suffix for those tasks. The presets are a list of tables and not a table of
+  tables because the settings file engine merges nested tables when it saves, so an entry the person deleted would
+  come back; the template and both configuration pages show the inline-array form, because a file that has both
+  `prompt_suffix_presets = []` and a `[[feedback.prompt_suffix_presets]]` block is a duplicate key. Bad values (a
+  number, a text where a list belongs, a table without a string) are cut or dropped at every door: the file, the
+  section model and the reader. 226 tests in `tests/test_prompt_switching_r1099.py` (the pickers, the normalisers,
+  the matching, the section model, `FeedbackConfig`, the template and the examples of the docs, a round trip
+  through `ConfigManager`, the reset, the three kinds of round, the answers that clear the count and the events that
+  leave it, the route, and the two clients read as the browser and the webview run them); 134 one-point mutants, all
+  killed. Checked as well on a real stdio MCP server with its real Web UI process: four rounds that nobody answered
+  said `FIRST-PROMPT`, `FOLLOW-2`, `FOLLOW-3`, `FOLLOW-3` in `escalate` and `FIRST-PROMPT`, `FOLLOW-2`, `FOLLOW-3`,
+  `FIRST-PROMPT` in `rotate`, an answer sent through the REST route started the count over; six tasks of different
+  phase and label got the suffix their preset names; and in a real browser the countdown of the page answered four
+  rounds in a row with the four sentences, a typed answer started the count over, and the two rounds after it said
+  the first and the second sentence again.
+- **The settings page of the Web UI edits the sentences of the loop (R1100).** R1099 added three keys to `[feedback]`
+  (`resubmit_followups`, `resubmit_mode` and `prompt_suffix_presets`), and only a person who edited `config.toml`
+  could use them. The feedback group of the settings page has two folds for them now, closed until they are opened,
+  each with a badge on its title that counts the rows. "Follow-up sentences" has a select for what the rounds after
+  the last sentence say (say the last sentence again, or start again from the resubmit prompt) and a list of
+  sentences. "Suffix by kind of task" has a list of lines, each with a box for `phase`, one for `label` and one
+  for `suffix`. A row has a title with its number and three buttons: up, down and remove. The label of a button says
+  which row it moves, and a move button at the end of the list is marked `aria-disabled` and not `disabled`, so the
+  focus does not leave the button when its row reaches the end. After a move the focus is on the same button, after a
+  removal it is on the row that took the place (or on the add button when the list is empty), and a new row is empty,
+  takes the focus and saves nothing until something is typed. A list stops at 20 rows and the add button goes off.
+  The lists save themselves like the boxes around them, in the same request. The three keys travel through the three
+  routes that carry the other feedback settings (`GET /api/get-feedback-prompts`, `POST /api/update-feedback-config`
+  and `POST /api/reset-feedback-config`). A value the server cannot read (a list of sentences with a number in it, a
+  mode that is neither `escalate` nor `rotate`, a line with a number where text belongs) answers `400 invalid_value`
+  with the name of the key, as the Bark options do, and nothing of that request is saved. The page reads every value
+  with a function that does what `prompt_switching.py` does (the white space is that of Python's `strip()`, which
+  JavaScript's `\s` is not, and a limit counts code points, not UTF-16 units), so a box holds what the server would
+  keep, and one box can never keep the other settings from being saved. In the file the lines are
+  `[[feedback.prompt_suffix_presets]]` tables again, and an emptied list takes them away. 298 tests in
+  `tests/test_prompt_switching_page_r1100.py`: the routes against a recording configuration manager and against a
+  real `ConfigManager` round trip, the readers of the page run in Node against the same samples as
+  `prompt_switching.py`, loading, drawing, typing, the buttons, the reset and a change of language run through the real
+  `settings-manager.js`, and the markup, the style, the three locales and the documentation read as the browser
+  would; 323 one-point mutants, all killed except one that no test can tell from the original (the select holds the
+  mode that the save sends). Checked as well in a real browser (a desktop width and a phone width, a dark and a light
+  theme, reduced motion, a hostile text, the focus after each button), and in a separate stdio MCP process that read
+  what the page had written: after the hot reload of the file, four rounds that nobody answered said the first
+  sentence, the two typed in the page and the first sentence again (`rotate`, chosen in the page), an answer from a
+  person started the count over, and five tasks of different phase and tab name got the suffix of the line that fits
+  them (11 checks).
+- **The settings panel of the VS Code extension edits the sentences of the loop too (R1101).** R1100 gave the settings
+  page of the Web UI two folds for the three keys that R1099 added to `[feedback]` (`resubmit_followups`,
+  `resubmit_mode` and `prompt_suffix_presets`). The panel of the extension, the other screen that edits the feedback
+  settings, still had the countdown, the resubmit prompt and the suffix only, so a person who works in the editor had
+  to leave it for `config.toml` or the browser. The Feedback group of the panel has the same two folds now,
+  "Follow-up sentences" and "Suffix by kind of task", closed until they are opened and each with a badge that counts
+  the rows. The rows, the buttons and the 28 texts are those of the page, word for word in `en`, `zh-CN` and `zh-TW`
+  (and in the pseudo-locale and `i18n-keys.d.ts`): a row has a title with its number and three buttons (up, down and
+  remove) whose labels say which row they move, a move button at the end of the list is marked `aria-disabled` and not
+  `disabled` so the focus stays on it, a new row is empty, takes the focus and saves nothing until something is
+  typed, and a list stops at 20 rows. The readers that decide what a box holds (the white space of Python's
+  `strip()`, limits that count code points, the two modes) and the table of the two lists are in
+  `webview-helpers.js`, so the panel and the tests have one copy of them, and a test runs them in Node against the
+  same samples as `prompt_switching.py` and as the page of the Web UI. Two things differ from the page, because the
+  panel saves by itself, in one debounced request together with the boxes around it, and a refused value is a 400 for
+  the whole request. The editor is closed until the server has answered once: the add buttons and the mode select are
+  off, because a row added to a list that was never read would replace the server's list with that one row at the
+  next save. And an answer that arrives after the person changed a list or the mode does not draw over the change,
+  while an edit of some other box does not keep the lists from being drawn. Without `webview-helpers.js` (an older
+  build) the folds are hidden and nothing is sent, and a list that is not in the page is never saved as "no rows".
+  127 tests in `tests/test_prompt_switching_panel_r1101.py`: the three readers against `prompt_switching.py` and
+  against the page, sample by sample and for every code point of the basic plane; loading, drawing, typing, the
+  buttons, the dialog and a change of language run through the real `webview-settings-ui.js` in Node with a stand-in
+  for the elements and for the server; and the markup, the style, the texts and the documents read as the webview
+  would; 330 one-point mutants, all killed except one that no test can tell from the original (the select holds the
+  mode that the save sends). Checked as well in a stand-in webview (the real markup, style and scripts of the panel
+  against a real Web UI process with a `config.toml` of its own): a dark and a light theme, English and Chinese, a
+  360 and a 420 pixel width, a hostile text, the keyboard on the row buttons, and the file read back as
+  `[[feedback.prompt_suffix_presets]]` tables after the delayed write.
 
 ### Fixed
 

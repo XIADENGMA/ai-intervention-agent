@@ -265,10 +265,34 @@ frontend_countdown = 240
 # 空字符串使用默认值；超过 100000 字符会被截断（R166）
 # Empty string uses default; truncated beyond 100000 chars (R166)
 resubmit_prompt = "请立即调用 interactive_feedback 工具"
+# 重调提示语的后续句子 / Follow-up texts of the resubmit prompt (R1099)
+# 第 1 轮没人回答时说 resubmit_prompt；从第 2 轮起依次说这里的句子，于是越催越直白，或者轮流换着说
+# The first unanswered round says resubmit_prompt; from the second round on, these texts follow in order
+# 轮数在每个 MCP 进程里各数各的：连续没人回答的轮次（等待超时，或页面 / 面板的倒计时代答），有人回答就从头数
+# Rounds are counted per MCP process: rounds in a row that nobody answered (a timeout, or the countdown of the page or panel answering); a person's answer starts the count over
+# 最多 20 句，每句超过 100000 字符会被截断；[] = 每一轮都说 resubmit_prompt（默认）
+# At most 20 texts, each truncated beyond 100000 chars; [] = every round says resubmit_prompt (default)
+resubmit_followups = []
+# 后续句子的用法 / How the follow-up texts are used
+# - "escalate": 依次用完，最后一句一直说下去 / in order; the last one is repeated
+# - "rotate": 和 resubmit_prompt 轮流，用完最后一句回到第一句 / together with resubmit_prompt in turn; after the last one, start over
+resubmit_mode = "escalate"
 # 追加到反馈末尾的提示语 / Suffix appended to user feedback (maintains session continuity)
 # 可为空字符串；超过 100000 字符会被截断（R166）
 # Can be empty; truncated beyond 100000 chars (R166)
 prompt_suffix = "\n请积极调用 interactive_feedback 工具"
+# 按任务换后缀 / Suffix by task (R1099)
+# 任务的 loop_phase 和 header_label 符合某一项的条件时，追加那一项的 suffix 而不是 prompt_suffix；从上到下，第一项符合的算数
+# When the loop_phase and header_label of a task meet the conditions of an entry, that entry's suffix is appended instead of prompt_suffix; the first entry that fits wins
+# 条件不分大小写、忽略首尾空白，没写的条件不限；suffix 为空串 = 这种任务不加后缀；最多 20 项，[] = 都用 prompt_suffix（默认）
+# Conditions ignore case and surrounding white space, a condition left out matches anything; an empty suffix = no suffix for such tasks; at most 20 entries, [] = always prompt_suffix (default)
+# 要启用：把紧跟在下面这几行之后的 prompt_suffix_presets = [] 换成下面的写法（同一个键不能写两次）
+# To use it: replace the prompt_suffix_presets = [] line right after the lines below with them (a key cannot be written twice)
+# prompt_suffix_presets = [
+#   { phase = "review", suffix = "\n请逐条对照 success_criteria 给出证据" },
+#   { label = "Auth", suffix = "" },
+# ]
+prompt_suffix_presets = []
 # 反馈输入框 "/" 选择器扫描的目录 / Directories scanned by the "/" picker of the feedback box
 # "auto" = 常见 skills / commands 位置（项目与 ~ 下的 .cursor .agents .claude .codex）/ the well-known skills & commands locations (project and ~)
 # 其他条目为目录路径，支持 ~ 与相对路径；名为 commands / prompts 的目录读取顶层 *.md 作为命令

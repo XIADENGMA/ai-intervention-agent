@@ -190,7 +190,14 @@ class TestWhatTheRealSubmitSends(unittest.TestCase):
     ) -> None:
         forms = _form_sent("await autoSubmitTask('A');")
         self.assertEqual(
-            forms, [[["feedback_text", "RESUBMIT"], ["selected_options", "[]"]]]
+            forms,
+            [
+                [
+                    ["feedback_text", "RESUBMIT"],
+                    ["selected_options", "[]"],
+                    ["auto_resubmit", "1"],
+                ]
+            ],
         )
 
     def test_a_background_task_sends_its_own_image_only(self) -> None:

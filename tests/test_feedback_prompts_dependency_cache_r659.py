@@ -48,8 +48,13 @@ def test_get_feedback_prompts_uses_cached_deps_for_fallback_and_truncate() -> No
     assert response.status_code == 200
     data = response.get_json()
     assert data["status"] == "success"
+    # R1100: the answer also carries the three settings of the prompt switching; a section that
+    # has none of them (this one) gives their defaults.
     assert data["config"] == {
         "frontend_countdown": 240,
         "resubmit_prompt": "abcde",
         "prompt_suffix": "uvwxy",
+        "resubmit_followups": [],
+        "resubmit_mode": "escalate",
+        "prompt_suffix_presets": [],
     }

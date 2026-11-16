@@ -22,9 +22,18 @@ MCP 服务器配置与工具函数 — 配置数据类、常量、输入验证�
 
 获取 (resubmit_prompt, prompt_suffix)
 
+### `pick_resubmit_text(first: str, attempt: int) -> str`
+
+连续第 ``attempt`` 轮没人回答时，AI 该读的那句；``first`` 是第 1 轮的那句（R1099）。
+
+配置里没有 ``resubmit_followups`` 时每一轮都是 ``first``。
+
 ### `_append_prompt_suffix(text: str) -> str`
 
-为用户反馈类文本追加 prompt_suffix（若已存在则不重复追加）
+为用户反馈类文本追加 prompt_suffix（若已存在则不重复追加）。
+
+``loop_phase`` 和 ``header_label`` 是任务的两个值：``prompt_suffix_presets`` 里有项符合它们时，
+追加那一项的后缀（R1099）。
 
 ### `_make_resubmit_response(as_mcp: Literal[True] = ...) -> list`
 
@@ -125,7 +134,9 @@ MCP 服务访问 Web UI 的基地址 ``http://<可直连主机>:<port>``。
 
 ### `parse_structured_response(response_data: dict[str, Any] | None) -> list[ContentBlock]`
 
-解析反馈数据为 MCP Content 列表
+解析反馈数据为 MCP Content 列表。
+
+``loop_phase`` 和 ``header_label`` 是任务的两个值，决定追加哪一个后缀（见 ``_append_prompt_suffix``）。
 
 ## 类
 
@@ -158,3 +169,9 @@ Web UI 服务配置：host, port, timeout, max_retries, retry_delay
 ##### `truncate_resubmit(cls, v: str) -> str`
 
 ##### `truncate_suffix(cls, v: str) -> str`
+
+##### `read_followups(cls, v: Any) -> list[str]`
+
+##### `read_mode(cls, v: Any) -> str`
+
+##### `read_presets(cls, v: Any) -> list[dict[str, str]]`

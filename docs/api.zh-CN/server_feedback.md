@@ -72,6 +72,10 @@ R352 (cycle-39 #C2) · **Test-only**: 把 ``_FEEDBACK_COUNTERS`` 全
 
 **仅供测试**：把连续失败的次数清零，让用例互不影响（conftest 的 autouse 夹具调用）。
 
+### `reset_unanswered_streak_for_testing() -> None`
+
+**仅供测试**：把连续没人回答的轮数清零，让用例互不影响（conftest 的 autouse 夹具调用）。
+
 ### `_one_line(text: str, limit: int) -> str`
 
 压成一行并截断：原因要放进一句话里交给 AI。
@@ -447,9 +451,12 @@ Cross-tool compatibility:
 
 ## 类
 
-### `class _FailureStreak`
+### `class _Streak`
 
-连续失败的次数：失败加一，拿到答复或者等待超时就清零。
+一件事连续发生了几次：发生一次 ``hit`` 加一，``clear`` 清零（R857、R1099）。
+
+``_FAILURE_STREAK`` 数连续失败的调用：失败加一，拿到答复或者等待超时就清零。
+``_UNANSWERED_STREAK`` 数连续没人回答的轮次：超时或倒计时代答加一，有人答了就清零。
 
 只是个进程内的计数，不拦截任何调用：下一次调用照样真去连 Web UI，所以用户
 把问题处理好之后，AI 再调一次就是好的，不会被上一轮的失败挡住。

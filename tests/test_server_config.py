@@ -477,11 +477,19 @@ class TestAppendPromptSuffixEmpty(unittest.TestCase):
     """line 212: prompt_suffix 为空时直接返回"""
 
     def test_empty_suffix_returns_text_unchanged(self):
-        from ai_intervention_agent.server_config import _append_prompt_suffix
+        from ai_intervention_agent.server_config import (
+            FeedbackConfig,
+            _append_prompt_suffix,
+        )
 
         with patch(
-            "ai_intervention_agent.server_config.get_feedback_prompts",
-            return_value=("resubmit", ""),
+            "ai_intervention_agent.server_config.get_feedback_config",
+            return_value=FeedbackConfig(
+                timeout=600,
+                auto_resubmit_timeout=240,
+                resubmit_prompt="resubmit",
+                prompt_suffix="",
+            ),
         ):
             result = _append_prompt_suffix("hello")
             self.assertEqual(result, "hello")

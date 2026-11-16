@@ -47,7 +47,7 @@ from typing import TYPE_CHECKING, Any
 from flask import jsonify
 from flask.typing import ResponseReturnValue
 
-from ai_intervention_agent import bark_options
+from ai_intervention_agent import bark_options, prompt_switching
 from ai_intervention_agent.config_utils import clamp_value
 from ai_intervention_agent.enhanced_logging import EnhancedLogger
 from ai_intervention_agent.i18n import msg
@@ -1402,6 +1402,33 @@ class NotificationRoutesMixin:
                         prompt_suffix:
                           type: string
                           description: 追加到反馈末尾的提示语
+                        resubmit_followups:
+                          type: array
+                          maxItems: 20
+                          items:
+                            type: string
+                            maxLength: 100000
+                          description: 第 2 轮起没人回答时用的句子（第 1 轮是 resubmit_prompt）；已规范化，没有时是空列表
+                        resubmit_mode:
+                          type: string
+                          enum: [escalate, rotate]
+                          description: 用完 resubmit_followups 之后怎么办：escalate 一直说最后一句，rotate 回到 resubmit_prompt 再来一遍
+                        prompt_suffix_presets:
+                          type: array
+                          maxItems: 20
+                          items:
+                            type: object
+                            properties:
+                              phase:
+                                type: string
+                                maxLength: 32
+                              label:
+                                type: string
+                                maxLength: 16
+                              suffix:
+                                type: string
+                                maxLength: 100000
+                          description: 按任务的 loop_phase 和 header_label 换后缀的预设（第一项符合的算数）；已规范化，没有时是空列表
                     meta:
                       type: object
                       properties:
@@ -1461,6 +1488,17 @@ class NotificationRoutesMixin:
                                 "feedback.prompt_suffix",
                                 default="\n请积极调用 interactive_feedback 工具",
                             ),
+                            # R1100: what the settings page edits; the same reading as the
+                            # one the MCP process does, so the page shows what the loop uses.
+                            "resubmit_followups": prompt_switching.normalize_resubmit_followups(
+                                feedback_config.get("resubmit_followups")
+                            ),
+                            "resubmit_mode": prompt_switching.normalize_resubmit_mode(
+                                feedback_config.get("resubmit_mode")
+                            ),
+                            "prompt_suffix_presets": prompt_switching.normalize_suffix_presets(
+                                feedback_config.get("prompt_suffix_presets")
+                            ),
                         },
                         "meta": {
                             "config_file": str(config_mgr.config_file.absolute()),
@@ -1503,6 +1541,33 @@ class NotificationRoutesMixin:
                       type: string
                       maxLength: 100000
                       description: 反馈后缀提示语；最大长度与 server_config.PROMPT_MAX_LENGTH 对齐（100,000 字符）
+                    resubmit_followups:
+                      type: array
+                      maxItems: 20
+                      items:
+                        type: string
+                        maxLength: 100000
+                      description: 第 2 轮起没人回答时用的句子，整张列表替换；空白句子丢掉，超过 20 句或 100,000 字符的部分截掉；null 等于空列表
+                    resubmit_mode:
+                      type: string
+                      enum: [escalate, rotate]
+                      description: 用完 resubmit_followups 之后怎么办（大小写和两端空白不算）；null 或空白等于 escalate，其他的字是 400 invalid_value
+                    prompt_suffix_presets:
+                      type: array
+                      maxItems: 20
+                      items:
+                        type: object
+                        properties:
+                          phase:
+                            type: string
+                            maxLength: 32
+                          label:
+                            type: string
+                            maxLength: 16
+                          suffix:
+                            type: string
+                            maxLength: 100000
+                      description: 按任务的 loop_phase 和 header_label 换后缀的预设，整张列表替换；phase 和 label 去掉两端空白，三项全空的丢掉；null 等于空列表
             responses:
               200:
                 description: 配置已更新
@@ -1533,7 +1598,7 @@ class NotificationRoutesMixin:
                     error:
                       type: string
                       enum: [invalid_json, invalid_body, invalid_value]
-                      description: invalid_json=无法解析（含嵌套超过 32 层）/缺 JSON Content-Type，invalid_body=不是 JSON 对象，invalid_value=某个字段的值不能用（倒计时不是有限整数，提示语不是字符串）
+                      description: invalid_json=无法解析（含嵌套超过 32 层）/缺 JSON Content-Type，invalid_body=不是 JSON 对象，invalid_value=某个字段的值不能用（倒计时不是有限整数，提示语不是字符串，resubmit_followups 不是字符串列表，resubmit_mode 不是 escalate 或 rotate，prompt_suffix_presets 不是由字符串字段组成的表的列表）
                     fields:
                       type: array
                       items:
@@ -1588,6 +1653,20 @@ class NotificationRoutesMixin:
                         val = int(data["frontend_countdown"])
                     except (TypeError, ValueError, OverflowError):
                         unusable.append("frontend_countdown")
+                # R1100: the three settings of the prompt switching. A list of the wrong
+                # kind or a mode nobody knows is a 400 like the fields above; the file
+                # takes a typo back to the default, a caller must be told.
+                unusable += prompt_switching.unusable_fields(
+                    {
+                        key: data[key]
+                        for key in (
+                            "resubmit_followups",
+                            "resubmit_mode",
+                            "prompt_suffix_presets",
+                        )
+                        if key in data
+                    }
+                )
                 if unusable:
                     logger.warning(
                         f"反馈配置更新被拒绝，字段值无效: {sorted(unusable)}"
@@ -1626,6 +1705,29 @@ class NotificationRoutesMixin:
                     )
                     changed_keys.append("prompt_suffix")
 
+                # The same readers as the file's: what is stored is what the loop uses.
+                if "resubmit_followups" in data:
+                    feedback_config["resubmit_followups"] = (
+                        prompt_switching.normalize_resubmit_followups(
+                            data["resubmit_followups"]
+                        )
+                    )
+                    changed_keys.append("resubmit_followups")
+
+                if "resubmit_mode" in data:
+                    feedback_config["resubmit_mode"] = (
+                        prompt_switching.normalize_resubmit_mode(data["resubmit_mode"])
+                    )
+                    changed_keys.append("resubmit_mode")
+
+                if "prompt_suffix_presets" in data:
+                    feedback_config["prompt_suffix_presets"] = (
+                        prompt_switching.normalize_suffix_presets(
+                            data["prompt_suffix_presets"]
+                        )
+                    )
+                    changed_keys.append("prompt_suffix_presets")
+
                 if not changed_keys:
                     return jsonify(
                         {"status": "success", "message": "无可识别的更新字段"}
@@ -1661,7 +1763,8 @@ class NotificationRoutesMixin:
               把 feedback.frontend_countdown / resubmit_prompt / prompt_suffix 写回
               server_config.py 中定义的默认值。前端不再硬编码中文默认值，
               避免 i18n 破坏和默认值漂移。整个 feedback 段一并重置：
-              backend_max_wait 回到默认，skill_dirs 与 local_image_dirs 回到 ``["auto"]``。
+              backend_max_wait 回到默认，skill_dirs 与 local_image_dirs 回到 ``["auto"]``，
+              resubmit_followups 与 prompt_suffix_presets 清空，resubmit_mode 回到 ``escalate``。
             responses:
               200:
                 description: 配置已重置
@@ -1698,6 +1801,9 @@ class NotificationRoutesMixin:
             """
             try:
                 from ai_intervention_agent.local_images import DEFAULT_IMAGE_DIRS
+                from ai_intervention_agent.prompt_switching import (
+                    RESUBMIT_MODE_DEFAULT,
+                )
                 from ai_intervention_agent.server_config import (
                     AUTO_RESUBMIT_TIMEOUT_DEFAULT,
                     FEEDBACK_TIMEOUT_DEFAULT,
@@ -1710,7 +1816,10 @@ class NotificationRoutesMixin:
                     "backend_max_wait": int(FEEDBACK_TIMEOUT_DEFAULT),
                     "frontend_countdown": int(AUTO_RESUBMIT_TIMEOUT_DEFAULT),
                     "resubmit_prompt": RESUBMIT_PROMPT_DEFAULT,
+                    "resubmit_followups": [],
+                    "resubmit_mode": RESUBMIT_MODE_DEFAULT,
                     "prompt_suffix": PROMPT_SUFFIX_DEFAULT,
+                    "prompt_suffix_presets": [],
                     "skill_dirs": list(DEFAULT_SKILL_DIRS),
                     "local_image_dirs": list(DEFAULT_IMAGE_DIRS),
                 }

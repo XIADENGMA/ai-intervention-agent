@@ -362,6 +362,90 @@
     return options
   }
 
+  // R1101: the sentences of the loop that change with the rounds nobody answered and with the kind of task
+  // (prompt_switching.py).  The settings page of the Web UI reads them with the same rules (settings-manager.js,
+  // R1100): a box shows what the server keeps, and the panel sends nothing else.  The white space is that of
+  // Python's strip() (BARK_SPACE above) and a limit counts code points, as Python's len() does; a text that is
+  // not longer than the limit in UTF-16 units cannot be longer in code points, so only a long text is walked.
+  const RESUBMIT_MODES = ['escalate', 'rotate']
+  const RESUBMIT_FOLLOWUPS_MAX = 20
+  const SUFFIX_PRESETS_MAX = 20
+  const PROMPT_TEXT_MAX = 100000
+  const PRESET_PHASE_MAX = 32
+  const PRESET_LABEL_MAX = 16
+
+  function promptCut(text, max) {
+    return text.length <= max ? text : Array.from(text).slice(0, max).join('')
+  }
+
+  function readResubmitMode(value) {
+    if (typeof value === 'string') {
+      const word = barkStrip(value).toLowerCase()
+      if (RESUBMIT_MODES.includes(word)) return word
+    }
+    return RESUBMIT_MODES[0]
+  }
+
+  // Blank sentences go, the others stay as they are (a sentence may begin with a line break), 20 at most.
+  function readResubmitFollowups(value) {
+    const items = typeof value === 'string' ? [value] : value
+    if (!Array.isArray(items)) return []
+    const sentences = []
+    for (const item of items) {
+      if (typeof item !== 'string' || barkStrip(item) === '') continue
+      sentences.push(promptCut(item, PROMPT_TEXT_MAX))
+      if (sentences.length >= RESUBMIT_FOLLOWUPS_MAX) break
+    }
+    return sentences
+  }
+
+  // The loop phase or the tab name of a line: no white space at the ends, cut to the length the task keeps.
+  function readPresetCondition(value, max) {
+    return typeof value === 'string' ? promptCut(barkStrip(value), max) : ''
+  }
+
+  function isPlainObject(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value)
+  }
+
+  // A line with no phase, no tab name and no suffix is no line: it would only let an empty row of the editor
+  // swallow the default suffix.
+  function readSuffixPresets(value) {
+    const items = isPlainObject(value) ? [value] : value
+    if (!Array.isArray(items)) return []
+    const presets = []
+    for (const item of items) {
+      if (!isPlainObject(item)) continue
+      const preset = {
+        phase: readPresetCondition(item.phase, PRESET_PHASE_MAX),
+        label: readPresetCondition(item.label, PRESET_LABEL_MAX),
+        suffix: typeof item.suffix === 'string' ? promptCut(item.suffix, PROMPT_TEXT_MAX) : ''
+      }
+      if (!preset.phase && !preset.label && !preset.suffix) continue
+      presets.push(preset)
+      if (presets.length >= SUFFIX_PRESETS_MAX) break
+    }
+    return presets
+  }
+
+  // The two lists of the panel.  key: the name on the server (and in /api/update-feedback-config).  read: the
+  // reader above.  max: how many rows the server keeps.  first: the number the first row has in its title (the
+  // resubmit prompt is round 1, so the first sentence is round 2).
+  const PROMPT_LISTS = {
+    followups: {
+      key: 'resubmit_followups',
+      read: readResubmitFollowups,
+      max: RESUBMIT_FOLLOWUPS_MAX,
+      first: 2
+    },
+    presets: {
+      key: 'prompt_suffix_presets',
+      read: readSuffixPresets,
+      max: SUFFIX_PRESETS_MAX,
+      first: 1
+    }
+  }
+
   return {
     BARK_ARCHIVE_MODES,
     BARK_IMAGE_MAX,
@@ -373,12 +457,23 @@
     BARK_VOLUME_MAX,
     BARK_VOLUME_MIN,
     OPTIONS_HEIGHT_MIN_PX,
+    PRESET_LABEL_MAX,
+    PRESET_PHASE_MAX,
+    PROMPT_LISTS,
+    PROMPT_TEXT_MAX,
+    RESUBMIT_FOLLOWUPS_MAX,
+    RESUBMIT_MODES,
+    SUFFIX_PRESETS_MAX,
     applyThemeKindToDocument,
     clampOptionsHeight,
     collectImageFilesFromClipboard,
     detectMacLikePlatform,
     normalizeStoredOptionsHeight,
     readBarkOptions,
+    readPresetCondition,
+    readResubmitFollowups,
+    readResubmitMode,
+    readSuffixPresets,
     resolveOptionsHeightKey,
     resolveThemeKind
   }

@@ -10,6 +10,12 @@ from ai_intervention_agent import bark_options
 from ai_intervention_agent.feedback_types import FeedbackImage as FeedbackImage
 from ai_intervention_agent.feedback_types import FeedbackResult as FeedbackResult
 from ai_intervention_agent.local_images import DEFAULT_IMAGE_DIRS, normalize_image_dirs
+from ai_intervention_agent.prompt_switching import (
+    RESUBMIT_MODE_DEFAULT,
+    normalize_resubmit_followups,
+    normalize_resubmit_mode,
+    normalize_suffix_presets,
+)
 from ai_intervention_agent.skill_catalog import DEFAULT_SKILL_DIRS, normalize_skill_dirs
 from ai_intervention_agent.web_ui_validators import (
     DEFAULT_BIND_INTERFACE,
@@ -225,7 +231,16 @@ class FeedbackSectionConfig(BaseModel):
         int, BeforeValidator(_clamp_int_allow_zero(10, 3600, 240))
     ] = 240
     resubmit_prompt: SafeStr = "请立即调用 interactive_feedback 工具"
+    resubmit_followups: Annotated[
+        list[str], BeforeValidator(normalize_resubmit_followups)
+    ] = []
+    resubmit_mode: Annotated[str, BeforeValidator(normalize_resubmit_mode)] = (
+        RESUBMIT_MODE_DEFAULT
+    )
     prompt_suffix: SafeStr = "\n请积极调用 interactive_feedback 工具"
+    prompt_suffix_presets: Annotated[
+        list[dict[str, str]], BeforeValidator(normalize_suffix_presets)
+    ] = []
     skill_dirs: Annotated[list[str], BeforeValidator(normalize_skill_dirs)] = list(
         DEFAULT_SKILL_DIRS
     )

@@ -1676,6 +1676,190 @@ body.vscode-high-contrast-light .token.url {
   background: none;
 }
 
+/* R1101: the follow-up sentences and the suffix lines are two folds of the same kind as the options of a Bark
+   push (R1098).  They are closed, so the feedback section is as short as it was; a count on the summary says
+   how many rows a closed fold holds.  Inside, a row is one line of the list, set off from the next by a rule:
+   a box inside the box of the fold would be one box too many. */
+.settings-prompt-fold {
+  border: 1px solid rgba(127, 127, 127, 0.18);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.settings-prompt-fold-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.settings-prompt-fold-summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-prompt-fold-summary::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  opacity: 0.7;
+  transform: rotate(-45deg);
+}
+
+.settings-prompt-fold[open] > .settings-prompt-fold-summary::before {
+  transform: rotate(45deg);
+}
+
+.settings-prompt-fold-summary:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+.settings-prompt-fold-badge {
+  min-width: 18px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--vscode-badge-background);
+  color: var(--vscode-badge-foreground);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-prompt-fold-badge[hidden] {
+  display: none;
+}
+
+.settings-prompt-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 10px 10px;
+}
+
+.settings-prompt-fold-body > p {
+  margin: 0;
+}
+
+/* Inside the fold the fields sit on the card of the fold, not on a card of their own. */
+.settings-prompt-fold .settings-field {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.settings-prompt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-prompt-list:empty {
+  display: none;
+}
+
+.settings-prompt-row + .settings-prompt-row {
+  padding-top: 10px;
+  border-top: 1px solid var(--vscode-panel-border);
+}
+
+.settings-prompt-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.settings-prompt-row-title {
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-prompt-row-actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.settings-prompt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(127, 127, 127, 0.3);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.settings-prompt-btn:hover:not([aria-disabled="true"]) {
+  background: var(
+    --vscode-toolbar-hoverBackground,
+    rgba(127, 127, 127, 0.18)
+  );
+}
+
+.settings-prompt-btn:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.settings-prompt-btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.settings-prompt-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.settings-prompt-row-boxes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings-prompt-conditions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.settings-prompt-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.settings-prompt-count {
+  font-size: 11px;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
 .settings-secret-row {
   display: flex;
   align-items: stretch;

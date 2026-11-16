@@ -2144,6 +2144,97 @@
                   chars).
                 </div>
               </div>
+              <details class="prompt-fold" id="resubmit-followups-fold">
+                <summary class="prompt-fold-summary">
+                  <span data-i18n="settings.followupsSummary"
+                    >Follow-up sentences</span
+                  >
+                  <span
+                    class="prompt-fold-badge"
+                    id="resubmit-followups-badge"
+                    hidden
+                  ></span>
+                </summary>
+                <div class="prompt-fold-body">
+                  <p
+                    class="setting-description prompt-fold-intro"
+                    id="resubmit-followups-intro"
+                    data-i18n="settings.followupsIntro"
+                  >
+                    When nobody answers, round 1 says the resubmit prompt
+                    above. Round 2, round 3 and the rounds after them say
+                    these sentences, in this order. With no sentence here,
+                    every round says the resubmit prompt. An answer from a
+                    person starts the count again.
+                  </p>
+                  <div class="setting-item">
+                    <label class="setting-label has-input">
+                      <span
+                        class="setting-title"
+                        data-i18n="settings.resubmitMode"
+                        >After the last sentence</span
+                      >
+                      <select
+                        id="feedback-resubmit-mode"
+                        class="setting-select"
+                        aria-describedby="feedback-resubmit-mode-hint"
+                      >
+                        <option
+                          value="escalate"
+                          data-i18n="settings.resubmitModeEscalate"
+                        >
+                          Say the last sentence again
+                        </option>
+                        <option
+                          value="rotate"
+                          data-i18n="settings.resubmitModeRotate"
+                        >
+                          Start again from the resubmit prompt
+                        </option>
+                      </select>
+                    </label>
+                    <p
+                      class="setting-description"
+                      id="feedback-resubmit-mode-hint"
+                      data-i18n="settings.resubmitModeHint"
+                    >
+                      Decides what the rounds after the last sentence say.
+                      Saying the last sentence again suits a request that gets
+                      firmer; starting again goes through the whole list once
+                      more.
+                    </p>
+                  </div>
+                  <ol
+                    class="prompt-list"
+                    id="resubmit-followups-list"
+                    aria-describedby="resubmit-followups-intro"
+                  ></ol>
+                  <p
+                    class="setting-description prompt-empty"
+                    id="resubmit-followups-empty"
+                    data-i18n="settings.followupEmpty"
+                  >
+                    No follow-up sentences. Every round says the resubmit
+                    prompt.
+                  </p>
+                  <div class="prompt-list-footer">
+                    <button
+                      type="button"
+                      class="btn btn-secondary prompt-add-btn"
+                      id="resubmit-followups-add"
+                    >
+                      <span data-i18n="settings.followupAdd"
+                        >Add a sentence</span
+                      >
+                    </button>
+                    <span
+                      class="prompt-count"
+                      id="resubmit-followups-count"
+                      role="status"
+                    ></span>
+                  </div>
+                </div>
+              </details>
 
               <div class="setting-item">
                 <label class="setting-label has-input">
@@ -2205,6 +2296,57 @@
                   Appended to every user feedback submission (max 100000 chars).
                 </div>
               </div>
+              <details class="prompt-fold" id="suffix-presets-fold">
+                <summary class="prompt-fold-summary">
+                  <span data-i18n="settings.presetsSummary"
+                    >Suffix by kind of task</span
+                  >
+                  <span
+                    class="prompt-fold-badge"
+                    id="suffix-presets-badge"
+                    hidden
+                  ></span>
+                </summary>
+                <div class="prompt-fold-body">
+                  <p
+                    class="setting-description prompt-fold-intro"
+                    id="suffix-presets-intro"
+                    data-i18n="settings.presetsIntro"
+                  >
+                    The first line that fits the task gives the suffix of the
+                    answer. A line fits when its loop phase and its tab name
+                    are those of the task; leave one empty to ignore it. When
+                    no line fits, the feedback suffix above is used. Capital
+                    letters and the spaces at the ends do not matter.
+                  </p>
+                  <ol
+                    class="prompt-list"
+                    id="suffix-presets-list"
+                    aria-describedby="suffix-presets-intro"
+                  ></ol>
+                  <p
+                    class="setting-description prompt-empty"
+                    id="suffix-presets-empty"
+                    data-i18n="settings.presetEmpty"
+                  >
+                    No lines. Every answer gets the feedback suffix above.
+                  </p>
+                  <div class="prompt-list-footer">
+                    <button
+                      type="button"
+                      class="btn btn-secondary prompt-add-btn"
+                      id="suffix-presets-add"
+                    >
+                      <span data-i18n="settings.presetAdd">Add a line</span>
+                    </button>
+                    <span
+                      class="prompt-count"
+                      id="suffix-presets-count"
+                      role="status"
+                    ></span>
+                  </div>
+                </div>
+              </details>
               <div class="setting-item">
                 <button
                   class="btn btn-secondary"

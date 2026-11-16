@@ -12,6 +12,8 @@
 
 ### `get_feedback_prompts() -> tuple[str, str]`
 
+### `pick_resubmit_text(first: str, attempt: int) -> str`
+
 ### `_append_prompt_suffix(text: str) -> str`
 
 ### `_make_resubmit_response(as_mcp: Literal[True] = ...) -> list`
@@ -81,3 +83,9 @@
 ##### `truncate_resubmit(cls, v: str) -> str`
 
 ##### `truncate_suffix(cls, v: str) -> str`
+
+##### `read_followups(cls, v: Any) -> list[str]`
+
+##### `read_mode(cls, v: Any) -> str`
+
+##### `read_presets(cls, v: Any) -> list[dict[str, str]]`

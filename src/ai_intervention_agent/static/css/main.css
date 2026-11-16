@@ -1513,6 +1513,253 @@ h1 {
   }
 }
 
+/* R1100: the follow-up sentences and the suffix lines are two folds of the same kind as the
+   options of a Bark push (R1097): most people never open them, and a list that grows with its rows
+   would push the rest of the feedback settings far down the page.  Their rules are written out
+   again, not grouped with the Bark rules, because the R1097 tests read a Bark rule by its selector.
+   The badge on the right of the title says how many rows the list has without opening the fold. */
+.prompt-fold {
+  margin: 0 0 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.prompt-fold-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  color: #f5f5f7;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.prompt-fold-summary::-webkit-details-marker {
+  display: none;
+}
+
+.prompt-fold-summary::before {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s ease;
+}
+
+.prompt-fold[open] > .prompt-fold-summary::before {
+  transform: rotate(45deg);
+}
+
+.prompt-fold-badge {
+  min-width: 1.5rem;
+  margin-left: auto;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: rgba(217, 119, 87, 0.22);
+  color: #f5f5f7;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.prompt-fold-badge[hidden] {
+  display: none;
+}
+
+.prompt-fold-body {
+  padding: 0 1rem 0.5rem;
+}
+
+/* The notes of a fold start at its left edge: the 3 rem indent of a setting description lines it
+   up with the words of a check box, and there is no check box here. */
+.prompt-fold .setting-description {
+  margin-left: 0;
+}
+
+.prompt-fold-intro,
+.prompt-empty {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+}
+
+.prompt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.prompt-list:empty {
+  display: none;
+}
+
+.prompt-row {
+  padding: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.prompt-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.prompt-row-title {
+  min-width: 0;
+  color: rgba(245, 245, 247, 0.85);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.prompt-row-actions {
+  display: flex;
+  flex: none;
+  gap: 0.25rem;
+}
+
+.prompt-row-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(245, 245, 247, 0.85);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.prompt-row-btn:hover:not([aria-disabled="true"]) {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.prompt-row-btn[data-action="remove"]:hover:not([aria-disabled="true"]) {
+  border-color: rgba(252, 165, 165, 0.45);
+  color: var(--error-300);
+}
+
+.prompt-row-btn:focus-visible {
+  outline: 2px solid #d97757;
+  outline-offset: 2px;
+}
+
+.prompt-row-btn[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.prompt-row-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  pointer-events: none;
+}
+
+.prompt-row-boxes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.prompt-row .setting-input {
+  margin-top: 0;
+}
+
+.prompt-row textarea.setting-input {
+  resize: vertical;
+}
+
+.prompt-preset-conditions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.prompt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.prompt-field-title {
+  color: rgba(245, 245, 247, 0.6);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.prompt-list-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+/* The global .btn (min-width 130px, a large padding, width 100% below 768px) comes later in this
+   file, so a rule with one class loses to it: this one carries three. */
+.prompt-list-footer .prompt-add-btn.btn {
+  flex: none;
+  width: auto;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 10px;
+}
+
+.prompt-count {
+  color: rgba(245, 245, 247, 0.65);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The two boxes of a line stand side by side only where each has room for a few words. */
+@media (max-width: 520px) {
+  .prompt-preset-conditions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A finger needs a bigger target than a pointer does. */
+@media (pointer: coarse) {
+  .prompt-row-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
 /* A text field with an icon button beside it (the config file path's "open in
    IDE", the Device Key's eye).  The field's own top margin moves to the row, or the
    stretched button would start above the field.  The global .btn comes later in this
@@ -3935,6 +4182,15 @@ code,
   .bark-options-body {
     padding: 0 0.75rem 0.25rem;
   }
+  .prompt-fold-summary {
+    padding: 0.5rem 0.75rem;
+  }
+  .prompt-fold-body {
+    padding: 0 0.75rem 0.25rem;
+  }
+  .prompt-row {
+    padding: 0.5rem;
+  }
 
   .setting-label {
     gap: 0.75rem;
@@ -5287,6 +5543,51 @@ code,
 }
 
 [data-theme="light"] .bark-option-legend {
+  color: rgba(20, 20, 19, 0.65);
+}
+
+[data-theme="light"] .prompt-fold {
+  border-color: rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+[data-theme="light"] .prompt-fold-summary {
+  color: #141413;
+}
+
+[data-theme="light"] .prompt-fold-badge {
+  background: rgba(217, 119, 87, 0.2);
+  color: #141413;
+}
+
+[data-theme="light"] .prompt-row {
+  border-color: rgba(0, 0, 0, 0.1);
+  background: rgba(0, 0, 0, 0.02);
+}
+
+[data-theme="light"] .prompt-row-title {
+  color: rgba(20, 20, 19, 0.85);
+}
+
+[data-theme="light"] .prompt-row-btn {
+  border-color: rgba(0, 0, 0, 0.15);
+  background: rgba(0, 0, 0, 0.04);
+  color: rgba(20, 20, 19, 0.8);
+}
+
+[data-theme="light"] .prompt-row-btn:hover:not([aria-disabled="true"]) {
+  border-color: rgba(0, 0, 0, 0.25);
+  background: rgba(0, 0, 0, 0.08);
+  color: #141413;
+}
+
+[data-theme="light"] .prompt-row-btn[data-action="remove"]:hover:not([aria-disabled="true"]) {
+  border-color: rgba(176, 61, 56, 0.5);
+  color: var(--error-500);
+}
+
+[data-theme="light"] .prompt-field-title,
+[data-theme="light"] .prompt-count {
   color: rgba(20, 20, 19, 0.65);
 }
 

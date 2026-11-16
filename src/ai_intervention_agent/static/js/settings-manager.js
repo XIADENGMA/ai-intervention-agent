@@ -168,6 +168,120 @@ const BARK_OPTION_BY_ID = new Map(
   BARK_OPTIONS.map((option) => [option.id, option]),
 );
 
+// R1100: the sentences of the loop that change with the rounds nobody answered and with the kind of
+// task (prompt_switching.py).  As with the Bark options, one function reads each value, whether it
+// comes from a box, from /api/get-feedback-prompts or from the copy kept in the page, and the rules are
+// those of the Python readers: the page holds what the server keeps and sends nothing else.  The limits
+// count characters as Python does (code points); a text that is not longer than the limit in UTF-16
+// units cannot be longer in code points, so only a long text is walked.
+const RESUBMIT_MODES = ["escalate", "rotate"];
+const RESUBMIT_FOLLOWUPS_MAX = 20;
+const SUFFIX_PRESETS_MAX = 20;
+const PROMPT_TEXT_MAX = 100000;
+const PRESET_PHASE_MAX = 32;
+const PRESET_LABEL_MAX = 16;
+
+function _promptCut(text, max) {
+  return text.length <= max ? text : Array.from(text).slice(0, max).join("");
+}
+
+function _promptMode(value) {
+  if (typeof value === "string") {
+    const word = _barkStrip(value).toLowerCase();
+    if (RESUBMIT_MODES.includes(word)) return word;
+  }
+  return RESUBMIT_MODES[0];
+}
+
+// Blank sentences go, the others stay as they are (a sentence may begin with a line break), 20 at most.
+function _promptFollowups(value) {
+  const items = typeof value === "string" ? [value] : value;
+  if (!Array.isArray(items)) return [];
+  const sentences = [];
+  for (const item of items) {
+    if (typeof item !== "string" || _barkStrip(item) === "") continue;
+    sentences.push(_promptCut(item, PROMPT_TEXT_MAX));
+    if (sentences.length >= RESUBMIT_FOLLOWUPS_MAX) break;
+  }
+  return sentences;
+}
+
+function _promptCondition(value, max) {
+  return typeof value === "string" ? _promptCut(_barkStrip(value), max) : "";
+}
+
+function _isPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+// A line with no phase, no tab name and no suffix is no line: it would only let an empty row of the
+// editor swallow the default suffix.
+function _promptPresets(value) {
+  const items = _isPlainObject(value) ? [value] : value;
+  if (!Array.isArray(items)) return [];
+  const presets = [];
+  for (const item of items) {
+    if (!_isPlainObject(item)) continue;
+    const preset = {
+      phase: _promptCondition(item.phase, PRESET_PHASE_MAX),
+      label: _promptCondition(item.label, PRESET_LABEL_MAX),
+      suffix:
+        typeof item.suffix === "string"
+          ? _promptCut(item.suffix, PROMPT_TEXT_MAX)
+          : "",
+    };
+    if (!preset.phase && !preset.label && !preset.suffix) continue;
+    presets.push(preset);
+    if (presets.length >= SUFFIX_PRESETS_MAX) break;
+  }
+  return presets;
+}
+
+// The two lists of the settings page.  ``key``: the name on the server.  ``read``: the reader above.
+// ``max``: how many rows the server keeps.  ``first``: the number the first row has in its title (the
+// resubmit prompt is round 1, so the first sentence is round 2).  ``ids``: the elements of the fold.
+const PROMPT_LISTS = {
+  followups: {
+    key: "resubmit_followups",
+    read: _promptFollowups,
+    max: RESUBMIT_FOLLOWUPS_MAX,
+    first: 2,
+    ids: {
+      list: "resubmit-followups-list",
+      empty: "resubmit-followups-empty",
+      add: "resubmit-followups-add",
+      count: "resubmit-followups-count",
+      badge: "resubmit-followups-badge",
+    },
+  },
+  presets: {
+    key: "prompt_suffix_presets",
+    read: _promptPresets,
+    max: SUFFIX_PRESETS_MAX,
+    first: 1,
+    ids: {
+      list: "suffix-presets-list",
+      empty: "suffix-presets-empty",
+      add: "suffix-presets-add",
+      count: "suffix-presets-count",
+      badge: "suffix-presets-badge",
+    },
+  },
+};
+
+// What a built row holds (its boxes, its captions, its buttons), found again by the row.
+const PROMPT_ROW_PARTS = new WeakMap();
+
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+const PROMPT_ROW_ICONS = {
+  up: [["polyline", { points: "18 15 12 9 6 15" }]],
+  down: [["polyline", { points: "6 9 12 15 18 9" }]],
+  remove: [
+    ["line", { x1: "18", y1: "6", x2: "6", y2: "18" }],
+    ["line", { x1: "6", y1: "6", x2: "18", y2: "18" }],
+  ],
+};
+
 class SettingsManager {
   constructor() {
     this.storageKey = "ai-intervention-agent-settings";
@@ -888,6 +1002,7 @@ class SettingsManager {
         });
       });
     }
+    this._initPromptSwitching();
 
     const langSelect = document.getElementById("language-select");
     if (langSelect) {
@@ -1629,13 +1744,25 @@ class SettingsManager {
             frontend_countdown: data.config.frontend_countdown ?? 240,
             resubmit_prompt: data.config.resubmit_prompt ?? "",
             prompt_suffix: data.config.prompt_suffix ?? "",
+            resubmit_followups: _promptFollowups(data.config.resubmit_followups),
+            resubmit_mode: _promptMode(data.config.resubmit_mode),
+            prompt_suffix_presets: _promptPresets(
+              data.config.prompt_suffix_presets,
+            ),
           };
         }
       }
     } catch (e) {
       console.warn("Load feedback config failed:", e);
     }
-    return { frontend_countdown: 240, resubmit_prompt: "", prompt_suffix: "" };
+    return {
+      frontend_countdown: 240,
+      resubmit_prompt: "",
+      prompt_suffix: "",
+      resubmit_followups: [],
+      resubmit_mode: RESUBMIT_MODES[0],
+      prompt_suffix_presets: [],
+    };
   }
 
   updateFeedbackUI() {
@@ -1646,6 +1773,314 @@ class SettingsManager {
     if (countdownEl) countdownEl.value = fc.frontend_countdown ?? 240;
     if (promptEl) promptEl.value = fc.resubmit_prompt ?? "";
     if (suffixEl) suffixEl.value = fc.prompt_suffix ?? "";
+    this._renderPromptSwitching();
+  }
+
+  // R1100: the two lists and the mode, drawn from the copy of the server's settings.  The rows are
+  // built here and nowhere else; a row the person added and left empty is gone after this (the
+  // server does not keep it either).
+  _renderPromptSwitching() {
+    const fc = this.feedbackConfig || {};
+    this._setElementPropertyById(
+      "feedback-resubmit-mode",
+      "value",
+      _promptMode(fc.resubmit_mode),
+    );
+    this._fillPromptList("followups", _promptFollowups(fc.resubmit_followups));
+    this._fillPromptList("presets", _promptPresets(fc.prompt_suffix_presets));
+  }
+
+  _fillPromptList(kind, values) {
+    const list = document.getElementById(PROMPT_LISTS[kind].ids.list);
+    if (!list) return;
+    while (list.firstChild) {
+      list.removeChild(list.firstChild);
+    }
+    for (const value of values) {
+      list.appendChild(this._buildPromptRow(kind, value));
+    }
+    this._syncPromptList(kind);
+  }
+
+  _initPromptSwitching() {
+    const mode = document.getElementById("feedback-resubmit-mode");
+    if (mode) {
+      mode.addEventListener("change", () => {
+        const value = _promptMode(mode.value);
+        if (mode.value !== value) mode.value = value;
+        this._queueFeedbackConfigSaveFromUi({ resubmit_mode: value });
+      });
+    }
+    for (const kind of Object.keys(PROMPT_LISTS)) {
+      const add = document.getElementById(PROMPT_LISTS[kind].ids.add);
+      if (add) {
+        add.addEventListener("click", () => this._addPromptRow(kind));
+      }
+    }
+  }
+
+  _promptButton(action) {
+    const button = document.createElement("button");
+    button.setAttribute("type", "button");
+    button.className = "prompt-row-btn";
+    button.setAttribute("data-action", action);
+    const icon = document.createElementNS(SVG_NAMESPACE, "svg");
+    for (const [name, value] of Object.entries({
+      class: "prompt-row-icon",
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "2",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "aria-hidden": "true",
+      focusable: "false",
+    })) {
+      icon.setAttribute(name, value);
+    }
+    for (const [tag, attributes] of PROMPT_ROW_ICONS[action]) {
+      const shape = document.createElementNS(SVG_NAMESPACE, tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        shape.setAttribute(name, value);
+      }
+      icon.appendChild(shape);
+    }
+    button.appendChild(icon);
+    return button;
+  }
+
+  // One row: a head (the title and the three buttons that move the row up, move it down and remove
+  // it) above its boxes.  The texts that depend on the language and on the place of the row are set
+  // by _syncPromptList.
+  _buildPromptRow(kind, value) {
+    const row = document.createElement("li");
+    row.className = "prompt-row";
+    const parts = { title: null, group: null, boxes: {}, captions: {}, buttons: {} };
+    const head = document.createElement("div");
+    head.className = "prompt-row-head";
+    parts.title = document.createElement("span");
+    parts.title.className = "prompt-row-title";
+    head.appendChild(parts.title);
+    const actions = document.createElement("div");
+    actions.className = "prompt-row-actions";
+    for (const action of ["up", "down", "remove"]) {
+      const button = this._promptButton(action);
+      button.addEventListener("click", () => this._actOnPromptRow(kind, row, action));
+      parts.buttons[action] = button;
+      actions.appendChild(button);
+    }
+    head.appendChild(actions);
+    row.appendChild(head);
+
+    const boxes = document.createElement("div");
+    boxes.className = "prompt-row-boxes";
+    parts.group = boxes;
+    const describedBy = kind === "followups" ? "resubmit-followups-intro" : "suffix-presets-intro";
+    const makeBox = (field, tag, limit) => {
+      const box = document.createElement(tag);
+      box.className = "setting-input";
+      if (tag === "textarea") box.setAttribute("rows", "2");
+      else box.setAttribute("type", "text");
+      box.setAttribute("maxlength", String(limit));
+      box.setAttribute("aria-describedby", describedBy);
+      if (tag === "input") {
+        for (const name of ["autocomplete", "autocapitalize", "autocorrect"]) {
+          box.setAttribute(name, "off");
+        }
+        box.setAttribute("spellcheck", "false");
+      }
+      box.addEventListener("input", () => this._savePromptList(kind));
+      parts.boxes[field] = box;
+      return box;
+    };
+    const caption = (field, box) => {
+      const label = document.createElement("label");
+      label.className = "prompt-field";
+      const text = document.createElement("span");
+      text.className = "prompt-field-title";
+      label.appendChild(text);
+      label.appendChild(box);
+      parts.captions[field] = text;
+      return label;
+    };
+    if (kind === "followups") {
+      const box = makeBox("text", "textarea", PROMPT_TEXT_MAX);
+      box.value = value;
+      boxes.appendChild(box);
+    } else {
+      boxes.setAttribute("role", "group");
+      const conditions = document.createElement("div");
+      conditions.className = "prompt-preset-conditions";
+      const phase = makeBox("phase", "input", PRESET_PHASE_MAX);
+      const tab = makeBox("label", "input", PRESET_LABEL_MAX);
+      for (const [field, box, max] of [
+        ["phase", phase, PRESET_PHASE_MAX],
+        ["label", tab, PRESET_LABEL_MAX],
+      ]) {
+        // The box shows what the server keeps: the spaces at both ends go when it is left.
+        box.addEventListener("change", () => {
+          const kept = _promptCondition(box.value, max);
+          if (box.value !== kept) box.value = kept;
+          this._savePromptList(kind);
+        });
+        box.value = value[field];
+        conditions.appendChild(caption(field, box));
+      }
+      boxes.appendChild(conditions);
+      const suffix = makeBox("suffix", "textarea", PROMPT_TEXT_MAX);
+      suffix.value = value.suffix;
+      boxes.appendChild(caption("suffix", suffix));
+    }
+    row.appendChild(boxes);
+    PROMPT_ROW_PARTS.set(row, parts);
+    return row;
+  }
+
+  // The title of a row and the labels of its three buttons, with the number of the row in them.  The
+  // keys are written out here, not looked up in a table, so that the checks of the locale files can
+  // find where each one is used.
+  _promptRowTexts(kind, number) {
+    if (kind === "followups") {
+      return {
+        title: t("settings.followupRound", { number }),
+        up: t("settings.followupMoveUp", { number }),
+        down: t("settings.followupMoveDown", { number }),
+        remove: t("settings.followupRemove", { number }),
+      };
+    }
+    return {
+      title: t("settings.presetLine", { number }),
+      up: t("settings.presetMoveUp", { number }),
+      down: t("settings.presetMoveDown", { number }),
+      remove: t("settings.presetRemove", { number }),
+    };
+  }
+
+  // Everything in the two lists that is a text for the person: the title of a row, its captions and
+  // placeholders, the labels of its buttons (with the number of the row, which changes when a row moves),
+  // the count and the empty note, and whether a button can still be used.
+  _syncPromptList(kind) {
+    const spec = PROMPT_LISTS[kind];
+    const list = document.getElementById(spec.ids.list);
+    if (!list) return;
+    const rows = Array.from(list.children || []);
+    rows.forEach((row, index) => {
+      const parts = PROMPT_ROW_PARTS.get(row);
+      if (!parts) return;
+      const texts = this._promptRowTexts(kind, index + spec.first);
+      parts.title.textContent = texts.title;
+      for (const action of ["up", "down", "remove"]) {
+        parts.buttons[action].setAttribute("aria-label", texts[action]);
+        parts.buttons[action].setAttribute("title", texts[action]);
+      }
+      const atEdge = { up: index === 0, down: index === rows.length - 1 };
+      for (const action of ["up", "down"]) {
+        parts.buttons[action].setAttribute(
+          "aria-disabled",
+          atEdge[action] ? "true" : "false",
+        );
+      }
+      if (kind === "followups") {
+        const sentence = parts.boxes.text;
+        sentence.setAttribute("aria-label", parts.title.textContent);
+        sentence.setAttribute("placeholder", t("settings.followupPlaceholder"));
+      } else {
+        parts.group.setAttribute("aria-label", parts.title.textContent);
+        parts.captions.phase.textContent = t("settings.presetPhase");
+        parts.captions.label.textContent = t("settings.presetLabel");
+        parts.captions.suffix.textContent = t("settings.presetSuffix");
+        parts.boxes.phase.setAttribute("placeholder", t("settings.presetPhasePlaceholder"));
+        parts.boxes.label.setAttribute("placeholder", t("settings.presetLabelPlaceholder"));
+        parts.boxes.suffix.setAttribute("placeholder", t("settings.presetSuffixPlaceholder"));
+      }
+    });
+    const count = rows.length;
+    this._setElementPropertyById(
+      spec.ids.count,
+      "textContent",
+      t("settings.promptListCount", { count, max: spec.max }),
+    );
+    this._setElementPropertyById(spec.ids.empty, "hidden", count > 0);
+    this._setElementPropertyById(spec.ids.add, "disabled", count >= spec.max);
+    const badge = this._setElementPropertyById(spec.ids.badge, "textContent", String(count));
+    if (badge) badge.hidden = count === 0;
+  }
+
+  // The rows as the boxes hold them; the readers decide what of it is kept.  null when the list is not
+  // in the page: nothing was read, which is not the same as no rows (that would empty the server's list).
+  _promptRowValues(kind) {
+    const list = document.getElementById(PROMPT_LISTS[kind].ids.list);
+    if (!list) return null;
+    return Array.from(list.children).map((row) => {
+      const parts = PROMPT_ROW_PARTS.get(row);
+      if (!parts) return kind === "followups" ? "" : {};
+      if (kind === "followups") return parts.boxes.text.value;
+      return {
+        phase: parts.boxes.phase.value,
+        label: parts.boxes.label.value,
+        suffix: parts.boxes.suffix.value,
+      };
+    });
+  }
+
+  _savePromptList(kind) {
+    const spec = PROMPT_LISTS[kind];
+    const values = this._promptRowValues(kind);
+    if (values === null) return;
+    this._queueFeedbackConfigSaveFromUi({ [spec.key]: spec.read(values) });
+  }
+
+  _firstPromptBox(row) {
+    const parts = PROMPT_ROW_PARTS.get(row);
+    if (!parts) return null;
+    return parts.boxes.text || parts.boxes.phase || null;
+  }
+
+  // A new row is empty and changes nothing that is saved; the person is put in its first box.
+  _addPromptRow(kind) {
+    const spec = PROMPT_LISTS[kind];
+    const list = document.getElementById(spec.ids.list);
+    if (!list || list.children.length >= spec.max) return;
+    const row = this._buildPromptRow(
+      kind,
+      kind === "followups" ? "" : { phase: "", label: "", suffix: "" },
+    );
+    list.appendChild(row);
+    this._syncPromptList(kind);
+    const box = this._firstPromptBox(row);
+    if (box && typeof box.focus === "function") box.focus();
+  }
+
+  // The buttons of a row.  A move button at the end of the list stays in the tab order (aria-disabled,
+  // not disabled) so that focus is not lost when the row reaches the end; it does nothing.  Moving a
+  // node drops its focus in some browsers, so the button is focused again.
+  _actOnPromptRow(kind, row, action) {
+    const spec = PROMPT_LISTS[kind];
+    const list = document.getElementById(spec.ids.list);
+    if (!list) return;
+    const rows = Array.from(list.children);
+    const index = rows.indexOf(row);
+    if (index < 0) return;
+    const parts = PROMPT_ROW_PARTS.get(row);
+    if (action === "remove") {
+      list.removeChild(row);
+      this._syncPromptList(kind);
+      this._savePromptList(kind);
+      const rest = Array.from(list.children);
+      const next = rest.length ? rest[Math.min(index, rest.length - 1)] : null;
+      const target = next
+        ? this._firstPromptBox(next)
+        : document.getElementById(spec.ids.add);
+      if (target && typeof target.focus === "function") target.focus();
+      return;
+    }
+    const to = action === "up" ? index - 1 : index + 1;
+    if (to < 0 || to >= rows.length) return;
+    list.insertBefore(row, action === "up" ? rows[to] : rows[to].nextSibling);
+    this._syncPromptList(kind);
+    this._savePromptList(kind);
+    const button = parts && parts.buttons[action];
+    if (button && typeof button.focus === "function") button.focus();
   }
 
   // R946 / R972: the server keeps 0 (the countdown switched off) for any value that is not
@@ -1779,6 +2214,11 @@ class SettingsManager {
     Promise.resolve(this.initOpenConfigFileButton()).catch(() => {});
     if (typeof this._renderBarkBaseUrlStatus === "function") {
       Promise.resolve(this._renderBarkBaseUrlStatus()).catch(() => {});
+    }
+    // R1100: the rows of the two prompt lists were built in the old language; they are text of the
+    // page, not of a server answer, so they are written again here, last, in their own right.
+    for (const kind of Object.keys(PROMPT_LISTS)) {
+      this._syncPromptList(kind);
     }
   }
 
@@ -1940,7 +2380,7 @@ class SettingsManager {
 
     const confirmMsg = _tl(
       "settings.resetFeedbackConfirm",
-      "Reset server-stored feedback config (countdown timeout, resubmit prompt, prompt suffix) to defaults? All collaborators on this server will see the change via SSE broadcast.",
+      "Reset server-stored feedback config (countdown timeout, resubmit prompt, follow-up sentences, prompt suffix, suffix lines) to defaults? All collaborators on this server will see the change via SSE broadcast.",
     );
     if (
       typeof window !== "undefined" &&
@@ -2013,5 +2453,15 @@ if (typeof module !== "undefined" && module.exports) {
     BARK_TTL_MAX,
     BARK_LINE_MAX,
     BARK_IMAGE_MAX,
+    RESUBMIT_MODES,
+    RESUBMIT_FOLLOWUPS_MAX,
+    SUFFIX_PRESETS_MAX,
+    PROMPT_TEXT_MAX,
+    PRESET_PHASE_MAX,
+    PRESET_LABEL_MAX,
+    PROMPT_LISTS,
+    _promptMode,
+    _promptFollowups,
+    _promptPresets,
   };
 }

@@ -2380,10 +2380,48 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
                     <span class="settings-label" data-i18n="settings.feedback.resubmitPrompt">${tl("settings.feedback.resubmitPrompt")}</span>
                     <textarea id="feedbackResubmitPrompt" rows="2" maxlength="100000" placeholder="${tl("settings.feedback.resubmitPromptPlaceholder")}" data-i18n-placeholder="settings.feedback.resubmitPromptPlaceholder"></textarea>
                 </label>
+                <details class="settings-prompt-fold" id="settingsFollowupsFold">
+                    <summary class="settings-prompt-fold-summary">
+                        <span data-i18n="settings.feedback.followupsSummary">${tl("settings.feedback.followupsSummary")}</span>
+                        <span class="settings-prompt-fold-badge" id="settingsFollowupsBadge" hidden></span>
+                    </summary>
+                    <div class="settings-prompt-fold-body">
+                        <p class="settings-field-hint" id="settingsFollowupsIntro" data-i18n="settings.feedback.followupsIntro">${tl("settings.feedback.followupsIntro")}</p>
+                        <div class="settings-field">
+                            <label class="settings-label" for="feedbackResubmitMode" data-i18n="settings.feedback.resubmitMode">${tl("settings.feedback.resubmitMode")}</label>
+                            <select id="feedbackResubmitMode" aria-describedby="settingsResubmitModeHint">
+                                <option value="escalate" data-i18n="settings.feedback.resubmitModeEscalate">${tl("settings.feedback.resubmitModeEscalate")}</option>
+                                <option value="rotate" data-i18n="settings.feedback.resubmitModeRotate">${tl("settings.feedback.resubmitModeRotate")}</option>
+                            </select>
+                            <span class="settings-field-hint" id="settingsResubmitModeHint" data-i18n="settings.feedback.resubmitModeHint">${tl("settings.feedback.resubmitModeHint")}</span>
+                        </div>
+                        <ol class="settings-prompt-list" id="feedbackFollowupsList" aria-describedby="settingsFollowupsIntro"></ol>
+                        <p class="settings-field-hint" id="settingsFollowupsEmpty" data-i18n="settings.feedback.followupEmpty">${tl("settings.feedback.followupEmpty")}</p>
+                        <div class="settings-prompt-footer">
+                            <button type="button" class="settings-action secondary" id="settingsFollowupsAdd" data-i18n="settings.feedback.followupAdd">${tl("settings.feedback.followupAdd")}</button>
+                            <span class="settings-prompt-count" id="settingsFollowupsCount" role="status"></span>
+                        </div>
+                    </div>
+                </details>
                 <label class="settings-field">
                     <span class="settings-label" data-i18n="settings.feedback.promptSuffix">${tl("settings.feedback.promptSuffix")}</span>
                     <textarea id="feedbackPromptSuffix" rows="2" maxlength="100000" placeholder="${tl("settings.feedback.promptSuffixPlaceholder")}" data-i18n-placeholder="settings.feedback.promptSuffixPlaceholder"></textarea>
                 </label>
+                <details class="settings-prompt-fold" id="settingsPresetsFold">
+                    <summary class="settings-prompt-fold-summary">
+                        <span data-i18n="settings.feedback.presetsSummary">${tl("settings.feedback.presetsSummary")}</span>
+                        <span class="settings-prompt-fold-badge" id="settingsPresetsBadge" hidden></span>
+                    </summary>
+                    <div class="settings-prompt-fold-body">
+                        <p class="settings-field-hint" id="settingsPresetsIntro" data-i18n="settings.feedback.presetsIntro">${tl("settings.feedback.presetsIntro")}</p>
+                        <ol class="settings-prompt-list" id="feedbackPresetsList" aria-describedby="settingsPresetsIntro"></ol>
+                        <p class="settings-field-hint" id="settingsPresetsEmpty" data-i18n="settings.feedback.presetEmpty">${tl("settings.feedback.presetEmpty")}</p>
+                        <div class="settings-prompt-footer">
+                            <button type="button" class="settings-action secondary" id="settingsPresetsAdd" data-i18n="settings.feedback.presetAdd">${tl("settings.feedback.presetAdd")}</button>
+                            <span class="settings-prompt-count" id="settingsPresetsCount" role="status"></span>
+                        </div>
+                    </div>
+                </details>
                 <div class="settings-divider"></div>
 
                 <div class="settings-section-title" data-i18n="settings.config.title">${tl("settings.config.title")}</div>

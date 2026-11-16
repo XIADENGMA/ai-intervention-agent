@@ -5,6 +5,12 @@ from __future__ import annotations
 PLACEHOLDER_MAX_LENGTH: int = 200
 """Maximum textarea placeholder length accepted for a feedback task."""
 
+HEADER_LABEL_MAX_LENGTH: int = 16
+"""mining-cycle-3 §2.1 borrow #1 — header chip clamp。
+源自 gemini-cli ``ask_user.header`` 设计（≤16 chars, "chip/tag" 显示）。
+理由：chip 必须能在 multi-task pane 顶部窄横条内 fit；长 label
+会折行或被截断，反而损害"快速识别领域"的本意。"""
+
 
 LOOP_ID_MAX_LENGTH: int = 64
 """Maximum accepted length for ``loop_id`` (agent-chosen stable loop key)."""

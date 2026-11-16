@@ -156,8 +156,11 @@ MCP 服务上实测 0.00 秒），重调提示等于让 AI 以模型的速度原
 _FAILURE_REASON_MAX_CHARS = 400
 
 
-class _FailureStreak:
-    """连续失败的次数：失败加一，拿到答复或者等待超时就清零。
+class _Streak:
+    """一件事连续发生了几次：发生一次 ``hit`` 加一，``clear`` 清零（R857、R1099）。
+
+    ``_FAILURE_STREAK`` 数连续失败的调用：失败加一，拿到答复或者等待超时就清零。
+    ``_UNANSWERED_STREAK`` 数连续没人回答的轮次：超时或倒计时代答加一，有人答了就清零。
 
     只是个进程内的计数，不拦截任何调用：下一次调用照样真去连 Web UI，所以用户
     把问题处理好之后，AI 再调一次就是好的，不会被上一轮的失败挡住。
@@ -182,12 +185,24 @@ class _FailureStreak:
             return self._count
 
 
-_FAILURE_STREAK = _FailureStreak()
+_FAILURE_STREAK = _Streak()
+
+_UNANSWERED_STREAK = _Streak()
+"""R1099：连续几轮没人回答（等待超时、任务丢了，或者倒计时代答了），决定 AI 这一轮读到
+``resubmit_prompt`` 还是 ``resubmit_followups`` 里的哪一句。有人回答了就清零。
+
+数在 MCP 进程里，不数在 Web UI 进程里：一个 MCP 进程是一个 AI 会话，而一个 Web UI 进程可以同时
+服务好几个会话。一个进程里同时开着几个对话时它们共用这个计数，是近似；进程重启后从头数。"""
 
 
 def reset_failure_streak_for_testing() -> None:
     """**仅供测试**：把连续失败的次数清零，让用例互不影响（conftest 的 autouse 夹具调用）。"""
     _FAILURE_STREAK.clear()
+
+
+def reset_unanswered_streak_for_testing() -> None:
+    """**仅供测试**：把连续没人回答的轮数清零，让用例互不影响（conftest 的 autouse 夹具调用）。"""
+    _UNANSWERED_STREAK.clear()
 
 
 def _one_line(text: str, limit: int) -> str:
@@ -2047,12 +2062,16 @@ async def interactive_feedback(
             # R857：任务已经送到 Web UI、在那里等过了——等不到人是设计内的长等待循环
             # （人不在座位上），不是“Web UI 用不了”，所以不计入连续失败。
             _FAILURE_STREAK.clear()
+            # R1099：它是连续没人回答的一轮；``result["text"]`` 是第 1 轮的那句，后面几轮可以换。
+            resubmit_text = server_config.pick_resubmit_text(
+                str(result["text"]), _UNANSWERED_STREAK.hit()
+            )
             await _emit_ctx_info(
                 ctx,
                 f"Task {task_id} timed out or was lost before human feedback arrived",
                 task_id=task_id,
             )
-            return [TextContent(type="text", text=str(result["text"]))]
+            return [TextContent(type="text", text=resubmit_text)]
 
         logger.info("反馈请求处理完成")
         _completed_duration_ms = int((time.monotonic() - _task_t0) * 1000)
@@ -2063,6 +2082,17 @@ async def interactive_feedback(
         )
         _bump_feedback_counter("completed_total")
         _FAILURE_STREAK.clear()
+        if isinstance(result, dict) and result.get("auto_resubmit") is True:
+            # R1099：这个答案是页面或面板的倒计时代答的（里面只有重调提示语），不是人答的：
+            # 连续第几轮没人回答，决定 AI 读到哪一句。
+            result = {
+                **result,
+                "user_input": server_config.pick_resubmit_text(
+                    str(result.get("user_input") or ""), _UNANSWERED_STREAK.hit()
+                ),
+            }
+        else:
+            _UNANSWERED_STREAK.clear()
         await _emit_ctx_info(
             ctx,
             f"Received human feedback for task {task_id} (took {_completed_duration_ms} ms)",
@@ -2070,20 +2100,25 @@ async def interactive_feedback(
             duration_ms=_completed_duration_ms,
         )
 
+        # R1099：任务的这两个值决定追加哪一个后缀（``prompt_suffix_presets``）。
+        suffix_scope = {"loop_phase": loop_phase, "header_label": header_label}
+
         if isinstance(result, dict):
             if (
                 "images" in result
                 or "user_input" in result
                 or "selected_options" in result
             ):
-                return server_config.parse_structured_response(result)
+                return server_config.parse_structured_response(result, **suffix_scope)
 
             legacy = result.get("interactive_feedback")
             if isinstance(legacy, str) and legacy.strip():
                 return [
                     TextContent(
                         type="text",
-                        text=server_config._append_prompt_suffix(legacy),
+                        text=server_config._append_prompt_suffix(
+                            legacy, **suffix_scope
+                        ),
                     )
                 ]
 
@@ -2095,14 +2130,16 @@ async def interactive_feedback(
             return [
                 TextContent(
                     type="text",
-                    text=server_config._append_prompt_suffix(str(fallback)),
+                    text=server_config._append_prompt_suffix(
+                        str(fallback), **suffix_scope
+                    ),
                 )
             ]
 
         return [
             TextContent(
                 type="text",
-                text=server_config._append_prompt_suffix(str(result)),
+                text=server_config._append_prompt_suffix(str(result), **suffix_scope),
             )
         ]
 

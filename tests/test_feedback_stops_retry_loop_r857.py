@@ -544,7 +544,7 @@ class TestStructure:
         assert "stop calling and tell the user" in description
 
     def test_the_count_is_thread_safe(self) -> None:
-        streak = server._FailureStreak()
+        streak = server._Streak()
 
         def hammer() -> None:
             for _ in range(2000):
@@ -580,7 +580,7 @@ class TestStructure:
             def __exit__(self, *_exc: object) -> None:
                 return None
 
-        streak = server._FailureStreak()
+        streak = server._Streak()
         spy = SpyLock()
         streak._lock = spy  # ty: ignore[invalid-assignment]
 

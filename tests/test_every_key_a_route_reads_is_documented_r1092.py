@@ -664,6 +664,15 @@ ENUM_CALLS = [
         {"bark_device_key": "r1092-key"},
         stub_the_bark_push,
     ),
+    # R1100: what the loop says after the last follow-up sentence. A word off the list is a 400; a
+    # config file takes the same typo and falls back to ``escalate``
+    # (tests/test_prompt_switching_page_r1100.py).
+    EnumCall(
+        "/api/update-feedback-config",
+        "resubmit_mode",
+        {},
+        stub_the_notification_settings,
+    ),
 ]
 
 

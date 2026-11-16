@@ -146,6 +146,9 @@
     if (typeof rerenderBarkBaseUrlStatus === "function") {
       rerenderBarkBaseUrlStatus();
     }
+    for (const kind of Object.keys(PROMPT_LIST_IDS)) {
+      syncPromptList(kind);
+    }
   }
   try {
     globalThis.__AIIA_rerenderSettingsDynamicText = rerenderSettingsDynamicText;
@@ -1211,6 +1214,404 @@
     }
   }
 
+  // R1101: the sentences of the loop that change with the rounds nobody answered and with the kind of task
+  // (prompt_switching.py): the follow-up sentences and the suffix lines, two lists of rows, and the mode that
+  // says what the rounds after the last sentence say.  The readers and the table of the two lists are in
+  // webview-helpers.js, the same ones the settings page of the Web UI has (R1100), so a box shows what the
+  // server keeps and the panel never sends what the server would refuse: a refused value is a 400 for the
+  // whole save, and the panel saves by itself, so one wrong box would stop every other setting from being
+  // saved.  Without the helpers the two folds are hidden and nothing is sent.
+  const PROMPT_LIST_IDS = {
+    followups: {
+      fold: "settingsFollowupsFold",
+      list: "feedbackFollowupsList",
+      empty: "settingsFollowupsEmpty",
+      add: "settingsFollowupsAdd",
+      count: "settingsFollowupsCount",
+      badge: "settingsFollowupsBadge",
+      intro: "settingsFollowupsIntro",
+    },
+    presets: {
+      fold: "settingsPresetsFold",
+      list: "feedbackPresetsList",
+      empty: "settingsPresetsEmpty",
+      add: "settingsPresetsAdd",
+      count: "settingsPresetsCount",
+      badge: "settingsPresetsBadge",
+      intro: "settingsPresetsIntro",
+    },
+  };
+  const PROMPT_MODE_BOX = "feedbackResubmitMode";
+  // The editor is read-only until the server has answered once: a row added to a list that was never read
+  // would replace the server's list with that one row at the next save.  The epoch counts the edits of the
+  // three settings, so that a later answer does not draw over what the person has changed since it was asked
+  // for.
+  let promptListsReady = false;
+  let promptEditEpoch = 0;
+  // What a built row holds (its boxes, its captions, its buttons), found again by the row.
+  const promptRowParts = new WeakMap();
+  const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+  const PROMPT_ROW_ICONS = {
+    up: [["polyline", { points: "18 15 12 9 6 15" }]],
+    down: [["polyline", { points: "6 9 12 15 18 9" }]],
+    remove: [
+      ["line", { x1: "18", y1: "6", x2: "6", y2: "18" }],
+      ["line", { x1: "6", y1: "6", x2: "18", y2: "18" }],
+    ],
+  };
+
+  // A list of the panel: the table of webview-helpers.js (key, read, max, first) with the ids of its
+  // elements; null when the helpers are not there.
+  function promptList(kind) {
+    const helpers = getHelpers();
+    const base = helpers && helpers.PROMPT_LISTS ? helpers.PROMPT_LISTS[kind] : null;
+    return base ? Object.assign({}, base, { ids: PROMPT_LIST_IDS[kind] }) : null;
+  }
+
+  function setPromptProperty(id, property, value) {
+    const element = document.getElementById(id);
+    if (element) element[property] = value;
+    return element;
+  }
+
+  // The mode and both lists, drawn from what the server sent (the readers decide what is kept); the source is
+  // the config member of the answer, and the one caller has checked that there is one.  A row the person
+  // added and left empty is gone after this; the server does not keep it either.
+  function renderPromptSwitching(source) {
+    const helpers = getHelpers();
+    if (!helpers || !helpers.PROMPT_LISTS) return;
+    promptListsReady = true;
+    const mode = setPromptProperty(
+      PROMPT_MODE_BOX,
+      "value",
+      helpers.readResubmitMode(source.resubmit_mode),
+    );
+    if (mode) mode.disabled = false;
+    for (const kind of Object.keys(PROMPT_LIST_IDS)) {
+      const spec = promptList(kind);
+      fillPromptList(kind, spec.read(source[spec.key]));
+    }
+  }
+
+  function fillPromptList(kind, values) {
+    const spec = promptList(kind);
+    const list = spec && document.getElementById(spec.ids.list);
+    if (!list) return;
+    while (list.firstChild) {
+      list.removeChild(list.firstChild);
+    }
+    for (const value of values) {
+      list.appendChild(buildPromptRow(kind, value));
+    }
+    syncPromptList(kind);
+  }
+
+  function initPromptSwitching() {
+    const helpers = getHelpers();
+    for (const kind of Object.keys(PROMPT_LIST_IDS)) {
+      const ids = PROMPT_LIST_IDS[kind];
+      if (!helpers || !helpers.PROMPT_LISTS) {
+        setPromptProperty(ids.fold, "hidden", true);
+        continue;
+      }
+      const add = document.getElementById(ids.add);
+      if (add) add.addEventListener("click", () => addPromptRow(kind));
+      // The folds start as the editor is until the server has answered: no row, the note, a button that waits.
+      syncPromptList(kind);
+    }
+    const mode = document.getElementById(PROMPT_MODE_BOX);
+    if (mode && helpers && helpers.PROMPT_LISTS) {
+      mode.disabled = !promptListsReady;
+      mode.addEventListener("change", () => {
+        const value = helpers.readResubmitMode(mode.value);
+        if (mode.value !== value) mode.value = value;
+        promptEditEpoch += 1;
+        _queueFeedbackConfigSaveFromUi({ resubmit_mode: value });
+      });
+    }
+  }
+
+  function promptButton(action) {
+    const button = document.createElement("button");
+    button.setAttribute("type", "button");
+    button.className = "settings-prompt-btn";
+    button.setAttribute("data-action", action);
+    const icon = document.createElementNS(SVG_NAMESPACE, "svg");
+    for (const [name, value] of Object.entries({
+      class: "settings-prompt-icon",
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "2",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "aria-hidden": "true",
+      focusable: "false",
+    })) {
+      icon.setAttribute(name, value);
+    }
+    for (const [tag, attributes] of PROMPT_ROW_ICONS[action]) {
+      const shape = document.createElementNS(SVG_NAMESPACE, tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        shape.setAttribute(name, value);
+      }
+      icon.appendChild(shape);
+    }
+    button.appendChild(icon);
+    return button;
+  }
+
+  // One row: a head (the title and the three buttons that move the row up, move it down and remove it)
+  // above its boxes.  The texts that depend on the language and on the place of the row are set by
+  // syncPromptList.
+  function buildPromptRow(kind, value) {
+    const spec = promptList(kind);
+    const row = document.createElement("li");
+    row.className = "settings-prompt-row";
+    const parts = { title: null, group: null, boxes: {}, captions: {}, buttons: {} };
+    const head = document.createElement("div");
+    head.className = "settings-prompt-row-head";
+    parts.title = document.createElement("span");
+    parts.title.className = "settings-prompt-row-title";
+    head.appendChild(parts.title);
+    const actions = document.createElement("div");
+    actions.className = "settings-prompt-row-actions";
+    for (const action of ["up", "down", "remove"]) {
+      const button = promptButton(action);
+      button.addEventListener("click", () => actOnPromptRow(kind, row, action));
+      parts.buttons[action] = button;
+      actions.appendChild(button);
+    }
+    head.appendChild(actions);
+    row.appendChild(head);
+
+    const boxes = document.createElement("div");
+    boxes.className = "settings-prompt-row-boxes";
+    parts.group = boxes;
+    const makeBox = (field, tag, limit) => {
+      const box = document.createElement(tag);
+      if (tag === "textarea") box.setAttribute("rows", "2");
+      else box.setAttribute("type", "text");
+      box.setAttribute("maxlength", String(limit));
+      box.setAttribute("aria-describedby", spec.ids.intro);
+      if (tag === "input") {
+        for (const name of ["autocomplete", "autocapitalize", "autocorrect"]) {
+          box.setAttribute(name, "off");
+        }
+        box.setAttribute("spellcheck", "false");
+      }
+      box.addEventListener("input", () => savePromptList(kind));
+      parts.boxes[field] = box;
+      return box;
+    };
+    const field = (name, box) => {
+      const label = document.createElement("label");
+      label.className = "settings-field";
+      const text = document.createElement("span");
+      text.className = "settings-label";
+      label.appendChild(text);
+      label.appendChild(box);
+      parts.captions[name] = text;
+      return label;
+    };
+    const helpers = getHelpers();
+    if (kind === "followups") {
+      const box = makeBox("text", "textarea", helpers.PROMPT_TEXT_MAX);
+      box.value = value;
+      const wrapper = document.createElement("div");
+      wrapper.className = "settings-field";
+      wrapper.appendChild(box);
+      boxes.appendChild(wrapper);
+    } else {
+      boxes.setAttribute("role", "group");
+      const conditions = document.createElement("div");
+      conditions.className = "settings-prompt-conditions";
+      for (const [name, max] of [
+        ["phase", helpers.PRESET_PHASE_MAX],
+        ["label", helpers.PRESET_LABEL_MAX],
+      ]) {
+        const box = makeBox(name, "input", max);
+        // The box shows what the server keeps: the spaces at both ends go when it is left.
+        box.addEventListener("change", () => {
+          const kept = helpers.readPresetCondition(box.value, max);
+          if (box.value !== kept) box.value = kept;
+          savePromptList(kind);
+        });
+        box.value = value[name];
+        conditions.appendChild(field(name, box));
+      }
+      boxes.appendChild(conditions);
+      const suffix = makeBox("suffix", "textarea", helpers.PROMPT_TEXT_MAX);
+      suffix.value = value.suffix;
+      boxes.appendChild(field("suffix", suffix));
+    }
+    row.appendChild(boxes);
+    promptRowParts.set(row, parts);
+    return row;
+  }
+
+  // The title of a row and the labels of its three buttons, with the number of the row in them.  The keys are
+  // written out here, not looked up in a table, so that the checks of the locale files can find where each
+  // one is used.
+  function promptRowTexts(kind, number) {
+    if (kind === "followups") {
+      return {
+        title: t("settings.feedback.followupRound", { number }),
+        up: t("settings.feedback.followupMoveUp", { number }),
+        down: t("settings.feedback.followupMoveDown", { number }),
+        remove: t("settings.feedback.followupRemove", { number }),
+      };
+    }
+    return {
+      title: t("settings.feedback.presetLine", { number }),
+      up: t("settings.feedback.presetMoveUp", { number }),
+      down: t("settings.feedback.presetMoveDown", { number }),
+      remove: t("settings.feedback.presetRemove", { number }),
+    };
+  }
+
+  // Everything in the two lists that is a text for the person: the title of a row, its captions and
+  // placeholders, the labels of its buttons (with the number of the row, which changes when a row moves), the
+  // count and the empty note, and whether a button can still be used.
+  function syncPromptList(kind) {
+    const spec = promptList(kind);
+    const list = spec && document.getElementById(spec.ids.list);
+    if (!list) return;
+    const rows = Array.from(list.children);
+    rows.forEach((row, index) => {
+      const parts = promptRowParts.get(row);
+      if (!parts) return;
+      const texts = promptRowTexts(kind, index + spec.first);
+      parts.title.textContent = texts.title;
+      for (const action of ["up", "down", "remove"]) {
+        parts.buttons[action].setAttribute("aria-label", texts[action]);
+        parts.buttons[action].setAttribute("title", texts[action]);
+      }
+      const atEdge = { up: index === 0, down: index === rows.length - 1 };
+      for (const action of ["up", "down"]) {
+        parts.buttons[action].setAttribute(
+          "aria-disabled",
+          atEdge[action] ? "true" : "false",
+        );
+      }
+      if (kind === "followups") {
+        const sentence = parts.boxes.text;
+        sentence.setAttribute("aria-label", parts.title.textContent);
+        sentence.setAttribute("placeholder", t("settings.feedback.followupPlaceholder"));
+      } else {
+        parts.group.setAttribute("aria-label", parts.title.textContent);
+        parts.captions.phase.textContent = t("settings.feedback.presetPhase");
+        parts.captions.label.textContent = t("settings.feedback.presetLabel");
+        parts.captions.suffix.textContent = t("settings.feedback.presetSuffix");
+        parts.boxes.phase.setAttribute(
+          "placeholder",
+          t("settings.feedback.presetPhasePlaceholder"),
+        );
+        parts.boxes.label.setAttribute(
+          "placeholder",
+          t("settings.feedback.presetLabelPlaceholder"),
+        );
+        parts.boxes.suffix.setAttribute(
+          "placeholder",
+          t("settings.feedback.presetSuffixPlaceholder"),
+        );
+      }
+    });
+    const count = rows.length;
+    setPromptProperty(
+      spec.ids.count,
+      "textContent",
+      t("settings.feedback.promptListCount", { count, max: spec.max }),
+    );
+    setPromptProperty(spec.ids.empty, "hidden", count > 0);
+    setPromptProperty(
+      spec.ids.add,
+      "disabled",
+      !promptListsReady || count >= spec.max,
+    );
+    const badge = setPromptProperty(spec.ids.badge, "textContent", String(count));
+    if (badge) badge.hidden = count === 0;
+  }
+
+  // The rows as the boxes hold them; the readers decide what of it is kept.  null when the list is not in the
+  // page: nothing was read, which is not the same as no rows (that would empty the server's list).
+  function promptRowValues(kind) {
+    const list = document.getElementById(PROMPT_LIST_IDS[kind].list);
+    if (!list) return null;
+    return Array.from(list.children).map((row) => {
+      const parts = promptRowParts.get(row);
+      if (!parts) return kind === "followups" ? "" : {};
+      if (kind === "followups") return parts.boxes.text.value;
+      return {
+        phase: parts.boxes.phase.value,
+        label: parts.boxes.label.value,
+        suffix: parts.boxes.suffix.value,
+      };
+    });
+  }
+
+  function savePromptList(kind) {
+    const spec = promptList(kind);
+    if (!spec) return;
+    const values = promptRowValues(kind);
+    if (values === null) return;
+    promptEditEpoch += 1;
+    _queueFeedbackConfigSaveFromUi({ [spec.key]: spec.read(values) });
+  }
+
+  function firstPromptBox(row) {
+    const parts = promptRowParts.get(row);
+    if (!parts) return null;
+    return parts.boxes.text || parts.boxes.phase || null;
+  }
+
+  // A new row is empty and changes nothing that is saved; the person is put in its first box.
+  function addPromptRow(kind) {
+    const spec = promptList(kind);
+    const list = spec && document.getElementById(spec.ids.list);
+    if (!list || !promptListsReady || list.children.length >= spec.max) return;
+    const row = buildPromptRow(
+      kind,
+      kind === "followups" ? "" : { phase: "", label: "", suffix: "" },
+    );
+    list.appendChild(row);
+    syncPromptList(kind);
+    const box = firstPromptBox(row);
+    if (box && typeof box.focus === "function") box.focus();
+  }
+
+  // The buttons of a row.  A move button at the end of the list stays in the tab order (aria-disabled, not
+  // disabled) so that focus is not lost when the row reaches the end; it does nothing.  Moving a node drops
+  // its focus in some browsers, so the button is focused again.
+  function actOnPromptRow(kind, row, action) {
+    const spec = promptList(kind);
+    const list = spec && document.getElementById(spec.ids.list);
+    if (!list) return;
+    const rows = Array.from(list.children);
+    const index = rows.indexOf(row);
+    if (index < 0) return;
+    const parts = promptRowParts.get(row);
+    if (action === "remove") {
+      list.removeChild(row);
+      syncPromptList(kind);
+      savePromptList(kind);
+      const rest = Array.from(list.children);
+      const next = rest.length ? rest[Math.min(index, rest.length - 1)] : null;
+      // A child of the list that is not a row of ours has no box; the add button takes the focus then.
+      const target =
+        (next && firstPromptBox(next)) || document.getElementById(spec.ids.add);
+      if (target && typeof target.focus === "function") target.focus();
+      return;
+    }
+    const to = action === "up" ? index - 1 : index + 1;
+    if (to < 0 || to >= rows.length) return;
+    list.insertBefore(row, action === "up" ? rows[to] : rows[to].nextSibling);
+    syncPromptList(kind);
+    savePromptList(kind);
+    const button = parts && parts.buttons[action];
+    if (button && typeof button.focus === "function") button.focus();
+  }
+
   function _queueFeedbackConfigSaveFromUi(updates) {
     feedbackConfigEditEpoch += 1;
     if (feedbackConfigDebounceTimer) clearTimeout(feedbackConfigDebounceTimer);
@@ -1320,6 +1721,7 @@
           _queueFeedbackConfigSaveFromUi({ prompt_suffix: fbSuffix.value }),
         );
       }
+      initPromptSwitching();
 
       const openConfigBtn = document.getElementById("settingsOpenConfigBtn");
       if (openConfigBtn) {
@@ -1376,6 +1778,7 @@
   async function loadFeedbackConfig() {
     if (!SERVER_URL) return;
     const loadEpoch = feedbackConfigEditEpoch;
+    const promptEpoch = promptEditEpoch;
     try {
       const resp = await fetch(SERVER_URL + "/api/get-feedback-prompts", {
         cache: "no-store",
@@ -1396,6 +1799,7 @@
             el("feedbackResubmitPrompt", c.resubmit_prompt ?? "");
             el("feedbackPromptSuffix", c.prompt_suffix ?? "");
           }
+          if (promptEpoch === promptEditEpoch) renderPromptSwitching(c);
         }
         if (data.meta && data.meta.config_file) {
           el("settingsConfigPath", data.meta.config_file);

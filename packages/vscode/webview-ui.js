@@ -5717,6 +5717,8 @@
     const options = collectSavedOptionsForTask(taskId)
     const images = sendableSavedImages(taskId)
     let text = savedText
+    // R1099: with nothing of the reviewer's, the answer is the resubmit prompt alone, and says so.
+    let resubmitPromptOnly = false
     if (!savedText.trim() && options.length === 0 && images.length === 0) {
       const prompts = await fetchFeedbackPrompts()
       text = prompts && prompts.resubmit_prompt ? String(prompts.resubmit_prompt) : ''
@@ -5725,11 +5727,13 @@
         log('Skip auto-submit for ' + taskId + ': resubmit_prompt not configured or unavailable')
         return false
       }
+      resubmitPromptOnly = true
     }
 
     const formData = new FormData()
     formData.append('feedback_text', text)
     formData.append('selected_options', JSON.stringify(options))
+    if (resubmitPromptOnly) formData.append('auto_resubmit', '1')
     images.forEach((image, index) => formData.append('image_' + index, image.blob, image.name))
     formData.append('task_id', taskId)
     log(
@@ -6042,6 +6046,9 @@
       const formData = new FormData()
       formData.append('feedback_text', text)
       formData.append('selected_options', JSON.stringify(options))
+      // R1099: the countdown answers with the resubmit prompt alone. Saying so lets the server count
+      // the round as "nobody answered" (the AI reads the next of resubmit_followups), not as a person.
+      if (onlyTheResubmitPrompt) formData.append('auto_resubmit', '1')
 
       const taskIdToSubmit =
         taskIdOverride || (currentConfig && currentConfig.task_id) || activeTaskId

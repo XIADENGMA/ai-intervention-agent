@@ -448,14 +448,17 @@ Used for `ai.local` access and LAN service discovery (DNS-SD / `_http._tcp.local
 
 Controls timeouts, auto re-submit prompts, the `/` skill picker of the feedback box and the local images a prompt may show.
 
-| Key                  | Type     | Default                                    | Notes                                                                                                                                                                                  |
-| -------------------- | -------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `backend_max_wait`   | number   | `600`                                      | Backend maximum wait (seconds), range `[10, 7200]`; it caps the first wait only, see the timeout rule below                                                                            |
-| `frontend_countdown` | number   | `240`                                      | Frontend auto-submit countdown (seconds), range `[10, 3600]`; `0` (or any non-positive integer) disables                                                                               |
-| `resubmit_prompt`    | string   | `"请立即调用 interactive_feedback 工具"`   | Returned on error/timeout to encourage re-calling the tool                                                                                                                             |
-| `prompt_suffix`      | string   | `"\n请积极调用 interactive_feedback 工具"` | Appended to the user feedback text. Leading `\n` is a TOML-escaped newline; copy-paste verbatim into `config.toml` (the TOML parser unescapes it back to a real newline at load time). |
-| `skill_dirs`         | string[] | `["auto"]`                                 | Directories scanned by the feedback box's `/` picker (see below); `"auto"` = well-known locations, `[]` turns the picker off                                                           |
-| `local_image_dirs`   | string[] | `["auto"]`                                 | Folders a prompt's local images may be read from (see below); `"auto"` = the MCP client's workspace folders + the system temp dir, `[]` turns the feature off                          |
+| Key                     | Type     | Default                                    | Notes                                                                                                                                                                                  |
+| ----------------------- | -------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backend_max_wait`      | number   | `600`                                      | Backend maximum wait (seconds), range `[10, 7200]`; it caps the first wait only, see the timeout rule below                                                                            |
+| `frontend_countdown`    | number   | `240`                                      | Frontend auto-submit countdown (seconds), range `[10, 3600]`; `0` (or any non-positive integer) disables                                                                               |
+| `resubmit_prompt`       | string   | `"请立即调用 interactive_feedback 工具"`   | Returned on error/timeout to encourage re-calling the tool                                                                                                                             |
+| `resubmit_followups`    | string[] | `[]`                                       | What the AI reads in the 2nd, 3rd, … round in a row that nobody answered; `resubmit_prompt` is the 1st (see below). `[]` = every round says `resubmit_prompt`                          |
+| `resubmit_mode`         | string   | `"escalate"`                               | `"escalate"` = use the follow-ups in order, then keep the last one; `"rotate"` = `resubmit_prompt` and the follow-ups take turns                                                       |
+| `prompt_suffix`         | string   | `"\n请积极调用 interactive_feedback 工具"` | Appended to the user feedback text. Leading `\n` is a TOML-escaped newline; copy-paste verbatim into `config.toml` (the TOML parser unescapes it back to a real newline at load time). |
+| `prompt_suffix_presets` | table[]  | `[]`                                       | A different suffix for the tasks whose `loop_phase` / `header_label` fit (a list of tables, see below)                                                             |
+| `skill_dirs`            | string[] | `["auto"]`                                 | Directories scanned by the feedback box's `/` picker (see below); `"auto"` = well-known locations, `[]` turns the picker off                                                           |
+| `local_image_dirs`      | string[] | `["auto"]`                                 | Folders a prompt's local images may be read from (see below); `"auto"` = the MCP client's workspace folders + the system temp dir, `[]` turns the feature off                          |
 
 **Timeout rule**:
 
@@ -472,6 +475,30 @@ Either way the backend then waits at least 260 seconds, so a `backend_max_wait` 
 `backend_wait` is the first wait only. When it is over, the server asks the Web UI whether the task's own countdown still has time left. It does when the countdown is longer than `backend_wait`, or when typing or an extension has lengthened it. The server then keeps waiting until the countdown ends plus 40 seconds, and asks again each time, at most 50 times. With `frontend_countdown = 1800` and `backend_max_wait = 600` a call therefore ends after about 1840 seconds, not 600: `backend_max_wait` is a hard limit only when the countdown is off or has already run out by then. While you type in the answer box (a key within the last 10 seconds), the web page and the VS Code panel add 60 seconds whenever 15 or fewer are left, and hold at zero instead of submitting; a question gets at most 30 of these, apart from the 3 manual extensions, and once they are used up the countdown submits what has been typed. When a task ends while you are still typing, the web page and the VS Code panel keep the text and offer it back above the answer box. A task frozen through the API (`POST /api/tasks/<id>/freeze`; neither front end shows a button for it) has no countdown left, so it ends at `backend_wait` like any other task: freezing stops the page from submitting, not the server from giving up.
 
 While the call waits, the MCP server sends a progress notification every 20 seconds (`progress` is the number of seconds waited, there is no total). A client that restarts its idle timeout on progress, as the Cursor IDE does with its 120-second default, therefore keeps waiting for the whole backend wait instead of failing with `MCP error -32001: Request timed out`. Cursor's command-line agent and its `agent acp` mode do not restart on progress: their tool-call timeout is a fixed 60 seconds, so a question that waits for a person fails there after about a minute, whatever the values above are (see [troubleshooting.md](troubleshooting.md#20-a-call-ends-with-mcp-error--32001-request-timed-out-after-about-two-minutes)).
+
+**Prompt switching (`resubmit_followups`, `resubmit_mode`, `prompt_suffix_presets`)**:
+
+The two sentences of the loop, the one the AI reads when nobody answered and the one added to every answer, used to be a fixed string each. Both can change now.
+
+- **What the AI reads when nobody answered.** The MCP server counts the rounds in a row that nobody answered: a wait that ran out, a task that was lost, or the countdown of the page or the VS Code panel answering with the bare `resubmit_prompt`. Round 1 says `resubmit_prompt`, round 2 says the first text of `resubmit_followups`, and so on. With `"escalate"` (the default) the last text is repeated once the list is used up; with `"rotate"` the list and `resubmit_prompt` take turns. An answer from a person (typed text, a ticked option that differs from the recommendation, an image) starts the count over. The count is kept per MCP server process, which is one AI session, and starts over when that process restarts. With no `resubmit_followups` (the default) every round says `resubmit_prompt`, as before.
+- **A suffix for a kind of task.** Each entry of `prompt_suffix_presets` has `phase` (matched against the `loop_phase` of the task), `label` (matched against its `header_label`) and `suffix`. The first entry whose conditions all fit replaces `prompt_suffix` for that answer. A condition that is left out fits anything, an empty `suffix` adds nothing, and when no entry fits `prompt_suffix` is used. Matching ignores case and the white space around the value, and compares up to the length the task keeps (32 characters for `loop_phase`, 16 for `header_label`).
+- At most 20 texts and 20 entries, 100000 characters each. Blank follow-ups and entries without `phase`, `label` and `suffix` are dropped.
+- **Editing in the page.** The settings page of the Web UI has the three keys in its Feedback group, in two folds: a fold named “Follow-up sentences” (the mode and the list of texts) and a fold named “Suffix by kind of task” (the entries, each with boxes for `phase`, `label` and `suffix`). A row has its own buttons to move up, move down and remove, and a list saves itself like the boxes around it. What is saved reaches `config.toml` as the file would hold it: a list of tables becomes `[[feedback.prompt_suffix_presets]]` tables again, and an emptied list takes them away. The settings panel of the VS Code extension has the same two folds in its Feedback group, with the same boxes and the same checks. The route `POST /api/update-feedback-config` takes the three keys. A value it cannot read (a list of texts that is not a list of strings, a mode that is neither `escalate` nor `rotate`) answers `400 invalid_value` with the name of the key, and nothing is saved.
+- A list of tables can be written inline, as below, or as `[[feedback.prompt_suffix_presets]]` tables. A file must use only one of the two for the same key, so remove the line `prompt_suffix_presets = []` before you add tables.
+
+```toml
+[feedback]
+resubmit_prompt = "请立即调用 interactive_feedback 工具"
+resubmit_followups = [
+  "用户暂时不在。先把手头能做的事做完，再调用 interactive_feedback 工具",
+  "用户仍然不在。不要停下，按最稳妥的方案继续，做完再调用 interactive_feedback 工具",
+]
+resubmit_mode = "escalate"
+prompt_suffix_presets = [
+  { phase = "review", suffix = "\n请逐条对照 success_criteria 给出证据" },
+  { label = "Auth", suffix = "" },
+]
+```
 
 **Slash picker (`skill_dirs`)**:
 

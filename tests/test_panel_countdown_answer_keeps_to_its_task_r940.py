@@ -135,6 +135,7 @@ class TestThePanelCountdownAnswer(unittest.TestCase):
                     "entries": [
                         ["feedback_text", "RESUBMIT"],
                         ["selected_options", "[]"],
+                        ["auto_resubmit", "1"],
                         ["task_id", "A"],
                     ],
                 }

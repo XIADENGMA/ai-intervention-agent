@@ -411,14 +411,17 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 
 控制等待时间、自动重调提示语、反馈输入框 `/` 选择器扫描的 skill 目录，以及提示词里本地图片的读取范围。
 
-| 配置项               | 类型     | 默认值                                     | 说明                                                                                                                                    |
-| -------------------- | -------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `backend_max_wait`   | number   | `600`                                      | 后端最大等待（秒），范围 `[10, 7200]`；只限制第一次等待，见下面的超时规则                                                               |
-| `frontend_countdown` | number   | `240`                                      | 前端自动重调倒计时（秒），范围 `[10, 3600]`；`0`（或任意非正整数）禁用                                                                  |
-| `resubmit_prompt`    | string   | `"请立即调用 interactive_feedback 工具"`   | 错误/超时返回的引导语                                                                                                                   |
-| `prompt_suffix`      | string   | `"\n请积极调用 interactive_feedback 工具"` | 追加到用户反馈末尾的提示语。开头的 `\n` 是 TOML 转义的换行符；原样复制到 `config.toml` 即可（加载时 TOML 解析器会把它还原成真实换行）。 |
-| `skill_dirs`         | string[] | `["auto"]`                                 | 反馈输入框 `/` 选择器扫描的目录（见下文）；`"auto"` = 常见位置，`[]` 关闭选择器                                                         |
-| `local_image_dirs`   | string[] | `["auto"]`                                 | 提示词里的本地图片可以从哪些目录读取（见下文）；`"auto"` = MCP 客户端声明的工作区目录 + 系统临时目录，`[]` 关闭该功能                   |
+| 配置项                  | 类型     | 默认值                                     | 说明                                                                                                                                    |
+| ----------------------- | -------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `backend_max_wait`      | number   | `600`                                      | 后端最大等待（秒），范围 `[10, 7200]`；只限制第一次等待，见下面的超时规则                                                               |
+| `frontend_countdown`    | number   | `240`                                      | 前端自动重调倒计时（秒），范围 `[10, 3600]`；`0`（或任意非正整数）禁用                                                                  |
+| `resubmit_prompt`       | string   | `"请立即调用 interactive_feedback 工具"`   | 错误/超时返回的引导语                                                                                                                   |
+| `resubmit_followups`    | string[] | `[]`                                       | 连续第 2、3…轮没人回答时 AI 读到的句子；第 1 轮是 `resubmit_prompt`（见下文）。`[]` = 每一轮都是 `resubmit_prompt`                      |
+| `resubmit_mode`         | string   | `"escalate"`                               | `"escalate"` = 依次用完后一直用最后一句；`"rotate"` = `resubmit_prompt` 和后续句子轮流                                                  |
+| `prompt_suffix`         | string   | `"\n请积极调用 interactive_feedback 工具"` | 追加到用户反馈末尾的提示语。开头的 `\n` 是 TOML 转义的换行符；原样复制到 `config.toml` 即可（加载时 TOML 解析器会把它还原成真实换行）。 |
+| `prompt_suffix_presets` | table[]  | `[]`                                      | 任务的 `loop_phase` / `header_label` 符合条件时换一个后缀（表的列表，见下文）                               |
+| `skill_dirs`            | string[] | `["auto"]`                                 | 反馈输入框 `/` 选择器扫描的目录（见下文）；`"auto"` = 常见位置，`[]` 关闭选择器                                                         |
+| `local_image_dirs`      | string[] | `["auto"]`                                 | 提示词里的本地图片可以从哪些目录读取（见下文）；`"auto"` = MCP 客户端声明的工作区目录 + 系统临时目录，`[]` 关闭该功能                   |
 
 **超时规则**：
 
@@ -435,6 +438,30 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 `后端等待` 只是第一次等待。它结束时，服务端会询问 Web UI：这个任务自己的倒计时是否还有剩余。倒计时比 `后端等待` 长，或者被输入、延长拉长了，就还有剩余。这时服务端继续等到倒计时结束再加 40 秒，每次到时再询问一次，最多 50 次。所以 `frontend_countdown = 1800`、`backend_max_wait = 600` 时，调用大约在 1840 秒后结束，而不是 600 秒：只有倒计时已关闭，或到那时已经走完，`backend_max_wait` 才是硬上限。你在输入框里打字时（最近 10 秒内有按键），网页和 VS Code 面板会在剩余不超过 15 秒时把倒计时延长 60 秒，归零时也先停住、不提交；每个问题最多这样延长 30 次，不占 3 次手动延长，用完后倒计时会提交已输入的内容。任务在你打字时结束的话，网页和 VS Code 面板会保留这段文字，并在输入框上方提供恢复。通过 API 冻结的任务（`POST /api/tasks/<id>/freeze`；两个前端都不显示对应的按钮）已经没有倒计时，所以和其他任务一样在 `后端等待` 到点时结束：冻结只是让页面不再自动提交，并不会让服务端不再放弃。
 
 调用等待期间，MCP 服务端每 20 秒发送一次进度通知（`progress` 是已等待的秒数，不带总量）。收到进度就重置空闲超时的客户端（例如默认空闲超时为 120 秒的 Cursor IDE）因此会一直等到后端等待结束，而不是以 `MCP error -32001: Request timed out` 失败。Cursor 的命令行 agent 和它的 `agent acp` 模式不会因为进度而重置：它们的工具调用超时固定为 60 秒，所以等人回答的问题在那里大约一分钟后就会失败，不管上面的数值是多少（见 [troubleshooting.zh-CN.md](troubleshooting.zh-CN.md#20-调用在大约两分钟后以-mcp-error--32001-request-timed-out-结束)）。
+
+**提示语自动切换（`resubmit_followups`、`resubmit_mode`、`prompt_suffix_presets`）**：
+
+循环里的两句话——没人回答时 AI 读到的那句，和追加在每个回答后面的那句——原来各是一个固定字符串，现在都可以变。
+
+- **没人回答时 AI 读到哪一句。** MCP 服务器数连续没人回答的轮数：等待超时、任务丢了，或者页面 / VS Code 面板的倒计时只带着 `resubmit_prompt` 代答。第 1 轮说 `resubmit_prompt`，第 2 轮说 `resubmit_followups` 的第一句，依此类推。`"escalate"`（默认）用完列表后一直说最后一句；`"rotate"` 让列表和 `resubmit_prompt` 轮流说。人的回答（写的字、和推荐不同的勾选、图片）会让计数从头开始。计数在每个 MCP 服务器进程里各自保存，一个进程就是一个 AI 会话，进程重启后重新数。没有 `resubmit_followups`（默认）时每一轮都说 `resubmit_prompt`，和以前一样。
+- **按任务换后缀。** `prompt_suffix_presets` 的每一项有 `phase`（和任务的 `loop_phase` 比）、`label`（和它的 `header_label` 比）和 `suffix`。从上到下第一个条件都符合的项，用它的 `suffix` 代替这次回答的 `prompt_suffix`。没写的条件不限，`suffix` 为空串表示不加后缀，没有项符合就用 `prompt_suffix`。比较时不分大小写、忽略首尾空白，只比到任务保留的长度（`loop_phase` 32 个字符，`header_label` 16 个）。
+- 句子和项各最多 20 个，每个最多 100000 个字符。空白的后续句子、`phase`、`label`、`suffix` 全空的项会被丢掉。
+- **在页面里编辑。** Web UI 的设置页在“反馈”分组里有这三项，分成两个折叠区：名为“后续提示语”的折叠区（模式和句子列表），和名为“按任务类型换后缀”的折叠区（每条规则有 `phase`、`label`、`suffix` 三个框）。每一行有自己的上移、下移和删除按钮，列表和旁边的输入框一样自动保存。保存的内容写进 `config.toml` 时和手写的一样：表的列表又变回 `[[feedback.prompt_suffix_presets]]` 表，清空的列表会把这些表拿掉。VS Code 扩展的设置面板在“反馈”分组里有同样的两个折叠区，输入框和检查都一样。路由 `POST /api/update-feedback-config` 接受这三个键；读不出来的值（不是字符串列表的句子列表、既不是 `escalate` 也不是 `rotate` 的模式）返回 `400 invalid_value` 并给出键名，什么都不会保存。
+- 表的列表可以像下面这样写成行内形式，也可以写成 `[[feedback.prompt_suffix_presets]]` 表。同一个键在文件里只能用其中一种，所以加表之前先删掉 `prompt_suffix_presets = []` 这一行。
+
+```toml
+[feedback]
+resubmit_prompt = "请立即调用 interactive_feedback 工具"
+resubmit_followups = [
+  "用户暂时不在。先把手头能做的事做完，再调用 interactive_feedback 工具",
+  "用户仍然不在。不要停下，按最稳妥的方案继续，做完再调用 interactive_feedback 工具",
+]
+resubmit_mode = "escalate"
+prompt_suffix_presets = [
+  { phase = "review", suffix = "\n请逐条对照 success_criteria 给出证据" },
+  { label = "Auth", suffix = "" },
+]
+```
 
 **`/` 选择器（`skill_dirs`）**：
 
