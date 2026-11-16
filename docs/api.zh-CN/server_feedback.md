@@ -196,6 +196,24 @@ R778 · ``metadata["base_url"]`` 是 Bark 点击跳转链接（``bark_url_templa
 ``url`` 字段，点通知什么也不发生。解析结果是回环地址（手机够不着）时不带，由
 Bark 渠道记下"没有可用链接"。
 
+### `_retract_bark_push(task_id: str, timeout: float | None = None) -> None`
+
+R1096 · 任务收场了（答了、超时、取消、退出）：撤回它的 Bark 推送。
+
+``bark_retract`` 没开、这个任务没发过推送时什么也不发生。``timeout`` 为 ``None`` 时只是把活
+交给 Bark 渠道自己的守护线程，不会等 Bark 服务器，所以放在任何收场路径里都不会让它多等；
+给了秒数时在当前线程里做（退出路径）。从不抛异常。
+
+调用要放在收场路径的**最前面**：取消时每个 ``await`` 都会被再取消一次（见 ``_run_to_completion``），
+排在它后面的语句可能一条也跑不到；这个函数是同步的，不会被取消打断。
+
+### `_wait_for_bark_retractions(timeout: float) -> bool`
+
+R1096 · 退出路径：等已经在后台跑的撤回做完，最多 ``timeout`` 秒；返回是否一个也没剩。
+
+撤回线程是守护线程，进程退出时不会等它们：不在这里等，删除可能还没发出去进程就没了。
+从不抛异常。
+
 ### `async _revive_web_ui(config: server_config.WebUIConfig, task_id: str, watch: _WebUILossWatch) -> None`
 
 R825：Web UI 进程没了，重新起它；失败只记日志，等待照旧。
@@ -257,6 +275,17 @@ R905：SIGTERM 还是默认处置时，装上 ``_close_tasks_then_die``（幂等
 清单和退出路径跟着模块活整个 pytest 进程。前一个用例留下的条目会在进程退出时被
 ``_close_inflight_tasks_sync`` 拿去向某个端口发真实的 HTTP 请求，那个端口上说不定
 正跑着开发者自己的 Web UI；装在 pytest 进程上的 SIGTERM 处理同理，不该留给后面的用例。
+
+### `_retract_pushes_at_exit(task_ids: list[str]) -> None`
+
+R1096 · 退出前撤回 Bark 推送，总共最多等 ``_SHUTDOWN_RETRACT_BUDGET_S`` 秒。
+
+两类要处理：``task_ids`` 里的任务还在等（没有人撤过它们的推送），在这里发删除；任务早已
+收场的，撤回线程在后台跑着，这里等它们做完。守护线程不会拖住进程，但进程退出时也不会等它们：
+不等，删除可能还没发出去进程就没了。
+
+请求可能比预算久（连接重试、对端不答复）：发删除的活放进守护线程，等它一个预算的时间，到点
+就不等了，进程照常退出，线程随进程结束。撤不撤成都不能拖住退出。
 
 ### `_close_inflight_tasks_sync() -> None`
 

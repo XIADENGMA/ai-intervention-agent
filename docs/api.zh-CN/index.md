@@ -126,6 +126,8 @@ ChatGPT Desktop / Claude Desktop / Cursor 等客户端原生渲染，避免在�
 
 ## 模块列表
 
+- [bark_options](bark_options.md)
+- [bark_retract](bark_retract.md)
 - [config_manager](config_manager.md)
 - [config_utils](config_utils.md)
 - [dir_settings](dir_settings.md)
@@ -187,6 +189,8 @@ ChatGPT Desktop / Claude Desktop / Cursor 等客户端原生渲染，避免在�
 
 ### 工具模块
 
+- **bark_options**: Bark 推送的可选参数（R1095）—— 级别、音量、铃声、响铃、分组、存档、保留时间、副标题、图片、Markdown 这些设置的取值范围与规范化函数，以及把它们写进请求体的唯一入口（含 4096 字节推送上限内的截断）；只依赖标准库，Web UI 路由导入它时不会加载通知栈
+- **bark_retract**: 任务结束时把 Bark 推送从手机上撤下来所依赖的账本（R1096）—— 哪个任务向哪个服务器发过推送、任务是否已经结束、还欠哪几条删除；只管状态，不发请求，只依赖标准库
 - **config_utils**: 配置工具函数
 - **dir_settings**: 目录列表类配置（`skill_dirs`、`local_image_dirs`）的共用处理 —— `auto` 令牌、规范化与 `~` 展开
 - **feedback_types**: Web UI 路由使用的轻量反馈结果类型，避免为了类型导入 Pydantic 较重的配置模块

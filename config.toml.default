@@ -48,6 +48,34 @@ bark_action = "none"
 # "shortcuts://run-shortcut?name=ai%20intervention%20agent" (tap the Bark
 # notification to launch a Shortcuts automation that opens the Web UI).
 bark_url_template = "{base_url}/?task_id={task_id}"
+# Bark 中断级别 / Bark interruption level - valid: default (Bark decides, usually active) / active / timeSensitive / passive / critical
+# "critical" rings even in silent mode and needs the critical-alert permission in the Bark app (without it Bark shows a normal notification).
+bark_level = "default"
+# Bark 重要警告音量 / Volume of a critical alert - range [0, 10]; sent only when the level is critical
+bark_volume = 5
+# Bark 铃声 / Bark ringtone name, e.g. "minuet" (empty = the ringtone chosen in the Bark app)
+bark_sound = ""
+# Bark 重复响铃 / Ring for 30 seconds instead of once
+bark_call = false
+# Bark 通知分组 / Bark notification group (empty = no group); at most 100 characters
+bark_group = ""
+# Bark 保存到历史 / Save the push to the Bark history - valid: default (the setting in the Bark app) / always / never
+bark_is_archive = "default"
+# Bark 历史保留秒数 / How long an archived push stays in the Bark history, in seconds - range [0, 31536000]; 0 = no expiry
+# Bark treats a ttl of 0 or less as "do not archive", so 0 here means that the parameter is left out.
+bark_ttl = 0
+# Bark 副标题 / Bark subtitle, shown under the title (empty = none); at most 100 characters
+bark_subtitle = ""
+# Bark 通知图片 URL / Bark notification image URL - http:// or https:// (empty = none)
+bark_image = ""
+# Bark 用 Markdown 显示完整提示词 / Send the full prompt as Markdown (cut to fit the 4096-byte APNs limit).
+# Bark then shows the rendered Markdown in place of the short summary in the notification body.
+bark_markdown = false
+# Bark 任务结束时撤回推送 / Take the push off the phone when its task ends (answered, timed out or cancelled).
+# It is a silent push that deletes the notification and its entry in the Bark history. It needs Bark 1.5.2+,
+# bark-server 2.2.5+ and "Background App Refresh" for Bark on the phone; an older server shows it as an empty message.
+# Best effort: iOS may delay or drop a silent push, and a process that is killed cannot send it.
+bark_retract = false
 # Bark / 系统通知发送失败后的重试次数 / Retries after a Bark or system notification fails (excluding first attempt) - range [0, 10]
 retry_count = 3
 # 重试间隔(秒) / Retry interval (seconds) - range [0, 60]

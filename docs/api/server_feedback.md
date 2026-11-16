@@ -36,6 +36,10 @@
 
 ### `_dispatch_new_task_notification(task_id: str, message: str, web_ui_config: server_config.WebUIConfig) -> None`
 
+### `_retract_bark_push(task_id: str, timeout: float | None = None) -> None`
+
+### `_wait_for_bark_retractions(timeout: float) -> bool`
+
 ### `async _revive_web_ui(config: server_config.WebUIConfig, task_id: str, watch: _WebUILossWatch) -> None`
 
 ### `_track_task(task_id: str, base_url: str) -> None`
@@ -49,6 +53,8 @@
 ### `_install_sigterm_closer() -> None`
 
 ### `reset_inflight_tasks_for_testing() -> None`
+
+### `_retract_pushes_at_exit(task_ids: list[str]) -> None`
 
 ### `_close_inflight_tasks_sync() -> None`
 

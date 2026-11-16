@@ -222,13 +222,163 @@
     }
   }
 
+  // R1098: the options of a Bark push (alert level, sound, group, history ...).  The Web UI page reads them
+  // with the same rules (settings-manager.js, R1097), and both follow bark_options.py: a box shows what the
+  // server keeps, and what the server would refuse never leaves the panel (a refused value is a 400 for the
+  // whole save, so one wrong box would stop every other setting from being saved).  A reader returns
+  // undefined for a value the server would refuse, and the value the server keeps for any other.
+  const BARK_LEVELS = ['default', 'active', 'timeSensitive', 'passive', 'critical']
+  const BARK_ARCHIVE_MODES = ['default', 'always', 'never']
+  const BARK_VOLUME_MIN = 0
+  const BARK_VOLUME_MAX = 10
+  const BARK_VOLUME_DEFAULT = 5
+  const BARK_TTL_MAX = 31536000
+  const BARK_LINE_MAX = 100
+  const BARK_IMAGE_MAX = 2048
+  const BARK_SOUND_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
+  const BARK_NUMBER_PATTERN = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i
+  const BARK_TRUE_WORDS = ['1', 'true', 'yes', 'y', 'on']
+  const BARK_FALSE_WORDS = ['0', 'false', 'no', 'n', 'off']
+
+  // The white space that Python's split() and strip() know, which bark_options.py uses.  JavaScript's own \s
+  // has U+FEFF besides and lacks U+001C to U+001F and U+0085, so a line pasted with one of them would be cut
+  // in a different place in the panel and on the server.
+  const BARK_SPACE =
+    '\\t-\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000'
+  const BARK_SPACE_RUN = new RegExp(`[${BARK_SPACE}]+`, 'u')
+  const BARK_SPACE_EDGES = new RegExp(`^[${BARK_SPACE}]+|[${BARK_SPACE}]+$`, 'gu')
+  const BARK_SPACE_END = new RegExp(`[${BARK_SPACE}]+$`, 'u')
+  const BARK_IMAGE_PATTERN = new RegExp(`^https?://[^${BARK_SPACE}]+$`, 'iu')
+
+  function barkText(value) {
+    if (typeof value === 'string') return value
+    if (typeof value === 'number' && Number.isFinite(value)) return String(value)
+    return ''
+  }
+
+  function barkStrip(text) {
+    return text.replace(BARK_SPACE_EDGES, '')
+  }
+
+  function barkNumber(value) {
+    const text = barkStrip(barkText(value))
+    if (!BARK_NUMBER_PATTERN.test(text)) return null
+    const number = Number(text)
+    return Number.isFinite(number) ? number : null
+  }
+
+  function barkChoice(choices) {
+    return (value) => {
+      const folded = barkStrip(barkText(value)).toLowerCase()
+      if (folded === '') return choices[0]
+      return choices.find((choice) => choice.toLowerCase() === folded)
+    }
+  }
+
+  // true and 1 mean "always", false and 0 mean "never" (what a hand-written file may say).
+  function barkArchive(value) {
+    if (typeof value === 'boolean') return value ? 'always' : 'never'
+    const folded = barkStrip(barkText(value)).toLowerCase()
+    if (folded === '') return BARK_ARCHIVE_MODES[0]
+    if (BARK_ARCHIVE_MODES.includes(folded)) return folded
+    if (BARK_TRUE_WORDS.includes(folded)) return 'always'
+    if (BARK_FALSE_WORDS.includes(folded)) return 'never'
+    return undefined
+  }
+
+  function barkFlag(value) {
+    if (typeof value === 'boolean') return value
+    if (typeof value === 'number') return value !== 0 && !Number.isNaN(value)
+    return BARK_TRUE_WORDS.includes(barkStrip(barkText(value)).toLowerCase())
+  }
+
+  function barkVolume(value) {
+    const number = barkNumber(value)
+    if (number === null) return BARK_VOLUME_DEFAULT
+    return Math.max(BARK_VOLUME_MIN, Math.min(BARK_VOLUME_MAX, Math.trunc(number)))
+  }
+
+  function barkTtl(value) {
+    const number = barkNumber(value)
+    if (number === null || number <= 0) return 0
+    return Math.min(BARK_TTL_MAX, Math.trunc(number))
+  }
+
+  // One line: runs of white space become one space, control characters go, the length is cut.
+  function barkLine(value) {
+    const folded = barkText(value).split(BARK_SPACE_RUN).filter(Boolean).join(' ')
+    const clean = Array.from(folded)
+      .filter((character) => !/\p{Cc}/u.test(character))
+      .join('')
+    return Array.from(clean).slice(0, BARK_LINE_MAX).join('').replace(BARK_SPACE_END, '')
+  }
+
+  function barkSound(value) {
+    const text = barkStrip(barkText(value))
+    if (text === '') return ''
+    return BARK_SOUND_PATTERN.test(text) ? text : undefined
+  }
+
+  function barkImage(value) {
+    const text = barkStrip(barkText(value))
+    if (text === '') return ''
+    const fits = Array.from(text).length <= BARK_IMAGE_MAX
+    return fits && BARK_IMAGE_PATTERN.test(text) ? text : undefined
+  }
+
+  // key: the name the panel keeps the value under, and sends to /api/update-notification-config.
+  // server: the name in the configuration file, in /api/get-notification-config and in /api/test-bark.
+  // fallback: what a missing or refused value becomes.  flag: the box is a check box.  sendOnTest: whether
+  // the test push carries the value.
+  function barkOption(key, server, fallback, read, extra) {
+    return Object.assign({ key, server, fallback, read, flag: false, sendOnTest: true }, extra)
+  }
+
+  const BARK_OPTIONS = [
+    barkOption('barkLevel', 'bark_level', 'default', barkChoice(BARK_LEVELS)),
+    barkOption('barkVolume', 'bark_volume', BARK_VOLUME_DEFAULT, barkVolume),
+    barkOption('barkSound', 'bark_sound', '', barkSound),
+    barkOption('barkCall', 'bark_call', false, barkFlag, { flag: true }),
+    barkOption('barkGroup', 'bark_group', '', barkLine),
+    barkOption('barkIsArchive', 'bark_is_archive', 'default', barkArchive),
+    barkOption('barkTtl', 'bark_ttl', 0, barkTtl),
+    barkOption('barkSubtitle', 'bark_subtitle', '', barkLine),
+    barkOption('barkImage', 'bark_image', '', barkImage),
+    barkOption('barkMarkdown', 'bark_markdown', false, barkFlag, { flag: true }),
+    // Not a parameter of the push: it decides whether the push of a task is taken back when the task ends.
+    // The test push belongs to no task, so it does not carry it.
+    barkOption('barkRetract', 'bark_retract', false, barkFlag, { flag: true, sendOnTest: false })
+  ]
+
+  // Every option of source, by the name the option has in it: 'server' (bark_level, the configuration file and
+  // the server's answers) or 'key' (barkLevel, the panel).  A value that is missing or cannot be used is the
+  // fallback.
+  function readBarkOptions(source, name) {
+    const options = {}
+    for (const option of BARK_OPTIONS) {
+      const value = option.read(source ? source[option[name]] : undefined)
+      options[option.key] = value === undefined ? option.fallback : value
+    }
+    return options
+  }
+
   return {
+    BARK_ARCHIVE_MODES,
+    BARK_IMAGE_MAX,
+    BARK_LEVELS,
+    BARK_LINE_MAX,
+    BARK_OPTIONS,
+    BARK_TTL_MAX,
+    BARK_VOLUME_DEFAULT,
+    BARK_VOLUME_MAX,
+    BARK_VOLUME_MIN,
     OPTIONS_HEIGHT_MIN_PX,
     applyThemeKindToDocument,
     clampOptionsHeight,
     collectImageFilesFromClipboard,
     detectMacLikePlatform,
     normalizeStoredOptionsHeight,
+    readBarkOptions,
     resolveOptionsHeightKey,
     resolveThemeKind
   }

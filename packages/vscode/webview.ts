@@ -2277,6 +2277,91 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
                                 <button type="button" class="settings-action secondary" id="settingsBarkBaseUrlRecheckBtn" data-i18n="settings.bark.baseUrlRecheck">${tl("settings.bark.baseUrlRecheck")}</button>
                             </div>
                         </div>
+                        <details class="settings-bark-options" id="settingsBarkOptions">
+                            <summary class="settings-bark-options-summary" data-i18n="settings.bark.optionsSummary">${tl("settings.bark.optionsSummary")}</summary>
+                            <div class="settings-bark-options-body">
+                                <fieldset class="settings-bark-group">
+                                    <legend class="settings-bark-legend" data-i18n="settings.bark.sectionAlert">${tl("settings.bark.sectionAlert")}</legend>
+                                    <div class="settings-field">
+                                        <label class="settings-label" for="notifyBarkLevel" data-i18n="settings.bark.level">${tl("settings.bark.level")}</label>
+                                        <select id="notifyBarkLevel" aria-describedby="settingsBarkLevelHint">
+                                            <option value="default" data-i18n="settings.bark.levelDefault">${tl("settings.bark.levelDefault")}</option>
+                                            <option value="active" data-i18n="settings.bark.levelActive">${tl("settings.bark.levelActive")}</option>
+                                            <option value="timeSensitive" data-i18n="settings.bark.levelTimeSensitive">${tl("settings.bark.levelTimeSensitive")}</option>
+                                            <option value="passive" data-i18n="settings.bark.levelPassive">${tl("settings.bark.levelPassive")}</option>
+                                            <option value="critical" data-i18n="settings.bark.levelCritical">${tl("settings.bark.levelCritical")}</option>
+                                        </select>
+                                        <span class="settings-field-hint" id="settingsBarkLevelHint" data-i18n="settings.bark.levelHint">${tl("settings.bark.levelHint")}</span>
+                                    </div>
+                                    <div class="settings-field" id="settingsBarkVolumeField" hidden>
+                                        <label class="settings-label" for="notifyBarkVolume" data-i18n="settings.bark.volume">${tl("settings.bark.volume")}</label>
+                                        <input type="number" id="notifyBarkVolume" inputmode="numeric" min="0" max="10" step="1" value="5" aria-describedby="settingsBarkVolumeHint">
+                                        <span class="settings-field-hint" id="settingsBarkVolumeHint" data-i18n="settings.bark.volumeHint">${tl("settings.bark.volumeHint")}</span>
+                                    </div>
+                                    <div class="settings-field">
+                                        <label class="settings-label" for="notifyBarkSound" data-i18n="settings.bark.sound">${tl("settings.bark.sound")}</label>
+                                        <input type="text" id="notifyBarkSound" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="64" aria-describedby="settingsBarkSoundHint" placeholder="${tl("settings.bark.soundPlaceholder")}" data-i18n-placeholder="settings.bark.soundPlaceholder">
+                                        <span class="settings-field-hint" id="settingsBarkSoundHint" data-i18n="settings.bark.soundHint">${tl("settings.bark.soundHint")}</span>
+                                    </div>
+                                    <label class="settings-toggle">
+                                        <span class="settings-toggle-text">
+                                            <span id="settingsBarkCallTitle" data-i18n="settings.bark.call">${tl("settings.bark.call")}</span>
+                                            <span class="settings-field-hint" id="settingsBarkCallHint" data-i18n="settings.bark.callHint">${tl("settings.bark.callHint")}</span>
+                                        </span>
+                                        <input type="checkbox" id="notifyBarkCall" aria-labelledby="settingsBarkCallTitle" aria-describedby="settingsBarkCallHint">
+                                    </label>
+                                </fieldset>
+                                <fieldset class="settings-bark-group">
+                                    <legend class="settings-bark-legend" data-i18n="settings.bark.sectionContent">${tl("settings.bark.sectionContent")}</legend>
+                                    <div class="settings-field">
+                                        <label class="settings-label" for="notifyBarkSubtitle" data-i18n="settings.bark.subtitle">${tl("settings.bark.subtitle")}</label>
+                                        <input type="text" id="notifyBarkSubtitle" autocomplete="off" maxlength="100" aria-describedby="settingsBarkSubtitleHint">
+                                        <span class="settings-field-hint" id="settingsBarkSubtitleHint" data-i18n="settings.bark.subtitleHint">${tl("settings.bark.subtitleHint")}</span>
+                                    </div>
+                                    <div class="settings-field">
+                                        <label class="settings-label" for="notifyBarkGroup" data-i18n="settings.bark.group">${tl("settings.bark.group")}</label>
+                                        <input type="text" id="notifyBarkGroup" autocomplete="off" maxlength="100" aria-describedby="settingsBarkGroupHint">
+                                        <span class="settings-field-hint" id="settingsBarkGroupHint" data-i18n="settings.bark.groupHint">${tl("settings.bark.groupHint")}</span>
+                                    </div>
+                                    <div class="settings-field">
+                                        <label class="settings-label" for="notifyBarkImage" data-i18n="settings.bark.image">${tl("settings.bark.image")}</label>
+                                        <input type="text" id="notifyBarkImage" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="2048" aria-describedby="settingsBarkImageHint" placeholder="${tl("settings.bark.imagePlaceholder")}" data-i18n-placeholder="settings.bark.imagePlaceholder">
+                                        <span class="settings-field-hint" id="settingsBarkImageHint" data-i18n="settings.bark.imageHint">${tl("settings.bark.imageHint")}</span>
+                                    </div>
+                                    <label class="settings-toggle">
+                                        <span class="settings-toggle-text">
+                                            <span id="settingsBarkMarkdownTitle" data-i18n="settings.bark.markdown">${tl("settings.bark.markdown")}</span>
+                                            <span class="settings-field-hint" id="settingsBarkMarkdownHint" data-i18n="settings.bark.markdownHint">${tl("settings.bark.markdownHint")}</span>
+                                        </span>
+                                        <input type="checkbox" id="notifyBarkMarkdown" aria-labelledby="settingsBarkMarkdownTitle" aria-describedby="settingsBarkMarkdownHint">
+                                    </label>
+                                </fieldset>
+                                <fieldset class="settings-bark-group">
+                                    <legend class="settings-bark-legend" data-i18n="settings.bark.sectionHistory">${tl("settings.bark.sectionHistory")}</legend>
+                                    <div class="settings-field">
+                                        <label class="settings-label" for="notifyBarkIsArchive" data-i18n="settings.bark.isArchive">${tl("settings.bark.isArchive")}</label>
+                                        <select id="notifyBarkIsArchive" aria-describedby="settingsBarkIsArchiveHint">
+                                            <option value="default" data-i18n="settings.bark.isArchiveDefault">${tl("settings.bark.isArchiveDefault")}</option>
+                                            <option value="always" data-i18n="settings.bark.isArchiveAlways">${tl("settings.bark.isArchiveAlways")}</option>
+                                            <option value="never" data-i18n="settings.bark.isArchiveNever">${tl("settings.bark.isArchiveNever")}</option>
+                                        </select>
+                                        <span class="settings-field-hint" id="settingsBarkIsArchiveHint" data-i18n="settings.bark.isArchiveHint">${tl("settings.bark.isArchiveHint")}</span>
+                                    </div>
+                                    <div class="settings-field">
+                                        <label class="settings-label" for="notifyBarkTtl" data-i18n="settings.bark.ttl">${tl("settings.bark.ttl")}</label>
+                                        <input type="number" id="notifyBarkTtl" inputmode="numeric" min="0" max="31536000" step="1" value="0" aria-describedby="settingsBarkTtlHint">
+                                        <span class="settings-field-hint" id="settingsBarkTtlHint" data-i18n="settings.bark.ttlHint">${tl("settings.bark.ttlHint")}</span>
+                                    </div>
+                                    <label class="settings-toggle">
+                                        <span class="settings-toggle-text">
+                                            <span id="settingsBarkRetractTitle" data-i18n="settings.bark.retract">${tl("settings.bark.retract")}</span>
+                                            <span class="settings-field-hint" id="settingsBarkRetractHint" data-i18n="settings.bark.retractHint">${tl("settings.bark.retractHint")}</span>
+                                        </span>
+                                        <input type="checkbox" id="notifyBarkRetract" aria-labelledby="settingsBarkRetractTitle" aria-describedby="settingsBarkRetractHint">
+                                    </label>
+                                </fieldset>
+                            </div>
+                        </details>
                         <div class="settings-actions">
                             <button class="settings-action secondary" id="settingsTestBarkBtn" type="button" data-i18n="settings.testBark">${tl("settings.testBark")}</button>
                         </div>

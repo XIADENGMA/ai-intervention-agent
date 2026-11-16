@@ -49,6 +49,7 @@ from mcp.types import (
 )
 from pydantic import Field
 
+import ai_intervention_agent.bark_options as bark_options
 import ai_intervention_agent.i18n as i18n
 import ai_intervention_agent.local_images as local_images
 import ai_intervention_agent.server_config as server_config
@@ -485,6 +486,14 @@ def _dispatch_new_task_notification(
             "task_id": task_id,
             "source": "interactive_feedback",
         }
+        # R1095：Bark 的 markdown 要完整的提示词。只在开着的时候才放进事件：事件会写进
+        # in-flight 持久化文件，没人要的 4000 个字符不该在那里多留一份。
+        if bark_options.as_flag(
+            getattr(notification_manager.config, "bark_markdown", False)
+        ):
+            metadata[bark_options.BARK_FULL_MESSAGE_KEY] = message[
+                : bark_options.BARK_FULL_MESSAGE_MAX
+            ]
         try:
             base_url = server_config.resolve_external_base_url(
                 web_ui_config, for_external_use=True
@@ -518,6 +527,39 @@ def _dispatch_new_task_notification(
             f"发送任务通知失败: {e}，任务 {task_id} 已正常创建",
             exc_info=True,
         )
+
+
+def _retract_bark_push(task_id: str, timeout: float | None = None) -> None:
+    """R1096 · 任务收场了（答了、超时、取消、退出）：撤回它的 Bark 推送。
+
+    ``bark_retract`` 没开、这个任务没发过推送时什么也不发生。``timeout`` 为 ``None`` 时只是把活
+    交给 Bark 渠道自己的守护线程，不会等 Bark 服务器，所以放在任何收场路径里都不会让它多等；
+    给了秒数时在当前线程里做（退出路径）。从不抛异常。
+
+    调用要放在收场路径的**最前面**：取消时每个 ``await`` 都会被再取消一次（见 ``_run_to_completion``），
+    排在它后面的语句可能一条也跑不到；这个函数是同步的，不会被取消打断。
+    """
+    if not NOTIFICATION_AVAILABLE:
+        return
+    try:
+        notification_manager.retract_task(task_id, timeout)
+    except Exception as exc:
+        logger.debug(f"撤回任务 {task_id} 的 Bark 推送失败（已忽略）: {exc}")
+
+
+def _wait_for_bark_retractions(timeout: float) -> bool:
+    """R1096 · 退出路径：等已经在后台跑的撤回做完，最多 ``timeout`` 秒；返回是否一个也没剩。
+
+    撤回线程是守护线程，进程退出时不会等它们：不在这里等，删除可能还没发出去进程就没了。
+    从不抛异常。
+    """
+    if not NOTIFICATION_AVAILABLE:
+        return True
+    try:
+        return bool(notification_manager.wait_for_retractions(timeout))
+    except Exception as exc:
+        logger.debug(f"等待 Bark 推送撤回失败（已忽略）: {exc}")
+        return False
 
 
 _POLL_INTERVAL_FAST_S = 2.0
@@ -633,6 +675,14 @@ IDE 先关 stdin 等进程退出，不退出再发 SIGTERM、再过一阵 SIGKIL
 _SHUTDOWN_CLOSE_REQUEST_TIMEOUT_S: float = 1.0
 """R905：退出时每个关闭请求的超时；Web UI 在本机，正常几毫秒。"""
 
+_SHUTDOWN_RETRACT_BUDGET_S: float = 1.5
+"""R1096：退出时撤回 Bark 推送，总共最多等这么久（只有开了 ``bark_retract`` 才会用到）。
+
+Bark 服务器在公网上，比本机的 Web UI 慢得多，也可能根本连不上；退出等不起。"""
+
+_SHUTDOWN_RETRACT_REQUEST_TIMEOUT_S: float = 1.0
+"""R1096：退出时每个撤回请求的超时。"""
+
 
 _exit_safety_net_installed: bool = False
 """R905：``_install_exit_safety_net`` 已经把 atexit 回调挂上了（只挂一次）。"""
@@ -736,6 +786,38 @@ def reset_inflight_tasks_for_testing() -> None:
         _sigterm_closer_installed = False
 
 
+def _retract_pushes_at_exit(task_ids: list[str]) -> None:
+    """R1096 · 退出前撤回 Bark 推送，总共最多等 ``_SHUTDOWN_RETRACT_BUDGET_S`` 秒。
+
+    两类要处理：``task_ids`` 里的任务还在等（没有人撤过它们的推送），在这里发删除；任务早已
+    收场的，撤回线程在后台跑着，这里等它们做完。守护线程不会拖住进程，但进程退出时也不会等它们：
+    不等，删除可能还没发出去进程就没了。
+
+    请求可能比预算久（连接重试、对端不答复）：发删除的活放进守护线程，等它一个预算的时间，到点
+    就不等了，进程照常退出，线程随进程结束。撤不撤成都不能拖住退出。
+    """
+    if not NOTIFICATION_AVAILABLE:
+        return
+    deadline = time.monotonic() + _SHUTDOWN_RETRACT_BUDGET_S
+    if task_ids:
+
+        def work() -> None:
+            for task_id in task_ids:
+                _retract_bark_push(task_id, _SHUTDOWN_RETRACT_REQUEST_TIMEOUT_S)
+
+        worker = threading.Thread(target=work, name="BarkRetractAtExit", daemon=True)
+        try:
+            worker.start()
+        except RuntimeError as exc:
+            logger.debug(f"退出前撤回 Bark 推送：不能再建线程（已忽略）: {exc}")
+        else:
+            worker.join(_SHUTDOWN_RETRACT_BUDGET_S)
+            if worker.is_alive():
+                logger.debug("退出前撤回 Bark 推送没在预算内做完，不再等")
+    if not _wait_for_bark_retractions(max(deadline - time.monotonic(), 0.0)):
+        logger.debug("退出前后台撤回 Bark 推送没在预算内做完，不再等")
+
+
 def _close_inflight_tasks_sync() -> None:
     """R905 · 进程退出前，把本进程还在等的任务从 Web UI 里关掉（同步，尽力而为）。
 
@@ -759,6 +841,8 @@ def _close_inflight_tasks_sync() -> None:
     """
     pending = list(_INFLIGHT_TASKS.items())
     if not pending:
+        # R1096：任务都收场了，但它们的 Bark 撤回可能还在后台跑，进程不能抢在删除发出去之前退出。
+        _retract_pushes_at_exit([])
         return
 
     import httpx
@@ -790,6 +874,9 @@ def _close_inflight_tasks_sync() -> None:
                     )
     except Exception as e:
         logger.debug(f"退出前关闭任务出错（已忽略）: {e}")
+
+    # R1096：任务关掉之后，它的 Bark 推送留在手机上也没有意义；关任务失败的同样要撤。
+    _retract_pushes_at_exit([task_id for task_id, _ in pending])
 
     if closed:
         logger.info(f"进程退出前已关闭 {closed} 个还在等待的任务")
@@ -1214,6 +1301,9 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
                     f"{extension:.0f}s（R689）"
                 )
     finally:
+        # R1096：等待结束了，不论是答了、超时还是被取消，任务对这次调用来说都收场了。排在最前面：
+        # 下面的每个 await 在取消时都可能再被取消一次，这一句是同步的，不会被打断。
+        _retract_bark_push(task_id)
         stopping.set()
         sse_ended.set()  # wakes a poll that is sleeping
         sse_task.cancel()
@@ -1910,6 +2000,8 @@ async def interactive_feedback(
                 _untrack_task(task_id)  # R905：请求没发出去，没有任务可关
             return _failed_call_response(f"连不上 Web UI（{_describe_failure(e)}）")
         except asyncio.CancelledError:
+            # R1096：推送可能还在通知线程里发（线程取消不了）：先登记"要撤回"，再去关任务。
+            _retract_bark_push(task_id)
             await _run_to_completion(
                 _close_orphan_task_best_effort(
                     task_id, target_host, config.port, client=client

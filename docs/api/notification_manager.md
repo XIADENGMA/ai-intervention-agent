@@ -32,6 +32,8 @@
 
 ##### `strip_bark_text(cls, v: Any) -> Any`
 
+##### `normalize_bark_option(cls, v: Any, info: ValidationInfo) -> Any`
+
 ##### `validate_bark_action(cls, v: str) -> str`
 
 ##### `warn_bark_config(self) -> 'NotificationConfig'`
@@ -55,6 +57,10 @@
 ##### `trigger_callbacks(self, event_name: str) -> None`
 
 ##### `send_notification(self, title: str, message: str, trigger: NotificationTrigger = NotificationTrigger.IMMEDIATE, types: list[NotificationType] | None = None, metadata: dict[str, Any] | None = None, priority: NotificationPriority | str = NotificationPriority.NORMAL, skip_unavailable: bool = False) -> str`
+
+##### `retract_task(self, task_id: str, timeout: float | None = None) -> None`
+
+##### `wait_for_retractions(self, timeout: float) -> bool`
 
 ##### `shutdown(self, wait: bool = False, grace_period: float = 0.0) -> None`
 

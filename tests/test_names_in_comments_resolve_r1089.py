@@ -544,7 +544,6 @@ def _pydantic_error_says_input_value() -> bool:
 #: for a change that has not been made.  Each is checked to be still written somewhere and still
 #: unknown to the code.
 EXTERNAL: dict[str, tuple[str, Callable[[], bool] | None]] = {
-    "OrderedDict": ("collections.OrderedDict", _importable("collections.OrderedDict")),
     "UnsupportedMediaType": (
         "the werkzeug exception for a 415",
         _importable("werkzeug.exceptions.UnsupportedMediaType"),

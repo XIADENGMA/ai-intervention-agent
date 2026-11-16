@@ -1556,6 +1556,11 @@ body.vscode-high-contrast-light .token.url {
   max-width: 100px;
 }
 
+.settings-field input#notifyBarkVolume,
+.settings-field input#notifyBarkTtl {
+  max-width: 140px;
+}
+
 .settings-bark-base-url-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1583,6 +1588,92 @@ body.vscode-high-contrast-light .token.url {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+/* R1098: the options of a Bark push in a fold under the basic Bark fields. It is closed, so the Bark section is
+   as short as it was; inside, three groups (alert, content, history) are fieldsets with a legend each. */
+.settings-bark-options {
+  border: 1px solid rgba(127, 127, 127, 0.18);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.settings-bark-options-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.settings-bark-options-summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-bark-options-summary::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  opacity: 0.7;
+  transform: rotate(-45deg);
+}
+
+.settings-bark-options[open] > .settings-bark-options-summary::before {
+  transform: rotate(45deg);
+}
+
+.settings-bark-options-summary:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+.settings-bark-options-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 10px 10px;
+}
+
+.settings-bark-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings-bark-group + .settings-bark-group {
+  padding-top: 12px;
+  border-top: 1px solid var(--vscode-panel-border);
+}
+
+/* A floated legend is not drawn into the border of its fieldset: it is the first row of the group, so the line
+   between two groups runs above it instead of through it. */
+.settings-bark-legend {
+  float: left;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* Inside the fold the fields sit on the card of the fold, not on a card of their own. */
+.settings-bark-options .settings-field,
+.settings-bark-options .settings-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 .settings-secret-row {

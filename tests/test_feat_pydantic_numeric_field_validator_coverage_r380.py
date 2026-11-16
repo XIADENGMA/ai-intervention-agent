@@ -57,7 +57,10 @@ from __future__ import annotations
 
 import ast
 import re
+from collections.abc import Mapping
 from pathlib import Path
+
+from ai_intervention_agent import bark_options
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 NM_PY = REPO_ROOT / "src" / "ai_intervention_agent" / "notification_manager.py"
@@ -80,6 +83,15 @@ VALIDATOR_WHITELIST: set[str] = {
     "trigger_delay",
     "trigger_repeat_interval",
     "web_timeout",
+}
+
+
+# R1095：``@field_validator(*bark_options.BARK_OPTION_NORMALIZERS, mode="before")`` 是星号参数，
+# 逐字面量的扫描看不见它展开出来的字段名（``bark_volume`` 就在里面）。这里按登记表展开，
+# 所以登记表里少了一个键，那个字段就又被查出来。只认下面登记的写法：新出现别的星号写法时，
+# 在这里登记它，守卫宁可报出来也不放过去。
+STARRED_REGISTRIES: dict[str, Mapping[str, object]] = {
+    "bark_options.BARK_OPTION_NORMALIZERS": bark_options.BARK_OPTION_NORMALIZERS,
 }
 
 
@@ -110,6 +122,12 @@ def _get_validators_for_class(class_name: str) -> set[str]:
                                     arg.value, str
                                 ):
                                     fields.add(arg.value)
+                                elif isinstance(arg, ast.Starred):
+                                    fields.update(
+                                        STARRED_REGISTRIES.get(
+                                            ast.unparse(arg.value), ()
+                                        )
+                                    )
     return fields
 
 

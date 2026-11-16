@@ -411,5 +411,17 @@ def test_open_settings_refresh_does_not_overwrite_edit_made_during_load() -> Non
             "barkIcon": "",
             "barkAction": "none",
             "barkUrlTemplate": "{base_url}/?task_id={task_id}",
+            # R1097: the options of a Bark push travel with every save (their defaults here).
+            "barkLevel": "default",
+            "barkVolume": 5,
+            "barkSound": "",
+            "barkCall": False,
+            "barkGroup": "",
+            "barkIsArchive": "default",
+            "barkTtl": 0,
+            "barkSubtitle": "",
+            "barkImage": "",
+            "barkMarkdown": False,
+            "barkRetract": False,
         },
     }

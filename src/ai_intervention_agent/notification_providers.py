@@ -3,6 +3,7 @@
 import re
 import string
 import sys
+import threading
 import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable
@@ -10,6 +11,7 @@ from importlib.util import find_spec
 from typing import Any
 from urllib.parse import quote
 
+from ai_intervention_agent import bark_options, bark_retract
 from ai_intervention_agent.enhanced_logging import EnhancedLogger
 from ai_intervention_agent.notification_models import (
     NotificationEvent,
@@ -273,6 +275,12 @@ class BarkNotificationProvider(BaseNotificationProvider):
         """初始化 Session 连接池（3次重试）"""
         super().__init__(config)
         self.notification_type = NotificationType.BARK
+        # R1096：哪个任务的推送发去了哪里。每个渠道自己一份：渠道没了（Bark 被关掉），
+        # 推送的发送和撤回也都没了，这份记录不该比它活得更久。
+        self._ledger = bark_retract.RetractionLedger()
+        # R1096：正在后台撤回的线程。守护线程：进程退出不等它们（退出路径自己有限时的等待）。
+        self._retractions: set[threading.Thread] = set()
+        self._retractions_lock = threading.Lock()
         transport = httpx.HTTPTransport(retries=3)
         # 传了 transport 时 httpx 本来就不读环境代理；显式写明，不依赖这条实现细节（R782）
         self.session = httpx.Client(
@@ -506,6 +514,171 @@ class BarkNotificationProvider(BaseNotificationProvider):
         )
         return False
 
+    def _retractable_task(self, event: NotificationEvent) -> str | None:
+        """这条推送要在任务结束时撤回的话，返回任务号（R1096）。
+
+        要同时满足：``bark_retract`` 开着、事件带着字符串任务号、不是设置页的测试推送
+        （测试推送不属于任何任务，没有"结束"可言）。
+        """
+        if not bark_options.as_flag(getattr(self.config, "bark_retract", False)):
+            return None
+        metadata = event.metadata
+        if not isinstance(metadata, dict) or metadata.get("test"):
+            return None
+        task_id = metadata.get("task_id")
+        return task_id if isinstance(task_id, str) and task_id else None
+
+    def _request(self, url: str, data: dict[str, Any]) -> Any:
+        """把请求体 POST 给 Bark 服务器，返回响应；网络错误由调用者处理。"""
+        return self.session.post(url, json=data, timeout=self._timeout_seconds())
+
+    @staticmethod
+    def _status_may_have_reached(status_code: int) -> bool:
+        """服务器答了这个状态码之后，推送有没有可能已经到了手机上。
+
+        2xx 是收下了。5xx 不确定：Bark 服务器自己在 APNs 出错时答 500（没送到），但前面
+        常有反向代理，网关超时（502 / 504 / 524）时上游多半已经把推送发出去了。
+        1xx / 3xx / 4xx 是服务器（或代理）明确没有处理这条请求。
+        宁可多发一条没有用的删除，也不让一条推送永远留在手机上。
+        """
+        return 200 <= status_code < 300 or status_code >= 500
+
+    @staticmethod
+    def _error_may_have_reached(error: Exception) -> bool:
+        """发送抛了异常之后，推送有没有可能已经到了 Bark 服务器。
+
+        连接都没建起来（连不上、连接超时、连接池排不上队、地址不合法）的推送不可能到；
+        其余的（读超时、连接在答复途中断开……）服务器可能已经收下了，撤回时要补一条删除。
+        """
+        never_sent = (
+            httpx.ConnectError,
+            httpx.ConnectTimeout,
+            httpx.PoolTimeout,
+            httpx.UnsupportedProtocol,
+            httpx.InvalidURL,
+        )
+        return not isinstance(error, never_sent)
+
+    def _post_for_task(
+        self, task_id: str, url: str, data: dict[str, Any], event: NotificationEvent
+    ) -> bool:
+        """发一条属于任务的推送，并在账本里留下记录（R1096）。
+
+        任务在这条推送开始发送之前就结束了（重试计时器、排在线程池里没来得及跑的事件）：
+        不发，算作已处理。发送途中任务结束了：推送返回之后，由这里补发删除——先推后删，
+        在同一个线程里依次发出，服务器不会先收到删除。
+        """
+        target = bark_retract.Target(url, data["device_key"])
+        if not self._ledger.begin(task_id, target):
+            logger.info(f"任务 {task_id} 已经结束，不再发送它的 Bark 推送: {event.id}")
+            return True
+        reached = False
+        try:
+            response = self._request(url, data)
+            reached = self._status_may_have_reached(response.status_code)
+            return self._handle_response(event, response)
+        except Exception as error:
+            reached = reached or self._error_may_have_reached(error)
+            raise
+        finally:
+            for owed in self._ledger.finish(task_id, target, reached=reached):
+                self._delete_push(owed, bark_retract.push_id(task_id))
+
+    def _delete_push(
+        self,
+        target: bark_retract.Target,
+        push_id: str,
+        timeout: float | None = None,
+    ) -> bool:
+        """向 ``target`` 发一条静默的删除推送，返回服务器是否接受。从不抛异常（R1096）。
+
+        请求体只有设备密钥、推送的 ``id`` 和 ``delete = "1"``：Bark 服务器把它当作后台推送，
+        手机上用这个 ``id`` 发出的通知从通知中心和应用历史里删掉。``timeout`` 给了的话，
+        每个请求等的时间不超过它也不超过 ``bark_timeout``。
+        """
+        seconds: float = self._timeout_seconds()
+        if timeout is not None:
+            seconds = min(seconds, max(float(timeout), 0.1))
+        try:
+            response = self.session.post(
+                target.url,
+                json={"device_key": target.device_key, "id": push_id, "delete": "1"},
+                timeout=seconds,
+            )
+        except Exception as error:
+            logger.warning(
+                f"撤回 Bark 推送失败: {type(error).__name__}: "
+                f"{self._sanitize_error_text(str(error))}"
+            )
+            return False
+        if 200 <= response.status_code < 300:
+            logger.info(f"已撤回 Bark 推送: {push_id}")
+            return True
+        logger.warning(f"Bark 服务器拒绝了撤回: HTTP {response.status_code}")
+        return False
+
+    def retract(self, task_id: str, timeout: float | None = None) -> bool:
+        """任务结束了：把它的推送从手机上撤下来，返回是否有一条删除被服务器接受（R1096）。
+
+        推送还在发送时只是记下"要撤回"，删除由发送它的线程补发（见 ``_post_for_task``）；
+        没发过推送的任务只是被记为已结束。同一个任务调用多次是安全的。
+        """
+        owed = self._ledger.retract(task_id)
+        push_id = bark_retract.push_id(task_id)
+        # 每个去处都要发，不能一个成功就停（所以不用 any 加生成器）。
+        accepted = [self._delete_push(target, push_id, timeout) for target in owed]
+        return any(accepted)
+
+    def retract_in_background(self, task_id: str) -> None:
+        """在一个自己的线程里撤回，立刻返回（R1096）。
+
+        调用方（MCP 的事件循环）不会被 Bark 服务器拖住。线程是守护线程，而且不放进通知线程池：
+        线程池的 worker 不是守护线程，解释器退出时会一直等到它们的请求返回，Bark 服务器不答复时
+        进程退出就要多等 ``bark_timeout`` 秒（实测：IDE 关窗口，退出慢了整整一个超时）。
+        退出路径用 ``wait_for_retractions`` 限时地等。线程起不来时抛 ``RuntimeError``。
+        """
+        worker = threading.Thread(
+            target=self._retract_thread,
+            args=(task_id,),
+            name="BarkRetract",
+            daemon=True,
+        )
+        # 登记和启动在同一把锁里：线程收尾时要拿这把锁摘掉自己，不会赶在登记之前；
+        # 等待的人也只会看到已经启动的线程（没启动的线程不能 join）。
+        with self._retractions_lock:
+            worker.start()
+            self._retractions.add(worker)
+
+    def _retract_thread(self, task_id: str) -> None:
+        """``retract_in_background`` 的线程体：没有人等这个结果，所以异常只记日志。"""
+        try:
+            self.retract(task_id)
+        except Exception as error:
+            logger.warning(f"撤回任务 {task_id} 的 Bark 推送出错（已忽略）: {error}")
+        finally:
+            with self._retractions_lock:
+                self._retractions.discard(threading.current_thread())
+
+    def wait_for_retractions(self, timeout: float) -> bool:
+        """等后台撤回做完，最多 ``timeout`` 秒；返回等的那些线程是否都做完了（R1096）。
+
+        期间新启动的撤回线程也等。时间到了还在跑的线程只被等这一次：它们是守护线程，留给自己
+        去做，之后的调用不再等它们（退出路径会先后进来好几次，每次都等满，预算就被乘上了几倍）。
+        """
+        deadline = time.monotonic() + float(timeout)
+        while True:
+            with self._retractions_lock:
+                running = tuple(self._retractions)
+            if not running:
+                return True
+            for worker in running:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    with self._retractions_lock:
+                        self._retractions.clear()
+                    return False
+                worker.join(left)
+
     def send(self, event: NotificationEvent) -> bool:
         """HTTP POST 发送通知到 Bark，返回成功与否"""
         try:
@@ -519,14 +692,19 @@ class BarkNotificationProvider(BaseNotificationProvider):
             bark_url, bark_data = checked
 
             self._apply_click_action(bark_data, event)
+            # 顺序有意义（R1095）：设置先进请求体，事件元数据（group / level / sound /
+            # isArchive）可以逐条覆盖它；volume 和 markdown 要看覆盖之后的 level 和剩余字节。
+            bark_data.update(bark_options.payload_options(self.config))
             self._apply_metadata_fields(bark_data, event)
+            # R1096：id 要在 finish_payload 之前进请求体，它占的字节也算进预算。
+            task_id = self._retractable_task(event)
+            if task_id is not None:
+                bark_data["id"] = bark_retract.push_id(task_id)
+            bark_options.finish_payload(bark_data, self.config, event.metadata)
 
-            response = self.session.post(
-                bark_url,
-                json=bark_data,
-                timeout=self._timeout_seconds(),
-            )
-            return self._handle_response(event, response)
+            if task_id is None:
+                return self._handle_response(event, self._request(bark_url, bark_data))
+            return self._post_for_task(task_id, bark_url, bark_data, event)
 
         except httpx.TimeoutException:
             logger.error(f"Bark通知发送超时: {event.id}", exc_info=True)

@@ -36,19 +36,55 @@ export type I18nKey =
   | "settings.bark.baseUrlStatusUnreachable"
   | "settings.bark.baseUrlSuggestLan"
   | "settings.bark.baseUrlSuggestNoLan"
+  | "settings.bark.call"
+  | "settings.bark.callHint"
   | "settings.bark.deviceKey"
   | "settings.bark.deviceKeyHide"
   | "settings.bark.deviceKeyHint"
   | "settings.bark.deviceKeyPlaceholder"
   | "settings.bark.deviceKeyShow"
   | "settings.bark.enabled"
+  | "settings.bark.group"
+  | "settings.bark.groupHint"
   | "settings.bark.icon"
   | "settings.bark.iconPlaceholder"
+  | "settings.bark.image"
+  | "settings.bark.imageHint"
+  | "settings.bark.imagePlaceholder"
+  | "settings.bark.isArchive"
+  | "settings.bark.isArchiveAlways"
+  | "settings.bark.isArchiveDefault"
+  | "settings.bark.isArchiveHint"
+  | "settings.bark.isArchiveNever"
+  | "settings.bark.level"
+  | "settings.bark.levelActive"
+  | "settings.bark.levelCritical"
+  | "settings.bark.levelDefault"
+  | "settings.bark.levelHint"
+  | "settings.bark.levelPassive"
+  | "settings.bark.levelTimeSensitive"
+  | "settings.bark.markdown"
+  | "settings.bark.markdownHint"
+  | "settings.bark.optionsSummary"
+  | "settings.bark.retract"
+  | "settings.bark.retractHint"
+  | "settings.bark.sectionAlert"
+  | "settings.bark.sectionContent"
+  | "settings.bark.sectionHistory"
+  | "settings.bark.sound"
+  | "settings.bark.soundHint"
+  | "settings.bark.soundPlaceholder"
+  | "settings.bark.subtitle"
+  | "settings.bark.subtitleHint"
+  | "settings.bark.ttl"
+  | "settings.bark.ttlHint"
   | "settings.bark.url"
   | "settings.bark.urlPlaceholder"
   | "settings.bark.urlTemplate"
   | "settings.bark.urlTemplateHint"
   | "settings.bark.urlTemplatePlaceholder"
+  | "settings.bark.volume"
+  | "settings.bark.volumeHint"
   | "settings.close"
   | "settings.config.openInEditor"
   | "settings.config.openInEditorTitle"
@@ -68,6 +104,8 @@ export type I18nKey =
   | "settings.feedback.title"
   | "settings.footer.versionLink"
   | "settings.footer.versionLinkTitle"
+  | "settings.hint.barkImageInvalid"
+  | "settings.hint.barkSoundInvalid"
   | "settings.hint.barkTestSent"
   | "settings.hint.coreNotReady"
   | "settings.hint.countdownInvalid"
@@ -214,19 +252,55 @@ export const I18N_KEYS: readonly I18nKey[] = [
   "settings.bark.baseUrlStatusUnreachable",
   "settings.bark.baseUrlSuggestLan",
   "settings.bark.baseUrlSuggestNoLan",
+  "settings.bark.call",
+  "settings.bark.callHint",
   "settings.bark.deviceKey",
   "settings.bark.deviceKeyHide",
   "settings.bark.deviceKeyHint",
   "settings.bark.deviceKeyPlaceholder",
   "settings.bark.deviceKeyShow",
   "settings.bark.enabled",
+  "settings.bark.group",
+  "settings.bark.groupHint",
   "settings.bark.icon",
   "settings.bark.iconPlaceholder",
+  "settings.bark.image",
+  "settings.bark.imageHint",
+  "settings.bark.imagePlaceholder",
+  "settings.bark.isArchive",
+  "settings.bark.isArchiveAlways",
+  "settings.bark.isArchiveDefault",
+  "settings.bark.isArchiveHint",
+  "settings.bark.isArchiveNever",
+  "settings.bark.level",
+  "settings.bark.levelActive",
+  "settings.bark.levelCritical",
+  "settings.bark.levelDefault",
+  "settings.bark.levelHint",
+  "settings.bark.levelPassive",
+  "settings.bark.levelTimeSensitive",
+  "settings.bark.markdown",
+  "settings.bark.markdownHint",
+  "settings.bark.optionsSummary",
+  "settings.bark.retract",
+  "settings.bark.retractHint",
+  "settings.bark.sectionAlert",
+  "settings.bark.sectionContent",
+  "settings.bark.sectionHistory",
+  "settings.bark.sound",
+  "settings.bark.soundHint",
+  "settings.bark.soundPlaceholder",
+  "settings.bark.subtitle",
+  "settings.bark.subtitleHint",
+  "settings.bark.ttl",
+  "settings.bark.ttlHint",
   "settings.bark.url",
   "settings.bark.urlPlaceholder",
   "settings.bark.urlTemplate",
   "settings.bark.urlTemplateHint",
   "settings.bark.urlTemplatePlaceholder",
+  "settings.bark.volume",
+  "settings.bark.volumeHint",
   "settings.close",
   "settings.config.openInEditor",
   "settings.config.openInEditorTitle",
@@ -246,6 +320,8 @@ export const I18N_KEYS: readonly I18nKey[] = [
   "settings.feedback.title",
   "settings.footer.versionLink",
   "settings.footer.versionLinkTitle",
+  "settings.hint.barkImageInvalid",
+  "settings.hint.barkSoundInvalid",
   "settings.hint.barkTestSent",
   "settings.hint.coreNotReady",
   "settings.hint.countdownInvalid",

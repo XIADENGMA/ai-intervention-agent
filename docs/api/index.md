@@ -134,6 +134,8 @@ point, gated on proven client support for `notifications/tools/list_changed`.
 
 ## Modules
 
+- [bark_options](bark_options.md)
+- [bark_retract](bark_retract.md)
 - [config_manager](config_manager.md)
 - [config_utils](config_utils.md)
 - [dir_settings](dir_settings.md)
@@ -195,6 +197,8 @@ point, gated on proven client support for `notifications/tools/list_changed`.
 
 ### Utility modules
 
+- **bark_options**: Options of a Bark push (R1095) — the value ranges and normalisers of the level, volume, sound, call, group, archive, ttl, subtitle, image and markdown settings, and the one place that writes them into the request body, within the 4096-byte push limit; standard library only, so the Web UI routes import it without loading the notification stack
+- **bark_retract**: The ledger behind taking a Bark push off the phone when its task ends (R1096) — which task pushed to which server, whether the task is over, and which deletions are owed; state only, no requests, standard library only
 - **config_utils**: Configuration utility helpers
 - **dir_settings**: Shared handling of directory-list settings (`skill_dirs`, `local_image_dirs`) — the `auto` token, normalisation and `~` expansion
 - **feedback_types**: Lightweight feedback result typing used by Web UI routes without importing Pydantic-heavy configuration modules

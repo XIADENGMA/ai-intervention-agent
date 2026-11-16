@@ -1428,6 +1428,390 @@
                       </div>
                     </div>
                   </div>
+                  <details class="bark-options" id="bark-options">
+                    <summary
+                      class="bark-options-summary"
+                      data-i18n="settings.barkOptionsSummary"
+                    >
+                      Push options
+                    </summary>
+                    <div class="bark-options-body">
+                      <fieldset class="bark-option-group">
+                        <legend
+                          class="bark-option-legend"
+                          data-i18n="settings.barkSectionAlert"
+                        >
+                          Alert
+                        </legend>
+                        <div class="setting-item">
+                          <label class="setting-label has-input">
+                            <span
+                              class="setting-title"
+                              data-i18n="settings.barkLevel"
+                              >Alert level</span
+                            >
+                            <select
+                              id="bark-level"
+                              class="setting-select"
+                              aria-describedby="bark-level-hint"
+                            >
+                              <option
+                                value="default"
+                                data-i18n="settings.barkLevelDefault"
+                              >
+                                Default (Active)
+                              </option>
+                              <option
+                                value="active"
+                                data-i18n="settings.barkLevelActive"
+                              >
+                                Active
+                              </option>
+                              <option
+                                value="timeSensitive"
+                                data-i18n="settings.barkLevelTimeSensitive"
+                              >
+                                Time-sensitive
+                              </option>
+                              <option
+                                value="passive"
+                                data-i18n="settings.barkLevelPassive"
+                              >
+                                Passive
+                              </option>
+                              <option
+                                value="critical"
+                                data-i18n="settings.barkLevelCritical"
+                              >
+                                Critical
+                              </option>
+                            </select>
+                          </label>
+                          <p
+                            class="setting-description"
+                            id="bark-level-hint"
+                            data-i18n="settings.barkLevelHint"
+                          >
+                            Default sends no level, and Bark uses Active. Active
+                            lights the screen and plays the sound. Time-sensitive
+                            can break through a Focus. Passive adds the push to
+                            the list with no light and no sound. Critical also
+                            rings in silent mode; it needs the critical-alert
+                            permission of the Bark app.
+                          </p>
+                        </div>
+                        <div
+                          class="setting-item"
+                          id="bark-volume-item"
+                          hidden
+                        >
+                          <label class="setting-label has-input">
+                            <span
+                              class="setting-title"
+                              data-i18n="settings.barkVolume"
+                              >Critical alert volume</span
+                            >
+                            <input
+                              type="number"
+                              id="bark-volume"
+                              class="setting-input"
+                              inputmode="numeric"
+                              min="0"
+                              max="10"
+                              step="1"
+                              aria-describedby="bark-volume-hint"
+                              value="5"
+                            />
+                          </label>
+                          <p
+                            class="setting-description"
+                            id="bark-volume-hint"
+                            data-i18n="settings.barkVolumeHint"
+                          >
+                            From 0 to 10. Bark uses it only at the Critical
+                            level.
+                          </p>
+                        </div>
+                        <div class="setting-item">
+                          <label class="setting-label has-input">
+                            <span
+                              class="setting-title"
+                              data-i18n="settings.barkSound"
+                              >Sound</span
+                            >
+                            <input
+                              type="text"
+                              id="bark-sound"
+                              class="setting-input"
+                              autocomplete="off"
+                              autocapitalize="off"
+                              autocorrect="off"
+                              spellcheck="false"
+                              maxlength="64"
+                              aria-describedby="bark-sound-hint"
+                              data-i18n-placeholder="settings.barkSoundPlaceholder"
+                              placeholder="minuet"
+                              value=""
+                            />
+                          </label>
+                          <p
+                            class="setting-description"
+                            id="bark-sound-hint"
+                            data-i18n="settings.barkSoundHint"
+                          >
+                            The name of a sound in the Bark app. It starts with a
+                            letter or a digit and may have letters, digits, dots,
+                            hyphens and underscores (64 characters at most).
+                            Empty: the sound chosen in the app.
+                          </p>
+                        </div>
+                        <div class="setting-item">
+                          <label class="setting-label">
+                            <input
+                              type="checkbox"
+                              id="bark-call"
+                              aria-describedby="bark-call-hint"
+                            />
+                            <span
+                              class="setting-title"
+                              data-i18n="settings.barkCall"
+                              >Ring for 30 seconds</span
+                            >
+                          </label>
+                          <p
+                            class="setting-description"
+                            id="bark-call-hint"
+                            data-i18n="settings.barkCallHint"
+                          >
+                            The sound repeats for about 30 seconds instead of
+                            playing once.
+                          </p>
+                        </div>
+                      </fieldset>
+                      <fieldset class="bark-option-group">
+                        <legend
+                          class="bark-option-legend"
+                          data-i18n="settings.barkSectionContent"
+                        >
+                          Content
+                        </legend>
+                        <div class="setting-item">
+                          <label class="setting-label has-input">
+                            <span
+                              class="setting-title"
+                              data-i18n="settings.barkSubtitle"
+                              >Subtitle</span
+                            >
+                            <input
+                              type="text"
+                              id="bark-subtitle"
+                              class="setting-input"
+                              autocomplete="off"
+                              maxlength="100"
+                              aria-describedby="bark-subtitle-hint"
+                              value=""
+                            />
+                          </label>
+                          <p
+                            class="setting-description"
+                            id="bark-subtitle-hint"
+                            data-i18n="settings.barkSubtitleHint"
+                          >
+                            The line under the title (100 characters at most).
+                            Empty: none.
+                          </p>
+                        </div>
+                        <div class="setting-item">
+                          <label class="setting-label has-input">
+                            <span
+                              class="setting-title"
+                              data-i18n="settings.barkGroup"
+                              >Group</span
+                            >
+                            <input
+                              type="text"
+                              id="bark-group"
+                              class="setting-input"
+                              autocomplete="off"
+                              maxlength="100"
+                              aria-describedby="bark-group-hint"
+                              value=""
+                            />
+                          </label>
+                          <p
+                            class="setting-description"
+                            id="bark-group-hint"
+                            data-i18n="settings.barkGroupHint"
+                          >
+                            Pushes with the same group name stack together in the
+                            notification list (100 characters at most). Empty:
+                            none.
+                          </p>
+                        </div>
+                        <div class="setting-item">
+                          <label class="setting-label has-input">
+                            <span
+                              class="setting-title"
+                              data-i18n="settings.barkImage"
+                              >Image URL</span
+                            >
+                            <input
+                              type="url"
+                              id="bark-image"
+                              class="setting-input"
+                              autocomplete="off"
+                              autocapitalize="off"
+                              autocorrect="off"
+                              spellcheck="false"
+                              maxlength="2048"
+                              aria-describedby="bark-image-hint"
+                              data-i18n-placeholder="settings.barkImagePlaceholder"
+                              placeholder="https://example.com/picture.png"
+                              value=""
+                            />
+                          </label>
+                          <p
+                            class="setting-description"
+                            id="bark-image-hint"
+                            data-i18n="settings.barkImageHint"
+                          >
+                            An http or https address of a picture that the push
+                            shows. Bark waits 10 seconds for the download. Empty:
+                            none.
+                          </p>
+                        </div>
+                        <div class="setting-item">
+                          <label class="setting-label">
+                            <input
+                              type="checkbox"
+                              id="bark-markdown"
+                              aria-describedby="bark-markdown-hint"
+                            />
+                            <span
+                              class="setting-title"
+                              data-i18n="settings.barkMarkdown"
+                              >Send the prompt as Markdown</span
+                            >
+                          </label>
+                          <p
+                            class="setting-description"
+                            id="bark-markdown-hint"
+                            data-i18n="settings.barkMarkdownHint"
+                          >
+                            The notification shows the prompt, rendered, in place
+                            of the 100-character summary. It is cut to about 3 KB
+                            so that the push fits in the 4096 bytes that Apple
+                            accepts.
+                          </p>
+                        </div>
+                      </fieldset>
+                      <fieldset class="bark-option-group">
+                        <legend
+                          class="bark-option-legend"
+                          data-i18n="settings.barkSectionHistory"
+                        >
+                          History and lifetime
+                        </legend>
+                        <div class="setting-item">
+                          <label class="setting-label has-input">
+                            <span
+                              class="setting-title"
+                              data-i18n="settings.barkIsArchive"
+                              >Save to the Bark history</span
+                            >
+                            <select
+                              id="bark-is-archive"
+                              class="setting-select"
+                              aria-describedby="bark-is-archive-hint"
+                            >
+                              <option
+                                value="default"
+                                data-i18n="settings.barkIsArchiveDefault"
+                              >
+                                Default (as set in the app)
+                              </option>
+                              <option
+                                value="always"
+                                data-i18n="settings.barkIsArchiveAlways"
+                              >
+                                Always
+                              </option>
+                              <option
+                                value="never"
+                                data-i18n="settings.barkIsArchiveNever"
+                              >
+                                Never
+                              </option>
+                            </select>
+                          </label>
+                          <p
+                            class="setting-description"
+                            id="bark-is-archive-hint"
+                            data-i18n="settings.barkIsArchiveHint"
+                          >
+                            Default follows the setting in the Bark app.
+                          </p>
+                        </div>
+                        <div class="setting-item">
+                          <label class="setting-label has-input">
+                            <span
+                              class="setting-title"
+                              data-i18n="settings.barkTtl"
+                              >Keep in the history for (seconds)</span
+                            >
+                            <input
+                              type="number"
+                              id="bark-ttl"
+                              class="setting-input"
+                              inputmode="numeric"
+                              min="0"
+                              max="31536000"
+                              step="1"
+                              aria-describedby="bark-ttl-hint"
+                              value="0"
+                            />
+                          </label>
+                          <p
+                            class="setting-description"
+                            id="bark-ttl-hint"
+                            data-i18n="settings.barkTtlHint"
+                          >
+                            How long Bark keeps a saved push, up to 31,536,000
+                            seconds (one year). 0 sends no value, and the Bark
+                            app decides.
+                          </p>
+                        </div>
+                        <div class="setting-item">
+                          <label class="setting-label">
+                            <input
+                              type="checkbox"
+                              id="bark-retract"
+                              aria-describedby="bark-retract-hint"
+                            />
+                            <span
+                              class="setting-title"
+                              data-i18n="settings.barkRetract"
+                              >Remove the push when the task ends</span
+                            >
+                          </label>
+                          <p
+                            class="setting-description"
+                            id="bark-retract-hint"
+                            data-i18n="settings.barkRetractHint"
+                          >
+                            When the question is answered, times out or is
+                            cancelled, a silent push deletes the notification and
+                            its entry in the Bark history. It needs Bark 1.5.2 or
+                            later, bark-server 2.2.5 or later and Background App
+                            Refresh for Bark; an older server shows an empty
+                            message. It is best effort: iOS can delay or drop a
+                            silent push. The test push belongs to no task, so it
+                            is never taken back.
+                          </p>
+                        </div>
+                      </fieldset>
+                    </div>
+                  </details>
                   <div class="setting-item">
                     <button
                       class="btn btn-secondary"

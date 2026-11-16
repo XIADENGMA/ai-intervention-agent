@@ -169,6 +169,16 @@
     }
   }
 
+  function getHelpers() {
+    try {
+      return globalThis && globalThis.AIIAWebviewHelpers
+        ? globalThis.AIIAWebviewHelpers
+        : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   function computeHash(settings) {
     try {
       return JSON.stringify(settings || {});
@@ -301,6 +311,111 @@
     channels.classList.toggle("is-muted", !master.checked);
   }
 
+  // R1098: the options of a Bark push (alert level, sound, group, history ...).  The table of them and the
+  // functions that read a value are in webview-helpers.js, the same ones the Web UI page has (R1097); this
+  // script puts them in boxes, one box per option, named notify + the name of the option (notifyBarkLevel).
+  // A box shows what the server keeps, and what the server would refuse never leaves the panel: a refused
+  // value is a 400 for the whole save, so one wrong box would stop every other setting from being saved.
+  function barkOptionTable() {
+    const helpers = getHelpers();
+    return helpers && Array.isArray(helpers.BARK_OPTIONS)
+      ? helpers.BARK_OPTIONS
+      : [];
+  }
+
+  function barkBoxId(option) {
+    return "notify" + option.key.charAt(0).toUpperCase() + option.key.slice(1);
+  }
+
+  function barkOptionOfBox(id) {
+    return barkOptionTable().find((option) => barkBoxId(option) === id);
+  }
+
+  // What the server holds, by the names of the panel: the copy of the settings the panel keeps, read the way
+  // the server reads a file, so a value that cannot be used is the default.
+  function keptBarkOptions() {
+    const helpers = getHelpers();
+    if (!helpers || typeof helpers.readBarkOptions !== "function") return {};
+    const core = getNotifyCore();
+    const cached =
+      core && typeof core.getCachedNotificationSettings === "function"
+        ? core.getCachedNotificationSettings()
+        : null;
+    return helpers.readBarkOptions(cached, "key");
+  }
+
+  // `value` is what a reader of webview-helpers.js returned or the fallback of the option, so it is never
+  // undefined: a switch gets a boolean and every other box gets text or a number.
+  function showBarkOption(option, value) {
+    const box = document.getElementById(barkBoxId(option));
+    if (!box) return;
+    if (option.flag) {
+      box.checked = value;
+    } else {
+      box.value = String(value);
+    }
+  }
+
+  // The volume applies to the Critical level only, so its row is shown only then.
+  function syncBarkVolumeVisibility() {
+    const level = document.getElementById("notifyBarkLevel");
+    const row = document.getElementById("settingsBarkVolumeField");
+    if (row) row.hidden = !(level && level.value === "critical");
+  }
+
+  // The options as the boxes hold them.  A value the server would refuse (a sound with a space in it, an
+  // image address that is no address) is not sent: the value the server holds is sent in its place, so the
+  // text that is being typed cannot stop the other settings from being saved.
+  function collectBarkOptions() {
+    const kept = keptBarkOptions();
+    const options = {};
+    for (const option of barkOptionTable()) {
+      const box = document.getElementById(barkBoxId(option));
+      if (!box) continue;
+      const value = option.read(
+        option.flag ? !!box.checked : String(box.value || ""),
+      );
+      options[option.key] = value === undefined ? kept[option.key] : value;
+    }
+    return options;
+  }
+
+  // What the test push carries: the options as collected, under the names of /api/test-bark.
+  function barkOptionsForTest(updates) {
+    const body = {};
+    for (const option of barkOptionTable()) {
+      if (option.sendOnTest && updates && updates[option.key] !== undefined) {
+        body[option.server] = updates[option.key];
+      }
+    }
+    return body;
+  }
+
+  // The words for a value that was refused.  Both keys are spelled out in full on purpose: the i18n scans
+  // only find plain string literals.
+  function barkRefusedHint(option) {
+    if (option.key === "barkSound") return t("settings.hint.barkSoundInvalid");
+    if (option.key === "barkImage") return t("settings.hint.barkImageInvalid");
+    return "";
+  }
+
+  // A box was changed (the change event comes when a choice is made or the box loses focus, not at every key).
+  // The box shows what the server will keep (a number cut to its range, a line with its spaces folded); a value
+  // that the server would refuse goes back to what was kept, and for the two boxes with a strict format the
+  // person is told what the format is.  A switch has nothing to cut and nothing to refuse.
+  function handleBarkOptionChange(box) {
+    const option = barkOptionOfBox(box && box.id ? String(box.id) : "");
+    if (!option || option.flag) return;
+    const value = option.read(String(box.value || ""));
+    if (value === undefined) {
+      showBarkOption(option, keptBarkOptions()[option.key]);
+      const words = barkRefusedHint(option);
+      if (words) setSettingsHint(words, true);
+      return;
+    }
+    if (box.value !== String(value)) box.value = String(value);
+  }
+
   function populateSettingsForm(settings) {
     isPopulatingSettingsForm = true;
     try {
@@ -324,6 +439,14 @@
       setValue("notifyBarkIcon", s.barkIcon);
       setValue("notifyBarkAction", s.barkAction);
       setValue("notifyBarkUrlTemplate", s.barkUrlTemplate);
+      const helpers = getHelpers();
+      if (helpers && typeof helpers.readBarkOptions === "function") {
+        const options = helpers.readBarkOptions(s, "key");
+        for (const option of barkOptionTable()) {
+          showBarkOption(option, options[option.key]);
+        }
+      }
+      syncBarkVolumeVisibility();
       syncBarkFieldsVisibility();
       syncChannelsMuted();
     } finally {
@@ -341,7 +464,7 @@
       return el ? String(el.value || "") : "";
     };
 
-    return {
+    const updates = {
       enabled: getChecked("notifyEnabled"),
       macosNativeEnabled: getChecked("notifyMacOSNativeEnabled"),
 
@@ -357,6 +480,7 @@
         getValue("notifyBarkUrlTemplate").trim() ||
         "{base_url}/?task_id={task_id}",
     };
+    return Object.assign(updates, collectBarkOptions());
   }
 
   function markSettingsDirty() {
@@ -1049,14 +1173,19 @@
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify({
-          bark_url: updates.barkUrl || "https://api.day.app/push",
-          bark_device_key: updates.barkDeviceKey || "",
-          bark_icon: updates.barkIcon || "",
-          bark_action: updates.barkAction || "none",
-          bark_url_template:
-            updates.barkUrlTemplate || "{base_url}/?task_id={task_id}",
-        }),
+        body: JSON.stringify(
+          Object.assign(
+            {
+              bark_url: updates.barkUrl || "https://api.day.app/push",
+              bark_device_key: updates.barkDeviceKey || "",
+              bark_icon: updates.barkIcon || "",
+              bark_action: updates.barkAction || "none",
+              bark_url_template:
+                updates.barkUrlTemplate || "{base_url}/?task_id={task_id}",
+            },
+            barkOptionsForTest(updates),
+          ),
+        ),
         cache: "no-store",
       });
 
@@ -1225,10 +1354,16 @@
           if (!id || !id.startsWith("notify")) return;
           if (id === "notifyBarkEnabled") syncBarkFieldsVisibility();
           if (id === "notifyEnabled") syncChannelsMuted();
+          if (id === "notifyBarkLevel") syncBarkVolumeVisibility();
           markSettingsDirty();
         };
         settingsPanel.addEventListener("input", maybeMarkDirty);
-        settingsPanel.addEventListener("change", maybeMarkDirty);
+        // A choice made or a box left: the options are put right first (a number cut to its range, a refused
+        // text put back), then the change is saved, so the save never sees the half-way value.
+        settingsPanel.addEventListener("change", (e) => {
+          handleBarkOptionChange(e && e.target);
+          maybeMarkDirty(e);
+        });
       }
       if (typeof document.addEventListener === "function") {
         document.addEventListener("keydown", onSettingsKeydown);

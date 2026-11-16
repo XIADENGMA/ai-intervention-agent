@@ -9,6 +9,138 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Added
+
+- **Bark pushes can carry the options the Bark app offers (R1095).** The Bark channel sent a title, a body, the
+  device key, an icon when one was set and a click action. The level, the sound, the group and the history were the
+  app's own defaults, and the notification showed the first 100 characters of the prompt. Ten new keys in
+  `[notification]` change that: `bark_level` (`default`, `active`, `timeSensitive`, `passive`, `critical`),
+  `bark_volume` (0 to 10, used only with `critical`), `bark_sound`, `bark_call` (ring for 30 seconds instead of once),
+  `bark_group`, `bark_is_archive` (`default`, `always`, `never`), `bark_ttl` (seconds, one year at most),
+  `bark_subtitle`, `bark_image` and `bark_markdown` (the whole prompt, which Bark renders, in place of the summary).
+  Every key has a default that sends nothing, so a push stays byte for byte what it was until a key is set.
+  `POST /api/update-notification-config` takes the keys in both spellings (`barkLevel` and `bark_level`) and
+  `POST /api/test-bark` sends its test push with the options the request holds. The values go out the way the app
+  reads them, which its source decides and its documentation does not: the app reads `level`, `volume`, `call` and
+  `isArchive` as strings and ignores a JSON number for `volume` and a JSON boolean for `isArchive`, so `volume` is
+  sent as `"7"`, `call` as `"1"` and `isArchive` as `"1"` or `"0"`. A `ttl` of 0 or less makes the app keep the push
+  out of its history altogether, so 0 means that the parameter is left out. `volume` is sent only when the level that
+  results is `critical`, after the event has had its say: an event can still set its own `group`, `level`, `sound`
+  and `isArchive`, as before. APNs loses a push of more than 4096 bytes whole, and bark-server does not check the
+  size, so `bark_markdown` is cut to what is left of a budget of 3500 bytes, counted the way bark-server writes the
+  push: its JSON encoder (Go) writes `<`, `>` and `&` as six-byte escapes, and `group` is in the payload twice (the
+  thread id and the field). A prompt with many `->`, `&&` or `List<str>` costs far more than its length. A prompt that
+  does not fit is cut between two characters and ends with `…`, and when not even the summary fits in what is left (a
+  long image address with a subtitle and a group made of `<`), no markdown is sent, because it would show less than
+  the notification shows without it. A model of bark-server's push that the tests keep, run over eleven hostile
+  prompts (plain words, HTML characters, arrows, generics, Chinese, emoji, newlines, quotes, line separators,
+  paragraph separators, control characters) with the longest value of every other key, gives 3584 bytes at most, and
+  the markdown is sent in all 22 cases. The MCP process hands over up to 4000 characters of the prompt only while
+  `bark_markdown` is on: the event is written to the in-flight file, and a setting that is off does not leave 4000
+  characters there. A value that cannot be used is handled where it comes from: in `config.toml` it falls back to the
+  default, so that one typo does not void the section (R791); on the REST routes it is a 400 `invalid_value` that
+  names the field, like the other text settings (R828), and the OpenAPI schemas list the values (the guard of R1092
+  has four more enum rows for them). The two configuration pages have a table of the ten keys, and the new module
+  `bark_options.py` is in the API reference. The guards of R378 (a documented parameter is read by its route) and
+  R380 (a numeric setting has a validator) looked for the names as string literals in the source, which a route or a
+  validator that goes through the registry does not contain; they now take the registry's names when the route or
+  the validator refers to the registry, and the README test count is 19,700+. 654 tests in
+  `tests/test_bark_options_r1095.py` (what each key accepts and gives back; what the provider sends for each key and
+  what an event can still override; the size of the push against the model, with the budget measured a second time
+  by the tests and the point where the markdown stops being sent checked to the byte; the model, the section, the
+  file and the manager; both routes; the hand-over from the MCP process); 84 one-point mutants, all killed.
+- **A Bark push is taken off the phone when its task is over (R1096).** The push for a task asks for an answer. Once
+  the question was answered, timed out or cancelled, the push stayed on the lock screen and in the Bark history, and a
+  tap opened a page with nothing to answer. A new key, `bark_retract` in `[notification]` (off by default; the eleventh
+  key of the registry of R1095), makes the Bark channel delete it: a second push to the same server with the same `id`
+  and `delete = "1"` is a silent background push that removes the notification and its entry in the history (read in
+  `route_push.go` and `apns/apns.go` of bark-server). It needs Bark 1.5.2, bark-server 2.2.5 and "Background App
+  Refresh" for Bark on the phone; an older server shows the delete as an empty message, and the settings say so. While
+  the key is on, a push that belongs to a task (the event has a `task_id`; the push of the test button does not) carries
+  `id = "aiia-"` plus 32 hex digits of the SHA-256 of the task id. The two sides compute it alone, so no state travels
+  between the one who pushes and the one who retracts. The `id` is in the payload twice (the collapse id and an extra
+  field) and counts in the 3500-byte budget of R1095, so a prompt of `<` that fills the budget still leaves room for it.
+  A small ledger (`bark_retract.RetractionLedger`, pure state: 256 tasks with a push, 512 ended tasks for ten minutes)
+  records which server may have received each push, so that the delete goes once to every one of them, also when the
+  address or the key changed in the meantime, and to none when the push cannot have left (connection refused, no
+  connection in time, an address httpx refuses). A 5xx answer counts as "may have reached", because a gateway that
+  times out in front of bark-server usually did pass the push on; a 4xx does not. Four orders of events are handled: a
+  task that ends before its push starts (a retry timer or a queued event no longer sends it), during its push (the
+  thread that sent it sends the delete when the push returns, so the server never gets the delete first), with sends
+  that overlap (counted, not flagged) and with a push that failed. The delete is exactly `device_key`, `id` and
+  `delete`, takes the timeout of `bark_timeout` and never raises. The MCP server retracts where a task ends: the first
+  statement of the `finally` of `wait_for_task_completion` (answered, timed out, cancelled, failed), the cancel branch
+  of `interactive_feedback` for a cancel that comes before the wait (before any `await`, because anyio cancels every
+  `await` of a cancelled handler again), and when the process exits while a task waits (stdin closed, SIGTERM, Ctrl-C)
+  in `_close_inflight_tasks_sync`. The delete leaves from a daemon thread of its own. The notification pool would have
+  been simpler, but the interpreter waits for the workers of a pool when it exits, and a Bark server that does not
+  answer made a real stdio MCP process wait one whole `bark_timeout` to exit (5.2 s with a timeout of 5). The exit path
+  waits for the retractions that are running for 1.5 seconds in all: its first version gave every run of the exit path
+  a budget of its own (the hook of `cleanup_all`, then `atexit`) and took 3.2 s; the thread that was waited for once is
+  not waited for again, and the same run takes 1.7 s now. It is best effort and the two configuration pages and the
+  template say so: iOS may delay or drop a silent push, a process that is killed cannot send it, turning Bark off keeps
+  the pushes that are already on the phone, and the pushes of `POST /api/notify-new-tasks` (no task id) are not
+  retracted. `POST /api/update-notification-config` takes `bark_retract` and `barkRetract` and `POST /api/test-bark`
+  takes and ignores them. 246 tests in `tests/test_bark_retract_r1096.py` (the id; the ledger in each order, its
+  bounds and its lack of I/O; the provider with a recording session, which answers and errors count as "may have
+  reached", the delete and its timeout, the id in the byte budget; the thread of the retraction, its registration
+  and the wait that gives up; the manager; each way the wait of the MCP server can end, the cancel window, the exit
+  path and its one budget; a real loopback Bark server; the setting in the template and the documentation); 148
+  one-point mutants, all killed. Checked as well on a real stdio MCP server with a real Web UI process and a local
+  Bark server: a task answered, cancelled, and left waiting while stdin closed, while SIGTERM came and while SIGINT
+  came (the process then waits for its stdin, as it did before; the delete had left), and SIGKILL, which leaves the
+  push as documented; and a Bark server that never answers the delete.
+- **The settings page of the Web UI edits the options of a Bark push (R1097).** The eleven keys of R1095 and R1096
+  could be set in `config.toml` and through the REST routes only; a person who wanted the push to ring in silent mode
+  had to edit a file. The Bark section of the settings page has a fold named "Push options" now, above the test
+  button, closed until it is opened, inside the part of the page that is hidden while Bark is off. It has three groups,
+  each a `<fieldset>` with a legend: alert (level, volume, sound, call), content (subtitle, group, image, Markdown) and
+  history (archive, lifetime, retraction). Every box has a label and a hint that the box is described by, the number
+  boxes ask for a numeric keyboard, the text boxes switch off the browser's own help, and the volume box is shown only
+  while the level is critical, the one level at which Bark reads a volume. One function reads each value, whether it
+  comes from a box, from `/api/get-notification-config` or from the copy of the settings that the browser keeps, and it
+  does what `bark_options.py` does: the page holds what the server would keep, and it never sends what the server
+  would refuse. The second rule matters because the server answers `400 invalid_value` for the whole save when one
+  field cannot be read, so one wrong box would have kept every other setting from being saved. A box shows what the
+  server will keep at once: a number is cut to its range, a line has its white space folded and its control characters
+  dropped and is cut to 100 characters, and the white space is that of Python's `split()` (JavaScript's `\s` differs
+  at six code points: U+FEFF, U+001C to U+001F and U+0085). A sound name or an image address that Bark cannot use goes
+  back to the value that is stored, and a short warning names the format (a letter or a digit first, 64 characters
+  at most; `http://` or `https://`, no spaces, 2048 characters at most). An old server that has none of the keys, a
+  server answer or a browser copy with values that cannot be read, and a value that is not a value at all all give
+  valid settings. The test button sends the options as the boxes hold them, except the retraction, which belongs to no
+  push, and the reset button gives every default back. The configuration pages say where the options are. 170 tests in
+  `tests/test_bark_options_page_r1097.py`: each of the eleven readers of the page run in Node against 113 values
+  (control characters, the white space that Python and JavaScript see differently, the edge of every limit, things
+  that are not text or numbers) and compared with `bark_options.py`, the white space compared for every code point of
+  the basic plane, the table of options, the constants, loading, saving, the test push, typing in each box, the
+  volume row and the reset run through the real `settings-manager.js`, and the markup, the style, the three locales
+  and the documentation read as the browser would; 153 one-point mutants, all killed. Checked as well in a real
+  browser at a desktop width and a phone width, with a local Bark server that received the test push.
+- **The settings panel of the VS Code extension edits the options of a Bark push (R1098).** R1097 gave the Web UI a
+  fold for the eleven keys of R1095 and R1096, and the panel in the editor still had the five old Bark boxes. The Bark
+  section of the panel has the same fold now, named "Push options": it sits above the test button, is closed until it
+  is opened, and is hidden together with the other Bark fields while Bark is off. It has the same three groups
+  (alert, content and history, each a `<fieldset>` with a legend), the same boxes, and the same labels, hints and
+  warnings in all three languages as the page, word for word. The boxes ask for a numeric keyboard or switch off the
+  browser's help where that fits, and the volume box is shown only at the critical level. The readers and the table
+  of options are in `webview-helpers.js`, once: `webview-notify-core.js` reads what the server sent through them, and
+  `webview-settings-ui.js` puts it in the boxes. They follow `bark_options.py`, as the page does, so the panel keeps
+  what the server would keep and never sends what the server would refuse; the server answers `400 invalid_value`
+  for a whole save when one field cannot be read, and the panel saves by itself half a second after a change, so one
+  wrong box would have stopped every other setting from being saved. A number is cut to its range and a line is
+  folded when the box is left or a choice is made, a sound name or an image address that Bark cannot use goes back to
+  the value that is stored with a short warning that names the format, and while a refused text is still in its box
+  the save sends the stored value in its place. The test button sends the options as the boxes hold them, except the
+  retraction. The two configuration pages and both READMEs of the extension say where the options are. 193 tests in
+  `tests/test_bark_options_panel_r1098.py`:
+  the readers of the panel run in Node against the 113 values of R1097 and compared with `bark_options.py` and with
+  the readers of the page, and the table, the constants, loading, saving, the test push, a change in each box, the
+  volume row, the markup, the style, the three locales and the documents read as the webview would; 190 one-point
+  mutants, all killed. Checked as well in a real browser with a stand-in for the webview (the real markup, style and
+  scripts), against a real Web UI process and a local Bark server that received the test push, in a dark and a light
+  theme and in English and Chinese.
+
 ### Fixed
 
 - A countdown that ends while nobody is at the page no longer sends the AI's own recommendation
@@ -2702,6 +2834,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   the browser and the reset, the behaviour of the server, that every spelling of the two defaults in code, locales,
   `config.toml.default` and the documentation is the same text, and the documentation (31 tests; 54 one-point mutants,
   all killed).
+- **A guard of the build info passed only where Python was told not to write bytecode (R1094).** One test of R1081
+  commits a copy of `process_meta.py` in a temporary repository and then loads the copy; loading wrote `__pycache__/`
+  beside it, so `git status` listed an untracked directory and `git_dirty` was `yes` where the test wants `no`. It
+  passed on a machine that sets `PYTHONDONTWRITEBYTECODE` and failed on one that does not (a CI runner), on every
+  Python version. The loader of the guard now keeps Python from writing bytecode while it loads the copy, and a new
+  test requires that loading a committed copy leaves no `.pyc` and no change in its repository. The product code is
+  unchanged: in a real checkout `__pycache__/` is in `.gitignore` (28 tests; the two that fail on the old loader are
+  the clean-tree test and the new one; 1 one-point mutant, killed).
 
 ### Security
 

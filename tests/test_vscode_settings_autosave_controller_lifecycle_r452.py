@@ -11,6 +11,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SETTINGS_UI_JS = REPO_ROOT / "packages" / "vscode" / "webview-settings-ui.js"
+HELPERS_JS = REPO_ROOT / "packages" / "vscode" / "webview-helpers.js"
 
 
 def _node_available() -> bool:
@@ -32,13 +33,23 @@ def _run_node(script: str) -> str:
     return proc.stdout
 
 
-def _settings_harness(case_js: str) -> str:
+def _settings_harness(
+    case_js: str, *, helpers: bool = False, extra_ids: tuple[str, ...] = ()
+) -> str:
+    """The script of the panel (``webview-settings-ui.js``) in a ``vm`` context with a small fake DOM.
+
+    ``helpers`` loads ``webview-helpers.js`` into the context first, as the page does before the panel
+    opens (it holds the readers of the Bark options); ``extra_ids`` are element ids to create besides
+    the ones every case needs.
+    """
     source = SETTINGS_UI_JS.read_text(encoding="utf-8")
+    helpers_source = HELPERS_JS.read_text(encoding="utf-8") if helpers else ""
     case_source = "(async () => {\n" + textwrap.indent(case_js, "  ") + "\n})()"
     return textwrap.dedent(
         f"""
         const vm = require("vm");
         const source = {json.dumps(source)};
+        const helpersSource = {json.dumps(helpers_source)};
         const saveRequests = [];
         const timers = [];
         const intervals = [];
@@ -154,6 +165,7 @@ def _settings_harness(case_js: str) -> str:
           "notifyBarkIcon",
           "notifyBarkAction",
           "notifyBarkUrlTemplate",
+          ...{json.dumps(list(extra_ids))},
         ]) {{
           element(id);
         }}
@@ -271,6 +283,9 @@ def _settings_harness(case_js: str) -> str:
         }}
         context.__runNextTimer = runNextTimer;
 
+        if (helpersSource) {{
+          vm.runInNewContext(helpersSource, context, {{ filename: "webview-helpers.js" }});
+        }}
         vm.runInNewContext(source, context, {{ filename: "webview-settings-ui.js" }});
 
         (async () => {{

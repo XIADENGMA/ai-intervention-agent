@@ -16,8 +16,15 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, ClassVar, cast
 
-from pydantic import BaseModel, ConfigDict, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 
+from ai_intervention_agent import bark_options
 from ai_intervention_agent.exceptions import NotificationError
 
 try:
@@ -185,6 +192,19 @@ class NotificationConfig(BaseModel):
 
     bark_url_template: str = "{base_url}/?task_id={task_id}"
 
+    # R1095：Bark 的可选参数。取值范围、默认值和规范化都在 bark_options 里，这里只声明字段。
+    bark_level: str = bark_options.BARK_LEVEL_DEFAULT
+    bark_volume: int = bark_options.BARK_VOLUME_DEFAULT
+    bark_sound: str = ""
+    bark_call: bool = False
+    bark_group: str = ""
+    bark_is_archive: str = bark_options.BARK_IS_ARCHIVE_DEFAULT
+    bark_ttl: int = 0
+    bark_subtitle: str = ""
+    bark_image: str = ""
+    bark_markdown: bool = False
+    bark_retract: bool = False
+
     system_enabled: bool = False
     macos_native_enabled: bool = True
 
@@ -229,6 +249,13 @@ class NotificationConfig(BaseModel):
         """首尾空白去掉（R823）：从聊天/笔记里复制来的地址和密钥常带一个空格或换行，
         设置页、配置文件和 ``update_config_without_save`` 都是原样交给这里的。"""
         return v.strip() if isinstance(v, str) else v
+
+    @field_validator(*bark_options.BARK_OPTION_NORMALIZERS, mode="before")
+    @classmethod
+    def normalize_bark_option(cls, v: Any, info: ValidationInfo) -> Any:
+        """每个 Bark 可选参数按 ``bark_options`` 里它自己的规范化函数处理（从不抛异常，写坏的值回到默认）。"""
+        assert info.field_name is not None
+        return bark_options.BARK_OPTION_NORMALIZERS[info.field_name](v)
 
     @field_validator("bark_action")
     @classmethod
@@ -295,6 +322,10 @@ class NotificationConfig(BaseModel):
             bark_url_template=cfg.get(
                 "bark_url_template", "{base_url}/?task_id={task_id}"
             ),
+            **{
+                key: cfg.get(key, default)
+                for key, default in bark_options.BARK_OPTION_DEFAULTS.items()
+            },
             system_enabled=cfg.get("system_enabled", False),
             macos_native_enabled=cfg.get("macos_native_enabled", True),
         )
@@ -1388,6 +1419,46 @@ class NotificationManager:
 
             return False
 
+    def retract_task(self, task_id: str, timeout: float | None = None) -> None:
+        """任务结束了（答了、超时、取消、退出）：把它的 Bark 推送从手机上撤下来（R1096）。
+
+        ``timeout`` 为 ``None``（平时）时交给 Bark 渠道自己的守护线程，立刻返回，调用方（MCP 的
+        事件循环）不会被 Bark 服务器拖住，进程退出也不会等它；给了秒数时在当前线程里做，每个请求
+        最多等这么久，用于进程退出——线程池那时已经不收新任务了。Bark 渠道没开、这个任务没有
+        推送要撤时什么也不做。从不抛异常。
+        """
+        try:
+            with self._providers_lock:
+                provider = self._providers.get(NotificationType.BARK)
+            if timeout is not None:
+                retract = getattr(provider, "retract", None)
+                if retract is not None:
+                    retract(task_id, timeout)
+                return
+            retract_later = getattr(provider, "retract_in_background", None)
+            if retract_later is None or getattr(self, "_shutdown_called", False):
+                return
+            retract_later(task_id)
+        except RuntimeError as exc:
+            logger.debug(f"[R1096] 线程起不来或解释器正在退出，不撤回 Bark 推送: {exc}")
+        except Exception as exc:
+            logger.warning(f"撤回任务 {task_id} 的 Bark 推送出错（已忽略）: {exc}")
+
+    def wait_for_retractions(self, timeout: float) -> bool:
+        """等 Bark 渠道后台撤回做完，最多 ``timeout`` 秒；返回是否一个也没剩（R1096）。
+
+        进程退出时用：撤回线程是守护线程，不等就可能还没把删除发出去进程就没了。没有 Bark 渠道
+        就没有什么可等，返回 ``True``。从不抛异常。
+        """
+        try:
+            with self._providers_lock:
+                provider = self._providers.get(NotificationType.BARK)
+            wait = getattr(provider, "wait_for_retractions", None)
+            return True if wait is None else bool(wait(timeout))
+        except Exception as exc:
+            logger.warning(f"等待 Bark 推送撤回出错（已忽略）: {exc}")
+            return False
+
     def _handle_fallback(self, event: NotificationEvent):
         """所有渠道失败时触发 notification_fallback 回调"""
         logger.info(f"执行降级处理: {event.id}")
@@ -1545,6 +1616,8 @@ class NotificationManager:
                 self.config.bark_url_template = cfg.get(
                     "bark_url_template", "{base_url}/?task_id={task_id}"
                 )
+                for key, default in bark_options.BARK_OPTION_DEFAULTS.items():
+                    setattr(self.config, key, cfg.get(key, default))
                 self.config.retry_count = cfg.get("retry_count", 3)
                 self.config.retry_delay = cfg.get("retry_delay", 2)
                 self.config.bark_timeout = cfg.get("bark_timeout", 10)
@@ -1671,6 +1744,10 @@ class NotificationManager:
                 "bark_action": self.config.bark_action,
                 "bark_timeout": int(self.config.bark_timeout),
                 "bark_url_template": self.config.bark_url_template,
+                **{
+                    key: getattr(self.config, key)
+                    for key in bark_options.BARK_OPTION_DEFAULTS
+                },
             }
 
             config_mgr.update_section("notification", notification_config)

@@ -1431,6 +1431,88 @@ h1 {
   margin-top: 1rem;
 }
 
+/* R1097: the options of a Bark push (alert level, sound, group, history ...) are folded away.  Most
+   people never change them, and eleven more fields would push the test button far down the page.
+   The fold is a real <details>: the keyboard, the screen reader and "find in page" already know it.
+   The arrow is drawn here (the browsers' own marker differs, and Safari and Firefox hide it with
+   two different rules); it turns with the same 0.2 s ease as the rest of the page, and the global
+   reduced-motion rule shortens that to nothing. */
+.bark-options {
+  margin: 0 0 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.bark-options-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  color: #f5f5f7;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bark-options-summary::-webkit-details-marker {
+  display: none;
+}
+
+.bark-options-summary::before {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s ease;
+}
+
+.bark-options[open] > .bark-options-summary::before {
+  transform: rotate(45deg);
+}
+
+.bark-options-body {
+  padding: 0 1rem 0.25rem;
+}
+
+/* A <fieldset> names the controls that belong together for a screen reader; the browser's own box
+   (a border, an inset legend, a minimum width of its content) is taken off so that it looks like a
+   caption above its rows. */
+.bark-option-group {
+  min-width: 0;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.bark-option-legend {
+  padding: 0;
+  margin: 0 0 0.25rem;
+  color: rgba(245, 245, 247, 0.6);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* On a phone the fold is nested three boxes deep and a note under a field, indented as far as the
+   words of a check box, was left a column of about 14 rem: the hint of a field with a box of its
+   own starts under the field instead. */
+@media (max-width: 480px) {
+  .bark-options .setting-label.has-input + .setting-description {
+    margin-left: 0.25rem;
+  }
+}
+
 /* A text field with an icon button beside it (the config file path's "open in
    IDE", the Device Key's eye).  The field's own top margin moves to the row, or the
    stretched button would start above the field.  The global .btn comes later in this
@@ -3847,6 +3929,12 @@ code,
   .bark-fields {
     margin-top: 0.75rem;
   }
+  .bark-options-summary {
+    padding: 0.5rem 0.75rem;
+  }
+  .bark-options-body {
+    padding: 0 0.75rem 0.25rem;
+  }
 
   .setting-label {
     gap: 0.75rem;
@@ -5187,6 +5275,19 @@ code,
 
 [data-theme="light"] .setting-subgroup {
   background: #f8f8f5 !important;
+}
+
+[data-theme="light"] .bark-options {
+  border-color: rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+[data-theme="light"] .bark-options-summary {
+  color: #141413;
+}
+
+[data-theme="light"] .bark-option-legend {
+  color: rgba(20, 20, 19, 0.65);
 }
 
 [data-theme="light"] .settings-header {

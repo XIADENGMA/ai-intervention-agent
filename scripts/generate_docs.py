@@ -33,6 +33,8 @@ PKG_ROOT = PROJECT_ROOT / "src" / "ai_intervention_agent"
 
 
 MODULES_TO_DOCUMENT = [
+    "bark_options.py",
+    "bark_retract.py",
     "config_manager.py",
     "config_utils.py",
     "dir_settings.py",
@@ -295,6 +297,8 @@ QUICK_NAV_CORE = (
     "web_ui_validators",
 )
 QUICK_NAV_UTILITY = (
+    "bark_options",
+    "bark_retract",
     "config_utils",
     "dir_settings",
     "i18n",
@@ -408,6 +412,8 @@ def generate_index(
                 "",
                 "### Utility modules",
                 "",
+                "- **bark_options**: Options of a Bark push (R1095) — the value ranges and normalisers of the level, volume, sound, call, group, archive, ttl, subtitle, image and markdown settings, and the one place that writes them into the request body, within the 4096-byte push limit; standard library only, so the Web UI routes import it without loading the notification stack",
+                "- **bark_retract**: The ledger behind taking a Bark push off the phone when its task ends (R1096) — which task pushed to which server, whether the task is over, and which deletions are owed; state only, no requests, standard library only",
                 "- **config_utils**: Configuration utility helpers",
                 "- **dir_settings**: Shared handling of directory-list settings (`skill_dirs`, `local_image_dirs`) — the `auto` token, normalisation and `~` expansion",
                 "- **feedback_types**: Lightweight feedback result typing used by Web UI routes without importing Pydantic-heavy configuration modules",
@@ -464,6 +470,8 @@ def generate_index(
                 "",
                 "### 工具模块",
                 "",
+                "- **bark_options**: Bark 推送的可选参数（R1095）—— 级别、音量、铃声、响铃、分组、存档、保留时间、副标题、图片、Markdown 这些设置的取值范围与规范化函数，以及把它们写进请求体的唯一入口（含 4096 字节推送上限内的截断）；只依赖标准库，Web UI 路由导入它时不会加载通知栈",
+                "- **bark_retract**: 任务结束时把 Bark 推送从手机上撤下来所依赖的账本（R1096）—— 哪个任务向哪个服务器发过推送、任务是否已经结束、还欠哪几条删除；只管状态，不发请求，只依赖标准库",
                 "- **config_utils**: 配置工具函数",
                 "- **dir_settings**: 目录列表类配置（`skill_dirs`、`local_image_dirs`）的共用处理 —— `auto` 令牌、规范化与 `~` 展开",
                 "- **feedback_types**: Web UI 路由使用的轻量反馈结果类型，避免为了类型导入 Pydantic 较重的配置模块",

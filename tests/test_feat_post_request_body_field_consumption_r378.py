@@ -51,6 +51,16 @@ R1071 修订 (两个漏洞)
   只读字段名以 ``image_`` 开头的文件: 文档教人用的字段名, 服务端根本不读 (请求照样 200)。
   ``type: file`` 的参数现在按上传读取的规则查 (``_file_field_violations``): 名字要以
   ``IMAGE_FIELD_PREFIX`` 开头, 处理函数要调用 ``extract_uploaded_images``。
+
+R1095 修订 (登记表读取)
+-----------------------
+
+- Bark 的可选参数有十个以上，两个处理函数都是按 ``bark_options`` 里的登记表逐个读的：
+  参数名是登记表的键（``test_bark_notification``）或它的驼峰写法（``update_notification_config``），
+  不会作为字符串字面量出现在函数体里。逐个写进 ``PARAM_NAME_WHITELIST`` 要二十来行，
+  而且登记表加一个键就要再改一次。现在函数体里**引用了登记表**（``BARK_OPTION_NORMALIZERS`` 或
+  ``BARK_OPTION_DEFAULTS``）时，登记表的键和它们的驼峰写法算被读了
+  （``_names_read_from_the_registry``）；不再引用登记表的处理函数，文档里的这些参数照样查出来。
 """
 
 from __future__ import annotations
@@ -60,6 +70,7 @@ from pathlib import Path
 
 import yaml
 
+from ai_intervention_agent import bark_options
 from ai_intervention_agent.web_ui_routes._upload_helpers import is_image_field
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -184,13 +195,29 @@ def _file_field_violations(
     return violations
 
 
+REGISTRY_NAMES = frozenset({"BARK_OPTION_NORMALIZERS", "BARK_OPTION_DEFAULTS"})
+"""R1095：``bark_options`` 里按键登记 Bark 可选参数的两张表。"""
+
+
+def _names_read_from_the_registry(fn: ast.FunctionDef) -> set[str]:
+    """函数体引用了 Bark 参数的登记表时，登记表的键和它们的驼峰写法。
+
+    这些名字是按表逐个读的，不会作为字符串字面量出现在函数体里；没引用登记表就一个也不算。
+    """
+    used = {node.attr for node in ast.walk(fn) if isinstance(node, ast.Attribute)}
+    if not used & REGISTRY_NAMES:
+        return set()
+    keys = set(bark_options.BARK_OPTION_DEFAULTS)
+    return keys | {bark_options.camel_case_name(key) for key in keys}
+
+
 def _extract_consumed_strings(fn: ast.FunctionDef) -> set[str]:
-    """提取函数体内所有 string literal (用作 dict key / kwarg)。"""
+    """提取函数体内所有 string literal (用作 dict key / kwarg)，加上按登记表读取的参数名。"""
     consumed: set[str] = set()
     for node in ast.walk(fn):
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
             consumed.add(node.value)
-    return consumed
+    return consumed | _names_read_from_the_registry(fn)
 
 
 class TestLayer1Anchor:

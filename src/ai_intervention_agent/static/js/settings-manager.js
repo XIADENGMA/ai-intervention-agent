@@ -23,6 +23,151 @@ function _suppressConfigChangedEchoIfAvailable(ms) {
   }
 }
 
+// R1097: the options of a Bark push (alert level, sound, group, history ...).  Every value is read
+// by one of these functions, whether it comes from a box, from the server or from the copy kept in
+// the browser, and the rules are those of bark_options.py: a box shows what the server keeps, and
+// what the server would refuse never leaves the page (a refused value is a 400 for the whole save,
+// so one wrong box would stop every other setting from being saved).  A reader returns ``undefined``
+// for a value the server would refuse and the value the server keeps for any other.
+const BARK_LEVELS = ["default", "active", "timeSensitive", "passive", "critical"];
+const BARK_ARCHIVE_MODES = ["default", "always", "never"];
+const BARK_VOLUME_MIN = 0;
+const BARK_VOLUME_MAX = 10;
+const BARK_VOLUME_DEFAULT = 5;
+const BARK_TTL_MAX = 31536000;
+const BARK_LINE_MAX = 100;
+const BARK_IMAGE_MAX = 2048;
+const BARK_SOUND_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+const BARK_NUMBER_PATTERN = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
+const BARK_TRUE_WORDS = ["1", "true", "yes", "y", "on"];
+const BARK_FALSE_WORDS = ["0", "false", "no", "n", "off"];
+
+// The white space that Python's split() and strip() know, which bark_options.py uses.  JavaScript's
+// own \s has U+FEFF besides and lacks U+001C to U+001F and U+0085, so a line pasted with one of them
+// would be cut in a different place on the page and on the server.
+const BARK_SPACE =
+  "\\t-\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
+const BARK_SPACE_RUN = new RegExp(`[${BARK_SPACE}]+`, "u");
+const BARK_SPACE_EDGES = new RegExp(`^[${BARK_SPACE}]+|[${BARK_SPACE}]+$`, "gu");
+const BARK_SPACE_END = new RegExp(`[${BARK_SPACE}]+$`, "u");
+const BARK_IMAGE_PATTERN = new RegExp(`^https?://[^${BARK_SPACE}]+$`, "iu");
+
+function _barkText(value) {
+  if (typeof value === "string") return value;
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return "";
+}
+
+function _barkStrip(text) {
+  return text.replace(BARK_SPACE_EDGES, "");
+}
+
+function _barkNumber(value) {
+  const text = _barkStrip(_barkText(value));
+  if (!BARK_NUMBER_PATTERN.test(text)) return null;
+  const number = Number(text);
+  return Number.isFinite(number) ? number : null;
+}
+
+function _barkChoice(choices) {
+  return (value) => {
+    const folded = _barkStrip(_barkText(value)).toLowerCase();
+    if (folded === "") return choices[0];
+    return choices.find((choice) => choice.toLowerCase() === folded);
+  };
+}
+
+// ``true`` and ``1`` mean "always", ``false`` and ``0`` mean "never" (what a hand-written file may say).
+function _barkArchive(value) {
+  if (typeof value === "boolean") return value ? "always" : "never";
+  const folded = _barkStrip(_barkText(value)).toLowerCase();
+  if (folded === "") return BARK_ARCHIVE_MODES[0];
+  if (BARK_ARCHIVE_MODES.includes(folded)) return folded;
+  if (BARK_TRUE_WORDS.includes(folded)) return "always";
+  if (BARK_FALSE_WORDS.includes(folded)) return "never";
+  return undefined;
+}
+
+function _barkFlag(value) {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") return value !== 0 && !Number.isNaN(value);
+  return BARK_TRUE_WORDS.includes(_barkStrip(_barkText(value)).toLowerCase());
+}
+
+function _barkVolume(value) {
+  const number = _barkNumber(value);
+  if (number === null) return BARK_VOLUME_DEFAULT;
+  return Math.max(BARK_VOLUME_MIN, Math.min(BARK_VOLUME_MAX, Math.trunc(number)));
+}
+
+function _barkTtl(value) {
+  const number = _barkNumber(value);
+  if (number === null || number <= 0) return 0;
+  return Math.min(BARK_TTL_MAX, Math.trunc(number));
+}
+
+// One line: runs of white space become one space, control characters go, the length is cut.
+function _barkLine(value) {
+  const folded = _barkText(value).split(BARK_SPACE_RUN).filter(Boolean).join(" ");
+  const clean = Array.from(folded)
+    .filter((character) => !/\p{Cc}/u.test(character))
+    .join("");
+  return Array.from(clean)
+    .slice(0, BARK_LINE_MAX)
+    .join("")
+    .replace(BARK_SPACE_END, "");
+}
+
+function _barkSound(value) {
+  const text = _barkStrip(_barkText(value));
+  if (text === "") return "";
+  return BARK_SOUND_PATTERN.test(text) ? text : undefined;
+}
+
+function _barkImage(value) {
+  const text = _barkStrip(_barkText(value));
+  if (text === "") return "";
+  const fits = Array.from(text).length <= BARK_IMAGE_MAX;
+  return fits && BARK_IMAGE_PATTERN.test(text) ? text : undefined;
+}
+
+// ``key``: the name the page keeps the value under, and sends to /api/update-notification-config.
+// ``server``: the name in the configuration file, in /api/get-notification-config and in
+// /api/test-bark.  ``id``: the box.  ``flag``: the box is a check box.  ``sendOnTest``: whether the
+// test push carries the value.  ``invalid``: the words for a value that was refused.
+function _barkOption(key, server, id, read, extra = {}) {
+  return { key, server, id, read, flag: false, sendOnTest: true, ...extra };
+}
+
+const BARK_OPTIONS = [
+  _barkOption("barkLevel", "bark_level", "bark-level", _barkChoice(BARK_LEVELS)),
+  _barkOption("barkVolume", "bark_volume", "bark-volume", _barkVolume),
+  _barkOption("barkSound", "bark_sound", "bark-sound", _barkSound, {
+    invalid: () => t("status.barkSoundInvalid"),
+  }),
+  _barkOption("barkCall", "bark_call", "bark-call", _barkFlag, { flag: true }),
+  _barkOption("barkGroup", "bark_group", "bark-group", _barkLine),
+  _barkOption("barkIsArchive", "bark_is_archive", "bark-is-archive", _barkArchive),
+  _barkOption("barkTtl", "bark_ttl", "bark-ttl", _barkTtl),
+  _barkOption("barkSubtitle", "bark_subtitle", "bark-subtitle", _barkLine),
+  _barkOption("barkImage", "bark_image", "bark-image", _barkImage, {
+    invalid: () => t("status.barkImageInvalid"),
+  }),
+  _barkOption("barkMarkdown", "bark_markdown", "bark-markdown", _barkFlag, {
+    flag: true,
+  }),
+  // Not a parameter of the push: it decides whether the push of a task is taken back when the task
+  // ends.  The test push belongs to no task, so it does not carry it.
+  _barkOption("barkRetract", "bark_retract", "bark-retract", _barkFlag, {
+    flag: true,
+    sendOnTest: false,
+  }),
+];
+
+const BARK_OPTION_BY_ID = new Map(
+  BARK_OPTIONS.map((option) => [option.id, option]),
+);
+
 class SettingsManager {
   constructor() {
     this.storageKey = "ai-intervention-agent-settings";
@@ -41,6 +186,17 @@ class SettingsManager {
       barkIcon: "",
       barkAction: "none",
       barkUrlTemplate: "{base_url}/?task_id={task_id}",
+      barkLevel: "default",
+      barkVolume: BARK_VOLUME_DEFAULT,
+      barkSound: "",
+      barkCall: false,
+      barkGroup: "",
+      barkIsArchive: "default",
+      barkTtl: 0,
+      barkSubtitle: "",
+      barkImage: "",
+      barkMarkdown: false,
+      barkRetract: false,
     };
     this.initialized = false;
     this._initPromise = null;
@@ -80,6 +236,69 @@ class SettingsManager {
       (typeof value === "string" ? value.trim() : "") ||
       this.defaultSettings.barkUrlTemplate
     );
+  }
+
+  // R1097: the options of a Bark push, read by the rules at the top of this file.  ``name`` says
+  // which spelling ``source`` uses: ``server`` (the configuration file, ``bark_level``) or ``key``
+  // (the page, ``barkLevel``).  A value that is missing or cannot be used is the default.
+  _barkOptionsFrom(source, name) {
+    const options = {};
+    for (const option of BARK_OPTIONS) {
+      const value = option.read(source ? source[option[name]] : undefined);
+      options[option.key] =
+        value === undefined ? this.defaultSettings[option.key] : value;
+    }
+    return options;
+  }
+
+  // What the test push carries: the boxes as they stand, under the names of /api/test-bark.
+  _barkOptionsForTest() {
+    const kept = this._barkOptionsFrom(this.settings, "key");
+    const body = {};
+    for (const option of BARK_OPTIONS) {
+      if (option.sendOnTest) {
+        body[option.server] = kept[option.key];
+      }
+    }
+    return body;
+  }
+
+  _showBarkOption(option) {
+    const kept = this.settings ? this.settings[option.key] : undefined;
+    if (option.flag) {
+      this._setElementPropertyById(option.id, "checked", Boolean(kept));
+    } else {
+      this._setElementPropertyById(option.id, "value", String(kept ?? ""));
+    }
+  }
+
+  // The volume applies to the Critical level only, so its box is shown only then.
+  _syncBarkVolumeVisibility(level) {
+    const item = document.getElementById("bark-volume-item");
+    if (item) {
+      item.hidden = level !== "critical";
+    }
+  }
+
+  // A box was changed.  The box shows what the server will keep (a number cut to its range, a line
+  // with its spaces folded); a value that the server would refuse goes back to what was kept, and
+  // for the two boxes with a strict format the person is told what the format is.
+  _handleBarkOptionChange(option, input) {
+    const value = option.read(option.flag ? input.checked : input.value);
+    if (value === undefined) {
+      this._showBarkOption(option);
+      if (typeof option.invalid === "function") {
+        showStatus(option.invalid(), "warning");
+      }
+      return;
+    }
+    if (!option.flag && input.value !== String(value)) {
+      input.value = String(value);
+    }
+    this.updateSetting(option.key, value);
+    if (option.key === "barkLevel") {
+      this._syncBarkVolumeVisibility(value);
+    }
   }
 
   _setElementPropertyById(id, propertyName, value) {
@@ -192,6 +411,7 @@ class SettingsManager {
             barkUrlTemplate: this._barkUrlTemplateOrDefault(
               serverConfig.bark_url_template,
             ),
+            ...this._barkOptionsFrom(serverConfig, "server"),
           };
           console.debug("Loaded settings from server");
           return settings;
@@ -213,6 +433,7 @@ class SettingsManager {
         merged.barkUrlTemplate = this._barkUrlTemplateOrDefault(
           merged.barkUrlTemplate,
         );
+        Object.assign(merged, this._barkOptionsFrom(merged, "key"));
         return merged;
       }
     } catch (error) {
@@ -310,6 +531,7 @@ class SettingsManager {
           barkUrlTemplate: this._barkUrlTemplateOrDefault(
             settingsSnapshot.barkUrlTemplate,
           ),
+          ...this._barkOptionsFrom(settingsSnapshot, "key"),
         }),
       });
 
@@ -453,6 +675,10 @@ class SettingsManager {
     if (barkUrlTplEl) {
       barkUrlTplEl.value = this.settings.barkUrlTemplate || "";
     }
+    for (const option of BARK_OPTIONS) {
+      this._showBarkOption(option);
+    }
+    this._syncBarkVolumeVisibility(this.settings.barkLevel);
     this._syncBarkFieldsVisibility(Boolean(this.settings.barkEnabled));
   }
 
@@ -720,6 +946,8 @@ class SettingsManager {
         this.updateSetting("barkAction", e.target.value);
       } else if (e.target.id === "bark-url-template") {
         this.updateSetting("barkUrlTemplate", e.target.value);
+      } else if (BARK_OPTION_BY_ID.has(e.target.id)) {
+        this._handleBarkOptionChange(BARK_OPTION_BY_ID.get(e.target.id), e.target);
       }
     });
 
@@ -1367,6 +1595,7 @@ class SettingsManager {
           bark_url_template: this._barkUrlTemplateOrDefault(
             this.settings.barkUrlTemplate,
           ),
+          ...this._barkOptionsForTest(),
         }),
       });
 
@@ -1775,5 +2004,14 @@ if (typeof module !== "undefined" && module.exports) {
     settingsManager,
     _tl,
     _suppressConfigChangedEchoIfAvailable,
+    BARK_OPTIONS,
+    BARK_LEVELS,
+    BARK_ARCHIVE_MODES,
+    BARK_VOLUME_MIN,
+    BARK_VOLUME_MAX,
+    BARK_VOLUME_DEFAULT,
+    BARK_TTL_MAX,
+    BARK_LINE_MAX,
+    BARK_IMAGE_MAX,
   };
 }

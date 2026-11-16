@@ -6,6 +6,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict
 
 # 反馈载荷类型的定义只在 feedback_types（仅依赖标准库，Web UI 请求路径因此不必导入 pydantic）；
 # 这里重新导出，供沿用旧导入路径的代码继续使用，不能在本模块再定义一份。
+from ai_intervention_agent import bark_options
 from ai_intervention_agent.feedback_types import FeedbackImage as FeedbackImage
 from ai_intervention_agent.feedback_types import FeedbackResult as FeedbackResult
 from ai_intervention_agent.local_images import DEFAULT_IMAGE_DIRS, normalize_image_dirs
@@ -135,6 +136,27 @@ class NotificationSectionConfig(BaseModel):
     bark_timeout: Annotated[int, BeforeValidator(_clamp_int(1, 300, 10))] = 10
 
     bark_url_template: SafeStr = "{base_url}/?task_id={task_id}"
+
+    # R1095：这些规范化函数从不抛异常，一个写坏的值只会回到默认，不会让整段配置校验失败。
+    bark_level: Annotated[str, BeforeValidator(bark_options.normalize_bark_level)] = (
+        bark_options.BARK_LEVEL_DEFAULT
+    )
+    bark_volume: Annotated[int, BeforeValidator(bark_options.normalize_bark_volume)] = (
+        bark_options.BARK_VOLUME_DEFAULT
+    )
+    bark_sound: Annotated[str, BeforeValidator(bark_options.normalize_bark_sound)] = ""
+    bark_call: Annotated[bool, BeforeValidator(bark_options.as_flag)] = False
+    bark_group: Annotated[str, BeforeValidator(bark_options.normalize_bark_line)] = ""
+    bark_is_archive: Annotated[
+        str, BeforeValidator(bark_options.normalize_bark_is_archive)
+    ] = bark_options.BARK_IS_ARCHIVE_DEFAULT
+    bark_ttl: Annotated[int, BeforeValidator(bark_options.normalize_bark_ttl)] = 0
+    bark_subtitle: Annotated[str, BeforeValidator(bark_options.normalize_bark_line)] = (
+        ""
+    )
+    bark_image: Annotated[str, BeforeValidator(bark_options.normalize_bark_image)] = ""
+    bark_markdown: Annotated[bool, BeforeValidator(bark_options.as_flag)] = False
+    bark_retract: Annotated[bool, BeforeValidator(bark_options.as_flag)] = False
 
 
 class WebUISectionConfig(BaseModel):

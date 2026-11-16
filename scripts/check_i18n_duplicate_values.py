@@ -66,6 +66,10 @@ ALLOWLIST_VALUES: frozenset[str] = frozenset(
         "Disconnected",
         "Settings",
         "Retry",
+        # R1098: one word for two things that have nothing to do with each other: the status bar of the
+        # extension says "Active", and so does the "Active" alert level of a Bark push.  One key for both
+        # would tie a Bark option to the status bar.
+        "Active",
     }
 )
 

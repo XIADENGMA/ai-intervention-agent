@@ -74,6 +74,10 @@ R114 的二次确认认不出这是退出竞态。主线程在 ``threading._shut
 首尾空白去掉（R823）：从聊天/笔记里复制来的地址和密钥常带一个空格或换行，
 设置页、配置文件和 ``update_config_without_save`` 都是原样交给这里的。
 
+##### `normalize_bark_option(cls, v: Any, info: ValidationInfo) -> Any`
+
+每个 Bark 可选参数按 ``bark_options`` 里它自己的规范化函数处理（从不抛异常，写坏的值回到默认）。
+
 ##### `validate_bark_action(cls, v: str) -> str`
 
 ##### `warn_bark_config(self) -> 'NotificationConfig'`
@@ -184,6 +188,22 @@ skip_unavailable=True 时，没有已注册提供者的渠道（配置里关闭�
 全关着（声音只开了静音也算）。事件一旦创建，就计入 ``events_total`` 并写进 in-flight
 文件，而没有渠道的事件永远走不到 ``_mark_event_finalized``——它会一直算"在飞行中"，
 重启后还会被当成"上次没投递出去"。
+
+##### `retract_task(self, task_id: str, timeout: float | None = None) -> None`
+
+任务结束了（答了、超时、取消、退出）：把它的 Bark 推送从手机上撤下来（R1096）。
+
+``timeout`` 为 ``None``（平时）时交给 Bark 渠道自己的守护线程，立刻返回，调用方（MCP 的
+事件循环）不会被 Bark 服务器拖住，进程退出也不会等它；给了秒数时在当前线程里做，每个请求
+最多等这么久，用于进程退出——线程池那时已经不收新任务了。Bark 渠道没开、这个任务没有
+推送要撤时什么也不做。从不抛异常。
+
+##### `wait_for_retractions(self, timeout: float) -> bool`
+
+等 Bark 渠道后台撤回做完，最多 ``timeout`` 秒；返回是否一个也没剩（R1096）。
+
+进程退出时用：撤回线程是守护线程，不等就可能还没把删除发出去进程就没了。没有 Bark 渠道
+就没有什么可等，返回 ``True``。从不抛异常。
 
 ##### `shutdown(self, wait: bool = False, grace_period: float = 0.0) -> None`
 

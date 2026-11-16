@@ -757,6 +757,19 @@ CHAR_MAP_v2: dict[str, str] = {
     "报": "報",
     "毁": "毀",
     "脚": "腳",
+    # R1097: characters of the Bark push-option texts (the settings page) that had no entry.
+    "专": "專",
+    "声": "聲",
+    "称": "稱",
+    "头": "頭",
+    "点": "點",
+    "连": "連",
+    "叠": "疊",
+    "旧": "舊",
+    "迟": "遲",
+    "丢": "丟",
+    "弃": "棄",
+    "属": "屬",
 }
 
 

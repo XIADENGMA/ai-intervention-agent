@@ -221,6 +221,40 @@ def stub_the_notification_manager() -> AbstractContextManager[Any]:
     )
 
 
+@contextmanager
+def stub_the_notification_settings() -> Iterator[None]:
+    """The route runs to the end, and neither the manager nor the configuration file is changed.
+
+    ``barkLevel=critical`` would otherwise stay in the manager of this process and in the file, and
+    the next test that builds a Bark push would see it.
+    """
+    config = MagicMock()
+    config.get_section.return_value = {}
+    with (
+        stub_the_notification_manager(),
+        patch(
+            "ai_intervention_agent.web_ui_routes.notification.get_config",
+            return_value=config,
+        ),
+    ):
+        yield
+
+
+@contextmanager
+def stub_the_bark_push() -> Iterator[None]:
+    """The route runs to the end, and no push leaves the machine."""
+    provider = MagicMock()
+    provider.return_value.send.return_value = True
+    with (
+        stub_the_notification_manager(),
+        patch(
+            "ai_intervention_agent.web_ui_routes.notification.BarkNotificationProvider",
+            provider,
+        ),
+    ):
+        yield
+
+
 def stub_the_editor_launch() -> AbstractContextManager[Any]:
     """No editor is started when the route runs to the end."""
     return patch.object(subprocess, "Popen", MagicMock())
@@ -603,6 +637,33 @@ ENUM_CALLS = [
         stub_the_notification_manager,
     ),
     EnumCall("/api/tasks/{task_id}/extend", "reason", {"seconds": 10}),
+    # R1095: the two Bark settings that have a fixed list of values, on the route that saves them
+    # and on the route that tests them. A value off the list is a 400 on both; a config file takes
+    # the same typo and falls back to ``default`` (tests/test_bark_options_r1095.py).
+    EnumCall(
+        "/api/update-notification-config",
+        "barkLevel",
+        {},
+        stub_the_notification_settings,
+    ),
+    EnumCall(
+        "/api/update-notification-config",
+        "barkIsArchive",
+        {},
+        stub_the_notification_settings,
+    ),
+    EnumCall(
+        "/api/test-bark",
+        "bark_level",
+        {"bark_device_key": "r1092-key"},
+        stub_the_bark_push,
+    ),
+    EnumCall(
+        "/api/test-bark",
+        "bark_is_archive",
+        {"bark_device_key": "r1092-key"},
+        stub_the_bark_push,
+    ),
 ]
 
 

@@ -66,6 +66,12 @@
 
 ##### `close(self) -> None`
 
+##### `retract(self, task_id: str, timeout: float | None = None) -> bool`
+
+##### `retract_in_background(self, task_id: str) -> None`
+
+##### `wait_for_retractions(self, timeout: float) -> bool`
+
 ##### `send(self, event: NotificationEvent) -> bool`
 
 ### `class SystemNotificationProvider`

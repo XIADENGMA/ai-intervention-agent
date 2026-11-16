@@ -65,9 +65,23 @@
     }
   }
 
+  // R1098: the options of a Bark push (level, sound, group ...) are read by webview-helpers.js, which the page
+  // loads before this script, by the rules of bark_options.py: a value the server cannot use is its default.
+  function readBarkOptions(config) {
+    try {
+      const helpers = typeof globalThis !== 'undefined' ? globalThis.AIIAWebviewHelpers : null
+      if (helpers && typeof helpers.readBarkOptions === 'function') {
+        return helpers.readBarkOptions(config, 'server')
+      }
+    } catch (e) {
+
+    }
+    return {}
+  }
+
   function normalizeNotificationConfig(cfg) {
     const c = cfg || {}
-    return {
+    const settings = {
       enabled: c.enabled !== false,
       webEnabled: c.web_enabled !== false,
       autoRequestPermission: c.auto_request_permission !== false,
@@ -86,6 +100,7 @@
       barkAction: c.bark_action || 'none',
       barkUrlTemplate: String(c.bark_url_template || '').trim() || '{base_url}/?task_id={task_id}'
     }
+    return Object.assign(settings, readBarkOptions(c))
   }
 
   function getCachedNotificationSettings() {

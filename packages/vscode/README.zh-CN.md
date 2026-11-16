@@ -48,7 +48,7 @@ npm install
 - `ai-intervention-agent.i18n.pseudoLocale` _（实验性）_：开启后用 pseudo-localised 文案替换当前 UI 语言包；用于在不切英文环境的前提下排查硬编码字符串、布局溢出与 Unicode 渲染问题。默认 `false`。
 - `ai-intervention-agent.webview.retainContextWhenHidden` _（诊断用）_：侧边栏 webview 隐藏时也保留。日常使用保持关闭：面板用 `getState`/`setState` 保存文字和勾选，附加的图片由扩展保存，保留 webview 会多占内存。默认 `false`。
 
-> 面板 **设置** 页的 **通知** 部分有总开关（**启用通知**）、**macOS 原生通知**（只在 macOS 宿主上显示）和 Bark；浏览器和声音通知在 Web UI 的设置页里设置，系统通知用 `config.toml` 里的 `system_enabled`。它们都保存在服务端 `config.toml`，不放在 VS Code 的 `settings.json` 里。
+> 面板 **设置** 页的 **通知** 部分有总开关（**启用通知**）、**macOS 原生通知**（只在 macOS 宿主上显示）和 Bark；浏览器和声音通知在 Web UI 的设置页里设置，系统通知用 `config.toml` 里的 `system_enabled`。它们都保存在服务端 `config.toml`，不放在 VS Code 的 `settings.json` 里。Bark 有一个名为 **推送选项** 的折叠区，可设置提醒级别、铃声、分组、图片、Markdown、历史记录和推送的撤回；Web UI 的设置页里有同样的折叠区。
 
 > **新请求怎么提醒你。** **启用通知** 是总开关：关闭时什么提醒都不会发出。开启时，每个新请求都会弹出一条普通的 VS Code 通知（右下角的提示）；如果同时开启了 **macOS 原生通知**，并且扩展运行在 macOS 上，则以 macOS 横幅作为提醒，编辑器里只保留安静的状态栏消息，不再弹提示；扩展发不出横幅时（脚本出错或超时），仍会补发右下角的提示（被 macOS 自己隐藏的横幅，见下文的系统设置，在扩展看来是发出去了的）。远程或非 macOS 的宿主发不出横幅，所以那里总是用右下角的提示，面板里也不会显示 **macOS 原生通知** 这一行。面板里的 **测试通知** 按钮走的就是这条路径。**启用通知** 关闭时，它下面的选项会变暗，但仍可编辑，所以可以先把 Bark 配好。
 

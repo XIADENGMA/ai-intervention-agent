@@ -40,12 +40,14 @@ degradation 仍按原契约工作。``find_spec`` 比 ``try: import`` 节省 100
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from importlib.util import find_spec
 from typing import TYPE_CHECKING, Any
 
 from flask import jsonify
 from flask.typing import ResponseReturnValue
 
+from ai_intervention_agent import bark_options
 from ai_intervention_agent.config_utils import clamp_value
 from ai_intervention_agent.enhanced_logging import EnhancedLogger
 from ai_intervention_agent.i18n import msg
@@ -230,6 +232,56 @@ class NotificationRoutesMixin:
                       description: |
                         bark_action 为 url 时点击跳转的地址模板，支持 {task_id}、{event_id}、
                         {base_url}。测试通知的链接会再加上 aiia_test=1，点开它不会碰真实任务。
+                    bark_level:
+                      type: string
+                      enum: [default, active, timeSensitive, passive, critical]
+                      default: default
+                      description: 中断级别，含义同 POST /api/update-notification-config 的 barkLevel。
+                    bark_volume:
+                      type: integer
+                      minimum: 0
+                      maximum: 10
+                      default: 5
+                      description: 重要警告的音量，只在 bark_level 为 critical 时发送。
+                    bark_sound:
+                      type: string
+                      default: ""
+                      description: 铃声名，如 minuet；空串不发送。
+                    bark_call:
+                      type: boolean
+                      default: false
+                      description: 连续响铃 30 秒。
+                    bark_group:
+                      type: string
+                      default: ""
+                      description: 通知分组名，最多 100 个字符；空串不发送。
+                    bark_is_archive:
+                      type: string
+                      enum: [default, always, never]
+                      default: default
+                      description: 是否存进 Bark 历史；default 不发送。
+                    bark_ttl:
+                      type: integer
+                      minimum: 0
+                      maximum: 31536000
+                      default: 0
+                      description: 已存档的推送在 Bark 历史里保留的秒数；0 不发送。
+                    bark_subtitle:
+                      type: string
+                      default: ""
+                      description: 副标题，最多 100 个字符；空串不发送。
+                    bark_image:
+                      type: string
+                      default: ""
+                      description: 通知图片的 http(s) 地址；空串不发送。
+                    bark_markdown:
+                      type: boolean
+                      default: false
+                      description: 同时发送 Markdown，让页面上测到的就是真实推送的样子。
+                    bark_retract:
+                      type: boolean
+                      default: false
+                      description: 接受但不使用：测试推送不属于任何任务，所以不会被撤回。
             responses:
               200:
                 description: 测试通知发送成功
@@ -253,12 +305,12 @@ class NotificationRoutesMixin:
                     error:
                       type: string
                       enum: [invalid_json, invalid_body, invalid_value]
-                      description: 仅请求体不合法时出现：invalid_json=无法解析（含嵌套超过 32 层）/缺 JSON Content-Type，invalid_body=不是 JSON 对象，invalid_value=bark_url / bark_device_key / bark_icon / bark_action 不是字符串
+                      description: 仅请求体不合法时出现：invalid_json=无法解析（含嵌套超过 32 层）/缺 JSON Content-Type，invalid_body=不是 JSON 对象，invalid_value=bark_url / bark_device_key / bark_icon / bark_action 不是字符串，或某个 Bark 可选参数（bark_level、bark_volume、bark_ttl ……）的值读不出来
                     fields:
                       type: array
                       items:
                         type: string
-                      description: 仅 invalid_value 时出现：不是字符串的字段名
+                      description: 仅 invalid_value 时出现：值不能用的字段名（snake_case）
                     message:
                       type: string
                       description: 请求体不合法、设备密钥为空或字段类型不对的人类可读说明
@@ -293,6 +345,12 @@ class NotificationRoutesMixin:
                     bark_device_key=bark_device_key,
                     bark_icon=bark_icon,
                     bark_action=bark_action,
+                )
+                # R1095: the options a push can carry (level, sound, group, ...). A value
+                # that cannot be read as the option is a 400 like the four above, not a
+                # test that quietly leaves it out and reports success.
+                not_text += bark_options.unusable_option_fields(
+                    {key: data.get(key) for key in bark_options.BARK_OPTION_DEFAULTS}
                 )
                 if not_text:
                     logger.warning(f"Bark 测试请求被拒绝，字段不是字符串: {not_text}")
@@ -332,6 +390,20 @@ class NotificationRoutesMixin:
                             self.bark_icon = bark_icon
                             self.bark_action = bark_action
                             self.bark_url_template = test_url_template
+                            # The page tests what is typed in its boxes, saved or not.
+                            for (
+                                key,
+                                normalize,
+                            ) in bark_options.BARK_OPTION_NORMALIZERS.items():
+                                setattr(
+                                    self,
+                                    key,
+                                    normalize(
+                                        data.get(
+                                            key, bark_options.BARK_OPTION_DEFAULTS[key]
+                                        )
+                                    ),
+                                )
 
                     temp_config = TempConfig()
 
@@ -708,6 +780,77 @@ class NotificationRoutesMixin:
                         barkAction 为 url 且事件没有自己的链接时，点击跳转的地址模板，
                         支持 {task_id}、{event_id}、{base_url}。接口收到什么就存什么，空着
                         就不加链接；设置页和 VS Code 面板在这一项为空时保存默认模板。
+                    barkLevel:
+                      type: string
+                      enum: [default, active, timeSensitive, passive, critical]
+                      default: default
+                      description: |
+                        Bark 通知的中断级别。default 不发这个参数（由 Bark 决定，通常是 active）；
+                        critical 在静音时也响铃，要在 Bark App 里允许重要警告，否则 Bark 按普通
+                        通知显示。大小写不分，空白字符串当 default；认不出的值和不是字符串的值是
+                        400（配置文件里写错则回到 default）。
+                    barkVolume:
+                      type: integer
+                      minimum: 0
+                      maximum: 10
+                      default: 5
+                      description: |
+                        重要警告（barkLevel 为 critical）的音量，只在那时才发送，发送时是字符串
+                        （Bark App 只读字符串）。超出范围的值按边界收下，不是数字的值是 400。
+                    barkSound:
+                      type: string
+                      default: ""
+                      description: |
+                        Bark 铃声名，如 minuet。字母或数字开头，可含 . _ -，最长 64 个字符；
+                        不合规的值是 400。空串不发送（用 Bark App 里选的铃声）。
+                    barkCall:
+                      type: boolean
+                      default: false
+                      description: 连续响铃 30 秒，而不是一次。
+                    barkGroup:
+                      type: string
+                      default: ""
+                      description: 通知分组名。单行，最多 100 个字符，换行和多余空白会折成一个空格；空串不发送。
+                    barkIsArchive:
+                      type: string
+                      enum: [default, always, never]
+                      default: default
+                      description: |
+                        是否把推送存进 Bark 历史。default 不发送（由 Bark App 里的设置决定，默认
+                        存档）；always 发 "1"；never 发 "0"。也收布尔值和 1/0、true/false；
+                        认不出的值是 400。
+                    barkTtl:
+                      type: integer
+                      minimum: 0
+                      maximum: 31536000
+                      default: 0
+                      description: |
+                        已存档的推送在 Bark 历史里保留多少秒，过期后 Bark 把它连同通知中心里的那条
+                        一起删掉。0 不发送（不过期）：Bark 把 0 或负数当作"不存档"，所以这里不会
+                        发出 0。上限一年。不是数字的值是 400。
+                    barkSubtitle:
+                      type: string
+                      default: ""
+                      description: 副标题，显示在标题下面。单行，最多 100 个字符；空串不发送。
+                    barkImage:
+                      type: string
+                      default: ""
+                      description: |
+                        通知图片的地址，要以 http:// 或 https:// 开头、不含空白、不超过 2048 个字符；
+                        不合规的值是 400。Bark 下载图片最多等 10 秒。
+                    barkMarkdown:
+                      type: boolean
+                      default: false
+                      description: |
+                        同时发送完整提示词的 Markdown（按 APNs 的 4096 字节上限截断）。Bark 会用
+                        渲染后的文字替换通知正文里的 100 字摘要。
+                    barkRetract:
+                      type: boolean
+                      default: false
+                      description: |
+                        任务结束（已回答、超时、被取消）时撤回它的 Bark 推送：一条静默推送同时删掉通知
+                        和它在 Bark 历史里的记录。需要 Bark 1.5.2 及以上、bark-server 2.2.5 及以上，并在
+                        手机上允许 Bark 的后台 App 刷新；更旧的服务器会把删除显示成一条空消息。
                     macosNativeEnabled:
                       type: boolean
                       description: |
@@ -815,7 +958,28 @@ class NotificationRoutesMixin:
                                 return True, data.get(key)
                         return False, None
 
-                    field_specs = [
+                    # R1095: the options a Bark push can carry. One row per key of
+                    # bark_options, which also names the page's spelling (barkIsArchive).
+                    bark_option_specs = [
+                        (
+                            (bark_options.camel_case_name(key), key),
+                            key,
+                            key,
+                            normalize,
+                            normalize,
+                        )
+                        for key, normalize in bark_options.BARK_OPTION_NORMALIZERS.items()
+                    ]
+
+                    field_specs: list[
+                        tuple[
+                            tuple[str, ...],
+                            str,
+                            str,
+                            Callable[[Any], Any],
+                            Callable[[Any], Any],
+                        ]
+                    ] = [
                         (("enabled",), "enabled", "enabled", lambda v: v, lambda v: v),
                         (
                             ("webEnabled", "web_enabled"),
@@ -936,11 +1100,13 @@ class NotificationRoutesMixin:
                             normalize_string,
                             normalize_string,
                         ),
+                        *bark_option_specs,
                     ]
 
                     # 文本字段（Bark 密钥 / URL / 图标 …）原来对任何值做 str()：JSON 列表或对象
                     # 被存成它的 Python repr（"['abc']"），接口还回"已更新"（R828）。结构化的值
-                    # 不是文本；数字照旧按原样转成文字，null 照旧清空。
+                    # 不是文本；数字照旧按原样转成文字，null 照旧清空。Bark 的可选参数同样：
+                    # 读不出来的值（级别给了数字、音量给了列表 …）是 400，不是静默存成默认。
                     structured = sorted(
                         {
                             config_key
@@ -949,6 +1115,14 @@ class NotificationRoutesMixin:
                             in (normalize_string, normalize_pasted_string)
                             and isinstance(first_present(*request_keys)[1], list | dict)
                         }
+                        | set(
+                            bark_options.unusable_option_fields(
+                                {
+                                    config_key: first_present(*request_keys)[1]
+                                    for request_keys, _, config_key, _, _ in bark_option_specs
+                                }
+                            )
+                        )
                     )
                     if structured:
                         logger.warning(
@@ -1128,6 +1302,39 @@ class NotificationRoutesMixin:
                         bark_url_template:
                           type: string
                           description: bark_action 为 url 且事件没有自己的链接时用的地址模板
+                        bark_level:
+                          type: string
+                          description: default / active / timeSensitive / passive / critical；default 不发送这个参数
+                        bark_volume:
+                          type: integer
+                          description: 重要警告（bark_level 为 critical）的音量，范围 [0, 10]，默认 5
+                        bark_sound:
+                          type: string
+                          description: Bark 铃声名，默认空字符串（不发送）
+                        bark_call:
+                          type: boolean
+                          description: 连续响铃 30 秒，默认 false
+                        bark_group:
+                          type: string
+                          description: 通知分组名，默认空字符串（不发送）
+                        bark_is_archive:
+                          type: string
+                          description: default / always / never，是否存进 Bark 历史；default 不发送
+                        bark_ttl:
+                          type: integer
+                          description: 已存档的推送在 Bark 历史里保留的秒数，范围 [0, 31536000]；0 不发送
+                        bark_subtitle:
+                          type: string
+                          description: 副标题，默认空字符串（不发送）
+                        bark_image:
+                          type: string
+                          description: 通知图片的 http(s) 地址，默认空字符串（不发送）
+                        bark_markdown:
+                          type: boolean
+                          description: 同时发送完整提示词的 Markdown，默认 false
+                        bark_retract:
+                          type: boolean
+                          description: 任务结束时撤回它的 Bark 推送，默认 false
                         retry_count:
                           type: integer
                           description: Bark 或系统通知失败后的重试次数（不含第一次），范围 [0, 10]
