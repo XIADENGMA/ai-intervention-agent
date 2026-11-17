@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import gzip
 import os
+import random
 import re
 import sys
 import tempfile
@@ -26,8 +27,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from scripts import precompress_static
 
-# 测试 brotli 行为前确认 import 没坏 ── 这条测试文件里我们假设 brotli 可用，
-# 不可用时大部分 case 都会被打上 skip。
+# brotli 不可用时，需要它的用例会被跳过。
 BROTLI_AVAILABLE = precompress_static.BROTLI_AVAILABLE
 
 
@@ -112,21 +112,19 @@ class TestCompressFileBrUnit:
         )
 
     def test_skipped_no_gain_for_random_bytes(self, tmp_path: Path) -> None:
-        """随机字节流（高 entropy）压缩后 ≥ 原大小 → skipped_no_gain。"""
+        """随机字节流（高 entropy）压缩后不比原文件小 → skipped_no_gain，不留 .br。"""
         source = tmp_path / "random.json"
-        # 用 os.urandom 模拟高 entropy ── brotli 11 也搞不动
-        source.write_bytes(os.urandom(800))
+        # 固定种子的随机字节：每次运行相同，brotli 压不动
+        source.write_bytes(random.Random(0).randbytes(800))
 
         result = precompress_static.compress_file_br(source)
-        # 几乎必然 skipped_no_gain（urandom 压不动），但允许偶发 compressed
-        # 如果 brotli 头部恰好命中模式，accept either action 而不是 fail
-        assert result.action in {"skipped_no_gain", "compressed"}
-        if result.action == "skipped_no_gain":
-            assert not (tmp_path / "random.json.br").exists()
 
-    def test_atomic_write_uses_tempfile_prefix(self, tmp_path: Path) -> None:
-        """原子写入临时文件应有 ``.tmp.precompress.`` 前缀，避免 Flask 误读。"""
-        # 这里不能直接验证 tempfile 名（它会被 rename），改为黑盒检查：
+        assert result.action == "skipped_no_gain"
+        assert not (tmp_path / "random.json.br").exists()
+
+    def test_atomic_write_leaves_no_temporary_file(self, tmp_path: Path) -> None:
+        """原子写入完成后，目录里不留 ``.tmp.precompress.*`` 临时文件。"""
+        # 临时文件名随即被 rename，看不到；改为黑盒检查：
         # 跑完后只能看到 .br，没有 .tmp.precompress.* 残留
         source = tmp_path / "stable.css"
         source.write_text("body { } " * 200, encoding="utf-8")
@@ -177,7 +175,7 @@ class TestCompressFileBrUnit:
 
 
 class TestCompressFileBrGracefulDegradation:
-    """``BROTLI_AVAILABLE=False`` 时 compress_file_br 应优雅降级，不报错。"""
+    """``BROTLI_AVAILABLE=False`` 时 compress_file_br 返回 skipped_no_brotli，不报错。"""
 
     def test_returns_skipped_no_brotli(self, tmp_path: Path) -> None:
         source = tmp_path / "big.css"
@@ -267,7 +265,6 @@ class TestRunDualMode:
 
         # 只生成 .gz，模拟仅有 gzip 预压缩产物
         precompress_static.compress_file(source)
-        # 不要直接检查 BROTLI_AVAILABLE 是否影响 check 模式 ── 我们刚 skipif 过了
 
         out = precompress_static.run(directories=[d], check=True)
         actions_per_encoding = {
@@ -288,7 +285,7 @@ class TestParseAcceptEncoding:
     """``web_ui_routes/static._parse_accept_encoding`` 的解析正确性。"""
 
     def setup_method(self) -> None:
-        # 避免每个 test 都 import；这里 lazy import 保证 `static.py` 没问题
+        # 在这里才 import，让 ``static.py`` 的导入错误只影响本类用例
         from ai_intervention_agent.web_ui_routes import static as static_mod
 
         self.parse = static_mod._parse_accept_encoding
@@ -300,7 +297,7 @@ class TestParseAcceptEncoding:
         return _FakeReq()
 
     @pytest.mark.parametrize(
-        "header,expected_subset",
+        "header,expected",
         [
             ("br, gzip", {"br", "gzip"}),
             ("gzip, br", {"br", "gzip"}),
@@ -315,24 +312,15 @@ class TestParseAcceptEncoding:
             ("  br ,  gzip  ", {"br", "gzip"}),
         ],
     )
-    def test_parses_common_headers(
-        self, header: str, expected_subset: set[str]
-    ) -> None:
+    def test_parses_common_headers(self, header: str, expected: set[str]) -> None:
         result = self.parse(self._fake_req(header))
-        assert expected_subset == result, (
-            f"header={header!r} expected {expected_subset} got {result}"
-        )
+        assert expected == result, f"header={header!r} expected {expected} got {result}"
 
     def test_no_header_returns_empty(self) -> None:
         class _FakeReq:
             headers: dict[str, str] = {}
 
-        # 显式调 ``.get()`` 路径
-        empty_req = _FakeReq()
-        # _parse_accept_encoding 内部用 ``.headers.get("Accept-Encoding", "")``
-        empty_req.headers = {}
-        result = self.parse(empty_req)
-        assert result == set()
+        assert self.parse(_FakeReq()) == set()
 
     def test_missing_headers_attr_returns_empty(self) -> None:
         """缺 ``headers`` 时按无 Accept-Encoding 处理。"""
@@ -359,15 +347,14 @@ class TestSendWithNegotiation:
         self._send = _send_with_optional_gzip
 
         # 准备一个 tmp 目录 + 源文件 + .gz 副本 + .br 副本
-        self.tmp = Path(tempfile.mkdtemp(prefix="r21_4_test_"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="brotli_negotiation_test_"))
         self.raw = b"body { color: red; padding: 1em; }\n" * 30
         (self.tmp / "test.css").write_bytes(self.raw)
         # gzip 副本
         (self.tmp / "test.css.gz").write_bytes(
             gzip.compress(self.raw, compresslevel=9, mtime=0)
         )
-        # br 副本（real brotli 也可以，这里用 fake bytes 简化测试，但 Content-Encoding
-        # 头必须正确）
+        # br 副本：有 brotli 时放真压缩数据；没有时放假字节（这些用例只看响应头）
         if BROTLI_AVAILABLE:
             import brotli
 
@@ -421,7 +408,7 @@ class TestSendWithNegotiation:
         client = self.app.test_client()
         with closing(client.get("/css/test.css")) as rv:
             assert rv.status_code == 200
-            # Flask-Compress 这个 app 没装，所以肯定 raw
+            # 这个测试 app 没有压缩中间件，所以只能是原文件
             assert rv.headers.get("Content-Encoding") in (None, "")
             assert rv.data == self.raw
 
@@ -454,7 +441,7 @@ class TestSendWithFallbackWhenSiblingMissing:
         from ai_intervention_agent.web_ui_routes.static import _send_with_optional_gzip
 
         self._send = _send_with_optional_gzip
-        self.tmp = Path(tempfile.mkdtemp(prefix="r21_4_test_"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="brotli_fallback_test_"))
         self.raw = b"a" * 1000
         (self.tmp / "x.js").write_bytes(self.raw)
         # 只有 .gz、没有 .br
@@ -504,7 +491,7 @@ class TestSendNegotiationHotPath:
 
         from ai_intervention_agent.web_ui_routes.static import _send_with_optional_gzip
 
-        self.tmp = Path(tempfile.mkdtemp(prefix="r463_test_"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="negotiation_hot_path_test_"))
         self.raw = b"body { color: green; }\n" * 80
         (self.tmp / "main.css").write_bytes(self.raw)
         (self.tmp / "main.css.gz").write_bytes(
@@ -564,7 +551,7 @@ class TestStaticPySourceInvariants:
     def setup_method(self) -> None:
         self.text = (
             REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes" / "static.py"
-        ).read_text()
+        ).read_text(encoding="utf-8")
 
     def test_brotli_check_present(self) -> None:
         """实现里必须有 brotli 协商分支，且复用一次 header 解析结果。"""
@@ -587,15 +574,15 @@ class TestStaticPySourceInvariants:
             r"Content-Encoding[\'\"]\s*\]\s*=\s*[\'\"]br[\'\"]", self.text
         ), "期望 Brotli 响应打 ``Content-Encoding: br``"
 
-    def test_vary_accept_encoding_still_set(self) -> None:
-        """响应必须带 ``Vary: Accept-Encoding``。"""
+    def test_vary_accept_encoding_is_set(self) -> None:
+        """响应必须带 ``Vary: Accept-Encoding``（响应头的行为测试见 ``TestSendWithNegotiation``）。"""
         assert "Vary" in self.text and "Accept-Encoding" in self.text, (
-            "Vary/Accept-Encoding 头部设置必须保留 ── 否则 CDN 错配会导致 br 副本"
-            "被发给只支持 gzip 的客户端，bytes 解码失败"
+            "必须设置 Vary: Accept-Encoding，否则 CDN 会把 br 副本发给只支持 gzip 的客户端，"
+            "客户端解码失败"
         )
 
     def test_parse_accept_encoding_does_not_use_eager_dict_fallback(self) -> None:
-        """Accept-Encoding 解析不得在热路径上多余分配。"""
+        """解析函数不得写 ``getattr(src, "headers", {})``：每次请求都会先建一个空 dict。"""
         assert 'getattr(src, "headers", {})' not in self.text
 
     def test_br_check_before_gzip_in_send_helper(self) -> None:
@@ -614,8 +601,8 @@ class TestStaticPySourceInvariants:
         assert br_pos != -1, "accepts_brotli 必须在函数体里定义/使用"
         assert gz_pos != -1, "accepts_gzip 必须在函数体里定义/使用"
         assert br_pos < gz_pos, (
-            "协商优先级要求 br 检查在 gzip 之前 ── 否则当客户端两种都"
-            "支持时会错误地优先发更大的 gzip"
+            "协商优先级要求 br 检查在 gzip 之前，否则客户端两种都支持时，"
+            "会优先发更大的 gzip"
         )
 
 
@@ -626,7 +613,9 @@ class TestStaticPySourceInvariants:
 
 class TestPrecompressSourceInvariants:
     def setup_method(self) -> None:
-        self.text = (REPO_ROOT / "scripts" / "precompress_static.py").read_text()
+        self.text = (REPO_ROOT / "scripts" / "precompress_static.py").read_text(
+            encoding="utf-8"
+        )
 
     def test_brotli_constant_defined(self) -> None:
         assert re.search(r"BROTLI_QUALITY\s*=\s*\d+", self.text), (
@@ -640,11 +629,11 @@ class TestPrecompressSourceInvariants:
 
     def test_compress_file_br_function(self) -> None:
         assert re.search(r"def\s+compress_file_br\s*\(", self.text), (
-            "引入 ``compress_file_br()`` 函数"
+            "期望定义 ``compress_file_br()`` 函数"
         )
 
     def test_brotli_quality_max(self) -> None:
-        """BROTLI_QUALITY 应是 11（最高）── 离线一次性运行追求最小体积。"""
+        """BROTLI_QUALITY 应是 11（最高）：预压缩只在构建时运行一次，追求最小体积。"""
         m = re.search(r"BROTLI_QUALITY\s*=\s*(\d+)", self.text)
         assert m is not None
         assert int(m.group(1)) == 11, f"期望 BROTLI_QUALITY=11 (max)，实际 {m.group(1)}"

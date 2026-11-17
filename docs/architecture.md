@@ -21,13 +21,13 @@ graph LR
         B1[MCP server<br/>stdio + interactive_feedback]
         B2[Flask web server<br/>/api/* + SSE bus]
         B3[Task queue<br/>RW-lock + persist]
-        B4[Notification manager<br/>browser / system / Bark]
+        B4[Notification manager<br/>system / Bark]
         B5[Config manager<br/>TOML + env override]
     end
 
     subgraph External["External"]
-        E1[File system<br/>config.toml + tasks-PORT.json]
-        E2[Browser / OS<br/>system notifications]
+        E1[File system<br/>config.toml + data/tasks-PORT.json]
+        E2[OS<br/>system notifications]
         E3[Bark API<br/>iOS push]
     end
 
@@ -41,14 +41,17 @@ graph LR
     B3 -- task_changed event --> B2
     B2 -- "broadcast SSE<br/>heartbeat 25s" --> A2
     B2 -- broadcast SSE --> A3
-    B3 -- on add_task --> B4
-    B4 -- "Web Notification API" --> E2
+    B1 -- "notify after<br/>the task is added" --> B4
+    B4 -- "system notification" --> E2
     B4 -- POST --> E3
     B5 -- read / watch mtime --> E1
     B3 -- persist on mutate --> E1
 ```
 
-The MCP server process owns stdio. It adds a task with `POST /api/tasks`. The
+The MCP server process owns stdio. It adds a task with `POST /api/tasks`. When
+the Web UI has accepted the task, the MCP server itself sends the system notification
+and the Bark push through the notification manager. The Web UI page shows its own
+browser notification and plays its own sound: the MCP server does not send them. The
 Web UI subprocess holds the `TaskQueue` (`task_queue.py`, RW lock) and serves
 HTTP and SSE (`/api/events`: `task_changed`, `heartbeat` every 25 s).
 Mutations persist to `data/tasks-<port>.json` in the package directory (one file
@@ -76,19 +79,21 @@ stall.
 ```mermaid
 sequenceDiagram
     participant Agent as LLM Agent<br/>(Cursor / Cline)
-    participant MCP as MCP transport
-    participant AIIA as AIIA backend<br/>(Flask + SSE)
+    participant MCP as MCP server
+    participant AIIA as Web UI subprocess<br/>(Flask + SSE)
     participant UI as Web UI / VS Code
     participant Human as Human reviewer
 
     Agent->>MCP: interactive_feedback(message,<br/>header_label, predefined_options, ...)
     MCP->>AIIA: POST /api/tasks
     AIIA->>UI: SSE task_changed (new task)
-    UI->>Human: Browser/system notification<br/>+ countdown timer
-    Note over Human: Reads tab name + prompt,<br/>clicks Yes/No or types reply
+    MCP->>Human: System notification and Bark push<br/>(when enabled)
+    UI->>Human: Browser or VS Code notification<br/>+ countdown timer
+    Note over Human: Reads tab name + prompt,<br/>picks options or types a reply
     Human->>UI: Submit
     UI->>AIIA: POST /api/tasks/{id}/submit
-    AIIA->>MCP: SSE task_changed (completed) (+ ctx.info)
+    AIIA->>MCP: SSE task_changed (completed)
+    MCP->>Agent: ctx.info "Received human feedback ..."
     MCP->>Agent: Returns text + images + selected options
     Note over Agent: Resumes execution<br/>with human input
 ```
@@ -107,12 +112,12 @@ sequenceDiagram
     participant UI as Web UI
     participant Human as Human reviewer
 
-    Note over Agent,Human: ① Auto-resubmit (human stepped away)
+    Note over Agent,Human: ① Auto-reply, called auto-resubmit in the code (human stepped away)
     Agent->>AIIA: interactive_feedback
     AIIA->>UI: SSE task_changed (new task)<br/>countdown = feedback.frontend_countdown
-    Note over UI: countdown hits 0<br/>(human not typing; a task not on screen is answered<br/>with what was saved for it)
+    Note over UI: countdown hits 0<br/>(human not typing. A task not on screen is answered<br/>with what was saved for it)
     UI->>AIIA: POST /api/tasks/{id}/submit<br/>(what the human typed, the images attached, and the checked options when they differ from the AI's recommendation:<br/>options the AI pre-checked and nobody touched are no answer,<br/>so with nothing else the configured resubmit_prompt)
-    AIIA->>Agent: SSE task_changed (completed)<br/>the agent gets the resubmit prompt back
+    AIIA->>Agent: tool result:<br/>the agent gets the resubmit prompt back
 
     Note over UI,AIIA: ② SSE drop → degraded poll → reconnect
     UI--xAIIA: SSE disconnect (sleep/network jitter)
@@ -128,12 +133,12 @@ sequenceDiagram
     Note over UI: ≤15s left and typed in the last 10s:<br/>POST /api/tasks/{id}/extend (+60s, reason=typing, max 30 per task)<br/>at 0 while still typing: waits (typing-hold)<br/>refused (cap reached): submits what was typed
     Human->>UI: stops typing + submits
     UI->>AIIA: POST /api/tasks/{id}/submit
-    AIIA->>Agent: SSE task_changed (completed) (full reply)
+    AIIA->>Agent: tool result (full reply)
 ```
 
 **The first question.** Web UI starts on the first `interactive_feedback` call,
 so the first task often lands before the page is listening. The browser page
-keeps last-seen task IDs in `sessionStorage`. The VS Code panel keeps them in
+keeps the IDs of the last task list it showed in `sessionStorage`. The VS Code panel keeps them in
 memory. Both reconnect SSE (see backoff above) and notify only tasks they had
 not shown. They skip questions already answered elsewhere or by countdown.
 
@@ -143,7 +148,7 @@ not shown. They skip questions already answered elsewhere or by countdown.
 |---|---|---|---|
 | `header_label` | Short name on the task's tab (`Auth`, `DB`, `i18n`) | 16 chars | gemini-cli `ask_user.header` |
 | `feedback_placeholder` | Per-task textarea hint (overrides global i18n) | 200 chars | gemini-cli `ask_user` |
-| `predefined_options` | Multi-select chips with optional `default: true` recommendation | 10000 chars/each | AIIA + upstream parity |
+| `predefined_options` | Multi-select checkboxes with optional `default: true` recommendation | 10000 chars/each | AIIA + upstream parity |
 | `loop_id` + 4 loop fields | Group multi-round feedback into one loop: objective, phase, success criteria, iteration label | `loop_id` 64, phase and iteration label 32, objective and criteria 500 chars | AIIA loop engineering |
 
 Full reference:
@@ -163,8 +168,8 @@ are served by `GET /api/loops`. See
   you type instead of sending the answer (up to 30 extensions a task,
   apart from the manual quota of 3; past that, what you typed is
   submitted, not lost)
-- **Custom notification sound**: upload a short audio file for a
-  distinct Agent-mode chime
+- **Custom sound**: upload a short audio file to play instead of the
+  default alert sound
 - **Per-task images**: paste screenshots inline, returned to the agent
   as MCP `ImageContent` blocks
 - **SSE liveness badge**: green/orange/red corner indicator shows

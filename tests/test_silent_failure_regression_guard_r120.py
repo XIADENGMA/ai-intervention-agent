@@ -21,7 +21,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 
-class TestSilentFailureRegressionGuardR120(unittest.TestCase):
+class TestSilentFailureRegressionGuard(unittest.TestCase):
     """``src/`` 中 ``except Exception: pass`` 须与 baseline 一致。"""
 
     def test_baseline_file_exists_and_well_formed(self) -> None:

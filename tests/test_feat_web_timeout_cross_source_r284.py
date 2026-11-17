@@ -23,7 +23,7 @@ NOTIFICATION_ROUTE_PY = (
 CONFIG_TOML_DEFAULT = REPO_ROOT / "config.toml.default"
 
 
-class TestWebTimeoutCrossSourceR284(unittest.TestCase):
+class TestWebTimeoutCrossSource(unittest.TestCase):
     """五处 ``web_timeout`` 定义均须为 5000 ms。"""
 
     AUTHORITATIVE_VALUE = 5000
@@ -111,7 +111,7 @@ class TestWebTimeoutCrossSourceR284(unittest.TestCase):
             f"必须 = {self.AUTHORITATIVE_VALUE}",
         )
 
-    def test_r284_anchor_in_docstring(self) -> None:
+    def test_anchor_in_docstring(self) -> None:
         """本文件 docstring 须列出五处权威来源路径/模块名。"""
         self_src = Path(__file__).read_text(encoding="utf-8")
         for marker in (

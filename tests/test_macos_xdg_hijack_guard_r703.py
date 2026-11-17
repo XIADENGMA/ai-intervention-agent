@@ -22,7 +22,7 @@ if str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
 
 
-class _R703TestBase(unittest.TestCase):
+class _TestBase(unittest.TestCase):
     """共享 fixture：临时 HOME + 可配置 XDG_CONFIG_HOME + 可配置 platformdirs 返回值。"""
 
     def setUp(self) -> None:
@@ -82,7 +82,7 @@ class _R703TestBase(unittest.TestCase):
         )
 
 
-class TestResolveStandardUserConfigDirR703(_R703TestBase):
+class TestResolveStandardUserConfigDir(_TestBase):
     """``_resolve_standard_user_config_dir`` 单元测试。"""
 
     def test_macos_xdg_hijack_forced_back_to_apple_path(self) -> None:
@@ -201,7 +201,7 @@ class TestResolveStandardUserConfigDirR703(_R703TestBase):
         self.assertEqual(result, self._apple_dir)
 
 
-class TestIsSamePhysicalFileR703(_R703TestBase):
+class TestIsSamePhysicalFile(_TestBase):
     """``_is_same_physical_file`` 单元测试。"""
 
     def test_same_path_is_same_file(self) -> None:
@@ -237,7 +237,7 @@ class TestIsSamePhysicalFileR703(_R703TestBase):
         self.assertFalse(_is_same_physical_file(self._apple_file, self._xdg_file))
 
 
-class TestFindConfigFileXdgHijackEndToEndR703(_R703TestBase):
+class TestFindConfigFileXdgHijackEndToEnd(_TestBase):
     """端到端复现 v1.8.2 事故场景并验证修复后行为。"""
 
     def _find(self) -> Path:

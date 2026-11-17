@@ -23,7 +23,7 @@ if str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
 
 
-class _R113TestBase(unittest.TestCase):
+class _TestBase(unittest.TestCase):
     """共享 fixture：临时 HOME + monkey-patch ``Path.home`` / ``platform.system``。"""
 
     def setUp(self) -> None:
@@ -140,7 +140,7 @@ class _WindowsPatcher(_PlatformPatcherBase):
     _system = "Windows"
 
 
-class TestMacosLegacyXdgConfigDirR113(_R113TestBase):
+class TestMacosLegacyXdgConfigDir(_TestBase):
     """``_macos_legacy_xdg_config_dir()`` 单元测试。"""
 
     def test_macos_with_legacy_dir_returns_path(self) -> None:
@@ -190,7 +190,7 @@ class TestMacosLegacyXdgConfigDirR113(_R113TestBase):
             )
 
 
-class TestFindConfigFileMacosLegacyR113(_R113TestBase):
+class TestFindConfigFileMacosLegacy(_TestBase):
     """``find_config_file`` 在 macOS legacy 布局下的选择。"""
 
     def test_standard_and_legacy_conflicting_content_uses_standard_warns(
@@ -347,7 +347,7 @@ class TestFindConfigFileMacosLegacyR113(_R113TestBase):
             joined = "\n".join(cm.output)
             self.assertNotIn("非标准 XDG", joined)
 
-    def test_linux_with_xdg_dir_does_not_emit_r113_warn(self) -> None:
+    def test_linux_with_xdg_dir_does_not_emit_warn(self) -> None:
         """Linux 上 ``.config`` 走标准分支，不得出现 macOS legacy warn。"""
         from ai_intervention_agent.config_manager import find_config_file
 

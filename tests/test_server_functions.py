@@ -12,9 +12,10 @@ from typing import Any, cast
 from unittest.mock import MagicMock, PropertyMock, patch
 
 import httpx
-from mcp.types import TextContent
+from mcp.types import ImageContent, TextContent
 
 import ai_intervention_agent.server as server
+import ai_intervention_agent.server_config as server_config
 import ai_intervention_agent.service_manager as service_manager
 from ai_intervention_agent.exceptions import (
     ServiceConnectionError,
@@ -56,15 +57,13 @@ class TestValidateInput(unittest.TestCase):
         self.assertLess(len(message), MAX_MESSAGE_LENGTH + 1000)
 
     def test_validate_options_filtering(self):
-        """测试选项过滤"""
+        """非字符串选项被丢弃，字符串选项按原顺序保留。"""
         from ai_intervention_agent.server import validate_input
 
-        # 混合类型的选项
         mixed_options = ["有效选项", 123, None, "另一个选项"]
         message, options = validate_input("消息", mixed_options)
 
-        # 非字符串选项应该被过滤
-        self.assertIsInstance(options, list)
+        self.assertEqual(options, ["有效选项", "另一个选项"])
 
     def test_validate_long_option_truncation(self):
         """长选项按 ``MAX_OPTION_LENGTH`` 截断。"""
@@ -202,7 +201,7 @@ class TestLaunchFeedbackUI(unittest.TestCase):
     """启动反馈 UI 函数测试"""
 
     def test_launch_feedback_ui_exists(self):
-        """``interactive_feedback`` 须为可导入的公开 API。"""
+        """``launch_feedback_ui`` 须为可导入的公开 API。"""
         from ai_intervention_agent.server import launch_feedback_ui
 
         self.assertTrue(callable(launch_feedback_ui))
@@ -360,15 +359,12 @@ class TestServerValidateInputAdvanced(unittest.TestCase):
             validate_input(cast(Any, None), [])
 
     def test_validate_with_numeric_option(self):
-        """测试数字选项"""
+        """全是数字的选项列表被清空，不转成字符串。"""
         from ai_intervention_agent.server import validate_input
 
         message, options = validate_input("消息", [123, 456])
 
-        self.assertIsInstance(options, list)
-
-
-# 更多边界测试
+        self.assertEqual(options, [])
 
 
 class TestServerAsyncFunctions(unittest.TestCase):
@@ -439,33 +435,6 @@ class TestServerWebUIManagement(unittest.TestCase):
         from ai_intervention_agent.server import wait_for_task_completion
 
         self.assertIsNotNone(wait_for_task_completion)
-
-
-# web_ui.py 测试
-
-
-def run_tests():
-    """运行所有服务器函数测试"""
-    loader = unittest.TestLoader()
-    suite = unittest.TestSuite()
-
-    suite.addTests(loader.loadTestsFromTestCase(TestValidateInput))
-    suite.addTests(loader.loadTestsFromTestCase(TestParseStructuredResponse))
-    suite.addTests(loader.loadTestsFromTestCase(TestWaitForTaskCompletion))
-    suite.addTests(loader.loadTestsFromTestCase(TestEnsureWebUIRunning))
-    suite.addTests(loader.loadTestsFromTestCase(TestLaunchFeedbackUI))
-    suite.addTests(loader.loadTestsFromTestCase(TestServerConstants))
-    suite.addTests(loader.loadTestsFromTestCase(TestServerLogger))
-    suite.addTests(loader.loadTestsFromTestCase(TestInteractiveFeedbackTool))
-    suite.addTests(loader.loadTestsFromTestCase(TestContentTypes))
-
-    runner = unittest.TextTestRunner(verbosity=2)
-    result = runner.run(suite)
-
-    return result.wasSuccessful()
-
-
-# 边界路径补充
 
 
 _SERVER_DIR = Path(server.__file__ or ".").resolve().parent
@@ -1631,14 +1600,15 @@ class TestGhostTaskCleanupOnTimeout(unittest.TestCase):
                 )
 
 
-# retry-before-close（避免 completed 任务被误 close）
 class TestRetryFetchBeforeClose(unittest.TestCase):
     """finally 里先 retry ``_fetch_result`` 再 close，避免 completed 任务因短暂 fetch 失败被删掉。"""
 
     @patch("ai_intervention_agent.service_manager.get_web_ui_config")
     @patch("ai_intervention_agent.service_manager.get_async_client")
-    def test_retry_recovers_result_skips_close(self, mock_get_client, mock_get_cfg):
-        """SSE 检测到 completed + 首次 fetch 抖动 → retry 成功 → 跳过 close。"""
+    def test_transient_503_does_not_close_a_completed_task(
+        self, mock_get_client, mock_get_cfg
+    ):
+        """SSE 不可用时，第一次轮询遇到 503，下一轮轮询取到 completed 结果，不调用 close。"""
         from unittest.mock import AsyncMock
 
         mock_get_cfg.return_value = (_make_config(), 120)
@@ -1653,8 +1623,8 @@ class TestRetryFetchBeforeClose(unittest.TestCase):
         async def stateful_get(*_args, **_kwargs):
             call_log["get_count"] += 1
             if call_log["get_count"] == 1:
-                # 首次抖动 503：_fetch_result 在 except Exception 路径
-                # 返回 None，正好复现"SSE 看到 completed + 本地 fetch 失败"
+                # 首次抖动 503：``_fetch_result`` 对非 200 状态码返回 None，
+                # 轮询等 2 s 后再取一次
                 resp = MagicMock()
                 resp.status_code = 503
                 resp.json.side_effect = ValueError("bad gateway")
@@ -1672,33 +1642,33 @@ class TestRetryFetchBeforeClose(unittest.TestCase):
         post_mock = AsyncMock()
         post_mock.return_value = MagicMock(status_code=200)
         client.post = post_mock
-        # 阻断 SSE，单独测 retry-before-close
+        # 阻断 SSE，只走轮询
         client.stream = MagicMock(side_effect=RuntimeError("SSE blocked in test"))
         mock_get_client.return_value = client
 
         with patch("ai_intervention_agent.server_config.BACKEND_MIN", 1):
             result = asyncio.run(server.wait_for_task_completion("t-jitter", timeout=3))
 
-        # 1) 最终拿到的是 retry 救回来的 result，不是 resubmit response
+        # 1) 最终拿到的是 completed 任务的结果，不是 resubmit response
         self.assertEqual(
             result,
             completed_result,
-            f"retry 必须把 result 救回来，实际：{result}",
+            f"必须取回 completed 任务的结果，实际：{result}",
         )
 
-        # 2) close 一次都不应被调，因为 retry 成功后 result_box[0] 已填
+        # 2) close 一次都不应被调：任务已完成，close 会把它删掉
         self.assertEqual(
             post_mock.call_count,
             0,
-            "retry 救回 result 后绝对不能再 close（会把 completed task 真删了）；"
+            "取回结果后不能再 close（会把 completed 任务删掉）；"
             f"实际 close 次数：{post_mock.call_count}",
         )
 
-        # 3) GET 至少被调 2 次（一次抖动 + 至少一次 retry）
+        # 3) GET 至少 2 次：一次 503，一次取到结果
         self.assertGreaterEqual(
             call_log["get_count"],
             2,
-            f"retry-before-close 必须确保至少 2 次 GET，实际：{call_log['get_count']}",
+            f"503 之后必须再取一次，实际 GET 次数：{call_log['get_count']}",
         )
 
     @patch("ai_intervention_agent.service_manager.get_web_ui_config")
@@ -1752,10 +1722,10 @@ class TestRetryFetchBeforeClose(unittest.TestCase):
     def test_retry_does_not_fire_when_result_already_present(
         self, mock_get_client, mock_get_cfg
     ):
-        """正常路径：``_sse_listener`` 已经填了 ``result_box`` → finally 跳过 retry。
+        """正常路径：轮询已经填了 ``result_box``，收场时不再重试，也不 close。
 
-        这条防 retry 错误改写已成功拿到的 result（``result_box[0] = retry_result``
-        在 None 检查内部，但要 lock 住未来重构不会把 retry 提到检查之外）。
+        重试只在没有结果时才跑。``wait_for_task_completion`` 里重试的 GET 在
+        ``result_box[0] is None`` 检查里面；重构时不能把它移到检查外面。
         """
         from unittest.mock import AsyncMock
 
@@ -1778,26 +1748,28 @@ class TestRetryFetchBeforeClose(unittest.TestCase):
         client.get = AsyncMock(side_effect=already_done)
         post_mock = AsyncMock()
         client.post = post_mock
-        # 阻断 SSE，fast poll 完成路径
+        # 阻断 SSE，只走轮询
         client.stream = MagicMock(side_effect=RuntimeError("SSE blocked in test"))
         mock_get_client.return_value = client
 
         result = asyncio.run(server.wait_for_task_completion("t-done", timeout=5))
 
         self.assertEqual(result, completed_result)
-        self.assertEqual(post_mock.call_count, 0, "完成路径不应触发 close（不变契约）")
+        self.assertEqual(post_mock.call_count, 0, "完成路径不应触发 close")
+        self.assertEqual(
+            get_count["value"], 1, "已有结果时只有轮询的那一次 GET，不应再重试"
+        )
 
 
-# 多次退避 retry-before-close
-class TestRetryBackoffSequenceR165(unittest.TestCase):
-    """指数退避多次 retry 后仍应拿回 result，跳过 close。"""
+class TestRetryBackoffSequence(unittest.TestCase):
+    """等待超时后，close 前的重试要拿回结果并跳过 close；退避序列逐项变大。"""
 
     def setUp(self):
-        # 每条测试用例都把 backoff 序列 patch 成全 0 加快测试运行；序列本身
-        # 是 module-level 常量，patch 局部生效。
+        # 每条测试都把退避序列换成全 0，重试不等待；序列本身是模块级常量，
+        # patch 只在测试期间生效。
         self._backoff_patcher = patch(
             "ai_intervention_agent.server_feedback._FETCH_RETRY_BACKOFF_S",
-            (0.0, 0.0, 0.0, 0.0, 0.0),  # 5 次 retry，仍然测覆盖率
+            (0.0, 0.0, 0.0, 0.0, 0.0),
         )
         self._backoff_patcher.start()
         self.addCleanup(self._backoff_patcher.stop)
@@ -1805,7 +1777,7 @@ class TestRetryBackoffSequenceR165(unittest.TestCase):
     @patch("ai_intervention_agent.service_manager.get_web_ui_config")
     @patch("ai_intervention_agent.service_manager.get_async_client")
     def test_retry_recovers_after_multiple_jitters(self, mock_get_client, mock_get_cfg):
-        """连续 fetch 失败后恢复，多次 retry 须救回 result。"""
+        """轮询和超时探测连续遇到 503，close 前的重试取到结果，不调用 close。"""
         from unittest.mock import AsyncMock
 
         mock_get_cfg.return_value = (_make_config(), 120)
@@ -1818,8 +1790,8 @@ class TestRetryBackoffSequenceR165(unittest.TestCase):
 
         async def jittery_then_recover(*_args, **_kwargs):
             call_log["get_count"] += 1
-            # 前 3 次抖动，第 4 次开始成功
-            # 注意：第 1 次 GET 由 _poll_fallback 触发，后续是 retry 路径
+            # 前 3 次 GET 返回 503：两次轮询（0 s、2 s）和一次超时探测（3 s）；
+            # 第 4 次 GET 是 close 前的第一次重试，拿到 completed。
             if call_log["get_count"] <= 3:
                 resp = MagicMock()
                 resp.status_code = 503
@@ -1846,30 +1818,30 @@ class TestRetryBackoffSequenceR165(unittest.TestCase):
                 server.wait_for_task_completion("t-r165-jitter", timeout=3)
             )
 
-        # 必须救回 result（不能因为单次 retry 不够就丢数据）
+        # 重试必须取回结果，不能丢数据
         self.assertEqual(
             result,
             completed_result,
-            f"多次 retry 必须能救回持续抖动后的 result，实际：{result}",
+            f"close 前的重试必须取回结果，实际：{result}",
         )
-        # close 绝对不应该被调
+        # 取回结果后不能 close：completed 任务会被删掉
         self.assertEqual(
             post_mock.call_count,
             0,
-            "持续抖动后 retry 救回 result，绝不能误删 COMPLETED task；"
+            "取回结果后不能 close（会把 completed 任务删掉）；"
             f"实际 close 次数：{post_mock.call_count}",
         )
-        # GET 次数至少 4 次（1 次首次 + 3 次抖动 retry）
+        # GET 至少 4 次：两次轮询、一次超时探测、一次重试
         self.assertGreaterEqual(
             call_log["get_count"],
             4,
-            f"必须做至少 4 次 GET 才能覆盖持续抖动，实际：{call_log['get_count']}",
+            f"必须有 3 次 503 和 1 次重试，实际 GET 次数：{call_log['get_count']}",
         )
 
     def test_backoff_sequence_starts_with_zero(self):
-        """退避序列首项为 0，表示首次 retry 无延迟。"""
+        """退避序列首项为 0，表示首次重试不等待。"""
 
-        # patch 影响 setUp 里的，这里直接 import 原始值需要 stop patcher
+        # setUp 已经换掉了序列；先停掉 patcher，才能读到原始值
         self._backoff_patcher.stop()
         try:
             from ai_intervention_agent.server_feedback import (
@@ -2958,7 +2930,7 @@ class TestLaunchFeedbackUIExtended(unittest.TestCase):
         mock_nm.send_notification.assert_called_once()
 
         # 回归保护：MCP 主进程必须同时承担 Bark 推送
-        # （否则"插件+MCP"场景会丢失 Bark 通知）
+        # （否则"扩展+MCP"场景会丢失 Bark 通知）
         call_kwargs = mock_nm.send_notification.call_args.kwargs
         types = call_kwargs.get("types") or []
         self.assertIn(NotificationType.SYSTEM, types)
@@ -3056,7 +3028,7 @@ class TestLaunchFeedbackUIExtended(unittest.TestCase):
     )
     @patch("ai_intervention_agent.server_feedback.NOTIFICATION_AVAILABLE", False)
     def test_timeout_ensures_minimum(self, mock_tid, mock_cfg, mock_arun):
-        """timeout 小于 300 时会被提升到 300"""
+        """timeout 大于 0 且小于 300 时，按 300 秒算后端等待上限"""
         mock_cfg.return_value = (_make_config(), 120)
 
         mock_resp = MagicMock()
@@ -3066,12 +3038,20 @@ class TestLaunchFeedbackUIExtended(unittest.TestCase):
 
         mock_client = MagicMock()
         mock_client.post.return_value = mock_resp
-        with patch(
-            "ai_intervention_agent.service_manager.get_sync_client",
-            return_value=mock_client,
+        with (
+            patch(
+                "ai_intervention_agent.service_manager.get_sync_client",
+                return_value=mock_client,
+            ),
+            patch(
+                "ai_intervention_agent.server_config.calculate_backend_timeout",
+                wraps=server_config.calculate_backend_timeout,
+            ) as spy_backend_timeout,
         ):
             result = server.launch_feedback_ui("hello", timeout=10)
         self.assertEqual(result["user_input"], "ok")
+        spy_backend_timeout.assert_called_once()
+        self.assertEqual(spy_backend_timeout.call_args.kwargs["max_timeout"], 300)
 
     @patch("ai_intervention_agent.server_feedback.asyncio.run")
     @patch("ai_intervention_agent.service_manager.get_web_ui_config")
@@ -3494,13 +3474,17 @@ class TestInteractiveFeedback(unittest.TestCase):
     )
     @patch("ai_intervention_agent.server_feedback.NOTIFICATION_AVAILABLE", False)
     def test_success_with_images(self, mock_tid, mock_cfg, mock_ensure, mock_wait):
-        """含图片的结构化响应"""
+        """含图片的结构化响应：先放 ImageContent，最后放一条 TextContent"""
         mock_cfg.return_value = (_make_config(), 120)
         mock_ensure.return_value = None
+        one_pixel_png = (
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGA"
+            "WjR9awAAAABJRU5ErkJggg=="
+        )
         mock_wait.return_value = {
             "user_input": "see image",
             "selected_options": [],
-            "images": [],
+            "images": [{"data": one_pixel_png, "mimeType": "image/png"}],
         }
 
         mock_resp = MagicMock()
@@ -3508,7 +3492,13 @@ class TestInteractiveFeedback(unittest.TestCase):
 
         with self._patch_async_post(return_value=mock_resp):
             result = self._run("test prompt")
-        self.assertIsInstance(result, list)
+        self.assertEqual(len(result), 2)
+        image, text = result
+        self.assertIsInstance(image, ImageContent)
+        self.assertEqual(image.mime_type, "image/png")
+        self.assertEqual(image.data, one_pixel_png)
+        self.assertIsInstance(text, TextContent)
+        self.assertIn("用户输入: see image", text.text)
 
     @patch("ai_intervention_agent.server_feedback.wait_for_task_completion")
     @patch("ai_intervention_agent.service_manager.ensure_web_ui_running")
@@ -3543,11 +3533,12 @@ class TestInteractiveFeedback(unittest.TestCase):
         "ai_intervention_agent.server_config._generate_task_id",
         return_value="if-task-16",
     )
-    @patch("ai_intervention_agent.server_feedback.NOTIFICATION_AVAILABLE", False)
+    @patch("ai_intervention_agent.server_feedback.notification_manager")
+    @patch("ai_intervention_agent.server_feedback.NOTIFICATION_AVAILABLE", True)
     def test_long_message_truncated_for_notification(
-        self, mock_tid, mock_cfg, mock_ensure, mock_wait
+        self, mock_nm, mock_tid, mock_cfg, mock_ensure, mock_wait
     ):
-        """消息超过 100 字符时截断"""
+        """消息超过 100 字符时，推送正文取前 100 个字符并加 ``...``"""
         mock_cfg.return_value = (_make_config(), 120)
         mock_ensure.return_value = None
         mock_wait.return_value = {"user_input": "ok"}
@@ -3558,6 +3549,10 @@ class TestInteractiveFeedback(unittest.TestCase):
         with self._patch_async_post(return_value=mock_resp):
             result = self._run("A" * 200)
         self.assertIsInstance(result, list)
+        mock_nm.send_notification.assert_called_once()
+        self.assertEqual(
+            mock_nm.send_notification.call_args.kwargs["message"], "A" * 100 + "..."
+        )
 
     @patch("ai_intervention_agent.service_manager.ensure_web_ui_running")
     @patch("ai_intervention_agent.service_manager.get_web_ui_config")
@@ -3609,7 +3604,7 @@ class TestInteractiveFeedback(unittest.TestCase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  FeedbackServiceContext.launch_feedback_ui_method (line 1617)
+#  FeedbackServiceContext.launch_feedback_ui_method
 # ═══════════════════════════════════════════════════════════════════════════
 class TestFeedbackServiceContextMethod(unittest.TestCase):
     @patch(

@@ -20,7 +20,7 @@ For a backport to an older line, open a discussion first. We decide case by case
 Preferred channel:
 
 1. [Security tab → Report a vulnerability][ghsa] (private advisory, maintainers only).
-2. Include: component (Web UI / VSCode extension / MCP server / AppleScript executor), version, reproduction, impact (RCE / XSS / secret leak / DoS / …).
+2. Include: component (Web UI / VS Code extension / MCP server / AppleScript executor), version, reproduction, impact (RCE / XSS / secret leak / DoS / …).
 3. Attach PoC binaries or screenshots inside the advisory, not in public channels.
 
 If GitHub is unavailable, email the maintainer from the address on `@xiadengma`'s profile. Subject: `[SECURITY] ai-intervention-agent`.
@@ -51,7 +51,7 @@ Pick bind interface, `allowed_networks`, or SSH tunnel to match your threat mode
 ## Out of scope
 
 - Vulnerabilities in dependencies (report upstream; Dependabot opens patch PRs here).
-- Issues that need local shell or filesystem access the user already has (AppleScript executor is local-only; see **AppleScript executor security model** in [`packages/vscode/README.md`](../packages/vscode/README.md)).
+- Issues that need local shell or filesystem access the user already has (AppleScript executor is local-only; see **AppleScript executor (macOS only) · security model** in [`packages/vscode/README.md`](../packages/vscode/README.md)).
 - Social engineering of maintainers.
 
 [ghsa]: https://github.com/xiadengma/ai-intervention-agent/security/advisories/new

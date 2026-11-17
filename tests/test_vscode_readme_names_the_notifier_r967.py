@@ -23,8 +23,8 @@ INFO_PLIST = (
 )
 PROVIDERS = VSCODE / "notification-providers.ts"
 CASES = (
-    ("README.md", "## macOS native notifications"),
-    ("README.zh-CN.md", "## macOS 原生通知"),
+    ("README.md", "## macOS notification banners"),
+    ("README.zh-CN.md", "## macOS 通知横幅"),
 )
 
 

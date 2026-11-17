@@ -159,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
         help=(
             "Directory to scan for ``*.json`` locale bundles. "
             "May be passed multiple times; if omitted, scans the "
-            "project's ``static/locales`` and "
+            "project's ``src/ai_intervention_agent/static/locales`` and "
             "``packages/vscode/locales`` trees."
         ),
     )
@@ -167,8 +167,8 @@ def main(argv: list[str] | None = None) -> int:
         "--json",
         dest="as_json",
         action="store_true",
-        help="Emit a JSON array of violations to stdout instead of "
-        "human-readable lines on stderr.",
+        help="Also write a JSON array of the violations to stdout. "
+        "The human-readable lines on stderr stay.",
     )
     args = parser.parse_args(argv)
 

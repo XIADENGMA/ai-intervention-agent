@@ -127,6 +127,7 @@ def _interpreter_is_exiting() -> bool:
 _NOTIFICATION_WORKER_COUNT = len(NotificationType)
 
 
+# 重试延迟再加 0 到 50% 的随机抖动，免得同时失败的几个事件在同一时刻一起重试。
 _RETRY_DELAY_JITTER_RATIO = 0.5
 
 # 网页和声音渠道在服务端只把数据写进事件的 metadata，没有代码读它：写进去就算"成功"
@@ -438,16 +439,18 @@ class NotificationManager:
 
         要独立对象用 ``_create_test_instance()``；要沿用同一单例引用但归零状态用本方法。
         ``tests/conftest.py`` 的 ``_isolate_config_and_notification_singletons`` 会在每条
-        用例前后自动调用 ``reset_for_testing()``。
+        用例开始前自动调用 ``reset_for_testing()``；用例结束时它另外调用 ``shutdown`` 和
+        ``restart``，不调用本方法。
 
         会重置：``_stats``（含 providers 子表）、``_callbacks``、``_delayed_timers``、
         ``_provider_latency_histograms``、``_finalized_event_ids``、``_event_queue``、
         ``_inflight_persisted_ids``、``_inflight_seen_at_startup``；pending 定时器会 cancel。
 
         不重置（保留 singleton integrity / lifecycle）：``config``（仍由 ConfigManager 控制）、
-        ``_initialized``（避免再次触发 ``__init__`` 读配置文件）、``_executor``、
-        ``_worker_thread``、``_stop_event``（由 shutdown 与 restart 管理 lifecycle），以及
-        ``_stats_lock`` 等 lock 对象本身（只覆盖锁内 state，不替换 lock 实例）。
+        ``_initialized``（避免再次触发 ``__init__`` 读配置文件）、``_executor``（由 shutdown 与
+        restart 管理 lifecycle）、``_worker_thread`` 和 ``_stop_event``（没有代码使用它们，
+        只在 ``__init__`` 里赋初值），以及 ``_stats_lock`` 等 lock 对象本身（只覆盖锁内 state，
+        不替换 lock 实例）。
 
         请勿把本方法改成「全部清空」：替换并发中仍被持有的 lock 或 executor 会引入新的 flake。
         """
@@ -551,7 +554,7 @@ class NotificationManager:
 
     @staticmethod
     def _safe_close_provider(provider: Any) -> None:
-        """尽力关闭 provider 资源（如 requests.Session），失败不抛异常。"""
+        """尽力关闭 provider 资源（如 Bark 的 ``httpx.Client``），失败不抛异常。"""
         try:
             close = getattr(provider, "close", None)
             if callable(close):
@@ -574,7 +577,7 @@ class NotificationManager:
     _DEFAULT_LATENCY_BUCKET_COUNTS: dict[float, int] = dict.fromkeys(
         _DEFAULT_LATENCY_BUCKETS_SECONDS, 0
     )
-    """通知发送延迟桶（秒）；详情见本类上方 ``#`` 注释。"""
+    """每个桶上界（秒）对应的计数，全部从 0 开始；每个 provider 复制一份。桶的取值见上方 ``#`` 注释。"""
 
     def _record_provider_latency_bucket(
         self, provider_name: str, duration_seconds: float
@@ -820,8 +823,8 @@ class NotificationManager:
 
         延迟 = ``retry_delay`` + ``jitter``，``jitter`` ∈ [0,
         ``retry_delay`` * ``_RETRY_DELAY_JITTER_RATIO``]。``retry_delay
-        == 0`` 时退化为「立即重试」（jitter 也跳过；见模块级常量
-        ``_RETRY_DELAY_JITTER_RATIO`` 的设计说明）。
+        == 0`` 时退化为「立即重试」（jitter 也跳过；比例和用意见模块级常量
+        ``_RETRY_DELAY_JITTER_RATIO`` 上方的注释）。
 
         ``types`` 是要重试的渠道（缺省为事件的全部渠道），``delivered`` 是此前的几轮里
         是否已经送达；两者原样交给 ``_process_event``。

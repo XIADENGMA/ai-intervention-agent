@@ -259,7 +259,7 @@ class TestPreCommitConfig(unittest.TestCase):
         config_path = REPO_ROOT / ".pre-commit-config.yaml"
         config_text = config_path.read_text(encoding="utf-8")
         self.assertIn(
-            "uv run python scripts/check_css_quote_consistency.py --quiet",
+            "uv run --frozen python scripts/check_css_quote_consistency.py --quiet",
             config_text,
         )
 

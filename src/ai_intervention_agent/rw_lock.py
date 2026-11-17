@@ -1,4 +1,7 @@
-"""Small read/write lock primitive shared by config and task queues."""
+"""Small read/write lock primitive for the task queue.
+
+``config_manager`` re-exports the name for old imports; it does not use the lock.
+"""
 
 from __future__ import annotations
 

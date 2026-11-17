@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 
-class _R112TestBase(unittest.TestCase):
+class _TestBase(unittest.TestCase):
     _port: int = 19112
     _ui: Any = None
     _client: Any = None
@@ -71,7 +71,7 @@ class _R112TestBase(unittest.TestCase):
             cls._tmp.cleanup()
 
 
-class TestFontsExtensionWhitelistR112(_R112TestBase):
+class TestFontsExtensionWhitelist(_TestBase):
     """``/fonts/<filename>`` 扩展名白名单回归。"""
 
     def test_woff_allowed_serves_content(self) -> None:
@@ -128,7 +128,7 @@ class TestFontsExtensionWhitelistR112(_R112TestBase):
         resp.close()
 
 
-class TestIconsExtensionWhitelistR112(_R112TestBase):
+class TestIconsExtensionWhitelist(_TestBase):
     """``/icons/<filename>`` 扩展名白名单回归。"""
 
     def test_png_allowed_serves_content(self) -> None:

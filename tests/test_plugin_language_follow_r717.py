@@ -1,4 +1,4 @@
-"""VS Code 插件与 Web UI 语言设置保持同步。
+"""VS Code 扩展与 Web UI 语言设置保持同步。
 
 空闲轮询、SSE ``config_changed`` 与宿主重连均触发 ``syncServerLanguage``。
 ``auto`` 跟 VS Code 显示语言；``zh-TW`` 不得折叠；``data-i18n*`` 与动态文案随切换重绘；

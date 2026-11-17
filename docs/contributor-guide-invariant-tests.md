@@ -13,7 +13,7 @@
 ## 1. What is an invariant test?
 
 An **invariant test** asserts a structural property of the codebase or its
-artifacts that must stay true across refactors. It is not a behavioural test that
+artifacts that must stay true across refactors. It is not a behavioral test that
 runs the product and checks outputs. It is a contract on shape, wiring, or docs.
 
 Three examples the tree locks today:
@@ -27,7 +27,7 @@ Three examples the tree locks today:
   webview cannot import outside `packages/vscode`, so the two copies must move
   together.
 - `scripts/smoke_test_r50.py` `needed` must list every scalar field in the
-  `SSEBusStatsSnapshot` TypedDict in `task.py`, so production smoke checks do
+  `SSEBusStatsSnapshot` TypedDict in `web_ui_routes/task.py`, so production smoke checks do
   not miss a new SSE field.
 
 Most invariant tests finish in milliseconds and pay back on every refactor and
@@ -38,7 +38,7 @@ every onboarding.
 Before you add a feature, ask:
 
 1. **Does correctness depend on more than one file staying in sync?** If yes, plan
-   a guard test. If one module owns the truth, behavioural tests may suffice.
+   a guard test. If one module owns the truth, behavioral tests may suffice.
 2. **Would a reviewer reliably catch the rule?** Metric name parity between JSON
    and Python often slips review. A positive integer bound on a config field
    usually does not.
@@ -86,9 +86,9 @@ have a matching Y).
 
 **Use case:** count or constrain calls and references structurally.
 
-**Example:** `tests/test_sse_event_schemas_r198.py` walks `src/**/*.py`,
+**Example:** `tests/test_sse_event_schemas_r198.py` walks `src/ai_intervention_agent/**/*.py`,
 parses with `ast.parse`, collects `_sse_bus.emit("<literal>", ...)` event types,
-and requires each literal in `KNOWN_SSE_EVENTS` inside `sse_event_schemas.py`.
+and requires each literal in `EVENT_SCHEMAS` inside `sse_event_schemas.py`.
 
 ```python
 import ast
@@ -206,7 +206,7 @@ def test_twins_are_byte_identical() -> None:
 
 ## 4. Anti-patterns to avoid
 
-- Do not duplicate a behavioural test. If runtime tests already fail when the
+- Do not duplicate a behavioral test. If runtime tests already fail when the
   handler breaks, you do not need `test_handler_function_exists`.
 - Do not lock a count that must grow without bound (for example tool count). Use
   `>=` or a sane band when the set is meant to expand.
@@ -225,11 +225,11 @@ def test_twins_are_byte_identical() -> None:
    that folder.
 4. Open with a module docstring: what drift you block, what files matter, how
    to fix a typical failure.
-5. Prefer `unittest.TestCase` to match neighbouring modules.
+5. Prefer `unittest.TestCase` to match neighboring modules.
 6. Run `uv run pytest path/to/your/test_file.py` on a clean tree.
 7. Break the rule on purpose once and confirm the message tells a contributor
    what to edit. Rewrite weak messages before you merge.
-8. Land the guard with the feature it protects and note the behaviour in
+8. Land the guard with the feature it protects and note the behavior in
    `CHANGELOG.md` if user-visible.
 
 ## 6. Invariant test map
@@ -241,14 +241,14 @@ search by topic name. Add a row only when you introduce a new family or pattern.
 
 | Test file | Locks |
 | --- | --- |
-| `tests/test_notification_manager_console_noise_invariant_r216.py` | `notification-manager.js` has no `console.log(` calls. |
+| `tests/test_notification_manager_console_noise_invariant_r216.py` | `notification-manager.js` has no `console.log(` calls and keeps at least 20 `console.debug(` calls. |
 | `tests/test_static_js_console_log_demotion_invariant_r217.py` | Listed project JS files keep `console.log(` at zero. |
 
 ### AST call-site checks
 
 | Test file | Locks |
 | --- | --- |
-| `tests/test_sse_event_schemas_r198.py` | Every `_sse_bus.emit` literal is listed in `KNOWN_SSE_EVENTS`. |
+| `tests/test_sse_event_schemas_r198.py` | Every `_sse_bus.emit` literal is listed in `EVENT_SCHEMAS`. |
 
 ### JSON and YAML structure
 
@@ -261,23 +261,26 @@ search by topic name. Add a row only when you introduce a new family or pattern.
 | Test file | Locks |
 | --- | --- |
 | `tests/test_feat_i18n_untranslated_keys_audit_r350.py` | Untranslated zh-CN strings stay under the configured ratio ceiling. |
-| `tests/test_i18n_locale_key_parity.py` | `en.json` and `zh-CN.json` expose the same key set. |
+| `tests/test_i18n_locale_key_parity.py` | Every Web UI locale and the VS Code mirror match `en.json` in keys, leaf types, and `{{placeholder}}` names. |
 
 ### Cross-file parity
 
 | Test file | Locks |
 | --- | --- |
-| `tests/test_smoke_test_r50_field_drift_invariant_r215.py` | `smoke_test_r50.py` `needed` matches `SSEBusStatsSnapshot` fields. |
+| `tests/test_smoke_test_r50_field_drift_invariant_r215.py` | `smoke_test_r50.py` `needed` matches the scalar fields of `SSEBusStatsSnapshot`. |
 | `tests/test_state_machine.py` | Web UI `state.js` and VS Code `webview-state.js` stay byte-identical. |
 
 ### Docs facts
 
 | Test file | Locks |
 | --- | --- |
-| `tests/test_documented_commands_and_endpoints_exist_r872.py` | Documented shell and package commands exist and run. |
-| `tests/test_links_into_the_repo_resolve_r1091.py` | Relative links from docs to repo paths resolve. |
+| `tests/test_documented_commands_and_endpoints_exist_r872.py` | Documented `npm run` scripts, HTTP routes, environment variables, and `localStorage` keys exist in the repo. |
+| `tests/test_links_into_the_repo_resolve_r1091.py` | Absolute `github.com/.../blob/main/...` links in code, templates, and the served API docs point to real files and headings. |
 | `tests/test_markdown_anchor_links_resolve_r910.py` | Intra-doc `#fragment` links resolve to heading slugs. |
-| `tests/test_references_into_the_code_resolve_r1088.py` | Backtick file and symbol references in docs resolve in the tree. |
+| `tests/test_references_into_the_code_resolve_r1088.py` | Backtick repo paths in docs exist in the tree, and no page or comment cites a source line number. |
+| `tests/test_docs_say_what_the_code_does.py` | Defaults, routes, steps, and commands that the docs state match the code. |
+| `tests/test_outward_text_uses_american_spelling.py` | Docs, templates, scripts, and Python sources use one (American) spelling. |
+| `tests/test_the_screens_use_one_vocabulary.py` | No locale text uses a retired word, and `docs/product.md` and `docs/product.zh-CN.md` name the settings screens as they read. |
 
 ### Build artifacts
 
@@ -298,8 +301,8 @@ search by topic name. Add a row only when you introduce a new family or pattern.
 
 | Test file | Locks |
 | --- | --- |
-| `tests/test_decorative_svgs_aria_hidden_invariant_r230.py` | Decorative SVGs in `web_ui.html` are marked `aria-hidden`. |
-| `tests/test_white_text_contrast_everywhere_r983.py` | White text on brand colors meets contrast thresholds. |
+| `tests/test_decorative_svgs_aria_hidden_invariant_r230.py` | Decorative SVGs in `web_ui.html` carry `aria-hidden="true"` and `focusable="false"`. |
+| `tests/test_white_text_contrast_everywhere_r983.py` | White text on any opaque background meets WCAG AA (4.5:1) in both themes. |
 
 ### Runtime and HTTP contracts
 
@@ -307,13 +310,13 @@ search by topic name. Add a row only when you introduce a new family or pattern.
 | --- | --- |
 | `tests/test_stale_precompressed_fallback_r710.py` | Stale `.br` or `.gz` siblings are not served when the source is newer. |
 | `tests/test_forced_colors_r1103.py` | Core UI remains usable under `forced-colors` media queries. |
-| `tests/test_i18n_dynamic_content_guard_r709.py` | `translateDOM` does not wipe rendered task prompts after i18n refresh. |
+| `tests/test_i18n_dynamic_content_guard_r709.py` | `translateDOM` does not overwrite text that JS wrote (task prompt, placeholders, status lines). |
 
 ### Meta (this guide)
 
 | Test file | Locks |
 | --- | --- |
-| `tests/test_invariant_test_guide_catalogue_r227.py` | Catalogue paths in this guide exist and match across languages. |
+| `tests/test_invariant_test_guide_catalogue_r227.py` | Catalog paths in this guide exist and match across languages. |
 | `tests/test_feat_contributor_guide_bilingual_parity_r400.py` | English and Chinese guides keep section parity. |
 
 ## 7. Further reading

@@ -87,7 +87,7 @@ def _extract_function_body(src: str, fn_signature_regex: str) -> str:
     raise AssertionError("brace mismatch")
 
 
-class TestLoadConfigNullChecksR285(unittest.TestCase):
+class TestLoadConfigNullChecks(unittest.TestCase):
     """``loadConfig()`` 三处 DOM 访问都有 null check。"""
 
     src = APP_JS.read_text(encoding="utf-8")
@@ -122,26 +122,26 @@ class TestLoadConfigNullChecksR285(unittest.TestCase):
         )
 
 
-class TestR268R279R280PreservedR285(unittest.TestCase):
+class TestEarlierNullGuardsStayInPlace(unittest.TestCase):
     """submitFeedback / openConfigFileInIde 的既有 null guard 仍在。"""
 
     app_src = APP_JS.read_text(encoding="utf-8")
 
-    def test_r268_finally_null_check_preserved(self) -> None:
+    def test_finally_null_check_preserved(self) -> None:
         self.assertRegex(
             self.app_src,
             r"finally\s*\{[\s\S]{0,800}?if\s*\(\s*submitBtn\s*\)",
             "sanity: submitBtn finally 块内仍有 null-check",
         )
 
-    def test_r280_submit_entry_preserved(self) -> None:
+    def test_submit_entry_preserved(self) -> None:
         self.assertRegex(
             self.app_src,
             r"feedbackTextEl\s*=\s*document\.getElementById\(\s*[\'\"]feedback-text[\'\"]\s*\)",
             "sanity: feedback-text 入口仍有 null-check",
         )
 
-    def test_r279_settings_manager_preserved(self) -> None:
+    def test_settings_manager_preserved(self) -> None:
         sm = (
             REPO_ROOT
             / "src"

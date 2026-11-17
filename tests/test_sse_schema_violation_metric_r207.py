@@ -211,7 +211,7 @@ class TestPrometheusOutputFormat(unittest.TestCase):
     def setUp(self) -> None:
         _clear_log_dedup_cache()
 
-    def test_help_contains_r207_f_205_2_absent_keywords(self) -> None:
+    def test_help_contains_the_documented_keywords(self) -> None:
         """HELP 须含 ``AIIA_SSE_SCHEMA_VALIDATE``、``absent``、``Multi-field`` 等关键词。"""
         bus = _make_bus_with_env("warn")
         payload = _render_with_bus(bus)

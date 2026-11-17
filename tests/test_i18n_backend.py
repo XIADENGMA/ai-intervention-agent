@@ -239,7 +239,7 @@ class TestBackendDetectRequestLang:
     def test_get_locale_message_auto_detects_lang_when_none(self) -> None:
         """``lang=None`` → 自动调用 ``detect_request_lang()``。
 
-        覆盖 ``get_locale_message`` 的 L131-132 分支：caller 不显式传 lang 时
+        覆盖 ``get_locale_message`` 的自动检测分支：caller 不显式传 lang 时
         应当走自动检测路径，返回应是检测出的语言对应的本地化值。
         """
         from unittest.mock import patch
@@ -248,7 +248,7 @@ class TestBackendDetectRequestLang:
             "ai_intervention_agent.i18n.detect_request_lang", return_value="zh-CN"
         ):
             out = i18n.get_locale_message("feedback.submitted")
-        assert out == "反馈已提交"
+        assert out == "回复已发送"
 
     def test_format_error_falls_back_to_unformatted_template(self) -> None:
         """``str.format`` 抛 ``KeyError`` 时静默返回原模板（不让上层 caller 崩）。

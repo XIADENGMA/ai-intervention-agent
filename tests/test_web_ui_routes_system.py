@@ -427,7 +427,7 @@ class TestSystemHelpers(unittest.TestCase):
 #  GET /api/system/network-base-url-status: 探测 effective base URL 是否对外可达
 # ════════════════════════════════════════════════════════════════════════════
 class TestNetworkBaseUrlStatusEndpoint(_SystemRouteBase):
-    """``/api/system/network-base-url-status`` 四种 recommendation 与异常时 500。"""
+    """``/api/system/network-base-url-status`` 三种 recommendation 与异常时 500。"""
 
     _port = 19130
 

@@ -40,7 +40,7 @@ def _build_provider_stats(
 ) -> dict[str, Any]:
     """造一个跟 NotificationManager.get_status()['stats']['providers'][type]
     同结构的 dict。``success_rate`` / ``avg_latency_ms`` 直接传，模拟
-    NotificationManager line 1488-1502 已经在 status 里算好。"""
+    NotificationManager 已经在 status 里算好。"""
     return {
         "attempts": attempts,
         "success": success,

@@ -559,7 +559,7 @@ class TestImageUploadCreateImageBitmapInvariants(unittest.TestCase):
 # cross-cutting source checks
 
 
-class TestR2012CumulativeContract(unittest.TestCase):
+class TestCumulativeContract(unittest.TestCase):
     """三项优化作为整体，任一项不可被单点回退。"""
 
     def test_web_ui_has_read_inline_locale_json_function(self) -> None:

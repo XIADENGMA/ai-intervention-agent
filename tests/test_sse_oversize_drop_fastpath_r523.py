@@ -15,7 +15,7 @@ from ai_intervention_agent.web_ui_routes.task import (
 )
 
 
-class TestSSEOversizeDropFormatterR523(unittest.TestCase):
+class TestSSEOversizeDropFormatter(unittest.TestCase):
     def test_formatter_returns_parseable_fixed_schema_json(self) -> None:
         payload = _format_sse_oversize_drop_payload(
             'task_"changed"\n中文',
@@ -47,7 +47,7 @@ class TestSSEOversizeDropFormatterR523(unittest.TestCase):
             )
 
 
-class TestSSEOversizeDropEmitFastPathR523(unittest.TestCase):
+class TestSSEOversizeDropEmitFastPath(unittest.TestCase):
     def test_oversize_branch_uses_dedicated_formatter(self) -> None:
         source = inspect.getsource(_SSEBus.emit)
         oversize_branch = source.split("if exceeds_limit:", 1)[1].split(

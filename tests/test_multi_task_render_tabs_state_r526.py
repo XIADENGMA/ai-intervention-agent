@@ -61,7 +61,7 @@ def _run_node(script: str) -> dict[str, Any]:
     return json.loads(completed.stdout)
 
 
-class TestTaskTabRenderStateSourceR526(unittest.TestCase):
+class TestTaskTabRenderStateSource(unittest.TestCase):
     def setUp(self) -> None:
         source = _read_source()
         self.helper_body = _extract_function_body(source, "_buildTaskTabRenderState")
@@ -92,7 +92,7 @@ class TestTaskTabRenderStateSourceR526(unittest.TestCase):
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestTaskTabRenderStateRuntimeR526(unittest.TestCase):
+class TestTaskTabRenderStateRuntime(unittest.TestCase):
     def test_render_state_preserves_order_and_skips_completed_tabs(self) -> None:
         script = textwrap.dedent(
             f"""

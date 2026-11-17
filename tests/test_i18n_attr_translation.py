@@ -125,7 +125,7 @@ class TestAttributeBindingCoverage(unittest.TestCase):
         """Defense-in-depth: even if both halves drift in lockstep from
         the EXPECTED_BINDINGS dict above, they must not drift apart from
         each other. This catches the case where only one side was updated
-        (e.g. added data-i18n-foo on Web UI but forgot VSCode mirror)."""
+        (e.g. added data-i18n-foo on Web UI but forgot VS Code mirror)."""
         self.assertEqual(
             self.web_bindings,
             self.vsc_bindings,
@@ -133,8 +133,8 @@ class TestAttributeBindingCoverage(unittest.TestCase):
                 f"ATTR_BINDINGS drift detected between halves.\n"
                 f"  web = {self.web_bindings}\n"
                 f"  vsc = {self.vsc_bindings}\n"
-                f"Both must stay identical (see BEST_PRACTICES_PLAN.tmp.md "
-                f"§T1 v3 §4 cross-platform contract)."
+                f"Both must stay identical: the Web UI and the VS Code webview "
+                f"translate the same attributes."
             ),
         )
 

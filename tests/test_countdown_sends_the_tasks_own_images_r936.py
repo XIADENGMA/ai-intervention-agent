@@ -316,8 +316,8 @@ class TestTheGuidesSayImagesCount(unittest.TestCase):
         self.assertIn("只贴了图片也算回答", read("docs/mcp_tools.zh-CN.md"))
         self.assertIn("the images attached", read("docs/architecture.md"))
         self.assertIn("贴的图片", read("docs/architecture.zh-CN.md"))
-        self.assertIn("submits your typed text and attached images", read("README.md"))
-        self.assertIn("输入的文本和贴的图片", read("README.zh-CN.md"))
+        self.assertIn("sends your typed text and attached images", read("README.md"))
+        self.assertIn("发送你输入的文字和贴的图片", read("README.zh-CN.md"))
 
 
 if __name__ == "__main__":

@@ -60,7 +60,7 @@ def _run_node(script: str) -> dict[str, Any]:
     return json.loads(completed.stdout)
 
 
-class TestTaskRefreshStateSourceR527(unittest.TestCase):
+class TestTaskRefreshStateSource(unittest.TestCase):
     def setUp(self) -> None:
         source = _read_source()
         self.helper_body = _extract_function_body(source, "_buildTaskRefreshState")
@@ -101,7 +101,7 @@ class TestTaskRefreshStateSourceR527(unittest.TestCase):
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestTaskRefreshStateRuntimeR527(unittest.TestCase):
+class TestTaskRefreshStateRuntime(unittest.TestCase):
     def test_refresh_state_preserves_server_active_priority_and_completed_cleanup(
         self,
     ) -> None:

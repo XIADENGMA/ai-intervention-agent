@@ -252,7 +252,8 @@ a{{color:#0366d6}}h1{{font-size:1.4em;margin-bottom:8px}}p{{margin:12px 0}}</sty
 subprocess cold-start fast (saves ~75 ms by skipping <code>flasgger</code> import).</p>
 <p>To enable the Swagger UI, set the environment variable
 <code>AI_AGENT_ENABLE_SWAGGER=1</code> (or <code>true</code> / <code>yes</code> / <code>on</code>)
-when launching <code>web_ui.py</code> and reload this page.</p>
+in the <code>env</code> of the MCP server entry, restart the MCP server and open this page again.
+The Web UI reads the variable once, when its process starts.</p>
 <p>The REST API of this Web UI works as usual. Only the interactive documentation viewer is
 off. The <a href="{github_url}/blob/main/docs/api/index.md">API docs</a> in the
 repository describe the Python modules and the request flow.</p>
@@ -603,7 +604,10 @@ class WebFeedbackUI(
         self.setup_routes()
 
     def _ensure_base_config_runtime_hooks_registered(self) -> None:
-        """Register config callbacks on first request that touches config."""
+        """Register the base config callbacks on the first HTTP request.
+
+        The ``before_request`` hook of ``web_ui_security`` calls this, except under ``TESTING``.
+        """
         if self._base_config_runtime_hooks_registered:
             return
         with self._base_config_runtime_hooks_lock:
@@ -1086,8 +1090,9 @@ class WebFeedbackUI(
             - 依据 `protocol_version` 决定是否需要兼容模式或提示升级
             - 依据 `features` 决定是否启用某个 UI 入口
 
-            `server_version` 来自 pyproject.toml；`build_id` 是环境变量 `AIIA_BUILD_ID`
-            的值，没设置时为空字符串。详见 `protocol.py`。
+            `server_version` 是本包的版本号：已安装时读包的元数据，否则读仓库里的
+            pyproject.toml；`build_id` 是环境变量 `AIIA_BUILD_ID` 的值，没设置时为空字符串。
+            详见 `protocol.py`。
             ---
             tags:
               - System
@@ -1141,6 +1146,7 @@ class WebFeedbackUI(
             """更新界面语言配置并持久化到 config.toml
 
             请求体必须是 JSON 对象，否则 400（``invalid_json`` / ``invalid_body``）；
+            ``language`` 不在支持的取值里时也是 400（这时响应没有 ``error`` 字段）。
             对象里没有 ``language`` 视为 ``auto``。
             ---
             tags:
@@ -1312,8 +1318,8 @@ class WebFeedbackUI(
 
                 return (
                     '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
-                    "<title>Task / page not found</title></head><body>"
-                    "<h1>404 — page or task not found</h1>"
+                    "<title>Page not found</title></head><body>"
+                    "<h1>404: page or question not found</h1>"
                     f"<p>Path: <code>{escape(_request.path)}</code></p>"
                     '<p><a href="/">Return to home</a></p>'
                     "</body></html>",
@@ -1342,9 +1348,13 @@ class WebFeedbackUI(
     def _get_template_context(self) -> dict[str, Any]:
         """构建 Jinja2 模板渲染上下文。
 
-        返回 render_template('web_ui.html', **ctx) 所需的全部变量：
-        csp_nonce / version / github_url / language / css_version /
-        multi_task_version / theme_version / app_version / inline_locale_json。
+        返回 render_template('web_ui.html', **ctx) 所需的变量：csp_nonce / version /
+        github_url / language / html_lang / html_dir / ios_a2hs_dismissed /
+        feedback_text_max_bytes / inline_locale_json，以及每个静态资源的版本号
+        （``css_version``、``app_version``、``locale_versions`` 等一组 ``*_version``）。
+
+        ``ios_a2hs_dismissed``：用户是否已关掉 iOS「添加到主屏幕」横幅，
+        读 ``[web_ui] ios_a2hs_hint_dismissed``，读不出来时为 ``False``。
 
         ``inline_locale_json``：lang 为 en/zh-CN/zh-TW 时内联 locale JSON，否则为
         ``None``。``static_dir`` 与静态资源版本号在模块级缓存，减少重复 ``stat``。
@@ -1373,10 +1383,11 @@ class WebFeedbackUI(
         except Exception:
             ios_a2hs_dismissed = False
 
-        # MAX_FORM_MEMORY_SIZE drives the answer-box byte counter in the template.
-        # measures the answer against it. Empty when there is no usable limit (the counter only
-        # counts), which includes a bare instance without an app, as the context tests build one.
-        # A string like every value the template interpolates with ``{{ }}``.
+        # The byte limit of the answer text (MAX_FORM_MEMORY_SIZE). The counter under the
+        # answer box measures the answer against it. The value is empty when there is no
+        # usable limit (the counter then only counts). That includes a bare instance without
+        # an app, as the context tests build one. It is a string, like every value that the
+        # template interpolates with ``{{ }}``.
         app = getattr(self, "app", None)
         text_limit = app.config.get("MAX_FORM_MEMORY_SIZE") if app is not None else None
         feedback_text_max_bytes = (
@@ -1724,7 +1735,7 @@ if __name__ == "__main__":
         "--auto-resubmit-timeout",
         type=int,
         default=AUTO_RESUBMIT_TIMEOUT_DEFAULT,
-        help="自动重调倒计时（秒；0 表示禁用；范围 [10, 3600]，与 server_config.AUTO_RESUBMIT_TIMEOUT_MAX 对齐）",
+        help="自动回复倒计时（秒；0 表示关闭；非零值范围 [10, 3600]）",
     )
     parser.add_argument("--output-file", help="将反馈结果保存为 JSON 文件的路径")
     parser.add_argument(

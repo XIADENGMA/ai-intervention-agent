@@ -2,7 +2,7 @@
 ``static/locales/*.json`` 中并通过 ``t('...')`` 渲染。
 
 ``scripts/check_i18n_js_no_cjk.py`` 在 CI/pre-commit 拦截；本 pytest 在本地给出行号。
-VSCode webview 尚未纳入（legacy CJK 另案迁移）。
+VS Code webview 尚未纳入（legacy CJK 另案迁移）。
 
 同行 ``// aiia:i18n-allow-cjk`` 可豁免刻意保留的中文（慎用）。
 """

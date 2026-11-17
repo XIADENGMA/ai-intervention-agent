@@ -186,33 +186,33 @@ point, gated on proven client support for `notifications/tools/list_changed`.
 - **exceptions**: Unified exception definitions and error responses
 - **notification_manager**: Notification orchestration
 - **protocol**: Protocol version, capabilities, and server clock. One source of truth for the front/back contract
-- **state_machine**: Connection / content / interaction state machines (mirrors front-end constants in `state.js`)
+- **state_machine**: Connection / content / interaction state machines (mirrors frontend constants in `state.js`)
 - **server**: MCP server entry point: `interactive_feedback` tool registration, multi-task queue lifecycle, notification integration, and the `main()` event loop
 - **server_feedback**: `interactive_feedback` MCP tool implementation, taken out of `server.py`: task polling, context management, and the undecorated tool function (registration stays on `server.mcp`)
 - **server_config**: MCP server configuration and utility helpers (dataclasses, constants, input validation, response parsing)
-- **service_manager**: Web service orchestration: process lifecycle, HTTP client, Web UI start-up, and health checks
+- **service_manager**: Web service orchestration: process lifecycle, HTTP client, Web UI startup, and health checks
 - **task_queue**: Task queue
 - **task_queue_singleton**: Lightweight `TaskQueue` singleton accessor, separate from `server.py`, so that the Web UI subprocess does not load `fastmcp` / `mcp` just to reach the queue
 - **web_ui**: Flask Web UI main class: multi-task panel, file uploads, notifications, mDNS publishing, security middleware, and browser bootstrapping
 - **web_ui_security**: Security policy mixin: IP allow/deny lists, CSP headers, and network-security config loading (mixed into `WebFeedbackUI` via MRO)
-- **web_ui_validators**: Pure validation/normalisation helpers for network-security configs and timeouts (extracted from `web_ui.py`; safe to call from tests / CLI / hot-reload paths)
+- **web_ui_validators**: Pure validation/normalization helpers for network-security configs and timeouts (extracted from `web_ui.py`; safe to call from tests / CLI / hot-reload paths)
 
 ### Utility modules
 
-- **bark_options**: Options of a Bark push: the value ranges and normalisers of the level, volume, sound, call, group, archive, ttl, subtitle, image and markdown settings, and the one place that writes them into the request body, within the 4096-byte push limit. Standard library only, so the Web UI routes import it without loading the notification stack
+- **bark_options**: Options of a Bark push: the value ranges and normalizers of the level, volume, sound, call, group, archive, ttl, subtitle, image and markdown settings, and the one place that writes them into the request body, within the 4096-byte push limit. Standard library only, so the Web UI routes import it without loading the notification stack
 - **bark_retract**: The ledger behind taking a Bark push off the phone when its task ends: which task pushed to which server, whether the task is over, and which deletions are owed. State only, no requests, standard library only
 - **config_utils**: Configuration utility helpers
-- **dir_settings**: Shared handling of directory-list settings (`skill_dirs`, `local_image_dirs`): the `auto` token, normalisation and `~` expansion
+- **dir_settings**: Shared handling of directory-list settings (`skill_dirs`, `local_image_dirs`): the `auto` token, normalization and `~` expansion
 - **feedback_types**: Lightweight feedback result typing used by Web UI routes without importing Pydantic-heavy configuration modules
 - **i18n**: Lightweight back-end i18n (request-language detection + locale-keyed message lookup)
 - **local_images**: Local images in a prompt: finds Markdown / HTML image references, reads them only inside the allowed folders (realpath, symlink, type and size checks), and rewrites them to per-task image URLs
 - **mcp_tool_call_metrics**: MCP tool call counter middleware. It feeds the `aiia_mcp_tool_calls_total{tool,status}` Prometheus metric in `/api/system/metrics`
 - **process_meta**: Process start time and git build info, in a module that uses the standard library only. The MCP server and the `/api/system/health` and `/api/system/metrics` routes of the Web UI share it, so the Web UI process never imports `server` (the whole MCP stack) to answer them
-- **prompt_switching**: Which text the AI reads when nobody answered a question (the resubmit prompt and its follow-ups, by how many rounds in a row), and which suffix goes on an answer (by the task's `loop_phase` and `header_label`). It holds the normalisers and pickers behind `resubmit_followups`, `resubmit_mode` and `prompt_suffix_presets`. Standard library only
+- **prompt_switching**: Which text the AI reads when nobody answered a question (the resubmit prompt and its follow-ups, by how many rounds in a row), and which suffix goes on an answer (by the task's `loop_phase` and `header_label`). It holds the normalizers and pickers behind `resubmit_followups`, `resubmit_mode` and `prompt_suffix_presets`. Standard library only
 - **runtime_constants**: Cheap-to-import runtime timeout constants shared by Web UI, task queue, and server config
 - **rw_lock**: Lightweight read/write lock primitive shared by queue and compatibility tests
 - **shared_types**: Shared TypedDict definitions
-- **skill_catalog**: Skill and command catalogue behind the `/` picker of the feedback box: front-matter reader, bounded directory scan, display-only entries (no absolute paths or file bodies), and a 30 s cache
+- **skill_catalog**: Skill and command catalog behind the `/` picker of the reply box: front-matter reader, bounded directory scan, display-only entries (no absolute paths or file bodies), and a 30 s cache
 - **sse_event_schemas**: SSE event schema registry: one definition of every known SSE `event_type` and its payload fields. Tests assert that every `_sse_bus.emit("<literal>", ...)` call site has a matching schema
 - **notification_models**: Notification data models
 - **notification_providers**: Concrete notification backends (Web Push / system sound / Bark / mobile vibration / macOS native)
@@ -220,11 +220,11 @@ point, gated on proven client support for `notifications/tools/list_changed`.
 - **text_safety**: Replaces lone UTF-16 surrogates in text that came from untrusted JSON, so one unpaired escape in a request cannot stop the MCP server
 - **file_validator**: File validation
 - **enhanced_logging**: Logging enhancements
-- **remote_environment**: SSH / WSL remote-environment detection: pure-function probes that the Web UI start-up banner uses to show port-forwarding hints when the server is bound to loopback on a remote host
+- **remote_environment**: SSH / WSL remote-environment detection: pure-function probes that the Web UI startup banner uses to show port-forwarding hints when the server is bound to loopback on a remote host
 - **web_ui_config_sync**: Hot-reload callbacks that pass changes of `feedback.frontend_countdown` and of the network-security config to running tasks and Web UI instances
 - **web_ui_markdown**: Python-Markdown extension that shows raw HTML in a message as text (only `<br>` is a line break), the same policy as the page and the panel's own `marked` configuration
 - **web_ui_mdns**: mDNS / DNS-SD lifecycle mixin: service discovery, registration, and deregistration
-- **web_ui_mdns_utils**: mDNS pure helpers: hostname normalisation, virtual-NIC filtering, and IPv4 detection
+- **web_ui_mdns_utils**: mDNS pure helpers: hostname normalization, virtual-NIC filtering, and IPv4 detection
 - **web_ui_rate_limiter**: Lightweight in-memory Web UI rate limiter. It keeps the Flask-Limiter decorator surface (`limit`, `exempt`) and needs no third-party package
 - **web_ui_wsgi**: Optional WSGI application factory for production-style runners while preserving the local Flask dev-server default
 

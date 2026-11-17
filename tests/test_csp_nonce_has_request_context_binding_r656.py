@@ -11,7 +11,7 @@ from ai_intervention_agent.web_ui import WebFeedbackUI
 from ai_intervention_agent.web_ui_security import SecurityMixin
 
 
-class TestCspNonceHasRequestContextBindingR656(unittest.TestCase):
+class TestCspNonceHasRequestContextBinding(unittest.TestCase):
     def setUp(self) -> None:
         self.ui = WebFeedbackUI(
             prompt="test",

@@ -9,7 +9,7 @@ contact_links:
 
   - name: 💬 Ask a question / share an idea · 提问或讨论想法
     url: https://github.com/xiadengma/ai-intervention-agent/discussions
-    about: 使用问题与开放想法请走 Discussions；issue 只收可复现 Bug 与明确 Feature 提案。
+    about: 提问和开放性想法请发到 Discussions。issue 只收可复现的 Bug 和明确的功能提案。
 
   - name: 📖 Documentation · 项目文档
     url: https://github.com/xiadengma/ai-intervention-agent#readme

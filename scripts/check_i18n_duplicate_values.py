@@ -5,11 +5,11 @@
 检测思路演化而来，但针对本项目特点做了三点调优：
 
 1. 按目录独立判定：``static/locales`` 与 ``packages/vscode/locales``
-   彼此独立。Web UI 和 VSCode webview 有各自的 key 空间，跨空间重复是
+   彼此独立。Web UI 和 VS Code webview 有各自的 key 空间，跨空间重复是
    正常的（例如两边都有 ``ui.submit.label``）。
 
 2. 短值豁免：长度 < ``MIN_LEN`` 字符的 value 不做判定。``"OK"`` /
-   ``"Cancel"`` / ``"Retry"`` 这种词在多个命名空间下重复出现是惯例，
+   ``"Close"`` / ``"Retry"`` 这种词在多个命名空间下重复出现是惯例，
    合并反而会让 key 变成 ``common.ok`` 之类"上帝命名空间"，违反
    intlpull.com 2026 指南"按 feature 而非 ui-element 命名"原则。
 
@@ -23,10 +23,14 @@
 - ``0``：warn 级，总是成功（即使发现重复也不阻断 CI）；
 - ``1``：只在加了 ``--strict`` 且发现重复时返回。
 
-为什么 warn 而不是 fail：
-duplicate value 天然是 lint hint，而不是 invariant。如果降级为 warn
-级、但信号仍然抛在终端和 CI 日志里，维护者能在合并前主动合并 key；
-升级为 fail 会在每次加合法短词时都卡住 PR，ROI 负数。
+为什么脚本只报告、不阻断：
+duplicate value 天然是 lint hint，而不是 invariant。脚本把信号放在终端和
+CI 日志里，维护者能在合并前主动合并 key。
+
+仓库自带的 locale 另有一道把关：``tests/test_i18n_duplicate_values.py``
+要求白名单正好等于仓库里重复的值。新的重复值要么合并 key，要么写进白名单；
+白名单里不再重复的值要删掉。短词不受影响（见第 2 点），
+所以加合法短词不会卡住 PR。
 """
 
 from __future__ import annotations
@@ -41,33 +45,32 @@ ROOT = Path(__file__).resolve().parent.parent
 
 LOCALE_DIRS: tuple[tuple[Path, str], ...] = (
     (ROOT / "src" / "ai_intervention_agent" / "static" / "locales", "Web UI"),
-    (ROOT / "packages" / "vscode" / "locales", "VSCode"),
+    (ROOT / "packages" / "vscode" / "locales", "VS Code"),
 )
 
 
 MIN_LEN = 6
 
 
+# Each value labels more than one place on purpose, for example a button and its
+# entry in the shortcut list. Keep the list sorted. A test fails when an entry no
+# longer repeats in any locale file.
 ALLOWLIST_VALUES: frozenset[str] = frozenset(
     {
-        "Cancel",
+        # "Active" labels the status bar and a Bark alert level; different keys on purpose.
+        "Active",
+        "Connected",
         "Copied",
         "Copy failed",
+        "Disconnected",
         "Insert code",
         "Keyboard shortcuts",
         "Loading…",
-        "Submit feedback",
-        "Test notification failed",
-        "Test notification sent",
-        "Toggle theme",
-        "测试通知失败",
-        "测试通知已发送",
-        "Connected",
-        "Disconnected",
+        "Open settings",
+        "Send reply",
         "Settings",
-        "Retry",
-        # "Active" labels the status bar and a Bark alert level; different keys on purpose.
-        "Active",
+        "Test notification",
+        "Toggle theme",
     }
 )
 

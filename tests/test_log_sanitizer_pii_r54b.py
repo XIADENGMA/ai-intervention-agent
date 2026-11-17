@@ -111,7 +111,7 @@ class TestAllGitHubTokenForms(unittest.TestCase):
         self.assertIn(REDACTED, self.s.sanitize(f"refresh={token}"))
 
 
-class TestGitHubFineGrainedPATR111(unittest.TestCase):
+class TestGitHubFineGrainedPAT(unittest.TestCase):
     """GitHub fine-grained PAT（``github_pat_…``）必须脱敏。
 
     格式约 93 字符；正则用 ``[A-Za-z0-9_]{60,}`` 覆盖大小写实测形态。

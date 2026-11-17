@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 LOCALE_DIRS: tuple[tuple[Path, str], ...] = (
     (ROOT / "src" / "ai_intervention_agent" / "static" / "locales", "Web UI"),
-    (ROOT / "packages" / "vscode" / "locales", "VSCode"),
+    (ROOT / "packages" / "vscode" / "locales", "VS Code"),
 )
 
 

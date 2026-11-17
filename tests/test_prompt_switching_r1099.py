@@ -837,7 +837,7 @@ class TestARoundTripThroughTheConfigEngine:
         on_disk = tomllib.loads(text)["feedback"]
         assert on_disk["backend_max_wait"] == 600
         assert on_disk["skill_dirs"] == ["auto"]
-        assert "# 重调提示语的后续句子" in text
+        assert "# 从第 2 次自动回复起的句子" in text
 
 
 # ---------------------------------------------------------------------------

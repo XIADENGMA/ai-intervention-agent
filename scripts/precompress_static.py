@@ -380,8 +380,8 @@ def _build_parser() -> argparse.ArgumentParser:
         action="append",
         type=Path,
         help=(
-            "覆盖默认目标目录；可重复指定。默认 static/css static/js "
-            "static/locales static/lottie"
+            "覆盖默认目标目录；可重复指定。默认 src/ai_intervention_agent/static/ 下的 "
+            "css、js、locales、lottie"
         ),
     )
     return parser
@@ -403,7 +403,7 @@ def _main(argv: list[str] | None = None) -> int:
     if not BROTLI_AVAILABLE and not args.no_brotli and not args.clean:
         print(
             "\nNOTE: brotli library not importable; only gzip variants written. "
-            "Run `uv add brotli` to enable Brotli precompression.",
+            "brotli is a dependency of this project; run `uv sync` to install it.",
             file=sys.stderr,
         )
 

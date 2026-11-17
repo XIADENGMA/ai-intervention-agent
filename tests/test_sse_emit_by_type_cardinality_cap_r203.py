@@ -178,7 +178,7 @@ class TestKnownTypesNotAffectedByCap(unittest.TestCase):
         self.assertEqual(emit_by_type.get("task_changed"), 3)
         self.assertEqual(emit_by_type.get("config_changed"), 2)
 
-    def test_all_r198_registered_event_types_immune_to_cap(self) -> None:
+    def test_all_registered_event_types_immune_to_cap(self) -> None:
         """注册的 4 个 schema event_type 在 cap 前后不得落入 ``__other__`` 桶。"""
         for event_type in EVENT_SCHEMAS:
             with self.subTest(event_type=event_type):

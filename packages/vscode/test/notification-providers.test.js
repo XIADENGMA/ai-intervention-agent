@@ -13,7 +13,7 @@ function distPath(filename) {
   return path.join(getExtension().extensionPath, 'dist', filename)
 }
 
-suite('Notification Providers (VSCode)', () => {
+suite('Notification Providers (VS Code)', () => {
   test('VSCodeApiNotificationProvider 默认走状态栏提示', async () => {
     const { VSCodeApiNotificationProvider } = require(distPath('notification-providers.js'))
 

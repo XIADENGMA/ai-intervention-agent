@@ -93,7 +93,7 @@ def _extract_function_body(src: str, fn_signature_regex: str) -> str:
     raise AssertionError("function body brace mismatch")
 
 
-class TestSubmitFeedbackEntryNullCheckR280(unittest.TestCase):
+class TestSubmitFeedbackEntryNullCheck(unittest.TestCase):
     """``submitFeedback()`` 入口 DOM null-guard。"""
 
     src = APP_JS.read_text(encoding="utf-8")
@@ -153,12 +153,12 @@ class TestSubmitFeedbackEntryNullCheckR280(unittest.TestCase):
         )
 
 
-class TestR268R279PreservedR280(unittest.TestCase):
+class TestEarlierNullGuardsStayInPlace(unittest.TestCase):
     """submitFeedback finally 与 settings-manager 的 null 兜底仍在。"""
 
     app_src = APP_JS.read_text(encoding="utf-8")
 
-    def test_app_js_r268_finally_still_null_checked(self) -> None:
+    def test_app_js_finally_still_null_checked(self) -> None:
         """app.js finally 仍含 ``if (submitBtn)``。"""
         self.assertRegex(
             self.app_src,
@@ -166,7 +166,7 @@ class TestR268R279PreservedR280(unittest.TestCase):
             "sanity: app.js submitFeedback finally 块必须仍有 ``if (submitBtn)`` 兜底",
         )
 
-    def test_settings_manager_r279_still_present(self) -> None:
+    def test_settings_manager_still_present(self) -> None:
         """settings-manager.js finally null-check 仍在。"""
         sm_path = (
             REPO_ROOT

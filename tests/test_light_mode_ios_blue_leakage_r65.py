@@ -34,7 +34,7 @@ def _extract_rule_block(css: str, selector_regex: str) -> str | None:
     return m.group(1) if m else None
 
 
-class TestR65FeedbackTextareaFocus(unittest.TestCase):
+class TestFeedbackTextareaFocus(unittest.TestCase):
     """反馈文本框 :focus 浅色规则用 Orange 边框/阴影。"""
 
     def setUp(self) -> None:
@@ -62,7 +62,7 @@ class TestR65FeedbackTextareaFocus(unittest.TestCase):
         )
 
 
-class TestR65BtnActive(unittest.TestCase):
+class TestBtnActive(unittest.TestCase):
     """按钮 :active 浅色规则不用 iOS 蓝。"""
 
     def setUp(self) -> None:
@@ -103,7 +103,7 @@ class TestR65BtnActive(unittest.TestCase):
         )
 
 
-class TestR65Description(unittest.TestCase):
+class TestDescription(unittest.TestCase):
     """``.description`` 浅色规则不用蓝紫渐变。"""
 
     def setUp(self) -> None:
@@ -149,7 +149,7 @@ class TestR65Description(unittest.TestCase):
         )
 
 
-class TestR65DragOverlays(unittest.TestCase):
+class TestDragOverlays(unittest.TestCase):
     """拖图相关浅色规则不用蓝色发光。"""
 
     def setUp(self) -> None:
@@ -198,7 +198,7 @@ class TestR65DragOverlays(unittest.TestCase):
         )
 
 
-class TestR65SettingInputAndSettingsBtnFocus(unittest.TestCase):
+class TestSettingInputAndSettingsBtnFocus(unittest.TestCase):
     """设置输入框与设置按钮 :focus 浅色规则用 Orange。"""
 
     def setUp(self) -> None:
@@ -248,7 +248,7 @@ class TestR65SettingInputAndSettingsBtnFocus(unittest.TestCase):
         )
 
 
-class TestR65SourceRulesStillExist(unittest.TestCase):
+class TestSourceRulesStillExist(unittest.TestCase):
     """浅色 override 依赖的深色默认选择器须仍存在。"""
 
     EXPECTED_DEFAULT_SELECTORS = (

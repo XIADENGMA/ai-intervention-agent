@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ai-intervention-agent"
 version = "1.9.1"
-description = "AI Intervention Agent: MCP server enabling real-time user intervention in AI-assisted development workflows."
+description = "MCP server with a Web UI. An AI agent calls interactive_feedback to ask you a question and waits for your reply, screenshots or option picks before it continues."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
@@ -122,8 +122,8 @@ ai-intervention-agent = "ai_intervention_agent.server:_cli_main"
 
 # PyPA src layout：editable 与 wheel 的 import 路径一致。
 # - wheel: 单一包 ``ai_intervention_agent``，对应 ``src/ai_intervention_agent/``
-# - sdist: 显式 include 仍然在仓库根的 templates/static/sounds/icons/config 模板
-#   等运行时数据资产，源码部分由 hatch 默认沿 wheel.packages 自动包含
+# - sdist: 见下面 ``[tool.hatch.build.targets.sdist]``：整个 ``src/ai_intervention_agent``
+#   （含 templates/static 等运行时资产）加上仓库根的模板和说明文档
 [tool.hatch.build.targets.wheel]
 packages = ["src/ai_intervention_agent"]
 
@@ -194,8 +194,9 @@ parallel = true
 data_file = ".coverage_data/coverage"
 
 [tool.coverage.report]
-# 当前实测 ~90.96%（v1.5.22）；红线给 ~3% 退化容差，再低就阻塞 CI。
-# 修订建议：每次主版本提升红线 +1%，但保持 < 实测值 ≥2%，防止偶发抖动。
+# 红线 88 是 v1.5.22 定的：当时实测约 91%，留约 3% 的退化容差，再低就阻塞 CI。
+# v1.9.1 实测约 96.9%，红线没有跟着提高。
+# 修订建议：每次主版本提升红线 +1%，但保持比实测值低至少 2%，防止偶发抖动。
 fail_under = 88
 # 报告里不再展示已 100% 覆盖的文件，把注意力收敛到真有缺口的模块
 skip_covered = true

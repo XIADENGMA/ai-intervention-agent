@@ -1,5 +1,6 @@
-// The i18n module answers with the key itself when it has no entry. A caller that cannot show a
-// raw key (a desktop notification) passes the sentence to use instead as ``fallback``.
+// The i18n module answers with the key itself when neither the current language nor the default
+// language has an entry. A caller that cannot show a raw key (a desktop notification) passes the
+// sentence to use instead as ``fallback``.
 //
 // Named ``tOrFallback`` instead of ``t``: both files load as classic scripts into one global scope,
 // and app.js loads later, so its ``t`` would replace a helper here and ignore ``fallback``. This
@@ -613,9 +614,9 @@ class NotificationManager {
     }
 
     if (typeof window.isSecureContext === 'boolean' && window.isSecureContext === false) {
-      // A page opened over plain HTTP from another machine has no Notification API. The fallback
-      // gets the event itself, as for every other reason; its translated hint says why the event
-      // is only shown in the page.
+      // A page opened over plain HTTP from another machine counts as insecure, and the browser shows
+      // no system notification there. The fallback gets the event itself, as for every other
+      // reason; its translated hint says why the event is only shown in the page.
       this.showFallbackNotification(title, message, { ...options, reason: 'insecure_context' })
       return null
     }
@@ -1066,12 +1067,12 @@ class NotificationManager {
     // One new request says what the AI asked, in the AI's own words: the first of them, as
     // the task list carries them. Several, or one that says nothing, are counted in the page's
     // language, like the in-page hint (``showNewTaskVisualHint``) that the same event raises while
-    // the page is in front; English only when the i18n module did not load.
+    // the page is in front; English only when the i18n module did not load or has no entry for it.
     const summary = count === 1 ? NotificationManager.summarizeNewTask(event.summary) : ''
     const message =
       summary ||
       (count === 1 && taskIdCount === 1
-        ? tOrFallback('notify.newTask', { id: taskIds[0] }, `New task added: ${taskIds[0]}`)
+        ? tOrFallback('notify.newTask', { id: taskIds[0] }, `New question: ${taskIds[0]}`)
         : tOrFallback('page.noContent.newTasks', { count }, `Received ${count} new task(s)`))
 
     let pageAway = false
@@ -1138,7 +1139,11 @@ class NotificationManager {
       const hint = hintFn()
 
       if (hint && !hint.startsWith('status.notifFallback')) {
-        toastMessage = `${title}: ${message} — ${hint}`
+        // Two sentences: what arrived, then why it shows only in the page.
+        const lead = `${title}: ${message}`.trim()
+        const closed = /[.!?。！？…]$/.test(lead)
+        const chinese = /[\u3400-\u9fff]/.test(hint)
+        toastMessage = `${lead}${closed ? '' : chinese ? '。' : '.'}${chinese ? '' : ' '}${hint}`
         reasonHint = hint
       }
     }

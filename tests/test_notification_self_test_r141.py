@@ -324,6 +324,25 @@ class TestConfigDisabledOrAllOff(_RouteTestBase):
         self.assertEqual(body["providers_dispatched"], [])
         mock_manager.send_notification.assert_not_called()
 
+    def test_only_muted_sound_left_names_sound_mute_in_the_message(self):
+        mock_manager = _make_mock_manager(
+            bark_enabled=False,
+            web_enabled=False,
+            sound_enabled=True,
+            sound_mute=True,
+            system_enabled=False,
+        )
+        with _patch_manager(mock_manager):
+            resp = self._client.post(
+                "/api/system/notifications/test", json={"provider": "all"}
+            )
+
+        body = resp.get_json()
+        self.assertFalse(body["success"])
+        self.assertEqual(body["providers_dispatched"], [])
+        self.assertIn("notification.sound_mute", body["message"])
+        mock_manager.send_notification.assert_not_called()
+
     def test_sound_mute_excludes_sound_provider(self):
         mock_manager = _make_mock_manager(sound_mute=True)
         with _patch_manager(mock_manager):

@@ -10,12 +10,13 @@
 两种情况队列都只答 ``False``，这里按任务还在不在分。调用留在各路由（测试可替换队列实例）；
 这一步在锁外，只定响应。两次读之间任务被清理时，409 会变成 404，答案都没收下。
 
-请求里没有答案：路由用 ``request.form.get("feedback_text", "")`` 和
-``request.form.get("selected_options", "[]")``。不是表单、或既没有这两个字段也没有符合约定的
-图片字段时，两个都落到默认值，任务会以空答案完成并答 ``200``，agent 收到“用户未提供任何内容”，
-后续真答案只会得 ``409``。JSON 分支的规则在 ``/api/submit`` 另一边单独处理；表单侧两个路由
-共用：有 ``feedback_text`` 或 ``selected_options`` 字段（空值也算），或有字段名以 ``image_`` 开头的
-上传文件，才算带了答案，否则 ``400 invalid_body``。
+请求里没有答案时，路由不能当空答案收下。以前表单路由用 ``request.form.get("feedback_text", "")``
+和 ``request.form.get("selected_options", "[]")`` 取值：不是表单、或既没有这两个字段也没有符合
+约定的图片字段时，两个都落到默认值，任务以空答案完成并答 ``200``，agent 收到“用户未提供任何
+内容”，后续真答案只会得 ``409``。现在表单侧两个路由共用同一条规则：有 ``feedback_text`` 或
+``selected_options`` 字段（空值也算），或有字段名以 ``image_`` 开头的上传文件，才算带了答案，
+否则 ``400 invalid_body``（见 ``request_holds_an_answer`` 和 ``no_answer_response``）。JSON 分支的
+规则在 ``/api/submit`` 另一边单独处理。
 
 图片只认 ``IMAGE_FIELD_PREFIX``（``image_``）。``extract_uploaded_images`` 也只读这些字段；
 只看“有没有 files”会把 ``images=@a.png`` 这类错字段当成有答案，图片却没人读。
@@ -45,8 +46,8 @@ ANSWER_FIELDS: Final[tuple[str, ...]] = ("feedback_text", "selected_options")
 def refused_answer_response(queue: TaskQueue, task_id: str) -> ResponseReturnValue:
     """``queue.complete_task`` 返回 ``False`` 且任务仍在队列里时，答 ``409``；任务不在则 ``404``。
 
-    信封与 413 相同：OpenAPI 的 ``{status, message}`` 加任务路由用的 ``success``，
-    机器可读原因在 ``error``。
+    409 的信封与 413 相同：OpenAPI 的 ``{status, message}`` 加任务路由用的 ``success``，
+    机器可读原因在 ``error``。404 只有 ``success`` 和 ``error``。
     """
     if queue.get_task(task_id) is None:
         return jsonify({"success": False, "error": "任务不存在"}), 404

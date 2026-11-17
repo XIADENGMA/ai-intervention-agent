@@ -14,7 +14,7 @@ v1.5.24（2026-05-05）曾复现：4 个未推送 tag 随 ``git push --follow-ta
 行为
 ----
 
-- 列出本地与 ``origin`` 上的 ``v*.*.*`` tag（SemVer 形态）。
+- 列出本地与远端（默认 ``origin``，用 ``--remote`` 改）上的 ``v*.*.*`` tag（SemVer 形态）。
 - 未推送数 = 本地集合减远端集合。
 - 0 个：OK（exit 0）。
 - 1–3 个：OK，可 ``git push --follow-tags``。
@@ -27,7 +27,9 @@ v1.5.24（2026-05-05）曾复现：4 个未推送 tag 随 ``git push --follow-ta
 
 可选 ``--check-cve``：用 ``gh api`` 查 open 的 Dependabot alert。
 
-退出码：0 安全；1 超阈值或 CVE 阻断；2 git/网络等环境问题。
+退出码：0 安全；1 超阈值或 CVE 阻断；2 git/网络等环境问题，或 ``--threshold`` 为负数。
+``--check-cve`` 查不了时（没有 ``gh``、认不出远端仓库、查询失败）只打印 WARNING 并跳过，
+退出码仍由 tag 检查决定。
 """
 
 from __future__ import annotations
@@ -80,7 +82,7 @@ def _list_local_v_tags() -> set[str]:
 
 
 def _list_remote_v_tags(remote: str = "origin") -> set[str]:
-    """返回 ``origin`` 远端所有 ``v*.*.*`` tag（严格 SemVer 形态）的集合。"""
+    """返回 ``remote`` 上所有 ``v*.*.*`` tag（严格 SemVer 形态）的集合。"""
     out = _run_git(["ls-remote", "--tags", remote])
     tags: set[str] = set()
     for line in out.splitlines():
@@ -117,7 +119,7 @@ def _semver_key(tag: str) -> tuple[int, int, int, str]:
 
 
 def _parse_origin_owner_repo(remote: str = "origin") -> tuple[str, str] | None:
-    """从 ``git remote get-url origin`` 反解出 ``(owner, repo)``。"""
+    """从 ``git remote get-url <remote>`` 反解出 ``(owner, repo)``。"""
     try:
         out = _run_git(["remote", "get-url", remote]).strip()
     except (subprocess.CalledProcessError, FileNotFoundError):
@@ -240,8 +242,9 @@ def _check_cve_gate(
     print(
         "\n修复方法：\n"
         "  gh api repos/<owner>/<repo>/dependabot/alerts       # 看每条 alert 的详情\n"
-        "  uv lock --upgrade-package <pkg>                     # 升级依赖\n"
-        "  uv sync --dev && uv run pytest -W error -q          # 验证\n"
+        "  env -u UV_FROZEN uv lock --default-index https://pypi.org/simple \\\n"
+        "      --upgrade-package <pkg>                         # 升级依赖\n"
+        "  uv sync --frozen --dev && uv run --frozen pytest -W error -q  # 验证\n"
         "\n或者，紧急情况下绕过该检查：--allow-cve（仅在确认 CVE 不影响"
         "本仓 exploit 路径时使用）。",
         file=sys.stderr,
@@ -275,7 +278,7 @@ def _check(threshold: int = 3, remote: str = "origin") -> int:
         joined = ", ".join(unpushed)
         print(
             f"OK：本地有 {len(unpushed)} 个未推送 tag（{joined}），"
-            f"≤ {threshold} 上限，可以用 `git push --follow-tags origin main` 一次推送。"
+            f"≤ {threshold} 上限，可以用 `git push --follow-tags {remote} main` 一次推送。"
         )
         return 0
 
@@ -296,9 +299,9 @@ def _check(threshold: int = 3, remote: str = "origin") -> int:
     print("修复方法（按版本号升序逐个推送，每次 ≤ 3 个）：", file=sys.stderr)
     print("  # 推荐：一次只推 1 个，最稳妥", file=sys.stderr)
     for t in unpushed:
-        print(f"  git push origin {t}", file=sys.stderr)
+        print(f"  git push {remote} {t}", file=sys.stderr)
     print(
-        "\n或者：先 `git push origin main` 推 commit，然后逐个 push tag。",
+        f"\n或者：先 `git push {remote} main` 推提交，再逐个推 tag。",
         file=sys.stderr,
     )
     return 1
@@ -307,7 +310,7 @@ def _check(threshold: int = 3, remote: str = "origin") -> int:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
         description=(
-            "发布前 tag 推送安全检查：检测本地有多少 v*.*.* tag 尚未推送到 origin。"
+            "发布前 tag 推送安全检查：检测本地有多少 v*.*.* tag 尚未推送到远端（默认 origin）。"
             "若 > 3，GitHub 不会为 tag push 触发 webhook events，Release workflow 静默不触发。"
         ),
     )
@@ -351,9 +354,11 @@ def main(argv: list[str]) -> int:
         choices=["critical", "high", "medium", "low"],
         default=None,
         help=(
-            "自定义 CVE blocker 严重级（可多次传入）。"
-            "默认 critical + high；传 --cve-severity medium 可加严，"
-            "传 --cve-severity critical 单独可放宽。"
+            "选择会拦截 push 的 CVE 严重级，可多次传入。默认是 critical 和 high。"
+            "传了本选项后，只有你列出的级别会拦截，默认值不再生效："
+            "只写 --cve-severity critical 就放宽到 critical；"
+            "要在默认之外再拦截 medium，写 "
+            "--cve-severity critical --cve-severity high --cve-severity medium。"
         ),
     )
     args = parser.parse_args(argv)

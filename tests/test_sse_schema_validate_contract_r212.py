@@ -180,7 +180,7 @@ class TestStatsEndpointJsonRoundTrip(unittest.TestCase):
 # Docs keyword drift
 
 
-class TestR210DocsKeywordInR205Code(unittest.TestCase):
+class TestDocsKeywordInCode(unittest.TestCase):
     """configuration 文档中的 Twelve-Factor / fire-and-forget 等词须在 task 源码注释出现。"""
 
     @classmethod
@@ -194,7 +194,7 @@ class TestR210DocsKeywordInR205Code(unittest.TestCase):
         cls.task_text = task_py.read_text(encoding="utf-8")
         cls.system_text = system_py.read_text(encoding="utf-8")
 
-    def test_twelve_factor_keyword_in_r205_source(self) -> None:
+    def test_twelve_factor_keyword_in_source(self) -> None:
         """task.py 注释须含 Twelve-Factor sticky 相关表述。"""
         # grep task.py 注释
         self.assertIn(
@@ -204,7 +204,7 @@ class TestR210DocsKeywordInR205Code(unittest.TestCase):
             "以便源码 grep 能定位设计说明",
         )
 
-    def test_fire_and_forget_keyword_in_r205_source(self) -> None:
+    def test_fire_and_forget_keyword_in_source(self) -> None:
         """task.py 注释须含 fire-and-forget 或同义表述。"""
         candidates = ["fire-and-forget", "fire and forget"]
         found = any(c in self.task_text for c in candidates)

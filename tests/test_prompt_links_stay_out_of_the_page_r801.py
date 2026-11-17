@@ -5,7 +5,9 @@ empty ``href``, autolinks). Script schemes stayed clickable until CSP blocked th
 
 Policy: ``http``/``https`` and ``//host`` open in a new tab with ``noopener noreferrer``;
 ``#fragment``, ``mailto:``, ``tel:`` stay as-is; other schemes and relative paths become
-non-clickable inline content (text kept). Matches VS Code ``sanitizePromptHtml``.
+non-clickable inline content (text kept). Web links open as they do in VS Code
+``sanitizePromptHtml``. The webview links a relative path to the server and drops ``mailto:``
+and ``tel:`` links; this page does neither.
 """
 
 from __future__ import annotations
@@ -501,3 +503,41 @@ def test_both_clients_open_prompt_links_the_same_way() -> None:
     for body in (web, webview):
         assert re.search(r"""['"]target['"],\s*['"]_blank['"]""", body)
         assert re.search(r"""['"]rel['"],\s*['"]noopener noreferrer['"]""", body)
+
+
+@needs_node
+def test_the_two_clients_differ_for_a_relative_path_and_for_mail_links() -> None:
+    """The text in ``app.js`` and in the docstring above says where the two clients differ.
+
+    When the webview changes, change those texts with it.
+    """
+    web = _extract_function(
+        APP_JS.read_text(encoding="utf-8"), "function classifyPromptLink("
+    )
+    webview = _extract_function(
+        WEBVIEW_JS.read_text(encoding="utf-8"), "function normalizeUrl("
+    )
+    script = (
+        "const SERVER_URL = 'http://127.0.0.1:8080';\n"
+        f"{web}\n{webview}\n"
+        "const out = {};\n"
+        "for (const href of ['src/app.py', 'mailto:a@b.c', 'tel:+123']) {\n"
+        "  out[href] = [classifyPromptLink(href), normalizeUrl(href, 'a')];\n"
+        "}\n"
+        "console.log(JSON.stringify(out));\n"
+    )
+    proc = subprocess.run(
+        ["node", "-e", script],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert proc.returncode == 0, f"stdout={proc.stdout!r}\nstderr={proc.stderr!r}"
+    assert json.loads(proc.stdout) == {
+        "src/app.py": ["text", "http://127.0.0.1:8080/src/app.py"],
+        "mailto:a@b.c": ["keep", ""],
+        "tel:+123": ["keep", ""],
+    }
+    app_text = re.sub(r"\s*//\s*", " ", APP_JS.read_text(encoding="utf-8"))
+    assert "The two differ in two cases" in app_text

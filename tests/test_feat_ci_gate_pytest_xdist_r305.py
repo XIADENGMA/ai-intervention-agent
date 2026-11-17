@@ -148,11 +148,11 @@ class TestCiGatePytestXdistConfig(unittest.TestCase):
             "改用 --dist=loadfile",
         )
 
-    def test_r305_xdist_config_present_in_ci_gate(self) -> None:
+    def test_xdist_config_present_in_ci_gate(self) -> None:
         """``ci_gate.py`` 源码须含 ``"--dist=loadfile"``。"""
         self.assertIn('"--dist=loadfile"', self.src)
 
-    def test_r305_loadfile_rationale_documented(self) -> None:
+    def test_loadfile_rationale_documented(self) -> None:
         """``pytest_cmd`` 中 ``-n`` / ``4`` / ``--dist=loadfile`` 顺序锁定。"""
         m = re.search(
             r'"-n",\s*\n?\s*"4",\s*\n?\s*"--dist=loadfile"',

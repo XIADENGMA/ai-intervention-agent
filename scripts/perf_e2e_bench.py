@@ -579,7 +579,7 @@ def _main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--quick",
         action="store_true",
-        help="快速模式（迭代次数少，约 10 秒跑完）",
+        help="快速模式（每项只跑几次，通常几秒内跑完）",
     )
     parser.add_argument(
         "--select",

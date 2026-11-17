@@ -1505,6 +1505,11 @@ h1 {
   margin-left: 0.25rem;
 }
 
+/* The notes of the reply settings sit under a field too, outside the Bark fields. */
+.setting-group .setting-label.has-input + .setting-description {
+  margin-left: 0.25rem;
+}
+
 .bark-base-url-status .setting-description {
   margin-left: 0;
 }
@@ -1867,6 +1872,31 @@ h1 {
   );
   border-color: rgba(255, 255, 255, 0.25);
   color: #ffffff;
+}
+
+/* A button for an action that people rarely want, such as a reset. It is text with no fill, so it does
+   not compete with the settings above it. A fill shows only while the pointer is over it or it is pressed. */
+.btn.btn-quiet {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: var(--text-secondary);
+  padding: 0.5rem 0.75rem;
+  font-weight: 500;
+}
+
+.btn.btn-quiet:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
+  color: var(--text-primary);
+}
+
+.btn.btn-quiet:active {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: transparent;
 }
 
 .status-info {
@@ -3093,7 +3123,7 @@ h1 {
 }
 
 /* No rule coloured this placeholder in the dark theme, so it took the grey of the browser (2.7:1 on the box);
-   it is now the grey of the feedback box (5.3:1).  The light theme has its own rule for every textarea. */
+   it is now the grey of the reply box (5.3:1).  The light theme has its own rule for every textarea. */
 .code-paste-textarea::placeholder {
   color: rgba(245, 245, 247, 0.6);
 }
@@ -4222,6 +4252,9 @@ code,
   .bark-fields .setting-label.has-input + .setting-description {
     margin-left: 0;
   }
+  .setting-group .setting-label.has-input + .setting-description {
+    margin-left: 0;
+  }
   .volume-slider {
     min-height: 44px;
   }
@@ -5037,6 +5070,25 @@ code,
 [data-theme="light"] .btn-secondary:hover {
   background: #8a4525;
   border-color: #8a4525;
+}
+
+[data-theme="light"] .btn.btn-quiet {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--text-secondary);
+}
+
+[data-theme="light"] .btn.btn-quiet:hover {
+  background: rgba(0, 0, 0, 0.06);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .btn.btn-quiet:active {
+  background: rgba(0, 0, 0, 0.1);
+  border-color: transparent;
 }
 
 [data-theme="light"] .btn-primary {

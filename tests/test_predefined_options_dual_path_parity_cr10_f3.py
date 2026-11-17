@@ -15,7 +15,7 @@ import unittest
 from ai_intervention_agent.server_config import validate_input_with_defaults
 
 
-class TestPredefinedOptionsDualPathParityCR10F3(unittest.TestCase):
+class TestPredefinedOptionsDualPathParity(unittest.TestCase):
     """MCP 形态 list[dict] 与 HTTP 形态 (list[str], list[bool]) 必须等价。"""
 
     def assertDualPathEquivalent(

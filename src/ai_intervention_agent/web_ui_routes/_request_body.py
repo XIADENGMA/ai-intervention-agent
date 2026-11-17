@@ -15,7 +15,7 @@ Python 3.14 起解释器默认深度上限变宽，深文档可能拖住 GIL 或
 
 ``loads_bounded`` 还把孤立代理项换成 U+FFFD（见 ``text_safety``），避免 MCP 序列化失败。
 
-``normalize_line_breaks`` 把表单答案里的 CR LF /  lone CR 换成 ``\\n``，与服务端自写换行一致。
+``normalize_line_breaks`` 把表单答案里的 CR LF 和单独的 CR 换成 ``\\n``，与服务端自写换行一致。
 
 ``MAX_TEXT_FIELD_BYTES``（500 000，Flask 默认）供页面字数提示按字节计数，与 ``MAX_FORM_MEMORY_SIZE``
 对齐。
@@ -176,6 +176,7 @@ def normalize_line_breaks(text: str) -> str:
 def invalid_value_response(fields: list[str]) -> ResponseReturnValue:
     """``400 invalid_value`` naming the request fields whose value cannot be used.
 
+    The notification routes and ``POST /api/submit`` answer with it.
     Response envelope matches ``/api/update-notification-config``:
     ``{"status": "error", "error": "invalid_value", "fields": [...], "message": ...}``.
     The message names the fields and never echoes the values (``bark_device_key``

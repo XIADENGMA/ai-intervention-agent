@@ -381,7 +381,7 @@ class TestTheOtherChecksAreWhereTheyWere:
         }
         assert stored(task).result is None
 
-    def test_a_second_answer_is_still_the_409_of_r851(
+    def test_a_second_answer_is_still_a_409(
         self, client: FlaskClient, task: str
     ) -> None:
         assert post(client, task, data={"feedback_text": "first"}).status_code == 200

@@ -167,6 +167,16 @@ class TestFallbackHtmlBody(unittest.TestCase):
         self.assertIn("AI_AGENT_ENABLE_SWAGGER", body)
         self.assertIn("=1", body)
 
+    def test_fallback_body_says_restart_because_the_switch_is_read_once(self) -> None:
+        """The Web UI reads the switch at start-up, so the page says "restart"."""
+        body = self.client.get("/apidocs/").get_data(as_text=True)
+        self.assertIn("restart", body)
+        self.assertNotIn("reload", body)
+        # Set the variable now: the running Web UI still serves the same page.
+        with patch.dict(os.environ, {"AI_AGENT_ENABLE_SWAGGER": "1"}):
+            again = self.client.get("/apidocs/").get_data(as_text=True)
+        self.assertEqual(again, body)
+
     def test_fallback_body_links_to_github(self) -> None:
         resp = self.client.get("/apidocs/")
         body = resp.get_data(as_text=True)

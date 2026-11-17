@@ -6,18 +6,18 @@
 
 - `uv run python scripts/manual_test.py --port 8080 --verbose --thread-timeout 0`
 - 打开（本机）：`http://127.0.0.1:8080`（局域网访问前先把 `network_security.bind_interface` 设成 `"0.0.0.0"`：`http://ai.local:8080` 或 `http://<局域网IP>:8080`）
-- VS Code 插件（可选）：在设置里配置 `ai-intervention-agent.serverUrl`（例如 `http://ai.local:8080`）
+- VS Code 扩展（可选）：在设置里配置 `ai-intervention-agent.serverUrl`（例如 `http://ai.local:8080`）
 
 ### 提交前（本地 CI gate）
 
 - 一键：`uv run python scripts/ci_gate.py`
   - 默认本地模式依次跑 `uv sync`、`ruff format`、ruff、ty、i18n 与 locale 检查、品牌色检查、API 文档检查（`docs/api/` 和 `docs/api.zh-CN/`）、版本检查、minify、precompress、pytest，以及 i18n red-team 冒烟测试；确切顺序见 `scripts/ci_gate.py`
-  - CI 模式（只检查）：`uv run python scripts/ci_gate.py --ci --with-coverage`
+  - CI 模式（只检查）：`uv run python scripts/ci_gate.py --ci`（要统计覆盖率就加 `--with-coverage`；CI 工作流只在一个 Python 版本上这样跑）
   - 含 VS Code：`uv run python scripts/ci_gate.py --with-vscode`
-  - 快捷命令：
-    - `make ci` ≡ `uv run python scripts/ci_gate.py`
-    - `make coverage` ≡ `uv run python scripts/ci_gate.py --with-coverage`
-    - `make vscode-check` ≡ `uv run python scripts/ci_gate.py --with-vscode`
+  - 快捷命令（不会改写 `uv.lock`；改了依赖先跑 `make lock`）：
+    - `make ci` ≡ `uv run --frozen python scripts/ci_gate.py`
+    - `make coverage` ≡ `uv run --frozen python scripts/ci_gate.py --with-coverage`
+    - `make vscode-check` ≡ `uv run --frozen python scripts/ci_gate.py --with-vscode`
     - `make help` 列出全部快捷命令
 - 单项修复时用：
   - `uv run ruff check .`（`--fix` 自动修）
@@ -33,9 +33,10 @@
 
 ### 发布（tag 触发 `.github/workflows/release.yml`）
 
+- 整个发布流程先执行 `export UV_FROZEN=1` 并一直保留：设了它，`uv` 不会改写 `uv.lock`（不设的话，本机的 uv 配置若把 PyPI 镜像设成默认索引，就会改写）。按顺序的步骤见 [`release-checklist.md`](release-checklist.md)。
 - 同步版本（参数不带 `v`）：`uv run python scripts/bump_version.py X.Y.Z`
   - 会改 `pyproject.toml`、`uv.lock`、`package.json`、`package-lock.json`、`packages/vscode/package.json`、`.github/ISSUE_TEMPLATE/bug_report.yml`、`CITATION.cff`
-  - `CITATION.cff` 的 `version` 和 `date-released` 来自 `CHANGELOG.md` 里 `## [X.Y.Z] - YYYY-MM-DD`（先 promoted `[Unreleased]`；没有该标题则不动日期并在 stderr 提示）
+  - `CITATION.cff` 的 `version` 和 `date-released` 来自 `CHANGELOG.md` 里 `## [X.Y.Z] - YYYY-MM-DD`（先把 `[Unreleased]` 改成这个版本标题；没有该标题则不动日期并在 stderr 提示）
   - 可选：`--ci-gate --with-vscode`
 - `git commit -m "<type>: <message>"`
 - `git tag -a vX.Y.Z -m "vX.Y.Z"`

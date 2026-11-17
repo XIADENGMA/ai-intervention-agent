@@ -19,13 +19,13 @@ import unittest
 from unittest.mock import MagicMock
 
 
-class TestNotificationTestBarkRefreshConfigR119(unittest.TestCase):
+class TestNotificationTestBarkRefreshConfig(unittest.TestCase):
     """``/api/test-bark`` 在 ``refresh_config_from_file()`` 失败时须有 DEBUG 日志。
 
     源码扫描为主；不拉起完整 Flask 通知子系统。
     """
 
-    def test_notification_test_bark_r119_marker_present(self) -> None:
+    def test_notification_test_bark_marker_present(self) -> None:
         """源码须保留 refresh 失败相关的 debug 文案。
 
         ``refresh_config_from_file`` 与 ``失败`` 分 assert，因源码字面值可能跨行拼接。
@@ -69,10 +69,10 @@ class TestNotificationTestBarkRefreshConfigR119(unittest.TestCase):
         )
 
 
-class TestWebUiMdnsZcCloseR119(unittest.TestCase):
+class TestWebUiMdnsZcClose(unittest.TestCase):
     """``web_ui_mdns.py`` 两处 ``zc.close()`` 失败路径须有 DEBUG 日志。"""
 
-    def test_web_ui_mdns_r119_marker_present(self) -> None:
+    def test_web_ui_mdns_marker_present(self) -> None:
         from pathlib import Path
 
         path = (
@@ -139,7 +139,7 @@ class TestWebUiMdnsZcCloseR119(unittest.TestCase):
             )
 
 
-class TestNetworkSecurityCreateDefaultConfigR119(unittest.TestCase):
+class TestNetworkSecurityCreateDefaultConfig(unittest.TestCase):
     """``network_security`` 中 ``_create_default_config_file`` 失败须有 DEBUG 日志。"""
 
     def test_network_security_create_failure_logged(self) -> None:
@@ -223,7 +223,7 @@ class TestNetworkSecurityCreateDefaultConfigR119(unittest.TestCase):
             # 后续未 mock 逻辑抛错可忽略；只关心创建失败不扩散
             pass
 
-    def test_create_default_config_file_emits_r119_debug_log(self) -> None:
+    def test_create_default_config_file_emits_debug_log(self) -> None:
         """``_create_default_config_file`` 失败时 emit DEBUG 日志。"""
         from ai_intervention_agent.config_modules.network_security import (
             NetworkSecurityMixin,
@@ -266,7 +266,7 @@ class TestNetworkSecurityCreateDefaultConfigR119(unittest.TestCase):
         self.assertIn("OSError", joined, f"日志应该包含异常类型: {joined!r}")
 
 
-class TestR119DocumentationContract(unittest.TestCase):
+class TestDocumentationContract(unittest.TestCase):
     """已修复站点有 debug 文案；CHANGELOG 记载的故意静默站点仍保留 pass。"""
 
     def test_owned_fix_sites_emit_debug_on_failure(self) -> None:

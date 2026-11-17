@@ -202,7 +202,11 @@ class TestNodeNamingParity(unittest.TestCase):
 
     def test_en_external_nodes(self) -> None:
         content = _read(README_EN)
-        for label in [*self.EXTERNAL_LABELS_COMMON, "File system", "Browser / OS"]:
+        for label in [
+            *self.EXTERNAL_LABELS_COMMON,
+            "File system",
+            "OS<br/>system notifications",
+        ]:
             self.assertIn(
                 label,
                 content,
@@ -211,7 +215,7 @@ class TestNodeNamingParity(unittest.TestCase):
 
     def test_zh_external_nodes(self) -> None:
         content = _read(README_ZH)
-        for label in [*self.EXTERNAL_LABELS_COMMON, "文件系统", "浏览器 / OS"]:
+        for label in [*self.EXTERNAL_LABELS_COMMON, "文件系统", "OS<br/>系统通知"]:
             self.assertIn(
                 label,
                 content,
@@ -221,7 +225,7 @@ class TestNodeNamingParity(unittest.TestCase):
 
 # Invariant test file references in architecture docs
 class TestKeyInvariantsReferencesTests(unittest.TestCase):
-    def test_en_mentions_r296_and_r297_tests(self) -> None:
+    def test_en_names_the_two_linked_tests(self) -> None:
         content = _read(README_EN)
         for test_fname in [
             "test_feat_sse_cross_language_schema_r297",
@@ -234,7 +238,7 @@ class TestKeyInvariantsReferencesTests(unittest.TestCase):
                 f"以让 reader 知道有 invariant 保护",
             )
 
-    def test_zh_mentions_r296_and_r297_tests(self) -> None:
+    def test_zh_names_the_two_linked_tests(self) -> None:
         content = _read(README_ZH)
         for test_fname in [
             "test_feat_sse_cross_language_schema_r297",

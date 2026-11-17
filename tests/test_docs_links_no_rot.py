@@ -52,7 +52,7 @@ _SKIP_DIRS: tuple[str, ...] = (
     "build",
     "out",
     ".cache",
-    ".vscode-test",  # VSCode test runtime download，第三方 README，不归本仓库管
+    ".vscode-test",  # VS Code test runtime download，第三方 README，不归本仓库管
 )
 
 # Path 形态启发式：target 必须像「文件路径 / 目录」才校验。这样可以排除

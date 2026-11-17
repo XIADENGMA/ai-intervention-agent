@@ -2,15 +2,16 @@
 
 English | [简体中文](https://github.com/XIADENGMA/ai-intervention-agent/blob/main/packages/vscode/README.zh-CN.md)
 
-This VS Code extension adds the AI Intervention Agent interaction panel to the sidebar so you can run workflows such as `interactive_feedback` inside the editor.
+This extension shows the questions of your AI agent in a VS Code sidebar panel, so you can answer without leaving the editor. It needs a running AI Intervention Agent server.
 
 ## Features
 
 - Sidebar view in the Activity Bar
-- Multiple tasks and tabs
-- Countdown ring in the panel
-- Light and dark theme support
-- Retries and error handling for server calls
+- One tab for each question, so several questions can wait at once
+- A countdown ring and an auto-reply, so the AI never waits forever
+- Notifications in VS Code, as a macOS banner, and as a Bark push on your phone
+- Light and dark themes
+- Retries and clear messages when the server cannot be reached
 
 ## Requirements
 
@@ -30,33 +31,34 @@ This VS Code extension adds the AI Intervention Agent interaction panel to the s
 
 ### Option 2: Develop from source (monorepo)
 
-1. Open the repository root
-2. Install dependencies:
+1. In the repository root, install the dependencies and compile the extension:
 
 ```bash
 npm install
+npm -w ai-intervention-agent run compile    # builds dist/extension.js
 ```
 
-3. Press `F5` in VS Code to launch an Extension Development Host
+2. Open the `packages/vscode` folder in VS Code (the extension root, not the repository root)
+3. Press `F5` to launch an Extension Development Host. The repository has no `launch.json`: when VS Code asks which environment to use, pick **VS Code Extension Development**
 
 ## Settings
 
 - `ai-intervention-agent.serverUrl`: server URL (default: `http://localhost:8080`)
 - `ai-intervention-agent.logLevel`: extension log level (default: `info`; view: Output → AI Intervention Agent)
-- `ai-intervention-agent.i18n.pseudoLocale` _(experimental)_: when `true`, renders the webview with a pseudo-localised bundle to spot hardcoded strings, layout overflow, and Unicode issues without leaving English. Default: `false`.
-- `ai-intervention-agent.webview.retainContextWhenHidden` _(diagnostic)_: keep the sidebar webview alive while hidden. Leave off for normal use; the panel keeps text and checked options with `getState`/`setState`, the extension keeps attached images, and a retained webview uses more memory. Default: `false`.
+- `ai-intervention-agent.i18n.pseudoLocale` _(experimental)_: when `true`, renders the webview in the pseudo-locale (text such as `[!! Šé·ŧŧ·íñ·ğš· !!]`), so hardcoded strings, concatenation bugs, and layout overflow stand out. Developer-only: leave it off for daily use. Default: `false`.
+- `ai-intervention-agent.webview.retainContextWhenHidden` _(diagnostic)_: keep the sidebar webview alive while hidden. Leave off for normal use; the panel keeps text and checked options with `getState`/`setState`, the extension keeps attached images, and a retained webview uses more memory. Reload the window after you change it. Default: `false`.
 
-> On the panel **Settings** page, **Notifications** has the master switch (**Enable Notifications**), **macOS Native Notification** (macOS hosts only), and Bark. Browser and sound channels are set on the Web UI settings page; the system channel uses `system_enabled` in `config.toml`. All of these live in server `config.toml`, not `settings.json`. Bark includes a **Push options** fold for alert level, sound, group, image, Markdown, history, and push retraction; the Web UI settings page has the same fold.
+> On the panel **Settings** page, **Notifications** has the master switch (**Get notifications**), **macOS notification banner** (macOS hosts only), and Bark. Browser and sound notifications are set on the Web UI settings page; the system channel uses `system_enabled` in `config.toml`. All of these live in the server `config.toml`, not in `settings.json`. Bark has a **More options** fold for the server address, what a tap does, alert level, sound, group, image, Markdown, history, and push retraction; the Web UI settings page has the same fold.
 
-> **Feedback** on the same page holds the countdown, the text the AI reads when nobody answers, and text appended to every answer. Below them are **Follow-up sentences** (mode plus lines for rounds 2, 3, and later) and **Suffix by kind of task** (rules with loop phase, tab name, and suffix). Each row can move up, move down, or be removed; lists auto-save. The Web UI settings page has the same folds; keys are described in the configuration guide.
+> **Replies** on the same page holds the auto-reply countdown, the text the AI reads when nobody answers, and the text added to every reply. Below them are **Wording from the 2nd auto-reply** (a mode, plus one sentence for each later auto-reply) and **Different text for some questions** (rules with task phase, tab name, and added text). Each row can move up, move down, or be removed; lists save by themselves. The Web UI settings page has the same folds; the keys are in the configuration guide.
 
-> **How new requests notify you.** **Enable Notifications** is the master switch. When it is off, nothing is raised. When it is on, each new request shows a VS Code toast (bottom right). With **macOS Native Notification** on macOS, the macOS banner is used and the editor keeps only a quiet status-bar message instead of a toast. If the banner cannot be sent (script error, timeout, or hidden by macOS), the toast still appears. A host that is not macOS (a Linux or Windows remote, for example) always uses the toast, and **macOS Native Notification** is hidden there. **Test Notification** exercises the same path. While **Enable Notifications** is off, options below it are dimmed but still editable.
+> **How new questions notify you.** **Get notifications** is the master switch. When it is off, nothing is raised. When it is on, each new question shows a VS Code notification (bottom right). With **macOS notification banner** on macOS, a macOS banner is used and the editor keeps only a quiet status-bar message. If the banner cannot be sent (script error, timeout, or hidden by macOS), the VS Code notification still appears. A host that is not macOS (a Linux or Windows remote, for example) always uses the VS Code notification, and **macOS notification banner** is hidden there. **Test notification** uses the same path. While **Get notifications** is off, the options below it are dimmed but still editable.
 
-> **Which windows announce, and when.** VS Code starts the extension in a window only when something asks for it: the first time the **AI Intervention Agent** view is shown there, or when one of its commands runs (**AI Intervention Agent: Open Panel**, **AI Intervention Agent: Open Settings (serverUrl)**). Until then that window does not announce requests; the Web UI browser and sound channels, the system channel, and Bark are unaffected. Each running window announces on its own, so several windows mean several toasts (and several banners when **macOS Native Notification** is on). Answering in any window is enough. If a banner arrived while the window was in the background, the panel opens when you return within 30 seconds.
+> **Which windows announce, and when.** VS Code starts the extension in a window only when something asks for it: the first time the **AI Intervention Agent** view is shown there, or when one of its commands runs (**AI Intervention Agent: Open Panel**, **AI Intervention Agent: Set Server Address**). Until then that window does not announce questions; the Web UI browser and sound channels, the system channel, and Bark are unaffected. Each running window announces on its own, so several windows mean several notifications (and several banners when **macOS notification banner** is on). Answering in any window is enough. If a banner arrived while the window was in the background, the panel opens when you return within 30 seconds.
 
 ## AppleScript executor (macOS only) · security model
 
-The extension includes `applescript-executor.ts` for the macOS native notification path. It is **not** a user command to run arbitrary AppleScript; nothing in the Command Palette passes user input to `osascript`. Safeguards:
+The extension includes `applescript-executor.ts` for the macOS banner path. It is **not** a user command to run arbitrary AppleScript; nothing in the Command Palette passes user input to `osascript`. Safeguards:
 
 - Rejects non-macOS hosts with `PLATFORM_NOT_SUPPORTED` (`process.platform !== 'darwin'`).
 - Calls `/usr/bin/osascript` by absolute path (no `PATH` lookup).
@@ -66,16 +68,16 @@ The extension includes `applescript-executor.ts` for the macOS native notificati
 - `sanitizeForLog()` folds newlines and truncates before debug logs (160 chars default, 240 for `osascript` stdout preview).
 - Call sites only build scripts from constants and `toAppleScriptStringLiteral()`-escaped notification fields.
 
-Turn off macOS native notifications under **Settings** → **Notifications** on the panel to skip the executor.
+Turn off **macOS notification banner** under **Settings** → **Notifications** on the panel to skip the executor.
 
 > To report a security issue on this surface, follow [`SECURITY.md`](../../.github/SECURITY.md) and open a private GitHub Security Advisory, not a public issue.
 
-## macOS native notifications
+## macOS notification banners
 
 - macOS delivery uses bundled `terminal-notifier` when possible, then `osascript display notification`.
-- Content shows the task feedback summary (same idea as Bark), not only the task ID.
+- Each banner shows a short summary of the question (like Bark), not only its ID.
 - Banners from the bundled notifier appear under **AI Intervention Agent** in macOS; a click brings the editor (VS Code / Cursor) forward. The `osascript` fallback tries to attribute the banner to your editor; otherwise the default sender is shown.
-- Toggle in the sidebar panel → **Settings** → **Notifications** → **macOS Native Notification** (default on; row visible only on macOS). When off, new requests use a VS Code toast (see above).
+- Toggle in the sidebar panel → **Settings** → **Notifications** → **macOS notification banner** (default on; the row appears only on macOS). When it is off, new questions use a VS Code notification (see above).
 
 ### macOS notification display settings
 
@@ -115,7 +117,7 @@ npm run vscode:test
 
 ## Troubleshooting
 
-- **No requests shown**:
+- **No questions shown**:
   - Check that the server is reachable (default port 8080, or your `serverUrl`)
   - Check the VS Code Developer Tools console
 

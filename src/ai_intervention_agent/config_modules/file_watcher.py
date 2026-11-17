@@ -51,7 +51,10 @@ class FileWatcherMixin:
 
             self._file_watcher_interval = interval
             self._file_watcher_running = True
-            self._file_watcher_stop_event.clear()
+            # 每次启动换一个新的停止信号。回调里的 get_config() 可能在停止之后又启动监听器，
+            # 此时旧线程手里的信号已经置位，不会被这次启动清掉，旧线程照常退出。
+            stop_event = threading.Event()
+            self._file_watcher_stop_event = stop_event
 
         try:
             if self.config_file.exists():
@@ -70,6 +73,7 @@ class FileWatcherMixin:
 
         thread = threading.Thread(
             target=self._file_watcher_loop,
+            args=(stop_event,),
             name="ConfigFileWatcher",
             daemon=True,
         )
@@ -123,10 +127,15 @@ class FileWatcherMixin:
         except Exception as e:
             logger.debug(f"取消延迟保存定时器失败（忽略）: {e}")
 
-    def _file_watcher_loop(self):
-        """文件监听循环（后台线程主循环）"""
+    def _file_watcher_loop(self, stop_event: threading.Event | None = None):
+        """文件监听循环（后台线程主循环）
+
+        ``stop_event`` 是启动这个线程时建的停止信号。不传就用当前的，供测试直接驱动循环。
+        """
         logger.debug("文件监听循环已启动")
-        while self._file_watcher_running:
+        if stop_event is None:
+            stop_event = self._file_watcher_stop_event
+        while self._file_watcher_running and not stop_event.is_set():
             try:
                 if self.config_file.exists():
                     current_mtime = self.config_file.stat().st_mtime
@@ -139,8 +148,7 @@ class FileWatcherMixin:
             except Exception as e:
                 logger.warning(f"文件监听检查失败: {e}", exc_info=True)
 
-            if self._file_watcher_stop_event.wait(self._file_watcher_interval):
-                break
+            stop_event.wait(self._file_watcher_interval)
 
     def register_config_change_callback(self, callback: Callable[[], None]) -> None:
         """注册配置变更回调函数"""

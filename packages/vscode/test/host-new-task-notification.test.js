@@ -72,14 +72,14 @@ suite('Host new-task notification language', () => {
 
     const one = await notify(provider, events, [{ id: 't-1', prompt: '' }])
     assert.strictEqual(one.title, 'AI Intervention Agent')
-    assert.strictEqual(one.message, 'New task added: t-1')
+    assert.strictEqual(one.message, 'New question: t-1')
 
     const many = await notify(provider, events, [
       { id: 't-1', prompt: '' },
       { id: 't-2', prompt: '' },
       { id: 't-3', prompt: '' }
     ])
-    assert.strictEqual(many.message, 'Received 3 new tasks')
+    assert.strictEqual(many.message, 'Received 3 new questions')
 
     const summarised = await notify(provider, events, [{ id: 't-1', prompt: 'Review the\n  diff' }])
     assert.strictEqual(summarised.message, 'Review the diff')
@@ -88,7 +88,7 @@ suite('Host new-task notification language', () => {
       { id: 't-1', prompt: 'Review the diff' },
       { id: 't-2', prompt: 'later' }
     ])
-    assert.strictEqual(summarisedMany.message, 'Review the diff (2 tasks)')
+    assert.strictEqual(summarisedMany.message, 'Review the diff (2 questions)')
   })
 
   test('every supported language renders exactly what the webview renders for the same task set', async () => {
@@ -272,7 +272,7 @@ suite('Host, panel and page announce a prompt in the same words', () => {
     provider._cachedServerLang = 'en'
     for (const [name, prompt, words] of SUMMARY_CASES) {
       const event = await notify(provider, events, [{ id: 't-1', prompt }])
-      assert.strictEqual(event.message, words || 'New task added: t-1', name)
+      assert.strictEqual(event.message, words || 'New question: t-1', name)
     }
   })
 
@@ -281,7 +281,7 @@ suite('Host, panel and page announce a prompt in the same words', () => {
     provider._cachedServerLang = 'en'
     for (const prompt of NOT_TEXT) {
       const event = await notify(provider, events, [{ id: 't-1', prompt }])
-      assert.strictEqual(event.message, 'New task added: t-1', String(prompt))
+      assert.strictEqual(event.message, 'New question: t-1', String(prompt))
     }
   })
 
@@ -292,7 +292,7 @@ suite('Host, panel and page announce a prompt in the same words', () => {
       { id: 't-1', prompt: 'x'.repeat(100) },
       { id: 't-2', prompt: 'later' }
     ])
-    assert.strictEqual(event.message, 'x'.repeat(100) + '\u2026 (2 tasks)')
+    assert.strictEqual(event.message, 'x'.repeat(100) + '\u2026 (2 questions)')
   })
 
   test('the panel summarizes prompts the same way as the task list', async () => {

@@ -14,7 +14,7 @@ from unittest.mock import MagicMock, patch
 from ai_intervention_agent import service_manager
 
 
-class TestInvalidateConfigCacheSegmentR118(unittest.TestCase):
+class TestInvalidateConfigCacheSegment(unittest.TestCase):
     """``_config_cache_lock`` 段失败时的 debug 日志与异常隔离。"""
 
     def test_segment_1_silences_config_cache_lock_exception(self) -> None:
@@ -35,7 +35,7 @@ class TestInvalidateConfigCacheSegmentR118(unittest.TestCase):
                 f"({type(exc).__name__}: {exc}) —— 会让其他 callback 跟着断"
             )
 
-    def test_segment_1_emits_r118_debug_log(self) -> None:
+    def test_segment_1_emits_debug_log(self) -> None:
         """异常路径须写 debug 日志：段名、异常类型与热重载失效提示。"""
         broken_lock = MagicMock()
         broken_lock.__enter__ = MagicMock(side_effect=ValueError("simulated"))
@@ -57,7 +57,7 @@ class TestInvalidateConfigCacheSegmentR118(unittest.TestCase):
         self.assertIn("ValueError", joined, f"日志应该包含异常类型: {joined!r}")
 
 
-class TestInvalidateHttpClientSegmentR118(unittest.TestCase):
+class TestInvalidateHttpClientSegment(unittest.TestCase):
     """``_http_client_lock`` 段失败时的 debug 日志。"""
 
     def test_segment_2_silences_http_client_lock_exception(self) -> None:
@@ -78,7 +78,7 @@ class TestInvalidateHttpClientSegmentR118(unittest.TestCase):
                 f"({type(exc).__name__}: {exc})"
             )
 
-    def test_segment_2_emits_r118_debug_log_with_resource_leak_warning(self) -> None:
+    def test_segment_2_emits_debug_log_with_resource_leak_warning(self) -> None:
         """异常路径须写 debug 日志，含"新请求可能仍走老 client"提示。"""
         broken_lock = MagicMock()
         broken_lock.__enter__ = MagicMock(side_effect=OSError("fd exhausted"))
@@ -105,7 +105,7 @@ class TestInvalidateHttpClientSegmentR118(unittest.TestCase):
         self.assertIn("OSError", joined, f"日志应该包含异常类型: {joined!r}")
 
 
-class TestCleanupHttpClientsSilentFailureR118(unittest.TestCase):
+class TestCleanupHttpClientsSilentFailure(unittest.TestCase):
     """守护 ``cleanup_http_clients()`` 在 ``_sync_client.close()`` 抛异常时
     emit ``debug`` 级日志，且不让异常扩散打断 async client 清理。
     """
@@ -148,7 +148,7 @@ class TestCleanupHttpClientsSilentFailureR118(unittest.TestCase):
             "invariant 破坏：sync close 失败后 async cleanup chain 也断了",
         )
 
-    def test_close_exception_emits_r118_debug_log(self) -> None:
+    def test_close_exception_emits_debug_log(self) -> None:
         """``_sync_client.close()`` 失败须写含 FD 泄漏提示的 debug 日志。"""
         sync_mock = MagicMock()
         sync_mock.is_closed = False
@@ -173,7 +173,7 @@ class TestCleanupHttpClientsSilentFailureR118(unittest.TestCase):
             f"日志应该包含异常类型: {joined!r}",
         )
 
-    def test_normal_close_does_not_emit_r118_log(self) -> None:
+    def test_normal_close_does_not_emit_log(self) -> None:
         """正常 close 路径不应产生上述 debug 日志。"""
         sync_mock = MagicMock()
         sync_mock.is_closed = False
@@ -208,7 +208,7 @@ class TestCleanupHttpClientsSilentFailureR118(unittest.TestCase):
         )
 
 
-class TestR118DocumentationContract(unittest.TestCase):
+class TestDocumentationContract(unittest.TestCase):
     """守护 ``service_manager`` 三处静默失败的 debug 日志仍在源码中。"""
 
     def test_logger_debug_calls_present(self) -> None:

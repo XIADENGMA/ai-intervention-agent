@@ -57,7 +57,7 @@ node scripts/red_team_i18n_runtime.mjs       # 仅 i18n 运行时
 | ✨     | feat     | 新功能（非破坏性）                                                                                  |
 | 🐛     | fix      | Bug 修复                                                                                            |
 | 📝     | docs     | 仅文档                                                                                              |
-| ✅ / 🧪 | test     | 测试（`🧪` 新覆盖；`✅` 修既有测试）                                                                |
+| ✅ / 🧪 | test     | 测试（`🧪` 新覆盖；`✅` 修既有测试或做迁移）                                                                |
 | 🔧     | chore    | CI、依赖、工具                                                                                      |
 | 🔒     | security | 安全相关                                                                                            |
 | ♻️     | refactor | 行为不变的重构                                                                                      |
@@ -108,7 +108,7 @@ make ci                      # 推送前全量门禁
 ### i18n wrapper 函数
 
 每个调用 `AIIA_I18N.t` 的 JS/TS 辅助函数都必须登记在 orphan-key 扫描正则里。新 wrapper 须同时改下面五处，
-否则对应 call site 不再受检。
+否则对应 call site 不再受检。以 `static/` 开头的路径在 `src/ai_intervention_agent/` 下。
 
 | Wrapper | 定义位置 | 用途 |
 |---------|----------|------|
@@ -154,7 +154,12 @@ pytest tests/test_i18n_orphan_keys.py \
 2. 本地 CI 全绿后推到 fork 并开 PR
 3. 按 [`PULL_REQUEST_TEMPLATE.md`](PULL_REQUEST_TEMPLATE.md) 填写
 4. 自审你动过的主路径
-5. 等 GitHub Actions（`Tests`、`VSCode Extension (Lint/Test)`、`CodeQL`、`OSSF Scorecard`）
+5. 等 PR 上启动的 GitHub Actions 检查。`OSSF Scorecard` 只在 `main` 上跑，不在 PR 上跑。
+   - `Dependency Review`：每个 PR 都跑
+   - `Tests`：每个 PR 都跑，除非 PR 只改了 issue 模板或 `LICENSE`
+   - `CodeQL`：每个 PR 都跑，除非 PR 只改了 Markdown、`docs/`、locale 文件、`.github/` 或 `LICENSE`
+   - `VSCode Extension (Lint/Test)`：你改了 `packages/vscode/`、`scripts/` 里的两个 VS Code 脚本、`package.json` 或 `package-lock.json` 时才跑
+   - `Workflow Lint`：你改了 `.github/workflows/` 时才跑
 6. 维护者 review 通过后 squash 或 `--no-ff` merge
 
 ## 安全问题

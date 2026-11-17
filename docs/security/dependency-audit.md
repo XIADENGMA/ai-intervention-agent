@@ -18,13 +18,17 @@ uv run python scripts/dependency_audit.py --gate release
 | Pull request | `--gate pr`, plus GitHub Dependency Review | Fails on findings that are not accepted. Dependency Review also blocks new moderate-or-higher vulnerable dependencies that the PR adds. |
 | Release | `--gate release` | Fails on Python vulnerabilities and on npm findings that are not accepted, before any artifact is published. Accepted npm dev-tool findings must stay documented here and must not appear in the VS Code package dry-run. |
 
+The three levels run the same checks. The `--gate` value only labels the output. When the script accepts an npm finding, every level prints a warning and checks the package dry-run.
+
 ## Python audit
 
 The script exports the locked third-party requirements with all dependency groups and extras:
 
 ```bash
-uv export --format requirements-txt --all-groups --all-extras --no-emit-project --no-hashes
+uv export --format requirements-txt --all-groups --all-extras --no-emit-project --no-hashes --frozen
 ```
+
+`--frozen` reads `uv.lock` as committed. Without it, `uv export` locks again first: the audit would cover a lock that nobody committed.
 
 It audits the exported file without resolving dependencies:
 
@@ -38,7 +42,7 @@ Any `pip-audit` finding fails every gate level. The script leaves out the local 
 
 The script runs `npm audit --audit-level=moderate --json` against the root lockfile. The audit is clean today, and no finding is accepted.
 
-The script has no exception for `@vscode/test-cli`, `diff`, or `serialize-javascript`. A new advisory on any of them fails the gate. `mocha` has one narrow exception, described under [The exception valve](#the-exception-valve).
+The script has no exception for `@vscode/test-cli`, `diff`, or `serialize-javascript`. A new advisory on any of them fails the gate. `mocha` keeps only the exception for the `brace-expansion` chain, described under [The exception valve](#the-exception-valve). A `mocha` finding that comes through `diff` or `serialize-javascript` fails the gate.
 
 ### Overrides
 

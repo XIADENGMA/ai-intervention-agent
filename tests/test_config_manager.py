@@ -1,5 +1,6 @@
 """配置管理器：JSONC 解析、读写、线程安全、合并、network_security。"""
 
+import copy
 import json
 import os
 import shutil
@@ -587,8 +588,8 @@ class TestConfigManagerAdvanced(unittest.TestCase):
         self.assertEqual(section.get("new_key"), "value")
 
 
-class TestConfigManagerJsoncSave(unittest.TestCase):
-    """JSONC 保存功能测试"""
+class TestConfigManagerTomlSave(unittest.TestCase):
+    """TOML 保存测试：保存后文件保留注释和其他键"""
 
     @classmethod
     def setUpClass(cls):
@@ -627,9 +628,8 @@ number = 42
 
         saved_config = tomlkit.parse(saved_content).unwrap()  # type: ignore[union-attr]
         self.assertEqual(saved_config.get("number"), 100)
-
-
-# notification_manager.py 覆盖率
+        self.assertEqual(saved_config.get("key"), "value")
+        self.assertIn("# 配置注释", saved_content)
 
 
 class TestConfigManagerDelayedSave(unittest.TestCase):
@@ -646,7 +646,7 @@ class TestConfigManagerDelayedSave(unittest.TestCase):
         shutil.rmtree(cls.test_dir, ignore_errors=True)
 
     def test_delayed_save(self):
-        """测试延迟保存"""
+        """set(save=True) 只排定延迟保存；force_save() 取消定时器并立即写盘"""
         from ai_intervention_agent.config_manager import ConfigManager
 
         config_file = Path(self.test_dir) / "delayed_save.json"
@@ -655,17 +655,20 @@ class TestConfigManagerDelayedSave(unittest.TestCase):
 
         mgr = ConfigManager(str(config_file))
 
-        # 设置值，启用延迟保存
         mgr.set("test", 2, save=True)
 
-        # 强制保存
+        # 延迟（默认 3 秒）没到：文件还是旧值，定时器在等
+        with open(config_file) as f:
+            self.assertEqual(json.load(f).get("test"), 1)
+        self.assertIsNotNone(mgr._save_timer)
+
         mgr.force_save()
 
-        # 验证保存成功
         with open(config_file) as f:
             saved = json.load(f)
 
         self.assertEqual(saved.get("test"), 2)
+        self.assertIsNone(mgr._save_timer)
 
 
 class TestConfigManagerNestedConfig(unittest.TestCase):
@@ -795,16 +798,19 @@ class TestParseJsonc(unittest.TestCase):
         self.assertEqual(result["key"], "value")
 
     def test_comment_in_string(self):
-        """测试字符串中的注释符号"""
+        """字符串里的 ``//`` 和 ``/* */`` 不是注释，字符串外的 ``//`` 才是"""
         from ai_intervention_agent.config_manager import parse_jsonc
 
         content = """
 {
-    "url": "http://example.com/path"
+    "url": "http://example.com/path", // 这一行的注释会被去掉
+    "pattern": "a/*b*/c"
 }"""
         result = parse_jsonc(content)
 
-        self.assertEqual(result["url"], "http://example.com/path")
+        self.assertEqual(
+            result, {"url": "http://example.com/path", "pattern": "a/*b*/c"}
+        )
 
 
 class TestConfigManagerBoolConversion(unittest.TestCase):
@@ -840,6 +846,10 @@ class TestConfigManagerBoolConversion(unittest.TestCase):
 
         self.assertTrue(mgr.get("bool_true"))
         self.assertEqual(mgr.get("string_true"), "true")
+        # get_bool 把字符串和数字也转成 True；默认值给 False，确认读到的是文件里的值
+        for key in ("bool_true", "string_true", "string_yes", "number_one"):
+            with self.subTest(key=key):
+                self.assertTrue(mgr.get_bool(key, False))
 
     def test_bool_false_values(self):
         """测试各种假值"""
@@ -854,9 +864,10 @@ class TestConfigManagerBoolConversion(unittest.TestCase):
         mgr = ConfigManager(str(config_file))
 
         self.assertFalse(mgr.get("bool_false"))
-
-
-# 边界条件
+        # 默认值给 True：只有读到文件里的假值，get_bool 才会返回 False
+        for key in ("bool_false", "string_false", "number_zero"):
+            with self.subTest(key=key):
+                self.assertFalse(mgr.get_bool(key, True))
 
 
 class TestConfigManagerExportImportAdvanced(unittest.TestCase):
@@ -880,16 +891,21 @@ class TestConfigManagerExportImportAdvanced(unittest.TestCase):
 
         config = get_config()
 
-        # 备份原始值
         original_enabled = config.get("notification.enabled")
+        flipped = not original_enabled
 
-        # 导入新配置（合并模式）
-        result = config.import_config({"notification": {"enabled": True}}, merge=True)
+        # 合并导入：只改给出的键，其余保持
+        original_volume = config.get("notification.sound_volume")
+        try:
+            result = config.import_config(
+                {"notification": {"enabled": flipped}}, merge=True, save=False
+            )
 
-        self.assertTrue(result)
-
-        # 恢复原始值
-        config.set("notification.enabled", original_enabled)
+            self.assertTrue(result)
+            self.assertEqual(config.get("notification.enabled"), flipped)
+            self.assertEqual(config.get("notification.sound_volume"), original_volume)
+        finally:
+            config.set("notification.enabled", original_enabled, save=False)
 
     def test_export_import_roundtrip(self):
         """测试导出-导入往返"""
@@ -897,13 +913,14 @@ class TestConfigManagerExportImportAdvanced(unittest.TestCase):
 
         config = get_config()
 
-        # 导出
         exported = config.export_config()
+        before = copy.deepcopy(exported["config"])
 
-        # 导入（应该不改变任何东西）
-        result = config.import_config(exported, merge=True)
+        # 合并导入自己刚导出的配置，什么都不应该变
+        result = config.import_config(exported, merge=True, save=False)
 
         self.assertTrue(result)
+        self.assertEqual(config.export_config()["config"], before)
 
 
 class TestConfigManagerTypedGettersAdvanced(unittest.TestCase):
@@ -1087,11 +1104,7 @@ class TestConfigManagerDefaults(unittest.TestCase):
 
         result = config_manager.get_section("nonexistent_section_12345")
 
-        # 应该返回空字典或 None
-        self.assertTrue(result is None or result == {})
-
-
-# notification_providers.py 剩余路径
+        self.assertEqual(result, {})
 
 
 class TestConfigManagerFinalPush(unittest.TestCase):
@@ -1122,38 +1135,46 @@ class TestConfigManagerTypedGetters(unittest.TestCase):
     """测试类型安全的配置获取方法"""
 
     def test_get_int_with_string_value(self):
-        """测试 get_int 处理字符串值"""
-        from ai_intervention_agent.config_manager import get_config
+        """get_int 把字符串 "42" 转成整数 42；键不存在时返回默认值"""
+        from ai_intervention_agent.config_manager import ConfigManager
 
-        config = get_config()
-        # 获取不存在的键，使用默认值
-        result = config.get_int("nonexistent.int.key", 42)
-        self.assertEqual(result, 42)
+        mgr = ConfigManager()
+        mgr.set("typed.int_str", "42", save=False)
+
+        self.assertEqual(mgr.get_int("typed.int_str", 0), 42)
+        self.assertEqual(mgr.get_int("nonexistent.int.key", 7), 7)
 
     def test_get_float_with_string_value(self):
-        """测试 get_float 处理字符串值"""
-        from ai_intervention_agent.config_manager import get_config
+        """get_float 把字符串 "3.14" 转成浮点数 3.14；键不存在时返回默认值"""
+        from ai_intervention_agent.config_manager import ConfigManager
 
-        config = get_config()
-        result = config.get_float("nonexistent.float.key", 3.14)
-        self.assertEqual(result, 3.14)
+        mgr = ConfigManager()
+        mgr.set("typed.float_str", "3.14", save=False)
+
+        self.assertEqual(mgr.get_float("typed.float_str", 0.0), 3.14)
+        self.assertEqual(mgr.get_float("nonexistent.float.key", 2.5), 2.5)
 
     def test_get_bool_with_string_true(self):
-        """测试 get_bool 处理字符串 'true'"""
-        from ai_intervention_agent.config_manager import get_config
+        """get_bool 把 "true"、"TRUE"、"1"、"yes"、"on" 都读成 True"""
+        from ai_intervention_agent.config_manager import ConfigManager
 
-        config = get_config()
-        # 测试 notification.enabled 应该是布尔值
-        result = config.get_bool("notification.enabled", False)
-        self.assertIsInstance(result, bool)
+        mgr = ConfigManager()
+        for index, text in enumerate(("true", "TRUE", "1", "yes", "on")):
+            with self.subTest(text=text):
+                key = f"typed.bool_true_{index}"
+                mgr.set(key, text, save=False)
+                self.assertTrue(mgr.get_bool(key, False))
 
     def test_get_bool_with_string_false(self):
-        """测试 get_bool 处理字符串 'false'"""
-        from ai_intervention_agent.config_manager import get_config
+        """get_bool 把 "false"、"0"、"no"、"off" 都读成 False，不会回落到默认值"""
+        from ai_intervention_agent.config_manager import ConfigManager
 
-        config = get_config()
-        result = config.get_bool("nonexistent.bool.key", False)
-        self.assertFalse(result)
+        mgr = ConfigManager()
+        for index, text in enumerate(("false", "0", "no", "off")):
+            with self.subTest(text=text):
+                key = f"typed.bool_false_{index}"
+                mgr.set(key, text, save=False)
+                self.assertFalse(mgr.get_bool(key, True))
 
     def test_get_str_truncation(self):
         """测试 get_str 截断功能"""
@@ -1179,11 +1200,13 @@ class TestConfigManagerFileWatcherBasic(unittest.TestCase):
 
     def test_file_watcher_start_stop(self):
         """测试启动和停止文件监听器"""
-        from ai_intervention_agent.config_manager import get_config
+        from ai_intervention_agent.config_manager import ConfigManager
 
-        config = get_config()
+        # 用自己的实例：别的线程会在全局实例上调 get_config()，把刚停掉的监听器又启动
+        config = ConfigManager()
+        self.addCleanup(config.stop_file_watcher)
 
-        # 确保监听器已停止
+        # 还没启动时停止，状态不变
         config.stop_file_watcher()
         self.assertFalse(config.is_file_watcher_running)
 
@@ -1706,10 +1729,12 @@ class TestReadWriteLockDeep(unittest.TestCase):
 
         lock = ReadWriteLock()
         results = []
+        writer_holds_lock = threading.Event()
 
         def writer():
             with lock.write_lock():
                 results.append("write_start")
+                writer_holds_lock.set()
                 time.sleep(0.05)
                 results.append("write_end")
 
@@ -1717,21 +1742,19 @@ class TestReadWriteLockDeep(unittest.TestCase):
             with lock.read_lock():
                 results.append("read")
 
-        # 启动写线程
         t1 = threading.Thread(target=writer)
         t1.start()
-        time.sleep(0.01)  # 确保写锁先获取
+        # 读线程要等写线程拿到锁之后再启动
+        self.assertTrue(writer_holds_lock.wait(timeout=2))
 
-        # 启动读线程
         t2 = threading.Thread(target=reader)
         t2.start()
 
         t1.join()
         t2.join()
 
-        # 写操作应该先完成
-        self.assertEqual(results[0], "write_start")
-        self.assertEqual(results[1], "write_end")
+        # 读线程要等写线程放锁，所以最后才读
+        self.assertEqual(results, ["write_start", "write_end", "read"])
 
 
 # 跨模块集成
@@ -1867,28 +1890,6 @@ class TestConfigManagerExceptions(unittest.TestCase):
         # 即使保存失败，内存配置应该还在
         mgr.set("test", False, save=False)
         self.assertEqual(mgr.get("test"), False)
-
-
-def run_tests():
-    """运行所有测试"""
-    loader = unittest.TestLoader()
-    suite = unittest.TestSuite()
-
-    suite.addTests(loader.loadTestsFromTestCase(TestJsoncParser))
-    suite.addTests(loader.loadTestsFromTestCase(TestConfigManagerBasic))
-    suite.addTests(loader.loadTestsFromTestCase(TestConfigManagerThreadSafety))
-    suite.addTests(loader.loadTestsFromTestCase(TestReadWriteLock))
-    suite.addTests(loader.loadTestsFromTestCase(TestNetworkSecurityConfig))
-
-    runner = unittest.TextTestRunner(verbosity=2)
-    result = runner.run(suite)
-
-    return result.wasSuccessful()
-
-
-# ---------------------------------------------------------------------------
-# 边界路径补充（原 test_config_manager_extended.py）
-# ---------------------------------------------------------------------------
 
 
 from ai_intervention_agent.config_manager import (
@@ -2077,7 +2078,7 @@ class TestUpdateNetworkSecurity(unittest.TestCase):
             save=True,
         )
         ns = mgr.get_network_security_config()
-        self.assertIn(ns["bind_interface"], ("0.0.0.0", "127.0.0.1"))
+        self.assertEqual(ns["bind_interface"], "0.0.0.0")
 
     def test_update_network_security_invalid_dotted(self):
         mgr = self._mgr()
@@ -2090,6 +2091,7 @@ class TestUpdateNetworkSecurity(unittest.TestCase):
             {"network_security": {"access_control_enabled": False}},
             save=True,
         )
+        self.assertFalse(mgr.get_network_security_config()["access_control_enabled"])
 
     def test_update_no_actual_changes(self):
         mgr = self._mgr()
@@ -2114,6 +2116,7 @@ class TestSetNetworkSecurityRouting(unittest.TestCase):
     def test_set_network_security_dotted(self):
         mgr = ConfigManager()
         mgr.set("network_security.bind_interface", "0.0.0.0", save=True)
+        self.assertEqual(mgr.get_network_security_config()["bind_interface"], "0.0.0.0")
 
     def test_set_network_security_dotted_invalid(self):
         mgr = ConfigManager()
@@ -2126,9 +2129,12 @@ class TestSetNetworkSecurityRouting(unittest.TestCase):
             mgr.set("network_security.", "val", save=False)
 
     def test_set_empty_key_invalidates_all(self):
-        """空 key 会走 invalidate_all_caches 分支"""
+        """空 key 没有 section，``set`` 清空全部缓存"""
         mgr = ConfigManager()
+        mgr.get_section("notification")
+        before = mgr.get_cache_stats()["invalidations"]
         mgr.set("", "test_value", save=False)
+        self.assertGreater(mgr.get_cache_stats()["invalidations"], before)
 
 
 # ──────────────────────────────────────────────────────────
@@ -2140,6 +2146,7 @@ class TestUpdateSectionNetworkSecurity(unittest.TestCase):
     def test_update_section_network_security(self):
         mgr = ConfigManager()
         mgr.update_section("network_security", {"bind_interface": "0.0.0.0"}, save=True)
+        self.assertEqual(mgr.get_network_security_config()["bind_interface"], "0.0.0.0")
 
     def test_update_section_network_security_non_dict(self):
         mgr = ConfigManager()
@@ -2640,7 +2647,7 @@ class TestReadWriteLockWait(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# find_config_file 开发模式分支 (269-322)
+# find_config_file 开发模式分支
 # ──────────────────────────────────────────────────────────
 
 
@@ -2736,7 +2743,7 @@ class TestFindConfigFileDev(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# _is_uvx_mode 异常降级 (231-235)
+# _is_uvx_mode 异常降级
 # ──────────────────────────────────────────────────────────
 
 
@@ -2786,7 +2793,7 @@ class TestCallbackExceptions(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# update_section 嵌套 key 创建 (1079-1081)
+# update_section 嵌套 key 创建
 # ──────────────────────────────────────────────────────────
 
 
@@ -2799,7 +2806,7 @@ class TestUpdateSectionNestedKey(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# update() save=True（批量保存） (926-934)
+# update() save=True（批量保存）
 # ──────────────────────────────────────────────────────────
 
 
@@ -2817,7 +2824,7 @@ class TestUpdateSaveTrue(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# update() 中 empty section / network_security 缓存失效 (946-950)
+# update() 中 empty section / network_security 缓存失效
 # ──────────────────────────────────────────────────────────
 
 
@@ -2831,7 +2838,7 @@ class TestUpdateCacheInvalidation(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# _validate_saved_config 异常 (745-747)
+# _validate_saved_config 异常
 # ──────────────────────────────────────────────────────────
 
 
@@ -2846,7 +2853,7 @@ class TestValidateSavedConfigException(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# _create_default_config_file 双重失败 (622-636)
+# _create_default_config_file 双重失败
 # ──────────────────────────────────────────────────────────
 
 
@@ -2901,7 +2908,7 @@ class TestCreateDefaultConfigFallbackFailure(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# get_config 文件监听异常 (1322-1324)
+# get_config 文件监听异常
 # ──────────────────────────────────────────────────────────
 
 
@@ -2949,7 +2956,7 @@ class TestTriggerCallbackMethodException(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# update_section 嵌套 key 中间路径不存在 (1079-1081)
+# update_section 嵌套 key 中间路径不存在
 # ──────────────────────────────────────────────────────────
 
 
@@ -2963,21 +2970,22 @@ class TestUpdateSectionDeepNested(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# set() 中 empty key 走 invalidate_all_caches (865)
+# set() 中 empty key 走 invalidate_all_caches
 # ──────────────────────────────────────────────────────────
 
 
 class TestSetEmptyKeyInvalidation(unittest.TestCase):
-    def test_set_network_security_section_value_in_memory(self):
-        """直接在 _config 中设置 key="network_security.xxx" 的情况
-        因为 set() 会先路由到专用方法，这里测试空 section 的分支"""
+    def test_set_with_empty_key_invalidates_all_caches(self):
+        """``set("")`` 没有 section 可言，缓存失效计数增加"""
         mgr = ConfigManager()
         mgr.get_section("notification")
+        before = mgr.get_cache_stats()["invalidations"]
         mgr.set("", "x", save=False)
+        self.assertGreater(mgr.get_cache_stats()["invalidations"], before)
 
 
 # ──────────────────────────────────────────────────────────
-# _delayed_save 没有 pending_changes (658->667)
+# _delayed_save 没有 pending_changes
 # ──────────────────────────────────────────────────────────
 
 
@@ -2989,7 +2997,7 @@ class TestDelayedSaveNoPending(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# find_config_file uvx 模式用户配置目录分支 (293-322)
+# find_config_file uvx 模式用户配置目录分支
 # ──────────────────────────────────────────────────────────
 
 
@@ -3119,10 +3127,10 @@ class TestFindConfigFileUvxMode(unittest.TestCase):
 
 
 class TestFileWatcherEdgeCases(unittest.TestCase):
-    """覆盖 file_watcher.py 剩余缺失行/分支"""
+    """文件监听的边界路径"""
 
     def test_start_watcher_initial_sync_exception(self):
-        """lines 54-55: start_file_watcher 首次 mtime 同步异常"""
+        """start_file_watcher 首次同步 mtime 时 exists() 抛异常，监听照常启动"""
         mgr = ConfigManager()
         mgr.stop_file_watcher()
         with patch.object(
@@ -3142,7 +3150,7 @@ class TestFileWatcherEdgeCases(unittest.TestCase):
         assert mock_timer.cancel.call_count >= 1
 
     def test_update_file_mtime_file_not_exist(self):
-        """branch 24->exit: 文件不存在时 _update_file_mtime 跳过"""
+        """文件不存在时 _update_file_mtime 不改 mtime"""
         with tempfile.TemporaryDirectory() as td:
             cfg_path = Path(td) / "nonexist.jsonc"
             mgr = ConfigManager(str(cfg_path))
@@ -3151,7 +3159,7 @@ class TestFileWatcherEdgeCases(unittest.TestCase):
             self.assertEqual(mgr._last_file_mtime, old_mtime)
 
     def test_stop_file_watcher_thread_none(self):
-        """branch 80->82: 线程对象为 None 但 running=True"""
+        """线程对象为 None 但 running=True 时，stop_file_watcher 也能收尾"""
         mgr = ConfigManager()
         mgr.stop_file_watcher()
         mgr._file_watcher_running = True

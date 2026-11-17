@@ -151,8 +151,10 @@ def _json_strings(value: object, where: str = "") -> Iterator[tuple[str, str]]:
             yield from _json_strings(item, f"{where}[{index}]")
 
 
-# The only sentences of the guides that may name ``web_ui.host`` - each says it decides
-# nothing.  Matched against the text with its whitespace collapsed (the guides wrap lines).
+# The only sentences of the guides that may name ``web_ui.host``. Each says that the key
+# decides nothing, or that the output of ``--print-config`` shows the address of the next
+# start under that name. Matched against the text with its whitespace collapsed (the guides
+# wrap lines).
 GUIDES_ALLOWED_MENTIONS = {
     "troubleshooting.md": [r"`web_ui\.host` does not choose the listen address"],
     "troubleshooting.zh-CN.md": [r"`web_ui\.host` 不决定监听地址"],
@@ -160,11 +162,13 @@ GUIDES_ALLOWED_MENTIONS = {
         r"`web_ui\.host` is only a fallback for a config that has no `bind_interface`",
         r"setting `web_ui\.host` alone does \*\*not\*\* change the listen address",
         r'`web_ui\.host = "0\.0\.0\.0"` does not open the Web UI to the network',
+        r"In that output, `web_ui\.host` is the address that the next start listens on",
     ],
     "configuration.zh-CN.md": [
         r"`web_ui\.host` 只是没有 `bind_interface` 时的回退",
         r"只改 `web_ui\.host` \*\*不会\*\*改变监听地址",
         r'`web_ui\.host = "0\.0\.0\.0"` 不会让 Web UI 对网络开放',
+        r"输出里的 `web_ui\.host` 是下次启动时监听的地址",
     ],
 }
 

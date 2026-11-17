@@ -21,7 +21,7 @@ from tests.test_vscode_task_local_cache_prune_r452 import _extract_function
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 # Page fixture includes option boxes, not only the text field.
-_DOCUMENT_R951 = (
+_DOCUMENT = (
     "const document = { getElementById(id) "
     "{ return id === 'feedbackText' ? textarea : null; } };"
 )
@@ -33,8 +33,8 @@ _DOCUMENT_HERE = (
 
 
 def _run(case_js: str) -> dict:
-    assert PRELUDE.count(_DOCUMENT_R951) == 1
-    prelude = PRELUDE.replace(_DOCUMENT_R951, _DOCUMENT_HERE)
+    assert PRELUDE.count(_DOCUMENT) == 1
+    prelude = PRELUDE.replace(_DOCUMENT, _DOCUMENT_HERE)
     source = _vscode_source()
     parts = "\n\n".join(_extract_function(source, name) for name in FUNCTIONS)
     script = (

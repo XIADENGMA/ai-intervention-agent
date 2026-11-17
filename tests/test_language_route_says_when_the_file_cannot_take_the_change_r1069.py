@@ -551,7 +551,7 @@ class TestTheAnswerOfTheRealRouteReachesThePage:
 # The words
 # ---------------------------------------------------------------------------
 class TestTheWordsAreTheOnesOfTheOtherSettings:
-    def test_the_language_drain_uses_the_key_r1065_added(self) -> None:
+    def test_the_language_drain_uses_the_key_that_was_added(self) -> None:
         source = SETTINGS_MANAGER_JS.read_text(encoding="utf-8")
         start = source.index("async _drainLanguagePreferenceSaveQueue()")
         end = source.index("async _postLanguagePreference(", start)

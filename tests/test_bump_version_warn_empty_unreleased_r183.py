@@ -34,7 +34,7 @@ def _load_bump_version() -> ModuleType:
 bump_version = _load_bump_version()
 
 
-class TestR183UnreleasedSectionIsEmpty(unittest.TestCase):
+class TestUnreleasedSectionIsEmpty(unittest.TestCase):
     """``_unreleased_section_is_empty`` 的边界契约。"""
 
     def test_no_unreleased_header_treated_as_empty(self) -> None:
@@ -98,7 +98,7 @@ class TestR183UnreleasedSectionIsEmpty(unittest.TestCase):
         self.assertTrue(bump_version._unreleased_section_is_empty(text))
 
 
-class TestR183ChangelogUnreleasedSection(unittest.TestCase):
+class TestChangelogUnreleasedSection(unittest.TestCase):
     """``_changelog_unreleased_section`` 端点切分契约。"""
 
     def test_returns_none_without_header(self) -> None:
@@ -129,7 +129,7 @@ class TestR183ChangelogUnreleasedSection(unittest.TestCase):
         self.assertEqual(text[start:end].strip(), "foo")
 
 
-class TestR183CliFlagDefaults(unittest.TestCase):
+class TestCliFlagDefaults(unittest.TestCase):
     """``--warn-empty-unreleased`` 的 argparse 行为。"""
 
     def test_help_lists_both_polarity_flags(self) -> None:
@@ -189,7 +189,7 @@ def _bare_repo_layout(root: Path) -> None:
     )
 
 
-class TestR183EndToEndBumpEmitsWarning(unittest.TestCase):
+class TestEndToEndBumpEmitsWarning(unittest.TestCase):
     """跑真实 ``main()``，断言 WARNING 行为。"""
 
     def setUp(self) -> None:

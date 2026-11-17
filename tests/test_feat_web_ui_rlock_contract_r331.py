@@ -21,7 +21,7 @@ class TestLayer1RationaleAnchor:
     def test_web_ui_py_exists(self):
         assert _WEB_UI_PY.is_file()
 
-    def test_feedback_timeout_lock_has_r331_rationale(self):
+    def test_feedback_timeout_lock_has_rationale(self):
         text = _WEB_UI_PY.read_text(encoding="utf-8")
         # 找 _FEEDBACK_TIMEOUT_CALLBACK_LOCK = threading.RLock() 位置
         idx = text.find("_FEEDBACK_TIMEOUT_CALLBACK_LOCK = threading.RLock()")
@@ -36,7 +36,7 @@ class TestLayer1RationaleAnchor:
             "rationale must mention `self-deadlock` or `reentry`"
         )
 
-    def test_state_lock_has_r331_rationale(self):
+    def test_state_lock_has_rationale(self):
         text = _WEB_UI_PY.read_text(encoding="utf-8")
         idx = text.find("self._state_lock = threading.RLock()")
         assert idx >= 0, "self._state_lock not found"
@@ -112,12 +112,12 @@ class TestLayer2ReentryChainProof:
         )
 
 
-class TestLayer3R330WhitelistConsistency:
+class TestLayer3WhitelistConsistency:
     """两处 RLock 仍在 ``ALLOWED_RLOCK_SITES`` 白名单中。"""
 
-    def test_both_locks_in_r330_whitelist(self):
-        r330_test = REPO_ROOT / "tests" / "test_feat_rlock_usage_contract_r330.py"
-        text = r330_test.read_text(encoding="utf-8")
+    def test_both_locks_in_whitelist(self):
+        lock_usage_test = REPO_ROOT / "tests" / "test_feat_rlock_usage_contract_r330.py"
+        text = lock_usage_test.read_text(encoding="utf-8")
         assert "_FEEDBACK_TIMEOUT_CALLBACK_LOCK = threading.RLock()" in text, (
             "ALLOWED_RLOCK_SITES whitelist must contain _FEEDBACK_TIMEOUT_CALLBACK_LOCK"
         )

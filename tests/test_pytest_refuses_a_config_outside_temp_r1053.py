@@ -8,6 +8,7 @@ Fresh subprocesses load real ``tests/conftest`` with an isolated ``HOME``.
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -20,6 +21,11 @@ import tests.conftest as conftest_module
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = REPO_ROOT / "src"
 ENV_NAME = conftest_module._CONFIG_ENV
+
+# The root of the disk is never a temporary directory. A sample that must come out as "not
+# temporary" starts here, not at the checkout: a worktree or a clone under /tmp is a normal
+# place to run the gate.
+DISK_ROOT = Path(REPO_ROOT.anchor)
 
 posix_only = pytest.mark.skipif(os.name == "nt", reason="needs POSIX paths")
 
@@ -59,13 +65,13 @@ class TestWhatCountsAsTemporary:
             / "Application Support"
             / "ai-intervention-agent"
             / "config.toml",
-            REPO_ROOT / "config.toml",
+            DISK_ROOT / "srv" / "ai-intervention-agent" / "config.toml",
         ):
             assert not _is_temporary(str(place)), place
 
     def test_a_directory_that_is_only_called_tmp_is_not_temporary(self) -> None:
         assert not _is_temporary(str(Path.home() / "tmp" / "config.toml"))
-        assert not _is_temporary(str(REPO_ROOT / "tmp" / "config.toml"))
+        assert not _is_temporary(str(DISK_ROOT / "srv" / "tmp" / "config.toml"))
 
     def test_a_sibling_that_starts_with_the_same_characters_is_not_temporary(
         self,
@@ -87,7 +93,7 @@ class TestWhatCountsAsTemporary:
         self, tmp_path: Path
     ) -> None:
         link = tmp_path / "link"
-        link.symlink_to(REPO_ROOT, target_is_directory=True)
+        link.symlink_to(DISK_ROOT, target_is_directory=True)
         assert not _is_temporary(str(link / "config.toml"))
 
     def test_a_tilde_is_expanded(
@@ -100,7 +106,7 @@ class TestWhatCountsAsTemporary:
     def test_a_relative_path_is_judged_where_it_points(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
-        monkeypatch.chdir(REPO_ROOT)
+        monkeypatch.chdir(DISK_ROOT)
         assert not _is_temporary("config.toml")
         monkeypatch.chdir(tmp_path)
         assert _is_temporary("config.toml") == _is_temporary(
@@ -200,7 +206,7 @@ class TestWhatWorkedKeepsWorking:
         assert "1 passed" in done.stdout
 
     @pytest.mark.parametrize("style", ["file", "directory"])
-    def test_a_path_in_a_temporary_directory_is_the_explicit_choice_of_r798(
+    def test_a_path_in_a_temporary_directory_is_an_explicit_choice(
         self, tmp_path: Path, style: str
     ) -> None:
         chosen = str(tmp_path / "my-config" / "config.toml")
@@ -210,3 +216,54 @@ class TestWhatWorkedKeepsWorking:
         assert done.returncode == 0, f"{done.stdout}\n{done.stderr}"
         assert "1 passed" in done.stdout
         assert "ERROR" not in done.stderr
+
+
+class TestTheChecksDoNotDependOnWhereTheCheckoutLives:
+    """A worktree or a clone under /tmp is a normal place to run the gate."""
+
+    def test_the_same_checks_pass_from_a_copy_inside_a_temporary_directory(
+        self, tmp_path: Path
+    ) -> None:
+        checkout = tmp_path / "checkout"
+        assert _is_temporary(str(checkout)), (
+            "the copy must sit in a temporary directory"
+        )
+        (checkout / "tests").mkdir(parents=True)
+        this_file = Path(__file__)
+        for source, target in (
+            (REPO_ROOT / "pytest.ini", checkout / "pytest.ini"),
+            (REPO_ROOT / "tests" / "__init__.py", checkout / "tests" / "__init__.py"),
+            (REPO_ROOT / "tests" / "conftest.py", checkout / "tests" / "conftest.py"),
+            (this_file, checkout / "tests" / this_file.name),
+        ):
+            shutil.copy2(source, target)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("PYTEST_")}
+        env.pop(ENV_NAME, None)
+        env["PYTHONPATH"] = str(SRC_DIR)
+        done = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-c",
+                str(checkout / "pytest.ini"),
+                "--rootdir",
+                str(checkout),
+                "-p",
+                "no:cacheprovider",
+                "-q",
+                "-o",
+                "log_cli=false",
+                "-k",
+                "TestWhatCountsAsTemporary",
+                str(checkout / "tests" / this_file.name),
+            ],
+            cwd=checkout,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=180,
+            check=False,
+        )
+        assert done.returncode == 0, f"{done.stdout}\n{done.stderr}"
+        assert "passed" in done.stdout and "failed" not in done.stdout

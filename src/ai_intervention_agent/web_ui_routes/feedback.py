@@ -87,7 +87,7 @@ def _selected_options_from_form(raw: str) -> list[str]:
     On Python 3.14 the interpreter allows very deep JSON. Depth is capped here so a
     nested array is not kept as the ``str()`` of its first element. ``loads_bounded``
     also replaces a lone surrogate (``"\\ud800"``) with U+FFFD so the tool result
-    stays serialisable.
+    stays serializable.
     """
     try:
         parsed = loads_bounded(raw)
@@ -407,6 +407,8 @@ class FeedbackRoutesMixin:
                 required: true
                 schema:
                   type: object
+                  required:
+                    - prompt
                   properties:
                     prompt:
                       type: string
@@ -416,8 +418,9 @@ class FeedbackRoutesMixin:
                       items:
                         type: string
                       description: |
-                        预定义选项列表 (供前端 chip 按钮显示); 缺省则前端
-                        只渲染 freeform 输入框，不展示 chip。
+                        预定义选项列表，页面上显示为复选框；每项首尾空白去掉，空白项和不是字符串的
+                        项丢掉，超过 500 个字符的截到 500 个并加 "..."。缺省则页面只显示回复框，
+                        不显示选项。
                     task_id:
                       type: string
                       description: |
@@ -427,7 +430,7 @@ class FeedbackRoutesMixin:
                       type: integer
                       minimum: 0
                       maximum: 3600
-                      description: 倒计时秒数；0=禁用；非零值范围 [10, 3600]，与 server_config.AUTO_RESUBMIT_TIMEOUT_MAX 对齐（与 POST /api/update-feedback-config 同字段一致）
+                      description: 倒计时秒数；0=禁用；非零值范围 [10, 3600]，与 server_config.AUTO_RESUBMIT_TIMEOUT_MAX 对齐，取值规则与 POST /api/update-feedback-config 的 frontend_countdown 相同（那个字段改所有新任务的默认值，这里只管这一次更新的任务）。省略时取配置项 feedback.frontend_countdown
             responses:
               200:
                 description: 更新成功
@@ -449,10 +452,16 @@ class FeedbackRoutesMixin:
                       type: array
                       items:
                         type: string
-                      description: 预定义选项列表（供前端 chip 按钮）
+                      description: 清理后的预定义选项列表（页面上显示为复选框）
+                    predefined_options_defaults:
+                      type: array
+                      items:
+                        type: boolean
+                      description: 各选项是否默认勾选的布尔值；本接口总是清空它，所以总是空数组
                     task_id:
                       type: string
-                      description: 关联的任务 ID
+                      nullable: true
+                      description: 关联的任务 ID；请求没带 ``task_id`` 或带的是空串时为 null
                     auto_resubmit_timeout:
                       type: number
                       description: 倒计时秒数，0=禁用
@@ -468,6 +477,10 @@ class FeedbackRoutesMixin:
                       type: string
                       enum: [error]
                       description: 固定为 "error"
+                    error:
+                      type: string
+                      enum: [invalid_json, invalid_body, missing_field, invalid_field_type, invalid_field_value]
+                      description: 错误码：invalid_json=无法解析，invalid_body=不是 JSON 对象，missing_field=缺 prompt，invalid_field_type=prompt 不是字符串或 predefined_options 不是数组，invalid_field_value=auto_resubmit_timeout 不是整数
                     message:
                       type: string
                       description: 人类可读错误说明
@@ -480,9 +493,13 @@ class FeedbackRoutesMixin:
                       type: string
                       enum: [error]
                       description: 固定为 "error"
+                    error:
+                      type: string
+                      enum: [internal_error]
+                      description: 固定为 "internal_error"
                     message:
                       type: string
-                      description: 服务器异常详情或通用提示
+                      description: 通用错误说明；不含异常细节，细节只写进日志
             """
             try:
                 raw = request.get_json(silent=False)

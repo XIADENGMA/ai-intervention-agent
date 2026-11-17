@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""本地与 CI 共用的 Python 侧门禁入口（uv / ruff / ty / pytest / minify 等）。
+"""本地与 CI 共用的 Python 侧门禁入口（uv / ruff / ty / i18n / pytest / minify 等）。
 
-默认在本地会 ``ruff format`` 修格式；``--ci`` 只检查不写。``--with-vscode``
-会跑 npm 门禁并可能生成 ``.vsix``（结束时清理）。
+默认会改文件：``ruff format`` 修格式，压缩和预压缩重新生成资源。``--ci`` 只检查，
+不改文件。``--with-vscode`` 会跑 npm 门禁并可能生成 ``.vsix``（结束时清理）。
 """
 
 from __future__ import annotations
@@ -29,14 +29,13 @@ def _run(
     label: str | None = None,
     env: dict[str, str] | None = None,
 ) -> None:
-    """跑命令；非 0 退出码 fail-fast 抛出 ``CalledProcessError``。"""
+    """运行命令；退出码不是 0 就立刻抛出 ``CalledProcessError``。"""
     completed = subprocess.run(cmd, cwd=_repo_root(), check=False, env=env)
     if completed.returncode != 0:
         if label:
             print(
-                f"[ci_gate] FAIL: {label} 检测到漂移 / 失败"
-                f"（exit_code={completed.returncode}）。"
-                "门禁已 fail-closed；请按上方提示修复后再次提交。",
+                f"[ci_gate] FAIL：{label} 没有通过（退出码 {completed.returncode}）。"
+                "门禁到此停止。请按上面的提示修好，再提交。",
                 file=sys.stderr,
             )
 
@@ -44,18 +43,18 @@ def _run(
 
 
 def _run_warn(cmd: list[str], *, label: str) -> None:
-    """跑命令；非 0 退出码不阻断，只打印 [ci_gate] WARN 提示到 stderr。"""
+    """运行命令；退出码不是 0 也不停止，只在 stderr 打印 [ci_gate] WARN。"""
     completed = subprocess.run(cmd, cwd=_repo_root(), check=False)
     if completed.returncode != 0:
         print(
-            f"[ci_gate] WARN: {label} 检测到漂移（exit_code={completed.returncode}），"
-            "不阻断本次主流程。请按上方提示同步源码 / 文档后再次提交。",
+            f"[ci_gate] WARN：{label} 没有通过（退出码 {completed.returncode}），"
+            "但不会停止门禁。请按上面的提示同步源码和文档，再提交。",
             file=sys.stderr,
         )
 
 
 def _resolve_node_redteam_cmd(node_version: str) -> list[str]:
-    """根据 ``node`` / ``fnm`` 是否可用，返回 i18n red-team 应当执行的命令。"""
+    """按 ``node`` / ``fnm`` 哪个可用，返回运行 i18n red-team 的命令；都没有就返回空列表。"""
     if _has_cmd("node"):
         return ["node", "scripts/red_team_i18n_runtime.mjs", "--quiet"]
     if _has_cmd("fnm"):
@@ -73,7 +72,7 @@ def _resolve_node_redteam_cmd(node_version: str) -> list[str]:
 
 
 def _cleanup_vscode_vsix() -> int:
-    """清理 VSCode 插件打包产物（避免 .vsix 污染 CI/工作区）"""
+    """清理 VS Code 扩展打包产物（避免 .vsix 污染 CI/工作区）"""
     vs_dir = _repo_root() / "packages" / "vscode"
     if not vs_dir.exists():
         return 0
@@ -89,12 +88,16 @@ def _cleanup_vscode_vsix() -> int:
 
 def _main_impl(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="Python CI Gate：uv/ruff/ty/pytest/minify 一键执行",
+        description=(
+            "本地与 CI 共用的门禁，依次运行：uv sync、ruff、ty、i18n 检查、品牌色检查、"
+            "API 文档检查、版本号检查、压缩与预压缩检查、pytest、i18n red-team。"
+            "加 --with-vscode 还会运行 VS Code 扩展检查。"
+        ),
     )
     parser.add_argument(
         "--ci",
         action="store_true",
-        help="CI 模式：使用 --frozen，并且 ruff format 只做 --check（不改动文件）",
+        help="CI 模式：依赖用 --frozen 锁定；ruff format、压缩和预压缩只检查，不改文件",
     )
     parser.add_argument(
         "--with-coverage",
@@ -104,7 +107,7 @@ def _main_impl(argv: list[str]) -> int:
     parser.add_argument(
         "--with-vscode",
         action="store_true",
-        help="额外运行 VSCode 插件门禁：npm run vscode:check（需要 npm；或在 fnm 环境下自动尝试 fnm exec）",
+        help="额外运行 VS Code 扩展门禁：npm run vscode:check（需要 npm；或在 fnm 环境下自动尝试 fnm exec）",
     )
     parser.add_argument(
         "--skip-version-check",
@@ -120,6 +123,12 @@ def _main_impl(argv: list[str]) -> int:
         help="当 npm 不可用但 fnm 可用时，使用该 Node 版本执行（默认 v24.14.0，与 CI 对齐）",
     )
     args = parser.parse_args(argv)
+
+    if args.ci:
+        # 门禁里每个 ``uv run`` 都继承这个变量，一律不改 ``uv.lock``。只给 ``uv sync`` 加
+        # ``--frozen`` 不够：本机的 uv 配置若把 PyPI 镜像设为默认索引，不带 ``--frozen``
+        # 的 ``uv run`` 会重新解析，把整份锁文件改写成镜像地址。
+        os.environ["UV_FROZEN"] = "1"
 
     sync_cmd = ["uv", "sync", "--all-groups"]
     if args.ci:
@@ -210,18 +219,19 @@ def _main_impl(argv: list[str]) -> int:
         _run(node_cmd)
     elif os.environ.get("AIIA_SKIP_NODE_REDTEAM") == "1":
         print(
-            "[ci_gate] skip: AIIA_SKIP_NODE_REDTEAM=1; "
-            "red_team_i18n_runtime.mjs smoke check intentionally bypassed. "
-            "Re-run without this flag once Node/fnm is installed.",
+            "[ci_gate] 跳过：已设置 AIIA_SKIP_NODE_REDTEAM=1，"
+            "不运行 i18n red-team 检查（scripts/red_team_i18n_runtime.mjs）。"
+            "装好 Node 或 fnm 后，去掉这个变量再跑一次。",
             file=sys.stderr,
         )
     else:
-        # ``AIIA_SKIP_NODE_REDTEAM=1 make ci`` 显式 opt-out。
+        # ``AIIA_SKIP_NODE_REDTEAM=1 make ci`` 可以跳过这一步。
         raise RuntimeError(
-            "未找到 node 或 fnm；i18n red-team smoke (scripts/red_team_i18n_runtime.mjs) "
-            "无法运行。请安装 Node.js（推荐 v24.14.0，与 CI 对齐）或使用 fnm 管理 Node 版本。"
-            "如果你确认本地 Node 缺失但仍要跑 ci_gate，可以设置环境变量 "
-            "AIIA_SKIP_NODE_REDTEAM=1 显式 opt-out（CI 不会读这个变量，CI 覆盖率不会被弱化）。"
+            "找不到 node 和 fnm，所以跑不了 i18n red-team 检查"
+            "（scripts/red_team_i18n_runtime.mjs）。"
+            "请安装 Node.js（推荐 v24.14.0，和 CI 一致），或用 fnm 管理 Node。"
+            "确实不想装时，可以设环境变量 AIIA_SKIP_NODE_REDTEAM=1 跳过这一步。"
+            "CI 的 workflow 不设置这个变量，所以 CI 里这一步总会运行。"
         )
 
     if args.with_vscode:
@@ -243,7 +253,7 @@ def _main_impl(argv: list[str]) -> int:
             ]
         else:
             raise RuntimeError(
-                "未找到 npm（也未找到 fnm）。请先安装 Node.js/npm，或使用 fnm 管理 Node。"
+                "找不到 npm 和 fnm。请安装 Node.js（含 npm），或用 fnm 管理 Node。"
             )
 
         if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
@@ -251,7 +261,8 @@ def _main_impl(argv: list[str]) -> int:
                 cmd = ["xvfb-run", "-a", *cmd]
             else:
                 raise RuntimeError(
-                    "检测到无 DISPLAY 的 headless 环境，但未安装 xvfb-run。请先安装 xvfb，或手动使用 xvfb-run 执行 vscode:check。"
+                    "这台 Linux 没有 DISPLAY，又找不到 xvfb-run。"
+                    "请安装 xvfb，或自己用 xvfb-run 运行 vscode:check。"
                 )
 
         try:
@@ -263,12 +274,12 @@ def _main_impl(argv: list[str]) -> int:
 
 
 def main(argv: list[str]) -> int:
-    """入口包装：将常见失败转换为清晰的退出码（避免大段 traceback 噪声）。"""
+    """入口包装：把常见的失败变成一行提示和退出码，不打印整段 traceback。"""
     try:
         return _main_impl(argv)
     except subprocess.CalledProcessError as e:
         print(
-            f"命令执行失败：{e.cmd}（exit_code={e.returncode}）",
+            f"命令失败：{e.cmd}（退出码 {e.returncode}）",
             file=sys.stderr,
         )
         return int(e.returncode or 1)

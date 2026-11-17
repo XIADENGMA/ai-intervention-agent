@@ -116,8 +116,8 @@ Gunicorn 与 Flask 内置 server 不修改 `X-Forwarded-For`。
 `GET /api/system/api-token-info`，以及无有效 API token 时的
 `POST /api/system/log-level`、`POST /api/system/open-config-file`、
 `GET /api/system/open-config-file/info`。在服务器上执行，例如
-`curl http://127.0.0.1:8080/api/system/api-token-info`，或对支持 token 的路由
-带 API token。`trusted_proxy_hops = 0` 时经代理的流量都算本机。
+`curl http://127.0.0.1:8080/api/system/api-token-info`。后三个路由也接受 API token。
+`trusted_proxy_hops = 0` 时经代理的流量都算本机。
 
 ## 验证清单
 

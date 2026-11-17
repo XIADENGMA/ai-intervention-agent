@@ -53,6 +53,9 @@ FORBIDDEN_PACKAGED_TOKENS = (
 
 
 def _python_requirements_export_cmd() -> list[str]:
+    # ``--frozen`` reads ``uv.lock`` as committed. Without it, ``uv export`` locks again first:
+    # the audit would cover a lock that nobody committed, and a PyPI mirror in the uv config
+    # would rewrite the file.
     return [
         "uv",
         "export",
@@ -62,6 +65,7 @@ def _python_requirements_export_cmd() -> list[str]:
         "--all-extras",
         "--no-emit-project",
         "--no-hashes",
+        "--frozen",
     ]
 
 

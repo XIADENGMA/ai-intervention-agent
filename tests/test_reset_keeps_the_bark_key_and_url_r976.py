@@ -70,16 +70,16 @@ class TestTheResetKeepsTheBarkKeyAndUrl(unittest.TestCase):
 class TestTheConfirmationSaysSo(unittest.TestCase):
     def test_every_language_names_what_is_kept(self) -> None:
         for locale, key, url, kept in (
-            ("en", "Device Key", "Push URL", "kept"),
-            ("zh-CN", "设备 Key", "推送地址", "保留"),
-            ("zh-TW", "裝置 Key", "推送地址", "保留"),
+            ("en", "Device Key", "Server address", "kept"),
+            ("zh-CN", "设备 Key", "服务器地址", "保留"),
+            ("zh-TW", "裝置 Key", "伺服器位址", "保留"),
         ):
             data = json.loads((LOCALES / f"{locale}.json").read_text("utf-8"))
             text = data["settings"]["resetConfirm"]
             labels = data["settings"]
             with self.subTest(locale=locale):
                 self.assertIn(key, text)
-                self.assertIn(url, text)
+                self.assertIn(url.lower(), text.lower())
                 self.assertIn(kept, text)
                 self.assertNotIn("cleared" if locale == "en" else "清空", text)
                 self.assertEqual(labels["barkDeviceKey"], key)

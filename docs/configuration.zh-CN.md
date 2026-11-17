@@ -20,7 +20,7 @@ AI Intervention Agent 使用 **TOML** 配置文件，用于配置通知、Web UI
 | 3   | `AI_INTERVENTION_AGENT_USER_MODE=1`          | 强制 **user**    | 虽然进程启动目录在仓库内，但希望以「用户安装」语义运行（例如 systemd 服务）                                                                             |
 | 4   | `UVX_PROJECT` 环境变量（旧）                 | 强制 **user**    | 部分老 uvx runner 会注入；保留向后兼容                                                                                                                  |
 | 5   | 自动检测的隔离运行时                         | **user**         | `sys.executable` 位于 `~/.local/share/uv/tools/…` / `~/.local/share/pipx/venvs/…` / `~/.cache/uv/builds-…` 或模块位于 `site-packages` / `dist-packages` |
-| 6   | 仓库 checkout 启发式                         | **dev**          | `pyproject.toml` + `server.py` 与 `config_manager.py` 同目录，**且**当前 shell `cwd` 在该目录树内                                                       |
+| 6   | 仓库 checkout 启发式                         | **dev**          | `server.py` 与 `config_manager.py` 在同一目录，`pyproject.toml` 在它上两级（仓库根目录），**且**当前 shell `cwd` 在仓库内 |
 | 7   | 默认                                         | **user**（安全） | 其他情况：永远不会在陌生人的 `cwd` 写入 `config.toml`                                                                                                    |
 
 #### 强制指定（所有模式）
@@ -43,7 +43,7 @@ AI_INTERVENTION_AGENT_USER_MODE=1
 文件系统上限、`~用户` 不存在），这个变量会被忽略，并打一条写明变量名和原因的 `WARNING`，改用表里的
 标准位置；你给的那个路径不会被创建任何东西。路径只是不存在时照写的路径使用，文件会创建在那里。
 
-`UV_TOOL_DIR`、`UV_CACHE_DIR`、`PIPX_HOME`、`PIPX_LOCAL_VENVS` 也会被识别：
+`UV_TOOL_DIR`、`UV_CACHE_DIR`、`UV_PYTHON_INSTALL_DIR`、`PIPX_HOME`、`PIPX_LOCAL_VENVS` 也会被识别：
 即使你修改过这些工具的默认安装目录，只要 `sys.executable` 在它们下面，agent
 就会按「已安装」处理，不需要你设置任何额外环境变量。
 
@@ -65,7 +65,7 @@ dev 模式内部优先级顺序：
 5. 都不存在时，会在用户配置目录创建 `config.toml`
 
 > 提示（避免“改了配置但不生效”的误解）
-> Web UI 的「设置 → 配置」会显示**当前进程实际读取的配置文件路径**。
+> Web UI 的「设置 → 通用」会在 **配置文件** 一行显示**当前进程实际读取的配置文件路径**。
 > 如果你希望在开发模式下也强制使用某一份全局配置，请用环境变量指定具体文件路径，例如：
 >
 > - Linux：`AI_INTERVENTION_AGENT_CONFIG_FILE=~/.config/ai-intervention-agent/config.toml`
@@ -83,12 +83,12 @@ MCP 服务端和它启动的 Web UI 各自每 2 秒检查一次配置文件的�
 
 | 设置                                                                                                                         | 何时生效                                                                                                                            |
 | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `notification.*`                                                                                                             | Web UI：约 2 秒内。MCP 服务端：每次反馈请求之前                                                                                     |
+| `notification.*`（`notification.debug` 除外）                                                                                | Web UI：约 2 秒内。MCP 服务端：每次反馈请求之前                                                                                     |
 | `feedback.*`                                                                                                                 | MCP 服务端：每次反馈请求。Web UI：使用默认倒计时的未完成任务在页面加载后约 2 秒内跟随 `frontend_countdown`                          |
-| `web_ui.language`                                                                                                            | 约 2 秒内                                                                                                                           |
+| `web_ui.language`                                                                                                            | 约 2 秒内。已经打开的 Web UI 页面只弹出提示，刷新后才换语言；VS Code 面板自己切换                                                    |
 | `web_ui.http_request_timeout`、`http_max_retries`                                                                            | MCP 服务端：HTTP 客户端会重建，下一次请求使用新值                                                                                   |
 | `network_security.allowed_networks`、`blocked_ips`、`access_control_enabled`、`trusted_proxy_hops`、`api_token`              | 正在运行的 Web UI 约 2 秒内应用新规则                                                                                               |
-| `web_ui.port`、`network_security.bind_interface`、`network_security.trusted_hosts`、`mdns.*`、`web_ui.log_level`               | 进程启动时读取一次：请重启 MCP 服务端                                                                                               |
+| `web_ui.port`、`network_security.bind_interface`、`network_security.trusted_hosts`、`mdns.*`、`web_ui.log_level`、`notification.debug` | 进程启动时读取一次：请重启 MCP 服务端                                                                                               |
 
 重启 MCP 服务端会停止它启动的 Web UI，下一次反馈请求会用新值再启动一个。如果有 Web UI
 在它的 MCP 服务端之后还活着（服务端是被杀掉而不是正常停止的），它会继续使用旧值和旧端口：
@@ -99,14 +99,14 @@ MCP 服务端和它启动的 Web UI 各自每 2 秒检查一次配置文件的�
 ### 环境变量覆盖
 
 为方便 `uvx`、Docker、systemd 等「难以直接修改 `config.toml`」的运行场景，
-以下 env vars 会在进程启动时一次性覆盖对应的 `config.toml` 值（在
-`get_web_ui_config()` 内应用，并随 10 秒 TTL 缓存一同保留）。
+以下 env vars 会覆盖对应的 `config.toml` 值，进程运行期间一直有效。
+`get_web_ui_config()` 负责应用它们，并把结果缓存 10 秒。
 
 | 环境变量                                | 覆盖项            | 类型 / 范围             | 说明                                                                |
 | --------------------------------------- | ----------------- | ----------------------- | ------------------------------------------------------------------- |
 | `AI_INTERVENTION_AGENT_WEB_UI_HOST`     | `network_security.bind_interface` | string  | Web UI 监听的地址。典型值：`127.0.0.1`（loopback）/ `0.0.0.0`（局域网 / SSH 远程访问） |
 | `AI_INTERVENTION_AGENT_WEB_UI_PORT`     | `web_ui.port`     | int，`[1, 65535]`       | 越界或非数字会记 WARNING 并忽略，server 继续用 `config.toml` 中的值 |
-| `AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE` | `web_ui.language` | `auto` / `en` / `zh-CN` / `zh-TW` | 强制设置 Web UI 语言，忽略系统 locale 与已保存的偏好                |
+| `AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE` | `web_ui.language` | `auto` / `en` / `zh-CN` / `zh-TW` | MCP 服务端发出的推送标题所用的语言。Web UI 页面不读这个变量：页面语言取 `config.toml` 里的 `web_ui.language` |
 
 Server runtime 选择刻意**不是** env-var override。本地桌面 profile 继续使用
 `WebFeedbackUI.run()`；需要长期运行 / 远程访问时，应按
@@ -154,28 +154,30 @@ uvx ai-intervention-agent
 docker run -e AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0 -p 127.0.0.1:8080:8080 <your-image>
 ```
 
-`config.toml` 里写 `bind_interface = "0.0.0.0"` 效果一样（默认值只在没写这个键时才起作用）。不要用不带地址的 `-p 8080:8080` 发布：Docker 会在宿主机的所有地址上打开这个端口，能连到宿主机的人都能打开显示 Bark device key 的页面。访问控制也补不上：取决于容器运行时和网络模式，Web UI 看到的连接来源地址可能是容器网络的网关，而不是访问者本人的地址，这时 `allowed_networks` 和 `blocked_ips` 分不出谁是谁。要从另一台机器访问，用 SSH 隧道连到宿主机的回环端口，或者在宿主机上放一个把访问者地址传过来的反向代理（见 [deployment.zh-CN.md](deployment.zh-CN.md)）。
+`config.toml` 里写 `bind_interface = "0.0.0.0"` 效果一样（默认值只在没写这个键时才起作用）。不要用不带地址的 `-p 8080:8080` 发布：Docker 会在宿主机的所有地址上打开这个端口，能连到宿主机的人都能打开显示 Bark device key 的页面。访问控制补不上这个缺口：取决于容器运行时和网络模式，Web UI 看到的连接来源地址可能是容器网络的网关，而不是访问者本人的地址，这时 `allowed_networks` 和 `blocked_ips` 分不出谁是谁。要从另一台机器访问，用 SSH 隧道连到宿主机的回环端口，或者在宿主机上放一个把访问者地址传过来的反向代理（见 [deployment.zh-CN.md](deployment.zh-CN.md)）。
 
 #### 验证当前生效的配置
 
-两条互补的可观测路径会告诉你同一件事：
+两条命令能看到当前的配置：
 
 ```bash
-# 本地 CLI：把 merged 配置 + 活跃 env 覆盖 dump 成 JSON
+# 本地 CLI：把合并后的配置和生效的环境变量覆盖输出成 JSON
 ai-intervention-agent --print-config | jq
 
-# 运行中进程：通过 health 端点暴露的同一组字段
+# 运行中的进程：health 端点给出配置文件的路径，以及已设置的环境变量覆盖
 curl -s http://127.0.0.1:8080/api/system/health | jq '{config_file_path, web_ui_env_overrides}'
 ```
 
-两条路径都刻意省略 `network_security` 段（敏感字段），返回的是 **merge 后**
-的值，即进程实际绑定的，而不是 `config.toml` 里写的原值。如果两者
-不一致，那 CLI 回答的是"下一次重启的行为"，health 端点回答的是
-"当前进程的行为"；正常情况下两者一致。
+`--print-config` 不输出 `network_security` 段（敏感），输出的是**合并后**的值：
+`config.toml` 加上环境变量覆盖，也就是 MCP 服务端下次启动时用的值。输出里的
+`web_ui.host` 是下次启动时监听的地址（`network_security.bind_interface`，设了环境变量时
+则是环境变量的值），不是文件里的 `host` 键。health
+端点不返回合并后的值，只返回配置文件的位置（`config_file_path`），以及已设置的
+三个 `AI_INTERVENTION_AGENT_WEB_UI_*` 环境变量和它们的原文（`web_ui_env_overrides`）。
+被拒绝的环境变量（例如端口不是数字）也会出现在那里；日志里的 `WARNING` 会说明它被忽略了。
 
-要把同一组数据接入 **Prometheus / Grafana / Datadog OpenMetrics** 监控栈，
-另有 `/api/system/metrics` 端点以 Prometheus 0.0.4 exposition format 输出
-：
+要接入 **Prometheus / Grafana / Datadog OpenMetrics**，请抓取 `/api/system/metrics`。
+它以 Prometheus 0.0.4 exposition format 返回指标：
 
 ```yaml
 # prometheus.yml
@@ -192,10 +194,10 @@ scrape_configs:
 #### 其他 env vars（已在别处文档化）
 
 - `AI_INTERVENTION_AGENT_LOG_LEVEL`：覆盖 `web_ui.log_level`，对 MCP 服务端和
-  Web UI 进程都生效（各自在启动时读取一次）。VS Code 插件用户改 VS Code 设置里的
+  Web UI 进程都生效（各自在启动时读取一次）。VS Code 扩展用户改 VS Code 设置里的
   `ai-intervention-agent.logLevel`。
-- `AI_INTERVENTION_AGENT_OPEN_WITH`：决定「用 IDE 打开配置文件」按钮调用的
-  IDE，详见 [`docs/troubleshooting.zh-CN.md`](troubleshooting.zh-CN.md)。
+- `AI_INTERVENTION_AGENT_OPEN_WITH`：决定 **用编辑器打开配置文件** 按钮调用的
+  编辑器，详见 [`docs/troubleshooting.zh-CN.md`](troubleshooting.zh-CN.md)。
 - 路径探测类 env vars（`AI_INTERVENTION_AGENT_CONFIG_FILE`、`*_DEV_MODE`、
   `*_USER_MODE`、`UVX_PROJECT`），详见上面的查找顺序表格。
 
@@ -266,18 +268,18 @@ scrape_configs:
 | 配置项                    | 类型    | 默认值                            | 说明                                                                                        |
 | ------------------------- | ------- | --------------------------------- | ------------------------------------------------------------------------------------------- |
 | `enabled`                 | boolean | `true`                            | 通知总开关                                                                                  |
-| `debug`                   | boolean | `false`                           | 调试模式（仅影响通知模块的日志详细程度）                                                    |
+| `debug`                   | boolean | `false`                           | 调试模式（对日志只影响通知模块的详细程度，不影响其他日志）。通知管理器启动时读取一次，修改后需重启 MCP 服务端。开着时，Bark 发送失败还会把错误详情写进事件的 metadata，这一条不用重启 |
 | `web_enabled`             | boolean | `true`                            | 浏览器通知                                                                                  |
 | `auto_request_permission` | boolean | `true`                            | 页面加载时自动请求通知权限                                                                  |
 | `web_icon`                | string  | `"default"`                       | `"default"` 或自定义图标 URL                                                                |
 | `web_timeout`             | number  | `5000`                            | Web 通知显示时长（毫秒），范围 `[1, 600000]`                                                |
 | `system_enabled`          | boolean | `false`                           | 桌面系统通知（需要 `plyer`，macOS 另需 `pyobjus`）；仅在开启时发送，不可用时启动日志告警    |
-| `macos_native_enabled`    | boolean | `true`                            | macOS 原生通知（主要由 VS Code/Cursor 插件侧使用）                                          |
+| `macos_native_enabled`    | boolean | `true`                            | macOS 通知横幅（由 VS Code 或 Cursor 扩展显示；服务端只保存这个开关）                                          |
 | `sound_enabled`           | boolean | `true`                            | 声音通知                                                                                    |
 | `sound_mute`              | boolean | `false`                           | 静音                                                                                        |
 | `sound_file`              | string  | `"default"`                       | 声音文件 key/name（例如 `"default"`、`"deng"`）                                             |
 | `sound_volume`            | number  | `80`                              | 范围 `[0, 100]`                                                                             |
-| `mobile_optimized`        | boolean | `true`                            | 移动端优化                                                                                  |
+| `mobile_optimized`        | boolean | `true`                            | 为旧配置保留，没有任何作用，设置页也不再显示                                                |
 | `mobile_vibrate`          | boolean | `true`                            | 移动端震动（浏览器通常要求用户交互后才允许）                                                |
 | `bark_enabled`            | boolean | `false`                           | 启用 Bark 推送                                                                              |
 | `bark_url`                | string  | `""`                              | 必须以 `http://` 或 `https://` 开头                                                         |
@@ -295,7 +297,7 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 
 #### Bark 推送选项
 
-默认值不进请求。`config.toml` 单项无效则回退；REST 返回 `400`。Web UI 的 Bark 部分有名为“推送选项”的折叠区。VS Code 扩展的设置面板里有同样的折叠区（`critical` 才显示音量；测试不含 `bark_retract`）。
+默认值不进请求。`config.toml` 单项无效则回退；REST 返回 `400`。Web UI 的 Bark 部分有名为“更多选项”的折叠区。VS Code 扩展的设置面板里有同样的折叠区（`critical` 才显示音量；测试不含 `bark_retract`）。
 
 | 配置项            | 类型    | 默认值      | 说明                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ----------------- | ------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -340,7 +342,7 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 | `trusted_hosts`          | string[] | `[]`        | 额外允许的 HTTP `Host` 头具体值。默认会自动信任 loopback、具体 `bind_interface`、`mdns.hostname`、以及 `web_ui.external_base_url` 的主机名。仅当反向代理、自定义 DNS、隧道域名或 VS Code 自定义 `serverUrl` 使用其它主机名时才需要追加。通配符/后缀模式（如 `*.example.com` 或 `.example.com`）会被忽略。不要填写 `0.0.0.0` 或 `::`；它们是监听地址，不是请求 Host。                                                                                                                                    |
 | `trusted_proxy_hops`     | integer  | `1`         | 访客和 Web UI 之间有几层反向代理（`0`–`8`）。只有来自 Web UI 所在机器的连接（同机反向代理）才会读取 `X-Forwarded-For`；客户端是从右数这么多项的那个地址，因为每一层代理把它看到的地址追加在右边，更左边的都是访客自己写的。`1`：一层代理（如 nginx）；`2`：CDN → nginx → Web UI；`0`：不信任这个头（经本机代理来的请求都按 `127.0.0.1` 算）。访问控制和限流用的是同一个地址。不是 0 到 8 的整数一律按 `1` 处理并打 warning。详见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。                                                                                                                                                                       |
 | `access_control_enabled` | boolean  | `true`      | 是否启用访问控制                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `api_token`              | string   | `""`        | 可选 Bearer token。空：默认仅 loopback 可写。设置后 non-loopback 用 `Authorization: Bearer <token>` 或 `X-API-Token`。最少 16 字符。生成：`python -c "import secrets; print(secrets.token_urlsafe(32))"`。见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。 |
+| `api_token`              | string   | `""`        | 可选 Bearer token。空：默认仅 loopback 可写。设置后，非 loopback 的调用者在 `POST /api/system/log-level` 这类写入接口上用 `Authorization: Bearer <token>` 或 `X-API-Token: <token>`；loopback 始终放行。最少 16 字符（更短的丢弃并 warning）。生成：`python -c "import secrets; print(secrets.token_urlsafe(32))"`。见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。 |
 | `api_token_rotated_at`   | string   | `""`        | 上次 `POST /api/system/rotate-api-token` 的 ISO-8601 UTC 时间，自动写入；`GET /api/system/api-token-info` 用于 token 龄期。空=未轮换。勿手改。非法值清空并 warning。                                                                                               |
 
 类型错误通常只影响单项：该项回退并 `WARNING`，同段其他项仍生效（`blocked_ips` 是例外，见下）。
@@ -360,44 +362,36 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 
 用于通过 `ai.local` 访问，并让局域网工具发现服务（DNS-SD / `_http._tcp.local`）。
 
-| 配置项         | 类型             | 默认值                  | 说明                                                          |
-| -------------- | ---------------- | ----------------------- | ------------------------------------------------------------- |
-| `enabled`      | boolean / string | `"auto"`                | `true` 强制启用；`false` 强制禁用；`"auto"`（默认）= 自动检测 |
-| `hostname`     | string           | `ai.local`              | mDNS 主机名（浏览器可直接访问 `http://ai.local:8080`）        |
-| `service_name` | string           | `AI Intervention Agent` | DNS-SD 服务实例名（用于服务发现列表展示）                     |
+| 配置项         | 类型             | 默认值                  | 说明                                                                                                                 |
+| -------------- | ---------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `enabled`      | boolean / string | `"auto"`                | `true` 强制启用（`bind_interface` 是回环地址时仍不发布，只记一条警告）；`false` 强制禁用；`"auto"`（默认）= 自动检测 |
+| `hostname`     | string           | `ai.local`              | mDNS 主机名（发布后，局域网里的浏览器可访问 `http://ai.local:8080`）                                                 |
+| `service_name` | string           | `AI Intervention Agent` | DNS-SD 服务实例名（用于服务发现列表展示）                                                                            |
 
-**默认启用策略**：
+`enabled` 为 `"auto"` 时，只要 `bind_interface` 不是回环地址（`127.0.0.1`、`localhost`、`::1`），就自动启用 mDNS。
+默认值是 `127.0.0.1`，所以改成局域网地址之前什么都不会发布。程序优先选「看起来是物理网卡」的 IPv4 地址，
+并避开常见的容器网卡和 VPN/隧道接口（`docker0`、`br-*`、`*tun*`、`tailscale*` 等）。想固定发布某个 IP，
+就把 `network_security.bind_interface` 设成这个 IP，不要设成 `0.0.0.0`。`hostname` 冲突时，启动日志会记一条错误，
+但 Web UI 照常启动（用 IP 或 `localhost` 访问）。mDNS 只帮客户端发现服务，不会绕过 `allowed_networks` 和
+`access_control_enabled`。
 
-- 当实际监听地址（`bind_interface`）不是 `127.0.0.1` / `localhost` / `::1` 时，自动启用。
-- 默认的 `bind_interface` 是 `127.0.0.1`，所以改成局域网地址之前 mDNS 不会发布。
-
-**IP 自动探测策略**：
-
-- 会优先选择“看起来是物理网卡”的 IPv4 地址，并尽量避开常见容器网卡与 VPN/隧道接口（如 `docker0`、`br-*`、`*tun*`、`tailscale*` 等）。
-- 若你希望固定发布某个 IP，可将 `network_security.bind_interface` 设为该具体 IP（而不是 `0.0.0.0`）。
-
-**冲突策略**：
-
-- 若 `hostname` 发生冲突，会在启动时**报错并提示修改配置**，但不会阻断 Web UI 启动（仍可用 IP/localhost 访问）。
-
-**安全说明**：
-
-- mDNS 仅用于“发现/解析”，不会绕过 `allowed_networks` / `access_control_enabled` 等访问控制。
+`enabled = true` 在回环地址上也不发布：程序记一条警告并跳过。这时 `web_ui.external_base_url` 留空的回退仍然用 mDNS
+主机名作通知点击链接，所以要同时把 `bind_interface` 改成局域网地址。
 
 ### `feedback`（反馈/超时）
 
-控制等待时间、自动重调提示语、反馈输入框 `/` 选择器扫描的 skill 目录，以及提示词里本地图片的读取范围。
+控制等待时间、自动回复的文字、回复框里 `/` 选择器扫描的 skill 目录，以及提问里本地图片的读取范围。
 
 | 配置项                  | 类型     | 默认值                                     | 说明                                                                                                                                    |
 | ----------------------- | -------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `backend_max_wait`      | number   | `600`                                      | 后端最大等待（秒），范围 `[10, 7200]`；只限制第一次等待，见下面的超时规则                                                               |
-| `frontend_countdown`    | number   | `240`                                      | 前端自动重调倒计时（秒），范围 `[10, 3600]`；`0`（或任意非正整数）禁用                                                                  |
+| `frontend_countdown`    | number   | `240`                                      | 自动回复倒计时（秒），范围 `[10, 3600]`；`0`（或任意非正整数）关闭                                                                  |
 | `resubmit_prompt`       | string   | `"请立即调用 interactive_feedback 工具"`   | 错误/超时返回的引导语                                                                                                                   |
 | `resubmit_followups`    | string[] | `[]`                                       | 连续第 2、3…轮没人回答时 AI 读到的句子；第 1 轮是 `resubmit_prompt`（见下文）。`[]` = 每一轮都是 `resubmit_prompt`                      |
 | `resubmit_mode`         | string   | `"escalate"`                               | `"escalate"` = 依次用完后一直用最后一句；`"rotate"` = `resubmit_prompt` 和后续句子轮流                                                  |
-| `prompt_suffix`         | string   | `"\n请积极调用 interactive_feedback 工具"` | 追加到用户反馈末尾的提示语。开头的 `\n` 是 TOML 转义的换行符；原样复制到 `config.toml` 即可（加载时 TOML 解析器会把它还原成真实换行）。 |
-| `prompt_suffix_presets` | table[]  | `[]`                                      | 任务的 `loop_phase` / `header_label` 符合条件时换一个后缀（表的列表，见下文）                               |
-| `skill_dirs`            | string[] | `["auto"]`                                 | 反馈输入框 `/` 选择器扫描的目录（见下文）；`"auto"` = 常见位置，`[]` 关闭选择器                                                         |
+| `prompt_suffix`         | string   | `"\n请积极调用 interactive_feedback 工具"` | 加在每条回复末尾的附加语。开头的 `\n` 是 TOML 转义的换行符；原样复制到 `config.toml` 即可（加载时 TOML 解析器会把它还原成真实换行）。 |
+| `prompt_suffix_presets` | table[]  | `[]`                                      | 任务的 `loop_phase` / `header_label` 符合条件时换一个附加语（表的列表，见下文）                               |
+| `skill_dirs`            | string[] | `["auto"]`                                 | 回复框 `/` 选择器扫描的目录（见下文）；`"auto"` = 常见位置，`[]` 关闭选择器                                                         |
 | `local_image_dirs`      | string[] | `["auto"]`                                 | 提示词里的本地图片可以从哪些目录读取（见下文）；`"auto"` = MCP 客户端声明的工作区目录 + 系统临时目录，`[]` 关闭该功能                   |
 
 **超时规则**：
@@ -423,7 +417,7 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 一句；`rotate` 循环）。有人回答就清零，计数按 MCP 进程分别算。`prompt_suffix_presets`
 按 `loop_phase` / `header_label` 匹配（不分大小写，分别最多比较 32 / 16 个字符），某一行
 匹配时覆盖 `prompt_suffix`。最多 20 条、每条 100000 字符。
-- **在页面里编辑。** Web UI「反馈」里有名为“后续提示语”的折叠区和名为“按任务类型换后缀”的折叠区。VS Code 扩展的设置面板在“反馈”分组里有同样的两个折叠区。`POST /api/update-feedback-config` 读不出的值返回 `400 invalid_value`。内联表与 `[[feedback.prompt_suffix_presets]]` 二选一（先删 `prompt_suffix_presets = []`）。
+- **在页面里编辑。** Web UI「回复」里有名为“第 2 次起换一种说法”的折叠区和名为“特定提问换一种附加语”的折叠区。VS Code 扩展的设置面板在“回复”分组里有同样的两个折叠区。`POST /api/update-feedback-config` 读不出的值返回 `400 invalid_value`。内联表与 `[[feedback.prompt_suffix_presets]]` 二选一（先删 `prompt_suffix_presets = []`）。
 
 ```toml
 [feedback]
@@ -469,7 +463,7 @@ frontend_countdown = 240
 3. 添加第一个动作：搜索 **URL**，填入你的 Web UI 地址（例如 `http://ai.local:8080`）。
 4. 添加第二个动作：搜索 **显示网页**（旧版本叫「显示网页视图」），它会自动连接上一步的 URL。
 
-然后在 `config.toml` 的 `[notification]` 段启用 Bark，并把点击行为指向这个快捷指令：
+然后在 `config.toml` 的 `[notification]` 段启用 Bark，并让点击推送后的动作指向这个快捷指令：
 
 ```toml
 [notification]

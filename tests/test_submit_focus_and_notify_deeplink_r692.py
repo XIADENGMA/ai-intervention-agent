@@ -1,4 +1,4 @@
-"""提交后聚焦下一任务输入框；插件通知在回到面板时切换到对应任务。
+"""提交后聚焦下一任务输入框；扩展通知在回到面板时切换到对应任务。
 
 聚焦请求带时间戳，渲染下一任务时消费；过期作废。
 隐藏 webview 时记下首个新任务 id，120s 内可见时发 ``switchToTask``。
@@ -65,7 +65,7 @@ class TestWebSubmitFocus(unittest.TestCase):
 
 
 class TestVscodeSubmitFocus(unittest.TestCase):
-    """插件端：手动提交成功 → 下一任务 updateUI 时聚焦。"""
+    """扩展端：手动提交成功 → 下一任务 updateUI 时聚焦。"""
 
     def setUp(self) -> None:
         self.source = WEBVIEW_UI_JS.read_text(encoding="utf-8")
@@ -89,7 +89,7 @@ class TestVscodeSubmitFocus(unittest.TestCase):
 
 
 class TestVscodeNotifyDeepLink(unittest.TestCase):
-    """插件端：隐藏期间的新任务通知 → 回到面板时直达该任务。"""
+    """扩展端：隐藏期间的新任务通知 → 回到面板时直达该任务。"""
 
     def setUp(self) -> None:
         self.ts = WEBVIEW_TS.read_text(encoding="utf-8")

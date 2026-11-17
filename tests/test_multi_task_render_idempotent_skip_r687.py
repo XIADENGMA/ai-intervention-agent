@@ -22,7 +22,7 @@ def _source() -> str:
     return MULTI_TASK_JS.read_text(encoding="utf-8")
 
 
-def test_description_render_has_r687_idempotent_guard() -> None:
+def test_description_render_has_idempotent_guard() -> None:
     body = _extract_function_body(_source(), "updateDescriptionDisplay")
     assert "Description unchanged; skipping re-render" in body, (
         "updateDescriptionDisplay 必须在未变化时短路"
@@ -31,7 +31,7 @@ def test_description_render_has_r687_idempotent_guard() -> None:
     assert "return" in body
 
 
-def test_options_render_has_r687_idempotent_guard() -> None:
+def test_options_render_has_idempotent_guard() -> None:
     body = _extract_function_body(_source(), "updateOptionsDisplay")
     assert "Options unchanged; skipping re-render" in body, (
         "updateOptionsDisplay 必须在未变化时短路"
@@ -39,7 +39,7 @@ def test_options_render_has_r687_idempotent_guard() -> None:
     assert "renderedSignature" in body, "必须用 dataset.renderedSignature 做签名比较"
 
 
-def test_app_js_render_markdown_content_has_r687_idempotent_guard() -> None:
+def test_app_js_render_markdown_content_has_idempotent_guard() -> None:
     """``renderMarkdownContent`` must skip re-render when content is unchanged."""
     app_js = (MULTI_TASK_JS.parent / "app.js").read_text(encoding="utf-8")
     body = _extract_function_body(app_js, "renderMarkdownContent")

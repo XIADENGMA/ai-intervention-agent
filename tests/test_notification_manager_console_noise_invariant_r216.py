@@ -113,7 +113,7 @@ class TestWarnAndErrorChannelsPreserved(unittest.TestCase):
         )
 
 
-class TestR216BannerCommentPresent(unittest.TestCase):
+class TestBannerCommentPresent(unittest.TestCase):
     """模块文档须说明 console demote 约定。"""
 
     def setUp(self) -> None:

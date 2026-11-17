@@ -170,6 +170,7 @@ class WebUISectionConfig(BaseModel):
 
     model_config = ConfigDict(extra="allow")
 
+    # 不决定监听地址：监听地址取 ``network_security.bind_interface``。
     host: SafeStr = "127.0.0.1"
     port: Annotated[int, BeforeValidator(_clamp_int(1, 65535, 8080))] = 8080
     language: SafeStr = "auto"

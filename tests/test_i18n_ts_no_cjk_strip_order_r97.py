@@ -41,7 +41,7 @@ def _load_scanner_module():
     return module
 
 
-class TestStripCommentsLineFirstR97(unittest.TestCase):
+class TestStripCommentsLineFirst(unittest.TestCase):
     """``blank_comments`` 必须先剥 ``//`` 再剥 ``/* */``，否则 line comment
     内的裸 ``/*`` 会触发 block-comment 跨吞数百行真代码。"""
 
@@ -152,7 +152,7 @@ class TestStripCommentsLineFirstR97(unittest.TestCase):
         )
 
 
-class TestScanFileEndToEndR97(unittest.TestCase):
+class TestScanFileEndToEnd(unittest.TestCase):
     """临时 ``.ts`` 上 ``scan_file()`` 不得漏掉行注释后的硬编码 CJK。"""
 
     def test_scan_file_catches_cjk_after_line_comment_with_block_opener(

@@ -68,28 +68,28 @@ jobs:
       - name: 安装依赖（npm workspaces）
         run: npm ci
 
-      - name: 缓存 VSCode Test 下载（.vscode-test）
+      - name: 缓存 VS Code Test 下载（.vscode-test）
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: packages/vscode/.vscode-test
           key: vscode-test-${{ runner.os }}-1.110.0
 
-      - name: VSCode 插件：Lint
+      - name: VS Code 扩展：Lint
         run: npm run vscode:lint
 
       - name: 安装 xvfb（Linux 无头环境需要）
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y xvfb
 
-      - name: VSCode 插件：Test（Linux）
+      - name: VS Code 扩展：Test（Linux）
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run vscode:test
 
-      - name: VSCode 插件：Test（macOS）
+      - name: VS Code 扩展：Test（macOS）
         if: runner.os == 'macOS'
         run: npm run vscode:test
 
-      - name: VSCode 插件：Package VSIX
+      - name: VS Code 扩展：Package VSIX
         run: npm run vscode:package
 
       - name: 上传 VSIX 产物

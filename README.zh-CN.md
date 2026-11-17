@@ -41,7 +41,7 @@
     <a href="#界面截图">界面截图</a> ·
     <a href="#主要特性">主要特性</a> ·
     <a href="#架构总览">架构总览</a> ·
-    <a href="#vs-code-插件可选">VS Code 插件</a> ·
+    <a href="#vs-code-扩展可选">VS Code 扩展</a> ·
     <a href="#配置说明">配置说明</a> ·
     <a href="#文档">文档</a>
   </p>
@@ -49,9 +49,9 @@
 
 ---
 
-AI Intervention Agent 是一个带 Web UI 的 MCP 服务。智能体运行时可调用 `interactive_feedback` 暂停，把即将执行的操作展示给你，等你回复、贴图或选选项后再继续，无需结束当前会话。
+AI Intervention Agent 是一个带 Web UI 的 MCP 服务。AI 智能体需要你拿主意时，会调用 `interactive_feedback`：提问显示在网页或 VS Code 侧边栏里，智能体等你回复、贴图或选选项后再继续。你始终掌握方向，智能体不会自己猜，也不会擅自收尾。
 
-适用于智能体擅自收尾、需求不清时猜错分支、或工具失败后不再询问等情况。支持 `Cursor`、`VS Code`、`Claude Code`、`Augment`、`Windsurf`、`Trae` 等 MCP 客户端。
+适用于智能体擅自收尾、需求不清时猜错分支，或工具失败后不再询问的情况。支持 `Cursor`、`VS Code`、`Claude Code`、`Augment`、`Windsurf`、`Trae` 等 MCP 客户端。
 
 ## 快速开始
 
@@ -152,48 +152,78 @@ pip install ai-intervention-agent
 </details>
 
 > [!NOTE]
-> `interactive_feedback` 是长时间运行的工具，部分客户端有硬超时限制。为了尽量保持会话不断开，Web UI 提供倒计时与自动重调（`feedback.frontend_countdown`，默认 `240` 秒，范围 `0` 或 `[10, 3600]`）。默认值低于常见的 300 秒硬超时。
+> `interactive_feedback` 是长时间运行的工具，部分客户端有硬超时限制。为了尽量保持会话不断开，Web UI 有倒计时和自动回复（`feedback.frontend_countdown`，默认 `240` 秒，范围 `0` 或 `[10, 3600]`）。默认值低于常见的 300 秒硬超时。
 
 ## 界面截图
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/desktop_dark_content.png">
-    <img alt="桌面端 - 反馈页" src=".github/assets/desktop_light_content.png" width="600" height="795" />
+    <img alt="桌面端 - 提问页" src=".github/assets/desktop_light_content.png" width="600" height="795" />
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mobile_dark_content.png">
-    <img alt="移动端 - 反馈页" src=".github/assets/mobile_light_content.png" width="180" height="694" />
+    <img alt="移动端 - 提问页" src=".github/assets/mobile_light_content.png" width="180" height="694" />
   </picture>
 </p>
 
-<p align="center"><sub>反馈页 · 多任务标签 · 消息内 Markdown 与代码</sub></p>
+<p align="center"><sub>提问页 · 每条提问一个标签 · 消息里可以用 Markdown 和代码</sub></p>
+
+<details>
+<summary>更多截图（空状态和设置页）</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/desktop_dark_no_content.png">
+    <img alt="桌面端 - 空状态" src=".github/assets/desktop_light_no_content.png" width="600" height="422" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mobile_dark_no_content.png">
+    <img alt="移动端 - 空状态" src=".github/assets/mobile_light_no_content.png" width="180" height="390" />
+  </picture>
+</p>
+
+<p align="center"><sub>空状态 · 等待 AI 的下一条提问</sub></p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/desktop_dark_settings.png">
+    <img alt="桌面端 - 设置页" src=".github/assets/desktop_light_settings.png" width="600" height="422" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mobile_dark_settings.png">
+    <img alt="移动端 - 设置页" src=".github/assets/mobile_light_settings.png" width="180" height="390" />
+  </picture>
+</p>
+
+<p align="center"><sub>设置页 · 通知、声音等设置</sub></p>
+
+</details>
 
 ## 主要特性
 
-- 实时介入：AI 在关键节点暂停，通过 `interactive_feedback` 等待你的指示
-- Web UI：开箱即用 Markdown、代码高亮和数学公式
-- 多任务标签页：每个任务有独立倒计时和草稿自动保存。归零时提交你输入的文本和贴的图片；勾选和 AI 推荐不一样时，连同勾选一起提交。你没动过的推荐项不会被当成你的回答
-- 输入即延长（typing-hold）：正在输入时倒计时每次自动延长一分钟，不会把答案发出去；每个问题最多 30 次，不占 3 次手动延长；用完后会把已输入的内容发出（Web 页面与 VS Code 插件语义一致）
-- 技能与命令选择器：在反馈输入框里输入 `/`，插入已安装的 Agent Skill 或自定义命令（兼容 Cursor、Claude Code、Codex 的目录布局，自动识别，也可用 `[feedback] skill_dirs` 指定）
-- 提示词里的本地图片：在提示词里写 `![说明](图片路径)`，Web UI 与 VS Code 面板都会显示图片。只读取工作区目录和临时目录内的图片（可用 `[feedback] local_image_dirs` 调整）。点击消息里的图片可以看大图
-- Agent 循环上下文：每个任务的 `header_label` 标签页名称、`feedback_placeholder` 占位提示，以及循环元数据 `loop_id`、`loop_phase`、`success_criteria`
-- 提示语自动切换：连续几次超时没人回答时，AI 读到的那句话可以逐句升级或轮换（`[feedback] resubmit_followups`）；追加在回答后面的后缀可以跟随任务的 `loop_phase` 或 `header_label`（`[feedback] prompt_suffix_presets`）。两者都能在设置页和 VS Code 面板里编辑
-- 通知：网页、声音、系统通知、Bark（iOS 推送，支持 Bark 的级别、铃声、分组等推送选项），可上传自定义提示音
-- SSH 与局域网：支持 SSH 端口转发。默认只监听本机；把 `bind_interface` 改成非回环地址（`0.0.0.0` 或局域网地址）后，在网络支持时通过 mDNS 发布 `<host>.local` 入口
-- 语言：Web UI 和 VS Code 插件提供 `en`、`zh-CN`、`zh-TW` 三种语言
-- PWA、离线可用、WCAG 2.1 AA：可从浏览器安装；对比度、焦点管理和减弱动态效果由测试锁定
-- 稳定安装：基于 Flask 3.x，依赖版本保守锁定，不受 2026 年初 [Starlette 1.0 breaking change](https://github.com/Minidoracat/mcp-feedback-enhanced/issues/213) 影响（该变更让若干同类项目安装后直接报错）
+- 实时介入：AI 通过 `interactive_feedback` 暂停，等你的指示
+- 提问里支持 Markdown、代码高亮和数学公式
+- 每条提问一个标签页：每个标签页有独立的倒计时，草稿自动保存。倒计时结束时，发送你输入的文字和贴的图片；勾选的选项和 AI 推荐不一样时，一并发送。你没动过的推荐项不会被当成你的回答
+- 输入即延长：你正在输入时，倒计时每次自动加一分钟，不会把答案发出去；每条提问最多延长 30 次，不占用 3 次手动延长；用完后发送已输入的内容（网页和 VS Code 扩展一样）
+- 技能与命令选择器：在回复框里输入 `/`，插入已安装的 Agent Skill 或自定义命令（兼容 Cursor、Claude Code、Codex 的目录布局，自动查找，也可以用 `[feedback] skill_dirs` 指定）
+- 提问里的本地图片：AI 在提问里写 `![说明](图片路径)`，网页和 VS Code 面板都会显示这张图。只读取工作区目录和临时目录里的图片（用 `[feedback] local_image_dirs` 调整）。点击图片可以看大图
+- AI 传来的标签页名和循环信息：`header_label` 是标签页名称，`feedback_placeholder` 是输入框提示，`loop_id`、`loop_phase`、`success_criteria` 描述当前循环
+- 每次自动回复换一种说法：从第 2 次自动回复起，AI 读到的句子可以逐次升级或轮换（`[feedback] resubmit_followups`）；加在每条回复末尾的附加语可以跟着任务的 `loop_phase` 或 `header_label` 变化（`[feedback] prompt_suffix_presets`）。两者都能在设置页的 **回复** 里或 VS Code 面板里编辑
+- 通知：网页通知、声音、系统通知，以及发到 iPhone 的 Bark 推送（支持级别、铃声、分组等推送选项）；还可以上传自己的提示音
+- SSH 与局域网：支持 SSH 端口转发。默认只监听本机；把 `network_security.bind_interface` 改成非回环地址（`0.0.0.0` 或局域网地址）后，在网络支持时通过 mDNS 发布 `<host>.local` 入口
+- 三种语言：网页和 VS Code 扩展都有 `en`、`zh-CN`、`zh-TW`
+- 可安装、易访问：可以从浏览器把页面安装成应用（PWA）；两种主题下的文字颜色都符合 WCAG 2.1 AA 对比度
 
-工具参数（`header_label`、`loop_id` 等）见 [`docs/mcp_tools.zh-CN.md`](docs/mcp_tools.zh-CN.md)。组件图见 [`docs/architecture.zh-CN.md`](docs/architecture.zh-CN.md)。
+核心功能和一条提问的流转见 [`docs/product.zh-CN.md`](docs/product.zh-CN.md)。工具参数（`header_label`、`loop_id` 等）见 [`docs/mcp_tools.zh-CN.md`](docs/mcp_tools.zh-CN.md)。组件图见 [`docs/architecture.zh-CN.md`](docs/architecture.zh-CN.md)。
 
 ## 架构总览
 
-每个 IDE 窗口各有一个 MCP stdio 服务，暴露 `interactive_feedback`；共享的 Flask 进程提供 Web UI 与 SSE 事件总线；任务队列驱动通知。VS Code 插件在侧边栏嵌入同一套界面。
+每个 IDE 窗口各有一个 MCP stdio 服务，暴露 `interactive_feedback`；共享的 Flask 进程提供 Web UI 与 SSE 事件总线；任务队列驱动通知。VS Code 扩展在侧边栏嵌入同一套界面。
 
 组件图、时序流、MCP 参数表与部署说明见 [`docs/architecture.zh-CN.md`](docs/architecture.zh-CN.md) 与 [`docs/deployment.zh-CN.md`](docs/deployment.zh-CN.md)。
 
-## VS Code 插件（可选）
+## VS Code 扩展（可选）
 
 <p>
   <a href="https://open-vsx.org/extension/xiadengma/ai-intervention-agent">
@@ -209,7 +239,7 @@ pip install ai-intervention-agent
 
 从 [Open VSX](https://open-vsx.org/extension/xiadengma/ai-intervention-agent) 安装，或从 [GitHub Releases](https://github.com/xiadengma/ai-intervention-agent/releases/latest) 下载 VSIX（微软版 VS Code 需用 VSIX：命令面板 → **Extensions: Install from VSIX...**）。
 
-设置 `ai-intervention-agent.serverUrl` 为 Web UI 地址（默认 `http://localhost:8080`；端口见 [`config.toml.default`](config.toml.default) 的 `web_ui.port`）。插件设置与 macOS 通知行为见 [`packages/vscode/README.zh-CN.md`](packages/vscode/README.zh-CN.md)。
+设置 `ai-intervention-agent.serverUrl` 为 Web UI 地址（默认 `http://localhost:8080`；端口见 [`config.toml.default`](config.toml.default) 的 `web_ui.port`）。扩展设置与 macOS 横幅行为见 [`packages/vscode/README.zh-CN.md`](packages/vscode/README.zh-CN.md)。
 
 ## 配置说明
 
@@ -221,12 +251,12 @@ pip install ai-intervention-agent
 | macOS    | `~/Library/Application Support/ai-intervention-agent/` |
 | Windows  | `%APPDATA%/ai-intervention-agent/`                     |
 
-完整键与默认值：[`docs/configuration.zh-CN.md`](docs/configuration.zh-CN.md)。常用 `web_ui` 项可用环境变量覆盖（监听地址：`network_security.bind_interface` 或 `AI_INTERVENTION_AGENT_WEB_UI_HOST`）：
+完整键与默认值：[`docs/configuration.zh-CN.md`](docs/configuration.zh-CN.md)。常用项可用环境变量覆盖。监听地址覆盖 `network_security.bind_interface`；端口和推送语言覆盖 `web_ui.port` 和 `web_ui.language`：
 
 ```bash
 export AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0      # 监听地址，默认 127.0.0.1（只有本机）；0.0.0.0 = 所有网卡
 export AI_INTERVENTION_AGENT_WEB_UI_PORT=8181         # 默认 8080，范围 [1, 65535]
-export AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE=zh-CN    # auto / en / zh-CN / zh-TW
+export AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE=zh-CN    # 推送标题的语言：auto / en / zh-CN / zh-TW
 uvx ai-intervention-agent
 ```
 
@@ -235,6 +265,7 @@ CLI：`--version`、`--help`、`--print-config`（合并后的配置 JSON，敏�
 ## 文档
 
 - 文档总索引：[`docs/README.zh-CN.md`](docs/README.zh-CN.md) · [`docs/README.md`](docs/README.md)
+- 产品概览：[`docs/product.zh-CN.md`](docs/product.zh-CN.md)
 - 配置：[`docs/configuration.zh-CN.md`](docs/configuration.zh-CN.md)
 - MCP 工具：[`docs/mcp_tools.zh-CN.md`](docs/mcp_tools.zh-CN.md)
 - 架构：[`docs/architecture.zh-CN.md`](docs/architecture.zh-CN.md)
@@ -242,7 +273,7 @@ CLI：`--version`、`--help`、`--print-config`（合并后的配置 JSON，敏�
 - 故障排查：[`docs/troubleshooting.zh-CN.md`](docs/troubleshooting.zh-CN.md)
 - 性能：[`docs/performance.zh-CN.md`](docs/performance.zh-CN.md)
 - API 文档：[`docs/api.zh-CN/index.md`](docs/api.zh-CN/index.md)
-- 发布说明：[`CHANGELOG.md`](CHANGELOG.md)；VS Code 插件（Open VSX 页面）的发布说明在 [`packages/vscode/CHANGELOG.md`](packages/vscode/CHANGELOG.md)
+- 发布说明：[`CHANGELOG.md`](CHANGELOG.md)；VS Code 扩展（Open VSX 页面）的发布说明在 [`packages/vscode/CHANGELOG.md`](packages/vscode/CHANGELOG.md)
 - 贡献：[`CONTRIBUTING.zh-CN.md`](.github/CONTRIBUTING.zh-CN.md) · [`CODE_OF_CONDUCT.zh-CN.md`](.github/CODE_OF_CONDUCT.zh-CN.md) · 脚本索引 [`scripts/README.md`](scripts/README.md) · i18n 指南 [`docs/i18n.md`](docs/i18n.md)
 - 支持与安全：[`SUPPORT.zh-CN.md`](.github/SUPPORT.zh-CN.md) · [`SECURITY.zh-CN.md`](.github/SECURITY.zh-CN.md)
 - 发布恢复：[`docs/release-recovery.zh-CN.md`](docs/release-recovery.zh-CN.md)
@@ -260,7 +291,7 @@ CLI：`--version`、`--help`、`--print-config`（合并后的配置 JSON，敏�
 | [interactive-feedback-mcp](https://github.com/poliva/interactive-feedback-mcp)（poliva） | 约 310 | 直系上游 fork（见致谢）。最精简的 Python MCP，只有一个反馈对话框。 |
 | [interactive-feedback-mcp](https://github.com/Pursue-LLL/interactive-feedback-mcp)（Pursue-LLL） | 约 30 | 体量更小的独立 fork，依赖最少。 |
 
-AIIA 在光谱中的位置：AIIA 在运维上做得最深。Web UI 与 VS Code 插件共用同一个后端；可观测性由 `/api/system/metrics` Prometheus 端点和[参考 Grafana 仪表盘](docs/observability/README.zh-CN.md)提供。Web UI 提供三种界面语言，文档提供中英两种。项目坚持不变量测试（21,000+ 测试和 3,600+ subtests），发布流水线有 4 个 job。只想要最轻量的即插即用，选 poliva 的 fork；想要桌面应用，选 mcp-feedback-enhanced；想要语音输入或多 tab 界面，看 Relay 或 Node.js 版本。
+AIIA 在光谱中的位置：AIIA 在运维上做得最深。Web UI 与 VS Code 扩展共用同一个后端；可观测性由 `/api/system/metrics` Prometheus 端点和[参考 Grafana 仪表盘](docs/observability/README.zh-CN.md)提供。Web UI 提供三种界面语言，文档提供中英两种。项目坚持不变量测试（21,500+ 测试和 3,600+ subtests），发布流水线有 4 个 job。只想要最轻量的即插即用，选 poliva 的 fork；想要桌面应用，选 mcp-feedback-enhanced；想要语音输入或多 tab 界面，看 Relay 或 Node.js 版本。
 
 功能缺口（欢迎贡献）：语音转文字输入、原生置顶窗口、Cursor 用量监控、多 tab 会话合并界面。
 

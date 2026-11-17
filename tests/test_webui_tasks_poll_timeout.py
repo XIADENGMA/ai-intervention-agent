@@ -71,7 +71,7 @@ class TestWebUITasksPollTimeoutInvariants(unittest.TestCase):
         self.assertEqual(
             int(match.group(1)),
             6000,
-            "TASKS_POLL_TIMEOUT_MS 必须 = 6000ms，与 VSCode webview-ui.js 的"
+            "TASKS_POLL_TIMEOUT_MS 必须 = 6000ms，与 VS Code webview-ui.js 的"
             " POLL_TASKS_TIMEOUT_MS 对齐（行为一致性）。",
         )
 
@@ -135,7 +135,7 @@ class TestWebUITasksPollTimeoutInvariants(unittest.TestCase):
         )
 
     def test_aligned_with_vscode_webview(self) -> None:
-        """Web UI 与 VSCode webview 的硬超时数值必须对齐，否则跨端行为漂移。"""
+        """Web UI 与 VS Code webview 的硬超时数值必须对齐，否则跨端行为漂移。"""
         if not VSCODE_WEBVIEW_UI_JS.is_file():
             self.skipTest("packages/vscode/webview-ui.js 不存在")
 
@@ -146,7 +146,7 @@ class TestWebUITasksPollTimeoutInvariants(unittest.TestCase):
         )
         self.assertIsNotNone(
             vscode_match,
-            "VSCode webview-ui.js 必须声明 POLL_TASKS_TIMEOUT_MS（双端对齐前提）",
+            "VS Code webview-ui.js 必须声明 POLL_TASKS_TIMEOUT_MS（双端对齐前提）",
         )
         assert vscode_match is not None
         vscode_ms = int(vscode_match.group(1))
@@ -163,8 +163,8 @@ class TestWebUITasksPollTimeoutInvariants(unittest.TestCase):
             web_ms,
             vscode_ms,
             "TASKS_POLL_TIMEOUT_MS（Web UI）必须 = POLL_TASKS_TIMEOUT_MS"
-            "（VSCode webview）；任一端调整都需双向同步，否则同样的网络环境"
-            "下两端表现不一致（Web UI 永久 hang，VSCode 6s 超时）。",
+            "（VS Code webview）；任一端调整都需双向同步，否则同样的网络环境"
+            "下两端表现不一致（Web UI 永久 hang，VS Code 6s 超时）。",
         )
 
     def test_abort_callback_uses_request_owned_controller(self) -> None:

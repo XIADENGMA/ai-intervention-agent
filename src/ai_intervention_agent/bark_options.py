@@ -126,7 +126,7 @@ def _parse_level(value: Any) -> str | None:
 
 
 def _parse_is_archive(value: Any) -> str | None:
-    """``default`` / ``always`` / ``never``；布尔和 ``1/0``、``true/false`` 也认（真是 always）；认不出是 ``None``。"""
+    """``default`` / ``always`` / ``never``；布尔和这些词也认：``1`` ``true`` ``yes`` ``y`` ``on`` 是 always，``0`` ``false`` ``no`` ``n`` ``off`` 是 never；认不出是 ``None``。"""
     if isinstance(value, bool):
         return "always" if value else "never"
     folded = _text(value).strip().lower()

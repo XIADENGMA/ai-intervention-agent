@@ -84,7 +84,7 @@ def get_compat_config(
 
 
 # 旧配置键 -> 现行配置键：(段, 旧名, 新名)。docs/configuration.md 的 Backward compatibility
-# 一节列的就是这张表。network_security.enable_access_control 不在其中：它由
+# 一节除了这张表，还列了 network_security.enable_access_control：它不走这里，由
 # NetworkSecurityMixin 直接读文件里的原始值，从来不经过默认值合并。
 LEGACY_KEY_ALIASES: tuple[tuple[str, str, str], ...] = (
     ("feedback", "timeout", "backend_max_wait"),

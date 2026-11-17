@@ -25,7 +25,7 @@ from tests.test_multi_task_active_task_reconcile_r452 import (
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LOCALES_DIR = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales"
 KEY = "status.barkTestOpened"
-ENGLISH = "Bark test notification opened. The UI is working."
+ENGLISH = "You opened the Bark test push, and the page loaded fine."
 
 
 def _locale(name: str) -> dict[str, Any]:

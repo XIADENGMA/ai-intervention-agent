@@ -12,12 +12,12 @@ Development and release steps for this repo. Reusable notes live here because `T
 
 - One command: `uv run python scripts/ci_gate.py`
   - Default local mode runs `uv sync`, `ruff format`, ruff, ty, the i18n and locale checks, the brand-color check, the API docs checks (`docs/api/` and `docs/api.zh-CN/`), the version check, minify, precompress, pytest, and the i18n red-team smoke test. `scripts/ci_gate.py` has the exact order.
-  - CI mode (check only): `uv run python scripts/ci_gate.py --ci --with-coverage`
+  - CI mode (check only): `uv run python scripts/ci_gate.py --ci` (add `--with-coverage` to measure coverage; the CI workflow does that on one Python version only)
   - Include VS Code: `uv run python scripts/ci_gate.py --with-vscode`
-  - Shortcuts:
-    - `make ci` ≡ `uv run python scripts/ci_gate.py`
-    - `make coverage` ≡ `uv run python scripts/ci_gate.py --with-coverage`
-    - `make vscode-check` ≡ `uv run python scripts/ci_gate.py --with-vscode`
+  - Shortcuts (they never rewrite `uv.lock`; after a dependency change, run `make lock` first):
+    - `make ci` ≡ `uv run --frozen python scripts/ci_gate.py`
+    - `make coverage` ≡ `uv run --frozen python scripts/ci_gate.py --with-coverage`
+    - `make vscode-check` ≡ `uv run --frozen python scripts/ci_gate.py --with-vscode`
     - `make help` lists every shortcut
 - Single tools when you fix one thing:
   - `uv run ruff check .` (`--fix` to apply)
@@ -33,6 +33,7 @@ Development and release steps for this repo. Reusable notes live here because `T
 
 ### Release (tag triggers `.github/workflows/release.yml`)
 
+- Run `export UV_FROZEN=1` first and keep it set for the whole release: with it, `uv` never rewrites `uv.lock` (a uv config that makes a PyPI mirror the default index does that otherwise). [`release-checklist.md`](release-checklist.md) has the steps in order.
 - Sync versions (no `v` prefix on the argument): `uv run python scripts/bump_version.py X.Y.Z`
   - Touches `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json`, `packages/vscode/package.json`, `.github/ISSUE_TEMPLATE/bug_report.yml`, `CITATION.cff`
   - Sets `CITATION.cff` `version` and `date-released` from `## [X.Y.Z] - YYYY-MM-DD` in `CHANGELOG.md` (promote `[Unreleased]` first; without that heading the script leaves the date and warns)

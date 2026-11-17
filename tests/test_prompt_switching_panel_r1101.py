@@ -2513,7 +2513,7 @@ class TestTheDocuments:
             "The settings panel of the VS Code extension has the same two folds"
             in english
         )
-        assert "VS Code 扩展的设置面板在“反馈”分组里有同样的两个折叠区" in chinese
+        assert "VS Code 扩展的设置面板在“回复”分组里有同样的两个折叠区" in chinese
 
     def test_the_readmes_name_the_folds_the_way_the_panel_does(self) -> None:
         english, chinese = (path.read_text(encoding="utf-8") for path in READMES)
@@ -2522,4 +2522,4 @@ class TestTheDocuments:
         assert f"**{panel_en['presetsSummary']}**" in english
         assert f"**{panel_zh['followupsSummary']}**" in chinese
         assert f"**{panel_zh['presetsSummary']}**" in chinese
-        assert "**Feedback**" in english and "**反馈**" in chinese
+        assert "**Replies**" in english and "**回复**" in chinese

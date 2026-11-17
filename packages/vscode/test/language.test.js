@@ -59,7 +59,7 @@ function injectedGlobal(html, name) {
   return m ? m[1] : null
 }
 
-suite('UI language resolution (VSCode)', () => {
+suite('UI language resolution (VS Code)', () => {
   test('lang.js ships with the extension', () => {
     assert.ok(fs.existsSync(distPath('lang.js')), 'Missing dist/lang.js in extension')
   })

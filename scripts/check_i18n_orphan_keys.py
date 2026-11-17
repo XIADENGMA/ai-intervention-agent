@@ -3,9 +3,11 @@
 
 「孤儿」= locale JSON 里存在但下列 surface 都没引用：
   * ``templates/web_ui.html`` 的 ``data-i18n[-*]="..."`` 属性；
-  * ``static/js/**/*.js`` 的 ``t('key')`` / ``__…T('key')`` 调用（跳过 vendor/min）；
-  * ``packages/vscode/{webview-ui.js, webview-settings-ui.js,
-    webview-notify-core.js, webview.ts, extension.ts}`` 同款。
+  * ``static/js/*.js``（只扫这一层，不进子目录）的 ``t('key')`` / ``__…T('key')`` 调用，
+    跳过 vendor 和 ``.min.`` 文件；
+  * ``packages/vscode/`` 下的 ``webview-ui.js``、``slash-commands.js``、
+    ``webview-settings-ui.js``、``webview-notify-core.js``、``webview.ts``、
+    ``extension.ts``、``notification-providers.ts``、``applescript-executor.ts``，同款调用。
 
 ``scripts/ci_gate.py`` 会跑本脚本，但只当提示用：warn 级输出（exit 0），
 key 暂时没人引用时下游 gate 照常往下跑，贡献者本地 rename 时也能直接看
@@ -111,7 +113,7 @@ def _collect_web_used() -> set[str]:
 
 
 def _collect_vscode_used() -> set[str]:
-    """Scan packages/vscode/{ui,core,ts} for every referenced i18n key."""
+    """Scan the VS Code extension sources in ``targets`` for every referenced i18n key."""
     used: set[str] = set()
     targets = (
         "webview-ui.js",

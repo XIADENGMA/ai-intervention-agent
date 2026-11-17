@@ -2,6 +2,9 @@
 
 1. ``pyproject.toml`` lists ``fastmcp>=3.0.0`` (or a higher major floor).
 2. The installed package reports ``major >= 3``.
+
+These tests guard the floor only. The real pin in ``pyproject.toml`` is higher than 3 and
+carries an upper bound.
 """
 
 from __future__ import annotations

@@ -356,13 +356,13 @@ def test_online_event_pings_before_reload_and_pagehide_clears_reload_timer() -> 
         "afterOnline": {
             "timers": [{"id": 2, "delay": 0}],
             "reloads": 0,
-            "status": "Network restored — retrying…",
+            "status": "The network is back. Retrying…",
         },
         "afterPing": {
             "timers": [{"id": 4, "delay": 600}],
             "fetchCalls": 1,
             "reloads": 0,
-            "status": "Service restored — reloading…",
+            "status": "The service is back. Reloading…",
         },
         "afterPagehide": {
             "timers": [],

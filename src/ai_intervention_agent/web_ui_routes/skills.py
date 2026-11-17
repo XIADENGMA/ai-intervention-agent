@@ -1,4 +1,4 @@
-"""Skill catalogue route Mixin: data source of the feedback box's ``/`` picker."""
+"""Skill catalog route Mixin: data source of the reply box's ``/`` picker."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ class SkillRoutesMixin:
         @self.app.route("/api/skills", methods=["GET"])
         @self.limiter.limit("60 per minute")
         def get_skills() -> ResponseReturnValue:
-            """列出反馈输入框 ``/`` 选择器可用的 skill 与自定义命令
+            """列出回复框 ``/`` 选择器可用的 skill 与自定义命令
             ---
             tags:
               - Feedback
@@ -87,7 +87,7 @@ class SkillRoutesMixin:
                       type: boolean
                       description: 条目数或扫描时间触达上限时为 true
               500:
-                description: 读取配置或扫描失败
+                description: 服务端出错，例如读不出配置。扫描目录出错不是 500：这时返回 200，skills 为空
                 schema:
                   type: object
                   properties:

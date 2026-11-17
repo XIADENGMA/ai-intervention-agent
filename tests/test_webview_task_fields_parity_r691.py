@@ -1,9 +1,9 @@
-"""``/api/config`` 返回任务级 UI 字段，与网页端一致。
+"""``/api/config`` 返回任务级 UI 字段，与 Web UI 一致。
 
 ``feedback_placeholder``、``header_label`` 等字段网页从 ``/api/tasks`` 拿到，
-插件 webview 走 ``/api/config``，以前缺这些键。
+扩展 webview 走 ``/api/config``，以前缺这些键。
 
-测试锁定后端 JSON 与插件源码对这些字段的消费。
+测试锁定后端 JSON 与扩展源码对这些字段的消费。
 """
 
 from __future__ import annotations
@@ -71,7 +71,7 @@ class TestApiConfigCarriesTaskLevelFields(unittest.TestCase):
 
 
 class TestWebviewSourceContract(unittest.TestCase):
-    """插件端必须消费三个字段（源码契约）。"""
+    """扩展端必须消费三个字段（源码契约）。"""
 
     def setUp(self) -> None:
         self.ts = WEBVIEW_TS.read_text(encoding="utf-8")

@@ -409,7 +409,7 @@ class StaticRoutesMixin:
 
             注意事项：
                 - 使用send_from_directory防止路径遍历攻击
-                - CSS文件通过CSP nonce验证安全性
+                - CSP 的 ``style-src`` 含 ``'self'``，同源 CSS 文件不需要 nonce
                 - 使用版本号参数实现缓存失效控制
             """
             css_dir = self._project_root / "static" / "css"
@@ -458,7 +458,7 @@ class StaticRoutesMixin:
 
             注意事项：
                 - 使用send_from_directory防止路径遍历攻击
-                - JavaScript文件通过CSP nonce验证安全性
+                - CSP 的 ``script-src`` 含 ``'self'``，同源 JS 文件不需要 nonce（nonce 只给页面里的内联脚本）
                 - 使用版本号参数实现缓存失效控制
             """
             js_dir = self._project_root / "static" / "js"

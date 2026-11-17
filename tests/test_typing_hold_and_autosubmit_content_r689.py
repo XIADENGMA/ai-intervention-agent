@@ -224,7 +224,7 @@ class TestVscodeSourceContract(unittest.TestCase):
         self.assertIn(
             "lastFeedbackTypingAtMs",
             listener.group(0),
-            "插件端 input 监听必须刷新输入活跃时间戳",
+            "扩展端 input 监听必须刷新输入活跃时间戳",
         )
 
     def test_countdown_tick_invokes_typing_auto_extend(self) -> None:
@@ -235,7 +235,7 @@ class TestVscodeSourceContract(unittest.TestCase):
         self.assertIn(
             "maybeAutoExtendCountdownForTyping",
             tick.group(0),
-            "插件端倒计时 tick 必须挂接 typing auto-extend",
+            "扩展端倒计时 tick 必须挂接 typing auto-extend",
         )
 
     def test_auto_submit_prefers_typed_content(self) -> None:
@@ -249,12 +249,12 @@ class TestVscodeSourceContract(unittest.TestCase):
         self.assertIn(
             "collectTypedFeedbackForAutoSubmit",
             body,
-            "插件端归零自动提交必须优先提交用户已输入内容",
+            "扩展端归零自动提交必须优先提交用户已输入内容",
         )
         self.assertIn(
             "collectSelectedOptionsForAutoSubmit",
             body,
-            "插件端归零自动提交必须携带用户已勾选选项",
+            "扩展端归零自动提交必须携带用户已勾选选项",
         )
 
     def test_auto_extend_helper_uses_server_extend_endpoint(self) -> None:
@@ -264,12 +264,12 @@ class TestVscodeSourceContract(unittest.TestCase):
             source,
             re.DOTALL,
         )
-        self.assertIsNotNone(helper, "未找到插件端 auto-extend helper——测试需要更新")
+        self.assertIsNotNone(helper, "未找到扩展端 auto-extend helper——测试需要更新")
         assert helper is not None
         self.assertIn(
             "/extend",
             helper.group(0),
-            "插件端 typing-hold 必须复用服务端 extend endpoint",
+            "扩展端 typing-hold 必须复用服务端 extend endpoint",
         )
 
 

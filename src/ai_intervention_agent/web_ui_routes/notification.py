@@ -601,9 +601,9 @@ class NotificationRoutesMixin:
 
                 title = "AI Intervention Agent"
                 message = (
-                    f"新任务已添加：{task_ids[0]}"
+                    f"有新提问：{task_ids[0]}"
                     if count == 1 and task_ids
-                    else f"收到 {count} 个新任务"
+                    else f"收到 {count} 条新提问"
                 )
 
                 event_id = notification_manager.send_notification(
@@ -696,13 +696,14 @@ class NotificationRoutesMixin:
                       minimum: 0
                       maximum: 100
                       description: |
-                        提示音音量 0-100, 0 = 静音 (等价 soundEnabled=false);
-                        前端按线性映射到 HTMLAudioElement.volume (0.0-1.0)。
+                        提示音音量 0-100，页面按线性映射到 0.0-1.0（Web Audio 的增益；
+                        退回方案用 HTMLAudioElement.volume）。0 听不到声音，但声音通道
+                        仍开着；要关掉声音用 soundEnabled=false，要临时静音用 soundMute。
                         超出范围的值按边界收下（150 存成 100），不是数字的值保持原来的设置。
                     mobileOptimized:
                       type: boolean
                       default: true
-                      description: 移动端界面优化。
+                      description: 只为旧配置保留，没有任何作用，设置页也不显示这个开关。
                     mobileVibrate:
                       type: boolean
                       default: true
@@ -807,8 +808,9 @@ class NotificationRoutesMixin:
                       type: boolean
                       default: false
                       description: |
-                        同时发送完整提示词的 Markdown（按 APNs 的 4096 字节上限截断）。Bark 会用
-                        渲染后的文字替换通知正文里的 100 字摘要。
+                        同时发送完整提示词的 Markdown。整条推送要装进 APNs 的 4096 字节，所以
+                        Markdown 按剩余的字节数截断。Bark 会用渲染后的文字替换通知正文里的
+                        100 字摘要。
                     barkRetract:
                       type: boolean
                       default: false
@@ -1236,7 +1238,7 @@ class NotificationRoutesMixin:
                           description: 提示音音量，范围 [0, 100]
                         mobile_optimized:
                           type: boolean
-                          description: 移动端界面优化
+                          description: 只为旧配置保留，没有任何作用
                         mobile_vibrate:
                           type: boolean
                           description: 移动端通知时振动
@@ -1809,7 +1811,7 @@ class NotificationRoutesMixin:
             ``/api/test-bark`` 用请求体里的参数试 Bark；本端点按当前 NotificationManager
             配置向指定或全部已启用 provider 发一条测试通知，返回 ``event_id`` 与
             ``providers_dispatched``。投递结果见 ``GET /api/system/health`` 的
-            ``checks.notification.stats``。
+            ``checks.notification``（``delivery_success_rate``、``per_provider`` 等字段）。
 
             非幂等：每次成功调用都会真实推送（响铃、振动等）。监控侧应用冷却（约 30–60 s），
             不要自动重试。
@@ -1960,7 +1962,8 @@ class NotificationRoutesMixin:
                         "providers_dispatched": [],
                         "message": (
                             "没有可触发的 provider；请检查"
-                            " notification.{bark|web|sound|system}_enabled 配置"
+                            " notification.{bark|web|sound|system}_enabled，"
+                            "声音通道还要看 notification.sound_mute"
                         ),
                     }
                 )

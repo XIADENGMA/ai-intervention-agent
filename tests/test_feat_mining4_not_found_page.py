@@ -116,7 +116,7 @@ class TestRoute(unittest.TestCase):
         )
         self.assertEqual(rv.status_code, 404)
         body = rv.get_data(as_text=True)
-        self.assertIn("Task or page not found", body)
+        self.assertIn("Page not found", body)
 
 
 if __name__ == "__main__":

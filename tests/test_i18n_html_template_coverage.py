@@ -1,7 +1,7 @@
 """``web_ui.html`` user-visible strings must use ``data-i18n*``, not hard-coded CJK.
 
 Mirrors ``scripts/check_i18n_html_coverage.py``. ``<!-- aiia:i18n-allow-cjk -->`` exempts
-untranslatable lines. ``TestHtmlCoveragePathDriftR100`` requires exit 2 when the template path
+untranslatable lines. ``TestHtmlCoveragePathDrift`` requires exit 2 when the template path
 is missing, not a silent pass.
 """
 
@@ -54,7 +54,7 @@ class TestHtmlTemplateI18nCoverage(unittest.TestCase):
             )
 
 
-class TestHtmlCoveragePathDriftR100(unittest.TestCase):
+class TestHtmlCoveragePathDrift(unittest.TestCase):
     """``main()`` must exit 2 when ``TEMPLATE_PATH`` is missing, not return 0.
 
     Monkey-patch simulates path drift so CI cannot pass with a broken template path.

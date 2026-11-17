@@ -77,7 +77,8 @@ function _barkChoice(choices) {
   };
 }
 
-// ``true`` and ``1`` mean "always", ``false`` and ``0`` mean "never" (what a hand-written file may say).
+// ``true``, ``1``, ``yes``, ``y`` and ``on`` mean "always"; ``false``, ``0``, ``no``, ``n`` and
+// ``off`` mean "never" (what a hand-written file may say).
 function _barkArchive(value) {
   if (typeof value === "boolean") return value ? "always" : "never";
   const folded = _barkStrip(_barkText(value)).toLowerCase();
@@ -334,7 +335,9 @@ class SettingsManager {
   }
 
   // A blank Push URL or click-link template means the default, here and in the VS Code
-  // panel alike (the Push URL input shows the default as its placeholder, and the panel fills it in).
+  // panel alike. The page puts the default into the Push URL input when it loads the settings
+  // (the placeholder shows the same address while the input is empty), and it sends the default
+  // when it saves or tests with a blank one.
   // The server keeps what it is given: with no URL it sends nothing, with no template it adds no
   // link, so the page never hands it a blank one. Whitespace alone is blank: the server strips
   // a URL, and a URL that is only spaces would be no URL at all.
@@ -429,6 +432,12 @@ class SettingsManager {
       element.textContent = value;
     }
     return element;
+  }
+
+  // The link to open and the check that a phone can reach this page matter only when a tap opens a link.
+  _syncBarkLinkFieldsVisibility(action) {
+    const fields = document.getElementById("bark-link-fields");
+    if (fields) fields.hidden = action !== "url";
   }
 
   _syncBarkFieldsVisibility(enabled) {
@@ -668,7 +677,7 @@ class SettingsManager {
   resetSettings() {
     var confirmMsg = _tl(
       "settings.resetConfirm",
-      "Reset the notification settings to their defaults? They are kept on the server, so the change also reaches every other browser and the VS Code panel; Bark is switched off, but its Device Key and Push URL are kept. The feedback settings (auto-resubmit countdown, resubmit prompt, feedback suffix) stay as they are; this browser's custom sound is removed.",
+      "Reset the notification settings to their defaults? Bark is switched off, but its Device Key and server address are kept. Reply settings stay as they are. This browser's custom sound is removed. The settings live on the server, so other browsers and the VS Code panel get the change too.",
     );
     if (
       typeof window !== "undefined" &&
@@ -676,7 +685,7 @@ class SettingsManager {
       !window.confirm(confirmMsg)
     ) {
       console.debug(
-        _tl("settings.resetCancelled", "Settings reset cancelled by user"),
+        _tl("settings.resetCancelled", "Notification reset cancelled"),
       );
       return;
     }
@@ -735,11 +744,6 @@ class SettingsManager {
     );
     this._setFirstMatchText(".volume-value", `${this.settings.soundVolume}%`);
     this._setElementPropertyById(
-      "mobile-optimized",
-      "checked",
-      this.settings.mobileOptimized,
-    );
-    this._setElementPropertyById(
       "mobile-vibrate",
       "checked",
       this.settings.mobileVibrate,
@@ -782,6 +786,7 @@ class SettingsManager {
       "value",
       this.settings.barkAction,
     );
+    this._syncBarkLinkFieldsVisibility(this.settings.barkAction);
     const barkUrlTplEl = document.getElementById("bark-url-template");
     if (barkUrlTplEl) {
       barkUrlTplEl.value = this.settings.barkUrlTemplate || "";
@@ -1035,7 +1040,6 @@ class SettingsManager {
         "auto-request-permission": "autoRequestPermission",
         "sound-notification-enabled": "soundEnabled",
         "sound-mute": "soundMute",
-        "mobile-optimized": "mobileOptimized",
         "mobile-vibrate": "mobileVibrate",
         "bark-notification-enabled": "barkEnabled",
       };
@@ -1055,6 +1059,7 @@ class SettingsManager {
       } else if (e.target.id === "bark-icon") {
         this.updateSetting("barkIcon", e.target.value);
       } else if (e.target.id === "bark-action") {
+        this._syncBarkLinkFieldsVisibility(e.target.value);
         this.updateSetting("barkAction", e.target.value);
       } else if (e.target.id === "bark-url-template") {
         this.updateSetting("barkUrlTemplate", e.target.value);
@@ -1193,7 +1198,7 @@ class SettingsManager {
       });
       if (resp.status === 403) {
         const remoteFallback =
-          "Open-in-IDE is only available on the local machine running the server.";
+          "For safety, you can open the file in an editor only on the computer that runs the service.";
         setDisabledWithReason(
           _tl("settings.openConfigInIdeRemoteBlocked", remoteFallback),
         );
@@ -1203,7 +1208,7 @@ class SettingsManager {
         setDisabledWithReason(
           _tl(
             "settings.openConfigInIdeUnavailable",
-            "Open-in-IDE is unavailable.",
+            "No editor is available.",
           ),
         );
         return;
@@ -1213,7 +1218,7 @@ class SettingsManager {
         setDisabledWithReason(
           _tl(
             "settings.openConfigInIdeUnavailable",
-            "Open-in-IDE is unavailable.",
+            "No editor is available.",
           ),
         );
         return;
@@ -1225,7 +1230,7 @@ class SettingsManager {
 
       if (!hasEditor && !hasFallback) {
         const noEditorFallback =
-          "No supported IDE (Cursor / VS Code / Sublime / etc.) found in PATH.";
+          "No supported editor found (Cursor, VS Code, Sublime and others). Install one and add its command line tool to PATH.";
         setDisabledWithReason(
           _tl("settings.openConfigInIdeNoEditor", noEditorFallback),
         );
@@ -1248,7 +1253,7 @@ class SettingsManager {
       setDisabledWithReason(
         _tl(
           "settings.openConfigInIdeUnavailable",
-          "Open-in-IDE is unavailable.",
+          "No editor is available.",
         ),
       );
     }
@@ -1282,7 +1287,7 @@ class SettingsManager {
       if (!resp.ok || data.success === false) {
         const errMsg =
           (data && data.error) ||
-          _tl("settings.openConfigInIdeFailed", "Failed to open config file.");
+          _tl("settings.openConfigInIdeFailed", "Could not open the config file.");
         if (status) {
           status.classList.add("is-error");
           status.textContent = errMsg;
@@ -1309,7 +1314,7 @@ class SettingsManager {
         status.classList.add("is-error");
         status.textContent = _tl(
           "settings.openConfigInIdeFailed",
-          "Failed to open config file.",
+          "Could not open the config file.",
         );
       }
     } finally {
@@ -1355,7 +1360,7 @@ class SettingsManager {
 
         if (recommendation === "ok") {
           message.textContent = (
-            _tl("settings.baseUrlStatusOk", "Current base_url: {url}") || ""
+            _tl("settings.baseUrlStatusOk", "Your phone can open this page from the push ({url}).") || ""
           ).replace("{url}", effective);
           suggestion.textContent = "";
           item.hidden = false;
@@ -1373,20 +1378,20 @@ class SettingsManager {
           message.textContent = (
             _tl(
               "settings.baseUrlStatusLoopback",
-              "Current base_url is a loopback address ({url}).",
+              "The link in the push points to this computer ({url}). A phone would open itself, so the link fails.",
             ) || ""
           ).replace("{url}", effective);
         } else {
           message.textContent = _tl(
             "settings.baseUrlStatusUnreachable",
-            "No externally reachable base_url detected.",
+            "No address that your phone can reach was found. The push will have no link.",
           );
         }
 
         if (suggested) {
           suggestion.textContent = _tl(
             "settings.baseUrlSuggestLan",
-            "Suggested fix: copy the LAN address below into web_ui.external_base_url.",
+            "Put the address below in web_ui.external_base_url, or set network_security.bind_interface to 0.0.0.0 or this computer's LAN IP.",
           );
           if (copyBtn) {
             copyBtn.hidden = false;
@@ -1396,7 +1401,7 @@ class SettingsManager {
         } else {
           suggestion.textContent = _tl(
             "settings.baseUrlSuggestNoLan",
-            "No usable LAN interface detected; manually set web_ui.external_base_url.",
+            "No usable LAN address was found. You may be offline, or a VPN blocks the network. Set web_ui.external_base_url to an address your phone can reach, for example https://ai.example.com.",
           );
           if (copyBtn) {
             copyBtn.hidden = true;
@@ -1435,7 +1440,7 @@ class SettingsManager {
         clearTimeout(feedbackTimer);
         feedbackTimer = setTimeout(() => {
           feedbackTimer = null;
-          span.textContent = _tl("settings.baseUrlCopyLan", "Copy LAN URL");
+          span.textContent = _tl("settings.baseUrlCopyLan", "Copy LAN address");
         }, 1500);
       });
     }
@@ -2212,9 +2217,10 @@ class SettingsManager {
     if (typeof this._renderBarkBaseUrlStatus === "function") {
       Promise.resolve(this._renderBarkBaseUrlStatus()).catch(() => {});
     }
-    // The four rows under "Status information" are built by script, but they also carry
+    // The four rows under "Notification check" are built by script, but they also carry
     // ``data-i18n`` for the first paint.  ``translateDOM()`` has just put the generic "Detecting…"
-    // back into them, and nothing else builds them again until the panel is opened the next time.
+    // back into them.  Nothing else would build them again before the panel is opened the next time,
+    // so this call does it.
     try {
       this.updateStatus();
     } catch (e) {
@@ -2384,7 +2390,7 @@ class SettingsManager {
 
     const confirmMsg = _tl(
       "settings.resetFeedbackConfirm",
-      "Reset server-stored feedback config to defaults? This resets the countdown timeout, resubmit prompt, follow-up sentences (and what happens after the last one), prompt suffix, and suffix lines. It also resets three settings that this page does not show: backend max wait, skill folders, and local image folders. All collaborators on this server will see the change via SSE broadcast.",
+      "Reset the reply settings to their defaults? This covers the auto-reply countdown and text, the wording from the 2nd auto-reply, the text added to every reply, and the different text for some questions. It also resets three settings that this page does not show: the maximum wait, the skill folders and the local image folders. Every open page and VS Code panel gets the change.",
     );
     if (
       typeof window !== "undefined" &&
@@ -2394,7 +2400,7 @@ class SettingsManager {
       console.debug(
         _tl(
           "settings.resetFeedbackCancelled",
-          "Feedback config reset cancelled by user",
+          "Reply reset cancelled",
         ),
       );
       return;

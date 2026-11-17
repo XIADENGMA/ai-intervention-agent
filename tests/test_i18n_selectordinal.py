@@ -235,7 +235,7 @@ class TestOrdinalByteParity(unittest.TestCase):
         self.assertEqual(
             json.loads(out_w),
             json.loads(out_v),
-            "selectordinal 输出在 Web UI 与 VSCode i18n.js 之间漂移",
+            "selectordinal 输出在 Web UI 与 VS Code i18n.js 之间漂移",
         )
 
 

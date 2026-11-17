@@ -13,7 +13,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 STATIC_JS_DIR = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js"
 
-R217_DEMOTED_FILES = (
+DEMOTED_FILES = (
     "app.js",
     "image-upload.js",
     "settings-manager.js",
@@ -45,12 +45,12 @@ DOM_SECURITY_BUDGET = 3  # JSDoc 示例 budget
 MULTI_TASK_DEBUGLOG_MIN = 45
 
 
-class TestR217DemotedFilesZeroConsoleLog(unittest.TestCase):
+class TestDemotedFilesZeroConsoleLog(unittest.TestCase):
     """列出的 8 个源文件须 zero ``console.log(`` 调用。"""
 
-    def test_all_r217_files_have_zero_console_log_calls(self) -> None:
+    def test_all_files_have_zero_console_log_calls(self) -> None:
         offenders: dict[str, int] = {}
-        for fname in R217_DEMOTED_FILES:
+        for fname in DEMOTED_FILES:
             path = STATIC_JS_DIR / fname
             with self.subTest(file=fname):
                 self.assertTrue(path.exists(), f"文件缺失: {fname}")
@@ -74,9 +74,9 @@ class TestR217DemotedFilesZeroConsoleLog(unittest.TestCase):
 class TestVendorAllowlistStrictness(unittest.TestCase):
     """vendor allow-list 必须严格 hardcode，不允许项目自有 JS 进入。"""
 
-    def test_vendor_files_distinct_from_r217(self) -> None:
+    def test_vendor_files_distinct_from_the_demoted_files(self) -> None:
         """vendor 列表与 demote 文件列表无交集。"""
-        overlap = set(R217_DEMOTED_FILES) & set(VENDOR_FILES)
+        overlap = set(DEMOTED_FILES) & set(VENDOR_FILES)
         self.assertFalse(
             overlap,
             f"列表和 vendor 列表不应有交集，实际交集 = {overlap!r}; "
@@ -149,7 +149,7 @@ class TestForwardCompatNewFilesCheck(unittest.TestCase):
         # 排除 .min.js 缩小后的（例如 app.min.js 是 build artifact，不是源码）
         all_js = [n for n in all_js if not n.endswith(".min.js")]
         known = (
-            set(R217_DEMOTED_FILES)
+            set(DEMOTED_FILES)
             | set(VENDOR_FILES)
             | {MULTI_TASK_FILE, DOM_SECURITY_FILE}
         )
@@ -166,7 +166,7 @@ class TestForwardCompatNewFilesCheck(unittest.TestCase):
             violations,
             f"以下 static/js/ 文件不在已知 demote 列表里，但含 console.log( 调用: {violations!r}。"
             "新文件 (或之前未涵盖的文件) 也须用 console.debug(。"
-            "请：(a) 把文件加进 R217_DEMOTED_FILES 并 demote 调用; "
+            "请：(a) 把文件加进 DEMOTED_FILES 并 demote 调用; "
             "(b) 如果是 vendor 第三方，加进 VENDOR_FILES; "
             "(c) 如果有特殊原因要保留 console.log (e.g. JSDoc), 加 special budget。"
             f"\n当前 orphan 文件列表: {orphans!r}",

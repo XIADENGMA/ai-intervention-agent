@@ -84,7 +84,7 @@ class TestBarkTestEndpoint(_RouteTestBase):
         self.assertEqual(data["status"], "success")
         self.assertIn("sent", data["message"])
         temp_config = mock_provider_cls.call_args.args[0]
-        # test-bark 追加 ``aiia_test=1``，前端跳过 deep-link；见 test_test_bark_aiia_test_sentinel
+        # test-bark 追加 ``aiia_test=1``，前端跳过 deep-link；见 test_test_bark_aiia_test_sentinel_r63a.py
         self.assertEqual(
             temp_config.bark_url_template,
             "{base_url}/?task_id={task_id}&aiia_test=1",
@@ -113,7 +113,7 @@ class TestBarkTestEndpoint(_RouteTestBase):
         resp = self._client.post("/api/test-bark", json={"bark_device_key": "key1"})
         self.assertEqual(resp.status_code, 500)
         data = resp.get_json()
-        self.assertIn("Check the configuration", data["message"])
+        self.assertIn("Check your Bark settings", data["message"])
 
     @patch(
         "ai_intervention_agent.web_ui_routes.notification.NOTIFICATION_AVAILABLE", True
@@ -178,7 +178,8 @@ class TestBarkTestEndpoint(_RouteTestBase):
             data="not json",
             content_type="text/plain",
         )
-        self.assertIn(resp.status_code, (400, 500))
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.get_json()["error"], "invalid_json")
 
     @patch(
         "ai_intervention_agent.web_ui_routes.notification.NOTIFICATION_AVAILABLE", True
@@ -186,7 +187,7 @@ class TestBarkTestEndpoint(_RouteTestBase):
     @patch("ai_intervention_agent.web_ui_routes.notification.BarkNotificationProvider")
     @patch("ai_intervention_agent.web_ui_routes.notification.NotificationEvent")
     def test_bark_metadata_access_exception(self, mock_event_cls, mock_provider_cls):
-        """metadata 访问异常时兜底返回通用错误"""
+        """metadata 读不出时没有错误详情，返回“检查 Bark 设置”的通用提示"""
         mock_provider = MagicMock()
         mock_provider.send.return_value = False
         mock_provider_cls.return_value = mock_provider
@@ -199,6 +200,10 @@ class TestBarkTestEndpoint(_RouteTestBase):
 
         resp = self._client.post("/api/test-bark", json={"bark_device_key": "key4"})
         self.assertEqual(resp.status_code, 500)
+        self.assertEqual(
+            resp.get_json()["message"],
+            "Could not send the Bark push. Check your Bark settings.",
+        )
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -214,7 +219,7 @@ class TestNotifyNewTasks(_RouteTestBase):
         self.assertIn("count=0", data["message"])
 
     def test_count_nan_falls_back_to_zero(self):
-        """lines 171-172: int(float('nan')) 异常被捕获"""
+        """count 为 NaN 时 ``int()`` 抛异常，按 0 处理，通知被跳过"""
         with patch(
             "flask.wrappers.Request.get_json",
             return_value={"count": float("nan"), "taskIds": []},
@@ -224,9 +229,10 @@ class TestNotifyNewTasks(_RouteTestBase):
             )
             data = resp.get_json()
             self.assertEqual(data["status"], "skipped")
+            self.assertIn("count=0", data["message"])
 
     def test_task_ids_non_list_ignored(self):
-        """branch 157->166: taskIds 非列表时被忽略，仅使用 count"""
+        """taskIds 不是列表时被忽略；count 为 0 又没有任务 ID，通知被跳过"""
         resp = self._client.post(
             "/api/notify-new-tasks",
             json={"taskIds": "not-a-list", "count": 0},
@@ -319,6 +325,7 @@ class TestNotifyNewTasks(_RouteTestBase):
             "/api/notify-new-tasks", json={"count": 1, "taskIds": ["t1"]}
         )
         data = resp.get_json()
+        self.assertEqual(data["status"], "skipped")
         self.assertIn("Bark is disabled", data["message"])
 
     @patch(
@@ -375,7 +382,7 @@ class TestNotifyNewTasks(_RouteTestBase):
         data = resp.get_json()
         self.assertEqual(data["status"], "success")
         call_kwargs = mock_nm.send_notification.call_args
-        self.assertIn("3 个新任务", call_kwargs.kwargs.get("message", ""))
+        self.assertIn("3 条新提问", call_kwargs.kwargs.get("message", ""))
 
     @patch(
         "ai_intervention_agent.web_ui_routes.notification.NOTIFICATION_AVAILABLE", True
@@ -432,22 +439,46 @@ class TestNotifyNewTasks(_RouteTestBase):
         data = resp.get_json()
         self.assertEqual(data["status"], "error")
 
-    def test_task_ids_with_none_and_empty(self):
-        """None / 空字符串的 taskIds 元素被过滤"""
+    @patch(
+        "ai_intervention_agent.web_ui_routes.notification.NOTIFICATION_AVAILABLE", True
+    )
+    @patch("ai_intervention_agent.web_ui_routes.notification.notification_manager")
+    def test_task_ids_with_none_and_empty(self, mock_nm):
+        """None / 空字符串的 taskIds 元素被过滤，没给 count 时按剩下的个数算"""
+        mock_nm.config = MagicMock(
+            enabled=True, bark_enabled=True, bark_device_key="valid-key"
+        )
+        mock_nm.send_notification.return_value = "evt-filtered"
+
         resp = self._client.post(
             "/api/notify-new-tasks",
             json={"taskIds": [None, "", "valid-id"]},
         )
-        data = resp.get_json()
-        self.assertIn(data["status"], ("skipped", "success"))
 
-    def test_count_from_float(self):
-        """count 为浮点数时正确转换"""
-        resp = self._client.post(
-            "/api/notify-new-tasks", json={"count": 2.7, "taskIds": ["a", "b"]}
+        self.assertEqual(resp.get_json()["status"], "success")
+        metadata = mock_nm.send_notification.call_args.kwargs["metadata"]
+        self.assertEqual(metadata["task_ids"], ["valid-id"])
+        self.assertEqual(metadata["count"], 1)
+
+    @patch(
+        "ai_intervention_agent.web_ui_routes.notification.NOTIFICATION_AVAILABLE", True
+    )
+    @patch("ai_intervention_agent.web_ui_routes.notification.notification_manager")
+    def test_count_from_float(self, mock_nm):
+        """count 为浮点数时用 ``int()`` 截断：2.7 按 2 算，不按 taskIds 的个数"""
+        mock_nm.config = MagicMock(
+            enabled=True, bark_enabled=True, bark_device_key="valid-key"
         )
-        data = resp.get_json()
-        self.assertIn(data["status"], ("skipped", "success"))
+        mock_nm.send_notification.return_value = "evt-float"
+
+        resp = self._client.post(
+            "/api/notify-new-tasks", json={"count": 2.7, "taskIds": ["a", "b", "c"]}
+        )
+
+        self.assertEqual(resp.get_json()["status"], "success")
+        metadata = mock_nm.send_notification.call_args.kwargs["metadata"]
+        self.assertEqual(metadata["count"], 2)
+        self.assertEqual(metadata["task_ids"], ["a", "b", "c"])
 
     @patch(
         "ai_intervention_agent.web_ui_routes.notification.NOTIFICATION_AVAILABLE", True
@@ -876,7 +907,7 @@ class TestSubmitFeedbackMultipart(_RouteTestBase):
 
     @patch("ai_intervention_agent.web_ui_routes.feedback.get_task_queue")
     def test_non_image_file_key_ignored(self, mock_get_tq):
-        """键名非 image_ 前缀的文件被忽略"""
+        """键名非 image_ 前缀的文件被忽略，不进入答案"""
         mock_tq = MagicMock()
         mock_tq.get_active_task.return_value = MagicMock(task_id="multi-6")
         mock_get_tq.return_value = mock_tq
@@ -890,16 +921,17 @@ class TestSubmitFeedbackMultipart(_RouteTestBase):
             "/api/submit", data=data, content_type="multipart/form-data"
         )
         self.assertEqual(resp.status_code, 200)
+        self.assertEqual(mock_tq.complete_task.call_args[0][1]["images"], [])
 
 
 class TestSubmitFeedbackJSONParseFail(_RouteTestBase):
     _port = 19023
 
     @patch("ai_intervention_agent.web_ui_routes.feedback.get_task_queue")
-    def test_json_parse_fails_uses_defaults(self, mock_get_tq):
-        """Content-Type 非 form/multipart 且 JSON 解析失败 → 默认值"""
+    def test_invalid_json_is_400_and_completes_nothing(self, mock_get_tq):
+        """Content-Type 非 form/multipart 且 JSON 解析失败 → 400，不当空答案完成任务"""
         mock_tq = MagicMock()
-        mock_tq.get_active_task.return_value = None
+        mock_tq.get_active_task.return_value = MagicMock(task_id="active-1")
         mock_get_tq.return_value = mock_tq
 
         resp = self._client.post(
@@ -907,7 +939,9 @@ class TestSubmitFeedbackJSONParseFail(_RouteTestBase):
             data="not valid json at all",
             content_type="application/json",
         )
-        self.assertIn(resp.status_code, (200, 400))
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.get_json()["error"], "invalid_json")
+        mock_tq.complete_task.assert_not_called()
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -1097,7 +1131,7 @@ class TestGetTasks(_RouteTestBase):
             prompt="hello world test prompt",
             auto_resubmit_timeout=120,
         )
-        # GET /api/tasks 使用 get_all_tasks_with_stats；仍 mock 旧 API 供其它路径
+        # GET /api/tasks 只调用 get_all_tasks_with_stats（任务列表和统计一次取完）
         mock_tq.get_all_tasks_with_stats.return_value = (
             [task],
             {
@@ -1146,7 +1180,7 @@ class TestGetTasks(_RouteTestBase):
             task.feedback_placeholder = None
             # header_label 须可 JSON 序列化
             task.header_label = None
-            # loop 工程 P1：5 个 loop 字段同理
+            # loop 的 5 个字段同理
             task.loop_id = None
             task.loop_objective = None
             task.loop_phase = None
@@ -1354,6 +1388,9 @@ class TestCreateTask(_RouteTestBase):
                 json={"id": "alias-t", "message": "alias prompt"},
             )
             self.assertEqual(resp.status_code, 200)
+            kwargs = mock_tq.add_task.call_args.kwargs
+            self.assertEqual(kwargs["task_id"], "alias-t")
+            self.assertEqual(kwargs["prompt"], "alias prompt")
 
     def test_alias_timeout(self):
         """使用 timeout 别名"""
@@ -1369,6 +1406,9 @@ class TestCreateTask(_RouteTestBase):
                 json={"task_id": "t-alias", "prompt": "p", "timeout": 60},
             )
             self.assertEqual(resp.status_code, 200)
+            self.assertEqual(
+                mock_tq.add_task.call_args.kwargs["auto_resubmit_timeout"], 60
+            )
 
     def test_options_with_empty_strings_cleaned(self):
         """空字符串选项被过滤"""
@@ -1392,7 +1432,7 @@ class TestCreateTask(_RouteTestBase):
             self.assertEqual(call_kwargs.kwargs.get("predefined_options"), ["valid"])
 
     # ────────────────────────────────────────────────────────────────────
-    # predefined_options_defaults（TODO #3 加的字段，原本完全无测试覆盖）
+    # predefined_options_defaults
     # ────────────────────────────────────────────────────────────────────
 
     def test_options_defaults_non_list_returns_400(self):
@@ -1413,7 +1453,7 @@ class TestCreateTask(_RouteTestBase):
     def test_options_defaults_mixed_types_normalized(self):
         """defaults 内含 bool / int / float / str / 其它 → 全部规范化为 bool。
 
-        覆盖 task.py 411-423 的 normalisation 矩阵：
+        规范化规则：
         - True / 1 / 1.0 / 'true' / 'yes' / 'on' / 'selected' → True
         - False / 0 / 0.0 / 'no' / 'off' / 'random' / None / list / dict → False
         """
@@ -1577,7 +1617,7 @@ class TestGetTaskDetail(_RouteTestBase):
         task.feedback_placeholder = None
         # jsonify 需要 header_label
         task.header_label = None
-        # loop 工程 P1：jsonify 需要 5 个 loop 字段
+        # jsonify 需要 loop 的 5 个字段
         task.loop_id = None
         task.loop_objective = None
         task.loop_phase = None
@@ -1656,7 +1696,7 @@ class TestActivateTask(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  task.py: /api/tasks/<id>/close POST  (端点之前完全无测试)
+#  task.py: /api/tasks/<id>/close POST
 # ═══════════════════════════════════════════════════════════════════════════
 class TestCloseTask(_RouteTestBase):
     """``POST /api/tasks/<id>/close``：未完成任务可移除；COMPLETED 任务不删除，保留用户反馈。"""
@@ -1891,10 +1931,12 @@ class TestSubmitTaskFeedback(_RouteTestBase):
             },
         )
         self.assertEqual(resp.status_code, 200)
+        result = mock_tq.complete_task.call_args[0][1]
+        self.assertEqual(result["selected_options"], ["valid"])
 
     @patch("ai_intervention_agent.web_ui_routes.task.get_task_queue")
     def test_non_image_file_field_skipped(self, mock_get_tq):
-        """branch 441->440: 非 image_ 前缀的文件字段被跳过"""
+        """非 image_ 前缀的文件字段被跳过"""
         mock_tq = MagicMock()
         mock_tq.get_task.return_value = MagicMock(task_id="t9")
         mock_get_tq.return_value = mock_tq
@@ -1913,7 +1955,7 @@ class TestSubmitTaskFeedback(_RouteTestBase):
 
     @patch("ai_intervention_agent.web_ui_routes.task.get_task_queue")
     def test_image_file_no_filename_skipped(self, mock_get_tq):
-        """branch 443->440: image_ 前缀但无文件名的字段被跳过"""
+        """image_ 前缀但无文件名的字段被跳过"""
         mock_tq = MagicMock()
         mock_tq.get_task.return_value = MagicMock(task_id="t10")
         mock_get_tq.return_value = mock_tq
@@ -1932,16 +1974,13 @@ class TestSubmitTaskFeedback(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  static.py: 补充未覆盖行（favicon 404、lottie non-json、service worker）
-# ═══════════════════════════════════════════════════════════════════════════
-# ═══════════════════════════════════════════════════════════════════════════
-#  feedback.py: /api/update 补充难触达分支
+#  feedback.py: /api/update 边界情况
 # ═══════════════════════════════════════════════════════════════════════════
 class TestUpdateContentEdge(_RouteTestBase):
     _port = 19026
 
     def test_render_markdown_exception_returns_empty_html(self):
-        """render_markdown 异常时 prompt_html 为空字符串（L396-400）"""
+        """render_markdown 异常时 prompt_html 为空字符串"""
         with patch.object(
             self._ui, "render_markdown", side_effect=RuntimeError("render fail")
         ):
@@ -1952,7 +1991,7 @@ class TestUpdateContentEdge(_RouteTestBase):
             self.assertTrue(data["has_content"])
 
     def test_state_lock_exception_returns_500(self):
-        """_state_lock 内部异常 → 500（L414-416）"""
+        """_state_lock 内部异常 → 500"""
         original_lock = self._ui._state_lock
 
         class BrokenLock:
@@ -1973,7 +2012,7 @@ class TestUpdateContentEdge(_RouteTestBase):
 
 
 class TestSubmitMultipartEdge(_RouteTestBase):
-    """文件上传边界：文件存在但无 filename（L88 分支）"""
+    """文件上传边界：文件存在但无 filename"""
 
     _port = 19027
 
@@ -1992,20 +2031,21 @@ class TestSubmitMultipartEdge(_RouteTestBase):
             "/api/submit", data=data, content_type="multipart/form-data"
         )
         self.assertEqual(resp.status_code, 200)
+        self.assertEqual(mock_tq.complete_task.call_args[0][1]["images"], [])
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  static.py: favicon 路由（L264-268）
+#  static.py: favicon 路由
 # ═══════════════════════════════════════════════════════════════════════════
 class TestFaviconRoute(_RouteTestBase):
     _port = 19041
 
     def test_favicon_returns_icon(self):
         resp = self._client.get("/favicon.ico")
-        if resp.status_code == 200:
-            self.assertEqual(resp.headers.get("Content-Type"), "image/x-icon")
-            cache = resp.headers.get("Cache-Control", "")
-            self.assertIn("no-cache", cache)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.headers.get("Content-Type"), "image/x-icon")
+        cache = resp.headers.get("Cache-Control", "")
+        self.assertIn("no-cache", cache)
         resp.close()
 
 
@@ -2061,24 +2101,24 @@ class TestStaticRoutesEdge(_RouteTestBase):
 
     def test_service_worker_headers(self):
         resp = self._client.get("/notification-service-worker.js")
-        if resp.status_code == 200:
-            self.assertIn("Service-Worker-Allowed", resp.headers)
-            self.assertEqual(resp.headers["Service-Worker-Allowed"], "/")
-            cache = resp.headers.get("Cache-Control", "")
-            self.assertIn("no-cache", cache)
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("Service-Worker-Allowed", resp.headers)
+        self.assertEqual(resp.headers["Service-Worker-Allowed"], "/")
+        cache = resp.headers.get("Cache-Control", "")
+        self.assertIn("no-cache", cache)
         resp.close()
 
     def test_css_with_version_param_long_cache(self):
-        """line 132: CSS ?v=xxx 时启用 1 年缓存"""
+        """CSS 带 ?v=xxx 时启用 1 年缓存"""
         resp = self._client.get("/static/css/main.css?v=abc123")
-        if resp.status_code == 200:
-            cache = resp.headers.get("Cache-Control", "")
-            self.assertIn("max-age=31536000", cache)
-            self.assertIn("immutable", cache)
+        self.assertEqual(resp.status_code, 200)
+        cache = resp.headers.get("Cache-Control", "")
+        self.assertIn("max-age=31536000", cache)
+        self.assertIn("immutable", cache)
         resp.close()
 
     def test_favicon_with_mock_icon(self):
-        """lines 264-268: favicon 路由返回正确响应头"""
+        """favicon 路由返回 image/x-icon，并禁用缓存"""
         from unittest.mock import patch
 
         from flask import Response
@@ -2126,13 +2166,13 @@ class TestStaticRoutesEdge(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  protocol.py: /api/capabilities + /api/time
+#  /api/capabilities + /api/time（逻辑在 protocol.py，路由在 web_ui.py）
 # ═══════════════════════════════════════════════════════════════════════════
 class TestCapabilitiesEndpoint(_RouteTestBase):
     """前后端契约发现端点的回归点。
 
-    这是 IG-1 的前端入口：若字段命名 / 结构发生变化，所有客户端的
-    feature detection 都会级联受影响，必须有明确断言护栏。
+    所有客户端都靠它做 feature detection：字段命名或结构一变，检测就会
+    级联出错，所以必须有明确断言护栏。
     """
 
     _port = 19200
@@ -2327,7 +2367,7 @@ class TestUpdateFeedbackConfigEndpoint(_RouteTestBase):
 
 
 class TestServerClockEndpoint(_RouteTestBase):
-    """服务器时钟端点回归点（IG-2）。"""
+    """服务器时钟端点回归点。"""
 
     _port = 19201
 

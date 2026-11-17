@@ -1,6 +1,9 @@
 # pre-commit hooks 配置
-# 安装：make install-hooks（装 pre-commit 和 pre-push 两种 hook；只跑 uv run pre-commit install 不会装 pre-push）
-# 手动运行：uv run pre-commit run --all-files
+# 安装：make install-hooks（装 pre-commit 和 pre-push 两种 hook；只跑 uv run --frozen pre-commit install 不会装 pre-push）
+# 手动运行：uv run --frozen pre-commit run --all-files
+# 每个本地 hook 的 uv run 都带 --frozen：hook 只检查，不改 uv.lock。
+# 本机若把 PyPI 镜像设成默认索引，不带 --frozen 的 uv run 会把整份 uv.lock 改写成镜像地址。
+# 改了依赖以后，先跑 make lock。
 
 repos:
   # Ruff：lint + format（替代 flake8 / isort / black）
@@ -42,7 +45,7 @@ repos:
     hooks:
       - id: check-brand-color-consistency
         name: CSS 品牌色硬编码漂移检测
-        entry: uv run python scripts/check_brand_color_consistency.py --quiet
+        entry: uv run --frozen python scripts/check_brand_color_consistency.py --quiet
         language: system
         pass_filenames: false
         files: ^src/ai_intervention_agent/static/css/.*\.css$
@@ -53,7 +56,7 @@ repos:
     hooks:
       - id: check-css-quote-consistency
         name: CSS 字符串引号一致性检测
-        entry: uv run python scripts/check_css_quote_consistency.py --quiet
+        entry: uv run --frozen python scripts/check_css_quote_consistency.py --quiet
         language: system
         pass_filenames: false
         files: ^src/ai_intervention_agent/static/css/(main|tri-state-panel)\.css$
@@ -63,7 +66,7 @@ repos:
     hooks:
       - id: check-tag-push-safety
         name: Tag 推送前安全检查
-        entry: uv run python scripts/check_tag_push_safety.py
+        entry: uv run --frozen python scripts/check_tag_push_safety.py
         language: system
         pass_filenames: false
         stages: [pre-push]
@@ -74,7 +77,7 @@ repos:
     hooks:
       - id: check-changelog-diff-scope
         name: CHANGELOG.md 已发布区段 diff 范围检查
-        entry: uv run python scripts/check_changelog_diff_scope.py
+        entry: uv run --frozen python scripts/check_changelog_diff_scope.py
         language: system
         pass_filenames: false
         files: ^CHANGELOG\.md$
@@ -84,17 +87,28 @@ repos:
     hooks:
       - id: check-changelog-inline-code-style
         name: CHANGELOG.md 双反引号 inline-code 检测
-        entry: uv run python scripts/check_changelog_inline_code_style.py
+        entry: uv run --frozen python scripts/check_changelog_inline_code_style.py
         language: system
         pass_filenames: false
         files: ^CHANGELOG\.md$
+
+  # uv.lock：只含公共源地址。被 PyPI 镜像改写过的锁文件会让 CI 的测试失败，
+  # 这里在提交前拦下（跑的是 CI 用的那几个测试）。恢复办法：git checkout <上一个好提交> -- uv.lock
+  - repo: local
+    hooks:
+      - id: check-uv-lock-is-public
+        name: uv.lock 只含公共源地址
+        entry: uv run --frozen pytest -q -p no:cacheprovider tests/test_ci_gate_keeps_the_lock_r1112.py -k TestTheCommittedLockIsPublic
+        language: system
+        pass_filenames: false
+        files: ^uv\.lock$
 
   # 本地跑 ty，避免类型错误拖到 CI / 发版才暴露
   - repo: local
     hooks:
       - id: ty-check
         name: ty 静态类型检查
-        entry: uv run ty check .
+        entry: uv run --frozen ty check .
         language: system
         pass_filenames: false
         files: \.py$
@@ -104,7 +118,7 @@ repos:
     hooks:
       - id: check-static-precompress-fresh
         name: locale / 静态资源预压缩副本新鲜度
-        entry: uv run python scripts/precompress_static.py --check
+        entry: uv run --frozen python scripts/precompress_static.py --check
         language: system
         pass_filenames: false
         files: ^src/ai_intervention_agent/static/(css|js|locales)/
@@ -114,7 +128,7 @@ repos:
     hooks:
       - id: check-static-minified-fresh
         name: 静态资源 .min.js / .min.css 新鲜度
-        entry: uv run python scripts/minify_assets.py --check
+        entry: uv run --frozen python scripts/minify_assets.py --check
         language: system
         pass_filenames: false
         files: ^src/ai_intervention_agent/static/(css|js)/.*\.(css|js)$
@@ -124,31 +138,31 @@ repos:
     hooks:
       - id: check-i18n-types-fresh
         name: i18n TypeScript .d.ts 新鲜度
-        entry: uv run python scripts/gen_i18n_types.py --check
+        entry: uv run --frozen python scripts/gen_i18n_types.py --check
         language: system
         pass_filenames: false
         files: ^packages/vscode/locales/en\.json$
       - id: check-pseudo-locale-fresh
         name: pseudo locale 新鲜度
-        entry: uv run python scripts/gen_pseudo_locale.py --check
+        entry: uv run --frozen python scripts/gen_pseudo_locale.py --check
         language: system
         pass_filenames: false
         files: ^(src/ai_intervention_agent/static/locales|packages/vscode/locales)/.*\.json$
       - id: check-generated-docs-en-fresh
         name: 自动生成 API docs (en) 新鲜度
-        entry: uv run python scripts/generate_docs.py --lang en --check
+        entry: uv run --frozen python scripts/generate_docs.py --lang en --check
         language: system
         pass_filenames: false
         files: ^src/ai_intervention_agent/.*\.py$
       - id: check-generated-docs-zh-fresh
         name: 自动生成 API docs (zh-CN) 新鲜度
-        entry: uv run python scripts/generate_docs.py --lang zh-CN --check
+        entry: uv run --frozen python scripts/generate_docs.py --lang zh-CN --check
         language: system
         pass_filenames: false
         files: ^src/ai_intervention_agent/.*\.py$
       - id: check-pwa-icons-fresh
         name: PWA icons (PNG/ICO) 与源 SVG 新鲜度
-        entry: uv run python scripts/generate_pwa_icons.py --check
+        entry: uv run --frozen python scripts/generate_pwa_icons.py --check
         language: system
         pass_filenames: false
         files: ^(src/ai_intervention_agent/icons/|scripts/generate_pwa_icons\.py$)

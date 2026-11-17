@@ -636,7 +636,7 @@ class TestARealRoundTrip:
         on_disk = tomllib.loads(text)["feedback"]
         assert on_disk["backend_max_wait"] == 600
         assert on_disk["skill_dirs"] == ["auto"]
-        assert "# 重调提示语的后续句子" in text
+        assert "# 从第 2 次自动回复起的句子" in text
 
 
 # --------------------------------------------------------------------------------------------------
@@ -2174,7 +2174,7 @@ class TestResetAndLanguage:
         )
         assert asked["calls"] == 0, "a refusal sends nothing"
         assert asked["values"] == ["a"]
-        for words in ("follow-up", "suffix lines"):
+        for words in ("2nd auto-reply", "different text for some questions"):
             assert words in asked["asked"]
 
     def test_switching_the_language_writes_the_texts_again_without_rebuilding(
@@ -2321,7 +2321,6 @@ class TestTheMarkup:
         assert (
             order.index("feedback-resubmit-prompt")
             < order.index("resubmit-followups-fold")
-            < order.index("feedback-submit-mode-select")
             < order.index("feedback-prompt-suffix")
             < order.index("suffix-presets-fold")
             < order.index("reset-feedback-config-btn")
@@ -2518,9 +2517,9 @@ class TestTheTexts:
         self, locale: str
     ) -> None:
         text = _locale(locale)["settings"]["resetFeedbackConfirm"]
-        english = ("follow-up", "suffix lines")
-        chinese_cn = ("后续提示语", "按任务类型换的后缀")
-        chinese_tw = ("後續提示語", "依任務類型換的後綴")
+        english = ("2nd auto-reply", "different text for some questions")
+        chinese_cn = ("第 2 次起换的说法", "特定提问换的附加语")
+        chinese_tw = ("第 2 次起換的說法", "特定提問換的附加語")
         words = {"en": english, "zh-CN": chinese_cn, "zh-TW": chinese_tw}[locale]
         for word in words:
             assert word in text, (locale, word)
@@ -2532,8 +2531,8 @@ class TestTheTexts:
 
     def test_the_notes_say_the_numbers_of_the_server(self) -> None:
         english = _locale("en")["settings"]
-        assert "round 1" in english["followupsIntro"]
-        assert "Round 2" in english["followupsIntro"]
+        assert "1st auto-reply" in english["followupsIntro"]
+        assert "2nd" in english["followupsIntro"]
         for locale in LOCALES_LIST:
             tree = _locale(locale)["settings"]
             assert tree["followupsIntro"] and tree["presetsIntro"]
@@ -2819,7 +2818,7 @@ class TestTheStyle:
         for name in sorted(classes):
             assert re.search(rf"\.{re.escape(name)}\b", self.css), name
 
-    def test_the_bark_rules_that_the_tests_of_r1097_read_are_still_there(self) -> None:
+    def test_the_bark_rules_that_the_other_tests_read_are_still_there(self) -> None:
         for selector in (
             ".bark-options",
             ".bark-options-summary",

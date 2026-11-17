@@ -265,12 +265,13 @@ async def _client_keepalive(ctx: FastMCPContext | None) -> AsyncIterator[None]:
 
     ``interactive_feedback`` waits for a person, which takes longer than the idle timeout
     clients put on a tool call (Cursor IDE: 120 s). The server sent nothing in the meantime, so
-    a question that was not answered, or auto-submitted by an open panel, within two minutes
-    ended in ``MCP error -32001: Request timed out`` and the reply that came later went to a
-    request nobody waited for. A client that sent a progress token restarts its idle timer on
-    every ``notifications/progress``; one that did not, gets nothing (``report_progress`` is a
-    no-op without a token); one that does not restart on progress is unaffected, and still
-    gives up at its own limit (Cursor's command-line agent and ``agent acp``: a fixed 60 s).
+    a question that got no answer within two minutes, from a person or from the auto-reply of an
+    open panel, ended in ``MCP error -32001: Request timed out`` and the reply that came later
+    went to a request nobody waited for. A client that sent a progress token restarts its idle
+    timer on every ``notifications/progress``; one that did not, gets nothing
+    (``report_progress`` is a no-op without a token); one that does not restart on progress is
+    unaffected, and still gives up at its own limit (Cursor's command-line agent and
+    ``agent acp``: a fixed 60 s).
 
     Design:
 
@@ -834,7 +835,8 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
     已连接时 30 s 一次（对齐 ``TASKS_POLL_SSE_FALLBACK_MS``），否则 2 s。SSE 退出时 ``sse_ended``
     可提前唤醒长睡中的轮询。连续 ``ConnectError`` 时 ``_WebUILossWatch`` 可能重启 Web UI。
 
-    ``finally`` 经 ``_run_to_completion`` 调用 ``_close_orphan_task_best_effort``。
+    ``finally`` 经 ``_run_to_completion`` 运行 ``_settle_unanswered_task``：还没拿到 result 时，
+    先重试取回；仍然没有，才调用 ``_close_orphan_task_best_effort`` 关掉任务。
     未收场任务留在 ``_INFLIGHT_TASKS``，由 ``_close_inflight_tasks_sync`` 在进程退出时关闭。
     """
     import httpx
@@ -1084,7 +1086,10 @@ def launch_feedback_ui(
     task_id: str | None = None,
     timeout: int = 300,
 ) -> dict[str, Any]:
-    """废弃：旧版 Python API；请用 ``interactive_feedback`` MCP 工具。"""
+    """废弃：旧版 Python API；请用 ``interactive_feedback`` MCP 工具。
+
+    传入的 ``task_id`` 会被忽略，任务 ID 总是自动生成；``timeout`` 大于 0 时至少按 300 秒算。
+    """
     import httpx  # used by `except httpx.HTTPError` below; ruff sees the usage
 
     if timeout > 0:
@@ -1270,7 +1275,7 @@ async def interactive_feedback(
             "Best practices: (1) state the question clearly in the first line; "
             "(2) include the recommended/default answer when proposing options; "
             '(3) escape special characters properly in JSON (use \\" for quotes, \\n for newlines). '
-            "If omitted, the server falls back to `summary` or `prompt` for cross-tool compatibility."
+            "If omitted or blank, the server falls back to `summary` or `prompt` for cross-tool compatibility."
         ),
     ),
     predefined_options: list | None = Field(
@@ -1290,7 +1295,7 @@ async def interactive_feedback(
             '"label"/"text"/"value", "default"/"selected"/"checked"); '
             "(b) list[str] — simple labels, all initially unchecked "
             "(use this when no recommendation is needed). "
-            "Non-string and non-{label,...} items are silently dropped. "
+            "Items that are not a string, an object, or a `[label, default]` pair are silently dropped. "
             "Each option max length: 10000 characters (longer items truncated). "
             "Tips: "
             "(1) keep options short, action-oriented and mutually distinguishable; "
@@ -1307,12 +1312,12 @@ async def interactive_feedback(
         default=None,
         description=(
             "Compatibility alias for `message` (used by noopstudios/Minidoracat "
-            "interactive-feedback-mcp variants). Ignored when `message` is provided."
+            "interactive-feedback-mcp variants). Used only when `message` is missing or blank."
         ),
     ),
     prompt: str | None = Field(
         default=None,
-        description="Compatibility alias for `message`. Ignored when `message` is provided.",
+        description="Compatibility alias for `message`. Used only when `message` is missing or blank.",
     ),
     options: list | None = Field(
         default=None,
@@ -1325,7 +1330,7 @@ async def interactive_feedback(
         default=None,
         description=(
             "Accepted for compatibility with other feedback MCP variants; this server "
-            "ignores it (project context is taken from the running Web UI / config)."
+            "ignores it."
         ),
     ),
     submit_button_text: str | None = Field(
@@ -1432,7 +1437,10 @@ async def interactive_feedback(
     ),
     language: str | None = Field(
         default=None,
-        description="Accepted for compatibility; UI language follows the user's saved settings.",
+        description=(
+            "Accepted for compatibility; ignored by this server. The UI language "
+            "follows the user's saved settings."
+        ),
     ),
     tags: list | None = Field(
         default=None,
@@ -1445,12 +1453,10 @@ async def interactive_feedback(
     timeout_seconds: int | None = Field(
         default=None,
         description=(
-            "Compatibility alias for `timeout` (used by some MCP clients that "
-            "explicitly suffix the unit). Both fields are accepted for "
-            "compatibility — this server ignores them and uses its own "
-            "configured backend timeout / auto-resubmit countdown. "
-            "When both are provided, this server logs a debug line and discards "
-            "both, since neither overrides server config."
+            "Compatibility alias for `timeout`, for MCP clients that put the "
+            "unit in the name. This server ignores both fields and uses its own "
+            "configured backend timeout and auto-resubmit countdown. "
+            "It logs one debug line when you pass either of them."
         ),
     ),
     task_id: str | None = Field(
@@ -1460,7 +1466,7 @@ async def interactive_feedback(
             "and pass it through); this server always auto-generates an "
             "internal task ID and ignores the externally supplied value. "
             "Useful when the same `mcp.json` config also points at MCP "
-            "variants that *do* honour an externally supplied task ID."
+            "variants that *do* honor an externally supplied task ID."
         ),
     ),
     *,
@@ -1763,7 +1769,7 @@ async def interactive_feedback(
                 duration_ms=int((time.monotonic() - _task_t0) * 1000),
             )
             _bump_feedback_counter("failed_total")
-            # 正常无人回答，不清失败计数；按轮次选重调文案。
+            # 正常无人回答不算调用失败：failed_total 仍加一，连续失败次数清零；按轮次选重调文案。
             _FAILURE_STREAK.clear()
             resubmit_text = server_config.pick_resubmit_text(
                 str(result["text"]), _UNANSWERED_STREAK.hit()
@@ -1868,7 +1874,7 @@ class FeedbackServiceContext:
             )
             self.script_dir = Path(__file__).resolve().parent
             logger.info(
-                f"反馈服务上下文已初始化，自动重调超时: {self.auto_resubmit_timeout}秒"
+                f"反馈服务上下文已初始化，自动回复倒计时: {self.auto_resubmit_timeout}秒"
             )
             return self
         except Exception as e:

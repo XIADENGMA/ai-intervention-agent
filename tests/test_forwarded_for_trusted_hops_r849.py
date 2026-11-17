@@ -485,7 +485,7 @@ class TestTheSetting(unittest.TestCase):
         for name, warning in (
             (
                 "deployment.md",
-                "larger number makes an entry the visitor wrote the client",
+                "an entry that the visitor wrote counts as the client",
             ),
             ("deployment.zh-CN.md", "填得比实际多时，访问者自己写的一项会被当成客户端"),
         ):

@@ -203,7 +203,7 @@ def _invalidate_runtime_caches_on_config_change() -> None:
     except Exception as e:
         logger.debug(
             "_invalidate_runtime_caches_on_config_change "
-            f"_config_cache_lock 段失败 (heat reload 可能不生效): "
+            f"_config_cache_lock 段失败 (配置热更新可能不生效): "
             f"{type(e).__name__}: {e}",
             exc_info=True,
         )
@@ -895,7 +895,7 @@ def get_web_ui_config() -> tuple[WebUIConfig, int]:
                 )
 
         logger.info(
-            f"Web UI 配置加载成功: {host}:{port}, 自动重调超时: {auto_resubmit_timeout}秒"
+            f"Web UI 配置加载成功: {host}:{port}, 自动回复倒计时: {auto_resubmit_timeout}秒"
         )
         return result
     except (ValueError, TypeError) as e:
@@ -1026,7 +1026,7 @@ def _start_web_service_locked(config: WebUIConfig, script_dir: Path) -> None:
             f"(1) 临时换端口：export AI_INTERVENTION_AGENT_WEB_UI_PORT=<新端口>；"
             f"(2) 永久换端口：编辑 config.toml [web_ui] port=<新端口>；"
             f"(3) 查看占用进程：lsof -nP -iTCP:{config.port} -sTCP:LISTEN；"
-            "详见 docs/troubleshooting.md#1。"
+            "详见 docs/troubleshooting.md（Web UI does not start 一节）。"
         )
         logger.error(msg)
         raise ServiceUnavailableError(msg, code="port_in_use")

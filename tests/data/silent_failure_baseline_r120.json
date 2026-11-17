@@ -1,6 +1,6 @@
 {
-  "_doc": "R120 silent-failure baseline — by-file 审计批准的 `except Exception: pass` 站点。**未在此列表的新 site 会让 tests/test_silent_failure_regression_guard_r120.py 失败**。新增条目须配套 R-series CHANGELOG 解释为什么这个 site 是 intentional silent。批准来源：R107-R110 / R114 / R117 / R118 / R119 audit + R120 baseline 初版（notification_manager stats 站点：外层 `except Exception as e: logger.error(...)` 已提供 observability，同 R118 4th-site 排除模式）。",
-  "_how_to_update": "本地跑 `uv run python scripts/silent_failure_audit.py update-baseline`；CI 不允许调此命令。新增条目必须对应 R-series commit 文档化的 intentional silence。",
+  "_doc": "批准的 ``except Exception: pass`` 站点。未列入的新 site 会使 tests/test_silent_failure_regression_guard_r120.py 失败。新增须在 CHANGELOG 写明 intentional silence 后再 update-baseline。",
+  "_how_to_update": "本地跑 `uv run python scripts/silent_failure_audit.py update-baseline`（CI 禁止）。",
   "approved_sites": [
     {
       "file": "src/ai_intervention_agent/config_manager.py",

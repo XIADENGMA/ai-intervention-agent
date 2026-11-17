@@ -58,7 +58,7 @@ def _fail_missing_css(test: unittest.TestCase, path: Path, label: str) -> None:
 
 
 class TestAiiaStateTokens(unittest.TestCase):
-    """C10a · 双端 ``--aiia-state-*`` token 完整性与一致性。"""
+    """双端 ``--aiia-state-*`` token 完整性与一致性。"""
 
     def test_web_css_defines_all_expected_tokens(self):
         """Web UI main.css 里必须定义全部 9 个 ``--aiia-state-*`` token。"""
@@ -72,27 +72,27 @@ class TestAiiaStateTokens(unittest.TestCase):
         )
 
     def test_vscode_css_defines_all_expected_tokens(self):
-        """VSCode webview.css 里必须定义全部 9 个 ``--aiia-state-*`` token。"""
+        """VS Code webview.css 里必须定义全部 9 个 ``--aiia-state-*`` token。"""
         if not VSCODE_CSS.exists():
-            _fail_missing_css(self, VSCODE_CSS, "VSCode webview")
+            _fail_missing_css(self, VSCODE_CSS, "VS Code webview")
         tokens = _extract_tokens(VSCODE_CSS)
         missing = EXPECTED_TOKENS - set(tokens.keys())
         self.assertFalse(
             missing,
-            f"VSCode webview CSS 缺少 --aiia-state-* token: {sorted(missing)}",
+            f"VS Code webview CSS 缺少 --aiia-state-* token: {sorted(missing)}",
         )
 
     def test_cross_platform_token_values_equal(self):
-        """每个 ``--aiia-state-*`` token 在 Web UI 和 VSCode 的数值必须完全一致。
+        """每个 ``--aiia-state-*`` token 在 Web UI 和 VS Code 的数值必须完全一致。
 
         这是 T1 的硬性契约：三态面板的尺寸 / 间距 / 圆角 / 过渡时间必须
-        在双端表现一样，否则用户在浏览器和 VSCode 侧边栏看到的"加载中"
+        在双端表现一样，否则用户在浏览器和 VS Code 侧边栏看到的"加载中"
         面板会长得不一样，形成体感割裂。
         """
         if not WEB_CSS.exists():
             _fail_missing_css(self, WEB_CSS, "Web UI")
         if not VSCODE_CSS.exists():
-            _fail_missing_css(self, VSCODE_CSS, "VSCode webview")
+            _fail_missing_css(self, VSCODE_CSS, "VS Code webview")
         web = _extract_tokens(WEB_CSS)
         vs = _extract_tokens(VSCODE_CSS)
         mismatches: list[str] = []
@@ -101,7 +101,7 @@ class TestAiiaStateTokens(unittest.TestCase):
             vv = vs.get(key, "<missing>")
             if wv != vv:
                 mismatches.append(
-                    f"  --aiia-state-{key}: Web UI={wv!r} vs VSCode={vv!r}"
+                    f"  --aiia-state-{key}: Web UI={wv!r} vs VS Code={vv!r}"
                 )
         if mismatches:
             self.fail("双端 --aiia-state-* token 数值漂移：\n" + "\n".join(mismatches))
@@ -110,7 +110,7 @@ class TestAiiaStateTokens(unittest.TestCase):
         """``--aiia-state-transition`` 须为非空 transition 简写，且不含 ``url(`` / ``!important``。"""
         for label, path in (
             ("Web UI", WEB_CSS),
-            ("VSCode webview", VSCODE_CSS),
+            ("VS Code webview", VSCODE_CSS),
         ):
             if not path.exists():
                 _fail_missing_css(self, path, label)
@@ -132,7 +132,7 @@ class TestAiiaStateTokens(unittest.TestCase):
             )
 
 
-class TestPathDriftR104(unittest.TestCase):
+class TestPathDrift(unittest.TestCase):
     """``WEB_CSS`` / ``VSCODE_CSS`` 路径常量必须指向存在的文件。"""
 
     def _format_path(self, path: Path) -> str:

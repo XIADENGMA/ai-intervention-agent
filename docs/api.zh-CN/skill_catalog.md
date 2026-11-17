@@ -2,9 +2,9 @@
 
 > 英文 signature-only 版本（仅函数 / 类签名速查）：[`docs/api/skill_catalog.md`](../api/skill_catalog.md)
 
-Skill and slash-command catalogue behind the ``/`` picker of the feedback box.
+Skill and slash-command catalog behind the ``/`` picker of the reply box.
 
-Typing ``/`` in the feedback box opens a picker that lists the agent skills and
+Typing ``/`` in the reply box opens a picker that lists the agent skills and
 custom commands installed on the machine running the Web UI. This module finds
 them:
 
@@ -23,7 +23,7 @@ then the user's home); every other entry is a directory, where ``~`` is expanded
 and a relative path is resolved against the working directory. Entries that do
 not exist are ignored.
 
-A skill is inserted into the feedback box as ``/<token>``. The token is the word
+A skill is inserted into the reply box as ``/<token>``. The token is the word
 written after ``触发名:`` / ``trigger name:`` in the description when there is one;
 otherwise the skill's ``name`` when it holds no white space or slash and is at most
 64 characters long; otherwise the folder name under the same rule; otherwise a
@@ -112,11 +112,11 @@ Scan ``roots`` in order; the first root defining a token wins.
 
 ### `invalidate_cache() -> None`
 
-Forget the cached catalogue (tests and config reloads).
+Forget the cached catalog (tests and config reloads).
 
 ### `get_catalog(configured: Any = None) -> Catalog`
 
-Return the catalogue for a ``skill_dirs`` setting, cached for ``ttl`` seconds.
+Return the catalog for a ``skill_dirs`` setting, cached for ``ttl`` seconds.
 
 ## 类
 

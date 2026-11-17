@@ -44,7 +44,7 @@ logger = EnhancedLogger(__name__)
 
 
 # ``AIIA_SSE_SCHEMA_VALIDATE`` 控制是否在 emit 热路径上校验 SSE payload schema。
-# 默认不在 production emit 调用 ``validate_payload``（见 sse_event_schemas.py「设计取舍」）。
+# 默认不在 production emit 调用 ``validate_payload``。
 #
 # - ``off``（默认）：不调 ``validate_payload``，零开销；
 # - ``warn``：违规记 warning 并累加 ``_schema_violation_total``，仍 fanout；
@@ -328,9 +328,9 @@ def _parse_since_iso(raw: str | None) -> tuple[_dt | None, str | None]:
 
 
 def _task_modified_since(task: Any, since: _dt) -> bool:
-    """判断任务是否在 ``since`` 之后创建或完成。
+    """判断任务是否在 ``since`` 或之后创建或完成。
 
-    "变化" = 「创建于 since 之后」或「完成于 since 之后」。pending →
+    "变化" = 「创建于 since 或之后」或「完成于 since 或之后」。pending →
     active 状态切换没有独立时间戳（``Task`` 模型只暴露 ``created_at``
     + ``completed_at``），对增量导出而言无影响；active 化只改变 task
     的 ``status`` enum，下次全量同步时自然消化。
@@ -663,7 +663,7 @@ class _SSEBus:
             return self._next_id
 
     def history_snapshot(self) -> list[tuple[int, dict]]:
-        """复制一份 history 给测试 / 诊断用，永远不返回内部状态引用。"""
+        """复制一份 history 的列表给测试 / 诊断用。列表是新的；里面的 payload 字典仍是内部那几个，别去改它们。"""
         with self._lock:
             return list(self._history)
 
@@ -1036,7 +1036,7 @@ class TaskRoutesMixin:
                             description: 任务创建时间（ISO 8601 字符串）
                           auto_resubmit_timeout:
                             type: number
-                            description: 倒计时秒数，0=禁用（与 server_config.AUTO_RESUBMIT_TIMEOUT_MAX 对齐）
+                            description: 这个任务的倒计时秒数；0=禁用；非零值范围 [10, 3600]
                           remaining_time:
                             type: number
                             description: 剩余倒计时秒数（server_time + remaining_time = deadline）
@@ -1056,7 +1056,7 @@ class TaskRoutesMixin:
                           header_label:
                             type: string
                             nullable: true
-                            description: 短标签 chip（最多 16 个字符），渲染在 task pane prompt 之上
+                            description: 任务标签页上的短名称（最多 16 个字符），代替任务 ID 显示
                           loop_id:
                             type: string
                             nullable: true
@@ -1216,7 +1216,7 @@ class TaskRoutesMixin:
                                 header_label:
                                   type: string
                                   nullable: true
-                                  description: 该轮任务的短标签 chip
+                                  description: 该轮任务的标签页短名称
                                 completed_at:
                                   type: string
                                   format: date-time
@@ -1260,7 +1260,7 @@ class TaskRoutesMixin:
                                 header_label:
                                   type: string
                                   nullable: true
-                                  description: 短标签 chip
+                                  description: 任务标签页的短名称
                                 created_at:
                                   type: string
                                   format: date-time
@@ -1318,16 +1318,16 @@ class TaskRoutesMixin:
               - name: include_images
                 in: query
                 type: string
-                enum: ["true", "false", "1", "0", "yes", "no"]
+                enum: ["true", "false", "1", "0", "yes", "no", "on", "off"]
                 default: "true"
-                description: 是否在 result.images 字段保留 base64 图像 data
+                description: 是否在 result.images 字段保留 base64 图像 data；不分大小写，别的值按 true 处理
               - name: since
                 in: query
                 type: string
                 format: date-time
                 description: |
                   增量导出：只导出 created_at 或 completed_at
-                  晚于此 ISO 8601 时间戳的任务；缺省则全量导出。
+                  不早于此 ISO 8601 时间戳（含这一刻）的任务；缺省则全量导出。
                   例：since=2024-01-15T00:00:00Z 或
                   since=2024-01-15T08:00:00+00:00。
             produces:
@@ -1387,7 +1387,7 @@ class TaskRoutesMixin:
                       description: 是否按 since 过滤过（带了 since 为 true）
                     tasks:
                       type: array
-                      description: 导出的任务（带 since 时只含 created_at 或 completed_at 晚于它的任务）
+                      description: 导出的任务（带 since 时只含 created_at 或 completed_at 不早于它的任务）
                       items:
                         type: object
                         properties:
@@ -1435,7 +1435,7 @@ class TaskRoutesMixin:
                           header_label:
                             type: string
                             nullable: true
-                            description: 短标签 chip（最多 16 个字符）
+                            description: 任务标签页上的短名称（最多 16 个字符）
                           loop_id:
                             type: string
                             nullable: true
@@ -1633,7 +1633,7 @@ class TaskRoutesMixin:
                         lines.append(
                             f"- Remaining: `{t['remaining_time']}`s "
                             f"/ Deadline epoch `{t['deadline']}` "
-                            f"/ Auto-resubmit `{t['auto_resubmit_timeout']}`s"
+                            f"/ Auto-reply `{t['auto_resubmit_timeout']}`s"
                         )
                         lines.append("")
                         lines.append("### Prompt")
@@ -1739,7 +1739,7 @@ class TaskRoutesMixin:
                       minimum: 0
                       maximum: 3600
                       default: 240
-                      description: 倒计时秒数；0=禁用；非零值范围 [10, 3600]，与 server_config.AUTO_RESUBMIT_TIMEOUT_MAX 对齐（与 POST /api/update-feedback-config 同字段一致）
+                      description: 倒计时秒数；0=禁用；非零值范围 [10, 3600]，与 server_config.AUTO_RESUBMIT_TIMEOUT_MAX 对齐，取值规则与 POST /api/update-feedback-config 的 frontend_countdown 相同（那个字段改所有新任务的默认值，这里只管这一个任务）。省略时取配置项 feedback.frontend_countdown，出厂值是 240
                     feedback_placeholder:
                       type: string
                       maxLength: 200
@@ -1749,7 +1749,7 @@ class TaskRoutesMixin:
                     header_label:
                       type: string
                       maxLength: 16
-                      description: 渲染在提示上方的短标签。清理同 feedback_placeholder，超过 16 个字符的部分被截掉。
+                      description: 任务标签页上的短名称，代替任务 ID 显示。清理同 feedback_placeholder，超过 16 个字符的部分被截掉。
                     loop_id:
                       type: string
                       maxLength: 64
@@ -1810,6 +1810,15 @@ class TaskRoutesMixin:
                     task_id:
                       type: string
                       description: 新创建任务的唯一 ID
+                    placeholder_truncated:
+                      type: boolean
+                      description: 仅在 feedback_placeholder 被截短时出现，值为 true
+                    placeholder_original_length:
+                      type: integer
+                      description: 仅在被截短时出现：去掉首尾空白后的原始字符数
+                    placeholder_max_length:
+                      type: integer
+                      description: 仅在被截短时出现：占位提示的字符数上限
               400:
                 description: 请求参数错误
                 schema:
@@ -1823,7 +1832,7 @@ class TaskRoutesMixin:
                       type: string
                       description: 说明哪一项不对的文字（固定的中文，不随 Accept-Language 变），例如 "缺少必要参数：task_id（或 id）"
               409:
-                description: 任务 ID 重复，或未回答的任务已达上限（已回答、等待清理的不计入）
+                description: 任务没有加进队列：任务 ID 重复，或未回答的任务已达上限（已回答、等待清理的不计入），或 prompt 超过 10 MB（UTF-8 字节）的硬上限。具体原因只写进服务端日志
                 schema:
                   type: object
                   properties:
@@ -1834,7 +1843,7 @@ class TaskRoutesMixin:
                     error:
                       type: string
                       enum: [任务队列已满或任务ID重复]
-                      description: 固定为 "任务队列已满或任务ID重复"（重复和队列已满是同一句话）
+                      description: 固定为 "任务队列已满或任务ID重复"。三种原因共用这一句，具体原因只写进服务端日志
               500:
                 description: 服务器内部错误
                 schema:
@@ -2129,7 +2138,7 @@ class TaskRoutesMixin:
                           nullable: true
                           items:
                             type: string
-                          description: 预定义选项列表（供前端渲染 chip 按钮）；任务没带选项时为 null
+                          description: 预定义选项列表（页面上显示为复选框）；任务没带选项时为 null
                         predefined_options_defaults:
                           type: array
                           nullable: true
@@ -2160,7 +2169,7 @@ class TaskRoutesMixin:
                         header_label:
                           type: string
                           nullable: true
-                          description: 短标签 chip（最多 16 个字符），渲染在 task pane prompt 之上
+                          description: 任务标签页上的短名称（最多 16 个字符），代替任务 ID 显示
                         loop_id:
                           type: string
                           nullable: true
@@ -2406,8 +2415,10 @@ class TaskRoutesMixin:
                   extends_used >= COUNTDOWN_EXTENDS_MAX，或 reason 为 typing
                   且该任务的输入延长已达 COUNTDOWN_TYPING_EXTENDS_MAX 次
                   （两种延长各计各的，互不占用）。
-                  前端按钮应根据 ``extends_used`` 字段提前 disabled，正常
-                  路径不会走到 422，但保留作为防御性校验。
+                  手动延长的按钮应根据 ``extends_used`` 字段提前 disabled，
+                  正常路径不会走到 manual 的 422，但保留作为防御性校验。
+                  输入延长没有按钮，接口也不返回它的次数；页面靠 reason 为
+                  typing 的 422 得知上限已到，之后不再自动延长这个任务。
                 schema:
                   type: object
                   properties:
@@ -2580,8 +2591,8 @@ class TaskRoutesMixin:
                       description: 错误说明文本（如 `任务不存在`）
               409:
                 description: |
-                  task 已经被冻结过（``already_frozen`` 错误码,
-                  ``auto_resubmit_timeout`` 已 <= 0）。幂等：第二次 freeze 不改状态，
+                  task 已经被冻结过（``already_frozen`` 错误码，
+                  ``auto_resubmit_timeout`` 已 ≤ 0）。幂等：第二次 freeze 不改状态，
                   仅返回 409，表示无需再点。
                 schema:
                   type: object
@@ -2772,10 +2783,10 @@ class TaskRoutesMixin:
                 in: formData
                 type: string
                 description: |
-                  ``1`` 或 ``true`` 表示这个答案是倒计时代答的，里面只有重调提示语，不是人答的（页面和 VS Code
+                  ``1``、``true``、``yes``、``on``（不分大小写）表示这个答案是倒计时代答的，里面只有重调提示语，不是人答的（页面和 VS Code
                   面板的倒计时结束时这样提交）。只有答案里有文字、没有选项、没有图片时才算数，否则忽略；
                   算数时结果里多一个 ``auto_resubmit: true``，MCP 进程据此把这一轮记为"没人回答"，
-                  并按 ``resubmit_followups`` 换一句话给 AI。省略等于 ``false``
+                  并按 ``resubmit_followups`` 换一句话给 AI。省略或写成别的值等于 ``false``
               - name: image_0
                 in: formData
                 type: file

@@ -9,8 +9,12 @@ from __future__ import annotations
 import io
 import json
 import os
+import subprocess
+import sys
+import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
 from typing import Any, cast
 from unittest.mock import patch
 
@@ -391,6 +395,57 @@ class TestPrintConfigFailureMode(unittest.TestCase):
             "error",
             payload,
             "失败路径仍输出合法 JSON 含 error 字段——脚本可用 jq 区分",
+        )
+
+
+class TestPrintConfigHostIsTheListenAddress(unittest.TestCase):
+    """The configuration guide says: ``web_ui.host`` in the output is the address that the
+    next start listens on. That is ``network_security.bind_interface``, or the env var when
+    it is set. It is not the ``host`` key of the file."""
+
+    CONFIG = '[web_ui]\nhost = "127.0.0.1"\n\n[network_security]\nbind_interface = "0.0.0.0"\n'
+
+    def _web_ui_host(self, extra_env: dict[str, str]) -> str:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "config.toml"
+            path.write_text(self.CONFIG, encoding="utf-8")
+            env = {
+                **os.environ,
+                "AI_INTERVENTION_AGENT_CONFIG_FILE": str(path),
+                "HOME": str(root / "home"),
+                "XDG_CONFIG_HOME": str(root / "xdg"),
+                "APPDATA": str(root / "appdata"),
+                "AI_INTERVENTION_AGENT_USER_MODE": "1",
+                "PYTHONDONTWRITEBYTECODE": "1",
+                **extra_env,
+            }
+            env.pop("AI_INTERVENTION_AGENT_DEV_MODE", None)
+            if "AI_INTERVENTION_AGENT_WEB_UI_HOST" not in extra_env:
+                env.pop("AI_INTERVENTION_AGENT_WEB_UI_HOST", None)
+            done = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "ai_intervention_agent.server",
+                    "--print-config",
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+        self.assertEqual(done.returncode, 0, done.stderr[-2000:])
+        return str(json.loads(done.stdout)["web_ui"]["host"])
+
+    def test_it_is_the_bind_interface_when_no_env_var_is_set(self) -> None:
+        self.assertEqual(self._web_ui_host({}), "0.0.0.0")
+
+    def test_it_is_the_env_var_when_it_is_set(self) -> None:
+        self.assertEqual(
+            self._web_ui_host({"AI_INTERVENTION_AGENT_WEB_UI_HOST": "127.0.0.2"}),
+            "127.0.0.2",
         )
 
 

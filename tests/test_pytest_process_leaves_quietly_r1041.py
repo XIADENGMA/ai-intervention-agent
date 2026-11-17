@@ -48,7 +48,7 @@ def test_a_careless_test_leaves_a_running_fake_process_behind():
     process = MagicMock(spec=subprocess.Popen)
     process.pid = 4242
     process.poll.return_value = None
-    port = int(os.environ["AIIA_R1041_PORT"])
+    port = int(os.environ["AIIA_TEST_PORT"])
     manager.register_process("careless", process, WebUIConfig(host="127.0.0.1", port=port))
 """
 
@@ -142,7 +142,7 @@ def _exit_probes(tmp_path: Path, *, with_repo_conftest: bool) -> list[int]:
         cwd=REPO_ROOT,
         env=_env(
             PYTHONPATH=str(SRC_DIR),
-            AIIA_R1041_PORT=str(port),
+            AIIA_TEST_PORT=str(port),
             AI_INTERVENTION_AGENT_CONFIG_FILE=str(tmp_path / "config.toml"),
         ),
         capture_output=True,

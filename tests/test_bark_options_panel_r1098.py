@@ -1,4 +1,4 @@
-"""VS Code settings panel: all eleven Bark push options (same "Push options" fold as the Web UI).
+"""VS Code settings panel: all eleven Bark push options (same "More options" fold as the Web UI).
 
 Runs ``webview-helpers.js``, ``webview-notify-core.js``, and ``webview-settings-ui.js`` in Node; reads
 ``webview.ts``, CSS, and locales; checks ``bark_options.py`` against the Web UI page.
@@ -1276,6 +1276,7 @@ class TestTheMarkup:
             if node["tag"] == "legend" and _inside(node, FOLD)
         ]
         assert [node["attrs"]["data-i18n"] for node in legends] == [
+            "settings.bark.sectionConnection",
             "settings.bark.sectionAlert",
             "settings.bark.sectionContent",
             "settings.bark.sectionHistory",
@@ -1319,8 +1320,20 @@ class TestTheMarkup:
         self, panel: Page
     ) -> None:
         order = panel.order
-        assert order.index("notifyBarkUrlTemplate") < order.index(FOLD)
-        assert order.index("settingsBarkBaseUrlStatus") < order.index(FOLD)
+        # The device key stays above the fold; the server address, the icon, the tap
+        # action, and the link fields are the first group inside it.
+        assert order.index("notifyBarkDeviceKey") < order.index(FOLD)
+        for inner in (
+            "notifyBarkUrl",
+            "notifyBarkIcon",
+            "notifyBarkAction",
+            "notifyBarkUrlTemplate",
+            "settingsBarkBaseUrlStatus",
+        ):
+            assert _inside(panel.by_id[inner], FOLD), inner
+            assert (
+                order.index(FOLD) < order.index(inner) < order.index("notifyBarkLevel")
+            )
         assert order.index(FOLD) < order.index(TEST_BUTTON)
         assert not _inside(panel.by_id[TEST_BUTTON], FOLD)
         assert _inside(panel.by_id[TEST_BUTTON], FIELDS)
@@ -1361,7 +1374,7 @@ class TestTheTexts:
 
     def test_the_fold_uses_many_keys(self, panel: Page) -> None:
         keys = self._keys(panel)
-        assert len(set(keys)) == 36
+        assert len(set(keys)) == 51
         assert all(key.startswith("settings.bark.") for key in keys)
 
     @pytest.mark.parametrize("language", LANGUAGES)
@@ -1380,7 +1393,17 @@ class TestTheTexts:
 
     def test_the_other_languages_are_translated(self, panel: Page) -> None:
         keys = sorted(set(self._keys(panel)) - {"settings.bark.soundPlaceholder"})
-        keys = [key for key in keys if key != "settings.bark.imagePlaceholder"]
+        keys = [
+            key
+            for key in keys
+            if key
+            not in {
+                "settings.bark.imagePlaceholder",
+                "settings.bark.urlPlaceholder",
+                "settings.bark.iconPlaceholder",
+                "settings.bark.urlTemplatePlaceholder",
+            }
+        ]
         english = _locale(PANEL_LOCALES, "en")
         for key in keys:
             assert not CJK.search(_lookup(english, key)), key
@@ -1397,6 +1420,8 @@ class TestTheTexts:
         locale = _locale(PANEL_LOCALES, language)
         web = _locale(WEB_LOCALES, language)
         for key in [*sorted(set(self._keys(panel))), *WARNING_KEYS]:
+            if key in ADDRESS_EXAMPLES:
+                continue  # The page writes these two examples straight into its markup.
             assert _words(_lookup(locale, key)) == _words(_lookup(web, WEB_KEY[key])), (
                 language,
                 key,
@@ -1463,7 +1488,15 @@ WARNING_KEYS = (
 WEB_KEY_OF_WARNING = {
     "settings.hint.barkSoundInvalid": "status.barkSoundInvalid",
     "settings.hint.barkImageInvalid": "status.barkImageInvalid",
+    # The Web UI names the icon field and the address check without the ``bark`` prefix rule.
+    "settings.bark.icon": "settings.barkIconUrl",
+    "settings.bark.baseUrlCopyLan": "settings.baseUrlCopyLan",
+    "settings.bark.baseUrlRecheck": "settings.baseUrlRecheck",
+    "settings.bark.baseUrlStatusTitle": "settings.baseUrlStatusTitle",
 }
+ADDRESS_EXAMPLES = frozenset(
+    {"settings.bark.urlPlaceholder", "settings.bark.iconPlaceholder"}
+)
 
 
 class _WebKey(dict[str, str]):
@@ -1593,8 +1626,8 @@ class TestTheDocuments:
     @pytest.mark.parametrize(
         ("path", "language", "label"),
         [
-            (READMES[0], "en", "**Push options**"),
-            (READMES[1], "zh-CN", "**推送选项**"),
+            (READMES[0], "en", "**More options**"),
+            (READMES[1], "zh-CN", "**更多选项**"),
         ],
         ids=["en", "zh-CN"],
     )

@@ -25,8 +25,8 @@
 
 **原因**：`8080`（`web_ui.port`）被占，或有程序对 `GET /api/health` 回 200
 但不是 `{"status": "ok"}`（常见是前端 dev server）。日志会写清回应方。若日志说
-端口上的 Web UI 与当前 MCP 版本不一致，停掉残留或换端口。连续失败两次会重调；
-第三次起 agent 说明失败并停止空转。修好后让 agent 再调 `interactive_feedback`。
+端口上的 Web UI 与当前 MCP 版本不一致，停掉残留或换端口。连续失败的前两次，AI 会收到「请再调用一次」的提示；
+从连续第三次失败起，agent 说明失败并停止空转。修好后让 agent 再调 `interactive_feedback`。
 
 **症状**（`process_exited`）：`Web 服务进程启动后退出了（退出码 N），没有开始监听端口 8080。原因写在它的日志里：…/logs/web_ui.log`。
 看 `web_ui.log`。仅慢启动、未退出时，15 秒后仍以 `Web 服务启动超时 (15秒)` 结束。
@@ -68,9 +68,9 @@ lsof -nP -iTCP:8080 -sTCP:LISTEN
 - **防火墙**：只有把 `network_security.bind_interface` 设为非 `127.0.0.1` 后，
   才能把 `serverUrl` 指到局域网 IP。
 
-## 3. AI 调用了 `interactive_feedback` 后 Web UI 没看到任务
+## 3. AI 调用了 `interactive_feedback` 后 Web UI 没有出现提问
 
-**症状**：AI 在等，Web UI 无任务。
+**症状**：AI 在等，Web UI 上没有提问。
 
 **修复**：
 
@@ -84,8 +84,8 @@ lsof -nP -iTCP:8080 -sTCP:LISTEN
 
 | 渠道              | 原因                                   | 修复 |
 | ----------------- | -------------------------------------- | ---- |
-| **Web**           | 标签在后台或权限被拒                     | 开着 **自动请求浏览器通知权限**（默认）时首次点击允许；或 设置 → **测试功能** → **测试桌面通知**。 **通知权限** 若为 `已拒绝（请在浏览器网站设置中允许）`，在浏览器站点设置里允许。Safari：系统设置 → 通知 → Safari。 |
-| **声音**          | `notification.sound_mute = true` 或音量 0 | 设置 → **声音通知** → 关 **静音模式**，调高 **音量调节**。iOS 每会话至少前台一次。 |
+| **Web**           | 标签在后台或权限被阻止                   | 开着 **自动申请通知权限**（默认）时，首次点击时允许；或打开 设置 → 通知，点 **测试通知**。展开 **通知检测**：**通知权限** 若为 `已拒绝，请在浏览器的网站设置里允许`，请在浏览器里允许这个网站。Safari：系统设置 → 通知 → Safari。 |
+| **声音**          | `notification.sound_mute = true` 或音量 0 | 设置 → 通知 → **声音与震动**：关掉 **静音**，调高 **音量**。iOS 每个会话至少要在前台打开一次页面。 |
 | **系统（plyer）** | `system_enabled = false`（默认）       | 设 `system_enabled = true`。macOS 上这个渠道还需要 `pyobjus`（不随包安装）；没装时渠道会被跳过，日志里有说明。VS Code 扩展通过 `macos_native_enabled = true` 显示它自己的 macOS 横幅。Linux：`libnotify`；Windows：Toast。 |
 | **Bark**          | key 错、不可达、loopback（`localhost` / `127.x.x.x` / `::1` 或 `0.0.0.0` / `::`） | `curl -v "$BARK_URL/$DEVICE_KEY/test"`。设 `bark_action = "url"` 与 `bark_url_template = "{base_url}/?task_id={task_id}"`。把 LAN 建议写入 `web_ui.external_base_url`。见 [`configuration.zh-CN.md`](configuration.zh-CN.md)。 |
 
@@ -99,18 +99,18 @@ Bark 直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY`
 `127.0.0.1`（`bind_interface` 在 `[network_security]`；`web_ui.host` 不决定监听地址）。
 休眠或屏蔽组播的 Wi‑Fi 会掉记录；`bind_interface = "0.0.0.0"` 时可用设置页 IP / 二维码。
 
-## 6. "Open in IDE" 按钮没反应 / 开错了编辑器
+## 6. 「用编辑器打开配置文件」没反应，或打开了不对的程序
 
-**症状**：**用 IDE 打开配置文件** 变灰、报错或打开错误程序。
+**症状**：**用编辑器打开配置文件** 变灰、报错，或打开了不对的程序。
 
-**原因**：`/api/system/open-config-file` 要求 (1) 本机或
-`network_security.api_token`（缺少时远程 UI 显示
-`出于安全考虑，仅本机访问可使用 IDE 打开配置文件。`）；(2) 仅当前配置与
-`config.toml.default`；(3) 编辑器：请求 `editor`（设置页不发）→
+**原因**：`/api/system/open-config-file` 要求 (1) 在运行服务的这台电脑上，或带有
+`network_security.api_token`（没有时，远程页面显示
+`出于安全考虑，只有在运行服务的这台电脑上才能用编辑器打开。`）；(2) 只能打开当前配置与
+`config.toml.default`；(3) 编辑器按这个顺序选：请求里的 `editor`（设置页不发）→
 `AI_INTERVENTION_AGENT_OPEN_WITH` → `PATH` 上第一个
 `cursor` / `code` / `code-insiders` / `windsurf` / `zed` / `subl` / `mate` /
-`webstorm` / `pycharm` / `idea` → 系统 opener；否则
-`未在 PATH 中找到受支持的 IDE（Cursor / VS Code / Sublime 等）。`
+`webstorm` / `pycharm` / `idea` → 系统默认程序。都找不到时，页面显示
+`没有找到支持的编辑器（Cursor、VS Code、Sublime 等）。请安装其中一个，并把它的命令行工具加入 PATH。`
 
 **修复**：
 
@@ -129,27 +129,27 @@ export AI_INTERVENTION_AGENT_OPEN_WITH=cursor
 `display: standalone`。iOS：分享 → 添加到主屏幕。图标旧：删快捷方式再加；
 `curl -s http://127.0.0.1:8080/ | grep -A2 apple-touch-icon` 核对。
 
-## 8. 在手机上点 Bark 通知，打开的是 Bark App 而不是 PWA
+## 8. 点 Bark 推送，打开的是 Bark 而不是这个页面
 
-**症状**：收到推送，点开进 Bark，不进反馈页。
+**症状**：推送到了，点开后进入 Bark，没有进入本页面。
 
-**原因**：负载无 `url`（loopback 被剥），或 `bark_action = "none"`（默认；只有 `bark_action = "url"` 才 deep-link）。
+**原因**：推送里没有链接（回环地址会被去掉），或者 **点击推送后** 选的是 **什么都不做**（`bark_action = "none"`，默认值）。只有选 **打开链接**（`bark_action = "url"`）才会打开页面。
 
 **修复**：
 
-1. 设置 → 通知 → Bark。页面上会出现：
+1. 打开 设置 → 通知 → Bark 推送（iPhone）→ **更多选项** → **服务器与点击**。**手机能否打开本页面** 会显示下面几种提示之一：
 
-`当前 base_url：<url>（手机端 Bark 点击通知可正常跳转）`
+`手机点击推送后可以打开本页面（<url>）。`
 
-`当前 base_url 是回环地址（<url>），手机端点击…`
+`推送里的链接指向这台电脑（<url>）…`
 
-`未检测到可对外访问的 base_url…`
+`没有找到手机能访问的地址…`
 
-`推荐配置：复制下方 LAN 地址…`
+`把下面的局域网地址填到 web_ui.external_base_url…`
 
-`未探测到可用 LAN 网卡（可能是离线或被 VPN 隔离）…`
+`没有找到可用的局域网地址…`
 
-点 **复制 LAN 地址**，粘贴到 `web_ui.external_base_url`，保存后重试。
+点 **复制局域网地址**，粘贴到 `web_ui.external_base_url`，保存后重试。
 2. 可选：`curl http://127.0.0.1:<端口>/api/system/network-base-url-status`
   （`recommendation`：`ok` / `configure_external_base_url` / `bind_lan_interface`）。
 
@@ -161,7 +161,7 @@ export AI_INTERVENTION_AGENT_OPEN_WITH=cursor
 
 **原因 / 修复**：
 
-- `uv sync --all-groups` 对齐锁文件（CI 用 `--frozen`）。
+- `make install`（即 `uv sync --frozen --all-groups`）让环境对齐锁文件；CI 同样用 `--frozen`。
 - Node：CI 为 v24。运行 `fnm exec --using v24.14.0 -- npm run vscode:check`。
 - 时区：`TZ=UTC uv run pytest tests/test_i18n_relative_time_thresholds.py`。
 
@@ -185,8 +185,8 @@ export AI_INTERVENTION_AGENT_OPEN_WITH=cursor
 **原因**：[Cursor 已知问题][cursor-ext-host]；MCP 面板一直绿则多为其他扩展。
 `interactive_feedback` 忽略调用方传入的 `timeout` / `timeout_seconds`。
 
-**修复**：**Developer: Restart Extension Host**；升级 Cursor；DEBUG MCP 日志里异常的
-`处理通知事件失败` → [issue][bug]。仅在等待时复发：保持 Web UI / 面板前台，在
+**修复**：**Developer: Restart Extension Host**；升级 Cursor；MCP 日志里异常的
+`处理通知事件失败`（`ERROR` 行）→ [issue][bug]。仅在等待时复发：保持 Web UI / 面板前台，在
 `frontend_countdown` 内回复。`extensionHost crashed with code 9` → §14。
 
 [cursor-ext-host]: https://forum.cursor.com/t/how-to-recover-from-extension-host-terminated-unexpectedly-3-times/148772
@@ -303,7 +303,7 @@ ls -lt /Library/Logs/DiagnosticReports/JetsamEvent-*.ips | head
 
 **症状**：约 120 秒（Cursor IDE）或约 60 秒（CLI agent）；问题可能仍在页面。
 
-**原因**：客户端空闲超时。客户端接受时服务器每 20 秒发 progress（`Waiting for human feedback (N s)`）。
+**原因**：客户端空闲超时。客户端调用时带了 progress token 的话，服务器每 20 秒发 progress（`Waiting for human feedback (N s)`）。
 1.9.0 之前的版本不发 progress。CLI agent 固定 60 秒、不重置。后端下限与 `frontend_countdown`：
 [`configuration.zh-CN.md`](configuration.zh-CN.md#feedback反馈超时)。
 
@@ -316,7 +316,7 @@ ls -lt /Library/Logs/DiagnosticReports/JetsamEvent-*.ips | head
 `Web UI 没有响应（连续 3 次连接被拒绝），任务 <task_id> 仍在等待，正在重新启动（第 1/3 次）`。
 
 **原因**：等待时 Web UI 退出（多窗口共 `web_ui.port`、`kill`、崩溃）。最多重启 3 次；
-任务从 `data/tasks-<端口>.json` 恢复。失败见 `重新启动 Web UI 失败`（常见 §1）。
+任务从包目录下的 `data/tasks-<端口>.json` 恢复。失败见 `重新启动 Web UI 失败`（常见 §1）。
 
 **修复**：一般等待后刷新；否则 `lsof -nP -iTCP:8080 -sTCP:LISTEN`（你的 `web_ui.port`）。
 

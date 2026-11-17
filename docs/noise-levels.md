@@ -6,10 +6,11 @@ Broadcast levels for the four output channels: aria-live, toast, log, and status
 `tests/test_noise_levels.py` checks that anchors listed here still exist in source.
 
 > **Status.** This page is a convention for new code. It does not describe the code today.
-> The panel has no shared `notify(level, payload)` function, no rate caps, and no escalation
-> breaker. Today every toast uses `role="status"` and `aria-live="polite"`, a toast stays
-> 1.8 s by default (2.6 s for the error toast of `logError`), and the status bar shows no
-> colour state. Only the anchors in §5 are checked by tests.
+> The VS Code panel (`webview-ui.js`) has no shared `notify(level, payload)` function, no rate
+> caps, and no escalation breaker. Today every toast of the panel uses `role="status"` and
+> `aria-live="polite"`, a toast stays 1.8 s by default (2.6 s for the error toast of
+> `logError`), and the status bar shows no color state. The Web UI (`app.js`) has its own
+> toast code: 1.8 s by default, 6 s for an error. Only the anchors in §5 are checked by tests.
 
 ## 1. The 3-level × 4-channel matrix
 
@@ -36,8 +37,7 @@ losing unsaved data; config load failure that disables the feature.
 
 ### `important`
 
-Worth knowing without interrupting. Examples: connection restored
-(`aiia.toast.connection.restored`); save success (`aiia.toast.save.success`); first
+Worth knowing without interrupting. Examples: connection restored; save success; first
 fetch from cache; background task done while the result is already visible.
 
 - Rate cap: at most 1 important per second.
@@ -65,7 +65,7 @@ refreshes.
 All state changes start at quiet. Only an explicit `notify(level, payload)` escalates.
 
 Do not call `logError(...)` for every fetch failure (default is debug log). Do not
-`showToast` on every connection toggle (colour and icons carry quiet state). Screen
+`showToast` on every connection toggle (color and icons carry quiet state). Screen
 readers hear nothing unless the event is important or critical.
 
 ### Escalation circuit-breaker
@@ -96,7 +96,7 @@ on containers.
 ### toast
 
 Visual channel for sighted users. `TOAST_DEDUPE_WINDOW_MS` and `TOAST_MAX_VISIBLE` live
-in `webview-ui.js`. Toast and aria-live share `dedupeKey` after unified `notify`.
+in `webview-ui.js` (the VS Code panel only; the Web UI has no such constants). Toast and aria-live share `dedupeKey` after unified `notify`.
 
 ### Log (OutputChannel / console)
 
@@ -143,7 +143,7 @@ kinds to `role='status'`.
 - [ ] Use `role="status"` / `role="alert"`, not hand-written `aria-live` (quiet excepted).
 - [ ] Breaker rule documented for the event family.
 - [ ] Status-bar tooltip throttled per level.
-- [ ] New user-facing strings use `aiia.toast.*` / `aiia.dialog.*` where applicable.
+- [ ] New user-facing strings follow the [key naming convention](i18n.md#key-naming-convention).
 - [ ] New anchors added here and in `test_noise_levels.py` together.
 
 ## 8. Automated guard

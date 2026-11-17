@@ -1,7 +1,8 @@
 """源码级锁：VS Code 扩展激活与 webview 首屏路径的性能相关写法。
 
-覆盖 lazy ``getBuildId``（``existsSync(.git)`` 先于 ``execSync``）、构造器注入版本号、
-并行读 locale、精简 i18n 注册与缓存 inline locales JSON 等六点（见各 ``test_*``）。
+覆盖惰性的 ``getBuildId``（``existsSync(.git)`` 先于 ``execSync``）、构造器注入版本号、
+并行读 locale、只注册当前语言和 ``en`` 的 i18n 注册、缓存 inline locales JSON，
+以及状态栏轮询不重复刷新（见各 ``test_*``）。
 """
 
 from __future__ import annotations
@@ -51,52 +52,50 @@ def _extract_function_body_after(text: str, name_pattern: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# A. ``extension.ts::BUILD_ID`` 改 lazy + ``fs.existsSync(.git)`` 守卫
+# A. ``getBuildId`` 惰性计算，先用 ``fs.existsSync(.git)`` 守卫
 # ---------------------------------------------------------------------------
 
 
 def test_a_get_build_id_function_exists() -> None:
-    """``extension.ts`` 必须包含 ``function getBuildId()`` 而不是顶层 IIFE。
+    """``extension.ts`` 必须包含 ``function getBuildId()``，不能是顶层 IIFE。
 
-    pre-fix 是 ``const BUILD_ID = (() => {...})()``，IIFE 在模块加载时
-    立刻执行，包含 ``execSync('git rev-parse')`` 不可逃避。post-fix 是
-    一个 lazy 函数，被 ``activate`` 调用时才决定是否真的 fork+exec。
+    顶层 IIFE ``const BUILD_ID = (() => {...})()`` 在模块加载时就执行
+    ``execSync('git rev-parse')``。惰性函数在 ``activate`` 调用它时，才决定要不要
+    fork 子进程。
     """
     text = _read(EXTENSION_TS)
     assert re.search(r"function\s+getBuildId\s*\(\s*\)", text), (
-        "extension.ts 应当定义 ``function getBuildId()`` lazy 计算器；"
-        " pre-fix 的 IIFE ``const BUILD_ID = (() => {...})()`` 在模块加载即跑"
-        " ``execSync('git rev-parse')`` (~10 ms 生产 VSIX 浪费)。"
+        "extension.ts 应定义 ``function getBuildId()`` 惰性计算器；"
+        "顶层 IIFE ``const BUILD_ID = (() => {...})()`` 会在模块加载时就跑"
+        " ``execSync('git rev-parse')``，生产 VSIX 也要为此 fork 一次。"
     )
 
 
 def test_a_no_top_level_build_id_iife() -> None:
-    """``extension.ts`` 顶层不再有 ``const BUILD_ID = (() => {...})()`` IIFE。
+    """``extension.ts`` 顶层不得有 ``const BUILD_ID = (() => {...})()`` IIFE。
 
-    防止 refactor 不小心把 lazy 函数留下 + IIFE 也保留两份共存，那种状态
-    比 pre-fix 还糟（既保留了 IIFE 浪费，又增加 lazy 函数体的代码维护成本）。
+    惰性函数与 IIFE 并存时，IIFE 的开销照旧，还多出一份要维护的代码。
     """
     text = _read(EXTENSION_TS)
     assert not re.search(
         r"const\s+BUILD_ID\s*:\s*string\s*=\s*\(\s*\(\s*\)\s*=>\s*\{",
         text,
     ), (
-        "extension.ts 顶层不应再有 ``const BUILD_ID = (() => {...})()`` IIFE；"
-        "模块加载即跑 execSync，应避免。"
+        "extension.ts 顶层不应有 ``const BUILD_ID = (() => {...})()`` IIFE；"
+        "它在模块加载时就跑 execSync。"
     )
 
 
 def test_a_get_build_id_uses_fs_existsSync_for_git_dir() -> None:
     """``getBuildId`` 函数体必须先 ``fs.existsSync(.../.git)`` 才 ``execSync``。
 
-    production VSIX 无 ``.git`` 时 ``existsSync`` 约 ~5-20 µs 即
-    ``return 'dev'``，跳过 ~10 ms ``execSync``。
+    生产 VSIX 里没有 ``.git``：``existsSync`` 为假时直接返回 ``'dev'``，省掉一次 fork + exec。
     """
     text = _read(EXTENSION_TS)
     body = _extract_function_body_after(text, r"function\s+getBuildId\s*\(\s*\)")
     assert re.search(r"fs\.existsSync\s*\([^)]*\.git", body), (
-        "getBuildId 必须含 ``fs.existsSync(... '.git' ...)`` 守卫；"
-        "缺它则生产 VSIX 仍会付 ~10 ms execSync 代价。"
+        "getBuildId 必须有 ``fs.existsSync(... '.git' ...)`` 守卫；"
+        "没有它，生产 VSIX 也会 fork 一次 git。"
     )
 
 
@@ -109,19 +108,19 @@ def test_a_get_build_id_existsSync_precedes_execSync() -> None:
     assert exists_match, "getBuildId 缺 fs.existsSync 调用"
     assert exec_match, "getBuildId 缺 execSync 调用"
     assert exists_match.start() < exec_match.start(), (
-        "fs.existsSync 必须在 execSync 之前；顺序倒了等于没修。"
+        "fs.existsSync 必须在 execSync 之前，否则守卫不起作用。"
     )
 
 
 def test_a_get_build_id_caches_result() -> None:
-    """``getBuildId`` 多次调用应返回缓存值，不重复跑 existsSync / execSync。
+    """``getBuildId`` 多次调用返回缓存值，不重复跑 existsSync / execSync。
 
-    用一个模块级 ``_cachedBuildId`` 保存结果。第一次调用付代价，之后零成本。
+    模块级 ``_cachedBuildId`` 保存结果：第一次调用计算，之后直接返回。
     """
     text = _read(EXTENSION_TS)
     assert re.search(r"_cachedBuildId\s*:\s*string\s*\|\s*null\s*=\s*null", text), (
         "extension.ts 应声明 ``let _cachedBuildId: string | null = null`` 缓存槽位；"
-        " 缺它则 getBuildId 多次调用要重复 existsSync。"
+        "没有它，getBuildId 每次调用都要重跑 existsSync。"
     )
     body = _extract_function_body_after(text, r"function\s+getBuildId\s*\(\s*\)")
     assert re.search(r"_cachedBuildId\s*!==\s*null", body), (
@@ -134,8 +133,8 @@ def test_a_activate_uses_get_build_id_call() -> None:
     """``activate`` 中应调用 ``getBuildId()`` 而不是直接引用顶层 ``BUILD_ID`` 常量。"""
     text = _read(EXTENSION_TS)
     assert re.search(r"buildId:\s*getBuildId\s*\(\s*\)", text), (
-        "activate 函数应通过 ``getBuildId()`` 拿值；引用裸 ``BUILD_ID`` 常量等于"
-        " 没移除 IIFE。"
+        "activate 应通过 ``getBuildId()`` 取值；直接引用 ``BUILD_ID`` 常量，"
+        "就还需要顶层 IIFE。"
     )
 
 
@@ -155,7 +154,7 @@ def test_b_constructor_accepts_extension_version_param() -> None:
     sig = constructor_match.group(0)
     assert re.search(r"extensionVersion\s*:\s*string", sig), (
         "WebviewProvider 构造器应声明 ``extensionVersion: string`` 参数；"
-        " 缺它则 host 端无法把版本号一次性灌进来。"
+        "没有它，宿主端没法把版本号传给 WebviewProvider。"
     )
 
 
@@ -164,7 +163,7 @@ def test_b_extension_version_field_declared() -> None:
     text = _read(WEBVIEW_TS)
     assert re.search(r"private\s+_extensionVersion\s*:\s*string", text), (
         "WebviewProvider 应声明 ``private _extensionVersion: string`` 实例字段；"
-        " 缺它则 _getHtmlContent 没办法用预先填好的版本。"
+        "没有它，_getHtmlContent 用不上构造器传入的版本号。"
     )
 
 
@@ -184,8 +183,8 @@ def test_f_get_html_content_does_not_call_get_extension() -> None:
         text, r"_getHtmlContent\s*\(\s*webview:\s*vscode\.Webview\s*\)\s*:\s*string"
     )
     assert not re.search(r"vscode\.extensions\.getExtension\s*\(", body), (
-        "_getHtmlContent 函数体不应再调 ``vscode.extensions.getExtension(...)``；"
-        " 用 ``this._extensionVersion``（构造器期一次性传入）替代。"
+        "_getHtmlContent 函数体不应调用 ``vscode.extensions.getExtension(...)``；"
+        "版本号用 ``this._extensionVersion``（构造器传入）。"
     )
 
 
@@ -196,8 +195,8 @@ def test_f_get_html_content_uses_cached_extension_version() -> None:
         text, r"_getHtmlContent\s*\(\s*webview:\s*vscode\.Webview\s*\)\s*:\s*string"
     )
     assert re.search(r"this\._extensionVersion", body), (
-        "_getHtmlContent 应使用 ``this._extensionVersion``；"
-        " 走老 vscode.extensions.getExtension 路径浪费时间。"
+        "_getHtmlContent 应使用 ``this._extensionVersion`` 取版本号，"
+        "不要每次渲染都向 VS Code 查扩展信息。"
     )
 
 
@@ -206,8 +205,6 @@ def test_f_extension_ts_passes_version_to_provider() -> None:
     text = _read(EXTENSION_TS)
     new_match = re.search(r"new\s+WebviewProvider\s*\(", text)
     assert new_match, "extension.ts 找不到 ``new WebviewProvider(`` 调用"
-    args_block = _extract_block_by_brace.__doc__  # placeholder to silence linters
-    del args_block
     paren_start = new_match.end() - 1
     depth = 0
     end_idx = -1
@@ -224,12 +221,12 @@ def test_f_extension_ts_passes_version_to_provider() -> None:
     args_text = text[paren_start + 1 : end_idx]
     assert re.search(r"\bEXT_VERSION\b", args_text), (
         "extension.ts ``new WebviewProvider(...)`` 调用必须把 EXT_VERSION 传进去；"
-        " 缺它则 webview 不知道版本号，settings 页面 footer 会显示 0.0.0。"
+        "没有它，webview 不知道版本号，settings 页面 footer 会显示 0.0.0。"
     )
 
 
 # ---------------------------------------------------------------------------
-# C. ``extension.ts::activate`` 改 async，locale 加载并行
+# C. ``activate`` 是 async，locale 并行加载
 # ---------------------------------------------------------------------------
 
 
@@ -245,11 +242,10 @@ def test_c_activate_is_async() -> None:
 
 
 def test_c_locale_loading_uses_promises_read_file_and_parallel() -> None:
-    """``activate`` 内 locale 加载用 ``fs.promises.readFile + Promise.all`` 并行。
+    """``activate`` 内 locale 加载用 ``fs.promises.readFile`` + ``Promise.all`` 并行。
 
-    pre-fix 串行 ``for (const loc of [...]) fs.readFileSync(...)``；
-    post-fix 必须用 promise collector + ``Promise.all``，才能把两次 I/O 排到同一
-    event loop tick，不再线性等。
+    串行的 ``for`` 加 ``fs.readFileSync`` 让几次读文件排队；promise 收集器加
+    ``Promise.all`` 让它们同时进行。
     """
     text = _read(EXTENSION_TS)
     body_start = re.search(
@@ -264,51 +260,47 @@ def test_c_locale_loading_uses_promises_read_file_and_parallel() -> None:
         in activate_body
     )
     assert "await Promise.all(localeReads)" in activate_body, (
-        "activate 应当用 promise collector + ``Promise.all`` 并行加载 locale；"
-        " pre-fix 串行 fs.readFileSync 慢一倍。"
+        "activate 应用 promise 收集器加 ``Promise.all`` 并行加载 locale；"
+        "串行的 ``fs.readFileSync`` 会让读文件排队。"
     )
-    # fs.promises.readFile 的实际调用在 loadHostLocale 帮手函数里
-    # （旧断言靠 activate 体内注释里的字样碰巧通过，注释清理后改锁真实位置）
+    # ``fs.promises.readFile`` 的调用在 ``loadHostLocale`` 里
     loader = re.search(r"function\s+loadHostLocale\s*\([^)]*\)[^{]*\{", text)
     assert loader, "loadHostLocale 帮手函数必须存在"
     loader_body = _extract_block_by_brace(text, loader.end() - 1)
     assert "fs.promises.readFile" in loader_body, (
         "loadHostLocale 应使用 ``fs.promises.readFile``；"
-        " 留着 fs.readFileSync 等于没改。"
+        "``fs.readFileSync`` 会阻塞激活。"
     )
 
 
 def test_c_activate_no_top_level_fs_readFileSync_for_locales() -> None:
-    """``activate`` 函数体不应再含 ``fs.readFileSync(localesDir`` 调用。"""
+    """``activate`` 函数体不得用 ``fs.readFileSync`` 读 locale。"""
     text = _read(EXTENSION_TS)
     body_start = re.search(r"async\s+function\s+activate\s*\([^)]*\)[^{]*\{", text)
     assert body_start, "activate 必须是 async function"
     body = _extract_block_by_brace(text, body_start.end() - 1)
-    # 允许其它地方仍用 fs.readFileSync（比如 build SHA 没替换的 dev 路径），但
-    # 「locale 加载循环」场景里不应再出现。具体特征：和 ``localesDir`` / ``loc + '.json'``
-    # 相邻。
+    # 其它地方可以用 fs.readFileSync；这里只查读 locale 的两种写法
+    # （和 ``localesDir`` 或 ``loc + '.json'`` 相邻）。
     locale_sync_patterns = [
         r"fs\.readFileSync\s*\([^)]*localesDir",
         r"fs\.readFileSync\s*\([^)]*loc\s*\+\s*['\"]\.json['\"]",
     ]
     for pat in locale_sync_patterns:
         assert not re.search(pat, body), (
-            f"activate 不应再用 ``fs.readFileSync`` 同步加载 locale（pattern: {pat}）；"
-            "应使用 ``fs.promises.readFile + Promise.all``。"
+            f"activate 不应用 ``fs.readFileSync`` 同步加载 locale（pattern: {pat}）；"
+            "请用 ``fs.promises.readFile`` 加 ``Promise.all``。"
         )
 
 
 # ---------------------------------------------------------------------------
-# D. ``webview-ui.js::ensureI18nReady`` 只 eager-register active + 'en'
+# D. ``webview-ui.js::ensureI18nReady`` 只注册当前语言和 'en'
 # ---------------------------------------------------------------------------
 
 
 def test_d_ensure_i18n_ready_only_eager_registers_active_plus_en() -> None:
-    """``ensureI18nReady`` IIFE 不应再 ``Object.keys(allLocales)`` 全量循环 register。
+    """``ensureI18nReady`` IIFE 只注册当前语言和 ``en``，不用 ``Object.keys(allLocales)`` 全量循环。
 
-    pre-fix 启动时迭代所有 locale 调 ``i18n.registerLocale`` ~50-100 µs；
-    post-fix 只 register active + 'en' 两条。源码上的特征：不再有
-    ``for (var ai = 0; ai < keys.length; ai++)`` 这种循环。
+    全量循环会在启动时对每种 locale 调一次 ``i18n.registerLocale``。
     """
     text = _read(WEBVIEW_UI_JS)
     iife_match = re.search(
@@ -318,8 +310,8 @@ def test_d_ensure_i18n_ready_only_eager_registers_active_plus_en() -> None:
     assert iife_match, "webview-ui.js 找不到 ensureI18nReady IIFE"
     iife_body = _extract_block_by_brace(text, iife_match.end() - 1)
     assert "Object.keys(allLocales)" not in iife_body, (
-        "ensureI18nReady IIFE 不应再 ``Object.keys(allLocales)`` 全量循环 register；"
-        "只 eager-register active 与 'en'。"
+        "ensureI18nReady IIFE 不应用 ``Object.keys(allLocales)`` 全量注册；"
+        "只注册当前语言与 'en'。"
     )
 
 
@@ -332,7 +324,7 @@ def test_d_ensure_i18n_ready_registers_active_and_en_fallback() -> None:
     )
     assert iife_match
     iife_body = _extract_block_by_brace(text, iife_match.end() - 1)
-    # 看看 IIFE 里是否提到 activeLang + 'en' 双轨
+    # IIFE 要同时处理当前语言（activeLang）和 en 兜底
     assert "activeLang" in iife_body, (
         "IIFE 应使用 ``activeLang`` 变量名表达 active 语言（语义清晰）"
     )
@@ -366,8 +358,8 @@ def test_d_apply_server_language_calls_ensure_locale_registered() -> None:
     )
     assert setlang_match, "applyServerLanguage 应当含 ``i18n.setLang(...)``"
     assert ensure_match.start() < setlang_match.start(), (
-        "ensureLocaleRegistered 必须在 i18n.setLang 之前；顺序倒了等于"
-        " setLang 之后才补 register，``t()`` 在切语言瞬间仍 fallback 英文，race 复活"
+        "ensureLocaleRegistered 必须在 i18n.setLang 之前；"
+        "setLang 之后才补注册的话，切语言的瞬间 ``t()`` 仍回落到英文（竞态）。"
     )
 
 
@@ -416,37 +408,27 @@ def test_e_get_html_content_uses_cached_inline_all_locales() -> None:
 
 
 def test_e_inline_all_locales_signature_uses_locale_names_and_key_counts() -> None:
-    """缓存键必须把 locale 名 + 各 locale 字典 key 数都吃进去。
+    """缓存键必须同时含 locale 名和各 locale 字典的 key 数。
 
-    防御 refactor：若键退化到只用 locale 名（如 ``'en|zh-CN'``），那
-    ``_cachedLocales`` 内容被换掉时（极少但理论可能，比如 hot-reload 注入
-    新的 entries）缓存不会失效，HTML 会拿着过期 JSON。
+    键只含 locale 名（如 ``'en|zh-CN'``）时，``_cachedLocales`` 的内容换了
+    （例如热重载注入了新条目），缓存不会失效，HTML 会带着过期的 JSON。
     """
     text = _read(WEBVIEW_TS)
     body = _extract_function_body_after(
         text, r"_getHtmlContent\s*\(\s*webview:\s*vscode\.Webview\s*\)\s*:\s*string"
     )
-    # 构建签名时 join locale 名与 ``Object.keys(...).length``
-    assert re.search(r"Object\.keys\s*\(\s*allLocales\[", body) or re.search(
-        r"Object\.keys\s*\(\s*allLocales\s*\[", body
-    ), "签名构造必须读 ``Object.keys(allLocales[...]).length`` 反映各 locale entry 大小"
+    # 签名里每一项是 ``${name}:${Object.keys(allLocales[name] ...).length}``
+    assert re.search(
+        r"\$\{name\}\s*:\s*\$\{\s*Object\.keys\s*\(\s*allLocales\s*\[\s*name\s*\]",
+        body,
+    ), (
+        "签名每一项必须是 ``name:Object.keys(allLocales[name]).length``：locale 名加 entry 数"
+    )
 
 
 # ---------------------------------------------------------------------------
-# 累积 invariants：跨改动的语义合约
+# 跨文件的约定
 # ---------------------------------------------------------------------------
-
-
-def test_cumulative_no_extensions_get_extension_anywhere_in_get_html_content() -> None:
-    """B+F 联合：``_getHtmlContent`` 完全不依赖 ``vscode.extensions.getExtension(...)``。"""
-    text = _read(WEBVIEW_TS)
-    body = _extract_function_body_after(
-        text, r"_getHtmlContent\s*\(\s*webview:\s*vscode\.Webview\s*\)\s*:\s*string"
-    )
-    assert not re.search(r"vscode\.extensions\.getExtension\s*\(", body), (
-        "_getHtmlContent 函数体不得再含 ``vscode.extensions.getExtension(...)``；"
-        "版本号应由构造器注入。"
-    )
 
 
 def test_cumulative_ext_version_pipeline_intact() -> None:
@@ -471,11 +453,11 @@ def test_cumulative_ext_version_pipeline_intact() -> None:
 
 
 def test_status_bar_poll_changed_path_does_not_apply_twice() -> None:
-    """状态变化轮询路径不应重复写 status bar。
+    """状态变化的轮询路径不应重复写 status bar。
 
-    pre-fix：``changed`` 分支里调用一次 ``applyStatusBarPresentation``，
-    随后 ``if (statusBarShown)`` 又调用一次；同一次 ``/api/tasks`` 成功响应会
-    重复写 text / tooltip / accessibilityInformation。
+    ``changed`` 分支已经调用一次 ``applyStatusBarPresentation``；
+    ``statusBarShown`` 的保底刷新只在没有变化时执行。否则同一次 ``/api/tasks``
+    成功响应会重复写 text / tooltip / accessibilityInformation。
     """
     text = _read(EXTENSION_TS)
     body = _extract_function_body_after(
@@ -483,7 +465,7 @@ def test_status_bar_poll_changed_path_does_not_apply_twice() -> None:
     )
     assert re.search(
         r"if\s*\(\s*changed\s*\)[\s\S]*?applyStatusBarPresentation", body
-    ), "changed 分支仍应立即刷新 status bar"
+    ), "changed 分支应立即刷新 status bar"
     assert "if (!changed && statusBarShown)" in body, (
         "非变化路径才需要用 statusBarShown 做保底刷新；"
         " changed=true 时不能重复调用 applyStatusBarPresentation"

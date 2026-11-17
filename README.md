@@ -49,9 +49,9 @@
 
 ---
 
-AI Intervention Agent is an MCP server with a Web UI. While an agent runs, it can call `interactive_feedback` to pause, show you what it plans next, and wait for your reply, screenshots, or option picks before it continues. You stay in the same chat session instead of the agent finishing or guessing on its own.
+AI Intervention Agent is an MCP server with a Web UI. When your AI agent needs a decision, it calls `interactive_feedback`. The question shows up in a web page or in the VS Code sidebar, and the agent waits for your reply, screenshots, or option picks. You stay in control, and the agent does not guess or finish on its own.
 
-That addresses agents that skip confirmation, pick the wrong branch when requirements are unclear, or stop talking after a failed tool call. Works with `Cursor`, `VS Code`, `Claude Code`, `Augment`, `Windsurf`, `Trae`, and other MCP clients.
+It helps when an agent skips confirmation, picks the wrong branch because a requirement is unclear, or goes quiet after a failed tool call. Works with `Cursor`, `VS Code`, `Claude Code`, `Augment`, `Windsurf`, `Trae`, and other MCP clients.
 
 ## Quick start
 
@@ -153,40 +153,70 @@ Please configure my IDE / AI tool to use the `ai-intervention-agent` MCP server:
 </details>
 
 > [!NOTE]
-> `interactive_feedback` is a long-running tool, and some clients enforce a hard request timeout. To keep sessions alive, the Web UI ships a countdown with auto re-submit (`feedback.frontend_countdown`, default `240` seconds, range `0` or `[10, 3600]`). The default stays under the common 300-second hard timeout.
+> `interactive_feedback` is a long-running tool, and some clients enforce a hard request timeout. To keep sessions alive, the Web UI has a countdown with an auto-reply (`feedback.frontend_countdown`, default `240` seconds, range `0` or `[10, 3600]`). The default stays under the common 300-second hard timeout.
 
 ## Screenshots
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/desktop_dark_content.png">
-    <img alt="Desktop - feedback page" src=".github/assets/desktop_light_content.png" width="600" height="795" />
+    <img alt="Desktop - question page" src=".github/assets/desktop_light_content.png" width="600" height="795" />
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mobile_dark_content.png">
-    <img alt="Mobile - feedback page" src=".github/assets/mobile_light_content.png" width="180" height="694" />
+    <img alt="Mobile - question page" src=".github/assets/mobile_light_content.png" width="180" height="694" />
   </picture>
 </p>
 
-<p align="center"><sub>Feedback page · multi-task tabs · Markdown and code in the message</sub></p>
+<p align="center"><sub>Question page · one tab per question · Markdown and code in the message</sub></p>
+
+<details>
+<summary>More screenshots (empty state and settings page)</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/desktop_dark_no_content.png">
+    <img alt="Desktop - empty state" src=".github/assets/desktop_light_no_content.png" width="600" height="422" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mobile_dark_no_content.png">
+    <img alt="Mobile - empty state" src=".github/assets/mobile_light_no_content.png" width="180" height="390" />
+  </picture>
+</p>
+
+<p align="center"><sub>Empty state · waiting for the next question from the AI</sub></p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/desktop_dark_settings.png">
+    <img alt="Desktop - settings page" src=".github/assets/desktop_light_settings.png" width="600" height="422" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mobile_dark_settings.png">
+    <img alt="Mobile - settings page" src=".github/assets/mobile_light_settings.png" width="180" height="390" />
+  </picture>
+</p>
+
+<p align="center"><sub>Settings page · notifications, sound and more</sub></p>
+
+</details>
 
 ## Key features
 
 - Real-time intervention: the agent pauses and waits for your input through `interactive_feedback`.
-- Web UI with Markdown, code highlighting, and math rendering.
-- Multi-task tabs. Each task has its own countdown and draft autosave. At zero, the countdown submits your typed text and attached images, plus the options you checked when they differ from the agent's recommendation. A recommendation you left alone is never sent as your answer.
-- Typing-hold: while you type, the countdown extends itself a minute at a time instead of sending your answer, up to 30 times per question and apart from the 3 manual extensions; after that it sends what you have typed (web page and VS Code extension alike).
-- Skill and command picker: type `/` in the feedback box to insert an installed Agent Skill or custom command (Cursor, Claude Code, and Codex layouts; auto-detected, or set with `[feedback] skill_dirs`).
-- Local images in prompts: write `![alt](path/to/image.png)` and the Web UI and the VS Code panel show the file. Only images inside your workspace folders and the temp directory are read (adjust with `[feedback] local_image_dirs`). Click an image to enlarge it.
-- Agent-loop context: per-task `header_label` tab names, `feedback_placeholder` hints, and the loop fields `loop_id`, `loop_phase`, and `success_criteria`.
-- Prompt switching: after each unanswered timeout, the sentence the agent reads can escalate or rotate (`[feedback] resubmit_followups`), and the suffix after your answers can follow the task's `loop_phase` or `header_label` (`[feedback] prompt_suffix_presets`). Edit both on the settings page or in the VS Code panel.
-- Notifications through the web page, sound, the system, and Bark (iOS push, with Bark's level, sound, group, and other push options), with custom sound upload.
-- SSH and LAN use: works through port forwarding. It listens on this computer only by default. When `bind_interface` is not a loopback address (`0.0.0.0` or a LAN address), mDNS publishes a `<host>.local` URL where supported.
-- Languages: the Web UI and the VS Code extension ship in `en`, `zh-CN`, and `zh-TW`.
-- PWA, offline-aware, and WCAG 2.1 AA: you can install it from the browser. Tests lock contrast, focus, and reduced-motion behavior.
-- Stable install: Flask 3.x with conservative dependency pins. The [Starlette 1.0 breaking change](https://github.com/Minidoracat/mcp-feedback-enhanced/issues/213) that broke several MCP feedback servers in early 2026 does not affect it.
+- Markdown, code highlighting, and math in every question.
+- One tab for each question. Each tab has its own countdown and saves your draft. When the countdown ends, it sends your typed text and attached images, plus the options you checked when they differ from the agent's recommendation. A recommendation you left alone is never sent as your answer.
+- Typing-hold: while you type, the countdown adds a minute at a time instead of sending your answer. This happens up to 30 times per question, apart from the 3 manual extensions. After that it sends what you typed. The web page and the VS Code extension behave the same.
+- Skill and command picker: type `/` in the reply box to insert an installed Agent Skill or custom command (Cursor, Claude Code, and Codex folder layouts, found automatically or set with `[feedback] skill_dirs`).
+- Local images in questions: when the AI writes `![alt](path/to/image.png)` in its question, the web page and the VS Code panel show the file. They read only images inside your workspace folders and the temp directory (change this with `[feedback] local_image_dirs`). Click an image to enlarge it.
+- Tab names and loop context from the AI: `header_label` names the tab, `feedback_placeholder` sets the hint, and `loop_id`, `loop_phase`, and `success_criteria` describe the loop.
+- Different wording for each auto-reply: from the 2nd auto-reply on, the AI can read a different sentence each time (`[feedback] resubmit_followups`), and the text added to every reply can follow the task's `loop_phase` or `header_label` (`[feedback] prompt_suffix_presets`). Edit both under **Replies** on the settings page or in the VS Code panel.
+- Notifications on the web page, by sound, through the system, and as Bark pushes to your iPhone (with Bark's level, sound, group, and other push options). You can upload your own sound.
+- SSH and LAN use: works through port forwarding. It listens on this computer only by default. When `network_security.bind_interface` is not a loopback address (`0.0.0.0` or a LAN address), mDNS publishes a `<host>.local` URL where supported.
+- Three languages: the web page and the VS Code extension come in `en`, `zh-CN`, and `zh-TW`.
+- Installable and accessible: install the page as an app (PWA) from the browser. Text colors meet WCAG 2.1 AA contrast in both themes.
 
-The tool parameters (`header_label`, `loop_id`, and others) are in [`docs/mcp_tools.md`](docs/mcp_tools.md). Diagrams are in [`docs/architecture.md`](docs/architecture.md).
+The core features and the path of one question are in [`docs/product.md`](docs/product.md). The tool parameters (`header_label`, `loop_id`, and others) are in [`docs/mcp_tools.md`](docs/mcp_tools.md). Diagrams are in [`docs/architecture.md`](docs/architecture.md).
 
 ## Architecture overview
 
@@ -210,7 +240,7 @@ Component diagrams, sequence flows, MCP parameter tables, and deployment notes a
 
 Install from [Open VSX](https://open-vsx.org/extension/xiadengma/ai-intervention-agent), or use the VSIX from [GitHub Releases](https://github.com/xiadengma/ai-intervention-agent/releases/latest) (required for Microsoft VS Code: Command Palette → **Extensions: Install from VSIX...**).
 
-Set `ai-intervention-agent.serverUrl` to your Web UI URL (default `http://localhost:8080`; port from `web_ui.port` in [`config.toml.default`](config.toml.default)). Settings and macOS notification behavior are documented in [`packages/vscode/README.md`](packages/vscode/README.md).
+Set `ai-intervention-agent.serverUrl` to your Web UI URL (default `http://localhost:8080`; port from `web_ui.port` in [`config.toml.default`](config.toml.default)). Settings and macOS banner behavior are in [`packages/vscode/README.md`](packages/vscode/README.md).
 
 ## Configuration
 
@@ -222,12 +252,12 @@ On first run, `config.toml` is created from [`config.toml.default`](config.toml.
 | macOS   | `~/Library/Application Support/ai-intervention-agent/` |
 | Windows | `%APPDATA%/ai-intervention-agent/`                     |
 
-Full keys and defaults: [`docs/configuration.md`](docs/configuration.md). Common `web_ui` overrides via environment variables (listen address: `network_security.bind_interface` or `AI_INTERVENTION_AGENT_WEB_UI_HOST`):
+Full keys and defaults: [`docs/configuration.md`](docs/configuration.md). Common overrides via environment variables. The host replaces `network_security.bind_interface`. The port and the push language replace `web_ui.port` and `web_ui.language`:
 
 ```bash
 export AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0      # listen address, default 127.0.0.1 (this computer only); 0.0.0.0 = all interfaces
 export AI_INTERVENTION_AGENT_WEB_UI_PORT=8181         # default 8080, range [1, 65535]
-export AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE=en       # auto / en / zh-CN / zh-TW
+export AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE=en       # language of the push titles: auto / en / zh-CN / zh-TW
 uvx ai-intervention-agent
 ```
 
@@ -236,6 +266,7 @@ CLI: `--version`, `--help`, `--print-config` (merged config as redacted JSON). i
 ## Documentation
 
 - Docs index: [`docs/README.md`](docs/README.md) · [`docs/README.zh-CN.md`](docs/README.zh-CN.md)
+- Product overview: [`docs/product.md`](docs/product.md)
 - Configuration: [`docs/configuration.md`](docs/configuration.md)
 - MCP tools: [`docs/mcp_tools.md`](docs/mcp_tools.md)
 - Architecture: [`docs/architecture.md`](docs/architecture.md)
@@ -261,7 +292,7 @@ CLI: `--version`, `--help`, `--print-config` (merged config as redacted JSON). i
 | [interactive-feedback-mcp](https://github.com/poliva/interactive-feedback-mcp) (poliva) | ~310 | The direct ancestor fork (see Acknowledgements). A minimal Python MCP with one feedback dialog. |
 | [interactive-feedback-mcp](https://github.com/Pursue-LLL/interactive-feedback-mcp) (Pursue-LLL) | ~30 | A smaller independent fork with minimal dependencies. |
 
-Where AIIA sits on the spectrum: AIIA goes deep on operations. The Web UI and the VS Code extension share one backend. A `/api/system/metrics` Prometheus endpoint and a [reference Grafana dashboard](docs/observability/README.md) cover observability. The Web UI ships in three languages and the docs in two. The project follows an invariant test discipline (21,000+ tests and 3,600+ subtests), and releases run through a 4-job pipeline. For the smallest drop-in, use poliva's fork. For a desktop app, use mcp-feedback-enhanced. For voice input or a multi-tab UI, look at Relay or the Node.js port.
+Where AIIA sits on the spectrum: AIIA goes deep on operations. The Web UI and the VS Code extension share one backend. A `/api/system/metrics` Prometheus endpoint and a [reference Grafana dashboard](docs/observability/README.md) cover observability. The Web UI ships in three languages and the docs in two. The project follows an invariant test discipline (21,500+ tests and 3,600+ subtests), and releases run through a 4-job pipeline. For the smallest drop-in, use poliva's fork. For a desktop app, use mcp-feedback-enhanced. For voice input or a multi-tab UI, look at Relay or the Node.js port.
 
 Feature gaps (contributions welcome): speech-to-text input, an always-on-top native window, Cursor usage monitoring, and a multi-tab session merging UI.
 

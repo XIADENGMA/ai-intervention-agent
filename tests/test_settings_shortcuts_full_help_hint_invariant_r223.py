@@ -3,7 +3,7 @@
 提示引导用户按 ``Ctrl+/``（macOS 为 ``Cmd+/``）打开完整快捷键说明（cheatsheet）。
 
 锁住：i18n 中英 key 存在且非空；``web_ui.html`` 用 ``data-i18n`` 引用；文案含快捷键
-绑定；英文提 cheatsheet 而非 console，并说明在输入框内也可用。
+绑定；英文说 “all shortcuts” 而非 console，并说明 ``?`` 只在输入框外可用。
 """
 
 from __future__ import annotations
@@ -134,16 +134,18 @@ class TestOutputLocationMentioned(unittest.TestCase):
         en = _load_locale("en.json")
         value = _nested_get(en, I18N_KEY)
         assert isinstance(value, str)
-        self.assertIn("cheatsheet", value.lower())
+        self.assertIn("all shortcuts", value.lower())
         self.assertNotIn("console", value.lower())
-        self.assertIn("text field", value.lower())
+        self.assertIn("text box", value.lower())
 
     def test_zh_hint_names_the_cheatsheet_not_the_console(self) -> None:
         for name in ("zh-CN.json", "zh-TW.json"):
             with self.subTest(locale=name):
                 value = _nested_get(_load_locale(name), I18N_KEY)
                 assert isinstance(value, str)
-                self.assertIn("速查", value)
+                self.assertIn(
+                    "全部快捷鍵" if name == "zh-TW.json" else "全部快捷键", value
+                )
                 self.assertNotIn("控制台", value)
                 self.assertIn("輸入框" if name == "zh-TW.json" else "输入框", value)
 

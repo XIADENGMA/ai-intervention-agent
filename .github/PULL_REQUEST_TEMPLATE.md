@@ -16,15 +16,15 @@ Fixes #
 
 - [ ] 🐛 Bug fix (non-breaking)
 - [ ] ✨ New feature (non-breaking)
-- [ ] 💥 Breaking change (API / behaviour / file layout)
+- [ ] 💥 Breaking change (API / behavior / file layout)
 - [ ] 📖 Docs only
 - [ ] 🔧 Chore / CI (build, toolchain, pipeline)
-- [ ] ♻️ Refactor (behaviour preserved)
+- [ ] ♻️ Refactor (behavior preserved)
 
 ## Local verification
 
 <!--
-  Check what you ran. Commands: docs/workflow.md and CONTRIBUTING.md.
+  Check what you ran. Commands: docs/workflow.md and .github/CONTRIBUTING.md.
 -->
 
 - [ ] `make ci` or `uv run python scripts/ci_gate.py`

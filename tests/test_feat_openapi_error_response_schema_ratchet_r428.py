@@ -18,7 +18,7 @@ from tests.test_feat_openapi_error_response_schema_parity_r422 import (
 )
 
 
-class TestR428CoverageUpliftToTwentyPlus(unittest.TestCase):
+class TestCoverageUpliftToTwentyPlus(unittest.TestCase):
     """实测 OpenAPI error-response schema coverage ≥ 0.20。"""
 
     def test_actual_coverage_above_20_percent(self) -> None:
@@ -36,7 +36,7 @@ class TestR428CoverageUpliftToTwentyPlus(unittest.TestCase):
         )
 
 
-class TestR428RatchetThresholdUplift(unittest.TestCase):
+class TestRatchetThresholdUplift(unittest.TestCase):
     """``MIN_ERROR_RESPONSE_SCHEMA_COVERAGE`` ≥ 0.15。"""
 
     def test_ratchet_threshold_at_least_15_percent(self) -> None:

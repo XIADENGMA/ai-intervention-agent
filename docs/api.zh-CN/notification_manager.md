@@ -95,16 +95,18 @@ Test-only：重置 ``notification_manager`` 单例状态。
 
 要独立对象用 ``_create_test_instance()``；要沿用同一单例引用但归零状态用本方法。
 ``tests/conftest.py`` 的 ``_isolate_config_and_notification_singletons`` 会在每条
-用例前后自动调用 ``reset_for_testing()``。
+用例开始前自动调用 ``reset_for_testing()``；用例结束时它另外调用 ``shutdown`` 和
+``restart``，不调用本方法。
 
 会重置：``_stats``（含 providers 子表）、``_callbacks``、``_delayed_timers``、
 ``_provider_latency_histograms``、``_finalized_event_ids``、``_event_queue``、
 ``_inflight_persisted_ids``、``_inflight_seen_at_startup``；pending 定时器会 cancel。
 
 不重置（保留 singleton integrity / lifecycle）：``config``（仍由 ConfigManager 控制）、
-``_initialized``（避免再次触发 ``__init__`` 读配置文件）、``_executor``、
-``_worker_thread``、``_stop_event``（由 shutdown 与 restart 管理 lifecycle），以及
-``_stats_lock`` 等 lock 对象本身（只覆盖锁内 state，不替换 lock 实例）。
+``_initialized``（避免再次触发 ``__init__`` 读配置文件）、``_executor``（由 shutdown 与
+restart 管理 lifecycle）、``_worker_thread`` 和 ``_stop_event``（没有代码使用它们，
+只在 ``__init__`` 里赋初值），以及 ``_stats_lock`` 等 lock 对象本身（只覆盖锁内 state，
+不替换 lock 实例）。
 
 请勿把本方法改成「全部清空」：替换并发中仍被持有的 lock 或 executor 会引入新的 flake。
 

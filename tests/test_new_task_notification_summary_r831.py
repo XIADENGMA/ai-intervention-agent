@@ -271,6 +271,13 @@ class TestThePageInFrontAndTheInsecurePageAreAsTheyWere:
         out = _notify({"count": 1, "taskIds": ["task-a"]}, secure=False)
         assert out["inPage"] == [{"title": "AI Intervention Agent", "message": NAMED_A}]
 
+    def test_the_toast_joins_its_two_sentences_without_a_dash(self) -> None:
+        out = _notify({"count": 1, "taskIds": ["task-a"]}, secure=False)
+        [call] = out["statusCalls"]
+        assert call["message"] == (
+            f"AI Intervention Agent: {NAMED_A}. <<status.notifFallbackInsecure|{{}}>>"
+        )
+
     def test_the_settings_test_notification_keeps_its_own_text(self) -> None:
         out = _run(
             "await manager.sendNotification('Settings Test', 'Everything works'); report();",

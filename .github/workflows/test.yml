@@ -82,11 +82,11 @@ jobs:
         if: matrix.python-version == '3.11'
         run: uv run python scripts/dependency_audit.py --gate pr
 
-      - name: Python CI Gate（ruff/ty/pytest/coverage/minify）
+      - name: Python CI Gate（ruff/ty/i18n/API 文档/pytest/coverage/minify 等）
         if: matrix.python-version == '3.11'
         run: uv run python scripts/ci_gate.py --ci --with-coverage --skip-version-check
 
-      - name: Python CI Gate（ruff/ty/pytest/minify）
+      - name: Python CI Gate（ruff/ty/i18n/API 文档/pytest/minify 等）
         if: matrix.python-version != '3.11'
         run: uv run python scripts/ci_gate.py --ci --skip-version-check
 

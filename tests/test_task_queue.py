@@ -723,10 +723,10 @@ class TestTaskQueueBoundary(unittest.TestCase):
 
 
 class TestCleanupThreadException(unittest.TestCase):
-    """lines 705-707: 后台清理线程的异常和正常清理分支"""
+    """后台清理线程的异常和正常清理分支"""
 
     def test_cleanup_loop_exception_path(self):
-        """706-707: _cleanup_loop 中 cleanup_completed_tasks 抛异常被捕获"""
+        """_cleanup_loop 中 cleanup_completed_tasks 抛异常被捕获"""
         from unittest.mock import patch as _patch
 
         from ai_intervention_agent.task_queue import TaskQueue
@@ -757,7 +757,7 @@ class TestCleanupThreadException(unittest.TestCase):
         self.assertGreaterEqual(call_count, 1)
 
     def test_cleanup_loop_cleaned_positive(self):
-        """line 705: cleaned > 0 时记录日志"""
+        """cleaned > 0 时记录日志"""
         from unittest.mock import patch as _patch
 
         from ai_intervention_agent.task_queue import TaskQueue
@@ -784,7 +784,7 @@ class TestTaskQueuePartialBranches(unittest.TestCase):
         return TaskQueue(max_tasks=max_tasks)
 
     def test_set_active_no_previous_active(self):
-        """365->371 / 377->379: 无旧活跃任务时直接激活新任务"""
+        """无旧活跃任务时直接激活新任务"""
         tq = self._make_tq()
         tq.add_task("t1", "prompt1")
         tq.add_task("t2", "prompt2")
@@ -795,7 +795,7 @@ class TestTaskQueuePartialBranches(unittest.TestCase):
         self.assertEqual(tq.get_active_task().task_id, "t2")
 
     def test_set_active_old_task_not_active_status(self):
-        """367->371: 旧活跃任务状态不是 active（已被外部修改）"""
+        """旧活跃任务状态不是 active（已被外部修改）"""
         tq = self._make_tq()
         tq.add_task("t1", "prompt1")
         tq.add_task("t2", "prompt2")
@@ -807,7 +807,7 @@ class TestTaskQueuePartialBranches(unittest.TestCase):
         self.assertTrue(result)
 
     def test_remove_non_active_task(self):
-        """526->538: 移除非活跃任务不触发自动激活"""
+        """移除非活跃任务不触发自动激活"""
         tq = self._make_tq()
         tq.add_task("t1", "prompt1")
         tq.add_task("t2", "prompt2")
@@ -819,7 +819,7 @@ class TestTaskQueuePartialBranches(unittest.TestCase):
         self.assertEqual(active_before.task_id, active_after.task_id)
 
     def test_set_active_with_stale_active_id(self):
-        """365->371: _active_task_id 指向已不存在的任务时跳过旧任务处理"""
+        """_active_task_id 指向已不存在的任务时跳过旧任务处理"""
         tq = self._make_tq()
         tq.add_task("t1", "prompt1")
         tq.add_task("t2", "prompt2")

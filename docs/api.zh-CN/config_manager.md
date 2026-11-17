@@ -32,7 +32,12 @@
 
 ### `_is_uvx_mode() -> bool`
 
-检测是否应使用"用户配置目录"（uvx / 已安装模式）而非"开发模式"。
+是否用“用户配置目录”（uvx / 已安装模式），而不是“开发模式”（仓库里的配置）。
+
+按下面的顺序判断，第一条命中就返回：``AI_INTERVENTION_AGENT_DEV_MODE`` 为真是开发模式；
+``AI_INTERVENTION_AGENT_USER_MODE`` 为真是用户模式；设了 ``UVX_PROJECT`` 是用户模式；
+在 uv tool、pipx、site-packages 这类隔离安装里运行是用户模式；模块在源码仓库里、且当前
+目录在仓库或模块目录之内是开发模式；其余一律是用户模式。
 
 ### `_macos_legacy_xdg_config_dir() -> Path | None`
 
@@ -143,11 +148,12 @@ platformdirs 不可用时的回退实现，返回跨平台标准配置目录。
 
 ##### `cache_epoch(self) -> int`
 
-配置被整体替换（reload 等）的次数；持有派生缓存的调用方用来判断是否过期。
+全部配置缓存被清空的次数；持有派生缓存的调用方用来判断是否过期。
 
-``reload()`` 和 ``restore_config()`` 在把内存里的配置整体换成磁盘上的内容之后都会
-清空缓存，每清一次加一。调用方先取这个数、再读配置，把两者一起记下来；之后数字变了，
-说明内存里的配置在它读过之后被换过。文件的 mtime 做不到这一点：磁盘上的文件改了，
+每次 ``invalidate_all_caches()`` 把它加一：``reload()`` 和 ``restore_config()`` 在把内存里的
+配置整体换成磁盘上的内容之后调用它，改 ``network_security`` 段时也会调用。调用方先取这个数、
+再读配置，把两者一起记下来；之后数字变了，说明内存里的配置在它读过之后换过，或者
+``network_security`` 段改过。文件的 mtime 做不到这一点：磁盘上的文件改了，
 监听线程最多 2 秒后才把新内容读进内存，这段时间里按新 mtime 读到的还是旧内容。
 
 ##### `on_disk_config_invalid(self) -> bool`

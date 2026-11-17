@@ -138,10 +138,10 @@ class TestLayer2MockSafetyBehavior:
             sm._notification_initialized = original_flag
 
 
-class TestLayer3R324CrossModuleConsistency:
+class TestLayer3CrossModuleConsistency:
     """Layer 3：多 attribute lazy-load 函数均用 per-attribute null check。"""
 
-    def test_r324_and_r325_both_use_per_attribute_pattern(self):
+    def test_both_lazy_load_functions_use_the_per_attribute_pattern(self):
         """两个 lazy load 函数都包含 per-attribute null check。"""
         # web_ui_routes notification
         nr_text = _NOTIFICATION_ROUTE_PY.read_text(encoding="utf-8")

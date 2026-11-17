@@ -420,7 +420,7 @@ class TestTheBrandColourGuardIsDescribedByItsConstants:
     def test_the_baselines_the_readme_gives_are_the_constants(self) -> None:
         guard = load_script("check_brand_color_consistency")
         entry = bullet(read(README), "check_brand_color_consistency.py")
-        given = re.search(r"baselines have been `(\d+)`", entry)
+        given = re.search(r"baseline and the hex\s+baseline are both `(\d+)`", entry)
         assert given, "the README entry no longer says what the baselines are"
         assert guard.DEFAULT_BASELINE == guard.DEFAULT_HEX_BASELINE
         assert int(given.group(1)) == guard.DEFAULT_BASELINE
@@ -469,12 +469,16 @@ class TestTheGeneratorsAreDescribedByTheirCode:
     def test_the_pseudo_locale_entry_gives_the_real_expansion(self) -> None:
         pseudo = load_script("gen_pseudo_locale")
         entry = bullet(read(README), "gen_pseudo_locale.py")
-        every = re.search(
-            r"after every (\d+)(?:st|nd|rd|th) non-space character", entry
-        )
+        every = re.search(r"every (\d+)(?:st|nd|rd|th)\s+non-space character", entry)
         assert every, "the README entry no longer says how the text is lengthened"
         assert int(every.group(1)) == pseudo.EXPANSION_EVERY
         assert pseudo.EXPANSION_CHAR in entry
+        assert pseudo.PREFIX.strip() in entry, (
+            "the README entry no longer names the prefix"
+        )
+        assert pseudo.SUFFIX.strip() in entry, (
+            "the README entry no longer names the suffix"
+        )
 
     def test_the_bump_version_entry_names_the_files_it_writes(self) -> None:
         done = subprocess.run(

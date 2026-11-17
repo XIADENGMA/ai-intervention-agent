@@ -1,39 +1,29 @@
 """When one rate limit refuses, another limit must not let the request through.
 
-Every route that carries no limit of its own falls under the default limits of
-the Web UI, ``60 per minute`` and ``10 per second`` (``GET /``, ``/api/health``,
+Every route that has no limit of its own falls under the default limits of the
+Web UI, ``60 per minute`` and ``10 per second`` (``GET /``, ``/api/health``,
 ``/api/capabilities``, ``/api/get-notification-config``, ``/api/time``,
 ``/api/close``, ``/api/update``, ``/api/test-bark`` ...). A request has to pass
-*both*. The limiter counted both correctly, but then picked the decision to act
-on as "the one with the fewest calls left, the earlier reset on a tie", and
-never looked at whether that decision was a refusal.
+*both*. The limiter counts both, then acts on one decision. A refusal outranks
+a pass, so the pass of one limit never hides the refusal of another.
 
-The case that went wrong: the minute is used up (count 61 of 60, remaining 0,
+The case to guard: the minute is used up (count 61 of 60, remaining 0,
 refused) and the request is the 10th of its second (count 10 of 10, remaining
-0, passes). Both have ``remaining == 0``, the second resets first, so the
-second's *pass* was the decision and the request went through. A client that
-paces itself at the per-second limit, 10 requests every second, got 113
-requests through a ``60 per minute`` limit in one minute.
+0, passes). Both have ``remaining == 0``, and the second resets first. A rule
+that only looks at the calls left and the reset time would pick the second's
+*pass* and let the request through. The request must get the refusal, with the
+``Retry-After`` of the minute. A client that sends 10 requests every second
+gets exactly 60 requests through a ``60 per minute`` limit in one minute.
 
-Before / after, for a client sending 10 requests per second for a minute:
-
-==============================================  ================  ===============
-what                                            before            after
-==============================================  ================  ===============
-requests let through in that minute             113               60
-the 10th request of a second, minute spent      200               429
-``Retry-After`` of a request both refuse        1 (the second)    the minute's
-==============================================  ================  ===============
-
-Which decision is reported is now ``_is_more_limiting``: a refusal outranks a
-pass; of two refusals the one that lifts later; of two passes the one with
-fewer calls left, the earlier reset on a tie (unchanged).
+``_is_more_limiting`` picks the decision to report: a refusal outranks a pass;
+of two refusals, the one that lifts later; of two passes, the one with fewer
+calls left, the earlier reset on a tie.
 
 Layout: A, B, C, D, E are the cases by hand (what a client sees, in both orders
-of the two limits), F is a route with a limit of its own (unchanged), G is a
-wall clock that steps back (unchanged), and H states the rule from the other
-side with a model that keeps the times of the hits and counts, for each limit,
-how many fall in the window of the request.
+of the two limits), F is a route with a limit of its own, G is a wall clock that
+steps back, and H states the rule from the other side with a model that keeps
+the times of the hits and counts, for each limit, how many fall in the window of
+the request.
 """
 
 from __future__ import annotations
@@ -125,7 +115,7 @@ def test_pacing_the_per_second_limit_gets_exactly_the_per_minute_limit(
         clock.now = START + second + 0.25
         statuses.extend(hit(client).status_code for _ in range(10))
 
-    assert statuses.count(200) == 60  # was 113
+    assert statuses.count(200) == 60
     assert statuses[:60] == [200] * 60
     assert set(statuses[60:]) == {429}
 
@@ -142,7 +132,7 @@ def test_a_burst_over_the_per_second_limit_does_not_buy_extra_calls_later(
 
     # 12 calls a second, 2 of them refused by the per-second limit but all of
     # them counted: the minute is spent after 5 seconds, 50 calls passed
-    assert allowed == 50  # was 55
+    assert allowed == 50
 
 
 @BOTH_ORDERS
@@ -157,7 +147,7 @@ def test_the_next_minute_starts_clean(clock: Clock, limits: list[str]) -> None:
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# B. What a refusal that used to be a pass says
+# B. A refusal outranks a pass: what the client sees
 # ──────────────────────────────────────────────────────────────────────────
 
 
@@ -172,7 +162,9 @@ def test_the_tenth_request_of_a_second_is_refused_when_the_minute_is_spent(
     answers = [hit(client) for _ in range(10)]
 
     assert [answer.status_code for answer in answers] == [429] * 10
-    tenth = answers[-1]  # count 10 of 10 in its second: this one used to go through
+    tenth = answers[
+        -1
+    ]  # count 10 of 10 in its second: a pass alone, refused by the minute
     assert tenth.headers["X-RateLimit-Limit"] == "60"
     assert tenth.headers["X-RateLimit-Remaining"] == "0"
     assert tenth.headers["X-RateLimit-Reset"] == str(START + 60)
@@ -197,9 +189,11 @@ def test_two_refusals_report_the_one_that_lifts_later(
     eleventh = answers[-1]  # past 10 in its second and past 60 in its minute
 
     assert eleventh.status_code == 429
-    assert eleventh.headers["X-RateLimit-Limit"] == "60"  # was 10
+    assert eleventh.headers["X-RateLimit-Limit"] == "60"  # the minute, not the second
     assert eleventh.headers["X-RateLimit-Reset"] == str(START + 60)
-    assert eleventh.headers["Retry-After"] == "54"  # was 1
+    assert (
+        eleventh.headers["Retry-After"] == "54"
+    )  # 53.75 s to the end of the minute, rounded up
 
 
 @BOTH_ORDERS
@@ -219,7 +213,7 @@ def test_a_refusal_by_the_second_alone_still_reports_the_second(
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# D. Two passes: fewer calls left, the earlier reset on a tie (unchanged)
+# D. Two passes: fewer calls left, the earlier reset on a tie
 # ──────────────────────────────────────────────────────────────────────────
 
 
@@ -307,7 +301,7 @@ def test_which_decision_is_reported(
 # ──────────────────────────────────────────────────────────────────────────
 
 
-def test_a_route_with_its_own_limit_is_unchanged(clock: Clock) -> None:
+def test_a_route_with_its_own_limit_follows_that_limit(clock: Clock) -> None:
     client = build(MINUTE_FIRST)
     clock.now = START + 0.25
 
@@ -476,7 +470,7 @@ def test_the_limiter_agrees_with_a_model_on_random_traffic(clock: Clock) -> None
                 assert "Retry-After" not in answer.headers, where
             masked += expected.masked
 
-    # the traffic reaches the case that went wrong (544 times as written), and
-    # refusals in general (2,296 of 12,000)
+    # the seeded traffic reaches the case of a pass that hides a refusal (544 times)
+    # and refuses 2,296 of its 12,000 requests; the floors keep this test from going vacuous
     assert masked >= 300, masked
     assert refused >= 2000, refused

@@ -197,9 +197,10 @@ const ThemeManager = (function () {
     }
   }
 
-  // The label of the button says which theme setting is on ("Theme: Dark"). The page also gives the
-  // button a ``data-i18n-title`` of "Toggle theme", and ``translateDOM()`` writes that over the label
-  // on every language switch. This listener writes the label back after each switch.
+  // The label and the title of the button say which theme setting is on ("Theme: Dark"). The page also
+  // gives the button ``data-i18n-title`` and ``data-i18n-aria-label`` of "Toggle theme", and
+  // ``translateDOM()`` writes that over both on every language switch. This listener writes the theme
+  // name back after each switch.
   function setupLanguageSync() {
     if (languageSyncListenerInstalled) return;
 

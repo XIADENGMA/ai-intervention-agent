@@ -56,7 +56,7 @@ Ask the user for input through the Web UI or VS Code panel, then return text and
     1. `list[dict]`: `{ "label": str, "default": bool }` (aliases: `label`/`text`/`value`, `default`/`selected`/`checked`). Use `default: true` for a pre-checked recommendation.
     2. `list[str]`: plain labels, all unchecked.
   - Each option max **10000** characters. Invalid items are dropped. `null` / missing / `[]` means no options.
-  - A recommendation is not an answer: when the countdown ends and checkboxes still match the recommendation, the client gets `resubmit_prompt` (or only typed text and images if the user added any), not the recommended labels. Images alone are an answer: empty text plus images, not `resubmit_prompt`. When selections differ from the recommendation, auto-submit sends every checked box with text and images. Manual Submit sends whatever is checked. Each open question has its own countdown; one that ends while another question is on screen is answered at once under the same rules.
+  - A recommendation is not an answer: when the countdown ends and checkboxes still match the recommendation, the client gets `resubmit_prompt` (or only typed text and images if the user added any), not the recommended labels. Images alone are an answer: empty text plus images, not `resubmit_prompt`. When selections differ from the recommendation, the auto-reply sends every checked box with text and images. Manual Submit sends whatever is checked. Each open question has its own countdown; one that ends while another question is on screen is answered at once under the same rules.
   - `predefined_options_defaults` was removed in v1.6.0+. The schema is strict (`additionalProperties: false`), so a client that still sends it gets a validation error (`Unexpected keyword argument`).
 
 #### Agent-mode parameters (Cursor / Composer / Cline / Augment / Trae)
@@ -68,7 +68,7 @@ Optional fields for frequent agent calls. The LLM also sees them in `tools/list`
 - `feedback_placeholder` (string, optional, max **200** chars)
   - Per-task textarea placeholder (overrides global `page.feedbackPlaceholder`). Single line; longer text is truncated silently. Borrowed from `gemini-cli` `ask_user`.
 
-There is no per-call countdown parameter. Auto-resubmit uses `feedback.frontend_countdown` (default **240** seconds, range **[10, 3600]**, **0** disables). `timeout` and `timeout_seconds` are accepted but ignored. A name outside the schema (e.g. `auto_resubmit_timeout=120`) fails `additionalProperties: false` and creates no task.
+There is no per-call countdown parameter. The auto-reply uses `feedback.frontend_countdown` (default **240** seconds, range **[10, 3600]**, **0** disables). `timeout` and `timeout_seconds` are accepted but ignored. A name outside the schema (e.g. `auto_resubmit_timeout=120`) fails `additionalProperties: false` and creates no task.
 
 #### Loop engineering parameters
 
@@ -96,15 +96,15 @@ Strict schema: unknown names error.
 List of MCP content blocks:
 
 - `TextContent`: `{"type":"text","text":"..."}`: user text and/or selected options.
-- `ImageContent`: `{"type":"image","data":"<base64>","mimeType":"image/png"}`: one block per upload.
+- `ImageContent`: `{"type":"image","data":"<base64>","mimeType":"image/png"}`: one block per upload. `mimeType` is the type of the upload (`image/png`, `image/jpeg`, `image/webp` …). It is `image/jpeg` when the upload names no type.
 
 #### Runtime behavior
 
 - Starts or reuses the Web UI, then `POST /api/tasks`.
 - Waits on SSE `GET /api/events` and polls `GET /api/tasks/{task_id}` as a fallback (every 30s while SSE is healthy, every 2s when it drops).
-- Logs the events `task.created`, `task.notified`, and `task.completed` on stderr. Sends progress lines to the MCP client with `ctx.info(...)` (for example `Created interactive feedback task <id>`, `Waiting for human feedback on task <id>`, `Received human feedback for task <id>`).
+- Logs the events `task.created`, `task.notified` (the Web UI accepted the task), `task.completed` and `task.failed` (with the fields `stage` and `reason`) on stderr. Sends progress lines to the MCP client with `ctx.info(...)` (for example `Created interactive feedback task <id>`, `Waiting for human feedback on task <id>`, `Received human feedback for task <id>`).
 - Middleware chain (in order): `ErrorHandlingMiddleware`, `RateLimitingMiddleware` (10 req/s, burst 20), `ToolCallCounterMiddleware`, `DereferenceRefsMiddleware`, `TimingMiddleware`, `LoggingMiddleware` (live list in `aiia://server/info` → `middleware`).
-- On failure or timeout, returns `feedback.resubmit_prompt` (or gives-up text after repeated failures).
+- On timeout, returns `feedback.resubmit_prompt`. After more unanswered rounds in a row, it returns the next sentence of `feedback.resubmit_followups`, if you set any (see [configuration](configuration.md)). When the call fails (the Web UI does not start, the task is not created, an unexpected error), the first two failures in a row return that same prompt. From the third failure in a row, the result states the reason and tells the agent to stop.
 
 #### Server self-info resource
 
@@ -119,7 +119,7 @@ List of MCP content blocks:
 | `process` | `pid`, `thread_count`, `peak_rss_bytes`, `user_cpu_seconds`, `sys_cpu_seconds`, `open_fds` |
 | `fastmcp` | Library `version` |
 | `middleware` | Middleware class names in call order |
-| `web_ui` | `host`, `port`, `running` |
+| `web_ui` | `host`, `port`, `running` (true when the port accepts a TCP connection) |
 | `task_queue` | `held_by` ("web_ui" or "this_process"), `total`, `pending`, `active` when readable |
 | `interactive_feedback` | `created_total`, `completed_total`, `failed_total` |
 | `sse_bus` | Web UI SSE bus counters (same as `GET /api/system/sse-stats`), or `available` / `reason` |
@@ -128,7 +128,7 @@ List of MCP content blocks:
 #### Notes on timeouts
 
 - `feedback.frontend_countdown`: default **240s**, range **[10, 3600]s**; **0** or non-positive disables UI countdown.
-- `feedback.backend_max_wait`: default **600s**, range **[10, 7200]s**; it caps the first backend wait, which is the front-end countdown plus 40 s and at least 260 s ([configuration.md](configuration.md)).
+- `feedback.backend_max_wait`: default **600s**, range **[10, 7200]s**; it caps the first backend wait, which is the frontend countdown plus 40 s and at least 260 s ([configuration.md](configuration.md)).
 
 #### Examples
 
@@ -178,4 +178,4 @@ interactive_feedback(
 )
 ```
 
-The user sees a tab named `Auth`, plus pre-checked options and the placeholder hint. When the user leaves, `feedback.frontend_countdown` (default 4 minutes) returns the configured resubmit prompt instead of blocking forever.
+The user sees a tab named `Auth`, plus pre-checked options and the placeholder hint. When the user leaves, `feedback.frontend_countdown` (default 4 minutes) sends the configured auto-reply text instead of blocking forever.

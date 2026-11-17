@@ -53,7 +53,7 @@ def _extract_function_body(src: str, fn_signature_regex: str) -> str:
     raise AssertionError("function body brace mismatch")
 
 
-class TestOpenConfigFinallyNullCheckR279(unittest.TestCase):
+class TestOpenConfigFinallyNullCheck(unittest.TestCase):
     """``openConfigFileInIde()`` finally must re-query the button and null-guard."""
 
     src = SETTINGS_MANAGER_JS.read_text(encoding="utf-8")
@@ -111,7 +111,7 @@ class TestOpenConfigFinallyNullCheckR279(unittest.TestCase):
         )
 
 
-class TestR268AppJsStillFixed(unittest.TestCase):
+class TestAppJsStillFixed(unittest.TestCase):
     """``submitFeedback`` finally still null-checks ``submitBtn``."""
 
     src = APP_JS.read_text(encoding="utf-8")

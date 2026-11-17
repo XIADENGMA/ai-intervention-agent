@@ -208,7 +208,7 @@ def test_notify_new_tasks_preserves_sparse_array_filter_semantics() -> None:
     assert json.loads(_run_node(script)) == {
         "result": {
             "title": "AI Intervention Agent",
-            "message": "New task added: task-sparse",
+            "message": "New question: task-sparse",
             "count": 1,
             "taskIds": ["task-sparse"],
         },

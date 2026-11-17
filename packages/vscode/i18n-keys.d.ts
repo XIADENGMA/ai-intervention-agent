@@ -69,6 +69,7 @@ export type I18nKey =
   | "settings.bark.retract"
   | "settings.bark.retractHint"
   | "settings.bark.sectionAlert"
+  | "settings.bark.sectionConnection"
   | "settings.bark.sectionContent"
   | "settings.bark.sectionHistory"
   | "settings.bark.sound"
@@ -313,6 +314,7 @@ export const I18N_KEYS: readonly I18nKey[] = [
   "settings.bark.retract",
   "settings.bark.retractHint",
   "settings.bark.sectionAlert",
+  "settings.bark.sectionConnection",
   "settings.bark.sectionContent",
   "settings.bark.sectionHistory",
   "settings.bark.sound",

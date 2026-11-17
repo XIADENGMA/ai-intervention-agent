@@ -1,10 +1,10 @@
-"""P7·L2·step-14: coverage for ``POST /api/reset-feedback-config``.
+"""Coverage for ``POST /api/reset-feedback-config``.
 
 Context
 -------
-Before P7 the Web UI's "restore defaults" button in the feedback-prompt
-settings panel hardcoded the Chinese default strings in JavaScript, which
-caused two problems:
+Before this endpoint existed, the Web UI's "restore defaults" button in the
+feedback-prompt settings panel hardcoded the Chinese default strings in
+JavaScript, which caused two problems:
 
 1. Default drift: changing defaults in ``server_config.py`` required
    editing the frontend too; unsynced edits led to "OK, I clicked reset
@@ -12,14 +12,14 @@ caused two problems:
 2. i18n leak: the hardcoded Chinese strings made the frontend
    non-localizable; other locales would have seen Chinese after reset.
 
-The endpoint centralizes the defaults on the server
-(``server_config.RESUBMIT_PROMPT_DEFAULT`` / ``PROMPT_SUFFIX_DEFAULT`` /
+The endpoint centralizes the defaults on the server (the nine keys of its
+``defaults`` object, for example ``server_config.RESUBMIT_PROMPT_DEFAULT`` and
 ``AUTO_RESUBMIT_TIMEOUT_DEFAULT``) and makes reset a pure server-side op.
 
 What we test
 ------------
-* Happy path: endpoint returns ``status=success`` and the three server
-  defaults, and calls ``config_mgr.update_section`` with those
+* Happy path: endpoint returns ``status=success`` and the server defaults
+  (nine keys), and calls ``config_mgr.update_section`` with those
   defaults merged over the previous feedback section (never dropping
   unrelated keys).
 * Preserves unrelated keys: e.g. a ``feedback.timeout`` field that
@@ -92,7 +92,7 @@ class TestResetFeedbackConfig(_ResetFeedbackBase):
 
     @patch("ai_intervention_agent.web_ui_routes.notification.get_config")
     def test_preserves_unrelated_fields(self, mock_get_cfg: MagicMock) -> None:
-        """Reset only touches three keys; every other ``feedback.*`` field
+        """Reset writes the nine default keys; every other ``feedback.*`` field
         must survive the round-trip."""
         mock_cfg = MagicMock()
         mock_cfg.get_section.return_value = {

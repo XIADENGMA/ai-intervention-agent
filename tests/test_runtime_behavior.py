@@ -6,12 +6,25 @@ import tomllib
 import unittest
 from pathlib import Path
 
+from werkzeug.exceptions import HTTPException, NotFound
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 WEB_LOCALES_DIR = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales"
 VSCODE_LOCALES_DIR = REPO_ROOT / "packages" / "vscode" / "locales"
 TEMPLATES_DIR = REPO_ROOT / "src" / "ai_intervention_agent" / "templates"
 STATIC_JS_DIR = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js"
 VSCODE_DIR = REPO_ROOT / "packages" / "vscode"
+
+# VS Code 扩展里会调用 ``t()`` / ``hostT()`` 的源文件
+# （``webview.ts`` 和 ``extension.ts`` 在宿主侧翻译，其余在 WebView 里翻译）。
+_VSCODE_I18N_SOURCES = (
+    "webview-ui.js",
+    "slash-commands.js",
+    "webview-settings-ui.js",
+    "webview-notify-core.js",
+    "webview.ts",
+    "extension.ts",
+)
 
 
 def _flatten_keys(d: dict, prefix: str = "") -> set[str]:
@@ -48,7 +61,7 @@ _HARDCODED_COLOR_RE = re.compile(
 
 
 class TestDesignTokenDrift(unittest.TestCase):
-    """排查 Visual Regression：HTML 模板中不应使用硬编码颜色值，应使用 CSS 变量"""
+    """排查 Visual Regression：web_ui.html 的内联 style 不应写死颜色值，应使用 CSS 变量"""
 
     def _extract_inline_style_colors(self, html: str) -> list[tuple[int, str, str]]:
         """提取所有内联 style 中使用硬编码颜色值的位置
@@ -120,7 +133,7 @@ class TestI18nKeyCoverage(unittest.TestCase):
         return result
 
     def _get_vscode_locale_keys(self) -> dict[str, set[str]]:
-        """加载 VS Code 插件所有 locale 文件的键集合"""
+        """加载 VS Code 扩展所有 locale 文件的键集合"""
         result: dict[str, set[str]] = {}
         for f in sorted(VSCODE_LOCALES_DIR.glob("*.json")):
             data = _load_json(f)
@@ -201,16 +214,16 @@ class TestI18nKeyCoverage(unittest.TestCase):
             self.fail("\n".join(lines))
 
     def test_vscode_js_t_keys_exist_in_all_locales(self):
-        """VS Code 插件 JS 中 t() 调用的 key 必须在所有插件 locale 文件中存在"""
+        """VS Code 扩展源码中 t() / hostT() 调用的 key 必须在所有扩展 locale 文件中存在"""
         t_keys: set[str] = set()
-        for name in ("webview-ui.js", "webview-settings-ui.js"):
+        for name in _VSCODE_I18N_SOURCES:
             f = VSCODE_DIR / name
-            if f.exists():
-                js = f.read_text(encoding="utf-8", errors="ignore")
-                t_keys.update(_JS_T_CALL_RE.findall(js))
+            self.assertTrue(f.exists(), f"{name} 不存在")
+            t_keys.update(
+                _JS_T_CALL_RE.findall(f.read_text(encoding="utf-8", errors="ignore"))
+            )
 
-        if not t_keys:
-            self.skipTest("未提取到 VS Code JS t() key")
+        self.assertTrue(t_keys, "未提取到 VS Code t() key")
 
         locale_keys = self._get_vscode_locale_keys()
         self.assertTrue(locale_keys, "未找到 VS Code locale 文件")
@@ -222,7 +235,7 @@ class TestI18nKeyCoverage(unittest.TestCase):
                 missing[lang] = diff
 
         if missing:
-            lines = ["以下 VS Code JS t() key 在插件 locale 文件中缺失："]
+            lines = ["以下 VS Code t() key 在扩展 locale 文件中缺失："]
             for lang, keys in missing.items():
                 for k in keys:
                     lines.append(f"  [{lang}] 缺失: {k}")
@@ -233,7 +246,7 @@ class TestI18nKeyCoverage(unittest.TestCase):
 
 
 class TestLocaleParity(unittest.TestCase):
-    """排查 Locale 结构漂移：所有 locale 文件应有完全相同的键结构"""
+    """排查 Locale 结构漂移：en 与 zh-CN 的键结构一致；Web 与 VS Code 的 aiia.* 一致"""
 
     def _assert_keys_equal(
         self, keys_a: set[str], keys_b: set[str], label_a: str, label_b: str
@@ -260,7 +273,7 @@ class TestLocaleParity(unittest.TestCase):
         self._assert_keys_equal(en_keys, zh_keys, "en.json", "zh-CN.json")
 
     def test_vscode_locale_parity(self):
-        """VS Code 插件的 en.json 和 zh-CN.json 应有完全相同的键结构"""
+        """VS Code 扩展的 en.json 和 zh-CN.json 应有完全相同的键结构"""
         en_path = VSCODE_LOCALES_DIR / "en.json"
         zh_path = VSCODE_LOCALES_DIR / "zh-CN.json"
         if not en_path.exists() or not zh_path.exists():
@@ -279,7 +292,7 @@ class TestLocaleParity(unittest.TestCase):
         return _flatten_keys(block, prefix="aiia")
 
     def test_aiia_namespace_cross_platform_parity_en(self):
-        """IG-8：Web UI 和 VSCode 插件的 en.json 在 ``aiia.*`` 下必须完全一致"""
+        """Web UI 和 VS Code 扩展的 en.json 在 ``aiia.*`` 下必须完全一致"""
         web_en = WEB_LOCALES_DIR / "en.json"
         vscode_en = VSCODE_LOCALES_DIR / "en.json"
         if not web_en.exists() or not vscode_en.exists():
@@ -291,11 +304,11 @@ class TestLocaleParity(unittest.TestCase):
             web_keys,
             vscode_keys,
             "Web UI en.json aiia.*",
-            "VSCode en.json aiia.*",
+            "VS Code en.json aiia.*",
         )
 
     def test_aiia_namespace_cross_platform_parity_zh(self):
-        """IG-8：Web UI 和 VSCode 插件的 zh-CN.json 在 ``aiia.*`` 下必须完全一致"""
+        """Web UI 和 VS Code 扩展的 zh-CN.json 在 ``aiia.*`` 下必须完全一致"""
         web_zh = WEB_LOCALES_DIR / "zh-CN.json"
         vscode_zh = VSCODE_LOCALES_DIR / "zh-CN.json"
         if not web_zh.exists() or not vscode_zh.exists():
@@ -307,7 +320,7 @@ class TestLocaleParity(unittest.TestCase):
             web_keys,
             vscode_keys,
             "Web UI zh-CN.json aiia.*",
-            "VSCode zh-CN.json aiia.*",
+            "VS Code zh-CN.json aiia.*",
         )
 
 
@@ -342,15 +355,16 @@ class TestConfigPropagation(unittest.TestCase):
         )
 
     def test_api_config_language_value_valid(self):
-        """/api/config 的 language 字段应为 auto/en/zh-CN 等合法值"""
+        """/api/config 的 language 字段应是 auto 或 SUPPORTED_LANGS 里的一种"""
+        from ai_intervention_agent.i18n import SUPPORTED_LANGS
+
         resp = self.client.get("/api/config")
         self.assertEqual(resp.status_code, 200)
         data = json.loads(resp.data)
         lang = data.get("language", "")
-        valid = {"auto", "en", "zh-CN", "zh", "zh-cn"}
         self.assertIn(
-            lang.lower() if lang != "zh-CN" else lang,
-            valid,
+            lang,
+            ("auto", *SUPPORTED_LANGS),
             f"language 值 '{lang}' 不在预期范围内",
         )
 
@@ -359,7 +373,7 @@ class TestConfigPropagation(unittest.TestCase):
 
 
 class TestExtensionVersionSanity(unittest.TestCase):
-    """排查 Environment-specific Defect：插件版本号不应为 fallback 值 0.0.0"""
+    """排查 Environment-specific Defect：扩展版本号不应为 fallback 值 0.0.0"""
 
     def test_package_json_version_not_fallback(self):
         """packages/vscode/package.json 的 version 不应为 0.0.0"""
@@ -377,8 +391,8 @@ class TestExtensionVersionSanity(unittest.TestCase):
             f"版本号 '{version}' 格式不符合 semver",
         )
 
-    def test_webview_ts_uses_extension_uri_for_version(self):
-        """webview.ts 应通过 extensionUri 读取版本号（而非 require('./package.json')）"""
+    def test_webview_ts_takes_version_from_constructor(self):
+        """webview.ts 的版本号来自构造函数参数 extensionVersion，不自己 require package.json"""
         webview_ts = VSCODE_DIR / "webview.ts"
         if not webview_ts.exists():
             self.skipTest("webview.ts 不存在")
@@ -389,10 +403,10 @@ class TestExtensionVersionSanity(unittest.TestCase):
             source,
             "webview.ts 应使用 extensionVersion 变量",
         )
-        self.assertNotIn(
-            "require('./package.json')",
+        self.assertNotRegex(
             source,
-            "webview.ts 不应使用 require('./package.json')（打包后路径不可靠）",
+            r"""require\(\s*['"]\./package\.json['"]\s*\)""",
+            "webview.ts 不应 require('./package.json')（打包后路径不可靠）",
         )
 
 
@@ -478,7 +492,7 @@ class TestStaticResourceIntegrity(unittest.TestCase):
             self.assertTrue(data, f"{f.name} 不应为空")
 
     def test_vscode_locale_files_valid_json(self):
-        """VS Code 插件 locale 文件必须为有效 JSON 且非空"""
+        """VS Code 扩展 locale 文件必须为有效 JSON 且非空"""
         for f in VSCODE_LOCALES_DIR.glob("*.json"):
             data = _load_json(f)
             self.assertIsInstance(data, dict, f"{f.name} 应为 JSON 对象")
@@ -522,7 +536,7 @@ class TestAPIResponseSchema(unittest.TestCase):
         cls.client = cls.app.test_client()
 
     def test_api_config_schema_completeness(self):
-        """/api/config 应包含前端渲染所需的所有字段"""
+        """/api/config 应包含 prompt、has_content、language 三个字段"""
         resp = self.client.get("/api/config")
         self.assertEqual(resp.status_code, 200)
         data = json.loads(resp.data)
@@ -721,16 +735,9 @@ class TestI18nDeadKeys(unittest.TestCase):
         return keys
 
     def _collect_all_used_vscode_keys(self) -> set[str]:
-        """收集 VS Code 插件使用的所有 i18n key（含 .js 和 .ts 文件）"""
+        """收集 VS Code 扩展使用的所有 i18n key（含 .js 和 .ts 文件）"""
         keys: set[str] = set()
-        for name in (
-            "webview-ui.js",
-            "slash-commands.js",
-            "webview-settings-ui.js",
-            "webview-notify-core.js",
-            "webview.ts",
-            "extension.ts",
-        ):
+        for name in _VSCODE_I18N_SOURCES:
             f = VSCODE_DIR / name
             if f.exists():
                 text = f.read_text(encoding="utf-8", errors="ignore")
@@ -738,7 +745,7 @@ class TestI18nDeadKeys(unittest.TestCase):
         return keys
 
     def test_web_locale_no_dead_keys(self):
-        """Web locale 文件中不应存在未被 HTML/JS 引用的 dead key"""
+        """Web en.json 中不应存在未被 HTML/JS 引用的 dead key"""
         used = self._collect_all_used_web_keys()
         if not used:
             self.skipTest("未提取到使用中的 key")
@@ -758,7 +765,7 @@ class TestI18nDeadKeys(unittest.TestCase):
             )
 
     def test_vscode_locale_no_dead_keys(self):
-        """VS Code 插件 locale 中不应存在未被 JS 引用的 dead key"""
+        """VS Code 扩展 en.json 中不应存在未被扩展源码引用的 dead key"""
         used = self._collect_all_used_vscode_keys()
         if not used:
             self.skipTest("未提取到使用中的 key")
@@ -780,7 +787,7 @@ class TestI18nDeadKeys(unittest.TestCase):
     def test_pre_reserved_keys_not_yet_consumed(self):
         """预留 key 仅在各预期端都消费后才应从 ``_PRE_RESERVED_KEYS`` 移除。"""
         if not self._PRE_RESERVED_KEYS:
-            self.skipTest("_PRE_RESERVED_KEYS 已清空，C10b / C10c 已全部消费")
+            self.skipTest("_PRE_RESERVED_KEYS 已清空，所有预留 key 都已被消费")
 
         web_used = self._collect_all_used_web_keys()
         vscode_used = self._collect_all_used_vscode_keys()
@@ -807,7 +814,7 @@ class TestI18nDeadKeys(unittest.TestCase):
             )
 
 
-# 10. Plugin Resource Bundle Completeness
+# 10. Extension Resource Bundle Completeness
 
 
 class TestPluginResourceBundle(unittest.TestCase):
@@ -920,7 +927,7 @@ class TestI18nPlaceholderParity(unittest.TestCase):
         self._check_parity(WEB_LOCALES_DIR, "Web")
 
     def test_vscode_locale_placeholder_parity(self):
-        """VS Code 插件 locale 文件之间的 {{param}} 占位符应完全一致"""
+        """VS Code 扩展 locale 文件之间的 {{param}} 占位符应完全一致"""
         self._check_parity(VSCODE_LOCALES_DIR, "VS Code")
 
 
@@ -985,7 +992,6 @@ class TestCSSVariableReferenceIntegrity(unittest.TestCase):
 
 # 13. Client-Server Route Alignment
 
-_JS_FETCH_ROUTE_RE = re.compile(r"""fetch\s*\(\s*['"]([^'"]+/api/[^'"?]+)""")
 _JS_FETCH_RELATIVE_RE = re.compile(
     r"""fetch\s*\(\s*(?:SERVER_URL\s*\+\s*)?['"](/api/[^'"?]+)"""
 )
@@ -1005,9 +1011,6 @@ class TestClientServerRouteAlignment(unittest.TestCase):
         )
         cls.app = cls.ui.app
         cls.app.config["TESTING"] = True
-        cls.registered_rules: set[str] = set()
-        for rule in cls.app.url_map.iter_rules():
-            cls.registered_rules.add(rule.rule)
 
     def _extract_js_routes(self, directory: Path, glob: str = "*.js") -> set[str]:
         routes: set[str] = set()
@@ -1018,28 +1021,24 @@ class TestClientServerRouteAlignment(unittest.TestCase):
             routes.update(_JS_FETCH_RELATIVE_RE.findall(js))
         return routes
 
-    @staticmethod
-    def _normalize_route(route: str) -> str:
-        """将 /api/tasks/xxx 参数化为 /api/tasks/<param> 以匹配 Flask 规则"""
-        route = route.rstrip("/")
-        parts = route.split("/")
-        normalized_parts: list[str] = []
-        for i, part in enumerate(parts):
-            if i > 2 and not part.startswith("<"):
-                normalized_parts.append("<param>")
-            else:
-                normalized_parts.append(part)
-        return "/".join(normalized_parts)
-
     def _route_matches_any_rule(self, route: str) -> bool:
-        route = route.rstrip("/")
-        if route in self.registered_rules:
+        """路径能被 Flask 路由表匹配（不管 HTTP 方法）就算已注册。"""
+        adapter = self.app.url_map.bind("localhost")
+        try:
+            adapter.match(route.rstrip("/") or "/", method="GET")
+        except NotFound:
+            return False
+        except HTTPException:
+            # 405（路径存在，只是方法不同）和 308（尾部斜杠重定向）都说明路径已注册
             return True
-        for rule in self.registered_rules:
-            rule_static = rule.split("<")[0].rstrip("/")
-            if route.startswith(rule_static) and "<" in rule:
-                return True
-        return False
+        return True
+
+    def test_route_matcher_is_exact(self):
+        """匹配走 Flask 路由表：同前缀的假路径不算已注册，带参数的真路径算"""
+        self.assertTrue(self._route_matches_any_rule("/api/config"))
+        self.assertTrue(self._route_matches_any_rule("/api/tasks/abc/close"))
+        self.assertFalse(self._route_matches_any_rule("/api/tasksfoo"))
+        self.assertFalse(self._route_matches_any_rule("/api/does-not-exist"))
 
     def test_web_js_fetch_routes_exist_in_flask(self):
         """Web JS 中 fetch('/api/...') 的路由必须在 Flask 中有注册"""
@@ -1059,16 +1058,9 @@ class TestClientServerRouteAlignment(unittest.TestCase):
             )
 
     def test_vscode_js_fetch_routes_exist_in_flask(self):
-        """VS Code 插件 JS 中 fetch('/api/...') 的路由必须在 Flask 中有注册"""
-        routes: set[str] = set()
-        for name in ("webview-ui.js", "webview-settings-ui.js"):
-            f = VSCODE_DIR / name
-            if f.exists():
-                js = f.read_text(encoding="utf-8", errors="ignore")
-                routes.update(_JS_FETCH_RELATIVE_RE.findall(js))
-
-        if not routes:
-            self.skipTest("未提取到 VS Code JS fetch 路由")
+        """VS Code 扩展 JS 中 fetch('/api/...') 的路由必须在 Flask 中有注册"""
+        routes = self._extract_js_routes(VSCODE_DIR)
+        self.assertTrue(routes, "未提取到 VS Code JS fetch 路由")
 
         missing: list[str] = []
         for route in sorted(routes):
@@ -1077,7 +1069,7 @@ class TestClientServerRouteAlignment(unittest.TestCase):
 
         if missing:
             self.fail(
-                "以下 API 路由在插件 JS 中被调用但 Flask 中未注册：\n  "
+                "以下 API 路由在扩展 JS 中被调用但 Flask 中未注册：\n  "
                 + "\n  ".join(missing)
             )
 
@@ -1091,19 +1083,18 @@ _CASE_HANDLER_RE = re.compile(r"""case\s+['"](\w+)['"]""")
 
 
 class TestWebviewMessageTypeMatching(unittest.TestCase):
-    """webview JS 发送的 postMessage type 必须在 webview.ts 中有对应 case 处理"""
+    """webview JS（扩展目录下所有未压缩的 .js）发送的 postMessage type，webview.ts 必须有对应 case"""
 
     def test_all_postmessage_types_have_handlers(self):
         """所有 vscode.postMessage({ type: 'xxx' }) 的 type 必须在 webview.ts switch/case 中有处理"""
         sent_types: set[str] = set()
-        for name in ("webview-ui.js", "webview-settings-ui.js"):
-            f = VSCODE_DIR / name
-            if f.exists():
-                js = f.read_text(encoding="utf-8", errors="ignore")
-                sent_types.update(_POSTMESSAGE_TYPE_RE.findall(js))
+        for f in sorted(VSCODE_DIR.glob("*.js")):
+            if ".min." in f.name:
+                continue
+            js = f.read_text(encoding="utf-8", errors="ignore")
+            sent_types.update(_POSTMESSAGE_TYPE_RE.findall(js))
 
-        if not sent_types:
-            self.skipTest("未提取到 postMessage type")
+        self.assertTrue(sent_types, "未提取到 postMessage type")
 
         webview_ts = VSCODE_DIR / "webview.ts"
         if not webview_ts.exists():
@@ -1163,7 +1154,7 @@ class TestJinja2TemplateVariableInjection(unittest.TestCase):
 
 
 class TestThemeTokenCoverage(unittest.TestCase):
-    """浅色主题 [data-theme='light'] 应覆盖 :root 中定义的所有 CSS 变量"""
+    """浅色主题 [data-theme='light'] 应覆盖 :root 中的核心 CSS 变量（bg-/text-/border-/shadow-）"""
 
     _CORE_TOKEN_PREFIXES = (
         "bg-",
@@ -1268,12 +1259,15 @@ _DATA_I18N_VARIANTS = {
     "data-i18n-title": re.compile(r'data-i18n-title="([^"]+)"'),
     "data-i18n-placeholder": re.compile(r'data-i18n-placeholder="([^"]+)"'),
     "data-i18n-html": re.compile(r'data-i18n-html="([^"]+)"'),
+    "data-i18n-alt": re.compile(r'data-i18n-alt="([^"]+)"'),
+    "data-i18n-value": re.compile(r'data-i18n-value="([^"]+)"'),
+    "data-i18n-aria-label": re.compile(r'data-i18n-aria-label="([^"]+)"'),
 }
 
 
 class TestDataI18nVariantCoverage(unittest.TestCase):
-    """分别验证 data-i18n / data-i18n-title / data-i18n-placeholder / data-i18n-html
-    引用的 key 都存在于所有 locale 文件中"""
+    """分别验证 data-i18n 及其 -title / -placeholder / -html / -alt / -value /
+    -aria-label 变体引用的 key 都存在于所有 locale 文件中"""
 
     def test_all_data_i18n_variants_covered(self):
         """HTML 中每种 data-i18n-* 变体引用的 key 必须在所有 Web locale 中存在"""
@@ -1308,47 +1302,45 @@ class TestDataI18nVariantCoverage(unittest.TestCase):
 
 
 class TestTOMLConfigIntegrity(unittest.TestCase):
-    """验证 config.toml 结构完整性：必要 section 和 key 必须存在"""
+    """验证仓库随附的 config.toml.default 结构完整：必要 section 和 key 必须存在
 
+    ``config.toml`` 是用户本地文件（已被 git 忽略），干净检出里没有它，
+    所以这里检查随附的模板。
+    """
+
+    _CONFIG_PATH = REPO_ROOT / "config.toml.default"
     _REQUIRED_SECTIONS = ("notification", "web_ui", "feedback")
 
-    def test_config_toml_parseable(self):
-        """config.toml 应为有效的 TOML 文件"""
-        config_path = REPO_ROOT / "config.toml"
-        if not config_path.exists():
-            self.skipTest("config.toml 不存在")
+    def _load(self) -> dict:
+        self.assertTrue(self._CONFIG_PATH.exists(), "config.toml.default 不存在")
+        return tomllib.loads(self._CONFIG_PATH.read_text(encoding="utf-8"))
 
-        text = config_path.read_text(encoding="utf-8")
+    def test_config_toml_parseable(self):
+        """config.toml.default 应为有效的 TOML 文件"""
         try:
-            data = tomllib.loads(text)
-            self.assertIsInstance(data, dict)
-        except Exception as e:
-            self.fail(f"config.toml 解析失败: {e}")
+            data = self._load()
+        except tomllib.TOMLDecodeError as e:
+            self.fail(f"config.toml.default 解析失败: {e}")
+        self.assertIsInstance(data, dict)
 
     def test_config_toml_required_sections_exist(self):
-        """config.toml 应包含所有必要的 section"""
-        config_path = REPO_ROOT / "config.toml"
-        if not config_path.exists():
-            self.skipTest("config.toml 不存在")
-
-        data = tomllib.loads(config_path.read_text(encoding="utf-8"))
+        """config.toml.default 应包含所有必要的 section"""
+        data = self._load()
         missing = [s for s in self._REQUIRED_SECTIONS if s not in data]
         if missing:
-            self.fail(f"config.toml 缺少必要的 section: {missing}")
+            self.fail(f"config.toml.default 缺少必要的 section: {missing}")
 
     def test_config_web_ui_language_key_exists(self):
-        """config.toml [web_ui] 应包含 language 字段"""
-        config_path = REPO_ROOT / "config.toml"
-        if not config_path.exists():
-            self.skipTest("config.toml 不存在")
+        """config.toml.default [web_ui] 应包含 language 字段，默认值合法"""
+        from ai_intervention_agent.i18n import SUPPORTED_LANGS
 
-        data = tomllib.loads(config_path.read_text(encoding="utf-8"))
-        web_ui = data.get("web_ui", {})
+        web_ui = self._load().get("web_ui", {})
         self.assertIn(
             "language",
             web_ui,
-            "config.toml [web_ui] 缺少 language 字段（语言切换将失效）",
+            "config.toml.default [web_ui] 缺少 language 字段（语言切换将失效）",
         )
+        self.assertIn(web_ui["language"], ("auto", *SUPPORTED_LANGS))
 
 
 # 20. Locale Nesting Depth Consistency

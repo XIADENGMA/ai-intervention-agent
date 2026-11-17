@@ -50,6 +50,10 @@ SIMPLIFIED_ONLY_PHRASES = (
     "制造",
 )
 
+# The language list shows each language by its own name in every UI language, so
+# zh-TW carries the Simplified name of Simplified Chinese on purpose.
+SIMPLIFIED_NAMES_THAT_STAY = frozenset({"简体中文"})
+
 # Characters that look Simplified but are ordinary Traditional text too; the
 # detector must never report them (pinned by a test, so nobody "fixes" the
 # detector by adding one of them to the lists above).
@@ -70,6 +74,8 @@ def _big5_refuses(char: str) -> bool:
 
 def find_simplified_only(text: str) -> list[str]:
     """Simplified-only characters of ``text`` (distinct, in order), then phrases."""
+    if text in SIMPLIFIED_NAMES_THAT_STAY:
+        return []
     found: list[str] = []
     for char in text:
         if not _is_ideograph(char) or char in found:

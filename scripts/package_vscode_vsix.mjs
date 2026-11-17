@@ -25,7 +25,7 @@ const vscodeDir = path.join(repoRoot, "packages", "vscode");
 
 const pkgPath = path.join(vscodeDir, "package.json");
 if (!fs.existsSync(pkgPath)) {
-  console.error(`找不到 VSCode 插件 package.json：${pkgPath}`);
+  console.error(`找不到 VS Code 扩展 package.json：${pkgPath}`);
   process.exit(1);
 }
 
@@ -33,7 +33,7 @@ const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
 const extName = pkg.name;
 const extVersion = pkg.version;
 if (!extName || !extVersion) {
-  console.error("VSCode 插件 package.json 缺少 name/version");
+  console.error("VS Code 扩展 package.json 缺少 name/version");
   process.exit(1);
 }
 

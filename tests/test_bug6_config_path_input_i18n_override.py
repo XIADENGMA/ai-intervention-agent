@@ -85,7 +85,7 @@ class TestHtmlInitialAttribute(unittest.TestCase):
             html,
             r'id="config-file-path"[^>]*data-i18n-value="page\.loading"',
             "config-file-path input 必须保留 data-i18n-value='page.loading' 作为首屏占位翻译；"
-            "BUG6 修复是在 JS 写入真实路径后才移除该属性，不应改 HTML",
+            "JS 写入真实路径后才会移除该属性，所以不要改 HTML",
         )
 
 

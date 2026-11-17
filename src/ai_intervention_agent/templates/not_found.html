@@ -3,16 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>404 — Task or page not found · AI Intervention Agent</title>
+    <title>404: Page not found · AI Intervention Agent</title>
     <style>
-      /* Inline styles only: 404 still renders if static assets are down. Palette matches main UI primary-500. */
+      /* Inline styles only: 404 still renders if static assets are down. The button matches main UI primary-700 and primary-800, so white text stays readable. */
       :root {
         color-scheme: light dark;
         --bg: #f9fafb;
         --fg: #111827;
         --muted: #6b7280;
-        --primary: #d97757;
-        --primary-hover: #b85e3f;
+        --primary: #b35730;
+        --primary-hover: #9a4929;
         --border: #e5e7eb;
         --code-bg: #f3f4f6;
       }
@@ -21,8 +21,8 @@
           --bg: #111827;
           --fg: #f9fafb;
           --muted: #9ca3af;
-          --primary: #d97757;
-          --primary-hover: #f9a880;
+          --primary: #b35730;
+          --primary-hover: #9a4929;
           --border: #374151;
           --code-bg: #1f2937;
         }
@@ -115,18 +115,18 @@
   <body>
     <main class="card" role="main" aria-labelledby="title">
       <div class="icon" aria-hidden="true">🔍</div>
-      <h1 id="title">404 — Task or page not found</h1>
+      <h1 id="title">404: Page not found</h1>
       <p class="subtitle" id="subtitle">
-        We couldn't find what you were looking for. Common causes:
+        We couldn't find that page. Common reasons:
       </p>
       <div class="path" id="requested-path" role="region" aria-label="Requested path">
         {{ request_path }}
       </div>
       <div class="hint">
         <ul>
-          <li id="hint-1">The task may have already completed or been removed.</li>
-          <li id="hint-2">The link may be outdated after a server restart.</li>
-          <li id="hint-3">The URL may contain a typo.</li>
+          <li id="hint-1">The question may already be answered or removed.</li>
+          <li id="hint-2">The link may be old: the service has restarted since.</li>
+          <li id="hint-3">The address may have a typo.</li>
         </ul>
       </div>
       <div class="actions">
@@ -143,22 +143,22 @@
         var MESSAGES = {
           en: {},
           "zh-CN": {
-            docTitle: "404 — 找不到任务或页面 · AI Intervention Agent",
-            title: "404 — 找不到任务或页面",
-            subtitle: "没有找到你要的内容。常见原因：",
+            docTitle: "404：找不到页面 · AI Intervention Agent",
+            title: "404：找不到页面",
+            subtitle: "没有找到这个页面。常见原因：",
             pathLabel: "请求的路径",
-            hint1: "任务可能已经完成，或已被移除。",
-            hint2: "服务重启后，旧链接可能已经失效。",
+            hint1: "这条提问已经回复，或已被移除。",
+            hint2: "链接是旧的：服务重启后，旧链接会失效。",
             hint3: "网址可能输错了。",
             home: "返回首页"
           },
           "zh-TW": {
-            docTitle: "404 — 找不到任務或頁面 · AI Intervention Agent",
-            title: "404 — 找不到任務或頁面",
-            subtitle: "沒有找到你要的內容。常見原因：",
+            docTitle: "404：找不到頁面 · AI Intervention Agent",
+            title: "404：找不到頁面",
+            subtitle: "沒有找到這個頁面。常見原因：",
             pathLabel: "請求的路徑",
-            hint1: "任務可能已經完成，或已被移除。",
-            hint2: "服務重啟後，舊連結可能已經失效。",
+            hint1: "這則提問已經回覆，或已被移除。",
+            hint2: "連結是舊的：服務重啟後，舊連結會失效。",
             hint3: "網址可能輸錯了。",
             home: "返回首頁"
           }

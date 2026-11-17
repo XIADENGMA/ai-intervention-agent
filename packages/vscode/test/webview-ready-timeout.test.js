@@ -162,7 +162,7 @@ async function hiddenAndShownAgain() {
   }
 }
 
-suite('Webview ready timeout (VSCode)', () => {
+suite('Webview ready timeout (VS Code)', () => {
   let ready
   let neverReady
   let hiddenNeverReady

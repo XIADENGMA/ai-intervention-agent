@@ -1,4 +1,4 @@
-"""``?`` 快捷键表与 ``Cmd+/`` 共用 modal overlay；SHORTCUTS 须含全部 10 条系统快捷键。
+"""``?`` 快捷键表与 ``Cmd+/`` 共用 modal overlay；SHORTCUTS 须含全部系统级快捷键。
 
 ``KeyboardShortcuts.showHelp`` 优先 ``showOverlay``；
 ``_resolveShortcutLabel`` 保留四条 literal i18n 分支供静态分析。
@@ -46,14 +46,14 @@ class TestCheatsheetCoversSystemShortcuts(unittest.TestCase):
         self.assertIn(
             '"shortcuts.nextTask"',
             self.js,
-            "cheatsheet SHORTCUTS 数组必须含 shortcuts.nextTask（Tab）",
+            "cheatsheet SHORTCUTS 数组必须含 shortcuts.nextTask（]）",
         )
 
     def test_shortcuts_array_contains_prev_task(self) -> None:
         self.assertIn(
             '"shortcuts.prevTask"',
             self.js,
-            "cheatsheet SHORTCUTS 数组必须含 shortcuts.prevTask（Shift+Tab）",
+            "cheatsheet SHORTCUTS 数组必须含 shortcuts.prevTask（[）",
         )
 
     def test_shortcuts_array_contains_toggle_theme(self) -> None:

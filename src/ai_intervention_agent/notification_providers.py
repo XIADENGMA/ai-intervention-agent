@@ -311,8 +311,8 @@ class BarkNotificationProvider(BaseNotificationProvider):
         地址格式无效、设备密钥为空、标题为空、消息为空）。
         """
         # 地址多半是从聊天、笔记里复制来的，末尾带一个空格或换行很常见：空格会变成
-        # ``POST /push%20``（404），换行直接让 httpx 抛 InvalidURL；而协议头本来就不区分
-        # 协议头不区分大小写（RFC 3986 §3.1），``HTTPS://`` 同样有效。
+        # ``POST /push%20``（404），换行直接让 httpx 抛 InvalidURL。协议头不区分大小写
+        # （RFC 3986 §3.1），``HTTPS://`` 同样有效。
         bark_url = _stripped(self.config.bark_url)
         if not bark_url or not self.config.bark_device_key:
             logger.warning("Bark配置不完整，跳过发送")
@@ -775,7 +775,11 @@ class SystemNotificationProvider(BaseNotificationProvider):
 def create_notification_providers(
     config,
 ) -> dict[NotificationType, BaseNotificationProvider]:
-    """工厂函数 - 根据配置启用状态创建提供者实例"""
+    """工厂函数：按 web / sound / bark 的开关创建提供者实例。
+
+    系统通知的提供者只要环境支持就创建；``system_enabled`` 由
+    ``NotificationManager.send_notification`` 单独检查。
+    """
     providers: dict[NotificationType, BaseNotificationProvider] = {}
 
     if config.web_enabled:

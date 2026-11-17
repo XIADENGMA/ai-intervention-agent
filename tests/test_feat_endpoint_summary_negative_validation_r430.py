@@ -94,7 +94,7 @@ responses:
 # ───────────────────────── Test cases ─────────────────────────
 
 
-class TestR430SyntheticEmptyFirstLine(unittest.TestCase):
+class TestSyntheticEmptyFirstLine(unittest.TestCase):
     """空首行应判为违规。"""
 
     def test_synthetic_empty_first_line_detected(self) -> None:
@@ -108,7 +108,7 @@ class TestR430SyntheticEmptyFirstLine(unittest.TestCase):
         )
 
 
-class TestR430SyntheticShortFirstLine(unittest.TestCase):
+class TestSyntheticShortFirstLine(unittest.TestCase):
     """短于 ``FIRST_LINE_MIN_LEN`` 的首行应判为违规。"""
 
     def test_synthetic_short_first_line_below_min_len(self) -> None:
@@ -127,7 +127,7 @@ class TestR430SyntheticShortFirstLine(unittest.TestCase):
         )
 
 
-class TestR430SyntheticLongFirstLine(unittest.TestCase):
+class TestSyntheticLongFirstLine(unittest.TestCase):
     """长于 ``FIRST_LINE_MAX_LEN`` 的首行应判为违规。"""
 
     def test_synthetic_long_first_line_above_max_len(self) -> None:
@@ -146,7 +146,7 @@ class TestR430SyntheticLongFirstLine(unittest.TestCase):
         )
 
 
-class TestR430SyntheticPlaceholderMarker(unittest.TestCase):
+class TestSyntheticPlaceholderMarker(unittest.TestCase):
     """含 TODO / 待定 等 placeholder 的首行应判为违规。"""
 
     def test_synthetic_todo_marker_detected(self) -> None:
@@ -172,7 +172,7 @@ class TestR430SyntheticPlaceholderMarker(unittest.TestCase):
         )
 
 
-class TestR430SyntheticBalancedSmokeCheck(unittest.TestCase):
+class TestSyntheticBalancedSmokeCheck(unittest.TestCase):
     """合法 summary 的合成 docstring 不应触发违规。"""
 
     def test_balanced_synthetic_summary_passes(self) -> None:
@@ -197,7 +197,7 @@ class TestR430SyntheticBalancedSmokeCheck(unittest.TestCase):
             )
 
 
-class TestR430RealCodebaseSanityCheck(unittest.TestCase):
+class TestRealCodebaseSanityCheck(unittest.TestCase):
     """真实路由里至少能抽出若干条 endpoint summary。"""
 
     def test_real_codebase_endpoints_extractable(self) -> None:

@@ -37,20 +37,26 @@ class TestImportConfig(unittest.TestCase):
     def test_import_wrapped_config(self):
         """带 "config" 包装的标准导出格式"""
         mgr = self._get_manager()
-        data = {"config": {"notification": {"enabled": True}}, "version": "1.0"}
+        flipped = not mgr.get("notification.enabled")
+        data = {"config": {"notification": {"enabled": flipped}}, "version": "1.0"}
         self.assertTrue(mgr.import_config(data, merge=True, save=False))
+        self.assertIs(mgr.get("notification.enabled"), flipped)
 
     def test_import_raw_config(self):
         """无 "config" 包装的裸 dict"""
         mgr = self._get_manager()
-        data = {"notification": {"enabled": False}}
+        flipped = not mgr.get("notification.enabled")
+        data = {"notification": {"enabled": flipped}}
         self.assertTrue(mgr.import_config(data, merge=True, save=False))
+        self.assertIs(mgr.get("notification.enabled"), flipped)
 
     def test_import_override_mode(self):
         """覆盖模式（merge=False）"""
         mgr = self._get_manager()
         data = {"config": {"notification": {"enabled": True}}}
         self.assertTrue(mgr.import_config(data, merge=False, save=False))
+        # 覆盖：导入之前的其他段都没了
+        self.assertEqual(mgr.get_all(), {"notification": {"enabled": True}})
 
     def test_import_with_network_security_in_wrapper(self):
         """导出格式中包含 network_security"""
@@ -65,6 +71,9 @@ class TestImportConfig(unittest.TestCase):
             },
         }
         self.assertTrue(mgr.import_config(data, merge=True, save=True))
+        ns = mgr.get_network_security_config()
+        self.assertEqual(ns["bind_interface"], "0.0.0.0")
+        self.assertFalse(ns["access_control_enabled"])
 
     def test_import_with_network_security_in_raw(self):
         """裸 dict 中包含 network_security"""
@@ -79,6 +88,9 @@ class TestImportConfig(unittest.TestCase):
             },
         }
         self.assertTrue(mgr.import_config(data, merge=True, save=True))
+        ns = mgr.get_network_security_config()
+        self.assertEqual(ns["bind_interface"], "127.0.0.1")
+        self.assertEqual(ns["allowed_networks"], ["127.0.0.0/8"])
 
     def test_import_non_dict_config_field(self):
         """config 字段为非 dict"""
@@ -87,20 +99,25 @@ class TestImportConfig(unittest.TestCase):
         self.assertFalse(mgr.import_config(data, save=False))
 
     def test_import_with_save(self):
-        """save=True 时应触发持久化"""
+        """save=True 时导入的段记入待保存变更，并排定延迟保存"""
         mgr = self._get_manager()
         data = {"config": {"notification": {"enabled": True}}}
         self.assertTrue(mgr.import_config(data, merge=True, save=True))
+        self.assertIn("notification", mgr._pending_changes)
+        self.assertIsNotNone(mgr._save_timer)
 
-    def test_import_network_security_exception(self):
-        """network_security 设置失败时返回 False"""
+    def test_import_network_security_non_string_bind_interface(self):
+        """bind_interface 不是字符串时按默认值 127.0.0.1 处理，导入照常成功"""
         mgr = self._get_manager()
         data = {
             "config": {"notification": {"enabled": True}},
             "network_security": {"bind_interface": 12345},
         }
         result = mgr.import_config(data, merge=True, save=False)
-        self.assertIsInstance(result, bool)
+        self.assertTrue(result)
+        self.assertEqual(
+            mgr.get_network_security_config()["bind_interface"], "127.0.0.1"
+        )
 
 
 class TestImportConfigLeavesNoSaveBehind(unittest.TestCase):
@@ -275,6 +292,9 @@ class TestRestoreConfig(unittest.TestCase):
 
         try:
             self.assertTrue(mgr.restore_config(tmp_path))
+            self.assertEqual(
+                mgr.get_network_security_config()["bind_interface"], "0.0.0.0"
+            )
         finally:
             os.unlink(tmp_path)
 
@@ -290,6 +310,7 @@ class TestRestoreConfig(unittest.TestCase):
 
         try:
             self.assertTrue(mgr.restore_config(tmp_path))
+            self.assertIs(mgr.get("notification.enabled"), False)
         finally:
             os.unlink(tmp_path)
 
@@ -303,7 +324,9 @@ class TestRestoreConfig(unittest.TestCase):
 
         try:
             mgr.backup_config(backup_path=tmp_path)
+            before = mgr.export_config()["config"]
             self.assertTrue(mgr.restore_config(tmp_path))
+            self.assertEqual(mgr.export_config()["config"], before)
         finally:
             os.unlink(tmp_path)
 
@@ -326,11 +349,6 @@ class TestExportConfig(unittest.TestCase):
         self.assertIn("bind_interface", ns)
 
 
-# ---------------------------------------------------------------------------
-# 边界路径补充（原 test_io_operations_extended.py）
-# ---------------------------------------------------------------------------
-
-
 class _ManagerHelper:
     @staticmethod
     def make() -> ConfigManager:
@@ -341,7 +359,7 @@ class TestImportConfigNsInsideWrapper(unittest.TestCase):
     """network_security 在 config wrapper 内部而非顶层"""
 
     def test_ns_found_in_actual_config(self):
-        """ "config" 字段内含 network_security 时应被提取（line 65）"""
+        """ "config" 字段内含 network_security 时应被提取"""
         mgr = _ManagerHelper.make()
         data = {
             "config": {
@@ -356,13 +374,16 @@ class TestImportConfigNsInsideWrapper(unittest.TestCase):
         }
         result = mgr.import_config(data, merge=True, save=False)
         self.assertTrue(result)
+        ns = mgr.get_network_security_config()
+        self.assertEqual(ns["bind_interface"], "0.0.0.0")
+        self.assertFalse(ns["access_control_enabled"])
 
 
 class TestImportConfigNsSetException(unittest.TestCase):
     """set_network_security_config 抛出异常"""
 
     def test_ns_set_raises_returns_false(self):
-        """network_security 导入异常时返回 False（lines 90-92）"""
+        """network_security 导入异常时返回 False"""
         mgr = _ManagerHelper.make()
         data = {
             "config": {"notification": {"enabled": True}},
@@ -384,7 +405,7 @@ class TestImportConfigOuterException(unittest.TestCase):
     """import_config 外层 try/except"""
 
     def test_deep_merge_raises(self):
-        """合并过程中异常被外层捕获（lines 98-100）"""
+        """合并过程中的异常被外层捕获，返回 False"""
         mgr = _ManagerHelper.make()
         data = {"config": {"notification": {"enabled": True}}}
         with patch.object(mgr, "_deep_merge", side_effect=RuntimeError("merge boom")):
@@ -396,7 +417,7 @@ class TestRestoreConfigWithNs(unittest.TestCase):
     """restore_config 备份包含 network_security"""
 
     def test_restore_with_network_security(self):
-        """备份中含 network_security 时应被合并恢复（140->145 分支）"""
+        """备份中含 network_security 时应被合并恢复"""
         mgr = _ManagerHelper.make()
         backup_data = {
             "config": {
@@ -426,7 +447,7 @@ class TestRestoreConfigGenericException(unittest.TestCase):
     """restore_config 通用异常"""
 
     def test_generic_exception_returns_false(self):
-        """非 FileNotFoundError/JSONDecodeError 的异常（lines 165-167）"""
+        """非 FileNotFoundError/JSONDecodeError 的异常也返回 False"""
         mgr = _ManagerHelper.make()
 
         with tempfile.NamedTemporaryFile(

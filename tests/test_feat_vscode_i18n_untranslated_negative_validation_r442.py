@@ -94,7 +94,7 @@ SYNTH_VSCODE_WITH_META = {
 # ───────────────────────── Test cases ─────────────────────────
 
 
-class TestR442SyntheticFullyDrifted(unittest.TestCase):
+class TestSyntheticFullyDrifted(unittest.TestCase):
     """100% 未翻译合成数据须超过 8% 上限并失败。"""
 
     def test_synthetic_fully_drifted_detected(self) -> None:
@@ -117,7 +117,7 @@ class TestR442SyntheticFullyDrifted(unittest.TestCase):
         )
 
 
-class TestR442SyntheticHalfDrifted(unittest.TestCase):
+class TestSyntheticHalfDrifted(unittest.TestCase):
     """50% 未翻译合成数据须超过 8% 上限并失败。"""
 
     def test_synthetic_half_drifted_above_ceiling(self) -> None:
@@ -140,7 +140,7 @@ class TestR442SyntheticHalfDrifted(unittest.TestCase):
         )
 
 
-class TestR442SyntheticBalanced(unittest.TestCase):
+class TestSyntheticBalanced(unittest.TestCase):
     """合理翻译不应触发失败。"""
 
     def test_synthetic_balanced_below_ceiling(self) -> None:
@@ -158,7 +158,7 @@ class TestR442SyntheticBalanced(unittest.TestCase):
         )
 
 
-class TestR442SyntheticNearCeiling(unittest.TestCase):
+class TestSyntheticNearCeiling(unittest.TestCase):
     """VS Code 特有：7% drift 在 8% ceiling 内 → 不应 fire (vs main app 5%)。"""
 
     def test_synthetic_7_percent_within_8_percent_ceiling(self) -> None:
@@ -182,7 +182,7 @@ class TestR442SyntheticNearCeiling(unittest.TestCase):
         )
 
 
-class TestR442MetaFieldFiltering(unittest.TestCase):
+class TestMetaFieldFiltering(unittest.TestCase):
     """``_flatten_strings`` 应跳过 VS Code locale 的 ``_meta``。"""
 
     def test_vscode_meta_field_filtered_out(self) -> None:

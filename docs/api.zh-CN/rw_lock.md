@@ -2,7 +2,9 @@
 
 > 英文 signature-only 版本（仅函数 / 类签名速查）：[`docs/api/rw_lock.md`](../api/rw_lock.md)
 
-Small read/write lock primitive shared by config and task queues.
+Small read/write lock primitive for the task queue.
+
+``config_manager`` re-exports the name for old imports; it does not use the lock.
 
 ## 类
 

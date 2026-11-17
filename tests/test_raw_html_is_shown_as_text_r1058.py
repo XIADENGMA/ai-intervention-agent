@@ -646,7 +646,7 @@ class TestTheServerShowsRawHtmlAsText:
         lost = _angle_brackets_lost(PLAIN_CORPUS, pages)
         assert not lost, lost[:3]
 
-    def test_the_refresh_prompt_of_r767_stays_text(self, server: WebFeedbackUI) -> None:
+    def test_the_refresh_prompt_stays_text(self, server: WebFeedbackUI) -> None:
         html = server.render_markdown(SHOWN["meta_refresh"][0])
         assert "<meta" not in html and "http-equiv" in html
 

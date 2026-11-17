@@ -14,7 +14,7 @@ function distPath(filename) {
   return path.join(getExtension().extensionPath, 'dist', filename)
 }
 
-suite('Notification Center (VSCode)', () => {
+suite('Notification Center (VS Code)', () => {
   test('通知中心相关文件应随扩展发布', () => {
     const ext = getExtension()
     const files = ['notification-models.js', 'notification-center.js', 'notification-providers.js']

@@ -4,8 +4,8 @@ Web 页面从浏览器 BFCache (back-forward cache) 还原时，``multi_task.js`
 应当主动重启 polling + 健康检查，否则用户看到的是冻结时刻的
 任务列表 + 全部 timer 实际已暂停，要 ``Cmd+R`` 才能恢复。
 
-这是 BUG5 的姊妹问题：
-- BUG5 修"网络从离线恢复"（``online`` event）
+这和"网络从离线恢复"是姊妹问题：
+- ``online`` event 修"网络从离线恢复"
 - 本修补修"页面从 BFCache 恢复"（``pageshow`` event with persisted=true）
 
 为什么必须锁定为 invariant
@@ -17,7 +17,7 @@ Web 页面从浏览器 BFCache (back-forward cache) 还原时，``multi_task.js`
    debug 路径非常隐蔽（控制台看起来正常，network 看不到新请求）；
 3. ``visibilitychange`` 在 BFCache 还原路径不一定触发（取决于
    浏览器实现 + 是否同时切回 tab）；
-4. 既有 BUG5 ``online`` event 修补在 BFCache 路径也不会触发（网络
+4. 既有的 ``online`` event 修补在 BFCache 路径也不会触发（网络
    一直在线，只是 JS 被冻结）。
 
 锁定的不变量
@@ -30,7 +30,7 @@ Web 页面从浏览器 BFCache (back-forward cache) 还原时，``multi_task.js`
 4. handler 必须调用 ``startTasksPolling`` + ``startTasksHealthCheck``
    两个幂等函数（与 ``online`` 事件路径完全对称）；
 5. 整段必须包 try/catch，避免 init 主流程被 listener 注册失败破坏；
-6. 与 BUG5 ``online`` 监听互不依赖（两者都注册），允许两者
+6. 与 ``online`` 监听互不依赖（两者都注册），允许两者
    独立触发恢复路径。
 """
 
@@ -140,7 +140,7 @@ class TestPageShowListenerRegistered(unittest.TestCase):
         )
         self.assertIsNotNone(
             m,
-            "pageshow listener 注册必须包在 try {} catch 内（与 BUG5 online "
+            "pageshow listener 注册必须包在 try {} catch 内（与 online "
             "监听同样的鲁棒性模式）",
         )
 
@@ -162,11 +162,11 @@ class TestParityWithOnlineEventListener(unittest.TestCase):
         self.code = _strip_js_comments(self.full)
 
     def test_online_listener_still_present(self) -> None:
-        """BUG5 既有的 online 监听不应被本修补意外破坏。"""
+        """既有的 online 监听不应被本修补意外破坏。"""
         self.assertRegex(
             self.code,
             r"window\.addEventListener\s*\(\s*['\"]online['\"]",
-            "BUG5 既有的 online listener 必须保留",
+            "既有的 online listener 必须保留",
         )
 
     def test_two_independent_listeners(self) -> None:

@@ -93,9 +93,10 @@ right:
 - `2`: CDN → nginx → Web UI. nginx must use `$proxy_add_x_forwarded_for`.
 - `0`: ignore `X-Forwarded-For`; every proxied request is `127.0.0.1`.
 
-Too few entries uses the first one. Valid range 0–8; invalid values read as `1`
-with a log warning. Changes apply in about 2 seconds. A larger number makes an
-entry the visitor wrote the client.
+If the header has fewer entries than the number, the Web UI uses the first entry.
+Valid range 0–8; an invalid value reads as `1` with a log warning. Changes apply
+in about 2 seconds. If you set the number above the real count of proxies, an entry
+that the visitor wrote counts as the client.
 
 The proxy must append an address it saw. Safe:
 
@@ -125,8 +126,8 @@ Local-only routes use the same IP:
 (without a valid API token)
 `POST /api/system/log-level`, `POST /api/system/open-config-file`,
 `GET /api/system/open-config-file/info`. Run on the server, for example
-`curl http://127.0.0.1:8080/api/system/api-token-info`, or send the API token
-where required. With `trusted_proxy_hops = 0`, traffic through the proxy counts
+`curl http://127.0.0.1:8080/api/system/api-token-info`. The last three routes also
+accept the API token. With `trusted_proxy_hops = 0`, traffic through the proxy counts
 as this machine.
 
 ## Validation Checklist

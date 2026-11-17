@@ -2,6 +2,8 @@
 
 Run these steps in order before you push tag `vX.Y.Z`. Each step lists one command and what you should see when it succeeds.
 
+Run `export UV_FROZEN=1` first and keep it set for the whole checklist. With it, every `uv` command below reads `uv.lock` and never writes it. Without it, a uv config that makes a PyPI mirror the default index rewrites the whole lock into mirror URLs, and `git add -A` puts that rewrite into the release commit. The `check-uv-lock-is-public` pre-commit hook stops such a commit.
+
 ## 1. Changelog
 
 ```sh
@@ -10,7 +12,7 @@ uv run python scripts/check_changelog_freshness.py --strict
 
 Exit code 0. If it reports drift, update `CHANGELOG.md` first.
 
-Promote `[Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` and add a new `[Unreleased]` section above it with one placeholder bullet under `### Changed`. The freshness check fails on an empty section until the tag exists.
+Promote `[Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` and add a new `[Unreleased]` section above it with one placeholder bullet under `### Changed`. The freshness check fails on an empty `[Unreleased]` section while commits exist after the latest tag. Keep the placeholder bullet until the tag exists.
 
 ## 2. Tests
 
@@ -22,7 +24,7 @@ uv run pytest --timeout=60
 
 ## 3. Generated and static assets
 
-Pre-commit runs the `--check` form of these generators and fails when an output is stale. Run the commands by hand if the release commit skipped hooks, or when a check fails.
+Pre-commit runs the `--check` form of the minify, precompress, pseudo-locale and API docs generators, and fails when an output is stale. It does not check zh-TW. Run the commands by hand if the release commit skipped hooks, or when a check fails.
 
 ```sh
 uv run python scripts/minify_assets.py
@@ -45,7 +47,7 @@ uv run python scripts/bump_version.py X.Y.Z
 uv run python scripts/bump_version.py --check
 ```
 
-The script updates `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json` (root and `packages.""`), `packages/vscode/package.json`, `CITATION.cff` (`version` and `date-released`), and `.github/ISSUE_TEMPLATE/bug_report.yml` (`placeholder: e.g. X.Y.Z`).
+The script updates `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json` (three `version` fields: the top one, `packages[""]` and `packages["packages/vscode"]`), `packages/vscode/package.json`, `CITATION.cff` (`version` and `date-released`), and `.github/ISSUE_TEMPLATE/bug_report.yml` (`placeholder: e.g. X.Y.Z`).
 
 If `npm install` fails silently under fnm lazy-load, patch the three `version` fields in `package-lock.json` by hand for a metadata-only bump. Do not hand-patch when dependencies changed.
 
@@ -80,7 +82,7 @@ git push --follow-tags origin main
 
 If `make release-check` reported four or more unpushed tags, push one tag at a time: `git push origin vX.Y.Z`.
 
-Watch Actions until `Tests` and `Release` finish green. Confirm PyPI, Open VSX, and the GitHub Release for `vX.Y.Z`.
+Watch Actions until `Tests` and `Release` finish green. Confirm PyPI, Open VSX, and the GitHub Release for `vX.Y.Z`. The Open VSX job publishes only when the repository has the `OPEN_VSX_TOKEN` secret. Without it, the job skips and prints a notice.
 
 ## 7. If a published release is bad
 

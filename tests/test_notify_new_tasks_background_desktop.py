@@ -179,7 +179,7 @@ def test_hidden_page_sends_system_notification_instead_of_visual_hint() -> None:
     assert len(payload["showNotificationCalls"]) == 1
     call = payload["showNotificationCalls"][0]
     assert call["title"] == "AI Intervention Agent"
-    assert call["message"] == "New task added: task-a"
+    assert call["message"] == "New question: task-a"
     assert call["options"]["tag"] == "aiia-new-tasks"
 
 

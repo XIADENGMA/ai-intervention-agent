@@ -16,7 +16,7 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 
-REQUIRED_R319_LOCKS = (
+REQUIRED_LOCKS = (
     "_stats_lock",
     "_providers_lock",
     "_callbacks_lock",
@@ -26,7 +26,7 @@ REQUIRED_R319_LOCKS = (
 )
 """``_create_test_instance()`` 必须初始化的 6 个 lock 字段。"""
 
-REQUIRED_R319_STATE_DICTS = (
+REQUIRED_STATE_DICTS = (
     "_providers",
     "_stats",
     "_callbacks",
@@ -37,7 +37,7 @@ REQUIRED_R319_STATE_DICTS = (
 )
 """``_create_test_instance()`` 必须初始化的 7 个 state dict/list 字段。"""
 
-REQUIRED_R319_LIFECYCLE_ATTRS = (
+REQUIRED_LIFECYCLE_ATTRS = (
     "_executor",
     "_worker_thread",
     "_stop_event",
@@ -51,7 +51,7 @@ REQUIRED_R319_LIFECYCLE_ATTRS = (
 )
 """``_create_test_instance()`` 必须初始化的 lifecycle / scalar attrs。"""
 
-R316_ATTRS_SUBSET = (
+STREAK_ATTRS_SUBSET = (
     "_provider_latency_histograms",
     "_finalized_event_ids",
     "_finalized_max_size",
@@ -59,7 +59,7 @@ R316_ATTRS_SUBSET = (
 """``_create_test_instance()`` 必须初始化这三个与 streak 路径相关的 attr。"""
 
 
-class TestR319HelperExists:
+class TestHelperExists:
     """Layer 1: ``_create_test_instance`` classmethod 必须存在且签名正确。"""
 
     def test_method_exists(self):
@@ -82,7 +82,7 @@ class TestR319HelperExists:
         )
 
 
-class TestR319InstanceIsNotSingleton:
+class TestInstanceIsNotSingleton:
     """Layer 2: 返回值必须是 fresh instance，不是 singleton ``_instance``。
     多次调用应返回不同 instance。"""
 
@@ -106,7 +106,7 @@ class TestR319InstanceIsNotSingleton:
         )
 
 
-class TestR319InstanceHasAllRequiredAttrs:
+class TestInstanceHasAllRequiredAttrs:
     """Layer 3: helper 返回的 instance 必须初始化全部 attr (locks / dicts /
     lifecycle)。"""
 
@@ -117,7 +117,7 @@ class TestR319InstanceHasAllRequiredAttrs:
 
     def test_all_locks_present(self, subtests):
         inst = self._fresh()
-        for attr in REQUIRED_R319_LOCKS:
+        for attr in REQUIRED_LOCKS:
             with subtests.test(attr=attr):
                 assert hasattr(inst, attr), (
                     f"_create_test_instance must init lock `{attr}`"
@@ -130,7 +130,7 @@ class TestR319InstanceHasAllRequiredAttrs:
 
     def test_all_state_dicts_present(self, subtests):
         inst = self._fresh()
-        for attr in REQUIRED_R319_STATE_DICTS:
+        for attr in REQUIRED_STATE_DICTS:
             with subtests.test(attr=attr):
                 assert hasattr(inst, attr), (
                     f"_create_test_instance must init state attr `{attr}`"
@@ -138,23 +138,23 @@ class TestR319InstanceHasAllRequiredAttrs:
 
     def test_all_lifecycle_attrs_present(self, subtests):
         inst = self._fresh()
-        for attr in REQUIRED_R319_LIFECYCLE_ATTRS:
+        for attr in REQUIRED_LIFECYCLE_ATTRS:
             with subtests.test(attr=attr):
                 assert hasattr(inst, attr), (
                     f"_create_test_instance must init lifecycle attr `{attr}`"
                 )
 
-    def test_r316_attrs_subset_covered(self, subtests):
-        """helper 必须初始化 R316_ATTRS_SUBSET 中的三个字段。"""
+    def test_attrs_subset_covered(self, subtests):
+        """helper 必须初始化 STREAK_ATTRS_SUBSET 中的三个字段。"""
         inst = self._fresh()
-        for attr in R316_ATTRS_SUBSET:
+        for attr in STREAK_ATTRS_SUBSET:
             with subtests.test(attr=attr):
                 assert hasattr(inst, attr), (
                     f"helper 必须初始化 `{attr}`（与 setUp 里手动初始化的字段相同）。"
                 )
 
 
-class TestR319InstanceDefaultsAreSafe:
+class TestInstanceDefaultsAreSafe:
     """Layer 4: helper 返回的 instance 默认值是安全的 (test-friendly)。
     - executor is None（不启 worker）
     - config 是 fresh NotificationConfig（不读文件）
@@ -203,7 +203,7 @@ class TestR319InstanceDefaultsAreSafe:
         assert inst._event_queue == []
 
 
-class TestR319EndToEndRuntimeContract:
+class TestEndToEndRuntimeContract:
     """调用 helper 后 ``_send_single_notification`` 不抛 ``AttributeError``，
     ``success_streak`` 正确累加。"""
 

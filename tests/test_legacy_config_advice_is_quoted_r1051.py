@@ -13,10 +13,10 @@ import shlex
 import unittest
 from pathlib import Path
 
-from tests.test_macos_legacy_xdg_config_r113 import _R113TestBase
+from tests.test_macos_legacy_xdg_config_r113 import _TestBase
 
 
-class _OddHome(_R113TestBase):
+class _OddHome(_TestBase):
     """Legacy dual-config layout, with the home directory renamed to ``self.home_name``."""
 
     home_name = "home"

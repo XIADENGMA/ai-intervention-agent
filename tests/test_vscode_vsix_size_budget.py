@@ -62,23 +62,23 @@ class TestSizeBudgetDefaultsArePresent:
         )
 
     # 除宽区间外，锁住当前默认阈值；调整须同步改下面两个测试（WARN=3 MB / FAIL=5 MB）。
-    EXPECTED_WARN_MB_R49 = 3
-    EXPECTED_FAIL_MB_R49 = 5
+    EXPECTED_WARN_MB = 3
+    EXPECTED_FAIL_MB = 5
 
-    def test_warn_default_matches_r49_anchor(self) -> None:
+    def test_warn_default_matches_anchor(self) -> None:
         warn_mb = _extract_default_mb("WARN_PACKED_MB_DEFAULT")
-        assert warn_mb == self.EXPECTED_WARN_MB_R49, (
+        assert warn_mb == self.EXPECTED_WARN_MB, (
             f"WARN_PACKED_MB_DEFAULT={warn_mb} MB 与测试锚定值 "
-            f"{self.EXPECTED_WARN_MB_R49} MB 不一致；"
-            "若确需调整，请同步修改 EXPECTED_WARN_MB_R49 + CHANGELOG。"
+            f"{self.EXPECTED_WARN_MB} MB 不一致；"
+            "若确需调整，请同步修改 EXPECTED_WARN_MB + CHANGELOG。"
         )
 
-    def test_fail_default_matches_r49_anchor(self) -> None:
+    def test_fail_default_matches_anchor(self) -> None:
         fail_mb = _extract_default_mb("FAIL_PACKED_MB_DEFAULT")
-        assert fail_mb == self.EXPECTED_FAIL_MB_R49, (
+        assert fail_mb == self.EXPECTED_FAIL_MB, (
             f"FAIL_PACKED_MB_DEFAULT={fail_mb} MB 与测试锚定值 "
-            f"{self.EXPECTED_FAIL_MB_R49} MB 不一致；"
-            "若确需调整，请同步修改 EXPECTED_FAIL_MB_R49 + CHANGELOG。"
+            f"{self.EXPECTED_FAIL_MB} MB 不一致；"
+            "若确需调整，请同步修改 EXPECTED_FAIL_MB + CHANGELOG。"
         )
 
     def test_warn_le_fail(self) -> None:

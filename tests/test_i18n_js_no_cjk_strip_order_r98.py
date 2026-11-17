@@ -40,7 +40,7 @@ def _load_scanner_module():
     return module
 
 
-class TestStripCommentsLineFirstR98(unittest.TestCase):
+class TestStripCommentsLineFirst(unittest.TestCase):
     """``blank_comments`` 须先剥行注释再剥块注释。"""
 
     def test_line_comment_with_bare_block_opener_does_not_swallow_code(
@@ -145,7 +145,7 @@ class TestStripCommentsLineFirstR98(unittest.TestCase):
         )
 
 
-class TestScanFileEndToEndR98(unittest.TestCase):
+class TestScanFileEndToEnd(unittest.TestCase):
     """临时 ``.js`` 走 ``scan_file()``，行注释陷阱后仍能报出硬编码 CJK。"""
 
     def test_scan_file_catches_cjk_after_line_comment_with_block_opener(

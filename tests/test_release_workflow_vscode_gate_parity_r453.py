@@ -34,7 +34,7 @@ def test_release_build_job_runs_vscode_check_before_upload() -> None:
     upload = build.index("path: packages/vscode/*.vsix")
 
     assert npm_ci < check < upload, (
-        "release build job must install Node deps, run the VSCode "
+        "release build job must install Node deps, run the VS Code "
         "test+package gate, then upload the produced VSIX"
     )
 

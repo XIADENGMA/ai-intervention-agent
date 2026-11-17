@@ -53,7 +53,7 @@ class TestModernSecurityHeaders(unittest.TestCase):
             'response.headers["X-XSS-Protection"] = "1; mode=block"',
             self.src,
             "X-XSS-Protection 已从 '1; mode=block' 改为 '0'。如果你正在"
-            "回退本变更，请先阅读 round-16.3 commit message（auditor 自身"
+            "回退本变更，请先看改成 '0' 的那次提交的说明（auditor 自身"
             "可被武器化做 XSS）；如果只是 typo，请改回 '0'。",
         )
         # 也禁单独的 "1"
@@ -97,8 +97,8 @@ class TestModernSecurityHeaders(unittest.TestCase):
         self.assertIn(
             "script-src 'self' 'nonce-",
             self.src,
-            "round-16.3 调整了 X-XSS-Protection 和加 COOP，**不**应触动"
-            "CSP nonce 主体。如果这条 fail 了，说明本次 commit 越界。",
+            "调整 X-XSS-Protection 和加 COOP **不**应触动"
+            "CSP nonce 主体。如果这条 fail 了，说明这次改动越界。",
         )
 
     def test_existing_headers_not_regressed(self) -> None:
@@ -106,24 +106,23 @@ class TestModernSecurityHeaders(unittest.TestCase):
         self.assertIn(
             'response.headers["X-Frame-Options"] = "DENY"',
             self.src,
-            "X-Frame-Options 不能在 round-16.3 中被误删；它是 clickjacking "
+            "X-Frame-Options 不能被误删；它是 clickjacking "
             "防御的基础，与 CSP frame-ancestors 互为冗余。",
         )
         self.assertIn(
             'response.headers["X-Content-Type-Options"] = "nosniff"',
             self.src,
-            "X-Content-Type-Options 不能在 round-16.3 中被误删；防 MIME "
-            "sniffing 攻击。",
+            "X-Content-Type-Options 不能被误删；防 MIME sniffing 攻击。",
         )
         self.assertIn(
             'response.headers["Referrer-Policy"]',
             self.src,
-            "Referrer-Policy 不能在 round-16.3 中被误删。",
+            "Referrer-Policy 不能被误删。",
         )
         self.assertIn(
             'response.headers["Permissions-Policy"]',
             self.src,
-            "Permissions-Policy 不能在 round-16.3 中被误删。",
+            "Permissions-Policy 不能被误删。",
         )
 
 

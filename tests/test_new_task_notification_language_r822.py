@@ -176,7 +176,7 @@ class TestTheDesktopNotificationSpeaksThePagesLanguage:
         several = _run(COUNT_TWO, AWAY, True, None)
         named = _run(ONE_NAMED, AWAY, True, None)
         assert [n["body"] for n in several["shown"]] == ["Received 2 new task(s)"]
-        assert [n["body"] for n in named["shown"]] == ["New task added: task-a"]
+        assert [n["body"] for n in named["shown"]] == ["New question: task-a"]
 
     def test_a_missing_translation_never_shows_a_raw_key(self) -> None:
         # ``t`` that echoes the key (what the real one does for an unknown key)
@@ -250,7 +250,7 @@ class TestAnInsecurePageStillTellsTheUserAboutTheRequest:
     def test_the_fallback_still_happens_without_the_i18n_module(self) -> None:
         out = _run(ONE_NAMED, AWAY, False, None)
         assert out["inPage"] == [
-            {"title": "AI Intervention Agent", "message": "New task added: task-a"}
+            {"title": "AI Intervention Agent", "message": "New question: task-a"}
         ]
         assert out["shown"] == []
 
@@ -321,5 +321,5 @@ class TestTheLocaleTables:
     def test_the_sentence_is_translated(self, locale: str) -> None:
         en = json.loads((LOCALES / "en.json").read_text(encoding="utf-8"))
         other = json.loads((LOCALES / f"{locale}.json").read_text(encoding="utf-8"))
-        assert en["notify"]["newTask"] == "New task added: {id}"
+        assert en["notify"]["newTask"] == "New question: {id}"
         assert other["notify"]["newTask"] != en["notify"]["newTask"]

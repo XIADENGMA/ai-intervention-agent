@@ -147,8 +147,8 @@ class NetworkSecurityMixin:
         )
 
         if not isinstance(raw, dict):
-            # 文件里写成不是表的 network_security 到不了这里：get_network_security_config 先按
-            # 文件里非表类型在 ``get_network_security_config`` 已处理；此处给直接调用方兜底
+            # 文件里写成不是表的 network_security 到不了这里：``get_network_security_config``
+            # 已按“读不出来”处理；这里只给直接调用本函数的调用方兜底
             raw = {}
 
         def given_or_default(key: str) -> Any:
@@ -449,9 +449,11 @@ class NetworkSecurityMixin:
             return self._network_security_when_unreadable(e)
 
     def _network_security_when_unreadable(self, error: Exception) -> dict[str, Any]:
-        """文件存在、有内容、却读不出来（TOML 语法错误、重复的键、编码不对、没有权限），或者
-        ``network_security`` 写成了不是表的东西（字符串、数字、数组……）、或 ``blocked_ips`` 里有
-        ``blocked_ips`` 含无效条目等不可读情形时返回哪一份生效配置。
+        """配置读不出来时，返回哪一份生效配置。
+
+        “读不出来”有三种：文件存在、有内容，却读不出来（TOML 语法错误、重复的键、编码不对、
+        没有权限）；``network_security`` 写成了不是表的东西（字符串、数字、数组……）；
+        ``blocked_ips`` 不是列表，或有不是 IP 地址也不是网段的条目。
 
         不知道用户想要什么，就不能放开任何东西：
 

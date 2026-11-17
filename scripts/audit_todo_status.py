@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""TODO 状态审计：读 TODO.md 与 CHANGELOG.md，输出映射表。
+"""TODO 状态审计：读 TODO.md 与 CHANGELOG.md，输出对应表。
 
-TODO.md 是本地 gitignored 笔记；发布说明里的 commit anchor 很少写明
-「Closes TODO #X」，单靠复选框看不出某项是否已在 CHANGELOG 中体现。
-脚本只读这两个文件，结果写到 stdout，不改磁盘。
+TODO.md 是被 .gitignore 忽略的本地笔记。发布说明很少写「Closes TODO #X」，
+单靠复选框看不出某项是否已写进 CHANGELOG。脚本只读这两个文件，结果写到
+stdout，不改磁盘。
 
 用法::
 
@@ -12,8 +12,8 @@ TODO.md 是本地 gitignored 笔记；发布说明里的 commit anchor 很少写
     python scripts/audit_todo_status.py --strict
 
 流程：解析 ``- [ ]`` / ``- [x]`` 行 → 抽关键词（如 BUG\\d+）→ 在
-CHANGELOG 里搜 anchor → 打表。``--strict`` 时若有 open 项找不到
-addressing commit 则 exit 1。
+CHANGELOG 里找对应条目 → 打表。``--strict`` 时，只要有未完成项在 CHANGELOG
+里找不到对应条目，就以退出码 1 结束。
 """
 
 from __future__ import annotations
@@ -138,14 +138,14 @@ def main() -> int:
     parser.add_argument(
         "--strict",
         action="store_true",
-        help="有 TODO 项找不到对应的提交时，以退出码 1 结束",
+        help="有未完成（open）的 TODO 项在 CHANGELOG.md 里找不到对应条目时，以退出码 1 结束",
     )
     args = parser.parse_args()
 
     if not TODO_MD.exists():
         print(
-            "warn: TODO.md 不存在 (它是 .gitignored 的 user scratchpad)。"
-            "本工具需要 user 本地有 TODO.md。",
+            "警告：TODO.md 不存在（它是被 .gitignore 忽略的本地笔记）。"
+            "这个脚本要读你本地的 TODO.md。",
             file=sys.stderr,
         )
         return 0
@@ -166,7 +166,7 @@ def main() -> int:
             if len(addressing) > 3:
                 addressed_by += f" (+{len(addressing) - 3} more)"
         else:
-            addressed_by = "(none found)" if status == "open" else "(未追踪到 anchor)"
+            addressed_by = "(none found)" if status == "open" else "(no anchor found)"
             if status == "open":
                 untracked_count += 1
         rows.append(

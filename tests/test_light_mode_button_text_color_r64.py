@@ -31,7 +31,7 @@ def _read_template() -> str:
     return TEMPLATE_FILE.read_text(encoding="utf-8")
 
 
-class TestR64ButtonSpanInheritsLightColor(unittest.TestCase):
+class TestButtonSpanInheritsLightColor(unittest.TestCase):
     """浅色模式按钮内 span 使用 ``color: inherit``。"""
 
     def setUp(self) -> None:
@@ -71,7 +71,7 @@ class TestR64ButtonSpanInheritsLightColor(unittest.TestCase):
                 )
 
 
-class TestR64HoverEffectsLightMode(unittest.TestCase):
+class TestHoverEffectsLightMode(unittest.TestCase):
     """浅色模式按钮 hover 阴影与 ``::after`` 发光层。"""
 
     def setUp(self) -> None:
@@ -124,7 +124,7 @@ class TestR64HoverEffectsLightMode(unittest.TestCase):
         )
 
 
-class TestR64TemplateButtonsStillUseSpanI18n(unittest.TestCase):
+class TestTemplateButtonsStillUseSpanI18n(unittest.TestCase):
     """按钮文案须在 ``<span data-i18n>`` 内，否则浅色 span 规则不生效。"""
 
     # 用户最初报告的 5 个 + chrome-devtools 实测发现的 6 个，共 11 个 .btn 按钮

@@ -23,7 +23,7 @@ SECTION_MAPPING: dict[str, str] = {
     "AppleScript executor (macOS only) · security model": (
         "AppleScript executor（仅 macOS）· 安全模型"
     ),
-    "macOS native notifications": "macOS 原生通知",
+    "macOS notification banners": "macOS 通知横幅",
     "Build a VSIX (.vsix)": "生成 VSIX（.vsix）",
     "Development & Tests": "开发与测试",
     "Troubleshooting": "排错",

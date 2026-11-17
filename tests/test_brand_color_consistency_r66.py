@@ -105,7 +105,7 @@ class TestFindIosBlueLocations(unittest.TestCase):
         self.assertEqual(guard.find_ios_blue_locations(".x { color: red; }"), [])
 
 
-class TestCountIosBlueHexR99(unittest.TestCase):
+class TestCountIosBlueHex(unittest.TestCase):
     """``count_ios_blue_hex`` 识别 ``#007aff`` 多种写法。"""
 
     def test_basic_lowercase(self) -> None:
@@ -144,7 +144,7 @@ class TestCountIosBlueHexR99(unittest.TestCase):
         self.assertEqual(guard.count_ios_blue_hex(src), 0)
 
 
-class TestFindIosBlueHexLocationsR99(unittest.TestCase):
+class TestFindIosBlueHexLocations(unittest.TestCase):
     """``find_ios_blue_hex_locations`` 返回行号与行内容。"""
 
     def test_returns_line_number_and_content(self) -> None:
@@ -162,7 +162,7 @@ class TestFindIosBlueHexLocationsR99(unittest.TestCase):
         )
 
 
-class TestIosBlueHexFamilyR109(unittest.TestCase):
+class TestIosBlueHexFamily(unittest.TestCase):
     """hex 扫描须覆盖 iOS 蓝三个 variant：``#007aff``、``#0a84ff``、``#0056cc``。
 
     union 正则一并计数；baseline 拆解为 7 + 1 + 1。
@@ -267,7 +267,7 @@ class TestIosBlueHexFamilyR109(unittest.TestCase):
         )
 
 
-class TestScanCssFilesReturnsBothFormsR99(unittest.TestCase):
+class TestScanCssFilesReturnsBothForms(unittest.TestCase):
     """``scan_css_files`` 须返回 rgba 与 hex 四套计数（4-tuple）。"""
 
     def test_returns_4_tuple(self) -> None:

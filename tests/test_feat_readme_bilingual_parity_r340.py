@@ -53,7 +53,7 @@ class TestLayer2SectionIndexParity:
         ("Screenshots", "界面截图"),
         ("Key features", "主要特性"),
         ("Architecture overview", "架构总览"),
-        ("VS Code extension", "VS Code 插件"),
+        ("VS Code extension", "VS Code 扩展"),
         ("Configuration", "配置说明"),
         ("Documentation", "文档"),
         ("Related projects", "同类产品"),

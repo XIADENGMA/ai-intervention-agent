@@ -12,11 +12,14 @@
 
 ### `class NotificationTrigger`
 
-通知触发时机：立即/延迟/重复/反馈收到/错误
+通知触发时机：立即/延迟/重复/反馈收到/错误。
+
+``NotificationManager`` 只处理 ``IMMEDIATE`` 和 ``DELAYED``。其余三个值的事件只入队，
+不会触发发送。
 
 ### `class NotificationPriority`
 
-通知优先级：用于路由、降级与节流。
+通知优先级。事件上存着这个值，但发送流程不读它：它不影响路由、降级和节流。
 
 ### `class NotificationEvent`
 

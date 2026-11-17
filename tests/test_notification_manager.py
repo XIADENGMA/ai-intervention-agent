@@ -106,10 +106,10 @@ class TestNotificationManagerConfigRefresh(unittest.TestCase):
         # 验证 mtime 已被设置（不为 0）
         self.assertNotEqual(initial_mtime, 0.0, "首次刷新后 mtime 应该被设置")
 
-        # 再次刷新（应该使用缓存，因为文件未变化）
+        # 再次刷新（文件没变，不该重读）
         self.manager.refresh_config_from_file()
 
-        # 验证 mtime 没有变化（使用了缓存）
+        # mtime 没变（这里只观察 mtime，不统计 get_section 的调用次数）
         self.assertEqual(
             self.manager._config_file_mtime,
             initial_mtime,
@@ -179,7 +179,7 @@ class TestNotificationManagerTypeValidation(unittest.TestCase):
         # 刷新配置
         self.manager.refresh_config_from_file(force=True)
 
-        # 验证使用了默认值
+        # 配置值无法识别时，bark_enabled 仍是布尔值（这里不断言具体取值）
         self.assertIsInstance(self.manager.config.bark_enabled, bool)
 
     def test_valid_sound_volume(self):
@@ -260,62 +260,40 @@ class TestNotificationManagerThreadSafety(unittest.TestCase):
 
 
 class TestNotificationManagerBarkProvider(unittest.TestCase):
-    """测试 Bark 提供者动态更新"""
+    """测试 Bark 提供者随配置动态更新"""
 
-    @classmethod
-    def setUpClass(cls):
-        """测试类初始化"""
-        cls.config_path = _resolve_test_config_path()
-        cls.backup_path = cls.config_path.with_name(
-            cls.config_path.name + ".backup_test"
-        )
-
-        # 确保配置文件存在，并备份基线
-        _ensure_test_config_file_exists(cls.config_path)
-        shutil.copy(cls.config_path, cls.backup_path)
-
-    @classmethod
-    def tearDownClass(cls):
-        """测试类清理"""
-        # 恢复原配置
-        if cls.backup_path.exists():
-            shutil.copy(cls.backup_path, cls.config_path)
-            os.remove(cls.backup_path)
-
-    def setUp(self):
-        """每个测试前的准备"""
-        from ai_intervention_agent.notification_manager import (
-            NotificationType,
-            notification_manager,
-        )
-
-        self.manager = notification_manager
-        self.NotificationType = NotificationType
-
-    def tearDown(self):
-        """每个测试后的清理"""
-        # 恢复配置
-        if self.backup_path.exists():
-            shutil.copy(self.backup_path, self.config_path)
+    @staticmethod
+    def _refresh_with(mgr, *, bark_enabled: bool, mtime: float) -> None:
+        mock_cfg = MagicMock()
+        mock_cfg.config_file.stat.return_value.st_mtime = mtime
+        mock_cfg.get_section.return_value = {
+            "bark_enabled": bark_enabled,
+            "bark_device_key": "key",
+            "sound_volume": 80,
+        }
+        with (
+            patch(
+                "ai_intervention_agent.notification_manager.CONFIG_FILE_AVAILABLE", True
+            ),
+            patch(
+                "ai_intervention_agent.notification_manager.get_config",
+                return_value=mock_cfg,
+            ),
+        ):
+            mgr.refresh_config_from_file(force=True)
 
     def test_bark_provider_follows_config(self):
-        """测试 Bark 提供者跟随配置变化"""
-        # 强制刷新获取当前配置
-        self.manager.refresh_config_from_file(force=True)
+        """刷新配置后，Bark 提供者的注册状态与 bark_enabled 一致"""
+        mgr = _make_manager()
+        mgr.config.bark_enabled = False
 
-        # 获取当前 bark_enabled 状态
-        bark_enabled = self.manager.config.bark_enabled
-        has_bark_provider = self.NotificationType.BARK in self.manager._providers
+        self._refresh_with(mgr, bark_enabled=True, mtime=2000.0)
+        with mgr._providers_lock:
+            self.assertIn(NotificationType.BARK, mgr._providers)
 
-        # 验证配置和提供者状态一致
-        # 注意：提供者可能因为其他原因不可用（如导入失败）
-        if bark_enabled:
-            # 如果 bark_enabled 为 True，提供者应该存在（除非导入失败）
-            pass  # 这里不强制验证，因为 BarkNotificationProvider 可能不可用
-        else:
-            # 如果 bark_enabled 为 False，提供者不应该存在
-            # 但由于初始化顺序问题，这里也不强制验证
-            pass
+        self._refresh_with(mgr, bark_enabled=False, mtime=3000.0)
+        with mgr._providers_lock:
+            self.assertNotIn(NotificationType.BARK, mgr._providers)
 
 
 class TestNotificationManagerRetryAndStats(unittest.TestCase):
@@ -942,7 +920,7 @@ class TestNotificationManagerBoundary(unittest.TestCase):
         self.assertIsNotNone(self.manager.config)
 
     def test_config_extreme_sound_volume(self):
-        """测试极端音量值"""
+        """测试极端音量值：赋值后 sound_volume 仍是数字"""
         # 测试负数
         self.manager.config.sound_volume = -100
         self.assertIsInstance(self.manager.config.sound_volume, (int, float))
@@ -975,7 +953,7 @@ class TestNotificationManagerInitEdge(unittest.TestCase):
     """覆盖 __init__ 中的异常路径和条件分支"""
 
     def test_from_config_exception_raises_notification_error(self):
-        """lines 257-259: NotificationConfig.from_config_file 抛异常"""
+        """from_config_file 抛异常时，NotificationManager() 抛 NotificationError（消息含“初始化失败”）"""
         from ai_intervention_agent.notification_manager import (
             NotificationError,
             NotificationManager,
@@ -995,7 +973,7 @@ class TestNotificationManagerInitEdge(unittest.TestCase):
             NotificationManager._instance = old_instance
 
     def test_debug_mode_init(self):
-        """lines 320-321: config.debug=True 时的初始化"""
+        """config.debug 为真时，NotificationManager() 能正常初始化，config.debug 保持为真"""
         from ai_intervention_agent.notification_manager import NotificationManager
 
         old_instance = NotificationManager._instance
@@ -1016,7 +994,7 @@ class TestNotificationManagerInitEdge(unittest.TestCase):
             NotificationManager._instance = old_instance
 
     def test_bark_enabled_init(self):
-        """lines 329-330: bark_enabled=True 时注册 provider"""
+        """bark_enabled 为真时，NotificationManager() 初始化时注册 Bark 提供者"""
         from ai_intervention_agent.notification_manager import NotificationManager
 
         old_instance = NotificationManager._instance
@@ -1033,6 +1011,7 @@ class TestNotificationManagerInitEdge(unittest.TestCase):
             ):
                 mgr = NotificationManager()
                 self.assertTrue(mgr.config.bark_enabled)
+                self.assertIn(NotificationType.BARK, mgr._providers)
         finally:
             NotificationManager._instance = old_instance
 
@@ -1041,7 +1020,7 @@ class TestNotificationManagerDCLBranches(unittest.TestCase):
     """覆盖 __new__ / __init__ 双重检查锁定模式的内层分支"""
 
     def test_new_dcl_inner_branch_already_created(self):
-        """239->242: __new__ 中另一个线程抢先创建了 _instance"""
+        """__new__ 中另一个线程抢先创建了 _instance"""
         from ai_intervention_agent.notification_manager import NotificationManager
 
         old_instance = NotificationManager._instance
@@ -1069,7 +1048,7 @@ class TestNotificationManagerDCLBranches(unittest.TestCase):
             NotificationManager._lock = old_lock
 
     def test_init_dcl_inner_branch_already_initialized(self):
-        """line 252: __init__ 中另一个线程抢先完成了初始化"""
+        """__init__ 中另一个线程抢先完成了初始化"""
         from ai_intervention_agent.notification_manager import NotificationManager
 
         old_instance = NotificationManager._instance
@@ -1106,7 +1085,7 @@ class TestNotificationManagerDCLBranches(unittest.TestCase):
             NotificationManager._lock = old_lock
 
     def test_send_with_non_immediate_non_delayed_trigger(self):
-        """452->473: trigger 不是 IMMEDIATE 也不是 DELAYED 时直通返回"""
+        """trigger 不是 IMMEDIATE 也不是 DELAYED 时直通返回"""
         from ai_intervention_agent.notification_manager import notification_manager
         from ai_intervention_agent.notification_models import NotificationTrigger
 
@@ -1121,7 +1100,7 @@ class TestNotificationManagerDCLBranches(unittest.TestCase):
 
 
 class TestNotificationManagerDelayedShutdown(unittest.TestCase):
-    """lines 456-457: DELAYED 触发时检测到 _shutdown_called 跳过调度"""
+    """DELAYED 触发时检测到 _shutdown_called 跳过调度"""
 
     def test_delayed_notify_skipped_mid_flight(self):
         """模拟：进入 send_notification 时未 shutdown，到 DELAYED 分支时已 shutdown"""
@@ -1151,29 +1130,8 @@ class TestNotificationManagerDelayedShutdown(unittest.TestCase):
             notification_manager._shutdown_called = False
 
 
-def run_tests():
-    """运行所有测试"""
-    # 创建测试套件
-    loader = unittest.TestLoader()
-    suite = unittest.TestSuite()
-
-    # 添加测试类
-    suite.addTests(loader.loadTestsFromTestCase(TestNotificationManagerConfigRefresh))
-    suite.addTests(loader.loadTestsFromTestCase(TestNotificationManagerTypeValidation))
-    suite.addTests(loader.loadTestsFromTestCase(TestNotificationManagerThreadSafety))
-    suite.addTests(loader.loadTestsFromTestCase(TestNotificationManagerBarkProvider))
-    suite.addTests(loader.loadTestsFromTestCase(TestNotificationManagerRetryAndStats))
-    suite.addTests(loader.loadTestsFromTestCase(TestNotificationManagerPerformance))
-
-    # 运行测试
-    runner = unittest.TextTestRunner(verbosity=2)
-    result = runner.run(suite)
-
-    return result.wasSuccessful()
-
-
 # ---------------------------------------------------------------------------
-# 边界路径补充（原 test_notification_manager_extended.py）
+# 边界路径补充
 # ---------------------------------------------------------------------------
 from ai_intervention_agent.notification_models import (
     NotificationEvent,
@@ -1304,7 +1262,7 @@ class TestNotificationConfigEdgeCases(unittest.TestCase):
             self.assertRaises(NotificationError, NotificationConfig.from_config_file)
 
     def test_from_config_file_volume_default(self):
-        """get_section() 通过 Pydantic ClampedInt 将无效值钳位为默认值 80"""
+        """sound_volume 为 80（百分数）时，from_config_file 得到内部音量 0.8（0 到 1 的小数）"""
         from ai_intervention_agent.notification_manager import NotificationConfig
 
         mock_cfg = MagicMock()
@@ -2288,7 +2246,7 @@ class TestFromConfigFileSafeInt(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# _process_event: TimeoutError 分支 (lines 559-579)
+# _process_event: TimeoutError 分支
 # ──────────────────────────────────────────────────────────
 
 
@@ -2454,7 +2412,7 @@ class TestProcessEventBarkTimeoutWindow(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# _process_event: 外层 Exception 分支 (lines 616-636)
+# _process_event: 外层 Exception 分支
 # ──────────────────────────────────────────────────────────
 
 
@@ -2497,7 +2455,7 @@ class TestProcessEventOuterException(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# shutdown 边界异常 (lines 800-813, 822-823)
+# shutdown 边界异常
 # ──────────────────────────────────────────────────────────
 
 
@@ -2698,7 +2656,7 @@ class TestShutdownGracePeriod(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# _update_bark_provider 错误路径 (lines 1045-1051)
+# _update_bark_provider 错误路径
 # ──────────────────────────────────────────────────────────
 
 
@@ -2747,13 +2705,13 @@ class TestUpdateBarkProviderErrors(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# refresh_config_from_file: safe_bool 分支 (lines 870-877)
+# refresh_config_from_file：配置模型把 int、float 和字符串转成布尔值
 # ──────────────────────────────────────────────────────────
 
 
 class TestRefreshSafeBoolBranches(unittest.TestCase):
     def test_int_and_float_coercion(self):
-        """refresh 时 safe_bool 处理 int/float"""
+        """refresh 时，配置模型把 int 和 float 转成布尔值"""
         mgr = _make_manager()
         mock_cfg = MagicMock()
         mock_file = MagicMock()
@@ -2778,7 +2736,7 @@ class TestRefreshSafeBoolBranches(unittest.TestCase):
             self.assertFalse(mgr.config.debug)
 
     def test_string_true_false_unknown(self):
-        """refresh 时 safe_bool 处理各种字符串"""
+        """refresh 时，配置模型把 "yes"、"on"、"off"、"no" 这类字符串转成布尔值"""
         mgr = _make_manager()
         mock_cfg = MagicMock()
         mock_file = MagicMock()
@@ -2831,7 +2789,7 @@ class TestRefreshSafeBoolBranches(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# _schedule_retry 边界 (lines 497-507)
+# _schedule_retry 边界
 # ──────────────────────────────────────────────────────────
 
 
@@ -2868,7 +2826,7 @@ class TestScheduleRetryEdge(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# stats 异常静默 (lines 435-437, 486-488, 529-530, etc.)
+# stats 异常静默
 # ──────────────────────────────────────────────────────────
 
 
@@ -2970,7 +2928,7 @@ class TestStatsExceptionSilenced(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# get_status stats 异常 (lines 1131-1132, 1149-1152)
+# get_status stats 异常
 # ──────────────────────────────────────────────────────────
 
 

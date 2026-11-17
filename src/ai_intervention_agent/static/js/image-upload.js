@@ -196,8 +196,9 @@ function cleanupAllObjectURLs() {
   );
 }
 
-// The preview URLs that a picture still attached is shown and enlarged with: the pictures of
-// the composer and the ones parked for another task (taskImages, a switch back draws them again).
+// The preview URLs of the pictures that are still attached. They show the thumbnail and the large
+// view: the pictures of the composer and the ones parked for another task (taskImages, a switch
+// back draws them again).
 // A URL that ages out while it is in this set leaves the strip with broken thumbnails and the large
 // view with nothing to load, for a picture that is still attached and still goes out with the answer
 // (its File is sent, not its URL). Revoking frees nothing while the item holds the File, so only what
@@ -1059,9 +1060,9 @@ async function handleFileUpload(pickedFiles) {
   updateImagePreviewVisibility();
 
   if (fileCount > 1) {
-    // A batch of which nothing was added says why (the count alone said "0/5" and the
-    // reasons shown one by one were gone); a batch with files added, or one that was only
-    // cancelled (nothing to say), keeps the count.
+    // A batch of which nothing was added says why (the count alone said "Processed 5 files,
+    // 0 succeeded" and the reasons shown one by one were gone); a batch with files added, or
+    // one that was only cancelled (nothing to say), keeps the count.
     const reasons = successful === 0 ? _batchFailureReasons(files) : "";
     if (reasons) {
       showStatus(
@@ -1571,7 +1572,7 @@ function closeImageModal() {
   _detachImageModalKeydownHandlers();
 
   // Nothing is open any more, so a ``load`` that is still on its way has no caption to write,
-  // and the element lets go of the image: up to 10 MB that nobody is looking at, and the pixels of
+  // and the element lets go of the image: a large picture that nobody is looking at, and the pixels of
   // the next image cannot be read off this one.
   _imageModalOpenSerial += 1;
   _imageModalSource = "";

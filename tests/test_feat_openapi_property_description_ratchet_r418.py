@@ -16,7 +16,7 @@ TESTS_DIR = REPO_ROOT / "tests"
 sys.path.insert(0, str(TESTS_DIR))
 
 
-def _import_r412_module():
+def _import_module():
     """Import completeness test module for MIN_NON_ENVELOPE_DESC_COVERAGE."""
     return importlib.import_module(
         "test_feat_openapi_property_description_completeness_r412"
@@ -27,8 +27,8 @@ class TestLayer1RatchetThresholdUplifted:
     """Layer 1: MIN_NON_ENVELOPE_DESC_COVERAGE ≥ 0.70。"""
 
     def test_min_coverage_ratcheted_to_70_percent(self):
-        r412 = _import_r412_module()
-        actual = r412.MIN_NON_ENVELOPE_DESC_COVERAGE
+        ratchet_module = _import_module()
+        actual = ratchet_module.MIN_NON_ENVELOPE_DESC_COVERAGE
         assert actual >= 0.70, (
             f"MIN_NON_ENVELOPE_DESC_COVERAGE is {actual:.2f}, "
             f"expected >= 0.70. Do not lower the ratchet without documenting why "
@@ -40,9 +40,9 @@ class TestLayer2ActualCoverageMeetsNewThreshold:
     """Layer 2: 当前 codebase 实际 coverage ≥ 0.70。"""
 
     def test_actual_coverage_above_70_percent(self):
-        r412 = _import_r412_module()
-        props = r412._collect_all_properties()
-        envelope = r412.ENVELOPE_FIELD_NAMES
+        ratchet_module = _import_module()
+        props = ratchet_module._collect_all_properties()
+        envelope = ratchet_module.ENVELOPE_FIELD_NAMES
         non_env = [(f, p, n, pd) for f, p, n, pd in props if n not in envelope]
         if not non_env:
             return

@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 WEBVIEW_UI_JS = REPO_ROOT / "packages" / "vscode" / "webview-ui.js"
 
 
-class TestTickTypingGuardR700(unittest.TestCase):
+class TestTickTypingGuard(unittest.TestCase):
     """倒计时归零但用户仍在输入时，webview tick 不得触发 autoSubmit。
 
     ``extends_limit_reached`` 后改提交已输入内容；见
@@ -30,7 +30,7 @@ class TestTickTypingGuardR700(unittest.TestCase):
         self.assertIn("autoSubmit()", snippet)
 
 
-class TestTabLabelPrefersHeaderLabelR700(unittest.TestCase):
+class TestTabLabelPrefersHeaderLabel(unittest.TestCase):
     """任务标签优先 ``header_label``，``task_id`` 仅兜底（tooltip 保留全 ID）。"""
 
     def test_tab_label_logic(self) -> None:

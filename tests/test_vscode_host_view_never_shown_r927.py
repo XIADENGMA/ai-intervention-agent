@@ -6,7 +6,7 @@ notifying). It learnt whether the panel is in view only from the panel itself, w
 is resolved, when its visibility changes and when it is disposed, and ``isViewVisible`` started as
 ``true``. In a window where the AI Intervention Agent view was never opened (another view in the
 side bar, the side bar closed, the chat in front), the panel never reported anything: the host took
-it for visible and stayed quiet, and there was no panel to notify either, so the plugin showed no
+it for visible and stayed quiet, and there was no panel to notify either, so the extension showed no
 notification at all.
 
 ``isViewVisible`` now starts as ``false``; the panel switches it on when it is resolved in view and

@@ -25,7 +25,7 @@ JS_PATH = (
 )
 
 
-class TestCountdownDomCacheR266(unittest.TestCase):
+class TestCountdownDomCache(unittest.TestCase):
     """1Hz countdown 路径的 DOM ref 缓存契约。"""
 
     @classmethod

@@ -37,8 +37,8 @@ Two kinds of test below:
   (``module.stripTypeScriptTypes``, so no ``node_modules`` is needed), with a fake
   ``vscode``, a fake ``child_process.execFile`` and ``process.platform`` set to ``darwin``,
   so the arguments the provider really builds can be read on any machine. These skip when
-  ``node`` is missing or older than 22.13 (no ``stripTypeScriptTypes``); they used to skip
-  on every tree installed from the lock, which holds the native TypeScript 7 that has no
+  ``node`` is missing or older than 22.13 (no ``stripTypeScriptTypes``). The harness does
+  not use the ``typescript`` package: the lock holds the native TypeScript 7, which has no
   ``lib/typescript.js`` to transpile with. The host tests in
   ``packages/vscode/test/notification-providers.test.js`` check the same on a real macOS
   host and, when asked to (``AIIA_REAL_TERMINAL_NOTIFIER=1``), against the real binary run
@@ -325,8 +325,8 @@ def test_the_provider_runs_are_not_skipped_by_mistake() -> None:
 
     ``module.stripTypeScriptTypes`` is still marked experimental. The skip of the tests below
     is for a machine whose Node is too old, not for the day the function is renamed or taken
-    out: with Node 24 or newer, finding none fails here, so the 80 tests cannot go back to
-    skipping unseen, as they did for as long as the lock held a TypeScript with no JS API.
+    out: with Node 24 or newer, finding none fails here, so the tests below cannot skip
+    unseen.
     """
     node = shutil.which("node")
     if node is None:

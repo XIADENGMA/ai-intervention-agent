@@ -2,11 +2,11 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "AI Intervention Agent"
 abstract: >
-  An MCP (Model Context Protocol) server that lets a human intervene
-  in real time during AI-assisted development workflows. Through a
-  Web UI shared by browsers and the VS Code extension, the user can
-  review the agent's current context, send fresh instructions, and
-  approve or redirect the agent via the `interactive_feedback` tool.
+  An MCP (Model Context Protocol) server with a Web UI. An AI agent
+  calls the `interactive_feedback` tool to ask a person a question,
+  and waits for the reply, screenshots or option picks before it
+  continues. The person answers in a browser or in the VS Code
+  extension.
 type: software
 license: MIT
 url: "https://github.com/xiadengma/ai-intervention-agent"

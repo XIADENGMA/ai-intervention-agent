@@ -113,7 +113,11 @@ def get_mcp_tool_call_latency_snapshot() -> dict[tuple[str, str], dict[str, Any]
 
 
 class ToolCallCounterMiddleware(Middleware):
-    """累计 MCP tool 调用次数（success / failure 两档），并记录每次调用的耗时（latency histogram）。"""
+    """累计 MCP tool 调用次数，并记录每次调用的耗时（latency histogram）。
+
+    调用抛出异常记 failure。正常返回的结果记 success，包括 ``interactive_feedback``
+    返回给 Agent 的「调用失败」文案。
+    """
 
     async def on_call_tool(
         self,

@@ -28,6 +28,36 @@ export function isLaunchOptionNoise(rawLine) {
   return LAUNCH_OPTION_LINES.some((pattern) => pattern.test(line));
 }
 
+// VS Code logs this line when it quits: it ends its file watcher with SIGTERM (code 15) and calls
+// that a crash. Some runs on Linux print it after the last test, with exit code 0 for the run.
+// Exactly this line, not every "crashed" line: another process type, exit code or reason must
+// still show.
+const SHUTDOWN_LINES = [
+  /^\[main \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\] \[UtilityProcess id: \d+, type: fileWatcher, pid: \d+\]: crashed with code 15 and reason 'killed'$/,
+];
+
+export function isShutdownNoise(rawLine) {
+  const line = rawLine.replace(ANSI_ESCAPE, "");
+  return SHUTDOWN_LINES.some((pattern) => pattern.test(line));
+}
+
+// A headless Linux machine, such as a CI runner, has no D-Bus and no GPU. Chromium logs every
+// failed try to use them as an ERROR line, about a dozen of them at the start of each run. These
+// four messages are the ones seen on GitHub's ubuntu-latest and in a container; the process id,
+// the time and the source line are free. Any other Chromium error, and any D-Bus method or GPU
+// message not listed here, must still show.
+const HEADLESS_LINES = [
+  /^\[\d+:\d{4}\/\d{6}\.\d{6}:ERROR:dbus\/bus\.cc:\d+\] Failed to connect to the bus: (?:Could not parse server address: Unknown address type \(examples of valid types are "tcp" and on UNIX "unix"\)|Failed to connect to socket \/run\/dbus\/system_bus_socket: No such file or directory)$/,
+  /^\[\d+:\d{4}\/\d{6}\.\d{6}:ERROR:dbus\/object_proxy\.cc:\d+\] Failed to call method: org\.freedesktop\.(?:DBus\.NameHasOwner: object_path= \/org\/freedesktop\/DBus|login1\.Manager\.Inhibit: object_path= \/org\/freedesktop\/login1): unknown error type: ?$/,
+  /^\[\d+:\d{4}\/\d{6}\.\d{6}:ERROR:components\/viz\/service\/main\/viz_main_impl\.cc:\d+\] Exiting GPU process due to errors during initialization$/,
+  /^\[\d+:\d{4}\/\d{6}\.\d{6}:ERROR:gpu\/ipc\/client\/command_buffer_proxy_impl\.cc:\d+\] ContextResult::kTransientFailure: Failed to send GpuControl\.CreateCommandBuffer\.$/,
+];
+
+export function isHeadlessNoise(rawLine) {
+  const line = rawLine.replace(ANSI_ESCAPE, "");
+  return HEADLESS_LINES.some((pattern) => pattern.test(line));
+}
+
 export function createWorkbenchNetworkFilter() {
   let insideNoise = false;
   return function isWorkbenchNetworkNoise(rawLine) {
@@ -52,13 +82,21 @@ function pipeFiltered(stream, target, onHidden) {
   });
   lines.on("line", (line) => {
     // The network filter sees every line first: it keeps the state of the stack pass, and
-    // any other line, this launch line too, ends that pass.
+    // any other line, a launch, shutdown or headless line too, ends that pass.
     if (isNetworkNoise(line)) {
       onHidden("network");
       return;
     }
     if (isLaunchOptionNoise(line)) {
       onHidden("launch");
+      return;
+    }
+    if (isShutdownNoise(line)) {
+      onHidden("shutdown");
+      return;
+    }
+    if (isHeadlessNoise(line)) {
+      onHidden("headless");
       return;
     }
     target.write(`${line}\n`);
@@ -72,7 +110,7 @@ export async function runFiltered(command, args, options = {}) {
     env: options.env ?? process.env,
     stdio: ["inherit", "pipe", "pipe"],
   });
-  const hidden = { network: 0, launch: 0 };
+  const hidden = { network: 0, launch: 0, shutdown: 0, headless: 0 };
   const countHidden = (kind) => {
     hidden[kind] += 1;
   };
@@ -98,6 +136,18 @@ export async function runFiltered(command, args, options = {}) {
     process.stdout.write(
       `(left out ${hidden.launch} line${hidden.launch === 1 ? "" : "s"} VS Code printed about ` +
         "--no-cached-data, a flag @vscode/test-electron passes to it)\n",
+    );
+  }
+  if (hidden.shutdown > 0) {
+    process.stdout.write(
+      `(left out ${hidden.shutdown} line${hidden.shutdown === 1 ? "" : "s"} VS Code printed about ` +
+        "ending its file watcher when it quit)\n",
+    );
+  }
+  if (hidden.headless > 0) {
+    process.stdout.write(
+      `(left out ${hidden.headless} line${hidden.headless === 1 ? "" : "s"} VS Code printed about ` +
+        "a Linux machine with no D-Bus and no GPU)\n",
     );
   }
   return exitCode;

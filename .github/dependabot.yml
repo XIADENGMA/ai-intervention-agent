@@ -68,7 +68,7 @@ updates:
           - 'minor'
           - 'patch'
 
-  # Node.js/npm 依赖更新 (负责根目录及 packages/vscode 插件)
+  # Node.js/npm 依赖更新 (负责根目录及 packages/vscode 扩展)
   - package-ecosystem: 'npm'
     directory: '/'
     schedule:
@@ -81,7 +81,7 @@ updates:
       prefix: 'chore(deps-npm)'
     open-pull-requests-limit: 5
     # 关于 `ignore`：
-    #   `@types/vscode` 必须 ≤ `engines.vscode` 的最低支持版本，否则插件
+    #   `@types/vscode` 必须 ≤ `engines.vscode` 的最低支持版本，否则扩展
     #   会用到运行时不存在的 API。详见 microsoft/vscode-vsce#506 与
     #   microsoft/vscode-vsce src/validation.ts 的 major.minor 强校验。
     #   因此把 @types/vscode 的所有 semver 升级都交给人工，与 engines.vscode
@@ -99,7 +99,8 @@ updates:
         update-types:
           - 'minor'
           - 'patch'
-      # 运行时依赖（flask/werkzeug/pillow 等）数量少但更重要，单独成组，review 更严
+      # 运行时依赖（`dependencies`）更重要，单独成组，review 更严；目前两个 package.json
+      # 都只有 devDependencies，所以这个组暂时是空的
       npm-prod-minor-and-patch:
         dependency-type: 'production'
         update-types:

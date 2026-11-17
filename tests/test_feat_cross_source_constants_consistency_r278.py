@@ -122,7 +122,7 @@ class TestAutoResubmitTimeoutDefaultCrossSource(unittest.TestCase):
             server_default,
             'webview.ts ``<input id="feedbackCountdown" value="N">`` '
             "必须等于 server_config.AUTO_RESUBMIT_TIMEOUT_DEFAULT。"
-            f" VSCode={webview_default}, server={server_default}",
+            f" VS Code={webview_default}, server={server_default}",
         )
 
 
@@ -172,7 +172,7 @@ class TestAutoResubmitTimeoutMaxCrossSource(unittest.TestCase):
             server_max,
             'webview.ts ``<input ... max="N">`` 必须等于 '
             "server_config.AUTO_RESUBMIT_TIMEOUT_MAX。"
-            f" VSCode={webview_max}, server={server_max}",
+            f" VS Code={webview_max}, server={server_max}",
         )
 
 
@@ -289,8 +289,8 @@ class TestPromptMaxLengthCrossSource(unittest.TestCase):
             )
 
     def test_vscode_webview_textarea_maxlength_consistency(self) -> None:
-        """VSCode webview 的 ``feedbackResubmitPrompt`` +
-        ``feedbackPromptSuffix`` 也必须一致（插件 BUG6 历史教训）."""
+        """VS Code webview 的 ``feedbackResubmitPrompt`` +
+        ``feedbackPromptSuffix`` 也必须一致。扩展曾把这两个框的上限写成 500。"""
         server_max = _parse_python_int_const(self.server_config, "PROMPT_MAX_LENGTH")
         for textarea_id in ("feedbackResubmitPrompt", "feedbackPromptSuffix"):
             pattern = re.compile(
@@ -317,7 +317,7 @@ class TestPromptMaxLengthCrossSource(unittest.TestCase):
                 f'#4: webview.ts ``<textarea id="{textarea_id}" '
                 f'maxlength="{ts_max}">`` 必须等于 server_config.'
                 f"PROMPT_MAX_LENGTH ({server_max})。"
-                "原 BUG6 user-reported 修复 现升级为 5-way invariant。",
+                "扩展的这两个框要和后端用同一个上限。",
             )
 
 

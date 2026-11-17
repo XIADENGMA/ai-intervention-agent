@@ -29,7 +29,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 PRECOMMIT_PATH = REPO_ROOT / ".pre-commit-config.yaml"
 CI_GATE_PATH = REPO_ROOT / "scripts" / "ci_gate.py"
 
-R246_HOOKS = {
+FRESHNESS_HOOKS = {
     "check-i18n-types-fresh": {
         "script": "scripts/gen_i18n_types.py",
         "files_keywords": ("packages/vscode/locales", "en"),
@@ -68,10 +68,10 @@ def _find_hook(config: dict, hook_id: str) -> dict | None:
     return None
 
 
-class TestAllR246HooksPresent(unittest.TestCase):
+class TestAllHooksPresent(unittest.TestCase):
     def test_all_five_hooks_present_in_precommit(self) -> None:
         config = _load_precommit()
-        missing = [hid for hid in R246_HOOKS if _find_hook(config, hid) is None]
+        missing = [hid for hid in FRESHNESS_HOOKS if _find_hook(config, hid) is None]
         self.assertEqual(
             missing,
             [],
@@ -86,7 +86,7 @@ class TestEachHookEntryRunsCheck(unittest.TestCase):
     def test_each_hook_entry_invokes_correct_script_with_check(self) -> None:
         config = _load_precommit()
         problems: list[str] = []
-        for hook_id, meta in R246_HOOKS.items():
+        for hook_id, meta in FRESHNESS_HOOKS.items():
             hook = _find_hook(config, hook_id)
             if hook is None:
                 continue
@@ -116,7 +116,7 @@ class TestEachHookFilesFilterIsScoped(unittest.TestCase):
     def test_each_hook_has_a_scoped_files_filter(self) -> None:
         config = _load_precommit()
         problems: list[str] = []
-        for hook_id, meta in R246_HOOKS.items():
+        for hook_id, meta in FRESHNESS_HOOKS.items():
             hook = _find_hook(config, hook_id)
             if hook is None:
                 continue
@@ -144,7 +144,7 @@ class TestNoHookRelegatedToManualOrPrePush(unittest.TestCase):
         config = _load_precommit()
         problems: list[str] = []
         forbidden = {"manual", "pre-push", "post-commit"}
-        for hook_id in R246_HOOKS:
+        for hook_id in FRESHNESS_HOOKS:
             hook = _find_hook(config, hook_id)
             if hook is None:
                 continue
@@ -164,7 +164,7 @@ class TestCompanionScriptsStillExist(unittest.TestCase):
 
     def test_all_scripts_exist(self) -> None:
         missing = []
-        for hook_id, meta in R246_HOOKS.items():
+        for hook_id, meta in FRESHNESS_HOOKS.items():
             script_relpath = str(meta["script"])
             script_path = REPO_ROOT / script_relpath
             if not script_path.exists():
@@ -178,7 +178,7 @@ class TestCompanionScriptsStillExist(unittest.TestCase):
 
     def test_all_scripts_expose_check_flag(self) -> None:
         missing = []
-        for hook_id, meta in R246_HOOKS.items():
+        for hook_id, meta in FRESHNESS_HOOKS.items():
             script_relpath = str(meta["script"])
             script_path = REPO_ROOT / script_relpath
             if not script_path.exists():
@@ -200,7 +200,7 @@ class TestCiGateStillRunsAllChecks(unittest.TestCase):
 
     def test_ci_gate_still_invokes_all_generators(self) -> None:
         ci_content = CI_GATE_PATH.read_text(encoding="utf-8")
-        unique_scripts = {meta["script"] for meta in R246_HOOKS.values()}
+        unique_scripts = {meta["script"] for meta in FRESHNESS_HOOKS.values()}
         # generate_pwa_icons 仅 pre-commit 守护；其余 generator 仍须在 ci_gate.py 出现。
         required_in_ci = unique_scripts - {"scripts/generate_pwa_icons.py"}
         missing_in_ci: list[str] = []

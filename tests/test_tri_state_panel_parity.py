@@ -1,14 +1,13 @@
-"""Byte-parity guard for shared @aiia/tri-state-panel files (T1 · C10c).
+"""Byte-parity guard for shared @aiia/tri-state-panel files.
 
-BEST_PRACTICES_PLAN.tmp.md §T1 v3 mandates that the four shared
-tri-state-panel assets live as a *single source of truth* under
-``static/{js,css}/`` and are mirrored verbatim into ``packages/vscode/``
+The four shared tri-state-panel assets live as a *single source of truth*
+under ``static/{js,css}/`` and are mirrored verbatim into ``packages/vscode/``
 so the VSIX can ship them as local resources (a webview cannot read
 across the extension root into ``../static/``). The mirroring is
 performed by ``scripts/package_vscode_vsix.mjs::syncSharedTriStatePanel``
 on every packaging run; this test enforces the invariant in CI:
 
-* For each (Web UI source → VSCode mirror) pair, the SHA-256 of both
+* For each (Web UI source → VS Code mirror) pair, the SHA-256 of both
   files MUST match. Any discrepancy means a developer (or a tool) has
   edited the mirror in-place; revert and re-edit the Web UI source.
 * All four mirror files MUST appear in ``packages/vscode/package.json::files[]``
@@ -40,7 +39,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 VSCODE_PKG_JSON = REPO_ROOT / "packages" / "vscode" / "package.json"
 
-# (Web UI source-of-truth, VSCode mirror), kept in sync with
+# (Web UI source-of-truth, VS Code mirror), kept in sync with
 # scripts/package_vscode_vsix.mjs::SHARED_TRI_STATE_PANEL_FILES.
 SHARED_PAIRS: tuple[tuple[Path, Path], ...] = (
     (
@@ -87,7 +86,7 @@ def _sha256(path: Path) -> str:
 
 
 class TestTriStatePanelByteParity(unittest.TestCase):
-    """Each shared tri-state panel file must be byte-identical between Web UI and VSCode mirror."""
+    """Each shared tri-state panel file must be byte-identical between Web UI and VS Code mirror."""
 
     def test_all_pairs_byte_identical(self) -> None:
         mismatches: list[str] = []
@@ -96,13 +95,13 @@ class TestTriStatePanelByteParity(unittest.TestCase):
             if not src.exists():
                 missing.append(
                     f"single-source-of-truth missing: {src.relative_to(REPO_ROOT)} "
-                    f"(was the @aiia/tri-state-panel module deleted? T1 v3 §C10c "
-                    f"requires both halves to exist)"
+                    f"(was the @aiia/tri-state-panel module deleted? "
+                    f"Both halves must exist)"
                 )
                 continue
             if not dest.exists():
                 missing.append(
-                    f"VSCode mirror missing: {dest.relative_to(REPO_ROOT)} "
+                    f"VS Code mirror missing: {dest.relative_to(REPO_ROOT)} "
                     f"(run `node scripts/package_vscode_vsix.mjs` to regenerate, "
                     f"or `cp {src.relative_to(REPO_ROOT)} {dest.relative_to(REPO_ROOT)}`)"
                 )
@@ -114,7 +113,7 @@ class TestTriStatePanelByteParity(unittest.TestCase):
                     f"{dest.relative_to(REPO_ROOT)} drifted from {src.relative_to(REPO_ROOT)}\n"
                     f"      static  sha256 = {src_hash[:32]}…\n"
                     f"      vscode  sha256 = {dest_hash[:32]}…\n"
-                    f"      Fix: revert the in-place edit on the VSCode mirror, "
+                    f"      Fix: revert the in-place edit on the VS Code mirror, "
                     f"edit the static/ source instead, then `node scripts/package_vscode_vsix.mjs` "
                     f"(or just `cp {src.relative_to(REPO_ROOT)} {dest.relative_to(REPO_ROOT)}`)."
                 )
@@ -125,7 +124,7 @@ class TestTriStatePanelByteParity(unittest.TestCase):
             )
         if mismatches:
             self.fail(
-                "@aiia/tri-state-panel byte-parity check failed — VSCode mirror "
+                "@aiia/tri-state-panel byte-parity check failed — VS Code mirror "
                 "diverged from the Web UI source-of-truth:\n  "
                 + "\n  ".join(mismatches)
             )

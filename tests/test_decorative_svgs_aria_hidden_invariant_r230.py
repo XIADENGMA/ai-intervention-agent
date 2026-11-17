@@ -85,7 +85,7 @@ class TestAllSvgsHaveFocusableFalse(unittest.TestCase):
 
 
 class TestExistingPatternUnchanged(unittest.TestCase):
-    """L340 / L1695 的 ``aria-hidden`` + ``focusable="false"`` 模式保持不变。"""
+    """参考写法 ``aria-hidden`` + ``focusable="false"`` 保持不变。"""
 
     def test_reference_pattern_intact(self) -> None:
         html = _read_html()

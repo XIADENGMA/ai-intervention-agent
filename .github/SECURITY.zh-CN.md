@@ -20,7 +20,7 @@
 首选：
 
 1. [Security 标签页 → Report a vulnerability][ghsa]（仅维护者可见的 private advisory）。
-2. 写明：组件（Web UI / VSCode 扩展 / MCP server / AppleScript executor）、版本、复现步骤、影响（RCE / XSS / 密钥泄漏 / DoS 等）。
+2. 写明：组件（Web UI / VS Code 扩展 / MCP server / AppleScript executor）、版本、复现步骤、影响（RCE / XSS / 密钥泄漏 / DoS 等）。
 3. PoC 二进制或截图放在 advisory 内，不要贴到公开频道。
 
 GitHub 不可用时，通过 `@xiadengma` 主页所列邮箱联系维护者，主题带 `[SECURITY] ai-intervention-agent`。
@@ -50,7 +50,7 @@ HTTP 边界不做 redact，以便 Settings 往返编辑。绑定到 loopback 之
 ## 非受理范围
 
 - 依赖中的漏洞：报上游；本仓 Dependabot 会为 patch 升级开 PR。
-- 需本机 shell / 写盘权限才能触发的问题：AppleScript executor 仅本机运行，见 [`packages/vscode/README.zh-CN.md`](../packages/vscode/README.zh-CN.md) **AppleScript executor 安全模型**。
+- 需本机 shell / 写盘权限才能触发的问题：AppleScript executor 仅本机运行，见 [`packages/vscode/README.zh-CN.md`](../packages/vscode/README.zh-CN.md) **AppleScript executor（仅 macOS）· 安全模型**。
 - 针对维护者的社会工程。
 
 [ghsa]: https://github.com/xiadengma/ai-intervention-agent/security/advisories/new

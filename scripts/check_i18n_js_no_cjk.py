@@ -8,15 +8,15 @@ locale 成为唯一真源、方便未来扩展更多语言，我们约束 JS 源
 中文/日文/韩文字符（CJK Unified Ideographs、Hiragana、Katakana、Hangul）
 的字符串字面量。注释里的 CJK 字符不受限制（它们是开发者文档）。
 
-默认作用域是 Web UI（``static/js/*``）。``--scope vscode`` 或 ``all`` 可扩展
+默认作用域是 Web UI（``static/js/`` 下的 ``.js``）。``--scope vscode`` 或 ``all`` 可扩展
 到 ``packages/vscode``（仍跳过 ``dist/``、``vendor/`` 等目录）。
 
 实现细节
 --------
-- 扫描 ``static/js/*.js`` 源文件（默认），或通过 ``--scope all`` 扩展到
-  ``packages/vscode/*.js``。
+- 扫描 ``static/js/`` 下的 ``.js`` 源文件（默认，含子目录），或通过 ``--scope all`` 扩展到
+  ``packages/vscode/`` 下的 ``.js``（含子目录）。
 - 忽略 ``.min.js`` 产物（由 minifier 从源文件派生）。
-- 忽略 VSCode 侧的 ``dist/``、``test/``、``vendor/``、``mathjax/``、
+- 忽略 VS Code 侧的 ``dist/``、``test/``、``vendor/``、``mathjax/``、
   ``node_modules/`` 等非 webview 源文件。
 - 字面量由 ``scripts/js_source_scan.py`` 的词法扫描器识别（与 TypeScript 自带
   扫描器逐字面量比对过）：注释、字符串里的 ``//``、正则字面量里的引号和反引号、
@@ -125,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
         "--scope",
         choices=sorted(SCOPES.keys()),
         default="webui",
-        help="扫描范围：webui=Web UI（默认）；vscode=VSCode 扩展；all=两者。",
+        help="扫描范围：webui=Web UI（默认）；vscode=VS Code 扩展；all=两者。",
     )
     args = parser.parse_args(argv)
 

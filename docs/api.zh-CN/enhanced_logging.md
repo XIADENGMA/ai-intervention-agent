@@ -8,7 +8,7 @@
 
 ### `sanitize_log_text(text: str) -> str`
 
-一条日志的正文该写成什么样：NUL、换行、回车写成转义序列，再脱敏。
+一条日志的正文该写成什么样：先脱敏，再把 NUL、换行、回车写成转义序列。
 
 换行和回车转义之后，一条消息伪造不出第二行日志；脱敏把密钥、密码和 URL 里的凭据换成
 ``***REDACTED***``。Loguru 的 patcher（``_sanitize_and_escape``）和标准库路径上的
@@ -65,7 +65,9 @@ werkzeug 首次写日志时会把自己的 logger 固定为 INFO；root handler 
 
 ### `get_recent_logs(limit: int | None = None) -> list[dict[str, Any]]`
 
-返回最近 N 条 WARNING/ERROR 日志，按时间正序（旧 → 新）。
+返回最近 N 条 WARNING 及以上的日志，按时间正序（旧 → 新）。
+
+``limit`` 为 ``None`` 或不大于 0 时，返回缓冲里的全部条目。
 
 ### `get_recent_error_stats(cutoff_ts_unix: float) -> tuple[int, int]`
 

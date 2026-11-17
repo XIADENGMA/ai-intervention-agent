@@ -35,7 +35,7 @@ def _capture_main(module, *argv: str) -> tuple[int, str, str]:
     return code, out_buf.getvalue(), err_buf.getvalue()
 
 
-class TestTsNoCjkPathDriftR101(unittest.TestCase):
+class TestTsNoCjkPathDrift(unittest.TestCase):
     """``check_i18n_ts_no_cjk.py`` 的 ``_VSCODE_ROOT`` 不存在场景。"""
 
     def test_missing_vscode_root_returns_exit_2(self) -> None:
@@ -72,7 +72,7 @@ class TestTsNoCjkPathDriftR101(unittest.TestCase):
         )
 
 
-class TestJsNoCjkPathDriftR101(unittest.TestCase):
+class TestJsNoCjkPathDrift(unittest.TestCase):
     """``check_i18n_js_no_cjk.py`` 的 scope 对应 root 不存在场景。"""
 
     def test_missing_webui_root_returns_exit_2(self) -> None:

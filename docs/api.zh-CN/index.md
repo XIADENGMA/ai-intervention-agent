@@ -203,7 +203,7 @@ ChatGPT Desktop / Claude Desktop / Cursor 等客户端原生渲染，避免在�
 - **runtime_constants**: 低成本导入的运行时超时常量，供 Web UI、任务队列与 server config 共享
 - **rw_lock**: 轻量读写锁原语，供队列与兼容性测试复用
 - **shared_types**: 共享 TypedDict 类型定义
-- **skill_catalog**: 反馈输入框 `/` 选择器背后的技能与命令目录：front matter 读取、有界目录扫描、只输出展示元数据（不含绝对路径与文件正文）、缓存 30 秒
+- **skill_catalog**: 回复框 `/` 选择器背后的技能与命令目录：front matter 读取、有界目录扫描、只输出展示元数据（不含绝对路径与文件正文）、缓存 30 秒
 - **sse_event_schemas**: SSE 事件 schema 注册表：集中定义每种已知 SSE `event_type` 及其 payload 字段集。测试确保 `_sse_bus.emit("<literal>", ...)` 的每个调用点都有匹配的 schema 项
 - **notification_models**: 通知数据模型
 - **notification_providers**: 具体通知后端实现（Web Push / 系统声音 / Bark / 移动振动 / macOS 原生）

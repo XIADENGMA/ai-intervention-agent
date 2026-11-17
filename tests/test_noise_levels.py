@@ -47,8 +47,8 @@ class TestNoiseLevelAnchors(unittest.TestCase):
     def test_t2_webview_ui_toast_uses_role_status_polite(self):
         """T2（§五.1 A2）: ``showToast`` 里 toast 元素保留 role=status + aria-live=polite。
 
-        注意：P1 落地后会把手写 aria-live 改为仅 role='status'，那时本断言
-        需要同步更新文档 §五.1 A2 和本测试。
+        注意：以后若把手写 aria-live 改为仅 role='status'，本断言、
+        文档第五节的 A2 和本测试要一起更新。
         """
         if not WEBVIEW_UI_JS.exists():
             self.skipTest("webview-ui.js 不存在")

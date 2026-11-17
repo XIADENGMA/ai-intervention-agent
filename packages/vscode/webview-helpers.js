@@ -275,7 +275,7 @@
     }
   }
 
-  // true and 1 mean "always", false and 0 mean "never" (what a hand-written file may say).
+  // true, 1, yes, y and on mean "always"; false, 0, no, n and off mean "never" (what a hand-written file may say).
   function barkArchive(value) {
     if (typeof value === 'boolean') return value ? 'always' : 'never'
     const folded = barkStrip(barkText(value)).toLowerCase()

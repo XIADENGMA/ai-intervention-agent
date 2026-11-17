@@ -366,11 +366,13 @@ class TestConfigManagerFileWatcher(unittest.TestCase):
 
     def test_start_stop_file_watcher(self):
         """测试启动和停止文件监听器"""
-        from ai_intervention_agent.config_manager import get_config
+        from ai_intervention_agent.config_manager import ConfigManager
 
-        config = get_config()
+        # 用自己的实例：别的线程会在全局实例上调 get_config()，把刚停掉的监听器又启动
+        config = ConfigManager()
+        self.addCleanup(config.stop_file_watcher)
 
-        # get_config() 可能会自动启动监听器；为了测试 start/stop 行为，这里先确保停掉
+        # 还没启动时停止，状态不变
         config.stop_file_watcher()
         self.assertFalse(config.is_file_watcher_running)
 
@@ -645,7 +647,7 @@ class TestConfigUtilsAdvanced(unittest.TestCase):
 
 
 class TestClampValueSilent(unittest.TestCase):
-    """branch 51->53: log_warning=False + value > max"""
+    """log_warning=False + value > max"""
 
     def test_clamp_above_max_no_warning(self):
         from ai_intervention_agent.config_utils import clamp_value
@@ -661,7 +663,7 @@ class TestClampValueSilent(unittest.TestCase):
 
 
 class TestGetTypedConfigNonNumeric(unittest.TestCase):
-    """branch 114->125: typed_value 非数值类型时跳过 clamp"""
+    """typed_value 非数值类型时跳过 clamp"""
 
     def test_string_type_skips_clamp(self):
         from ai_intervention_agent.config_utils import get_typed_config
@@ -681,7 +683,7 @@ class TestGetTypedConfigNonNumeric(unittest.TestCase):
 
 
 class TestTruncateStringSilent(unittest.TestCase):
-    """branches 154->156 / 161->163: log_warning=False"""
+    """log_warning=False"""
 
     def test_empty_string_no_warning(self):
         from ai_intervention_agent.config_utils import truncate_string

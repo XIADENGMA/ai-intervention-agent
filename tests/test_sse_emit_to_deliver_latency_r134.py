@@ -194,7 +194,7 @@ class TestStatsSnapshotShape(unittest.TestCase):
         self.assertIn("count", latency)
         self.assertEqual(latency["count"], 0)
 
-    def test_existing_r47_keys_still_present(self) -> None:
+    def test_existing_keys_still_present(self) -> None:
         # 新增 latency_ms 不得删除既有 sse-stats 字段
         bus = _SSEBus()
         snap = bus.stats_snapshot()

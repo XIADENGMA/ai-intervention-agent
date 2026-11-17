@@ -57,7 +57,7 @@ def _timeout_on_disk(persist_path: Path, task_id: str) -> int:
     )
 
 
-class TestExtendPersistsR835:
+class TestExtendPersists:
     def test_extension_is_in_the_file_and_survives_a_restart(
         self, queue: TaskQueue, persist_path: Path
     ) -> None:
@@ -116,7 +116,7 @@ class TestExtendPersistsR835:
         assert _timeout_on_disk(persist_path, "t1") == 330
 
 
-class TestFreezePersistsR835:
+class TestFreezePersists:
     def test_frozen_countdown_is_in_the_file_and_survives_a_restart(
         self, queue: TaskQueue, persist_path: Path
     ) -> None:
@@ -210,7 +210,7 @@ OPERATIONS: list[tuple[str, Callable[[TaskQueue], Any]]] = [
 ]
 
 
-class TestFileTracksMemoryAfterEveryOperationR835:
+class TestFileTracksMemoryAfterEveryOperation:
     """The file matches the queue after each public mutating operation, in order.
 
     This is the contract the two omissions above broke; it also catches the next
@@ -233,7 +233,7 @@ class TestFileTracksMemoryAfterEveryOperationR835:
                     )
 
 
-class TestPersistRunsOutsideEveryLockR835:
+class TestPersistRunsOutsideEveryLock:
     def test_no_persist_call_is_made_while_a_with_block_is_open(self) -> None:
         """``_persist`` 不得在持有写锁的 ``with`` 块内调用。
 

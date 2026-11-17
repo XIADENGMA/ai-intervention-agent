@@ -77,7 +77,7 @@ def _offline(stored: str | None, browser: str, throws: bool = False) -> dict:
         const status = element('');
         const documentElement = { lang: 'en', setAttribute() {} };
         const document = {
-          title: 'Offline — AI Intervention Agent',
+          title: 'Offline · AI Intervention Agent',
           documentElement,
           hidden: false,
           visibilityState: 'visible',
@@ -155,7 +155,7 @@ class TestTheOfflinePageSpeaksIt(unittest.TestCase):
             (out["lang"], out["title"], out["button"]),
             ("zh-CN", "稍等，服务还没回来", "再试试"),
         )
-        self.assertEqual(out["docTitle"], "离线 — AI Intervention Agent")
+        self.assertEqual(out["docTitle"], "离线 · AI Intervention Agent")
 
     def test_traditional_chinese_is_kept(self) -> None:
         out = _offline("zh-TW", "zh-CN")

@@ -104,5 +104,45 @@ class TestTheCodeNamesTheTab(unittest.TestCase):
         self.assertIn("taskId.title = task.task_id", panel)
 
 
+class TestTheHttpApiText(unittest.TestCase):
+    def test_every_description_names_the_tab(self) -> None:
+        source = _read("src/ai_intervention_agent/web_ui_routes/task.py")
+        described = re.findall(
+            r"^\s+header_label:\n(?:\s+(?:type|nullable|maxLength): .*\n)*"
+            r"\s+description: (.*)$",
+            source,
+            flags=re.M,
+        )
+        self.assertGreaterEqual(len(described), 3, described)
+        for text in described:
+            with self.subTest(text=text[:40]):
+                self.assertIn("标签页", text)
+                self.assertNotIn("chip", text.lower())
+                self.assertNotIn("渲染在", text)
+
+
+class TestOnlyTheTabsReadIt(unittest.TestCase):
+    def test_no_other_script_or_template_reads_the_label(self) -> None:
+        sources = [
+            *(REPO / "src" / "ai_intervention_agent" / "static" / "js").glob("*.js"),
+            *(REPO / "src" / "ai_intervention_agent" / "templates").glob("*.html"),
+            *(REPO / "packages" / "vscode").glob("*.js"),
+            *(REPO / "packages" / "vscode").glob("*.ts"),
+        ]
+        readers = sorted(
+            path.relative_to(REPO).as_posix()
+            for path in sources
+            if ".min." not in path.name
+            and "header_label" in path.read_text(encoding="utf-8")
+        )
+        self.assertEqual(
+            readers,
+            [
+                "packages/vscode/webview-ui.js",
+                "src/ai_intervention_agent/static/js/multi_task.js",
+            ],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -66,7 +66,7 @@ class TestLottieAlwaysAutoplays(unittest.TestCase):
         self.assertLess(destroy_idx, fallback_idx)
 
 
-class TestR704MachineryRemoved(unittest.TestCase):
+class TestMachineryRemoved(unittest.TestCase):
     """旧的 reduced-motion rest-frame 机制必须从 app.js 移除。"""
 
     def setUp(self) -> None:

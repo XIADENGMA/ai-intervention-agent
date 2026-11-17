@@ -1,10 +1,12 @@
 """系统集成路由 Mixin：让 Web UI 能调用本机命令打开配置文件等。
 
 安全要点：
-- 敏感端点只放行 ``loopback``（127.0.0.1 / ::1）来源的请求，或带有效 API token
-  （``Authorization: Bearer`` / ``X-API-Token``）的请求；没配 token 时只有 loopback 能过。
-  轮换 token、查 token 信息这两个端点只认 loopback。这样远程主机不能通过本机
-  Web UI 触发任意命令执行；这是首层安全保护。
+- 敏感端点（打开配置文件及其 info、改日志级别）只放行 ``loopback``（127.0.0.1 / ::1）来源
+  的请求，或带有效 API token（``Authorization: Bearer`` / ``X-API-Token``）的请求；没配 token
+  时只有 loopback 能过。轮换 token、查 token 信息这两个端点只认 loopback。这样远程主机不能
+  通过本机 Web UI 触发任意命令执行；这是首层安全保护。
+- 其余端点（health、metrics、sse-stats、recent-logs、log-level 的 GET、network-base-url-status、
+  ios-a2hs-dismiss）不限来源：它们只返回诊断数据（不含密钥和用户内容），或只写一个固定的布尔值。
 - 仅允许"已知配置文件"被打开（白名单：当前配置 + ``config.toml.default``），
   绝不接受外部传入的任意路径，杜绝路径穿越/任意文件打开攻击。
 - 选择 IDE 的优先级：请求体 ``editor`` 参数（须在白名单内，且在 ``PATH`` 里）→
@@ -762,9 +764,9 @@ def _format_prom_metric(
 ) -> str:
     """渲染单条 Prometheus metric（含 HELP / TYPE / 值行三行）。
 
-    ``metric_type``：``counter`` / ``gauge`` / ``histogram`` / ``summary``。
-    本项目当前只用 counter + gauge；histogram/summary 需要 bucket / sum /
-    count 配套行，暂不实现以保持手写格式化器的简单性。
+    ``metric_type``：``counter`` 或 ``gauge``。histogram 要带 bucket / sum /
+    count 配套行，由 :func:`_format_prom_histogram_family` 发；summary 项目里
+    没有用到，本模块不实现。
 
     同一 metric name 多 label 时：用 :func:`_format_prom_metric_family`
     一次性发完整的「family」（HELP/TYPE 各只出现一次 + 多个 value 行），
@@ -1292,9 +1294,8 @@ def _render_prometheus_metrics() -> str:
             "aiia_notification_send_duration_seconds",
             help_text=(
                 "Notification send duration distribution per provider. "
-                "Buckets aligned with MCP tool "
-                "latency: 0.1s → 600s, covers human-in-the-loop "
-                "feedback semantics."
+                "Buckets run from 0.05s to 10s; the MCP tool duration "
+                "histogram uses its own, longer buckets."
             ),
             observations=_iter_notification_latency_histogram_observations(
                 provider_latencies
@@ -1319,8 +1320,9 @@ def _render_prometheus_metrics() -> str:
         mcp_tool_call_metrics = _format_prom_metric_family(
             "aiia_mcp_tool_calls_total",
             help_text=(
-                "Total MCP tool invocations by tool name and outcome "
-                "(partner of get_mcp_error_stats's "
+                "Total MCP tool invocations by tool name and outcome. "
+                "failure means the tool raised an exception; a normal return is "
+                "success (partner of get_mcp_error_stats's "
                 "error_type:method breakdown)."
             ),
             metric_type="counter",
@@ -1874,6 +1876,18 @@ class SystemRoutesMixin:
                         ``ok``，对应不同的修复建议（前端可选择性国际化）。
                     port:
                       type: integer
+              500:
+                description: 探测 base_url 时出错
+                schema:
+                  type: object
+                  properties:
+                    success:
+                      type: boolean
+                      enum: [false]
+                      description: 固定为 false
+                    error:
+                      type: string
+                      description: 说明文字（英文，固定的）
             """
             try:
                 import ai_intervention_agent.server_config as server_config
@@ -1954,7 +1968,7 @@ class SystemRoutesMixin:
                 无注入面。
             responses:
               200:
-                description: dismiss 状态已持久化
+                description: dismiss 状态已交给配置管理器保存（写盘走后台定时器；config.toml 被手改坏时只在本进程内生效，应答不报告这一点）
                 schema:
                   type: object
                   properties:
@@ -2079,6 +2093,18 @@ class SystemRoutesMixin:
                         count:
                           type: integer
                           description: 当前 ring buffer 实际样本数
+              500:
+                description: 读取 SSE 总线快照时出错
+                schema:
+                  type: object
+                  properties:
+                    success:
+                      type: boolean
+                      enum: [false]
+                      description: 固定为 false
+                    error:
+                      type: string
+                      description: 说明文字（英文，固定的）
             """
             try:
                 from ai_intervention_agent.web_ui_routes.task import _sse_bus
@@ -2109,8 +2135,8 @@ class SystemRoutesMixin:
             tags:
               - System
             description: |
-                聚合 SSE bus / TaskQueue / 最近 5 分钟 ERROR 日志数 / 通知子系统 四个维度的健康
-                指标，用一份简单 JSON 给监控系统消费。不含敏感信息（无
+                聚合 SSE bus / TaskQueue / 最近 5 分钟 ERROR 及以上日志数 / 通知子系统 四个维度的
+                健康指标，用一份简单 JSON 给监控系统消费。不含敏感信息（无
                 prompt 内容、无 config 字段值），所有字段都是数值 / enum / 路径，
                 可直接对接 Datadog / Prometheus / 自建监控。
 
@@ -2119,7 +2145,8 @@ class SystemRoutesMixin:
                 * ``status``：整体健康度的 enum：
 
                   - ``healthy``：所有子系统正常；
-                  - ``degraded``：最近 5 分钟有 ERROR 级日志、backpressure 累计、或通知已启用且
+                  - ``degraded``：最近 5 分钟有 ERROR 或 CRITICAL 日志（只数日志环形缓冲里还留着的
+                    条目），或 SSE 背压丢弃数（自进程启动累计）大于 0，或通知已启用且
                     投递成功率明显偏低（<80% 且 finalized 样本 ≥30），但服务仍在跑，
                     监控可以告警但不应自动重启；
                   - ``unhealthy``：任何子系统拉取失败 / 内部异常，监控应当 page
@@ -2306,10 +2333,11 @@ class SystemRoutesMixin:
             produces:
               - text/plain
             description: |
-                Prometheus 0.0.4 exposition format 输出，与 ``/api/system/health``
-                JSON 端点同一份数据，供 monitoring scrape（Prometheus / Grafana
-                Agent / VictoriaMetrics / Datadog OpenMetrics ingestor 等都直接吃这种
-                格式）。
+                Prometheus 0.0.4 exposition format 输出，供 monitoring scrape
+                （Prometheus / Grafana Agent / VictoriaMetrics / Datadog OpenMetrics
+                ingestor 等都直接吃这种格式）。进程、SSE、任务队列、错误日志和通知这几类指标
+                与 ``/api/system/health`` 来自同一批探测；MCP 工具调用的计数和耗时、通知发送耗时
+                的 histogram 只在这里输出。
 
                 使用：在 Prometheus ``scrape_configs:`` 加一条：
 
@@ -2325,8 +2353,9 @@ class SystemRoutesMixin:
 
                 * 进程：``aiia_uptime_seconds``，``aiia_build_info{version,git_*}``
                 * SSE：计数器 / gauge（含 ``aiia_sse_emit_by_type_total{event_type}``，
-                  四类 event_type 与未标签化 ``aiia_sse_emit_total`` 并存；
-                  ``sum(by_type) == overall``）
+                  按 event_type 拆分，与未标签化的 ``aiia_sse_emit_total`` 并存；
+                  ``sum(by_type) == overall``），另有 ``aiia_sse_emit_to_deliver_ms{quantile}``
+                  （emit 到送达的耗时，毫秒）
                 * Security：``aiia_token_age_seconds`` 镜像
                   ``GET /api/system/api-token-info`` 的 ``age_seconds``；无 token 或
                   时间戳无效时不输出
@@ -2337,7 +2366,11 @@ class SystemRoutesMixin:
                 * 错误日志：``aiia_recent_errors_5min``
                 * Notification：``aiia_notification_enabled`` /
                   ``aiia_notification_attempts_total{provider="bark|web|sound|system"}``
-                  及 success/failure/streak 配套
+                  及 success/failure/streak 配套；``aiia_notification_send_duration_seconds{provider}``
+                  是按 provider 拆分的发送耗时 histogram
+                * MCP 工具：``aiia_mcp_tool_calls_total{tool,status}`` 计数，
+                  ``aiia_mcp_tool_call_duration_seconds{tool,status}`` 耗时 histogram；
+                  还没有调用记录时不输出
 
                 PII 边界：与 ``/api/system/health`` 一致；所有 metric 值
                 都是数值或 enum，绝不暴露 config 字段值 / token / device_key /
@@ -2356,8 +2389,8 @@ class SystemRoutesMixin:
             from flask import Response
 
             payload = _render_prometheus_metrics()
-            # ``content_type``, not ``mimetype``: Werkzeug adds ``; charset=utf-8`` to a
-            # ``text/*`` mimetype 时 Werkzeug 会自行追加 charset，勿重复声明。
+            # 用 ``content_type`` 而不是 ``mimetype``：``text/*`` 的 mimetype 会让 Werkzeug
+            # 自行追加 ``; charset=utf-8``，这里要写出完整的 Content-Type。
             return Response(
                 payload,
                 status=200,
@@ -2399,6 +2432,18 @@ class SystemRoutesMixin:
                       description: POST 接受的 5 个 enum 值
                       items:
                         type: string
+              500:
+                description: 读取日志级别时出错
+                schema:
+                  type: object
+                  properties:
+                    success:
+                      type: boolean
+                      enum: [false]
+                      description: 固定为 false
+                    error:
+                      type: string
+                      description: 说明文字（英文），以 "internal error" 开头，后面是异常类名
             """
             try:
                 from ai_intervention_agent.enhanced_logging import (
@@ -2514,6 +2559,18 @@ class SystemRoutesMixin:
                     error:
                       type: string
                       description: 说明文字（英文，固定的）
+              500:
+                description: 修改日志级别时出了意外错误
+                schema:
+                  type: object
+                  properties:
+                    success:
+                      type: boolean
+                      enum: [false]
+                      description: 固定为 false
+                    error:
+                      type: string
+                      description: 说明文字（英文），以 "internal error" 开头，后面是异常类名
             """
             if not _is_authorized():
                 return (
@@ -2805,6 +2862,18 @@ class SystemRoutesMixin:
                         读不出来或在未来时为 null。
               403:
                 description: 非 loopback 来源
+              500:
+                description: 读取 network_security 配置失败
+                schema:
+                  type: object
+                  properties:
+                    success:
+                      type: boolean
+                      enum: [false]
+                      description: 固定为 false
+                    error:
+                      type: string
+                      description: 说明文字（英文，固定的）
             """
 
             if not _is_loopback_request():
@@ -2871,17 +2940,18 @@ class SystemRoutesMixin:
         @self.app.route("/api/system/recent-logs", methods=["GET"])
         @self.limiter.limit("30 per minute")
         def recent_logs() -> ResponseReturnValue:
-            """返回 ``enhanced_logging`` ring buffer 里最近 N 条 WARN/ERROR。
+            """返回 ``enhanced_logging`` ring buffer 里最近 N 条 WARNING 及以上的日志。
 
             ---
             tags:
               - System
             description: |
-                给运维脚本 / 监控系统拉取最近的 WARNING/ERROR 日志摘要，已脱敏
+                给运维脚本 / 监控系统拉取最近的 WARNING 及以上日志摘要，已脱敏
                 （password / sk- key / ghp_ token 等由 ``LogSanitizer`` 替换为
                 固定占位符）、单条 message 截断到 500 字符。
 
-                ``limit`` query 参数可选，默认 50，上限 200（即 ring buffer 容量）；
+                ``limit`` query 参数可选，默认 50。只认 1 到 200（ring buffer 容量）的整数；
+                不是整数、小于 1 或大于 200 时按默认 50 处理，不会截成 200。
                 返回顺序按时间正序（旧 → 新）。
 
                 ``aiia://server/info`` 资源的 ``recent_logs`` 子块，是 MCP 进程自己的日志
@@ -2890,12 +2960,12 @@ class SystemRoutesMixin:
                 自己的页面、VS Code 面板和扩展不调用它）；(2) 默认 20 条不够时可以拿更多。
 
                 任意来源的请求都允许查询；payload 已脱敏，无敏感信息。
-                rate-limit 30/min 比 sse-stats 更紧（500 字节/条 × 200 条 ≈ 100KB
-                相对昂贵），避免被滥用做日志爬取。
+                rate-limit 30/min 比 sse-stats 更紧（最多 200 条，每条 message 最长 500 字符，
+                响应体相对大），避免被滥用做日志爬取。
             parameters:
               - in: query
                 name: limit
-                description: 返回最近 N 条；默认 50，1 ≤ limit ≤ 200
+                description: 返回最近 N 条；默认 50；只认 1 到 200 的整数，其它值（含 0、负数、超过 200、不是整数）按 50 处理
                 required: false
                 type: integer
             responses:
@@ -2925,6 +2995,18 @@ class SystemRoutesMixin:
                             type: string
                           message:
                             type: string
+              500:
+                description: 读取日志 ring buffer 失败
+                schema:
+                  type: object
+                  properties:
+                    success:
+                      type: boolean
+                      enum: [false]
+                      description: 固定为 false
+                    error:
+                      type: string
+                      description: 说明文字（英文，固定的）
             """
             try:
                 from ai_intervention_agent.enhanced_logging import (

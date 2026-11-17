@@ -366,6 +366,13 @@
     if (row) row.hidden = !(level && level.value === "critical");
   }
 
+  // The link to open and the check that a phone can reach this page matter only when a tap opens a link.
+  function syncBarkLinkFieldsVisibility() {
+    const action = document.getElementById("notifyBarkAction");
+    const fields = document.getElementById("settingsBarkLinkFields");
+    if (fields) fields.hidden = !(action && action.value === "url");
+  }
+
   // The options as the boxes hold them.  A value the server would refuse (a sound with a space in it, an
   // image address that is no address) is not sent: the value the server holds is sent in its place, so the
   // text that is being typed cannot stop the other settings from being saved.
@@ -450,6 +457,7 @@
         }
       }
       syncBarkVolumeVisibility();
+      syncBarkLinkFieldsVisibility();
       syncBarkFieldsVisibility();
       syncChannelsMuted();
     } finally {
@@ -945,7 +953,7 @@
 
       if (data.persisted === false) {
         // The server took the settings but could not write them (its config file cannot
-        // be parsed): they hold until it restarts. "Synced" would be only half of the truth.
+        // be parsed): they hold until it restarts. "Saved" would be only half of the truth.
         setSettingsHint(t("settings.hint.notPersisted"), true);
       } else {
         setSettingsHint(t("settings.hint.synced"), false, 1200);
@@ -1758,6 +1766,7 @@
           if (id === "notifyBarkEnabled") syncBarkFieldsVisibility();
           if (id === "notifyEnabled") syncChannelsMuted();
           if (id === "notifyBarkLevel") syncBarkVolumeVisibility();
+          if (id === "notifyBarkAction") syncBarkLinkFieldsVisibility();
           markSettingsDirty();
         };
         settingsPanel.addEventListener("input", maybeMarkDirty);

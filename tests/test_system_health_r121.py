@@ -124,7 +124,7 @@ class TestTopLevelMetadataFieldsPresent(unittest.TestCase):
 # 2. 保留既有 handler 契约（不直接 get_config）
 
 
-class TestR53FContractsStillHold(unittest.TestCase):
+class TestEarlierContractsStillHold(unittest.TestCase):
     """增强不得破坏 handler 不调用 ``get_config()`` 等既有约束。"""
 
     def setUp(self) -> None:
@@ -503,7 +503,7 @@ class TestPayloadStructureContract(unittest.TestCase):
 # ---------------------------------------------------------------------------
 
 
-class TestSwaggerDocsIncludeR121AFields(unittest.TestCase):
+class TestSwaggerDocsIncludeTheNewFields(unittest.TestCase):
     """OpenAPI 描述须列出 health 新字段。"""
 
     def setUp(self) -> None:

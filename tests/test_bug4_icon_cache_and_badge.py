@@ -172,13 +172,13 @@ class TestNotificationManagerNoDefaultBadge(unittest.TestCase):
     def test_no_unconditional_badge_assignment(self) -> None:
         """禁止 ``badge: badge || this.config.icon`` 这种无条件兜底赋值。
 
-        匹配前先剥除注释，避免误命中"BUG4 修复说明"里引用的反模式字符串。
+        匹配前先剥除注释，避免误命中注释里引用的反模式字符串。
         """
         code = _strip_js_comments(self.source)
         self.assertNotRegex(
             code,
             r"badge:\s*badge\s*\|\|\s*this\.config\.icon",
-            "禁止 ``badge: badge || this.config.icon`` 模式（BUG4 历史 bug 位置）；"
+            "禁止 ``badge: badge || this.config.icon`` 模式（曾经出过问题的写法）；"
             "默认不应写 badge 字段，否则 Android Chrome 会显示用户不想要的角标",
         )
 
@@ -255,7 +255,7 @@ class TestFaviconDynamicBadgeRemoved(unittest.TestCase):
             "updateFaviconBadge",
             self.source,
             "multi_task.js 不应再有 ``updateFaviconBadge`` 函数或调用 "
-            "(BUG4 用户偏好：favicon 不要红色角标)",
+            "(用户不要 favicon 的红色角标)",
         )
 
     def test_faviconState_object_absent(self) -> None:

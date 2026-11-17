@@ -5,9 +5,11 @@
 四条输出通道（aria-live / toast / 日志 / 状态栏）的广播级别约定。
 `tests/test_noise_levels.py` 断言本文登记的锚点在源码中仍存在。
 
-> **现状。** 本页是新代码的约定，不描述当前代码。面板里没有统一的 `notify(level, payload)`，
-> 没有频率上限，也没有升级熔断。现在所有 toast 都是 `role="status"` 加 `aria-live="polite"`，
-> 默认显示 1.8 秒（`logError` 的错误 toast 为 2.6 秒），状态栏没有颜色状态。测试只检查 §5 的锚点。
+> **现状。** 本页是新代码的约定，不描述当前代码。VS Code 面板（`webview-ui.js`）里没有统一的
+> `notify(level, payload)`，没有频率上限，也没有升级熔断。现在面板的所有 toast 都是
+> `role="status"` 加 `aria-live="polite"`，默认显示 1.8 秒（`logError` 的错误 toast 为 2.6 秒），
+> 状态栏没有颜色状态。Web UI（`app.js`）有自己的 toast 代码：默认 1.8 秒，错误 6 秒。
+> 测试只检查 §5 的锚点。
 
 ## 一、三级 × 四通道矩阵
 
@@ -32,8 +34,7 @@
 
 ### `important`
 
-应当知道但不打断。例：连接恢复（`aiia.toast.connection.restored`）；保存成功
-（`aiia.toast.save.success`）；首次走缓存；后台任务完成且结果已可见。
+应当知道但不打断。例：连接恢复；保存成功；首次走缓存；后台任务完成且结果已可见。
 
 - 频率：每 1 秒最多 1 次 important。
 - 同一 level × 同一原文 3 秒内不重复广播（与 toast 共用 `dedupeKey`）。
@@ -83,7 +84,7 @@ critical。
 
 ### toast
 
-视觉用户主通道。`TOAST_DEDUPE_WINDOW_MS`、`TOAST_MAX_VISIBLE` 在 `webview-ui.js`。
+视觉用户主通道。`TOAST_DEDUPE_WINDOW_MS`、`TOAST_MAX_VISIBLE` 在 `webview-ui.js`（只属于 VS Code 面板；Web UI 里没有这两个常量）。
 统一 `notify` 后 toast 与 aria-live 共用 `dedupeKey`。
 
 ### 日志（OutputChannel / console）
@@ -128,7 +129,7 @@ critical 立即。`statusBar.backgroundColor` 仅用于 critical（如
 - [ ] 使用 `role="status"` / `role="alert"`，不手写 `aria-live`（quiet 除外）。
 - [ ] 事件家族有熔断规则。
 - [ ] 状态栏 tooltip 按级别节流。
-- [ ] 用户可见文案优先 `aiia.toast.*` / `aiia.dialog.*`。
+- [ ] 新的用户可见文案遵循 [key 命名约定](i18n.md#key-naming-convention)。
 - [ ] 新锚点同时更新本文与 `test_noise_levels.py`。
 
 ## 八、自动守护

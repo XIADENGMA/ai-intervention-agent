@@ -16,7 +16,7 @@ from tests.test_feat_openapi_property_description_completeness_r412 import (
 )
 
 
-class TestR426CoverageUpliftToEightyPlus(unittest.TestCase):
+class TestCoverageUpliftToEightyPlus(unittest.TestCase):
     """实测非 envelope description 覆盖率应 ≥ 0.83。"""
 
     def test_actual_coverage_above_83_percent(self) -> None:
@@ -36,7 +36,7 @@ class TestR426CoverageUpliftToEightyPlus(unittest.TestCase):
         )
 
 
-class TestR426RatchetThresholdUplift(unittest.TestCase):
+class TestRatchetThresholdUplift(unittest.TestCase):
     """``MIN_NON_ENVELOPE_DESC_COVERAGE`` 阈值至少 0.80。"""
 
     def test_ratchet_threshold_at_least_80_percent(self) -> None:

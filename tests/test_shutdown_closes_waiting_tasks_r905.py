@@ -41,7 +41,7 @@ SRC = REPO_ROOT / "src"
 # (before any fixture runs).
 _REAL_CLIENT_SEND = httpx.Client.send
 
-TASK = "r905-task"
+TASK = "shutdown-task"
 BASE_URL = "http://127.0.0.1:18905"
 
 
@@ -883,7 +883,7 @@ def _use(monkeypatch: pytest.MonkeyPatch, client: AsyncClientStub) -> None:
 
 def _the_tool() -> Coroutine[Any, Any, Any]:
     return server_feedback.interactive_feedback(
-        message="r905 question",
+        message="shutdown question",
         predefined_options=None,
         feedback_placeholder=None,
         header_label=None,

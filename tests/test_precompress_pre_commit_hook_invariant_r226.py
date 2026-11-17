@@ -91,10 +91,10 @@ class TestHookEntryInvokesCorrectScript(unittest.TestCase):
         config = _read_config()
         block = _extract_hook_block(config, "check-static-precompress-fresh")
         self.assertIn(
-            "uv run python",
+            "uv run --frozen python",
             block,
             (
-                "hook entry should invoke via `uv run python` "
+                "hook entry should invoke via `uv run --frozen python` "
                 "(matches other local hooks in this file)."
             ),
         )

@@ -133,8 +133,8 @@ def _show_help() -> dict:
 class TestTheCheatsheet(unittest.TestCase):
     def test_the_task_rows_show_the_brackets(self) -> None:
         rows = {row["label"]: row["keys"] for row in _cheatsheet_rows()}
-        self.assertEqual(rows.get("Next task"), ["]"], rows)
-        self.assertEqual(rows.get("Previous task"), ["["], rows)
+        self.assertEqual(rows.get("Next question"), ["]"], rows)
+        self.assertEqual(rows.get("Previous question"), ["["], rows)
 
     def test_no_row_shows_tab(self) -> None:
         for row in _cheatsheet_rows():
@@ -147,11 +147,14 @@ class TestTheHelpWithoutTheCheatsheet(unittest.TestCase):
         table = "\n".join(_show_help()["printed"])
         lines = table.splitlines()
         self.assertTrue(
-            any(line.startswith("║  ]") and "Next task" in line for line in lines),
+            any(line.startswith("║  ]") and "Next question" in line for line in lines),
             table,
         )
         self.assertTrue(
-            any(line.startswith("║  [") and "Previous task" in line for line in lines),
+            any(
+                line.startswith("║  [") and "Previous question" in line
+                for line in lines
+            ),
             table,
         )
         self.assertNotIn("Tab", table)
@@ -160,7 +163,7 @@ class TestTheHelpWithoutTheCheatsheet(unittest.TestCase):
         notifications = _show_help()["notifications"]
         self.assertEqual(len(notifications), 1)
         body = notifications[0]["body"]
-        self.assertIn("[ / ] tasks", body)
+        self.assertIn("[ / ] switch question", body)
         self.assertIn("⌘+/ help", body)
         self.assertNotIn("Tab", body)
 

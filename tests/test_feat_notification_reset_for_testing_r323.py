@@ -259,7 +259,7 @@ class TestLayer4ConftestIntegration:
         )
 
 
-class TestR323MethodDocstring:
+class TestMethodDocstring:
     """``reset_for_testing()`` docstring 须说明与 ``_create_test_instance`` 的区分及保留项。"""
 
     def test_method_has_docstring(self):
@@ -302,7 +302,7 @@ class TestR323MethodDocstring:
         )
 
 
-class TestR323NotificationPyHasMethod:
+class TestNotificationPyHasMethod:
     """Source-level grep: notification_manager.py 必须定义
     ``reset_for_testing`` 方法（anchor 测试）。"""
 

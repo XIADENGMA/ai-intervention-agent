@@ -5,14 +5,15 @@
 - ``check_locales.py`` 只校验 key 集合，不检查嵌套类型与 ``{{placeholder}}``
   变量的一致性。
 - 本脚本覆盖三条不变量（与 ``tests/test_i18n_locale_key_parity.py`` 同源）：
-    1. 同一 locale 目录下所有 ``*.json`` 的 key 集合（递归展平）必须一致；
+    1. 同一 locale 目录下所有 ``*.json`` 的 key 集合（递归展平）必须一致；顶层以 ``_``
+       开头的键（如 ``_meta``）不参与比较；
     2. 每个 key 的值类型（``str`` vs ``dict``）必须在所有 locale 中一致；
     3. 同一 key 对应的字符串里，``{{name}}`` 占位符集合必须一致，否则
        ``t('...', { name })`` 在部分 locale 会丢失参数。
 
 覆盖目录：
-- ``static/locales/``: Web UI locale
-- ``packages/vscode/locales/``: VSCode webview locale
+- ``src/ai_intervention_agent/static/locales/``: Web UI locale
+- ``packages/vscode/locales/``: VS Code webview locale
 
 退出码：
 - 0：全部一致
@@ -30,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 LOCALE_DIRS: tuple[tuple[Path, str], ...] = (
     (ROOT / "src" / "ai_intervention_agent" / "static" / "locales", "Web UI"),
-    (ROOT / "packages" / "vscode" / "locales", "VSCode"),
+    (ROOT / "packages" / "vscode" / "locales", "VS Code"),
 )
 
 PLACEHOLDER_RE = re.compile(r"\{\{\s*(\w+)\s*\}\}")

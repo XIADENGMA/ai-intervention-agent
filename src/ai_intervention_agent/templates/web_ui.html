@@ -339,8 +339,8 @@
             id="settings-btn"
             data-i18n-title="page.settingsBtn"
             data-i18n-aria-label="page.settingsBtnAriaLabel"
-            title="Notification settings"
-            aria-label="Open notification settings"
+            title="Settings"
+            aria-label="Open settings"
             aria-haspopup="dialog"
             aria-controls="settings-panel"
           >
@@ -369,7 +369,7 @@
         class="task-tabs-container hidden"
         id="task-tabs-container"
         role="tablist"
-        aria-label="Task list"
+        aria-label="Question list"
         data-i18n-title="page.taskList"
         data-i18n-aria-label="page.taskList"
       >
@@ -412,7 +412,7 @@
             data-tsp-empty-detail="default"
             data-i18n="aiia.state.empty.message.default"
           >
-            Waiting for the next feedback request.
+            Waiting for the next question from your AI.
           </p>
           <p
             class="aiia-tsp-empty-detail"
@@ -486,13 +486,13 @@
       <div id="no-content-container" class="no-content-container">
         <div class="no-content-icon" id="hourglass-lottie"></div>
         <h2 class="no-content-title" data-i18n="page.noContent.title">
-          All quiet for now
+          Waiting for your AI
         </h2>
         <p
           class="no-content-description"
           data-i18n="page.noContent.description"
         >
-          When your AI has a question, it shows up here right away
+          A new question shows up here as soon as it arrives.
         </p>
         <div class="no-content-progress" aria-hidden="true">
           <span class="no-content-progress-dot"></span>
@@ -662,7 +662,7 @@
                 Drop images here
               </div>
               <div class="drag-subtext" data-i18n="page.dragFormat">
-                Supports JPG, PNG, GIF, WEBP
+                Supports JPG, PNG, GIF, WEBP, BMP
               </div>
             </div>
           </div>
@@ -681,7 +681,7 @@
               <button
                 class="image-modal-close"
                 type="button"
-                aria-label="Close"
+                aria-label="Close a dialog or panel"
                 data-i18n-aria-label="shortcuts.closeModal"
               >
                 ×
@@ -738,8 +738,9 @@
                       font-size: 0.9rem;
                     "
                   >
-                    The browser cannot read the clipboard automatically. Paste code
-                    below (iOS: long-press → paste). Then click "Insert".
+                    The browser blocks automatic clipboard access. Paste your
+                    code below (on iOS, long-press and choose Paste), then tap
+                    Insert.
                   </div>
                   <textarea
                     id="code-paste-textarea"
@@ -789,7 +790,7 @@
           <div id="unsent-text-bar" class="unsent-text-bar" role="status" hidden>
             <span class="unsent-text-message">
               <span data-i18n="page.unsentText.message"
-                >Unsent text from a question that closed:</span
+                >This question has ended. Your text was not sent:</span
               >
               <span id="unsent-text-preview" class="unsent-text-preview"></span>
             </span>
@@ -817,9 +818,9 @@
               id="feedback-text"
               data-aiia-slash-commands
               data-i18n-placeholder="page.feedbackPlaceholder"
-              placeholder="Enter feedback…"
+              placeholder="Type your reply…"
               data-i18n-aria-label="page.feedbackTextareaAriaLabel"
-              aria-label="Feedback message"
+              aria-label="Your reply"
             ></textarea>
 
             <span
@@ -893,7 +894,7 @@
                   d="M3.29289 3.29289C3.68342 2.90237 4.31658 2.90237 4.70711 3.29289L10.7071 9.29289C11.0976 9.68342 11.0976 10.3166 10.7071 10.7071L4.70711 16.7071C4.31658 17.0976 3.68342 17.0976 3.29289 16.7071C2.90237 16.3166 2.90237 15.6834 3.29289 15.2929L8.58579 10L3.29289 4.70711C2.90237 4.31658 2.90237 3.68342 3.29289 3.29289ZM9.29289 3.29289C9.68342 2.90237 10.3166 2.90237 10.7071 3.29289L16.7071 9.29289C17.0976 9.68342 17.0976 10.3166 16.7071 10.7071L10.7071 16.7071C10.3166 17.0976 9.68342 17.0976 9.29289 16.7071C8.90237 16.3166 8.90237 15.6834 9.29289 15.2929L14.5858 10L9.29289 4.70711C8.90237 4.31658 8.90237 3.68342 9.29289 3.29289Z"
                 />
               </svg>
-              <span data-i18n="page.submitFeedbackBtn">Submit feedback</span>
+              <span data-i18n="page.submitFeedbackBtn">Send reply</span>
             </button>
           </div>
 
@@ -968,7 +969,7 @@
                 <label class="setting-label">
                   <input type="checkbox" id="notification-enabled" checked />
                   <span class="setting-title" data-i18n="settings.enableNotify"
-                    >Enable notifications</span
+                    >Get notifications</span
                   >
                 </label>
               </div>
@@ -993,7 +994,7 @@
                     />
                   </svg>
                   <span data-i18n="settings.desktopSection"
-                    >Desktop notifications (browser)</span
+                    >Desktop notifications</span
                   >
                 </h4>
                 <div class="setting-item">
@@ -1006,7 +1007,7 @@
                     <span
                       class="setting-title"
                       data-i18n="settings.desktopNotify"
-                      >Enable desktop notifications</span
+                      >Show desktop notifications</span
                     >
                   </label>
                 </div>
@@ -1020,9 +1021,30 @@
                     <span
                       class="setting-title"
                       data-i18n="settings.autoPermission"
-                      >Auto-request browser notification permission</span
+                      >Ask for browser permission automatically</span
                     >
                   </label>
+                </div>
+                <div class="setting-item">
+                  <button class="btn btn-secondary" id="test-notification-btn">
+                    <svg
+                      class="btn-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <span data-i18n="settings.testDesktopBtn"
+                      >Test notification</span
+                    >
+                  </button>
                 </div>
               </div>
 
@@ -1045,7 +1067,7 @@
                     />
                   </svg>
                   <span data-i18n="settings.soundSection"
-                    >Sound notifications</span
+                    >Sound and vibration</span
                   >
                 </h4>
                 <div class="setting-item">
@@ -1056,7 +1078,7 @@
                       checked
                     />
                     <span class="setting-title" data-i18n="settings.soundNotify"
-                      >Sound notification</span
+                      >Play a sound</span
                     >
                   </label>
                 </div>
@@ -1064,7 +1086,7 @@
                   <label class="setting-label">
                     <input type="checkbox" id="sound-mute" />
                     <span class="setting-title" data-i18n="settings.muteMode"
-                      >Mute mode</span
+                      >Mute</span
                     >
                   </label>
                 </div>
@@ -1073,7 +1095,7 @@
                     <span
                       class="setting-title"
                       data-i18n="settings.volumeControl"
-                      >Volume control</span
+                      >Volume</span
                     >
                     <span class="volume-control">
                       <input
@@ -1094,14 +1116,14 @@
                     <span
                       class="setting-title"
                       data-i18n="settings.customSound.label"
-                      >Custom notification sound</span
+                      >Custom sound</span
                     >
                     <span
                       id="custom-sound-status"
                       class="custom-sound-status"
                       data-i18n="settings.customSound.notUploaded"
                       data-status="empty"
-                      >No custom sound uploaded</span
+                      >Using the default sound</span
                     >
                   </div>
                   <div class="custom-sound-controls">
@@ -1110,7 +1132,7 @@
                       for="custom-sound-input"
                       data-i18n="settings.customSound.upload"
                       data-i18n-title="settings.customSound.uploadTitle"
-                      title="Upload an audio file (≤ 700 KB, mp3/wav/ogg/m4a/flac)"
+                      title="Up to 700 KB and 30 seconds. mp3, wav, ogg, m4a or flac."
                       >Upload audio</label
                     >
                     <input
@@ -1144,41 +1166,11 @@
                     </button>
                   </div>
                 </div>
-              </div>
-
-              <div class="setting-subgroup">
-                <h4 class="setting-subgroup-title">
-                  <svg
-                    class="section-icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-                    <line x1="12" y1="18" x2="12.01" y2="18" />
-                  </svg>
-                  <span data-i18n="settings.mobileSection">Mobile device</span>
-                </h4>
-                <div class="setting-item">
-                  <label class="setting-label">
-                    <input type="checkbox" id="mobile-optimized" checked />
-                    <span
-                      class="setting-title"
-                      data-i18n="settings.mobileOptimize"
-                      >Mobile device optimization</span
-                    >
-                  </label>
-                </div>
                 <div class="setting-item">
                   <label class="setting-label">
                     <input type="checkbox" id="mobile-vibrate" checked />
                     <span class="setting-title" data-i18n="settings.vibration"
-                      >Vibration alert</span
+                      >Vibrate on phones</span
                     >
                   </label>
                 </div>
@@ -1203,7 +1195,7 @@
                     <path d="M10 2c1 .5 2 2 2 5" />
                   </svg>
                   <span data-i18n="settings.barkSection"
-                    >Bark notifications (iOS)</span
+                    >Bark push (iPhone)</span
                   >
                 </h4>
                 <div class="setting-item bark-enable-item">
@@ -1214,25 +1206,11 @@
                       aria-controls="bark-settings-fields"
                     />
                     <span class="setting-title" data-i18n="settings.enableBark"
-                      >Enable Bark notification</span
+                      >Send Bark pushes</span
                     >
                   </label>
                 </div>
                 <div id="bark-settings-fields" class="bark-fields" hidden>
-                  <div class="setting-item">
-                    <label class="setting-label has-input">
-                      <span class="setting-title" data-i18n="settings.barkUrl"
-                        >Push URL</span
-                      >
-                      <input
-                        type="url"
-                        id="bark-url"
-                        class="setting-input"
-                        placeholder="https://api.day.app/push"
-                        value=""
-                      />
-                    </label>
-                  </div>
                   <div class="setting-item">
                     <label class="setting-label has-input">
                       <span
@@ -1309,128 +1287,153 @@
                       id="bark-device-key-hint"
                       data-i18n="settings.barkDeviceKeyHint"
                     >
-                      Open the Bark app on your iPhone: in the sample address on its
-                      home screen, the part after the domain is your Device Key
-                      (https://api.day.app/YOUR_KEY/…).
+                      In the Bark app on your iPhone, look at the sample
+                      address on the home screen. The part after the domain is
+                      your Device Key (https://api.day.app/YOUR_KEY/…).
                     </p>
-                  </div>
-                  <div class="setting-item">
-                    <label class="setting-label has-input">
-                      <span class="setting-title" data-i18n="settings.barkIconUrl"
-                        >Icon URL (optional)</span
-                      >
-                      <input
-                        type="url"
-                        id="bark-icon"
-                        class="setting-input"
-                        placeholder="https://example.com/icon.png"
-                        value=""
-                      />
-                    </label>
-                  </div>
-                  <div class="setting-item">
-                    <label class="setting-label has-input">
-                      <span class="setting-title" data-i18n="settings.barkAction"
-                        >Click action</span
-                      >
-                      <select id="bark-action" class="setting-select">
-                        <option value="none" data-i18n="settings.barkActionNone">
-                          No action
-                        </option>
-                        <option value="url" data-i18n="settings.barkActionUrl">
-                          Open link
-                        </option>
-                        <option value="copy" data-i18n="settings.barkActionCopy">
-                          Copy content
-                        </option>
-                      </select>
-                    </label>
-                  </div>
-                  <div class="setting-item">
-                    <label class="setting-label has-input">
-                      <span
-                        class="setting-title"
-                        data-i18n="settings.barkUrlTemplate"
-                        >Click URL template</span
-                      >
-                      <input
-                        type="text"
-                        id="bark-url-template"
-                        class="setting-input"
-                        data-i18n-placeholder="settings.barkUrlTemplatePlaceholder"
-                        placeholder="http://ai.local:8080/?task_id={task_id}"
-                        value=""
-                      />
-                    </label>
-                    <p
-                      class="setting-description"
-                      data-i18n="settings.barkUrlTemplateHint"
-                    >
-                      Used when click action is "Open link" and no explicit URL is
-                      supplied. Supports {task_id} / {event_id} / {base_url}
-                      placeholders.
-                    </p>
-                  </div>
-                  <div
-                    class="setting-item bark-base-url-status"
-                    id="bark-base-url-status-item"
-                    hidden
-                  >
-                    <div
-                      class="setting-label"
-                      style="
-                        flex-direction: column;
-                        align-items: stretch;
-                        gap: 6px;
-                      "
-                    >
-                      <span
-                        class="setting-title"
-                        data-i18n="settings.baseUrlStatusTitle"
-                        >Externally reachable base URL</span
-                      >
-                      <p
-                        class="setting-description"
-                        id="bark-base-url-status-message"
-                      ></p>
-                      <p
-                        class="setting-description"
-                        id="bark-base-url-status-suggestion"
-                      ></p>
-                      <div
-                        class="bark-base-url-actions"
-                        style="display: flex; gap: 8px; flex-wrap: wrap"
-                      >
-                        <button
-                          class="btn btn-secondary"
-                          id="bark-base-url-copy-btn"
-                          type="button"
-                          hidden
-                        >
-                          <span data-i18n="settings.baseUrlCopyLan"
-                            >Copy LAN URL</span
-                          >
-                        </button>
-                        <button
-                          class="btn btn-secondary"
-                          id="bark-base-url-recheck-btn"
-                          type="button"
-                        >
-                          <span data-i18n="settings.baseUrlRecheck"
-                            >Re-check</span
-                          >
-                        </button>
-                      </div>
-                    </div>
                   </div>
                   <details class="bark-options" id="bark-options">
                     <summary
                       class="bark-options-summary"
                       data-i18n="settings.barkOptionsSummary"
                     >
-                      Push options
+                      More options
                     </summary>
                     <div class="bark-options-body">
+                      <fieldset class="bark-option-group">
+                        <legend
+                          class="bark-option-legend"
+                          data-i18n="settings.barkSectionConnection"
+                        >
+                          Server and tap
+                        </legend>
+                        <div class="setting-item">
+                          <label class="setting-label has-input">
+                            <span class="setting-title" data-i18n="settings.barkUrl"
+                              >Server address</span
+                            >
+                            <input
+                              type="url"
+                              id="bark-url"
+                              class="setting-input"
+                              placeholder="https://api.day.app/push"
+                              value=""
+                            />
+                          </label>
+                        </div>
+                        <div class="setting-item">
+                          <label class="setting-label has-input">
+                            <span class="setting-title" data-i18n="settings.barkIconUrl"
+                              >Icon address (optional)</span
+                            >
+                            <input
+                              type="url"
+                              id="bark-icon"
+                              class="setting-input"
+                              placeholder="https://example.com/icon.png"
+                              value=""
+                            />
+                          </label>
+                        </div>
+                        <div class="setting-item">
+                          <label class="setting-label has-input">
+                            <span class="setting-title" data-i18n="settings.barkAction"
+                              >When you tap the push</span
+                            >
+                            <select id="bark-action" class="setting-select">
+                              <option value="none" data-i18n="settings.barkActionNone">
+                                Do nothing
+                              </option>
+                              <option value="url" data-i18n="settings.barkActionUrl">
+                                Open a link
+                              </option>
+                              <option value="copy" data-i18n="settings.barkActionCopy">
+                                Copy the text
+                              </option>
+                            </select>
+                          </label>
+                        </div>
+                        <div id="bark-link-fields" hidden>
+                          <div class="setting-item">
+                            <label class="setting-label has-input">
+                              <span
+                                class="setting-title"
+                                data-i18n="settings.barkUrlTemplate"
+                                >Link to open</span
+                              >
+                              <input
+                                type="text"
+                                id="bark-url-template"
+                                class="setting-input"
+                                data-i18n-placeholder="settings.barkUrlTemplatePlaceholder"
+                                placeholder="http://ai.local:8080/?task_id={task_id}"
+                                value=""
+                              />
+                            </label>
+                            <p
+                              class="setting-description"
+                              data-i18n="settings.barkUrlTemplateHint"
+                            >
+                              Used when you tap the push and the action is
+                              Open a link. You can write {task_id}, {event_id}
+                              and {base_url}. A placeholder that does not
+                              exist is left as written.
+                            </p>
+                          </div>
+                          <div
+                            class="setting-item bark-base-url-status"
+                            id="bark-base-url-status-item"
+                            hidden
+                          >
+                            <div
+                              class="setting-label"
+                              style="
+                                flex-direction: column;
+                                align-items: stretch;
+                                gap: 6px;
+                              "
+                            >
+                              <span
+                                class="setting-title"
+                                data-i18n="settings.baseUrlStatusTitle"
+                                >Can your phone open this page?</span
+                              >
+                              <p
+                                class="setting-description"
+                                id="bark-base-url-status-message"
+                              ></p>
+                              <p
+                                class="setting-description"
+                                id="bark-base-url-status-suggestion"
+                              ></p>
+                              <div
+                                class="bark-base-url-actions"
+                                style="display: flex; gap: 8px; flex-wrap: wrap"
+                              >
+                                <button
+                                  class="btn btn-secondary"
+                                  id="bark-base-url-copy-btn"
+                                  type="button"
+                                  hidden
+                                >
+                                  <span data-i18n="settings.baseUrlCopyLan"
+                                    >Copy LAN address</span
+                                  >
+                                </button>
+                                <button
+                                  class="btn btn-secondary"
+                                  id="bark-base-url-recheck-btn"
+                                  type="button"
+                                >
+                                  <span data-i18n="settings.baseUrlRecheck"
+                                    >Re-check</span
+                                  >
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </fieldset>
                       <fieldset class="bark-option-group">
                         <legend
                           class="bark-option-legend"
@@ -1487,12 +1490,11 @@
                             id="bark-level-hint"
                             data-i18n="settings.barkLevelHint"
                           >
-                            Default sends no level, and Bark uses Active. Active
-                            lights the screen and plays the sound. Time-sensitive
-                            can break through a Focus. Passive adds the push to
-                            the list with no light and no sound. Critical also
-                            rings in silent mode; it needs the critical-alert
-                            permission of the Bark app.
+                            Active (default) lights the screen and plays a
+                            sound. Time-sensitive can break through Focus.
+                            Passive joins the list with no light and no sound.
+                            Critical rings even in silent mode, and needs
+                            Critical Alerts allowed for Bark in iOS.
                           </p>
                         </div>
                         <div
@@ -1523,8 +1525,7 @@
                             id="bark-volume-hint"
                             data-i18n="settings.barkVolumeHint"
                           >
-                            From 0 to 10. Bark uses it only at the Critical
-                            level.
+                            0 to 10. Used only at the Critical level.
                           </p>
                         </div>
                         <div class="setting-item">
@@ -1554,10 +1555,7 @@
                             id="bark-sound-hint"
                             data-i18n="settings.barkSoundHint"
                           >
-                            The name of a sound in the Bark app. It starts with a
-                            letter or a digit and may have letters, digits, dots,
-                            hyphens and underscores (64 characters at most).
-                            Empty: the sound chosen in the app.
+                            A sound name from the Bark app (letters, digits, dots, hyphens and underscores; 64 characters at most). Leave it empty to use the sound chosen in the app.
                           </p>
                         </div>
                         <div class="setting-item">
@@ -1579,7 +1577,7 @@
                             data-i18n="settings.barkCallHint"
                           >
                             The sound repeats for about 30 seconds instead of
-                            playing once.
+                            once.
                           </p>
                         </div>
                       </fieldset>
@@ -1612,8 +1610,7 @@
                             id="bark-subtitle-hint"
                             data-i18n="settings.barkSubtitleHint"
                           >
-                            The line under the title (100 characters at most).
-                            Empty: none.
+                            Shown under the title. 100 characters at most.
                           </p>
                         </div>
                         <div class="setting-item">
@@ -1638,9 +1635,8 @@
                             id="bark-group-hint"
                             data-i18n="settings.barkGroupHint"
                           >
-                            Pushes with the same group name stack together in the
-                            notification list (100 characters at most). Empty:
-                            none.
+                            Pushes with the same group stack together in the
+                            list. 100 characters at most.
                           </p>
                         </div>
                         <div class="setting-item">
@@ -1670,9 +1666,8 @@
                             id="bark-image-hint"
                             data-i18n="settings.barkImageHint"
                           >
-                            An http or https address of a picture that the push
-                            shows. Bark waits 10 seconds for the download. Empty:
-                            none.
+                            A picture shown in the push. Use an http or https
+                            address. Bark waits 10 seconds to download it.
                           </p>
                         </div>
                         <div class="setting-item">
@@ -1685,7 +1680,7 @@
                             <span
                               class="setting-title"
                               data-i18n="settings.barkMarkdown"
-                              >Send the prompt as Markdown</span
+                              >Show the whole question</span
                             >
                           </label>
                           <p
@@ -1693,10 +1688,9 @@
                             id="bark-markdown-hint"
                             data-i18n="settings.barkMarkdownHint"
                           >
-                            The notification shows the prompt, rendered, in place
-                            of the 100-character summary. It is cut to about 3 KB
-                            so that the push fits in the 4096 bytes that Apple
-                            accepts.
+                            Shows the full question, formatted, instead of a
+                            100-character summary. It is cut to about 3 KB so
+                            the push fits Apple's 4096-byte limit.
                           </p>
                         </div>
                       </fieldset>
@@ -1723,7 +1717,7 @@
                                 value="default"
                                 data-i18n="settings.barkIsArchiveDefault"
                               >
-                                Default (as set in the app)
+                                Default
                               </option>
                               <option
                                 value="always"
@@ -1771,9 +1765,8 @@
                             id="bark-ttl-hint"
                             data-i18n="settings.barkTtlHint"
                           >
-                            How long Bark keeps a saved push, up to 31,536,000
-                            seconds (one year). 0 sends no value, and the Bark
-                            app decides.
+                            Up to 31,536,000 seconds (one year). 0 lets the
+                            Bark app decide.
                           </p>
                         </div>
                         <div class="setting-item">
@@ -1786,7 +1779,7 @@
                             <span
                               class="setting-title"
                               data-i18n="settings.barkRetract"
-                              >Remove the push when the task ends</span
+                              >Remove the push when the question ends</span
                             >
                           </label>
                           <p
@@ -1795,13 +1788,13 @@
                             data-i18n="settings.barkRetractHint"
                           >
                             When the question is answered, times out or is
-                            cancelled, a silent push deletes the notification and
-                            its entry in the Bark history. It needs Bark 1.5.2 or
-                            later, bark-server 2.2.5 or later and Background App
-                            Refresh for Bark; an older server shows an empty
-                            message. It is best effort: iOS can delay or drop a
-                            silent push. The test push belongs to no task, so it
-                            is never taken back.
+                            cancelled, a silent push removes the notification
+                            and its Bark history entry. It needs Bark 1.5.2 or
+                            later, bark-server 2.2.5 or later and Background
+                            App Refresh for Bark. An older server leaves an
+                            empty message. iOS can delay or drop a silent
+                            push, so this can fail. The test push is never
+                            removed.
                           </p>
                         </div>
                       </fieldset>
@@ -1830,76 +1823,63 @@
                         <line x1="9" y1="15" x2="15" y2="15" />
                       </svg>
                       <span data-i18n="settings.testBarkBtn"
-                        >Test Bark notification</span
+                        >Test push</span
                       >
                     </button>
                   </div>
                 </div>
               </div>
 
-              <div class="setting-subgroup">
-                <h4 class="setting-subgroup-title">
-                  <svg
-                    class="section-icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="12" y1="16" x2="12" y2="12" />
-                    <line x1="12" y1="8" x2="12.01" y2="8" />
-                  </svg>
+              <details class="prompt-fold" id="notify-check-fold">
+                <summary class="prompt-fold-summary">
                   <span data-i18n="settings.statusSection"
-                    >Status information</span
+                    >Notification check</span
                   >
-                </h4>
-                <div class="status-row">
-                  <span data-i18n="settings.browserSupport"
-                    >Browser notification support:</span
-                  >
-                  <span
-                    id="browser-support-status"
-                    data-i18n="settings.detecting"
-                    >Detecting…</span
-                  >
+                </summary>
+                <div class="prompt-fold-body">
+                  <div class="status-row">
+                    <span data-i18n="settings.browserSupport"
+                      >Browser supports desktop notifications:</span
+                    >
+                    <span
+                      id="browser-support-status"
+                      data-i18n="settings.detecting"
+                      >Detecting…</span
+                    >
+                  </div>
+                  <div class="status-row">
+                    <span data-i18n="settings.secureContext"
+                      >Secure connection (HTTPS or localhost):</span
+                    >
+                    <span
+                      id="notification-secure-context-status"
+                      data-i18n="settings.detecting"
+                      >Detecting…</span
+                    >
+                  </div>
+                  <div class="status-row">
+                    <span data-i18n="settings.notifyPermission"
+                      >Notification permission:</span
+                    >
+                    <span
+                      id="notification-permission-status"
+                      data-i18n="settings.detecting"
+                      >Detecting…</span
+                    >
+                  </div>
+                  <div class="status-row">
+                    <span data-i18n="settings.audioStatus">Sound:</span>
+                    <span id="audio-status" data-i18n="settings.detecting"
+                      >Detecting…</span
+                    >
+                  </div>
                 </div>
-                <div class="status-row">
-                  <span data-i18n="settings.secureContext"
-                    >Secure context:</span
-                  >
-                  <span
-                    id="notification-secure-context-status"
-                    data-i18n="settings.detecting"
-                    >Detecting…</span
-                  >
-                </div>
-                <div class="status-row">
-                  <span data-i18n="settings.notifyPermission"
-                    >Notification permission:</span
-                  >
-                  <span
-                    id="notification-permission-status"
-                    data-i18n="settings.detecting"
-                    >Detecting…</span
-                  >
-                </div>
-                <div class="status-row">
-                  <span data-i18n="settings.audioStatus">Audio status:</span>
-                  <span id="audio-status" data-i18n="settings.detecting"
-                    >Detecting…</span
-                  >
-                </div>
-              </div>
+              </details>
 
-              <div class="setting-subgroup">
-                <h4 class="setting-subgroup-title">
+              <div class="setting-item">
+                <button class="btn btn-secondary btn-quiet" id="reset-settings-btn">
                   <svg
-                    class="section-icon"
+                    class="btn-icon"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -1909,63 +1889,293 @@
                     aria-hidden="true"
                     focusable="false"
                   >
+                    <polyline points="1 4 1 10 7 10" />
+                    <polyline points="23 20 23 14 17 14" />
                     <path
-                      d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"
+                      d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"
                     />
-                    <polyline points="14 2 14 8 20 8" />
-                    <line x1="9" y1="15" x2="15" y2="15" />
                   </svg>
-                  <span data-i18n="settings.testSection">Test functions</span>
-                </h4>
-                <div class="setting-item">
-                  <button class="btn btn-secondary" id="test-notification-btn">
-                    <svg
-                      class="btn-icon"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                      focusable="false"
-                    >
-                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                    </svg>
-                    <span data-i18n="settings.testDesktopBtn"
-                      >Test desktop notification</span
-                    >
-                  </button>
-                </div>
-
-                <div class="setting-item">
-                  <button class="btn btn-secondary" id="reset-settings-btn">
-                    <svg
-                      class="btn-icon"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                      focusable="false"
-                    >
-                      <polyline points="1 4 1 10 7 10" />
-                      <polyline points="23 20 23 14 17 14" />
-                      <path
-                        d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"
-                      />
-                    </svg>
-                    <span data-i18n="settings.resetBtn">Reset settings</span>
-                  </button>
-                </div>
-
+                  <span data-i18n="settings.resetBtn">Reset notification settings</span>
+                </button>
               </div>
             </div>
 
-            <h3 class="settings-main-title shortcuts-section">
+            <h3 class="settings-main-title">
+              <svg
+                class="section-icon"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+              <span data-i18n="settings.feedbackTitle">Replies</span>
+            </h3>
+            <div class="setting-group">
+              <div class="setting-item">
+                <label class="setting-label has-input">
+                  <span class="setting-title" data-i18n="settings.submitMode"
+                    >Send shortcut</span
+                  >
+                  <select
+                    id="feedback-submit-mode-select"
+                    class="setting-input"
+                    style="max-width: 240px"
+                  >
+                    <option
+                      value="ctrl_enter"
+                      data-i18n="settings.submitModeCtrlEnter"
+                    >
+                      Ctrl/Cmd+Enter to send
+                    </option>
+                    <option
+                      value="enter"
+                      data-i18n="settings.submitModeEnter"
+                    >
+                      Enter to send
+                    </option>
+                  </select>
+                </label>
+                <p class="setting-description" data-i18n="settings.submitModeHint">
+                  With Enter to send, Shift+Enter adds a new line. Saved in this browser only.
+                </p>
+              </div>
+              <div class="setting-item">
+                <label class="setting-label has-input">
+                  <span
+                    class="setting-title"
+                    data-i18n="settings.autoResubmitTimeout"
+                    >Auto-reply countdown (seconds)</span
+                  >
+                  <input
+                    type="number"
+                    id="feedback-countdown"
+                    class="setting-input"
+                    min="0"
+                    max="3600"
+                    step="10"
+                    value="240"
+                    style="max-width: 120px"
+                  />
+                </label>
+                <p class="setting-description" data-i18n-html="settings.autoResubmitTimeoutHint">
+                  If you do not reply, a reply is sent when the countdown
+                  ends, so the AI request does not time out. 10 to 3600
+                  seconds. 0 turns it off.
+                </p>
+              </div>
+              <div class="setting-item">
+                <label class="setting-label has-input">
+                  <span
+                    class="setting-title"
+                    data-i18n="settings.resubmitPrompt"
+                    >Auto-reply text</span
+                  >
+                  <textarea
+                    id="feedback-resubmit-prompt"
+                    class="setting-input"
+                    rows="2"
+                    maxlength="100000"
+                    style="resize: vertical; font-family: inherit"
+                  ></textarea>
+                </label>
+                <p class="setting-description" data-i18n-html="settings.resubmitPromptHint">
+                  Sent to the AI when the countdown ends.
+                </p>
+              </div>
+              <details class="prompt-fold" id="resubmit-followups-fold">
+                <summary class="prompt-fold-summary">
+                  <span data-i18n="settings.followupsSummary"
+                    >Wording from the 2nd auto-reply</span
+                  >
+                  <span
+                    class="prompt-fold-badge"
+                    id="resubmit-followups-badge"
+                    hidden
+                  ></span>
+                </summary>
+                <div class="prompt-fold-body">
+                  <p
+                    class="setting-description prompt-fold-intro"
+                    id="resubmit-followups-intro"
+                    data-i18n="settings.followupsIntro"
+                  >
+                    If you keep not replying, the 1st auto-reply uses the text
+                    above. The 2nd, 3rd and later ones use these sentences in
+                    order. With no sentences here, every auto-reply uses the
+                    text above. When you reply, the count starts again.
+                  </p>
+                  <div class="setting-item">
+                    <label class="setting-label has-input">
+                      <span
+                        class="setting-title"
+                        data-i18n="settings.resubmitMode"
+                        >After the last sentence</span
+                      >
+                      <select
+                        id="feedback-resubmit-mode"
+                        class="setting-select"
+                        aria-describedby="feedback-resubmit-mode-hint"
+                      >
+                        <option
+                          value="escalate"
+                          data-i18n="settings.resubmitModeEscalate"
+                        >
+                          Repeat the last one
+                        </option>
+                        <option
+                          value="rotate"
+                          data-i18n="settings.resubmitModeRotate"
+                        >
+                          Start over
+                        </option>
+                      </select>
+                    </label>
+                    <p
+                      class="setting-description"
+                      id="feedback-resubmit-mode-hint"
+                      data-i18n="settings.resubmitModeHint"
+                    >
+                      What later auto-replies say once the list is used up.
+                      Keeping the last sentence suits a request that gets
+                      firmer. Starting again goes through the whole list once
+                      more.
+                    </p>
+                  </div>
+                  <ol
+                    class="prompt-list"
+                    id="resubmit-followups-list"
+                    aria-describedby="resubmit-followups-intro"
+                  ></ol>
+                  <p
+                    class="setting-description prompt-empty"
+                    id="resubmit-followups-empty"
+                    data-i18n="settings.followupEmpty"
+                  >
+                    No extra sentences. Every auto-reply uses the text above.
+                  </p>
+                  <div class="prompt-list-footer">
+                    <button
+                      type="button"
+                      class="btn btn-secondary prompt-add-btn"
+                      id="resubmit-followups-add"
+                    >
+                      <span data-i18n="settings.followupAdd"
+                        >Add a sentence</span
+                      >
+                    </button>
+                    <span
+                      class="prompt-count"
+                      id="resubmit-followups-count"
+                      role="status"
+                    ></span>
+                  </div>
+                </div>
+              </details>
+              <div class="setting-item">
+                <label class="setting-label has-input">
+                  <span class="setting-title" data-i18n="settings.promptSuffix"
+                    >Text added to every reply</span
+                  >
+                  <textarea
+                    id="feedback-prompt-suffix"
+                    class="setting-input"
+                    rows="2"
+                    maxlength="100000"
+                    style="resize: vertical; font-family: inherit"
+                  ></textarea>
+                </label>
+                <p class="setting-description" data-i18n-html="settings.promptSuffixHint">
+                  Text added to the end of each reply you send.
+                </p>
+              </div>
+              <details class="prompt-fold" id="suffix-presets-fold">
+                <summary class="prompt-fold-summary">
+                  <span data-i18n="settings.presetsSummary"
+                    >Different text for some questions</span
+                  >
+                  <span
+                    class="prompt-fold-badge"
+                    id="suffix-presets-badge"
+                    hidden
+                  ></span>
+                </summary>
+                <div class="prompt-fold-body">
+                  <p
+                    class="setting-description prompt-fold-intro"
+                    id="suffix-presets-intro"
+                    data-i18n="settings.presetsIntro"
+                  >
+                    The first rule that matches a question sets the text added
+                    to your reply. A rule matches when its task phase and tab
+                    name equal those of the question. Leave one empty to match
+                    any. If no rule matches, the text above is used. Capital
+                    letters and spaces at the ends do not matter.
+                  </p>
+                  <ol
+                    class="prompt-list"
+                    id="suffix-presets-list"
+                    aria-describedby="suffix-presets-intro"
+                  ></ol>
+                  <p
+                    class="setting-description prompt-empty"
+                    id="suffix-presets-empty"
+                    data-i18n="settings.presetEmpty"
+                  >
+                    No rules. Every reply gets the text above.
+                  </p>
+                  <div class="prompt-list-footer">
+                    <button
+                      type="button"
+                      class="btn btn-secondary prompt-add-btn"
+                      id="suffix-presets-add"
+                    >
+                      <span data-i18n="settings.presetAdd">Add a rule</span>
+                    </button>
+                    <span
+                      class="prompt-count"
+                      id="suffix-presets-count"
+                      role="status"
+                    ></span>
+                  </div>
+                </div>
+              </details>
+              <div class="setting-item">
+                <button
+                  class="btn btn-secondary btn-quiet"
+                  id="reset-feedback-config-btn"
+                >
+                  <svg
+                    class="btn-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <polyline points="1 4 1 10 7 10" />
+                    <polyline points="23 20 23 14 17 14" />
+                    <path
+                      d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"
+                    />
+                  </svg>
+                  <span data-i18n="settings.resetFeedbackConfig"
+                    >Reset reply settings</span
+                  >
+                </button>
+              </div>
+            </div>
+
+            <h3 class="settings-main-title">
               <svg
                 class="section-icon"
                 xmlns="http://www.w3.org/2000/svg"
@@ -1982,7 +2192,7 @@
                 <path d="M20 12H4" />
                 <path d="M20 17H4" />
               </svg>
-              <span data-i18n="settings.configSection">Configuration</span>
+              <span data-i18n="settings.configSection">General</span>
             </h3>
             <div class="setting-group">
               <div class="setting-item">
@@ -2009,7 +2219,7 @@
               <div class="setting-item">
                 <label class="setting-label has-input">
                   <span class="setting-title" data-i18n="settings.configPath"
-                    >Current config file path</span
+                    >Config file</span
                   >
                   <div class="config-path-row">
                     <input
@@ -2026,8 +2236,8 @@
                       class="btn btn-secondary btn-icon-only config-path-open-btn"
                       data-i18n-title="settings.openConfigInIde"
                       data-i18n-aria-label="settings.openConfigInIde"
-                      title="Open the config file in your installed IDE (Cursor / VS Code / etc.)"
-                      aria-label="Open the config file in your installed IDE (Cursor / VS Code / etc.)"
+                      title="Open the config file in an editor"
+                      aria-label="Open the config file in an editor"
                       disabled
                     >
                       <svg
@@ -2050,7 +2260,7 @@
                       <span
                         class="visually-hidden"
                         data-i18n="settings.openConfigInIde"
-                        >Open in IDE</span
+                        >Open the config file in an editor</span
                       >
                     </button>
                   </div>
@@ -2062,372 +2272,50 @@
                   aria-live="polite"
                 ></div>
               </div>
-            </div>
 
-            <h3 class="settings-main-title">
-              <svg
-                class="section-icon"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-              </svg>
-              <span data-i18n="settings.feedbackTitle">Feedback</span>
-            </h3>
-            <div class="setting-group">
-              <div class="setting-item">
-                <label class="setting-label has-input">
-                  <span
-                    class="setting-title"
-                    data-i18n="settings.autoResubmitTimeout"
-                    >Auto-resubmit countdown (seconds)</span
-                  >
-                  <input
-                    type="number"
-                    id="feedback-countdown"
-                    class="setting-input"
-                    min="0"
-                    max="3600"
-                    step="10"
-                    value="240"
-                    style="max-width: 120px"
-                  />
-                </label>
-                <div
-                  style="
-                    margin-top: 0.3rem;
-                    color: var(--text-secondary);
-                    font-size: 0.82rem;
-                  "
-                  data-i18n-html="settings.autoResubmitTimeoutHint"
-                >
-                  Resubmit the feedback request when the countdown ends. The
-                  range is 10 to 3600 seconds. Set 0 to turn it off.
-                </div>
-              </div>
-              <div class="setting-item">
-                <label class="setting-label has-input">
-                  <span
-                    class="setting-title"
-                    data-i18n="settings.resubmitPrompt"
-                    >Resubmit prompt</span
-                  >
-                  <textarea
-                    id="feedback-resubmit-prompt"
-                    class="setting-input"
-                    rows="2"
-                    maxlength="100000"
-                    style="resize: vertical; font-family: inherit"
-                  ></textarea>
-                </label>
-                <div
-                  style="
-                    margin-top: 0.3rem;
-                    color: var(--text-secondary);
-                    font-size: 0.82rem;
-                  "
-                  data-i18n-html="settings.resubmitPromptHint"
-                >
-                  The text sent when the countdown ends (100000 characters at
-                  most).
-                </div>
-              </div>
-              <details class="prompt-fold" id="resubmit-followups-fold">
+              <details class="prompt-fold shortcuts-section" id="shortcuts-fold">
                 <summary class="prompt-fold-summary">
-                  <span data-i18n="settings.followupsSummary"
-                    >Follow-up sentences</span
+                  <span data-i18n="settings.shortcutsSection"
+                    >Keyboard shortcuts</span
                   >
-                  <span
-                    class="prompt-fold-badge"
-                    id="resubmit-followups-badge"
-                    hidden
-                  ></span>
                 </summary>
                 <div class="prompt-fold-body">
-                  <p
-                    class="setting-description prompt-fold-intro"
-                    id="resubmit-followups-intro"
-                    data-i18n="settings.followupsIntro"
+                <div class="status-row">
+                  <span data-i18n="settings.shortcutSubmit"
+                    >Send reply:</span
                   >
-                    When nobody answers, round 1 says the resubmit prompt
-                    above. Round 2, round 3 and the rounds after them say
-                    these sentences, in this order. With no sentence here,
-                    every round says the resubmit prompt. An answer from a
-                    person starts the count again.
-                  </p>
-                  <div class="setting-item">
-                    <label class="setting-label has-input">
-                      <span
-                        class="setting-title"
-                        data-i18n="settings.resubmitMode"
-                        >After the last sentence</span
-                      >
-                      <select
-                        id="feedback-resubmit-mode"
-                        class="setting-select"
-                        aria-describedby="feedback-resubmit-mode-hint"
-                      >
-                        <option
-                          value="escalate"
-                          data-i18n="settings.resubmitModeEscalate"
-                        >
-                          Say the last sentence again
-                        </option>
-                        <option
-                          value="rotate"
-                          data-i18n="settings.resubmitModeRotate"
-                        >
-                          Start again from the resubmit prompt
-                        </option>
-                      </select>
-                    </label>
-                    <p
-                      class="setting-description"
-                      id="feedback-resubmit-mode-hint"
-                      data-i18n="settings.resubmitModeHint"
-                    >
-                      Decides what the rounds after the last sentence say.
-                      Saying the last sentence again suits a request that gets
-                      firmer; starting again goes through the whole list once
-                      more.
-                    </p>
-                  </div>
-                  <ol
-                    class="prompt-list"
-                    id="resubmit-followups-list"
-                    aria-describedby="resubmit-followups-intro"
-                  ></ol>
-                  <p
-                    class="setting-description prompt-empty"
-                    id="resubmit-followups-empty"
-                    data-i18n="settings.followupEmpty"
+                  <span id="shortcut-submit">Ctrl+Enter</span>
+                </div>
+                <div class="status-row">
+                  <span data-i18n="settings.shortcutInsertCode"
+                    >Insert code:</span
                   >
-                    No follow-up sentences. Every round says the resubmit
-                    prompt.
-                  </p>
-                  <div class="prompt-list-footer">
-                    <button
-                      type="button"
-                      class="btn btn-secondary prompt-add-btn"
-                      id="resubmit-followups-add"
-                    >
-                      <span data-i18n="settings.followupAdd"
-                        >Add a sentence</span
-                      >
-                    </button>
-                    <span
-                      class="prompt-count"
-                      id="resubmit-followups-count"
-                      role="status"
-                    ></span>
-                  </div>
+                  <span id="shortcut-code">Alt+C</span>
+                </div>
+                <div class="status-row">
+                  <span data-i18n="settings.shortcutPasteImage"
+                    >Paste image:</span
+                  >
+                  <span id="shortcut-paste">Ctrl+V</span>
+                </div>
+                <div class="status-row">
+                  <span data-i18n="settings.shortcutUploadImage"
+                    >Upload image:</span
+                  >
+                  <span id="shortcut-upload">Ctrl+U</span>
+                </div>
+                <div class="status-row">
+                  <span data-i18n="settings.shortcutClearImage"
+                    >Clear images:</span
+                  >
+                  <span id="shortcut-delete">Delete</span>
+                </div>
+                <div class="setting-hint" data-i18n="settings.shortcutsFullHelpHint">
+                  Press Ctrl+/ (Cmd+/ on macOS), or ? outside a text box, to
+                  see all shortcuts.
+                </div>
                 </div>
               </details>
-
-              <div class="setting-item">
-                <label class="setting-label has-input">
-                  <span class="setting-title" data-i18n="settings.submitMode"
-                    >Submit mode</span
-                  >
-                  <select
-                    id="feedback-submit-mode-select"
-                    class="setting-input"
-                    style="max-width: 240px"
-                  >
-                    <option
-                      value="ctrl_enter"
-                      data-i18n="settings.submitModeCtrlEnter"
-                    >
-                      Ctrl/Cmd+Enter to submit
-                    </option>
-                    <option
-                      value="enter"
-                      data-i18n="settings.submitModeEnter"
-                    >
-                      Enter to submit (Shift+Enter newline)
-                    </option>
-                  </select>
-                </label>
-                <div
-                  style="
-                    margin-top: 0.3rem;
-                    color: var(--text-secondary);
-                    font-size: 0.82rem;
-                  "
-                  data-i18n="settings.submitModeHint"
-                >
-                  Choose how Enter behaves in the feedback input. The setting
-                  is stored locally per browser.
-                </div>
-              </div>
-              <div class="setting-item">
-                <label class="setting-label has-input">
-                  <span class="setting-title" data-i18n="settings.promptSuffix"
-                    >Feedback suffix</span
-                  >
-                  <textarea
-                    id="feedback-prompt-suffix"
-                    class="setting-input"
-                    rows="2"
-                    maxlength="100000"
-                    style="resize: vertical; font-family: inherit"
-                  ></textarea>
-                </label>
-                <div
-                  style="
-                    margin-top: 0.3rem;
-                    color: var(--text-secondary);
-                    font-size: 0.82rem;
-                  "
-                  data-i18n-html="settings.promptSuffixHint"
-                >
-                  Added to the end of every feedback message (100000
-                  characters at most).
-                </div>
-              </div>
-              <details class="prompt-fold" id="suffix-presets-fold">
-                <summary class="prompt-fold-summary">
-                  <span data-i18n="settings.presetsSummary"
-                    >Suffix by kind of task</span
-                  >
-                  <span
-                    class="prompt-fold-badge"
-                    id="suffix-presets-badge"
-                    hidden
-                  ></span>
-                </summary>
-                <div class="prompt-fold-body">
-                  <p
-                    class="setting-description prompt-fold-intro"
-                    id="suffix-presets-intro"
-                    data-i18n="settings.presetsIntro"
-                  >
-                    The first line that fits the task gives the suffix of the
-                    answer. A line fits when its loop phase and its tab name
-                    are those of the task; leave one empty to ignore it. When
-                    no line fits, the feedback suffix above is used. Capital
-                    letters and the spaces at the ends do not matter.
-                  </p>
-                  <ol
-                    class="prompt-list"
-                    id="suffix-presets-list"
-                    aria-describedby="suffix-presets-intro"
-                  ></ol>
-                  <p
-                    class="setting-description prompt-empty"
-                    id="suffix-presets-empty"
-                    data-i18n="settings.presetEmpty"
-                  >
-                    No lines. Every answer gets the feedback suffix above.
-                  </p>
-                  <div class="prompt-list-footer">
-                    <button
-                      type="button"
-                      class="btn btn-secondary prompt-add-btn"
-                      id="suffix-presets-add"
-                    >
-                      <span data-i18n="settings.presetAdd">Add a line</span>
-                    </button>
-                    <span
-                      class="prompt-count"
-                      id="suffix-presets-count"
-                      role="status"
-                    ></span>
-                  </div>
-                </div>
-              </details>
-              <div class="setting-item">
-                <button
-                  class="btn btn-secondary"
-                  id="reset-feedback-config-btn"
-                >
-                  <svg
-                    class="btn-icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <polyline points="1 4 1 10 7 10" />
-                    <polyline points="23 20 23 14 17 14" />
-                    <path
-                      d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"
-                    />
-                  </svg>
-                  <span data-i18n="settings.resetFeedbackConfig"
-                    >Reset feedback config</span
-                  >
-                </button>
-              </div>
-            </div>
-
-            <h3 class="settings-main-title shortcuts-section">
-              <svg
-                class="section-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <rect x="2" y="4" width="20" height="16" rx="2" ry="2" />
-                <path
-                  d="M6 8h.001M10 8h.001M14 8h.001M18 8h.001M8 12h.001M12 12h.001M16 12h.001M6 16h12"
-                />
-              </svg>
-              <span data-i18n="settings.shortcutsSection"
-                >Common shortcuts</span
-              >
-            </h3>
-            <div class="setting-group shortcuts-section">
-              <div class="status-row">
-                <span data-i18n="settings.shortcutSubmit"
-                  >Submit feedback:</span
-                >
-                <span id="shortcut-submit">Ctrl+Enter</span>
-              </div>
-              <div class="status-row">
-                <span data-i18n="settings.shortcutInsertCode"
-                  >Insert code:</span
-                >
-                <span id="shortcut-code">Alt+C</span>
-              </div>
-              <div class="status-row">
-                <span data-i18n="settings.shortcutPasteImage"
-                  >Paste image:</span
-                >
-                <span id="shortcut-paste">Ctrl+V</span>
-              </div>
-              <div class="status-row">
-                <span data-i18n="settings.shortcutUploadImage"
-                  >Upload image:</span
-                >
-                <span id="shortcut-upload">Ctrl+U</span>
-              </div>
-              <div class="status-row">
-                <span data-i18n="settings.shortcutClearImage"
-                  >Clear images:</span
-                >
-                <span id="shortcut-delete">Delete</span>
-              </div>
-              <div class="setting-hint" data-i18n="settings.shortcutsFullHelpHint">
-                Press Ctrl+/ (Cmd+/ on macOS) anywhere, or ? outside a text field,
-                to open the full keyboard shortcut cheatsheet.
-              </div>
             </div>
 
             <div class="version-info">
@@ -2437,7 +2325,7 @@
                 rel="noopener noreferrer"
                 class="version-link"
                 data-i18n-title="page.versionLinkTitle"
-                title="AI Intervention Agent v{{ version }} — open project on GitHub"
+                title="Open AI Intervention Agent v{{ version }} on GitHub"
               >
                 <svg
                   viewBox="0 0 24 24"

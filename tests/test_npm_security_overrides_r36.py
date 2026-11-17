@@ -38,7 +38,7 @@ def _parse_caret_min(spec: str) -> tuple[int, int, int]:
     return int(m.group("major")), int(m.group("minor")), int(m.group("patch"))
 
 
-class TestNpmSecurityOverridesR36(unittest.TestCase):
+class TestNpmSecurityOverrides(unittest.TestCase):
     def test_root_package_has_overrides_block(self) -> None:
         """根 ``package.json`` 必须存在 ``overrides`` 字段。"""
         pkg = _load_root_pkg()

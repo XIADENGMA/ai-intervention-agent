@@ -106,7 +106,7 @@ def _collect_subprocess_run_dash_c_payloads(source: str) -> list[str]:
     return payloads
 
 
-class TestPerfBenchSourceContainsR116Fix(unittest.TestCase):
+class TestPerfBenchSourceContainsFix(unittest.TestCase):
     """AST 扫描 ``perf_e2e_bench.py`` 的 subprocess argv。
 
     不把注释里的历史路径误报为回归。
@@ -178,7 +178,7 @@ class TestPerfBenchSourceContainsR116Fix(unittest.TestCase):
             "subprocess argv 应该有 `ai_intervention_agent.web_ui` 元素",
         )
 
-    def test_r116_invocable_entry_present(self) -> None:
+    def test_invocable_entry_present(self) -> None:
         """``perf_e2e_bench.py`` 保持 ``__main__`` 可调用入口。"""
         self.assertIn(
             'if __name__ == "__main__":',

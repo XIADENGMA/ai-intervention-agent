@@ -288,7 +288,7 @@ class TestInteractiveFeedbackCompatAliases(unittest.TestCase):
             self.assertIsInstance(result, list)
             mock_wait.assert_called_once()
 
-    def test_predefined_options_defaults_now_raises_r167(self):
+    def test_predefined_options_defaults_now_raises(self):
         """已移除的 ``predefined_options_defaults`` 再传应触发 TypeError / schema 错误。"""
         with self.assertRaises(TypeError) as ctx:
             asyncio.run(

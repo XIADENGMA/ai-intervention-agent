@@ -205,7 +205,7 @@ class TestRedTeamByteParity(unittest.TestCase):
                 mismatches.append(f"{label}: web={web!r} vsc={vsc!r}")
         self.assertFalse(
             mismatches,
-            "Web UI 与 VSCode i18n.js 在 byte-parity 上漂移:\n  "
+            "Web UI 与 VS Code i18n.js 在 byte-parity 上漂移:\n  "
             + "\n  ".join(mismatches),
         )
 

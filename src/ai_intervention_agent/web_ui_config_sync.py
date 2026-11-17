@@ -184,7 +184,7 @@ def _emit_config_changed_to_sse_bus() -> None:
             {
                 "reason": "config_file_modified",
                 "hint": (
-                    "Configuration file changed. Reload the page to see the latest values."
+                    "The config file changed. Refresh the page to see the latest content."
                 ),
             },
         )

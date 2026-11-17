@@ -24,14 +24,14 @@ class TestRuntimeBlockShape(unittest.TestCase):
         self.assertIn("runtime", info)
         self.assertIsInstance(info["runtime"], dict)
 
-    def test_runtime_has_r44_legacy_fields(self) -> None:
+    def test_runtime_has_legacy_fields(self) -> None:
         """legacy runtime 字段仍在。"""
         info = cast(dict, server.server_info_resource())
         rt = cast(dict, info["runtime"])
         for key in ("python_version", "python_executable", "platform"):
             self.assertIn(key, rt, f"老字段 {key} 应保留")
 
-    def test_runtime_has_r62_new_fields(self) -> None:
+    def test_runtime_has_new_fields(self) -> None:
         info = cast(dict, server.server_info_resource())
         rt = cast(dict, info["runtime"])
         for key in ("python_implementation", "started_at_unix", "uptime_seconds"):

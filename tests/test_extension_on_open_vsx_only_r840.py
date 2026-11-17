@@ -45,7 +45,7 @@ README_FILES = (
     ROOT / "packages" / "vscode" / "README.zh-CN.md",
 )
 
-# 链到本插件在 Marketplace 上页面的写法（别人家的扩展链接，比如 i18n-ally，不算）。
+# 链到本扩展在 Marketplace 上页面的写法（别人家的扩展链接，比如 i18n-ally，不算）。
 LISTING_LINK = re.compile(
     r"marketplace\.visualstudio\.com/items\?itemName=xiadengma\.", re.IGNORECASE
 )

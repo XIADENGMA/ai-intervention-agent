@@ -66,7 +66,7 @@ class TestHookSetsCacheControlForJsCss(_StaticHeaderTestBase):
         resp.close()
 
 
-class TestHookCoversLocalesR56(_StaticHeaderTestBase):
+class TestHookCoversLocales(_StaticHeaderTestBase):
     """``/static/locales/`` 与 js/css 同为 1 day（``?v=`` 时 1 year + immutable）。
 
     auto 语言模式下常拉 locale JSON；1 hour 缓存会频繁回源。

@@ -32,7 +32,7 @@ def _make_minimal_config(**overrides) -> NotificationConfig:
     return NotificationConfig(**overrides)
 
 
-class TestBarkProviderCloseDebugLoggingR117(unittest.TestCase):
+class TestBarkProviderCloseDebugLogging(unittest.TestCase):
     """守护 ``BarkNotificationProvider.close()`` 在 ``httpx.Client.close()``
     抛异常时 emit ``debug`` 级日志，且不让异常扩散。
     """
@@ -63,7 +63,7 @@ class TestBarkProviderCloseDebugLoggingR117(unittest.TestCase):
                 "异常应记日志并吞掉，不能冒泡"
             )
 
-    def test_close_emits_debug_log_with_r117_marker(self) -> None:
+    def test_close_emits_debug_log_with_marker(self) -> None:
         """``close()`` 异常路径必须写 debug 日志（含可识别的 close 上下文）。"""
         provider = self._make_provider()
         provider.session = MagicMock()
@@ -117,7 +117,7 @@ class TestBarkProviderCloseDebugLoggingR117(unittest.TestCase):
             f"_sanitize_error_text 未被调用 / 已漂移: {joined!r}",
         )
 
-    def test_close_normal_path_does_not_emit_r117_log(self) -> None:
+    def test_close_normal_path_does_not_emit_log(self) -> None:
         """正常 ``close()`` 不应写 close 相关的 debug 日志。"""
         provider = self._make_provider()
         provider.session = MagicMock()
@@ -139,20 +139,20 @@ class TestBarkProviderCloseDebugLoggingR117(unittest.TestCase):
         finally:
             logger_obj.removeHandler(handler)
 
-        r117_records = [
+        marker_records = [
             r
             for r in log_handler_records
             if "BarkNotificationProvider.close()" in r.getMessage()
         ]
         self.assertEqual(
-            r117_records,
+            marker_records,
             [],
             f"invariant 破坏：正常 close 路径产生了多余 debug 日志："
-            f"{[r.getMessage() for r in r117_records]!r}",
+            f"{[r.getMessage() for r in marker_records]!r}",
         )
 
 
-class TestMarkEventFinalizedDebugLoggingR117(unittest.TestCase):
+class TestMarkEventFinalizedDebugLogging(unittest.TestCase):
     """守护 ``NotificationManager._mark_event_finalized()`` 在 stats 更新
     抛异常时 emit ``debug`` 级日志，且不让异常扩散到 ``_process_event``。
     """
@@ -208,7 +208,7 @@ class TestMarkEventFinalizedDebugLoggingR117(unittest.TestCase):
                 f"扩散到 _process_event flow（{type(exc).__name__}: {exc}）"
             )
 
-    def test_mark_event_finalized_emits_debug_log_with_r117_marker(self) -> None:
+    def test_mark_event_finalized_emits_debug_log_with_marker(self) -> None:
         """异常路径写 debug 日志，含 event_id、succeeded 与异常类型。"""
         manager = self._make_manager()
         event = self._make_event("test-debug-log")
@@ -260,7 +260,7 @@ class TestMarkEventFinalizedDebugLoggingR117(unittest.TestCase):
         self.assertIn("_mark_event_finalized stats update raised", joined)
         self.assertIn("RuntimeError", joined)
 
-    def test_mark_event_finalized_normal_path_does_not_emit_r117_log(self) -> None:
+    def test_mark_event_finalized_normal_path_does_not_emit_log(self) -> None:
         """正常 finalize 路径不应写 stats 相关的 debug 日志。"""
         manager = self._make_manager()
         event = self._make_event("test-normal-path")
@@ -280,16 +280,16 @@ class TestMarkEventFinalizedDebugLoggingR117(unittest.TestCase):
         finally:
             logger_obj.removeHandler(handler)
 
-        r117_records = [
+        marker_records = [
             r
             for r in log_handler_records
             if "BarkNotificationProvider.close()" in r.getMessage()
         ]
         self.assertEqual(
-            r117_records,
+            marker_records,
             [],
             f"invariant 破坏：正常路径产生了多余 debug 日志："
-            f"{[r.getMessage() for r in r117_records]!r}",
+            f"{[r.getMessage() for r in marker_records]!r}",
         )
 
     def test_mark_event_finalized_real_race_no_silent_skip(self) -> None:
@@ -325,10 +325,10 @@ class TestMarkEventFinalizedDebugLoggingR117(unittest.TestCase):
             manager._finalized_max_size = original_max
 
 
-class TestR117DocumentationContract(unittest.TestCase):
+class TestDocumentationContract(unittest.TestCase):
     """源码里保留可 grep 的 debug 日志文案，便于定位静默失败修复点。"""
 
-    def test_r117_marker_present_in_notification_providers(self) -> None:
+    def test_marker_present_in_notification_providers(self) -> None:
         from pathlib import Path
 
         path = (
@@ -349,7 +349,7 @@ class TestR117DocumentationContract(unittest.TestCase):
             "不能回到 ``except Exception: pass``",
         )
 
-    def test_r117_marker_present_in_notification_manager(self) -> None:
+    def test_marker_present_in_notification_manager(self) -> None:
         from pathlib import Path
 
         path = (

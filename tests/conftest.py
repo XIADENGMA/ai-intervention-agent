@@ -9,11 +9,13 @@
 from __future__ import annotations
 
 import atexit
+import functools
 import gc
 import logging
 import os
 import re
 import shutil
+import socketserver
 import subprocess
 import sys
 import tempfile
@@ -42,9 +44,9 @@ atexit.register(_TEST_TMP_DIR.cleanup)
 _TEST_CONFIG_PATH = Path(_TEST_TMP_DIR.name) / "config.toml"
 # 全局 TaskQueue 单例的快照文件。生产路径是 <包目录>/data/tasks.json，而
 # ``get_task_queue()`` 构造时会从它恢复任务、之后每次变更都写回；测试若直接
-# 用它，会把 ``r520-new`` 之类的夹具任务留在开发者的真实快照里，并且让同一
-# 台机器上下一次的测试 / 服务启动读到"幽灵任务"。每个 xdist worker 各有自己
-# 的临时目录，所以也不会互相覆盖。
+# 用它，会把夹具任务留在开发者的真实快照里，并且让同一台机器上下一次的测试 /
+# 服务启动读到"幽灵任务"。每个 xdist worker 各有自己的临时目录，所以也不会
+# 互相覆盖。
 _TEST_TASKS_PATH = Path(_TEST_TMP_DIR.name) / "data" / "tasks.json"
 
 _CONFIG_ENV = "AI_INTERVENTION_AGENT_CONFIG_FILE"
@@ -143,21 +145,16 @@ def _reset_config_file_to_default(path: Path) -> None:
     if template.exists():
         shutil.copy2(template, path)
     else:
-        # 极端兜底：模板丢失时仍保证文件存在
-        path.write_text("{}", encoding="utf-8")
+        # 极端兜底：模板丢失时写一份空文件（合法的空 TOML），仍保证文件存在
+        path.write_text("", encoding="utf-8")
 
 
 # 确保 pytest 会话开始前就有一份“默认配置”，避免首次加载走到用户目录
 _reset_config_file_to_default(_active_config_path())
 
 
-@pytest.fixture(scope="session", autouse=True)
-def _silence_loguru_sinks_during_tests():
-    """会话级移除 loguru 的 stderr sink，稳定 pytest 终端输出。
-
-    loguru 经 ``sys.__stderr__`` 写出且 5 秒去重，会使 retry 类 WARNING 是否出现在终端取决于用例顺序。
-    ``assertLogs`` 仍抓 stdlib 记录。进程结束即退出，不 restore sink。
-    """
+def _remove_loguru_sinks() -> None:
+    """移除 loguru 的全部 sink，包括 ``enhanced_logging`` 在模块顶层登记的 stderr sink。"""
     try:
         # 触发 enhanced_logging 加载（确保 sink 已注册），然后再 remove。
         from loguru import logger as _loguru_logger
@@ -168,7 +165,51 @@ def _silence_loguru_sinks_during_tests():
     except Exception:
         # 静默 fallback：测试运行不应被日志静音失败拖垮
         pass
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _silence_loguru_sinks_during_tests():
+    """会话级移除 loguru 的 stderr sink，稳定 pytest 终端输出。
+
+    loguru 经 ``sys.__stderr__`` 写出且 5 秒去重，会使 retry 类 WARNING 是否出现在终端取决于用例顺序。
+    ``assertLogs`` 仍抓 stdlib 记录。会话结束时再移除一次：重载过 ``enhanced_logging`` 的用例会让模块
+    顶层重新登记 sink；留着它，退出回调（如 ``ServiceManager.cleanup_all``）的 DEBUG / INFO 行就会
+    在个别 xdist worker 里打到终端上。
+    """
+    _remove_loguru_sinks()
     yield
+    _remove_loguru_sinks()
+
+
+def _ignoring_dropped_connections(original: Callable[..., None]) -> Callable[..., None]:
+    """``socketserver.BaseServer.handle_error`` 的替身：对端断开了连接就不打印，其余照旧交给 ``original``。"""
+
+    @functools.wraps(original)
+    def handle_error(
+        self: socketserver.BaseServer, request: object, client_address: object
+    ) -> None:
+        if isinstance(sys.exc_info()[1], ConnectionError):
+            return
+        original(self, request, client_address)
+
+    return handle_error
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _test_servers_ignore_a_client_that_disconnects():
+    """测试里的 HTTP 服务不为“对端断开”打印 traceback。
+
+    测试里的客户端或子进程退出时，会重置它的连接。标准库的服务器随后在处理线程里把 traceback 打到
+    ``sys.stderr``。这个线程常在用例结束之后才跑；有一次门禁里这次打印以 ``Bad file descriptor`` 失败，
+    pytest 把死掉的线程记成了正在收尾的那个用例的错误。断开不是服务器的错，不打印；别的异常照旧打印。
+    """
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(
+            socketserver.BaseServer,
+            "handle_error",
+            _ignoring_dropped_connections(socketserver.BaseServer.handle_error),
+        )
+        yield
 
 
 def forget_fake_service_processes() -> int:
@@ -434,7 +475,7 @@ def _reassert_task_queue_persist_redirect():
 
 @pytest.fixture(autouse=True)
 def _isolate_config_and_notification_singletons():
-    """每个用例前后都做隔离，保证测试离线且互不污染。"""
+    """每个用例前后重置配置文件、ConfigManager 和 NotificationManager，避免用例互相污染。"""
     config_path = _active_config_path()
 
     # 1) 配置文件：每个用例开始时回到默认值，避免跨测试污染
@@ -533,7 +574,7 @@ def _isolate_config_and_notification_singletons():
 
 @pytest.fixture(autouse=True)
 def _disable_real_network_requests(monkeypatch: pytest.MonkeyPatch):
-    """全局禁用真实网络请求：任何未 mock 的 httpx 调用都应失败。"""
+    """禁用 httpx 的真实网络请求：未 mock 的 ``httpx.Client`` / ``AsyncClient`` 请求会抛 RuntimeError。"""
     import httpx
 
     def _blocked_send(self, request, *args, **kwargs):  # type: ignore[no-untyped-def]

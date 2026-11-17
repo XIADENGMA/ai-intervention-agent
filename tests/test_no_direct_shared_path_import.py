@@ -1,11 +1,11 @@
-"""Forbid direct-path consumption of shared @aiia/* modules (T1 · C10b).
+"""Forbid direct-path consumption of shared @aiia/* modules.
 
-BEST_PRACTICES_PLAN.tmp.md §T1 v3 mandates that consumers reach shared
+Consumers must reach shared
 modules via bare specifiers (``import { X } from '@aiia/tri-state-panel'``)
-so Web UI and VSCode webview business code remains byte-identical.
+so Web UI and VS Code webview business code remains byte-identical.
 
 If someone sneaks a direct path (``/static/js/tri-state-panel.js`` from Web
-or ``./tri-state-panel.js`` from VSCode webview) into business code, the
+or ``./tri-state-panel.js`` from VS Code webview) into business code, the
 symmetry breaks and the Import Maps investment is lost. This test grep-scans
 all JS business files and forbids the direct paths except in the
 three known bridging files:
@@ -80,7 +80,7 @@ class TestNoDirectSharedPathImport(unittest.TestCase):
                 "The following business JS files hard-code a direct path to the "
                 "shared tri-state panel module. Replace with the bare specifier "
                 "import (``import ... from '@aiia/tri-state-panel'``) and declare "
-                "the mapping in the Import Map (§T1 v3):\n  " + bullet_list
+                "the mapping in the Import Map:\n  " + bullet_list
             )
 
 

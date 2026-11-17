@@ -29,7 +29,7 @@ class TestLayer1RationaleAnchor:
             "self._lock must be `threading.RLock()`"
         )
 
-    def test_self_lock_has_r336_rationale(self):
+    def test_self_lock_has_rationale(self):
         text = _CONFIG_MANAGER_PY.read_text(encoding="utf-8")
         idx = text.find("self._lock = threading.RLock()")
         assert idx >= 0
@@ -88,12 +88,12 @@ class TestLayer3ReentryChainProofEntrySide:
         )
 
 
-class TestLayer4R330WhitelistConsistency:
+class TestLayer4WhitelistConsistency:
     """Layer 4：``ConfigManager._lock`` 仍在 ``ALLOWED_RLOCK_SITES`` 白名单内。"""
 
-    def test_self_lock_in_r330_whitelist(self):
-        r330_test = REPO_ROOT / "tests" / "test_feat_rlock_usage_contract_r330.py"
-        text = r330_test.read_text(encoding="utf-8")
+    def test_self_lock_in_whitelist(self):
+        lock_usage_test = REPO_ROOT / "tests" / "test_feat_rlock_usage_contract_r330.py"
+        text = lock_usage_test.read_text(encoding="utf-8")
         assert "self._lock = threading.RLock()" in text, (
             "RLock usage whitelist must contain `self._lock = threading.RLock()`"
         )

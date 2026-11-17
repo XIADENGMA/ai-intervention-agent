@@ -36,7 +36,7 @@ groups:
           severity: warning
         annotations:
           summary: "AIIA SSE schema 违规出现"
-          description: "emit 负载不符合 aiia_sse_event_schemas.py。检查服务端日志与近期 schema 变更。"
+          description: "emit 负载不符合 sse_event_schemas.py。检查服务端日志与近期 schema 变更。"
 
       - alert: AIIA_TokenStaleNinetyDays
         expr: aiia_token_age_seconds > 90 * 86400

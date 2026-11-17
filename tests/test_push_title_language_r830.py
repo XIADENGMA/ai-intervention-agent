@@ -32,9 +32,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = REPO_ROOT / "src" / "ai_intervention_agent"
 
 TITLES = {
-    "en": "New feedback request",
-    "zh-CN": "新的反馈请求",
-    "zh-TW": "新的回饋請求",
+    "en": "New question from your AI",
+    "zh-CN": "AI 有新提问",
+    "zh-TW": "AI 有新提問",
 }
 
 
@@ -502,9 +502,9 @@ def settings_client() -> Any:
 
 
 TEST_BODIES = {
-    "en": "This is a Bark test notification. If you received it, the configuration is correct.",
-    "zh-CN": "这是一个 Bark 通知测试，如果收到此消息，说明配置正确。",
-    "zh-TW": "這是一則 Bark 通知測試，如果收到這則訊息，代表設定正確。",
+    "en": "This is a test push. If you can read it, Bark works.",
+    "zh-CN": "这是一条测试推送。能看到这条消息，说明 Bark 正常。",
+    "zh-TW": "這是一則測試推播。能看到這則訊息，代表 Bark 正常。",
 }
 TEST_TITLES = {
     "en": "AI Intervention Agent test",

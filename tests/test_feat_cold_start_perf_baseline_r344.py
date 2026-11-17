@@ -4,6 +4,7 @@
 ``ConfigManager``、``NotificationManager``、``TaskQueue``。
 
 三层：可导入；单步在 budget 内；完整冷启动序列在总 budget 内（CI 容差更宽）。
+两个 import 不单独计时（同一进程里第二次 import 不是冷的），只算在完整序列里。
 """
 
 from __future__ import annotations
@@ -18,8 +19,6 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 PERF_BUDGETS = {
-    "import_web_ui": 1000,
-    "import_server": 2500,
     "config_manager_get": 1000,
     "notification_manager_init": 500,
     "task_queue_init": 500,

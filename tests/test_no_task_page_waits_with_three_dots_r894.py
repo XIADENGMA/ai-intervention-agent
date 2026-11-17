@@ -1,4 +1,4 @@
-"""无任务时空状态：三枚分步 opacity 圆点，文案「这里暂时很安静」（网页与 VS Code 一致）。
+"""无任务时空状态：三枚分步 opacity 圆点，文案「等待 AI 提问」（网页与 VS Code 一致）。
 
 契约：DOM、CSS 动画（非 linear/ease）、减弱动态、三语文案；去掉旧滑动长条相关规则。
 """
@@ -37,14 +37,14 @@ DOT_COLOUR = {
 }
 
 TITLE = {
-    "en": "All quiet for now",
-    "zh-CN": "这里暂时很安静",
-    "zh-TW": "這裡暫時很安靜",
+    "en": "Waiting for your AI",
+    "zh-CN": "等待 AI 提问",
+    "zh-TW": "等待 AI 提問",
 }
 DESCRIPTION = {
-    "en": "When your AI has a question, it shows up here right away",
-    "zh-CN": "AI 有新问题时，会第一时间出现在这里",
-    "zh-TW": "AI 有新問題時，會第一時間出現在這裡",
+    "en": "A new question shows up here as soon as it arrives.",
+    "zh-CN": "AI 有新提问时，会马上显示在这里。",
+    "zh-TW": "AI 有新提問時，會馬上顯示在這裡。",
 }
 
 

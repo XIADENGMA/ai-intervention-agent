@@ -183,7 +183,7 @@ class TestSseEventsRouteResumeContract(unittest.TestCase):
         self.assertIn(
             'request.args.get("last_event_id")',
             body,
-            "sse_events 必须从 query 读 last_event_id（PWA / 插件主动 reconnect "
+            "sse_events 必须从 query 读 last_event_id（PWA / 扩展主动 reconnect "
             "走的是手动 new EventSource，不会自动注入 Last-Event-ID header）",
         )
 
@@ -258,7 +258,7 @@ class TestFrontendResumeLiterals(unittest.TestCase):
             REPO_ROOT / "packages" / "vscode" / "sse-parser.ts"
         ).read_text(encoding="utf-8")
 
-    # webview-ui.js（VSCode 插件 webview 端）
+    # webview-ui.js（VS Code 扩展 webview 端）
     def test_webview_ui_tracks_last_event_id(self) -> None:
         self.assertIn("_lastEventId", self.webview_ui)
         self.assertIn("e.lastEventId", self.webview_ui)
@@ -280,7 +280,7 @@ class TestFrontendResumeLiterals(unittest.TestCase):
         self.assertIn("gap_warning", self.multi_task)
         self.assertRegex(self.multi_task, r"['\"]gap_warning['\"]")
 
-    # extension.ts（VSCode Node SSE 端）
+    # extension.ts（VS Code Node SSE 端）
     def test_extension_ts_tracks_last_event_id(self) -> None:
         self.assertIn("_lastEventId", self.extension_ts)
         self.assertIn("last_event_id=", self.extension_ts)

@@ -1,20 +1,19 @@
-"""Import-map bare-specifier contract guard (T1 · C10b + C10c).
+"""Import-map bare-specifier contract guard.
 
-Pins down the CSS-first / JS-symmetric architecture from
-BEST_PRACTICES_PLAN.tmp.md §T1 v3:
+Pins down the CSS-first / JS-symmetric architecture:
 
 * Every time a shared module is published under a bare specifier
   (``@aiia/<name>``), the specifier MUST appear in both the Web UI and
-  VSCode webview Import Maps (HTML / TS sources).
+  VS Code webview Import Maps (HTML / TS sources).
 * The Import Map ``<script type="importmap">`` MUST carry the CSP nonce,
   otherwise ``script-src 'self' 'nonce-...'`` refuses to apply it.
 * The Import Map ``<script>`` MUST appear **before** any ``<script type="module">``
   tag in the same document. This is a browser hard requirement
   (once any module script fetches, the importmap is frozen).
 
-C10b wired the Web UI half; C10c (this file's ``TestVscodeWebviewImportMap``)
-wires the VSCode webview half. The two halves intentionally use different
-mapped URLs (Web → ``/static/...``, VSCode → ``${triStatePanelJsUri}``)
+``TestWebUiImportMap`` covers the Web UI half and ``TestVscodeWebviewImportMap``
+covers the VS Code webview half. The two halves intentionally use different
+mapped URLs (Web → ``/static/...``, VS Code → ``${triStatePanelJsUri}``)
 because the physical file layout differs, but the bare-specifier KEY
 (``@aiia/tri-state-panel``) is byte-identical so business code is portable.
 """
@@ -36,7 +35,7 @@ EXPECTED_BARE_SPECIFIERS = {
     ),
 }
 
-# VSCode webview maps the same specifier KEYS but to template-literal
+# VS Code webview maps the same specifier KEYS but to template-literal
 # placeholders that resolve to ``vscode-webview://<authority>/...`` URIs
 # at runtime via ``webview.asWebviewUri()``. We only assert the placeholder
 # name here: the real URI is generated per-extension at activation time.
@@ -68,7 +67,7 @@ class TestWebUiImportMap(unittest.TestCase):
         if not match:
             self.fail(
                 "No <script type='importmap'>...</script> block found in "
-                "templates/web_ui.html — required by §T1 v3 §3."
+                "templates/web_ui.html. The page needs one to load shared @aiia/* modules."
             )
         assert match is not None
         attrs = match.group("attrs")
@@ -112,8 +111,8 @@ class TestWebUiImportMap(unittest.TestCase):
                 msg=(
                     f"Bare specifier '{specifier}' maps to '{imports[specifier]}', "
                     f"expected '{expected_url}'. Updating the physical path without "
-                    f"updating this test risks silently breaking the VSCode half "
-                    f"(C10c) which expects the same specifier."
+                    f"updating this test risks silently breaking the VS Code half, "
+                    f"which expects the same specifier."
                 ),
             )
 
@@ -156,14 +155,13 @@ class TestWebUiImportMap(unittest.TestCase):
             self.fail(
                 "Import map contains unexpected bare specifiers: "
                 f"{unexpected}. Every new specifier must be registered in "
-                "EXPECTED_BARE_SPECIFIERS and documented in "
-                "BEST_PRACTICES_PLAN.tmp.md §T1 v3 §3 to preserve the "
-                "symmetric consumption contract with the VSCode webview."
+                "EXPECTED_BARE_SPECIFIERS and added to both import maps, so that "
+                "the Web UI and the VS Code webview consume it the same way."
             )
 
 
 class TestVscodeWebviewImportMap(unittest.TestCase):
-    """VSCode webview importmap shape guarantees (mirror of TestWebUiImportMap).
+    """VS Code webview importmap shape guarantees (mirror of TestWebUiImportMap).
 
     The webview HTML is generated dynamically inside
     ``packages/vscode/webview.ts::_getHtmlContent``; the importmap is
@@ -208,7 +206,8 @@ class TestVscodeWebviewImportMap(unittest.TestCase):
         if not match:
             self.fail(
                 "No <script type='importmap'>...</script> block found in "
-                "webview.ts::_getHtmlContent — required by §T1 v3 §C10c."
+                "webview.ts::_getHtmlContent. The webview needs one to load shared "
+                "@aiia/* modules."
             )
         assert match is not None
         attrs = match.group("attrs")
@@ -255,7 +254,7 @@ class TestVscodeWebviewImportMap(unittest.TestCase):
                 specifier,
                 imports,
                 msg=(
-                    f"VSCode webview importmap missing bare specifier "
+                    f"VS Code webview importmap missing bare specifier "
                     f"'{specifier}'. The Web UI half (templates/web_ui.html) "
                     f"already declares it; without symmetry, business code "
                     f"that imports '{specifier}' will only work in one half."
@@ -265,11 +264,11 @@ class TestVscodeWebviewImportMap(unittest.TestCase):
                 imports[specifier],
                 expected_placeholder,
                 msg=(
-                    f"VSCode webview importmap maps '{specifier}' to "
+                    f"VS Code webview importmap maps '{specifier}' to "
                     f"'{imports[specifier]}', expected '{expected_placeholder}'. "
                     f"The placeholder name MUST match the URI constant declared "
                     f"in webview.ts (asWebviewUri) so the resolved URL respects "
-                    f"VSCode's localResourceRoots and CSP."
+                    f"VS Code's localResourceRoots and CSP."
                 ),
             )
 
@@ -312,7 +311,7 @@ class TestVscodeWebviewImportMap(unittest.TestCase):
         )
         if unexpected:
             self.fail(
-                "VSCode webview importmap contains unexpected bare specifiers: "
+                "VS Code webview importmap contains unexpected bare specifiers: "
                 f"{unexpected}. Every new specifier must be registered in "
                 "EXPECTED_BARE_SPECIFIERS_VSCODE and EXPECTED_BARE_SPECIFIERS "
                 "(Web UI side) so the symmetric consumption contract holds."
@@ -327,7 +326,7 @@ class TestVscodeWebviewImportMap(unittest.TestCase):
             vscode_keys,
             msg=(
                 f"Bare-specifier key sets diverged between Web UI "
-                f"({sorted(web_keys)}) and VSCode webview ({sorted(vscode_keys)}). "
+                f"({sorted(web_keys)}) and VS Code webview ({sorted(vscode_keys)}). "
                 f"Update EXPECTED_BARE_SPECIFIERS and EXPECTED_BARE_SPECIFIERS_VSCODE "
                 f"in sync — the symmetric consumption model REQUIRES identical keys."
             ),

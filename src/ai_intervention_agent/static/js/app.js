@@ -824,10 +824,11 @@ function processStrikethrough(container) {
 // replace this page with the link (or with the server's 404 for a relative
 // "src/app.py"), reload it for an empty href, and leave "javascript:" and
 // "data:" destinations in place as links that only the CSP stops.
-// Same policy as the VS Code webview's sanitizePromptHtml: web links open in
-// a new tab, everything the browser could not follow for the user is text.
-// (The images of the message follow the same webview's rule too: see
-// classifyPromptImage below.)
+// Web links open in a new tab, as they do in the VS Code webview (sanitizePromptHtml). The two
+// differ in two cases: this page turns a relative path such as "src/app.py" into text, where the
+// webview links it to the server, and it keeps "mailto:" and "tel:" links, which the webview
+// drops. Every other destination that the browser could not follow for the user is text.
+// (The images of the message follow the webview's rule: see classifyPromptImage below.)
 function classifyPromptLink(href) {
   // Browsers drop tabs and newlines anywhere, and control characters and
   // spaces at the ends, before they read the scheme: classify what they read.

@@ -32,7 +32,7 @@ def _reset_provider_histograms() -> None:
         notification_manager._provider_latency_histograms.clear()
 
 
-def _reset_provider_r142_stats(provider_name: str) -> None:
+def _reset_provider_stats(provider_name: str) -> None:
     """重置某 provider 的 ``latency_ms_total`` / ``latency_ms_count``。"""
     with notification_manager._stats_lock:
         providers = notification_manager._stats.setdefault("providers", {})
@@ -76,14 +76,14 @@ def _feed_sample(provider_name: str, latency_ms: int) -> None:
         )
 
 
-def _r142_sum_seconds(provider_name: str) -> float:
+def _stats_sum_seconds(provider_name: str) -> float:
     """读取 ``latency_ms_total`` 并换算为秒。"""
     with notification_manager._stats_lock:
         providers = notification_manager._stats.get("providers", {})
         return int(providers.get(provider_name, {}).get("latency_ms_total", 0)) / 1000.0
 
 
-def _r142_count(provider_name: str) -> int:
+def _stats_count(provider_name: str) -> int:
     """读取 ``latency_ms_count``。"""
     with notification_manager._stats_lock:
         providers = notification_manager._stats.get("providers", {})
@@ -100,23 +100,25 @@ class TestLatencyStatsInvariantMath(unittest.TestCase):
 
     def setUp(self) -> None:
         _reset_provider_histograms()
-        _reset_provider_r142_stats("bark")
+        _reset_provider_stats("bark")
 
     def tearDown(self) -> None:
         _reset_provider_histograms()
-        _reset_provider_r142_stats("bark")
+        _reset_provider_stats("bark")
 
     def test_single_sample_invariant(self) -> None:
         """单次 sample 后两路 count == 1, sum 一致。"""
         _feed_sample("bark", 250)
-        r142_sum = _r142_sum_seconds("bark")
-        r142_cnt = _r142_count("bark")
+        stats_sum = _stats_sum_seconds("bark")
+        stats_cnt = _stats_count("bark")
         snap = notification_manager.get_provider_latency_histograms_snapshot()
-        r191 = snap["bark"]
-        self.assertEqual(r142_cnt, r191["count"], "count divergence after 1 sample")
+        bark_hist = snap["bark"]
+        self.assertEqual(
+            stats_cnt, bark_hist["count"], "count divergence after 1 sample"
+        )
         self.assertAlmostEqual(
-            r142_sum,
-            r191["sum_seconds"],
+            stats_sum,
+            bark_hist["sum_seconds"],
             delta=_FLOAT_EPS,
             msg="sum_seconds divergence after 1 sample",
         )
@@ -126,20 +128,22 @@ class TestLatencyStatsInvariantMath(unittest.TestCase):
         samples = [50, 100, 250, 500, 1000, 2000, 5000]
         for ms in samples:
             _feed_sample("bark", ms)
-        r142_sum = _r142_sum_seconds("bark")
-        r142_cnt = _r142_count("bark")
+        stats_sum = _stats_sum_seconds("bark")
+        stats_cnt = _stats_count("bark")
         snap = notification_manager.get_provider_latency_histograms_snapshot()
-        r191 = snap["bark"]
-        self.assertEqual(r142_cnt, len(samples), "count != N")
-        self.assertEqual(r142_cnt, r191["count"], "count divergence after N samples")
+        bark_hist = snap["bark"]
+        self.assertEqual(stats_cnt, len(samples), "count != N")
+        self.assertEqual(
+            stats_cnt, bark_hist["count"], "count divergence after N samples"
+        )
         # 理论 sum: sum(samples) / 1000
         expected = sum(samples) / 1000.0
-        self.assertAlmostEqual(r142_sum, expected, delta=_FLOAT_EPS)
-        self.assertAlmostEqual(r191["sum_seconds"], expected, delta=_FLOAT_EPS)
+        self.assertAlmostEqual(stats_sum, expected, delta=_FLOAT_EPS)
+        self.assertAlmostEqual(bark_hist["sum_seconds"], expected, delta=_FLOAT_EPS)
         # 互相一致
         self.assertAlmostEqual(
-            r142_sum,
-            r191["sum_seconds"],
+            stats_sum,
+            bark_hist["sum_seconds"],
             delta=_FLOAT_EPS,
             msg="ms 累计 sum 与 histogram sum_seconds 不一致",
         )
@@ -148,13 +152,13 @@ class TestLatencyStatsInvariantMath(unittest.TestCase):
         """int ms 累计与 float 秒 histogram 的单位换算须不丢精度（用 1000 倍数 sample）。"""
         for ms in (1000, 2000, 5000, 10000):
             _feed_sample("bark", ms)
-        r142_sum = _r142_sum_seconds("bark")
+        stats_sum = _stats_sum_seconds("bark")
         snap = notification_manager.get_provider_latency_histograms_snapshot()
-        r191_sum = snap["bark"]["sum_seconds"]
+        bark_hist_sum = snap["bark"]["sum_seconds"]
         # 1000 倍数 sample 单位换算精确无误差
         self.assertEqual(
-            r142_sum,
-            r191_sum,
+            stats_sum,
+            bark_hist_sum,
             "1000-multiple ms samples should be exactly equal after /1000 conversion",
         )
 
@@ -169,8 +173,8 @@ class TestLatencyStatsMultiProviderIsolation(unittest.TestCase):
 
     def setUp(self) -> None:
         _reset_provider_histograms()
-        _reset_provider_r142_stats("bark")
-        _reset_provider_r142_stats("pushover")
+        _reset_provider_stats("bark")
+        _reset_provider_stats("pushover")
 
     def tearDown(self) -> None:
         _reset_provider_histograms()
@@ -181,10 +185,10 @@ class TestLatencyStatsMultiProviderIsolation(unittest.TestCase):
         for ms in (1000, 2000):
             _feed_sample("pushover", ms)
         # ms totals
-        self.assertEqual(_r142_count("bark"), 3)
-        self.assertEqual(_r142_count("pushover"), 2)
-        self.assertAlmostEqual(_r142_sum_seconds("bark"), 0.6, delta=_FLOAT_EPS)
-        self.assertAlmostEqual(_r142_sum_seconds("pushover"), 3.0, delta=_FLOAT_EPS)
+        self.assertEqual(_stats_count("bark"), 3)
+        self.assertEqual(_stats_count("pushover"), 2)
+        self.assertAlmostEqual(_stats_sum_seconds("bark"), 0.6, delta=_FLOAT_EPS)
+        self.assertAlmostEqual(_stats_sum_seconds("pushover"), 3.0, delta=_FLOAT_EPS)
         # histogram
         snap = notification_manager.get_provider_latency_histograms_snapshot()
         self.assertEqual(snap["bark"]["count"], 3)
@@ -199,18 +203,18 @@ class TestLatencyStatsMultiProviderIsolation(unittest.TestCase):
         snap = notification_manager.get_provider_latency_histograms_snapshot()
         # bark invariant
         self.assertAlmostEqual(
-            _r142_sum_seconds("bark"),
+            _stats_sum_seconds("bark"),
             snap["bark"]["sum_seconds"],
             delta=_FLOAT_EPS,
         )
-        self.assertEqual(_r142_count("bark"), snap["bark"]["count"])
+        self.assertEqual(_stats_count("bark"), snap["bark"]["count"])
         # pushover invariant
         self.assertAlmostEqual(
-            _r142_sum_seconds("pushover"),
+            _stats_sum_seconds("pushover"),
             snap["pushover"]["sum_seconds"],
             delta=_FLOAT_EPS,
         )
-        self.assertEqual(_r142_count("pushover"), snap["pushover"]["count"])
+        self.assertEqual(_stats_count("pushover"), snap["pushover"]["count"])
 
 
 # ---------------------------------------------------------------------------
@@ -255,22 +259,22 @@ class TestSourceLevelLatencyPathColocation(unittest.TestCase):
                 lock_iter[i + 1].start() if i + 1 < len(lock_iter) else len(body)
             )
             block = body[block_start:block_end]
-            has_r142 = "latency_ms_total" in block and "+=" in block.replace(
+            has_stats_total = "latency_ms_total" in block and "+=" in block.replace(
                 "+ int", "+ "
             )
             # 兼容现写法 stats["latency_ms_total"] = ... + int(latency_ms)
-            has_r142 = has_r142 or (
+            has_stats_total = has_stats_total or (
                 "latency_ms_total" in block and "int(latency_ms)" in block
             )
-            has_r191 = "_record_provider_latency_bucket" in block
-            if has_r142 and has_r191:
+            has_histogram = "_record_provider_latency_bucket" in block
+            if has_stats_total and has_histogram:
                 found_pair = True
                 # histogram 调用须在 ms 自增之后
-                r142_idx = block.find("latency_ms_total")
-                r191_idx = block.find("_record_provider_latency_bucket")
+                stats_idx = block.find("latency_ms_total")
+                bark_hist_idx = block.find("_record_provider_latency_bucket")
                 self.assertLess(
-                    r142_idx,
-                    r191_idx,
+                    stats_idx,
+                    bark_hist_idx,
                     "latency_ms_total 自增须早于 _record_provider_latency_bucket 调用",
                 )
                 break
@@ -340,7 +344,7 @@ class TestSourceLevelLatencyPathColocation(unittest.TestCase):
 class TestLatencyStatsInvariantEdgeCases(unittest.TestCase):
     def setUp(self) -> None:
         _reset_provider_histograms()
-        _reset_provider_r142_stats("bark")
+        _reset_provider_stats("bark")
 
     def tearDown(self) -> None:
         _reset_provider_histograms()
@@ -349,8 +353,8 @@ class TestLatencyStatsInvariantEdgeCases(unittest.TestCase):
         """无 sample 时两路 stats 都应该是 0 / empty, invariant 在 zero 状态
         下也成立（避免一边返回空 dict 一边返回 ``{count: 0}``）。"""
         # ms count == 0
-        self.assertEqual(_r142_count("bark"), 0)
-        self.assertEqual(_r142_sum_seconds("bark"), 0.0)
+        self.assertEqual(_stats_count("bark"), 0)
+        self.assertEqual(_stats_sum_seconds("bark"), 0.0)
         # histogram snapshot 无该 provider
         snap = notification_manager.get_provider_latency_histograms_snapshot()
         self.assertNotIn(
@@ -365,18 +369,18 @@ class TestLatencyStatsInvariantEdgeCases(unittest.TestCase):
         浮点 rounding error。"""
         for _ in range(1000):
             _feed_sample("bark", 1)
-        r142_sum = _r142_sum_seconds("bark")
+        stats_sum = _stats_sum_seconds("bark")
         snap = notification_manager.get_provider_latency_histograms_snapshot()
-        r191 = snap["bark"]
-        self.assertEqual(_r142_count("bark"), 1000)
-        self.assertEqual(_r142_count("bark"), r191["count"])
+        bark_hist = snap["bark"]
+        self.assertEqual(_stats_count("bark"), 1000)
+        self.assertEqual(_stats_count("bark"), bark_hist["count"])
         # 1000×1ms totals vs 1000×0.001s histogram sum（float 累加容差）
-        self.assertAlmostEqual(r142_sum, 1.0, delta=_FLOAT_EPS)
-        self.assertAlmostEqual(r191["sum_seconds"], 1.0, delta=1e-12)
+        self.assertAlmostEqual(stats_sum, 1.0, delta=_FLOAT_EPS)
+        self.assertAlmostEqual(bark_hist["sum_seconds"], 1.0, delta=1e-12)
         # 两者须一致（容忍累加噪声）
         self.assertAlmostEqual(
-            r142_sum,
-            r191["sum_seconds"],
+            stats_sum,
+            bark_hist["sum_seconds"],
             delta=1e-12,
             msg="float accumulation drift exceeds 1e-12 tolerance",
         )

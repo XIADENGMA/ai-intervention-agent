@@ -99,10 +99,10 @@ class TestCrossPlatformAiiaParity(unittest.TestCase):
             self.assertTrue(errors)
             joined = "\n".join(errors)
             self.assertIn("aiia.state.error.title", joined)
-            self.assertIn("VSCode 缺少 aiia.* key", joined)
+            self.assertIn("VS Code 缺少 aiia.* key", joined)
 
     def test_fails_when_vscode_has_extra_aiia_key(self):
-        """VSCode 多一个 ``aiia.*`` key，检查必须失败。"""
+        """VS Code 多一个 ``aiia.*`` key，检查必须失败。"""
         import tempfile
 
         web = {"aiia": {"state": {"loading": {"title": "Loading"}}}}
@@ -142,7 +142,7 @@ class TestCrossPlatformAiiaParity(unittest.TestCase):
             self.assertEqual(errors, [])
 
 
-class TestMainPathDriftR102(unittest.TestCase):
+class TestMainPathDrift(unittest.TestCase):
     """``main()`` 在核心 locale 路径缺失时必须 exit 2，不能静默返回 0。"""
 
     @classmethod

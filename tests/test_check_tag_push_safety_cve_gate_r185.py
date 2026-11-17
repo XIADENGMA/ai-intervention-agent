@@ -39,7 +39,7 @@ def _load_module() -> ModuleType:
 M = _load_module()
 
 
-class TestR185ParseOriginOwnerRepo(unittest.TestCase):
+class TestParseOriginOwnerRepo(unittest.TestCase):
     """``_parse_origin_owner_repo`` URL parsing 边界。"""
 
     def _patch_git(self, stdout: str) -> mock._patch[mock.MagicMock]:
@@ -96,7 +96,7 @@ class TestR185ParseOriginOwnerRepo(unittest.TestCase):
             self.assertIsNone(M._parse_origin_owner_repo())
 
 
-class TestR185QueryOpenAlerts(unittest.TestCase):
+class TestQueryOpenAlerts(unittest.TestCase):
     """``_query_open_alerts`` 行为。"""
 
     def _patch_subprocess(
@@ -224,7 +224,7 @@ class TestR185QueryOpenAlerts(unittest.TestCase):
             self.assertEqual(alerts[0]["number"], 2)
 
 
-class TestR185CheckCveGate(unittest.TestCase):
+class TestCheckCveGate(unittest.TestCase):
     """``_check_cve_gate`` 五个分支。"""
 
     def test_gh_not_available_returns_unknown(self) -> None:
@@ -282,7 +282,7 @@ class TestR185CheckCveGate(unittest.TestCase):
             self.assertEqual(alerts, sample)
 
 
-class TestR185CliFlags(unittest.TestCase):
+class TestCliFlags(unittest.TestCase):
     """``--check-cve`` / ``--allow-cve`` / ``--cve-severity`` 解析。"""
 
     def test_check_cve_default_off(self) -> None:

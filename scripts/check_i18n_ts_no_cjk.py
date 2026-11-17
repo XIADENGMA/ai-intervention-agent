@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """CI 门禁：禁止 VS Code 扩展宿主 TypeScript 源文件里出现硬编码 CJK 字面量。
 
-``packages/vscode/*.ts`` 在 Node 扩展宿主运行。用户可见文本与 ``Logger`` 诊断
+``packages/vscode`` 里的 ``.ts`` 在 Node 扩展宿主运行。用户可见文本与 ``Logger`` 诊断
 应走 ``vscode.l10n.t(...)`` → ``l10n/bundle.l10n.*.json``。与
-``check_i18n_js_no_cjk.py``（扫 ``static/js`` 与 ``packages/vscode/*.js``）互补。
+``check_i18n_js_no_cjk.py`` 互补：它默认扫 Web UI 的 ``.js``，加 ``--scope vscode`` 或
+``--scope all`` 才扫 ``packages/vscode`` 里的 ``.js``。
 
 扫描 ``packages/vscode`` 下 ``*.ts``，跳过 ``dist/``、``node_modules/``、``out/``、
 ``.vscode-test/``、``vendor/``、``mathjax/``、``packages/vscode/test/*``。
 字面量由 ``scripts/js_source_scan.py`` 识别；``\\u`` / ``\\x`` 转义会先还原。
 行内 ``// aiia:i18n-allow-cjk`` 可豁免该行 CJK 字符串。
 
-退出码：0 无违反；1 有硬编码 CJK（ stderr 逐行位置）；2 ``packages/vscode`` 不存在
-（configuration drift，exit 2 代替过去的 silent skip）。
+退出码：0 无违反；1 有硬编码 CJK（stdout 逐行列出位置，stderr 给出汇总）；
+2 ``packages/vscode`` 不存在（路径配置错了；脚本报错，不再静默跳过）。
 """
 
 from __future__ import annotations
@@ -89,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     if not _VSCODE_ROOT.exists():
         rel = _VSCODE_ROOT.relative_to(ROOT).as_posix()
         print(
-            f"ERROR: VSCode extension root not found: {rel}\n"
+            f"ERROR: VS Code extension root not found: {rel}\n"
             f"  Resolved absolute path: {_VSCODE_ROOT}\n"
             f"  This is a configuration drift, not 'OK' — packages/vscode is\n"
             f"  the project's VS Code extension surface; it either moved\n"

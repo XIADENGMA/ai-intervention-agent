@@ -237,7 +237,7 @@
     __cfgEl && __cfgEl.getAttribute('data-server-url')
       ? __cfgEl.getAttribute('data-server-url')
       : ''
-  // Same as i18n.js on the web page: API requests name the language
+  // Same as i18n.js on the web page: fetch requests to the API name the language
   // the panel speaks, so the server writes back (a refused answer, a rejected setting) in the
   // panel's language rather than VS Code's. A request that already names a language keeps it.
   function installRequestLanguage(serverUrl) {
@@ -506,7 +506,7 @@
     }
   }
 
-  // The loops of the no-task page only say "still waiting", and nobody is served by them while the page is hidden or
+  // The loops of the no-task page only show that it is waiting, and nobody is served by them while the page is hidden or
   // the VS Code window is not the one in front: then they stand still where they are (.aiia-ambient-paused on <html>
   // for the CSS ones, pause() for the sprout) and go on from there. A webview cannot see the window: its own focus and
   // blur follow the element that has the focus (the editor, this panel), so the extension host says whether the window
@@ -4334,7 +4334,8 @@
   }
 
   // Same on the web page: a task whose countdown was switched off through the API
-  // (freeze) keeps no ring and no ticking state. The tabs are rebuilt only when a status changes.
+  // (freeze) keeps no ring and no ticking state. The tabs are rebuilt only when the list of tasks or a
+  // status changes, so a change of the countdown alone reaches the rings through updateTabCountdowns.
   function stopTabCountdownOf(taskId) {
     if (!taskId) return
     const entry = tabCountdownTimers[taskId]
@@ -5325,9 +5326,10 @@
   function maybeAutoExtendCountdownForTyping(taskId, remaining) {
     if (!taskId) return
     // no "remaining <= 0" cut-off.  While the panel holds at zero because the user is
-    // still typing, the task is still on the backend for BACKEND_BUFFER more seconds, and one
-    // more extension is what keeps it there; skipping it let the backend close a task
-    // somebody was typing into.  `!(x <= n)` also rejects NaN.
+    // still typing, the task is still on the backend for BACKEND_BUFFER more seconds (a
+    // constant of the server, in runtime_constants.py), and one more extension is what
+    // keeps it there; skipping it let the backend close a task somebody was typing into.
+    // `!(x <= n)` also rejects NaN.
     if (!(remaining <= TYPING_HOLD_TRIGGER_S)) return
     if (!isUserActivelyTyping()) return
     if (typingAutoExtendInFlight) return

@@ -112,7 +112,7 @@ def main() -> int:
         print(
             f"\nFound {len(violations)} hardcoded CJK occurrence(s) in HTML template. "
             f"Replace user-visible text with a data-i18n* attribute and move the "
-            f"Chinese copy into static/locales/zh-CN.json.",
+            f"Chinese copy into src/ai_intervention_agent/static/locales/zh-CN.json.",
             file=sys.stderr,
         )
         return 1

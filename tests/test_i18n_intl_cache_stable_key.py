@@ -136,7 +136,7 @@ class TestStableKeyByteParity(unittest.TestCase):
         self.assertEqual(
             json.loads(out_w),
             json.loads(out_v),
-            "stable-sorted cache key bytes drifted between Web UI and VSCode i18n.js",
+            "stable-sorted cache key bytes drifted between Web UI and VS Code i18n.js",
         )
 
 

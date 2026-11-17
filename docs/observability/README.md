@@ -36,7 +36,7 @@ groups:
           severity: warning
         annotations:
           summary: "AIIA SSE schema violations detected"
-          description: "Emit payloads do not match aiia_sse_event_schemas.py. Check server logs and recent schema changes."
+          description: "Emit payloads do not match sse_event_schemas.py. Check server logs and recent schema changes."
 
       - alert: AIIA_TokenStaleNinetyDays
         expr: aiia_token_age_seconds > 90 * 86400

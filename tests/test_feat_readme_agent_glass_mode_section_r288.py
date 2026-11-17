@@ -21,13 +21,13 @@ AGENT_MODE_PARAMS_FOR_TABLE = [
     "predefined_options",
 ]
 
-# 6 个 user-side feature 关键词（quick_phrases 已移除）
+# 6 个 user-side feature 关键词
 USER_SIDE_FEATURES_EN = [
     "Multi-task tabs",
     "Per-task draft autosave",
-    # typing-hold 自动延长（原 freeze/+60s 入口已移除）
+    # typing-hold 自动延长
     "Typing-hold auto-extension",
-    "Custom notification sound",
+    "Custom sound",
     "Per-task images",
     "SSE liveness badge",
 ]
@@ -36,7 +36,7 @@ USER_SIDE_FEATURES_ZH = [
     "多任务标签页",
     "每任务草稿自动保存",
     "输入即延长",
-    "自定义通知音效",
+    "自定义提示音",
     "每任务图片",
     "SSE 实时连接徽章",
 ]

@@ -1350,7 +1350,7 @@ class TestWebProviderUnregisterNonexistent(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# 边界路径补充（原 test_notification_providers_extended.py）
+# 边界路径补充
 # ---------------------------------------------------------------------------
 from ai_intervention_agent.notification_models import NotificationType
 from ai_intervention_agent.notification_providers import (

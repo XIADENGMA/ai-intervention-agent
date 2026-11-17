@@ -301,7 +301,7 @@ def _plugin_strings(language: str) -> dict[str, str]:
     return json.loads(path.read_text(encoding="utf-8"))["settings"]["bark"]
 
 
-# (web key, plugin key): the same field on both surfaces
+# (web key, extension key): the same field on both surfaces
 PAIRS = (
     ("barkUrl", "url"),
     ("barkDeviceKey", "deviceKey"),
@@ -398,7 +398,7 @@ def _has(pattern: str, css: str) -> bool:
 class TestStyles:
     @pytest.mark.parametrize("sheet", [WEB_CSS, PLUGIN_CSS], ids=["web", "plugin"])
     def test_hidden_beats_any_display_the_group_is_given(self, sheet: Path) -> None:
-        # The plugin's group is a flex column; only an !important [hidden] collapses it.
+        # The extension's group is a flex column; only an !important [hidden] collapses it.
         css = sheet.read_text(encoding="utf-8")
         assert _has(r"\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}", css)
 
@@ -914,7 +914,7 @@ class TestWebScript:
         assert out == {"ok": True, "updates": [["barkEnabled", False]]}
 
 
-# ------------------------------------------------------------------------- the plugin script
+# ------------------------------------------------------------------------- the extension script
 
 
 @needs_node

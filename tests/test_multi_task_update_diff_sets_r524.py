@@ -93,7 +93,7 @@ def _extract_function_body(source: str, name: str) -> str:
     raise AssertionError(f"unterminated function {name}")
 
 
-class TestMultiTaskUpdateDiffSourceR524(unittest.TestCase):
+class TestMultiTaskUpdateDiffSource(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.source = _read_source()
@@ -136,7 +136,7 @@ class TestMultiTaskUpdateDiffSourceR524(unittest.TestCase):
         )
 
 
-class TestMultiTaskUpdateDiffRuntimeR524(unittest.TestCase):
+class TestMultiTaskUpdateDiffRuntime(unittest.TestCase):
     def test_diff_helper_preserves_added_and_removed_order(self) -> None:
         node_code = textwrap.dedent(
             f"""

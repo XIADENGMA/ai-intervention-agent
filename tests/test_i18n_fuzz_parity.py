@@ -76,7 +76,7 @@ def _plural(rng: random.Random, depth: int, args: list[str]) -> str:
 
 
 def _plural_with_exact(rng: random.Random, depth: int, args: list[str]) -> str:
-    """``=N`` 字面值匹配优先于 CLDR 类别（i18n.js 第 410 行实现）。"""
+    """``=N`` 字面值匹配优先于 CLDR 类别（``i18n.js`` 的实现）。"""
     name = f"n{len(args)}"
     args.append(name)
     zero_body = _body(rng, depth + 1, args)
@@ -283,7 +283,7 @@ class TestFuzzParity(unittest.TestCase):
                 self.assertNotIn(
                     "err",
                     v,
-                    f"VSCode threw on seed#{entry['id']}: tpl={entry['tpl']!r}",
+                    f"VS Code threw on seed#{entry['id']}: tpl={entry['tpl']!r}",
                 )
                 self.assertIsInstance(w["out"], str)
                 self.assertIsInstance(v["out"], str)

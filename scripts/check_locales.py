@@ -108,7 +108,7 @@ def check_nls_pair(dir_path: Path) -> list[str]:
 
 
 def check_cross_platform_aiia_parity(web_dir: Path, vscode_dir: Path) -> list[str]:
-    """跨端 ``aiia.*`` namespace 必须在 Web UI 和 VSCode 插件之间完全对齐。"""
+    """跨端 ``aiia.*`` namespace 必须在 Web UI 和 VS Code 扩展之间完全对齐。"""
     errors: list[str] = []
     for locale in ("en.json", "zh-CN.json"):
         web_file = web_dir / locale
@@ -132,7 +132,7 @@ def check_cross_platform_aiia_parity(web_dir: Path, vscode_dir: Path) -> list[st
         vscode_aiia_keys = flatten_keys(vscode_aiia_block, prefix="aiia")
 
         for key in sorted(web_aiia_keys - vscode_aiia_keys):
-            errors.append(f"[cross-platform {locale}] VSCode 缺少 aiia.* key: {key}")
+            errors.append(f"[cross-platform {locale}] VS Code 缺少 aiia.* key: {key}")
         for key in sorted(vscode_aiia_keys - web_aiia_keys):
             errors.append(f"[cross-platform {locale}] Web UI 缺少 aiia.* key: {key}")
 
@@ -170,7 +170,7 @@ def main() -> int:
             )
         print(
             "\nThese resources are project core (i18n source of truth). If a\n"
-            "refactor moved them, update the path constants at the top of\n"
+            "refactor moved them, update the paths in main() of\n"
             "scripts/check_locales.py (and any matching CI gate).",
             file=sys.stderr,
         )
@@ -180,7 +180,7 @@ def main() -> int:
 
     locale_dirs = [
         (web_locales_dir, "Web UI"),
-        (vscode_locales_dir, "VS Code Plugin"),
+        (vscode_locales_dir, "VS Code extension"),
     ]
 
     for dir_path, label in locale_dirs:

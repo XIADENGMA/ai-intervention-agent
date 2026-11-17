@@ -1,4 +1,4 @@
-r"""L3·G3: exercise the lazy DEFAULT_LANG loading path.
+r"""Exercise the lazy DEFAULT_LANG loading path.
 
 Why this test
 -------------

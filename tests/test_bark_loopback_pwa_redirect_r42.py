@@ -1,6 +1,6 @@
 """Bark 打开 PWA 时抑制 loopback URL 并推荐 LAN 地址。
 
-手机无法打开通知里的 loopback ``base_url``（RFC 6762 §11）。跨设备场景下
+手机无法打开通知里的 loopback ``base_url``：地址会指回手机自己。跨设备场景下
 ``resolve_external_base_url(for_external_use=True)`` 过滤 loopback；Bark 与
 设置面板有相关兜底与诊断 API。本文件覆盖 helper、提供方、路由与前端字面量。
 """
@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 import json
-import re
 import sys
 import unittest
 from pathlib import Path
@@ -167,9 +166,9 @@ class TestResolveExternalBaseUrlForExternalUse(unittest.TestCase):
             )
         )
         cfg = WebUIConfig(host="0.0.0.0", port=8080)
-        # 老语义保留：UI 显示文本仍能拿到一个"对本机有效"的 URL。
+        # 不带 ``for_external_use``：UI 显示文本仍能拿到一个"对本机有效"的 URL。
         self.assertEqual(resolve_external_base_url(cfg), "http://localhost:8080")
-        # 新语义：跨设备推送场景必须空串降级。
+        # 带 ``for_external_use=True``：跨设备推送场景必须空串降级。
         self.assertEqual(resolve_external_base_url(cfg, for_external_use=True), "")
 
     @patch("ai_intervention_agent.server_config.get_config")
@@ -413,7 +412,7 @@ class TestBarkProviderLoopbackSuppression(unittest.TestCase):
 
 
 class TestNetworkBaseUrlStatusRouteContract(unittest.TestCase):
-    """字面量锁定 endpoint 的 route 注册与字段拼装逻辑。"""
+    """字面量锁定 ``system.py`` 里 endpoint 的路由、helper 调用和 ``recommendation`` 字段。"""
 
     def test_route_is_registered_and_returns_diagnostics(self) -> None:
         source = (
@@ -846,7 +845,4 @@ class TestVSCodeUiUsesScopedI18nKeys(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    # 让测试运行器忽略 ``re`` 导入未使用的 lint：留作未来扩展（例如 future
-    # locale 占位符 regex 校验）。
-    _ = re
     unittest.main()

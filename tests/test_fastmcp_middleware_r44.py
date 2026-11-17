@@ -77,7 +77,7 @@ class TestRateLimitingMiddlewareConfig(unittest.TestCase):
         self.assertIn("RateLimiting", src)
 
 
-class TestServerInfoResourceR44Fields(unittest.TestCase):
+class TestServerInfoResourceFields(unittest.TestCase):
     """``aiia://server/info`` 含 ``runtime`` / ``fastmcp`` / ``middleware`` / ``task_queue``。"""
 
     def setUp(self) -> None:
@@ -115,7 +115,7 @@ class TestServerInfoResourceR44Fields(unittest.TestCase):
         self.assertNotIn("initialized", cast(dict, tq))
 
 
-class TestServerInfoResourceR44ErrorIsolation(unittest.TestCase):
+class TestServerInfoResourceErrorIsolation(unittest.TestCase):
     """``server_info`` 各字段块独立 try/except，单块失败不拖垮整份 resource。"""
 
     def test_each_block_isolated_when_partial_failure(self) -> None:
@@ -220,7 +220,7 @@ class TestEmitCtxInfoSafety(unittest.IsolatedAsyncioTestCase):
         await server_feedback._emit_ctx_info(ctx, "hello")
 
 
-class TestServerBootBannerR44(unittest.TestCase):
+class TestServerBootBanner(unittest.TestCase):
     """启动 banner 从 ``mcp.middleware`` 动态列出中间件名。"""
 
     def test_banner_uses_dynamic_middleware_list(self) -> None:

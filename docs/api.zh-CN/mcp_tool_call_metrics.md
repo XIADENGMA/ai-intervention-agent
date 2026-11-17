@@ -27,7 +27,10 @@ MCP 工具调用计数与延迟 histogram 中间件。
 
 ### `class ToolCallCounterMiddleware`
 
-累计 MCP tool 调用次数（success / failure 两档），并记录每次调用的耗时（latency histogram）。
+累计 MCP tool 调用次数，并记录每次调用的耗时（latency histogram）。
+
+调用抛出异常记 failure。正常返回的结果记 success，包括 ``interactive_feedback``
+返回给 Agent 的「调用失败」文案。
 
 #### 方法
 

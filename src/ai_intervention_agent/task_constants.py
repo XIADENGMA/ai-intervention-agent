@@ -6,10 +6,10 @@ PLACEHOLDER_MAX_LENGTH: int = 200
 """Maximum textarea placeholder length accepted for a feedback task."""
 
 HEADER_LABEL_MAX_LENGTH: int = 16
-"""任务 pane 顶栏标签最大长度（16 字符）。
+"""任务标签页的名字（``header_label``）最长多少字符：16。
 
-标签要在窄横条里单行显示；过长会折行或截断，难以扫一眼认出任务类型。
-设计参考 gemini-cli ``ask_user.header``（≤16 字符的 chip/tag）。"""
+名字要在窄标签栏里单行显示；过长会折行或截断，难以扫一眼认出任务类型。
+设计参考 gemini-cli ``ask_user.header``（不超过 16 个字符的短标签）。"""
 
 
 LOOP_ID_MAX_LENGTH: int = 64

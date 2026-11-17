@@ -204,7 +204,7 @@ class TestVSCodeLocalesParity(unittest.TestCase):
             raise unittest.SkipTest(f"{VSCODE_LOCALES_DIR} not present")
         cls.locales = _load_locales(VSCODE_LOCALES_DIR)
         if "en" not in cls.locales:
-            raise unittest.SkipTest("VSCode locale directory missing en.json")
+            raise unittest.SkipTest("VS Code locale directory missing en.json")
         cls.reference_paths = _flatten_paths(cls.locales["en"])
         cls.reference_placeholders = _collect_placeholders(cls.locales["en"])
 
@@ -218,7 +218,7 @@ class TestVSCodeLocalesParity(unittest.TestCase):
             extra = sorted(got - ref_keys)
             if missing or extra:
                 self.fail(
-                    f"[VSCode] locale {name!r} drifted from en.json reference.\n"
+                    f"[VS Code] locale {name!r} drifted from en.json reference.\n"
                     f"  missing in {name}: {missing}\n"
                     f"  extra in {name}:   {extra}"
                 )
@@ -234,7 +234,7 @@ class TestVSCodeLocalesParity(unittest.TestCase):
                 self.assertEqual(
                     ref_type,
                     got[path],
-                    msg=f"[VSCode] {name}.json {path!r} is {got[path]!r} vs en {ref_type!r}",
+                    msg=f"[VS Code] {name}.json {path!r} is {got[path]!r} vs en {ref_type!r}",
                 )
 
     def test_vscode_placeholders_match_reference(self) -> None:
@@ -250,12 +250,12 @@ class TestVSCodeLocalesParity(unittest.TestCase):
                     missing = sorted(ref_set - got[path])
                     extra = sorted(got[path] - ref_set)
                     failures.append(
-                        f"  [VSCode] {name}::{path}: expected {sorted(ref_set)}, "
+                        f"  [VS Code] {name}::{path}: expected {sorted(ref_set)}, "
                         f"got {sorted(got[path])} (missing={missing}, extra={extra})"
                     )
         if failures:
             self.fail(
-                "Placeholder mismatch between VSCode locales and en.json:\n"
+                "Placeholder mismatch between VS Code locales and en.json:\n"
                 + "\n".join(failures)
             )
 

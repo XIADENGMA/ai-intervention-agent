@@ -66,7 +66,7 @@ class TestLooksLikeRepoCheckout(unittest.TestCase):
         pkg_dir = REPO_ROOT / "src" / "ai_intervention_agent"
         self.assertTrue(_looks_like_repo_checkout(pkg_dir))
 
-    def test_false_for_repo_root_after_r76(self) -> None:
+    def test_false_for_the_repo_root(self) -> None:
         # 仓库根无 ``server.py``，应返回 False
         self.assertFalse(_looks_like_repo_checkout(REPO_ROOT))
 

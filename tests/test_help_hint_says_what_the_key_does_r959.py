@@ -80,9 +80,9 @@ class TestTheHintText(unittest.TestCase):
         self,
     ) -> None:
         for locale, cheatsheet, field in (
-            ("en", "cheatsheet", "text field"),
-            ("zh-CN", "速查", "输入框"),
-            ("zh-TW", "速查", "輸入框"),
+            ("en", "all shortcuts", "text box"),
+            ("zh-CN", "全部快捷键", "输入框"),
+            ("zh-TW", "全部快捷鍵", "輸入框"),
         ):
             with self.subTest(locale=locale):
                 text = _hint(locale)
@@ -93,6 +93,25 @@ class TestTheHintText(unittest.TestCase):
                 self.assertIn("Ctrl+/", text)
                 self.assertIn("Cmd+/", text)
                 self.assertIn("?", text)
+
+
+class TestTheCheatsheetSubtitle(unittest.TestCase):
+    """The subtitle inside the cheat sheet names both ways to open it, like the settings hint."""
+
+    def test_every_language_names_the_binding_and_the_question_mark(self) -> None:
+        for locale in ("en", "zh-CN", "zh-TW"):
+            with self.subTest(locale=locale):
+                data = json.loads(
+                    (STATIC / "locales" / f"{locale}.json").read_text("utf-8")
+                )
+                text = data["shortcuts"]["helpSubtitle"]
+                self.assertIn("Ctrl+/", text)
+                self.assertIn("Cmd+/", text)
+                self.assertIn("?", text)
+
+    def test_the_cheatsheet_lists_the_binding_as_a_row(self) -> None:
+        source = (STATIC / "js" / "keyboard_shortcut_help.js").read_text("utf-8")
+        self.assertIn('keys: ["Ctrl", "/"]', source)
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")

@@ -105,10 +105,10 @@ class TestDynamicReservedSyncBetweenTestAndScript(unittest.TestCase):
             )
 
 
-class TestR289FetchErrorKeysExempted(unittest.TestCase):
+class TestFetchErrorKeysExempted(unittest.TestCase):
     """5 个 ``status.*`` fetch-error key 必须在两处豁免清单内。"""
 
-    R289_KEYS = frozenset(
+    FETCH_ERROR_KEYS = frozenset(
         {
             "status.networkError",
             "status.networkOffline",
@@ -120,7 +120,7 @@ class TestR289FetchErrorKeysExempted(unittest.TestCase):
 
     def test_all_5_keys_in_test_reserved(self) -> None:
         test_keys = _extract_test_reserved_keys()
-        missing = self.R289_KEYS - test_keys
+        missing = self.FETCH_ERROR_KEYS - test_keys
         self.assertFalse(
             missing,
             f"fetch-error keys 缺失于 test 豁免清单：{sorted(missing)}",
@@ -128,7 +128,7 @@ class TestR289FetchErrorKeysExempted(unittest.TestCase):
 
     def test_all_5_keys_in_script_reserved(self) -> None:
         script_keys = _extract_script_reserved_keys()
-        missing = self.R289_KEYS - script_keys
+        missing = self.FETCH_ERROR_KEYS - script_keys
         self.assertFalse(
             missing,
             f"fetch-error keys 缺失于 script 豁免清单：{sorted(missing)}",

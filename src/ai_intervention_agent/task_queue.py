@@ -227,7 +227,7 @@ class TaskStatus(StrEnum):
 
 
 class Task(BaseModel):
-    """任务数据结构：task_id, prompt, options, status, result"""
+    """任务数据结构：task_id, prompt, predefined_options, status, result"""
 
     model_config = ConfigDict(validate_assignment=True)
 
@@ -264,7 +264,7 @@ class Task(BaseModel):
     )
     """Images the prompt links to as ``/api/tasks/<task_id>/images/<n>``; ``None``
     keeps the position of an entry that failed validation. Held in memory only:
-    never serialised and never written by ``_persist``."""
+    never serialized and never written by ``_persist``."""
 
     def get_remaining_time(self, now_monotonic: float | None = None) -> int:
         """计算剩余倒计时（使用单调时间）。"""
@@ -337,7 +337,7 @@ class Task(BaseModel):
         return True, None
 
     def freeze_deadline(self) -> tuple[bool, str | None]:
-        """把 auto-resubmit 倒计时关死（``auto_resubmit_timeout`` 置 0），页面不再自动提交。
+        """把 auto-resubmit 倒计时关死（``auto_resubmit_timeout`` 置 0），页面不再自动回复。
 
         只影响前端倒计时；MCP 端 ``backend_wait``（见 ``docs/configuration.zh-CN.md``）
         不变。冻结后 ``remaining_time`` 为 0，服务端仍会在 backend 时限到点时结束任务。

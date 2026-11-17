@@ -36,6 +36,7 @@ OFFLINE_PAGE_FOR_CACHE = {
     "aiia-offline-v4": "3ad7f69d8eef8fea2e1f14725d3ccec857f97363afc8466fc21cf12276cbdde4",
     "aiia-offline-v5": "9557fcf0517e558334f4047b0b9794423aba5907da4595bd64ae3e44a4be3596",
     "aiia-offline-v6": "915e28458f3cff19ff67ea36d07d24a125626218c5b5a285ebd17c1eef1ce000",
+    "aiia-offline-v7": "2ba6b8e3fca70230d9646b046138b22945103050cde58d2c99a88425cb72e156",
 }
 
 

@@ -4,7 +4,7 @@
 
 `release.yml` 的 job，以及各自等待的前置 job：
 
-1. **Build (sdist + wheel)**：`scripts/ci_gate.py --ci`、`uv build`、`twine check`、npm、VSIX。上传 `dist` 与 `vsix`。
+1. **Build (sdist + wheel)**：依次跑 `scripts/bump_version.py --check`、`scripts/ci_gate.py --ci --skip-version-check`、`uv build`、`twine check`、`npm ci`、`scripts/dependency_audit.py --gate release`，以及 `npm run vscode:check`（测试与 VSIX，在 `xvfb-run` 下）。上传 `dist` 与 `vsix`。
 2. **Publish to PyPI (Trusted Publisher)**：依赖 Build。上传 `dist/*`，附带 attestation。
 3. **Publish VSCode Extension to Open VSX**：依赖 Build，所以和 PyPI job 并行，不在它之后。`npx --yes ovsx@0.10.9 publish`（仅 Open VSX）。
 4. **Create GitHub Release**：只依赖 PyPI job，不等 Open VSX。草稿、上传 sdist / wheel / VSIX 与 `ai-intervention-agent-<version>.sigstore.json`，核对 sha256 后发布。说明为自动生成（`--generate-notes`），不是 `CHANGELOG.md`。
@@ -58,7 +58,7 @@ npx --yes ovsx@0.10.9 publish -p "$OVSX_TOKEN" vsix/*.vsix
 
 `OVSX_TOKEN` 放你自己的 Open VSX token。CI 从仓库 secret `OPEN_VSX_TOKEN` 读取它。
 
-**VSIX 本身有问题（非瞬时）**：要么只在 PyPI 发并在 `CHANGELOG.md` 写明 VSIX 缺口，要么 bump 下一 patch、修插件、重新打 tag。Open VSX `displayName` 与 ovsx 版本见 [`docs/troubleshooting.zh-CN.md`](troubleshooting.zh-CN.md)。
+**VSIX 本身有问题（非瞬时）**：要么只在 PyPI 发并在 `CHANGELOG.md` 写明 VSIX 缺口，要么 bump 下一 patch、修扩展、重新打 tag。Open VSX `displayName` 与 ovsx 版本见 [`docs/troubleshooting.zh-CN.md`](troubleshooting.zh-CN.md)。
 
 ## Publish 全绿，Create GitHub Release 失败
 
@@ -109,6 +109,8 @@ gh attestation verify ./ai_intervention_agent-X.Y.Z-py3-none-any.whl \
 
 一次性安装：`make install-hooks`（`pre-commit install --hook-type pre-commit --hook-type pre-push`）。pre-push hook 会跑 `check_tag_push_safety.py`。绕过：`git push --no-verify`。
 
+先执行 `export UV_FROZEN=1`，并在这个 shell 里一直保留。设了它，下面每个 `uv` 命令只读 `uv.lock`，不会写它。不设的话，本机的 uv 配置若把 PyPI 镜像设成默认索引，整份锁文件会被改写成镜像地址，`git add -A` 又会把这次改写带进发布提交。`pre-commit` 的 `check-uv-lock-is-public` hook 会拦下这样的提交。
+
 ```bash
 git fetch --all --tags --prune
 git checkout main
@@ -123,7 +125,7 @@ uv run python scripts/generate_docs.py --lang en --check
 uv run python scripts/generate_docs.py --lang zh-CN --check
 
 uv run pytest -q
-uv lock --check
+env -u UV_FROZEN uv lock --check --default-index https://pypi.org/simple   # --check 不接受冻结；指定公共索引，镜像才不会让锁文件显得过期
 
 uv run python scripts/check_tag_push_safety.py
 make release-check-cve   # 可选 CVE 闸门
@@ -167,11 +169,13 @@ gh run watch
 
 ## 安全依赖发布
 
+这里只有 `uv lock` 会写 `uv.lock`。`env -u UV_FROZEN` 为它解除冻结，`--default-index` 不让 PyPI 镜像地址写进文件。
+
 ```bash
 gh api repos/$OWNER/$REPO/dependabot/alerts --jq \
   '.[] | select(.state == "open") | {pkg: .security_vulnerability.package.name, severity: .security_vulnerability.severity, ghsa: .security_advisory.ghsa_id}'
 
-uv lock --upgrade-package <pkg>
+env -u UV_FROZEN uv lock --default-index https://pypi.org/simple --upgrade-package <pkg>
 uv sync --dev
 uv run pytest -W error -q
 uv run python scripts/ci_gate.py

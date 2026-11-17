@@ -179,7 +179,7 @@ class TestPseudoLoadLocaleRouting(unittest.TestCase):
 
 
 class TestPseudoVscodeSetting(unittest.TestCase):
-    """VSCode package.json must declare the pseudo-locale setting so
+    """VS Code package.json must declare the pseudo-locale setting so
     ``settings.json`` discovery works in the Command Palette."""
 
     def test_setting_declared(self) -> None:
@@ -191,7 +191,7 @@ class TestPseudoVscodeSetting(unittest.TestCase):
         spec = props["ai-intervention-agent.i18n.pseudoLocale"]
         self.assertEqual(spec.get("type"), "boolean")
         self.assertEqual(spec.get("default"), False)
-        # Experimental tag keeps VSCode from surfacing it as a
+        # Experimental tag keeps VS Code from surfacing it as a
         # "suggested" setting in the default Settings view.
         self.assertIn("experimental", spec.get("tags", []))
 

@@ -134,6 +134,19 @@ class TestMiddlewareBehaviour(unittest.TestCase):
         self.assertEqual(stats["interactive_feedback"]["failure"], 1)
         self.assertEqual(stats["interactive_feedback"]["success"], 0)
 
+    def test_a_reply_that_says_the_call_failed_still_counts_as_success(self) -> None:
+        """Only an exception counts as failure; what the returned text says does not."""
+        from ai_intervention_agent import server_config
+
+        ctx = self._make_context("interactive_feedback")
+        call_next = AsyncMock(return_value=server_config._make_resubmit_response())
+
+        asyncio.run(self.mw.on_call_tool(ctx, call_next))
+
+        stats = mtcm.get_mcp_tool_call_stats()
+        self.assertEqual(stats["interactive_feedback"]["success"], 1)
+        self.assertEqual(stats["interactive_feedback"]["failure"], 0)
+
     def test_middleware_registered_in_server_mcp_chain(self) -> None:
         # server.py 导入即注册；本测试静态检查链上确实有一个
         # ToolCallCounterMiddleware 实例，且在合理位置（位置 2）

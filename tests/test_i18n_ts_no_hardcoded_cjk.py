@@ -1,4 +1,4 @@
-"""L2·G6：VSCode extension host TypeScript 源码不得带硬编码 CJK 字面量。
+"""VS Code extension host TypeScript 源码不得带硬编码 CJK 字面量。
 
 对应 ``scripts/check_i18n_ts_no_cjk.py`` 的 pytest 镜像；extension host
 （``packages/vscode/*.ts``）跑在 Node 侧，用户可见串必须走

@@ -88,17 +88,17 @@ class TestStaleWarningLoggedOnce(_BaseMinifiedRuntimeTest):
             self.ui._get_minified_file(self.tmpdir, "app.js", ".js")
             self.ui._get_minified_file(self.tmpdir, "app.js", ".js")
 
-        r243_calls = [
+        warn_calls = [
             c
             for c in warn_spy.call_args_list
             if "stale minified asset" in (c.args[0] if c.args else "")
         ]
         self.assertEqual(
-            len(r243_calls),
+            len(warn_calls),
             1,
             f"同一 stale .min 文件应该只 WARN 一次 (per-process dedupe), "
             f"否则每个请求都刷一行日志，会把生产 / 开发日志淹没。"
-            f"实际 WARN 次数: {len(r243_calls)}",
+            f"实际 WARN 次数: {len(warn_calls)}",
         )
 
     def test_different_files_warn_independently(self) -> None:
@@ -118,17 +118,17 @@ class TestStaleWarningLoggedOnce(_BaseMinifiedRuntimeTest):
             self.ui._get_minified_file(self.tmpdir, "a.js", ".js")
             self.ui._get_minified_file(self.tmpdir, "b.js", ".js")
 
-        r243_calls = [
+        warn_calls = [
             c
             for c in warn_spy.call_args_list
             if "stale minified asset" in (c.args[0] if c.args else "")
         ]
         self.assertEqual(
-            len(r243_calls),
+            len(warn_calls),
             2,
             f"dedup 应按文件名独立，不能跨文件 dedup; 否则第一个 stale "
             f".min 警告会沉默后续所有文件的警告，大大降低诊断价值。"
-            f"实际 WARN 次数: {len(r243_calls)}",
+            f"实际 WARN 次数: {len(warn_calls)}",
         )
 
 

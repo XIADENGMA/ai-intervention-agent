@@ -56,7 +56,7 @@ daemon 后台线程主循环：用 Event 而非裸 ``time.sleep``，方便测试
 
 ### `class Task`
 
-任务数据结构：task_id, prompt, options, status, result
+任务数据结构：task_id, prompt, predefined_options, status, result
 
 #### 方法
 
@@ -89,7 +89,7 @@ daemon 后台线程主循环：用 Event 而非裸 ``time.sleep``，方便测试
 
 ##### `freeze_deadline(self) -> tuple[bool, str | None]`
 
-把 auto-resubmit 倒计时关死（``auto_resubmit_timeout`` 置 0），页面不再自动提交。
+把 auto-resubmit 倒计时关死（``auto_resubmit_timeout`` 置 0），页面不再自动回复。
 
 只影响前端倒计时；MCP 端 ``backend_wait``（见 ``docs/configuration.zh-CN.md``）
 不变。冻结后 ``remaining_time`` 为 0，服务端仍会在 backend 时限到点时结束任务。

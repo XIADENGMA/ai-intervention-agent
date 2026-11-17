@@ -46,7 +46,7 @@ class TestHappyPathReturnsSemverString(unittest.TestCase):
             v,
             "unknown",
             "get_project_version 不应返回 'unknown'。当前实现说明问题没修复："
-            "前端拼 'v' 前缀后会显示 'vunknown'（BUG3 现场）。",
+            "前端拼 'v' 前缀后会显示 'vunknown'。",
         )
 
     def test_returns_semver_like_string(self) -> None:
@@ -178,7 +178,7 @@ class TestPathArithmetic(unittest.TestCase):
         self.assertFalse(
             (module_dir / "pyproject.toml").exists(),
             "src/ai_intervention_agent/pyproject.toml 不应存在；如果存在说明仓库布局变了，"
-            "需要重新评估 BUG3 修复的路径推导是否还正确",
+            "需要重新评估版本号的路径推导是否还正确",
         )
 
 

@@ -94,7 +94,7 @@ SYNTH_ZH_TW_WITH_META = {
 # ───────────────────────── Test cases ─────────────────────────
 
 
-class TestR448SyntheticFullyDrifted(unittest.TestCase):
+class TestSyntheticFullyDrifted(unittest.TestCase):
     """100% 未翻译合成数据须超过 8% 上限并失败。"""
 
     def test_synthetic_fully_drifted_detected(self) -> None:
@@ -117,7 +117,7 @@ class TestR448SyntheticFullyDrifted(unittest.TestCase):
         )
 
 
-class TestR448SyntheticHalfDrifted(unittest.TestCase):
+class TestSyntheticHalfDrifted(unittest.TestCase):
     """50% 未翻译合成数据须超过 8% 上限并失败。"""
 
     def test_synthetic_half_drifted_above_ceiling(self) -> None:
@@ -140,7 +140,7 @@ class TestR448SyntheticHalfDrifted(unittest.TestCase):
         )
 
 
-class TestR448SyntheticBalanced(unittest.TestCase):
+class TestSyntheticBalanced(unittest.TestCase):
     """合理繁体翻译不应触发失败。"""
 
     def test_synthetic_balanced_below_ceiling(self) -> None:
@@ -158,7 +158,7 @@ class TestR448SyntheticBalanced(unittest.TestCase):
         )
 
 
-class TestR448SyntheticNearCeiling(unittest.TestCase):
+class TestSyntheticNearCeiling(unittest.TestCase):
     """7% drift 在 8% ceiling 内 → 不应 fire（zh-TW 容差与 VS Code 对称）。"""
 
     def test_synthetic_7_percent_within_8_percent_ceiling(self) -> None:
@@ -180,7 +180,7 @@ class TestR448SyntheticNearCeiling(unittest.TestCase):
         )
 
 
-class TestR448MetaFieldFiltering(unittest.TestCase):
+class TestMetaFieldFiltering(unittest.TestCase):
     """``_flatten_strings`` 应跳过 zh-TW locale 的 ``_meta``。"""
 
     def test_zh_tw_meta_field_filtered_out(self) -> None:

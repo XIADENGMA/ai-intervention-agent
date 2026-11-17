@@ -70,7 +70,7 @@ class TestNormalizeLangCsrfHardening(unittest.TestCase):
 
     KNOWN_GOOD = (
         # (input, expected canonical)
-        # feat-zhtw-locale (§3.3): zh-TW / zh-HK / zh-MO / zh-Hant* 折叠到
+        # zh-TW / zh-HK / zh-MO / zh-Hant* 折叠到
         # ``zh-TW``；其他 zh-* 继续走 ``zh-CN``。CSRF/SSRF 加固语义不变：
         # 未知 lang 仍走 DEFAULT_LANG (en) 而不是原样回传到 fetch URL。
         ("zh-CN", "zh-CN"),
@@ -231,7 +231,7 @@ class TestNormalizeLangSourceContract(unittest.TestCase):
     def test_normalize_lang_returns_default_for_unknown(self) -> None:
         """函数体里必须出现 ``return DEFAULT_LANG`` 作为 fallback。
 
-        feat-zhtw-locale (§3.3) 之后函数体含嵌套 ``if (s.indexOf('zh')...) {
+        函数体含嵌套 ``if (s.indexOf('zh')...) {
         if (...) return 'zh-TW'; return 'zh-CN'; }``。老 regex
         ``\\{[^}]*?return\\s+DEFAULT_LANG`` 在嵌套右大括号处提前结束。
         改用 brace-counting 切出完整函数体，独立于缩进层级。

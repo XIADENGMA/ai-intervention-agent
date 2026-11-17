@@ -121,7 +121,7 @@ class TestTranslateDomAttributeCoverageParity(unittest.TestCase):
     """Both ``translateDOM`` implementations MUST scan the same set of
     ``data-i18n[-variant]`` attributes. Asymmetry here means a language
     switch leaves stale text on one half (e.g. ``data-i18n-placeholder``
-    updated on Web UI but not on VSCode)."""
+    updated on Web UI but not on VS Code)."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -144,7 +144,7 @@ class TestTranslateDomAttributeCoverageParity(unittest.TestCase):
                 f"selector set.\n  missing = {missing}\n  extra   = {extra}\n"
                 "Fix: align with the documented contract "
                 f"{self._expected_contract()} "
-                "or update EXPECTED_TRANSLATE_SELECTORS + the VSCode mirror "
+                "or update EXPECTED_TRANSLATE_SELECTORS + the VS Code mirror "
                 "in lockstep."
             )
 
@@ -174,7 +174,7 @@ class TestTranslateDomAttributeCoverageParity(unittest.TestCase):
             vsc_sel,
             msg=(
                 f"translateDOM selector sets diverged between Web UI "
-                f"({sorted(web_sel)}) and VSCode ({sorted(vsc_sel)}). "
+                f"({sorted(web_sel)}) and VS Code ({sorted(vsc_sel)}). "
                 f"Both halves must scan the same ``data-i18n[-variant]`` "
                 f"attribute set so language switching is symmetric."
             ),

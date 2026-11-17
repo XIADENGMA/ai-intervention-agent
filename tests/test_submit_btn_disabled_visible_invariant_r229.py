@@ -157,7 +157,7 @@ class TestJsStillTogglesDisabledAttribute(unittest.TestCase):
         self.assertRegex(body, r"insertBtn\.disabled\s*=\s*false")
 
 
-class TestFeedbackTextareaInlineStyleRemovedByR234(unittest.TestCase):
+class TestFeedbackTextareaInlineStyleRemoved(unittest.TestCase):
     """``feedback-text`` 禁用样式在 CSS；JS 不得再写 textarea inline 颜色。"""
 
     def _function_body(self, name: str) -> str:

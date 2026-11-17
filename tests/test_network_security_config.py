@@ -3,9 +3,10 @@
 import inspect
 import json
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from ai_intervention_agent.config_manager import ConfigManager
 
@@ -297,8 +298,8 @@ class TestValidateNetworkSecurityConfig(unittest.TestCase):
 
         result = validate_network_security_config({})
 
-        # 应该使用默认值
-        self.assertIn(result["bind_interface"], ["0.0.0.0", "127.0.0.1"])
+        # 默认只监听本机
+        self.assertEqual(result["bind_interface"], "127.0.0.1")
         self.assertTrue(len(result["allowed_networks"]) > 0)
         self.assertEqual(result["blocked_ips"], [])
         self.assertTrue(result["access_control_enabled"])
@@ -348,38 +349,56 @@ class TestValidateNetworkSecurityConfig(unittest.TestCase):
 
         result = validate_network_security_config("not a dict")
 
-        # 应该返回默认配置
-        self.assertIsInstance(result, dict)
-        self.assertIn("bind_interface", result)
-        self.assertIn("allowed_networks", result)
+        # 与空配置的结果相同：全是默认值
+        self.assertEqual(result, validate_network_security_config({}))
 
 
 class TestLoadNetworkSecurityConfig(unittest.TestCase):
     """测试 _load_network_security_config() 方法"""
 
-    def test_load_with_validation(self):
-        """测试加载时验证"""
+    @staticmethod
+    def _make_ui():
         from ai_intervention_agent.web_ui import WebFeedbackUI
 
-        ui = WebFeedbackUI(
+        return WebFeedbackUI(
             prompt="test",
             predefined_options=[],
             task_id="test-1",
             auto_resubmit_timeout=60,
         )
 
-        config = ui.network_security_config
+    def test_new_instance_holds_the_defaults(self):
+        """新建的实例先持有默认配置；配置文件要到第一次请求时才读"""
+        from ai_intervention_agent.web_ui import validate_network_security_config
 
-        # 验证配置字段存在
-        self.assertIn("bind_interface", config)
-        self.assertIn("allowed_networks", config)
-        self.assertIn("blocked_ips", config)
-        self.assertIn("access_control_enabled", config)
+        ui = self._make_ui()
 
-        # 验证配置有效性
-        self.assertIsInstance(config["allowed_networks"], list)
-        self.assertIsInstance(config["blocked_ips"], list)
-        self.assertIsInstance(config["access_control_enabled"], bool)
+        self.assertEqual(
+            ui.network_security_config, validate_network_security_config({})
+        )
+
+    def test_load_with_validation(self):
+        """从配置管理器读 network_security 段，校验后返回"""
+        ui = self._make_ui()
+        manager = MagicMock()
+        manager.get_section.return_value = {
+            "bind_interface": "0.0.0.0",
+            "allowed_networks": ["10.0.0.0/8", "not-a-network"],
+            "blocked_ips": ["10.0.0.9"],
+            "access_control_enabled": False,
+        }
+
+        with patch(
+            "ai_intervention_agent.web_ui_security.get_config", return_value=manager
+        ):
+            config = ui._load_network_security_config()
+
+        manager.get_section.assert_called_once_with("network_security")
+        self.assertEqual(config["bind_interface"], "0.0.0.0")
+        # 校验丢掉写不成网段的条目
+        self.assertEqual(config["allowed_networks"], ["10.0.0.0/8"])
+        self.assertEqual(config["blocked_ips"], ["10.0.0.9"])
+        self.assertFalse(config["access_control_enabled"])
 
 
 class TestIsIpAllowed(unittest.TestCase):
@@ -579,16 +598,16 @@ class TestValidateNetworkSecurityConfigMixin(unittest.TestCase):
         self.assertEqual(result["bind_interface"], "127.0.0.1")
 
     def test_bind_interface_empty_dict(self):
-        """空 dict 应使用默认 bind_interface"""
+        """空 dict 应使用默认 bind_interface（只监听本机）"""
         mgr = self._get_manager()
         result = mgr._validate_network_security_config({})
-        self.assertIn(result["bind_interface"], ("0.0.0.0", "127.0.0.1"))
+        self.assertEqual(result["bind_interface"], "127.0.0.1")
 
     def test_bind_interface_non_dict_raw(self):
         """非 dict 的 raw 参数应被处理为空 dict，使用默认配置的 bind_interface"""
         mgr = self._get_manager()
         result = mgr._validate_network_security_config("not a dict")
-        self.assertIn(result["bind_interface"], ("0.0.0.0", "127.0.0.1"))
+        self.assertEqual(result["bind_interface"], "127.0.0.1")
 
     def test_allowed_networks_cidr(self):
         """CIDR 格式的 allowed_networks 应正确解析"""
@@ -708,7 +727,9 @@ class TestValidateNetworkSecurityConfigMixin(unittest.TestCase):
         result = mgr._validate_network_security_config(
             {"allowed_networks": ["::1", "fe80::/10", "2001:db8::/32"]}
         )
-        self.assertTrue(len(result["allowed_networks"]) >= 3)
+        self.assertEqual(
+            result["allowed_networks"], ["::1", "fe80::/10", "2001:db8::/32"]
+        )
 
     def test_ipv6_blocked_ips(self):
         """IPv6 blocked_ips 应正确处理"""
@@ -716,7 +737,7 @@ class TestValidateNetworkSecurityConfigMixin(unittest.TestCase):
         result = mgr._validate_network_security_config(
             {"blocked_ips": ["::1", "fe80::1"]}
         )
-        self.assertTrue(len(result["blocked_ips"]) >= 2)
+        self.assertEqual(result["blocked_ips"], ["::1", "fe80::1"])
 
     def test_full_config_all_fields(self):
         """完整配置（所有字段）应全部正确验证"""
@@ -822,7 +843,7 @@ class TestUpdateNetworkSecurityMixin(unittest.TestCase):
         self.assertIn("192.168.0.0/16", result["allowed_networks"])
 
     def test_update_network_security_incremental(self):
-        """增量更新只修改指定字段"""
+        """增量更新只改给出的字段；给出的字段整体替换，不是追加"""
         mgr = self._get_manager()
         mgr.set_network_security_config(
             {
@@ -840,7 +861,10 @@ class TestUpdateNetworkSecurityMixin(unittest.TestCase):
             trigger_callbacks=False,
         )
         result = mgr.get_network_security_config()
-        self.assertIn("10.0.0.2", result["blocked_ips"])
+        self.assertEqual(result["blocked_ips"], ["10.0.0.2"])
+        self.assertEqual(result["bind_interface"], "127.0.0.1")
+        self.assertEqual(result["allowed_networks"], ["192.168.0.0/16"])
+        self.assertTrue(result["access_control_enabled"])
 
     def test_update_network_security_unknown_fields_ignored(self):
         """未知字段应被忽略"""
@@ -882,7 +906,7 @@ class TestUpdateNetworkSecurityMixin(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# 边界路径补充（原 test_network_security_extended.py）
+# 边界路径补充
 # ---------------------------------------------------------------------------
 
 
@@ -1132,9 +1156,16 @@ class TestSaveNetworkSecurityImmediate(unittest.TestCase):
                 "access_control_enabled": True,
             }
 
-            with patch.object(mgr, "_create_default_config_file"):
-                with patch.object(mgr, "_update_file_mtime"):
-                    mgr._save_network_security_config_immediate(ns)
+            with (
+                patch.object(mgr, "_create_default_config_file") as mock_create,
+                patch.object(mgr, "_update_file_mtime"),
+            ):
+                mgr._save_network_security_config_immediate(ns)
+
+            # 文件不存在：先请求创建默认文件，再把 network_security 写进去
+            mock_create.assert_called_once()
+            saved = tomllib.loads(cfg_path.read_text(encoding="utf-8"))
+            self.assertEqual(saved["network_security"]["bind_interface"], "0.0.0.0")
 
     def test_write_exception_raised(self):
         with tempfile.TemporaryDirectory() as td:
@@ -1260,7 +1291,14 @@ class TestCallbackExceptions(unittest.TestCase):
 
     def test_update_unknown_field_warned(self):
         mgr = ConfigManager()
-        mgr.update_network_security_config({"unknown_field": "val"}, save=True)
+        with patch(
+            "ai_intervention_agent.config_modules.network_security.logger"
+        ) as mock_logger:
+            mgr.update_network_security_config({"unknown_field": "val"}, save=True)
+
+        warnings = [str(call.args[0]) for call in mock_logger.warning.call_args_list]
+        self.assertTrue(any("unknown_field" in text for text in warnings), warnings)
+        self.assertNotIn("unknown_field", mgr.get_network_security_config())
 
 
 # ──────────────────────────────────────────────────────────
@@ -1305,7 +1343,7 @@ class TestSaveImmediateExceptionPaths(unittest.TestCase):
     }
 
     def test_config_file_exists_exception_swallowed(self):
-        """lines 131-132: config_file.exists() 首次检查抛异常时被吞掉"""
+        """config_file.exists() 首次检查抛异常时被吞掉，由后面的读取兜底"""
         with tempfile.TemporaryDirectory() as td:
             cfg_path = Path(td) / "config.json"
             cfg_path.write_text('{"a":1}')
@@ -1330,7 +1368,7 @@ class TestSaveImmediateExceptionPaths(unittest.TestCase):
                 mgr._save_network_security_config_immediate(self._NS)
 
     def test_read_text_exception_raised(self):
-        """lines 138-139: read_text 失败时抛 RuntimeError"""
+        """read_text 失败时抛 RuntimeError"""
         with tempfile.TemporaryDirectory() as td:
             cfg_path = Path(td) / "config.json"
             cfg_path.write_text('{"a":1}')
@@ -1343,7 +1381,7 @@ class TestSaveImmediateExceptionPaths(unittest.TestCase):
                 self.assertIn("读取配置文件失败", str(ctx.exception))
 
     def test_json_non_dict_content_reset(self):
-        """line 145: JSON 解析结果不是 dict（如数组）时重置为空 dict"""
+        """JSON 解析结果不是 dict（如数组）时重置为空 dict"""
         with tempfile.TemporaryDirectory() as td:
             cfg_path = Path(td) / "config.json"
             cfg_path.write_text("[1, 2, 3]")
@@ -1400,7 +1438,7 @@ class TestSaveImmediateExceptionPaths(unittest.TestCase):
 
 
 class TestSaveSkipBranch(unittest.TestCase):
-    """branch 215->217 / 246->249: save=False 时跳过写入"""
+    """save=False 时跳过写入"""
 
     def test_set_network_security_save_false(self):
         mgr = ConfigManager()
@@ -1423,7 +1461,7 @@ class TestSaveSkipBranch(unittest.TestCase):
 
 
 class TestGetConfigFileNotExistBranch(unittest.TestCase):
-    """lines 274-282: 配置文件在 get 时确实不存在"""
+    """get 时配置文件确实不存在"""
 
     def test_file_deleted_after_init(self):
         """init 后删除文件，get 走 file-not-exist 分支"""

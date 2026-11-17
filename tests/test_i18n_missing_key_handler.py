@@ -100,12 +100,12 @@ class _MissingKeyMixin(unittest.TestCase):
         self.assertEqual(out, "missing.key")
 
     def test_handler_throw_emits_console_warn(self) -> None:
-        # Observability requirement (L3·G3 follow-up): when the caller's
+        # Observability requirement: when the caller's
         # missing-key handler throws AND strict=false, we must still
         # surface the error via ``console.warn`` so it shows up in the
         # devtools / host extension log. Silent swallowing hides real
         # telemetry bugs; this test pins the parity between the Web UI
-        # and VSCode halves so the two copies can't drift again.
+        # and VS Code halves so the two copies can't drift again.
         proc = subprocess.run(
             [
                 "node",

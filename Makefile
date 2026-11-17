@@ -1,94 +1,104 @@
 # AI Intervention Agent · Makefile entry points
 #
-# Thin wrappers around `scripts/ci_gate.py` and friends so contributors get
-# `make test` / `make ci` / `make docs` muscle memory instead of remembering
-# four flavours of `uv run …`. Every target delegates to an existing
-# script — no duplicated logic, no drift surface.
+# Short names for the scripts under `scripts/`: `make test`, `make ci`, `make docs`.
+# Every target runs an existing script, so the Makefile has no logic of its own.
 #
-# Convention (per `.editorconfig::[Makefile] indent_style = tab`):
-#   - Recipes use TAB indentation; do not convert to spaces or `make` will
-#     bail out with "missing separator" errors.
-#   - `.PHONY` lists every target so they always re-run regardless of the
-#     presence of same-named files.
+# Rules for editing this file:
+#   - Recipes use TAB indentation (`.editorconfig` sets it). Spaces make `make`
+#     stop with "missing separator".
+#   - `.PHONY` lists every target, so a target runs even when a file has the same name.
 #
-# Discoverability:
-#   `make` (no args) → renders the help table; same as `make help`.
+# Run `make` with no argument to print the help table (the same as `make help`).
 
-.PHONY: help install install-hooks lint test ci coverage docs docs-check vscode-check dependency-audit pre-commit release-check release-check-cve clean
+.PHONY: help install install-hooks lock lint test ci coverage docs docs-check vscode-check dependency-audit pre-commit release-check release-check-cve clean
 
-# Default goal: print the help table so a fresh checkout's `make` is informative
-# instead of surprising.
+# Default goal: `make` with no argument prints the help table.
 .DEFAULT_GOAL := help
+
+# Every recipe leaves `uv.lock` as it is. A developer whose uv config sets a PyPI
+# mirror as the default index would find the whole lock rewritten to mirror URLs.
+# `--frozen` on a command does not reach the `uv` calls that a script makes, and this
+# variable does. After a change to a dependency, run `make lock` first.
+export UV_FROZEN := 1
 
 help:
 	@echo "AI Intervention Agent · Makefile entry points"
 	@echo ""
 	@echo "  make install           install dev deps via uv (--all-groups)"
 	@echo "  make install-hooks     install pre-commit + pre-push git hooks"
+	@echo "  make lock              lock the dependencies against pypi.org (after a change in pyproject.toml)"
 	@echo "  make lint              ruff format + check + ty type-check"
 	@echo "  make test              pytest only (no i18n / minify gates)"
-	@echo "  make ci                full CI Gate (ruff, ty, i18n, brand colour, API docs, version, minify, pytest, red-team)"
-	@echo "  make coverage          full CI Gate + coverage XML / term-missing report"
+	@echo "  make ci                local CI Gate (ruff, ty, i18n, brand color, API docs, version, minify, pytest, red-team)"
+	@echo "                         it fixes the format and rebuilds the assets; CI only checks (ci_gate.py --ci)"
+	@echo "  make coverage          local CI Gate + coverage XML / term-missing report"
 	@echo "  make docs              regenerate docs/api/ + docs/api.zh-CN/ from Python source"
 	@echo "  make docs-check        verify docs/api/ + docs/api.zh-CN/ are in sync (no writes)"
-	@echo "  make vscode-check      full CI Gate + VS Code extension test + VSIX build"
+	@echo "  make vscode-check      local CI Gate + VS Code extension test + VSIX build"
 	@echo "  make dependency-audit  pip-audit + npm audit with documented exception handling"
 	@echo "  make pre-commit        run all pre-commit hooks against all files"
 	@echo "  make release-check     verify <=3 unpushed v*.*.* tags before 'git push --follow-tags'"
 	@echo "  make release-check-cve same as release-check, plus Dependabot CVE gate"
 	@echo "                         (requires 'gh' CLI logged in; blocks on critical/high open alerts)"
-	@echo "  make clean             remove generated build / coverage / lint artefacts"
+	@echo "  make clean             remove generated build / coverage / lint artifacts"
 	@echo ""
-	@echo "All targets are thin wrappers; the source of truth lives in"
-	@echo "scripts/ci_gate.py and friends. See scripts/README.md for the index."
+	@echo "Every target only calls scripts. The logic is in scripts/ci_gate.py and the"
+	@echo "other scripts. See scripts/README.md for the index."
 
 install:
-	uv sync --all-groups
+	uv sync --frozen --all-groups
 
 # Install the pre-commit and pre-push git hooks. The pre-push hook runs
 # check_tag_push_safety.py. Safe to run again after `make install`.
 install-hooks:
-	uv run pre-commit install --hook-type pre-commit --hook-type pre-push
+	uv run --frozen pre-commit install --hook-type pre-commit --hook-type pre-push
+
+# Lock the dependencies against pypi.org. Run it after a change to a dependency in
+# `pyproject.toml`, then run `make install`. `env -u UV_FROZEN` lifts the freeze above for
+# this one command. `--default-index` keeps a PyPI mirror in the uv config out of
+# `uv.lock`: a plain `uv lock` under a mirror rewrites every URL of the lock.
+lock:
+	env -u UV_FROZEN uv lock --default-index https://pypi.org/simple
 
 lint:
-	uv run ruff format .
-	uv run ruff check .
-	uv run ty check .
+	uv run --frozen ruff format .
+	uv run --frozen ruff check .
+	uv run --frozen ty check .
 
 test:
-	uv run pytest -q
+	uv run --frozen pytest -q
 
 ci:
-	uv run python scripts/ci_gate.py
+	uv run --frozen python scripts/ci_gate.py
 
 coverage:
-	uv run python scripts/ci_gate.py --with-coverage
+	uv run --frozen python scripts/ci_gate.py --with-coverage
 
 docs:
-	uv run python scripts/generate_docs.py --lang en
-	uv run python scripts/generate_docs.py --lang zh-CN
+	uv run --frozen python scripts/generate_docs.py --lang en
+	uv run --frozen python scripts/generate_docs.py --lang zh-CN
 
 docs-check:
-	uv run python scripts/generate_docs.py --lang en --check
-	uv run python scripts/generate_docs.py --lang zh-CN --check
+	uv run --frozen python scripts/generate_docs.py --lang en --check
+	uv run --frozen python scripts/generate_docs.py --lang zh-CN --check
 
 vscode-check:
-	uv run python scripts/ci_gate.py --with-vscode
+	uv run --frozen python scripts/ci_gate.py --with-vscode
 
 dependency-audit:
-	uv run python scripts/dependency_audit.py --gate local
+	uv run --frozen python scripts/dependency_audit.py --gate local
 
 pre-commit:
-	uv run pre-commit run --all-files
+	uv run --frozen pre-commit run --all-files
 
 release-check:
-	uv run python scripts/check_tag_push_safety.py
+	uv run --frozen python scripts/check_tag_push_safety.py
 
 # Opt-in CVE gate: the same tag-count check, plus open Dependabot alerts of
 # critical or high severity block the release. Needs a logged-in `gh` CLI.
 # The default `release-check` target stays unchanged.
 release-check-cve:
-	uv run python scripts/check_tag_push_safety.py --check-cve
+	uv run --frozen python scripts/check_tag_push_safety.py --check-cve
 
 clean:
 	rm -rf build dist *.egg-info

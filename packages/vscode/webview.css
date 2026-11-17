@@ -357,8 +357,8 @@ body {
   margin-bottom: 12px;
 }
 
-/* 三个小圆点依次亮起（与网页端同款）；颜色跟随主题的进度条色。steps(5, end) 分步，
-   只动 opacity：平滑渐变每帧都要重新合成，空闲 CPU 明显更高（网页端实测见 main.css）。 */
+/* 三个小圆点依次亮起（与 Web UI 同款）；颜色跟随主题的进度条色。steps(5, end) 分步，
+   只动 opacity：平滑渐变每帧都要重新合成，空闲 CPU 明显更高（Web UI 的实测见 main.css）。 */
 .no-content-progress {
   display: flex;
   align-items: center;
@@ -2340,7 +2340,7 @@ body.vscode-light .aiia-boot-skeleton__bar {
   }
 }
 
-/* No rule coloured a placeholder, so every one of them (the feedback box, the Bark fields, the prompt lists) was the
+/* No rule coloured a placeholder, so every one of them (the reply box, the Bark fields, the prompt lists) was the
    grey of the browser: 2.4:1 on the input of a dark theme.  The theme has a colour for exactly this; the mix is for
    a host that does not send it, because an unset variable would make the placeholder as dark as typed text. */
 input::placeholder,

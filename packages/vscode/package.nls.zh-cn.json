@@ -1,13 +1,13 @@
 {
   "displayName": "AI Intervention Agent",
-  "description": "在 VS Code 侧边栏集成 AI Intervention Agent，支持 interactive_feedback 交互流程、多任务标签页和倒计时。",
+  "description": "在 VS Code 侧边栏回答 AI 的提问。每条提问一个标签页，带倒计时和自动回复。",
   "viewContainer.title": "AI Intervention Agent",
   "command.openPanel": "AI Intervention Agent: 打开面板",
-  "command.openSettings": "AI Intervention Agent: 打开配置（serverUrl）",
-  "config.serverUrl.description": "AI Intervention Agent 服务端地址（建议填写到端口级别，例如 http://localhost:8080）",
-  "config.logLevel.description": "扩展日志级别（Output 面板 → AI Intervention Agent）",
+  "command.openSettings": "AI Intervention Agent: 设置服务地址",
+  "config.serverUrl.description": "AI Intervention Agent 服务的地址，要带端口。例如：http://localhost:8080",
+  "config.logLevel.description": "扩展写入日志的详细程度（输出面板 → AI Intervention Agent）",
   "config.i18nPseudoLocale.description": "使用伪本地化渲染 webview（仅限开发者；用于在视觉上检查每一条可翻译字符串）。",
   "config.i18nPseudoLocale.markdownDescription": "使用伪本地化（如 `[!! Šé·ŧŧ·íñ·ğš· !!]`）渲染 webview，便于看出硬编码字符串、拼接 bug 和布局溢出。**仅限开发者。** 日常使用请保持关闭。",
-  "config.webview.retainContextWhenHidden.description": "隐藏侧边栏时继续保留 webview 上下文（开发/诊断开关；内存开销更高）。",
-  "config.webview.retainContextWhenHidden.markdownDescription": "隐藏侧边栏时继续保留 webview 的 DOM 和 JavaScript 上下文。日常使用建议保持关闭：面板通过 `getState`/`setState` 保存文字和勾选，这是 VS Code 文档推荐的低开销路径，附加的图片由扩展保存。仅在 benchmark 或诊断复杂恢复行为时开启。"
+  "config.webview.retainContextWhenHidden.description": "隐藏侧边栏时继续保留 webview 上下文（开发/诊断开关；内存开销更高；改后需重新加载窗口）。",
+  "config.webview.retainContextWhenHidden.markdownDescription": "隐藏侧边栏时继续保留 webview 的 DOM 和 JavaScript 上下文。日常使用建议保持关闭：面板通过 `getState`/`setState` 保存文字和勾选，这是 VS Code 文档推荐的低开销路径，附加的图片由扩展保存。仅在做基准测试或诊断复杂恢复行为时开启。改动后需要重新加载窗口。"
 }

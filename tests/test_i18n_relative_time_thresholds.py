@@ -150,7 +150,7 @@ class TestRelativeTimeThresholdsVSCode(_ThresholdMixin):
 
 
 class TestByteParityForRelativeTimeBuckets(unittest.TestCase):
-    """每个桶边界两份 i18n.js 输出必须一致，保证 Web 与 VSCode 同输入同体验。"""
+    """每个桶边界两份 i18n.js 输出必须一致，保证 Web 与 VS Code 同输入同体验。"""
 
     @unittest.skipUnless(_node_available(), "node runtime unavailable")
     def test_two_halves_match_on_every_case(self) -> None:

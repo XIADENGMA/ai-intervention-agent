@@ -62,7 +62,7 @@ Format: `<emoji> <type>(<scope>): <subject>`
 | ✅ / 🧪 | test     | Tests (`🧪` new coverage; `✅` fixes or migrations)                                                    |
 | 🔧     | chore    | CI, dependencies, tooling                                                                              |
 | 🔒     | security | Security-related                                                                                       |
-| ♻️     | refactor | Behaviour-preserving refactor                                                                          |
+| ♻️     | refactor | Behavior-preserving refactor                                                                         |
 | 💥     | breaking | Breaking change (flag in the PR title)                                                                 |
 | 🔖     | release  | Version bump                                                                                           |
 
@@ -95,7 +95,7 @@ uv run pytest -q tests/test_your_feature.py
 make ci                      # full gate before you push
 ```
 
-New behaviour should get a test under `tests/`. Invariant and doc-vs-code checks are described in
+New behavior should get a test under `tests/`. Invariant and doc-vs-code checks are described in
 [`docs/contributor-guide-invariant-tests.md`](../docs/contributor-guide-invariant-tests.md).
 
 ## Translations
@@ -111,7 +111,8 @@ locale edits, run `node scripts/red_team_i18n_runtime.mjs`.
 ### i18n wrapper functions
 
 Every JS/TS helper that calls `AIIA_I18N.t` must appear in the orphan-key scanner regex. Register
-new wrappers in all five places below, or call sites stop being checked.
+new wrappers in all five places below, or call sites stop being checked. A path that starts with
+`static/` is under `src/ai_intervention_agent/`.
 
 | Wrapper | Where defined | Used for |
 |---------|---------------|----------|
@@ -157,7 +158,12 @@ pytest tests/test_i18n_orphan_keys.py \
 2. Run the local CI gate until green, push to your fork, open a PR
 3. Use [`PULL_REQUEST_TEMPLATE.md`](PULL_REQUEST_TEMPLATE.md)
 4. Self-review the main paths you changed
-5. Wait for GitHub Actions (`Tests`, `VSCode Extension (Lint/Test)`, `CodeQL`, `OSSF Scorecard`)
+5. Wait for the GitHub Actions checks that start on your PR. `OSSF Scorecard` runs on `main`, not on PRs.
+   - `Dependency Review`: every PR
+   - `Tests`: every PR, unless it changes only issue templates or `LICENSE`
+   - `CodeQL`: every PR, unless it changes only Markdown, `docs/`, locale files, `.github/` or `LICENSE`
+   - `VSCode Extension (Lint/Test)`: when you change `packages/vscode/`, the two VS Code scripts in `scripts/`, `package.json` or `package-lock.json`
+   - `Workflow Lint`: when you change `.github/workflows/`
 6. Maintainer review; squash or `--no-ff` merge when approved
 
 ## Security issues

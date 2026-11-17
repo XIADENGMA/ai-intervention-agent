@@ -101,7 +101,7 @@ class TestWireCustomSoundControlsLeakFix(unittest.TestCase):
             "否则 reset 不更新 status / disabled 状态",
         )
 
-    def test_dataset_guard_pattern_aligned_with_r263a(self) -> None:
+    def test_dataset_guard_pattern_aligned_with_the_image_modal(self) -> None:
         """dataset guard 须用 ``aiia*`` 前缀（与 image-modal 的 ``aiiaInited`` 一致）。"""
         self.assertRegex(
             self.body,

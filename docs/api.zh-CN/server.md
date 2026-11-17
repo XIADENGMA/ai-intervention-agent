@@ -2,7 +2,12 @@
 
 > 英文 signature-only 版本（仅函数 / 类签名速查）：[`docs/api/server.md`](../api/server.md)
 
-MCP 服务器核心：interactive_feedback 工具、多任务队列、通知集成。
+MCP 服务器入口。
+
+创建 ``FastMCP`` 实例，把 ``server_feedback`` 里的 ``interactive_feedback`` 注册成工具，
+提供 ``aiia://server/info`` 资源、``--version`` / ``--print-config`` 命令行和退出时的清理。
+任务队列在 ``task_queue``，通知在 ``notification_manager``。这里还把各子模块的常用名字
+再导出一遍，``from ai_intervention_agent.server import …`` 照常可用。
 
 ## 函数
 
@@ -36,7 +41,9 @@ MCP 服务器核心：interactive_feedback 工具、多任务队列、通知集�
 
 ### `_web_ui_up(host: str, port: int) -> bool`
 
-Whether the Web UI the server info reports on answers on ``host:port``.
+Whether something accepts a TCP connection on ``host:port``.
+
+It does not check that the listener is this Web UI.
 
 ### `_task_counts(counts: Any) -> dict[str, object]`
 

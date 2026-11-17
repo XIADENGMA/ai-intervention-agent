@@ -167,7 +167,7 @@ class TestMultiTaskUsesI18nForHint(unittest.TestCase):
         """硬编码英文 fallback 必须保留，覆盖 i18n / detail.hint 都缺失的极端情况。"""
         body = self._extract_config_changed_handler()
         self.assertIn(
-            "Configuration file changed. Reload the page to see the latest values.",
+            "The config file changed. Refresh the page to see the latest content.",
             body,
             "英文兜底 fallback 必须保留：i18n 字典 + backend detail.hint 都缺失时仍能显示提示",
         )

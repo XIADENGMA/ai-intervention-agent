@@ -1,4 +1,4 @@
-"""插件、Web UI、后端三端 prompt ``maxlength`` 必须一致。
+"""扩展、Web UI、后端三端 prompt ``maxlength`` 必须一致。
 
 后端 ``PROMPT_MAX_LENGTH`` 为 100_000；Web UI textarea 与之一致。VS Code
 webview 曾限 500 字符。本文件静态扫描三端取值并断言相等。
@@ -21,7 +21,7 @@ def _read(p: Path) -> str:
 
 
 class TestThreeSurfacesAgreeOnPromptMaxLength(unittest.TestCase):
-    """后端常量、Web UI textarea、VSCode 插件 textarea 三端 maxlength 必须相等。"""
+    """后端常量、Web UI textarea、VS Code 扩展 textarea 三端 maxlength 必须相等。"""
 
     def setUp(self) -> None:
         self.backend_max = self._parse_backend_max()
@@ -106,7 +106,7 @@ class TestThreeSurfacesAgreeOnPromptMaxLength(unittest.TestCase):
         self.assertEqual(
             self.plugin_resubmit_max,
             self.backend_max,
-            f"VSCode 插件 #feedbackResubmitPrompt maxlength={self.plugin_resubmit_max} "
+            f"VS Code 扩展 #feedbackResubmitPrompt maxlength={self.plugin_resubmit_max} "
             f"必须与后端 PROMPT_MAX_LENGTH={self.backend_max} 一致（"
             "之前是 500，会让用户输入被静默截断）",
         )
@@ -115,12 +115,12 @@ class TestThreeSurfacesAgreeOnPromptMaxLength(unittest.TestCase):
         self.assertEqual(
             self.plugin_suffix_max,
             self.backend_max,
-            f"VSCode 插件 #feedbackPromptSuffix maxlength={self.plugin_suffix_max} "
+            f"VS Code 扩展 #feedbackPromptSuffix maxlength={self.plugin_suffix_max} "
             f"必须与后端 PROMPT_MAX_LENGTH={self.backend_max} 一致",
         )
 
     def test_plugin_no_legacy_500_anywhere(self) -> None:
-        """插件 webview.ts 中不应再有 maxlength="500" 用在 prompt textarea 上。"""
+        """扩展 webview.ts 中不应再有 maxlength="500" 用在 prompt textarea 上。"""
         src = _read(VSCODE_WEBVIEW_TS)
         # 锁住 prompt textarea 不能再用 500
         legacy = re.search(

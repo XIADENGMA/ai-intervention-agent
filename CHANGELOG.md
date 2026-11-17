@@ -3125,6 +3125,159 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   10 to 13 inverted minified copies each. 21 tests (the real css, js and locale files of the package, every copy 71 ms
   older than its source; the edges of the slack; a copy of unknown age); 19 one-point mutants, 18 killed, and the one
   that lives sets the slack to 2 s, which the stated range allows.
+- **The CI gate rewrote `uv.lock` on a machine that uses a PyPI mirror (R1112).** The user-level uv config of such a
+  machine names the mirror as the default index. Under that config `uv lock --check` calls the committed lock
+  outdated, and a `uv run` without `--frozen` locks again: all 127 registry entries and every download URL turned into
+  mirror URLs, the `size` and `upload-time` fields disappeared, and about 3000 lines of the working tree changed. The
+  gate gave `--frozen` only to its `uv sync`; the 21 `uv run` commands after it had none, although the help text
+  of `--ci` says the mode uses `--frozen`. One run left the rewrite in the working tree, and the next `git add -u`
+  committed it. `--ci` now exports `UV_FROZEN=1`, which every `uv` command of the gate inherits; a local run without
+  `--ci` stays as it was, because a developer who changes a dependency needs `uv run` to lock again. A real
+  `uv run` against the committed lock under the mirror config changed 3184 lines before and 0 lines with
+  `UV_FROZEN=1`. 10 tests: the real gate function with every command recorded (all 22 of its `uv` commands see
+  the freeze, also the coverage run that builds its own environment; a local run does not force it; the freeze
+  does not leak out of the call), and three checks that the committed lock names only `pypi.org` and
+  `files.pythonhosted.org` and keeps the `size` and `upload-time` of its files (all three fail on the mirror rewrite
+  from the earlier commit). 5 one-point mutants of the gate, all killed.
+- **A key that is new to the config file landed under the banner of the next section (R1113).** A new version adds
+  keys to an existing `config.toml` the first time the Web UI saves a setting. tomlkit writes a new key at the very
+  end of the section, and that end holds the blank line and the banner comment of the next section. In a copy of a
+  real config file, the 11 new Bark options came out between the `# Web UI Settings` banner and `[web_ui]`. The parser
+  still read them as `[notification]` keys, but a person who opened the file took them for Web UI settings. The writer
+  now puts a new key straight after the last key of its section, and the banner stays above its own header. A
+  section with a sub-table, an indented section, a section made of dotted keys, and a value that is a table or a list
+  of tables go to tomlkit as before. 4000 random layouts, written with the old and with the new code: the lines and
+  the parsed data are the same in all of them; the old code had moved a banner in 757 of them, the new code in none
+  that the old code had kept. 28 tests: the written text of 11 layouts, a real template saved by `ConfigManager`
+  (no banner moves, the keys end up in `[notification]`, a second save changes nothing), and the fallback when
+  tomlkit has no `_insert_at`. 14 one-point mutants, all killed.
+- A full test run no longer fails when a test client drops its connection (R1114). One run of the CI gate ended with
+  `1 error`: a handler thread of a test HTTP server got `ConnectionResetError` when a child process exited, the
+  standard library printed its traceback to `sys.stderr`, that print failed with `Bad file descriptor`, and pytest
+  recorded the dead thread as an error of the test that was ending. The same test file passed alone 3 times, and 25
+  times under CPU load. `tests/conftest.py` now replaces `socketserver.BaseServer.handle_error` for the session: a
+  `ConnectionError` is not printed, any other exception goes to the standard library version as before. 6 tests (3
+  kinds of dropped connection print nothing; a `ValueError` and a `PermissionError` are still printed; the original
+  stays reachable) and 7 one-point mutants, all killed.
+- The CI gate printed five `WARN` blocks about locale values that repeat (R1115). The plain-language pass over the
+  interface texts gave one value to two keys: `Open settings` (the settings button and the shortcut list), `Send reply`
+  (the send button and the shortcut list, in the Web UI and in the extension) and `Test notification` (the test button
+  and the title of the test notification, in both). `scripts/check_i18n_duplicate_values.py` keeps a list of values
+  that repeat on purpose. That list still held `Submit feedback`, the old name of the second one, so the gate printed 5
+  groups and exited with 0. The list now names the 3 new values and drops 7 entries that repeat nowhere (`Cancel`,
+  `Retry`, `Submit feedback`, `Test notification failed`, `Test notification sent` and two Chinese texts). Two new
+  tests keep it exact: a value that repeats must be on the list, and a value on the list must still repeat. A third
+  runs the command on the real locale files and expects the single line `OK: no duplicate locale values above
+  threshold`. The two exit-code tests had accepted any outcome; they now run on a sample with a duplicate and check
+  the output and the code of both modes. 6 new tests and 18 one-point mutants, all killed.
+- The test suite no longer fails in a checkout under `/tmp` (R1116). A worktree or a clone in `/private/tmp` is a
+  normal place for a gate run, and 4 of the 19 tests in `tests/test_pytest_refuses_a_config_outside_temp_r1053.py`
+  failed there, on Python 3.12, 3.13 and 3.14 alike. They used the checkout itself as the example of a place that is
+  not temporary: `config.toml` and `tmp/config.toml` below it, a symlink that leads to it, and a relative
+  `config.toml` with the checkout as the working directory. The samples now start at the root of the disk, which is
+  never temporary. A new test runs the same checks from a copy that sits in a temporary directory, so a sample that
+  leans on the checkout again fails in a normal run, not only in a run from `/tmp`. The whole file passes from a
+  clone in `/private/tmp` (20 tests, as in place). 7 one-point mutants: 6 killed; the seventh deletes the assertions
+  of the new test itself.
+- The host test wrapper leaves out the line that VS Code prints about its file watcher when it quits (R1117). One run
+  of the VS Code job in a Linux container ended with a red `crashed with code 15 and reason 'killed'` for the process
+  of type `fileWatcher`, after the last test and with exit code 0. A second run of the same code did not print it. VS
+  Code ends the watcher with SIGTERM when it quits and calls that a crash. `scripts/run_vscode_host_tests.mjs` now
+  drops exactly that line, counts it and says so at the end, as it does for the network and launch-option lines. The
+  pattern is anchored at both ends and names the process type, the code and the reason, so another process, another
+  code, another reason or any added text still shows. 14 new tests (the real line, also in colour; 38 look-alikes that
+  stay; both output streams; the plural; three kinds counted apart; a failing run keeps its exit code; the line ends a
+  stack pass) and 26 one-point mutants, all killed.
+- The VS Code job on Linux printed nine red `ERROR:` lines before its first test (R1118). The log of the v1.9.1 run on
+  `ubuntu-latest` shows them: six `Failed to connect to the bus`, two `Failed to call method` and one `Exiting GPU
+  process due to errors during initialization`. A runner has no D-Bus session and no GPU, Chromium logs every failed
+  try, and none of it touches the tests. A bare container printed up to twenty such lines, and one more message:
+  `Failed to send GpuControl.CreateCommandBuffer`. `scripts/run_vscode_host_tests.mjs` now drops exactly those
+  messages (six forms in four patterns). The process id, the time and the source line of the Chromium log prefix may
+  differ; the rest of each line must match from the first to the last character. The wrapper counts the lines and ends
+  with `(left out N lines VS Code printed about a Linux machine with no D-Bus and no GPU)`. Every other Chromium line
+  stays, such as a handshake failure, a GPU process that exited, or another D-Bus method. 19 new tests (the six real
+  lines, with and without the space that GitHub's log trims; 174 look-alikes that stay; the start of the real
+  `ubuntu-latest` log; the four kinds counted apart; a failing run keeps its exit code) and 70 one-point mutants, all
+  killed.
+- The Makefile and the pre-commit hooks no longer rewrite `uv.lock` on a machine that uses a PyPI mirror (R1119). R1112
+  fixed the CI gate only. The commands that a developer starts had the same flaw: the 16 `uv run` lines of the
+  Makefile, its `uv sync` and the 13 local hooks all ran without `--frozen`. A hook runs during `git commit`, so the
+  rewrite landed in the working tree while a person committed. The real hook `check-brand-color-consistency`, started
+  through `pre-commit run` under the mirror config, changed 1304 lines of `uv.lock` before and 0 lines now. Every
+  `uv run` and `uv sync` of both files has `--frozen` now. A flag on one command does not reach the `uv` calls that a
+  script makes, and the gate makes 21 `uv run` calls, so the Makefile also exports `UV_FROZEN=1`. `make ci` in a
+  clean clone, with no `UV_FROZEN` in the environment and the mirror config in place, ran the whole gate (21498 tests
+  passed) and left `uv.lock` as it was. `scripts/ci_gate.py` itself stays free to lock again when a developer calls it
+  directly. A frozen recipe cannot take a new dependency, so a new target, `make lock`, runs
+  `uv lock --default-index https://pypi.org/simple` with the freeze lifted for that one command. The flag matters: when
+  `pyproject.toml` asked for one more package, a plain `uv lock` under the mirror config rewrote about 3200 lines of
+  `uv.lock` into mirror URLs, and with the flag 11 lines were added (the package and its files). The Makefile, the
+  workflow pages and the scripts README say to run `make lock` after a change to a dependency, and the troubleshooting
+  page sends a drifted environment to `make install`. `scripts/dependency_audit.py` also called `uv export` without
+  `--frozen`. An export locks again first, so the audit covered a lock that nobody had committed. It now reads the
+  committed lock. 15 new tests (every `uv` command of the Makefile and of the hooks; the dry run of `make` itself; the
+  variable that `make` exports to a recipe; `make lock`, `make install` and `make test` run against a stand-in for
+  `uv`, which records the freeze variable and the arguments it got; the lock recipe is the only line that lifts the
+  freeze; the export on a copy of the project whose lock is out of date on purpose: it exits with 0, lists no new
+  package and leaves the lock alone; the scanner on sample lines with a modifier, a chain, a pipe, `uvx` and a quoted
+  `uv run`). Three older tests that quoted the old command text now quote the new one. 66 one-point mutants, 65 killed;
+  the one that lives lowers a floor on the command count, and the real files clear that floor by a wide margin.
+- A stop of the config file watcher that a change callback undoes no longer leaves a second watcher thread behind
+  (R1120). The web UI registers change callbacks that call `get_config()`, and `get_config()` starts the watcher when it
+  is not running. All watcher threads shared one stop signal, and every start cleared it. So when the watcher was
+  stopped while such a callback was still running, the callback started a new watcher, the signal was clear again, and
+  the old thread never saw its stop: it ran on beside the new one, and both reloaded the file and ran the callbacks.
+  Each start now makes a stop signal of its own for its thread, and the loop ends when its own signal is set. A stop
+  reaches the thread it was meant for, and the call that stops the watcher returns as soon as that thread has left. A
+  probe with a callback that calls `get_config()` and a config file that changes all the time stopped the watcher 400
+  times: before, each stop waited out the one-second join and the run took about seven minutes; now the same run takes
+  about 25 s and leaves no thread behind. The watcher still starts again when a callback calls `get_config()`: that is
+  what the call is for. A full test run failed once on this: `test_start_stop_file_watcher` stopped the watcher of the
+  process-wide config manager and then expected it to stay stopped. In that run, four `xdist` workers shared one
+  config file (`AI_INTERVENTION_AGENT_CONFIG_FILE` was set to a path of its own), a write by one worker started the
+  callbacks that earlier tests had left on the manager of another, and a callback started the watcher again. Under the
+  same stress, the old test body failed in 200 of 200 rounds and a body that uses its own `ConfigManager` in 0 of 200.
+  Two tests (`test_start_stop_file_watcher` and `test_file_watcher_start_stop`) now use their own `ConfigManager`. 6
+  new tests (the stop that a callback undoes, with an interval that nobody waits for; a stop that nothing undoes; a
+  new signal for each start that leaves the old one set; a loop whose signal is already set does not look at the file,
+  given as argument and as the signal of the manager; the loop waits one interval between two checks). 12 one-point
+  mutants, all killed, and 30 runs of the new file under eight busy processes without a failure.
+- The release path keeps `uv.lock` as it is on a machine that uses a PyPI mirror (R1121). R1119 closed the Makefile
+  and the hooks, and four places were left. `bump_version.py X.Y.Z --ci-gate` started `ci_gate.py` with a plain
+  `uv run`, right after the version sync had changed `uv.lock`. `scripts/run_coverage.sh` made up to three plain
+  `uv run` calls. The fix commands that the CVE check prints (`uv lock --upgrade-package <pkg>`, `uv sync`,
+  `uv run pytest`) rewrote the lock under the mirror config. The release checklist, the recovery pages and the
+  workflow pages listed `uv` commands without a freeze, and a `git add -A` after them carries the rewrite into the
+  release commit. A probe with the real `bump_version.py 1.9.2 --ci-gate` and a gate stand-in that makes one plain
+  `uv run` call, under the mirror config, changed 1305 lines of `uv.lock` before and changes 1 line now (the version).
+  The gate command has `--frozen` now, and its child process gets `UV_FROZEN=1`, because a flag does not reach the
+  `uv` calls that `ci_gate.py` makes. `run_coverage.sh` exports the variable. The CVE hint prints the frozen `uv sync`
+  and `uv run`, and a `uv lock` that lifts the freeze (`env -u UV_FROZEN`) and names the public index. The release
+  pages say to run `export UV_FROZEN=1` first. Two commands cannot run frozen, `uv lock` and `uv lock --check`, so the
+  recovery pages lift the freeze for them. Both name the public index: without it, `uv lock --check` calls a good lock
+  outdated under the mirror config, and with it the check resolves 124 packages and exits with 0. A new pre-commit
+  hook, `check-uv-lock-is-public`, runs when `uv.lock` is staged. It runs the CI tests that require public hosts and
+  sources in the lock, so a commit of a rewritten lock stops on the developer's machine instead of in CI. The hook
+  passes on the committed lock and fails with the message of the CI test on a rewritten one. `scripts/ci_gate.py`
+  itself stays free to lock again when a developer calls it directly. 27 new tests (the gate command, the environment
+  of its child and the environment of the caller; the coverage script against a stand-in for `uv`, with each
+  combination of the two report flags; the CVE hint; the export note on five release pages and every `uv lock` line on
+  them; the file pattern and the command of the hook, and a run of its selector). One older test that quoted the old
+  gate command now quotes the new one. 37 one-point mutants, all killed.
+- The short page that the server writes when it cannot render `not_found.html` says `lang="en"` over its English text.
+  It said `zh-CN`, so a browser or a screen reader was told that the English text was Chinese. A test covers both 404
+  pages.
+- A compressed static response closes its file. When a browser asked for the notification service worker or an SVG icon,
+  Python warned about an unclosed file in development mode (`ResourceWarning`). flask-compress swaps the body of a
+  response that it compresses, and the swap dropped the only call that closes the file. `StaticRoutesMixin` now hangs
+  the close call on the response before flask-compress runs. A test asks for every static URL with `Accept-Encoding:
+  zstd, br` and checks that no file stays open.
+- A full test run leaves quietly. In some `xdist` workers, a test that reloads `enhanced_logging` put the `stderr` sink
+  back, and the exit callback of the service manager then printed four `DEBUG` and `INFO` lines to the terminal after
+  the last test (two of six full runs showed them). The session fixture of `tests/conftest.py` now removes the sinks
+  again when the session ends. `tests/test_pytest_default_run_is_quiet.py` starts a fresh pytest process with such a
+  test, with and without the fixture.
 
 ### Security
 
@@ -3208,6 +3361,60 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   scans `.agents` too); that `release.yml` runs PyPI, Open VSX and the GitHub Release one after another (Open VSX runs
   next to PyPI, and the Release waits for PyPI only); and that the `Tests` workflow runs on a tag push (it runs when a
   commit reaches `main`). `tests/test_docs_say_what_the_code_does.py` keeps these facts true.
+- Fix more statements in the docs that the code did not back. `AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE` sets the language
+  of the push titles that the MCP server sends, and the `language` that `--print-config` shows. The Web UI page does not
+  read it, but the configuration guide, both READMEs and the `--help` text said that it sets the language of the page.
+  The health endpoint does not show merged values: it shows the path of the config file and the env vars that are set,
+  and the guide said that both views show merged values. The architecture diagram drew the call to the notification
+  manager from the task queue; the MCP server makes it, after the Web UI has accepted the task. The performance guide
+  named `_HAS_*` flags that do not exist; it names `NOTIFICATION_AVAILABLE` and `_LazyHttpx` now. The dev-mode rule of
+  the configuration guide said that `pyproject.toml` sits next to `config_manager.py`; it sits two directories above.
+  The English configuration guide now says, as the Chinese one did, that a bare `-p 8080:8080` exposes the page that
+  shows the Bark device key. The Chinese contributor guide says that `✅` also covers migrations, as the English one
+  does, and the Chinese README of the VS Code extension names the `Cmd+Shift+P` shortcut for macOS. A second check of
+  the other docs found more. The MCP tools guide showed `image/png` as the type of every returned image; the type is
+  the type of the upload, and `image/jpeg` when the upload names none. It left out that a timeout follows
+  `resubmit_followups` after the first unanswered round, and that the third failure in a row stops the agent. The
+  workflow guide showed `--ci --with-coverage` as the CI mode; the CI workflow measures coverage on one Python version
+  only. The deployment guide told you to send the API token "where required" to the local-only routes; only the last
+  three of the five routes accept it. The release recovery page left out the version check and the dependency audit of
+  the build job. The release checklist did not say that Open VSX publishes only when `OPEN_VSX_TOKEN` is set, and its
+  note on an empty `[Unreleased]` section left out that the freshness check fails only while commits exist after the
+  latest tag. The troubleshooting guide pointed to the `DEBUG` log for a line that the code writes at `ERROR`
+  level, and gave the task snapshot path without the package directory. The noise levels page gave toast times without
+  saying that they hold for the VS Code panel only, and named key namespaces that do not exist. The README of the VS
+  Code extension told you to press `F5` in the repository root; the repository has no `launch.json`, so it now says to
+  compile, open `packages/vscode`, and pick **VS Code Extension Development**. The scripts index listed the targets
+  `make docs`, `docs-check`, `lint`, `test`, `dependency-audit` and `pre-commit` without the commands that the Makefile
+  runs. It said that `perf_e2e_bench.py` times the `interactive_feedback` tool (it times the Web UI), and that the
+  changelog freshness check needs a non-empty `[Unreleased]` section (it needs text under at least one `###` heading).
+  A comment in `dependabot.yml` gave Python packages as examples for the runtime dependencies of the npm group; neither
+  `package.json` has any. The configuration guide and the template said that `notification.debug` applies with the other
+  `notification.*` keys. The notification manager sets its log level once, when it starts, so that key needs a restart.
+  The contributor guide named a constant that does not exist (`KNOWN_SSE_EVENTS`; the registry is `EVENT_SCHEMAS`). Its
+  table said that documented commands run (the test checks that they exist), that the link test follows relative links
+  (it checks absolute GitHub links), that the reference test resolves symbols (it resolves paths), and that the contrast
+  test covers brand colors only (it covers every opaque background). It also left out parts of four other tests. The
+  README of the VS Code extension said that the pseudo-locale works "without leaving English"; it now says what the
+  settings page says. The architecture diagrams drew a "Web Notification API" edge and listed the browser among the
+  channels of the notification manager. The manager sends the system notification and the Bark push. The page shows its
+  own browser notification and plays its own sound. The sequence diagrams showed a Yes/No choice (the page has none),
+  an SSE event that reaches the agent (the agent gets the tool result), and `ctx.info` on the wrong arrow. The English
+  failure-and-recovery diagram did not render: a semicolon in one note ends a statement in Mermaid, so the line was a
+  parse error. The performance guide gave budgets for two imports that the cold-start test never checks. The test and
+  the guide now list the three steps and the full sequence. The dependency audit page now says that the three gate
+  levels run the same checks, and that `mocha` keeps only the exception for the `brace-expansion` chain. The same test
+  file keeps these facts true.
+- Use one spelling, American English, in the text that readers see: the docs, the GitHub templates, the `Makefile` and
+  its help text, the scripts, and the Python docstrings (`behavior`, `catalog`, `color`, `normalize`, `serialize`).
+  Two strings that a program can read change with it: the log line `Skill catalog scan failed` and the description of
+  the `task_id` field of `interactive_feedback`. The header of the `Makefile` and the last lines of `make help` are
+  shorter now. `tests/test_outward_text_uses_american_spelling.py` keeps the text in this form.
+- Write the editor as "VS Code" (not "VSCode") in the issue templates, the security policy, and the messages and help
+  texts of the scripts. The error `VS Code 缺少 aiia.* key` of `check_locales.py` and the `[VS Code]` label of the locale
+  scripts change with it. The workflow `VSCode Extension (Lint/Test)` and the job `Publish VSCode Extension to Open VSX`
+  keep their names, because GitHub shows them as check names. The docs and the API index also write "frontend" and
+  "startup" in one form. The same test file keeps the text in this form.
 - Fix statements in docstrings, Swagger blocks, log lines and dialog texts that the code did not back. The Swagger
   block of `POST /api/tasks/<id>/activate` listed a 404 that the route never returns, and the block of `/api/update`
   said that it checks the task ID (it does not). The `extends_max` field of the deadline routes is the quota of manual
@@ -3255,10 +3462,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   The two 400 texts for a bad JSON request body now say what to send: valid JSON with `Content-Type: application/json`,
   and a JSON object, not an array or a single value. The `error` codes did not change. The text for a notification
   update that has no fields to change now says so ("No notification config fields to update were found in the request").
-- Finish the comments that an old comment cleanup cut off after their first line. Eleven comments stopped in the
+- Finish the comments that an old comment cleanup cut off after their first line. Twelve comments stopped in the
   middle of a sentence: the six metric and token comments in `system.py`, the log ring buffer in `enhanced_logging.py`,
-  the latency histogram in `mcp_tool_call_metrics.py`, the `AIIA-XSS-SAFE` note in both `i18n.js` files, and the ESLint
-  override in `packages/vscode/eslint.config.mjs`. They now say what the removed lines said, in whole sentences. Only
+  the latency histogram in `mcp_tool_call_metrics.py`, the `AIIA-XSS-SAFE` note in both `i18n.js` files, the ESLint
+  override in `packages/vscode/eslint.config.mjs`, and a comment in `web_ui_routes/static.py`. They now say what the removed lines said, in whole sentences. Only
   comments changed; the precompressed copy of `static/js/i18n.js` follows its source.
 - Use Chinese punctuation in the Swagger descriptions of the task, feedback and system routes: full-width brackets and
   commas, and `最多 32 个字符` in place of `≤32 chars`. 68 description lines changed. The spec keeps the same shape.
@@ -3290,6 +3497,277 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   reads the language that the main page saved (or else the language of the browser) and shows the page in zh-CN or
   zh-TW. The HTML stays English, so the page still works when the script cannot run. The script uses the same rules as
   `offline.html`, and a test runs it in Node for each rule.
+- One plain vocabulary on every screen. A question is what the AI sends. A reply is what you send back. An auto-reply is
+  the reply that the page sends when the countdown ends. The screens no longer say "auto-resubmit" or "suffix", and
+  they say "question" where they said "task". This holds for the Web UI, the VS Code panel, the notifications, the 404
+  and offline pages, the extension manifest, the READMEs and the guides, in English, Simplified Chinese and Traditional
+  Chinese. Config keys and API fields keep their names, so old files and scripts work as before.
+  `tests/test_the_screens_use_one_vocabulary.py` keeps the retired words out of the locale files.
+- The settings follow what you want to do. The Web UI has three groups: **Notifications**, **Replies** and **General**.
+  The VS Code panel has the first two. Rows that you rarely need sit in folds: the Bark options, the wording from the
+  2nd auto-reply, the different text for some questions, the notification check and the keyboard shortcuts. Rows that
+  an ordinary user cannot act on are gone. One of them is the control for `mobile_optimized`, which no code reads (the
+  key stays valid in `config.toml`). The labels of the select boxes are short enough to show in full on a 360 px
+  screen.
+- New pages `docs/product.md` and `docs/product.zh-CN.md` describe the product on one page: what it does, a map of its
+  features, the path of one question as a flowchart, and the decisions that keep it small. The READMEs and the docs
+  index link to both. The configuration guide and the config file call the text added to every reply by the name that
+  the settings use.
+- The 404 page and the offline page drop their em dashes. The button of the 404 page reaches AA contrast in both
+  themes. The offline cache is named `aiia-offline-v7`, because the page changed, and the service worker deletes
+  `aiia-offline-v6` when it activates. The toast that shows when the browser blocks system notifications joins its two
+  sentences with a full stop and keeps the text of the question as it is.
+- The twelve README screenshots show the new screens: Chinese, light and dark theme, desktop and phone, with a
+  question, with no question, and with the settings open.
+- Fix texts that named things the code does not have or do. The OpenAPI text of six task routes said that
+  `header_label` shows as a chip above the prompt. It is the name of the task tab, as the tool description says. The
+  tool description of `interactive_feedback` said that `summary` and `prompt` are ignored when `message` is given. The
+  server also uses them when `message` is blank, and the text says so now. It said that an item of
+  `predefined_options` that is not a string or an object is dropped. A `[label, default]` pair is valid too, and the
+  text names it. Both architecture guides called the options chips; they are checkboxes. The product pages said that a
+  user can add time to a countdown by hand, 3 times. Neither screen has a control for it: the Web UI and the VS Code
+  panel send only the typing extension, and `POST /api/tasks/{id}/extend` takes the 3 manual extensions. The pages say
+  so now. They also said that both settings screens fold **Notification check** and **Keyboard shortcuts**; only the
+  web page has them, and the VS Code panel has **Config file** instead of **General**. The troubleshooting page said
+  that the AI is asked to call again after two failed calls. The first two failures in a row get that prompt, and the
+  third gets the reason and a stop, as the tools guide says. The text area is the reply box in the configuration
+  guides, `config.toml.default`, the skill picker texts and the API reference; they said feedback box. The zh-TW files
+  of the Web UI and the VS Code panel carried a `translationNote` that pointed at an internal planning section. The
+  note and the generator that writes it no longer do. Thirteen test files lose work-package labels (`T1`, `C10a` to
+  `C10d`) and the name of a planning file that is not in the repository, from their docstrings and assertion messages.
+  A test keeps every page text free of a bell icon, which the page does not have. New tests keep the facts true:
+  `tests/test_tool_description_says_what_blank_and_odd_inputs_do.py` (served tool text, the blank-message fallback and
+  the pair shape), and new cases in `tests/test_notification_troubleshooting_names_the_controls_r965.py`,
+  `tests/test_header_label_said_as_a_tab_name_r998.py` and `tests/test_docs_say_what_the_code_does.py`.
+- Fix more text that did not match the code. `config.toml.default` put the comment "Kept for old configs, no effect"
+  above `mobile_vibrate` as well as `mobile_optimized`, but the page does vibrate when `mobile_vibrate` is on; each
+  key has its own comment now. The performance guides named the offline cache `aiia-offline-v6`; it is
+  `aiia-offline-v7`. The alert example of the observability guides named a file `aiia_sse_event_schemas.py` that does
+  not exist; the file is `sse_event_schemas.py`. The docs index said that the workflow page covers branches; it covers
+  the smoke test, the CI gate and the release. The table of i18n wrapper functions in the contributing guides lists
+  paths that start with `static/`, and the guides say now that these sit under `src/ai_intervention_agent/`. New cases
+  in `tests/test_docs_say_what_the_code_does.py` keep these true: each mobile key has its own comment, the cache name
+  in the guides is the one in the service worker, every Python file that the observability guides name exists, and the
+  docs index names only what the workflow page covers.
+- Fix seven more texts that did not match the code. `config.toml.default` said that `bark_ttl = 0` means no expiry. The
+  agent sends no `ttl` then, because Bark reads a `ttl` of 0 or less as "do not save this push", and the Bark app
+  decides how long a push stays. The configuration guides listed four variables that mark an installed runtime; the
+  code checks five, and `UV_PYTHON_INSTALL_DIR` was missing. They also said that the `AI_INTERVENTION_AGENT_WEB_UI_*`
+  variables override the file once, at start. The settings loader applies them on every load, for as long as the
+  process runs. The release recovery guides gave `scripts/ci_gate.py --ci` for the build job; the workflow adds
+  `--skip-version-check`, because the step before it checks the version. The overview diagram of both architecture
+  guides named the task snapshot `tasks-PORT.json`; the file sits in the `data` folder of the package. The docs index
+  said that `scripts/generate_docs.py` regenerates the API reference, but without `--lang` it writes only the Chinese
+  tree, so the index names `make docs` now. The contributor guide row of the vocabulary test named one product page,
+  and the test reads both. New cases in `tests/test_docs_say_what_the_code_does.py` keep these true.
+- Fix more texts inside the code that did not match the code. The Swagger text of `POST /api/update` did not mark
+  `prompt` as required, called the options chips (they are checkboxes) and named no error codes. It left out the field
+  `predefined_options_defaults` of the answer, and it described `task_id` as a string, but the answer holds `null`
+  when the request has no `task_id`. It also said that the 500 message can hold exception details; the details go to
+  the log only. Six system routes (`network-base-url-status`, `sse-stats`, `log-level` GET and POST, `api-token-info`
+  and `recent-logs`) answer 500 on a failure and did not document it. The help text of
+  `aiia_notification_send_duration_seconds` said that its buckets match the MCP tool metric; they run from 0.05 s to
+  10 s, and the MCP buckets run from 0.1 s to 600 s. The docstring of `_format_prom_metric` said that the formatter
+  writes only counters and gauges, but it writes histograms too. `sanitize_log_text` removes secrets first and then
+  escapes line breaks; its first line said the reverse. The skills route said that a failed scan is a 500, but
+  `GET /api/skills` answers 200 with an empty list then. The docstring of `_get_template_context` did not name
+  `ios_a2hs_dismissed`, and a comment in it had lost its subject. The text of `GET /api/capabilities` says now that
+  `server_version` comes from the package metadata first. Smaller fixes: the `barkMarkdown` text, the test
+  notification text that named a `stats` key that does not exist, the docstrings of `reset_for_testing`, `Task`,
+  `HEADER_LABEL_MAX_LENGTH` and the hook registration, and a dead `import atexit` with a false reason in its comment.
+  New cases in `tests/test_texts_in_the_code_say_what_the_code_does.py` keep these true. One of them checks that every
+  route documents each error status that it returns.
+- Fix texts in the page code, the extension and the scripts that did not match the code. A comment in `app.js` said
+  that links in the agent message follow the same policy as the VS Code panel. They differ in two cases: the panel
+  links a relative path such as `src/app.py` to the server and drops `mailto:` and `tel:` links, and the Web UI does
+  neither. The comment and a test docstring say so now, and a new test keeps it true. The keyboard cheat sheet listed
+  only `?` for "Show this help". The key that also works inside the reply box, Ctrl+/ (Cmd+/ on macOS), has its own
+  row now, and the subtitle of the sheet names both ways in all three languages. The status bar comment of the
+  extension used the label "Tasks" where the English label is "Questions", and it quoted a server hint that reads
+  differently. Comments in `notification-manager.js`, `image-upload.js`, `dom-security.js` and `multi_task.js` made
+  claims that the code does not back: the i18n fallback chain, the Notification API on plain HTTP, the size of a
+  closed image, the work of the `online` handler and the quota of typing extensions. Comments of `multi_task.js` that
+  had lost the start of their sentence are whole sentences again, and 28 comment lines start with a capital letter.
+  The scripts guide and the script docstrings said that the gates scan `static/js/**/*.js`, `packages/vscode/*.js` and
+  "the HTML template". The code scans one level of `static/js` for orphan keys, all subfolders of `packages/vscode`
+  for CJK, and `web_ui.html` only. The changelog gate counts any `###` subsection, not only three. The tag push check
+  exits 2 for a negative threshold and only warns when the CVE query cannot run. The help of `make ci` says that it
+  runs the local gate, which fixes the format and rebuilds the assets. Two CSS comments said "feedback box" for the
+  reply box. The docstrings of two cheat sheet test files lose counts and key names that were out of date.
+- Fix texts in the Web UI, the READMEs and the guides that did not match the code. The hint for the fallback that
+  shows when the browser has no permission and the automatic request is off said that desktop notifications are off in
+  Settings. It names the switch "Ask for browser permission automatically" now, in all three languages. The English
+  hint of the test notification named the switch "Receive notifications", and the page calls it "Get notifications".
+  The language row of the configuration guide said "within about 2 s" and left out that a Web UI page that is already
+  open only shows a toast and keeps its language until you refresh it, while the VS Code panel switches by itself.
+  Both READMEs named the key `bind_interface` without its section, and the block of environment variables called the
+  host a `web_ui` setting. The contributor guide said that the SSE test walks `src/**/*.py`, gave no folder for
+  `SSEBusStatsSnapshot`, and said that the smoke test lists all its fields, where it lists the scalar fields. New
+  tests keep each of these true.
+- Fix comments, docstrings and Swagger texts in the source that the code did not back. `POST /api/tasks` answers `409`
+  for three reasons, not two: a repeated task ID, too many unanswered tasks, and a prompt of more than 10 MB (UTF-8
+  bytes). The Swagger text names all three and says that the `error` string is the same for all of them. The text of
+  `auto_resubmit_timeout` says where an omitted value comes from (`feedback.frontend_countdown`, factory value 240).
+  The 422 text of the extend route says that the typing extension has no button and that the response does not return
+  its count. The static routes claimed that CSS and JavaScript files pass a CSP nonce; the CSP allows `'self'` for
+  both, and only inline scripts get a nonce. `soundVolume` said that 0 equals `soundEnabled=false`; 0 keeps the sound
+  channel on and only makes it silent. The docstring of `_web_ui_up`, the description of the server info resource and
+  the MCP tools guide said that `web_ui.running` shows that the Web UI answers; it shows that the port accepts a TCP
+  connection. In `config_manager.py` the lock comment said that `update()` and `update_section()` save through `set()`
+  (they call `_save_config()` themselves), and the `cache_epoch` docstring left out that a write to `network_security`
+  moves it. `rw_lock.py` read as if the config manager used the lock; it only re-exports the name. The docstrings of
+  `NotificationTrigger`, `NotificationPriority` and `reset_for_testing` now say that the manager handles two triggers,
+  never reads the priority and does not use `_worker_thread` and `_stop_event`. The close helper names the
+  `httpx.Client` of Bark, not a `requests.Session`. The first debug log line of the VS Code panel said `Webview ready`
+  when the page had only been created; it says `Webview page created; waiting for its script` now, and `Webview script
+  ready` stays for the moment the script reports. The help texts of three scripts (`bump_version.py --ci-gate`,
+  `silent_failure_audit.py check`, `audit_todo_status.py --strict`) and two lines of `scripts/README.md` name what the
+  scripts really do. Work-package labels such as `round-16.3` and `L3·G1` are gone from test descriptions.
+  `tests/test_runtime_texts_say_what_the_code_does.py` keeps each of these true.
+- Fix more texts that the code did not back, and some that were wrong or unclear. The drop zone of the Web UI named
+  JPG, PNG, GIF and WEBP, and the page also takes BMP; the three languages and the template default name it now. The
+  language list of the zh-TW locale showed `繁體中文` twice, because a rule of the zh-TW generator turned `简体中文` into
+  `繁體中文`; every language shows its own name now, and the generator leaves `简体中文` as it is. It also knows `创` and
+  `创建` (`建立`). The discard button of the unsent text bar said `忽略` (ignore); it deletes the text, so it says `丢弃`
+  (zh-CN) and `丟棄` (zh-TW). zh-TW says `請求逾時` in all places, the extension setting of the pseudo-locale says
+  `偽在地化` (`偽本機化` means "local machine"), and the word `benchmark` in the extension settings and in the Chinese
+  performance guide is plain Chinese. `GET /api/system/recent-logs` was documented with a cap of 200 for `limit`; a value
+  outside 1 to 200, or one that is not an integer, falls back to 50, and the text says so. The health text counts
+  `CRITICAL` records as errors and says that the SSE back-pressure count is a total since the start. The metrics text
+  lists the MCP tool call, the notification duration and the SSE delivery series that the route writes, and no longer
+  says that it shows the same data as the health route. The default list in the answer of `POST /api/update` is a list
+  of booleans, like in the other routes. The error text of `POST /api/system/log-level` for a bad level was a mix of
+  Chinese and English while the Swagger text promised English; it is English now. `include_images` and
+  `auto_resubmit` document every word they accept (`yes`, `on`, `no` and `off` too). The success answer of
+  `POST /api/tasks` documents the three `placeholder_*` fields it returns when the placeholder is cut. The countdown
+  text of `POST /api/tasks` and `POST /api/update` names `frontend_countdown` of the other route, not "the same field".
+  The `409` text of the freeze route had an ASCII comma inside Chinese text. The message for a port that is in use
+  points to the section "Web UI does not start" of the troubleshooting guide, not to `#1`. Comments and docstrings
+  of `server.py`, `system.py` (which routes check the caller), `server_config.py` (`FeedbackConfig`),
+  `config_manager.py` (`_is_uvx_mode`), `config_utils.py`, `config_modules/network_security.py` (two garbled
+  sentences), `web_ui_routes/_task_answer.py`, `_request_body.py` and `_upload_helpers.py` (one warning per cap and
+  request, not per field name) say what the code does. The Chinese configuration guide says what the English one says
+  about `api_token` (a token under 16 characters is dropped), and the Chinese workflow guide has no English word
+  `promoted` in its text. The new tests in `tests/test_runtime_texts_say_what_the_code_does.py` keep each of these
+  true; the zh-TW guard tests accept the one Simplified name that must stay.
+- Fix five more texts. The help text of `web_ui.py --auto-resubmit-timeout` and the Swagger text of the countdown
+  field in `GET /api/tasks` give the real range, `[10, 3600]`; they named a constant of the code, and the list text
+  gave no range at all. The docstring of `dir_settings.normalize_dir_list` names the rules it applies: one string
+  counts as a list of one, blank, over-long and NUL-holding entries are dropped, and 32 entries is the most. A comment
+  in `notification_providers.py` said the scheme rule twice in one broken sentence. `scripts/README.md` no longer says
+  that it matches the language of the script docstrings (they are Chinese), and its pseudo-locale entry names the
+  accented letters and the `[!! ` / ` !!]` wrapper. The new tests in
+  `tests/test_runtime_texts_say_what_the_code_does.py` keep each of these true; the guard test of the performance
+  guide looks for `基准测试` in the Chinese text.
+- Fix the checklist of `scripts/manual_test.py` and the name of the countdown. The checklist told the tester to look
+  for `📋 任务: xxx` and `⏰ XX 秒后自动重调` on the page. The page shows a task tab (its tooltip holds the full task ID)
+  and a countdown ring on that tab, and the checklist says so now. The MCP instructions and two log lines called the
+  countdown `自动重调`; the page, the settings and the docs say `自动回复`, and now these texts do too. The Python tests,
+  the Mocha tests, the workflow step names and two config comments write `VS Code`, never `VSCode` (the names of the
+  workflows and jobs stay, because they are the names of the checks on GitHub). Four comments say `Web UI` where they
+  said `网页端`. The Chinese texts called the VS Code extension `插件` in some places and `扩展` in others. VS Code
+  says `扩展` in its Chinese interface, and now the Chinese READMEs, the guides, the script messages, the workflow step
+  names and the Mocha test titles do too; the heading of the README section and the link to it changed with the word.
+  New tests in `tests/test_runtime_texts_say_what_the_code_does.py` and
+  `tests/test_outward_text_uses_american_spelling.py` keep each of these true.
+- Finish the same clean-up in the tests. The comments, docstrings and messages of 25 test files say `扩展` (or
+  `extension`) where they said `插件` (or `plugin`), and the labels `BUG3` to `BUG6` and `IG-1`, `IG-2` and `IG-8` are
+  gone from them; each text now says what the code does. The names of the test files stay. The label of the locale
+  check in `scripts/check_locales.py` is `VS Code extension`. `scripts/test_mcp_client.py`, `scripts/manual_test.py`,
+  the tool guides (`docs/mcp_tools.md` and its Chinese twin) and two docstrings use the word of the page for the
+  answer that the countdown sends: `自动回复` (`auto-reply`), not `自动提交`, `自动重新调用` or `auto-submit`. A new test
+  in `tests/test_runtime_texts_say_what_the_code_does.py` keeps this true.
+- Fix the help text of `scripts/check_tag_push_safety.py --cve-severity`. It said that `--cve-severity medium` makes the
+  check stricter. The option replaces the default (`critical` and `high`), so `medium` alone stops `critical` and
+  `high` alerts from blocking; the text says that and shows the three options that add `medium` to the default. The
+  note in `scripts/README.md` said that every script has a Chinese `--help` and docstring; most have, three have an
+  English docstring, and it says "most" now. New tests in `tests/test_runtime_texts_say_what_the_code_does.py` run the
+  option and keep both texts true.
+- Show the screenshots of the empty state and of the settings page in both READMEs again, in a collapsed block under
+  the screenshot of the question page. The README rewrite had dropped the block, so eight current screenshots in
+  `.github/assets` were not in use. The one-line summary of the package (`description` in `pyproject.toml`, shown on
+  PyPI) and the abstract of `CITATION.cff` say what the tool does, in the words of the README. The warning of
+  `scripts/audit_todo_status.py` for a missing `TODO.md` is plain Chinese (it mixed in `user scratchpad`), and the
+  table of the script says `(no anchor found)` in the same language as its other cells.
+- Fix help texts and docstrings of the scripts that said something other than the code does. The OK line of
+  `check_changelog_freshness.py` no longer names the Unreleased section when there are no new commits. `ci_gate.py`
+  lists the steps it runs, and it no longer says that CI does not read `AIIA_SKIP_NODE_REDTEAM` (the script reads it in
+  every mode; no workflow sets it). `check_tag_push_safety.py` prints the remote you pass with `--remote`, not
+  `origin`. `perf_gate.py` says that a benchmark missing from the current results fails the gate. The help of
+  `check_i18n_locale_shape.py --json` says that the lines on stderr stay. `check_i18n_ts_no_cjk.py`,
+  `check_i18n_locale_parity.py`, `check_locales.py`, `check_css_quote_consistency.py`,
+  `check_brand_color_consistency.py`, `generate_pwa_icons.py --check`, `perf_e2e_bench.py --quick` and
+  `test_mcp_client.py` now describe the streams, exit codes, checks and options they really have, and the paths in
+  these texts start at the repository root. `precompress_static.py` tells you to run `uv sync` when Brotli is missing,
+  not `uv add brotli` (it is a dependency already). `generate_docs.py --format` accepts only `markdown`: `html` and
+  `text` wrote no file and still reported a pass. The index in `scripts/README.md` describes `generate_docs.py`,
+  `manual_test.py` and `test_mcp_client.py` as they behave. New tests in
+  `tests/test_runtime_texts_say_what_the_code_does.py` run each script and keep the texts true.
+- Fix six runtime texts that the code did not back. The docstring of the feedback wait says that `finally` runs
+  `_settle_unanswered_task`, which closes the task only when it still has no result. `history_snapshot` copies the list
+  but not the payload dicts, and its docstring says so. The task export says that `since` includes the boundary
+  (`created_at` or `completed_at` not earlier than it). The docstring of `/api/update-language` says that an
+  unsupported language is a 400 without an `error` field. The self-test of the notification system names
+  `notification.sound_mute` when only a muted sound channel is left. The comment on `notification.debug` in
+  `config.toml.default` and its row in the configuration guide say that the key sets the log level once, when the
+  manager starts (restart to apply), and that while it is on a failed Bark push also puts its error detail into the
+  event metadata, with no restart.
+- Fix texts of the contributor guide, the CI steps and the VS Code extension that did not match the code. The list of
+  checks to wait for in `CONTRIBUTING` (English and Chinese) says which workflow starts on which PR:
+  `Dependency Review` on every PR, `Tests` and `CodeQL` unless the PR changes only ignored paths,
+  `VSCode Extension (Lint/Test)` and `Workflow Lint` only for their own paths, and `OSSF Scorecard` on `main` only.
+  The step names of the CI gate in `test.yml` and `release.yml` list the i18n and API documentation checks that
+  `ci_gate.py` also runs. The setting `webview.retainContextWhenHidden` is read once when the extension starts, so its
+  texts (the three `package.nls` files and both extension READMEs) now say to reload the window after a change. A
+  comment in `image-upload.js` quotes the text of the batch result as the page shows it. Both READMEs say `21,500+`
+  tests: the suite had grown past the lag that the README check allows for the old floor of 21,000.
+- Fix texts of the configuration guide, the architecture diagram, the GitHub templates and the build files that did not
+  match the code. `mdns.enabled = true` does not publish on a loopback `bind_interface` (the agent logs a warning), and
+  the click-link fallback of `web_ui.external_base_url` still uses the mDNS name then; the guide and the template say
+  so. The OpenAPI text of `mobile_optimized` says that the key does nothing, as the guide does. The first sequence
+  diagram of `architecture.md` shows the SSE event before the system notification (the Web UI emits it while it adds
+  the task, and the MCP server notifies after the answer) and calls the Flask process `Web UI subprocess`, as the text
+  does. The PR templates point to `.github/CONTRIBUTING.md`, the security policy quotes the real heading of the
+  extension README, and the root `package.json` no longer names an `index.js` that does not exist. The sdist comment in
+  `pyproject.toml` lists what the sdist includes, and the comment on `fail_under = 88` says that the threshold dates
+  from v1.5.22 (the suite reached about 91% then) and that the suite reaches about 96.9% now. The step names of the
+  CI gate end with "等" ("and so on"): the gate also runs the precompress step and the i18n red team. The comment
+  in `theme.js` names both attributes that `translateDOM()` rewrites. The hint for a hostname conflict at the mDNS
+  start gives `ai-mymac.local` as the example name (the old example held Chinese characters, which a host name
+  does not use), and the zh-CN configuration guide now states the mDNS rules in prose, as the English guide does.
+  The docstrings of the PWA icon tests no longer carry round labels. They say that iOS fills the transparent pixels
+  of the apple-touch icon with black (not black or white), and that the maskable test samples eight points: the four
+  corners and the four points 5 pixels inside them.
+- Make tests check what their docstrings claim. The poll-cadence test now measures when each GET happens: the fast poll
+  while the SSE stream is down, the slow poll while it is up. The preload test covers every version variable of the
+  template. The tests of `config.toml.default` read the tracked file, so they no longer skip on a clean checkout. The
+  VS Code checks of `t()` keys, routes and `postMessage` types scan all six extension sources, not two. Test classes,
+  functions and variables no longer carry round labels (the test file names keep them), and the test notes no longer
+  point at source line numbers that moved.
+- Fix texts that the code did not back, found by a new read of the guides against the code. The configuration guide says
+  that `web_ui.host` in the output of `--print-config` is the address that the next start listens on
+  (`network_security.bind_interface`, or the env var when it is set), not the `host` key of the file, and its Prometheus
+  sentence says what to scrape. The MCP tools page names the fourth task event, `task.failed` (with `stage` and
+  `reason`), and says that `task.notified` means that the Web UI accepted the task. The troubleshooting guide says that
+  the server sends progress lines when the client sent a progress token with the call. The deployment guide says in plain
+  words what a `trusted_proxy_hops` above the real count of proxies does. The release checklist no longer says that
+  pre-commit checks zh-TW, and names the three `version` fields that `bump_version.py` writes into `package-lock.json`.
+  `i18n.md` gives the full path of the English Web UI locale file. New tests run `--print-config` and check the host
+  rule, and check that the MCP tools page names all four task events.
+- Fix texts in the source that the code did not back. The `timeout_seconds` tool description said that the server logs a
+  debug line only when both timeout fields come in; it logs one when either comes in. The `/apidocs/` page said "reload
+  this page" after you set `AI_AGENT_ENABLE_SWAGGER`; the Web UI reads the switch once at start-up, so the page now says
+  to set it in the `env` of the MCP server entry and restart. The tool-call counter and its Prometheus help text say that
+  `failure` means an exception and that a normal reply, even one that tells the agent the call failed, counts as
+  `success`. A route comment no longer points at a section of `sse_event_schemas.py` that does not exist, and the
+  `web_ui.host` model field says that it does not choose the listen address. New tests call the tool with each ignored
+  field, call the counter with a failure reply, and fetch the `/apidocs/` page before and after the variable is set.
+- Fix comments in the page and panel scripts that the code did not back, found by a read of every script against the code.
+  A comment no longer quotes the old tooltip "0 seconds until auto-resubmit" (the page says "0s until auto-reply"); the
+  Bark history comments name every word that the server accepts (`yes`, `y`, `on`, `no`, `n` and `off` besides `true`,
+  `false`, `1` and `0`); the Push URL comment says that the page puts the default into the input; `i18n.js` says that
+  the page stores its language for `offline.html` to read, and that only fetch requests carry `Accept-Language`. A new
+  test checks the tooltip quote against `en.json`.
 
 ## [1.9.1] - 2026-10-28
 

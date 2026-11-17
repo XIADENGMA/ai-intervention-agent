@@ -1,11 +1,10 @@
-"""``gen_pseudo_locale.py`` 为 Web UI 与 VS Code webview 生成的 pseudo locale 形状正确且与
-en 同步。
+"""``gen_pseudo_locale.py`` 生成的 pseudo locale（Web UI 和 VS Code webview 各一份）要形状正确，并与 en 同步。
 
-检查：``_pseudo/pseudo.json`` 存在；``--check`` 通过；键集与嵌套镜像 en；叶子串包 ``[!! !!]``，
-``{{placeholder}}`` 不变；同输入两次 pseudoize 结果相同。
+检查项：``_pseudo/pseudo.json`` 存在；``--check`` 通过；键集和嵌套结构与 en 一致；每个叶子串都被
+``[!! !!]`` 包住；``{{placeholder}}`` 不变；同一输入转换两次，结果相同。
 
-未包裹的串说明漏了 ``t()``；非幂等变换会让 ``--check``  flaky。缺 ``en.json`` 或
-``pseudo.json`` 时用 ``pytest.fail`` 而不是 silent skip，缺失即 i18n 漂移。
+切到 pseudo locale 后，页面上没被包住的文字说明代码漏了 ``t()``。转换如果不幂等，``--check`` 就会时过时不过。
+缺 ``en.json`` 或 ``pseudo.json`` 时，测试用 ``pytest.fail`` 报错，不静默跳过，因为文件缺失就是 i18n 漂移。
 """
 
 from __future__ import annotations

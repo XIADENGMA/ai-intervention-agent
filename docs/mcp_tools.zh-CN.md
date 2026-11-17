@@ -56,7 +56,7 @@ Tags：`human-in-the-loop`、`feedback`、`approval`。工具级 `version` 与�
     1. `list[dict]`：`{ "label": str, "default": bool }`（别名：`label`/`text`/`value`，`default`/`selected`/`checked`）。`default: true` 表示推荐并预勾。
     2. `list[str]`：纯字符串，默认未勾。
   - 单项最长 **10000** 字符。非法元素忽略。`null` / 不传 / `[]` 表示无选项。
-  - 推荐不等于回答：倒计时结束且勾选仍与推荐一致时，客户端收到 `resubmit_prompt`（用户输入了文字或贴了图时只收到这些），不把推荐项当作用户选择。只贴了图片也算回答：空文字加图片，不发 `resubmit_prompt`。勾选和推荐不一样时，自动提交才会把全部已勾选项连同文字和图片发送。手动提交发送当前勾选。每个未回答问题各有倒计时；别的问题在屏幕上时走完的倒计时按同样规则立刻作答。
+  - 推荐不等于回答：倒计时结束且勾选仍与推荐一致时，客户端收到 `resubmit_prompt`（用户输入了文字或贴了图时只收到这些），不把推荐项当作用户选择。只贴了图片也算回答：空文字加图片，不发 `resubmit_prompt`。勾选和推荐不一样时，自动回复才会把全部已勾选项连同文字和图片发送。手动提交发送当前勾选。每个未回答问题各有倒计时；别的问题在屏幕上时走完的倒计时按同样规则立刻作答。
   - v1.6.0+ 已移除 `predefined_options_defaults`。schema 是严格的（`additionalProperties: false`），仍传入会得到校验错误（`Unexpected keyword argument`）。
 
 #### Agent 模式专用参数（Cursor / Composer / Cline / Augment / Trae）
@@ -68,7 +68,7 @@ Tags：`human-in-the-loop`、`feedback`、`approval`。工具级 `version` 与�
 - `feedback_placeholder`（string，可选，**最长 200 字符**）
   - 每任务 textarea placeholder（覆盖全局 `page.feedbackPlaceholder`）。仅单行；超长静默截断。借鉴 `gemini-cli` 的 `ask_user`。
 
-没有按次倒计时参数。自动重调由 `feedback.frontend_countdown` 控制（默认 **240** 秒，范围 **[10, 3600]**，**0** 关闭）。`timeout` / `timeout_seconds` 接受但忽略。schema 外的参数名（如 `auto_resubmit_timeout=120`）触发 `additionalProperties: false`，不建任务。
+没有按次倒计时参数。自动回复由 `feedback.frontend_countdown` 控制（默认 **240** 秒，范围 **[10, 3600]**，**0** 关闭）。`timeout` / `timeout_seconds` 接受但忽略。schema 外的参数名（如 `auto_resubmit_timeout=120`）触发 `additionalProperties: false`，不建任务。
 
 #### Loop 工程参数
 
@@ -96,15 +96,15 @@ Tags：`human-in-the-loop`、`feedback`、`approval`。工具级 `version` 与�
 MCP 内容块列表：
 
 - `TextContent`：`{"type":"text","text":"..."}`：用户文本和/或勾选项。
-- `ImageContent`：`{"type":"image","data":"<base64>","mimeType":"image/png"}`：每张上传图一块。
+- `ImageContent`：`{"type":"image","data":"<base64>","mimeType":"image/png"}`：每张上传图一块。`mimeType` 是上传图本身的类型（`image/png`、`image/jpeg`、`image/webp` 等）；上传图没写类型时是 `image/jpeg`。
 
 #### 运行时行为
 
 - 启动或复用 Web UI，再 `POST /api/tasks`。
 - 以 SSE `GET /api/events` 为主，轮询 `GET /api/tasks/{task_id}` 为辅（SSE 正常时每 30s 一次，断线时每 2s 一次）。
-- 在 stderr 记录 `task.created`、`task.notified`、`task.completed` 事件；用 `ctx.info(...)` 向 MCP 客户端发进度行（例如 `Created interactive feedback task <id>`、`Waiting for human feedback on task <id>`、`Received human feedback for task <id>`）。
+- 在 stderr 记录 `task.created`、`task.notified`（Web UI 已接收任务）、`task.completed`、`task.failed`（带 `stage` 和 `reason` 字段）事件；用 `ctx.info(...)` 向 MCP 客户端发进度行（例如 `Created interactive feedback task <id>`、`Waiting for human feedback on task <id>`、`Received human feedback for task <id>`）。
 - 中间件顺序：`ErrorHandlingMiddleware`、`RateLimitingMiddleware`（10 req/s，burst 20）、`ToolCallCounterMiddleware`、`DereferenceRefsMiddleware`、`TimingMiddleware`、`LoggingMiddleware`（实时列表见 `aiia://server/info` 的 `middleware`）。
-- 失败或超时返回 `feedback.resubmit_prompt`（连续失败后改为停用提示）。
+- 超时返回 `feedback.resubmit_prompt`；连续多轮没人回答后，依次换成 `feedback.resubmit_followups` 里的句子（配置了才有；见[配置](configuration.zh-CN.md)）。调用失败时（Web UI 起不来、任务没建成、意外错误），连续前两次失败仍返回这条提示；连续第三次失败起，返回内容写明原因并让 AI 停下。
 
 #### Server 自检 resource
 
@@ -119,7 +119,7 @@ MCP 内容块列表：
 | `process` | `pid`、`thread_count`、`peak_rss_bytes`、`user_cpu_seconds`、`sys_cpu_seconds`、`open_fds` |
 | `fastmcp` | 库 `version` |
 | `middleware` | 中间件类名（调用顺序） |
-| `web_ui` | `host`、`port`、`running` |
+| `web_ui` | `host`、`port`、`running`（端口能建立 TCP 连接时为 true） |
 | `task_queue` | `held_by`（"web_ui" 或 "this_process"），可读时的 `total`、`pending`、`active` |
 | `interactive_feedback` | `created_total`、`completed_total`、`failed_total` |
 | `sse_bus` | 与 `GET /api/system/sse-stats` 一致的总线计数，或 `available` / `reason` |
@@ -177,4 +177,4 @@ interactive_feedback(
 )
 ```
 
-用户看到名为 `Auth` 的任务标签页，以及预选 checkbox 与 placeholder。用户离开后，`feedback.frontend_countdown`（默认 4 分钟）会返回配置的重调提示，而不是一直阻塞。
+用户看到名为 `Auth` 的任务标签页，以及预选 checkbox 与 placeholder。用户离开后，`feedback.frontend_countdown`（默认 4 分钟）会发送配置好的自动回复文字，而不是一直阻塞。

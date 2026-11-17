@@ -82,7 +82,7 @@ async function withPage(visible, body) {
   }
 }
 
-suite('Webview window focus (VSCode)', () => {
+suite('Webview window focus (VS Code)', () => {
   test('a window state change reaches the page as it happens, both ways', async () => {
     await withPage(true, async (provider, page) => {
       page.reportReady()

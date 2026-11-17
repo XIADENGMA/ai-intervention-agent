@@ -26,10 +26,10 @@ or Web UI log shows `Address already in use` / `Errno 48`; browser cannot open
 **Cause**: port `8080` (`web_ui.port`) is taken, or something answers
 `GET /api/health` with HTTP 200 but not `{"status": "ok"}` (a dev server is
 common). The log names what answered. If the log says the Web UI on the port is
-another version than this MCP server, stop the orphan or change the port. Two
-failed calls return a re-call prompt; from the third on the agent reports the
-failure and stops spinning. After you fix the port, call `interactive_feedback`
-again.
+another version than this MCP server, stop the orphan or change the port. The
+first two failures in a row tell the AI to call again. From the third failure in a
+row, the agent reports the failure and stops spinning. After you fix the port, call
+`interactive_feedback` again.
 
 **Symptom** (`process_exited`): `Web 服务进程启动后退出了（退出码 N），没有开始监听端口 8080。原因写在它的日志里：…/logs/web_ui.log`.
 Read `web_ui.log`. Slow start without exit still ends at
@@ -72,9 +72,9 @@ Update `ai-intervention-agent.serverUrl` when you change the port (e.g.
 - **Firewall**: point `serverUrl` at a LAN IP only after
   `network_security.bind_interface` is not `127.0.0.1` (default).
 
-## 3. Task list is empty after the AI calls `interactive_feedback`
+## 3. No question shows up after the AI calls `interactive_feedback`
 
-**Symptom**: the AI waits but the Web UI shows no task.
+**Symptom**: the AI waits but the Web UI shows no question.
 
 **Fix**:
 
@@ -88,8 +88,8 @@ Update `ai-intervention-agent.serverUrl` when you change the port (e.g.
 
 | Channel            | Cause                                                                 | Fix |
 | ------------------ | --------------------------------------------------------------------- | --- |
-| **Web**            | Tab in background or permission denied                                  | With **Auto-request browser notification permission** on (default), allow on first click; or Settings → **Test functions** → **Test desktop notification**. If **Notification permission** reads `Denied. Allow this site in browser settings.`, allow the site. Safari: System Settings → Notifications → Safari. |
-| **Sound**          | `notification.sound_mute = true` or volume 0                        | Settings → **Sound notifications** → turn **Mute mode** off, raise **Volume control**. iOS needs the page foreground once per session. |
+| **Web**            | Tab in background or permission blocked                                 | With **Ask for browser permission automatically** on (default), allow it on the first click. Or open Settings → Notifications and press **Test notification**. Open **Notification check**: if **Notification permission** reads `Blocked. Allow this site in the browser settings`, allow the site in the browser. Safari: System Settings → Notifications → Safari. |
+| **Sound**          | `notification.sound_mute = true` or volume 0                        | Settings → Notifications → **Sound and vibration**: turn **Mute** off and raise **Volume**. iOS needs the page in the foreground once per session. |
 | **System (plyer)** | `system_enabled = false` (default)                                  | Set `system_enabled = true`. On macOS this channel also needs `pyobjus` (not installed with the package); without it the channel is skipped and the log says so. The VS Code extension shows its own macOS banners through `macos_native_enabled = true`. Linux: `libnotify`; Windows: Toast. |
 | **Bark**           | Bad key, unreachable server, loopback (`localhost` / `127.x.x.x` / `::1`, or `0.0.0.0` / `::`) | `curl -v "$BARK_URL/$DEVICE_KEY/test"`. Set `bark_action = "url"` and `bark_url_template = "{base_url}/?task_id={task_id}"`. Copy the LAN suggestion into `web_ui.external_base_url`. See [`configuration.md`](configuration.md). |
 
@@ -102,18 +102,18 @@ Bark goes straight to `bark_url`. It does not read `HTTP_PROXY`, `HTTPS_PROXY`, 
 **Cause**: mDNS publishes only when `network_security.bind_interface` is your LAN IP
 or `0.0.0.0`, not `127.0.0.1` (`bind_interface` is under `[network_security]`; `web_ui.host` does not choose the listen address). Sleep or multicast-filtered Wi‑Fi can drop the record; use IP or QR from settings when `bind_interface = "0.0.0.0"`.
 
-## 6. `Open in IDE` button does nothing / opens the wrong editor
+## 6. “Open the config file in an editor” does nothing or opens the wrong app
 
-**Symptom**: **Open config file in IDE** is greyed out, errors, or opens the wrong app.
+**Symptom**: **Open the config file in an editor** is greyed out, shows an error, or opens the wrong app.
 
-**Cause**: `/api/system/open-config-file` allows (1) local host or
-`network_security.api_token` (a remote UI without it shows
-`Open-in-IDE is only available on the local machine running the server.`); (2)
-only the active config and `config.toml.default`; (3) editor:
-request `editor` (settings page sends none) → `AI_INTERVENTION_AGENT_OPEN_WITH` →
-first on `PATH` among `cursor` / `code` / `code-insiders` / `windsurf` / `zed` /
-`subl` / `mate` / `webstorm` / `pycharm` / `idea` → system opener; else
-`No supported IDE (Cursor / VS Code / Sublime / etc.) found in PATH.`
+**Cause**: `/api/system/open-config-file` allows (1) the computer that runs the service, or a request with
+`network_security.api_token` (a remote page without it shows
+`For safety, you can open the file in an editor only on the computer that runs the service.`); (2)
+only the active config and `config.toml.default`; (3) an editor, chosen in this order:
+the request `editor` (the settings page sends none) → `AI_INTERVENTION_AGENT_OPEN_WITH` →
+the first on `PATH` among `cursor` / `code` / `code-insiders` / `windsurf` / `zed` /
+`subl` / `mate` / `webstorm` / `pycharm` / `idea` → the system opener. If none is found, the page shows
+`No supported editor found (Cursor, VS Code, Sublime and others). Install one and add its command line tool to PATH.`
 
 **Fix**:
 
@@ -131,27 +131,27 @@ export AI_INTERVENTION_AGENT_OPEN_WITH=cursor
 Check `curl http://127.0.0.1:8080/manifest.webmanifest` for `start_url`, `icons`,
 `display: standalone`. iOS: Share → Add to Home Screen. Stale icon: delete the shortcut and re-add; verify with `curl -s http://127.0.0.1:8080/ | grep -A2 apple-touch-icon`.
 
-## 8. Tapping a Bark notification opens the Bark app instead of the PWA
+## 8. Tapping a Bark push opens the Bark app, not this page
 
-**Symptom**: push arrives; tap opens Bark, not the feedback page.
+**Symptom**: the push arrives, but a tap opens Bark and not this page.
 
-**Cause**: no `url` in the payload (loopback stripped), or `bark_action = "none"` (default; only `bark_action = "url"` deep-links).
+**Cause**: the push has no link (a loopback address is removed), or **When you tap the push** is set to **Do nothing** (`bark_action = "none"`, the default). Only **Open a link** (`bark_action = "url"`) opens a page.
 
 **Fix**:
 
-1. Settings → Notifications → Bark. Status lines on screen include:
+1. Open Settings → Notifications → Bark push (iPhone) → **More options** → **Server and tap**. **Can your phone open this page?** shows one of these:
 
-`Current base_url: <url> (Bark notifications open correctly on mobile…)`
+`Your phone can open this page from the push (<url>).`
 
-`Current base_url is a loopback address (<url>)…`
+`The link in the push points to this computer (<url>)…`
 
-`No externally reachable base_url detected…`
+`No address that your phone can reach was found…`
 
-`Suggested fix: copy the LAN address below…`
+`Put the address below in web_ui.external_base_url…`
 
-`No usable LAN interface detected…`
+`No usable LAN address was found…`
 
-Use **Copy LAN URL**, paste into `web_ui.external_base_url`, save, retry.
+Press **Copy LAN address**, paste it into `web_ui.external_base_url`, save, and try again.
 2. Optional: `curl http://127.0.0.1:<port>/api/system/network-base-url-status`
    (`recommendation`: `ok` / `configure_external_base_url` / `bind_lan_interface`).
 
@@ -163,7 +163,7 @@ Use **Copy LAN URL**, paste into `web_ui.external_base_url`, save, retry.
 
 **Cause / fix**:
 
-- `uv sync --all-groups` if lock drift (`--frozen` in CI).
+- `make install` (`uv sync --frozen --all-groups`) if your environment drifted from the lock. CI uses `--frozen` too.
 - Node: CI uses v24. Run `fnm exec --using v24.14.0 -- npm run vscode:check`.
 - Timezone: `TZ=UTC uv run pytest tests/test_i18n_relative_time_thresholds.py`.
 
@@ -189,8 +189,8 @@ infrastructure only, not a dependency flaw in the PR.
 stays green → another extension. `interactive_feedback` ignores caller `timeout` /
 `timeout_seconds`.
 
-**Fix**: **Developer: Restart Extension Host**; update Cursor; if the DEBUG MCP log shows an unexpected
-`处理通知事件失败`, open an [issue][bug]. If it only happens while waiting, keep the Web UI /
+**Fix**: **Developer: Restart Extension Host**; update Cursor; if the MCP log shows an unexpected
+`处理通知事件失败` (an `ERROR` line), open an [issue][bug]. If it only happens while waiting, keep the Web UI /
 panel focused and reply inside `frontend_countdown`. `extensionHost crashed with code 9` → §14.
 
 [cursor-ext-host]: https://forum.cursor.com/t/how-to-recover-from-extension-host-terminated-unexpectedly-3-times/148772
@@ -309,7 +309,7 @@ Also [`deployment.md`](deployment.md).
 **Symptom**: ~120 s (Cursor IDE) or ~60 s (CLI agent); question may still be on the page.
 
 **Cause**: client idle timeout. Server sends progress every 20 s (`Waiting for human feedback (N s)`)
-when the client accepts it. Releases from 1.9.0 on send progress. CLI agent ignores progress (fixed 60 s).
+when the client sent a progress token with the call. Releases from 1.9.0 on send progress. CLI agent ignores progress (fixed 60 s).
 Backend wait floor and `frontend_countdown`: [`configuration.md`](configuration.md#feedback).
 
 **Fix**: answer sooner, lower `frontend_countdown` with panel open, or raise client timeout if available.
@@ -321,7 +321,7 @@ Log `等待任务完成:` shows the server limit (`超时: 280秒` with the defa
 `Web UI 没有响应（连续 3 次连接被拒绝），任务 <task_id> 仍在等待，正在重新启动（第 1/3 次）`.
 
 **Cause**: Web UI died while waiting (shared `web_ui.port` across windows, `kill`, crash). Up to three
-restarts; tasks restore from `data/tasks-<port>.json`. Failure → `重新启动 Web UI 失败` (often §1).
+restarts; tasks restore from `data/tasks-<port>.json` in the package directory. Failure → `重新启动 Web UI 失败` (often §1).
 
 **Fix**: usually wait and reload; else `lsof -nP -iTCP:8080 -sTCP:LISTEN` (your `web_ui.port`).
 

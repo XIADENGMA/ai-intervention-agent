@@ -1,4 +1,10 @@
-"""MCP 服务器核心：interactive_feedback 工具、多任务队列、通知集成。"""
+"""MCP 服务器入口。
+
+创建 ``FastMCP`` 实例，把 ``server_feedback`` 里的 ``interactive_feedback`` 注册成工具，
+提供 ``aiia://server/info`` 资源、``--version`` / ``--print-config`` 命令行和退出时的清理。
+任务队列在 ``task_queue``，通知在 ``notification_manager``。这里还把各子模块的常用名字
+再导出一遍，``from ai_intervention_agent.server import …`` 照常可用。
+"""
 
 __all__ = [
     "AUTO_RESUBMIT_TIMEOUT_DEFAULT",
@@ -59,7 +65,6 @@ __all__ = [
 ]
 
 import argparse
-import atexit  # noqa: F401  (kept for test-suite compatibility: tests patch server.atexit)
 import io
 import os
 import random
@@ -263,7 +268,7 @@ mcp: FastMCP = FastMCP(
         "- 开放世界工具（与真人交互，可能推送通知）。\n"
         "- 非破坏性（不会修改源代码 / git / 数据库）。\n"
         "- 非幂等（每次调用都会创建一个新的反馈任务）。\n"
-        "- 阻塞直到用户提交、自动重调倒计时触发或后端超时。\n\n"
+        "- 阻塞直到用户提交、自动回复倒计时结束或后端超时。\n\n"
         "用户可以附上文字、选项和图片。返回值是 MCP 内容块（text 和 image）的列表。"
     ),
     version=_resolve_server_version(),
@@ -482,7 +487,10 @@ def _fetch_recent_logs_cached(
 
 
 def _web_ui_up(host: str, port: int) -> bool:
-    """Whether the Web UI the server info reports on answers on ``host:port``."""
+    """Whether something accepts a TCP connection on ``host:port``.
+
+    It does not check that the listener is this Web UI.
+    """
     return bool(is_web_service_running(host, port))
 
 
@@ -522,7 +530,8 @@ def _web_ui_task_counts() -> dict[str, object]:
         "Diagnostic information about the ai-intervention-agent MCP server, as JSON. "
         "The top-level keys are: name, version, transport, error_stats, build (the git "
         "commit of a source checkout), runtime, process, fastmcp, middleware, web_ui "
-        "(host, port, running), task_queue (the process that holds the queue, and the "
+        "(host, port, and running: true when the port accepts a TCP connection), "
+        "task_queue (the process that holds the queue, and the "
         "task counts), interactive_feedback (tool-call counters), sse_bus (event bus "
         "counters of the Web UI), and recent_logs (the latest WARNING and ERROR lines "
         "of both processes)."
@@ -770,11 +779,12 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         ),
         epilog=(
             "Run without arguments to start the MCP stdio server. Cursor, "
-            "Claude Desktop, and mcp-cli start it this way. Set the host, port, "
-            "and language with the AI_INTERVENTION_AGENT_WEB_UI_HOST, "
-            "AI_INTERVENTION_AGENT_WEB_UI_PORT, and "
-            "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE environment variables, or "
-            "in config.toml. See docs/configuration.md for all settings."
+            "Claude Desktop, and mcp-cli start it this way. Set the host and "
+            "port with the AI_INTERVENTION_AGENT_WEB_UI_HOST and "
+            "AI_INTERVENTION_AGENT_WEB_UI_PORT environment variables, or in "
+            "config.toml. AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE sets the "
+            "language of the push titles. See docs/configuration.md for all "
+            "settings."
         ),
     )
     parser.add_argument(

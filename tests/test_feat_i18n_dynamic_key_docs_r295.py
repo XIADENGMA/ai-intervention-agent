@@ -56,7 +56,7 @@ class TestDocsI18nHasDynamicKeyRuleSection(unittest.TestCase):
                 f"Dynamic key section 必须 mention `{name}` (强制开发者去改这两处)",
             )
 
-    def test_section_mentions_sync_test_r291(self) -> None:
+    def test_section_mentions_sync_test(self) -> None:
         """章节引用 ``test_feat_dynamic_i18n_reserved_sync_r291``。"""
         src = _read(DOCS_I18N)
         self.assertIn(
@@ -114,7 +114,7 @@ class TestSectionPlacementBetweenNamingAndIcu(unittest.TestCase):
         )
 
 
-class TestProcessInvariantR291LinkagePreserved(unittest.TestCase):
+class TestProcessInvariantLinkagePreserved(unittest.TestCase):
     """与 dynamic i18n reserved sync 测试配套，说明文档应写清 dynamic key 规则。"""
 
     def test_docstring_mentions_3_cases(self) -> None:

@@ -284,7 +284,7 @@ def test_config_validation():
 
         config, auto_resubmit_timeout = get_web_ui_config()
         log_success(
-            f"配置加载成功: {config.host}:{config.port}, 自动重新调用超时: {auto_resubmit_timeout}秒"
+            f"配置加载成功: {config.host}:{config.port}, 自动回复倒计时: {auto_resubmit_timeout}秒"
         )
 
         prompt, options = validate_input("测试消息", ["选项1", "选项2"])
@@ -624,13 +624,13 @@ def test_web_ui_features():
 
     log_info("Web UI 功能测试 - 等待浏览器交互验证", "🌐")
     log_info("测试内容：", "ℹ️")
-    log_info("1. task_id显示功能 - 验证task_id在页面上真实显示", "  ")
-    log_info("2. 自动重调倒计时功能 - 验证倒计时持续递减", "  ")
+    log_info("1. 任务标签 - 验证悬停标签时，提示里有完整的 task_id", "  ")
+    log_info("2. 自动回复倒计时 - 验证标签上的倒计时圆环持续递减", "  ")
     log_info("", "")
     log_info(f"请在浏览器中访问 http://localhost:{port} 进行以下验证：", "💡")
-    log_info("  - 检查页面上是否显示 task_id（如 '📋 任务: xxx'）", "")
-    log_info("  - 检查倒计时是否显示并持续递减", "")
-    log_info("  - 等待几秒后确认倒计时数值确实在减少", "")
+    log_info("  - 把鼠标放在任务标签上，检查提示里是否显示完整的 task_id", "")
+    log_info("  - 检查标签上的倒计时圆环是否显示剩余秒数并持续递减", "")
+    log_info("  - 等待几秒后确认圆环里的数字确实在减少", "")
     log_info("", "")
 
     try:
@@ -642,13 +642,13 @@ def test_web_ui_features():
 
 ### ✅ 验证清单：
 
-1. **task_id显示**
-   - [ ] 页面上显示 "📋 任务: xxx"
-   - [ ] task_id文本清晰可见
+1. **任务标签**
+   - [ ] 页面上有任务标签
+   - [ ] 把鼠标放在标签上，提示里显示完整的 task_id
 
 2. **倒计时功能**
-   - [ ] 页面上显示 "⏰ XX 秒后自动重调"
-   - [ ] 倒计时数字在递减（等待5秒验证）
+   - [ ] 标签上有倒计时圆环，圆环里是剩余秒数；悬停圆环时提示 "XX 秒后自动回复"
+   - [ ] 圆环里的数字在递减（等待5秒验证）
 
 ### 验证完成后请选择结果："""
 

@@ -37,7 +37,7 @@ def _run_node(script: str) -> dict[str, Any]:
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestMultiTaskSseDebugParseGuardR525(unittest.TestCase):
+class TestMultiTaskSseDebugParseGuard(unittest.TestCase):
     def test_debug_disabled_skips_debug_only_sse_json_parse(self) -> None:
         script = textwrap.dedent(
             f"""

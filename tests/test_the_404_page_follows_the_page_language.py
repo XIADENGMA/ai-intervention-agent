@@ -162,8 +162,8 @@ class TestTheScriptIsAllowedToRun(unittest.TestCase):
         finally:
             response.close()
 
-        self.assertIn("404 — Task or page not found", page)
-        self.assertIn("The task may have already completed or been removed.", page)
+        self.assertIn("404: Page not found", page)
+        self.assertIn("The question may already be answered or removed.", page)
         self.assertIn('<html lang="en">', page)
 
     def test_the_requested_path_is_shown_and_escaped(self) -> None:
@@ -231,7 +231,7 @@ class TestTheScriptPicksTheLanguage:
             assert result["title"] == "English title"
             assert result["texts"]["title"] == "English text of title"
         else:
-            assert result["title"].startswith("404 — ")
+            assert result["title"].startswith("404")
             assert result["title"].endswith(" · AI Intervention Agent")
 
     @pytest.mark.parametrize("language", ["zh-CN", "zh-TW"])
@@ -252,8 +252,8 @@ class TestTheScriptPicksTheLanguage:
         simplified = _run_script(saved="zh-CN")
         traditional = _run_script(saved="zh-TW")
 
-        assert simplified["texts"]["title"] == "404 — 找不到任务或页面"
-        assert traditional["texts"]["title"] == "404 — 找不到任務或頁面"
+        assert simplified["texts"]["title"] == "404：找不到页面"
+        assert traditional["texts"]["title"] == "404：找不到頁面"
         assert simplified["texts"]["home-btn"] == "返回首页"
         assert traditional["texts"]["home-btn"] == "返回首頁"
         assert simplified["labels"]["home-btn"] == simplified["texts"]["home-btn"]
@@ -284,7 +284,7 @@ class TestTheScriptSurvivesABrokenPage:
         result = _run_script(saved="zh-CN", missing_elements=True)
 
         assert result["lang"] == "zh-CN"
-        assert result["title"].startswith("404 — ")
+        assert result["title"].startswith("404")
 
 
 if __name__ == "__main__":

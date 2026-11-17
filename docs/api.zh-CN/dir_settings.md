@@ -8,7 +8,7 @@ Several ``[feedback]`` keys name directories the same way: the token ``"auto"``
 stands for a built-in set of locations, every other entry is a directory where
 ``~`` is expanded and a relative path is resolved against the working
 directory, and an explicit empty list switches the feature off. This module
-holds the pieces those keys have in common: normalising the raw TOML value and
+holds the pieces those keys have in common: normalizing the raw TOML value and
 expanding one entry.
 
 ## 函数
@@ -17,6 +17,9 @@ expanding one entry.
 
 Coerce a directory-list setting into a bounded list of non-empty strings.
 
+A single string counts as a list of one. An entry is dropped when it is not
+a string, is blank, is longer than ``MAX_PATH_LENGTH`` or holds a NUL
+character; only the first ``MAX_CONFIGURED_DIRS`` usable entries are kept.
 ``None``, an unsupported type, or a non-empty list without a single usable
 entry falls back to ``default``; an explicit empty list stays empty so the
 feature it configures can be turned off.

@@ -30,7 +30,7 @@ class TestZhTwJsonShipped(unittest.TestCase):
     def test_vscode_locales_zh_tw_json_exists(self) -> None:
         self.assertTrue(
             VSCODE_ZH_TW.is_file(),
-            f"VSCode 插件必须 ship {VSCODE_ZH_TW}，"
+            f"VS Code 扩展必须 ship {VSCODE_ZH_TW}，"
             "否则 normalizeLang('zh-TW') 后 locales[zh-TW] undefined → "
             "用户看到英文。",
         )
@@ -62,7 +62,7 @@ class TestZhTwMetaPresent(unittest.TestCase):
         self.assertIn(
             "_meta",
             self.data,
-            "zh-TW.json 必须有 _meta 字段标注派生来源（让 native zh-TW 知道这是 MVP）",
+            "zh-TW.json 必须有 _meta 字段标注派生来源（让 native zh-TW 知道这是机器派生的译文）",
         )
         meta = self.data["_meta"]
         self.assertIsInstance(meta, dict)
@@ -81,7 +81,7 @@ class TestZhTwMetaPresent(unittest.TestCase):
         self.assertEqual(
             self.data["_meta"].get("derivedFrom"),
             "zh-CN",
-            "VSCode 端 zh-TW 也派生自 zh-CN（同 web 端 invariant）",
+            "VS Code 端 zh-TW 也派生自 zh-CN（同 web 端 invariant）",
         )
 
 
@@ -229,7 +229,7 @@ class TestTranslationQualityBaseline(unittest.TestCase):
         self.assertEqual(
             offenders,
             [],
-            f"VSCode zh-TW.json 仍有简体残留 GUI 字符：{offenders}。"
+            f"VS Code zh-TW.json 仍有简体残留 GUI 字符：{offenders}。"
             "解决：直接改 zh-TW.json 里的字符串，并在 CHAR_MAP_v2 补映射。",
         )
 
@@ -240,14 +240,14 @@ class TestTranslationQualityBaseline(unittest.TestCase):
         简体源字符（不然简-繁映射根本没机会触发），且对应繁体在台湾标准是
         与简体不同的字形。
         """
-        # ``設定`` / ``回饋`` / ``開啟`` 来自插件 ``settings.title`` /
+        # ``設定`` / ``回饋`` / ``開啟`` 来自扩展 ``settings.title`` /
         # ``settings.feedback.title`` / 一系列 "通知" 文案
         markers = ["設", "饋", "關"]
         missing = [m for m in markers if m not in self.text]
         self.assertEqual(
             missing,
             [],
-            f"VSCode zh-TW.json 缺失高频繁体字 {missing}（说明转换没跑成功）",
+            f"VS Code zh-TW.json 缺失高频繁体字 {missing}（说明转换没跑成功）",
         )
 
 

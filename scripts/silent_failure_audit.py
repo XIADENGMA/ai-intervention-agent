@@ -184,7 +184,7 @@ def cmd_list() -> int:
 
 
 def cmd_check() -> int:
-    """对比 baseline，新增即 exit 1（CI 用）。"""
+    """对比 baseline：``(文件, 函数名)`` 有新增或删除就 exit 1，行号变动不算。CI 里由守护测试做同一个比较。"""
     current = scan_repo()
     baseline = load_baseline()
     added, removed = diff_sites(current, baseline)

@@ -100,7 +100,7 @@ SYNTH_EN_LINKS_10 = "\n".join(f"[link{i}](https://example.com/{i})" for i in ran
 SYNTH_ZH_LINKS_1 = "[链接](https://example.com/zh)"
 
 
-# ───────────────────────── Helper: write to tmp & re-use h2 extractor ─────────────────────────
+# ───────────────────────── Helper: write to tmp & reuse h2 extractor ─────────────────────────
 
 
 def _h2_from_text(text: str) -> list[str]:
@@ -119,7 +119,7 @@ def _h2_from_text(text: str) -> list[str]:
 # ───────────────────────── Test cases ─────────────────────────
 
 
-class TestR424SyntheticH2CountMismatch(unittest.TestCase):
+class TestSyntheticH2CountMismatch(unittest.TestCase):
     """合成 H2 数量不一致时须能检出。"""
 
     def test_synthetic_h2_count_drift_detected(self) -> None:
@@ -137,7 +137,7 @@ class TestR424SyntheticH2CountMismatch(unittest.TestCase):
         self.assertEqual(len(zh), 2, f"合成 ZH H2 应该 2 个，实际 {len(zh)}")
 
 
-class TestR424SyntheticUnmappedH2(unittest.TestCase):
+class TestSyntheticUnmappedH2(unittest.TestCase):
     """未映射 H2 须能检出。"""
 
     def test_synthetic_unmapped_h2_detected(self) -> None:
@@ -157,7 +157,7 @@ class TestR424SyntheticUnmappedH2(unittest.TestCase):
         )
 
 
-class TestR424SyntheticCodeBlockMismatch(unittest.TestCase):
+class TestSyntheticCodeBlockMismatch(unittest.TestCase):
     """代码块数量不一致时须能检出。"""
 
     def test_synthetic_code_block_drift_detected(self) -> None:
@@ -181,7 +181,7 @@ class TestR424SyntheticCodeBlockMismatch(unittest.TestCase):
         )
 
 
-class TestR424SyntheticExternalLinkDrift(unittest.TestCase):
+class TestSyntheticExternalLinkDrift(unittest.TestCase):
     """外链数量差超过 3 时须能检出。"""
 
     def test_synthetic_link_drift_detected(self) -> None:
@@ -197,7 +197,7 @@ class TestR424SyntheticExternalLinkDrift(unittest.TestCase):
         )
 
 
-class TestR424SyntheticPositiveSmokeCheck(unittest.TestCase):
+class TestSyntheticPositiveSmokeCheck(unittest.TestCase):
     """正向 smoke check: 合成 *平衡* 输入应该 *不* 触发任何 fail signal。"""
 
     def test_balanced_synthetic_passes(self) -> None:

@@ -1,4 +1,4 @@
-"""L3·G1: verify the ICU MessageFormat subset baked into ``t()`` works as
+"""Verify the ICU MessageFormat subset baked into ``t()`` works as
 expected for plural/select + ``{{param}}`` mustache interpolation.
 
 Why a pytest and not a JS runner
@@ -187,7 +187,7 @@ class TestIcuPluralWebUI(unittest.TestCase):
         out = self._render("en", "items", {"unrelated": True}, locale)
         self.assertEqual(out, "0 items")
 
-    # --- ICU MessagePattern apostrophe-escape (L3·G1 follow-up) ---
+    # --- ICU MessagePattern apostrophe-escape ---
     #
     # ICU rule recap (from the MessagePattern.ApostropheMode spec and
     # the messageformat/messageformat issue tracker):
@@ -254,7 +254,7 @@ class TestIcuPluralWebUI(unittest.TestCase):
         )
         self.assertEqual(out, "I said {'Wow!'}")
 
-    # --- Nested ICU (L3·G1 follow-up) ---
+    # --- Nested ICU ---
     #
     # Despite the ``YAGNI`` comment in the source, ``_renderIcu`` calls
     # itself recursively on option bodies, so in practice we support

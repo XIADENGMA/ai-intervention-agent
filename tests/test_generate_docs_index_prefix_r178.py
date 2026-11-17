@@ -139,7 +139,7 @@ class TestGenerateIndexPrefixPreservation(unittest.TestCase):
         # generated suffix（## 模块列表 之后）应该来自 generator，不是 "- 旧条目"
         self.assertNotIn("- 旧条目", out)
 
-    def test_real_repo_en_index_has_r169_prefix_block(self) -> None:
+    def test_real_repo_en_index_has_prefix_block(self) -> None:
         """仓库 ``docs/api/index.md`` 须在 ``## Modules`` 前保留五个手写技术章节。"""
         text = DOCS_API_EN_INDEX.read_text(encoding="utf-8")
         for heading in (
@@ -151,7 +151,7 @@ class TestGenerateIndexPrefixPreservation(unittest.TestCase):
         ):
             self.assertIn(heading, text, f"prefix block lost: {heading}")
 
-    def test_real_repo_zh_cn_index_has_r169_prefix_block(self) -> None:
+    def test_real_repo_zh_cn_index_has_prefix_block(self) -> None:
         """仓库 ``docs/api.zh-CN/index.md`` 须在模块列表前保留手写技术章节。"""
         text = DOCS_API_ZH_INDEX.read_text(encoding="utf-8")
         for heading in (

@@ -54,7 +54,7 @@ from tests.test_unreadable_network_security_fails_closed_r915 import (
     put,
 )
 from tests.test_unreadable_network_security_fails_closed_r915 import (
-    table_text as r915_table_text,
+    table_text as shared_table_text,
 )
 
 REPO = Path(__file__).resolve().parent.parent
@@ -133,7 +133,7 @@ def file_text(table: dict[str, Any], suffix: str = ".toml") -> str:
     if suffix == ".json":
         return json.dumps({"network_security": table, **OTHER_SECTIONS}, indent=2)
     other = f'\n[web_ui]\nport = {PORT}\n\n[feedback]\nprompt_suffix = "{SUFFIX}"\n'
-    return r915_table_text(table, ".toml") + other
+    return shared_table_text(table, ".toml") + other
 
 
 def with_block_list(value: Any, suffix: str = ".toml") -> str:
@@ -783,7 +783,7 @@ class TestTheGuidesSayWhatAnUnusableBlockListDoes:
 
 
 # “不是表”的配置须先由整段不可读逻辑处理，不能被拦截名单检查抢先
-class TestTheRulesOfR919AreStillTheFirstCheck:
+class TestTheEarlierRulesAreStillTheFirstCheck:
     @pytest.mark.parametrize("content", [STRING, ARRAY_OF_TABLES])
     def test_a_section_that_is_not_a_table_is_still_reported_as_such(
         self, tmp_path: Path, lines: list[Line], content: str

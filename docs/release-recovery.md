@@ -4,7 +4,7 @@ What to do when pushing `v*.*.*` starts `.github/workflows/release.yml` and a jo
 
 `release.yml` jobs and the job each one waits for:
 
-1. **Build (sdist + wheel)**: `scripts/ci_gate.py --ci`, `uv build`, `twine check`, npm, VSIX. Uploads `dist` and `vsix`.
+1. **Build (sdist + wheel)**: in this order, `scripts/bump_version.py --check`, `scripts/ci_gate.py --ci --skip-version-check`, `uv build`, `twine check`, `npm ci`, `scripts/dependency_audit.py --gate release`, and `npm run vscode:check` (tests and VSIX, under `xvfb-run`). Uploads `dist` and `vsix`.
 2. **Publish to PyPI (Trusted Publisher)**: needs Build. Uploads `dist/*` with attestations.
 3. **Publish VSCode Extension to Open VSX**: needs Build, so it runs next to the PyPI job, not after it. `npx --yes ovsx@0.10.9 publish` (Open VSX only).
 4. **Create GitHub Release**: needs the PyPI job only; it does not wait for Open VSX. Draft, upload sdist, wheel, VSIX, and `ai-intervention-agent-<version>.sigstore.json`, verify sha256, publish. Notes are auto-generated (`--generate-notes`), not `CHANGELOG.md`.
@@ -109,6 +109,8 @@ Run locally before `git push v*.*.*`. The `Tests` workflow runs when a commit re
 
 Install once: `make install-hooks` (`pre-commit install --hook-type pre-commit --hook-type pre-push`). The pre-push hook runs `check_tag_push_safety.py`. Bypass: `git push --no-verify`.
 
+Run `export UV_FROZEN=1` first and keep it set in this shell. With it, every `uv` command below reads `uv.lock` and never writes it. Without it, a uv config that makes a PyPI mirror the default index rewrites the whole lock into mirror URLs, and `git add -A` puts that rewrite into the release commit. The `check-uv-lock-is-public` pre-commit hook stops such a commit.
+
 ```bash
 git fetch --all --tags --prune
 git checkout main
@@ -123,7 +125,7 @@ uv run python scripts/generate_docs.py --lang en --check
 uv run python scripts/generate_docs.py --lang zh-CN --check
 
 uv run pytest -q
-uv lock --check
+env -u UV_FROZEN uv lock --check --default-index https://pypi.org/simple   # --check refuses the freeze; the index keeps a mirror from calling the lock outdated
 
 uv run python scripts/check_tag_push_safety.py
 make release-check-cve   # optional CVE gate
@@ -167,11 +169,13 @@ After **30 minutes**, or after any publish job succeeds, bump patch and document
 
 ## Security dependency release
 
+`uv lock` is the one command here that writes `uv.lock`. `env -u UV_FROZEN` lifts the freeze for it, and `--default-index` keeps the address of a PyPI mirror out of the file.
+
 ```bash
 gh api repos/$OWNER/$REPO/dependabot/alerts --jq \
   '.[] | select(.state == "open") | {pkg: .security_vulnerability.package.name, severity: .security_vulnerability.severity, ghsa: .security_advisory.ghsa_id}'
 
-uv lock --upgrade-package <pkg>
+env -u UV_FROZEN uv lock --default-index https://pypi.org/simple --upgrade-package <pkg>
 uv sync --dev
 uv run pytest -W error -q
 uv run python scripts/ci_gate.py

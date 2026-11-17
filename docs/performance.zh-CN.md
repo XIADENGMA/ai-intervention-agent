@@ -8,10 +8,13 @@
 
 ### 延迟导入
 
-进程启动时不导入重型可选依赖。模块加载阶段用 `importlib.util.find_spec` 设置
-`_HAS_*` 标志；真正需要该库的处理路径里再做一次性 `import`。例如：
+进程启动时不导入重型可选依赖。第一条需要某个库的代码路径才做一次性 `import`：
+在处理函数里导入，或在第一次用到一个小代理对象时导入。`importlib.util.find_spec`
+只检查模块是否存在，不会运行模块。例如：
 
-- `notification_providers.py` 与各通知 provider；`web_ui_routes/notification.py` 里的惰性门闩。
+- `web_ui_routes/notification.py` 用 `find_spec` 检查通知模块是否存在
+  （`NOTIFICATION_AVAILABLE`），第一次用到时才加载它们。
+- `notification_providers.py` 通过代理对象（`_LazyHttpx`）访问 `httpx`，第一次访问属性时才导入这个库。
 - `server_config.py` 的 `_lazy_mcp_types()`。
 - `WebFeedbackUI` 的 `_init_swagger_lazy()`。
 - `service_manager` 导入路径上不放 `httpx`（见 `tests/test_lazy_httpx_r25_2.py`）。
@@ -33,7 +36,7 @@
 ### 任务队列统计
 
 `TaskQueue` 默认 `max_tasks=10`。`get_task_count()` 在读锁下扫描队列；项目不维护
-pending/active/completed 计数器。只有在 benchmark 表明在更大的 `max_tasks` 下队列统计
+pending/active/completed 计数器。只有在基准测试表明在更大的 `max_tasks` 下队列统计
 成为瓶颈时，再考虑维护型 counter，并在改数据模型前补上并发状态转换测试。见
 `tests/test_task_queue_counter_decision_r452.py`。
 
@@ -70,10 +73,10 @@ uv run python scripts/perf_gate.py --results /tmp/perf.json \
 ```
 
 `perf_gate.py` 在当前 median 比基线 median 高出超过 `max(baseline × pct_threshold, abs_floor_ms)` 时失败。
-默认 `pct_threshold = 0.30`，`abs_floor_ms = 5.0`。基线 JSON 可用 `thresholds` 按
-benchmark 单独收紧。
+默认 `pct_threshold = 0.30`，`abs_floor_ms = 5.0`。基线 JSON 可用 `thresholds` 对单个基准项
+单独收紧。
 
-`perf_e2e_bench.py` 中的 benchmark 名称：
+`perf_e2e_bench.py` 里各基准项的名称：
 
 | 名称 | 测量内容 |
 |------|----------|
@@ -91,19 +94,18 @@ benchmark 单独收紧。
 
 ### 冷启动测试预算
 
-`tests/test_feat_cold_start_perf_baseline_r344.py` 为关键路径设上限（毫秒）：
+`tests/test_feat_cold_start_perf_baseline_r344.py` 给三个步骤和完整序列设上限（毫秒）：
 
 | 步骤 | 预算 |
 |------|------|
-| 导入 `ai_intervention_agent.web_ui` | 1000 |
-| 导入 `ai_intervention_agent.server`（即 `mcp` 对象） | 2500 |
 | 首次读取配置（`get_config()`） | 1000 |
 | 创建 `NotificationManager` | 500 |
 | 创建 `TaskQueue` | 500 |
 | 在新进程里跑完整序列 | 5000（GitHub Actions 且 `AIIA_CI_GATE_WITH_COVERAGE=1` 时为 6000） |
 
-测试不单独给两个导入步骤计时，因为同一进程里的第二次导入不是冷启动。
-新进程里的完整序列已包含这两步。
+完整序列先导入 `ai_intervention_agent.web_ui` 和 `ai_intervention_agent.server`（即
+`mcp` 对象），再跑上面三步。测试不单独给这两个导入计时，因为同一进程里的第二次导入不是
+冷启动。
 
 ## Web 静态资源管线
 
@@ -168,7 +170,7 @@ Flask `send_from_directory` 为静态响应附带 `ETag`；客户端可发 `If-N
 | 常量 | 值 |
 |------|-----|
 | `STATIC_CACHE_NAME` | `aiia-static-v2` |
-| `OFFLINE_CACHE_NAME` | `aiia-offline-v6` |
+| `OFFLINE_CACHE_NAME` | `aiia-offline-v7` |
 | `OFFLINE_FALLBACK_URL` | `/offline.html` |
 | `MAX_ENTRIES` | 200 |
 
@@ -191,7 +193,7 @@ Flask `send_from_directory` 为静态响应附带 `ETag`；客户端可发 `If-N
 大包留在仓库内，满足离线与隔离网络：
 
 - `packages/vscode/mathjax`（MathJax）：VSIX 内公式渲染。
-- `packages/vscode/vendor/terminal-notifier`：macOS 原生通知。
+- `packages/vscode/vendor/terminal-notifier`：macOS 通知横幅。
 - `src/ai_intervention_agent/static/js/tex-mml-chtml.js`：预压缩、按需加载。
 
 预算见 `tests/test_vscode_heavy_asset_budget_r452.py`；VSIX 体积见

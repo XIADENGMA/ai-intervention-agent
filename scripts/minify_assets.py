@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""为 ``static/js`` 与 ``static/css`` 生成 ``.min.js`` / ``.min.css``（需 rjsmin / rcssmin）。
+"""为 ``src/ai_intervention_agent/static/`` 下的 ``js`` 与 ``css`` 生成 ``.min.js`` / ``.min.css``。
+
+需要 rjsmin 和 rcssmin。
 
 ``python scripts/minify_assets.py [--check] [--force]``；源文件不改，只写旁路 ``.min.*``。
 """

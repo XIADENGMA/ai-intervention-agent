@@ -13,7 +13,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SMOKE_PY = REPO_ROOT / "scripts" / "smoke_test_r50.py"
 TASK_PY = REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes" / "task.py"
 
-R205_REQUIRED_KEYS = ("schema_validate_mode", "schema_violation_total")
+REQUIRED_KEYS = ("schema_validate_mode", "schema_violation_total")
 HEAD_OF_LINE_KEYS = ("emit_total", "latest_event_id")
 
 
@@ -99,7 +99,7 @@ def _extract_sse_bus_typeddict_scalar_keys() -> set[str]:
     return scalar_keys
 
 
-class TestR205RequiredKeysHardcoded(unittest.TestCase):
+class TestRequiredKeysHardcoded(unittest.TestCase):
     """smoke ``needed`` 须含 ``schema_validate_mode`` 与 ``schema_violation_total``。"""
 
     def setUp(self) -> None:

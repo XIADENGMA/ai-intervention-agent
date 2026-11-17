@@ -5,6 +5,10 @@ set -e
 
 cd "$(dirname "$0")/.."
 
+# 本机若把 PyPI 镜像设成默认索引，不冻结的 uv run 会把整份 uv.lock 改写成镜像地址。
+# 这个变量让下面每个 uv 命令只读 uv.lock。改了依赖以后，先跑 make lock。
+export UV_FROZEN=1
+
 echo "运行测试并收集覆盖率..."
 echo ""
 

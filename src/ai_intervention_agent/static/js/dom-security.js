@@ -304,8 +304,9 @@ class DOMSecurity {
   // closer cost in a paragraph of 100,000 characters) the ``*``, ``_`` and ``~`` in the rest of
   // that text are plain characters. Headings, lists, tables, links and code are not touched, and
   // a text that stays below the limit renders exactly as before. The count needs
-  // ``marked.Hooks`` for the reset: a ``marked`` without it gets no count (never one that
-  // nothing resets), and without a ``del`` tokenizer strikethrough is not counted. Two more
+  // ``marked.Hooks`` for the reset: a ``marked`` without it gets no count (a count that
+  // nothing resets would carry over from one text to the next), and without a ``del`` tokenizer
+  // strikethrough is not counted. Two more
   // quadratic cases, which have nothing to do with a closer, are cut off below (the long runs).
   static cjkFriendlyEmphasis(marked, scanBudget = 10000000) {
     const original = marked && marked.Tokenizer && marked.Tokenizer.prototype.emStrong

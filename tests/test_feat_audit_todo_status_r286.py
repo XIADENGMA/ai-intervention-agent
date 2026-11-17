@@ -4,7 +4,7 @@
 
 1. CLI 可执行且不抛未处理异常
 2. ``--md`` 输出 markdown 表格
-3. ``--strict`` 在有未闭合 TODO 时 exit 1
+3. ``--strict`` 在有 open 项找不到 CHANGELOG 对应条目时 exit 1
 4. 只读文件，不写盘、不跑 git 写操作
 5. TODO.md 缺失时 warn 并 exit 0
 """
@@ -20,7 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 AUDIT_SCRIPT = REPO_ROOT / "scripts" / "audit_todo_status.py"
 
 
-class TestAuditTodoStatusScriptR286(unittest.TestCase):
+class TestAuditTodoStatusScript(unittest.TestCase):
     """``audit_todo_status.py`` CLI 契约。"""
 
     def setUp(self) -> None:
@@ -44,7 +44,7 @@ class TestAuditTodoStatusScriptR286(unittest.TestCase):
         for marker in (
             "TODO.md",
             "CHANGELOG.md",
-            "gitignored",
+            ".gitignore",
         ):
             self.assertIn(
                 marker,
@@ -140,7 +140,7 @@ class TestAuditTodoStatusScriptR286(unittest.TestCase):
         )
 
 
-class TestAuditScriptReadOnlyR286(unittest.TestCase):
+class TestAuditScriptReadOnly(unittest.TestCase):
     """脚本只读，不写任何文件。"""
 
     def test_script_does_not_import_write_apis(self) -> None:

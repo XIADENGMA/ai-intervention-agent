@@ -17,10 +17,10 @@ README_EN = REPO_ROOT / "docs" / "architecture.md"
 README_ZH = REPO_ROOT / "docs" / "architecture.zh-CN.md"
 
 # failure 时序图的 4 个 participant（不含 MCP）
-R311_FAILURE_PARTICIPANTS = ["Agent", "AIIA", "UI", "Human"]
+FAILURE_PARTICIPANTS = ["Agent", "AIIA", "UI", "Human"]
 
 # 3 个边界场景关键词 — 英文版用文本关键词
-R311_BOUNDARY_KEYWORDS_EN = [
+BOUNDARY_KEYWORDS_EN = [
     "auto-resubmit",
     "SSE",
     # 第三边界场景：typing-hold（输入延长倒计时）
@@ -28,7 +28,7 @@ R311_BOUNDARY_KEYWORDS_EN = [
 ]
 
 # 3 个边界场景关键词 — 中文版用语言对应词 + 协议缩写
-R311_BOUNDARY_KEYWORDS_ZH = [
+BOUNDARY_KEYWORDS_ZH = [
     "auto-resubmit",  # 跨语言 endpoint 名称，中英文 mermaid 都保留
     "SSE",  # 同上，协议缩写
     "typing-hold",  # 第三边界场景（中英同词）
@@ -76,7 +76,7 @@ class TestEnReadmeFailureRecoverySection(unittest.TestCase):
             f"README.md 应有 2 个 sequenceDiagram, 实际 {count}",
         )
 
-    def test_r311_sequence_has_4_participants(self) -> None:
+    def test_sequence_has_4_participants(self) -> None:
         """failure 图须含 4 个 participant (Agent/AIIA/UI/Human)。"""
         # failure 小节后第一个 mermaid block
         failure_h3_idx = self.src.find("### Failure & recovery flows")
@@ -87,7 +87,7 @@ class TestEnReadmeFailureRecoverySection(unittest.TestCase):
         self.assertIsNotNone(block_match, "未找到 failure mermaid block")
         assert block_match is not None
         block = block_match.group(0)
-        for p in R311_FAILURE_PARTICIPANTS:
+        for p in FAILURE_PARTICIPANTS:
             with self.subTest(participant=p):
                 self.assertIn(
                     f"participant {p}",
@@ -95,7 +95,7 @@ class TestEnReadmeFailureRecoverySection(unittest.TestCase):
                     f"failure sequence 必须含 participant {p}",
                 )
 
-    def test_r311_sequence_no_mcp_participant(self) -> None:
+    def test_sequence_no_mcp_participant(self) -> None:
         """failure 图不含 MCP participant。"""
         failure_h3_idx = self.src.find("### Failure & recovery flows")
         block_match = re.search(
@@ -111,7 +111,7 @@ class TestEnReadmeFailureRecoverySection(unittest.TestCase):
             "failure sequence 不应含 MCP participant (聚焦 backend↔UI↔Human)",
         )
 
-    def test_r311_sequence_has_3_boundary_keywords(self) -> None:
+    def test_sequence_has_3_boundary_keywords(self) -> None:
         """failure 图须含 3 个边界场景关键词。"""
         failure_h3_idx = self.src.find("### Failure & recovery flows")
         block_match = re.search(
@@ -121,7 +121,7 @@ class TestEnReadmeFailureRecoverySection(unittest.TestCase):
         self.assertIsNotNone(block_match)
         assert block_match is not None
         block = block_match.group(0).lower()
-        for kw in R311_BOUNDARY_KEYWORDS_EN:
+        for kw in BOUNDARY_KEYWORDS_EN:
             with self.subTest(keyword=kw):
                 self.assertIn(
                     kw.lower(),
@@ -129,7 +129,7 @@ class TestEnReadmeFailureRecoverySection(unittest.TestCase):
                     f"failure sequence 必须含关键词 ``{kw}``",
                 )
 
-    def test_r311_sequence_has_autonumber(self) -> None:
+    def test_sequence_has_autonumber(self) -> None:
         """failure 图须使用 ``autonumber``。"""
         failure_h3_idx = self.src.find("### Failure & recovery flows")
         block_match = re.search(
@@ -145,7 +145,7 @@ class TestEnReadmeFailureRecoverySection(unittest.TestCase):
             "failure sequence 应用 ``autonumber``",
         )
 
-    def test_r311_sequence_has_3_note_over_sections(self) -> None:
+    def test_sequence_has_3_note_over_sections(self) -> None:
         """failure 图须含 3 段带 ①②③ 的 ``Note over``。"""
         failure_h3_idx = self.src.find("### Failure & recovery flows")
         block_match = re.search(
@@ -200,7 +200,7 @@ class TestZhReadmeFailureRecoverySection(unittest.TestCase):
             f"README.zh-CN.md 应有 2 个 sequenceDiagram, 实际 {count}",
         )
 
-    def test_r311_sequence_has_4_participants_zh(self) -> None:
+    def test_sequence_has_4_participants_zh(self) -> None:
         """中文 failure 图须含 4 个 participant。"""
         failure_h3_idx = self.src.find("### 异常路径 & 恢复流程")
         block_match = re.search(
@@ -210,7 +210,7 @@ class TestZhReadmeFailureRecoverySection(unittest.TestCase):
         self.assertIsNotNone(block_match, "zh: 未找到 failure mermaid block")
         assert block_match is not None
         block = block_match.group(0)
-        for p in R311_FAILURE_PARTICIPANTS:
+        for p in FAILURE_PARTICIPANTS:
             with self.subTest(participant=p):
                 self.assertIn(
                     f"participant {p}",
@@ -218,7 +218,7 @@ class TestZhReadmeFailureRecoverySection(unittest.TestCase):
                     f"zh: failure sequence 必须含 participant {p}",
                 )
 
-    def test_r311_sequence_has_3_boundary_keywords_zh(self) -> None:
+    def test_sequence_has_3_boundary_keywords_zh(self) -> None:
         """中文 failure 图须含 3 个边界场景关键词。"""
         failure_h3_idx = self.src.find("### 异常路径 & 恢复流程")
         block_match = re.search(
@@ -230,7 +230,7 @@ class TestZhReadmeFailureRecoverySection(unittest.TestCase):
         block_lower = block_match.group(0).lower()
         block_raw = block_match.group(0)
         # 注意：emoji ❄️ 是大小写无关的（没有 case 概念），用 raw block
-        for kw in R311_BOUNDARY_KEYWORDS_ZH:
+        for kw in BOUNDARY_KEYWORDS_ZH:
             with self.subTest(keyword=kw):
                 # emoji / 全角符号在 lower() 后保持原样，但为了对称我们对 ASCII 用 lower
                 target = block_lower if kw.isascii() else block_raw
@@ -241,7 +241,7 @@ class TestZhReadmeFailureRecoverySection(unittest.TestCase):
                     f"zh: failure sequence 必须含关键词 ``{kw}``",
                 )
 
-    def test_r311_sequence_has_autonumber_zh(self) -> None:
+    def test_sequence_has_autonumber_zh(self) -> None:
         """中文 failure 图须使用 ``autonumber``。"""
         failure_h3_idx = self.src.find("### 异常路径 & 恢复流程")
         block_match = re.search(
@@ -254,7 +254,7 @@ class TestZhReadmeFailureRecoverySection(unittest.TestCase):
         self.assertIn("autonumber", block, "zh: failure sequence 应用 ``autonumber``")
 
 
-class TestBilingualParityR311(unittest.TestCase):
+class TestBilingualParity(unittest.TestCase):
     """双语 architecture 页 mermaid 块数与 Note 段数一致。"""
 
     @classmethod

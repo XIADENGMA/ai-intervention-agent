@@ -27,11 +27,11 @@ What may be read is deliberately narrow:
 - at most :data:`MAX_IMAGES` images, :data:`MAX_IMAGE_BYTES` each and
   :data:`MAX_TOTAL_BYTES` together per prompt.
 
-A reference that cannot be honoured is replaced by a one-line text placeholder
+A reference that cannot be honored is replaced by a one-line text placeholder
 that names the reason, so the person reading the prompt knows what is missing;
 references that are not local (``http(s):``, ``data:``, ``#fragment``) are left
 alone. Only the inline syntaxes ``![alt](dest "title")`` and ``<img src="...">``
-are recognised, and nothing inside fenced code or inline code is touched.
+are recognized, and nothing inside fenced code or inline code is touched.
 
 Raw HTML is shown as text everywhere the message is drawn, so an ``<img>`` tag
 that is read cannot stay a tag: the whole tag becomes a Markdown image with the

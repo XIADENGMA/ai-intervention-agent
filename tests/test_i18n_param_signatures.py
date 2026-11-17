@@ -1,4 +1,4 @@
-"""P9·L9·G1：``t()`` call site 与 locale 的 param 签名一致性 pytest 镜像。
+"""``t()`` call site 与 locale 的 param 签名一致性 pytest 镜像。
 
 对应 ``scripts/check_i18n_param_signatures.py``：脚本以 warn 模式挂在
 CI gate（exit 0，允许 WIP 漂移），本文件以 strict 模式挂在 pytest，
@@ -265,7 +265,7 @@ class TestScannerResilience:
         assert report["web"] == []
 
 
-class TestMainPathDriftR110:
+class TestMainPathDrift:
     """``check_i18n_param_signatures.main`` 在源 ``en.json`` 缺失时须 exit 2。"""
 
     def _run_main(
@@ -300,7 +300,7 @@ class TestMainPathDriftR110:
         captured = capsys.readouterr()
         return rc, captured.out, captured.err
 
-    def test_missing_web_en_returns_2_with_r110_tag(
+    def test_missing_web_en_returns_2_with_tag(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:
         """Web ``en.json`` 缺失时 ``main`` 应返回 2 并在 stderr 说明路径。"""
@@ -321,7 +321,7 @@ class TestMainPathDriftR110:
         )
         assert "Web UI 源 locale" in err, f"label missing; stderr:\n{err}"
 
-    def test_missing_vscode_en_returns_2_with_r110_tag(
+    def test_missing_vscode_en_returns_2_with_tag(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:
         """VS Code ``en.json`` 缺失 → 同款 fail 2."""

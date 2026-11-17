@@ -809,7 +809,9 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
 
     try {
       if (this._logger && typeof this._logger.debug === "function") {
-        this._logger.debug(vscode.l10n.t("Webview ready"));
+        this._logger.debug(
+          vscode.l10n.t("Webview page created; waiting for its script"),
+        );
       }
     } catch {
 
@@ -1352,7 +1354,7 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
             type: "clipboardText",
             success: false,
             requestId,
-            error: vscode.l10n.t("Clipboard is empty; please copy code first."),
+            error: vscode.l10n.t("Clipboard is empty. Copy some code first."),
           });
           return;
         }
@@ -1458,7 +1460,7 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
 
         }
         void vscode.window.showErrorMessage(
-          vscode.l10n.t("Failed to open config file: {0}", filePath),
+          vscode.l10n.t("Could not open the config file: {0}", filePath),
         );
       });
     } catch {
@@ -2229,10 +2231,6 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
                         <input type="checkbox" id="notifyBarkEnabled" aria-controls="settingsBarkFields">
                     </label>
                     <div class="settings-bark-fields" id="settingsBarkFields" hidden>
-                        <label class="settings-field">
-                            <span class="settings-label" data-i18n="settings.bark.url">${tl("settings.bark.url")}</span>
-                            <input type="text" id="notifyBarkUrl" placeholder="${tl("settings.bark.urlPlaceholder")}" data-i18n-placeholder="settings.bark.urlPlaceholder">
-                        </label>
                         <div class="settings-field">
                             <label class="settings-label" for="notifyBarkDeviceKey" data-i18n="settings.bark.deviceKey">${tl("settings.bark.deviceKey")}</label>
                             <div class="settings-secret-row">
@@ -2251,35 +2249,44 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
                             </div>
                             <span class="settings-field-hint" id="settingsBarkDeviceKeyHint" data-i18n="settings.bark.deviceKeyHint">${tl("settings.bark.deviceKeyHint")}</span>
                         </div>
-                        <label class="settings-field">
-                            <span class="settings-label" data-i18n="settings.bark.icon">${tl("settings.bark.icon")}</span>
-                            <input type="text" id="notifyBarkIcon" placeholder="${tl("settings.bark.iconPlaceholder")}" data-i18n-placeholder="settings.bark.iconPlaceholder">
-                        </label>
-                        <label class="settings-field">
-                            <span class="settings-label" data-i18n="settings.bark.action">${tl("settings.bark.action")}</span>
-                            <select id="notifyBarkAction">
-                                <option value="none" data-i18n="settings.bark.actionNone">${tl("settings.bark.actionNone")}</option>
-                                <option value="url" data-i18n="settings.bark.actionUrl">${tl("settings.bark.actionUrl")}</option>
-                                <option value="copy" data-i18n="settings.bark.actionCopy">${tl("settings.bark.actionCopy")}</option>
-                            </select>
-                        </label>
-                        <label class="settings-field">
-                            <span class="settings-label" data-i18n="settings.bark.urlTemplate">${tl("settings.bark.urlTemplate")}</span>
-                            <input type="text" id="notifyBarkUrlTemplate" placeholder="${tl("settings.bark.urlTemplatePlaceholder")}" data-i18n-placeholder="settings.bark.urlTemplatePlaceholder">
-                            <span class="settings-field-hint" data-i18n="settings.bark.urlTemplateHint">${tl("settings.bark.urlTemplateHint")}</span>
-                        </label>
-                        <div class="settings-field bark-base-url-status" id="settingsBarkBaseUrlStatus" hidden>
-                            <span class="settings-label" data-i18n="settings.bark.baseUrlStatusTitle">${tl("settings.bark.baseUrlStatusTitle")}</span>
-                            <span class="settings-field-hint" id="settingsBarkBaseUrlMessage"></span>
-                            <span class="settings-field-hint" id="settingsBarkBaseUrlSuggestion"></span>
-                            <div class="settings-bark-base-url-actions">
-                                <button type="button" class="settings-action secondary" id="settingsBarkBaseUrlCopyBtn" hidden data-i18n="settings.bark.baseUrlCopyLan">${tl("settings.bark.baseUrlCopyLan")}</button>
-                                <button type="button" class="settings-action secondary" id="settingsBarkBaseUrlRecheckBtn" data-i18n="settings.bark.baseUrlRecheck">${tl("settings.bark.baseUrlRecheck")}</button>
-                            </div>
-                        </div>
                         <details class="settings-bark-options" id="settingsBarkOptions">
                             <summary class="settings-bark-options-summary" data-i18n="settings.bark.optionsSummary">${tl("settings.bark.optionsSummary")}</summary>
                             <div class="settings-bark-options-body">
+                                <fieldset class="settings-bark-group">
+                                    <legend class="settings-bark-legend" data-i18n="settings.bark.sectionConnection">${tl("settings.bark.sectionConnection")}</legend>
+                                    <label class="settings-field">
+                                        <span class="settings-label" data-i18n="settings.bark.url">${tl("settings.bark.url")}</span>
+                                        <input type="text" id="notifyBarkUrl" placeholder="${tl("settings.bark.urlPlaceholder")}" data-i18n-placeholder="settings.bark.urlPlaceholder">
+                                    </label>
+                                    <label class="settings-field">
+                                        <span class="settings-label" data-i18n="settings.bark.icon">${tl("settings.bark.icon")}</span>
+                                        <input type="text" id="notifyBarkIcon" placeholder="${tl("settings.bark.iconPlaceholder")}" data-i18n-placeholder="settings.bark.iconPlaceholder">
+                                    </label>
+                                    <label class="settings-field">
+                                        <span class="settings-label" data-i18n="settings.bark.action">${tl("settings.bark.action")}</span>
+                                        <select id="notifyBarkAction">
+                                            <option value="none" data-i18n="settings.bark.actionNone">${tl("settings.bark.actionNone")}</option>
+                                            <option value="url" data-i18n="settings.bark.actionUrl">${tl("settings.bark.actionUrl")}</option>
+                                            <option value="copy" data-i18n="settings.bark.actionCopy">${tl("settings.bark.actionCopy")}</option>
+                                        </select>
+                                    </label>
+                                    <div class="settings-bark-link-fields" id="settingsBarkLinkFields" hidden>
+                                        <label class="settings-field">
+                                            <span class="settings-label" data-i18n="settings.bark.urlTemplate">${tl("settings.bark.urlTemplate")}</span>
+                                            <input type="text" id="notifyBarkUrlTemplate" placeholder="${tl("settings.bark.urlTemplatePlaceholder")}" data-i18n-placeholder="settings.bark.urlTemplatePlaceholder">
+                                            <span class="settings-field-hint" data-i18n="settings.bark.urlTemplateHint">${tl("settings.bark.urlTemplateHint")}</span>
+                                        </label>
+                                        <div class="settings-field bark-base-url-status" id="settingsBarkBaseUrlStatus" hidden>
+                                            <span class="settings-label" data-i18n="settings.bark.baseUrlStatusTitle">${tl("settings.bark.baseUrlStatusTitle")}</span>
+                                            <span class="settings-field-hint" id="settingsBarkBaseUrlMessage"></span>
+                                            <span class="settings-field-hint" id="settingsBarkBaseUrlSuggestion"></span>
+                                            <div class="settings-bark-base-url-actions">
+                                                <button type="button" class="settings-action secondary" id="settingsBarkBaseUrlCopyBtn" hidden data-i18n="settings.bark.baseUrlCopyLan">${tl("settings.bark.baseUrlCopyLan")}</button>
+                                                <button type="button" class="settings-action secondary" id="settingsBarkBaseUrlRecheckBtn" data-i18n="settings.bark.baseUrlRecheck">${tl("settings.bark.baseUrlRecheck")}</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </fieldset>
                                 <fieldset class="settings-bark-group">
                                     <legend class="settings-bark-legend" data-i18n="settings.bark.sectionAlert">${tl("settings.bark.sectionAlert")}</legend>
                                     <div class="settings-field">

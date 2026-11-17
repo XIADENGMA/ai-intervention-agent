@@ -370,20 +370,23 @@ def _unreleased_section_is_empty(text: str) -> bool:
     return re.search(r"^\s*[-*]\s+\S", section, re.MULTILINE) is None
 
 
-def _run(cmd: list[str]) -> None:
-    subprocess.run(cmd, cwd=_repo_root(), check=True)
+def _run(cmd: list[str], *, env: dict[str, str] | None = None) -> None:
+    subprocess.run(cmd, cwd=_repo_root(), check=True, env=env)
 
 
 def _maybe_run_ci_gate(*, include_vscode: bool) -> None:
-    cmd = ["uv", "run", "python", "scripts/ci_gate.py"]
+    # 本机若把 PyPI 镜像设成默认索引，不冻结的 ``uv run`` 会把整份 uv.lock 改写成镜像地址，
+    # 而版本同步刚改过这份文件。``--frozen`` 管不到 ci_gate.py 里再起的 ``uv`` 子进程，
+    # 环境变量可以。
+    cmd = ["uv", "run", "--frozen", "python", "scripts/ci_gate.py"]
     if include_vscode:
         cmd.append("--with-vscode")
-    _run(cmd)
+    _run(cmd, env={**os.environ, "UV_FROZEN": "1"})
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="一键同步项目版本号（Python + Node + VSCode 扩展）。建议使用：uv run python scripts/bump_version.py X.Y.Z",
+        description="一键同步项目版本号（Python + Node + VS Code 扩展）。建议使用：uv run --frozen python scripts/bump_version.py X.Y.Z",
     )
     parser.add_argument(
         "version",
@@ -411,7 +414,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument(
         "--ci-gate",
         action="store_true",
-        help="在版本同步完成后执行本地 CI Gate（uv/ruff/ty/pytest/minify + 可选 vscode）",
+        help="在版本同步完成后运行 scripts/ci_gate.py（本地模式：会修格式并重新生成压缩资源，不是只检查；uv 只读 uv.lock，不改写它）。可配合 --with-vscode",
     )
     parser.add_argument(
         "--with-vscode",

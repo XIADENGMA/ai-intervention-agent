@@ -34,8 +34,7 @@ PWA / favicon / iOS apple-touch-icon 对图标质量有不同的硬性要求：
 cairosvg：
 
 * ``rsvg-convert``（GNOME librsvg 提供）与 Firefox / WebKit / Chromium SVG
-  渲染器同源，输出与浏览器渲染视觉一致，比 ImageMagick 内置 SVG 解析器
-  质量高几个数量级。
+  渲染器同源，输出与浏览器渲染视觉一致。
 * PNG 编解码（RGBA / RGB）、实色性校验以及 ICO multi-size 容器写入都用
   ``zlib`` + ``struct`` 纯 Python 实现，避免 ``uv sync`` 把 Pillow 装进
   lockfile 又因为只在 scripts/ 用而成为僵尸依赖。
@@ -489,7 +488,7 @@ def main() -> int:
     parser.add_argument(
         "--check",
         action="store_true",
-        help="只检查，不写入；图标和源 SVG 不一致时以退出码 1 结束。",
+        help="只检查，不写入：图标文件缺失、尺寸不对，或要求实色的图标有半透明像素时，以退出码 1 结束。",
     )
     args = parser.parse_args()
     return generate_all(check_only=args.check)

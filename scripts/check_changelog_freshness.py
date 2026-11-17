@@ -5,7 +5,7 @@
 
 1. ``CHANGELOG.md`` 必须有 ``## [<最新 git tag>]`` 区段（区段标题不带 ``v`` 前缀）。
 2. ``HEAD`` 在最新 tag 之后有提交时，必须有 ``## [Unreleased]`` 区段，且
-   ``### Added``、``### Changed``、``### Fixed`` 至少一个子节有正文。
+   至少一个 ``###`` 子节（``### Added``、``### Changed``、``### Fixed`` 等）有正文。
 
 ``pre-commit`` 不调用本脚本。CI 通过 ``tests/test_changelog_freshness_invariant.py``
 在 ``HEAD`` 上运行它。发版前也要手动跑一遍（见 ``docs/release-checklist.md``）：
@@ -61,7 +61,7 @@ def find_section(text: str, header: str) -> str | None:
 
 
 def unreleased_is_empty(body: str) -> bool:
-    """Unreleased section 没有任何 ``### Added/Changed/Fixed`` 子节有正文。"""
+    """Unreleased section 里没有任何 ``###`` 子节有正文。"""
     if not body:
         return True
     sub_sections = re.findall(
@@ -79,7 +79,7 @@ def main() -> int:
     parser.add_argument(
         "--strict",
         action="store_true",
-        help="Exit non-zero on any drift (default: warn-only).",
+        help="有任何问题就以退出码 1 结束（默认只打印警告，退出码 0）。",
     )
     args = parser.parse_args()
 
@@ -88,15 +88,15 @@ def main() -> int:
 
     tag = latest_git_tag()
     if tag is None:
-        print("[changelog-freshness] OK — no git tag found; skipping")
+        print("[changelog-freshness] OK — 仓库里没有 git tag，跳过检查")
         return 0
 
     version = tag.lstrip("v")
 
     if find_section(text, version) is None:
         issues.append(
-            f"CHANGELOG.md 缺少 ``## [{version}]`` 段 — "
-            f"latest git tag={tag} 已发布但 CHANGELOG 没记。"
+            f"CHANGELOG.md 缺少 ``## [{version}]`` 段：最新的 git tag 是 {tag}，"
+            "CHANGELOG 里没有对应的段。"
         )
 
     new_commits = commits_since_tag(tag)
@@ -104,21 +104,22 @@ def main() -> int:
         unreleased = find_section(text, "Unreleased")
         if unreleased is None:
             issues.append(
-                f"HEAD 已有 {new_commits} 个 commit 在 {tag} 之后，"
+                f"{tag} 之后已有 {new_commits} 个提交，"
                 "但 CHANGELOG.md 没有 ``## [Unreleased]`` 段。"
             )
         elif unreleased_is_empty(unreleased):
             issues.append(
-                f"HEAD 已有 {new_commits} 个 commit 在 {tag} 之后，"
-                "但 CHANGELOG.md ``## [Unreleased]`` 段为空 "
-                "（无 Added/Changed/Fixed 内容）。"
+                f"{tag} 之后已有 {new_commits} 个提交，"
+                "但 CHANGELOG.md 的 ``## [Unreleased]`` 段是空的"
+                "（``###`` 子节下都没有正文）。"
             )
 
     if not issues:
-        print(
-            f"[changelog-freshness] OK — latest tag {tag} 在 CHANGELOG，"
-            f"Unreleased 段 ({new_commits} commits) 已记录"
-        )
+        if new_commits > 0:
+            tail = f"{tag} 之后的 {new_commits} 个提交已记在 Unreleased 段"
+        else:
+            tail = f"{tag} 之后没有新提交"
+        print(f"[changelog-freshness] OK — 最新 tag {tag} 在 CHANGELOG 里，{tail}")
         return 0
 
     print("[changelog-freshness] DRIFT DETECTED:")
@@ -127,7 +128,7 @@ def main() -> int:
 
     if args.strict:
         return 1
-    print("  → (warn-only mode; pass --strict to fail CI)")
+    print("  → 现在只打印警告。加 --strict，有问题时会以退出码 1 结束。")
     return 0
 
 

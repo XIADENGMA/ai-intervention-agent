@@ -73,4 +73,4 @@ def test_counter_decision_is_documented_bilingually() -> None:
 
     assert "max_tasks=10" in chinese
     assert "维护型 counter" in chinese
-    assert "benchmark" in chinese
+    assert "基准测试" in chinese

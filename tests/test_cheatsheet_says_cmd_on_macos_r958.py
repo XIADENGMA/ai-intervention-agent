@@ -1,4 +1,4 @@
-"""快捷键速查（``?``）在 macOS 上应显示 Cmd，与 ``meta+enter`` / ``meta+,`` 绑定一致。
+"""快捷键速查（``?``）在 macOS 上应显示 Cmd，与 ``meta+enter`` / ``meta+/`` / ``meta+,`` 绑定一致。
 
 速查曾一律写 Ctrl，而 macOS 上 ``handleGlobalKeydown`` 与 ``updateShortcutDisplay`` 用 Cmd。
 速查在 macOS 把 Ctrl 键帽显示为 Cmd；其他平台不变。测试用最小 DOM 跑 ``keyboard_shortcut_help.js``
@@ -104,18 +104,19 @@ class TestTheCheatsheetKeys(unittest.TestCase):
     def test_macos_shows_cmd_where_the_bindings_use_it(self) -> None:
         keys = _keys("MacIntel")
         self.assertNotIn("Ctrl", keys)
-        self.assertEqual(keys.count("Cmd"), 2)
+        self.assertEqual(keys.count("Cmd"), 3)
 
     def test_control_other_platforms_keep_ctrl(self) -> None:
         for platform in ("Win32", "Linux x86_64"):
             with self.subTest(platform=platform):
                 keys = _keys(platform)
-                self.assertEqual(keys.count("Ctrl"), 2)
+                self.assertEqual(keys.count("Ctrl"), 3)
                 self.assertNotIn("Cmd", keys)
 
     def test_the_bindings_use_meta_on_macos(self) -> None:
         source = SHORTCUTS_JS.read_text(encoding="utf-8")
         self.assertIn("'meta+enter' : 'ctrl+enter'", source)
+        self.assertIn("'meta+/' : 'ctrl+/'", source)
         self.assertIn("'meta+,' : 'ctrl+,'", source)
 
 

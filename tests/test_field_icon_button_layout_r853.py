@@ -871,7 +871,7 @@ class TestCascadeModel:
             "@layer base",
         ]
 
-    def test_the_cascade_that_bit_r853_is_reproduced_and_the_fix_is_seen(self) -> None:
+    def test_the_cascade_that_bit_is_reproduced_and_the_fix_is_seen(self) -> None:
         """A one-class component rule above the generic ``.btn``: the icon button became a pill."""
         row_parts = Parts(
             el("div.row < div.setting-item"),

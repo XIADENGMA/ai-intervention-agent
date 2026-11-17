@@ -53,7 +53,8 @@ SAYS = [
             'A `config.toml` that says `bind_interface = "0.0.0.0"` works the same way '
             "(the default only applies when the key is missing)",
             "Do not publish with a bare `-p 8080:8080`: Docker then opens the port on every address "
-            "of the host",
+            "of the host, and anyone who can reach the host can open the page that shows the Bark "
+            "device key",
             "The address the Web UI sees for a connection can be the gateway of the container network "
             "instead of the visitor's, and then `allowed_networks` and `blocked_ips` cannot tell "
             "visitors apart",
@@ -68,7 +69,8 @@ SAYS = [
             "是经过容器自己的网络地址到达 Web UI 的，不走回环地址，所以默认的 `127.0.0.1` 从容器外面什么也连不上",
             "并且只在宿主机的回环地址上发布端口",
             '`config.toml` 里写 `bind_interface = "0.0.0.0"` 效果一样（默认值只在没写这个键时才起作用）',
-            "不要用不带地址的 `-p 8080:8080` 发布：Docker 会在宿主机的所有地址上打开这个端口",
+            "不要用不带地址的 `-p 8080:8080` 发布：Docker 会在宿主机的所有地址上打开这个端口，"
+            "能连到宿主机的人都能打开显示 Bark device key 的页面",
             "Web UI 看到的连接来源地址可能是容器网络的网关，而不是访问者本人的地址，"
             "这时 `allowed_networks` 和 `blocked_ips` 分不出谁是谁",
             "用 SSH 隧道连到宿主机的回环端口，或者在宿主机上放一个把访问者地址传过来的反向代理"

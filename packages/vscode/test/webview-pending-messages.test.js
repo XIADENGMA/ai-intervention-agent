@@ -92,7 +92,7 @@ async function withProvider(body, whenVisibilityChanges) {
   }
 }
 
-suite('Webview pending messages (VSCode)', () => {
+suite('Webview pending messages (VS Code)', () => {
   test('a message queued for a page that was closed before it reported ready is not sent to the next page', async () => {
     await withProvider(async provider => {
       const first = makePage(true)

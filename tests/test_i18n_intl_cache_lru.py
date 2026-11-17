@@ -241,7 +241,7 @@ class TestIntlLruVSCode(_IntlLruMixin):
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
 class TestIntlLruByteParity(unittest.TestCase):
-    """两份对同输入序列必须作出一致的淘汰决策；否则 Web UI 与 VSCode webview
+    """两份对同输入序列必须作出一致的淘汰决策；否则 Web UI 与 VS Code webview
     会给出细微不同的数字渲染（比如热门 locale 一边被淘汰、一边还在）。"""
 
     def test_eviction_order_matches_across_halves(self) -> None:
@@ -261,7 +261,7 @@ class TestIntlLruByteParity(unittest.TestCase):
         self.assertEqual(
             json.loads(out_w),
             json.loads(out_v),
-            "Web UI 与 VSCode i18n.js 在 LRU 淘汰顺序上漂移",
+            "Web UI 与 VS Code i18n.js 在 LRU 淘汰顺序上漂移",
         )
 
 

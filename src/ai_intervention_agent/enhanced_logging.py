@@ -146,7 +146,7 @@ class LogDeduplicator:
 
 
 def sanitize_log_text(text: str) -> str:
-    """一条日志的正文该写成什么样：NUL、换行、回车写成转义序列，再脱敏。
+    """一条日志的正文该写成什么样：先脱敏，再把 NUL、换行、回车写成转义序列。
 
     换行和回车转义之后，一条消息伪造不出第二行日志；脱敏把密钥、密码和 URL 里的凭据换成
     ``***REDACTED***``。Loguru 的 patcher（``_sanitize_and_escape``）和标准库路径上的
@@ -505,12 +505,12 @@ def apply_runtime_log_level(level: str) -> dict[str, str]:
     """运行时把 root logger、所有 handler 和 werkzeug 的级别切到 ``level``。"""
     if not isinstance(level, str):
         raise ValueError(
-            f"log level 必须是字符串，收到 {type(level).__name__}; "
+            f"log level must be a string, got {type(level).__name__}; "
             f"valid={VALID_LOG_LEVELS}"
         )
     level_upper = level.strip().upper()
     if level_upper not in LOG_LEVEL_MAP:
-        raise ValueError(f"log level '{level}' 不是有效值; valid={VALID_LOG_LEVELS}")
+        raise ValueError(f"log level '{level}' is not valid; valid={VALID_LOG_LEVELS}")
     new_level_int = LOG_LEVEL_MAP[level_upper]
 
     old_level_int = logging.getLogger().getEffectiveLevel()
@@ -527,11 +527,11 @@ def apply_runtime_log_level(level: str) -> dict[str, str]:
     }
 
 
-# 最近 WARNING / ERROR 日志的环形缓冲。``aiia://server/info`` 资源和 ``/api/system/recent-logs``
+# 最近 WARNING 及以上日志的环形缓冲。``aiia://server/info`` 资源和 ``/api/system/recent-logs``
 # 用它给出「最近 N 条」摘要，排查时不用去翻日志文件。写入前先脱敏；不改变原有的日志输出路径。
 _LOG_RING_MAXLEN: int = 200
-"""ring buffer 容量。200 条 × 平均 200 字节 ≈ 40 KB，对常驻 daemon 可忽略。
-日志频率高的部署可调大容量；默认 200 条。"""
+"""ring buffer 容量，也是 ``/api/system/recent-logs`` 的 ``limit`` 上限。200 条 × 平均 200 字节
+≈ 40 KB，对常驻 daemon 可忽略。没有对应的配置项，要放更多条就改这个常量。"""
 
 _LOG_RING_MESSAGE_MAXLEN: int = 500
 """单条 ring entry 的 message 字段最大长度。超出截断为 ``message[:500] + '…'``。"""
@@ -570,7 +570,10 @@ def _record_to_ring(level_no: int, name: str, message: str) -> None:
 
 
 def get_recent_logs(limit: int | None = None) -> list[dict[str, Any]]:
-    """返回最近 N 条 WARNING/ERROR 日志，按时间正序（旧 → 新）。"""
+    """返回最近 N 条 WARNING 及以上的日志，按时间正序（旧 → 新）。
+
+    ``limit`` 为 ``None`` 或不大于 0 时，返回缓冲里的全部条目。
+    """
     if limit is None or limit <= 0:
         with _log_ring_lock:
             return list(_log_ring)

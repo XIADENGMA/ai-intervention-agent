@@ -1,8 +1,9 @@
 """对比 ``perf_e2e_bench.py`` 结果与基线 JSON，判定性能是否回归。
 
-退出码 0 表示在容忍度内；1 表示至少一条 benchmark 超出
-``max(baseline_median * pct, abs_floor_ms)``。``--update-baseline`` 用当前
-结果刷新基线文件。测量本身在 ``perf_e2e_bench.py``，本脚本不跑 benchmark。
+退出码 0 表示都在容忍度内；1 表示至少有一条 benchmark 变慢超出
+``max(baseline_median * pct, abs_floor_ms)``，或者基线里有、当前结果里没有。
+``--update-baseline`` 用当前结果刷新基线文件。测量本身在 ``perf_e2e_bench.py``，
+本脚本不跑 benchmark。
 """
 
 from __future__ import annotations

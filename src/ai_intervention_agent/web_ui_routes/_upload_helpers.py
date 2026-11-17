@@ -76,9 +76,10 @@ def extract_uploaded_images(
 
     限额行为：
         - 累计验证通过的图片数到达 ``MAX_IMAGES_PER_REQUEST`` 时，
-          后续 ``image_*`` 字段会被跳过并 WARNING 一次（按字段名）。
+          后续 ``image_*`` 字段会被跳过，每个请求只写一条 WARNING。
         - 累计原始字节数达到或即将超过 ``MAX_TOTAL_UPLOAD_BYTES`` 时跳过
-          当前/后续字段，确保返回的图片总字节数不会越过服务端预算。
+          当前/后续字段（同样每个请求只写一条 WARNING），确保返回的图片总字节数不会越过
+          服务端预算。
     """
     images: list[dict[str, Any]] = []
     total_bytes = 0

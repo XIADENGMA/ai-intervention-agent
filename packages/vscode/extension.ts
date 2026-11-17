@@ -237,9 +237,9 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
   };
 
   // The punctuation that goes with a label belongs to the language, like the label: a Chinese
-  // window keeps the full-width colon and brackets, every other language gets "Tasks: ..." and
-  // "(Connected)". It used to be full-width in all of them, so the English tooltip read
-  // "Tasks：Active 1" with a full-width colon and "AI Intervention Agent（Connected）".
+  // window keeps the full-width colon and brackets, every other language gets "Questions: ..."
+  // and "(Connected)". It used to be full-width in all of them, so the English tooltip read
+  // "Questions：Active 1" with a full-width colon and "AI Intervention Agent（Connected）".
   const tooltipPunctuation = (): {
     colon: string;
     open: string;
@@ -326,7 +326,7 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
           label:
             connected === true
               ? vscode.l10n.t(
-                  "AI Intervention Agent connected, {0} task(s) total",
+                  "AI Intervention Agent connected, {0} question(s) waiting",
                   String(total),
                 )
               : connected === false
@@ -689,7 +689,7 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
           // The file that changed may be the one that sets the language, so the message waits for the
           // language sync this event starts and is said in the language the host has after it. The hint the
           // server sends along is English whatever the language and is written for the browser page
-          // ("reload the page"), so it is not shown.
+          // ("Refresh the page to see the latest content."), so it is not shown.
           void syncHostLanguage().then(() => {
             try {
               vscode.window.setStatusBarMessage(

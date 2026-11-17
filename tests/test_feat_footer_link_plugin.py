@@ -182,7 +182,7 @@ class TestWebviewCssFooterMigration(unittest.TestCase):
         self.assertIn(
             "var(--vscode-descriptionForeground",
             block,
-            "静止态应用 var(--vscode-descriptionForeground, ...) 作为文字色（自动跟随 VSCode 主题）",
+            "静止态应用 var(--vscode-descriptionForeground, ...) 作为文字色（自动跟随 VS Code 主题）",
         )
         self.assertRegex(
             block,
@@ -237,7 +237,7 @@ class TestWebviewCssFooterMigration(unittest.TestCase):
 
 
 class TestLocalesUpdated(unittest.TestCase):
-    """三个 plugin locale + i18n-keys.d.ts 必须同步迁移到新 key。"""
+    """扩展的三个 locale 文件和 i18n-keys.d.ts 必须同步迁移到新 key。"""
 
     def _load_footer(self, p: Path) -> dict[str, object]:
         with p.open(encoding="utf-8") as f:
@@ -262,8 +262,8 @@ class TestLocalesUpdated(unittest.TestCase):
 
     def test_en_locale_migration(self) -> None:
         f = self._load_footer(PLUGIN_EN)
-        self._assert_keys_present(f, "plugin en.json")
-        self._assert_legacy_removed(f, "plugin en.json")
+        self._assert_keys_present(f, "extension en.json")
+        self._assert_legacy_removed(f, "extension en.json")
         self.assertIn(
             "{{version}}",
             str(f["versionLink"]),
@@ -272,13 +272,13 @@ class TestLocalesUpdated(unittest.TestCase):
 
     def test_zh_locale_migration(self) -> None:
         f = self._load_footer(PLUGIN_ZH)
-        self._assert_keys_present(f, "plugin zh-CN.json")
-        self._assert_legacy_removed(f, "plugin zh-CN.json")
+        self._assert_keys_present(f, "extension zh-CN.json")
+        self._assert_legacy_removed(f, "extension zh-CN.json")
 
     def test_pseudo_locale_migration(self) -> None:
         f = self._load_footer(PLUGIN_PSEUDO)
-        self._assert_keys_present(f, "plugin pseudo.json")
-        self._assert_legacy_removed(f, "plugin pseudo.json")
+        self._assert_keys_present(f, "extension pseudo.json")
+        self._assert_legacy_removed(f, "extension pseudo.json")
 
     def test_zh_link_title_actually_chinese(self) -> None:
         """zh versionLinkTitle 应包含中文字符。"""
@@ -319,7 +319,7 @@ class TestI18nKeysDtsSynced(unittest.TestCase):
 
 
 class TestWebVsPluginFooterParity(unittest.TestCase):
-    """web UI 与 plugin 两端 footer 链接的结构 / 文案模板应一致。"""
+    """Web UI 与扩展两端的 footer 链接，结构和文案模板应一致。"""
 
     def test_both_ends_use_AI_Intervention_Agent_label(self) -> None:
         plugin_label = json.loads(_read(PLUGIN_EN))["settings"]["footer"]["versionLink"]
@@ -328,7 +328,7 @@ class TestWebVsPluginFooterParity(unittest.TestCase):
         self.assertEqual(
             plugin_label,
             "AI Intervention Agent {{version}}",
-            "plugin en footer 必须用 'AI Intervention Agent {{version}}' 模板",
+            "扩展 en footer 必须用 'AI Intervention Agent {{version}}' 模板",
         )
         self.assertIn(
             "AI Intervention Agent {{ version }}",
@@ -337,7 +337,7 @@ class TestWebVsPluginFooterParity(unittest.TestCase):
         )
 
     def test_both_ends_link_to_github(self) -> None:
-        # web UI 用 ``{{ github_url }}``，plugin 用 ``${githubUrl}``，
+        # Web UI 用 ``{{ github_url }}``，扩展用 ``${githubUrl}``，
         # 两个都指向同一 EXT_GITHUB_URL 常量。
         self.assertIn("EXT_GITHUB_URL", _read(WEBVIEW_TS))
         # web UI 模板的 anchor 持有 href="{{ github_url }}"
@@ -346,7 +346,7 @@ class TestWebVsPluginFooterParity(unittest.TestCase):
 
     def test_web_ui_legacy_github_title_locale_removed(self) -> None:
         """web UI 端 ``page.githubTitle`` 已被 ``page.versionLinkTitle`` 取代
-        （feat-footer-link-web），与 plugin 端 ``settings.footer.versionLinkTitle``
+        （feat-footer-link-web），与扩展端 ``settings.footer.versionLinkTitle``
         命名对齐。"""
         en = json.loads(_read(WEB_UI_EN))
         self.assertIn("versionLinkTitle", en["page"])

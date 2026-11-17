@@ -166,9 +166,7 @@ class MdnsMixin:
                 f"mDNS 发布失败：主机名冲突（{hostname}）。请修改配置中的 mdns.hostname 后重试"
             )
             print(f"mDNS 发布失败：主机名 {hostname} 可能已被局域网中其他设备占用。")
-            print(
-                "请修改配置中的 mdns.hostname（例如 ai-你的机器名.local），然后重启服务。"
-            )
+            print("请修改配置中的 mdns.hostname（例如 ai-mymac.local），然后重启服务。")
             if config_path:
                 print(f"   配置文件: {config_path}")
             try:

@@ -156,7 +156,7 @@ def queue(tmp_path: Path) -> Iterator[TaskQueue]:
         q.stop_cleanup()
 
 
-class TestStaleSnapshotNeverWinsR834:
+class TestStaleSnapshotNeverWins:
     @pytest.mark.parametrize("stall_point", STALL_POINTS)
     def test_slow_first_writer_does_not_overwrite_the_newer_snapshot(
         self, queue: TaskQueue, tmp_path: Path, stall_point: str
@@ -209,7 +209,7 @@ class TestStaleSnapshotNeverWinsR834:
         assert _ids_on_disk(path) == {f"t{i}" for i in range(5)}
 
 
-class TestConcurrentChurnEndsConsistentR834:
+class TestConcurrentChurnEndsConsistent:
     def test_file_matches_memory_after_concurrent_adds_and_completions(
         self, tmp_path: Path
     ) -> None:
@@ -261,7 +261,7 @@ class TestConcurrentChurnEndsConsistentR834:
             queue.stop_cleanup()
 
 
-class TestPersistStructureR834:
+class TestPersistStructure:
     def test_snapshot_and_write_sit_inside_the_persist_lock(self) -> None:
         """Locks the shape: one ``with self._persist_lock`` holding snapshot and replace."""
         source = textwrap.dedent(inspect.getsource(TaskQueue._persist))

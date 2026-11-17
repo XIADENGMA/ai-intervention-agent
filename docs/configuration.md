@@ -18,7 +18,7 @@ Config path detection (first match wins):
 | 3   | `AI_INTERVENTION_AGENT_USER_MODE=1` env     | Forced **user** | Inside the repo but want it to behave like a real install (e.g. systemd service)                                                                                |
 | 4   | `UVX_PROJECT` env (legacy)                  | Forced **user** | Set by some uvx runners; back-compat                                                                                                                            |
 | 5   | Auto-detected isolated runtime              | **user**        | `sys.executable` is in `~/.local/share/uv/tools/…` / `~/.local/share/pipx/venvs/…` / `~/.cache/uv/builds-…` / module is under `site-packages` / `dist-packages` |
-| 6   | Repo-checkout heuristic                     | **dev**         | `pyproject.toml` + `server.py` next to `config_manager.py` AND your shell `cwd` is inside that tree                                                             |
+| 6   | Repo-checkout heuristic                     | **dev**         | `server.py` next to `config_manager.py`, `pyproject.toml` two directories above it (the repo root), AND your shell `cwd` is inside the repo                     |
 | 7   | Default                                     | **user** (safe) | Anything else. Never write `config.toml` into a stranger's `cwd`                                                                                               |
 
 #### Override (all modes)
@@ -44,8 +44,8 @@ that names the variable and the reason, and uses the standard places from the ta
 It creates nothing at the path you gave. A path that is only missing is used as
 written, and the file is created there.
 
-Custom `UV_TOOL_DIR`, `UV_CACHE_DIR`, `PIPX_HOME`, and `PIPX_LOCAL_VENVS` also mark
-an installed runtime.
+Custom `UV_TOOL_DIR`, `UV_CACHE_DIR`, `UV_PYTHON_INSTALL_DIR`, `PIPX_HOME`, and
+`PIPX_LOCAL_VENVS` also mark an installed runtime.
 
 #### uvx / `uv tool install` / pipx mode (recommended for end users)
 
@@ -65,7 +65,7 @@ Priority order inside dev mode:
 4. User config directory (same priority order)
 5. If none exist, it will create `config.toml` in the user config directory.
 
-> Web UI **Settings → Config** shows the path in use. To pin a file, set
+> In the Web UI, **Settings → General** shows the path in use (**Config file**). To pin a file, set
 > `AI_INTERVENTION_AGENT_CONFIG_FILE` (for example
 > `~/.config/ai-intervention-agent/config.toml` on Linux).
 > If both TOML and JSON siblings exist, TOML wins and siblings are logged as ignored.
@@ -78,27 +78,27 @@ are read once, when a process starts.
 
 | Setting                                                                                                                      | When it applies                                                                                                                                                                       |
 | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `notification.*`                                                                                                             | Web UI: within about 2 s. MCP server: before every feedback request                                                                                                                  |
+| `notification.*` (except `notification.debug`)                                                                               | Web UI: within about 2 s. MCP server: before every feedback request                                                                                                                  |
 | `feedback.*`                                                                                                                 | MCP server: for every feedback request. Web UI: open tasks that follow the default countdown pick up `frontend_countdown` within about 2 s, once a page has loaded                   |
-| `web_ui.language`                                                                                                            | Within about 2 s                                                                                                                                                                      |
+| `web_ui.language`                                                                                                            | Within about 2 s. A Web UI page that is already open shows a toast and keeps its language until you refresh it. The VS Code panel switches by itself                                |
 | `web_ui.http_request_timeout`, `http_max_retries`                                                                            | MCP server: its HTTP client is rebuilt, so the next request uses the new values                                                                                                      |
 | `network_security.allowed_networks`, `blocked_ips`, `access_control_enabled`, `trusted_proxy_hops`, `api_token`             | The running Web UI applies the new rules within about 2 s                                                                                                                             |
-| `web_ui.port`, `network_security.bind_interface`, `network_security.trusted_hosts`, `mdns.*`, `web_ui.log_level`                | Read once when the process starts: restart the MCP server                                                                                                                             |
+| `web_ui.port`, `network_security.bind_interface`, `network_security.trusted_hosts`, `mdns.*`, `web_ui.log_level`, `notification.debug` | Read once when the process starts: restart the MCP server                                                                                                                             |
 
-Restart the MCP server for port/bind/mDNS/log-level changes. Orphan Web UIs keep
+Restart the MCP server for port/bind/mDNS/log-level/`notification.debug` changes. Orphan Web UIs keep
 old settings; see [Troubleshooting #1](troubleshooting.md#1-web-ui-does-not-start-port-already-in-use).
 
 The agent writes the file when you change a setting in the Web UI or API. When the agent exits, it writes only a change that had not been saved yet, and leaves the file alone when nothing changed. Saves keep your comments and section order when the layout is safe. Dotted keys and inline tables are preserved when possible. If keeping the layout would change meaning (for example an inline table followed by another section's dotted keys), the agent rewrites the whole file without comments and logs `WARNING`. If that rewrite still cannot round-trip, nothing is written. Web UI saves debounce about 3 seconds; a concurrent hand edit wins and the pending UI change is dropped with `WARNING`. `network_security` changes (API token, access rules) save immediately on top of the file as it is then.
 
 ### Environment-variable overrides
 
-At startup these env vars override `config.toml` (via `get_web_ui_config()`, 10 s TTL):
+These env vars override the matching `config.toml` values for as long as the process runs. `get_web_ui_config()` applies them and caches the result for 10 s:
 
 | Env var                                 | Overrides         | Type / range            | Notes                                                                                       |
 | --------------------------------------- | ----------------- | ----------------------- | ------------------------------------------------------------------------------------------- |
 | `AI_INTERVENTION_AGENT_WEB_UI_HOST`     | `network_security.bind_interface` | string  | The address the Web UI listens on. Typical values: `127.0.0.1` (loopback) or `0.0.0.0` (LAN / SSH-remote access) |
 | `AI_INTERVENTION_AGENT_WEB_UI_PORT`     | `web_ui.port`     | int, `[1, 65535]`       | Out-of-range / non-numeric values are warned and ignored (server keeps using `config.toml`) |
-| `AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE` | `web_ui.language` | `auto` / `en` / `zh-CN` / `zh-TW` | Forces the Web UI language regardless of OS locale or saved preference                      |
+| `AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE` | `web_ui.language` | `auto` / `en` / `zh-CN` / `zh-TW` | The language of the push titles that the MCP server sends. The Web UI page does not read it: the page follows `web_ui.language` in `config.toml` |
 
 Web server mode is not env-controlled. For a long-running or remote setup, start
 `ai_intervention_agent.web_ui_wsgi:create_app` with a WSGI server (see
@@ -149,29 +149,33 @@ inside the container and publish the port on the host's loopback address only
 docker run -e AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0 -p 127.0.0.1:8080:8080 <your-image>
 ```
 
-A `config.toml` that says `bind_interface = "0.0.0.0"` works the same way (the default only applies when the key is missing). Do not publish with a bare `-p 8080:8080`: Docker then opens the port on every address of the host. The address the Web UI sees for a connection can be the gateway of the container network instead of the visitor's, and then `allowed_networks` and `blocked_ips` cannot tell visitors apart. Use an SSH tunnel to the host's loopback port, or a reverse proxy on the host that passes the visitor's address on ([deployment.md](deployment.md)).
+A `config.toml` that says `bind_interface = "0.0.0.0"` works the same way (the default only applies when the key is missing). Do not publish with a bare `-p 8080:8080`: Docker then opens the port on every address of the host, and anyone who can reach the host can open the page that shows the Bark device key. Access control does not close the gap. The address the Web UI sees for a connection can be the gateway of the container network instead of the visitor's, and then `allowed_networks` and `blocked_ips` cannot tell visitors apart. Use an SSH tunnel to the host's loopback port, or a reverse proxy on the host that passes the visitor's address on ([deployment.md](deployment.md)).
 
 #### Verifying the effective config
 
-Two complementary observability surfaces tell the same story:
+Two commands show what the config is:
 
 ```bash
-# Local CLI: dump merged config + active env overrides as JSON
+# Local CLI: dump the merged config and the active env overrides as JSON
 ai-intervention-agent --print-config | jq
 
-# Running process: same fields exposed by the health endpoint
+# Running process: the health endpoint names the config file and the env overrides that are set
 curl -s http://127.0.0.1:8080/api/system/health | jq '{config_file_path, web_ui_env_overrides}'
 ```
 
-Both routes deliberately omit the `network_security` section (sensitive)
-and report **post-merge** values, i.e. what the process actually
-bound to, not the raw `config.toml` contents. If the two views disagree,
-the CLI answers "next-restart behaviour" and the health endpoint answers
-"current process behaviour". In steady state they match.
+`--print-config` leaves out the `network_security` section (it is sensitive)
+and shows the **merged** values: `config.toml` plus the env overrides. These
+are the values that the next start of the MCP server uses. In that output,
+`web_ui.host` is the address that the next start listens on (`network_security.bind_interface`,
+or the env var when it is set), not the `host` key of the file. The health endpoint
+does not show merged values. It shows where the config file is
+(`config_file_path`) and which of the three `AI_INTERVENTION_AGENT_WEB_UI_*`
+env vars are set, with their text as written (`web_ui_env_overrides`). An env
+var that is set but was refused (a port that is not a number, for example)
+still appears there. The `WARNING` in the log says that it was ignored.
 
-For **Prometheus / Grafana / Datadog OpenMetrics** ingestion, the same
-data is also exposed in Prometheus 0.0.4 exposition format at
-`/api/system/metrics`:
+For **Prometheus / Grafana / Datadog OpenMetrics**, scrape `/api/system/metrics`.
+It returns the metrics in Prometheus 0.0.4 exposition format:
 
 ```yaml
 # prometheus.yml
@@ -191,8 +195,8 @@ Metrics use the `aiia_*` prefix. Probe failures drop lines but keep HTTP 200.
   server and in the Web UI process (each reads it once when it starts). VS Code
   extension users tune `ai-intervention-agent.logLevel` in VS Code settings
   instead.
-- `AI_INTERVENTION_AGENT_OPEN_WITH`: picks the IDE used by the "Open config
-  in IDE" action. See [`docs/troubleshooting.md`](troubleshooting.md).
+- `AI_INTERVENTION_AGENT_OPEN_WITH`: picks the editor used by the **Open the
+  config file in an editor** button. See [`docs/troubleshooting.md`](troubleshooting.md).
 - Discovery env vars (`AI_INTERVENTION_AGENT_CONFIG_FILE`, `*_DEV_MODE`,
   `*_USER_MODE`, `UVX_PROJECT`). See the [lookup table](#config-file-location--lookup-order) above.
 
@@ -212,7 +216,7 @@ Metrics use the `aiia_*` prefix. Probe failures drop lines but keep HTTP 200.
 - `AI_AGENT_ENABLE_SWAGGER`: opt-in switch for the interactive API docs. `1`, `true`, `yes` and `on`
   (case-insensitive, surrounding spaces ignored) turn it on; anything else, or unset, leaves it off.
   On, the Web UI serves the Swagger UI at `/apidocs/` and the OpenAPI document at `/apispec_1.json`.
-  Off (the default), it does not import `flasgger` (about 75 ms less start-up) and `/apidocs/`
+  Off (the default), it does not import `flasgger` (about 75 ms less startup) and `/apidocs/`
   answers with a short page that says how to switch it on and links to the [API docs](api/index.md).
   Read **once, when the Web UI process starts**. That process inherits the environment of the MCP
   server that starts it, so set the variable in the `env` of the MCP server entry and restart.
@@ -286,18 +290,18 @@ Controls web/sound/system/Bark notifications.
 | Key                       | Type    | Default                           | Notes                                                                                                            |
 | ------------------------- | ------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `enabled`                 | boolean | `true`                            | Global switch                                                                                                    |
-| `debug`                   | boolean | `false`                           | Notification-module-only log verbosity toggle (does not affect other logs)                                       |
+| `debug`                   | boolean | `false`                           | Notification-module-only log verbosity toggle (does not affect other logs). Read once when the notification manager starts: restart the MCP server to apply a change. While it is on, a failed Bark push also writes the error detail into the event metadata, and that part needs no restart |
 | `web_enabled`             | boolean | `true`                            | Browser notifications                                                                                            |
 | `auto_request_permission` | boolean | `true`                            | Auto request permission on page load                                                                             |
 | `web_icon`                | string  | `"default"`                       | `"default"` or a custom icon URL                                                                                 |
 | `web_timeout`             | number  | `5000`                            | Milliseconds, range `[1, 600000]`                                                                                |
 | `system_enabled`          | boolean | `false`                           | Desktop notifications via `plyer` (macOS also needs `pyobjus`); sent only while on, warns at startup if unusable |
-| `macos_native_enabled`    | boolean | `true`                            | macOS native notifications (primarily used by the VS Code/Cursor extension)                                      |
+| `macos_native_enabled`    | boolean | `true`                            | macOS notification banner (shown by the VS Code or Cursor extension; the server only stores it)                                      |
 | `sound_enabled`           | boolean | `true`                            | Sound notifications                                                                                              |
 | `sound_mute`              | boolean | `false`                           | Mute sound                                                                                                       |
 | `sound_file`              | string  | `"default"`                       | Sound file key/name used by the frontend (e.g. `"default"`, `"deng"`)                                            |
 | `sound_volume`            | number  | `80`                              | Range `[0, 100]`                                                                                                 |
-| `mobile_optimized`        | boolean | `true`                            | Mobile UI tweaks                                                                                                 |
+| `mobile_optimized`        | boolean | `true`                            | Kept for old configs. It does nothing, and no settings page shows it                                             |
 | `mobile_vibrate`          | boolean | `true`                            | Vibration on mobile (requires user gesture in browsers)                                                          |
 | `bark_enabled`            | boolean | `false`                           | Enable Bark push                                                                                                 |
 | `bark_url`                | string  | `""`                              | Must start with `http://` or `https://`                                                                          |
@@ -316,7 +320,7 @@ An empty `bark_url` means Bark is not set up: nothing is sent. The Web UI settin
 #### Bark push options
 
 Defaults are omitted from the Bark request. Invalid values in `config.toml` fall
-back per field; the REST API returns `400`. The Web UI has a fold named “Push options”
+back per field; the REST API returns `400`. The Web UI has a fold named “More options”
 above the test button. The settings panel of the VS Code extension has the same fold
 (volume only for `critical`; test skips `bark_retract`).
 
@@ -382,35 +386,39 @@ Wrong types usually affect one key: that key falls back with `WARNING`; the othe
 
 Used for `ai.local` access and LAN service discovery (DNS-SD / `_http._tcp.local`).
 
-| Key            | Type             | Default                 | Notes                                                                |
-| -------------- | ---------------- | ----------------------- | -------------------------------------------------------------------- |
-| `enabled`      | boolean / string | `"auto"`                | `true` forces enable; `false` forces disable; `"auto"` = auto-detect |
-| `hostname`     | string           | `ai.local`              | mDNS hostname (browser can access `http://ai.local:8080`)            |
-| `service_name` | string           | `AI Intervention Agent` | DNS-SD instance name (shows up in service browsers)                  |
+| Key            | Type             | Default                 | Notes                                                                                                                                                    |
+| -------------- | ---------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`      | boolean / string | `"auto"`                | `true` forces enable (on a loopback `bind_interface` nothing is published, and the agent logs a warning); `false` forces disable; `"auto"` = auto-detect |
+| `hostname`     | string           | `ai.local`              | mDNS hostname (once mDNS publishes, a browser on the LAN can open `http://ai.local:8080`)                                                                |
+| `service_name` | string           | `AI Intervention Agent` | DNS-SD instance name (shows up in service browsers)                                                                                                      |
 
 With `"auto"`, mDNS turns on when `bind_interface` is not loopback (`127.0.0.1`,
 `localhost`, `::1`). The default is `127.0.0.1`, so nothing is published until you
 change it. The agent picks a physical-looking IPv4 and skips common container and
 tunnel interfaces (`docker0`, `br-*`, `*tun*`, `tailscale*`, and similar). To publish
 one fixed IP, set `network_security.bind_interface` to that IP, not to `0.0.0.0`.
-A hostname conflict logs an error at start-up, but the Web UI still starts (use the
+A hostname conflict logs an error at startup, but the Web UI still starts (use the
 IP or `localhost`). mDNS only helps clients find the service. It does not bypass
 `allowed_networks` or `access_control_enabled`.
 
+`enabled = true` does not publish on a loopback bind either: the agent logs a warning and skips it. In that
+case the click-link fallback of `web_ui.external_base_url` still uses the mDNS name, so set a LAN
+`bind_interface` as well.
+
 ### `feedback`
 
-Controls timeouts, auto re-submit prompts, the `/` skill picker of the feedback box and the local images a prompt may show.
+Controls how long to wait, the auto-reply and its wording, the `/` skill picker of the reply box, and the local images a question may show.
 
 | Key                     | Type     | Default                                    | Notes                                                                                                                                                                                  |
 | ----------------------- | -------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `backend_max_wait`      | number   | `600`                                      | Backend maximum wait (seconds), range `[10, 7200]`; it caps the first wait only, see the timeout rule below                                                                            |
-| `frontend_countdown`    | number   | `240`                                      | Frontend auto-submit countdown (seconds), range `[10, 3600]`; `0` (or any non-positive integer) disables                                                                               |
+| `frontend_countdown`    | number   | `240`                                      | Auto-reply countdown (seconds), range `[10, 3600]`; `0` (or any non-positive integer) turns it off                                                                                      |
 | `resubmit_prompt`       | string   | `"请立即调用 interactive_feedback 工具"`   | Returned on error/timeout to encourage re-calling the tool                                                                                                                             |
 | `resubmit_followups`    | string[] | `[]`                                       | What the AI reads in the 2nd, 3rd, … round in a row that nobody answered; `resubmit_prompt` is the 1st (see below). `[]` = every round says `resubmit_prompt`                          |
 | `resubmit_mode`         | string   | `"escalate"`                               | `"escalate"` = use the follow-ups in order, then keep the last one; `"rotate"` = `resubmit_prompt` and the follow-ups take turns                                                       |
-| `prompt_suffix`         | string   | `"\n请积极调用 interactive_feedback 工具"` | Appended to the user feedback text. Leading `\n` is a TOML-escaped newline; copy-paste verbatim into `config.toml` (the TOML parser unescapes it back to a real newline at load time). |
-| `prompt_suffix_presets` | table[]  | `[]`                                       | A different suffix for the tasks whose `loop_phase` / `header_label` fit (a list of tables, see below)                                                             |
-| `skill_dirs`            | string[] | `["auto"]`                                 | Directories scanned by the feedback box's `/` picker (see below); `"auto"` = well-known locations, `[]` turns the picker off                                                           |
+| `prompt_suffix`         | string   | `"\n请积极调用 interactive_feedback 工具"` | Text added to the end of every reply. Leading `\n` is a TOML-escaped newline; copy-paste verbatim into `config.toml` (the TOML parser unescapes it back to a real newline at load time). |
+| `prompt_suffix_presets` | table[]  | `[]`                                       | Replaces the text added to every reply for the tasks whose `loop_phase` / `header_label` fit (a list of tables, see below)                                                             |
+| `skill_dirs`            | string[] | `["auto"]`                                 | Directories scanned by the reply box's `/` picker (see below); `"auto"` = well-known locations, `[]` turns the picker off                                                           |
 | `local_image_dirs`      | string[] | `["auto"]`                                 | Folders a prompt's local images may be read from (see below); `"auto"` = the MCP client's workspace folders + the system temp dir, `[]` turns the feature off                          |
 
 **Timeout rule**:
@@ -426,7 +434,7 @@ Otherwise:
 With the countdown off, a `backend_max_wait` below 260 acts as 260 (the key still accepts `[10, 7200]`). With the countdown on, `backend_max_wait` only caps the first wait, and the probes below then keep the backend waiting until the countdown ends. The 260 s floor is deliberate: a too-small timeout would end a task before the user can answer (see [troubleshooting.md](troubleshooting.md)).
 
 `backend_wait` is only the first wait. When it ends, the server asks the task how
-much of the front-end countdown is left. If some is left, the server waits that
+much of the frontend countdown is left. If some is left, the server waits that
 long plus 40 s, and asks again after that. It asks up to 50 times.
 `backend_max_wait` is a hard cap only when the countdown is off or already
 exhausted. While you type in the answer box (a key within the last 10 seconds),
@@ -446,7 +454,7 @@ Unanswered rounds advance through `resubmit_prompt` then `resubmit_followups`
 count per MCP process. `prompt_suffix_presets` matches `loop_phase` / `header_label`
 (case-insensitive, 32 / 16 char caps) and overrides `prompt_suffix` when a row
 fits. At most 20 strings or presets, 100000 chars each.
-- **Editing in the page.** Web UI Feedback has a fold named “Follow-up sentences” and a fold named “Suffix by kind of task”. The settings panel of the VS Code extension has the same two folds. `POST /api/update-feedback-config` rejects unreadable values with `400 invalid_value`. Use inline tables or `[[feedback.prompt_suffix_presets]]`, not both (remove `prompt_suffix_presets = []` before adding rows).
+- **Editing in the page.** The Replies section of the Web UI settings has a fold named “Wording from the 2nd auto-reply” and a fold named “Different text for some questions”. The settings panel of the VS Code extension has the same two folds. `POST /api/update-feedback-config` rejects unreadable values with `400 invalid_value`. Use inline tables or `[[feedback.prompt_suffix_presets]]`, not both (remove `prompt_suffix_presets = []` before adding rows).
 
 ```toml
 [feedback]
@@ -462,7 +470,7 @@ prompt_suffix_presets = [
 ]
 ```
 
-**Slash picker** (`skill_dirs`): `/` in the feedback box lists skills and
+**Slash picker** (`skill_dirs`): `/` in the reply box lists skills and
 commands on the Web UI host. `"auto"` scans the usual `.cursor`, `.agents`,
 `.claude`, and `.codex` folders under the project and under home. Other paths are directories; folders
 named `commands` or `prompts` expose `*.md` commands. Cached 30 s, max 1000.

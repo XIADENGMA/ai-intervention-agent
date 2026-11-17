@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import inspect
 import unittest
-from typing import Any
 from unittest.mock import patch
 
 from ai_intervention_agent.web_ui import WebFeedbackUI
@@ -301,7 +300,7 @@ class TestBlockedIpsMalformedEntry(unittest.TestCase):
 
 
 class TestNetworkSecurityConfigFallback(unittest.TestCase):
-    """``self.network_security_config`` 不是 dict 时的兜底（line 185-186）。
+    """``self.network_security_config`` 不是 dict 时的兜底。
 
     历史上有人 patch 测试用替换成 ``MagicMock``，``.get()`` 路径就会报
     ``AttributeError``。代码里加了 ``isinstance(..., dict)`` guard 防御
@@ -324,7 +323,7 @@ class TestNetworkSecurityConfigFallback(unittest.TestCase):
         self.assertTrue(result, "兜底空 dict 仍要让 127.0.0.1 走默认白名单")
 
     def test_invalid_client_ip_returns_false(self) -> None:
-        """``client_ip`` 本身解析失败时直接 fail-close 拒绝（line 226-228）。"""
+        """``client_ip`` 本身解析失败时直接 fail-close 拒绝。"""
         ui = WebFeedbackUI(
             prompt="test",
             predefined_options=[],
@@ -385,7 +384,7 @@ class TestNetworkSecurityConfigFallback(unittest.TestCase):
 
 
 class TestNetworkSecurityConfigLoadFailure(unittest.TestCase):
-    """``_load_network_security_config`` 异常路径（line 165-167）。"""
+    """``_load_network_security_config`` 异常路径。"""
 
     def test_get_config_raises_falls_back_to_defaults(self) -> None:
         """``get_config()`` / ``get_section()`` 抛异常时必须落到默认安全配置
@@ -442,13 +441,6 @@ class TestNetworkSecurityLazyTestingGuard(unittest.TestCase):
             source,
         )
         self.assertIn("_MISSING_APP_CONFIG", source)
-
-
-def _build_app_context_helper(ui: WebFeedbackUI) -> Any:
-    """生成一个真实 Flask 请求上下文 helper，便于走 ``has_request_context``
-    is True 的分支（line 149-150 通过 ``test_csp_*`` 已经覆盖；这里仅
-    占位以便未来扩展不漏 import 时被保留）。"""
-    return ui.app.test_request_context()
 
 
 if __name__ == "__main__":

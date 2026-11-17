@@ -187,7 +187,7 @@
     title.className = "ios-a2hs-banner__title";
     title.textContent = _resolveLabel(
       "page.iosA2hs.title",
-      "Install as iOS app",
+      "Add to your Home Screen",
     );
 
     const desc = document.createElement("div");

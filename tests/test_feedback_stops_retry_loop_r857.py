@@ -28,7 +28,8 @@ from tests.test_notification_off_event_loop_r776 import _Client, _Harness, _unti
 
 PORT_IN_USE = (
     "端口 127.0.0.1:8080 已被占用（health-check 未识别为本服务）。"
-    "常见解决方案：(1) 临时换端口；(2) 永久换端口；详见 docs/troubleshooting.md#1。"
+    "常见解决方案：(1) 临时换端口；(2) 永久换端口；"
+    "详见 docs/troubleshooting.md（Web UI does not start 一节）。"
 )
 
 
@@ -199,7 +200,7 @@ FAILURES = [
     ),
     pytest.param(
         lambda e: e.crashes(ServiceUnavailableError(PORT_IN_USE, code="port_in_use")),
-        ("已被占用", "docs/troubleshooting.md#1"),
+        ("已被占用", "docs/troubleshooting.md（Web UI does not start 一节）"),
         id="port-in-use",
     ),
     pytest.param(

@@ -12,7 +12,7 @@ graph LR
     subgraph Clients["客户端 (任何 MCP 主机)"]
         A1[LLM Agent<br/>Cursor / Cline / Augment]
         A2[Web 浏览器<br/>多任务面板]
-        A3[VS Code 插件<br/>侧边栏 webview]
+        A3[VS Code 扩展<br/>侧边栏 webview]
         A4[CLI<br/>--print-config / --version]
     end
 
@@ -20,13 +20,13 @@ graph LR
         B1[MCP server<br/>stdio + interactive_feedback]
         B2[Flask web server<br/>/api/* + SSE bus]
         B3[Task queue<br/>读写锁 + 持久化]
-        B4[Notification manager<br/>浏览器 / 系统 / Bark]
+        B4[Notification manager<br/>系统 / Bark]
         B5[Config manager<br/>TOML + 环境变量覆盖]
     end
 
     subgraph External["外部"]
-        E1[文件系统<br/>config.toml + tasks-PORT.json]
-        E2[浏览器 / OS<br/>系统通知]
+        E1[文件系统<br/>config.toml + data/tasks-PORT.json]
+        E2[OS<br/>系统通知]
         E3[Bark API<br/>iOS 推送]
     end
 
@@ -39,15 +39,16 @@ graph LR
     B2 -- 读 / 改 --> B3
     B3 -- task_changed 事件 --> B2
     B2 -- "广播 SSE<br/>心跳 25s" --> A2
-    B2 -- broadcast SSE --> A3
-    B3 -- on add_task --> B4
-    B4 -- Web Notification API --> E2
+    B2 -- 广播 SSE --> A3
+    B1 -- "任务添加后<br/>发通知" --> B4
+    B4 -- 系统通知 --> E2
     B4 -- POST --> E3
     B5 -- 读 / 监听 mtime --> E1
     B3 -- 变更时持久化 --> E1
 ```
 
-MCP server 进程走 stdio，用 `POST /api/tasks` 添加任务。Web UI 子进程持有
+MCP server 进程走 stdio，用 `POST /api/tasks` 添加任务。Web UI 接受任务后，由
+MCP server 自己通过通知管理器发出系统通知和 Bark 推送。Web UI 页面自己弹出浏览器通知、播放声音，MCP server 不发这两样。Web UI 子进程持有
 `TaskQueue`（`task_queue.py`，读写锁），并提供 HTTP 与 SSE（`/api/events`：
 `task_changed`，`heartbeat` 每 25 s）。变更写入包目录下的 `data/tasks-<port>.json`
 （每个 Web UI 端口一个文件）；配置在 `config.toml`，可用环境变量覆盖。
@@ -72,19 +73,21 @@ HTTP 侧用 `network_security.allowed_networks`、`blocked_ips` 与写请求的
 ```mermaid
 sequenceDiagram
     participant Agent as LLM Agent<br/>(Cursor / Cline)
-    participant MCP as MCP transport
-    participant AIIA as AIIA 后端<br/>(Flask + SSE)
+    participant MCP as MCP server
+    participant AIIA as Web UI 子进程<br/>(Flask + SSE)
     participant UI as Web UI / VS Code
     participant Human as 人类审阅者
 
     Agent->>MCP: interactive_feedback(message,<br/>header_label, predefined_options, ...)
     MCP->>AIIA: POST /api/tasks
     AIIA->>UI: SSE task_changed（新任务）
-    UI->>Human: 浏览器/系统通知<br/>+ 倒计时
-    Note over Human: 看标签页名称 + prompt，<br/>点 Yes/No 或打字回复
+    MCP->>Human: 系统通知和 Bark 推送<br/>（已启用时）
+    UI->>Human: 浏览器或 VS Code 通知<br/>+ 倒计时
+    Note over Human: 看标签页名称 + prompt，<br/>勾选选项或打字回复
     Human->>UI: Submit
     UI->>AIIA: POST /api/tasks/{id}/submit
-    AIIA->>MCP: SSE task_changed（completed） (+ ctx.info)
+    AIIA->>MCP: SSE task_changed（completed）
+    MCP->>Agent: ctx.info "Received human feedback ..."
     MCP->>Agent: 返回 text + images + 已选选项
     Note over Agent: 带着人类输入<br/>继续执行
 ```
@@ -103,12 +106,12 @@ sequenceDiagram
     participant UI as Web UI
     participant Human as 人类审阅者
 
-    Note over Agent,Human: ① Auto-resubmit（人离开了）
+    Note over Agent,Human: ① 自动回复，代码里叫 auto-resubmit（人离开了）
     Agent->>AIIA: interactive_feedback
     AIIA->>UI: SSE task_changed（新任务）<br/>倒计时 = feedback.frontend_countdown
     Note over UI: 倒计时归零<br/>（人未在输入；不在屏幕上的任务<br/>用为它保存的内容回答）
     UI->>AIIA: POST /api/tasks/{id}/submit<br/>（人输入的文字、贴的图片，以及和 AI 推荐不一样的勾选：<br/>AI 预勾而没人动过的选项不算回答，<br/>什么都没有时发配置的 resubmit_prompt）
-    AIIA->>Agent: SSE task_changed（completed）<br/>agent 收到 resubmit prompt
+    AIIA->>Agent: 工具返回结果：<br/>agent 收到 resubmit prompt
 
     Note over UI,AIIA: ② SSE 断流 → 降级 polling → 重连
     UI--xAIIA: SSE 断开（休眠/网络抖动）
@@ -124,11 +127,11 @@ sequenceDiagram
     Note over UI: 剩余 ≤15s 且 10s 内有输入：<br/>POST /api/tasks/{id}/extend（+60s，reason=typing，每任务最多 30 次）<br/>归零时仍在输入：继续等待（typing-hold）<br/>被拒绝（到达上限）：提交已输入的内容
     Human->>UI: 停止输入 + 提交
     UI->>AIIA: POST /api/tasks/{id}/submit
-    AIIA->>Agent: SSE task_changed（completed）（完整回复）
+    AIIA->>Agent: 工具返回结果（完整回复）
 ```
 
 **第一个问题。** 第一次 `interactive_feedback` 才拉起 Web UI，首个问题常在
-页面尚未就绪时到达。浏览器页面把已展示的任务 id 记在 `sessionStorage`，
+页面尚未就绪时到达。浏览器页面把最近一次展示的任务列表的 id 记在 `sessionStorage`，
 VS Code 面板记在内存里。两者都会重连 SSE（退避规则见上图），只通知尚未展示过
 的任务；别处已答完或倒计时已提交的不重复通知。
 
@@ -138,7 +141,7 @@ VS Code 面板记在内存里。两者都会重连 SSE（退避规则见上图�
 |---|---|---|---|
 | `header_label` | 任务标签页上的短名称（`Auth`、`DB`、`i18n`） | 16 字符 | gemini-cli `ask_user.header` |
 | `feedback_placeholder` | 每任务文本框 placeholder（覆盖全局 i18n） | 200 字符 | gemini-cli `ask_user` |
-| `predefined_options` | 多选 chip，可选 `default: true` 标记推荐项 | 10000 字符/条 | AIIA + 上游 parity |
+| `predefined_options` | 多选 checkbox，可选 `default: true` 标记推荐项 | 10000 字符/条 | AIIA + 上游 parity |
 | `loop_id` + 4 个 loop 字段 | 把多轮反馈串成一个循环：目标、阶段、完成标准、轮次标签 | `loop_id` 64，阶段与轮次标签 32，目标与完成标准 500 字符 | AIIA loop 工程 |
 
 完整说明：
@@ -155,7 +158,7 @@ VS Code 面板记在内存里。两者都会重连 SSE（退避规则见上图�
 - **输入即延长（typing-hold）**：正在输入时倒计时自动延长，不会把
   答案发出去（每任务最多延长 30 次，与 3 次手动配额分开；到上限后会提交
   已输入的内容，不会丢）
-- **自定义通知音效**：上传短音频，让 Agent 模式任务有独特提示音
+- **自定义提示音**：上传一段短音频，替代默认的提示音
 - **每任务图片**：粘贴截图一起回复，作为 MCP `ImageContent` 块返回
   给 agent
 - **SSE 实时连接徽章**：角落 绿/橙/红 三态指示页面与后端是否同步

@@ -22,7 +22,7 @@
 - `src/ai_intervention_agent/static/js/state.js` 与
   `packages/vscode/webview-state.js` 必须字节一致。VS Code webview 不能导入
   `packages/vscode` 之外的文件，两份拷贝必须一起改。
-- `scripts/smoke_test_r50.py` 的 `needed` 必须列出 `task.py` 里
+- `scripts/smoke_test_r50.py` 的 `needed` 必须列出 `web_ui_routes/task.py` 里
   `SSEBusStatsSnapshot` TypedDict 的每个标量字段，生产烟雾测试才不会漏新 SSE 字段。
 
 多数护栏测试毫秒级结束，每次重构和新同事上手都能省时间。
@@ -75,9 +75,9 @@ def test_no_console_log_calls() -> None:
 
 **场景：** 在结构层面计数或约束调用。
 
-**例子：** `tests/test_sse_event_schemas_r198.py` 遍历 `src/**/*.py`，
+**例子：** `tests/test_sse_event_schemas_r198.py` 遍历 `src/ai_intervention_agent/**/*.py`，
 `ast.parse` 后收集 `_sse_bus.emit("<literal>", ...)`，要求每个 literal 都在
-`sse_event_schemas.py` 的 `KNOWN_SSE_EVENTS` 中。
+`sse_event_schemas.py` 的 `EVENT_SCHEMAS` 中。
 
 ```python
 import ast
@@ -223,14 +223,14 @@ def test_twins_are_byte_identical() -> None:
 
 | 测试文件 | 锁定内容 |
 | --- | --- |
-| `tests/test_notification_manager_console_noise_invariant_r216.py` | `notification-manager.js` 不含 `console.log(`。 |
+| `tests/test_notification_manager_console_noise_invariant_r216.py` | `notification-manager.js` 不含 `console.log(`，并保留至少 20 处 `console.debug(`。 |
 | `tests/test_static_js_console_log_demotion_invariant_r217.py` | 所列项目 JS 文件保持 `console.log(` 为零。 |
 
 ### AST 调用点检查
 
 | 测试文件 | 锁定内容 |
 | --- | --- |
-| `tests/test_sse_event_schemas_r198.py` | 每个 `_sse_bus.emit` 的字面量都在 `KNOWN_SSE_EVENTS` 中。 |
+| `tests/test_sse_event_schemas_r198.py` | 每个 `_sse_bus.emit` 的字面量都登记在 `EVENT_SCHEMAS` 中。 |
 
 ### JSON 与 YAML 结构
 
@@ -243,23 +243,26 @@ def test_twins_are_byte_identical() -> None:
 | 测试文件 | 锁定内容 |
 | --- | --- |
 | `tests/test_feat_i18n_untranslated_keys_audit_r350.py` | 未翻译的 zh-CN 字符串控制在配置的比例上限内。 |
-| `tests/test_i18n_locale_key_parity.py` | `en.json` 与 `zh-CN.json` 提供相同的 key 集合。 |
+| `tests/test_i18n_locale_key_parity.py` | 各 Web UI locale 与 VS Code 镜像的 key、叶子类型和 `{{placeholder}}` 名称都与 `en.json` 一致。 |
 
 ### 跨文件平价
 
 | 测试文件 | 锁定内容 |
 | --- | --- |
-| `tests/test_smoke_test_r50_field_drift_invariant_r215.py` | `smoke_test_r50.py` 的 `needed` 与 `SSEBusStatsSnapshot` 字段一致。 |
+| `tests/test_smoke_test_r50_field_drift_invariant_r215.py` | `smoke_test_r50.py` 的 `needed` 与 `SSEBusStatsSnapshot` 的标量字段一致。 |
 | `tests/test_state_machine.py` | Web UI `state.js` 与 VS Code `webview-state.js` 字节一致。 |
 
 ### 文档事实
 
 | 测试文件 | 锁定内容 |
 | --- | --- |
-| `tests/test_documented_commands_and_endpoints_exist_r872.py` | 文档中的 shell 与包管理命令存在且可执行。 |
-| `tests/test_links_into_the_repo_resolve_r1091.py` | 文档内指向仓库路径的相对链接可解析。 |
+| `tests/test_documented_commands_and_endpoints_exist_r872.py` | 文档里写到的 `npm run` 脚本、HTTP 路由、环境变量和 `localStorage` 键，在仓库中都存在。 |
+| `tests/test_links_into_the_repo_resolve_r1091.py` | 代码、模板和线上 API 文档里指向本仓库的 `github.com/.../blob/main/...` 绝对链接，都指向真实存在的文件和标题。 |
 | `tests/test_markdown_anchor_links_resolve_r910.py` | 文内 `#fragment` 链接能解析到标题 slug。 |
-| `tests/test_references_into_the_code_resolve_r1088.py` | 文档反引号中的文件与符号引用在树中存在。 |
+| `tests/test_references_into_the_code_resolve_r1088.py` | 文档反引号中的仓库路径在树中存在，页面和注释里也没有源码行号引用。 |
+| `tests/test_docs_say_what_the_code_does.py` | 文档中写明的默认值、路由、步骤与命令和代码一致。 |
+| `tests/test_outward_text_uses_american_spelling.py` | 文档、模板、脚本与 Python 源码统一使用美式拼写。 |
+| `tests/test_the_screens_use_one_vocabulary.py` | locale 文本里没有停用的词，`docs/product.md` 和 `docs/product.zh-CN.md` 里的设置界面名称和界面一致。 |
 
 ### 构建产物
 
@@ -280,8 +283,8 @@ def test_twins_are_byte_identical() -> None:
 
 | 测试文件 | 锁定内容 |
 | --- | --- |
-| `tests/test_decorative_svgs_aria_hidden_invariant_r230.py` | `web_ui.html` 中装饰性 SVG 标记为 `aria-hidden`。 |
-| `tests/test_white_text_contrast_everywhere_r983.py` | 品牌色上的白字满足对比度阈值。 |
+| `tests/test_decorative_svgs_aria_hidden_invariant_r230.py` | `web_ui.html` 中装饰性 SVG 同时带 `aria-hidden="true"` 和 `focusable="false"`。 |
+| `tests/test_white_text_contrast_everywhere_r983.py` | 不透明背景上的白字在两套主题下都满足 WCAG AA（4.5:1）。 |
 
 ### 运行时与 HTTP 契约
 
@@ -289,7 +292,7 @@ def test_twins_are_byte_identical() -> None:
 | --- | --- |
 | `tests/test_stale_precompressed_fallback_r710.py` | 源文件较新时不提供陈旧的 `.br` 或 `.gz` 副本。 |
 | `tests/test_forced_colors_r1103.py` | `forced-colors` 媒体查询下核心 UI 仍可使用。 |
-| `tests/test_i18n_dynamic_content_guard_r709.py` | `translateDOM` 不会在 i18n 刷新后抹掉已渲染的任务提示。 |
+| `tests/test_i18n_dynamic_content_guard_r709.py` | `translateDOM` 不会覆盖 JS 写入的文字（任务提示、占位符、状态行）。 |
 
 ### 元（本文）
 

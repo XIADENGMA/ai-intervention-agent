@@ -36,7 +36,10 @@ Bark provider 内部 helper：判断渲染出的点击 URL 是否回环地址。
 
 ### `create_notification_providers(config) -> dict[NotificationType, BaseNotificationProvider]`
 
-工厂函数 - 根据配置启用状态创建提供者实例
+工厂函数：按 web / sound / bark 的开关创建提供者实例。
+
+系统通知的提供者只要环境支持就创建；``system_enabled`` 由
+``NotificationManager.send_notification`` 单独检查。
 
 ### `initialize_notification_system(config)`
 

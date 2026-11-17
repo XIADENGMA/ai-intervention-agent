@@ -9,12 +9,15 @@ assets are built and served, and how to measure regressions.
 
 ### Lazy imports
 
-Heavy optional dependencies are not imported at process start. Module load time uses
-`importlib.util.find_spec` to set `_HAS_*` flags; the first code path that needs the
-library pays a one-time `import` inside the handler. Examples:
+Heavy optional dependencies are not imported at process start. The first code path
+that needs a library pays a one-time `import`: inside the handler, or on the first
+use of a small proxy object. `importlib.util.find_spec` only checks that a module
+exists. It does not run the module. Examples:
 
-- Notification providers in `notification_providers.py` and lazy gates in
-  `web_ui_routes/notification.py`.
+- `web_ui_routes/notification.py` checks with `find_spec` that the notification
+  modules exist (`NOTIFICATION_AVAILABLE`) and loads them on first use.
+- `notification_providers.py` reaches `httpx` through a proxy (`_LazyHttpx`) that
+  imports the library on the first attribute access.
 - MCP SDK types via `_lazy_mcp_types()` in `server_config.py`.
 - Swagger setup via `_init_swagger_lazy()` on `WebFeedbackUI`.
 - `httpx` stays off the `service_manager` import path (see `tests/test_lazy_httpx_r25_2.py`).
@@ -96,19 +99,19 @@ hardware contract. Read `_meta.environment` when numbers drift.
 
 ### Cold-start test budgets
 
-`tests/test_feat_cold_start_perf_baseline_r344.py` caps key paths (milliseconds):
+`tests/test_feat_cold_start_perf_baseline_r344.py` caps three steps and the full sequence
+(milliseconds):
 
 | Step | Budget |
 |------|--------|
-| Import `ai_intervention_agent.web_ui` | 1000 |
-| Import `ai_intervention_agent.server` (the `mcp` object) | 2500 |
 | First read of the configuration (`get_config()`) | 1000 |
 | Create `NotificationManager` | 500 |
 | Create `TaskQueue` | 500 |
 | Full sequence in a new process | 5000 (6000 on GitHub Actions with `AIIA_CI_GATE_WITH_COVERAGE=1`) |
 
-The test does not time the two import steps on their own, because a second import in the
-same process is not cold. The full sequence in a new process includes both.
+The full sequence imports `ai_intervention_agent.web_ui` and `ai_intervention_agent.server`
+(the `mcp` object) first, then runs the three steps above. The test does not time the two
+imports on their own, because a second import in the same process is not cold.
 
 ## Web asset pipeline
 
@@ -176,7 +179,7 @@ match the later `<script src>` bytes, including `?v=` (`tests/test_critical_prel
 | Constant | Value |
 |----------|-------|
 | `STATIC_CACHE_NAME` | `aiia-static-v2` |
-| `OFFLINE_CACHE_NAME` | `aiia-offline-v6` |
+| `OFFLINE_CACHE_NAME` | `aiia-offline-v7` |
 | `OFFLINE_FALLBACK_URL` | `/offline.html` |
 | `MAX_ENTRIES` | 200 |
 
@@ -199,7 +202,7 @@ The worker does not cache `/api/*` or HTML documents.
 Large bundles stay in-tree for offline and air-gapped installs:
 
 - `packages/vscode/mathjax` (MathJax) for VSIX math rendering.
-- `packages/vscode/vendor/terminal-notifier` for macOS native notifications.
+- `packages/vscode/vendor/terminal-notifier` for the macOS notification banner.
 - `src/ai_intervention_agent/static/js/tex-mml-chtml.js` (served compressed, loaded on demand).
 
 Budgets: `tests/test_vscode_heavy_asset_budget_r452.py`. Packed VSIX size:

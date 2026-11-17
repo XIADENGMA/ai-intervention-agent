@@ -145,9 +145,7 @@ class TestInitUsesAllSettledNotAll(unittest.TestCase):
         """Promise.allSettled 调用必须被 try/catch 包裹（双层兜底）。"""
         body = self._extract_init_body()
         settled_match = re.search(r"Promise\.allSettled\(", body)
-        assert settled_match is not None, (
-            "BUG5 修复后 init body 必须包含 Promise.allSettled"
-        )
+        assert settled_match is not None, "init body 必须包含 Promise.allSettled"
         preceding = body[: settled_match.start()]
         last_200 = preceding[-200:] if len(preceding) > 200 else preceding
         self.assertIn(
@@ -247,15 +245,15 @@ class TestOnlineEventRecovery(unittest.TestCase):
         )
 
 
-class TestBug5DocumentationAnchor(unittest.TestCase):
+class TestDocumentationAnchor(unittest.TestCase):
     """``Promise.allSettled`` in init remains present."""
 
-    def test_bug5_resilient_parallel_init_present(self) -> None:
+    def test_resilient_parallel_init_present(self) -> None:
         source = _read(MULTI_TASK_JS)
         self.assertIn(
             "Promise.allSettled",
             source,
-            "initMultiTaskSupport 必须保留 BUG5 的 allSettled 容错并行",
+            "initMultiTaskSupport 必须保留 allSettled 容错并行",
         )
 
 

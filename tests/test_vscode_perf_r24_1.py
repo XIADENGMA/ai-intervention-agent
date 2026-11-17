@@ -181,7 +181,7 @@ def test_preload_resources_keeps_safe_read_text_file_fallback() -> None:
 def test_preload_resources_keeps_vscode_fs_read_file_main_path() -> None:
     """``_preloadResources`` 函数体仍应保留 ``vscode.workspace.fs.readFile`` 主路径。
 
-    主路径是 VSCode 推荐写法（走 workspace trust 检查 + 跨 remote
+    主路径是 VS Code 推荐写法（走 workspace trust 检查 + 跨 remote
     workspace 兼容），fallback 才用 ``fs.readFileSync``。两者都不能丢。
     """
     body = _extract_preload_resources_body(_read(WEBVIEW_TS))

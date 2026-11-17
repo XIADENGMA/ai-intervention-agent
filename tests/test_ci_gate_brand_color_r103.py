@@ -21,7 +21,7 @@ def _ci_gate_source() -> str:
     return CI_GATE_PATH.read_text(encoding="utf-8")
 
 
-class TestBrandColorIntegrationR103(unittest.TestCase):
+class TestBrandColorIntegration(unittest.TestCase):
     """``ci_gate.py`` 集成点。"""
 
     def test_ci_gate_invokes_brand_color_script(self) -> None:

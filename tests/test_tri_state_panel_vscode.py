@@ -1,13 +1,12 @@
-"""Regression tests for @aiia/tri-state-panel VSCode webview half.
+"""Regression tests for @aiia/tri-state-panel VS Code webview half.
 
-Mirror of ``tests/test_tri_state_panel_web.py`` but for the VSCode side.
+Mirror of ``tests/test_tri_state_panel_web.py`` but for the VS Code side.
 The webview HTML is generated dynamically inside
 ``packages/vscode/webview.ts::_getHtmlContent``; these tests grep the
-TypeScript source for the same DOM/attribute markers (declared in
-BEST_PRACTICES_PLAN.tmp.md §T1 v3 §C10c) so any silent refactor that
-drops a marker fails CI before reaching a real webview.
+TypeScript source for the same DOM/attribute markers, so any silent refactor
+that drops a marker fails CI before reaching a real webview.
 
-Test scope (one assertion per checklist item in §T1 v3 §C10c):
+Test scope (one assertion per checklist item):
 
 1. ``#aiia-tri-state-panel`` root element with ``data-state``/
    ``data-error-mode``/``data-empty-mode`` attribute trio.
@@ -28,7 +27,7 @@ Test scope (one assertion per checklist item in §T1 v3 §C10c):
    ``tests/test_tri_state_panel_parity.py`` for byte-parity, here only
    the @import statement).
 
-These tests complement the VSCode Mocha smoke runs from
+These tests complement the VS Code Mocha smoke runs from
 ``scripts/ci_gate.py --with-vscode``.
 """
 
@@ -215,7 +214,7 @@ class TestTriStatePanelVscodeDom(unittest.TestCase):
                     f"The 13 aiia.state.* keys MUST be SSR'd via tl() so "
                     f"(a) first paint is correct without JS and (b) the "
                     f"i18n dead-key scanner registers them as consumed on "
-                    f"the VSCode side (drains _PRE_RESERVED_KEYS)."
+                    f"the VS Code side (drains _PRE_RESERVED_KEYS)."
                 ),
             )
 
@@ -300,7 +299,7 @@ class TestTriStatePanelVscodeDom(unittest.TestCase):
 
     def test_uri_constants_declared(self) -> None:
         """The four shared assets MUST go through ``webview.asWebviewUri()``
-        so VSCode's CSP/local-resource-roots policy lets them load.
+        so VS Code's CSP/local-resource-roots policy lets them load.
         Hard-coding ``./tri-state-panel.js`` would fail with ERR_BLOCKED_BY_CSP."""
         for uri_var in (
             "triStatePanelJsUri",

@@ -77,7 +77,7 @@ class TestWebUIConfigPort(unittest.TestCase):
         """测试特权端口警告"""
         from ai_intervention_agent.server import WebUIConfig
 
-        # 特权端口应该生成警告但不抛异常
+        # 特权端口只记一条警告，不抛异常；这里只断言端口被接受
         config = WebUIConfig(host="127.0.0.1", port=80)
         self.assertEqual(config.port, 80)
 
@@ -337,7 +337,7 @@ class TestGetWebUIConfigGenerationToken(unittest.TestCase):
             }
             if section == "web_ui":
                 load_started.set()
-                # 给外部 invalidate 100ms 窗口
+                # 阻塞到外部线程完成 invalidate（最多等 2 秒）
                 invalidate_done.wait(timeout=2.0)
             return data[section]
 
@@ -354,20 +354,20 @@ class TestGetWebUIConfigGenerationToken(unittest.TestCase):
         thread.start()
 
         load_started.wait(timeout=2.0)
-        # 此时 T1 卡在 load 中，_config_cache_generation 还是 0
+        # 此时加载线程卡在 get_section("web_ui") 里，_config_cache_generation 还是 0
         self.assertEqual(service_manager._config_cache_generation, 0)
 
         # 模拟 invalidate（generation +1）
         service_manager._invalidate_runtime_caches_on_config_change()
         self.assertEqual(service_manager._config_cache_generation, 1)
 
-        # 让 T1 继续完成 load
+        # 让加载线程继续完成 load
         invalidate_done.set()
         thread.join(timeout=5.0)
         self.assertFalse(thread.is_alive())
         self.assertIsNotNone(result_box[0])
 
-        # T1 的 load 结果不应被写回 cache
+        # 加载线程的结果不应被写回 cache
         # （cache 应保持 invalidate 后的 None 状态）
         self.assertIsNone(
             service_manager._config_cache["config"],
@@ -512,11 +512,10 @@ class TestWebUITaskManagement(unittest.TestCase):
 
     def test_delete_task(self):
         """测试删除任务"""
-        # 删除任务（可能不支持 DELETE 方法）
+        # 没有 DELETE 路由：/api/tasks/<id> 只接受 GET，其他方法返回 405
         response = self.client.delete("/api/tasks/delete-task-001")
 
-        # 可能返回 200、404 或 405（方法不允许）
-        self.assertIn(response.status_code, [200, 204, 404, 405])
+        self.assertEqual(response.status_code, 405)
 
 
 class TestWebUIStaticResources(unittest.TestCase):
@@ -595,7 +594,7 @@ class TestWebUIErrorHandling(unittest.TestCase):
 
 
 # ============================================================================
-# server.py 更多测试
+# Web UI 多任务与路由测试（Flask test_client）
 # ============================================================================
 
 
@@ -694,12 +693,12 @@ class TestWebUINotificationConfigAPI(unittest.TestCase):
         self.assertIsInstance(data, dict)
 
     def test_get_notification_config_fields(self):
-        """测试通知配置包含必要字段"""
+        """测试通知配置接口返回 status=success 和 config 字典"""
         response = self.client.get("/api/get-notification-config")
 
         data = json.loads(response.data)
-        # 应该包含一些基本配置
-        self.assertIsInstance(data, dict)
+        self.assertEqual(data["status"], "success")
+        self.assertIsInstance(data["config"], dict)
 
 
 class TestWebUIFeedbackPromptsAPI(unittest.TestCase):
@@ -745,8 +744,11 @@ class TestWebUIFeedbackAPI(unittest.TestCase):
         """测试获取反馈结果"""
         response = self.client.get("/api/feedback")
 
-        # 可能返回 200（有反馈）或其他状态（无反馈）
-        self.assertIn(response.status_code, [200, 204, 404])
+        # 始终返回 200：没有反馈时 status 为 waiting，feedback 为 null
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data)
+        self.assertEqual(data["status"], "waiting")
+        self.assertIsNone(data["feedback"])
 
 
 class TestWebUITaskActivateAPI(unittest.TestCase):
@@ -768,8 +770,8 @@ class TestWebUITaskActivateAPI(unittest.TestCase):
         """测试激活不存在的任务"""
         response = self.client.post("/api/tasks/nonexistent-task/activate")
 
-        # 应该返回 404
-        self.assertIn(response.status_code, [404, 400])
+        # 任务不存在时切换失败，返回 400（不是 404）
+        self.assertEqual(response.status_code, 400)
 
     def test_activate_task(self):
         """测试激活任务"""
@@ -1092,13 +1094,8 @@ class TestWebUINotificationAPIs(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
 
 
-# ============================================================================
-# config_manager.py 测试
-# ============================================================================
-
-
 # ---------------------------------------------------------------------------
-# 边界路径补充（原 test_web_ui_extended.py）
+# 边界路径补充
 # ---------------------------------------------------------------------------
 
 
@@ -1443,13 +1440,12 @@ class TestGetProjectVersion(unittest.TestCase):
         get_project_version.cache_clear()
 
     def test_pyproject_not_exists_returns_unknown(self):
-        """BUG3 修复后：importlib.metadata + pyproject.toml 全失败时返回 unknown。
+        """importlib.metadata 和 pyproject.toml 都失败时，返回 unknown。
 
-        历史含义：pyproject.toml 不存在时返回 unknown。
-        BUG3 修复后实现优先走 importlib.metadata.version()，所以单独 mock
-        Path.exists=False 已经无法触发 fallback 路径。此处显式 mock
-        importlib.metadata 抛 PackageNotFoundError，让控制流落到 pyproject
-        路径，再 mock Path.exists=False 覆盖最终 unknown 兜底。
+        实现先走 importlib.metadata.version()，所以只 mock Path.exists=False
+        触发不了兜底路径。此处显式 mock importlib.metadata 抛
+        PackageNotFoundError，让控制流落到 pyproject 路径，再 mock
+        Path.exists=False 覆盖最终的 unknown 兜底。
         """
         from importlib.metadata import PackageNotFoundError
 
@@ -3049,7 +3045,7 @@ class TestGetDefaultRouteIPv4Edge(unittest.TestCase):
             self.assertIsNone(result)
 
     def test_non_loopback_ipv6_returns_none(self):
-        """line 389: 全局 IPv6 地址通过回环检查但被版本检查拦截"""
+        """全局 IPv6 地址通过回环检查，但被版本检查拦截"""
         from ai_intervention_agent.web_ui import _get_default_route_ipv4
 
         mock_sock = MagicMock()
@@ -3106,7 +3102,7 @@ class TestListNonLoopbackIPv4Edge(unittest.TestCase):
             self.assertEqual(result, [])
 
     def test_ipv6_mapped_address_filtered_by_version_check(self):
-        """line 424: AF_INET 但 ip_address() 返回 version != 4 的对象时被过滤"""
+        """地址族是 AF_INET，但 ip_address() 返回 version != 4 的对象时，该地址被过滤"""
         from ai_intervention_agent.web_ui import _list_non_loopback_ipv4
 
         addrs = {"en0": [self._snic("::ffff:10.0.0.1")]}
@@ -3133,7 +3129,7 @@ class TestListNonLoopbackIPv4Edge(unittest.TestCase):
 
 
 class TestNetworkSecurityDCLInnerBranch(unittest.TestCase):
-    """line 231: _ensure_network_security_hot_reload_callback_registered DCL 内层分支"""
+    """_ensure_network_security_hot_reload_callback_registered 双重检查锁的内层分支"""
 
     def test_dcl_inner_branch_already_registered(self):
         """另一线程在锁等待期间完成注册，内层检查命中 return"""
@@ -3249,12 +3245,11 @@ class TestWebUiCliResultFormatting(unittest.TestCase):
 
 class TestGetProjectVersionRegexFallback(unittest.TestCase):
     def test_tomllib_fails_regex_succeeds(self):
-        """BUG3 修复后：tomllib 加载失败时回退到正则解析（pyproject 路径内部分支）。
+        """tomllib 加载失败时回退到正则解析（pyproject 路径内部分支）。
 
-        历史含义：模块同目录的 pyproject.toml 解析失败时走正则兜底。
-        BUG3 修复后实现优先走 importlib.metadata.version()，所以要先 mock
-        它抛 PackageNotFoundError 让控制流落到 pyproject.toml 路径；同时把
-        路径推导固定到一个假 Path，让 tomllib 抛错触发 regex 分支。
+        实现先走 importlib.metadata.version()，所以要先 mock 它抛
+        PackageNotFoundError，让控制流落到 pyproject.toml 路径；同时把路径推导
+        固定到一个假 Path，让 tomllib 抛错触发 regex 分支。
         """
         from importlib.metadata import PackageNotFoundError
 
@@ -3275,7 +3270,7 @@ class TestGetProjectVersionRegexFallback(unittest.TestCase):
             mock_pyproject = MagicMock()
             mock_pyproject.exists.return_value = True
 
-            # BUG3 修复后路径推导：parents[2] / "pyproject.toml"，
+            # 路径推导是 parents[2] / "pyproject.toml"，
             # 用一个支持 ``parents[i]`` 索引的 fake resolve() 返回值。
             class _FakeResolved:
                 parents = [MagicMock(), MagicMock(), MagicMock()]
@@ -3456,7 +3451,7 @@ class TestGetMdnsConfigCast(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# _is_ip_allowed AddressValueError 分支 (1701-1703)
+# _is_ip_allowed：地址格式错误（AddressValueError）的分支
 # ──────────────────────────────────────────────────────────
 
 
@@ -3516,7 +3511,7 @@ class TestNetworkSecurityLazyLoadManualOverride(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# _is_ip_allowed network exception 分支 (1694-1696)
+# _is_ip_allowed：网段判断抛异常的分支
 # ──────────────────────────────────────────────────────────
 
 
@@ -3534,7 +3529,7 @@ class TestIsIpAllowedNetworkException(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# single task render_markdown 异常分支 (1135-1139)
+# 单任务页面：render_markdown 抛异常的分支
 # ──────────────────────────────────────────────────────────
 
 

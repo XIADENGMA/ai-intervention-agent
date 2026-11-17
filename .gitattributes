@@ -73,7 +73,7 @@ Dockerfile  text eol=lf
 docs/api/**     linguist-documentation
 docs/api.zh-CN/** linguist-documentation
 # Web UI locale 在 ``src/ai_intervention_agent/static/locales/``，
-# VSCode extension locale 在 ``packages/vscode/locales/``（PyPA src/ 布局）。
+# VS Code extension locale 在 ``packages/vscode/locales/``（PyPA src/ 布局）。
 src/ai_intervention_agent/static/locales/** linguist-generated
 packages/vscode/locales/**                  linguist-generated
 *.min.js        linguist-vendored

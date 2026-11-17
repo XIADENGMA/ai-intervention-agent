@@ -122,8 +122,8 @@ class TestRouteContent(unittest.TestCase):
         self.assertIn('@self.limiter.limit("10 per minute")', self.src)
 
 
-class TestTickGuardR699(unittest.TestCase):
-    def test_tick_zero_guard_keeps_task_alive_while_typing_r699(self) -> None:
+class TestTickGuard(unittest.TestCase):
+    def test_tick_zero_guard_keeps_task_alive_while_typing(self) -> None:
         """At zero remaining time, skip auto-submit while the user is still typing."""
         js = JS_PATH.read_text(encoding="utf-8")
         # 定位改用代码特征（旧实现以注释行为锚，注释已清理）：

@@ -16,36 +16,40 @@ TESTS_DIR = REPO_ROOT / "tests"
 sys.path.insert(0, str(TESTS_DIR))
 
 
-def _import_r406_module():
+def _import_module():
     """Import the positive mixin route test module for its helper functions."""
     import importlib
 
     return importlib.import_module("test_feat_routes_mixin_registration_matrix_r406")
 
 
-class TestR414MixinToSetupNamingConvention:
+class TestMixinToSetupNamingConvention:
     """``_mixin_to_setup_name`` handles standard and edge Mixin names."""
 
     def test_standard_conversion(self):
-        r406 = _import_r406_module()
-        assert r406._mixin_to_setup_name("TaskRoutesMixin") == "_setup_task_routes"
+        matrix_module = _import_module()
         assert (
-            r406._mixin_to_setup_name("FeedbackRoutesMixin") == "_setup_feedback_routes"
+            matrix_module._mixin_to_setup_name("TaskRoutesMixin")
+            == "_setup_task_routes"
         )
         assert (
-            r406._mixin_to_setup_name("NotificationRoutesMixin")
+            matrix_module._mixin_to_setup_name("FeedbackRoutesMixin")
+            == "_setup_feedback_routes"
+        )
+        assert (
+            matrix_module._mixin_to_setup_name("NotificationRoutesMixin")
             == "_setup_notification_routes"
         )
 
     def test_setup_to_mixin_round_trip(self):
-        r406 = _import_r406_module()
+        matrix_module = _import_module()
         for mixin in ("TaskRoutesMixin", "FeedbackRoutesMixin", "SystemRoutesMixin"):
-            setup = r406._mixin_to_setup_name(mixin)
-            back = r406._setup_to_mixin_name(setup)
+            setup = matrix_module._mixin_to_setup_name(mixin)
+            back = matrix_module._setup_to_mixin_name(setup)
             assert back == mixin, f"round-trip mismatch — {mixin} → {setup} → {back}"
 
 
-class TestR414NegativeAllVsParents:
+class TestNegativeAllVsParents:
     """Layer 2 (__all__ vs parents) fails when synthetic lists omit a Mixin."""
 
     def test_synthetic_all_subset_of_parents_detected(self):
@@ -69,7 +73,7 @@ class TestR414NegativeAllVsParents:
         )
 
 
-class TestR414NegativeSetupCallVsMethodExistence:
+class TestNegativeSetupCallVsMethodExistence:
     """Layer 3 fails when setup calls reference missing mixin methods."""
 
     def test_synthetic_setup_call_without_method_detected(self):
@@ -82,7 +86,7 @@ class TestR414NegativeSetupCallVsMethodExistence:
         )
 
 
-class TestR414NegativeOrphanSetupMethod:
+class TestNegativeOrphanSetupMethod:
     """Layer 4 fails on orphan setup methods."""
 
     def test_synthetic_orphan_method_detected(self):
@@ -99,36 +103,36 @@ class TestR414NegativeOrphanSetupMethod:
 
     def test_synthetic_naming_convention_violation_detected(self):
         """如果 Mixin 命名违反 <Name>RoutesMixin → _setup_<name>_routes 约定，应该捕获。"""
-        r406 = _import_r406_module()
+        matrix_module = _import_module()
         all_mixins = ["TaskRoutesMixin", "WeirdNameMixin"]
         defined_method_names = {"_setup_task_routes"}
         violations = []
         for mixin in all_mixins:
             if not mixin.endswith("RoutesMixin"):
                 continue  # 仅检查标准命名
-            expected_setup = r406._mixin_to_setup_name(mixin)
+            expected_setup = matrix_module._mixin_to_setup_name(mixin)
             if expected_setup not in defined_method_names:
                 violations.append(mixin)
         assert "TaskRoutesMixin" not in violations
         # WeirdNameMixin 不以 RoutesMixin 结尾，应被 skip
 
 
-class TestR414CurrentStateStillPasses:
+class TestCurrentStateStillPasses:
     """Sanity: real tree still passes every mixin matrix layer."""
 
-    def test_r406_module_imports_cleanly(self):
-        r406 = _import_r406_module()
-        assert hasattr(r406, "_parse_all_from_init")
-        assert hasattr(r406, "_parse_webfeedbackui_parents")
-        assert hasattr(r406, "_parse_setup_calls_in_setup_routes")
-        assert hasattr(r406, "_find_setup_methods_in_mixin_files")
+    def test_module_imports_cleanly(self):
+        matrix_module = _import_module()
+        assert hasattr(matrix_module, "_parse_all_from_init")
+        assert hasattr(matrix_module, "_parse_webfeedbackui_parents")
+        assert hasattr(matrix_module, "_parse_setup_calls_in_setup_routes")
+        assert hasattr(matrix_module, "_find_setup_methods_in_mixin_files")
 
-    def test_r406_helpers_return_non_empty_on_real_codebase(self):
-        r406 = _import_r406_module()
-        assert len(r406._parse_all_from_init()) >= 5
-        assert len(r406._parse_webfeedbackui_parents()) >= 5
-        assert len(r406._parse_setup_calls_in_setup_routes()) >= 5
-        assert len(r406._find_setup_methods_in_mixin_files()) >= 5
+    def test_helpers_return_non_empty_on_real_codebase(self):
+        matrix_module = _import_module()
+        assert len(matrix_module._parse_all_from_init()) >= 5
+        assert len(matrix_module._parse_webfeedbackui_parents()) >= 5
+        assert len(matrix_module._parse_setup_calls_in_setup_routes()) >= 5
+        assert len(matrix_module._find_setup_methods_in_mixin_files()) >= 5
 
 
 # 清理 sys.path 修改（好习惯，防止污染其他 test）

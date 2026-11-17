@@ -170,7 +170,10 @@ max_retries、retry_delay、external_base_url、mdns_hostname、trusted_hosts。
 
 ### `class FeedbackConfig`
 
-反馈配置：timeout、auto_resubmit_timeout、提示语等
+反馈配置，对应 ``config.toml`` 的 ``[feedback]`` 段。
+
+字段 ``timeout`` 读的是 ``backend_max_wait``，``auto_resubmit_timeout`` 读的是
+``frontend_countdown``（用户在文件里看到的是后两个名字）；另有重调提示语、提示词后缀等。
 
 #### 方法
 

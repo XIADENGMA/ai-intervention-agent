@@ -90,7 +90,7 @@ def _collect_all_error_responses() -> list[tuple[str, int, int, bool]]:
     return out
 
 
-class TestR422ErrorResponseSchemaCoverage(unittest.TestCase):
+class TestErrorResponseSchemaCoverage(unittest.TestCase):
     """错误响应 schema 覆盖率 ratchet。"""
 
     def setUp(self) -> None:
@@ -139,7 +139,7 @@ class TestR422ErrorResponseSchemaCoverage(unittest.TestCase):
         )
 
 
-class TestR422RatchetMetadata(unittest.TestCase):
+class TestRatchetMetadata(unittest.TestCase):
     """``MIN_ERROR_RESPONSE_SCHEMA_COVERAGE`` 须在合理区间内。"""
 
     def test_ratchet_baseline_not_below_minimum(self) -> None:

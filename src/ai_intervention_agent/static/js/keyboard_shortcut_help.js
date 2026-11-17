@@ -11,48 +11,53 @@
     {
       keys: ["?"],
       i18nKey: "shortcuts.showHelp",
-      fallback: "Show this cheatsheet",
+      fallback: "Show this help",
+    },
+    {
+      keys: ["Ctrl", "/"],
+      i18nKey: "shortcuts.showHelp",
+      fallback: "Show this help",
     },
     {
       keys: ["Esc"],
       i18nKey: "shortcuts.closeModal",
-      fallback: "Close this cheatsheet",
+      fallback: "Close a dialog or panel",
     },
     {
       keys: ["Ctrl", "Enter"],
       i18nKey: "shortcuts.submitCtrlEnter",
-      fallback: "Submit feedback (default mode)",
+      fallback: "Send reply (default)",
     },
     {
       keys: ["Enter"],
       i18nKey: "shortcuts.submitEnter",
-      fallback: "Submit (when Enter mode is selected)",
+      fallback: "Send reply (when Enter sends)",
     },
     {
       keys: ["Shift", "Enter"],
       i18nKey: "shortcuts.newline",
-      fallback: "Insert newline (when Enter mode is selected)",
+      fallback: "New line (when Enter sends)",
     },
 
     {
       keys: ["Ctrl", ","],
       i18nKey: "shortcuts.openSettings",
-      fallback: "Open settings panel",
+      fallback: "Open settings",
     },
     {
       keys: ["]"],
       i18nKey: "shortcuts.nextTask",
-      fallback: "Switch to next task tab",
+      fallback: "Next question",
     },
     {
       keys: ["["],
       i18nKey: "shortcuts.prevTask",
-      fallback: "Switch to previous task tab",
+      fallback: "Previous question",
     },
     {
       keys: ["T"],
       i18nKey: "shortcuts.toggleTheme",
-      fallback: "Toggle dark/light theme",
+      fallback: "Toggle theme",
     },
   ];
 
@@ -169,7 +174,7 @@
     subtitle.className = "aiia-kshelp-subtitle";
     subtitle.textContent = _t(
       "shortcuts.helpSubtitle",
-      "Press ? anywhere outside an input to open this panel",
+      "Press Ctrl+/ (Cmd+/ on macOS), or ? outside a text box, to open this panel",
     );
     card.appendChild(subtitle);
 

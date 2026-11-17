@@ -43,7 +43,7 @@ from tests.test_unreadable_network_security_fails_closed_r915 import (
     put,
 )
 from tests.test_unreadable_network_security_fails_closed_r915 import (
-    table_text as r915_table_text,
+    table_text as shared_table_text,
 )
 
 REPO = Path(__file__).resolve().parent.parent
@@ -74,7 +74,7 @@ STATUS_DEFAULTS = {
 
 
 def table_text(table: dict[str, Any], suffix: str = ".toml") -> str:
-    return r915_table_text(table, suffix)
+    return shared_table_text(table, suffix)
 
 
 # 文件里别的段：不是表的 network_security 不该连累它们

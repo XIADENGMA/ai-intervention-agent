@@ -6,7 +6,7 @@ body 末尾或 head 内 defer 的脚本（``app.js``、``multi_task.js``、``i18
 ``marked.js`` / ``prism.min.js`` 也须有匹配 preload；模板只引用
 ``prism.min.js``，不引用 ``prism.js``。
 
-缓存命中要求 preload ``href`` 与同名校本 ``src`` 逐字节一致（含 ``?v=``）。
+缓存命中要求 preload ``href`` 与同名脚本的 ``src`` 逐字节一致（含 ``?v=``）。
 不一致会重新下载并出现 unused preload 警告。
 
 覆盖：
@@ -14,7 +14,7 @@ body 末尾或 head 内 defer 的脚本（``app.js``、``multi_task.js``、``i18
 2. preload ``href`` 与对应 ``<script src>`` 一致
 3. preload 在 ``<head>`` 内且早于同名 ``<script>``
 4. 必带 ``as="script"``
-5. 不 preload 已同步加载的 CSS 或 head 内已有 defer 的脚本
+5. 不 preload ``main.css``（已同步加载）和 ``mathjax-loader.js``（head 里最早的 defer 脚本）
 6. 模板 URL 带 ``?v={{ ... }}``
 
 不测浏览器 FCP，不校验渲染期哈希具体值。
@@ -107,7 +107,7 @@ def _find_script_srcs(html: str) -> list[str]:
 # 1. 存在性：6 条 preload（4 条 body 脚本 + marked.js + prism.min.js），均带 ``?v={{ ... }}``
 
 # body 侧四条（i18n.js / state.js 带版本查询）：
-EXPECTED_PRELOADS_R21_1 = [
+BODY_SCRIPT_PRELOADS = [
     "/static/js/app.js?v={{ app_version }}",
     "/static/js/multi_task.js?v={{ multi_task_version }}",
     "/static/js/i18n.js?v={{ i18n_js_version }}",
@@ -115,13 +115,13 @@ EXPECTED_PRELOADS_R21_1 = [
 ]
 
 # head 内 defer 两条：
-EXPECTED_PRELOADS_R27_1 = [
+HEAD_DEFER_PRELOADS = [
     "/static/js/marked.js?v={{ marked_js_version }}",
     "/static/js/prism.min.js?v={{ prism_min_js_version }}",
 ]
 
 # 合并后的完整 forward-lock 列表（test_preload_count 的精确数量基准）：
-EXPECTED_PRELOADS = EXPECTED_PRELOADS_R21_1 + EXPECTED_PRELOADS_R27_1
+EXPECTED_PRELOADS = BODY_SCRIPT_PRELOADS + HEAD_DEFER_PRELOADS
 
 
 class TestPreloadPresence:
@@ -140,7 +140,7 @@ class TestPreloadPresence:
 
     def test_preload_count(self) -> None:
         """head 内须正好 6 条 script preload；增减时同步改
-        ``EXPECTED_PRELOADS_R21_1`` / ``EXPECTED_PRELOADS_R27_1``。
+        ``BODY_SCRIPT_PRELOADS`` / ``HEAD_DEFER_PRELOADS``。
         """
         head = _extract_head(_read_template())
         hrefs = _find_preload_hrefs(head)
@@ -253,8 +253,7 @@ class TestPreloadPosition:
         assert body_preload_count == 0, (
             f"期望所有 ``rel='preload' as='script'`` 都在 ``<head>`` 内，"
             f"但 body 里发现 {body_preload_count} 条；"
-            "body 里的 preload 在 HTML 解析顺序上**晚于**实际 script 标签，"
-            "此时浏览器已经发了原 script 请求，preload 反而变成 double-fetch。"
+            "body 里的 preload 排在 head 之后，起不到在解析 head 时抢先下载的作用。"
         )
 
     @pytest.mark.parametrize("expected", EXPECTED_PRELOADS)
@@ -315,8 +314,8 @@ class TestPreloadAttributes:
         tag = m.group(0)
         assert re.search(r'\bas\s*=\s*"script"', tag, re.IGNORECASE), (
             f"invariant 违反：preload(``{expected}``) 必须显式声明 "
-            '``as="script"``，否则浏览器无法预知资源类型，会降级为 '
-            "Cache-Control-only 预取，丢失优先级语义。\n"
+            '``as="script"``，否则浏览器不知道要取什么：请求的优先级很低，'
+            "后面的 ``<script>`` 也用不上它。\n"
             f"当前 tag：{tag}"
         )
 
@@ -374,11 +373,9 @@ class TestPreloadDoesNotIncludeAntiPattern:
 
 
 class TestPreloadNoNonceRequired:
-    """preload ``<link>`` 不应带 ``nonce=``：不执行 JS，CSP 不约束 preload。
+    """preload ``<link>`` 不应带 ``nonce=``：preload 不执行 JS，CSP 不约束它。
 
-    历史上有人误以为所有 ``<link>`` 都得加 nonce 来"对齐"，结果 nonce 失败时
-    preload 还是会被浏览器接受（因为 CSP 不管 link rel=preload），但代码注释
-    会让 reviewer 错以为我们依赖 nonce 验证 preload，引发误读。
+    加了 nonce，读代码的人会以为页面靠 nonce 校验 preload，其实没有这回事。
     """
 
     @pytest.mark.parametrize("expected", EXPECTED_PRELOADS)
@@ -407,8 +404,8 @@ class TestPreloadNoNonceRequired:
 class TestPrismMinifiedSwitch:
     """模板须引用 ``prism.min.js``，不得出现 ``/static/js/prism.js`` 绝对路径。
 
-    upstream 压缩版体积约 25 KB（未压缩约 58 KB）。回退未压缩版会多占带宽、
-    拖长解析，并打乱与 ``prism.min.js`` 绑定的缓存键。
+    压缩版约 25 KB，未压缩版约 58 KB。回退未压缩版会多占带宽、拖长解析，
+    并打乱与 ``prism.min.js`` 绑定的缓存键。
     """
 
     def test_template_does_not_reference_unminified_prism_js(self) -> None:
@@ -427,10 +424,10 @@ class TestPrismMinifiedSwitch:
         )
 
     def test_minified_prism_file_exists(self) -> None:
-        """``static/js/prism.min.js`` 须存在（上游提供 minified 版本）。
+        """``static/js/prism.min.js`` 须存在（由 ``scripts/minify_assets.py`` 从 ``prism.js`` 生成）。
 
-        如果这个文件因为某次 ``rm`` 误删了，模板里的 preload 与 ``<script>`` 都会
-        404，preload 反而变成 unused preload 警告。这条测试是 fail-loud 兜底。
+        文件丢了，模板里的 preload 与 ``<script>`` 都会 404，浏览器还会报
+        unused preload 警告。这条测试让问题立刻暴露。
         """
         prism_min = (
             REPO_ROOT
@@ -442,33 +439,30 @@ class TestPrismMinifiedSwitch:
         )
         assert prism_min.is_file(), (
             f"物理文件不存在：``{prism_min}``。"
-            "upstream Prism.js 自带 minified 版本，本项目不自动 minify 它（参见"
-            " ``scripts/minify_assets.py`` 的 ``SKIP_PATTERNS``），所以这个文件必须"
-            "随 Prism 升级一起从 upstream 复制过来。"
+            "它由 ``scripts/minify_assets.py`` 从 ``prism.js`` 生成："
+            "运行 ``uv run python scripts/minify_assets.py`` 重新生成。"
         )
 
         size_bytes = prism_min.stat().st_size
         assert 10_000 < size_bytes < 100_000, (
             f"``prism.min.js`` 体积异常：{size_bytes} 字节，"
-            "正常应在 10-100 KB 区间（v1.5.32 实测 ~25 KB）。"
+            "正常应在 10-100 KB 区间（实测约 25 KB）。"
             "如果显著小于 10 KB 可能是文件损坏，显著大于 100 KB 可能是不小心放进去未压缩版。"
         )
 
-    def test_unminified_prism_js_still_present_for_dev_inspection(self) -> None:
-        """``static/js/prism.js``（未压缩版）应保留，便于本地调试与 source map 查看。
+    def test_unminified_prism_js_is_kept_as_the_source_of_the_min_file(self) -> None:
+        """``static/js/prism.js``（未压缩版）须保留：``scripts/minify_assets.py`` 从它生成 ``prism.min.js``。
 
-        模板引用切换到 ``prism.min.js``，未压缩版仍保留；与
-        ``scripts/minify_assets.py`` 的语义一致：minify 产物与源文件并存，
-        生产模板用 minified、本地调试可以临时 hack 模板看未压缩版。
+        模板引用 ``prism.min.js``；压缩产物与源文件并存，是这个项目所有 ``.min.js`` 的约定。
         """
         prism_unminified = (
             REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "prism.js"
         )
         assert prism_unminified.is_file(), (
             f"文件被误删：``{prism_unminified}``。"
-            "未压缩版 ``prism.js`` 是调试用源文件，应与 ``prism.min.js`` 并存。"
-            "如果要永久移除未压缩版，需要先在 ``scripts/minify_assets.py`` 与"
-            "测试套件 ``test_runtime_behavior.py::test_minified_source_file_sync`` 同步策略。"
+            "未压缩版 ``prism.js`` 是 ``prism.min.js`` 的源文件，应与它并存。"
+            "如果要永久移除，先改 ``scripts/minify_assets.py`` 与"
+            "``test_runtime_behavior.py::TestStaticResourceIntegrity::test_minified_source_file_sync``。"
         )
 
 
@@ -502,28 +496,27 @@ class TestCacheBustingVersionQueryParam:
         )
 
     def test_jinja2_variable_names_match_get_template_context(self) -> None:
-        """模板里 ``{{ <name>_version }}`` 的变量名必须能在 ``_get_template_context`` 找到。
+        """每条 preload 的 ``?v={{ <name> }}`` 变量都必须由 ``_get_template_context`` 提供，且非空。
 
-        渲染模板 head，确认各 ``?v=`` 占位符均为非空字符串。
-        空串表示 ``_compute_file_version`` 走了 fallback ``"1"`` 或变量未传入，
-        cache key 会退化。
+        没有这个变量，Jinja2 渲染出空的 ``?v=``，缓存键失效。
         """
         from ai_intervention_agent.web_ui import WebFeedbackUI
 
         ui = WebFeedbackUI(
             prompt="cache-busting test",
-            task_id="r27-2-cache-test",
+            task_id="cache-busting-test",
             port=8975,
         )
         ctx = ui._get_template_context()
 
-        # ``_get_template_context`` 中版本字段须存在且非空
-        for field in (
-            "i18n_js_version",
-            "state_js_version",
-            "marked_js_version",
-            "prism_min_js_version",
-        ):
+        # 变量名取自期望的 preload 列表，所有版本字段须存在且非空
+        var_pattern = re.compile(r"\?v=\{\{\s*(\w+)\s*\}\}")
+        fields: list[str] = []
+        for url in EXPECTED_PRELOADS:
+            found = var_pattern.search(url)
+            assert found is not None, f"``{url}`` 没有 ``?v={{{{ <name> }}}}``"
+            fields.append(found.group(1))
+        for field in fields:
             assert field in ctx, (
                 f"forward lock 违反：``_get_template_context`` 缺失 ``{field}``。"
                 "EXPECTED_PRELOADS 列表里的 ``?v={{ %s }}`` 占位符没有对应的 Python 字段，"
@@ -535,7 +528,7 @@ class TestCacheBustingVersionQueryParam:
             assert value is not None and len(str(value)) > 0, (
                 f"forward lock 违反：``_get_template_context`` 里 ``{field}`` 为空"
                 f"（实际值：``{value!r}``）。"
-                "应当返回 ``_compute_file_version(...)`` 的非空 8 位 mtime hash 字符串。"
+                "应当返回 ``_compute_file_version(...)`` 的非空 8 位 mtime 字符串。"
                 '如果文件不存在，``_compute_file_version`` 会返回 fallback ``"1"``，'
                 "也是非空——为空意味着调用链上有 bug 或者文件路径错了。"
             )

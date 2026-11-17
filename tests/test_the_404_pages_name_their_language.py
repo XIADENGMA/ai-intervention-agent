@@ -41,7 +41,7 @@ class TestThe404PagesNameTheirLanguage(unittest.TestCase):
     def test_the_template_page_is_english(self) -> None:
         page = self._get_page("/no-such-page")
 
-        self.assertIn("Task or page not found", page)
+        self.assertIn("Page not found", page)
         match = HTML_LANG.search(page)
         self.assertIsNotNone(match)
         assert match is not None
@@ -52,7 +52,7 @@ class TestThe404PagesNameTheirLanguage(unittest.TestCase):
         with patch("flask.render_template", side_effect=RuntimeError("no template")):
             page = self._get_page("/no-such-page")
 
-        self.assertIn("page or task not found", page)
+        self.assertIn("page or question not found", page)
         match = HTML_LANG.search(page)
         self.assertIsNotNone(match)
         assert match is not None

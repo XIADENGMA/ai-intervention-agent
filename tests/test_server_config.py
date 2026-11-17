@@ -463,7 +463,7 @@ class TestParseStructuredResponse(unittest.TestCase):
 
 
 class TestAppendPromptSuffixEmpty(unittest.TestCase):
-    """line 212: prompt_suffix 为空时直接返回"""
+    """prompt_suffix 为空时直接返回"""
 
     def test_empty_suffix_returns_text_unchanged(self):
         from ai_intervention_agent.server_config import (
@@ -485,7 +485,7 @@ class TestAppendPromptSuffixEmpty(unittest.TestCase):
 
 
 class TestParseStructuredResponseImageException(unittest.TestCase):
-    """lines 421-423: 图片处理抛异常"""
+    """图片处理抛异常"""
 
     def test_image_process_exception(self):
         with patch(
@@ -502,7 +502,7 @@ class TestParseStructuredResponseImageException(unittest.TestCase):
 
 
 class TestParseStructuredResponseUnknownType(unittest.TestCase):
-    """line 444: result 中包含未知类型"""
+    """result 中包含未知类型"""
 
     def test_unknown_type_in_result(self):
         import logging

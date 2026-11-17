@@ -90,7 +90,7 @@ class TestPrefersContrastMore(unittest.TestCase):
             "鼠标点击焦点（与现有 a11y 焦点策略一致）",
         )
 
-    def test_r256_media_block_present(self) -> None:
+    def test_media_block_present(self) -> None:
         """``@media (prefers-contrast: more)`` block must exist."""
         media_idx = self.css.find("@media (prefers-contrast: more)")
         self.assertGreater(media_idx, -1)

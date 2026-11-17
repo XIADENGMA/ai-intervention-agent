@@ -53,7 +53,7 @@ Bark 推送的可选参数：取值范围、规范化函数，以及把它们写
 
 ### `_parse_is_archive(value: Any) -> str | None`
 
-``default`` / ``always`` / ``never``；布尔和 ``1/0``、``true/false`` 也认（真是 always）；认不出是 ``None``。
+``default`` / ``always`` / ``never``；布尔和这些词也认：``1`` ``true`` ``yes`` ``y`` ``on`` 是 always，``0`` ``false`` ``no`` ``n`` ``off`` 是 never；认不出是 ``None``。
 
 ### `_parse_sound(value: Any) -> str | None`
 

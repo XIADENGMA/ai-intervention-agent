@@ -14,7 +14,8 @@
     uv run python scripts/check_css_quote_consistency.py --baseline 5
     uv run python scripts/check_css_quote_consistency.py --quiet
 
-退出码：``0`` 通过；``1`` 新增违规；``2`` 参数或 I/O 错误。
+退出码：``0`` 通过；``1`` 新增违规；``2`` 命令行参数错误（argparse 的退出码）。
+目标文件不存在或读不了时，只在 stderr 打印 ``WARN`` 并跳过这个文件，不影响退出码。
 """
 
 from __future__ import annotations

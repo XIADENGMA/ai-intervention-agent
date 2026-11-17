@@ -40,7 +40,7 @@ function pageNonce(html) {
   return match[1]
 }
 
-suite('Webview CSP compatibility (VSCode)', () => {
+suite('Webview CSP compatibility (VS Code)', () => {
   test('style-src trusts the per-load page nonce so MathJax stylesheets apply', async () => {
     const provider = makeProvider()
     try {

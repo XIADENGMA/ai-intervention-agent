@@ -160,7 +160,7 @@ class TestWebFeedbackUIFlaskApp(unittest.TestCase):
             self.assertIn("dataUriOnly", img_js)
 
     def test_main_css_has_markdown_code_wrapping_rules(self):
-        """回归测试：Markdown 代码内容应具备换行能力，避免网页端溢出"""
+        """回归测试：Markdown 代码内容应具备换行能力，避免 Web UI 溢出"""
         response = self.client.get("/static/css/main.css")
         if response.status_code != 200:
             self.skipTest("main.css 不存在，跳过 Markdown 代码换行回归测试")
@@ -297,7 +297,7 @@ class TestWebFeedbackUINotificationConfig(unittest.TestCase):
         self.assertEqual(config["bark_device_key"], "test_key")
 
     def test_update_notification_config_macos_native_enabled(self):
-        """测试更新 macOS 原生通知开关（VSCode 插件侧使用）"""
+        """测试更新 macOS 原生通知开关（VS Code 扩展侧使用）"""
         response = self.client.post(
             "/api/update-notification-config",
             data=json.dumps({"macosNativeEnabled": True}),

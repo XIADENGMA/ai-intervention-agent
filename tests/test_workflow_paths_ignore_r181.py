@@ -54,7 +54,7 @@ def _get_on_block(doc: dict) -> dict:
     return block
 
 
-class TestR181WorkflowPathsIgnore(unittest.TestCase):
+class TestWorkflowPathsIgnore(unittest.TestCase):
     """``.github/workflows/test.yml`` paths-ignore 必须排除 docs/md。"""
 
     def setUp(self) -> None:

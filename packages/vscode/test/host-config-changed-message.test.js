@@ -8,10 +8,10 @@ const vscode = require('vscode')
 const EXTENSION_ID = 'xiadengma.ai-intervention-agent'
 
 // What the server puts on its event stream when the configuration file changes: a reason and a hint in
-// English, written for the browser page ("reload the page"), whatever language anybody uses.
+// English, written for the browser page ("refresh the page"), whatever language anybody uses.
 const SERVER_PAYLOAD = JSON.stringify({
   reason: 'config_file_modified',
-  hint: 'Configuration file changed. Reload the page to see the latest values.'
+  hint: 'The config file changed. Refresh the page to see the latest content.'
 })
 
 function sleep(ms) {
@@ -239,7 +239,7 @@ suite('Host: a changed configuration file is announced in the language of the ho
         // Nothing else follows from the same event.
         await sleep(150)
         assert.deepStrictEqual(host.messages, [{ text: `${SYNC}${expected}`, timeout: 6000 }])
-        assert.ok(!host.messages[0].text.includes('Reload the page'), 'the hint written for the browser page is shown')
+        assert.ok(!host.messages[0].text.includes('Refresh the page'), 'the hint written for the browser page is shown')
       })
     })
   }

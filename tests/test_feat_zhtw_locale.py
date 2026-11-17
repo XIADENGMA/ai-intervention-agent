@@ -44,7 +44,7 @@ class TestArtifactsExist(unittest.TestCase):
         src = SCRIPT_PATH.read_text(encoding="utf-8")
         self.assertIn("PHRASE_MAP", src)
         self.assertIn("CHAR_MAP_v2", src)
-        self.assertIn("feat-zhtw-locale", src)
+        self.assertIn("_default_meta", src)
 
     def test_zh_tw_json_exists(self) -> None:
         self.assertTrue(ZH_TW_PATH.exists(), "需要 static/locales/zh-TW.json")
@@ -126,9 +126,12 @@ class TestTranslationQuality(unittest.TestCase):
         v = self.tw["settings"]["langZhTW"]
         self.assertEqual(v, "繁體中文")
 
-    def test_feedback_uses_huikui(self) -> None:
+    def test_reply_uses_huifu(self) -> None:
         v = self.tw["page"]["submitFeedbackBtn"]
-        self.assertIn("回饋", v, f"submitFeedbackBtn 应含「回饋」（实际：{v!r}）")
+        self.assertIn("回覆", v, f"submitFeedbackBtn 应含「回覆」（实际：{v!r}）")
+        self.assertNotIn(
+            "回复", v, f"submitFeedbackBtn 不应含简体「回复」（实际：{v!r}）"
+        )
 
 
 # ============================================================

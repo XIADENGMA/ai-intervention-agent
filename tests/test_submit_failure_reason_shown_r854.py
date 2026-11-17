@@ -37,7 +37,7 @@ needs_node = pytest.mark.skipif(
     shutil.which("node") is None, reason="node runtime unavailable"
 )
 
-ALREADY = "This task was already answered; this answer was not sent"
+ALREADY = "This question was already answered. Your reply was not sent."
 TOO_LARGE = "The request is too large"
 
 # (id, status, body, shown on the Web UI page, panel: ("reason", text) or ("status", n))

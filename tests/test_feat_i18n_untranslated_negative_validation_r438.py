@@ -86,7 +86,7 @@ SYNTH_NESTED_WITH_META = {
 # Test cases
 
 
-class TestR438SyntheticFullyDrifted(unittest.TestCase):
+class TestSyntheticFullyDrifted(unittest.TestCase):
     """完全复制 en 的 zh 必须被判为超比例。"""
 
     def test_synthetic_fully_drifted_detected(self) -> None:
@@ -110,7 +110,7 @@ class TestR438SyntheticFullyDrifted(unittest.TestCase):
         )
 
 
-class TestR438SyntheticHalfDrifted(unittest.TestCase):
+class TestSyntheticHalfDrifted(unittest.TestCase):
     """50% 未翻译必须超过 5% 上限。"""
 
     def test_synthetic_half_drifted_above_ceiling(self) -> None:
@@ -133,7 +133,7 @@ class TestR438SyntheticHalfDrifted(unittest.TestCase):
         )
 
 
-class TestR438SyntheticBalanced(unittest.TestCase):
+class TestSyntheticBalanced(unittest.TestCase):
     """正常翻译的合成数据应落在 5% 以内。"""
 
     def test_synthetic_balanced_below_ceiling(self) -> None:
@@ -151,7 +151,7 @@ class TestR438SyntheticBalanced(unittest.TestCase):
         )
 
 
-class TestR438MetaFieldFiltering(unittest.TestCase):
+class TestMetaFieldFiltering(unittest.TestCase):
     """``_flatten_strings`` 必须跳过 ``_meta`` 字段。"""
 
     def test_meta_field_filtered_out(self) -> None:

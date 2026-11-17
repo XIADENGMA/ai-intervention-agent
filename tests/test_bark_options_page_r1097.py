@@ -1144,6 +1144,7 @@ class TestTheMarkup:
             if node["tag"] == "legend" and _inside(node, "bark-options")
         ]
         assert [node["attrs"]["data-i18n"] for node in fieldsets] == [
+            "settings.barkSectionConnection",
             "settings.barkSectionAlert",
             "settings.barkSectionContent",
             "settings.barkSectionHistory",
@@ -1155,7 +1156,10 @@ class TestTheMarkup:
         assert page.order.index("bark-options") < page.order.index(
             "test-bark-notification-btn"
         )
-        assert page.order.index("bark-url-template") < page.order.index("bark-options")
+        assert page.order.index("bark-device-key") < page.order.index("bark-options")
+        # The address, the icon, and the tap action sit inside the fold, first.
+        assert page.order.index("bark-options") < page.order.index("bark-url")
+        assert page.order.index("bark-url-template") < page.order.index("bark-level")
 
     def test_the_ids_are_unique(self) -> None:
         text = TEMPLATE.read_text(encoding="utf-8")

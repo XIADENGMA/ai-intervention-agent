@@ -1,4 +1,4 @@
-"""Regression guard for the @aiia/tri-state-panel loader's failure path (T1 · C10c·F1).
+"""Regression guard for the @aiia/tri-state-panel loader's failure path.
 
 Why this test exists:
     The tri-state panel is mounted through a two-script handshake:
@@ -45,7 +45,7 @@ Static invariants this test pins:
    both loader and bootstrap) are still in place; do not drop them in a
    follow-up fix.
 
-Both Web UI source and VSCode mirror are checked; byte-parity is
+Both Web UI source and VS Code mirror are checked; byte-parity is
 already pinned by ``tests/test_tri_state_panel_parity.py``, but this
 test runs before parity would catch a drift so the failure message
 points at the *semantic* bug instead of a byte-hash diff.

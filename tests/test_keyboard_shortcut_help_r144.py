@@ -64,8 +64,8 @@ class TestConstants(unittest.TestCase):
     def test_trigger_key_constant(self):
         self.assertIn('var TRIGGER_KEY = "?";', self.src)
 
-    def test_shortcuts_array_six_items(self):
-        # 6 个 shortcut 条目：数 SHORTCUTS 列表里 i18nKey 的出现次数
+    def test_shortcuts_array_names_the_core_keys(self):
+        # SHORTCUTS 列表里要有这几个核心条目的 i18nKey
         keys_in_table = (
             "shortcuts.showHelp",
             "shortcuts.closeModal",
@@ -80,7 +80,7 @@ class TestConstants(unittest.TestCase):
 
 
 class TestApiSurface(unittest.TestCase):
-    """``window.AIIA_KEYBOARD_SHORTCUT_HELP`` exposes 5 functions + 3 constants."""
+    """``window.AIIA_KEYBOARD_SHORTCUT_HELP`` exposes three public functions, three constants and some helpers."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -188,7 +188,7 @@ class TestCssSelectors(unittest.TestCase):
 
 
 class TestI18nCoverage(unittest.TestCase):
-    """zh-CN + en + pseudo locale 都含新增 6 个 shortcuts.* keys。"""
+    """zh-CN、en 和 pseudo locale 都含 ``shortcuts.*`` 的这几个 key（见 ``expected_new_keys``）。"""
 
     expected_new_keys = {
         "shortcuts.helpSubtitle",

@@ -1,13 +1,13 @@
 {
   "displayName": "AI Intervention Agent",
-  "description": "在 VS Code 側邊欄整合 AI Intervention Agent，支援 interactive_feedback 互動流程、多任務分頁和倒數計時。",
+  "description": "在 VS Code 側邊欄回答 AI 的提問。每則提問一個分頁，附倒數計時和自動回覆。",
   "viewContainer.title": "AI Intervention Agent",
   "command.openPanel": "AI Intervention Agent: 打開面板",
-  "command.openSettings": "AI Intervention Agent: 打開設定（serverUrl）",
-  "config.serverUrl.description": "AI Intervention Agent 伺服器端地址（建議填寫到連接埠層級，例如 http://localhost:8080）",
-  "config.logLevel.description": "擴充功能日誌層級（Output 面板 → AI Intervention Agent）",
-  "config.i18nPseudoLocale.description": "使用偽本機化渲染 webview（僅限開發者；用於在視覺上檢查每一條可翻譯字串）。",
-  "config.i18nPseudoLocale.markdownDescription": "使用偽本機化（如 `[!! Šé·ŧŧ·íñ·ğš· !!]`）渲染 webview，便於看出硬編碼字串、拼接 bug 和版面溢出。**僅限開發者。** 日常使用請保持關閉。",
-  "config.webview.retainContextWhenHidden.description": "隱藏側邊欄時繼續保留 webview 上下文（開發/診斷用；記憶體開銷更高）。",
-  "config.webview.retainContextWhenHidden.markdownDescription": "隱藏側邊欄時繼續保留 webview 的 DOM 和 JavaScript 上下文。日常使用建議保持關閉：面板透過 `getState`/`setState` 儲存文字和勾選，這是 VS Code 文件建議的低開銷路徑，附加的圖片由擴充功能儲存。僅在 benchmark 或診斷複雜的恢復行為時開啟。"
+  "command.openSettings": "AI Intervention Agent: 設定服務位址",
+  "config.serverUrl.description": "AI Intervention Agent 服務的位址，要帶連接埠。例如：http://localhost:8080",
+  "config.logLevel.description": "擴充功能寫入記錄的詳細程度（輸出面板 → AI Intervention Agent）",
+  "config.i18nPseudoLocale.description": "使用偽在地化渲染 webview（僅限開發者；用於在視覺上檢查每一條可翻譯字串）。",
+  "config.i18nPseudoLocale.markdownDescription": "使用偽在地化（如 `[!! Šé·ŧŧ·íñ·ğš· !!]`）渲染 webview，便於看出硬編碼字串、拼接 bug 和版面溢出。**僅限開發者。** 日常使用請保持關閉。",
+  "config.webview.retainContextWhenHidden.description": "隱藏側邊欄時繼續保留 webview 上下文（開發/診斷用；記憶體開銷更高；改後需重新載入視窗）。",
+  "config.webview.retainContextWhenHidden.markdownDescription": "隱藏側邊欄時繼續保留 webview 的 DOM 和 JavaScript 上下文。日常使用建議保持關閉：面板透過 `getState`/`setState` 儲存文字和勾選，這是 VS Code 文件建議的低開銷路徑，附加的圖片由擴充功能儲存。僅在做基準測試或診斷複雜的恢復行為時開啟。改動後需要重新載入視窗。"
 }

@@ -10,7 +10,9 @@ from __future__ import annotations
 import asyncio
 import inspect
 import re
+import time
 import unittest
+from collections.abc import AsyncIterator
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -34,12 +36,11 @@ def _read_multi_task_js_source() -> str:
 
 
 def _extract_function_source(module_source: str, func_name: str) -> str:
-    """从源码中提取顶层 ``async def`` / ``def`` 函数体（含 nested 闭包）。
+    """用正则取出顶层 ``async def`` / ``def`` 函数的源码文本（含嵌套闭包）。
 
-    这里手写而不依赖 ``ast`` 是因为 ``wait_for_task_completion`` 内部
-    定义了 ``_fetch_result`` / ``_sse_listener`` / ``_poll_fallback``
-    三个嵌套闭包，这些闭包的源码必须随父函数一起提取，否则 invariant
-    测试无法 grep 到内部 set / clear 调用。
+    ``wait_for_task_completion`` 里有 ``_fetch_result`` / ``_sse_listener`` /
+    ``_poll_fallback`` 等嵌套闭包。它们的源码随父函数一起取出，
+    源码测试才能在文本里找到内部的 set / clear 调用。
     """
     pattern = (
         rf"((?:async\s+)?def\s+{re.escape(func_name)}\s*\([^)]*\)[^:]*:.*?)"
@@ -89,8 +90,8 @@ def _extract_nested_closure(parent_body: str, closure_name: str) -> str:
 class TestConstantsExist(unittest.TestCase):
     """``_POLL_INTERVAL_FAST_S`` / ``_POLL_INTERVAL_SAFETY_NET_S`` 必须存在。
 
-    没有这两个常量，``_poll_fallback`` 内部就只能写魔法数字，未来调整
-    节奏需要扫描多处；提到模块顶部还便于测试 reference + 文档引用。
+    没有这两个常量，``_poll_fallback`` 里就只能写魔法数字，调整节奏要改多处；
+    放在模块顶部，测试和文档也能直接引用。
     """
 
     def test_fast_constant_defined(self) -> None:
@@ -115,7 +116,7 @@ class TestConstantsExist(unittest.TestCase):
         )
 
     def test_fast_constant_is_float(self) -> None:
-        """``asyncio.wait_for`` 的 timeout 参数必须是 float / int。"""
+        """间隔用 float（与 ``asyncio.wait_for`` 的 timeout 参数一致）。"""
         self.assertIsInstance(server_feedback._POLL_INTERVAL_FAST_S, float)
 
     def test_safety_net_constant_is_float(self) -> None:
@@ -166,15 +167,12 @@ class TestSourceInvariants(unittest.TestCase):
     def test_sse_listener_sets_sse_connected_inside_stream(self) -> None:
         """SSE 进入 stream 主循环前必须 set ``sse_connected``。
 
-        如果 set 在 stream 外（例如 listener 入口）就会有 false-positive
-        此时 SSE 还没真正连上，poll 已经按 30s 节奏，导致首个事件
-        延迟最多 30s。set 的位置必须紧跟 ``sc.stream(...)`` 后。
+        set 在 stream 之外（例如 listener 入口）会误报“已连接”：
+        SSE 还没连上，poll 已经改成 30 s 一次，首个事件最多晚 30 s。
+        set 必须紧跟在 ``stream_client.stream(...)`` 之后、主循环之前。
 
-        实现策略：用字符串索引代替"嵌套括号"正则；前者鲁棒，后者
-        无法跨多行 ``stream_client.stream("GET", sse_url, timeout=httpx.Timeout(...))``
-        正确匹配（嵌套括号让 [^)]* 提前停止）。
-
-        listener 体内即时 ``get_async_client``；本测试匹配 ``stream_client.stream(``。
+        用字符串位置而不是正则：``stream(...)`` 的参数跨多行且带嵌套括号，
+        ``[^)]*`` 会提前停下。
         """
         body = self.sse_listener_body
         stream_idx = body.find("stream_client.stream(")
@@ -191,7 +189,7 @@ class TestSourceInvariants(unittest.TestCase):
         self.assertIn(
             "sse_connected.set()",
             between,
-            "sse_connected.set() 必须在 sc.stream(...) 与 async for 主循环之间",
+            "sse_connected.set() 必须在 stream_client.stream(...) 与 async for 主循环之间",
         )
 
     def test_sse_listener_clears_sse_connected_in_finally(self) -> None:
@@ -243,34 +241,27 @@ class TestSourceInvariants(unittest.TestCase):
         )
 
     def test_poll_fallback_no_hardcoded_2s_interval(self) -> None:
-        """``_poll_fallback`` 不得再保留 ``_INTERVAL = 2.0`` 局部常量。"""
+        """``_poll_fallback`` 不得写死 ``_INTERVAL = 2.0`` 这样的局部常量。"""
         self.assertNotRegex(
             self.poll_fallback_body,
             r"_INTERVAL\s*=\s*2\.0",
-            "_poll_fallback 不应再有 hardcoded _INTERVAL = 2.0",
+            "_poll_fallback 不应写死 _INTERVAL = 2.0",
         )
 
-    def test_poll_fallback_safety_net_branch_appears_before_fast(self) -> None:
-        """三元表达式的语义：``safety_net if connected else fast``。
-        这条 invariant 防止"if-else 反向写错"的回归。"""
-        body = self.poll_fallback_body
-        safety_idx = body.find("_POLL_INTERVAL_SAFETY_NET_S")
-        fast_idx = body.find("_POLL_INTERVAL_FAST_S")
-        self.assertGreaterEqual(safety_idx, 0)
-        self.assertGreaterEqual(fast_idx, 0)
-        # 三元表达式：safety 在 if 之前出现，fast 在 else 之后；具体格式取决于
-        # 三元的写法。这里至少保证两个常量都被引用，且 safety_net 关联 is_set()。
-        # 抓取使用 safety 的整行/片段
-        snippet_match = re.search(
-            r"interval\s*=\s*\(?\s*_POLL_INTERVAL_SAFETY_NET_S[\s\S]{0,200}?_POLL_INTERVAL_FAST_S",
-            body,
-        )
-        self.assertIsNotNone(
-            snippet_match,
-            "interval = ... 三元表达式的顺序必须是 safety_net if ... else fast",
+    def test_poll_fallback_picks_safety_net_only_when_connected(self) -> None:
+        """间隔表达式必须是 ``safety_net if sse_connected.is_set() else fast``。
+
+        两个分支写反时，这条会失败；行为测试见 ``TestPollIntervalFollowsTheSseState``。
+        """
+        self.assertRegex(
+            self.poll_fallback_body,
+            r"interval\s*=\s*\(?\s*_POLL_INTERVAL_SAFETY_NET_S\s+"
+            r"if\s+sse_connected\.is_set\(\)\s+"
+            r"else\s+_POLL_INTERVAL_FAST_S",
+            "interval = ... 必须是 safety_net if sse_connected.is_set() else fast",
         )
 
-    # --- 不再有冗余的 set/clear ---
+    # --- set / clear 各一处 ---
 
     def test_sse_connected_set_appears_exactly_once(self) -> None:
         """``sse_connected.set()`` 在整个 ``wait_for_task_completion`` 函数体内
@@ -293,7 +284,7 @@ class TestSourceInvariants(unittest.TestCase):
 
 
 class TestPollFallbackBehaviorWithoutSSE(unittest.TestCase):
-    """SSE 未连接时 ``_poll_fallback`` 仍按 2 s 节奏；完成检测等行为不变。"""
+    """SSE 未连接时 ``_poll_fallback`` 按 2 s 节奏拉取，完成与 404 都能正确收场。"""
 
     def _mock_async_client(self, *, get_side_effect=None, get_return_value=None):
         client = MagicMock()
@@ -308,8 +299,10 @@ class TestPollFallbackBehaviorWithoutSSE(unittest.TestCase):
 
     @patch("ai_intervention_agent.service_manager.get_web_ui_config")
     @patch("ai_intervention_agent.service_manager.get_async_client")
-    def test_completion_via_poll_still_works(self, mock_get_client, mock_get_cfg):
-        """SSE 永远不连接（httpx blocked），poll 第二次拉到 completed → 正常返回。"""
+    def test_completion_via_poll_when_sse_is_blocked(
+        self, mock_get_client, mock_get_cfg
+    ):
+        """SSE 永远不连接，poll 第二次拉到 completed → 返回结果，共两次 GET。"""
         from ai_intervention_agent.service_manager import WebUIConfig
 
         cfg = WebUIConfig(
@@ -339,16 +332,21 @@ class TestPollFallbackBehaviorWithoutSSE(unittest.TestCase):
                 "result": {"user_input": "ok-from-poll"},
             },
         }
-        mock_get_client.return_value = self._mock_async_client(
+        client = self._mock_async_client(
             get_side_effect=[in_progress, completed, completed]
         )
+        mock_get_client.return_value = client
 
-        with patch("ai_intervention_agent.server_config.BACKEND_MIN", 1):
+        with (
+            patch("ai_intervention_agent.server_config.BACKEND_MIN", 1),
+            patch.object(server_feedback, "_POLL_INTERVAL_FAST_S", 0.05),
+        ):
             result = asyncio.run(
                 server_feedback.wait_for_task_completion("t-poll", timeout=5)
             )
 
         self.assertEqual(result.get("user_input"), "ok-from-poll")
+        self.assertEqual(client.get.call_count, 2)
 
     @patch("ai_intervention_agent.service_manager.get_web_ui_config")
     @patch("ai_intervention_agent.service_manager.get_async_client")
@@ -401,8 +399,8 @@ class TestPollFallbackBehaviorWithoutSSE(unittest.TestCase):
 
     @patch("ai_intervention_agent.service_manager.get_web_ui_config")
     @patch("ai_intervention_agent.service_manager.get_async_client")
-    def test_404_still_returns_resubmit(self, mock_get_client, mock_get_cfg):
-        """既有契约：``_fetch_result`` 收到 404 → 立即返回 resubmit_response。"""
+    def test_404_returns_resubmit(self, mock_get_client, mock_get_cfg):
+        """``_fetch_result`` 收到 404 → 立即返回 resubmit_response，只拉一次。"""
         from ai_intervention_agent.service_manager import WebUIConfig
 
         cfg = WebUIConfig(
@@ -418,53 +416,18 @@ class TestPollFallbackBehaviorWithoutSSE(unittest.TestCase):
 
         gone = MagicMock()
         gone.status_code = 404
-        mock_get_client.return_value = self._mock_async_client(get_return_value=gone)
+        client = self._mock_async_client(get_return_value=gone)
+        mock_get_client.return_value = client
 
         with patch("ai_intervention_agent.server_config.BACKEND_MIN", 1):
             result = asyncio.run(
                 server_feedback.wait_for_task_completion("t-404", timeout=5)
             )
 
-        self.assertIn("text", result)
+        from ai_intervention_agent import server_config
 
-    @patch("ai_intervention_agent.service_manager.get_web_ui_config")
-    @patch("ai_intervention_agent.service_manager.get_async_client")
-    def test_poll_uses_fast_interval_when_sse_never_connects(
-        self, mock_get_client, mock_get_cfg
-    ):
-        """SSE 一直不连接（httpx 测试 fixture 阻止真实 SSE），poll 应当
-        按 2 s 节奏运行，通过 timeout=3s 时段内的 GET 调用次数验证。
-
-        预期：3 s 内至少完成一次 fetch + 一次 wait（2 s）= 至少 1-2 次 GET 调用，
-        远小于 30s 节奏（那种情况下只会有 1 次 GET）。
-        """
-        from ai_intervention_agent.service_manager import WebUIConfig
-
-        cfg = WebUIConfig(
-            host="127.0.0.1",
-            port=8088,
-            language="auto",
-            timeout=5,
-            max_retries=0,
-            retry_delay=0.1,
-            external_base_url="",
-        )
-        mock_get_cfg.return_value = (cfg, 60)
-
-        ticking = MagicMock()
-        ticking.status_code = 200
-        ticking.json.return_value = {
-            "success": True,
-            "task": {"status": "active", "result": None},
-        }
-        client = self._mock_async_client(get_return_value=ticking)
-        mock_get_client.return_value = client
-
-        with patch("ai_intervention_agent.server_config.BACKEND_MIN", 1):
-            asyncio.run(server_feedback.wait_for_task_completion("t-fast", timeout=3))
-
-        # 3s 超时、2s 间隔下 GET 至少 2 次（smoke，非唯一强断言）。
-        self.assertGreaterEqual(client.get.call_count, 2)
+        self.assertEqual(result, server_config._make_resubmit_response(as_mcp=False))
+        self.assertEqual(client.get.call_count, 1)
 
 
 # Section 4：文档契约
@@ -529,101 +492,135 @@ class TestFrontendBackendConstantAlignment(unittest.TestCase):
         )
 
 
-# Section 6：interval 选择逻辑
+# Section 6：间隔随 SSE 状态变化（行为）
 
 
-class TestPollIntervalSelectionLogic(unittest.TestCase):
-    """直接验证"interval 选择三元逻辑"：用一个独立的 ``asyncio.Event``
-    模拟 ``sse_connected`` 状态，调用相同的判断式，确认行为正确。
+class _HangingStream:
+    """假的 SSE 响应：连上之后一直不发任何一行。"""
 
-    这等价于把 ``_poll_fallback`` 内部 interval 选择逻辑抽出来单测，既能挡住
-    "if-else 顺序写反"的回归，又能挡住"sse_connected.is_set() 写成
-    sse_connected"（少了一个 ``.is_set()`` 调用，会变成总返回 truthy）的
-    回归。
+    async def __aenter__(self) -> _HangingStream:
+        return self
+
+    async def __aexit__(self, *exc_info: object) -> bool:
+        return False
+
+    async def aiter_lines(self) -> AsyncIterator[str]:
+        await asyncio.Event().wait()
+        yield ""
+
+
+class _EndingStream(_HangingStream):
+    """假的 SSE 响应：连上 ``after`` 秒后正常结束（不发任何一行）。"""
+
+    def __init__(self, after: float) -> None:
+        self._after = after
+
+    async def aiter_lines(self) -> AsyncIterator[str]:
+        await asyncio.sleep(self._after)
+        for line in ():
+            yield line
+
+
+class TestPollIntervalFollowsTheSseState(unittest.TestCase):
+    """轮询间隔随 ``sse_connected`` 变化：没连上 2 s 一次，连上后 30 s 一次。
+
+    每次等 1 s，答案永远不来。快间隔缩到 0.1 s，省掉真实的 2 s 睡眠；
+    测试读每次 ``GET`` 任务发生的时刻。
     """
 
-    @staticmethod
-    def _select_interval(sse_connected: asyncio.Event) -> float:
-        """与 ``_poll_fallback`` 内部三元写法完全一致的逻辑副本。
+    def _get_times(self, stream: object) -> list[float]:
+        """跑一次等待，返回每次 ``GET`` 距开始的秒数。``stream`` 是 SSE 假响应或异常。"""
+        from ai_intervention_agent.service_manager import WebUIConfig
 
-        如果 ``server_feedback._poll_fallback`` 改了，这里也要同步；本测
-        试同时 lock 实现源码中的常量名（见
-        ``TestSourceInvariants::test_poll_fallback_uses_*``）。
-        """
-        return (
-            server_feedback._POLL_INTERVAL_SAFETY_NET_S
-            if sse_connected.is_set()
-            else server_feedback._POLL_INTERVAL_FAST_S
+        cfg = WebUIConfig(
+            host="127.0.0.1",
+            port=8088,
+            language="auto",
+            timeout=5,
+            max_retries=0,
+            retry_delay=0.1,
+            external_base_url="",
         )
+        waiting = MagicMock()
+        waiting.status_code = 200
+        waiting.json.return_value = {
+            "success": True,
+            "task": {"status": "active", "result": None},
+        }
+        times: list[float] = []
+        started = time.monotonic()
 
-    def test_disconnected_chooses_fast(self) -> None:
-        ev = asyncio.Event()
-        self.assertEqual(
-            self._select_interval(ev), server_feedback._POLL_INTERVAL_FAST_S
-        )
+        async def get(*_args: object, **_kwargs: object) -> MagicMock:
+            times.append(time.monotonic() - started)
+            return waiting
 
-    def test_connected_chooses_safety_net(self) -> None:
-        ev = asyncio.Event()
-        ev.set()
-        self.assertEqual(
-            self._select_interval(ev),
-            server_feedback._POLL_INTERVAL_SAFETY_NET_S,
-        )
+        client = MagicMock()
+        client.get = AsyncMock(side_effect=get)
+        client.post = AsyncMock(return_value=MagicMock(status_code=200))
+        if isinstance(stream, BaseException):
+            client.stream = MagicMock(side_effect=stream)
+        else:
+            client.stream = MagicMock(return_value=stream)
 
-    def test_set_then_clear_returns_to_fast(self) -> None:
-        """模拟 SSE 连接 → 断开 → 下一次 poll 必须回到 2 s 紧密兜底。"""
-        ev = asyncio.Event()
-        ev.set()
-        self.assertEqual(
-            self._select_interval(ev),
-            server_feedback._POLL_INTERVAL_SAFETY_NET_S,
-        )
-        ev.clear()
-        self.assertEqual(
-            self._select_interval(ev), server_feedback._POLL_INTERVAL_FAST_S
-        )
+        with (
+            patch(
+                "ai_intervention_agent.service_manager.get_web_ui_config",
+                return_value=(cfg, 60),
+            ),
+            patch(
+                "ai_intervention_agent.service_manager.get_async_client",
+                return_value=client,
+            ),
+            patch("ai_intervention_agent.server_config.BACKEND_MIN", 1),
+            patch.object(server_feedback, "_POLL_INTERVAL_FAST_S", 0.1),
+            patch.object(server_feedback, "_FETCH_RETRY_BACKOFF_S", (0.0,)),
+        ):
+            started = time.monotonic()
+            asyncio.run(
+                server_feedback.wait_for_task_completion("t-cadence", timeout=1)
+            )
+        return times
 
-    def test_multiple_set_idempotent(self) -> None:
-        """多次 set 不影响选择结果（``asyncio.Event.set()`` 是幂等的）。"""
-        ev = asyncio.Event()
-        ev.set()
-        ev.set()
-        ev.set()
-        self.assertEqual(
-            self._select_interval(ev),
-            server_feedback._POLL_INTERVAL_SAFETY_NET_S,
-        )
+    def test_without_sse_the_poll_repeats_at_the_fast_interval(self) -> None:
+        times = self._get_times(RuntimeError("SSE blocked in test"))
+        polls = [t for t in times if 0.05 < t < 0.95]
+        self.assertGreaterEqual(len(polls), 4, times)
 
-    def test_multiple_clear_idempotent(self) -> None:
-        ev = asyncio.Event()
-        ev.clear()
-        ev.clear()
-        self.assertEqual(
-            self._select_interval(ev), server_feedback._POLL_INTERVAL_FAST_S
-        )
+    def test_with_sse_connected_the_poll_waits_for_the_safety_net(self) -> None:
+        times = self._get_times(_HangingStream())
+        # 第一次拉取在开头，下一次是到期时的探测；中间一次也没有。
+        self.assertEqual([t for t in times if 0.05 < t < 0.95], [], times)
+        self.assertGreaterEqual(len(times), 2, times)
+
+    def test_when_sse_ends_the_poll_wakes_and_returns_to_the_fast_interval(
+        self,
+    ) -> None:
+        times = self._get_times(_EndingStream(after=0.3))
+        # 连着的 0.3 s 里没有拉取；SSE 结束的那一刻叫醒轮询，之后恢复快间隔。
+        self.assertEqual([t for t in times if 0.05 < t < 0.25], [], times)
+        self.assertGreaterEqual(len([t for t in times if 0.3 <= t < 0.95]), 4, times)
 
 
 # Section 7：协程结构
 
 
 class TestCoroutineStructure(unittest.TestCase):
-    """``wait_for_task_completion`` 仍为 ``async def``，闭包结构未变。"""
+    """``wait_for_task_completion`` 是 ``async def``，签名为 ``(task_id, timeout=260)``。"""
 
     def test_wait_for_task_completion_is_coroutine_function(self) -> None:
         self.assertTrue(
             inspect.iscoroutinefunction(server_feedback.wait_for_task_completion)
         )
 
-    def test_wait_for_task_completion_signature_unchanged(self) -> None:
+    def test_wait_for_task_completion_signature(self) -> None:
         sig = inspect.signature(server_feedback.wait_for_task_completion)
         params = list(sig.parameters.keys())
         self.assertEqual(params, ["task_id", "timeout"])
         self.assertEqual(sig.parameters["timeout"].default, 260)
 
     def test_module_constants_are_module_level(self) -> None:
-        """``_POLL_INTERVAL_FAST_S`` / ``_POLL_INTERVAL_SAFETY_NET_S`` 必须在
-        模块层（不是 wait_for_task_completion 的局部）才能被外部测试与
-        监控引用。"""
+        """``_POLL_INTERVAL_FAST_S`` / ``_POLL_INTERVAL_SAFETY_NET_S`` 在模块层，
+        不是 ``wait_for_task_completion`` 的局部变量，测试才能替换它们。"""
         members = dict(inspect.getmembers(server_feedback))
         self.assertIn("_POLL_INTERVAL_FAST_S", members)
         self.assertIn("_POLL_INTERVAL_SAFETY_NET_S", members)

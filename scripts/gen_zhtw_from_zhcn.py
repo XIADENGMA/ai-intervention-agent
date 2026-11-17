@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""feat-zhtw-locale：从 zh-CN.json 合并派生 zh-TW.json（及 VS Code 宿主文案）。
+"""从 zh-CN.json 合并派生 zh-TW.json（及 VS Code 宿主文案）。
 
 dev-only，不依赖 OpenCC。先按 ``PHRASE_MAP`` 做最长匹配词组替换，再用
 ``CHAR_MAP_v2`` 做字符级简繁映射。默认合并：已有 zh-TW 译文保留，只补缺失
@@ -58,7 +58,7 @@ ZH_TW_PATH = _VARIANTS["web"][1]
 
 
 PHRASE_MAP: dict[str, str] = {
-    "简体中文": "繁體中文",
+    "创建": "建立",
     "界面语言": "介面語言",
     "界面": "介面",
     "设置": "設定",
@@ -738,6 +738,15 @@ CHAR_MAP_v2: dict[str, str] = {
     "规": "規",
     "两": "兩",
     "严": "嚴",
+    # 设置页的回复与通知文案里曾缺映射的字。
+    "删": "刪",
+    "场": "場",
+    "带": "帶",
+    "弹": "彈",
+    "样": "樣",
+    "给": "給",
+    "询": "詢",
+    "创": "創",
 }
 
 
@@ -773,9 +782,15 @@ def _apply_char_map(text: str) -> str:
     return "".join(out_chars)
 
 
+# 语言列表里每种语言用自己的名字写：简体中文在任何界面语言下都写成「简体中文」，不转成繁体。
+_KEEP_AS_IS: frozenset[str] = frozenset({"简体中文"})
+
+
 def _convert_value(value):
-    """递归把 dict / list / str 里的所有字符串转换成繁体。"""
+    """递归把 dict / list / str 里的所有字符串转换成繁体（``_KEEP_AS_IS`` 里的整串除外）。"""
     if isinstance(value, str):
+        if value in _KEEP_AS_IS:
+            return value
         return _apply_char_map(_apply_phrase_map(value))
     if isinstance(value, dict):
         return {k: _convert_value(v) for k, v in value.items()}
@@ -792,9 +807,9 @@ def _default_meta() -> dict:
     """``_meta.translationNote``：注明派生来源并邀请 native review。"""
     return {
         "translationNote": (
-            "Auto-derived from zh-CN.json by scripts/gen_zhtw_from_zhcn.py "
-            "(feat-zhtw-locale §3.3 MVP). Quality is best-effort; native "
-            "zh-TW review welcome via PR to refine specific keys."
+            "Auto-derived from zh-CN.json by scripts/gen_zhtw_from_zhcn.py. "
+            "Quality is best-effort; native zh-TW review welcome via PR to "
+            "refine specific keys."
         ),
         "derivedFrom": "zh-CN",
         "source": "scripts/gen_zhtw_from_zhcn.py",

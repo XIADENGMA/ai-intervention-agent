@@ -7,7 +7,7 @@
 [notification]
 # 总开关 / Master switch
 enabled = true
-# 调试模式（仅影响通知模块日志详细程度）/ Debug mode (only affects notification module log verbosity)
+# 调试模式（把通知模块的日志级别设为 DEBUG：启动时读取一次，修改后需重启。开着时，Bark 发送失败还会把错误详情写进事件的 metadata，这一条不用重启）/ Debug mode (sets the notification module log level to DEBUG: read once at start, restart to apply. While on, a failed Bark push also puts the error detail into the event metadata, with no restart needed)
 debug = false
 # Web浏览器通知 / Web browser notifications
 web_enabled = true
@@ -18,7 +18,7 @@ web_icon = "default"
 web_timeout = 5000
 # 桌面系统通知 / Desktop system notification (via plyer; macOS also needs pyobjus; off by default to avoid unexpected popups)
 system_enabled = false
-# macOS 原生通知 / macOS native notification (mainly used by the VS Code / Cursor extension; the backend only stores it)
+# macOS 通知横幅 / macOS notification banner (shown by the VS Code / Cursor extension; the backend only stores it)
 macos_native_enabled = true
 # 声音通知 / Sound notification
 sound_enabled = true
@@ -27,8 +27,9 @@ sound_mute = false
 sound_file = "default"
 # 声音音量 / Sound volume - range [0, 100], out-of-range values auto-clamped
 sound_volume = 80
-# 移动端优化 / Mobile optimization
+# 保留项，没有作用 / Kept for old configs, no effect
 mobile_optimized = true
+# 移动端震动 / Vibration on mobile (browsers usually need a user interaction first)
 mobile_vibrate = true
 # Bark 推送通知配置 / Bark push notification settings
 bark_enabled = false
@@ -62,8 +63,8 @@ bark_call = false
 bark_group = ""
 # Bark 保存到历史 / Save the push to the Bark history - valid: default (the setting in the Bark app) / always / never
 bark_is_archive = "default"
-# Bark 历史保留秒数 / How long an archived push stays in the Bark history, in seconds - range [0, 31536000]; 0 = no expiry
-# Bark treats a ttl of 0 or less as "do not archive", so 0 here means that the parameter is left out.
+# Bark 历史保留秒数 / How long an archived push stays in the Bark history, in seconds - range [0, 31536000]; 0 = the Bark app decides
+# Bark reads a ttl of 0 or less as "do not save this push", so 0 here means that the agent sends no ttl.
 bark_ttl = 0
 # Bark 副标题 / Bark subtitle, shown under the title (empty = none); at most 100 characters
 bark_subtitle = ""
@@ -237,12 +238,12 @@ api_token_rotated_at = ""
 # ──────────────────────────────────────────────
 [mdns]
 # 是否启用 mDNS / Enable mDNS
-# - true: 强制启用 / Force enable
+# - true: 强制启用；监听地址是回环地址时仍不发布，只记一条警告 / Force enable; on a loopback bind nothing is published and a warning is logged
 # - false: 强制禁用 / Force disable
 # - "auto": 自动 / Auto (enabled when bind_interface is not 127.0.0.1/localhost/::1)
 enabled = "auto"
 # mDNS 主机名 / mDNS hostname (default: ai.local)
-# 浏览器可直接访问 / Browser can access directly: http://ai.local:8080
+# mDNS 发布后，局域网里的浏览器可访问 / Once mDNS publishes, a browser on the LAN can open: http://ai.local:8080
 hostname = "ai.local"
 # DNS-SD 服务实例名 / DNS-SD service instance name (for service discovery, e.g. avahi-browse / dns-sd)
 service_name = "AI Intervention Agent"
@@ -265,14 +266,14 @@ service_name = "AI Intervention Agent"
 # 后端最大等待时间(秒) / Backend max wait time (seconds) - range [10, 7200]
 # 限制后端第一次等待的最长时间（规则见上） / Limits the first backend wait (see the rules above)
 backend_max_wait = 600
-# 前端自动重调倒计时(秒) / Frontend auto-resubmit countdown (seconds) - range [10, 3600], 0=disabled
+# 自动回复倒计时(秒) / Auto-reply countdown (seconds) - range [10, 3600], 0=off
 # 参考 Cursor 5分钟超时 / Based on Cursor 5-min session timeout, recommend 4 min (240s)
 frontend_countdown = 240
 # 错误/超时时的提示语 / Prompt on error/timeout (guides AI to re-invoke the tool)
 # 空字符串使用默认值；超过 100000 字符会被截断
 # Empty string uses default; truncated beyond 100000 chars
 resubmit_prompt = "请立即调用 interactive_feedback 工具"
-# 重调提示语的后续句子 / Follow-up texts of the resubmit prompt
+# 从第 2 次自动回复起的句子 / Wording from the 2nd auto-reply
 # 第 1 轮没人回答时说 resubmit_prompt；从第 2 轮起依次说这里的句子，于是越催越直白，或者轮流换着说
 # The first unanswered round says resubmit_prompt; from the second round on, these texts follow in order
 # 轮数在每个 MCP 进程里各数各的：连续没人回答的轮次（等待超时，或页面 / 面板的倒计时代答），有人回答就从头数
@@ -285,19 +286,19 @@ resubmit_followups = []
 # - "escalate": 依次用完，最后一句一直说下去 / in order; the last one is repeated
 # - "rotate": 和 resubmit_prompt 轮流，用完最后一句回到第一句 / together with resubmit_prompt in turn; after the last one, start over
 resubmit_mode = "escalate"
-# 追加到反馈末尾的提示语 / Suffix appended to user feedback (maintains session continuity)
+# 回复附加语，加在每条回复末尾 / Text added to the end of every reply (asks the AI to keep calling this tool)
 # 可为空字符串；超过 100000 字符会被截断
 # Can be empty; truncated beyond 100000 chars
 prompt_suffix = "\n请积极调用 interactive_feedback 工具"
-# 按任务换后缀 / Suffix by task
+# 特定提问换一种附加语 / Different text for some questions
 # 任务的 loop_phase（条目里写作 phase）和 header_label（写作 label）符合某一项的条件时，追加那一项的 suffix 而不是 prompt_suffix；
 # 从上到下，第一项符合的算数
 # When the loop_phase (written phase in an entry) and header_label (written label) of a task meet the conditions of an entry, that entry's suffix is
 # appended instead of prompt_suffix; the first entry that fits wins
-# 条件不分大小写、忽略首尾空白，没写的条件不限；suffix 为空串 = 这种任务不加后缀；
+# 条件不分大小写、忽略首尾空白，没写的条件不限；suffix 为空串 = 这种任务不加附加语；
 # 最多 20 项，[] = 都用 prompt_suffix（默认）
 # Conditions ignore case and surrounding white space, a condition left out matches anything;
-# an empty suffix = no suffix for such tasks; at most 20 entries, [] = always prompt_suffix (default)
+# an empty suffix = nothing is added for such tasks; at most 20 entries, [] = always prompt_suffix (default)
 # 要启用：把紧跟在下面这几行之后的 prompt_suffix_presets = [] 换成下面的写法（同一个键不能写两次）
 # To use it: replace the prompt_suffix_presets = [] line right after the lines below with them (a key cannot be written twice)
 # prompt_suffix_presets = [
@@ -305,7 +306,7 @@ prompt_suffix = "\n请积极调用 interactive_feedback 工具"
 #   { label = "Auth", suffix = "" },
 # ]
 prompt_suffix_presets = []
-# 反馈输入框 "/" 选择器扫描的目录 / Directories scanned by the "/" picker of the feedback box
+# 回复框 "/" 选择器扫描的目录 / Directories scanned by the "/" picker of the reply box
 # "auto" = 常见 skills / commands 位置（项目与 ~ 下的 .cursor .agents .claude .codex）/ the well-known skills & commands locations (project and ~)
 # 其他条目为目录路径，支持 ~ 与相对路径；名为 commands / prompts 的目录读取顶层 *.md 作为命令
 # Other entries are directories (~ and relative paths are expanded); folders named commands / prompts are read as top-level *.md commands

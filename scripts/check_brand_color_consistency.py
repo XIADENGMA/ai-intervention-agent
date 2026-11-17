@@ -18,7 +18,8 @@
     uv run python scripts/check_brand_color_consistency.py --baseline 50 --hex-baseline 5
     uv run python scripts/check_brand_color_consistency.py --root my/styles --quiet
 
-退出码：``0`` 通过；``1`` 超过 baseline；``2`` 参数或 I/O 错误。
+退出码：``0`` 通过；``1`` 超过 baseline；``2`` ``--root`` 目录不存在，或命令行参数错误。
+单个 CSS 文件读不了时，只打印警告并跳过这个文件。
 
 pre-commit 可通过 local hook 在改动 ``src/ai_intervention_agent/static/css/*.css`` 时运行。
 """

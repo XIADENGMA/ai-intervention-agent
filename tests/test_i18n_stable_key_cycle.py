@@ -149,7 +149,7 @@ class TestCycleVSCode(_CycleMixin):
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
 class TestCycleByteParity(unittest.TestCase):
     """即便走环降级分支，两份也必须产出相同 canonical key；否则贡献者在
-    Web UI / VSCode 里分别 ``peekIntlCacheKeys('NumberFormat')`` 会看到莫名漂移。
+    Web UI / VS Code 里分别 ``peekIntlCacheKeys('NumberFormat')`` 会看到莫名漂移。
     """
 
     def test_cycle_fallback_key_bytes_match(self) -> None:
@@ -172,7 +172,7 @@ class TestCycleByteParity(unittest.TestCase):
         self.assertEqual(
             json.loads(out_w),
             json.loads(out_v),
-            "环降级分支的 cache key 在 Web UI 与 VSCode i18n.js 之间漂移",
+            "环降级分支的 cache key 在 Web UI 与 VS Code i18n.js 之间漂移",
         )
 
 

@@ -1,6 +1,6 @@
-"""CSP-compatibility guard for Import Maps (T1 · C10b).
+"""CSP-compatibility guard for Import Maps.
 
-Rationale (BEST_PRACTICES_PLAN.tmp.md §T1 v3 §4):
+Rationale:
     Import Maps are subject to CSP `script-src` (WICG/import-maps#105).
     Our Web UI ships `script-src 'self' 'nonce-<...>'`, which is ALREADY
     compatible with Import Maps as long as two conditions hold:
@@ -115,12 +115,12 @@ class TestCspAllowsImportMapNonce(unittest.TestCase):
 
 
 class TestCspAllowsImportMapNonceVscode(unittest.TestCase):
-    """Same regression pins, but for the VSCode webview half (T1 · C10c).
+    """Same regression pins, but for the VS Code webview half.
 
     The webview HTML is generated dynamically inside
     ``packages/vscode/webview.ts::_getHtmlContent``; this test class
     asserts the same nonce contract on that template literal so the
-    Web UI and VSCode webview never drift.
+    Web UI and VS Code webview never drift.
     """
 
     @classmethod
@@ -132,7 +132,7 @@ class TestCspAllowsImportMapNonceVscode(unittest.TestCase):
             "script-src 'nonce-${nonce}'",
             self.ts,
             msg=(
-                "VSCode webview CSP must use nonce-based script-src "
+                "VS Code webview CSP must use nonce-based script-src "
                 "(``script-src 'nonce-${nonce}'``). Hash-only or allowlist-only "
                 "policies would break Import Maps (the <script type='importmap'> "
                 "must match the same nonce or hash rule as inline scripts)."

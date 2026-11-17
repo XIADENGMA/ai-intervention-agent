@@ -1,8 +1,8 @@
 """Loop engineering contracts: Task fields, persistence, HTTP APIs, and loop history.
 
-P1：5 个可选字段、normalize、快照 round-trip、任务 API、``/api/config``、MCP 签名。
+字段：5 个可选字段、normalize、快照 round-trip、任务 API、``/api/config``、MCP 签名。
 界面只剩 tab 上的 ``iteration_label``；大块循环卡片已移除（另有测试守护）。
-P3：完成轮次台账、有界（50 轮 / 20 loop）、``GET /api/loops``。
+台账：完成轮次台账、有界（50 轮 / 20 loop）、``GET /api/loops``。
 """
 
 from __future__ import annotations
@@ -325,7 +325,7 @@ class TestTabIterationBadge(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# P3：完成轮次台账（metadata 保留策略）
+# 完成轮次台账（metadata 保留策略）
 # ---------------------------------------------------------------------------
 
 
@@ -340,7 +340,7 @@ def _result(
 
 
 class TestLoopLedgerCapture(unittest.TestCase):
-    """P3-16/17/19：台账捕获、cleanup 后可回看、loop 级属性语义。"""
+    """台账捕获、cleanup 后可回看、loop 级属性语义。"""
 
     def setUp(self) -> None:
         self.q = TaskQueue(persist_path=None)
@@ -444,7 +444,7 @@ class TestLoopLedgerCapture(unittest.TestCase):
 
 
 class TestLoopLedgerBounds(unittest.TestCase):
-    """P3-18：rounds / loops 双重有界。"""
+    """rounds / loops 双重有界。"""
 
     def setUp(self) -> None:
         self.q = TaskQueue(max_tasks=200, persist_path=None)
@@ -494,7 +494,7 @@ class TestLoopLedgerBounds(unittest.TestCase):
 
 
 class TestLoopLedgerPersistence(unittest.TestCase):
-    """P3-20：持久化 round-trip + 旧快照兼容 + clear_all_tasks 重置。"""
+    """持久化 round-trip + 旧快照兼容 + clear_all_tasks 重置。"""
 
     def test_round_trip_across_restart(self) -> None:
         import tempfile
@@ -565,7 +565,7 @@ class TestLoopLedgerPersistence(unittest.TestCase):
 
 
 class TestLoopsHttpApi(unittest.TestCase):
-    """P3-21：GET /api/loops 契约（真实 TaskQueue 单例，模式同 Layer 4）。"""
+    """GET /api/loops 契约（真实 TaskQueue 单例，做法同 Layer 4）。"""
 
     _ui: Any = None
     _client: Any = None

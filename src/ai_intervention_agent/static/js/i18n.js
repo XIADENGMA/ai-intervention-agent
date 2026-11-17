@@ -542,7 +542,8 @@
     } catch (e) {
 
     }
-    // offline.html cannot ask the server which language the page shows, so it reads it here.
+    // offline.html cannot ask the server which language the page shows, so the page stores it
+    // for offline.html to read.
     try {
       window.localStorage.setItem('aiia-page-language', currentLang)
     } catch (e) {
@@ -1048,7 +1049,7 @@
 
   }
 
-  // Requests to this server's API say which language the page speaks, so what the server
+  // Fetch requests to this server's API say which language the page speaks, so what the server
   // writes back (a refused answer, a rejected setting) is in the language on screen, not
   // only in the browser's. A request that already names a language keeps it.
   function isOwnApiUrl(url) {

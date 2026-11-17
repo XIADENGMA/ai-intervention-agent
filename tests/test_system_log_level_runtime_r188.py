@@ -283,7 +283,7 @@ class TestSourceLevelRegressions(unittest.TestCase):
             "GET /api/system/log-level 必须用 @self.limiter.limit('60 per minute') 装饰",
         )
 
-    def test_handler_docstring_mentions_t3_or_r188(self) -> None:
+    def test_handler_docstring_mentions_the_log_level(self) -> None:
         # 让 future grep 能秒定位本块功能
         self.assertRegex(
             self._source,

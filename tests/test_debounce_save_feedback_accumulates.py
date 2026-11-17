@@ -96,7 +96,7 @@ class TestDebounceSaveFeedbackAccumulates(unittest.TestCase):
         self.assertEqual(
             web_has_assign,
             vsc_has_assign,
-            "Web 与 VSCode 任一份的 debounceSaveFeedback 用了 Object.assign "
+            "Web 与 VS Code 任一份的 debounceSaveFeedback 用了 Object.assign "
             "累积、另一份没有——这是 parity drift；必须同步修复，"
             "否则 web/vscode 行为分歧。",
         )

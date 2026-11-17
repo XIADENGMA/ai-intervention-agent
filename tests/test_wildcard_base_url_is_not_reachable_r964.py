@@ -205,8 +205,16 @@ def _base_url_texts(locale: str) -> tuple[dict[str, str], dict[str, str]]:
 
 class TestTheTroubleshootingQuotesTheScreen(unittest.TestCase):
     CASES = (
-        ("troubleshooting.md", "en", ("Current base_url", "No ", "Suggested fix")),
-        ("troubleshooting.zh-CN.md", "zh-CN", ("当前 base_url", "未", "推荐配置")),
+        (
+            "troubleshooting.md",
+            "en",
+            ("Your phone can open", "The link in the push", "No ", "Put the address"),
+        ),
+        (
+            "troubleshooting.zh-CN.md",
+            "zh-CN",
+            ("手机点击推送后", "推送里的链接", "没有找到", "把下面的局域网地址"),
+        ),
     )
 
     def test_each_quoted_status_begins_a_text_of_the_web_page_and_the_panel(

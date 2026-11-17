@@ -237,7 +237,7 @@ class TestSourceCoverageAstGuard(unittest.TestCase):
 
     def test_no_emit_without_event_type_literal(self) -> None:
         """``_sse_bus.emit(variable, ...)`` 形式只允许 bus 内部 oversize_drop
-        替换路径（line 414 替换 event_type 后调用）。所有 *feature* emit
+        替换路径（替换 event_type 后调用）。所有 *feature* emit
         都应该用 string literal，利于 AST guard 锁定 contract。"""
         non_literal_sites = [(f, ln) for (f, ln, lit) in self.call_sites if lit is None]
         # 期望：没有 feature code 用 variable event_type

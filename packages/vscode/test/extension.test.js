@@ -686,7 +686,7 @@ suite('Extension Test Suite', () => {
     assert.ok(/^\d+\.\d+\.\d+/.test(pkg.version), `version '${pkg.version}' must match semver`)
   })
 
-  test('i18n key coverage: 插件 JS 中所有 t() key 必须在 locale 文件中存在', () => {
+  test('i18n key coverage: 扩展 JS 中所有 t() key 必须在 locale 文件中存在', () => {
     const ext = vscode.extensions.getExtension('xiadengma.ai-intervention-agent')
     assert.ok(ext, 'Extension not found')
 
@@ -740,7 +740,7 @@ suite('Extension Test Suite', () => {
     }
   })
 
-  test('Locale parity: 插件 en.json 和 zh-CN.json 应有相同的键结构', () => {
+  test('Locale parity: 扩展 en.json 和 zh-CN.json 应有相同的键结构', () => {
     const ext = vscode.extensions.getExtension('xiadengma.ai-intervention-agent')
     assert.ok(ext, 'Extension not found')
 
@@ -800,7 +800,7 @@ suite('Extension Test Suite', () => {
     )
   })
 
-  test('i18n runtime: 加载模块后 t() 翻译所有 plugin key 不应返回原始 key', () => {
+  test('i18n runtime: 加载模块后 t() 翻译所有扩展的 key 不应返回原始 key', () => {
     const ext = vscode.extensions.getExtension('xiadengma.ai-intervention-agent')
     assert.ok(ext, 'Extension not found')
 

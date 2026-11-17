@@ -1,6 +1,6 @@
 """PWA 图标文件须与 manifest、HTML 和 CSS 引用一致。
 
-锁住：声明的 PNG/ICO/SVG 存在；maskable 与 any 字节不同且满足安全区；
+锁住：声明的 PNG/ICO/SVG 存在；maskable 与 any 字节不同，maskable 的四角不透明；
 多尺寸 ICO；VS Code 与主包 ``icon.svg`` 等镜像字节一致。
 Apple-touch 细节见 ``tests/test_pwa_apple_touch_icon_r723.py``。
 
@@ -65,22 +65,23 @@ def _web_route_to_path(route: str) -> Path:
 
 
 def _production_web_sources() -> Iterable[Path]:
-    """覆盖所有线上会被浏览器加载的 web 源文件。
+    """返回浏览器会加载的全部 web 源文件。
 
-    扩展点（相比 r32 的最初版本）：把 ``static/css/*.css`` 也纳入扫描，
-    ``url(/static/...)`` / ``url(/icons/...)`` 等 CSS 资源引用一旦失效，浏览器
-    背景图就会消失。同时**保留** r32 的 ``*.min.js`` 排除，因为：
+    范围：``templates/web_ui.html``、``static/js/*.js`` 和 ``static/css/*.css``。
+    CSS 里的 ``url(/static/...)`` 和 ``url(/icons/...)`` 一旦失效，背景图就会消失，
+    所以 CSS 也要扫。
 
-    * 项目自产 ``*.min.js``（``app.min.js`` / ``i18n.min.js`` 等）由
-      ``scripts/minify_assets.py`` 自动从同名源文件压缩生成，资源引用与源文件
-      字节级保留；扫源文件已经覆盖；
-    * upstream ``*.min.js``（``prism.min.js`` / ``lottie.min.js`` 等）的内部
-      字符串是 upstream 团队的契约，不是本项目的资源完整性范畴；如果它们
-      内部有 path 引用，应在 upstream 修复，本项目扫描捕到只会是噪声。
+    ``*.min.js`` 不扫，原因有两个：
 
-    ``static/js/prism-components/*.js`` 同样故意排除，upstream Prism 在
-    runtime 根据 highlight 时检测到的语言**动态计算**子语言路径
-    （``Prism.plugins.autoloader`` 拼字符串），不会作为字面量出现在源代码里。
+    * 项目自己的 ``*.min.js``（``app.min.js``、``i18n.min.js`` 等）由
+      ``scripts/minify_assets.py`` 从同名源文件压缩生成，资源引用与源文件一致，
+      扫源文件就够了；
+    * 第三方的 ``*.min.js``（``prism.min.js``、``lottie.min.js`` 等）里的字符串由
+      上游负责，不属于本项目的资源检查。它们内部若有路径引用，应该在上游修，
+      这里扫到只会是噪声。
+
+    ``static/js/prism-components/*.js`` 也不扫：Prism 的 ``Prism.plugins.autoloader``
+    在运行时按检测到的语言拼出子语言路径，这些路径不会作为字面量出现在源码里。
     """
 
     yield TEMPLATE_PATH
@@ -158,7 +159,7 @@ def test_web_ui_icon_links_reference_existing_assets() -> None:
     assert hrefs, "web_ui.html 应声明 favicon / apple-touch-icon / mask-icon"
 
     for href in hrefs:
-        # BUG4 修复后 icon URL 带 ``?v={{ version }}`` cache-busting query；
+        # icon URL 带 ``?v={{ version }}`` cache-busting query；
         # 测试只关心物理文件是否存在，需要剥掉 query string + Jinja2 模板片段。
         pure_path = href.split("?", 1)[0]
         assert _icons_path_from_src(pure_path).is_file(), (
@@ -201,8 +202,8 @@ def test_vscode_package_declared_icon_assets_exist() -> None:
     vscode_dir = VSCODE_PACKAGE_PATH.parent
 
     icon = pkg.get("icon")
-    assert isinstance(icon, str) and icon, "VSCode package.json 必须声明 icon"
-    assert (vscode_dir / icon).is_file(), f"VSCode 扩展 icon 文件不存在：{icon}"
+    assert isinstance(icon, str) and icon, "VS Code package.json 必须声明 icon"
+    assert (vscode_dir / icon).is_file(), f"VS Code 扩展 icon 文件不存在：{icon}"
 
     containers = pkg.get("contributes", {}).get("viewsContainers", {})
     for entries in containers.values():
@@ -210,12 +211,12 @@ def test_vscode_package_declared_icon_assets_exist() -> None:
             declared_icon = entry.get("icon")
             if declared_icon:
                 assert (vscode_dir / declared_icon).is_file(), (
-                    f"VSCode activity bar icon 文件不存在：{declared_icon}"
+                    f"VS Code activity bar icon 文件不存在：{declared_icon}"
                 )
 
 
 def test_vscode_package_literal_file_entries_exist() -> None:
-    """VSCode package.json.files 的源码/资源字面量应在仓库中存在。"""
+    """VS Code package.json.files 的源码/资源字面量应在仓库中存在。"""
     pkg = json.loads(VSCODE_PACKAGE_PATH.read_text(encoding="utf-8"))
     vscode_dir = VSCODE_PACKAGE_PATH.parent
     missing: list[str] = []
@@ -229,7 +230,8 @@ def test_vscode_package_literal_file_entries_exist() -> None:
             missing.append(entry)
 
     assert not missing, (
-        "VSCode package.json.files 声明了不存在的源码/资源：\n  " + "\n  ".join(missing)
+        "VS Code package.json.files 声明了不存在的源码/资源：\n  "
+        + "\n  ".join(missing)
     )
 
 
@@ -247,16 +249,15 @@ def test_default_notification_sound_asset_exists_and_is_wav() -> None:
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# 紧随 r32 的"自检 + 循环验证"批次新增的回归测试
-# 每条都对应根因复盘 / 类比扫描时发现的盲区，注释里写清楚锁的是哪一个
+# 下面的测试各锁一处图标资产的回归；docstring 写明锁的是哪一处。
 # ──────────────────────────────────────────────────────────────────────────
 
 
 def _ico_image_sizes(path: Path) -> list[tuple[int, int]]:
-    """解析 ICO 文件目录区，返回所有内嵌图像 (width, height) 列表。
+    """读取 ICO 文件的目录区，返回内嵌图像的 ``(width, height)`` 列表。
 
-    ICO 格式：6 字节 header + N×16 字节 directory entries。Width/height 字节
-    为 0 表示 256（ICO format 用 1 字节存尺寸所以 256 必须特别表示）。
+    ICO 由 6 字节文件头和 N 个 16 字节目录项组成。目录项里的宽或高为 0，表示 256
+    （尺寸只占 1 个字节，放不下 256）。
     """
 
     data = path.read_bytes()
@@ -275,12 +276,11 @@ def _ico_image_sizes(path: Path) -> list[tuple[int, int]]:
 
 
 def test_favicon_ico_contains_required_multi_sizes() -> None:
-    """``icons/icon.ico`` 必须是多尺寸 ICO，至少包含 16×16 与 32×32。
+    """``icons/icon.ico`` 必须是多尺寸 ICO，至少含 16×16 和 32×32。
 
-    根因复盘：r32 把 ICO 从原 v1.5.35 的双尺寸（16+32，5430 字节）覆盖成单一
-    32×32（4414 字节），浏览器 tab 标签页（16×16 渲染槽）需要从 32×32 强制
-    下采样，肉眼可见模糊，这就是用户感知的 "PWA 图标不正确"。这个 test 的
-    存在是阻止任何"先有 ICO 就行"的 regression 再次混进 main。
+    曾经有一次改动，把 16+32 的双尺寸 ICO 换成了只有 32×32 的单尺寸 ICO。
+    浏览器标签页用 16×16 的槽位，只能把 32×32 缩小，图标明显发糊，
+    用户看到的就是“PWA 图标不对”。这个测试防止单尺寸 ICO 再次进入主分支。
     """
 
     icon_path = ICONS_DIR / "icon.ico"
@@ -301,15 +301,14 @@ def test_favicon_ico_contains_required_multi_sizes() -> None:
 
 
 def test_maskable_icon_distinct_from_any_icon() -> None:
-    """``icon-maskable-{192,512}.png`` 与对应 any 版本必须**字节不同**。
+    """``icon-maskable-{192,512}.png`` 与对应的 any 版本，字节必须不同。
 
-    W3C maskable 规范要求 maskable 图标实色填充整张 canvas + 主体落在中心
-    80% safe zone 内；"any" 图标允许保留透明角和延伸到边缘。两者**视觉设计**
-    不同，r32 把 maskable PNG 与 any PNG 复制成同一份字节就会同时违反两边
-    的视觉契约（maskable 角透明、any 主体被压缩）。
+    W3C 的 maskable 规范要求：maskable 图标的底色铺满整张画布，主体落在中心 80% 的
+    安全区内。any 图标可以保留透明角，主体也可以延伸到边缘。两者的视觉设计不同，
+    不能是同一份字节。如果把 maskable PNG 做成 any PNG 的副本，两边的要求会同时被破坏：
+    maskable 出现透明角，any 的主体被压小。
 
-    192 与 512 两档都验：r40 引入 192 maskable 时同样可能因为脚本 bug /
-    渲染 fallback 让两者字节相同，这条 test 把 r32 的 512 锁同步扩展到 192。
+    192 和 512 两档都要查：脚本出错或渲染回退时，192 的 maskable 同样可能与 any 字节相同。
     """
 
     pairs = (
@@ -333,9 +332,9 @@ def test_maskable_icon_distinct_from_any_icon() -> None:
 def _decode_png_pixels(path: Path) -> tuple[int, int, int, bytearray]:
     """解码 PNG，返回 ``(width, height, bytes_per_pixel, pixels)``（不依赖 Pillow）。
 
-    最小化 PNG 解码：只读 IDAT 块、做 PNG filter 反算。支持 8-bit 非交错的 RGBA
-    （``color_type=6``，4 字节/像素）和 RGB（``color_type=2``，3 字节/像素，没有
-    alpha 通道），其他格式 raise 异常。
+    这是最小实现：只读 IDAT 块，再还原 PNG 的行过滤。只支持 8 位、非交错的 RGBA
+    （``color_type=6``，每像素 4 字节）和 RGB（``color_type=2``，每像素 3 字节，
+    没有 alpha 通道）；其他格式抛出 ``ValueError``。
     """
 
     import zlib
@@ -415,15 +414,15 @@ def _png_alpha_at(path: Path, points: list[tuple[int, int]]) -> list[int]:
 
 
 def test_maskable_icon_has_opaque_canvas() -> None:
-    """``icon-maskable-{192,512}.png`` 整张 canvas 必须实色（无透明角）。
+    """``icon-maskable-{192,512}.png`` 的整张画布必须不透明，四角不能透明。
 
-    W3C maskable 规范：OS 蒙板（圆形 / squircle / teardrop / 任意形状）会按设备
-    形状裁切；透明角在裁切后会留下视觉空洞，与系统其他图标不一致。本测试只
-    采样 4 个角和中心 5 个点（不读全图，对 CI 时间友好），任何角落 alpha=0
-    都判失败。
+    W3C maskable 规范：操作系统会按自己的形状（圆形、squircle、水滴等）裁切图标。
+    透明角裁切后会留下空洞，与系统其他图标不一致。测试只采样 8 个点：四个角，
+    以及离每个角 5 像素的四个点（不读全图，省 CI 时间）。任何一点的 alpha 低于 250
+    就失败。
 
-    192 与 512 都验：r40 把 192 maskable 加进 manifest 后，rsvg-convert 在
-    192px 渲染时若 stride padding 异常也可能在四角引入半透明像素。
+    192 和 512 两档都要查：192 的 maskable 渲染时如果 stride padding 出错，
+    也可能在四角留下半透明像素。
     """
 
     expected_sizes = {
@@ -461,9 +460,8 @@ def test_maskable_icon_has_opaque_canvas() -> None:
 def test_apple_touch_icon_has_opaque_corners() -> None:
     """``apple-touch-icon.png`` 角落必须不透明。
 
-    iOS 14+ 的 ``Add to Home Screen`` 把 apple-touch-icon 直接合成到主屏幕，
-    不支持 alpha 透明度，透明角会被填充黑（深色模式）或白（浅色模式），
-    与系统其他图标视觉割裂。
+    iOS 的 ``Add to Home Screen`` 把 apple-touch-icon 直接合成到主屏幕，不处理
+    alpha 透明度：透明的地方会被填成黑色，图标四周出现黑边，与系统其他图标不一致。
     """
 
     path = ICONS_DIR / "apple-touch-icon.png"
@@ -477,7 +475,7 @@ def test_apple_touch_icon_has_opaque_corners() -> None:
     alphas = _png_alpha_at(path, corners)
     transparent_corners = [pt for pt, a in zip(corners, alphas, strict=True) if a < 250]
     assert not transparent_corners, (
-        "apple-touch-icon.png 角落必须不透明（iOS 不支持 alpha，会用黑/白填充）。"
+        "apple-touch-icon.png 角落必须不透明（iOS 不处理 alpha，透明处会被填成黑色）。"
         f"以下角落 alpha < 250: {transparent_corners}"
     )
 
@@ -485,11 +483,11 @@ def test_apple_touch_icon_has_opaque_corners() -> None:
 def test_maskable_source_svg_exists_and_distinct_from_any_svg() -> None:
     """maskable 必须有独立的 SVG 源，不能与 any purpose 共用。
 
-    锁定 ``src/ai_intervention_agent/icons/icon-maskable.svg`` 文件存在 + 与
+    检查 ``src/ai_intervention_agent/icons/icon-maskable.svg`` 存在，并且与
     ``src/ai_intervention_agent/icons/icon.svg`` 字节不同。这是脚本
-    ``scripts/generate_pwa_icons.py`` 的输入契约，如果 maskable.svg 丢失，
-    ``--check`` 模式会立即报错；如果有人误将 ``icon.svg`` 复制成 ``icon-maskable.svg``
-    就会让两者输出 byte-identical PNG，再次回到 r32 之前的 bug。
+    ``scripts/generate_pwa_icons.py`` 的输入约定：maskable.svg 丢失时，``--check`` 会立即报错；
+    如果有人把 ``icon.svg`` 复制成 ``icon-maskable.svg``，两边会生成字节相同的 PNG，
+    就回到了 maskable 与 any 不分的旧问题。
     """
 
     any_svg = ICONS_DIR / "icon.svg"
@@ -509,19 +507,15 @@ def test_maskable_source_svg_exists_and_distinct_from_any_svg() -> None:
 
 
 def test_icon_svg_byte_parity_between_web_and_vscode() -> None:
-    """``src/ai_intervention_agent/icons/icon.svg`` 与 ``packages/vscode/icon.svg`` 必须 byte-identical。
+    """``src/ai_intervention_agent/icons/icon.svg`` 与 ``packages/vscode/icon.svg`` 必须字节相同。
 
-    背景：``packages/vscode/`` 是 VSCode 扩展打包根，``vsce package`` 不会跨
-    extension root 引用 ``../../src/ai_intervention_agent/icons/icon.svg``，所以扩展端必须有自己的副本。
-    两份字节相同的文件没有任何 byte-parity 锁就会随时间漂移，一边更新，
-    另一边遗忘。这就是 PWA r32 之前同样的失败模式（声明 vs 实存不对齐）的
-    "升级版"：声明都对，但**字节内容**对不上。
+    ``packages/vscode/`` 是 VS Code 扩展的打包根目录，``vsce package`` 不会引用目录外的
+    ``../../src/ai_intervention_agent/icons/icon.svg``，所以扩展必须带自己的副本。
+    两份副本没有字节级检查，迟早会一边更新、一边被遗忘：声明都对，字节却对不上。
 
-    类比 ``tests/test_tri_state_panel_parity.py`` 已经为 tri-state-panel JS/CSS
-    建立的 byte-parity 锁，本 test 把同样的保护扩展到 icon.svg。
-
-    如果未来还有其它"两份镜像"对（例如 lottie/sprout.json、prism.min.js），
-    建议复用同一类 byte-parity 模式而不是各自一个测试。
+    ``tests/test_tri_state_panel_parity.py`` 已经为 tri-state-panel 的 JS 和 CSS 做了
+    同样的字节检查，这个测试把它扩展到 icon.svg。以后若再有两份镜像文件，
+    请复用同一种字节检查，不要各写一套。
     """
 
     web_svg = ICONS_DIR / "icon.svg"
@@ -542,11 +536,9 @@ def test_icon_svg_byte_parity_between_web_and_vscode() -> None:
 
 
 def test_lottie_sprout_byte_parity_between_web_and_vscode() -> None:
-    """``static/lottie/sprout.json`` 与 ``packages/vscode/lottie/sprout.json`` byte-identical。
+    """``static/lottie/sprout.json`` 与 ``packages/vscode/lottie/sprout.json`` 必须字节相同。
 
-    与 icon.svg 的理由相同，这两份文件视觉上是同一个 Lottie 动画，但字节
-    层面没有锁就会随时间漂移；把它们一并锁住，避免再次出现"PWA 图标不正确"
-    那种"声明对应正确、字节内容错位"的问题。
+    理由与 icon.svg 相同：两份文件是同一个 Lottie 动画，没有字节级检查就会慢慢漂移。
     """
 
     web_lottie = (
@@ -572,23 +564,22 @@ def test_lottie_sprout_byte_parity_between_web_and_vscode() -> None:
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# r40 PWA 修复批次：apple-touch-icon 归位 / 192 maskable 引入 / 显式
-# prefer_related_applications。每条 test 的注释都说明它锁的是哪一面 regression。
+# 下面的测试锁住 manifest 的三条规则：不声明 apple-touch-icon，显式写
+# prefer_related_applications，每个 icon 显式写 purpose。
 # ──────────────────────────────────────────────────────────────────────────
 
 
 def test_pwa_manifest_does_not_declare_apple_touch_icon() -> None:
     """``manifest.webmanifest`` 不应声明 ``apple-touch-icon.png``（180×180）。
 
-    根因：iOS Safari 在 ``Add to Home Screen`` 时**不读** ``manifest.webmanifest``，
-    它读 HTML ``<link rel="apple-touch-icon" sizes="180x180" href="...">``。把
-    180×180 列在 manifest icons 里，结果是 Android Chrome PWA installer 把它
-    视为一个 ``any`` purpose 的 180px 候选，**可能在选择 192 启动器槽位时把
-    180 拉伸/挤压填充**，导致用户感知"PWA 安装后图标不正确"。
+    iOS Safari 的 ``Add to Home Screen`` 不读 ``manifest.webmanifest``，它读 HTML 里的
+    ``<link rel="apple-touch-icon" sizes="180x180" href="...">``。如果 manifest 的 icons
+    里也列出 180×180，Android Chrome 的 PWA 安装器会把它当成 purpose 为 ``any`` 的
+    180px 候选，选 192 的启动器图标时可能把它拉伸，用户就会觉得“安装后图标不对”。
 
-    apple-touch-icon.png 仍需要存在 disk + ``templates/web_ui.html`` 的
-    ``<link rel="apple-touch-icon">`` 仍要保留，本 test 只锁定 manifest
-    icons 里**不要**有 180×180 / apple-touch 字面量。
+    ``apple-touch-icon.png`` 文件和 ``templates/web_ui.html`` 里的
+    ``<link rel="apple-touch-icon">`` 仍然要保留。这个测试只检查 manifest 的 icons 里
+    没有 180×180 或 apple-touch 的条目。
     """
 
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
@@ -611,13 +602,11 @@ def test_pwa_manifest_does_not_declare_apple_touch_icon() -> None:
 
 
 def test_pwa_manifest_explicitly_disables_related_applications() -> None:
-    """``manifest.webmanifest`` 必须显式声明 ``prefer_related_applications: false``。
+    """``manifest.webmanifest`` 必须显式写 ``prefer_related_applications: false``。
 
-    背景：``prefer_related_applications`` 默认值在 W3C spec 上是 ``false``，但
-    Chrome / Edge 安装 banner 在缺省字段时会偶发显示"安装相关应用"提示
-    （当 ``related_applications`` 也没声明时这是空操作，但 banner 文案仍可
-    能让用户困惑）。显式 ``false`` 让 PWA installability check 100% 走"安装
-    本 PWA"路径，无任何提示模糊性。
+    W3C 规范里这个字段的默认值就是 ``false``。但字段缺省时，Chrome 和 Edge 的安装横幅
+    偶尔会提示“安装相关应用”（``related_applications`` 也没声明时，这个提示不起作用，
+    横幅文案仍可能让用户困惑）。显式写 ``false``，安装检查就只走“安装本 PWA”这一条路径。
     """
 
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
@@ -628,13 +617,12 @@ def test_pwa_manifest_explicitly_disables_related_applications() -> None:
 
 
 def test_pwa_manifest_icon_purposes_explicitly_declared() -> None:
-    """每个 manifest icon 必须显式声明 ``purpose`` 字段。
+    """manifest 里每个 icon 都必须显式写 ``purpose``。
 
-    根因：W3C spec 规定 ``purpose`` 缺省为 ``any``，但**显式优于隐式**。在
-    r32 之前的 manifest 里 favicon-16/32 没有 purpose 字段，依赖默认值；
-    日后任何 PWA installer 实现微调（例如 Chrome 把缺省值改作 "monochrome"
-    或对 ``maskable`` 提升优先级），都可能让缺省 entry 的展示行为发生静默
-    漂移。锁定 explicit 让 manifest 行为对 spec 演进免疫。
+    W3C 规范规定 ``purpose`` 缺省为 ``any``，但显式写出更稳。以前 favicon-16/32 没有
+    ``purpose``，靠默认值。哪天某个 PWA 安装器改了缺省行为（例如把缺省当成
+    ``monochrome``，或提高 ``maskable`` 的优先级），没写 ``purpose`` 的条目就会悄悄变样。
+    显式写出后，manifest 的行为不再依赖规范的缺省值。
     """
 
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))

@@ -35,7 +35,7 @@ EXCLUDE_DIRS = {
     "dist",
     "test",
     "tests",
-    # ``npm run vscode:check`` 会把 VSCode 解包到 .vscode-test/，属 MIT 第三方源码，不审不改
+    # ``npm run vscode:check`` 会把 VS Code 解包到 .vscode-test/，属 MIT 第三方源码，不审不改
     ".vscode-test",
 }
 EXCLUDE_FILE_PATTERNS = (

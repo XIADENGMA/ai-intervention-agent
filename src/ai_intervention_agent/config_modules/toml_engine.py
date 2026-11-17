@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 import tomlkit
 from tomlkit.container import OutOfOrderTableProxy
 from tomlkit.exceptions import TOMLKitError
-from tomlkit.items import Table
+from tomlkit.items import AoT, Table
 
 from ai_intervention_agent.enhanced_logging import EnhancedLogger
 
@@ -21,6 +21,19 @@ logger = EnhancedLogger(__name__)
 # ``notification.sound_volume = 80`` 又接着写 ``notification.enabled = true``，或者 ``[a]`` 被别的表隔开后
 # 又出现 ``[a.b]``）。两者都能按键读写；整段替换成普通 dict 可能改变语义。
 _TABLE_LIKE = (Table, OutOfOrderTableProxy)
+
+
+def _new_key_index(table: Table) -> int:
+    """新键在表体里的位置：最后一个键值之后；表里还没有键值时是表体的开头。
+
+    表体末尾的空行和注释是下一段的横幅（``# ── Web 界面配置 ──``），不属于这张表。
+    子表（``[a.b]``）总排在表体最后，它之后没有位置可写，调用方照旧交给 tomlkit。
+    """
+    last = -1
+    for index, (key, _item) in enumerate(table.value.body):
+        if key is not None:
+            last = index
+    return last + 1
 
 
 def _same_toml_data(left: Any, right: Any) -> bool:
@@ -145,10 +158,33 @@ class TomlEngineMixin:
         return rebuilt
 
     @staticmethod
+    def _add_toml_key(
+        table: Table | OutOfOrderTableProxy, key: str, value: Any
+    ) -> None:
+        """新键写在表里最后一个键值的下面，不写在下一段的横幅注释下面。
+
+        tomlkit 把新键追加到表体的最末尾，那里是下一段的横幅：键落在横幅和 ``[下一段]`` 之间，
+        读起来像是下一段的设置。这些情况照旧交给 tomlkit：缩进的表、拼成的表、值是子表或表数组、
+        最后一个键值之后没有空行和注释。
+        """
+        if isinstance(table, Table) and " " not in table.trivia.indent:
+            item = tomlkit.item(value)
+            index = _new_key_index(table)
+            insert = getattr(table.value, "_insert_at", None)
+            if (
+                callable(insert)
+                and index < len(table.value.body)
+                and not isinstance(item, Table | AoT)
+            ):
+                insert(index, key, item)
+                return
+        table[key] = value
+
+    @staticmethod
     def _update_toml_table(
         table: Table | OutOfOrderTableProxy, values: dict[str, Any]
     ) -> None:
-        """递归更新 tomlkit 的表（Table 或 OutOfOrderTableProxy），已有的键原地改，新键追加（保留格式/注释）。
+        """递归更新 tomlkit 的表（Table 或 OutOfOrderTableProxy），已有的键原地改，新键写在最后一个键值之后（保留格式/注释）。
 
         不能把一段拼成的表整段换成 dict：tomlkit 会沿用原来点号键的写法，输出 ``[notification]`` 后面
         接着 ``notification.sound_volume = 58``，读回可能是自嵌套表，设置丢失。
@@ -161,7 +197,7 @@ class TomlEngineMixin:
                 else:
                     table[key] = value
             else:
-                table[key] = value
+                TomlEngineMixin._add_toml_key(table, key, value)
 
     def _save_network_security_toml(self, ns_config: dict[str, Any]) -> str:
         """仅更新 TOML 文件中的 network_security 段并返回完整内容"""

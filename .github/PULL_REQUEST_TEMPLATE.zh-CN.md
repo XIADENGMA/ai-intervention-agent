@@ -23,7 +23,7 @@ Fixes #
 ## 本地验证
 
 <!--
-  勾选已跑过的项。命令见 docs/workflow.zh-CN.md 与 CONTRIBUTING.zh-CN.md。
+  勾选已跑过的项。命令见 docs/workflow.zh-CN.md 与 .github/CONTRIBUTING.zh-CN.md。
 -->
 
 - [ ] `make ci` 或 `uv run python scripts/ci_gate.py`

@@ -1,11 +1,11 @@
-"""Regression tests for @aiia/tri-state-panel (Web UI half, T1 · C10b).
+"""Regression tests for @aiia/tri-state-panel (Web UI half).
 
 These are doc-anchor tests: they grep HTML / JS source for specific
-markers (DOM ids, class names, data-attributes, exported symbols) declared in
-BEST_PRACTICES_PLAN.tmp.md §T1 v3. Any refactor that silently drops a marker
-will turn the test red before an E2E regression surfaces in the browser.
+markers (DOM ids, class names, data-attributes, exported symbols) that the
+panel needs. Any refactor that silently drops a marker will turn the test red
+before an E2E regression surfaces in the browser.
 
-Test scope (5 assertions per `README`-style checklist in §T1 v3 §5):
+Test scope (5 assertions):
 
 1. ``#aiia-tri-state-panel`` root element lives in ``templates/web_ui.html``
    with the full data-* attribute trio (``state``/``error-mode``/``empty-mode``).
@@ -20,8 +20,7 @@ Test scope (5 assertions per `README`-style checklist in §T1 v3 §5):
    the bootstrap (``VALID_STATES_FROZEN``/``ERROR_MODES_FROZEN``/
    ``EMPTY_MODES_FROZEN``).
 
-These assertions complement, and do not replace, the runtime Playwright /
-Mocha harness that will be wired in C10b step 9 before commit.
+These assertions read the source only. They do not run the panel in a browser.
 """
 
 from __future__ import annotations
@@ -188,10 +187,10 @@ class TestTriStatePanelEsModule(unittest.TestCase):
             self.loader_src,
             msg=(
                 "tri-state-panel-loader.js must consume the bare specifier "
-                "'@aiia/tri-state-panel' (Import Maps contract, §T1 v3 §4). "
+                "'@aiia/tri-state-panel' (the Import Maps contract). "
                 "Using a direct path like '/static/js/tri-state-panel.js' "
                 "would break the symmetric consumption model expected by "
-                "the VSCode webview half (C10c)."
+                "the VS Code webview half."
             ),
         )
         self.assertIn(
@@ -218,7 +217,7 @@ class TestTriStatePanelEsModule(unittest.TestCase):
             msg=(
                 "Bootstrap must create the canonical content state machine "
                 "via window.AIIAState.createMachine('content', 'ready') so "
-                "future consumers (C10d / S2 / BM-2) share one source of "
+                "other consumers share one source of "
                 "truth for loading/empty/error/ready transitions."
             ),
         )
@@ -246,7 +245,7 @@ class TestTriStatePanelEsModule(unittest.TestCase):
                 self.css_src,
                 msg=(
                     f"tri-state-panel.css must consume the shared token {token} "
-                    f"introduced by C10a; otherwise Web UI and VSCode webview "
+                    f"from the shared state tokens; otherwise Web UI and VS Code webview "
                     f"will diverge visually."
                 ),
             )

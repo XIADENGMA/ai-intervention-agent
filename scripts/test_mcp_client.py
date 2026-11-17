@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""对运行中的 Web UI 测倒计时自动提交（resubmit）与图片 MCP 返回格式。
+"""对运行中的 Web UI 测倒计时自动回复（resubmit）与图片 MCP 返回格式。
 
 默认连 ``--host`` / ``--port``，在浏览器里等倒计时结束后断言反馈内容。
 ``--check-image-return`` 不启服务，只检 ``parse_structured_response`` 与
@@ -15,7 +15,7 @@ import httpx
 
 
 class MCPClient:
-    """简化的 MCP 客户端"""
+    """简化的 Web UI 客户端：用 HTTP API 创建任务、读配置和任务状态。"""
 
     def __init__(self, host: str, port: int, timeout: int = 60):
         self.base_url = f"http://{host}:{port}"
@@ -135,7 +135,7 @@ class TestRunner:
             return False
 
         self.log(f"任务已创建: {task_id}")
-        self.log(f"等待自动提交 (超时: {self.client.timeout}秒)...")
+        self.log(f"等待自动回复 (超时: {self.client.timeout}秒)...")
 
         result = self.client.wait_for_completion(task_id)
         self.client.cleanup(task_id)
@@ -162,7 +162,7 @@ class TestRunner:
     def run_all_tests(self) -> int:
         """运行所有测试"""
         self.log("=" * 60)
-        self.log("AI Intervention Agent - 自动提交测试")
+        self.log("AI Intervention Agent - 自动回复测试")
         self.log("=" * 60)
         self.log(f"服务器: {self.client.base_url}")
         self.log(f"超时: {self.client.timeout}秒")
@@ -177,7 +177,7 @@ class TestRunner:
 
         self.run_test(
             name="基础反馈测试",
-            message="# 测试任务 1\n\n等待自动提交...",
+            message="# 测试任务 1\n\n等待自动回复...",
         )
 
         self.run_test(
@@ -271,7 +271,7 @@ def self_check_image_return_format() -> bool:
 def main():
     """主函数"""
     parser = argparse.ArgumentParser(
-        description="测试 AI Intervention Agent 的自动提交功能"
+        description="测试 AI Intervention Agent 的自动回复功能"
     )
     parser.add_argument(
         "--host", default="127.0.0.1", help="服务器地址（默认：127.0.0.1）"
@@ -282,7 +282,12 @@ def main():
     parser.add_argument(
         "--timeout", type=int, default=60, help="超时时间，单位秒（默认：60）"
     )
-    parser.add_argument("--verbose", "-v", action="store_true", help="详细输出")
+    parser.add_argument(
+        "--verbose",
+        "-v",
+        action="store_true",
+        help="目前没有效果（保留是为了兼容旧命令行）",
+    )
     parser.add_argument(
         "--check-image-return",
         action="store_true",

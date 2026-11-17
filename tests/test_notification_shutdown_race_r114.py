@@ -98,7 +98,7 @@ class _GatedExecutor:
         return self._real.shutdown(*args, **kwargs)
 
 
-class TestR114ShutdownRaceCondition(unittest.TestCase):
+class TestShutdownRaceCondition(unittest.TestCase):
     """``_process_event`` 在 shutdown 窗口内的 submit 失败。"""
 
     def setUp(self) -> None:
@@ -256,7 +256,7 @@ class TestR114ShutdownRaceCondition(unittest.TestCase):
             f"应该看到 submit 与 shutdown 竞态的 DEBUG 日志: {cm.output}",
         )
 
-    def test_normal_path_no_r114_log_when_no_race(self) -> None:
+    def test_normal_path_no_log_when_no_race(self) -> None:
         """无 race 时不应走 shutdown 静默路径。"""
         event = _make_event(id="r114_normal_path")
 
@@ -272,7 +272,7 @@ class TestR114ShutdownRaceCondition(unittest.TestCase):
         self.provider.send.assert_called_once()
 
 
-class TestR114DocumentationContract(unittest.TestCase):
+class TestDocumentationContract(unittest.TestCase):
     """守护 shutdown 与 submit 竞态的 RuntimeError 静默路径仍在源码中。"""
 
     def test_runtime_error_shutdown_race_handled_in_source(self) -> None:

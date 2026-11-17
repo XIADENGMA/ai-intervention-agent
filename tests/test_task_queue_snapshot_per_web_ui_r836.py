@@ -44,7 +44,7 @@ def _built_queue(module: Any) -> TaskQueue:
     return queue
 
 
-class TestSnapshotNamedAfterThePortR836:
+class TestSnapshotNamedAfterThePort:
     def test_unbound_queue_keeps_the_plain_name(
         self, fresh_singleton: Any, tmp_path: Path
     ) -> None:
@@ -73,7 +73,7 @@ class TestSnapshotNamedAfterThePortR836:
         assert fresh_singleton._snapshot_path() == tmp_path / "data" / "q-9001.state"
 
 
-class TestInstancesDoNotShareTasksR836:
+class TestInstancesDoNotShareTasks:
     def test_another_port_does_not_restore_the_first_ones_tasks(
         self, fresh_singleton: Any, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -117,7 +117,7 @@ class TestInstancesDoNotShareTasksR836:
         assert after.get_task("waiting") is not None
 
 
-class TestBindingRulesR836:
+class TestBindingRules:
     @pytest.mark.parametrize("bad", [0, -1, 65536, 99999, "8080", None, 80.5, True])
     def test_an_unusable_port_binds_nothing(
         self, fresh_singleton: Any, bad: Any
@@ -156,7 +156,7 @@ class TestBindingRulesR836:
         assert "bind_task_queue_to_port" in singleton.__all__
 
 
-class TestEntryPointsBindTheirPortR836:
+class TestEntryPointsBindTheirPort:
     def test_web_feedback_ui_binds_before_it_builds_the_ui(self) -> None:
         import ai_intervention_agent.web_ui as web_ui
 

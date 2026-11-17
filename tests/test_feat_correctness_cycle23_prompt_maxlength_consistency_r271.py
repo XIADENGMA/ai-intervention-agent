@@ -126,15 +126,15 @@ class TestVscodeWebviewMatchesBaseline(unittest.TestCase):
         self.assertGreaterEqual(
             len(maxlengths),
             2,
-            "VSCode webview 必须包含至少 2 个带 maxlength 的 prompt "
-            "textarea (resubmit + suffix)，否则插件无法生效字符上限。"
+            "VS Code webview 必须包含至少 2 个带 maxlength 的 prompt "
+            "textarea (resubmit + suffix)，否则扩展无法生效字符上限。"
             f"实测发现 {len(maxlengths)} 个。",
         )
         for val in maxlengths:
             self.assertEqual(
                 val,
                 baseline,
-                f"VSCode webview `<textarea maxlength={val}>` 与 "
+                f"VS Code webview `<textarea maxlength={val}>` 与 "
                 f"backend PROMPT_MAX_LENGTH={baseline} 不一致。请改 webview.ts。",
             )
 

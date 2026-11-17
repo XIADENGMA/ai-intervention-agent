@@ -98,11 +98,11 @@ class TestTheFallbackSurvivesTheRealScriptOrder:
         assert _bodies(COUNT_TWO, NO_ENTRY) == ["Received 2 new task(s)"]
 
     def test_a_missing_translation_shows_the_english_sentence_for_one(self) -> None:
-        assert _bodies(ONE_NAMED, NO_ENTRY) == ["New task added: task-a"]
+        assert _bodies(ONE_NAMED, NO_ENTRY) == ["New question: task-a"]
 
     def test_an_empty_answer_is_a_missing_translation_too(self) -> None:
         assert _bodies(COUNT_TWO, EMPTY_ANSWER) == ["Received 2 new task(s)"]
-        assert _bodies(ONE_NAMED, EMPTY_ANSWER) == ["New task added: task-a"]
+        assert _bodies(ONE_NAMED, EMPTY_ANSWER) == ["New question: task-a"]
 
     def test_a_translation_still_wins(self) -> None:
         assert _bodies(COUNT_TWO, TRANSLATING) == [
