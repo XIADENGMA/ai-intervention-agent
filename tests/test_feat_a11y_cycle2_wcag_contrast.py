@@ -1,48 +1,8 @@
-"""a11y-audit-cycle-2 Track A (R257) · WCAG 2.1 AA contrast 自动审计。
+"""WCAG 2.1 AA 对比度：dark/light 主题 text token × 背景组合。
 
-背景
-----
-
-a11y-audit-cycle-1 完成 focus management；cycle-2 把视线移到**色彩
-对比度** —— WCAG 2.1 SC 1.4.3 (Contrast Minimum)：
-
-* AA-normal text (< 18pt 或 < 14pt bold): contrast ≥ 4.5:1
-* AA-large text (≥ 18pt 或 ≥ 14pt bold): contrast ≥ 3:1
-* AAA-normal: ≥ 7:1，AAA-large: ≥ 4.5:1
-
-cycle-2 §1 inventory：
-- ``--text-primary / --text-secondary / --text-tertiary`` 是 text
-  色 tokens；``--text-muted`` 仅作 background-only（代码注释守护）
-- ``--bg-primary / --bg-secondary`` 是常见 text-on-bg 背景
-
-cycle-2 §2 audit findings (Track A 落地前)：
-- dark text-tertiary on bg-primary: 3.59:1 (passes AA-large only)
-- dark text-tertiary on bg-secondary: 3.15:1 (passes AA-large only)
-- **light text-tertiary on bg-primary: 1.78:1 (FAIL all levels)**
-- **light text-tertiary on bg-secondary: 2.11:1 (FAIL all levels)**
-
-Track A 落地决策：
-- dark: ``#71717a`` → ``#98989e`` (从 AA-large 升到 AA-normal)
-- light: ``#b0aea5`` → ``#757470`` (从 FAIL 升到 AA-large)
-
-light bg-primary 是 Anthropic 品牌的暖米色 ``#e8e6dc``——为保持品牌
-不能加深；text-tertiary 升到 ``#757470`` 已是兼顾 muted 语义 + WCAG
-AA-large 合规的最佳折中（saturation point 已显示如 ``#757470`` 这种
-中性暗灰才能在该 bg 上达到 3:1）。
-
-回归契约（共 8 cases）
-----------------------
-
-针对 dark + light 两套主题，4 对 text × bg 组合 = 8 个 invariants。
-每条都直接从 CSS 文件解析出当前值，重新计算 WCAG 对比度，断言达标。
-
-如果未来有人想"再 muted 一点"重置回 FAIL 值，这些 invariants 会立刻
-红线。同时如果设计师有充分理由调整品牌色（例如更深 bg-primary），
-重跑这些 invariants 可以一次性验证全部组合。
-
-加 2 个 anti-regression invariants：
-- ``--text-tertiary`` 与 strikethrough 用例仍在
-- ``--text-muted`` 仍仅用于 background （未泄漏到 color: 规则）
+从 CSS 解析 ``--text-*`` / ``--bg-*`` 并计算对比度。dark/light 各 4 对
+组合须达标；``--text-tertiary`` 仅允许 strikethrough 前景；``--text-muted``
+不得用于 ``color:``。
 """
 
 from __future__ import annotations
@@ -213,7 +173,7 @@ class TestWcagContrastLight(unittest.TestCase):
         )
 
     def test_text_tertiary_on_bg_primary_aa_large(self) -> None:
-        # light bg-primary 是 Anthropic 品牌米色——AA-normal 难以达到
+        # light bg-primary 是 Anthropic 品牌米色，AA-normal 难以达到
         # （需要黑色级别的字色，破坏 muted 语义）；AA-large 是合规底线
         r = contrast_ratio(self.text_tertiary, self.bg_primary)
         self.assertGreaterEqual(
@@ -254,8 +214,8 @@ class TestTextTertiaryStillForStrikethroughOnly(unittest.TestCase):
             len(matches),
             1,
             f"color: var(--text-tertiary) 用法目前仅允许 1 处"
-            f"（strikethrough），实际 {len(matches)} 处；若新增需在 cycle-2"
-            f" 文档评估 WCAG 影响并扩 invariant 允许列表",
+            f"（strikethrough），实际 {len(matches)} 处；"
+            f"若新增用法须先评估 WCAG 影响并扩展 invariant 允许列表",
         )
         # 验证 context 含 strikethrough/del/s 标识
         idx = matches[0].start()
@@ -269,7 +229,7 @@ class TestTextTertiaryStillForStrikethroughOnly(unittest.TestCase):
 
 
 class TestStatusColorsDark(unittest.TestCase):
-    """R257b · dark theme status colors WCAG AA contrast."""
+    """暗色主题 status 色 WCAG AA 对比度。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -316,7 +276,7 @@ class TestStatusColorsDark(unittest.TestCase):
 
 
 class TestStatusColorsLight(unittest.TestCase):
-    """R257b · light theme status colors WCAG AA contrast (explicit data-theme)."""
+    """``[data-theme="light"]`` status 色 WCAG AA 对比度。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -364,16 +324,9 @@ class TestStatusColorsLight(unittest.TestCase):
 
 
 class TestSystemLightMediaQueryMirrorsStatusColors(unittest.TestCase):
-    """R257b · media query (prefers-color-scheme: light) must mirror status colors.
+    """``prefers-color-scheme: light`` 的 media 块须与 ``[data-theme="light"]`` 的 status 色一致。
 
-    Latent bug pre-cycle-2：``@media (prefers-color-scheme: light)
-    :root:not([data-theme])`` 块只 override text/bg/border/accent，
-    **不** override status colors → 系统 light 模式且无 explicit
-    data-theme 的用户拿到 dark-theme status colors 显示在 light bg 上
-    → 全部 4 个 status × 2 bgs = 8 cells FAIL。
-
-    Track A ship 修复此问题：把 [data-theme="light"] 的 status colors
-    完整 mirror 到 media query 块。
+    系统浅色模式且无 ``data-theme`` 时不能只改 text/bg 而沿用暗色 status 色。
     """
 
     @classmethod

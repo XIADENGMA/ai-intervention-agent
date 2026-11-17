@@ -1,13 +1,4 @@
-"""
-AI Intervention Agent - 任务队列单元测试
-
-测试覆盖：
-1. 任务添加/获取/删除
-2. 任务状态管理
-3. 线程安全
-4. 自动清理机制
-5. 活动任务切换
-"""
+"""``task_queue`` 单元测试：增删查、状态、并发、清理与活动任务切换。"""
 
 import math
 import threading
@@ -482,13 +473,7 @@ class TestTaskQueueStatistics(unittest.TestCase):
 
 
 class TestTaskQueueEdgeCases(unittest.TestCase):
-    """测试边界情况 - 针对本次修复新增
-
-    测试场景：
-    1. 所有任务都已完成时的行为
-    2. 任务列表中第一个任务是已完成状态
-    3. 从已完成任务恢复活动任务
-    """
+    """全部已完成、首项已完成、完成后恢复活动等边界。"""
 
     def setUp(self):
         """每个测试前的准备"""
@@ -734,9 +719,7 @@ class TestTaskQueueBoundary(unittest.TestCase):
         self.assertEqual(len(task.predefined_options), 1000)
 
 
-# ──────────────────────────────────────────────────────────
 # 覆盖率补充
-# ──────────────────────────────────────────────────────────
 
 
 class TestCleanupThreadException(unittest.TestCase):
@@ -857,9 +840,7 @@ class TestTaskQueuePartialBranches(unittest.TestCase):
         tq.stop_cleanup()
 
 
-# ---------------------------------------------------------------------------
-# 边界路径补充（原 test_task_queue_extended.py）
-# ---------------------------------------------------------------------------
+# 原 extended 用例合并于此
 from ai_intervention_agent.task_queue import Task, TaskQueue
 
 

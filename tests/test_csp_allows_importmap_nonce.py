@@ -12,7 +12,7 @@ Rationale (BEST_PRACTICES_PLAN.tmp.md §T1 v3 §4):
 
     2. Every `<script type="importmap">` tag MUST carry that nonce.
        (Otherwise the browser refuses to apply it and bare specifiers
-       would fail to resolve at runtime — silent fallback, no error.)
+       would fail to resolve at runtime: silent fallback, no error.)
 
     3. The CSP MUST NOT set `require-trusted-types-for 'script'` (we
        never did, but the guard is kept forward-looking).
@@ -191,9 +191,9 @@ class TestCspAllowsImportMapNonceVscode(unittest.TestCase):
 class TestNonceCsprngContract(unittest.TestCase):
     """Reverse-locks for both halves of the CSP nonce generator.
 
-    Why this matters: a nonce-based CSP is **only** as strong as the
-    randomness it's seeded with. CSP3 §6 explicitly requires CSPRNG
-    output ≥ 64 bits — `Math.random` (V8 xorshift128+, 53-bit state,
+    A nonce-based CSP is only as strong as the randomness that seeds it.
+    CSP3 §6 explicitly requires CSPRNG output ≥ 64 bits. `Math.random`
+    (V8 xorshift128+, 53-bit state,
     [public algorithm](https://github.com/v8/v8/blob/main/src/numbers/math-random.cc))
     falls below the threshold and is observably-predictable from a
     handful of outputs. If a future "simplification" PR swaps the
@@ -238,12 +238,7 @@ class TestNonceCsprngContract(unittest.TestCase):
         )
 
     def test_vscode_getNonce_does_not_use_math_random(self) -> None:
-        """Reverse-lock：``getNonce`` 函数体绝不能再出现 ``Math.random``。
-
-        历史实现把 ``Math.random()`` 在 62-char alphabet 上 sample 32
-        字符，看似熵 ≈ 190 bits，但 V8 PRNG state 仅 53 bits，攻击者
-        观察少量 nonce 即可预测后续值。
-        """
+        """``getNonce`` 函数体不得使用 ``Math.random``（须用 CSPRNG）。"""
         # 抓出 getNonce 函数体的范围（从 ``function getNonce`` 到下一个
         # 顶层 ``function`` 或文件末尾），仅检查这段内是否出现 Math.random。
         match = re.search(
@@ -291,17 +286,11 @@ class TestNonceCsprngContract(unittest.TestCase):
         # 反向：``import random`` 用于 nonce 路径会触发本测试 fail。
         # 注意 web_ui_security.py 整体可以 import random（用于其它非密码学
         # 用途），所以这里只锁 secrets.token_urlsafe 必须存在，不强行禁用
-        # ``import random`` —— 但如果直接出现 ``random.choice`` /
+        # ``import random``；但若直接出现 ``random.choice`` /
         # ``random.randint`` 在 nonce 上下文，应另起一道测试拦截。
 
     def test_python_csp_nonce_byte_length_at_least_16(self) -> None:
-        """Reverse-lock：``secrets.token_urlsafe(N)`` 的 N 必须 ≥ 16
-        （= 128 bits 熵 = CSP3 §6 阈值的 2×）。
-
-        历史 N=16 是合理选择（24 字符 base64 输出，浏览器友好）；
-        如有人误改成 8（=64 bits，刚好踩在 CSP3 阈值上，无安全裕度）
-        或更小，本测试 fail。
-        """
+        """``secrets.token_urlsafe`` 的长度参数 N 须 ≥ 16（128 bits 熵）。"""
         matches = re.findall(
             r"secrets\.token_urlsafe\(\s*(\d+)\s*\)", self.security_src
         )

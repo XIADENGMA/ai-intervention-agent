@@ -1,19 +1,12 @@
-# GitHub Release Notes 自动分类
-# 被 `gh release create --generate-notes`（.github/workflows/release.yml）与
-# 仓库 Releases 页面的 "Generate release notes" 按钮消费。
-# 参考：https://docs.github.com/repositories/releasing-projects-on-github/automatically-generated-release-notes
+# Release notes categories for gh release create --generate-notes and the Releases UI.
+# https://docs.github.com/repositories/releasing-projects-on-github/automatically-generated-release-notes
 #
-# 匹配规则：按下方 categories 顺序从上到下 first-match-wins，未命中的进入
-# "Other changes"。分类靠 PR 上的标签匹配，标签得先存在才能打：`enhancement`、
-# `bug`、`documentation`、`dependencies` 仓库里有；`security`、`breaking-change`、
-# `ignore-for-release` 仓库里没有，仓库里也没有任何东西会创建它们——第一次要用
-# 之前先在 Settings → Labels 里建好，否则对应的分类永远是空的。
-# Dependabot 的 PR 按作者整个排除（见下面的 `exclude.authors`），不会进任何分类；
-# “Dependencies”只收别的作者打了 `dependencies` 标签的 PR。
+# First matching category wins. Labels enhancement, bug, documentation, dependencies exist in the repo;
+# create security, breaking-change, and ignore-for-release in Settings → Labels before first use.
+# Dependabot authors are excluded below; manual PRs with label dependencies still appear under Dependencies.
 
 changelog:
   exclude:
-    # 机器生成的 bump commit 不进 release notes（信息量 = 0）
     labels:
       - ignore-for-release
     authors:

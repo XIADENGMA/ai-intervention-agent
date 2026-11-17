@@ -1,34 +1,9 @@
-"""R718 回归护栏：VS Code 扩展宿主不得被异常的 HTTP / SSE 流放大成资源问题。
+"""VS Code 扩展宿主不得被畸形 HTTP/SSE 流量放大成资源问题。
 
-背景（TODO「修复三：插件偶发 bug」，日志
-``UtilityProcess ... type: extensionHost ... crashed with code 9 and reason 'killed'``）。
-code 9 是 SIGKILL，扩展自己没有任何路径能产生它（Python 侧只会
-``terminate()/kill()`` 自己 ``Popen`` 出来的子进程，VS Code 侧只有 ``execFile`` 超时会
-杀掉自己拉起的 ``osascript``）；macOS 26 上同类现象的公开根因是系统内存压力或 Mach
-端口耗尽（microsoft/vscode#326338），单凭一行日志无法证明具体原因。
+故障注入显示三处放大：无界 SSE 缓冲与 ``split``、抖动时重连无退避、非 2xx 响应体未丢弃。
 
-但在真实 VS Code 1.110 扩展宿主里对扩展做故障注入压测（SSE 抖动、6600 条事件风暴、
-60 次 serverUrl 翻转、20 次 SSE 突断、32 次 8 MB 的 500 响应、一行 64 MiB 且没有换行的
-SSE）时，测得三处**宿主侧**的资源放大（修复前 → 修复后）：
-
-1. **SSE 解析缓冲无界且二次方复制**：``buffer += chunk; buffer.split("\\n")`` 对一直
-   不换行的数据每个 chunk 都复制整个缓冲区。64 MiB 的一行让宿主堆峰值
-   1798 MB（RSS 1961 MB），修复后 36.8 MB。
-2. **SSE 抖动时每秒重连一次、永不退避**：``_sseReconnectDelay`` 在任意 200 响应上都被
-   重置为 1 秒，服务端「接受后立刻断开」时 25 秒内重连 24 次（修复后 5 次）。
-3. **非 2xx 响应体既不读也不取消**：连接被未消费的响应体占着，直到 GC 才释放。8 MB 的
-   500 响应下服务端同时看到 14 条在途连接、宿主 fd 峰值 85（修复后 1 条、75）。
-
-契约：
-
-- SSE 解析走 ``sse-parser.ts`` 的 ``SseParser``：行、单个事件的 ``data`` 总量、未结束的
-  尾部都不得超过 ``SSE_MAX_BUFFER_CHARS``（1 MiB），超限抛 ``SseBufferOverflowError``；
-  实现中不得对累计缓冲区调用 ``split``；宿主收到超限后丢弃连接并按退避重连。
-- 重连退避只在连接稳定（``SSE_STABLE_CONNECTION_MS``）之后才回到起点；serverUrl 变化
-  视为新目标，退避回到起点；失败 / 非 200 / 短命连接继续指数退避到上限。
-- 所有 ``!resp.ok`` 的 fetch 路径（状态轮询、语言预取、通知配置）都通过
-  ``discardResponseBody`` 取消响应体。
-- 新增的 TS 模块列入 ``tsconfig.json`` 的 ``include``。
+契约：``SseParser`` 上限 ``SSE_MAX_BUFFER_CHARS``；稳定连接后才重置退避；``discardResponseBody``
+处理错误响应；新 TS 模块列入 ``tsconfig.json``。
 """
 
 from __future__ import annotations
@@ -158,7 +133,7 @@ class TestExtensionUsesBoundedParser(unittest.TestCase):
             body.index("setTimeout("),
             "连接时长必须在安排重连之前结算并清零",
         )
-        # R925: the cap depends on whether this attempt's stream was ever accepted.
+        # The cap depends on whether this attempt's stream was ever accepted.
         self.assertRegex(
             body,
             r"Math\.min\(\s*streamOpened \? SSE_RECONNECT_MAX_AFTER_DROP_MS : SSE_RECONNECT_MAX_MS,"

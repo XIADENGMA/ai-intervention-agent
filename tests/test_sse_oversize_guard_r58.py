@@ -1,21 +1,8 @@
-"""R58 — _SSEBus.emit 超大 payload 主动丢弃。
+"""``_SSEBus.emit`` drops payloads over 256 KB and emits ``oversize_drop`` metadata.
 
-设计：
-
-* 阈值 ``_OVERSIZE_LIMIT_BYTES = 256 KB``。超过的 emit 不发原 payload，
-  改发一条 ``oversize_drop`` 元事件（含原 event_type、size_bytes、limit_bytes）；
-* 每次触发计数器 ``_oversize_drops += 1``，并暴露在 ``stats_snapshot()`` /
-  ``/api/system/sse-stats`` / ``aiia://server/info -> sse_bus`` 三层。
-
-覆盖目标：
-
-* 阈值边界：略小于阈值的 payload 正常发；超过阈值的被替换；
-* 原 event_type 被保留在 ``data["original_event_type"]``，便于 dashboard 排查；
-* 计数器 ``_oversize_drops`` 单调累加；
-* ``stats_snapshot()`` 暴露 ``oversize_drops`` 字段；
-* server.py cache 路径透传该字段；
-* fan-out 行为：oversize event 仍然 fan-out 给所有订阅者（所以客户端能感知"我错过了一条大事件"），但 fan-out 的内容是替换后的元事件，不是原 payload；
-* 序列化失败的 payload 不会被错误地当成 oversize（因为没字节数可量）。
+Tracks ``_oversize_drops`` in stats and APIs. Under-limit payloads pass through.
+Oversize still fan-outs the replacement event. Non-serializable payloads are not
+ treated as oversize.
 """
 
 from __future__ import annotations
@@ -55,7 +42,7 @@ class TestOversizeThreshold(unittest.TestCase):
         self.assertEqual(evt["data"]["original_event_type"], "task_changed")
         self.assertGreater(evt["data"]["size_bytes"], _SSEBus._OVERSIZE_LIMIT_BYTES)
         self.assertEqual(evt["data"]["limit_bytes"], _SSEBus._OVERSIZE_LIMIT_BYTES)
-        # 原 big_msg 不应再出现在 payload 里 —— 这是节流的关键。
+        # 原 big_msg 不应再出现在 payload 里。
         self.assertNotIn("big", evt["data"])
         self.assertEqual(self.bus._oversize_drops, 1)
 
@@ -91,12 +78,7 @@ class TestStatsSnapshotIncludesOversize(unittest.TestCase):
 
 
 class TestOversizeFanOut(unittest.TestCase):
-    """oversize event 替换后仍 fan-out 给所有订阅者。
-
-    这个 contract 很关键：客户端**应该**看到"有一条大事件被丢了"，
-    而不是 silently lose the emit slot 让 ``Last-Event-ID`` resume 时
-    以为没事发生。
-    """
+    """Oversize replacement still fan-outs so clients see a dropped event."""
 
     def test_oversize_drop_reaches_all_subscribers(self) -> None:
         bus = _SSEBus()
@@ -112,8 +94,8 @@ class TestOversizeFanOut(unittest.TestCase):
             self.assertEqual(evt["data"]["original_event_type"], "task_changed")
 
     def test_oversize_drop_increments_emit_total_and_id(self) -> None:
-        """oversize 仍然消耗一个 event id 和 emit_total 计数 ——
-        这样 client side ``last_event_id`` 不会因为 server 静默 drop 而错位。"""
+        """oversize 仍消耗 event id 和 emit_total，
+        避免 client ``last_event_id`` 因静默 drop 错位。"""
         bus = _SSEBus()
         before = bus.stats_snapshot()
         big_msg = "x" * (300 * 1024)
@@ -166,7 +148,7 @@ class TestOversizeFanOutSerializedFieldIntegrity(unittest.TestCase):
 
 
 class TestNonOversizeEmitsKeepNormalShape(unittest.TestCase):
-    """常规事件结构不应被 R58 触碰。"""
+    """Normal events and backpressure paths stay separate from oversize handling."""
 
     def test_subscriber_sentinel_path_unaffected(self) -> None:
         """backpressure 路径仍然走 sentinel，不和 oversize 干扰。"""

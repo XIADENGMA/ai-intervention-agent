@@ -1,53 +1,19 @@
 #!/usr/bin/env python3
-"""R286 / cycle-26 t26-3: TODO 状态审计工具 — 扫描 TODO.md (user
-gitignored personal scratchpad) 与 CHANGELOG.md，输出 TODO 项 →
-addressing commit 映射表。
+"""TODO 状态审计：读 TODO.md 与 CHANGELOG.md，输出映射表。
 
-Why this tool exists
-====================
+TODO.md 是本地 gitignored 笔记；发布说明里的 commit anchor 很少写明
+「Closes TODO #X」，单靠复选框看不出某项是否已在 CHANGELOG 中体现。
+脚本只读这两个文件，结果写到 stdout，不改磁盘。
 
-cr54 §5 + cr55 §3.4 持续指出 process gap: TODO.md 是用户的本地
-gitignored scratchpad，cycle 完成对应功能时 commit 中往往没有显式标记
-"Closes TODO #X"，user 重新打开 TODO.md 时看不到状态变化，以为没修。
+用法::
 
-本工具不改变任何文件，只读 TODO.md + CHANGELOG.md → stdout 一个表，让
-user 一眼看到：
+    python scripts/audit_todo_status.py
+    python scripts/audit_todo_status.py --md
+    python scripts/audit_todo_status.py --strict
 
-  | TODO item snippet | Status | Addressing commits / cycles |
-  |-------------------|--------|------------------------------|
-  | BUG1 web 通知重复 | ✓ FIXED| cycle-21 R256/R257 (notification dedupe + i18n) |
-  | BUG3 vunknown    | ✓ FIXED| cycle-21+ (PWA manifest version) |
-  | 循环任务 持续优化 | ⏳ ONGOING | cycle-25/26 (持续) |
-
-Usage
-=====
-
-    python scripts/audit_todo_status.py        # plain stdout table
-    python scripts/audit_todo_status.py --md   # GitHub markdown table
-    python scripts/audit_todo_status.py --strict  # exit 1 if any TODO is 未修复
-
-Algorithm
-=========
-
-1. Parse TODO.md line by line, extract each `- [ ]` / `- [x]` checkbox line
-2. For each TODO item, extract distinguishing keywords (BUG\\d+, 功能, etc.)
-3. Search CHANGELOG.md for anchors mentioning those keywords
-4. Output mapping table with status (FIXED / STALE / NEW)
-
-Pattern from R284 (cross-source const audit)
-============================================
-
-R278/R283/R284 lock 5 个 cross-source const 防 silent drift。R286 同
-philosophy 但作用于 process-level drift (TODO 状态与 implementation
-脱节)。本工具是 "process invariant" 而非 code invariant。
-
-Future enhancements (cycle-27+ candidates)
-==========================================
-
-- Tags 模式: TODO 项加 ``[anchor:cycle-X-RY]`` 显式 anchor,
-  让本工具不需要 fuzzy matching
-- 自动写回: ``--apply`` flag 把找到的 anchor 写入 TODO.md (sed-style)
-- CI hook: ``--strict`` 整合到 pre-commit 可选 hook
+流程：解析 ``- [ ]`` / ``- [x]`` 行 → 抽关键词（如 BUG\\d+）→ 在
+CHANGELOG 里搜 anchor → 打表。``--strict`` 时若有 open 项找不到
+addressing commit 则 exit 1。
 """
 
 from __future__ import annotations
@@ -95,7 +61,7 @@ def extract_changelog_anchors(changelog_src: str) -> list[tuple[str, str]]:
 def find_addressing_anchors(
     todo_summary: str, anchors: list[tuple[str, str]]
 ) -> list[str]:
-    """对一个 TODO summary，找出可能 address 它的 CHANGELOG anchors。"""
+    """按关键词在 CHANGELOG anchor 里匹配可能相关的 commit。"""
 
     keywords = []
 
@@ -162,17 +128,17 @@ def render_table_md(rows: list[dict[str, str]]) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="TODO 状态审计：扫 TODO.md + CHANGELOG.md → 映射表",
+        description="TODO 状态审计：扫描 TODO.md 和 CHANGELOG.md，输出 TODO 与提交的对应表",
     )
     parser.add_argument(
         "--md",
         action="store_true",
-        help="GitHub markdown 格式输出 (默认 plain text)",
+        help="输出 GitHub Markdown 格式（默认是纯文本）",
     )
     parser.add_argument(
         "--strict",
         action="store_true",
-        help="如果有 TODO 项未找到 addressing commits，exit 1",
+        help="有 TODO 项找不到对应的提交时，以退出码 1 结束",
     )
     args = parser.parse_args()
 

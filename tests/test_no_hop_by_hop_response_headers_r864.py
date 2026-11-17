@@ -1,39 +1,10 @@
-"""R864: no response of the Web UI sets a hop-by-hop header, so a strict WSGI server can serve it.
+"""Web UI responses must not set hop-by-hop headers (PEP 3333).
 
-PEP 3333 forbids a WSGI application to set a hop-by-hop header (``Connection``, ``Keep-Alive``,
-``Proxy-Authenticate``, ``Proxy-Authorization``, ``TE``, ``Trailers``, ``Transfer-Encoding``,
-``Upgrade``): the server owns them.  Servers differ in how much they care.  Gunicorn drops the
-header, Werkzeug's development server (the default ``WebFeedbackUI.run()`` path) sends it and then
-sends its own, and Waitress, the server ``docs/deployment.md`` recommends for Windows and for
-simple deployments, raises from ``start_response``::
+Waitress and strict WSGI servers reject app-set ``Connection`` and related headers.
+The SSE stream must use end-to-end headers only (e.g. ``Cache-Control``, ``X-Accel-Buffering``).
 
-    AssertionError: Connection is a "hop-by-hop" header; it cannot be used by a WSGI
-    application (see PEP 3333)
-
-``GET /api/events``, the stream the page and the VS Code extension listen to, built its response
-with ``"Connection": "keep-alive"``.  Under Waitress every request for it was therefore a ``500``
-(a traceback in the log, no live update ever arrived); on the development server the answer named
-``Connection`` twice, ``keep-alive`` and then the server's own ``close``.  Nothing noticed: no test
-ran a server that enforces PEP 3333 (``test_web_ui_wsgi_profile_r452`` reads text and docs), a stream
-that never ends does not fit a request/response sweep, and ``wsgiref.validate`` does not look at
-hop-by-hop headers.
-
-What the tests pin:
-
-* the stream answers with ``Cache-Control: no-cache`` and ``X-Accel-Buffering: no`` and no
-  hop-by-hop header;
-* ``wsgiref``'s own server handler, which makes the check Waitress makes, serves the stream (a
-  ``200``, ``text/event-stream``, the first frame, a task event written to it, and nothing on
-  the error stream) and ends it cleanly;
-* no response of any route carries a hop-by-hop header: every ``GET`` route (the stream read for
-  its first frame so that it can be closed), the paths no route matches, every method each
-  ``/api/`` route refuses, and ``OPTIONS`` on every route, with the sweep held to reach each of
-  them;
-* a static rule over the package so the next route cannot do the same: no ``headers=`` literal,
-  assignment to a ``headers`` mapping, ``headers.add`` / ``set`` / ``setdefault`` call or
-  ``return body, status, {...}`` tuple names a hop-by-hop header.  A route that has to write one
-  anyway (a header of an *outgoing* request, say) is listed in ``OUTGOING`` with its reason; the
-  checker's own cases are below.
+This module sweeps routes and static-scans the package so no response or ``headers=`` literal
+names a hop-by-hop header. Outgoing client requests may list exceptions in ``OUTGOING``.
 """
 
 from __future__ import annotations

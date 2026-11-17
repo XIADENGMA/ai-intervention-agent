@@ -1,4 +1,4 @@
-"""R814: a keyboard user can see where the focus is on a code block and on the volume slider.
+"""A keyboard user must see focus on a fenced code block and on the volume slider.
 
 The page draws its keyboard focus ring in one place: ``:focus-visible`` inside
 ``@layer a11y`` (``outline: 2px solid var(--focus-ring-color)``).  A layered
@@ -7,12 +7,12 @@ has to bring its own ring.  A real-Chrome pass over the page with trusted Tab
 presses (every focus stop's computed ``outline`` / ``box-shadow``, 5 states, two
 themes, desktop and 375 px) found two stops with none:
 
-* **a fenced code block.**  Prism gives every ``<pre>`` ``tabindex="0"`` so that
+* a fenced code block.  Prism gives every ``<pre>`` ``tabindex="0"`` so that
   its scrolled content can be reached with the arrow keys, which is what makes it
   a focus stop, and ``.markdown-content pre { outline: none !important; box-shadow:
   none !important }`` (the rule that keeps the block clean) took the ring away:
   Tab landed there and nothing showed where;
-* **the volume slider** of the settings panel: ``.volume-slider { outline: none }``
+* the volume slider of the settings panel: ``.volume-slider { outline: none }``
   with no ``:focus-visible`` counterpart, in both themes.
 
 Two details decide whether a fix works:

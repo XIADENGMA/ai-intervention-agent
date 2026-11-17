@@ -1,27 +1,9 @@
-"""R1071: an uploaded file is only read, and only counts as an answer, in an ``image_*`` field.
+"""Uploads count as an answer only in fields whose names start with ``image_``.
 
-The upload reader (``extract_uploaded_images``) has always read the files of the fields whose
-name starts with ``image_`` and nothing else; the page, the VS Code panel and the auto-resubmit
-send ``image_0``, ``image_1`` ...  Two things disagreed with it:
-
-* the OpenAPI text of both submit routes documented a file field called ``images``.  A script
-  written from the Swagger page sent ``images=@shot.png``; the server read no file, said ``200``,
-  and the agent got the question back answered with nothing ("the user gave no content");
-* the rule of R912 ("a request holds an answer when it has ``feedback_text`` or
-  ``selected_options``, or a file") counted *any* file.  A request with only ``images=@shot.png``
-  therefore passed it, and ``POST /api/tasks/<id>/submit`` completed the task with an empty
-  answer; ``POST /api/submit`` did the same in its files branch, which did not ask at all.
-
-The R378 guard (documented parameters are consumed by the handler) did not see it either: it
-did not look at parameters written as ``- name: X`` (all of ``task.py``), and it was satisfied by
-any string constant in the handler, such as the ``"images"`` key of the answer being built.
-
-Now the docs say ``image_0`` (any name that starts with ``image_``), a request whose only files
-are in other fields is ``400 invalid_body`` like any other request without an answer, the task
-stays open, and the log names the fields that were ignored.  A file in another field next to
-``feedback_text`` or ``selected_options`` still answers (the text is the answer, the file is
-ignored, with a WARNING).  The R378 guard reads parameters as YAML and checks ``type: file``
-parameters against the upload rule.
+``extract_uploaded_images`` reads ``image_0``, ``image_1``, … only. OpenAPI and the
+"has answer" rule must match: non-``image_*``-only file posts are ``400 invalid_body``;
+docs document ``image_*`` fields. A stray file beside text/options is ignored with a warning.
+Guard tests align documented file parameters with the upload reader.
 """
 
 from __future__ import annotations

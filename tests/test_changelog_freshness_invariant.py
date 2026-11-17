@@ -1,10 +1,7 @@
-"""cr36 §8 #1 — CHANGELOG.md freshness invariant.
+"""``CHANGELOG.md`` must stay in sync with git tags.
 
-调用 ``scripts/check_changelog_freshness.py``（必须存在 + 必须报告
-clean）来确保 CHANGELOG.md 永远跟 git tag 同步。
-
-如果未来某次发版（``git tag vX.Y.Z``）后没记 CHANGELOG，此测试 fail；
-如果未来某次 release branch 积压未 doc 的工作，此测试也 fail。
+Runs ``scripts/check_changelog_freshness.py`` (present and reporting clean).
+Fails if a tag has no changelog entry or unreleased work piles up undocumented.
 """
 
 from __future__ import annotations
@@ -21,12 +18,7 @@ from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = REPO_ROOT / "scripts" / "check_changelog_freshness.py"
-# R269 / cycle-22 polish: bare ``"python"`` 在某些环境（macOS Homebrew
-# 默认 / fish-shell / 用 `uv run` 跑 test）没有 PATH lookup, 找不到
-# top-level binary → ``FileNotFoundError`` 让 3 个 freshness invariant
-# 在本地全部 fail，但 CI（含 Linux /usr/bin/python symlink）能 pass。
-# 用 ``sys.executable`` 直接指向当前解释器路径 = 无论本地还是 CI 都
-# 找得到，且保证子进程和父进程跑同一个 Python 版本。
+# Use the current interpreter: bare ``python`` on PATH is missing in some local setups.
 PYTHON_BIN = sys.executable
 
 
@@ -47,9 +39,7 @@ class TestScriptExists(unittest.TestCase):
 
 
 class TestRunsCleanOnHead(unittest.TestCase):
-    """Mutation-style invariant: this very repo必须在 HEAD 状态下
-    pass check_changelog_freshness.py default mode (即不抛 issue)。
-    """
+    """At repo HEAD, ``check_changelog_freshness.py`` default mode must pass."""
 
     def test_head_passes_default_mode(self) -> None:
         result = subprocess.run(
@@ -74,7 +64,7 @@ class TestRunsCleanOnHead(unittest.TestCase):
         )
 
     def test_head_passes_strict_mode(self) -> None:
-        """如果 default mode pass 了，strict mode 必须也 pass —— 否则
+        """如果 default mode pass 了，strict mode 必须也 pass，否则
         说明 ``check_changelog_freshness.py`` 有 bug（issue 列表不为空
         但 default 仍判 OK）。
         """

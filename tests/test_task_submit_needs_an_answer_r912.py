@@ -1,7 +1,6 @@
-"""R912: the submit routes do not close a question with a request that holds no answer.
+"""Submit routes must not complete a task when the request holds no answer.
 
-R829 found this on ``POST /api/submit``: a body that was neither a form nor a JSON object was read
-as "no answer", ended the question the user was waiting on with an empty one and answered ``200``.
+On ``POST /api/submit``, some bodies were read as empty answers and returned ``200``. The task
 The route the page and the VS Code panel actually use, ``POST /api/tasks/<id>/submit``, was never
 given the same look.  It reads ``request.form.get("feedback_text", "")`` and
 ``request.form.get("selected_options", "[]")``, and a request that is not a form gives it both
@@ -19,7 +18,7 @@ answered ``200 {"success": true}``:
 
 The agent receives that empty answer as the user's reply (the MCP call returns it the moment the
 status event arrives), the question is gone from the page, and nobody can send the real answer: the
-second one is a ``409`` (R851).
+second one is a ``409``.
 
 The page, the VS Code panel and the auto-resubmit all send ``feedback_text`` and ``selected_options``
 (``FormData``), also when both are empty, so a request that has neither of them and no file is not
@@ -31,8 +30,8 @@ either field (empty or not, with or without other fields next to it), a body tha
 
 ``POST /api/submit`` shares the rule for forms (one definition, ``request_holds_an_answer``): a form
 whose fields are none of the two used to complete the task it names, or the active one, with the
-same empty answer; it is the same ``400`` now.  What R829 decided for that route does not change: a
-JSON object, an empty one included, is an answer (the R348 baseline posts ``{}``), and the unreadable
+same empty answer; it is the same ``400`` now.  For ``POST /api/submit``, a
+JSON object, an empty one included, is still an answer; unreadable
 bodies stay ``400 invalid_json`` / ``invalid_body`` with their own envelope.
 """
 
@@ -120,8 +119,7 @@ NO_ANSWER: dict[str, dict[str, Any]] = {
     },
 }
 
-#: What ``/api/submit`` refuses as well: no form field and no file and not a JSON object (R829), or a
-#: form that has fields but none of the answer's (R912).
+#: ``/api/submit`` 同样拒绝：无 form/文件且非 JSON object，或 form 无答案字段。
 ALSO_REFUSED_BY_THE_LEGACY_ROUTE = (
     "no body",
     "answer in the query string only",
@@ -411,7 +409,7 @@ def completed_tasks() -> list[str]:
 
 
 class TestTheLegacyRouteAgrees:
-    """``POST /api/submit`` refuses what the task route refuses (R829, and R912 for forms)."""
+    """``POST /api/submit`` 与 task submit 路由对空答案的规则一致。"""
 
     @pytest.mark.parametrize("name", ALSO_REFUSED_BY_THE_LEGACY_ROUTE)
     def test_neither_route_answers_with_a_body_that_holds_no_answer(
@@ -504,8 +502,7 @@ class TestTheLegacyRouteAgrees:
     def test_a_json_object_is_still_an_answer_here_and_only_here(
         self, client: FlaskClient, task: str
     ) -> None:
-        # R829: the legacy route reads a JSON object, an empty one included; the task route
-        # declares a form and refuses it (the first test class).
+        # Legacy route still treats any JSON object as an answer; task route requires a form.
         response = legacy_post(
             client, json={"task_id": task, "feedback_text": "from a script"}
         )

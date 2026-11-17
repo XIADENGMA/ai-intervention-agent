@@ -1,25 +1,8 @@
-"""R844: replacing a whole file atomically is written once, in ``config_utils.atomic_write_text``.
+"""Whole-file writes go through ``config_utils.atomic_write_text`` only.
 
-Four places each wrote the same sequence - temporary file in the target's directory, write,
-``flush``, ``fsync``, ``os.replace``, remove the temporary file if anything went wrong:
-``ConfigManager._save_config_immediate``, ``IOOperationsMixin.restore_config``,
-``NetworkSecurityMixin._atomic_write_config`` and ``TaskQueue._persist``.  They had already
-drifted apart (R17.2 was ``_persist`` missing its ``fsync``), and the drift that was left:
-
-* ``_atomic_write_config`` called ``os.fchmod`` on the raw descriptor *before* wrapping it in a
-  file object, so a mount that refuses ``fchmod`` leaked one descriptor per failed save;
-* ``_persist`` cleaned up on ``Exception`` only, so Ctrl-C / ``SystemExit`` / a cancelled task
-  between creating the temporary file and renaming it left ``.tasks_*.tmp`` (the prompts of the
-  open tasks) lying in the data directory;
-* ``restore_config`` was the only config writer that did not carry over the mode of the file
-  it replaced (R827: an existing file is left alone - neither tightened nor loosened), so a
-  restore reset a group-readable ``config.toml`` to 0600 while every save kept it.
-
-Now the sequence exists once.  This file pins its contract (order of the system calls, what a
-failure at each step leaves behind, the mode rules), the three divergences above at their
-call sites, and the structure: each call site calls the helper and holds no copy of the
-sequence.  Nothing here patches the writers it tests; a failure is injected into the one
-system call that is supposed to fail.
+Call sites: ``ConfigManager._save_config_immediate``, ``IOOperationsMixin.restore_config``,
+``NetworkSecurityMixin._atomic_write_config``, ``TaskQueue._persist``. Tests pin syscall order,
+mode rules, failure leftovers at each site, and injected errors on one syscall at a time.
 """
 
 from __future__ import annotations
@@ -146,9 +129,8 @@ class TestTheSequence:
     def test_the_data_is_flushed_and_synced_before_the_rename(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        # R17.2: the name must not point at an inode whose data is still in a buffer.
-        # "flush" shows as the temporary file already holding the whole text when fsync
-        # runs; "fsync before replace" as the target still holding the old text then.
+        # flush+fsync must complete before os.replace updates the inode.
+        # fsync hooks verify the temp file holds full text and the target still has old text.
         target = tmp_path / "config.toml"
         target.write_text("old", encoding="utf-8")
         mine = threading.get_ident()

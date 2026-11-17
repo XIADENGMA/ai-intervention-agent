@@ -1,33 +1,9 @@
-"""R1091: a link from the product or its pages into the repository lands on something that is there.
+"""Absolute links into this repository from product code or pages must resolve.
 
-``tests/test_docs_links_no_rot.py`` checks the relative links of the Markdown pages, and R910 checks
-that a Markdown link with ``#anchor`` lands on a heading. Neither reads an absolute link to the
-repository on GitHub, and neither reads a link the code builds. One such link was dead from the day it
-was written.
-
-The page the Web UI serves at ``/apidocs/`` while Swagger is off (the default) says "See the project
-README for the complete API reference" and links to ``{github_url}#api-docs``. The README has no
-heading or id that gives ``api-docs`` (it has never had one: the history of the file has no such
-string), so the link opens the top of the README; and the README holds no API reference, only a bullet
-that points to ``docs/api/index.md``. The page now links to that file and says what it holds (the Python
-modules and the request flow).
-
-The rule, for every link into the repository written in a tracked file (outside the changelogs, the
-code reviews, the tests and the lock files, whose text is history or synthetic, and outside images,
-minified and built files, which nobody writes by hand):
-
-* ``https://github.com/<owner>/ai-intervention-agent/blob/main/<path>`` names a file git knows, and
-  ``.../tree/main/<path>`` a directory that holds one; the branch is ``main``;
-* a fragment (``#anchor``) is given by a heading or an ``id`` of that Markdown file (the rule of R910), or
-  is ``readme`` / a heading of the README on the page of the repository itself; a file that is not
-  Markdown has no anchors;
-* the same holds for the links the code builds on the base address: ``{github_url}...`` in a Python
-  string or a template, ``GITHUB_URL + "..."``;
-* and for the page the Web UI really serves at ``/apidocs/``: every link on it that starts with the
-  repository address.
-
-The pages of GitHub itself (``/issues``, ``/releases``, ``/security/advisories/new``, ...) cannot be
-checked from here and are left alone.
+Complements relative Markdown link tests: checks ``https://github.com/.../blob/main/...``,
+``{github_url}...`` in source/templates, and links on served ``/apidocs/``. Paths must exist on
+``main``; Markdown fragments must match a heading or id (or README rules). GitHub UI pages
+(issues, releases, …) are out of scope.
 """
 
 from __future__ import annotations

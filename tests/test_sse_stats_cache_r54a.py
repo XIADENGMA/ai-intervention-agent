@@ -1,32 +1,7 @@
-"""R54-A：``server._fetch_sse_stats_cached`` 的 1.0s TTL 缓存契约。
+"""``_fetch_sse_stats_cached`` 用约 1.0s TTL 缓存 ``/api/system/sse-stats``。
 
-为什么单独锁这一层：
-
-- ``server_info_resource`` 暴露 ``sse_bus`` 子块的代价是一次跨进程 ``httpx.get
-  /api/system/sse-stats``。client UI（PWA / VSCode webview）会按 sub-second
-  cadence poll self-info（fast refresh / status badge tick），如果不缓存，
-  Web UI 端 ``/api/system/sse-stats`` 的 60/min 限流会在 ~1 秒 client 请求
-  burst 内就被打穿——self-info 自检页变成"sse_bus 一直显示 429"，反而比没
-  这块还糟。
-- 同时这个 cache 不能"假新鲜"——如果 web_ui 真的发生了 backpressure /
-  history evict 等需要紧急人工介入的事件，self-info 必须能在秒级时间内反映
-  出来。所以 TTL 选 1.0s（既低于 60/min 撞限流的窗口，又不会让人类感到
-  滞后）。
-- 锁粒度精细：``threading.Lock`` 只护 cache dict + 时间戳读写；``httpx.get``
-  在锁外，避免一个慢请求把所有并发 caller 都阻塞（thundering-herd 风险已被
-  cache 命中天然抑制——下一个 1.0s 内的所有 caller 都直接读 cache）。
-
-测试组织：
-
-1. ``TestCacheHitMiss`` — fresh cache 触发 HTTP；命中 cache 不再 fire；
-   过 TTL 后再次 fire；写 cache 仅在 success 时发生。
-2. ``TestCacheCopyIsolation`` — 返回值永远是新 dict，外部修改不污染 cache。
-3. ``TestCacheNotPoisonedByErrors`` — HTTP 失败 / JSON 解析失败 / 4xx / 网络
-   异常都不写 cache；下次调用必然重发请求。
-4. ``TestServerInfoUsesCachedFetcher`` — ``server_info_resource`` 实际调用
-   ``_fetch_sse_stats_cached``（用 monkeypatch 锁住调用关系）。
-5. ``TestThreadSafety`` — 多线程并发 fetch 同一 host:port，httpx 真实调用
-   次数受 cache 抑制（不严格断 1 次，抗 race 但断 ≤ N）。
+Self-info 轮询很密；不缓存会撞 60/min 限流。TTL 须够短以反映 backpressure。
+``httpx.get`` 在锁外；命中时返回新 dict 副本；错误不写 cache。
 """
 
 from __future__ import annotations
@@ -69,9 +44,7 @@ def _make_ok_response(payload: dict[str, object] | None = None) -> MagicMock:
     return resp
 
 
-# ============================================================================
-# 1. cache 命中 / 未命中
-# ============================================================================
+# cache hit / miss
 
 
 class TestCacheHitMiss(unittest.TestCase):
@@ -117,9 +90,7 @@ class TestCacheHitMiss(unittest.TestCase):
         self.assertNotIn("cached", second)
 
 
-# ============================================================================
-# 2. cache 副本隔离
-# ============================================================================
+# copy isolation
 
 
 class TestCacheCopyIsolation(unittest.TestCase):
@@ -141,9 +112,7 @@ class TestCacheCopyIsolation(unittest.TestCase):
         self.assertEqual(second["emit_total"], 100)
 
 
-# ============================================================================
-# 3. cache 不被错误污染
-# ============================================================================
+# errors do not poison cache
 
 
 class TestCacheNotPoisonedByErrors(unittest.TestCase):
@@ -190,9 +159,7 @@ class TestCacheNotPoisonedByErrors(unittest.TestCase):
         self.assertIn("not success", str(result1.get("error", "")))
 
 
-# ============================================================================
-# 4. server_info_resource 真的走 cached fetcher
-# ============================================================================
+# server_info_resource uses cached fetcher
 
 
 class TestServerInfoUsesCachedFetcher(unittest.TestCase):
@@ -218,9 +185,7 @@ class TestServerInfoUsesCachedFetcher(unittest.TestCase):
         self.assertIn("sse_bus", info)
 
 
-# ============================================================================
-# 5. 多线程并发不重复打 HTTP（cache 命中）
-# ============================================================================
+# thread safety
 
 
 class TestThreadSafety(unittest.TestCase):
@@ -264,9 +229,7 @@ class TestThreadSafety(unittest.TestCase):
             self.assertTrue(r.get("cached"))
 
 
-# ============================================================================
-# 6. cache TTL 常量
-# ============================================================================
+# TTL constant
 
 
 class TestCacheTTLConstant(unittest.TestCase):

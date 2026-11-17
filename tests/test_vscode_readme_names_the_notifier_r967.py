@@ -1,15 +1,7 @@
-"""R967 回归护栏：扩展 README 告诉用户去系统设置里找的，是真正发横幅的那个应用。
+"""扩展 README 写的 macOS 通知应用名须与 ``terminal-notifier.app`` 的 Info.plist 一致。
 
-背景：README 的“macOS 原生通知”一节说扩展会把通知归属到宿主编辑器，并让用户在“系统设置 →
-通知”的应用列表里找 Cursor 或 Visual Studio Code。可横幅首先由扩展自带的通知程序发出
-（``vendor/terminal-notifier/terminal-notifier.app``，``-title`` / ``-message`` / ``-activate``，
-没有 ``-sender``），它的 ``CFBundleName`` 是 “AI Intervention Agent”，``CFBundleIdentifier`` 是
-``com.xiadengma.aiinterventionagent.notifier``——macOS 把这些横幅记在它名下；``-activate`` 只决定
-点击横幅时把哪个应用切到前台。只有通知程序运行不了、退回 ``osascript display notification``
-时，扩展才注入 ``__CFBundleIdentifier`` 尝试把横幅归属到编辑器。
-
-现在两种语言都照这条路写。这个模块把 README 里的名字和通知程序的 Info.plist 绑在一起，并确认
-发送代码里两条路径确实如 README 所说。
+默认路径用捆绑的 notifier（无 ``-sender``），系统设置里显示 “AI Intervention Agent”。
+仅当 notifier 不可用、退回 ``osascript`` 时才尝试把横幅归到编辑器。
 """
 
 from __future__ import annotations

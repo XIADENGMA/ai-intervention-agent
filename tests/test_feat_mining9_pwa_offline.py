@@ -1,15 +1,15 @@
-"""mining-9 Track B — PWA offline experience regression tests.
+"""PWA offline experience regression tests.
 
 覆盖层级：
-  1. offline.html 模板 — 存在性 / self-contained (无外部 CSS/JS) /
+  1. offline.html 模板：存在性、self-contained（无外部 CSS/JS）、
      UX 元素（重连按钮 / 自动 ping / online 事件） / dark+light theme /
      reduced-motion;
-  2. SW 修改 — OFFLINE_CACHE_NAME / OFFLINE_FALLBACK_URL 常量 /
+  2. Service worker：OFFLINE_CACHE_NAME / OFFLINE_FALLBACK_URL、
      install pre-cache / activate 清旧 offline cache / fetch 导航
      兜底 handler;
-  3. Flask 路由 — /offline.html 路由存在 + serve_offline_html()
+  3. Flask 路由：/offline.html 存在且 ``serve_offline_html()``
      函数定义 + cache-control 头 + content-type;
-  4. Pre-cache vs 既有 static-cache 解耦 — 验证 activate 清理逻辑
+  4. offline pre-cache 与 static-cache 解耦：activate 清理逻辑
      用 startsWith 不会误杀。
 """
 
@@ -49,7 +49,7 @@ class TestOfflineHtml(unittest.TestCase):
         self.assertIn("document.documentElement.lang = LANG", self.html)
 
     def test_self_contained_no_external_css_link(self) -> None:
-        # 只允许 favicon link，**不允许** 外部 <link rel="stylesheet">
+        # 只允许 favicon link，不允许外部 <link rel="stylesheet">
         external_css = re.findall(
             r'<link[^>]+rel=["\']stylesheet["\']',
             self.html,
@@ -60,7 +60,7 @@ class TestOfflineHtml(unittest.TestCase):
         )
 
     def test_self_contained_no_external_script_src(self) -> None:
-        # 只允许 inline <script>，**不允许** 外部 src
+        # 只允许 inline <script>，不允许外部 src
         external_scripts = re.findall(
             r"<script[^>]+src=[\"']",
             self.html,
@@ -82,7 +82,7 @@ class TestOfflineHtml(unittest.TestCase):
         self.assertIn('addEventListener("online"', self.html)
 
     def test_backoff_reset_on_online_event(self) -> None:
-        # R252: window 'online' 事件必须重置 currentDelayMs 让用户回到 fast-poll
+        # window 'online' 须重置 currentDelayMs，恢复 fast-poll
         m = re.search(
             r'addEventListener\("online", function \(\) \{.*?\}\);',
             self.html,
@@ -94,7 +94,7 @@ class TestOfflineHtml(unittest.TestCase):
         self.assertIn("resumeAutoCheck(true)", block)
 
     def test_backoff_reset_on_manual_retry(self) -> None:
-        # R252: 点击 retry 按钮也重置 backoff（用户主动 → fast-poll）
+        # 点击 retry 也重置 backoff（用户主动 → fast-poll）
         m = re.search(
             r'btn\.addEventListener\("click", function \(\) \{.*?\}\);',
             self.html,
@@ -106,9 +106,7 @@ class TestOfflineHtml(unittest.TestCase):
         self.assertIn("reload()", block)
 
     def test_periodic_ping_check(self) -> None:
-        # R252 cycle-10：从 setInterval 切到 setTimeout-recursion +
-        # exponential backoff 5s → 60s。R926 把上限降到 5s（每 5s 探测一次，
-        # 后台也照常探测），让第一个问题拉起服务后几秒内就能被发现
+        # setTimeout 递归 + 指数退避；探测间隔上限 5s，便于服务恢复后尽快重连
         self.assertIn("scheduleAutoCheck", self.html)
         self.assertIn("BACKOFF_INITIAL_MS = 5000", self.html)
         self.assertIn("BACKOFF_MAX_MS = 5000", self.html)
@@ -161,7 +159,7 @@ class TestOfflineHtml(unittest.TestCase):
         self.assertIn("data-theme", self.html)
 
     def test_brand_accent(self) -> None:
-        # R697：品牌强调色统一为 Anthropic 陶土橙（原紫色随主题迁移退役）
+        # 品牌强调色为 Anthropic 陶土橙
         self.assertIn("#d97757", self.html.lower())
 
     def test_design_tokens_match_main_ui(self) -> None:
@@ -183,7 +181,7 @@ class TestServiceWorkerOfflineSupport(unittest.TestCase):
 
     def test_offline_cache_name_constant(self) -> None:
         self.assertIn("OFFLINE_CACHE_NAME", self.js)
-        # The version goes up whenever offline.html changes (R895, R926).
+        # Bump cache version when offline.html changes.
         self.assertRegex(self.js, r"'aiia-offline-v\d+'")
 
     def test_offline_fallback_url_constant(self) -> None:
@@ -322,7 +320,7 @@ class TestFlaskOfflineRoute(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# §4 解耦 sanity — activate 清理逻辑
+# §4 activate 清理逻辑（与 static-cache 解耦）
 # ---------------------------------------------------------------------------
 class TestActivateCleanupDoesNotMisfire(unittest.TestCase):
     """确保 OFFLINE_CACHE_NAME 不会被 startsWith('aiia-static-') 误杀."""

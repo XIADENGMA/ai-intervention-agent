@@ -1,25 +1,9 @@
-"""R691 — /api/config 任务级字段补齐 + 插件 webview 特性对齐（TODO#5）。
+"""``/api/config`` 返回任务级 UI 字段，与网页端一致。
 
-背景
-----
+``feedback_placeholder``、``header_label`` 等字段网页从 ``/api/tasks`` 拿到，
+插件 webview 走 ``/api/config``，以前缺这些键。
 
-MCP ``interactive_feedback`` 支持任务级 UI 特性（mining-cycle-3 借自
-gemini-cli ``ask_user``）：
-
-- ``feedback_placeholder``：per-task textarea 占位提示；
-- ``header_label``：≤16 字符领域 chip。
-
-web 页面（multi_task.js 走 ``/api/tasks/<id>``）齐全；插件 webview 走
-``/api/config``，而该端点此前**不返回**这些字段——插件端整套特性静默
-失效，两端行为不一致。
-
-R691 修复两层：
-
-1. 后端：``/api/config`` 的 active-task / first-incomplete-task 两个分支
-   补齐字段；
-2. 插件：webview 渲染 header chip / 应用 placeholder，与 web 端同构。
-
-本测试锁定后端字段契约（运行时行为）+ 插件端源码契约。
+测试锁定后端 JSON 与插件源码对这些字段的消费。
 """
 
 from __future__ import annotations
@@ -80,7 +64,7 @@ class TestApiConfigCarriesTaskLevelFields(unittest.TestCase):
                 self.assertIn(
                     field,
                     data,
-                    f"/api/config 缺少任务级字段 {field}（R691 契约）",
+                    f"/api/config 缺少任务级字段 {field}",
                 )
         self.assertEqual(data.get("feedback_placeholder"), "Paste the stack trace")
         self.assertEqual(data.get("header_label"), "Auth")
@@ -103,7 +87,7 @@ class TestWebviewSourceContract(unittest.TestCase):
         self.assertIn("updateFeedbackPlaceholder(config.feedback_placeholder)", self.js)
 
     def test_the_hidden_header_chip_is_gone(self) -> None:
-        # R999: the chip above the prompt was hidden since R699 / R700 and is removed.
+        # Header chip above the prompt was removed; webview must not render it.
         self.assertNotIn("taskHeaderChip", self.ts)
         self.assertNotIn("updateHeaderChip", self.js)
         self.assertNotIn(".task-header-chip", WEBVIEW_CSS.read_text(encoding="utf-8"))

@@ -193,7 +193,7 @@ const TEXTS_THE_BINARY_MISREADS = [
   '[Plan] next steps',
   '[x] done',
   '(1) first',
-  '(R823) fixed',
+  '(paren) fixed',
   '{x} y',
   '<think> abc',
   '"quoted" start',
@@ -242,7 +242,7 @@ const TEXTS_THE_BINARY_READS_RIGHT = [
   '>'
 ]
 
-suite('MacOSNativeNotificationProvider values for terminal-notifier (R824)', function () {
+suite('MacOSNativeNotificationProvider values for terminal-notifier', function () {
   const childProcess = require('child_process')
 
   function loadProviders() {
@@ -406,7 +406,7 @@ suite('MacOSNativeNotificationProvider values for terminal-notifier (R824)', fun
       spawnSync(bin, ['-remove', group], { input: '', timeout: 5000 })
       const posted = await runBinary(bin, [
         '-title',
-        'AIIA R824 probe (ignore)',
+        'AIIA probe (ignore)',
         '-message',
         messageArg,
         '-group',

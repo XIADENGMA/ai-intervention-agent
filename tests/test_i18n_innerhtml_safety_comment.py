@@ -1,7 +1,7 @@
-"""强制每处 ``.innerHTML = t(…)`` 必须带 XSS 安全注释（Batch-2 H10）。
+"""``innerHTML = t(…)`` 赋值须带 ``AIIA-XSS-SAFE`` 注释。
 
 动机：i18next 历史上两次 XSS CVE（CVE-2017-16010 / AIKIDO-2024-10543）
-同根——调用方把 ``t()`` 输出当 HTML-safe 写进 ``innerHTML``。我们 ``t()``
+同根：调用方把 ``t()`` 输出当 HTML-safe 写进 ``innerHTML``。我们 ``t()``
 故意不做 HTML 转义（textContent 自动转义已足够，ICU ``#`` / mustache
 再做转义会双编码），与 react-intl 同契约。
 
@@ -48,10 +48,7 @@ EXCLUDE_FILE_PATTERNS = (
 
 SAFETY_MARKER = "AIIA-XSS-SAFE:"
 
-# i18n.js translateDOM 里 ``hEl.innerHTML = hVal``（data-i18n-html 分支）也要同样带标记，不特判
-#
-# R884：``tOrFallback(`` 也算——它是 notification-manager.js 里原来叫 ``t`` 的那个 helper，
-# 改名之后 ``\bt\(`` 看不到它，写进 ``.innerHTML`` 的那一行就会从这条守卫里漏掉。
+# translateDOM 的 ``hEl.innerHTML = hVal`` 同样要带标记；``tOrFallback(`` 须纳入扫描。
 INNERHTML_T_CALL = re.compile(
     r"\.innerHTML\s*[+]?=\s*[^;]*?"
     r"(?:\bt\(|\b_t\(|\bt\s*\(|\btOrFallback\(|\bhVal\b|\b__domSecT\b)"
@@ -92,7 +89,7 @@ def _has_safety_marker(lines: list[str], idx: int) -> bool:
     * anywhere in the contiguous comment block that directly precedes
       the assignment line. The block is the run of consecutive ``//``,
       ``/*``, ``*``, or blank lines immediately above, and stops at the
-      first code line — exactly how ``eslint-disable-next-line`` would
+      first code line, the same way ``eslint-disable-next-line`` would
       delimit it, generalised to multi-line rationale.
     """
     if SAFETY_MARKER in lines[idx]:

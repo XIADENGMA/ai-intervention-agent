@@ -1,11 +1,9 @@
 // The i18n module answers with the key itself when it has no entry. A caller that cannot show a
 // raw key (a desktop notification) passes the sentence to use instead as ``fallback``.
 //
-// R884: this used to be called ``t``, like the two-argument helper in app.js, and the page loads
-// both as classic scripts into one global scope: app.js loads later, so *its* ``t`` replaced this
-// one and the ``fallback`` was silently ignored - a notification with no translation showed the
-// raw key.  The two were never copies of each other.  Each file now owns its own name, which is
-// also why this one still works when the file is loaded alone.
+// Named ``tOrFallback`` instead of ``t``: both files load as classic scripts into one global scope,
+// and app.js loads later, so its ``t`` would replace a helper here and ignore ``fallback``. This
+// name still works when the file is loaded without app.js.
 function tOrFallback(key, params, fallback) {
   try {
     if (window.AIIA_I18N && typeof window.AIIA_I18N.t === 'function') {
@@ -24,7 +22,7 @@ const AUTO_PERMISSION_REQUEST_LISTENER_OPTIONS = {
   passive: true
 }
 
-// R1035: how long a sound waits for a locked audio context before it is given up (see playSound),
+// How long a sound waits for a locked audio context before it is given up (see playSound),
 // and the gestures that unlock one. A browser keeps an AudioContext locked until the person has
 // used the page, and resume() before that is a promise that does not settle. ``touchend``, not
 // ``touchstart``: iOS Safari counts only the end of a touch.
@@ -51,7 +49,7 @@ const CUSTOM_SOUND_ALLOWED_MIMES = [
   'audio/x-flac',
   'audio/vnd.wave'
 ]
-// R963: a browser derives the type of a chosen file from its extension, and they disagree (Chrome
+// A browser derives the type of a chosen file from its extension, and they disagree (Chrome
 // and Safari call .m4a audio/x-m4a, Firefox may call it video/mp4), so one of these extensions is
 // enough as well; decoding the file is the real check.
 const CUSTOM_SOUND_ALLOWED_EXTENSIONS = ['mp3', 'wav', 'ogg', 'oga', 'opus', 'm4a', 'flac', 'webm', 'aac']
@@ -62,7 +60,7 @@ function customSoundExtension(name) {
   return dot > 0 ? text.slice(dot + 1).toLowerCase() : ''
 }
 
-// R1022: the bytes of a ``data:`` URI, read here and not fetched.  A ``fetch`` is a connection, and
+// The bytes of a ``data:`` URI, read here and not fetched. A ``fetch`` is a connection, and
 // the page's Content-Security-Policy says ``connect-src 'self'``, so the browser refused it: the
 // trial decode of an upload and the reload of the kept sound both ended in "could not decode", for
 // every file.  Only the base64 form is taken: it is the only one ``readAsDataURL`` writes, and
@@ -96,8 +94,8 @@ class NotificationManager {
     this.boundPermissionRequestHandler = null
     this._titleFlashInterval = null
     this._titleFlashOriginalTitle = null
-    // R1070: the last fallback that spoke, with a running number, so that ``sendNotification`` can tell
-    // whether a fallback was raised during its own call and what it said.
+    // Last fallback that spoke, with a sequence number, so ``sendNotification`` can tell whether a
+    // fallback ran during its call and what it said.
     this._fallbackSeq = 0
     this._lastFallback = null
     this.config = {
@@ -357,7 +355,7 @@ class NotificationManager {
     }
   }
 
-  // R1035: a context the browser keeps locked is unlocked by the first click, key press or touch on
+  // A context the browser keeps locked is unlocked by the first click, key press or touch on
   // the page: these handlers resume it and go away once it runs. When it stops running later
   // (Safari interrupts it when another app takes the audio) they are put back, so the next touch
   // unlocks it again.
@@ -410,7 +408,7 @@ class NotificationManager {
     return true
   }
 
-  // R1035: resume a context that is not running and say whether it runs, but wait for no more than
+  // Resume a context that is not running and say whether it runs, but wait for no more than
   // AUDIO_RESUME_WAIT_MS. A context the browser keeps locked never answers resume(): a sound that
   // awaited it was held until the first click and then played, late, together with every sound
   // held behind it. A sound that cannot play now is given up (the person is told of the request in
@@ -418,6 +416,16 @@ class NotificationManager {
   async _awaitAudioRunning() {
     const ctx = this.audioContext
     if (ctx.state === 'running') return true
+    // A page that nobody has used yet cannot start audio, and the browser logs a warning ("The
+    // AudioContext was not allowed to start") for every try. Do not try: the answer would be the
+    // same after the wait, and the first click, key press or touch unlocks the context.
+    if (
+      typeof navigator !== 'undefined' &&
+      navigator.userActivation &&
+      navigator.userActivation.hasBeenActive === false
+    ) {
+      return false
+    }
     let timer = null
     const waited = new Promise(resolve => {
       timer = setTimeout(resolve, AUDIO_RESUME_WAIT_MS)
@@ -776,7 +784,7 @@ class NotificationManager {
       return this.playSoundFallback(soundName)
     }
 
-    // R1035: 'interrupted' is Safari's word for a context another app has taken the audio from.
+    // 'interrupted' is Safari's word for a context another app has taken the audio from.
     if (this.audioContext.state === 'suspended' || this.audioContext.state === 'interrupted') {
       let running = false
       try {
@@ -881,9 +889,8 @@ class NotificationManager {
   playSoundFallback(soundName) {
     console.debug(`Using audio fallback: ${soundName}`)
 
-    // R1035: only on a context that is running. A buffer started on one that is not would be held
-    // and play at the unlock, long after the event it announced (this used to resume() without
-    // waiting and start the buffer at once); the audio element below is the way left there.
+    // Only on a context that is running. A buffer started on a locked context would play at
+    // unlock, long after the event. The audio element below is the other path.
     if (this.audioContext && this._synthBuffer && this.audioContext.state === 'running') {
       try {
         const src = this.audioContext.createBufferSource()
@@ -941,11 +948,10 @@ class NotificationManager {
       promises.push(
         this.showNotification(title, message, options).then(notification => {
           const entry = { type: 'web', success: notification !== null }
-          // R1070: when the system notification could not be shown and a fallback spoke during this
-          // very call, the answer says why: ``reason`` always, ``hint`` (the translated sentence the
-          // fallback showed: permission denied, no HTTPS, ...) when it had one.  A caller that
-          // reports the outcome (the "test notification" buttons) can then say what the fallback
-          // said instead of "sent".
+          // When the system notification could not be shown and a fallback spoke during this call,
+          // the answer says why: ``reason`` always, ``hint`` (the translated sentence the fallback
+          // showed: permission denied, no HTTPS, ...) when it had one. Test buttons can report the
+          // fallback sentence instead of "sent".
           const fallback = this._lastFallback
           if (!entry.success && fallback && fallback.seq > fallbacksBefore) {
             entry.reason = fallback.reason
@@ -977,13 +983,11 @@ class NotificationManager {
     return results
   }
 
-  // R1070: what the "test notification" buttons may tell the person who pressed one.  The answer of
-  // ``sendNotification`` says which channels delivered, and it never throws, so a button that said
-  // "sent" after awaiting it said so whatever had happened (permission refused, no HTTPS, nothing
-  // switched on, a muted sound).  A system notification that was tried and failed is the case the
-  // button exists for: it is not "sent", even when the sound played, and the fallback's own
-  // sentence (``hint``, '' when it had none) is the reason to show.  With that channel switched off
-  // the sound is all there is to test: it counts when it played.
+  // What the "test notification" buttons may show. ``sendNotification`` lists which channels
+  // delivered and never throws, so a button must not say "sent" after permission refusal, no HTTPS,
+  // disabled channels, or a muted sound. A tried web notification that failed is not "sent", even when
+  // the sound played; use the fallback ``hint`` ('' when none). When web is off, a played sound counts
+  // as success.
   describeTestResult(results) {
     const list = Array.isArray(results) ? results : []
     const web = list.find(entry => entry && entry.type === 'web')
@@ -1014,12 +1018,13 @@ class NotificationManager {
     }
   }
 
-  // R831: the words of one new request as a notification says them. A prompt has line breaks and a
+  // The words of one new request as a notification says them. A prompt has line breaks and a
   // notification is one block of text, so white space collapses to single spaces. The task list the
-  // page polls keeps the first 100 characters of a prompt and says nothing of the rest, so words
-  // that long were probably cut by the sender and end in an ellipsis, as the words of a longer text
-  // are cut here; both are counted by code point, so a surrogate pair is never split. What is not
-  // text, or is only white space, says nothing.
+  // page polls holds only the first 100 characters of a prompt and nothing marks the cut, so a
+  // prompt of 100 characters or more was probably cut there, and the summary ends in an ellipsis. A
+  // longer text is cut to 100 characters here and ends in an ellipsis too. Both are counted by code
+  // point, so a surrogate pair is never split. What is not text, or is only white space, says
+  // nothing.
   static summarizeNewTask(raw) {
     const maxChars = 100
     if (typeof raw !== 'string') return ''
@@ -1058,7 +1063,7 @@ class NotificationManager {
 
     const title =
       typeof event.title === 'string' && event.title ? event.title : 'AI Intervention Agent'
-    // One new request says what the AI asked (R831), in the AI's own words: the first of them, as
+    // One new request says what the AI asked, in the AI's own words: the first of them, as
     // the task list carries them. Several, or one that says nothing, are counted in the page's
     // language, like the in-page hint (``showNewTaskVisualHint``) that the same event raises while
     // the page is in front; English only when the i18n module did not load.
@@ -1105,10 +1110,7 @@ class NotificationManager {
     }
 
     try {
-      // R1022: no sound by name, like every other notification: the custom sound when one was
-      // uploaded, the built-in one otherwise.  This used to say ``'default'`` and so the sound
-      // that Settings calls "Custom sound active" stayed silent for the one notification people
-      // wait for.  Asking for ``'default'`` by name still means the built-in sound.
+      // No sound by name: custom when uploaded, built-in otherwise (same as other notifications).
       await this.playSound()
     } catch (e) {
 

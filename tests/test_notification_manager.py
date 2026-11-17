@@ -1,13 +1,4 @@
-"""
-AI Intervention Agent - 通知管理器单元测试
-
-测试覆盖：
-1. 配置刷新功能（refresh_config_from_file）
-2. 配置缓存机制
-3. 类型验证
-4. 线程安全
-5. Bark 提供者动态更新
-"""
+"""``NotificationManager`` 单元测试：配置刷新与缓存、类型校验、并发、Bark 提供者。"""
 
 import inspect
 import os
@@ -433,30 +424,7 @@ class TestNotificationManagerPerformance(unittest.TestCase):
         self.manager = notification_manager
 
     def test_cache_behavior_skips_get_section_on_unchanged_mtime(self):
-        """R17.7：缓存命中时**不应**调用 ``config_mgr.get_section``。
-
-        历史背景
-        --------
-        本测试原先用 ``time.time()`` 量"50 次有缓存调用 ≤ 50 次无缓存调用 ×
-        1.5"的速度比来验证缓存。问题：
-
-        1. ``time.time()`` 在毫秒级以内的精度差，多核 / GC / JIT 任意一个
-           扰动都能让 50 次循环的总耗时（典型 1-10 ms）抖动 5-10 倍。
-        2. 单跑能过、批跑可能被前后测试的 GC / fsync / IO 推进搞 fail。
-           这就是 flaky 测试的典型形态。
-
-        修法
-        ----
-        改成**行为验证**：缓存命中走的是 ``mtime`` 短路分支
-        （``return`` 之前根本没读 toml 也没调 ``get_section``）。把底层的
-        ``config_mgr.get_section`` mock 掉，断言：
-
-        - force=True 调用 50 次 → ``get_section`` 被调 50 次
-        - force=False 且 mtime 未变 → ``get_section`` 被调 **0** 次
-
-        这种锁是确定性的，不受机器性能 / CI 环境波动影响，且锁住的"缓存
-        命中跳过 IO"是缓存真正的语义价值，比"跑得快"更有意义。
-        """
+        """mtime 未变时缓存命中不得调用 ``config_mgr.get_section``。"""
         from unittest.mock import patch
 
         fixed_mtime = 1700000000.0  # 选一个固定的 epoch 时间
@@ -500,12 +468,7 @@ class TestNotificationManagerPerformance(unittest.TestCase):
             )
 
     def test_cache_invalidation_on_mtime_change(self):
-        """R17.7：mtime 变化时缓存必须失效，重新调用 ``get_section``。
-
-        反向锁：保护"缓存太激进"的 bug 类——如果缓存命中分支的判断条件
-        被错误地放宽（比如改成"配置文件存在就跳过"），mtime 变化也不会
-        触发刷新，用户改 ``config.toml`` 后等 N 分钟仍看到旧值。
-        """
+        """mtime 变化时必须失效缓存并再次调用 ``get_section``。"""
         from unittest.mock import patch
 
         # 预热
@@ -1256,12 +1219,7 @@ def _make_manager():
         "last_event_at": None,
         "providers": {},
     }
-    # R191 / Cycle 5：与生产 ``__init__`` 同步初始化 provider latency
-    # histogram 字段。如果遗漏，``_send_single_notification`` 内部的
-    # ``self._record_provider_latency_bucket()`` 会 AttributeError 被外
-    # 层 try/except 吞掉，导致 provider stats 字典从未更新——
-    # ``test_provider_success_records_stats`` / ``test_bark_error_in_metadata``
-    # 即此故障的回归触发器。
+    # 与生产 ``__init__`` 一样初始化 provider latency histogram 字段。
     mgr._provider_latency_histograms = {}
     mgr._finalized_event_ids = {}
     mgr._finalized_max_size = 500
@@ -1728,7 +1686,7 @@ class TestSendSingleNotification(unittest.TestCase):
 
 
 class TestProviderStatsLazyDefaults(unittest.TestCase):
-    """R472: provider stats defaults are allocated only for missing providers."""
+    """Provider stats defaults apply only to providers without existing stats."""
 
     def test_existing_provider_stats_reused_without_default_allocation(self):
         from ai_intervention_agent import notification_manager as nm_module
@@ -1899,7 +1857,7 @@ class TestScheduleRetryJitter(unittest.TestCase):
         self.assertLessEqual(delay, 15.0)
 
     def test_jitter_actually_randomises(self):
-        """多次调用必须产生**不同的** delay 值（jitter 真的随机）。"""
+        """多次调用须产生不同的 delay 值（jitter 随机）。"""
         mgr = _make_manager()
         seen: set[float] = set()
         for _ in range(20):
@@ -2445,7 +2403,7 @@ class TestProcessEventBarkTimeoutWindow(unittest.TestCase):
         return float(captured.get("timeout") or 0)
 
     def test_default_bark_timeout_uses_15s_window(self):
-        """``bark_timeout=10`` (默认) → ``as_completed`` 等 15s。"""
+        """``bark_timeout=10``（默认） → ``as_completed`` 等 15s。"""
         mgr = _make_manager()
         timeout = self._capture_as_completed_timeout(mgr, 10)
         self.assertEqual(timeout, 15.0)
@@ -2462,13 +2420,13 @@ class TestProcessEventBarkTimeoutWindow(unittest.TestCase):
         )
 
     def test_max_bark_timeout_uses_305s_window(self):
-        """``bark_timeout=300`` (上限) → ``as_completed`` 等 305s。"""
+        """``bark_timeout=300``（上限） → ``as_completed`` 等 305s。"""
         mgr = _make_manager()
         timeout = self._capture_as_completed_timeout(mgr, 300)
         self.assertEqual(timeout, 305.0)
 
     def test_minimum_bark_timeout_uses_6s_window(self):
-        """``bark_timeout=1`` (下限) → ``as_completed`` 等 6s。"""
+        """``bark_timeout=1``（下限） → ``as_completed`` 等 6s。"""
         mgr = _make_manager()
         timeout = self._capture_as_completed_timeout(mgr, 1)
         self.assertEqual(timeout, 6.0)
@@ -2601,7 +2559,7 @@ class TestShutdownGracePeriod(unittest.TestCase):
 
     场景：``atexit`` 阶段需要给 in-flight osascript / HTTP 通知一段
     显式收尾时间，但又不能无限等。这里锁住四个不变量：
-        1. ``grace_period > 0`` 时**有**额外等待，上限不超过 grace；
+        1. ``grace_period > 0`` 时有额外等待，上限不超过 grace；
         2. ``grace_period = 0`` 时立即返回（保留原行为，向后兼容）；
         3. ``wait=True`` 时 grace_period 被忽略（已是无限等）；
         4. atexit hook 用了非零 grace（避免未来回退）。
@@ -2757,8 +2715,7 @@ class TestUpdateBarkProviderErrors(unittest.TestCase):
         real_import = builtins.__import__
 
         def fail_import(name, *args, **kwargs):
-            # R76 后真实 import 路径变成 ``ai_intervention_agent.notification_providers``。
-            # 同时也保留旧名匹配以兼容回滚后的临时回退路径。
+            # import 路径为 ``ai_intervention_agent.notification_providers``，并匹配旧模块名。
             if name in {
                 "notification_providers",
                 "ai_intervention_agent.notification_providers",
@@ -3021,7 +2978,7 @@ class TestBranchCoverage(unittest.TestCase):
     """补充分支覆盖"""
 
     def test_auto_types_all_disabled(self):
-        """types=None 且所有渠道关闭 → 没有渠道可发，不创建事件（R871）"""
+        """types=None 且所有渠道关闭时不创建事件。"""
         mgr = _make_manager()
         mgr.config.web_enabled = False
         mgr.config.sound_enabled = False
@@ -3091,27 +3048,10 @@ class TestGetStatusEdge(unittest.TestCase):
         self.assertEqual(status["stats"], {})
 
 
-# ═══════════════════════════════════════════════════════════════════════════
-#  R17.3 — Worker pool sizing aligns with NotificationType count
-# ═══════════════════════════════════════════════════════════════════════════
+# Worker 数与 NotificationType 数量一致
 class TestWorkerCountMatchesNotificationTypes(unittest.TestCase):
-    """``ThreadPoolExecutor`` worker 数 = 通知渠道数的契约。
-
-    why：
-        历史上 ``max_workers=3`` 写死，但 ``NotificationType`` 有 4 个
-        成员（WEB / SOUND / BARK / SYSTEM）。"全开"用户的第 4 个 future
-        进队列等空闲 worker，前 3 个一旦接近 ``bark_timeout`` 边缘，
-        ``as_completed(timeout=bark_timeout + buffer)`` 先到期强 cancel
-        排队中的 future——用户漏收一条通知却零日志告警。
-
-        本组测试锁住三层防御：
-          1. 常量本身 = ``len(NotificationType)``——加新渠道时本文件
-             无需手动跟随调整；
-          2. 实际 ``self._executor._max_workers`` 等于该常量；
-          3. ``restart()`` 后线程池容量保持一致——历史曾出现
-             ``__init__`` 改了但 ``restart`` 没改，让 atexit→restart
-             路径上的容量与正常启动路径不一致。
-    """
+    """``ThreadPoolExecutor`` worker 数必须等于 ``NotificationType`` 成员数，
+    且 ``restart()`` 后容量不变。"""
 
     def test_worker_count_constant_equals_enum_size(self):
         """``_NOTIFICATION_WORKER_COUNT`` 必须等于 ``NotificationType`` 成员数。"""
@@ -3131,7 +3071,7 @@ class TestWorkerCountMatchesNotificationTypes(unittest.TestCase):
         """硬下限：worker 数永远不能 <4。
 
         当前 NotificationType 有 4 个成员；如果未来有人删枚举值导致
-        len()<4，全渠道用户的并发度回退是可观察的回归——这层防御
+        len()<4，全渠道用户的并发度回退是可观察的回归，这层防御
         让"删渠道"必须是有意识的决定，而不是悄无声息的退步。
         """
         from ai_intervention_agent.notification_manager import (
@@ -3173,7 +3113,7 @@ class TestWorkerCountMatchesNotificationTypes(unittest.TestCase):
             NotificationManager._instance = None
 
     def test_restart_recreates_executor_with_same_capacity(self):
-        """``restart()`` 后的新线程池必须保持同样容量——避免双路径漂移。"""
+        """``restart()`` 后的新线程池须保持同样容量，避免双路径漂移。"""
         from ai_intervention_agent.notification_manager import (
             _NOTIFICATION_WORKER_COUNT,
             NotificationManager,

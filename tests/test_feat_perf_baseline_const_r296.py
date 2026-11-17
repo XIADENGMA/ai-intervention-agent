@@ -1,32 +1,7 @@
-"""R296: hot-path perf baseline 常量 cross-source invariant 测试。
+"""热路径 perf 常量在 Python 与 JS 间保持一致。
 
-cycle-29 #A (cr58 §5)：当前所有 invariant 都是 functional / structural，
-**无 performance regression invariant**。例如 SSE heartbeat 从 25s drift
-到 5s（变重）或者 cleanup interval 从 5s drift 到 60s（变迟钝），不会被
-任何 test 拦下，直到用户在生产里发现"页面卡死/CPU 飙升/任务清不掉"。
-
-R296 锁定 5 个 hot-path perf 常量的跨源一致性：
-
-================================================================
-| Const                              | Value | Sources | Tests |
-|------------------------------------|-------|---------|-------|
-| 1. SSE_HEARTBEAT_TIMEOUT (秒)      | 25    | 2       | 4     |
-| 2. TASK_CLEANUP_INTERVAL (秒)      | 5     | 2       | 3     |
-| 3. TASK_CLEANUP_AGE_SECONDS (秒)   | 10    | 3       | 4     |
-| 4. HOTPATH_CLEANUP_THROTTLE (秒)   | 30.0  | 3       | 4     |
-| 5. JS_HEALTH_CHECK_INTERVAL (毫秒) | 30000 | 1       | 3     |
-================================================================
-| 合计                               |       | 11      | 18    |
-================================================================
-
-**为什么这 5 个 const 是 P0**：
-- #1 SSE heartbeat: 客户端通过此估算 server liveness; drift → 假死/CPU 飙升
-- #2 cleanup interval: 后台清理频率; drift → 任务堆积或 CPU 过载
-- #3 cleanup age: completed 任务保留时长; drift → 内存泄漏或 UI 闪烁
-- #4 hotpath throttle: hot-path 兜底节流; drift → 每请求都跑 cleanup
-- #5 JS health check: 浏览器侧自动重连兜底; drift → 假死无法自愈
-
-**新 pattern**: **perf-baseline invariant**（methodology v3.6 标志性 pattern）
+锁定：SSE heartbeat 25s、cleanup 间隔 5s、completed 保留 10s、hot-path
+节流 30s、JS health check 30000 ms。任一漂移会导致假死、堆积或多余 CPU。
 """
 
 from __future__ import annotations
@@ -44,12 +19,7 @@ def _read(p: Path) -> str:
 
 
 def _strip_python_comments(src: str) -> str:
-    """剥离 Python 行注释 `# ...`（保留字符串内的 #）。
-
-    简化策略：行内 `#` 之前的 ' / " 数量奇偶判断（不处理三引号）。
-    够 R296 用，因为 task_queue.py / task.py 的 hot-path const 都在
-    可执行代码行，不在 docstring 里。
-    """
+    """剥离 Python 行注释（简易引号奇偶判断，不处理三引号）。"""
     out_lines: list[str] = []
     for line in src.split("\n"):
         in_str: str | None = None
@@ -104,9 +74,9 @@ def _strip_js_comments(src: str) -> str:
 
 
 # ============================================================
-# #1: SSE_HEARTBEAT_TIMEOUT = 25 (秒)
-# 锁定: web_ui_routes/task.py 的 q.get(timeout=25)
-# 锁定: static/js/multi_task.js 的 "服务端每 25 s 发一帧" 注释 anchor
+# #1: SSE_HEARTBEAT_TIMEOUT = 25（秒）
+# 锁定：web_ui_routes/task.py 的 q.get(timeout=25)
+# 锁定：static/js/multi_task.js 的 "服务端每 25 s 发一帧" 注释 anchor
 # ============================================================
 class TestSseHeartbeatTimeout25s(unittest.TestCase):
     """SSE heartbeat = 25s (server q.get timeout) cross-source 锁定"""
@@ -127,7 +97,7 @@ class TestSseHeartbeatTimeout25s(unittest.TestCase):
         self.assertEqual(
             actual,
             self.EXPECTED,
-            f"R296: SSE heartbeat timeout drift! q.get(timeout={actual}) != {self.EXPECTED}",
+            f"SSE heartbeat timeout drift! q.get(timeout={actual}) != {self.EXPECTED}",
         )
 
     def test_python_heartbeat_total_metric_intact(self) -> None:
@@ -148,8 +118,8 @@ class TestSseHeartbeatTimeout25s(unittest.TestCase):
 
 
 # ============================================================
-# #2: TASK_CLEANUP_INTERVAL = 5 (秒)
-# 锁定: task_queue.py 的 _stop_cleanup.wait(timeout=5)
+# #2: TASK_CLEANUP_INTERVAL = 5（秒）
+# 锁定：task_queue.py 的 _stop_cleanup.wait(timeout=5)
 # ============================================================
 class TestTaskCleanupInterval5s(unittest.TestCase):
     """TaskQueue 后台清理循环 = 5s cross-source 锁定"""
@@ -171,7 +141,7 @@ class TestTaskCleanupInterval5s(unittest.TestCase):
         self.assertEqual(
             actual,
             self.EXPECTED,
-            f"R296: cleanup interval drift! wait(timeout={actual}) != {self.EXPECTED}",
+            f"cleanup interval drift! wait(timeout={actual}) != {self.EXPECTED}",
         )
 
     def test_docstring_5seconds_anchor(self) -> None:
@@ -192,10 +162,10 @@ class TestTaskCleanupInterval5s(unittest.TestCase):
 
 
 # ============================================================
-# #3: TASK_CLEANUP_AGE_SECONDS = 10 (秒)
-# 锁定: task_queue.py def cleanup_completed_tasks(age_seconds: int = 10)
-# 锁定: task_queue.py _cleanup_loop 调用 cleanup_completed_tasks(age_seconds=10)
-# 锁定: web_ui_routes/task.py 2 处 throttled 调用 age_seconds=10
+# #3: TASK_CLEANUP_AGE_SECONDS = 10（秒）
+# 锁定：task_queue.py def cleanup_completed_tasks(age_seconds: int = 10)
+# 锁定：task_queue.py _cleanup_loop 调用 cleanup_completed_tasks(age_seconds=10)
+# 锁定：web_ui_routes/task.py 2 处 throttled 调用 age_seconds=10
 # ============================================================
 class TestTaskCleanupAge10s(unittest.TestCase):
     """completed 任务保留时长 = 10s cross-source 锁定"""
@@ -221,7 +191,7 @@ class TestTaskCleanupAge10s(unittest.TestCase):
         self.assertEqual(
             actual,
             self.EXPECTED,
-            f"R296: cleanup age 默认值 drift! age_seconds={actual} != {self.EXPECTED}",
+            f"cleanup age 默认值 drift! age_seconds={actual} != {self.EXPECTED}",
         )
 
     def test_cleanup_loop_calls_with_10(self) -> None:
@@ -239,7 +209,7 @@ class TestTaskCleanupAge10s(unittest.TestCase):
         self.assertEqual(
             actual,
             self.EXPECTED,
-            f"R296: _cleanup_loop age 调用 drift! age_seconds={actual} != {self.EXPECTED}",
+            f"_cleanup_loop age 调用 drift! age_seconds={actual} != {self.EXPECTED}",
         )
 
     def test_throttled_callers_use_10(self) -> None:
@@ -259,7 +229,7 @@ class TestTaskCleanupAge10s(unittest.TestCase):
             self.assertEqual(
                 actual,
                 self.EXPECTED,
-                f"R296: hot-path age 调用 drift! age_seconds={actual} != {self.EXPECTED}",
+                f"hot-path age 调用 drift! age_seconds={actual} != {self.EXPECTED}",
             )
 
     def test_docstring_10seconds_anchor(self) -> None:
@@ -272,9 +242,9 @@ class TestTaskCleanupAge10s(unittest.TestCase):
 
 
 # ============================================================
-# #4: HOTPATH_CLEANUP_THROTTLE = 30.0 (秒)
-# 锁定: task_queue.py def cleanup_completed_tasks_throttled(throttle_seconds: float = 30.0)
-# 锁定: web_ui_routes/task.py 2 处 throttle_seconds=30.0 显式传值
+# #4: HOTPATH_CLEANUP_THROTTLE = 30.0（秒）
+# 锁定：task_queue.py def cleanup_completed_tasks_throttled(throttle_seconds: float = 30.0)
+# 锁定：web_ui_routes/task.py 2 处 throttle_seconds=30.0 显式传值
 # ============================================================
 class TestHotpathCleanupThrottle30s(unittest.TestCase):
     """hot-path cleanup 节流 = 30.0s cross-source 锁定"""
@@ -302,7 +272,7 @@ class TestHotpathCleanupThrottle30s(unittest.TestCase):
         self.assertEqual(
             actual,
             self.EXPECTED,
-            f"R296: hot-path throttle 默认 drift! {actual} != {self.EXPECTED}",
+            f"hot-path throttle 默认 drift! {actual} != {self.EXPECTED}",
         )
 
     def test_callers_pass_30(self) -> None:
@@ -322,7 +292,7 @@ class TestHotpathCleanupThrottle30s(unittest.TestCase):
             self.assertEqual(
                 actual,
                 self.EXPECTED,
-                f"R296: hot-path throttle caller drift! {actual} != {self.EXPECTED}",
+                f"hot-path throttle caller drift! {actual} != {self.EXPECTED}",
             )
 
     def test_docstring_anchors_30_or_inverse(self) -> None:
@@ -343,8 +313,8 @@ class TestHotpathCleanupThrottle30s(unittest.TestCase):
 
 
 # ============================================================
-# #5: JS_HEALTH_CHECK_INTERVAL = 30000 (毫秒)
-# 锁定: static/js/multi_task.js setInterval(..., 30000) — tasksHealthCheckTimer
+# #5: JS_HEALTH_CHECK_INTERVAL = 30000（毫秒）
+# 锁定：static/js/multi_task.js setInterval(..., 30000)，tasksHealthCheckTimer
 # ============================================================
 class TestJsHealthCheckInterval30000ms(unittest.TestCase):
     """JS tasks health check = 30000ms cross-source 锁定"""
@@ -376,7 +346,7 @@ class TestJsHealthCheckInterval30000ms(unittest.TestCase):
         self.assertEqual(
             actual,
             self.EXPECTED,
-            f"R296: JS health check drift! setInterval(_, {actual}) != {self.EXPECTED}",
+            f"JS health check drift! setInterval(_, {actual}) != {self.EXPECTED}",
         )
 
     def test_start_stop_pair_exists(self) -> None:
@@ -409,8 +379,7 @@ class TestJsHealthCheckInterval30000ms(unittest.TestCase):
 # Cross-cutting: 上述 5 个 perf const 不能 drift 到代码以外的地方
 # ============================================================
 class TestPerfBaselineMetaIntegrity(unittest.TestCase):
-    """meta-lint: 确保 R296 锁定的 5 个 const 是命名 hot-path const，
-    不能被 inline 散落到其他 hot-path 文件中。"""
+    """五个常量不得以孤立字面量散落在其它 hot-path 位置。"""
 
     def test_no_other_25_in_task_py(self) -> None:
         """task.py 除 q.get(timeout=25) / heartbeat 注释外，不应有其他孤立 '25' 出现。

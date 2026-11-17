@@ -1,4 +1,4 @@
-"""R538 regression coverage for VS Code inline locale signature building."""
+"""VS Code inline locale signature building."""
 
 from __future__ import annotations
 

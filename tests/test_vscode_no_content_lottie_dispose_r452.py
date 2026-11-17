@@ -1,4 +1,4 @@
-"""R452: VS Code no-content Lottie resources must be explicitly disposed."""
+"""VS Code no-content Lottie resources must be explicitly disposed."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""MCP 服务器核心 - interactive_feedback 工具、多任务队列、通知集成。"""
+"""MCP 服务器核心：interactive_feedback 工具、多任务队列、通知集成。"""
 
 __all__ = [
     "AUTO_RESUBMIT_TIMEOUT_DEFAULT",
@@ -79,6 +79,7 @@ from mcp.types import Icon, ToolAnnotations
 
 from ai_intervention_agent.enhanced_logging import (
     EnhancedLogger,
+    SanitizingFilter,
     configure_logging_from_config,
 )
 from ai_intervention_agent.server_config import (
@@ -147,6 +148,10 @@ _stderr_formatter = _stdlib_logging.Formatter(
     "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 _stderr_handler.setFormatter(_stderr_formatter)
+# 上面清掉了 root logger 上到 loguru 的桥（``InterceptHandler``），标准库 logger
+# （task_queue、config_manager、FastMCP 的中间件……）的记录改走这个 handler，看不到 loguru
+# 的脱敏。过滤器让它们和 Web UI 进程里的日志一样：换行转义，密钥脱敏。
+_stderr_handler.addFilter(SanitizingFilter())
 _root_logger.addHandler(_stderr_handler)
 _root_logger.propagate = False
 
@@ -196,8 +201,7 @@ def _resolve_server_version() -> str:
 
 
 def reset_sse_stats_cache_for_testing() -> None:
-    """R352 (cycle-39 #C2) · **Test-only**: 清空 ``_sse_stats_cache`` +
-    重置 timestamp, 让下次 ``_fetch_sse_stats_cached`` 重新拉取。"""
+    """仅供测试：清空 ``_sse_stats_cache`` 并重置时间戳，下次 ``_fetch_sse_stats_cached`` 会重新拉取。"""
     global _sse_stats_cache_ts
     with _sse_stats_cache_lock:
         _sse_stats_cache.clear()
@@ -205,9 +209,7 @@ def reset_sse_stats_cache_for_testing() -> None:
 
 
 def reset_recent_logs_cache_for_testing() -> None:
-    """R352 (cycle-39 #C2) · **Test-only**: 清空 ``_recent_logs_cache`` +
-    重置 timestamp, 让下次 ``_fetch_recent_logs_cached`` 重新拉取。
-    """
+    """仅供测试：清空 ``_recent_logs_cache`` 并重置时间戳，下次 ``_fetch_recent_logs_cached`` 会重新拉取。"""
     global _recent_logs_cache_key, _recent_logs_cache_ts
     with _recent_logs_cache_lock:
         _recent_logs_cache.clear()
@@ -247,7 +249,7 @@ _SERVER_ICONS: list[Icon] = _build_server_icons()
 mcp: FastMCP = FastMCP(
     name="AI Intervention Agent MCP",
     instructions=(
-        "本 MCP 服务暴露唯一工具 `interactive_feedback`，用于通过 Web UI 向人类用户请求"
+        "本 MCP 服务只提供一个工具 `interactive_feedback`。它通过 Web UI 向人类用户请求"
         "澄清、决策或签收。\n\n"
         "**适合调用的场景**：\n"
         "1. 需求不明确，需要在继续前向用户确认。\n"
@@ -262,7 +264,7 @@ mcp: FastMCP = FastMCP(
         "- 非破坏性（不会修改源代码 / git / 数据库）。\n"
         "- 非幂等（每次调用都会创建一个新的反馈任务）。\n"
         "- 阻塞直到用户提交、自动重调倒计时触发或后端超时。\n\n"
-        "用户可以附上文字、选项和图片；返回值是 MCP 内容块（text + image）的列表。"
+        "用户可以附上文字、选项和图片。返回值是 MCP 内容块（text 和 image）的列表。"
     ),
     version=_resolve_server_version(),
     website_url="https://github.com/xiadengma/ai-intervention-agent",
@@ -353,9 +355,6 @@ _TOOL_CALL_COUNTER_MIDDLEWARE: ToolCallCounterMiddleware = ToolCallCounterMiddle
 mcp.middleware.insert(2, _TOOL_CALL_COUNTER_MIDDLEWARE)
 
 
-# read` 读取 ``aiia://server/info`` 拿到本服务器的 self-information：
-
-
 _SSE_STATS_CACHE_TTL_S: float = 1.0
 _sse_stats_cache: dict[str, object] = {}
 _sse_stats_cache_ts: float = 0.0
@@ -363,7 +362,7 @@ _sse_stats_cache_lock: threading.Lock = threading.Lock()
 
 
 def _fetch_sse_stats_cached(host: str, port: int) -> dict[str, object]:
-    """1.0s TTL 包装 GET /api/system/sse-stats（R54-A）。"""
+    """给 GET /api/system/sse-stats 加 1.0 秒 TTL 缓存。"""
     global _sse_stats_cache_ts
     now = time.monotonic()
     with _sse_stats_cache_lock:
@@ -379,7 +378,7 @@ def _fetch_sse_stats_cached(host: str, port: int) -> dict[str, object]:
     try:
         import httpx
 
-        # 本机 Web UI 的请求不读环境代理：httpx 默认 trust_env=True 且不会绕过 localhost（R782）
+        # 本机 Web UI 的请求不读环境代理：httpx 默认 trust_env=True，且不会绕过 localhost
         resp = httpx.get(target_url, timeout=0.5, trust_env=False)
     except Exception as net_exc:
         result["error"] = f"{type(net_exc).__name__}: {net_exc}"
@@ -426,7 +425,7 @@ _recent_logs_cache_lock: threading.Lock = threading.Lock()
 def _fetch_recent_logs_cached(
     host: str, port: int, limit: int = 20
 ) -> dict[str, object]:
-    """1.0s TTL 包装 GET /api/system/recent-logs（R55）。"""
+    """给 GET /api/system/recent-logs 加 1.0 秒 TTL 缓存。"""
     global _recent_logs_cache_key, _recent_logs_cache_ts
     now = time.monotonic()
     limit_int = int(limit)
@@ -450,7 +449,7 @@ def _fetch_recent_logs_cached(
     try:
         import httpx
 
-        # 本机 Web UI 的请求不读环境代理：httpx 默认 trust_env=True 且不会绕过 localhost（R782）
+        # 本机 Web UI 的请求不读环境代理：httpx 默认 trust_env=True，且不会绕过 localhost
         resp = httpx.get(target_url, timeout=0.5, trust_env=False)
     except Exception as net_exc:
         result["error"] = f"{type(net_exc).__name__}: {net_exc}"
@@ -520,12 +519,13 @@ def _web_ui_task_counts() -> dict[str, object]:
     "aiia://server/info",
     name="Server Info",
     description=(
-        "Self-information for ai-intervention-agent MCP server, as JSON. Top-level "
-        "keys: name, version, transport, error_stats, build (git commit of a source "
-        "checkout), runtime, process, fastmcp, middleware, web_ui (host, port, "
-        "running), task_queue (which process holds the queue, and its counts), "
-        "interactive_feedback (tool-call counters), sse_bus (event bus counters of "
-        "the Web UI) and recent_logs (latest WARNING / ERROR lines of both processes)."
+        "Diagnostic information about the ai-intervention-agent MCP server, as JSON. "
+        "The top-level keys are: name, version, transport, error_stats, build (the git "
+        "commit of a source checkout), runtime, process, fastmcp, middleware, web_ui "
+        "(host, port, running), task_queue (the process that holds the queue, and the "
+        "task counts), interactive_feedback (tool-call counters), sse_bus (event bus "
+        "counters of the Web UI), and recent_logs (the latest WARNING and ERROR lines "
+        "of both processes)."
     ),
     mime_type="application/json",
     tags={"diagnostics", "self-info"},
@@ -574,7 +574,7 @@ def server_info_resource() -> dict[str, object]:
 
             ru = _resource.getrusage(_resource.RUSAGE_SELF)
 
-            # ru_maxrss is the largest resident size so far, not the current one (R988).
+            # ru_maxrss is the largest resident size so far, not the current one.
             if _proc_platform.system() == "Darwin":
                 process_info["peak_rss_bytes"] = int(ru.ru_maxrss)
             else:
@@ -636,7 +636,7 @@ def server_info_resource() -> dict[str, object]:
 
         existing = getattr(_tq_singleton, "_global_task_queue", None)
         if existing is None:
-            # R989: the MCP process does not hold the queue, the Web UI process does.
+            # The MCP process does not hold the queue. The Web UI process does.
             task_queue_info["held_by"] = "web_ui"
             if web_ui_info.get("running") is True:
                 task_queue_info.update(_web_ui_task_counts())
@@ -764,17 +764,17 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ai-intervention-agent",
         description=(
-            "MCP server providing the interactive_feedback tool — lets AI "
-            "agents pause to ask humans for clarification, decisions, or "
-            "sign-off via a local Web UI."
+            "MCP server with the interactive_feedback tool. An AI agent calls "
+            "the tool to pause and ask a person for clarification, a decision, "
+            "or sign-off through a local Web UI."
         ),
         epilog=(
-            "Run without arguments to start the MCP stdio server (the "
-            "default way Cursor / Claude Desktop / mcp-cli invoke this "
-            "binary). Configure host/port/language via "
-            "AI_INTERVENTION_AGENT_WEB_UI_HOST/PORT/LANGUAGE env vars or "
-            "your config.toml. See docs/configuration.md for the full "
-            "configuration surface."
+            "Run without arguments to start the MCP stdio server. Cursor, "
+            "Claude Desktop, and mcp-cli start it this way. Set the host, port, "
+            "and language with the AI_INTERVENTION_AGENT_WEB_UI_HOST, "
+            "AI_INTERVENTION_AGENT_WEB_UI_PORT, and "
+            "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE environment variables, or "
+            "in config.toml. See docs/configuration.md for all settings."
         ),
     )
     parser.add_argument(
@@ -789,13 +789,14 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         action="store_true",
         default=False,
         help=(
-            "Print the effective merged config (config.toml + env "
-            "overrides) as JSON to stdout, then exit 0. Useful for "
-            "debugging 'why does my port show 8181 instead of 8080?' "
-            "— the output includes config_file_path, web_ui resolved "
-            "host/port/language, and the active "
-            "AI_INTERVENTION_AGENT_WEB_UI_* env overrides. "
-            "network_security details are omitted (sensitive)."
+            "Print the effective config (config.toml plus environment "
+            "overrides) as JSON, then exit. Use it to find out why the port "
+            "is 8181 and not 8080. The output has config_file_path, "
+            "using_defaults, the web_ui section with the resolved host, port, "
+            "and language, the other config sections with secret values "
+            "redacted, and the active AI_INTERVENTION_AGENT_WEB_UI_* "
+            "overrides (env_overrides). It leaves out the network_security "
+            "section, because that section is sensitive."
         ),
     )
     return parser
@@ -854,7 +855,7 @@ def _redact_sensitive(value: object) -> object:
 
 
 def _is_using_default_config(config_file_path: object) -> bool:
-    """CR#16 F-3：判断 ``config_file_path`` 是否指向项目 bundled 默认配置。"""
+    """判断 ``config_file_path`` 是否指向项目自带的默认配置。"""
     if not isinstance(config_file_path, str) or not config_file_path:
         return True
     try:
@@ -871,10 +872,10 @@ def _is_using_default_config(config_file_path: object) -> bool:
 
 
 def _json_for_stdout(payload: object) -> str:
-    """把 ``payload`` 序列化成 JSON 文本，保证 ``print`` 写得进当前的 stdout（R786）。
+    """把 ``payload`` 序列化成 JSON 文本，保证 ``print`` 写得进当前的 stdout。
 
-    默认保持中文原样（UTF-8 终端里可读）。stdout 的编码写不下时——Windows 上管道 / 重定向后
-    是 ANSI 代码页（cp1252 ……），``LANG=C`` 的环境是 ASCII——改用 ``\\uXXXX`` 转义：转义后仍是
+    默认保持中文原样（UTF-8 终端里可读）。stdout 的编码写不下时（Windows 上管道 / 重定向后
+    是 ANSI 代码页（cp1252 ……），``LANG=C`` 的环境是 ASCII），改用 ``\\uXXXX`` 转义：转义后仍是
     合法 JSON，``--print-config | jq`` 照样能读，而不是 ``UnicodeEncodeError`` 加零字节输出。
     """
     import json as _json

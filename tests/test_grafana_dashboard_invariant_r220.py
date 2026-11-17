@@ -1,46 +1,16 @@
-"""R220 / Cycle 11 · F-cycle10-4: Grafana dashboard invariant guard.
+"""Grafana dashboard JSON 须与 ``system.py`` 中的 ``aiia_*`` 指标名保持一致。
 
-本测试锁定 `docs/observability/grafana-dashboard.json` 与 AI
-Intervention Agent `/metrics` 端点实现 (`system.py` 中的
-`_render_prometheus_metrics`) 之间的 silent-decay 边界。
+防止 dashboard 与 ``/metrics`` 实现漂移（改名、拼写错误、缺数据源模板变量等）
+而 CI 仍通过。检查项：
 
-历史教训
-========
+1. JSON 可解析，schemaVersion 在 Grafana 10–11 范围。
+2. UID / title 稳定，与 README 导入说明一致。
+3. 面板数量、标题唯一且非空。
+4. 每个 target 使用 ``${DS_PROMETHEUS}``，不用硬编码 datasource UID。
+5. 表达式中的 ``aiia_*`` 名均出现在 ``system.py``（word-boundary 提取）。
+6. 中英文 README 存在且提到 dashboard。
 
-CR#23 把 `F-cycle10-4` 标为 nice-to-have：R207 新增了
-`aiia_sse_schema_violation_total`、R204 新增了
-`aiia_token_age_seconds`，但两者都从未在一份 ready-to-import 的
-Grafana panel 里被文档化。R220 把 dashboard JSON 加进了
-`docs/observability/`，但要避免**未来 refactor**——比如：
-
-* `system.py` 把 metric 改名 (e.g. R204 → R204b)；
-* dashboard 写错 metric name 拼写；
-* 添加新 panel 但忘了用 `${DS_PROMETHEUS}` 模板变量；
-* 把 panel 数量改了而不更新本 invariant；
-
-让 dashboard 显示空图但 CI 全绿——这就是典型 silent decay。本测试
-通过以下 contract 关闭这条 decay vector：
-
-1. JSON 可解析 + schemaVersion 在 Grafana 10–11 支持的范围内。
-2. UID / title 稳定 (匹配 README 文档里的 import 指引)。
-3. 面板数量严格锁定 (改布局必须同步本测试)。
-4. 每个面板有非空且全局唯一的 title。
-5. 每个面板至少有 1 个 target，且 target 用 `${DS_PROMETHEUS}`
-   模板变量 (避免 datasource UID hardcode 导致 import 时报错)。
-6. **核心 invariant**：每个 panel target 表达式中引用的
-   `aiia_*` metric 名都必须以 substring 形式出现在 `system.py`
-   中——这是 dashboard ↔ `/metrics` 实现之间的 binding。
-7. 配套 README (`README.md` + `README.zh-CN.md`) 存在且非空。
-
-设计要点
-========
-
-* **零 Grafana 依赖**：纯 stdlib `json` + `re`，CI 不需要装
-  Grafana CLI / grafonnet / 插件。
-* **零 runtime 依赖**：dashboard 是静态文件，本测试也只读文件，
-  不启 server。
-* **零 false positive**：metric 名通过完整 word boundary 提取
-  (regex ``\baiia_[a-zA-Z0-9_]+\b``)，避免 prefix/suffix 误匹配。
+仅用 stdlib ``json`` + ``re``，不启服务、不依赖 Grafana CLI。
 """
 
 from __future__ import annotations
@@ -249,8 +219,8 @@ class TestDashboardDatasourceBinding(unittest.TestCase):
 
 
 class TestMetricNameParityWithSystemPy(unittest.TestCase):
-    """7. 核心 invariant — dashboard 引用的所有 `aiia_*` metric 名都必须出现在
-    system.py 中 (substring 检查，f-string 拼接的 per-provider metric 也覆盖)。"""
+    """7. invariant：dashboard 引用的所有 `aiia_*` metric 名都必须出现在
+    system.py 中（substring 检查，f-string 拼接的 per-provider metric 也覆盖）。"""
 
     def test_every_referenced_metric_exists_in_system_py(self) -> None:
         data = _load_dashboard()
@@ -294,10 +264,7 @@ class TestMetricNameParityWithSystemPy(unittest.TestCase):
             )
 
     def test_at_least_seven_distinct_metrics_covered(self) -> None:
-        """Cycle 11 R220 contract: dashboard panels collectively reference
-        at least 7 distinct `aiia_*` metric series so that the dashboard
-        stays a meaningful "overview" rather than degrading to a one-trick
-        billboard."""
+        """Dashboard panels must reference at least 7 distinct ``aiia_*`` metrics."""
         data = _load_dashboard()
         panels = data.get("panels") or []
         exprs = _collect_panel_target_exprs(panels)

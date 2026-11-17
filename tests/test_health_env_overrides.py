@@ -1,30 +1,8 @@
-"""CR#15 续 · ``GET /api/system/health`` 暴露 ``web_ui_env_overrides`` 字段。
+"""``GET /api/system/health`` 暴露 ``web_ui_env_overrides``。
 
-设计目标
-========
-
-本周期新增了三条 ``AI_INTERVENTION_AGENT_WEB_UI_*`` env override（host /
-port / language），但 K8s probe / 监控仪表板**没法**仅靠 ``host`` /
-``port`` 字段判断 "这个进程是不是被 env 覆盖了"——所有值都已经经过
-``service_manager.get_web_ui_config()`` merge，下游看到的是终态。
-
-CR#15 续给 ``/api/system/health`` 加 ``web_ui_env_overrides`` 字段，让
-运维一眼看出：
-
-* ``{}``：无 env override 生效，配置全来自 ``config.toml`` / 默认值；
-* ``{env_name: value, ...}``：env override 名单（明文值，host/port/language
-  都不敏感）；
-* ``null``：探测失败。
-
-invariant 守护
-========
-
-1. ``_safe_web_ui_env_overrides()`` 行为正确：``{}`` / 命中 / 异常路径；
-2. ``/api/system/health`` payload 含 ``web_ui_env_overrides`` 字段；
-3. 仅暴露 web_ui 三个明确 env var（白名单），不会因为未来添加新 env
-   override（如 LOG_LEVEL）就悄悄扩面到敏感字段；
-4. handler body 通过 ``_safe_*`` helper 间接访问 env，保留 R53-F 的
-   "handler 不直接读配置" 契约。
+merge 后的 host/port/language 看不出 env 是否覆盖。``{}`` 无 override；
+``{name: value}`` 为白名单 env；``null`` 为探测失败。测 helper、payload 字段、
+白名单与 handler 经 ``_safe_*`` 读 env。
 """
 
 from __future__ import annotations
@@ -62,7 +40,7 @@ def _system_health_body() -> str:
 
 
 class TestSafeWebUiEnvOverridesEmpty(unittest.TestCase):
-    """env 全部未设时返回 ``{}``——表示"无 override 生效"的明确语义。"""
+    """env 全部未设时返回 ``{}``，表示无 override 生效。"""
 
     def setUp(self) -> None:
         # 清干净三个 env，避免被前一个测试 / 外部环境污染
@@ -84,7 +62,7 @@ class TestSafeWebUiEnvOverridesEmpty(unittest.TestCase):
         )
 
     def test_returns_empty_dict_when_env_is_whitespace(self) -> None:
-        """全空白 env 等价于未设——避免 shell 误粘空格被当成 override。"""
+        """全空白 env 等价于未设，避免 shell 误粘空格被当成 override。"""
         from ai_intervention_agent import service_manager as _sm
 
         with patch.dict(
@@ -143,7 +121,7 @@ class TestSafeWebUiEnvOverridesHit(unittest.TestCase):
         )
 
     def test_strips_surrounding_whitespace(self) -> None:
-        """env 值前后空白应被 trim——配合 ``_coerce_env_str`` 一致行为。"""
+        """env 值前后空白应被 trim，与 ``_coerce_env_str`` 一致。"""
         from ai_intervention_agent import service_manager as _sm
 
         with patch.dict(os.environ, {_sm._ENV_WEB_UI_PORT: "  8181  "}, clear=False):
@@ -153,7 +131,7 @@ class TestSafeWebUiEnvOverridesHit(unittest.TestCase):
 
 class TestSafeWebUiEnvOverridesWhitelisted(unittest.TestCase):
     """白名单：仅暴露 host/port/language 三个 env，未来加新 env override
-    不会自动扩面到敏感字段——避免悄悄泄漏。"""
+    不会自动扩面到敏感字段。"""
 
     def setUp(self) -> None:
         from ai_intervention_agent import service_manager as _sm
@@ -186,7 +164,7 @@ class TestSafeWebUiEnvOverridesWhitelisted(unittest.TestCase):
         )
 
     def test_dict_keys_match_service_manager_constants(self) -> None:
-        """字段 key 必须是 service_manager 暴露的常量值——避免硬编码漂移。"""
+        """字段 key 必须是 service_manager 暴露的常量值，避免硬编码漂移。"""
         from ai_intervention_agent import service_manager as _sm
 
         with patch.dict(
@@ -211,20 +189,19 @@ class TestSafeWebUiEnvOverridesWhitelisted(unittest.TestCase):
 
 
 class TestSafeWebUiEnvOverridesFailureMode(unittest.TestCase):
-    """探测失败时返回 ``None``——绝不让 health 端点因为本字段挂掉。
+    """探测失败时返回 ``None``，不让 health 端点因本字段挂掉。
 
     我们通过两个角度交叉证明 fail-safe：
     1. 源码层：函数体被 try / except 包围（静态契约）；
     2. 运行时层：``os.environ.get`` 抛异常时函数返回 ``None``（动态契约）。
 
-    单 ``service_manager`` import 失败的场景**不**测，因为 system_module
+    单 ``service_manager`` import 失败不测：system_module
     被 import 时已经把 service_manager 拉进 ``sys.modules`` 缓存，二次
-    import 不再走 ``__import__``——任何模拟方式都会 leak 进其它测试。
+    import 不再走 ``__import__``，任何模拟方式都会 leak 进其它测试。
     """
 
     def test_function_source_has_try_except_guard(self) -> None:
-        """源码契约：函数体必须包 ``try/except``，否则任何运行时异常都会
-        让 ``/api/system/health`` 5xx——违反 R53-F "health 端点绝不挂"。"""
+        """函数体须含 try/except，避免 health 端点 5xx。"""
         import inspect
 
         source = inspect.getsource(system_module._safe_web_ui_env_overrides)
@@ -267,8 +244,7 @@ class TestHealthPayloadContainsField(unittest.TestCase):
         )
 
     def test_payload_uses_safe_helper(self) -> None:
-        """必须通过 ``_safe_web_ui_env_overrides()`` 间接读 env，保留
-        R53-F "handler 不直接访问配置 API" 契约。"""
+        """须经 ``_safe_web_ui_env_overrides()`` 读 env，handler 不直接访问配置 API。"""
         self.assertIn(
             "_safe_web_ui_env_overrides()",
             self.body,

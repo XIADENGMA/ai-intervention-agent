@@ -1,4 +1,4 @@
-"""ICU ``selectordinal`` 支持 + ordinal ``Intl.PluralRules`` LRU（Batch-2 H9）。
+"""ICU ``selectordinal`` 与 ordinal ``Intl.PluralRules`` LRU。
 
 ICU MessageFormat 把序数（selectordinal，"5th"）与基数（plural，"5 items"）
 分开，分别走 CLDR 的 ordinal / cardinal 规则。英语里二者不同（``plural(3)

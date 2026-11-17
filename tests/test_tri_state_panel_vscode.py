@@ -1,4 +1,4 @@
-"""Regression tests for @aiia/tri-state-panel — VSCode webview half (T1 · C10c).
+"""Regression tests for @aiia/tri-state-panel VSCode webview half.
 
 Mirror of ``tests/test_tri_state_panel_web.py`` but for the VSCode side.
 The webview HTML is generated dynamically inside
@@ -28,8 +28,8 @@ Test scope (one assertion per checklist item in §T1 v3 §C10c):
    ``tests/test_tri_state_panel_parity.py`` for byte-parity, here only
    the @import statement).
 
-These tests complement — they do NOT replace — the VSCode Mocha smoke
-runs invoked by ``scripts/ci_gate.py --with-vscode``.
+These tests complement the VSCode Mocha smoke runs from
+``scripts/ci_gate.py --with-vscode``.
 """
 
 from __future__ import annotations

@@ -257,11 +257,10 @@ def _update_citation_date(text: str, release_date: str) -> str:
 
 
 def _changelog_release_date(text: str, version: str) -> str | None:
-    """``CHANGELOG.md`` 里 ``## [<version>] - YYYY-MM-DD`` 标题写的发布日期（R874）。
+    """``CHANGELOG.md`` 里 ``## [<version>] - YYYY-MM-DD`` 标题中的发布日期。
 
-    分隔符可以是连字符、en dash 或 em dash（这个文件两种写法都有）；标题后面还可以跟
-    ``[YANKED]`` 之类的备注。没有这个标题、或写的不是一个真实存在的日期，返回 ``None``。
-    同一个版本出现多次时取最靠前的有效标题。
+    分隔符可为 ``-``、en dash 或 em dash；标题后可跟 ``[YANKED]`` 等备注。
+    无有效标题或日期非法时返回 ``None``；同版本多次出现时取最先一条。
     """
     heading = re.compile(
         rf"^## \[{re.escape(version)}\][ \t]+[-\u2013\u2014][ \t]+"
@@ -302,7 +301,7 @@ def _citation_date_warning(root: Path, new_version: str) -> str | None:
     if current is None or _changelog_release_date(changelog, new_version) is not None:
         return None
     return (
-        f'WARNING (R874): CHANGELOG.md 里没有 "## [{new_version}] - YYYY-MM-DD" 标题，'
+        f'WARNING: CHANGELOG.md 里没有 "## [{new_version}] - YYYY-MM-DD" 标题，'
         f"CITATION.cff 的 date-released 保持 {current} 不变。"
         "请先把 [Unreleased] 改成这个标题再 bump，或手动改 date-released。（继续 bump）"
     )
@@ -311,7 +310,7 @@ def _citation_date_warning(root: Path, new_version: str) -> str | None:
 def _citation_dry_run_note(
     root: Path, updated: str, new_version: str, release_date: str | None
 ) -> str:
-    """``--dry-run`` 里 ``CITATION.cff`` 那一行的说明：会改哪些字段，日期怎么处理（R881）。"""
+    """``--dry-run`` 输出里 ``CITATION.cff`` 行附带的字段变更说明。"""
     current = _read_text_or_none_quiet(root / "CITATION.cff")
     if current is None:
         return ""
@@ -336,7 +335,7 @@ def _dry_run_lines(
     release_date: str | None,
     pending_writes: list[tuple[Path, str]],
 ) -> list[str]:
-    """``--dry-run`` 打印的内容：真正 bump 时会改哪些文件（R881）。"""
+    """组装 ``--dry-run`` 将写入的文件列表。"""
     if not pending_writes:
         return [
             f"所有目标文件已是 {new_version}，没有需要修改的文件（dry-run：未写文件）。"
@@ -404,7 +403,7 @@ def main(argv: list[str]) -> int:
         "--dry-run",
         action="store_true",
         help=(
-            "R881：按真正 bump 的流程校验并计算，只打印将修改的文件列表"
+            "按真正 bump 的流程校验并计算，只打印将修改的文件列表"
             "（不写文件，也不执行 --ci-gate）。版本号不合法、文件缺失、更新失败时"
             "与真正 bump 一样报错退出，警告也一样打印。不能与 --check 同用。"
         ),
@@ -424,9 +423,9 @@ def main(argv: list[str]) -> int:
         action=argparse.BooleanOptionalAction,
         default=True,
         help=(
-            "R183：bump 时若 CHANGELOG.md [Unreleased] 看起来为空，"
+            "bump 时若 CHANGELOG.md [Unreleased] 看起来为空，"
             "打印 WARNING 到 stderr（仍继续 bump）。"
-            "防止『忘记 backfill 入口』导致空 changelog 发布。默认开启。"
+            "防止忘记补写更新说明，发布出一份空的 changelog。默认开启。"
         ),
     )
     args = parser.parse_args(argv)
@@ -723,7 +722,7 @@ def main(argv: list[str]) -> int:
                 cl_text = None
             if cl_text is not None and _unreleased_section_is_empty(cl_text):
                 print(
-                    "WARNING (R183): CHANGELOG.md [Unreleased] 看起来为空——"
+                    "WARNING: CHANGELOG.md [Unreleased] 看起来为空——"
                     "是否忘了把本次 bump 的发布说明落到该区段？"
                     "（继续 bump；通过 --no-warn-empty-unreleased 关闭此提示）",
                     file=sys.stderr,

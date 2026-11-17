@@ -7,9 +7,8 @@ on:
     paths-ignore:
       - "**/*.md"
       - "docs/**"
-      # 关于 ``src/ai_intervention_agent/static/locales/**``：R76 PyPA src/
-      # 布局迁移把 ``static/`` 从仓库根挪到了 ``src/ai_intervention_agent/``
-      # 包内；该模式仅匹配 locale JSON，不会忽略其它静态资源（CSS/JS）。
+      # 仅忽略 locale JSON（``src/ai_intervention_agent/static/locales/**``），
+      # 不忽略 CSS/JS 等其它静态资源。
       - "src/ai_intervention_agent/static/locales/**"
       - "packages/vscode/locales/**"
       - "packages/vscode/l10n/**"
@@ -37,10 +36,6 @@ on:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
-env:
-  # 提前验证 GitHub Actions 在 Node.js 24 运行时的兼容性（2026-06-02 起将成为默认）
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 permissions:
   contents: read
@@ -81,8 +76,9 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: none
-          # security-extended：比默认 security 查询集多 ~30% 规则，比
-          # security-and-quality 少噪音，单人维护项目性价比最高
+          # security-extended：在默认查询集之外，再加精度和严重度略低的安全查询。
+          # security-and-quality 还要再加可维护性和可靠性查询，噪音更多。
+          # 一个人维护的项目选前者。
           queries: security-extended
 
       - name: 执行分析

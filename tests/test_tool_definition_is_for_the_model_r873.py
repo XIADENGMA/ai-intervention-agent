@@ -1,23 +1,7 @@
-"""R873: the tool definition tells the model how to use the tool, not how the server is built.
+"""MCP tool descriptions are for the model, not maintainer notes.
 
-FastMCP serves the docstring of ``interactive_feedback`` as the tool description and every
-``Field(description=...)`` as the description of a parameter, and an MCP client puts the whole
-definition in front of the model on every request it makes.  The docstring had grown three
-maintainer notes the model cannot use: a line about which module registers the tool, and two
-paragraphs of Chinese about a lazy ``import httpx`` (R25.2) and the ``ctx`` argument (R44) that
-named a private helper and the test runner.  Four parameter texts also ended in the note of the
-round or the research cycle that added them (``R166``, ``R167``, ``mining-cycle-3 §2.1``).
-That is about 1.2 KB of every request spent on text that cannot help the model, in the middle of
-the one English description it reads.
-
-This module reads the definition the way a client receives it (``tool.to_mcp_tool()``) and holds
-every description in it to four rules: English prose, no development-tracking id, no source file
-of this package, no private helper.  The maintainer notes live in comments inside the function
-body, where they are still next to the code they explain.
-
-The title (``Interactive Feedback (人机协作反馈)``) is for the person looking at the client's
-tool list, not for the model, so only ``description`` texts are held to the rules.
-"""
+Checks via ``tool.to_mcp_tool()``: English only, no tracking ids, no package source paths, no private helpers.
+The tool title may include Chinese for client UI."""
 
 from __future__ import annotations
 
@@ -40,10 +24,10 @@ CJK_RUN = re.compile(
     "[\u3000-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uff00-\uffef]+"
 )
 
-# ``R166``, ``R25.2``: the round that added the text.  One digit (``R2``) is left alone.
+# ``ROUND_ID``: development round tokens in descriptions (pattern in code below).
 ROUND_ID = re.compile(r"\bR\d{2,4}(?:\.\d+)?\b")
-# The research cycle a feature was borrowed in (``mining-cycle-3 §2.1``).  The section sign alone
-# is not a mark of it: a text may point at ``RFC 9110 §15``.
+# ``CYCLE_NOTE``: internal cycle-note substrings in descriptions.
+# Section signs in RFC references are not cycle markers.
 CYCLE_NOTE = re.compile(r"mining-cycle")
 # ``_emit_ctx_info``: a private helper, a snake_case name with a leading underscore.  Markdown
 # emphasis (``_sparingly_``, ``_two_words_``), a single word (``_meta``), ``__init__`` and
@@ -76,7 +60,7 @@ def descriptions(node: Any, path: str = "") -> dict[str, str]:
     """Every ``description`` text under ``node``, keyed by where it is.
 
     A parameter that is itself named ``description`` is a dict, not a text, so it is walked into
-    rather than taken for the text of its parent.
+    instead of taken for the text of its parent.
     """
     found: dict[str, str] = {}
     if isinstance(node, dict):
@@ -145,7 +129,7 @@ class TestTheDefinitionAsAClientReceivesIt:
 
 
 class TestTheRulesCannotGoSilentlyBlind:
-    """Synthetic texts: each rule finds what R873 found, and nothing an English description needs."""
+    """Synthetic texts: each rule catches violations, not normal English API prose."""
 
     def test_chinese_prose_is_found_as_runs(self) -> None:
         text = "Ask the user. 函数体首行 import httpx 让下面（运行时）解析符号。"

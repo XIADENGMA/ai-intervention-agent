@@ -16,9 +16,7 @@ def _read_source() -> str:
 
 
 def _extract_connect_sse(source: str) -> str:
-    # R452 split the public _connectSSE wrapper from the direct EventSource
-    # connector so BroadcastChannel followers can share one stream. Console-noise
-    # assertions belong to the direct connector where EventSource handlers live.
+    # Console-noise checks target _connectDirectSSE where EventSource handlers live.
     match = re.search(
         r"function _connectDirectSSE\(sharedLeaderMode\) \{(?P<body>.*?)\n\}\n\nfunction _sseNowMs",
         source,

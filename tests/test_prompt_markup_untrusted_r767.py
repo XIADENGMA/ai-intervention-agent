@@ -1,14 +1,8 @@
-"""R767 regression coverage: the Web UI never inserts the prompt as raw HTML.
+"""Web UI must not insert the approval prompt as raw HTML.
 
-The page used to paint ``config.prompt_html`` (HTML the server produced with
-Python-Markdown, which passes raw HTML through) with ``innerHTML`` and only
-about 100 ms later replaced it with the client render, which drops raw HTML.
-In that window a prompt such as ``<meta http-equiv="refresh" ...>`` navigated
-the approval page to another site. The first paint now goes through the same
-client-side Markdown renderer as the multi-task view, both renderers fall back
-to plain text instead of raw HTML when Markdown cannot be rendered, and the
-first paint yields to a render that already owns the element so it cannot paint
-a stale prompt over a newer one.
+Prompt text is rendered client-side (same path as multi-task). Markdown
+failures fall back to plain text, not server ``prompt_html`` via ``innerHTML``,
+so untrusted markup cannot run before the client render.
 """
 
 from __future__ import annotations

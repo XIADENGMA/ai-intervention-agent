@@ -1,18 +1,7 @@
-"""mining-6 Track A — freeze countdown button (cycle-5 §3.6 derivative).
+"""Freeze countdown: ``POST /api/tasks/<id>/freeze`` 与 ``Task.freeze_deadline``。
 
-【背景】cycle-5 §3.6 close ``auto_resubmit: once`` as not-borrow，但
-derivative idea 是：让用户在 web UI 单击 freeze 一个 task 的倒计时。
-比 server-side once enforcement 干净 —— task 已支持 ``auto_resubmit_timeout
-<= 0`` = 禁用语义，freeze 操作只是新增 endpoint + UI button。R699 起两端的
-按钮在界面上隐藏；R978（用户决定 2）把按钮的标记、样式、脚本和文案一并删除，
-``POST /api/tasks/<id>/freeze`` 留给 API 调用方。
-
-【测试覆盖】
-  - ``Task.freeze_deadline`` 单元行为 + 边界（completed / already-frozen）
-  - ``TaskQueue.freeze_task_deadline`` facade（write lock + error code）
-  - ``POST /api/tasks/<id>/freeze`` 路由（happy path / 404 / 400 / 409）
-  - 页面倒计时归零时用户仍在输入就不提交（R699）
-  - watchdog label set 包含 ``freeze_task_deadline``
+UI 按钮已移除；API 与 queue facade 仍须存在。覆盖完成态/重复冻结、路由错误码、
+输入中归零不自动提交、watchdog 登记 ``freeze_task_deadline``。
 """
 
 from __future__ import annotations
@@ -27,7 +16,7 @@ ROUTE_PY_PATH = SRC / "web_ui_routes" / "task.py"
 
 
 class TestTaskFreezeDeadlineUnit(unittest.TestCase):
-    """Direct ``Task.freeze_deadline`` invocation — 独立于 TaskQueue."""
+    """Direct ``Task.freeze_deadline`` invocation，独立于 TaskQueue。"""
 
     def _make_task(self, timeout: int = 60, status: str = "active"):
         from ai_intervention_agent.task_queue import Task
@@ -107,8 +96,7 @@ class TestTaskQueueFreezeFacade(unittest.TestCase):
 
 
 class TestRouteContent(unittest.TestCase):
-    """Text-level checks on the route source to avoid TaskQueue-singleton
-    shared-state pollution (lesson from cr40 health-fix sweep #2)."""
+    """Route source checks without touching the shared TaskQueue singleton."""
 
     def setUp(self) -> None:
         self.src = ROUTE_PY_PATH.read_text(encoding="utf-8")
@@ -136,14 +124,7 @@ class TestRouteContent(unittest.TestCase):
 
 class TestTickGuardR699(unittest.TestCase):
     def test_tick_zero_guard_keeps_task_alive_while_typing_r699(self) -> None:
-        """R699：倒计时归零但用户仍在输入时，tick 不得触发自动提交。
-
-        typing-hold（R689）在剩余 ≤ 15 s 时自动延长；归零时延长请求还在路上、
-        或这次请求失败了（离线、5xx）时本守卫兜底——保持 timer 存活并跳过提交，
-        直到用户停止输入。R883：服务器明确拒绝（``extends_limit_reached``，
-        输入延长已达上限）之后不再保持，转而提交已输入的内容，否则页面是在等
-        backend 把任务关掉。
-        """
+        """At zero remaining time, skip auto-submit while the user is still typing."""
         js = JS_PATH.read_text(encoding="utf-8")
         # 定位改用代码特征（旧实现以注释行为锚，注释已清理）：
         # tick 归零分支 `if (entry.remaining <= 0) {` 后 800 字符内必须有守卫
@@ -153,13 +134,12 @@ class TestTickGuardR699(unittest.TestCase):
         self.assertIn(
             "taskId === activeTaskId && isUserActivelyTyping()",
             snippet,
-            "tick 归零分支必须带「输入中不提交」守卫（R699）",
+            "tick 归零分支必须带「输入中不提交」守卫",
         )
 
 
 class TestWatchdogLabel(unittest.TestCase):
-    """新增的 ``freeze_task_deadline`` 必须出现在 watchdog label 期望集中
-    （cr40 health-fix #3 lesson — extend_task_deadline 当年漏加导致破测）."""
+    """``freeze_task_deadline`` must appear in the lock watchdog label set."""
 
     def test_label_in_expected_set(self) -> None:
         watchdog_test = REPO_ROOT / "tests" / "test_lock_watchdog_full_coverage_r52a.py"

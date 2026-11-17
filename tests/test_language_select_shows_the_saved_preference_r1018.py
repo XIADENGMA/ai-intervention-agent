@@ -1,23 +1,8 @@
-"""R1018: the language box in the settings panel shows the language preference that is saved.
+"""设置面板语言下拉显示已保存的偏好（含 ``auto``）。
 
-``updateUI()`` (it runs every time the panel is opened) set the box from ``window.AIIA_CONFIG_LANG``,
-the value the template wrote into the page when it was *loaded*, and for ``auto`` it put the language
-the page had resolved to instead.  Two things followed, both measured in a real browser:
-
-* A page switched from 简体中文 to English (the server saved ``en``, the whole page was English) showed
-  **简体中文** in the box after the panel was closed and opened again: ``AIIA_CONFIG_LANG`` still held the
-  value of the page load.
-* A saved ``auto`` was never shown: after a reload the box read the resolved language, so "自动检测"
-  could not be seen as the setting in force, and picking the language the box showed (to pin it) fired
-  no ``change`` event because the value did not change.
-
-The box now shows the saved preference (``auto`` included).  A switch is remembered when the page
-adopts it, which is the point where it is queued for saving (so a selection that a newer one has
-overtaken never becomes the preference).  A saved value that is not one of the options (a hand-edited
-config file) falls back to the language of the page, and to ``auto`` if that is not offered either.
-
-The real ``settings-manager.js`` runs in Node's ``vm`` against a ``<select>`` that, like the real one,
-shows nothing when it is given a value it does not offer.
+``updateUI()`` 曾用 ``window.AIIA_CONFIG_LANG``（页面加载时写入）填充下拉，导致全页已切到
+英文后重开面板仍显示简体中文，或 ``auto`` 被解析语言顶替。现在显示存储值；非法值回退到
+页面语言或 ``auto``。Node vm 测真实 ``settings-manager.js``。
 """
 
 from __future__ import annotations
@@ -269,7 +254,7 @@ class TestTheBoxShowsWhatIsSaved:
 
 class TestASwitchIsRememberedWhenThePanelIsOpenedAgain:
     def test_reopening_after_a_switch_shows_the_new_language(self) -> None:
-        # The measured case: loaded as 简体中文, switched to English, panel closed and opened again.
+        # The measured case: loaded as 简体中文，switched to English, panel closed and opened again.
         script = """
         const manager = new exported.SettingsManager();
         manager.initEventListeners();

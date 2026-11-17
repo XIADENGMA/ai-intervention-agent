@@ -1,4 +1,4 @@
-"""R452 · Optional WSGI / reverse-proxy deployment profile."""
+"""Optional WSGI and reverse-proxy deployment profile for the Web UI."""
 
 from __future__ import annotations
 

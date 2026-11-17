@@ -13,7 +13,7 @@
     "vscode:webview-bench": "node scripts/bench_vscode_webview_retain.mjs",
     "vscode:test": "npm -w ai-intervention-agent test",
     "vscode:check": "npm run vscode:test && npm run vscode:package",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npm run vscode:test"
   },
   "repository": {
     "type": "git",

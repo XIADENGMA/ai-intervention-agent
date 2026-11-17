@@ -1,4 +1,4 @@
-"""R645 - missing +Inf histogram buckets reuse formatted count value."""
+"""Histogram 缺 ``+Inf`` bucket 时复用已格式化的 count 值。"""
 
 from __future__ import annotations
 

@@ -1,41 +1,20 @@
 #!/usr/bin/env python3
-"""CR#16 F-4 护栏：检测 CHANGELOG.md 在 ``[Unreleased]`` 区段**外**的大幅 diff。
+"""检测 CHANGELOG.md 在 ``[Unreleased]`` 区段外的大幅 staged 改动。
 
-背景
-====
+单次 commit 若在历史 release 段落里改动行数超过阈值（默认 100），则失败，
+避免整段格式化或历史整理与 feature 改动混在同一 diff 里。
 
-在 CR#16 中，``a37e17d`` commit 把 markdownlint 自动格式化（``* `` → ``- ``、
-``*emph*`` → ``_emph_`` 等）一起卷进了 R185 feature commit。结果一个 645 行
-的 diff 大部分是 R184/v1.6.4 历史段落的格式化，code review 时很难一眼区分
-"哪些是真改动 vs 哪些是格式化"。
+流程：读 ``git diff --cached`` 中 ``CHANGELOG.md`` 的 ``+``/``-`` 行，按
+``## [Unreleased]`` 与 ``## [vX.Y.Z]`` 标题映射行号，累加非 Unreleased 区段的
+变更行数。
 
-CR#16 F-4 提议加一道护栏：**单次 commit 改 CHANGELOG.md 时，``[Unreleased]``
-区段以外的修改若超过 N 行，hook 必须 fail-fast，强迫拆 commit**。
+只检查 staged diff，不读 working tree。未 staged ``CHANGELOG.md`` 时直接
+``0``。可用 ``--allow-massive-changelog-rewrite`` 显式放行，并在 stderr 打
+WARNING。
 
-工作原理
-========
+退出码：``0`` 未触发或未超阈值或已绕过；``1`` 超阈值；``2`` 非法 ``--threshold``。
 
-1. 调 ``git diff --cached`` 拿到当前要 commit 的 CHANGELOG.md diff（含
-   +/-，但不算上下文行）；
-2. 用 ``[Unreleased]`` / ``## [`` 标题切分原文，定位每行属于哪个 release；
-3. 计算"非 Unreleased"区段的总变更行数；
-4. 超过阈值（默认 100 行）→ 提示并 exit 1。
-
-设计取舍
-========
-
-* **只检查 staged diff，不检查 working tree**：这样 ``git stash`` /
-  manual cherry-pick 等中间态不被误伤；
-* **默认阈值 100 行**：足够覆盖一次正常 release 区段的小修，但能 catch
-  整段 lint 改写；
-* **可以用 ``--allow-massive-changelog-rewrite`` 紧急绕过**：用于真有理由
-  整体重写历史 release 区段的场景，会记进 stderr 让 reviewer 看到；
-* **失败提示给具体修复路径**：建议把格式化拆成单独 commit。
-
-依赖
-====
-
-只调 ``git`` CLI；不依赖任何 Python 第三方包，方便 pre-commit hook 直接跑。
+仅依赖 ``git`` CLI，无第三方包。
 """
 
 from __future__ import annotations
@@ -50,7 +29,7 @@ _DEFAULT_THRESHOLD = 100
 """默认阈值：100 行非-Unreleased 改动。
 
 正常 release 历史区段的微调（typo / link 修复）一般 < 50 行；> 100 行
-通常意味着批量格式化或大段重写——这两种都应拆成独立 commit 让 reviewer
+通常意味着批量格式化或大段重写；这两种都应拆成独立 commit 让 reviewer
 看清楚。"""
 
 _UNRELEASED_HEADER_RE = re.compile(r"^## \[Unreleased\]\s*$", re.MULTILINE)
@@ -171,9 +150,9 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="check_changelog_diff_scope.py",
         description=(
-            "CR#16 F-4：CHANGELOG.md 单次 commit 非-Unreleased 区段改动若超过"
-            f"{_DEFAULT_THRESHOLD} 行（默认），hook 失败。建议把格式化 / 历史"
-            "段落整理拆成独立 commit，避免淹没 feature commit 的有效 diff。"
+            "CHANGELOG.md 单次 commit 在非-Unreleased 区段的改动超过阈值时失败"
+            f"（默认 {_DEFAULT_THRESHOLD} 行）。请把格式化或历史段落整理拆成"
+            "独立 commit。"
         ),
     )
     parser.add_argument(

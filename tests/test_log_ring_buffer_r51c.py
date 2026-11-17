@@ -1,16 +1,6 @@
-"""R51-C：``enhanced_logging`` ring buffer + ``server_info`` recent_logs 契约。
+"""``enhanced_logging`` ring buffer 与 ``server_info.recent_logs``。
 
-覆盖项：
-
-  1. ``_record_to_ring`` 把 WARNING+ 日志推入 buffer，DEBUG/INFO 不进。
-  2. ring buffer 容量受 ``_LOG_RING_MAXLEN`` 上限约束（不会无限涨）。
-  3. 单条 message 超过 ``_LOG_RING_MESSAGE_MAXLEN`` 字符会被截断。
-  4. 内容自动脱敏（含 password / sk- / ghp_ 等模式时被替换）。
-  5. 多线程并发 ``_record_to_ring`` 不丢更新且不抛。
-  6. ``get_recent_logs(limit=N)`` 返回浅拷贝、按时间正序、长度受 limit 约束。
-  7. ``EnhancedLogger.warning`` / ``.error`` 走完整 ``log`` 路径会进 buffer。
-  8. ``server.server_info_resource`` 暴露 ``recent_logs`` 子块、字段齐全、
-     ``limit=20`` 上限生效。
+WARNING+ 入 buffer、容量与截断、脱敏、并发安全；``get_recent_logs`` 拷贝与排序；``server_info`` 暴露 recent_logs（limit 20）。
 """
 
 from __future__ import annotations

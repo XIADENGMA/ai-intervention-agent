@@ -1,4 +1,4 @@
-"""R524 - Web task-list diff uses Set membership instead of nested includes."""
+"""Web task-list diff uses Set membership instead of nested includes."""
 
 from __future__ import annotations
 

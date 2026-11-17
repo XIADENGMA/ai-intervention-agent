@@ -1,16 +1,9 @@
-"""R754: a Web UI started as a script picks up ``network_security`` edits.
+"""Web UI started as ``python web_ui.py`` must pick up ``network_security`` edits.
 
-``ServiceManager`` starts the Web UI as ``python web_ui.py``, so the file runs as
-``__main__``. The config-change callbacks find the running instance through
-``import ai_intervention_agent.web_ui``, and in that process this was a second copy
-of the file, one that had never created an instance. ``blocked_ips``,
-``allowed_networks`` and ``access_control_enabled`` edits therefore never reached
-the running server: it kept the rules it started with until it was restarted. The
-unit tests could not see it, because they set the instance on the one module they
-import.
-
-The file now registers itself under its package name when it runs as a script, so
-the process holds one copy.
+When the file runs as ``__main__``, config callbacks used to import a second copy
+with no instance, so live ``blocked_ips`` / ``allowed_networks`` edits never
+applied until restart. The file registers under its package name so one module
+holds the instance.
 """
 
 from __future__ import annotations

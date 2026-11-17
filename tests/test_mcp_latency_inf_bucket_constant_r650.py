@@ -1,4 +1,4 @@
-"""R650 - MCP latency snapshot reuses the +Inf bucket key."""
+"""MCP latency snapshot reuses the +Inf bucket key constant."""
 
 from __future__ import annotations
 

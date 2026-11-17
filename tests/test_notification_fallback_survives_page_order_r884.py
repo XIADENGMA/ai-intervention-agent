@@ -1,29 +1,14 @@
-r"""R884: the English fallback of a desktop notification survives the page's script order.
+r"""A desktop notification must keep its English fallback after page scripts load.
 
-``notification-manager.js`` has a translation helper with a third argument, the sentence to
-show when the i18n module has no entry for the key, because a desktop notification outside
-the browser must never read ``page.noContent.newTasks``.  R822 locked that, and its tests
-passed.
+``notification-manager.js`` takes a third argument: text when i18n has no key.
+A notification outside the browser must not show a raw i18n key.
 
-On the real page it did not hold.  ``templates/web_ui.html`` loads ``notification-manager.js``
-and, a few lines later, ``app.js``, both as classic scripts into one global scope, and both
-declared a top-level ``function t``.  The later one wins: ``app.js`` has ``t(key, params)``,
-which returns whatever the i18n module returns, so ``window.t.length`` on the page was 2 and
-the ``fallback`` was thrown away.  A key that has no translation (a locale that lags behind,
-a pseudo-locale, an i18n file that is stale in the browser cache) reached the notification as
-its raw key.  Checked in a real Chromium against the running page.
+``templates/web_ui.html`` loads ``notification-manager.js`` then ``app.js`` in one global scope.
+Both once declared ``function t``; the later file wins. ``app.js`` uses ``t(key, params)`` with
+no fallback, so missing translations reached the user as the key string.
 
-Why two locks missed it:
-
-* R822 evaluated ``notification-manager.js`` *alone*, so ``t`` was always its own;
-* R756 forbids a top-level name in two page scripts but let this one pair through, as "the
-  same two-line helper", and only checked *where* the two lived, not whether they agreed.
-
-The fix is structural: the notification file's helper is ``tOrFallback`` and no page script
-may share a name with another (R756, whose allow-list is gone).  This test is the behavioural
-side, for the thing the user sees: the real ``t`` is cut out of ``app.js`` and run in the same
-global scope after the notification script, as the page does, and the sentence the notification
-carries is read from the result.
+The notification helper is now ``tOrFallback``. Page scripts must not share top-level names.
+This test uses the same script order as the page and reads the fallback from the result.
 """
 
 from __future__ import annotations

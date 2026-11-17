@@ -1,22 +1,7 @@
-"""R930 回归护栏：``POST /api/tasks`` 和 ``interactive_feedback`` 用同一套规则清理选项。
+"""``POST /api/tasks`` 与 MCP 路径须用同一 ``clean_predefined_options`` 规则。
 
-背景：
-
-CR#10 F-3 定下：同一组选项，从 MCP 路径进来（``interactive_feedback`` 经
-``validate_input_with_defaults`` 清理，再以平行数组 POST 给 Web UI），和从 HTTP 路径进来
-（调用方直接 ``POST /api/tasks``），必须得到同样的任务。可它的测试只跑 MCP 一侧，HTTP 一侧
-一直是另一段代码，两处和 MCP 一侧不一样：
-
-- 空白标签被丢掉，推荐数组却按原来的位置截断、补齐：``[" ", "A", "B"]`` 配
-  ``[true, false, false]``（推荐的是那个空白项）存成 ``["A", "B"]`` 配 ``[true, false]``，
-  A 成了推荐项；空白项后面的推荐都往前错一位。
-- 超过 ``MAX_OPTION_LENGTH`` 的标签原样保存（MCP 一侧截到这个长度并加 ``...``）。用户勾了它，
-  旧的 ``/api/submit`` 按 ``MAX_STORED_OPTION_LENGTH`` 把它当成伪造的长串丢掉：回答里没有
-  这一项，页面却答「已提交」（R858 修的就是这一种，只是当时只看了 MCP 一侧存下的选项）。
-
-现在两条路径共用 ``clean_predefined_options``：空白标签连同它的推荐一起丢掉，超长标签截断并加
-标记，其余规则（去掉首尾空白、推荐值的各种写法）不变。HTTP 一侧对非字符串选项仍然回 400，
-调用方没给推荐时仍然不存推荐。
+空白选项与其推荐一并丢弃；超长标签截断。HTTP 对非字符串选项仍回 400；
+未提供推荐时不存推荐数组。
 """
 
 from __future__ import annotations

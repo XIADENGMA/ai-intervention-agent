@@ -1,18 +1,7 @@
-"""R898: "Enable Notifications" on its own must give a notification the user can see.
+"""VS Code panel: enabling notifications alone must deliver a user-visible test notification.
 
-TODO "界面优化 7": the settings panel of the VS Code extension has "Enable Notifications" and
-"macOS Native Notification". With only the first one on, a new task showed a three-second status-bar
-message and nothing else -- to the user "no notification".  The extension host now decides what the
-in-editor part looks like (the host tests in ``packages/vscode/test/host-notification-delivery.test.js``
-run that against a real VS Code); this file pins the half that lives in the panel, which Node can run
-without VS Code:
-
-* the panel's new-task event and its test event ask for ``presentation: "auto"`` (they no longer pin the
-  status bar), and the test button sends the user's *real* channels, not only the macOS one;
-* the hint after the test click says where to look, using the platform the host reports;
-* every successful save tells the host to forget its cached notification config.
-
-It also pins the strings and ids that go with the rename (test button, test event, locale keys).
+Panel-side checks (Node, no VS Code): ``presentation: "auto"``, test uses real channels, hint text,
+cache invalidation on save, and locale strings for the test button.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""R618 - Prometheus histogram bucket labels avoid per-bucket dict merges."""
+"""Prometheus histogram bucket 标签：避免对每个 bucket 做 dict merge。"""
 
 from __future__ import annotations
 

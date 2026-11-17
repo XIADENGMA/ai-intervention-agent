@@ -1,24 +1,10 @@
-"""R59 — web_ui 子进程 SIGTERM → graceful shutdown 路径回归。
+"""``web_ui`` 收到 SIGTERM 时走与 KeyboardInterrupt 相同的优雅退出路径。
 
-设计：
+主线程把 SIGTERM 转成 ``KeyboardInterrupt``，以便 ``app.run()`` 的 ``finally``
+（含 ``_stop_mdns``）能执行。非主线程或不支持 signal 的环境跳过注册。
 
-* Python 默认的 SIGTERM handler 是直接 ``SystemExit``，会绕开
-  ``app.run()`` 的 ``KeyboardInterrupt`` 捕获 → ``finally:
-  self._stop_mdns()`` 跑不到。我们在主线程注册一个 handler 把 SIGTERM
-  翻译成 ``KeyboardInterrupt``，让现有的退出路径接管。
-* 非主线程或 Windows 等不支持 signal 的环境 → 静默跳过。
-
-覆盖：
-
-* 源代码静态扫描确认 ``signal.SIGTERM`` 注册 + ``KeyboardInterrupt``
-  关键字都在 ``start_listening_loop`` 体内；
-* handler 函数的语义：调用时抛 ``KeyboardInterrupt``（用 patch
-  ``signal.signal`` 截获 callable 后直接调用）；
-* 主线程检查：handler 在非主线程不被注册（用 patch
-  ``threading.current_thread`` 模拟）。
-
-不直接 fork 进程发 SIGTERM —— 跨进程信号 race 在 CI 上太脆弱，
-单元层面验证关键代码片段已经足够。
+本文件用静态扫描和 patch ``signal.signal`` 验证注册与 handler 语义，
+不在 CI 里 fork 发真实 SIGTERM。
 """
 
 from __future__ import annotations
@@ -80,19 +66,14 @@ class TestHandlerSemantics(unittest.TestCase):
     """模拟 ``signal.signal`` 调用，反向验证 handler 行为。"""
 
     def test_handler_translates_signum_to_keyboard_interrupt(self) -> None:
-        """``signal.signal`` 注册时传进来的 callable 调用应抛 KeyboardInterrupt。
-
-        构造一个最小桩，等价 R59 注册片段：
-        ``signal.signal(signal.SIGTERM, handler)`` 时把 ``handler`` 截获，
-        然后调用 ``handler(SIGTERM, None)``，应当 raise KeyboardInterrupt。
-        """
+        """注册得到的 handler 被调用时应抛 ``KeyboardInterrupt``。"""
         captured_handler: list = []
 
         def _capture(_signum: int, handler) -> None:  # type: ignore[no-untyped-def]
             captured_handler.append(handler)
 
         with patch("signal.signal", side_effect=_capture):
-            # 模拟 R59 注册逻辑（直接 inline 等价代码）
+            # 与 web_ui 中 SIGTERM 注册等价的桩
             def _term_to_keyboard_interrupt(signum: int, frame: object) -> None:
                 del frame
                 raise KeyboardInterrupt(f"signal {signum} → graceful web_ui shutdown")
@@ -120,9 +101,7 @@ class TestRegistrationOnlyInMainThread(unittest.TestCase):
             patch("threading.main_thread", return_value=fake_main) as _main,
             patch("signal.signal") as fake_signal,
         ):
-            # 这里我们不实际跑 start_listening_loop（会启 Flask），只验证如果按
-            # R59 的检查写法，``current_thread is main_thread`` 为 False 时
-            # ``signal.signal`` 必须不被调。
+            # 不跑 start_listening_loop；非主线程时 ``signal.signal`` 不应被调用。
             import threading
 
             if threading.current_thread() is threading.main_thread() and hasattr(

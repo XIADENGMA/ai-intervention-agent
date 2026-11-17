@@ -1,4 +1,4 @@
-"""R537 regression coverage for allocation-free task-local cache pruning."""
+"""Regression coverage for allocation-free task-local cache pruning in the VS Code webview."""
 
 from __future__ import annotations
 

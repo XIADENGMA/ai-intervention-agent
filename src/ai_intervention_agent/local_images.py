@@ -18,7 +18,7 @@ What may be read is deliberately narrow:
 - the path is resolved with ``realpath`` first, so ``..`` segments and symlinks
   that lead out of an allowed folder are refused, and the file is opened without
   following a final symlink and verified to be a regular file;
-- the extension must be png, jpg, jpeg, gif, webp, bmp or avif **and** the first
+- the extension must be png, jpg, jpeg, gif, webp, bmp or avif, and the first
   bytes must say the same (SVG is refused: it is a script carrier);
 - at most :data:`MAX_IMAGES` images, :data:`MAX_IMAGE_BYTES` each and
   :data:`MAX_TOTAL_BYTES` together per prompt.

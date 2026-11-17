@@ -1,19 +1,8 @@
-"""``web_ui_routes/_upload_helpers.py`` 服务端深度防御限额锁试。
+"""``_upload_helpers.py`` 上传张数与总字节限额及与客户端对齐。
 
-历史背景：
-- 客户端 (``static/js/image-upload.js``) 限制 MAX_IMAGE_COUNT = 10，
-  MAX_IMAGE_SIZE = 10 MB；但服务端 ``extract_uploaded_images`` 长期没
-  对应限额，attacker 直接 curl POST 100 张图就能让进程内存压力变大。
-- v1.5.x round-14 加了 ``MAX_IMAGES_PER_REQUEST = 10`` /
-  ``MAX_TOTAL_UPLOAD_BYTES = 100 MB`` 两道闸。本测试锁住这两个常量
-  实际生效，且与客户端阈值保持对齐，未来变更时不会被静默放宽。
-
-测试策略：
-- 不依赖真实 Flask 请求对象；用 mock ``request.files`` 注入
-  ``MockFile`` 列表（``namedtuple`` 即可），观察返回的 images 长度。
-- 真实文件验证流程会跑 ``file_validator``——为了让测试聚焦在限额
-  本身，我们用合法的最小 PNG header 构造 raw bytes，确保
-  ``validate_uploaded_file`` 报 valid。
+``MAX_IMAGES_PER_REQUEST`` 与 ``MAX_TOTAL_UPLOAD_BYTES`` 须在服务端生效，并与
+``image-upload.js`` 阈值一致。用 mock ``request.files`` 与最小合法 PNG 测限额，不
+走完整 Flask 请求。
 """
 
 from __future__ import annotations
@@ -40,7 +29,7 @@ def _build_tiny_png() -> bytes:
     """运行时用 ``zlib`` + ``struct`` 拼最小合法 PNG（1×1 灰度像素），
     避免依赖 ``Pillow``（``ai-intervention-agent`` 服务端不打包 PIL）。
 
-    格式：8 字节签名 + IHDR + IDAT(zlib 压缩的 1 字节像素) + IEND，
+    格式：8 字节签名 + IHDR + IDAT（zlib 压缩的 1 字节像素） + IEND，
     每块带正确的 CRC32。
     """
     import struct
@@ -211,7 +200,7 @@ class TestUploadHelperByteCap(unittest.TestCase):
 
 
 class TestUploadHelperBoundaryNotes(unittest.TestCase):
-    """读取代码确认两个限额都通过 ``continue`` 而非 ``break`` 跳过——
+    """读取代码确认两个限额都通过 ``continue`` 而非 ``break`` 跳过，
     避免误把 ``image_*`` 中间夹杂 ``image_xyz`` 这种字段时跳出循环。
     """
 
@@ -255,18 +244,18 @@ class TestUploadHelperBoundaryNotes(unittest.TestCase):
 
 
 class TestPerFileSizeCap(unittest.TestCase):
-    """R17.6 第二道闸：``MAX_FILE_SIZE_BYTES`` 单文件读取硬上限。
+    """第二道闸：``MAX_FILE_SIZE_BYTES`` 单文件读取硬上限。
 
     动机：``MAX_CONTENT_LENGTH`` 是请求级闸（第一道闸），但反向代理 / 网关
     可能会 strip 掉 ``Content-Length`` 头，让 Flask 无法预判请求体大小；这
     种情况下，没有第二道闸的话，单 part 上传 100GB 仍能让进程 OOM。本测试
-    类锁住第二道闸的关键不变量：``file.read()`` 必须带 size 参数，且超出
+    类锁住第二道闸不变量：``file.read()`` 必须带 size 参数，且超出
     时立即丢弃不进入 validate。
     """
 
     def test_max_file_size_constant_matches_validator_default(self) -> None:
         """``MAX_FILE_SIZE_BYTES`` 必须与 ``file_validator.FileValidator``
-        默认 ``max_file_size`` 一致 —— 否则两层 cap 出现 drift，攻击者能找
+        默认 ``max_file_size`` 一致，否则两层 cap 会出现 drift，攻击者能找
         到只过其中一层的口子。"""
         from ai_intervention_agent.file_validator import FileValidator
 
@@ -280,8 +269,8 @@ class TestPerFileSizeCap(unittest.TestCase):
         )
 
     def test_max_file_size_at_or_below_total(self) -> None:
-        """``MAX_FILE_SIZE_BYTES`` 必须 ≤ ``MAX_TOTAL_UPLOAD_BYTES`` —— 否则
-        单文件就能超出累计预算，预算检查瞬间失效。"""
+        """``MAX_FILE_SIZE_BYTES`` 必须 ≤ ``MAX_TOTAL_UPLOAD_BYTES``，否则
+        单文件就能超出累计预算，预算检查失效。"""
         self.assertLessEqual(
             MAX_FILE_SIZE_BYTES,
             MAX_TOTAL_UPLOAD_BYTES,
@@ -321,7 +310,7 @@ class TestPerFileSizeCap(unittest.TestCase):
 
     def test_at_max_file_size_passes_through(self) -> None:
         """单 part 恰好 ``MAX_FILE_SIZE_BYTES`` 字节（边界情形）必须通过 cap
-        检查 —— 否则会出现"声明 10 MB 上限但实际只接受 < 10 MB"的
+        检查，否则会出现"声明 10 MB 上限但实际只接受 < 10 MB"的
         off-by-one 误差，让前端文档误导用户。
 
         注：这里我们只测 cap 检查通过，不测 validate 通过（10 MB 的 \\x00
@@ -355,8 +344,8 @@ class TestPerFileSizeCap(unittest.TestCase):
         mock_validate.assert_called_once()
 
     def test_file_read_call_has_size_argument(self) -> None:
-        """AST 反向锁：``file.read()`` 必须带 size 参数 —— 裸 ``file.read()``
-        会读全量，让第二道闸彻底失效。任何"清理代码删除 size 参数"的重构
+        """AST 反向锁：``file.read()`` 必须带 size 参数；裸 ``file.read()``
+        会读全量，让第二道闸失效。任何删除 size 参数的重构
         都会立即被本测试拦下。
         """
         import ast
@@ -385,22 +374,22 @@ class TestPerFileSizeCap(unittest.TestCase):
             len(sized_read_calls),
             0,
             "extract_uploaded_images 中必须存在至少一个带 size 参数的 "
-            "file.read(N) 调用 —— 找不到则说明第二道闸被绕过了",
+            "file.read(N) 调用，找不到则说明第二道闸被绕过",
         )
         self.assertEqual(
             len(bare_read_calls),
             0,
             f"extract_uploaded_images 中发现 {len(bare_read_calls)} 个裸 "
-            f"file.read() 调用 —— 必须带 size 参数（建议 MAX_FILE_SIZE_BYTES + 1），"
+            f"file.read() 调用必须带 size 参数（建议 MAX_FILE_SIZE_BYTES + 1），"
             "否则攻击者可发送 100GB 单 part 让进程 OOM",
         )
 
 
 class TestFlaskMaxContentLength(unittest.TestCase):
-    """R17.6 第一道闸：Flask ``app.config['MAX_CONTENT_LENGTH']`` 必须设置。
+    """第一道闸：Flask ``app.config['MAX_CONTENT_LENGTH']`` 必须设置。
 
     动机：没有 ``MAX_CONTENT_LENGTH`` 时，Flask/Werkzeug 会把整个请求体流到
-    临时存储后再交给应用代码 —— 攻击者能用 100GB 单 part 把磁盘写满 / 进程
+    临时存储后再交给应用代码；攻击者可用超大单 part 把磁盘写满或让进程
     内存爆。设置后超过阈值的请求在 multipart 解析阶段就被 413 拒绝。
     """
 
@@ -429,7 +418,7 @@ class TestFlaskMaxContentLength(unittest.TestCase):
         )
 
     def test_max_content_length_covers_max_total_upload_bytes(self) -> None:
-        """``MAX_CONTENT_LENGTH`` 必须 ≥ ``MAX_TOTAL_UPLOAD_BYTES`` —— 否则
+        """``MAX_CONTENT_LENGTH`` 必须 ≥ ``MAX_TOTAL_UPLOAD_BYTES``，否则
         合法的 100 MB 累计上传请求会在 Flask 层被错误地 413 拒绝，前端用户
         永远无法上传完整批次。"""
         value = self._ui.app.config.get("MAX_CONTENT_LENGTH")
@@ -452,7 +441,7 @@ class TestFlaskMaxContentLength(unittest.TestCase):
 
     def test_max_content_length_does_not_drift_from_constant(self) -> None:
         """``MAX_CONTENT_LENGTH`` 必须直接引用 ``MAX_TOTAL_UPLOAD_BYTES`` 常量
-        而非硬编码数字 —— 防止常量更新时 web_ui.py 没同步更新（这正是历史上
+        而非硬编码数字，防止常量更新时 web_ui.py 未同步（历史上
         多个 dual-path drift bug 的根源）。"""
         import inspect
 

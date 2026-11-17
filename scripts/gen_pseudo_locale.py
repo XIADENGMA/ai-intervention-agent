@@ -5,7 +5,7 @@ Pseudo-localization 是业界标准 QA 技术：把源串变成视觉上明显�
 兼容的变体，不等翻译就能发现：
   * 硬编码串（没走 ``t()`` / ``data-i18n`` 的仍渲成英文）；
   * 拼接 bug（``t('a') + ' ' + t('b')`` 拼出来会断开）；
-  * 布局溢出（每两个非空白字符后插一个 ``·``，pseudo 比英文长约 40%，
+  * 布局溢出（每两个非空白字符后插一个 ``·``，pseudo 平均比英文长约 43%，
     裁剪 / 截断立现）；
   * Unicode 路径问题（重音字符遍历渲染/编码层）。
 
@@ -14,7 +14,7 @@ loader 不会误加载）。启用 pseudo（dev URL 参数 / 调试开关）不�
 
 用法：
     python scripts/gen_pseudo_locale.py           # 两侧各再生
-    python scripts/gen_pseudo_locale.py --check   # CI 用：stale 则 exit 1
+    python scripts/gen_pseudo_locale.py --check   # stale 则 exit 1
 
 Exit：``0`` 成功 / 全部最新；``1`` ``--check`` 时有文件缺失或过期。
 """
@@ -259,7 +259,9 @@ def generate_one(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument(
         "--check",
         action="store_true",

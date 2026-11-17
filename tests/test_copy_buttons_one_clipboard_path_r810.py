@@ -1,39 +1,11 @@
-"""R810: the copy buttons of the Web UI and the VS Code panel copy through ONE helper.
+"""Web UI and VS Code panel copy buttons share one clipboard path.
 
-R808 made the copy button of a fenced code block correct by routing it through
-``DOMSecurity.writeTextToClipboard``: the Clipboard API when there is one, the
-selection copy (``execCommand('copy')``) when it is missing *or refuses*, a
-read-only / fixed / off-screen helper textarea that never stays in the page,
-keyboard focus and the page's selection put back, and nothing awaited before the
-selection copy (Safari honours ``execCommand('copy')`` only while the click is still
-on the stack).  Three other copy buttons kept hand-written copies of that logic, and
-the copies were wrong in ways the helper is not:
+Web UI buttons call ``DOMSecurity.writeTextToClipboard`` and show ``status.copied`` or
+``status.copyFailed`` from i18n keys. The VS Code webview uses ``navigator.clipboard``
+only. Each bundle has a single selection-copy implementation.
 
-* ``multi_task.js`` ``_writeToClipboard`` (double-click on a task tab copies the task
-  id, Shift+double-click the deep link) left its helper textarea in the page when
-  ``execCommand`` threw, and never gave focus and selection back;
-* the LAN-URL button of the Web UI settings panel (``settings-manager.js``) tried
-  the selection copy *only* when the Clipboard API was missing - a refused API write
-  (permission, document not focused) ended in silence - and it flashed "Copied" after
-  a selection copy whose result it never looked at;
-* the same button restored its label from the text it found at click time, so a
-  second click inside the 1.5 s window "restored" the label to "Copied" for good, and
-  a language switch in between brought back the old language;
-* the LAN-URL button of the VS Code settings panel (``webview-settings-ui.js``) had
-  the same stuck label and said nothing at all when the write failed.
-
-The contract: the two Web UI buttons call ``DOMSecurity.writeTextToClipboard`` and
-believe its answer - the label says "Copied" only when something was copied and the
-failure label (``status.copyFailed``) otherwise.  The label is put back by
-translation key, never from a captured string, and a click inside the feedback window
-restarts the window instead of racing it.  The VS Code panel has no ``DOMSecurity``
-and never lacks the Clipboard API (a webview is a secure context), so its button
-writes through ``navigator.clipboard`` only - the same way the code-block button of
-that panel does - with the same honest label.  Each bundle ends up with exactly one
-selection copy (``dom-security.js``) and the extension with none.
-
-The Node tests run the real ``dom-security.js``, ``multi_task.js`` /
-``settings-manager.js`` / ``webview-settings-ui.js`` against a fake DOM.
+Node tests load ``dom-security.js``, ``multi_task.js``, ``settings-manager.js``, and
+``webview-settings-ui.js`` against a fake DOM.
 """
 
 from __future__ import annotations
@@ -615,7 +587,7 @@ class TestEachBundleHasOneSelectionCopy(unittest.TestCase):
         self.assertIn("DOMSecurity.writeTextToClipboard", source)
         self.assertNotIn("execCommand", source)
         self.assertNotIn("navigator.clipboard", source)
-        # The labels keep their keys: R42 pins them, the restore uses them.
+        # Label text comes from i18n keys, not captured strings.
         for key in (
             "settings.baseUrlCopied",
             "settings.baseUrlCopyLan",

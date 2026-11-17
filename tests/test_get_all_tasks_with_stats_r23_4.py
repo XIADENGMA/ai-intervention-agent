@@ -1,23 +1,9 @@
-"""R23.4 · ``TaskQueue.get_all_tasks_with_stats`` 合并读锁的契约测试
+"""``TaskQueue.get_all_tasks_with_stats`` 合并读锁契约。
 
-背景
-----
-R23.4 之前 ``web_ui_routes/task.py::get_tasks`` 用 ``get_all_tasks()``
-+ ``get_task_count()`` 两次独立调用，每次都进入一次 ``read_lock`` 上下文，
-hot path 上累积浪费一次 RWLock atomic 进出 + 一次 list view 重建。新方法
-``get_all_tasks_with_stats`` 在单一临界区里同时返回 list 与 stats，并把
-原本两次读之间的 1-step skew 升级成完全一致的原子快照。
+``get_tasks`` 应在一次 ``read_lock`` 内同时返回任务列表与 stats，避免两次读之间的 skew。
 
-本测试覆盖五个层面：
-
-1.  **API 存在性**：方法签名稳定（返回 ``tuple[list[Task], dict]``）。
-2.  **行为等价性**：稳态下与「``get_all_tasks()`` + ``get_task_count()``」
-    返回值完全一致。
-3.  **原子快照不变量**：哪怕和 writer 高速并发，``len(tasks) ==
-    stats['total']`` 始终成立，保留单调性 invariant。
-4.  **源码契约**：路由层 ``web_ui_routes/task.py::get_tasks`` 已切换到
-    新 API，且新方法实现单一 ``read_lock`` 边界内。
-5.  **文档契约**：docstring 必须提到 R23.4 与单次 read_lock 的优化目的。
+覆盖：方法签名、与 ``get_all_tasks`` + ``get_task_count`` 的等价性、并发下
+``len(tasks) == stats['total']``、路由层切换、docstring 说明合并读。
 """
 
 from __future__ import annotations
@@ -274,11 +260,11 @@ class TestSourceContract(unittest.TestCase):
 
 
 class TestDocstringContract(unittest.TestCase):
-    """docstring 必须解释 R23.4 的优化动机。"""
+    """docstring 必须解释单次 read_lock 合并读的优化动机。"""
 
-    def test_method_doc_mentions_r23_4(self) -> None:
+    def test_method_doc_mentions_merged_read_lock(self) -> None:
         doc = TaskQueue.get_all_tasks_with_stats.__doc__ or ""
-        self.assertIn("R23.4", doc, "docstring 必须显式标记 R23.4")
+        self.assertIn("read_lock", doc, "docstring 必须说明 read_lock")
 
     def test_method_doc_mentions_single_read_lock(self) -> None:
         doc = TaskQueue.get_all_tasks_with_stats.__doc__ or ""

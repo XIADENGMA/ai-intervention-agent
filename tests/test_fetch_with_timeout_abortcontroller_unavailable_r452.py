@@ -1,4 +1,4 @@
-"""R452: fetchWithTimeout must degrade when AbortController is unavailable."""
+"""``fetchWithTimeout`` must degrade when ``AbortController`` is unavailable."""
 
 from __future__ import annotations
 

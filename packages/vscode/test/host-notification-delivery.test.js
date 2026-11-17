@@ -4,7 +4,7 @@ const path = require('path')
 const vm = require('vm')
 const vscode = require('vscode')
 
-// R898: "Enable Notifications" on its own must give a notification the user can see.
+// With only "Enable Notifications" on, the user must still get a notification they can see.
 //
 // The host is the only place that knows whether the macOS banner can be shown at all, so it decides what the
 // in-editor part of a new-task / test notification looks like:
@@ -70,7 +70,7 @@ async function newTask({ enabled = true, native, macos }) {
   return center.seen
 }
 
-suite('Host notification delivery (R898)', () => {
+suite('Host notification delivery', () => {
   test('notifications on, macOS banner off: a VS Code toast, no banner', async () => {
     const seen = await newTask({ native: false, macos: true })
     assert.strictEqual(seen.length, 1)
@@ -238,9 +238,9 @@ suite('Host notification delivery (R898)', () => {
   })
 })
 
-// R961: with the banner on, the in-editor part is the quiet status-bar message because the banner is
+// With the banner on, the in-editor part is the quiet status-bar message because the banner is
 // the notification. When the banner could not be shown, the notification goes out once more as a toast.
-suite('Host notification delivery when the banner fails (R961)', () => {
+suite('Host notification delivery when the banner fails', () => {
   /** Like recordingCenter, but the first dispatch reports the banner as given. */
   function centerWhereTheBanner(bannerDelivered, { skipped = false } = {}) {
     const seen = []
@@ -377,7 +377,7 @@ suite('Host notification delivery when the banner fails (R961)', () => {
   })
 })
 
-suite('Host notification config cache (R898)', () => {
+suite('Host notification config cache', () => {
   const CONFIG_URL = 'http://127.0.0.1:1/api/get-notification-config'
 
   function stubFetch(responses) {
@@ -433,7 +433,7 @@ suite('Host notification config cache (R898)', () => {
   })
 })
 
-suite('Webview events meet the host decision (R898)', () => {
+suite('Webview events meet the host decision', () => {
   function runNotifyCore(settings) {
     const ext = getExtension()
     const posted = []

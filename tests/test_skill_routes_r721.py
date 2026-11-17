@@ -1,10 +1,8 @@
-"""R721 · ``GET /api/skills`` — data source of the feedback box's ``/`` picker.
+"""``GET /api/skills`` feeds the feedback box ``/`` picker.
 
-The route is deliberately thin (configuration in, catalogue out), so these tests
-pin the contract the two front ends rely on: the response shape, that the
-configured directories are honoured, that neither absolute paths nor file
-bodies leak, and that failures degrade to a generic error instead of a stack
-trace.
+The route is thin (configuration in, catalogue out). These tests pin response
+shape, configured skill directories, no path or file-body leaks, and generic
+errors instead of stack traces.
 """
 
 from __future__ import annotations

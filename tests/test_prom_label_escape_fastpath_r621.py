@@ -1,4 +1,4 @@
-"""R621 - Prometheus label escaping skips replace passes for plain values."""
+"""Prometheus label escaping skips replace passes for plain values."""
 
 from __future__ import annotations
 

@@ -1,8 +1,6 @@
-"""Runtime checks for feedback draft autosave lifecycle behavior.
+"""Runtime checks for feedback draft autosave in ``feedback_drafts.js``.
 
-The R139 source invariants lock the shape of ``feedback_drafts.js``. These
-tests execute the module in a small Node VM browser harness so regressions in
-timer idempotency and page-exit flushing are caught as behavior, not just text.
+Node VM harness asserts timer idempotency and page-exit flush behavior, not static shape alone.
 """
 
 from __future__ import annotations

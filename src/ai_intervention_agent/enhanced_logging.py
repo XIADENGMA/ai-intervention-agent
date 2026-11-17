@@ -40,7 +40,7 @@ _SENSITIVE_LOG_MARKERS: tuple[str, ...] = (
 
 
 class LogSanitizer:
-    """日志脱敏 - 检测并替换密码、API key 等敏感信息为 ``***REDACTED***``。"""
+    """日志脱敏：检测并替换密码、API key 等敏感信息为 ``***REDACTED***``。"""
 
     def __init__(self) -> None:
         self.sensitive_patterns = [
@@ -145,12 +145,39 @@ class LogDeduplicator:
                 del self.cache[key]
 
 
+def sanitize_log_text(text: str) -> str:
+    """一条日志的正文该写成什么样：NUL、换行、回车写成转义序列，再脱敏。
+
+    换行和回车转义之后，一条消息伪造不出第二行日志；脱敏把密钥、密码和 URL 里的凭据换成
+    ``***REDACTED***``。Loguru 的 patcher（``_sanitize_and_escape``）和标准库路径上的
+    ``SanitizingFilter`` 都调用它，两条路径写出来的是同一个东西。
+
+    先脱敏，后转义：转义之后换行成了两个字符 ``\\n``，紧跟其后的 ``sk-…``、``ghp_…`` 前面是
+    字母 ``n``，密钥规则开头的 ``\\b`` 不再成立，一行开头的密钥会原样写出去。
+    """
+    text = _global_sanitizer.sanitize(text)
+    return text.replace("\x00", "\\x00").replace("\n", "\\n").replace("\r", "\\r")
+
+
 def _sanitize_and_escape(record: dict[str, Any]) -> None:
     """Loguru patcher: 防注入转义 + 敏感信息脱敏"""
-    msg = record["message"]
-    msg = msg.replace("\x00", "\\x00").replace("\n", "\\n").replace("\r", "\\r")
-    msg = _global_sanitizer.sanitize(msg)
-    record["message"] = msg
+    record["message"] = sanitize_log_text(record["message"])
+
+
+def _record_message(record: logging.LogRecord) -> str:
+    """``record`` 写出去的那句话；参数代入不了时是模板加上错误的类型，不带原始参数。
+
+    标准库 handler 遇到填不进去的参数只会打一份错误报告，不会让 logging 调用抛出；
+    这里也一样，并且不输出原始参数，保证脱敏。
+    """
+    try:
+        return record.getMessage()
+    except Exception as exc:
+        try:
+            template = str(record.msg)
+        except Exception:
+            template = "<无法转成文本的日志消息>"
+        return f"{template}（日志参数无法代入：{type(exc).__name__}）"
 
 
 _loguru_logger.remove()
@@ -159,11 +186,8 @@ _stderr_stream = sys.__stderr__ if getattr(sys, "__stderr__", None) else sys.std
 
 _loguru_logger = _loguru_logger.patch(_sanitize_and_escape)  # ty: ignore[invalid-argument-type]
 
-# ``diagnose=False``（R826）：loguru 默认会在 traceback 的每一帧下面印出该行代码里
-# 变量的值。``LogSanitizer`` 只处理 ``record["message"]``，这些值不经过它，Bark 通知的
-# 正文、用户的答案、密钥都可能随一条网络错误落进 stderr 和 ``web_ui.log``。
-# 这是 sink 自己的选项，所以以后再加 sink 也要写，``tests/test_log_traceback_hides_variable_values_r826.py``
-# 会扫。
+# ``diagnose=False``：loguru 默认会在 traceback 各帧下打印局部变量；``LogSanitizer`` 不处理这些值。
+# 每个 ``add(...)`` sink 都应显式设 ``diagnose=False``（见 ``tests/test_log_traceback_hides_variable_values_r826.py``）。
 _sink_id = _loguru_logger.add(  # ty: ignore[no-matching-overload]
     _stderr_stream,
     format="{time:YYYY-MM-DD HH:mm:ss,SSS} - {extra[logger_name]} - {level} - {message}",
@@ -188,20 +212,26 @@ class InterceptHandler(logging.Handler):
         except ValueError:
             level = record.levelno
 
-        try:
-            message = record.getMessage()
-        except Exception as exc:
-            # 标准库 handler 遇到填不进去的参数只会打一份错误报告，不会让 logging
-            # 调用抛出；这里也一样，并且不输出原始参数，保证脱敏。
-            try:
-                template = str(record.msg)
-            except Exception:
-                template = "<无法转成文本的日志消息>"
-            message = f"{template}（日志参数无法代入：{type(exc).__name__}）"
+        message = _record_message(record)
 
         _loguru_logger.bind(logger_name=record.name).opt(exception=record.exc_info).log(
             level, message
         )
+
+
+class SanitizingFilter(logging.Filter):
+    """handler 上的过滤器：把记录的消息换成 ``sanitize_log_text`` 清理过的样子。
+
+    不经过 ``InterceptHandler`` 的标准库 handler（``server.py`` 在 MCP 进程里装的 stderr
+    handler）看不到 loguru 的 patcher；没有这个过滤器，标准库 logger 的消息里的换行会伪造出
+    第二行日志，密钥会原样写出去。只改消息：``exc_info`` 的 traceback 照旧由 formatter 写出。
+    参数先代入再清理，``record.args`` 随后置空，消息里的 ``%`` 不会再被当成格式符。
+    """
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        record.msg = sanitize_log_text(_record_message(record))
+        record.args = None
+        return True
 
 
 def _is_root_intercept_handler(handler: logging.Handler) -> bool:
@@ -220,7 +250,7 @@ def _is_root_intercept_handler(handler: logging.Handler) -> bool:
 
 
 def _install_root_intercept_once() -> None:
-    """R72-A：在 root logger 上 idempotently 安装一份 ``InterceptHandler``。"""
+    """在 root logger 上安装 ``InterceptHandler``（幂等，模块加载时调用一次）。"""
     root = logging.getLogger()
     for handler in root.handlers:
         if _is_root_intercept_handler(handler):
@@ -343,7 +373,7 @@ class EnhancedLogger:
         self.log(logging.WARNING, message, *args, **kwargs)
 
     def warning_once(self, cause: str, message: str, *args: Any, **kwargs: Any) -> None:
-        """同一个 ``cause`` 第一次记 WARNING，之后记 DEBUG（R1054）。
+        """同一 ``cause`` 首次记 WARNING，之后记 DEBUG。
 
         给"环境本身的问题"用：包目录只读、日志目录建不出来这类，运行中的服务改不了它，
         而同一个 Web UI 每次重启都会再撞上一次。每次都写 WARNING 只会让 MCP 客户端把
@@ -488,7 +518,7 @@ def apply_runtime_log_level(level: str) -> dict[str, str]:
 
     old_name = logging.getLevelName(old_level_int)
     enhanced_logger.info(
-        f"运行时日志级别已切换: {old_name} -> {level_upper}（R188 / T3 runtime override）"
+        f"运行时日志级别已切换: {old_name} -> {level_upper}（runtime override）"
     )
     return {
         "old_level": old_name,
@@ -497,12 +527,11 @@ def apply_runtime_log_level(level: str) -> dict[str, str]:
     }
 
 
-# 设计目标：让 ``aiia://server/info`` 资源能附带「最近 N 条 WARN/ERROR」摘要，
-
-
+# 最近 WARNING / ERROR 日志的环形缓冲。``aiia://server/info`` 资源和 ``/api/system/recent-logs``
+# 用它给出「最近 N 条」摘要，排查时不用去翻日志文件。写入前先脱敏；不改变原有的日志输出路径。
 _LOG_RING_MAXLEN: int = 200
 """ring buffer 容量。200 条 × 平均 200 字节 ≈ 40 KB，对常驻 daemon 可忽略。
-日志频率高的项目可调大；R51-C 起步先用 200，留余量。"""
+日志频率高的部署可调大容量；默认 200 条。"""
 
 _LOG_RING_MESSAGE_MAXLEN: int = 500
 """单条 ring entry 的 message 字段最大长度。超出截断为 ``message[:500] + '…'``。"""

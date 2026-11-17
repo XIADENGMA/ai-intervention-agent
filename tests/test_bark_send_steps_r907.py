@@ -1,19 +1,8 @@
-"""R907: what ``BarkNotificationProvider.send`` sends, and says, step by step.
+"""Step tests for ``BarkNotificationProvider.send``.
 
-``send`` was one method of 203 lines (McCabe 42) that did everything: validate the settings, pick the
-click action (a link from the event, a link rendered from the template, a text to copy, an address),
-copy the allowed fields of the event, work out the timeout, post, and judge the answer. R42 added three
-loopback guards to it, R706 let any ``scheme://`` through and R823 trimmed the address, each time inside
-the same nest. It is now one small method per step (``send`` itself is 31 lines, McCabe 6; the largest
-step is 47 lines, McCabe 7). This file is the contract that split had to keep: the same body for the same
-inputs, the same log call (level and text) for the same reason.
-
-The expectations were measured on the old method and then checked against the new one: every test here
-passes on both. A differential run of the old and the new module over 54 000 random combinations of
-settings, event and answer (five seeds) found no difference in the return value, the posted requests, the
-log calls or the event afterwards, and those combinations reach every statement and branch of the old
-method. Several rows below are behaviour that no earlier test looked at: a key of blanks, an empty
-template, an unreadable timeout, the copy action without metadata, an event whose metadata is ``None``.
+Each step is a small function. These tests lock the HTTP body, log line, and return
+value for the same inputs. Several cases cover blanks, empty templates, bad timeouts,
+copy actions without metadata, and events with ``metadata=None``.
 """
 
 from __future__ import annotations

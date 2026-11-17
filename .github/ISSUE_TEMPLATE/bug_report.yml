@@ -7,11 +7,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the report! Please fill in what you can — an end-to-end
-        reproduction is the single most important field.
+        Thanks for the report. Reproduction steps matter most.
 
-        多谢反馈！请尽量填完；可复现步骤是最关键的一栏。
-        安全漏洞请改走 [Security advisory](../security/advisories/new)，不要在 issue 里披露。
+        多谢反馈，复现步骤最关键。
+        安全漏洞请走 [Security advisory](../security/advisories/new)，不要开公开 issue。
 
   - type: checkboxes
     id: preflight
@@ -43,7 +42,7 @@ body:
     id: version
     attributes:
       label: Version · 版本号
-      description: "`ai-intervention-agent --version`（用 uvx 运行的：`uvx ai-intervention-agent --version`），或 VSCode 扩展设置页看到的版本号。"
+      description: "`ai-intervention-agent --version`（用 uvx 时：`uvx ai-intervention-agent --version`），或 VSCode 扩展设置页显示的版本。"
       placeholder: e.g. 1.9.1
     validations:
       required: true
@@ -66,7 +65,7 @@ body:
     id: env
     attributes:
       label: Environment · 运行环境
-      description: 写明 OS 版本、Python 版本、VSCode 版本（若相关）等。
+      description: OS、Python、VSCode、Node（若相关）等。
       placeholder: |
         - OS: macOS 15.3 / Windows 11 / Ubuntu 24.04
         - Python: 3.12.2
@@ -79,7 +78,7 @@ body:
     id: repro
     attributes:
       label: Steps to reproduce · 复现步骤
-      description: 越精确越好；最好能贴最小化的 PoC。
+      description: 越精确越好；可附最小 PoC。
       placeholder: |
         1. 启动 `ai-intervention-agent` …
         2. 在 Web UI 中点击 …
@@ -98,7 +97,7 @@ body:
     id: actual
     attributes:
       label: Actual behavior · 实际行为
-      description: 请附错误日志 / 终端输出 / 浏览器 console / VSCode developer console 等。用代码块包裹。
+      description: 附错误日志、终端输出、浏览器 console 或 VSCode developer console（用代码块）。
     validations:
       required: true
 
@@ -106,6 +105,6 @@ body:
     id: additional
     attributes:
       label: Screenshots / additional context · 截图或其他上下文
-      description: 可选。Web UI / VSCode webview 的前后对比图尤其有帮助。
+      description: 可选。Web UI / VSCode webview 前后对比图尤其有用。
     validations:
       required: false

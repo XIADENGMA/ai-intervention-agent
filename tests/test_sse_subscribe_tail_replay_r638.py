@@ -1,4 +1,4 @@
-"""R638 · SSE subscribe tail replay scans only the needed history suffix."""
+"""SSE subscribe tail replay scans only the needed history suffix."""
 
 from __future__ import annotations
 

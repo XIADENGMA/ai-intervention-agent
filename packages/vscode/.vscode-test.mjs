@@ -6,7 +6,7 @@ import { defineConfig } from "@vscode/test-cli";
 // 使用短路径 user-data-dir，保持本地/CI 输出干净。
 const USER_DATA_DIR = "/tmp/aiia-vscode-user-data";
 
-// R927: the extension activated in the test window must not reach a Web UI running on this
+// the extension activated in the test window must not reach a Web UI running on this
 // machine (the default serverUrl is http://localhost:8080): it would poll it and, now that a panel
 // never opened does not keep the host quiet, notify the user about its tasks. Port 9 refuses at once.
 // Tests that need a server point serverUrl at their own and restore this value afterwards.

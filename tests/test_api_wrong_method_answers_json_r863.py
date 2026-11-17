@@ -1,23 +1,15 @@
-"""R863: a wrong method on an API route is answered in JSON, as every other error of the API is.
+"""Wrong HTTP methods on ``/api/`` routes return JSON ``405``, like other API errors.
 
-Flask answers a request whose method the route does not serve with Werkzeug's own ``405`` page,
-an HTML document.  The Web UI answers every other error of its API in JSON: ``handle_404`` does
-for the paths under ``/api/`` and ``/metrics`` (``{"success": false, "error": "not_found"}``), and
-so do the ``400``, ``403``, ``413``, ``429`` and ``500`` answers of the routes.  A client that
-reads the body of an error answer as JSON got what it asked for from all of them but this one: a
-``GET /api/submit`` (the route is ``POST``), or a client of another version that calls a route
-with the wrong method, failed on ``Unexpected token '<'`` instead of on the reason.
+Werkzeug's default ``405`` is HTML. Clients that parse error bodies as JSON failed on
+``Unexpected token '<'`` for routes such as ``GET /api/submit`` (``POST`` only).
 
-What the tests pin:
+Checks:
 
-* every route under ``/api/`` answers each method it does not serve with ``405``, the JSON body
-  ``{"success": false, "error": "method_not_allowed"}`` and the ``Allow`` header HTTP requires
-  (the methods Werkzeug says are valid, sorted), and the sweep is held to reach every such route;
-* a path that is not an API path (``POST /``) still gets Werkzeug's page, unless the client asks
-  for JSON, which is the rule ``handle_404`` has always applied and now shares with the new
-  handler;
-* ``404`` answers are what they were (JSON for ``/api/...`` and ``/metrics``, a page otherwise),
-  and ``OPTIONS`` and ``HEAD`` are not left out.
+* every ``/api/`` route returns ``405`` with
+  ``{"success": false, "error": "method_not_allowed"}``, a sorted ``Allow`` header, and a sweep
+  hits each unsupported method;
+* ``POST /`` stays Werkzeug's page unless the client asks for JSON (same as ``handle_404``);
+* ``404`` behaviour for API vs non-API paths is unchanged; ``OPTIONS`` and ``HEAD`` are covered.
 """
 
 from __future__ import annotations

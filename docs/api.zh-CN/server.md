@@ -2,7 +2,7 @@
 
 > 英文 signature-only 版本（仅函数 / 类签名速查）：[`docs/api/server.md`](../api/server.md)
 
-MCP 服务器核心 - interactive_feedback 工具、多任务队列、通知集成。
+MCP 服务器核心：interactive_feedback 工具、多任务队列、通知集成。
 
 ## 函数
 
@@ -12,13 +12,11 @@ MCP 服务器核心 - interactive_feedback 工具、多任务队列、通知集�
 
 ### `reset_sse_stats_cache_for_testing() -> None`
 
-R352 (cycle-39 #C2) · **Test-only**: 清空 ``_sse_stats_cache`` +
-重置 timestamp, 让下次 ``_fetch_sse_stats_cached`` 重新拉取。
+仅供测试：清空 ``_sse_stats_cache`` 并重置时间戳，下次 ``_fetch_sse_stats_cached`` 会重新拉取。
 
 ### `reset_recent_logs_cache_for_testing() -> None`
 
-R352 (cycle-39 #C2) · **Test-only**: 清空 ``_recent_logs_cache`` +
-重置 timestamp, 让下次 ``_fetch_recent_logs_cached`` 重新拉取。
+仅供测试：清空 ``_recent_logs_cache`` 并重置时间戳，下次 ``_fetch_recent_logs_cached`` 会重新拉取。
 
 ### `_build_server_icons() -> list[Icon]`
 
@@ -30,11 +28,11 @@ R352 (cycle-39 #C2) · **Test-only**: 清空 ``_recent_logs_cache`` +
 
 ### `_fetch_sse_stats_cached(host: str, port: int) -> dict[str, object]`
 
-1.0s TTL 包装 GET /api/system/sse-stats（R54-A）。
+给 GET /api/system/sse-stats 加 1.0 秒 TTL 缓存。
 
 ### `_fetch_recent_logs_cached(host: str, port: int, limit: int = 20) -> dict[str, object]`
 
-1.0s TTL 包装 GET /api/system/recent-logs（R55）。
+给 GET /api/system/recent-logs 加 1.0 秒 TTL 缓存。
 
 ### `_web_ui_up(host: str, port: int) -> bool`
 
@@ -70,14 +68,14 @@ Return diagnostic self-information for this MCP server.
 
 ### `_is_using_default_config(config_file_path: object) -> bool`
 
-CR#16 F-3：判断 ``config_file_path`` 是否指向项目 bundled 默认配置。
+判断 ``config_file_path`` 是否指向项目自带的默认配置。
 
 ### `_json_for_stdout(payload: object) -> str`
 
-把 ``payload`` 序列化成 JSON 文本，保证 ``print`` 写得进当前的 stdout（R786）。
+把 ``payload`` 序列化成 JSON 文本，保证 ``print`` 写得进当前的 stdout。
 
-默认保持中文原样（UTF-8 终端里可读）。stdout 的编码写不下时——Windows 上管道 / 重定向后
-是 ANSI 代码页（cp1252 ……），``LANG=C`` 的环境是 ASCII——改用 ``\uXXXX`` 转义：转义后仍是
+默认保持中文原样（UTF-8 终端里可读）。stdout 的编码写不下时（Windows 上管道 / 重定向后
+是 ANSI 代码页（cp1252 ……），``LANG=C`` 的环境是 ASCII），改用 ``\uXXXX`` 转义：转义后仍是
 合法 JSON，``--print-config | jq`` 照样能读，而不是 ``UnicodeEncodeError`` 加零字节输出。
 
 ### `_print_effective_config() -> int`

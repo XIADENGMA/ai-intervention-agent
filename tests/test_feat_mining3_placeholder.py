@@ -1,19 +1,9 @@
-"""mining-cycle-3 §2.1 borrow #3 (gemini-cli ``ask_user.placeholder``)
-回归测试。
+"""Per-task ``feedback_placeholder``（对标 gemini-cli ``ask_user.placeholder``）。
 
-设计回顾：per-task ``feedback_placeholder`` 让 agent 在调
-``interactive_feedback`` 工具时为单次任务提示用户具体应该填什么内
-容，覆盖默认 i18n 占位符 ``page.feedbackPlaceholder``。
+Agent 调 ``interactive_feedback`` 时可提示用户填什么，覆盖默认
+``page.feedbackPlaceholder``。
 
-测试范围：
-1. ``Task`` model 持有字段（默认 None）
-2. ``TaskQueue.add_task`` 接收新参数 + 200-char clamp
-3. ``server_feedback.interactive_feedback`` MCP schema 增字段
-4. ``POST /api/tasks`` 路由接收 + 传递
-5. ``GET /api/tasks`` + ``GET /api/tasks/<id>`` 返回字段
-6. 前端 ``updateFeedbackPlaceholder`` helper + ``switchTask`` /
-   ``loadTaskDetails`` 调用点
-7. 持久化 round-trip（snapshot + restore）
+覆盖：Task 字段与 clamp、MCP schema、POST/GET API、前端 helper、持久化往返。
 """
 
 from __future__ import annotations
@@ -124,8 +114,8 @@ class TestMcpToolSchema(unittest.TestCase):
     def test_description_states_the_clamp_and_the_source_credits_the_origin(
         self,
     ) -> None:
-        """给模型看的 description 要写明 200-char clamp，方便 LLM 用对；来源（mining-cycle-3 /
-        gemini-cli）记在源码注释里，不写进每次请求都发给模型的文字（R873）。"""
+        """给模型看的 description 要写明 200 字符上限，方便 LLM 用对；来源（gemini-cli）
+        记在源码注释里，不写进每次请求都发给模型的文字。"""
         import inspect
 
         from ai_intervention_agent import server_feedback
@@ -136,9 +126,7 @@ class TestMcpToolSchema(unittest.TestCase):
         description = parameter.default.description
 
         self.assertIn("200 characters", description)
-        self.assertNotIn("mining-cycle", description)
         self.assertNotIn("gemini-cli", description)
-        self.assertIn("mining-cycle-3", self.src)
         self.assertIn("gemini-cli", self.src)
 
     def test_post_task_includes_placeholder_in_json_body(self) -> None:
@@ -163,7 +151,7 @@ class TestRouteAcceptsAndReturnsPlaceholder(unittest.TestCase):
         )
 
     def test_list_get_returns_placeholder(self) -> None:
-        # GET /api/tasks (列表) 必须在 task dict 包含此字段
+        # GET /api/tasks（列表）必须在 task dict 包含此字段
         self.assertRegex(
             self.src,
             r'"feedback_placeholder":\s*task\.feedback_placeholder',
@@ -202,8 +190,7 @@ class TestFrontendHelper(unittest.TestCase):
 
     def test_switch_task_calls_helper_from_cache(self) -> None:
         """switchTask cached 路径必须立即调 updateFeedbackPlaceholder。"""
-        # R929：任务列表不带选项，switchTask 里读 cachedTask.predefined_options 的那段从没生效过，
-        # 已删除；锚点改为 switchTask 的函数体本身。
+        # 任务列表不带选项；锚点用 switchTask 函数体。
         m = re.search(r"async function switchTask\([\s\S]*?\n\}", self.src)
         self.assertIsNotNone(m)
         assert m is not None

@@ -1,25 +1,6 @@
-"""R1026 — the close button and the caption of the picture viewer can be seen in both themes.
+"""Picture viewer close button and caption meet contrast in light and dark themes (desktop and phone layouts).
 
-Clicking a thumbnail opens the viewer (``.image-modal``: a dark overlay, the picture, a round close
-button ``.image-modal-close`` and a caption ``.image-modal-info``).  The overlay is dark in both
-themes, and the button was written for it: a white "×" on a white 20 % disc.  Resolved through the
-cascade (the colours of the real page, read in Chromium on a throw-away server, are the same):
-
-* in the light theme the button, being a ``button``, gets the catch-all
-  ``[data-theme="light"] … button { color: var(--text-primary) }`` and its glyph is dark (``#141413``)
-  on the dark overlay, 1.98:1 (AA asks 4.5:1; the dark theme's white glyph is 12.0:1);
-* at 768 px and below the button is moved *onto the picture* (``top: 10px; right: 10px`` of the box
-  that hugs the picture), where a translucent white disc and a white glyph are whatever the picture
-  makes them: over a white picture the dark theme's "×" is 1.00:1, which is nothing at all (2.83:1
-  over a grey one), and over a black one the light theme's dark "×" is 1.46:1;
-* on a phone the caption is on the picture as well (white text on a 50 % black layer): 3.98:1 over a
-  white picture.
-
-The tests resolve the real stylesheet through the cascade of R992, for the elements as the page
-builds them, in the layout of a desktop (the rules of the media blocks are not in it) and in the one
-of a phone (the rules of every ``@media (max-width: 768px)`` block are added).  What lies under the
-button is the overlay on a desktop, and on a phone a picture nobody knows the colour of, so there it
-is checked over a white, a mid-grey and a black one.
+Resolves real CSS through the cascade; phones check glyph on white, grey, and black pictures.
 """
 
 from __future__ import annotations

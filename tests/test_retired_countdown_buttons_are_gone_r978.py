@@ -1,19 +1,7 @@
-"""R978 回归护栏：+60s 和冻结按钮的代码已经删掉，服务端接口和输入即延长还在。
+"""+60s and freeze countdown buttons are removed; extend/freeze APIs remain.
 
-背景：R699 / R700 按用户决策让网页和 VS Code 面板上的 +60s、冻结按钮从界面上消失，做法只是
-CSS ``display: none``：标记、脚本、样式和文案都还在，每次刷新任务列表仍在计算按钮的状态。
-用户选定（决定 2）把它们删掉；``POST /api/tasks/<id>/extend`` 和 ``/freeze`` 留给输入即延长
-（``reason: "typing"``，两端发出的请求由 R883 锁定）和 API 调用方。
-
-锁定：
-- 网页：模板里没有这两个按钮，``main.css`` 没有它们的规则，``multi_task.js`` 不再定义或调用它们的
-  函数、不再引用它们的 id 和文案，刷新状态（``_buildTaskRefreshState``，在 Node 里运行）只剩 4 个
-  字段，三种语言文件没有 ``page.extendCountdown`` / ``page.freezeCountdown``；
-- 面板：模板（``webview.ts``）没有 ``#countdownControls``，``webview-ui.js`` 不再定义或调用那些函数，
-  ``webview.css`` 没有它们的规则，三种语言文件和 ``i18n-keys.d.ts`` 没有 ``ui.countdown.extend*`` /
-  ``freeze*``；
-- 还在的：两个路由；网页上一次获准的输入延长仍把新的截止时间、倒计时和任务的超时写回（在 Node 里
-  运行真实的 ``multi_task.js``；对照，旧代码同样通过）。
+Web and VS Code must not ship button markup, styles, handlers, or i18n keys for those controls.
+``POST .../extend`` and ``.../freeze`` stay for typing-driven extend and API callers.
 """
 
 from __future__ import annotations

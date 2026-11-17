@@ -1,4 +1,4 @@
-"""R527 regression tests for one-pass task refresh state."""
+"""One-pass task list refresh must not leave stale UI state."""
 
 from __future__ import annotations
 

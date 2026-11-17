@@ -1,4 +1,4 @@
-"""R578 regression coverage for app.js submit success checkbox cleanup loop."""
+"""Regression: app.js clears submit-success checkboxes after a successful submit."""
 
 from __future__ import annotations
 
@@ -89,7 +89,7 @@ def test_app_submit_success_cleanup_unchecks_without_nodelist_foreach() -> None:
         currentCheckboxes = [optionA, optionB, optionC];
         elements['feedback-text'] = textarea;
         elements['submit-btn'] = submitButton;
-        // the clean-up reads the boxes of the options container (R941)
+        // the clean-up reads the boxes of the options container
         const optionsContainer = makeOptionsContainer(currentCheckboxes);
         const checkedOnly = optionsContainer.querySelectorAll.bind(optionsContainer);
         optionsContainer.querySelectorAll = function querySelectorAll(selector) {

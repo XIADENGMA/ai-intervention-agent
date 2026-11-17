@@ -124,30 +124,32 @@ if (typeof window.autoSubmitAttempted === "undefined") {
 if (typeof window.lastFeedbackTypingAtMs === "undefined") {
   window.lastFeedbackTypingAtMs = 0;
 }
+// The task that was on screen at the last keystroke (null: none was).  The stamp above
+// says when somebody typed; this says in which task, because one box serves all tasks and a
+// keystroke in one of them is no sign of life in the next one.
+if (typeof window.lastFeedbackTypingTaskId === "undefined") {
+  window.lastFeedbackTypingTaskId = null;
+}
 if (typeof window.__aiiaTypingAutoExtendInFlight === "undefined") {
   window.__aiiaTypingAutoExtendInFlight = false;
 }
 if (typeof window.__aiiaTypingAutoExtendNextAtMs === "undefined") {
   window.__aiiaTypingAutoExtendNextAtMs = 0;
 }
-// R883: tasks whose typing extensions the server has refused for good (422
-// extends_limit_reached).  For these the page stops asking AND stops holding at zero:
-// holding would only wait for the backend to close the task, so the typed text is
-// submitted instead.
+// Tasks the server blocked from more typing extensions (422 extends_limit_reached).
+// Stop auto-extend and stop holding at zero; submit what was typed instead.
 if (typeof window.__aiiaTypingAutoExtendBlocked === "undefined") {
   window.__aiiaTypingAutoExtendBlocked = {};
 }
 var TYPING_HOLD_IDLE_MS = 10 * 1000;
 var TYPING_HOLD_TRIGGER_S = 15;
-// R883: at least this long between two typing extensions, whether the last one worked or
-// not.  A failing request (429, 5xx, offline) would otherwise be retried on every
-// one-second tick; 6 s keeps the page under the 10-per-minute limit of the extend route.
+// The shortest time between two typing extensions, whether the last one worked or not. Without it
+// a failing request (429, 5xx, offline) would be retried on every tick; 6 s keeps the page under
+// the limit of the extend route (10 a minute).
 var TYPING_EXTEND_MIN_GAP_MS = 6 * 1000;
 
-// The page has ONE clipboard write path: DOMSecurity.writeTextToClipboard (Clipboard
-// API, then a selection copy that cleans up after itself).  It must be called before
-// any await here - Safari honours the selection copy only while the click is on the
-// stack.
+// Single clipboard path: DOMSecurity.writeTextToClipboard (Clipboard API, then selection copy).
+// Call it before any await; Safari only honors selection copy during the user-gesture stack.
 async function _writeToClipboard(text) {
   const s = String(text || "");
   if (!s) return false;
@@ -271,17 +273,17 @@ function configureMarkedSecurityOnce() {
             return "";
           },
         },
-        // the text after the tag that opens a <code> or <pre> run is escaped again, as in app.js (R1058)
+        // Escape text after the opening <code> or <pre> tag again, same as app.js.
         walkTokens(token) {
           if (token.type === "text" && token.escaped) token.escaped = false;
         },
       });
     }
     if (typeof marked.setOptions === "function") {
-      // the same options as app.js: whichever of the two scripts runs first configures marked (R1056)
+      // Same marked options as app.js; whichever script loads first configures it.
       marked.setOptions({ mangle: false, headerIds: false, breaks: true });
     }
-    // raw HTML in the message is shown as text instead of dropped, as in app.js (R1058)
+    // Show raw HTML as text instead of dropping it, same as app.js.
     try {
       const rawHtmlAsText =
         window.DOMSecurity && typeof window.DOMSecurity.rawHtmlAsText === "function"
@@ -291,7 +293,7 @@ function configureMarkedSecurityOnce() {
     } catch (e) {
 
     }
-    // bold and italic next to Chinese, Japanese and Korean text, as in app.js (R1057)
+    // Bold and italic beside CJK text, same as app.js.
     try {
       const cjkFriendly =
         window.DOMSecurity && typeof window.DOMSecurity.cjkFriendlyEmphasis === "function"
@@ -324,8 +326,7 @@ var newTaskHintTimer = window.newTaskHintTimer;
 var hasLoadedTaskSnapshot = window.hasLoadedTaskSnapshot;
 var feedbackPrompts = window.feedbackPrompts;
 var autoSubmitAttempted = window.autoSubmitAttempted;
-// R1030: set by the line below when a Bark test notification opened the page; announceBarkTestOpened
-// says so once the page can (declared first: the call below runs while this file is evaluated).
+// Set when URL aiia_test=1 opened the page; announceBarkTestOpened shows a toast once _showToast exists.
 var barkTestOpenedPending = false;
 var pendingDeepLinkedTaskId = getDeepLinkedTaskIdFromUrl();
 var realtimeTextareaAutosaveBinding = null;
@@ -639,7 +640,7 @@ function clearTaskLocalState(taskId) {
   }
 }
 
-// R981: text typed for a question that closed before it was sent (it timed out, was answered in
+// text typed for a question that closed before it was sent (it timed out, was answered in
 // another window, the server restarted) is offered back above the answer box until it is restored
 // or dismissed. This page empties the box when it sends an answer, so text still in it when the
 // task on screen closes never went out from here.
@@ -733,7 +734,7 @@ function getDeepLinkedTaskIdFromUrl() {
 
     const aiiaTest = (params.get("aiia_test") || "").trim().toLowerCase();
     if (aiiaTest === "1" || aiiaTest === "true" || aiiaTest === "yes") {
-      // R1030: only remember it. This runs while the file is evaluated, before app.js (which
+      // only remember it. This runs while the file is evaluated, before app.js (which
       // defines _showToast) and before the language files, so a toast asked for here never came.
       barkTestOpenedPending = true;
       return "";
@@ -749,10 +750,11 @@ function getDeepLinkedTaskIdFromUrl() {
   }
 }
 
-// R1030: the toast that the Bark test notification promises (R63a): whoever tapped it sees that the
+// Toast after a Bark test notification opened the page (aiia_test=1): whoever tapped it sees that the
 // whole way works. Called when the page starts (initMultiTaskSupport), when app.js and the language
-// files are there. Once: the flag is cleared only after the toast was handed over, so a start that
-// finds no _showToast yet leaves it for the next one; a toast that fails must not fail the start.
+// files are there. Once: the flag is cleared just before the toast is handed over, so a toast
+// that fails does not come twice, and a start that finds no _showToast yet leaves the flag for the
+// next one. A toast that fails must not fail the start.
 // It stays 4 s instead of the default 1.8 s: it is the only sign of the whole test, and it comes up
 // while the page is still drawing itself.
 var BARK_TEST_TOAST_MS = 4000;
@@ -762,7 +764,7 @@ function announceBarkTestOpened() {
   if (typeof _showToast !== "function") return false;
   var message = _t("status.barkTestOpened");
   if (!message || message === "status.barkTestOpened") {
-    message = "Bark test notification opened — UI is working.";
+    message = "Bark test notification opened. The UI is working.";
   }
   barkTestOpenedPending = false;
   try {
@@ -852,10 +854,10 @@ var _sseDebounceTimer = null;
 // back to 1 s only after a stream that lived this long (the VS Code host uses the same 10 s).
 var SSE_STABLE_CONNECTION_MS = 10000;
 
-// R926: the longest wait between two reconnect attempts while the server cannot be reached. A
+// Max delay between reconnect attempts while the server is unreachable. A
 // server that is down refuses at once, so an attempt every 5 s costs next to nothing, and the
 // first question after the server is started again reaches the page within seconds instead of up
-// to 30 s later. A server that accepts the stream and drops it (R821) costs a stream and a list
+// to 30 s later. A server that accepts the stream and drops it at once costs a stream and a list
 // read per attempt, so after an opened stream the back-off keeps its old 30 s cap.
 var SSE_RECONNECT_MAX_MS = 5000;
 var SSE_RECONNECT_MAX_AFTER_DROP_MS = 30000;
@@ -877,7 +879,8 @@ var SSE_STATUS_CONNECTED = "connected";
 var SSE_STATUS_RECONNECTING = "reconnecting";
 var SSE_STATUS_DISCONNECTED = "disconnected";
 
-// "Disconnected" once the back-off has reached its cap.
+// "Disconnected" once the reconnect delay is this long: the cap while the server is down. After a
+// dropped stream the delay goes on to 30 s, and the status stays "Disconnected".
 var SSE_STATUS_DISCONNECTED_DELAY_MS = SSE_RECONNECT_MAX_MS;
 
 function _resolveSseStatusLabel(state) {
@@ -904,7 +907,7 @@ function _resolveSseStatusLabel(state) {
   return typeof v === "string" && v.length > 0 && v !== key ? v : fallback;
 }
 
-// R1023: the words on the pill itself.  "Reconnecting…" is short enough to be both the words and the
+// the words on the pill itself.  "Reconnecting…" is short enough to be both the words and the
 // description above (the tooltip and the screen reader); the other states have a short form of
 // their own.  The words used to stay "Live" in every state, so the pill, which is shown only while
 // the stream is down, said "Live" in red.  The key goes onto the element too, so a change of
@@ -1026,7 +1029,7 @@ function _connectDirectSSE(sharedLeaderMode) {
       _postSseSharedMessage({ kind: "open", leaderId: _sseSharedClientId });
     }
 
-    // R837: the stream only carries what happens from now on, and the replay behind
+    // the stream only carries what happens from now on, and the replay behind
     // last_event_id cannot be relied on (a restarted server numbers its events from 1 again),
     // so what happened before the subscription is read once, from the list itself.
     _scheduleSharedSseFetch("sse-open", 0);
@@ -1160,7 +1163,7 @@ function _connectDirectSSE(sharedLeaderMode) {
       scheduleNextTasksPoll(0);
     }
     if (_sseReconnectTimer) clearTimeout(_sseReconnectTimer);
-    // R926: a hidden page reconnects too. Polling stops while the page is hidden, so the stream is
+    // Hidden tabs reconnect too. Polling stops when hidden, so the stream is
     // the only way it hears of a new task; a timer set from this event handler is not throttled by
     // Chrome beyond its 1 s alignment, even in a long-hidden tab.
     _sseReconnectTimer = setTimeout(function () {
@@ -1427,9 +1430,9 @@ function _handleSseLeaderMessage(message) {
   _sseSharedLeaderId = leaderId;
   _sseSharedLeaderSeenAtMs = _sseNowMs();
   _markSharedSseConnected();
-  // R926: a hidden page does not poll, so one that joins a tab group before it has read any list
+  // a hidden page does not poll, so one that joins a tab group before it has read any list
   // reads it once now; the leader's stream only carries what happens from here on. A page in
-  // front polls, and heartbeats never fetch (R837).
+  // front polls, and heartbeats never fetch the list.
   if (
     joining &&
     !hasLoadedTaskSnapshot &&
@@ -1454,7 +1457,7 @@ function _onSseSharedMessage(event) {
     if (_sseSharedIsLeader) _broadcastSseLeader();
   } else if (kind === "leader" || kind === "open") {
     _handleSseLeaderMessage(message);
-    // R837: the leader's stream has just opened, which is the moment the list is read again.
+    // the leader's stream has just opened, which is the moment the list is read again.
     // Its heartbeat ("leader") comes every few seconds and must not.
     if (kind === "open" && !_sseSharedIsLeader) {
       _scheduleSharedSseFetch("sse-open", 0);
@@ -1741,7 +1744,7 @@ function scheduleNextTasksPoll(delayMs) {
     async () => {
       const ok = await fetchAndApplyTasks("poll");
       if (ok) {
-        // R890: while SSE is connected the poll stays a 30 s safety net (what changes is pushed
+        // while SSE is connected the poll stays a 30 s safety net (what changes is pushed
         // as task_changed). This used to go back to 2 s on every success, so the 30 s that
         // onopen sets lasted only until the first poll and a connected page polled every 2 s.
         tasksPollBackoffMs = _sseConnected
@@ -1759,7 +1762,7 @@ function scheduleNextTasksPoll(delayMs) {
 function startTasksPolling() {
   const hidden = typeof document !== "undefined" && document.hidden;
   if (hidden) {
-    // R926: a page that starts in the background still listens; the offline page reloads it the
+    // a page that starts in the background still listens; the offline page reloads it the
     // moment the server answers, often in a background tab, and the stream is how a hidden page
     // hears of a new task. Polling waits until the page is shown.
     if (!_sseSource && !_sseSharedChannel && !_sseReconnectTimer) {
@@ -1796,7 +1799,7 @@ function startTasksPolling() {
 
     try {
       if (typeof window !== "undefined" && window.addEventListener) {
-        // A hidden page only re-opens its stream here (startTasksPolling, R926).
+        // A hidden page only re-opens its stream here (startTasksPolling).
         window.addEventListener("online", function () {
           _debugLog(
             "Browser back online; restarting polling + SSE for fast recovery",
@@ -1884,13 +1887,13 @@ function stopTasksHealthCheck() {
 let isManualSwitching = false;
 let manualSwitchingTimer = null;
 const MANUAL_SWITCH_LOCK_MS = 200;
-// R931: the lock lasts until the server has answered the activation, but never longer than this
-// (the activation request itself gives up after 10 s).
+// the lock lasts until the server has answered the activation (and MANUAL_SWITCH_LOCK_MS have
+// passed), but never longer than this (the activation request itself gives up after 10 s).
 const MANUAL_SWITCH_LOCK_MAX_MS = 15000;
-// R931: counts manual switches. A task list asked for before a switch still names the task that was
+// counts manual switches. A task list asked for before a switch still names the task that was
 // active then, and applied after it would take the switch back.
 let manualSwitchSeq = 0;
-// R931: the read a switch held back or threw away, made once the switch has settled; "sse" when one
+// the read a switch held back or threw away, made once the switch has settled; "sse" when one
 // of them came from the stream, which a page in the background still follows.
 let taskListReadAfterSwitch = "";
 
@@ -1910,7 +1913,7 @@ Object.defineProperty(window, "isManualSwitching", {
   configurable: true,
 });
 
-// R831: what a notification can say of a new request: the words of its prompt, as the task list
+// what a notification can say of a new request: the words of its prompt, as the task list
 // carries them (the first 100 characters, untouched: how long they are says whether they were cut).
 // ``notifyNewTasks`` turns them into one line; a task without a usable prompt says nothing.
 function _newTaskSummary(task) {
@@ -1918,12 +1921,12 @@ function _newTaskSummary(task) {
   return prompt.trim() ? prompt : "";
 }
 
-// R926: the offline page writes this just before it reloads the page because the server answers
+// the offline page writes this just before it reloads the page because the server answers
 // again (offline.html, markRecovered). The tasks the first list then holds arrived while nothing
 // was listening, so they are announced instead of being taken for what the user has already seen.
 var OFFLINE_RECOVERY_MARK_KEY = "aiia:offline-recovered-at";
 var OFFLINE_RECOVERY_MARK_FRESH_MS = 60000;
-// R933: the ids of the last task list this tab showed. They outlive the reload, so a recovered
+// the ids of the last task list this tab showed. They outlive the reload, so a recovered
 // page announces only what it had not shown before the outage: after a network blip nothing came,
 // and a restarted Web UI brings back the tasks it had (the extension host skips them the same way).
 var SEEN_TASK_IDS_KEY = "aiia:seen-task-ids";
@@ -1996,7 +1999,7 @@ function updateTasksList(tasks) {
     isInitialTaskSnapshot && _consumeOfflineRecoveryMark();
 
   const addedTasks = taskDiff.addedTaskIds;
-  // R1011: a request that was answered before this page saw it (from another client, or by its
+  // a request that was answered before this page saw it (from another client, or by its
   // timeout) is no news. A recovered page's first list also holds tasks this tab showed before
   // the outage.
   const seenBeforeOutage = announceInitialSnapshot ? _readSeenTaskIds() : null;
@@ -2132,9 +2135,8 @@ function updateTasksList(tasks) {
     }
     const existingCountdown = taskCountdowns[task.task_id];
 
-    // R942: a countdown that ended (no timer left) is looked at again with every list, the one of
-    // a task in the background as well, since R938 answers it: an answer that did not go through
-    // is tried again (autoSubmitTask spaces the attempts), a deadline extended elsewhere restarts it.
+    // Re-check ended countdowns on each list update, including background tasks: autoSubmitTask
+    // retries failed sends; an extended deadline elsewhere restarts the timer.
     const shouldEnsure = !existingCountdown || !existingCountdown.timer;
     if (shouldEnsure) {
       const remaining = task.remaining_time ?? total;
@@ -2289,8 +2291,8 @@ function _buildTaskTabRenderState(tasks, tabsContainer) {
   };
 }
 
-// R1028: a task id is whatever the caller of POST /api/tasks chose (R1006 refuses only what
-// a URL cannot carry), so it can hold a quote or a backslash. Put into a quoted attribute
+// Task ids come from whoever calls POST /api/tasks, and the server rejects only values that
+// a URL cannot carry, so an id can hold a quote or a backslash. Put into a quoted attribute
 // selector as it was, a quote made querySelector throw, which stopped renderTaskTabs (and so
 // updateTasksList) at the first tab that had to leave, and a backslash found no tab at all, so
 // the tab stayed. Without CSS.escape (an old webview, a test runtime) the escapes a quoted
@@ -2473,7 +2475,7 @@ function taskTabCopyHint() {
   );
 }
 
-// R885: the tooltip of a tab is built here, with the task id in front of the hint, so no
+// the tooltip of a tab is built here, with the task id in front of the hint, so no
 // ``data-i18n`` attribute names it and ``translateDOM()`` cannot find it: after a language
 // switch (``aiia:langchange``) it kept the old language on every tab until the tabs were next
 // rebuilt.
@@ -2494,7 +2496,7 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
   window.addEventListener("aiia:langchange", refreshTaskTabTooltips);
 }
 
-// R1040: the server keeps a header_label at 16 code points once it is stripped
+// the server keeps a header_label at 16 code points once it is stripped
 // (HEADER_LABEL_MAX_LENGTH). ``slice`` counts UTF-16 units, so an emoji (two units) took the place
 // of two characters, and a cut through the middle of one left half of it, which the browser draws as
 // a replacement sign. The VS Code panel has the same function.
@@ -2570,7 +2572,7 @@ function createTaskTab(task) {
     tab.appendChild(iterBadge);
   }
 
-  // R1017: a task whose countdown is off (``auto_resubmit_timeout`` 0) gets no ring: the page starts
+  // a task whose countdown is off (``auto_resubmit_timeout`` 0) gets no ring: the page starts
   // no countdown for it (the same test as in ``addedTimeoutDisabled`` and
   // ``detailsTimeoutDisabled``), so the ring would sit there reading "0" with the tooltip "0 seconds
   // until auto-resubmit", for a resubmit that never comes. The VS Code panel has always drawn its
@@ -2631,7 +2633,7 @@ function createTaskTab(task) {
 async function switchTask(taskId) {
 
   isManualSwitching = true;
-  // R931: this switch's lock opens once the server has answered the activation and
+  // this switch's lock opens once the server has answered the activation and
   // MANUAL_SWITCH_LOCK_MS have passed, or after MANUAL_SWITCH_LOCK_MAX_MS whatever happened (also
   // when something below throws); only the latest switch opens it, and reads it held back are made
   // then.
@@ -2763,7 +2765,7 @@ function updateCountdownRingColors(oldActiveTaskId, newActiveTaskId) {
   }
 }
 
-// R929: each task's options and recommendations as its details gave them. The task list
+// each task's options and recommendations as its details gave them. The task list
 // (GET /api/tasks) carries neither, yet a switch has to show the next task's boxes before its
 // details arrive, and the countdown of a task in the background compares its saved ticks with them.
 function rememberTaskOptionSet(taskId, options, defaults) {
@@ -2775,7 +2777,7 @@ function rememberTaskOptionSet(taskId, options, defaults) {
   };
 }
 
-// R929: right after the active task changed, before its details arrive. The boxes on screen may
+// right after the active task changed, before its details arrive. The boxes on screen may
 // still be another task's, and a tick or a Submit would then count for this one: show this task's
 // remembered options, or none until its details come.
 function showRememberedOptionsOfActiveTask() {
@@ -2870,7 +2872,7 @@ async function updateDescriptionDisplay(prompt) {
     descriptionElement.childNodes &&
     descriptionElement.childNodes.length > 0
   ) {
-    _debugLog("Description unchanged; skipping re-render (R687)");
+    _debugLog("Description unchanged; skipping re-render");
     return;
   }
 
@@ -3007,7 +3009,7 @@ function updateOptionsDisplay(options, optionDefaults) {
     ((optionsContainer.childNodes && optionsContainer.childNodes.length > 0) ||
       !(options && options.length > 0))
   ) {
-    _debugLog("Options unchanged; skipping re-render (R687)");
+    _debugLog("Options unchanged; skipping re-render");
     return;
   }
   if (optionsDataset) {
@@ -3060,7 +3062,7 @@ function updateOptionsDisplay(options, optionDefaults) {
       checkbox.type = "checkbox";
       checkbox.id = `option-${index}`;
       checkbox.value = option;
-      // R924: what the AI recommended, so the countdown can tell a suggestion left alone from an
+      // what the AI recommended, so the countdown can tell a suggestion left alone from an
       // answer (collectSelectedOptionsForTask).
       if (defaults[index] === true && checkbox.dataset) {
         checkbox.dataset.recommended = "true";
@@ -3217,6 +3219,12 @@ function _clearTaskCountdown(taskId) {
 }
 
 function isUserActivelyTyping() {
+  // Typing counts for the task it was done in and for no other.  Without this, a person
+  // who typed an answer and sent it kept the next task alive: that task came up within
+  // TYPING_HOLD_IDLE_MS of the last keystroke, and a 10 s countdown took 69 s.  A keystroke made
+  // when no task was on screen (no owner) counts for the task that comes next.
+  const owner = window.lastFeedbackTypingTaskId;
+  if (owner && owner !== activeTaskId) return false;
   return (
     typeof window.lastFeedbackTypingAtMs === "number" &&
     window.lastFeedbackTypingAtMs > 0 &&
@@ -3227,7 +3235,7 @@ function isUserActivelyTyping() {
 function maybeAutoExtendCountdownForTyping(taskId, remaining) {
   if (typeof fetch === "undefined") return;
   if (taskId !== activeTaskId) return;
-  // R883: no "remaining <= 0" cut-off.  While the page holds at zero because the user is
+  // no "remaining <= 0" cut-off.  While the page holds at zero because the user is
   // still typing, the task is still on the backend for BACKEND_BUFFER more seconds, and
   // one more extension is what keeps it there; skipping it let the backend close a task
   // somebody was typing into.  `!(x <= n)` also rejects NaN.
@@ -3241,7 +3249,7 @@ function maybeAutoExtendCountdownForTyping(taskId, remaining) {
   if (!task) return;
   if ((task.auto_resubmit_timeout || 0) <= 0) return;
 
-  // R883: a typing extension does not draw on the quota of manual extensions
+  // a typing extension does not draw on the quota of manual extensions
   // (extends_used / extends_max), so there is no quota check here any more.  The server
   // takes `reason: "typing"` as "do not charge the quota".
   window.__aiiaTypingAutoExtendInFlight = true;
@@ -3339,7 +3347,7 @@ function tickTaskCountdown(taskId) {
   if (entry.remaining <= 0) {
 
     if (taskId === activeTaskId && isUserActivelyTyping()) {
-      // R883: hold only while the server may still extend; once it has refused,
+      // hold only while the server may still extend; once it has refused,
       // fall through and submit what was typed (see __aiiaTypingAutoExtendBlocked).
       if (!window.__aiiaTypingAutoExtendBlocked[taskId]) return;
     }
@@ -3347,7 +3355,7 @@ function tickTaskCountdown(taskId) {
     entry.timer = null;
     stopSharedTaskCountdownTickerIfIdle();
 
-    // R938 (user decision): a task in the background is answered when its countdown ends as well,
+    // a task in the background is answered when its countdown ends as well,
     // with what was saved for it; it used to wait until it was on screen again.
     autoSubmitTask(taskId);
   }
@@ -3407,8 +3415,8 @@ async function autoSubmitTask(taskId) {
   const combinedText = typedText || "";
   const selectedOpts = collectSelectedOptionsForTask(taskId);
   let images = collectImagesForTask(taskId);
-  // R948: images still being compressed are waited for before the answer is chosen, so that one
-  // that could not be processed is no answer (R947 leaves it out).
+  // images still being compressed are waited for before the answer is chosen.
+  // Images that fail compression are omitted from the answer.
   if (typeof waitForImageProcessing === "function") {
     const processed = await waitForImageProcessing(images);
     images = [];
@@ -3419,7 +3427,7 @@ async function autoSubmitTask(taskId) {
     }
   }
 
-  // R936: images the reviewer attached are an answer too, also without a word or a tick.
+  // images the reviewer attached are an answer too, also without a word or a tick.
   if (
     (combinedText && combinedText.trim()) ||
     selectedOpts.length > 0 ||
@@ -3445,7 +3453,7 @@ async function autoSubmitTask(taskId) {
   await submitTaskFeedback(taskId, defaultMessage, [], [], true);
 }
 
-// R936: the images of the task whose countdown ended: the composer's for the task on screen, the
+// the images of the task whose countdown ended: the composer's for the task on screen, the
 // ones saved for it (saveComposerState) for a task in the background. The composer's images belong
 // to the task on screen and must never go out with another task's answer.
 function collectImagesForTask(taskId) {
@@ -3486,7 +3494,7 @@ function collectTypedFeedbackForTask(taskId) {
   return "";
 }
 
-// R924: the options the reviewer chose when the countdown ends. A box the AI pre-checked
+// the options the reviewer chose when the countdown ends. A box the AI pre-checked
 // (``default: true``) and nobody touched is the AI's own suggestion, not an answer, so boxes that
 // still stand exactly as recommended count as no choice at all: the task then gets the typed text
 // alone, or the resubmit prompt when nothing was typed. Any difference from the recommendation is
@@ -3520,7 +3528,7 @@ function collectSelectedOptionsForTask(taskId) {
         }
       }
     }
-    // R929: the task list carries no options; what this task's details gave (rememberTaskOptionSet).
+    // the task list carries no options; what this task's details gave (rememberTaskOptionSet).
     const known = taskOptionSets[normalizeTaskIdValue(taskId)];
     const options = known && known.options;
     if (options && options.length) {
@@ -3545,11 +3553,11 @@ function collectSelectedOptionsForTask(taskId) {
   return changedByReviewer ? labels : [];
 }
 
-// R854: nobody pressed anything when the countdown ends, so an automatic submit that is refused,
+// nobody pressed anything when the countdown ends, so an automatic submit that is refused,
 // or never arrives, must say so; in silence the page looks hung. The words are the Submit button's
 // (app.js submitFeedback): the status first (401/403/5xx), then the server's own sentence (409
 // "already answered", 413), then the generic one; a request that failed before any answer came
-// gets the message of its failure. It runs inside the submit's catch, so it never throws.
+// gets the message of its failure. It has its own try/catch, so it never throws.
 function _showSubmitFailure(response, result, error) {
   try {
     if (typeof showStatus !== "function" || typeof t !== "function") return;
@@ -3586,19 +3594,21 @@ async function submitTaskFeedback(
   // True once the server has taken the answer: what goes wrong after that is the page's own
   // clean-up, not a failed submit, and must not be reported as one.
   let accepted = false;
-  // R938: a task answered in the background must not move the reviewer: no focus request, no
-  // switch to the next task, and a refusal is only logged (nobody is looking at that task).
+  // a task answered in the background must not move the reviewer: no focus request, no
+  // switch to the next task, and a refusal is only logged (nobody is looking at that task). A task
+  // counts as on screen when it is the active one or when no task is active.
   const answeredOnScreen = !activeTaskId || taskId === activeTaskId;
   try {
     const formData = new FormData();
     formData.append("feedback_text", feedbackText);
     formData.append("selected_options", JSON.stringify(selectedOptions));
-    // R1099: the countdown answers with the resubmit prompt alone. Saying so lets the server count the
-    // round as "nobody answered" (the AI reads the next of resubmit_followups) rather than as a person.
+    // the countdown answers with the resubmit prompt alone. Saying so lets the server count the
+    // round as "nobody answered" (the AI then reads the resubmit prompt or the next of
+    // resubmit_followups), not as a person.
     if (onlyTheResubmitPrompt) formData.append("auto_resubmit", "1");
 
-    // R936: the images of this task (collectImagesForTask), not whatever the composer holds.
-    // R947: those still being compressed are waited for, or their originals would go out.
+    // the images of this task (collectImagesForTask), not whatever the composer holds.
+    // those still being compressed are waited for, or their originals would go out.
     if (typeof waitForImageProcessing === "function") {
       images = await waitForImageProcessing(images);
     }
@@ -3622,7 +3632,7 @@ async function submitTaskFeedback(
     );
 
     // A refusal need not be JSON (a proxy's 502 is an HTML page): the status decides what the
-    // reviewer reads, as in app.js submitFeedback (R725); only a 2xx that is not JSON is an error.
+    // reviewer reads, the same as in app.js submitFeedback. Only a 2xx that is not JSON is an error.
     let data = {};
     try {
       data = await response.json();
@@ -3686,7 +3696,7 @@ async function submitTaskFeedback(
       response.status === 409 &&
       data.error === "task_already_answered"
     ) {
-      // R954: another window (a second tab, the VS Code panel) answered first. This answer held
+      // another window (a second tab, the VS Code panel) answered first. This answer held
       // nothing of the reviewer's, so nothing was lost and nothing is reported.
       _debugLog(`Task ${taskId} was answered elsewhere before its countdown`);
       if (!_sseConnected) setTimeout(() => refreshTasksList(), 200);
@@ -3766,7 +3776,7 @@ function showNewTaskVisualHint(count) {
     animation: slideInRight 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), fadeOutUp 0.3s ease-in 2.7s forwards;
     pointer-events: none;
   `;
-  // AIIA-XSS-SAFE: createSvg 是开发者手写 SVG 字面量，不包含运行时数据。
+  // AIIA-XSS-SAFE：createSvg 使用手写 SVG 字面量，不含运行时数据。
   const iconWrapper = document.createElement("span");
   iconWrapper.setAttribute("aria-hidden", "true");
   iconWrapper.innerHTML = createSvg;
@@ -3889,7 +3899,7 @@ function maybeApplyPendingInputFocus() {
   window.__aiiaFocusInputRequestAtMs = 0;
   try {
     textarea.focus();
-    _debugLog("Focused feedback textarea for next task (R692)");
+    _debugLog("Focused feedback textarea for next task");
   } catch (e) {
 
   }
@@ -3898,6 +3908,7 @@ function maybeApplyPendingInputFocus() {
 function handleRealtimeTextareaAutosave(event) {
 
   window.lastFeedbackTypingAtMs = Date.now();
+  window.lastFeedbackTypingTaskId = activeTaskId || null;
   if (!activeTaskId) return;
   const textarea =
     event && event.currentTarget
@@ -3920,7 +3931,7 @@ function handleRealtimeOptionsAutosave(event) {
   ) {
     return;
   }
-  // R928: the boxes belong to the task they were rendered for, which is not always the active
+  // the boxes belong to the task they were rendered for, which is not always the active
   // one: switchTask points activeTaskId at the next task before that task's details arrive.
   const ownerTaskId = optionsContainer.dataset
     ? optionsContainer.dataset.renderedTaskId

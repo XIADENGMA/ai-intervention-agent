@@ -1,22 +1,8 @@
-"""R714（TODO#43）：Cursor / VS Code 内置浏览器（Electron webview）
-通知修复回归护栏。
+"""Electron 宿主上系统通知经 ``showSystemNotification`` 的回退链。
 
-背景：Electron webview / WebContentsView 中，Service Worker 的
-``showNotification()`` 常见**静默失败**——Promise resolve 但系统通知
-不显示（electron#13041 / #10146）。旧实现把 resolve 当成功，不再尝试
-页面级 ``new Notification()``，通知因此丢失（页面级构造在 Electron
-中会转主进程原生通知，支持良好）。
-
-修复的两层防线（``notification-manager.js`` ``showSystemNotification``）：
-1. UA 探测：``isElectronHost()`` 命中（UA 含 ``Electron/``）→ 跳过 SW
-   路径直接页面级；
-2. 运行时验证：SW ``showNotification`` resolve 后用
-   ``getNotifications({tag})`` 回查——查不到视为静默丢弃，回退页面级。
-   查询异常时保守视为成功，不改变正常浏览器（含依赖 SW 通知的
-   Android Chrome）的行为。
-
-本护栏为字面 invariant 测试：锁定两层防线的存在与关键行为特征，
-防止未来重构把回退链路精简掉。
+SW ``showNotification`` 在 Electron webview 常 resolve 但不显示。
+``isElectronHost()`` 时走页面级 ``Notification``；否则 SW 成功后
+``getNotifications({tag})`` 验证，未显示则回退。查询异常时保守当作成功。
 """
 
 from __future__ import annotations

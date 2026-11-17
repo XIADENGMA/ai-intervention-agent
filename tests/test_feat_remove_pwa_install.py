@@ -1,20 +1,8 @@
-"""``feat-remove-pwa-install`` 回归契约：
+"""自定义 PWA 安装提示 UI 已移除，不得悄然恢复。
 
-cycle-22 用户偏好移除「自定义 PWA 安装提示按钮」(原 R247 / mining-7
-Track A)。该 feature 由 2 个 button + 1 个 JS 模块 + 1 块 CSS + 1 个
-Python 模板变量 + 4 处 locale block 组成，整体下架后通过本测试锁住
-"不会未来被未察觉地恢复"。
-
-设计要点
---------
-- PWA **能力本身**保留：``manifest.webmanifest`` + Service Worker
-  不动，用户依然可以通过 Chrome 地址栏「安装」图标 / iOS Safari Share
-  → 添加到主屏幕 等浏览器原生入口安装。
-- 仅去除「自定义胶囊按钮 + Dismiss 叉号」这一 UI 显眼层。
-- 故本测试**不**校验 manifest / SW 的存在；它们的 invariant 在其他
-  test 文件管控（如 ``test_pwa_icon_assets.py`` / SW 相关 R262）。
-- 与 ``feat-remove-favicon-badge`` 同期，组成 cycle-22「UI 显眼层
-  减法」批次。
+下架：两个按钮、``pwa_install.js``、相关 CSS、``pwa_install_version`` 模板变量、
+四个 locale 的 ``page.pwaInstall`` 块。浏览器原生安装入口与 manifest/SW 不在此测
+（见 ``test_pwa_icon_assets.py`` 等）。
 """
 
 from __future__ import annotations
@@ -41,18 +29,17 @@ class TestJsModuleAbsent(unittest.TestCase):
     def test_source_js_absent(self) -> None:
         self.assertFalse(
             (STATIC_JS / "pwa_install.js").exists(),
-            "static/js/pwa_install.js 应已删除（feat-remove-pwa-install）",
+            "static/js/pwa_install.js 应已删除",
         )
 
     def test_minified_js_absent(self) -> None:
         self.assertFalse(
             (STATIC_JS / "pwa_install.min.js").exists(),
-            "static/js/pwa_install.min.js 应已删除（feat-remove-pwa-install）",
+            "static/js/pwa_install.min.js 应已删除",
         )
 
     def test_no_precompress_artifacts(self) -> None:
-        """``.gz`` / ``.br`` precompress 产物也必须清掉，否则 R213
-        invariant 会因「source 已删但 .gz/.br 还在」沉默 fail。"""
+        """``.gz`` / ``.br`` 预压缩产物须一并删除，避免源删留产物。"""
         for suffix in (
             "pwa_install.js.gz",
             "pwa_install.js.br",
@@ -61,7 +48,7 @@ class TestJsModuleAbsent(unittest.TestCase):
         ):
             self.assertFalse(
                 (STATIC_JS / suffix).exists(),
-                f"static/js/{suffix} 应已删除（cleanup with feat-remove-pwa-install）",
+                f"static/js/{suffix} 预压缩产物应已删除",
             )
 
 
@@ -160,8 +147,7 @@ class TestLocalesPwaInstallBlockAbsent(unittest.TestCase):
         self.assertNotIn(
             "pwaInstall",
             page,
-            f"{locale_file.name} 不应再有 page.pwaInstall block "
-            "(feat-remove-pwa-install)",
+            f"{locale_file.name} 不应再有 page.pwaInstall block",
         )
 
     def test_en_clean(self) -> None:

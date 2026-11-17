@@ -1,15 +1,8 @@
-"""mining-cycle-2 §3.4 — one-click copy task_id 回归测试
+"""双击任务标签复制 task_id。
 
-覆盖：
-- ``copyTaskIdToClipboard`` helper 存在 + 双路径 (clipboard API +
-  ``document.execCommand`` fallback) 都被引用；R810 起这两条路径只在
-  ``dom-security.js`` 的 ``DOMSecurity.writeTextToClipboard`` 里实现，
-  ``multi_task.js`` 通过它写剪贴板
-- ``createTaskTab`` 内 ``textSpan`` 上挂 ``dblclick`` listener
-- ``data-copyable-task-id`` 属性写在 textSpan 上（供 UI 测试 hook 和
-  截图回归 grep）
-- helper 调 ``status.copied`` / ``status.copyFailed`` i18n key
-- i18n key 在 en.json + zh-CN.json 都存在
+``multi_task.js`` 通过 ``DOMSecurity.writeTextToClipboard`` 写剪贴板；
+``textSpan`` 挂 ``dblclick`` 与 ``data-copyable-task-id``；
+使用 ``status.copied`` / ``status.copyFailed`` i18n 键。
 """
 
 from __future__ import annotations
@@ -45,7 +38,7 @@ class TestHelperExists(unittest.TestCase):
     dom_security_src = DOM_SECURITY_JS.read_text(encoding="utf-8")
 
     def test_helper_uses_clipboard_api(self) -> None:
-        # R810: the page's single clipboard write path is DOMSecurity.
+        # Clipboard writes go through DOMSecurity.
         self.assertIn(
             "DOMSecurity.writeTextToClipboard",
             self.src,
@@ -137,7 +130,7 @@ class TestAntiRegression(unittest.TestCase):
     src = MULTI_TASK_JS.read_text(encoding="utf-8")
 
     def test_no_single_click_hijack(self) -> None:
-        """textSpan 不能挂额外的 ``click`` listener — single click 必须保留
+        """textSpan 不能挂额外的 ``click`` listener; single click 必须保留
         给 task 切换（task tab 自身的现有 click handler）。
 
         这条 invariant 防止未来 refactor 把 copy 改成 single-click，
@@ -156,7 +149,7 @@ class TestAntiRegression(unittest.TestCase):
 
 
 class TestVisualFlashFeedback(unittest.TestCase):
-    """cr34 §8 #1 — 复制后给来源 textSpan 加 600ms 视觉反馈。"""
+    """复制成功后 textSpan 有约 600ms 视觉反馈。"""
 
     src = MULTI_TASK_JS.read_text(encoding="utf-8")
 

@@ -48,10 +48,10 @@ function safeStringForInlineScript(value: unknown): string {
   }
 }
 
-// The task list keeps the first 100 characters of a prompt and says nothing of the rest, so words
-// that long were probably cut by the sender and end in an ellipsis, as the words of a longer text
-// are cut here. Counted by code point, so a surrogate pair is never split. The page and the panel
-// say a prompt the same way.
+// The task list holds only the first 100 characters of a prompt and nothing marks the cut, so a
+// prompt of 100 characters or more was probably cut there, and the summary ends in an ellipsis. A
+// longer text is cut to 100 characters here and ends in an ellipsis too. Counted by code point,
+// so a surrogate pair is never split. The page and the panel say a prompt the same way.
 const NEW_TASK_SUMMARY_MAX_CHARS = 100;
 
 function summarizeNewTask(raw: unknown): string {
@@ -77,7 +77,7 @@ interface KeptImage {
   data: string;
 }
 
-// R980: the images attached in the panel, kept per task while VS Code may dispose the hidden
+// The images attached in the panel, kept per task while VS Code may dispose the hidden
 // panel. Bounded: the panel itself takes at most 10 images per task (MAX_IMAGE_COUNT).
 const KEPT_IMAGES_MAX_TASKS = 20;
 const KEPT_IMAGES_PER_TASK = 10;
@@ -1186,8 +1186,8 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
    *  - the macOS banner will be shown (it is switched on and this host runs on macOS): the in-editor
    *    part stays the quiet status-bar message, the banner is what the user is meant to notice;
    *  - otherwise the in-editor part is all the user gets, so it is a real VS Code notification (a
-   *    toast), not a three-second status-bar message that is easy to miss. `macos_native` is taken
-   *    out of the list because it cannot be delivered from this host.
+   *    toast), not a three-second status-bar message that is easy to miss. On a host that is not
+   *    macOS, `macos_native` is also taken out of the list, because it cannot be delivered from there.
    */
   _resolveNotificationDelivery(
     event: Record<string, unknown>,
@@ -1217,7 +1217,7 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
   }
 
   /**
-   * R961: `_resolveNotificationDelivery` left the in-editor part a quiet status-bar message because
+   * `_resolveNotificationDelivery` left the in-editor part a quiet status-bar message because
    * the macOS banner was going to be shown. When the banner could not be shown, that message is all
    * the user got, so the notification goes out once more, as a toast.
    */
@@ -2075,16 +2075,16 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
                 <span class="aiia-tsp-skeleton-placeholder" aria-hidden="true"></span>
             </div>
             <div class="aiia-tsp-branch" data-tsp-branch="loading">
-                <h3 class="aiia-tsp-title" data-i18n="aiia.state.loading.title">${tl("aiia.state.loading.title")}</h3>
+                <h2 class="aiia-tsp-title" data-i18n="aiia.state.loading.title">${tl("aiia.state.loading.title")}</h2>
                 <p class="aiia-tsp-message" data-i18n="aiia.state.loading.message">${tl("aiia.state.loading.message")}</p>
             </div>
             <div class="aiia-tsp-branch" data-tsp-branch="empty">
-                <h3 class="aiia-tsp-title" data-i18n="aiia.state.empty.title">${tl("aiia.state.empty.title")}</h3>
+                <h2 class="aiia-tsp-title" data-i18n="aiia.state.empty.title">${tl("aiia.state.empty.title")}</h2>
                 <p class="aiia-tsp-empty-detail" data-tsp-empty-detail="default" data-i18n="aiia.state.empty.message.default">${tl("aiia.state.empty.message.default")}</p>
                 <p class="aiia-tsp-empty-detail" data-tsp-empty-detail="filtered" data-i18n="aiia.state.empty.message.filtered">${tl("aiia.state.empty.message.filtered")}</p>
             </div>
             <div class="aiia-tsp-branch" data-tsp-branch="error">
-                <h3 class="aiia-tsp-title" data-i18n="aiia.state.error.title">${tl("aiia.state.error.title")}</h3>
+                <h2 class="aiia-tsp-title" data-i18n="aiia.state.error.title">${tl("aiia.state.error.title")}</h2>
                 <p class="aiia-tsp-error-detail" data-tsp-error-detail="network" data-i18n="aiia.state.error.message.network">${tl("aiia.state.error.message.network")}</p>
                 <p class="aiia-tsp-error-detail" data-tsp-error-detail="server_500" data-i18n="aiia.state.error.message.server_500">${tl("aiia.state.error.message.server_500")}</p>
                 <p class="aiia-tsp-error-detail" data-tsp-error-detail="timeout" data-i18n="aiia.state.error.message.timeout">${tl("aiia.state.error.message.timeout")}</p>

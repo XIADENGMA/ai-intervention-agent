@@ -1,4 +1,4 @@
-"""R620 - Prometheus render path reuses static metric field specs."""
+"""Prometheus render path reuses static metric field specs."""
 
 from __future__ import annotations
 

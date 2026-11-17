@@ -1,36 +1,7 @@
-"""R861: a response's ``Content-Type`` names each of its parameters once.
+"""Each ``Content-Type`` parameter name may appear only once.
 
-``Response(body, mimetype="text/plain; version=0.0.4; charset=utf-8")`` does not give that header.
-Werkzeug appends ``; charset=utf-8`` to every ``text/*`` mimetype by itself
-(``werkzeug.utils.get_content_type``) and does not read what the string already says, so two
-routes answered with a header that repeated its charset:
-
-* ``GET /api/system/metrics``: ``text/plain; version=0.0.4; charset=utf-8; charset=utf-8``;
-* ``GET /api/tasks/export?format=markdown``: ``text/markdown; charset=utf-8; charset=utf-8``.
-
-Nothing visibly broke.  Browsers read the first ``charset``, and Go's ``mime.ParseMediaType``
-(Prometheus uses it on the scrape's ``Content-Type``) calls a repeated parameter name "incorrect,
-but we allow them if they are equal".  But the value is not what the Prometheus client libraries
-send, a parser that does not make that exception rejects it, and the route's own OpenAPI text and
-the test next to it (``tests/test_system_metrics_prometheus_r186.py``) both name the value
-without the repeat.  The fix is the one Werkzeug documents: a ``mimetype`` is the bare type
-(``text/markdown``, the charset is added), a header that carries parameters is a ``content_type``
-(used as it stands).
-
-What the tests pin:
-
-* the two routes answer with ``text/plain; version=0.0.4; charset=utf-8`` and
-  ``text/markdown; charset=utf-8``, and what they answer with is unchanged otherwise;
-* every ``GET`` route of the Web UI, asked with and without ``Accept-Encoding: gzip``, for a file
-  that exists and for one that does not, answers with a ``Content-Type`` in which no parameter
-  is named twice, and the sweep is held to reach every ``GET`` route, a real file and a miss on
-  every file route, and both answers of the export route (a sweep that stops short fails the
-  test instead of passing it);
-* a static rule over the package so the next route cannot do the same: no ``mimetype=`` or
-  ``content_type=`` literal produces such a header.  The rule asks Werkzeug what header a
-  ``mimetype`` literal becomes, so ``application/javascript; charset=utf-8`` (which Werkzeug leaves
-  alone) is not reported and ``text/markdown; charset=utf-8`` (which it does not) is; the checker's
-  own cases below show both.
+Werkzeug adds ``charset`` to ``text/*`` ``mimetype`` literals, so charset must not be embedded twice.
+Tests sweep GET routes and lint ``mimetype=`` / ``content_type=`` literals via Werkzeug.
 """
 
 from __future__ import annotations

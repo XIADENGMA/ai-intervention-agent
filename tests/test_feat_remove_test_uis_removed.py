@@ -1,29 +1,9 @@
-"""``feat-remove-test`` 回归契约：
+"""设置页自检与活动面板 UI 已移除，对应系统 API 仍保留。
 
-UI 入口移除 + 后端 API 保留（差异化锁定）。
+前端 HTML/CSS/locale/JS 与模板版本号不得再出现这两块 UI。
 
-背景
-----
-用户偏好："web 页面上设置页面的测试功能下的``发送系统自检通知``和``活动面板``，
-这两个功能我不喜欢，请完整去除。"
-
-历史上线分散在 R146/R147/R150（自检按钮）+ R152/R153/R155/R156（活动面板）。
-feat-remove-test 把**前端 UI 与对应 JS / CSS / locale / route-bound js 版本号
-全部下线**，但**后端 4 个 API endpoint 必须保留**，因为：
-
-- ``POST /api/system/notifications/test``：CI 烟测脚本与外部健康检查仍调用；
-- ``GET /api/system/health``：监控面板（Prometheus exporter / k8s liveness 等）
-  以及 R59/R60 server-info 路由内部用；
-- ``GET /api/system/sse-stats``：MCP 服务器的 ``aiia://server/info`` 资源、
-  ``scripts/smoke_test_r50.py`` + dev 调试；
-- ``GET /api/system/recent-logs``：CI 调试 + 用户支持工单时手动 curl。
-
-本测试覆盖
-----------
-1. 前端 UI（HTML / CSS / locale / JS module / template version）必须**全部缺席**。
-2. 后端 API 4 路必须**全部保留**，且关键 JSON 字段（``status`` / ``checks`` /
-   ``entries`` / ``emit_total`` / ``stats``）不被误删。
-3. 历史 R146-R156 的回归测试已被 prune，本文件作为该差异化契约的唯一锚点。
+后端须保留：``POST /api/system/notifications/test``、``GET /api/system/health``、
+``GET /api/system/sse-stats``、``GET /api/system/recent-logs`` 及必要 JSON 字段。
 """
 
 from __future__ import annotations
@@ -75,7 +55,7 @@ class TestFrontendDomRemoved(unittest.TestCase):
     """两个 setting-item 必须从模板中物理消失。"""
 
     def setUp(self) -> None:
-        # 用"剥离注释后的活代码"做检查 —— 我们在移除处留下了解释性注释，
+        # 用"剥离注释后的活代码"做检查；移除处常留解释性注释，
         # 注释里会提到历史 ID / 文件名，但浏览器不会渲染或加载它们。
         self.html = _strip_html_comments(_read(WEB_UI_HTML))
 
@@ -83,7 +63,7 @@ class TestFrontendDomRemoved(unittest.TestCase):
         self.assertNotIn(
             'id="system-notification-test-btn"',
             self.html,
-            "system self-test button 已按 feat-remove-test 移除，不应再出现在模板中",
+            "system self-test button 已移除，不应再出现在模板中",
         )
 
     def test_system_notification_test_status_id_absent(self) -> None:
@@ -257,8 +237,7 @@ class TestBackendApisPreserved(unittest.TestCase):
         self.notif_src = _read(NOTIFICATION_PY)
 
     def test_notifications_test_route_registered(self) -> None:
-        # 注：自检 endpoint 注册在 notification.py（POST，rate-limited 6/min），
-        # 见 R59/R60 mixin 划分历史。
+        # 自检 endpoint 在 notification.py（POST，6/min rate limit）。
         self.assertRegex(
             self.notif_src,
             r'@self\.app\.route\(\s*"/api/system/notifications/test"',
@@ -288,10 +267,9 @@ class TestBackendApisPreserved(unittest.TestCase):
 
 
 class TestBackendPayloadFieldsPreserved(unittest.TestCase):
-    """关键 JSON 字段（外部脚本以及 R154 历史契约里 pin 的字段）不应被误删。
+    """系统 API 响应里的 JSON 字段不得删除。
 
-    覆盖：``status``（health）、``entries``（recent-logs）、``emit_total``
-    （sse-stats）、``stats``（tasks-snapshot 内嵌字段名）。
+    ``status``、``entries``、``emit_total``、``stats`` 等。
     """
 
     def setUp(self) -> None:
@@ -341,7 +319,7 @@ class TestStaleHookFilesPruned(unittest.TestCase):
         self.assertEqual(
             present,
             [],
-            f"以下过时测试文件本应在 feat-remove-test 中 prune，仍残留：{present}",
+            f"以下过时测试文件应已删除，仍残留：{present}",
         )
 
 

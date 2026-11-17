@@ -1,39 +1,8 @@
-"""R300: README 双语 Architecture overview 章节 + Mermaid component diagram 测试。
+"""``docs/architecture{,.zh-CN}.md`` 组件图 Mermaid 与双语内容契约。
 
-cycle-29 #E (cr58 §5)：cr58 推荐"README troubleshooting + architecture
-overview Mermaid component diagram"。troubleshooting docs 已经存在
-(docs/troubleshooting.md 535 行 + zh-CN 479 行)，本 R 聚焦 component-level
-architecture diagram (区别于 R288 加的 workflow sequence diagram)。
-
-R300 在 README + README.zh-CN 的 "Key features" / "主要特性" 之后 +
-"Agent / Glass mode workflow" 之前 加 "## Architecture overview" /
-"## 架构总览" 章节，包含:
-- Mermaid `graph LR` (component diagram, 3 subgraph: Clients/Backend/External)
-- 4 个 Client 节点 (LLM Agent / Web browser / VS Code extension / CLI)
-- 5 个 Backend 节点 (MCP server / Flask / Task queue / Notification / Config)
-- 3 个 External 节点 (FS / Browser-OS / Bark API)
-- 关键 invariants 描述 (link to R296/R297 tests)
-
-R300 invariant 锁定:
-
-================================================================
-| 维度                                                | tests |
-|---------------------------------------------------|-------|
-| 1. 双语 H2 标题存在 (en: Architecture overview / zh: 架构总览) | 2 |
-| 2. 章节位置在 Key features 之后 + Agent/Glass 之前 | 2     |
-| 3. Mermaid graph LR (component diagram) 存在        | 2     |
-| 4. 3 个 subgraph (Clients / Backend / External)     | 2     |
-| 5. 4 个 Client 节点全部命名 (双语 parity)            | 2     |
-| 6. 5 个 Backend 节点全部命名 (双语 parity)           | 2     |
-| 7. 3 个 External 节点全部命名 (双语 parity)          | 2     |
-| 8. 关键 invariants 引用 R296/R297 测试文件名         | 2     |
-================================================================
-| 合计                                                | 16    |
-================================================================
-
-**pattern lineage**: R288 加 sequence diagram (workflow 视角),
-R300 加 component diagram (architecture 视角) — 形成 "整体架构 → 具体
-workflow" 的递进 narrative, 双语 parity 锁定避免 docs drift。
+检查：H2（Architecture overview / 架构总览）；``graph LR`` 与 Clients/Backend/External
+三个 subgraph；Client/Backend/External 节点命名中英一致；文中引用
+``test_feat_sse_cross_language_schema_r297`` 与 ``test_feat_perf_baseline_const_r296``。
 """
 
 from __future__ import annotations
@@ -76,7 +45,7 @@ class TestH2HeadingsPresent(unittest.TestCase):
 
 
 # ============================================================
-# #2: 章节位置 (Architecture overview 在 Agent / Glass 之前 —— 先总览后
+# #2: 章节位置 (Architecture overview 在 Agent / Glass 之前，先总览后
 # workflow 的递进 narrative；README 时代的 Key features 锚点已随迁移移除)
 # ============================================================
 class TestSectionPosition(unittest.TestCase):
@@ -250,9 +219,7 @@ class TestNodeNamingParity(unittest.TestCase):
             )
 
 
-# ============================================================
-# #8: 关键 invariants 引用 R296/R297 测试文件名
-# ============================================================
+# Invariant test file references in architecture docs
 class TestKeyInvariantsReferencesTests(unittest.TestCase):
     def test_en_mentions_r296_and_r297_tests(self) -> None:
         content = _read(README_EN)

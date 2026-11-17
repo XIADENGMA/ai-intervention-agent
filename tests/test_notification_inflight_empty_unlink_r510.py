@@ -1,4 +1,4 @@
-"""R510 - notification inflight empty persistence unlinks without pre-stat."""
+"""Empty inflight persistence must unlink the file with ``missing_ok=True`` and must not call ``path.exists()``."""
 
 from __future__ import annotations
 

@@ -1,35 +1,8 @@
-"""a11y-audit-cycle-1 Track A (R255) · keyboard cheatsheet overlay 焦点管理回归测试。
+"""键盘快捷键 cheatsheet overlay 的焦点行为须与 settings 面板一致。
 
-背景
-----
-
-R144 落地了 ``?`` cheatsheet overlay，已有 a11y 基础：
-``role="dialog"`` + ``aria-modal="true"`` + ``aria-label`` + 卡片
-auto-focus。**但** a11y-audit-cycle-1 §2 矩阵对比 settings panel 后
-发现 3 个缺失：
-
-1. **close 不 restore opener focus** —— WAI-ARIA Authoring Practices
-   规定 modal 关闭时焦点要回到打开它的元素（settings panel 已通过
-   ``settingsBtn.focus()`` 做到）
-2. **Tab 不 trap 在 overlay** —— Tab 键会逃逸到背景 page；kshelp
-   overlay 内无任何 focusable，trap 策略 = 双方向都 refocus card
-3. **背景 sibling 不 inert** —— 屏幕阅读器和键盘都能透过 overlay
-   访问背景内容；settings panel 用 ``_setContainerSiblingsInert``
-
-本次 ship 让 kshelp 与 settings panel a11y 完全对齐。
-
-回归契约（共 7 cases）
------------------------
-
-1. ``_previouslyFocusedElement`` 模块作用域变量存在 + 注释 R255
-2. ``showOverlay`` 在 append DOM **之前** 读 ``document.activeElement``
-3. ``showOverlay`` 调用 ``_setContainerSiblingsInert(true)``
-4. ``hideOverlay`` 调用 ``_setContainerSiblingsInert(false)``
-5. ``hideOverlay`` restore ``previouslyFocused`` 元素的 focus
-6. ``_onTabInOverlay`` keydown listener handles Tab keys: 0 focusables 时
-   preventDefault + refocus card
-7. test API 暴露 ``_onTabInOverlay`` + ``_setContainerSiblingsInert``
-   供 future test harness
+关闭时还原 opener 焦点；Tab 留在 overlay（无可聚焦项时 refocus 卡片）；
+显示时对背景 sibling 设 inert。``showOverlay`` 在挂 DOM 前记录
+``activeElement``。
 """
 
 from __future__ import annotations
@@ -48,7 +21,7 @@ JS_PATH = (
 
 
 class TestKshelpFocusManagement(unittest.TestCase):
-    """R255 · kshelp focus return + Tab trap + sibling inert."""
+    """kshelp：焦点还原、Tab 约束、sibling inert。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -66,7 +39,7 @@ class TestKshelpFocusManagement(unittest.TestCase):
         )
 
     def test_previously_focused_element_state_present(self) -> None:
-        """R255 溯源改由本测试承载（源码注释已清理）；锁焦点还原状态本身。"""
+        """锁 ``_previouslyFocusedElement`` 与焦点还原行为。"""
         self.assertIn("_previouslyFocusedElement", self.js)
 
     # ------------------------------------------------------------------
@@ -256,11 +229,7 @@ class TestKshelpFocusManagement(unittest.TestCase):
 
 
 def _function_body(js: str, signature: str) -> str:
-    """从 ``signature`` 起截取整个 brace-balanced function body。
-
-    用 brace counting 避免 regex greedy 问题（cycle-9 R254 lesson #1
-    引用的同款问题）。
-    """
+    """从 ``signature`` 起截取 brace-balanced 函数体（避免贪婪 regex）。"""
     start = js.find(signature)
     assert start != -1, f"signature 未找到: {signature}"
     open_idx = js.find("{", start)

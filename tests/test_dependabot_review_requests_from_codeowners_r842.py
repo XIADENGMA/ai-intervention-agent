@@ -1,22 +1,6 @@
-"""R842 回归护栏：Dependabot 的 PR 上的 review 请求来自 CODEOWNERS，``dependabot.yml`` 里不再写 ``reviewers``。
+"""Dependabot PR 的 review 请求只来自 ``CODEOWNERS``；``dependabot.yml`` 不得再写 ``reviewers``。
 
-背景
-----
-``dependabot.yml`` 的 ``reviewers:`` 选项已被 GitHub 移除：2025-04-29 的 changelog
-"Dependabot reviewers configuration option being replaced by code owners" 宣布了这件事，理由是它和
-code owners 的功能重叠、会造成 review 指派冲突，建议只用 CODEOWNERS。本仓库的三个生态以前各写了一份
-``reviewers: ['xiadengma']``，早就没有任何作用：2026-10-23 推送之后 Dependabot 新开的 #127、#128、#129
-上，``gh pr view --json reviewRequests`` 里的 review 请求（``XIADENGMA``）实际来自
-``.github/CODEOWNERS`` 的 ``* @xiadengma``。留着一个已经失效的选项，会让人以为改它的值就能改变谁来审，
-而真正起作用的 CODEOWNERS 反而没人看。
-
-现在：
-
-* ``dependabot.yml`` 的 ``updates`` 里不再出现 ``reviewers``；
-* ``.github/CODEOWNERS`` 是唯一的来源，所以它必须有一条给所有路径指定 owner 的 ``*`` 规则，并且之后没有
-  哪条规则把 owner 清空——GitHub 里后面的规则覆盖前面的，没有 owner 的规则等于让这些文件不再请求 review。
-
-``assignees`` 仍然有效，不在这里禁止。检查器本身也各带“应当报错”的反例和“应当放过”的普通文本，免得它空转。
+GitHub 已废弃 ``reviewers``，与 code owners 重复。``updates`` 段不含 ``reviewers``；``CODEOWNERS`` 须有 ``*`` 规则且后续规则勿清空 owner。``assignees`` 仍允许。
 """
 
 from __future__ import annotations

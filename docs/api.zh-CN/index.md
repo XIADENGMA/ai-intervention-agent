@@ -94,11 +94,11 @@ flowchart TD
 
 ## 生产级中间件
 
-工具调用被包裹在一条四级中间件链中：
-`ErrorHandling` → `RateLimiting`（10 req/s，突发 20） → `Timing` → `Logging`。
-结构化的 `task.created` / `task.notified` / `task.completed` 事件会通过
-`ctx.info` 转发给 MCP 客户端，Cursor / Claude Desktop / ChatGPT Desktop
-等聊天式客户端会在侧边栏直接看到进度条。
+工具调用依次经过这些中间件：`ErrorHandling`、`RateLimiting`（10 req/s，突发
+20）、`ToolCallCounter`、`DereferenceRefs`、`Timing`、`Logging`。实时列表在
+`aiia://server/info` 的 `middleware` 字段。服务端在 stderr 记录结构化事件
+`task.created`、`task.notified`、`task.completed`，并用 `ctx.info` 向 MCP
+客户端发进度行，会显示 MCP 日志消息的客户端因此能展示任务进度。
 
 ## Server 自检 resource
 
@@ -176,47 +176,47 @@ ChatGPT Desktop / Claude Desktop / Cursor 等客户端原生渲染，避免在�
 - **config_manager**: 配置管理
 - **exceptions**: 统一异常定义与错误响应
 - **notification_manager**: 通知管理
-- **protocol**: 协议版本、Capabilities、服务器时钟 —— 前后端契约的单一事实来源
+- **protocol**: 协议版本、Capabilities、服务器时钟，是前后端契约的单一事实来源
 - **state_machine**: 连接 / 内容 / 交互状态机（与前端 `state.js` 常量一一对应）
-- **server**: MCP 服务器入口 —— `interactive_feedback` 工具注册、多任务队列生命周期、通知集成与 `main()` 事件循环
-- **server_feedback**: 从 `server.py` 抽出的 `interactive_feedback` 工具实现 —— 任务轮询、上下文管理、未装饰的工具函数本体（注册仍在 `server.mcp`）
+- **server**: MCP 服务器入口：`interactive_feedback` 工具注册、多任务队列生命周期、通知集成与 `main()` 事件循环
+- **server_feedback**: 从 `server.py` 抽出的 `interactive_feedback` 工具实现：任务轮询、上下文管理、未装饰的工具函数本体（注册仍在 `server.mcp`）
 - **server_config**: MCP 服务器配置与工具函数（数据类、常量、输入验证、响应解析）
-- **service_manager**: Web 服务编排层 —— 进程生命周期管理、HTTP 客户端、Web UI 启动与健康检查
+- **service_manager**: Web 服务编排层：进程生命周期管理、HTTP 客户端、Web UI 启动与健康检查
 - **task_queue**: 任务队列
-- **task_queue_singleton**: 轻量级 `TaskQueue` 单例访问器（与 `server.py` 解耦）—— 让 Web UI 子进程不再为了拿一个 task queue 而触发 `fastmcp` / `mcp` 整条依赖链加载（R20.8 启动延迟优化）
-- **web_ui**: Flask Web UI 主类 —— 多任务面板、文件上传、通知、mDNS 发布、安全中间件与浏览器引导
-- **web_ui_security**: 安全策略 Mixin —— IP 访问控制、CSP 安全头注入、网络安全配置加载（通过 MRO 注入 `WebFeedbackUI`）
+- **task_queue_singleton**: 轻量级 `TaskQueue` 单例访问器（与 `server.py` 解耦）。Web UI 子进程为了拿一个 task queue，不会再加载 `fastmcp` / `mcp` 整条依赖链
+- **web_ui**: Flask Web UI 主类：多任务面板、文件上传、通知、mDNS 发布、安全中间件与浏览器引导
+- **web_ui_security**: 安全策略 Mixin：IP 访问控制、CSP 安全头注入、网络安全配置加载（通过 MRO 注入 `WebFeedbackUI`）
 - **web_ui_validators**: 网络安全配置 / 超时校验的纯函数（从 `web_ui.py` 抽出；测试 / CLI / 配置热更新均可安全复用）
 
 ### 工具模块
 
-- **bark_options**: Bark 推送的可选参数（R1095）—— 级别、音量、铃声、响铃、分组、存档、保留时间、副标题、图片、Markdown 这些设置的取值范围与规范化函数，以及把它们写进请求体的唯一入口（含 4096 字节推送上限内的截断）；只依赖标准库，Web UI 路由导入它时不会加载通知栈
-- **bark_retract**: 任务结束时把 Bark 推送从手机上撤下来所依赖的账本（R1096）—— 哪个任务向哪个服务器发过推送、任务是否已经结束、还欠哪几条删除；只管状态，不发请求，只依赖标准库
+- **bark_options**: Bark 推送的可选参数：级别、音量、铃声、响铃、分组、存档、保留时间、副标题、图片、Markdown 这些设置的取值范围与规范化函数，以及把它们写进请求体的唯一入口（含 4096 字节推送上限内的截断）。只依赖标准库，Web UI 路由导入它时不会加载通知栈
+- **bark_retract**: 任务结束时把 Bark 推送从手机上撤下来所依赖的账本：哪个任务向哪个服务器发过推送、任务是否已经结束、还欠哪几条删除。只管状态，不发请求，只依赖标准库
 - **config_utils**: 配置工具函数
-- **dir_settings**: 目录列表类配置（`skill_dirs`、`local_image_dirs`）的共用处理 —— `auto` 令牌、规范化与 `~` 展开
+- **dir_settings**: 目录列表类配置（`skill_dirs`、`local_image_dirs`）的共用处理：`auto` 令牌、规范化与 `~` 展开
 - **feedback_types**: Web UI 路由使用的轻量反馈结果类型，避免为了类型导入 Pydantic 较重的配置模块
 - **i18n**: 后端轻量 i18n（请求语言检测 + 本地化消息查表）
-- **local_images**: 提示词里的本地图片 —— 识别 Markdown / HTML 图片引用，只在允许的目录内读取（realpath、符号链接、类型与大小检查），并改写成按任务提供的图片 URL
-- **mcp_tool_call_metrics**: MCP 工具调用计数器中间件（R187 / T2）—— 为 `/api/system/metrics` 的 `aiia_mcp_tool_calls_total{tool,status}` Prometheus 指标提供数据源
-- **process_meta**: 进程启动时间与 git 构建信息（只依赖标准库）—— MCP 服务器与 Web UI 的 `/api/system/health`、`/api/system/metrics` 共用；Web UI 进程回答这两个端点时不必 import `server`（整个 MCP 栈）（R904）
-- **prompt_switching**: 提示语的自动切换（R1099）—— 没人回答时 AI 读到哪一句重调提示语（按连续没人回答的轮数）、回答后面追加哪一个后缀（按任务的 `loop_phase` 与 `header_label`）；`resubmit_followups`、`resubmit_mode`、`prompt_suffix_presets` 背后的规范化函数与选择函数，只依赖标准库
+- **local_images**: 提示词里的本地图片：识别 Markdown / HTML 图片引用，只在允许的目录内读取（realpath、符号链接、类型与大小检查），并改写成按任务提供的图片 URL
+- **mcp_tool_call_metrics**: MCP 工具调用计数器中间件，为 `/api/system/metrics` 的 `aiia_mcp_tool_calls_total{tool,status}` Prometheus 指标提供数据
+- **process_meta**: 进程启动时间与 git 构建信息（只依赖标准库）。MCP 服务器与 Web UI 的 `/api/system/health`、`/api/system/metrics` 共用，Web UI 进程回答这两个端点时不必 import `server`（整个 MCP 栈）
+- **prompt_switching**: 提示语的自动切换：没人回答时 AI 读到哪一句重调提示语（按连续没人回答的轮数），回答后面追加哪一个后缀（按任务的 `loop_phase` 与 `header_label`）。含 `resubmit_followups`、`resubmit_mode`、`prompt_suffix_presets` 背后的规范化函数与选择函数，只依赖标准库
 - **runtime_constants**: 低成本导入的运行时超时常量，供 Web UI、任务队列与 server config 共享
 - **rw_lock**: 轻量读写锁原语，供队列与兼容性测试复用
 - **shared_types**: 共享 TypedDict 类型定义
-- **skill_catalog**: 反馈输入框 `/` 选择器背后的技能与命令目录 —— front matter 读取、有界目录扫描、只输出展示元数据（不含绝对路径与文件正文）、缓存 30 秒
-- **sse_event_schemas**: SSE 事件 schema 注册表（R198 / Cycle 7）—— 集中定义每种已知 SSE `event_type` 及其 payload 字段集；测试确保 `_sse_bus.emit("<literal>", ...)` 的每个调用点都有匹配的 schema 项
+- **skill_catalog**: 反馈输入框 `/` 选择器背后的技能与命令目录：front matter 读取、有界目录扫描、只输出展示元数据（不含绝对路径与文件正文）、缓存 30 秒
+- **sse_event_schemas**: SSE 事件 schema 注册表：集中定义每种已知 SSE `event_type` 及其 payload 字段集。测试确保 `_sse_bus.emit("<literal>", ...)` 的每个调用点都有匹配的 schema 项
 - **notification_models**: 通知数据模型
 - **notification_providers**: 具体通知后端实现（Web Push / 系统声音 / Bark / 移动振动 / macOS 原生）
 - **task_constants**: 低成本导入的任务常量，供任务队列与 Web UI 冷启动路径使用
-- **text_safety**: 孤立代理项修复 —— 把来自不受信任 JSON 的未配对 UTF-16 代理项替换成 U+FFFD，避免请求里一个转义就让 MCP 服务器进程退出（R845）
+- **text_safety**: 孤立代理项修复：把来自不受信任 JSON 的未配对 UTF-16 代理项替换成 U+FFFD，避免请求里一个转义就让 MCP 服务器进程退出
 - **file_validator**: 文件验证
 - **enhanced_logging**: 日志增强
-- **remote_environment**: SSH / WSL 远程环境探测（R225）—— 纯函数探针；Web UI 启动横幅据此在 host 为回环且检测到远程会话时，给出可操作的端口转发提示
-- **web_ui_config_sync**: 配置热更新回调 —— 把 `feedback.frontend_countdown` 与网络安全配置变更同步到运行中的任务 / Web UI 实例
-- **web_ui_markdown**: Python-Markdown 扩展 —— 消息里的原始 HTML 一律当文字显示（只有 `<br>` 是换行），与网页和面板自带 `marked` 配置的策略一致（R1058）
-- **web_ui_mdns**: mDNS / DNS-SD 生命周期 Mixin —— 服务发现、注册、注销
-- **web_ui_mdns_utils**: mDNS 纯函数辅助 —— 主机名规范化、虚拟网卡过滤、IPv4 探测
-- **web_ui_rate_limiter**: Web UI 轻量内存限流器 —— 保留 Flask-Limiter 的装饰器接口（`limit`、`exempt`），不依赖任何第三方包
+- **remote_environment**: SSH / WSL 远程环境探测：纯函数探针。Web UI 启动横幅据此在 host 为回环且检测到远程会话时，给出可操作的端口转发提示
+- **web_ui_config_sync**: 配置热更新回调：把 `feedback.frontend_countdown` 与网络安全配置变更同步到运行中的任务 / Web UI 实例
+- **web_ui_markdown**: Python-Markdown 扩展：消息里的原始 HTML 一律当文字显示（只有 `<br>` 是换行），与网页和面板自带 `marked` 配置的策略一致
+- **web_ui_mdns**: mDNS / DNS-SD 生命周期 Mixin：服务发现、注册、注销
+- **web_ui_mdns_utils**: mDNS 纯函数辅助：主机名规范化、虚拟网卡过滤、IPv4 探测
+- **web_ui_rate_limiter**: Web UI 轻量内存限流器：保留 Flask-Limiter 的装饰器接口（`limit`、`exempt`），不依赖任何第三方包
 - **web_ui_wsgi**: 可选 WSGI app factory，用于生产风格 runner，同时保留本地 Flask dev-server 默认路径
 
 ---

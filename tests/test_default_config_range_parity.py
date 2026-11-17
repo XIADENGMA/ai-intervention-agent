@@ -1,30 +1,11 @@
-r"""防回归：``config.toml.default`` 注释中的数值范围必须 = ``shared_types.SECTION_MODELS`` 实际允许范围。
+r"""``config.toml.default`` 注释里的数值范围须与 ``SECTION_MODELS`` 钳位一致。
 
-历史背景
----------
-v1.5.x 早期发现两条平行的范围漂移：
+只覆盖 TOML 模板（v1.5+ 随包分发 TOML；JSONC 样例已移除，旧文件仍可由
+``config_manager`` 迁移）。
 
-1. ``docs/configuration{,.zh-CN}.md`` 表格里的范围数字落后于 Pydantic
-   ``_clamp_int`` 边界（已在 ``test_config_docs_range_parity.py`` 锁住）。
-2. ``config.toml.default`` 的 inline 注释也落后了同样的数字
-   （例如 ``range [60, 3600]`` / ``范围 [30, 250]``）——这是用户**首次接触
-   配置时看到的文档**，比 ``docs/configuration*.md`` 还要面向新人。
-   修复后加这个回归位以防再次漂移。
-
-R76 起本测试只覆盖 TOML 模板。``config.jsonc.default`` 已被 R76 移除
-（v1.5+ 主线只随包分发 TOML 模板，v1.4 之前的 JSONC 配置仍由
-``config_manager`` 的 auto-migrate 路径兼容，但不再有独立 ``.default`` 样例）。
-
-设计原则
---------
-- 复用 ``test_config_docs_range_parity._introspect_field_bounds`` introspection；
-  避免硬编码 ``(10, 7200)`` 之类的常数。
-- 解析策略：默认配置文件的注释都形如 ``range [lo, hi]`` 或 ``范围 [lo, hi]``，
-  紧接其后是一行 ``key = val`` (TOML)。我们扫描每行，捕获 range，再用滑动
-  窗口在后续 5 行内找首个有效 key —— 5 行的窗口足以覆盖跨多行注释（例
-  如「作用：限制...」）但不会跨越到下一个字段。
-- 不要求 default 文件覆盖**所有** SECTION_MODELS 字段（注释里没写范围的字段
-  跳过）；但凡是写了 ``range/范围 [..]`` 的字段，必须与 introspect 结果一致。
+- 复用 ``test_config_docs_range_parity._introspect_field_bounds``，不硬编码边界。
+- 注释形如 ``range [lo, hi]`` 或 ``范围 [lo, hi]``，其后 5 行内找 ``key = val``。
+- 注释未写范围的字段跳过；写了范围的必须与 introspect 结果一致。
 """
 
 from __future__ import annotations
@@ -67,7 +48,7 @@ def _parse_default_ranges(
     r"""扫一份 default 文件，输出 ``{section: {key: (lo, hi)}}``，仅覆盖注释里写了范围的字段。"""
     if fmt != "toml":
         raise ValueError(
-            f"R76 起仅支持 toml 模板解析；收到 fmt={fmt!r}（仅作为接口安全网）",
+            f"仅支持 toml 模板解析；收到 fmt={fmt!r}（仅作为接口安全网）",
         )
     text = path.read_text(encoding="utf-8")
     lines = text.splitlines()
@@ -125,7 +106,7 @@ class TestDefaultConfigRangeParity(unittest.TestCase):
             for key, (lo, hi) in code_kvs.items():
                 default_kvs = default_ranges.get(section, {})
                 if key not in default_kvs:
-                    # default 注释里没写范围（比如 host、language）—— 静默跳过
+                    # default 注释里没写范围（比如 host、language）则静默跳过
                     continue
                 default_lo, default_hi = default_kvs[key]
                 with self.subTest(fmt=fmt, section=section, key=key):

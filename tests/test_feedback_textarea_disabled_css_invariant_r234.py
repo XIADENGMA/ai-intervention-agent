@@ -1,44 +1,8 @@
-"""R234 / Cycle 14 · F-cycle13-2: feedback-textarea disabled visual lives in CSS, not JS inline.
+"""Disabled feedback textarea visuals live in CSS, not JS inline styles.
 
-Why this invariant
-------------------
-
-R229 sank the disabled-state visuals for ``#submit-btn`` and
-``#insert-code-btn`` from JS inline styles into CSS ``:disabled`` rules
-(with ``!important`` to override the brand-gradient ``!important``).
-At that time R229 explicitly left ``feedback-text`` (the textarea)
-alone with a defensive comment + invariant test, on the rationale
-that ``.feedback-textarea`` CSS does not use ``!important`` so the JS
-inline writes actually take effect.
-
-R234 reverses that decision after observing two things:
-
-1. The JS inline values were ``#2c2c2e`` / ``#8e8e93`` /
-   ``rgba(255,255,255,0.03)`` / ``#f5f5f7`` — all **dark-theme-only
-   hex codes**. On light theme the disabled textarea showed dark
-   colors on a beige page, with reversed contrast. Same class of bug
-   R229 fixed for buttons (theme-incorrect inline color override).
-2. After R229 + R230 + R232 standardized "visual state belongs to
-   CSS, JS only flips the `disabled` attribute" across button and
-   icon paths, the textarea was the only outlier. Inconsistency is
-   itself a maintenance hazard.
-
-R234 lock:
-
-* CSS has ``.feedback-textarea:disabled`` rule for the default (dark)
-  theme.
-* CSS has ``[data-theme="light"] .feedback-textarea:disabled`` rule.
-* Light-theme rule uses ``!important`` because the enabled-state
-  light-theme rule
-  ``[data-theme="light"] .feedback-textarea { background: ... !important }``
-  also uses ``!important`` and would otherwise win.
-* Both rules include ``cursor: not-allowed`` (UX cue) and
-  ``background`` + ``color`` + ``border-color`` (visual cue triple).
-
-Companion test in R229's file (``TestFeedbackTextareaInlineStyleRemovedByR234``)
-asserts the JS side: ``enableSubmitButton`` does not write inline
-color/background/cursor for the textarea (``disableSubmitButton`` was
-later removed outright: nothing called it).
+Buttons use ``:disabled`` rules; the textarea had dark-theme-only inline hex that broke light theme.
+This file locks dark and light ``.feedback-textarea:disabled`` rules, including light-theme
+``!important`` where the enabled rule also uses it.
 """
 
 from __future__ import annotations
@@ -68,9 +32,9 @@ class TestDarkThemeDisabledRule(unittest.TestCase):
             css,
             r"\.feedback-textarea:disabled",
             msg=(
-                "R234 invariant: 必须有 .feedback-textarea:disabled 规则。"
-                "缺失会让 R234 删掉 JS inline 后, 禁用 textarea 视觉与启用一致, "
-                "用户察觉不到 textarea 被禁用 (R229 同款 bug)。"
+                "必须有 .feedback-textarea:disabled 规则。"
+                "缺失时去掉 JS inline 后禁用与启用视觉相同，"
+                "用户察觉不到 textarea 被禁用。"
             ),
         )
 
@@ -82,9 +46,9 @@ class TestDarkThemeDisabledRule(unittest.TestCase):
                 prop,
                 block,
                 msg=(
-                    f"R234 invariant: 深色模式 .feedback-textarea:disabled 必须"
+                    f"深色模式 .feedback-textarea:disabled 必须"
                     f"声明 {prop}; 缺失会让禁用视觉漏掉关键提示 (cursor: not-allowed"
-                    "是悬停提示, background/color/border 是静态视觉, 缺一不可)。"
+                    "是悬停提示，background/color/border 是静态视觉，缺一不可)。"
                 ),
             )
 
@@ -96,10 +60,10 @@ class TestLightThemeDisabledRule(unittest.TestCase):
             css,
             r'\[data-theme="light"\]\s+\.feedback-textarea:disabled',
             msg=(
-                "R234 invariant: 必须有 [data-theme='light'] .feedback-textarea:disabled "
-                "规则。R229 同款问题: 启用规则 [data-theme='light'] .feedback-textarea "
-                "用了 !important, 不加同 specificity + !important 的 :disabled 规则会"
-                "让浅色主题禁用视觉与启用一致。"
+                "必须有 [data-theme='light'] .feedback-textarea:disabled 规则。"
+                "启用规则用了 !important 时，"
+                "须用同 specificity + !important 的 :disabled 规则，"
+                "否则浅色主题禁用视觉与启用一致。"
             ),
         )
 
@@ -114,9 +78,9 @@ class TestLightThemeDisabledRule(unittest.TestCase):
             "!important",
             block,
             msg=(
-                "R234 invariant: 浅色模式 :disabled 规则必须用 !important, 否则启用"
+                "浅色模式 :disabled 规则必须用 !important, 否则启用"
                 "规则的 'background: var(--bg-input, #e8e6dc) !important' 永远赢, "
-                "禁用视觉退化为零 (R229 同款根因)。"
+                "禁用视觉退化为零。"
             ),
         )
 
@@ -132,7 +96,7 @@ class TestLightThemeDisabledRule(unittest.TestCase):
 
 
 class TestUsesThemeAgnosticRgba(unittest.TestCase):
-    """禁用规则用 rgba 半透明而非 brand-color hex (避免触发 R66 brand drift)。"""
+    """禁用规则用 rgba，不用 brand-color 字面 hex。"""
 
     def test_dark_disabled_uses_rgba(self) -> None:
         css = _read(CSS_PATH)
@@ -141,10 +105,10 @@ class TestUsesThemeAgnosticRgba(unittest.TestCase):
             "rgba(",
             block,
             msg=(
-                "R234 invariant: 深色模式 :disabled 规则推荐用 rgba 半透明 (例如 "
-                "rgba(255,255,255,0.02))而非 hex 直写, 避免触发 R66 brand-color "
-                "drift 检测 (R229 同款做法)。如果未来用 var(--xxx) 等 design "
-                "token 替换, 请同步更新此测试或移除。"
+                "深色模式 :disabled 规则推荐用 rgba 半透明 (例如 "
+                "rgba(255,255,255,0.02))而非 hex 直写，避免 brand-color "
+                "drift 检测。若改用 var(--xxx) 等 design token，"
+                "请同步更新此测试或移除。"
             ),
         )
 

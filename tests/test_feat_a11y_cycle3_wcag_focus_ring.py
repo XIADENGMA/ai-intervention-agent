@@ -1,28 +1,8 @@
-"""a11y-audit-cycle-3 Track A (R258) · WCAG 1.4.11 focus ring contrast invariants。
+"""WCAG 1.4.11：``--focus-ring-color`` 在深浅主题上相对背景 ≥ 3:1。
 
-背景
-----
-
-cycle-2 完成 1.4.3 (text contrast)。cycle-3 进入 1.4.11 (UI 组件 /
-non-text contrast)，覆盖 focus indicator、border、状态指示器等。
-
-cycle-3 §2 audit finding：
-- dark ``--primary-500`` #a855f7 on bg-primary  = 4.38:1 ✅
-- dark ``--primary-500`` on bg-secondary       = 3.84:1 ✅
-- **light ``--primary-500`` #d97757 on bg-primary  = 2.50:1 ❌**
-- **light ``--primary-500`` on bg-secondary       = 2.96:1 ❌**
-
-Track A 落地：
-1. 新 token ``--focus-ring-color`` 单一职责（不与 brand 色绑死）：
-   - dark = ``#a855f7`` (reuse, 已合规)
-   - light = ``#b35a3c`` (深 Anthropic orange, 3.78/4.49 ≥ 3:1)
-2. ``:focus-visible`` rule 改用 ``var(--focus-ring-color, var(--primary-500, currentColor))``
-3. 媒体查询 ``(prefers-color-scheme: light)`` block mirror
-
-回归契约（共 6 cases）
-----------------------
-
-针对 WCAG 1.4.11 ≥ 3:1，所有 token × bg 组合检查 + rule 集成验证。
+浅色主题原 ``--primary-500`` 作 focus 色不达标；改用独立 token，
+``@layer a11y`` 内 ``:focus-visible`` 引用 ``var(--focus-ring-color, ...)``，
+``prefers-color-scheme: light`` 块须镜像 token。
 """
 
 from __future__ import annotations
@@ -90,7 +70,7 @@ def _extract_token_in_scope(css: str, scope_signature: str, token_name: str) -> 
 
 
 class TestFocusRingDarkContrast(unittest.TestCase):
-    """R258 · dark theme focus ring WCAG 1.4.11 ≥ 3:1."""
+    """Dark theme focus ring contrast ≥ 3:1."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -121,7 +101,7 @@ class TestFocusRingDarkContrast(unittest.TestCase):
 
 
 class TestFocusRingLightContrast(unittest.TestCase):
-    """R258 · light theme (explicit data-theme) focus ring WCAG 1.4.11."""
+    """Light ``data-theme`` focus ring contrast ≥ 3:1."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -153,7 +133,7 @@ class TestFocusRingLightContrast(unittest.TestCase):
 
 
 class TestFocusRingMediaQueryMirror(unittest.TestCase):
-    """R258 · system-light media query must mirror --focus-ring-color。"""
+    """System light media query must set ``--focus-ring-color``."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -177,14 +157,13 @@ class TestFocusRingMediaQueryMirror(unittest.TestCase):
         self.assertIn(
             "--focus-ring-color:",
             self.block,
-            "system-light media query 必须 override --focus-ring-color 否则 "
-            "系统 light 用户 fall through 到 dark token (mirror lesson "
-            "from cycle-2 §6 L5)",
+            "system-light media query 必须 override --focus-ring-color，"
+            "否则系统 light 用户会 fall through 到 dark token。",
         )
 
 
 class TestFocusVisibleRuleUsesNewToken(unittest.TestCase):
-    """R258 · :focus-visible rule 必须用 var(--focus-ring-color, ...)。"""
+    """Global ``:focus-visible`` in ``@layer a11y`` uses ``--focus-ring-color``."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -192,12 +171,7 @@ class TestFocusVisibleRuleUsesNewToken(unittest.TestCase):
 
     @classmethod
     def _extract_a11y_layer_focus_visible_body(cls) -> str:
-        """专门抓 ``@layer a11y { ... :focus-visible { ... } }`` 内的规则体。
-
-        css 里有多处 ``:focus-visible``（每个组件自带 outline 覆盖），但本
-        cycle Track A 改的是 ``@layer a11y`` 内的**全局基底**规则，所以
-        必须特定 scope 抓取。
-        """
+        """Extract ``:focus-visible`` rule body inside ``@layer a11y`` only."""
         idx_layer = cls.css.find("@layer a11y")
         assert idx_layer != -1, "@layer a11y 必须存在"
         # 抓 layer 块整体
@@ -214,9 +188,7 @@ class TestFocusVisibleRuleUsesNewToken(unittest.TestCase):
                     break
         assert end_idx != -1
         layer_body = cls.css[open_idx + 1 : end_idx]
-        # 在 layer 内找独立的 ``:focus-visible {`` 规则（避免匹配到 selector
-        # ``:focus:not(:focus-visible)`` —— 那是 "去掉 outline" 的规则，不
-        # 是 cycle-3 要审查的那条）。
+        # Match standalone :focus-visible {, not :focus:not(:focus-visible)
         fv_match = re.search(
             r"(?<!\()\s*:focus-visible\s*\{",
             layer_body,

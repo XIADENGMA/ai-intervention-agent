@@ -1,45 +1,14 @@
 #!/usr/bin/env python3
-"""feat-zhtw-locale (§3.3): 派生 zh-TW.json 从 zh-CN.json。
+"""feat-zhtw-locale：从 zh-CN.json 合并派生 zh-TW.json（及 VS Code 宿主文案）。
 
-设计取舍
---------
-1. **零运行时依赖**：本脚本是 dev-only，不进 Python 运行时依赖图，
-   也不要求其它环境装 OpenCC / opencc-python-reimplemented，
-   避免增加项目体积 + license 复杂度。
-2. **inline 双层替换**：先做高频 GUI 词组替换（从左到右，每个位置取最长命中，
-   一趟扫完，替换结果不会被再次扫描），
-   再做字符级简-繁映射。词组覆盖了真正影响台湾用户体验的术语
-   （设置→設定 / 软件→軟體 / 文件→檔案 / 视频→影片 等），
-   字符表覆盖了其余高频 hanzi。
-3. **MVP，待 native review**：不是完美翻译。输出的 zh-TW.json 顶部
-   会注入 ``_meta.translationNote`` 标注派生来源 + 反馈渠道，
-   邀请繁体中文用户走 PR 做 polish（仓库 / 翻译平台都可接受）。
-4. **默认合并，不覆盖手改**：zh-TW.json 里已有的译文原样保留，只为缺失的
-   key 从 zh-CN 派生；zh-CN 里已不存在的 key 会被删除；key 顺序跟随
-   zh-CN；``_meta`` 保留；内容没变就不写文件（重跑 idempotent，也不会
-   动 mtime）。``--force`` 才整体重新派生（丢弃全部手改）。
-5. **宿主文案（R1073）**：``--variant nls`` / ``--variant l10n`` 派生 VS Code 自己按文件名
-   读取的两份宿主文案（``package.nls.zh-tw.json``、``l10n/bundle.l10n.zh-tw.json``）。它们是
-   纯 key → 文案的映射，没有地方放 ``_meta``（那会多出一条字符串），所以这两个 variant 不
-   注入 ``_meta``，其余规则相同。
+dev-only，不依赖 OpenCC。先按 ``PHRASE_MAP`` 做最长匹配词组替换，再用
+``CHAR_MAP_v2`` 做字符级简繁映射。默认合并：已有 zh-TW 译文保留，只补缺失
+key；``--force`` 全量覆盖手改。Web locale 会写 ``_meta.translationNote``；
+``--variant nls`` / ``l10n`` 对应 ``package.nls.zh-tw.json`` 与
+``bundle.l10n.zh-tw.json``，无 ``_meta`` 槽位故不注入。
 
-什么时候重跑
-------------
-- zh-CN.json 新增了 key → 直接跑本脚本（合并模式），zh-TW.json 才会同步
-  出现新 key（否则 zh-TW 用户看到的是 fallback 到英文），再复核新派生的译文。
-- zh-CN.json 改了某条已有文案 → 脚本不会动 zh-TW 里的旧译文：手改那一条，
-  或先把它从 zh-TW.json 删掉再跑脚本重新派生。
-- PHRASE_MAP / CHAR_MAP_v2 扩充后只影响之后新派生的 key；要对全部文案生效
-  用 ``--force``，并先看 diff（它会覆盖手改）。
-- ``--check`` 只报告 zh-TW 相对 zh-CN 缺的 / 多的 key，不写文件，发版清单用它。
-
-后续 native polish
-------------------
-- 长期方案：维护者可直接 hand-edit zh-TW.json，不必回到 script 端。
-  invariant 测试锁定 *存在性*、*schema 同构* 和「不含简体专用字」，不锁定
-  具体措辞。
-- 如果维护者手改了 zh-TW.json 然后下游又要从 zh-CN 重跑本脚本，
-  默认的合并模式会保留手改，只补缺失的 key；``--check`` 只做 schema diff。
+zh-CN 增 key 后应重跑合并；改已有 zh-CN 文案不会自动覆盖 zh-TW 里旧译文。
+``--check`` 只报 key 差异，不写盘。
 """
 
 from __future__ import annotations
@@ -66,10 +35,8 @@ _VARIANTS: dict[str, tuple[Path, Path]] = {
         _VSCODE_LOCALES_DIR / "zh-CN.json",
         _VSCODE_LOCALES_DIR / "zh-TW.json",
     ),
-    # The two files VS Code itself reads for the extension host (R1073): the manifest strings and
-    # the strings of ``vscode.l10n.t``.  VS Code lower-cases the display language and looks for the
-    # file by that exact name, so the tag is ``zh-tw`` (the id of the Traditional Chinese language
-    # pack; an operating system set to zh-HK, zh-MO or zh-Hant is mapped to it as well).
+    # VS Code 按文件名读取扩展宿主文案（manifest 与 ``vscode.l10n.t`` bundle）。
+    # 显示语言会小写，故输出文件名为 ``zh-tw``（繁体语言包 id；zh-HK/zh-MO/zh-Hant 也映射到此）。
     "nls": (
         _VSCODE_DIR / "package.nls.zh-cn.json",
         _VSCODE_DIR / "package.nls.zh-tw.json",
@@ -348,8 +315,7 @@ PHRASE_MAP: dict[str, str] = {
     "构建": "建置",
     "编译": "編譯",
     "脚本": "指令碼",
-    # 诊断开关 holds the phrase 断开 (-> 中斷): without 诊断 here it came out as 診中斷關 (R1073).
-    # 判断 and 推断 end in the same 断 and are followed by 开 as often (判断开关, 推断开始).
+    # 「诊断」「判断」「推断」须单独映射，避免「断」被字符表提前替换。
     "诊断": "診斷",
     "判断": "判斷",
     "推断": "推斷",
@@ -744,8 +710,7 @@ CHAR_MAP_v2: dict[str, str] = {
     "静": "靜",
     "横": "橫",
     "进": "進",
-    # R1073: characters of the extension host's own texts (the manifest strings and the
-    # ``vscode.l10n.t`` bundle) that had no entry, so deriving them left Simplified text behind.
+    # 扩展宿主文案里曾缺映射的常用字（manifest / l10n bundle）。
     "别": "別",
     "杂": "雜",
     "档": "檔",
@@ -757,7 +722,7 @@ CHAR_MAP_v2: dict[str, str] = {
     "报": "報",
     "毁": "毀",
     "脚": "腳",
-    # R1097: characters of the Bark push-option texts (the settings page) that had no entry.
+    # Bark 推送选项文案（设置页）曾缺映射的字。
     "专": "專",
     "声": "聲",
     "称": "稱",
@@ -990,8 +955,7 @@ def main(argv: list[str]) -> int:
         default="web",
         help=(
             "Locale target. 'web' = src/.../static/locales/ (default). "
-            "'vscode' = packages/vscode/locales/ (cr32 §3.2 fix, extension's "
-            "zh-CN.json → zh-TW.json with the same PHRASE/CHAR mapping). "
+            "'vscode' = packages/vscode/locales/ (same PHRASE/CHAR mapping as web). "
             "'nls' = packages/vscode/package.nls.zh-cn.json → package.nls.zh-tw.json and "
             "'l10n' = packages/vscode/l10n/bundle.l10n.zh-cn.json → bundle.l10n.zh-tw.json "
             "(the host strings VS Code reads by file name; no _meta block)."

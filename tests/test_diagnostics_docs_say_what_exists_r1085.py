@@ -1,34 +1,8 @@
-"""R1085: what the docs and the descriptions of the diagnostics surface say is what exists.
+"""Docs and MCP text for diagnostics must match what the server returns.
 
-Two sets of statements had stopped being true.
-
-1. ``docs/mcp_tools.md`` and its zh-CN twin described ``aiia://server/info`` with a ``task_queue``
-   of "initialized + size + pending".  R989 (the user's 20A) replaced that block by ``held_by``
-   and the counts ``total`` / ``pending`` / ``active``; the docs were not touched.  Five blocks
-   (``build``, ``process``, ``interactive_feedback``, ``sse_bus``, ``recent_logs``) were never in
-   them, and the description the resource gives to MCP clients named only some of its keys.
-
-2. The OpenAPI text of ``GET /api/system/sse-stats`` said it serves the VS Code status bar and a
-   Web UI status panel, and that of ``GET /api/system/recent-logs`` said a "PWA / VS Code status
-   panel" can pull the log through it.  No page, panel or extension of this project calls either
-   (the activity panel that did was removed by feat-remove-test).  The caller they have is the MCP
-   server: ``aiia://server/info`` takes its ``sse_bus`` and the Web UI's part of ``recent_logs``
-   from them.
-
-What the tests pin:
-
-* the table in each language lists exactly the top-level keys of the resource's answer, both
-  languages list the same keys, and the keys the table names inside a block are the keys that block
-  has (exactly, for the blocks whose shape is fixed; as a subset for ``sse_bus``, whose counters it
-  leaves to the endpoint).  The answer is the real one: a Web UI behind the Flask test client
-  answers the resource's own requests, in three states (the Web UI not running, running, running
-  and answering from the one-second cache);
-* the description the resource gives to MCP clients names every top-level key;
-* the resource really asks the Web UI for both endpoints, and no client file (the page's scripts and
-  templates, the panel's and the extension host's sources) names either of them; while that holds,
-  the OpenAPI text of both says the project's own clients do not call them, and it says the
-  resource does; the first client that calls one has to change the text and this test together;
-* the scanners' own cases, so that they cannot go quiet.
+Locks ``aiia://server/info`` key tables (en / zh-CN), the resource description,
+OpenAPI notes for ``sse-stats`` and ``recent-logs``, and the fact that only the
+MCP resource calls those endpoints from this repo.
 """
 
 from __future__ import annotations

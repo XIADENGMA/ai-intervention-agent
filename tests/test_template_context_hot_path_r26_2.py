@@ -1,52 +1,12 @@
-"""R26.2 性能不变量：``_get_template_context`` 热路径优化的契约保护。
+"""``_get_template_context`` 热路径优化契约。
 
-背景
-====
+每次页面 GET 与 webview 重渲染都会调用。须具备：
 
-``WebFeedbackUI._get_template_context()`` 在两条路径上跑：
-- 浏览器对 ``/`` 的每次 GET（人类用户每次刷新页面）。
-- VS Code webview 的 ``_getHtmlContent`` 重渲染（``resolveWebviewView`` 初始 +
-  ``setUrl`` 切换 + 语言切换 re-render 等场景，单次会话可能 5-10 次）。
-
-R26.2 之前每次调用做了三件浪费的事情：
-1. 重新分配 12 元素的 ``_RTL_LANG_PREFIXES`` tuple，对每个 prefix 跑两次
-   ``startswith(p + "-")`` / ``== p`` 比较。
-2. 跑一次 ``Path(__file__).resolve()`` syscall + 字符串拼接得到 ``static_dir``。
-3. 4 次 ``self._get_file_version(static_dir / ...)`` 调用，每次都做 ``Path.stat()``
-   syscall 取 mtime。
-
-R26.2 通过以下三处改动把 ``_get_template_context`` 从 ~0.07 ms 降到 ~0.04 ms：
-
-(1) ``_RTL_LANG_PREFIXES`` 提到模块级 ``frozenset``，``html_dir`` 计算改为
-    单次 ``primary_subtag = html_lang.lower().partition('-')[0]`` + ``in`` 集合查询。
-(2) ``self._static_dir`` 在 ``__init__`` 算好缓存（fallback 走模块级
-    ``_get_module_static_dir()`` 兜底，让 ``object.__new__(WebFeedbackUI)``
-    测试场景仍然可用）。
-(3) ``_compute_file_version`` 自由函数 + ``@lru_cache(maxsize=64)``，按文件路径
-    字符串缓存 stat 结果——进程级缓存命中后零 syscall。
-
-不变量
-======
-
-1. **静态源码**：
-   - ``_RTL_LANG_PREFIXES`` 必须是模块级 ``frozenset[str]``（不是函数内 tuple）。
-   - 必须有模块级 ``_compute_file_version`` 函数且带 ``@lru_cache``。
-   - 必须有模块级 ``_get_module_static_dir`` 函数且带 ``@lru_cache``。
-   - ``WebFeedbackUI.__init__`` 必须给 ``self._static_dir`` 赋值。
-   - ``_get_template_context`` 必须使用 ``getattr(self, '_static_dir', None) or
-     _get_module_static_dir()`` 模式（保证 ``object.__new__`` 兜底）。
-   - ``_get_template_context`` 必须直接调用 ``_compute_file_version(...)``
-     而不是 ``self._get_file_version(...)``（绕过实例方法分发开销）。
-
-2. **行为契约**：
-   - ``_get_template_context`` 返回的 ``html_dir`` 在 RTL 语言（如 ``ar`` /
-     ``he`` / ``fa``）下必须是 ``"rtl"``，LTR 语言（``en`` / ``zh-CN`` / ``ja``
-     等）下必须是 ``"ltr"``。
-   - ``_compute_file_version`` 对同一路径的二次调用必须命中 lru_cache（< 1 µs）。
-   - ``_get_module_static_dir()`` 返回 ``Path``，二次调用必须命中 lru_cache。
-
-3. **向后兼容**：``WebFeedbackUI._get_file_version`` 实例方法仍然存在并转调到
-   ``_compute_file_version``，保证旧的测试与外部调用方继续工作。
+- 模块级 ``_RTL_LANG_PREFIXES`` ``frozenset``，``html_dir`` 用 ``primary_subtag in`` 查询；
+- ``__init__`` 缓存 ``_static_dir``，``_get_module_static_dir`` 带 ``@lru_cache``；
+- 模块级 ``_compute_file_version`` 带 ``@lru_cache``，``_get_template_context`` 直接调用它；
+- ``getattr(self, '_static_dir', None) or _get_module_static_dir()`` 兜底；
+- RTL 语言返回 ``rtl``，其余 ``ltr``；``_get_file_version`` 仍转调 ``_compute_file_version``。
 """
 
 from __future__ import annotations
@@ -60,7 +20,7 @@ import ai_intervention_agent.web_ui as web_ui
 
 
 class TestModuleLevelHotPathConstants(unittest.TestCase):
-    """模块级常量与函数必须按 R26.2 设计存在。"""
+    """模块级常量与缓存函数须按热路径设计存在。"""
 
     def test_rtl_lang_prefixes_is_module_level_frozenset(self) -> None:
         """``_RTL_LANG_PREFIXES`` 必须是 frozenset，避免每次调用重新分配。"""
@@ -73,7 +33,7 @@ class TestModuleLevelHotPathConstants(unittest.TestCase):
             frozenset,
             "``_RTL_LANG_PREFIXES`` 必须是 frozenset（O(1) lookup + 不可变）",
         )
-        # 确认包含核心 RTL 语言
+        # 确认包含 RTL 语言
         for lang in ("ar", "he", "fa", "ur", "yi"):
             with self.subTest(lang=lang):
                 self.assertIn(
@@ -128,7 +88,7 @@ class TestModuleLevelHotPathConstants(unittest.TestCase):
         self.assertLess(
             per_call_us,
             10.0,
-            f"R26.2 缓存命中应 < 10 µs/call，实测 {per_call_us:.3f} µs",
+            f"缓存命中应 < 10 µs/call，实测 {per_call_us:.3f} µs",
         )
 
 
@@ -146,7 +106,7 @@ class TestSourceInvariants(unittest.TestCase):
         self.assertGreaterEqual(
             len(compute_calls),
             4,
-            f"R26.2: ``_get_template_context`` 必须有至少 4 处 ``_compute_file_version`` "
+            f"``_get_template_context`` 必须有至少 4 处 ``_compute_file_version`` "
             f"调用（实际 {len(compute_calls)} 处）",
         )
 
@@ -155,8 +115,8 @@ class TestSourceInvariants(unittest.TestCase):
         self.assertEqual(
             len(self_get_calls),
             0,
-            "R26.2: ``_get_template_context`` 不能再调用 ``self._get_file_version()``"
-            "——应直接走 ``_compute_file_version(str(path))`` 跳过实例方法分发",
+            "``_get_template_context`` 不能再调用 ``self._get_file_version()``"
+            "应直接走 ``_compute_file_version(str(path))`` 跳过实例方法分发",
         )
 
     def test_uses_partition_for_rtl_check(self) -> None:
@@ -166,7 +126,7 @@ class TestSourceInvariants(unittest.TestCase):
         self.assertIn(
             "partition",
             self.func_src,
-            "R26.2: ``html_dir`` 计算应通过 ``html_lang.lower().partition('-')`` "
+            "``html_dir`` 计算应通过 ``html_lang.lower().partition('-')`` "
             "提取主语言子标签",
         )
         # 必须用 ``in _RTL_LANG_PREFIXES`` 集合查询
@@ -177,10 +137,10 @@ class TestSourceInvariants(unittest.TestCase):
         )
         # 不能再用 ``for p in _RTL_LANG_PREFIXES`` 循环模式
         # （docstring 里描述旧实现的 ``startswith(p + "-")`` 文本是允许的，
-        # 那是文档说明而不是代码——我们查的是「真正的循环语句」）
+        # 那是文档说明而不是代码；我们查的是 for/while 循环语句）
         self.assertIsNone(
             re.search(r"\bfor\s+p\s+in\s+_RTL_LANG_PREFIXES\b", self.func_src),
-            "R26.2: 删掉旧的 ``for p in _RTL_LANG_PREFIXES`` 循环——"
+            "删掉旧的 ``for p in _RTL_LANG_PREFIXES`` 循环; "
             "现在用 ``primary_subtag in _RTL_LANG_PREFIXES`` 单次集合查询",
         )
 
@@ -262,7 +222,7 @@ class TestBackwardCompatibilityOfGetFileVersion(unittest.TestCase):
         )
 
     def test_instance_method_returns_default_on_missing_file(self) -> None:
-        """文件不存在时 ``_get_file_version`` 返回 ``"1"``——保持原有 OSError 兜底语义。"""
+        """文件不存在时 ``_get_file_version`` 返回 ``"1"``，保持原有 OSError 兜底语义。"""
         ui = web_ui.WebFeedbackUI(prompt="r26-2-test", port=0)
         result = ui._get_file_version("/nonexistent/path/file.css")
         self.assertEqual(

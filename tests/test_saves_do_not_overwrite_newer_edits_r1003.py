@@ -1,28 +1,10 @@
-"""R1003: a save does not put this process's copy over a newer edit of the file.
+"""Config save must not overwrite a newer on-disk edit.
 
-``ConfigManager`` keeps the config in memory and writes it behind a 3 s debounce; the file watcher
-looks at the file's mtime every 2 s and reloads it when it changed, and the policy is that the
-external edit wins (R876): whatever this process had not saved yet is dropped.  The save itself,
-though, serialised the in-memory config onto the text this process had last read or written
-(``_original_content``) without looking at the file, so the policy held only when the watcher
-looked first.  A hand edit made in the two seconds before a settings change from the page was
-written, or a setting saved by another process on the same file, came back overwritten with this
-process's stale copy, comments included; a process that exited with an old copy did the same to a
-change saved a moment before.  ``_save_network_security_config_immediate`` (API token rotation,
-the access-control settings) did it every time: it read the file but patched the section into
-``_original_content``, so a hand edit to any other section that the watcher had not loaded yet was
-reverted, and a file that was empty when it was loaded and filled in by hand afterwards was
-written back empty.
-
-Both now compare the file with ``_original_content`` first.  The debounced save (and
-``force_save``) writes nothing when the file changed and reloads it instead: the edit wins, as when
-the watcher looks first, and ``_last_file_mtime`` is left alone so the watcher still sees the
-change and tells the other components.  The network_security save reloads and then patches the
-section into what it read, inside the lock, so the section the caller is waiting for is written and
-the other edit is kept; a file that no longer parses is refused as at load time (R783).  The
-comparison is by content: a touched file (new mtime, same text), a BOM, CRLF line endings and a
-deleted file are not edits.  Nothing here waits for a timer: the delay is parked far away and "the
-time has come" is done by hand, as the timer thread would.
+Saves compared only to ``_original_content``, so hand edits or another process
+could lose. Debounced and immediate saves now read the file first; if content
+differs, reload and skip write. Network-security patches apply to freshly read
+text inside the lock. Content comparison ignores mtime-only touch, BOM/CRLF, and
+missing files.
 """
 
 from __future__ import annotations
@@ -302,7 +284,7 @@ class TestForceSaveAndExit:
         try:
             first.update_section("notification", {"bark_url": "https://first"})
             first.force_save()
-            # 没有改动的进程退出时不保存（R1005），这里要的是带着旧副本、又有修改要写的退出
+            # 无磁盘改动退出不保存；此处模拟带旧副本且有未写修改的退出
             second.update_section("feedback", {"frontend_countdown": 123})
 
             second.shutdown()

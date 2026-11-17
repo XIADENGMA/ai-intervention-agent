@@ -1,13 +1,8 @@
-"""R52-A：``task_queue`` 全部写路径必须走 ``_watched_write_lock``。
+"""``task_queue`` 全部写路径必须使用 ``_watched_write_lock``。
 
-R51-A 起步只把 ``add_task`` 接到 watchdog。R52-A 把剩余 7 处写路径
-（``clear_all_tasks`` / ``update_auto_resubmit_timeout_for_all`` /
-``set_active_task`` / ``complete_task`` / ``remove_task`` /
-``clear_completed_tasks`` / ``cleanup_completed_tasks``）都迁移过来，
-让任何写侧 deadlock 无论发生在哪个方法都会被 daemon 捕获。
-
-本测试用静态扫源码方式锁定契约 —— 任何未来的改动若退回裸
-``self._lock.write_lock()``，CI 立刻 fail。"""
+写方法含 ``add_task``、``clear_all_tasks``、``update_auto_resubmit_timeout_for_all``、
+``set_active_task``、``complete_task``、``remove_task``、``clear_completed_tasks``、
+``cleanup_completed_tasks`` 等。源码扫描禁止裸 ``self._lock.write_lock()``。"""
 
 from __future__ import annotations
 
@@ -31,9 +26,7 @@ WRITE_METHOD_LABEL_MAP = {
     "remove_task": "remove_task",
     "clear_completed_tasks": "clear_completed_tasks",
     "cleanup_completed_tasks": "cleanup_completed_tasks",
-    # cr32 §3.1 fix [medium] — mining-1 §3.2 +60s extend race-safety
-    # facade。原 race-prone implementation 改为 ``_watched_write_lock``
-    # 包装，label 加入 expected set 锁住 invariant。
+    # ``extend_task_deadline`` / ``freeze_task_deadline`` use ``_watched_write_lock``.
     "extend_task_deadline": "extend_task_deadline",
     "freeze_task_deadline": "freeze_task_deadline",
 }
@@ -66,7 +59,7 @@ class TestAllWritePathsUseWatchdog(unittest.TestCase):
                     expected,
                     body,
                     f"写方法 {method!r} 应当用 _watched_write_lock(label={expected_label!r}) "
-                    f"包装写锁（R52-A 全覆盖）",
+                    f"包装写锁",
                 )
 
     def test_no_raw_write_lock_remains_in_methods(self) -> None:

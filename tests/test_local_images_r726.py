@@ -1,13 +1,7 @@
-"""R726 · local images in a prompt (``ai_intervention_agent.local_images``).
+"""``local_images``: read prompt Markdown images from disk with strict path and format guards.
 
-An agent shows a screenshot or a chart by writing a Markdown image whose
-destination is a path on its own machine. The MCP process reads the file and
-ships the bytes with the task, so what may be read is the security-relevant
-part: only inside the allowed folders, never through ``..`` or a symlink that
-leads out, only real image files (extension *and* leading bytes, no SVG), only
-within the size and count limits, and never by a UNC / remote ``file:`` host.
-The text scanner must find exactly the images a Markdown renderer would draw
-(not those in code), and must stay linear on hostile input.
+Only allowed directories, no ``..`` or escaping symlinks, magic-byte checks (no SVG), size and count caps,
+no remote ``file:`` hosts. Scanner matches renderer-visible images only and stays linear on hostile input.
 """
 
 from __future__ import annotations
@@ -391,7 +385,7 @@ def test_a_four_space_indent_is_not_a_fence(shots: Path):
     ],
 )
 def test_html_images_become_markdown_images(shots: Path, tag: str, expected: str):
-    # R1062: raw HTML is shown as text (R1058), so a tag that was read cannot stay a tag
+    # Raw HTML renders as text, so ingested markup must not survive as active tags.
     result = run(tag, only(shots))
     assert result.prompt == expected
     assert len(result.images) == 1

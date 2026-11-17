@@ -1,13 +1,4 @@
-"""server_config.py 单元测试。
-
-覆盖配置数据类验证、输入校验、图片处理、MCP 响应构建等分支：
-- WebUIConfig / FeedbackConfig 边界检查
-- validate_input 长文本截断、非法选项过滤
-- _process_image MIME 推断、data URI、边界图片
-- parse_structured_response 完整流程
-- _make_resubmit_response 两种模式
-- _guess_mime_type_from_data 魔数检测
-"""
+"""``server_config.py`` 单元测试：配置类、输入校验、图片与 MCP 响应解析。"""
 
 from __future__ import annotations
 
@@ -468,9 +459,7 @@ class TestParseStructuredResponse(unittest.TestCase):
         self.assertNotIn('response_data.get("images", [])', source)
 
 
-# ──────────────────────────────────────────────────────────
 # 覆盖率补充
-# ──────────────────────────────────────────────────────────
 
 
 class TestAppendPromptSuffixEmpty(unittest.TestCase):

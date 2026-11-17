@@ -8,8 +8,7 @@
 
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
     <style>
-      /* 设计 token —— 与 static/css/main.css 主题变量保持同值同名。
-         暗色（默认）：Claude 暖炭家族；亮色：Anthropic 品牌米色家族。 */
+      /* 主题 token 与 static/css/main.css 同名同值。默认暗色；亮色为米色家族。 */
       :root {
         color-scheme: dark;
         --bg-primary: #1f1e1d;
@@ -31,7 +30,7 @@
           "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji",
           "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
       }
-      /* 亮色主题（用户在主界面手动选择时，由脚本写入 data-theme） */
+      /* 主界面选了亮色时，脚本写入 data-theme="light" */
       [data-theme="light"] {
         color-scheme: light;
         --bg-primary: #e8e6dc;
@@ -44,11 +43,11 @@
         --success-500: #506840;
         --shadow-card:
           0 4px 8px rgba(20, 20, 19, 0.08), 0 8px 16px rgba(20, 20, 19, 0.12);
-        /* R64 同款：亮色按钮 hover 不位移，阴影换 Orange 淡化 */
+        /* 与 main.css 亮色主题一致：按钮 hover 不位移，阴影略淡 */
         --btn-hover-transform: none;
         --btn-hover-shadow: 0 2px 6px rgba(217, 119, 87, 0.25);
       }
-      /* 无显式偏好时跟随系统（与 main.css :root:not([data-theme]) 一致） */
+      /* 未设 data-theme 时跟随系统，与 main.css :root:not([data-theme]) 一致 */
       @media (prefers-color-scheme: light) {
         :root:not([data-theme]) {
           color-scheme: light;
@@ -99,7 +98,7 @@
         box-shadow: var(--shadow-card);
         overflow: hidden;
       }
-      /* 顶部渐变发丝线 —— 与主界面 .container::before 同款装饰 */
+      /* 顶部分隔线，同主界面 .container::before */
       .card::before {
         content: "";
         position: absolute;
@@ -166,7 +165,7 @@
         flex-direction: column;
         gap: 0.5rem;
       }
-      /* 按钮 —— 对齐 main.css .btn-primary（深陶土橙配白字，hover 更深） */
+      /* 主按钮样式对齐 main.css .btn-primary */
       button {
         background: var(--primary-700);
         border: 1px solid rgba(217, 119, 87, 0.3);
@@ -386,10 +385,9 @@
         var activePingController = null;
         var pollGeneration = 0;
 
-        // R926：每 5s 探测一次，标签页在后台也照常探测（R252 曾退避到 60s，
-        // 后台还完全不探测）。服务一般是第一个问题把它拉起来的，探测晚了，
-        // 第一个问题就没人通知；服务没起来时的探测是一个立刻被拒绝的 HEAD，
-        // 每小时 720 次的代价可以忽略。
+        // 每 5s 探测一次，标签页在后台也照常探测。服务通常由第一个问题拉起，
+        // 探测晚了，这个问题就没人通知。服务没起来时，探测是一个立刻被拒绝的
+        // HEAD，每小时 720 次的开销可以忽略。
         var BACKOFF_INITIAL_MS = 5000;
         var BACKOFF_MAX_MS = 5000;
         var BACKOFF_FACTOR = 2;
@@ -400,8 +398,8 @@
           window.location.reload();
         }
 
-        // R926：告诉重新加载出来的页面，它看到的任务是没人在听的时候来的，
-        // 要照常通知（multi_task.js 读取后删除这个标记）。
+        // 告诉重新加载出来的页面：它看到的任务是没人在听的时候来的，要照常通知
+        // （multi_task.js 读取后删除这个标记）。
         function markRecovered() {
           try {
             if (typeof sessionStorage !== "undefined" && sessionStorage) {
@@ -510,7 +508,7 @@
             scheduleReload(600);
             return;
           }
-          // 失败 → 按 backoff 算下一次（R926 起初值与上限都是 5s，间隔固定）
+          // 失败 → 按 backoff 算下一次（初值与上限都是 5s，间隔固定）
           currentDelayMs = Math.min(
             currentDelayMs * BACKOFF_FACTOR,
             BACKOFF_MAX_MS

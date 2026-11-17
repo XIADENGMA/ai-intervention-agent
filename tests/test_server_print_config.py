@@ -1,43 +1,7 @@
-"""CLI · ``ai-intervention-agent --print-config`` 回归测试。
+"""``--print-config`` 向 stdout 输出合并后的生效配置（含 env 覆盖）。
 
-设计目标
-========
-
-R185 续：``--version`` / ``--help`` 之后，下一个最有价值的 CLI 自省 flag
-是 ``--print-config``——dump 进程实际生效的 merged config（含 env
-override）到 stdout，让用户排查 "为什么我的 port 是 8181 不是
-config.toml 里的 8080" 这类配置问题不需要打开 Python REPL。
-
-输出契约
-========
-
-JSON object，三个 top-level key：
-
-* ``config_file_path``: ConfigManager 实际加载的文件绝对路径，与
-  ``/api/system/health`` 的同名字段对齐；
-* ``web_ui``: 已 merge env override 的 web_ui 配置——host/port/language
-  反映进程真实绑定值，而**不是** ``config.toml`` 写的原值；
-* ``env_overrides``: 当前生效的 ``AI_INTERVENTION_AGENT_WEB_UI_*``
-  env vars 名单（与 health endpoint 的 ``web_ui_env_overrides`` 字段
-  语义完全一致）。
-
-安全契约
-========
-
-``ConfigManager.get_all()`` 已经显式过滤 ``network_security`` 段（含
-allowed_networks / token），所以 ``--print-config`` 不会泄漏敏感字段
-——与 ``/api/system/health`` 同一信任等级。
-
-invariant 守护
-========
-
-1. ``--print-config`` flag 注册在 argparse 上；
-2. ``main(["--print-config"])`` ``sys.exit(0)``——不进入 stdio loop；
-3. stdout 是合法 JSON；
-4. payload 含 ``config_file_path`` / ``web_ui`` / ``env_overrides``
-   三个 top-level key；
-5. ``env_overrides`` 反映当前 env state（设了显示，没设为 {}）；
-6. 探测失败时输出仍是 JSON（带 ``error`` 字段），方便 jq 解析。
+JSON 含 ``config_file_path``、``web_ui``、``env_overrides`` 等，与 health
+端点语义对齐；不含 ``network_security``。失败时仍为 JSON。
 """
 
 from __future__ import annotations
@@ -54,7 +18,7 @@ from ai_intervention_agent import server
 
 
 class TestPrintConfigFlagRegistered(unittest.TestCase):
-    """argparse 必须知道这个 flag——否则用户敲了会得 'unrecognized argument'。"""
+    """argparse 必须知道这个 flag，否则用户敲了会得 'unrecognized argument'。"""
 
     def test_flag_in_help_text(self) -> None:
         parser = server._build_arg_parser()
@@ -107,13 +71,13 @@ class TestPrintConfigOutputShape(unittest.TestCase):
         return json.loads(raw)
 
     def test_top_level_keys(self) -> None:
-        """CR#16 F-1 + F-3：payload 至少含 5 个 top-level key。"""
+        """payload 至少含 5 个 top-level key。"""
         payload = self._run()
         for key in (
             "config_file_path",
-            "using_defaults",  # F-3
+            "using_defaults",
             "web_ui",  # 向后兼容
-            "sections",  # F-1
+            "sections",
             "env_overrides",
         ):
             self.assertIn(
@@ -123,7 +87,7 @@ class TestPrintConfigOutputShape(unittest.TestCase):
             )
 
     def test_sections_includes_all_non_sensitive(self) -> None:
-        """CR#16 F-1：sections 必须含 web_ui / mdns / feedback / notification。"""
+        """sections 须含 web_ui / mdns / feedback / notification。"""
         payload = self._run()
         sections = payload.get("sections", {})
         self.assertIsInstance(sections, dict)
@@ -131,11 +95,11 @@ class TestPrintConfigOutputShape(unittest.TestCase):
             self.assertIn(
                 required_section,
                 sections,
-                f"sections 必须含 {required_section}——F-1 要求覆盖所有非敏感",
+                f"sections 必须含 {required_section}（覆盖所有非敏感项）",
             )
 
     def test_sections_does_not_include_network_security(self) -> None:
-        """sections 顶层不能含 network_security——R53-F 同信任级。"""
+        """sections 顶层不能含 network_security。"""
         payload = self._run()
         sections = payload.get("sections", {})
         self.assertNotIn(
@@ -145,7 +109,7 @@ class TestPrintConfigOutputShape(unittest.TestCase):
         )
 
     def test_using_defaults_is_bool(self) -> None:
-        """CR#16 F-3：``using_defaults`` 必须是 bool 类型。"""
+        """``using_defaults`` 必须是 bool。"""
         payload = self._run()
         self.assertIsInstance(
             payload.get("using_defaults"),
@@ -154,7 +118,7 @@ class TestPrintConfigOutputShape(unittest.TestCase):
         )
 
     def test_web_ui_section_has_resolved_fields(self) -> None:
-        """``web_ui`` 必须含 host/port/language——这是 effective merged 值，
+        """``web_ui`` 必须含 host/port/language，这是 effective merged 值，
         不是 config.toml 原值。"""
         payload = self._run()
         web_ui = payload.get("web_ui", {})
@@ -184,9 +148,9 @@ class TestPrintConfigOutputShape(unittest.TestCase):
 
 
 class TestPrintConfigReflectsEnvOverrides(unittest.TestCase):
-    """env 设了就显示，没设就 {}——与 health endpoint 行为镜像。
+    """env 设了就显示，没设就 {}，与 health endpoint 行为镜像。
 
-    ``service_manager.get_web_ui_config()`` 有 10s TTL 缓存——所以本
+    ``service_manager.get_web_ui_config()`` 有 10s TTL 缓存，所以本
     类每个测试都必须 invalidate 缓存，否则相邻测试看到的是上一个
     case 的 stale value。invalidation 走 module-level ``_config_cache``
     重置，与 service_manager 自己的 ``_invalidate_runtime_caches_on_
@@ -206,8 +170,7 @@ class TestPrintConfigReflectsEnvOverrides(unittest.TestCase):
 
     @staticmethod
     def _invalidate_sm_cache() -> None:
-        """CR#16 F-5：调 public helper 而不是 reach 到 ``_config_cache``
-        private dict——保护测试不被未来 cache shape 变更打挂。"""
+        """通过公开 helper 失效缓存，避免依赖私有 dict 形状。"""
         from ai_intervention_agent import service_manager as _sm
 
         _sm.invalidate_web_ui_config_cache()
@@ -255,7 +218,7 @@ class TestPrintConfigReflectsEnvOverrides(unittest.TestCase):
 
 
 class TestPrintConfigDoesNotLeakNetworkSecurity(unittest.TestCase):
-    """``--print-config`` 输出必须不含 ``network_security``——R53-F 同信任级。"""
+    """``--print-config`` 输出必须不含 ``network_security``。"""
 
     def test_no_network_security_key(self) -> None:
         buf = io.StringIO()
@@ -276,17 +239,7 @@ class TestPrintConfigDoesNotLeakNetworkSecurity(unittest.TestCase):
 
 
 class TestRedactSensitiveHelpers(unittest.TestCase):
-    """``_redact_sensitive`` / ``_is_sensitive_key`` 单元测试。
-
-    设计目标：CR#16 F-1 让 ``--print-config`` 暴露所有非敏感 sections——
-    这是个双刃剑，notification 段里有 ``bark_device_key`` 这样的 user-
-    specific token。本类守护：
-
-    1. ``_is_sensitive_key`` 对常见敏感字段名都返回 True；
-    2. ``_redact_sensitive`` 递归 dict / list，匹配的字段值替换为 ``***REDACTED***``；
-    3. 非敏感字段保留原值；
-    4. 大小写不敏感（``Bark_Device_Key`` 与 ``bark_device_key`` 等价）。
-    """
+    """``_redact_sensitive`` / ``_is_sensitive_key`` 须掩码常见密钥字段。"""
 
     def test_is_sensitive_key_detects_common_patterns(self) -> None:
         for sensitive in (
@@ -331,7 +284,7 @@ class TestRedactSensitiveHelpers(unittest.TestCase):
             "enabled",
             "retry_count",
             "timeout",
-            "hostname",  # 不含 'host_name'，仅是 hostname——不敏感
+            "hostname",  # 不含 'host_name'，仅是 hostname，不敏感
         ):
             self.assertFalse(
                 server._is_sensitive_key(not_sensitive),
@@ -383,7 +336,7 @@ class TestRedactSensitiveHelpers(unittest.TestCase):
         self.assertEqual(out[1]["name"], "alice")
 
     def test_redact_sensitive_does_not_mutate_input(self) -> None:
-        """输入不应被原地修改——返回的是新的 dict。"""
+        """输入不应被原地修改，返回的是新的 dict。"""
         original = {"bark_device_key": "real"}
         out = cast("dict[str, Any]", server._redact_sensitive(original))
         self.assertEqual(original["bark_device_key"], "real")
@@ -399,11 +352,7 @@ class TestRedactSensitiveHelpers(unittest.TestCase):
 
 
 class TestPrintConfigRedactsBarkDeviceKey(unittest.TestCase):
-    """E2E：``--print-config`` stdout 必须不含真实 bark_device_key。
-
-    这是 CR#16 F-1 实施过程中发现的实际 bug：扩展 sections dump 后，
-    notification.bark_device_key 直接进了 stdout。本类是回归 guard。
-    """
+    """``--print-config`` stdout 不得含真实 ``bark_device_key``。"""
 
     def test_real_bark_device_key_redacted_in_stdout(self) -> None:
         buf = io.StringIO()
@@ -426,7 +375,7 @@ class TestPrintConfigRedactsBarkDeviceKey(unittest.TestCase):
 
 
 class TestPrintConfigFailureMode(unittest.TestCase):
-    """探测失败时输出仍是 JSON——shell pipeline 能可靠处理。"""
+    """探测失败时输出仍是 JSON，shell pipeline 能可靠处理。"""
 
     def test_output_is_valid_json_on_get_config_failure(self) -> None:
         with patch(

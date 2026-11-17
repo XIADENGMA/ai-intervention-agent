@@ -1,46 +1,8 @@
-"""R20.14-A · End-to-end performance regression gate.
+"""对比 ``perf_e2e_bench.py`` 结果与基线 JSON，判定性能是否回归。
 
-设计目标
-========
-
-``perf_e2e_bench.py`` 给的是「现在多快」的快照；本脚本是「相比基线有没有
-退化」的判定器。两者职责严格分离：bench 不写阈值，gate 不跑测量。
-
-工作流
-------
-
-1. 跑一次 ``perf_e2e_bench.py --output current.json``；
-2. 跑一次 ``perf_gate.py --results current.json --baseline baseline.json``；
-3. 退出码：0 = PASS（没有 benchmark 越过阈值），1 = FAIL（至少一个超出）。
-4. 若想刷新基线（例如刚做完一轮优化想固化新数字），加 ``--update-baseline``，
-   gate 会把 results 写回 baseline 路径并退出 0（PASS）。
-
-阈值模型
-========
-
-对每条 benchmark：
-
-    tolerance_ms = max(baseline_median * pct_threshold, abs_floor_ms)
-    regress      = current_median - baseline_median
-    is_fail      = regress > tolerance_ms
-
-- ``pct_threshold`` 默认 0.30（允许中位数最多增长 30%）；
-- ``abs_floor_ms`` 默认 5.0（绝对噪声地板，保护亚毫秒 benchmark 不被噪点
-  误杀 —— html_render 0.07 → 0.10 ms 在 CI 上是常态，不是回归）。
-
-两条同时生效，取「绝对地板」与「百分比」中较宽松的那个，目的是在 CI 上
-**只在真实回归时报警**，避免狼来了。
-
-每条 benchmark 也支持单独覆写阈值（``--per-benchmark-threshold name=pct``
-或基线 JSON 顶层 ``thresholds`` 字段），给 ``import_web_ui`` 这种本身有
-明确 SLA 的环节单独收紧。
-
-输出
-====
-
-PASS 时静默（除非 ``--verbose``）；FAIL 时把每条越界的 benchmark 详情
-打到 stderr，并以 exit code 1 终止。``--format=json`` 把 verdict 数据
-吐到 stdout，方便 CI 做后续 annotation / dashboard。
+退出码 0 表示在容忍度内；1 表示至少一条 benchmark 超出
+``max(baseline_median * pct, abs_floor_ms)``。``--update-baseline`` 用当前
+结果刷新基线文件。测量本身在 ``perf_e2e_bench.py``，本脚本不跑 benchmark。
 """
 
 from __future__ import annotations
@@ -341,7 +303,7 @@ def run(
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="R20.14-A perf regression gate (compare bench results to baseline)"
+        description="Compare perf_e2e_bench JSON to a baseline and fail on regression"
     )
     parser.add_argument(
         "--results",

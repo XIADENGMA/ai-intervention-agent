@@ -1,40 +1,7 @@
-"""R40-S2 / R41 Last-Event-ID resume 端到端契约锁。
+"""SSE 断线后必须用 ``Last-Event-ID`` / ``last_event_id`` 补发 history。
 
-R40-S2 的设计目标是在不增加 server-side 状态机复杂度的前提下，让客户端在
-**短暂断网 / VSCode webview 切换 / iOS PWA 后台→前台** 等场景下能"无感"恢复
-SSE 推流：
-
-- 服务端 ``_SSEBus`` 维护一个 ``_HISTORY_MAXLEN`` 条的环形缓冲区，emit 时把
-  ``(id, payload)`` 写进去，每条事件附带预序列化字符串 ``_serialized``；
-- 客户端用 ``Last-Event-ID`` HTTP header（浏览器 EventSource 自动）或
-  ``?last_event_id=N`` query（VSCode 插件 / PWA 手动重连路径，浏览器不允许在
-  EventSource 上设 custom header）告诉服务端"我看到的最后一条是 N"；
-- ``sse_events`` 路由把 token 转成 ``after_id`` 传给 ``_SSEBus.subscribe``，
-  subscribe 在拿订阅锁的临界区里把 history 里 ``id > after_id`` 的事件 push
-  到新建的 queue，客户端无感补齐；
-- 如果 ``after_id`` 已经被 evict 出 buffer（断线时间超出 maxlen 容量），先塞
-  一条 ``gap_warning`` 事件（id=-1），让客户端立刻 fetch 全量同步。
-
-为什么单独锁这套行为：
-
-- 涉及多端契约（Python `_SSEBus` + Flask 路由 + 浏览器 `webview-ui.js` +
-  PWA `multi_task.js` + Node `extension.ts`），任何一端的"id 字段名 / query
-  参数名 / header 名 / gap_warning 事件名"漂移都会让 resume 静默失效——
-  客户端连得上 server，但接收不到 history 补发，UI 看起来像"刚断了一下
-  现在又活了"，但中间被服务端 emit 出去的事件永久丢失。
-- silent failure：失败模式不会立刻可见，要等到极端边界场景（比如笔记本
-  合盖几分钟再打开）才会暴露丢事件，回归成本极高。
-
-测试组织：
-
-1. ``TestSSEBusSubscribeWithAfterId`` ─ ``_SSEBus.subscribe(after_id=...)``
-   的 4 个边界（None / 落在 history / up-to-date / 太旧）。
-2. ``TestSseEventsRouteResumeContract`` ─ 通过 AST + 文本扫描锁住路由层
-   的 ``Last-Event-ID`` / ``last_event_id`` 双通道解析、generator 输出
-   ``id:`` 行、gap_warning 不污染 ``_lastEventId`` 等不变量。
-3. ``TestFrontendResumeLiterals`` ─ 用文本扫描锁住三端前端代码里的关键
-   字面量（``_lastEventId`` 变量 / ``last_event_id=`` query / ``gap_warning``
-   事件 listener 等），让纯前端 refactor 也无法静默打破契约。
+``_SSEBus`` 缓冲最近事件；``subscribe(after_id)`` 补发或发 ``gap_warning``。
+路由与 PWA / webview / extension 三端字面量由分层测试锁住，避免静默丢事件。
 """
 
 from __future__ import annotations
@@ -117,7 +84,7 @@ class TestSSEBusSubscribeWithAfterId(unittest.TestCase):
         关于"补发多少条"
         ---------------
         当 ``_HISTORY_MAXLEN > _QUEUE_MAXSIZE``（默认 128 vs 64），evict
-        路径下的补发会因为 queue 满而被截断——这是**有意为之**的设计：
+        路径下的补发会因 queue 满而被截断。这是有意设计：
         客户端收到 gap_warning 后会立刻 ``fetch /api/tasks`` 拿全量，补发
         history 本来就是 best-effort 的"额外礼物"，不是 spec 保证。所以这里
         只锁两个不变量：
@@ -317,10 +284,7 @@ class TestFrontendResumeLiterals(unittest.TestCase):
     def test_extension_ts_tracks_last_event_id(self) -> None:
         self.assertIn("_lastEventId", self.extension_ts)
         self.assertIn("last_event_id=", self.extension_ts)
-        # Node 端没有 EventSource 自动 e.lastEventId，必须手动解析 ``id:`` 行
-        # （字面量形式，引号风格不限——Prettier 默认双引号）。解析已迁入
-        # sse-parser.ts（有界、线性时间的 SseParser，R718），extension.ts 只消费
-        # 解析出的 sseEvent.id。
+        # Node 端须手动解析 ``id:`` 行；extension.ts 消费 sse-parser 输出的 id。
         self.assertRegex(self.sse_parser_ts, r"['\"]id:['\"]")
         self.assertIn("sseEvent.id", self.extension_ts)
 

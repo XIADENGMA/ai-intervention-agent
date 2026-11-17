@@ -143,7 +143,7 @@ class NotificationSectionConfig(BaseModel):
 
     bark_url_template: SafeStr = "{base_url}/?task_id={task_id}"
 
-    # R1095：这些规范化函数从不抛异常，一个写坏的值只会回到默认，不会让整段配置校验失败。
+    # 这些规范化函数不抛异常：坏值回默认，不会拖垮整段配置校验。
     bark_level: Annotated[str, BeforeValidator(bark_options.normalize_bark_level)] = (
         bark_options.BARK_LEVEL_DEFAULT
     )

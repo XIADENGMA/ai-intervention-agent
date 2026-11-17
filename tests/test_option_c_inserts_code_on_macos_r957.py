@@ -1,10 +1,8 @@
-"""R957 回归护栏：macOS 上页面写着的 Option+C 真的能插入代码。
+"""macOS 上页面写的 Option+C 必须能插入代码。
 
-背景：页面在“常用快捷键”里写着插入代码是 ``Option+C``（macOS）/ ``Alt+C``
-（``updateShortcutDisplay``），``handleGlobalKeydown`` 判断的却是 ``event.key === "c"``。macOS 上
-Option+C 打出的是“ç”，``event.key`` 是 ``"ç"``（``event.code`` 才是 ``"KeyC"``），所以这个
-快捷键在 macOS 上从来不起作用，按下去反而在输入框里多一个“ç”。现在 macOS 上也认
-``event.code === "KeyC"``；Windows / Linux 照旧只看 ``event.key``，别的布局不会多出一个触发键。
+「常用快捷键」写插入代码为 ``Option+C`` / ``Alt+C``，但 ``handleGlobalKeydown`` 只判 ``event.key === "c"``。
+macOS 上 Option+C 的 ``event.key`` 是 ``"ç"``（``event.code`` 为 ``"KeyC"``），快捷键无效且会插入「ç」。
+修复后 macOS 也接受 ``event.code === "KeyC"``；Windows / Linux 仍只看 ``event.key``。
 """
 
 from __future__ import annotations
@@ -47,7 +45,7 @@ def _press(platform: str, key: str, code: str, *, alt: bool = True) -> dict:
             function insertCodeFromClipboard() {{ inserted += 1; }}
             function clearAllImages() {{}}
             function testNotification() {{}}
-            function _isAriaModalOpen() {{ return false; }}  // R1063: no dialog is over the page here
+            function _isAriaModalOpen() {{ return false; }}  // no dialog is over the page here
             const document = {{ getElementById() {{ return null; }} }};
             """
         )

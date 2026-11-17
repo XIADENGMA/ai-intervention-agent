@@ -1,11 +1,4 @@
-"""
-配置热更新（feedback）相关测试
-
-目标：
-1) 不依赖浏览器，直接验证 Web UI 侧的“配置变更回调”逻辑
-2) 验证单任务模式在未显式指定 auto_resubmit_timeout 时，会随配置更新
-3) 验证 /api/get-feedback-prompts 的默认值与空值回退逻辑（与 server.py 一致）
-"""
+"""Web UI 配置热更新回调与 ``/api/get-feedback-prompts`` 默认值回退。"""
 
 import unittest
 from types import SimpleNamespace

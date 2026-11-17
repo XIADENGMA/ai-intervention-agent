@@ -1,48 +1,8 @@
-"""R925: the VS Code host announces the first question after the Web UI starts, reads the task list
-when its event stream opens, and reconnects within 5 s.
+"""VS Code host must announce the first question after Web UI starts.
 
-The MCP server starts the Web UI on the first ``interactive_feedback`` call of its life
-(``service_manager.ensure_web_ui_running``) and the Web UI goes away with it, so the first question of
-a session always arrives while the extension host cannot reach the server.  Three things in
-``packages/vscode/extension.ts`` made the host late or silent for it:
-
-1. The first successful status poll only records the task ids it sees (``extTaskTrackingInitialized``),
-   so that tasks that were open before the host started are not announced.  When the server was
-   started *by* the first question, that first successful poll already holds the question, and the
-   host took it as the baseline without a word.
-2. Opening the event stream did nothing but sync the language.  The stream only carries what happens
-   after the server subscribed it, and a restarted server numbers its events from 1 again, so the
-   ``last_event_id`` the host remembers replays nothing (R837).  A task created before the stream
-   opened waited for the next scheduled poll, which is 60 s away while the stream is up.
-3. Reconnecting backed off 1, 2, 4 ... up to 30 s, so after a longer outage the host found the
-   restarted Web UI up to 30 s late, and then still waited for its next poll.
-
-Now:
-
-- When the stream is accepted (the ``200`` branch of ``_connectSSE``) the host asks for one poll at
-  once (``pollOnStreamOpen``), the rule the page and the panel follow since R837.  If a poll is already
-  running, one more follows right after it (``statusPollAgain``): polls stay single-flight, and the
-  poll that reads the list started after the stream was open.
-- A successful poll no longer opens the stream while a reconnect is scheduled (``!_sseReconnectTimer``).
-  With a poll on every opening, that shortcut would turn a server that accepts the stream and ends it
-  at once into a loop without any back-off (accepted, poll, ended, poll succeeds, reconnect at once);
-  even before, every successful poll reopened such a stream at once, so the R718 back-off held only
-  while ``/api/tasks`` failed as well.
-- An attempt that got no response at all is retried within 5 s (``SSE_RECONNECT_MAX_MS``: 1, 2, 4, 5,
-  5 ... s), the page's and the panel's rule since R926; after a stream the server accepted and then
-  dropped, the 30 s cap of R718 stays (``SSE_RECONNECT_MAX_AFTER_DROP_MS``), since each such cycle
-  costs a poll. The base, the doubling and the 10 s rule for a stable connection (R718, R821) are
-  unchanged, and so is the status-poll back-off.
-- ``extServerWasUnreachable`` is set when a status poll or a stream request gets no HTTP answer at all
-  (refused, reset, the 1.5 s timeout of the poll) and is cleared by a ``serverUrl`` change.  If it is
-  set when the first snapshot arrives, the tasks of that snapshot that are not ``completed`` and that
-  the panel has not reported count as new and take the existing dispatch path: the panel in view
-  still keeps the host quiet, and the notification centre still dedupes.  If the very first poll
-  succeeds, the snapshot stays a baseline as before.  An answer with an error status (a 429, a 500, a
-  proxy's 502) means the server was reachable and does not count.
-
-The behaviour is tested in a real VS Code extension host by
-``packages/vscode/test/host-first-question.test.js``; this module pins the source the tests rely on.
+Poll once when SSE opens (``pollOnStreamOpen``). Unreachable servers reconnect within 5 s.
+``extServerWasUnreachable`` treats the first snapshot as new tasks after an outage.
+``packages/vscode/test/host-first-question.test.js`` runs integration tests; this file pins source.
 """
 
 from __future__ import annotations

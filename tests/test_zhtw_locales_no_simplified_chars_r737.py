@@ -1,38 +1,6 @@
-"""R737 — the zh-TW text the project ships contains no Simplified-only characters.
+"""Shipped zh-TW strings must not contain Simplified-only characters.
 
-Why this exists
----------------
-``zh-TW.json`` (Web UI and VS Code extension) was derived from ``zh-CN.json`` by
-``scripts/gen_zhtw_from_zhcn.py`` and then edited by hand.  The generator's
-character table is partial, and nothing checked the result beyond a handful of
-spot checks (``test_feat_zhtw_locale.py``), so Simplified characters stayed in
-the text people read: ``請换一個檔案``, ``無法解码``, ``路径``, ``帮助``, ``详情``,
-``診断``, ``日志`` and more (18 strings in the Web UI, 9 in the extension).  The
-generator also turned ``尚未授予`` into ``尚尚未授予`` because its phrase
-``未授予 -> 尚未授予`` matches inside the word it produces.
-
-How Simplified-only text is recognised
---------------------------------------
-* Python's ``big5`` codec is Taiwan's standard Traditional character set.  It
-  cannot encode about 3750 of the 3980 characters that OpenCC converts, so
-  "an ideograph ``big5`` refuses" is a precise test for "never valid in
-  Traditional text".
-* The other ~230 convertible characters are mostly valid in both scripts
-  (``只 台 后 里 干 面 谷 表 复`` ...) and must stay allowed.  A short, curated
-  supplement names the few that Big5 keeps only as legacy variants but that
-  no Traditional text uses (``触 坏 万 与 机`` ...).
-* Some Simplified words are spelled entirely with characters valid in both
-  scripts (``日志`` for ``日誌``, ``复制`` for ``複製``, ``然后`` for ``然後``);
-  a short phrase list covers the ones the UI is likely to need.
-* A doubled ideograph (``尚尚``) is a generator artefact unless the zh-CN
-  source has a doubled ideograph there too (``谢谢`` -> ``謝謝``).
-
-Scope: both ``zh-TW.json`` files, the two ``zh-tw`` text files VS Code itself reads for
-the extension host (``package.nls.zh-tw.json`` and ``l10n/bundle.l10n.zh-tw.json``,
-R1073), the server's own zh-TW message table (``i18n._MESSAGES``) and the inline zh-TW
-block of the offline page.
-
-Pattern: A (data invariant) with negative self-checks of the detector.
+Uses ``big5`` encode failures, a supplement list, phrase list, and doubled-character checks. Covers Web UI, VS Code nls, server messages, and the offline page.
 """
 
 from __future__ import annotations
@@ -219,7 +187,7 @@ def test_zh_tw_text_has_no_doubled_ideograph_the_zh_cn_source_lacks() -> None:
     )
 
 
-# -- the detector itself ---------------------------------------------------------
+# the detector itself
 
 
 @pytest.mark.parametrize(

@@ -1,20 +1,8 @@
-"""R739 — the zh-TW generator's per-character table holds only entries that can match.
+"""zh-TW ``CHAR_MAP_v2`` must contain only single-character keys that can match.
 
-Why this exists
----------------
-``CHAR_MAP_v2`` is read one character at a time (``_apply_char_map``), yet 232
-of its 556 entries had two to four characters (``实际``, ``贡献者``,
-``赖账不还``...).  They could never match.  Behind them the table lacked 34
-single characters those words need (``际``, ``业``, ``状``, ``账``...), so a new
-zh-CN string with ``实际`` came out as ``實际`` and was caught only afterwards
-by the Simplified-text test; and the entries meant as word-level spellings
-(``赞助`` is ``贊助`` in zh-TW, ``细致`` is ``細緻``, while ``一致`` keeps its
-``致``) were never applied.
-
-The dead entries are gone, the conversions they described now come out of the
-generator, and the table is guarded so that a word cannot be put there again.
-
-Pattern: A (data invariant) + behaviour of the real generator.
+Multi-character rows could never match one-at-a-time ``_apply_char_map`` and
+hid missing single-char conversions. The table is guarded against word-length
+entries; word-level rules live elsewhere in the generator.
 """
 
 from __future__ import annotations

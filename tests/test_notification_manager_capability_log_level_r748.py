@@ -1,16 +1,7 @@
-"""R748: a missing browser capability or an expected permission state is not a warning.
+"""Expected missing capabilities must not log console.warn.
 
-``notification-manager.js`` logged ``console.warn`` for things that are simply how a
-browser or a page is: no Notification API (iPhone Safari outside an installed web
-app), an insecure page (the Web UI opened over plain HTTP on the LAN), a permission
-request without a user gesture, no Web Audio, permission not granted. Each of them
-has its own fallback or status message, and each repeated on every page load or every
-notification, so the console of a perfectly healthy page was full of warnings.
-
-Those are debug messages now; a failure (the service worker cannot be registered, the
-audio system cannot start) is still a warning.
-
-The tests load the real script into Node with a fake browser and read what it logs.
+Normal gaps (no Notification API, HTTP page, denied permission) use debug level.
+Real failures (service worker, audio) stay warnings. Tests load the script in Node.
 """
 
 from __future__ import annotations

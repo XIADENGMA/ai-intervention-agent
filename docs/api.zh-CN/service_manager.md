@@ -2,30 +2,13 @@
 
 > 英文 signature-only 版本（仅函数 / 类签名速查）：[`docs/api/service_manager.md`](../api/service_manager.md)
 
-Web 服务编排层 - 进程生命周期管理、HTTP 客户端、Web UI 启动与健康检查。
+Web 服务编排层：进程生命周期、HTTP 客户端、Web UI 启动与健康检查。
 
-R25.2 性能注解：``httpx`` 的顶级导入被推迟到使用点
-====================================================
-
-``import httpx`` 在 macOS M1 / Python 3.11 上 cold-start 实测 ~55 ms（含 ``httpcore``
-+ ``h11`` + ``rfc3986`` + ``anyio`` 整套传输层 + 状态机 + 异步 backend）。本模块在
-MCP 主进程启动期就被 ``server.py`` 顶层 import，意味着这 55 ms 是**每个 MCP 进程冷
-启动**都要付的固定代价——但 MCP 主进程在收到首个客户端请求前其实并不需要 httpx，所有
-真正的 HTTP I/O 都发生在 ``interactive_feedback`` 工具被调用之后。
-
-R25.2 把 ``import httpx`` 从模块顶层移到使用点（``get_async_client`` /
-``get_sync_client`` / ``health_check_service`` / ``update_web_content``），让 MCP
-主进程的 cold-start 提前 ~55 ms 完成 ``mcp.run(transport="stdio")`` 监听就绪，
-首个工具调用一次性吃掉这 55 ms（``sys.modules`` cache 命中后续调用），整体
-观感是「IDE 看到 MCP server ready 早 55 ms，第一次调用慢 55 ms，后续都不变」。
-
-类型注解通过 ``from __future__ import annotations`` 转成 PEP 563 lazy strings，
-``if TYPE_CHECKING: import httpx`` 让 ty / mypy 等静态检查器仍能解析 ``httpx.AsyncClient``
-等符号；运行时 ``httpx`` 仅在使用点的函数体内导入，``sys.modules['httpx']`` 在 MCP
-主进程**完全没**调用过 HTTP 时维持 unset 状态（可由
-``tests/test_lazy_httpx_r25_2.py::test_module_top_import_does_not_load_httpx`` 验证）。
-
-参考：R23.2（lazy ``psutil`` 同样思路，省 8 ms）、R23.3（lazy ``flasgger.Swagger``，省 75 ms）。
+``httpx`` 只在 ``get_async_client``、``get_sync_client``、``health_check_service``、
+``update_web_content`` 等函数体内导入，不在模块顶层。MCP 主进程在首个工具调用前通常
+不需要 HTTP；冷启动可省掉 httpx 及依赖的一次加载（macOS M1 / Python 3.11 上约 55 ms）。
+类型注解用 ``from __future__ import annotations``；静态检查用 ``if TYPE_CHECKING: import httpx``。
+见 ``tests/test_lazy_httpx_r25_2.py``。
 
 ## 函数
 
@@ -35,18 +18,10 @@ R25.2 把 ``import httpx`` 从模块顶层移到使用点（``get_async_client``
 
 Returns:
     ``(notification_manager_singleton, initialize_notification_system_fn)``，
-    加载失败时返回 ``(None, None)``。
+    加载失败时，没被 patch 的那一项是 ``None``。
 
-**R325 修复 (cycle-34 #E, R324 follow-up)**: 原来用 ``_notification_
-initialized`` flag 控制 short-circuit, 这要求测试必须同时 patch
-``_notification_initialized=True`` + ``_notification_manager_singleton``
-才能 mock 成功。如果测试只 patch attribute 漏 patch flag, lazy load 会
-覆盖 attribute mock (与 R324 web_ui_routes 同源问题)。
-
-修复策略 (与 R324 对齐): **per-attribute null check** — 任一 attribute
-已 non-None 就跳过对应赋值, mock 永远不会被 lazy import 覆盖。
-``_notification_initialized`` flag 保留为 fast-path 入口, 但不再是 mock
-safety 的唯一防线。
+任一模块级属性已有非 ``None`` 值时不再覆盖，测试里只 patch 属性、不改初始化标记时，
+懒加载不会冲掉 mock。``_notification_initialized`` 仍作快速路径，但不是 mock 的唯一保障。
 
 ### `_coerce_env_str(env_name: str) -> str | None`
 
@@ -63,49 +38,25 @@ safety 的唯一防线。
 
 尽力关闭异步 HTTP 客户端的连接池。
 
-R25.2: ``client`` 为 ``None`` 时（典型 cold-start：MCP 进程从未调用过 HTTP）直接
-返回，避免触发 httpx 模块加载——``client`` 不为 None 意味着调用方早已通过
-``get_async_client`` 把 httpx 导入过（``sys.modules`` 命中），此时调用 ``client.is_closed``
-与 ``client.aclose()`` 都不会重复加载。
+``client`` 为 ``None`` 时直接返回，避免为关连接去加载 httpx。
 
-R766: 连接属于创建 client 的事件循环（``owner_loop``）。配置热重载回调在文件
-监听线程里执行，此前直接 ``asyncio.run(client.aclose())``——transport 在别的线程
-被关掉，拥有它的循环却没有被唤醒，正阻塞在 SSE 读上的 ``_sse_listener`` 要等到
-循环因别的事件醒来（最长一个 30 s 轮询周期）才发现连接已断，期间提交的反馈
-会因为任务被清理而丢失。``owner_loop`` 仍在运行时，把 ``aclose()`` 交给它
-自己执行（``run_coroutine_threadsafe`` 会唤醒循环）。
+异步客户端属于创建它的事件循环（``owner_loop``）。配置热重载可能在别的线程里关连接；
+若用 ``asyncio.run`` 在错误循环上 ``aclose()``，SSE 读可能长时间不知道连接已断。
+``owner_loop`` 仍在跑时，用 ``run_coroutine_threadsafe`` 在该循环上关闭。
 
 ### `_invalidate_runtime_caches_on_config_change() -> None`
 
 配置变更回调：清空配置缓存 + 关闭 httpx 客户端以便下次重建。
 
-**R118**：原两条 ``except Exception: pass`` 把 cache invalidation
-与 http-client teardown 的失败完全静默——这是配置热重载链路上**唯一**
-把"新 config 写入" 推到 "运行时实际生效"的入口：
-
-- 第一段失败 → ``_config_cache`` 仍指向旧 config，``get_config()``
-  返回 stale 值，热重载等于失效；
-- 第二段失败 → ``_sync_client`` / ``_async_client`` 没被 close，
-  新请求继续走老 client（老 base_url / 老 timeout / 老 headers），
-  连接池资源也累积泄漏。
-
-两种故障都没有任何日志信号，运维 / 维护者只能靠"用户 reload 后行为
-没变"来反推。R118 跟 R114 / R117 同 spirit：保持 try/except（不让
-callback 异常扩散给 ``ConfigManager`` 注册中心），但加 debug 级日志。
-
-与项目 "fail-loud, no silent skips" 政策（cf. R107-R110 系列）一致。
+配置热重载后要清空 TTL 缓存并重建 httpx 客户端。任一步失败只记 DEBUG，不让异常冒回
+``ConfigManager``：缓存段失败时 ``get_config()`` 可能仍返回旧值；客户端段失败时新请求
+可能仍走旧连接池。
 
 ### `reset_config_cache_for_testing() -> None`
 
-R352 (cycle-39 #C2) · **Test-only**: 清空 ``_config_cache`` + bump
-generation, 让下次 ``get_config()`` 重新从 disk 加载。
+仅供测试：清空 ``_config_cache`` 并增加 generation，使下次 ``get_web_ui_config()`` 不用缓存。
 
-与 R352 其他 reset helper 同源 — 给 TTL-bound 进程级 cache 暴露测试
-隔离 API。
-
-注意: 不同于 ``_invalidate_runtime_caches_on_config_change()`` (生产
-路径的 callback), 本函数**只**清 config cache, 不动 HTTP client (因
-为后者关闭后会增加测试 fixture 复杂度)。
+与 ``_invalidate_runtime_caches_on_config_change()`` 不同：不关 HTTP 客户端，免得测试夹具变复杂。
 
 ### `_ensure_config_change_callbacks_registered() -> None`
 
@@ -117,13 +68,11 @@ generation, 让下次 ``get_config()`` 重新从 disk 加载。
 
 只访问本机的 Web UI，所以 ``trust_env=False``：不读 ``HTTP_PROXY`` 之类的环境代理
 （httpx 不会自动绕过 localhost）。传了 ``transport`` 时 httpx 本来就不读，写明是为了
-不依赖这条实现细节（R782）。
+不依赖这条实现细节。
 
-R25.2: ``import httpx`` 在函数体首行，首次调用时触发 ~55 ms 加载并写入
-``sys.modules``，后续调用走 cache 几乎零成本；MCP 主进程在收到首个工具调用
-前完全不会进入此函数，故 cold-start 不付这 55 ms。
+首次调用时在函数体内 ``import httpx``。
 
-R893: ``verify=False``：这个客户端只请求 ``server_config.get_target_base_url`` 给出的
+``verify=False``：只请求 ``server_config.get_target_base_url`` 给出的
 地址，那是写死的 ``http://`` 本机回环，用不到 TLS。httpx 默认会为每个传输建一个装载
 CA 证书包的 SSL 上下文（实测两个客户端合计约 3.2 MiB，异步客户端首次约 12 ms）；这样
 改了之后约 1.5 MiB、8 ms。以后要是让它去请求 ``https://`` 地址，要先去掉这里的
@@ -133,17 +82,13 @@ CA 证书包的 SSL 上下文（实测两个客户端合计约 3.2 MiB，异步�
 
 获取（或创建）模块级同步 HTTP 客户端。
 
-R25.2: 与 ``get_async_client`` 同样的延迟加载策略——首次调用付 55 ms，
-后续命中 ``sys.modules`` cache。
-
-R893: 同 ``get_async_client``，只请求 ``http://`` 本机回环，``verify=False``（首次
-建客户端约 2.9 ms → 0.13 ms）。
+与 ``get_async_client`` 一样在函数体内导入 httpx；只访问本机 ``http://``，``verify=False``。
 
 ### `create_http_session(config: WebUIConfig) -> httpx.Client`
 
 向后兼容：返回同步 httpx.Client。
 
-R25.2: 实际加载延迟到 ``get_sync_client``。
+实际客户端由 ``get_sync_client`` 创建。
 
 ### `is_web_service_running(host: str, port: int, timeout: float = 2.0) -> bool`
 
@@ -189,15 +134,11 @@ HTTP /api/health 检查，验证服务是否正常。
 “正常”指 HTTP 200 且响应是本服务的 ``{"status": "ok", ...}``，见
 ``_is_this_web_ui``；别的程序占着端口并回 200 不算。
 
-R25.2: ``except httpx.HTTPError`` 在函数体内引用 ``httpx``，但走到这一步前
-``create_http_session(config)`` 必然已通过 ``get_sync_client`` 把 httpx 加载好
-并写入 ``sys.modules``——异常处理器读取 ``httpx.HTTPError`` 时模块全局命名空间
-走 LEGB 查询，``httpx`` 是模块级名（来自 ``TYPE_CHECKING`` block 在运行期不存在），
-所以这里需要再次本地 import 把 ``httpx`` 引入函数局部命名空间。
+本函数体内再 ``import httpx``，以便 ``except httpx.HTTPError`` 能解析类型（模块顶层运行时不导入 httpx）。
 
 ### `register_pre_shutdown_hook(hook: Callable[[], None]) -> None`
 
-R905：登记一个在 ``ServiceManager.cleanup_all`` 终止任何服务进程**之前**运行的回调。
+登记在 ``ServiceManager.cleanup_all`` 终止子进程之前执行的回调。
 
 ``cleanup_all`` 是 atexit、``server.cleanup_services``（Ctrl-C、异常重试）以及管理器自己
 的信号处理（它在主线程创建时才装得上）共同经过的一步。需要在 Web UI 还活着的时候做点事
@@ -206,37 +147,23 @@ R905：登记一个在 ``ServiceManager.cleanup_all`` 终止任何服务进程**
 
 ### `unregister_pre_shutdown_hook(hook: Callable[[], None]) -> None`
 
-R905：``register_pre_shutdown_hook`` 的反操作；回调没登记过就什么也不做。
+取消 ``register_pre_shutdown_hook`` 登记的回调；未登记则不做任何事。
 
 ### `invalidate_web_ui_config_cache() -> None`
 
-CR#16 F-5：清空 ``get_web_ui_config()`` 的 TTL 缓存（public helper）。
+清空 ``get_web_ui_config()`` 的 TTL 缓存（公开 helper）。
 
-用途
-----
-* **测试**：单测里改了 env 或 config 后想立刻看到新值，调一次本函数比
-  reach 到 ``_config_cache`` private dict 更稳——后者一旦改 shape
-  （比如加新字段），所有测试都得改；
-* **运行时**：custom hot-reload flow / 外部脚本写完 config.toml 后
-  想强制 next call 重读，比起 ``_invalidate_runtime_caches_on_config_change``
-  副作用面更小（不重置 http client / 不 ``_config_cache_generation += 1``，
-  只是让下一次 ``get_web_ui_config()`` cache miss 重新 load）。
-
-线程安全：仍走 ``_config_cache_lock``——与 ``get_web_ui_config()``
-的写路径一致，绝不和并发读者打架。
-
-向后兼容
-----
-本函数不替换 ``_invalidate_runtime_caches_on_config_change``；它是更
-窄的工具，只动 web_ui config cache 一项。需要清空 http client / 触发
-generation bump 时仍调原 helper。
+测试里改环境变量或配置后可立刻重读。运行时若只需强制下次调用重载 Web UI 配置、
+不关 HTTP 客户端、不增加 ``_config_cache_generation``，可用本函数；完整热重载仍用
+``_invalidate_runtime_caches_on_config_change``。在 ``_config_cache_lock`` 内执行，与
+``get_web_ui_config()`` 写路径一致。
 
 ### `get_web_ui_config() -> tuple[WebUIConfig, int]`
 
 加载 Web UI 配置（带 10s TTL 缓存），返回 (WebUIConfig, auto_resubmit_timeout)。
 
 并发模型：cache fetch 与 cache write 都在 ``_config_cache_lock`` 内，
-但 load（含 toml 读 + Pydantic 校验）刻意不在锁内，避免 IO 阻塞所有
+但 load（读各配置段并做 Pydantic 校验）刻意不在锁内，避免它占着锁阻塞所有
 并发读。代价：两个 cache miss 的 thread 同时 load 时只是各 load 一次
 （结果一致，最后写入谁都行），但要防一种更隐蔽的 race：
 
@@ -246,7 +173,7 @@ T2: ``_invalidate_runtime_caches_on_config_change`` 触发（如 config.toml
     被外部编辑），cache 清空 + ``_config_cache_generation`` += 1（→ G+1）
 T1: load 完毕（用的是新文件 *或* 旧文件，看 OS 调度），尝试写回缓存
 
-如果 T1 用的是旧文件值，又写回缓存，则 T3 读取时拿到 stale value——
+如果 T1 用的是旧文件值，又写回缓存，则 T3 读取时拿到 stale value。
 invalidate 被沉默地撤销。修复：T1 写回前 re-check
 ``_config_cache_generation == gen_at_start``；不匹配则丢弃 cache write
 （仍正常返回 result 给 T1 自己，因为 T1 的语义只是"我现在需要值"）。
@@ -255,11 +182,11 @@ invalidate 被沉默地撤销。修复：T1 写回前 re-check
 
 ### `_web_ui_child_env() -> dict[str, str]`
 
-Web UI 子进程的环境：继承当前环境，标准输出 / 错误固定成 UTF-8 且不会抛编码异常（R786）。
+Web UI 子进程的环境：继承当前环境，标准输出 / 错误固定成 UTF-8 且不会因编码抛错。
 
 子进程的 stdout 是 ``DEVNULL``、stderr 是 UTF-8 的日志文件，但 Python 并不看这些：
-``sys.stdout`` 的编码取自本机语言环境——Windows 上重定向后是 ANSI 代码页（cp1252、
-cp936 ……），``LANG=C`` 的容器里是 ASCII——错误处理是 ``strict``。子进程启动时的中文和
+``sys.stdout`` 的编码取自本机语言环境（Windows 上重定向后是 ANSI 代码页（cp1252、
+cp936 ……），``LANG=C`` 的容器里是 ASCII）；错误处理是 ``strict``。子进程启动时的中文和
 emoji 提示编码不了就抛 ``UnicodeEncodeError``，进程在服务器起来之前退出，这边只看到
 健康检查一直不通过。``backslashreplace`` 让任何字符都不会抛；stderr 写进的日志文件由父进程
 以 UTF-8 打开，这样内容和编码也一致。
@@ -274,29 +201,11 @@ logs 目录建不出来（例如包目录只读）时返回 ``None``，调用方
 
 检测 ``(host, port)`` 是否可被 bind（pre-flight check）。
 
-why：
-    ``start_web_service`` 历史上靠 15s health-check loop 间接发现
-    端口冲突——如果用户的 8080 已被另一个进程占用，子进程会立刻
-    因 ``OSError: [Errno 48] Address already in use`` 退出，但调用
-    方要等满 ``max_wait = 15s`` 才看到 ``ServiceTimeoutError``，错
-    误码也是不太精确的 ``"start_timeout"`` —— 用户搞不清是端口冲突
-    还是 Flask 启动慢，文档里的 troubleshooting 章节专门写过这条。
+启动子进程前用 ``socket.bind`` 探测端口是否可用；已占用时立刻报 ``port_in_use``，
+不必等满健康检查超时。bind 后马上关闭 socket，存在极短的抢占窗口；子进程若仍
+bind 失败会按启动失败处理。
 
-    Pre-flight ``socket.bind`` 在子进程启动前先验证端口可用，命中
-    EADDRINUSE 时立刻报 ``port_in_use``、错误码精确、用户体验
-    从"等 15s 然后看 timeout"变成"立刻收到端口被占的明确提示"。
-
-TOCTOU 说明：
-    bind 后立刻关闭再交给子进程 bind，存在窗口被别的进程抢占的
-    race，但这个 race 在用户实际场景几乎不存在（用户常态是"我
-    前一个 Web UI 还在跑"，不是"我此刻刻意起两个互相竞争的
-    binding"）。即使发生，子进程依然会 fail-fast 抛 OSError，
-    然后 ``except Exception`` 分支会兜底转成 ``start_failed``，
-    没有比 pre-flight 之前更糟。
-
-返回：
-    ``True``：端口可用；``False``：端口被占用 / 不可绑定（权限不足、
-    非法 host 等）。
+返回 ``True`` 表示可绑定；``False`` 表示占用、权限不足或 host 非法等。
 
 ### `start_web_service(config: WebUIConfig, script_dir: Path) -> None`
 
@@ -316,9 +225,7 @@ TOCTOU 说明：
 
 POST /api/update 更新 Web UI 内容。
 
-R25.2: 函数体首行 ``import httpx`` 把 httpx 引入函数局部命名空间，
-保证后续 ``except httpx.TimeoutException / ConnectError / HTTPError`` 可以
-解析符号；首次调用与首个 interactive_feedback 工具调用同步发生，付一次性 ~55 ms。
+函数体内 ``import httpx``，供 ``except httpx.*`` 使用。
 
 ### `async ensure_web_ui_running(config: WebUIConfig, client: Any | None = None) -> None`
 
@@ -332,26 +239,14 @@ singleton lookup；未传入时保持历史行为。
 别的程序占着端口并回 200 时走启动流程，``start_web_service`` 发现端口被占用后
 抛 ``port_in_use``，而不是把任务发给那个程序。
 
-R888：先做一次 TCP 预检（``health_check_service`` 同款），端口上没有任何进程在
-听就不发 HTTP 探测，直接去启动。``get_async_client`` 的传输层带
-``retries=max_retries``，对“连接被拒绝”httpcore 按固定退避（0 / 0.5 / 1.0 s）
-重试，默认 3 次共白等 1.5 s；而真正起 Web UI 子进程到能连只要约 0.2 s，所以
-冷启动后的第一次调用要 2.0 s 才看得到页面，预检后是 0.5 s 左右。
+端口上没有监听进程时不发 HTTP 健康检查，直接尝试启动 Web UI，避免 httpx 对
+“连接被拒绝”的多轮重试拖长冷启动等待。
 
 ### `cleanup_http_clients() -> None`
 
 清理 HTTP 客户端（供 server.cleanup_services 调用）。
 
-**R118**：原 ``except Exception: pass`` 把 ``_sync_client.close()``
-异常完全静默——这是 ``server.cleanup_services()`` 路径上**唯一**
-清理同步 HTTP client 连接池的入口，静默失败意味着 TCP socket /
-keep-alive 连接 / HTTP/2 stream 状态有可能泄漏却没有任何信号
-（症状：进程退出后 FD 仍未释放、kernel TIME_WAIT 堆积）。
-
-与 R117 ``BarkNotificationProvider.close()`` 同一 spirit：保持
-try/except 不让异常打断 cleanup chain（异步 client 还要继续清），
-但 debug 日志便于排查 "为什么我的 ai-intervention-agent 进程退出
-后 FD 不释放"。
+``server.cleanup_services`` 会关同步 HTTP 客户端；``close()`` 失败只记 DEBUG，不打断后续异步客户端清理。
 
 ## 类
 

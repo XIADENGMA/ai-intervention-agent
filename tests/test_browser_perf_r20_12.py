@@ -1,30 +1,7 @@
-"""R20.12 浏览器运行时优化回归测试
+"""Web UI 浏览器侧三项优化：mathjax ``defer``、首屏内联 locale、``compressImage`` 用 ``createImageBitmap``。
 
-Tests for:
-    - R20.12-A: ``templates/web_ui.html`` 把 ``mathjax-loader.js`` 的 ``<script>``
-      改成 ``<script defer>``，让脚本不再阻塞 head 解析。
-    - R20.12-B: 服务端 ``_read_inline_locale_json`` + Jinja 模板内联 locale，
-      让首次 ``i18n.init()`` 不再 fetch 11 KB locale JSON（节省一次 30-80 ms RTT）。
-    - R20.12-C: ``static/js/image-upload.js`` 的 ``compressImage`` 改用
-      ``createImageBitmap`` 异步解码（fallback 兼容老浏览器），单张大图压缩
-      wall time 实测降 ~40-60%（与 ``packages/vscode/webview-ui.js`` 对齐）。
-
-Test strategy (与本仓库现有 R20.x 测试同款 4 轴覆盖):
-    - **Source-text invariants**: 直接 grep 模板和 JS 源文件，防止有人重构时无意删
-      回 sync mathjax-loader 或重新引入 ``new Image() + ObjectURL`` 同步解码路径。
-      不依赖运行时浏览器，可在普通 pytest CI 中跑。
-    - **Functional unit**: 直接调用 ``_read_inline_locale_json`` / 调用
-      ``_get_template_context()``，验证返回值结构 + 缓存命中 + 失败降级。
-    - **End-to-end render**: 用 Flask test client 触发 ``GET /``，断言完整 HTML
-      包含 ``<script defer src="/static/js/mathjax-loader.js">`` 和正确转义的
-      ``window._AIIA_INLINE_LOCALE`` 注入。
-    - **Security**: 验证内联 locale 中的 ``<`` 字符被转义成 ``\\u003c``，
-      避免 ``</script>`` 子串提前关闭脚本块（XSS 防御）。
-
-Why these invariants matter:
-    - mathjax-loader 改 sync 回去 → head 阻塞 +5-10 ms FCP；
-    - inline locale 失活 → 首次 i18n.init 多一次 30-80 ms RTT；
-    - createImageBitmap 失活 → 单张大图压缩 +50-200 ms 用户感知。
+源文本 grep、单元调用、Flask 渲染 E2E、内联 locale 的 ``<`` → ``\\u003c`` 转义（防 ``</script>`` XSS）。
+回退同步 mathjax 会拖慢 head；去掉内联会多一次 locale fetch；回到 ``new Image()`` 同步解码会拖慢大图压缩。
 """
 
 from __future__ import annotations
@@ -47,13 +24,11 @@ def _strip_html_comments(html: str) -> str:
     return re.sub(r"<!--.*?-->", "", html, flags=re.DOTALL)
 
 
-# --------------------------------------------------------------------------- #
-# R20.12-A: mathjax-loader defer
-# --------------------------------------------------------------------------- #
+# mathjax-loader defer
 
 
 class TestMathjaxLoaderDefer(unittest.TestCase):
-    """R20.12-A: mathjax-loader.js 必须带 ``defer``，不阻塞 HTML head 解析。"""
+    """``mathjax-loader.js`` 必须 ``defer``，不阻塞 HTML head 解析。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -74,7 +49,7 @@ class TestMathjaxLoaderDefer(unittest.TestCase):
         self.assertIsNotNone(
             match,
             msg=(
-                "mathjax-loader.js 必须带 `defer` 属性（R20.12-A）。"
+                "mathjax-loader.js 必须带 `defer` 属性。"
                 "若回退到 sync，head 解析会被阻塞至少 5-10 ms。"
             ),
         )
@@ -106,7 +81,7 @@ class TestMathjaxLoaderDefer(unittest.TestCase):
             first_defer_name,
             "mathjax-loader.js",
             msg=(
-                "mathjax-loader.js 必须是第一个 defer 脚本（R20.12-A 顺序契约）。"
+                "mathjax-loader.js 必须是第一个 defer 脚本。"
                 f"当前第一个 defer 是 `{first_defer_name}` —— "
                 "这意味着在它之前执行的脚本无法读到 window.MathJax / "
                 "window.hasMathContent 等全局符号。"
@@ -114,16 +89,13 @@ class TestMathjaxLoaderDefer(unittest.TestCase):
         )
 
 
-# --------------------------------------------------------------------------- #
-# R20.12-B: inline locale JSON
-# --------------------------------------------------------------------------- #
+# inline locale JSON
 
 
 class TestInlineLocaleReader(unittest.TestCase):
-    """R20.12-B: ``_read_inline_locale_json`` 函数行为契约。
+    """``_read_inline_locale_json`` 行为契约。
 
-    注意：lru_cache wrapper 在 Python 中实现了描述符协议，会在 instance/class
-    access 时绑定 self/cls，所以测试里直接 import 函数本体调用，不走 self.X.
+    ``lru_cache`` 实现描述符协议，测试直接 import 函数本体，不经实例属性。
     """
 
     def setUp(self) -> None:
@@ -228,10 +200,9 @@ class TestInlineLocaleReader(unittest.TestCase):
 
 
 class TestTemplateContextInlineLocale(unittest.TestCase):
-    """R20.12-B: ``WebFeedbackUI._get_template_context()`` 必须包含 ``inline_locale_json``。
+    """``WebFeedbackUI._get_template_context()`` 必须含 ``inline_locale_json``。
 
-    Helper 不在 WebFeedbackUI 实例上动态挂属性（避免 ty 静态检查抱怨），改为
-    把 mock_config 通过 closure / patch 在测试方法内组装。
+    用 patch 在测试方法内组装 mock，不在实例上动态挂属性。
     """
 
     def _build_ctx_with_language(self, language: str) -> dict:
@@ -250,10 +221,7 @@ class TestTemplateContextInlineLocale(unittest.TestCase):
         mock_config = MagicMock()
         mock_config.get_section.return_value = {"language": language}
 
-        # R26.2: ``_get_template_context`` 现在调用模块级 ``_compute_file_version``
-        # 而不是实例方法 ``_get_file_version``——后者保留为公共 API 供其他调用方
-        # 使用，但在热路径上被替换。这里 patch 模块级函数让所有 4 次调用都返回稳定值
-        # 以便快照比较。
+        # ``_get_template_context`` 调用模块级 ``_compute_file_version``；patch 它以便快照比较。
         with (
             patch("ai_intervention_agent.web_ui.get_config", return_value=mock_config),
             patch.object(
@@ -293,12 +261,7 @@ class TestTemplateContextInlineLocale(unittest.TestCase):
         self.assertIsNotNone(ctx["inline_locale_json"])
 
     def test_zh_tw_language_includes_inline_locale_json(self) -> None:
-        """feat-zhtw-locale 回归：zh-TW 与 en / zh-CN 同等享受内联优化。
-
-        历史 bug：``_get_template_context`` 的 inline 白名单漏了 zh-TW，
-        繁中用户始终多付一次 ``fetch /static/locales/zh-TW.json``，且
-        ``<html lang>`` 首屏错误地退化为 ``en``。
-        """
+        """zh-TW 必须与 en / zh-CN 一样走内联 locale，首屏 ``<html lang>`` 不能误成 ``en``。"""
         ctx = self._build_ctx_with_language("zh-TW")
         self.assertIsNotNone(
             ctx["inline_locale_json"],
@@ -310,7 +273,7 @@ class TestTemplateContextInlineLocale(unittest.TestCase):
 
 
 class TestTemplateInlineLocaleSourceInvariants(unittest.TestCase):
-    """R20.12-B: ``templates/web_ui.html`` 必须按契约注入 + 转义 inline locale。"""
+    """``templates/web_ui.html`` 必须按契约注入并转义 inline locale。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -321,7 +284,7 @@ class TestTemplateInlineLocaleSourceInvariants(unittest.TestCase):
         self.assertIn(
             "inline_locale_json",
             self.html,
-            msg="模板必须接收 inline_locale_json context 变量（R20.12-B）",
+            msg="模板必须接收 inline_locale_json context 变量",
         )
         self.assertIn(
             "window._AIIA_INLINE_LOCALE",
@@ -370,7 +333,7 @@ class TestTemplateInlineLocaleSourceInvariants(unittest.TestCase):
 
 
 class TestTemplateRendersInlineLocaleE2E(unittest.TestCase):
-    """R20.12-B: 真正用 Flask 渲染 GET /，断言 HTML 包含正确的 inline locale。"""
+    """Flask 渲染 ``GET /`` 时 HTML 含正确的 inline locale。"""
 
     def _render_root_html(self, language: str) -> str:
         from unittest.mock import MagicMock, patch
@@ -426,13 +389,11 @@ class TestTemplateRendersInlineLocaleE2E(unittest.TestCase):
         )
 
 
-# --------------------------------------------------------------------------- #
-# R20.12-C: image-upload createImageBitmap
-# --------------------------------------------------------------------------- #
+# image-upload createImageBitmap
 
 
 class TestImageUploadCreateImageBitmapInvariants(unittest.TestCase):
-    """R20.12-C: ``static/js/image-upload.js`` 必须用 ``createImageBitmap`` 异步解码路径。"""
+    """``image-upload.js`` 的 ``compressImage`` 必须走 ``createImageBitmap`` 异步解码。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -445,7 +406,7 @@ class TestImageUploadCreateImageBitmapInvariants(unittest.TestCase):
             r"async\s+function\s+decodeImageSource\s*\(\s*file\s*\)",
             msg=(
                 "image-upload.js 必须有 `async function decodeImageSource(file)` "
-                "作为统一解码入口（R20.12-C，对齐 packages/vscode/webview-ui.js）。"
+                "作为统一解码入口。"
             ),
         )
 
@@ -466,7 +427,7 @@ class TestImageUploadCreateImageBitmapInvariants(unittest.TestCase):
         self.assertIn(
             "createImageBitmap",
             body,
-            msg="decodeImageSource 必须先尝试 createImageBitmap（R20.12-C 主路径）",
+            msg="decodeImageSource 必须先尝试 createImageBitmap",
         )
         self.assertRegex(
             body,
@@ -516,21 +477,14 @@ class TestImageUploadCreateImageBitmapInvariants(unittest.TestCase):
             body,
             msg=(
                 "compressImage 必须用 `await decodeImageSource(file)` 而不是直接 "
-                "`new Image() + ObjectURL`，否则 R20.12-C 优化退化。"
+                "`new Image() + ObjectURL`，否则会退回未优化的解码路径。"
             ),
         )
 
     def test_compress_image_no_longer_uses_legacy_img_onload(self) -> None:
-        """``compressImage`` 内部不应再有 ``img.onload =`` 这种老路径。
+        """``compressImage`` 函数体内不得再用 ``img.onload`` / ``img.onerror`` 老路径（``await decodeImageSource`` 取代）。
 
-        旧路径（被 R20.12-C 替换掉）：
-            const img = new Image()
-            img.onload = () => { ... }
-            img.src = objectURL
-
-        新路径已通过 ``await decodeImageSource(file)`` 取代，不应残留 ``img.onload``
-        和 ``img.onerror`` 的 callback 风格代码。但全局其它函数（比如 thumbnail 渲染）
-        仍可能用 ``img.onload``，所以只检查 ``compressImage`` 函数体。
+        只检查 ``compressImage`` 体；thumbnail 等其它函数仍可用 ``img.onload``。
         """
         match = re.search(
             r"async\s+function\s+compressImage\s*\(\s*file\s*\)\s*\{(.*?)\n\}\s*\n",
@@ -544,7 +498,7 @@ class TestImageUploadCreateImageBitmapInvariants(unittest.TestCase):
             r"\bimg\.onload\s*=",
             msg=(
                 "compressImage 内部不应再用 img.onload callback 风格"
-                "（已被 R20.12-C 的 await decodeImageSource 取代）"
+                "（应使用 await decodeImageSource）"
             ),
         )
 
@@ -598,17 +552,15 @@ class TestImageUploadCreateImageBitmapInvariants(unittest.TestCase):
         self.assertNotRegex(
             body,
             r"ctx\.drawImage\(\s*img\b",
-            msg="不应再用裸 `ctx.drawImage(img, ...)`（R20.12-C 已统一改为 decoded.image）",
+            msg="不应再用裸 `ctx.drawImage(img, ...)`",
         )
 
 
-# --------------------------------------------------------------------------- #
-# R20.12 cumulative: source-level cross-cutting checks
-# --------------------------------------------------------------------------- #
+# cross-cutting source checks
 
 
 class TestR2012CumulativeContract(unittest.TestCase):
-    """R20.12 总契约：上述三项优化作为整体不可被任何单点回退。"""
+    """三项优化作为整体，任一项不可被单点回退。"""
 
     def test_web_ui_has_read_inline_locale_json_function(self) -> None:
         """``web_ui.py`` 必须保留 ``_read_inline_locale_json`` 模块级函数（带 lru_cache）。"""
@@ -616,7 +568,7 @@ class TestR2012CumulativeContract(unittest.TestCase):
         self.assertIn(
             "def _read_inline_locale_json",
             src,
-            msg="web_ui.py 必须包含 _read_inline_locale_json 函数（R20.12-B）",
+            msg="web_ui.py 必须包含 _read_inline_locale_json 函数",
         )
         # 确认装饰器是 @lru_cache（用 maxsize=8 缓存）
         match = re.search(
@@ -632,11 +584,7 @@ class TestR2012CumulativeContract(unittest.TestCase):
         )
 
     def test_image_upload_js_does_not_eagerly_use_image_object_url(self) -> None:
-        """``image-upload.js`` 顶层 ``compressImage`` 不应直接 ``createObjectURL(file)``
-        + ``new Image()`` 同步路径（被 R20.12-C 替换为 decodeImageSource）。
-
-        允许在 ``_loadImageViaObjectURL`` helper 内部继续用（fallback 路径）。
-        """
+        """``compressImage`` 顶层不得 ``createObjectURL`` + ``new Image()`` 同步路径；``_loadImageViaObjectURL`` fallback 内允许。"""
         js = IMAGE_UPLOAD_JS.read_text(encoding="utf-8")
         match = re.search(
             r"async\s+function\s+compressImage\s*\(\s*file\s*\)\s*\{(.*?)\n\}\s*\n",

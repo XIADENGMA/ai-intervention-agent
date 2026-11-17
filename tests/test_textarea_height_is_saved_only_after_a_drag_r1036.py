@@ -1,24 +1,12 @@
-"""R1036: the feedback box remembers a height only after the person has dragged it.
+"""Persist feedback textarea height only after a resize grip drag, not on layout.
 
-``feedback_textarea_height.js`` saved the height of the answer box whenever the box changed size,
-for whatever reason: a ``ResizeObserver`` reports the first size of the box at load (so every
-person who never touched the grip had the default height saved), and again every time the page
-lays the box out anew (a narrower window, a turned phone, the ``max-height: 30vh`` rule of the
-narrow-screen layout, a task tab that shows the box again).  The next visit applied that number as
-an inline ``height``: a size the person never chose, now overriding the style sheet, and worse, a
-height the person *had* chosen (600 px, say) was overwritten by the 250 px a small window allowed
-the box for a moment.
+``ResizeObserver`` used to save every size change, including first paint and responsive
+layout, so stored heights overrode CSS and overwrote real user choices. Only a drag
+changes the inline ``style`` height; saves run when that inline value differs from the
+last accounted height.
 
-Now a change counts only when it is a drag: the browser writes the dragged height into the style
-attribute of the box (every engine does, it is the only place the native grip leaves its result),
-and layout never does.  The module remembers the inline height it last accounted for (the one it
-applied itself or the one it saved) and saves the height of the box only when the inline height
-is something else.  (The user's decision 48A.)
-
-Pattern: C (runtime) - the real ``feedback_textarea_height.js`` in a Node ``vm`` with a stand-in
-for the browser: a box whose inline height and rendered height are separate things (a drag sets
-both, a layout change sets only the second), a ``ResizeObserver`` the test fires by hand, a clock
-it winds by hand and a store that records every write.
+Runs ``feedback_textarea_height.js`` in Node ``vm`` with a stand-in box, hand-fired
+observer, and a recording store.
 """
 
 from __future__ import annotations
@@ -219,7 +207,7 @@ def test_applying_the_stored_height_again_is_not_a_drag() -> None:
 def test_a_new_box_starts_from_the_height_it_already_has() -> None:
     result = _run(
         """
-        box = makeBox('two', '400px', 400);   // the page replaced the box (R452)
+        box = makeBox('two', '400px', 400);   // the page replaced the box
         api.init();
         resized();
         settle();

@@ -1,4 +1,4 @@
-"""任务管理路由 Mixin — 任务列表、创建、详情、激活、提交反馈、SSE 事件流。"""
+"""任务管理路由 Mixin：任务列表、创建、详情、激活、提交反馈、SSE 事件流。"""
 
 from __future__ import annotations
 
@@ -43,24 +43,15 @@ if TYPE_CHECKING:
 logger = EnhancedLogger(__name__)
 
 
-# R205 / Cycle 9 · F-204-1 (CR#21 §4.3): SSE schema runtime validation
-# toggle. R198 把 ``validate_payload`` API 暴露好了但**故意不在 production
-# emit 路径调用**（hot path 性能优先, 见 sse_event_schemas.py 模块
-# docstring "设计取舍" 章节）。F-204-1 加一个 env-var 控制的 toggle, 让
-# 运维 / 调试期可以选择性开启验证, 不污染 default zero-overhead 行为:
+# ``AIIA_SSE_SCHEMA_VALIDATE`` 控制是否在 emit 热路径上校验 SSE payload schema。
+# 默认不在 production emit 调用 ``validate_payload``（见 sse_event_schemas.py「设计取舍」）。
 #
-# - ``off`` (default): emit() 不调 validate_payload, 0 开销, 与 R198 现状
-#   完全一致;
-# - ``warn``: emit() 调 validate_payload, violations → logger.warning +
-#   ``_schema_violation_total`` 计数器累加, 但 emit 继续 fanout (不阻塞);
-# - ``strict``: 同 warn, 但 violations 走 logger.error (运维更易 alert)
-#   且 emit 继续 fanout。**不**抛异常——emit 是 fire-and-forget, 大部分
-#   emit-site 没 try/except 包裹, raise 会让 production 挂。strict 与
-#   warn 的唯一差异是 log level, 方便 alertmanager / on-call 路由不同
-#   severity 到不同 channel。
+# - ``off``（默认）：不调 ``validate_payload``，零开销；
+# - ``warn``：违规记 warning 并累加 ``_schema_violation_total``，仍 fanout；
+# - ``strict``：同 warn，但违规记 error，便于告警路由。
+#   任一模式都不抛异常（emit 为 fire-and-forget，多数调用点无 try/except）。
 #
-# 取值合法性：unknown / typo (e.g. "STRICT" / "yes") → fall back 到 off
-# + 启动 log.warning 一次, 避免 silently 不验证 让运维以为开了实际没生效。
+# 非法取值（如 "STRICT"、"yes"）回退 ``off``，并在启动时 warning 一次。
 _SSE_SCHEMA_VALIDATE_ENV_VAR: str = "AIIA_SSE_SCHEMA_VALIDATE"
 _SSE_SCHEMA_VALIDATE_DEFAULT_MODE: str = "off"
 _SSE_SCHEMA_VALIDATE_VALID_MODES: frozenset[str] = frozenset({"off", "warn", "strict"})
@@ -71,7 +62,7 @@ COUNTDOWN_EXTEND_DEFAULT_SECONDS: int = 60
 COUNTDOWN_EXTEND_SECONDS_MIN: int = 10
 COUNTDOWN_EXTEND_SECONDS_MAX: int = 300
 
-# R883：``POST /api/tasks/<id>/extend`` 的 ``reason``。"manual" 占 ``COUNTDOWN_EXTENDS_MAX``
+# ``POST /api/tasks/<id>/extend`` 的 ``reason``："manual" 占 ``COUNTDOWN_EXTENDS_MAX``
 # 配额；"typing"（用户还在输入，页面自动续 60 s）不占这份配额、不计入 ``extends_used``，
 # 单独按 ``COUNTDOWN_TYPING_EXTENDS_MAX`` 计数。以前两者共用 3 次，配额用完后页面仍
 # 按"输入中不提交"一直等，而 backend 在最终截止 + ``BACKEND_BUFFER`` 秒关掉了用户正在写的任务。
@@ -83,8 +74,8 @@ COUNTDOWN_EXTEND_REASONS: tuple[str, ...] = (
 )
 # 一个任务最多续 30 次输入延长：页面每次 +60 s，也就是连续不停地输入 30 分钟。
 # 上限必须保留（配额原本的作用就是不让任务被无限挂住，任何本地客户端都能调这个接口），
-# 又要比 backend 探针能撑的时间短——50 次探测每次至少等 54 s，合计不少于 45 分钟
-# （见 ``server_feedback._DEADLINE_EXTENSION_PROBE_MAX``）——这样总是页面先收到 422、
+# 又要比 backend 探针能撑的时间短（50 次探测每次至少等 54 s，合计不少于 45 分钟，
+# 见 ``server_feedback._DEADLINE_EXTENSION_PROBE_MAX``），这样总是页面先收到 422、
 # 转而提交已输入的内容，而不是 backend 先放弃任务。
 COUNTDOWN_TYPING_EXTENDS_MAX: int = 30
 
@@ -99,7 +90,7 @@ def _task_id_unusable_reason(task_id: str) -> str | None:
     路由之前就被解码回来，这样的任务建得出来，却打不开、答不了、关不掉。``.`` 和 ``..`` 不会被
     编码，浏览器按 URL 规范把它们当成“当前目录”和“上一级”：``/api/tasks/../submit`` 实际发到
     ``/api/submit``，没带 ``task_id`` 的答案落到当前活动的任务上。控制字符会混进日志，太长的 ID
-    超出 URL 的长度上限（R1006）。
+    超出 URL 长度上限。
     """
     if task_id in (".", ".."):
         return "task_id 不能是 . 或 .."
@@ -125,7 +116,7 @@ def _markdown_fence(text: str) -> str:
 
     栅栏块在第一行“至少和开头一样长的纯反引号行”处结束（CommonMark）。固定写 4 个的话，
     正文里自带 4 个反引号的栅栏（任务提示常拿 Markdown 举例）会提前把它关掉，
-    后面的正文被当成 Markdown 渲染，最后一行又开出一个永远不关的块，把导出里后面的任务都吞进去（R1043）。
+    后面的正文被当成 Markdown 渲染，最后一行又开出一个永远不关的块，把导出里后面的任务都吞进去。
     """
     return "`" * max(4, _longest_backtick_run(text) + 1)
 
@@ -134,7 +125,7 @@ def _markdown_code_span(text: str) -> str:
     """把 ``text`` 写成行内代码，``text`` 里有没有反引号都读得回原样（CommonMark）。
 
     界定符比 ``text`` 里最长的一串反引号多一个；``text`` 以反引号或空格开头或结尾时，两头各补一个空格，
-    因为 CommonMark 在两头都是空格时会各去掉一个，补上的正好被去掉（R1043）。
+    因为 CommonMark 在两头都是空格时会各去掉一个，补上的正好被去掉。
     """
     ticks = "`" * (_longest_backtick_run(text) + 1)
     pad = " " if text[:1] in ("`", " ") or text[-1:] in ("`", " ") else ""
@@ -150,18 +141,17 @@ def _markdown_list_item(marker: str, text: str) -> str:
     换行有三种写法（``\\n``、``\\r\\n``、``\\r``，CommonMark 认的就这三种）；换行之后的每一行对
     Markdown 都是新的一行，以 ``#``、``---``、四个反引号开头就是标题、分隔线、代码块。选项文字没有
     “不能含换行”的限制（工具只去首尾空白、截长度），原样写进导出的话，一个选项就能伪造出一个不存在的任务标题，
-    或者开一个把后面的任务都吞掉的代码块（R1045）。提示放在栅栏里（R1043），任务 ID 不能含控制字符（R1006），
+    或者开一个把后面的任务都吞掉的代码块。提示已放在栅栏里，任务 ID 不含控制字符，
     选项是导出里最后一处原样写入的文字。
     """
     return f"- {marker} {_LINE_BREAK.sub(' ', str(text))}"
 
 
 def _read_sse_schema_validate_mode() -> str:
-    """读 ``AIIA_SSE_SCHEMA_VALIDATE`` 环境变量, 返回合法的 mode。
+    """读 ``AIIA_SSE_SCHEMA_VALIDATE`` 环境变量，返回合法的 mode。
 
-    Twelve-Factor 风格 sticky 读取——production 单例 ``_sse_bus`` 在 module
-    load 时初始化, 启动后改 env var **不会** 生效（这是 acceptable, 与项目
-    其他 ``AIIA_*`` env-var toggle 行为一致）。
+    Twelve-Factor sticky：模块级 ``_sse_bus`` 在 import 时读环境变量，之后修改不生效，
+    与项目其他 ``AIIA_*`` 开关一致。
 
     无效值 → fall back ``off`` + WARN 一次 (在 ``_SSEBus.__init__`` 里 log)。
     """
@@ -174,9 +164,9 @@ def _read_sse_schema_validate_mode() -> str:
 
 
 class SSELatencySnapshot(TypedDict):
-    """R134：emit→deliver 延迟分布快照。
+    """emit→deliver 延迟分布快照。
 
-    P50 / P95 单位是 **毫秒**（float, 2 位小数），count 是当前 ring
+    P50 / P95 单位是毫秒（float, 2 位小数），count 是当前 ring
     buffer 实际样本数；``count == 0`` 时 p50 / p95 都是 ``None``，让
     monitoring caller 一眼分辨"刚启动还没数据"和"延迟为零"。
     """
@@ -187,10 +177,10 @@ class SSELatencySnapshot(TypedDict):
 
 
 class SSEBusStatsSnapshot(TypedDict):
-    """``_SSEBus.stats_snapshot`` 返回值结构（R47 + R51-B + R58 + R61 + R134 + R205）。
+    """``_SSEBus.stats_snapshot`` 返回值结构。
 
     用 TypedDict 而不是裸 ``dict[str, int | dict[str, int]]`` 是为了让
-    caller 拿到键时能正确推断到具体类型——caller 几乎都是 ``after["emit_total"]
+    caller 拿到键时能正确推断到具体类型；caller 几乎都是 ``after["emit_total"]
     - before["emit_total"]`` 这种纯数字操作，TypedDict 让 ``ty``/IDE 一眼
     看出 ``emit_total`` 是 ``int`` 而 ``emit_by_type`` 是 ``dict[str, int]``，
     避免每个 caller 都要 ``cast(int, snap["emit_total"])``。
@@ -308,7 +298,7 @@ def _parse_bool_query(raw: str | None, *, default: bool) -> bool:
 
 
 def _parse_since_iso(raw: str | None) -> tuple[_dt | None, str | None]:
-    """R135 — 解析 ``?since=<ISO>`` 参数为 UTC ``datetime``。
+    """解析 ``?since=<ISO>`` 为 UTC ``datetime``。
 
     返回 ``(parsed_dt, error)``：
     - ``raw`` 缺失 / 空字符串 → ``(None, None)``，调用方走全量导出。
@@ -338,11 +328,11 @@ def _parse_since_iso(raw: str | None) -> tuple[_dt | None, str | None]:
 
 
 def _task_modified_since(task: Any, since: _dt) -> bool:
-    """R135 — 判断 task 是否在 ``since`` 之后变化过。
+    """判断任务是否在 ``since`` 之后创建或完成。
 
     "变化" = 「创建于 since 之后」或「完成于 since 之后」。pending →
     active 状态切换没有独立时间戳（``Task`` 模型只暴露 ``created_at``
-    + ``completed_at``），对增量导出而言无影响——active 化只改变 task
+    + ``completed_at``），对增量导出而言无影响；active 化只改变 task
     的 ``status`` enum，下次全量同步时自然消化。
 
     边界：
@@ -362,7 +352,7 @@ def _strip_images_from_result(
 ) -> dict[str, Any] | None:
     """根据 ``include_images`` 决定是否剥掉 ``result.images[].data``。
 
-    - ``include_images = True``（R125 默认）→ 直接返回原 ``result``，
+    - ``include_images = True``（默认）→ 直接返回原 ``result``，
       零拷贝零开销；
     - ``include_images = False`` → 浅拷贝 ``result``，把 ``images`` 数组
       内每张图的 ``data`` 字段（base64 体）剔除，仅保留 ``filename`` /
@@ -401,8 +391,8 @@ class _SSEBus:
     - 移除时往订阅者 queue 塞 ``_SSE_DISCONNECT_SENTINEL``，让 generator
       看到它后主动 ``return``，触发浏览器 EventSource 自动 reconnect。
 
-    R40-S2 (Last-Event-ID resume)：
-    - 给每条 emit 出去的事件分配单调递增整数 id（``self._next_id``）。
+    Last-Event-ID 续传：
+    - 给每条 emit 分配单调递增整数 id（``self._next_id``）。
     - 维护一个长度为 ``_HISTORY_MAXLEN`` 的环形缓冲区 ``_history``，存最近的
       ``(id, payload)``，让客户端用 ``Last-Event-ID`` 头 / ``last_event_id``
       query 表达"我最后看到的是这一条"，``subscribe(after_id=N)`` 在 add(q) 之
@@ -421,7 +411,7 @@ class _SSEBus:
 
     _LATENCY_SAMPLES_MAXLEN: int = 512
 
-    # → Prometheus ``aiia_sse_emit_by_type_total`` exposition payload 拖
+    # 限制 distinct event_type 数量，避免 Prometheus 指标标签基数过大。
 
     _EMIT_BY_TYPE_MAX_CARDINALITY: int = 100
     _EMIT_BY_TYPE_OVERFLOW_BUCKET: str = "__other__"
@@ -450,7 +440,7 @@ class _SSEBus:
         raw_mode = os.environ.get(_SSE_SCHEMA_VALIDATE_ENV_VAR, "").strip().lower()
         if raw_mode and raw_mode not in _SSE_SCHEMA_VALIDATE_VALID_MODES:
             logger.warning(
-                "R205: %s=%r is not a valid mode (expected one of %s); "
+                "SSE schema validate: %s=%r is not a valid mode (expected one of %s); "
                 "falling back to %r. Set the env var before process start "
                 "to take effect.",
                 _SSE_SCHEMA_VALIDATE_ENV_VAR,
@@ -462,7 +452,7 @@ class _SSEBus:
         self._schema_violation_total: int = 0
         if self._schema_validate_mode != _SSE_SCHEMA_VALIDATE_DEFAULT_MODE:
             logger.info(
-                "R205: SSE schema validation enabled at mode=%r via %s. "
+                "SSE schema validation enabled at mode=%r via %s. "
                 "Violations will be logged at level=%s; counter exposed as "
                 "stats_snapshot()['schema_violation_total'].",
                 self._schema_validate_mode,
@@ -482,13 +472,13 @@ class _SSEBus:
         - ``None``：纯订阅，从订阅时刻起的下一条 emit 开始收。
         - ``oldest_id - 1 <= after_id < latest_id``：把 history 里 ``id > after_id``
           的事件按序压入新 queue，从最旧的开始，放不下（超过 queue 容量）的丢掉，不另行提示。
-          页面、面板和扩展宿主都不靠补发：它们在连上时重新拉一次任务列表（R837）。
+          页面、面板和扩展宿主不靠补发：连上时会重新拉任务列表。
         - ``after_id < oldest_id - 1``（缺的事件已被 evict，或 ``after_id < 0``）且
           history 非空：塞一个 ``gap_warning`` 事件 + history 里的事件（不超过 queue
           容量），告诉客户端"我可能丢了若干事件，请主动 refetch 全量"。
         - ``after_id >= latest_id``：客户端已经是最新的。比最新的还大说明 server 重启过、
-          编号从 1 重来，同样按 ``None`` 处理：不补发，也不发 ``gap_warning``。重启后、
-          连上之前的事件由页面和面板在连上时重新拉一次任务列表补齐（R837）。
+          编号从 1 重来，同样按 ``None`` 处理：不补发，也不发 ``gap_warning``。重启后
+          漏掉的事件由客户端连上时重新拉任务列表补齐。
         """
         q: queue.Queue = queue.Queue(maxsize=self._QUEUE_MAXSIZE)
 
@@ -557,7 +547,7 @@ class _SSEBus:
                 )
                 for v in violations:
                     log_fn(
-                        "R205 SSE schema %s violation: %s",
+                        "SSE schema %s violation: %s",
                         self._schema_validate_mode,
                         v,
                     )
@@ -603,7 +593,7 @@ class _SSEBus:
 
                 if not self._emit_by_type_cap_hit_warned:
                     logger.warning(
-                        "R203: SSE _emit_by_type cap (%d distinct event_type) "
+                        "SSE _emit_by_type cap (%d distinct event_type) "
                         "hit; further new event_type emits will be accumulated "
                         "under %r bucket. First overflow event_type: %r. "
                         "Consider raising _EMIT_BY_TYPE_MAX_CARDINALITY or "
@@ -680,13 +670,12 @@ class _SSEBus:
     def bump_heartbeat(self) -> None:
         """generator yield heartbeat 一帧时调用，把 ``_heartbeat_total`` 加 1。
 
-        R51-B：分离出独立方法是为了单元测试不依赖真起 Flask 的 generator
-        就能断言计数器涨了。线程安全：``self._lock`` 保证写不丢。"""
+        独立方法便于单测在不启动 Flask generator 的情况下断言计数。线程安全：``self._lock``。"""
         with self._lock:
             self._heartbeat_total += 1
 
     def record_emit_to_deliver_latency_ns(self, latency_ns: int) -> None:
-        """R134：把一条 emit→deliver 延迟样本（ns）追加到环形缓冲。
+        """把一条 emit→deliver 延迟样本（ns）追加到环形缓冲。
 
         - generator 在真正 yield 给 SSE 客户端那一瞬间调用，输入是
           ``time.monotonic_ns() - payload['_emit_ts_ns']``。
@@ -700,7 +689,7 @@ class _SSEBus:
             self._latency_samples_ns.append(latency_ns)
 
     def _compute_latency_snapshot(self) -> SSELatencySnapshot:
-        """R134：基于当前 ``_latency_samples_ns`` 算 P50/P95（ms, 2 位小数）。
+        """基于当前 ``_latency_samples_ns`` 算 P50/P95（ms，保留 2 位小数）。
 
         必须在持 ``self._lock`` 时调用。empty / singleton / up-to-four-sample
         fast path 只读长度和端点元素；larger-sample 路径才用
@@ -783,7 +772,7 @@ class _SSEBus:
         return {"p50_ms": p50_ms, "p95_ms": p95_ms, "count": count}
 
     def stats_snapshot(self) -> SSEBusStatsSnapshot:
-        """返回 SSE 总线的运行时计数器快照（R47 + R51-B）。
+        """返回 SSE 总线的运行时计数器快照。
 
         字段语义：
         - ``emit_total``：``emit()`` 调用累计次数；
@@ -795,13 +784,13 @@ class _SSEBus:
           慢消费者）；
         - ``subscriber_count``：当前活跃订阅者数（基线指标）；
         - ``history_size``：当前 history deque 长度（≤ ``_HISTORY_MAXLEN``）；
-        - ``heartbeat_total``（R51-B）：generator 因 ``q.get`` 超时而 yield
+        - ``heartbeat_total``：generator 因 ``q.get`` 超时而 yield
           一帧 ``event: heartbeat`` 的累计次数；
         - ``oversize_drops``：序列化后超过字节上限、被 ``oversize_drop`` 提示
           事件顶替的 ``emit()`` 累计次数；
         - ``emit_by_type``：事件类型 → ``emit()`` 累计次数（类型超过
           ``_EMIT_BY_TYPE_MAX_CARDINALITY`` 种时，多出来的计入 ``__other__``）；
-        - ``latency_ms``（R134）：emit→deliver 延迟分布快照；
+        - ``latency_ms``：emit→deliver 延迟分布快照；
         - ``schema_validate_mode`` / ``schema_violation_total``：payload schema
           校验的模式（``off`` / ``warn`` / ``strict``）和违规累计次数。
 
@@ -874,7 +863,7 @@ def _ensure_sse_callback_registered() -> None:
 
 
 class TaskRoutesMixin:
-    """提供 5 个任务管理 API 路由，由 WebFeedbackUI 通过 MRO 继承。"""
+    """注册任务与 SSE 相关 API 路由，由 WebFeedbackUI 通过 MRO 继承。"""
 
     if TYPE_CHECKING:
         app: Flask
@@ -924,7 +913,7 @@ class TaskRoutesMixin:
             # No ``Connection`` header: PEP 3333 forbids a WSGI application to set a hop-by-hop
             # header, and Waitress (the server docs/deployment.md recommends) enforces it by
             # raising, so every ``GET /api/events`` was a 500 there. The dev server added its own
-            # ``Connection: close`` after this one, so the response named two (R864).
+            # ``Connection: close`` after this one, so the response named two.
             headers = {
                 "Cache-Control": "no-cache",
                 "X-Accel-Buffering": "no",
@@ -932,7 +921,7 @@ class TaskRoutesMixin:
             # Flask answers HEAD for a GET route by running the view and dropping the body, so the
             # generator below would never start and its ``finally`` never take the queue off the
             # bus: each HEAD left a subscriber behind until 48 later events discarded it as a
-            # client that stopped reading (R865). A HEAD answer needs the status and headers only.
+            # client that stopped reading. A HEAD answer needs the status and headers only.
             if request.method == "HEAD":
                 return Response(iter(()), mimetype="text/event-stream", headers=headers)
 
@@ -960,7 +949,7 @@ class TaskRoutesMixin:
                     # A WSGI server sends the status line and headers with the first chunk, so
                     # on an idle bus a client heard nothing for 25 s: EventSource.onopen, the
                     # VS Code host's response callback and httpx's stream() all fired late.
-                    # A comment frame is invisible to them and ends that wait (R796).
+                    # A comment frame is invisible to them and ends that wait.
                     yield ": connected\n\n"
                     while True:
                         try:
@@ -1033,33 +1022,33 @@ class TaskRoutesMixin:
                         properties:
                           task_id:
                             type: string
-                            description: 任务唯一 ID (UUID v4 字符串, 由 task_queue.create_task 生成)
+                            description: 任务唯一 ID（创建任务时由调用方给出；MCP 服务给的形如 ``<项目前缀>-<uuid4>``）
                           status:
                             type: string
                             enum: [pending, active, completed]
-                            description: 任务状态 (pending=待处理, active=激活, completed=已完成)
+                            description: 任务状态（pending=待处理，active=激活，completed=已完成）
                           prompt:
                             type: string
                             description: 提示文本（前 100 字符）
                           created_at:
                             type: string
                             format: date-time
-                            description: 任务创建时间 (ISO 8601 字符串)
+                            description: 任务创建时间（ISO 8601 字符串）
                           auto_resubmit_timeout:
                             type: number
-                            description: 倒计时秒数, 0=禁用 (与 server_config.AUTO_RESUBMIT_TIMEOUT_MAX 对齐)
+                            description: 倒计时秒数，0=禁用（与 server_config.AUTO_RESUBMIT_TIMEOUT_MAX 对齐）
                           remaining_time:
                             type: number
-                            description: 剩余倒计时秒数 (server_time + remaining_time = deadline)
+                            description: 剩余倒计时秒数（server_time + remaining_time = deadline）
                           deadline:
                             type: number
-                            description: 截止时间戳 (server_time + remaining_time)
+                            description: 截止时间戳（server_time + remaining_time）
                           extends_used:
                             type: integer
-                            description: 用户主动扩展倒计时次数 (>= extends_max 时按钮 disabled)
+                            description: 用户主动扩展倒计时次数（>= extends_max 时按钮 disabled）
                           extends_max:
                             type: integer
-                            description: 倒计时扩展次数上限 (来自 server_config)
+                            description: 手动延长次数的上限（COUNTDOWN_EXTENDS_MAX）
                           feedback_placeholder:
                             type: string
                             nullable: true
@@ -1067,27 +1056,27 @@ class TaskRoutesMixin:
                           header_label:
                             type: string
                             nullable: true
-                            description: 短标签 chip (≤16 chars), 渲染在 task pane prompt 之上
+                            description: 短标签 chip（最多 16 个字符），渲染在 task pane prompt 之上
                           loop_id:
                             type: string
                             nullable: true
-                            description: Loop engineering P1 — 同一目标多轮任务共享的稳定 ID (≤64 chars, agent 自定义)
+                            description: 同一目标多轮任务共享的稳定 ID（最多 64 个字符，agent 自定义）
                           loop_objective:
                             type: string
                             nullable: true
-                            description: loop 目标一句话描述 (≤500 chars, 首轮传入即可)
+                            description: loop 目标一句话描述（最多 500 个字符，首轮传入即可）
                           loop_phase:
                             type: string
                             nullable: true
-                            description: 当前阶段 (investigate/implement/verify/review 等自由文本, ≤32 chars)
+                            description: 当前阶段（investigate/implement/verify/review 等自由文本，最多 32 个字符）
                           success_criteria:
                             type: string
                             nullable: true
-                            description: 可验证的完成判据 (≤500 chars, 人审阅时的对照基准)
+                            description: 可验证的完成判据（最多 500 个字符，人审阅时的对照基准）
                           iteration_label:
                             type: string
                             nullable: true
-                            description: 轮次标签 (如 iter-3 / attempt-2, ≤32 chars)
+                            description: 轮次标签（如 iter-3 / attempt-2，最多 32 个字符）
                     stats:
                       type: object
                       properties:
@@ -1108,7 +1097,7 @@ class TaskRoutesMixin:
                           description: 队列最多同时容纳的未回答任务数（默认 10）；已有这么多未回答的任务时，新任务加不进去
                     server_time:
                       type: number
-                      description: 服务器当前时间 (Unix timestamp 秒), 客户端用于校准 remaining_time
+                      description: 服务器当前时间（Unix timestamp 秒），客户端用于校准 remaining_time
               500:
                 description: 服务器内部错误
                 schema:
@@ -1174,7 +1163,7 @@ class TaskRoutesMixin:
         @self.app.route("/api/loops", methods=["GET"])
         @self.limiter.limit("120 per minute")
         def get_loops() -> ResponseReturnValue:
-            """获取按 loop_id 聚合的多轮任务视图（loop engineering P3）
+            """按 loop_id 聚合的多轮任务视图
             ---
             tags:
               - Tasks
@@ -1197,33 +1186,33 @@ class TaskRoutesMixin:
                           objective:
                             type: string
                             nullable: true
-                            description: loop 目标 (最后一个非空值胜出)
+                            description: loop 目标（最后一个非空值胜出）
                           success_criteria:
                             type: string
                             nullable: true
-                            description: 可验证的完成判据 (最后一个非空值胜出)
+                            description: 可验证的完成判据（最后一个非空值胜出）
                           updated_at:
                             type: string
                             format: date-time
                             nullable: true
-                            description: 最近一轮完成时间 (尚无完成轮次时为 null)
+                            description: 最近一轮完成时间（尚无完成轮次时为 null）
                           rounds:
                             type: array
-                            description: 已完成轮次的压缩台账 (最多 50 轮, verdict 文本截断 200 字符, 图片只记数量)
+                            description: 已完成轮次的压缩台账（最多 50 轮，verdict 文本截断 200 字符，图片只记数量）
                             items:
                               type: object
                               properties:
                                 task_id:
                                   type: string
-                                  description: 该轮任务 ID (任务本体可能已被清理)
+                                  description: 该轮任务 ID（任务本体可能已被清理）
                                 iteration_label:
                                   type: string
                                   nullable: true
-                                  description: 该轮轮次标签 (如 iter-3)
+                                  description: 该轮轮次标签（如 iter-3）
                                 loop_phase:
                                   type: string
                                   nullable: true
-                                  description: 该轮所处阶段 (如 verify)
+                                  description: 该轮所处阶段（如 verify）
                                 header_label:
                                   type: string
                                   nullable: true
@@ -1231,14 +1220,14 @@ class TaskRoutesMixin:
                                 completed_at:
                                   type: string
                                   format: date-time
-                                  description: 该轮完成时间 (ISO 8601)
+                                  description: 该轮完成时间（ISO 8601）
                                 verdict:
                                   type: object
                                   description: 该轮人类裁决的压缩摘要
                                   properties:
                                     user_input:
                                       type: string
-                                      description: 用户提交文本 (截断至 200 字符)
+                                      description: 用户提交文本（截断至 200 字符）
                                     selected_options:
                                       type: array
                                       description: 用户勾选的预定义选项
@@ -1246,10 +1235,10 @@ class TaskRoutesMixin:
                                         type: string
                                     image_count:
                                       type: integer
-                                      description: 附图数量 (不存 base64 本体)
+                                      description: 附图数量（不存 base64 本体）
                           live_tasks:
                             type: array
-                            description: 仍在队列中的同 loop 任务 (轻量投影, 不含 prompt 全文)
+                            description: 仍在队列中的同 loop 任务（轻量投影，不含 prompt 全文）
                             items:
                               type: object
                               properties:
@@ -1263,11 +1252,11 @@ class TaskRoutesMixin:
                                 iteration_label:
                                   type: string
                                   nullable: true
-                                  description: 轮次标签 (如 iter-3)
+                                  description: 轮次标签（如 iter-3）
                                 loop_phase:
                                   type: string
                                   nullable: true
-                                  description: 所处阶段 (如 implement)
+                                  description: 所处阶段（如 implement）
                                 header_label:
                                   type: string
                                   nullable: true
@@ -1275,10 +1264,10 @@ class TaskRoutesMixin:
                                 created_at:
                                   type: string
                                   format: date-time
-                                  description: 任务创建时间 (ISO 8601)
+                                  description: 任务创建时间（ISO 8601）
                     server_time:
                       type: number
-                      description: 服务器当前时间 (Unix timestamp 秒)
+                      description: 服务器当前时间（Unix timestamp 秒）
               500:
                 description: 服务器内部错误
                 schema:
@@ -1307,9 +1296,9 @@ class TaskRoutesMixin:
                 logger.error(f"获取 loop 视图失败: {e}", exc_info=True)
                 return jsonify({"success": False, "error": "服务器内部错误"}), 500
 
-        # NOTE(feat-remove-download): web 右上角"下载任务"按钮已下线（见
-        # ``templates/web_ui.html`` 中说明注释 + ``tests/test_feat_remove_download_button.py``）。
-        # 此 endpoint 仍**保留**供以下非 UI 消费者继续调用：CI 烟测脚本、
+        # Web 右上角「下载任务」按钮已下线（见 ``templates/web_ui.html``、
+        # ``tests/test_feat_remove_download_button.py``）。
+        # 此 endpoint 仍保留，供 CI 烟测、
         # 用户手动备份（``curl /api/tasks/export?format=markdown > backup.md``）、
         # 第三方监控集成。删除前请先 grep 项目外的 ``/api/tasks/export`` 引用。
         @self.app.route("/api/tasks/export", methods=["GET"])
@@ -1337,9 +1326,9 @@ class TaskRoutesMixin:
                 type: string
                 format: date-time
                 description: |
-                  R135 增量导出过滤器——只导出 created_at 或 completed_at
-                  晚于此 ISO 8601 时间戳的任务。缺失则全量导出（与 R125
-                  行为一致）。例：since=2024-01-15T00:00:00Z 或
+                  增量导出：只导出 created_at 或 completed_at
+                  晚于此 ISO 8601 时间戳的任务；缺省则全量导出。
+                  例：since=2024-01-15T00:00:00Z 或
                   since=2024-01-15T08:00:00+00:00。
             produces:
               - application/json
@@ -1362,10 +1351,10 @@ class TaskRoutesMixin:
                     exported_at:
                       type: string
                       format: date-time
-                      description: 导出的时刻 (UTC, ISO 8601)
+                      description: 导出的时刻（UTC, ISO 8601）
                     server_time:
                       type: number
-                      description: 服务器当前时间 (Unix timestamp 秒)，各任务的 remaining_time / deadline 按这一刻算
+                      description: 服务器当前时间（Unix timestamp 秒），各任务的 remaining_time / deadline 按这一刻算
                     stats:
                       type: object
                       description: 导出时队列里的任务数（与 GET /api/tasks 的 stats 相同，不受 since 过滤影响）
@@ -1392,7 +1381,7 @@ class TaskRoutesMixin:
                       type: string
                       format: date-time
                       nullable: true
-                      description: 请求里 since 解析出的时间点 (ISO 8601)；没带为 null
+                      description: 请求里 since 解析出的时间点（ISO 8601）；没带为 null
                     incremental:
                       type: boolean
                       description: 是否按 since 过滤过（带了 since 为 true）
@@ -1408,10 +1397,10 @@ class TaskRoutesMixin:
                           status:
                             type: string
                             enum: [pending, active, completed]
-                            description: 任务状态 (pending=待处理, active=激活, completed=已完成)
+                            description: 任务状态（pending=待处理，active=激活，completed=已完成）
                           prompt:
                             type: string
-                            description: 提示文本 (完整内容, 不截断；GET /api/tasks 只给前 100 字符)
+                            description: 提示文本（完整内容，不截断；GET /api/tasks 只给前 100 字符）
                           predefined_options:
                             type: array
                             nullable: true
@@ -1426,19 +1415,19 @@ class TaskRoutesMixin:
                             description: 与 predefined_options 一一对应的默认选中状态；任务没带默认值时为 null
                           auto_resubmit_timeout:
                             type: number
-                            description: 倒计时秒数, 0=禁用
+                            description: 倒计时秒数，0=禁用
                           remaining_time:
                             type: number
                             description: 剩余倒计时秒数
                           deadline:
                             type: number
-                            description: 截止时间戳 (server_time + remaining_time)
+                            description: 截止时间戳（server_time + remaining_time）
                           extends_used:
                             type: integer
                             description: 用户主动扩展倒计时次数
                           extends_max:
                             type: integer
-                            description: 倒计时扩展次数上限 (来自 server_config)
+                            description: 手动延长次数的上限（COUNTDOWN_EXTENDS_MAX）
                           feedback_placeholder:
                             type: string
                             nullable: true
@@ -1446,40 +1435,40 @@ class TaskRoutesMixin:
                           header_label:
                             type: string
                             nullable: true
-                            description: 短标签 chip (≤16 chars)
+                            description: 短标签 chip（最多 16 个字符）
                           loop_id:
                             type: string
                             nullable: true
-                            description: 同一目标多轮任务共享的稳定 ID (≤64 chars, agent 自定义)
+                            description: 同一目标多轮任务共享的稳定 ID（最多 64 个字符，agent 自定义）
                           loop_objective:
                             type: string
                             nullable: true
-                            description: loop 目标一句话描述 (≤500 chars)
+                            description: loop 目标一句话描述（最多 500 个字符）
                           loop_phase:
                             type: string
                             nullable: true
-                            description: 当前阶段 (investigate/implement/verify/review 等自由文本, ≤32 chars)
+                            description: 当前阶段（investigate/implement/verify/review 等自由文本，最多 32 个字符）
                           success_criteria:
                             type: string
                             nullable: true
-                            description: 可验证的完成判据 (≤500 chars)
+                            description: 可验证的完成判据（最多 500 个字符）
                           iteration_label:
                             type: string
                             nullable: true
-                            description: 轮次标签 (如 iter-3 / attempt-2, ≤32 chars)
+                            description: 轮次标签（如 iter-3 / attempt-2，最多 32 个字符）
                           created_at:
                             type: string
                             format: date-time
-                            description: 任务创建时间 (ISO 8601)
+                            description: 任务创建时间（ISO 8601）
                           completed_at:
                             type: string
                             format: date-time
                             nullable: true
-                            description: 任务完成时间 (ISO 8601)；任务还没完成时为 null
+                            description: 任务完成时间（ISO 8601）；任务还没完成时为 null
                           result:
                             type: object
                             nullable: true
-                            description: 反馈结果 (任务未完成时为 null, 完成后含 user_input/selected_options/images)；include_images=false 时 images 里每张图只剩元数据，result 顶层加 images_stripped=true
+                            description: 反馈结果（任务未完成时为 null，完成后含 user_input/selected_options/images）；include_images=false 时 images 里每张图只剩元数据，result 顶层加 images_stripped=true
               400:
                 description: 不支持的 format 参数 / since 不是合法 ISO 8601
                 schema:
@@ -1685,7 +1674,7 @@ class TaskRoutesMixin:
 
                 body = "\n".join(lines).rstrip() + "\n"
 
-                # Werkzeug adds ``; charset=utf-8`` to a ``text/*`` mimetype itself (R861).
+                # Werkzeug adds ``; charset=utf-8`` to a ``text/*`` mimetype itself.
                 response = Response(body, mimetype="text/markdown")
                 response.headers["Content-Disposition"] = (
                     f'attachment; filename="{base_name}.md"'
@@ -1726,7 +1715,7 @@ class TaskRoutesMixin:
                       maxLength: 512
                       description: |
                         任务唯一标识符（首尾空白去掉）。不能是 "." 或 ".."，不能含 "/" 和控制字符：
-                        页面和 VS Code 面板把它编码进 URL 路径，这样的 ID 拼出来的地址到不了这个任务（R1006）。
+                        页面和 VS Code 面板把它编码进 URL 路径，这样的 ID 拼出来的地址到不了这个任务。
                     prompt:
                       type: string
                       description: 提示文本（Markdown 格式）
@@ -1735,7 +1724,7 @@ class TaskRoutesMixin:
                       items:
                         type: string
                       description: |
-                        预定义选项列表。和 interactive_feedback 同一套清理（R930）：去掉首尾
+                        预定义选项列表。与 interactive_feedback 相同清理：去掉首尾
                         空白，空白项丢掉，超过 10000 个字符的截到 10000 个并加 "..."。
                     predefined_options_defaults:
                       type: array
@@ -1834,7 +1823,7 @@ class TaskRoutesMixin:
                       type: string
                       description: 说明哪一项不对的文字（固定的中文，不随 Accept-Language 变），例如 "缺少必要参数：task_id（或 id）"
               409:
-                description: 任务 ID 重复，或未回答的任务已达上限（回答过、等待清理的任务不算，R1009）
+                description: 任务 ID 重复，或未回答的任务已达上限（已回答、等待清理的不计入）
                 schema:
                   type: object
                   properties:
@@ -1863,14 +1852,14 @@ class TaskRoutesMixin:
             try:
                 raw = request.get_json(silent=False)
             except RequestEntityTooLarge:
-                # R800: 体超过上限的 413 是 HTTP 本身的状态，不是"JSON 格式不对"
+                # 体超过上限时 413 是 HTTP 状态，不是「JSON 格式不对」
                 raise
             except Exception:
                 return (
                     jsonify(
                         {
                             "success": False,
-                            "error": "请求体必须是 JSON（object）",
+                            "error": "请求体必须是合法的 JSON，并带上 Content-Type: application/json",
                         }
                     ),
                     400,
@@ -1881,7 +1870,7 @@ class TaskRoutesMixin:
                     jsonify(
                         {
                             "success": False,
-                            "error": "请求体必须是 JSON object",
+                            "error": "请求体必须是 JSON 对象，不能是数组或单个值",
                         }
                     ),
                     400,
@@ -1997,7 +1986,7 @@ class TaskRoutesMixin:
                 predefined_options_defaults = normalized_defaults
 
             if isinstance(options_raw, list):
-                # R930：和 interactive_feedback 同一套清理。空白选项连同它的推荐一起丢掉，
+                # 与 interactive_feedback 相同清理。空白选项连同默认选中一起丢掉，
                 # 后面的推荐不再往前错位；超长选项同样截断加标记，勾上它之后还能原样提交回来。
                 from ai_intervention_agent.server_config import (
                     clean_predefined_options,
@@ -2091,7 +2080,7 @@ class TaskRoutesMixin:
                     resp["placeholder_max_length"] = PLACEHOLDER_MAX_LENGTH
                 return jsonify(resp)
 
-            # R935：回给调用方的 409，原因已由 task_queue 记成 WARNING；这不是 Web UI 的故障。
+            # 409 原因已由 task_queue 记入日志；不是 Web UI 故障。
             logger.warning(f"添加任务失败（任务队列已满或任务ID重复）: {task_id}")
             return (
                 jsonify({"success": False, "error": "任务队列已满或任务ID重复"}),
@@ -2121,7 +2110,7 @@ class TaskRoutesMixin:
                       type: boolean
                     server_time:
                       type: number
-                      description: 服务器当前时间 (Unix timestamp 秒), 客户端用于校准 remaining_time
+                      description: 服务器当前时间（Unix timestamp 秒），客户端用于校准 remaining_time
                     task:
                       type: object
                       properties:
@@ -2130,17 +2119,17 @@ class TaskRoutesMixin:
                           description: 任务唯一 ID
                         prompt:
                           type: string
-                          description: 提示文本 (完整内容, 不截断)
+                          description: 提示文本（完整内容，不截断）
                         status:
                           type: string
                           enum: [pending, active, completed]
-                          description: 任务状态 (pending/active/completed)
+                          description: 任务状态（pending/active/completed）
                         predefined_options:
                           type: array
                           nullable: true
                           items:
                             type: string
-                          description: 预定义选项列表 (供前端渲染 chip 按钮)；任务没带选项时为 null
+                          description: 预定义选项列表（供前端渲染 chip 按钮）；任务没带选项时为 null
                         predefined_options_defaults:
                           type: array
                           nullable: true
@@ -2150,20 +2139,20 @@ class TaskRoutesMixin:
                         created_at:
                           type: string
                           format: date-time
-                          description: 任务创建时间 (ISO 8601)
+                          description: 任务创建时间（ISO 8601）
                         auto_resubmit_timeout:
                           type: number
-                          description: 倒计时秒数, 0=禁用
+                          description: 倒计时秒数，0=禁用
                         remaining_time:
                           type: number
                           description: 剩余倒计时秒数
                         deadline:
                           type: number
-                          description: 截止时间戳 (server_time + remaining_time)
+                          description: 截止时间戳（server_time + remaining_time）
                         result:
                           type: object
                           nullable: true
-                          description: 反馈结果 (任务未完成时为 null, 完成后含 user_input/selected_options/images)
+                          description: 反馈结果（任务未完成时为 null，完成后含 user_input/selected_options/images）
                         feedback_placeholder:
                           type: string
                           nullable: true
@@ -2171,27 +2160,27 @@ class TaskRoutesMixin:
                         header_label:
                           type: string
                           nullable: true
-                          description: 短标签 chip (≤16 chars), 渲染在 task pane prompt 之上
+                          description: 短标签 chip（最多 16 个字符），渲染在 task pane prompt 之上
                         loop_id:
                           type: string
                           nullable: true
-                          description: 同一目标多轮任务共享的稳定 ID (≤64 chars, agent 自定义)
+                          description: 同一目标多轮任务共享的稳定 ID（最多 64 个字符，agent 自定义）
                         loop_objective:
                           type: string
                           nullable: true
-                          description: loop 目标一句话描述 (≤500 chars)
+                          description: loop 目标一句话描述（最多 500 个字符）
                         loop_phase:
                           type: string
                           nullable: true
-                          description: 当前阶段 (investigate/implement/verify/review 等自由文本, ≤32 chars)
+                          description: 当前阶段（investigate/implement/verify/review 等自由文本，最多 32 个字符）
                         success_criteria:
                           type: string
                           nullable: true
-                          description: 可验证的完成判据 (≤500 chars)
+                          description: 可验证的完成判据（最多 500 个字符）
                         iteration_label:
                           type: string
                           nullable: true
-                          description: 轮次标签 (如 iter-3 / attempt-2, ≤32 chars)
+                          description: 轮次标签（如 iter-3 / attempt-2，最多 32 个字符）
               404:
                 description: 任务不存在
                 schema:
@@ -2313,8 +2302,7 @@ class TaskRoutesMixin:
         @self.app.route("/api/tasks/<task_id>/extend", methods=["POST"])
         @self.limiter.limit("10 per minute")
         def extend_task_deadline(task_id: str) -> ResponseReturnValue:
-            """feat-countdown-extend (§3.2): 用户主动延长 task 的
-            auto-resubmit 倒计时。
+            """延长任务的 auto-resubmit 倒计时。
             ---
             tags:
               - Tasks
@@ -2348,8 +2336,8 @@ class TaskRoutesMixin:
             responses:
               200:
                 description: |
-                  延长成功。R890：同时通过 SSE 广播一条 ``task_changed``（``old_status`` 与
-                  ``new_status`` 相同，只表示倒计时变了），其他客户端据此立刻重读任务列表。
+                  延长成功。同时经 SSE 发 ``task_changed``（``old_status`` 与
+                  ``new_status`` 相同，仅倒计时变化），其他客户端可立即重拉任务列表。
                 schema:
                   type: object
                   properties:
@@ -2365,9 +2353,9 @@ class TaskRoutesMixin:
                       type: integer
               400:
                 description: |
-                  请求体无效（seconds 超出 [10, 300] / reason 不是
-                  manual 或 typing / JSON 解析失败 / task 已完成 /
-                  task 禁用了 auto-resubmit）
+                  请求体无效（seconds 不是整数或超出 [10, 300] / reason 不是
+                  manual 或 typing / task 已完成 / task 禁用了 auto-resubmit）。
+                  不是 JSON 对象的请求体（含无法解析的 JSON）按空对象处理，走默认值，不报 400。
                 schema:
                   type: object
                   properties:
@@ -2434,10 +2422,10 @@ class TaskRoutesMixin:
                       description: 固定为 `extends_limit_reached`
                     extends_used:
                       type: integer
-                      description: 已使用的延长次数（用于前端展示）
+                      description: 已使用的手动延长次数（只计 reason 为 manual 的；输入续期不计入）
                     extends_max:
                       type: integer
-                      description: 最大允许延长次数
+                      description: 手动延长次数的上限（COUNTDOWN_EXTENDS_MAX）；reason 为 typing 时也是这个值，不是输入续期的上限
               500:
                 description: 服务器内部错误
                 schema:
@@ -2531,7 +2519,7 @@ class TaskRoutesMixin:
                     }
                 )
             except HTTPException:
-                # R800: 体超过上限的 413 是 HTTP 本身的状态，不是"延长失败"
+                # 体超过上限时 413 为 HTTP 状态，不是「延长失败」
                 raise
             except Exception as e:
                 logger.error(f"延长任务倒计时失败: {e}", exc_info=True)
@@ -2540,12 +2528,10 @@ class TaskRoutesMixin:
         @self.app.route("/api/tasks/<task_id>/freeze", methods=["POST"])
         @self.limiter.limit("10 per minute")
         def freeze_task_deadline(task_id: str) -> ResponseReturnValue:
-            """mining-6 Track A (cycle-5 §3.6 derivative): 把指定 task 的
-            auto-resubmit 倒计时永久禁用，页面不再自动提交。
+            """永久关闭指定任务的 auto-resubmit 倒计时。
 
-            只影响页面上的倒计时：服务端的等待上限（``backend_wait``）不变，冻结后的
-            task 到点仍会被结束并返回重新调用提示。两个前端都不显示冻结按钮
-            （R699 / R700），这个接口只给脚本和 API 调用方。
+            只改页面倒计时；服务端 ``backend_wait`` 不变，到点仍会结束等待并返回重调提示。
+            Web UI 与 VS Code 面板未暴露冻结按钮，供脚本和 API 调用方使用。
             ---
             tags:
               - Tasks
@@ -2557,8 +2543,8 @@ class TaskRoutesMixin:
             responses:
               200:
                 description: |
-                  冻结成功（task.auto_resubmit_timeout 已置 0）。R890：同时通过 SSE 广播一条
-                  ``task_changed``（``old_status`` 与 ``new_status`` 相同），其他客户端据此重读倒计时。
+                  冻结成功（task.auto_resubmit_timeout 已置 0）。同时经 SSE 发 ``task_changed``
+                  （``old_status`` 与 ``new_status`` 相同），其他客户端可重读倒计时。
                 schema:
                   type: object
                   properties:
@@ -2595,8 +2581,8 @@ class TaskRoutesMixin:
               409:
                 description: |
                   task 已经被冻结过（``already_frozen`` 错误码,
-                  ``auto_resubmit_timeout`` 已 <= 0）。这是 **idempotent No-Op**:
-                  第二次 freeze 不破坏状态, 仅返回 409 让前端知道按钮无需再点。
+                  ``auto_resubmit_timeout`` 已 <= 0）。幂等：第二次 freeze 不改状态，
+                  仅返回 409，表示无需再点。
                 schema:
                   type: object
                   properties:
@@ -2654,10 +2640,9 @@ class TaskRoutesMixin:
         def activate_task(task_id: str) -> ResponseReturnValue:
             """激活指定任务
 
-            **幂等性 (idempotent)**: 已经是 active 状态的 task 再次 activate
-            会返回 success=True (P6R-2 修复, 防 multi-tab 同时点同一 task
-            造成 race condition / UX 错觉)。底层 ``set_active_task`` 在
-            ``new_task.status == ACTIVE`` 时短路返回 True, 不切换任何状态。
+            幂等 (idempotent)：任务已是 active 时再次调用仍返回 success=True，
+            避免多标签页同时切换同一任务时误报失败。底层 ``set_active_task`` 在
+            目标已是 ACTIVE 时短路返回 True，不切换状态。
             ---
             tags:
               - Tasks
@@ -2677,9 +2662,7 @@ class TaskRoutesMixin:
                     active_task_id:
                       type: string
               400:
-                description: 切换任务失败
-              404:
-                description: 任务不存在
+                description: 切换任务失败（任务不存在，或已经完成）
               500:
                 description: 服务器内部错误
             """
@@ -2700,15 +2683,11 @@ class TaskRoutesMixin:
         def close_task(task_id: str) -> ResponseReturnValue:
             """关闭（移除）指定任务
 
-            R165 反馈丢失防御要点（详见 ``server_feedback.py`` 的
-            ``wait_for_task_completion`` docstring）：
+            关闭或移除任务；详见 ``server_feedback.py`` 中 ``wait_for_task_completion``。
 
-            - COMPLETED 状态的任务在此端点 short-circuit，不真正 remove，
-              避免 MCP retry-before-close race 把带 user feedback 的 task
-              误删。COMPLETED 是终态，等同已关闭语义。
-            - 仅 ACTIVE / PENDING 任务真正走 ``remove_task``（兼容
-              R13·B1 ghost-task cleanup）。
-            - 响应包含 ``skipped``/``reason`` 字段标识 short-circuit 行为。
+            - COMPLETED 任务短路返回，不调用 remove，避免与 MCP 重试竞态时丢掉用户反馈。
+            - ACTIVE / PENDING 走 ``remove_task``，与 ghost-task 清理一致。
+            - 短路时响应带 ``skipped`` / ``reason``。
             ---
             tags:
               - Tasks
@@ -2819,7 +2798,7 @@ class TaskRoutesMixin:
                 description: |
                   请求不能用，任务保持未回答：``selected_options`` 不是字符串数组的 JSON 文本
                   （``error`` 是说明文字，没有 ``status`` 和 ``message``）；或者请求里没有答案
-                  （``error`` 固定为 ``invalid_body``）——不是表单（空体、JSON、纯文本、读不了的
+                  （``error`` 固定为 ``invalid_body``）：不是表单（空体、JSON、纯文本、读不了的
                   multipart），或者是表单却既没有 ``feedback_text`` 也没有 ``selected_options``，
                   也没有字段名以 ``image_`` 开头的图片文件
                 schema:
@@ -2886,17 +2865,13 @@ class TaskRoutesMixin:
                 if not task:
                     return jsonify({"success": False, "error": "任务不存在"}), 404
 
-                # R912：下面的 ``request.form.get(...)`` 对任何不是表单的请求体都给出默认值
-                # ""（没有文字）和 "[]"（没有勾选）。没有这一道检查时，空体、装着真答案的
-                # JSON、``null``、读不了的 multipart、没有答案字段的表单都会以空答案完成任务，
-                # 并答 200：agent 把空答案当作用户的回复，页面上的问题消失，真答案再也送不进去
-                # （第二个答案是 409）。这里不收 JSON：本路由只声明表单（``consumes``），三个
-                # 第一方客户端也只发表单。读表单时 Werkzeug 抛的 413 由下面的
-                # ``except HTTPException`` 原样放行（R800）。
+                # ``request.form.get(...)`` 对非表单体会给出默认 "" 和 "[]"。
+                # 须先确认请求里真有答案，否则空体、JSON、坏 multipart 会以空答案完成并返回 200。
+                # 本路由只收表单；Werkzeug 的 413 由下述 ``except HTTPException`` 原样抛出。
                 if not request_holds_an_answer():
                     return no_answer_response(task_id)
 
-                # R1020：浏览器把表单文本里的每个换行编码成 \r\n，agent 不该读到回车符。
+                # 浏览器表单换行为 \\r\\n，入库前规范为 LF。
                 feedback_text = normalize_line_breaks(
                     request.form.get("feedback_text", "")
                 )
@@ -2952,9 +2927,8 @@ class TaskRoutesMixin:
                 if images:
                     result["images"] = images
 
-                # R1099：页面和面板的倒计时代答时会带上 ``auto_resubmit=1``（答案里只有重调提示语）。
-                # 只有答案里除了那句话什么也没有时才算数：MCP 进程据此把它当作"没人回答"的一轮，
-                # 而不是一个人的回答；人写的字、勾的选项、传的图都不会被它改动。
+                # 倒计时代答可带 ``auto_resubmit=1``；仅当答案只有重调提示语、无选项无图时，
+                # 结果标 ``auto_resubmit: true``，MCP 按「无人作答」处理。
                 if (
                     _parse_bool_query(request.form.get("auto_resubmit"), default=False)
                     and feedback_text.strip()
@@ -2963,10 +2937,8 @@ class TaskRoutesMixin:
                 ):
                     result["auto_resubmit"] = True
 
-                # R846：表单（含上传）是在上面查过任务之后才读完的；这段时间里任务可能已被
-                # 移除（MCP 调用放弃并关闭它、用户在别处关了它、清理线程跑了）。R851：也可能
-                # 已经有人回答过了。队列没收下答案就不能答"成功"：页面会清空输入框，答案却
-                # 没有任何人收到。
+                # 读完表单时任务可能已被移除或已有答案；``complete_task`` 失败则勿返回成功，
+                # 否则页面清空输入框但无人收到答案。
                 if not task_queue.complete_task(task_id, result):
                     return refused_answer_response(task_queue, task_id)
 
@@ -2979,8 +2951,7 @@ class TaskRoutesMixin:
                 )
                 return jsonify({"success": True, "message": msg("feedback.submitted")})
             except HTTPException:
-                # R800: 读表单 / 文件时 Werkzeug 抛的 413（整体超限、单个文本字段超限、
-                # 字段过多）是 HTTP 本身的状态，不是"服务器内部错误"
+                # 读表单/文件时 Werkzeug 的 413 为 HTTP 状态，不是 500
                 raise
             except Exception as e:
                 logger.error(f"提交任务失败: {e}", exc_info=True)

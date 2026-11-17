@@ -1,4 +1,4 @@
-"""R574 regression coverage for direct task-list lookup helpers."""
+"""Regression tests for direct task-list lookup helpers in ``multi_task.js``."""
 
 from __future__ import annotations
 
@@ -274,7 +274,7 @@ def test_switch_task_uses_cached_task_without_array_find() -> None:
           { task_id: 'next', status: 'pending', prompt: 'Next prompt' },
         ];
         currentTasks = window.currentTasks;
-        // R929: the task list carries no options; the page remembers them from the details.
+        // the task list carries no options; the page remembers them from the details.
         rememberTaskOptionSet('next', ['a', 'b'], [true, false]);
         setActiveTaskId('old');
 

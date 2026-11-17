@@ -1,27 +1,20 @@
-"""R1031: a held key fires a keyboard shortcut once.
+"""A held key must not fire page shortcuts on keyboard repeat.
 
-A key that is held down repeats (``event.repeat``, about 30 times a second after half a second).
-R943 made the four submit keys ignore the repeats, because a repeat sent the draft of the next task.
-The other shortcuts of the page did not, and each of them does something that is wrong when it runs
-thirty times a second:
+Held keys repeat (``event.repeat``, about 30 times a second after half a second). Submit
+shortcuts already ignore repeats so the next task's draft is not sent. Other shortcuts did not,
+and each is wrong at ~30 Hz:
 
-* ``t`` toggles the theme: held, the page flickers between the two themes (every toggle starts a
-  1.5 s transition) and ends in whichever one the parity of the repeats leaves;
-* ``Ctrl/Cmd+,`` clicks the settings button, which opens and closes the panel: held, it flickers;
-* ``Alt/Option+C`` reads the clipboard and inserts it into the answer as a code block: held, the
-  block is inserted again for every repeat (and the browser's permission prompt is asked for again);
-* ``Ctrl/Cmd+U`` opens the file chooser, ``Ctrl/Cmd+Shift+N`` sends a test notification each time.
+* ``t`` toggles the theme (1.5 s transition each time);
+* ``Ctrl/Cmd+,`` opens and closes settings;
+* ``Alt/Option+C`` inserts the clipboard as a code block (and re-prompts permission);
+* ``Ctrl/Cmd+U`` opens the file chooser; ``Ctrl/Cmd+Shift+N`` sends a test notification.
 
-Now ``keyboard-shortcuts.js`` skips a repeat for every shortcut unless the registration says
-``allowRepeat: true``, and ``handleGlobalKeydown`` of ``app.js`` does the same for the three keys it
-handles itself. The default is still prevented on a repeat (a held ``Ctrl+U`` must not open the page
-source of the browser, a held key must not type).
+``keyboard-shortcuts.js`` skips repeats unless ``allowRepeat: true``; ``app.js``
+``handleGlobalKeydown`` does the same for its three keys. Repeats still get
+``preventDefault`` (no browser page source, no typing).
 
-``[`` and ``]`` were left out at first and kept running through the tabs while held (as the tab keys
-of other programs do): each step asks the server to activate the task and the limit of that route is
-60 a minute, so whether the page should do that was for the user to say. R1032 (the user's decision
-50A): they switch once per press as well. No default shortcut asks for repeats any more;
-``allowRepeat`` stays as an option of the registry.
+``[`` and ``]`` switch once per press, not while held; each step hits activate-task
+(60/min cap). No default shortcut allows repeats; ``allowRepeat`` stays a registry option.
 
 These tests run the shipped scripts in Node.
 """
@@ -123,8 +116,7 @@ def test_a_registration_decides_whether_its_key_may_repeat() -> None:
 
 @needs_node
 def test_a_held_bracket_switches_the_task_once() -> None:
-    # R1032 (decision 50A): [ and ] used to keep running through the tabs while held (R1031 left
-    # them out); every step asks the server to activate the task, 60 a minute at most.
+    # [ and ] switch once per press; each step calls activate-task (60/min cap).
     result = _shortcuts(
         f"""
         const out = {{}};
@@ -183,7 +175,7 @@ def _page_handler(case_js: str, platform: str) -> str:
         function clearAllImages() {{ calls.push('clear'); }}
         function testNotification() {{ calls.push('notify'); }}
         function isEditableTarget() {{ return false; }}
-        function _isAriaModalOpen() {{ return false; }}  // R1063: no dialog is over the page here
+        function _isAriaModalOpen() {{ return false; }}  // no dialog is over the page here
         const uploadButton = {{ click() {{ calls.push('upload'); }} }};
         const document = {{
           getElementById(id) {{ return id === 'upload-image-btn' ? uploadButton : null; }},
@@ -222,7 +214,7 @@ PAGE_KEYS = {
             "key": "ç",
             "code": "KeyC",
             "altKey": True,
-        },  # Option+C types "ç" (R957)
+        },  # Option+C types "ç"
         "upload": {"key": "u", "metaKey": True},
         "notify": {"key": "N", "metaKey": True, "shiftKey": True},
     },

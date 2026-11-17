@@ -1,10 +1,8 @@
-"""state_machine.py 单元测试 + 前端 JS 常量同步回归护栏。
+"""``state_machine.py`` 单元测试与前端 JS 常量同步。
 
-三类测试：
-1. **常量表本体**：状态集合 / 迁移表的形态与自检
-2. **StateMachine 行为**：合法迁移、非法迁移抛异常、订阅/取消订阅
-3. **JS 同步**：static/js/state.js 与 packages/vscode/webview-state.js
-   内容必须完全一致；其中声明的常量值必须与 Python 端逐项对齐
+1. 常量表：状态集合与迁移表形态、自检
+2. ``StateMachine``：合法/非法迁移、订阅
+3. ``static/js/state.js`` 与 ``packages/vscode/webview-state.js`` 内容一致，常量与 Python 对齐
 """
 
 from __future__ import annotations

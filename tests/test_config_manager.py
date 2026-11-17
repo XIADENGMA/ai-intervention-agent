@@ -1,13 +1,4 @@
-"""
-AI Intervention Agent - 配置管理器单元测试
-
-测试覆盖：
-1. JSONC 解析
-2. 配置读取/写入
-3. 线程安全（读写锁）
-4. 配置合并
-5. network_security 特殊处理
-"""
+"""配置管理器：JSONC 解析、读写、线程安全、合并、network_security。"""
 
 import json
 import os
@@ -448,8 +439,7 @@ class TestNetworkSecurityConfig(unittest.TestCase):
 
     def setUp(self):
         """每个测试前的准备"""
-        # 文件名是 .toml，内容就得是 TOML：以前这里写的是 JSON，读不出来，读到的“配置”其实是
-        # 读不出来时的退路，断言恰好和默认值一致，从来没有读过这份文件（R915 之后退路是只放行本机，才暴露）
+        # fixture 必须是合法 TOML，否则会走解析失败退路而测不到真实文件内容。
         self.config_file.write_text(
             "[notification]\n"
             "enabled = true\n"
@@ -500,7 +490,7 @@ class TestConfigManagerAdvanced(unittest.TestCase):
         shutil.rmtree(cls.test_dir, ignore_errors=True)
 
     def test_jsonc_with_trailing_comma(self):
-        """测试带尾随逗号的 JSONC — parse_jsonc 应正确处理"""
+        """测试带尾随逗号的 JSONC：parse_jsonc 应正确处理"""
         from ai_intervention_agent.config_manager import parse_jsonc
 
         result = parse_jsonc('{"key": "value",}')
@@ -639,9 +629,7 @@ number = 42
         self.assertEqual(saved_config.get("number"), 100)
 
 
-# ============================================================================
-# notification_manager.py 覆盖率提升
-# ============================================================================
+# notification_manager.py 覆盖率
 
 
 class TestConfigManagerDelayedSave(unittest.TestCase):
@@ -868,9 +856,7 @@ class TestConfigManagerBoolConversion(unittest.TestCase):
         self.assertFalse(mgr.get("bool_false"))
 
 
-# ============================================================================
-# 边界条件测试
-# ============================================================================
+# 边界条件
 
 
 class TestConfigManagerExportImportAdvanced(unittest.TestCase):
@@ -1105,9 +1091,7 @@ class TestConfigManagerDefaults(unittest.TestCase):
         self.assertTrue(result is None or result == {})
 
 
-# ============================================================================
-# notification_providers.py 剩余路径测试
-# ============================================================================
+# notification_providers.py 剩余路径
 
 
 class TestConfigManagerFinalPush(unittest.TestCase):
@@ -1750,9 +1734,7 @@ class TestReadWriteLockDeep(unittest.TestCase):
         self.assertEqual(results[1], "write_end")
 
 
-# ============================================================================
-# 跨模块集成测试
-# ============================================================================
+# 跨模块集成
 
 
 class TestConfigManagerBoundary(unittest.TestCase):
@@ -2191,11 +2173,7 @@ class TestValidateConfigStructure(unittest.TestCase):
             self._json_mgr()._validate_config_structure(content)
 
     def test_wrongly_typed_network_security_is_not_a_structure_error(self):
-        """值写得对不对只由 _validate_network_security_config 判断（R913）。
-
-        这里抛错，读文件时整个文件就按解析失败处理，所有段回到默认值。以前这三种写法
-        （整段不是表、allowed_networks 不是列表、列表里有非字符串）都在这里抛错。
-        """
+        """network_security 类型错误不属于结构校验；值校验在 _validate_network_security_config。"""
         for content in (
             '{"network_security": "bad"}',
             '{"network_security": {"allowed_networks": "bad"}}',
@@ -2912,7 +2890,7 @@ class TestCreateDefaultConfigFallbackFailure(unittest.TestCase):
                 "ai_intervention_agent.config_manager.shutil.copy2",
                 side_effect=PermissionError("no"),
             ),
-            # 回退写文件失败：R827 起新建配置文件走 write_text_owner_only（os.open，不经过 builtins.open）
+            # 回退写失败：新建配置走 write_text_owner_only
             patch(
                 "ai_intervention_agent.config_manager.write_text_owner_only",
                 side_effect=PermissionError("no write"),

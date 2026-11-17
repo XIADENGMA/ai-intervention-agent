@@ -1,53 +1,7 @@
-"""R368 · Task Pydantic 模型字段 ↔ OpenAPI schema 反向曝光 invariant
-(cycle-42 #A1, **API contract 4th 应用 — 工业化深化期**)。
+"""``Task`` 每个 Pydantic 字段须归入 USER_VISIBLE 或 INTERNAL，且 USER_VISIBLE 须在 GET docstring schema 中出现。
 
-API contract 应用 lineage
--------------------------
-
-- R355 (cycle-40 #B1): 1st app — OpenAPI 三件套覆盖
-- R358 (cycle-41 #A1): 2nd app — POST error response 覆盖
-- R364 (cycle-41 #D1): 3rd app — tag taxonomy 封闭集合
-- **R368 (本 commit, cycle-42)**: **4th app 工业化深化期** — Pydantic
-  model ↔ OpenAPI schema 反向 field 曝光分类锁定
-
-R368 audit 目标
----------------
-
-``Task`` (``src/ai_intervention_agent/task_queue.py``) 是 ``/api/tasks``
-GET 序列化的核心 Pydantic 模型。它的所有 field 必须被分类到 3 个
-exposure 类型:
-
-1. **USER_VISIBLE**: 必须出现在 ``/api/tasks`` GET docstring schema 内
-   (前端 / VS Code extension 直接消费)
-2. **INTERNAL**: 故意不暴露 (e.g., ``created_at_monotonic`` 用于内部
-   计时, ``predefined_options_defaults`` 内部 storage flag)
-3. **COMPUTED**: 不是 Pydantic 字段, 但通过 ``get_remaining_time()``
-   等 helper 在 serialize 时注入 (出现在 schema 但不在 model_fields)
-
-当开发者:
-
-- 新增 Task 字段 → 必须分类 + 决定是否曝光
-- 重命名 Task 字段 → snapshot 失效, 强制 review
-- 在 docstring 偷加字段但忘了添加到 model → COMPUTED 类型校验失败
-
-R368 invariant (4 层)
----------------------
-
-1. **Layer 1 (Anchor)**: Task model 可以 import + ``model_fields`` 非空
-2. **Layer 2 (Classification completeness)**: Task 的每个 Pydantic field
-   都必须 ∈ USER_VISIBLE ∪ INTERNAL (orphan field check)
-3. **Layer 3 (User-visible forward exposure)**: 每个 USER_VISIBLE field
-   必须在 ``/api/tasks`` GET docstring 内找到 (即 schema 真的曝光了)
-4. **Layer 4 (Internal whitelist meaningful)**: INTERNAL 集合不为空
-   (证明分类机制在用)
-
-为什么 4 层而非 3 层
---------------------
-
-Layer 2 + 3 + 4 联合证明: **分类穷尽 (Layer 2) + 实际暴露 (Layer 3) +
-机制运转 (Layer 4)**。如果只有 Layer 3, 开发者可以把所有 field 标为
-INTERNAL 来短路, Layer 2 强制 explicit classification, Layer 4 防 100%
-INTERNAL 的退化分类。
+四层：模型可加载；字段分类穷尽；可见字段正向曝光；INTERNAL 集合非空（机制在用）。
+新增或重命名字段须同步更新本文件的分类集合。
 """
 
 from __future__ import annotations
@@ -72,8 +26,7 @@ USER_VISIBLE_FIELDS: frozenset[str] = frozenset(
         "extends_used",
         "feedback_placeholder",
         "header_label",
-        # Loop engineering P1 — loop 上下文 5 字段（前端按 loop_id 聚合
-        # 多轮任务 / 显示轮次标签；export 携带以支持 audit 回放）
+        # loop 上下文字段：列表聚合、轮次标签与导出回放。
         "loop_id",
         "loop_objective",
         "loop_phase",
@@ -82,26 +35,20 @@ USER_VISIBLE_FIELDS: frozenset[str] = frozenset(
     }
 )
 
-# INTERNAL: 故意不暴露的内部 storage field, 必须显式标注
+# INTERNAL: 故意不暴露的内部 storage field，必须显式标注
 INTERNAL_FIELDS: frozenset[str] = frozenset(
     {
-        # 内部 monotonic 时钟基线 — get_remaining_time() 用; 不应曝
-        # 露给前端, 前端只看 derived remaining_time
+        # 内部 monotonic 时钟基线，get_remaining_time() 用；不应曝
+        # 露给前端，前端只看 derived remaining_time
         "created_at_monotonic",
-        # parallel-array flag — 内部 storage; 前端只看 predefined_
+        # parallel-array flag，内部 storage；前端只看 predefined_
         # options + options_defaults 的语义 union
         "predefined_options_defaults",
-        # R702 — 「调用方显式传入 timeout」标记, 只影响 config 热更新
-        # 同步是否跳过该任务 (幽灵提交根因修复); 对前端无语义, 前端只
-        # 看 auto_resubmit_timeout / remaining_time 本身
+        # ``auto_resubmit_timeout_explicit`` 只影响配置热更新同步，不暴露给前端。
         "auto_resubmit_timeout_explicit",
-        # R726 — 提示词里引用的本地图片字节, 仅存内存, ``exclude=True``
-        # 不进任何序列化; 前端只通过 ``/api/tasks/<id>/images/<n>`` 取图
+        # ``prompt_images`` 仅存内存，``exclude=True``；前端经 ``/api/tasks/<id>/images/<n>`` 取图。
         "prompt_images",
-        # R883 — 「输入即延长」已用的次数, 和手动配额 ``extends_used`` 分开计,
-        # 只在 ``Task.extend_deadline`` 与 ``/extend`` 路由里用; 页面不需要这个
-        # 数 —— 配额用完时它收到的是 ``422 extends_limit_reached`` —— 所以不
-        # 序列化进任何 GET 响应
+        # ``typing_extends_used``：输入即延长计数，仅服务端用，不序列化到 GET。
         "typing_extends_used",
     }
 )
@@ -122,10 +69,10 @@ TASK_GET_ENDPOINTS = (
 
 
 def _get_all_task_get_docstrings() -> str:
-    """聚合 3 个 task GET endpoint 的 docstring (拼成单字符串)。
+    """聚合 3 个 task GET endpoint 的 docstring（拼成单字符串）。
 
     USER_VISIBLE field 在任一 GET 出现即视为"已曝光", 因为前端 UI 整
-    体由这 3 个 endpoint 联合驱动 (列表 + 详情 + 导出)。
+    体由这 3 个 endpoint 联合驱动（列表 + 详情 + 导出）。
     """
     py_file = REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes" / "task.py"
     tree = ast.parse(py_file.read_text(encoding="utf-8"))
@@ -154,32 +101,31 @@ def _get_all_task_get_docstrings() -> str:
             if has_get:
                 docs.append(ast.get_docstring(node) or "")
     assert len(docs) >= 2, (
-        f"R368: expected to find >= 2 task GET endpoints, got "
+        f"expected to find >= 2 task GET endpoints, got "
         f"{len(docs)}; check TASK_GET_ENDPOINTS list freshness"
     )
     return "\n\n".join(docs)
 
 
 def _get_tasks_get_docstring() -> str:
-    """向后兼容 alias — 现已聚合多个 endpoint 的 docstring。"""
+    """向后兼容 alias，聚合多个 endpoint 的 docstring。"""
     return _get_all_task_get_docstrings()
 
 
 class TestLayer1Anchor:
-    """Layer 1: Task model 可加载, model_fields 非空。"""
+    """Layer 1: Task model 可加载，model_fields 非空。"""
 
     def test_task_loadable(self):
         fields = _get_task_fields()
         assert len(fields) >= 8, (
-            f"R368-L1: Task model has only {len(fields)} fields, "
+            f"Task model has only {len(fields)} fields, "
             f"expected >= 8. Likely import broken or model gutted."
         )
 
     def test_tasks_get_docstring_loadable(self):
         doc = _get_tasks_get_docstring()
         assert "responses:" in doc, (
-            "R368-L1: /api/tasks GET docstring missing OpenAPI block "
-            "(should be caught by R355 too)"
+            "/api/tasks GET docstring missing OpenAPI block (responses: YAML)"
         )
 
 
@@ -192,7 +138,7 @@ class TestLayer2ClassificationCompleteness:
         orphans = fields - classified
         if orphans:
             raise AssertionError(
-                f"R368-L2: {len(orphans)} Task field(s) not classified:\n"
+                f"{len(orphans)} Task field(s) not classified:\n"
                 + "\n".join(f"  - {f}" for f in sorted(orphans))
                 + "\nFix: add to either USER_VISIBLE_FIELDS (if it "
                 "appears in /api/tasks GET schema) or INTERNAL_FIELDS "
@@ -206,7 +152,7 @@ class TestLayer2ClassificationCompleteness:
         stale = classified - fields
         if stale:
             raise AssertionError(
-                f"R368-L2: {len(stale)} classified field(s) no longer "
+                f"{len(stale)} classified field(s) no longer "
                 f"exist on Task model:\n"
                 + "\n".join(f"  - {f}" for f in sorted(stale))
                 + "\nFix: remove from USER_VISIBLE_FIELDS or "
@@ -223,13 +169,13 @@ class TestLayer3UserVisibleForwardExposure:
         missing: list[str] = []
         for field in sorted(USER_VISIBLE_FIELDS):
             with subtests.test(field=field):
-                # 简单字面 substring check — docstring 是 YAML, field
+                # 字面 substring check；docstring 是 YAML, field
                 # 名作为 key 出现的形式是 ``field_name:`` 或 ``- field_name``
                 if f"{field}:" not in doc and f"- {field}" not in doc:
                     missing.append(field)
         if missing:
             raise AssertionError(
-                f"R368-L3: {len(missing)} USER_VISIBLE field(s) NOT "
+                f"{len(missing)} USER_VISIBLE field(s) NOT "
                 f"found in /api/tasks GET docstring:\n"
                 + "\n".join(f"  - {f}" for f in missing)
                 + "\nFix: either add the field to the OpenAPI schema "
@@ -239,11 +185,11 @@ class TestLayer3UserVisibleForwardExposure:
 
 
 class TestLayer4InternalWhitelistMeaningful:
-    """Layer 4: INTERNAL 不为空 (机制运转证明)。"""
+    """Layer 4: INTERNAL 不为空（机制运转证明）。"""
 
     def test_internal_not_empty(self):
         assert len(INTERNAL_FIELDS) > 0, (
-            "R368-L4: INTERNAL_FIELDS is empty. Classification "
+            "INTERNAL_FIELDS is empty. Classification "
             "mechanism must have non-zero usage; if Task really "
             "exposes 100% of fields, document it explicitly."
         )
@@ -252,22 +198,6 @@ class TestLayer4InternalWhitelistMeaningful:
         fields = _get_task_fields()
         for f in sorted(INTERNAL_FIELDS):
             assert f in fields, (
-                f"R368-L4: INTERNAL field {f!r} not on Task model "
+                f"INTERNAL field {f!r} not on Task model "
                 f"(stale classification or rename without update)"
             )
-
-
-class TestR368LineageMarker:
-    def test_this_file_contains_r368_marker(self):
-        text = Path(__file__).read_text(encoding="utf-8")
-        assert "R368" in text
-
-    def test_this_file_references_api_contract_lineage(self):
-        text = Path(__file__).read_text(encoding="utf-8")
-        for prior in ("R355", "R358", "R364"):
-            assert prior in text, f"R368: must cite API contract lineage: {prior}"
-
-    def test_this_file_marks_fourth_application(self):
-        text = Path(__file__).read_text(encoding="utf-8")
-        for kw in ("4th 应用", "工业化深化期"):
-            assert kw in text, f"R368: missing keyword: {kw!r}"

@@ -1,40 +1,14 @@
-"""R784：带 UTF-8 BOM 的 ``config.toml`` 照常读取，不再静默回退成默认配置。
+"""带 UTF-8 BOM 的 ``config.toml`` 应正常加载，不能静默退回默认配置。
 
-现象（真实 stdio MCP 服务 + 真实 Web UI 子进程，端到端复现）
-============================================================
+Windows 常见来源：旧版记事本「UTF-8」保存、PowerShell ``Set-Content -Encoding UTF8``、批量改配置脚本。
+``tomlkit`` 遇到 BOM 会 ``EmptyKeyError``，``_load_config`` 失败时用户写在文件里的端口、提示词、通知设置都不生效。
+``get_network_security_config`` 有独立读路径，同样会把访问控制静默换成默认值。
 
-Windows 上有几条很常见的路径会给文本文件加 UTF-8 BOM：记事本选"UTF-8"保存（旧版）、
-PowerShell 5.1 的 ``Set-Content -Encoding UTF8`` / ``Out-File -Encoding utf8``、一些
-"一键改配置"的脚本。``tomlkit`` 不接受 BOM（``EmptyKeyError``），``_load_config`` 于是走失败分支：
-记一条 ERROR，内存里用默认配置——用户在文件里写的端口、提示词、Bark 设置全部不生效。
+实现用 ``utf-8-sig`` 解码（有 BOM 则剥掉）。覆盖 ``_load_config``、保存校验、``network_security`` 读取和 JSONC 迁移。
+未改内容时退出不得因 BOM 差异重写文件；保存后写出无 BOM 的 UTF-8。
 
-更糟的是 ``network_security``：它有独立的读取路径（``get_network_security_config``），
-同样读不了带 BOM 的文件，于是返回默认值。用户在文件里配置的 ``bind_interface`` 和
-``allowed_networks`` / ``blocked_ips`` 访问控制被默认值替换——没有任何界面提示，只有日志里
-一条没人看的 ERROR。
-
-（R783 之后这类文件不会再被默认配置覆盖，但读不了的问题还在。）
-
-修复
-====
-
-读用户配置文件时用 ``utf-8-sig`` 解码：有 BOM 就去掉，没有就和 ``utf-8`` 完全一样。覆盖
-``_load_config``、保存后的校验、``network_security`` 的两处读取和 JSONC 迁移。BOM 不会进入
-``_original_content``，所以什么都没改时退出不会因为"内容不一样"而重写文件（文件字节保持
-不变）；真有改动被保存时写出的是不带 BOM 的 UTF-8（BOM 对 UTF-8 没有意义）。
-
-测试矩阵
-========
-
-A. 带 BOM 的文件：设置生效、``network_security`` 来自文件而不是默认值、没有 ERROR 日志、
-   不触发 R783 的"文件无法解析"保护；
-B. 什么都不改，``force_save`` / 进程退出后文件字节不变；
-C. 改了值之后保存：值落盘、其余设置保留、结果是合法的 TOML；
-D. ``set_network_security_config`` 在带 BOM 的文件上正常写入，其余段保留；
-E. 旧版 JSON 配置带 BOM 同样可读；
-F. 对照：不带 BOM 的文件行为不变。
-
-A、B、C、D、E 在旧代码上失败；F 在新旧代码上都通过。
+矩阵：A 带 BOM 设置生效且无 ERROR；B 无改动时字节不变；C 修改后合法 TOML；
+D ``set_network_security_config`` 保留其余段；E 旧 JSON 配置带 BOM 可读；F 无 BOM 行为不变。
 """
 
 from __future__ import annotations

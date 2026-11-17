@@ -1,79 +1,10 @@
-"""R917：保存配置时，写出去的 TOML 读回来必须还是原来的意思。
+"""保存后的 TOML 读回须与改动意图一致。
 
-现象（旧代码实测）
-==================
+点号键段、内联表与点号键混排等排版曾让 tomlkit 原地写出错误语义（如 notification 嵌套、
+network_security 错位）。``OutOfOrderTableProxy`` 按表更新；``_toml_as_intended`` 写入前核对，
+失败则整份重写或放弃写入。
 
-保存配置时，TOML 文件是让 tomlkit 在原来的排版上改的（保留注释和格式）。有两类排版，它改出来的
-是另一份意思的文件，而保存函数不核对，直接把文件换掉。
-
-**一、用点号键写的段**（``notification.sound_volume = 33`` 再接一行 ``notification.bark_enabled =
-false``）。同一段由几行拼成，tomlkit 给出的是 ``OutOfOrderTableProxy``，不是 ``Table``；保存函数以为
-它“不是表”，把整段换成一个 dict，输出 ``[notification]``，后面接着 ``notification.sound_volume =
-58``——表里套着自己。读回来 ``notification`` 里只有一个叫 ``notification`` 的键，所有设置都回到默认值：
-
-====================================  =========================  ====================
-保存之后重新读文件                      文件里原来                  旧代码读回来
-====================================  =========================  ====================
-``notification.sound_volume``          33                         **80**（默认）
-``notification.retry_count``           刚设成 7                    **3**（默认）
-====================================  =========================  ====================
-
-``network_security`` 也一样（它有自己的保存函数，同样的写法）。点号键写的 ``bind_interface`` 和
-``blocked_ips``，一次令牌更新（``update_network_security_config``）之后：``bind_interface`` 读回来是
-**``0.0.0.0``**，黑名单 **没了**，令牌也没保存上。和 R915 是同一类结果：悄悄放开访问控制。
-
-**二、内联表和点号键混用**。``web_ui = {...}`` 这样的内联表被换成 ``[web_ui]`` 表头，原地换，而它
-后面根部的点号键（``network_security.bind_interface = ...``）就归到了这张表底下::
-
-    web_ui = {port = 18792, host = "127.0.0.1"}
-    network_security.bind_interface = "127.0.0.1"
-    network_security.blocked_ips = ["192.168.1.66"]
-
-    [notification]
-    sound_volume = 33
-
-只改一个 ``web_ui`` 的设置再保存：``network_security`` 被收进 ``web_ui`` 里，读回来 ``bind_interface``
-是 ``0.0.0.0``、黑名单是空的。
-
-随机排版（表、点号键、内联表、被别的表隔开的表，混着来）经真实 ``ConfigManager`` 保存：旧代码
-300 个里有 199 个读回来不对（通用保存 166 个，``network_security`` 的保存 33 个），全都和点号键有关。
-
-修复
-====
-
-两层：
-
-1. **能原地改的就原地改**。``OutOfOrderTableProxy`` 和 ``Table`` 一样按键读写，写进去的地方也对，
-   ``_update_toml_table`` 把它当表处理（嵌套的也是）。点号键的文件保存之后仍是点号键，被别的表隔开
-   的表仍在原来的位置，注释照旧保留；
-2. **写出去之前核对**（``_toml_as_intended``）：读回来必须包含这次的更改，原文件里没动的顶层键
-   （比如 ``network_security``）必须原样还在。对不上，就改用整份重新生成：注释和排版不再保留，设置
-   不变，日志里一条 WARNING；重新生成的也对不上，就放弃写入（抛 ``ValueError``），文件保持原样。
-
-测试矩阵
-========
-
-A. 点号键写的段（通用保存）：用户的值保留、新值写进去、不出现表里套着自己，重新读文件一致；点号键
-   的排版保留、没有触发重新生成；每段一个点号键的写法（旧代码也对）；
-B. 点号键写的 ``network_security``（令牌更新、整段设置两条路）：重新读文件，监听地址、黑名单、
-   令牌都在，排版保留；
-C. 被别的表隔开的表：嵌套的子表保留，表头的先后顺序不变；表里嵌套的点号键也原地改；
-D. 内联表和点号键混用：``network_security`` 仍在顶层、值不变，其他段的值不变，重新生成只告警一次，
-   下一次保存不再告警（R1038：要不要重新生成，看装的 tomlkit。0.14 把内联表换成表头，后面的点号键归到
-   这张表底下，要重新生成；0.15 把表头排在那些键后面，原地改就是对的，一次也不告警。这几个测试先问
-   “原地改写出的文件意思还对不对”，再数告警，不假定 tomlkit 一定有这个毛病）；
-E. 对照：带注释的普通表、随包的 ``config.toml.default`` 保存之后注释都在，不触发重新生成；
-F. 重新生成的也读不回来：放弃写入，文件保持原样；写出的文本根本解析不了：直接重新生成（R1038 补）；
-G. 核对用的三个小函数（相同、包含、叠加）；
-H. 随机排版：200 种，两条保存路径，每一种读回来的内容都要对，两条路径（原地改、重新生成）都走到。
-
-共 30 个。旧代码上 26 个失败、4 个通过：A、B、C、D、H 的 13 个是上面的两类问题；F、G 的 13 个测的是
-这次新增的核对和小函数，旧代码里没有；通过的 4 个是对照（E 的 3 个，A 里每段一个点号键的 1 个）。
-一点改动的变异检验 15 个，全部被杀。
-
-R1038 之后共 32 个：D 里“警告写了什么”那个换成了对两种排版强制重新生成的两个（tomlkit 0.15 不会自己走到
-这条路），F 补了一个“写出的文本解析不了”；24 个对核对和小函数的单点变异，除了一个等价的（``contains``
-里 ``whole.get(key)`` 代替 ``key in whole``，TOML 里没有空值，行为一样）全被杀。上面的统计是当时的。
+覆盖点号键、network_security、分隔表、内联混排、随机排版与核对辅助函数。
 """
 
 from __future__ import annotations
@@ -360,13 +291,7 @@ INLINE_BETWEEN_DOTTED = (
 def the_edit_in_place_goes_wrong(
     tmp_path: Path, layout: str, section: str, change: dict[str, Any]
 ) -> bool:
-    """装着的 tomlkit 在原排版上改 ``section``，写出的文件意思对不对不上（R1038）。
-
-    写入前的核对问的就是这个（``_toml_as_intended``）。这里把核对拿掉，对它本来要看的那份文本做同样的
-    判断。tomlkit 0.14 把内联表换成表头，后面的点号键就归到这张表底下；0.15 把表头排到那些键后面，意思不
-    变，重新生成一次也不会发生。数告警的测试先问这一点，而不是假定 tomlkit 一定有这个毛病：升级依赖之后
-    测试不该因为它修好了而失败。
-    """
+    """tomlkit 版本不同，原地改 ``section`` 是否改变语义须单独断言（不假定某版一定错）。"""
     asked: list[tuple[str, str, dict[str, Any]]] = []
 
     def record(
@@ -486,8 +411,7 @@ class TestAnInlineTableNextToDottedKeys:
         section: str,
         change: dict[str, Any],
     ) -> None:
-        """核对说“对不上”时重新生成的那份文件：tomlkit 0.15 在这两种排版上不会走到这里，
-        所以让核对说“对不上”，直接看重新生成的结果（R1038）。"""
+        """核对失败时重新生成的文件语义须正确（强制走重新生成路径）。"""
         before = tomllib.loads(layout)
         path = put(tmp_path, layout)
         manager = ConfigManager(str(path))
@@ -610,7 +534,7 @@ class TestWhenWhatWasWrittenDoesNotParse:
     def test_the_file_is_rebuilt_and_the_warning_says_why(
         self, lines: list[Line]
     ) -> None:
-        """写出的文本连 TOML 都不是：不用比较，直接重新生成（R1038 补上这条路的测试）。"""
+        """写出文本无法解析时须直接重新生成。"""
         engine = _Engine()
         engine._original_content = INLINE_THEN_DOTTED
 
@@ -845,8 +769,8 @@ class TestRandomLayouts:
                 )
 
         assert problems[:5] == []
-        # 原地改的路径一定走到；重新生成的路径要看装的 tomlkit 还会不会把意思写错（R1038）：
-        # 0.14 会，内联表混点号键的排版要靠它；0.15 不会，那时一次也走不到，不能算测试失败
+        # 须覆盖原地改与重新生成两条路径（取决于 tomlkit 对混排的处理）
+        # 0.15 可能从不走重新生成，不能因此算失败
         assert tallies["in place"] >= 100, tallies
         if the_edit_in_place_goes_wrong(
             tmp_path, INLINE_THEN_DOTTED, "web_ui", {"debug": True}

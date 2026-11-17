@@ -1,26 +1,7 @@
-"""R687 — 轮询周期内容未变化时描述/选项渲染必须幂等短路（TODO#1 渲染抽搐）。
+"""轮询刷新时，描述与选项内容未变则不得重建 DOM。
 
-问题链（修复前）
-----------------
-
-``updateTasksList``（2s 轮询 / SSE 刷新）→ ``loadTaskDetails(activeTaskId)``
-→ ``updateDescriptionDisplay`` + ``updateOptionsDisplay`` **无条件**重建 DOM：
-
-- ``#description.innerHTML`` 整体替换 + Prism 重高亮 + MathJax 重排 →
-  原始 TeX 与渲染态来回闪烁、布局抖动、用户文本选区每 2 秒丢一次；
-- ``#options-container`` checkbox 全量重建 → hover / focus / 键盘导航
-  状态每 2 秒丢一次。
-
-修复
-----
-
-两个渲染函数入口比较 dataset 签名（描述用 prompt 原文；选项用
-task + 选项文案 + 默认位图），内容未变化时直接 return，不触碰 DOM。
-
-本测试锁定：
-
-1. 源码契约：两个函数体必须带 R687 幂等短路。
-2. 运行时行为（node vm）：同参重复调用只写一次 DOM；参数变化后重新渲染。
+``updateDescriptionDisplay`` / ``updateOptionsDisplay``（及单任务 ``renderMarkdownContent``）
+用 dataset 签名比较内容；未变则 return。Node vm 测试：同参只写一次 DOM，变更后重渲染。
 """
 
 from __future__ import annotations
@@ -43,23 +24,23 @@ def _source() -> str:
 
 def test_description_render_has_r687_idempotent_guard() -> None:
     body = _extract_function_body(_source(), "updateDescriptionDisplay")
-    assert "R687" in body, "updateDescriptionDisplay 必须带 R687 幂等短路注释标记"
+    assert "Description unchanged; skipping re-render" in body, (
+        "updateDescriptionDisplay 必须在未变化时短路"
+    )
     assert "renderedPrompt" in body, "必须用 dataset.renderedPrompt 做签名比较"
     assert "return" in body
 
 
 def test_options_render_has_r687_idempotent_guard() -> None:
     body = _extract_function_body(_source(), "updateOptionsDisplay")
-    assert "R687" in body, "updateOptionsDisplay 必须带 R687 幂等短路注释标记"
+    assert "Options unchanged; skipping re-render" in body, (
+        "updateOptionsDisplay 必须在未变化时短路"
+    )
     assert "renderedSignature" in body, "必须用 dataset.renderedSignature 做签名比较"
 
 
 def test_app_js_render_markdown_content_has_r687_idempotent_guard() -> None:
-    """单任务路径（app.js::renderMarkdownContent）同样必须幂等短路。
-
-    SSE auto-refresh 可能以相同内容重入 loadConfig → renderMarkdownContent，
-    与多任务路径一样会造成 innerHTML 重建 + MathJax 重排闪烁。
-    """
+    """``renderMarkdownContent`` must skip re-render when content is unchanged."""
     app_js = (MULTI_TASK_JS.parent / "app.js").read_text(encoding="utf-8")
     body = _extract_function_body(app_js, "renderMarkdownContent")
     assert "renderedContent" in body, "必须用 dataset.renderedContent 做签名比较"

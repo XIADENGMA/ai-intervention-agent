@@ -13,9 +13,8 @@ class ReadWriteLock:
     def __init__(self) -> None:
         """初始化读写锁。"""
 
-        # RLock rationale (R330 contract): Condition.wait() 内部会 release
-        # 然后 re-acquire 锁; 持锁的 reader 线程在 notify_all 后唤醒时需要
-        # 重新 acquire (即同一线程 re-entry), 因此必须 RLock 而非 Lock。
+        # Condition.wait() 会先 release 再 re-acquire；reader 被 notify 唤醒后
+        # 需要同线程 re-entry，因此底层必须是 RLock 而非 Lock。
         self._read_ready = threading.Condition(threading.RLock())
         self._readers = 0
 

@@ -1,4 +1,4 @@
-"""R634 - SSE latency four-sample snapshot avoids list materialization."""
+"""SSE latency four-sample snapshot avoids list materialization."""
 
 from __future__ import annotations
 

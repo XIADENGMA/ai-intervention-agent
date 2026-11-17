@@ -1,4 +1,4 @@
-"""R553 regression coverage for allocation-light image removal."""
+"""Regression coverage for allocation-light image removal."""
 
 from __future__ import annotations
 

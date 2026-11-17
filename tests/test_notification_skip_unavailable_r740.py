@@ -1,23 +1,7 @@
-"""R740 — a notification channel that is not available is skipped, not retried as a failed delivery.
+"""Channels without a provider are skipped when ``skip_unavailable=True``.
 
-Why this exists
----------------
-For every feedback request the MCP server asks the notification manager for
-the SYSTEM, SOUND and BARK channels.  A channel has a provider only when its
-config switch is on (and, for system notifications, when plyer -- plus pyobjus
-on macOS -- is installed).  With sound off, no Bark key and no plyer, none of
-the three had a provider, and the manager counted "no provider" as a delivery
-that failed: three retries two seconds apart and a fallback, i.e. four WARNING
-lines and seven seconds of timers for every task, although nothing could ever
-succeed.
-
-``send_notification(..., skip_unavailable=True)`` drops the requested channels
-that have no provider and sends nothing when none is left; the MCP server
-uses it.  Other callers keep the old accounting, which the health views read
-(R143 / R145).  A system channel that is switched on but cannot be used is
-reported once, when the providers are created.
-
-Pattern: A (runtime behaviour of the real manager).
+Otherwise "no provider" triggered retries and timers though delivery could never succeed.
+The MCP server uses ``skip_unavailable``; other callers keep prior accounting for health views.
 """
 
 from __future__ import annotations

@@ -1,24 +1,9 @@
-"""R707 回归护栏：iOS A2HS 横幅 dismiss 的服务端持久化。
+"""iOS A2HS 横幅 dismiss 须持久化到服务端配置。
 
-背景（TODO#14「在 shortcuts 里打开时不显示 / 关闭后永久不显示」）：
-
-iOS A2HS 引导横幅的「永久 dismiss」此前只写 localStorage
-（``aiia.iosA2hsDismissed.v1``）。但用户的主要打开路径是快捷指令的
-「显示网页」动作（SFSafariViewController）——该环境的 localStorage 与
-Safari **不共享**且**跨会话不持久**（iOS 11+ 隐私隔离），dismiss 状态
-每次都丢，横幅反复出现；且该环境无法用 JS 可靠检测（Apple 有意为之），
-「检测到 in-app browser 就不显示」的方案不可行。
-
-R707 方案：dismiss 状态服务端持久化（单用户工具的全局语义）——
-
-1. ``web_ui.ios_a2hs_hint_dismissed``（config.toml，默认 false）；
-2. ``POST /api/system/ios-a2hs-dismiss`` 幂等写 true（任意来源可调：
-   横幅只出现在远程 iOS 设备上，限 loopback 会让功能失效）；
-3. ``_get_template_context`` 注入 ``ios_a2hs_dismissed``，模板输出
-   ``window.AIIA_IOS_A2HS_DISMISSED``；
-4. ``ios_a2hs_hint.js`` 的 ``_isDismissed`` 优先读注入值，
-   ``_setDismissed`` fire-and-forget 回写服务端（localStorage 仍是
-   本地兜底）。
+SFSafariViewController 的 localStorage 不跨会话共享；dismiss 写入
+``ios_a2hs_hint_dismissed``、``POST /api/system/ios-a2hs-dismiss``，
+并在页面注入 ``window.AIIA_IOS_A2HS_DISMISSED``。JS 优先读注入值，
+回写服务端，localStorage 作本地兜底。
 """
 
 from __future__ import annotations
@@ -86,7 +71,7 @@ class TestDismissEndpoint(_SystemRouteBase):
         cfg.update_section.assert_not_called()
 
     def test_non_loopback_origin_allowed(self) -> None:
-        # 横幅只出现在远程 iOS 设备上——远程来源必须能调用
+        # 横幅只出现在远程 iOS 设备上；远程来源必须能调用
         cfg = MagicMock()
         cfg.get_section.return_value = {}
         with patch(

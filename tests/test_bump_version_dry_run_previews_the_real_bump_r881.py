@@ -1,25 +1,9 @@
-"""R881: ``bump_version.py --dry-run`` previews the real bump; it does not print a list from memory.
+"""``bump_version.py --dry-run`` must preview the real bump.
 
-``docs/release-checklist.md`` tells whoever releases to run ``bump_version.py X.Y.Z --dry-run``
-first ("preview"), then the same command without the flag.  The flag returned before the script
-read the version, a file or the changelog, and printed the same seven names whatever it was given:
-
-* ``--dry-run``, ``--dry-run not-a-version`` and ``--dry-run v1.8.13`` answered 0, where the real
-  run says "missing version" or "invalid version" and answers 2;
-* a file that is missing, or one the script cannot rewrite (no ``placeholder: e.g.`` line in the
-  bug template, no package entry in ``uv.lock``), did not show up: the preview said 0 and the real
-  run stopped with 1 in the middle of a release;
-* the warnings the real run prints (a changelog without the version's dated heading, an empty
-  ``[Unreleased]``) never appeared, although that is what the person who previews wants to know;
-* the list named every file even when the tree was already at the version, and the line for
-  ``CITATION.cff`` was a general sentence about ``date-released``, not what this bump does to it;
-* ``--check --dry-run`` ran the preview and silently dropped ``--check``.
-
-The fix is to run the real path up to the point where it would write, then print what it would
-write.  Everything the real run decides (version, files, rewrites, warnings, exit codes) is decided
-once, in the same code; the pieces pinned here are the ones the flag adds: the list is exactly the
-files a real run changes, the CITATION line says what happens to ``version`` and ``date-released``,
-nothing is written and no gate is run, and ``--check`` and ``--dry-run`` exclude each other.
+Dry-run runs the same logic as a real bump up to the write step, then prints planned changes.
+Pinned: validation, warnings, and exit codes match a real run; the file list matches what a real
+bump would touch; the ``CITATION.cff`` line reflects this bump's ``version`` and ``date-released``;
+nothing is written; ``--check`` and ``--dry-run`` are mutually exclusive.
 """
 
 from __future__ import annotations
@@ -522,7 +506,8 @@ class TestTheWarningsAreTheRealRunsWarnings:
         self, run: Runner, pair: tuple[Path, Path]
     ) -> None:
         dry, real = _both(run, pair, [NEXT])
-        assert "WARNING (R874)" in dry[2]
+        assert "WARNING:" in dry[2]
+        assert "date-released" in dry[2]
         assert NEXT_HEADING in dry[2]
         assert dry[2] == real[2]
 
@@ -532,7 +517,7 @@ class TestTheWarningsAreTheRealRunsWarnings:
         for tree in pair:
             _promote(tree, NEXT, "2031-01-02")
         dry, real = _both(run, pair, [NEXT])
-        assert "R874" not in dry[2]
+        assert "date-released 保持" not in dry[2]
         assert dry[2] == real[2]
 
     @pytest.mark.parametrize("flag", [[], ["--no-warn-empty-unreleased"]])
@@ -545,8 +530,9 @@ class TestTheWarningsAreTheRealRunsWarnings:
             )
         dry, real = _both(run, pair, [NEXT, *flag])
         assert dry[2] == real[2]
-        assert ("WARNING (R183)" in dry[2]) is (not flag)
-        assert "WARNING (R874)" in dry[2]
+        assert ("看起来为空" in dry[2]) is (not flag)
+        assert "WARNING:" in dry[2]
+        assert "date-released" in dry[2]
 
 
 # ---------------------------------------------------------------------------------------------

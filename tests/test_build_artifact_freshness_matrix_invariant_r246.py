@@ -1,48 +1,21 @@
-"""R246 / Cycle 17 · F-cycle16-build-artifact-uniform-guard: complete the
-build-artifact freshness matrix at the pre-commit layer.
+"""Build-artifact freshness: pre-commit hooks run each generator with ``--check``.
 
-Why this invariant
-------------------
+Precompress and minify were already on pre-commit; this file locks the rest
+(``gen_i18n_types``, ``gen_pseudo_locale``, ``generate_docs`` en/zh-CN, ``generate_pwa_icons``)
+so stale artifacts fail at commit time, not only in CI.
 
-R226 (precompress) + R242 (minify) closed two of six build-artifact
-chains. The remaining four (``gen_i18n_types``, ``gen_pseudo_locale``,
-``generate_docs``, ``generate_pwa_icons``) were only guarded in
-``ci_gate.py`` — meaning "source changed but generated artifact didn't
-follow" was caught at *CI time* (push → 5min wait → fail → fix → repush)
-instead of *commit time* (instant fail-closed). Same problem-shape as
-R226/R242, same fix shape.
+| Producer           | Output                                      |
+| ------------------ | ------------------------------------------- |
+| precompress_static | ``static/**/*.{br,gz}``                     |
+| minify_assets      | ``static/**/*.min.{js,css}``                |
+| gen_i18n_types     | ``packages/vscode/i18n-keys.d.ts``          |
+| gen_pseudo_locale  | ``**/locales/_pseudo/pseudo.json``          |
+| generate_docs      | ``docs/api/*.md``, ``docs/api.zh-CN/*.md``  |
+| generate_pwa_icons | ``src/ai_intervention_agent/icons/*.{png,ico}`` |
 
-R246 promotes all 4 remaining generator ``--check`` flags to
-``.pre-commit-config.yaml`` hooks. After R246, the build-artifact
-freshness matrix is **complete + uniform**:
-
-| Producer              | Output                                      | Guard          |
-| --------------------- | ------------------------------------------- | -------------- |
-| precompress_static    | ``static/**/*.{br,gz}``                     | R226 hook      |
-| minify_assets         | ``static/**/*.min.{js,css}``                | R242 hook      |
-| gen_i18n_types        | ``packages/vscode/i18n-keys.d.ts``          | R246 hook (new) |
-| gen_pseudo_locale     | ``**/locales/_pseudo/pseudo.json``          | R246 hook (new) |
-| generate_docs (en)    | ``docs/api/*.md``                           | R246 hook (new) |
-| generate_docs (zh-CN) | ``docs/api.zh-CN/*.md``                     | R246 hook (new) |
-| generate_pwa_icons    | ``src/ai_intervention_agent/icons/*.{png,ico}`` | R246 hook (new) |
-
-What this test guards
----------------------
-
-* All 5 R246 hook ids exist in ``.pre-commit-config.yaml``
-  (4 generators, with generate_docs split into en + zh-CN as 2 hooks
-  matching the ``ci_gate.py`` invocation style).
-* Each hook entry actually invokes the corresponding script with
-  ``--check`` (no silent ``echo skip`` substitution).
-* Each hook ``files`` filter targets the corresponding *source*
-  domain (e.g. PWA hook targets ``icons/`` not the whole repo).
-* Each hook runs at default (pre-commit) stage.
-* The 4 underlying generator scripts still exist + still expose
-  ``--check`` (R242-style cross-check).
-* Companion guarantee: ``ci_gate.py`` still invokes these scripts
-  (CI remains the canonical source of truth; pre-commit is the
-  fast shadow). Prevents the trap "moved to pre-commit, removed
-  from CI" which would let ``--no-verify`` bypass everything.
+Checks: hook ids exist, each runs ``--check``, ``files`` filters match source domains,
+default pre-commit stage, scripts still support ``--check``, and ``ci_gate.py`` still
+invokes the same generators (pre-commit alone must not be bypassable with ``--no-verify``).
 """
 
 from __future__ import annotations
@@ -102,11 +75,10 @@ class TestAllR246HooksPresent(unittest.TestCase):
         self.assertEqual(
             missing,
             [],
-            f"R246 invariant: .pre-commit-config.yaml 必须包含全部 5 个 build-"
-            f"artifact freshness hook (R226 + R242 + R246 = 7 hooks 总计构成"
-            f"完整矩阵)。缺失: {missing}. 如果想移除任何一个 hook, 必须先"
-            f"通过 ai-intervention-agent 问业主, 否则会重新打开 stale-build "
-            f"silent-drift 问题 (R226/R242 fixed 同形态问题)。",
+            f".pre-commit-config.yaml 必须包含全部 5 个 build-artifact freshness"
+            f" hook（与其余 freshness hook 共 7 个构成完整矩阵）。缺失: {missing}."
+            f" 如果想移除任何一个 hook, 必须先通过 ai-intervention-agent 问业主,"
+            f" 否则会重新打开 stale-build silent-drift 问题。",
         )
 
 
@@ -134,7 +106,7 @@ class TestEachHookEntryRunsCheck(unittest.TestCase):
         self.assertEqual(
             problems,
             [],
-            "R246 invariant: 部分 hook entry 不正确:\n" + "\n".join(problems),
+            "部分 hook entry 不正确:\n" + "\n".join(problems),
         )
 
 
@@ -163,8 +135,7 @@ class TestEachHookFilesFilterIsScoped(unittest.TestCase):
         self.assertEqual(
             problems,
             [],
-            "R246 invariant: 部分 hook 的 files filter 缺失或失焦:\n"
-            + "\n".join(problems),
+            "部分 hook 的 files filter 缺失或失焦:\n" + "\n".join(problems),
         )
 
 
@@ -183,13 +154,13 @@ class TestNoHookRelegatedToManualOrPrePush(unittest.TestCase):
             if set(stages).issubset(forbidden):
                 problems.append(
                     f"  - {hook_id}: stages={stages!r} 全部 forbidden ("
-                    f"R246 hook 必须跑在默认 pre-commit 阶段才能 fail-closed)"
+                    f"该 hook 必须跑在默认 pre-commit 阶段才能 fail-closed)"
                 )
         self.assertEqual(problems, [], "\n".join(problems))
 
 
 class TestCompanionScriptsStillExist(unittest.TestCase):
-    """R242-style cross-check: scripts必须存在 + --check flag 必须仍支持。"""
+    """各 generator 脚本必须存在且仍支持 ``--check``。"""
 
     def test_all_scripts_exist(self) -> None:
         missing = []
@@ -201,7 +172,7 @@ class TestCompanionScriptsStillExist(unittest.TestCase):
         self.assertEqual(
             missing,
             [],
-            "R246 invariant: hook entry 指向的 script 必须存在 (删除 script "
+            "hook entry 指向的 script 必须存在 (删除 script "
             "会让每个开发者下一次 commit 都因 OSError 失败):\n" + "\n".join(missing),
         )
 
@@ -218,7 +189,7 @@ class TestCompanionScriptsStillExist(unittest.TestCase):
         self.assertEqual(
             missing,
             [],
-            "R246 invariant: 所有 hook 关联的脚本必须仍支持 --check (删除"
+            "所有 hook 关联的脚本必须仍支持 --check (删除"
             "--check 等于让 hook entry 在 argparse 阶段就 fail):\n"
             + "\n".join(missing),
         )
@@ -230,11 +201,7 @@ class TestCiGateStillRunsAllChecks(unittest.TestCase):
     def test_ci_gate_still_invokes_all_generators(self) -> None:
         ci_content = CI_GATE_PATH.read_text(encoding="utf-8")
         unique_scripts = {meta["script"] for meta in R246_HOOKS.values()}
-        # generate_pwa_icons 是 R246 新加, ci_gate.py 暂未引入 (在 R246 hook
-        # 已经守了的前提下, 不强制要求 ci_gate 也加 — 由 R246 hook 保护
-        # 即可)。其余 3 个 (gen_i18n_types, gen_pseudo_locale, generate_docs)
-        # 必须在 ci_gate.py 中保留 (R242-style safety net for --no-verify
-        # bypass)。
+        # generate_pwa_icons 仅 pre-commit 守护；其余 generator 仍须在 ci_gate.py 出现。
         required_in_ci = unique_scripts - {"scripts/generate_pwa_icons.py"}
         missing_in_ci: list[str] = []
         for script_relpath in required_in_ci:
@@ -244,9 +211,9 @@ class TestCiGateStillRunsAllChecks(unittest.TestCase):
         self.assertEqual(
             missing_in_ci,
             [],
-            "R246 invariant: scripts/ci_gate.py 仍必须调用 gen_i18n_types / "
-            "gen_pseudo_locale / generate_docs (R226/R242/R246 hook 之外的"
-            "安全网, 防止 --no-verify 路径绕过)。缺失: "
+            "scripts/ci_gate.py 仍必须调用 gen_i18n_types / "
+            "gen_pseudo_locale / generate_docs（pre-commit hook 之外的安全网,"
+            " 防止 --no-verify 路径绕过）。缺失："
             f"{missing_in_ci}",
         )
 

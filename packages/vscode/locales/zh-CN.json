@@ -146,7 +146,7 @@
       "testFailedHttp": "测试失败（HTTP {{status}}）",
       "testing": "测试中…",
       "timeout": "请求超时",
-      "barkTestSent": "测试通知已发送，请检查设备",
+      "barkTestSent": "测试通知已发送，请在设备上查看",
       "barkSoundInvalid": "铃声名称要以字母或数字开头，其后可含字母、数字、点、连字符和下划线，最长 64 个字符。已保留原来的值。",
       "barkImageInvalid": "图片地址要以 http:// 或 https:// 开头，不含空格，最长 2048 个字符。已保留原来的值。"
     },
@@ -213,7 +213,7 @@
       "dismiss": "忽略"
     },
     "task": {
-      "switchedTo": "切换到任务: {{id}}",
+      "switchedTo": "切换到任务：{{id}}",
       "switchFailed": "切换任务失败：{{reason}}",
       "activateTimeoutCheckServer": "激活任务超时：请检查服务端是否可用"
     },
@@ -236,7 +236,7 @@
     "submit": {
       "label": "提交反馈",
       "submitting": "正在提交…",
-      "empty": "请输入反馈内容、选择预定义选项或上传图片",
+      "empty": "请输入反馈内容、选择选项或上传图片",
       "rateLimited": "提交过于频繁，请等待 {seconds, plural, other {# 秒}}",
       "rateLimited429": "提交过于频繁（HTTP 429）{{hint}}",
       "rateLimitHint": "，建议等待 {seconds, plural, other {# 秒}}后再试",
@@ -264,7 +264,7 @@
     },
     "notification": {
       "title": "AI 交互反馈",
-      "newTask": "新任务已添加: {{id}}",
+      "newTask": "新任务已添加：{{id}}",
       "newTasks": "收到 {count, plural, other {# 个新任务}}",
       "taskCountSuffix": "（共 {count, plural, other {# 个任务}}）"
     }

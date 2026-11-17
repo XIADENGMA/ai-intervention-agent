@@ -235,9 +235,9 @@ class DOMSecurity {
 
   // Tab / Shift+Tab focus trap of a modal panel (WAI-ARIA dialog pattern): on the last
   // visible control Tab wraps to the first, on the first Shift+Tab wraps to the last. One
-  // pass over the NodeList, no Array.prototype.filter (R586 / R587); a control counts when
+  // pass over the NodeList, no Array.prototype.filter; a control counts when
   // it is rendered (offsetParent !== null) and not aria-hidden. Any other key is ignored.
-  // The code-paste dialog and the settings panel share this one implementation (R238, R811).
+  // The code-paste dialog and the settings panel share this one implementation.
   static trapTabFocus(panel, event) {
     if (!panel || !event || event.key !== 'Tab') return
     const focusables = panel.querySelectorAll(
@@ -265,7 +265,7 @@ class DOMSecurity {
     }
   }
 
-  // Emphasis next to Chinese, Japanese and Korean text (R1057), as a ``marked`` extension for
+  // Emphasis next to Chinese, Japanese and Korean text, as a ``marked`` extension for
   // ``marked.use(...)``; null when this ``marked`` has no ``emStrong`` tokenizer to build on.
   //
   // CommonMark lets a run of ``*`` close only when it is right-flanking, and a run with
@@ -290,7 +290,7 @@ class DOMSecurity {
   // ideographic full stop, two stars and a Han letter took 84 s); now such a run closes at once.
   //
   // The same extension keeps ``marked`` from freezing on emphasis and strikethrough that cannot
-  // close (R1061). To find the end of ``*a`` or ``~~a``, ``marked`` searches the rest of the
+  // close. To find the end of ``*a`` or ``~~a``, ``marked`` searches the rest of the
   // paragraph for a closer, and does it again for every opener that finds none: 48,000
   // characters of ``*a `` repeated took 13 s, 128,000 took 40 s, and a run of 50,000 asterisks
   // (a model that loops can write one) took seconds. A size limit cannot stop that: a paragraph
@@ -369,7 +369,7 @@ class DOMSecurity {
       if (run >= src.length) return false
       const next = String.fromCodePoint(src.codePointAt(run))
       if (blank.test(next)) return false
-      // an underscore inside a word opens nothing
+      // underscore inside a word does not start emphasis
       if (delimiter === underscore && alnum.test(before)) return false
       // punctuation after the run and a letter before it: it cannot open
       return !(next !== '~' && punct.test(next) && alnum.test(before))
@@ -464,7 +464,7 @@ class DOMSecurity {
     return extension
   }
 
-  // Raw HTML in an agent's message is shown as text (R1058), as a ``marked`` extension for
+  // Raw HTML in an agent's message is shown as text, as a ``marked`` extension for
   // ``marked.use(...)``: every tag, comment, declaration and processing instruction comes out
   // escaped, exactly as the agent wrote it, and only ``<br>`` / ``<br/>`` / ``<br />`` (any
   // case) is a line break. The server's Python-Markdown (``web_ui_markdown.py``) and the VS Code

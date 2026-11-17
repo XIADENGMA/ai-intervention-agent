@@ -1,8 +1,8 @@
-"""网络安全配置验证 & 超时校验 — 从 web_ui.py 提取的纯函数。
+"""网络安全配置验证和超时校验，从 web_ui.py 提取的纯函数。
 
 ``network_security`` 里"一条 IP / 网段算不算有效、写成什么样"只在这里判断一次：
 Web UI 的访问控制用这些函数，``ConfigManager`` 保存和读取配置时也用它们
-（``config_modules.network_security``），两边不会各养一份慢慢走样的拷贝（R843）。
+（``config_modules.network_security``），两边共用同一套判断，避免规则漂移。
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ logger = EnhancedLogger(__name__)
 
 VALID_BIND_INTERFACES = {"0.0.0.0", "127.0.0.1", "localhost", "::1", "::"}
 
-# 配置里没写 bind_interface 时 Web UI 监听的地址：只监听本机（R918）。要让手机、别的电脑访问，
+# 配置里没写 bind_interface 时 Web UI 只监听本机。要让手机、别的电脑访问，
 # 自己写 "0.0.0.0"（所有网卡）或某个具体的网卡地址。
 DEFAULT_BIND_INTERFACE = "127.0.0.1"
 
@@ -36,7 +36,7 @@ DEFAULT_ALLOWED_NETWORKS = [
     "172.16.0.0/12",
 ]
 
-# 同机反向代理那一层：X-Forwarded-For 里从右数第几项是客户端（R849）。
+# 同机反向代理：X-Forwarded-For 里从右数第几项是客户端。
 # 0 = 不信任这个头；1 = 一层代理（最常见，也是没配置时的行为）。
 DEFAULT_TRUSTED_PROXY_HOPS = 1
 MAX_TRUSTED_PROXY_HOPS = 8
@@ -204,7 +204,7 @@ def blocked_ips_problem(ips: Any) -> str | None:
 
     拦截名单丢掉一项，那个地址就没有被拦住；放行名单丢掉一项只是少放行一个。所以读配置文件的
     一侧（``ConfigManager.get_network_security_config``）遇到这样的名单，不把这一段当成一份能用的
-    配置（R920）。没写（``None``）、空列表、只有空白的条目都不是问题。说明里只有类型和位置，
+    配置。没写（``None``）、空列表、只有空白的条目都不是问题。说明里只有类型和位置，
     没有内容：读不懂的那一项可能是贴错了地方的令牌。
     """
     if ips is None:
@@ -256,7 +256,7 @@ def validate_trusted_proxy_hops(value: Any) -> int:
     """``trusted_proxy_hops``：0 到 ``MAX_TRUSTED_PROXY_HOPS`` 的整数。
 
     没写（``None``）是 1，不作声；写坏了（布尔、字符串、小数、越界）也按 1 处理并记一条
-    WARNING，与没配置时的行为一致（R849）。
+    WARNING，与没配置时的行为一致。
     """
     if value is None:
         return DEFAULT_TRUSTED_PROXY_HOPS

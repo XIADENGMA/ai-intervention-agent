@@ -1,68 +1,20 @@
 #!/usr/bin/env python3
-"""R174 / CR#10 F-1：CSS 字符串引号一致性漂移检测器。
+"""检测指定 CSS 文件中「裸露」单引号字符串相对 baseline 的漂移。
 
-背景
-----
+项目自有 ``main.css`` 与 ``tri-state-panel.css`` 约定用双引号写属性选择器、
+``font-family`` 等字符串。本脚本统计注释和 ``url(...)`` 块剔除后仍出现的
+``'...'`` 字面量；超过 ``--baseline``（默认 ``DEFAULT_BASELINE``）则失败。
 
-R169 之后的 commit ``73d9980`` 用 prettier 把 ``main.css`` 的字符串引号一次性
-收敛到 **double-quote** 一致风格：
+默认不扫 vendor ``prism.css`` 与 ``*.min.css``。计数低于 baseline 时通过并
+提示下调 ``DEFAULT_BASELINE``。
 
-* ``@import url("./tri-state-panel.css")`` （url() 内字符串 = 双引号）
-* ``font-family: "Segoe UI", ...`` （多词 font-family 名 = 双引号）
-* ``[data-theme="light"]`` （属性选择器值 = 双引号）
-
-但仓库**没有 prettier / stylelint 配置** —— 这次重格式化是一次性的、靠人
-工运行。Code Review #10 F-1 标记了这个风险：后续 PR 可能再次引入 single-
-quote 字符串（在 ``[data-theme='dark']`` / ``url('./icon.svg')`` /
-``content: 'hello'`` 等位置），让 CSS 整洁度悄悄退化。
-
-本脚本作为护栏（guardrail）：
-
-* 扫描 ``DEFAULT_TARGETS``：项目自有的 ``main.css`` 和 ``tri-state-panel.css``
-  （``prism.css`` 是上游 vendor 代码，``.min.css`` 是派生产物，都不扫）；
-* 统计"裸露"的 single-quote 字符串 —— 跳过 ``url(...)`` 内部（合法地嵌套 SVG
-  ``xmlns='http://...'`` 时引号需要交错）和 ``/* ... */`` 注释；
-* 当前 baseline ``0`` 处违规作为收敛后基线 —— 任何**新增**的"裸露"
-  single-quote 字符串直接 fail，强迫开发者用 double-quote 写新代码；
-* 后续如果决定迁回 single-quote，把 ``DEFAULT_BASELINE`` 调成具体的允许
-  数字即可，不需要重新设计护栏框架。
-
-设计要点（与 ``check_brand_color_consistency.py`` 同模式）
---------------------------------------------------------
-
-* 一条 baseline + 一份固定的文件清单 + 一个正则 —— 与 R66 / R99 / R109 的
-  家族对齐，避免发明新约定让 maintainer 学习成本翻倍。
-* ``--quiet`` 让 hook 在 baseline 通过时不输出 —— pre-commit 友好。
-* 退出码：``0`` 通过 / ``1`` 新增违规 / ``2`` 参数 / I/O 错误。
-
-为什么不引入 prettier
----------------------
-
-完整解决"CSS / Markdown formatter pre-commit hook"需要：
-
-1. ``.prettierrc`` 配置文件（决定 quote / tab / line-width 全套）；
-2. ``mirrors-prettier`` pre-commit repo（拖入 Node.js 依赖）；
-3. 团队约定哪些文件要被 prettier 接管（CSS / JSON / YAML / MD / TS）；
-4. CI 配置 Node.js + npm install。
-
-本仓库已经有 Python (uv) + Node (packages/vscode 用) 双依赖，再加 prettier
-会让 CI 矩阵复杂化。R174 这个 baseline-style 守门是"防漂移成本接近 0、覆
-盖 80% 价值"的最小可行方案：
-
-* 不能自动 reformat（用户手动跑或一次性脚本）；
-* 但**任何漂移**都会在 pre-commit / CI 时被卡住，让维护成本可控。
-
-未来如果决定上完整 prettier，本脚本可以无缝退役（baseline 调 0 + 撤掉 hook
-配置即可）。
-
-用法
-----
-
-::
+用法::
 
     uv run python scripts/check_css_quote_consistency.py
     uv run python scripts/check_css_quote_consistency.py --baseline 5
-    uv run python scripts/check_css_quote_consistency.py --root my/styles --quiet
+    uv run python scripts/check_css_quote_consistency.py --quiet
+
+退出码：``0`` 通过；``1`` 新增违规；``2`` 参数或 I/O 错误。
 """
 
 from __future__ import annotations
@@ -77,25 +29,10 @@ DEFAULT_TARGETS: tuple[str, ...] = (
     "src/ai_intervention_agent/static/css/main.css",
     "src/ai_intervention_agent/static/css/tri-state-panel.css",
 )
-"""默认守门文件列表（项目自有 CSS）。
-
-为什么不是整个 ``static/css/`` 目录？
-----------------------------------
-
-* ``main.css`` 是 R169 commit ``73d9980`` 用 prettier 收敛过的文件，0 处
-  "裸露"single-quote —— 适合上守门。
-* ``tri-state-panel.css`` 在 R178 的 follow-up 里被同步收敛到 double-quote
-  风格（21 处 attribute-selector 单引号一次性改完），同样 0 处违规，纳入
-  守门让 feature-scoped CSS 和 main.css 共享同一基线。
-* ``prism.css`` 是上游 prism.js 项目的 vendor 代码（``'Andale Mono'`` 等
-  字体名用 single-quote 是其原始风格），**不能改**，故仍排除在外。
-
-未来如果新增项目自有 CSS（例如 ``components/foo.css``），把路径加进
-``DEFAULT_TARGETS`` 即可，不需要改 logic。
-"""
+"""默认扫描的项目自有 CSS 路径（不含 vendor ``prism.css``）。"""
 
 DEFAULT_BASELINE = 0
-"""``main.css`` 在 R169 prettier-reflow 之后达到的稳态基线。"""
+"""允许「裸露」单引号字符串的上限。"""
 
 
 SINGLE_QUOTE_LITERAL_RE = re.compile(r"'[^']*?'")
@@ -152,7 +89,7 @@ def scan_files(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="CSS 字符串引号一致性漂移检测（R174 / CR#10 F-1 护栏）",
+        description="检测 CSS 中裸露单引号字符串相对 baseline 的漂移。",
     )
     parser.add_argument(
         "targets",

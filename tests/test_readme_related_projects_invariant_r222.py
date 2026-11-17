@@ -1,61 +1,8 @@
-"""R222 / Cycle 12 · F-cycle11-4: README "Related projects" expansion invariant.
+"""双语 README 的 Related projects 区块必须保持可比表格与链接同步。
 
-设计目标
-========
-
-CR#24 flagged `F-cycle11-4`: the existing `## Related projects` /
-`## 同类产品` sections were minimal bullet lists of 4 links each
-without descriptions or comparative positioning—useless to a new
-user evaluating whether AIIA fits their stack. R222 expanded both
-README files into 4-row comparison tables with star counts, focus
-descriptions, and a "where AIIA sits" positioning paragraph that
-references the R220 observability dashboard.
-
-But README content is **the most drift-prone surface in the
-project**—docs cycles drop frequently, contributors edit only one
-language, copy-paste mishaps duplicate entries, and stale "as of
-DATE" claims rot silently. R222 ships a lockdown invariant to:
-
-1. Guarantee both EN + zh-CN sections exist with their canonical
-   anchors (`## Related projects` / `## 同类产品`).
-2. Ensure all 4 known sibling projects continue to be referenced
-   in **both** files (sync invariant — bilingual lockstep).
-3. Lock the "Where AIIA sits" positioning paragraph keywords so
-   that future edits can't accidentally remove the differentiation
-   text.
-4. Verify the cross-reference to `docs/observability/README{,.zh-
-   CN}.md` (R220 dashboard) survives README reformats — this is
-   the *only* place in the main README that points users at the
-   Grafana JSON.
-
-These four invariants combined make the "Related projects"
-section a documented, version-controlled comparison artifact
-rather than a stale bullet list.
-
-设计契约 / Test cases
-====================
-
-A. **Section presence + canonical anchor headings.**
-B. **Bilingual project-link sync** — both languages reference
-   the same 4 project URLs (set equality).
-C. **Star count metadata present** — each English row has a
-   `~Xk` or `~XXX` star marker.
-D. **"Where AIIA sits" positioning paragraph present** in both
-   languages, mentioning observability dashboard cross-link.
-E. **R220 Grafana dashboard README cross-link present** — both
-   languages link the bilingual observability README.
-
-不变量保护范围
-==============
-
-* 增加新的 related project (PR contribution) → 只需更新
-  `KNOWN_PROJECT_URLS` 并重新跑测试。
-* 重排序 table 行 → 不影响 (用 set equality)。
-* 把 "stars" 列改成不同格式 (例如 `~5k+` / `3.8k`) → 测试只
-  要 `~` 前缀存在即可，所以宽容。
-* 翻译微调 → 不影响 (只检查 anchor + keywords + url + cross-link)。
-
-实施于 2026-05-14，6 cases / ~12 subtests。
+锁住：`## Related projects` / `## 同类产品` 存在；四种已知项目 URL 在中英文
+README 中集合相等；定位段关键词仍在；指向 `docs/observability/README`
+的双语链接仍在。新增项目时更新 ``KNOWN_PROJECT_URLS``。
 """
 
 from __future__ import annotations
@@ -228,12 +175,7 @@ class TestWhereAiiaSitsPositioning(unittest.TestCase):
 
 
 class TestObservabilityDashboardCrossLink(unittest.TestCase):
-    """E. Both READMEs link to the R220 Grafana dashboard README sibling.
-
-    This is the only place in the main README pointing readers at the
-    observability/ subdirectory. Losing the link silently hides R220's
-    work from new users.
-    """
+    """中英文 README 都应链接 observability 子目录说明。"""
 
     def test_en_links_to_en_observability_readme(self) -> None:
         text = README_EN.read_text(encoding="utf-8")
@@ -245,7 +187,7 @@ class TestObservabilityDashboardCrossLink(unittest.TestCase):
             (
                 f"EN README 'Related projects' positioning paragraph "
                 f"must link to {DASHBOARD_README_EN_REL} so users can "
-                "find the R220 Grafana dashboard."
+                "find the Grafana dashboard."
             ),
         )
 
@@ -258,7 +200,7 @@ class TestObservabilityDashboardCrossLink(unittest.TestCase):
             section,
             (
                 f"zh-CN README 同类产品 定位段必须链接到 "
-                f"{DASHBOARD_README_ZH_REL}，否则用户找不到 R220 "
+                f"{DASHBOARD_README_ZH_REL}，否则用户找不到 "
                 "Grafana 仪表盘。"
             ),
         )

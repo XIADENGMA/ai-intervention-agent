@@ -1,4 +1,4 @@
-"""R764: ``EnhancedLogger`` deduplicates and records the message it writes, not its template.
+"""``EnhancedLogger`` deduplicates and records the message it writes, not its template.
 
 ``logger.error("Jinja2 模板缺失: %s", exc)`` hands the template and its argument to the
 stdlib logger separately, and a handler fills the argument in when it formats the record.

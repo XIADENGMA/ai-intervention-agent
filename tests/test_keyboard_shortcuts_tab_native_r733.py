@@ -1,29 +1,11 @@
-"""R733: the Tab shortcut must not take the Tab key away from the browser.
+"""Tab must move focus; ``[`` / ``]`` switch tasks without stealing Tab from the browser.
 
-``Tab`` / ``Shift+Tab`` switch the task tab on the Web UI page. They were
-registered with the registry's default ``preventDefault: true``, so the key
-was swallowed before the handler even looked at the tabs:
+Task switching uses ``[`` and ``]`` (including Option / AltGr where layouts need it).
+``preventDefault`` runs only when a task actually switches, not in text fields and
+not while a modal dialog is open.
 
-* with one task (or none) nothing was switched, yet focus could not move from
-  ``<body>``, a button or a link, so the page could not be driven from the
-  keyboard at all;
-* while a dialog (paste code, settings, image preview, shortcut help) was open
-  the key still did that, so the dialog's focus trap could never move focus
-  (it stuck on the Cancel button) and, with several tasks, every Tab press
-  switched the task behind the dialog.
-
-The shortcut now prevents the default only when it really switches a task, and
-does nothing while a modal dialog is open. These tests run the shipped
-``keyboard-shortcuts.js`` in a Node ``vm`` and check the one structural
-fact the runtime check relies on: every ``aria-modal`` element of the template
-starts out closed in a way the open-dialog selector excludes (otherwise the
-shortcut would be disabled from the first paint).
-
-R977 (the user's decision 1): Tab is no longer a shortcut at all, it only moves
-the focus; ``[`` and ``]`` switch the task with the same two guards (the default
-is prevented only when a task is switched, nothing happens while a modal dialog
-is open), not in a text field, and also with Option / AltGr, which some layouts
-need for the brackets.
+Tests run ``keyboard-shortcuts.js`` in Node and check template ``aria-modal``
+elements start closed so the open-dialog guard works from first paint.
 """
 
 from __future__ import annotations

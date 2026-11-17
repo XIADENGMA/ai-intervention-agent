@@ -1,27 +1,12 @@
-"""CR#16 F-5：``service_manager.invalidate_web_ui_config_cache`` 单测。
+"""``service_manager.invalidate_web_ui_config_cache`` 行为与 API 面。
 
-公开 API
-========
+公开 helper 只清 web UI 配置 TTL 缓存，不走 ``_invalidate_runtime_caches_on_config_change``
+（后者还会动 http client 与 generation）。仍持 ``_config_cache_lock``。
 
-`invalidate_web_ui_config_cache()` 取代「测试 reach 到 ``_config_cache``
-private dict」这个旧 pattern。其他模块（含测试）现在通过 public helper
-访问缓存清空行为：
-
-* 形状更窄——只动 web_ui config TTL 缓存，不重置 http client / generation
-  bump（那些走 ``_invalidate_runtime_caches_on_config_change``）；
-* 线程安全——仍走 ``_config_cache_lock``，与读路径一致；
-* 可测试——一次调用后再读 ``_config_cache`` 应见 ``config=None`` +
-  ``timestamp=0.0``。
-
-invariant 守护
-========
-
-1. ``invalidate_web_ui_config_cache`` 是 public function（无下划线前缀）；
-2. 调用后 ``_config_cache["config"]`` 必为 None；
-3. 调用后下一次 ``get_web_ui_config()`` 必 cache miss（验证：先填充
-   cache，调 invalidate，再读，应触发 load）；
-4. 与 ``_invalidate_runtime_caches_on_config_change`` 是不同函数——
-   后者副作用更广，不能混用。
+1. 函数为 public（无下划线前缀）
+2. 调用后 ``_config_cache["config"]`` 为 None
+3. 下次 ``get_web_ui_config()`` 触发重新加载
+4. 与 ``_invalidate_runtime_caches_on_config_change`` 是不同入口
 """
 
 from __future__ import annotations
@@ -41,7 +26,7 @@ class TestInvalidateHelperPublicAPI(unittest.TestCase):
     """API surface contract：函数名 + 签名 + module-level 可见性。"""
 
     def test_function_exists_and_is_public(self) -> None:
-        """函数必须是 public（无下划线前缀）——public helper 才能稳定 import。"""
+        """函数必须是 public（无下划线前缀），才能稳定 import。"""
         self.assertTrue(
             hasattr(service_manager, "invalidate_web_ui_config_cache"),
             "service_manager 必须暴露 invalidate_web_ui_config_cache",
@@ -57,7 +42,7 @@ class TestInvalidateHelperPublicAPI(unittest.TestCase):
         )
 
     def test_function_takes_no_args(self) -> None:
-        """无参——副作用纯粹是清缓存，不需要外部输入。"""
+        """无参；副作用是清缓存，不需要外部输入。"""
         import inspect
 
         sig = inspect.signature(service_manager.invalidate_web_ui_config_cache)
@@ -68,7 +53,7 @@ class TestInvalidateHelperPublicAPI(unittest.TestCase):
         )
 
     def test_function_returns_none(self) -> None:
-        """返回 None——副作用函数惯例。"""
+        """返回 None（副作用函数惯例）。"""
         result = service_manager.invalidate_web_ui_config_cache()
         self.assertIsNone(result, "invalidate_web_ui_config_cache 应返回 None")
 
@@ -81,7 +66,7 @@ class TestInvalidateHelperBehavior(unittest.TestCase):
         try:
             service_manager.get_web_ui_config()
         except Exception:
-            # config 不可用的极端环境也 OK——只关心 invalidate 行为
+            # config 不可用时也只关心 invalidate 行为
             pass
 
     def test_invalidate_clears_config_field(self) -> None:
@@ -101,7 +86,7 @@ class TestInvalidateHelperBehavior(unittest.TestCase):
 
     def test_invalidate_does_not_bump_generation(self) -> None:
         """与广义 _invalidate_runtime_caches_on_config_change 的区别：本函数
-        不动 ``_config_cache_generation``——副作用面更窄。"""
+        不动 ``_config_cache_generation``，副作用面更窄。"""
         before = service_manager._config_cache_generation
         service_manager.invalidate_web_ui_config_cache()
         after = service_manager._config_cache_generation
@@ -125,8 +110,8 @@ class TestInvalidateHelperDistinctFromBroadFunction(unittest.TestCase):
         )
 
     def test_narrow_function_ast_does_not_touch_http_clients(self) -> None:
-        """narrow 函数只动 ``_config_cache``——绝不能动 http client / generation。
-        用 ast 提取**实际 Name 引用**（排除 docstring 字符串），比字面源码
+        """narrow 函数只动 ``_config_cache``，不能动 http client / generation。
+        用 ast 提取实际 Name 引用（排除 docstring 字符串），比字面源码
         匹配更鲁棒。"""
         import ast
         import inspect

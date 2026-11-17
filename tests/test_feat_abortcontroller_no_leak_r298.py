@@ -1,31 +1,7 @@
-"""R298: AbortController 内存泄漏审计 + invariant 测试。
+"""``app.js`` / ``multi_task.js`` 中 AbortController 相关清理不变量。
 
-cycle-29 #D (cr58 §5)：`fetchWithTimeout` (app.js) 和
-`tasksPollAbortController` (multi_task.js) 是 hot-path 上使用 AbortController
-的两处主入口。AbortController + addEventListener 是 JS 常见的内存泄漏
-源（listener 不 removeEventListener / timer 不 clearTimeout / controller
-不释放引用），但**当前没有 invariant 锁定这些清理路径**，未来 refactor
-极易引入 silent leak。
-
-R298 锁定 6 个关键 cleanup invariant:
-
-================================================================
-| 维度                                                | tests |
-|-----------------------------------------------------|-------|
-| 1. fetchWithTimeout fallback path 必须 finally cleanup | 4    |
-| 2. fetchWithTimeout 必须用 { once: true } 防 listener 累积 | 2 |
-| 3. tasksPollAbortController 必须 abort 旧 controller (防 race) | 2 |
-| 4. tasksPollAbortController 硬超时必须 finally clearTimeout | 2 |
-| 5. tasksPollAbortController 必须 finally 释放 = null | 2 |
-| 6. catch AbortError 必须静默 (不报 user error)        | 2     |
-================================================================
-| 合计                                                | 14    |
-================================================================
-
-**新 pattern**: **lifecycle-cleanup invariant** — 锁定 try/finally /
-addEventListener+removeEventListener / once 配对，防止 AbortController
-listener / timer 引用泄漏导致长期运行（≥1 小时）的 web 客户端内存
-持续增长，最终触发浏览器 OOM kill 或人工 reload。
+锁定 fetchWithTimeout 的 finally 清理、``{ once: true }``、poll 前 abort
+旧 controller、timer clear、controller 置 null，以及 AbortError 静默处理。
 """
 
 from __future__ import annotations
@@ -93,9 +69,7 @@ def _extract_function_body(src: str, fn_pattern: str) -> str:
     return ""
 
 
-# ============================================================
-# #1: fetchWithTimeout fallback path 必须 finally cleanup
-# ============================================================
+# fetchWithTimeout fallback cleanup
 class TestFetchWithTimeoutFallbackCleanup(unittest.TestCase):
     """app.js fetchWithTimeout fallback path 必须 clearTimeout + removeEventListener"""
 
@@ -143,9 +117,7 @@ class TestFetchWithTimeoutFallbackCleanup(unittest.TestCase):
         )
 
 
-# ============================================================
-# #2: fetchWithTimeout 必须用 { once: true } 防 listener 累积
-# ============================================================
+# fetchWithTimeout once listener
 class TestFetchWithTimeoutOnceOption(unittest.TestCase):
     """`{ once: true }` 是双保险，即便 removeEventListener 漏调，listener 也只触发一次自销毁"""
 
@@ -166,7 +138,7 @@ class TestFetchWithTimeoutOnceOption(unittest.TestCase):
         )
 
     def test_userSignal_check_aborted_before_listener_attach(self) -> None:
-        """fetchWithTimeout 必须先 check userSignal.aborted 再 addEventListener (避免对已 aborted signal 注册无意义 listener)。"""
+        """fetchWithTimeout 必须先 check userSignal.aborted 再 addEventListener（避免对已 aborted signal 注册无意义 listener）。"""
         body = _extract_function_body(
             self.js, r"function fetchWithTimeout\(url,\s*options,\s*timeoutMs\)"
         )
@@ -182,9 +154,7 @@ class TestFetchWithTimeoutOnceOption(unittest.TestCase):
         )
 
 
-# ============================================================
-# #3: tasksPollAbortController 必须 abort 旧 controller (防 race)
-# ============================================================
+# abort previous poll controller
 class TestTasksPollAbortRaceGuard(unittest.TestCase):
     """multi_task.js fetchAndApplyTasks 必须先 abort 旧 controller 再 new"""
 
@@ -192,7 +162,7 @@ class TestTasksPollAbortRaceGuard(unittest.TestCase):
         self.js = _strip_js_comments(_read(MULTI_TASK_JS))
 
     def test_old_controller_aborted_before_new(self) -> None:
-        """模式: if (tasksPollAbortController && abort) tasksPollAbortController.abort();
+        """模式：if (tasksPollAbortController && abort) tasksPollAbortController.abort();
         然后 tasksPollAbortController = new AbortController()。"""
         m = re.search(
             r"if\s*\(\s*tasksPollAbortController\s*&&[\s\S]{0,200}?tasksPollAbortController\.abort\(\)[\s\S]{0,800}?tasksPollAbortController\s*=\s*new\s+AbortController\(\)",
@@ -217,11 +187,9 @@ class TestTasksPollAbortRaceGuard(unittest.TestCase):
         )
 
 
-# ============================================================
-# #4: tasksPollAbortController 硬超时必须 finally clearTimeout
-# ============================================================
+# poll hard timeout clearTimeout
 class TestTasksPollHardTimeoutCleanup(unittest.TestCase):
-    """multi_task.js 硬超时 timer 必须 finally clearTimeout (成功 + 异常路径都要)"""
+    """multi_task.js 硬超时 timer 必须 finally clearTimeout（成功 + 异常路径都要）"""
 
     def setUp(self) -> None:
         self.js = _strip_js_comments(_read(MULTI_TASK_JS))
@@ -235,7 +203,7 @@ class TestTasksPollHardTimeoutCleanup(unittest.TestCase):
         )
 
     def test_finally_clears_hard_timeout(self) -> None:
-        """finally 块必须 clearTimeout(tasksTimeoutId) — 成功 + 异常路径都要。"""
+        """finally 块必须 clearTimeout(tasksTimeoutId)，成功与异常路径都要。"""
         m = re.search(
             r"finally\s*\{[\s\S]{0,400}?clearTimeout\(\s*tasksTimeoutId\s*\)",
             self.js,
@@ -247,11 +215,9 @@ class TestTasksPollHardTimeoutCleanup(unittest.TestCase):
         )
 
 
-# ============================================================
-# #5: tasksPollAbortController 必须 finally 释放 = null
-# ============================================================
+# release poll controller
 class TestTasksPollControllerRelease(unittest.TestCase):
-    """multi_task.js fetchAndApplyTasks finally 必须释放 controller = null (避免长期持有)"""
+    """multi_task.js fetchAndApplyTasks finally 必须释放 controller = null（避免长期持有）"""
 
     def setUp(self) -> None:
         self.js = _strip_js_comments(_read(MULTI_TASK_JS))
@@ -269,7 +235,7 @@ class TestTasksPollControllerRelease(unittest.TestCase):
         )
 
     def test_global_controller_var_declared(self) -> None:
-        """tasksPollAbortController 必须是 module-level var (避免每次 fetch 创新引用空间)。"""
+        """tasksPollAbortController 必须是 module-level var（避免每次 fetch 创新引用空间）。"""
         self.assertRegex(
             self.js,
             r"var\s+tasksPollAbortController\s*=\s*null",
@@ -277,9 +243,7 @@ class TestTasksPollControllerRelease(unittest.TestCase):
         )
 
 
-# ============================================================
-# #6: catch AbortError 必须静默 (不报 user error)
-# ============================================================
+# silent AbortError
 class TestAbortErrorSilent(unittest.TestCase):
     """AbortError 是正常 cancel 路径，不应该 surface 为 user-visible error"""
 
@@ -295,7 +259,7 @@ class TestAbortErrorSilent(unittest.TestCase):
         )
 
     def test_aborterror_handled_with_return_false(self) -> None:
-        """AbortError 分支必须 return false (不是 throw 也不是 console.error)。"""
+        """AbortError 分支必须 return false（不是 throw 也不是 console.error）。"""
         m = re.search(
             r'error\.name\s*===\s*["\']AbortError["\'][\s\S]{0,200}?return\s+false',
             self.js,

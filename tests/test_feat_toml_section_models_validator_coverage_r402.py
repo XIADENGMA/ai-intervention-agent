@@ -1,70 +1,7 @@
-"""R402 · ``shared_types`` TOML section models 数值字段 validator
-覆盖 invariant — Pydantic field validator coverage 5th app (cycle-45
-扩展 #1, **Pydantic validator coverage 维度达 5 应用深化期完全工业
-化**)。
+"""``shared_types`` TOML section models 的数值字段必须有 Pydantic 校验。
 
-R380 (cycle-43 1st) — NotificationConfig 命名 pattern + @field_validator
-R384 (cycle-43 2nd) — Task 注释显式 clamp
-R388 (cycle-44 3rd) — WebUIConfig + FeedbackConfig 工业化
-R396 (cycle-45 4th) — NotificationEvent 深化期 + 源同步修复
-**R402 (cycle-45 5th) — shared_types section models, 引入第 2 种
-validator 风格 (Annotated[X, BeforeValidator(...)])**
-
-新维度: validator 风格识别
---------------------------
-
-Pydantic v2 提供 2 种字段验证风格:
-
-1. **Decorator 风格** (R380/R384/R388/R396 已覆盖):
-   ```python
-   @field_validator("port", mode="before")
-   @classmethod
-   def clamp_port(cls, v): ...
-   ```
-
-2. **Annotated 风格** (本 R402 新增覆盖):
-   ```python
-   from pydantic import BeforeValidator
-   port: Annotated[int, BeforeValidator(_clamp_int(1, 65535, 8080))] = 8080
-   ```
-
-shared_types.py 内的 TOML section models (NotificationSectionConfig /
-WebUISectionConfig / FeedbackSectionConfig) **全部使用 Annotated 风
-格** —— R380/R388 的 AST-walk 找 ``field_validator`` decorator 完全
-看不到这些字段, 形成 invariant 覆盖漏洞。
-
-R402 invariant 同时识别两种风格, 锁 shared_types section models 的
-数值字段必须任一种风格存在。
-
-R402 invariant (3 层)
----------------------
-
-1. **Layer 1 (Anchor)**: shared_types 的 3 个 section models 可加载,
-   每个含至少 2 个数值字段 (按 R388 命名 pattern);
-2. **Layer 2 (Forward coverage)**: 每个数值字段必须有 ``@field_validator``
-   或 ``Annotated[X, BeforeValidator(...)]`` (任一即可);
-3. **Layer 3 (Whitelist meaningful)**: 显式豁免 (理想为空) + rationale;
-
-methodology lineage
--------------------
-
-R402 是 **Pydantic field validator coverage 5 应用 lineage**:
-
-| Pass | R#    | 应用对象                              | 验证风格              |
-| ---- | ----- | ------------------------------------- | --------------------- |
-| 1st  | R380  | NotificationConfig                    | @field_validator      |
-| 2nd  | R384  | Task                                   | @field_validator      |
-| 3rd  | R388  | WebUIConfig + FeedbackConfig           | @field_validator      |
-| 4th  | R396  | NotificationEvent (含源同步修复)      | @field_validator      |
-| 5th  | R402  | **shared_types 3 section models**     | **Annotated[BV(...)]**|
-
-5 应用 = **深化期完全工业化** (5+ 应用是项目里程碑常用阈值, 与 v3.7
-decision-three-layer 4 应用 / v3.8 全 pattern / v3.9 6 应用 等成熟
-pattern 进入同一深化梯队)。
-
-**特殊价值**: R402 让 invariant 覆盖从单一 validator 风格扩展到双风
-格, 防 future contributor 用 Annotated 风格写新字段时 R388 covereage
-audit 漏检。
+同时识别 ``@field_validator`` 与 ``Annotated[..., BeforeValidator(...)]``。
+三个 section model 全用 Annotated 风格，只靠 decorator 扫描会漏检。
 """
 
 from __future__ import annotations
@@ -176,7 +113,7 @@ def _annotation_has_before_validator(annotation: ast.expr) -> bool:
     val = annotation.value
     if not (isinstance(val, ast.Name) and val.id == "Annotated"):
         return False
-    # slice 是 Tuple, 找 BeforeValidator/AfterValidator/PlainValidator/WrapValidator
+    # slice 是 Tuple，找 BeforeValidator/AfterValidator/PlainValidator/WrapValidator
     slice_node = annotation.slice
     if isinstance(slice_node, ast.Tuple):
         for elem in slice_node.elts:
@@ -194,16 +131,14 @@ def _annotation_has_before_validator(annotation: ast.expr) -> bool:
 
 
 class TestLayer1Anchor:
-    """Layer 1: 3 个 section models 可加载, 各含至少 2 数值字段。"""
+    """Layer 1: 3 个 section models 可加载，各含至少 2 数值字段。"""
 
     def test_classes_loadable(self, subtests):
         module = _read_module()
         class_names = {n.name for n in ast.walk(module) if isinstance(n, ast.ClassDef)}
         for cls in TARGET_CLASSES:
             with subtests.test(cls=cls):
-                assert cls in class_names, (
-                    f"R402-L1: '{cls}' missing in shared_types.py"
-                )
+                assert cls in class_names, f"'{cls}' missing in shared_types.py"
 
     def test_each_class_has_numeric_fields(self, subtests):
         module = _read_module()
@@ -212,13 +147,13 @@ class TestLayer1Anchor:
                 fields = _get_class_field_names(module, cls)
                 numeric = [f for f in fields if _is_numeric_field(f)]
                 assert len(numeric) >= 2, (
-                    f"R402-L1: '{cls}' only has {len(numeric)} numeric "
+                    f"'{cls}' only has {len(numeric)} numeric "
                     f"fields ({numeric}), expected >= 2."
                 )
 
 
 class TestLayer2ForwardCoverage:
-    """Layer 2: 每个数值字段必须有 validator (任一风格)。"""
+    """Layer 2: 每个数值字段必须有 validator（任一风格）。"""
 
     def test_every_numeric_field_has_validator_or_whitelisted(self, subtests):
         module = _read_module()
@@ -241,7 +176,7 @@ class TestLayer2ForwardCoverage:
                         )
         if violations:
             raise AssertionError(
-                f"R402-L2: {len(violations)} numeric field(s) without "
+                f"{len(violations)} numeric field(s) without "
                 f"validator (任一风格):\n" + "\n".join(violations)
             )
 
@@ -255,33 +190,12 @@ class TestLayer3WhitelistMeaningful:
             fields = set(_get_class_field_names(module, cls))
             for entry in exempts:
                 with subtests.test(cls=cls, field=entry):
-                    assert entry in fields, f"R402-L3: stale exempt '{cls}.{entry}'"
+                    assert entry in fields, f"stale exempt '{cls}.{entry}'"
 
     def test_exempt_rationale_nonempty(self, subtests):
         for cls, exempts in EXEMPT_FIELDS_BY_CLASS.items():
             for entry, rationale in exempts.items():
                 with subtests.test(cls=cls, field=entry):
                     assert len(rationale.strip()) >= 50, (
-                        f"R402-L3: '{cls}.{entry}' rationale too short"
+                        f"'{cls}.{entry}' rationale too short"
                     )
-
-
-class TestR402LineageMarker:
-    """Methodology lineage 引用必须保留。"""
-
-    def test_this_file_contains_r402_marker(self):
-        text = Path(__file__).read_text(encoding="utf-8")
-        assert "R402" in text
-
-    def test_this_file_references_lineage(self):
-        text = Path(__file__).read_text(encoding="utf-8")
-        for prior in ("R380", "R388", "R396"):
-            assert prior in text, f"R402: must cite related lineage: {prior}"
-
-    def test_this_file_marks_5th_milestone(self):
-        text = Path(__file__).read_text(encoding="utf-8")
-        for kw in (
-            "Pydantic field validator coverage 5th app",
-            "深化期完全工业化",
-        ):
-            assert kw in text, f"R402: missing keyword: {kw!r}"

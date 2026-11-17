@@ -1,26 +1,16 @@
-"""R1057: bold and italic work next to Chinese, Japanese and Korean text, on the page and in the panel's own renderer.
+"""Bold and italic work next to CJK text on the page and in the panel renderer.
 
-CommonMark lets a run of ``*`` close only when it is right-flanking, and a run that has punctuation on one side and a
-letter on the other is flanking on one side only.  These languages put no spaces between words, so
+CommonMark closes ``*`` runs only when they are right-flanking. Punctuation beside letters is one-sided flanking,
+so strings like ``**说明：**内容`` never became emphasis and the page showed literal asterisks. The panel path using
+Python-Markdown was fine; the page and panel ``marked`` fallback were not.
 
-    **说明：**内容            (a bold label ending in a full-width colon, then the text)
-    这是**“重点”**内容         (bold in curly quotes inside a sentence)
-    **이 용어(This term)**를    (Korean: a closing parenthesis, then a particle)
+``DOMSecurity.cjkFriendlyEmphasis`` (page ``dom-security.js``, panel ``webview-ui.js``) extends ``marked`` so Han,
+Hiragana, Katakana, Hangul, or Bopomofo can satisfy the other side of punctuation (commonmark-spec#650). Non-CJK text
+still uses stock ``marked``.
 
-were never emphasis: the page printed the asterisks.  The VS Code panel does not have the problem, because the server
-draws its HTML with Python-Markdown, which has no flanking rule; only its fallback renderer (``marked`` again) and the
-page do.  The CJK-friendly amendment to CommonMark (commonmark-spec#650) lets a Han, Hiragana, Katakana, Hangul or
-Bopomofo letter count as the other side of that punctuation, and that is what ``DOMSecurity.cjkFriendlyEmphasis``
-(page, ``dom-security.js``) and the panel's copy of it (``webview-ui.js``) now do, as a ``marked`` extension that
-builds on the ``emStrong(src, maskedSrc, prevChar)`` tokenizer.  Text that has no CJK letter next to a run of ``*``
-goes to ``marked`` unchanged.
+The extension also caps quadratic closing scans on unclosed emphasis runs.
 
-It also removes a freeze: ``marked`` looks for the closing run of every opener it cannot close, and unclosable runs
-make that scan quadratic.  80,000 characters of ``。**中`` took 84 s and 50,000 characters of ``**说明：**内容`` 20 s
-(before the fix); they take 40 ms and 16 ms.
-
-Pattern: C + Node runtime (the real functions, extracted from the sources, run against the real ``marked`` files;
-the panel's code runs on its bundled ``marked``, which is the page's ``marked`` since R1059).
+Node tests run the real helpers against the bundled ``marked`` files.
 """
 
 from __future__ import annotations
@@ -174,7 +164,7 @@ vm.runInContext(spec.source + '\n' + spec.call, sandbox);
 const done = vm.runInContext(spec.done, sandbox);
 
 // the baseline: marked with what the shipped code configures besides the extension (the page's helper that
-// shows raw HTML as text, R1058, is there when the page's dom-security.js was loaded; the panel's fallback
+// shows raw HTML as text is there when the page's dom-security.js was loaded; the panel's fallback
 // takes its own copy of it, which this harness does not extract)
 const plain = freshMarked();
 plain.use({
@@ -476,7 +466,7 @@ class TestEmphasisNextToCjkText:
         assert changed >= 20, changed
 
     def test_raw_html_is_still_never_an_element(self, variant: Variant) -> None:
-        # dropped in the panel's fallback here, shown as text on the page since R1058 (R1058 has the details)
+        # panel fallback drops raw HTML here; the page shows it as text
         text = "内容<script>alert(1)</script><img src=x onerror=alert(1)>文字"
         html = run(variant, texts={"x": text})["friendly"]["x"]
         assert "<script" not in html and "<img" not in html
@@ -578,7 +568,7 @@ class TestThePageAgreesWithTheServer:
     def test_the_emphasised_words_are_the_same(self, server: WebFeedbackUI) -> None:
         page = _answers(VARIANTS[0].label)["friendly"]
         panel = _answers(VARIANTS[4].label)["friendly"]
-        # underscores, strikethrough and block syntax are not what this is about
+        # Out of scope: underscores, strikethrough, block syntax
         names = [
             name
             for name in CASES
@@ -632,7 +622,7 @@ class TestTheCodeIsWhereItHasToBe:
 
     def test_the_panel_calls_its_own_copy(self) -> None:
         source = WEBVIEW_UI_JS.read_text(encoding="utf-8")
-        # R1061 gave the function a limit on the work it lets marked do
+        # scanBudget limits how much work marked can do per call
         assert "function cjkFriendlyEmphasis(scanBudget = 10000000) {" in source
         assert "cjkFriendlyEmphasis()" in extract_function(
             source, "configureMarkedOnce"

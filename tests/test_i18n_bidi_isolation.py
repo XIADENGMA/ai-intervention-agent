@@ -1,14 +1,7 @@
-"""双向文本隔离 helper 合约（Batch-3 H14，UAX #9 §3.1）。
+"""``AIIA_I18N.wrapBidi`` 合约（UAX #9 §3.1）。
 
-公开 ``AIIA_I18N.wrapBidi(str)`` 给 plain-text sink（日志/Output
-Channel/HTML title）提前就位，未来上阿拉伯/希伯来 locale 不会炸。
-
-合约：
-  * ``wrapBidi(str)`` → ``FSI + str + PDI``（U+2068 / U+2069）
-  * null / undefined / missing → 空串（绝不抛）
-  * 非字符串先 String() 再包
-  * 已包过的（首 FSI 末 PDI）原样返回（幂等，避免嵌套膨胀成 FSI·FSI·…）
-  * 公开 API，Web UI 与 VSCode 必须 byte-parity
+``wrapBidi(str)`` 返回 ``FSI + str + PDI``；空输入返回 ``''``；非字符串先 ``String()``；
+已包裹则幂等返回。Web UI 与 VS Code 的 ``i18n.js`` 实现须 byte-parity。
 """
 
 from __future__ import annotations

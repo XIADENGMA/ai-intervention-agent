@@ -1,24 +1,8 @@
-"""R874: ``CITATION.cff`` says the version was released on the day the CHANGELOG says it was.
+"""``CITATION.cff`` ``date-released`` must match the CHANGELOG heading for that version.
 
-``CITATION.cff`` carries two release facts, ``version`` and ``date-released``.  Only the first was
-ever kept in step.  ``scripts/bump_version.py`` rewrote ``version``, the version-sync invariant
-(R416) holds the five version sources equal, and ``date-released`` was left to "the publisher, by
-hand" (a comment in a unit test, and one line of the ``--dry-run`` output that nobody reads; the
-release checklist and ``docs/workflow.md`` never mention it).  It was set once, at v1.8.0, and not
-touched by the twelve releases since: the file said "version 1.8.12, released 2026-07-19" for a
-version that was tagged on 2026-09-07, and GitHub's "Cite this repository" box is built from it.
-
-The fix has three parts, all pinned here:
-
-* the script takes the date from the one place that already holds it, the
-  ``## [X.Y.Z] - YYYY-MM-DD`` heading of the version it is bumping to, and writes it to
-  ``date-released``; with no such heading it leaves the date alone and says so on stderr, because
-  it cannot know the day;
-* the data is right, and stays right: for the version ``CITATION.cff`` names, the date it gives is
-  the date that version's CHANGELOG heading gives;
-* the parsing is tested on small inputs of its own, on a copy of the real release files taken
-  through a whole bump, and against every heading the real CHANGELOG has, so a change of heading
-  style cannot blind both the script and the guard.
+``bump_version.py`` copies the date from ``## [X.Y.Z] - YYYY-MM-DD``. If no heading exists,
+it leaves ``date-released`` unchanged and reports that on stderr. Guards cover parsing,
+a full bump, and every heading in the real CHANGELOG.
 """
 
 from __future__ import annotations
@@ -447,7 +431,7 @@ class TestCitationDateWarning:
         )
         message = bump._citation_date_warning(root, "1.8.13")
         assert message is not None
-        assert message.startswith("WARNING (R874)")
+        assert message.startswith("WARNING:")
         assert "## [1.8.13] - YYYY-MM-DD" in message
         assert "2026-09-07" in message
 
@@ -525,7 +509,7 @@ class TestAWholeBump:
         _promote(release_tree / "CHANGELOG.md", "99.0.0", "2031-01-02")
         assert bump.main(["99.0.0"]) == 0
         captured = capsys.readouterr()
-        assert "R874" not in captured.err
+        assert "date-released 保持" not in captured.err
         updated = (release_tree / "CITATION.cff").read_text(encoding="utf-8")
         assert bump._extract_citation_version(updated) == "99.0.0"
         assert bump._extract_citation_date(updated) == "2031-01-02"
@@ -558,7 +542,8 @@ class TestAWholeBump:
         )
         assert bump.main(["99.0.0"]) == 0
         err = capsys.readouterr().err
-        assert "WARNING (R874)" in err
+        assert "WARNING:" in err
+        assert "date-released" in err
         assert "## [99.0.0] - YYYY-MM-DD" in err
         assert before is not None and before in err
         after = (release_tree / "CITATION.cff").read_text(encoding="utf-8")
@@ -588,7 +573,7 @@ class TestAWholeBump:
     ) -> None:
         (release_tree / "CHANGELOG.md").unlink()
         assert bump.main(["99.0.0"]) == 0
-        assert "R874" not in capsys.readouterr().err
+        assert "date-released 保持" not in capsys.readouterr().err
 
     def test_a_citation_without_a_date_does_not_stop_the_bump(
         self, release_tree: Path, capsys: pytest.CaptureFixture[str]
@@ -602,7 +587,7 @@ class TestAWholeBump:
         )
         _promote(release_tree / "CHANGELOG.md", "99.0.0", "2031-01-02")
         assert bump.main(["99.0.0"]) == 0
-        assert "R874" not in capsys.readouterr().err
+        assert "date-released 保持" not in capsys.readouterr().err
         assert "date-released" not in cff.read_text(encoding="utf-8")
 
     def test_check_does_not_look_at_the_date(self, release_tree: Path) -> None:

@@ -1,59 +1,19 @@
 #!/usr/bin/env python3
-r"""R219 / Cycle 11 · F-cycle10-3 · CHANGELOG.md inline-code 风格 lint 护栏。
+r"""检查 ``CHANGELOG.md`` 里围栏代码块之外有没有双反引号写法的行内代码。
 
-设计目标
-========
+Markdown 行内代码用单反引号（`` `X` ``）。围栏 `` ``` `` 之外，``X`` 里不含反引号的
+双反引号写法（reStructuredText 风格）会被报错。``X`` 本身含字面单反引号时，
+双反引号是合法写法，不会被报。
 
-R211 (Cycle 10) 一次性把 ``CHANGELOG.md`` 中 363 个 reStructuredText
-风格的 ``X`` (双反引号) 全部 normalize 成 Markdown 标准 `X` (单反引
-号), 保留 18 个 legitimate 双反引号场景 (X 内含字面单反引号、
-``\`\`\`lang`` fenced code block 围栏)。
-
-但 **R211 是一次性 cleanup, 没有 lint 守护**——未来任何 contributor
-(或 prettier-like formatter / IDE auto-fix) 把双反引号又加回来, 一切
-都从零开始。silent decay 剧本:
-
-1. 某次 PR 在 ``[Unreleased]`` 段加 entry 时手快或 copy-paste 带回了
-   ``X`` 风格;
-2. ``check-changelog-diff-scope`` (CR#16 F-4) 不管 inline-code 风格,
-   只管 diff 范围, 所以放行;
-3. ``markdownlint`` / Prettier 也不强制 single-vs-double backtick;
-4. 渐进式累积下次 R211 又要清一次, R211 lessons-learned 失效。
-
-R219 加一个**轻量 pre-commit hook**:
-
-- 扫 ``CHANGELOG.md`` 中**所有非 fenced 区** (即不在 ``\`\`\``` 围栏
-  内的 prose 区);
-- 任何 ``X`` 模式 (X 是 1+ 个非反引号字符) 即报错, 因为 Markdown
-  inline-code 单反引号已经够用, 双反引号只在 X 本身含字面单反引号
-  时才必要;
-- 例外: X 字面含反引号的双反引号是合法的 (Markdown 规范); 本脚本
-  通过正则 ``[^`]+`` 确保 X 不含反引号, 不会误报。
-
-用法
-----
-
-::
+用法::
 
     python scripts/check_changelog_inline_code_style.py        # 检查
-    python scripts/check_changelog_inline_code_style.py --fix  # 自动修复 (in-place)
+    python scripts/check_changelog_inline_code_style.py --fix  # 原地修复
 
-退出码:
-- ``0``: 通过 / fix 完成无差异;
-- ``1``: 检测到违规 (打印位置+行号 + 建议修复)。
+退出码：``0`` 通过（或 ``--fix`` 后没有违规）；``1`` 发现违规，打印行号、匹配内容和
+建议写法。
 
-设计契约
-========
-
-A. **零误报**: 只标记 ``X`` 中 X 不含反引号的, 即 X 真的可以安全
-   normalize 成单反引号。
-B. **fence-aware**: 识别 ``\`\`\``` 围栏 (任意 trailing language 标
-   签), 围栏内一律跳过 (代码内的双反引号是数据, 不是 inline-code 标
-   记)。
-C. **零依赖**: 纯 stdlib (re + pathlib + argparse), 不引入 markdown
-   parser, 让 pre-commit cold-start 时间最小。
-D. **指引性 error message**: 报错时打印行号 + 完整匹配 + 建议替换
-   形式, 让贡献者 30 秒内自己改完。
+围栏内的内容一律跳过。脚本只用标准库，让 pre-commit 冷启动尽量快。
 """
 
 from __future__ import annotations
@@ -70,7 +30,7 @@ FENCE_RE = re.compile(r"^\s*```")
 
 
 def find_violations(text: str) -> list[tuple[int, str, str]]:
-    """扫 CHANGELOG 文本, 返回违规列表。"""
+    """扫 CHANGELOG 文本，返回违规列表。"""
     violations: list[tuple[int, str, str]] = []
     in_fence = False
 
@@ -110,9 +70,8 @@ def fix_text(text: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=(
-            "Lint CHANGELOG.md for double-backtick inline code style "
-            "(R219 / Cycle 11 · F-cycle10-3). Reports any ``X`` outside "
-            "fenced code blocks and suggests single-backtick `X` form."
+            "Lint CHANGELOG.md for double-backtick inline code outside "
+            "fenced blocks. Suggest single-backtick form."
         )
     )
     parser.add_argument(
@@ -154,9 +113,8 @@ def main() -> int:
         file=sys.stderr,
     )
     print(
-        "    R219 / Cycle 11 · F-cycle10-3 forbids reStructuredText-style ``X`` "
-        "inline code outside fenced blocks. Use single-backtick `X` instead "
-        "(R211 normalized 363 instances; R219 is the lint guard).",
+        "    Use single-backtick `X` for inline code outside fenced blocks, "
+        "not reStructuredText-style ``X``.",
         file=sys.stderr,
     )
     print(file=sys.stderr)

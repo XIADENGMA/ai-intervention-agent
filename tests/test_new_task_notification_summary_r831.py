@@ -1,30 +1,8 @@
-"""R831: the desktop notification for a new request says what the AI asked.
+"""Desktop notification for one new task should show the prompt summary, not only a count.
 
-Real Chrome 153 against a real Web UI, page in Chinese, notification permission granted, the
-page in the background (the moment a desktop notification is for: the user is in the editor):
-a request that began "请确认是否可以删除迁移文件？" raised a notification that read
-``AI Intervention Agent`` over ``收到 1 个新的交互反馈请求`` (Received 1 new feedback request).
-That says that something arrived and nothing about what is waiting, so the user had to bring the
-browser to the front to find out whether it was urgent. The Bark push and the system notification
-for the same request (``_dispatch_new_task_notification``) have always carried the first 100
-characters of what the AI wrote, so the phone knew more than the desktop did.
-
-The task list the page already polls (``GET /api/tasks``) carries the first 100 characters of every
-prompt. ``updateTasksList`` now hands the words of the one new request to
-``showNewTaskNotification`` as ``summary`` and ``notifyNewTasks`` says them in place of the count:
-
-* one new request with something to say: the body is its first words, white space collapsed to
-  single spaces (a notification is one block of text, a prompt is not), cut at 100 characters
-  (by code point: a surrogate pair is never split) with an ellipsis;
-* several new requests, or none that says anything (no prompt, an empty one, one that is not text):
-  what it said before, the translated count or the translated "New task added: <id>";
-* the page in front, the insecure page that falls back to a toast, the sound, the title, the tag
-  and the contract of the return value are what they were.
-
-Two Node harnesses are used: the fake browser of R822 (``notifyNewTasks`` on its own, with an
-``AIIA_I18N.t`` that returns ``<<key|params>>`` so a test can tell where a text came from) and the
-sandbox of R452 that loads the whole of ``multi_task.js`` (``updateTasksList`` and the debounce of
-the pending count, with a ``notificationManager`` that records what it is asked).
+``notifyNewTasks`` uses the first 100 Unicode scalars of the new prompt (whitespace collapsed);
+multiple or empty tasks keep the prior count wording. Node tests cover ``notifyNewTasks`` and
+``multi_task.js`` ``updateTasksList`` integration.
 """
 
 from __future__ import annotations

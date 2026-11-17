@@ -1,4 +1,4 @@
-"""R648 - Notification status stats snapshot uses copy/pop."""
+"""Notification status stats snapshot uses copy/pop."""
 
 from __future__ import annotations
 

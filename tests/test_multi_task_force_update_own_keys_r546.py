@@ -1,4 +1,4 @@
-"""R546 regression coverage for allocation-free visible countdown resync."""
+"""Allocation-free visible countdown resync."""
 
 from __future__ import annotations
 

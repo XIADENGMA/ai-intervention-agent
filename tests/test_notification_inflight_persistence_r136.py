@@ -1,40 +1,7 @@
-"""R136 · 通知 in-flight 队列断电恢复持久化契约测试。
+"""通知 in-flight 事件持久化到 ``notification_inflight.json``。
 
-背景
-----
-在 R136 之前，``NotificationManager._event_queue`` /
-``_finalized_event_ids`` 都在内存里，进程异常退出（崩溃 / SIGKILL /
-OOM / 容器被驱逐）时彻底丢——运维侧完全看不到"上次重启时还有 N 条
-通知没投递"。R136 落地「inflight 持久化」：
-- 入队时把事件 id + 序列化 dump 写到 config dir 的
-  ``notification_inflight.json``；
-- 事件最终化（成功或失败）时从持久化集合摘除并刷盘；
-- 启动时一次性 load 文件，TTL 过滤后暴露给 ``get_status()``——不自动
-  重发，避免「重启后用户被旧通知刷屏」尴尬。
-
-设计契约（6 个 invariant class，共 23 cases）：
-
-1. **常量与文件路径** — ``_INFLIGHT_FILE_NAME`` /
-   ``_INFLIGHT_SCHEMA_VERSION`` / ``_INFLIGHT_TTL_SECONDS`` 锁定；
-   ``_get_inflight_file_dir`` 复用 config dir。
-
-2. **`_load_persisted_inflight_events` 容错** — 缺文件 / JSON 损坏 /
-   schema 不匹配 / events 不是 list / 元素不是 dict 都返回 ``[]`` 不
-   抛错。
-
-3. **TTL 过滤** — saved_at_ts 距今超 ``_INFLIGHT_TTL_SECONDS`` 的事件
-   load 时被过滤掉。
-
-4. **`_persist_inflight_unlocked` 写盘** — 空集合时删除文件；非空时
-   atomic write（``.tmp`` → ``os.replace``）。
-
-5. **`_track_event_inflight` / `_untrack_event_inflight`** — 加 id 后
-   文件含 event；删 id 后文件不再含 event；最后一个 id 删除后文件被
-   主动 unlink。
-
-6. **`get_status()` R136 字段** — ``inflight_persisted_count`` /
-   ``inflight_seen_at_startup`` 在 status 顶层暴露；后者是 list 副本
-   不直接暴露内部状态。
+入队写入 config 目录；最终化时摘除；启动 load 并经 TTL 过滤后暴露在 ``get_status()``，不自动重发。
+覆盖路径常量、load 容错、TTL、atomic 写盘、track/untrack 与 status 字段。
 """
 
 from __future__ import annotations
@@ -92,7 +59,7 @@ class TestConstants(unittest.TestCase):
         self.assertEqual(_INFLIGHT_SCHEMA_VERSION, 1)
 
     def test_ttl_constant(self) -> None:
-        # 5 分钟 TTL（300 秒）— 关电脑回家场景的边界
+        # 5 分钟 TTL（300 秒），关电脑回家场景的边界
         self.assertEqual(_INFLIGHT_TTL_SECONDS, 300)
 
 
@@ -277,8 +244,7 @@ class TestPersistWritePath(_ManagerWithTmpInflight):
         self.assertFalse(self._file_path.exists())
 
     def test_existing_empty_set_does_not_allocate_getattr_fallback(self) -> None:
-        # R465: initialized managers already have ``_inflight_persisted_ids``.
-        # Do not pay for an unused ``set()`` default on every persist call.
+        # 已初始化的 manager 已有 ``_inflight_persisted_ids``，persist 勿分配多余默认 set。
         with self._manager._queue_lock:
             self._manager._inflight_persisted_ids = set()
             with patch(
@@ -377,9 +343,7 @@ class TestTrackUntrackBehavior(_ManagerWithTmpInflight):
         self.assertEqual(self._manager._inflight_persisted_ids, set())
 
 
-# ----------------------------------------------------------------------------
-# 6. get_status() R136 字段
-# ----------------------------------------------------------------------------
+# 6. get_status() inflight 字段
 
 
 class TestGetStatusFields(_ManagerWithTmpInflight):
@@ -397,8 +361,7 @@ class TestGetStatusFields(_ManagerWithTmpInflight):
         self.assertEqual(status["inflight_persisted_count"], 1)
 
     def test_status_existing_ids_does_not_allocate_getattr_fallback(self) -> None:
-        # R465: status is a polled endpoint; avoid creating a throwaway empty
-        # set when the initialized attr is present.
+        # get_status 为轮询路径：已有属性时勿分配空 set 默认值。
         self._manager._inflight_persisted_ids = set()
         with patch(
             "ai_intervention_agent.notification_manager.set",
@@ -421,10 +384,7 @@ class TestGetStatusFields(_ManagerWithTmpInflight):
     def test_status_seen_at_startup_does_not_use_eager_getattr_list_fallback(
         self,
     ) -> None:
-        # R469: get_status() is a polled endpoint. Avoid the old pattern
-        # ``list(getattr(self, "_inflight_seen_at_startup", []))`` because the
-        # empty list fallback is allocated before getattr() is called, even when
-        # the initialized attr exists.
+        # 轮询路径：勿在 getattr 前 eager 分配 ``[]`` 默认值。
         src = inspect.getsource(NotificationManager.get_status)
         self.assertNotIn(
             'getattr(self, "_inflight_seen_at_startup", [])',
@@ -450,9 +410,7 @@ class TestGetStatusFields(_ManagerWithTmpInflight):
         self.assertEqual(len(self._manager._inflight_seen_at_startup), 1)
 
     def test_status_provider_stats_does_not_use_eager_dict_fallback(self) -> None:
-        # R480: get_status() is polled by health / metrics. Avoid
-        # ``self._stats.get("providers", {})`` because the empty dict default is
-        # allocated before dict.get() is called, even when providers exists.
+        # health/metrics 轮询：勿在 dict.get 前 eager 分配空 dict 默认值。
         src = inspect.getsource(NotificationManager.get_status)
         self.assertNotIn('self._stats.get("providers", {})', src)
         self.assertIn("stats_snapshot = self._stats.copy()", src)

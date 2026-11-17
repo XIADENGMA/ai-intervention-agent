@@ -1,4 +1,4 @@
-"""R551 regression coverage for allocation-light new-task notifications."""
+"""New-task notifications avoid extra allocations in ``notification-manager.js``."""
 
 from __future__ import annotations
 

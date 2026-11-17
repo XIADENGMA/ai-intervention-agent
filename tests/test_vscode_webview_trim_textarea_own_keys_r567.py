@@ -1,4 +1,4 @@
-"""R567 regression coverage for VS Code webview textarea state trimming."""
+"""VS Code webview trims textarea state without breaking own-key handling."""
 
 from __future__ import annotations
 

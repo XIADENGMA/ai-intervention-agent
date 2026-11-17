@@ -1,17 +1,7 @@
-"""R1002 回归护栏：VS Code 面板里的代码在浅色和深色主题下都看得清（WCAG AA）。
+"""VS Code 面板代码块在浅/深主题下须满足 WCAG AA 对比度。
 
-背景：面板的代码块用 VS Code 编辑器的背景（``.markdown-content pre { background:
-var(--vscode-editor-background) }``，``webview.css`` 在 ``prism.min.css`` 之后加载），但 ``prism.min.css``
-是深色的 okaidia 主题，面板没有给浅色主题配任何 token 颜色。在浏览器里按 Light+ 的变量渲染出来：
-标点和运算符 ``#f8f8f2`` 1.07:1（白底上几乎看不见），函数 ``#e6db74`` 1.42:1，字符串 ``#a6e22e`` 1.55:1，
-关键字 ``#66d9ef`` 1.65:1，数字 2.84:1，注释 3.19:1，属性 3.79:1，每个字下面还有一层深色 ``text-shadow``；
-深色主题里属性 ``#f92672`` 在 Dark+ 上是 4.4:1。网页那边 R992 已经修过同一件事（25A）。
-
-修正：``body.vscode-light`` 和 ``body.vscode-high-contrast-light`` 下 token 用与网页浅色主题相同的颜色、
-去掉 ``text-shadow``；属性一组在深色主题里换成 ``#ff6188``。
-
-测试用 R992 的层叠解析，读面板自己的 ``prism.min.css`` + ``webview.css``，把几种常见主题的编辑器背景
-当作 ``--vscode-editor-background``，检查每一种有颜色的 token。
+``webview.css`` 覆盖 ``prism.min.css`` 的 okaidia 默认色；浅色主题须有独立 token 色并去掉
+``text-shadow``。测试叠放面板 CSS，用常见编辑器背景检查各 token 对比度。
 """
 
 from __future__ import annotations
@@ -64,7 +54,7 @@ def _tokens() -> set[str]:
         if "color" in decls:
             for selector in selectors:
                 names.update(re.findall(r"\.token\.([\w-]+)$", selector))
-    # Only the tokens the panel's Prism can produce (R743's test of a class being produced).
+    # Panel Prism grammars only emit these token classes.
     return {name for name in names if is_produced(name, vscode_haystack())}
 
 

@@ -74,7 +74,7 @@
       "actionCopy": "複製內容",
       "urlTemplate": "點擊跳轉 URL 模板",
       "urlTemplatePlaceholder": "http://ai.local:8080/?task_id={task_id}",
-      "urlTemplateHint": "“點擊行為”為“打開連結”且事件未提供具體 URL 時生效。支援 {task_id}、{event_id}、{base_url}。",
+      "urlTemplateHint": "「點擊行為」為「打開連結」且事件未提供具體 URL 時生效。支援 {task_id}、{event_id}、{base_url}。",
       "baseUrlStatusTitle": "對外可達基地址",
       "baseUrlStatusOk": "目前 base_url：{url}（手機端 Bark 點擊通知可正常跳轉）",
       "baseUrlStatusLoopback": "目前 base_url 是回送地址（{url}），手機端點擊 Bark 通知會指向手機自身、無法打開 Web UI。",
@@ -151,7 +151,7 @@
       "testFailedHttp": "測試失敗（HTTP {{status}}）",
       "testing": "測試中…",
       "timeout": "要求逾時",
-      "barkTestSent": "測試通知已傳送，請檢查裝置",
+      "barkTestSent": "測試通知已傳送，請在裝置上查看",
       "barkSoundInvalid": "鈴聲名稱必須以字母或數字開頭，之後可包含字母、數字、點、連字號與底線，最長 64 個字元。已保留原本的值。",
       "barkImageInvalid": "圖片網址必須以 http:// 或 https:// 開頭，不含空白，最長 2048 個字元。已保留原本的值。"
     },
@@ -218,9 +218,9 @@
       "dismiss": "忽略"
     },
     "task": {
-      "switchedTo": "切換到任務: {{id}}",
+      "switchedTo": "切換到任務：{{id}}",
       "switchFailed": "切換任務失敗：{{reason}}",
-      "activateTimeoutCheckServer": "激活任務逾時：請檢查伺服器端是否可用"
+      "activateTimeoutCheckServer": "啟用任務逾時：請檢查伺服器端是否可用"
     },
     "clipboard": {
       "empty": "剪貼簿為空，請先複製一段程式碼。",
@@ -241,7 +241,7 @@
     "submit": {
       "label": "提交回饋",
       "submitting": "正在提交…",
-      "empty": "請輸入回饋內容、選擇預定義選項或上傳圖片",
+      "empty": "請輸入回饋內容、選擇選項或上傳圖片",
       "rateLimited": "提交過於頻繁，請等待 {seconds, plural, other {# 秒}}",
       "rateLimited429": "提交過於頻繁（HTTP 429）{{hint}}",
       "rateLimitHint": "，建議等待 {seconds, plural, other {# 秒}}後再試",
@@ -269,7 +269,7 @@
     },
     "notification": {
       "title": "AI 交互回饋",
-      "newTask": "新任務已新增: {{id}}",
+      "newTask": "新任務已新增：{{id}}",
       "newTasks": "收到 {count, plural, other {# 個新任務}}",
       "taskCountSuffix": "（共 {count, plural, other {# 個任務}}）"
     }

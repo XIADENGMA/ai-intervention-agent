@@ -2,20 +2,23 @@
 
 > 英文 signature-only 版本（仅函数 / 类签名速查）：[`docs/api/task_queue.md`](../api/task_queue.md)
 
-任务队列管理 - 线程安全、状态管理、自动清理、延迟删除、持久化。
+线程安全的任务队列：状态、持久化、延迟删除与后台清理。
 
-清理契约：后台守护线程每 5秒 检查一次，完成任务延迟 10秒 后删除
-（避免前端轮询遇到 404）。
+后台线程每 5秒 扫描一次；已完成任务保留 10秒 后删除，避免 MCP 取结果时 404。
 
 ## 函数
 
 ### `_prompt_utf8_size_for_guard(prompt: str) -> int`
 
-Return a prompt byte size suitable for the R53-A threshold guard.
+Return the UTF-8 byte length of ``prompt`` for the size gate.
+
+A prompt of at most ``_PROMPT_WARN_BYTES / 4`` characters cannot go over either limit
+(a character takes at most 4 bytes), so the function skips the encoding and returns
+the character count.
 
 ### `_normalize_optional_text(value: Any, max_length: int) -> str | None`
 
-Loop engineering P1 — 可选自由文本字段的统一 normalize。
+Strip 可选自由文本字段；空串返回 ``None``，超长截断到 ``max_length``。
 
 ### `_as_utc(moment: datetime) -> datetime`
 
@@ -71,38 +74,39 @@ daemon 后台线程主循环：用 Event 而非裸 ``time.sleep``，方便测试
 
 ##### `extend_deadline(self, seconds: int) -> tuple[bool, str | None]`
 
-feat-countdown-extend (§3.2): 用户主动延长 task 的 auto-resubmit
-倒计时。
+延长任务的 auto-resubmit 倒计时。
 
-``typing_max_extends``（R883）把这次延长标成"输入即延长"：用户还在输入时
+``typing_max_extends`` 非 ``None`` 表示输入期延长：用户还在输入时
 页面每次给倒计时 +60 s，次数记在 ``typing_extends_used``、上限是这个参数，
 不占 ``max_extends`` 的手动配额、也不计入 ``extends_used``。``None``（默认）
 就是手动延长，行为和以前完全一样。
 
 以前两种延长共用 3 次手动配额：配额用完后页面仍按"输入中不提交"一直等，
-而 backend 在最终截止后 ``BACKEND_BUFFER`` 秒就关掉任务（ghost-close）——
+而 backend 在最终截止后 ``BACKEND_BUFFER`` 秒就关掉任务（ghost-close）；
 用户还在打字，任务却没了，随后提交得到 404。输入延长必须保留一个上限
 （配额原本的作用就是不让任务被无限挂住），只是上限要大到正常输入碰不到。
 其余校验（已完成 / 已冻结 / 秒数范围）一视同仁。
 
 ##### `freeze_deadline(self) -> tuple[bool, str | None]`
 
-mining-6 Track A (cycle-5 §3.6 derivative): 把 task 的 auto-resubmit
-倒计时永久禁用（``auto_resubmit_timeout`` 置 0），页面不再自动提交。
+把 auto-resubmit 倒计时关死（``auto_resubmit_timeout`` 置 0），页面不再自动提交。
 
-只影响页面上的倒计时：MCP 服务端的等待上限（``backend_wait``，见
-``docs/configuration.zh-CN.md``）不变。冻结后 ``remaining_time`` 为 0，
-``_probe_deadline_extension`` 不会再延期，所以 task 到点仍会被服务端结束并
-返回重新调用提示。两个前端都不显示冻结按钮（R699 / R700），
-``POST /api/tasks/<id>/freeze`` 只有脚本和 API 调用方会用到。
+只影响前端倒计时；MCP 端 ``backend_wait``（见 ``docs/configuration.zh-CN.md``）
+不变。冻结后 ``remaining_time`` 为 0，服务端仍会在 backend 时限到点时结束任务。
+Web UI 与 VS Code 面板不暴露冻结按钮；``POST /api/tasks/<id>/freeze`` 供脚本与 API 调用。
+
+冻结只是这一个任务的设置，和创建时显式传 timeout 一样，所以同时把
+``auto_resubmit_timeout_explicit`` 置 True。否则配置热更新
+（``update_auto_resubmit_timeout_for_all``）会把新的默认倒计时写回已冻结的任务。
+被拒绝的冻结（已冻结、已完成）什么也不改。
 
 ### `class TaskQueue`
 
 任务队列管理器（线程安全）。
 
-并发契约（R22.2）：`_lock` 为 ReadWriteLock——读读并发、读写互斥、
-写写互斥。禁止已持锁线程再次获取本锁（不支持递归/升级/降级）；
-写后副作用（_persist / _trigger_status_change）必须在锁外触发。
+``_lock`` 为 ReadWriteLock：多读并发，读写、写写互斥。不要嵌套获取：
+持着读锁再取写锁会死锁。
+``_persist`` 与 ``_trigger_status_change`` 在写锁外调用。
 
 #### 方法
 
@@ -119,7 +123,7 @@ mining-6 Track A (cycle-5 §3.6 derivative): 把 task 的 auto-resubmit
 添加任务，无活动任务时自动激活。
 
 未回答的任务已有 ``max_tasks`` 个，或者这个 ID 已在队列里（包括回答过、还没被清理的），
-就拒绝并答 ``False``。回答过的任务不占名额（R1009）。
+就拒绝并返回 ``False``。已完成的任务不占 ``max_tasks`` 名额。
 
 ##### `get_task(self, task_id: str) -> Task | None`
 
@@ -141,17 +145,16 @@ Return whether the queue currently contains any task.
 
 单次 read_lock 内同时拿 task list + stats，专门给 ``/api/tasks`` 用。
 
-R23.4：合并旧的 get_all_tasks() + get_task_count() 两次 read_lock，
-原子语义升级（list 与 stats 同一快照）。R521：list 与 counts 在同
-一次 values 循环内一趟构建。R522：状态计数直接分桶，不再二次遍历。
+单次 ``read_lock`` 内同时返回任务列表与各状态计数，保证列表与 stats 同一快照；
+一趟 ``values`` 循环完成，避免二次遍历。
 
 ##### `update_auto_resubmit_timeout_for_all(self, auto_resubmit_timeout: int) -> int`
 
 更新所有未完成任务的 auto_resubmit_timeout
 
-R890：倒计时真的变了的任务各通知一次（锁外，``old_status`` 与 ``new_status`` 都是
-任务当前状态，见 ``extend_task_deadline``）。这是配置热更新走的路径：别的窗口里
-同一个任务的倒计时不通知就要等下一次 30 s 兜底轮询，期间按旧倒计时自动提交。
+倒计时有变的任务各触发一次状态回调（锁外，``old_status`` 与 ``new_status`` 均为
+当前状态，见 ``extend_task_deadline``）。配置热更新走此路径，否则 SSE 客户端要等
+30 s 兜底轮询才会看到新倒计时。
 
 ##### `get_active_task(self) -> Task | None`
 
@@ -159,28 +162,17 @@ R890：倒计时真的变了的任务各通知一次（锁外，``old_status`` �
 
 ##### `extend_task_deadline(self, task_id: str, seconds: int) -> tuple[bool, str | None, int, int]`
 
-cr32 §3.1 fix：在写锁内执行 ``Task.extend_deadline`` 的读改写原语。
+在写锁内调用 ``Task.extend_deadline``。
 
-R835：延长成功后要落盘（锁外）。``auto_resubmit_timeout`` 在快照里；以前这里改了
-内存却不写文件，Web UI 在下一次写盘前重启，延长就丢了。
-
-R883：``typing_max_extends`` 原样传给 ``Task.extend_deadline``（输入即延长，
-不占手动配额）。返回的 ``extends_used`` 始终是手动延长的次数。
-
-R890：延长成功后，在锁外触发一次状态回调，``old_status`` 与 ``new_status`` 都是
-任务当前状态（SSE 上就是一条同状态的 ``task_changed``），让别的客户端立刻重读
-倒计时。
+成功后锁外 ``_persist``（``auto_resubmit_timeout`` 会写入快照）。``typing_max_extends``
+原样下传；返回的 ``extends_used`` 只计手动延长。成功后锁外触发同状态回调
+（``task_changed``，``old_status == new_status``），让 SSE 客户端立刻重读倒计时。
 
 ##### `freeze_task_deadline(self, task_id: str) -> tuple[bool, str | None, int]`
 
-mining-6 Track A: 在写锁内调用 ``Task.freeze_deadline``。
+在写锁内调用 ``Task.freeze_deadline``（见 ``Task.freeze_deadline`` 语义）。
 
-冻结只让页面不再自动提交，不取消服务端的等待上限（见 ``Task.freeze_deadline``）。
-
-R835：冻结成功后要落盘（锁外），否则重启后"不要超时"的任务带着原来的倒计时回来，
-还可能被自动重调。
-
-R890：冻结成功后同样触发一次同状态的状态回调（见 ``extend_task_deadline``）。
+成功后锁外 ``_persist`` 并触发同状态回调（见 ``extend_task_deadline``）。
 
 ##### `set_active_task(self, task_id: str) -> bool`
 
@@ -188,10 +180,10 @@ R890：冻结成功后同样触发一次同状态的状态回调（见 ``extend_
 
 ##### `complete_task(self, task_id: str, result: dict[str, Any]) -> bool`
 
-记下任务的答案并标记为延迟删除（核心方法）：第一个答案算数。
+记下任务的答案并标记为延迟删除：第一个答案算数。
 
 返回 ``True`` 表示这次调用收下了答案；``False`` 表示没收下：任务不存在，或者已经
-有人回答过（R851）。已完成的任务是终态（``set_active_task`` 同样不再激活它）：
+已有答案（忽略重复提交）。已完成是终态（``set_active_task`` 也不会再激活）：
 答案和 ``completed_at``（保留计时从它算起）都不再改动，也不再发状态事件。原来
 再来一个答案会覆盖第一个、让保留计时重新开始，可智能体通常早已按状态事件取走
 第一个，后来的那个只留在 Web UI 里，提交它的页面还报“已提交”。判断在写锁里做，
@@ -211,11 +203,11 @@ R890：冻结成功后同样触发一次同状态的状态回调（见 ``extend_
 
 ##### `cleanup_completed_tasks(self, age_seconds: int = 10) -> int`
 
-清理超过指定时间的已完成任务（后台清理核心方法）
+清理超过指定时间的已完成任务（后台清理）
 
 ##### `cleanup_completed_tasks_throttled(self, age_seconds: int = 10, throttle_seconds: float = 30.0) -> int`
 
-节流版 cleanup —— 用于 hot path（如 GET /api/tasks）的兜底调用。
+节流版 cleanup，用于 hot path（如 GET /api/tasks）的兜底调用。
 
 ##### `stop_cleanup(self) -> None`
 
@@ -223,7 +215,7 @@ R890：冻结成功后同样触发一次同状态的状态回调（见 ``extend_
 
 ##### `get_task_count(self) -> dict[str, int]`
 
-获取任务统计信息（R522：状态计数单趟直接分桶，不二次遍历）。
+返回各状态任务计数（单趟分桶）。
 
 ##### `register_status_change_callback(self, callback: Callable[[str, str | None, str], None]) -> None`
 

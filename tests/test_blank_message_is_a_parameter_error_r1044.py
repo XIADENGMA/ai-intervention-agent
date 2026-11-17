@@ -1,22 +1,12 @@
-"""R1044: an empty or blank ``message`` is a parameter error, not a retry request.
+"""A blank ``message`` is a parameter error, not a retry request.
 
-The tool says it twice: the schema calls ``message`` "MUST be a non-empty string", and the
-``ToolError`` the tool raises for a bad argument ends "Please ensure 'message' ... is a non-empty
-string ... then retry". BM-1 made that the rule: a wrong argument is a ``ToolError`` so the model
-sees it cannot send the same call again, and only a service failure is answered with "please call
-again" (see ``tests/test_interactive_feedback_errors.py``).
+The schema and ``ToolError`` text both require a non-empty ``message``. Bad arguments raise
+``ToolError`` so the model does not repeat the same call; service failures ask for a retry (see
+``tests/test_interactive_feedback_errors.py``).
 
-But only a message that is not text at all (``None``, a number) was refused. An empty string went
-through validation (``validate_input("")`` returns ``""``), got a task id, started the Web UI if it
-was down, and was then turned away by ``POST /api/tasks`` ("缺少必要参数：prompt（或 message）",
-HTTP 400). The model was told "call interactive_feedback again immediately" - with the same empty
-message - twice, and only the third failure in a row told it why (R857). The attempt also counted
-as a created and a failed task in ``aiia://server/info``.
-
-Now the tool refuses a blank message up front with the ordinary argument error, before a task is
-made, the Web UI is contacted, or any counter moves. ``summary`` and ``prompt`` still stand in for
-a blank ``message`` (they are checked first), and the validator itself keeps returning ``""`` for
-other callers.
+Whitespace-only input is refused before a task is created, the Web UI is contacted, or counters
+move. ``summary`` and ``prompt`` may still supply text when ``message`` is blank. ``validate_input``
+keeps returning ``""`` for other callers.
 """
 
 from __future__ import annotations
@@ -104,9 +94,7 @@ class _Rig:
         ]
 
 
-# --------------------------------------------------------------------------------------
-# a blank message is refused as an argument error
-# --------------------------------------------------------------------------------------
+# blank message refused as an argument error
 
 
 def test_every_blank_message_is_an_argument_error() -> None:
@@ -149,13 +137,11 @@ def test_a_blank_message_does_not_reach_the_web_ui_or_the_counters() -> None:
     assert rig.client.post.await_count == 0
     assert rig.wait.await_count == 0
     assert dict(server_feedback.get_feedback_counters()) == before
-    # nor does it count towards "the Web UI keeps failing" (R857): it never asked the Web UI
+    # it never asked the Web UI, so consecutive Web UI failure streak is unchanged
     assert server_feedback._FAILURE_STREAK.count == 0
 
 
-# --------------------------------------------------------------------------------------
 # what still goes through
-# --------------------------------------------------------------------------------------
 
 
 def test_summary_or_prompt_stand_in_for_a_blank_message() -> None:

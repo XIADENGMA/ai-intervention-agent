@@ -1,13 +1,10 @@
-"""防回归：pyproject.toml 的 sdist include 列表应覆盖所有运行时 Python 模块。
+"""``pyproject.toml`` sdist ``include`` 应覆盖所有运行时 Python 模块。
 
-背景：
-- `[tool.hatch.build.targets.sdist].include` 控制 `pip install` 源码包的文件集合
-- 若新增 .py 模块但忘记加入 include，用户 `pip install` 后会缺少文件导致 ImportError
+``[tool.hatch.build.targets.sdist].include`` 决定 ``pip install`` 源码包里的文件。漏加模块会导致
+``ImportError``。
 
-检查逻辑：
-- 扫描项目根目录的所有 .py 文件（排除 scripts/ 和 tests/）
-- 扫描包含 __init__.py 的子目录（排除 tests/、scripts/、packages/）
-- 与 sdist include 列表对比，报告遗漏项
+扫描根目录 ``.py``（排除 ``scripts/``、``tests/``）和含 ``__init__.py`` 的包目录（排除
+``tests/``、``scripts/``、``packages/``），与 include 列表对比。
 """
 
 import tomllib
@@ -16,7 +13,7 @@ from pathlib import Path
 
 
 class TestSdistIncludeCompleteness(unittest.TestCase):
-    """确保 sdist include 列表覆盖所有运行时 Python 模块和包目录。"""
+    """sdist include 覆盖所有运行时模块与包目录。"""
 
     def test_all_root_py_modules_in_sdist(self):
         repo_root = Path(__file__).resolve().parents[1]

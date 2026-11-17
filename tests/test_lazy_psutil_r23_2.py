@@ -1,32 +1,8 @@
-"""R23.2 — `web_ui_mdns_utils` 的 `psutil` lazy import 契约测试。
+"""``web_ui_mdns_utils`` lazy-imports ``psutil`` inside ``_list_non_loopback_ipv4``.
 
-R23.2 把 `web_ui_mdns_utils.py` 的 `import psutil` 从模块顶层移到
-`_list_non_loopback_ipv4` 函数内部，让 `web_ui` cold-start trace 跳过 ~3-8 ms
-的 psutil 静态导入开销（pre-fix 在 `import psutil` 那行付掉一整套 psutil 子
-模块树：`psutil._psosx` ~1.5 ms + `psutil._common` ~1 ms + `psutil._psutil_osx` /
-`psutil._psposix` / `psutil._psutil_posix` ~0.5 ms 加起来；`platformdirs`
-通过它的 traversal 也被拉进来，cumulative 可观）。
-
-省下来的语义边界：
-- 只有调用 `_list_non_loopback_ipv4` 才会真正 import psutil
-- mDNS 默认仅在 `bind_interface != 127.0.0.1` 时启用（`web_ui_mdns.py::
-  _should_enable_mdns`），且注册逻辑在 daemon thread 异步执行（R20.11）
-- 本地回环开发场景（`host=127.0.0.1`）main thread 整个生命周期不需要 psutil
-
-本测试套件锁定的不变量：
-1. **Source contract**：`web_ui_mdns_utils.py` 模块顶层不能再 `import psutil`；
-   `_list_non_loopback_ipv4` 函数体内必须出现 lazy import。
-2. **Doc contract**：`web_ui_mdns_utils` 模块 docstring 必须有 `R23.2` 标记
-   + 解释为什么 lazy 化 psutil（让维护者一眼看懂）。
-3. **Runtime contract**：
-   - 在子进程隔离环境下 `import web_ui_mdns_utils` 后 `sys.modules` 不应包含
-     `psutil`（lazy 真的生效）；
-   - 调用 `_list_non_loopback_ipv4()` 后 `sys.modules` 必须包含 `psutil`
-     （lazy import 触发）；
-   - `_list_non_loopback_ipv4()` 在 psutil 不可用时（mock ImportError）
-     必须返回 `[]`，不抛异常（兼容 R23.2 的 `except Exception` 兜底）。
-4. **Behavioral regression**：`detect_best_publish_ipv4` 仍然能在 mDNS 启用
-   场景下正确探测 IPv4（不破 R20.11 的 mDNS 注册路径）。
+Loopback-only runs never need psutil on the main thread. Checks: no top-level
+import, lazy import in the function, module doc explains why, subprocess
+``sys.modules`` behavior, ``[]`` on import failure, mDNS IPv4 path still works.
 """
 
 from __future__ import annotations
@@ -45,9 +21,7 @@ import ai_intervention_agent.web_ui_mdns_utils as web_ui_mdns_utils
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
-# ============================================================================
 # Section 1：源码不变量
-# ============================================================================
 
 
 class TestSourceInvariants(unittest.TestCase):
@@ -60,11 +34,7 @@ class TestSourceInvariants(unittest.TestCase):
         )
 
     def test_module_does_not_top_level_import_psutil(self) -> None:
-        """模块顶层（``from __future__`` 之后到第一个 ``def`` 之间）不能 ``import psutil``。
-
-        排除 docstring 内提及的 ``psutil`` 字面量（R23.2 注释会写到为什么
-        lazy 这个事），只检查实际的 import 语句。
-        """
+        """模块顶层不能 ``import psutil``（docstring 里的字面量不算）。"""
         first_def_match = re.search(r"^(def |class )", self.module_src, re.MULTILINE)
         if first_def_match is None:
             self.fail("模块至少应有一个 def/class（_is_probably_virtual_interface 等）")
@@ -97,7 +67,7 @@ class TestSourceInvariants(unittest.TestCase):
         低，但还是要让 ``except Exception`` 路径接住它。否则在 psutil 损坏 /
         平台不兼容的极端环境下会让整个 mDNS 路径炸而不是降级为不发布 mDNS。
 
-        匹配的是 *语句行* 而非 docstring 内容：用行首缩进 + 关键字模式。
+        匹配语句行，不看 docstring 内容：用行首缩进加关键字模式。
         """
         # 把 docstring 切掉再做位置比较，避免误命中"except Exception"等字面提及
         body_match = re.search(r'""".*?"""', self.list_func_src, re.DOTALL)
@@ -132,23 +102,20 @@ class TestSourceInvariants(unittest.TestCase):
 
 
 class TestDocumentationContract(unittest.TestCase):
-    """`web_ui_mdns_utils` 模块 docstring 必须解释 R23.2 lazy 动机。"""
+    """模块 docstring 须说明 psutil 按需加载。"""
 
     def setUp(self) -> None:
         self.module_doc = web_ui_mdns_utils.__doc__ or ""
 
-    def test_module_docstring_mentions_r23_2_marker(self) -> None:
-        self.assertIn(
-            "R23.2",
-            self.module_doc,
-            "模块 docstring 必须有 R23.2 标记，方便日后 grep 追溯优化历史",
-        )
-
     def test_module_docstring_explains_lazy_psutil(self) -> None:
-        """必须出现"lazy"+"psutil" 或同等措辞。"""
+        """必须提到 psutil 且说明按需/延迟加载。"""
+        doc = self.module_doc
+        lazy_hint = (
+            "lazy" in doc.lower() or "按需" in doc or "延迟" in doc or "冷启动" in doc
+        )
         self.assertTrue(
-            "psutil" in self.module_doc and "lazy" in self.module_doc.lower(),
-            "模块 docstring 必须解释 psutil lazy 化的动机，避免日后被误改回顶层 import",
+            "psutil" in doc and lazy_hint,
+            "模块 docstring 必须解释 psutil 非顶层导入的动机",
         )
 
 
@@ -266,7 +233,7 @@ class TestPsutilUnavailableFallback(unittest.TestCase):
 
 
 class TestDetectBestPublishIpv4Regression(unittest.TestCase):
-    """R20.11 + R23.2 联合契约：mDNS 探测路径仍正常工作。"""
+    """mDNS IPv4 探测路径在 lazy import 下仍正常。"""
 
     def test_explicit_ipv4_bind_returns_directly_no_psutil(self) -> None:
         """显式 IPv4 绑定（非 0.0.0.0/loopback）→ 直接返回，不 import psutil。"""

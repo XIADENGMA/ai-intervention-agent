@@ -1,39 +1,6 @@
-"""R860: the OpenAPI text of an error answer says what the route really answers.
+"""OpenAPI 4xx/5xx schema 字段与路由真实 JSON 一致。
 
-The error schemas in the route docstrings were written to raise the coverage ratchets
-(R422-R446: "how many 4xx/5xx responses have a ``schema``"), and a ratchet cannot tell a schema
-that is true from one that is not.  Reading them against the code found these:
-
-* ``GET /api/tasks``, ``GET /api/loops``, ``GET /api/tasks/export``, ``GET /api/tasks/<id>`` documented
-  ``{"status": "error", "message": ...}`` for their 404 / 500 answers; the code answers
-  ``{"success": false, "error": ...}``;
-* ``POST /api/tasks`` (400 / 409 / 500), ``POST /api/system/open-config-file`` (400 / 403 / 500) and
-  ``POST /api/system/log-level`` (400 / 403) documented a ``message`` field and "classification codes"
-  (``invalid_payload``, ``duplicate_task_id``, ``queue_full``, ``path_not_found``, ``non_loopback``,
-  ``invalid_level`` ...) that exist nowhere in the code: ``error`` is the text, there is no ``message``;
-* ``POST /api/tasks/<id>/extend`` documented ``code: extends_exhausted`` for 422; the code (and the VS Code
-  panel, which tests for it) uses ``extends_limit_reached``;
-* ``POST /api/submit`` and ``POST /api/system/rotate-api-token`` documented a 429 body with ``retry_after``
-  (and ``status`` / ``message`` / ``success``); the rate limiter answers ``{"error": "rate_limit_exceeded"}``
-  and puts the wait in the ``Retry-After`` header;
-* ``GET /api/system/health`` documented ``timestamp`` in its 503 body; the field is ``ts_unix``;
-* ``rotate-api-token`` said the new token is "usually 64" characters long (``secrets.token_urlsafe(32)`` is
-  43), ``api-token-info`` said ``token_length`` is ``0`` without a token (it is ``null``), and ``log-level``
-  said only loopback may call it (a valid API token works too, like ``open-config-file``; R189 and R850
-  already pin that behaviour, so only the wording is new).
-
-A client written against those schemas would never see ``extends_limit_reached`` and would look for fields
-that are not there.  What the tests pin:
-
-* a rule over every route docstring: each property documented for a 4xx / 5xx answer can be produced by
-  the route (a dict literal in a ``return`` with that status, any return whose status the code cannot read,
-  a helper the route calls, or the answer the app gives to every route for that status);
-* a rule over the identifiers: an ``enum`` value of ``error`` / ``code`` / ``reason``, and every
-  ``snake_case`` word in their description or the response description, is a string that exists in the
-  source (this is what catches ``invalid_payload`` and ``extends_exhausted``);
-* the checkers' own cases, so they cannot go quiet;
-* the facts above, against the running routes: token length, ``token_length`` without a token, the real 429
-  body and header.
+扫描 docstring YAML：属性名、enum、描述中的标识符须能在处理器源码找到；并 pin 若干已知文档/实现偏差修复点。
 """
 
 from __future__ import annotations

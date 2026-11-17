@@ -1,4 +1,4 @@
-"""R455 · avoid duplicate version-check work in CI workflows."""
+"""CI workflows must not run duplicate version-check steps."""
 
 from __future__ import annotations
 

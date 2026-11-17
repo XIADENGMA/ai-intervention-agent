@@ -1,37 +1,8 @@
-"""R888：端口上没有 Web UI 时，``ensure_web_ui_running`` 不先在 HTTP 重试里白等 1.5 s。
+"""``ensure_web_ui_running`` 在端口关闭时跳过 HTTP 重试退避。
 
-现象（真实 stdio MCP 服务，端到端复现）
-=======================================
-
-Web UI 还没起来时的第一次 ``interactive_feedback``，任务要 2.0 s 才出现在页面上
-（发布版 1.9.0 与工作区一致；``bind_interface = 0.0.0.0``、``http_max_retries = 3`` 复现）。
-真正起 Web UI 子进程到端口能连只要约 0.23 s，多出来的约 1.5 s 全花在 ``ensure_web_ui_running``
-的第一次 ``/api/health`` 探测上：``get_async_client`` 的传输层是
-``AsyncHTTPTransport(retries=max_retries)``，对“连接被拒绝”httpcore 按固定退避
-（0 / 0.5 / 1.0 s）重试 3 次，端口上本来就没有进程，重试再多也不会成功。
-
-修复：探测前先做一次 TCP 预检（``health_check_service`` 同款）。端口上没人听就不发 HTTP 探测，
-直接去启动；端口开着的路径与之前一样走 HTTP 健康检查，并且仍要认出是不是本服务（R856）。
-
-契约
-====
-
-1. 端口上没有进程在听：不发任何 HTTP 请求，立刻走 ``start_web_service``，不付重试的退避；
-2. 端口开着且 ``/api/health`` 是本服务：不启动；
-3. 端口开着但 ``/api/health`` 不是本服务：仍然走启动流程（交给 ``start_web_service`` 判断冲突）；
-4. 预检在线程里跑，不阻塞事件循环；它探测的正是 HTTP 探测要访问的主机和端口。
-
-测试矩阵
-========
-
-A. 端口关着、探测一旦发出就失败的 client：不发请求，``start_web_service`` 恰好一次；
-B. 端口关着、真实的带 ``retries=3`` 的传输层：整体远小于 1.5 s 的退避（测试环境禁了
-   ``httpx.AsyncClient.send``，所以直接调传输层，它的重试与退避是真的）；
-C. 端口开着（真实监听）且是本服务：不启动、只问一次 ``/api/health``；
-D. 端口开着但不是本服务：照常启动；
-E. 预检不在事件循环线程里跑，并且探测 ``config.host`` / ``config.port``。
-
-A、B 在旧代码上失败（旧代码会先发 HTTP 请求并等满退避）。
+对未监听端口，``AsyncHTTPTransport`` 重试会白等约 1.5 s。先做 TCP 预检：
+无人监听则直接 ``start_web_service``；已监听再走 ``/api/health`` 并区分
+是否本服务。预检在线程池执行，目标 ``config.host`` / ``config.port``。
 """
 
 from __future__ import annotations

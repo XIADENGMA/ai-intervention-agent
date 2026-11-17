@@ -1,15 +1,7 @@
-"""R954 回归护栏：倒计时只发 resubmit prompt、而任务已在别处回答时，不报“提交失败”。
+"""倒计时只发 resubmit prompt、任务已在别处回答时，不报“提交失败”。
 
-背景（真实 Chromium，同一个页面开两个标签页、一个问题、倒计时走完、谁都没动）：两个标签页
-在同一个截止时间各自作答，先到的那个拿到 ``200``，后到的拿到 ``409 task_already_answered``，
-在它的界面上显示“提交失败：这个任务已经有答案了”并打一条 ``console.error``（三次里出现一次）。
-网页和 VS Code 面板同时开着时也一样，面板弹出红色提示。R938 之后不在屏幕上的任务也由倒计时
-回答，这个竞争对每个问题都存在。这个答案只是 resubmit prompt，用户什么都没留：答案已经从别处
-到了，没有任何东西丢失，报错只是噪音。
-
-现在倒计时发 resubmit prompt 时，这样的 ``409`` 只记一条调试日志（网页在 SSE 断开时顺便刷新
-任务列表，面板请求一次刷新）。带着用户内容（文字、改过的勾选、图片）的倒计时答案被拒仍然照常
-提示：那是用户的东西没有送到（R854）；``409`` 的别的原因、别的失败、手动提交都不变。
+两标签页同时到期作答时，后到方会拿 ``409 task_already_answered`` 并误报提交失败；纯 resubmit、无用户输入时不应如此。
+现在此类 ``409`` 只记调试日志并刷新任务列表。带用户内容的倒计时被拒仍照常提示；其它 ``409``、其它失败、手动提交不变。
 """
 
 from __future__ import annotations
@@ -158,7 +150,7 @@ function log() {}
 function stopCountdown() {}
 function requestImmediateRefresh() {}
 function getPendingImageUploadCount() { return 0; }
-// R955: the server has these tasks due.
+// the server has these tasks due.
 async function askServerWhetherDue() { return { state: 'due' }; }
 async function fetchFeedbackPrompts() { return { resubmit_prompt: 'RESUBMIT' }; }
 async function submitWithData(...args) { calls.push(args); return false; }

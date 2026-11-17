@@ -1,41 +1,8 @@
-r"""R885: after a language switch the texts that scripts built are written again.
+r"""After a language switch, script-built UI text is refreshed.
 
-Switching the language in the settings panel runs ``i18n.setLang()`` and ``i18n.translateDOM()``.
-``translateDOM()`` knows only the strings that carry a ``data-i18n*`` attribute, and it writes the
-*static* sentence of each one.  Four strings that the page builds by script were left behind (found
-by taking the same page twice in a real Chromium, once switched at run time and once loaded in the
-new language, and diffing every text node and every ``title`` / ``aria-label``):
-
-1. the tooltip of each task tab (``Double-click to copy ID ...``), built when the tab is made and
-   named by no ``data-i18n`` attribute: it stayed in the old language;
-2. ``#bark-base-url-status-message`` (and the suggestion under it), a server answer turned into
-   text when the panel is set up: it stayed in the old language, right next to the language select;
-3. ``#theme-toggle-btn``: the script writes ``Theme: Dark`` into its ``title`` and ``aria-label``,
-   the template also gives it ``data-i18n-title="page.themeToggle"``, and ``translateDOM()`` put the
-   generic ``Toggle theme`` over it: the state it reports was gone;
-4. ``#open-config-file-btn``: the same, ``Open with cursor`` replaced by ``Open config file in IDE``.
-
-A freshly loaded page had them right (the theme button in English only, see the end of this
-docstring), which is the trap: the page that has just switched language is not the page a load
-gives.  The settings panel now announces ``aiia:langchange`` once, after ``translateDOM()``
-(the one place the language is changed at run time), and each owner writes its own text again:
-
-* the tabs read the hint again;
-* ``ThemeManager`` runs ``updateToggleButton()``;
-* the settings panel asks its two server answers again through the code that painted them on page
-  load (``initOpenConfigFileButton()``, the Bark status ``renderStatus``), so that a switched page and
-  a loaded one cannot differ.
-
-The tests run the real ``i18n.js`` with the real ``en`` and ``zh-CN`` tables and the real
-``translateDOM()``, so the overwrite that caused the defect is part of the setup rather than
-assumed.  A tab is rebuilt with the real ``createTaskTab()`` after the switch, as a reload would, and
-the refreshed tab must read exactly like it.
-
-Not touched here: a fresh *load* in a language other than English still ends with the generic theme
-label.  The English fallback table arrives after ``ThemeManager.init()`` has labelled the button, and
-``translateDOM()`` runs again over it (seen in a real Chromium as three writes to the button's
-``title``: generic, state, generic).  That is the page-load path, not the switch, and it is left as
-it was; the switched page keeps the state label in every language.
+``translateDOM()`` only updates ``data-i18n*`` nodes. Tabs, Bark status, theme toggle, and
+open-config button need ``aiia:langchange`` handlers to repaint. Tests drive real ``i18n.js``
+and ``createTaskTab()`` after switch.
 """
 
 from __future__ import annotations
@@ -279,6 +246,70 @@ class TestSettingsPanel:
         assert out["before"]["openStatus"] == _text(EN, key)
         assert out["after"]["openTitle"] == _text(ZH, key)
         assert out["after"]["openStatus"] == _text(ZH, key)
+
+    def test_the_four_status_rows_are_built_again_in_the_new_language(self) -> None:
+        out = _settings_case(
+            """
+            const origin = 'http://127.0.0.1:8081';
+            // the page's global ``t()`` (app.js) reads the real tables
+            sandbox.t = (key, params) => I18N.t(key, params);
+            sandbox.notificationManager.isSupported = true;
+            sandbox.notificationManager.permission = 'granted';
+            sandbox.notificationManager.audioContext = { state: 'running' };
+            sandbox.isSecureContext = true;
+            sandbox.location = { origin };
+            // Like a real element: ``innerHTML`` and ``textContent`` are two views of one content,
+            // and the page marks each row with ``data-i18n`` for its first paint.
+            const rows = [
+              'browser-support-status',
+              'notification-secure-context-status',
+              'notification-permission-status',
+              'audio-status',
+            ].map((id) => {
+              const row = sandbox.__getElement(id);
+              let html = '';
+              Object.defineProperty(row, 'innerHTML', {
+                get: () => html,
+                set: (value) => { html = String(value); },
+                configurable: true,
+              });
+              Object.defineProperty(row, 'textContent', {
+                get: () => html.replace(/<[^>]*>/g, ''),
+                set: (value) => { html = String(value); },
+                configurable: true,
+              });
+              row.getAttribute = (name) => (name === 'data-i18n' ? 'settings.detecting' : null);
+              return row;
+            });
+            bindTranslatableDom([openBtn, ...rows]);
+            const texts = () => rows.map((row) => row.textContent);
+
+            const manager = new exported.SettingsManager();
+            await openThePanelIn(manager);
+            manager.updateStatus();
+            const before = texts();
+            await switchTo('zh-CN');
+            const after = texts();
+            await switchTo('en');
+            process.stdout.write(JSON.stringify({ before, after, last: texts() }));
+            """
+        )
+
+        def rows(table: dict[str, Any]) -> list[str]:
+            return [
+                _text(table, "env.supported"),
+                _text(table, "env.secureOrigin").replace(
+                    "{{origin}}", "http://127.0.0.1:8081"
+                ),
+                _text(table, "env.permGranted"),
+                _text(table, "env.audioRunning"),
+            ]
+
+        assert out["before"] == rows(EN)
+        # not the generic sentence that ``translateDOM()`` writes into every marked element
+        assert _text(ZH, "settings.detecting") not in out["after"]
+        assert out["after"] == rows(ZH)
+        assert out["last"] == rows(EN)
 
     def test_the_announcement_comes_after_translatedom_and_names_the_language(
         self,

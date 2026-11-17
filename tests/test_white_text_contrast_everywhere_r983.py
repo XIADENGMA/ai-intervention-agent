@@ -1,12 +1,11 @@
-"""R983 回归护栏：页面上任何白字放在不透明背景上，都达到 WCAG AA（4.5:1），两种主题都是。
+"""White text on opaque backgrounds must meet WCAG AA (4.5:1) in both themes.
 
-背景：R979 处理了品牌橙上的白字。用同样的办法扫整张样式表，还剩复制任务 ID 失败时的闪烁提示：
-深色主题的 ``--error-500`` 是给深色背景上的文字用的浅红 #f87171，白字放在上面只有 2.77:1；浅色主题的
-``--error-500`` 是 #b03d38（5.88:1）。用户选定（15A）：两种主题都用 #b03d38 配白字，记作
-``--error-700``。
+A stylesheet scan found copy-task-ID failure flashes: dark-theme ``--error-500``
+(#f87171) with white text was 2.77:1. Both themes now use #b03d38 on white
+(``--error-700``).
 
-这条测试把 R979 的单项检查推广到所有规则：按主题解析 CSS 变量，凡是前景是白色、背景是不透明颜色的规则，
-都要达到 4.5:1（沿用 R979 的解析与 WCAG 计算）。
+Resolves CSS variables per theme; any rule with white foreground and opaque
+background must pass 4.5:1.
 """
 
 from __future__ import annotations

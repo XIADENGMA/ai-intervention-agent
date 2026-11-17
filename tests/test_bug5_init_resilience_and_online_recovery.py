@@ -1,25 +1,8 @@
-"""BUG5 回归契约：后台仍运行但 web 页面无法显示的鲁棒性修复。
+"""``multi_task.js`` init must survive failed fetches and reconnect when the browser goes online.
 
-背景：用户报告"有时候会后台还在运行，但是 web 页面已经无法显示了"。
-深入分析 ``static/js/multi_task.js`` 后定位到两个相邻 root cause：
-
-1. **init 链路脆弱**：``initMultiTaskSupport`` 中 ``await Promise.all([
-   fetchFeedbackPromptsFresh(), refreshTasksList()])`` 任一 reject 会让
-   整个 init 函数抛出 → **后续 ``startTasksPolling`` + ``startTasksHealthCheck``
-   永远不会被调用** → 页面卡在初始 loading 状态，即便后端恢复也不会
-   自动重连（无 polling / 无健康检查 / 无 SSE）。
-2. **缺少 ``online`` 事件监听**：浏览器从离线变在线（笔记本休眠唤醒、
-   WiFi 切换、后端外部断电恢复）时，web UI 必须等下一个 30s 健康检查
-   tick 才能重连，体验差。VSCode webview-ui.js 已有此监听，web 端
-   长期缺失，双端 UX 不一致。
-
-修复策略：
-1. 把 ``Promise.all`` 改成 ``Promise.allSettled`` + try/catch 双层兜底，
-   确保 init 主流程始终能跑到 ``startTasksPolling`` + ``startTasksHealthCheck``。
-2. 在 visibilitychange handler 安装路径同时注册 ``window.addEventListener
-   ('online', ...)``，网络恢复时立即触发 startTasksPolling + startTasksHealthCheck。
-
-本测试通过静态扫描锁住上述契约。
+``initMultiTaskSupport`` must use ``Promise.allSettled`` (not ``Promise.all``) so
+``startTasksPolling`` and ``startTasksHealthCheck`` still run. It must register an
+``online`` listener that restarts polling and health checks without waiting for the next tick.
 """
 
 from __future__ import annotations
@@ -39,11 +22,7 @@ def _read(p: Path) -> str:
 
 
 def _strip_js_comments(source: str) -> str:
-    """剥除 JS 单行 ``// ...`` 与块 ``/* ... */`` 注释，保留代码主体。
-
-    复用自 ``test_bug4_icon_cache_and_badge.py`` 的同名 helper（避免跨测试
-    文件引入，本测试也用得到）。状态机字符级处理，足够本场景使用。
-    """
+    """Strip ``//`` and ``/* */`` comments from JS source; keep code."""
     out: list[str] = []
     i = 0
     n = len(source)
@@ -235,9 +214,7 @@ class TestOnlineEventRecovery(unittest.TestCase):
         )
 
     def test_online_handler_wakes_no_polling_in_a_hidden_tab(self) -> None:
-        """``online`` 交给 ``startTasksPolling``，后台标签页只会重新打开 SSE（R926：后台也要
-        收得到新任务），不会被唤醒成 active polling；真正的轮询仍由回到前台时的
-        visibilitychange handler 开始。"""
+        """``online`` calls ``startTasksPolling``; a hidden tab reconnects SSE only, not active polling."""
         match = re.search(
             r"function startTasksPolling\(\) \{\n  const hidden = [^\n]*document\.hidden;\n"
             r"  if \(hidden\) \{(?P<branch>.*?)\n  \} else \{",
@@ -271,8 +248,7 @@ class TestOnlineEventRecovery(unittest.TestCase):
 
 
 class TestBug5DocumentationAnchor(unittest.TestCase):
-    """BUG5 溯源改由本测试文件承载（源码注释已按维护者决策清理）；
-    容错并行化契约由同文件的 Promise.allSettled 代码断言锁定。"""
+    """``Promise.allSettled`` in init remains present."""
 
     def test_bug5_resilient_parallel_init_present(self) -> None:
         source = _read(MULTI_TASK_JS)

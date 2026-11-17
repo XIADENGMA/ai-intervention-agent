@@ -1,28 +1,12 @@
-"""R1091: every environment variable the package reads is named on the configuration pages, and only those.
+"""Every env var the package reads appears on both configuration pages, and only those.
 
-``docs/configuration.md`` and ``docs/configuration.zh-CN.md`` are where a user looks up "which variable
-do I set". Until R1091 two of the variables the package reads were on neither page:
+For ``AI_INTERVENTION_AGENT_``, ``AIIA_``, and ``AI_AGENT_`` prefixes:
 
-* ``AI_AGENT_ENABLE_SWAGGER`` turns on the Swagger UI at ``/apidocs/``. The only place that said so was the
-  page the Web UI serves at ``/apidocs/`` while the switch is off, which a user reaches by trying the
-  address, and the generated API page of the Chinese docs;
-* ``AIIA_BUILD_ID`` is echoed as ``build_id`` by ``GET /api/capabilities``. Its description claimed the value
-  was "the git short SHA", which nothing in the code computes; it is whatever the variable holds.
+* each literal name in code appears on ``docs/configuration.md`` and``.zh-CN``;
+* each name on either page is read by the package;
+* both pages list the same names.
 
-Nothing noticed, because no test asks the question "is this variable written down?" in that direction.
-The pages are checked one way by other guards (a documented name must exist, a documented key must be in
-the template); this file closes the other way and keeps both ways in one place.
-
-The rule, for the three prefixes the project owns (``AI_INTERVENTION_AGENT_``, ``AIIA_``, ``AI_AGENT_``):
-
-* a name the package spells out as a whole string literal (every ``os.environ.get("NAME")``, every module
-  constant holding a name, ...) appears on both pages;
-* a name either page spells out is a name the package knows (a renamed or dropped variable cannot stay
-  in the docs);
-* the two pages name the same variables.
-
-Names the platform owns (``XDG_CONFIG_HOME``, ``APPDATA``, ``COMSPEC``, ``UVX_PROJECT``) and the WSGI
-environ keys of a request are out of scope: they are not the project's to define.
+Platform vars and WSGI request keys are out of scope.
 """
 
 from __future__ import annotations

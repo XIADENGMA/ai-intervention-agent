@@ -1,28 +1,8 @@
-r"""R1059: the ``marked`` the VS Code panel bundles is the release the lockfile pins.
+r"""VS Code panel ``marked`` matches the lockfile and the Web UI bundle.
 
-``packages/vscode/marked.min.js`` was marked 15.0.12 while ``package-lock.json`` resolved
-18.1.1 and the page's copy (``static/js/marked.js``) was 18.1.1 since R768.  R768 keeps
-the page's copy on the lockfile; nothing looked at the panel's, so Dependabot's bumps
-reached the page and stopped at the panel.  The panel renders the agent's message itself
-whenever the server sent no HTML (the server answered late or without ``prompt_html``)
-and for every text that reaches it as plain Markdown, and the three majors in between fix
-things that matter there:
-
-1. an image's alt text could end the attribute and add attributes of the sender's choosing
-   (``![a" onerror=x y="](p.png)`` came out as ``<img src="p.png" alt="a" onerror=x y="">``;
-   the panel's sanitiser removes them, but it was the only defence);
-2. ``a[b](c`` repeated 1,000 times (6 kB) took 2.2 s, and ``[a](`` followed by 4,000 em
-   spaces took 21 s, on the thread the user needs to answer the question (5 ms or less on 18).
-
-It checks:
-
-* the bundle's version is the lockfile's (the failure says what to copy over what);
-* the bundle is, byte for byte, the copy the page loads, so R768's checks of the page's copy
-  speak for the panel's as well and one release cannot be bumped without the other;
-* the bundle loaded the way the webview loads it (a plain script, no ``module``/``exports``)
-  gives a ``marked`` that escapes alt text and does not freeze on the two inputs above.
-
-Pattern: C + Node runtime.
+The panel renders Markdown when the server sends none. Older ``marked`` had XSS-prone
+alt handling and multi-second parse stalls. Checks: version matches lockfile, bytes
+match ``static/js/marked.js``, runtime parse behavior via Node.
 """
 
 from __future__ import annotations

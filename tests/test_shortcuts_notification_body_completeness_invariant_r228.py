@@ -1,44 +1,9 @@
-"""R228 / Cycle 13: Ctrl+/ shortcut notification body lists every
-registered shortcut.
+"""``shortcuts.notifyBody`` must list every binding shown in ``keyboard-shortcuts.js``.
 
-Background
-----------
-`src/ai_intervention_agent/static/js/keyboard-shortcuts.js`
-`showHelp()` is invoked when the user presses `Ctrl+/` (or `Cmd+/`
-on macOS). It writes a full 8-line table to the browser console AND
-sends a web notification with body text `shortcuts.notifyBody`. The
-notification body is the **only** visible cue for users who have
-notifications enabled but DevTools closed.
-
-Before R228, the body covered only 3 of the 7 registered shortcuts
-(`Enter`, `T`, `Esc`) and gave the misleading impression those were
-the only shortcuts available. R223 partially mitigated this with a
-settings-panel hint pointing users at the console for the full
-reference, but the notification itself still lied by omission.
-
-R228 expands the body to cover every shortcut in compact form and
-appends an explicit pointer at the DevTools console for the full
-table. This invariant locks both improvements so a future
-"shortening" of the body cannot silently regress the discoverability.
-
-Cases (8 total):
-
-1. Both locales declare a non-empty `shortcuts.notifyBody`.
-2. EN body mentions every shortcut binding registered in
-   `keyboard-shortcuts.js` (`Enter`, `,`, `/`, `T`, `[`, `]`, `Esc`;
-   the task keys were `Tab` / `Shift+Tab` before R977).
-3. zh-CN body mentions every shortcut binding (same set).
-4. EN body mentions "console" (sets expectation about where the
-   full reference lives).
-5. zh-CN body mentions "控制台" or "console" equivalent.
-6. Bodies stay under a reasonable upper bound (~250 chars) so they
-   render in OS notification widgets without truncation.
-7. Both bodies still reference the `{{mod}}` ICU placeholder
-   (otherwise the `mod` parameter passed by `showHelp()` is wasted
-   and the message reads weirdly on macOS / Windows).
-8. The `showHelp()` source still calls `sendNotification` with
-   `t('shortcuts.notifyBody', { mod })` — otherwise the body
-   changes here aren't actually rendered.
+``showHelp()`` (Ctrl+/ / Cmd+/) logs a full table and sends a notification; the body is
+often the only visible hint. Locales must mention each binding, point at the console for
+the full table, keep ``{{mod}}``, stay under ~250 chars, and ``showHelp`` must still call
+``sendNotification`` with ``t('shortcuts.notifyBody', { mod })``.
 """
 
 from __future__ import annotations
@@ -71,8 +36,8 @@ def _get_notify_body(locale: dict) -> str:
 
 # All seven shortcut bindings registered in keyboard-shortcuts.js.
 # Each tuple is (substring_to_check, friendly_name_for_error_message).
-# The substring is a fragment the body MUST contain in order to be
-# considered "this binding is mentioned" — chosen to match both EN
+# The substring is a fragment the body MUST contain to count as
+# "this binding is mentioned". Chosen to match both EN
 # and zh-CN bodies (the bindings themselves are language-neutral).
 _REQUIRED_BINDINGS = (
     ("Enter", "submit / Ctrl+Enter"),
@@ -96,7 +61,7 @@ class TestBodyExists(unittest.TestCase):
         body = _get_notify_body(_load_locale("en.json"))
         self.assertTrue(
             body.strip(),
-            "en.json shortcuts.notifyBody is empty — R228 expects the body to be the only visible cue for users with notifications on but DevTools closed.",
+            "en.json shortcuts.notifyBody is empty; with notifications on and DevTools closed the body is the only visible cue.",
         )
 
     def test_zh_body_non_empty(self) -> None:
@@ -113,9 +78,9 @@ class TestBodyMentionsEveryBinding(unittest.TestCase):
             [],
             (
                 "en.json shortcuts.notifyBody does not mention "
-                f"these registered bindings: {missing}. The "
-                "previous 3-shortcut body was the documented R228 "
-                "regression we are guarding against."
+                f"these registered bindings: {missing}. A shorter body "
+                f"that omits bindings was the regression this test "
+                f"guards against."
             ),
         )
 

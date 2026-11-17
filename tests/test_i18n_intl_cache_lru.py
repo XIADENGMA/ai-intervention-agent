@@ -1,21 +1,7 @@
-"""L3·G2 后续：给 Intl 实例缓存加 LRU 上限。
+"""两份 ``i18n.js`` 的 ``Intl`` 实例 LRU 上限与淘汰顺序。
 
-``_getIntl`` 按 ``(ctor, locale, JSON(options))`` 复用 ``Intl.*`` 实例（在
-低端移动设备上构造成本达毫秒级，缓存必要），但原实现无上限；长会话里
-多变的 ``formatNumber`` options 会持续膨胀 Web 与 VSCode host。
-
-合约：两份 i18n.js 各自给 ``_intlCache`` / ``_pluralRulesCache`` 套 LRU：
-
-    AIIA_I18N__intl_lru_max         = 50   # per-ctor
-    AIIA_I18N__plural_rules_lru_max = 16   # per-module
-
-命中 delete→set 挪到 tail，超出 max 删 head。
-
-为避免把内部 state 暴给公共 API，测试用 ``AIIA_I18N__test`` 名字空间读写；
-双下划线前缀方便源码审查一眼排除。
-
-本文件锁定常量与淘汰顺序，``test_byte_parity`` 进一步保证两份决策一致，
-漂移会直接挂测试而不是晚几周在内存 profile 里才现形。
+常量 ``AIIA_I18N__intl_lru_max``（50）与 ``AIIA_I18N__plural_rules_lru_max``（16）；
+通过 ``AIIA_I18N__test`` 探针验证 MRU 与分桶。
 """
 
 from __future__ import annotations
@@ -205,7 +191,7 @@ class _IntlLruMixin(unittest.TestCase):
         self.assertLessEqual(
             size,
             PLURAL_RULES_LRU_MAX,
-            f"PluralRules 桶失去上限: size={size} > {PLURAL_RULES_LRU_MAX}",
+            f"PluralRules 桶失去上限：size={size} > {PLURAL_RULES_LRU_MAX}",
         )
 
     def test_clear_helper_actually_drops_all_buckets(self) -> None:

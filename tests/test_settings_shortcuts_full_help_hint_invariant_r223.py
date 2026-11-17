@@ -1,49 +1,9 @@
-"""R223 / Cycle 12: settings panel keyboard-help discoverability hint.
+"""Settings 面板「常用快捷键」下须有 ``settings.shortcutsFullHelpHint`` 提示。
 
-设计目标
-========
+提示引导用户按 ``Ctrl+/``（macOS 为 ``Cmd+/``）打开完整快捷键说明（cheatsheet）。
 
-The Web UI settings panel had a "Common shortcuts" section that listed
-5 input-workflow shortcuts (Submit / Insert code / Paste image / Upload
-image / Clear images) but **never told the user there were 7 more
-navigation shortcuts** registered in `static/js/keyboard-shortcuts.js`'s
-`showHelp()` function (Ctrl+, → settings · Ctrl+/ → help ·
-T → theme toggle · Tab → next task · Shift+Tab → prev task ·
-Escape → close modal · Mod+Enter → submit).
-
-This is a textbook discoverability gap — power-user shortcuts existed
-in code but were invisible in the UI. R223 adds a one-line hint
-beneath the shortcuts list pointing users at `Ctrl+/` (Cmd+/ on
-macOS) for the full reference. The hint is fully i18n-keyed
-(`settings.shortcutsFullHelpHint`).
-
-Invariant contract / what this test locks
-=========================================
-
-1. The i18n key `settings.shortcutsFullHelpHint` exists in both
-   `en.json` and `zh-CN.json` with non-empty translations.
-2. The web template references the key via
-   `data-i18n="settings.shortcutsFullHelpHint"` so the page actually
-   renders the hint.
-3. The hint message mentions the canonical shortcut binding
-   (`Ctrl+/` in EN, both Cmd+/ and Ctrl+/ acceptable in zh-CN) —
-   without this the hint is useless.
-4. The hint message says what pressing the key does. R267 made Ctrl+/
-   open the cheatsheet overlay, so since R959 the hint names the
-   cheatsheet (`cheatsheet` / `速查`), no longer sends users to the
-   console, and names the text field: since R975 Ctrl+/ works there too,
-   and only `?` is kept for outside a text field.
-
-This protects against three common drift scenarios:
-
-* A later refactor changes the hint text to omit the shortcut
-  binding — silently degrades discoverability.
-* Someone deletes the `data-i18n` attribute thinking it's
-  unused — the i18n key remains but the page no longer renders it.
-* The hint describes an effect the key no longer has (it said
-  "print to the browser console" long after R267).
-
-Implemented 2026-05-14, 5 cases / 6 subtests.
+锁住：i18n 中英 key 存在且非空；``web_ui.html`` 用 ``data-i18n`` 引用；文案含快捷键
+绑定；英文提 cheatsheet 而非 console，并说明在输入框内也可用。
 """
 
 from __future__ import annotations
@@ -128,7 +88,7 @@ class TestHtmlReferencesKey(unittest.TestCase):
             (
                 "web_ui.html missing data-i18n attribute referencing "
                 f"`{I18N_KEY}`. The settings panel will not render the "
-                "discoverability hint, defeating R223's purpose."
+                "discoverability hint for keyboard shortcuts."
             ),
         )
 
@@ -165,13 +125,9 @@ class TestShortcutBindingMentioned(unittest.TestCase):
 
 
 class TestOutputLocationMentioned(unittest.TestCase):
-    """4. The hint must say what pressing the key does.
+    """Hint text must describe opening the cheatsheet (not the browser console).
 
-    Since R267 Ctrl+/ (Cmd+/) opens the cheatsheet overlay; the console is only
-    the fallback when the overlay script is missing. R959: the hint names the
-    cheatsheet and no longer sends users to DevTools. R975: Ctrl+/ also works
-    while typing, and the hint keeps the text field for `?`, which types a
-    character there.
+    Ctrl+/ works in text fields; ``?`` remains for outside fields.
     """
 
     def test_en_hint_names_the_cheatsheet_not_the_console(self) -> None:

@@ -1,17 +1,10 @@
-"""P7·L1·step-12：Web UI JS 源码不得带硬编码 CJK 字面量。用户可见串必
-须落在 ``static/locales/*.json`` 并通过 ``t('...')`` 渲染，否则 UI 文案
-被绑死在单一语言，未来 locale 无从扩展。
+"""Web UI JS（``static/js/*``）不得含硬编码 CJK 字面量。用户可见文案须在
+``static/locales/*.json`` 中并通过 ``t('...')`` 渲染。
 
-CLI gate（``scripts/check_i18n_js_no_cjk.py``）+ pytest 双轨刻意冗余：
-  * CLI gate 跑在 CI + pre-commit，挡住提交到分支的回归；
-  * pytest 在本地 ``pytest`` 时响，比等 CI 红 X 更早给到行号。
+``scripts/check_i18n_js_no_cjk.py`` 在 CI/pre-commit 拦截；本 pytest 在本地给出行号。
+VSCode webview 尚未纳入（legacy CJK 另案迁移）。
 
-当前范围：仅 Web UI（``static/js/*``）。VSCode webview（``packages/vscode/*``）
-有 ~66 条 i18n 化之前的 legacy CJK 字面量，P8 里统一迁移；届时把 scope
-开到 ``"all"`` 并删掉本注解。
-
-豁免（与 CLI gate 共享）：同行尾部 ``// aiia:i18n-allow-cjk`` 标记刻意
-硬编码（例如 AI prompt 默认值要求保留中文）。慎用。
+同行 ``// aiia:i18n-allow-cjk`` 可豁免刻意保留的中文（慎用）。
 """
 
 from __future__ import annotations

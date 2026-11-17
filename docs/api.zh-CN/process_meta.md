@@ -6,12 +6,12 @@ Process facts that the MCP server and the Web UI process both report.
 
 Three things live here, in a module that needs nothing but the standard library:
 
-* ``PROCESS_STARTED_AT_UNIX`` — the wall-clock time this process started: the moment
-  this module is first imported, which the entry modules (``server`` and ``web_ui``)
-  do before any heavy import, so the figure includes their import time;
-* ``resolve_build_info()`` — the git commit / branch / dirty flag of the running
+* ``PROCESS_STARTED_AT_UNIX``: the wall-clock time this process started. This is the
+  moment this module is first imported. The entry modules (``server`` and ``web_ui``)
+  import it before any heavy import, so the figure includes their import time;
+* ``resolve_build_info()``: git commit / branch / dirty flag of the running
   checkout, read once and cached;
-* ``is_this_project(name)`` — whether a distribution name from some ``pyproject.toml``
+* ``is_this_project(name)``: whether a distribution name from some ``pyproject.toml``
   is this project's, which is how the build info and the version fallback of the Web UI
   tell their own checkout from a ``pyproject.toml`` that merely sits two directories up.
 
@@ -27,19 +27,19 @@ second.
 
 ### `is_this_project(name: object) -> bool`
 
-``name`` 是不是本项目的发行名（R1083）；比较方式同 pip：大小写、``-`` ``_`` ``.`` 不分。
+``name`` 是否为本项目发行名；比较方式同 pip：大小写、``-`` ``_`` ``.`` 不分。
 
 不是字符串（缺失、数字、列表……）一律不是：读到别的项目的 ``pyproject.toml`` 时，
 宁可什么都不报，也不要把它的版本号或提交当成本项目的。
 
 ### `_checkout_root(package_dir: Path) -> Path | None`
 
-本项目自己的 git 工作树根目录；``package_dir`` 不是它的源码目录时返回 ``None``（R1081）。
+本仓库 git 工作树根；``package_dir`` 不是 ``<root>/src/<包名>`` 形态时返回 ``None``。
 
 只有这样的目录才算：``<root>/src/<包名>``，``<root>`` 里有本项目的
 ``pyproject.toml``（``project.name`` 按 pip 的规则比较：大小写、``-`` ``_`` ``.`` 不分）
-和 ``.git``（链接 worktree 与 submodule 里它是个文件）。安装出来的副本——虚拟环境的
-``site-packages``、uv 的缓存目录、容器里的应用目录——都不是。
+和 ``.git``（链接 worktree 与 submodule 里它是个文件）。安装出来的副本（虚拟环境的
+``site-packages``、uv 的缓存目录、容器里的应用目录）都不是。
 
 为什么不能直接在包目录里运行 ``git``：``git`` 从当前目录往上找仓库，安装副本如果
 恰好在别的工作树里（用户项目根目录下的 ``.venv``，或者家目录本身是 dotfiles 仓库），
@@ -55,5 +55,4 @@ second.
 
 ### `reset_build_info_cache_for_testing() -> None`
 
-R352 (cycle-39 #C2) · **Test-only**: 清空 ``_BUILD_INFO_CACHE`` 让
-下次 ``resolve_build_info()`` 重新调用 git subprocess。
+仅供测试：清空 ``_BUILD_INFO_CACHE``，使下次 ``resolve_build_info()`` 重新调 git。

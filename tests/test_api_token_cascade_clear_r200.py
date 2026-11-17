@@ -1,47 +1,15 @@
-"""R200 / Cycle 8 · F-199-1 from CR#20 §4.1: api_token_rotated_at cascade-clear。
+"""``api_token_rotated_at`` 在 token 清空时一并 cascade-clear。
 
-背景
-----
-R199 把 ``api_token_rotated_at`` 持久化进 config，但 CR#20 §4.1 指出
-一个「stale ghost」漏洞：
+手动把 ``api_token`` 置空却留下 ``api_token_rotated_at`` 时，
+``GET /api/system/api-token-info`` 会报 ``has_token=false`` 却仍带轮换时间与
+``age_seconds``，仪表盘会误报「很久未轮换」。
 
-如果 admin 手动 edit ``config.toml`` 把 ``api_token = ""``（撤销 token），
-但**忘记**或**没意识到要同时清空** ``api_token_rotated_at`` —— 那么
-``GET /api/system/api-token-info`` 会返回:
+``_validate_network_security_config`` 在 normalize 后检查：token 为空而
+``api_token_rotated_at`` 仍非空则打 warning 并清空时间戳。不变量：两者同空或
+同有。再次 normalize 幂等。
 
-- ``has_token = false``（API 看不到 token）
-- ``rotated_at = "2026-04-02T..."``（指向上次 rotation）
-- ``age_seconds = 5_270_400``（≈ 60 天）
-
-这是**误导性状态**：dashboard 会按 NIST SP 800-63B 90 天规则报「token
-60 天未轮换」，但实际 token 已被撤销 ——「闹鬼的轮换提醒」。
-
-R200 修复策略
-=============
-在 ``_validate_network_security_config`` 走完所有字段 normalize 之后，
-加一道 sanity check:
-
-- 如果 ``api_token`` 经过 normalize **为空**（包括 < 16 字符被丢弃 /
-  raw 就是空串 / 含空白被清洗后变空）；
-- 但 ``api_token_rotated_at`` 经过 normalize **不为空**（合法 ISO-8601）
-  → log warning + cascade-clear 时间戳为空串。
-
-不变量：normalize 完后必须满足「``api_token`` 在 ⇔ ``api_token_rotated_at``
-在」双向蕴含（empty/empty 也满足）。
-
-这道 sanitize 是**幂等**的——cascade-clear 后再调一次 normalize 仍是
-一致状态。
-
-测试覆盖（13 cases / 4 invariant classes）：
-
-1. **直接 normalize 路径**（5 cases）: ``_validate_network_security_config``
-   独立调用就要满足不变量；
-2. **incremental update 路径**（3 cases）: ``update_network_security_config``
-   接受 incremental 改动后 cascade 也要正确触发；
-3. **R199 端点交互**（3 cases）: ``GET /api/system/api-token-info`` 在
-   cascade-clear 触发后看到一致状态；
-4. **不变量 + 幂等**（2 cases）: empty/empty 不触发 warning; 双调 normalize
-   稳定。
+覆盖 ``_validate_network_security_config``、``update_network_security_config``、
+``/api/system/api-token-info`` 与幂等 warning 行为。
 """
 
 from __future__ import annotations
@@ -55,10 +23,7 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-# ai_intervention_agent 用自定义 ``EnhancedLogger``（loguru 后端 + propagate=False），
-# ``unittest.assertLogs`` 拿不到。下面定义一个上下文管理器 patch 模块级
-# ``logger.warning`` 收集消息——比 assertLogs 更直接, 也更适合 cascade-clear
-# 这种「期望特定 marker 出现在 warning」的测试场景。
+# ``EnhancedLogger`` 不向 root 传播；patch ``logger.warning`` 收集 warning 文本。
 
 
 @contextmanager
@@ -92,9 +57,7 @@ def _valid_ts(days_ago: int = 30) -> str:
     )
 
 
-# ---------------------------------------------------------------------------
-# 1. Direct normalize path
-# ---------------------------------------------------------------------------
+# Direct normalize path
 
 
 class TestDirectNormalize(unittest.TestCase):
@@ -106,7 +69,7 @@ class TestDirectNormalize(unittest.TestCase):
         return cm.get_config()
 
     def test_ghost_state_token_empty_rotated_at_set(self) -> None:
-        """核心 bug: api_token="" but rotated_at != "" → 应该被 cascade-clear。"""
+        """空 token 且 ``rotated_at`` 非空时被 cascade-clear。"""
         mgr = self._get_manager()
         ts = _valid_ts(days_ago=60)
         with capture_ns_warnings() as warnings:
@@ -120,14 +83,14 @@ class TestDirectNormalize(unittest.TestCase):
         self.assertEqual(
             result["api_token_rotated_at"],
             "",
-            "R200 cascade-clear: rotated_at must be empty when token is empty",
+            "cascade-clear: rotated_at must be empty when token is empty",
         )
-        # 警告消息明确说明 cascade-clear
+        # warning 提到 cascade-clear
         warnings_text = " ".join(warnings).lower()
         self.assertIn("cascade-clear", warnings_text)
 
     def test_short_token_normalized_to_empty_also_cascades(self) -> None:
-        """边界: raw token 长度 < 16 → _validate 视作未设置 → rotated_at 也清。"""
+        """边界：raw token 长度 < 16 → _validate 视作未设置 → rotated_at 也清。"""
         mgr = self._get_manager()
         result = mgr._validate_network_security_config(
             {
@@ -139,7 +102,7 @@ class TestDirectNormalize(unittest.TestCase):
         self.assertEqual(result["api_token_rotated_at"], "")
 
     def test_whitespace_only_token_cascades(self) -> None:
-        """边界: 全空白 token → strip 后变空 → rotated_at 也清。"""
+        """边界：全空白 token → strip 后变空 → rotated_at 也清。"""
         mgr = self._get_manager()
         result = mgr._validate_network_security_config(
             {
@@ -151,7 +114,7 @@ class TestDirectNormalize(unittest.TestCase):
         self.assertEqual(result["api_token_rotated_at"], "")
 
     def test_valid_token_keeps_rotated_at(self) -> None:
-        """正常配对: token + rotated_at 都合法 → 保持不变。"""
+        """正常配对：token + rotated_at 都合法 → 保持不变。"""
         mgr = self._get_manager()
         ts = _valid_ts(days_ago=10)
         result = mgr._validate_network_security_config(
@@ -164,7 +127,7 @@ class TestDirectNormalize(unittest.TestCase):
         self.assertEqual(result["api_token_rotated_at"], ts)
 
     def test_empty_token_empty_rotated_at_no_warning(self) -> None:
-        """全空状态: 不触发 cascade-clear warning（避免日志 noise）。"""
+        """全空状态：不触发 cascade-clear warning（避免日志 noise）。"""
         mgr = self._get_manager()
         with capture_ns_warnings() as warnings:
             result = mgr._validate_network_security_config(
@@ -172,9 +135,7 @@ class TestDirectNormalize(unittest.TestCase):
             )
         self.assertEqual(result["api_token"], "")
         self.assertEqual(result["api_token_rotated_at"], "")
-        # 关键: 全空状态**不应**触发 cascade-clear warning（避免日志 noise）。
-        # 其他 warning (如 allowed_networks dedupe) 可能出现, 我们只 assert
-        # cascade-clear 这一句没出现。
+        # 全空配对不应再打 cascade-clear warning。
         cascade_warnings = [w for w in warnings if "cascade-clear" in w.lower()]
         self.assertEqual(
             cascade_warnings,
@@ -183,9 +144,7 @@ class TestDirectNormalize(unittest.TestCase):
         )
 
 
-# ---------------------------------------------------------------------------
-# 2. Incremental update path
-# ---------------------------------------------------------------------------
+# Incremental update path
 
 
 class TestIncrementalUpdate(unittest.TestCase):
@@ -193,20 +152,20 @@ class TestIncrementalUpdate(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        # 启动状态: 给 config 一个 valid token + rotated_at
+        # 类级：确保 config 管理器可用
         from ai_intervention_agent import config_manager as cm
 
         cls.cfg = cm.get_config()
 
     def setUp(self) -> None:
-        # 每个 test 开始: 设置一对 valid token + rotated_at
+        # 每个 test 开始：设置一对 valid token + rotated_at
         self.original_ns = self.cfg.get_network_security_config()
         self.cfg.update_network_security_config(
             {"api_token": "y" * 32, "api_token_rotated_at": _valid_ts()}
         )
 
     def tearDown(self) -> None:
-        # 还原: 把 token + rotated_at 都清空（不会留 ghost）
+        # 还原：把 token + rotated_at 都清空（不会留 ghost）
         self.cfg.update_network_security_config(
             {"api_token": "", "api_token_rotated_at": ""}
         )
@@ -219,7 +178,7 @@ class TestIncrementalUpdate(unittest.TestCase):
         self.assertEqual(
             ns["api_token_rotated_at"],
             "",
-            "R200: incremental update path must also trigger cascade-clear",
+            "incremental update path must also trigger cascade-clear",
         )
 
     def test_explicit_clear_both_no_ghost(self) -> None:
@@ -239,9 +198,7 @@ class TestIncrementalUpdate(unittest.TestCase):
         self.assertEqual(ns["api_token_rotated_at"], "")
 
 
-# ---------------------------------------------------------------------------
-# 3. R199 端点交互
-# ---------------------------------------------------------------------------
+# ``/api/system/api-token-info`` 一致性
 
 
 class TestApiTokenInfoEndpointConsistency(unittest.TestCase):
@@ -270,35 +227,35 @@ class TestApiTokenInfoEndpointConsistency(unittest.TestCase):
         )
 
     def test_endpoint_returns_consistent_state_after_cascade(self) -> None:
-        """关键 e2e: admin clear token → endpoint 立刻看到 has_token=false +
-        rotated_at="" + age_seconds=None。"""
+        """撤销 token 后 endpoint 返回 ``has_token=false``、空 ``rotated_at``、
+        ``age_seconds=None``。"""
         from ai_intervention_agent.web_ui_routes import system as system_module
 
         cfg = system_module.get_config()
-        # 1. 设置 valid token + rotated_at
+        # 写入合法 token 与轮换时间
         cfg.update_network_security_config(
             {"api_token": "z" * 32, "api_token_rotated_at": _valid_ts(days_ago=45)}
         )
-        # 2. admin 调 update({"api_token": ""}) 撤销 token
+        # 只清空 token
         cfg.update_network_security_config({"api_token": ""})
-        # 3. 查询 endpoint
+        # 读 api-token-info
         with patch.object(system_module, "_get_client_ip", return_value="127.0.0.1"):
             resp = self._client.get("/api/system/api-token-info")
         body = resp.get_json()
         self.assertEqual(resp.status_code, 200)
         self.assertFalse(body["has_token"])
-        # 关键: rotated_at 也清了, 不是 stale ghost
+        # ``rotated_at`` 一并清空
         self.assertEqual(
             body["rotated_at"],
             "",
-            "R200: after token revocation, rotated_at must be empty in info "
+            "after token revocation, rotated_at must be empty in info "
             "endpoint response (no stale ghost)",
         )
-        # age_seconds 必须是 null
+        # ``age_seconds`` 为 null
         self.assertIsNone(body["age_seconds"])
 
     def test_rotation_endpoint_then_revoke_cascade(self) -> None:
-        """R195 rotate → R200 admin manual clear → 一致状态。"""
+        """先 rotate 再手动清空 token，endpoint 状态一致。"""
         from ai_intervention_agent.web_ui_routes import system as system_module
 
         with patch.object(system_module, "_get_client_ip", return_value="127.0.0.1"):
@@ -318,8 +275,7 @@ class TestApiTokenInfoEndpointConsistency(unittest.TestCase):
         self.assertIsNone(info2["age_seconds"])
 
     def test_rotation_endpoint_writes_consistent_pair(self) -> None:
-        """R195 rotate → token + rotated_at 都非空; 不是 cascade-clear 路径，
-        但这个 invariant 测试同样确认 cascade-clear **没有误伤** R195 写入。"""
+        """rotate 后 token 与 ``rotated_at`` 成对；cascade-clear 不误清合法轮换。"""
         from ai_intervention_agent.web_ui_routes import system as system_module
 
         with patch.object(system_module, "_get_client_ip", return_value="127.0.0.1"):
@@ -331,14 +287,11 @@ class TestApiTokenInfoEndpointConsistency(unittest.TestCase):
         self.assertIsNotNone(info["age_seconds"])
 
 
-# ---------------------------------------------------------------------------
-# 4. 不变量 + 幂等
-# ---------------------------------------------------------------------------
+# 幂等与 warning 文案
 
 
 class TestInvariantAndIdempotency(unittest.TestCase):
-    """cascade-clear 应该是**幂等**的——一次调用 sanitize 后, 再调一次也是
-    一致状态。"""
+    """重复 normalize 不重复 cascade-clear warning。"""
 
     def _get_manager(self) -> Any:
         from ai_intervention_agent import config_manager as cm
@@ -352,7 +305,7 @@ class TestInvariantAndIdempotency(unittest.TestCase):
             result1 = mgr._validate_network_security_config(
                 {"api_token": "", "api_token_rotated_at": _valid_ts()}
             )
-        # 第二次: result1 喂回 _validate → 已经是一致状态, 不应再触发 cascade warning
+        # 第二次 normalize 不再 warning
         with capture_ns_warnings() as warnings2:
             result2 = mgr._validate_network_security_config(result1)
         self.assertEqual(result1["api_token"], result2["api_token"])
@@ -361,7 +314,7 @@ class TestInvariantAndIdempotency(unittest.TestCase):
             result2["api_token_rotated_at"],
         )
         self.assertEqual(result1["api_token_rotated_at"], "")
-        # 第一次有 cascade-clear warning, 第二次不应再有
+        # 仅第一次 warning
         first_cascade = [w for w in warnings1 if "cascade-clear" in w.lower()]
         second_cascade = [w for w in warnings2 if "cascade-clear" in w.lower()]
         self.assertEqual(len(first_cascade), 1, "first normalize should warn once")
@@ -372,8 +325,7 @@ class TestInvariantAndIdempotency(unittest.TestCase):
         )
 
     def test_cascade_clear_log_includes_specific_marker(self) -> None:
-        """cascade-clear warning 必须包含关键字 'cascade-clear' / 'stale ghost'
-        让 grep audit log 可以快速定位。"""
+        """cascade-clear warning 含 ``cascade-clear`` 或 ``stale ghost``。"""
         mgr = self._get_manager()
         with capture_ns_warnings() as warnings:
             mgr._validate_network_security_config(
@@ -382,7 +334,7 @@ class TestInvariantAndIdempotency(unittest.TestCase):
         joined = " ".join(warnings).lower()
         self.assertTrue(
             "cascade-clear" in joined or "stale ghost" in joined,
-            f"R200: warning must include 'cascade-clear' or 'stale ghost' "
+            f"warning must include 'cascade-clear' or 'stale ghost' "
             f"marker for audit grep; got: {joined!r}",
         )
 

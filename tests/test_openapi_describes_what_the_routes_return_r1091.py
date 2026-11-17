@@ -1,53 +1,14 @@
-"""R1091: the response a route documents is the response it gives, and the request it documents is the request the product sends.
+"""OpenAPI schemas in route docstrings must match real JSON bodies and ``POST /api/tasks`` keys.
 
-The OpenAPI schemas live in the docstrings of the routes, and they are the only description the REST
-API has: Swagger UI (``AI_AGENT_ENABLE_SWAGGER=1``) renders them and a generated client reads them.
-The suites of the schemas (R392, R398, R404, R412, R418, R426) check how a schema is *written*: every
-property has a type and a description. None of them asks whether the schema is *true*. Four routes
-answered with fields their schema did not know:
+Ratchet tests check schema shape, not truth. This suite compares live responses from the Flask test client
+to ``/apispec_1.json``:
 
-* ``GET /api/config`` returns 20 fields and the schema listed 8: ``language``, ``persistent``,
-  ``remaining_time``, and, for a task of the queue, ``server_time``, ``deadline`` and the seven labels
-  the agent can attach to a task (``feedback_placeholder``, ``header_label``, ``loop_id``,
-  ``loop_objective``, ``loop_phase``, ``success_criteria``, ``iteration_label``);
-* ``GET /api/system/sse-stats`` returned five counters (``heartbeat_total``, ``oversize_drops``,
-  ``emit_by_type``, ``schema_validate_mode``, ``schema_violation_total``) its schema and its
-  description did not list;
-* ``GET /api/tasks`` had ``stats.max`` (the room of the queue) and ``GET
-  /api/system/open-config-file/info`` had ``primary_path``, both undocumented.
+* no extra JSON fields at any depth;
+* no documented field missing from responses unless the description says it is conditional;
+* each route probed with empty queue and with one task carrying optional fields;
+* every key MCP sends in ``POST /api/tasks`` (from ``server_feedback.py`` via ``ast``) appears in the request schema.
 
-The request side had the same hole: the MCP server sends seven keys to ``POST /api/tasks`` that the
-request schema did not name, and the handler reads all seven. And the prose of ``/api/capabilities``
-said that ``build_id`` "is the git short SHA when it can be had": it is the value of the environment
-variable ``AIIA_BUILD_ID`` and nothing computes a SHA for it (the prose is checked by the docs, not here;
-the schema is, below).
-
-The rule, for every ``GET`` operation whose ``200`` schema declares ``properties``, on a real Web UI (the
-Flask test client, the OpenAPI document the route serves at ``/apispec_1.json``):
-
-* **no field is returned that the schema does not declare**, at any depth (an object inside an object,
-  an object in an array);
-* **no field is declared that is never returned**, unless its description says it is conditional (it
-  appears only when something holds: ``仅在`` / ``才出现`` / "only when").
-
-Every route is asked twice, because some fields exist only in one state: with an empty queue, and with
-one task that carries every optional field. The answers are summed per object, so a field that exists
-in either state counts. An array that is empty in both states says nothing about its items, and none is
-declared missing.
-
-The request side: every key the MCP server puts in the body of ``POST /api/tasks`` (read from the dict in
-``server_feedback.py`` with ``ast``, so adding a key there is seen) is a property of the request schema.
-
-Two things the first full run of the suite showed, and the rule that keeps them from coming back:
-
-* ``GET /api/tasks/export`` had no schema for its JSON answer at all ("a snapshot file"), so nothing could be
-  compared. ``completed_at`` was "documented" for ``GET /api/tasks``, which never returns it, and that
-  satisfied R368 (every field of the task model is in the docstring of a task route) while the one route that
-  does return it said nothing. The export has its schema now, ``completed_at`` is in it, and the list lost the
-  field it never had; the scan covers the export from then on.
-* ``enum: [off, warn, strict]`` is published as ``[false, "warn", "strict"]``: YAML 1.1 reads an unquoted
-  ``off`` / ``on`` / ``yes`` / ``no`` as a boolean. Quote the word. A schema of ``type: string`` lists only
-  strings in its ``enum``.
+Also guards export route schemas and quoted string ``enum`` values (YAML 1.1 treats unquoted ``off`` as boolean).
 """
 
 from __future__ import annotations

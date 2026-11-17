@@ -1,25 +1,7 @@
-"""可能的 BUG6 回归契约：插件 / web / 后端三端 prompt maxlength 必须一致。
+"""插件、Web UI、后端三端 prompt ``maxlength`` 必须一致。
 
-用户报告："插件读取 Resubmit prompt 和 Feedback suffix，好像还是有字数
-限制，没有和 web 统一。"
-
-调查链
-------
-- 后端：``src/ai_intervention_agent/server_config.py``
-  ``PROMPT_MAX_LENGTH = 100_000`` —— 真正持久化与传输的上限。
-- Web UI：``src/ai_intervention_agent/templates/web_ui.html`` 两个 textarea
-  ``#feedback-resubmit-prompt`` / ``#feedback-prompt-suffix`` 都用
-  ``maxlength="100000"`` —— 与后端对齐。
-- VSCode 插件：``packages/vscode/webview.ts`` 历史用 ``maxlength="500"``
-  → **远低于后端**，用户在插件设置面板里输入超过 500 字符就被静默截断。
-  后端接收的 resubmit_prompt 与配置文件持久化的内容长度也不一致。
-
-修复
-----
-插件 webview.ts 两个 textarea 的 maxlength 提到 100000，与
-``PROMPT_MAX_LENGTH`` + web UI 完全对齐。
-
-本测试用静态扫描三端实际取值并断言相等。
+后端 ``PROMPT_MAX_LENGTH`` 为 100_000；Web UI textarea 与之一致。VS Code
+webview 曾限 500 字符。本文件静态扫描三端取值并断言相等。
 """
 
 from __future__ import annotations

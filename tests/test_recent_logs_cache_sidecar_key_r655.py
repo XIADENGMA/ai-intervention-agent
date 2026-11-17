@@ -1,4 +1,4 @@
-"""R655 - recent logs cache keeps its key outside the cached payload."""
+"""Recent logs cache keeps its key outside the cached payload."""
 
 from __future__ import annotations
 

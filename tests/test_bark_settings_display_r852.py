@@ -1,27 +1,15 @@
-"""R852: the Bark settings show only what is needed and keep the Device Key out of sight.
+"""Bark settings on Web UI and VS Code: collapsed until enabled, Device Key masked.
 
-Opening the settings of the Web UI or of the VS Code panel put six Bark fields on the page
-whether or not Bark was in use, and the one that matters most - the Device Key, which is
-what lets anyone push to the owner's phone - sat there as readable text.  The labels did not
-help: the panel's were English in every language ("Bark URL", "Bark Device Key", "Bark Icon",
-"Bark Action": the repeated word was the only thing that told the fields apart from the
-neighbouring ones), the Web UI's placeholder on a Chinese page read "请输入 Bark Device Key",
-and the two surfaces worded the same field differently.
+Both surfaces:
 
-Now, on both surfaces:
+* Bark fields sit in one group, collapsed until "Enable Bark notification" is ticked
+  (``aria-controls`` links checkbox to group; checkbox stays outside the group);
+* Device Key is ``type="password"`` with show/hide ``<button>``, re-mask on collapse and
+  panel close; revealing does not save;
+* Labels drop repeated "Bark", use three locales, same strings on both surfaces
+  ("Push URL", "Device Key", "Icon URL", "Click action").
 
-* the fields live in one group that is collapsed until "Enable Bark notification" is ticked
-  (``aria-controls`` ties the checkbox to the group; the checkbox itself stays outside it);
-* the Device Key is a ``type="password"`` field with a show/hide button - a real ``<button>``
-  with a state attribute, an accessible name that says what a press will do, and an eye /
-  eye-off icon - and a line under it saying where the key is found; the key is masked again
-  when the group collapses and when the panel closes, and revealing it saves nothing;
-* the labels drop the repeated product name ("Push URL", "Device Key", "Icon URL",
-  "Click action"), are written in all three languages, and are the same strings on both surfaces.
-
-The checks are of three kinds: the markup (parsed, not grepped), the locale files, and the
-real scripts run in Node against a small fake DOM - so a rename of the ids, a lost
-``hidden`` default, a dropped re-mask or a label that creeps back into English each fail here.
+Tests parse markup, read locale files, and run real scripts in Node against a fake DOM.
 """
 
 from __future__ import annotations
@@ -293,8 +281,8 @@ class TestMarkup:
         assert [n.attr("data-i18n") for n in labels] == ["settings.bark.deviceKey"]
 
     def test_the_plugin_test_button_ends_the_group_it_tests(self) -> None:
-        # R899 moved it from the bottom action row to the end of the Bark fields, next to what it tests.
-        # (The script still hides it together with the checkbox, see the runtime tests below.)
+        # Test button sits at the end of the Bark fields, not the bottom action row.
+        # The script still hides it with the checkbox (see runtime tests below).
         plugin = SURFACES["plugin"]
         button = plugin.dom.get("settingsTestBarkBtn")
         assert button.inside(plugin.dom.get(plugin.group))

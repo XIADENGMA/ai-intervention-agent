@@ -1,4 +1,4 @@
-"""R653 - LogDeduplicator gates miss-path cleanup scans."""
+"""LogDeduplicator gates cache cleanup on miss paths."""
 
 from __future__ import annotations
 

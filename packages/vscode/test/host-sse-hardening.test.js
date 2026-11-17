@@ -67,6 +67,23 @@ function startFakeWebUi(initial = {}) {
 
           }
         }, 30)
+      } else if (state.sseMode === 'crlf-then-drop' && state.eventConnects.length === 1) {
+        // The first stream is framed with CRLF, as some proxies and hand-written servers frame it,
+        // and ends a moment after its one event.
+        setTimeout(() => {
+          try {
+            res.write('id: 7\r\nevent: task_changed\r\ndata: {"task_id":"t1","new_status":"pending"}\r\n\r\n')
+          } catch {
+
+          }
+        }, 100)
+        setTimeout(() => {
+          try {
+            res.end()
+          } catch {
+
+          }
+        }, 400)
       } else if (state.sseMode === 'huge-line') {
         const stream = { sent: 0, closed: false }
         state.hugeLineStreams.push(stream)
@@ -203,6 +220,25 @@ suite('Extension host SSE / HTTP hardening (real extension host)', function () {
         () => fake.state.eventConnects.length >= 2,
         'the extension host did not reconnect after dropping the hostile stream',
         8000
+      )
+    })
+  })
+
+  test('a stream framed with CRLF is understood: the next connect carries the id of its event', async () => {
+    // Read as one endless line, the frame would give no event and no id: the host would reconnect
+    // from the start and take the missed events from the 60 s poll alone.
+    await withFakeWebUi({ sseMode: 'crlf-then-drop' }, async (fake, cfg) => {
+      await cfg.update('serverUrl', `http://127.0.0.1:${fake.port}`, vscode.ConfigurationTarget.Global)
+      await waitFor(
+        () => fake.state.eventConnectInfo.length >= 2,
+        'the host did not open a second stream after the first one ended',
+        15000
+      )
+      const second = fake.state.eventConnectInfo[1]
+      assert.strictEqual(
+        second.lastEventId,
+        '7',
+        `the second stream asked to continue after "${second.lastEventId}", not after the id sent with CRLF line ends`
       )
     })
   })

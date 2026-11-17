@@ -1,13 +1,9 @@
-"""R746: the alt text of an image preview is the file name as it is.
+"""Image preview ``alt`` must be the raw file name.
 
-``DOMSecurity.createImagePreview`` ran the file name through an HTML entity escaper
-before assigning it to ``img.alt``. ``alt`` is a DOM property: the browser keeps the
-string as given and nobody parses it as HTML, so a file called ``Tom & Jerry's.png``
-got the alt text ``Tom &amp; Jerry&#x27;s.png`` and a screen reader read the entities
-out. The VS Code panel and the image modal already assign the name unchanged.
+``DOMSecurity.createImagePreview`` once entity-escaped the name before setting ``img.alt``.
+``alt`` is not parsed as HTML; escaping made screen readers speak entities aloud.
 
-The tests load the real ``dom-security.js`` into Node with a fake DOM and read the
-``alt`` of the preview it builds.
+Tests load ``dom-security.js`` in Node and read the preview ``alt``.
 """
 
 from __future__ import annotations

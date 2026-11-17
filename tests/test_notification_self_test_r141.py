@@ -1,73 +1,12 @@
-"""R141 · `POST /api/system/notifications/test` 系统级通知 self-test 端点契约测试。
+"""``POST /api/system/notifications/test`` 运行期通知 self-test 端点契约。
 
-背景
-----
+与 ``/api/test-bark`` 的配置阶段测试不同，本端点用当前 NotificationManager 配置 dispatch。
 
-R141 之前，要验证「线上 NotificationManager 配的 Bark / Web / Sound / System
-provider 是否真的能投得出去」只能：
+POST body 可选 ``provider`` (all|bark|web|sound|system)、``title``、``message``；默认 all。
+返回 ``success``、``event_id``、``providers_dispatched``、``message``。限流 6/min。
 
-1. 等真实任务触发 —— 慢、不可控；
-2. 在设置面板里点「测试 Bark」—— 但 ``/api/test-bark`` 是 **配置阶段**
-   验证（参数在 JSON 请求体里传），不能验证「当前生效的 NotificationManager 配置」
-   能不能 dispatch 到既有 provider；
-3. 直接 SSH 上服务器手动 ``curl`` notification_manager —— 运维不友好。
-
-R141 落地一个 **运行阶段** 的 self-test endpoint：
-
-- POST /api/system/notifications/test
-- body 可选 ``{"provider": "all"|"bark"|"web"|"sound"|"system",
-  "title": "...", "message": "..."}``
-- 默认 ``provider="all"``，触发所有已 enable 的 provider
-- 返回 ``{success, event_id, providers_dispatched, message}``，前端 / 运维
-  可结合 ``GET /api/system/health`` 的 ``checks.notification.stats`` 字段
-  查看真实投递结果
-
-设计契约（共 ~22 cases）：
-
-1. **路由注册** — 路由可达；HTTP 方法限定 POST；rate-limit 6/min。
-
-2. **缺省体行为** — 不带 body / body 为空 → ``provider="all"``；触发所有
-   ``cfg.{bark|web|sound|system}_enabled`` 为 True 的 provider；types
-   传给 ``send_notification`` 是对应 NotificationType 的 list；返回
-   ``providers_dispatched`` 是这些 provider 的 ``.value`` 列表。
-
-3. **指定单 provider** — body ``{"provider": "bark"}`` → 只传
-   ``[NotificationType.BARK]``；其他 provider 即使 enable 也不被触发。
-
-4. **provider 参数 case-insensitive + trim** — ``"  Bark  "`` /
-   ``"BARK"`` 都按 bark 处理。
-
-5. **非法 provider** — body ``{"provider": "weibo"}`` → 400 +
-   ``error="invalid_provider"`` + 带回合法值列表的 message。
-
-6. **config.enabled=False** — 200 + ``success=False`` +
-   ``providers_dispatched=[]`` + message 解释「config 中被禁用」。
-   不调 ``send_notification``。
-
-7. **provider enable 但单一未启用** — ``provider="bark"`` 而
-   ``bark_enabled=False`` → 200 + ``success=False`` +
-   ``providers_dispatched=[]``；不调 ``send_notification``。
-
-8. **all 模式但所有 provider 都关闭** — 200 + ``success=False`` +
-   ``providers_dispatched=[]``。
-
-9. **声音 provider 受 sound_mute 影响** — ``sound_enabled=True`` +
-   ``sound_mute=True`` → sound 不在 dispatched 列表里。
-
-10. **send_notification 抛异常** — 路由捕获 → 500 +
-    ``error="dispatch_failed"``，不外泄堆栈。
-
-11. **notification_manager 不可用** — 500 +
-    ``error="notification_unavailable"``。
-
-12. **自定义 title / message 透传** — body 里的 title / message 被
-    ``send_notification`` 接收（不被默认值覆盖）。
-
-13. **Swagger doc 字段** — Swagger 注释里出现 ``/api/system/notifications/test``
-    enum 列出 5 个合法 provider；标记 tag "System"。
-
-这一层只锁路由表面契约，不锁 provider 真实送达——后者由
-``test_notification_manager*`` 系列其他测试负责。
+锁路由注册、缺省体、单 provider、大小写与 trim、非法 provider、禁用 config、sound_mute、
+异常路径与 Swagger 字段。真实送达由 ``test_notification_manager*`` 覆盖。
 """
 
 from __future__ import annotations
@@ -156,7 +95,7 @@ class TestRouteRegistered(_RouteTestBase):
     """路由表注册契约。"""
 
     def test_route_responds_to_post(self):
-        # 起一个最小 mock 让 endpoint 不至于 500——只关心 routing
+        # 最小 mock，避免 500；本测只验路由
         mock_manager = _make_mock_manager()
         with _patch_manager(mock_manager):
             resp = self._client.post("/api/system/notifications/test", json={})
@@ -467,7 +406,7 @@ class TestCustomTitleAndMessage(_RouteTestBase):
         kwargs = mock_manager.send_notification.call_args.kwargs
         self.assertEqual(kwargs["title"], "System self-test")
         # 默认 message 包含时间戳前缀
-        self.assertIn("R141 self-test", kwargs["message"])
+        self.assertIn("System notification self-test", kwargs["message"])
 
     def test_blank_title_falls_back_to_default(self):
         mock_manager = _make_mock_manager()
@@ -482,7 +421,7 @@ class TestCustomTitleAndMessage(_RouteTestBase):
 
 
 class TestSwaggerDocAndSourceInvariants(unittest.TestCase):
-    """端点源码内 Swagger doc + 关键字段不漂移。"""
+    """端点源码内 Swagger 注释与固定字段不漂移。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -501,7 +440,7 @@ class TestSwaggerDocAndSourceInvariants(unittest.TestCase):
         )
 
     def test_rate_limit_present(self):
-        # 至少 6/min 限流 —— 防滥用 push spam
+        # 至少 6/min 限流，防 push 滥用
         self.assertIn('@self.limiter.limit("6 per minute")', self.source)
 
     def test_swagger_enum_lists_all_providers(self):

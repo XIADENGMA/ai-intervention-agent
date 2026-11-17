@@ -1,5 +1,5 @@
 {
-  "__comment_r220": "R220 / Cycle 11 · F-cycle10-4: sample Grafana dashboard JSON for AI Intervention Agent /api/system/metrics surface. Schema version 38 targets Grafana 9.x / 10.x. All panels reference metrics produced by src/ai_intervention_agent/web_ui_routes/system.py's /api/system/metrics endpoint; metric name parity is locked by tests/test_grafana_dashboard_invariant_r220.py. To import: Grafana UI > Dashboards > New > Import > Upload JSON file; pick a Prometheus datasource when prompted.",
+  "__comment": "Sample Grafana dashboard for the /api/system/metrics endpoint of AI Intervention Agent. Schema version 38 targets Grafana 9.x and 10.x. Every panel uses a metric that src/ai_intervention_agent/web_ui_routes/system.py writes at /api/system/metrics; tests/test_grafana_dashboard_invariant_r220.py checks the metric names. To import: Grafana UI > Dashboards > New > Import > Upload JSON file, then pick a Prometheus datasource.",
   "annotations": {
     "list": [
       {
@@ -16,7 +16,7 @@
       }
     ]
   },
-  "description": "Reference dashboard for ai-intervention-agent /api/system/metrics endpoint. Covers SSE health (R134/R202/R207/R51-B/R61), API token age (R204), recent errors (R186), and notification subsystem (R142). Generated for R220 / Cycle 11 · F-cycle10-4.",
+  "description": "Reference dashboard for /api/system/metrics: SSE health, API token age, recent errors, and notification subsystem.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -29,7 +29,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "R207 / Cycle 10 · F-205-2. New SSE emit payload violations per second, computed over a 5-minute window. The metric is *omitted* when AIIA_SSE_SCHEMA_VALIDATE=off, so an `absent(aiia_sse_schema_violation_total)` alert rule distinguishes 'monitoring off' from 'monitoring on with 0 violations'. Multi-field violations on one emit count as 1.",
+      "description": "SSE schema violations per second (5m rate). Metric is omitted when AIIA_SSE_SCHEMA_VALIDATE=off; use absent(aiia_sse_schema_violation_total) to tell monitoring off from zero violations.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -116,7 +116,7 @@
           "refId": "A"
         }
       ],
-      "title": "SSE Schema Violation Rate (R207)",
+      "title": "SSE Schema Violation Rate",
       "type": "timeseries"
     },
     {
@@ -124,7 +124,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "R204 / Cycle 9 · F-203-1. Age of the network_security.api_token since its last rotation, in days. Metric is *omitted* when no token is configured or api_token_rotated_at is unparseable / in the future. Recommended alert: `aiia_token_age_seconds > 90 * 86400` per NIST SP 800-63B.",
+      "description": "API token age in days since rotation. Omitted when no token is configured. Alert example: aiia_token_age_seconds > 90 * 86400.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -185,7 +185,7 @@
           "refId": "A"
         }
       ],
-      "title": "API Token Age (Days) (R204)",
+      "title": "API Token Age (Days)",
       "type": "stat"
     },
     {
@@ -193,7 +193,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "R202 / Cycle 8. Per-event-type emit rate (5m window). Invariant: sum across all event_type series equals rate(aiia_sse_emit_total[5m]).",
+      "description": "Per-event-type SSE emit rate (5m window). Sum of event_type series should match rate(aiia_sse_emit_total[5m]).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -275,7 +275,7 @@
           "refId": "A"
         }
       ],
-      "title": "SSE Emit Rate by Event Type (R202)",
+      "title": "SSE Emit Rate by Event Type",
       "type": "timeseries"
     },
     {
@@ -283,7 +283,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "R134. emit→deliver latency snapshot from the ring buffer (≤512 samples). p50 and p95 quantiles are exposed as gauges with the quantile label.",
+      "description": "Emit to deliver latency snapshot from the ring buffer (at most 512 samples). p50 and p95 gauges use the quantile label.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -375,7 +375,7 @@
           "refId": "B"
         }
       ],
-      "title": "SSE emit→deliver Latency (R134)",
+      "title": "SSE emit→deliver Latency",
       "type": "timeseries"
     },
     {
@@ -383,7 +383,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "R51-B + R61. Rate of SSE events dropped due to slow subscribers (backpressure) or per-event size cap (oversize). Sustained non-zero values indicate downstream consumer issues or pathological emit payloads.",
+      "description": "Rate of SSE drops from backpressure or oversize events. Sustained non-zero values mean slow consumers or oversized payloads.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -479,7 +479,7 @@
           "refId": "B"
         }
       ],
-      "title": "SSE Drops Rate — Backpressure + Oversize (R51-B / R61)",
+      "title": "SSE Drops Rate — Backpressure + Oversize",
       "type": "timeseries"
     },
     {
@@ -487,7 +487,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "R-186. Rolling count of ERROR/CRITICAL log entries in the last 5 minutes. Should be near zero in steady state.",
+      "description": "Rolling count of ERROR and CRITICAL log lines in the last 5 minutes.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -548,7 +548,7 @@
           "refId": "A"
         }
       ],
-      "title": "Recent ERROR Logs (last 5 min) (R-186)",
+      "title": "Recent ERROR Logs (5 min)",
       "type": "stat"
     },
     {
@@ -556,7 +556,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "R142. Aggregated notification delivery success rate (0.0–1.0) alongside the current backlog size of the notification delivery queue.",
+      "description": "Notification delivery success rate (0.0 to 1.0) and current delivery queue size.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -670,7 +670,7 @@
           "refId": "B"
         }
       ],
-      "title": "Notification Subsystem — Success Rate + Queue Size (R142)",
+      "title": "Notification Subsystem — Success Rate + Queue Size",
       "type": "timeseries"
     }
   ],

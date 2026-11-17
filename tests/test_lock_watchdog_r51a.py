@@ -1,20 +1,6 @@
-"""R51-A：TaskQueue ``_watched_write_lock`` deadlock detector 回归契约。
+"""TaskQueue 写锁 watchdog：pending 记录、超时 dump、``add_task`` 走 watched 锁。
 
-覆盖目标：
-
-  1. ``_watched_write_lock`` 进出会正确把 record 加进 / 移出
-     ``_pending_acquisitions``。
-  2. ``_lock_watchdog_loop`` 在临界区 hold 时长超过
-     ``_LOCK_WATCHDOG_TIMEOUT_S`` 时会向 ``logger.error`` 打一条 dump，
-     并且只 dump 一次（``dumped`` flag 防 spam）。
-  3. ``_capture_all_thread_stacks`` 不抛异常，返回 string。
-  4. ``add_task`` 走的是 ``_watched_write_lock``（静态扫源码）。
-  5. watchdog daemon 是 idempotent，重复 ``_ensure_lock_watchdog_started``
-     不会重复创建线程。
-  6. watchdog 线程是 daemon，进程退出时不会阻塞。
-
-为不让真正 30 s 的等待出现在测试里，所有"超时"用例都通过 monkeypatch
-把 ``_LOCK_WATCHDOG_TIMEOUT_S`` / ``_LOCK_WATCHDOG_SCAN_INTERVAL_S`` 改小。
+测试把 ``_LOCK_WATCHDOG_TIMEOUT_S`` 等阈值调小，避免真实 30s 等待。
 """
 
 from __future__ import annotations
@@ -119,7 +105,7 @@ class TestWatchdogDumpsOnSlowAcquire(unittest.TestCase):
     用 ``_scan_pending_and_dump_slow()`` 直接触发，而不是依赖 daemon 周期；这样
     测试不受 daemon 当前 sleep 进度的影响，也不用真的等 ``_LOCK_WATCHDOG_SCAN_INTERVAL_S``。
 
-    daemon 是每 5 s 醒一次的后台线程，按**名字**调用模块级的
+    daemon 是每 5 s 醒一次的后台线程，按名字调用模块级的
     ``_scan_pending_and_dump_slow``。本类把阈值调到 0.1 s 并让临界区睡 0.2 s，所以
     daemon 恰好在这 0.2 s 里醒来，就会把测试的 record 当成"超时"扫一遍：先标记
     ``dumped=True``，再花一段时间抓全线程栈（冷 ``linecache`` 或负载高的 CI 上可达
@@ -237,7 +223,7 @@ class TestWatchdogDumpsOnSlowAcquire(unittest.TestCase):
         把临界区里的 ``exited-test`` record 也扫一遍并 ``logger.error``。
         如果我们一开始就 ``patch logger.error`` 整个块，这次 race 就会
         污染 ``fake_err.call_count``。改为「先让临界区完整跑完、record
-        通过 ``finally`` 移除，再开 patch 扫一次」——本测的关注点就只是
+        通过 ``finally`` 移除，再开 patch 扫一次」；本测只关注
         「临界区退出后不再 dump」，daemon 在临界区内的并发行为不在考察范围。
         """
         from ai_intervention_agent.config_manager import ReadWriteLock
@@ -267,7 +253,7 @@ class TestAddTaskUsesWatchedLock(unittest.TestCase):
         self.assertIn(
             '_watched_write_lock(self._lock, "add_task")',
             body,
-            "add_task 必须用 _watched_write_lock 包装写锁（R51-A）",
+            "add_task 必须用 _watched_write_lock 包装写锁",
         )
 
     def test_add_task_does_not_use_raw_write_lock(self) -> None:

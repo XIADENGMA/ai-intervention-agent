@@ -1,4 +1,4 @@
-"""R457 · Tests workflow should generate coverage once per matrix run."""
+"""Tests workflow generates coverage once per matrix run."""
 
 from __future__ import annotations
 

@@ -4,7 +4,7 @@ const { DEFAULT_SERVER_URL, normalizeServerUrl } = require('../dist/server-url')
 // The default address has port 8080; the cases below use another port, so that an input the
 // function gave up on (and answered with the default) can never look like the right answer.
 suite('serverUrl normalisation', () => {
-  test('a listening address is replaced by localhost, whatever way it is written (R1012)', () => {
+  test('a listening address is replaced by localhost, whatever way it is written', () => {
     const cases = [
       ['http://0.0.0.0:9123', 'http://localhost:9123'],
       ['http://[::]:9123', 'http://localhost:9123'],

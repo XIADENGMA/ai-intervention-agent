@@ -1,4 +1,4 @@
-"""R593 regression coverage for theme toggle button NodeList loops."""
+"""Theme toggle handlers must use indexed loops over button NodeLists."""
 
 from __future__ import annotations
 

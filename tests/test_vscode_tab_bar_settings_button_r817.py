@@ -1,31 +1,6 @@
-"""R817: in a narrow VS Code side bar the task tabs neither sit on top of the settings button nor scroll it away.
+"""Narrow VS Code side bar: task tabs must not cover or scroll away the settings gear.
 
-TODO.md asked whether, in a narrow side bar, the tabs of the panel "may cover the settings
-button on the right".  They do, and they do worse.  A real-Chrome pass over the panel's real
-template, script and stylesheet (seven tasks, widths 200, 260, 300 and 360 px, the tab strip
-scrolled to its start, its middle and its end) found two defects:
-
-* **The gear sits on top of a tab.**  ``.tabs-container`` was the scroller, and the gear a
-  ``position: absolute`` child of it.  The 34 px of right padding that was meant to keep the
-  tabs clear of the gear only exists at the *end* of the scrollable content, so at the start
-  of the strip the tabs run under the gear: it covered most of the third tab (a 22 x 22 px
-  overlap, 484 px^2, at every width).
-* **The gear scrolls away.**  An absolutely positioned child of a scroll container scrolls
-  with its content, so scrolling the strip to the tabs further right moved the gear out of the
-  bar (x = -167 px at 300 px with the strip in its middle, -306 px at its end).  The settings
-  stayed out of reach until the strip was scrolled back.
-
-The tabs now scroll in an element of their own (``.tabs-scroll``, ``flex: 1 1 auto`` with
-``min-width: 0``), the gear is an ordinary flex item after it, and ``.tabs-container`` no longer
-scrolls and no longer reserves room for a gear that is not on top of it.  The panel's second
-gear (``.no-content-settings-btn``, in the empty state, where there are no tabs) keeps its
-absolute position, which it used to inherit from the rule that is now gone.
-
-The tests read the template, the stylesheet and ``renderTaskTabs`` (no browser in CI): the
-template puts the scroller in front of the gear and nothing else in between, the stylesheet
-makes the bar a non-scrolling row, the scroller the part that takes the remaining room and the
-gear a flow item that does not shrink, and a run of ``renderTaskTabs`` against a small DOM
-stand-in puts the tabs into the scroller, and into the bar itself when a page has no scroller.
+Tabs scroll in ``.tabs-scroll``; gear is a flex item outside the scroller. Tests read template, CSS, and ``renderTaskTabs``.
 """
 
 from __future__ import annotations

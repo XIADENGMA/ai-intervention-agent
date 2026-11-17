@@ -1,45 +1,14 @@
-"""R778：Bark 推送里的点击跳转链接，真实的 MCP 工具路径上从来没有带上。
+"""MCP ``interactive_feedback`` must put ``base_url`` in Bark notification metadata so click URLs render.
 
-现象（真实 stdio MCP 服务 + 真实 Web UI + 本地 Bark 替身，端到端复现）
-======================================================================
+Bark builds ``url`` from ``bark_url_template`` and ``metadata["base_url"]``.
+``launch_feedback_ui`` resolves ``external_base_url`` into metadata; the MCP tool path used to
+omit it, so ``{base_url}`` went empty and templates like ``{base_url}/?task_id=...`` were dropped.
 
-配置 ``bark_action = "url"`` 和 ``web_ui.external_base_url = "http://192.168.1.50:18792"``
-（文档里的标准用法），让 agent 调一次 ``interactive_feedback``：Bark 收到的 JSON 里
-没有 ``url`` 字段，服务端日志里是
+``_dispatch_new_task_notification`` now resolves ``base_url`` like ``launch_feedback_ui``.
+Loopback-only or failed resolution omits the link; the notification still sends.
 
-    WARNING bark_url_template 渲染结果不是合法 URL，已忽略: '/?task_id=e2e-...'
-
-手机上点通知什么也不会发生。
-
-原因：Bark 渠道渲染 ``bark_url_template``（默认 ``{base_url}/?task_id={task_id}``）时，
-``{base_url}`` 取自事件的 ``metadata["base_url"]``。``launch_feedback_ui`` 会用
-``server_config.resolve_external_base_url(config, for_external_use=True)`` 解析并放进
-metadata，``interactive_feedback``（MCP 工具真正走的路径）只放了 ``task_id`` 和
-``source``，``{base_url}`` 渲染成空串，``/?task_id=...`` 不是 http(s) 链接，被丢掉。
-设置面板的"测试 Bark"按钮走的是另一条路由（它自己带 ``base_url``），所以面板里一切
-正常，只有真实推送没有链接。含 ``{base_url}`` 的模板都受影响，包括默认模板；
-``shortcuts://`` 这类不含 ``{base_url}`` 的深链不受影响。
-
-修复：``_dispatch_new_task_notification`` 与 ``launch_feedback_ui`` 一样解析
-``base_url`` 并放进 metadata。解析出来是回环地址（手机够不着）或解析失败时不带，
-Bark 渠道照旧记下"没有可用链接"，通知本身照发。
-
-测试矩阵
-========
-
-A. ``external_base_url`` 配了：metadata 带 ``base_url``；
-B. 只有回环地址：metadata 不带 ``base_url``（其余字段不变）；
-C. 解析抛异常：只丢链接，通知照发，调用照常拿到答复；
-D. 线上形态：真实的 ``NotificationManager`` + ``BarkNotificationProvider``，只把最末端
-   的 HTTP session 换成记录器（测试套件禁止任何真实 httpx 请求），发出去的 JSON 里
-   ``url`` 是 ``<external_base_url>/?task_id=<任务 id>``；没配 ``external_base_url`` 时
-   没有 ``url`` 字段，推送本身照发。
-
-E. 模板里有 ``{base_url}`` 而 base_url 为空（回环地址又没配 ``external_base_url``）时，
-   Bark 渠道的 WARNING 直接说出原因和该配什么，而不是只说"渲染结果不是合法 URL"；
-   模板里没有 ``{base_url}`` 时不加这句。
-
-A、D 在旧代码上失败；E 的第一条在旧代码上失败。
+Covers metadata with/without ``base_url``, resolution errors, real manager JSON ``url`` field,
+and clearer WARNING when the template needs ``base_url`` but none is available.
 """
 
 from __future__ import annotations

@@ -1,22 +1,14 @@
-"""R803 regression coverage: a loop keeps its objective and success criteria across rounds.
+"""A loop keeps ``loop_objective`` and ``success_criteria`` across rounds.
 
-``interactive_feedback`` tells the agent to pass ``loop_objective`` on the first round of
-a ``loop_id`` and that later rounds "may omit it". The ledger honours that
-(``GET /api/loops`` keeps the last non-empty value), but a task row only carried what that
-one call passed, so from the second round on ``GET /api/tasks`` and ``GET /api/config``
-returned an empty ``loop_objective`` and ``success_criteria``: the objective and the
-criteria the human judges the evidence against were gone after one round.
+After the first round, agents may omit ``loop_objective``; the ledger keeps the last
+value, but task rows only stored that call's fields, so later ``GET /api/tasks`` and
+``GET /api/config`` returned empty objectives.
 
-The fix: ``TaskQueue.add_task`` fills a missing ``loop_objective`` / ``success_criteria``
-of a round that belongs to a loop with the loop's most recent value (a round still in the
-queue, or the ledger, whichever was supplied last). ``loop_phase`` and
-``iteration_label`` describe one round and are never carried.
+``TaskQueue.add_task`` fills missing loop fields from the loop's latest value.
+``loop_phase`` and ``iteration_label`` stay per-round only.
 
-R896 note: this module used to cover the "Rounds" panel of the loop-context card as well
-(expand / collapse / expand drew every round twice; an open panel never refreshed), run
-for real in Node against both front ends. The card, and with it that panel, was removed
-from the Web page and the VS Code panel in R896 and those tests went with it. What is
-left is the backend contract (task rows, snapshot, HTTP) that the API still serves.
+Front-end "Rounds" panel tests were removed with the card; this file covers the
+backend contract (task rows, snapshot, HTTP).
 """
 
 from __future__ import annotations

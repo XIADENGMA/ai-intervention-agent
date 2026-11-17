@@ -1,33 +1,7 @@
-"""
-Web UI ``/api/tasks`` 轮询硬超时护栏的源码不变量测试（R20.4）
+"""``multi_task.js::fetchAndApplyTasks`` 须用 6s abort 超时，与 VS Code webview 对齐。
 
-背景与缺陷复现路径
--------------------
-``static/js/multi_task.js::fetchAndApplyTasks`` 历史上只设置了
-``AbortController``（用于"防重叠"——下一次轮询启动时取消上一次的 in-flight
-请求），**但没有 setTimeout 超时绑定**。这意味着当服务端出现"半开连接"
-（TCP 黑洞、防火墙丢包、内核网络栈卡死）时，``fetch('/api/tasks')`` 会无限
-hang，导致：
-
-1. 当前轮询永远不会结束 → ``await fetchAndApplyTasks`` 永远不返回；
-2. ``scheduleNextTasksPoll`` 因为在 await 之后才调用，不会被再次触发，于是
-   整个 ``setTimeout`` 链中断，**轮询机制冻结**；
-3. 30s 健康检查的 ``if (!tasksPollingTimer)`` 守卫不会成立——上一次
-   ``setTimeout`` 返回的 timer ID 还在变量里（虽然已经 fired），变量值仍是
-   非 null 数字 → 健康检查无法识别"轮询冻结"状态，无法 auto-restart；
-4. 用户看到的现象是：任务列表永远不更新、且没有任何错误反馈。
-
-而 ``packages/vscode/webview-ui.js::pollAllData`` 早已有
-``setTimeout(() => abort(), POLL_TASKS_TIMEOUT_MS=6000)`` 护栏；本来 Web UI
-应该对齐，但漂移了。
-
-本文件锁住以下不变量
---------------------
-1. ``static/js/multi_task.js`` 中存在常量 ``TASKS_POLL_TIMEOUT_MS = 6000``；
-2. ``fetchAndApplyTasks`` 函数体内**实际调度** ``setTimeout`` 用于 abort；
-3. ``finally`` 块清理 ``tasksTimeoutId``，避免 timer 泄漏；
-4. Web UI 端的超时数值与 VSCode webview 端的 ``POLL_TASKS_TIMEOUT_MS`` 对齐
-   （否则两端在网络抖动下表现不一致）。
+无超时时 ``fetch`` 可永久挂起并冻结轮询链。须声明 ``TASKS_POLL_TIMEOUT_MS``、
+在函数内 ``setTimeout`` abort、``finally`` 里 ``clearTimeout``。
 """
 
 from __future__ import annotations
@@ -72,7 +46,7 @@ def _extract_fetchAndApplyTasks_body(text: str) -> str:
 
 
 class TestWebUITasksPollTimeoutInvariants(unittest.TestCase):
-    """R20.4: ``static/js/multi_task.js::fetchAndApplyTasks`` 必须有 6s 硬超时。"""
+    """``fetchAndApplyTasks`` 须有 6s 硬超时。"""
 
     def setUp(self) -> None:
         self.assertTrue(
@@ -90,7 +64,7 @@ class TestWebUITasksPollTimeoutInvariants(unittest.TestCase):
         self.assertIsNotNone(
             match,
             "multi_task.js 必须声明 ``var TASKS_POLL_TIMEOUT_MS = <ms>``，"
-            "用于硬超时护栏（R20.4）。",
+            "用于硬超时护栏。",
         )
         # mypy/ty: 类型守卫
         assert match is not None
@@ -104,7 +78,7 @@ class TestWebUITasksPollTimeoutInvariants(unittest.TestCase):
     def test_fetchAndApplyTasks_schedules_setTimeout_with_abort(self) -> None:
         """``fetchAndApplyTasks`` 函数体内必须实际调度 setTimeout 来 abort。
 
-        仅声明常量是不够的——必须真的有 ``setTimeout(... abort ...)`` 调用。
+        仅声明常量不够，必须真的有 ``setTimeout(... abort ...)`` 调用。
         """
         body = _extract_fetchAndApplyTasks_body(self.text)
         self.assertNotEqual(
@@ -161,7 +135,7 @@ class TestWebUITasksPollTimeoutInvariants(unittest.TestCase):
         )
 
     def test_aligned_with_vscode_webview(self) -> None:
-        """Web UI 与 VSCode webview 的硬超时数值必须对齐——否则跨端行为漂移。"""
+        """Web UI 与 VSCode webview 的硬超时数值必须对齐，否则跨端行为漂移。"""
         if not VSCODE_WEBVIEW_UI_JS.is_file():
             self.skipTest("packages/vscode/webview-ui.js 不存在")
 

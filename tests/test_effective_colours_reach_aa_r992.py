@@ -1,19 +1,8 @@
-"""R992 回归护栏：按层叠算出元素实际用到的颜色，再查 WCAG AA（4.5:1）。
+"""按层叠规则计算元素实际前景/背景色，断言 WCAG AA 对比度 ≥4.5:1。
 
-背景：R979 / R983 只看同一条规则里同时写着的前景和背景。浅色主题有一条
-``[data-theme="light"] … label, … button, … span { color: var(--text-primary) }``，它比单个类名更具体：
-R979 把“上传音频”“试听”换成深橙底（配白字 4.86:1）以后，浅色主题里它们其实是深色字配深橙（3.79:1，
-之前配 #d97757 是 5.90:1）。重拍 README 截图时在浏览器里逐个元素量出来的还有：“移除”按钮浅色是
-深色字配 #b03d38（3.13:1），深色是白字配 #f87171（2.77:1），悬停时还被通用的悬停规则染成橙色；浅色
-主题的音量数值是 #b0aea5 的渐变字（2.09:1），深色的渐变尾端约 3.2:1；代码高亮在浅色主题有十几种
-token 不到 4.5:1（品牌橙 2.79:1、注释 4.30:1），另有九种 token 浅色主题没有覆盖、沿用深色配色
-（#f8f8f2、#a6e22e 等，在浅色底上几乎看不见），深色主题的 #f92672 是 4.01:1。
-
-用户选定（22A / 23A / 24A / 25A）：这组填充按钮在浅色主题也用白字；“移除”两种主题都是 #b03d38 配白字，
-悬停换更深的红；音量数值改成实色（浅色用 ``--text-secondary``）；代码高亮换成色相最接近的合格色。
-
-测试只解析顶层规则（``@media`` 里的不算），按 ``!important``、优先级、先后顺序选出生效的声明，``color``
-没有声明时向上继承；背景沿祖先链逐层叠加到第一层不透明的为止。元素和祖先链照页面里实际的 DOM 写。
+单条规则内的颜色不够：浅色主题上 ``[data-theme=light]`` 高特异性选择器会让填充按钮、移除钮、音量渐变字、
+语法高亮 token 在实页面上不达标。测试解析顶层 CSS（不含 ``@media``），按优先级与顺序取生效声明，
+颜色继承、背景沿祖先叠到不透明层；DOM 与祖先链与真实页面一致。
 """
 
 from __future__ import annotations
@@ -379,7 +368,7 @@ class TestTheCodeColours(unittest.TestCase):
 
 
 class TestTheResolverAgreesWithTheBrowser(unittest.TestCase):
-    """Values read from the page in the browser while R992 was made (Chrome 156)."""
+    """Expected ratios measured in Chrome when the fixture cases were captured."""
 
     def test_the_backgrounds_it_composes(self) -> None:
         rules = _sheets()

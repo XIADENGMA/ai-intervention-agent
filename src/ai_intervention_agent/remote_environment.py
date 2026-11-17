@@ -1,4 +1,4 @@
-"""R225 / Cycle 12: SSH / WSL remote-environment detection."""
+"""Detect whether the process runs in an SSH or WSL environment."""
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def _detect_wsl() -> tuple[bool, str | None]:
 
 
 def detect_remote_environment() -> RemoteEnvironment:
-    """Public entry-point. See module docstring for invariants."""
+    """Return the SSH and WSL flags for this process, with the source of each flag."""
     is_ssh, ssh_source = _detect_ssh()
     is_wsl, wsl_source = _detect_wsl()
     return {

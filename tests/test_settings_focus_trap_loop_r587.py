@@ -1,12 +1,6 @@
-"""R587 / R811: the settings panel traps Tab with the shared ``DOMSecurity.trapTabFocus``.
+"""Settings panel Tab 循环使用共享 ``DOMSecurity.trapTabFocus``。
 
-R587 replaced ``Array.prototype.filter`` over a NodeList by one pass in the settings panel's
-own ``_settingsFocusTrap`` - the twin of the code-paste dialog's ``_modalFocusTrap`` (R586).
-R811 deleted both copies; the loop now lives once, in ``dom-security.js``
-(``test_app_modal_focus_trap_loop_r586.py`` runs it), and the settings keydown handler only
-decides between "Escape closes the panel" and "everything else goes to the shared trap".
-
-The Node test below drives the real handler together with the real shared function.
+``test_app_modal_focus_trap_loop_r586.py`` 覆盖共享实现；本文件测 settings 键处理与 trap 的衔接。
 """
 
 from __future__ import annotations

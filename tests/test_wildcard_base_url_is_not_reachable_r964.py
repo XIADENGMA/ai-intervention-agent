@@ -1,17 +1,7 @@
-"""R964 回归护栏：``external_base_url`` 写成 ``0.0.0.0`` / ``::`` 时，不再被当成手机能打开的地址。
+"""``external_base_url`` 为 ``0.0.0.0`` / ``::`` 时不得视为手机可打开的地址。
 
-背景：故障排查文档第 8 节写着“``0.0.0.0`` **不是**合法的 ``external_base_url``——它是服务端
-‘绑定到所有接口’的通配符；诊断面板会用同一条 loopback 警告把它驳回”。可判断用的
-``is_loopback_url`` 只认 ``localhost`` / ``127.0.0.0/8`` / ``::1``：``external_base_url =
-"http://0.0.0.0:8080"`` 时，``/api/system/network-base-url-status`` 回 ``recommendation: "ok"``，
-设置里显示“当前 base_url：http://0.0.0.0:8080（手机端 Bark 点击通知可正常跳转）”，Bark 推送
-带着 ``http://0.0.0.0:8080/?task_id=…`` 发到手机上，点了打不开。
-
-现在 ``is_loopback_url`` 把未指定地址（``0.0.0.0``、``::``）也算进去；它的三个调用方（对外
-地址解析、地址检测接口、Bark 点击链接）问的都是“另一台设备能不能打开”。同一节里引用的
-诊断文字也是旧版本的（``OK: Click target = …``、``Loopback detected — …``、``Cannot detect any
-LAN IP``，中文版的按钮名“复制 LAN URL”），``bark_action = "default"`` 也不是一个取值（默认是
-``"none"``）；现在两种语言都照界面上的文字写。
+``0.0.0.0`` 是绑定通配符，不是对外可达 URL。``is_loopback_url`` 须把未指定地址与 loopback 同等处理，
+供 base URL 解析、网络检测 API 与 Bark 点击链判断「另一台设备能否打开」。
 """
 
 from __future__ import annotations

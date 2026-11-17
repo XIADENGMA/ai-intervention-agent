@@ -1,13 +1,5 @@
 """
-AI Intervention Agent - Enhanced Logging 模块单元测试
-
-测试覆盖：
-1. 日志去重器
-2. 脱敏处理器
-3. Loguru patcher（防注入 + 脱敏）
-4. InterceptHandler（stdlib → Loguru 桥接）
-5. 增强日志记录器
-6. 日志级别配置工具
+Enhanced Logging 模块单元测试：去重器、脱敏、Loguru patcher、InterceptHandler、EnhancedLogger、级别配置。
 """
 
 import logging
@@ -222,12 +214,9 @@ class TestLogDeduplicatorCleanup(unittest.TestCase):
 
 
 class TestLogDeduplicatorLazyCleanupOnHit(unittest.TestCase):
-    """R16·D：cache hit 路径也能触发懒清理，stale entry 不再永久滞留。
+    """cache hit 路径也要触发懒清理，过期 entry 不能长期滞留。
 
-    历史 bug：``_cleanup_cache`` 仅在 cache miss 路径触发；如果某条
-    高频 ERROR 一直 cache hit，``cache`` 里的其它 stale entry 永远
-    不会被清理（即使每条都过期），形成"软滞留"——不是真泄漏（``max_cache_size``
-    上限存在），但违反"过期即清"的语义、让 hash 表常态保持在上限附近。
+    ``_cleanup_cache`` 若只在 cache miss 触发，高频同一条消息会令其它过期 entry 一直占着 cache。
     """
 
     def test_lazy_cleanup_runs_on_hit_path(self):
@@ -277,8 +266,8 @@ class TestLogDeduplicatorLazyCleanupOnHit(unittest.TestCase):
         self.assertTrue(
             hasattr(LogDeduplicator, "_LAZY_CLEANUP_INTERVAL_SECONDS"),
             "LogDeduplicator 必须保留 _LAZY_CLEANUP_INTERVAL_SECONDS 类常量"
-            "（懒清理周期）—— 误删会让 cache hit 路径退化回 R16·D 之前的"
-            "行为：高频 cache hit 时 stale entry 永远不被清。",
+            "（懒清理周期）；误删会让 cache hit 路径退化为旧行为："
+            "高频 cache hit 时 stale entry 永远不被清。",
         )
         interval = LogDeduplicator._LAZY_CLEANUP_INTERVAL_SECONDS
         self.assertGreaterEqual(
@@ -290,16 +279,11 @@ class TestLogDeduplicatorLazyCleanupOnHit(unittest.TestCase):
             interval,
             120.0,
             "_LAZY_CLEANUP_INTERVAL_SECONDS 不应远大于 2 × time_window，"
-            "否则 stale 滞留可观察，违反 R16·D 修复初衷",
+            "否则 stale 条目滞留过久。",
         )
 
     def test_first_should_log_does_not_trigger_unintended_cleanup(self):
-        """初始化时 ``_last_cleanup_time = 0.0``，首次 should_log 必触发
-        一次 cleanup（cache 为空，no-op，但 ``_last_cleanup_time`` 必须
-        被刷成当前 ``time.monotonic()``，避免后续高频 should_log 持续触发
-        cleanup（无穷 cleanup 退化到 R16·D 之前的 cache miss-only 路径
-        反向，hot path 浪费）。
-        """
+        """首次 ``should_log`` 必须把 ``_last_cleanup_time`` 刷到 monotonic 时间，避免无穷 cleanup。"""
         dedup = LogDeduplicator()
         before = dedup._last_cleanup_time
         self.assertEqual(before, 0.0)
@@ -315,21 +299,9 @@ class TestLogDeduplicatorLazyCleanupOnHit(unittest.TestCase):
 
 
 class TestLogDeduplicatorMonotonic(unittest.TestCase):
-    """R13·B2 reverse-lock：``LogDeduplicator`` 必须用 ``time.monotonic()``。
+    """``LogDeduplicator`` 必须用 ``time.monotonic()`` 做相对时间窗。
 
-    历史教训：用 ``time.time()`` 时若系统时钟被向后调（NTP / 用户手动 /
-    虚拟机暂停后恢复），缓存里的 ``last_time`` 突然变成"未来"，
-    ``current_time - last_time`` 取负数，永远 ``<= time_window``，关键
-    ERROR 长时间被静默 —— 即"假性一直去重"。``time.monotonic()`` 单调
-    递增，对相对时间窗口是教科书级正确选择。
-
-    本类不直接 monkey-patch wall clock，而是：
-
-    1. 静态扫源码确认 ``should_log`` 用的是 ``time.monotonic()``，不是
-       ``time.time()``；
-    2. 行为黑盒测试：``patch time.time`` 让它返回乱序值（模拟 wall
-       clock 倒走），如果实现真用了 ``time.monotonic()`` 行为不变；
-       若哪天回退到 ``time.time()``，本测试会立即破。
+    系统时钟回拨时 ``time.time()`` 会让去重窗口失效；源码与行为测试锁住 ``monotonic`` 选择。
     """
 
     def test_source_uses_monotonic_not_time(self):
@@ -408,13 +380,9 @@ class TestEnhancedLoggerAdvanced(unittest.TestCase):
 
 
 class TestEnhancedLoggerFastPathShortCircuit(unittest.TestCase):
-    """R20.6: EnhancedLogger.log 在 effective level 低于 logger 阈值时
-    应当 fast-path 短路，不走 deduplicator（避免锁竞争 + cache 污染）。
+    """``EnhancedLogger.log`` 在 effective level 低于 logger 阈值时 short-circuit，不进 deduplicator。
 
-    历史问题：原实现先 ``deduplicator.should_log()`` 再交由 stdlib 过滤，
-    导致 WARNING 级别 logger 上每次 debug() 调用都付出 dedup 锁竞争代价，
-    最终 debug 消息却被丢弃。Fast-path 短路让 isEnabledFor=False 的消息
-    在进入 dedup 之前 return。
+    否则会为不会输出的 debug/info 付出 dedup 锁竞争并污染 cache。
     """
 
     def _make_logger_with_clean_dedup(self, name: str) -> EnhancedLogger:
@@ -499,17 +467,11 @@ class TestEnhancedLoggerFastPathShortCircuit(unittest.TestCase):
         )
 
     def test_dynamic_level_change_recovers_visibility(self):
-        """从 WARNING 切到 DEBUG 后第一条 debug 消息必须立即可见（验证副作用更新文档）。
-
-        原实现下，WARNING 期间发的 N 条 "x" debug 都进了 dedup cache（虽然没输出），
-        切到 DEBUG 后第 N+1 条 "x" 在 5s 窗口内会被 dedup 误判为"重复 N+1 次"。
-        Fast-path 修复后，WARNING 期间的 debug 不进 cache，切到 DEBUG 后的第一条
-        debug 是首次入 cache，正常输出。
-        """
+        """WARNING 期间 short-circuit 的 debug 不进 cache；切到 DEBUG 后第一条同文消息应正常输出。"""
         logger = self._make_logger_with_clean_dedup("test_fastpath_dynamic")
         logger.setLevel(logging.WARNING)
 
-        # WARNING 期间发 5 条同样的 debug —— short-circuit 路径
+        # WARNING 期间发 5 条同样的 debug，short-circuit 路径
         for _ in range(5):
             logger.debug("ghost cache hit")
 
@@ -618,15 +580,9 @@ class TestLogDuplicateInfoAppend(unittest.TestCase):
 
 
 class TestEnvVarOverridesConfig(unittest.TestCase):
-    """``AI_INTERVENTION_AGENT_LOG_LEVEL`` env var must win over config.
+    """``AI_INTERVENTION_AGENT_LOG_LEVEL`` 环境变量优先于 config。
 
-    Background：``docs/troubleshooting.md`` 与 ``.github/SUPPORT.md`` 自 v1.5
-    起就告诉 standalone server 用户 "set ``AI_INTERVENTION_AGENT_LOG_LEVEL=DEBUG``
-    to get DEBUG logs"，但代码侧直到 R93 才真接通这个 env var；之前 docs
-    写的承诺 = silent breakage（用户照做后日志级别没变，找不到原因）。
-    本套测试锁住 R93 起的契约：env var 优先，无效值 fallback 到 config，
-    config 里的 explicit 设置仍 honored，env var 与 VS Code logLevel 是
-    独立轴（VS Code 用户不受 standalone env var 影响）。
+    文档要求 standalone 用户可用该变量拉高日志级别；无效值回退 config，与 VS Code logLevel 独立。
     """
 
     def setUp(self) -> None:

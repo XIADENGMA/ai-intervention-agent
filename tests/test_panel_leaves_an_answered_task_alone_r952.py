@@ -1,18 +1,11 @@
-"""R952 回归护栏：VS Code 面板不再回答一个已经回答过的任务。
+"""VS Code 面板不得再次提交已回答的任务。
 
-背景（真实 Chromium 里跑编译后扩展生成的面板 HTML 看到的）：在面板里回答一个任务约一秒后，
-面板又向同一个任务发了一次 resubmit prompt，服务端答 ``409``。三处一起造成：
+Chromium 实测：回答后约一秒又对同一任务发 resubmit，服务端 ``409``。原因：
+``fetchTaskDetailAsConfig`` 忽略状态，已完成任务被 ``tryFallback`` 当成活动任务；
+``renderTaskTabs`` 在 ``activeTaskChanged`` 时跳过 ``pruneTaskLocalState``；
+已完成任务的 ``remaining_time`` 为 0，标签倒计时立刻触发后台 resubmit。
 
-- ``fetchTaskDetailAsConfig`` 不看任务状态。提交之后本地列表还把这个任务当作打开的，
-  ``/api/config`` 已经没有内容，``tryFallback`` 就取它的详情当配置：已完成的任务被重新
-  显示、成为活动任务，剩余 0 秒，主倒计时一秒后就会为它提交。
-- ``renderTaskTabs`` 写的是 ``activeTaskChanged || pruneTaskLocalState(...)``：活动任务一变
-  （刚回答的任务正是这样），清理就被短路跳过，已完成任务的标签倒计时、截止时间、草稿都
-  留了下来（这段清理的注释本来就说要清掉它们）。
-- 服务端把已完成任务的 ``remaining_time`` 报为 0，列表里的 ``deadline`` 就是“现在”；留下的
-  标签倒计时于是立刻走完，R938 的后台作答把 resubmit prompt 发给了这个已完成的任务。
-
-现在：已完成的任务不能当兜底配置；清理每次都执行；后台作答只发给本地仍然打开的任务。
+锁定：已完成任务不作兜底配置；清理每次执行；后台作答仅针对仍打开的任务。
 """
 
 from __future__ import annotations
@@ -46,7 +39,6 @@ def _script(functions: tuple[str, ...], prelude: str, case_js: str, report: str)
     )
 
 
-# --------------------------------------------------------------------------------------
 # The fallback config
 
 
@@ -80,7 +72,6 @@ def _detail(status: str) -> dict:
     return json.loads(_run_node(script))
 
 
-# --------------------------------------------------------------------------------------
 # The task tabs
 
 
@@ -150,7 +141,6 @@ def _tabs(tasks_js: str) -> dict:
     return json.loads(_run_node(script))
 
 
-# --------------------------------------------------------------------------------------
 # A tab countdown left behind
 
 
@@ -181,7 +171,7 @@ function renderTabCountdown() {}
 function getAdjustedNowSeconds() { return Date.now() / 1000; }
 function schedulePersistUiState() {}
 function requestImmediateRefresh() {}
-// R955: the server has these tasks due.
+// the server has these tasks due.
 async function askServerWhetherDue() { return { state: 'due' }; }
 async function fetchFeedbackPrompts() { return { resubmit_prompt: 'RESUBMIT' }; }
 globalThis.fetch = async (url, options) => {

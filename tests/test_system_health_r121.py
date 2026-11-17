@@ -1,29 +1,16 @@
-"""R121-A：``GET /api/system/health`` 增强契约。
+"""``GET /api/system/health`` 扩展字段与 notification 降级规则。
 
-R53-F 在 ``test_system_health_r53f.py`` 已经覆盖：
-  - 路由形状 / rate-limit / GET 方法
-  - sse_bus / task_queue / recent_errors 三检查聚合
-  - status enum (healthy/degraded/unhealthy) + HTTP 503/200 决策
-  - 不做 loopback gate
-  - payload 不漏 task.prompt / get_config()
-
-R121-A 增量加固：
-  1. 新增 ``notification`` check（{ok, enabled, providers_count, queue_size,
-     delivery_success_rate, events_finalized, events_in_flight}）
-  2. 新增顶层 ``version`` / ``uptime_seconds`` / ``config_file_path`` 字段
-  3. status 决策考虑 notification 健康度（enabled+样本≥30+成功率<0.8 → degraded）
-  4. 模块级 helpers (`_safe_*`) exception-safe，绝不让 health 端点 5xx
-  5. **保留 R53-F 契约**：handler body 仍不能直接调 ``get_config()``，
-     新字段必须通过模块级 helper 间接获取（这就是为什么有 ``_safe_config_file_path``）
-
-设计意图：health endpoint 是监控仪表板 / K8s probe / Datadog
-integration 的命脉，新字段 + 新决策维度都必须有自动化回归保护。
+在 ``test_system_health_r53f.py`` 路由/rate-limit/状态枚举基础上，增补
+``notification`` 子检查、``version`` / ``uptime_seconds`` / ``config_file_path``；
+notification 在 enabled、样本≥30、成功率<0.8 时参与 degraded。handler 不得直接
+``get_config()``；字段经 ``_safe_*`` helpers 读取，异常不得导致 5xx。
 """
 
 from __future__ import annotations
 
 import re
 import sys
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -64,7 +51,7 @@ class TestNotificationCheckPresent(unittest.TestCase):
         self.assertIn(
             '"notification"',
             self.body,
-            "/api/system/health 必须聚合 notification 子检查（R121-A）",
+            "/api/system/health 必须聚合 notification 子检查",
         )
 
     def test_uses_safe_notification_summary_helper(self) -> None:
@@ -116,49 +103,47 @@ class TestTopLevelMetadataFieldsPresent(unittest.TestCase):
         self.assertIn(
             '"version"',
             self.body,
-            "payload 必须含 version 字段（R121-A：滚动升级时区分实例）",
+            "payload 必须含 version 字段",
         )
 
     def test_uptime_seconds_field_present(self) -> None:
         self.assertIn(
             '"uptime_seconds"',
             self.body,
-            "payload 必须含 uptime_seconds 字段（R121-A：检测异常重启）",
+            "payload 必须含 uptime_seconds 字段",
         )
 
     def test_config_file_path_field_present(self) -> None:
         self.assertIn(
             '"config_file_path"',
             self.body,
-            "payload 必须含 config_file_path 字段（R121-A：检测加载错配置）",
+            "payload 必须含 config_file_path 字段",
         )
 
 
-# ---------------------------------------------------------------------------
-# 2. R53-F 契约必须保留（回归保护）
-# ---------------------------------------------------------------------------
+# 2. 保留既有 handler 契约（不直接 get_config）
 
 
 class TestR53FContractsStillHold(unittest.TestCase):
-    """R121-A 增强不能破坏 R53-F 已经编码的契约。"""
+    """增强不得破坏 handler 不调用 ``get_config()`` 等既有约束。"""
 
     def setUp(self) -> None:
         self.body = _system_health_body()
 
     def test_no_get_config_in_handler_body(self) -> None:
-        """handler body 不能含 ``get_config()`` —— R53-F 的核心契约。"""
+        """handler 源码中不得出现 ``get_config()``。"""
         self.assertNotIn(
             "get_config()",
             self.body,
-            "R53-F 契约：handler 不应直接读 config（R121-A 也必须遵守，"
-            "config 字段值改用 _safe_config_file_path() helper 间接读路径）",
+            "handler 不应直接读 config（config 字段值改用 "
+            "_safe_config_file_path() helper 间接读路径）",
         )
 
     def test_no_task_prompt_in_handler_body(self) -> None:
         self.assertNotIn(
             "task.prompt",
             self.body,
-            "R53-F 契约：handler 不应触碰 task.prompt（R121-A 不引入新泄漏）",
+            "handler 不应触碰 task.prompt",
         )
 
     def test_three_status_values_still_present(self) -> None:
@@ -167,14 +152,14 @@ class TestR53FContractsStillHold(unittest.TestCase):
                 self.assertIn(
                     f'"{value}"',
                     self.body,
-                    f"R121-A 不应破坏 R53-F status enum：{value!r} 必须保留",
+                    f"不应破坏 status enum：{value!r} 必须保留",
                 )
 
     def test_503_still_associated_with_unhealthy(self) -> None:
         m = re.search(r'503\s+if\s+status\s*==\s*"unhealthy"', self.body)
         self.assertIsNotNone(
             m,
-            "R121-A 不应破坏 R53-F 决策：503 仍必须只对应 unhealthy",
+            "不应破坏既有决策：503 仍必须只对应 unhealthy",
         )
 
 
@@ -184,7 +169,7 @@ class TestR53FContractsStillHold(unittest.TestCase):
 
 
 class TestHelpersDefinedAtModuleLevel(unittest.TestCase):
-    """4 个 helper 必须在模块级别（而非 handler 内嵌），让 R53-F 测试通过。"""
+    """``_safe_*`` helpers 须在模块级定义。"""
 
     def test_safe_uptime_seconds_defined(self) -> None:
         self.assertTrue(
@@ -215,14 +200,20 @@ class TestSafeUptimeSeconds(unittest.TestCase):
     """``_safe_uptime_seconds`` 行为契约。"""
 
     def test_returns_float_when_healthy(self) -> None:
-        result = system_module._safe_uptime_seconds()
+        from ai_intervention_agent import process_meta
+
+        # 起点定在 30 秒前：这个文件单独跑时，``process_meta`` 要到这一行才第一次被导入，
+        # 起点就是此刻，不固定起点的话 uptime 会四舍五入成 0.0。
+        with patch.object(process_meta, "PROCESS_STARTED_AT_UNIX", time.time() - 30.0):
+            result = system_module._safe_uptime_seconds()
         self.assertIsNotNone(result, "正常情况下应返回 float（进程已启动）")
         # 让 ty narrow result 为 float（``assertIsNotNone`` 不更新 ty 的
-        # 类型推断，下方 ``assertGreater`` 会因 ``Optional[float]`` 与
+        # 类型推断，下方 ``assertGreaterEqual`` 会因 ``Optional[float]`` 与
         # ``float`` 的 overload 不匹配报 no-matching-overload）。
         assert result is not None
         self.assertIsInstance(result, float)
-        self.assertGreater(result, 0.0, "uptime 必须 > 0（导入时已开始计时）")
+        self.assertGreaterEqual(result, 30.0, "uptime 要从起点算起，至少 30 秒")
+        self.assertLess(result, 90.0, "uptime 不应比起点后的时间多出一大截")
 
     def test_returns_none_on_missing_attribute(self) -> None:
         """``process_meta`` 的 ``PROCESS_STARTED_AT_UNIX`` 缺失时 graceful 返回 None。"""
@@ -303,10 +294,7 @@ class TestSafeNotificationSummary(unittest.TestCase):
         result = system_module._safe_notification_summary()
         if result is None:
             self.skipTest("notification_manager 不可用，跳过 shape 检查")
-        # R142：在 R121-A 的 6 字段基础上加 ``per_provider``——bark/web/
-        # sound/system 四家 provider 的 attempts/success/failure/...
-        # 摘要。R121-A 锁住的「不暴露 config 子树」继续生效（``per_provider``
-        # 同样不含 ``last_error`` 原文本，只有 ``last_error_present`` boolean）。
+        # ``per_provider`` 摘要不含 ``last_error`` 原文，仅 ``last_error_present``
         expected_keys = {
             "enabled",
             "providers_count",
@@ -456,7 +444,7 @@ class TestStatusDecisionConsidersNotificationHealth(unittest.TestCase):
         self.assertIn(
             "notif_degraded",
             self.body,
-            "status 决策必须考虑 notification 健康度（R121-A）",
+            "status 决策必须考虑 notification 健康度",
         )
 
     def test_finalized_threshold_documented(self) -> None:
@@ -465,30 +453,21 @@ class TestStatusDecisionConsidersNotificationHealth(unittest.TestCase):
         self.assertRegex(
             self.body,
             r"finalized\s*>=\s*30",
-            "门槛 30 finalized 是 R121-A 的反误判设计，必须保留",
+            "门槛 30 finalized 是反误判设计，必须保留",
         )
         self.assertIn(
             "0.8",
             self.body,
-            "成功率门槛 0.8 是 R121-A 决策设计，必须保留",
+            "成功率门槛 0.8 是既定设计，必须保留",
         )
 
 
-# ---------------------------------------------------------------------------
-# 5. payload 结构契约（静态源码层面）—— end-to-end Flask 集成测试故意不做
-#
-# WebFeedbackUI 的实例化需要 (host, port, prompt, ...) 多参数 + Flask + CORS +
-# limiter + mDNS 全套依赖，跑一个 test client 仅为了拿响应字段会让测试设
-# 置非常脆弱（任何配置改动都可能挂掉测试）。**用源码契约 + helper 单测**
-# 已经能覆盖 R121-A 的全部行为表面（payload 字段、helper 异常路径、status
-# 决策门槛），代价是省掉了 end-to-end 网络栈这一层验证 —— 但同样的端到端
-# 场景在 R53-F 已经用静态源码契约验证过 ``payload = {"status": ...}``，
-# R121-A 沿用同一套机制即可。
-# ---------------------------------------------------------------------------
+# 5. 静态 payload 契约（不做重型 Flask 集成）
+# WebFeedbackUI 构造成本高；源码契约 + helper 单测覆盖字段与异常路径。
 
 
 class TestPayloadStructureContract(unittest.TestCase):
-    """payload dict literal 必须含 R121-A 新字段（源码层面契约）。"""
+    """payload 字面量须含 notification 与顶层新字段。"""
 
     def setUp(self) -> None:
         self.body = _system_health_body()
@@ -498,7 +477,7 @@ class TestPayloadStructureContract(unittest.TestCase):
         self.assertIsNotNone(
             m,
             'payload dict literal 必须有 ``"version": _safe_project_version()`` '
-            "（R121-A 契约：value 必须走 helper，不能 inline）",
+            "（value 必须走 helper，不能 inline）",
         )
 
     def test_payload_dict_contains_uptime_seconds_key(self) -> None:
@@ -506,7 +485,7 @@ class TestPayloadStructureContract(unittest.TestCase):
         self.assertIsNotNone(
             m,
             'payload dict literal 必须有 ``"uptime_seconds": _safe_uptime_seconds()`` '
-            "（R121-A 契约：value 必须走 helper）",
+            "（value 必须走 helper）",
         )
 
     def test_payload_dict_contains_config_file_path_key(self) -> None:
@@ -514,7 +493,7 @@ class TestPayloadStructureContract(unittest.TestCase):
         self.assertIsNotNone(
             m,
             'payload dict literal 必须有 ``"config_file_path": '
-            "_safe_config_file_path()`` （R121-A 契约：value 必须走 helper，"
+            "_safe_config_file_path()`` （value 必须走 helper，"
             "不能 inline get_config）",
         )
 
@@ -525,7 +504,7 @@ class TestPayloadStructureContract(unittest.TestCase):
 
 
 class TestSwaggerDocsIncludeR121AFields(unittest.TestCase):
-    """OpenAPI 描述必须提到 R121-A 新字段，否则前端 / 监控集成会困惑。"""
+    """OpenAPI 描述须列出 health 新字段。"""
 
     def setUp(self) -> None:
         self.body = _system_health_body()
@@ -534,21 +513,21 @@ class TestSwaggerDocsIncludeR121AFields(unittest.TestCase):
         self.assertIn(
             "``version``",
             self.body,
-            "OpenAPI 文档必须描述 version 字段（R121-A）",
+            "OpenAPI 文档必须描述 version 字段",
         )
 
     def test_docstring_mentions_uptime_seconds_field(self) -> None:
         self.assertIn(
             "``uptime_seconds``",
             self.body,
-            "OpenAPI 文档必须描述 uptime_seconds 字段（R121-A）",
+            "OpenAPI 文档必须描述 uptime_seconds 字段",
         )
 
     def test_docstring_mentions_config_file_path_field(self) -> None:
         self.assertIn(
             "``config_file_path``",
             self.body,
-            "OpenAPI 文档必须描述 config_file_path 字段（R121-A）",
+            "OpenAPI 文档必须描述 config_file_path 字段",
         )
 
 

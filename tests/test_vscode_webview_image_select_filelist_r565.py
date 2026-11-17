@@ -1,4 +1,4 @@
-"""R565 regression coverage for VS Code webview image FileList handling."""
+"""VS Code webview image picker must handle FileList input correctly."""
 
 from __future__ import annotations
 

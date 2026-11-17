@@ -1,30 +1,8 @@
-"""TODO#8-A — 页面 hidden 期间 SSE 保活 + 任务感知链路不变量。
+"""页面 hidden 时保留 SSE，仍感知新任务。
 
-## 背景
-
-历史行为：``visibilitychange`` hidden 分支调用 ``stopTasksPolling()``
-（内含 ``_disconnectSSE()``）+ ``fetchAndApplyTasks`` 对 hidden 无条件
-拒绝——页面进入后台后整条"新任务感知链路"全停。当时合理（后台只有
-页内 Visual Hint，没人看见），但引入"后台发系统桌面通知"
-（``notifyNewTasks`` 的 pageAway 分支）后，后台根本感知不到新任务，
-桌面通知形同虚设。
-
-## 本测试锁定的不变量
-
-1. ``stopTasksPolling`` 接受 options 且 ``keepSse`` 为真时不断开 SSE
-   （``_disconnectSSE`` 必须在 ``!(options && options.keepSse)`` 守卫内）。
-2. ``visibilitychange`` hidden 分支必须以 ``{ keepSse: true }`` 调用
-   ``stopTasksPolling``——保住后台 SSE 连接。
-3. ``beforeunload`` 仍然无参调用 ``stopTasksPolling()``——卸载路径必须
-   全断（含 SSE），防连接泄漏。
-4. ``fetchAndApplyTasks`` 对 SSE 驱动的 reason（sse / sse-gap）在
-   hidden 时放行，其余 reason 维持拦截。
-5. ``_scheduleSharedSseFetch`` 在 hidden 时跳过 debounce timer 直接
-   拉取（规避后台 timer 节流，intensive throttling 下 timer 最长延迟
-   1 分钟）。
-6. 直连 SSE 的 ``task_changed`` / ``gap_warning`` handler 统一走
-   ``_scheduleSharedSseFetch``（获得 hidden 直通语义，且不再有第二份
-   debounce 实现漂移）。
+hidden 调用 ``stopTasksPolling({ keepSse: true })``；``beforeunload`` 全断。
+SSE 触发的 fetch 在 hidden 仍放行；``_scheduleSharedSseFetch`` 在 hidden
+跳过 debounce timer。
 """
 
 from __future__ import annotations
@@ -92,7 +70,7 @@ class TestStopTasksPollingKeepSse(unittest.TestCase):
             "stopTasksPolling({ keepSse: true })",
             hidden_branch.group(1),
             "visibilitychange hidden 分支必须 keepSse——否则后台无法感知"
-            "新任务，系统桌面通知（TODO#8-A）失效",
+            "新任务，系统桌面通知失效",
         )
 
     def test_beforeunload_fully_disconnects(self) -> None:

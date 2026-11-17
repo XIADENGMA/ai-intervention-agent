@@ -1,15 +1,7 @@
-"""IG-6 噪音等级约定的「锚点回归」测试（`docs/noise-levels.zh-CN.md`）。
+"""噪音等级文档里登记的 DOM 锚点与常量（``docs/noise-levels.zh-CN.md``）。
 
-本文件**不**验证运行时行为，而是把规范文档 §五「现状快照」里登记的
-DOM 锚点和常量，用 grep 方式在源文件里断言它们仍然存在。
-
-目的：
-- 防止未来有人改一处（例如重命名 ``toastHost``、删除 ``TOAST_DEDUPE_WINDOW_MS``）
-  而忘了同步更新文档，造成文档失真。
-- 任何锚点变化**必须**同时改文档（``docs/noise-levels.zh-CN.md``），
-  否则 CI 红。
-
-运行：``uv run pytest tests/test_noise_levels.py -v``
+不跑 UI，只断言文档 §五「现状快照」里的 DOM 锚点与常量仍在源码中。
+改锚点须同步更新 ``docs/noise-levels.zh-CN.md``。
 """
 
 from __future__ import annotations

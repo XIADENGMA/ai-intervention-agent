@@ -1,26 +1,9 @@
-"""R1037: the counter of the answer box counts bytes, against the limit the server gives it.
+"""Answer box counter shows UTF-8 multipart byte size vs server field limit.
 
-The counter under the answer box counted characters, and its colours came from two fixed numbers,
-800,000 and 1,000,000 characters (R166: they followed ``MAX_MESSAGE_LENGTH``, which is the limit of
-the *question* an agent sends, not of the answer).  The answer is a text field of a
-``multipart/form-data`` request, and Werkzeug answers ``413`` for a text field of more than
-``MAX_FORM_MEMORY_SIZE`` bytes (500,000 unless configured): the counter stayed grey at 500,001
-bytes and the answer was refused, and the 413 said "488.3 KB per text field" to somebody who had
-only ever seen a number of characters.
-
-Now the number is bytes, as the request carries them: UTF-8, with every line break (the text area
-holds LF) as CR LF, which is how a browser puts a text field in a multipart body; the text is
-trimmed first, as ``submitFeedback`` trims it.  The limit is the server's: ``MAX_TEXT_FIELD_BYTES``
-is set as ``MAX_FORM_MEMORY_SIZE`` and the page puts the configured value on the counter as
-``data-max-bytes``.  From 80 % of it the label shows ``used / limit`` and turns amber, over it red;
-without a limit (none written, or not a whole number above zero) the counter only counts.  (The
-user's decision 47A.)
-
-Pattern: C (runtime) and A (server) - the real ``feedback_char_counter.js`` in a Node ``vm``; the
-real Web UI app with the Flask test client; and, between the two, the bytes a spec-compliant
-``FormData`` (Node's ``fetch``) really produces: the count must equal the size of the field in that
-body, and a body the counter calls "at the limit" must be accepted by the server and one byte more
-must be refused.
+Werkzeug rejects text fields over ``MAX_FORM_MEMORY_SIZE``; the counter must
+use the same byte count (CRLF line endings, trim like ``submitFeedback``).
+Limit comes from ``data-max-bytes``; 80%+ amber, over limit red. Tests run
+``feedback_char_counter.js`` in Node, Flask submit, and ``FormData`` size parity.
 """
 
 from __future__ import annotations
@@ -547,7 +530,7 @@ def test_the_limit_is_written_down_once_and_configured_explicitly(
     ui: WebFeedbackUI,
 ) -> None:
     assert _request_body.MAX_TEXT_FIELD_BYTES == LIMIT
-    # the same number Flask would use if nothing were configured, now stated rather than assumed
+    # same default as Flask when MAX_FORM_MEMORY_SIZE is not set in config
     assert ui.app.config["MAX_FORM_MEMORY_SIZE"] == _request_body.MAX_TEXT_FIELD_BYTES
 
 
@@ -679,7 +662,7 @@ def test_the_counter_turns_red_exactly_where_the_server_starts_to_refuse(
         stored = get_task_queue().get_task(task)
         assert stored is not None
         assert stored.result is not None
-        # the browser's line breaks arrive as they were typed (R1020)
+        # line breaks stay as typed in the textarea before multipart encoding
         assert stored.result["user_input"] == built["text"].strip()
     else:
         assert response.get_json()["error"] == "payload_too_large"

@@ -1,37 +1,8 @@
-"""R138 — Feedback textarea 字符计数器（character counter）测试。
+"""反馈输入框字节计数器：JS 模块、模板集成与 i18n。
 
-R138 把 ``mcp-feedback-enhanced`` v2.4.x 的 character counter 体验吸
-收到本项目主反馈输入框 (#feedback-text) ：长 prompt 用户在拼接多段
-LLM 输出 / 复制粘贴长技术文档时常常超出心理预期，counter 让"输入
-长度"这条不可见维度变显式，避免误超出后端 / Bark 通知的隐性 size
-约束。
-
-约束 / 不变式（覆盖 6 类）：
-
-（R1037：计数器改成按字节数、对着服务端写在计数器上的上限 ``data-max-bytes`` 计数，
-变色阈值固定为上限的 80 % / 上限；下面第 2、3、4、6 类相应更新，行为本身由
-``test_the_answer_counter_counts_bytes_against_the_servers_limit_r1037.py`` 在运行时锁定。）
-
-1.  **JS 模块文件存在 + 体积合理** — 模块文件存在；约 100-230 行（实
-    际实现 ≈ 190 行），防误删 / 意外膨胀。
-2.  **常量值锁定** — TARGET_ID / COUNTER_ID / WARN_PERCENT /
-    LIMIT_ATTRIBUTE / WARN_CLASS / DANGER_CLASS / I18N_KEY 字面值
-    不漂移，确保模板 / CSS / JS 三方对齐。
-3.  **API 函数签名** — _wireBytes / _readLimit / _formatCount /
-    _resolveLabel / _applyThresholdClass / updateCounter / init 全部可见；
-    ``window.AIIA_FEEDBACK_CHAR_COUNTER`` 暴露完整 API。
-4.  **graceful failure** — Intl.NumberFormat 抛异常 / i18n helper 缺
-    失 / I18N runtime 抛异常时全部走 fallback 路径，输出仍可读。
-5.  **HTML / context 集成** — ``<span id="feedback-char-counter">``
-    在 textarea-container 内、带 ``aria-live="polite"`` + ``hidden``；
-    ``<script>`` 标签带 ``defer`` + ``nonce={{ csp_nonce }}`` +
-    ``?v={{ feedback_char_counter_version }}``；
-    ``_get_template_context`` 用 ``_compute_file_version`` 计算
-    ``feedback_char_counter_version``。
-6.  **i18n 三 locale 全覆盖** — ``feedback.byteCounter`` key 在
-    ``zh-CN.json`` / ``en.json`` / ``_pseudo/pseudo.json`` 同时存在；
-    含 ``{{size}}`` mustache 占位（可能是「已用 / 上限」）与 i18n runtime
-    ``_interpolateMustache`` 兼容。
+按 ``data-max-bytes`` 与 80%/100% 阈值变色（运行时见
+``test_the_answer_counter_counts_bytes_against_the_servers_limit_r1037.py``）。
+覆盖模块体积、常量名、API 导出、fallback、HTML 挂载与三 locale 的 ``feedback.byteCounter``。
 """
 
 from __future__ import annotations
@@ -76,14 +47,14 @@ class TestJsFileExistsAndSize(unittest.TestCase):
     def test_js_file_exists(self) -> None:
         self.assertTrue(
             JS_PATH.exists(),
-            f"R138 JS 模块文件必须存在: {JS_PATH}",
+            f"JS 模块文件必须存在: {JS_PATH}",
         )
 
     def test_js_file_line_count_in_envelope(self) -> None:
         line_count = len(_read_js().splitlines())
-        # 100-230 行：当前 ≈ 190 行（R1037 加了按字节计数和读上限），envelope 防误删 / 意外膨胀
-        self.assertGreaterEqual(line_count, 100, "R138 JS 模块过短，疑似空壳")
-        self.assertLessEqual(line_count, 230, "R138 JS 模块超出预期，疑似膨胀")
+        # ~100-230 lines: byte counter + server limit reader
+        self.assertGreaterEqual(line_count, 100, "JS 模块过短，疑似空壳")
+        self.assertLessEqual(line_count, 230, "JS 模块超出预期，疑似膨胀")
 
 
 # ----------------------------------------------------------------------
@@ -102,9 +73,7 @@ class TestConstantsLocked(unittest.TestCase):
         self.assertIn('COUNTER_ID = "feedback-char-counter"', self.js)
 
     def test_warn_percent_constant(self) -> None:
-        # R1037：不再有写死的字符数阈值（R166 曾把它们抬到 80 万 / 100 万，跟的是
-        # ``MAX_MESSAGE_LENGTH``，那是**问题**的上限，不是回答的）；上限由服务端写在
-        # 计数器的 ``data-max-bytes`` 上，从它的 80 % 起变黄，超过变红。
+        # Warn/danger thresholds come from data-max-bytes (80% / over limit)
         self.assertIn("WARN_PERCENT = 80", self.js)
         self.assertNotIn("WARN_THRESHOLD", self.js)
         self.assertNotIn("DANGER_THRESHOLD", self.js)
@@ -223,7 +192,7 @@ class TestGracefulFallback(unittest.TestCase):
 
     def test_resolve_label_calls_t_with_literal_key(self) -> None:
         # i18n orphan / dead-key 扫描器要求 ``_t("xxx")`` 字面值调用
-        # ——而非 ``_t(I18N_KEY, ...)`` indirect。这里锁定字面值调用。
+        # 而非 ``_t(I18N_KEY, ...)`` indirect。这里锁定字面值调用。
         self.assertRegex(
             self.js,
             r'_t\(\s*"feedback\.byteCounter"',
@@ -317,7 +286,7 @@ class TestHtmlIntegration(unittest.TestCase):
         self.assertIn(".feedback-char-counter.danger {", self.css)
 
     def test_css_uses_warning_and_error_tokens(self) -> None:
-        # 三阈值类必须用项目色板 token 而非硬编码 hex，与 R66 品牌色护栏一致
+        # Threshold CSS classes must use design tokens, not hardcoded hex
         css = self.css
         match_warn = re.search(
             r"\.feedback-char-counter\.warn\s*\{([\s\S]*?)\}",

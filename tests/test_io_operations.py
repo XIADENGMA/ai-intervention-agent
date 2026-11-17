@@ -104,11 +104,9 @@ class TestImportConfig(unittest.TestCase):
 
 
 class TestImportConfigLeavesNoSaveBehind(unittest.TestCase):
-    """TestImportConfig 的用例结束时，它们排的延迟保存都已了结。
+    """``import_config(save=True)`` 排的延迟保存须在用例结束前取消。
 
-    ``import_config(save=True)`` 在私有管理器上排一个 3 秒的定时器。定时器活过用例的话，
-    3 秒后它会落进当时正在跑的别的用例里（别的文件也一样），去解析并写那个用例共用的
-    配置文件；``tracemalloc`` 数的是整个进程，R845 的内存测试就这样被一次保存弄红过。
+    否则定时器会落到并行用例里写共享配置文件，干扰其他测试。
     """
 
     def test_every_save_scheduled_by_these_tests_is_done_when_they_end(self):

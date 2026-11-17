@@ -1,28 +1,7 @@
-"""env-override · `service_manager` 环境变量覆盖 web_ui.host/port/language 的回归测试。
+"""``AI_INTERVENTION_AGENT_WEB_UI_*`` 环境变量覆盖 web_ui 配置。
 
-设计目标
-========
-
-为方便 uvx / Docker / systemd 等"无法直接编辑 config.toml"的运行场景，
-新增三条 env vars 在进程启动时一次性覆盖 web_ui 配置：
-
-* ``AI_INTERVENTION_AGENT_WEB_UI_HOST`` → ``web_ui.host``
-* ``AI_INTERVENTION_AGENT_WEB_UI_PORT`` → ``web_ui.port``（[1, 65535]）
-* ``AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE`` → ``web_ui.language``
-
-对标 ``mcp-feedback-enhanced`` 的 ``MCP_WEB_HOST`` / ``MCP_WEB_PORT`` /
-``MCP_LANGUAGE`` 风格，但用项目现有的 ``AI_INTERVENTION_AGENT_*`` 命名
-前缀（与 ``AI_INTERVENTION_AGENT_CONFIG_FILE`` /
-``AI_INTERVENTION_AGENT_LOG_LEVEL`` 等保持一致）。
-
-本测试守护三条 invariant：
-
-1. env 未设置时 ``get_web_ui_config()`` 行为不变（与未引入 env override
-   前的契约完全相同）；
-2. env 合法值能命中覆盖路径（host / port / language 各一例）；
-3. env 非法值（int 解析失败 / 越界 / 空白）记 warning 并 fallback 到
-   config.toml 默认值，**不抛异常**——env override 是便利路径，错值
-   不应让 server 启动失败。
+``HOST`` / ``PORT`` / ``LANGUAGE`` 在启动时覆盖 ``config.toml`` 对应字段。
+未设置时行为不变；合法值生效；非法值记 warning 并回退，不阻止启动。
 """
 
 from __future__ import annotations

@@ -1,8 +1,4 @@
-"""
-AI Intervention Agent - Server 函数测试
-
-针对 server.py 中各种函数的单元测试
-"""
+"""``ai_intervention_agent.server`` 单元与集成行为测试。"""
 
 import asyncio
 import inspect
@@ -50,7 +46,7 @@ class TestValidateInput(unittest.TestCase):
         self.assertEqual(message, "")
 
     def test_validate_long_message_truncation(self):
-        """测试长消息截断（R166：相对 MAX_MESSAGE_LENGTH 测试，避免硬编码漂移）"""
+        """长消息按 ``MAX_MESSAGE_LENGTH`` 截断。"""
         from ai_intervention_agent.server import MAX_MESSAGE_LENGTH, validate_input
 
         long_message = "测" * (MAX_MESSAGE_LENGTH + 1000)
@@ -71,7 +67,7 @@ class TestValidateInput(unittest.TestCase):
         self.assertIsInstance(options, list)
 
     def test_validate_long_option_truncation(self):
-        """测试长选项截断（R166：相对 MAX_OPTION_LENGTH，避免硬编码漂移）"""
+        """长选项按 ``MAX_OPTION_LENGTH`` 截断。"""
         from ai_intervention_agent.server import MAX_OPTION_LENGTH, validate_input
 
         long_option = "x" * (MAX_OPTION_LENGTH + 500)
@@ -164,16 +160,7 @@ class TestWaitForTaskCompletion(unittest.TestCase):
     """等待任务完成函数测试"""
 
     def test_wait_for_task_completion_exists(self):
-        """测试函数存在。
-
-        R106：原实现用 ``try: import ...; except ImportError:
-        self.skipTest(...)`` 包住 import，把"server 公共 API 被重命名/
-        删除" silent skip 掉。但顶层已经 ``import ai_intervention_agent.
-        server as server``，能跑到这一行说明 module 能 import；唯一的
-        ImportError 触发条件就是公开符号缺失——这是真 bug，不是合法
-        skip。R106 改成 hard import：``ImportError`` 自然变成 pytest
-        test ERROR（fail-loud），与 R96/R104/R105 silent-skip 修复同 spirit。
-        """
+        """``wait_for_task_completion`` 须为可导入的公开 API（缺失应报错而非 skip）。"""
         from ai_intervention_agent.server import wait_for_task_completion
 
         self.assertTrue(callable(wait_for_task_completion))
@@ -183,7 +170,7 @@ class TestEnsureWebUIRunning(unittest.TestCase):
     """确保 Web UI 运行函数测试"""
 
     def test_ensure_web_ui_running_exists(self):
-        """测试函数存在（R106 同款修复）。"""
+        """``ensure_web_ui_running`` 须为可导入的公开 API。"""
         from ai_intervention_agent.server import ensure_web_ui_running
 
         self.assertTrue(callable(ensure_web_ui_running))
@@ -215,7 +202,7 @@ class TestLaunchFeedbackUI(unittest.TestCase):
     """启动反馈 UI 函数测试"""
 
     def test_launch_feedback_ui_exists(self):
-        """测试函数存在（R106 同款修复）。"""
+        """``interactive_feedback`` 须为可导入的公开 API。"""
         from ai_intervention_agent.server import launch_feedback_ui
 
         self.assertTrue(callable(launch_feedback_ui))
@@ -225,14 +212,14 @@ class TestServerConstants(unittest.TestCase):
     """服务器常量测试"""
 
     def test_max_message_length(self):
-        """测试最大消息长度常量（R106 同款修复）。"""
+        """``MAX_MESSAGE_LENGTH`` 须存在。"""
         from ai_intervention_agent.server import MAX_MESSAGE_LENGTH
 
         self.assertIsInstance(MAX_MESSAGE_LENGTH, int)
         self.assertGreater(MAX_MESSAGE_LENGTH, 0)
 
     def test_max_option_length(self):
-        """测试最大选项长度常量（R106 同款修复）。"""
+        """``MAX_OPTION_LENGTH`` 须存在。"""
         from ai_intervention_agent.server import MAX_OPTION_LENGTH
 
         self.assertIsInstance(MAX_OPTION_LENGTH, int)
@@ -243,7 +230,7 @@ class TestServerLogger(unittest.TestCase):
     """服务器日志测试"""
 
     def test_logger_exists(self):
-        """测试日志器存在（R106 同款修复）。"""
+        """server 模块日志器须存在。"""
         from ai_intervention_agent.server import logger
 
         self.assertIsNotNone(logger)
@@ -253,10 +240,7 @@ class TestInteractiveFeedbackTool(unittest.TestCase):
     """交互式反馈工具测试"""
 
     def test_interactive_feedback_exists(self):
-        """测试 interactive_feedback 函数存在（R106 同款修复）。
-
-        ``interactive_feedback`` 可能是被 MCP 装饰器处理的异步函数。
-        """
+        """``interactive_feedback`` 须存在（可为装饰后的异步函数）。"""
         from ai_intervention_agent.server import interactive_feedback
 
         self.assertIsNotNone(interactive_feedback)
@@ -384,9 +368,7 @@ class TestServerValidateInputAdvanced(unittest.TestCase):
         self.assertIsInstance(options, list)
 
 
-# ============================================================================
 # 更多边界测试
-# ============================================================================
 
 
 class TestServerAsyncFunctions(unittest.TestCase):
@@ -459,9 +441,7 @@ class TestServerWebUIManagement(unittest.TestCase):
         self.assertIsNotNone(wait_for_task_completion)
 
 
-# ============================================================================
-# web_ui.py 深度测试
-# ============================================================================
+# web_ui.py 测试
 
 
 def run_tests():
@@ -485,9 +465,7 @@ def run_tests():
     return result.wasSuccessful()
 
 
-# ---------------------------------------------------------------------------
-# 边界路径补充（原 test_server_extended.py）
-# ---------------------------------------------------------------------------
+# 边界路径补充
 
 
 _SERVER_DIR = Path(server.__file__ or ".").resolve().parent
@@ -590,14 +568,7 @@ class TestEnsureConfigCallbacksRegistered(unittest.TestCase):
             service_manager._config_callbacks_registered = original
 
 
-# ═══════════════════════════════════════════════════════════════════════════
-#  get_task_queue / _shutdown_global_task_queue
-#
-#  R20.8 后实现已迁移到 task_queue_singleton 模块；server.{get_task_queue,
-#  _shutdown_global_task_queue} 是 re-export。测试同时验证 server 入口的
-#  公开 API 行为，并在 task_queue_singleton 模块上 patch 全局单例（不再
-#  存在 server._global_task_queue 这个模块变量）。
-# ═══════════════════════════════════════════════════════════════════════════
+# get_task_queue / _shutdown_global_task_queue（实现在 task_queue_singleton，server 为 re-export）
 import ai_intervention_agent.task_queue_singleton as task_queue_singleton
 
 
@@ -614,13 +585,7 @@ class TestGetTaskQueue(unittest.TestCase):
             task_queue_singleton._global_task_queue = original
 
     def test_re_export_identity(self):
-        """server.get_task_queue 必须是 task_queue_singleton.get_task_queue 的别名。
-
-        R20.8 优化依赖此恒等关系：web_ui 子进程从 task_queue_singleton 直接
-        import，而 server.get_task_queue 仍作为公开 API 暴露——两者必须返
-        回**完全相同的 callable**，否则会出现「外部调用 server.get_task_queue
-        命中实例 A，内部 web_ui 调用拿到实例 B」的双单例分裂 bug。
-        """
+        """``server.get_task_queue`` 与 ``task_queue_singleton.get_task_queue`` 须为同一对象。"""
         self.assertIs(server.get_task_queue, task_queue_singleton.get_task_queue)
 
 
@@ -1311,15 +1276,7 @@ class TestUpdateWebContent(unittest.TestCase):
 # ═══════════════════════════════════════════════════════════════════════════
 class TestWaitForTaskCompletionExtended(unittest.TestCase):
     def _mock_async_client(self, get_side_effect=None, get_return_value=None):
-        """构建 mock AsyncClient，get 方法返回 awaitable。
-
-        R23.1：``_sse_listener`` 也走 ``service_manager.get_async_client``，
-        所以 mock client 必须显式让 ``stream(...)`` 抛异常表示"SSE 不可用"，
-        否则 MagicMock 默认让 ``async with sc.stream(...)`` 走 happy path 然后
-        触发 ``aiter_lines()`` AsyncMock 未 await 的 RuntimeWarning。SSE 阻断
-        后 listener 在 finally 里 ``sse_connected.clear()``，``_poll_fallback``
-        以 2s fast cadence 接管，本测试套用的就是 poll-only 路径。
-        """
+        """Mock AsyncClient：`stream` 须抛错以免 SSE 默认路径；测试走 poll fallback。"""
         from unittest.mock import AsyncMock
 
         mock_client = MagicMock()
@@ -1409,7 +1366,7 @@ class TestWaitForTaskCompletionExtended(unittest.TestCase):
 
         mock_client = MagicMock()
         mock_client.get = AsyncMock(side_effect=mock_get)
-        # R23.1：阻 SSE 主循环（详见 _mock_async_client docstring）
+        # mock ``stream`` 抛错，走 poll fallback（见 _mock_async_client）
         mock_client.stream = MagicMock(side_effect=RuntimeError("SSE blocked in test"))
         mock_get_client.return_value = mock_client
         result = asyncio.run(server.wait_for_task_completion("t-flaky", timeout=10))
@@ -1441,7 +1398,7 @@ class TestWaitForTaskCompletionExtended(unittest.TestCase):
 
         mock_client = MagicMock()
         mock_client.get = AsyncMock(side_effect=mock_get)
-        # R23.1：阻 SSE 主循环
+        # 同上：阻断 SSE 主循环
         mock_client.stream = MagicMock(side_effect=RuntimeError("SSE blocked in test"))
         mock_get_client.return_value = mock_client
         result = asyncio.run(server.wait_for_task_completion("t-retry", timeout=10))
@@ -1470,7 +1427,7 @@ class TestWaitForTaskCompletionExtended(unittest.TestCase):
 
         mock_client = MagicMock()
         mock_client.get = AsyncMock(side_effect=mock_get)
-        # R23.1：阻 SSE 主循环
+        # 同上：阻断 SSE 主循环
         mock_client.stream = MagicMock(side_effect=RuntimeError("SSE blocked in test"))
         mock_get_client.return_value = mock_client
         result = asyncio.run(server.wait_for_task_completion("t-json", timeout=10))
@@ -1499,36 +1456,19 @@ class TestWaitForTaskCompletionExtended(unittest.TestCase):
 
         mock_client = MagicMock()
         mock_client.get = AsyncMock(side_effect=mock_get)
-        # R23.1：阻 SSE 主循环
+        # 同上：阻断 SSE 主循环
         mock_client.stream = MagicMock(side_effect=RuntimeError("SSE blocked in test"))
         mock_get_client.return_value = mock_client
         result = asyncio.run(server.wait_for_task_completion("t-type", timeout=10))
         self.assertEqual(result.get("user_input"), "ok")
 
 
-# ═══════════════════════════════════════════════════════════════════════════
-#  R13·B1 Ghost-task cleanup contract
-# ═══════════════════════════════════════════════════════════════════════════
+# Ghost-task cleanup（timeout / cancel）
 class TestGhostTaskCleanupOnTimeout(unittest.TestCase):
-    """``wait_for_task_completion`` 必须在 timeout / cancel 路径通知 web_ui
-    清理 ``task_queue`` 中的 ghost task；正常完成路径必须**不**触发 close
-    （会跟 ``/api/submit → complete_task`` 形成 race，且后台清理 GC 已经会
-    在 10 秒后接手）。这条契约由本类锁住。
-
-    历史 bug 详见 ``server_feedback._close_orphan_task_best_effort`` 的
-    docstring：MCP 客户端 timeout 后重新 invoke 会让旧 task 一直占着 active
-    槽位，前端展示错乱的 prompt，用户提交反馈被绑到旧 task_id，新 task
-    永远 timeout，死循环。
-    """
+    """timeout 或 cancel 时须通知 web_ui 清理 ghost task；正常完成不得 close。"""
 
     def _make_async_client(self, get_side_effect):
-        """构建 mock AsyncClient：``get`` 走业务 mock，``post`` 单独锁住调用次数。
-
-        R23.1：``stream`` 必须显式 raise，让 ``_sse_listener`` 走 graceful
-        degradation 退出，poll fallback 接管。否则 MagicMock 默认让 SSE 主循环
-        进入 ``aiter_lines()`` 触发未 await 的 RuntimeWarning。详见
-        ``TestWaitForTaskCompletionExtended._mock_async_client``。
-        """
+        """Mock AsyncClient：`stream` 抛错走 poll 路径；单独统计 ``post``。"""
         from unittest.mock import AsyncMock
 
         client = MagicMock()
@@ -1577,7 +1517,7 @@ class TestGhostTaskCleanupOnTimeout(unittest.TestCase):
     @patch("ai_intervention_agent.service_manager.get_web_ui_config")
     @patch("ai_intervention_agent.service_manager.get_async_client")
     def test_completed_path_does_not_call_close(self, mock_get_client, mock_get_cfg):
-        """正常完成路径必须**不**调 close（避免和 complete_task race）。"""
+        """正常完成路径不得调 close（避免和 complete_task race）。"""
         mock_get_cfg.return_value = (_make_config(), 120)
 
         async def already_done(*_args, **_kwargs):
@@ -1651,9 +1591,9 @@ class TestGhostTaskCleanupOnTimeout(unittest.TestCase):
 
         client = MagicMock()
         client.get = AsyncMock(side_effect=always_pending)
-        # close 内部抛 ConnectError —— 模拟 web_ui 已经下线
+        # close 内部抛 ConnectError，模拟 web_ui 已经下线
         client.post = AsyncMock(side_effect=httpx.ConnectError("web_ui down"))
-        # R23.1：阻止 SSE 主循环进入 mock 默认 aiter_lines 路径
+        # mock ``stream`` 抛错，避免 SSE 默认 happy path
         client.stream = MagicMock(side_effect=RuntimeError("SSE blocked in test"))
         mock_get_client.return_value = client
 
@@ -1691,37 +1631,9 @@ class TestGhostTaskCleanupOnTimeout(unittest.TestCase):
                 )
 
 
-# ═══════════════════════════════════════════════════════════════════════════
-#  R17.4 — retry-before-close protects against SSE-completed + transient
-#          fetch-failure ghost-close race
-# ═══════════════════════════════════════════════════════════════════════════
+# retry-before-close（避免 completed 任务被误 close）
 class TestRetryFetchBeforeClose(unittest.TestCase):
-    """``wait_for_task_completion`` 的 finally 必须在 ``_close_orphan_task_best_effort``
-    之前 retry ``_fetch_result``——避免"SSE 报告 completed + 首次 fetch
-    撞短暂网络抖动"导致 ``close`` 把已 completed 的 task（连同 user feedback）
-    永久删掉的 race。
-
-    历史 bug 推导：
-        T0  user 提交反馈 → web_ui ``/api/submit`` → ``task_queue.complete_task``
-            → status=COMPLETED + ``result`` 写入
-        T1  SSE 推送 ``task_changed(new_status=completed)``
-        T2  ``_sse_listener`` 收到 → 调 ``_fetch_result()`` → **撞短暂 503
-            / connection error / DNS 抖动** → 返回 None
-        T3  ``completion.set()`` → finally 执行
-        T4  R17.4 之前：``result_box[0] is None`` → ``_close_orphan_task_best_effort``
-            → ``POST /close`` → web_ui ``remove_task`` → COMPLETED task 连
-            同 result 被立即删掉
-        T5  最后一行 ``_fetch_result()`` retry → 404 → ``_make_resubmit_response``
-            → AI 让用户重新提交
-
-        用户白填一遍反馈，零日志告警（log 只看到 "ghost task cleanup"
-        和 "resubmit"，看不出实际 result 在 T2 fetch 抖动时已存在）。
-
-    本组测试用 mock 驱动 ``_fetch_result``：第 1 次返回 None（模拟抖动），
-    第 2 次返回 completed result（模拟抖动恢复）。修复后必须：
-        - retry 命中 result，``post`` (close) 调用次数为 0；
-        - 最终返回值是 retry 拿到的 result，不是 ``_make_resubmit_response``。
-    """
+    """finally 里先 retry ``_fetch_result`` 再 close，避免 completed 任务因短暂 fetch 失败被删掉。"""
 
     @patch("ai_intervention_agent.service_manager.get_web_ui_config")
     @patch("ai_intervention_agent.service_manager.get_async_client")
@@ -1741,7 +1653,7 @@ class TestRetryFetchBeforeClose(unittest.TestCase):
         async def stateful_get(*_args, **_kwargs):
             call_log["get_count"] += 1
             if call_log["get_count"] == 1:
-                # 首次抖动：503——_fetch_result 在 except Exception 路径
+                # 首次抖动 503：_fetch_result 在 except Exception 路径
                 # 返回 None，正好复现"SSE 看到 completed + 本地 fetch 失败"
                 resp = MagicMock()
                 resp.status_code = 503
@@ -1760,7 +1672,7 @@ class TestRetryFetchBeforeClose(unittest.TestCase):
         post_mock = AsyncMock()
         post_mock.return_value = MagicMock(status_code=200)
         client.post = post_mock
-        # R23.1：阻 SSE 主循环，让 retry-before-close 路径独立可测
+        # 阻断 SSE，单独测 retry-before-close
         client.stream = MagicMock(side_effect=RuntimeError("SSE blocked in test"))
         mock_get_client.return_value = client
 
@@ -1774,7 +1686,7 @@ class TestRetryFetchBeforeClose(unittest.TestCase):
             f"retry 必须把 result 救回来，实际：{result}",
         )
 
-        # 2) close 一次都不应被调——因为 retry 成功后 result_box[0] 已填
+        # 2) close 一次都不应被调，因为 retry 成功后 result_box[0] 已填
         self.assertEqual(
             post_mock.call_count,
             0,
@@ -1794,12 +1706,7 @@ class TestRetryFetchBeforeClose(unittest.TestCase):
     def test_retry_still_failing_falls_back_to_close(
         self, mock_get_client, mock_get_cfg
     ):
-        """retry 也失败 → 走原 R13·B1 close 路径，行为完全等价于修复前。
-
-        R165：把 retry backoff 序列 patch 成 (0.0,) 一次性 retry，让本测试在
-        ~2s（外层 timeout）内完成，不需要额外等 R165 引入的 ~1.85s 退避总长。
-        语义不变：retry 仍失败 → close 路径仍被走。
-        """
+        """retry 仍失败时仍应 close orphan task。"""
         from unittest.mock import AsyncMock
 
         mock_get_cfg.return_value = (_make_config(), 120)
@@ -1818,7 +1725,7 @@ class TestRetryFetchBeforeClose(unittest.TestCase):
         post_mock = AsyncMock()
         post_mock.return_value = MagicMock(status_code=200)
         client.post = post_mock
-        # R23.1：阻 SSE 主循环，让 poll-only fallback 路径独立可测
+        # 阻断 SSE，poll-only 路径
         client.stream = MagicMock(side_effect=RuntimeError("SSE blocked in test"))
         mock_get_client.return_value = client
 
@@ -1837,7 +1744,7 @@ class TestRetryFetchBeforeClose(unittest.TestCase):
         self.assertGreaterEqual(
             post_mock.call_count,
             1,
-            "retry 失败时仍必须走 ghost-task close 路径以兼容 R13·B1",
+            "retry 失败时仍必须走 ghost-task close 路径",
         )
 
     @patch("ai_intervention_agent.service_manager.get_web_ui_config")
@@ -1871,7 +1778,7 @@ class TestRetryFetchBeforeClose(unittest.TestCase):
         client.get = AsyncMock(side_effect=already_done)
         post_mock = AsyncMock()
         client.post = post_mock
-        # R23.1：阻 SSE 主循环，让 fast poll 完成路径独立可测
+        # 阻断 SSE，fast poll 完成路径
         client.stream = MagicMock(side_effect=RuntimeError("SSE blocked in test"))
         mock_get_client.return_value = client
 
@@ -1881,15 +1788,9 @@ class TestRetryFetchBeforeClose(unittest.TestCase):
         self.assertEqual(post_mock.call_count, 0, "完成路径不应触发 close（不变契约）")
 
 
-# ═══════════════════════════════════════════════════════════════════════════
-#  R165 — 多次指数退避 retry-before-close，覆盖更长的网络抖动窗口
-# ═══════════════════════════════════════════════════════════════════════════
+# 多次退避 retry-before-close
 class TestRetryBackoffSequenceR165(unittest.TestCase):
-    """R165 扩展 R17.4 的单次 retry 为指数退避多次 retry。
-
-    历史 R17.4 测试覆盖的是"首次抖动 + 立即恢复"的 race；R165 测试覆盖更
-    严苛的场景：网络抖动持续若干次，必须靠多次 retry 才能拿回 result。
-    """
+    """指数退避多次 retry 后仍应拿回 result，跳过 close。"""
 
     def setUp(self):
         # 每条测试用例都把 backoff 序列 patch 成全 0 加快测试运行；序列本身
@@ -1904,11 +1805,7 @@ class TestRetryBackoffSequenceR165(unittest.TestCase):
     @patch("ai_intervention_agent.service_manager.get_web_ui_config")
     @patch("ai_intervention_agent.service_manager.get_async_client")
     def test_retry_recovers_after_multiple_jitters(self, mock_get_client, mock_get_cfg):
-        """连续 3 次抖动 + 第 4 次恢复：R165 多次 retry 必须救回 result。
-
-        R17.4 单次 retry 无法覆盖这种持续抖动；R165 改成 5 次退避 retry 后
-        覆盖到典型的 TLS 重协商 / cellular handoff 等持续 ~1s 的抖动窗口。
-        """
+        """连续 fetch 失败后恢复，多次 retry 须救回 result。"""
         from unittest.mock import AsyncMock
 
         mock_get_cfg.return_value = (_make_config(), 120)
@@ -1953,7 +1850,7 @@ class TestRetryBackoffSequenceR165(unittest.TestCase):
         self.assertEqual(
             result,
             completed_result,
-            f"R165 多次 retry 必须能救回持续抖动后的 result，实际：{result}",
+            f"多次 retry 必须能救回持续抖动后的 result，实际：{result}",
         )
         # close 绝对不应该被调
         self.assertEqual(
@@ -1966,15 +1863,11 @@ class TestRetryBackoffSequenceR165(unittest.TestCase):
         self.assertGreaterEqual(
             call_log["get_count"],
             4,
-            f"R165 必须做至少 4 次 GET 才能覆盖持续抖动，实际：{call_log['get_count']}",
+            f"必须做至少 4 次 GET 才能覆盖持续抖动，实际：{call_log['get_count']}",
         )
 
     def test_backoff_sequence_starts_with_zero(self):
-        """R165 退避序列第 0 项必须是 0（立即重试一次），覆盖单次 TCP RST 重连。
-
-        没有这个"立即试一次"，第一次抖动后还要等 100ms 才重试，对快速恢
-        复的瞬时故障不友好。这条 invariant 测试守住设计意图。
-        """
+        """退避序列首项为 0，表示首次 retry 无延迟。"""
 
         # patch 影响 setUp 里的，这里直接 import 原始值需要 stop patcher
         self._backoff_patcher.stop()
@@ -1987,12 +1880,12 @@ class TestRetryBackoffSequenceR165(unittest.TestCase):
             self.assertEqual(
                 real_backoff[0],
                 0.0,
-                "R165 第 0 项必须是 0（立即重试），覆盖单次 TCP RST 等瞬时故障",
+                "第 0 项必须是 0（立即重试），覆盖单次 TCP RST 等瞬时故障",
             )
             self.assertGreaterEqual(
                 len(real_backoff),
                 3,
-                "R165 必须有至少 3 次 retry 才能覆盖典型抖动窗口",
+                "必须有至少 3 次 retry 才能覆盖典型抖动窗口",
             )
             # 后续项必须递增（指数退避语义）
             for i in range(1, len(real_backoff)):
@@ -2084,7 +1977,7 @@ class TestCleanupServices(unittest.TestCase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  main() — 基本重试循环
+#  main() 基本重试循环
 # ═══════════════════════════════════════════════════════════════════════════
 class TestMain(unittest.TestCase):
     @patch("ai_intervention_agent.server.mcp")
@@ -2113,7 +2006,7 @@ class TestMain(unittest.TestCase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  ServiceManager — 深层路径
+#  ServiceManager 深层路径
 # ═══════════════════════════════════════════════════════════════════════════
 class TestServiceManagerDeep(unittest.TestCase):
     def setUp(self):
@@ -2163,14 +2056,7 @@ class TestServiceManagerDeep(unittest.TestCase):
             self.assertTrue(sm._should_exit)
 
     def test_signal_handler_sigterm_main_thread_raises_keyboardinterrupt(self):
-        """R17.5: SIGTERM 在主线程必须 raise KeyboardInterrupt 让 mcp.run() 退出。
-
-        反向锁：注册自定义 SIGTERM handler 后，Python 默认的 ``raise SystemExit``
-        被吞掉。如果 handler 不主动 raise，cleanup 完成后 mcp.run() 的 stdio
-        loop 会继续阻塞，进程变僵尸（监督程序发 SIGTERM 没反应）。这条
-        测试锁住"必须显式抛出 KeyboardInterrupt"的不变量，未来谁删掉
-        ``raise KeyboardInterrupt`` 这一行立即红线。
-        """
+        """主线程 SIGTERM 处理须 raise ``KeyboardInterrupt``，以便 ``mcp.run()`` 退出。"""
         sm = server.ServiceManager()
         with patch.object(sm, "cleanup_all"):
             with self.assertRaises(KeyboardInterrupt) as cm:
@@ -2180,7 +2066,7 @@ class TestServiceManagerDeep(unittest.TestCase):
         self.assertTrue(sm._should_exit)
 
     def test_signal_handler_sigint_main_thread_raises_keyboardinterrupt(self):
-        """R17.5: SIGINT 在主线程必须 raise KeyboardInterrupt（保持与 Python 默认行为兼容）"""
+        """主线程 SIGINT 须 raise ``KeyboardInterrupt``。"""
         sm = server.ServiceManager()
         with patch.object(sm, "cleanup_all"):
             with self.assertRaises(KeyboardInterrupt) as cm:
@@ -2189,12 +2075,7 @@ class TestServiceManagerDeep(unittest.TestCase):
         self.assertTrue(sm._should_exit)
 
     def test_signal_handler_calls_cleanup_before_raising(self):
-        """R17.5: cleanup_all 必须在 KeyboardInterrupt 抛出**之前**完成。
-
-        反向锁：如果未来谁把 ``raise KeyboardInterrupt`` 移到 ``cleanup_all``
-        之前，cleanup 永远不会跑，web_ui 子进程、ThreadPool、httpx client
-        都会泄漏。本测试用调用顺序追踪锁住"先 cleanup 再 raise"。
-        """
+        """须先 ``cleanup_all`` 再 raise ``KeyboardInterrupt``。"""
         sm = server.ServiceManager()
         order: list[str] = []
 
@@ -2297,13 +2178,7 @@ class TestServiceManagerDeep(unittest.TestCase):
         return_value=False,
     )
     def test_cleanup_all_shutdown_notification_manager(self, _, mock_nm):
-        """R25.2: cleanup_all 走「已加载过通知系统」路径时仍然 shutdown 单例。
-
-        新的懒加载实现把 ``notification_manager`` 单例从模块顶层 import 改成
-        ``_notification_manager_singleton`` 私有引用，由 ``_ensure_notification_system_loaded``
-        填充；测试这里直接 patch 私有名 + 把 ``_notification_initialized`` 翻成 True，
-        模拟「已经被某个调用方触发过加载」的状态。
-        """
+        """通知系统已懒加载时 ``cleanup_all`` 仍须 shutdown 单例。"""
         sm = server.ServiceManager()
         sm.cleanup_all(shutdown_notification_manager=True)
         mock_nm.shutdown.assert_called_once()
@@ -2316,7 +2191,7 @@ class TestServiceManagerDeep(unittest.TestCase):
         return_value=False,
     )
     def test_cleanup_all_shutdown_notification_manager_failure(self, _, mock_nm):
-        """R25.2: shutdown 抛错时 cleanup_all 仍然吞掉异常继续走完。"""
+        """shutdown 抛错时 ``cleanup_all`` 仍应吞掉异常并继续。"""
         mock_nm.shutdown.side_effect = RuntimeError("shutdown fail")
         sm = server.ServiceManager()
         sm.cleanup_all(shutdown_notification_manager=True)
@@ -2341,7 +2216,7 @@ class TestServiceManagerDeep(unittest.TestCase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  create_http_session — 旧客户端关闭后重建
+#  create_http_session：旧客户端关闭后重建
 # ═══════════════════════════════════════════════════════════════════════════
 class TestCreateHttpSessionDeep(unittest.TestCase):
     def setUp(self):
@@ -2384,7 +2259,7 @@ class TestGetAsyncClient(unittest.TestCase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  cleanup_services — httpx 客户端关闭
+#  cleanup_services：httpx 客户端关闭
 # ═══════════════════════════════════════════════════════════════════════════
 class TestCleanupServicesHttpx(unittest.TestCase):
     @patch("ai_intervention_agent.service_manager.ServiceManager")
@@ -2415,7 +2290,7 @@ class TestCleanupServicesHttpx(unittest.TestCase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  is_web_service_running — 外层异常
+#  is_web_service_running：外层异常
 # ═══════════════════════════════════════════════════════════════════════════
 class TestIsWebServiceRunningDeep(unittest.TestCase):
     @patch(
@@ -2427,7 +2302,7 @@ class TestIsWebServiceRunningDeep(unittest.TestCase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  health_check_service — 非 RequestException 的异常
+#  health_check_service：非 RequestException 的异常
 # ═══════════════════════════════════════════════════════════════════════════
 class TestHealthCheckServiceDeep(unittest.TestCase):
     @patch("ai_intervention_agent.service_manager.create_http_session")
@@ -2443,7 +2318,7 @@ class TestHealthCheckServiceDeep(unittest.TestCase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  update_web_content — 补充分支
+#  update_web_content：补充分支
 # ═══════════════════════════════════════════════════════════════════════════
 class TestUpdateWebContentDeep(unittest.TestCase):
     @patch("ai_intervention_agent.service_manager.create_http_session")
@@ -2658,14 +2533,7 @@ class TestStartWebService(unittest.TestCase):
     @patch("ai_intervention_agent.service_manager.health_check_service")
     @patch("ai_intervention_agent.service_manager.subprocess.Popen")
     def test_notification_init_success(self, mock_popen, mock_hc, mock_sleep):
-        """R25.2: 懒加载下，``start_web_service`` 通过 ``_ensure_notification_system_loaded``
-        拿到 ``(nm_singleton, init_fn)`` 两个引用并调用 ``init_fn(nm_singleton.get_config())``。
-
-        ``_ensure_notification_system_loaded`` 内部会 ``import notification_manager`` /
-        ``import notification_providers``——为了避免真实加载 + 影响进程级单例状态，这里
-        直接 patch 整个 ``_ensure_notification_system_loaded`` 让它返回两个 mock，断言
-        ``init_fn`` 被以 ``nm.get_config()`` 调用过。
-        """
+        """``start_web_service`` 应用通知配置时须调用懒加载返回的 init 函数。"""
         mock_proc = MagicMock()
         mock_proc.pid = 1003
         mock_popen.return_value = mock_proc
@@ -2691,11 +2559,7 @@ class TestStartWebService(unittest.TestCase):
     @patch("ai_intervention_agent.service_manager.health_check_service")
     @patch("ai_intervention_agent.service_manager.subprocess.Popen")
     def test_notification_init_failure(self, mock_popen, mock_hc, mock_sleep):
-        """R25.2: 通知系统初始化失败不影响服务启动（懒加载版）。
-
-        与 success 用同样的 patch 策略；这里把 ``init_fn`` 的 ``side_effect`` 设成
-        RuntimeError，验证异常被吞掉、``start_web_service`` 仍然走完正常流程。
-        """
+        """通知 init 失败不得阻止 ``start_web_service`` 完成。"""
         mock_proc = MagicMock()
         mock_proc.pid = 1004
         mock_popen.return_value = mock_proc
@@ -2717,18 +2581,9 @@ class TestStartWebService(unittest.TestCase):
             server.start_web_service(cfg, script_dir)
 
 
-# ═══════════════════════════════════════════════════════════════════════════
-#  R17.1 — _is_port_available pre-flight check for start_web_service
-# ═══════════════════════════════════════════════════════════════════════════
+# _is_port_available pre-flight（start_web_service）
 class TestIsPortAvailable(unittest.TestCase):
-    """直接验 ``_is_port_available`` 行为契约。
-
-    why：
-        ``start_web_service`` 在 R17.1 之前依赖 15s health-check loop 间接
-        发现端口冲突，错误码模糊（``start_timeout``）。pre-flight check
-        让端口冲突立刻 fail-fast 为 ``port_in_use``，本组测试锁住该函数
-        的核心契约：可绑定→True，被占→False，权限不足→False。
-    """
+    """``_is_port_available``：可绑定为 True，占用或权限不足为 False。"""
 
     def test_returns_true_for_unbound_high_port(self):
         """随机高端口（OS 分配）必然可绑定。"""
@@ -2764,7 +2619,7 @@ class TestIsPortAvailable(unittest.TestCase):
     def test_returns_false_for_privileged_port_when_unprivileged(self):
         """非 root 进程 bind 80 端口必然 EACCES，应当返回 False。
 
-        skip：root 跑 CI 时 bind 80 可能成功——直接跳过避免误报。
+        skip：root 跑 CI 时 bind 80 可能成功，直接跳过避免误报。
         """
         import os
 
@@ -2793,7 +2648,7 @@ class TestStartWebServicePortInUse(unittest.TestCase):
 
     锁定：
         1. health_check 失败 + 端口被占 → 立刻抛 ``port_in_use``，
-           **不会**走到 subprocess.Popen
+           不得走到 subprocess.Popen
         2. 错误码必须是 ``port_in_use``，便于上层（CLI / Web UI）做
            精确文案 / 自动选端口
     """
@@ -2874,9 +2729,7 @@ class TestStartWebServicePortInUse(unittest.TestCase):
 #  ensure_web_ui_running (async)
 # ═══════════════════════════════════════════════════════════════════════════
 class TestEnsureWebUIRunningExtended(unittest.TestCase):
-    # R888：``ensure_web_ui_running`` 先做 TCP 预检，端口没人听就不发 HTTP 探测直接去启动。
-    # 这几个用例用假 client 模拟“Web UI 在跑”，没有真的监听者，所以把预检固定成“端口开着”，
-    # 否则在没有进程占用该端口的机器上会真的去起一个 Web UI 子进程。
+    # 下列用例 mock TCP 预检为端口已占用，避免无监听者时真起 Web UI 子进程
     @patch(
         "ai_intervention_agent.service_manager.is_web_service_running",
         return_value=True,
@@ -3111,7 +2964,7 @@ class TestLaunchFeedbackUIExtended(unittest.TestCase):
         self.assertIn(NotificationType.SYSTEM, types)
         self.assertIn(NotificationType.SOUND, types)
         self.assertIn(NotificationType.BARK, types)
-        # R740: 没有提供者的渠道不是投递失败，不能触发重试和降级告警
+        # 无配置提供者的渠道不算投递失败，不触发重试告警
         self.assertIs(call_kwargs.get("skip_unavailable"), True)
 
     @patch("ai_intervention_agent.server_feedback.asyncio.run")
@@ -3547,7 +3400,7 @@ class TestInteractiveFeedback(unittest.TestCase):
         self.assertIn(NotificationType.SYSTEM, types)
         self.assertIn(NotificationType.SOUND, types)
         self.assertIn(NotificationType.BARK, types)
-        # R740: 没有提供者的渠道不是投递失败，不能触发重试和降级告警
+        # 无配置提供者的渠道不算投递失败，不触发重试告警
         self.assertIs(call_kwargs.get("skip_unavailable"), True)
 
     @patch("ai_intervention_agent.server_feedback.wait_for_task_completion")
@@ -3740,7 +3593,7 @@ class TestInteractiveFeedback(unittest.TestCase):
     def test_fallback_dict_with_text_field(
         self, mock_tid, mock_cfg, mock_ensure, mock_wait
     ):
-        """dict 有 text 字段但不只有 text — 走兜底路径"""
+        """dict 有 text 字段但不只有 text，走兜底路径"""
         mock_cfg.return_value = (_make_config(), 120)
         mock_ensure.return_value = None
         mock_wait.return_value = {"text": "fallback", "extra": True}

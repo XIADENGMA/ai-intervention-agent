@@ -3,7 +3,7 @@
 The Web UI process needs Flask and route definitions early, but it should not
 load configuration singletons, Pydantic section models, or the TaskQueue model
 graph until a route or startup hook actually needs them. These tests use fresh
-subprocesses so ``sys.modules`` reflects a real cold import rather than pytest's
+subprocesses so ``sys.modules`` reflects a real cold import, not pytest's
 already-warmed module graph.
 """
 

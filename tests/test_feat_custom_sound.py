@@ -1,22 +1,8 @@
-"""feat-custom-sound (mining-cycle-1 §3.4) — 自定义通知音效上传契约。
+"""自定义通知音效上传契约。
 
-背景
-----
-对标 mcp-feedback-enhanced v2.6.0 "Built-in multiple sound effects, custom
-audio upload support, volume control"。本仓库之前只有内置音效，缺自定义
-上传路径。
-
-本 cycle 实现：
-- ``notification-manager.js``：``saveCustomSoundFromFile`` /
-  ``loadCustomSoundFromStorage`` / ``hasCustomSound`` / ``getCustomSoundMeta``
-  / ``clearCustomSound`` 一组 API
-- ``playSound(null)`` 默认 dispatch 到 ``'custom'``（如果 audioBuffers
-  里有），否则 ``'default'``
-- ``web_ui.html``：通知设置 section 新增 file picker / Test / Remove
-- ``settings-manager.js::_wireCustomSoundControls``：把 UI 三 control 接到
-  notification-manager；reset 时也清自定义音效
-
-本测试套件锁 7 层 invariant，避免任何一层 silent drift。
+``notification-manager.js`` 提供自定义音效读写；``playSound(null)`` 有自定义缓冲时播
+``custom``；``web_ui.html`` 与 ``settings-manager.js`` 接 file picker / Test / Remove。
+本文件锁 API、UI 接线、时长上限与错误文案。
 """
 
 from __future__ import annotations
@@ -133,7 +119,7 @@ class TestSaveErrorCodes(unittest.TestCase):
             "read_failed",
             "storage_failed",
             "decode_failed",
-            # cr33 §8 #1 fix：duration > 30s 内存 foot-gun
+            # 超过 30s 的音频不写 localStorage
             "duration_too_long",
         ):
             self.assertIn(
@@ -143,18 +129,14 @@ class TestSaveErrorCodes(unittest.TestCase):
             )
 
     def test_duration_check_constant_and_callsite(self) -> None:
-        """cr33 §8 #1 invariant：必须存在 CUSTOM_SOUND_MAX_DURATION_S = 30
-        常量；必须在 ``saveCustomSoundFromFile`` 写 localStorage **之前**
-        做 duration check。这条 invariant 防止未来 refactor 漏掉 pre-flight
-        decode 又把 duration check 退化成"已经污染 storage 后再回滚"模式。
-        """
+        """``CUSTOM_SOUND_MAX_DURATION_S = 30`` 存在，且在写 localStorage 前做时长检查。"""
         body = self.src
         self.assertRegex(
             body,
             r"CUSTOM_SOUND_MAX_DURATION_S\s*=\s*30",
             "必须定义 CUSTOM_SOUND_MAX_DURATION_S = 30",
         )
-        # 必须在 ``localStorage.setItem`` **之前**出现 ``duration`` 检查。
+        # 必须在 ``localStorage.setItem`` 之前出现 ``duration`` 检查。
         # 简化判断：在 saveCustomSoundFromFile body 内，
         # ``preflightBuffer.duration`` 必须出现在 ``localStorage.setItem`` 之前。
         save_fn_match = re.search(
@@ -175,7 +157,7 @@ class TestSaveErrorCodes(unittest.TestCase):
         self.assertLess(
             duration_pos,
             setitem_pos,
-            "cr33 §8 #1 invariant: duration check 必须在 localStorage.setItem 之前",
+            "§8 #1 invariant: duration check 必须在 localStorage.setItem 之前",
         )
 
 
@@ -190,7 +172,7 @@ class TestPlaySoundDispatch(unittest.TestCase):
         cls.src = _read(JS_NM)
 
     def test_play_sound_default_param_is_null(self) -> None:
-        # 改成 null 是 §3.4 的核心改动：null 时 dispatch 到 'custom' fallback
+        # 改成 null 时 dispatch 到 'custom' fallback
         # 'default'；其它显式参数（'default' / 'custom'）保持原语义
         self.assertRegex(
             self.src,
@@ -388,7 +370,7 @@ class TestCssAndLocales(unittest.TestCase):
             '"tooLarge"',
             '"storageFailed"',
             '"decodeFailed"',
-            # cr33 §8 #1 fix：duration foot-gun 用户 facing 错误
+            # 超长音频的用户可见错误
             '"durationTooLong"',
         ):
             self.assertIn(err, en, f"en.json::settings.customSound.errors 必须含 {err}")
@@ -400,7 +382,7 @@ class TestCssAndLocales(unittest.TestCase):
         self.assertIn('"invalidMime"', zh)
         self.assertIn('"tooLarge"', zh)
         self.assertIn('"decodeFailed"', zh)
-        # cr33 §8 #1 fix：duration foot-gun 用户 facing 错误
+        # 超长音频的用户可见错误
         self.assertIn('"durationTooLong"', zh)
 
 

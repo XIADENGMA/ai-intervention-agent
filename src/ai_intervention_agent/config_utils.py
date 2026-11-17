@@ -102,7 +102,7 @@ def apply_legacy_key_aliases(config: dict[str, Any]) -> list[tuple[str, str, str
     （写明新旧两个键名），并把被采用的 (段, 旧名, 新名) 作为列表返回。
 
     必须在合并默认值之前调用：合并之后每个新键都带着默认值在场，"新键没写"这个判断就再也
-    做不出来。get_compat_config 先看新键，永远看得到，旧名字因此一次都没被读到过（R795）。
+    做不出来。``get_compat_config`` 先看新键，合并后旧名就认不出来了。
     新键只要在文件里（哪怕写的是默认值）就不动；旧键本身也留在原处，文件不会被改写。
     不是 dict 的段、表里没有的键一律跳过。
     """
@@ -203,7 +203,7 @@ def truncate_string(
 
 
 # 只有属主能读写。可能装着密钥的文件（config.toml 里的 Bark device key / API token、
-# 带 api_token 的备份、还没送达的通知正文）新建时用它；已经存在的文件不动（R827）。
+# 带 api_token 的备份、还没送达的通知正文）新建时用它；已经存在的文件默认不改权限。
 OWNER_ONLY_FILE_MODE = 0o600
 
 
@@ -215,7 +215,7 @@ def restrict_to_owner(path: str | os.PathLike[str]) -> None:
     try:
         os.chmod(path, OWNER_ONLY_FILE_MODE)
     except OSError as exc:
-        logger.debug(f"[R827] 无法把 {path} 收紧为仅属主可读写: {exc!r}")
+        logger.debug(f"无法把 {path} 收紧为仅属主可读写: {exc!r}")
 
 
 def _restrict_descriptor_to_owner(fd: int) -> bool:
@@ -225,7 +225,7 @@ def _restrict_descriptor_to_owner(fd: int) -> bool:
     try:
         os.fchmod(fd, OWNER_ONLY_FILE_MODE)
     except OSError as exc:
-        logger.debug(f"[R827] 无法在描述符上收紧为仅属主可读写: {exc!r}")
+        logger.debug(f"无法在描述符上收紧为仅属主可读写: {exc!r}")
         return False
     return True
 
@@ -243,7 +243,7 @@ def write_text_owner_only(
     umask 0（容器、``UMask=0000``）时还可写。这里把模式交给 ``os.open``，umask 只会再
     拿掉几位，不会放宽。
 
-    文件已经存在时默认保持它的模式——那可能是用户有意放宽的（组共享），不该悄悄收回。
+    文件已经存在时默认保持它的模式；那可能是用户有意放宽的（组共享），不该悄悄收回。
     代理自己生成的文件（备份、``.tmp``）每次都会写进当前的密钥，传 ``tighten_existing=True``
     让旧版本留下的 0644 文件在被覆盖时一并收紧：在已打开的描述符上 ``fchmod``，第一个字节
     写进去之前就是 0600；没有 ``fchmod`` 的平台（Windows）或它失败时，写完再按路径 chmod。"""
@@ -272,11 +272,10 @@ def atomic_write_text(
     """整个文件换成 ``text``：同目录的临时文件写满 → ``flush`` → ``fsync`` → ``os.replace``。
 
     读的一侧要么看到旧内容、要么看到新内容，崩溃或断电后也不会留下写了一半的文件；``fsync``
-    必须在 ``replace`` 之前，否则文件名已经指向新 inode、数据却还在页缓存里（R17.2）。任何异常
-    （包括 ``KeyboardInterrupt`` 和任务取消）都会先删掉临时文件再原样抛出，旧文件原封不动。
+    必须在 ``replace`` 之前，否则文件名已指向新 inode 而数据仍在页缓存。任何异常都会先删掉临时文件再抛出。
 
-    新文件的模式是 ``mkstemp`` 给的 0600：里面可能有密钥（R827）。``keep_existing_mode=True``
-    时，被替换的文件原来是什么模式就保持什么模式——可能是用户有意放宽的（组共享），保存一次
+    新文件的模式是 ``mkstemp`` 给的 0600，内容可能含密钥。``keep_existing_mode=True``
+    时，被替换的文件原来是什么模式就保持什么模式；可能是用户有意放宽的（组共享），保存一次
     不该悄悄收回；没有 ``os.fchmod`` 的平台（Windows）上这一步跳过。目录要由调用方先建好。
     """
     target = os.fspath(path)

@@ -1,4 +1,4 @@
-"""R539 regression coverage for AppleScript injected env key normalization."""
+"""Regression tests for AppleScript injected environment key normalization."""
 
 from __future__ import annotations
 

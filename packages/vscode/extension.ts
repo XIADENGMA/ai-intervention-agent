@@ -589,7 +589,7 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
   let statusPollBackoffMs = STATUS_POLL_FAST_MS;
   let statusPollInFlight = false;
   let statusPollAgain = false;
-  // R927: false until the panel reports that it is shown. The host leaves new-task notifications to
+  // false until the panel reports that it is shown. The host leaves new-task notifications to
   // a visible panel; a panel that was never opened in this window must not keep the host quiet.
   let isViewVisible = false;
   let isWindowFocused = vscode.window.state.focused;
@@ -599,8 +599,8 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
   let _sseConnected = false;
   let _sseReconnectTimer: ReturnType<typeof setTimeout> | null = null;
   const SSE_RECONNECT_BASE_MS = 1000;
-  // R925: an attempt that never got a response is retried within 5 s (a server that is down refuses
-  // at once); after a stream the server accepted and dropped, the R718 cap of 30 s stays.
+  // an attempt that never got a response is retried within 5 s (a server that is down refuses
+  // at once); after a stream the server accepted and dropped, the 30 s cap stays.
   const SSE_RECONNECT_MAX_MS = 5000;
   const SSE_RECONNECT_MAX_AFTER_DROP_MS = 30000;
   const SSE_STABLE_CONNECTION_MS = 10000;

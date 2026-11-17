@@ -1,4 +1,4 @@
-"""R505 - notification enqueue uses one creation timestamp snapshot."""
+"""``send_notification`` snapshots one ``time.time()`` for event id and stats."""
 
 from __future__ import annotations
 
@@ -69,18 +69,8 @@ class TestNotificationEnqueueTimestampSnapshot(unittest.TestCase):
         mgr = _make_manager()
         created_at_ts = 1_700_000_000.123
 
-        # patch("...notification_manager.time.time") 实际改写的是**全局 time
-        # 模块**的 time 属性（notification_manager.time 就是共享的 time 模块
-        # 对象）。补丁窗口内其他代码也可能调用 time.time()：
-        #   - 相邻测试在同一 xdist worker 上启动的后台线程（config 文件监听 /
-        #     TaskQueue 清理线程）；
-        #   - EnhancedLogger 的结构化日志路径（enhanced_logging 的 ts_unix
-        #     字段），当相邻测试把日志级别调到 DEBUG 时 ``send_notification``
-        #     内部的 logger.debug 也会额外调用一次 time.time()。
-        # 因此**不能**用 call_count 断言"只调用一次"——那是对全局补丁面的
-        # 过强假设。改为序列时间戳断言：每次调用返回递增值，若实现回归为
-        # "event_id 与 stats 分别读时钟"，两者数值必然不同而失败；额外的
-        # 日志/后台线程调用只会消耗后续序列值，不影响断言。
+        # ``patch`` 的是全局 ``time`` 模块；并行测试或 DEBUG 日志可能多调几次。
+        # 不用 call_count，用递增假时钟：若 event_id 与 stats 各读一次真实时钟，断言会失败。
         call_sequence: list[float] = []
 
         def _fake_time() -> float:

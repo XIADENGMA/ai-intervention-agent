@@ -1,36 +1,7 @@
-"""R125c · ``GET /api/tasks/export?include_images=...`` 参数化测试。
+"""``GET /api/tasks/export?include_images=`` 控制是否包含 base64 图片数据。
 
-背景
-----
-R125 的 JSON 导出无条件携带 ``result.images[].data``（base64 编码）。
-真实场景里：用户为一个 task 上传 3 张高清截图（每张 ~500 KB），
-base64 化后约 670 KB / 张，3 task × 3 image ≈ 6 MB JSON。这对"轻量
-备份 / 跨设备 sync / 只想看决策路径不需要图"的场景是巨大浪费。
-Code Review #2 把这个膨胀风险列为 P1 follow-up。R125c 补 query
-参数 ``?include_images=true|false``：
-
-- 默认 ``true`` 与 R125 行为完全一致（向后兼容）；
-- ``false`` 时仅保留 ``filename / size / content_type / mime_type``
-  元数据，丢弃 base64 ``data``；
-- 顶层 payload 加 ``include_images: true|false`` 字段标记，让消费方
-  能一眼分辨这是不是"轻量快照"；
-- 单 task 的 ``result`` 加 ``images_stripped: true`` 字段标记当条
-  result 是不是被剥过的（避免和"用户本来就没传图"混淆）。
-
-测试覆盖五个层面（共 12 cases / 5 invariant classes）：
-
-1.  **`_parse_bool_query` helper 行为** — truthy / falsy / 未知值
-    回退到 default 的语义锁定。
-2.  **`_strip_images_from_result` helper 行为** — None / 非 dict /
-    images 不是 list / images 内有非 dict 异常体的 graceful degrade。
-3.  **HTTP 默认行为不变** — `?include_images` 缺省时仍带完整 base64
-    （R125 兼容性回归保护）。
-4.  **HTTP `include_images=false` 路径** — 响应顶层 `include_images`
-    字段为 false、tasks[].result.images_stripped 为 true、images[]
-    不含 data 字段。
-5.  **HTTP query 解析鲁棒性** — `false / FALSE / 0 / no / off` 都
-    被识别为 false；`true / 1 / yes` 都被识别为 true；拼错值
-    （`?include_images=foobar`）回退到默认值。
+默认 ``true``（完整导出）；``false`` 只留元数据并标记 ``images_stripped``。
+测试 helper、默认 HTTP 行为、strip 路径和 query 布尔解析。
 """
 
 from __future__ import annotations
@@ -205,7 +176,7 @@ class _HttpExportBase(unittest.TestCase):
 
 class TestExportIncludeImagesHttp(_HttpExportBase):
     def test_default_keeps_base64_images(self) -> None:
-        # R125 兼容性回归保护：默认（不带参数）仍带完整 base64
+        # 默认（不带参数）仍带完整 base64
         self._add_completed_task_with_image()
         resp = self._client.get("/api/tasks/export?format=json")
         self.assertEqual(resp.status_code, 200)

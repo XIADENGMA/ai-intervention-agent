@@ -1,4 +1,4 @@
-"""R600 regression coverage for multi_task copy flash NodeList loops."""
+"""Guards multi_task.js copy-flash loops over NodeList results."""
 
 from __future__ import annotations
 

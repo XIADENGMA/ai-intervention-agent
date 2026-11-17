@@ -1,4 +1,4 @@
-"""R454 · dependency audit command-shape and edge-case tests."""
+"""Tests for the dependency audit CLI command shape and edge cases."""
 
 from __future__ import annotations
 

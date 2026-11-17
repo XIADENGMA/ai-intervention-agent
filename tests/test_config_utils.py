@@ -1,13 +1,4 @@
-"""
-config_utils 模块单元测试
-
-测试覆盖：
-    - clamp_value() 边界值限制
-    - clamp_dataclass_field() dataclass 字段限制
-    - get_compat_config() 向后兼容配置读取
-    - get_typed_config() 类型转换和验证
-    - validate_enum_value() 枚举值验证
-"""
+"""config_utils：clamp、兼容读取、类型转换、枚举与截断。"""
 
 import threading
 import unittest
@@ -572,7 +563,7 @@ class TestTaskQueueStatusCallback(unittest.TestCase):
         done = threading.Event()
 
         def reentering_callback(task_id, old_status, new_status):
-            # 回调里重入调用队列方法（历史上若在锁内触发回调会死锁）
+            # 回调里重入调用队列方法，须在锁外触发以免死锁
             _ = queue.get_task(task_id)
             done.set()
 
@@ -621,7 +612,7 @@ class TestConfigUtilsAdvanced(unittest.TestCase):
         """测试 validate_enum_value 有效值"""
         from ai_intervention_agent.config_utils import validate_enum_value
 
-        # 签名: validate_enum_value(value, valid_values, field_name, default)
+        # 签名：validate_enum_value(value, valid_values, field_name, default)
         result = validate_enum_value(
             "url", ("none", "url", "copy"), "bark_action", "none"
         )
@@ -631,7 +622,7 @@ class TestConfigUtilsAdvanced(unittest.TestCase):
         """测试 validate_enum_value 无效值"""
         from ai_intervention_agent.config_utils import validate_enum_value
 
-        # 签名: validate_enum_value(value, valid_values, field_name, default)
+        # 签名：validate_enum_value(value, valid_values, field_name, default)
         result = validate_enum_value("invalid", ("a", "b", "c"), "test_field", "a")
         self.assertEqual(result, "a")
 
@@ -650,9 +641,7 @@ class TestConfigUtilsAdvanced(unittest.TestCase):
         self.assertEqual(len(result), 100)
 
 
-# ──────────────────────────────────────────────────────────
-# 覆盖率补充：partial branch 路径
-# ──────────────────────────────────────────────────────────
+# partial branch 路径
 
 
 class TestClampValueSilent(unittest.TestCase):

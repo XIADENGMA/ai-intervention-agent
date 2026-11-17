@@ -1,18 +1,8 @@
-"""P7·L1·step-6：``templates/web_ui.html`` 不得带硬编码 CJK 文本节点 /
-属性值；所有用户可见的 label / tooltip / placeholder / alt / aria-label
-必须走 ``data-i18n*`` 属性，让客户端 ``translateDOM()`` 按 locale 替换。
+"""``web_ui.html`` user-visible strings must use ``data-i18n*``, not hard-coded CJK.
 
-对应 ``scripts/check_i18n_html_coverage.py``（pytest 镜像）：dev 本地和
-CI gate 都能看到违规。
-
-豁免：同一行尾部追加 ``<!-- aiia:i18n-allow-cjk -->`` 白名单真正不可译
-的串（如语言选择器里的 ``简体中文`` endonym）——每条豁免都是回归面，
-审慎使用。
-
-R100 加了一组 ``TestHtmlCoveragePathDriftR100`` 锁住 ``main()`` 在
-``TEMPLATE_PATH`` 漂移 / 不存在时**必须 fail-loud (exit 2)**，不再
-silent skip——R88 在 R66 brand-color guard 上做过同款修复，本测试
-照搬同款 pattern 防止类似 silent breakage 在 i18n 这一族复发。
+Mirrors ``scripts/check_i18n_html_coverage.py``. ``<!-- aiia:i18n-allow-cjk -->`` exempts
+untranslatable lines. ``TestHtmlCoveragePathDriftR100`` requires exit 2 when the template path
+is missing, not a silent pass.
 """
 
 from __future__ import annotations
@@ -65,16 +55,9 @@ class TestHtmlTemplateI18nCoverage(unittest.TestCase):
 
 
 class TestHtmlCoveragePathDriftR100(unittest.TestCase):
-    """R100：``main()`` 在 ``TEMPLATE_PATH`` 漂移 / 不存在时必须 fail-loud
-    (exit 2)，**不能** silent skip 返回 0。
+    """``main()`` must exit 2 when ``TEMPLATE_PATH`` is missing, not return 0.
 
-    R66 的 brand-color guard 在 R76 重布局后曾因 ``DEFAULT_ROOT``
-    指向不存在的目录而 silently broken（R88 修复改为 exit 2）。
-    ``check_i18n_html_coverage.py`` 之前用同样的 ``return 0`` silent
-    skip 模式——任何未来重命名 / 移动 ``templates/web_ui.html`` 都会
-    让 CI gate 永远 pass，模板里悄悄回流的硬编码 CJK 不会被察觉。
-    本测试族用 monkey-patch 模拟漂移，断言 R100 修复后路径不存在
-    会显式 fail。
+    Monkey-patch simulates path drift so CI cannot pass with a broken template path.
     """
 
     def _run_main_with_template(self, template_path: Path) -> tuple[int, str, str]:
@@ -105,16 +88,14 @@ class TestHtmlCoveragePathDriftR100(unittest.TestCase):
             2,
             msg=(
                 f"main() returned exit {code} for a non-existent TEMPLATE_PATH. "
-                f"Per R100, this must be 2 (configuration drift), not 0 "
-                f"(silent skip). Returning 0 would let CI gate pass while "
-                f"the template scanner has zero coverage — same silent-"
-                f"broken pattern R88 fixed on the brand-color guard."
+                f"Must be 2 (configuration drift), not 0 (silent skip). "
+                f"Exit 0 lets CI pass while the template scanner has zero coverage."
             ),
         )
 
     def test_missing_template_emits_clear_stderr_diagnostic(self) -> None:
         """漂移情况必须 stderr 输出明确的诊断信息，否则等于把 silent
-        skip 换成 silent fail——同样不接受。"""
+        skip 换成 silent fail，同样不接受。"""
         bogus = (
             REPO_ROOT
             / "src"
@@ -134,15 +115,13 @@ class TestHtmlCoveragePathDriftR100(unittest.TestCase):
             "configuration drift",
             stderr,
             msg=(
-                "stderr 缺少 'configuration drift' 关键词——R100 修复要求"
-                "把消息明确指向 layout-drift 诊断方向，让 reviewer 立刻看到"
-                "该改 TEMPLATE_PATH 还是恢复模板文件。"
+                "stderr 须含 'configuration drift'，便于区分改 TEMPLATE_PATH "
+                "还是恢复模板文件。"
             ),
         )
 
     def test_existing_template_still_works_normally(self) -> None:
-        """sanity: 真正存在的 TEMPLATE_PATH 仍然走正常扫描逻辑（不 exit 2）。
-        防止 R100 修改无意中破坏 happy-path."""
+        """Existing template path still runs normal scan (not exit 2)."""
         gate = _load_gate_module()
         # 用真 TEMPLATE_PATH 跑一次（不打 patch）
         out_buf, err_buf = io.StringIO(), io.StringIO()
@@ -154,7 +133,7 @@ class TestHtmlCoveragePathDriftR100(unittest.TestCase):
             msg=(
                 f"main() with the real TEMPLATE_PATH returned {code}; "
                 f"expected 0 (clean) or 1 (violations found), not 2 "
-                f"(config error). R100 must not regress happy-path."
+                f"(config error)."
             ),
         )
 

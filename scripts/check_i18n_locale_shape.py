@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
-"""Locale JSON 形状校验（Batch-3 H13）：runtime 合约要求 locale bundle
-是「对象树 + 字符串叶子」，非字符串叶子会让 ``t()`` 退化为
-``[object Object]`` / ``"null"``。Batch-2 H11 在运行时加了 warn-once，
-本脚本是 lint-time 兜底：发现坏叶子/坏 interior/JSON 解析失败即非零退出，
-把问题挡在 PR 而不是 prod。
+"""Locale JSON 形状校验：对象树 + 字符串叶子。
 
-i18next、polyglot.js、FormatJS extract 也是同款形状合约。
+非字符串叶子会让 ``t()`` 退化为 ``[object Object]`` 或 ``"null"``。本脚本在
+lint 阶段拦截坏叶子、非 object 中间节点与 JSON 解析错误。
 
 用法：
     uv run python scripts/check_i18n_locale_shape.py

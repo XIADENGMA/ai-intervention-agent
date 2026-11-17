@@ -1,19 +1,7 @@
-"""``resolve`` 命中非字符串值时的 warn-once 观测（Batch-2 H11）。
+"""``resolve`` 命中非字符串叶子时须 warn-once，与 missing-key 诊断分开。
 
-H3 加固让 ``resolve`` 对非字符串叶子返回 undefined，但这样就把两类
-不同的开发者错误（key 真缺 vs. key 指到 namespace 而不是叶子）合并成
-一条 missing-key 警告，导致后者被错误地「补一条重复叶子」掩盖。
-
-对齐 i18next #1594 的做法：额外发一条 warn-once 诊断，指出命中的值
-是对象/数字/null 等非字符串。两份 i18n.js 都要做，保持与 missing-key
-handler 同等契约。
-
-合约：
-  * 末段非字符串 → 按 (lang,key) 记入 once-set；
-  * 首次触发 ``console.warn('[i18n] resolved non-string: …')``，含嵌套子键提示；
-  * 同 (lang,key) 再次触发不打 warn；
-  * 调试钩子 ``dbg.getNonStringHits()`` / ``dbg.resetNonStringHits()``（``AIIA_I18N__test``，非公共 API）；
-  * strict 模式 ``setStrict(true)`` 对非字符串直接抛异常，与 missing-key strict 语义对齐。
+避免把「key 缺」和「key 指到对象」混成一条 missing-key 警告。Web 与 VS Code 的 ``i18n.js`` 同契约：
+按 (lang,key) 去重、strict 模式可抛、提供测试用 ``dbg`` 钩子。
 """
 
 from __future__ import annotations

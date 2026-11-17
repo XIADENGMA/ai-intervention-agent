@@ -1,4 +1,4 @@
-"""R515 - SSE gap_warning payload bypasses generic JSON serialization."""
+"""SSE ``gap_warning`` must bypass generic JSON serialization for its payload."""
 
 from __future__ import annotations
 

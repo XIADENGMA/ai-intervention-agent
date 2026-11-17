@@ -1,4 +1,4 @@
-"""R541 regression coverage for allocation-free visible tab countdown resync."""
+"""Allocation-free visible tab countdown resync in the VS Code extension."""
 
 from __future__ import annotations
 
@@ -122,7 +122,7 @@ def test_force_update_all_tab_countdowns_only_resyncs_own_visible_timers() -> No
             "inheritedStillReadable": True,
             "ticker": 9,
             "stopped": [],
-            # R938: a countdown found expired on the way back answers its task
+            # A countdown that expired while navigating away still answers its task
             "answered": ["expired"],
         },
     }

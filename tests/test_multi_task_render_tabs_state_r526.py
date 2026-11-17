@@ -1,4 +1,4 @@
-"""R526 regression tests for task-tab render diff state."""
+"""Regression tests for task-tab render diff state in ``multi_task.js``."""
 
 from __future__ import annotations
 

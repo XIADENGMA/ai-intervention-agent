@@ -1,4 +1,4 @@
-"""R601 regression coverage for task-poll response task loops."""
+"""Regression tests for task fields in task-poll responses."""
 
 from __future__ import annotations
 

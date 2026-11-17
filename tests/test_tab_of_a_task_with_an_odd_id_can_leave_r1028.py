@@ -1,30 +1,8 @@
-"""R1028: a tab can be taken off the bar whatever characters its task id holds.
+"""任务 id 含引号或反斜杠时仍能正确移除对应标签。
 
-When a task leaves the list while other tabs stay, ``renderTaskTabs`` finds the tab
-that has to go with ``tabsContainer.querySelector('[data-task-id="<id>"]')``. The id
-went into the selector as it was. An id is whatever the caller of ``POST /api/tasks``
-chose (R1006 refuses only what a URL cannot carry, and its own test accepts an id with a
-backslash), so it can hold a double quote or a backslash:
-
-* with a quote the selector is not a selector, ``querySelector`` throws a ``SyntaxError``,
-  and the throw happened *before* the bar was updated and before the next task's details
-  were asked for. The tab stayed, the list the page had just taken over said it was gone,
-  so every later list threw at the same line: the page stopped following the queue until
-  it was reloaded;
-* with a backslash the selector is valid but names another id (``\\b`` is an escape for a
-  vertical tab), so no tab was found, nothing was marked as leaving and the tab stayed as a
-  ghost for good.
-
-(The ids the MCP server makes are cleaned since R780, so for them nothing changes; ids made
-by an older version, and every id a client sends to the route, are the ones at risk.)
-
-The id is now escaped for a quoted attribute value (``CSS.escape``, and a hex-escape
-fallback that does the same for the characters that matter inside a quoted value).
-
-These tests run the real ``multi_task.js`` in Node. The browser surface is faked, but
-the fake bar parses the selector the way a browser does (a quoted string ends at the
-first quote that is not escaped, a raw line break is an error), so a selector a browser
-would refuse is refused here too; a control proves the fake is not lenient.
+``querySelector('[data-task-id="…"]')`` 未转义时，引号致 SyntaxError，反斜杠
+可能匹配错误 id，标签会变成幽灵。``CSS.escape``（及等价 fallback）转义 id。
+Node 运行 ``multi_task.js``，假 DOM 按浏览器规则解析选择器。
 """
 
 from __future__ import annotations
@@ -250,8 +228,7 @@ class TestTheTabLeavesWhateverItsIdHolds(unittest.TestCase):
                 assert entry["staying"] == ["active"], entry
 
     def test_every_id_the_create_route_accepts_can_leave_the_bar(self) -> None:
-        # The contract of R1006: a task the route takes is one the page can address. It is
-        # read from that test's own list, so an id added there is checked here at once.
+        # 路由接受的 id 集合与此测试共享，新增 id 会同步校验
         accepted = list(ACCEPTED.values())
         assert "a\\b" in accepted  # the backslash: the id that left a ghost tab
         for with_css_escape in (True, False):

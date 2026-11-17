@@ -1,20 +1,7 @@
-"""R1060: the tool description says what the feedback UI does with raw HTML in the message.
+"""MCP tool description must state that raw HTML in ``message`` is shown as plain text.
 
-The ``message`` parameter said "Supports CommonMark / GitHub-Flavored Markdown" and nothing about
-HTML.  An agent writes what it writes in a README: ``<kbd>Esc</kbd>``, ``<details>``,
-``<div align=center>``.  Since R1058 every such tag is text on the web page, in the VS Code panel
-and on the server (``Press <kbd>Esc</kbd>`` is printed as written), and only ``<br>`` is a line
-break, but the one place the agent reads, the tool definition, did not say so, so it kept
-wrapping text in tags that were then shown to the user.
-
-The description now has one sentence for it, right after the list of what Markdown supports.  R873
-keeps the description English, free of development ids and of this package's file names; the two
-tests here read the definition the way a client receives it (``tool.to_mcp_tool()``) and hold the
-sentence to the server's renderer, so that the day raw HTML is let through again the sentence
-fails with it instead of staying behind as a promise nobody keeps.  (R1058 compares the three
-renderers with each other.)
-
-Pattern: A + runtime contract.
+Web, VS Code, and server renderers escape tags (only ``<br>`` breaks lines). Tests read
+``tool.to_mcp_tool()`` output and match the live renderer contract.
 """
 
 from __future__ import annotations

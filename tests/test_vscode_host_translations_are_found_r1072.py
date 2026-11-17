@@ -1,4 +1,4 @@
-"""R1072: VS Code finds the extension's own translations, and they cover every host string.
+"""VS Code finds the extension's translations; host strings are fully covered.
 
 VS Code lower-cases the display language before it looks for the files of an extension
 (``zh-CN`` becomes ``zh-cn``): the strings of the manifest come from

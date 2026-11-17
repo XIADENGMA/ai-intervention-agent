@@ -1,4 +1,4 @@
-"""R529 regression coverage for VS Code new-task notification dispatch."""
+"""VS Code extension dispatches new-task notifications in one pass."""
 
 from __future__ import annotations
 

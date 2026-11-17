@@ -1,23 +1,7 @@
-"""R840 回归护栏：插件只发布在 Open VSX，仓库里没有地方再说它在 VS Code Marketplace 上。
+"""扩展只通过 Open VSX 与 GitHub Releases VSIX 分发，文档与 workflow 不得再写 VS Code Marketplace。
 
-背景
-----
-插件从来没有发布到 Visual Studio Marketplace（维护者没有开通发布账号，也不打算做；Open VSX 够用）。
-但仓库里一直留着这条渠道的痕迹：
-
-* 两份 README 的安装行链到 ``marketplace.visualstudio.com`` 上的插件页。实测它返回 404，Marketplace 的
-  查询接口对 ``xiadengma.ai-intervention-agent`` 返回 0 个扩展，也就是一条死链；
-* ``release.yml`` 里有一个 ``vscode-marketplace`` job，没配 ``VSCE_PAT`` 时每次发布只打印一条“跳过”提示；
-* SECURITY、SUPPORT、issue 模板的“安装渠道”、发布恢复文档、发布清单、tag 推送提示，都把 Marketplace
-  当成真实存在的发布渠道；
-* README 里“5 个 job”的数字（R233 拿它和 ``release.yml`` 的 job 数对账）把这个空转的 job 也算了进去。
-
-现在这个 job 已删除，文字改成 Open VSX 加 GitHub Releases 里的 VSIX，README 还写明了：Microsoft 的
-VS Code 自带的扩展视图搜不到它，要下载 ``.vsix`` 再用 *Extensions: Install from VSIX...* 安装。
-
-本文件锁住：``release.yml`` 只有四个 job 且没有 Marketplace 发布步骤或 ``VSCE_PAT``；用户会读到的那些文件里
-没有 “marketplace” 字样；没有任何文件链到本插件在 Marketplace 上的页面；四份 README 都写了怎么用 VSIX 安装。
-检查器本身各带一个“应当报出”的坏样例和一个“应当放过”的普通文本，免得它空转。
+``release.yml`` 四个 job、无 ``vscode-marketplace`` 与 ``VSCE_PAT``；用户可见文件无 “marketplace” 字样、
+无指向本扩展 Marketplace 页的链接；四份 README 说明 VSIX 安装。扫描器自带正负样例防空转。
 """
 
 from __future__ import annotations

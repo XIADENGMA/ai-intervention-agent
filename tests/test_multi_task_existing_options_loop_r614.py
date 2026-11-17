@@ -1,4 +1,4 @@
-"""R614 regression coverage for existing option checkbox scans."""
+"""Regression tests for scanning existing option checkboxes."""
 
 from __future__ import annotations
 

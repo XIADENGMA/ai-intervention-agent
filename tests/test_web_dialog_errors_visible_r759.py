@@ -1,15 +1,10 @@
-"""R759: a message raised while a dialog is open must be visible.
+"""Errors raised while a modal dialog is open must be visible.
 
-``showStatus`` writes an error to the status line under the feedback form.
-The settings dialog and the paste-code dialog cover the whole page, so a failed
-"Test Bark notification", a failed settings save or an empty code box produced
-no visible message at all.  While one of those dialogs is open, messages now go
-to the toast, which sits above the dialogs; an error stays for 6 s so it can be
-read.  The toast also wraps long text instead of running off the screen; it needs
-``width: max-content``, because a fixed box that starts at 50% of the page would
-otherwise shrink to half the page width and wrap into a tall column.
+``showStatus`` normally writes under the feedback form, but settings and paste-code
+dialogs cover that area. While a dialog is open, messages go to the toast (6 s for
+errors). Long text uses ``width: max-content`` so it does not wrap into a tall column.
 
-These tests run the real ``app.js`` in Node against a small DOM model.
+Tests run ``app.js`` in Node against a small DOM model.
 """
 
 from __future__ import annotations

@@ -1,22 +1,7 @@
-"""``_stableStringify`` 的环安全 + JSON.stringify 对齐（Batch-1.5 H1 加固）。
+"""``_stableStringify``：环安全、``toJSON`` 与 ``JSON.stringify`` 对齐，Intl 缓存 key 不塌陷。
 
-H1 给 Intl options 做了按值合并的 LRU，但当时没带 ``WeakSet`` seen 守卫，
-也没尊重 ``toJSON``。边界：
-  1. 循环 options（``Intl.*`` 会静默忽略未知字段，caller 把 debug 字段
-     ``opts.context = opts`` 合法回塞）→ 递归爆栈；``_intlKey`` try/catch
-     兜底但所有循环 caller 都塌陷到 ``lang|?`` 单桶，**不同循环 options
-     共享同一个 Intl 实例**，是正确性 bug。
-  2. Date 字段：``JSON.stringify(new Date(0))`` 走 ``toJSON`` 得 ISO 串；
-     ``Object.keys(date)`` 为空，当前 walk 会把所有 Date 折叠成 ``{}``。
-  3. fallback 路径：即便 stringify 合法失败（循环/BigInt/Symbol），不同
-     形状的 opts 也必须产出不同 key，否则跨 caller 复用实例。
-
-合约（两份 i18n.js）：
-  * ``_stableStringify`` 带 WeakSet seen，环触发 sentinel 由 ``_intlKey`` 捕获；
-  * ``_stableStringify`` 像 JSON.stringify 一样尊重 ``toJSON``；
-  * stringify 失败时 ``_intlKey`` 退到 shape signature（顶层 own keys 排序）
-    作为 fallback，避免塌陷到 ``|?``；
-  * 两份对同输入产同 canonical key（byte-parity 在末尾测）。
+循环 options 不能共用同一 formatter；Date 须走 ``toJSON``；失败时按顶层 key 形状分桶。
+两份 ``i18n.js`` 对同输入产出相同 canonical key。
 """
 
 from __future__ import annotations

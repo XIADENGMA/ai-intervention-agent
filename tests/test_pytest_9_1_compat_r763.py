@@ -1,28 +1,8 @@
-"""R763: the suite also passes on pytest 9.1, which the lock file does not install.
+"""Guards for pytest 9.1+ behaviour beyond the locked 9.0.3 pin.
 
-``pyproject.toml`` allows ``pytest>=9.0.3`` and ``uv.lock`` pins 9.0.3, so a fresh
-unlocked install, or the next lock refresh, runs the tests on 9.1 or later.  The gate
-never sees that, and two things failed there.
-
-* A class-scoped fixture written as an instance method is deprecated, which
-  ``filterwarnings = error`` turns into an error: every test gets its own instance,
-  the fixture runs once per class.  The four fixtures of the R386 and R390 tests are
-  class methods now, and ``test_no_class_scoped_fixture_is_an_instance_method`` keeps
-  every test file that way.
-* pytest 9.1 attaches its log handlers to the loggers that do not propagate, and the
-  ``EnhancedLogger`` ones are among them.  A record that reaches the live-log handler
-  suspends the output capture and resumes it, and the resume puts pytest's own stream
-  into ``sys.stdout``, replacing the buffer a test had set with ``redirect_stdout``.
-  Two ``test_server_print_config.py`` tests printed into pytest's capture and found
-  their buffer empty: an earlier test had switched the runtime log level to INFO
-  through the endpoint and left it there, which lowered the live-log handler too, so
-  the INFO record about the environment override reached it.
-
-``tests/conftest.py`` puts the level of the root logger, its handlers and werkzeug
-back after each test (``snapshot_global_log_levels``).  The first pair below relies on
-pytest running the functions of a module in definition order: the first switches the
-level, the second looks for it.  The other tests call the snapshot themselves or
-exercise the detector behind the fixture check.
+Class-scoped fixtures must be classmethods (``filterwarnings=error``).
+Pytest live-log on non-propagating loggers can hijack ``redirect_stdout``; conftest
+``snapshot_global_log_levels`` restores levels after each test.
 """
 
 from __future__ import annotations

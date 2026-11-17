@@ -1,13 +1,7 @@
-"""R974 回归护栏：VS Code 面板和网页一样，不发送空答案。
+"""VS Code 面板 ``submitFeedback`` 拒绝空提交，与 Web UI 一致。
 
-背景：网页的 ``submitFeedback`` 在没有文字、没有勾选、没有图片时不提交，提示“请输入反馈内容、选择
-预定义选项或上传图片”（``status.submitEmpty``）。面板的 ``submitFeedback`` 没有这一步：在面板里
-直接点提交，就把一个空答案发给了 AI，它收到的是“用户未提供任何内容”，并把这当成用户的回答。
-按用户的决定（7A），面板现在也拒绝：文字（去掉首尾空白后）为空、没有勾选、也没有能读出的图片
-（``countSendableUploadedImages``）时只提示 ``ui.submit.empty``（三种语言与网页同一句话），什么都
-不发送。倒计时替用户作答不经过这里，照旧发送提示语。
-
-这个模块在 Node 里运行面板的真实 ``submitFeedback`` 及其依赖（沿用 R951 的环境）。
+无文字、无勾选、无可发送图片时只提示 ``ui.submit.empty``，不发起请求。
+倒计时自动作答不走此路径。Node vm 运行真实面板脚本。
 """
 
 from __future__ import annotations
@@ -26,7 +20,7 @@ from tests.test_vscode_task_local_cache_prune_r452 import _extract_function
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
-# The R951 page knows only the text box; this one also has the option boxes.
+# Page fixture includes option boxes, not only the text field.
 _DOCUMENT_R951 = (
     "const document = { getElementById(id) "
     "{ return id === 'feedbackText' ? textarea : null; } };"

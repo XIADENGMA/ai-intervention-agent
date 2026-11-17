@@ -1,53 +1,7 @@
-"""R781：Web UI 绑定在 IPv6 字面量地址上时，MCP 服务也得能找到它。
+"""绑定 IPv6 字面量时 MCP 拼出的 Web UI URL 须带方括号。
 
-现象（真实 stdio MCP 服务 + 真实 Web UI 子进程，端到端复现）
-============================================================
-
-``network_security.bind_interface = "::1"``（或别的 IPv6 地址）是被接受的配置：
-``validate_bind_interface`` 明确放行 IPv4/IPv6 地址，``_is_port_available`` 按 ``:`` 选
-IPv6 套接字，Web UI 一侧还专门给方括号形式的 IPv6 受信主机做了兼容（R729）；Web UI
-子进程也确实起来了（``Running on http://[::1]:18792``）。
-
-但 MCP 服务这一侧所有访问 Web UI 的 URL 都写成 ``http://{host}:{port}/...``。IPv6
-字面量放进 URL 必须加方括号，``http://::1:18792/api/health`` 不是合法 URL：httpx 报
-``InvalidURL: Invalid port: ':1:18792'``，日志里是"健康检查时出现未知错误"，
-``interactive_feedback`` 等满 15 秒后报"Web 服务启动超时，请检查端口 18792 是否被占用"——
-端口一点问题都没有。也就是说这个配置值被接受，却永远用不起来，错误信息还把人引向别处。
-
-同一个缺口还让 ``resolve_external_base_url`` 在 mDNS 关闭、绑定非回环 IPv6 地址时返回
-``http://2001:db8::1:8080``（Bark 点击链接是乱的），绑定 ``::1`` 时返回的
-``http://::1:8080`` 不被识别为回环地址，没有被过滤掉。
-
-修复
-====
-
-``server_config`` 新增两个小函数：
-
-* ``format_url_host(host)``：IPv6 字面量加方括号（``::1`` → ``[::1]``），已经带方括号的、
-  IPv4 和主机名原样返回；
-* ``get_target_base_url(host, port)``：``http://<可直连主机>:<port>``，可直连主机沿用
-  ``get_target_host``（``0.0.0.0`` / ``::`` → ``localhost``），再过 ``format_url_host``。
-
-MCP 一侧所有拼 Web UI 基地址的地方（任务轮询、SSE、关闭任务、建任务、健康检查、更新内容、
-``aiia://server/info`` 的诊断请求、外部基地址）都改走它们；``get_target_host`` 本身不变
-（``is_web_service_running`` 要把它交给 ``getaddrinfo``，不能带方括号）。
-
-契约
-====
-
-1. IPv4、主机名、通配地址（``0.0.0.0`` / ``::`` → ``localhost``）得到的 URL 和以前一字不差；
-2. IPv6 字面量得到带方括号的、httpx 能解析的 URL；
-3. 已经带方括号的输入不会被再包一层；
-4. 上面列出的每一个 URL 构造点都满足 1–3。
-
-测试矩阵
-========
-
-A. ``format_url_host`` / ``get_target_base_url`` 的输入输出表（含 httpx 能解析）；
-B. 十一处构造点：任务轮询、SSE、关闭任务、建任务（含已弃用的 ``launch_feedback_ui``）、
-   同步和异步健康检查、更新内容、``server`` 的两个诊断请求、外部基地址（及其回环过滤）。
-
-B 中 IPv6 的用例在旧代码上失败，IPv4 的对照用例在新旧代码上都通过。
+format_url_host 与 get_target_base_url 为 IPv6 加 []；IPv4/主机名/通配地址行为不变。
+检查任务轮询、SSE、健康检查等全部基地址构造点；httpx 须能解析。
 """
 
 from __future__ import annotations
@@ -233,7 +187,7 @@ class TestServiceManagerUrls:
     def test_the_async_health_check(
         self, monkeypatch: pytest.MonkeyPatch, host: str, base: str
     ) -> None:
-        # R888：异步健康检查先做 TCP 预检；这里的假 client 没有真的监听者，固定成“端口开着”
+        # 异步健康检查先做 TCP 预检；假 client 无监听者，固定为端口开着
         monkeypatch.setattr(sm, "is_web_service_running", lambda *_a, **_k: True)
         asked: list[str] = []
 

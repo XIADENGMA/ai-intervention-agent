@@ -1,15 +1,9 @@
-"""R586 / R811: the Tab focus trap of the modal dialogs, in one place.
+"""Modal Tab 焦点陷阱：``DOMSecurity.trapTabFocus``（``dom-security.js``）。
 
-The code-paste dialog (``app.js``) and the settings panel (``settings-manager.js``) used to
-carry two identical copies of the same ~25-line loop (``_modalFocusTrap`` and
-``_settingsFocusTrap``), so a fix had to be made, and tested, twice: R586 and R587 are the
-same bug (``Array.prototype.filter`` over a NodeList, replaced by one pass) in two files.
-R811 left one implementation, ``DOMSecurity.trapTabFocus`` in ``dom-security.js`` (loaded
-before both scripts), and both dialogs call it.
+代码粘贴对话框（``app.js``）与设置面板（``settings-manager.js``）共用该实现；
+``test_settings_focus_trap_loop_r587.py`` 覆盖设置侧。
 
-This file runs the real function in Node (R586: the loop itself) and checks that the
-code-paste keydown handler hands Tab to it (R811).  ``test_settings_focus_trap_loop_r587.py``
-does the same for the settings panel.
+本文件在 Node 中执行真实循环，并检查代码粘贴 keydown 把 Tab 交给该函数。
 """
 
 from __future__ import annotations

@@ -1,16 +1,7 @@
-"""R770: the test session must never read or write the developer's real task snapshot.
+"""pytest 不得读写开发者真实的 ``tasks.json`` 快照。
 
-``get_task_queue()`` builds the global ``TaskQueue`` with
-``<package>/data/tasks.json`` as its snapshot. Every test that touched the
-singleton therefore restored whatever an earlier run (or the developer's own
-service started from the same checkout) had left there, and wrote its fixture
-tasks back. ``test_tasks_export_lazy_since_r520`` left ``r520-new`` /
-``r520-old`` behind on every run, and the next service start from the checkout
-showed them as pending tasks.
-
-``tests/conftest.py`` now redirects ``_default_persist_path`` to the pytest
-session's temporary directory, the same way it already redirects the config
-file. These tests pin that redirect and the production default it replaces.
+``conftest.py`` 把 ``TaskQueue`` 持久化路径指到会话临时目录；
+本文件锁住该重定向与生产默认路径。
 """
 
 from __future__ import annotations

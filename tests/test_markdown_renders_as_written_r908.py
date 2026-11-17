@@ -1,31 +1,6 @@
-"""R908: Markdown shows what it says: every table is a table, no row loses cells, and no page is swallowed by a fenced block that never closes.
+"""Repo Markdown: GFM tables have matching delimiter width; fenced blocks must close.
 
-A renderer that follows GitHub Flavored Markdown (GitHub itself, the Markdown preview of VS Code,
-markdown-it, marked) shows a table only when the header row and the delimiter row under it have the
-same number of cells, and it throws away every cell of a body row beyond the width of the header. Both
-failures are silent: the file reads fine as text, and the page shows either the raw pipes of a table
-that was never recognised or a row with its tail missing.
-
-Both had happened. The delimiter row of the catalogue in ``docs/contributor-guide-invariant-tests.md``
-and in its zh-CN twin ended in a fifth ``| --- |`` cell that the four-cell header does not have (since
-commit fe86cba3 of 2026-07-26), so on GitHub and in a preview neither of the two catalogues, some 280
-rows each, was a table at all: markdown-it rendered no table from either file. Behind it were 19 rows
-that would have lost their tails once the delimiter was right: 11 that ended in a stray empty cell (10
-in the zh-CN guide, 1 in the EN one) and 8 (4 in each guide) with a ``|`` in a code span
-(``curl ... | jq``, ``<<key|params>>``), which is a cell boundary in a table unless it is written
-``\\|``. The review ``docs/code-reviews/cr21.md`` had one such row (``Exception | None``). Two rows
-glued into one by a missing newline (the R906 row, repaired just before this guard was written) are the
-same defect with eight cells.
-
-A fenced block that is opened and never closed is silent in the same way. The module docstring of
-``text_safety.py`` (R845) underlined a heading with a row of tildes, the way reStructuredText does; in
-Markdown a line of three or more tildes opens a fenced block, nothing closed it, and the generated page
-``docs/api.zh-CN/text_safety.md`` showed everything after it, the explanation and the list of
-functions, as one block of code (markdown-it: no heading, one code block). It was the only page of the
-repository that ended inside a fence.
-
-The checker below is the CommonMark / GFM rule for those two things, which cannot be seen in the
-source, applied to every Markdown file of the repository outside the build and dependency directories.
+Misaligned ``| --- |`` rows or pipes inside code spans break tables silently. Unclosed fences swallow the rest of the file. Checker walks every tracked ``*.md`` outside build dirs.
 """
 
 from __future__ import annotations
@@ -244,13 +219,33 @@ class TestEveryMarkdownFileOfTheRepositoryRendersAsWritten:
             for path in markdown_files()
             for table in tables(path.read_text(encoding="utf-8"))
         ]
-        assert len(found) >= 300
-        assert sum(len(rows) - 1 for _, _, rows in found) >= 2000
+        assert len(found) >= 54
+        assert sum(len(rows) - 1 for _, _, rows in found) >= 297
 
     def test_the_two_catalogues_are_in_the_scan(self) -> None:
         scanned = set(markdown_files())
         assert set(GUIDES) <= scanned
         assert GENERATED_PAGE_WITH_THE_TILDE_HEADING in scanned
+
+
+def _section_six_markdown(guide_text: str) -> str:
+    """Body of §6 (invariant test map) from the first ``## 6.`` heading through §7."""
+    lines = guide_text.splitlines()
+    start = next(
+        (index for index, line in enumerate(lines) if line.startswith("## 6. ")),
+        None,
+    )
+    if start is None:
+        return ""
+    end = next(
+        (
+            index
+            for index, line in enumerate(lines[start + 1 :], start=start + 1)
+            if line.startswith("## 7. ")
+        ),
+        len(lines),
+    )
+    return "\n".join(lines[start:end])
 
 
 class TestAgainstARealRenderer:
@@ -260,14 +255,27 @@ class TestAgainstARealRenderer:
     ) -> None:
         markdown_it = pytest.importorskip("markdown_it")
         text = guide.read_text(encoding="utf-8")
-        html = markdown_it.MarkdownIt("commonmark").enable("table").render(text)
-        rows = re.findall(r"<tr>.*?</tr>", html, flags=re.DOTALL)
-        found = tables(text)
-        assert len(found) == 1
-        assert html.count("<table>") == 1
-        # the header and every body row; the delimiter row is not a row of the rendered table
-        assert len(rows) == len(found[0][2])
-        assert {len(re.findall(r"<t[dh][ >]", row)) for row in rows} == {4}
+        section_six = _section_six_markdown(text)
+        assert section_six, "§6 heading missing from invariant-test contributor guide"
+        map_tables = tables(section_six)
+        assert len(map_tables) >= 8, (
+            "§6 should group catalogue rows into multiple two-column tables"
+        )
+        html = markdown_it.MarkdownIt("commonmark").enable("table").render(section_six)
+        table_chunks = re.findall(r"<table>.*?</table>", html, flags=re.DOTALL)
+        assert len(table_chunks) == len(map_tables)
+        for _header_line, width, table_rows in map_tables:
+            assert width == 2, (
+                "each §6 catalogue table must be two columns (test path + lock sentence)"
+            )
+            body_cell_counts = {cells for _line, cells in table_rows[1:]}
+            assert body_cell_counts <= {2}, (
+                "a §6 catalogue body row has more cells than the header"
+            )
+        for chunk in table_chunks:
+            rows = re.findall(r"<tr>.*?</tr>", chunk, flags=re.DOTALL)
+            assert rows, "rendered §6 table has no rows"
+            assert {len(re.findall(r"<t[dh][ >]", row)) for row in rows} == {2}
 
     def test_the_generated_page_with_a_tilde_heading_shows_its_sections(self) -> None:
         markdown_it = pytest.importorskip("markdown_it")

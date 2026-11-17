@@ -1,34 +1,7 @@
-"""R911: the task queue keeps its promises whatever order the operations come in.
+"""Random operation sequences keep task-queue invariants and match a simple model.
 
-The tests of ``task_queue.py`` so far each take one operation and check what it does. The promises of
-the queue are about the operations together: after any sequence of adds, switches, answers and removals
-the queue is still in a state a person could have reached by hand. Nothing checked that, and a rule
-like "while a question is unanswered, one of the questions is the active one" is exactly the kind
-that holds on every path the author thought of and fails on the one nobody did.
-
-The promises, in words:
-
-1. at most one task is active, it is the one ``get_active_task()`` returns, and while any task is
-   unanswered one of them is active (the queue never parks questions with nobody in front);
-2. an answered task never becomes active again, and the first answer is the answer for good;
-3. the counts agree with the tasks, and the queue never holds more than ``max_tasks`` unanswered
-   tasks (an answered task waits for the cleanup without taking a place, R1009);
-4. every operation answers what its docstring says and raises exactly the status events its
-   transitions imply (add: ``None -> status``; switch: old ``active -> pending``, new ``-> active``;
-   answer: ``-> completed`` and the next pending task ``-> active``; remove: ``-> removed`` and the
-   next one ``-> active``);
-5. what is on disk brings back the same unanswered tasks, in the same order, with the same fields,
-   the same active task and the same loop ledger, whatever happened before the last write, and with
-   several threads writing at once the file after the last operation is the state after the last
-   operation.
-
-The operations are drawn at random from a seeded generator (so a failure replays: the seed is in the
-test id), applied to the real queue and to a model of a few lines that is the promises above and
-nothing else, and compared after every step. A small pool of task ids against a small capacity makes
-the queue full, makes ids collide and makes answers arrive twice, which are the cases that matter.
-
-The deadline operations (extend, freeze, hot update of the timeout) and the loop ledger take part in
-the on-disk comparison: they are the fields that were once changed in memory and not written (R835).
+Checks single active task, answer permanence, counts vs ``max_tasks``, status events, and disk
+reload including loop ledger fields. Seeded RNG replays on failure.
 """
 
 from __future__ import annotations
@@ -575,8 +548,7 @@ class TestSeveralThreadsAtOnce:
     def test_the_promises_hold_in_every_view_and_the_file_ends_up_current(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        # A slow disk and short time slices make the threads overlap inside the write, which is
-        # where an older snapshot once replaced a newer one (R834).
+        # 慢盘与短片让线程在写盘内重叠，曾触发旧快照覆盖新快照。
         monkeypatch.setattr("os.fsync", lambda descriptor: time.sleep(0.001))
         slice_ = sys.getswitchinterval()
         sys.setswitchinterval(1e-5)
@@ -621,9 +593,7 @@ class TestSeveralThreadsAtOnce:
     def test_the_file_is_never_older_than_the_queue_after_writes_that_overlap(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        # The write that starts first may finish last when the disk takes a random time for each. The file
-        # has to be the newest state anyway: the snapshot is taken inside the one critical section that
-        # also writes it (R834); taken before it, an older snapshot replaced a newer one.
+        # 写盘耗时不同时，文件内容仍须为最新快照（快照须在持锁写盘临界区内取得）。
         monkeypatch.setattr(
             "os.fsync", lambda descriptor: time.sleep(random.random() * 0.004)
         )

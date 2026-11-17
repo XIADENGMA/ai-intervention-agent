@@ -1,28 +1,15 @@
-"""R20.14-A perf gate 单元 + 不变量测试。
+"""``scripts/perf_gate.py`` 单元与不变量测试。
 
-覆盖目标
-========
+锁定：
 
-锁定 ``scripts/perf_gate.py`` 在以下边界条件下的判定行为，避免后续重构
-意外松绑回归阈值或破坏 update-baseline 写盘逻辑：
+1. 扁平与嵌套 ``benchmarks`` JSON 解析；
+2. 百分比阈值与绝对噪声地板取较宽；CLI > baseline > 默认逐 benchmark 覆写；
+3. verdict：pass / regression / new / dropped / error；
+4. ``run()`` 退出码 0=PASS、1=FAIL；
+5. ``--update-baseline`` 保留 ``thresholds``、覆盖 ``benchmarks``、自动建目录；
+6. 函数名、argparse 选项、默认阈值不被无意改名。
 
-1. **基线 / results 解析**：扁平 vs 嵌套 (``benchmarks: {…}``) 两种 JSON
-   layout 都能被解析。
-2. **阈值模型**：百分比阈值 + 绝对噪声地板的「取较宽」语义；逐 benchmark
-   覆写优先级（CLI > baseline JSON > 全局 default）。
-3. **verdict 维度**：``pass`` / ``regression`` / ``new`` / ``dropped`` /
-   ``error`` 五种状态都能正确产出。
-4. **退出码契约**：``run()`` 的 0 = PASS / 1 = FAIL 不能反转。
-5. **--update-baseline 行为**：写盘后 ``thresholds`` 字段保留，``benchmarks``
-   被新数据覆盖；目录不存在时自动创建。
-6. **源码不变量**：脚本里的关键函数名 / argparse 选项 / 默认阈值常量
-   不能被无意识改名，保护下游 CI 引用稳定。
-
-不测什么
---------
-
-不真跑 ``perf_e2e_bench.py`` 的 5 道 benchmark —— 那是 ``perf_e2e_bench``
-自己的 smoke-test 范畴，gate 只看 JSON。
+不测 ``perf_e2e_bench.py`` 真跑；gate 只读 JSON。
 """
 
 from __future__ import annotations
@@ -127,7 +114,7 @@ class TestPerBenchThresholdParsing(unittest.TestCase):
 
 
 class TestEvaluatePassPaths(unittest.TestCase):
-    """``evaluate`` 的 PASS 判定 —— 只要在容忍区内就 ok。"""
+    """``evaluate`` 的 PASS 判定：只要在容忍区内就 ok。"""
 
     def test_exact_match_passes(self) -> None:
         cur = {"a": _make_bench(100.0)}
@@ -166,7 +153,7 @@ class TestEvaluatePassPaths(unittest.TestCase):
 
 
 class TestEvaluateRegressionPaths(unittest.TestCase):
-    """``evaluate`` 的 FAIL 判定 —— 大于容忍区即 regression。"""
+    """``evaluate`` 的 FAIL 判定：大于容忍区即 regression。"""
 
     def test_exceeds_pct_threshold_fails(self) -> None:
         # 100ms baseline，current 200ms，超过 100 + max(30, 5) = 130
@@ -230,7 +217,7 @@ class TestEvaluateEdgeVerdicts(unittest.TestCase):
         self.assertEqual(v["results"][0]["verdict"], "new")
 
     def test_dropped_benchmark_fails(self) -> None:
-        # 基线里有但 current 没了 —— 测量覆盖意外掉了，比真退化更值得告警
+        # 基线里有但 current 没了：测量覆盖意外掉了，比真退化更值得告警
         cur: dict[str, Any] = {}
         base = {"old_bench": _make_bench(50.0)}
         v = perf_gate.evaluate(current=cur, baseline=base)
@@ -245,14 +232,14 @@ class TestEvaluateEdgeVerdicts(unittest.TestCase):
         v = perf_gate.evaluate(current=cur, baseline=base)
         # error 既不算 pass 也不算 regression（不挂 CI，但写在 results 里）
         self.assertEqual(v["results"][0]["verdict"], "error")
-        # error 不计入 regressions —— 这是设计意图：bench 自身坏掉应该让
+        # error 不计入 regressions: bench 自身坏掉应该让
         # bench 那一步先挂，gate 不重复告警
         self.assertEqual(len(v["regressions"]), 0)
         self.assertTrue(v["ok"])
 
     def test_bool_is_not_treated_as_number(self) -> None:
         # Python 里 True/False 是 int 子类，``isinstance(True, (int, float))``
-        # 是 True —— 必须显式排除，否则 ``True - 100.0 = -99`` 会被当成
+        # 是 True: 必须显式排除，否则 ``True - 100.0 = -99`` 会被当成
         # 「巨幅性能改善」，误判 PASS
         cur = {"a": {"median_ms": True, "iterations": 1}}
         base = {"a": _make_bench(100.0)}
@@ -261,7 +248,7 @@ class TestEvaluateEdgeVerdicts(unittest.TestCase):
 
 
 class TestRunEntryPoint(unittest.TestCase):
-    """``run()`` —— 端到端 IO + 退出码契约。"""
+    """``run()``: 端到端 IO + 退出码契约。"""
 
     def _write(self, path: Path, payload: dict[str, Any]) -> None:
         with path.open("w", encoding="utf-8") as fh:
@@ -314,7 +301,7 @@ class TestRunEntryPoint(unittest.TestCase):
                 stderr=stderr,
             )
             self.assertEqual(rc, 1)
-            # FAIL 必须把详情打到 stderr —— CI 抓 stderr 报 review
+            # FAIL 必须把详情打到 stderr; CI 抓 stderr 报 review
             self.assertIn("FAIL", stderr.getvalue())
             self.assertIn("a", stderr.getvalue())
 
@@ -427,7 +414,7 @@ class TestUpdateBaseline(unittest.TestCase):
             self.assertEqual(rc, 0)
             written = json.loads(baseline.read_text(encoding="utf-8"))
             self.assertEqual(written["benchmarks"]["a"]["median_ms"], 150.0)
-            # 阈值字段必须保留 —— 手工策略不应被自动 update 抹掉
+            # 阈值字段必须保留；手工策略不应被自动 update 抹掉
             self.assertEqual(written.get("thresholds"), {"a": 0.10})
 
     def test_update_json_output(self) -> None:
@@ -458,7 +445,7 @@ class TestUpdateBaseline(unittest.TestCase):
 
 
 class TestSourceInvariants(unittest.TestCase):
-    """源码层不变量 —— 关键 API / 默认值不能被无意识改名。"""
+    """源码层不变量：API / 默认值不能被无意识改名。"""
 
     SCRIPT_PATH = REPO_ROOT / "scripts" / "perf_gate.py"
 
@@ -478,7 +465,7 @@ class TestSourceInvariants(unittest.TestCase):
         )
 
     def test_evaluate_function_signature(self) -> None:
-        # 锁住 evaluate() 的关键 keyword 参数，因为外部脚本可能直接调它
+        # 锁住 evaluate() 的 keyword 参数，因为外部脚本可能直接调它
         import inspect
 
         sig = inspect.signature(perf_gate.evaluate)
@@ -506,7 +493,7 @@ class TestSourceInvariants(unittest.TestCase):
             self.assertIn(required, sig.parameters)
 
     def test_cli_has_required_options(self) -> None:
-        # argparse 选项不能被无意识改名 —— CI 脚本可能直接 invoke
+        # argparse 选项不能被无意识改名；CI 脚本可能直接 invoke
         for option in (
             "--results",
             "--baseline",
@@ -602,7 +589,7 @@ class TestRealBaselineSelfCompare(unittest.TestCase):
         self.assertTrue(path.exists(), f"baseline 文件 {path} 缺失")
         payload = json.loads(path.read_text(encoding="utf-8"))
         benchmarks = perf_gate._extract_benchmarks(payload)
-        # R20.14-A 设计目标：5 道 benchmark 都要在 baseline 里
+        # baseline 须含全部 5 道 benchmark
         self.assertEqual(
             set(benchmarks.keys()),
             {
@@ -612,7 +599,7 @@ class TestRealBaselineSelfCompare(unittest.TestCase):
                 "api_health_round_trip",
                 "api_config_round_trip",
             },
-            "baseline 必须覆盖全部 5 道 R20.14-A benchmark",
+            "baseline 必须覆盖全部 5 道 benchmark",
         )
 
     def test_baseline_self_compare_passes(self) -> None:
@@ -632,8 +619,8 @@ class TestRealBaselineSelfCompare(unittest.TestCase):
         payload = json.loads(path.read_text(encoding="utf-8"))
         benchmarks = perf_gate._extract_benchmarks(payload)
         upper_bounds = {
-            "import_web_ui": 1500.0,  # R20.4 之前就 425 ms，给 3.5× 余量
-            "spawn_to_listen": 5000.0,  # R20.11 之前 1922 ms，给 2.6× 余量
+            "import_web_ui": 1500.0,  # 历史中位约 425 ms，留 3.5× 余量
+            "spawn_to_listen": 5000.0,  # 历史中位约 1922 ms，留 2.6× 余量
             "html_render": 100.0,  # 模板渲染没理由超过 100 ms
             "api_health_round_trip": 200.0,  # localhost ping 不该超过 200 ms
             "api_config_round_trip": 200.0,

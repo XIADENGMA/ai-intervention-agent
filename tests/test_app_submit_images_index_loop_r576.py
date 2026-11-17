@@ -1,4 +1,4 @@
-"""R576 regression coverage for app.js submit image FormData indexed loop."""
+"""``app.js`` 提交反馈时用下标循环往 FormData 挂稀疏图片。"""
 
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def test_app_submit_feedback_uses_indexed_image_loop() -> None:
     assert "selectedImages.forEach((img, index)" not in submit_body
     assert "const selectedImageCount =" in submit_body
     assert "for (let imageIndex = 0; imageIndex < selectedImageCount;" in submit_body
-    # R947: the loop runs over the images as they are once their compression is over
+    # 压缩完成后再按 index 遍历，跳过尚未就绪的槽位
     assert "if (!(imageIndex in imagesToSend)) continue" in submit_body
     assert "formData.append(`image_${imageIndex}`, img.file)" in submit_body
 

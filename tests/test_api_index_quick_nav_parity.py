@@ -1,39 +1,6 @@
-"""防回归：``docs/api{,.zh-CN}/index.md`` 的 Quick navigation 必须覆盖每一个 ``MODULES_TO_DOCUMENT``。
+"""防回归：``docs/api{,.zh-CN}/index.md`` 的 Quick navigation 必须覆盖 ``MODULES_TO_DOCUMENT`` 中的每个模块。
 
-历史背景
----------
-v1.5.x 早期 ``scripts/generate_docs.py::MODULES_TO_DOCUMENT`` 列了 14 个
-模块（config_manager / config_utils / exceptions / i18n / protocol /
-state_machine / server_config / shared_types / notification_manager /
-notification_models / **notification_providers** / task_queue /
-file_validator / enhanced_logging），双语 API index 的 ``## Modules``
-也忠实列了 14 项；但 ``### Core modules`` + ``### Utility modules``
-分组只覆盖 13 项 —— **``notification_providers`` 在 Quick navigation
-里失踪了**。它的描述在 ``generate_index`` 函数里被忘记加，导致用户
-在 README 跳到 API index 想了解通知后端时，分组导航把它"藏"在底下
-``## Modules`` 平铺列表里。
-
-修复 + 引入分组常量 ``QUICK_NAV_CORE`` / ``QUICK_NAV_UTILITY`` +
-``_assert_quick_nav_covers_all_modules`` fail-fast 校验。本测试再加一
-道**外部**回归位：
-
-  - 锁住 ``MODULES_TO_DOCUMENT`` 的模块名集合 == Quick navigation 分组
-    并集（防止未来加 ``audio.py`` / ``ssml.py`` 时只动 MODULES_TO_DOCUMENT
-    不动分组常量）；
-  - 锁住实际生成的 ``docs/api/index.md`` / ``docs/api.zh-CN/index.md``
-    都把 14 个模块完整渲染到 Quick navigation 中（端到端断言文件本身，
-    不仅仅断言生成器内部状态）；
-  - 锁住分组成员名拼写（``notification_providers`` 不写成
-    ``notification_provider`` 之类的拼写漂移）。
-
-设计原则
---------
-- 文件解析用最简正则（``- **<name>**: ...``）+ ``### Core/Utility`` 段落
-  锚定，不引入 markdown AST 依赖；
-- 双语并行——单纯把 ``Core modules`` ↔ ``核心模块`` 两个标题列表别名化
-  即可；
-- 与 ``test_generate_docs_*`` 现有测试互补，那些测试关心 generator 输出
-  的格式细节（行尾、围栏、emphasis），本测试关心 *清单完整性*。
+断言 ``QUICK_NAV_CORE`` 与 ``QUICK_NAV_UTILITY`` 的并集等于 ``MODULES_TO_DOCUMENT``，并检查已生成的 index 在 Quick navigation 里列出全部模块（含 ``notification_providers`` 等拼写）。用简单正则解析 ``### Core/Utility`` 段落，不依赖 Markdown AST。
 """
 
 from __future__ import annotations
@@ -108,7 +75,7 @@ def _parse_quick_nav_modules(doc_path: Path, lang: str) -> tuple[set[str], set[s
 
 
 class TestGeneratorInvariant(unittest.TestCase):
-    """守 ``generate_docs.py`` 内部不变量 —— Quick nav 分组并集 == MODULES_TO_DOCUMENT。"""
+    """``generate_docs.py`` 不变量：Quick nav 分组并集等于 ``MODULES_TO_DOCUMENT``。"""
 
     def test_quick_nav_groups_cover_all_documented_modules(self) -> None:
         declared = {Path(m).stem for m in MODULES_TO_DOCUMENT}
@@ -138,7 +105,7 @@ class TestGeneratorInvariant(unittest.TestCase):
         _assert_quick_nav_covers_all_modules(MODULES_TO_DOCUMENT)
 
     def test_assert_helper_raises_on_missing_module(self) -> None:
-        # 注入一个 generate_index **不**会渲染、但被声明为 documented 的模块，
+        # 注入一个 generate_index 不会渲染、但被声明为 documented 的模块，
         # helper 必须 SystemExit。
         bogus = [*MODULES_TO_DOCUMENT, "nonexistent_future_module.py"]
         with self.assertRaises(SystemExit) as ctx:
@@ -158,7 +125,7 @@ class TestGeneratorInvariant(unittest.TestCase):
 
 
 class TestRenderedIndexCoverage(unittest.TestCase):
-    """守住 *渲染后* 文件的覆盖完整性 —— 端到端兜底。"""
+    """渲染后 index 的 Quick nav 须覆盖全部 documented 模块（端到端兜底）。"""
 
     def setUp(self) -> None:
         self.declared = {Path(m).stem for m in MODULES_TO_DOCUMENT}
@@ -197,7 +164,7 @@ class TestRenderedIndexCoverage(unittest.TestCase):
 
 
 class TestParserSelfChecks(unittest.TestCase):
-    """守住 _parse_quick_nav_modules 自身的契约 —— 重构 helper 时不让本测试变弱。"""
+    """``_parse_quick_nav_modules`` 仍须解析已知 anchor 模块名。"""
 
     def test_parser_recovers_known_anchors_en(self) -> None:
         core, utility = _parse_quick_nav_modules(DOC_PATHS["en"], "en")

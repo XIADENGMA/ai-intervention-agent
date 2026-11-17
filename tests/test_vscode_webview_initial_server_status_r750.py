@@ -1,13 +1,8 @@
-"""R750: the VS Code webview must not report its initial "disconnected" paint.
+"""The VS Code webview must not post the initial disconnected paint to the extension host.
 
-``init()`` paints the status light as disconnected before the first probe has
-run. ``updateServerStatus`` also posted that value to the extension host, which
-treats every ``serverStatus`` message as a transition: once it had seen the
-server connected, each rebuilt page (hiding and showing the panel, a changed
-``serverUrl``) logged ``event=webview.server_status connected=false`` at WARN,
-followed by an INFO "connected" a few milliseconds later, although the server
-never went away. The initial paint now stays in the page; real probe results
-are still reported.
+``init()`` paints disconnected before the first probe. Posting that value made the host log a
+false disconnect on every panel rebuild even when the server never dropped. The initial paint
+stays local; probe results are still reported.
 """
 
 from __future__ import annotations

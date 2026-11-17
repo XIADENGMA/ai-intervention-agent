@@ -1,26 +1,8 @@
-"""docs 内相对链接漂移护栏（R80 docs link-rot guard）。
+"""仓库内 markdown 相对链接必须指向真实文件。
 
-R76 在重组项目布局时把 24 个 .py + 4 个资源目录全部迁入了
-``src/ai_intervention_agent/``，触发了一波 README / docs 内
-链接路径的同步更新。R76 之后又陆续做了 R77 / R78 / R79 几轮
-test 与 feature 的迭代，每轮都可能把某个 ``[...](docs/foo.md)``
-形式的 markdown 链接改坏（典型场景：把 ``docs/foo.md`` 重命名
-为 ``docs/foo.zh-CN.md``，或者把 ``../api/server.py`` 重新生成
-后路径偏移）。
-
-本测试在 ``tests/`` 里加一道 regression 护栏：
-
-1. 扫描仓库根 + ``docs/`` + ``.github/`` + ``packages/vscode/`` +
-   ``scripts/`` 的所有 ``*.md``（不含 ``.venv`` / ``.pytest_cache``
-   / ``node_modules`` 等隔离目录）。
-2. 用 ``[label](target)`` 正则提取所有 link target。
-3. 跳过：外部 URL（``http://``/``https://``/``mailto:``）、纯 fragment
-   （``#anchor``）、``javascript:`` 协议、空目标。
-4. 对剩余的本地相对路径，剥掉 ``?query`` 与 ``#fragment``，验证
-   ``(md_file.parent / target).resolve()`` 命中文件系统里实际存在
-   的文件 / 目录。
-
-失败时给出**确切的 md 文件 + 行号 + 链接目标**，便于一次性修复。
+扫描仓库根、``docs/``、``.github/``、``packages/vscode/``、``scripts/`` 下的 ``*.md``，
+用 ``[label](target)`` 提取 target，跳过外链、fragment、``javascript:`` 和空目标，对其余本地
+路径做 ``resolve()`` 存在性检查。失败报告 md 文件、行号与 target。
 """
 
 from __future__ import annotations
@@ -31,25 +13,13 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
-# Markdown link 提取：``[label](target)`` —— 不含 ``![alt](src)`` image link。
+# Markdown link 提取：``[label](target)``，不含 ``![alt](src)`` image link。
 # 用 negative-lookbehind ``(?<!!)`` 排除 ``!`` 前缀的图片语法。
 _MD_LINK_RE = re.compile(r"(?<!!)\[(?P<label>[^\]]*)\]\((?P<target>[^)]+)\)")
 
-# R177 / CR#11 F-1：strip 掉 inline code 防止形如 ``[label](./xxx.zh-CN.md)``
-# 的示例占位符被误识别为真实 link。Markdown 渲染时反引号内的内容是字面 code，
-# 不会被解析成 link；本测试 line-by-line 扫描时缺乏这种上下文，需要主动剥掉。
-#
-# Markdown inline code 有两种合法形态：
-# - 单反引号：``` `code` ``` — 用于不含反引号的内容
-# - 双反引号：``` ``code with `backtick` inside`` ``` — 当内容自身含反引号
-#   时用双反引号包外层（CommonMark 规范允许 1..N 反引号对称）。
-# 项目中两种都在使用（CHANGELOG.md 倾向双反引号包裹 markdown link 示例，
-# code review doc 倾向单反引号），所以本测试两种都剥。
-#
-# 实现：用 ``(`{1,2})...\1`` 反向引用确保 open/close 长度对称；middle 部分
-# ``([^`]|(?!\1)`)*?`` 在双反引号上下文允许单个内嵌反引号，但 lazy + 反向
-# 引用守住"不能跨段"。简化版本：``(`{2}.+?`{2}|`[^`]+?`)`` 优先匹配双反引号
-# 段，再匹配单反引号段，两者都用非贪心防止跨段吃太多。
+# 剥掉 inline code，避免 ``[label](./xxx.md)`` 占位符被当成真实 link。
+# Markdown 渲染时反引号内不解析 link；line-by-line 扫描须先去掉 `` `...` `` 与 `` ``...`` ``。
+# 实现：``(`{2}.+?`{2}|`[^`]+?`)`` 优先双反引号段，再匹配单反引号段。
 _INLINE_CODE_RE = re.compile(r"`{2}.+?`{2}|`[^`]+?`")
 
 # 不需要 fs 校验的 link target 前缀
@@ -82,7 +52,7 @@ _SKIP_DIRS: tuple[str, ...] = (
     "build",
     "out",
     ".cache",
-    ".vscode-test",  # VSCode test runtime download — 第三方 README，不归本仓库管
+    ".vscode-test",  # VSCode test runtime download，第三方 README，不归本仓库管
 )
 
 # Path 形态启发式：target 必须像「文件路径 / 目录」才校验。这样可以排除
@@ -131,31 +101,22 @@ def _collect_md_files() -> list[Path]:
 
 
 def _extract_local_targets(md_file: Path) -> list[tuple[int, str]]:
-    """提取 md 文件中所有需要 fs 校验的 ``(line_no, target)`` 对。
+    """提取需要 fs 校验的 ``(line_no, target)``。
 
-    跳过：
-    1. 外部 URL（http://、mailto: 等前缀）
-    2. 纯 fragment（``#section``）
-    3. 不像路径的目标（regex 字面量、变量占位符等 false positive）
-    4. **R177 / CR#11 F-1**：fenced code block（``` ``` ``` ```）与 inline
-       code（``` `...` ```）内的 markdown-link-shape 字符串 —— 这些是文档
-       的「示例占位符」，markdown 渲染时不会解析成真实 link；本测试也应该
-       同步忽略。
+    跳过外链、fragment、非路径目标，以及 fence 与 inline code 里的 link 形字符串。
     """
     targets: list[tuple[int, str]] = []
     text = md_file.read_text(encoding="utf-8")
     in_fence = False  # 状态机：当前是否在 fenced code block 内
     for line_no, raw_line in enumerate(text.splitlines(), start=1):
-        # R177 状态机：fenced code block 用 ``` ``` 三连反引号定界。简化处
-        # 理：以 ``` ``` 开头的行（前缀空白可选）整段开关 fence。markdown
-        # 规范允许 fence 内嵌空格 + 语言标签（```python），都是合法 fence。
+        # fenced code：以 ``` 开头的行切换 in_fence（允许语言标签）
         stripped = raw_line.lstrip()
         if stripped.startswith("```"):
             in_fence = not in_fence
             continue
         if in_fence:
             continue
-        # 行内 inline code 剥掉（``...``）—— 这样 ``[label](./xxx.md)`` 这种
+        # 行内 inline code 剥掉（``...``），这样 ``[label](./xxx.md)`` 这种
         # 占位符整体被反引号包裹时不会进 _MD_LINK_RE。
         line = _INLINE_CODE_RE.sub("", raw_line)
         for match in _MD_LINK_RE.finditer(line):
@@ -218,11 +179,9 @@ class TestDocsLinksDoNotRot(unittest.TestCase):
             )
 
     def test_inline_code_link_is_ignored(self) -> None:
-        """R177 / CR#11 F-1：``[label](./xxx.md)`` 在 inline code 内不被检查。
+        """inline code 内的 ``[label](./xxx.md)`` 不检查。
 
-        Markdown 渲染时反引号包裹的内容是字面 code，浏览器不会跳转。本测
-        试也应该同步忽略 —— 否则 CHANGELOG / code-review doc 写 markdown 链
-        接占位符示例时会被误报为 broken link。
+        否则 CHANGELOG 里的占位示例会被误报 broken link。
         """
         import tempfile
 
@@ -242,12 +201,7 @@ class TestDocsLinksDoNotRot(unittest.TestCase):
         )
 
     def test_double_backtick_inline_code_is_ignored(self) -> None:
-        """R177 / CR#11 F-1 双反引号变体：``[label](./xxx.md)`` 也被剥。
-
-        CommonMark 规范允许 1..N 反引号对称包 inline code；本项目 CHANGELOG.md
-        惯用双反引号包 markdown link 占位符示例（避免和正文里的单反引号短代码
-        混淆）。锁住这一形态防止 R177 regex 漂回单反引号 only。
-        """
+        """双反引号 inline code 里的 link 形字符串同样剥掉。"""
         import tempfile
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -265,11 +219,7 @@ class TestDocsLinksDoNotRot(unittest.TestCase):
         )
 
     def test_fenced_code_block_link_is_ignored(self) -> None:
-        """R177 / CR#11 F-1：``[label](./xxx.md)`` 在 fenced code block 内不被检查。
-
-        三连反引号开 / 关 fence；fence 内是字面 code，含 markdown link
-        语法的字符串不会被渲染成 link，本测试也跳过。
-        """
+        """fence 内的 link 形字符串不检查。"""
         import tempfile
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -293,11 +243,7 @@ class TestDocsLinksDoNotRot(unittest.TestCase):
         )
 
     def test_real_link_outside_inline_code_is_still_checked(self) -> None:
-        """R177 / CR#11 F-1：剥 inline code 不影响行内同段的真实链接。
-
-        典型场景：一行里既有 ``[real](./foo.md)`` 真实 link，又有
-        ``[fake](./xxx.md)`` 占位符 —— 真实 link 仍要被检查。
-        """
+        """剥 inline code 后，同段真实链接仍要检查。"""
         import tempfile
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -328,13 +274,10 @@ class TestDocsLinksDoNotRot(unittest.TestCase):
             "docs/api/index.md",
             "docs/api.zh-CN/index.md",
             "docs/workflow.md",
-            # R176：``docs/noise-levels`` 按 README 模式补齐 EN / zh-CN —— 此前
-            # 是孤儿中文文档（违反"默认英文版"约定）。两套都要存在，删任意一份
-            # 都会让本测试红。
+            # ``docs/noise-levels`` EN/zh-CN 成对存在
             "docs/noise-levels.md",
             "docs/noise-levels.zh-CN.md",
-            # R175：``.github/`` 四组 governance docs 按 README 模式拆 EN /
-            # zh-CN，两套必须始终在场 —— 否则 README / 文档里的 link 会变 404。
+            # ``.github/`` governance 文档 EN/zh-CN 成对存在
             ".github/SECURITY.md",
             ".github/SECURITY.zh-CN.md",
             ".github/CONTRIBUTING.md",

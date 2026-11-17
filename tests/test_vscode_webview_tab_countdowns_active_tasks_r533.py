@@ -1,4 +1,4 @@
-"""R533 regression coverage for task-tab countdown active-task refreshes."""
+"""Task-tab countdowns refresh when the active task set changes."""
 
 from __future__ import annotations
 

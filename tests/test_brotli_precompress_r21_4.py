@@ -1,49 +1,10 @@
-"""R21.4：Brotli 预压缩 + Brotli/gzip/identity 三级协商不变量。
+"""Brotli 预压缩与 ``br`` > ``gzip`` > identity 静态文件协商。
 
-R21.4 在 R20.14-D 的基础上增加一层 Brotli 预压缩 ``.br`` 副本（quality=11）
-和运行时的「br > gzip > identity」协商。这条测试文件锁三件事：
+覆盖：
 
-1. ``scripts/precompress_static.py`` 的 :func:`compress_file_br` 函数行为
-   正确——产出 ``.br`` 文件、跳过小文件、跳过已 fresh、跳过没有 brotli
-   时优雅降级、原子写入、反检 no_gain；
-2. ``run()`` 在双副本模式下每个源文件最多产出两条 Result（gzip + br）；
-3. ``web_ui_routes/static.py`` 的协商：客户端 ``Accept-Encoding`` 含 br
-   且 ``.br`` 副本存在时优先服务 ``.br``；含 gzip 时降级 ``.gz``；都不含
-   时服务原文件；都加 ``Vary: Accept-Encoding``。
-
-测试矩阵
-========
-
-A. ``compress_file_br`` 单元行为：
-   - 大文件 → 正确产出 .br，体积合理；
-   - 小于 ``MIN_SIZE_BYTES`` → ``skipped_small``，不写文件；
-   - 已存在且 fresh → ``skipped_fresh``，不重复压缩；
-   - ``.br`` 后缀（递归压缩） → ``skipped_ext``；
-   - brotli 不可用（``BROTLI_AVAILABLE=False``） → ``skipped_no_brotli``，
-     不报错；
-   - 反检：随机数据 + level=11 后 ≥ 原 → ``skipped_no_gain``，不写；
-   - 原子写入：临时文件名前缀正确（不能让 Flask picked up 半成品）。
-
-B. ``run()`` 双副本模式：
-   - 每个 valid source 产出 2 条 Result（gzip + br）；
-   - ``--no-brotli`` flag → 仅产出 gzip Result（R20.14-D fallback 行为）；
-   - ``BROTLI_AVAILABLE=False`` → 同上自动 fallback；
-   - ``--check`` 模式下 stale 检测同时考虑 .gz 和 .br；
-   - ``--clean`` 同时清 .gz 和 .br。
-
-C. ``static.py`` 协商：
-   - ``_parse_accept_encoding`` 正确解析 ``br, gzip``、``br;q=0.5``、空头
-     等 case；
-   - ``_send_with_optional_gzip``（仍用旧名以兼容）：
-     * Accept-Encoding: br + .br 存在 → 服务 .br，``Content-Encoding: br``；
-     * Accept-Encoding: br （仅 br）+ .br 不存在 → 退化到 raw（不去找 .gz）；
-       —— 注意：实际实现中我们仍会查 gzip，因为 ``_client_accepts_gzip``
-       和 ``_client_accepts_brotli`` 是独立检查；如果 client 只声明 br，
-       gzip 检查就会 false，自然不命中 .gz。验证此精确行为。
-     * Accept-Encoding: gzip + .gz 存在 → 服务 .gz，``Content-Encoding: gzip``；
-     * Accept-Encoding: identity → 服务原文件，无 Content-Encoding；
-     * 双副本都存在但 client 只支持 gzip → 服务 gzip（br 被跳过）；
-     * 所有响应都有 ``Vary: Accept-Encoding``。
+1. ``compress_file_br``：产出 ``.br``、跳过过小/已 fresh/无 brotli、原子写入、no_gain；
+2. ``run()`` 双副本模式每个源最多 gzip + br 两条 Result；
+3. ``static.py`` 按 ``Accept-Encoding`` 选 ``.br``、``.gz`` 或原文件，并设 ``Vary``。
 """
 
 from __future__ import annotations
@@ -195,11 +156,7 @@ class TestCompressFileBrUnit:
     def test_compressed_smaller_than_gzip_for_typical_assets(
         self, tmp_path: Path
     ) -> None:
-        """R21.4 的核心收益验证：brotli 压同一段大文本应比 gzip 更小。
-
-        用真实-style 的 CSS / JSON 文本做对比；不强制最低差距，但 brotli
-        必须 ≤ gzip（R21.4 设计假设）。
-        """
+        """同一段大文本 brotli 体积应不大于 gzip。"""
         text = "\n".join(
             [
                 f".class-{i} {{ color: #{i % 0xFFFFFF:06x}; padding: {i}px; }}"
@@ -215,7 +172,7 @@ class TestCompressFileBrUnit:
         br_size = (tmp_path / "large.css.br").stat().st_size
 
         assert br_size <= gz_size, (
-            f"R21.4 设计假设 brotli ≤ gzip; 实测 br={br_size} gz={gz_size}"
+            f"设计假设 brotli ≤ gzip; 实测 br={br_size} gz={gz_size}"
         )
 
 
@@ -263,7 +220,7 @@ class TestRunDualMode:
             )
 
     def test_run_no_brotli_flag_falls_back(self, tmp_path: Path) -> None:
-        """``enable_brotli=False`` → 仅产出 gzip Result（R20.14-D 行为）。"""
+        """``enable_brotli=False`` 时仅产出 gzip Result。"""
         d = tmp_path / "static"
         d.mkdir()
         (d / "x.css").write_text(("y" * 800), encoding="utf-8")
@@ -308,7 +265,7 @@ class TestRunDualMode:
         source = d / "stale.css"
         source.write_text("a" * 800, encoding="utf-8")
 
-        # 只生成 .gz，假装是 R20.14-D 旧仓库的状态
+        # 只生成 .gz，模拟仅有 gzip 预压缩产物
         precompress_static.compress_file(source)
         # 不要直接检查 BROTLI_AVAILABLE 是否影响 check 模式 ── 我们刚 skipif 过了
 
@@ -378,7 +335,7 @@ class TestParseAcceptEncoding:
         assert result == set()
 
     def test_missing_headers_attr_returns_empty(self) -> None:
-        """R471: 缺 ``headers`` attr 时仍按无 Accept-Encoding 处理。"""
+        """缺 ``headers`` 时按无 Accept-Encoding 处理。"""
 
         class _FakeReq:
             pass
@@ -500,7 +457,7 @@ class TestSendWithFallbackWhenSiblingMissing:
         self.tmp = Path(tempfile.mkdtemp(prefix="r21_4_test_"))
         self.raw = b"a" * 1000
         (self.tmp / "x.js").write_bytes(self.raw)
-        # 只生成 .gz，没有 .br ── 模拟「老 fork 没跑 R21.4 precompress」的状态
+        # 只有 .gz、没有 .br
         (self.tmp / "x.js.gz").write_bytes(
             gzip.compress(self.raw, compresslevel=9, mtime=0)
         )
@@ -540,7 +497,7 @@ class TestSendWithFallbackWhenSiblingMissing:
 
 
 class TestSendNegotiationHotPath:
-    """R463: ``_send_with_optional_gzip`` 每个 request 只解析一次 header。"""
+    """``_send_with_optional_gzip`` 每个 request 只解析一次 header。"""
 
     def setup_method(self) -> None:
         from flask import Flask
@@ -602,7 +559,7 @@ class TestSendNegotiationHotPath:
 
 
 class TestStaticPySourceInvariants:
-    """``web_ui_routes/static.py`` 的源文本 invariants ── 防止重构破坏 R21.4 协商。"""
+    """``static.py`` 源文本保留 br/gzip 协商分支。"""
 
     def setup_method(self) -> None:
         self.text = (
@@ -613,32 +570,32 @@ class TestStaticPySourceInvariants:
         """实现里必须有 brotli 协商分支，且复用一次 header 解析结果。"""
         assert re.search(
             r"accepted_encodings\s*=\s*_parse_accept_encoding\(\)", self.text
-        ), "R463 期望 ``_send_with_optional_gzip`` 只解析一次 Accept-Encoding"
+        ), "期望 ``_send_with_optional_gzip`` 只解析一次 Accept-Encoding"
         assert re.search(
             r"accepts_brotli\s*=.*[\"']br[\"'].*accepted_encodings", self.text
-        ), "R21.4/R463 期望 brotli 支持位来自 accepted_encodings"
+        ), "期望 brotli 支持位来自 accepted_encodings"
 
     def test_brotli_filename_pattern(self) -> None:
         """实现里必须能拼出 ``.br`` 后缀文件名。"""
         assert re.search(r"filename\s*\+\s*[\'\"]\.br[\'\"]", self.text), (
-            "R21.4 期望源文件加 ``.br`` 后缀拼成 br 副本路径"
+            "期望源文件加 ``.br`` 后缀拼成 br 副本路径"
         )
 
     def test_brotli_content_encoding_set(self) -> None:
         """实际响应头里必须设 ``Content-Encoding: br``（让浏览器解压）。"""
         assert re.search(
             r"Content-Encoding[\'\"]\s*\]\s*=\s*[\'\"]br[\'\"]", self.text
-        ), "R21.4 期望 Brotli 响应打 ``Content-Encoding: br``"
+        ), "期望 Brotli 响应打 ``Content-Encoding: br``"
 
     def test_vary_accept_encoding_still_set(self) -> None:
-        """R20.14-D 的 ``Vary: Accept-Encoding`` 不变。"""
+        """响应必须带 ``Vary: Accept-Encoding``。"""
         assert "Vary" in self.text and "Accept-Encoding" in self.text, (
             "Vary/Accept-Encoding 头部设置必须保留 ── 否则 CDN 错配会导致 br 副本"
             "被发给只支持 gzip 的客户端，bytes 解码失败"
         )
 
     def test_parse_accept_encoding_does_not_use_eager_dict_fallback(self) -> None:
-        """R471: hot parser must not allocate unused ``{}`` fallback per request."""
+        """Accept-Encoding 解析不得在热路径上多余分配。"""
         assert 'getattr(src, "headers", {})' not in self.text
 
     def test_br_check_before_gzip_in_send_helper(self) -> None:
@@ -657,7 +614,7 @@ class TestStaticPySourceInvariants:
         assert br_pos != -1, "accepts_brotli 必须在函数体里定义/使用"
         assert gz_pos != -1, "accepts_gzip 必须在函数体里定义/使用"
         assert br_pos < gz_pos, (
-            "R21.4 协商优先级要求 br 检查在 gzip 之前 ── 否则当客户端两种都"
+            "协商优先级要求 br 检查在 gzip 之前 ── 否则当客户端两种都"
             "支持时会错误地优先发更大的 gzip"
         )
 
@@ -673,7 +630,7 @@ class TestPrecompressSourceInvariants:
 
     def test_brotli_constant_defined(self) -> None:
         assert re.search(r"BROTLI_QUALITY\s*=\s*\d+", self.text), (
-            "R21.4 期望模块顶部声明 ``BROTLI_QUALITY = N``"
+            "期望模块顶部声明 ``BROTLI_QUALITY = N``"
         )
 
     def test_brotli_available_flag(self) -> None:
@@ -683,16 +640,14 @@ class TestPrecompressSourceInvariants:
 
     def test_compress_file_br_function(self) -> None:
         assert re.search(r"def\s+compress_file_br\s*\(", self.text), (
-            "R21.4 引入 ``compress_file_br()`` 函数"
+            "引入 ``compress_file_br()`` 函数"
         )
 
     def test_brotli_quality_max(self) -> None:
         """BROTLI_QUALITY 应是 11（最高）── 离线一次性运行追求最小体积。"""
         m = re.search(r"BROTLI_QUALITY\s*=\s*(\d+)", self.text)
         assert m is not None
-        assert int(m.group(1)) == 11, (
-            f"R21.4 期望 BROTLI_QUALITY=11 (max)，实际 {m.group(1)}"
-        )
+        assert int(m.group(1)) == 11, f"期望 BROTLI_QUALITY=11 (max)，实际 {m.group(1)}"
 
     def test_skip_extensions_includes_br(self) -> None:
         assert '".br"' in self.text, "SKIP_EXTENSIONS 必须包含 .br 否则会递归压 .br.br"

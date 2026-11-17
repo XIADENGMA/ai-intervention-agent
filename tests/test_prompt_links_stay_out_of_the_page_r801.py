@@ -1,33 +1,11 @@
-r"""R801 regression coverage: a link in the agent's message never takes the approval page away.
+r"""Links in the agent message must not navigate the approval page away.
 
-The Web UI renders the agent's message with marked and put every ``<a>`` it
-produced into the page exactly as marked wrote it, so clicking one
+Marked used to emit ``<a>`` tags that reloaded or replaced the tab (relative paths,
+empty ``href``, autolinks). Script schemes stayed clickable until CSP blocked them.
 
-* navigated the *approval page itself* to the link: ``[docs](https://...)``, a bare
-  URL (GFM autolink) and the very common ``[app.py](src/app.py)`` all replaced the
-  page in the same tab (the last one with the server's 404, because a relative
-  reference can only ever resolve to the Web UI's own origin), and ``[x]()``, which
-  marked renders as ``<a href="">``, reloaded the page. The task keeps waiting on the
-  server but the typed-in feedback and the live view are gone, and in an installed
-  PWA window there is no back button at all;
-* left ``javascript:`` / ``data:`` destinations in the DOM as live links. The CSP
-  stops them from running, but only by logging a violation per click, and only as
-  long as the header reaches the page.
-
-The VS Code webview already treats prompt links the way the page now does
-(``sanitizePromptHtml``: ``target="_blank"`` and ``rel="noopener noreferrer"`` for web
-links, no ``href`` for script schemes); the browser Web UI had none of it.
-
-The policy, per ``href``:
-
-* ``http:`` / ``https:`` (and protocol-relative ``//host``) open in a new tab with
-  ``rel="noopener noreferrer"`` (the referrer would otherwise carry the Web UI's URL);
-* ``#fragment``, ``mailto:`` and ``tel:`` are left alone: none of them replaces the page;
-* everything else (a relative path, an empty ``href``, ``javascript:``, ``data:``,
-  ``file:``, custom schemes, anything that only becomes a scheme after the browser
-  strips tabs and spaces) is not a link at all: the anchor is replaced by its
-  children, so the text stays, nothing is clickable, and nothing carries the link
-  colour that would promise a click.
+Policy: ``http``/``https`` and ``//host`` open in a new tab with ``noopener noreferrer``;
+``#fragment``, ``mailto:``, ``tel:`` stay as-is; other schemes and relative paths become
+non-clickable inline content (text kept). Matches VS Code ``sanitizePromptHtml``.
 """
 
 from __future__ import annotations

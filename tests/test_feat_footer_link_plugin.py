@@ -1,58 +1,6 @@
-"""``feat-footer-link-plugin`` 回归契约：
+"""VS Code 设置页 footer：单一 ``[AI Intervention Agent {{version}}]`` 链接，与 web UI 对齐。
 
-VSCode 插件设置页底部"v1.7.X · GitHub"两段视觉合并为单一链接
-``[AI Intervention Agent X.Y.Z](GitHub url)``，与 web UI 风格对齐。
-
-背景
-----
-用户偏好："插件的设置页面的底部 ``v1.7.9 [GitHub]...`` 应该是
-``[AI Intervention Agent x.x.x](...)``，这里的 x.x.x 是对应的版本号。
-而且样式要符合风格。"
-
-实现要点
---------
-- ``packages/vscode/webview.ts``：``.settings-footer`` 内部从 ``span.settings-footer-version``
-  + ``a.settings-footer-link`` 两兄弟，重构成单一
-  ``a.settings-footer-link`` 同时承担版本号显示 + GitHub 跳转。
-- **cycle-22 restyle**：进一步把 ``<a>`` 内部拆为 ``<svg class="github-icon">``
-  +  ``<span class="settings-footer-link-text">``，以匹配 web UI 的胶囊按钮
-  视觉（圆角 + 半透明背景 + GitHub octocat 图标）。因 i18n.js 的
-  ``translateDOM`` 会把 ``[data-i18n]`` 元素的 textContent 整体覆盖，故
-  ``data-i18n="settings.footer.versionLink"`` + ``data-i18n-version``
-  必须落在 ``<span>`` 上（落在 ``<a>`` 会清掉 svg），``data-i18n-title``
-  继续落在 ``<a>`` 上（title 属性是 attribute setter，不影响子元素）。
-- ``packages/vscode/webview.css``：删 ``.settings-footer-version::after``
-  中点伪元素；``.settings-footer-link`` 升级为胶囊按钮风格（圆角 8px +
-  半透明灰底 + ``--vscode-foreground`` 文字色），通过中性灰 ``rgba(127,
-  127, 127, .X)`` 适配 dark / light / hc 三种主题。
-- **R897 hover restyle**：鼠标移上去时文字曾变成链接蓝（``--vscode-textLink-activeForeground``），
-  和 web ``.version-link``（静止偏暗，移上去变亮，不改色相）不一致。现在静止态文字用
-  ``--vscode-descriptionForeground``，悬停回到 ``--vscode-foreground``；底和边框仍是中性灰。
-- ``packages/vscode/locales/{en,zh-CN}.json``：``settings.footer.version`` +
-  ``settings.footer.github`` 两个 key 退役，换成 ``settings.footer.versionLink``
-  （含 ``{{version}}`` 插值）+ ``settings.footer.versionLinkTitle``（title 属性）。
-- ``packages/vscode/i18n-keys.d.ts``：union 类型与 ``I18N_KEYS`` 数组同步更新。
-- ``packages/vscode/test/extension.test.js``：更新 mustache 插值 unit test 校验新
-  template ``"AI Intervention Agent {{version}}"``。
-
-本测试覆盖
-----------
-1. webview.ts：``.settings-footer-version`` span 必须缺席；单一
-   ``a.settings-footer-link`` 必须包含 ``data-i18n-title="settings.footer.versionLinkTitle"``
-   + 子元素 ``span.settings-footer-link-text`` 承载 ``data-i18n="settings.footer.versionLink"``
-   + ``data-i18n-version="${extensionVersion}"``；anchor 内必须有
-   ``svg.github-icon``（fill="currentColor" 让图标跟随主题色）。
-2. webview.css：``.settings-footer-version`` 选择器必须移除；
-   ``.settings-footer-link`` 必须仍定义且引入 ``focus-visible`` 强调框；
-   cycle-22 起必须用 ``border-radius`` / ``inline-flex`` 胶囊布局；
-   R897 起静止态偏暗、悬停变亮且不变色相（见 ``test_footer_link_hover_*``）。
-3. locales：三个 locale 必须有新 ``versionLink`` / ``versionLinkTitle``
-   两个 key，且旧 ``version`` / ``github`` 两个 key 必须移除。
-4. i18n-keys.d.ts：union 与 array 必须同步。
-5. zh-CN 文案确实是中文（不退化为英文 fallback）。
-6. web UI 与 plugin 端 footer 链接结构一致性：两个端都用 single anchor
-   嵌入 ``AI Intervention Agent {{version}}``，且 anchor 内必须有
-   GitHub octocat svg 作为视觉锚点。
+检查 ``webview.ts``、CSS、三语言 locale 与 ``i18n-keys.d.ts``：胶囊样式、hover 语义、i18n 落在 ``span``、含 GitHub svg；与 web footer 结构一致。
 """
 
 from __future__ import annotations
@@ -94,9 +42,7 @@ class TestWebviewTsFooterMerged(unittest.TestCase):
         )
 
     def test_footer_link_anchor_has_required_attrs(self) -> None:
-        """cycle-22 起 anchor 自身只承担跳转 + title 翻译；
-        ``data-i18n`` / ``data-i18n-version`` 因 svg 子元素存在被迁到
-        内部 ``<span class="settings-footer-link-text">``。"""
+        """anchor 只负责跳转与 title；``data-i18n`` / ``data-i18n-version`` 在内部 ``span`` 上（避免 ``translateDOM`` 覆盖 svg）。"""
         m = re.search(
             r'<a\b[^>]*class="settings-footer-link"[^>]*>',
             self.src,
@@ -111,13 +57,12 @@ class TestWebviewTsFooterMerged(unittest.TestCase):
         self.assertNotIn(
             'data-i18n="settings.footer.versionLink"',
             anchor,
-            "cycle-22 起 data-i18n 必须落在内部 <span> 上而非 <a>，"
+            "起 data-i18n 必须落在内部 <span> 上而非 <a>，"
             "否则 i18n.translateDOM() 的 textContent 覆写会清掉 svg 子元素",
         )
 
     def test_footer_link_text_span_carries_i18n(self) -> None:
-        """``<span class="settings-footer-link-text">`` 必须承载 i18n key +
-        version 插值参数（cycle-22 重构产物）。"""
+        """``span.settings-footer-link-text`` 承载 i18n key 与 version 插值。"""
         m = re.search(
             r'<span\b[^>]*class="settings-footer-link-text"[^>]*>',
             self.src,
@@ -131,8 +76,7 @@ class TestWebviewTsFooterMerged(unittest.TestCase):
         self.assertIn('data-i18n-version="${extensionVersion}"', span)
 
     def test_footer_link_anchor_contains_github_svg(self) -> None:
-        """anchor 内必须包含一个 ``svg.github-icon``，与 web ``.version-link``
-        的视觉布局对齐（cycle-22 restyle）。"""
+        """anchor 内须有 ``svg.github-icon``，布局与 web ``.version-link`` 一致。"""
         # 多行匹配 anchor 块（含子元素）。锚定 closing </a> 之前必须出现 svg
         # 与 github-icon class。
         m = re.search(
@@ -202,8 +146,7 @@ class TestWebviewCssFooterMigration(unittest.TestCase):
         )
 
     def test_footer_link_uses_pill_button_layout(self) -> None:
-        """cycle-22 restyle：``.settings-footer-link`` 必须呈胶囊按钮样式
-        （``border-radius`` 圆角 + ``inline-flex`` 让 svg + 文字横向排齐）。"""
+        """``.settings-footer-link`` 为胶囊按钮（``border-radius`` + ``inline-flex``）。"""
         # 抓 .settings-footer-link { ... } 第一个块
         m = re.search(
             r"\.settings-footer-link\s*\{([^}]*)\}",
@@ -235,7 +178,7 @@ class TestWebviewCssFooterMigration(unittest.TestCase):
         )
         assert m is not None
         block = m.group(1)
-        # 静止态文字用主题自己的"次要文字色"（R897：和 web 的偏暗静止态同一语义），灰底用 rgba
+        # 静止态用次要文字色（与 web 偏暗静止态一致），灰底用 rgba
         self.assertIn(
             "var(--vscode-descriptionForeground",
             block,
@@ -261,8 +204,7 @@ class TestWebviewCssFooterMigration(unittest.TestCase):
         return " ".join(m.group(1).split())
 
     def test_footer_link_hover_brightens_without_changing_hue(self) -> None:
-        """R897：鼠标移上去文字变亮（``--vscode-foreground``），不再变成链接蓝；
-        底和边框仍变深一档。和 web ``.version-link`` 的悬停同一语义。"""
+        """悬停时文字变亮（``--vscode-foreground``），不用链接蓝；底与边框略加深。"""
         rest = self._block(".settings-footer-link")
         hover = self._block(".settings-footer-link:hover")
         self.assertEqual(

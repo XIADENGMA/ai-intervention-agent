@@ -1,11 +1,8 @@
-"""R958 回归护栏：快捷键速查（按 ? 打开）在 macOS 上写 Cmd，和真正的绑定一致。
+"""快捷键速查（``?``）在 macOS 上应显示 Cmd，与 ``meta+enter`` / ``meta+,`` 绑定一致。
 
-背景：速查表把“提交反馈”和“打开设置”写成 ``Ctrl + Enter``、``Ctrl + ,``，不分平台。
-macOS 上真正生效的是 Cmd：``keyboard-shortcuts.js`` 注册的是 ``meta+enter`` / ``meta+,``，
-``app.js`` 的 ``handleGlobalKeydown`` 在 macOS 上只认 ``metaKey``，所以照着速查按 Ctrl+Enter
-什么都不会发生；同一个页面的“常用快捷键”（``updateShortcutDisplay``）在 macOS 上又写着
-``Cmd+Enter``。现在速查表在 macOS 上把 ``Ctrl`` 键帽显示为 ``Cmd``，别的平台不变。测试在 vm
-里用一个最小的 DOM 运行完整的 ``keyboard_shortcut_help.js``，打开速查表，读出所有键帽。
+速查曾一律写 Ctrl，而 macOS 上 ``handleGlobalKeydown`` 与 ``updateShortcutDisplay`` 用 Cmd。
+速查在 macOS 把 Ctrl 键帽显示为 Cmd；其他平台不变。测试用最小 DOM 跑 ``keyboard_shortcut_help.js``
+并读出键帽文案。
 """
 
 from __future__ import annotations

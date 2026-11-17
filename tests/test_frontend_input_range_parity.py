@@ -1,34 +1,7 @@
-r"""防回归：前端 frontend_countdown 输入控件的边界 / fallback 默认值必须 = ``server_config`` 常量。
+r"""前端 ``frontend_countdown`` 的 max/min 与 JS fallback 须等于 ``server_config`` 常量。
 
-历史背景
----------
-``shared_types.SECTION_MODELS::feedback.frontend_countdown`` 与
-``server_config.AUTO_RESUBMIT_TIMEOUT_MIN/MAX/DEFAULT`` 在 v1.5.x
-后期被对齐到 ``[10, 3600]`` / default ``240``。但**前端**层 —— Web UI
-模板、Web UI 设置 JS、VS Code 扩展 webview HTML、VS Code 扩展设置
-JS —— 仍然写着旧的 ``max="250"`` / ``v <= 250`` 限制；同样的，
-``static/js/multi_task.js`` 里 5 处 ``?? 250`` / ``|| 250`` fallback
-原本是 ``290``，2025 年改为 ``250`` 后就再也没更新过。结果：
-
-  - 用户在浏览器 input 里**根本无法输入大于 250 的值**（``max`` 属性
-    会让浏览器 reject）；即使绕过 HTML，``settings-manager.js`` 也
-    会在 change 回调里 ``v <= 250`` 早返回，``debounceSaveFeedback``
-    根本不会被触发。
-  - VS Code 扩展同样的故事。
-
-修这一波时同步把前端边界与 fallback 默认值都改对，并加这个回归位
-锁住四个文件 + 五个 fallback 数字与 server_config 常量的等价性。
-
-设计原则
---------
-- 通过文件文本 + 正则提取数值，与从 ``server_config`` 直接 import
-  的常量 ``AUTO_RESUBMIT_TIMEOUT_MAX/MIN/DEFAULT`` 比较。
-- 每个文件里的"魔数 location"以 (file, regex, expected_const) 元组
-  形式声明在测试 setUp 里，这样未来移动文件 / 改变正则只需要更新
-  这张表。
-- 4 处 input ``max`` 边界 + 4 处 JS 比较运算 (``<= max``) + 5 处
-  fallback 默认值（``?? 240`` / ``|| 240``）—— 共 13 个 magic-number
-  断言。
+扫描 Web UI 模板/设置 JS、VS Code webview 与 ``multi_task.js`` 中的字面量，对比
+``AUTO_RESUBMIT_TIMEOUT_MIN/MAX/DEFAULT``。
 """
 
 from __future__ import annotations
@@ -82,8 +55,7 @@ class TestFrontendInputMaxParity(unittest.TestCase):
         )
 
     def test_settings_manager_js_max_check(self) -> None:
-        """``static/js/settings-manager.js``: ``FEEDBACK_COUNTDOWN_MAX = N`` 的 N（R946 起按服务端的
-        规则把输入夹进范围，上限在 ``_normalizeFeedbackCountdown`` 里）。"""
+        """``settings-manager.js`` 中 ``FEEDBACK_COUNTDOWN_MAX`` 须等于服务端上限常量。"""
         text = _read(
             REPO_ROOT
             / "src"
@@ -116,11 +88,7 @@ class TestFrontendInputMaxParity(unittest.TestCase):
         )
 
     def test_vscode_settings_ui_js_max_check(self) -> None:
-        """``packages/vscode/webview-settings-ui.js``: ``FEEDBACK_COUNTDOWN_MAX = N``。
-
-        R900 之前上限是 change 回调里的 ``v <= N`` 早返回（超出就静默不保存）；现在
-        输入框按服务端的规则把值收进 [MIN, MAX]（0 = 关闭），上限是一个具名常量。
-        """
+        """``webview-settings-ui.js`` 中 ``FEEDBACK_COUNTDOWN_MAX`` 须等于服务端上限。"""
         text = _read(REPO_ROOT / "packages" / "vscode" / "webview-settings-ui.js")
         m = re.search(r"FEEDBACK_COUNTDOWN_MAX\s*=\s*(\d+)", text)
         self.assertIsNotNone(m)
@@ -134,13 +102,7 @@ class TestFrontendInputMaxParity(unittest.TestCase):
 
 
 class TestFrontendCountdownFallbackDefault(unittest.TestCase):
-    """``static/js/multi_task.js`` 里 5 处 ``?? N`` / ``|| N`` fallback = ``AUTO_RESUBMIT_TIMEOUT_DEFAULT``。
-
-    历史漂移：2025 年代码注释 ``【优化】默认从290改为250`` 暴露了原始
-    意图——这些 fallback 在 ``task.auto_resubmit_timeout`` 缺失时给一个
-    "合理默认"，正确语义是 server-side ``AUTO_RESUBMIT_TIMEOUT_DEFAULT``
-    (240)，不是历史 MAX (250 / 290)。本测试锁住"fallback = DEFAULT"。
-    """
+    """``multi_task.js`` 中 countdown 相关 ``??`` / ``||`` fallback 须为 ``AUTO_RESUBMIT_TIMEOUT_DEFAULT``。"""
 
     def setUp(self) -> None:
         self.expected = AUTO_RESUBMIT_TIMEOUT_DEFAULT  # 当前 = 240
@@ -209,7 +171,7 @@ class TestSettingsManagerFallbackDefault(unittest.TestCase):
     设置面板首次打开（``feedbackConfig`` 还没从 ``/api/get-feedback-prompts``
     fetch 回来时）会用这个 fallback 显示输入框默认值。如果 fallback 与
     server-side ``AUTO_RESUBMIT_TIMEOUT_DEFAULT`` 漂移，用户看到的"默认
-    值"和服务器实际默认值就不一致——属于和 ``multi_task.js`` 同类型的
+    值"和服务器实际默认值就不一致，属于和 ``multi_task.js`` 同类型的
     fragile 硬编码。
 
     与 ``multi_task.js`` 的 5 处 fallback 测试是兄弟 gate，共同覆盖整个

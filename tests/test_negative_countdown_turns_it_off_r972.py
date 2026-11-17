@@ -1,11 +1,6 @@
-"""R972 回归护栏：倒计时填了负数，就是关闭倒计时——服务端和两个前端说法一致。
+"""``frontend_countdown`` 为非正整数时须视为关闭（0）：服务端与文档一致。
 
-背景：配置参考和 MCP 工具文档都写着“``frontend_countdown`` 为 0（或任何非正整数）时关闭”。读配置时
-确实如此（``SECTION_MODELS`` 的校验把负数存成 0），任务队列也一样；可从设置里改时不是：网页的
-``_normalizeFeedbackCountdown``（R946）、面板的 ``normalizeFeedbackCountdown``（R900）、
-``/api/update-feedback-config`` 和 ``FeedbackConfig`` 的校验器都只把 0 当关闭，-5 被夹成 10 秒——
-想关掉倒计时的人得到的是一个 10 秒就自动提交的倒计时。按用户的决定（5A），现在四处都把不是正数的值
-当作 0。两个前端的规则由 R946 / R900 的模块锁定（负数一行已改为 0）；这个模块锁服务端的两处。
+设置 API 与 ``FeedbackConfig`` 校验须把负数规范化为 0，不能夹成最小正数秒数。
 """
 
 from __future__ import annotations

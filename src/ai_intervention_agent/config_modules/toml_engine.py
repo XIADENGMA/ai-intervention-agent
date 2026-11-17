@@ -19,7 +19,7 @@ logger = EnhancedLogger(__name__)
 
 # 文档里的一段，tomlkit 给出的是 Table，或者 OutOfOrderTableProxy：同一段由几处拼成时（用点号键写
 # ``notification.sound_volume = 80`` 又接着写 ``notification.enabled = true``，或者 ``[a]`` 被别的表隔开后
-# 又出现 ``[a.b]``）。两者都能按键读写，写进去的地方也对；唯独整段替换会出错（R917）。
+# 又出现 ``[a.b]``）。两者都能按键读写；整段替换成普通 dict 可能改变语义。
 _TABLE_LIKE = (Table, OutOfOrderTableProxy)
 
 
@@ -115,7 +115,7 @@ class TomlEngineMixin:
     def _toml_as_intended(
         self, text: str, original: str, updates: dict[str, Any]
     ) -> str:
-        """核对写出去的 TOML：读回来要包含这次的更改，原文件里没动的顶层键要原样还在（R917）。
+        """核对写出的 TOML：读回须包含本次更改，未改动的顶层键语义不变。
 
         保留排版的写法是让 tomlkit 在原文件的排版上改，有的排版它会写出另一个意思的文件：内联表换成
         表头之后，后面的点号键归到了那张表底下；点号键拼成的表整段换成嵌套表……读回来对不上，就改用
@@ -151,7 +151,7 @@ class TomlEngineMixin:
         """递归更新 tomlkit 的表（Table 或 OutOfOrderTableProxy），已有的键原地改，新键追加（保留格式/注释）。
 
         不能把一段拼成的表整段换成 dict：tomlkit 会沿用原来点号键的写法，输出 ``[notification]`` 后面
-        接着 ``notification.sound_volume = 58``，文件读回来是表里套着自己，所有设置都丢了（R917）。
+        接着 ``notification.sound_volume = 58``，读回可能是自嵌套表，设置丢失。
         """
         for key, value in values.items():
             if key in table:

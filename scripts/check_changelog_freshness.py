@@ -1,26 +1,18 @@
 #!/usr/bin/env python3
-"""cr36 §8 #1 — CHANGELOG.md vs git activity drift check.
+"""检查 CHANGELOG.md 是否跟上最新的 git tag 和未发布的提交。
 
-【背景】mining-cycle-3 Track A 发现竞品 ``mcp-feedback-enhanced``
-的 ``CHANGELOG.en.md`` HEAD 只到 v2.5.6，但 GitHub Releases 已经
-v2.6.0，PR 标题甚至提到 v2.6.1 — three-way doc drift。
+规则：
 
-本 script 是我们自身的 anti-drift gate：
-  1. ``CHANGELOG.md`` 必须含 ``## [<latest-git-tag>]`` section
-     —— 否则发了 tag 但 CHANGELOG 落后。
-  2. 如果 ``HEAD`` 上有 commits 在最新 git tag 之后，``CHANGELOG.md``
-     必须含 ``## [Unreleased]`` section 且**不为空**（至少一个
-     ``### Added / Changed / Fixed`` 子节有内容）—— 否则积压了
-     无文档的工作。
+1. ``CHANGELOG.md`` 必须有 ``## [<最新 git tag>]`` 区段（区段标题不带 ``v`` 前缀）。
+2. ``HEAD`` 在最新 tag 之后有提交时，必须有 ``## [Unreleased]`` 区段，且
+   ``### Added``、``### Changed``、``### Fixed`` 至少一个子节有正文。
 
-``pre-commit`` 不调用它；CI 通过 ``tests/test_changelog_freshness_invariant.py``
-在 HEAD 上跑它（默认和 ``--strict`` 两种模式）；发版前再手动跑一遍
-（``docs/release-checklist.md``）：
+``pre-commit`` 不调用本脚本。CI 通过 ``tests/test_changelog_freshness_invariant.py``
+在 ``HEAD`` 上运行它。发版前也要手动跑一遍（见 ``docs/release-checklist.md``）：
 
     uv run python scripts/check_changelog_freshness.py [--strict]
 
-``--strict`` 模式下任何告警变 exit 1；默认是 exit 0 + 警告，方便
-在不阻塞 CI 的前提下渐进引入。
+``--strict`` 下，任何问题都以 exit 1 退出。默认模式只打印警告，exit 0。
 """
 
 from __future__ import annotations
@@ -81,7 +73,9 @@ def unreleased_is_empty(body: str) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument(
         "--strict",
         action="store_true",

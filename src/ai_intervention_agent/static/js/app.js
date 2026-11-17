@@ -108,7 +108,7 @@ function configureMarkedSecurity() {
         },
         // After the tag that opens a <code>, <pre>, <kbd> or <script> run, marked stops escaping the text (it
         // expects that tag to come out as HTML). Here the tag never does, so the text after it went in as it
-        // was written: "t <code><img src=x onerror=alert(1) more" became a real <img onerror> (R1058).
+        // was written: "t <code><img src=x onerror=alert(1) more" became a real <img onerror>.
         walkTokens(token) {
           if (token.type === "text" && token.escaped) token.escaped = false;
         },
@@ -117,11 +117,11 @@ function configureMarkedSecurity() {
 
     if (typeof marked.setOptions === "function") {
       // breaks: a single line break of the message is a line break on the page, as it is in the panel
-      // (Python-Markdown's nl2br on the server, ``breaks: true`` in the panel's own marked) (R1056)
+      // (Python-Markdown's nl2br on the server, ``breaks: true`` in the panel's own marked)
       marked.setOptions({ mangle: false, headerIds: false, breaks: true });
     }
 
-    // raw HTML in the message is shown as text instead of dropped, as in the panel and on the server (R1058);
+    // raw HTML in the message is shown as text instead of dropped, as in the panel and on the server;
     // its own try, so that a marked that cannot take it keeps the configuration above (which drops it)
     try {
       const rawHtmlAsText =
@@ -133,7 +133,7 @@ function configureMarkedSecurity() {
       console.warn("marked raw HTML config failed (ignored):", e);
     }
 
-    // bold and italic next to Chinese, Japanese and Korean text, as in the panel (R1057); its own try, so that
+    // bold and italic next to Chinese, Japanese and Korean text, as in the panel; its own try, so that
     // a marked that cannot take the extension still keeps the security configuration above
     try {
       const cjkFriendly =
@@ -873,7 +873,7 @@ function processLinks(container) {
   }
 }
 
-// R886: the images of the agent's message follow the rule the VS Code webview has for them
+// The images of the agent's message follow the rule the VS Code webview has for them
 // (sanitizePromptHtml -> normalizeUrl(url, 'img')): ``marked`` hands every ``![alt](src)``
 // destination to the DOM unchanged, so ``javascript:`` / ``vbscript:`` and every scheme the page
 // has no use for (``file:``, ``blob:``, ``ftp:``, custom ones) stayed in the page as ``<img src>``.
@@ -923,7 +923,7 @@ function processPromptImages(container) {
   }
 }
 
-// R903: an image of the agent's message opens large when it is clicked (Enter or Space on it, when
+// An image of the agent's message opens large when it is clicked (Enter or Space on it, when
 // Tab has brought focus there).  ``processPromptImages`` decides which images stay; this makes the
 // ones that stayed open.  An image inside a link keeps doing what its link does, and an image the
 // browser could not load has nothing to show, so neither is touched.
@@ -999,7 +999,7 @@ function enablePromptImageZoom(container) {
 
 async function loadConfig() {
   try {
-    // R891: this page renders ``config.prompt`` itself (marked) and never uses the
+    // This page renders ``config.prompt`` itself (marked) and never uses the
     // HTML the server renders from it, so ask the server not to render it at all.
     const response = await fetchWithTimeout(
       "/api/config?html=0",
@@ -1155,7 +1155,7 @@ function _isModalDialogOpen() {
   });
 }
 
-// R1033: any dialog over the page (settings, insert code, the large picture, the shortcut list),
+// Any dialog over the page (settings, insert code, the large picture, the shortcut list),
 // asked the way the task keys of keyboard-shortcuts.js ask it: the dialogs are aria-modal, and a
 // closed one is hidden (attribute or class) or not in the page at all.
 function _isAriaModalOpen() {
@@ -1269,7 +1269,7 @@ function _showToast(message, durationMs) {
       fontWeight: "500",
       color: "var(--text-primary)",
       background: "var(--bg-tertiary)",
-      // R1027: the theme's own tokens. The two this used to name were defined nowhere, so
+      // Theme tokens. The two this used to name were defined nowhere, so
       // the browser dropped both declarations and the pill had no edge.
       boxShadow: "var(--shadow-lg)",
       border: "1px solid var(--border-primary)",
@@ -1349,7 +1349,7 @@ async function insertCodeFromClipboard() {
 
     const text = await navigator.clipboard.readText();
     if (finished) {
-      // R956: the paste dialog opened while the browser still waited for the reviewer (the
+      // The paste dialog opened while the browser still waited for the reviewer (the
       // permission prompt of Chrome, the Paste button of Safari); what was read once they agreed
       // goes into the dialog instead of being dropped.
       _fillCodePasteDialogIfEmpty(text);
@@ -1372,7 +1372,7 @@ async function insertCodeFromClipboard() {
   }
 }
 
-// R956: only an open dialog the reviewer has not written in yet is filled.
+// Only an open dialog the reviewer has not written in yet is filled.
 function _fillCodePasteDialogIfEmpty(text) {
   if (!text || !String(text).trim()) return;
   const panel = document.getElementById("code-paste-panel");
@@ -1669,7 +1669,7 @@ function _safelySetInert(el, value) {
 }
 
 function handleCodePasteModalKeydown(event) {
-  // R1042: a key an input method is using (Escape cancels its composition, Tab moves among its
+  // A key an input method is using (Escape cancels its composition, Tab moves among its
   // candidates) is not for the dialog; the code may carry Chinese comments. Safari reports the
   // key code 229 right after compositionend.
   if (event.isComposing || event.keyCode === 229) return;
@@ -1677,7 +1677,7 @@ function handleCodePasteModalKeydown(event) {
     closeCodePasteModal();
     return;
   }
-  // R1033: Cmd/Ctrl+Enter says "done" here, as the Insert button does (it used to send the answer
+  // Cmd/Ctrl+Enter says "done" here, as the Insert button does (it used to send the answer
   // behind the dialog). A held key inserts once: the box is closed after the first.
   if (event.key === "Enter") {
     const ctrlOrCmd =
@@ -1765,7 +1765,7 @@ function _classifyHttpResponse(response) {
 }
 
 async function submitFeedback() {
-  // R943: an answer is already on its way (the Submit button is disabled for it). The keyboard
+  // An answer is already on its way (the Submit button is disabled for it). The keyboard
   // shortcut calls this directly, so a second press would send the same answer again.
   const busySubmitBtn = document.getElementById("submit-btn");
   if (busySubmitBtn && busySubmitBtn.disabled) return;
@@ -1822,18 +1822,18 @@ async function submitFeedback() {
     const submitBtn = document.getElementById("submit-btn");
     if (submitBtn) {
       submitBtn.disabled = true;
-      // AIIA-XSS-SAFE: t('status.submitting') 是静态 key 且无参数，不携带用户可控数据。
+      // AIIA-XSS-SAFE: t('status.submitting') 为静态 key、无参数，不含用户可控数据。
       submitBtn.innerHTML = t("status.submitting");
     }
 
-    // R947: fixed at the click, before the wait for the images below lets the reviewer switch tasks.
+    // Fixed at the click, before the wait for the images below lets the reviewer switch tasks.
     submitTargetTaskId = window.activeTaskId;
 
     const formData = new FormData();
     formData.append("feedback_text", feedbackText);
     formData.append("selected_options", JSON.stringify(selectedOptions));
 
-    // R947: images still being compressed are waited for, or their originals would go out.
+    // Images still being compressed are waited for, or their originals would go out.
     const imagesToSend =
       typeof waitForImageProcessing === "function"
         ? await waitForImageProcessing(selectedImages)
@@ -1851,7 +1851,7 @@ async function submitFeedback() {
         appendedImageCount += 1;
       }
     }
-    // R948: the wait left nothing to send (the only image could not be processed, which the page
+    // The wait left nothing to send (the only image could not be processed, which the page
     // has said): an empty answer would tell the agent that the reviewer gave nothing.
     if (!feedbackText && selectedOptions.length === 0 && appendedImageCount === 0) {
       showStatus(t("status.submitEmpty"), "error");
@@ -1891,7 +1891,7 @@ async function submitFeedback() {
             refreshFeedbackCharCounter();
           }
         }
-        // R941: only the boxes of the answer; the settings toggles on this page are checkboxes too.
+        // Only the boxes of the answer; the settings toggles on this page are checkboxes too.
         const allCheckboxes = optionsContainer
           ? optionsContainer.querySelectorAll('input[type="checkbox"]')
           : [];
@@ -2223,7 +2223,7 @@ async function testNotification() {
         requireInteraction: false,
       },
     );
-    // R1070: "sent" only when the notification was shown (or, with that channel off, the sound
+    // "Sent" only when the notification was shown (or, with that channel off, the sound
     // played). ``sendNotification`` never throws, so this used to say "sent" whatever had happened;
     // now a failure says why (the fallback's own sentence) or, when it has none, what to check.
     const outcome = notificationManager.describeTestResult(results);
@@ -2238,7 +2238,7 @@ async function testNotification() {
   }
 }
 
-// R944: a key that edits text belongs to the field that has the focus.
+// A key that edits text belongs to the field that has the focus.
 function isEditableTarget(target) {
   if (!target) return false;
   if (target.isContentEditable) return true;
@@ -2254,24 +2254,24 @@ function handleGlobalKeydown(event) {
 
   if (ctrlOrCmd && event.key === "Enter") {
     event.preventDefault();
-    // R943: a held key repeats; once the answer has gone out, it would send the draft
+    // A held key repeats; once the answer has gone out, it would send the draft
     // of the next task.
     if (event.repeat) return;
-    // R1033: the answer is behind a dialog, which is inert, and the key is meant for the dialog
+    // The answer is behind a dialog, which is inert, and the key is meant for the dialog
     // (the insert-code box takes it itself: handleCodePasteModalKeydown).
     if (_isAriaModalOpen()) return;
     submitFeedback();
   } else if (
     altOrOption &&
-    // R957: on macOS Option+C types "ç", so event.key is not "c"; the key itself is KeyC.
+    // On macOS Option+C types "ç", so event.key is not "c"; the key itself is KeyC.
     (event.key === "c" || (isMac && event.code === "KeyC"))
   ) {
     event.preventDefault();
-    // R1031: a held key repeats; each repeat would insert the clipboard again as one more code
+    // A held key repeats; each repeat would insert the clipboard again as one more code
     // block (and ask the browser for the clipboard again). Same below: one press, one action.
     if (event.repeat) return;
-    // R1063: the keys of the page that act on the answer do nothing while a dialog is over it (as
-    // R1033 did for Cmd/Ctrl+Enter): the code would land in the answer box behind the dialog, and
+    // Shortcuts that touch the answer do nothing while a dialog is open (same rule as
+    // Cmd/Ctrl+Enter): otherwise the code would land in the answer box behind the dialog, and
     // the browser would ask for the clipboard from behind it.
     if (_isAriaModalOpen()) return;
     insertCodeFromClipboard();
@@ -2281,7 +2281,7 @@ function handleGlobalKeydown(event) {
   } else if (ctrlOrCmd && event.key === "u") {
     event.preventDefault();
     if (event.repeat) return;
-    // R1063: the file picker would add its pictures to the answer behind the dialog (and the key
+    // The file picker would add its pictures to the answer behind the dialog (and the key
     // stays taken: without it the browser would show the source of the page).
     if (_isAriaModalOpen()) return;
     const uploadBtn = document.getElementById("upload-image-btn");
@@ -2295,7 +2295,7 @@ function handleGlobalKeydown(event) {
     event.key === "Delete" &&
     selectedImages.length > 0 &&
     !isEditableTarget(event.target) &&
-    // R1063: Delete clears every picture of the answer, with no question and no way back; with
+    // Delete clears every picture of the answer, with no question and no way back; with
     // the focus on a button of a dialog (the one that was just opened, say) it is not meant for that.
     !_isAriaModalOpen()
   ) {
@@ -2358,7 +2358,7 @@ function initializeApp() {
   const settingsApplied = settingsManager.init().then(() => {
     settingsManager.applySettings({ syncBackend: false });
   });
-  // R926: the first task list of a page the offline page reloaded is announced at once; it waits
+  // The first task list of a page the offline page reloaded is announced at once; it waits
   // for this (multi_task.js _afterNotificationSettings) so that the user's notification settings,
   // not the defaults, decide how.
   window.__aiiaNotificationSettingsApplied = settingsApplied.catch(() => {});
@@ -2385,7 +2385,7 @@ function initializeApp() {
 
   installGlobalKeydownHandler();
 
-  // R1035: the audio is unlocked by the notification manager, which owns the context (it used to
+  // The audio is unlocked by the notification manager, which owns the context (it used to
   // be here, as a one-shot on click/keydown/touchstart: it was used up by a touch that does not
   // unlock audio on iOS, by a key such as Escape, and by any gesture before the context existed).
 }

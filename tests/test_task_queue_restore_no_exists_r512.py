@@ -1,4 +1,4 @@
-"""R512 - TaskQueue restore reads persistence directly without exists probe."""
+"""TaskQueue restore reads persistence directly without an exists probe."""
 
 from __future__ import annotations
 

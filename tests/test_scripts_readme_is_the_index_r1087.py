@@ -1,51 +1,10 @@
-"""R1087: ``scripts/README.md`` is the index it says it is, and what it (and the texts around it) say about the gates is true.
+"""``scripts/README.md`` 必须列出目录内每个脚本，且与 Makefile、ci_gate、
+周边文档描述一致。
 
-The README opens with "One-liner index for every script in this directory" and ends with "Refresh
-this file when you add or rename a script so the index never lies".  It named 33 of the 39 files:
-the CSS quote guard, the two CHANGELOG checks (inline-code style, freshness), the zh-TW
-generator, the silent-failure audit and the TODO audit were missing.  Around that gap, the texts
-that describe the gates had drifted from the code they describe:
-
-* ``ci_gate.py`` was "8x i18n parity gates" in the README and in ``make help`` - it runs eleven
-  i18n steps, the brand-colour guard, both API-doc checks and the version check besides;
-* ``check_locales.py`` was "a minimal smoke ... kept for legacy invocations" (README) and "a
-  key-only smoke kept for backward compatibility ... which ``ci_gate.py`` already runs" (the
-  workflow pages, both languages).  It is the only check of the VS Code manifest strings
-  (``package.nls*.json``, three files since R1073) and of the ``aiia.*`` keys the Web UI and the
-  extension share, and ``ci_gate.py`` runs it *and* the parity gate;
-* the brand-colour guard was documented (script, README, pre-commit comment) as "baseline 34 +
-  9, known debt allowed to stay" - both baselines have been 0 since the R697 theme migration -
-  and as a family of three hex colours (the regex has four);
-* ``bump_version.py`` was said to bump "README badges" (it writes seven other files);
-  ``gen_pseudo_locale.py`` to lengthen text "35 %" (it is 43 %, one ``·`` after every second
-  character); ``check_changelog_freshness.py`` to be "called by pre-commit / CI" (CI reaches it
-  through a test, pre-commit does not); the CSS quote guard to scan ``static/css/*.css`` (it
-  scans two files); ``docs/i18n.md`` to gate "HTML data-i18n coverage >= threshold" (there is no
-  threshold: the check allows no CJK text in the template).
-
-What is pinned here (facts, read from the code - not wording):
-
-* every file in ``scripts/`` is named in the README, and every script-looking name it gives (a
-  link target or a ``scripts/...`` path) is a file there;
-* every script the README lists under "consumed by ``ci_gate.py``" is run by ``ci_gate.py`` (the
-  one module in that list says so itself), and the scripts named in the ``ci_gate.py`` entry are
-  run by it, in the order the entry gives them;
-* no count of "N x i18n gates" in ``make help`` or the README; every row of the README's Makefile
-  table is a target whose recipe holds each command word the row gives; every ``make X`` =
-  ``command`` line of the workflow pages is a line of the recipe; ``make help`` lists exactly the
-  ``.PHONY`` targets (but itself);
-* the texts that name ``check_locales.py`` say what it covers (read from the calls ``main()``
-  makes) and do not call it legacy, a smoke or key-only;
-* the README says the brand-colour baselines are what the constants are, names every hex colour
-  the regex scans, and the docstring's "current baseline" says the same; the CSS quote guard's
-  README entry names the files it scans, and those files have no bare single quote (so CI sees
-  what the pre-commit hook sees);
-* the README's "every Nth character" is ``EXPANSION_EVERY`` and names ``EXPANSION_CHAR``; the
-  files its ``bump_version.py`` entry names are the files ``bump_version.py --dry-run`` lists.
-
-The scanners are tested on small samples, so that a pin that matches nothing cannot pass unseen.
-
-Pattern: A (documentation vs. repository facts) + cross-file.
+核对：README 链接到的脚本文件存在；``ci_gate.py`` 条目所列脚本真实被调用；
+``make help`` / workflow 文案与 Makefile recipe 一致；``check_locales.py``
+不被称作 legacy smoke；品牌色、伪 locale、bump_version 等条目的数字与
+常量/``--dry-run`` 输出一致。抽检用小样本防止空匹配误过。
 """
 
 from __future__ import annotations

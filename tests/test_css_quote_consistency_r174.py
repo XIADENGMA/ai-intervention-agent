@@ -1,22 +1,13 @@
-"""R174 / CR#10 F-1：CSS 字符串引号一致性漂移检测器测试。
+"""Tests for ``scripts/check_css_quote_consistency.py``.
 
-锁定 ``scripts/check_css_quote_consistency.py`` 的核心行为：
+覆盖：
 
-1. ``_strip_comments_and_url_blocks`` 正确剔除 ``/* ... */`` 注释 + ``url(...)``
-   嵌套（防止 SVG xmlns 里 single-quote、注释里 single-quote 被误计为样式硬
-   编码）；
-2. ``count_naked_single_quotes`` 与 ``find_naked_single_quotes_with_lines``
-   匹配真实违规、给出可定位的行号；
-3. ``scan_files`` 正确处理多目标 / 缺失文件 / I/O 错误；
-4. CLI 在 ``count == baseline`` / ``count > baseline`` / ``count < baseline``
-   三个分支退出码与提示一致；
-5. ``static/css/main.css`` 实际"裸露"single-quote 数 == 脚本默认 baseline，
-   保证 R174 commit 时刻的 baseline 数字与代码同步；
-6. ``.pre-commit-config.yaml`` 里 R174 hook 配置正确（entry 指向脚本、
-   files glob 只匹配 main.css 和 tri-state-panel.css）。
-
-这是「护栏脚本本身的测试」，对应 R66 ``test_brand_color_consistency_r66.py``
-的同模式实现。
+1. ``_strip_comments_and_url_blocks`` 去掉 ``/* ... */`` 与 ``url(...)``（SVG xmlns、注释内引号不计入违规）；
+2. ``count_naked_single_quotes`` / ``find_naked_single_quotes_with_lines`` 计数与行号；
+3. ``scan_files`` 多文件、缺失文件、I/O 错误；
+4. CLI 在 count 等于 / 大于 / 小于 baseline 时的退出码；
+5. ``main.css`` 裸露 single-quote 数与脚本 baseline 一致；
+6. pre-commit hook 指向该脚本且 glob 只匹配 main.css 与 tri-state-panel.css。
 """
 
 from __future__ import annotations
@@ -52,7 +43,7 @@ class TestStripCommentsAndUrlBlocks(unittest.TestCase):
         self.assertIn(".x", out)
 
     def test_strips_url_block_with_svg_xmlns(self) -> None:
-        """关键场景：url("data:image/svg+xml;...xmlns='http://...'") 是合法嵌套。"""
+        """url("data:image/svg+xml;...xmlns='http://...'") 内的引号是合法嵌套。"""
         src = (
             '.x { background: url("data:image/svg+xml;,%3csvg '
             "xmlns='http://www.w3.org/2000/svg'/%3e\"); }"
@@ -154,7 +145,7 @@ class TestScanFiles(unittest.TestCase):
     def test_clean_file(self) -> None:
         css_file = REPO_ROOT / "src/ai_intervention_agent/static/css/main.css"
         total, per_file = guard.scan_files([css_file])
-        # main.css 在 R169 commit 73d9980 后应保持 0 处违规
+        # main.css 应保持 0 处裸露 single-quote
         self.assertEqual(total, 0)
         self.assertEqual(per_file, [])
 
@@ -202,7 +193,7 @@ class TestMainEquivalence(unittest.TestCase):
         self.assertIn("CSS 引号一致性检查通过", out_buf.getvalue())
 
     def test_main_quiet_no_output_on_pass(self) -> None:
-        """``--quiet`` 在 pass 时不输出 —— pre-commit 友好。"""
+        """``--quiet`` 在 pass 时不输出，pre-commit 友好。"""
         out_buf = io.StringIO()
         with patch.object(sys, "argv", ["check_css_quote_consistency.py", "--quiet"]):
             with redirect_stdout(out_buf):
@@ -257,7 +248,7 @@ class TestMainCssBaselineSync(unittest.TestCase):
 
 
 class TestPreCommitConfig(unittest.TestCase):
-    """``.pre-commit-config.yaml`` 里 R174 hook 配置正确。"""
+    """``.pre-commit-config.yaml`` 中 check-css-quote-consistency hook 配置正确。"""
 
     def test_hook_registered(self) -> None:
         config_path = REPO_ROOT / ".pre-commit-config.yaml"
@@ -273,13 +264,10 @@ class TestPreCommitConfig(unittest.TestCase):
         )
 
     def test_hook_files_glob_targets_project_owned_css(self) -> None:
-        """files glob 必须明确指到项目自有 CSS（main + tri-state-panel）。
+        """files glob 必须指向项目自有 CSS（main + tri-state-panel）。
 
-        这是 R174 / CR#10 F-1 + R178 follow-up 的关键决策：
-        ``prism.css`` 是 vendor 代码，**始终**排除在外；``main.css`` 和
-        ``tri-state-panel.css`` 都已经收敛到 double-quote 基线，纳入守门。
-        如果未来再加项目自有 CSS（例如 ``components/foo.css``），需要同步
-        改 ``DEFAULT_TARGETS`` 与 files glob。
+        ``prism.css`` 为 vendor，始终排除；``main.css`` 与 ``tri-state-panel.css`` 纳入守门。
+        新增自有 CSS 时须同步改 ``DEFAULT_TARGETS`` 与 pre-commit files glob。
         """
         config_path = REPO_ROOT / ".pre-commit-config.yaml"
         config_text = config_path.read_text(encoding="utf-8")
@@ -289,12 +277,7 @@ class TestPreCommitConfig(unittest.TestCase):
         )
 
     def test_default_targets_cover_project_owned_css(self) -> None:
-        """``DEFAULT_TARGETS`` 必须涵盖项目自有 CSS（main + tri-state-panel）。
-
-        R178 follow-up 把 tri-state-panel.css 收敛到 double-quote 后，
-        DEFAULT_TARGETS 同步扩展。这条测试防止后续重构悄悄把它从默认目标
-        里删掉，让守门覆盖范围缩水。
-        """
+        """``DEFAULT_TARGETS`` 须含 main.css 与 tri-state-panel.css。"""
         from scripts.check_css_quote_consistency import DEFAULT_TARGETS
 
         self.assertIn(

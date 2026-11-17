@@ -1,25 +1,10 @@
-"""PWA 图标资产必须与 manifest / HTML 引用保持一致。
+"""PWA 图标文件须与 manifest、HTML 和 CSS 引用一致。
 
-历史问题（已修复 / 这里固化为回归测试）：
+锁住：声明的 PNG/ICO/SVG 存在；maskable 与 any 字节不同且满足安全区；
+多尺寸 ICO；VS Code 与主包 ``icon.svg`` 等镜像字节一致。
+Apple-touch 细节见 ``tests/test_pwa_apple_touch_icon_r723.py``。
 
-* **r32 之前**：``icons/manifest.webmanifest`` 与 ``templates/web_ui.html`` 声明了
-  多组 PNG PWA 图标，但仓库里只有 ``icon.svg``。浏览器安装 PWA 时这些 PNG 404，
-  回退为截图或错误图标。
-* **r32 引入的 regression**：把 ``icons/icon.ico`` 从原本的双尺寸（16+32）覆盖成
-  单一 32×32，浏览器 tab favicon（16×16 槽）需要被强制下采样后变模糊；本次（紧随
-  r32 的 PWA 自检批次）补上多尺寸 ICO + 多源 SVG（"any" 与 "maskable" 各自独立）
-  + maskable 安全区检查，让所有同类 regression 在 CI 阶段失败。
-* **maskable / any 字节相同**：r32 的 ``icon-maskable-512.png`` 与 ``icon-512.png``
-  MD5 一致，违反 W3C maskable 规范（实色全填 + 主体落在中心 80% safe zone 内）。
-* **apple-touch-icon 透明角**：iOS 的 Add to Home Screen 不支持 alpha，会用黑/白
-  填充透明角。曾经的修法是把 ``icon.svg``（带圆角和留白的底板）的渲染结果"实色化"，
-  背景色取自一个透明像素（黑色），反而在图标外面包了一圈黑边。现在 apple-touch-icon
-  有专用的全幅源 ``icon-apple-touch.svg``，输出不带 alpha 通道的 RGB PNG；它的
-  回归测试在 ``tests/test_pwa_apple_touch_icon_r723.py``。
-
-CI 行为：本测试仅校验 disk 上的图标满足规范，**不重新渲染**。开发者修改 SVG 之后
-需要手动跑 ``uv run python scripts/generate_pwa_icons.py`` 重新生成 PNG / ICO 并
-commit。
+仅校验磁盘资产，不重新渲染；改 SVG 后须跑 ``scripts/generate_pwa_icons.py``。
 """
 
 from __future__ import annotations
@@ -69,10 +54,7 @@ def _icons_path_from_src(src: str) -> Path:
 
 
 def _web_route_to_path(route: str) -> Path:
-    """把浏览器路由 ``/static/...`` ``/icons/...`` 映射回 src layout 内的实际路径。
-
-    R76 src/ layout 后所有静态资产都迁入 ``src/ai_intervention_agent/`` 包内，
-    所以路由前面统一拼包前缀。"""
+    """把 ``/static/...`` 与 ``/icons/...`` 映射到 ``src/ai_intervention_agent/`` 下路径。"""
     pkg_root = REPO_ROOT / "src" / "ai_intervention_agent"
     clean = route.rstrip("/")
     if clean == "/manifest.webmanifest":
@@ -85,7 +67,7 @@ def _web_route_to_path(route: str) -> Path:
 def _production_web_sources() -> Iterable[Path]:
     """覆盖所有线上会被浏览器加载的 web 源文件。
 
-    扩展点（相比 r32 的最初版本）：把 ``static/css/*.css`` 也纳入扫描——
+    扩展点（相比 r32 的最初版本）：把 ``static/css/*.css`` 也纳入扫描，
     ``url(/static/...)`` / ``url(/icons/...)`` 等 CSS 资源引用一旦失效，浏览器
     背景图就会消失。同时**保留** r32 的 ``*.min.js`` 排除，因为：
 
@@ -96,7 +78,7 @@ def _production_web_sources() -> Iterable[Path]:
       字符串是 upstream 团队的契约，不是本项目的资源完整性范畴；如果它们
       内部有 path 引用，应在 upstream 修复，本项目扫描捕到只会是噪声。
 
-    ``static/js/prism-components/*.js`` 同样故意排除——upstream Prism 在
+    ``static/js/prism-components/*.js`` 同样故意排除，upstream Prism 在
     runtime 根据 highlight 时检测到的语言**动态计算**子语言路径
     （``Prism.plugins.autoloader`` 拼字符串），不会作为字面量出现在源代码里。
     """
@@ -297,7 +279,7 @@ def test_favicon_ico_contains_required_multi_sizes() -> None:
 
     根因复盘：r32 把 ICO 从原 v1.5.35 的双尺寸（16+32，5430 字节）覆盖成单一
     32×32（4414 字节），浏览器 tab 标签页（16×16 渲染槽）需要从 32×32 强制
-    下采样，肉眼可见模糊——这就是用户感知的 "PWA 图标不正确"。这个 test 的
+    下采样，肉眼可见模糊，这就是用户感知的 "PWA 图标不正确"。这个 test 的
     存在是阻止任何"先有 ICO 就行"的 regression 再次混进 main。
     """
 
@@ -480,7 +462,7 @@ def test_apple_touch_icon_has_opaque_corners() -> None:
     """``apple-touch-icon.png`` 角落必须不透明。
 
     iOS 14+ 的 ``Add to Home Screen`` 把 apple-touch-icon 直接合成到主屏幕，
-    不支持 alpha 透明度——透明角会被填充黑（深色模式）或白（浅色模式），
+    不支持 alpha 透明度，透明角会被填充黑（深色模式）或白（浅色模式），
     与系统其他图标视觉割裂。
     """
 
@@ -505,7 +487,7 @@ def test_maskable_source_svg_exists_and_distinct_from_any_svg() -> None:
 
     锁定 ``src/ai_intervention_agent/icons/icon-maskable.svg`` 文件存在 + 与
     ``src/ai_intervention_agent/icons/icon.svg`` 字节不同。这是脚本
-    ``scripts/generate_pwa_icons.py`` 的输入契约——如果 maskable.svg 丢失，
+    ``scripts/generate_pwa_icons.py`` 的输入契约，如果 maskable.svg 丢失，
     ``--check`` 模式会立即报错；如果有人误将 ``icon.svg`` 复制成 ``icon-maskable.svg``
     就会让两者输出 byte-identical PNG，再次回到 r32 之前的 bug。
     """
@@ -531,7 +513,7 @@ def test_icon_svg_byte_parity_between_web_and_vscode() -> None:
 
     背景：``packages/vscode/`` 是 VSCode 扩展打包根，``vsce package`` 不会跨
     extension root 引用 ``../../src/ai_intervention_agent/icons/icon.svg``，所以扩展端必须有自己的副本。
-    两份字节相同的文件没有任何 byte-parity 锁就会随时间漂移——一边更新，
+    两份字节相同的文件没有任何 byte-parity 锁就会随时间漂移，一边更新，
     另一边遗忘。这就是 PWA r32 之前同样的失败模式（声明 vs 实存不对齐）的
     "升级版"：声明都对，但**字节内容**对不上。
 
@@ -562,7 +544,7 @@ def test_icon_svg_byte_parity_between_web_and_vscode() -> None:
 def test_lottie_sprout_byte_parity_between_web_and_vscode() -> None:
     """``static/lottie/sprout.json`` 与 ``packages/vscode/lottie/sprout.json`` byte-identical。
 
-    与 icon.svg 的理由相同——这两份文件视觉上是同一个 Lottie 动画，但字节
+    与 icon.svg 的理由相同，这两份文件视觉上是同一个 Lottie 动画，但字节
     层面没有锁就会随时间漂移；把它们一并锁住，避免再次出现"PWA 图标不正确"
     那种"声明对应正确、字节内容错位"的问题。
     """
@@ -605,7 +587,7 @@ def test_pwa_manifest_does_not_declare_apple_touch_icon() -> None:
     180 拉伸/挤压填充**，导致用户感知"PWA 安装后图标不正确"。
 
     apple-touch-icon.png 仍需要存在 disk + ``templates/web_ui.html`` 的
-    ``<link rel="apple-touch-icon">`` 仍要保留——本 test 只锁定 manifest
+    ``<link rel="apple-touch-icon">`` 仍要保留，本 test 只锁定 manifest
     icons 里**不要**有 180×180 / apple-touch 字面量。
     """
 

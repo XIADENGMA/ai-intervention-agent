@@ -78,7 +78,7 @@
     if (getMode() !== "enter") return;
     if (!_shouldSubmitOnEnter(event)) return;
     event.preventDefault();
-    // R943: a held Enter repeats; once the answer has gone out, it would send the draft
+    // A held Enter repeats; once the answer has gone out, it would send the draft
     // of the next task.
     if (event.repeat) return;
     _triggerSubmit();

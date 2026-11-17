@@ -1,4 +1,4 @@
-"""R511 - notification inflight restore reads directly without exists probe."""
+"""Notification inflight restore reads state directly, without an exists probe."""
 
 from __future__ import annotations
 

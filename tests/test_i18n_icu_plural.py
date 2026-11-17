@@ -3,20 +3,14 @@ expected for plural/select + ``{{param}}`` mustache interpolation.
 
 Why a pytest and not a JS runner
 --------------------------------
-The ICU parser is implemented twice — once in ``static/js/i18n.js`` and
-once in ``packages/vscode/i18n.js`` (byte-for-byte mirror of the parse
-logic, per the T1 contract that static/js is the real source and the
-VSCode copy is a packaging mirror). Rather than spin up jsdom or a full
-node mocha environment for 20 micro-tests, we exercise the parser by
-evaluating the JS module inside Python via a minimal Node subprocess.
-That keeps the test suite hermetic (no browser dependency) and every
-contributor's ``uv run pytest`` still exercises the plural logic against
-the *real* source file.
+The ICU parser appears in ``static/js/i18n.js`` and in a byte-for-byte
+mirror at ``packages/vscode/i18n.js``. We load the JS module in a minimal
+Node subprocess from pytest instead of jsdom or a full mocha run.
+That keeps the suite hermetic and still checks plural logic in the real file.
 
-Fallback: when Node isn't available on the contributor's machine, the
-test is SKIPPED rather than failed — the CLI gate (``npm run
-vscode:check``) still runs it on every CI run via the mocha test below
-in ``packages/vscode/test/extension.test.js``.
+Fallback: if Node is missing locally, the test is SKIPPED; CI still runs it
+via ``npm run vscode:check`` and the mocha test in
+``packages/vscode/test/extension.test.js``.
 
 Scope of this test
 ------------------
@@ -179,7 +173,7 @@ class TestIcuPluralWebUI(unittest.TestCase):
 
     def test_plural_with_null_params_returns_template(self) -> None:
         # Contract: ``t(key)`` (no params) / ``t(key, null)`` returns the
-        # raw template — no ICU expansion, no mustache. This lets callers
+        # raw template: no ICU expansion, no mustache. This lets callers
         # probe the existence of a key without triggering formatter work.
         locale = {"items": "{count, plural, one {# item} other {# items}}"}
         out = self._render("en", "items", None, locale)

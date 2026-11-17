@@ -1,20 +1,10 @@
-"""R1013: a long question ends in an ellipsis in a notification, in every client.
+"""Every client shows a long new-task prompt with ellipsis at the same cut as ``GET /api/tasks``.
 
-``GET /api/tasks`` keeps the first 100 characters of every prompt (counted by code point) and says
-nothing of the rest. The page reads a prompt of that length as "probably cut by the sender" and ends
-the words of a new request in an ellipsis (R831); so does the push the server sends itself, with
-``...``. The VS Code panel and the extension host used another number: they cut at 120 and added the
-ellipsis only to words longer than that, which the list never delivers. A question of 300
-characters reached the editor and the macOS desktop as its first 100, with nothing to say that more
-had been asked. They now say a prompt as the page does; the behaviour, one table of prompts for the
-three clients, is in ``packages/vscode/test/host-new-task-notification.test.js``.
+The list keeps 100 code points of each prompt. The page, VS Code panel, and host must use that length
+for notifications (see ``packages/vscode/test/host-new-task-notification.test.js``).
 
-What no client can see is the number the server cuts at, and nothing tied the three numbers in the
-clients to it. This module pins it against the real route and pins that each client uses it:
-
-A. the task list keeps 100 characters of a prompt, by code point: a shorter prompt whole, a longer
-   one cut, a pair of surrogates not split;
-B. the page, the panel and the host each say a prompt at the number of the task list.
+A. API list: shorter prompts whole, longer cut, surrogates not split.
+B. Page, panel, and host each truncate at the list length.
 """
 
 from __future__ import annotations

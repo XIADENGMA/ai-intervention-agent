@@ -1,4 +1,4 @@
-"""R500: VS Code tab countdowns skip DOM writes while the webview is hidden."""
+"""VS Code tab countdowns skip DOM writes while the webview is hidden."""
 
 from __future__ import annotations
 

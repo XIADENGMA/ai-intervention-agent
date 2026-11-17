@@ -1,4 +1,4 @@
-"""R563 regression coverage for VS Code notification center dispatch collection."""
+"""VS Code notification center dispatch loop must collect events without leaking timers."""
 
 from __future__ import annotations
 

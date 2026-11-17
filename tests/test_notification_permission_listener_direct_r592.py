@@ -1,4 +1,4 @@
-"""R592 regression coverage for notification auto-permission listeners."""
+"""Notification auto-permission listeners in notification-manager.js."""
 
 from __future__ import annotations
 

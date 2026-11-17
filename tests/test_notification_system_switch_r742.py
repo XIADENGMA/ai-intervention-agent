@@ -1,20 +1,12 @@
-"""R742 — ``system_enabled = false`` keeps the MCP server from raising desktop notifications.
+"""With ``system_enabled = false``, the MCP server must not raise desktop notifications.
 
-Why this exists
----------------
-``create_notification_providers`` registers the system provider whenever the platform
-can run it (``plyer`` imports, plus ``pyobjus`` on macOS) and never looks at
-``system_enabled``, while the MCP server asks for the SYSTEM channel with every feedback
-request.  So the shipped default (``system_enabled = false``, "off by default to avoid
-unexpected popups" in ``config.toml.default``) still raised one desktop notification per
-request wherever the provider works, and a user who turned the switch off could not
-stop them.
+``create_notification_providers`` used to register the system provider whenever the
+platform could run it, without reading ``system_enabled``.  The default
+(``system_enabled = false`` in ``config.toml.default``) still showed one desktop
+notification per feedback request.
 
-With ``skip_unavailable=True`` the manager now also drops SYSTEM when the switch is off.
-The switch is read at send time, so changing it in the config applies to the next
-request; callers that pass their own list without the flag are unchanged.
-
-Pattern: A (runtime behaviour of the real manager and provider factory).
+The manager now omits SYSTEM when the switch is off (``skip_unavailable=True``).
+The flag is read at send time, so config changes apply on the next request.
 """
 
 from __future__ import annotations

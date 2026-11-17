@@ -1,35 +1,8 @@
-"""R880: a file name with two dots in it is a file name, not a path.
+"""Dots in an upload file name are not path traversal.
 
-Both upload checks refused every name that had ``..`` anywhere in it, as if the two dots were a
-way out of the folder: ``FileValidator._validate_filename`` (``".." in filename``) and the page's
-``ValidationUtils.validateFilename`` (``filename.includes("..")``).  A name leaves its folder only
-through a separator (``/`` or ``\\``), and both checks already refuse those on the next line, so
-the dots added nothing but false alarms: ``a..b.png``, ``report..final.png``, ``v1..2.png``,
-``photo..png`` and ``x..`` were all refused with ``文件名包含非法字符``, which names a character
-that is not there.  The server never writes the name to disk (the saved copy is a UUID and the
-agent is only told the name), so there was nothing for the substring to guard.
-
-What the user saw depended on where the picture came from.  The page checks the file when it is
-added and refuses it with "File name contains path traversal characters", a message that is wrong
-for the name.  The VS Code webview has no such check (its ``sanitizeFileName`` leaves dots alone),
-sends the file as it is, and the server dropped it: ``extract_uploaded_images`` logs a warning and
-goes on, so ``POST /api/tasks/<id>/submit`` answered success while the picture never reached the
-agent.  The page can reach the server with such a name too, whenever its compression does not
-make the file smaller and it sends the original.
-
-The substring did one more thing by accident: it refused names made only of dots longer than two
-(``...``), which are as little a file as ``.`` and ``..``.  Dropping it alone would have let them
-in, so the rule is now what the error text always said, a name that is empty or only dots.
-
-What the tests pin, in the validator, in the page script (the source and the minified copy the
-page is served, run by node), in the upload helper and end to end through the submit route:
-
-* a name with dots inside it, at its start or at its end, and no separator is accepted;
-* a name that is only dots (with or without spaces round it) is refused, and says so;
-* a name with ``/`` or ``\\`` in it is refused, whatever surrounds it, and says "illegal
-  character" in the validator and "path traversal characters" in the page;
-* the validator and the page agree on every name in the lists;
-* the VS Code webview still sends the dots as they are (the premise of the server-side half).
+Only ``/`` and ``\\`` escape the upload folder. A ``..`` substring falsely blocked names like
+``a..b.png``. Names that are only dots stay invalid. Tests cover the Python validator, page
+``ValidationUtils`` (source and minified), and the submit route.
 """
 
 from __future__ import annotations

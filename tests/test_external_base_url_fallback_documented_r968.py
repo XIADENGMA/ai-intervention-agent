@@ -1,14 +1,11 @@
-"""R968 回归护栏：配置参考里 ``external_base_url`` 留空时的回退说法，与解析代码一致。
+"""配置参考中 ``external_base_url`` 留空时的回退说明须与 ``resolve_external_base_url`` 一致。
 
-背景：配置参考写着“留空时优先回退到 mDNS（``http://ai.local:{port}``），再回退到
-``http://{host}:{port}``”。``resolve_external_base_url`` 实际是：mDNS 开着就用
-``http://{mdns.hostname}:{port}``（主机名可配，``ai.local`` 只是默认值）；否则用监听地址
-``network_security.bind_interface``——同一张表里 ``host`` 一行刚说过，设了 ``bind_interface``
-时 ``host`` 被忽略——``0.0.0.0`` 换成 ``localhost``；而给通知点击链接用时，回环或通配结果一律
-不用，所以默认配置（``127.0.0.1``、mDNS 自动即关闭）下 Bark 推送根本没有链接。
+mDNS 开启时用 ``http://{mdns.hostname}:{port}``（``ai.local`` 仅为默认主机名）；
+否则用 ``network_security.bind_interface``，``0.0.0.0`` 换为 ``localhost``。
+设了 ``bind_interface`` 时忽略 ``host``。通知链接不用回环或通配地址；
+默认 ``127.0.0.1`` 且 mDNS 关闭时 Bark 推送无链接。
 
-现在两种语言都照代码写。这个模块检查那一格的文字，并用真实的 ``resolve_external_base_url``
-走一遍它说的四种情况。
+检查文档中英文表述，并用解析函数验证四种情况。
 """
 
 from __future__ import annotations

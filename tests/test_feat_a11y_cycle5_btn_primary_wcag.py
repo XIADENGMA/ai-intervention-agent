@@ -1,36 +1,6 @@
-"""a11y-audit-cycle-5 Track D (R259h) · ``.btn-primary`` WCAG 1.4.3 contrast。
+"""``.btn-primary`` 默认与 hover 态：白字与背景对比度须达 WCAG 2.1 AA-normal (4.5:1)。
 
-背景
-----
-
-cr48 §5 follow-up #1 指出 ``.btn-primary`` 在 dark 默认与 light theme 都用
-white-on-X 不达 WCAG 2.1 AA-normal (4.5:1)：
-
-- dark default bg ``#007aff``: white-on = 4.02:1 ❌
-- dark hover bg ``#0056cc``: white-on = 6.56:1 ✓ (AA)
-- light default bg ``#d97757`` (Anthropic Orange): white-on = 3.12:1 ❌
-- light hover bg ``#c56a4c``: white-on = 3.79:1 ❌ (AA-large only)
-
-cycle-5 Track D 修复：
-
-- dark default → ``#0056cc`` (6.56:1 AA pass; 原 :hover 色)
-- dark hover  → ``#0045a0`` (8.90:1 AAA pass; 新加入 R109 iOS 蓝家族)
-- light default → ``#b35730`` (4.86:1 AA pass; 同 Anthropic 橙家族 deeper)
-- light hover → ``#9a4929`` (6.25:1 AA pass)
-
-R65 ``.btn:active`` 仍用 ``#d97757`` / ``#c56a4c`` 保留品牌色脉络（active
-是瞬时按下态，contrast 要求更低）。
-
-回归契约
---------
-
-5 invariants：
-1. dark default white-on-bg ≥ 4.5:1 (AA-normal)
-2. dark hover white-on-bg ≥ 4.5:1
-3. light default white-on-bg ≥ 4.5:1
-4. light hover white-on-bg ≥ 4.5:1
-5. R65 protected `.btn-primary:active` 仍存在 Anthropic Orange 字面量
-   （防止 Track D 修复时误删 :active 规则）
+暗色与亮色主题各测 default/hover。``:active`` 仍允许 Anthropic Orange 品牌色字面量。
 """
 
 from __future__ import annotations
@@ -73,12 +43,7 @@ def _contrast(c1: str, c2: str) -> float:
 
 
 def _extract_bg_from_rule(css: str, selector_regex: str) -> str | None:
-    """从给定 selector 的规则块里取 ``background:`` 第一个 hex 值。
-
-    同一 selector 可能被多次定义（如 ``[data-theme=light] .btn-primary``
-    在 R64 行 8307 是 color override，行 8623 才是 background override）。
-    迭代所有匹配，返回**第一个含 background hex** 的规则。
-    """
+    """从匹配 selector 的规则块中取第一个 ``background:`` hex 值。"""
     rule_pat = re.compile(
         selector_regex + r"[^{]*\{([^{}]*)\}",
         re.MULTILINE,
@@ -97,7 +62,7 @@ WHITE = "#ffffff"
 
 
 class TestBtnPrimaryDarkContrast(unittest.TestCase):
-    """R259h · dark theme btn-primary 与白色文字 ≥ AA-normal。"""
+    """暗色主题 ``.btn-primary`` 与白色文字对比度 ≥ 4.5:1。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -112,7 +77,7 @@ class TestBtnPrimaryDarkContrast(unittest.TestCase):
             contrast,
             AA_NORMAL,
             f"dark .btn-primary 默认 white-on-{bg} contrast = {contrast:.2f}:1 "
-            f"< {AA_NORMAL}（cycle-5 Track D R259h 要求 AA-normal）",
+            f"< {AA_NORMAL}（须满足 AA-normal）",
         )
 
     def test_hover_white_on_bg(self) -> None:
@@ -127,7 +92,7 @@ class TestBtnPrimaryDarkContrast(unittest.TestCase):
 
 
 class TestBtnPrimaryLightContrast(unittest.TestCase):
-    """R259h · light theme btn-primary 与白色文字 ≥ AA-normal。"""
+    """亮色主题 ``.btn-primary`` 与白色文字对比度 ≥ 4.5:1。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -143,7 +108,7 @@ class TestBtnPrimaryLightContrast(unittest.TestCase):
             contrast,
             AA_NORMAL,
             f"light .btn-primary 默认 white-on-{bg} = {contrast:.2f}:1 < "
-            f"{AA_NORMAL}（cycle-5 Track D R259h 要求 AA-normal）。"
+            f"{AA_NORMAL}（须满足 AA-normal）。"
             f"建议色：#b35730 (4.86:1)。",
         )
 
@@ -161,11 +126,7 @@ class TestBtnPrimaryLightContrast(unittest.TestCase):
 
 
 class TestActiveStillUsesBrandOrange(unittest.TestCase):
-    """R259h · 确保 R65 ``.btn:active`` 仍使用 Anthropic Orange 字面量。
-
-    cycle-5 Track D 升级 default + hover，但 :active 保留品牌色（R65 invariant）。
-    防止 Track D 修复时误改 :active 规则。
-    """
+    """``.btn-primary:active`` 仍须包含 Anthropic Orange 相关 hex。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -178,14 +139,14 @@ class TestActiveStillUsesBrandOrange(unittest.TestCase):
             re.DOTALL,
         )
         m = block_pat.search(self.css)
-        self.assertIsNotNone(m, "R65 .btn:active 规则块丢失？")
+        self.assertIsNotNone(m, ".btn:active 规则块丢失？")
         assert m is not None
         body = m.group(1)
         self.assertTrue(
             re.search(r"#(?:d97757|c56a4c)", body, re.IGNORECASE)
             or re.search(r"rgba\(\s*217\s*,\s*119\s*,\s*87", body, re.IGNORECASE),
-            "R65 :active 规则块不再含 Anthropic Orange (#d97757/#c56a4c/RGB)。"
-            "cycle-5 Track D 应当只改 default + :hover，保留 :active。",
+            "active 规则块不再含 Anthropic Orange (#d97757/#c56a4c/RGB)。"
+            "只应改 default 与 :hover，须保留 :active。",
         )
 
 

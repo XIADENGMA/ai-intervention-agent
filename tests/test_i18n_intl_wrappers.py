@@ -1,24 +1,7 @@
-"""L3·G2：验证 ``formatNumber / formatDate / formatRelativeTime /
-formatRelativeFromNow / formatList`` 这套 locale-aware 包装器
-（Web UI + VSCode 两份 ``i18n.js``）。
+"""Web 与 VS Code 两份 ``i18n.js`` 的 ``Intl.*`` 包装器契约。
 
-无统一 locale-aware 管道，贡献者会直接用 ``(n/1024).toFixed(2)`` /
-``date.toLocaleString()``，（a）无视 active locale，（b）过不了 pseudo-locale
-QA gate。包装器底层走 ``Intl.*`` + per-locale 缓存，让热路径（如任务
-列表重渲）不逐次构造 formatter。
-
-合约：
-  1. 两份 i18n.js 公共 API 都暴露所有 wrapper；
-  2. ``formatNumber`` 遵循 active locale + ``maximumFractionDigits``；
-  3. ``formatDate`` 支持 Date / epoch-ms 两种输入；
-  4. ``formatRelativeTime`` 走 ``Intl.RelativeTimeFormat``；
-  5. ``formatRelativeFromNow`` 根据 delta 自动挑单位；
-  6. ``formatList`` 走 ``Intl.ListFormat`` conjunction；
-  7. 非法输入优雅降级（NaN/null/undefined → 合理 fallback）；
-  8. 重复调用幂等，不被缓存污染。
-
-Node harness 与 ``test_i18n_icu_plural.py`` 同款（subprocess 加载真实
-IIFE）。``node`` 不在 PATH 时 SKIP；CI 由 mocha gate 保证有 node。
+覆盖 ``formatNumber`` / ``formatDate`` / ``formatRelative*`` / ``formatList``：
+locale、降级、缓存幂等。无 node 时 SKIP。
 """
 
 from __future__ import annotations

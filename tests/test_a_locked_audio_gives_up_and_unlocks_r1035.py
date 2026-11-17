@@ -1,23 +1,16 @@
-"""R1035: a sound that cannot play yet is given up, not held until the first click.
+"""If audio cannot play yet, give up after a short wait instead of blocking until the first click.
 
-A browser keeps an ``AudioContext`` locked until the person has used the page; ``resume()`` before
-that is a promise that does not settle.  ``NotificationManager.playSound`` awaited it, so on a page
-nobody had clicked yet (a request arrives while the tab is open in the background: the usual way
-this page is used) the chime of every new request waited for the first click and then played, late
-and together with every other chime that had piled up behind it.  The fallback was no better: it
-called ``resume()`` without waiting and started its buffer on the locked context, which held the
-sound and played it at the unlock too.
+``AudioContext`` stays locked until the person interacts with the page; ``resume()`` before that
+may never settle. Awaiting it made every chime wait for the first click and pile up. The fallback
+also started buffers on a locked context and released them only at unlock.
 
-Now a sound waits 0.3 s for the context to run and is given up when it does not (recorded as
-``audio_locked``); the fallback does not start a buffer on a context that is not running; and the
-first click, key press or touch on the page unlocks the context (the handlers go away once it runs,
-and come back when it stops running again, as Safari does when another app takes the audio), so
-the sounds after it play at once.  (The user's decision 46A.)
+Now playback waits 0.3 s for a running context and records ``audio_locked`` when it does not run;
+the fallback skips buffers on non-running contexts; the first click, key, or touch unlocks the
+context (handlers detach while running and return when Safari-style suspend happens).
 
-Pattern: C (runtime) - the real ``notification-manager.js`` in a Node ``vm``, with a clock the test
-winds by hand and a browser stand-in for the audio: a context that starts locked, whose
-``resume()`` settles only inside a gesture (or when a gesture arrives while it is pending), and
-that holds a buffer started while it is not running and plays it when it runs.
+Runs ``notification-manager.js`` in Node ``vm`` with a hand-wound clock and a stand-in context:
+locked at start, ``resume()`` settles only during a gesture, buffers started while locked play at
+unlock.
 """
 
 from __future__ import annotations
@@ -228,6 +221,79 @@ def test_a_locked_context_gives_up_the_sound_after_a_third_of_a_second() -> None
         "held": 0,
         "played": 0,
         "events": ["audio_locked"],
+    }
+
+
+@needs_node
+def test_a_page_nobody_has_used_is_not_asked_to_resume_at_all() -> None:
+    # The browser logs a warning for every ``resume()`` on such a page, and the answer is known:
+    # the context stays locked. The sound is given up at once and the unlock handlers wait.
+    result = _run(
+        """
+        sandbox.navigator.userActivation = { hasBeenActive: false, isActive: false };
+        await manager.initAudio();
+        const context = contexts[0];
+        const value = await manager.playSound();
+        out({ value, resumeCalls: context.resumeCalls, timers: timers.size, held: context.held.length,
+              played: context.played.length, events: events(), listeners: listenerTypes() });
+        """
+    )
+    assert result == {
+        "value": False,
+        "resumeCalls": 0,
+        "timers": 0,
+        "held": 0,
+        "played": 0,
+        "events": ["audio_locked"],
+        "listeners": UNLOCK_EVENTS,
+    }
+
+
+@needs_node
+def test_a_page_that_has_been_used_is_still_asked_to_resume() -> None:
+    result = _run(
+        """
+        sandbox.navigator.userActivation = { hasBeenActive: true, isActive: false };
+        await manager.initAudio();
+        const context = contexts[0];
+        const call = manager.playSound();
+        await flush();
+        const waiting = Array.from(timers.values()).map((timer) => timer.ms);
+        fire(300);
+        const late = await peek(call);
+        out({ waiting, late, resumeCalls: context.resumeCalls });
+        """
+    )
+    assert result == {
+        "waiting": [300],
+        "late": {"settled": True, "value": False},
+        "resumeCalls": 1,
+    }
+
+
+@needs_node
+def test_the_first_click_on_an_unused_page_unlocks_the_next_sound() -> None:
+    result = _run(
+        """
+        const activation = { hasBeenActive: false, isActive: false };
+        sandbox.navigator.userActivation = activation;
+        await manager.initAudio();
+        const context = contexts[0];
+        const first = await manager.playSound();
+        activation.hasBeenActive = true;
+        dispatch('click');
+        await flush();
+        const second = await manager.playSound();
+        out({ first, second, state: context.state, played: context.played.length,
+              resumeCalls: context.resumeCalls });
+        """
+    )
+    assert result == {
+        "first": False,
+        "second": True,
+        "state": "running",
+        "played": 1,
+        "resumeCalls": 1,
     }
 
 

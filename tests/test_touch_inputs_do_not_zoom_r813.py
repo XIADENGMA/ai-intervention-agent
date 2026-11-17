@@ -1,34 +1,12 @@
-"""R813: tapping a text field on a phone must not zoom the page.
+"""Phone text fields must use at least 16 px so iOS Safari does not zoom.
 
-iOS Safari zooms the page when a text field with a ``font-size`` below 16 px
-gets the focus, and does not zoom back out by itself.  The Web UI knows this:
-``.feedback-textarea`` is ``1rem`` (16 px) everywhere and carries an explicit
-``font-size: 16px`` in both mobile blocks.  Three other controls were missed,
-and a real-Chrome measurement at 375 px (``getComputedStyle``) found them:
+``.feedback-textarea`` was already 16 px; settings inputs and the code-paste
+textarea were smaller. Desktop layout is unchanged: narrow viewports
+(``max-width: 768px``) and touch-primary devices (``hover: none`` and
+``pointer: coarse``) force 16 px on the affected selectors.
 
-* the settings panel's text, URL and number fields and its selects
-  (``.setting-input`` / ``.setting-select``): ``0.95rem`` = 15.2 px;
-* the code-paste dialog's textarea (``.code-paste-textarea``): 13 px.
-
-Both are reached on a phone: the settings panel holds the Bark URL and device
-key (the setup that makes the notification open this very page on the phone),
-and the code-paste dialog is the "insert code" button next to the feedback box.
-So the first tap on the Bark URL field zoomed the settings panel in.
-
-Raising them everywhere would change the desktop look (a 13 px monospace code
-area becomes 16 px), so the rule is scoped to where it matters: narrow windows
-(``max-width: 768px``, the breakpoint the stylesheet already uses for phones) and
-every touch-first device whatever its width (``hover: none`` and ``pointer:
-coarse``: an iPad is 1 024 px wide and zooms just the same).
-
-The tests parse ``main.css`` and the page template (no browser in CI):
-
-* a media block with both conditions sets 16 px on the three selectors;
-* every text-like control in the template - ``input`` of a text-like type (or
-  none), ``textarea`` and ``select`` - carries a class that is covered, so a new
-  field cannot be added without its 16 px;
-* the control that was already right stays right, and the controls that do
-  not zoom (checkbox, range, file, hidden) are not a reason to fail.
+Tests parse ``main.css`` and the page template: media rules, class coverage for
+every text-like control, and exempt non-text inputs.
 """
 
 from __future__ import annotations

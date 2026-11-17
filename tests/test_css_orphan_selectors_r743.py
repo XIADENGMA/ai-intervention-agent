@@ -1,19 +1,12 @@
-"""R743 invariant: a stylesheet only styles classes that some code can put on an element.
+"""A stylesheet should only style classes that some code can put on an element.
 
-Dead selectors pile up quietly. When a button, hint or tab is dropped from the
-markup its rules stay behind, and the stylesheet keeps describing UI that no
-longer exists (a floating shortcut hint with its tooltip, a "+" tab, the
-``btn-enabled`` state classes, light-theme rules written for ``lang-label`` and
-``copy-btn`` while the toolbar uses ``language-label`` and ``copy-button``).
+Dead selectors pile up when markup drops a button, hint, or tab but CSS rules
+stay behind.
 
-The check is textual. A class counts as produced when its name appears as a whole
-token (the hyphen belongs to the token) in a template, script, Python module or
-locale file of the same product, or when some string ends in the name up to its
-last hyphen and is followed by a quote, a backtick or ``$`` (``status-${type}``,
-``"toast " + kind`` style composition). It cannot see every generator, and a
-generic word such as ``hint`` is found anywhere, so it is a floor and not a
-proof; it exists to stop the usual case, a class removed from the markup whose
-rules were left in the stylesheet.
+The check is textual. A class counts when its name appears as a whole token in a
+template, script, Python module, or locale file, or when a string ends in the
+name up to its last hyphen and is followed by a quote, backtick, or ``$``. It
+is a floor, not a proof.
 """
 
 from __future__ import annotations
@@ -85,7 +78,7 @@ def vscode_haystack() -> str:
 
 def _hint(names: list[str], stylesheet: str) -> str:
     return (
-        f"R743 invariant: {stylesheet} styles classes that no template, script or "
+        f"{stylesheet} styles classes that no template, script or "
         f"module can produce: {names}. Remove the rules (or restore the markup that "
         "uses them); a class built from parts needs its prefix written as a string "
         "ending in '-' next to the code that composes it."

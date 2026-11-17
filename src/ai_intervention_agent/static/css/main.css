@@ -392,8 +392,7 @@ h1 {
 
   height: 24px;
 
-  /* R1023: a flex item of the header next to a title that wraps; with nothing to stop it, a phone
-     squeezed the pill until its label broke in two lines. */
+  /* Header title wraps on a phone; keep the pill from shrinking so its label stays on one line. */
   flex-shrink: 0;
   white-space: nowrap;
 
@@ -423,8 +422,7 @@ h1 {
 
   color: rgba(46, 160, 67, 0.95);
 }
-/* R1023: the warning and error colours of the theme, as the rest of the page uses them (the
-   hand-made amber and red were 3.74:1 and 2.94:1 on the dark pill). */
+/* Warning and error colours from the theme. Custom amber and red were 3.74:1 and 2.94:1 on the dark pill. */
 .sse-status-indicator[data-sse-state="reconnecting"] {
   color: var(--warning-500);
   background-color: var(--warning-bg);
@@ -434,9 +432,8 @@ h1 {
   background-color: var(--error-bg);
 }
 
-/* R1023: the dot and the words are ``span``s, and the light theme has a catch-all
-   ``[data-theme="light"] span { color: var(--text-primary) }`` that beats inheritance: they came out
-   black in every state.  They take the colour of the pill. */
+/* Dot and label are spans. Light theme's ``[data-theme="light"] span`` rule beats inheritance and turned
+   them black in every state; inherit the pill colour instead. */
 .sse-status-indicator .sse-status-dot,
 .sse-status-indicator .sse-status-label {
   color: inherit;
@@ -471,10 +468,9 @@ h1 {
   }
 }
 
-/* R1023: the header of a phone has no room for words beside the title: with "Reconnecting…" the
-   title wrapped onto a third line (header 64 -> 103 px at 390 px).  Reconnecting lasts a few
-   seconds, so there the pill keeps its pulsing dot and the words stay for the screen reader;
-   "Offline" is short and stays. */
+/* On a narrow header, "Reconnecting…" pushed the title to a third line (64 → 103 px at 390 px width).
+   Reconnecting: hide the label visually but keep it for screen readers; show the pulsing dot.
+   "Offline" is short enough to stay visible. */
 @media (max-width: 480px) {
   .sse-status-indicator {
     padding: 4px 8px;
@@ -529,8 +525,10 @@ h1 {
   background: rgba(255, 255, 255, 0.08);
 }
 
-.settings-btn:focus {
-  outline: none;
+/* The halo is for a click or a tap.  A key press gets the ring of the a11y layer below, which has 3:1 against the
+   header; this halo (30% of the brand colour) has less than 2:1, and it used to stand in for the ring because
+   "outline: none" in a rule outside the layer beats the layer. */
+.settings-btn:focus:not(:focus-visible) {
   box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.3);
 }
 
@@ -564,8 +562,7 @@ h1 {
   transform: translateY(0);
 }
 
-.theme-toggle-btn:focus {
-  outline: none;
+.theme-toggle-btn:focus:not(:focus-visible) {
   box-shadow: 0 0 0 2px var(--border-focus);
 }
 
@@ -743,9 +740,8 @@ h1 {
   margin-bottom: 2rem;
 }
 
-/* 空态页的等待提示：三个小圆点依次亮起。动画故意用 steps(5, end) 分步，且只动 opacity：
-   平滑渐变每帧都要重新合成，空闲 CPU 和原来来回滑动的长条差不多；分五步看起来几乎一样
-   柔和，实测空闲时 Chrome 各进程合计从 12.8 % 降到 8.0 %（一个核，R894）。 */
+/* 空态等待提示：三个圆点依次亮起。用 steps(5, end) 分步且只改 opacity，避免每帧重合成；
+   观感仍较柔和。空闲时 Chrome 各进程合计约从 12.8% 降到 8.0%（单核）。 */
 .no-content-progress {
   display: flex;
   align-items: center;
@@ -770,10 +766,8 @@ h1 {
   animation-delay: -0.6s;
 }
 
-/* Nobody is served by a loop they cannot see. While the page is hidden or its window is not the one in front,
-   app.js puts .aiia-ambient-paused on <html>, and everything that moves on the no-task page (the dots, and the
-   sprout drawn in their place when the animation cannot be loaded) stands still where it is and goes on from
-   there. The sprout of the animation itself is paused by the script. */
+/* When the tab is hidden or not focused, app.js sets .aiia-ambient-paused on <html>. Idle animations on the
+   no-task page (dots, or the static sprout fallback) freeze in place and resume from there. Lottie is paused in JS. */
 .aiia-ambient-paused #no-content-container,
 .aiia-ambient-paused #no-content-container *,
 .aiia-ambient-paused #no-content-container *::before,
@@ -912,7 +906,7 @@ h1 {
   );
 }
 
-.settings-header h3 {
+.settings-header h2 {
   margin: 0;
   color: #ffffff;
   font-size: 1.5rem;
@@ -981,8 +975,7 @@ h1 {
   background: rgba(255, 69, 58, 0.18);
 }
 
-.settings-close-btn:focus {
-  outline: none;
+.settings-close-btn:focus:not(:focus-visible) {
   box-shadow: 0 0 0 2px var(--border-focus);
 }
 
@@ -1116,11 +1109,13 @@ h1 {
   color: rgba(245, 245, 247, 0.9);
 }
 
+/* A note under a check box starts under the words of the box: the padding of the label, the box and
+   the gap after it, 0.25 rem + 20 px + 1 rem. The phone rule below has its own sum. */
 .setting-description {
   color: rgba(245, 245, 247, 0.65);
   font-size: 0.9rem;
   line-height: 1.5;
-  margin-left: 3rem;
+  margin-left: 2.5rem;
   font-style: italic;
   transition: color 0.2s ease;
 }
@@ -1302,14 +1297,10 @@ h1 {
   text-shadow: 0 0 10px rgba(217, 119, 87, 0.3);
 }
 
-/* R1024: the volume row was one flex line, title | slider | value, and a slider cannot be made
-   narrower than the 129 px the browser gives it, so the title (`flex: 1`, a basis of zero) got what
-   was left: 53 px and two lines at 390 px, 23 px and four lines (one character each) at 360 px.
-   The row wraps by itself now: the title and the slider with its value each ask for a width of their
-   own, and when the two do not fit side by side the slider and its value move to a line below the
-   title.  An item of a wrapping line is only made narrower than its basis when it is alone on its
-   line, so the title is never squeezed.  The slider and its value are one wrapper so that a wrap
-   cannot part them. */
+/* One flex row squeezed the title: the slider stays at least ~129 px, so at 390 px the title had 53 px
+   (two lines); at 360 px, 23 px (four one-character lines). Let the row wrap: title and slider+value each
+   claim their own width; when they do not fit, the slider block moves below. A lone flex line item is not
+   shrunk below its basis, so the title is not crushed. Slider and value share one wrapper so they stay together. */
 .setting-label.has-slider {
   flex-wrap: wrap;
   gap: 0.25rem 2rem;
@@ -1351,8 +1342,11 @@ h1 {
   box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.1);
 }
 
+/* The grey of a placeholder has to read as text (4.5:1) on the box in every state: at 50% it had 3.9:1 on the box
+   at rest and 3.5:1 on the lighter box of a field with focus, and the examples in the Bark fold are the only
+   hint of what a field takes. */
 .setting-input::placeholder {
-  color: rgba(245, 245, 247, 0.5);
+  color: rgba(245, 245, 247, 0.68);
 }
 
 .setting-select {
@@ -1431,12 +1425,10 @@ h1 {
   margin-top: 1rem;
 }
 
-/* R1097: the options of a Bark push (alert level, sound, group, history ...) are folded away.  Most
-   people never change them, and eleven more fields would push the test button far down the page.
-   The fold is a real <details>: the keyboard, the screen reader and "find in page" already know it.
-   The arrow is drawn here (the browsers' own marker differs, and Safari and Firefox hide it with
-   two different rules); it turns with the same 0.2 s ease as the rest of the page, and the global
-   reduced-motion rule shortens that to nothing. */
+/* Bark push options (alert level, sound, group, history, …) live in a <details> fold so the test button
+   stays reachable. Native semantics work for keyboard, screen readers, and find-in-page. Custom arrow:
+   built-in markers differ, and Safari and Firefox need different hide rules. Rotation uses the same 0.2s
+   ease as elsewhere; reduced-motion clears it. */
 .bark-options {
   margin: 0 0 1rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -1504,20 +1496,22 @@ h1 {
   text-transform: uppercase;
 }
 
-/* On a phone the fold is nested three boxes deep and a note under a field, indented as far as the
-   words of a check box, was left a column of about 14 rem: the hint of a field with a box of its
-   own starts under the field instead. */
-@media (max-width: 480px) {
-  .bark-options .setting-label.has-input + .setting-description {
-    margin-left: 0.25rem;
-  }
+/* A note under a field that has a box of its own starts under the field, 0.25 rem in: the side padding
+   of the label around the field (none on a phone, see the phone rule). With the indent of a check box
+   it sat to the right of the field it explains, and on a phone, where the fold is nested three boxes
+   deep, it was left a column of about 14 rem. The note of the address check has no field and no check
+   box: it starts under its title. */
+.bark-fields .setting-label.has-input + .setting-description {
+  margin-left: 0.25rem;
 }
 
-/* R1100: the follow-up sentences and the suffix lines are two folds of the same kind as the
-   options of a Bark push (R1097): most people never open them, and a list that grows with its rows
-   would push the rest of the feedback settings far down the page.  Their rules are written out
-   again, not grouped with the Bark rules, because the R1097 tests read a Bark rule by its selector.
-   The badge on the right of the title says how many rows the list has without opening the fold. */
+.bark-base-url-status .setting-description {
+  margin-left: 0;
+}
+
+/* Follow-up sentences and suffix lines use the same fold pattern as Bark options. Rules are duplicated
+   beside the Bark block, not merged, so Bark-only selector tests stay stable. The badge shows row count
+   without opening the fold. */
 .prompt-fold {
   margin: 0 0 1rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -1608,11 +1602,11 @@ h1 {
   display: none;
 }
 
-.prompt-row {
-  padding: 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
+/* A row is not a card: the fold around it is one already, and a card inside a card draws two frames
+   and two backgrounds for one group.  A line between two rows says where one ends, as in the panel. */
+.prompt-row + .prompt-row {
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .prompt-row-head {
@@ -1666,6 +1660,13 @@ h1 {
 .prompt-row-btn[data-action="remove"]:hover:not([aria-disabled="true"]) {
   border-color: rgba(252, 165, 165, 0.45);
   color: var(--error-300);
+}
+
+/* The press: the button goes down by one pixel and the fill is stronger than on a hover, so a click or a tap
+   is answered at once (the tap highlight of the browser is off for these buttons). */
+.prompt-row-btn:active:not([aria-disabled="true"]) {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(1px);
 }
 
 .prompt-row-btn:focus-visible {
@@ -1745,7 +1746,7 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
-/* The two boxes of a line stand side by side only where each has room for a few words. */
+/* Preset condition fields sit in two columns only when each column fits a short label. */
 @media (max-width: 520px) {
   .prompt-preset-conditions {
     grid-template-columns: minmax(0, 1fr);
@@ -2083,11 +2084,6 @@ h1 {
   background: rgba(255, 255, 255, 0.08);
   color: rgba(245, 245, 247, 0.95);
 }
-.ios-a2hs-banner__dismiss:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.55);
-}
-
 [data-theme="light"] .ios-a2hs-banner {
   background: rgba(255, 255, 255, 0.94);
   color: rgba(28, 28, 30, 0.95);
@@ -2452,8 +2448,8 @@ h1 {
   gap: 0.5rem 0.75rem;
   margin-bottom: 0.75rem;
   padding: 0.625rem 0.875rem;
-  border: 1px solid var(--border-secondary);
-  border-left: 3px solid var(--primary-500);
+  /* The brand colour is on all four sides: a thick stripe on one side of a card is the mark of a template. */
+  border: 1px solid rgba(217, 119, 87, 0.45);
   border-radius: 10px;
   background: var(--bg-tertiary);
   font-size: 0.875rem;
@@ -2881,10 +2877,9 @@ h1 {
   box-shadow: 0 2px 8px rgba(255, 69, 58, 0.4);
 }
 
-/* R1025: the strip was drawn for the dark theme only: layers of translucent white, a near-white
-   caption, and a white "×" that the light theme's catch-all button colour turned dark.  On the
-   light card the frames were 1.01:1 (a white picture had no edge and the header no line), the
-   caption 2.02:1, and the "×" 1.1:1 over a dark picture. */
+/* Image preview strip was dark-theme-only: translucent white layers, near-white caption, white "×".
+   Light theme's button colour rule darkened the "×". On the light card: frames 1.01:1, caption 2.02:1,
+   "×" 1.1:1 on a dark thumb. */
 [data-theme="light"] .image-preview-container {
   background: var(--bg-elevated);
   border-color: var(--border-primary);
@@ -2947,8 +2942,8 @@ h1 {
   justify-content: center;
 }
 
-/* R903: the window, not the box around the image: that box has no height of its own for 100% to be a
-   share of, so an image taller than wide kept its own size and was cut off by the window. */
+/* Size against the viewport, not the wrapper: the wrapper has no height for % sizing, so tall images
+   overflowed the window. */
 .image-modal img {
   max-width: 90vw;
   max-height: 80vh;
@@ -2981,13 +2976,12 @@ h1 {
   transform: scale(1.1);
 }
 
-/* R1026: the overlay is dark in both themes, but a button's text colour in the light theme is the
-   dark one, which made the "×" 2:1 on it. */
+/* Modal backdrop is dark in both themes; light-theme button text colour made the "×" about 2:1 on it. */
 [data-theme="light"] .image-modal-close {
   color: #fff;
 }
 
-/* R903: at least as wide as the image, wider when its text is (a tall image is a narrow strip). */
+/* At least as wide as the image; grows with longer caption text (tall image ⇒ narrow strip). */
 .image-modal-info {
   position: absolute;
   bottom: -50px;
@@ -3031,8 +3025,7 @@ h1 {
     right: 2px;
   }
 
-  /* R1026: here the button lies on the picture, whatever its colour: a dark disc keeps the white
-     "×" at 4.8:1 over a white picture (a 20 % white disc was 1.0:1 there). */
+  /* Close button sits on the image: dark disc keeps white "×" at ~4.8:1 on a white thumb (20% white disc was 1.0:1). */
   .image-modal-close {
     top: 10px;
     right: 10px;
@@ -3097,6 +3090,12 @@ h1 {
 .code-paste-textarea:focus {
   border-color: rgba(106, 155, 204, 0.9);
   box-shadow: 0 0 0 1px rgba(106, 155, 204, 0.45);
+}
+
+/* No rule coloured this placeholder in the dark theme, so it took the grey of the browser (2.7:1 on the box);
+   it is now the grey of the feedback box (5.3:1).  The light theme has its own rule for every textarea. */
+.code-paste-textarea::placeholder {
+  color: rgba(245, 245, 247, 0.6);
 }
 
 @media (max-width: 768px), (hover: none) and (pointer: coarse) {
@@ -3192,9 +3191,8 @@ h1 {
   }
 }
 
-/* R1019: the placeholder of a picture that is still being processed is in the strip from the moment
-   the picture is picked, and it was drawn for the dark theme only: a white tile, a near-white label
-   (1.02:1) and a white ring on the light card, so all that showed was a small orange arc. */
+/* Loading placeholder appears in the strip as soon as a file is chosen; dark-theme-only colours left a white
+   tile, near-white label (1.02:1), and white ring on the light card, so only the orange arc showed. */
 [data-theme="light"] .image-loading {
   background: rgba(20, 20, 19, 0.05);
   color: var(--text-secondary);
@@ -3326,8 +3324,7 @@ h1 {
   border-radius: 8px;
 }
 
-/* R903: an image of the agent's message opens large when it is clicked (enablePromptImageZoom);
-   the focus ring is the page's own (:focus-visible), and a tap does not wait for a double-tap. */
+/* Message images zoom on click (enablePromptImageZoom). Focus ring uses :focus-visible; touch-action avoids double-tap zoom delay. */
 .markdown-content img[data-aiia-zoom="1"] {
   cursor: zoom-in;
   touch-action: manipulation;
@@ -3938,6 +3935,11 @@ code,
     height: 18px;
   }
 
+  /* The box is 18 px here: 0.25 rem + 18 px + 1 rem. */
+  .setting-description {
+    margin-left: 2.375rem;
+  }
+
   .btn {
     min-height: 40px;
     padding: 0.625rem 1rem;
@@ -4120,7 +4122,7 @@ code,
     background: rgba(38, 38, 36, 0.98);
     z-index: 10;
   }
-  .settings-header h3 {
+  .settings-header h2 {
     font-size: 1.1rem;
   }
 
@@ -4188,8 +4190,8 @@ code,
   .prompt-fold-body {
     padding: 0 0.75rem 0.25rem;
   }
-  .prompt-row {
-    padding: 0.5rem;
+  .prompt-row + .prompt-row {
+    padding-top: 0.5rem;
   }
 
   .setting-label {
@@ -4210,10 +4212,15 @@ code,
     font-size: 1rem;
     line-height: 1.4;
   }
+  /* No padding on a phone: the box, 20 px, and the gap after it, 0.75 rem, make 2 rem. The note of a
+     field starts at the edge of the field. */
   .setting-description {
     font-size: 0.9rem;
     line-height: 1.4;
-    margin-left: 3rem;
+    margin-left: 2rem;
+  }
+  .bark-fields .setting-label.has-input + .setting-description {
+    margin-left: 0;
   }
   .volume-slider {
     min-height: 44px;
@@ -4429,8 +4436,7 @@ code,
 }
 
 .countdown-ring svg circle {
-  /* 倒计时圈每秒走一格；给 stroke-dashoffset 加 0.3s 过渡会让主线程每秒约
-     20 次样式重算（stroke-dashoffset 不走合成器），所以只保留变色过渡（R889）。 */
+  /* 倒计时每秒改 stroke-dashoffset；若再给它 0.3s 过渡，主线程约每秒 20 次样式重算（不走合成器），故只过渡 stroke 颜色。 */
   transition: stroke 0.2s;
 }
 
@@ -4928,7 +4934,7 @@ code,
   box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.1);
 }
 
-[data-theme="light"] .settings-btn:focus {
+[data-theme="light"] .settings-btn:focus:not(:focus-visible) {
   box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.3);
 }
 
@@ -5362,6 +5368,37 @@ code,
   }
 }
 
+/* Windows contrast themes (forced colors): the system paints every text, border and background in its own palette and
+   draws no shadow.  A focus ring made of a shadow or of a border colour is then nothing, a shape drawn with a
+   background colour (the cross of a close button, the grip of the dock, the dots) takes the colour of the page and is
+   gone, and the tint that tells the tab of the task on show from the others is gone too.  A system colour is kept,
+   so each of these is given one.  The declarations are important because the rules they have to beat (the ring of
+   a field, the colours of the light theme) are more specific, and nothing here is seen by anyone else. */
+@media (forced-colors: active) {
+  /* Only the style and the colour: the width stays what the layer or the rule gave, so the thick ring of
+     the high contrast setting is kept. */
+  :focus-visible {
+    outline-style: solid !important;
+    outline-color: Highlight !important;
+  }
+
+  .settings-close-btn::before,
+  .settings-close-btn::after,
+  .options-resize-handle::before,
+  .sse-status-dot,
+  .no-content-progress-dot {
+    background-color: ButtonText !important;
+  }
+
+  .task-tab.active {
+    border-color: Highlight !important;
+  }
+
+  .task-tab.active .task-tab-text {
+    text-decoration: underline;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -5494,6 +5531,30 @@ code,
   font-style: italic;
 }
 
+/* A Chinese, Japanese or Korean font has no italic, so the browser slants the upright glyphs by a shear, which
+   breaks the strokes and the even grid of the characters.  The notes keep the italic for a language that has
+   one, and these three get them upright (the note is already smaller and paler than the text). */
+:is(
+    .setting-description,
+    .custom-sound-status,
+    .unsent-text-preview,
+    .aiia-kshelp-hint
+  ):lang(zh),
+:is(
+    .setting-description,
+    .custom-sound-status,
+    .unsent-text-preview,
+    .aiia-kshelp-hint
+  ):lang(ja),
+:is(
+    .setting-description,
+    .custom-sound-status,
+    .unsent-text-preview,
+    .aiia-kshelp-hint
+  ):lang(ko) {
+  font-style: normal;
+}
+
 @media (max-width: 480px) {
   .aiia-kshelp-card {
     padding: 1.1rem 1.2rem;
@@ -5560,9 +5621,8 @@ code,
   color: #141413;
 }
 
-[data-theme="light"] .prompt-row {
-  border-color: rgba(0, 0, 0, 0.1);
-  background: rgba(0, 0, 0, 0.02);
+[data-theme="light"] .prompt-row + .prompt-row {
+  border-top-color: rgba(0, 0, 0, 0.1);
 }
 
 [data-theme="light"] .prompt-row-title {
@@ -5584,6 +5644,10 @@ code,
 [data-theme="light"] .prompt-row-btn[data-action="remove"]:hover:not([aria-disabled="true"]) {
   border-color: rgba(176, 61, 56, 0.5);
   color: var(--error-500);
+}
+
+[data-theme="light"] .prompt-row-btn:active:not([aria-disabled="true"]) {
+  background: rgba(0, 0, 0, 0.14);
 }
 
 [data-theme="light"] .prompt-field-title,
@@ -5623,7 +5687,7 @@ code,
 }
 
 [data-theme="light"] .setting-input::placeholder {
-  color: rgba(20, 20, 19, 0.5) !important;
+  color: rgba(20, 20, 19, 0.65) !important;
 }
 
 [data-theme="light"] .setting-label,

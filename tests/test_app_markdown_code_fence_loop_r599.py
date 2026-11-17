@@ -1,4 +1,4 @@
-"""R599 regression coverage for app markdown code-fence run scanning."""
+"""Regression tests for app markdown code-fence run scanning."""
 
 from __future__ import annotations
 

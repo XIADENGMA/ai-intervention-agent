@@ -1,50 +1,6 @@
-r"""锁定 debounceSaveFeedback 的「累积」语义：800ms 窗口内多个字段不能互相覆盖。
+r"""``debounceSaveFeedback`` 在 800ms 内合并多次字段更新，不能后一次覆盖前一次。
 
-历史 bug
----------
-``static/js/settings-manager.js`` 与 ``packages/vscode/webview-settings-ui.js``
-原始实现：
-
-    let timer = null
-    const debounceSaveFeedback = updates => {
-      if (timer) clearTimeout(timer)
-      timer = setTimeout(() => saveFeedbackConfig(updates), 800)
-    }
-
-闭包对 ``updates`` 的捕获让每次新调用直接**丢弃**前一次的 ``updates``：
-
-  T=0    用户改 frontend_countdown=60   → setTimeout(1, updates={c:60}, at 800)
-  T=300  用户改 resubmit_prompt="新"    → clearTimeout(1)，
-                                            setTimeout(2, updates={p:"新"}, at 1100)
-  T=1100 saveFeedbackConfig({p:"新"})   → frontend_countdown=60 永久丢失
-
-修复
-----
-每次调用 merge 进 ``pendingUpdates``，timer 真正触发时一次性 POST：
-
-    let timer = null
-    let pendingUpdates = null
-    const debounceSaveFeedback = updates => {
-      if (timer) clearTimeout(timer)
-      pendingUpdates = Object.assign(pendingUpdates || {}, updates || {})
-      timer = setTimeout(() => {
-        const merged = pendingUpdates
-        pendingUpdates = null
-        timer = null
-        saveFeedbackConfig(merged)
-      }, 800)
-    }
-
-合约（被本测试锁定）
---------------------
-- ``static/js/settings-manager.js`` 与 ``packages/vscode/webview-settings-ui.js``
-  各自有一个 ``Pending(?:Updates)?`` 变量名，且 feedback-config debounce
-  helper 体里必须出现 ``Object.assign(`` 模式（保证累积写入）。Web UI
-  允许使用实例方法承载该状态，因为 reset-feedback-config 需要取消尚未发
-  出的 debounced update。
-- 两份代码必须**同步**修改；任何一份退化成 ``setTimeout(...saveFeedbackConfig(updates))``
-  形式（即在 ``debounceSaveFeedback`` 体内直接把 ``updates`` 喂给 ``saveFeedbackConfig``）
-  都会被本测试 catch。
+应用 ``Object.assign`` 写入 ``pendingUpdates``，触发时一次 POST。锁定 Web 与 VS Code 两份设置脚本：有 pending 变量、体内含 ``Object.assign``，且须同步维护。
 """
 
 from __future__ import annotations
@@ -66,15 +22,9 @@ VSCODE_FILE = REPO_ROOT / "packages" / "vscode" / "webview-settings-ui.js"
 
 
 def _extract_debounce_block(text: str) -> str:
-    """切出 feedback-config debounce helper 函数体。
+    """取 feedback-config debounce helper 函数体（最后一个匹配，避免注释里的旧片段）。
 
-    取**最后**一个匹配，避免误匹配注释里复制的旧实现（修复版往往会
-    在注释里保留 ``const debounceSaveFeedback = updates =>`` 历史片段
-    作为反例对照）。两份修复后的函数体都 < 600 字符，slice 足以覆盖。
-
-    箭头函数参数可以是 ``updates`` 或 ``(updates)``——Prettier
-    `arrowParens: "always"` 默认会加括号，旧仓库 `arrowParens: "avoid"`
-    则不加。锁的是 debounce 累积语义，括号风格无关。
+    参数 ``updates`` 或 ``(updates)`` 均可；只关心累积语义。
     """
     patterns = [
         r"const\s+debounceSaveFeedback\s*=\s*(?:updates|\(\s*updates\s*\))\s*=>",
@@ -137,7 +87,7 @@ class TestDebounceSaveFeedbackAccumulates(unittest.TestCase):
         )
 
     def test_web_and_vscode_pattern_parity(self) -> None:
-        """两份代码必须**同步**修复；只改一边等于又埋一颗 parity drift 雷。"""
+        """Web 与 VS Code 两份 debounce 实现须一致。"""
         web_body = _extract_debounce_block(WEB_FILE.read_text(encoding="utf-8"))
         vsc_body = _extract_debounce_block(VSCODE_FILE.read_text(encoding="utf-8"))
 

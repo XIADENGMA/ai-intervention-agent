@@ -1,21 +1,9 @@
-"""R735 — the image preview's × button closes it without an inline event handler.
+"""Image preview close button works under CSP without inline handlers.
 
-Why this exists
----------------
-The Web UI ships ``script-src 'self' 'nonce-…'`` (no ``'unsafe-inline'``), so
-an inline ``onclick="…"`` attribute is never executed: Chromium logs
-"Executing inline event handler violates the following Content Security
-Policy directive" when the page loads, and the control does nothing.  The
-image preview's × button (``<button class="image-modal-close"
-onclick="closeImageModal()">``) was the only such attribute in the project:
-clicking it, or pressing Enter / Space on the focused button, left the
-preview open, so only ``Esc`` and a click on the backdrop closed it.
+``script-src`` disallows ``'unsafe-inline'``, so ``onclick`` on the × never
+runs.  ``_initImageModalOnce`` attaches the listener once and drops the attribute.
 
-The fix wires the button from ``_initImageModalOnce`` (once, behind the same
-``data-aiia-inited`` guard as the backdrop handler) and removes the attribute.
-
-Pattern: C (runtime) — the real ``image-upload.js`` in a Node ``vm`` with a DOM
-that really dispatches (and bubbles) events, plus a template lint.
+Tests run ``image-upload.js`` in Node with a bubbling DOM and lint the template.
 """
 
 from __future__ import annotations
@@ -241,7 +229,7 @@ def test_close_button_click_closes_the_dialog_and_hands_focus_back() -> None:
     assert outcome["opened"]["focusLog"] == ["image-modal-close"]
     closed = outcome["closed"]
     assert closed["closed"] is True
-    # Full cleanup, not just hiding: keyboard handlers detached and focus
+    # Full cleanup (not hiding only): keyboard handlers detached and focus
     # returned to the element that opened the preview.
     assert closed["keydownRemoved"] == 2
     assert closed["focusLog"] == ["image-modal-close", "opener"]

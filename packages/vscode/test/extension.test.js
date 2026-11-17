@@ -14,7 +14,7 @@ suite('Extension Test Suite', () => {
     assert.strictEqual(-1, [1, 2, 3].indexOf(0))
   })
 
-  test('Webview 应包含插入代码与提交护栏回归点', () => {
+  test('编译产物应包含 Webview 插入代码、提交护栏与关键契约', () => {
     const ext = vscode.extensions.getExtension('xiadengma.ai-intervention-agent')
     assert.ok(ext, 'Extension not found: xiadengma.ai-intervention-agent')
 
@@ -48,28 +48,25 @@ suite('Extension Test Suite', () => {
     const extensionJs = fs.readFileSync(extensionJsPath, 'utf8')
     const extPkgText = fs.readFileSync(extPkgPath, 'utf8')
 
-    // 新功能回归点：插入代码按钮（剪贴板链路）
+    // 插入代码按钮（剪贴板链路）
     assert.ok(webviewJs.includes('id="insertCodeBtn"'))
     assert.ok(webviewJs.includes('webview-helpers.js'))
-    // IG-3 统一状态机：HTML 必须在 helpers/ui 之前加载 webview-state.js，以便
-    // 后续模块可用 window.AIIAState.createMachine(...) 构造 SSE/内容状态机。
+    // HTML 须在 helpers/ui 之前加载 webview-state.js，以便后续模块可构造 SSE/内容状态机。
     assert.ok(
       webviewJs.includes('webview-state.js'),
-      'webview.ts 生成的 HTML 应加载 webview-state.js（IG-3 状态机契约）'
+      'webview.ts 生成的 HTML 应加载 webview-state.js'
     )
-    // BM-5：规避 VSCode issue #113188 retainContextWhenHidden ghost rendering
-    // 两端都必须带 force-repaint 协议：host 可见时派发，webview 收到后做 rAF layer 重建
-    // Quote-agnostic：Prettier double-quote 与历史 single-quote 写法都得过；
-    // 锁的是「编译产物里出现 force-repaint 字面量」，引号风格无关。
+    // 规避 VS Code issue #113188：retainContextWhenHidden 下的 ghost 合成层。
+    // host 可见时发送 force-repaint，webview 收到后做 rAF 层重建（单双引号写法均接受）。
     assert.ok(
       webviewJs.includes("type: 'force-repaint'") ||
         webviewJs.includes('type: "force-repaint"'),
-      'webview.ts 应在 onDidChangeVisibility 可见时发送 force-repaint（BM-5）'
+      'webview.ts 应在 onDidChangeVisibility 可见时发送 force-repaint'
     )
     assert.ok(
       webviewUi.includes("case 'force-repaint'") ||
         webviewUi.includes('case "force-repaint"'),
-      "webview-ui.js 应处理 'force-repaint' 消息以清除 ghost 合成层（BM-5）"
+      "webview-ui.js 应处理 'force-repaint' 消息以清除 ghost 合成层"
     )
     assert.ok(
       webviewUi.includes('aiia-repainting'),
@@ -79,14 +76,14 @@ suite('Extension Test Suite', () => {
       webviewCss.includes('aiia-repainting'),
       'webview.css 应定义 body.aiia-repainting 规则（含 translateZ 以建立新合成层）'
     )
-    // BM-7：首帧 boot skeleton（纯 CSS 占位 + JS 安全退场 + CSS 级兜底 autohide）
+    // 首帧 boot skeleton：CSS 占位、JS 退场、CSS autohide 兜底。
     assert.ok(
       webviewJs.includes('id="aiiaBootSkeleton"'),
-      'webview.ts 生成的 HTML 应包含 boot skeleton 容器（BM-7）'
+      'webview.ts 生成的 HTML 应包含 boot skeleton 容器'
     )
     assert.ok(
       webviewJs.includes('aiia-boot-skeleton__bar--title'),
-      'webview.ts 生成的 HTML 应至少包含一条标题型骨架条（BM-7 结构性占位）'
+      'webview.ts 生成的 HTML 应至少包含一条标题型骨架条'
     )
     assert.ok(
       webviewCss.includes('.aiia-boot-skeleton'),
@@ -98,7 +95,7 @@ suite('Extension Test Suite', () => {
     )
     assert.ok(
       webviewUi.includes('hideBootSkeleton'),
-      'webview-ui.js 应定义 hideBootSkeleton 并在 init 成功/错误兜底路径调用（BM-7）'
+      'webview-ui.js 应定义 hideBootSkeleton 并在 init 成功/错误兜底路径调用'
     )
     assert.ok(
       webviewUi.includes('aiia-boot-skeleton--leaving'),
@@ -109,7 +106,7 @@ suite('Extension Test Suite', () => {
     assert.ok(webviewJs.includes('id="notifyMacOSNativeEnabled"'))
     assert.ok(webviewJs.includes('id="settingsTestNotifyBtn"'))
 
-    // 设置面板 footer 外链回归点：VS Code webview 默认禁止
+    // 设置面板 footer 外链：VS Code webview 默认禁止
     // <a target="_blank" href="https://...">  直接 navigate（点击后无反应），
     // 需要通过 vscode.postMessage({type:'openExternal'}) 转发给 host，host
     // 调 vscode.env.openExternal 打开默认浏览器。
@@ -138,23 +135,22 @@ suite('Extension Test Suite', () => {
         webviewJs.includes("/^(?:https?|mailto):/i"),
       'openExternal 必须做协议白名单（仅允许 http/https/mailto，避免 file:// / command: 等敏感 URI）'
     )
-    // 阶段 C：统一 NotificationEvent 分发（Webview → Extension）
+    // NotificationEvent 分发（Webview → Extension）
     assert.ok(webviewUi.includes("type: 'notify'"))
     assert.ok(notifyCore.includes('macos_native'))
-    // 设置面板：通知测试应为“手动触发”，不依赖复杂诊断链路（R898：测的是用户实际会收到的通知，不再只测 macOS 原生通知）
-    // Quote-agnostic：源码 prettier 切到 double-quote 后不能让单 quote 锁假 fail（与 145 行同一原因）
+    // 设置面板：通知测试为手动触发，覆盖用户实际会收到的通知路径（单双引号均接受）
     assert.ok(
       settingsUi.includes("kind: 'test_notification'") ||
         settingsUi.includes('kind: "test_notification"')
     )
     // 轮询协同：Webview 上报 tasks stats（用于扩展状态栏降频）
     assert.ok(webviewUi.includes("type: 'tasksStats'"))
-    // Quote-agnostic：编译产物随 prettier 切到 double-quote 后不能让源码级 lock 假 fail
+    // 编译产物中单双引号写法均接受
     assert.ok(
       webviewJs.includes("case 'tasksStats':") ||
         webviewJs.includes('case "tasksStats":')
     )
-    // 性能回归点：空闲态应自动降低轮询频率，减少无意义请求
+    // 空闲态应降低轮询频率
     assert.ok(webviewUi.includes('POLL_IDLE_MS'))
     // 内存优先：Webview 状态应使用 getState/setState 持久化
     assert.ok(webviewUi.includes('vscode.getState'))
@@ -174,7 +170,7 @@ suite('Extension Test Suite', () => {
       ),
       'extension.ts 应从配置读取 retainContextWhenHidden，不应默认常驻隐藏 webview'
     )
-    // 侧边栏加载性能回归点：语言预取必须 fire-and-forget（不能再 await，否则服务器不可达时首屏最坏 7.5s 空白）
+    // 语言预取须 fire-and-forget，不得 await 阻塞首屏
     assert.ok(
       webviewJs.includes('this._prefetchServerLanguage().catch('),
       '_prefetchServerLanguage 应以 .catch() fire-and-forget 方式调用，不得阻塞首屏'
@@ -183,26 +179,24 @@ suite('Extension Test Suite', () => {
       !webviewJs.includes('await this._prefetchServerLanguage('),
       'resolveWebviewView/updateServerUrl 不应 await 语言预取（TLA/超时将阻塞首屏）'
     )
-    // 侧边栏加载性能回归点：语言预取应收紧超时（1000ms，localhost 毫秒级，失败即降级）
+    // 语言预取须有 AbortController 超时护栏
     assert.ok(
       webviewJs.includes('controller.abort()'),
       '_prefetchServerLanguage 必须有 AbortController 超时护栏'
     )
-    // 侧边栏加载性能回归点：Lottie JSON 不应内联进 HTML（~445KB），由前端通过 URL 懒加载
-    // Quote-agnostic：值是字符串字面量 'null' / "null"，prettier 双引号化后等价
+    // Lottie JSON（~445KB）不应内联进 HTML，由 URL 懒加载（'null' / "null" 均接受）
     assert.ok(
       webviewJs.includes("const inlineNoContentLottieDataLiteral = 'null'") ||
         webviewJs.includes('const inlineNoContentLottieDataLiteral = "null"'),
       '_getHtmlContent 不应将 445KB Lottie JSON 内联进 HTML'
     )
-    // 边界回归点：0.0.0.0/[::] 仅适合作为监听地址，扩展侧应映射为 localhost（避免客户端无法访问）。
-    // 映射本身在 server-url.test.js 里按行为验证；这里只确认配置值确实经过它。
+    // 0.0.0.0/[::] 监听地址在扩展侧应映射为 localhost（行为见 server-url.test.js）
     assert.ok(/server_url_1\.normalizeServerUrl\)\(cfg\.get\(["']serverUrl["']/.test(extensionJs))
     // 稳定性/解耦：MathJax 应优先走 VSIX 内置资源（由 meta 注入 URL）
     assert.ok(webviewJs.includes('data-mathjax-script-url'))
     assert.ok(webviewJs.includes('tex-mml-svg.js'))
 
-    // 启动性能回归点：marked/prism 应由 webview-ui 按需懒加载（不应在 HTML 中强制同步加载）
+    // marked/prism 应由 webview-ui 按需懒加载，不在 HTML 中同步加载
     assert.ok(webviewJs.includes('data-marked-js-url'))
     assert.ok(webviewJs.includes('data-prism-js-url'))
     assert.ok(webviewUi.includes('data-marked-js-url'))
@@ -212,7 +206,7 @@ suite('Extension Test Suite', () => {
     assert.ok(!webviewJs.includes('script nonce="${nonce}" src="${markedJsUri}"'))
     assert.ok(!webviewJs.includes('script nonce="${nonce}" src="${prismJsUri}"'))
 
-    // 启动性能回归点：通知配置/设置面板应按需懒加载（避免首屏解析负担）
+    // 通知配置与设置面板应按需懒加载
     assert.ok(webviewJs.includes('data-notify-core-js-url'))
     assert.ok(webviewJs.includes('data-settings-ui-js-url'))
     assert.ok(webviewUi.includes('data-notify-core-js-url'))
@@ -220,55 +214,54 @@ suite('Extension Test Suite', () => {
     assert.ok(webviewUi.includes('ensureNotifyCoreLoaded'))
     assert.ok(webviewUi.includes('ensureSettingsUiLoaded'))
 
-    // 安全回归点：script-src 应使用 nonce-only（不应再额外放开 ${cspSource} 或 unsafe-inline）
+    // script-src 使用 nonce-only，不额外放开 ${cspSource} 或 unsafe-inline
     assert.ok(webviewJs.includes("script-src 'nonce-${nonce}';"))
     assert.ok(!webviewJs.includes("script-src 'nonce-${nonce}' ${cspSource};"))
     assert.ok(!webviewJs.includes("script-src 'nonce-${nonce}' 'unsafe-inline'"))
 
-    // 安全回归点：style-src 只信任 cspSource 外链与本次页面 nonce（MathJax 的 <style> 靠 nonce 放行，R720），不放开 unsafe-inline
+    // style-src 信任 cspSource 与页面 nonce（MathJax <style> 靠 nonce），不放开 unsafe-inline
     assert.ok(webviewJs.includes("style-src ${cspSource} 'nonce-${nonce}';"))
     assert.ok(!webviewJs.includes("style-src ${cspSource} 'unsafe-inline'"))
     assert.ok(!webviewJs.includes("style-src ${cspSource} 'nonce-${nonce}' 'unsafe-inline'"))
     assert.ok(webviewJs.includes('webview.css'))
 
-    // CSP 细化回归点：应显式禁止 base-uri/object/frame
+    // CSP 应显式禁止 base-uri/object/frame
     assert.ok(webviewJs.includes("base-uri 'none'"))
     assert.ok(webviewJs.includes("object-src 'none'"))
     assert.ok(webviewJs.includes("frame-src 'none'"))
 
-    // 边界回归点：自动提交与 429 应有护栏（避免重试风暴/并发提交）
+    // 自动提交与 429 须有 backoff 护栏
     assert.ok(webviewUi.includes('autoSubmitAttempted'))
     assert.ok(webviewUi.includes('submitBackoffUntilMs'))
     assert.ok(/async function autoSubmit\(\)[\s\S]*fetchFeedbackPrompts\(/.test(webviewUi))
     assert.ok(webviewUi.includes('collectImageFilesFromClipboard'))
     assert.ok(webviewUi.includes('applyHostThemeState'))
     assert.ok(webviewUi.includes("formData.append('task_id', taskIdToSubmit)"))
-    // 高优先稳定性回归点：提交必须有超时兜底（避免服务端无响应导致 UI 永久卡住）
-    // P8 后：硬编码 CJK 已迁移到 locale，改为断言 i18n key + timeout 配置都在
+    // 提交须有超时兜底；文案已迁到 locale，断言 i18n key 与超时配置
     assert.ok(webviewUi.includes('SUBMIT_TIMEOUT_MS'))
     assert.ok(webviewUi.includes('ui.submit.timeoutCheckServer'))
     assert.ok(webviewUi.includes('buildMarkdownCodeFence'))
     assert.ok(webviewUi.includes('const codeBlockBody = buildMarkdownCodeFence(code, lang)'))
     assert.ok(!webviewUi.includes('const trimmed = raw.trim();'))
-    // 高优先稳定性回归点：stopPolling 后不得“复活”轮询定时器
+    // stopPolling 后不得再起轮询定时器
     assert.ok(webviewUi.includes('pollingToken'))
     assert.ok(webviewUi.includes('t !== pollingToken'))
-    // 稳定性回归点：/api/config 失败时应回退到 /api/tasks/<id>，避免 UI 卡在“无有效内容”
+    // /api/config 失败时应回退到 /api/tasks/<id>
     assert.ok(webviewUi.includes('fetchTaskDetailAsConfig'))
-    // 高优先稳定性回归点：扩展停用后不得继续调度 status poll 定时器
+    // 扩展停用后不得继续调度 status poll
     assert.ok(extensionJs.includes('statusPollDisposed'))
 
-    // 配置回归点：应提供 logLevel 配置项（便于排查问题）
+    // package.json 应提供 logLevel 与默认 serverUrl
     assert.ok(extPkgText.includes('ai-intervention-agent.logLevel'))
     assert.ok(extPkgText.includes('http://localhost:8080'))
     assert.ok(webviewJs.includes('http://localhost:8080'))
     assert.ok(webviewCss.includes('overflow-wrap: anywhere;'))
     assert.ok(webviewCss.includes('white-space: pre-wrap;'))
-    // CSP 收紧回归点：color-scheme 应由 CSS 驱动（不依赖 JS 写 inline style）
+    // color-scheme 由 CSS 驱动，不由 JS 写 inline style
     assert.ok(webviewCss.includes('color-scheme: dark'))
     assert.ok(webviewCss.includes('color-scheme: light'))
 
-    // 资源回归点：无内容页 Lottie 资源应存在且路径一致（嫩芽动画：sprout.json；失败应降级为 SVG）
+    // 无内容页 Lottie（sprout.json）应存在；失败降级 SVG，不用 hourglass/emoji
     const sproutJsonPath = path.join(ext.extensionPath, 'lottie', 'sprout.json')
     const lottieLibPath = path.join(ext.extensionPath, 'lottie.min.js')
     assert.ok(fs.existsSync(sproutJsonPath), 'Missing lottie/sprout.json in extension')
@@ -281,25 +274,24 @@ suite('Extension Test Suite', () => {
       webviewJs.includes("connect-src ${serverUrl} ${cspSource} 'self'"),
       "CSP connect-src should include ${cspSource} and 'self'"
     )
-    // Remote/Codespaces 回归点：webview 侧 localhost 必须尽量走 VS Code 转发 URL；
-    // extension host 轮询/SSE 仍使用 direct serverUrl，避免把 host-side 快路径绕远。
+    // webview 侧 localhost 尽量走 asExternalUri；host 轮询/SSE 仍用 direct serverUrl。
     assert.ok(webviewJs.includes('_webviewServerUrl'))
     assert.ok(webviewJs.includes('asExternalUri'))
     assert.ok(webviewJs.includes('_refreshWebviewServerUrl'))
     assert.ok(extensionJs.includes('fetch(`${requestServerUrl}/api/tasks`'))
     assert.ok(extensionJs.includes('let sseUrl = `${serverUrl}/api/events`'))
-    // manifest 注入回归点：Lottie lib URL 必须通过 meta 下发（CSP-safe 懒加载）
+    // Lottie lib URL 通过 meta 下发
     assert.ok(webviewJs.includes('data-lottie-lib-url'))
     assert.ok(webviewUi.includes('data-lottie-lib-url'))
-    // manifest 注入回归点：无内容页 SVG 降级应优先使用 activity-icon.svg（通过 meta 下发 URL）
+    // 无内容页 SVG 降级使用 activity-icon.svg（meta 下发 URL）
     assert.ok(webviewJs.includes('data-no-content-fallback-svg-url'))
     assert.ok(webviewUi.includes('data-no-content-fallback-svg-url'))
-    // 稳定性回归点：无内容页本地资源（SVG/Lottie JSON）应支持内联注入，避免 fetch 被 CSP/协议差异拦截
+    // 无内容页 SVG/Lottie 支持内联注入，避免 fetch 被 CSP 拦截
     assert.ok(webviewJs.includes('__AIIA_NO_CONTENT_FALLBACK_SVG'))
     assert.ok(webviewJs.includes('__AIIA_NO_CONTENT_LOTTIE_DATA'))
     assert.ok(webviewUi.includes('__AIIA_NO_CONTENT_FALLBACK_SVG'))
     assert.ok(webviewUi.includes('__AIIA_NO_CONTENT_LOTTIE_DATA'))
-    // Lottie 降级/恢复关键回归点：应具备 SVG 降级 + 自动重试/恢复机制
+    // Lottie 须有 SVG 降级与自动重试/恢复
     assert.ok(webviewUi.includes('renderNoContentFallbackIcon'))
     assert.ok(webviewUi.includes('scheduleNoContentLottieRetry'))
     assert.ok(webviewUi.includes('installNoContentLottieRecoveryHandlers'))
@@ -334,7 +326,7 @@ suite('Extension Test Suite', () => {
       'webview.css should include fallback spin keyframes'
     )
 
-    // manifest 回归点：Activity Bar 容器 icon 应使用文件路径（不应使用 $(codicon)）
+    // Activity Bar 容器 icon 使用文件路径，不用 $(codicon)
     const extPkgJson = JSON.parse(extPkgText)
     // manifest 一致性：commands 与 activationEvents 应保持匹配（避免命令触发时未激活扩展）
     assert.ok(
@@ -387,7 +379,7 @@ suite('Extension Test Suite', () => {
     assert.ok(Array.isArray(containers) && containers.length > 0)
     assert.strictEqual(containers[0].icon, 'activity-icon.svg')
 
-    // 打包脚本回归点：最小文件集合必须包含 webview.css（否则 VSIX 缺资源）
+    // package_vscode_vsix.mjs 须打包 webview.css 等必要资源
     const repoRoot = path.resolve(ext.extensionPath, '..', '..')
     const packagingScriptPath = path.join(repoRoot, 'scripts', 'package_vscode_vsix.mjs')
     if (fs.existsSync(packagingScriptPath)) {
@@ -656,7 +648,7 @@ suite('Extension Test Suite', () => {
     const logger = createLogger(fakeLogChannel, { component: 't', getLevel: () => 'debug' })
     logger.info('hello')
 
-    // 方案 A：应优先走 appendLine，避免 LogOutputChannel 的二次过滤（且不应调用 info/warn/error/debug）
+    // LogOutputChannel 应走 appendLine，不调用 info/warn/error/debug
     assert.strictEqual(calls.length, 0)
     assert.strictEqual(lines.length, 1)
     assert.ok(/\[INFO\]\s+\[t\]\s+hello/.test(lines[0]))
@@ -682,10 +674,6 @@ suite('Extension Test Suite', () => {
     assert.strictEqual(lines.length, 1)
     assert.ok(/\[INFO\]\s+\[t\]\s+hello/.test(lines[0]))
   })
-
-  // ===========================================================================
-  // 运行时行为正确性验证（排查 Integration Gap / I18n Bootstrap Failure）
-  // ===========================================================================
 
   test('Extension version 不应为 fallback 值 0.0.0', () => {
     const ext = vscode.extensions.getExtension('xiadengma.ai-intervention-agent')
@@ -811,11 +799,6 @@ suite('Extension Test Suite', () => {
       'dist/webview.js 不应在热路径查 packageJSON；版本应由 host 侧构造器注入'
     )
   })
-
-  // ===========================================================================
-  // 插件运行时行为正确性验证
-  // （加载 i18n 模块、注册 locale、实际调用 t() 验证翻译不返回原始 key）
-  // ===========================================================================
 
   test('i18n runtime: 加载模块后 t() 翻译所有 plugin key 不应返回原始 key', () => {
     const ext = vscode.extensions.getExtension('xiadengma.ai-intervention-agent')
@@ -1023,9 +1006,7 @@ suite('Extension Test Suite', () => {
     assert.ok(i18n)
     i18n.setLang('en')
 
-    // feat-footer-link-plugin: settings.footer.versionLink template is
-    // "AI Intervention Agent {{version}}" — single clickable footer link
-    // replaces the old "v{{version}} · GitHub" two-tone footer.
+    // settings.footer.versionLink: "AI Intervention Agent {{version}}"
     const versioned = i18n.t('settings.footer.versionLink', { version: '1.5.0' })
     assert.strictEqual(
       versioned,

@@ -1,24 +1,11 @@
-"""R938 回归护栏：后台任务的倒计时走完就用它保存的内容回答（用户决定）。
+"""回归：后台任务倒计时归零时用已保存内容自动提交。
 
-背景：
+以前网页会 defer 到任务回到屏幕；面板标签倒计时归零只清计时器。
 
-- 网页：别的任务在屏幕上时，倒计时走完的任务只记一条「deferring auto-submit」，等它回到屏幕上
-  （用户切回去，或者服务端答完屏幕上的任务后轮到它）才提交；用户一直不切回去，AI 就一直等到
-  后端超时。
-- VS Code 面板：主倒计时只管屏幕上的任务，标签上的倒计时走完只删掉计时器，什么都不发。
+现在网页和面板都在后台倒计时归零时提交：文字、勾选、图片；无内容则 resubmit。
 
-用户决定（B）：网页和面板都改成后台任务的倒计时一归零就提交为它保存的内容：保存的文字、和推荐
-不一样的勾选、它自己的图片；什么都没保存时发 resubmit prompt。
-
-现在：
-
-- 网页 ``tickTaskCountdown`` 归零时总是 ``autoSubmitTask``（屏幕上的任务正在输入时照旧先等）。
-  ``submitTaskFeedback`` 替后台任务提交时不请求聚焦、不切到下一个任务，被拒绝或请求失败只记调试
-  日志、不弹错误（没人在看这个任务）。
-- 面板记住每个任务的选项与推荐（``rememberTaskOptionSet``，和保存的勾选一起持久化）。标签倒计时
-  归零时 ``autoSubmitBackgroundTask`` 用该任务保存的内容直接 POST 到 ``/api/tasks/<id>/submit``：
-  输入框、提交按钮和主倒计时都不动；404 不改投 ``/api/submit``（那会答到屏幕上的任务）；被拒绝
-  只记日志，30 秒内不重复（下一次任务列表会把标签倒计时重新建起来，到时再试）。
+网页 ``tickTaskCountdown`` 归零时 ``autoSubmitTask``；``submitTaskFeedback`` 替后台提交时不抢焦点。
+面板 ``autoSubmitBackgroundTask`` POST ``/api/tasks/<id>/submit``，404 不 fallback 到 ``/api/submit``。
 """
 
 from __future__ import annotations
@@ -277,11 +264,11 @@ function renderTabCountdown() {}
 function getAdjustedNowSeconds() { return Date.now() / 1000; }
 function schedulePersistUiState() { persisted += 1; }
 function requestImmediateRefresh() {}
-// R951: no image is being processed here.
+// no image is being processed here.
 function getPendingImageUploadCount() { return 0; }
-// R955: the server has these tasks due.
+// the server has these tasks due.
 async function askServerWhetherDue() { return { state: 'due' }; }
-// R952: the tasks here are still open.
+// the tasks here are still open.
 function isTaskStillOpenForLocalState() { return true; }
 async function fetchFeedbackPrompts() { promptsFetched += 1; return { resubmit_prompt: 'RESUBMIT' }; }
 let replyStatus = 200;

@@ -1,4 +1,4 @@
-"""R543 regression coverage for allocation-light VS Code helper RGB parsing."""
+"""Regression tests for allocation-light RGB parsing helpers in the VS Code webview."""
 
 from __future__ import annotations
 

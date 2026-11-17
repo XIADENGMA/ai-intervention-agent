@@ -1,13 +1,4 @@
-"""
-Feedback 配置模块单元测试
-
-测试覆盖：
-    - FeedbackConfig 数据类的边界验证
-    - get_feedback_config() 函数的配置获取和验证
-    - calculate_backend_timeout() 函数的超时计算逻辑
-    - get_feedback_prompts() 函数的向后兼容性
-    - web_ui.py 中的 validate_auto_resubmit_timeout() 函数
-"""
+"""Feedback 配置：常量、``FeedbackConfig``、超时计算与 Web 校验。"""
 
 import unittest
 from unittest.mock import MagicMock, patch
@@ -41,10 +32,9 @@ class TestFeedbackConfigConstants(unittest.TestCase):
         self.assertEqual(AUTO_RESUBMIT_TIMEOUT_MAX, 3600)
 
         # 验证缓冲和最低值
-        self.assertEqual(BACKEND_BUFFER, 40)  # 【优化】从60改为40
-        self.assertEqual(BACKEND_MIN, 260)  # 【优化】从300改为260，预留40秒安全余量
-        # R166：从 10_000 提升到 100_000 字符，匹配长 resubmit prompt / suffix 的合理上限。
-        # 字节级 DoS 防御依然由 task_queue ``_PROMPT_REJECT_BYTES=10MB`` 兜底。
+        self.assertEqual(BACKEND_BUFFER, 40)
+        self.assertEqual(BACKEND_MIN, 260)
+        # ``PROMPT_MAX_LENGTH`` 100_000；字节上限由 ``_PROMPT_REJECT_BYTES=10MB`` 兜底。
         self.assertEqual(PROMPT_MAX_LENGTH, 100_000)
 
 
@@ -165,7 +155,7 @@ class TestFeedbackConfigDataclass(unittest.TestCase):
         self.assertEqual(config.resubmit_prompt, RESUBMIT_PROMPT_DEFAULT)
 
     def test_long_resubmit_prompt_truncation(self):
-        """测试过长 resubmit_prompt 截断（TODO #5：上限从 500 提升到 10000）"""
+        """过长 resubmit_prompt 截断到 ``PROMPT_MAX_LENGTH``。"""
         from ai_intervention_agent.server import PROMPT_MAX_LENGTH, FeedbackConfig
 
         long_prompt = "A" * (PROMPT_MAX_LENGTH + 100)  # 必须超出上限才会触发截断
@@ -179,7 +169,7 @@ class TestFeedbackConfigDataclass(unittest.TestCase):
         self.assertEqual(len(config.resubmit_prompt), PROMPT_MAX_LENGTH)
 
     def test_long_prompt_suffix_truncation(self):
-        """测试过长 prompt_suffix 截断（TODO #5：上限从 500 提升到 10000）"""
+        """过长 prompt_suffix 截断到 ``PROMPT_MAX_LENGTH``。"""
         from ai_intervention_agent.server import PROMPT_MAX_LENGTH, FeedbackConfig
 
         long_suffix = "B" * (PROMPT_MAX_LENGTH + 100)
@@ -232,7 +222,7 @@ class TestCalculateBackendTimeout(unittest.TestCase):
         """测试计算结果低于最低值"""
         from ai_intervention_agent.server import BACKEND_MIN, calculate_backend_timeout
 
-        # 100 + 40 = 140 < 260, 应该使用 260（BACKEND_MIN）
+        # 100 + 40 = 140 < 260，应该使用 260（BACKEND_MIN）
         result = calculate_backend_timeout(100, max_timeout=600)
         self.assertGreaterEqual(result, BACKEND_MIN)
 
@@ -240,7 +230,7 @@ class TestCalculateBackendTimeout(unittest.TestCase):
         """测试最大超时限制"""
         from ai_intervention_agent.server import calculate_backend_timeout
 
-        # 250 + 40 = 290 < 320, max_timeout = 320, 应该返回 290
+        # 250 + 40 = 290 < 320, max_timeout = 320，应该返回 290
         result = calculate_backend_timeout(250, max_timeout=320)
         self.assertEqual(result, 290)
 
@@ -426,17 +416,17 @@ class TestIntegration(unittest.TestCase):
             calculate_backend_timeout,
         )
 
-        # 测试多种场景【优化】更新常量值 BACKEND_BUFFER=40, BACKEND_MIN=260
+        # BACKEND_BUFFER=40, BACKEND_MIN=260
         test_cases = [
-            (240, 600, 280),  # 正常: max(240+40, 260) = 280, min(280, 600) = 280
-            (100, 600, 260),  # 低于最低: max(100+40, 260) = 260, min(260, 600) = 260
-            (250, 600, 290),  # 中等输入: max(250+40, 260) = 290, min(290, 600) = 290
+            (240, 600, 280),  # 正常：max(240+40, 260) = 280, min(280, 600) = 280
+            (100, 600, 260),  # 低于最低：max(100+40, 260) = 260, min(260, 600) = 260
+            (250, 600, 290),  # 中等输入：max(250+40, 260) = 290, min(290, 600) = 290
             (
                 250,
                 280,
                 280,
-            ),  # 受 max_timeout 限制: max(250+40, 260) = 290, min(290, 280) = 280
-            (0, 600, 600),  # 禁用: max(600, 260) = 600
+            ),  # 受 max_timeout 限制：max(250+40, 260) = 290, min(290, 280) = 280
+            (0, 600, 600),  # 禁用：max(600, 260) = 600
         ]
 
         for auto_resubmit, max_timeout, expected in test_cases:

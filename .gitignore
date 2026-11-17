@@ -188,13 +188,10 @@ logs/
 
 # 运行时数据（任务持久化、状态文件）
 data/
-# 例外：tests/data/ 下保存的是固定测试夹具（如 R20.14-A perf gate 的 baseline JSON），
-# 必须随仓库分发，否则 `scripts/perf_gate.py` 在新 clone 上会因缺失 baseline 直接失败。
+# 例外：tests/data/ 下是固定测试夹具（含 perf gate baseline），必须随仓库分发。
 !tests/data/
 !tests/data/**
-# R76 src/ layout 后：包内 ``src/ai_intervention_agent/data/`` 是运行时持久化目录
-# （tasks.json 等），不是源码资源，必须忽略；同样 ``src/ai_intervention_agent/logs/``
-# 也是子进程运行日志输出目录。
+# 包内 ``src/ai_intervention_agent/data/``、``logs/`` 是运行时输出，不是源码。
 src/ai_intervention_agent/data/
 src/ai_intervention_agent/logs/
 pids
@@ -248,7 +245,7 @@ config.jsonc
 config.json
 config.jsonc.bak
 config.json.bak
-# 通知 in-flight 持久化文件（R136 / R794）：与配置文件同目录，开发模式下就在仓库根
+# 通知 in-flight 持久化文件；与配置文件同目录，开发模式下可能在仓库根
 notification_inflight.json
 .ace-tool/
 
@@ -256,10 +253,7 @@ notification_inflight.json
 TODO.md
 # 临时规划 / 草稿 / 一次性产物（文件名包含 .tmp. 中缀即被忽略，
 # 涵盖 *.tmp.md / *.tmp.py / *.tmp.json / *.tmp.yaml 等所有后缀）。
-# 旧 R168/CR#10 例外（`!docs/**/*.tmp.md`）已在「B-rename」清理批次撤回——
-# 按 CR / triage 归档应使用 `docs/code-reviews/cr<N>.md` 或 `docs/triage/
-# <topic>-r<N>.md` 之类的稳定路径（无 .tmp 后缀）落库，不再走 `*.tmp.md`
-# 通道。这条规则现在是项目级铁律：任意目录下 *.tmp.* 都被忽略，无例外。
+# 草稿用 ``docs/code-reviews/``、``docs/triage/`` 等稳定路径入库；``*.tmp.*`` 一律忽略。
 *.tmp.*
 
 # 已移除的项目管理与覆盖率配置
@@ -267,9 +261,5 @@ TODO.md
 specs/
 .coveragerc
 
-# 压缩后的静态资源（.min.js / .min.css）自 v1.8.1 起入库跟踪：
-# ci_gate --ci（88a84d2 起）以 check-only 模式运行 minify_assets.py --check，
-# fresh checkout 里若无 .min 文件该检查必然失败（v1.8.0 release 流水线
-# 即因此中断）。.min 与既有 .gz/.br 预压缩副本同属"生成产物 + 新鲜度
-# 校验"矩阵（R242/R246），一并入库让 CI 校验"提交的产物 = 源文件的
-# minify 输出"这一可复现性契约。
+# .min.js / .min.css 自 v1.8.1 起入库；fresh checkout 需带 .min，否则 ci_gate 的
+# minify_assets.py --check 会失败。与 ``.gz``/``.br`` 一样，CI 校验与源文件一致。

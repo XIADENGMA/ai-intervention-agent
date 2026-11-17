@@ -1,4 +1,4 @@
-"""R641 - empty/singleton Prometheus histogram bucket keys avoid list()."""
+"""Empty or single-key Prometheus histogram buckets must not call list()."""
 
 from __future__ import annotations
 

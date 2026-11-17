@@ -1,40 +1,20 @@
-"""R1081: the build info is the one of this project's own checkout, never that of a repository the installation sits in.
+"""Build info must reflect this checkout, not a parent git repo the install sits in.
 
-Why this exists
----------------
-``process_meta.resolve_build_info()`` fills ``git_commit`` / ``git_branch`` / ``git_dirty`` of
-``GET /api/system/health``, of the ``aiia_build_info`` metric and of the ``aiia://server/info`` resource, by
-running ``git`` with the package directory as the working directory.  The docstring of the health route
-says what an installation is to answer: ``unknown`` ("pip install / docker / pyinstaller have no
-``.git``").  But ``git`` finds a repository by walking *up* from where it is run, so an installation that
-sits inside another working tree answered for that tree:
+``process_meta.resolve_build_info()`` sets ``git_commit``, ``git_branch``, and ``git_dirty`` on
+``GET /api/system/health``, the ``aiia_build_info`` metric, and ``aiia://server/info`` by running ``git`` from
+ the package directory. Installs without ``.git`` should answer ``unknown``, but ``git`` walks upward from its
+cwd, so ``site-packages`` or a venv inside another repo used to report that repo's commit, branch, and dirty flag.
+That leaked private branch names on open endpoints and wasted ``git`` calls on unrelated trees.
 
-* ``python -m venv .venv`` and ``pip install`` in the root of a project that is under git (the usual layout:
-  ``<project>/.venv/lib/python3.x/site-packages/ai_intervention_agent``): the health page of the tool
-  reported the commit, the branch and the dirtiness of the *user's project*;
-* ``~/.cache/uv/...`` (``uvx``) with a home directory that is a repository (dotfiles), or a container image
-  whose application directory is a clone: the same.
+This module checks that:
 
-Wrong information, and a disclosure: the endpoints are open to whatever can reach the Web UI (the LAN, when
-it is bound to ``0.0.0.0``), and the branch name of a private project is not theirs to read.  The first
-request also ran three ``git`` processes, one of them ``git status`` of a repository that has nothing to do
-with the tool (up to two seconds each).
+* non-source installs report ``unknown`` three times and never run ``git``;
+* ``src/ai_intervention_agent`` next to this ``pyproject.toml`` reports this checkout;
+* trees without ``.git`` or unreadable ``pyproject.toml`` report ``unknown``;
+* the answer is fixed for the process lifetime;
+* this checkout still reports a real commit.
 
-What this module pins
----------------------
-* a copy of the module that is not the source of a checkout (in ``site-packages``, in a cache directory, in
-  an application directory, vendored into another project) reports ``unknown`` three times and does not start
-  ``git`` at all, whatever repository it sits in;
-* a copy that is the source of a checkout (``<root>/src/ai_intervention_agent`` next to this project's
-  ``pyproject.toml`` and a ``.git``, which is a file in a linked worktree) reports that checkout's commit, branch
-  and dirtiness, which is what the endpoints are for; the project name is compared the way pip does (case and
-  ``-`` ``_`` ``.`` do not matter);
-* a source tree without ``.git`` (an archive) or with a ``pyproject.toml`` that cannot be read reports ``unknown``
-  and starts no ``git``; so does a copy that sits elsewhere in the checkout than ``src`` (it is not the source);
-* the answer is found once per process: a tree that becomes a checkout later does not change it;
-* this checkout, as it is, still reports a real commit.
-
-Pattern: A + runtime (real ``git`` in temporary trees, the module loaded from each place).
+Uses real ``git`` in temporary trees and loads the module from each layout.
 """
 
 from __future__ import annotations

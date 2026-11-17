@@ -1,31 +1,10 @@
-"""R823: a Bark server address pasted with a stray space or newline, or with an upper-case scheme, works.
+"""Bark ``bark_url`` values with stray whitespace, a newline, or mixed-case scheme must work.
 
-``BarkNotificationProvider.send`` stripped the device key (``device_key_stripped``) and
-checked the address as typed: nothing between the settings field, the config file, the
-``NotificationConfig`` model and the HTTP call ever trimmed ``bark_url``. An address copied
-from a chat, a note or a terminal carries a space or a line break at its end all the time, and
-the field of the settings page keeps what is pasted. Against a real HTTP server (a local fake
-Bark that answers ``200`` to ``POST /push`` and ``404`` to everything else):
-
-=====================================  ==========================================================
-``bark_url``                           what the old provider did
-=====================================  ==========================================================
-``http://host/push␠``                  ``POST /push%20``, answered ``404``: not sent
-``␠http://host/push``                  refused before sending ("format invalid"): not sent
-``http://host/push⏎``                  ``httpx.InvalidURL`` with a traceback in the log: not sent
-``HTTP://host/push``                   refused before sending ("format invalid"): not sent
-=====================================  ==========================================================
-
-The user saw "Bark push failed (HTTP 404) page not found" in the *Test* result, or nothing at
-all for a real task, and nothing pointed at a character they could not see.
-
-Now the provider trims the address (and the icon address) before it checks and uses it, and
-accepts any case of ``http://`` / ``https://`` (a scheme is case-insensitive, and ``httpx``
-lower-cases it); ``NotificationConfig`` trims the three strings on every assignment so the
-value that is saved, shown and compared is the clean one, and its own "format invalid" warning
-agrees with the provider. Nothing else about the address is touched: a path, a trailing
-slash or a query string stays as typed, and an address that is not ``http(s)://`` after
-trimming (empty, ``ftp://``, no scheme) is still refused without a request.
+The provider and ``NotificationConfig`` trim ``bark_url`` and the icon URL before validation
+and the HTTP call, and accept any case of ``http://`` / ``https://``. Paths, trailing slashes,
+and query strings stay as typed. After trimming, non-HTTP(S) schemes are refused without a
+request. Tests use a fake Bark server that returns ``200`` for ``POST /push`` and ``404``
+elsewhere.
 """
 
 from __future__ import annotations

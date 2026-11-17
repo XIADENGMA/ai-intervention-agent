@@ -1,4 +1,4 @@
-"""R619 - Prometheus SSE emit-by-type samples avoid sorted item tuple staging."""
+"""Prometheus SSE emit-by-type samples must not stage sorted item tuples."""
 
 from __future__ import annotations
 

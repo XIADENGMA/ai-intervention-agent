@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
-"""
-本地/CI Gate 一键检查脚本（Python 侧）。
+"""本地与 CI 共用的 Python 侧门禁入口（uv / ruff / ty / pytest / minify 等）。
 
-设计目标：
-- 把“门禁命令”收敛到单一入口，减少 docs / CI / 脚本之间的漂移
-- 默认适合本地开发：会自动格式化（ruff format）
-- 可通过参数切换为 CI 模式：只做检查（不自动格式化源码，不重写静态构建产物；若启用 --with-vscode 仍可能产生 .vsix）
+默认在本地会 ``ruff format`` 修格式；``--ci`` 只检查不写。``--with-vscode``
+会跑 npm 门禁并可能生成 ``.vsix``（结束时清理）。
 """
 
 from __future__ import annotations
@@ -102,7 +99,7 @@ def _main_impl(argv: list[str]) -> int:
     parser.add_argument(
         "--with-coverage",
         action="store_true",
-        help="pytest 生成覆盖率（--cov=. --cov-report=xml --cov-report=term-missing）",
+        help="pytest 生成覆盖率（--cov=src/ai_intervention_agent --cov-report=xml --cov-report=term-missing）",
     )
     parser.add_argument(
         "--with-vscode",

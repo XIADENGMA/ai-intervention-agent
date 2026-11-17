@@ -1,20 +1,8 @@
-"""BUG2 回归契约：SSE ``config_changed`` toast 必须走前端 i18n 而非硬编码英文。
+"""SSE ``config_changed`` toast 必须用前端 i18n，不能只靠后端英文 hint。
 
-背景：``_emit_config_changed_to_sse_bus``（``web_ui_config_sync.py``）在 SSE
-event detail 里硬编码英文 hint："Configuration file changed. Reload the page
-to see the latest values."。i18n 上下文是 per-client 的，后端无法替每个
-浏览器选语言；因此前端必须自己用本地化字典渲染该 toast。
-
-修复策略：
-- 在 ``static/locales/{zh-CN,en,_pseudo/pseudo}.json`` 新增 ``status.configChangedReload``；
-- ``multi_task.js`` 的 SSE ``config_changed`` handler 优先用 ``_t("status.configChangedReload")``，
-  缺失时回退 ``detail.hint``，再缺失时回退英文硬编码（多层兜底）。
-
-本测试通过静态扫描锁住：
-1. 三个 locale 文件都有 ``status.configChangedReload`` key 且 value 非空；
-2. zh-CN 必须真正是中文（不能复制英文文案过来）；
-3. ``multi_task.js`` 的 SSE handler 优先调用 ``_t("status.configChangedReload")``；
-4. 多层兜底链路存在（i18n → detail.hint → 英文硬编码）。
+后端 SSE detail 里的 hint 是 per-event 英文；各浏览器语言由前端 ``_t`` 决定。
+扫描锁住：三个 locale 有非空的 ``status.configChangedReload``；zh-CN 含中文；
+``multi_task.js`` 先查 i18n，再 ``detail.hint``，最后英文硬编码兜底。
 """
 
 from __future__ import annotations
@@ -74,11 +62,7 @@ class TestLocaleKeysPresent(unittest.TestCase):
 
 
 class TestChineseLocaleActuallyChinese(unittest.TestCase):
-    """``zh-CN.json`` 的文案必须真正是中文（包含 CJK 字符）。
-
-    防御：避免维护者复制 ``en.json`` 字符串过来后忘记翻译，让"中文页面
-    弹英文 toast"的回归再次发生。
-    """
+    """``zh-CN.json`` 的 value 须含 CJK 字符，不能照抄英文。"""
 
     def test_zh_value_contains_chinese(self) -> None:
         value = _load_locale("zh-CN.json")["status"][I18N_KEY]
@@ -106,11 +90,7 @@ class TestMultiTaskUsesI18nForHint(unittest.TestCase):
         self.source = _read(MULTI_TASK_JS)
 
     def _extract_config_changed_handler(self) -> str:
-        """提取 config_changed handler 的完整代码块（含 try/catch 嵌套）。
-
-        手写括号配对，避免 ``re.search`` 的 ``.*?`` 在第一个 ``}`` 处提前
-        终止 —— SSE handler 内部有 try/catch + if/else 嵌套大括号。
-        """
+        """用括号平衡提取 ``config_changed`` handler 体（跳过字符串和注释）。"""
         start_marker = 'addEventListener("config_changed"'
         start = self.source.find(start_marker)
         self.assertGreaterEqual(start, 0, "无法定位 config_changed SSE handler")
@@ -168,14 +148,10 @@ class TestMultiTaskUsesI18nForHint(unittest.TestCase):
         )
 
     def test_i18n_lookup_is_before_detail_hint(self) -> None:
-        """i18n 查找必须在 detail.hint 兜底之前，否则等于先用英文。
-
-        关键代码层面定位：用 ``typeof detail.hint === "string"`` 作为
-        detail.hint 兜底的 anchor，避免被注释中提到 detail.hint 的位置干扰。
-        """
+        """``_t`` 调用须出现在 ``typeof detail.hint === 'string'`` 之前。"""
         body = self._extract_config_changed_handler()
         i18n_match = re.search(r"_t\(['\"]status\.configChangedReload['\"]\)", body)
-        # 匹配真正的兜底代码（不是注释里的提示）。同时接受单/双引号字面量。
+        # 匹配兜底代码（不是注释里的提示）。同时接受单/双引号字面量。
         hint_match = re.search(r"typeof\s+detail\.hint\s*===\s*['\"]string['\"]", body)
         assert i18n_match is not None, "缺少 _t('status.configChangedReload')"
         assert hint_match is not None, (

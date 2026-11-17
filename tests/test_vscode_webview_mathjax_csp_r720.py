@@ -1,27 +1,7 @@
-"""R720 · MathJax must work under the VS Code webview CSP.
+"""MathJax must work under the VS Code webview CSP without ``unsafe-inline`` styles.
 
-The webview CSP has no ``'unsafe-inline'`` for styles, and MathJax 3.2.2 builds
-four ``<style>`` elements when it starts and typesets its first formula (three
-for its context menu through a plain ``document.createElement`` while
-``defaultReady()`` runs, one SVG output sheet through the DOM adaptor's
-``node()`` at the first render). With the policy refusing all four, the sheet
-that hides the screen-reader MathML (``mjx-assistive-mml``) and the one that
-makes display equations a centred block never applied: every formula appeared
-twice, display math sat inline, and each MathJax load logged four
-``style-src-elem`` violations (reproduced in real Chromium with the real
-generated webview HTML).
-
-The fix has three parts that must stay together:
-
-* ``style-src`` trusts the page nonce (never ``'unsafe-inline'``; a nonce is
-  never honoured for ``style`` *attributes*, so R719 stays valid);
-* ``runWithStyleNonce`` tags the menu's raw ``createElement('style')`` calls
-  while MathJax's ``defaultReady()`` runs, and ``addNonceToMathJaxStyleNodes``
-  tags the SVG sheet created later through ``adaptor.node('style', ...)``;
-* ``enableMenu: false``: the menu positions itself with ``style`` attributes
-  that no nonce can unlock, so it opened at the bottom of the page and scrolled
-  the panel. Without it the native webview context menu works as everywhere
-  else.
+MathJax injects ``<style>`` nodes that need a CSP nonce. ``runWithStyleNonce`` and
+``addNonceToMathJaxStyleNodes`` tag them; ``enableMenu: false`` avoids style attributes the nonce cannot cover.
 """
 
 from __future__ import annotations
@@ -321,7 +301,7 @@ def test_vendored_mathjax_bundle_is_the_audited_build() -> None:
 
     assert 'e.VERSION="3.2.2"' in bundle, (
         "MathJax was upgraded: re-audit which <style> elements it creates "
-        "(R720) in a real browser with the webview CSP before trusting the hooks"
+        " in a real browser with the webview CSP before trusting the hooks"
     )
     assert bundle.count('createElement("style")') == 1, (
         "MathJax creates style elements through a new raw createElement path"

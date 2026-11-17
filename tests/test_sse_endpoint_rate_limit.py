@@ -1,22 +1,9 @@
-"""``/api/events`` SSE 端点的限流契约锁试。
+"""``/api/events`` SSE 限流契约。
 
-历史背景：
-- ``/api/events`` 长期没有 explicit limiter，走全局默认 ``60/min``。
-- SSE 是长连接，但浏览器在网络抖动 / 用户频繁 reload 场景下会反复
-  reconnect。``60/min`` 在调试时极易触顶 → SSE 退化为轮询 → 用户
-  误判为"实时推送故障"。
-- v1.5.x round-14 给 ``/api/events`` 显式标记 ``@limiter.limit
-  ("300 per minute")``，与 ``/api/tasks`` 对齐。本测试用 AST 锁住这
-  条 contract，避免未来某次重构把它改回 ``60/min`` 或被错误地标
-  ``@limiter.exempt``（exempt 让滥用者无限建立连接消耗 server-side
-  队列）。
+全局 60/min 在频繁 reconnect 时过低；``sse_events`` 须显式 ``@self.limiter.limit("300 per minute")``
+（与 ``/api/tasks`` 对齐），且不得 ``@limiter.exempt``。
 
-实现：
-- AST 解析 ``web_ui_routes/task.py``，找 ``def sse_events``
-- 检查它的 decorator 列表里恰有一条 ``@self.limiter.limit("...")``，
-  并断言文本是 ``300 per minute``
-- 同时确保**没有** ``@self.limiter.exempt``（与 ``static.py`` 中的
-  字体/CSS 等真静态资源路径区分开）
+AST 解析 ``web_ui_routes/task.py`` 的 ``sse_events`` 装饰器。
 """
 
 from __future__ import annotations
@@ -86,7 +73,7 @@ class TestSseEventsRateLimit(unittest.TestCase):
         )
 
     def test_sse_events_is_not_exempt(self) -> None:
-        """``sse_events`` 必须**不**带 ``@limiter.exempt``。
+        """``sse_events`` 不得带 ``@limiter.exempt``。
 
         ``exempt`` 让滥用者无限建立 SSE 连接消耗 server-side 队列；
         SSE 是长连接但仍应有数量级合理的速率上限。

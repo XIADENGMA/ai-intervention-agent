@@ -1,39 +1,22 @@
-"""R787 · 别的网站上的页面不能替用户向 Web UI 发写请求。
+"""别的网站上的页面不能替用户向 Web UI 发写请求。
 
-问题
-----
-任何网站上的页面都能让访问者的浏览器向 ``http://127.0.0.1:<端口>`` 发一个 ``POST``：
-``enctype="multipart/form-data"`` 或 ``application/x-www-form-urlencoded`` 的表单不需要
-CORS 预检。CORS 只决定页面读不读得到响应，不决定服务器照不照做。``/api/submit`` 恰好
-接受这两种请求体，所以一个页面能在用户名下回答 agent 的问题，agent 会把它当成用户的
-话照办。``/api/close`` 和 ``/api/tasks/<id>/close`` 之类不需要请求体的端点同理。
-
-用真实的 headless Chrome 验证过：另一个来源（``http://localhost:18793``）上的页面自动
-提交表单到 ``http://127.0.0.1:18792/api/submit``，修复前任务被完成，``user_input`` 是页面
-写的那句话；修复后返回 403，任务不变。
+任意站点可用简单表单 ``POST`` 到本地 Web UI（``multipart/form-data`` 或
+``urlencoded`` 无需 CORS 预检）；CORS 只约束读响应，不阻止服务器执行。
+``/api/submit``、``/api/close`` 等改状态端点必须拒绝跨站写。
 
 规则（``web_ui_security.is_cross_origin_write``）
-------------------------------------------------
-安全方法（GET / HEAD / OPTIONS）不拦，唯一的例外是读后即清的 ``GET /api/feedback``（
-``<img src=...>`` 就能触发，把单任务的结果清掉），它和写请求一样检查。其余方法按顺序：
 
-1. ``Sec-Fetch-Site: same-origin`` / ``none``——浏览器自己的声明，页面改不了：放行（
-   代理改写了 ``Host`` 也照样成立）。
-2. ``Origin`` 和 ``Sec-Fetch-Site`` 都没有——不是浏览器（MCP 服务的 httpx、curl、VS Code
-   扩展宿主里的 Node ``fetch``）：放行。
-3. 有 ``Sec-Fetch-Site`` 没有 ``Origin``——浏览器说这是跨站请求，却没有身份可核对：拒绝。
-4. 其余情况 ``Origin`` 必须是服务器自己的（和 ``Host`` 同一个主机:端口）或在白名单里
-   （CORS 名单：本页的 ``localhost`` / ``127.0.0.1`` 来源、VS Code webview，加上
-   ``external_base_url``）。``null`` 拒绝。
+安全方法（GET / HEAD / OPTIONS）默认放行；读后即清的 ``GET /api/feedback`` 按写请求检查。
+其余方法：
 
-这些测试锁什么
---------------
-* 规则本身：表驱动，含默认端口、IPv6、大小写、畸形 ``Origin``（不能抛异常）。
-* 真实的 Flask 应用：从 ``url_map`` 枚举每一个改状态的路由（以后新增的也自动覆盖），
-  把视图函数换成桩，证明外来页面的请求被拒绝、桩没被调用；自己来源 / 没有 ``Origin`` /
-  VS Code webview / ``external_base_url`` 的请求到得了桩。桩的好处：这条测试即使失败
-  也不会真的执行 ``/api/close``、``/api/system/rotate-api-token`` 之类有副作用的处理函数。
-* 端到端的一条：``/api/submit`` 在外来页面下任务保持未完成，在自己的来源下完成。
+1. ``Sec-Fetch-Site: same-origin`` / ``none``：放行。
+2. 无 ``Origin`` 且无 ``Sec-Fetch-Site``（非浏览器客户端）：放行。
+3. 有 ``Sec-Fetch-Site`` 无 ``Origin``：拒绝。
+4. 其余：``Origin`` 须为本机或与 ``Host`` 一致，或在白名单（localhost、webview、
+   ``external_base_url``）；``null`` 拒绝。
+
+测试覆盖：规则表驱动；Flask ``url_map`` 枚举所有改状态路由并用桩验证跨站拒绝；
+``/api/submit`` 端到端（外来来源 403，同源可完成）。
 """
 
 from __future__ import annotations

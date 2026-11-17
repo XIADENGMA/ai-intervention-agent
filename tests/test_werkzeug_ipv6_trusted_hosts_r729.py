@@ -1,33 +1,9 @@
-"""R729 · A bracketed IPv6 entry in ``TRUSTED_HOSTS`` keeps matching on Werkzeug 3.1.9.
+"""Bracketed IPv6 ``TRUSTED_HOSTS`` entries must match on Werkzeug 3.1.9.
 
-Background
-----------
-Flask's ``TRUSTED_HOSTS`` ends in ``werkzeug.sansio.utils.host_is_trusted``.
-Werkzeug 3.1.9 (2026-09-27) validates the ``Host`` header as one token, so
-``[::1]:8080`` stays whole, but it still cuts every allowlist entry at its
-first colon, so the ``[::1]`` entry turns into ``[`` and no IPv6 ``Host`` is
-ever trusted (pallets/werkzeug#3312: fixed on ``main``, no patch release yet).
-Releases up to 3.1.8 matched by accident (both sides were cut at the first
-colon, so every bracketed host matched every bracketed entry).
-
-Dependabot merged the 3.1.9 bump (PR #123) with the Python 3.11/3.12/3.13 CI
-jobs red, so ``http://[::1]:<port>/`` answered 400 and ``main`` stayed red.
-
-What this module locks
-----------------------
-``ensure_ipv6_trusted_hosts_support`` wraps Werkzeug's function only when a
-probe shows the loopback entry being refused, and the wrapper:
-
-* returns what Werkzeug returns and only ever turns a refusal into a trust;
-* trusts a bracketed IPv6 ``Host`` only when Werkzeug itself validates the
-  value (characters, port range) and a bracketed entry names the same address
-  (other spellings of one address match, other addresses never do);
-* leaves every domain and IPv4 decision alone;
-* is idempotent, leaves a Werkzeug that already matches untouched, never raises
-  and stays silent about Werkzeug 3.2's deprecation of the helper.
-
-``WebFeedbackUI`` calls it before it sets ``TRUSTED_HOSTS``; the real-app tests
-run against whichever Werkzeug is installed.
+Werkzeug 3.1.9 splits allowlist entries at the first colon, so ``[::1]`` never
+trusts. ``ensure_ipv6_trusted_hosts_support`` wraps ``host_is_trusted`` when
+needed: trust only valid bracketed hosts that match a bracketed entry; leave
+IPv4 and domains unchanged; idempotent and silent on fixed upstream builds.
 """
 
 from __future__ import annotations

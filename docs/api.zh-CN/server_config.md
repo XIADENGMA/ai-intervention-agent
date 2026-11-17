@@ -2,7 +2,7 @@
 
 > 英文 signature-only 版本（仅函数 / 类签名速查）：[`docs/api/server_config.md`](../api/server_config.md)
 
-MCP 服务器配置与工具函数 — 配置数据类、常量、输入验证、响应解析。
+MCP 服务器配置与工具函数：配置数据类、常量、输入验证、响应解析。
 
 ## 函数
 
@@ -16,7 +16,13 @@ MCP 服务器配置与工具函数 — 配置数据类、常量、输入验证�
 
 ### `calculate_backend_timeout(auto_resubmit_timeout: int, max_timeout: int = 0, infinite_wait: bool = False) -> int`
 
-计算后端等待超时：前端倒计时 + 缓冲，0 表示无限等待
+计算后端等待超时（秒）。
+
+``infinite_wait`` 为真时返回 0，表示无限等待。倒计时大于 0 时返回
+``min(max(倒计时 + 缓冲, BACKEND_MIN), max_timeout)``，所以 ``max_timeout`` 小于
+``BACKEND_MIN`` 时它说了算。倒计时是 0 或负数（前端不倒计时）时返回
+``max(max_timeout, BACKEND_MIN)``。``max_timeout`` 不大于 0 时用
+``feedback.backend_max_wait``。
 
 ### `get_feedback_prompts() -> tuple[str, str]`
 
@@ -24,7 +30,7 @@ MCP 服务器配置与工具函数 — 配置数据类、常量、输入验证�
 
 ### `pick_resubmit_text(first: str, attempt: int) -> str`
 
-连续第 ``attempt`` 轮没人回答时，AI 该读的那句；``first`` 是第 1 轮的那句（R1099）。
+连续第 ``attempt`` 轮没人回答时，AI 该读的那句；``first`` 是第 1 轮的那句。
 
 配置里没有 ``resubmit_followups`` 时每一轮都是 ``first``。
 
@@ -33,7 +39,7 @@ MCP 服务器配置与工具函数 — 配置数据类、常量、输入验证�
 为用户反馈类文本追加 prompt_suffix（若已存在则不重复追加）。
 
 ``loop_phase`` 和 ``header_label`` 是任务的两个值：``prompt_suffix_presets`` 里有项符合它们时，
-追加那一项的后缀（R1099）。
+追加那一项的后缀。
 
 ### `_make_resubmit_response(as_mcp: Literal[True] = ...) -> list`
 
@@ -45,7 +51,10 @@ MCP 服务器配置与工具函数 — 配置数据类、常量、输入验证�
 
 ### `_normalize_option_default(value: Any) -> bool`
 
-把任意输入归一化为 bool（接受 true/false/1/0/"true"/"false"/"yes"/"no"）。
+把任意输入归一化为 bool。
+
+bool 原样返回；数字非 0 为真；字符串 ``true``、``1``、``yes``、``y``、``on``、``selected``
+（不分大小写、去掉首尾空白）为真，其余字符串为假；其他类型为假。
 
 ### `validate_input_with_defaults(prompt: str, predefined_options: list | None = None) -> tuple[str, list[str], list[bool]]`
 
@@ -56,7 +65,7 @@ MCP 服务器配置与工具函数 — 配置数据类、常量、输入验证�
 清理选项：任务显示的标签，以及同一位置上 AI 是否推荐它。
 
 ``interactive_feedback``（经 ``validate_input_with_defaults``）和 ``POST /api/tasks``
-共用这一份规则（R930），同样的选项从哪个入口进来都得到同样的任务：标签去掉首尾空白，
+共用这一份规则，入口不同结果一致：标签去掉首尾空白，
 空白标签连同它的推荐一起丢掉，超过 ``MAX_OPTION_LENGTH`` 的标签截到这个长度并加
 ``OPTION_TRUNCATION_MARK``。
 
@@ -83,7 +92,7 @@ MCP 服务器配置与工具函数 — 配置数据类、常量、输入验证�
 
 将不可直连的监听地址转换为客户端可访问地址（如 localhost）
 
-返回的是**主机地址**，不是 URL 里的写法：IPv6 字面量不带方括号。它要原样交给
+返回的是主机地址，不是 URL 里的写法：IPv6 字面量不带方括号。它要原样交给
 ``getaddrinfo`` 之类的套接字接口（``is_web_service_running``），拼 URL 请用
 :func:`get_target_base_url` / :func:`format_url_host`。
 
@@ -130,7 +139,7 @@ MCP 服务访问 Web UI 的基地址 ``http://<可直连主机>:<port>``。
 
 每个选项一行、以 ``- `` 开头；选项内部的换行缩进两格。
 
-选项本身可以含 ``, ``，用逗号连起来时 AI 分不出选项的边界（R973）。
+选项本身可以含逗号，拼成一行时 AI 无法区分边界。
 
 ### `parse_structured_response(response_data: dict[str, Any] | None) -> list[ContentBlock]`
 
@@ -142,7 +151,10 @@ MCP 服务访问 Web UI 的基地址 ``http://<可直连主机>:<port>``。
 
 ### `class WebUIConfig`
 
-Web UI 服务配置：host, port, timeout, max_retries, retry_delay
+Web UI 服务配置。
+
+字段：host、port、language、timeout（配置文件里的键是 ``http_request_timeout``）、
+max_retries、retry_delay、external_base_url、mdns_hostname、trusted_hosts。
 
 #### 方法
 

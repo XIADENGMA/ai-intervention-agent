@@ -1,4 +1,4 @@
-"""R540 regression coverage for allocation-free tab countdown ticking."""
+"""Allocation-free tab countdown ticking."""
 
 from __future__ import annotations
 

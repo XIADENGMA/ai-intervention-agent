@@ -1,4 +1,4 @@
-"""R658: backend i18n request-language detection keeps the hot path lean."""
+"""Backend i18n request-language detection keeps the hot path lean."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ def test_detect_request_lang_uses_module_request_proxy_and_one_pass() -> None:
 
     assert "from flask import request" not in source
     assert "_flask_request" in inspect.getsource(i18n)
-    # R987: the whole list is read (q values) in one pass over its entries.
+    # Accept-Language is parsed in one pass over its entries (q values included).
     assert "_preferred_request_lang(accept)" in source
     helper = inspect.getsource(i18n._preferred_request_lang)
     assert helper.count(".split(") == 1
@@ -38,7 +38,7 @@ def test_accept_language_request_header_still_wins_over_config() -> None:
 
 
 def test_a_supported_language_later_in_the_list_is_used() -> None:
-    # R987 (decision 18A): the first entry was all that counted, so this was "en".
+    # Later entries with a supported language must win over earlier unsupported ones.
     app = Flask(__name__)
 
     with app.test_request_context(

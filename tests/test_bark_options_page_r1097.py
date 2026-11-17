@@ -1,44 +1,11 @@
-"""R1097: the settings page of the Web UI edits the eleven options of a Bark push.
+"""Web UI settings page edits eleven Bark push options in line with ``bark_options.py``.
 
-R1095 and R1096 gave the Bark channel eleven settings (alert level, volume, sound, call, group, history,
-lifetime, subtitle, image, Markdown and the retraction of a push).  The configuration file and the REST
-routes took them, the settings page did not: a person who wanted the push to ring in silent mode had to
-edit ``config.toml``.  The page has a fold named "Push options" now, in the Bark section, above the test
-button.
+Runs ``settings-manager.js`` in Node (load, type, save, test, reset), reads ``web_ui.html``,
+``main.css``, locales, and the Python registry.
 
-What this module runs and reads:
-
-* the real ``settings-manager.js`` in Node, with a stand-in for the boxes of the page, driven through
-  "loaded", "typed", "saved", "tested" and "reset";
-* the real ``web_ui.html``, ``main.css`` and the three locales, read as the browser would;
-* the Python registry of ``bark_options.py``, which the page has to agree with.
-
-What it pins:
-
-* (A) The readers.  A value reaches the page from a box, from ``/api/get-notification-config`` and from
-  the copy of the settings kept in the browser; each is read by the same function, and the function does
-  what ``bark_options.py`` does, sample by sample: for every value that Python can read, the page keeps
-  the value Python keeps; a value that Python refuses (a ``400 invalid_value``) is either refused by the
-  page too (the box goes back to what it held) or turned into a value that Python accepts and keeps as
-  it is.  So the page never sends a value that makes the server refuse the whole save, and a box shows
-  what the server keeps.  The white space that folds a line is that of Python's ``split()``, checked for
-  every code point of the basic plane (JavaScript's own ``\\s`` differs at six of them).  The readers
-  work on decimal numbers: Python also reads ``1_0`` and digits of other scripts, which a number box
-  never holds.
-* (B) The page.  The table of the options is the registry (names, order, defaults, which boxes are check
-  boxes, which are not sent with the test push); loading from the server, from the browser's copy and
-  from an old server that has none of the keys gives valid values; a changed box is stored, shown as the
-  server will keep it and saved; a refused value changes nothing, sends nothing and says why (sound and
-  image); the volume row shows for the critical level only, on a change and on a load; the test push
-  carries what the boxes hold (and not the retraction, which belongs to no push); a reset gives the
-  defaults back; a value that is not a value (a left-over of a bad copy) never reaches the save.
-* (C) The markup.  Every option has a box of the right kind with the limits of the registry, a label, a
-  hint that the box is described by, a text that the three locales have, and a fallback text that reads
-  like the English locale; the fold is closed, the volume row hidden, both inside the part of the page
-  that is hidden while Bark is off; the groups are fieldsets with legends; the style has the touch size,
-  the markers taken off and a light theme.
-
-Pattern: A (page vs. registry) + B (behaviour of the real script).
+Pins: (A) readers match Python per sample, including whitespace split and numeric parsing;
+(B) option table, save/load, validation, volume row, test push, reset; (C) markup, i18n,
+fold hidden when Bark is off.
 """
 
 from __future__ import annotations
@@ -1341,8 +1308,100 @@ class TestTheStyle:
             rule = self._rule(selector)
             assert re.search(r"(?:color|background|border-color):", rule), selector
 
-    def test_the_hint_of_a_box_starts_under_the_box_on_a_phone(self) -> None:
-        assert re.search(
-            r"@media \(max-width: 480px\)\s*\{\s*\.bark-options \.setting-label\.has-input \+ \.setting-description\s*\{\s*margin-left: 0\.25rem;",
-            self.css,
+    FIELD_HINT = ".bark-fields .setting-label.has-input + .setting-description"
+    BOX = '.setting-label input[type="checkbox"]'
+    # The width queries of the page that change the rows of the settings, from wide to narrow.
+    TIERS = {
+        "wide": [],
+        "tablet": ["max-width: 768px"],
+        "phone": ["max-width: 768px", "max-width: 480px"],
+    }
+
+    def _depth_at(self, selector: str) -> int:
+        """How many blocks (a media query, for one) enclose the first rule of ``selector``."""
+        before = self.css[: self.css.index(selector)]
+        before = re.sub(r"/\*.*?\*/", "", before, flags=re.DOTALL)
+        return before.count("{") - before.count("}")
+
+    def _media_body(self, query: str) -> str:
+        """The body of the first ``@media (query)`` that holds the rule of ``.setting-description``."""
+        plain = re.sub(r"/\*.*?\*/", "", self.css, flags=re.DOTALL)
+        for opening in re.finditer(re.escape(f"@media ({query})") + r"\s*\{", plain):
+            depth, end = 1, opening.end()
+            while depth:
+                depth += (plain[end] == "{") - (plain[end] == "}")
+                end += 1
+            body = plain[opening.end() : end - 1]
+            if ".setting-description {" in body:
+                return body
+        raise AssertionError(
+            f"no @media ({query}) holds the rule of .setting-description"
         )
+
+    @staticmethod
+    def _declarations(rule: str) -> dict[str, str]:
+        return {
+            name: value.strip()
+            for name, value in re.findall(r"([\w-]+):\s*([^;]+);", rule)
+        }
+
+    def _effective(self, selector: str, width: str) -> dict[str, str]:
+        """What the rules of ``selector`` set at a width: the plain rule, then the media rules that apply."""
+        plain = re.sub(r"/\*.*?\*/", "", self.css, flags=re.DOTALL)
+        found: dict[str, str] = {}
+        top = re.search(r"(?m)^" + re.escape(selector) + r"\s*\{([^}]*)\}", plain)
+        if top:
+            found.update(self._declarations(top.group(1)))
+        for query in self.TIERS[width]:
+            inner = re.search(
+                r"(?m)^\s+" + re.escape(selector) + r"\s*\{([^}]*)\}",
+                self._media_body(query),
+            )
+            if inner:
+                found.update(self._declarations(inner.group(1)))
+        return found
+
+    @staticmethod
+    def _px(value: str) -> float:
+        if value.endswith("rem"):
+            return float(value[:-3]) * 16
+        if value.endswith("px"):
+            return float(value[:-2])
+        assert float(value) == 0, value
+        return 0.0
+
+    @pytest.mark.parametrize("width", ["wide", "tablet", "phone"])
+    def test_the_hint_of_a_check_box_starts_under_the_words_of_the_box(
+        self, width: str
+    ) -> None:
+        label = self._effective(".setting-label", width)
+        box = self._effective(self.BOX, width)
+        note = self._effective(".setting-description", width)
+        words = (
+            self._px(label["padding"]) + self._px(box["width"]) + self._px(label["gap"])
+        )
+        assert self._px(note["margin-left"]) == words, (
+            f"{width}: the padding, the box and the gap of the label make {words} px"
+        )
+
+    @pytest.mark.parametrize("width", ["wide", "tablet", "phone"])
+    def test_the_hint_of_a_field_starts_at_the_edge_of_the_field(
+        self, width: str
+    ) -> None:
+        label = self._effective(".setting-label", width)
+        hint = self._effective(self.FIELD_HINT, width)
+        assert self._px(hint["margin-left"]) == self._px(label["padding"]), (
+            f"{width}: the field sits inside the padding of its label"
+        )
+
+    def test_the_rule_for_the_hint_of_a_field_is_not_only_for_a_phone(self) -> None:
+        assert self._depth_at(self.FIELD_HINT) == 0, (
+            "inside a media query the hint of a field kept the indent of a check box on a wide screen"
+        )
+
+    def test_the_note_of_the_address_check_starts_under_its_title(self) -> None:
+        selector = ".bark-base-url-status .setting-description"
+        assert re.search(r"margin-left:\s*0\s*;", self._rule(selector)), (
+            "no indent: the note has no field and no check box to line up with"
+        )
+        assert self._depth_at(selector) == 0

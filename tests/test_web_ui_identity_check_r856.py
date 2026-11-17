@@ -1,46 +1,13 @@
-"""R856: only this Web UI's own ``/api/health`` answer counts as "the Web UI is running".
+"""Only JSON ``/api/health`` with ``status == "ok"`` counts as this Web UI.
 
-What happened
-=============
+Dev servers on the default port can return HTML 200; they must not pass the check.
+Optional ``version`` mismatch may warn once; it does not change the verdict.
 
-The MCP process decides "is the Web UI already running?" with one request:
-``GET /api/health``, and any HTTP 200 meant yes. Port 8080, the default, is also the
-default port of front-end dev servers (webpack-dev-server, Vue CLI, ...), and those
-answer *every* path with 200 and a page of HTML. With one of them on the port:
-
-* ``ensure_web_ui_running`` returned at once ("already running") and the task was sent
-  to the dev server, which has no ``/api/tasks``;
-* ``start_web_service`` had the same blind spot in its own "already running" early
-  return, so the friendly ``port_in_use`` message (with the ``lsof`` command and the
-  two ways to change the port) could never be reached.
-
-The check is now "HTTP 200 and the body is JSON with ``status == "ok"``" - the answer
-every version of this Web UI has always given. Anything else on the port is treated
-as another program: the normal start path runs, finds the port taken and raises
-``port_in_use``.
-
-``/api/health`` also reports ``version``. A Web UI of another version than the MCP
-process (an orphan left by an older MCP process, an IDE window that has not restarted
-since an upgrade) keeps being used - that combination has always worked - but one
-warning says so, because the new version's features may not be there. Old Web UIs have
-no ``version``; that is not an error and not a warning.
-
-Contract
-========
-
-1. HTTP 200 plus JSON ``{"status": "ok", ...}`` (extra keys allowed) is this Web UI; every
-   other answer - other status, HTML, plain text, empty, invalid JSON, JSON that is not an
-   object, ``status`` other than ``"ok"`` - is not. Same verdict in the sync check
-   (``health_check_service``) and the async one (``ensure_web_ui_running``).
-2. Another program answering 200 is reported once per port (the port and the start of its
-   answer are in the line), not once per tool call.
-3. A different ``version`` is reported once per port and version; a missing, non-string,
-   ``unknown`` or equal version, or a local version that cannot be read, is silent. The
-   warning never changes the verdict.
-4. With a foreign program on the port, the real ``ensure_web_ui_running`` raises
-   ``port_in_use``, sends it nothing but the health request and starts no process.
-5. This Web UI, served for real, passes both checks without a warning, and its
-   ``/api/health`` carries the version.
+1. Sync and async health checks agree on pass/fail.
+2. Foreign 200 responses log once per port.
+3. Version warnings are once per port+version; missing version is silent.
+4. Foreign occupant leads to ``port_in_use`` without starting another process.
+5. Real Web UI passes and exposes ``version``.
 """
 
 from __future__ import annotations

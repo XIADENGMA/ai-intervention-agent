@@ -7,7 +7,7 @@ so Web UI and VSCode webview business code remains byte-identical.
 If someone sneaks a direct path (``/static/js/tri-state-panel.js`` from Web
 or ``./tri-state-panel.js`` from VSCode webview) into business code, the
 symmetry breaks and the Import Maps investment is lost. This test grep-scans
-all JS business files and forbids the direct paths **except** in the
+all JS business files and forbids the direct paths except in the
 three known bridging files:
 
 * ``tri-state-panel-loader.js`` (declares the bare specifier via ``import('@aiia/tri-state-panel')``)

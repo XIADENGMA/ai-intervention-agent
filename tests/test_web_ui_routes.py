@@ -1,10 +1,4 @@
-"""web_ui_routes 三个路由 Mixin 的单元测试。
-
-覆盖目标：
-- notification.py  52.2% → 95%+
-- feedback.py      52.8% → 95%+
-- task.py          58.3% → 95%+
-"""
+"""``web_ui_routes`` 中 notification、feedback、task 等 Mixin 的路由单元测试。"""
 
 from __future__ import annotations
 
@@ -39,7 +33,7 @@ class _RouteTestBase(unittest.TestCase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  notification.py — /api/test-bark
+#  notification.py: /api/test-bark
 # ═══════════════════════════════════════════════════════════════════════════
 class TestBarkTestEndpoint(_RouteTestBase):
     _port = 19010
@@ -90,9 +84,7 @@ class TestBarkTestEndpoint(_RouteTestBase):
         self.assertEqual(data["status"], "success")
         self.assertIn("sent", data["message"])
         temp_config = mock_provider_cls.call_args.args[0]
-        # R63a：test-bark 端点会给 ``bark_url_template`` 末尾追加 ``aiia_test=1``
-        # query，让前端识别测试通知后跳过 deep-link 防止挂死任务。详见
-        # ``tests/test_test_bark_aiia_test_sentinel_r63a.py``。
+        # test-bark 追加 ``aiia_test=1``，前端跳过 deep-link；见 test_test_bark_aiia_test_sentinel
         self.assertEqual(
             temp_config.bark_url_template,
             "{base_url}/?task_id={task_id}&aiia_test=1",
@@ -121,7 +113,7 @@ class TestBarkTestEndpoint(_RouteTestBase):
         resp = self._client.post("/api/test-bark", json={"bark_device_key": "key1"})
         self.assertEqual(resp.status_code, 500)
         data = resp.get_json()
-        self.assertIn("check configuration", data["message"])
+        self.assertIn("Check the configuration", data["message"])
 
     @patch(
         "ai_intervention_agent.web_ui_routes.notification.NOTIFICATION_AVAILABLE", True
@@ -210,7 +202,7 @@ class TestBarkTestEndpoint(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  notification.py — /api/notify-new-tasks
+#  notification.py: /api/notify-new-tasks
 # ═══════════════════════════════════════════════════════════════════════════
 class TestNotifyNewTasks(_RouteTestBase):
     _port = 19011
@@ -474,7 +466,7 @@ class TestNotifyNewTasks(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  notification.py — /api/update-notification-config
+#  notification.py: /api/update-notification-config
 # ═══════════════════════════════════════════════════════════════════════════
 class TestUpdateNotificationConfig(_RouteTestBase):
     _port = 19012
@@ -596,7 +588,7 @@ class TestUpdateNotificationConfig(_RouteTestBase):
         self.assertEqual(resp.status_code, 500)
 
     def test_non_dict_body_is_refused(self):
-        """传入非 dict JSON 体（如 list）→ 400 invalid_body（R789；此前被当成 {} 回 200）"""
+        """非 dict JSON 体 → 400 invalid_body。"""
         resp = self._client.post(
             "/api/update-notification-config",
             data=json.dumps([1, 2, 3]),
@@ -607,7 +599,7 @@ class TestUpdateNotificationConfig(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  notification.py — /api/get-notification-config & /api/get-feedback-prompts
+#  notification.py: /api/get-notification-config & /api/get-feedback-prompts
 # ═══════════════════════════════════════════════════════════════════════════
 class TestGetNotificationConfig(_RouteTestBase):
     _port = 19013
@@ -666,7 +658,7 @@ class TestGetFeedbackPrompts(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  feedback.py — /api/submit
+#  feedback.py: /api/submit
 # ═══════════════════════════════════════════════════════════════════════════
 class TestSubmitFeedbackJSON(_RouteTestBase):
     _port = 19020
@@ -919,7 +911,7 @@ class TestSubmitFeedbackJSONParseFail(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  feedback.py — /api/update
+#  feedback.py: /api/update
 # ═══════════════════════════════════════════════════════════════════════════
 class TestUpdateContent(_RouteTestBase):
     _port = 19024
@@ -957,8 +949,7 @@ class TestUpdateContent(_RouteTestBase):
         self.assertEqual(data["error"], "invalid_field_type")
 
     def test_prompt_too_long_truncated(self):
-        # R166：/api/update prompt 截断上限从 10000 提升到 MAX_MESSAGE_LENGTH。
-        # 测试相对常量构造超长 prompt，避免数字漂移。
+        # 超长 prompt 相对 MAX_MESSAGE_LENGTH 构造，避免魔法数字漂移
         from ai_intervention_agent.server_config import MAX_MESSAGE_LENGTH
 
         long_prompt = "x" * (MAX_MESSAGE_LENGTH + 1)
@@ -1062,7 +1053,7 @@ class TestUpdateContent(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  feedback.py — /api/feedback
+#  feedback.py: /api/feedback
 # ═══════════════════════════════════════════════════════════════════════════
 class TestGetFeedback(_RouteTestBase):
     _port = 19025
@@ -1093,7 +1084,7 @@ class TestGetFeedback(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  task.py — /api/tasks GET (list)
+#  task.py: /api/tasks GET (list)
 # ═══════════════════════════════════════════════════════════════════════════
 class TestGetTasks(_RouteTestBase):
     _port = 19030
@@ -1106,9 +1097,7 @@ class TestGetTasks(_RouteTestBase):
             prompt="hello world test prompt",
             auto_resubmit_timeout=120,
         )
-        # R23.4: 路由层改用 get_all_tasks_with_stats() 单次 read_lock 同时拿
-        # list + stats；mock 也跟着切到新 API。保留旧 API 的 mock 以兜底其它
-        # 共享代码路径（例如 SSE 回调中的 get_task_count）。
+        # GET /api/tasks 使用 get_all_tasks_with_stats；仍 mock 旧 API 供其它路径
         mock_tq.get_all_tasks_with_stats.return_value = (
             [task],
             {
@@ -1127,13 +1116,12 @@ class TestGetTasks(_RouteTestBase):
         self.assertTrue(data["success"])
         self.assertEqual(len(data["tasks"]), 1)
         self.assertEqual(data["tasks"][0]["task_id"], "t1")
-        # R20.5：路由从未节流的 cleanup_completed_tasks 切到节流版本，
-        # 减少 hot-path 上的冗余 cleanup 调用（后台清理线程已每 5s 跑一次）。
+        # 路由调用节流版 cleanup_completed_tasks
         mock_tq.cleanup_completed_tasks_throttled.assert_called_once_with(
             age_seconds=10, throttle_seconds=30.0
         )
         mock_tq.cleanup_completed_tasks.assert_not_called()
-        # R23.4: 新合并 API 必须被调用一次，旧 pair 不应被路由层使用
+        # 合并 API 应调用一次，路由不得再走旧的 list+stats 分拆
         mock_tq.get_all_tasks_with_stats.assert_called_once()
         mock_tq.get_all_tasks.assert_not_called()
         mock_tq.get_task_count.assert_not_called()
@@ -1154,9 +1142,9 @@ class TestGetTasks(_RouteTestBase):
             # feat-countdown-extend：新增字段需 JSON-serializable，否则
             # jsonify 会失败导致路由返回 500。
             task.extends_used = 0
-            # mining-cycle-3 §2.1 borrow #3: feedback_placeholder 同理
+            # feedback_placeholder 须可 JSON 序列化
             task.feedback_placeholder = None
-            # mining-cycle-3 §2.1 borrow #1: header_label 同理
+            # header_label 须可 JSON 序列化
             task.header_label = None
             # loop 工程 P1：5 个 loop 字段同理
             task.loop_id = None
@@ -1201,7 +1189,7 @@ class TestGetTasks(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  task.py — /api/tasks POST (create)
+#  task.py: /api/tasks POST (create)
 # ═══════════════════════════════════════════════════════════════════════════
 class TestCreateTask(_RouteTestBase):
     _port = 19031
@@ -1545,7 +1533,7 @@ class TestCreateTask(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  task.py — /api/tasks/<id> GET (detail)
+#  task.py: /api/tasks/<id> GET (detail)
 # ═══════════════════════════════════════════════════════════════════════════
 class TestGetTaskDetail(_RouteTestBase):
     _port = 19032
@@ -1585,9 +1573,9 @@ class TestGetTaskDetail(_RouteTestBase):
         task.auto_resubmit_timeout = 120
         task.result = None
         task.get_remaining_time.return_value = 77
-        # mining-cycle-3 §2.1 borrow #3: jsonify 需要这个字段
+        # jsonify 需要 feedback_placeholder
         task.feedback_placeholder = None
-        # mining-cycle-3 §2.1 borrow #1: jsonify 需要这个字段
+        # jsonify 需要 header_label
         task.header_label = None
         # loop 工程 P1：jsonify 需要 5 个 loop 字段
         task.loop_id = None
@@ -1605,10 +1593,10 @@ class TestGetTaskDetail(_RouteTestBase):
             resp = self._client.get("/api/tasks/detail-snapshot")
 
         self.assertEqual(resp.status_code, 200)
-        # 注意：不能用 assert_called_once —— patch 的是模块级
+        # 注意：不能用 assert_called_once；patch 的是模块级
         # time.monotonic，pytest-xdist 并行下同进程的其它请求线程
         # （SSE 心跳/限流器等）也可能在窗口内调用它，导致偶发
-        # call_count > 1 的 flaky。核心契约由下一行保证：路由把
+        # call_count > 1 的 flaky。契约由下一行保证：路由把
         # patched 快照值显式传给了 get_remaining_time。
         self.assertTrue(m.called)
         task.get_remaining_time.assert_called_once_with(now_monotonic=4321.0)
@@ -1632,7 +1620,7 @@ class TestGetTaskDetail(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  task.py — /api/tasks/<id>/activate POST
+#  task.py: /api/tasks/<id>/activate POST
 # ═══════════════════════════════════════════════════════════════════════════
 class TestActivateTask(_RouteTestBase):
     _port = 19033
@@ -1668,18 +1656,10 @@ class TestActivateTask(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  task.py — /api/tasks/<id>/close POST  (端点之前完全无测试)
+#  task.py: /api/tasks/<id>/close POST  (端点之前完全无测试)
 # ═══════════════════════════════════════════════════════════════════════════
 class TestCloseTask(_RouteTestBase):
-    """``/api/tasks/<task_id>/close`` 路由在 v1.5.x 一直存在但无回归点。
-
-    它是用户在多任务面板里手动关闭某个反馈任务的入口；若静默坏掉，
-    任务会一直停留在 SSE 列表里无法清理。
-
-    R165 反馈丢失防御：``close_task`` 端点现在会检查 task 状态——
-    已 COMPLETED 的任务**不**真正 remove，避免 MCP wait_for_task_completion
-    的 retry-before-close race 把带着 user feedback 的 task 误删除。
-    """
+    """``POST /api/tasks/<id>/close``：未完成任务可移除；COMPLETED 任务不删除，保留用户反馈。"""
 
     _port = 19035
 
@@ -1696,7 +1676,7 @@ class TestCloseTask(_RouteTestBase):
         self.assertEqual(resp.status_code, 200)
         data = resp.get_json()
         self.assertTrue(data["success"])
-        # R165：非 COMPLETED 状态必须真正 remove
+        # 非 COMPLETED 须调用 remove_task
         mock_tq.remove_task.assert_called_once_with("task-x")
         # 不应携带 skipped 字段
         self.assertNotIn("skipped", data)
@@ -1712,18 +1692,12 @@ class TestCloseTask(_RouteTestBase):
         data = resp.get_json()
         self.assertFalse(data["success"])
         self.assertIn("不存在", data["error"])
-        # R165：not-found 时不应再尝试 remove_task
+        # 404 时不调用 remove_task
         mock_tq.remove_task.assert_not_called()
 
     @patch("ai_intervention_agent.web_ui_routes.task.get_task_queue")
     def test_close_completed_task_skips_remove(self, mock_get_tq):
-        """R165：COMPLETED 状态的任务 short-circuit，不真正 remove。
-
-        这是反馈丢失防御的最后一道防线——即使 MCP `wait_for_task_completion`
-        因网络抖动重试全部失败并误调 ``_close_orphan_task_best_effort``，
-        本端点会拒绝删除带着 user feedback 的 COMPLETED task，保留 result
-        直到后台 cleanup 线程在 10s 内自然清理。
-        """
+        """COMPLETED 任务 close 不 remove，保留 result 直至后台清理。"""
         mock_tq = MagicMock()
         existing_task = MagicMock()
         existing_task.status = "completed"
@@ -1737,7 +1711,7 @@ class TestCloseTask(_RouteTestBase):
         # short-circuit 标识
         self.assertTrue(data.get("skipped"))
         self.assertEqual(data.get("reason"), "task_completed")
-        # **关键** 断言：COMPLETED 任务的 remove_task 绝对不能被调用
+        # COMPLETED 任务的 remove_task 不得被调用
         mock_tq.remove_task.assert_not_called()
 
     @patch(
@@ -1751,7 +1725,7 @@ class TestCloseTask(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  task.py — /api/tasks/<id>/submit POST
+#  task.py: /api/tasks/<id>/submit POST
 # ═══════════════════════════════════════════════════════════════════════════
 class TestSubmitTaskFeedback(_RouteTestBase):
     _port = 19034
@@ -1958,10 +1932,10 @@ class TestSubmitTaskFeedback(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  static.py — 补充未覆盖行（favicon 404、lottie non-json、service worker）
+#  static.py: 补充未覆盖行（favicon 404、lottie non-json、service worker）
 # ═══════════════════════════════════════════════════════════════════════════
 # ═══════════════════════════════════════════════════════════════════════════
-#  feedback.py — /api/update 补充难触达分支
+#  feedback.py: /api/update 补充难触达分支
 # ═══════════════════════════════════════════════════════════════════════════
 class TestUpdateContentEdge(_RouteTestBase):
     _port = 19026
@@ -2021,7 +1995,7 @@ class TestSubmitMultipartEdge(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  static.py — favicon 路由（L264-268）
+#  static.py: favicon 路由（L264-268）
 # ═══════════════════════════════════════════════════════════════════════════
 class TestFaviconRoute(_RouteTestBase):
     _port = 19041
@@ -2049,10 +2023,10 @@ class TestStaticRoutesEdge(_RouteTestBase):
     def test_sounds_non_audio_extension_returns_404(self):
         """``/sounds/<filename>`` 仅放行 ``.mp3 / .wav / .ogg``。
 
-        与 lottie 路由的白名单同构 ——
+        与 lottie 路由的白名单同构：
         ``send_from_directory`` 只防路径穿越，没有"只暴露音频"的语义保证；
         如果 ``sounds/`` 目录被误放入 ``.json`` / ``.txt``，扩展名白名单
-        把它们关在 404 后面（深度防御 + 防意外信息泄露）。
+        把它们挡在 404 之后，避免意外暴露非音频文件。
         """
         for path in (
             "/sounds/config.json",
@@ -2068,7 +2042,7 @@ class TestStaticRoutesEdge(_RouteTestBase):
             )
 
     def test_sounds_uppercase_extension_passes_whitelist(self):
-        """``Foo.MP3`` —— 大小写应同等放行，避免文件改名后突然 404。
+        """``Foo.MP3``：大小写应同等放行，避免文件改名后突然 404。
 
         404 是因为找不到文件本身（sounds/ 内没有 ``Foo.MP3``），不是因为
         扩展名校验拒绝；这区分了"白名单 reject"和"文件不存在"两种语义。
@@ -2081,7 +2055,7 @@ class TestStaticRoutesEdge(_RouteTestBase):
         self.assertIn(resp.status_code, (200, 404))
 
     def test_sounds_empty_filename_returns_404(self):
-        """``/sounds/`` —— Flask routing 自身应 404 / 308，与 lottie 同。"""
+        """``/sounds/``：Flask routing 自身应 404 / 308，与 lottie 同。"""
         resp = self._client.get("/sounds/")
         self.assertIn(resp.status_code, (404, 308))
 
@@ -2152,7 +2126,7 @@ class TestStaticRoutesEdge(_RouteTestBase):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  protocol.py — /api/capabilities + /api/time
+#  protocol.py: /api/capabilities + /api/time
 # ═══════════════════════════════════════════════════════════════════════════
 class TestCapabilitiesEndpoint(_RouteTestBase):
     """前后端契约发现端点的回归点。
@@ -2310,7 +2284,7 @@ class TestUpdateFeedbackConfigEndpoint(_RouteTestBase):
         mock_mgr.update_section.assert_not_called()
 
     def test_non_dict_payload_is_refused(self):
-        """payload 不是 dict（如发了一个 list）→ 400 invalid_body，配置不动（R789；此前回 200）。"""
+        """payload 非 dict → 400 invalid_body，配置不变。"""
         with patch(
             "ai_intervention_agent.web_ui_routes.notification.get_config"
         ) as mock_get_config:

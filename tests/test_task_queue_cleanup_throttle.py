@@ -1,34 +1,8 @@
-"""
-``TaskQueue.cleanup_completed_tasks_throttled`` 节流行为单元测试（R20.5）
+"""``cleanup_completed_tasks_throttled`` 节流行为与路由使用方式。
 
-背景
-----
-``GET /api/tasks`` 与 ``GET /api/tasks/<task_id>`` 历史上在每次请求都调用未
-节流的 ``cleanup_completed_tasks(age_seconds=10)``。配合前端 2 s 轮询 + 后台
-清理线程的 5 s 节奏，hot-path 上的 cleanup 调用频率被放大到后台节奏的
-~5–10 倍。每次 cleanup 都要：
-
-1. 加 ``self._lock``（与 ``add_task`` / ``complete_task`` / ``get_all_tasks``
-   共用的粗粒度锁）；
-2. ``datetime.now(UTC)`` syscall + tz 处理；
-3. 遍历 ``self._tasks`` (O(n))。
-
-R20.5 引入 ``cleanup_completed_tasks_throttled`` 把 hot-path 真实 cleanup 频率
-封顶到 ``1 / throttle_seconds``，并把所有路由从 unthrottled 切到 throttled。
-
-本文件锁住以下不变量
---------------------
-1. ``cleanup_completed_tasks_throttled(throttle_seconds=N)`` 在 N 内连续调用
-   只真实执行 1 次；
-2. 节流 fast-path 不接触 ``self._tasks``（不影响并发 ``add_task`` /
-   ``complete_task`` 的吞吐）；
-3. ``throttle_seconds=0`` 退化为未节流行为（每次都跑）；
-4. 节流后续调用过期窗口后能再次执行；
-5. ``time.monotonic`` 单调时钟用于节流判断（不受系统时间漂移影响）；
-6. ``GET /api/tasks`` 与 ``GET /api/tasks/<task_id>`` 路由源码使用 throttled
-   版本（不允许回退到 unthrottled）；
-7. 多线程并发命中节流 fast-path 时只有一个线程进入 slow-path（thundering herd
-   防御）。
+任务列表 API 不得每次请求都做全量 cleanup（持锁 + O(n)）。
+节流窗口内至多执行一次；fast-path 不碰 ``_tasks``；用 ``time.monotonic``；
+路由源码必须用 throttled 版本；并发过期窗口时仅一线程进入 slow-path。
 """
 
 from __future__ import annotations
@@ -133,7 +107,7 @@ class TestCleanupThrottle(unittest.TestCase):
         self.assertEqual(again, 1, "throttle_seconds=0 必须每次都真实执行")
 
     def test_fast_path_does_not_touch_main_lock(self) -> None:
-        """节流 fast-path 不应持有 self._lock —— 否则与 add/complete 路径互锁。"""
+        """节流 fast-path 不应持有 self._lock，否则会与 add/complete 路径互锁。"""
         # 跑一次让节流时间戳进入 throttle 窗口
         self.queue.cleanup_completed_tasks_throttled(throttle_seconds=60.0)
 
@@ -164,7 +138,7 @@ class TestCleanupThrottle(unittest.TestCase):
             self.assertEqual(result_holder["value"], 0)
 
     def test_uses_monotonic_clock_not_wall_clock(self) -> None:
-        """节流必须使用 ``time.monotonic`` —— 系统时间被 NTP / 用户调整后仍正常。"""
+        """节流必须使用 ``time.monotonic``，系统时间被 NTP / 用户调整后仍正常。"""
         # 跑一次进入节流窗口
         self.queue.cleanup_completed_tasks_throttled(throttle_seconds=60.0)
 
@@ -183,11 +157,7 @@ class TestCleanupThrottle(unittest.TestCase):
             )
 
     def test_concurrent_callers_only_one_runs(self) -> None:
-        """多线程同时命中过期节流窗口时，只有一个线程进入 slow-path。
-
-        防御 thundering-herd：多个 client 同时拿到 stale 节流戳并 race 进 slow
-        path 会触发 N 次未节流 cleanup，回到 R20.5 修复前的反模式。
-        """
+        """并发命中过期节流窗口时，仅一个线程进入 slow-path（防 herd）。"""
         # 让节流时间戳进入 fresh 窗口（防止 -inf 直接通过）
         self.queue.cleanup_completed_tasks_throttled(throttle_seconds=60.0)
 
@@ -262,9 +232,9 @@ class TestRouteSourceUsesThrottled(unittest.TestCase):
         self.assertNotRegex(
             block,
             r"\bcleanup_completed_tasks\s*\(",
-            "GET /api/tasks 不允许调用未节流的 cleanup_completed_tasks——必须用 "
+            "GET /api/tasks 不允许调用未节流的 cleanup_completed_tasks，必须用 "
             "cleanup_completed_tasks_throttled。回退到 hot-path unthrottled "
-            "会撤销 R20.5 的性能优化，恢复 ~5-10x 冗余 cleanup 调用。",
+            "会恢复约 5–10 倍冗余 cleanup 调用。",
         )
         self.assertIn(
             "cleanup_completed_tasks_throttled",

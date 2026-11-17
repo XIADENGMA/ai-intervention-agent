@@ -1,4 +1,4 @@
-"""R523 - SSE oversize_drop fixed-schema payload formatting."""
+"""SSE oversize_drop uses a fixed-schema payload format."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ class TestSSEOversizeDropEmitFastPathR523(unittest.TestCase):
     def test_oversize_branch_uses_dedicated_formatter(self) -> None:
         source = inspect.getsource(_SSEBus.emit)
         oversize_branch = source.split("if exceeds_limit:", 1)[1].split(
-            "# R134：emit 时间戳",
+            "emit_ts_ns = time.monotonic_ns()",
             1,
         )[0]
 

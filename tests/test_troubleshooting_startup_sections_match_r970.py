@@ -1,19 +1,7 @@
-"""R970 回归护栏：故障排查第 1、2 节里教的命令和给的时间，与程序本身一致。
+"""故障排查文档第 1、2 节里的命令和时间须与程序一致。
 
-背景：
-
-- 第 1 节教人“找配置文件位置：``ai-intervention-agent --help``（看版本 / 二进制路径）、
-  ``uvx ai-intervention-agent``（启动 banner 含 ``config_file_path=...``）”。``--help`` 只打印
-  用法；启动横幅 ``event=server.boot`` 只有版本、传输、Python 和中间件，没有
-  ``config_file_path``——而且 ``uvx ai-intervention-agent`` 会作为 stdio MCP 服务一直等着。
-  能说出配置文件的是 ``--print-config``：它把合并后的配置作为 JSON 打出来，
-  ``config_file_path`` 就在里面。
-- 第 2 节说面板“每秒轮询”（英文版：轮询），“URL 通了大约 2 秒内就渲染”。面板的轮询从 2 秒
-  起退避到 30 秒；服务端连不上时事件流最长每 5 秒重连一次（R926），连上就立刻读一次任务
-  列表——所以是大约 5 秒。
-
-现在两种语言都照程序写。这个模块检查这两处文字，并确认 ``--print-config`` 真的输出
-``config_file_path``、面板真的按 5 秒的上限重连并在连上时读列表。
+配置文件路径应通过 ``--print-config`` 的 JSON 读出，不是启动 banner。面板重连间隔上限
+约 5 秒。本文件核对 ``docs/troubleshooting`` 文案，并验证 ``--print-config`` 与面板行为。
 """
 
 from __future__ import annotations

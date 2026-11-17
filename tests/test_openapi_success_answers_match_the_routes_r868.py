@@ -1,50 +1,7 @@
-"""R868: the OpenAPI text of a success answer says what the route really answers.
+"""OpenAPI success schemas must match live JSON from Web UI routes.
 
-R860 read the error answers of the route docstrings against the code.  The success answers had
-never been read against the running routes.  Asking every route what it answers, in three states
-of the queue (no task, a task with options next to a task without, an answered task), and
-checking each answer against the schema its own docstring declares for that status, found:
-
-* eight properties that are ``null`` in some state but were declared plain ``string`` /
-  ``array`` / ``object`` / ``number`` (a client generated from the description, or a validator
-  run against it, rejects the answer):
-
-  - ``GET /api/config``: ``task_id`` (``null`` when there is no task to show) and
-    ``predefined_options`` (``null`` for an active task that has no options; ``[]`` when there is
-    no task);
-  - ``GET /api/feedback``: ``feedback`` (``null`` until a feedback arrived);
-  - ``GET /api/system/sse-stats``: ``latency_ms.p50_ms`` and ``latency_ms.p95_ms`` (``null``
-    while ``count`` is ``0``; the description said so, the schema did not);
-  - ``GET /api/tasks/<id>``: ``task.predefined_options`` and ``task.predefined_options_defaults``
-    (``null`` for a task created without options or defaults) and ``task.result`` (the
-    description said "an empty object" for a task that is not answered yet; it is ``null``);
-
-* ``POST /api/update-language`` had no OpenAPI text at all, so Swagger UI and the generated
-  API description left out an ``/api/`` route that the Web UI's own language menu calls.
-
-The docstrings write ``nullable: true`` (OpenAPI 3's word, which ``/api/loops``, ``/api/tasks`` and
-``/api/system/api-token-info`` already used); JSON Schema draft 4, which Swagger 2 is built on,
-has no such keyword, so the checker below turns it into ``type: [<type>, "null"]`` before it
-validates.
-
-What the tests pin:
-
-* every ``/api/`` rule of the Web UI has a docstring with a ``responses`` section;
-* the sweep: every route that does not act on the machine (``LEFT_OUT``: stopping the server,
-  opening an editor, sending notifications, the event stream, the process-wide log level) is
-  called with a request built from its own ``parameters`` (a path id, the required fields of the
-  body, the form fields) in the three states, the status of each answer is one the route
-  declares, and a JSON answer conforms to the schema declared for that status; the sweep is held
-  to reach the routes this is about, and each URL it builds is held to reach the route it means
-  (an id that does not fit would be answered by the router's own 404), so a sweep that stops
-  short fails instead of passing;
-* the eight properties are ``nullable: true`` and their descriptions say when they are ``null``
-  (``result`` is no longer "an empty object");
-* the nulls are real: each of them is ``null`` in the state the description names, so a
-  ``nullable: true`` cannot linger after the answer stopped being null;
-* the 400 answers of ``POST /api/update-language`` (unsupported language, a body that is not
-  JSON, a body that is not an object) conform to what the new text declares;
-* the checker's own cases, so it cannot go quiet.
+Sweep ``/api/`` routes in three queue states and validate responses against each docstring schema.
+Eight fields must be ``nullable: true`` when the API returns null; ``POST /api/update-language`` is documented.
 """
 
 from __future__ import annotations
@@ -385,7 +342,7 @@ class TestTheAnswersConformToTheText:
         assert {p for p, m in sweep.visited if m == "POST"} >= MUST_VISIT_POST
 
 
-# The properties R868 made ``nullable: true``: (method, path, status, the property's path).
+# Routes whose success schema marks these properties ``nullable: true`` (method, path, status, JSON path).
 MADE_NULLABLE = [
     ("GET", "/api/config", 200, ("predefined_options",)),
     ("GET", "/api/config", 200, ("task_id",)),

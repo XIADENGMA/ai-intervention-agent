@@ -1,4 +1,4 @@
-"""R765: a log call whose arguments do not fit its message does not raise into the caller.
+"""A log call whose arguments do not fit its message must not raise into the caller.
 
 ``InterceptHandler`` is the bridge from the stdlib ``logging`` to loguru.  It sits on
 the root logger for every third-party library and on each ``EnhancedLogger``.  It asked

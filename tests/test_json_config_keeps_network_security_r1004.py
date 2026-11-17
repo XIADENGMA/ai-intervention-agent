@@ -1,16 +1,12 @@
-"""R1004: saving a JSON config keeps its ``network_security`` section.
+"""Saving a JSON config must keep its ``network_security`` section.
 
-The in-memory config never holds ``network_security``: the section is read from the file when it
-is needed and validated there, so that a mistake in it cannot leak into the other settings.  A TOML
-save writes the in-memory config into the text it last read, so the section is carried along as it
-was.  The JSON save wrote ``json.dumps(self._config)``, so every ordinary save of a JSON config file
-(a setting changed on the page, a language switch, the save at exit) removed the section: the API
-token, the allowed networks, the blocked addresses and the access-control switch.  The next read
-found no section and fell back to the defaults (loopback only, no token), so remote access stopped
-working while the page still showed the settings that had just been saved.
+``network_security`` is not held in memory. It is read from disk when needed. TOML save merges
+into the last file text, so the section survives. JSON save used ``json.dumps(self._config)``, which
+dropped the section on every save (token, allow lists, blocked IPs, access control). The next load
+fell back to loopback-only defaults while the UI still showed saved values.
 
-The JSON save now carries the section over from the text this process last read or wrote, as it
-was written and where it was; a file without the section does not get one.
+JSON save now copies ``network_security`` from the last text this process read or wrote. Files
+without the section still do not get one.
 """
 
 from __future__ import annotations

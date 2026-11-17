@@ -1,28 +1,13 @@
-"""R1074 — ``[web_ui] debug`` is documented as having no effect, because it has none.
+"""``[web_ui] debug`` is documented as having no effect, because nothing reads it.
 
-Why this exists
----------------
-``config.toml.default`` and both configuration pages called ``[web_ui] debug`` "Debug mode".
-Nothing reads it: ``WebFeedbackUI.run`` starts Flask with ``debug=False`` whatever the config
-says (the notification module has its own ``[notification] debug``, which is live).  A reader who
-turns the key on expects a debug mode, and would expect more than log lines: Flask's debug mode
-is the Werkzeug debugger, a console that runs code for whoever can reach the page.  The key is
-still validated and kept (old config files carry it), so the documentation now says that it has no
-effect, the way it already did for ``http_retry_delay``, and points at ``log_level`` for more logs.
+``WebFeedbackUI.run`` always starts Flask with ``debug=False`` regardless of config
+(``[notification] debug`` is separate and live). The key stays in old configs; docs say
+it does nothing and point at ``log_level`` for more logs, like ``http_retry_delay``.
 
-What this module pins
----------------------
-* behaviour: with ``web_ui.debug = true`` in the configuration, ``WebFeedbackUI.run`` still calls
-  ``Flask.run`` with ``debug=False`` and ``use_reloader=False``.  If a later change makes the key
-  effective, this fails and the documentation has to change with it (and the security of a
-  debugger on the page has to be thought through);
-* the configuration still accepts and keeps the key;
-* documentation: the ``debug`` row of the ``web_ui`` table in both configuration pages and the
-  comment above ``debug`` in the ``[web_ui]`` section of ``config.toml.default`` say that it has no
-  effect and name ``log_level``, while the ``debug`` row of the ``notification`` table does not
-  (that key does something).
-
-Pattern: A (documentation vs. behaviour) with a runtime check.
+This module checks: with ``web_ui.debug = true``, ``Flask.run`` still uses
+``debug=False`` and ``use_reloader=False``; config still accepts the key; configuration
+pages and ``config.toml.default`` say web_ui ``debug`` has no effect while notification
+``debug`` does.
 """
 
 from __future__ import annotations

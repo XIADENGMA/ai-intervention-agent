@@ -1,15 +1,7 @@
-"""R996 回归护栏：离线页用主界面最后显示的语言，而不只是浏览器语言。
+"""离线页应使用主界面最后显示的语言，而不只读 ``navigator.language``。
 
-背景：离线页（Service Worker 在服务停掉时给的 ``offline.html``）跟着主界面的主题走（读
-``localStorage['theme-preference']``），语言却只看 ``navigator.language``。主界面的语言来自配置
-（``[web_ui] language``，模板注入 ``AIIA_CONFIG_LANG``），配置成中文而浏览器是英文时，主界面是中文，
-服务一停，离线页就变成英文。离线页通常是从缓存里取出来的，问不了服务端。
-
-修正：页面 ``i18n.js`` 的 ``setLang`` 每次都把实际语言写进 ``localStorage['aiia-page-language']``
-（初始化和设置里切换语言都经过它），离线页先读这个值（只认它有文案的三种语言），没有或不认识时
-再按浏览器语言。离线页改了，``OFFLINE_CACHE_NAME`` 随之换成 ``aiia-offline-v5``（R995 的护栏）。
-
-测试在 Node 的 vm 里实际运行页面的 ``i18n.js`` 和离线页的内联脚本。
+``i18n.setLang`` 把当前语言写入 ``localStorage['aiia-page-language']``；
+``offline.html`` 优先读该值，无效时再按浏览器语言。在 Node ``vm`` 里运行 ``i18n.js`` 与离线页脚本。
 """
 
 from __future__ import annotations

@@ -1,32 +1,9 @@
-r"""防回归：``POST /api/reset-feedback-config`` 返回的 ``defaults`` dict 字段集 = ``shared_types.SECTION_MODELS::feedback`` 字段集。
+r"""``POST /api/reset-feedback-config`` 的 ``defaults`` 字段集与 ``SECTION_MODELS::feedback`` 一致。
 
-历史背景
---------
-``web_ui_routes/notification.py::reset_feedback_config`` 是 Web UI 上"重置
-反馈配置为默认值"按钮调用的端点。它的契约是**重置整个 ``feedback``
-section** 为 ``server_config.py`` 中定义的默认值。
+端点应重置整个 ``feedback`` section 为 ``server_config.py`` 默认值。曾漏掉
+``backend_max_wait``，导致部分重置。
 
-历史漂移（v1.5.x 中段被发现并修复）：endpoint 的 ``defaults`` dict 只含
-3 个字段——``frontend_countdown`` / ``resubmit_prompt`` / ``prompt_suffix``
-——但 ``SECTION_MODELS::feedback`` 实际有 **4 个**字段（``backend_max_wait``
-被漏了）。结果：用户改了 ``config.toml`` 中的 ``backend_max_wait``（或者
-被以前的 bug 留下了非默认值），按下"重置"按钮后只有 3 个字段回到默认，
-``backend_max_wait`` 静默保留——**partial reset**。
-
-修复后加这个 introspection-based 回归位，把 endpoint defaults dict 字段
-集与 Pydantic section model 字段集锁住——以后任何人在 ``SECTION_MODELS::
-feedback`` 加字段，必须同步更新 endpoint，否则 CI 失败。
-
-设计原则
---------
-- **静态扫源码 + AST 解析**比启动 Flask app 更轻量、更稳定（不需要
-  mock ``config_mgr`` / 启动 web 服务），并且 contract 本身就是 endpoint
-  源码里的字面量——比从运行时响应反推更直接。
-- 解析 ``reset_feedback_config`` 函数的 ``defaults = {...}`` 字面量字典，
-  用 ``ast`` 模块抽出 dict 的所有 key。
-- 字段集**等价**而非"包含"：endpoint 不应该有 SECTION_MODELS 没有的字段
-  （那会被 Pydantic 当 ``extra="allow"`` 接住，但语义上属于隐藏字段，
-  应当报错）。
+AST 解析 ``reset_feedback_config`` 内 ``defaults = {...}`` 的 key，与 section model 字段集等价（不多不少）。
 """
 
 from __future__ import annotations
@@ -50,8 +27,8 @@ ROUTE_FILE = (
 def _extract_reset_defaults_keys() -> set[str]:
     """静态解析 ``notification.py`` 中 ``reset_feedback_config`` 的 ``defaults`` dict key。
 
-    用 ``ast`` 而非正则——dict 字面量的 key 可以是 ``"a"`` / ``'a'`` /
-    multiline 拼接，正则会有边界 case；AST 直接给出 ``Constant.value``。
+    用 ``ast`` 而非正则：dict 字面量的 key 可以是 ``"a"`` / ``'a'`` /
+    multiline 拼接，正则易漏边界 case；AST 直接给出 ``Constant.value``。
     """
     tree = ast.parse(ROUTE_FILE.read_text(encoding="utf-8"))
     for node in ast.walk(tree):

@@ -1,41 +1,11 @@
-"""R819: the options of the Web UI are pinned to the bottom of the window while you read, scroll, and can be resized.
+"""Multi-select options sit in a sticky bottom tray with a resizable, scrollable list.
 
-TODO.md asked for the multi-select options to "allow adjusting the height, be pinned above
-the input box and have a scroll bar, so that with a long feedback I can pick them one by one".
-The Web UI rendered the options at the end of the message, in the normal flow of one long
-page: twelve options were 816 to 996 px tall, so picking them one by one while reading a long
-message meant scrolling back and forth between the text and the list (and the options of a
-long message started thousands of pixels below the text that explains them).
+``#options-dock`` uses ``position: sticky; bottom: 0``; ancestors avoid becoming scroll containers
+(``overflow: clip`` on ``.container``). List height caps at ``min(var(--aiia-options-height, 40vh), 70vh)``;
+a grip adjusts height (pointer and keyboard) and persists in ``localStorage``. ``scroll-margin-bottom``
+keeps message links visible above the tray.
 
-The options now sit in a tray:
-
-* the tray (``#options-dock``) is ``position: sticky; bottom: 0``, so while the message is on
-  screen the options stay at the bottom of the window and when the page reaches their natural
-  place they simply sit there, above the separator and the feedback box; sticky positioning
-  only works when no ancestor is a scroll container, so ``.container`` clips instead of hides
-  (``overflow: clip``, with ``overflow: hidden`` before it for browsers that lack ``clip``) and
-  the phone layout's ``.content`` no longer declares ``overflow-y: auto`` (it never scrolled:
-  its height followed its content);
-* the list is as tall as its options up to 40 % of the window height
-  (``max-height: min(var(--aiia-options-height, 40vh), 70vh)``) and scrolls inside the tray with
-  a scroll bar of its own, and it needs a frame (background, border, radius) because it now
-  overlaps the message;
-* a grip on the top edge (a keyboard-operable ``role="separator"``) sets that height: drag it,
-  press Up / Down (24 px, 96 px with Shift or Page Up / Page Down), Home / End, Enter or
-  double-click to go back to the default; the height is kept in ``localStorage``;
-* resizing keeps the top edge of the tray under the pointer: while the tray is pinned it grows
-  upwards by itself, in its natural place the page is scrolled by the same amount;
-* the focusable elements of the message get ``scroll-margin-bottom`` so that tabbing to a link
-  never leaves it hidden behind the tray (a page-wide ``scroll-padding-bottom`` would scroll
-  the page whenever the focus moved into the tray itself);
-* a task without options has an empty tray: the layout is the one it had before (measured in a
-  real browser at ten window sizes and both themes).
-
-The tests read the template, the stylesheet and the script (no browser in CI): where the tray
-sits in the template and what the grip declares, what the stylesheet says about the tray, the
-list, the grip and the ancestors that must not scroll, and the script runs in Node against a
-small DOM stand-in whose list height follows the same ``max-height`` model (pinned or in its
-natural place).
+Tests read template, CSS, and JS; Node exercises resize math without a browser.
 """
 
 from __future__ import annotations
@@ -521,7 +491,7 @@ def _run_dock(body: str, **overrides: object) -> list[dict[str, Any]]:
 
 
 class TestHelpersMatchThePanel:
-    """The panel (R818) and the page share one behaviour; only the glue differs."""
+    """VS Code panel and Web UI share options-dock behaviour; glue differs."""
 
     def test_clamp_stored_value_and_key_map_agree_with_the_panel_helpers(self) -> None:
         body = f"""

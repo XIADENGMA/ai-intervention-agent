@@ -1,42 +1,15 @@
-"""R290 invariant: 4 个未 lock 的跨源常量统一加 cross-source lock
-(R284 第二轮 const audit)。
+"""四个跨源常量须在 Pydantic、运行时默认值、parser fallback 与 TOML 模板一致。
 
-背景
-----
-cycle-26 R284 lock 了 ``web_timeout`` (5000ms) 5-source 一致性。cr56 §5
-#D 推荐第二轮 audit。本次新增 4 个 const lock (与 R284 同 pattern)：
+1. ``bark_timeout`` (10s)，6 处：``NotificationSectionConfig``、
+   ``NotificationConfig.bark_timeout``、``coerce_bark_timeout`` fallback、
+   ``cfg.get("bark_timeout", 10)``（两处）、``config.toml.default``。
+2. ``retry_count`` (3)，6 处，结构同 ``bark_timeout``。
+3. ``http_request_timeout`` (30s)，3 处：``WebUISectionConfig``、
+   ``get_compat_config(..., "timeout", 30)``、``config.toml.default``。
+4. ``http_max_retries`` (3)，3 处：``WebUISectionConfig``、
+   ``get_compat_config(..., "max_retries", 3)``、``config.toml.default``。
 
-1. **``bark_timeout``** (10s)，6 source:
-   - ``shared_types.NotificationSectionConfig`` Pydantic authoritative
-   - ``notification_manager.NotificationConfig.bark_timeout`` class default
-   - ``coerce_bark_timeout`` validator fallback (``except: return 10``)
-   - ``from_config_file()`` parser: ``cfg.get("bark_timeout", 10)``
-   - ``_set_runtime_config()``: 同上
-   - ``config.toml.default``: ``bark_timeout = 10``
-
-2. **``retry_count``** (3 retries)，6 source（同 ``bark_timeout`` 结构）:
-   - ``shared_types.NotificationSectionConfig``
-   - ``notification_manager.NotificationConfig.retry_count``
-   - ``coerce_retry_count`` validator fallback
-   - 2 个 ``cfg.get("retry_count", 3)`` parser fallback
-   - ``config.toml.default``: ``retry_count = 3``
-
-3. **``http_request_timeout``** (30s)，3 source:
-   - ``shared_types.WebUISectionConfig``
-   - ``service_manager.py`` ``get_compat_config(..., "timeout", 30)``
-   - ``config.toml.default``: ``http_request_timeout = 30``
-
-4. **``http_max_retries``** (3 retries)，3 source:
-   - ``shared_types.WebUISectionConfig``
-   - ``service_manager.py`` ``get_compat_config(..., "max_retries", 3)``
-   - ``config.toml.default``: ``http_max_retries = 3``
-
-R284 lock 了 backend timeout fallback drift；R290 把同 pattern 扩展到 4
-个 retry / timeout const，覆盖 18 处 hardcode site（6+6+3+3）。
-
-drift risk: 改 Pydantic default 但忘 TOML 模板 → 新装用户拿到旧默认；
-忘改 fallback parser → cfg 缺 key 时返回旧值；忘改 validator return →
-非法值 fallback 错。
+改 Pydantic 默认却漏 TOML 或 fallback 会让新装用户或缺键路径拿到旧值。
 """
 
 from __future__ import annotations
@@ -117,7 +90,7 @@ class TestBarkTimeout6Source(unittest.TestCase):
             )
 
     def test_config_toml_default(self) -> None:
-        """``config.toml.default`` ``bark_timeout = 10`` (行首)。
+        """``config.toml.default`` ``bark_timeout = 10``（行首）。
 
         ``unittest.assertRegex`` 不支持 MULTILINE 旗，所以用显式 ``re.search``。
         """
@@ -241,8 +214,7 @@ class TestHttpMaxRetries3Source(unittest.TestCase):
 
 
 class TestTestFileDocumentsAuthoritativeSources(unittest.TestCase):
-    """meta-doc: 本测试文件 docstring 必须列出 4 个 const 的所有 source（便于
-    后续 R\\d+ 第三轮扩展时知道在哪里更新）。"""
+    """本文件 module docstring 须列出四个常量及各自 source 列表。"""
 
     def test_docstring_mentions_all_4_consts(self) -> None:
         src = _read(Path(__file__))
@@ -255,17 +227,8 @@ class TestTestFileDocumentsAuthoritativeSources(unittest.TestCase):
             self.assertIn(
                 const,
                 src,
-                f"R290 test docstring must list `{const}` as one of the 4 audit-2 consts",
+                f"test docstring must list `{const}` as one of the four cross-source consts",
             )
-
-    def test_docstring_mentions_r284_lineage(self) -> None:
-        """必须明确标记 R284 第二轮"。"""
-        src = _read(Path(__file__))
-        self.assertIn(
-            "R284",
-            src,
-            "R290 test docstring must reference R284 (cycle-26) as the 第一轮 anchor",
-        )
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""R575 regression coverage for submit image FormData indexed loop."""
+"""Submit-task feedback must append images with an indexed loop, not forEach."""
 
 from __future__ import annotations
 
@@ -166,8 +166,7 @@ def test_submit_task_feedback_uses_indexed_image_loop() -> None:
     submit_body = _extract_function(_source(), "async function submitTaskFeedback(")
 
     assert "selectedImages.forEach((img, index)" not in submit_body
-    # R936: the images are passed in (collectImagesForTask); the composer's selectedImages are only
-    # cleared after a successful submit of the task on screen.
+    # Images come from collectImagesForTask; selectedImages clears only after on-screen submit succeeds.
     assert "selectedImageCount" not in submit_body
     assert "selectedImages[imageIndex]" not in submit_body
     assert "const imageCount =" in submit_body

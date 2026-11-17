@@ -1,41 +1,9 @@
-"""R795 — 配置文件里写旧名字（文档承诺兼容的那几个）真的生效。
+"""配置里写文档承诺的旧键名必须生效。
 
-事故现场
---------
-``docs/configuration.md`` 的 "Backward compatibility" 一节承诺：
+``_merge_config`` 会在读取前用默认值填满新键，只写旧键时旧值进不了新键；保存还可能把默认新键写回文件。
 
-* feedback：``timeout`` → ``backend_max_wait``，``auto_resubmit_timeout`` → ``frontend_countdown``
-* web_ui：``max_retries`` → ``http_max_retries``，``retry_delay`` → ``http_retry_delay``
-
-代码里也确实有读取逻辑——``get_compat_config(section, new, old, default)``："新键在就用新键，
-否则用旧键，再否则用默认值"。可是 ``ConfigManager._load_config`` 在任何人读取之前就把默认值合并进了
-配置（``_merge_config``），于是 **新键永远在**，值是默认值，旧键一次都没被读到：
-
-* 只写了 ``auto_resubmit_timeout = 120`` 的配置文件，倒计时跑的是 240；
-* 只写了 ``timeout = 900``，MCP 侧的等待跑的是 600；
-* 只写了 ``max_retries = 7``，Web UI 的 HTTP 重试是 3 次；
-* ``web_ui.timeout`` → ``http_request_timeout`` 代码里有、文档没写，同样失效。
-
-更糟的是第一次保存：``_update_toml_table`` 把内存配置里 **所有** 键写回文件，包括默认值填出来的
-新键。只写了旧名字的文件，在 Web UI 里改任何一项设置之后多出一行 ``frontend_countdown = 240``，
-把用户自己写的旧值永久盖掉。
-
-没人发现，是因为这几个读取点的测试都把 ``get_section`` 换成了手写的 dict（里面没有被默认值填满的
-新键）；``get_compat_config`` 自己的测试也只喂手写 dict。
-
-契约
-----
-* 文件里只有旧名字：加载时把它的值放到新名字上，之后和直接写新名字完全一样——同样的校验、范围
-  裁剪、R791 的"读不出来就用默认值"。
-* 两个都有：新名字赢（哪怕新名字写的恰好是默认值）。
-* 只认表里的 5 对，而且只在对应的那一段里；别的段里同名的键（``notification.retry_delay`` 是现行
-  名字）不动。
-* 加载本身不改文件，旧键留在原处；日志里有一条 INFO 提示"这是旧名字，已按新名字读取"。
-* 旧版的 ``config.jsonc`` / ``config.json`` 迁移成 TOML 时也一样：模板里的新键带着默认值，
-  旧名字不先放到新名字上就会被盖住。
-* 保存时（通过 Web UI 或接口改了设置）会把合并了默认值的配置写回文件；写回去的是旧名字对应的值，
-  不是默认值——否则保存一次，用户写的旧值就在文件里被默认值永久盖掉。没有改动的进程退出时
-  不写文件（R1005），旧值原样留着。
+契约：仅旧键时映射到新键；新旧并存时新键优先；只认文档五对别名且仅在对应段；加载不改文件；
+JSON/JSONC 迁移前须先映射旧键；保存写回用户值而非占位默认；未改配置退出时不写盘。
 """
 
 from __future__ import annotations
@@ -66,7 +34,7 @@ CONFIG_LOGGER = "ai_intervention_agent.config_manager"
 HINT_LOGGER = "ai_intervention_agent.config_utils"
 REPO = Path(__file__).resolve().parent.parent
 
-# (段, 旧名, 新名, 写在文件里的值, 加载后新名上的值)——写的值都和默认值不同
+# (段, 旧名, 新名, 写在文件里的值, 加载后新名上的值)；写的值都和默认值不同
 PAIRS: list[tuple[str, str, str, Any, Any]] = [
     ("feedback", "timeout", "backend_max_wait", 900, 900),
     ("feedback", "auto_resubmit_timeout", "frontend_countdown", 120, 120),
@@ -505,8 +473,7 @@ class TestSaving:
     def test_a_save_keeps_the_value_the_user_wrote(
         self, make_manager: Callable[..., ConfigManager], tmp_path: Path
     ) -> None:
-        """修之前：保存把默认值填出来的 ``frontend_countdown = 240`` 写进文件，
-        盖掉用户写的 ``auto_resubmit_timeout = 120``——这个旧值永远丢了。"""
+        """保存不得用默认值新键盖住用户写的旧键值。"""
         manager = make_manager(LEGACY_ONLY)
         manager.set("feedback.prompt_suffix", "\nnext", save=False)
         manager._save_config_immediate()
@@ -740,8 +707,7 @@ class TestRealProcess:
         assert sections["web_ui"]["http_retry_delay"] == 2.5
         assert sections["web_ui"]["http_request_timeout"] == 41
 
-        # R795 之前，退出时写回的是默认值（frontend_countdown = 240），旧值在第一次退出时就被盖死；
-        # 没有改动的进程退出时不写文件（R1005），文件就是用户写的样子，旧值还在。
+        # 未改配置退出时不写盘，文件应仍含用户写的旧键与值。
         text = path.read_text(encoding="utf-8")
         assert text == _toml(LEGACY_ONLY)
         assert re.search(r"^auto_resubmit_timeout = 120$", text, re.MULTILINE), text

@@ -1,33 +1,8 @@
-"""R195 / Cycle 5 · POST /api/system/rotate-api-token 测试套件。
+"""POST /api/system/rotate-api-token：本机 loopback 轮换 API token 并写配置。
 
-背景
-----
-CR#18 §4.4(b) 把 ``POST /api/system/rotate-api-token`` 列为「low priority
-follow-up」——R189 的 ``api_token`` 字段是「配置后用到挂掉」的静态凭据，
-但 NIST SP 800-63B 推荐共享密钥 30-90 天 rotation。如果只能通过「编辑
-config.toml + 重启进程」rotation，对 24/7 运行的 server 来说成本高且会
-打断 in-flight feedback tasks。
-
-R195 让本机 admin 通过 HTTP 端点请求生成新 token + 写入 config + 立即
-生效，无需进程重启。**强制 loopback-only**——不接受 token 鉴权——避免
-被盗 token 自动续期的攻击路径。
-
-设计要点（与 implementation 对齐）
-================================
-- ``_is_loopback_request()`` 而**不**是 ``_is_authorized()``：强制本机；
-- ``secrets.token_urlsafe(32)`` 生成 ~43 char URL-safe random token；
-- ``cfg.update_network_security_config({"api_token": new_token})`` 写入
-  （走现有 R189 + R193 的 hot-reload + cache invalidation 链路）；
-- 响应体**含明文 token**——这是 rotation 端点的**唯一**返回时机；
-- rate-limit 5/hour（admin 工具偶尔调，攻击者高频立即限流）；
-- 写入失败 → 500，旧 token 保持有效（fail-safe，不锁本机管理员出去）。
-
-测试覆盖（13 cases / 4 invariant classes）：
-
-1. **Loopback gate**（3 cases）
-2. **Token generation contract**（4 cases）
-3. **Config persistence + cache invalidation**（3 cases）
-4. **失败兜底 / 边界**（3 cases）
+用 ``secrets.token_urlsafe(32)``；``update_network_security_config`` 热加载；
+响应含明文 token（仅此一次）；限速 5/hour；写入失败时 500，旧 token 仍有效。
+不接受 token 鉴权（防盗链续期）。
 """
 
 from __future__ import annotations
@@ -68,8 +43,7 @@ class _RotateRouteBase(unittest.TestCase):
 
 
 class TestLoopbackGate(_RotateRouteBase):
-    """R195 强制 loopback-only，**不**接受 token 鉴权——这是 R195 区别
-    于其他 R189 升级过的端点的关键差异。"""
+    """轮换端点仅 loopback，附 token 仍 403。"""
 
     def test_non_loopback_returns_403(self) -> None:
         from ai_intervention_agent.web_ui_routes import system as system_module
@@ -83,8 +57,7 @@ class TestLoopbackGate(_RotateRouteBase):
         self.assertIn("loopback", body["error"].lower())
 
     def test_non_loopback_with_valid_token_still_403(self) -> None:
-        # 关键差异：即使附上正确 token，仍然 403——R195 不接受 token
-        # 鉴权，避免被盗 token 自动续期攻击路径。
+        # 即使带上正确 token 仍 403
         from ai_intervention_agent.web_ui_routes import system as system_module
 
         fake_token = "valid-r195-test-token-32xx-xxxxxxxxx"
@@ -143,18 +116,17 @@ class TestTokenGenerationContract(_RotateRouteBase):
         self.assertIsInstance(body["api_token"], str)
 
     def test_token_length_meets_minimum(self) -> None:
-        # token_urlsafe(32) → ~43 char base64url。R189 要求 ≥ 16 chars，
-        # R195 应该远超此下限。
+        # token_urlsafe(32) 约 43 个 base64url 字符，须远超配置里的最小长度 16
         resp = self._rotate()
         body = resp.get_json()
         self.assertGreaterEqual(
             len(body["api_token"]),
             32,
-            f"R195 generated token too short: {len(body['api_token'])} < 32",
+            f"generated token too short: {len(body['api_token'])} < 32",
         )
 
     def test_two_rotations_produce_different_tokens(self) -> None:
-        # 关键不变量：连续两次 rotation 必须产生不同 token——否则 entropy
+        # 连续两次 rotation 必须产生不同 token，否则 entropy
         # 来源有问题（secrets.token_urlsafe 错误使用 / random seed 固化）
         resp1 = self._rotate()
         resp2 = self._rotate()
@@ -222,8 +194,7 @@ class TestConfigPersistence(_RotateRouteBase):
         cfg.update_network_security_config({"api_token": ""})
 
     def test_cache_invalidated_so_is_authorized_uses_new_token(self) -> None:
-        # 与 R193 hot-reload 测试一致：rotation 后下一次 _is_authorized()
-        # 应该立即使用新 token，没有缓存延迟
+        # rotation 后 _is_authorized 须立即读到新 token
         from ai_intervention_agent.web_ui_routes import system as system_module
 
         with patch.object(system_module, "_get_client_ip", return_value="127.0.0.1"):
@@ -266,7 +237,7 @@ class TestFailureBoundary(_RotateRouteBase):
         self.assertIn("old token", body["error"].lower())
 
     def test_persist_failure_response_does_not_contain_token(self) -> None:
-        # 失败路径**不**应回传新生成的 token——避免「写入失败但 token
+        # 失败路径不应回传新生成的 token，避免「写入失败但 token
         # 被泄漏」+ admin 误以为是新 token 但实际旧 token 仍生效的混乱
         from ai_intervention_agent.web_ui_routes import system as system_module
 

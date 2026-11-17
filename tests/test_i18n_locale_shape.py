@@ -1,16 +1,7 @@
-"""Locale JSON 形状校验门禁（Batch-3 H13）。
+"""locale JSON 须为对象树且叶子为字符串。
 
-``resolve()`` / ``t()`` 合约要求 locale 是「对象树 + 字符串叶子」；
-坏数据进 main 后 Batch-2 H11 只能在 call-time warn 已经太晚——本脚本
-lint-time 就挡回 PR。i18next/polyglot/formatjs 都有同款校验。
-
-合约：
-  * 默认扫 ``static/locales/`` + ``packages/vscode/locales/``；
-  * ``--locales-dir`` 自定义 dir（本测试用它避开真实 bundle）；
-  * 递归：叶子必须是 ``str``，interior 必须是 ``dict``；数字/布尔/null/数组皆违规；
-  * 空 dict 合法（namespace 占位）；
-  * 干净 → exit 0；违规 → exit 1 + ``path › key.path :: reason`` stderr；
-  * 对 ``_pseudo/pseudo.json`` 同样生效。
+校验脚本默认扫 ``static/locales/`` 与 ``packages/vscode/locales/``；
+违规 exit 1。空 dict 合法；``_pseudo/pseudo.json`` 同规则。
 """
 
 from __future__ import annotations

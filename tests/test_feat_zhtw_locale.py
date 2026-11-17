@@ -1,35 +1,6 @@
-"""feat-zhtw-locale (§3.3) 回归契约
+"""zh-TW locale：``gen_zhtw_from_zhcn.py``、schema 与前后端 ``normalizeLang`` 对齐。
 
-实现：scripts/gen_zhtw_from_zhcn.py 派生 zh-TW.json + i18n.js / i18n.py /
-server_config.py / web_ui.py 一等支持 zh-TW BCP-47 tag。
-
-设计原则
---------
-1. **零运行时依赖**：转换脚本是 dev-only，运行时通过 ``loadLocale``
-   按需 fetch zh-TW.json，不影响 zh-CN/en 用户的 bundle 体积。
-2. **BCP-47 折叠**：zh-TW / zh-HK / zh-MO / zh-Hant* 都 normalize 到
-   ``zh-TW``；其余 zh-* (zh-CN / zh-Hans / zh-SG / zh-MY) 继续走
-   ``zh-CN``，与 ``static/js/i18n.js`` ``normalizeLang`` 行为一致。
-3. **schema 同构**：zh-TW.json 必须和 zh-CN.json 拥有完全相同的 key 树
-   （除顶层 ``_meta`` 是 zh-TW 特有的元数据），下游 ``_resolvePath``
-   不会因为缺 key 落到 fallback 英文。
-4. **MVP 翻译质量**：脚本通过 phrase + char 双层映射做转换；不保证
-   原生级别质量。``_meta.translationNote`` 字段公开邀请 PR review。
-
-锁定的不变量
-------------
-A. 脚本存在 + 输出 zh-TW.json 存在 + 注入 ``_meta``
-B. zh-TW.json schema ≡ zh-CN.json schema（除 _meta）
-C. zh-TW.json 关键 GUI 文案确实包含繁体特有字符（不是简体残留）
-D. 前端 i18n.js ``normalizeLang`` 把 zh-TW / zh-Hant / zh-HK / zh-MO
-   都折叠到 ``zh-TW``；zh-CN / zh-Hans 仍走 ``zh-CN``
-E. 后端 i18n.py SUPPORTED_LANGS 含 zh-TW；``normalize_lang`` 行为
-   与前端对齐；``_MESSAGES["zh-TW"]`` 完整覆盖所有 key
-F. server_config.WebUIConfig.SUPPORTED_LANGS 含 zh-TW
-G. web_ui.py ``/api/update-language`` 白名单含 zh-TW
-H. web_ui.html ``<select id="language-select">`` 有 zh-TW option
-I. en.json / zh-CN.json 新增 ``settings.langZhTW`` key
-J. CSRF/SSRF 加固：``normalizeLang('evil/path')`` 不会回传原值
+zh-TW.json 与 zh-CN 同 key 树；繁体抽检、语言白名单、``langZhTW`` 与 SSRF 加固见 A–J 段测试。
 """
 
 from __future__ import annotations
@@ -94,7 +65,7 @@ class TestArtifactsExist(unittest.TestCase):
 # B. schema 同构
 # ============================================================
 class TestSchemaParity(unittest.TestCase):
-    """zh-TW.json (除 _meta) 必须和 zh-CN.json key tree 完全一致。
+    """zh-TW.json（除 _meta）必须和 zh-CN.json key tree 完全一致。
 
     这保证用户切到 zh-TW 时，所有 data-i18n key 都能 hit，而不会
     fallback 到英文（更不会塌陷成 raw key）。
@@ -134,10 +105,10 @@ class TestSchemaParity(unittest.TestCase):
 # C. 翻译质量抽检
 # ============================================================
 class TestTranslationQuality(unittest.TestCase):
-    """对几个高频 GUI 文案做关键 traditional-only 字符断言。
+    """对几个高频 GUI 文案做 traditional-only 字符断言。
 
     不要求字符串完全 match（防止术语二次校订时把测试改崩），只断言
-    contains 关键繁体字符——验证脚本至少没有 ship 纯简体字符串。
+    含常见繁体字形，避免脚本误放行纯简体字符串。
     """
 
     def setUp(self) -> None:
@@ -314,9 +285,7 @@ class TestLangZhTwI18nKey(unittest.TestCase):
         self.assertEqual(data["settings"]["langZhTW"], "繁體中文")
 
 
-# ============================================================
-# J. SSRF 加固（CodeQL R72-D fallback 不应被 zh-TW 改动破坏）
-# ============================================================
+# J. SSRF：非法 lang 不得原样进入 fetch URL
 class TestSsrfHardeningPreserved(unittest.TestCase):
     def test_normalize_attacker_path_falls_back(self) -> None:
         from ai_intervention_agent.i18n import normalize_lang

@@ -1,23 +1,11 @@
-"""R1006: ``POST /api/tasks`` takes only task IDs that the page and the VS Code panel can address.
+"""``POST /api/tasks`` accepts only task IDs the page and VS Code panel can address.
 
-The MCP server generates every task ID it uses (``server_config._generate_task_id``: a cleaned
-project name, ``-`` and a UUID), and that generator says why the ID must stay plain: it goes into URL
-paths, query strings, CSS attribute selectors, HTML attributes and logs.  The route that creates the
-task took any non-blank string, though, and any client that can reach the API can call it.  The page
-and the panel address a task as ``/api/tasks/<encodeURIComponent(id)>/<action>``, so:
+Generated IDs are plain (URL paths, query strings, selectors, logs). The create route
+once accepted any string, which produced unanswerable ghosts: ``/`` in IDs, ``..`` path
+segments, and 100k-character IDs.
 
-* an ID with ``/`` was created and then answered ``404`` to its details, its answer and its closing,
-  because Werkzeug decodes ``%2F`` before it matches the route: a question nobody could answer or
-  remove, kept across restarts and counted against the ten places of the queue;
-* ``.`` and ``..`` are not encoded, and a browser resolves them as path segments, so the answer to a
-  task called ``..`` went to ``/api/submit``, which gives an answer without a ``task_id`` to the active
-  task: the user's answer reached another question;
-* a 100 000-character ID was created, and no client could send the URL that names it.
-
-The route now refuses ``.``, ``..``, an ID with ``/`` or a control character, and one longer than 512
-characters (a generated ID is at most a 255-character directory name, ``-`` and 36 characters), with
-``400`` and a sentence that says which.  Every other ID is taken as before, and every ID it takes is
-one the page can address.
+The route now returns ``400`` for ``.``, ``..``, ``/``, control characters, or length
+over 512. Other IDs are unchanged.
 """
 
 from __future__ import annotations

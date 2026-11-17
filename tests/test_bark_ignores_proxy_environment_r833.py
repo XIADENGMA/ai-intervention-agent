@@ -1,31 +1,14 @@
-"""R833: the docs say that the Bark push does not use a proxy, and that is what it does.
+"""Docs and code agree: Bark push ignores HTTP proxy environment variables.
 
-``BarkNotificationProvider`` builds its client with an explicit ``trust_env=False`` (R782), so the
-push goes straight to ``bark_url`` whatever ``HTTP_PROXY`` / ``HTTPS_PROXY`` / ``ALL_PROXY`` (either
-case) or the operating system's proxy settings say, and the notification settings have no proxy
-option. The behaviour is not new (a client that is handed a transport never read the environment, so
-R782 only had to write it down in the code), but nothing in the documentation said so, and on a
-network that reaches the Internet only through a proxy it looks like a bug:
-``curl -v "$BARK_URL/$DEVICE_KEY/test"`` works in the terminal (which has the proxy variables), the
-push never arrives, and nothing in the log says why.
+``BarkNotificationProvider`` uses ``trust_env=False``, so pushes go to ``bark_url`` even when
+``HTTP_PROXY`` / ``HTTPS_PROXY`` / ``ALL_PROXY`` (any case) or the OS proxy is set.
+``NotificationConfig`` has no proxy field. On proxy-only networks, terminal ``curl`` to Bark can
+work while the app push does not, which looks like a silent failure.
 
-The configuration reference and the troubleshooting guide (both languages) now say it, and say what
-to do about it. This module keeps the sentence true and in place:
-
-A. The real provider against a real HTTP server on a loopback port, with every proxy variable in the
-   environment pointing at a stand-in proxy: the Bark server gets the push, the proxy hears nothing,
-   and the client declares ``trust_env=False`` (the one switch that covers ``HTTPS_PROXY`` too: a TLS
-   server on a loopback port is not worth a test, and R782 scans the package for every ``httpx`` call
-   that leaves it out). A control run with a default ``httpx`` client and the same environment *does*
-   go through the proxy, per variable, so the stand-in is able to catch what it should (the test would
-   pass for the wrong reason otherwise: httpx does not bypass ``localhost``).
-B. There is no proxy setting for Bark to read: no field of ``NotificationConfig`` mentions one.
-C. The documentation, in English and zh-CN: one paragraph of the troubleshooting section for
-   notifications (§4) names the three variables and ``bark_url`` and tells the symptom; the
-   configuration reference says it under the notification table and links to that section; the
-   link's anchor is the heading's own slug; both languages say the same things.
-
-A is a pin: it passes on the code before this change. C is what was missing.
+This file checks: (1) a live provider hits a loopback Bark server and never the stand-in proxy,
+with ``trust_env=False`` on the client; a default ``httpx`` client with the same env still uses the
+proxy as a control. (2) No proxy knob in notification settings. (3) English and zh-CN docs name the
+variables, ``bark_url``, the symptom, and cross-link configuration and troubleshooting.
 """
 
 from __future__ import annotations
@@ -61,8 +44,7 @@ HTTP_ADDRESS_VARIABLES = ("HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy")
 
 @pytest.fixture(autouse=True)
 def _disable_real_network_requests() -> None:
-    """Replace the guard of ``conftest.py`` for this module only (see R823): the tests talk to
-    servers of their own on loopback ports."""
+    """Replace the ``conftest.py`` network guard for this module; tests use loopback servers."""
 
 
 class FakeProxy:

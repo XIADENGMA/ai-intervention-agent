@@ -1,25 +1,9 @@
-"""R791 — one unusable value in ``config.toml`` must not take the whole section, or the server, down.
+"""One bad value in ``config.toml`` must not reject a whole section or stop the server.
 
-``ConfigManager._validate_section`` validated a section as a whole.  When a single value
-could not be read — a boolean written as ``""``, ``"maybe"``, ``"enabled"``, a list — pydantic
-rejected the whole section and ``get_section`` handed back the *raw* dict: no coercion and no
-clamping for any of the other keys either.  ``NotificationConfig.from_config_file`` trusts
-``get_section`` ("already coerced and clamped") and builds a strict model from it, so the
-raw dict made the constructor raise, ``NotificationManager()`` raised ``NotificationError``
-while the module was being imported, and ``server_feedback`` only catches ``ImportError``:
-
-* ``import ai_intervention_agent.server`` failed, and so did the real stdio MCP server — the
-  client reported a server that never came up;
-* ``ai-intervention-agent --print-config`` printed a traceback;
-* the Web UI answered ``/api/system/health`` with 503.
-
-Integer settings never behaved like that (``_clamp_int`` returns the field's default for
-anything it cannot read), and ``[network_security]`` validates key by key with its own
-fallbacks.  Now the section does as well: a key whose value cannot be read falls back to its
-default — with a warning that names the key and never prints the value — and every other key
-is coerced and clamped as usual.  ``inf`` (TOML ``inf``) was the same kind of failure for
-integer settings: ``int(float("inf"))`` raises ``OverflowError``, which the clamping
-validators did not catch.
+If pydantic could not read one key, ``get_section`` used to return a raw dict and
+``NotificationManager`` import failed. Per-key fallback now logs a warning (key only, never
+the value) and other keys still coerce. TOML ``inf`` on integer fields is handled like other
+unreadable values.
 """
 
 from __future__ import annotations
@@ -97,7 +81,7 @@ class TestAValueNobodyCanReadFallsBackToItsDefault:
         assert result[field] == _default(section, field)
 
     def test_the_rest_of_the_section_is_still_coerced_and_clamped(self) -> None:
-        """Before: the whole raw dict came back — ``250`` stayed ``250``, ``"7"`` stayed a string."""
+        """Before: the whole raw dict came back: ``250`` stayed ``250``, ``"7"`` stayed a string."""
         result = ConfigManager._validate_section(
             "notification",
             {
@@ -270,7 +254,7 @@ def test_the_server_module_imports_with_an_unreadable_notification_boolean(
     tmp_path: Path, literal: str
 ) -> None:
     """Before: ``NotificationError`` at import, which ``server_feedback`` (it only catches
-    ``ImportError``) let through — the MCP server never started."""
+    ``ImportError``) let through, so the MCP server never started."""
     config = _config_file(tmp_path, f"[notification]\nbark_enabled = {literal}\n")
     env = {
         **os.environ,

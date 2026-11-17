@@ -1,39 +1,8 @@
-"""Loop engineering 契约测试（docs/loop-engineering-design-notes.zh-CN.md）。
+"""Loop engineering contracts: Task fields, persistence, HTTP APIs, and loop history.
 
-覆盖面：
-
-P1（数据面）：
-
-1. **Task 模型**：5 个可选字段存在、默认 None（旧客户端零破坏）。
-2. **add_task normalize**：strip → 空归 None → 超长截断（与
-   feedback_placeholder / header_label 同模式）；非 str 静默归 None。
-3. **持久化 round-trip**：_persist 落盘 5 字段；_restore 回灌；
-   **旧快照缺 key 时兼容**（与 R702 explicit 标记同一兼容模式）。
-4. **HTTP API**：POST /api/tasks 透传；GET /api/tasks（列表）、
-   GET /api/tasks/<id>（详情）、GET /api/tasks/export（导出）返回。
-5. **/api/config**：active 任务分支返回 loop 上下文。
-6. **MCP 工具**：interactive_feedback 签名含 5 个可选参数，且
-   payload 透传代码存在（静态断言，不起真实 server）。
-
-界面（R896 精简）：
-
-7. **tab 轮次徽标**：Web 的 createTaskTab 与 VS Code webview 的 tab 渲染
-   iteration_label（``.task-tab-iter``）——loop 字段如今留在界面上的唯一
-   位置。标签栏下方的「循环信息卡片」（loop id / 阶段 / 轮次芯片、循环目标、
-   完成标准、「历史轮次」折叠面板）连同它的 i18n 键、样式、脚本已在 R896
-   整体移除，「它不再出现」由 test_loop_card_and_code_hover_gone_r896.py 守护。
-
-P3（完成轮次台账 —— metadata 保留策略）：
-
-8. **台账捕获**：complete_task 记录 loop 成员轮次（verdict 截断、
-   图片只记数量、无 prompt 大字段）；非 loop 任务零记录。
-9. **核心语义**：cleanup 删除任务本体后台账仍可回看（P3 的存在意义）。
-10. **有界性**：每 loop 最多 50 轮（丢最旧）；最多 20 个 loop
-    （驱逐最久未更新）。
-11. **loop 级属性**：objective / success_criteria 最后一个非空值胜出。
-12. **持久化**：台账随快照 round-trip；旧快照缺 key → 空台账兼容；
-    clear_all_tasks 全量重置。
-13. **HTTP API**：GET /api/loops 返回台账 + live_tasks 投影。
+P1：5 个可选字段、normalize、快照 round-trip、任务 API、``/api/config``、MCP 签名。
+界面只剩 tab 上的 ``iteration_label``；大块循环卡片已移除（另有测试守护）。
+P3：完成轮次台账、有界（50 轮 / 20 loop）、``GET /api/loops``。
 """
 
 from __future__ import annotations
@@ -121,7 +90,7 @@ class TestAddTaskNormalization(unittest.TestCase):
         from typing import Any, cast
 
         q = self._fresh_queue()
-        # cast(Any, ...) 显式让 ty 接受非 str 输入——运行时契约是
+        # cast(Any, ...) 让 ty 接受非 str 输入；运行时由
         # _normalize_optional_text 把非 str 静默归 None
         ok = q.add_task(
             task_id="t2",
@@ -212,11 +181,7 @@ class TestPersistRestoreRoundTrip(unittest.TestCase):
 
 
 class TestHttpApiPassthrough(unittest.TestCase):
-    """Layer 4：POST 透传 + 3 个 GET 返回（Flask test client）。
-
-    跟随 R125 export 测试的既定模式：真实 TaskQueue 单例 + 每个测试
-    前 ``clear_all_tasks()``，不 patch。
-    """
+    """Layer 4：POST 透传与三个 GET（Flask test client，真实 TaskQueue，每测前 ``clear_all_tasks()``）。"""
 
     _ui: Any = None
     _client: Any = None
@@ -328,9 +293,7 @@ class TestMcpToolSurface(unittest.TestCase):
             self.assertIn(f'"{field}": {field}', src)
 
 
-# ---------------------------------------------------------------------------
-# 界面：tab 上的轮次徽标（标签栏下方的循环信息卡片已在 R896 移除）
-# ---------------------------------------------------------------------------
+# 界面：tab 轮次徽标
 
 MULTI_TASK_JS = (
     REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "multi_task.js"
@@ -434,7 +397,7 @@ class TestLoopLedgerCapture(unittest.TestCase):
         self.assertEqual(loop["rounds"][0]["verdict"]["user_input"], "first verdict")
 
     def test_ledger_survives_cleanup(self) -> None:
-        """P3 核心：任务本体被清理后历史轮次仍可回看。"""
+        """任务本体被清理后，历史轮次仍可回看。"""
         self.q.add_task(task_id="r1", prompt="p", loop_id="lp")
         self.q.complete_task("r1", _result("round 1 verdict"))
         removed = self.q.cleanup_completed_tasks(age_seconds=0)
@@ -625,7 +588,7 @@ class TestLoopsHttpApi(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls) -> None:
-        # 台账跨重启持久化，测试残留会漂进开发者的真实 tasks.json——
+        # 台账跨重启持久化，测试残留会漂进真实 tasks.json；
         # 类级兜底清一次（每个测试的 setUp 已保证独立性）
         from ai_intervention_agent.task_queue_singleton import get_task_queue
 

@@ -1,4 +1,4 @@
-"""R528 regression coverage for VS Code status-poll new-task logging."""
+"""Regression coverage for VS Code status-poll new-task logging."""
 
 from __future__ import annotations
 

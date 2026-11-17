@@ -1,4 +1,4 @@
-"""R456 · CI gate must verify generated static assets without rewriting them."""
+"""CI gate verifies generated static assets without rewriting them."""
 
 from __future__ import annotations
 
@@ -35,5 +35,5 @@ def test_workflow_docs_do_not_claim_ci_mode_writes_static_artifacts() -> None:
         for phrase in forbidden:
             assert phrase not in text, (
                 f"{path.name} still says CI mode may write static artifacts; "
-                "R456 made ci_gate.py --ci check-only for minify/precompress"
+                "ci_gate.py --ci is check-only for minify/precompress"
             )

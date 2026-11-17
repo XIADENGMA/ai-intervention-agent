@@ -1,4 +1,4 @@
-"""R520 regression coverage for lazy ``/api/tasks/export?since=`` filtering."""
+"""Lazy ``/api/tasks/export?since=`` filtering behavior."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ class TestTasksExportLazySinceFilterSource(unittest.TestCase):
         self.assertNotIn(
             "tasks = [t for t in tasks if _task_modified_since(t, since_dt)]",
             source,
-            "R520: since filtering must not allocate a second tasks list before export",
+            "since filtering must not allocate a second tasks list before export",
         )
         self.assertIn("tasks_iter = iter(tasks)", source)
         self.assertIn("for task in tasks_iter:", source)

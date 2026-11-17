@@ -1,41 +1,12 @@
-"""R883: a user who is still typing does not lose the task to the backend.
+"""Typing while the countdown runs must not lose the task on the backend.
 
-What went wrong
----------------
-While the user types, the page keeps the countdown alive: when 15 s are left it asks the
-server for 60 s more (``POST /api/tasks/<id>/extend``) and, at zero, it *holds* instead of
-auto-submitting (R689 / R699).  That typing extension drew on the same 3-extension quota as
-the (retired) manual "+60 s" button.  Once the quota was gone the page still held at zero
-for as long as the user kept typing, but the backend does not know about the page: its wait
-(``wait_for_task_completion``) looks at ``remaining_time`` after the first timeout, finds
-``0`` and closes the task 40 s (``BACKEND_BUFFER``) after the last deadline.  With the
-defaults that is about 460 s in: somebody typing a long answer found the task gone, and the
-text they sent afterwards got a ``404``.  The draft is stored under the task id, so the
-agent's next request (a new task) does not get it back either.
+The UI can hold at zero and request typing extensions. Those used to share the manual
+extend quota; the backend still closed idle tasks after ``BACKEND_BUFFER``, so long answers
+could hit ``404`` after submit.
 
-What is pinned now
-------------------
-* ``Task.extend_deadline(..., typing_max_extends=N)`` is a *typing* extension: it counts in
-  ``typing_extends_used`` against ``N`` and leaves ``extends_used`` / the manual quota alone.
-  ``None`` (the default) is the old manual extension.  The other refusals (completed, frozen,
-  seconds out of range) are the same for both.
-* ``POST /api/tasks/<id>/extend`` takes ``reason``: ``manual`` (the default) or ``typing``;
-  anything else is ``400 invalid_reason``.  A typing extension is refused with
-  ``422 extends_limit_reached`` after ``COUNTDOWN_TYPING_EXTENDS_MAX`` of them, and the two
-  counters do not use each other up.
-* The cap must be reached **before** the backend gives up, otherwise the page would still be
-  holding for a task the backend has closed: the longest the page can keep a task alive by
-  typing (``COUNTDOWN_TYPING_EXTENDS_MAX`` steps of 60 s) is shorter than the least that the
-  backend's probes cover (``_DEADLINE_EXTENSION_PROBE_MAX`` x
-  ``TYPING_HOLD_TRIGGER_S - 1 + BACKEND_BUFFER`` s).
-* Both front-ends (Web page and VS Code panel) send ``{"seconds": 60, "reason": "typing"}``,
-  do not look at the manual quota, also try while holding at zero, wait at least
-  ``TYPING_EXTEND_MIN_GAP_MS`` between two attempts (a failing request must not be retried on
-  every one-second tick, and the route allows 10 per minute), and, once the server answers
-  ``extends_limit_reached``, stop asking **and stop holding**: the typed text is submitted
-  instead of waiting for the backend to close the task.  A failure that is not a refusal
-  (offline, 5xx) keeps the page holding.  The same fallback is what a VS Code panel gets from
-  a server older than R883, which charges typing to the manual quota and ignores ``reason``.
+Pinned behavior: separate ``typing_extends_used`` from manual extends; ``POST .../extend``
+accepts ``reason=typing``; front ends respect ``extends_limit_reached`` by submitting instead
+of holding forever; typing cap plus hold window must stay within backend probe coverage.
 """
 
 from __future__ import annotations
@@ -333,7 +304,7 @@ class TestNumbersAgree:
         assert _int_from(_web(), pattern) == _int_from(_vscode(), pattern)
 
     def test_typing_counts_as_recent_for_the_same_time_in_both(self) -> None:
-        # R984: "typed in the last 10s" in docs/architecture.md
+        # aligns with architecture doc on recent typing activity
         pattern = r"TYPING_HOLD_IDLE_MS = ([0-9 *]+)"
         assert _int_from(_web(), pattern) == _int_from(_vscode(), pattern) == 10_000
 
@@ -604,6 +575,8 @@ def _vscode_script(case_js: str) -> str:
         _declaration(source, name)
         for name in (
             "lastFeedbackTypingAtMs",
+            "lastFeedbackTypingTaskId",
+            "activeTaskId",
             "typingAutoExtendInFlight",
             "typingAutoExtendNextAtMs",
             "typingAutoExtendBlockedTasks",

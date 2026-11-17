@@ -1,15 +1,6 @@
-"""P9·L7 — backend（Python）i18n 加固。
+"""Backend ``i18n.py`` message dicts stay in sync with server call sites.
 
-``i18n.py`` 是后端对位于 ``static/js/i18n.js`` 的一半——Flask/FastMCP
-层回传给 Web UI 的错误 / 通知文案。早期没测试覆盖，以下坑全是「沉默
-降级」：
-  * ``en`` 加了 key 但 ``zh-CN`` 没补 → 用户明明选中文仍出英文；
-  * 单侧 rename → 一侧 dead、另一侧 missing；
-  * ``{param}`` 占位符只在一侧 → call site 静默丢上下文；
-  * ``get_locale_message("does.not.exist")`` 从 route 走出来 → 只有打开
-    DevTools 才能发现。
-
-本文件锁合约，保整条链一致。每个测试的动机见各自 docstring。
+Guards en/zh-CN parity, placeholders, orphans, ``detect_request_lang``, and lookup edge cases.
 """
 
 from __future__ import annotations
@@ -25,12 +16,7 @@ i18n = importlib.import_module("ai_intervention_agent.i18n")
 
 ROOT = Path(__file__).resolve().parent.parent
 PKG_ROOT = ROOT / "src" / "ai_intervention_agent"
-# Every server-side module that can answer a request. The list used to be four
-# hand-picked files, which silently left ``skills.py`` and ``_request_body.py``
-# (R789 / R800) out of "which keys are used"; a new route module would have been
-# invisible to the orphan check the same way.
-# ``server_feedback.py`` is the one module outside the Web UI that writes text a person
-# reads: the title of the push for a new request (R830).
+# All server modules that resolve user-visible strings, including ``server_feedback.py``.
 SERVER_PY_GLOB = [
     PKG_ROOT / "web_ui.py",
     *sorted((PKG_ROOT / "web_ui_routes").glob("*.py")),
@@ -47,7 +33,7 @@ _CALL_RE = re.compile(
         (['\"])([a-zA-Z][a-zA-Z0-9_.-]*)\1
     """,
 )
-# ``{param}`` placeholder extractor (Python ``str.format`` style —
+# ``{param}`` placeholder extractor (Python ``str.format`` style;
 # distinct from the frontend's ``{{param}}`` Mustache syntax).
 _PLACEHOLDER_RE = re.compile(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
 
@@ -55,7 +41,7 @@ _PLACEHOLDER_RE = re.compile(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
 def _collect_backend_used_keys() -> set[str]:
     """Grep every server-side module for ``get_locale_message(...)``
     and ``msg(...)`` calls with a literal string first argument. We
-    use a regex rather than AST to stay robust against f-strings and
+    use a regex rather than AST to handle f-strings and
     multi-line call formatting that can confuse ``ast.walk``."""
     used: set[str] = set()
     for path in SERVER_PY_GLOB:
@@ -118,8 +104,8 @@ class TestBackendKeyCoverage:
     def test_no_orphan_keys(self) -> None:
         # Rationale: dead keys signal either a missed deletion (noise
         # for translators) or a typo at the call site (user-visible
-        # regression hiding in plain sight). We keep this strict —
-        # unlike the JS side which is still ramping — because the
+        # regression hiding in plain sight). We keep this strict
+        # (unlike the JS side which is still ramping) because the
         # backend dict is tiny (<50 entries).
         used = _collect_backend_used_keys()
         defined = set(i18n._MESSAGES["en"].keys())
@@ -134,8 +120,8 @@ class TestBackendLookup:
     """End-to-end sanity over the public API."""
 
     def test_missing_key_returns_key_like_js(self) -> None:
-        # Behavior parity with static/js/i18n.js::t() — missing keys
-        # echo back rather than crashing.
+        # Behavior parity with static/js/i18n.js::t(): missing keys
+        # echo back rather than raising.
         out = i18n.get_locale_message("totally.not.real", lang="en")
         assert out == "totally.not.real"
 
@@ -154,7 +140,7 @@ class TestBackendLookup:
 
     def test_placeholder_substitution(self) -> None:
         # Rationale: guard against a future refactor that swaps
-        # ``.format`` for ``.format_map`` or ICU — ``{detail}`` must
+        # ``.format`` for ``.format_map`` or ICU: ``{detail}`` must
         # continue to interpolate.
         out = i18n.get_locale_message(
             "notify.sendFailedDetail", lang="en", detail="timeout"
@@ -162,9 +148,7 @@ class TestBackendLookup:
         assert "timeout" in out
 
     def test_normalize_lang_collapses_variants(self) -> None:
-        # feat-zhtw-locale (§3.3): zh-TW / zh-HK / zh-MO / zh-Hant* 折叠到
-        # ``zh-TW``；其他 zh-* (zh-CN / zh-Hans / zh-SG / zh-MY) 走 ``zh-CN``。
-        # 与 ``static/js/i18n.js`` ``normalizeLang`` 行为对齐。
+        # Match ``static/js/i18n.js`` ``normalizeLang`` folding for Chinese variants.
         assert i18n.normalize_lang("zh-HK") == "zh-TW"
         assert i18n.normalize_lang("zh-MO") == "zh-TW"
         assert i18n.normalize_lang("zh-Hant") == "zh-TW"
@@ -177,12 +161,7 @@ class TestBackendLookup:
 
 
 class TestBackendDetectRequestLang:
-    """R78b：``detect_request_lang`` 三条 fallback 路径覆盖。
-
-    R76 之前未覆盖 Accept-Language 头解析（L100-105）+ config_manager
-    fallback（L112-114），导致 i18n.py 整体覆盖率只有 75.81%。本类把
-    三条路径 + 模板格式化失败兜底一并锁住。
-    """
+    """``detect_request_lang`` Accept-Language, config, and default fallbacks."""
 
     def test_detect_lang_from_accept_language_header_zh(self) -> None:
         """Accept-Language: zh-* → normalize 到 'zh-CN'。"""
@@ -201,11 +180,7 @@ class TestBackendDetectRequestLang:
             assert i18n.detect_request_lang() == "en"
 
     def test_detect_lang_unknown_accept_language_falls_back_to_config(self) -> None:
-        """Accept-Language: fr-FR → 列表里没有页面能说的语言，和没给一样，交给 config。
-
-        R987（决定 18A）：以前只看第一项，``normalize_lang`` 把 fr-FR 变成 'en' 直接返回、不查
-        config；现在按整张列表找页面能说的语言，一个也没有时回到 config 指定的语言。
-        """
+        """Unknown Accept-Language values fall through the list, then config."""
         from unittest.mock import MagicMock, patch
 
         from flask import Flask

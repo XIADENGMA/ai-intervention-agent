@@ -1,29 +1,8 @@
-"""R804: the docs describe the tool and the HTTP API the server really has.
+"""Docs must match the live MCP tool schema and Flask URL map.
 
-``docs/mcp_tools.md`` (and zh-CN) documented a per-call ``auto_resubmit_timeout``
-parameter of ``interactive_feedback`` and ended with a complete example that passes it.
-``docs/architecture.md`` (and zh-CN) drew it into two sequence diagrams and the
-parameter table.  The tool has no such parameter and its schema is strict
-(``additionalProperties: false``), so an agent that copied the documented example got
-``MCPError: Unexpected keyword argument`` and *no task at all* (measured through the
-real stdio server).  The same diagrams named two endpoints that do not exist
-(``POST /api/tasks/{id}/complete``, ``POST /api/tasks/{id}/auto-resubmit``), called the
-SSE event ``task.created`` (it is ``task_changed``; ``task.created`` is a ``ctx.info``
-label) and polled "every 5 s" (2 s, backing off to 30 s).  The ``feedback_placeholder``
-description promised ``placeholder_truncated`` "in the response", but the MCP tool result
-never carries it - only the internal ``POST /api/tasks`` reply does.
-
-Why the existing guards let it through:
-
-* R287 checked "the documented parameter exists in the source" with
-  ``__code__.co_varnames``, which also lists *local variables*, and
-  ``interactive_feedback`` has a local called ``auto_resubmit_timeout``;
-* R288 / R311 pinned the *shape* of the diagrams (participants, three notes, keywords)
-  and used ``assertIn(name, whole_section)``, never the endpoints or parameters.
-
-These tests compare the docs with the running thing: the live tool schema
-(``tools/list``) and the live Flask URL map.  Every guard has a self-test on a
-synthetic document, so a scanner that silently stops matching cannot go green.
+Guards compare ``docs/mcp_tools.md`` (and zh-CN), architecture pages, and related prose
+against ``tools/list`` and the running route table. Each scanner has a synthetic-doc
+self-test so a broken matcher cannot pass silently.
 """
 
 from __future__ import annotations
@@ -334,7 +313,7 @@ def route_table() -> list[tuple[re.Pattern[str], set[str]]]:
 
 
 class TestTheScannersCannotGoSilentlyBlind:
-    """Synthetic documents: each scanner finds what R804 found, and nothing else."""
+    """Synthetic documents: each scanner finds the same issues as on real docs, and nothing else."""
 
     def test_a_call_with_comments_and_nested_values_is_parsed(self) -> None:
         text = (

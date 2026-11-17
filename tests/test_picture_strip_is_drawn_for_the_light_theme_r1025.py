@@ -1,30 +1,7 @@
-"""R1025 — the strip of the chosen pictures is drawn for the light theme too.
+"""Light theme must style the image preview strip with readable contrast.
 
-The strip under the answer box (``.image-preview-container``: the header with the count and "Clear
-all", and one tile ``.image-preview-item`` for each picture, each with a caption
-``.image-preview-info`` and a remove button ``.image-preview-remove``) was drawn with layers of
-translucent *white* and a near-white caption, for the dark theme only.  In the light theme, resolved
-through the cascade (the colours of the real page, read in Chromium on a throw-away server, are the
-same):
-
-* the caption under a thumbnail is ``#f5f5f7`` text on a 30 % black layer over a white tile:
-  2.02:1 (AA asks 4.5:1; the dark theme has 12.1:1);
-* the remove button is a ``button`` and the light theme's catch-all
-  ``[data-theme="light"] … button { color: var(--text-primary) }`` makes its glyph dark, on the
-  button's own dark disc (a 55 % black layer over the picture): 3.9:1 over a white picture, 1.6:1
-  over a mid-grey one and 1.1:1 over a dark one, where the "×" is simply not there (the dark theme's
-  white glyph is 4.8:1 even over white and 21:1 over black);
-* the frame of the container, the line under its header and the border of each tile are white at
-  10 to 12 %, which on the light card is 1.01:1: a white screenshot has no edge at all and the
-  header has no line (the dark theme has 1.74:1, 1.36:1 and 1.56:1); and the panel and the tiles
-  are 1.003:1 and 1.002:1 from the surface under them (the dark theme's are 1.20:1 and 1.17:1), so
-  the strip did not read as a panel of its own.
-
-The tests resolve the real stylesheet through the cascade of R992, for the elements as the page
-builds them (the chain of ancestors is the one of ``templates/web_ui.html`` and ``dom-security.js``).
-The button's disc lies on the picture, whose colour nobody knows, so the glyph is checked over a
-white, a mid-grey and a black one.  The dark theme was right and is pinned to the numbers it was
-approved with, so that a rule written for the light theme cannot leak into it.
+Resolves ``main.css`` through the real DOM ancestor chain. Checks caption, remove glyph, frames,
+and surfaces against AA thresholds; dark theme numbers stay pinned so light-only rules do not regress dark.
 """
 
 from __future__ import annotations
@@ -74,7 +51,7 @@ EDGE_OF_A_WHITE_PICTURE = 1.2
 SURFACES_APART = 1.03
 HOVER_MINIMUM = {"light": AA, "dark": 3.0}
 
-# The dark theme, as it was approved (the numbers of the cascade at R1025).
+# Dark theme contrast floors (regression guard).
 DARK_APPROVED = {
     "caption": 12.14,
     "glyph over a white picture": 4.76,

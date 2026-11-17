@@ -1,4 +1,4 @@
-"""R562 regression coverage for VS Code notification diagnostic array stringification."""
+"""VS Code notification diagnostic array stringification."""
 
 from __future__ import annotations
 

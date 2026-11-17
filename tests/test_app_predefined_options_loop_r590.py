@@ -1,4 +1,4 @@
-"""R590 regression coverage for app predefined-options rendering."""
+"""Regression: predefined options rendering in the Web UI app loop."""
 
 from __future__ import annotations
 
@@ -81,7 +81,7 @@ def test_load_config_preserves_option_dom_order_defaults_and_sparse_skip() -> No
             add(name) {{
               values.push(name);
             }},
-            // R705：回退分支用 classList.remove("hidden") 摘掉初始隐藏类
+            // 回退分支用 classList.remove("hidden") 摘掉初始隐藏类
             // （inline display 盖不过 .hidden 的 !important）
             remove(name) {{
               removed.push(name);
@@ -177,7 +177,7 @@ def test_load_config_preserves_option_dom_order_defaults_and_sparse_skip() -> No
 
         process.stdout.write(JSON.stringify({{
           calls,
-          // R705：显隐必须走 classList（remove hidden / add visible），
+          // 显隐必须走 classList（remove hidden / add visible），
           // 禁止 inline style.display（.hidden 的 !important 盖过它）
           optionsInlineDisplay: elements['options-container'].style.display || null,
           separatorInlineDisplay: elements.separator.style.display || null,

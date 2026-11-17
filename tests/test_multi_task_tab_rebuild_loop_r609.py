@@ -1,4 +1,4 @@
-"""R609 regression coverage for full task-tab rebuild loops."""
+"""Guards full task-tab rebuild loops in the Web UI."""
 
 from __future__ import annotations
 

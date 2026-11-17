@@ -1,37 +1,7 @@
-"""R20.8 ``task_queue_singleton`` 模块测试
+"""``task_queue_singleton`` 模块：轻量 import、单例语义与 import 路径。
 
-背景
-----
-为了消除 Web UI 子进程启动时 ``from server import get_task_queue`` 拖入
-``fastmcp`` / ``mcp`` / ``loguru`` 的 ~310 ms 启动延迟，将 TaskQueue 单例的
-实现从 ``server.py`` 抽到了独立的 ``task_queue_singleton`` 模块；``web_ui``
-及其路由 mixin 直接 import 自该模块，不再触发整条 MCP server 加载链路。
-
-本测试套件在 4 条互补路径上锁定该优化的行为契约：
-
-1. **功能正确性**
-   - 双重检查锁定真的双重检查（线程并发只创建一个实例）
-   - 单例幂等：多次调用返回同一对象
-   - ``_shutdown_global_task_queue`` 幂等且吞异常
-   - persist_path 指向 ``data/tasks.json``（与 R20.8 前行为一致）
-
-2. **公开 API 兼容**
-   - ``server.get_task_queue is task_queue_singleton.get_task_queue``
-     （调用者拿到同一 callable，避免「双单例分裂」bug）
-   - ``server._shutdown_global_task_queue is
-     task_queue_singleton._shutdown_global_task_queue``
-
-3. **解耦不变量**（R20.8 + cold-start 后续优化的核心）
-   - 加载 ``task_queue_singleton`` 时**绝不**触发 ``fastmcp`` 模块加载
-     ——这是 R20.8 的第一目标（fastmcp 单独 ~310 ms 启动开销）
-   - 加载 ``task_queue_singleton`` 时也不触发 ``task_queue`` / Pydantic；
-     只有第一次 ``get_task_queue()`` 才 import 真正的队列实现
-
-4. **源文本不变量**（防止单例实现在重构中被悄悄挪回 server.py）
-   - ``task_queue_singleton.py`` 文件存在且包含双重检查锁定
-   - ``server.py`` 不再自行定义 ``_global_task_queue`` 模块变量
-   - ``web_ui.py`` / ``web_ui_routes/{task,feedback}.py`` 都从
-     ``task_queue_singleton`` 而非 ``server`` 导入 ``get_task_queue``
+Web UI 从该模块取 ``get_task_queue``，避免拉起 MCP 栈。锁住双重检查、
+``data/tasks.json`` persist、``server`` 再导出，以及路由不从 ``server`` 直引。
 """
 
 from __future__ import annotations
@@ -79,7 +49,7 @@ class TestSingletonBehavior(unittest.TestCase):
     def test_concurrent_creation_yields_single_instance(self) -> None:
         """20 线程并发首次调用时，必须只生成 1 个 TaskQueue 实例
 
-        双重检查锁定的核心保障——若锁错位或被简化为单检，会观察到 >1 个
+        双重检查锁定的保障：若锁错位或被简化为单检，会观察到 >1 个
         不同对象。"""
         results: list = []
         barrier = threading.Barrier(20)
@@ -100,11 +70,7 @@ class TestSingletonBehavior(unittest.TestCase):
             self.assertIs(tq, first, "并发首次调用不允许出现多个实例")
 
     def test_persist_path_points_to_data_tasks_json(self) -> None:
-        """persist 路径必须仍然是 <project>/data/tasks.json（行为兼容）
-
-        注：TaskQueue 内部把传入路径存为 ``self._persist_path: Path``。
-        这里直接断言私有字段——R20.8 必须保证 persist 行为字节级兼容。
-        """
+        """persist 路径须为 ``<project>/data/tasks.json``。"""
         tq = self._mod.get_task_queue()
         persist_path = tq._persist_path
         self.assertIsNotNone(persist_path, "get_task_queue 必须启用持久化")
@@ -176,18 +142,13 @@ class TestServerReExportContract(unittest.TestCase):
 # 3. 解耦不变量：加载 task_queue_singleton 不能触发重型依赖
 # ═══════════════════════════════════════════════════════════════════════════
 class TestImportDecoupling(unittest.TestCase):
-    """加载本模块时**绝不**拉起 fastmcp/task_queue/Pydantic。
+    """加载本模块时不得拉起 fastmcp/task_queue/Pydantic。
 
     使用全新的 Python 子进程独立验证（避免被父进程已加载的模块污染）。
     """
 
     def test_loading_module_does_not_import_heavy_dependencies(self) -> None:
-        """fresh interpreter 中 import task_queue_singleton 必须保持轻量。
-
-        R20.8 先切掉 fastmcp；后续 cold-start 优化再把 ``TaskQueue`` 真实现
-        下沉到第一次 ``get_task_queue()``，避免 Web UI 纯 import 触发
-        task model / Pydantic。
-        """
+        """新解释器 import 本模块时不得加载 fastmcp / task_queue / Pydantic。"""
         code = (
             "import sys\n"
             "import ai_intervention_agent.task_queue_singleton  # noqa: F401\n"
@@ -221,11 +182,7 @@ class TestImportDecoupling(unittest.TestCase):
 # 4. 源文本不变量：防止单例被悄悄挪回 server.py
 # ═══════════════════════════════════════════════════════════════════════════
 class TestSourceTextInvariants(unittest.TestCase):
-    """通过 grep 源代码锁定 R20.8 的关键结构
-
-    任何"把 get_task_queue 搬回 server.py"或"web_ui 重新 from server import"
-    的回归 PR 都会让本组测试 fail。
-    """
+    """源码结构：单例留在本模块，路由从本模块 import。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -262,7 +219,7 @@ class TestSourceTextInvariants(unittest.TestCase):
     def test_singleton_module_does_not_import_fastmcp(self) -> None:
         """source-text 层面禁止 fastmcp / loguru 直接依赖泄漏
 
-        注：``mcp.types`` 不在禁止列表——它通过 task_queue → server_config
+        注：``mcp.types`` 不在禁止列表；它通过 task_queue → server_config
         被间接拉入，本模块自己不会显式 ``from mcp.types import``。本测试只
         管「task_queue_singleton.py 文件本身」的 import 行，这是文本层
         最强可执行约束。
@@ -276,8 +233,8 @@ class TestSourceTextInvariants(unittest.TestCase):
             self.assertNotIn(
                 needle,
                 self.singleton_src,
-                f"task_queue_singleton.py 不允许包含 {needle!r}—— "
-                f"这会破坏 R20.8 的解耦目标",
+                f"task_queue_singleton.py 不允许包含 {needle!r}; "
+                f"这会破坏与 fastmcp 的解耦目标",
             )
 
     def test_server_no_longer_owns_global_task_queue_module_var(self) -> None:

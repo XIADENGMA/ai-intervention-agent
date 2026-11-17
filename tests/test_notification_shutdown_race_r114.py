@@ -1,38 +1,7 @@
-"""R114：``NotificationManager._process_event`` 与 ``shutdown`` 之间的
-TOCTOU race condition 修复回归测试。
+"""``NotificationManager._process_event`` 与 ``shutdown`` 的竞态须静默处理。
 
-背景
-====
-R114 之前，``_process_event`` 在第 579 行检查 ``_shutdown_called``、
-第 600 行 ``self._executor.submit(...)`` 之间有一个 race window：
-
-    线程 A（``_process_event``）：     线程 B（``shutdown``）：
-        if _shutdown_called: return       _shutdown_called = True
-        # ← race window 在这里 →         _executor.shutdown(cancel_futures=True)
-        future = _executor.submit(...)
-        # → 抛 RuntimeError
-        #   "cannot schedule new futures after shutdown"
-
-旧实现把这条 ``RuntimeError`` 由外层 ``except Exception`` 兜底，
-打成 ``ERROR`` 级 ``处理通知事件失败``——日志归因不准（看上去像
-provider 故障，实际是 shutdown 良性竞态），还会污染监控告警。
-
-R114 修复：把 submit 循环单独包一层 ``try/except RuntimeError``，
-命中后**二次确认** ``_shutdown_called`` 为 True 才走 R114 静默路径
-（DEBUG 日志 + return），其它 RuntimeError 仍交外层 except。
-
-本测试涵盖
-==========
-1. **真实 race 触发**（``test_real_shutdown_race_window_triggers_runtime_error``）：
-   不 mock，用 ``threading.Event`` 强制让 ``_process_event`` 在 line 579/600
-   之间挂起、触发 ``shutdown``、再放行——验证旧实现下确实会抛 ``RuntimeError``，
-   修复后被 R114 静默吞掉。
-2. **submit 失败后 ``_shutdown_called=True``**：走 R114 静默路径（DEBUG 日志 + return）。
-3. **submit 失败但 ``_shutdown_called=False``**：``RuntimeError`` 必须冒泡到外层
-   ``except``，不允许伪装成 R114（防止把真正的 bug 误吞）。
-4. **submit 部分成功后 race**：第二个 ``submit`` 失败时，已 submit 的 future
-   被 ``cancel_futures=True`` 自然取消，不能 leak、不能让 ``as_completed`` 死等。
-5. **R114 路径不打 ERROR 日志**：守护"不再产生噪声 ERROR"这一可观测性 contract。
+``shutdown`` 后 ``executor.submit`` 可能抛 ``RuntimeError``；若 ``_shutdown_called``
+为真则 DEBUG 返回，不得打 ERROR。用例含真实线程 race、假 shutdown 标志与部分 submit。
 """
 
 from __future__ import annotations
@@ -130,7 +99,7 @@ class _GatedExecutor:
 
 
 class TestR114ShutdownRaceCondition(unittest.TestCase):
-    """R114 主回归测试：``_process_event`` 与 ``shutdown`` 的 TOCTOU race。"""
+    """``_process_event`` 在 shutdown 窗口内的 submit 失败。"""
 
     def setUp(self) -> None:
         self.mgr = _make_manager()
@@ -145,14 +114,7 @@ class TestR114ShutdownRaceCondition(unittest.TestCase):
             pass
 
     def test_real_shutdown_race_window_triggers_runtime_error(self) -> None:
-        """**核心**：用 ``_GatedExecutor`` 制造真实 race window。
-
-        在 ``_process_event`` 第一次 ``submit`` 之前同步触发 ``shutdown()``，
-        ``shutdown`` 完成后才让 ``submit`` 真正调下去——此时底层
-        ``ThreadPoolExecutor`` 已关闭，``submit`` 会抛 ``RuntimeError``。
-        R114 修复要求：这条 ``RuntimeError`` 被识别为良性竞态，
-        ``_process_event`` 静默 return，**不**冒泡为 ERROR 日志。
-        """
+        """在首次 submit 前触发 shutdown，``RuntimeError`` 须被吞掉。"""
         real_executor = self.mgr._executor
 
         def shutdown_in_other_thread() -> None:
@@ -175,10 +137,10 @@ class TestR114ShutdownRaceCondition(unittest.TestCase):
         ) as cm:
             self.mgr._process_event(event)
 
-        debug_lines = [m for m in cm.output if "[R114]" in m]
+        debug_lines = [m for m in cm.output if "submit 与 shutdown 竞态" in m]
         self.assertTrue(
             debug_lines,
-            f"R114 DEBUG 日志缺失，全部输出: {cm.output}",
+            f"DEBUG 日志缺失，全部输出: {cm.output}",
         )
 
         error_lines = [
@@ -186,17 +148,11 @@ class TestR114ShutdownRaceCondition(unittest.TestCase):
         ]
         self.assertFalse(
             error_lines,
-            f"R114 修复后不应出现 ERROR 级'处理通知事件失败'日志: {error_lines}",
+            f"修复后不应出现 ERROR 级'处理通知事件失败'日志: {error_lines}",
         )
 
     def test_submit_runtime_error_with_shutdown_flag_silenced(self) -> None:
-        """单元路径：模拟 line 579 check 通过（False）+ line 600 submit 时 flag 已翻 True。
-
-        无需真实线程，用 ``_LazyShutdownFlag`` 模拟 race：
-        - 第一次 ``getattr`` (line 579) → False（让 ``_process_event`` 进主体）
-        - 后续 ``getattr`` (line 624 R114 二次确认) → True（让 R114 静默路径生效）
-        验证 R114 的二次确认逻辑能正确识别"check 后 shutdown"的良性竞态。
-        """
+        """mock 标志：check 时 False、确认时 True，走静默路径。"""
 
         class _LazyShutdownFlag:
             """``__bool__`` 第一次返回 False、之后返回 True，模拟并发翻转。"""
@@ -224,8 +180,8 @@ class TestR114ShutdownRaceCondition(unittest.TestCase):
             self.mgr._process_event(event)
 
         self.assertTrue(
-            any("[R114]" in m for m in cm.output),
-            f"应该看到 R114 标记的 DEBUG 日志: {cm.output}",
+            any("submit 与 shutdown 竞态" in m for m in cm.output),
+            f"应该看到 submit 与 shutdown 竞态的 DEBUG 日志: {cm.output}",
         )
 
         error_lines = [
@@ -233,16 +189,11 @@ class TestR114ShutdownRaceCondition(unittest.TestCase):
         ]
         self.assertFalse(
             error_lines,
-            f"R114 静默路径不应留下 ERROR 日志: {error_lines}",
+            f"静默路径不应留下 ERROR 日志: {error_lines}",
         )
 
     def test_submit_runtime_error_without_shutdown_flag_propagates(self) -> None:
-        """**反向防御**：``_shutdown_called=False`` 时 ``RuntimeError`` 必须冒泡。
-
-        防止 R114 把所有 ``RuntimeError`` 一律吞掉——只有在
-        ``_shutdown_called`` 真为 True 时才进入静默路径，其它 RuntimeError
-        必须由外层 ``except Exception`` 处理（保留原诊断能力）。
-        """
+        """``_shutdown_called`` 为 False 时 ``RuntimeError`` 须继续上抛。"""
         broken_executor = MagicMock()
         broken_executor.submit.side_effect = RuntimeError(
             "totally unrelated runtime error"
@@ -262,12 +213,7 @@ class TestR114ShutdownRaceCondition(unittest.TestCase):
         )
 
     def test_submit_partial_success_then_race_no_future_leak(self) -> None:
-        """部分 submit 成功后才进入 race，要求已 submit 的 future 不 leak。
-
-        ``cancel_futures=True`` 会自然取消 pending future；R114 ``return``
-        路径不进入 ``as_completed``，因此不会死等已成功 submit 但被 cancel
-        的 future。
-        """
+        """部分 submit 成功后 race：return 前不得阻塞 ``as_completed``。"""
         real_executor = self.mgr._executor
 
         submit_call_count = {"n": 0}
@@ -303,15 +249,15 @@ class TestR114ShutdownRaceCondition(unittest.TestCase):
         self.assertLess(
             elapsed,
             5.0,
-            f"R114 静默路径不应进 as_completed，但耗时 {elapsed:.2f}s 像是死等",
+            f"静默路径不应进 as_completed，但耗时 {elapsed:.2f}s 像是死等",
         )
         self.assertTrue(
-            any("[R114]" in m for m in cm.output),
-            f"应该看到 R114 标记的 DEBUG 日志: {cm.output}",
+            any("submit 与 shutdown 竞态" in m for m in cm.output),
+            f"应该看到 submit 与 shutdown 竞态的 DEBUG 日志: {cm.output}",
         )
 
     def test_normal_path_no_r114_log_when_no_race(self) -> None:
-        """守护：正常路径（无 race）不应触发 R114 静默路径，也不应产生 R114 日志。"""
+        """无 race 时不应走 shutdown 静默路径。"""
         event = _make_event(id="r114_normal_path")
 
         with self.assertLogs(
@@ -320,31 +266,30 @@ class TestR114ShutdownRaceCondition(unittest.TestCase):
             self.mgr._process_event(event)
 
         self.assertFalse(
-            any("[R114]" in m for m in cm.output),
-            f"无 race 时不应触发 R114 日志: {cm.output}",
+            any("submit 与 shutdown 竞态" in m for m in cm.output),
+            f"无 race 时不应触发竞态 DEBUG 日志: {cm.output}",
         )
         self.provider.send.assert_called_once()
 
 
 class TestR114DocumentationContract(unittest.TestCase):
-    """守护 R114 在源码中保留可追溯标记，避免后续重构时无意识移除修复。"""
+    """守护 shutdown 与 submit 竞态的 RuntimeError 静默路径仍在源码中。"""
 
-    def test_r114_marker_present_in_source(self) -> None:
-        """``notification_manager.py`` 必须包含 ``[R114]`` 标记 + try/except RuntimeError。"""
+    def test_runtime_error_shutdown_race_handled_in_source(self) -> None:
         from pathlib import Path
 
         import ai_intervention_agent.notification_manager as nm
 
         src = Path(nm.__file__).read_text(encoding="utf-8")
         self.assertIn(
-            "[R114]",
+            "submit 与 shutdown 竞态",
             src,
-            "R114 修复在源码中必须保留 [R114] 标记，否则 grep 不到无法追溯",
+            "notification_manager 必须保留 shutdown 竞态 DEBUG 日志文案",
         )
         self.assertIn(
             "except RuntimeError",
             src,
-            "R114 修复必须保留 except RuntimeError 分支",
+            "必须保留 except RuntimeError 分支",
         )
 
 

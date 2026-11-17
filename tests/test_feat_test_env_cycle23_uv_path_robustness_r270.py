@@ -1,36 +1,8 @@
-"""R270 / cycle-23 Track-B (R269 spillover):
-``test_readme_factual_claims_invariant_r233.py`` 必须用 graceful fallback
-而不是 hard-code ``["uv", "run", "pytest"]``，避免在没装 uv 的 dev env
-里 raise FileNotFoundError 让 R233 4 个 invariant 全 fail。
+"""README 事实校验里收集 pytest 条数时须探测 ``uv`` 并回退 ``sys.executable``。
 
-Why locked
-----------
-
-Pre-R270 的 ``_collect_pytest_test_count`` 直接：
-
-    subprocess.run(
-        ["uv", "run", "pytest", "--collect-only", "-q"],
-        ...
-    )
-
-这个在以下环境会炸：
-- macOS Homebrew 默认 PATH（uv 装在 ``~/.cargo/bin`` 但 fish-shell 未自动导出）
-- pipx 隔离环境（直接装 pytest 但没 uv）
-- CI Linux 不用 ``setup-uv@v3`` 的下游 fork
-
-R269 修了 freshness 测试的 bare ``"python"``；R270 是同源 fix 的延伸——
-任何 test 子进程依赖 PATH 二进制都应有 ``shutil.which()`` 守卫 + fallback。
-
-Invariant
----------
-
-1. ``_build_pytest_collect_cmd`` 函数必须存在（不能被简化掉直接 inline 调
-   ``["uv", "run", ...]``）
-2. 函数体必须 reference ``shutil.which("uv")``——证明做了 PATH probe
-3. 函数体必须有 fallback 分支用 ``sys.executable``——证明 uv 不在 PATH
-   时仍能跑
-4. ``_collect_pytest_test_count`` 必须调 ``_build_pytest_collect_cmd()``，
-   而不是 bypass 它直接传 list（双锁防 revert）
+硬编码 ``["uv", "run", "pytest"]`` 在未装 uv 的环境会 ``FileNotFoundError``。
+锁住：``_build_pytest_collect_cmd`` 存在、调用 ``shutil.which("uv")``、
+uv 缺失时用 ``sys.executable``，且 ``_collect_pytest_test_count`` 必须通过该 helper。
 """
 
 from __future__ import annotations
@@ -60,7 +32,7 @@ class TestBuildPytestCollectCmdExists(unittest.TestCase):
         fn = _find_function(tree, "_build_pytest_collect_cmd")
         self.assertIsNotNone(
             fn,
-            "R270: ``_build_pytest_collect_cmd`` helper must exist; "
+            "``_build_pytest_collect_cmd`` helper must exist; "
             "do not inline ``['uv', 'run', ...]`` back into "
             "``_collect_pytest_test_count``.",
         )
@@ -75,14 +47,22 @@ class TestBuildPytestCollectCmdUsesPathProbe(unittest.TestCase):
         self.assertIn(
             "shutil.which",
             source,
-            "R270: helper must probe PATH via ``shutil.which`` so the "
+            "helper must probe PATH via ``shutil.which`` so the "
             "subprocess.run call doesn't blow up with FileNotFoundError "
             "on systems without uv installed.",
         )
-        self.assertIn(
-            '"uv"',
-            source,
-            "R270: helper must probe specifically for the ``uv`` binary; "
+        probed = [
+            call.args[0].value
+            for call in ast.walk(fn)
+            if isinstance(call, ast.Call)
+            and ast.unparse(call.func) == "shutil.which"
+            and call.args
+            and isinstance(call.args[0], ast.Constant)
+        ]
+        self.assertEqual(
+            probed,
+            ["uv"],
+            "the helper must probe specifically for the ``uv`` binary; "
             "otherwise the primary fast-path is unreachable.",
         )
 
@@ -94,21 +74,22 @@ class TestBuildPytestCollectCmdUsesPathProbe(unittest.TestCase):
         self.assertIn(
             "sys.executable",
             source,
-            "R270: helper must have a fallback branch that uses "
+            "helper must have a fallback branch that uses "
             "``sys.executable`` so the test still works without ``uv`` "
             "(e.g. pipx-installed pytest, system pip-installed pytest).",
         )
+        words = {n.value for n in ast.walk(fn) if isinstance(n, ast.Constant)}
         self.assertIn(
-            '"-m"',
-            source,
-            "R270: fallback must use ``python -m pytest`` form (not "
+            "-m",
+            words,
+            "the fallback must use ``python -m pytest`` form (not "
             "``python pytest``), which is the canonical way to invoke "
             "pytest from an arbitrary python interpreter.",
         )
         self.assertIn(
-            '"pytest"',
-            source,
-            "R270: fallback must still target pytest; otherwise we're "
+            "pytest",
+            words,
+            "the fallback must still target pytest; otherwise we're "
             "counting the wrong thing.",
         )
 
@@ -118,14 +99,14 @@ class TestCollectCallsHelper(unittest.TestCase):
         tree = _parse_module()
         fn = _find_function(tree, "_collect_pytest_test_count")
         assert fn is not None, (
-            "R270: ``_collect_pytest_test_count`` must still exist as the "
+            "``_collect_pytest_test_count`` must still exist as the "
             "public entry point of the count probe."
         )
         source = ast.unparse(fn)
         self.assertIn(
             "_build_pytest_collect_cmd()",
             source,
-            "R270: ``_collect_pytest_test_count`` must invoke the helper "
+            "``_collect_pytest_test_count`` must invoke the helper "
             "``_build_pytest_collect_cmd()`` rather than reconstructing "
             "the command in-line (which would re-introduce the bare "
             "``['uv', ...]`` regression).",
@@ -157,7 +138,7 @@ class TestCollectCallsHelper(unittest.TestCase):
                 head = first_arg.elts[0]
                 if isinstance(head, ast.Constant) and head.value == "uv":
                     self.fail(
-                        "R270: ``_collect_pytest_test_count`` must not "
+                        "``_collect_pytest_test_count`` must not "
                         "hard-code ``['uv', ...]`` as the subprocess.run "
                         "argv. Use ``_build_pytest_collect_cmd()`` so "
                         "non-uv environments work too."
@@ -170,13 +151,13 @@ class TestImportsAreRobust(unittest.TestCase):
         self.assertIn(
             "import shutil",
             source,
-            "R270: module must import ``shutil`` so ``shutil.which`` is "
+            "module must import ``shutil`` so ``shutil.which`` is "
             "available to the helper.",
         )
         self.assertIn(
             "import sys",
             source,
-            "R270: module must import ``sys`` so ``sys.executable`` is "
+            "module must import ``sys`` so ``sys.executable`` is "
             "available to the fallback.",
         )
 

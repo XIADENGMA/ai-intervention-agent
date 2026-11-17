@@ -1,64 +1,11 @@
-"""R20.14-A · End-to-end performance benchmark harness.
+"""端到端性能基准：测量 Web UI 冷启动与热路径延迟（断言在 ``perf_gate.py``）。
 
-设计目标
-========
-
-R20.4-R20.13 累积四轮性能优化，把"AI 调用 ``interactive_feedback`` →
-用户看到 Web UI"的端到端延迟从 1980 ms 压到 360 ms（-82%）。这些数字
-散落在各个 commit message 和测试断言里，缺一个统一的入口让运维 / CI /
-未来的优化作者：
-
-1. 一条命令拿到当前真实测得的延迟数字（不是凭印象 / 翻 commit message）；
-2. 知道哪个环节是当前最大的瓶颈（指导下一轮优化方向）；
-3. 在 ``perf_gate.py`` 里定阈值阻断回归（``ci_gate`` 集成可选）。
-
-本模块只做测量与报告，**不做断言** —— 阈值检查归 ``perf_gate.py``。
-
-5 道 benchmark
-==============
-
-1. **import_web_ui**：``subprocess.run`` 隔离的 ``import web_ui`` 时间。
-   反映 R20.4-R20.10 的主进程冷启动压缩成果。R20.10 实测 156 ms 中位数。
-
-2. **spawn_to_listen**：``subprocess.Popen([python, web_ui.py])`` 到
-   ``socket.create_connection`` 成功的 wall-time。反映 R20.11 的
-   mDNS async-publish 收益。R20.11 实测 203 ms 中位数。
-
-3. **html_render**：``WebFeedbackUI._get_template_context()`` + 完整
-   ``render_template`` 一次的 wall-time。反映 R20.12-B inline locale
-   缓存的实际命中率。post-R20.12 实测 cache-hit 中位数 < 1 ms。
-
-4. **api_health_round_trip**：完整 Web UI 子进程起来后 ``GET /api/health``
-   一次的 round-trip wall-time。反映 Flask 路由分发 + 响应序列化的
-   稳态吞吐。预期 < 20 ms 在本机 loopback。
-
-5. **api_config_round_trip**：``GET /api/config`` 一次 round-trip。比
-   ``/api/health`` 多吃一次 ``ConfigManager.load()``，是 mDNS / 服务器
-   配置 readback 的主要路径。预期 < 30 ms。
-
-为什么是这 5 道而不是其他
-=========================
-
-- 不测 webview HTML render（需要 Node + VSCode API mock，CI fragile）—
-  只锁源码 invariant 在 ``tests/test_vscode_perf_r20_13.py`` 里
-- 不测 SSE 事件流（事件需要从 task lifecycle 触发，难以孤立）
-- 不测前端 FCP / LCP（需要真实浏览器，nightly batch 跑可以但 CI gate 不
-  适合）
-- 这 5 道全部 Python-only，无外部依赖（除了 Python stdlib + uv 已装的
-  Flask + 项目自身），CI 上稳定可重复
-
-输出
-====
-
-JSON 字典写到 stdout（默认）或 ``--output PATH`` 文件。每个 benchmark
-返回 ``{name: {median_ms, p90_ms, min_ms, max_ms, iterations, samples_ms}}``。
-``samples_ms`` 是原始数据数组，后续工具可以在上面跑 trend / outlier 分析。
-
-用法示例
-========
+跑若干 Python-only benchmark（子进程 import、监听端口、模板渲染、
+``/api/health`` 与 ``/api/config`` 往返等），输出各次采样的 median / p90
+等统计。默认 JSON 到 stdout；``--format table`` 给人读。
 
     uv run python scripts/perf_e2e_bench.py
-    uv run python scripts/perf_e2e_bench.py --quick    # 快跑（少 iterations）
+    uv run python scripts/perf_e2e_bench.py --quick
     uv run python scripts/perf_e2e_bench.py --output bench.json --quiet
 """
 
@@ -455,7 +402,7 @@ def _cleanup_subprocess(proc: subprocess.Popen[bytes]) -> None:
 
 
 def _http_get(url: str, *, timeout: float = 5.0) -> tuple[int, bytes]:
-    """极简 one-shot HTTP GET — 每次调用新建并关闭 TCP 连接。"""
+    """极简 one-shot HTTP GET：每次调用新建并关闭 TCP 连接。"""
     import http.client
     from urllib.parse import urlparse
 
@@ -479,7 +426,7 @@ def _http_get_keepalive(
     conn: Any,
     path: str,
 ) -> tuple[int, bytes]:
-    """极简 keep-alive HTTP GET — 复用 caller 持有的 HTTPConnection。"""
+    """极简 keep-alive HTTP GET：复用 caller 持有的 HTTPConnection。"""
     conn.request("GET", path)
     resp = conn.getresponse()
     body = resp.read()
@@ -627,12 +574,12 @@ def _format_human_table(results: dict[str, Any]) -> str:
 
 def _main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="R20.x 端到端性能 benchmark — 测量 ai-intervention-agent 五条关键路径"
+        description="端到端性能 benchmark（Web UI 启动与 API 往返）"
     )
     parser.add_argument(
         "--quick",
         action="store_true",
-        help="快跑模式（少 iterations，~10s 完成）",
+        help="快速模式（迭代次数少，约 10 秒跑完）",
     )
     parser.add_argument(
         "--select",

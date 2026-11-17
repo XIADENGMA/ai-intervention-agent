@@ -1,38 +1,8 @@
-"""R23.3 · ``flasgger.Swagger`` 改成 env-gated opt-in 的契约测试
+"""``flasgger.Swagger`` loads only when ``AI_AGENT_ENABLE_SWAGGER`` is truthy.
 
-背景
-----
-``web_ui.py`` 模块顶部之前写着 ``from flasgger import Swagger`` —— 这一行
-在 macOS / Python 3.11 上是 74-78 ms 的同步 import 成本（pulls in
-``flasgger.base``、``jsonschema`` 验证器图、``mistune`` 渲染器、
-``yaml.SafeLoader`` 等），加上 ``Swagger(app, template=...)`` 实例化又
-0.5 ms。这 75 ms 全部阻塞在 web_ui 子进程的 main thread 上，直接出现在
-「AI agent 调 ``interactive_feedback`` → 浏览器能打开页面」的用户感知
-延迟里。
-
-R23.3 把 Swagger UI 改成 opt-in：
-- 默认 ``AI_AGENT_ENABLE_SWAGGER`` 未设置或非 truthy → web_ui 子进程完全
-  不 import flasgger，``/apidocs/`` 由轻量级 HTML 提示页面接管。
-- ``AI_AGENT_ENABLE_SWAGGER=1`` (或 ``true`` / ``yes`` / ``on``，大小写不
-  敏感) → ``__init__`` 同步 import flasgger + 实例化 Swagger，``/apidocs/``
-  与启用前完全一致。
-
-本测试覆盖：
-
-1.  **truthy 解析**：``_is_swagger_enabled_via_env`` 对各种取值的判断符
-    合 ``{"1", "true", "yes", "on"}`` 大小写不敏感 / strip 的契约。
-2.  **默认禁用路径**：未设置环境变量时，``WebFeedbackUI()`` 不会触发
-    flasgger import，``/apidocs/`` 注册的是 fallback handler。
-3.  **fallback HTML 内容契约**：禁用时 ``GET /apidocs/`` 返回 200，含
-    `AI_AGENT_ENABLE_SWAGGER=1` 字面量与 GitHub URL，``Content-Type``
-    是 ``text/html; charset=utf-8``。
-4.  **启用路径**：env=1 时 ``WebFeedbackUI()`` 真的实例化 Swagger，
-    ``/apidocs/`` / ``/apispec_1.json`` / ``/flasgger_static/<path>``
-    都被注册到 url_map。
-5.  **源码契约**：``web_ui.py`` 模块顶部不再 ``from flasgger import
-    Swagger``（regex 检查），``_init_swagger_lazy`` 内含 lazy import。
-6.  **文档契约**：模块 docstring / 类 attribute / 注释中含 ``R23.3``
-    与启用方式说明。
+Eager import cost (~75 ms) blocked web UI cold start. Default off serves a small
+``/apidocs/`` fallback; ``1``/``true``/``yes``/``on`` enables full Swagger routes.
+Tests cover env parsing, import paths, fallback HTML, route registration, and lazy import in source.
 """
 
 from __future__ import annotations
@@ -280,7 +250,7 @@ class TestSourceContract(unittest.TestCase):
 
     def test_no_top_level_flasgger_import(self) -> None:
         """模块顶部禁止 ``from flasgger import ...`` 与 ``import flasgger``。"""
-        # 排除 docstring / 注释中的提及；只检查真正的 import 语句行
+        # 排除 docstring / 注释中的提及；只检查实际 import 语句行
         self.assertIsNone(
             re.search(
                 r"^from flasgger import\b|^import flasgger\b",
@@ -316,14 +286,14 @@ class TestSourceContract(unittest.TestCase):
 
 
 class TestDocstringContract(unittest.TestCase):
-    """模块源码必须解释 R23.3 + opt-in 启用方式。"""
+    """``web_ui.py`` documents opt-in via ``AI_AGENT_ENABLE_SWAGGER``."""
 
     @classmethod
     def setUpClass(cls) -> None:
         cls.source = WEB_UI_PY.read_text(encoding="utf-8")
 
-    def test_source_mentions_r23_3(self) -> None:
-        self.assertIn("R23.3", self.source)
+    def test_init_swagger_lazy_exists(self) -> None:
+        self.assertIn("def _init_swagger_lazy", self.source)
 
     def test_source_mentions_env_var_name(self) -> None:
         # 至少在某个注释 / docstring 中出现
@@ -334,7 +304,7 @@ class TestDocstringContract(unittest.TestCase):
         self.assertRegex(
             self.source,
             r"75\s*ms|\b75ms\b",
-            "R23.3 注释应量化 ~75 ms 的成本以防止 drive-by 回退",
+            "注释应量化 ~75 ms 的成本以防止 drive-by 回退",
         )
 
 

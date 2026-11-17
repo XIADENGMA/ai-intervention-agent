@@ -1,4 +1,4 @@
-"""R499: VS Code task-tab countdowns cache hot-path DOM references."""
+"""VS Code task-tab countdowns cache hot-path DOM references."""
 
 from __future__ import annotations
 

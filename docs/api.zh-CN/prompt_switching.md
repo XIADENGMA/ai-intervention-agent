@@ -2,7 +2,7 @@
 
 > 英文 signature-only 版本（仅函数 / 类签名速查）：[`docs/api/prompt_switching.md`](../api/prompt_switching.md)
 
-提示语的自动切换（R1099、R1100）：AI 读到哪一句，取决于没人回答了几次，以及任务是做什么的。
+提示语的自动切换：AI 读到哪一句，取决于没人回答了几次，以及任务是做什么的。
 
 反馈循环里有两句话原来各是一个固定字符串：
 
@@ -11,19 +11,19 @@
 
 本模块是在几句话之间选择的规则，和把配置读成规范形状的函数。只依赖标准库和只含常量的 ``task_constants``：
 ``shared_types`` 在导入时用到它（配置段模型的校验器），``web_ui_routes/notification.py`` 也要用，
-那个文件加载时不能拖入 ``server_config`` 和 pydantic（R20.10，Web UI 冷启动）。
+那个文件加载时不能拖入 ``server_config`` 和 pydantic（Web UI 冷启动）。
 
-**重调提示语**（``resubmit_followups`` + ``resubmit_mode``）。没人回答的轮数是在 MCP 进程里数的
+重调提示语（``resubmit_followups`` + ``resubmit_mode``）。没人回答的轮数是在 MCP 进程里数的
 （``server_feedback._UNANSWERED_STREAK``）：一个 MCP 进程对应一个 AI 会话，Web UI 进程可以同时
 服务好几个。第 1 轮用 ``resubmit_prompt``，第 2 轮起用 ``resubmit_followups`` 里的句子：
 
-* ``escalate``（默认）：按顺序用完，最后一句一直用下去——越催越直白，不会绕回头；
+* ``escalate``（默认）：按顺序用完，最后一句一直用下去；越催越直白，不会绕回头；
 * ``rotate``：``resubmit_prompt`` 和后续句子轮流，用完最后一句再回到第一句。
 
 ``resubmit_followups`` 为空（默认）时每一轮都是 ``resubmit_prompt``，和加入本模块之前逐字相同。
 有人回答（任何不是倒计时代答的答案）就从头数。
 
-**后缀预设**（``prompt_suffix_presets``）。一张表，每项可以带 ``phase``（任务的 ``loop_phase``）
+后缀预设（``prompt_suffix_presets``）。一张表，每项可以带 ``phase``（任务的 ``loop_phase``）
 和 ``label``（任务的 ``header_label``）两个条件，外加一个 ``suffix``：任务的两个值都符合一项的
 条件（没写的条件不限）时，这一项的 ``suffix`` 代替 ``prompt_suffix``；从上到下，第一项符合的算数；
 一项也不符合就还是 ``prompt_suffix``。比较时去掉首尾空白、不分大小写，长度按任务那边的上限截断
@@ -67,9 +67,9 @@
 
 ### `unusable_fields(values: Mapping[str, Any]) -> list[str]`
 
-``values`` 里 REST 调用方给了、却读不出来的设置名（R1100；``None`` 算没给）。
+``values`` 里 REST 调用方给了、却读不出来的设置名（``None`` 算没给）。
 
-配置文件里写错的值回到默认（``normalize_*``，R791：一处笔误不能让整段配置失效）；REST 调用方
+配置文件里写错的值回到默认（``normalize_*``：一处笔误不能让整段配置失效）；REST 调用方
 则拿到 400 ``invalid_value`` 和字段名，而不是一次静默的"成功"：``"rotat"`` 存成 ``escalate``
 之后，调用方只会奇怪为什么没有轮换（与 ``bark_options.unusable_option_fields`` 同理）。
 

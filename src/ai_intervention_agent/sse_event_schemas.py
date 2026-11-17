@@ -1,4 +1,4 @@
-"""R198 / Cycle 7 · SSE event schema registry。"""
+"""SSE 事件 payload schema 注册表。"""
 
 from __future__ import annotations
 
@@ -23,11 +23,12 @@ EVENT_SCHEMAS: dict[str, EventSchema] = {
         required_fields=frozenset({"task_id", "old_status", "new_status"}),
         optional_fields=frozenset({"stats"}),
         description=(
-            "A feedback task transitioned between states (pending → "
-            "active → completed / failed / cancelled), or — with "
-            "``old_status == new_status`` — its countdown changed (R890: "
-            "extend / freeze, or a new default countdown in the config), "
-            "which only asks subscribers to re-read the "
+            "A feedback task was created (``old_status`` is null) or moved "
+            "between states (pending → active → completed, or removed at "
+            "any point), or, with "
+            "``old_status == new_status``, its countdown changed (extend / "
+            "freeze, or a new default countdown in the config). "
+            "The last case only asks subscribers to re-read the "
             "task list. The page and the VS Code panel do exactly that, "
             "using nothing else of the payload (their debug logs print it); "
             "the VS Code extension host shows ``stats`` in its status bar "
@@ -61,13 +62,13 @@ EVENT_SCHEMAS: dict[str, EventSchema] = {
         required_fields=frozenset({"old_level", "new_level", "logger", "changed_by"}),
         optional_fields=frozenset(),
         description=(
-            "An admin successfully invoked ``POST /api/system/log-level`` "
-            "(R188 endpoint). Server-only: no page, panel or extension of "
-            "this project handles it (R297). It is there for outside "
+            "An admin successfully invoked ``POST /api/system/log-level``. "
+            "Server-only: no page, panel or "
+            "extension of this project handles it. It is there for outside "
             "subscribers of ``GET /api/events``, such as a monitoring "
             "dashboard that shows operators the runtime log-level dial "
             "moved. ``changed_by`` is the client IP (or ``unknown`` if not "
-            "determinable). R192 introduced this event."
+            "determinable)."
         ),
         emitted_by=("src/ai_intervention_agent/web_ui_routes/system.py",),
     ),
@@ -77,11 +78,11 @@ EVENT_SCHEMAS: dict[str, EventSchema] = {
         optional_fields=frozenset(),
         description=(
             "The SSE bus itself replaced a fan-out attempt when the "
-            "serialized payload exceeded ``_OVERSIZE_LIMIT_BYTES`` (R58 "
-            "guard). Server-only, like ``log_level_changed``: no client of "
-            "this project handles it (R297); an outside subscriber can warn "
+            "serialized payload exceeded ``_OVERSIZE_LIMIT_BYTES``. "
+            "Server-only, like ``log_level_changed``: no client of "
+            "this project handles it; an outside subscriber can warn "
             "on it or count it in observability metrics. Not emitted by "
-            "feature code directly — this is the bus's self-protective "
+            "feature code directly: it is the bus's self-protective "
             "replacement path."
         ),
         emitted_by=("src/ai_intervention_agent/web_ui_routes/task.py",),
@@ -93,7 +94,7 @@ _KNOWN_EVENT_TYPES: tuple[str, ...] = tuple(sorted(EVENT_SCHEMAS))
 
 
 def get_known_event_types() -> tuple[str, ...]:
-    """返回已注册的 event type 名集合 (tuple, 顺序按字母排序)。"""
+    """返回已注册的 event type 名集合（tuple，按字母顺序排序）。"""
     return _KNOWN_EVENT_TYPES
 
 

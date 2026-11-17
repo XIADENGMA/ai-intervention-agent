@@ -1,51 +1,8 @@
-"""R190 / Cycle 5 · Prometheus Histogram exposition foundational tests。
+"""Prometheus histogram 渲染与 MCP 工具延迟指标。
 
-背景
-----
-CR#18 §4.6 把「``_format_prom_metric_family`` 不支持 histogram 类型」标
-为 foundational gap —— 阻塞所有 latency / size / depth distribution
-metric 的暴露。CR#18 §7 排序里把 histogram 支持列为 cycle 5 第一优先级
-（≥ R190 / R191 / R192 都依赖此 foundational 实现）。
-
-R190 同时交付两件事：
-
-1. **``_format_prom_histogram_family`` helper** —— 在 ``system.py`` 模
-   块级与 ``_format_prom_metric_family`` / ``_format_prom_value`` 同级，
-   渲染 Prometheus 0.0.4 exposition format 的 histogram family（``_bucket{le}``
-   + ``_sum`` + ``_count`` 三件套，HELP/TYPE 各只 emit 一次）；
-
-2. **``aiia_mcp_tool_call_duration_seconds`` 指标** —— ``ToolCallCounter
-   Middleware`` 在 ``on_call_tool`` 钩子里加 ``time.monotonic()`` 计时，
-   把耗时累计到 ``mcp_tool_call_metrics.py`` 的 ``_latency_state``，
-   ``/metrics`` 端点通过 ``get_mcp_tool_call_latency_snapshot()`` + 新
-   helper 渲染。
-
-关键设计取舍（与 CR#18 §4.1 推荐一致）
-=====================================
-- **桶选择**：``(0.1, 0.5, 1.0, 5.0, 30.0, 120.0, 300.0, 600.0)`` + 隐
-  式 ``+Inf``。覆盖「即时反馈 → 分钟级长任务 → ``auto_resubmit_timeout``
-  边界」整个语义范围；
-- **``time.monotonic()`` 而不是 ``time.time()``**：避免 NTP / 夏令时
-  跳变让 latency 出现负值；
-- **本地实现，不引入 ``prometheus_client``**：项目已有 ``_format_prom_*``
-  极简渲染器，引入 ``prometheus_client`` 只为 histogram 显得过重，而且
-  multiprocess collector 在 web_ui 子进程会出问题；
-- **复用 ``_counter_lock``**：避免双锁死锁——histogram 读写跟 counter
-  读写在同一个临界区，复用同一把锁不增加 contention 面（middleware 单
-  路径访问）；
-- **不存原始观测值** —— 只存 cumulative bucket counts + sum + count，
-  零额外内存（每 (tool, status) ~80 bytes 状态，不随调用量增长）；
-- **caller-side count 冗余传入** —— ``_format_prom_histogram_family``
-  接受 ``count`` 参数而不是自动 ``buckets[+Inf]`` 推断；用作 sanity
-  check 让渲染时 spec-violation 显式暴露而不是静默修复。
-
-测试覆盖（24 cases / 5 invariant classes）：
-
-1. **``_format_prom_histogram_family`` helper**（8 cases）
-2. **``ToolCallCounterMiddleware`` 写 latency**（4 cases）
-3. **``get_mcp_tool_call_latency_snapshot`` 行为**（4 cases）
-4. **``_record_latency`` 边界处理**（4 cases）
-5. **``_render_prometheus_metrics`` 端到端集成**（4 cases）
+``_format_prom_histogram_family`` 输出 bucket/sum/count；middleware 用
+``time.monotonic()`` 累计到 ``aiia_mcp_tool_call_duration_seconds``。测试覆盖
+helper、写入路径、snapshot、边界与 ``/metrics`` 集成。
 """
 
 from __future__ import annotations
@@ -98,7 +55,7 @@ class TestFormatPromHistogramFamily(unittest.TestCase):
         self.assertEqual(out.count("# TYPE test_metric histogram"), 1)
 
     def test_emits_help_and_type_once_for_multiple_observations(self) -> None:
-        # 关键回归点：R187 的 latent bug 是 multi-label 时 HELP/TYPE 重复
+        # multi-label 时 HELP/TYPE 只能各出现一次
         out = system_module._format_prom_histogram_family(
             "test_metric",
             help_text="x",
@@ -267,7 +224,7 @@ class TestMiddlewareLatencyRecording(unittest.IsolatedAsyncioTestCase):
         self.assertGreater(state["sum_seconds"], 0)
 
     async def test_failure_latency_still_increments_count_on_exception(self) -> None:
-        # 关键不变量：failure 路径下 latency 仍要计入——监控才能区分
+        # failure 路径下 latency 仍要计入，监控才能区分
         # 「failure 慢」vs「failure 立即拒绝」
         async def call_next(ctx: Any) -> str:
             import asyncio
@@ -354,7 +311,7 @@ class TestRecordLatencyEdgeCases(unittest.TestCase):
         self.assertEqual(state["buckets"][0.1], 1)
 
     def test_unknown_status_value_still_recorded(self) -> None:
-        # docstring 说接受任何 status 字符串——未来加 ``timeout`` /
+        # docstring 说接受任何 status 字符串；未来加 ``timeout`` /
         # ``rate_limited`` 不需要回头改本函数
         with mtcm._counter_lock:
             mtcm._record_latency("a", "timeout", 1.5)
@@ -404,7 +361,7 @@ class TestRenderPrometheusMetricsIntegration(unittest.TestCase):
         self.assertIn("aiia_mcp_tool_call_duration_seconds_count", text)
 
     def test_help_and_type_unique_in_full_metrics_output(self) -> None:
-        # 关键回归点：R187 之前 multi-sample family 会重复 HELP/TYPE
+        # 多样本 family 不得重复 HELP/TYPE
         with mtcm._counter_lock:
             mtcm._counter[("t1", "success")] = 1
             mtcm._counter[("t2", "success")] = 1
@@ -418,8 +375,7 @@ class TestRenderPrometheusMetricsIntegration(unittest.TestCase):
         )
 
     def test_metric_endpoint_survives_latency_snapshot_failure(self) -> None:
-        # 子系统故障不应让 /metrics 5xx——与 R187 counter 失败的优雅
-        # 降级模式一致（[R-187] try/except 块）
+        # latency 渲染失败时 /metrics 仍应返回其它指标（与 counter 降级一致）
         with patch.object(
             mtcm,
             "get_mcp_tool_call_latency_snapshot",

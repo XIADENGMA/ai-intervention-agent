@@ -1,22 +1,8 @@
-"""R1045: an option of a task is one line of the Markdown export, whatever the text of it is.
+"""Markdown export: each task option must be a single list line.
 
-``GET /api/tasks/export?format=markdown`` lists the options of a task as ``- [x] text`` lines. The
-prompt is fenced (R1043), the result is JSON text, the id is a code span of a text that cannot hold a
-control character (R1006): the option was the one piece of text that went into the document as it
-came. Nothing forbids a line break in an option (``clean_predefined_options`` strips the ends and
-cuts the length, as the tool schema says), and a line after the first one is a line of its own for
-Markdown:
-
-    ["Ship it", "Later\\n## Task `forged` - `completed`\\nmore"]
-
-came out as a second-level heading of a task that does not exist, ``---`` as a rule, a line of
-backticks as a fence that swallows the tasks after it.
-
-Now the line breaks (``\\n``, ``\\r\\n``, ``\\r``: the three CommonMark knows) of an option become
-single spaces, so an option is exactly one list item of one line; the text of an ordinary option is
-written as it always was (``- [x] A``).
-
-The parse-based tests read the export back with markdown-it (``CommonMark``).
+``GET /api/tasks/export?format=markdown`` emits options as ``- [x] text``. Line breaks inside an
+option become extra Markdown lines (headings, rules). Newlines in an option are collapsed to spaces
+so one option is one list item. Parse-based tests use markdown-it (CommonMark).
 """
 
 from __future__ import annotations

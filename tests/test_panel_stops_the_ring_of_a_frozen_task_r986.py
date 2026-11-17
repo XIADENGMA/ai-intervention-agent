@@ -1,14 +1,8 @@
-"""R986 回归护栏：通过接口冻结的任务，面板不再为它显示和计算倒计时，和网页一样。
+"""冻结任务在 VS Code 面板不得再显示或运行倒计时。
 
-背景：``POST /api/tasks/<id>/freeze`` 把任务的倒计时关掉（``auto_resubmit_timeout`` 变成 0）。网页在下一次
-任务列表里看到 0 就清掉这个任务的倒计时；面板的标签只在任务状态变化时重建，冻结不改状态，
-``updateTabCountdowns`` 又只处理大于 0 的倒计时，于是圆环和它的计时状态一直留着、继续倒数，到零时还去
-问服务端要不要替它作答（R955 的询问让它最后不作答，但这一趟和那个倒数都是假的）。用户选定（17A）：
-``updateTabCountdowns`` 和重建标签时，倒计时不大于 0 的任务都交给 ``stopTabCountdownOf``，去掉计时
-状态（旧式的 interval 也清掉）、让共享的计时器在没有任务时停下，并移除圆环。
-
-这个模块在 Node 里运行面板真实的 ``updateTabCountdowns``、``stopTabCountdownOf``、``tickTabCountdown``，
-并检查重建标签的接线。
+``freeze`` 将 ``auto_resubmit_timeout`` 置 0；网页会清倒计时，面板曾只处理大于 0
+的项，圆环会继续。``updateTabCountdowns`` 与标签重建时对非正倒计时调用
+``stopTabCountdownOf``。Node 运行真实面板函数。
 """
 
 from __future__ import annotations

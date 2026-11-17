@@ -1,4 +1,4 @@
-"""R669 - Web/Sound provider metadata snapshots use dict.copy()."""
+"""Web and Sound provider metadata snapshots use dict.copy()."""
 
 from __future__ import annotations
 

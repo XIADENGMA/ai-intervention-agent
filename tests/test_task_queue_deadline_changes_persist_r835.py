@@ -1,4 +1,4 @@
-"""R835 - extending or freezing a countdown reaches ``tasks.json``.
+"""Extending or freezing a countdown must reach ``tasks.json``.
 
 Symptom: ``extend_task_deadline`` and ``freeze_task_deadline`` change
 ``auto_resubmit_timeout`` - a field the snapshot stores - but never called ``_persist()``
@@ -8,9 +8,8 @@ countdown. When the Web UI restarted in that window, a question the user had fro
 ("no timeout, I will answer later") came back with its countdown running and could be
 auto-resubmitted to the AI, and an extension of the countdown was gone.
 
-Fix: both methods persist after a *successful* change, outside the write lock (the R22.2
-contract: post-write side effects run after the lock is released). Failures change
-nothing and write nothing.
+Fix: both methods persist after a successful change, outside the write lock (post-write
+side effects run after the lock is released). Failures change nothing and write nothing.
 """
 
 from __future__ import annotations
@@ -236,11 +235,9 @@ class TestFileTracksMemoryAfterEveryOperationR835:
 
 class TestPersistRunsOutsideEveryLockR835:
     def test_no_persist_call_is_made_while_a_with_block_is_open(self) -> None:
-        """The R22.2 contract, as a rule over the whole class.
+        """``_persist`` 不得在持有写锁的 ``with`` 块内调用。
 
-        ``_persist`` takes the read lock and the persist lock itself; calling it from
-        inside the write lock would deadlock on the first and invert the order of the
-        second. So the call sites must all sit outside every ``with`` statement.
+        ``_persist`` 会再申请读锁与 persist 锁；在写锁内调用会死锁或颠倒加锁顺序。
         """
         source = textwrap.dedent(inspect.getsource(TaskQueue))
         tree = ast.parse(source)

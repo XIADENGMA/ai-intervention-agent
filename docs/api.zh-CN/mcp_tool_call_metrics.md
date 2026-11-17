@@ -2,13 +2,13 @@
 
 > 英文 signature-only 版本（仅函数 / 类签名速查）：[`docs/api/mcp_tool_call_metrics.md`](../api/mcp_tool_call_metrics.md)
 
-R187 / T2 · MCP tool call counter middleware。
+MCP 工具调用计数与延迟 histogram 中间件。
 
 ## 函数
 
 ### `reset_mcp_tool_call_stats() -> None`
 
-清零所有累计计数 **和** latency histogram（仅供测试 / 运维 reset 使用）。
+清零所有累计计数和 latency histogram（仅供测试 / 运维 reset 使用）。
 
 ### `get_mcp_tool_call_stats() -> dict[str, dict[str, int]]`
 
@@ -27,7 +27,7 @@ R187 / T2 · MCP tool call counter middleware。
 
 ### `class ToolCallCounterMiddleware`
 
-累计 MCP tool 调用次数（success / failure 两档）。
+累计 MCP tool 调用次数（success / failure 两档），并记录每次调用的耗时（latency histogram）。
 
 #### 方法
 

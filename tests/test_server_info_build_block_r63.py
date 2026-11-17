@@ -1,28 +1,8 @@
-"""R63 — server_info_resource ``build`` 块（git commit / branch / dirty）。
+"""``server_info`` 的 ``build`` 块：git commit、branch、dirty。
 
-设计目标：
-
-* 与 R62 ``runtime`` 互补：``runtime`` 是 Python 解释器视角，``build`` 是
-  源码视角——「这个 process 跑的是哪个 commit、是不是 dirty 工作树」；
-* ``process_meta.resolve_build_info()``（R904 起在这里，原先是
-  ``process_meta.resolve_build_info()``：Web UI 子进程读它不该 import MCP 栈）返回
-  ``{git_commit, git_branch, git_dirty}``，失败字段填 ``"unknown"``；
-* 单次 lazy 缓存：第一次调用 fork 3 个 git subprocess，后续直接返回 cache
-  浅拷贝；
-* 在 .git 不可访问时（pip install / docker / pyinstaller）所有字段降级到
-  ``"unknown"``，不抛、不影响其他块；
-* Thread-safe：双重检查锁定。
-
-覆盖：
-
-* ``build`` 块顶级 key 存在；
-* 三个核心字段（git_commit / git_branch / git_dirty）都在；
-* 字段值类型是字符串；
-* 真实 git 仓库下 commit 是 7 字符 hex；
-* cache 命中：第二次调用不再 fork subprocess；
-* `.git` 缺失时三字段全 ``unknown``，不抛；
-* 锁存在；
-* 与其他 server_info 块互不影响。
+``process_meta.resolve_build_info()`` 返回 ``{git_commit, git_branch, git_dirty}``，
+失败字段为 ``unknown``。结果 lazy 缓存、线程安全；无 ``.git`` 时三字段均为 ``unknown``。
+测试覆盖字段存在、类型、缓存命中与其它块隔离。
 """
 
 from __future__ import annotations

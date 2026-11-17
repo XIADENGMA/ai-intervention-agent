@@ -1,29 +1,12 @@
-"""R807: code inside a fenced block does not wear the inline-code border.
+"""Fenced ``pre code`` must not keep the inline-code border or radius.
 
-``.markdown-content code`` styles *inline* code: a tinted background, a ``1px``
-border and a ``6px`` radius.  ``.markdown-content pre code`` is meant to undo
-that for fenced blocks, and it reset the background and the padding - but not
-the border or the radius.  ``border-top`` / ``border-bottom`` are removed for
-every ``code`` by a global ``!important`` rule, so what stayed was a ``1px``
-border on the left and the right of every code line, with rounded ends: two
-faint brackets inside the block in the dark theme (the light theme has its own
-``pre code { border: none !important }``, which is why nobody saw it there).
+Inline ``code`` has a tinted background, ``1px`` border, and ``6px`` radius.
+``.markdown-content pre code`` must reset border and radius for block code.
+The VS Code webview uses the same reset.
 
-A theme may only change colours.  A computed-geometry comparison of light and
-dark over a Markdown kitchen sink, the tab bar and the settings panel (203 and
-390 elements, real Chrome) found differences only in fenced code blocks: dark
-drew ``border-left/right-width: 1px`` on ``code``, light drew them on ``pre``
-instead.  This fix removes the ``code`` half; the light theme's ``pre`` border
-is a separate design question and is not touched.  The VS Code webview already
-resets ``pre code`` with ``border: none``.
-
-The tests parse ``main.css`` and ``webview.css`` (no browser in CI), so they
-check the declarations that decide the outcome:
-
-* the base block-code rule resets the border and the radius;
-* every other rule aimed at block code that mentions a border removes it;
-* the premise still holds (inline code *has* a border, so the reset is needed);
-* the VS Code webview resets it the same way.
+CI parses ``main.css`` and ``webview.css``: the base block rule clears border
+and radius; other block-code rules do not reintroduce borders; inline ``code``
+still has a border so the reset stays necessary.
 """
 
 from __future__ import annotations

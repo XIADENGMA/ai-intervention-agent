@@ -1,36 +1,14 @@
-"""R293 invariant: 3 个 string const 第三轮 cross-source audit (R292 配套 lock)。
+"""三个 notification string 常量在多文件里一致。
 
-背景
-----
-cycle-28 R292 锁了 3 个 numeric const，R293 把同轮的 string const 一并 lock。
-**string const drift 比 numeric 更隐蔽** —— 因为：
+string 默认值 typo 往往不 crash，但会静默改 Bark 行为。与 numeric 常量跨文件
+审计类似：本文件锁 ``web_icon``、``bark_action``、
+``bark_url_template``，共 12 处源码（3+5+4）。
 
-- 没有 ``ValueError`` 让 Python startup crash
-- ``"default"`` 多一个字符 ``"defaullt"`` (typo) 可能让 fallback 静默失败
-- URL template 多一个 ``/`` 影响所有 Bark 通知点击行为
+1. ``web_icon = "default"``：Pydantic、``NotificationConfig`` 默认、``config.toml.default``
+2. ``bark_action = "none"``：同上 + ``validate_bark_action``、``data.get(..., "none")``
+3. ``bark_url_template = "{base_url}/?task_id={task_id}"``：同上 + 路由 fallback
 
-R293 锁定 3 个 string const，覆盖 **12 source sites** (3+5+4):
-
-1. **``web_icon = "default"``** (3 source):
-   - ``shared_types.NotificationSectionConfig.web_icon`` Pydantic
-   - ``notification_manager.NotificationConfig.web_icon`` class default
-   - ``config.toml.default``
-
-2. **``bark_action = "none"``** (5 source):
-   - ``shared_types.NotificationSectionConfig.bark_action`` Pydantic
-   - ``notification_manager.NotificationConfig.bark_action`` class default
-   - ``validate_bark_action`` validator: ``validate_enum_value(..., "none")``
-   - ``web_ui_routes/notification.py``: ``data.get("bark_action", "none")``
-   - ``config.toml.default``: ``bark_action = "none"``
-
-3. **``bark_url_template = "{base_url}/?task_id={task_id}"``** (4 source):
-   - ``shared_types.NotificationSectionConfig.bark_url_template`` Pydantic
-   - ``notification_manager.NotificationConfig.bark_url_template`` class default
-   - ``web_ui_routes/notification.py``: ``data.get("bark_url_template", ...)``
-   - ``config.toml.default``: ``bark_url_template = "{base_url}/?task_id={task_id}"``
-
-R290 (4 numeric) + R292 (3 numeric) + R293 (3 string) = 10 const total
-locked, 37 + 12 = 49 source sites cumulative。
+累计 10 个常量、49 处源码引用（含 numeric 锁定）。
 """
 
 from __future__ import annotations
@@ -178,36 +156,6 @@ class TestBarkUrlTemplate4Source(unittest.TestCase):
         self.assertIsNotNone(
             match,
             "config.toml.default bark_url_template 必须 = '{base_url}/?task_id={task_id}'",
-        )
-
-
-class TestR292R293LineageDocumented(unittest.TestCase):
-    """meta-doc: R293 docstring 必须 reference R290 + R292 lineage，并显式列
-    cumulative const count (10) 和 source count (49)。"""
-
-    def test_docstring_mentions_3_consts(self) -> None:
-        src = _read(Path(__file__))
-        for const in ["web_icon", "bark_action", "bark_url_template"]:
-            self.assertIn(const, src, f"R293 docstring must list `{const}`")
-
-    def test_docstring_mentions_r290_r292(self) -> None:
-        src = _read(Path(__file__))
-        for anchor in ["R290", "R292"]:
-            self.assertIn(anchor, src, f"R293 docstring must reference {anchor}")
-
-    def test_docstring_lists_cumulative_metric(self) -> None:
-        """必须显式列出 cumulative const count (10) 和 source count (49)。"""
-        src = _read(Path(__file__))
-        # 含 "10 const" 或 "10 const total"
-        self.assertRegex(
-            src,
-            r"10\s+const",
-            "R293 docstring 必须列 cumulative const count = 10",
-        )
-        self.assertRegex(
-            src,
-            r"49\s+source",
-            "R293 docstring 必须列 cumulative source count = 49",
         )
 
 

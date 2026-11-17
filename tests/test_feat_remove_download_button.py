@@ -1,17 +1,6 @@
-"""``feat-remove-download`` 回归契约：web 右上角下载按钮已移除。
+"""Web 页已移除右上角任务导出按钮，但 ``/api/tasks/export`` API 仍须保留。
 
-背景
-----
-用户偏好："web 页面上右上角的下载按钮，这个功能我不喜欢，请完整去除。"
-
-R125b 在 ``header-actions`` 区添加的 ``<a id="export-tasks-btn">`` 按钮被
-按用户要求从前端移除。**但**后端 ``/api/tasks/export`` API 保留供 CI /
-备份脚本独立调用（R125/R135 实现注释里明确写了这个用例）。
-
-本测试锁住"前端移除，后端保留"的差异化契约，防止：
-
-1. 未来某次 UI 改动重新加回该按钮（regression）；
-2. 错把后端 API 当 UI feature 一并移除（API 还有外部用户）。
+静态检查 HTML/CSS/locale 无旧按钮痕迹；路由与 ``export_tasks`` 仍在 ``task.py``。
 """
 
 from __future__ import annotations
@@ -52,7 +41,7 @@ class TestFrontendButtonRemoved(unittest.TestCase):
         self.assertNotIn(
             'id="export-tasks-btn"',
             html,
-            "export-tasks-btn 按钮已按 feat-remove-download 移除，不应再出现在 HTML 中",
+            "export-tasks-btn 按钮已移除，不应再出现在 HTML 中",
         )
 
     def test_export_btn_class_not_in_html(self) -> None:
@@ -63,18 +52,11 @@ class TestFrontendButtonRemoved(unittest.TestCase):
         self.assertNotRegex(
             html,
             r'class="[^"]*(?<![\w-])export-btn(?![\w-])[^"]*"',
-            "HTML 中不应再有独立的 .export-btn class（feat-remove-download 已移除该按钮）",
+            "HTML 中不应再有独立的 .export-btn class（该导出按钮已移除）",
         )
 
     def test_export_url_not_referenced_in_header_actions(self) -> None:
-        """禁止 header-actions 区域（chrome 右上角）出现 /api/tasks/export 链接。
-
-        mining-2 §3.1 polish 在 **settings panel** 内重新加入了一个
-        export-tasks link（合理 discoverability placement，user 当初反对
-        的是"右上角显眼但功能 obscure"，settings 内的 link 不属于此场景）。
-        本测试更新为锁住 chrome / header / nav 区域不出现 export link，
-        但允许 settings panel 内的 link。
-        """
+        """``header-actions`` 区域不得出现 ``/api/tasks/export`` 链接；设置面板内链接允许。"""
         html = _read(WEB_UI_HTML)
         # 切出 header-actions 区域（含 div.header-actions ... </div>），
         # 然后在该 slice 内禁止 ``href*="/api/tasks/export"``
@@ -92,7 +74,7 @@ class TestFrontendButtonRemoved(unittest.TestCase):
             header_slice,
             r"""href=["']/api/tasks/export""",
             "header-actions 区域不应 hard-link 到 /api/tasks/export "
-            "（feat-remove-download 移除的就是该区域的按钮）",
+            "（该区域的前端导出按钮已移除）",
         )
 
 
@@ -105,7 +87,7 @@ class TestCssExportBtnRulesRemoved(unittest.TestCase):
         self.assertNotRegex(
             css,
             r"\.export-btn(?:[\s,{:]|$)",
-            "main.css 中不应再有 .export-btn 选择器（feat-remove-download 已清理）",
+            "main.css 中不应再有 .export-btn 选择器",
         )
 
 
@@ -131,7 +113,7 @@ class TestLocalesCleanedUp(unittest.TestCase):
         self.assertNotIn('"exportTasksBtnAriaLabel"', content)
 
     def test_pseudo_locale_no_export_keys(self) -> None:
-        # pseudo locale 是自动生成的。如果生成器还没跑，这里会 fail —— 提醒
+        # pseudo locale 是自动生成的。如果生成器还没跑，这里会 fail；提醒
         # 维护者 rerun ``scripts/gen_pseudo_locale.py``。
         content = _read(PSEUDO_LOCALE)
         self.assertNotIn(
@@ -150,8 +132,8 @@ class TestBackendApiPreserved(unittest.TestCase):
         self.assertRegex(
             src,
             r'@self\.app\.route\(\s*"/api/tasks/export"',
-            "后端 /api/tasks/export route 必须保留 —— CI / 备份脚本仍需用它"
-            "（feat-remove-download 只去前端按钮）",
+            "后端 /api/tasks/export route 必须保留，CI / 备份脚本仍需用它"
+            "（仅移除了前端按钮）",
         )
 
     def test_view_function_still_defined(self) -> None:
@@ -163,7 +145,7 @@ class TestBackendApiPreserved(unittest.TestCase):
         )
 
     def test_route_format_param_still_supports_markdown(self) -> None:
-        """R125 关键不变量：``?format=markdown`` 仍是合法选项。"""
+        """``/api/tasks/export`` 仍接受 ``?format=markdown``。"""
         src = _read(TASK_PY)
         # 锁住 ``"markdown"`` 字面量出现在 fmt 校验段
         self.assertRegex(

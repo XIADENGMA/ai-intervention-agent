@@ -1,71 +1,7 @@
-"""R919：``network_security`` 写成不是表的东西，和读不出来的文件一样不放开任何东西。
+"""network_security 写成非表类型时与不可读文件同样 fail-closed。
 
-现象（全新进程 + 真实 Web UI，旧代码实测）
-==========================================
-
-R913 之后，配置里的 ``network_security`` 如果不是表（``network_security = "oops"``、``= 5``、
-``= [1, 2]``、``[[network_security]]``），整段会被当成“没有这一段”：读出默认值，``allowed_networks``
-是回环加三个内网网段，黑名单和令牌都没了。R915 刚刚规定了“读不出来的文件不放开任何东西”，这一种写法
-却还停在旧规则上：文件是合法的 TOML，所以不算“读不出来”，可是用户写的东西我们一个字也没用上，
-和读不出来没有区别。
-
-R915 的脚本（真实的 ``WebFeedbackUI``，来源地址用 ``REMOTE_ADDR`` 指定）：
-
-  新进程，``network_security = "oops"``，各个来源得到的状态码::
-
-    来源            旧代码     新代码
-    127.0.0.1       200        200
-    192.168.1.50    200        403
-    192.168.1.66    200        403
-    10.1.2.3        200        403
-    10.9.9.9        200        403
-    8.8.8.8         403        403
-
-  运行中的 Web UI（配置 A 拉黑 192.168.1.66、配置 B 拉黑 10.9.9.9），文件依次改成
-  A、字符串、B、表的数组、A，每一步之后各个来源的状态码：
-
-    第二步（字符串）：旧代码 192.168.1.66 和 10.9.9.9 都是 200（黑名单被忘掉，内网放开）；
-                      新代码和 A 一样（192.168.1.66 仍是 403）
-    第四步（表的数组）：旧代码同样放开；新代码和 B 一样
-    第三、五步（写回好的）：两边都立刻生效
-
-修复
-====
-
-``ConfigManager.get_network_security_config`` 发现 ``network_security`` 写了、却不是表，就交给读不出来
-的文件用的那个函数（``_network_security_when_unreadable``）：服务已经在跑，就继续用上一份读到的配置
-（黑名单不会被一次手滑忘掉）；刚启动、没有上一份，就只监听 ``127.0.0.1``、只放行本机回环。日志里一条
-ERROR，写明文件路径和写的是什么类型，不写内容（那一行可能是贴错了地方的令牌）。文件里的其他段照常读，
-文件不标记为无效，Web UI 里保存网络设置仍然能把这一行换成一张正确的表（R913）。
-
-不变的：``network_security = {}``、空的 ``[network_security]``、点号写法、没有这一段都是表或者没写，
-读出默认值；JSON 里的 ``null`` 和没写一样。两个校验器自己收到不是 dict 的值仍然返回默认值，但文件
-读出来的东西到不了那里。
-
-测试矩阵
-========
-
-A. 十二种不是表的写法（TOML 八种、JSON 四种）经过真实文件，刚启动：只放行本机回环；``get_section``
-   给同样的结果；一条 ERROR 写明文件路径、``不是表``、类型名；日志里没有那一行的内容；文件里的其他段
-   照常读、文件不标记为无效；修好之后下一次 ``reload()`` 就生效；第二次又不是表时，日志仍然说“没有读到过
-   任何配置”（关死的配置不会被记成上一份好配置）；
-B. 对照：空表、空的 ``[network_security]``、点号写法、没有这一段、JSON 的 ``null`` 和空对象都是默认值，
-   没有 ERROR；
-C. 运行中改成不是表：``reload()`` 之后仍是上一份好配置；日志说沿用上一份；好、不是表、好、不是表、
-   好的任意交替；没读过就没有可沿用的；``invalidate_all_caches()`` 不会让它忘掉；保存网络设置能换掉
-   那一行，保存的东西就是之后沿用的；
-D. 随机对照：24 个种子、每个 100 步，在好表、不是表、读不出来、没有这一段、重启之间随机切换，
-   每一步读出来的配置都等于“最近一次读到的好配置，没有就只放行本机”这个模型的结果；
-E. 全新进程：真实 ``WebFeedbackUI`` 里八种 TOML 写法各个来源的状态码；对照：空表照旧放行内网；
-   运行中的 Web UI 在好、不是表、另一份好、不是表、好之间逐步得到的状态码；
-F. 文档：两份配置指南说“不是表”和读不出来一样处理，不再说“整段被忽略”。
-
-共 119 个测试，旧代码上 79 个失败，通过的 40 个是对照：A 里“其他段照常读”（12 个）、“修好之后下一次
-reload 就生效”（12 个）和“日志里没有那一行的内容”，B 的全部（6 个），C 里保存网络设置换掉那一行（八种
-TOML 写法各一个），E 里的空表对照。16 个单点变异体（改回放行默认值、永远关死而忘掉在用的配置、没有上
-一份时放行默认值、日志不写类型、日志写出值、日志不说“不是表”、把数组当表、只认字符串、把空值当没写、
-把 null 和没写也拦下、把文件标成无效、把关死的配置记成上一份好的、两条日志降成 WARNING、两份指南改回
-“忽略”）全部被抓到。每个测试的 docstring 写着它在旧代码上的结果。
+刚启动：只放行本机回环；运行中：沿用上一份有效配置；日志 ERROR 写明类型，不写该行内容；
+其它 TOML 段照常读；保存网络设置可把该行改回合法表。含真实 Web UI 与随机状态机对照。
 """
 
 from __future__ import annotations
@@ -200,7 +136,7 @@ NOT_A_TABLE_TOML = [p for p in NOT_A_TABLE if p.values[0] == ".toml"]
 
 @pytest.fixture
 def lines(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[Line]]:
-    """包里每一条日志的 ``(级别, 文本)``（``EnhancedLogger`` 去重之前记下来，和 R915 一样）。"""
+    """包里每条日志 ``(级别, 文本)``，在 ``EnhancedLogger`` 去重前记下。"""
     seen: list[Line] = []
 
     def record(
@@ -478,7 +414,7 @@ class TestTheConfigurationInForceSurvivesASectionThatIsNotATable:
 
 
 class TestSavingRepairsTheLine:
-    """Web UI 里保存网络设置：把那一行换成一张正确的表（R913 F）；保存的就是之后沿用的。"""
+    """Web UI 保存网络设置须把非法行换成正确的 ``network_security`` 表。"""
 
     @pytest.mark.parametrize(("suffix", "content", "type_name"), NOT_A_TABLE_TOML)
     def test_set_replaces_the_line_and_keeps_the_other_sections(
@@ -660,7 +596,7 @@ class TestTheGuidesSayItIsTreatedLikeAFileThatCannotBeRead:
         [
             (
                 "configuration.md",
-                "a `network_security` that is not a table (a string, a number, an array, an array of tables) is treated the same way",
+                "A `network_security` that is not a table (a string, a number, an array, an array of tables) is treated the same way",
                 "is ignored, as if the section were missing",
             ),
             (

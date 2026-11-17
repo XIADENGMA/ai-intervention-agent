@@ -1,4 +1,4 @@
-"""exceptions.py 单元测试 — 异常层次、属性行为、make_error_response 工具函数。"""
+"""exceptions.py：异常层次、属性与 make_error_response。"""
 
 import unittest
 

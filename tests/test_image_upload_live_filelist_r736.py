@@ -1,33 +1,9 @@
-"""R736 — picking several images at once attaches every one of them.
+"""Multi-select upload attaches every picked image.
 
-Why this exists
----------------
-The file input's ``change`` handler calls ``handleFileUpload(target.files)``
-and then resets the input (``target.value = ""``) so the same file can be
-picked again.  ``target.files`` is a *live* ``FileList``: the browser empties
-it when the input is reset.  ``handleFileUpload`` works through the list in
-batches of three with a pause between batches, so every batch after the first
-read ``files[j]`` from the already emptied list: with more than three images
-picked, the first three were attached and the rest failed with "invalid file
-object" ("3/5 files successful").  The summary of a single picked file lost
-its name for the same reason ("Processed " with nothing after it).  The older
-tests fed plain arrays or plain objects, which never change, so none of them
-could see it.
-
-A second, smaller defect lived in the same summary: when the only picked file
-was rejected, ``addImageToList`` showed the specific reason ("file too
-small", "unsupported format", ...) and ``handleFileUpload`` replaced it in
-the same tick with "Failed to process <nothing>: <nothing>".
-
-The fix
--------
-``handleFileUpload`` copies the list into an array before its first ``await``;
-``addImageToList`` remembers why it failed and the one-file summary repeats
-that reason (and stays silent when the upload was cancelled, which is not a
-failure).
-
-Pattern: C (runtime) — the real ``image-upload.js`` in a Node ``vm`` with a
-``FileList`` stand-in that empties itself like the real one.
+The input reset clears the live ``FileList`` while ``handleFileUpload`` still
+reads it across batched ``await``s.  Without copying to an array first, picks
+after the first batch see an empty list.  Node ``vm`` runs ``image-upload.js``
+with a ``FileList`` that empties on reset like the browser.
 """
 
 from __future__ import annotations

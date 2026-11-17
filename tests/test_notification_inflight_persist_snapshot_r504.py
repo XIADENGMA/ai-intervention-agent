@@ -1,4 +1,4 @@
-"""R504 - notification inflight persistence uses one timestamp snapshot."""
+"""Inflight notification persistence must use one timestamp snapshot per write."""
 
 from __future__ import annotations
 

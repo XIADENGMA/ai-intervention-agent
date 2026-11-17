@@ -180,9 +180,9 @@ function localeOf(extensionPath, name) {
 
 // What the tooltip says about the tasks is a sentence of the language of the window, like the rest of
 // it: the labels of the three counts come from the locale file, not from the code. The punctuation
-// that goes with a label is the language's own (R1068): a Chinese window keeps the full-width colon
+// that goes with a label is the language's own: a Chinese window keeps the full-width colon
 // and brackets, English gets "Tasks: ..." and "(Connected)".
-suite('Host: the status bar tooltip speaks the language of the window (R1055, R1068)', function () {
+suite('Host: the status bar tooltip speaks the language of the window', function () {
   this.timeout(30000)
 
   const cases = [

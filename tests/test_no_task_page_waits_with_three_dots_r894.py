@@ -1,43 +1,6 @@
-"""R894：没有任务时的页面，等待提示是三个依次亮起的小圆点，文字是“这里暂时很安静”。
+"""无任务时空状态：三枚分步 opacity 圆点，文案「这里暂时很安静」（网页与 VS Code 一致）。
 
-现象（真实 Chrome 156 + CDP，干净 profile，修改前后交替各 5 轮、每轮 12 s 取中位数）
-================================================================================
-
-没有任务时，网页和 VS Code 面板都画一条来回滑动的长条（``animation: loading 1.5s linear
-infinite``，网页 240 px、面板 180 px），标题是“暂无交互反馈请求”。滑动用的是 ``transform``，
-可是在真实 Chrome 里每一帧仍是一次样式重算（每秒 60 次），Chrome 全部进程合计占一个核的
-12.79 %（渲染进程 5.08 %、GPU 进程 7.50 %、浏览器进程 0.21 %）；把长条关掉是 6.07 %，也就是长条
-一个就占了一半以上。维护者还觉得这条“进度条”和标题都不够友好。
-
-现在
-====
-
-* 长条换成三个 8 px 的小圆点（``.no-content-progress-dot``）：只动 ``opacity``，一圈 1.8 s、每半圈
-  分五步（``steps(5, end)``），三个点相隔 1/3 圈，看上去是一波光依次走过去。同一个页面是 7.97 %
-  （渲染进程 3.78 %、GPU 进程 3.94 %、浏览器进程 0.25 %）。样式重算仍是每秒 60 次——分步动画照样
-  每帧计时——省下来的是合成器的活。原型阶段在同一台机器上量过：平滑渐变（``ease``，带不带
-  ``will-change``）是 11.6–13.2 %，旧长条同一轮是 14.4 %；所以必须是分步。用 JS 定时器切换
-  只比 ``steps()`` 再省不到 1.5 个点，不值得多一套定时器和清理逻辑，所以是纯 CSS。
-* 标题“这里暂时很安静”，说明“AI 有新问题时，会第一时间出现在这里”（英文、繁体见 ``TITLE`` /
-  ``DESCRIPTION``；繁体是手写的，不是转换），VS Code 面板的标题与网页一致。
-* 长条的轨道（渐变背景、``overflow: hidden``）、浅色主题的另一套颜色、手机宽度下按位置缩短长条的两条
-  规则（``#no-content-container > div:nth-child(4)``）随之去掉：点用品牌色（网页 ``--primary-500``，
-  面板 ``--vscode-progressBar-background``），宽度由点自己决定。
-
-契约
-====
-
-1. 两个前端的标记里，``no-content-progress`` 里恰好三个 ``no-content-progress-dot``，没有旧的
-   ``no-content-progress-bar``，整块 ``aria-hidden``（它是装饰，状态由文字和状态灯说）；
-2. ``main.css``、网页实际加载的 ``main.min.css`` 和 ``webview.css`` 里，圆点的动画是只改 ``opacity``
-   的分步循环（不是 ``linear`` / ``ease``），三个点从左到右依次最亮、相隔 1/3 圈；旧的 ``loading`` 关键帧和
-   ``.no-content-progress-bar`` 不再出现；外层容器是 ``display: flex``，没有固定宽高；
-3. 减弱动态效果的豁免（R712）改写在圆点上，时长与基础动画一致，网页的样式表和面板的 ``webview.css``
-   各有一条（面板那条 R1052 才补上：之前面板的嫩芽照常循环，三个点却被全局规则压成实心点）；
-   手机宽度下没有再按位置缩短容器的规则；
-   面板里 ``.hidden`` 仍压得住容器的 ``display``（连接断开时 ``webview-ui.js`` 靠它隐藏圆点）；
-4. 三种语言的文字就是上面这两句，面板标题与网页标题相同，繁体与简体不同（VS Code 的宿主测试也要求
-   这一点），模板里没翻译前显示的英文就是 ``en.json`` 的那两句。
+契约：DOM、CSS 动画（非 linear/ease）、减弱动态、三语文案；去掉旧滑动长条相关规则。
 """
 
 from __future__ import annotations
@@ -312,9 +275,9 @@ class TestReducedMotionAndHiding:
             if selector == ".no-content-progress-dot"
         ]
         assert len(exemptions) == 1, (
-            f"{path.name}：R712 的豁免（减弱动态效果下两个等待提示照常动）应写在圆点上，"
-            "网页和面板各一条；面板的全局规则会把没有豁免的动画压成 0.01 ms 一次，"
-            "三个点就成了三个实心点（R1052）"
+            f"{path.name}：减弱动态效果下等待动画的豁免应写在 .no-content-progress-dot 上，"
+            "网页和面板各一条；面板全局规则会把未豁免动画压成 0.01 ms 一次，"
+            "三个点会变成三个实心点"
         )
         assert exemptions[0]["animation-iteration-count"].replace(" ", "") == (
             "infinite!important"

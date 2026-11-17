@@ -1,25 +1,8 @@
-"""BUG1 回归契约：Web 设置页主动保存配置时，禁止 SSE config_changed 回显 toast。
+"""设置页主动保存配置时，须抑制 SSE ``config_changed`` 触发的重复 toast。
 
-背景：用户在 Web 设置页保存反馈/通知/语言配置后，后端写 config.toml →
-file watcher 检测到 mtime 变化 → 通过 ``_emit_config_changed_to_sse_bus``
-广播 ``config_changed`` SSE 事件。如果不做任何抑制，发起者会同时看到
-两条 toast 提示：
-
-  1. API 200 OK → ``showStatus("反馈配置已保存", "success")`` 一条 toast
-  2. SSE config_changed → "Configuration file changed. Reload the page..." 又一条
-
-第 2 条对发起者是冗余且误导的（用户被告诉 reload，但热更新已生效）。
-
-修复策略（前端静音窗口）：
-- ``multi_task.js`` 暴露 ``window.suppressLocalConfigChangedEcho(ms)``，
-  写入未来时间戳到 ``_suppressConfigChangedToastUntilMs``；
-- 同文件的 SSE ``config_changed`` handler 在显示 toast 前先调用
-  ``_isConfigChangedToastSuppressed()``，命中静音窗口则只 debug log；
-- ``settings-manager.js`` 在所有主动写配置（feedback / notification /
-  language / reset）的 fetch 之前调用 ``_suppressConfigChangedEchoIfAvailable()``
-  从而设置短期静音窗口。
-
-本测试通过静态扫描 JS 源码锁住这套契约，避免后续重构无意中破坏。
+保存成功已有 API toast；file watcher 广播的 reload 提示对发起者多余。前端在写配置前设短期
+静音窗口（``suppressLocalConfigChangedEcho`` / ``_suppressConfigChangedEchoIfAvailable``），
+handler 在 ``_showToast`` 前检查。本文件用静态扫描锁住 JS 契约。
 """
 
 from __future__ import annotations

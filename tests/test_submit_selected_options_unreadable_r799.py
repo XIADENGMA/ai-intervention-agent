@@ -1,21 +1,9 @@
-"""R799: ``/api/submit`` reads ``selected_options`` from a form without a 500.
+"""``POST /api/submit`` 解析 ``selected_options`` 时不得 500。
 
-The form branches of ``POST /api/submit`` parse the ``selected_options`` field (a JSON
-array inside a string) with ``json.loads`` and caught only ``json.JSONDecodeError``,
-falling back to "nothing selected".  ``json.loads`` raises other exceptions for input
-that is not a syntax error:
-
-* ``ValueError`` (not a ``JSONDecodeError``) for an integer of more than 4300 digits,
-  the interpreter's limit on int/str conversion;
-* ``RecursionError`` for nesting deeper than the interpreter allows.
-
-Both escaped the handler and the caller got ``500``, although the same field with a
-syntax error (``{``) always meant "no selection".  The task-scoped route
-(``/api/tasks/<id>/submit``) catches ``Exception`` and answers ``400`` for all of them;
-that contract is pinned here too.  Found by a sweep of form fields over every route.
-
-R845 moved the parsing into ``_request_body.loads_bounded`` (one reader, ``ValueError`` for
-anything unreadable); the structural half of this file follows it.
+``json.loads`` 对超大整数或超深嵌套会抛 ``ValueError`` / ``RecursionError``，
+原先只捕 ``JSONDecodeError``，与语法错误时「无选中项」语义不一致。
+任务路由已统一捕 ``Exception`` 并返回 400；本文件锁全站表单字段与
+``loads_bounded`` _reader 契约。
 """
 
 from __future__ import annotations
@@ -187,8 +175,7 @@ def _is_json_loads(node: ast.AST) -> bool:
 
 
 def _is_bounded_read(node: ast.AST) -> bool:
-    """``loads_bounded(...)`` (R845), the one reader of request JSON: it raises ``ValueError``
-    for every text it cannot read - a too-deep one included - and nothing else."""
+    """``loads_bounded`` 对不可读 JSON 统一抛 ``ValueError``（含过深嵌套）。"""
     return (
         isinstance(node, ast.Call)
         and isinstance(node.func, ast.Name)
@@ -247,10 +234,9 @@ CALLERS = [path for path in ROUTE_SOURCES if path != THE_READER]
 
 
 class TestNoRouteParsesRequestJsonWithTooNarrowAHandler:
-    """R799 found ``json.loads`` calls whose handler knew only ``JSONDecodeError``.  Since R845
-    a route reads request JSON through ``loads_bounded`` alone (``test_lone_surrogates_r845``
-    pins that), so the rule has two halves: whoever calls the reader handles ``ValueError``,
-    and the reader itself turns ``RecursionError`` into one."""
+    """路由只通过 ``loads_bounded`` 读 JSON；调用方捕 ``ValueError``，
+    reader 将 ``RecursionError`` 转为 ``ValueError``。
+    """
 
     @pytest.mark.parametrize("path", CALLERS, ids=lambda p: p.name)
     def test_every_json_loads_survives_valueerror_and_recursionerror(

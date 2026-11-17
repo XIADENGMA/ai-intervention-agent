@@ -1,49 +1,12 @@
-"""R1099: the sentences of the loop change with how many rounds nobody answered, and with the kind of task.
+"""反馈句随未答轮回数与任务类型变化。
 
-Two sentences of the feedback loop were one fixed string each:
+配置 ``resubmit_followups``、``resubmit_mode``、``prompt_suffix_presets``：
+未答 streak 决定复读句；倒计时自动提交须 ``auto_resubmit`` 标志，不能靠文本相等；
+答案后缀按 ``loop_phase`` / ``header_label`` 匹配预设。
 
-* ``feedback.resubmit_prompt`` is what the AI reads when nobody answered a question (the person walked
-  away, the wait ran out, the countdown of the page or the VS Code panel answered with it). It means "call
-  the tool again". After the third, tenth, fiftieth round of it the AI reads the *same* words; a model
-  that has learned to skip that sentence skips it again.
-* ``feedback.prompt_suffix`` is added to every real answer. A review round and a coding round got the
-  same one.
-
-Now both can change (config keys ``resubmit_followups``, ``resubmit_mode``, ``prompt_suffix_presets``):
-
-* The MCP process counts the rounds in a row that nobody answered (``server_feedback._UNANSWERED_STREAK``)
-  and picks the sentence: round 1 says ``resubmit_prompt``, round k >= 2 says ``resubmit_followups[k-2]``;
-  ``escalate`` keeps the last one, ``rotate`` goes back to the first. Without follow-ups every round says
-  ``resubmit_prompt``, byte for byte what it said before.
-* A round counts when the wait ran out, when the task was lost, and when the *countdown* answered. A countdown
-  answer is an ordinary answer for the server (the AI reads it as the user's reply), so the page and the
-  panel mark it: ``auto_resubmit=1`` on the submit form, kept by the route only when the answer is nothing but
-  that sentence (no options, no images), passed on as ``auto_resubmit: true`` in the result. The marker is an
-  explicit flag, never "the text equals the resubmit prompt": a person who types those very words is a
-  person. A person's answer, a ``False``-ish flag, an ``"yes"`` string all clear the count; failures
-  (``{"error": ...}``) neither count nor clear it.
-* The suffix of an answer is the one of the first ``prompt_suffix_presets`` entry whose ``phase`` (task's
-  ``loop_phase``) and ``label`` (task's ``header_label``) fit; none fits: ``prompt_suffix``. An empty
-  ``suffix`` means "no suffix for such tasks".
-
-What this file pins:
-
-* A. the rules: the pickers (escalate, rotate, no follow-ups, the period of a rotation, every result is
-  one of the configured sentences), the normalisers (what a config file or a REST body can hold), the
-  matching of conditions (case, white space, code-point truncation at the limits of the task side);
-* B. the settings: the section model, ``FeedbackConfig``, ``get_feedback_config``, the shipped template, the
-  examples of the docs, a real round trip through ``ConfigManager`` (the engine writes a list of tables as
-  ``[[...]]`` blocks and drops the inline ``= []`` line: a file must never hold both), and the reset;
-* C. the MCP flow: what the AI reads at each round for the three kinds of round, which answers clear the
-  count, which events leave it alone, the strictness of the marker, the suffix of the three answer shapes;
-* D. the submit route: when ``auto_resubmit`` counts and when it is ignored, and that the stored result
-  of every request without it is exactly what it was;
-* E. the two clients: the page and the panel send ``auto_resubmit=1`` for the resubmit prompt alone and
-  never for what a person did (typed text, options, images, the Submit button with the same words);
-* F. structure: ``prompt_switching`` is a leaf (no ``pydantic``, no ``server_config`` at import: R20.10),
-  the limits are the ones of the task side, the test counter is reset between tests.
-
-Pattern: B (a setting must reach the reader the way the reader needs it).
+本文件锁：选句规则、配置模型与模板、MCP 读句流、submit 路由、页面与面板
+``auto_resubmit=1`` 条件，以及 ``prompt_switching`` 导入时无 ``pydantic`` /
+``server_config``。
 """
 
 from __future__ import annotations
@@ -1095,7 +1058,7 @@ class TestWhichAnswersStartTheCountOver:
     ) -> None:
         flow = _Flow(monkeypatch, followups=FOLLOWUPS)
         assert flow.round(_timeout()) == "FIRST"
-        # The reply to a failure is the old one (R857); the count of unanswered rounds is not touched.
+        # API error replies unchanged; unanswered streak not updated.
         assert flow.round({"error": "the Web UI went away"}) == "FIRST"
         assert flow.round(_timeout()) == "F2"
         assert flow.round({"error": "again"}) == "FIRST"
@@ -1327,7 +1290,7 @@ class TestTheSubmitRouteMarksACountdownAnswer:
     def test_the_mark_does_not_change_the_text(
         self, client: FlaskClient, task: str
     ) -> None:
-        # Line breaks are normalised (R1020) and nothing is stripped, marked or not.
+        # Line breaks normalised; content not stripped.
         response = submit(
             client,
             task,

@@ -23,7 +23,7 @@ function _suppressConfigChangedEchoIfAvailable(ms) {
   }
 }
 
-// R1097: the options of a Bark push (alert level, sound, group, history ...).  Every value is read
+// The options of a Bark push (alert level, sound, group, history ...). Every value is read
 // by one of these functions, whether it comes from a box, from the server or from the copy kept in
 // the browser, and the rules are those of bark_options.py: a box shows what the server keeps, and
 // what the server would refuse never leaves the page (a refused value is a 400 for the whole save,
@@ -168,7 +168,7 @@ const BARK_OPTION_BY_ID = new Map(
   BARK_OPTIONS.map((option) => [option.id, option]),
 );
 
-// R1100: the sentences of the loop that change with the rounds nobody answered and with the kind of
+// The sentences of the loop that change with the rounds nobody answered and with the kind of
 // task (prompt_switching.py).  As with the Bark options, one function reads each value, whether it
 // comes from a box, from /api/get-feedback-prompts or from the copy kept in the page, and the rules are
 // those of the Python readers: the page holds what the server keeps and sends nothing else.  The limits
@@ -333,8 +333,8 @@ class SettingsManager {
 
   }
 
-  // R1093: a blank Push URL or click-link template means the default, here and in the VS Code
-  // panel alike (the input shows the default URL as its placeholder, and the panel fills it in).
+  // A blank Push URL or click-link template means the default, here and in the VS Code
+  // panel alike (the Push URL input shows the default as its placeholder, and the panel fills it in).
   // The server keeps what it is given: with no URL it sends nothing, with no template it adds no
   // link, so the page never hands it a blank one. Whitespace alone is blank: the server strips
   // a URL, and a URL that is only spaces would be no URL at all.
@@ -352,7 +352,7 @@ class SettingsManager {
     );
   }
 
-  // R1097: the options of a Bark push, read by the rules at the top of this file.  ``name`` says
+  // The Bark push options, read by the rules at the top of this file. ``name`` says
   // which spelling ``source`` uses: ``server`` (the configuration file, ``bark_level``) or ``key``
   // (the page, ``barkLevel``).  A value that is missing or cannot be used is the default.
   _barkOptionsFrom(source, name) {
@@ -625,7 +625,7 @@ class SettingsManager {
     if (!last.ok) {
       showStatus(t("settings.notificationConfigSaveFailed"), "error");
     } else if (!last.persisted) {
-      // R1065: the server took the change but could not write it (the config file cannot be
+      // The server took the change but could not write it (the config file cannot be
       // parsed): it holds until the server restarts, and the person should know.
       showStatus(t("settings.configNotPersisted"), "error");
     }
@@ -652,7 +652,7 @@ class SettingsManager {
       const result = await response.json();
       if (response.ok && result.status === "success") {
         console.debug("Notification config synced to server");
-        // ``persisted: false`` is only ever sent as false (R1065).
+        // ``persisted: false`` is only ever sent as false.
         return { ok: true, persisted: result.persisted !== false };
       }
       console.warn(
@@ -680,7 +680,7 @@ class SettingsManager {
       );
       return;
     }
-    // R976: the Bark Device Key comes from the phone and the push URL may be a server of one's
+    // The Bark Device Key comes from the phone and the push URL may be a server of one's
     // own; a reset keeps both (Bark itself goes back to off).
     const kept = this.settings || {};
     this.settings = {
@@ -747,13 +747,10 @@ class SettingsManager {
 
     const langSelect = document.getElementById("language-select");
     if (langSelect) {
-      // R1018: the box shows the preference that is saved, ``auto`` included (it used to show the
-      // language ``auto`` had resolved to, so "auto-detect" could never be seen as the setting, and
-      // choosing the language it showed fired no ``change``).  ``AIIA_CONFIG_LANG`` is what the
-      // template wrote at load, and ``_handleLanguageSelectChange`` keeps it current, so the panel
-      // opened again after a switch shows the switch.  A saved value that the box does not offer (a
-      // hand-edited config file; a real <select> would show nothing for it) gives way to the
-      // language the page shows, and to ``auto`` when that is not offered either.
+      // The box shows the saved preference, ``auto`` included. ``AIIA_CONFIG_LANG`` is what the
+      // template wrote at load; ``_handleLanguageSelectChange`` keeps it current so a reopened panel
+      // shows the switch. A saved value the box does not offer (hand-edited config) falls back to the
+      // language the page shows, or ``auto`` when that is not offered.
       const saved = window.AIIA_CONFIG_LANG || "auto";
       const offered = langSelect.options
         ? Array.from(langSelect.options, (option) => option.value)
@@ -981,7 +978,7 @@ class SettingsManager {
           feedbackCountdown.value = String(kept ?? 240);
           return;
         }
-        // R946: the field shows what the server keeps, not what was typed.
+        // The field shows what the server keeps, not what was typed.
         if (feedbackCountdown.value !== String(val)) {
           feedbackCountdown.value = String(val);
         }
@@ -1022,7 +1019,7 @@ class SettingsManager {
       }
     });
 
-    // R1039: the number beside the slider follows it while it is dragged. ``change`` comes once, when
+    // The number beside the slider follows it while it is dragged. ``change`` comes once, when
     // the slider is let go, so a number set there alone stood at the old value for the whole drag.
     // Storing and sending stay with ``change``: a drag fires ``input`` dozens of times a second.
     document.addEventListener("input", (e) => {
@@ -1547,7 +1544,7 @@ class SettingsManager {
   _attachSettingsKeydownHandler(panel) {
     if (this._settingsEscHandler) return;
     this._settingsEscHandler = (e) => {
-      // R1042: while an input method composes a word (a Chinese prompt typed into the boxes
+      // While an input method composes a word (a Chinese prompt typed into the boxes
       // below), Escape cancels the composition and Tab moves among its candidates; neither is
       // meant for the panel. Safari reports the key code 229 right after compositionend.
       if (e.isComposing || e.keyCode === 229) return;
@@ -1669,7 +1666,7 @@ class SettingsManager {
           requireInteraction: false,
         },
       );
-      // R1070: see app.js ``testNotification``: "sent" only when something was delivered.
+      // See app.js ``testNotification``: "sent" only when something was delivered.
       const outcome = notificationManager.describeTestResult(results);
       if (outcome.ok) {
         showStatus(t("status.testNotifySent"), "success");
@@ -1689,7 +1686,7 @@ class SettingsManager {
         return;
       }
 
-      // R1093: only the Device Key has no default; a blank Push URL is the default one.
+      // Only the Device Key has no default; a blank Push URL is the default one.
       if (!this.settings.barkDeviceKey) {
         showStatus(t("status.configureBark"), "warning");
         return;
@@ -1776,7 +1773,7 @@ class SettingsManager {
     this._renderPromptSwitching();
   }
 
-  // R1100: the two lists and the mode, drawn from the copy of the server's settings.  The rows are
+  // The two lists and the mode, drawn from the copy of the server's settings. The rows are
   // built here and nowhere else; a row the person added and left empty is gone after this (the
   // server does not keep it either).
   _renderPromptSwitching() {
@@ -2083,9 +2080,9 @@ class SettingsManager {
     if (button && typeof button.focus === "function") button.focus();
   }
 
-  // R946 / R972: the server keeps 0 (the countdown switched off) for any value that is not
-  // positive and clamps the others to [AUTO_RESUBMIT_TIMEOUT_MIN, AUTO_RESUBMIT_TIMEOUT_MAX], as
-  // the VS Code panel does (R900). Returns null for a value that is no number.
+  // The server keeps 0 (countdown off) for any value that is not positive and clamps the others to
+  // [AUTO_RESUBMIT_TIMEOUT_MIN, AUTO_RESUBMIT_TIMEOUT_MAX], as the VS Code panel does. Returns null
+  // for an empty value and for a value that is no number.
   _normalizeFeedbackCountdown(raw) {
     const FEEDBACK_COUNTDOWN_MIN = 10;
     const FEEDBACK_COUNTDOWN_MAX = 3600;
@@ -2178,7 +2175,7 @@ class SettingsManager {
       }
 
       if (changeEpoch !== this._languageChangeEpoch) return;
-      // R1018: from here on this page holds the new preference (the box shows it when the panel is
+      // From here on this page holds the new preference (the box shows it when the panel is
       // opened again).  Only a selection that is still the newest gets here, so one that a newer
       // selection has overtaken can never become the preference.
       window.AIIA_CONFIG_LANG = newLang;
@@ -2190,7 +2187,7 @@ class SettingsManager {
     }
   }
 
-  // R885: ``translateDOM()`` only knows the strings that carry a ``data-i18n*`` attribute, and it
+  // ``translateDOM()`` only knows the strings that carry a ``data-i18n*`` attribute, and it
   // writes the *static* text of each one.  Everything the page builds by script (the tab
   // tooltips, the theme button's "Theme: Dark", the Bark and open-in-IDE texts that come from a
   // server answer) was left in the old language, or, where an attribute did name it, put back
@@ -2215,7 +2212,15 @@ class SettingsManager {
     if (typeof this._renderBarkBaseUrlStatus === "function") {
       Promise.resolve(this._renderBarkBaseUrlStatus()).catch(() => {});
     }
-    // R1100: the rows of the two prompt lists were built in the old language; they are text of the
+    // The four rows under "Status information" are built by script, but they also carry
+    // ``data-i18n`` for the first paint.  ``translateDOM()`` has just put the generic "Detecting…"
+    // back into them, and nothing else builds them again until the panel is opened the next time.
+    try {
+      this.updateStatus();
+    } catch (e) {
+      console.warn("Refresh status rows failed:", e);
+    }
+    // The rows of the two prompt lists were built in the old language; they are text of the
     // page, not of a server answer, so they are written again here, last, in their own right.
     for (const kind of Object.keys(PROMPT_LISTS)) {
       this._syncPromptList(kind);
@@ -2242,10 +2247,9 @@ class SettingsManager {
 
       this._languagePersistPromise = null;
     }
-    // R1069: the server took the language but could not write it (the config file cannot be
-    // parsed): the page is in the new language now and will not be after a restart. Said once,
-    // for the last answer of a run of selections, as R1065 does for the other settings. A
-    // request that failed says nothing here, as before.
+    // The server took the language but could not write it (the config file cannot be parsed): the
+    // page is in the new language now and will not be after a restart. Said once for the last answer
+    // of a run of selections, same as for other settings saves. A request that failed says nothing here.
     if (last.ok && !last.persisted) {
       showStatus(t("settings.configNotPersisted"), "error");
     }
@@ -2270,7 +2274,7 @@ class SettingsManager {
       } catch (_e) {
         data = null;
       }
-      // ``persisted: false`` is only ever sent as false (R1069).
+      // ``persisted: false`` is only ever sent as false.
       return { ok: true, persisted: !data || data.persisted !== false };
     } catch (e) {
       console.warn("Persist language preference failed:", e);
@@ -2346,7 +2350,7 @@ class SettingsManager {
       });
       const data = await resp.json().catch(() => ({}));
       if (resp.ok && data.status === "success") {
-        // ``persisted: false`` is only ever sent as false (R1065).
+        // ``persisted: false`` is only ever sent as false.
         return { ok: true, persisted: data.persisted !== false };
       }
       return {
@@ -2364,7 +2368,7 @@ class SettingsManager {
 
   _showFeedbackConfigSaveResult(result) {
     if (result && result.ok && result.persisted === false) {
-      // R1065: taken by the server, not written to the file: not "saved".
+      // Taken by the server, not written to the file: not "saved".
       showStatus(t("settings.configNotPersisted"), "error");
     } else if (result && result.ok) {
       showStatus(t("settings.feedbackConfigSaved"), "success");
@@ -2380,7 +2384,7 @@ class SettingsManager {
 
     const confirmMsg = _tl(
       "settings.resetFeedbackConfirm",
-      "Reset server-stored feedback config (countdown timeout, resubmit prompt, follow-up sentences, prompt suffix, suffix lines) to defaults? All collaborators on this server will see the change via SSE broadcast.",
+      "Reset server-stored feedback config to defaults? This resets the countdown timeout, resubmit prompt, follow-up sentences (and what happens after the last one), prompt suffix, and suffix lines. It also resets three settings that this page does not show: backend max wait, skill folders, and local image folders. All collaborators on this server will see the change via SSE broadcast.",
     );
     if (
       typeof window !== "undefined" &&
@@ -2428,7 +2432,7 @@ class SettingsManager {
     }
     this.updateFeedbackUI();
     if (notPersisted) {
-      // R1065: reset in the running server, not written to the file.
+      // Reset in the running server, not written to the file.
       showStatus(t("settings.configNotPersisted"), "error");
     } else {
       showStatus(t("settings.feedbackConfigReset"), "success");

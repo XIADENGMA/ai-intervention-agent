@@ -1,62 +1,10 @@
-"""R916：同一个键写了两次的 config.toml，也不会被默认配置覆盖。
+"""重复 TOML 键不得触发默认配置覆盖磁盘文件。
 
-现象（旧代码实测）
-==================
+tomlkit 重复键抛 KeyAlreadyPresent（TOMLKitError，非 ValueError）。_load_config 须把
+TOMLKitError 当作无效文件并置位 _on_disk_config_invalid，五条写入路径在置位期间不得改文件。
 
-R783 让 ``_load_config`` 在磁盘上的文件内容有问题时置位 ``_on_disk_config_invalid``，置位期间所有
-自动写入都不动文件。置位的条件是异常 ``isinstance(e, ValueError | ConfigValidationError)``。
-tomlkit 的解析错误几乎都是 ``ParseError``（``ValueError`` 的子类），只有**重复的键**例外：
-抛出的 ``KeyAlreadyPresent`` 只继承 ``TOMLKitError``，不是 ``ValueError``。三种写法都会走到它::
-
-    [web_ui]                      # 同一张表里同一个键写了两次（复制粘贴一行、忘了改名字）
-    port = 18792
-    port = 18793
-
-    [web_ui]                      # ``[web_ui.port]`` 压在已有的值 ``port`` 上
-    port = 18792
-    [web_ui.port]
-    x = 1
-
-    extra = {a = 1, a = 2}        # 内联表里的键重复
-
-这样的文件，``_load_config`` 记一条 ERROR、内存里用默认配置（热重载时沿用上一份），却不置位，
-R783 的保护不生效。三种写法 × 五条写入路径，用户的文件原来是 69 / 77 / 79 字节：
-
-==============================  ========================
-路径                             旧代码之后文件变成
-==============================  ========================
-退出时的 ``force_save``          1,050 字节的默认配置
-改了一个值之后的 ``force_save``  1,050 字节的默认配置
-``set_network_security_config``  **0 字节**
-服务运行中文件被改成这样         1,051 字节（上一份内存配置）
-一个只启动、再退出的进程         1,050 字节的默认配置
-==============================  ========================
-
-十五格全部被覆盖。最后一行最说明问题：进程什么设置都没碰，只是退出时 ``atexit`` →
-``force_save``，用户的配置（端口、``bind_interface`` 和访问控制、Bark 的 ``device_key``……）就被
-默认值换掉了，磁盘上只留一条没人看的 ERROR。这和 R783 修掉的是同一类损失，只是漏了一种写法。
-
-修复
-====
-
-``_load_config`` 把 ``TOMLKitError``（tomlkit 自己的错误基类）也算作文件内容的错误。认基类而不是
-``KeyAlreadyPresent``：要保护的是“tomlkit 读不懂这个文件”这一整类，而不是某一个子类。
-
-测试矩阵
-========
-
-A. 三种写法的前提：tomlkit 的确因此抛 ``KeyAlreadyPresent``（``TOMLKitError`` 的子类）；加载之后置位；
-B. 三种写法 × 五条写入路径（``force_save``、``shutdown``、改了值之后的 ``force_save``、
-   ``set_network_security_config``、真实进程退出时的 ``atexit``）：文件字节不变，改的值在内存里生效；
-C. 服务运行中，文件被改成这样（复制粘贴多出一行）：用户那一版不被盖掉，内存里仍是上一份配置；
-   修好之后写入恢复，保存时写进去的是修好之后的文件；
-D. 对照：不同的表里有同名的键、数组表（``[[x]]``）重复出现，这些都是合法的 TOML，加载、保存照常；
-E. 分类：任意 ``TOMLKitError`` 都算内容错误；读文件时的 ``OSError`` 仍不算（R783 的约定）；
-F. ``network_security`` 里的三种写法，``get_network_security_config`` 都只放行本机（R915）。
-
-共 44 个测试，旧代码上 26 个失败：A 里“加载之后置位”、B 的全部、C 里“用户那一版不被盖掉”、E 里两个
-tomlkit 错误。其余 18 个是对照，新旧代码上都通过：前提、日志、修好之后写入恢复、删掉重建、合法的
-TOML、``OSError``，以及 F（R915 已经管住了 ``network_security`` 的读取）。7 个单点变异体全部被抓到。
+矩阵：三种重复写法 × 写入路径、运行中热改文件、合法 TOML 对照、OSError 不置位、
+network_security 重复键时只放行本机。
 """
 
 from __future__ import annotations
@@ -136,7 +84,7 @@ class TestThePremise:
         with pytest.raises(TOMLKitError) as caught:
             tomlkit.parse(FORMS[form].decode("utf-8"))
 
-        # tomlkit 的解析错误里只有重复的键不是 ValueError，所以 R783 的分类漏了它
+        # 重复键抛 KeyAlreadyPresent，不是 ValueError
         assert isinstance(caught.value, KeyAlreadyPresent)
 
     def test_the_file_is_marked_as_unusable_after_it_is_loaded(
@@ -342,7 +290,7 @@ class TestWhichErrorsMarkTheFileAsUnusable:
         assert path.read_bytes() == before
 
     def test_a_read_error_does_not(self, tmp_path: Path) -> None:
-        """读文件时的 OSError 可能只是瞬时的（R783 的约定），仍然不置位。"""
+        """读文件时的瞬态 OSError 仍不置位无效标志。"""
         path = tmp_path / "config.toml"
         path.write_bytes(GOOD)
         manager = ConfigManager(str(path))

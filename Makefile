@@ -17,15 +17,14 @@
 .PHONY: help install install-hooks lint test ci coverage docs docs-check vscode-check dependency-audit pre-commit release-check release-check-cve clean
 
 # Default goal: print the help table so a fresh checkout's `make` is informative
-# instead of surprising. Pinning this is more robust than relying on Make's
-# implicit "first target" behaviour.
+# instead of surprising.
 .DEFAULT_GOAL := help
 
 help:
 	@echo "AI Intervention Agent · Makefile entry points"
 	@echo ""
 	@echo "  make install           install dev deps via uv (--all-groups)"
-	@echo "  make install-hooks     install pre-commit + pre-push git hooks (R209 / F-release-2)"
+	@echo "  make install-hooks     install pre-commit + pre-push git hooks"
 	@echo "  make lint              ruff format + check + ty type-check"
 	@echo "  make test              pytest only (no i18n / minify gates)"
 	@echo "  make ci                full CI Gate (ruff, ty, i18n, brand colour, API docs, version, minify, pytest, red-team)"
@@ -36,7 +35,7 @@ help:
 	@echo "  make dependency-audit  pip-audit + npm audit with documented exception handling"
 	@echo "  make pre-commit        run all pre-commit hooks against all files"
 	@echo "  make release-check     verify <=3 unpushed v*.*.* tags before 'git push --follow-tags'"
-	@echo "  make release-check-cve same as release-check, plus R185 Dependabot CVE gate"
+	@echo "  make release-check-cve same as release-check, plus Dependabot CVE gate"
 	@echo "                         (requires 'gh' CLI logged in; blocks on critical/high open alerts)"
 	@echo "  make clean             remove generated build / coverage / lint artefacts"
 	@echo ""
@@ -46,10 +45,8 @@ help:
 install:
 	uv sync --all-groups
 
-# R209 / Cycle 10 · F-release-2: install both pre-commit and pre-push
-# git hooks so the R206 13-step pre-flight checklist's automation-able
-# steps (step 6: check_tag_push_safety.py) are enforced rather than
-# memory-dependent. Idempotent — safe to re-run after `make install`.
+# Install the pre-commit and pre-push git hooks. The pre-push hook runs
+# check_tag_push_safety.py. Safe to run again after `make install`.
 install-hooks:
 	uv run pre-commit install --hook-type pre-commit --hook-type pre-push
 
@@ -87,11 +84,9 @@ pre-commit:
 release-check:
 	uv run python scripts/check_tag_push_safety.py
 
-# R185: opt-in CVE gate variant — same tag-count check, plus Dependabot
-# alerts at critical/high severity become release blockers. Requires
-# `gh` CLI logged in. Use this from CI / before tagging a release; the
-# default `release-check` target stays byte-identical so existing
-# pipelines aren't disrupted.
+# Opt-in CVE gate: the same tag-count check, plus open Dependabot alerts of
+# critical or high severity block the release. Needs a logged-in `gh` CLI.
+# The default `release-check` target stays unchanged.
 release-check-cve:
 	uv run python scripts/check_tag_push_safety.py --check-cve
 

@@ -1,4 +1,4 @@
-"""R514 - TaskQueue quarantine renames directly without an exists probe."""
+"""TaskQueue quarantine renames in place without an exists probe."""
 
 from __future__ import annotations
 

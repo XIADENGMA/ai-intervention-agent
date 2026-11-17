@@ -1,36 +1,7 @@
-"""R1019 — picking pictures shows that something is happening, and says why when nothing was added.
+"""Image picker UI must show progress, explain all-refused batches, and stay visible in light theme.
 
-Why this exists
----------------
-Three things the person who picks pictures could not see on the page of the Web UI:
-
-1. **Nothing shows while the pictures are processed.**  ``addImageToList`` puts a placeholder
-   with a spinner into the strip (``renderImagePreview(item, true)``), but the strip itself,
-   ``#image-preview-container``, is only shown by ``updateImagePreviewVisibility()``, and that was
-   called only when the *whole batch* was finished.  A large photo takes a second or more to
-   shrink, ten of them take several seconds (three at a time, with a pause between the groups):
-   all that time the spinner sat in a hidden container, so picking a file looked as if nothing
-   had happened.  The strip is now shown as soon as the first placeholder is in it.
-
-2. **A batch of which nothing was added did not say why.**  Every refused file shows its own
-   reason for an instant, then the summary replaces it: ``Processed: 0/5 files successful``.  The
-   reason ("unsupported format", "file too large", "at most 10 images") was lost, so five PDFs or
-   a full gallery gave the same unexplained message.  (A single file already repeated its reason,
-   R736/R950.)  ``addImageToList`` now remembers the reason of each file it refuses (per file, so
-   uploads that overlap cannot mix them up) and a batch with no file added names the distinct
-   reasons, at most three, in the order of the files: ``status.batchFailed``.  A batch with at
-   least one file added keeps its count message, and a batch that was only cancelled (no reasons)
-   keeps it as well.
-
-3. **The placeholder could not be seen in the light theme.**  The tile, the label ("Processing...")
-   and the ring of the spinner were drawn with white at a low opacity, for the dark theme only: on
-   the light card the label was 1.02:1 and the ring 1.01:1, so the moment the strip is shown
-   (part 1) all there was to see was a small orange arc.  The light theme now gets its own colours:
-   the label is 6.05:1 (WCAG AA asks for 4.5:1) and the ring 1.4:1.  The dark theme is as it was.
-
-Pattern: C (runtime) — the real ``image-upload.js`` in a Node ``vm``, with a live ``FileList``
-stand-in (R736) and a strip that records every state it takes; the colours are worked out from
-``main.css`` for each theme like R979 does.
+Runs ``image-upload.js`` in Node with a ``FileList`` stub; checks strip visibility, batch failure
+messages, and spinner contrast from ``main.css`` tokens.
 """
 
 from __future__ import annotations
@@ -456,7 +427,7 @@ class TestABatchWithNothingAddedSaysWhy:
             ]));
             await flush();
             // A task switch parks the composer: the items are no longer listed, and copies of
-            // them wait in the images of the other task (R945).
+            // them wait in the images of the other task.
             const ids = sandbox.__selectedImages().map((image) => image.id);
             sandbox.__clearSelected();
             sandbox.taskImages = { other: ids.map((id) => ({ id })) };

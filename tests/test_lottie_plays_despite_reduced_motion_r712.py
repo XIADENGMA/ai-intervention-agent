@@ -1,28 +1,7 @@
-"""R712 回归护栏：空态动画豁免「减弱动态效果」，照常播放。
+"""空态 Lottie 与进度点动画豁免 ``prefers-reduced-motion``，其余动画仍遵守系统偏好。
 
-演进史（本文件取代 test_lottie_reduced_motion_rest_frame_r704.py）：
-
-* R696 之前：prefers-reduced-motion 被当成降级 SVG 的触发条件——
-  iOS「减弱动态效果」用户永远看不到 Lottie 画面。
-* R704：改为「仍加载 Lottie 但静止在完整长成帧」——画面回来了，
-  但真机观感是「动画坏了/页面死了」（进度条同时被全局 reduce 规则
-  压成 0.01ms 一次性结束）。
-* R712（维护者真机验证后的产品决策）：空态页的两个「等待中」提示
-  动画（Lottie 嫩芽 + loading 进度条）**豁免**系统偏好、照常循环——
-  两者均为小幅面积装饰动画、无大幅位移/视差/闪烁，前庭风险低；
-  页面其余动画（入场/过渡/骨架屏等）继续尊重 prefers-reduced-motion。
-* R894：进度条换成三个依次亮起的小圆点（只动 opacity），类名由
-  ``.no-content-progress-bar`` 改为 ``.no-content-progress-dot``，豁免契约不变。
-
-本文件锁定 R712 契约，防止未来重构把空态动画重新挂回系统偏好：
-
-1. ``_createLottieAnimation`` 必须 ``autoplay: true``（不含偏好条件）；
-2. app.js 不再残留 R704 的偏好机制（watcher / rest-frame 函数）；
-3. ``error`` 处理仍须先 ``destroyHourglassAnimation()`` 再渲染降级
-   SVG（残留实例会让下一次 init 提前 return，卡死在降级画面——
-   该顺序契约与偏好无关，从 R704 原样继承）；
-4. main.css 的全局 reduce 块必须保留 ``.no-content-progress-dot``
-   豁免（animation-iteration-count: infinite）。
+检查 ``autoplay: true`` 无偏好门控、无旧 rest-frame 机制、error 分支先 destroy
+再 fallback，以及 ``.no-content-progress-dot`` 在全局 reduce 块内保持 infinite。
 """
 
 from __future__ import annotations
@@ -62,14 +41,14 @@ class TestLottieAlwaysAutoplays(unittest.TestCase):
         self.assertIn(
             "autoplay: true",
             self.body,
-            "R712: 空态 Lottie 必须无条件 autoplay（豁免 reduced-motion）",
+            "空态 Lottie 必须无条件 autoplay（豁免 reduced-motion）",
         )
 
     def test_no_preference_gate_in_autoplay(self) -> None:
         self.assertNotIn(
             "_prefersReducedMotion",
             self.body,
-            "R712: autoplay 不得再挂 prefers-reduced-motion 条件",
+            "autoplay 不得再挂 prefers-reduced-motion 条件",
         )
 
     def test_error_destroys_before_fallback(self) -> None:
@@ -88,7 +67,7 @@ class TestLottieAlwaysAutoplays(unittest.TestCase):
 
 
 class TestR704MachineryRemoved(unittest.TestCase):
-    """R704 的偏好机制必须整体移除（半拆状态 = 行为漂移温床）。"""
+    """旧的 reduced-motion rest-frame 机制必须从 app.js 移除。"""
 
     def setUp(self) -> None:
         self.app = APP_JS.read_text(encoding="utf-8")
@@ -117,7 +96,7 @@ class TestProgressBarCssExemption(unittest.TestCase):
         )
         self.assertIsNotNone(
             match,
-            "R712: main.css 必须保留 .no-content-progress-dot 的 "
+            "main.css 必须保留 .no-content-progress-dot 的 "
             "reduced-motion 豁免（animation-iteration-count: infinite "
             "!important），否则减弱动态设备上进度条 0.01ms 跑完一次后"
             "永久静止",
@@ -137,7 +116,7 @@ class TestProgressBarCssExemption(unittest.TestCase):
         self.assertGreater(
             last_open,
             0,
-            "R712: 进度条豁免规则必须写在 prefers-reduced-motion 媒体查询内",
+            "进度条豁免规则必须写在 prefers-reduced-motion 媒体查询内",
         )
 
 

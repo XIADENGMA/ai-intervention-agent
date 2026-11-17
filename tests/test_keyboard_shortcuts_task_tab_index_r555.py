@@ -1,4 +1,4 @@
-"""R555 regression coverage for task-tab shortcut navigation."""
+"""Task-tab keyboard shortcut navigation in keyboard-shortcuts.js."""
 
 from __future__ import annotations
 

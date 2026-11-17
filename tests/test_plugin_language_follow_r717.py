@@ -1,35 +1,8 @@
-"""R717 回归护栏：VS Code 插件必须真正跟随 Web UI 的语言设置。
+"""VS Code 插件与 Web UI 语言设置保持同步。
 
-背景（用户反馈「插件语言切换还是有问题」）。在 Web UI 里把语言从 A 切到 B 之后，
-插件侧的表现是下面七类问题的叠加：
-
-1. **空闲态永远不跟随**：webview 只在「有任务」时才 ``pollConfig`` 并应用
-   ``config.language``，没有任务的时候（插件最常见的状态）从不请求配置，语言切换
-   在下一个任务到来之前完全不可见。
-2. **有任务时延迟 30 秒**：SSE 连接成功后轮询退到 30 秒；服务端的 ``config_changed``
-   事件却没人消费，语言变化只能等下一次轮询。
-3. **繁体中文被折叠成简体**：宿主侧生成 HTML 的语言解析把 ``zh-*`` 一律当成
-   ``zh-CN``，``extension.ts`` 的状态栏文案也只加载 ``en`` / ``zh-CN``。
-4. **``auto`` 被忽略**：服务端从显式语言切回 ``auto`` 后，插件停在上一个显式语言上，
-   宿主缓存和 ``hostLang`` 也不回退。
-5. **静态 ``aria-label`` 与动态复制按钮不随语言重译**：图标按钮只有 ``aria-label``
-   却没有 ``data-i18n-aria-label``；复制按钮的 ``title`` / ``aria-label`` 在创建时
-   写死一次。
-6. **设置面板里 JS 拼出来的文案不重绘**：Bark 基址状态的消息 / 建议文案在切换语言
-   后仍是旧语言。
-7. **视图没打开时状态栏不跟随**：宿主只在侧边栏视图被解析（以及服务器地址变化）时
-   才读取服务端语言；视图从未打开、或断线期间服务端改了语言，状态栏文案一直停在旧语言。
-
-契约：
-
-- 空闲轮询与 SSE ``config_changed`` 都会触发一次轻量的 ``/api/config`` 语言同步
-  （``syncServerLanguage``：单飞、带超时、静默失败）。
-- ``auto`` = VS Code 显示语言（宿主注入 ``__AIIA_I18N_AUTO_LANG``），不是「跳过」。
-- 宿主与 webview 共用同一张映射表（``lang.ts`` 与 ``i18n.js::normalizeLang`` 一致）。
-- 宿主 SSE 在（重）连成功与 ``config_changed`` 时强制同步一次服务端语言
-  （``syncServerLanguage``：绕过缓存、先中止在途预取、失败保留上一个已知语言）。
-- 伪语言（``pseudo``，开发用）永远优先，但宿主仍会收到 ``langDetected``。
-- 切换后：静态 ``data-i18n*`` 重译 + 动态设置文案重绘。
+空闲轮询、SSE ``config_changed`` 与宿主重连均触发 ``syncServerLanguage``。
+``auto`` 跟 VS Code 显示语言；``zh-TW`` 不得折叠；``data-i18n*`` 与动态文案随切换重绘；
+状态栏在视图未打开时也须跟随服务端语言。
 """
 
 from __future__ import annotations
@@ -396,8 +369,7 @@ class TestHostLanguageContract(unittest.TestCase):
         config_block = src[
             config_idx : src.index('if (evType === "heartbeat")', config_idx)
         ]
-        # What counts is that the branch starts the sync, not how the call is written: the status bar
-        # message (R1077) waits for it with ``.then(...)``.  Comment lines do not count as a call.
+        # Branch must start sync; status bar message may wait on``.then(...)``
         config_code = "\n".join(
             line
             for line in config_block.splitlines()

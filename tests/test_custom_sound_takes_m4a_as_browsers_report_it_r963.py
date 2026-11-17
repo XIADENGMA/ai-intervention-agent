@@ -1,18 +1,9 @@
-"""R963 回归护栏：设置里写着支持的提示音格式，在浏览器报出的各种类型下都能上传。
+"""自定义提示音上传：MIME 白名单须接受各浏览器对 m4a/wav/flac 等扩展名报出的 ``file.type``。
 
-背景：上传按钮写着“≤ 700 KB，mp3/wav/ogg/m4a/flac”，格式不对时的提示也说“请使用 mp3、
-wav、ogg、m4a 或 flac”。``saveCustomSoundFromFile`` 只按 ``file.type`` 查一张 MIME 白名单，
-可浏览器是按扩展名推出 ``file.type`` 的，而且各家说法不一：Chromium 的硬编码表
-（``net/base/mime_util.cc`` 的 ``kPrimaryMappings``，优先于操作系统）把 ``.m4a`` 定为
-``audio/x-m4a``，Safari 也是；Firefox 先问操作系统（``audio/x-m4a`` 或 ``audio/mp4``），问不到
-时用自带表里的第一条 ``video/mp4``；FLAC 和 WAV 也有 ``audio/x-flac``、``audio/vnd.wave``。
-白名单里只有 ``audio/mp4``，所以在 Chrome、Edge、Safari 里选一个 m4a 文件，得到的就是
-“请使用……m4a……”。
-
-现在白名单补上了这些类型，扩展名在支持的格式里也算数；真正的检查仍是后面的解码
-（解码不了就报 ``decode_failed``）。这个模块在 Node 里运行真实的 ``notification-manager.js``，
-只替换 FileReader、localStorage 和音频解码（``atob`` 用 Node 自带的；R1022 起页面直接从
-data URI 里取字节，不再 ``fetch``，因为页面的 CSP 不许 ``fetch`` 一个 ``data:`` 地址）。
+Chromium/Safari 常报 ``audio/x-m4a``；Firefox 可能报 ``video/mp4``。白名单须覆盖这些类型，
+扩展名仍在支持列表里时也应通过；解码失败仍报 ``decode_failed``。在 Node 里运行
+``notification-manager.js``，替换 FileReader、localStorage 和解码；字节从 data URI 读取
+（页面 CSP 不允许 ``fetch`` data URL）。
 """
 
 from __future__ import annotations

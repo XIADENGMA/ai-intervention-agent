@@ -1,17 +1,12 @@
-"""R724: nothing the product shows or declares may suggest a sign-in.
+"""The product must not show or declare a sign-in flow.
 
-The MCP server is a local stdio process and the Web UI has no login screen, yet
-the toast for an HTTP 401/403 answer read "Authentication required, please sign
-in again" (zh-CN: "需要重新登录，请刷新页面或检查访问令牌"). The only things that
-can answer 401/403 are the network access control (a blocked address) or a
-reverse proxy in front of the page, so the copy now says access was denied and
-points at the network access settings. This file keeps that wording honest and
-keeps authentication from creeping back into the surfaces that never had it:
-the FastMCP constructor, the page templates and the first-party front-end code.
+The MCP server is local stdio and the Web UI has no login, but 401/403 toasts
+once said "sign in again". Only network access control or a reverse proxy can
+return 401/403, so copy now says access was denied and points at network
+settings. This file guards FastMCP, templates, and first-party front-end code.
 
-A masked input is not a sign-in: the one password-type field the page templates
-may carry is a pasted credential for a third-party push service (the Bark device
-key), listed in ``PASTED_CREDENTIAL_FIELD_IDS`` below.
+A masked input is not sign-in: the allowed password field is a third-party Bark
+device key (``PASTED_CREDENTIAL_FIELD_IDS`` below).
 """
 
 from __future__ import annotations

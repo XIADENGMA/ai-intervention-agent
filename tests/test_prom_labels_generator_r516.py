@@ -1,4 +1,4 @@
-"""R516 - Prometheus label rendering avoids a temporary parts list."""
+"""Prometheus label rendering must not build a throwaway parts list."""
 
 from __future__ import annotations
 

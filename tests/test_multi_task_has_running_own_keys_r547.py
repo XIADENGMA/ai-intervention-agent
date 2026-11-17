@@ -1,4 +1,4 @@
-"""R547 regression coverage for allocation-free countdown idle checks."""
+"""倒计时空闲检查路径不额外分配字典键。"""
 
 from __future__ import annotations
 

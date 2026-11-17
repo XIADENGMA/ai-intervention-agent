@@ -1,41 +1,17 @@
 #!/usr/bin/env python3
-"""CI 门禁：禁止 VSCode 扩展宿主 TypeScript 源文件里出现硬编码 CJK 字面量。
+"""CI 门禁：禁止 VS Code 扩展宿主 TypeScript 源文件里出现硬编码 CJK 字面量。
 
-背景
-----
-`packages/vscode/*.ts` 是 VSCode 扩展宿主（extension host）代码，跑在 Node 侧
-而不是 webview 里。其用户可见文本（`showErrorMessage` / `showWarningMessage`
-/ `statusBar.text` 等）必须走 ``vscode.l10n.t(...)`` → ``l10n/bundle.l10n.*.json``
-这条真源链。诊断日志（`Logger.debug/warn`）也同样要走 l10n，避免 zh-CN 机器
-被迫输出英文日志，或 en 用户 IDE 里看到中文警告。
+``packages/vscode/*.ts`` 在 Node 扩展宿主运行。用户可见文本与 ``Logger`` 诊断
+应走 ``vscode.l10n.t(...)`` → ``l10n/bundle.l10n.*.json``。与
+``check_i18n_js_no_cjk.py``（扫 ``static/js`` 与 ``packages/vscode/*.js``）互补。
 
-为了防止 P8 之后有新的 CJK 字面量偷偷回流，我们挂一道 TS 层门禁，和
-``check_i18n_js_no_cjk.py`` 互补：
+扫描 ``packages/vscode`` 下 ``*.ts``，跳过 ``dist/``、``node_modules/``、``out/``、
+``.vscode-test/``、``vendor/``、``mathjax/``、``packages/vscode/test/*``。
+字面量由 ``scripts/js_source_scan.py`` 识别；``\\u`` / ``\\x`` 转义会先还原。
+行内 ``// aiia:i18n-allow-cjk`` 可豁免该行 CJK 字符串。
 
-- JS gate：扫描 ``static/js/*.js`` 和 ``packages/vscode/*.js``
-- TS gate：扫描 ``packages/vscode/*.ts``（extension host + 类型共享）
-
-实现细节
---------
-- 扫描范围：``packages/vscode`` 下所有 ``*.ts`` 源文件。
-- 跳过目录：``dist/``（tsc 产物）、``node_modules/``、``out/``、``.vscode-test/``、
-  ``vendor/``、``mathjax/``、以及 ``packages/vscode/test/*`` 下的测试文件（测试
-  用例对 CJK 字符串做断言是合法的，前提是这些断言对应的源文件本身已经 i18n
-  化。测试目录用独立 CI 检查保证）。
-- 字面量由 ``scripts/js_source_scan.py`` 的词法扫描器识别（与 TypeScript 自带
-  扫描器逐字面量比对过）：注释、字符串里的 ``//``、正则字面量里的引号和反引号、
-  嵌套模板字符串都不会让后面的配对错位；``\\uXXXX`` / ``\\u{…}`` / ``\\xNN`` 转义
-  先还原再判断，所以写成转义的中文同样会被发现。模板字符串按整个字面量报告，
-  ``${…}`` 内的字符串另算。
-- 显式豁免：若某一行带 ``// aiia:i18n-allow-cjk`` 注释，该行 CJK 字符串跳过。
-
-退出码
-------
-- 0：所有 TS 源文件不包含硬编码 CJK 字符串字面量。
-- 1：至少有一个违反项；逐行输出位置与内容。
-- 2：配置错误（``packages/vscode`` 解析后指向不存在的目录）。R101 之前
-  这条路径返回 0（silent skip），与 R76 重布局后 R88/R100 修过的同款
-  silent-broken 风险一致；改为 fail-loud 让 reviewer 立刻看到漂移。
+退出码：0 无违反；1 有硬编码 CJK（ stderr 逐行位置）；2 ``packages/vscode`` 不存在
+（configuration drift，exit 2 代替过去的 silent skip）。
 """
 
 from __future__ import annotations
@@ -119,8 +95,7 @@ def main(argv: list[str] | None = None) -> int:
             f"  the project's VS Code extension surface; it either moved\n"
             f"  (update _VSCODE_ROOT in scripts/check_i18n_ts_no_cjk.py) or\n"
             f"  got accidentally deleted. Failing loud (exit 2) instead of\n"
-            f"  silently skipping (R101; matches R88's brand-color and R100's\n"
-            f"  HTML-coverage fixes).",
+            f"  silently skipping.",
             file=sys.stderr,
         )
         return 2

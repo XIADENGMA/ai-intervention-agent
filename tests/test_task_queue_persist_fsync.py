@@ -1,28 +1,7 @@
-"""R17.2 回归：``TaskQueue._persist`` 必须在 ``os.replace`` 之前 fsync。
+"""``TaskQueue._persist`` 须在 ``os.replace`` 前 ``flush`` + ``fsync``。
 
-背景：
-    ``os.replace(tmp, target)`` 是 ``rename(2)`` 系统调用，inode 层面的
-    rename 是原子的——但 ``rename`` 完成时，目标 inode 指向的**数据**
-    可能还在 OS page cache，没刷到磁盘。如果机器在 ``replace`` 之后、
-    OS 自动刷盘之前 panic / 断电：
-
-      1. 重启后磁盘 inode 已经指向新文件名 ✅（rename 元数据已落盘）
-      2. 但新文件实际**数据**从未落盘 → 内容是 NUL fill / 部分写入 ❌
-      3. 旧文件已经被 rename 替换，无法回滚 ❌
-
-    所以工业级原子写惯用法是：
-        ``write → flush → fsync(fileno) → os.replace``
-
-    本仓库其他几处原子写入路径（``config_manager._save_config_immediate``、
-    ``config_modules/io_operations.py``、
-    ``config_modules/network_security._atomic_write_config``）都遵守这个序列，唯独
-    ``task_queue._persist`` 历史上漏了 ``flush + fsync``，让任务队列
-    成为整个仓库唯一一处在崩溃/断电下可能丢数据 / 出 NUL 字节文件的
-    路径。本组测试锁住修复后的契约。
-
-    R844 之后四处都走 ``config_utils.atomic_write_text``：序列只写一遍，
-    "某一份拷贝漏了 fsync"这类错误没有地方可以再长出来；``_persist`` 的契约现在
-    由行为（下面的 syscall 顺序）和"它确实调用了这个函数"一起锁住。
+原子写顺序：``write → flush → fsync(fileno) → os.replace``。
+``_persist`` 走 ``config_utils.atomic_write_text``；测试锁住 syscall 顺序与 helper 用法。
 """
 
 from __future__ import annotations
@@ -105,11 +84,11 @@ class TestPersistFsyncContract(unittest.TestCase):
 
         why：
             ``flush()`` 把 stdio buffer 推到内核；``fsync()`` 才把内核
-            page cache 推到磁盘。两步缺一不可——flush 单独不够（数据
+            page cache 推到磁盘。两步缺一不可：flush 单独不够（数据
             还停在 page cache），fsync 单独可能漏写当前 stdio buffer
             里还没 flush 的部分。
 
-        实现：行为层面通过真实落盘 + 调用顺序观察实现——直接 mock
+        实现：行为层面通过真实落盘 + 调用顺序观察实现，直接 mock
         file-handle 内部方法在 ty 的 strict-shadow 下不友好，所以只
         断言 ``os.fsync`` 在 ``os.replace`` 之前 *和* 源文本里
         ``f.flush()`` 出现在 ``os.fsync(f.fileno())`` 之前。
@@ -166,12 +145,11 @@ class TestPersistFsyncContract(unittest.TestCase):
         )
 
     def test_fsync_failure_does_not_replace(self) -> None:
-        """``fsync`` 抛 ``OSError`` 时 ``os.replace`` 不应被调用——保留旧文件。
+        """``fsync`` 抛 ``OSError`` 时 ``os.replace`` 不应被调用，应保留旧文件。
 
         why：
             如果 fsync 失败但 replace 仍执行，磁盘旧文件被毁、新数据
-            从未落盘——比"两边都失败"更糟。fsync 是 fail-loud 的关键
-            一环，必须让它的失败阻断后续切换。
+            从未落盘，比"两边都失败"更糟。fsync 失败必须阻断后续切换。
         """
         from ai_intervention_agent.task_queue import TaskQueue
 
@@ -193,7 +171,7 @@ class TestPersistFsyncContract(unittest.TestCase):
         ):
             q._persist()
 
-        # 1) os.replace 必须没被调用——fsync 失败必须阻断切换
+        # 1) os.replace 必须没被调用：fsync 失败必须阻断切换
         mock_replace.assert_not_called()
         # 2) 磁盘上的旧文件字节级未变更
         self.assertEqual(
@@ -204,19 +182,9 @@ class TestPersistFsyncContract(unittest.TestCase):
 
 
 class TestPersistAtomicWriteParity(unittest.TestCase):
-    """跨文件一致性：仓库内**所有**原子写入路径都必须 ``flush + fsync``。
+    """仓库内原子写应集中在 ``atomic_write_text``，且都含 ``flush`` 与 ``fsync``。"""
 
-    why：
-        本仓库历史上有 5 处用 ``tempfile + os.replace`` 模式落盘的代码，
-        其中 4 处都已经按 ``write → flush → fsync → replace`` 序列写。
-        ``task_queue._persist`` 是 R17.2 之前唯一的"漏 fsync"叛徒。
-        R844 把四份拷贝并成 ``config_utils.atomic_write_text``：这里扫描
-        该函数本身，并确认没有第二个函数把 ``mkstemp`` 和 ``os.replace``
-        拼在一起（拼出来的第二份拷贝就是下一个"漏 fsync"的候选）。
-    """
-
-    # 仓库内唯一声明走"原子写入"模式的函数
-    # （文件路径相对仓库根，函数限定名；R76 src/ layout 后路径加上包前缀）
+    # 走 atomic_write_text 的函数列表
     _ATOMIC_WRITE_TARGETS = (
         ("src/ai_intervention_agent/config_utils.py", "atomic_write_text"),
     )
@@ -251,7 +219,7 @@ class TestPersistAtomicWriteParity(unittest.TestCase):
         """对每个已知的原子写入函数，断言 flush/fsync/replace 都出现。
 
         粗粒度但有效：源文本里包含 ``f.flush()`` ``os.fsync(`` ``os.replace(``
-        三个 token——精确顺序由
+        三个 token；精确顺序由
         ``TestPersistFsyncContract::test_persist_calls_fsync_before_replace``
         在行为层面锁定。
         """

@@ -1,31 +1,11 @@
-"""R829: ``POST /api/submit`` with a body it cannot read is a 400, not an empty answer.
+"""Unreadable JSON on ``POST /api/submit`` must answer ``400``, not complete with an empty answer.
 
-``/api/submit`` has three kinds of body.  The page and the VS Code panel send a form (with
-or without files); a script may send a JSON object.  The JSON branch read the body inside a
-``try`` whose ``except Exception`` filled in "no text, nothing selected, no images" and went
-on, so
+The JSON path used to swallow parse errors and return ``200`` with blank fields, or coerce
+``null`` and non-text values into misleading strings. It now uses the same helpers as other
+JSON routes (``require_json_object``, ``fields_that_are_not_text``, ``invalid_value_response``).
 
-* a body that is not readable at all (empty, ``text/plain``, a syntax error, a JSON string
-  / number / array / ``null``, nested deeper than 32 levels) **completed the task that was
-  waiting for the user with an empty answer** and answered ``200``: one broken script, and
-  the question the user was about to answer ended, and the AI went on with "the user said
-  nothing";
-* a text field that is JSON ``null`` became the Python word ``"None"``: the answer was
-  literally ``None``, and ``{"task_id": null}`` looked for a task called ``None`` and was a
-  ``404``;
-* a text field that was a number, a list or an object became ``str()`` of it (``"5"``,
-  ``"['a']"``).
-
-The route's own OpenAPI already said ``400`` for "JSON cannot be parsed" (R358), and its
-neighbours (``/api/update``, ``/api/update-language``, ``/api/update-notification-config``)
-have answered ``400 invalid_json`` / ``invalid_body`` / ``invalid_value`` since R789 / R790.
-The same helpers are used here (``require_json_object``, ``fields_that_are_not_text``,
-``invalid_value_response`` in ``web_ui_routes/_request_body.py``).  The doc also said
-"``task_id`` does not exist -> 400" while the code answers ``404``; the doc was wrong.
-
-What does not change: a JSON **object** (an empty one included: it completes the active task
-with an empty answer, which is what the R348 performance baseline posts), ``null`` meaning
-"not given", the form and multipart branches, ``404`` for a task id that is not there.
+Unchanged: valid JSON objects (including empty), form and multipart bodies, ``404`` for unknown
+``task_id``.
 """
 
 from __future__ import annotations
@@ -317,7 +297,7 @@ class TestWhatDoesNotChange:
     def test_a_number_for_selected_options_is_still_nothing_selected(
         self, client: FlaskClient
     ) -> None:
-        # selected_options and images are lenient on purpose (R799): not text fields.
+        # selected_options and images are lenient on purpose: not text fields.
         response = _post_json(client, {"selected_options": 5, "images": "nope"})
         assert response.status_code == 200
         result = _result(TASK)

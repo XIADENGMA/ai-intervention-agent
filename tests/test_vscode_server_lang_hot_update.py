@@ -1,46 +1,8 @@
-"""TODO#11 — VS Code webview 服务器语言热更新跟随。
+"""VS Code webview 跟随服务端 ``web_ui.language`` 热更新。
 
-## 背景
-
-历史实现用布尔标志 ``_serverLangApplied`` 把服务器 TOML 驱动的语言切换
-限制为「仅首次生效」：
-
-    let _serverLangApplied = false
-    function applyServerLanguage(lang) {
-      if (!lang || lang === 'auto' || _serverLangApplied) return
-      _serverLangApplied = true
-      ...
-    }
-
-后果：运行时修改 ``config.toml`` 的 ``web_ui.language``（服务端热更新）
-后，webview 轮询每 2 秒都拿到新 language 却被布尔标志跳过——插件语言
-"永远更新不及时"，直到用户重开面板。
-
-## 新契约（本测试锁定）
-
-1. ``applyServerLanguage`` 用**值比较**幂等（``lang === _serverLangLastApplied``
-   时 return），而非一次性布尔。
-2. 行为矩阵（Node vm 运行时验证）：
-   - 首次 'zh-CN' → 切换（setLang + retranslate 各 1 次）
-   - 重复 'zh-CN' → 幂等跳过（不重复切换）
-   - 改 'en'（配置热更新）→ 再次切换
-   - 'auto' / 空值 → 永远跳过
-3. ``fetchConfig`` 调用点不再有 ``!_serverLangApplied`` 前置拦截
-   （幂等判断收敛到 applyServerLanguage 单点）。
-
-## R717 修订：``auto`` 不再被忽略
-
-原契约把 ``'auto'`` 当作「永远跳过」，结果服务端从显式语言切回 ``auto`` 后，
-插件卡在上一个显式语言上（宿主缓存和 ``hostLang`` 也不回退）。现契约：
-
-- ``'auto'`` 解析为 VS Code 显示语言（``getAutoLanguage()``：宿主注入的
-  ``__AIIA_I18N_AUTO_LANG``，缺失时回落 ``navigator.language``），照常走
-  值比较幂等 → 切换 → ``langDetected('auto')`` 回传宿主；
-- 空值仍然跳过；
-- 伪语言（``pseudo``，开发用）永远优先，服务端语言（含 ``auto``）不得覆盖，
-  但 ``langDetected`` 仍回传宿主，宿主侧文案继续跟随服务端；
-- 切换后除 ``retranslateAllI18nElements()`` 外还要重绘 JS 动态拼出的设置文案
-  （``rerenderSettingsDynamicText()``）。
+``applyServerLanguage`` 用 ``lang === _serverLangLastApplied`` 幂等，不用一次性布尔。
+``auto`` 解析为宿主显示语言；空值跳过；``pseudo`` 不被服务端覆盖。切换后
+``retranslateAllI18nElements`` 与 ``rerenderSettingsDynamicText``。
 """
 
 from __future__ import annotations

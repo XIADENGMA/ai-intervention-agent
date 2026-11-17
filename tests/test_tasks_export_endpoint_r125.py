@@ -1,41 +1,8 @@
-"""R125 · ``GET /api/tasks/export?format={json,markdown}`` 后端导出端点契约测试。
+"""``GET /api/tasks/export?format=json|markdown`` 导出任务快照。
 
-背景
-----
-项目此前没有任何"会话历史 / 任务存档"导出能力。``GET /api/tasks`` 给的是
-prompt 截断 100 字 + 当前可见任务的轻量列表，``GET /api/tasks/<id>`` 给
-单任务详情但需要 task_id 列表，``/api/feedback`` 是 read-once 的活的反馈
-通道——三者都不适合用户用于"备份这次会话的所有任务交互"。
-
-R125 落地：
-
-- ``GET /api/tasks/export?format=json`` → 完整字段 JSON 快照，含
-  ``schema_version=1`` 用于未来迁移；
-- ``GET /api/tasks/export?format=markdown`` → 人类可读"会话日志"，
-  栅栏代码块包裹 prompt / result，带 GitHub Flavored Markdown 4-tilde
-  外层避免 ``` 干扰；
-- 默认 ``format=json``；其它值返回 400；
-- 响应含 ``Content-Disposition: attachment; filename=...``，浏览器自动
-  下载而不是 inline 渲染（避免 URL 渲染干扰 + 与项目"AI 反馈快照"语
-  义对齐）；
-- 文件名带 ``YYYYMMDDTHHMMSSZ`` 时间戳，让用户机器上多次导出按时间
-  排序，避免覆盖；
-- 限速 30/min（与 ``/api/update-feedback-config`` 同档），允许人为
-  批量备份但拒绝爬虫式高频抓取。
-
-本测试覆盖五个层面：
-
-1.  **JSON 模式契约** — 端点存在 / 200 响应 / 字段完整性 /
-    ``schema_version`` 锚定 / Content-Disposition + JSON mimetype。
-2.  **Markdown 模式契约** — 200 响应 / Markdown mimetype / GitHub
-    Flavored 栅栏 / 任务字段格式。
-3.  **format 参数处理** — 默认 json / 非法值 400 / 大小写归一。
-4.  **隐私 + 完整性边界** — 完成的任务的 ``result`` 字段（含 base64
-    images）必须出现在 JSON 导出里（否则 export 没有备份价值），但
-    Markdown 模式中 ``images`` 字段以 JSON 内嵌而非 inline，避免巨型
-    base64 撑爆 Markdown viewer。
-5.  **空快照** — 任务队列为空时仍返回 200 + 完整结构 + 友好提示，
-    不能崩溃或返回 204/404。
+``format`` 默认 json，非法值 400；响应带 ``Content-Disposition`` 附件与时间戳文件名；
+限速 30/min。JSON 含 ``schema_version=1`` 与完整字段；Markdown 用栅栏代码块，
+图片以 JSON 内嵌而非 inline base64。空队列仍 200。
 """
 
 from __future__ import annotations
@@ -115,7 +82,7 @@ class TestJsonFormatContract(_ExportTestBase):
         self.assertNotEqual(
             resp.status_code,
             404,
-            "GET /api/tasks/export 必须存在（R125 后端契约）",
+            "GET /api/tasks/export 必须存在",
         )
 
     def test_default_format_is_json(self) -> None:
@@ -175,7 +142,7 @@ class TestJsonFormatContract(_ExportTestBase):
         )
 
     def test_json_filename_and_exported_at_share_one_clock_snapshot(self) -> None:
-        """R466: filename stamp 和 payload exported_at 必须来自同一次 now。"""
+        """文件名时间戳与 payload ``exported_at`` 来自同一次 ``now``。"""
         fixed = datetime(2026, 1, 2, 3, 4, 5, tzinfo=UTC)
         calls: list[object] = []
 
@@ -266,7 +233,7 @@ class TestMarkdownFormatContract(_ExportTestBase):
         )
 
     def test_markdown_filename_and_exported_at_share_one_clock_snapshot(self) -> None:
-        """R466: Markdown header 和下载文件名必须来自同一次 now。"""
+        """Markdown 标题与下载文件名来自同一次 ``now``。"""
         fixed = datetime(2026, 1, 2, 3, 4, 5, tzinfo=UTC)
         calls: list[object] = []
 
@@ -388,7 +355,7 @@ class TestEmptySnapshotAndBoundaries(_ExportTestBase):
         self.assertEqual(data["stats"].get("total", 0), 0)
 
     def test_export_does_not_modify_queue(self) -> None:
-        """导出是纯读快照——不应改变任务状态或数量。"""
+        """导出为只读快照，不改变任务状态或数量。"""
         self._add_task("r125-noop-1")
         self._add_task("r125-noop-2")
 

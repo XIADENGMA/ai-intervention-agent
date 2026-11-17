@@ -1,33 +1,10 @@
-"""R788 · 一个不是纯 ASCII 的 API token 不能让准入检查崩掉。
+"""非 ASCII API token 不得让准入检查抛异常并返回 500。
 
-问题
-----
-``_is_api_token_authorized`` 用 ``secrets.compare_digest(configured, presented)`` 比较两个
-``str``。``compare_digest`` 对含非 ASCII 字符的 ``str`` 直接抛
-``TypeError: comparing strings with non-ASCII characters is not supported``，而这个函数的
-文档写着“不引发异常”。后果有两个：
+``compare_digest`` 对含非 ASCII 的 ``str`` 抛 ``TypeError``，与“不引发异常”的约定冲突。
+修复后按字节比较：配置 token 用 UTF-8；请求头用 WSGI 的 latin-1 原始字节。无法编码为
+latin-1 的头一律视为不匹配，不抛异常。
 
-1. 局域网里任何一个能连上 Web UI 的对端，带一个非 ASCII 的 ``X-API-Token`` /
-   ``Authorization: Bearer`` 头，就让需要准入的端点（``/api/system/log-level``、
-   ``/api/system/open-config-file`` 等）返回 500 和一页 Werkzeug 的错误 HTML，日志里
-   每次一整段 traceback，而不是 403。
-2. 配置里的 token 含非 ASCII 字符（例如一句中文口令；校验器只要求 16~256 个字符、去掉
-   空白）时，``compare_digest`` 无论对方发什么都抛异常：这个 token 永远认证不了，每个
-   带 token 的请求都是 500。
-
-修复
-----
-按字节比较：配置里的 token 取 UTF-8 字节；请求头的值取 latin-1 字节（WSGI 把头的原始
-字节按 latin-1 交给应用，所以这就是对端实际发送的字节，``curl -H 'X-API-Token: 口令'``
-发的是 UTF-8，两边就对得上）。头里出现 latin-1 之外的字符（真实服务器给不出来，测试
-客户端可以）一律算不匹配，不抛异常。
-
-这些测试锁什么
---------------
-* 路由层：非本机对端带非 ASCII 头 → 403，不是 500。
-* 函数层：非 ASCII 的配置 token 能用它自己的 UTF-8 字节认证通过，错的认证不过；头里有
-  latin-1 之外的字符返回 False；``Authorization: Bearer`` 同样；ASCII 行为不变（匹配 /
-  不匹配 / 太短 / 没配置）。
+锁：非本机对端带非 ASCII 头 → 403；函数层 UTF-8 配置 token、Bearer 与 ASCII 边界行为。
 """
 
 from __future__ import annotations

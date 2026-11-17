@@ -1,13 +1,6 @@
-"""L3·G2 后续：把 ``formatRelativeFromNow`` 的桶边界钉到 moment.js 行业
-默认值（s=44 / m=45 / h=22 / d=26 / M=11）。否则阈值点会输出 "in 60
-seconds" / "in 24 hours" 这类低级错误，而用户期待 "in 1 minute" / "in
-1 hour"。
+"""``formatRelativeFromNow`` 桶边界须与 moment.js 默认一致（44s / 45m / 22h / 26d / 11M）。
 
-moment 的阈值 day.js / luxon / date-fns-tz 全部沿用；``Intl.RelativeTimeFormat``
-只负责 value+unit→string，桶选择交给 caller，所以直接抄 moment 即可。
-
-测试用伪 ``Date`` 注入 node VM，``Intl.RelativeTimeFormat.format`` 仍走真实
-CLDR，所以预期串锁在 ICU 合约而非本仓的字符串表。
+边界错会输出 "in 60 seconds" 等。Node VM 固定 ``Date.now``；预期串来自 ICU ``Intl`` 行为。
 """
 
 from __future__ import annotations
@@ -173,10 +166,7 @@ class TestByteParityForRelativeTimeBuckets(unittest.TestCase):
         )
 
 
-# ---- Infinity / NaN / MAX_SAFE_INTEGER 等脏输入 ---------------------------
-#
-# 合约：绝不抛（formatter 在热路径上），一律回落到 "0 seconds"（``numeric:
-# 'always'`` 英文），对齐 moment.js ``humanize(0)`` 行为；两份必须 byte-parity。
+# Infinity / NaN 等：不抛，回落 "0 seconds"；两份 i18n.js 输出一致。
 
 
 def _call_with_target_expr(i18n_path: Path, target_expr: str, lang: str = "en") -> str:

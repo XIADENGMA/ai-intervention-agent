@@ -1,14 +1,9 @@
-"""cr36 §8 #2 [low] — placeholder truncation warning regression.
+"""Server-side placeholder clamp at 200 chars must surface truncation to the agent.
 
-【背景】cycle-3 §2.1 borrow #3 在 server-side 把超长 placeholder
-silent clamp 到 200 chars。cr36 §8 #2 指出这会让 agent 不知道自己
-的提示被截断了（可能有重要的第二句话丢失）。
-
-本测试确保：
-1. 短 placeholder → 响应不含 truncated 字段（避免响应膨胀）。
-2. 200-char 整 placeholder → 不算 truncate（不含字段）。
-3. > 200 char placeholder → 响应含 placeholder_truncated=True +
-   placeholder_original_length + placeholder_max_length。
+1. Short placeholders: response has no truncation fields.
+2. Exactly 200 chars: not truncated.
+3. Over 200 chars: ``placeholder_truncated``, ``placeholder_original_length``,
+   and ``placeholder_max_length`` are set.
 """
 
 from __future__ import annotations
@@ -112,7 +107,7 @@ class TestTruncationWarning(_RouteFixtureBase):
 
     @patch("ai_intervention_agent.web_ui_routes.task.get_task_queue")
     def test_201_char_minimum_overflow_triggers_warning(self, mock_q) -> None:
-        """201-char (= clamp + 1) 必须触发警告 — 这是 boundary 测试。"""
+        """201 字符（clamp+1）须触发截断警告（边界用例）。"""
         mock_q.return_value = self._mock_queue()
         body = {
             "task_id": "t-201",

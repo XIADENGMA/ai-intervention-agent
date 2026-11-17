@@ -1,32 +1,12 @@
-"""R818: the options of the VS Code panel are pinned above the composer, scroll, and can be resized.
+"""VS Code panel options sit in a resizable dock above the composer.
 
-TODO.md asked for the multi-select options to "allow adjusting the height, be pinned above
-the input box and have a scroll bar, so that with a long feedback I can pick them one by one".
-In the panel the options lived at the end of the message, inside the scroller that also holds
-the message, so a long message with many options meant scrolling back and forth between the
-text and the list (twelve options were 624 to 816 px tall at 300 to 480 px wide, more than the
-whole message area of a 700 px high panel), and the panel hides every scroll bar
-(``* { scrollbar-width: none }``), so even a list that did scroll gave no hint that it did.
+Options used to live inside the message scroller, so long option lists fought the
+message for scroll space and inherited hidden scrollbars. The dock caps height,
+scrolls the list with visible scrollbars, and exposes a keyboard grip; state persists
+in the webview.
 
-The options now sit in a dock between the message scroller and the composer:
-
-* the dock is a flex item that is as tall as its options up to 40 % of the viewport height
-  (``max-height: min(var(--aiia-options-height, 40vh), 70vh)``), the options scroll inside it
-  with a scroll bar of their own (``scrollbar-width: auto`` and ``scrollbar-color: auto`` so
-  that the 8 px ``::-webkit-scrollbar`` is honoured; an inherited ``scrollbar-color`` would turn
-  it into an overlay bar that only shows while scrolling);
-* a grip on the top edge (a keyboard-operable ``role="separator"``) sets that height: drag it,
-  press Up / Down (24 px, 96 px with Shift or Page Up / Page Down), Home / End, Enter or
-  double-click to go back to the default; the height is kept in the webview state;
-* while the dock is visible the message scroller keeps at least 96 px, so a tall dock cannot
-  starve the message, and the form scrolls as a whole when the panel is too short for all
-  three parts; a task without options has no dock and lays out exactly as before.
-
-The tests read the template, the stylesheet, ``webview-helpers.js`` and ``webview-ui.js`` (no
-browser in CI): where the dock sits in the template and what the grip declares, what the
-stylesheet says about the dock, its list, the grip and the scroller, the pure helpers
-(clamp, stored value, key map) run in Node, and ``initOptionsResize`` runs in Node against a
-small DOM stand-in whose dock height follows the same ``max-height`` model.
+Tests read template/CSS/JS statically and run helpers plus ``initOptionsResize`` in
+Node with a small DOM stand-in.
 """
 
 from __future__ import annotations

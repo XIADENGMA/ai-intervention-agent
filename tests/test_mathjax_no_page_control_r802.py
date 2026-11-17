@@ -1,37 +1,8 @@
-r"""R802 regression coverage: a formula cannot link, restyle or re-id the approval page.
+r"""MathJax must not let formulas link, restyle, or clobber page element ids.
 
-R771 shipped every TeX extension MathJax can autoload, and that made two things work
-for the first time (before, the download was a 404 and the formula stayed raw TeX):
-
-* the ``html`` extension: ``\href``, ``\class``, ``\style`` and ``\cssId``;
-* the CSS option of ``\bbox[...]``.
-
-Measured in headless Chrome 153 against the real page, a message could then
-
-* take over an element id of the page: ``$\cssId{submit-btn}{x}$`` made
-  ``document.getElementById('submit-btn')`` return the math element instead of the
-  button, and ``\cssId{feedback-text}`` did the same for the textarea (DOM clobbering
-  of a page whose scripts look elements up by id);
-* cover the whole page, Submit button included, with text of the sender's choosing:
-  ``$\style{position:fixed;inset:0;width:100vw;height:100vh;background:#fff;
-  z-index:99999}{\text{Session expired}}$`` and the same CSS through ``\bbox[...]``;
-* put a live link into the page after the Markdown link policy (R801) had run:
-  ``$\href{https://...}{Approve all}$`` replaced the page in its own tab,
-  ``$\href{javascript:...}{x}$`` was a live ``javascript:`` anchor (only the CSP kept it
-  from running);
-* put any class of the page's stylesheet on a math element (``\class{...}``).
-
-No agent message needs any of it: Markdown has links, and the colour, cancel and
-chemistry macros stay. So the loader's MathJax configuration
-
-* registers none of those macros for autoload (they are undefined control sequences and
-  show as text), and
-* makes ``\require`` refuse both extensions (``Extension "[tex]/html" is not allowed to
-  be loaded``),
-
-and the two files are not shipped, so a configuration regression ends as a 404 for the
-one formula (R771 retries a failed message formula by formula) instead of as control
-over the page.
+The ``html`` and ``bbox`` TeX extensions can override DOM ids, paint full-screen
+overlays, or inject anchors. Configuration blocks autoload and ``\require`` for those
+extensions and does not ship their files.
 """
 
 from __future__ import annotations

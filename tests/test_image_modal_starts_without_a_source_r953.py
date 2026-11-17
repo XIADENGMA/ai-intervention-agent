@@ -1,10 +1,7 @@
-"""R953 回归护栏：图片预览框里的 ``<img>`` 一开始就没有 ``src``，和关上之后一样。
+"""图片预览框里的 ``<img>`` 一开始就没有 ``src``，与关闭预览后一致。
 
-背景：``web_ui.html`` 写着 ``<img id="modal-image" src="" alt="" />``。空的 ``src`` 按 HTML
-规范直接是“坏图”，页面一加载就对这个元素派发一次 ``error`` 事件（真实 Chromium 里在捕获
-阶段能看到 ``error``，``target.src`` 是页面自己的地址）；``image-upload.js`` 关闭预览时用的是
-``removeAttribute("src")``，也就是说代码认定的“没有图片”是没有这个属性，模板的初始状态和它
-不一致。现在模板里不写 ``src``，所有模板也不再有空的 ``src`` / ``href`` / ``srcset``。
+空 ``src`` 会触发 ``error``；``image-upload.js`` 用 ``removeAttribute("src")`` 表示无图。
+模板不得写空的 ``src``、``href`` 或 ``srcset``。
 """
 
 from __future__ import annotations

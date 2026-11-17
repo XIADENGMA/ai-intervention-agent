@@ -1,25 +1,16 @@
-"""R924 回归护栏：AI 预勾、没人动过的推荐项不是用户的回答。
+"""倒计时自动提交时，AI 预勾且用户未改动的推荐项不算作答。
 
-背景：
+Web 页面与 VS Code 面板一致：
 
-R715 把 v1.8.10 的「只提交用户碰过的选项」当成回归，改成「倒计时自动提交 = 手动提交」，
-连 AI 用 ``{"label", "default": true}`` 预勾、用户没碰过的推荐项一起发回给 AI。用户不在
-座位上时，AI 收到的是它自己的推荐，却以为是用户的选择：推荐「同意 / 应用」时，离开 4 分钟
-就成了同意。R715 依据的那条 TODO 原话是「未输入、未选中选项，即使 ai 有推荐也返回超时
-prompt」，说的正是这里要的行为。
-
-契约（Web 页面与 VS Code 面板相同）：
-
-- 倒计时到期时，勾选和 AI 推荐完全一致视为没有作答：没输入文字就发 ``resubmit_prompt``，
-  输入了文字就只发文字，不带推荐项。
-- 和推荐有任何不同（多勾、少勾、换一个）都是用户做的：发全部已勾选项（含推荐项）和文字；
-  改到一个都不勾且没输入文字，仍然发 ``resubmit_prompt``。
-- 没有推荐（``list[str]`` 形态）时，勾了就发，和以前一样。
-- 判断不靠新的状态：Web 页面渲染时给推荐项的复选框写 ``data-recommended="true"``，
-  VS Code 面板读 ``currentConfig.predefined_options_defaults``；同一任务重渲染、恢复保存的
-  勾选之后，标记依然跟着推荐走。``GET /api/tasks`` 的列表不带选项，所以 Web 页面不能从
-  ``window.currentTasks`` 里找推荐（本文件的任务对象按真实列表的样子只带 ``task_id``）。
-- 手动点「提交」不受影响：勾着的推荐项照常发送。
+- 倒计时到期时，勾选与 AI 推荐完全一致视为未作答：无文字则发 ``resubmit_prompt``，
+  有文字则只发文字，不带推荐项。
+- 与推荐有任何不同（多勾、少勾、改项）视为用户作答：发送全部已勾选项与文字；
+  全部取消且无文字时仍发 ``resubmit_prompt``。
+- 无推荐（``list[str]``）时，勾选项照常发送。
+- Web 给推荐复选框写 ``data-recommended="true"``；VS Code 读
+  ``currentConfig.predefined_options_defaults``。重渲染或恢复勾选后标记仍跟推荐。
+  ``GET /api/tasks`` 列表不含选项，Web 不能从 ``window.currentTasks`` 推断推荐。
+- 手动点「提交」时，已勾推荐项照常发送。
 """
 
 from __future__ import annotations
@@ -416,7 +407,7 @@ class TestDocsDescribeTheRule(unittest.TestCase):
         )
         self.assertNotIn("归零时优先提交已输入的文本与勾选项", zh)
         self.assertIn(
-            "a recommendation you left alone is never sent as your answer", en
+            "A recommendation you left alone is never sent as your answer", en
         )
         self.assertIn("你没动过的推荐项不会被当成你的回答", zh)
 

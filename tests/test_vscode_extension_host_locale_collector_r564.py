@@ -1,4 +1,4 @@
-"""R564 regression coverage for VS Code host locale promise collection."""
+"""VS Code host locale loads via a loop collector, not ``map`` callbacks."""
 
 from __future__ import annotations
 

@@ -1,29 +1,8 @@
-"""R808: the copy button of a code block also works where there is no Clipboard API.
+"""Fenced code copy must work when ``navigator.clipboard`` is missing (non-secure HTTP on LAN).
 
-``navigator.clipboard`` only exists in a secure context.  The README documents the
-Web UI as reachable from other machines (``network_security.bind_interface = "0.0.0.0"``, an mDNS
-``<host>.local`` URL, the iPhone Shortcuts setup), and ``http://192.168.x.x:8081`` or
-``http://ai.local:8081`` is *not* a secure context: there ``navigator.clipboard`` is
-``undefined``.  The copy button of a fenced code block
-(``DOMSecurity.createCopyButton``) called ``navigator.clipboard.writeText`` straight
-away, so on such an origin every click ended in the "Copy failed" look and nothing
-else was tried (real Chrome on ``http://<LAN IP>:port``: ``window.isSecureContext ===
-false``, ``typeof navigator.clipboard === "undefined"``, class ``copy-button error``,
-no ``execCommand`` call).  The two other copy buttons of the page - the task id
-(``multi_task.js``) and the LAN URL (``settings-manager.js``) - already fall back to
-a selection copy, which made the failure look random from the reviewer's chair.
-
-The contract: the Clipboard API is tried when there is one; when it is missing or
-refuses (permission, document not focused) the code is copied through a selection
-(``execCommand('copy')``); only when both fail does the button show the error look.
-The fallback has to keep a page working: the helper textarea is read-only (no
-on-screen keyboard), fixed and off screen (no scrolling), removed again on every path
-including a throwing ``execCommand``, and keyboard focus and the page's selection are
-put back where they were.  With no Clipboard API it must run synchronously inside the
-click handler - Safari only honours ``execCommand('copy')`` while the user gesture is
-still on the stack.
-
-The Node tests load the real ``dom-security.js`` with a fake DOM.
+``DOMSecurity.createCopyButton`` tries the Clipboard API first, then ``execCommand('copy')`` via a
+hidden read-only textarea. Both paths must restore focus and selection; the fallback runs
+synchronously in the click handler on Safari. Node tests load ``dom-security.js`` with a fake DOM.
 """
 
 from __future__ import annotations

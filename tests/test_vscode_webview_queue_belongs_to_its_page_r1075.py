@@ -1,26 +1,7 @@
-"""R1075: what the host queues for a webview that has not reported ready belongs to that webview.
+"""Pending messages belong to one webview; closing or replacing a view must not leak them to the next.
 
-``WebviewProvider._sendMessage`` cannot post to a page that has not sent ``ready`` yet (its script may not
-have started), so it keeps the message in ``_pendingMessages`` and ``_flushPendingMessages`` posts the lot
-when the page reports ready.  The queue is the page's: the three places that let go of a page
-(``dispose()``, ``updateServerUrl`` which reloads it, and ``onDidDispose``, which VS Code fires when the
-view is closed or moved to another container) reset ``_webviewReady``, and the first two empty the queue
-with it.  ``onDidDispose`` did not.  A message queued for a view that was closed before it reported ready
-stayed in the queue, and the next view that VS Code resolved for the provider received it when *it*
-reported ready: a ``switchToTask`` for a notification that had been clicked long before, a ``refresh``
-and a ``force-repaint`` for a view that no longer existed.
-
-Now:
-
-- ``onDidDispose`` empties the queue together with the readiness it already reset, so a closed view leaves
-  nothing behind.
-- ``resolveWebviewView`` empties the queue at the moment it takes the new view, before anything can be
-  queued for that view (the visibility callback it calls may queue messages), so a view starts with nothing
-  from an earlier one even if the earlier one never reported its close.  Placed there and not after the
-  callback, the empty queue cannot swallow a message that was meant for the new page.
-
-The behaviour is tested in a real VS Code extension host by
-``packages/vscode/test/webview-pending-messages.test.js``; this module pins the source the tests rely on.
+``onDidDispose`` and ``resolveWebviewView`` clear ``_pendingMessages``. Extension host tests live in
+``packages/vscode/test/webview-pending-messages.test.js``; this file pins the TypeScript source.
 """
 
 from __future__ import annotations

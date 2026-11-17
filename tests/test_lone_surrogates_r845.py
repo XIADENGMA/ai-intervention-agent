@@ -1,36 +1,8 @@
-"""R845: one lone surrogate in a request used to end the MCP server process.
+"""Lone UTF-16 surrogate in a request must not crash the MCP server.
 
-Python's ``json.loads`` turns an unpaired escape (``"\\ud800"``) - or, for a ``bytes`` body, the
-bytes ``ED A0 80`` - into a ``str`` that has no UTF-8 encoding.  pydantic-core's own JSON parser
-refuses such input, so nothing arrives that way through the MCP stdio transport; the Web UI reads
-bodies and the ``selected_options`` form field with the standard library.  Real stack, one form
-field on the route the browser page and the VS Code view use::
-
-    POST /api/tasks/<id>/submit   selected_options=["ok", "a\\ud800b"]      -> 200, "submitted"
-
-    mcp.server.stdio.stdout_writer: PydanticSerializationError: ... can't encode character
-    '\\ud800' ... surrogates not allowed        (the task group fails; the server shuts down,
-    the Web UI child and every queued task go with it, the agent's call never returns)
-
-The same value reached through ``/api/update-feedback-config`` (``prompt_suffix``) is worse: it
-sits in the config and is appended to *every* later tool result, and every later save of
-``config.toml`` raises ``UnicodeEncodeError`` until the process is restarted.
-
-Now:
-
-* ``text_safety.scrub_lone_surrogates`` replaces each lone surrogate by U+FFFD (what browsers and
-  Werkzeug do with invalid UTF-8) - in place for ``dict`` / ``list``, with an explicit stack so
-  neither a deep nor a wide document costs recursion or memory;
-* ``_request_body.loads_bounded`` is the one reader of untrusted JSON text: depth bound (R828) and
-  that repair.  The app's JSON provider and both ``selected_options`` form parsers use it;
-* ``server_feedback`` repairs the result it gets back from the Web UI as well - the process
-  boundary, whatever version of the Web UI answers.
-
-This file pins the helper (every code point, containers, keys, depth, memory, a differential test
-against a naive copy), the reader (escapes, ``bytes``, UTF-16 bodies, pairs), the routes (both
-submit routes, the config route, task creation, the snapshot on disk), the MCP side (the tool
-result survives the serialisation the stdio writer performs) and the structure (no route parses
-JSON text on its own).
+``json.loads`` can yield unpaired surrogates in ``str`` values; Werkzeug form
+JSON and bounded request parsing must scrub them (U+FFFD). Routes, config save,
+and MCP tool results must survive serialization.
 """
 
 from __future__ import annotations
@@ -264,10 +236,7 @@ class TestScrub:
         assert node == [f"deep{FFFD}"]
 
     def test_a_wide_document_costs_no_memory(self) -> None:
-        """R828's reason for an explicit stack of iterators: a 10 MB body of ``[]`` is 3.3
-        million lists, and a copy of it is 200 MB.  Measured in a clean interpreter: in this
-        process any thread another test left running (the debounced config save, the config
-        watcher) allocates megabytes inside the window."""
+        """Wide nested lists: in-place scrub uses an explicit stack, not recursion."""
         peak = peak_traced_bytes_in_a_clean_interpreter(
             imports="from ai_intervention_agent.text_safety import scrub_lone_surrogates",
             build=r"""
@@ -296,14 +265,10 @@ class TestScrub:
 
 
 class TestTheMeasurementIsTakenInACleanInterpreter:
-    """Why the two memory tests above do not measure in the pytest process.
+    """Memory caps run in a subprocess so other tests' threads do not skew tracemalloc.
 
-    The CI run of 7a99e3dd failed on Python 3.13 with ``AssertionError: 2563213 bytes`` for the
-    wide-document test.  ``tracemalloc`` counts what every thread allocates, and a
-    ``threading.Timer`` that an earlier test's ``update_section`` had started (the debounced
-    config save, which ``reload`` did not cancel when nothing was pending, until R876) fired
-    inside the window and parsed the config with tomlkit: 2-3 MB for a function that allocates
-    2 KB.
+    ``tracemalloc`` in-process counts every thread; a debounced config save timer
+    from another test can add megabytes inside the measurement window.
     """
 
     def test_a_thread_of_this_process_does_not_change_the_number(self) -> None:

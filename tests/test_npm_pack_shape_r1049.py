@@ -1,30 +1,10 @@
-"""R1049 — the package check of the dependency audit reads every JSON shape ``npm pack`` prints.
+"""``dependency_audit`` must parse every JSON shape ``npm pack --json`` prints.
 
-Why this exists
----------------
-``scripts/dependency_audit.py`` accepts a dev-only npm finding (the ``brace-expansion`` family,
-R711) only after ``npm pack --workspace ai-intervention-agent --dry-run --json`` has shown that no
-``node_modules`` path would be packed.  ``_packaged_paths`` read that JSON as a list of package
-objects, which is what npm 11 (the npm of Node 24 on CI) prints.  npm 12 with ``--workspace``
-prints an object keyed by the workspace name instead (``{"ai-intervention-agent": {...}}``), and
-the function raised ``returned non-list JSON``.  Nothing met it because no finding is accepted
-since R1047; the next accepted exception, checked on a machine with npm 12, would have stopped the
-audit with that error instead of a verdict.
+npm 11 returns a list of package objects; npm 12 with ``--workspace`` returns an object keyed by
+workspace name. Both must yield the same path list; ``node_modules`` in a packed path must fail.
+An empty file list must be an error, not a silent pass.
 
-The reverse mistake is as bad: an answer that lists no file at all (an object whose values have no
-``files``, an empty list) used to give an empty path list, and an empty list passes the check.  It
-proves nothing, so it is an error now.
-
-What these tests pin
---------------------
-* the list (npm 11), the object keyed by workspace (npm 12) and a lone package object all give
-  the same paths, and a ``node_modules`` path is caught whichever of them carries it;
-* entries that are not package objects are skipped, a root that is not a list or an object is an
-  error, and so is an answer without a single file.
-
-Method: ``_load_json_stdout`` is replaced by the JSON each npm version prints, so nothing here
-runs npm.  The real output of npm 11.19.1 (a list) and npm 12.2.2 (an object keyed by workspace)
-was checked by hand against the same function.
+Tests mock ``_load_json_stdout`` with recorded npm 11 and 12 output.
 """
 
 from __future__ import annotations

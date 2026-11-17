@@ -6,9 +6,27 @@
 
 ## 函数
 
+### `sanitize_log_text(text: str) -> str`
+
+一条日志的正文该写成什么样：NUL、换行、回车写成转义序列，再脱敏。
+
+换行和回车转义之后，一条消息伪造不出第二行日志；脱敏把密钥、密码和 URL 里的凭据换成
+``***REDACTED***``。Loguru 的 patcher（``_sanitize_and_escape``）和标准库路径上的
+``SanitizingFilter`` 都调用它，两条路径写出来的是同一个东西。
+
+先脱敏，后转义：转义之后换行成了两个字符 ``\n``，紧跟其后的 ``sk-…``、``ghp_…`` 前面是
+字母 ``n``，密钥规则开头的 ``\b`` 不再成立，一行开头的密钥会原样写出去。
+
 ### `_sanitize_and_escape(record: dict[str, Any]) -> None`
 
 Loguru patcher: 防注入转义 + 敏感信息脱敏
+
+### `_record_message(record: logging.LogRecord) -> str`
+
+``record`` 写出去的那句话；参数代入不了时是模板加上错误的类型，不带原始参数。
+
+标准库 handler 遇到填不进去的参数只会打一份错误报告，不会让 logging 调用抛出；
+这里也一样，并且不输出原始参数，保证脱敏。
 
 ### `_is_root_intercept_handler(handler: logging.Handler) -> bool`
 
@@ -16,7 +34,7 @@ Return whether *handler* is this module's root logging bridge.
 
 ### `_install_root_intercept_once() -> None`
 
-R72-A：在 root logger 上 idempotently 安装一份 ``InterceptHandler``。
+在 root logger 上安装 ``InterceptHandler``（幂等，模块加载时调用一次）。
 
 ### `get_log_level_from_config() -> int`
 
@@ -61,7 +79,7 @@ Return ``(error_count, buffer_total)`` for entries newer than ``cutoff``.
 
 ### `class LogSanitizer`
 
-日志脱敏 - 检测并替换密码、API key 等敏感信息为 ``***REDACTED***``。
+日志脱敏：检测并替换密码、API key 等敏感信息为 ``***REDACTED***``。
 
 #### 方法
 
@@ -92,6 +110,19 @@ Return ``(error_count, buffer_total)`` for entries newer than ``cutoff``.
 #### 方法
 
 ##### `emit(self, record: logging.LogRecord) -> None`
+
+### `class SanitizingFilter`
+
+handler 上的过滤器：把记录的消息换成 ``sanitize_log_text`` 清理过的样子。
+
+不经过 ``InterceptHandler`` 的标准库 handler（``server.py`` 在 MCP 进程里装的 stderr
+handler）看不到 loguru 的 patcher；没有这个过滤器，标准库 logger 的消息里的换行会伪造出
+第二行日志，密钥会原样写出去。只改消息：``exc_info`` 的 traceback 照旧由 formatter 写出。
+参数先代入再清理，``record.args`` 随后置空，消息里的 ``%`` 不会再被当成格式符。
+
+#### 方法
+
+##### `filter(self, record: logging.LogRecord) -> bool`
 
 ### `class SingletonLogManager`
 
@@ -129,7 +160,7 @@ Return ``(error_count, buffer_total)`` for entries newer than ``cutoff``.
 
 ##### `warning_once(self, cause: str, message: str) -> None`
 
-同一个 ``cause`` 第一次记 WARNING，之后记 DEBUG（R1054）。
+同一 ``cause`` 首次记 WARNING，之后记 DEBUG。
 
 给"环境本身的问题"用：包目录只读、日志目录建不出来这类，运行中的服务改不了它，
 而同一个 Web UI 每次重启都会再撞上一次。每次都写 WARNING 只会让 MCP 客户端把

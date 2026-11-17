@@ -398,10 +398,9 @@ def test_initialize_app_does_not_duplicate_page_level_bindings() -> None:
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
 def test_the_page_script_leaves_the_audio_unlock_to_the_notification_manager() -> None:
-    # R1035: the one-shot unlock that used to live here (click/keydown/touchstart, used up by the first
-    # gesture of any kind) is gone; the notification manager, which owns the audio context, unlocks it
-    # (tests/test_a_locked_audio_gives_up_and_unlocks_r1035.py). Starting the page twice adds nothing
-    # to the document but the one key handler, and a suspended context is left alone.
+    # Page script does not unlock audio; notification-manager.js owns that
+    # (tests/test_a_locked_audio_gives_up_and_unlocks_r1035.py). Re-init adds only
+    # the one key handler and leaves a suspended context alone.
     script = _app_button_harness(
         """
         for (const id of ['insert-code-btn', 'submit-btn', 'close-btn']) {

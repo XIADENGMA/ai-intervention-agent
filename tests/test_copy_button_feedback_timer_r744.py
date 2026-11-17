@@ -1,16 +1,7 @@
-"""R744: a second click on a code block's copy button keeps its own feedback.
+"""A second copy-button click must not let an older timer clear the newer feedback state.
 
-The copy button of the Web UI (``DOMSecurity.createCopyButton``) and of the VS Code
-panel (``createCopyButton`` in ``webview-ui.js``) switched to its "copied" or
-"error" look and scheduled the way back two seconds later, without cancelling the
-way back scheduled by the click before. Two clicks within two seconds therefore let
-the first click's timer reset the button while the second click's feedback was still
-due, and a failure followed by a success carried both state classes until the stale
-timer ran.
-
-The tests load the real sources into Node with a fake DOM and fake timers: every click
-cancels the pending timer, the newest timer restores the idle look, a state replaces
-the other one.
+Web UI and VS Code copy buttons schedule a 2s revert. Without canceling the prior timer,
+rapid clicks left stale classes on the button. Node tests load real JS with fake DOM and timers.
 """
 
 from __future__ import annotations

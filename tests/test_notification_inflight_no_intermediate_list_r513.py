@@ -1,4 +1,4 @@
-"""R513 - notification inflight persistence avoids an intermediate event list."""
+"""Notification inflight persistence must not write an intermediate event list."""
 
 from __future__ import annotations
 

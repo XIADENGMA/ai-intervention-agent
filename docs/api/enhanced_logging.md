@@ -4,7 +4,11 @@
 
 ## Functions
 
+### `sanitize_log_text(text: str) -> str`
+
 ### `_sanitize_and_escape(record: dict[str, Any]) -> None`
+
+### `_record_message(record: logging.LogRecord) -> str`
 
 ### `_is_root_intercept_handler(handler: logging.Handler) -> bool`
 
@@ -51,6 +55,12 @@
 #### Methods
 
 ##### `emit(self, record: logging.LogRecord) -> None`
+
+### `class SanitizingFilter`
+
+#### Methods
+
+##### `filter(self, record: logging.LogRecord) -> bool`
 
 ### `class SingletonLogManager`
 

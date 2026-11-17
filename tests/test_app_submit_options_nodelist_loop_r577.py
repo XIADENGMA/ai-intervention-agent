@@ -1,4 +1,4 @@
-"""R577 regression coverage for app.js submit selected-options NodeList loop."""
+"""``app.js`` 提交时选中项 NodeList 循环：不用 ``Array.prototype.filter`` 遍历 NodeList。"""
 
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def test_app_submit_feedback_uses_indexed_selected_options_loop() -> None:
 
     assert "checkboxes.forEach((checkbox)" not in submit_body
     assert "const checkboxCount =" in submit_body
-    # 正则兼容 Prettier 对超长 for 头的折行（单行 / 多行语义等价）
+    # 正则须兼容 Prettier 折行后的 for 头。
     assert re.search(r"for \(\s*let checkboxIndex = 0;", submit_body)
     assert "const checkbox = checkboxes[checkboxIndex]" in submit_body
     assert "if (!checkbox) continue" in submit_body

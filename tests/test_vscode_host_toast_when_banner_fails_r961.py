@@ -1,17 +1,8 @@
-"""R961 回归护栏：macOS 横幅发不出来时，扩展宿主补发一条 VS Code 弹窗通知。
+"""macOS 横幅未送达时，宿主须补发 VS Code toast 通知。
 
-背景：R898 让新请求和测试按钮请求 ``presentation: "auto"``，由宿主决定编辑器里那部分的样子：
-横幅开着并且宿主是 macOS 时，编辑器里只留三秒就消失的状态栏消息，横幅才是通知。可横幅
-发送失败时（AppleScript 出错或超时，provider 返回 ``false``），宿主只记一条日志，用户能看到的
-只剩那条状态栏消息——正是 R898 要消灭的情况。
-
-现在 ``WebviewProvider._toastWhenTheBannerFailed`` 在分发结果里看到 ``macos_native`` 没送达、
-而这次事件是从 ``auto`` 定成 ``statusBar`` 的，就把同一条通知只走 ``vscode`` 再发一次，
-呈现方式是 ``toast``，去重键加 ``:no-banner``（同一批任务在去重窗口里只补一次）。自己指定
-``statusBar`` 的事件（状态消息）、被去重跳过的分发、横幅已送达的情况都不补发。
-
-行为由 ``packages/vscode/test/host-notification-delivery.test.js`` 在真实 VS Code 里跑真实的
-``WebviewProvider`` 来验证（6 个用例，旧宿主上 3 个失败）；这个模块锁住那些用例依赖的源码。
+``presentation: auto`` 且 ``macos_native`` 失败、事件被降为 statusBar 时，
+``_toastWhenTheBannerFailed`` 以 ``toast`` + ``:no-banner`` 去重键再 dispatch 一次。
+行为由 ``host-notification-delivery.test.js`` 覆盖；本文件锁源码形状。
 """
 
 from __future__ import annotations
@@ -25,7 +16,7 @@ WEBVIEW_TS = REPO_ROOT / "packages" / "vscode" / "webview.ts"
 HOST_TEST = (
     REPO_ROOT / "packages" / "vscode" / "test" / "host-notification-delivery.test.js"
 )
-SUITE = "Host notification delivery when the banner fails (R961)"
+SUITE = "Host notification delivery when the banner fails"
 
 
 def _method(source: str, name: str) -> str:

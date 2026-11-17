@@ -1,30 +1,13 @@
-"""R715 回归护栏：倒计时自动提交时选项从哪里读、新任务从哪套勾选开始。
+"""倒计时自动提交时选项从哪里读、新任务从哪套勾选开始。
 
-背景：
-
-1. v1.8.10（``692170f``，移除 yesno 功能的提交）引入了 ``taskUserOptionInteracted``
-   守卫——自动提交只在「用户碰过选项」时才携带选项。R715 当时把这当成回归，改成
-   「自动提交 = 手动提交」，连 AI 预勾、用户没碰过的推荐项一起发出。
-2. Web 端 ``updateOptionsDisplay`` 把容器里任何已存在的复选框都当成「用户已操作过」，
-   按序号继承——不管它们属于哪个任务。上一个任务提交后残留的（全未勾选的）DOM 会
-   覆盖下一个任务的 AI 推荐，甚至把上一个任务的勾选泄漏进下一次提交。
-
-R924 推翻了第 1 点：用户的本意是「未输入、未选中选项，即使 AI 有推荐也返回超时
-prompt」。AI 预勾、没人动过的推荐项是 AI 自己的建议，不是用户的回答；用户不在时把它
-当成回答发回去，AI 会以为用户同意了。新规则见 ``test_auto_submit_untouched_recommendation_r924.py``；
-本文件保留 R715 仍然成立的部分，并按 R924 改了期望值。
-
-契约：
-
-- 勾选和 AI 推荐完全一致视为没有作答：没输入就回落到 ``resubmit_prompt``，输入了就只发
-  文字；和推荐有任何不同，就发全部已勾选项（含推荐项）和文字。
-- 当前任务的选项在屏幕上（``#options-container`` 的 ``renderedTaskId`` 与任务一致）时，
-  DOM 是唯一真源：用户取消全部勾选 → 空数组，不得回落到 AI 默认值。
-- 选项不在屏幕上（后台任务 / 页面仍显示别的任务）时：任务保存的选择优先，其次 AI 推荐
-  （没人动过的推荐不算作答）。
-- 渲染选项时只有「同一个任务重渲染」才继承 DOM 的当前选择；换了任务必须从该任务自己的
-  AI 推荐开始。
-- ``taskUserOptionInteracted`` 已删除，两端都不得再出现（R924 用和推荐比较代替标记）。
+- 勾选与 AI 推荐完全一致视为未作答：无文字 → ``resubmit_prompt``，有文字 → 只发文字；
+  与推荐有任何不同 → 发全部已勾选项（含推荐）和文字。
+- 当前任务选项在屏上（``#options-container`` 的 ``renderedTaskId`` 一致）时 DOM 为真源：
+  用户全取消 → 空数组，不得回落 AI 默认。
+- 选项不在屏上：任务已存选择优先，其次 AI 推荐（未动过的推荐不算作答）。
+- 仅同一任务重渲染时继承 DOM 勾选；换任务须从该任务 AI 推荐开始。
+- 未动过的推荐不计作答，见 ``test_auto_submit_untouched_recommendation_r924.py``。
+- ``taskUserOptionInteracted`` 已删除，两端不得再出现。
 """
 
 from __future__ import annotations
@@ -58,7 +41,7 @@ fetchFeedbackPromptsFresh = async () => {
 };
 
 // [label, checked, recommended]: ``updateOptionsDisplay`` marks a box the AI recommended with
-// ``dataset.recommended = "true"`` (R924).
+// ``dataset.recommended = "true"``.
 function makeBoxes(spec) {
   return spec.map((entry, index) => ({
     id: 'option-' + index,
@@ -229,7 +212,7 @@ class TestWebAutoSubmitOptions(unittest.TestCase):
         result = _run(
             """
             activeTaskId = 'other';
-            // R929: the task list carries no options; the page remembers what each task's
+            // the task list carries no options; the page remembers what each task's
             // details gave.
             window.currentTasks = [{ task_id: 'other' }, { task_id: 'bg-saved' }, { task_id: 'bg-fresh' }];
             rememberTaskOptionSet('bg-saved', ['A', 'B'], [false, true]);
@@ -387,7 +370,7 @@ class TestSourceContract(unittest.TestCase):
     def test_web_collect_trusts_dom_only_when_rendered_for_the_task(self) -> None:
         body = _extract_function_body(_web_source(), "collectSelectedOptionsForTask")
         self.assertIn("renderedTaskId", body)
-        # R929: a task that is not on screen is compared with what its details gave.
+        # Off-screen tasks compare against saved task details.
         self.assertIn("taskOptionSets", body)
 
     def test_web_render_records_which_task_the_checkboxes_belong_to(self) -> None:
@@ -424,7 +407,7 @@ const boxes = {
   'option-2': { checked: false },
 };
 const textarea = { value: '' };
-// R936: images in the composer count as an answer too; none here.
+// images in the composer count as an answer too; none here.
 let uploadedImages = [];
 const SUPPORTED_IMAGE_TYPES = ['image/png', 'image/jpeg'];
 const document = {
@@ -438,9 +421,9 @@ globalThis.setTimeout = () => 0;
 function log() {}
 function stopCountdown() {}
 function requestImmediateRefresh() {}
-// R951: no image is being processed here.
+// no image is being processed here.
 function getPendingImageUploadCount() { return 0; }
-// R955: the server has these tasks due.
+// the server has these tasks due.
 async function askServerWhetherDue() { return { state: 'due' }; }
 async function submitWithData(text, options, taskId) {
   submissions.push({ text, options, taskId });

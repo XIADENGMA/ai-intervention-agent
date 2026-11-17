@@ -1,45 +1,7 @@
-"""R869: the upload scan no longer drops an image because three of its bytes spell ``<?=``.
+"""Upload scan must not reject clean images on a bare <?= byte match.
 
-``FileValidator`` looks for text that would be dangerous if an upload were ever executed or served
-as a page (``<script``, ``<?php``, ``eval(``, ...) in up to three 64 KiB windows of every upload
-(its start, its end and, for a file of more than 128 KiB, its middle: 192 KiB).  Seventeen patterns
-did that; one of them, ``<?=`` (PHP's short echo tag), is three bytes long.
-
-Compressed pixels look like random bytes, and the chance that three given bytes turn up somewhere in
-196,608 random positions is 196,608 / 256**3, 1.17%.  Measured, not computed: of 6,002 PNG / JPEG /
-GIF / WebP / BMP files from macOS system folders (20 KiB to 10 MiB), 69 (1.15%) were refused with
-``检测到可疑内容模式: <\\?=`` (the 700 KB ``Folder_512x512@2x.png`` of the system icon set, the images
-of the Ventura settings extension, ...), and random buffers of 100 KiB to 2 MiB were refused at the
-rate the calculation gives.  A refused file is not reported to the user: ``extract_uploaded_images``
-logs a warning and goes on, so ``POST /api/tasks/<id>/submit`` answered ``{"success": true}`` while
-the screenshot the user attached never reached the agent.  About one image in a hundred.
-
-The other sixteen patterns are long enough that random data almost never matches them (the likeliest,
-``curl\\s+`` and ``wget\\s+``, once in 58,000 uploads each).  ``<?=`` now counts only where PHP needs
-it to be a tag: followed by a variable (``<?=$_GET[0]?>``, ``<?= $cmd ?>``) or by a back-quoted
-command (``<?=`id`?>``), which random data reaches once in 100,000 uploads each.  What PHP could do
-after ``<?=`` that is neither (``<?=phpinfo()?>``, ``<?='a'?>``) is not told from chance by three
-bytes and is no longer refused; the patterns for ``system(``, ``exec(``, ``eval(`` and the rest
-still see the calls that matter.
-
-What the tests pin:
-
-* the chance that a clean upload is refused, computed from the patterns themselves: a pattern is cut
-  into the pieces the list uses (a character, an escape, a class, each with its repeat), the pieces
-  become a small automaton over the 256 byte values (letters in both cases, as the scan compiles
-  them), and the automaton says how likely random bytes are to match starting at one position, every
-  way the pattern can match counted (``[^>]*>`` waits for its ``>``).  Times the bytes the scan reads
-  (measured on a large file, not assumed) and summed over the patterns, it must stay below 1 in
-  10,000.  The old ``<?=`` alone was 1 in 85, the list now is 1 in 16,000.  A pattern the model cannot
-  read (a group, an alternation) fails the test instead of being skipped;
-* the model is right: closed forms for small patterns, a measurement of the old pattern over 3,000
-  seeded random buffers, and a measurement of a variable-length pattern against the regex engine;
-* a high-entropy image that contains ``<?=`` in its head, its middle or its tail is accepted, and
-  so is one that contains the first bytes of each of the new forms without the rest;
-* what the scan is for is still refused, in each window: ``<?=$x``, ``<?= $cmd``, ``<?=`id`?>``,
-  ``<?php``, ``<script>``, ``javascript:``, ``system(``;
-* end to end, the route keeps an image that contains ``<?=`` and still drops one that carries a tag;
-* the checker's own cases (the pieces, the chances, the refusal of constructs it cannot read).
+The old three-byte pattern false-positive rate on compressed images was about 1%. Tests pin
+upper bounds, acceptance of high-entropy <?= payloads, real-danger refusals, and the submit route.
 """
 
 from __future__ import annotations
@@ -61,7 +23,7 @@ PNG = b"\x89PNG\r\n\x1a\n"
 LOOPBACK = {"REMOTE_ADDR": "127.0.0.1"}
 LIMIT = 1e-4  # a clean upload refused by chance: fewer than one in ten thousand
 BODY_BYTES = 300 * 1024  # more than the three windows
-OLD_PATTERN = rb"<\?="  # what the list had until R869
+OLD_PATTERN = rb"<\?="  # former three-byte echo-tag pattern
 
 
 # --------------------------------------------------------------------------- the model

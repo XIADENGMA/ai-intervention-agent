@@ -1,4 +1,4 @@
-"""R530 regression coverage for browser-side new-task notification normalization."""
+"""Browser-side new-task notification normalization."""
 
 from __future__ import annotations
 

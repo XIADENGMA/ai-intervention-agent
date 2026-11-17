@@ -1,25 +1,8 @@
-"""R1058: raw HTML in the agent's message is shown as text, in all three renderers, and only ``<br>`` breaks a line.
+"""Raw HTML in agent messages must render as literal text in all three Markdown paths.
 
-The same message is drawn by three renderers: the browser page (``marked`` configured in ``app.js`` and
-``multi_task.js``), the VS Code panel's own fallback (``marked`` configured in ``webview-ui.js``) and the server
-(Python-Markdown, whose HTML the panel normally shows).  They did not agree about raw HTML:
-
-- the page and the panel's fallback dropped inline tags (``Press <kbd>Esc</kbd> to stop`` came out as ``Press Esc to
-  stop``) and swallowed a block of HTML together with the lines after it, up to the next blank line, so a snippet
-  such as ``<div class="x">hi</div>`` vanished;
-- the server let raw HTML through (``<script>``, ``<img onerror>``, ``<meta http-equiv=refresh>``; the page never
-  showed that HTML, the panel sanitised it);
-- the page still let an unescaped fragment through: the tag that opens a ``<code>`` or ``<pre>`` run makes
-  ``marked`` stop escaping the text after it, so ``text <code><img src=x onerror=alert(1) more`` came out with a
-  real ``<img onerror>`` (only the page's content security policy stood in the way).
-
-Now every raw HTML tag, comment, declaration and processing instruction is text that shows up exactly as the agent
-wrote it (the Markdown around the tags and between them still applies; what is inside a tag is not read as
-Markdown), and ``<br>`` / ``<br/>`` / ``<br />`` (any case) is a line break.  The three renderers do it with a ``marked`` extension (``DOMSecurity.rawHtmlAsText`` for the page, a
-copy of it in ``webview-ui.js``) and a Python-Markdown extension (``web_ui_markdown.RawHtmlAsTextExtension``).
-
-Pattern: C + Node runtime (the real functions, extracted from the sources, run against the real ``marked`` files;
-the panel's code runs on its bundled ``marked``, which is the page's ``marked`` since R1059) + the real server renderer.
+Browser ``marked``, VS Code fallback ``marked``, and server Python-Markdown agree:
+tags and comments show as written; only ``<br>`` variants break a line. Tests use
+real extensions plus Node extraction of the client helpers.
 """
 
 from __future__ import annotations

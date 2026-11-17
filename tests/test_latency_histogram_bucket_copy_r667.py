@@ -1,4 +1,4 @@
-"""R667 - latency histogram snapshot bucket copies use dict.copy()."""
+"""Latency histogram snapshot buckets use ``dict.copy()``, not aliasing."""
 
 from __future__ import annotations
 

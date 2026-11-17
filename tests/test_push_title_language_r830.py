@@ -1,52 +1,7 @@
-"""R830: the title of the push for a new request is in the language the user chose.
+"""Push notification titles follow configured or detected UI language, not hard-coded Chinese.
 
-Symptom (real stdio MCP server, real Web UI child, a Bark stand-in on a loopback port)
-=====================================================================================
-
-Bark, the system notification and the sound share one title, and it was written into the
-code in Chinese: ``新的反馈请求`` in ``_dispatch_new_task_notification`` (the path of the
-``interactive_feedback`` tool) and ``新的交互反馈请求`` in the deprecated
-``launch_feedback_ui``. With ``web_ui.language = "en"``, or an English system, the push on
-the phone was a Chinese title over the agent's message; with ``zh-TW`` it was Simplified
-Chinese. The *Test Bark* button of the settings page (``POST /api/test-bark``) sent a Chinese
-title *and* a Chinese body in the same way, whatever language the page was in. The Web UI
-page, the in-page hints and the browser notification (R822) all follow the language; the push
-that reaches the phone and the desktop was the one thing that did not.
-
-Fix
-===
-
-* ``i18n.resolve_lang(configured)``: an explicit ``web_ui.language`` wins; ``auto`` asks
-  ``i18n.detect_system_lang()`` for the language of the operating system and falls back to
-  English. A server that writes text with no request in hand has no ``Accept-Language`` to
-  ask, and the browser's ``navigator.language`` (what ``auto`` means on the page) is not
-  available to it.
-* ``i18n.detect_system_lang()``: macOS reads ``AppleLanguages`` from the user's global
-  preferences (the GUI processes of an editor have ``LANG=C.UTF-8`` there, and a terminal's
-  ``LANG`` carries the *region*, not the display language); Windows asks
-  ``GetUserDefaultUILanguage``; everywhere the POSIX variables ``LANGUAGE``, ``LC_ALL``,
-  ``LC_MESSAGES`` and ``LANG`` are the last resort, with ``C`` / ``POSIX`` / ``C.UTF-8`` meaning
-  "not said". It never raises.
-* One new key per text in ``i18n._MESSAGES`` (``notify.newRequestTitle``,
-  ``notify.barkTestTitle``, ``notify.barkTestBody``), the zh-CN strings are the ones that were
-  hard-coded.
-* ``i18n`` no longer imports Flask when it is imported: the MCP server process does not load
-  Flask (``import ai_intervention_agent.server`` was measured at 0 of the Web UI modules), and
-  a title must not change that.
-
-Matrix
-======
-
-A. ``detect_system_lang``: POSIX variables (order, lists, ``C`` locales, encodings and
-   modifiers), macOS preferences (precedence over a region-only ``LANG``, unusable files),
-   Windows language ids.
-B. ``resolve_lang``: explicit, ``auto``, undeterminable, odd spellings.
-C. The title ``interactive_feedback`` hands to the notification manager, per language.
-D. The same for the deprecated ``launch_feedback_ui``.
-E. The settings page's *Test Bark* button: title and body per ``Accept-Language``.
-F. No ``title=`` of a push is a fixed CJK string (AST scan of the package).
-G. Importing the MCP server and ``i18n`` does not load Flask.
-H. The message table: all three languages, zh-CN unchanged, zh-TW not a copy of zh-CN.
+Covers ``resolve_lang``, ``detect_system_lang``, MCP and Bark paths, Test Bark, i18n message tables,
+and a package scan for fixed CJK ``title=`` strings. ``i18n`` must not import Flask on MCP import.
 """
 
 from __future__ import annotations
@@ -561,12 +516,7 @@ TEST_TITLES = {
 class TestTheTestBarkButton:
     @pytest.fixture(autouse=True)
     def _disable_real_network_requests(self) -> None:
-        """Replace the guard of ``conftest.py`` for this class only.
-
-        The guard makes every un-mocked ``httpx`` call fail. What these tests read is the
-        title and the body that reach the wire, so the real provider talks to a Bark
-        stand-in on a loopback port (``FakeBark``), as in R823.
-        """
+        """Use ``FakeBark`` on loopback so httpx hits a stand-in and title/body reach the wire."""
 
     def _push(
         self, client: Any, bark: FakeBark, accept_language: str

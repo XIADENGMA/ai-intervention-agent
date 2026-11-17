@@ -1,64 +1,9 @@
-"""R186 / T1 · ``GET /api/system/metrics`` Prometheus exposition endpoint 契约。
+"""``GET /api/system/metrics`` 以 Prometheus 0.0.4 文本暴露指标。
 
-背景
-----
-R132 让 ``/api/system/health`` 暴露了顶层 ``build`` / ``version`` /
-``uptime_seconds`` 等 JSON 字段，监控仪表板可以直接 ``curl | jq``。
-但 K8s / Prometheus / Grafana / Datadog 等监控栈的"标准方言"是
-**Prometheus 0.0.4 exposition format** —— 一种纯文本格式：
+与 health 共享 ``_safe_*`` 数据源，手写 exposition（无 ``prometheus_client``）。
+指标名 ``aiia_*``，不漏 PII，子系统失败时跳过该 metric，限流 120/min。
 
-    # HELP <metric_name> <description>
-    # TYPE <metric_name> <counter|gauge|...>
-    <metric_name>{<label>="<value>",...} <numeric_value>
-
-JSON health 端点对 dashboard 友好，但要把它接进 Prometheus 还得另起
-一个 sidecar exporter。T1 在 ``/api/system/metrics`` 直接以 Prometheus
-格式输出（与 health 共享数据源），让 ``scrape_configs`` 加一条即接入。
-
-为什么不用 ``prometheus_client``：
-- 4 MB+ wheel 体积换来的特性（multiprocess registry / push gateway /
-  HTTP server）本项目用不上（已经在 Flask 里），手写 exposition format
-  ~250 行代码就够；
-- 避免额外依赖让 ``pip install ai-intervention-agent`` 变重。
-
-设计约束
---------
-1. **零新依赖** — 手写 prom 0.0.4 exposition format。
-2. **复用既有 _safe_* helper** — 数据源与 ``/api/system/health`` 完全
-   同步，杜绝两个端点 stale 不一致。
-3. **命名规约** — 所有指标 ``aiia_<subsystem>_<name>[_unit][_total]``
-   前缀，counter 必带 ``_total`` 后缀（OpenMetrics 官方建议）。
-4. **PII 边界** — 与 health 一致，绝不暴露 ``bark_device_key`` /
-   ``api_key`` / ``token`` / ``password`` / ``last_error`` 原文本。
-5. **失败优雅降级** — 任何子系统探测失败时跳过对应 metric，整端点
-   永远 200，最坏情况返回空 body（监控会 alert metric staleness）。
-6. **rate-limit 120/min** — 与 health 端点同档，覆盖 Prometheus 默认
-   15 s 抓取 + 多副本余量。
-
-测试覆盖
---------
-1. **Prometheus 格式化 helpers**（10 cases）
-   - ``_escape_prom_label_value``：反斜杠 / 双引号 / 换行三件套转义
-   - ``_format_prom_labels``：空 dict / 单 label / 多 label / 顺序保持
-   - ``_format_prom_metric``：HELP/TYPE/value 三行结构、int/float、
-     特殊值（inf/-inf/NaN）、带 / 不带 labels
-
-2. **``_render_prometheus_metrics`` 整体输出**（5 cases）
-   - 默认情形非空 + 含 ``aiia_uptime_seconds`` / ``aiia_build_info``
-   - 所有 metric 名都以 ``aiia_`` 开头（namespace 一致性）
-   - 任何子系统 ``_safe_*`` helper 抛异常时不让整体崩溃
-   - PII 不出现在输出中（``bark_device_key`` / ``api_key`` 等关键字）
-   - 每条 metric 都有配套 ``# HELP`` + ``# TYPE`` 行
-
-3. **HTTP 端点契约**（4 cases）
-   - ``GET /api/system/metrics`` 返回 200
-   - Content-Type 是 ``text/plain; version=0.0.4; charset=utf-8``
-   - body 含 ``# HELP aiia_uptime_seconds`` 等关键 metric 标记
-   - 限流 ``120 per minute`` 装饰器存在（不真跑限流，那是 Flask-Limiter 自测）
-
-4. **回归保护**（2 cases）
-   - handler docstring 显式提到 R186 / T1 标记，方便未来 grep 定位
-   - handler 不直接 import ``prometheus_client``（保持零依赖契约）
+测试覆盖格式化 helper、``_render_prometheus_metrics``、HTTP Content-Type 与源码级零依赖契约。
 """
 
 from __future__ import annotations
@@ -81,12 +26,12 @@ SOURCE = Path(system_module.__file__).read_text(encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------
-# 1. Prometheus 格式化 helpers — 字符级单元测试
+# 1. Prometheus 格式化 helpers（字符级单元测试）
 # ---------------------------------------------------------------------------
 
 
 class TestEscapePromLabelValue(unittest.TestCase):
-    """``_escape_prom_label_value`` 是 PII 安全的最后一道屏障——任何
+    """``_escape_prom_label_value`` 是 PII 安全的最后一道屏障：任何
     label value 必须先走它再嵌入 ``{key="..."}``，否则注入换行就能
     伪造一行新的 metric 行欺骗 Prometheus parser。
     """
@@ -135,7 +80,7 @@ class TestFormatPromLabels(unittest.TestCase):
         result = system_module._format_prom_labels(
             {"version": "1.7.0", "git_commit": "abc123"}
         )
-        # insertion order 必须保留——避免每次 scrape 输出抖动让 diff 工具误判
+        # insertion order 必须保留，避免每次 scrape 输出抖动让 diff 工具误判
         self.assertEqual(result, '{version="1.7.0",git_commit="abc123"}')
 
     def test_label_value_is_escaped(self) -> None:
@@ -207,7 +152,7 @@ class TestFormatPromMetric(unittest.TestCase):
 
 
 class TestRenderPrometheusMetrics(unittest.TestCase):
-    """``_render_prometheus_metrics`` 是端点的核心——必须在任何
+    """``_render_prometheus_metrics`` 必须在任何
     子系统状态下都输出合规、可被 Prometheus parser 接受的 payload。
     """
 
@@ -228,7 +173,7 @@ class TestRenderPrometheusMetrics(unittest.TestCase):
 
     def test_all_metric_names_use_aiia_namespace(self) -> None:
         # 解析所有 ``# TYPE <name> <type>`` 行，断言全部以 ``aiia_`` 开头
-        # —— 命名一致是监控仪表板按 dashboard 模板批量配规则的前提
+        # 命名一致是监控仪表板按 dashboard 模板批量配规则的前提
         out = system_module._render_prometheus_metrics()
         type_lines = re.findall(r"^# TYPE (\S+) ", out, re.MULTILINE)
         self.assertGreater(len(type_lines), 0)
@@ -252,7 +197,7 @@ class TestRenderPrometheusMetrics(unittest.TestCase):
 
     def test_render_does_not_explode_when_subsystem_fails(self) -> None:
         # 模拟 SSE bus / notification subsystem / task queue 都炸的极端情形
-        # —— /metrics 必须依然返回字符串（可能很短），不能 raise
+        # /metrics 必须依然返回字符串（可能很短），不能 raise
         with (
             patch(
                 "ai_intervention_agent.web_ui_routes.task._sse_bus",
@@ -271,7 +216,7 @@ class TestRenderPrometheusMetrics(unittest.TestCase):
             self.assertIsInstance(out, str)
 
     def test_payload_does_not_leak_pii_keys(self) -> None:
-        # 关键 PII 字段名不该出现在 metric 输出里——哪怕是 label name
+        # PII 字段名不该出现在 metric 输出里，哪怕是 label name
         # 也不行（label key 也是公开的 metric metadata）
         out = system_module._render_prometheus_metrics()
         for pii_keyword in ("bark_device_key", "api_key", "password", "token"):
@@ -329,7 +274,7 @@ class TestPrometheusEndpoint(_SystemRouteBase):
 
     def test_body_does_not_include_json_envelope(self) -> None:
         # 与 health 端点不同，/metrics 输出是纯文本 prom 格式
-        # —— 任何 ``{"success": true...}`` 风格 envelope 都是 bug
+        # 任何 ``{"success": true...}`` 风格 envelope 都是 bug
         resp = self._client.get("/api/system/metrics")
         body = resp.get_data(as_text=True)
         self.assertFalse(
@@ -344,33 +289,32 @@ class TestPrometheusEndpoint(_SystemRouteBase):
 
 
 class TestSourceLevelRegressions(unittest.TestCase):
-    """source-level 契约保护——避免重构时把 R186 关键设计点弄丢。"""
+    """源码级契约：Prometheus exposition 与零 ``prometheus_client`` 依赖。"""
 
-    def test_handler_has_t1_or_r186_marker_in_docstring(self) -> None:
-        # 让未来 ``rg "T1|R186" src/`` 能秒定位到这块功能
+    def test_handler_docstring_describes_prometheus_exposition(self) -> None:
         self.assertRegex(
             SOURCE,
-            r"system_metrics\(\)[^\n]*\n[^\n]*\"\"\"[\s\S]*?(R186|T1)",
-            "system_metrics handler docstring 必须显式提到 R186 或 T1 标记",
+            r"def system_metrics\(\)[\s\S]*?\"\"\"[\s\S]*?Prometheus",
+            "system_metrics handler docstring 必须说明 Prometheus exposition",
         )
 
     def test_module_does_not_import_prometheus_client(self) -> None:
-        # 零依赖契约——出现 prometheus_client import 就说明有人偷懒
+        # 零依赖契约：出现 prometheus_client import 就说明有人偷懒
         # 引入了我们想要避免的 4MB+ wheel
         self.assertNotIn(
             "import prometheus_client",
             SOURCE,
-            "system.py 不能 import prometheus_client（手写 exposition format 是 R186 设计前提）",
+            "system.py 不能 import prometheus_client（须手写 exposition format）",
         )
         self.assertNotIn(
             "from prometheus_client",
             SOURCE,
-            "system.py 不能 from prometheus_client（手写 exposition format 是 R186 设计前提）",
+            "system.py 不能 from prometheus_client（须手写 exposition format）",
         )
 
     def test_rate_limit_120_per_min_decorator_present(self) -> None:
         # 端点必须显式装饰 @self.limiter.limit("120 per minute")
-        # —— 与 health 端点同档，覆盖 Prometheus 默认 15s 抓 + 多副本余量
+        # 与 health 端点同档，覆盖 Prometheus 默认 15s 抓 + 多副本余量
         m = re.search(
             r'@self\.limiter\.limit\("120 per minute"\)\s*\n\s*def system_metrics',
             SOURCE,

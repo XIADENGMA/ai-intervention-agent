@@ -1,40 +1,8 @@
-"""R1069 — choosing a language says "not written to the file" when the server could not write it.
+"""Language save shows "not written to the file" when ``config.toml`` cannot be parsed.
 
-Why this exists
----------------
-R1065 made three config routes (``/api/update-notification-config``, ``/api/update-feedback-config``,
-``/api/reset-feedback-config``) answer ``"persisted": false`` while the server's ``config.toml``
-cannot be parsed: the change is in force in the running process, every write is skipped so that the
-person's file is never overwritten with defaults (R783), and the page used to say "saved".
-
-The language menu of the page is the fourth thing that writes to that file.  ``POST
-/api/update-language`` answered ``200 {"status": "success", "language": ...}`` whatever the state of
-the file, and the page never looks at the answer except for a status code it logs with
-``console.warn``.  The page is in the new language at once; after a restart of the server it is in
-the old one again, and nothing said why.
-
-Decision 71A (the person who owns the page): the route carries ``"persisted": false`` in the same
-state, and the page says, in the same words as for the other settings (``settings.configNotPersisted``:
-"Applied, but not written to the config file: it cannot be parsed. Fix the file, then save again."),
-that the choice is only in the running server.  Decision 72A: ``POST /api/system/ios-a2hs-dismiss``
-(the memory of "do not show the add-to-home-screen hint again") stays as it is: a hint that comes back
-once more is no loss worth a message.  The VS Code panel has no language menu (it follows the window
-and the server) and posts nothing to this route, so it has nothing to change.
-
-* the answer is exactly what it was, plus the field in that one state: the field is only ever sent
-  as ``false``, so nothing that reads the answer today can break;
-* the language is still carried out in the running process; only the file is left alone;
-* an answer in which nothing was chosen (a language the route refuses with 400, a body that is not a
-  JSON object) does not carry it;
-* the judgement is made in one place (``persistence_note``), so the four routes cannot disagree about
-  when a change counts as "not written";
-* the page says it once, after the last answer of a run of selections; an answer without the field
-  (every answer of an older server), one that cannot be read, and a request that failed (which has
-  only ever been logged) stay silent.
-
-Pattern: B (Flask test client) with a real ``ConfigManager`` on a throw-away file for the route, C
-(runtime) for the page — the real ``settings-manager.js`` (and its minified copy) in a Node ``vm``
-with a scripted ``fetch`` — and one test that feeds the answer of the real route to the real page.
+Other config routes already return ``persisted: false`` in that state; ``POST
+/api/update-language`` and the page must match. Uses Flask client with a real
+``ConfigManager``, Node ``vm`` for ``settings-manager.js``, and one joint route-to-page test.
 """
 
 from __future__ import annotations
@@ -358,7 +326,7 @@ class TestThePageSaysSoAfterAChoice:
         assert got["urls"] == [URL]
         assert got["bodies"] == [{"language": "en"}]
         assert got["statusCalls"] == [NOT_WRITTEN]
-        # The page keeps the choice whatever the file did (R1018).
+        # The page keeps the language choice even when the file was not written.
         assert got["held"] == "en"
 
     def test_nothing_is_said_before_the_answer(self, run_page: Any) -> None:

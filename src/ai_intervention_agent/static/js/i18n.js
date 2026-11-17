@@ -819,8 +819,8 @@
       var hKey = hEl.getAttribute('data-i18n-html')
       if (!hKey) continue
       var hVal = t(hKey)
-      // AIIA-XSS-SAFE: ``data-i18n-html`` 是 opt-in 的 authored-markup
-
+      // AIIA-XSS-SAFE: ``data-i18n-html`` 是显式 opt-in，locale 值来自开发者控制的
+      // locales/*.json；这里的 ``t()`` 不插值用户参数。约定见 docs/i18n.md 的 Security 一节。
       if (hVal !== hKey) hEl.innerHTML = hVal
     }
 
@@ -1048,9 +1048,9 @@
 
   }
 
-  // R987: requests to this server's API say which language the page speaks, so what the server
-  // writes back (a refused answer, a rejected setting) is in the language on screen rather than
-  // the browser's. A request that already names a language keeps it.
+  // Requests to this server's API say which language the page speaks, so what the server
+  // writes back (a refused answer, a rejected setting) is in the language on screen, not
+  // only in the browser's. A request that already names a language keeps it.
   function isOwnApiUrl(url) {
     if (!url) return false
     if (url.charAt(0) === '/') return url.indexOf('/api/') === 0

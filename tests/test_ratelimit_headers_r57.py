@@ -1,19 +1,9 @@
-"""R57 — Web UI rate-limit response headers.
+"""Web UI 限速响应头。
 
-启用 ``headers_enabled=True`` 后，本地轻量 limiter 会在每个**受限响应**上注入
-``X-RateLimit-Limit`` / ``X-RateLimit-Remaining`` / ``X-RateLimit-Reset``，
-以及在 429 响应上注入 ``Retry-After``。这是 RFC 6585 + IETF
-``RateLimit-*`` draft 行业标准，让客户端 SDK / 反向代理 / 监控面板能
-主动观测限流状态。
+``headers_enabled=True`` 时，受限响应携带 ``X-RateLimit-*``，429 携带 ``Retry-After``。
 
-覆盖目标：
-
-* 受限端点（``/api/time`` 等走 default_limits 的）—— 响应头
-  里有 ``X-RateLimit-Limit`` / ``X-RateLimit-Remaining``；
-* ``limiter.exempt`` 静态资源（``/favicon.ico`` / ``/static/css/...``）
-  —— **没有** rate-limit 头（避免 noise）；
-* 429 响应 —— 带 ``Retry-After`` header；
-* ``X-RateLimit-Remaining`` 在连续请求时会下降。
+覆盖：受 default_limits 的 API 端点、``limiter.exempt`` 静态资源（无头）、
+429 的 ``Retry-After``、连续请求时 ``Remaining`` 递减。
 """
 
 from __future__ import annotations
@@ -157,8 +147,7 @@ class TestExemptStaticResourcesDontLeakHeaders(_LimiterHeaderTestBase):
 
 
 class TestLimiterConfigSourceOfTruth(unittest.TestCase):
-    """直接通过源码校验轻量 limiter 构造参数 —— 防止未来谁不小心去掉
-    ``headers_enabled=True``。
+    """源码校验 limiter 构造参数仍含 ``headers_enabled=True``。
 
     运行时不构造 WebFeedbackUI，避开 fixture 成本。
     """

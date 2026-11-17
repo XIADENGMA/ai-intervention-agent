@@ -1,51 +1,9 @@
-"""a11y-audit-cycle-5 Track B (R259f) · Flask route docstring YAML 净洁度。
+"""Flask 路由 docstring 中 ``---`` 后的 YAML 段不得含 Markdown 块语法。
 
-背景
-----
+行首 ``##``、``- ``、``> ``、``* `` 会让 flasgger 解析失败；设计说明应写在函数上方的 ``#`` 注释。
 
-cycle-4 Track D (R259d) 在 ``src/ai_intervention_agent/web_ui_routes/
-task.py::freeze_task_deadline`` 发现：docstring 末尾有 ``## 设计原因 /
-历史教训`` Markdown 块（含 ``-`` bullets），破坏了 flasgger / Swagger 把
-docstring 当 YAML 解析的流程，触发：
-
-    yaml.parser.ParserError: while parsing a block mapping
-    expected <block end>, but found '-'
-
-修复方法是把 Markdown 注释整段移到 Python 函数定义**前**的 ``#`` 注释。
-
-本测试守住"任何 ``@route`` decorator 标注的 endpoint，docstring 的 YAML
-分隔符 ``---`` 之后**不应出现** Markdown 块级语法"语义，防止：
-
-1. 新 contributor 把设计注释写进 docstring YAML 部分
-2. PR review 漏检
-3. Swagger UI 渲染期才发现 YAML parser 失败（生产 lazy-loaded
-   /apispec 路径才触发）
-
-测试矩阵
---------
-
-扫描 ``src/ai_intervention_agent/web_ui_routes/*.py`` 与
-``src/ai_intervention_agent/web_ui.py`` 里的所有 ``@self.app.route`` /
-``@app.route`` decorator 装饰的函数 docstring。
-
-对每个 docstring：
-
-1. 若包含 ``---`` 分隔符（flasgger YAML 块开始），取 ``---`` 之后内容
-2. 检查内容里**不应出现**以下 Markdown 块级语法：
-   - 行首 ``\n##`` 标题（YAML 的 ``#`` 是注释，但 ``##`` 会被
-     `expected <block end>` 触发）
-   - 行首 ``- ``（YAML 看作 root 级 sequence，无 mapping context 时
-     触发 ParserError）
-   - 行首 ``> `` blockquote
-   - 行首 ``* `` Markdown bullet 替代语法
-
-3. **例外**：YAML 自带的 list syntax 不算违规：
-   - ``parameters:\n  - name:`` （indented 2+ spaces 是 YAML sequence
-     under mapping key，合法）
-   - ``tags:\n  - Tasks`` （同上）
-
-策略：只检查**行首**（column 0）开始的 Markdown 块级标记，避免误命中
-YAML 合法 indent。
+扫描 ``web_ui_routes/*.py`` 与 ``web_ui.py`` 中带 ``@route`` 的 docstring。YAML 内缩进的
+``parameters:\n  - name:`` 等合法列表不算违规。只检查 column 0 的块级标记。
 """
 
 from __future__ import annotations
@@ -100,7 +58,7 @@ _MD_BLOCKQUOTE_COL0 = re.compile(r"^> ", re.MULTILINE)
 
 
 def _scan_docstring_yaml(yaml_section: str) -> dict[str, list[int]]:
-    """返回 YAML 段里**违规** Markdown 块级语法的行号映射：
+    """返回 YAML 段里违规 Markdown 块级语法的行号映射：
     ``{"bullet": [...], "heading": [...], "blockquote": [...]}``
 
     所有行号是 yaml_section 内（1-based），调用方需加 docstring + def 偏移。
@@ -145,11 +103,7 @@ def _scan_file_for_route_violations(path: Path) -> list[str]:
 
 
 class TestRouteDocstringYamlClean(unittest.TestCase):
-    """R259f · Flask route docstring 的 YAML 段（``---`` 之后）不应含
-    Markdown 块级语法。
-
-    若需要写设计注释，移到 def 上方的 Python ``#`` 注释块。
-    """
+    """路由 docstring 的 YAML 段（``---`` 之后）不含 Markdown 块级语法。"""
 
     def test_all_route_files_have_clean_yaml(self) -> None:
         all_violations: list[str] = []
@@ -161,8 +115,7 @@ class TestRouteDocstringYamlClean(unittest.TestCase):
             "以下 Flask route docstring 的 YAML 段含 Markdown 块级语法（"
             "会破坏 flasgger swagger 渲染，触发 yaml.parser.ParserError）。"
             "请把设计注释整段移到 def 上方的 Python ``#`` 注释块。"
-            "详见 a11y-audit-cycle-4 R259d / cycle-5 R259f 文档：\n  • "
-            + "\n  • ".join(all_violations),
+            "违规项：\n  • " + "\n  • ".join(all_violations),
         )
 
 

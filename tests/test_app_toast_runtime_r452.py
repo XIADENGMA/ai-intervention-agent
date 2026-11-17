@@ -21,7 +21,7 @@ def _run_node(script: str) -> str:
     # The script goes in on stdin, not on the command line: Linux refuses a single argument over
     # 128 KiB (MAX_ARG_STRLEN) and macOS refuses 1 MiB of arguments and environment together. A
     # harness that embeds a real asset (sprout.json makes a 504 KB script) is under the second
-    # limit and far over the first, so it ran on macOS and not on Linux. R838.
+    # limit and far over the first, so it ran on macOS and not on Linux.
     proc = subprocess.run(
         ["node", "-"],
         input=script,
@@ -318,16 +318,12 @@ def test_markdown_loading_state_uses_timeout_when_animation_frame_is_missing() -
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
 def test_lottie_inits_directly_without_fallback_swap() -> None:
-    """R696 / R727：lottie 运行时已随首屏 defer 预加载 → init 直接创建动画。
+    """首屏 defer 预加载 lottie 后，init 直接创建动画，不再走 SVG 降级路径。
 
-    锁定契约：
-    - 不再先渲染 SVG 降级动画（容器保持无 SVG 子节点）；
-    - 不再有 500ms 首绘延迟 / 2000ms 降级清理定时器；
-    - lottie.loadAnimation 在动画数据取回后被调用恰好一次；
-    - DOMLoaded 时同步一次播放状态（R727：不再往容器上挂 CSS filter）。
+    容器不含 SVG 子节点；无 500ms 首绘延迟或 2000ms 降级清理定时器；
+    ``lottie.loadAnimation`` 在数据取回后调用一次；DOMLoaded 时同步播放状态（不在容器上挂 CSS filter）。
 
-    更完整的生命周期（暂停 / 恢复 / 主题 / 降级）见
-    ``test_lottie_canvas_lifecycle_r727.py``。
+    暂停 / 恢复 / 主题 / 降级见 ``test_lottie_canvas_lifecycle_r727.py``。
     """
     script = _app_harness(
         """
@@ -608,14 +604,10 @@ def test_status_message_clears_stale_dismiss_timer_and_ignores_stale_callbacks()
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
 def test_run_node_takes_a_script_larger_than_one_command_line_argument() -> None:
-    """R838：脚本走 stdin，不受命令行长度限制。
+    """脚本走 stdin，避免 ``node -e`` 参数长度上限（Linux 单参数 128 KiB，macOS 参数+环境共 1 MiB）。
 
-    ``test_lottie_canvas_lifecycle_r727.py`` 的一个用例把整个 ``sprout.json``（445 KB）嵌进脚本，
-    脚本约 504 KB。脚本以前放在 ``node -e <脚本>`` 的参数里：Linux 单个参数上限 128 KiB
-    （``MAX_ARG_STRLEN``），macOS 的上限是参数加环境变量共 1 MiB。504 KB 在 macOS 放得下、在 Linux
-    放不下，所以只有 GitHub 上四个 Python 版本的 CI 全红
-    （``OSError: [Errno 7] Argument list too long: 'node'``），开发机上一直是绿的。
-    这里用 2 MiB 的脚本：两个系统上都放不进参数，退回 ``-e`` 时在开发机上也会失败。
+    嵌 ``sprout.json`` 的 harness 约 504 KB，以前在 macOS 能跑、在 Linux CI 会 ``Argument list too long``。
+    本用例用 2 MiB 脚本，两平台上都放不进参数，确保 harness 必须走 stdin。
     """
     padding = "// " + "x" * (2 * 1024 * 1024) + "\n"
 

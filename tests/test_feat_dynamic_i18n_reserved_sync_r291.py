@@ -1,34 +1,11 @@
-"""R291 invariant: dynamic i18n key 豁免清单 2 处必须同步 (R289 spillover lock)。
+"""动态 i18n key 的两份豁免清单必须一致。
 
-背景
-----
-cycle-27 R289 引入 ``_classifyFetchError(error)`` helper，5 个 ``status.*``
-fetch-error key 通过 ``t(_classifyFetchError(error))`` 动态引用。``JS_T_CALL_RE``
-正则只识别字面值 ``t('...')``，无法 trace dynamic key → 这 5 个 key 在
-dead-key check 中被误报为 "未引用"，进而：
+``_classifyFetchError`` 通过 ``t(_classifyFetchError(error))`` 引用 5 个
+``status.*`` fetch-error key。静态扫描只认字面量 ``t('...')``，会误报为未引用。
 
-1. ``tests/test_runtime_behavior.py::TestI18nDeadKeys::_PRE_RESERVED_KEYS``
-   未豁免 → ``test_web_locale_no_dead_keys`` 误报 5 个 dead key
-2. ``scripts/check_i18n_orphan_keys.py::_WEB_RESERVED_DYNAMIC`` 未豁免 →
-   ``test_i18n_orphan_keys::test_strict_exits_zero_when_no_orphans`` 误报
-3. R287 添加 docs example mention 16 / 200 max-length 也触发
-   ``test_mcp_tools_doc_consistency::test_no_other_4_or_5_digit_length_constants_lurking``
-4. ``app.js`` 的 ``copyCodeToClipboard`` catch 路径缺 ``AIIA-XSS-SAFE`` 注释
-   （这个函数没有任何调用点，后来被整个删除，对应的测试一并移除）
-
-R291 修了这些副作用 + 锁住关键 invariant：dynamic-key 豁免必须 2 处同步。
-
-为什么必须 2 处同步
--------------------
-两处独立 dead-key 检测器：
-
-- **Python 测试** (``test_runtime_behavior.py``)：CI 阻塞 (red/green)
-- **CLI 脚本** (``check_i18n_orphan_keys.py``)：开发者本地 ``python scripts/...
-  --strict`` 手动 / pre-push hook 调用
-
-如果只更新 1 处，会出现"CI 绿但脚本 fail" 或反之的诡异 drift —
-下次开发者跑脚本就被误报阻塞，调试半天才发现只差豁免清单。R291 强制
-2 处必须完全相同（同 sup 同 sub）。
+一份清单在 ``tests/test_runtime_behavior.py::TestI18nDeadKeys._PRE_RESERVED_KEYS``
+（CI），另一份在 ``scripts/check_i18n_orphan_keys.py::_WEB_RESERVED_DYNAMIC``
+（本地 ``--strict``）。两边必须相同，否则 CI 与 CLI 结论会分叉。
 """
 
 from __future__ import annotations
@@ -48,7 +25,7 @@ def _read(p: Path) -> str:
 
 def _extract_test_reserved_keys() -> set[str]:
     """从 ``test_runtime_behavior.py::TestI18nDeadKeys._PRE_RESERVED_KEYS``
-    dict 提取 key 集合 (regex 解析，避开 import 副作用)。"""
+    dict 提取 key 集合（regex 解析，避开 import 副作用）。"""
     src = _read(TEST_FILE)
     # match: "key": frozenset({"web"})  / "key": frozenset({"web", "vscode"})
     pattern = re.compile(r'^\s*"([a-zA-Z][\w.]*)"\s*:\s*frozenset\(', re.MULTILINE)
@@ -84,7 +61,7 @@ class TestDynamicReservedSyncBetweenTestAndScript(unittest.TestCase):
     """test 和 script 的 dynamic-key 豁免清单必须严格相等（双向 subset）。"""
 
     def test_test_file_contains_reserved_keys(self) -> None:
-        """sanity: test 文件能解析出至少 1 个 dynamic-key (cr40 customSound)。"""
+        """test 文件至少能解析出一个 dynamic-key。"""
         keys = _extract_test_reserved_keys()
         self.assertGreater(
             len(keys),
@@ -129,7 +106,7 @@ class TestDynamicReservedSyncBetweenTestAndScript(unittest.TestCase):
 
 
 class TestR289FetchErrorKeysExempted(unittest.TestCase):
-    """R289 引入的 5 个 ``status.*`` fetch-error key 必须在两处豁免清单内。"""
+    """5 个 ``status.*`` fetch-error key 必须在两处豁免清单内。"""
 
     R289_KEYS = frozenset(
         {
@@ -146,7 +123,7 @@ class TestR289FetchErrorKeysExempted(unittest.TestCase):
         missing = self.R289_KEYS - test_keys
         self.assertFalse(
             missing,
-            f"R289 fetch-error keys 缺失于 test 豁免清单：{sorted(missing)}",
+            f"fetch-error keys 缺失于 test 豁免清单：{sorted(missing)}",
         )
 
     def test_all_5_keys_in_script_reserved(self) -> None:
@@ -154,7 +131,7 @@ class TestR289FetchErrorKeysExempted(unittest.TestCase):
         missing = self.R289_KEYS - script_keys
         self.assertFalse(
             missing,
-            f"R289 fetch-error keys 缺失于 script 豁免清单：{sorted(missing)}",
+            f"fetch-error keys 缺失于 script 豁免清单：{sorted(missing)}",
         )
 
 

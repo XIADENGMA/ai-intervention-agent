@@ -1,46 +1,8 @@
-"""R1073 — Traditional Chinese users get the extension host's own texts in Traditional Chinese.
+"""Extension host strings must exist for ``zh-tw``, not only ``zh-cn``.
 
-Why this exists
----------------
-VS Code itself reads two files for the extension host: ``package.nls.<language>.json`` (the
-manifest strings: the title, the commands, the setting descriptions) and
-``l10n/bundle.l10n.<language>.json`` (the strings of ``vscode.l10n.t``: the status bar, the host
-log lines in the Output panel, the messages of the commands).  R1072 made the Chinese files
-findable (``zh-cn``), but only Simplified Chinese existed: a user whose display language is
-Traditional Chinese (the language pack id is ``zh-tw``) saw English in all of those places while
-the panel itself, which reads the extension's own ``locales/zh-TW.json``, was Traditional.
-
-Measured on VS Code 1.110.0 on a case-sensitive volume with the official Traditional Chinese
-language pack (``vscode.env.language`` is ``zh-tw``), through the shipped files:
-
-    without the zh-tw files   ``AI Intervention Agent: Open Panel``
-                              ``Failed to open config file: /tmp/x.toml``
-    with them                 ``AI Intervention Agent: 打開面板``
-                              ``無法打開設定檔：/tmp/x.toml``
-
-Which language tags VS Code looks up for Chinese
-------------------------------------------------
-The 1.110.0 main bundle maps the *operating system* locale with ``processZhLocale``: ``zh``
-followed by ``hans``, ``cn``, ``sg`` or ``my`` becomes ``zh-cn``, every other ``zh...`` (``tw``,
-``hk``, ``mo``, ``hant``, nothing at all) becomes ``zh-tw``.  A display language picked from the
-installed language packs is already one of those two ids.  Two tags therefore cover every Chinese
-language VS Code can resolve, and both need both files.
-
-What this module pins
----------------------
-* both host files exist for both Chinese tags, under the exact lower-case names (names are read
-  with ``os.listdir``: ``Path.exists()`` cannot tell the spellings apart on macOS);
-* the generator variants ``nls`` and ``l10n`` read and write exactly those files and write a plain
-  key -> text map, with no ``_meta`` block (VS Code would read it as one more string);
-* ``check_locales.py`` checks the Traditional manifest file the way it checks the Simplified one
-  (missing keys, extra keys) and refuses to run when the file is gone;
-* the release checklist regenerates (checks) every generator variant, host files included.
-
-The text itself (no Simplified-only character, no conversion artefact, the keys and ``{n}``
-placeholders of the Simplified file) is pinned by R737, R738 and R1072, which read these files
-too; the manifest ``displayName`` by ``test_vscode_displayname_literal_for_ovsx.py``.
-
-Pattern: A (data invariant) + behaviour tests on temporary copies.
+VS Code reads ``package.nls.<lang>.json`` and ``l10n/bundle.l10n.<lang>.json``.
+Traditional users need lower-case ``zh-tw`` copies. Tests pin file names, generator
+variants, ``check_locales.py``, and the release checklist.
 """
 
 from __future__ import annotations
@@ -91,7 +53,7 @@ def check_locales() -> ModuleType:
     return _load(CHECK_LOCALES, "check_locales_r1073")
 
 
-# -- the files are there, under the names VS Code looks up --------------------------------------
+# VS Code lookup: locale files exist under expected names
 
 
 @pytest.mark.parametrize("tag", CHINESE_TAGS)
@@ -139,7 +101,7 @@ def test_a_host_file_is_a_plain_map_of_text_without_a_meta_block(path: Path) -> 
     assert all(isinstance(value, str) and value for value in data.values())
 
 
-# -- the generator writes them ------------------------------------------------------------------
+# Generator variant output paths
 
 
 def test_the_host_variants_read_and_write_the_files_vscode_looks_for(
@@ -206,7 +168,7 @@ def test_the_release_checklist_checks_every_generator_variant() -> None:
     assert any("--all" in line and "--check" in line for line in lines), lines
 
 
-# -- check_locales.py reads the Traditional manifest file ---------------------------------------
+# check_locales.py: Traditional manifest
 
 
 def _write_manifest_strings(

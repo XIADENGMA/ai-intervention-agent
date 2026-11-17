@@ -1,18 +1,7 @@
-"""R935 回归护栏：正常情况下的结果不记 ERROR。
+"""任务超时与 409 冲突不应记 ERROR。
 
-背景：
-
-- ``wait_for_task_completion`` 等到超时（人不在，没人在等待时间内回答）时记一条 ERROR「任务超时」。
-  这是常态：AI 收到配置的 resubmit_prompt 再问一次，什么都没坏。MCP 客户端把服务的 ERROR 当成
-  故障显示（Cursor 的 MCP 输出面板标红），用户离开一会儿就是一串红色的「错误」。
-- ``POST /api/tasks`` 因为任务队列已满或任务 ID 重复回 409 时记 ERROR「添加任务失败」：给调用方
-  的冲突，不是 Web UI 的故障，``task_queue`` 也已经用 WARNING 记下了具体原因。
-
-现在超时记 INFO（说明返回了重新调用的提示），409 记 WARNING。真正的故障（连不上 Web UI、参数
-错误、启动失败……）照旧是 ERROR。
-
-``EnhancedLogger`` 的内部 logger 不向上传播（``propagate=False``，自带 ``InterceptHandler``），
-``caplog`` 看不到它的记录，所以这里直接换掉模块里的 ``logger``，看调用的是哪个级别。
+超时是常态（会返回 resubmit 提示）；队列满或重复 ID 的 409 是调用方冲突。
+``EnhancedLogger`` 不向 root 传播，测试里替换模块 ``logger`` 检查级别。
 """
 
 from __future__ import annotations

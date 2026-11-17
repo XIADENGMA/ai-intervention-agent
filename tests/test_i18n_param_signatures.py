@@ -1,4 +1,4 @@
-"""P9·L9·G1 — ``t()`` call site 与 locale 的 param 签名一致性 pytest 镜像。
+"""P9·L9·G1：``t()`` call site 与 locale 的 param 签名一致性 pytest 镜像。
 
 对应 ``scripts/check_i18n_param_signatures.py``：脚本以 warn 模式挂在
 CI gate（exit 0，允许 WIP 漂移），本文件以 strict 模式挂在 pytest，
@@ -54,13 +54,13 @@ class TestPlaceholderExtraction:
         assert CHK._placeholders_in(value) == {"count", "fruit"}
 
     def test_bare_single_brace_is_not_a_placeholder(self) -> None:
-        # Runtime i18n doesn't substitute `{name}` — only `{{name}}`
-        # and ICU heads — so the scanner also ignores bare braces to
+        # Runtime i18n doesn't substitute `{name}`; only `{{name}}`
+        # and ICU heads. The scanner also ignores bare braces to
         # stay honest.
         assert CHK._placeholders_in("File {foo}") == set()
 
     def test_icu_hash_is_not_a_placeholder(self) -> None:
-        # ICU's `#` is implicit (plural count) — not a named param.
+        # ICU's `#` is implicit (plural count), not a named param.
         assert CHK._placeholders_in("{n, plural, one {#} other {# items}}") == {"n"}
 
     def test_empty_or_plain(self) -> None:
@@ -130,12 +130,7 @@ class TestCommentStripping:
 
 
 class TestFallbackHelperIsScanned:
-    """R884：``tOrFallback`` 是 notification-manager.js 里原来叫 ``t`` 的 helper。
-
-    改名之后它的一参 / 二参调用必须还被对账，否则 ``{message}`` 之类的占位符
-    漏传也不会有人发现。三参形式（带 fallback 句子）和以前的 ``t(`` 一样不在
-    这个扫描器的静态可解析范围内。
-    """
+    """``tOrFallback`` 的一参/二参调用须纳入占位符扫描（三参带 fallback 仍不扫）。"""
 
     def test_one_and_two_argument_calls_are_found(self, tmp_path: Path) -> None:
         source = tmp_path / "x.js"
@@ -183,7 +178,7 @@ class TestFallbackHelperIsScanned:
 
 
 class TestEndToEndScan:
-    """对已提交 tree 跑 live 扫描——回归即挂 CI。"""
+    """对已提交 tree 跑 live 扫描；回归即挂 CI。"""
 
     def test_no_mismatches_on_real_codebase(self) -> None:
         report = CHK.scan()
@@ -202,7 +197,7 @@ class TestEndToEndScan:
 
 class TestScannerResilience:
     """Feed the scanner dummy files through a tmp_path swap to
-    ensure the end-to-end pipeline surfaces known bugs."""
+    check that the pipeline surfaces known bugs."""
 
     def test_detects_missing_param(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -215,10 +210,7 @@ class TestScannerResilience:
         vscode_locales = root / "packages" / "vscode" / "locales"
         web_locales.mkdir(parents=True)
         web_js.mkdir(parents=True)
-        # R110：``_scan_web`` / ``_scan_vscode`` 不再 silent skip 缺源
-        # locale；测试 monkeypatch 改 root 时必须给两端都建空 en.json
-        # （否则 ``_load_json`` 直接抛 FileNotFoundError，与 main 顶部
-        # layer-0 的 fail-loud 行为一致）。
+        # monkeypatch 场景须为 Web 与 VS Code 各提供 ``en.json``，与脚本的 fail-loud 一致。
         vscode_locales.mkdir(parents=True)
         (web_locales / "en.json").write_text(
             '{ "hello": "Hi {{user}}!" }', encoding="utf-8"
@@ -255,12 +247,12 @@ class TestScannerResilience:
         vscode_locales = root / "packages" / "vscode" / "locales"
         web_locales.mkdir(parents=True)
         web_js.mkdir(parents=True)
-        vscode_locales.mkdir(parents=True)  # R110 同款补齐
+        vscode_locales.mkdir(parents=True)
         (web_locales / "en.json").write_text(
             '{ "hello": "Hi {{user}}!" }', encoding="utf-8"
         )
         (vscode_locales / "en.json").write_text("{}", encoding="utf-8")
-        # Key is a variable — scanner should ignore.
+        # Key is a variable; scanner should ignore.
         (web_js / "app.js").write_text(
             "var x = t(someKey, { user });\n", encoding="utf-8"
         )
@@ -274,17 +266,7 @@ class TestScannerResilience:
 
 
 class TestMainPathDriftR110:
-    """R110：``main()`` 顶部的 layer-0 path-drift sanity check。
-
-    Web 与 VS Code 的源 ``en.json`` 必须真实存在；缺失即 fail-loud
-    (exit 2) 而非 silent ``return []`` → ``total = 0`` → ``--strict``
-    走 exit 0 路径（zero-coverage CI 仍绿）。与 R88/R100/R101/R102
-    在 brand-color guard / HTML coverage / ts/js no-cjk / locale
-    shape 几个扫描器修过的 silent-skip-on-missing-source 同款修复。
-
-    反向注入只验证 "main() 在 layer-0 抓到 missing 源 locale 后立刻
-    fail 2" 的契约；真实 happy path 由 ``TestEndToEndScan`` 兜底。
-    """
+    """``check_i18n_param_signatures.main`` 在源 ``en.json`` 缺失时须 exit 2。"""
 
     def _run_main(
         self,
@@ -321,7 +303,7 @@ class TestMainPathDriftR110:
     def test_missing_web_en_returns_2_with_r110_tag(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        """Web ``en.json`` 缺失 → main 返回 2 + 含 R110 tag + 含相对路径。"""
+        """Web ``en.json`` 缺失时 ``main`` 应返回 2 并在 stderr 说明路径。"""
         web_locales = tmp_path / "web_locales_no_en"
         vscode_locales = tmp_path / "vscode_locales"
         web_locales.mkdir()
@@ -334,7 +316,9 @@ class TestMainPathDriftR110:
         assert rc == 2, (
             f"missing web en.json must yield exit 2 (got {rc}); stderr:\n{err}"
         )
-        assert "R110" in err, f"diagnostic must mention R110; stderr:\n{err}"
+        assert "configuration drift" in err, (
+            f"diagnostic must mention drift; stderr:\n{err}"
+        )
         assert "Web UI 源 locale" in err, f"label missing; stderr:\n{err}"
 
     def test_missing_vscode_en_returns_2_with_r110_tag(
@@ -353,13 +337,13 @@ class TestMainPathDriftR110:
         assert rc == 2, (
             f"missing vscode en.json must yield exit 2 (got {rc}); stderr:\n{err}"
         )
-        assert "R110" in err
+        assert "configuration drift" in err
         assert "VS Code 源 locale" in err
 
     def test_both_missing_lists_both_paths(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        """两个 ``en.json`` 都缺时 stderr 必须列出**两条** missing 信息。"""
+        """两个 ``en.json`` 都缺时 stderr 必须列出两条 missing 信息。"""
         web_locales = tmp_path / "web_locales_no_en"
         vscode_locales = tmp_path / "vscode_locales_no_en"
         web_locales.mkdir()
@@ -406,9 +390,7 @@ class TestMainPathDriftR110:
     def test_diagnostic_includes_remediation_hint(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        """缺 source 时 stderr 必须包含修复指引（更新 WEB_LOCALES_DIR /
-        VSCODE_LOCALES_DIR 常量），与 R102 ``check_locales.py`` 同款
-        "tell me how to fix it" 模式。"""
+        """缺 locale 源文件时 stderr 须提示如何修正路径常量。"""
         web_locales = tmp_path / "web_locales_no_en"
         vscode_locales = tmp_path / "vscode_locales_no_en"
         web_locales.mkdir()

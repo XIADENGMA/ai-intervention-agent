@@ -1,4 +1,4 @@
-"""R602 regression coverage for removed-task cleanup loops."""
+"""Regression tests for removed-task cleanup loops."""
 
 from __future__ import annotations
 

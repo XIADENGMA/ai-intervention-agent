@@ -1,16 +1,8 @@
-"""P9·L9·G2 — pseudo-locale 长度膨胀断言。
+"""Pseudo-locale 文件必须比源 locale 明显更长，且保留结构。
 
-MSDN / Material / Apple HIG 一致的行业目标：pseudo 串比源串长 ≥30%，
-才能挤出 fixed-width 按钮 / chip / ``max-width`` tooltip / ``text-overflow: ellipsis``
-/ 两行 sidebar 等布局问题。``gen_pseudo_locale.py`` docstring 声称约 40%
-（每两个非空白字符插一个 ``·``，实测 43%），本文件钉住行业下限：
-  1. 每份文件平均膨胀 ≥30%；
-  2. 每个叶子被 ``[!! ... !!]`` 包裹（未包等于漏了 ``t()``，是 i18n 空洞）；
-  3. ``{{name}}`` mustache 占位符逐字回传（改内层就破坏 runtime substitution）；
-  4. ICU plural/select 结构 token 逐字回传（否则 runtime parser 挂）。
-
-三类致命失败模式都挡住：过短（无压力）、结构破坏（app 崩而不是看着丑）、
-未全部包裹（分不清硬编码与翻译）。
+目标膨胀 ≥30%，以暴露 fixed-width 布局问题。检查：平均长度；
+叶子串包在 ``[!! ... !!]`` 内；``{{name}}`` 与 ICU plural/select token
+原样保留。
 """
 
 from __future__ import annotations
@@ -75,7 +67,7 @@ def _inflation_ratio(src: str, dst: str) -> float:
 
     Excludes bracket markers and mustache/ICU structural tokens on
     both sides so the measurement reflects ACTUAL character expansion
-    of natural-language content — not the fixed 8-char bracket
+    of natural-language content, not the fixed 8-char bracket
     overhead that would skew short strings.
     """
     src_stripped = _strip_tokens(src)

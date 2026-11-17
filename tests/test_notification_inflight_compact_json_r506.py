@@ -1,4 +1,4 @@
-"""R506 - notification inflight persistence writes compact machine JSON."""
+"""Notification inflight persistence must write compact machine JSON."""
 
 from __future__ import annotations
 

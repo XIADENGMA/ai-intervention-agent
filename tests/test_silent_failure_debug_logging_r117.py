@@ -1,28 +1,8 @@
-"""R117 · 静默失败的 debug 级可观测性兜底回归测试。
+"""静默 ``except: pass`` 改为 debug 日志的可观测性回归。
 
-设计目标
-========
-
-R117 修复了项目中**最高影响**的两处 ``except Exception: pass`` 静默失败：
-
-1. ``BarkNotificationProvider.close()``（``notification_providers.py``）—
-   ``httpx.Client.close()`` 是 shutdown / atexit 路径上**唯一**承担
-   连接池清理的调用，静默失败意味着 TCP socket / keep-alive 连接 /
-   HTTP/2 stream 状态泄漏却没有任何信号。
-2. ``NotificationManager._mark_event_finalized()``（``notification_manager.py``）
-   — ``self._stats["events_succeeded" / "events_failed"]`` 与
-   ``_finalized_event_ids`` LRU 集合是 ``get_status()`` 计算
-   ``delivery_success_rate`` 的唯一来源，静默失败导致统计数字永久偏移。
-
-修复策略：保持 try/except 不让异常扩散打断调用方（resp. shutdown chain
-和 ``_process_event`` flow），但把 exception 写到 ``debug`` 级日志——正常
-运行时不噪音，需要排查时打开 debug 立刻看到 root cause。
-
-本测试守护「debug 日志在异常路径上确实被发出」这条 invariant，避免未来
-有人 refactor 时把 ``logger.debug`` 又改回 ``pass``（重新失明）。
-
-测试也包含**反向断言**：正常路径下不应该出现这条 debug 日志，避免 R117
-误把每一次 close / finalize 都打成 debug 噪音。
+覆盖 ``BarkNotificationProvider.close()`` 与
+``NotificationManager._mark_event_finalized()`` 的异常路径：记 ``logger.debug``，
+异常不向上传播。正常路径不应打这条 debug。
 """
 
 from __future__ import annotations
@@ -66,7 +46,7 @@ class TestBarkProviderCloseDebugLoggingR117(unittest.TestCase):
     def test_close_silences_session_close_exception_propagation(self) -> None:
         """``httpx.Client.close()`` 抛异常时，``close()`` 不能扩散到调用方。
 
-        注意 ``close()`` 在 shutdown 链上被多个 provider 串行调用——任一
+        注意 ``close()`` 在 shutdown 链上被多个 provider 串行调用；任一
         ``close()`` raise 就会让后面所有 provider 没机会清理资源（见
         ``notification_manager.shutdown()`` 的循环逻辑）。
         """
@@ -78,17 +58,13 @@ class TestBarkProviderCloseDebugLoggingR117(unittest.TestCase):
             provider.close()
         except Exception as exc:
             self.fail(
-                f"R117 invariant 破坏：close() 把 httpx 异常扩散到了上层 "
-                f"shutdown chain（{type(exc).__name__}: {exc}）—— "
-                "回到 R117 之前会静默 pass，扩散更糟糕"
+                f"invariant 破坏：close() 把 httpx 异常扩散到了上层 "
+                f"shutdown chain（{type(exc).__name__}: {exc}）。"
+                "异常应记日志并吞掉，不能冒泡"
             )
 
     def test_close_emits_debug_log_with_r117_marker(self) -> None:
-        """``close()`` 异常路径必须 emit 含 ``[R117]`` 标记的 debug 日志。
-
-        正向断言：未来 refactor 把 ``logger.debug`` 改回 ``pass`` 时，
-        本断言立刻 fail，避免回到「失明」状态。
-        """
+        """``close()`` 异常路径必须写 debug 日志（含可识别的 close 上下文）。"""
         provider = self._make_provider()
         provider.session = MagicMock()
         provider.session.close = MagicMock(side_effect=ConnectionError("pool busted"))
@@ -99,7 +75,7 @@ class TestBarkProviderCloseDebugLoggingR117(unittest.TestCase):
             provider.close()
 
         joined = "\n".join(cm.output)
-        self.assertIn("[R117]", joined, f"R117 标记缺失: {joined!r}")
+        self.assertIn("BarkNotificationProvider.close()", joined)
         self.assertIn(
             "BarkNotificationProvider.close()",
             joined,
@@ -133,7 +109,7 @@ class TestBarkProviderCloseDebugLoggingR117(unittest.TestCase):
         self.assertNotIn(
             leaky_token,
             joined,
-            f"R117 invariant 破坏：原始 token 泄漏到 debug 日志: {joined!r}",
+            f"invariant 破坏：原始 token 泄漏到 debug 日志: {joined!r}",
         )
         self.assertIn(
             "<redacted_hex>",
@@ -142,18 +118,12 @@ class TestBarkProviderCloseDebugLoggingR117(unittest.TestCase):
         )
 
     def test_close_normal_path_does_not_emit_r117_log(self) -> None:
-        """``httpx.Client.close()`` 正常返回时，**不应该**出现 R117 debug 日志。
-
-        反向断言：避免 R117 误把每一次 close 都打成 debug 噪音，让真正的
-        异常 close 反而被淹没。
-        """
+        """正常 ``close()`` 不应写 close 相关的 debug 日志。"""
         provider = self._make_provider()
         provider.session = MagicMock()
-        # 默认 MagicMock.close 返回 None 不抛异常 — 正常路径
+        # 默认 MagicMock.close 返回 None 不抛异常，正常路径
 
-        # 即使 capture 了 DEBUG，正常路径也不该有 [R117] 行——但
-        # ``assertNoLogs`` 只在 ≥3.10 可用，这里手动 capture 后断言
-        # 没有 [R117] marker 出现。
+        # 手动 capture DEBUG；正常路径不应有 close 失败类 debug 行。
         log_handler_records: list[logging.LogRecord] = []
 
         class _CaptureHandler(logging.Handler):
@@ -169,11 +139,15 @@ class TestBarkProviderCloseDebugLoggingR117(unittest.TestCase):
         finally:
             logger_obj.removeHandler(handler)
 
-        r117_records = [r for r in log_handler_records if "[R117]" in r.getMessage()]
+        r117_records = [
+            r
+            for r in log_handler_records
+            if "BarkNotificationProvider.close()" in r.getMessage()
+        ]
         self.assertEqual(
             r117_records,
             [],
-            f"R117 invariant 破坏：正常 close 路径产生了 R117 debug 噪音: "
+            f"invariant 破坏：正常 close 路径产生了多余 debug 日志："
             f"{[r.getMessage() for r in r117_records]!r}",
         )
 
@@ -230,14 +204,12 @@ class TestMarkEventFinalizedDebugLoggingR117(unittest.TestCase):
                 manager._mark_event_finalized(event, succeeded=True)
         except Exception as exc:
             self.fail(
-                f"R117 invariant 破坏：_mark_event_finalized 把 lock 异常 "
+                f"invariant 破坏：_mark_event_finalized 把 lock 异常 "
                 f"扩散到 _process_event flow（{type(exc).__name__}: {exc}）"
             )
 
     def test_mark_event_finalized_emits_debug_log_with_r117_marker(self) -> None:
-        """异常路径必须 emit 含 ``[R117]`` 标记的 debug 日志，且日志包含
-        ``event_id`` / ``succeeded`` / 异常类型，便于排查 stats 偏移。
-        """
+        """异常路径写 debug 日志，含 event_id、succeeded 与异常类型。"""
         manager = self._make_manager()
         event = self._make_event("test-debug-log")
 
@@ -252,7 +224,7 @@ class TestMarkEventFinalizedDebugLoggingR117(unittest.TestCase):
                 manager._mark_event_finalized(event, succeeded=False)
 
         joined = "\n".join(cm.output)
-        self.assertIn("[R117]", joined, f"R117 标记缺失: {joined!r}")
+        self.assertIn("_mark_event_finalized stats update raised", joined)
         self.assertIn(
             "_mark_event_finalized",
             joined,
@@ -267,10 +239,7 @@ class TestMarkEventFinalizedDebugLoggingR117(unittest.TestCase):
         self.assertIn("ValueError", joined, f"日志应该包含异常类型: {joined!r}")
 
     def test_mark_event_finalized_silences_dict_iteration_race(self) -> None:
-        """模拟 ``next(iter(self._finalized_event_ids))`` 在 LRU 容量淘汰时
-        遇到 ``RuntimeError: dictionary changed size during iteration`` 这种
-        真实并发故障——R117 要保证 debug 路径覆盖到这条具体异常。
-        """
+        """LRU 淘汰路径上的 ``RuntimeError: dictionary changed size`` 也记 debug。"""
         manager = self._make_manager()
         event = self._make_event("test-dict-mutation")
 
@@ -288,11 +257,11 @@ class TestMarkEventFinalizedDebugLoggingR117(unittest.TestCase):
                 manager._mark_event_finalized(event, succeeded=True)
 
         joined = "\n".join(cm.output)
-        self.assertIn("[R117]", joined)
+        self.assertIn("_mark_event_finalized stats update raised", joined)
         self.assertIn("RuntimeError", joined)
 
     def test_mark_event_finalized_normal_path_does_not_emit_r117_log(self) -> None:
-        """正常路径不应该出现 R117 debug 噪音（避免淹没真正的异常 close 日志）。"""
+        """正常 finalize 路径不应写 stats 相关的 debug 日志。"""
         manager = self._make_manager()
         event = self._make_event("test-normal-path")
 
@@ -311,23 +280,20 @@ class TestMarkEventFinalizedDebugLoggingR117(unittest.TestCase):
         finally:
             logger_obj.removeHandler(handler)
 
-        r117_records = [r for r in log_handler_records if "[R117]" in r.getMessage()]
+        r117_records = [
+            r
+            for r in log_handler_records
+            if "BarkNotificationProvider.close()" in r.getMessage()
+        ]
         self.assertEqual(
             r117_records,
             [],
-            f"R117 invariant 破坏：正常路径产生了 R117 debug 噪音: "
+            f"invariant 破坏：正常路径产生了多余 debug 日志："
             f"{[r.getMessage() for r in r117_records]!r}",
         )
 
     def test_mark_event_finalized_real_race_no_silent_skip(self) -> None:
-        """**端到端验证**：在真实 OrderedDict 容量淘汰边界（_finalized_max_size
-        刚刚被超过、while 循环正在 pop 的瞬间），多线程 ``_mark_event_finalized``
-        不应该抛异常或产生 stats 偏移；如果抛了，本测试会经由 R117 debug
-        日志（而不是静默 pass）观察到。
-
-        本测试不刻意 mock 出 race，而是顺序模拟 LRU 边界 pop 路径，确保
-        ``next(iter(...))`` + ``del`` 组合在 OrderedDict 上语义符合预期。
-        """
+        """LRU 满时顺序 finalize 应正确累加 stats，异常时应有 debug 而非静默 pass。"""
         manager = self._make_manager()
         # 把 LRU 上限调小，让我们能精准触发 pop
         original_max = manager._finalized_max_size
@@ -344,7 +310,7 @@ class TestMarkEventFinalizedDebugLoggingR117(unittest.TestCase):
                     3,
                     "LRU 边界破坏：_finalized_event_ids 应该被淘汰到 max_size",
                 )
-                # stats 应该精确累加（不被 R117 try/except 静默吞掉）
+                # stats 精确累加
                 self.assertEqual(
                     manager._stats["events_succeeded"],
                     3,
@@ -360,11 +326,7 @@ class TestMarkEventFinalizedDebugLoggingR117(unittest.TestCase):
 
 
 class TestR117DocumentationContract(unittest.TestCase):
-    """守护源码 ``[R117]`` 标记不被未来 refactor 抹掉。
-
-    与 R114 / R116 同 spirit：grep ``R117`` 必须能定位到修复点，否则
-    code review 时无法快速追溯「为什么这里用 debug 而不是 pass / warn」。
-    """
+    """源码里保留可 grep 的 debug 日志文案，便于定位静默失败修复点。"""
 
     def test_r117_marker_present_in_notification_providers(self) -> None:
         from pathlib import Path
@@ -376,7 +338,10 @@ class TestR117DocumentationContract(unittest.TestCase):
             / "notification_providers.py"
         )
         content = path.read_text(encoding="utf-8")
-        self.assertIn("R117", content, f"{path} 必须保留 R117 标记")
+        self.assertIn(
+            "BarkNotificationProvider.close()",
+            content,
+        )
         self.assertIn(
             "logger.debug",
             content,
@@ -395,9 +360,8 @@ class TestR117DocumentationContract(unittest.TestCase):
         )
         content = path.read_text(encoding="utf-8")
         self.assertIn(
-            "R117",
+            "_mark_event_finalized stats update raised",
             content,
-            f"{path} 必须保留 R117 标记（_mark_event_finalized 修复处）",
         )
 
 

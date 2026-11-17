@@ -1,6 +1,6 @@
-"""Regression tests for @aiia/tri-state-panel — Web UI half (T1 · C10b).
+"""Regression tests for @aiia/tri-state-panel (Web UI half, T1 · C10b).
 
-These are **doc-anchor** tests: they grep HTML / JS source for specific
+These are doc-anchor tests: they grep HTML / JS source for specific
 markers (DOM ids, class names, data-attributes, exported symbols) declared in
 BEST_PRACTICES_PLAN.tmp.md §T1 v3. Any refactor that silently drops a marker
 will turn the test red before an E2E regression surfaces in the browser.
@@ -20,7 +20,7 @@ Test scope (5 assertions per `README`-style checklist in §T1 v3 §5):
    the bootstrap (``VALID_STATES_FROZEN``/``ERROR_MODES_FROZEN``/
    ``EMPTY_MODES_FROZEN``).
 
-These assertions complement — they do NOT replace — the runtime Playwright /
+These assertions complement, and do not replace, the runtime Playwright /
 Mocha harness that will be wired in C10b step 9 before commit.
 """
 

@@ -1,4 +1,4 @@
-"""R453 · machine-aware perf report wrapper tests."""
+"""Machine-aware perf report wrapper tests."""
 
 from __future__ import annotations
 

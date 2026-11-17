@@ -1,4 +1,4 @@
-"""R521 regression coverage for one-pass task snapshot + stats."""
+"""``get_all_tasks_with_stats`` returns task snapshot and counts in one pass."""
 
 from __future__ import annotations
 
@@ -50,13 +50,15 @@ class TestGetAllTasksWithStatsOnePassSource(unittest.TestCase):
         self.assertNotIn(
             "tasks_view = list(self._tasks.values())",
             method_src,
-            "R521: do not build a task list and then scan it again for counts",
+            "do not build a task list and then scan it again for counts",
         )
         self.assertIn("tasks_view: list[Task] = []", method_src)
         self.assertIn("for t in self._tasks.values():", method_src)
         self.assertIn("tasks_view.append(t)", method_src)
         self.assertIn("if t.status == TaskStatus.PENDING:", method_src)
-        self.assertIn("R521", TaskQueue.get_all_tasks_with_stats.__doc__ or "")
+        doc = TaskQueue.get_all_tasks_with_stats.__doc__ or ""
+        self.assertIn("read_lock", doc)
+        self.assertIn("一趟", doc)
 
     def test_status_keys_still_match_task_status_constants(self) -> None:
         method_src = inspect.getsource(TaskQueue.get_all_tasks_with_stats)

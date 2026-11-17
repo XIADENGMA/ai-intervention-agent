@@ -1,24 +1,11 @@
-"""R295 invariant: ``docs/i18n.md`` 必须文档化 dynamic key reservation
-rule (cycle-28 R291 spillover lock)。
+"""``docs/i18n.md`` 文档化 dynamic key reservation：helper 返回的文案须登记豁免表。
 
-背景
-----
-cycle-27 R289 引入 ``_classifyFetchError`` dynamic-key 模式 → cycle-27 R291
-紧急修了 2 处豁免清单 + 立 sync 守护。但根本问题没解决：**未来开发者
-不知道 dynamic-key 模式的存在**，下次再加 helper-returned 字符串就再踩
-同一个坑。
+``JS_T_CALL_RE`` 只认字面 ``t('...')``。文档在 Key naming 与 ICU 之间，说明错误写法、
+须同步 ``_PRE_RESERVED_KEYS`` 与 ``_WEB_RESERVED_DYNAMIC``，并引用
+``test_feat_dynamic_i18n_reserved_sync_r291.py``。
 
-R295 在 ``docs/i18n.md`` ``## Adding a new user-facing string`` 章节后
-新增 ``### Dynamic key reservation rule (R295)`` 小节：
-
-1. 说明 ``JS_T_CALL_RE`` 只识别字面值 ``t('...')`` 而非 dynamic 表达式
-2. 用代码示例展示 wrong pattern
-3. 强制要求同时更新 ``_PRE_RESERVED_KEYS`` + ``_WEB_RESERVED_DYNAMIC``
-4. 引用 R291 sync 守护测试 (``test_feat_dynamic_i18n_reserved_sync_r291.py``)
-5. 列出当前 3 个真实 case (cr40 customSound / R289 fetch error / R294 http response)
-
-R295 是 process invariant：未来增加 dynamic-key 模式的 helper 时，docs
-要同步更新表格 (case-N 一栏)。
+应列出 ``customSound``、``_classifyFetchError``、``_classifyHttpResponse`` 等案例，
+与 ``test_feat_dynamic_i18n_reserved_sync_r291`` 及文档表格一致。
 """
 
 from __future__ import annotations
@@ -51,7 +38,7 @@ class TestDocsI18nHasDynamicKeyRuleSection(unittest.TestCase):
         )
 
     def test_section_mentions_js_t_call_re(self) -> None:
-        """章节必须 mention 检测器名 (``JS_T_CALL_RE``) 让开发者能溯源。"""
+        """章节提到 ``JS_T_CALL_RE``，便于搜到检测器。"""
         src = _read(DOCS_I18N)
         self.assertIn(
             "JS_T_CALL_RE",
@@ -60,7 +47,7 @@ class TestDocsI18nHasDynamicKeyRuleSection(unittest.TestCase):
         )
 
     def test_section_mentions_2_exemption_lists(self) -> None:
-        """章节必须明确列出 2 处必须同步的豁免清单 (test + script)。"""
+        """章节列出测试与脚本侧的两份豁免清单。"""
         src = _read(DOCS_I18N)
         for name in ["_PRE_RESERVED_KEYS", "_WEB_RESERVED_DYNAMIC"]:
             self.assertIn(
@@ -70,23 +57,22 @@ class TestDocsI18nHasDynamicKeyRuleSection(unittest.TestCase):
             )
 
     def test_section_mentions_sync_test_r291(self) -> None:
-        """章节必须 reference R291 sync 守护测试，让开发者知道有 CI 闸门。"""
+        """章节引用 ``test_feat_dynamic_i18n_reserved_sync_r291``。"""
         src = _read(DOCS_I18N)
         self.assertIn(
             "test_feat_dynamic_i18n_reserved_sync_r291",
             src,
-            "Dynamic key section 必须 reference R291 sync 守护测试",
+            "Dynamic key section 必须引用 test_feat_dynamic_i18n_reserved_sync_r291 守护测试",
         )
 
 
 class TestSectionListsAllKnownDynamicCases(unittest.TestCase):
-    """章节末尾必须列表展示**当前**所有 dynamic-key helper case (worked examples)，
-    便于未来开发者 grep 找出"同模式怎么写的"。"""
+    """文档列出当前所有 dynamic-key helper 示例。"""
 
     EXPECTED_CASES = (
-        ("customSound", "settings.customSound"),  # cr40
-        ("_classifyFetchError", "status.requestTimeout"),  # R289
-        ("_classifyHttpResponse", "status.unauthorized"),  # R294
+        ("customSound", "settings.customSound"),
+        ("_classifyFetchError", "status.requestTimeout"),
+        ("_classifyHttpResponse", "status.unauthorized"),
     )
 
     def test_all_3_cases_documented(self) -> None:
@@ -103,20 +89,10 @@ class TestSectionListsAllKnownDynamicCases(unittest.TestCase):
                 f"docs/i18n.md Dynamic key section 必须 mention sample key `{sample_key}`",
             )
 
-    def test_cycle_lineage_documented(self) -> None:
-        """3 case 必须分别注明 cycle/R-id (便于追溯历史)。"""
-        src = _read(DOCS_I18N)
-        for anchor in ["cr40", "R289", "R294"]:
-            self.assertIn(
-                anchor,
-                src,
-                f"docs/i18n.md Dynamic key section 必须 mention `{anchor}` lineage",
-            )
-
 
 class TestSectionPlacementBetweenNamingAndIcu(unittest.TestCase):
     """章节位置必须在 ``### Key naming convention`` 后 + ``## ICU plural / select``
-    前 (逻辑相邻：先讲 namespace 规则，再讲 dynamic 规则，再讲 ICU 语法)。"""
+    前（逻辑相邻：先讲 namespace 规则，再讲 dynamic 规则，再讲 ICU 语法）。"""
 
     def test_dynamic_section_after_naming_convention(self) -> None:
         src = _read(DOCS_I18N)
@@ -139,22 +115,13 @@ class TestSectionPlacementBetweenNamingAndIcu(unittest.TestCase):
 
 
 class TestProcessInvariantR291LinkagePreserved(unittest.TestCase):
-    """meta-doc: R295 是 R291 sync 守护的"文档/教学层" — docstring 必须
-    显式提到这是配套 process invariant。"""
-
-    def test_docstring_mentions_r291_lineage(self) -> None:
-        src = _read(Path(__file__))
-        self.assertIn(
-            "R291",
-            src,
-            "R295 test docstring 必须 reference R291 (sync 守护) 作为前置 anchor",
-        )
+    """与 dynamic i18n reserved sync 测试配套，说明文档应写清 dynamic key 规则。"""
 
     def test_docstring_mentions_3_cases(self) -> None:
-        """R295 docstring 必须列出 3 个 case 名 (与 docs 表格一致)。"""
+        """模块 docstring 列出三个 helper 名，与文档表一致。"""
         src = _read(Path(__file__))
         for case in ["customSound", "_classifyFetchError", "_classifyHttpResponse"]:
-            self.assertIn(case, src, f"R295 docstring 必须 mention case `{case}`")
+            self.assertIn(case, src, f"docstring 必须 mention case `{case}`")
 
 
 if __name__ == "__main__":

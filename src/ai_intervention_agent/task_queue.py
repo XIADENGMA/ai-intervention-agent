@@ -1,7 +1,6 @@
-"""任务队列管理 - 线程安全、状态管理、自动清理、延迟删除、持久化。
+"""线程安全的任务队列：状态、持久化、延迟删除与后台清理。
 
-清理契约：后台守护线程每 5秒 检查一次，完成任务延迟 10秒 后删除
-（避免前端轮询遇到 404）。
+后台线程每 5秒 扫描一次；已完成任务保留 10秒 后删除，避免 MCP 取结果时 404。
 """
 
 import copy
@@ -46,7 +45,7 @@ logger = logging.getLogger(__name__)
 
 _PROMPT_WARN_BYTES: int = 6 * 1024 * 1024
 """``add_task`` 收到的 prompt（UTF-8 编码后字节数）超过此值时 ``logger.warning``。
-不会拒绝，但日志里会留下 footprint 让运维看到 caller 的异常输入趋势。"""
+不会拒绝，但会打 warning 日志，便于发现异常大的输入。"""
 
 _PROMPT_REJECT_BYTES: int = 10 * 1024 * 1024
 """``add_task`` 收到的 prompt 超过此值时直接 ``return False``，不进队列。
@@ -57,7 +56,12 @@ _COMPACT_JSON_SEPARATORS: tuple[str, str] = (",", ":")
 
 
 def _prompt_utf8_size_for_guard(prompt: str) -> int:
-    """Return a prompt byte size suitable for the R53-A threshold guard."""
+    """Return the UTF-8 byte length of ``prompt`` for the size gate.
+
+    A prompt of at most ``_PROMPT_WARN_BYTES / 4`` characters cannot go over either limit
+    (a character takes at most 4 bytes), so the function skips the encoding and returns
+    the character count.
+    """
     char_count = len(prompt)
     if char_count * 4 <= _PROMPT_WARN_BYTES:
         return char_count
@@ -67,7 +71,7 @@ def _prompt_utf8_size_for_guard(prompt: str) -> int:
 
 
 def _normalize_optional_text(value: Any, max_length: int) -> str | None:
-    """Loop engineering P1 — 可选自由文本字段的统一 normalize。"""
+    """Strip 可选自由文本字段；空串返回 ``None``，超长截断到 ``max_length``。"""
     if not isinstance(value, str):
         return None
     stripped = value.strip()
@@ -107,7 +111,7 @@ _LOCK_WATCHDOG_SCAN_INTERVAL_S: float = 5.0
 _pending_acquisitions: dict[int, dict[str, Any]] = {}
 """``rec_id -> {label, thread_id, start, dumped}``：当前正持有 / 等待
 ``_watched_write_lock`` 的所有 record。``rec_id`` 用 ``id(rec)``，
-保证同一线程嵌套调用不会冲突（虽然 ``ReadWriteLock`` 已禁止嵌套）。"""
+保证同一线程嵌套调用不会冲突（虽然调用方本来就不该嵌套获取 ``ReadWriteLock``）。"""
 
 _pending_acquisitions_lock = threading.Lock()
 """保护 ``_pending_acquisitions`` 的细粒度 lock。作用域非常短（dict 增删），
@@ -121,14 +125,14 @@ def _capture_all_thread_stacks() -> str:
     """采集进程内所有线程的当前调用栈，拼成可读字符串。"""
     try:
         frames = sys._current_frames()
-    except Exception as exc:  # pragma: no cover — 防御性
+    except Exception as exc:  # pragma: no cover（防御性）
         return f"<failed to capture stacks: {exc!r}>"
     chunks: list[str] = []
     for tid, frame in frames.items():
         chunks.append(f"\n--- Thread id={tid} ---\n")
         try:
             chunks.extend(traceback.format_stack(frame))
-        except Exception as exc:  # pragma: no cover — 防御性
+        except Exception as exc:  # pragma: no cover（防御性）
             chunks.append(f"<failed to format stack for tid={tid}: {exc!r}>\n")
     return "".join(chunks)
 
@@ -243,8 +247,7 @@ class Task(BaseModel):
 
     extends_used: int = 0
     typing_extends_used: int = 0
-    """R883：输入即延长已用的次数，和手动延长的 ``extends_used`` 分开计。与 ``extends_used``
-    一样只在内存里，不落盘。"""
+    """输入期间自动延长已用次数，与手动 ``extends_used`` 分开计；仅内存，不落盘。"""
 
     feedback_placeholder: str | None = None
 
@@ -302,16 +305,15 @@ class Task(BaseModel):
         max_seconds: int,
         typing_max_extends: int | None = None,
     ) -> tuple[bool, str | None]:
-        """feat-countdown-extend (§3.2): 用户主动延长 task 的 auto-resubmit
-        倒计时。
+        """延长任务的 auto-resubmit 倒计时。
 
-        ``typing_max_extends``（R883）把这次延长标成"输入即延长"：用户还在输入时
+        ``typing_max_extends`` 非 ``None`` 表示输入期延长：用户还在输入时
         页面每次给倒计时 +60 s，次数记在 ``typing_extends_used``、上限是这个参数，
         不占 ``max_extends`` 的手动配额、也不计入 ``extends_used``。``None``（默认）
         就是手动延长，行为和以前完全一样。
 
         以前两种延长共用 3 次手动配额：配额用完后页面仍按"输入中不提交"一直等，
-        而 backend 在最终截止后 ``BACKEND_BUFFER`` 秒就关掉任务（ghost-close）——
+        而 backend 在最终截止后 ``BACKEND_BUFFER`` 秒就关掉任务（ghost-close）；
         用户还在打字，任务却没了，随后提交得到 404。输入延长必须保留一个上限
         （配额原本的作用就是不让任务被无限挂住），只是上限要大到正常输入碰不到。
         其余校验（已完成 / 已冻结 / 秒数范围）一视同仁。"""
@@ -335,28 +337,31 @@ class Task(BaseModel):
         return True, None
 
     def freeze_deadline(self) -> tuple[bool, str | None]:
-        """mining-6 Track A (cycle-5 §3.6 derivative): 把 task 的 auto-resubmit
-        倒计时永久禁用（``auto_resubmit_timeout`` 置 0），页面不再自动提交。
+        """把 auto-resubmit 倒计时关死（``auto_resubmit_timeout`` 置 0），页面不再自动提交。
 
-        只影响页面上的倒计时：MCP 服务端的等待上限（``backend_wait``，见
-        ``docs/configuration.zh-CN.md``）不变。冻结后 ``remaining_time`` 为 0，
-        ``_probe_deadline_extension`` 不会再延期，所以 task 到点仍会被服务端结束并
-        返回重新调用提示。两个前端都不显示冻结按钮（R699 / R700），
-        ``POST /api/tasks/<id>/freeze`` 只有脚本和 API 调用方会用到。"""
+        只影响前端倒计时；MCP 端 ``backend_wait``（见 ``docs/configuration.zh-CN.md``）
+        不变。冻结后 ``remaining_time`` 为 0，服务端仍会在 backend 时限到点时结束任务。
+        Web UI 与 VS Code 面板不暴露冻结按钮；``POST /api/tasks/<id>/freeze`` 供脚本与 API 调用。
+
+        冻结只是这一个任务的设置，和创建时显式传 timeout 一样，所以同时把
+        ``auto_resubmit_timeout_explicit`` 置 True。否则配置热更新
+        （``update_auto_resubmit_timeout_for_all``）会把新的默认倒计时写回已冻结的任务。
+        被拒绝的冻结（已冻结、已完成）什么也不改。"""
         if self.status == TaskStatus.COMPLETED:
             return False, "task_completed"
         if self.auto_resubmit_timeout <= 0:
             return False, "already_frozen"
         self.auto_resubmit_timeout = 0
+        self.auto_resubmit_timeout_explicit = True
         return True, None
 
 
 class TaskQueue:
     """任务队列管理器（线程安全）。
 
-    并发契约（R22.2）：`_lock` 为 ReadWriteLock——读读并发、读写互斥、
-    写写互斥。禁止已持锁线程再次获取本锁（不支持递归/升级/降级）；
-    写后副作用（_persist / _trigger_status_change）必须在锁外触发。
+    ``_lock`` 为 ReadWriteLock：多读并发，读写、写写互斥。不要嵌套获取：
+    持着读锁再取写锁会死锁。
+    ``_persist`` 与 ``_trigger_status_change`` 在写锁外调用。
     """
 
     def __init__(self, max_tasks: int = 10, persist_path: str | None = None):
@@ -375,7 +380,7 @@ class TaskQueue:
 
         self._loop_history: dict[str, dict[str, Any]] = {}
 
-        # R834：快照与写盘合成一个临界区，同一时刻只有一个写盘者（见 _persist）。
+        # 快照与写盘共用 _persist_lock，同一时刻只有一个写盘者（见 _persist）。
         self._persist_lock = Lock()
         self._persist_path: Path | None = Path(persist_path) if persist_path else None
         if self._persist_path:
@@ -436,7 +441,7 @@ class TaskQueue:
         """添加任务，无活动任务时自动激活。
 
         未回答的任务已有 ``max_tasks`` 个，或者这个 ID 已在队列里（包括回答过、还没被清理的），
-        就拒绝并答 ``False``。回答过的任务不占名额（R1009）。
+        就拒绝并返回 ``False``。已完成的任务不占 ``max_tasks`` 名额。
         """
 
         try:
@@ -446,14 +451,14 @@ class TaskQueue:
         if prompt_bytes > _PROMPT_REJECT_BYTES:
             logger.warning(
                 f"add_task 拒绝 task_id={task_id}：prompt {prompt_bytes / 1024 / 1024:.1f} MB "
-                f"超过硬上限 {_PROMPT_REJECT_BYTES / 1024 / 1024:.0f} MB（R53-A）"
+                f"超过硬上限 {_PROMPT_REJECT_BYTES / 1024 / 1024:.0f} MB"
             )
             return False
         if prompt_bytes > _PROMPT_WARN_BYTES:
             logger.warning(
                 f"add_task 大 prompt 警告 task_id={task_id}："
                 f"prompt {prompt_bytes / 1024 / 1024:.1f} MB 超过 warn 阈值 "
-                f"{_PROMPT_WARN_BYTES / 1024 / 1024:.0f} MB（R53-A，未拒绝）"
+                f"{_PROMPT_WARN_BYTES / 1024 / 1024:.0f} MB（未拒绝）"
             )
 
         new_status: str | None = None
@@ -467,7 +472,7 @@ class TaskQueue:
                     min(auto_resubmit_timeout, AUTO_RESUBMIT_TIMEOUT_MAX),
                 )
 
-            # 回答过的任务还要留一会儿让 MCP 端取走答案，用户已经看不到它们，不占名额（R1009）
+            # 已完成任务暂留队列供 MCP 取结果，不计入未回答名额
             unanswered = sum(
                 1 for t in self._tasks.values() if t.status != TaskStatus.COMPLETED
             )
@@ -575,9 +580,8 @@ class TaskQueue:
     def get_all_tasks_with_stats(self) -> tuple[list[Task], dict[str, int]]:
         """单次 read_lock 内同时拿 task list + stats，专门给 ``/api/tasks`` 用。
 
-        R23.4：合并旧的 get_all_tasks() + get_task_count() 两次 read_lock，
-        原子语义升级（list 与 stats 同一快照）。R521：list 与 counts 在同
-        一次 values 循环内一趟构建。R522：状态计数直接分桶，不再二次遍历。
+        单次 ``read_lock`` 内同时返回任务列表与各状态计数，保证列表与 stats 同一快照；
+        一趟 ``values`` 循环完成，避免二次遍历。
         """
         with self._lock.read_lock():
             if not self._tasks:
@@ -610,9 +614,9 @@ class TaskQueue:
     def update_auto_resubmit_timeout_for_all(self, auto_resubmit_timeout: int) -> int:
         """更新所有未完成任务的 auto_resubmit_timeout
 
-        R890：倒计时真的变了的任务各通知一次（锁外，``old_status`` 与 ``new_status`` 都是
-        任务当前状态，见 ``extend_task_deadline``）。这是配置热更新走的路径：别的窗口里
-        同一个任务的倒计时不通知就要等下一次 30 s 兜底轮询，期间按旧倒计时自动提交。"""
+        倒计时有变的任务各触发一次状态回调（锁外，``old_status`` 与 ``new_status`` 均为
+        当前状态，见 ``extend_task_deadline``）。配置热更新走此路径，否则 SSE 客户端要等
+        30 s 兜底轮询才会看到新倒计时。"""
         if auto_resubmit_timeout <= 0:
             auto_resubmit_timeout = 0
         else:
@@ -658,17 +662,11 @@ class TaskQueue:
         max_seconds: int,
         typing_max_extends: int | None = None,
     ) -> tuple[bool, str | None, int, int]:
-        """cr32 §3.1 fix：在写锁内执行 ``Task.extend_deadline`` 的读改写原语。
+        """在写锁内调用 ``Task.extend_deadline``。
 
-        R835：延长成功后要落盘（锁外）。``auto_resubmit_timeout`` 在快照里；以前这里改了
-        内存却不写文件，Web UI 在下一次写盘前重启，延长就丢了。
-
-        R883：``typing_max_extends`` 原样传给 ``Task.extend_deadline``（输入即延长，
-        不占手动配额）。返回的 ``extends_used`` 始终是手动延长的次数。
-
-        R890：延长成功后，在锁外触发一次状态回调，``old_status`` 与 ``new_status`` 都是
-        任务当前状态（SSE 上就是一条同状态的 ``task_changed``），让别的客户端立刻重读
-        倒计时。"""
+        成功后锁外 ``_persist``（``auto_resubmit_timeout`` 会写入快照）。``typing_max_extends``
+        原样下传；返回的 ``extends_used`` 只计手动延长。成功后锁外触发同状态回调
+        （``task_changed``，``old_status == new_status``），让 SSE 客户端立刻重读倒计时。"""
         with _watched_write_lock(self._lock, "extend_task_deadline"):
             task = self._tasks.get(task_id)
             if task is None:
@@ -689,9 +687,7 @@ class TaskQueue:
             status = task.status
         if success:
             self._persist()
-            # R890：倒计时变了，同状态通知一次（``old_status == new_status``），SSE 在线的页面和
-            # VS Code 据此立刻重拉任务列表；页面在 SSE 连着时只保留 30s 兜底轮询，不通知就
-            # 要等到下一个 30s，另一个客户端还会按旧倒计时自动提交。
+            # 倒计时变了：同状态回调，SSE 客户端立刻重拉任务列表
             self._trigger_status_change(task_id, status, status)
         return result
 
@@ -699,14 +695,9 @@ class TaskQueue:
         self,
         task_id: str,
     ) -> tuple[bool, str | None, int]:
-        """mining-6 Track A: 在写锁内调用 ``Task.freeze_deadline``。
+        """在写锁内调用 ``Task.freeze_deadline``（见 ``Task.freeze_deadline`` 语义）。
 
-        冻结只让页面不再自动提交，不取消服务端的等待上限（见 ``Task.freeze_deadline``）。
-
-        R835：冻结成功后要落盘（锁外），否则重启后"不要超时"的任务带着原来的倒计时回来，
-        还可能被自动重调。
-
-        R890：冻结成功后同样触发一次同状态的状态回调（见 ``extend_task_deadline``）。"""
+        成功后锁外 ``_persist`` 并触发同状态回调（见 ``extend_task_deadline``）。"""
         with _watched_write_lock(self._lock, "freeze_task_deadline"):
             task = self._tasks.get(task_id)
             if task is None:
@@ -769,10 +760,10 @@ class TaskQueue:
         return True
 
     def complete_task(self, task_id: str, result: dict[str, Any]) -> bool:
-        """记下任务的答案并标记为延迟删除（核心方法）：第一个答案算数。
+        """记下任务的答案并标记为延迟删除：第一个答案算数。
 
         返回 ``True`` 表示这次调用收下了答案；``False`` 表示没收下：任务不存在，或者已经
-        有人回答过（R851）。已完成的任务是终态（``set_active_task`` 同样不再激活它）：
+        已有答案（忽略重复提交）。已完成是终态（``set_active_task`` 也不会再激活）：
         答案和 ``completed_at``（保留计时从它算起）都不再改动，也不再发状态事件。原来
         再来一个答案会覆盖第一个、让保留计时重新开始，可智能体通常早已按状态事件取走
         第一个，后来的那个只留在 Web UI 里，提交它的页面还报“已提交”。判断在写锁里做，
@@ -825,13 +816,11 @@ class TaskQueue:
     def _carried_loop_text(
         self, loop_id: str, task_field: str, bucket_key: str
     ) -> str | None:
-        """R803: a round that leaves ``loop_objective`` / ``success_criteria`` out keeps the
-        loop's most recent value, so every round of the loop still carries them in
-        ``GET /api/tasks`` / ``GET /api/config`` from round 2 on.
+        """某轮未带 ``loop_objective`` / ``success_criteria`` 时，沿用该 loop 最近一次非空值，
+        使 ``GET /api/tasks`` / ``GET /api/config`` 从第二轮起仍能看到目标与成功标准。
 
-        The candidates are the newest round still in the queue that has the value and the
-        ledger's value; whichever was supplied last wins (a round that nobody answered must
-        not outvote a value recorded after it was created). Caller holds the write lock.
+        候选为队列里最新一条带该字段的任务，以及台账记录；以时间较晚者为准（未回答的排队任务
+        不能压过后写入台账的值）。调用方已持写锁。
         """
         newest: Task | None = None
         for task in self._tasks.values():
@@ -1037,7 +1026,7 @@ class TaskQueue:
             return count
 
     def cleanup_completed_tasks(self, age_seconds: int = 10) -> int:
-        """清理超过指定时间的已完成任务（后台清理核心方法）"""
+        """清理超过指定时间的已完成任务（后台清理）"""
         with _watched_write_lock(self._lock, "cleanup_completed_tasks"):
             now = datetime.now(UTC)
             tasks_to_remove = []
@@ -1061,7 +1050,7 @@ class TaskQueue:
     def cleanup_completed_tasks_throttled(
         self, age_seconds: int = 10, throttle_seconds: float = 30.0
     ) -> int:
-        """节流版 cleanup —— 用于 hot path（如 GET /api/tasks）的兜底调用。"""
+        """节流版 cleanup，用于 hot path（如 GET /api/tasks）的兜底调用。"""
         now = time.monotonic()
 
         with self._hotpath_cleanup_lock:
@@ -1097,7 +1086,7 @@ class TaskQueue:
                 logger.info("后台清理线程已成功停止")
 
     def get_task_count(self) -> dict[str, int]:
-        """获取任务统计信息（R522：状态计数单趟直接分桶，不二次遍历）。"""
+        """返回各状态任务计数（单趟分桶）。"""
         with self._lock.read_lock():
             if not self._tasks:
                 return {
@@ -1162,14 +1151,10 @@ class TaskQueue:
     def _persist(self) -> None:
         """将当前任务快照写入磁盘（原子操作：tmpfile → fsync → os.replace）。
 
-        R834：快照与写盘是同一个临界区（``_persist_lock``），同一时刻只有一个写盘者，
-        而且快照在拿到锁**之后**才取。以前各线程各取各的快照、各自 fsync 再 replace：
-        取得早、fsync 慢的那个线程会在取得晚的线程之后才 ``os.replace``，把较新的
-        ``tasks.json`` 盖回旧状态（内存里有的任务文件里没有，下次重启就丢了）。现在
-        最后一个写盘者的快照一定包含它被调用之前发生的所有变更。
-
-        锁序：``_persist_lock`` → ``_lock.read_lock()``。写锁的持有者从不等
-        ``_persist_lock``（写后副作用都在写锁外触发），所以不会成环。
+        ``_persist_lock`` 内再 ``read_lock`` 取快照后原子写入（tmp → fsync → replace）。
+        同一时刻只有一个写盘者；快照在拿到 ``_persist_lock`` 之后才采集，避免慢 fsync
+        导致较旧快照覆盖较新文件。锁序 ``_persist_lock`` → ``read_lock``；写路径在释放
+        写锁后才调 ``_persist``，不会死锁。
         """
         if not self._persist_path:
             return
@@ -1256,7 +1241,7 @@ class TaskQueue:
             saved_at = (
                 datetime.fromisoformat(saved_at_str) if saved_at_str else restore_now
             )
-            elapsed_since_save = (restore_now - saved_at).total_seconds()
+            elapsed_since_save = max(0.0, (restore_now - saved_at).total_seconds())
 
             restored = 0
             skipped = 0
@@ -1277,7 +1262,11 @@ class TaskQueue:
 
                 try:
                     created_at = datetime.fromisoformat(item["created_at"])
-                    age_since_creation = (restore_now - created_at).total_seconds()
+                    # 墙上时钟在保存和恢复之间被往回拨过，``created_at`` 就晚于现在，
+                    # 年龄为负，任务会多得到拨回的那么多秒。年龄不会小于零。
+                    age_since_creation = max(
+                        0.0, (restore_now - created_at).total_seconds()
+                    )
 
                     restored_placeholder = item.get("feedback_placeholder")
                     if isinstance(restored_placeholder, str):
@@ -1361,7 +1350,7 @@ class TaskQueue:
             self._quarantine_corrupt_persist_file(reason=str(e))
 
     def _restore_loop_history(self, raw: Any) -> None:
-        """从快照数据恢复 loop 台账（仅在 ``_restore`` 内调用，无需持锁——
+        """从快照数据恢复 loop 台账（仅在 ``_restore`` 内调用，无需持锁，
         ``__init__`` 阶段尚无并发访问者）。"""
         if not isinstance(raw, dict):
             return

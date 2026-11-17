@@ -1,8 +1,7 @@
-"""R971 回归护栏：扩展自己的 CHANGELOG 说清楚 1.8.9 之后去哪里看。
+"""扩展 ``CHANGELOG.md`` 应说明 1.8.9 之后去哪里看完整记录。
 
-``packages/vscode/CHANGELOG.md`` 是 Open VSX 页面 “Changelog” 标签的内容，最后一条是 1.8.9，
-``[Unreleased]`` 是空的；项目已经发到 1.9.1，之后扩展的改动只写在根目录的 ``CHANGELOG.md``。
-看扩展页面的人会以为 1.8.9 之后扩展没变过。现在 ``[Unreleased]`` 下有一句话指向根 CHANGELOG。
+Open VSX 的 Changelog 来自 ``packages/vscode/CHANGELOG.md``，末条停在 1.8.9，``[Unreleased]``
+曾为空；1.9.1 之后的扩展改动写在根 ``CHANGELOG.md``。``[Unreleased]`` 现有一句指向根文件。
 """
 
 from __future__ import annotations

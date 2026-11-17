@@ -1,14 +1,4 @@
-"""mining-8 Track A — iOS Safari A2HS hint banner 回归测试.
-
-覆盖层级：
-  1. JS 模块存在性 + 关键函数 / 常量 (UA 检测 / standalone 检测 /
-     dismiss 持久化 / 测试 hook);
-  2. CSS — .ios-a2hs-banner 样式块存在 + light/dark 主题分离 +
-     prefers-reduced-motion 兜底;
-  3. i18n — 4 keys × 3 locales (en / zh-CN / zh-TW) 全部存在;
-  4. Flask asset version wiring;
-  5. 模板 script registration.
-"""
+"""iOS Safari「添加到主屏幕」提示横幅：JS、CSS、i18n、静态资源与模板注册。"""
 
 from __future__ import annotations
 
@@ -90,7 +80,7 @@ class TestJsModule(unittest.TestCase):
         self.assertIn("SHOW_DELAY_MS", self.js)
 
     def test_double_check_pre_show(self) -> None:
-        # _maybeShow 内 setTimeout 回调里二次 check (防 race)
+        # _maybeShow 内 setTimeout 回调里二次 check（防 race）
         m = re.search(r"function _maybeShow\(\) \{.*?\n  \}", self.js, re.DOTALL)
         assert m is not None
         block = m.group(0)
@@ -153,8 +143,7 @@ class TestCssStyles(unittest.TestCase):
         assert m is not None, "prefers-reduced-motion 必须 disable 上滑动画"
 
     def test_uses_brand_accent(self) -> None:
-        # R697：品牌强调色统一为 Anthropic 陶土橙 217,119,87（原紫色
-        # 139,92,246 随 Claude 暖炭主题迁移一并退役）
+        # 品牌强调色：陶土橙 rgb(217, 119, 87)
         m = re.search(r"\.ios-a2hs-banner \{[^}]+\}", self.css, re.DOTALL)
         assert m is not None
         block = m.group(0)

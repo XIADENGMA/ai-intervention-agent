@@ -1,48 +1,13 @@
-"""R1088: a reference into the code points at something that exists, and a rationale comment gives the reason that is true.
+"""Living comments and docs must point at real symbols and paths; scanners and behaviour tests enforce it.
 
-Reading the comments and pages that explain *why* the code is the way it is, against the code, found
-statements that had been true once (or never) and tests that locked them in:
+Pinned rules:
+* No line-number citations in pages or code comments (``file.py:123``, ``12:34:path`` fences).
+  ``tests/`` docstrings are out of scope.
+* Backticked repo paths in docs must exist under known top-level directories.
+* ``web_ui.py`` and ``config_manager.py`` RLock rationales must match measured reentry depth.
+* ``_classify_last_error`` docs must match what ``_send_single_notification`` stores in ``last_error``.
 
-* the ``RLock`` rationales of ``web_ui.py`` (R331) and ``config_manager.py`` (R336) named their
-  reentry chains by line number (``web_ui_config_sync.py:128`` -> ``:137`` -> ``:47``; ``set()`` at line
-  1131 -> 1167 -> 997 -> 948).  None of those lines held that code any more, and the R331 chain
-  (registration -> ``_sync_existing_tasks_timeout_from_config`` -> the same lock) had been removed by
-  R702.  The lock is still reentrant, by another route: the registration function's own nested
-  ``with``.  The R336 header named ``set_value`` and ``set_section``, which do not exist (``set``,
-  ``update`` and ``update_section`` do);
-* ``_classify_last_error``'s docstring and the R145 tests named ``_send_to_provider``, which does not
-  exist (``_send_single_notification`` writes ``last_error``), and gave a Bark ``str(dict)`` as what a
-  Bark failure leaves (it is written only for debug and test events);
-* ``docs/perf-lock-watchdog-r321.md`` and the ``_LOCK_WATCHDOG_SCAN_INTERVAL_S`` docstring said a
-  deadlock reaches the log after 5 s at the earliest (the watchdog waits 30 s, so 30-35 s);
-* ``docs/perf-fetch-retry-backoff-r314.md`` said ``_close_orphan_task_best_effort`` retries (the loop
-  is in ``_settle_unanswered_task`` and re-fetches the answer), compared the retry budget with a 240 s
-  default (it is 600 s), quoted telemetry that never existed and pointed at a test glob that matched
-  nothing; its test locked the wrong consumer;
-* ``docs/noise-levels*.md`` cited ``webview-ui.js L1509`` and fenced code as ``1517:1534:path``, named
-  ``updateIndicators`` (it is ``applyStatusBarPresentation`` now) and quoted the old body;
-  ``.pre-commit-config.yaml`` said the minified assets are not tracked (they have been since v1.8.1)
-  and cited a line of ``ci_gate.py``; ``pyproject.toml`` named a script for unused dependencies that
-  is not there; ``docs/perf-web-asset-pipeline*.md`` named a test file it would have to write.
-
-What this module pins (facts, not wording):
-
-* no living page and no code comment cites a source line (``file.py:123``, ``file.py L123``,
-  ``file.py line 123``, a ``12:34:path`` fence): the next edit moves the line and the reference
-  starts to lie, while a function name stays findable.  ``tests/`` is out of scope on purpose: the
-  docstrings there say where a bug was when the test was written;
-* every repo path a living page puts in backticks (globs included) is a file git knows, when its
-  first directory is one of the repo's;
-* the lock rationales as runtime facts, by recording how deep a thread holds the lock when each
-  function takes it: the registration function holds the callback lock twice at once, the callback
-  once; ``ConfigManager.set`` / ``update`` / ``update_section`` reach ``_schedule_save`` with the
-  lock already held; the ``network_security`` setters write at once and never reach it;
-* what ``_classify_last_error`` documents as its input is what ``_send_single_notification`` (and the
-  Bark provider behind it) really leaves in ``last_error``.
-
-The scanners are tested on small samples, so that a pin that matches nothing cannot pass unseen.
-
-Pattern: A (documentation vs. repository facts) + runtime behaviour.
+Scanners are unit-tested on small samples so a dead pin cannot pass silently.
 """
 
 from __future__ import annotations
@@ -173,7 +138,7 @@ VENDORED = re.compile(
     r"|/(?:mathjax|lottie|input/tex)/"
 )
 
-#: The comments live in these as well as in the code roots of R872.
+#: Comments in CSS/JSON and top-level build files are scanned too.
 COMMENTED_SUFFIXES = frozenset(CODE_SUFFIXES | {".css", ".json"})
 COMMENTED_TOP_LEVEL = (".pre-commit-config.yaml", "Makefile")
 
@@ -183,8 +148,7 @@ def is_ours(name: str) -> bool:
 
 
 def commented_files() -> list[Path]:
-    """The code, configuration and build files whose comments are read: the code roots of R872 (with
-    CSS and JSON) and the two top-level files that hold comments, minus minified and vendored files."""
+    """Code, config, and build files whose comments are scanned, minus minified and vendored files."""
     paths = [*code_files(COMMENTED_SUFFIXES)]
     paths.extend(REPO / name for name in COMMENTED_TOP_LEVEL if (REPO / name).is_file())
     return [path for path in paths if is_ours(rel(path))]
@@ -830,8 +794,7 @@ class TestTheCallbackLock:
     def test_registering_does_not_sync_the_existing_tasks(
         self, web_ui_module: Any, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """R702: registration records the baseline and leaves the tasks alone; the sync is for a
-        real config change."""
+        """Registration records the baseline and leaves existing tasks alone; sync runs on real config change."""
         from ai_intervention_agent.web_ui_config_sync import (
             _ensure_feedback_timeout_hot_reload_callback_registered,
         )

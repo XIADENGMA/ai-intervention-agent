@@ -42,8 +42,10 @@ export default [
     }
   },
 
-  // /* eslint-env browser */ 否则 Web UI 一侧也得跟着改 → 这里以 file glob
-
+  // ``tri-state-panel*.js`` 是 ``static/`` 里同名文件的逐字节镜像（``tests/test_tri_state_panel_parity.py``
+  // 校验 sha256 一致），不能在源文件里加 ``/* eslint-env browser */``，否则 Web UI 一侧也得跟着改。
+  // 所以这里用 files 通配把它们和其他 webview 脚本一起归入浏览器环境，
+  // 免得一堆「window / document is not defined」淹没真正的告警。
   {
     files: [
       'webview-ui.js',

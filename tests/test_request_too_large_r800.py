@@ -1,23 +1,8 @@
-"""R800: a request body over the upload limit is answered ``413`` with a JSON body.
+"""Oversize bodies must return ``413`` with JSON, not ``400``/``500`` or HTML.
 
-``MAX_CONTENT_LENGTH`` (``MAX_TOTAL_UPLOAD_BYTES`` + 1 MB) makes Werkzeug raise
-``RequestEntityTooLarge`` the moment a handler touches the body.  Before this round:
-
-* ``POST /api/tasks/<id>/submit`` (the browser UI's submit) and
-  ``POST /api/tasks/<id>/extend`` read the body inside a ``try`` whose
-  ``except Exception`` turned the 413 into ``500`` (an ERROR with a traceback in the
-  log, and the UI told the user "the service is unavailable");
-* every route that reads a JSON object through ``require_json_object`` answered
-  ``400 invalid_json`` ("Request body must be JSON"), because it caught ``Exception``
-  and the 413 is one, although ``optional_json_object`` documents that HTTP's own
-  status passes through;
-* ``POST /api/submit`` answered 413, but with Flask's HTML page, while its OpenAPI
-  docstring promised a JSON ``{status, message}`` body and named a limit constant
-  (``_FEEDBACK_PAYLOAD_LIMIT_BYTES``) that exists nowhere in the code.
-
-Found by sending oversize bodies of three kinds to every write route.  The tests run
-the real app with ``MAX_CONTENT_LENGTH`` lowered to 2 KB, so a 4 KB body takes the same
-path as 101 MB in production.
+``MAX_CONTENT_LENGTH`` makes Werkzeug raise ``RequestEntityTooLarge`` when the body is read.
+Handlers must not catch that as a generic ``Exception``. Tests lower the limit to 2 KB and post
+4 KB bodies across write routes.
 """
 
 from __future__ import annotations
@@ -304,7 +289,7 @@ class TestNoWriteRouteAnswers5xxForAnOversizeBody:
             host = address[0] if isinstance(address, tuple) else address
             if host not in ("127.0.0.1", "::1", "localhost"):
                 attempts.append(address)
-                raise OSError("R800 sweep: outbound connections are blocked")
+                raise OSError("sweep: outbound connections are blocked")
             return real_connect(sock, address, *args)
 
         monkeypatch.setattr(socket.socket, "connect", guarded_connect)

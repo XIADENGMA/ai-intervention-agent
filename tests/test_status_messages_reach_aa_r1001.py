@@ -1,13 +1,7 @@
-"""R1001 回归护栏：状态消息（成功 / 错误）的文字达到 WCAG AA，而且颜色取自变量。
+"""底部与空任务页 ``showStatus`` 文案须达 WCAG AA，且用设计 token 而非写死 iOS 色。
 
-背景：页面底部和无任务页的状态消息（``showStatus``：保存成功、提交失败、图片出错……）用的是写死的
-iOS 色：成功 #34c759、错误 #ff453a。cycle-2（R257b）把状态色升级到 AA 时改的是颜色变量，这两条规则
-没走变量，所以没跟上；R259 的守护只认得那份旧色值清单。浏览器里量出：浅色主题成功 1.98:1、错误
-2.93:1，深色主题错误 3.68:1。R992 / R995 的状态扫描漏掉了它们：消息文字直接挂在被扫描的根元素上。
-
-修正：成功用 ``--success-500``（深色 #22c55e 约 5.2:1，浅色 #506840 约 5.5:1）；错误在浅色主题用
-``--error-500``（#b03d38，约 5.1:1），在深色主题用新增的 ``--error-300``（#fca5a5，约 6.6:1）——深色
-的 ``--error-500`` #f87171 落在带红色底纹的卡片上只有约 4.2:1。
+成功走 ``--success-500``；浅色错误用 ``--error-500``，深色错误用 ``--error-300``（
+``--error-500`` 在红色卡片上对比不足）。
 """
 
 from __future__ import annotations
@@ -142,7 +136,7 @@ class TestTheColoursComeFromTokens(unittest.TestCase):
 
 
 class TestTheBackdropsAreWhatTheBrowserShowed(unittest.TestCase):
-    """Measured in Chrome 156 before R1001 (the tint did not change)."""
+    """Chrome 156 量得的旧色参考值（色调未改，仅来源改为变量）。"""
 
     def test_the_error_tint_over_the_card(self) -> None:
         rules = _sheets()

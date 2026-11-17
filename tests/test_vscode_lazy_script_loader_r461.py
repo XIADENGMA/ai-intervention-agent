@@ -1,9 +1,6 @@
-"""R461: VS Code webview lazy script loading should be event-driven.
+"""VS Code webview lazy bundles load once per path through shared load/error events.
 
-The optional VS Code webview bundles (Lottie, marked, Prism, notification core,
-settings UI) are intentionally lazy. This test locks the loader shape so
-concurrent calls share script load/error events instead of spawning 50 ms
-readiness polling loops for each duplicate script path.
+Concurrent callers must not start separate 50 ms polling loops for the same script path.
 """
 
 from __future__ import annotations
@@ -20,7 +17,7 @@ def _source() -> str:
 
 
 def _helper_body(source: str) -> str:
-    # 结束边界改用下一个函数定义（旧实现以注释行为界，注释已清理）
+    # End at the next top-level function.
     start = source.index("  function loadLazyScriptOnce(")
     end = source.index("  function parseRgbColor(", start)
     return source[start:end]

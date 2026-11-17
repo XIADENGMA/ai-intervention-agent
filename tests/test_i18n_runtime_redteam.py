@@ -1,13 +1,8 @@
-"""跨特性 runtime red-team：把 Batch-1 深度加固（撇号、嵌套 ``#``、LRU、
-miss-key parity）在同一个模板里交叉起来，覆盖单特性测试漏掉的组合面。
+"""i18n 运行时组合回归：撇号、嵌套 ``#``、PluralRules LRU 与 byte-parity 交叉验证。
 
-覆盖：
-  R5  撇号 ∩ plural 选择 ∩ mustache 插值：``other`` 分支里 ``'#total'``
-      必须保留字面，同分支末尾不带引号的 ``#`` 仍走本地化数字。
-  R6  跨 locale plural 爆发（>16 个 BCP-47 tag）下 PluralRules LRU 不破防。
-  BP  byte-parity 哨兵：4 个模板覆盖 {apostrophe, nested ``#``, mustache, ICU}；
-      任一回归立刻让两半漂移。与 ``test_i18n_pseudo_locale`` / ``test_i18n_icu_plural``
-      故意有重叠，便于 CI 同时定位「哪个特性」+「哪一半」。
+- 撇号 + plural + mustache：``other`` 分支里 ``'#total'`` 保持字面，无引号的 ``#`` 仍本地化数字。
+- 超过 LRU 容量的 locale 切换时 PluralRules 缓存仍可控。
+- byte-parity 哨兵模板叠加多种特性，与 ``test_i18n_pseudo_locale`` / ``test_i18n_icu_plural`` 重叠以便定位回归。
 """
 
 from __future__ import annotations
@@ -105,7 +100,7 @@ def _call_plural_burst(i18n_path: Path) -> int:
     return int(proc.stdout)
 
 
-# R5：撇号 + plural + mustache 混在同模板
+# 撇号、plural、mustache 同模板
 R5_TEMPLATE = (
     "You have {count, plural, "
     "one {# task (don't forget!)} "
@@ -127,7 +122,7 @@ R5_CASES = [
     ),
 ]
 
-# BP：模板刻意混合所有 Batch-1 特性；任一回归都会在 byte-parity 里炸出来
+# byte-parity：混合多种特性，任一侧回归会拉偏
 BP_CASES = [
     ("greet_plain", "Hello, {{name}}!", '{"name":"Ada"}'),
     (
@@ -159,7 +154,7 @@ class _RedteamMixin(unittest.TestCase):
     def _run_r5(self, label: str, tpl: str, params_json: str, expected: str) -> None:
         out = _call_t(self.I18N_PATH, tpl, params_json)
         self.assertEqual(
-            out, expected, f"R5 case={label!r}: got={out!r} expect={expected!r}"
+            out, expected, f"case={label!r}: got={out!r} expect={expected!r}"
         )
 
     def test_r6_plural_rules_cache_bounded_across_40_locales(self) -> None:
@@ -167,7 +162,7 @@ class _RedteamMixin(unittest.TestCase):
         self.assertLessEqual(
             size,
             16,
-            f"跨 locale burst 撑爆了 PluralRules LRU 上限: size={size}",
+            f"跨 locale burst 撑爆了 PluralRules LRU 上限：size={size}",
         )
 
 

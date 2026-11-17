@@ -1,15 +1,7 @@
-"""R941 回归护栏：网页手动提交成功后只清空答题的勾选，设置面板的开关不动。
+"""After a successful manual submit, clear only answer checkboxes in ``#options-container``, not settings toggles.
 
-背景：
-
-- ``app.js`` 的 ``submitFeedback`` 成功后要清空表单：文字、图片、选项的勾选。取勾选用的是
-  ``document.querySelectorAll('input[type="checkbox"]')``，整页的复选框都在里面，设置面板的开关
-  （通知、网页通知、自动申请权限、声音、静音、移动端优化、振动、Bark）也是复选框。真实浏览器里：
-  提交前开关是 ``11110110``，提交后全变成 ``00000000``；打开设置面板时显示全关，要等设置读回来
-  ``updateUI`` 才改对；读取期间改了别的设置（``_refreshSettingsForOpen`` 返回 false）就一直错下去。
-  保存的设置没变（每个开关在自己的 change 事件里保存），错的是看到的。
-
-现在只取选项区（``#options-container``）里的复选框，和前面收集勾选时用的是同一个容器。
+``submitFeedback`` used ``querySelectorAll('input[type="checkbox"]')``, which also reset settings
+panel switches. Scoped clearing matches how options are collected for submit.
 """
 
 from __future__ import annotations

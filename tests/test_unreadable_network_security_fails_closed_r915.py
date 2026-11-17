@@ -1,80 +1,9 @@
-"""R915：配置文件读不出来时，network_security 不再退回放开内网的默认值。
+"""network_security 段读不出来时 fail-closed，不用默认放开内网。
 
-现象（旧代码实测）
-==================
-
-配置里写着只监听本机、放行一个网段、拉黑一个地址::
-
-    [network_security]
-    bind_interface = "127.0.0.1"
-    allowed_networks = ["127.0.0.0/8", "192.168.1.0/24"]
-    blocked_ips = ["192.168.1.66"]
-
-**一、服务运行中，文件被改成读不出来的样子**（编辑器自动保存下来半截内容，两秒的文件监听
-就够了）。``reload()`` 失败后照样清空 network_security 的缓存，随后的配置变更回调重新读文件，
-读不出来，又没有缓存可退，于是 Web UI 把正在生效的访问控制换成了默认值。真实 Web UI + 真实文件监听：
-
-====================  ==================  ==================
-来源地址               文件改坏之前          文件改坏之后（旧）
-====================  ==================  ==================
-192.168.1.50          200                 200
-192.168.1.66（拉黑）   403                 **200**
-10.1.2.3              403                 **200**
-172.20.0.5            403                 **200**
-====================  ==================  ==================
-
-黑名单被清空、整个内网放行，一直到文件改好为止；改好之后还要等下一轮监听才恢复。
-
-**二、服务启动时文件就读不出来**（TOML 语法错、同一个键写了两次、不是 UTF-8、被截断的
-JSON）。MCP 一侧选监听地址、Web UI 一侧选访问控制，读到的都是默认值：
-
-====================  ==================  ==================
-全新进程               文件写对              文件读不出来（旧）
-====================  ==================  ==================
-监听地址               127.0.0.1           **0.0.0.0**
-192.168.1.50          200                 200
-192.168.1.66（拉黑）   403                 **200**
-10.1.2.3              403                 **200**
-8.8.8.8               403                 403
-====================  ==================  ==================
-
-这和 ``docs/configuration.md`` 的说法也对不上：文档写着文件读不出来时“启动时用默认值，编辑之后沿用
-上一份设置”。其他段确实如此（R783：内存里留着上一份好配置），network_security 不在内存里，每次
-都重新读文件，两条都落到了默认值。
-
-修复
-====
-
-文件存在、有内容、却读不出来时，不知道用户想要什么，就不放开任何东西：
-
-- 之前读到过好的（服务在跑）：继续用它。这一份存在 ``_network_security_last_good``，成功读到文件、
-  或成功保存时更新，``invalidate_all_caches()`` 不清它；
-- 没有（进程刚启动）：只监听 127.0.0.1、只放行本机回环，其余各项取默认值，日志里一条 ERROR 写明
-  文件路径和现在的状态。文件修好之后访问控制自动恢复，监听地址在下次启动服务时恢复。
-
-文件不存在、或没有内容，不走这条路：那是没配置过，仍然是默认值（只监听本机，放行本机和内网网段的来源；
-默认监听地址在 R918 之前是所有网卡）。
-``WebFeedbackUI._load_network_security_config`` 里“连配置管理器都用不了”的兜底也一样改成只放行本机。
-
-测试矩阵
-========
-
-A. 启动时读不出来（六种写法，另有一个没有读取权限的文件）：``get_network_security_config`` 和
-   ``get_section`` 给出同一份只放行本机的配置；ERROR 日志写明文件路径和现在的状态；修好之后下一次
-   ``reload()`` 就恢复，启动时那份只放行本机的配置不会被当成“上一份好配置”；
-B. 对照：文件不存在、空文件、只有注释、只有空行、运行中被删掉，仍然是默认值；
-C. 运行中改坏：``reload()`` 之后仍是改坏之前的那一份（六种写法，JSON 和 TOML 各有）；日志说明沿用了
-   上一份；好、坏交替时始终跟着最近一份好的；一次都没读过这一段就没有可保留的；
-   ``invalidate_all_caches()`` 不会让它被忘记；``reload()`` 之后读到的仍是新文件（R193）；成功保存
-   （``update`` / ``set``）之后的那一份也算；文件读不出来时保存仍被拒绝（R783）、不改变生效的配置；
-D. ``_load_network_security_config`` 的兜底只放行本机，记 ERROR；
-E. 随机对照：24 个种子、每个 100 步（好、坏、读取、失效缓存、保存、重启），对照一个只记“最近一份好配置”
-   的模型（2,400 次对照：1,153 次文件是好的，911 次文件是坏的而有好配置在用，336 次文件是坏的、
-   没有好配置，159 次保存成功、191 次保存被拒绝）；
-F. 真实 Web UI + 真实文件监听（全新进程）：好 → 坏 → 另一份好 → 坏 → 好，每一步各来源地址的状态码；
-G. 全新进程启动：监听地址和各来源地址的状态码（四种 TOML 写法），以及写对的文件、没有文件两个对照。
-
-旧代码上 46 个失败；通过的 8 个是对照（B 的五个、``reload()`` 之后读到新文件、全新进程里的两个对照）。
+文件损坏或不可解析时，旧逻辑会退回 ``allowed_networks`` 默认值，拉黑与网段限制被清空。
+现保留 ``_network_security_last_good``：运行中沿用上次好配置；冷启动则仅听 127.0.0.1、
+只放行回环。无文件/空文件仍走「未配置」默认。测启动与运行中损坏、``reload``、保存拒绝、
+Web UI 真监听与随机状态机对照。
 """
 
 from __future__ import annotations
@@ -114,7 +43,7 @@ FAIL_CLOSED = {
     "api_token_rotated_at": "",
 }
 
-# 没配置过（文件不存在、空文件、只有注释）：默认值，只监听本机（R918）、放行内网网段
+# 未配置文件：默认只监听本机并放行内网网段
 DEFAULTS = {
     "bind_interface": "127.0.0.1",
     "allowed_networks": [*LOOPBACK, "192.168.0.0/16", "10.0.0.0/8", "172.16.0.0/12"],
@@ -337,7 +266,7 @@ class TestNothingConfiguredMeansTheDefaults:
         assert manager.get_network_security_config() == DEFAULTS
 
     def test_a_file_deleted_while_the_service_runs(self, tmp_path: Path) -> None:
-        """删掉配置文件就是“重置”（R783：删掉后重新生成默认文件），不是“读不出来”。"""
+        """删除配置文件走重置（再生默认文件），不算读不出来。"""
         path, manager = manager_for(tmp_path, ".toml", table_text(TABLE_A, ".toml"))
         assert manager.get_network_security_config() == expected(TABLE_A)
         path.unlink()
@@ -436,7 +365,7 @@ class TestTheConfigurationInForceSurvivesAFileThatBreaks:
     def test_a_good_file_is_still_read_fresh_after_a_reload(
         self, tmp_path: Path
     ) -> None:
-        """R193 的承诺不变：``reload()`` 之后读到的是新文件，没有 30 秒的旧缓存窗口。"""
+        """``reload()`` 后读到磁盘上的新内容，无长 TTL 缓存窗口。"""
         path, manager = manager_for(tmp_path, ".toml", table_text(TABLE_A, ".toml"))
         manager.get_network_security_config()
 
@@ -467,7 +396,7 @@ class TestTheConfigurationInForceSurvivesAFileThatBreaks:
     def test_a_save_is_still_refused_while_the_file_cannot_be_read(
         self, tmp_path: Path
     ) -> None:
-        """R783 不变：读不出来的文件不被覆盖；生效的配置也不因为这次被拒绝的保存而变。"""
+        """读不出来的文件不被覆盖；被拒绝的保存不改变生效配置。"""
         path, manager = manager_for(tmp_path, ".toml", table_text(TABLE_A, ".toml"))
         manager.get_network_security_config()
         broken = HEADER_NEVER_CLOSED
@@ -814,7 +743,7 @@ class TestAFreshProcessWithAFileThatCannotBeRead:
         assert result == {"host": "127.0.0.1", "status": STATUS_A}
 
     def test_control_no_file_at_all_keeps_the_defaults(self, tmp_path: Path) -> None:
-        """全新安装：只监听本机（R918），放行内网网段的来源，其余和以前一样。"""
+        """全新安装：只监听本机，内网来源放行与默认一致。"""
         result = fresh_process(
             FIRST_LOAD_SCRIPT, tmp_path / "config.toml", json.dumps(PEERS)
         )

@@ -1,4 +1,4 @@
-"""config_modules — ConfigManager 路由 Mixin 模块。"""
+"""ConfigManager 的 Mixin 子模块（文件监听、I/O、网络安全、TOML 引擎）。"""
 
 from ai_intervention_agent.config_modules.file_watcher import FileWatcherMixin
 from ai_intervention_agent.config_modules.io_operations import IOOperationsMixin

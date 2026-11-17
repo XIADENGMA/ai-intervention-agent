@@ -1,32 +1,7 @@
-"""R288 invariant: docs/architecture.md + docs/architecture.zh-CN.md 必须有
-"Agent / Glass mode workflow" 专项 H2 section，统一展示对 Agent 模式有帮助
-的全部 features。
+"""双语 ``docs/architecture*.md`` 须有 ``## Agent / Glass mode workflow`` 节。
 
-背景
-----
-cr56 §5 #1 推荐 "README 同类产品功能调研 + Agent 模式专项审计"。
-最初该 section 落在双语 README；README 结构重构（学顶级仓库精简首页）
-后，Agent / Glass 深水内容整体迁移到 ``docs/architecture{,.zh-CN}.md``，
-本守卫跟随迁移——锁定的内容契约不变，只是宿主文件变了。
-
-R288 在双语 architecture 文档锁定 ``## Agent / Glass mode workflow``
-H2 section，内含：
-
-1. 一句话定位 (long-running autonomous agent loops, < 5s per task)
-2. mermaid sequence diagram (Agent → MCP → AIIA → User → Agent)
-3. Agent-side parameters 表格 (header_label / feedback_placeholder /
-   predefined_options / loop 字段；R804 删去了并不存在的
-   ``auto_resubmit_timeout`` 行和重复的 predefined_options 行)
-4. User-side workflow features 列表 (7 项 — multi-task tabs, drafts, freeze,
-   quick replies, sound, images, SSE badge)
-5. Recommended LLM system prompt link
-
-本测试锁住：
-- 双语 H2 section heading 必须存在
-- mermaid diagram 必须存在 + 包含 5 个 participant
-- Agent 端参数都必须在表格中（是否是真实参数由 R804 对照 schema 校验）
-- 6 个 user-side features 都必须 mention（quick_phrases 功能已按用户决策整体移除）
-- mermaid 跨语言一致 (复用同一份 diagram block)
+检查 H2 标题、mermaid 五方图、Agent 参数表、列出的 user-side 功能关键词，
+以及中英 mermaid 一致与 MCP 文档链接。
 """
 
 from __future__ import annotations
@@ -50,7 +25,7 @@ AGENT_MODE_PARAMS_FOR_TABLE = [
 USER_SIDE_FEATURES_EN = [
     "Multi-task tabs",
     "Per-task draft autosave",
-    # R700：+60s/freeze 按钮下线，特性改述为 typing-hold 自动延长
+    # typing-hold 自动延长（原 freeze/+60s 入口已移除）
     "Typing-hold auto-extension",
     "Custom notification sound",
     "Per-task images",
@@ -60,7 +35,7 @@ USER_SIDE_FEATURES_EN = [
 USER_SIDE_FEATURES_ZH = [
     "多任务标签页",
     "每任务草稿自动保存",
-    "输入即延长",  # R700：freeze/+60s 下线后的 typing-hold 述法
+    "输入即延长",
     "自定义通知音效",
     "每任务图片",
     "SSE 实时连接徽章",
@@ -89,8 +64,7 @@ class TestEnReadmeAgentGlassSection(unittest.TestCase):
         )
         self.assertIsNotNone(
             match,
-            "README.md must contain `## Agent / Glass mode workflow` H2 "
-            "section (cr56 §5 #1 — README 同类产品功能调研 + Agent 模式专项)",
+            "README.md must contain `## Agent / Glass mode workflow` H2 section",
         )
 
     def _extract_section_body(self) -> str:
@@ -166,7 +140,7 @@ class TestEnReadmeAgentGlassSection(unittest.TestCase):
             "mcp_tools.md",
             body,
             "Agent / Glass section must link to mcp_tools.md for the "
-            "complete Agent-mode parameter reference (R287 lives there)",
+            "complete Agent-mode parameter reference",
         )
 
 
@@ -281,7 +255,7 @@ class TestBilingualParityForAgentGlass(unittest.TestCase):
         self.assertEqual(
             en_participants,
             zh_participants,
-            f"双语 mermaid participant 集合不一致: en={en_participants} "
+            f"双语 mermaid participant 集合不一致：en={en_participants} "
             f"zh={zh_participants}。双语 README 的 sequence diagram 应该完全"
             f"对称，只有 alias 文本翻译不同",
         )

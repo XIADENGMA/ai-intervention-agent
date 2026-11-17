@@ -1,15 +1,7 @@
-"""R752: the commented config template ships inside the package, and a first run copies it.
+"""The commented config template ships in the wheel; a first run copies it.
 
-``_create_default_config_file`` and the JSONC migration looked for ``config.toml.default``
-next to ``config_manager.py``. Since the sources moved into ``src/`` (R76) that is not
-where the file is: it sits in the repository root, and the wheel did not contain it.
-Every first run therefore logged "模板文件不存在，使用默认配置创建文件" at WARNING and wrote
-a file without comments and without the ``network_security`` section the guides
-describe, from PyPI and from a checkout alike.
-
-The wheel now carries the template as ``ai_intervention_agent/config.toml.default``
-(``force-include``), and ``find_default_config_template()`` finds it there or, in a
-source tree, in the repository root.
+``find_default_config_template()`` loads ``ai_intervention_agent/config.toml.default`` from the
+installed package (``force-include``), or from the repository root in a checkout.
 """
 
 from __future__ import annotations

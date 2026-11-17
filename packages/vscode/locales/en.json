@@ -72,10 +72,10 @@
       "urlTemplateHint": "Used when Click action is Open link and no explicit URL is supplied. Supports {task_id}, {event_id}, and {base_url}.",
       "baseUrlStatusTitle": "Externally reachable base URL",
       "baseUrlStatusOk": "Current base_url: {url} (Bark notifications open correctly on mobile)",
-      "baseUrlStatusLoopback": "Current base_url is a loopback address ({url}); Bark notifications cannot open it on mobile devices.",
-      "baseUrlStatusUnreachable": "No externally reachable base_url detected; the Bark click URL will be omitted.",
+      "baseUrlStatusLoopback": "Current base_url is a loopback address ({url}). Bark notifications cannot open it on mobile devices.",
+      "baseUrlStatusUnreachable": "No externally reachable base_url detected. The Bark click URL will be omitted.",
       "baseUrlSuggestLan": "Suggested fix: copy the LAN address below into web_ui.external_base_url, or set network_security.bind_interface to 0.0.0.0/your LAN IP.",
-      "baseUrlSuggestNoLan": "No usable LAN interface detected; manually set web_ui.external_base_url to a reachable URL.",
+      "baseUrlSuggestNoLan": "No usable LAN interface detected. Set web_ui.external_base_url to a reachable URL by hand.",
       "baseUrlCopyLan": "Copy LAN URL",
       "baseUrlCopied": "Copied",
       "baseUrlRecheck": "Re-check",
@@ -135,7 +135,7 @@
       "loadFailed": "Load failed",
       "loadFailedReason": "Load failed: {{reason}}",
       "coreNotReady": "Load failed: notification core module not ready",
-      "remoteChanged": "Config updated remotely (unsaved local changes); skipped auto-sync to prevent overwrite",
+      "remoteChanged": "The config changed on the server, but you have unsaved changes. Auto-sync was skipped so that it does not overwrite them.",
       "notifyDisabled": "Notifications are off: enable \"Enable Notifications\" first",
       "countdownInvalid": "Enter a whole number of seconds from 10 to 3600, or 0 to turn it off.",
       "macosTestTriggered": "Test notification sent: check your system notifications",
@@ -146,7 +146,7 @@
       "testFailedHttp": "Test failed (HTTP {{status}})",
       "testing": "Testing…",
       "timeout": "Request timeout",
-      "barkTestSent": "Bark test notification sent, please check your device",
+      "barkTestSent": "Bark test notification sent. Check your device.",
       "barkSoundInvalid": "The sound name must start with a letter or a digit, and may then have letters, digits, dots, hyphens and underscores (64 characters at most). The old value is kept.",
       "barkImageInvalid": "The image address must start with http:// or https://, have no spaces and be 2048 characters or shorter. The old value is kept."
     },
@@ -215,16 +215,16 @@
     "task": {
       "switchedTo": "Switched to task: {{id}}",
       "switchFailed": "Switch task failed: {{reason}}",
-      "activateTimeoutCheckServer": "Activate task timeout: please check server availability"
+      "activateTimeoutCheckServer": "Activate task timed out. Check that the server is available."
     },
     "clipboard": {
-      "empty": "Clipboard is empty, please copy some code first.",
+      "empty": "Clipboard is empty. Copy some code first.",
       "noCode": "Insert failed: no valid code detected",
       "inserted": "Clipboard content inserted",
       "insertFailed": "Insert code failed: {{reason}}"
     },
     "settingsPanel": {
-      "loadFailed": "Settings module failed to load",
+      "loadFailed": "Could not load the settings module",
       "unavailable": "Settings module unavailable",
       "openFailed": "Failed to open settings: {{reason}}"
     },
@@ -236,13 +236,13 @@
     "submit": {
       "label": "Submit feedback",
       "submitting": "Submitting…",
-      "empty": "Please enter feedback, select an option, or upload an image",
-      "rateLimited": "Submitting too frequently, please wait {seconds, plural, one {#s} other {#s}}",
+      "empty": "Enter feedback, select an option, or upload an image",
+      "rateLimited": "Submitting too frequently. Wait {seconds, plural, one {#s} other {#s}}",
       "rateLimited429": "Too many requests (HTTP 429){{hint}}",
-      "rateLimitHint": ", please retry after {seconds, plural, one {#s} other {#s}}",
+      "rateLimitHint": ", retry after {seconds, plural, one {#s} other {#s}}",
       "failed": "Submit failed (HTTP {{status}})",
       "failedReason": "Submit failed: {{reason}}",
-      "timeoutCheckServer": "Submit timeout: please check server availability",
+      "timeoutCheckServer": "Submit timed out. Check that the server is available.",
       "success": "Feedback submitted"
     },
     "image": {
@@ -292,8 +292,8 @@
       "error": {
         "title": "Something went wrong",
         "message": {
-          "network": "Network unavailable. Please check your connection.",
-          "server_500": "Server returned an error. Please try again later.",
+          "network": "Network unavailable. Check your connection.",
+          "server_500": "Server returned an error. Try again later.",
           "timeout": "Request timed out. The server may be busy.",
           "unknown": "An unexpected error occurred."
         },

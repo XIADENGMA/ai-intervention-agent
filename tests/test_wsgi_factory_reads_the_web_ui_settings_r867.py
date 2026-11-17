@@ -1,4 +1,4 @@
-"""R867: the WSGI factory builds the Web UI with the settings the MCP server gives the Web UI it starts.
+"""The WSGI factory builds the Web UI with the same settings as the MCP child process.
 
 The MCP server starts the Web UI as a child process and puts what it reads from ``config.toml``
 on that process's command line: ``--host`` (``network_security.bind_interface``), ``--port``
@@ -121,7 +121,7 @@ def configure(
 
 
 def accepted(app: Any) -> set[str]:
-    """The probe names the app answers (``200``) rather than refuses (``400``)."""
+    """Return hosts the app accepts (``200``), not hosts it refuses (``400``)."""
     answers: dict[str, int] = {}
     with app.test_client() as client:
         for host in PROBES:

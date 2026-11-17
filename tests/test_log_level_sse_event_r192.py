@@ -1,46 +1,9 @@
-"""R192 / Cycle 5 · POST /api/system/log-level 触发 ``log_level_changed`` SSE 事件。
+"""POST /api/system/log-level 成功后须发出 ``log_level_changed`` SSE 事件。
 
-背景
-----
-CR#18 §4.3 指出 R188 的运行时日志级别 dial 是「**silent system-wide
-mutation**」——POST 成功后，唯一发现方式是：
+事件经现有 SSE bus 推送，payload 含旧/新 level、客户端 IP、logger 名；
+``emit`` 失败时 POST 仍返回 200（级别已改）。本仓库 Web UI / VS Code 不消费此事件。
 
-1. 主动 poll ``GET /api/system/log-level``，或
-2. 读 stderr（自己的 logger 级别变了会有一行 ``Level changed to ...``）。
-
-多操作员部署场景（``access_control_enabled = false`` LAN setups）下这
-是个**协调失效**：
-
-- Op-A 切到 DEBUG 排查 bug，**忘了切回**；
-- Op-B 看到 stderr 爆量，但不知道是「正常排查」还是「真有 bug」。
-
-R192 让 POST handler 在 ``apply_runtime_log_level()`` 成功后通过现有
-SSE bus 推送 ``log_level_changed`` 事件，payload 包含旧/新 level + 触发
-方 client IP + logger 名。订阅 ``GET /api/events`` 的外部工具（例如监控面板）可以据此
-展示「Log level changed to DEBUG by 127.0.0.1 at 14:35:22」这样的提示；本项目自己的页面、
-VS Code 面板和扩展不处理这个事件（R1084）。
-
-设计取舍
-========
-
-- **SSE bus 失败 fail-open**：即使 ``_sse_bus.emit`` raise，POST handler
-  **仍然**返回 200——日志级别已经改成功，配套通知失败只是降级到「没有
-  横幅展示」，没有数据丢失也没有安全暴露。
-- **不引入新 SSE event 类型注册**：``_sse_bus.emit("log_level_changed",
-  payload)`` 复用现有 free-form event_type 接口（与 ``task_changed``
-  / ``config_changed`` 同款），SSE bus 自身不需要改。
-- **payload PII 控制**：``changed_by`` 字段是请求 client IP，与现有
-  R47 SSE stats 端点暴露的 IP 同 PII 级别；token 字符串 / 请求体绝不
-  进 payload。
-
-测试覆盖（10 cases / 3 invariant classes）：
-
-1. **Happy path emit**（4 cases）：POST 成功 → emit 一次；event_type
-   正确；payload 字段齐全；新 level 与 result 一致。
-2. **Fail-open**（3 cases）：emit raise → 200 仍返回；emit raise →
-   apply_runtime_log_level 不回滚；emit 异常被 swallow + debug log。
-3. **PII / 安全契约**（3 cases）：payload 不含 token；client IP
-   填入 changed_by；level 校验失败时**不**触发 emit。
+用例覆盖：成功 emit 的字段、emit 异常 fail-open、payload 不含 token、校验失败不 emit。
 """
 
 from __future__ import annotations
@@ -58,7 +21,7 @@ if str(REPO_ROOT) not in sys.path:
 
 
 class _LogLevelRouteBase(unittest.TestCase):
-    """复用 WebFeedbackUI 测试 client 走 HTTP 路径。"""
+    """走 ``WebFeedbackUI`` HTTP 测试客户端。"""
 
     _port: int = 19192
     _ui: Any = None
@@ -156,7 +119,7 @@ class TestFailOpenBehavior(_LogLevelRouteBase):
         ):
             resp = self._post_log_level("DEBUG")
 
-        # 关键：emit 故障不应让 200 退化成 500
+        # emit 失败时 POST 仍应返回 200
         self.assertEqual(resp.status_code, 200)
         body = resp.get_json()
         self.assertTrue(body["success"])
@@ -172,7 +135,7 @@ class TestFailOpenBehavior(_LogLevelRouteBase):
         ):
             self._post_log_level("DEBUG")
 
-        # SSE emit 失败 ≠ log level 没改——后者已经在 emit 之前完成
+        # SSE emit 失败 ≠ log level 没改；后者已经在 emit 之前完成
         after = logging.getLogger().level
         self.assertEqual(after, logging.DEBUG)
         self.assertNotEqual(after, before)
@@ -212,10 +175,7 @@ class TestFailOpenBehavior(_LogLevelRouteBase):
 
 class TestPiiSecurityContract(_LogLevelRouteBase):
     def test_changed_by_is_client_ip(self) -> None:
-        # 注意：non-loopback IP 默认会被 _is_authorized() 拦下（除非配置
-        # 了有效 token）。本测试目的是验证「emit payload 里 changed_by
-        # 字段填的是真实 client IP」，因此 mock _is_authorized 强制放
-        # 行——避免与 R189 的鉴权策略耦合。
+        # 测 changed_by 须为真实 client IP；mock _is_authorized 避免鉴权干扰
         from ai_intervention_agent.web_ui_routes import system as system_module
         from ai_intervention_agent.web_ui_routes import task as task_module
 
@@ -231,8 +191,7 @@ class TestPiiSecurityContract(_LogLevelRouteBase):
         self.assertEqual(payload["changed_by"], "192.168.1.42")
 
     def test_payload_does_not_contain_token_string(self) -> None:
-        # 即使请求附带 token 头（理论上 R189 才会接受），SSE payload
-        # 也不应回传 token 字符串
+        # 即使请求带 token 头，SSE payload 也不应回传 token 字符串
         from ai_intervention_agent.web_ui_routes import system as system_module
         from ai_intervention_agent.web_ui_routes import task as task_module
 

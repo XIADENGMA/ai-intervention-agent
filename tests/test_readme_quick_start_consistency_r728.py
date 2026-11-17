@@ -1,41 +1,8 @@
-"""R728 / 增强二：README「Quick start」几处配置 + 页首导航行的一致性不变量。
+"""README Quick start MCP 配置抄写件与页首导航/徽章保持一致（中英文）。
 
-背景
-====
+同一份 JSON 出现在 uvx 块、Cursor/VS Code 徽章、提示词与 pip 备选里，漏改一处会静默漂移。
 
-README（中英各一份）里，同一份 MCP 配置被手工抄写在好几个地方：
-
-1. ``uvx`` JSON 片段（Quick start 里第一个 ``json`` 代码块）；
-2. Cursor 一键安装徽章的 ``config=`` 参数（base64 编码的 JSON）；
-3. VS Code 一键安装徽章的 ``url=`` 参数（两层 URL 编码的 JSON）；
-4. 「让 AI 帮你完成配置」提示词里的 ``command / args / timeout / autoApprove`` 四行；
-5. pip 备选片段（``command`` 不同，``timeout`` / ``autoApprove`` 应与 1 一致）。
-
-改了其中一处（比如把 ``timeout`` 从 600 调到 900）却漏了别处，点徽章装出来的配置就
-和文档写的不一样，而且不会有任何报错。R340 只管章节数量、图片数量和英文 markdown
-语法的 ``](#anchor)``，不看这些抄写件。
-
-同一轮还给两份 README 加了页首导航行（HTML ``<a href="#...">``）。R340 第 4 层只校验
-英文版的 markdown 链接，管不到 HTML ``href`` 和中文版；GitHub 对中文标题会保留汉字
-（``VS Code 插件（可选）`` → ``#vs-code-插件可选``），这里用同一条规则算出锚点再核对。
-
-页首的徽章同样是手写的事实抄本：Python 版本徽章要和 ``requires-python`` 一致，License
-徽章要和 ``pyproject.toml`` 的 ``license`` 一致，GitHub release 徽章要指向本仓库，语言
-徽章要指向两份真实存在的 README 并标出当前语言。
-
-契约
-====
-
-A. 导航行：每份 README 的页首（第一个 H2 之前）有至少 5 个页内锚点，每个都能对上同
-   文档里真实存在的 H2；中英两份指向的 H2 顺序一致。
-B. 配置抄写件：Cursor 徽章、VS Code 徽章、提示词四行都与 ``uvx`` 片段一致；pip 片段的
-   ``timeout`` / ``autoApprove`` 与 ``uvx`` 片段一致；中英两份的 ``uvx`` 片段相同。
-C. 提示词会被单独粘进聊天框，看不到这份 README，所以必须带上同语言 README 的 raw 链接。
-D. pip 备选写的 Python 下限与 ``pyproject.toml`` 的 ``requires-python`` 一致。
-E. 文档列表里有 SUPPORT / SECURITY 链接，目标文件存在。
-F. 页首徽章：语言徽章指向两份存在的 README，图片文字与 ``alt`` 一致，当前语言用高亮色、
-   另一种用灰色；Python / License / GitHub release 徽章与 ``pyproject.toml`` 对得上；
-   中英两份的标签徽章（除语言徽章外）逐个相同。
+A–F：导航锚点、配置一致、提示词含 raw 链接、Python 下限、SUPPORT/SECURITY、shields 徽章。
 """
 
 from __future__ import annotations
@@ -60,9 +27,7 @@ SERVER_NAME = "ai-intervention-agent"
 RAW_BASE = "https://raw.githubusercontent.com/xiadengma/ai-intervention-agent/main/"
 
 
-# ---------------------------------------------------------------------------
 # helpers
-# ---------------------------------------------------------------------------
 
 
 def _text(lang: str) -> str:

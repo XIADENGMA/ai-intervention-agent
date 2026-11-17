@@ -1,4 +1,4 @@
-"""上传文件处理工具 — 从 Flask request 提取已验证的图片列表。
+"""上传文件处理工具，从 Flask request 提取已验证的图片列表。
 
 供 task.py 和 feedback.py 中的提交端点共用，消除图片处理逻辑重复。
 
@@ -46,8 +46,8 @@ from ai_intervention_agent.file_validator import validate_uploaded_file
 
 logger = EnhancedLogger(__name__)
 
-#: 上传的图片文件要放在名字以它开头的表单字段里（``image_0``、``image_1`` …，区分大小写）。
-#: 页面、VS Code 面板和自动重提交都这样发；放在别的字段名里的文件不会被读取（R1071）。
+#: 图片放在以该前缀开头的字段里（``image_0``、``image_1`` …，区分大小写）。第一方客户端
+#: 都这样发；其它字段名下的文件不会被读取。
 IMAGE_FIELD_PREFIX: Final[str] = "image_"
 
 MAX_IMAGES_PER_REQUEST: int = 10
@@ -170,8 +170,8 @@ def extract_uploaded_images(
         except Exception as e:
             logger.error(f"处理文件 {file.filename} 时出错: {e}", exc_info=True)
     if ignored_fields:
-        # R1071：这些文件没人读，发送方却会收到 200：日志是唯一能让第三方客户端的作者发现
-        # 字段名写错的地方。名字来自请求，截短后用 repr 写（不让换行进日志）。
+        # 这些文件没人读，发送方却可能仍收到 200；日志帮第三方发现字段名写错。名字截短后用
+        # repr 写入，避免换行进日志。
         logger.warning(
             f"已忽略 {len(ignored_fields)} 个字段名不以 {IMAGE_FIELD_PREFIX} 开头的上传文件: "
             f"{[name[:40] for name in ignored_fields[:5]]!r}"

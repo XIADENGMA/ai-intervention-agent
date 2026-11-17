@@ -1,4 +1,4 @@
-"""R531 regression coverage for VS Code webview task-tab render state."""
+"""Regression coverage for VS Code webview task-tab render state."""
 
 from __future__ import annotations
 

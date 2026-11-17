@@ -4,14 +4,7 @@ from pathlib import Path
 
 
 class TestPyprojectDependencyGroupsConsistency(unittest.TestCase):
-    """防回归：pyproject.toml 中 dev 依赖定义应保持一致。
-
-    背景：
-    - `[dependency-groups].dev`：给 uv/CI 使用（uv sync --all-groups）
-    - `[project.optional-dependencies].dev`：给 pip/本地 `.[dev]` 使用
-
-    两者若漂移，会导致“本地/CI 依赖不一致”，进而引发门禁与开发体验分叉。
-    """
+    """``[dependency-groups].dev`` 与 ``[project.optional-dependencies].dev`` 列表须一致。"""
 
     def test_dev_group_matches_optional_dev(self):
         repo_root = Path(__file__).resolve().parents[1]

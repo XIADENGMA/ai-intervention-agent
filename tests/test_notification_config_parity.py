@@ -1,44 +1,11 @@
-r"""防回归：``notification_manager.NotificationConfig`` 的二次 clamp 范围 = ``shared_types.SECTION_MODELS::notification`` Pydantic 范围。
+r"""``NotificationConfig`` 二次 clamp 范围必须与 ``SECTION_MODELS::notification`` Pydantic 范围一致。
 
-历史背景
---------
-``NotificationConfig`` 中的四个 ``coerce_*`` ``field_validator`` 用硬编码
-``max(min, min(max, int(v)))`` 做"二次 clamp"：
+四个字段经 ``coerce_*`` / ``clamp_sound_volume`` 再限幅。Pydantic 用
+``BeforeValidator(_clamp_int(...))`` 维护另一份边界；二者须一致，否则配置会在
+两端被 silent-truncate。
 
-- ``coerce_retry_count``: ``max(0, min(10, ...))``
-- ``coerce_retry_delay``: ``max(0, min(60, ...))``
-- ``coerce_bark_timeout``: ``max(1, min(300, ...))``
-- ``clamp_sound_volume``:  ClassVar ``[0.0, 1.0]``（``sound_volume`` 在
-  ``from_config_file`` 中经 ``/100.0`` 转换；Pydantic 端是 ``[0, 100]``）
-
-而 ``shared_types.SECTION_MODELS::notification`` Pydantic 端通过
-``BeforeValidator(_clamp_int(...))`` 维护**另一**份范围。今天（v1.5.x）
-两边数字一致，但没有 CI 回归位锁住这个契约——一旦未来有人把 Pydantic
-端的 ``retry_count`` 上限从 10 抬到 20，``NotificationConfig`` 的硬编码
-``min(10, ...)`` 不会自动跟进，于是用户在 ``config.toml`` 写
-``retry_count = 15``，Pydantic 接受 15，``NotificationConfig`` 二次
-clamp 回 10——和 ``frontend_countdown`` / ``http_request_timeout``
-完全相同的 silent-truncation 反模式。
-
-本测试用**黑盒行为断言**（传越界值，看 clamp 后的结果 = Pydantic
-introspected max）锁住这个契约——不依赖 ``coerce_*`` 是 hardcoded 还是
-``ClassVar``-based，只要"二次 clamp 上界 = Pydantic 上界"就 OK。
-
-设计原则
---------
-- **黑盒优先**：``NotificationConfig`` 中的 4 个 clamp 函数实现各异
-  （3 个 hardcoded inline、1 个 ClassVar-driven），用 introspection
-  会要求每个分支特殊处理。直接传越界值看输出更鲁棒。
-- 复用 ``test_config_docs_range_parity.py::_introspect_field_bounds``，
-  保持与其他四份 parity gate 同一套 introspection 入口（避免硬编码
-  ``(0, 10)`` 这类 anchor）。
-- **`sound_volume` 的尺度差异**显式处理：Pydantic 用百分比 `[0, 100]`，
-  ``NotificationConfig`` 用小数 `[0.0, 1.0]`，``from_config_file`` 走
-  ``/100.0``。本测试在断言时手动除以 100，确保契约语义对齐而不会
-  错把 100 当 1 比。
-- ``test_introspect_recovers_known_bounds`` 在 ``test_config_docs_range_parity.py``
-  里已经守住了 introspection 算法本身，本测试只验证「越界输入→
-  clamp 后等于 Pydantic 上界」的等价性。
+黑盒传越界值，断言 clamp 结果等于 ``_introspect_field_bounds`` 读出的上下界。
+``sound_volume``：Pydantic ``[0, 100]``，``NotificationConfig`` ``[0.0, 1.0]``（÷100）。
 """
 
 from __future__ import annotations
@@ -73,7 +40,7 @@ class TestNotificationConfigParity(unittest.TestCase):
         """构造 ``NotificationConfig`` 传越界整数，看 clamp 后是否 = Pydantic 上界。
 
         用 ``model_validate(dict)`` 而非 ``**dict`` 解包，是为了让静态类型检查
-        （``ty check``）不去尝试匹配每个 BaseModel 字段的精确类型——动态字段名
+        （``ty check``）不去尝试匹配每个 BaseModel 字段的精确类型；动态字段名
         本来就走 dict 验证更合适。
         """
         cfg = NotificationConfig.model_validate({field: oversized_input})

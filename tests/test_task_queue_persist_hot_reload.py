@@ -1,17 +1,7 @@
-"""P6R-1 回归：update_auto_resubmit_timeout_for_all 必须触发持久化。
+"""``update_auto_resubmit_timeout_for_all`` 必须在有任务变更时调用 ``_persist()``。
 
-背景：
-    web_ui_config_sync 在配置热更新时会调用
-    TaskQueue.update_auto_resubmit_timeout_for_all(new_timeout) 修改所有进行中任务。
-    历史实现直接改内存但不调用 _persist()，导致：
-      1. 进程重启后从快照恢复时 auto_resubmit_timeout 仍是旧值；
-      2. 与 add_task/complete_task/remove_task/set_active_task/clear_completed_tasks
-         的写盘策略不一致，破坏了"状态变更即持久化"的契约。
-
-这里通过真实持久化文件 + 新进程风格 restore 验证：
-  - 有任务被更新 → 文件 mtime / 内容发生变化；
-  - 重新实例化 TaskQueue(persist_path=...) → auto_resubmit_timeout 恢复为新值；
-  - 没有任务被更新时不触发多余写盘。
+用真实持久化文件验证：更新后 mtime/内容变化，新 ``TaskQueue`` 实例能 restore 新超时；
+``updated==0`` 时不无谓写盘。
 """
 
 from __future__ import annotations

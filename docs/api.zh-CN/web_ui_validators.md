@@ -2,11 +2,11 @@
 
 > 英文 signature-only 版本（仅函数 / 类签名速查）：[`docs/api/web_ui_validators.md`](../api/web_ui_validators.md)
 
-网络安全配置验证 & 超时校验 — 从 web_ui.py 提取的纯函数。
+网络安全配置验证和超时校验，从 web_ui.py 提取的纯函数。
 
 ``network_security`` 里"一条 IP / 网段算不算有效、写成什么样"只在这里判断一次：
 Web UI 的访问控制用这些函数，``ConfigManager`` 保存和读取配置时也用它们
-（``config_modules.network_security``），两边不会各养一份慢慢走样的拷贝（R843）。
+（``config_modules.network_security``），两边共用同一套判断，避免规则漂移。
 
 ## 函数
 
@@ -76,7 +76,7 @@ Web UI 的访问控制用这些函数，``ConfigManager`` 保存和读取配置�
 
 拦截名单丢掉一项，那个地址就没有被拦住；放行名单丢掉一项只是少放行一个。所以读配置文件的
 一侧（``ConfigManager.get_network_security_config``）遇到这样的名单，不把这一段当成一份能用的
-配置（R920）。没写（``None``）、空列表、只有空白的条目都不是问题。说明里只有类型和位置，
+配置。没写（``None``）、空列表、只有空白的条目都不是问题。说明里只有类型和位置，
 没有内容：读不懂的那一项可能是贴错了地方的令牌。
 
 ### `validate_trusted_hosts(hosts: Any) -> list[str]`
@@ -88,7 +88,7 @@ Validate explicit Host allowlist entries while preserving hostname form.
 ``trusted_proxy_hops``：0 到 ``MAX_TRUSTED_PROXY_HOPS`` 的整数。
 
 没写（``None``）是 1，不作声；写坏了（布尔、字符串、小数、越界）也按 1 处理并记一条
-WARNING，与没配置时的行为一致（R849）。
+WARNING，与没配置时的行为一致。
 
 ### `validate_network_security_config(config: Any) -> dict[str, Any]`
 

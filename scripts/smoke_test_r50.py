@@ -1,24 +1,8 @@
-"""R50 端到端物理冒烟脚本。
+"""真进程 SSE 冒烟：``sse-stats`` 字段、``config_changed`` 事件与 debounce。
 
-目的：在没有 mock 的真实进程里验证：
-
-  1. ``/api/system/sse-stats`` 端点真的能返回有效 JSON（R47 端点活着，R50-A
-     依赖它跨进程拉取计数器）。
-  2. ``_emit_config_changed_to_sse_bus`` 真的让 ``/api/events`` 流式 endpoint
-     吐出 ``event: config_changed`` 帧（R48 端到端通路）。
-  3. 在 250 ms 内连续触发 5 次 emit，``/api/events`` 只收到 1 帧（R50-B debounce
-     真的生效）。
-  4. ``stats_snapshot`` 的 ``emit_total`` 在 step (3) 之后增量 == 1（不是 5），
-     再次交叉验证 debounce。
-
-执行约束：
-- 用 werkzeug 内置 dev server 在 127.0.0.1 random port 起，不依赖外网；
-- 用 httpx 同步 client streaming 抓 SSE，超时 5 秒避免死循环；
-- 全程在单 process 内完成，便于 CI 工作流复用。
-
-退出码：
-- 0：所有 4 项校验通过；
-- 1：任意一项失败，stderr 写人类可读的 reason。
+在随机端口起最小 Web UI，校验 ``GET /api/system/sse-stats``、
+``/api/events`` 流，以及连发 emit 后 ``emit_total`` 增量。失败时 stderr
+打印原因并 exit 1。
 """
 
 from __future__ import annotations
@@ -83,7 +67,6 @@ def _check_stats_endpoint(host: str, port: int) -> dict[str, Any]:
         "history_size",
         "heartbeat_total",
         "oversize_drops",
-        # R205 (cycle 9) · AIIA_SSE_SCHEMA_VALIDATE: 暴露当前 sticky mode
         "schema_validate_mode",
         "schema_violation_total",
     )

@@ -1,23 +1,14 @@
-"""R713 回归护栏：「关闭 Web UI」成功后渲染终态卡片，而非刷新到错误页。
+"""「关闭 Web UI」成功后渲染终态卡片，不要刷新到错误页。
 
-背景（深巡「关闭后显示的页面」）：
+旧 ``closeInterface`` 在 ``/api/close`` 成功后 ``reload``，而服务端很快 shutdown，
+用户常落到 offline 页或浏览器错误页，主动关闭却像故障。
 
-旧流程 ``closeInterface`` 在 ``/api/close`` 成功后固定 2 秒
-``window.location.reload()``——但服务端 0.5s 后已经 shutdown，reload
-只能落到 PWA Service Worker 的 ``offline.html``（「无法连接 + 重试」
-故障语义页：重试按钮永远无效、后台指数退避 ping 空转），无 SW 时更
-是浏览器原生错误页。用户明明是**主动关闭**，看到的却是"出故障了"。
+契约：
 
-R713 契约：
-
-1. ``/api/close`` 成功分支调用 ``renderClosedTerminalState()`` 原地
-   渲染「已关闭」终态卡片并 ``return``——**不再刷新**；失败分支保留
-   ``refreshPageSafely`` 兜底（服务可能仍在运行，刷新可恢复视图）。
-2. ``renderClosedTerminalState`` 必须：停 SSE（含重连定时器，走
-   ``_disconnectSSE``）、销毁 Lottie 生命周期、换 closedTitle /
-   closedHint 文案（并摘 data-i18n 防 translateDOM 迟到覆盖）、隐藏
-   等待进度条 / 关闭按钮 / SSE 徽章。
-3. 三语 locale 必须提供 ``status.closedTitle`` / ``status.closedHint``。
+1. ``/api/close`` 成功时调用 ``renderClosedTerminalState()`` 并 ``return``；失败仍可用 ``refreshPageSafely``。
+2. ``renderClosedTerminalState`` 停 SSE（``_disconnectSSE``）、处理 Lottie、设置 closedTitle/closedHint、
+   移除 data-i18n 防迟到翻译覆盖，并隐藏等待区控件。
+3. 三语 locale 提供 ``status.closedTitle`` / ``status.closedHint``。
 """
 
 from __future__ import annotations
@@ -70,7 +61,7 @@ class TestCloseInterfaceContract(unittest.TestCase):
         self.assertIn(
             "return",
             after_render,
-            "R713: 终态渲染后必须 return，绝不能落入 reload——"
+            "终态渲染后必须 return，绝不能落入 reload——"
             "服务已 shutdown，reload 只会把用户带到「无法连接」错误页",
         )
 
@@ -95,8 +86,7 @@ class TestTerminalStateRenderer(unittest.TestCase):
         )
 
     def test_retires_lottie_lifecycle(self) -> None:
-        # R727：不只是销毁——还要登记「已退役」，否则切走再切回标签页时
-        # visibilitychange 会在对勾旁边把嫩芽重新建起来。
+        # 登记「已退役」，否则切标签再回来 visibilitychange 会重建 Lottie。
         self.assertIn("retireHourglassAnimation()", self.body)
         retire = _function_body(self.app, "retireHourglassAnimation")
         self.assertIn("_hourglassLifecycleRetired = true", retire)
@@ -107,8 +97,7 @@ class TestTerminalStateRenderer(unittest.TestCase):
         self.assertIn('t("status.closedHint")', self.body)
 
     def test_strips_data_i18n_before_writing_copy(self) -> None:
-        # R709 教训：不摘 data-i18n，translateDOM 迟到会把终态文案
-        # 覆盖回空态页的默认文案（当时是「暂无交互反馈请求」）
+        # 须移除 data-i18n，否则迟到 translateDOM 会盖回默认空态文案。
         self.assertIn('removeAttribute("data-i18n")', self.body)
 
     def test_hides_waiting_affordances(self) -> None:
@@ -131,7 +120,7 @@ class TestLocaleKeys(unittest.TestCase):
             self.assertNotIn(
                 "closedRefreshing",
                 status,
-                f"{locale} 的 closedRefreshing 应随 R713 一起移除（orphan）",
+                f"{locale} 的 locale 不应再含已废弃的 closedRefreshing 键",
             )
 
 

@@ -1,35 +1,8 @@
-"""R236 / Cycle 15 · F-cycle14-1: ``ty`` must stay in .pre-commit-config.yaml.
+"""``ty check`` stays in ``.pre-commit-config.yaml`` and ``ci_gate.py``.
 
-Why this invariant
-------------------
-
-v1.7.5 release (Cycle 13) was abandoned because ``ty`` (the astral-sh
-type checker, mypy-spirit) caught an `unresolved-attribute` error in
-the release CI step (``Release.yml`` line 53,
-``ci_gate.py --ci``), too late to fix before the tag was pushed. The
-specific error was unfixable type-narrowing on ``re.Match | None``
-using ``self.assertIsNotNone(match)`` instead of the PEP 484 standard
-``assert match is not None``. v1.7.6 supersession was needed.
-
-Root cause: ``ty`` was only in CI, not in the local pre-commit loop.
-The fix (R236, this cycle) promotes ``ty`` to ``.pre-commit-config.yaml``,
-mirroring R226's promotion of the precompress-freshness check.
-
-This invariant prevents R236 from being silently removed (e.g. someone
-"cleaning up slow hooks" without realizing the cost). The hook is
-~1s per commit but saves an entire abandoned release cycle.
-
-What this test guards
----------------------
-
-* The hook id ``ty-check`` exists in ``.pre-commit-config.yaml``.
-* The hook entry actually runs ``ty check`` (not a no-op rename).
-* The hook filter matches ``.py`` files (would be silly to only run
-  ``ty`` on ``.md`` files).
-* The hook runs at the default ``[pre-commit]`` stage (not skipped to
-  manual/pre-push, which would defeat the local-feedback purpose).
-* ``ci_gate.py`` still runs ``ty check`` as the canonical authority
-  (CI must stay the source of truth — pre-commit is a fast shadow).
+A release once failed in CI because ``ty`` ran only there, not locally.
+Guards: hook id ``ty-check`` runs ``ty check`` on ``.py`` at pre-commit
+stage; CI still runs ``ty`` as the authority.
 """
 
 from __future__ import annotations
@@ -64,11 +37,11 @@ class TestTyCheckHookExists(unittest.TestCase):
         self.assertIsNotNone(
             hook,
             msg=(
-                "R236 invariant: .pre-commit-config.yaml 必须包含 id='ty-check' "
-                "hook。R236 把 ty 从 CI-only 提到 pre-commit, 防止 v1.7.5-style "
-                "release 失败 (本地不跑 ty, 推到 CI 才发现, 已经太晚)。如果你"
-                "想移除这个 hook, 必须先在 ai-intervention-agent 工具里问业主"
-                "理由 (ty check ~1s 不该是 'slow hook')。"
+                ".pre-commit-config.yaml 必须包含 id='ty-check' hook。"
+                "ty 须在 commit 前本地运行，防止 v1.7.5-style release 失败 "
+                "(本地不跑 ty, 推到 CI 才发现, 已经太晚)。如果你想移除这个 hook, "
+                "必须先在 ai-intervention-agent 工具里说明理由 "
+                "(ty check ~1s 不该是 'slow hook')。"
             ),
         )
 
@@ -81,7 +54,7 @@ class TestTyCheckHookExists(unittest.TestCase):
             "ty check",
             entry,
             msg=(
-                f"R236 invariant: ty-check hook 的 entry 必须真正运行 ``ty check`` "
+                f"ty-check hook 的 entry 必须真正运行 ``ty check`` "
                 f"(当前: {entry!r})。被静默改成 no-op (e.g. 'echo skip') 会让 "
                 "v1.7.5-style 失败再次发生且更隐蔽 (CI 通过 + 本地 hook 通过, "
                 "但实际什么都没检查)。"
@@ -97,9 +70,9 @@ class TestTyCheckHookExists(unittest.TestCase):
             ".py",
             files,
             msg=(
-                f"R236 invariant: ty-check hook 的 files filter 必须匹配 .py "
-                f"(当前: {files!r}). 如果改成 .md 之类, hook 永远不会被任何 "
-                "Python 改动触发, 等于失效。"
+                f"ty-check hook 的 files filter 必须匹配 .py "
+                f"(当前: {files!r}). 如果改成 .md 之类，hook 永远不会被任何 "
+                "Python 改动触发，等于失效。"
             ),
         )
 
@@ -115,10 +88,10 @@ class TestTyCheckHookRunsAtPreCommitStage(unittest.TestCase):
         forbidden_only_stages = {"manual", "pre-push", "post-commit"}
         if set(stages).issubset(forbidden_only_stages):
             self.fail(
-                f"R236 invariant: ty-check hook stages = {stages!r}, 但 ty 必须"
+                f"ty-check hook stages = {stages!r}, 但 ty 必须"
                 f"在 [pre-commit] 阶段 (default) 跑才能在 commit 前 fail-closed。"
                 "只跑在 manual/pre-push/post-commit 等于把 ty 推回到 push 之后, "
-                "失去 R236 缩短反馈链的全部意义。"
+                "无法在 commit 前拦住类型错误。"
             )
 
 
@@ -131,10 +104,10 @@ class TestCiGateStillRunsTy(unittest.TestCase):
             '"ty"',
             contents,
             msg=(
-                "R236 invariant: scripts/ci_gate.py 仍必须包含 ty check 调用。"
+                "scripts/ci_gate.py 仍必须包含 ty check 调用。"
                 "把 ty 从 CI 移除 (即使加了 pre-commit) 会让漏装 hook 的开发者"
-                "或 ``--no-verify`` push 路径直接绕过类型检查, 回到 R236 之前"
-                "的状态。pre-commit 是开发者速度优化, CI 是契约。两者并行。"
+                "或 ``--no-verify`` push 路径直接绕过类型检查。"
+                "pre-commit 是开发者速度优化，CI 是契约。两者并行。"
             ),
         )
 

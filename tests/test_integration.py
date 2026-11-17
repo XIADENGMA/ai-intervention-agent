@@ -1,9 +1,4 @@
-"""
-AI Intervention Agent - 集成测试
-
-针对 server.py 和 web_ui.py 的基础集成测试
-使用 mock 和 patch 来模拟服务器行为
-"""
+"""``server.py`` 与 ``web_ui.py`` 的基础集成测试（mock / patch）。"""
 
 import base64
 import io
@@ -12,9 +7,7 @@ import sys
 import unittest
 from typing import Any
 
-# ============================================================================
-# web_ui.py 集成测试
-# ============================================================================
+# web_ui.py
 
 
 class TestWebFeedbackUICreation(unittest.TestCase):
@@ -211,7 +204,7 @@ class TestWebFeedbackUIFlaskApp(unittest.TestCase):
 
         js = response.data.decode("utf-8", errors="ignore")
         response.close()  # 避免 send_from_directory 返回的文件句柄在测试结束后仍未释放
-        # 关键点：multi_task.js 在更新描述后应调用 loadMathJaxIfNeeded 触发按需加载与渲染
+        # multi_task.js 更新描述后应调用 loadMathJaxIfNeeded 按需加载与渲染
         self.assertIn("loadMathJaxIfNeeded", js)
 
     def test_static_assets_not_rate_limited(self):
@@ -340,9 +333,7 @@ class TestWebFeedbackUINotificationConfig(unittest.TestCase):
         self.assertIn(payload.get("status"), ("success", "skipped"))
 
 
-# ============================================================================
-# web_ui.py 图片上传集成测试（/api/submit）
-# ============================================================================
+# web_ui 图片上传 /api/submit
 
 
 class TestWebFeedbackUIImageUpload(unittest.TestCase):
@@ -431,9 +422,7 @@ class TestWebFeedbackUIImageUpload(unittest.TestCase):
         self._assert_last_image("image/webp")
 
 
-# ============================================================================
-# server.py 集成测试
-# ============================================================================
+# server.py
 
 
 class TestServerImport(unittest.TestCase):
@@ -525,9 +514,7 @@ class TestValidateInput(unittest.TestCase):
             self.skipTest("无法测试 validate_input")
 
 
-# ============================================================================
-# 配置和环境测试
-# ============================================================================
+# 配置与环境
 
 
 class TestConfigIntegration(unittest.TestCase):
@@ -582,13 +569,7 @@ class TestTaskQueueIntegration(unittest.TestCase):
 
 
 class TestMultiTaskAPI(unittest.TestCase):
-    """多任务 API 测试 - 针对本次修复新增
-
-    测试场景：
-    1. 多任务列表 API 响应格式
-    2. 任务状态过滤
-    3. 任务完成后的列表更新
-    """
+    """多任务列表 API：响应格式、状态值与统计一致性。"""
 
     @classmethod
     def setUpClass(cls):

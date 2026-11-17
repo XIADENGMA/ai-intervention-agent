@@ -1,17 +1,7 @@
-"""L4·G2 – 守护 ``aiia-i18n/no-missing-i18n-key`` ESLint rule。
+"""ESLint rule ``aiia-i18n/no-missing-i18n-key`` stays wired in the VS Code package.
 
-规则定义在 ``packages/vscode/eslint-plugin-aiia-i18n.mjs``，由
-``packages/vscode/eslint.config.mjs`` 接入所有 JS/MJS。两文件编辑场景
-割裂（写规则 vs 改项目配置），容易意外 disable。本测试：
-  1. 喂 bad fixture（``t('not.a.real.key')``）→ 至少 1 条 ruleId
-     ``aiia-i18n/no-missing-i18n-key`` 的报错；
-  2. 喂 control fixture（``t('validation.invalidFile')``，真实 key）→
-     该规则 0 报错。
-
-Hermetic：``--stdin`` + ``--stdin-filename`` 给一个 ``packages/vscode/`` 下并不
-存在的文件名（flat-config 要求 input path 在 config root 里），源码从系统临时目录里
-的一份文件重定向进去，仓库里不写任何东西；``--format json`` 解析。``npx eslint`` 不在
-PATH（纯 Python 环境）时 SKIP。
+规则在 ``eslint-plugin-aiia-i18n.mjs``，由 ``eslint.config.mjs`` 启用。本测试：坏 key 必须报错；
+真实 key 不报错。用 ``--stdin`` + 虚构 ``--stdin-filename`` 喂源码，不在仓库里落盘；无 ``npx`` 时 SKIP。
 """
 
 from __future__ import annotations
@@ -61,12 +51,7 @@ _STDIN_FILENAME = "aiia_i18n_fixture.js"
 def _run_eslint(js_source: str) -> list[dict]:
     """Run ESLint against ``js_source`` using the real project config.
 
-    源码从 stdin 进去：在系统临时目录里放一份，用 shell 重定向喂给 ``--stdin``，
-    ``--stdin-filename`` 让 flat config 把它当成 ``packages/vscode/`` 下的一个 JS 文件。
-    以前这里在 ``packages/vscode/`` 里写一个 ``tmpXXXX.js`` 再让 ESLint 去读：它存在的
-    约 0.3 秒里，别的 xdist worker 里遍历这个目录的测试（R753 的全仓库扫描）会碰上
-    一个已经列出来、读的时候却没了的文件，``FileNotFoundError``——整套测试里偶发一次
-    失败，和任何改动都无关（一次完整运行里这样的文件出现三次）。
+    源码从系统临时文件经 stdin 喂入，避免在 ``packages/vscode/`` 里写短命文件导致 xdist 竞态。
     """
     with tempfile.NamedTemporaryFile(
         mode="w",

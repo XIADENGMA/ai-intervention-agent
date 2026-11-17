@@ -1,24 +1,12 @@
-"""R185：``scripts/check_tag_push_safety.py`` 的 CVE gate 契约。
+"""``scripts/check_tag_push_safety.py`` 的 CVE gate 契约。
 
-闭合 CR#14 §F-4：在 tag push 前提供 local pre-push CVE 检查
-（不放进 release.yml，因为 GitHub Actions 的 ``vulnerability-
-alerts: read`` 权限是 2026-04 新加的、feature-flagged、runner
-端尚未广泛 enable；本地 ``gh`` 用 user PAT 没有这个 gate）。
+tag push 前在本地用 ``gh`` 查 Dependabot 开放告警（Actions 侧权限尚未普遍可用）。
 
-本套件覆盖五层：
-
-1. **URL parsing 边界**：``_parse_origin_owner_repo`` 在 SSH /
-   HTTPS / 带与不带 ``.git`` 后缀 / 非 GitHub host / 完全错乱
-   的输入下都按合约返回。
-2. **CVE 查询**：``_query_open_alerts`` 在 ``gh`` 不存在 /
-   subprocess 失败 / JSON 解析失败 / 严重级过滤 等场景的行为。
-3. **CVE gate 主流程**：``_check_cve_gate`` 在 ``gh`` 缺失 /
-   远端不识别 / 拉取失败 / 0 alert / 1+ blocker 五个分支返回
-   正确 exit code + alert 列表。
-4. **CLI flags**：``--check-cve`` / ``--no-check-cve`` /
-   ``--allow-cve`` / ``--cve-severity`` 的解析和默认值。
-5. **端到端 ``main()``**：在 mock gh 的前提下跑真实 CLI，验证
-   exit code、stderr 包含 "R185"、阻断/放行行为对齐。
+1. ``_parse_origin_owner_repo``：SSH/HTTPS、``.git`` 后缀、非 GitHub host、异常输入；
+2. ``_query_open_alerts``：``gh`` 缺失、subprocess 失败、JSON 解析、严重级过滤；
+3. ``_check_cve_gate``：gh 缺失、远端无效、拉取失败、0 告警、阻塞告警时的 exit code；
+4. CLI：``--check-cve`` / ``--no-check-cve`` / ``--allow-cve`` / ``--cve-severity``；
+5. ``main()``：mock ``gh`` 时 exit code、stderr WARNING、阻断与放行。
 """
 
 from __future__ import annotations
@@ -35,10 +23,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _load_module() -> ModuleType:
-    """Load ``scripts/check_tag_push_safety.py`` by absolute path.
+    """用绝对路径加载 ``scripts/check_tag_push_safety.py``。
 
-    与 R183 测试同款 ``importlib.util`` 加载，避开 ``sys.path``
-    注入（``ty`` 无法静态识别 sys.path mutation）。
+    ``importlib.util`` 加载，避免 ``sys.path`` 注入（``ty`` 无法静态识别）。
     """
     path = REPO_ROOT / "scripts" / "check_tag_push_safety.py"
     spec = importlib.util.spec_from_file_location("check_tag_push_safety_uut", path)
@@ -161,15 +148,10 @@ class TestR185QueryOpenAlerts(unittest.TestCase):
             )
 
     def test_gh_api_rate_limit_returns_none(self) -> None:
-        """CR#16 F-2：``gh api`` 命中 GitHub API rate-limit 时 (HTTP 403,
-        ``X-RateLimit-Remaining: 0``) 返回非 0 退出码，subprocess.run 抛
-        ``CalledProcessError``——本测试 documents 这条 path 也走 fail-safe
-        return None，让 main() 把 "未知" 当 ``(2, None)`` 处理，输出
-        WARNING 后 fail-open 放行。
+        """``gh api`` 命中 rate-limit（HTTP 403）时走 fail-safe：返回 None。
 
-        Rationale: 我们刻意**不**区分 "rate-limit / 网络 / gh 未登录 /
-        Dependabot 关闭" 这几种 None-return 子情况——所有"无法判断" 都
-        归一处理成 "warn + pass"，让 CI 不因为外部依赖抖动而误阻发布。
+        ``main()`` 把未知当 ``(2, None)``，打 WARNING 后 fail-open。
+        不区分 rate-limit、网络、未登录、Dependabot 关闭等 None 子情况。
         """
         # gh CLI 在 rate-limit 时 stderr 含 "API rate limit exceeded" + 退出 1
         rate_limit_err = subprocess.CalledProcessError(
@@ -188,9 +170,7 @@ class TestR185QueryOpenAlerts(unittest.TestCase):
             )
 
     def test_gh_api_unauthorized_returns_none(self) -> None:
-        """CR#16 F-2 续：``gh`` 未 ``gh auth login`` 时 401/403，同样走
-        None return path——不阻断发布，仅 WARN。
-        """
+        """``gh`` 未登录时 401/403 同样返回 None，不阻断发布，仅 WARN。"""
         not_logged_in_err = subprocess.CalledProcessError(
             returncode=1,
             cmd="gh",
@@ -306,7 +286,7 @@ class TestR185CliFlags(unittest.TestCase):
     """``--check-cve`` / ``--allow-cve`` / ``--cve-severity`` 解析。"""
 
     def test_check_cve_default_off(self) -> None:
-        """默认 OFF——保留旧行为，opt-in 时才跑 CVE gate。"""
+        """默认 OFF，保留旧行为；opt-in 时才跑 CVE gate。"""
         from io import StringIO
 
         with (
@@ -360,7 +340,7 @@ class TestR185CliFlags(unittest.TestCase):
             rc = M.main(["--check-cve", "--allow-cve"])
             self.assertEqual(rc, 0)
             self.assertIn("--allow-cve", stderr.getvalue())
-            self.assertIn("R185", stderr.getvalue())
+            self.assertIn("WARNING:", stderr.getvalue())
 
     def test_blocker_without_allow_cve_fails(self) -> None:
         from io import StringIO
@@ -376,7 +356,7 @@ class TestR185CliFlags(unittest.TestCase):
             self.assertEqual(rc, 1)
 
     def test_unknown_state_does_not_block(self) -> None:
-        """gate 返回 ``(2, None)``（gh 未装等）应放行——fail-open。"""
+        """gate 返回 ``(2, None)``（gh 未装等）应放行，fail-open。"""
         from io import StringIO
 
         with (

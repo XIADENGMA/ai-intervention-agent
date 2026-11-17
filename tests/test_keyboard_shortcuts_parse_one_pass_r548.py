@@ -1,4 +1,4 @@
-"""R548 regression coverage for one-pass keyboard shortcut parsing."""
+"""One-pass keyboard shortcut parsing in ``keyboard-shortcuts.js``."""
 
 from __future__ import annotations
 

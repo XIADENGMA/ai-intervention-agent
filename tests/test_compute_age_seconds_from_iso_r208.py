@@ -1,30 +1,7 @@
-"""R208 / Cycle 10 · F-204-2 · `_compute_age_seconds_from_iso` helper tests。
+"""``_compute_age_seconds_from_iso`` 边界与返回值契约。
 
-设计目标
-========
-
-R208 把 R199 ``GET /api/system/api-token-info`` endpoint inline 的
-age 计算与 R204 ``_safe_token_age_seconds()`` helper 的 age 计算
-统一到 module-level ``_compute_age_seconds_from_iso(rotated_at)``
-共享 helper。之前两份 verbatim duplicated, 任何 bug fix 必须同步,
-R204 ``TestEndpointMetricParity`` 在运行时验证一致。R208 在 source
-level 消除 drift 风险。
-
-本测试覆盖共享 helper 的所有边界 case (从 R204 helper test + R199
-endpoint test 合并精简而来)；R199 + R204 自己的 test 保留, 验证
-调用点行为不变 (regression)。
-
-测试覆盖 (13 cases / 4 invariant class)
-========================================
-
-1. **TestNonStringInput** (3): None / int / dict 非 str 输入 → None
-2. **TestEmptyString** (1): "" / "   " 空 / whitespace → None
-3. **TestMalformedTimestamp** (3): 完全乱码 / 部分 ISO / 月份 13 →
-   None (ValueError 被 catch)
-4. **TestValidTimestamp** (6): UTC Z 后缀 / +00:00 / 整数秒 / 浮点秒 /
-   45 天前 / 刚刚 (0/1 秒前) → 正确 int
-5. **TestFutureTimestamp** (2): 未来 1 秒 / 未来 1 天 → None (clock
-   skew 防御)
+覆盖非 str、空串、非法 ISO、合法 UTC（Z 与 +00:00）、未来时间戳。
+成功路径返回 ``int`` 秒数，不返回浮点。
 """
 
 from __future__ import annotations
@@ -46,7 +23,7 @@ from ai_intervention_agent.web_ui_routes.system import (
 
 
 def _iso_ago(*, seconds: float = 0, days: float = 0) -> str:
-    """生成 N 秒 / 天前的 UTC Z 时间戳, helper-friendly。"""
+    """生成 N 秒 / 天前的 UTC Z 时间戳，helper-friendly。"""
     ts = datetime.now(UTC) - timedelta(seconds=seconds, days=days)
     return ts.isoformat().replace("+00:00", "Z")
 
@@ -62,7 +39,7 @@ def _iso_future(*, seconds: float = 0, days: float = 0) -> str:
 
 
 class TestNonStringInput(unittest.TestCase):
-    """非 str 输入全部 → None (helper 不抛, caller 不必预先 isinstance)。"""
+    """非 str 输入全部 → None（helper 不抛，caller 不必预先 isinstance）。"""
 
     def test_none_input(self) -> None:
         self.assertIsNone(_compute_age_seconds_from_iso(None))
@@ -90,13 +67,13 @@ class TestEmptyString(unittest.TestCase):
 
 
 class TestMalformedTimestamp(unittest.TestCase):
-    """脏数据 → None (catch ValueError + TypeError, 不抛)。"""
+    """脏数据 → None（catch ValueError + TypeError，不抛）。"""
 
     def test_random_gibberish(self) -> None:
         self.assertIsNone(_compute_age_seconds_from_iso("not_a_date"))
 
     def test_partial_iso(self) -> None:
-        """``2026-01`` 缺日, fromisoformat 在 3.11 之前不允许 (3.11+
+        """``2026-01`` 缺日，fromisoformat 在 3.11 之前不允许 (3.11+
         允许 partial date 但意义不同)。这里测一种确实非法的形式。"""
         self.assertIsNone(_compute_age_seconds_from_iso("2026-13-01"))  # 月份 13
 
@@ -106,18 +83,16 @@ class TestMalformedTimestamp(unittest.TestCase):
         )
 
 
-# ---------------------------------------------------------------------------
-# 4. Valid timestamp → 正确 int
-# ---------------------------------------------------------------------------
+# Valid timestamp → int
 
 
 class TestValidTimestamp(unittest.TestCase):
     def test_utc_z_suffix_30_seconds_ago(self) -> None:
-        """Z 后缀必须被识别 (Python 3.10 兼容兜底, 3.11+ 原生 OK)。"""
+        """Z 后缀必须被识别（Python 3.10 兼容兜底，3.11+ 原生 OK）。"""
         result = _compute_age_seconds_from_iso(_iso_ago(seconds=30))
         self.assertIsNotNone(result)
         assert result is not None
-        # 时钟漂移容忍 ±3 秒 (CI 慢机器)
+        # 时钟漂移容忍 ±3 秒（CI 慢机器）
         self.assertGreaterEqual(result, 27)
         self.assertLessEqual(result, 33)
 
@@ -132,7 +107,7 @@ class TestValidTimestamp(unittest.TestCase):
         self.assertLessEqual(result, 63)
 
     def test_45_days_ago(self) -> None:
-        """NIST 建议 token rotate 期 30-90 天, 中点 45 天 case。"""
+        """NIST 建议 token rotate 期 30-90 天，中点 45 天 case。"""
         result = _compute_age_seconds_from_iso(_iso_ago(days=45))
         self.assertIsNotNone(result)
         assert result is not None
@@ -141,7 +116,7 @@ class TestValidTimestamp(unittest.TestCase):
         self.assertLessEqual(result, expected + 60)
 
     def test_just_now_returns_small_int(self) -> None:
-        """刚刚 (0 秒前) → 结果应是 0 或非常小的 int。"""
+        """刚刚（0 秒前） → 结果应是 0 或非常小的 int。"""
         result = _compute_age_seconds_from_iso(_iso_ago(seconds=0))
         self.assertIsNotNone(result)
         assert result is not None
@@ -149,14 +124,13 @@ class TestValidTimestamp(unittest.TestCase):
         self.assertLessEqual(result, 3)
 
     def test_returns_int_type_not_float(self) -> None:
-        """**契约**: 返回类型必须是 int (不是 float), 让 caller json.dumps
-        输出整数而非 1234.5 (用户 / Grafana 不期望浮点秒)。"""
+        """成功路径返回 ``int``，便于 JSON 与监控面板显示整秒。"""
         result = _compute_age_seconds_from_iso(_iso_ago(seconds=10))
         self.assertIsNotNone(result)
         self.assertIsInstance(result, int)
 
     def test_fractional_seconds_in_timestamp_still_returns_int(self) -> None:
-        """ISO 含微秒 (``...T00:00:00.123456Z``) 也能解析, 整数秒返回。"""
+        """ISO 含微秒 (``...T00:00:00.123456Z``) 也能解析，整数秒返回。"""
         ts_str = (datetime.now(UTC) - timedelta(seconds=10.5)).isoformat()
         result = _compute_age_seconds_from_iso(ts_str.replace("+00:00", "Z"))
         self.assertIsNotNone(result)
@@ -172,7 +146,7 @@ class TestValidTimestamp(unittest.TestCase):
 
 
 class TestFutureTimestamp(unittest.TestCase):
-    """未来时间戳 → None。0 也不合适——dashboard 看到 0 会误以为刚轮换。"""
+    """未来时间戳 → None。0 也不合适：dashboard 看到 0 会误以为刚轮换。"""
 
     def test_one_second_in_future_returns_none(self) -> None:
         self.assertIsNone(_compute_age_seconds_from_iso(_iso_future(seconds=10)))
@@ -182,7 +156,7 @@ class TestFutureTimestamp(unittest.TestCase):
 
 
 class TestImportPlacementPerfInvariant(unittest.TestCase):
-    """R470: hot age helper must not repeat stdlib import binding per call."""
+    """age helper 不得在每次调用时重复绑定 stdlib import。"""
 
     def test_compute_age_helper_has_no_local_datetime_import(self) -> None:
         source = inspect.getsource(_compute_age_seconds_from_iso)

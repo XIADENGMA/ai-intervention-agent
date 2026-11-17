@@ -1,59 +1,8 @@
-"""R144 · 键盘快捷键 cheatsheet overlay（按 ? 弹出）契约测试。
+"""按 ``?`` 弹出的键盘快捷键 cheatsheet overlay 契约。
 
-背景
-----
-
-R131d 的 Alt+1..9（Quick Phrases）+ R140 的 Ctrl+Enter / Enter 提交模式
-等隐藏快捷键 discoverability 不足——新用户不打开源码 / changelog 就发
-现不了。GitHub / GitLab / Linear 都用 ``?`` 触发快捷键 cheatsheet 浮
-层成为行业范式。
-
-R144 落地一个最小可行 overlay：
-
-* 触发：任意 input/textarea/contenteditable **不 focus** 时按 ``?``
-  (Shift+/)；textarea 中 ``?`` 仍是字符（不打扰键盘党正常输入）。
-* 关闭：Esc / 点击遮罩 / 卡片外。卡片内点击不冒泡（防误关）。
-* 静态列出 6 条 shortcut（``? / Esc / Alt+1-9 / Ctrl+Enter / Enter /
-  Shift+Enter``），i18n 全覆盖，不依赖 localStorage（无状态 UI）。
-
-设计契约（共 ~28 cases）：
-
-1. **JS 文件存在 + 关键常量** — ``OVERLAY_ID`` /``TRIGGER_KEY="?"``
-   / ``SHORTCUTS`` 列表 6 条。
-
-2. **API 表面** — ``window.AIIA_KEYBOARD_SHORTCUT_HELP`` 暴露
-   ``showOverlay`` / ``hideOverlay`` / ``isOverlayOpen`` /
-   ``_shouldTriggerHelp`` / ``_isTypingTarget`` 共 5 项 + 3 个常量。
-
-3. **HTML 集成** — ``web_ui.html`` 含 ``<script
-   src="/static/js/keyboard_shortcut_help.js?v={{
-   keyboard_shortcut_help_version }}"``，``defer``，``nonce``。
-
-4. **template context** — ``_get_template_context`` 计算
-   ``keyboard_shortcut_help_version``。
-
-5. **CSS 选择器与品牌色** — main.css 含 ``.aiia-kshelp-overlay``、
-   ``.aiia-kshelp-card``、``.aiia-kshelp-key`` 等核心选择器；用
-   ``var(--text-primary, ...)`` 等 fallback 模式（与 R138 charCounter
-   同款）。
-
-6. **i18n 全覆盖** — 中英两份 locale 的 ``shortcuts`` namespace 必含
-   新增的 ``helpSubtitle / helpEscHint /
-   submitCtrlEnter / submitEnter / newline`` 5 个 key；既有
-   ``helpTitle / showHelp / closeModal`` 复用不变。
-
-7. **触发条件 (_shouldTriggerHelp 契约描述)** — 源码中含「不在 input
-   / textarea / contenteditable focus 时拦截」的语义注释 ；触发键
-   是 ``?``。
-
-8. **CSP / XSS 安全** — JS 全部用 ``createElement`` + ``textContent``，
-   无 ``innerHTML`` / ``insertAdjacentHTML``。
-
-9. **优雅降级** — i18n 模块未加载（``window.AIIA_I18N`` 缺失或 ``t``
-   不是函数）时，``_t`` 兜底返回 fallback；不抛错。
-
-10. **Capture phase 监听** — 源码中 ``addEventListener("keydown", ...,
-    true)`` 显式 capture（与 R140 同款架构，确保先于其他 keydown 拦截）。
+非输入焦点时 ``?`` 打开浮层；Esc/点遮罩关闭。列出 6 条快捷键，i18n 全覆盖。
+检查 JS API、``web_ui.html`` script（defer+nonce）、CSS 选择器、
+locale keys、输入焦点判断、无 innerHTML、i18n 降级与 capture 阶段 keydown。
 """
 
 from __future__ import annotations
@@ -90,7 +39,7 @@ LOCALE_EN = (
 
 
 class TestJsFileExists(unittest.TestCase):
-    """JS 文件存在 + 关键 IIFE 与常量结构。"""
+    """JS 文件存在，且 IIFE 与常量结构符合预期。"""
 
     def test_js_file_exists(self):
         self.assertTrue(JS_PATH.exists(), f"missing {JS_PATH}")
@@ -116,7 +65,7 @@ class TestConstants(unittest.TestCase):
         self.assertIn('var TRIGGER_KEY = "?";', self.src)
 
     def test_shortcuts_array_six_items(self):
-        # 6 个 shortcut 条目 —— 数 SHORTCUTS 列表里 i18nKey 的出现次数
+        # 6 个 shortcut 条目：数 SHORTCUTS 列表里 i18nKey 的出现次数
         keys_in_table = (
             "shortcuts.showHelp",
             "shortcuts.closeModal",
@@ -157,7 +106,7 @@ class TestApiSurface(unittest.TestCase):
 
 
 class TestHtmlIntegration(unittest.TestCase):
-    """``web_ui.html`` 含 R144 的 <script> 标签（defer + nonce + cache-busting）。"""
+    """``web_ui.html`` 含 keyboard_shortcut_help.js 的 script（defer + nonce）。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -170,15 +119,15 @@ class TestHtmlIntegration(unittest.TestCase):
         )
 
     def test_script_has_defer_and_nonce(self):
-        # 把 R144 的 <script> 块整段抓出来检查 defer / nonce
+        # 抓 keyboard_shortcut_help script 块检查 defer / nonce
         match = re.search(
             r"<script[^>]*keyboard_shortcut_help\.js[^>]*>",
             self.html,
         )
         self.assertIsNotNone(
-            match, "R144 script tag must exist with the keyboard_shortcut_help.js src"
+            match, "script tag must exist with the keyboard_shortcut_help.js src"
         )
-        # 找前后的 <script ... > 全部 —— 注意 HTML 里 <script defer ...><script src=...>，
+        # 找前后的 <script ... > 全部。注意 HTML 里 <script defer ...><script src=...>，
         # match 是单个 <script>...</script> 起始 tag。但 HTML 里 attr 顺序：
         # <script\n      defer\n      src="..."\n      nonce="...">
         # 要 multi-line 匹配，扩大范围
@@ -188,7 +137,7 @@ class TestHtmlIntegration(unittest.TestCase):
         )
         self.assertIsNotNone(
             block_match,
-            "R144 script block must have defer + src + nonce in the right order",
+            "script block must have defer + src + nonce in the right order",
         )
 
 
@@ -205,7 +154,7 @@ class TestTemplateContextWiring(unittest.TestCase):
 
 
 class TestCssSelectors(unittest.TestCase):
-    """main.css 含 R144 选择器，且用 var() fallback 模式。"""
+    """main.css 含 cheatsheet 选择器，且用 var() fallback 模式。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -221,11 +170,11 @@ class TestCssSelectors(unittest.TestCase):
         self.assertIn(".aiia-kshelp-key {", self.css)
 
     def test_uses_css_variables_with_fallback(self):
-        # 与 R138 charCounter 同款 fallback 模式：var(--name, fallback)
+        # var(--name, fallback) 回退写法
         match = re.search(r"var\(--text-primary,\s*#", self.css)
         self.assertIsNotNone(
             match,
-            "R144 CSS should use var(--text-primary, #fallback) pattern "
+            "CSS should use var(--text-primary, #fallback) pattern "
             "for portable theming",
         )
 
@@ -234,7 +183,7 @@ class TestCssSelectors(unittest.TestCase):
         self.assertRegex(
             self.css,
             r"@media\s*\(max-width:\s*480px\)\s*\{[^}]*\.aiia-kshelp-card\s*\{",
-            "R144 CSS must define a 480px responsive collapse",
+            "CSS must define a 480px responsive collapse",
         )
 
 
@@ -284,7 +233,7 @@ class TestI18nCoverage(unittest.TestCase):
                 "shortcuts.showHelp",
                 "shortcuts.closeModal",
             ):
-                self.assertIn(k, flat, f"R144 must reuse legacy key {k} in {path.name}")
+                self.assertIn(k, flat, f"must reuse legacy key {k} in {path.name}")
 
 
 class TestTriggerLogicSemantics(unittest.TestCase):
@@ -321,22 +270,20 @@ class TestSafeDomConstruction(unittest.TestCase):
         self.assertNotIn(
             ".innerHTML",
             self.src,
-            "R144 must not use .innerHTML — CSP / XSS safe construction only",
+            "must not use .innerHTML — CSP / XSS safe construction only",
         )
 
     def test_no_insert_adjacent_html(self):
         self.assertNotIn(
             "insertAdjacentHTML",
             self.src,
-            "R144 must not use insertAdjacentHTML",
+            "must not use insertAdjacentHTML",
         )
 
     def test_uses_create_element(self):
         # 至少 5 处 createElement（dialog / card / title / row / kbd 等）
         n = self.src.count("createElement(")
-        self.assertGreaterEqual(
-            n, 5, f"R144 should use createElement >=5 times (got {n})"
-        )
+        self.assertGreaterEqual(n, 5, f"should use createElement >=5 times (got {n})")
 
 
 class TestGracefulDegradation(unittest.TestCase):
@@ -352,7 +299,7 @@ class TestGracefulDegradation(unittest.TestCase):
         self.assertIn("} catch (_e)", self.src)
 
     def test_returns_fallback_when_i18n_returns_key_back(self):
-        # i18n.t(key) 找不到 key 时通常返回 key 自身（或空 / null）—— _t 检查
+        # i18n.t(key) 找不到 key 时通常返回 key 自身（或空 / null）。_t 检查
         self.assertIn("v !== key", self.src)
 
 
@@ -364,7 +311,7 @@ class TestCapturePhaseListener(unittest.TestCase):
         cls.src = JS_PATH.read_text(encoding="utf-8")
 
     def test_capture_phase_addEventListener(self):
-        # third arg true (capture) —— 与 R140 feedback_submit_mode 同款
+        # addEventListener 第三参 true 为 capture 阶段
         self.assertRegex(
             self.src,
             r'document\.addEventListener\s*\(\s*"keydown"[^,]*,\s*_onKeydown\s*,\s*true\s*\)',

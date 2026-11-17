@@ -1,16 +1,7 @@
-"""``scripts/ci_gate.py`` 在缺 Node/fnm 时必须 fail-closed，除非显式 opt-out。
+"""``ci_gate`` 在缺 Node 和 fnm 时默认 fail-closed，可用 ``AIIA_SKIP_NODE_REDTEAM=1`` 跳过。
 
-历史：v1.5.x 早期 ci_gate 在 ``node`` / ``fnm`` 都缺失时静默 ``warn`` + 跳过
-``red_team_i18n_runtime.mjs``——同 round-6 的 ``docs-check`` warn-only 漂移
-同构。当本地约定升级为 fail-closed 后，本测试锁住两条契约：
-
-1. 默认（环境变量未设置）→ 抛 ``RuntimeError``，错误消息里包含安装指引
-   和 opt-out 提示。
-2. ``AIIA_SKIP_NODE_REDTEAM=1`` → 跳过且仅在 stderr 打 ``[ci_gate] skip:``
-   信号；不抛错，CI 退出码不变（用于本地真没装 Node 的开发者）。
-
-用 monkeypatch 替换 ``_has_cmd`` 模拟"node / fnm 都不存在"，比真的去清空
-``PATH`` 更稳定（避免 uv 自身丢失）。
+无 opt-out 时抛 ``RuntimeError``（含安装与跳过说明）；设 opt-out 时 stderr 打 ``[ci_gate] skip:`` 且不抛错。
+用 monkeypatch 模拟命令缺失，避免清空 ``PATH``。
 """
 
 from __future__ import annotations
@@ -107,9 +98,9 @@ class TestNodeRedteamFailClosed(unittest.TestCase):
 class TestRunWarnHelperStillExists(unittest.TestCase):
     """``_run_warn`` 函数没有活跃调用方，但保留作为未来 warn-level 门禁的复用模板。
 
-    本测试反向锁住：``_run_warn`` 仍然导出且签名稳定（``label`` 关键字必填），
+    本测试锁住：``_run_warn`` 仍导出且签名稳定（``label`` 关键字必填），
     避免一边删除一边发现需要新加 warn 级门禁时再 reinvent。如果未来确认
-    永久不需要 warn 级，可以删除本测试 + 删除 ``_run_warn``——但不要先删
+    永久不需要 warn 级，可以删除本测试 + 删除 ``_run_warn``，但不要先删
     helper 再后悔。
     """
 

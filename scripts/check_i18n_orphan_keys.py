@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""L4·G1 – i18n 孤儿 key 扫描（warn 级 CI gate）。
+"""Warn 级 CI 扫描：locale JSON 里未被引用的 i18n 孤儿 key。
 
 「孤儿」= locale JSON 里存在但下列 surface 都没引用：
   * ``templates/web_ui.html`` 的 ``data-i18n[-*]="..."`` 属性；
@@ -7,9 +7,9 @@
   * ``packages/vscode/{webview-ui.js, webview-settings-ui.js,
     webview-notify-core.js, webview.ts, extension.ts}`` 同款。
 
-刻意不挂 CI：``tests/test_runtime_behavior.py`` 已经是强制线。此脚本 warn
-级输出（exit 0），允许短暂 unlink 下游 gate 继续跑，贡献者本地 rename 时
-也能直接看 diff。需要强制时用 ``--strict``（dev-only）。
+``scripts/ci_gate.py`` 会跑本脚本，但只当提示用：warn 级输出（exit 0），
+key 暂时没人引用时下游 gate 照常往下跑，贡献者本地 rename 时也能直接看
+diff。需要强制时用 ``--strict``。
 
 用法：
     python scripts/check_i18n_orphan_keys.py           # warn
@@ -43,12 +43,7 @@ DATA_I18N_RE = re.compile(
 
 
 JS_T_CALL_RE = re.compile(
-    # cr40 cycle health-fix #3：加 ``AIIA_I18N.t(...)`` 命名空间识别
-    # multi_task.js 用 ``window.AIIA_I18N.t("page.taskTabCopyHint")``
-    #
-    # R884：新增 ``tOrFallback('key', params, fallback)`` — notification-manager.js 的本地
-    # helper（i18n 没有这个 key 时显示 fallback 句子）。它原来也叫 ``t``，和 app.js 的全局
-    # ``t`` 同名，改名之后扫描器必须认得新名字，否则 7 个真在用的 key 会被报成孤儿。
+    # Includes AIIA_I18N.t, tOrFallback, and local t/ hostT aliases.
     r"""(?:(?<![.\w])(?:_?tl?|hostT|__vuT|__domSecT|__ncT|_resolveLabel|tOrFallback)|AIIA_I18N\.t)\(\s*['"]([a-zA-Z][a-zA-Z0-9_.]+)['"]\s*[,)]""",
 )
 
@@ -203,7 +198,9 @@ def _format_human(report: dict[str, dict]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument(
         "--strict",
         action="store_true",

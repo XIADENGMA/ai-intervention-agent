@@ -1,26 +1,7 @@
-"""R135 · ``GET /api/tasks/export?since=<ISO>`` 增量导出过滤器契约测试。
+"""``GET /api/tasks/export?since=<ISO>`` 增量导出契约。
 
-背景
-----
-R125 / R125c 的导出端点全量导出整个 ``TaskQueue`` 快照。在 CI / 备份脚本
-周期性拉 ``/api/tasks/export`` 的真实场景里，绝大多数任务自上次同步后
-没动过——全量传输是 O(N×content) 的浪费（含 base64 image data 时尤
-甚）。R135 引入 ``?since=<ISO>`` 把过滤交给服务端：downstream 只拿真
-正变化的 tasks，传输量落到 O(M×content)，M ≤ N。
-
-设计契约（5 个 invariant class，共 18 cases）：
-
-1. **`_parse_since_iso` helper** — None / 空 / 合法 / 非法 ISO 解析。
-
-2. **`_task_modified_since` helper** — created_at / completed_at 联合判断。
-
-3. **HTTP 默认行为不变** — `?since` 缺省时与 R125c 全量导出行为一致。
-
-4. **HTTP `?since` 增量路径** — 仅返回过滤后的 tasks；JSON payload
-   `since` / `incremental` 字段；Markdown header `Filtered since:` 行。
-
-5. **HTTP `?since` 错误路径与组合用法** — 非法 ISO 返回 400；空字符串
-   走全量；与 `format` / `include_images` 三参数组合。
+覆盖 ``_parse_since_iso``、``_task_modified_since``、缺省全量、
+增量 JSON/Markdown、非法 ISO 400 及与 ``format`` / ``include_images`` 组合。
 """
 
 from __future__ import annotations
@@ -117,7 +98,7 @@ class TestParseSinceIso(unittest.TestCase):
 
 
 class _FakeTask:
-    """轻量 task 桩——仅暴露 ``created_at`` / ``completed_at`` 两字段。
+    """轻量 task 桩，仅暴露 ``created_at`` / ``completed_at`` 两字段。
 
     实际 ``Task`` 是 ``BaseModel``，但 ``_task_modified_since`` 只用
     ``getattr``，所以 duck-typing 即可。"""
@@ -145,7 +126,7 @@ class TestTaskModifiedSince(unittest.TestCase):
     def test_completed_at_after_since_is_modified_even_if_created_before(
         self,
     ) -> None:
-        # task 早就创建，但刚完成——也是变化
+        # task 早就创建，但刚完成也算变化
         task = _FakeTask(
             created_at=self.since - timedelta(hours=2),
             completed_at=self.since + timedelta(seconds=30),
@@ -214,7 +195,7 @@ class _HttpExportSinceBase(unittest.TestCase):
 
 class TestExportSinceDefaultBehavior(_HttpExportSinceBase):
     def test_no_since_returns_full_export(self) -> None:
-        # R125 兼容性回归保护：since 缺省时全量
+        # ``since`` 缺省时返回全量
         old_at, new_at = self._add_two_tasks_with_known_times()
         resp = self._client.get("/api/tasks/export?format=json")
         self.assertEqual(resp.status_code, 200)
@@ -250,7 +231,7 @@ class TestExportSinceIncremental(_HttpExportSinceBase):
 
     def test_since_with_z_suffix_works(self) -> None:
         self._add_two_tasks_with_known_times()
-        # ISO + Z（UTC）— Z 字符不需要 percent-encode
+        # ISO + Z（UTC）：Z 字符不需要 percent-encode
         midpoint = (
             (datetime.now(UTC) - timedelta(minutes=30))
             .replace(microsecond=0)

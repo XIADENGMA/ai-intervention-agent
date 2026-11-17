@@ -1,9 +1,7 @@
-"""R457 dynamic MCP tool registration spike.
+"""Contract check for dynamic MCP tool registration with FastMCP.
 
-This is deliberately a spike-style contract test, not a product feature test:
-the project still exposes ``interactive_feedback`` as its stable core tool.
-The dynamic FastMCP instance below proves the local SDK behavior we would need
-before adding any future optional/conditional diagnostic tools.
+The shipped server still exposes only ``interactive_feedback``; this file exercises
+optional tool registration against the local SDK.
 """
 
 from __future__ import annotations

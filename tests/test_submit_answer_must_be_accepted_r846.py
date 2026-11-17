@@ -1,20 +1,7 @@
-"""R846: a submit is a success only when the queue took the answer.
+"""Submit succeeds only when ``TaskQueue.complete_task`` accepts the answer.
 
-``POST /api/tasks/<id>/submit`` - the route the page and the VS Code view use - looks the task up,
-then reads the form (which is where a slow upload is received and its images are validated), and only
-then calls ``TaskQueue.complete_task``.  It threw away what that call returned.  When the task was
-removed in between - the MCP call gave up and closed it, the user closed it in another tab, the
-cleanup ran - ``complete_task`` answered ``False``, the route answered ``200 {"success": true}``, the
-page said "submitted" and emptied the text box, and nobody ever received the answer.
-
-Now the route answers what it already answers when the task is gone *before* the read:
-``404 {"success": false, "error": ...}``.  The page then shows an error and keeps the draft.
-``/api/submit`` ignored the result of the same call (a much smaller window there: it looks the task
-up after the read), so it tells the truth too.
-
-The window is real, not a thought experiment: the request body is received *inside* the handler, so a
-slow upload keeps the window open for as long as it takes.  The first tests below remove the task while
-the body is being read, with nothing patched.
+If the task disappears while the handler reads the body, routes must return failure (404), not
+``200 {"success": true}``. Same rule for ``/api/submit``.
 """
 
 from __future__ import annotations
@@ -109,10 +96,9 @@ FORM = b"feedback_text=hello&selected_options=%5B%22x%22%5D"
 
 
 def removed_when_asked(task_id: str) -> Callable[[str, dict[str, Any]], bool]:
-    """A ``complete_task`` that finds the task removed - a removal racing the route.
+    """Simulate ``complete_task`` racing task removal with the route.
 
-    ``False`` alone is no longer enough to get a 404: since R851 a queue that refuses an answer for
-    a task that is still there is answering "already answered" (409).
+    Refusal while the task still exists returns 409 (already answered), not only 404.
     """
 
     def complete(_task_id: str, _result: dict[str, Any]) -> bool:

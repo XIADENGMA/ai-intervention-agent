@@ -1,4 +1,4 @@
-"""R596 regression coverage for image-upload object URL cleanup loops."""
+"""Regression coverage for image-upload object URL cleanup loops."""
 
 from __future__ import annotations
 

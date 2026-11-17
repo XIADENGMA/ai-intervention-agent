@@ -1,38 +1,9 @@
-"""R926 回归护栏：Web UI 被第一个问题拉起来时，网页和插件面板要及时通知这个问题。
+"""首个 ``interactive_feedback`` 触发的任务在 Web 与 VS Code 面板都要被通知到。
 
-背景：
-
-MCP 服务在第一次调用 ``interactive_feedback`` 时才启动 Web UI 子进程，它随 MCP 服务一起退出；
-所以每个会话的第一个问题，总是在网页和插件面板还连不上服务的时候到来。四处让它被漏掉：
-
-1. 网页：服务不在时浏览器显示离线页（``offline.html``），服务回来后离线页重新加载页面；
-   重新加载后的第一份任务列表被当成「用户已经看过的」，里面的任务一律不通知，而第一个问题
-   就在这份列表里。
-2. 网页在后台标签页时：SSE 断开后重连的定时器发现 ``document.hidden`` 就放弃，轮询也停了；
-   页面在后台加载时 ``startTasksPolling`` 直接返回，连 SSE 都不建，可见性监听也没装；离线页在
-   后台完全不探测服务。后台标签页在用户切回去之前收不到任何新任务，和 1f1eadcc「后台保持
-   SSE 以便弹系统通知」的设计相矛盾。
-3. 插件面板：第一次成功拿到的列表同样被当成基线，面板启动后一直连不上服务时，第一个问题
-   被吞掉。
-4. 重连太慢：SSE 重连退避到 30 s，离线页探测退避到 60 s。
-
-契约：
-
-- 网页的 SSE 重连在后台照常进行；定时器在 ``onerror`` 事件里设置，Chrome 只做 1 s 对齐，
-  不会按嵌套定时器限到每分钟一次。
-- 页面在后台加载时也建立 SSE（不重复建立），并装好可见性监听；轮询等页面回到前台再开始。
-  从往返缓存恢复到后台、网络恢复时同样只重新打开 SSE。在后台加入标签页组的跟随者，
-  还没读过列表时读一次（leader 的流只带之后发生的事）。
-- 离线页在后台照常探测，间隔固定 5 s；探测成功时先写 ``sessionStorage`` 标记
-  ``aiia:offline-recovered-at``，再重新加载。用户点「重试」不写标记。
-- 网页读到新鲜（60 s 内）的标记时，第一份列表里没完成的任务按新任务通知；标记读一次就删，
-  过期、来自未来或存储不可用都不通知；没有标记时第一份列表照旧不通知。这次通知先等
-  app.js 应用完用户的通知设置，最多等 3 s。
-- 面板在第一次读到列表之前有过一次失败（连不上服务），第一份列表里没完成的任务按新任务
-  通知；没有失败过时照旧当作基线；之后的列表照常比对；面板隐藏时忘掉这次失败（隐藏期间
-  由扩展宿主通知）。面板从没读到过通知设置时，先读一次再决定怎么通知（关掉的横幅不会弹）。
-- SSE 重连的最长间隔：一次都没连上的尝试（服务连不上）是 5 s；连上过又断开的流（R821）
-  仍是 30 s。「断开」状态在退避达到 5 s 时出现。
+Web UI 随 MCP 在第一次提问时启动，离线页、后台标签与慢重连曾让第一份列表被当作
+已读基线。契约：后台仍建 SSE / 探测；离线恢复写 ``aiia:offline-recovered-at`` 后
+第一份未完成任务可通知；面板在首次读列表曾失败时同样通知；从未连上时 SSE 退避
+5 s，曾连上再断仍为 30 s。
 """
 
 from __future__ import annotations
@@ -127,7 +98,7 @@ const out = {};
   out.followerFetchesAfterHeartbeat = page.fetches();
 }
 {
-  // a failed read is not retried on every heartbeat of the same leader (R837)
+  // a failed read is not retried on every heartbeat of the same leader
   const page = makePage(true, true, true);
   page.sandbox._connectSSE();
   const leader = { data: { kind: 'leader', leaderId: 'tab-0', clientId: 'tab-0' } };
@@ -661,7 +632,7 @@ def _notify_core(case_js: str) -> dict:
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
 class TestThePanelNotifiesByTheUsersSettings(unittest.TestCase):
-    """The panel's first read of the settings fails while the server is down (R926's case)."""
+    """Panel settings fetch fails while the server is still down."""
 
     def test_settings_never_read_are_read_before_announcing(self) -> None:
         result = _notify_core(
@@ -741,8 +712,7 @@ class TestTheSourcesAgree(unittest.TestCase):
         self.assertIn(f'"{MARK}"', html)
 
     def test_installed_service_workers_fetch_the_new_offline_page(self) -> None:
-        # An installed worker re-installs, and only then caches offline.html again, when its
-        # script changes; v2 holds the offline page from before R926 (no probing while hidden).
+        # worker 仅在脚本变更时重装；旧 v2 缓存的 offline 页不含 hidden 探测
         static = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js"
         for name in (
             "notification-service-worker.js",

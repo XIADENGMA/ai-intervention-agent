@@ -1,70 +1,6 @@
-"""R913：``[network_security]`` 里一个值写错，不再让整个配置文件作废。
+"""``network_security`` 里单个值写错时只收窄该项，不整文件回默认。
 
-现象（全新进程 + 真实 Web UI，旧代码实测）
-==========================================
-
-配置里写着只监听本机、有黑名单和令牌，手滑把 ``allowed_networks`` 写成了字符串，而不是列表::
-
-    [network_security]
-    bind_interface = "127.0.0.1"
-    allowed_networks = "192.168.1.0/24"        # 应该是 ["192.168.1.0/24"]
-    blocked_ips = ["192.168.1.66"]
-    trusted_hosts = ["my.example"]
-    api_token = "…32 个字符…"
-
-读文件时 ``_validate_config_structure`` 对这种值直接抛 ``ConfigValidationError``。``_load_config``
-把它当成“文件解析失败”：**所有段**回到默认值，``get_network_security_config`` 也读不出来，
-退回默认。重启之后：
-
-==============================  ==================  ==================
-                                笔误之前             一处笔误之后
-==============================  ==================  ==================
-监听地址                         127.0.0.1           0.0.0.0
-端口（``[web_ui] port``）         19913               8080（默认）
-192.168.1.50 能否访问            200（白名单里）      200
-10.1.2.3 能否访问                403                 200（整个内网放开）
-被拉黑的 192.168.1.66            403                 200
-``api_token``、``trusted_hosts``  生效                 没了
-日志                             —                   一条 ERROR，之后什么都没说
-==============================  ==================  ==================
-
-这和 R843 写在 CHANGELOG 里的承诺相反：逐项的校验已经收到 ``web_ui_validators`` 一处，写坏的
-``allowed_networks`` 退回“只放行本机”，“一处笔误不会放开内网”。读文件这条路上还留着一份没
-跟着改的检查（``allowed_networks`` 不是列表、列表里有非字符串、整段不是表，就抛错），在文件
-层把这个承诺打破了：R843 的单元测试只直接调 ``_validate_network_security_config``，没有一个
-经过文件。
-
-修复
-====
-
-结构检查只留文件本身的损坏（JSON 里重复的数组定义）。值写得对不对，只在
-``_validate_network_security_config`` 一个地方判断：留下写对的项，写坏的那一项退回安全的值。
-现在同一份文件：监听 127.0.0.1、端口 19913、只有本机能访问、黑名单和令牌照常生效、日志里一条
-WARNING 说 ``allowed_networks`` 不是列表。
-
-保存之后的核对（``_validate_saved_config``）用同一条规则。第一版修复漏了这里：读文件放行之后，
-任何保存都会把用户写的 ``network_security`` 原样写回去，再被保存之后的严格检查拒绝，抛出
-``ConfigValidationError``，每次保存记一条带堆栈的 ERROR。
-
-测试矩阵
-========
-
-A. 十种 ``allowed_networks`` 写法（八种坏的，两种对照）经过真实文件：``network_security`` 其余
-   各项原样保留，其他段照常读，文件不标记为无效，日志里有一条 ``allowed_networks`` 的 WARNING；
-B. 保存：笔误一行原样留在文件里、注释保留、其他改动落盘、没有 ERROR；
-C. 运行中把文件改坏再 ``reload()``：逐项退回，同一次编辑里别的改动照常生效，改好之后恢复；
-D. ``network_security`` 整段不是表（四种写法）：本轮按没有这一段处理（WARNING）；R919 改成和读不出来的
-   文件一样（只放行本机，ERROR），其他段照常读；
-E. 真的损坏的文件（JSON 重复数组、TOML 语法错）仍然被拒绝，保存之后的核对也是；
-F. 修复路径：Web UI 里保存网络设置，能盖掉上面五种写坏的内容；
-G. 随机对照：500 份随机、写坏的 ``[network_security]`` 表，经过文件读出来的和直接校验解析结果
-   完全一样（文件这一层不再自己拒绝任何值）；R920 起只有一个例外：``blocked_ips`` 里有读不懂的
-   东西时，这一段按读不出来处理（只放行本机），随机对照里单独算这一类；
-H. 全新进程：监听地址、端口和各个来源地址实际得到的状态码。
-
-旧代码上 70 个失败。通过的 19 个是对照，新旧代码行为相同：两种对照写法（空列表、写对的列表）、
-笔误之后保存、实际生效的安全设置不变、没有这一段读出默认值、真的损坏的文件仍被拒绝
-（E 里只有“保存之后的核对接受读文件接受的内容”在旧代码上失败）、写对的同一份配置在全新进程里的结果。
+结构校验只管语法级损坏；值在 ``_validate_network_security_config`` 处理。坏 ``allowed_networks`` → 本机 + WARNING；``_validate_saved_config`` 同规则。测文件读、保存、reload、段缺失、真坏文件、Web UI 修复与随机对照。
 """
 
 from __future__ import annotations
@@ -394,7 +330,7 @@ class TestATypoIntroducedWhileTheServiceRuns:
         ]
 
 
-# 没有 [network_security] 这一段时读出来的样子（R918 起默认只监听本机）
+# 无 ``[network_security]`` 段时的默认值（仅本机监听）
 DEFAULTS = {
     "bind_interface": "127.0.0.1",
     "allowed_networks": [*LOOPBACK, "192.168.0.0/16", "10.0.0.0/8", "172.16.0.0/12"],
@@ -428,7 +364,7 @@ class TestTheSectionIsNotATable:
     def test_it_is_treated_like_a_file_that_cannot_be_read(
         self, tmp_path: Path, text: str
     ) -> None:
-        """R913 当它没写（读出默认值，放行整个内网）；R919 起不知道用户想要什么，只放行本机。"""
+        """整段不是表时按缺失段处理，只放行本机。"""
         manager = ConfigManager(str(write(tmp_path, text)))
 
         assert manager.get_network_security_config() == {
@@ -669,7 +605,7 @@ class TestTheFileLayerRejectsNothingOfItsOwn:
 
             parsed = tomllib.loads(path.read_text(encoding="utf-8"))
             if blocked_ips_problem(table.get("blocked_ips")) is not None:
-                # R920：拦截名单读不懂，这一段不当成一份能用的配置；没有上一份，就只放行本机
+                # ``blocked_ips`` 无法解析时整段 network_security 按不可用处理，只放行本机
                 unusable_block_lists += 1
                 expected = {**DEFAULTS, "allowed_networks": LOOPBACK}
             else:

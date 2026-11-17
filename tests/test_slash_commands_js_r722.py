@@ -1,4 +1,4 @@
-"""R722: runtime and wiring invariants for the ``/`` skill picker (slash-commands.js).
+"""Runtime and wiring invariants for the ``/`` skill picker (slash-commands.js).
 
 ``slash-commands.js`` is a shared module: the very same file is served by the
 Web UI (``static/js``) and shipped inside the VS Code extension, so every
@@ -2075,8 +2075,8 @@ class TestPickerContrast(unittest.TestCase):
 
     The first version coloured the command token with the brand orange (2.6:1 on
     the selected row in the light theme) and the kind pill with
-    ``--text-tertiary`` (reserved for strikethrough by the cycle-2 contrast
-    audit); both were invisible to a test that only looked at class names.
+    ``--text-tertiary`` (meant for strikethrough, not popup text); both were
+    invisible to a test that only looked at class names.
     """
 
     THEMES = {
@@ -2179,7 +2179,7 @@ class TestPickerContrast(unittest.TestCase):
         self.assertLessEqual(
             used,
             {"--text-primary", "--text-secondary"},
-            "tertiary / muted / brand colours are not AA text colours (cycle-2 audit)",
+            "tertiary / muted / brand colours are not AA text colours",
         )
 
     def test_high_contrast_preference_strengthens_the_selection_outline(self) -> None:

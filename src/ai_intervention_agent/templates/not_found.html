@@ -5,10 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>404 — Task or page not found · AI Intervention Agent</title>
     <style>
-      /* mining-cycle-4 §4.5 B.4 borrow #1 — session-not-found pretty page.
-         Inline styles (no external CSS) so 404 is rendered even if static
-         asset routes are also broken. Minimal palette: matches main UI
-         primary-500 + a soft surface tone. */
+      /* Inline styles only: 404 still renders if static assets are down. Palette matches main UI primary-500. */
       :root {
         color-scheme: light dark;
         --bg: #f9fafb;
@@ -119,22 +116,118 @@
     <main class="card" role="main" aria-labelledby="title">
       <div class="icon" aria-hidden="true">🔍</div>
       <h1 id="title">404 — Task or page not found</h1>
-      <p class="subtitle">
+      <p class="subtitle" id="subtitle">
         We couldn't find what you were looking for. Common causes:
       </p>
-      <div class="path" role="region" aria-label="Requested path">
+      <div class="path" id="requested-path" role="region" aria-label="Requested path">
         {{ request_path }}
       </div>
       <div class="hint">
         <ul>
-          <li>The task may have already completed or been removed.</li>
-          <li>The link may be outdated after a server restart.</li>
-          <li>The URL may contain a typo.</li>
+          <li id="hint-1">The task may have already completed or been removed.</li>
+          <li id="hint-2">The link may be outdated after a server restart.</li>
+          <li id="hint-3">The URL may contain a typo.</li>
         </ul>
       </div>
       <div class="actions">
-        <a class="btn" href="/" aria-label="Return to home page">Return to home</a>
+        <a class="btn" id="home-btn" href="/" aria-label="Return to home page">Return to home</a>
       </div>
     </main>
+    <script nonce="{{ csp_nonce }}">
+      (function () {
+        "use strict";
+
+        // The HTML above is English and stays the fallback (no script, no storage). The page
+        // speaks the language of the main page: the one it saved, or else the browser's.
+        // Same fold rules and storage key as offline.html and static/js/i18n.js.
+        var MESSAGES = {
+          en: {},
+          "zh-CN": {
+            docTitle: "404 — 找不到任务或页面 · AI Intervention Agent",
+            title: "404 — 找不到任务或页面",
+            subtitle: "没有找到你要的内容。常见原因：",
+            pathLabel: "请求的路径",
+            hint1: "任务可能已经完成，或已被移除。",
+            hint2: "服务重启后，旧链接可能已经失效。",
+            hint3: "网址可能输错了。",
+            home: "返回首页"
+          },
+          "zh-TW": {
+            docTitle: "404 — 找不到任務或頁面 · AI Intervention Agent",
+            title: "404 — 找不到任務或頁面",
+            subtitle: "沒有找到你要的內容。常見原因：",
+            pathLabel: "請求的路徑",
+            hint1: "任務可能已經完成，或已被移除。",
+            hint2: "服務重啟後，舊連結可能已經失效。",
+            hint3: "網址可能輸錯了。",
+            home: "返回首頁"
+          }
+        };
+
+        function normalizeLang(raw) {
+          var s = String(raw || "")
+            .trim()
+            .toLowerCase();
+          if (s.indexOf("zh") === 0) {
+            if (
+              s === "zh-tw" ||
+              s === "zh-hk" ||
+              s === "zh-mo" ||
+              s === "zh-hant" ||
+              s.indexOf("zh-hant-") === 0
+            ) {
+              return "zh-TW";
+            }
+            return "zh-CN";
+          }
+          return "en";
+        }
+
+        function detectLang() {
+          try {
+            var saved = window.localStorage.getItem("aiia-page-language");
+            if (saved && Object.prototype.hasOwnProperty.call(MESSAGES, saved)) {
+              return saved;
+            }
+          } catch (_e) {
+            /* storage not available: use the language of the browser */
+          }
+          try {
+            if (navigator.language) return normalizeLang(navigator.language);
+          } catch (_e) {
+            /* no navigator: English */
+          }
+          return "en";
+        }
+
+        function setText(id, text) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = text;
+        }
+
+        try {
+          var lang = detectLang();
+          var T = MESSAGES[lang];
+          if (lang !== "en" && T) {
+            document.documentElement.lang = lang;
+            document.title = T.docTitle;
+            setText("title", T.title);
+            setText("subtitle", T.subtitle);
+            setText("hint-1", T.hint1);
+            setText("hint-2", T.hint2);
+            setText("hint-3", T.hint3);
+            var path = document.getElementById("requested-path");
+            if (path) path.setAttribute("aria-label", T.pathLabel);
+            var home = document.getElementById("home-btn");
+            if (home) {
+              home.textContent = T.home;
+              home.setAttribute("aria-label", T.home);
+            }
+          }
+        } catch (_e) {
+          /* the English page stays */
+        }
+      })();
+    </script>
   </body>
 </html>

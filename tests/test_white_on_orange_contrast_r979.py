@@ -1,17 +1,7 @@
-"""R979 回归护栏：白字下面的橙色和浅色主题的占位文字达到 WCAG AA（4.5:1）。
+"""白字叠橙底与浅色占位文字须达 WCAG AA（4.5:1）。
 
-背景：品牌橙 #d97757 上的白字只有 3.12:1（正文要求 4.5:1）。用到它的有浅色主题的提交按钮
-（悬停 #c56a4c 也只有 3.79:1）和当前任务标签，以及两种主题都有的“跳到内容”链接、设置里的
-“上传提示音”按钮（悬停时整体变淡到约 3.6:1）和复制任务 ID 时的闪烁提示；当前任务标签里的轮次
-小徽章只有 3.2:1；浅色主题反馈输入框的占位文字 #91918d 在 #e8e6dc 上只有 2.53:1。
-
-用户选定（8A-1、P-1）：沿用项目里已有的深橙 ``--primary-700`` #b35730（白字 4.86:1）和悬停用的
-``--primary-800`` #9a4929（6.25:1），深色主题的提交按钮和 ``.btn-primary`` 用的就是这一对；
-“上传提示音”按钮悬停时换成更深的底色而不是变淡；徽章换成深色底；占位文字用浅色主题其它输入框
-已经在用的 ``--text-secondary``（5.6:1）。R65 保留的 ``.btn:active`` 按下态不在此列。
-
-测试按主题解析 ``main.css`` 的 CSS 变量，把每处的前景和背景（含半透明叠加）算成实际颜色后用
-WCAG 公式求对比度，另有一条全表扫描：任何规则都不再把白字放在 #d97757 / #c56a4c 上。
+提交按钮、标签、skip-link 等用 ``--primary-700`` / ``--primary-800``；
+占位符用 ``--text-secondary``。解析 ``main.css`` 变量并扫规则禁 #d97757 上白字。
 """
 
 from __future__ import annotations
@@ -70,7 +60,7 @@ def _theme(css: str, theme: str) -> dict[str, str]:
 
 
 def _resolve(value: str, env: dict[str, str]) -> str:
-    # R983: matches the parentheses, so a fallback such as ``rgba(...)`` is resolved too.
+    # 括号匹配，``rgba(...)`` 等 fallback 也会被解析
     for _ in range(10):
         start = value.find("var(")
         if start < 0:
@@ -136,7 +126,7 @@ def _ratio(a: tuple[float, float, float], b: tuple[float, float, float]) -> floa
     return (high + 0.05) / (low + 0.05)
 
 
-# R992: the light theme's label / button text rule outranks the one class of the base rule.
+# 浅色主题有一条更具体的选择器覆盖 base 规则
 LIGHT_SOUND_TEXT = (
     '[data-theme="light"] .upload-btn-label, [data-theme="light"] .custom-sound-btn'
 )

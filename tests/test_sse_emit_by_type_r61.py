@@ -1,22 +1,6 @@
-"""R61 — _SSEBus per-event-type emit histogram.
+"""``_SSEBus`` 按 ``event_type`` 分桶的 ``emit_by_type`` 计数与 ``stats_snapshot`` 暴露。
 
-设计：
-
-* 在已有 ``_emit_total`` 单一计数器之上，按 ``event_type`` 分桶累加，让
-  dashboard / observability 体面看清楚 SSE 流量中哪种事件最频繁；
-* ``emit_by_type`` 暴露在 ``stats_snapshot`` 返回值里，作为 ``dict``，调用
-  方拿到的是浅拷贝，外部修改不影响内部 ``Counter``；
-* ``oversize_drop`` 替换路径自然走 ``"oversize_drop"`` 键，不污染原 type 桶
-  ——但替换事件的 ``data["original_event_type"]`` 仍保留原 type，方便追溯。
-
-覆盖目标：
-
-* 初始 ``Counter`` 为空；
-* emit 后对应桶 +1；
-* 不同 event_type 各自累加，互不影响；
-* ``stats_snapshot`` 返回浅拷贝，外部修改不污染 bus 的内部 Counter；
-* 与 ``oversize_drop`` 替换路径互不冲突；
-* server.py cache 路径透传 ``emit_by_type``。
+``oversize_drop`` 事件记入独立桶；``server`` 侧 cache 须透传 ``emit_by_type``。
 """
 
 from __future__ import annotations

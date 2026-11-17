@@ -1,41 +1,10 @@
-"""R797 — a value the caller got wrong is a 400, never a 500 with a traceback in the log.
+"""Caller mistakes on write routes return 400, not 500 with a traceback.
 
-R789 made the write routes agree about the *shape* of the body and R790 made
-``/api/update-notification-config`` refuse a value its model cannot hold.  A sweep that
-sends every extreme number and every JSON type — one field at a time, field names taken
-from the route sources — to every write route (20 routes, ~33 000 requests) still found
-three routes that answer ``500 "Update failed"`` and log a traceback for what is plainly
-the caller's mistake:
+Extreme numbers and wrong JSON types on config and test-bark routes used to raise internal
+errors. Handlers now return ``invalid_value`` without persisting partial updates.
 
-* ``POST /api/update-feedback-config``
-  - ``frontend_countdown`` = ``1e999`` / ``-Infinity``: ``int(float("inf"))`` raises
-    ``OverflowError``; the handler only expected ``TypeError`` and ``ValueError``;
-  - ``resubmit_prompt`` / ``prompt_suffix`` = ``5``, ``true``, ``[1]``, ``{"a": 1}``:
-    ``truncate_string`` calls ``.strip()`` on it → ``AttributeError``.
-* ``POST /api/update-notification-config``
-  - ``soundVolume`` / ``webTimeout`` = an integer with more than 308 digits:
-    ``float(10**400)`` raises ``OverflowError``.  ``1e999`` (same magnitude, written as a
-    float) has always been clamped to the bound; the integer spelling of the same number
-    crashed.
-* ``POST /api/test-bark``
-  - ``bark_device_key`` (and ``bark_url``, ``bark_icon``, ``bark_action``) that is not a
-    string: the provider calls ``.strip()`` / ``.startswith()`` on it, logs
-    ``Bark通知发送失败: 'int' object has no attribute 'strip'`` and the route answers
-    ``500 "send failed, check the configuration"``.
-
-Now:
-
-* the two config routes answer ``400 {"status": "error", "error": "invalid_value",
-  "fields": [...], "message": ...}`` (the envelope R790 introduced) and persist nothing —
-  not even the valid fields of the same request;
-* ``/api/update-notification-config`` clamps an out-of-range *integer* exactly like the
-  same number written as a float;
-* ``/api/test-bark`` refuses a non-string field before a provider is built and before
-  anything leaves the machine.
-
-``TestNoWriteRouteAnswers5xxForAnUnusableNumberOrType`` repeats the sweep (fewer values,
-field names read from the handler's own file) so the next route is covered the day it is
-written.
+``TestNoWriteRouteAnswers5xxForAnUnusableNumberOrType`` sweeps handler fields so new routes
+stay covered.
 """
 
 from __future__ import annotations
@@ -436,7 +405,7 @@ class TestNoWriteRouteAnswers5xxForAnUnusableNumberOrType:
             host = address[0] if isinstance(address, tuple) else address
             if host not in ("127.0.0.1", "::1", "localhost"):
                 attempts.append(address)
-                raise OSError("R797 sweep: outbound connections are blocked")
+                raise OSError("sweep: outbound connections are blocked")
             return real_connect(sock, address, *args)
 
         monkeypatch.setattr(socket.socket, "connect", guarded_connect)

@@ -1,26 +1,9 @@
-"""R855: the Web UI listens on ``network_security.bind_interface`` - ``web_ui.host`` decides nothing.
+"""The Web UI listen address comes from ``network_security.bind_interface``, not ``web_ui.host``.
 
-``service_manager.get_web_ui_config`` picks the address the Web UI is started on: the env
-var ``AI_INTERVENTION_AGENT_WEB_UI_HOST``, else ``network_security.bind_interface``, else
-(only when that key is missing) ``web_ui.host``.  The key is never missing - the section is
-merged with the defaults, which carry ``bind_interface`` (``"0.0.0.0"`` when this was written,
-``"127.0.0.1"`` since R918) - so ``web_ui.host`` is dead.  A real start of the Web UI with
-``web_ui.host = "127.0.0.1"`` and nothing else listened on ``*:PORT`` (every interface),
-exactly as with no setting at all - that was the default then.
-
-The product kept sending people to the dead key: the Bark hint of the settings page and of
-the VS Code panel ("... or change web_ui.host to 0.0.0.0"), two Bark log lines, the two
-"cannot reach the Web UI" errors, the troubleshooting guide, the comment of ``host`` in
-``config.toml.default``, a table of the configuration guide, the README ("default
-127.0.0.1" - the real default is ``0.0.0.0``), and ``scripts/manual_test.py --host``, which
-wrote the dead key and so never changed the address.  Someone who followed any of them to
-keep the Web UI local ended up with a listener on every interface.
-
-Behaviour was **not** changed by R855 - the default stayed ``0.0.0.0`` and ``web_ui.host``
-stayed a fallback.  This file pins what is true (which setting wins, with the real config
-loader), and that every place that talks about the listen address names the setting that
-works.  R918 changed the default to ``127.0.0.1`` (this computer only); the dead key is still
-dead, so ``web_ui.host = "0.0.0.0"`` alone does not open the Web UI to the network either.
+``get_web_ui_config`` uses env ``AI_INTERVENTION_AGENT_WEB_UI_HOST``, then ``bind_interface``, then a
+fallback key that the merged defaults always populate, so ``web_ui.host`` never wins. This file pins
+resolver order and that user-facing copy points at ``bind_interface``. Setting ``web_ui.host`` alone
+does not change where the server listens.
 """
 
 from __future__ import annotations

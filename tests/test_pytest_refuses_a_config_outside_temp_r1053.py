@@ -1,33 +1,8 @@
-"""R1053 — the test suite refuses to run against a config file outside a temporary directory.
+"""``AI_INTERVENTION_AGENT_CONFIG_FILE`` outside a temp dir must abort pytest before collection.
 
-Why this exists
----------------
-``tests/conftest.py`` points ``AI_INTERVENTION_AGENT_CONFIG_FILE`` at a file in a temporary directory
-of its own, so the tests never read or write the config of whoever runs them.  It leaves a value that
-is already set alone (R798: "pointing the suite at a config file of your own keeps working"), and it
-resets that file to the defaults only while it lies in its own directory.  So a shell that has the
-variable exported for another reason (the MCP server of the same checkout is usually started that
-way, with the real config) ran the whole suite against the real config: ``ConfigManager.reload()``
-before every test, tests that save settings, rotate the API token or edit the notification section.
-Nothing warns about it, and the damage is a config that quietly changed.  A scratch config of a
-probe that was left exported in a persistent shell did exactly that to the scratch file.
-
-What these tests pin
---------------------
-* A value that is set and does not resolve to a place inside a temporary directory (the interpreter's
-  ``tempfile.gettempdir()``, ``/tmp``, ``/var/tmp``) stops pytest at ``pytest_configure``, before
-  anything is collected or any fixture ran: exit code 4 (usage error), the message names the
-  variable and the path, and no test ran.
-* The path is *resolved* first, so the checks cannot be fooled by the spelling: ``..`` out of the
-  temporary directory, a symlink inside it that leads out, a sibling that only starts with the same
-  characters (``/tmp-elsewhere``), a ``~`` and a directory called ``tmp`` somewhere else are all
-  outside; a path that cannot be resolved at all is outside too.
-* What worked stays working: nothing set, an empty value, a path inside a temporary directory (the
-  explicit choice of R798) and the directory-style value with a trailing slash.
-
-Pattern: C (runtime) — the real ``tests/conftest.py`` is loaded by fresh pytest processes
-(``-p tests.conftest``, the way R1041 does it), with a throwaway ``HOME`` so that nothing of the
-developer's is within reach even if a check were missing.
+Exported config paths can point at a developer's real file and mutate it during the suite.
+``conftest`` allows a custom path only when it resolves under the system temp directory.
+Fresh subprocesses load real ``tests/conftest`` with an isolated ``HOME``.
 """
 
 from __future__ import annotations

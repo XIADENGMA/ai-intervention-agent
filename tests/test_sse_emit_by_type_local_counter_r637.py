@@ -1,4 +1,4 @@
-"""R637 · SSE emit hot path binds ``_emit_by_type`` once inside the lock."""
+"""SSE emit hot path binds ``_emit_by_type`` once inside the lock."""
 
 from __future__ import annotations
 

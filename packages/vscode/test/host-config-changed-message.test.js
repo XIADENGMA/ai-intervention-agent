@@ -217,7 +217,7 @@ async function withOpenStream(vscodeLanguage, scenario, setUp = () => {}) {
 
 const SYNC = '$(sync) '
 
-suite('Host: a changed configuration file is announced in the language of the host (R1077)', function () {
+suite('Host: a changed configuration file is announced in the language of the host', function () {
   this.timeout(30000)
 
   const cases = [

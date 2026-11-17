@@ -1,45 +1,6 @@
-"""R116：``scripts/perf_e2e_bench.py`` 5 个 benchmark 的 invocability
-回归测试。
+"""``scripts/perf_e2e_bench.py --quick``：五条 benchmark 可调用且 ``samples_ms`` 非空。
 
-背景与缺陷复现路径
-==================
-R76 (`11abdad refactor(layout-r76): adopt PyPA src/ layout`) 把
-``web_ui.py`` 从 ``REPO_ROOT`` 迁到 ``src/ai_intervention_agent/web_ui.py``。
-``scripts/perf_e2e_bench.py`` 里有 4 个 benchmark 用了**迁移前路径**：
-
-1. ``bench_import_web_ui`` 跑 ``python -c "import web_ui"`` →
-   ``ModuleNotFoundError: No module named 'web_ui'``。
-2. ``bench_spawn_to_listen`` 跑 ``[python, "web_ui.py", ...]`` 从 ``REPO_ROOT`` →
-   subprocess 立即 ``rc=2`` ``can't open file 'web_ui.py'``。
-3-4. ``_start_web_ui_subprocess``（被 ``bench_api_round_trip`` 用于 health/config）
-     ——同样的 ``web_ui.py`` argv 写法 → 同样的 ``rc=2``。
-
-R116 修复改 import / argv 改成 ``ai_intervention_agent.web_ui`` /
-``-m ai_intervention_agent.web_ui``。本测试守护这 4 条入口的真实可调用性，
-**不**测性能数字（性能数字属 ``perf_gate.py`` + ``perf_e2e_baseline.json``
-管），只断言"benchmark 函数能跑通、写入合法的 ``samples_ms``"。
-
-为什么需要这层守护
-==================
-``scripts/perf_e2e_bench.py::run_all`` 里把每个 benchmark 函数包了
-``try/except Exception`` —— 任何 RuntimeError 都被吞成
-``{"error": str, "iterations": 0, "samples_ms": []}``。``perf_gate.py``
-看到这种空 results 直接 skip 那条 bench、其余 PASS 时整体仍然 PASS
-（不会让 CI red）。所以单纯依赖"perf_gate 在 CI 跑"还不够——
-**必须**有一层独立的 invocability 守护，否则 R76 那种"路径漂移让
-benchmark 全静默 fail"的回归会再次发生且无人察觉。
-
-设计权衡
-========
-- 不用真值假设：``html_render`` 中位数 < 1 ms 是事实，但本测试只验
-  ``samples_ms`` 非空且 ``>= 0``，绝对数字交给 ``perf_gate``。
-- 用最少 iter（``--quick`` 路径）让本测试在 CI 跑时间维持 < 30 s。
-- 不 import perf_e2e_bench 模块本身（避免在 import 期触发 subprocess
-  spawn）；改成 fork 一个 subprocess 调用 ``--quick``，与生产路径一致。
-- 每条 benchmark 都用源码包含字符串校验"R116 修复字符串"是否存在，
-  形成"代码事实"层的反退化护栏（``import ai_intervention_agent.web_ui``
-  / ``-m ai_intervention_agent.web_ui``），即便未来又有人误改成
-  ``import web_ui``，本测试也能立即 fail。
+AST 校验 subprocess/import 使用 ``ai_intervention_agent.web_ui``，禁止 ``web_ui.py`` 与裸 ``import web_ui``（``run_all`` 会吞异常）。
 """
 
 from __future__ import annotations
@@ -74,12 +35,9 @@ BASELINE_BENCHMARKS = (
 
 
 def _collect_subprocess_argv_string_literals(source: str) -> list[str]:
-    """提取 ``subprocess.{run,Popen}(...)`` 第一个位置参数（list literal）
-    里的所有字符串字面量。
+    """提取 ``subprocess.{run,Popen}(...)`` argv 列表中的字符串字面量。
 
-    这样可以**精确**判断 R76-broken 的 ``"web_ui.py"`` argv 是不是真的
-    出现在某次 subprocess 调用里，而不会误命中 docstring / comment 里的
-    历史性引用文字。
+    只统计 AST 中的字面量，不误命中注释里的历史路径。
     """
     tree = ast.parse(source)
     found: list[str] = []
@@ -110,7 +68,7 @@ def _collect_subprocess_run_dash_c_payloads(source: str) -> list[str]:
     """提取 ``subprocess.run([..., "-c", "..."], ...)`` 的 ``-c`` 后字符串。
 
     专门给 ``bench_import_web_ui`` 那种把 Python 表达式拼成 ``-c`` payload
-    的场景；payload 里 import 哪个模块直接决定 R76 是否 silent-break。
+    的场景；payload 里 import 哪个模块决定在 src/ 布局下是否会静默失败。
     可能由 string concatenation 拼成（CPython AST 把 ``"a " "b"`` 折叠为
     单个 Constant，但 ``"a " + "b"`` 不会折叠），本函数只看连续 string
     literals 与单 Constant，足够覆盖项目实际写法。
@@ -149,27 +107,22 @@ def _collect_subprocess_run_dash_c_payloads(source: str) -> list[str]:
 
 
 class TestPerfBenchSourceContainsR116Fix(unittest.TestCase):
-    """**反向防御**：守护 R116 修复在 ``perf_e2e_bench.py`` AST 层活着。
+    """AST 扫描 ``perf_e2e_bench.py`` 的 subprocess argv。
 
-    用 AST 精确扫描 ``subprocess`` 调用 argv，避免把 docstring / comment
-    里"R76 之前长这样"的历史性引用误报为 silent-break 复发。
+    不把注释里的历史路径误报为回归。
     """
 
     def setUp(self) -> None:
         self.assertTrue(
             PERF_BENCH_PATH.exists(),
-            f"{PERF_BENCH_PATH} 必须存在（perf_e2e_bench.py 是 R116 修复目标）",
+            f"{PERF_BENCH_PATH} 必须存在",
         )
         self.src = PERF_BENCH_PATH.read_text(encoding="utf-8")
 
     def test_import_web_ui_dash_c_payload_uses_qualified_module(self) -> None:
-        """所有 ``-c`` payload 必须 import 完整包路径，禁止裸 ``import web_ui``。
+        """``-c`` payload 必须用 ``from ai_intervention_agent import web_ui``，禁止裸 ``import web_ui``。
 
-        R76 之前是 ``import web_ui``——R76 把模块迁到 ``src/`` 后这条
-        永远 ``ModuleNotFoundError``，但被 ``run_all`` 的 try/except 静默
-        吞成 results 里的 ``error`` 字段，``perf_gate`` 当时也没在 CI 里
-        跑，于是回归完全失明。R116 改成
-        ``from ai_intervention_agent import web_ui``。
+        裸名在 src/ 布局下会 ModuleNotFoundError，且 ``run_all`` 会吞掉异常。
         """
         payloads = _collect_subprocess_run_dash_c_payloads(self.src)
         self.assertGreater(
@@ -192,19 +145,14 @@ class TestPerfBenchSourceContainsR116Fix(unittest.TestCase):
                     self.assertFalse(
                         stripped.startswith("import web_ui")
                         and not stripped.startswith("import web_ui_"),
-                        f"`-c` payload 里残留 R76-broken 的 `import web_ui`: "
+                        f"`-c` payload 仍含裸 `import web_ui`（应改用包路径）: "
                         f"{stripped!r}",
                     )
 
     def test_subprocess_argv_uses_dash_m_module_invocation(self) -> None:
-        """``subprocess.{Popen,run}`` argv 不能含 ``"web_ui.py"``，必须含
-        ``"-m"`` + ``"ai_intervention_agent.web_ui"`` 配对。
+        """subprocess argv 不得含 ``web_ui.py``，须有 ``-m`` 与 ``ai_intervention_agent.web_ui``。
 
-        R76 之前 argv 是 ``[python, "web_ui.py", ...]``，R76 之后 ``web_ui.py``
-        不在 ``REPO_ROOT``，subprocess 立刻 ``rc=2`` ``can't open file`` 退出，
-        被 wrapper 转换成 ``Web UI subprocess exited before listening``——
-        长得像服务端 crash，没人会去查文件名。R116 改成
-        ``[python, "-m", "ai_intervention_agent.web_ui", ...]``。
+        从仓库根目录直接运行 ``web_ui.py`` 会立即 exit 2。
         """
         argv_strings = _collect_subprocess_argv_string_literals(self.src)
         self.assertGreater(
@@ -216,22 +164,22 @@ class TestPerfBenchSourceContainsR116Fix(unittest.TestCase):
         self.assertNotIn(
             "web_ui.py",
             argv_strings,
-            f"subprocess argv 里残留 R76-broken 的 `web_ui.py`: argv={argv_strings}",
+            f"subprocess argv 仍含 `web_ui.py`（应改用 `python -m`）: argv={argv_strings}",
         )
         # 正向：新写法的两个元素必须都存在
         self.assertIn(
             "-m",
             argv_strings,
-            "subprocess argv 应该有 `-m` 元素（R116 引入）",
+            "subprocess argv 应该有 `-m` 元素",
         )
         self.assertIn(
             "ai_intervention_agent.web_ui",
             argv_strings,
-            "subprocess argv 应该有 `ai_intervention_agent.web_ui` 元素（R116 引入）",
+            "subprocess argv 应该有 `ai_intervention_agent.web_ui` 元素",
         )
 
     def test_r116_invocable_entry_present(self) -> None:
-        """R116 溯源改由本测试承载（scripts 注释已清理）；锁可调用入口。"""
+        """``perf_e2e_bench.py`` 保持 ``__main__`` 可调用入口。"""
         self.assertIn(
             'if __name__ == "__main__":',
             self.src,
@@ -240,16 +188,16 @@ class TestPerfBenchSourceContainsR116Fix(unittest.TestCase):
 
 
 class TestPerfBenchAllBenchmarksActuallyRun(unittest.TestCase):
-    """**核心**：真跑一次 ``perf_e2e_bench.py --quick`` 验证全部 benchmark
+    """真跑一次 ``perf_e2e_bench.py --quick``，验证全部 benchmark
     都能产出非空 ``samples_ms``。
 
-    这是反 ``run_all`` 那条 ``try/except Exception`` 把 RuntimeError 吞成
-    ``error`` 字段的最后防线。
+    防止 ``run_all`` 的 ``try/except Exception`` 把 RuntimeError 吞成
+    ``error`` 字段而不失败。
     """
 
     @classmethod
     def setUpClass(cls) -> None:
-        # 不能在 import 期跑——会拖测试导入时间到 ~10 s。
+        # 不能在 import 期跑，否则会拖测试导入到 ~10 s。
         # ``--quick`` 把 iterations 砍到最少（import_web_ui=2、spawn=2、
         # html_render=30、api_*=5），整段 wall < 30 s。
         env = {
@@ -257,7 +205,7 @@ class TestPerfBenchAllBenchmarksActuallyRun(unittest.TestCase):
             "AI_INTERVENTION_AGENT_NO_BROWSER": "1",
         }
         # ``capture_output=True`` 让 stdout/stderr 不污染 pytest output。
-        # ``check=False`` 让 non-zero exit code 不抛——我们要看 stdout 的
+        # ``check=False`` 让 non-zero exit 不抛异常，便于读 stdout 里的
         # JSON 内容判定具体哪条 bench fail。
         result = subprocess.run(
             [
@@ -290,7 +238,7 @@ class TestPerfBenchAllBenchmarksActuallyRun(unittest.TestCase):
         """``perf_e2e_bench.py --quick`` 整体 exit code 必须 0。"""
         self.assertIsNone(
             self._json_error,
-            f"R116 修复后 ``--quick`` 模式必须能跑通: {self._json_error}",
+            f"修复后 ``--quick`` 模式必须能跑通: {self._json_error}",
         )
         self.assertEqual(
             self._result.returncode,
@@ -310,10 +258,9 @@ class TestPerfBenchAllBenchmarksActuallyRun(unittest.TestCase):
             )
 
     def test_all_benchmarks_have_samples(self) -> None:
-        """每条 benchmark 必须产出非空 ``samples_ms``，且 ``iterations > 0``。
+        """每条 benchmark 的 ``samples_ms`` 非空且 ``iterations > 0``。
 
-        R116 之前 4/5 broken 时这里的 ``samples_ms`` 是 ``[]`` ——本测试
-        即可立即 fail，无须人工肉眼比 baseline。
+        空样本表示 benchmark 被静默跳过。
         """
         self.assertIsNone(self._json_error, self._json_error)
         for name in EXPECTED_BENCHMARKS:
@@ -322,7 +269,7 @@ class TestPerfBenchAllBenchmarksActuallyRun(unittest.TestCase):
                 self.assertNotIn(
                     "error",
                     bench,
-                    f"{name} 报错: {bench.get('error', '')}; R116 修复未生效",
+                    f"{name} 报错: {bench.get('error', '')}; benchmark 未成功运行",
                 )
                 samples = bench.get("samples_ms", [])
                 self.assertGreater(
@@ -343,11 +290,7 @@ class TestPerfBenchAllBenchmarksActuallyRun(unittest.TestCase):
 
 
 class TestPerfGateAlsoSeesRefreshedBaseline(unittest.TestCase):
-    """守护：本次 R116 一并刷新的 ``tests/data/perf_e2e_baseline.json``
-    是合法的 perf_gate 输入，且包含旧 5 条 release-gate benchmark。
-
-    这是结构层断言，不绑定具体数字（数字会随机器漂移）。
-    """
+    """``tests/data/perf_e2e_baseline.json`` 结构有效且含 release-gate 五条 benchmark。"""
 
     def test_baseline_json_loads_and_has_release_gate_benchmarks(self) -> None:
         baseline_path = REPO_ROOT / "tests" / "data" / "perf_e2e_baseline.json"
@@ -367,7 +310,7 @@ class TestPerfGateAlsoSeesRefreshedBaseline(unittest.TestCase):
                 self.assertIn(
                     name,
                     bench,
-                    f"baseline 缺 benchmark {name!r}（R116 baseline 刷新漏）",
+                    f"baseline 缺 benchmark {name!r}",
                 )
                 self.assertIn("median_ms", bench[name])
                 self.assertGreater(

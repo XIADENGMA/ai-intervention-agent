@@ -1,20 +1,7 @@
-"""R696 回归护栏：空态 Lottie 直出 + 倒计时条主题化图标。
+"""空态 Lottie 直出；倒计时不用 emoji。
 
-背景（用户反馈驱动的两处 UI 修正）：
-
-1. **Lottie 直出**：旧流程首屏先渲染零依赖 SVG 降级动画，等
-   「视口可见 + load 事件 + 500ms + idle」四道门后才加载 lottie 运行时
-   再热切换——两套动画风格不同，切换过程肉眼可见且不流畅。R696 改为
-   lottie.min.js 随首屏 ``<script defer>`` 预加载（排在 app.js 之前，
-   defer 按文档顺序执行），``initHourglassAnimation`` 直接创建 Lottie
-   动画；SVG 降级仅保留 lottie 运行时加载失败一个场景（R704 起
-   prefers-reduced-motion 不再降级，改为加载 Lottie 后静止到完整帧，
-   详见 test_lottie_reduced_motion_rest_frame_r704.py）。
-2. **倒计时条图标**：``.countdown-label`` 从 ⏰ emoji 改为
-   stroke:currentColor 的内联 SVG 时钟，颜色随主题（暗色琥珀 /
-   浅色深陶土橙），与页面风格一致。
-
-本文件锁定上述契约，防止未来重构倒退回「降级动画热切换」或 emoji。
+``lottie.min.js`` defer 排在 ``app.js`` 前；``initHourglassAnimation`` 直接建 Lottie，
+仅加载失败时用 SVG fallback。已删除的 ``countdown-label`` 行不得复活。
 """
 
 from __future__ import annotations
@@ -93,9 +80,7 @@ class TestInitCreatesLottieDirectly(unittest.TestCase):
         self.assertNotIn("requestIdleCallback", self.body)
 
     def test_fallback_only_for_load_failure(self) -> None:
-        # 降级渲染仅出现在 !ok（运行时加载失败）分支——不允许回到
-        # 「先降级后切换」的旧流程，也不允许恢复 R704 时代（已被
-        # R712 整体移除）的 prefers-reduced-motion 提前降级分支。
+        # 降级仅出现在运行时加载失败分支，不得先画 fallback 再热切换。
         occurrences = self.body.count("renderSproutFallback(container)")
         self.assertEqual(
             occurrences,
@@ -105,11 +90,11 @@ class TestInitCreatesLottieDirectly(unittest.TestCase):
         self.assertNotIn(
             "prefers-reduced-motion: reduce",
             self.body,
-            "R712：空态动画豁免减弱动态偏好（见 "
+            "空态动画豁免减弱动态偏好（见 "
             "test_lottie_plays_despite_reduced_motion_r712.py），init "
             "路径不得引入偏好判断",
         )
-        # R727：动画数据（要按主题烘焙配色）与运行时并行取回，两者都就绪才创建。
+        # 动画数据与运行时并行加载，两者就绪再创建。
         self.assertIn(
             "Promise.all([_ensureLottieLoaded(), _ensureHourglassData()])", self.body
         )
@@ -136,7 +121,7 @@ class TestCountdownLabelIsThemedSvg(unittest.TestCase):
         self.assertNotIn("⏰", self.template)
 
     def test_the_retired_countdown_row_is_gone(self) -> None:
-        """R1000：R700 起被藏起来的倒计时行已删除，倒计时只显示在标签页的圆环上。"""
+        """已删除的 countdown-label 行不得出现在模板或 CSS 中。"""
         self.assertNotIn('class="countdown-label"', self.template)
         self.assertNotIn(".countdown-label", self.css)
 

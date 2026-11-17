@@ -1,4 +1,4 @@
-"""R561 regression coverage for one-pass WebUI file upload batching."""
+"""One-pass WebUI file upload batching in the Web UI."""
 
 from __future__ import annotations
 

@@ -1,30 +1,9 @@
-"""R1086: every option of ``scripts/manual_test.py`` changes what the app reads, and nothing names a retired key as a live one.
+"""``manual_test.py`` 各选项改动的键与 app 实际读取一致，文案不用已废弃键名。
 
-``manual_test.py --timeout 60`` wrote ``feedback.timeout``.  That is the old name of
-``feedback.backend_max_wait`` (R795): ``get_compat_config`` reads it only when the new key is
-missing, and the config loader merges the defaults first, so the new key is always there - the
-script printed "set the feedback timeout to 60 s" and the app went on with 600.  The same script
-printed the HTTP request timeout of the Web UI client (``web_ui.http_request_timeout``) under
-the label "feedback timeout", its help said the default is 300 (it is 600), and it accepted
-``--timeout 5``, which the key silently turns into 10.
-
-Around it, other texts named the retired keys as if they were live: the clamp warnings of
-``FeedbackConfig`` (``feedback.timeout``, ``feedback.auto_resubmit_timeout``) and ``WebUIConfig``
-(``timeout``, ``max_retries``, ``retry_delay``), the debug line and docstring of the
-``frontend_countdown`` hot-reload callback, and the module list of the API index.
-
-What is pinned here, with the real config loader and the app's own readers:
-
-* each option of the script (``--timeout``, ``--resubmit-prompt``, ``--prompt-suffix``,
-  ``--port``) changes the value the app then reads (``--host`` is R855's);
-* the range the script accepts for ``--timeout`` is the range the key has at load, and the
-  key's default is the one in the template;
-* the help and the printed configuration name the key and the real default, and the HTTP
-  settings are labelled as HTTP settings;
-* no ``.py`` file of the package or of ``scripts/``, no page script, template, locale or panel
-  file names a retired dotted key (``LEGACY_KEY_ALIASES`` is the list), and the dotted label a
-  ``clamp_value`` call gives is a key the template has;
-* the clamp warnings of the two models name the keys a user wrote.
+曾把 ``feedback.backend_max_wait`` 说成 ``feedback.timeout``，帮助默认也与模板不符。
+本文件用真实 loader 锁：脚本 ``--timeout`` / ``--resubmit-prompt`` / ``--prompt-suffix`` /
+``--port``（及 ``--host``）写入的值被 app 读到；帮助与 clamp 警告用现用键名；
+``LEGACY_KEY_ALIASES`` 所列旧键不出现在源码/模板/脚本字符串里。
 """
 
 from __future__ import annotations

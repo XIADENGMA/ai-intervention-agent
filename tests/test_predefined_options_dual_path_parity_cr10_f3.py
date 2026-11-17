@@ -1,53 +1,11 @@
-"""CR#10 F-3 — MCP-path 与 HTTP-path 的 ``predefined_options`` 解析必须等价。
+"""MCP 与 HTTP 路径对 ``predefined_options`` 的解析结果必须一致。
 
-## 背景
+MCP 接受 ``list[str]`` 或 ``list[dict]``（含 label/default 别名）；
+HTTP ``POST /api/tasks`` 只接受 parallel array ``(options, defaults)``。
+``validate_input_with_defaults`` 拆出的 ``(labels, defaults)`` 须与 HTTP 形态等价。
+端到端 HTTP 对比在 ``test_http_task_options_match_the_mcp_path_r930.py``。
 
-R167 把 ``predefined_options`` 在 LLM-facing MCP API 上收敛到两种合法形态：
-
-1. ``list[str]``：纯字符串数组，所有项 default=False；
-2. ``list[dict]``：``[{"label": str, "default": bool}, ...]``，
-   field aliases 接受 ``text`` / ``value`` 作为 ``label`` 同义、
-   ``selected`` / ``checked`` 作为 ``default`` 同义。
-
-但 HTTP API ``POST /api/tasks``（VS Code 扩展 / 自动化脚本路径）**只接受**
-parallel-array 形态：``predefined_options: list[str]`` + 独立的
-``predefined_options_defaults: list[bool]``。
-
-两条入口"殊途同归"到同一个 ``task_queue.Task`` 字段：
-- MCP 路径：``server_feedback`` 内部用 ``validate_input_with_defaults``
-  把 ``list[dict]`` 拆成 ``(list[str], list[bool])`` → 再调
-  ``POST /api/tasks``（参数 ``predefined_options`` + ``predefined_options_defaults``）；
-- HTTP 路径：调用方直接传 ``(list[str], list[bool])``，``web_ui_routes/task.py``
-  把推荐值规范成 bool、按位置配给每个选项，再交给同一个 ``clean_predefined_options``
-  （R930）→ ``Task.predefined_options{,_defaults}``。本文件只跑 MCP 一侧；真的向
-  ``POST /api/tasks`` 发请求、和 MCP 一侧逐项比较的是
-  ``test_http_task_options_match_the_mcp_path_r930.py``。
-
-## CR#10 F-3 invariant
-
-未来如果在 MCP 路径加新的 ``label`` alias（例如 ``"caption"``）但忘了在
-HTTP 路径补对应的兼容逻辑，两条入口就会 drift —— 同一组"概念输入"在
-两条路径上得到不同的 ``Task`` 内部表示。
-
-本测试锁住的 invariant：
-
-> 对于 MCP 形态 ``[{"label": L, "default": D}]`` 输入：
-> ``validate_input_with_defaults`` 拆出来的 ``(labels, defaults)`` 必须
-> 与"HTTP 端 parallel-array 形态 ``(predefined_options=[L], predefined_options_defaults=[D])``"
-> 完全等价（label 一致、default 一致、长度对齐规则一致）。
-
-如果该等价性被破坏（新 alias 只在一侧支持 / 新 normalize 规则只改一侧），
-未来 commit 应该在两侧同时落地，否则本测试会失败提醒。
-
-## 不测什么
-
-- 不测 HTTP-side 是否接受 ``list[dict]``：R167 设计上 HTTP-side
-  *只* 接受 parallel-array，``web_ui_routes/task.py`` 看到非 str 元素会
-  直接 400。本测试不挑战这个分工。
-- 不测 ``validate_input_with_defaults`` 接受第三种 "tuple 形态"
-  ``[("label", True)]``：那是 ``validate_input_with_defaults`` 的本地能力，
-  HTTP-side 不接受 tuple，所以"tuple → 等价 parallel array"不构成
-  *两条入口* 的 parity invariant。
+不测 HTTP 接受 ``list[dict]``（非 str 元素应 400），不测仅 MCP 的 tuple 输入。
 """
 
 from __future__ import annotations
@@ -79,7 +37,7 @@ class TestPredefinedOptionsDualPathParityCR10F3(unittest.TestCase):
         self.assertEqual(
             len(labels),
             len(defaults),
-            f"MCP 拆解结果长度对齐失败: labels={labels!r} defaults={defaults!r}",
+            f"MCP 拆解结果长度对齐失败：labels={labels!r} defaults={defaults!r}",
         )
 
     def test_simple_dict_form_matches_parallel_array(self) -> None:
@@ -208,16 +166,11 @@ class TestPredefinedOptionsDualPathParityCR10F3(unittest.TestCase):
 
 
 class TestHttpSideStrictlyRejectsDictForm(unittest.TestCase):
-    """HTTP-side ``POST /api/tasks`` 在 R167 设计上**只接受 parallel-array**。
-
-    本测试不直接挑 Flask 客户端跑端到端，而是检查 ``web_ui_routes/task.py``
-    源码里那段「``predefined_options`` 元素必须是字符串」的 400 分支仍然存在，
-    防止未来误改成"也接受 dict"，破坏 dual-path 分工。
-    """
+    """HTTP ``POST /api/tasks`` 只接受 parallel-array；源码须保留非 str 元素 400 分支。"""
 
     def test_post_handler_rejects_non_string_options(self) -> None:
         """``web_ui_routes/task.py::create_task`` 必须在 ``options_raw`` 元素非
-        str 时返回 400 + 「必须是字符串」错误消息——这是 dual-path 分工的
+        str 时返回 400 + 「必须是字符串」错误消息；这是 dual-path 分工的
         显式标记，dict 形态走 MCP，parallel-array 走 HTTP。"""
         from pathlib import Path
 
@@ -231,9 +184,9 @@ class TestHttpSideStrictlyRejectsDictForm(unittest.TestCase):
         self.assertIn(
             "predefined_options（或 options）元素必须是字符串",
             src,
-            "POST /api/tasks 应保持「只接受 list[str]」的 dual-path 分工 —— "
-            "如果改成支持 list[dict]，本测试会失败提醒同步更新 CR#10 F-3 "
-            "invariant 文档与 R167 设计契约。",
+            "POST /api/tasks 应保持「只接受 list[str]」的 dual-path 分工; "
+            "如果改成支持 list[dict]，本测试会失败，提醒同步更新 "
+            "invariant 文档与设计契约。",
         )
 
 

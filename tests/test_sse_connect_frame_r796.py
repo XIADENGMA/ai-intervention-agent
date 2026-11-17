@@ -1,23 +1,13 @@
-"""R796: the event stream answers the moment a client connects.
+"""The event stream sends bytes as soon as a client connects.
 
-``/api/events`` produced bytes only when the bus had an event to deliver or, failing that, after
-the 25 s idle wait that ends in a heartbeat. A WSGI server sends the status line and the headers
-together with the first chunk, so a client that connected to an idle server got nothing at all for
-25 s, not even the headers. Everything that treats "the response started" as "connected" was that
-late, measured on an idle server:
+Idle ``/api/events`` used to send nothing until the first event or the 25 s heartbeat. WSGI defers
+status and headers until the first body chunk, so clients saw no response for 25 s and treated
+"connected" late (page ``EventSource``, VS Code host, MCP httpx stream).
 
-- the page's ``EventSource.onopen`` (``_sseConnected``, the status dot after a reconnect, and the
-  move of the task polling from 2 s to its 30 s safety net),
-- ``http.get``'s response callback in the VS Code host (``sse.connected`` and the language sync),
-- httpx's ``stream()`` context in the MCP server (``sse_connected``, which switches the HTTP
-  safety net of ``wait_for_task_completion`` from 2 s to 30 s).
+The stream now starts with comment frame ``: connected``. Comments are ignored by all consumers;
+events and the idle heartbeat are unchanged.
 
-The stream now opens with the comment frame ``: connected``. A comment is invisible to every
-consumer (``EventSource`` drops it, ``SseParser`` skips it, ``_sse_listener`` only reads ``data:``
-lines), so nothing else changes: events still arrive in order and the idle heartbeat is unchanged.
-
-These tests use a real werkzeug server on a loopback port because the defect is about when bytes
-leave the socket, which a WSGI test client cannot see.
+Tests use a real werkzeug server on loopback because socket timing is not visible to a WSGI test client.
 """
 
 from __future__ import annotations

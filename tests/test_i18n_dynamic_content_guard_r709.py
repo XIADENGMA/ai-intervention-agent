@@ -1,31 +1,10 @@
-"""R709 回归护栏：translateDOM 不得覆盖 JS 动态写入的内容。
+"""``translateDOM`` must not overwrite JS-written dynamic text.
 
-背景（盲区扫描发现，浏览器实证）：
-
-``i18n.js::translateDOM()`` 对所有 ``[data-i18n]`` 元素执行
-``el.textContent = t(key)``，对 ``[data-i18n-placeholder]`` 执行
-placeholder 覆盖。它在两个时机重跑：语言切换（setLang）与
-``ensureDefaultLocale()`` 异步完成时（慢网络下可能晚于首屏渲染）。
-
-任何「模板带 data-i18n* 占位 + JS 运行时写入动态内容」的元素都会被
-它覆盖回静态翻译。最严重的实例：``#description`` 初始
-``data-i18n="page.loading"``，任务 prompt 渲染后一次 translateDOM 就把
-**正在显示的任务内容整体抹成「加载中…」**——且 R687 渲染签名仍匹配、
-childNodes 非空，后续轮询短路不重渲染，破坏是永久的（浏览器实测
-``promptWiped: true``）。
-
-R709 契约（BUG6 config-file-path 修复模式的系统化应用）：
-
-1. ``renderMarkdownContent``（app.js）与 ``updateDescriptionDisplay``
-   （multi_task.js）写入真实内容前 ``removeAttribute("data-i18n")``；
-2. ``updateFeedbackPlaceholder``：任务自定义 placeholder 生效期间摘掉
-   ``data-i18n-placeholder``，回默认文案时恢复（默认继续跟随语言）；
-3. custom-sound 状态文本：动态值（用户文件名）时摘掉 ``data-i18n``，
-   静态 i18n 文案时把属性同步为对应 key（跟随语言切换）；
-4. 剪贴板失败提示：``getClipboardFailureHintKey`` 返回 **key**，
-   ``openCodePasteModal`` 同步 ``data-i18n`` 为具体原因 key；
-5. ``#countdown-text`` 模板不带 ``data-i18n``——文案由 JS 每秒以参数
-   插值重写，静态翻译会覆盖成未替换的 ``{seconds}`` 字面量。
+``translateDOM`` sets ``textContent`` from ``data-i18n*`` on every pass
+(language change and async locale load). Dynamic fields must drop or resync
+those attributes before writing real content (description, placeholder,
+custom sound status, clipboard hints). Countdown copy is script-only, not
+``data-i18n`` in the template.
 """
 
 from __future__ import annotations
@@ -73,7 +52,7 @@ class TestDescriptionRenderStripsI18nAttr(unittest.TestCase):
         self.assertIn('descriptionElement.removeAttribute("data-i18n")', body)
 
     def test_description_template_keeps_loading_placeholder(self) -> None:
-        # 初始占位「加载中…」仍需跟随语言——data-i18n 保留在模板里，
+        # 初始占位「加载中…」仍需跟随语言；data-i18n 保留在模板里，
         # 由渲染入口在写入真实内容时摘除。
         template = TEMPLATE.read_text(encoding="utf-8")
         idx = template.find('id="description"')
@@ -129,7 +108,7 @@ class TestClipboardHintKeySync(unittest.TestCase):
 
     def test_hint_helper_returns_key_and_text(self) -> None:
         body = _function_body(self.source, "getClipboardFailureHint")
-        # 每个分支必须同时携带 key（供 data-i18n 同步）与 t("字面量")
+        # 每个分支必须同时携带 key（供 data-i18n 同步）与 t（"字面量"）
         # 翻译（供孤儿 key 扫描器 JS_T_CALL_RE 识别）。
         self.assertIn('key: "status.clipboardHttp"', body)
         self.assertIn('t("status.clipboardHttp")', body)
@@ -142,7 +121,7 @@ class TestClipboardHintKeySync(unittest.TestCase):
 
 
 class TestCountdownTextHasNoI18nAttr(unittest.TestCase):
-    """R1000：隐藏的 #countdown-text 已删除；``page.countdown`` 只由脚本写进标签页圆环的提示。"""
+    """模板不再有 #countdown-text；倒计时文案由脚本写入标签圆环。"""
 
     def test_template_has_no_countdown_text(self) -> None:
         template = TEMPLATE.read_text(encoding="utf-8")
@@ -154,7 +133,7 @@ class TestSseStatusAttrFollowsState(unittest.TestCase):
     """SSE 指示灯：data-i18n-title 必须跟随当前连接状态的 key。
 
     模板初始 ``data-i18n-title="page.sseStatus.connected"``；断线期间发生
-    语言切换时 translateDOM 会按旧属性把 title 覆盖回「已连接」——与
+    语言切换时 translateDOM 会按旧属性把 title 覆盖回「已连接」，与
     真实状态矛盾。_setSseStatus 必须把属性同步到当前状态 key。
     """
 

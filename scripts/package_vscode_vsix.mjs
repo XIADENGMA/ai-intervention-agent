@@ -228,8 +228,8 @@ try {
   const failBytes = failMb * 1024 * 1024;
   const warnBytes = warnMb * 1024 * 1024;
   console.log(
-    `VSIX 尺寸预算检查：实际 ${packedMb.toFixed(2)} MB（${packedBytes} bytes）` +
-      `；review threshold ≥ ${warnMb} MB；hard limit ≥ ${failMb} MB`,
+    `VSIX 尺寸预算检查：实际 ${packedMb.toFixed(2)} MB（${packedBytes} 字节）` +
+      `；提醒线 ≥ ${warnMb} MB；上限 ≥ ${failMb} MB`,
   );
   if (packedBytes >= failBytes) {
     console.error(

@@ -1,37 +1,7 @@
-"""R139 — Feedback per-task 草稿持久化测试。
+"""每任务反馈草稿持久化到 localStorage。
 
-R139 把 ``mcp-feedback-enhanced`` v2.4.x 的 "Auto-save drafts" 体验
-吸收到本项目 #feedback-text 主反馈输入框：项目内已存在
-``window.taskTextareaContents`` 内存字典（``multi_task.js`` 维护，
-切换 task 时保留 textarea 内容不丢），但**仅在内存里**——刷新 / 关
-闭浏览器 / 进程崩溃后全部丢失。R139 在不侵入既有 ``multi_task.js``
-的前提下把 ``taskTextareaContents`` 状态持久化到 localStorage：启动
-时一次性 hydrate localStorage → 内存（不覆盖既存项），input 事件
-debounce 500ms 写盘，周期性 30s reconcile 兜底程序赋值 / clear /
-submit 后清空等非 input 路径；页面隐藏 / pagehide 前同步 flush 当前 textarea
-并暂停周期 sync，恢复可见后再重启。
-
-约束 / 不变式（覆盖 6 类）：
-
-1.  **JS 模块文件存在 + 体积合理** — 模块文件存在；约 200-410 行（实
-    际实现 ≈ 394 行），防误删 / 意外膨胀。
-2.  **常量值锁定** — STORAGE_KEY / SCHEMA_VERSION / TARGET_ID /
-    TTL_MS / MAX_DRAFTS / INPUT_DEBOUNCE_MS / SYNC_INTERVAL_MS 字面
-    值不漂移，确保模板 / web_ui.py / 测试三方对齐。
-3.  **API 函数签名** — loadAllDrafts / getDraft / saveDraft /
-    clearDraft / clearAllDrafts / hydrateMemoryCache /
-    reconcileMemoryToStorage / init 全部可见；
-    ``window.AIIA_FEEDBACK_DRAFTS`` 暴露完整 API。
-4.  **graceful failure** — _isStorageAvailable / _readEnvelope /
-    _writeEnvelope / clearAllDrafts 全 try/catch，localStorage 不可
-    用 / 损坏 / quota 满时主路径不挂。
-5.  **核心逻辑边界** — _normalizeDraft 处理非法 entry / saved_at
-    缺失；_applyTtlAndLru 走 TTL 过滤 + LRU 截 50；hydrate 不覆盖
-    既存 entry；reconcile 跳过空 text。
-6.  **HTML / context 集成** — ``<script>`` 标签带 ``defer`` +
-    ``nonce={{ csp_nonce }}`` + ``?v={{ feedback_drafts_version }}``；
-    ``_get_template_context`` 用 ``_compute_file_version`` 计算
-    ``feedback_drafts_version``。
+``feedback_drafts.js`` 在 ``multi_task.js`` 内存字典之外写盘：hydrate、input debounce、
+30s reconcile、pagehide flush。测试锁住模块体积、常量、API、失败路径与模板注入。
 """
 
 from __future__ import annotations
@@ -53,24 +23,21 @@ def _read_html() -> str:
     return HTML_PATH.read_text(encoding="utf-8")
 
 
-# ----------------------------------------------------------------------
-# Class 1: JS 模块文件存在 + 体积合理
-# ----------------------------------------------------------------------
+# JS 模块文件存在 + 体积
 
 
 class TestJsFileExistsAndSize(unittest.TestCase):
     def test_js_file_exists(self) -> None:
         self.assertTrue(
             JS_PATH.exists(),
-            f"R139 JS 模块文件必须存在: {JS_PATH}",
+            f"JS 模块文件必须存在: {JS_PATH}",
         )
 
     def test_js_file_line_count_in_envelope(self) -> None:
         line_count = len(_read_js().splitlines())
-        # 200-410 行：当前 ≈ 394 行，envelope 防误删 / 意外膨胀。
-        # R452 增加 DOM replacement cleanup，合理抬高少量上限。
-        self.assertGreaterEqual(line_count, 200, "R139 JS 模块过短，疑似空壳")
-        self.assertLessEqual(line_count, 410, "R139 JS 模块超出预期，疑似膨胀")
+        # 约 200–410 行，防误删或意外膨胀。
+        self.assertGreaterEqual(line_count, 200, "JS 模块过短，疑似空壳")
+        self.assertLessEqual(line_count, 410, "JS 模块超出预期，疑似膨胀")
 
 
 # ----------------------------------------------------------------------
@@ -83,7 +50,7 @@ class TestConstantsLocked(unittest.TestCase):
         self.js = _read_js()
 
     def test_storage_key_constant(self) -> None:
-        # 与 R130 quick_phrases / R137 textarea-height 同款 aiia.<feature>.v<schema> 命名
+        # STORAGE_KEY 形如 aiia.<feature>.v<schema>
         self.assertIn('STORAGE_KEY = "aiia.feedbackDrafts.v1"', self.js)
 
     def test_schema_version_constant(self) -> None:
@@ -231,7 +198,7 @@ class TestGracefulFallback(unittest.TestCase):
 
 
 # ----------------------------------------------------------------------
-# Class 5: 核心逻辑边界
+# Class 5: 逻辑边界
 # ----------------------------------------------------------------------
 
 

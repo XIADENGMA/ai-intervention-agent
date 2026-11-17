@@ -6,7 +6,7 @@ Previously ``i18n.init(...)`` always ``await``\ ed both ``current`` and
 ``DEFAULT_LANG`` locale JSONs before resolving. That doubled the
 blocking payload for zh-CN users (they pay the cost of en.json too, up
 front) even though the en fallback is only exercised when a key is
-missing from their locale — a rare event for a well-maintained
+missing from their locale. That is rare for a well-maintained
 product. The lazy path flips this: ``init`` only blocks on the current
 lang, and the default locale is prefetched in the background (or
 pulled in on first fallback miss). This test locks the new contract so
@@ -186,7 +186,7 @@ class TestLazyDefaultLoad(unittest.TestCase):
             """
         )
         out = json.loads(_run(script))
-        # Exactly 1 — the initial current-lang load.
+        # Exactly 1: the initial current-lang load.
         self.assertEqual(out["count"], 1)
 
 

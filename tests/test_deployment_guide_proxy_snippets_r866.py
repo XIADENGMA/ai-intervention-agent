@@ -1,49 +1,11 @@
-"""R866: what the deployment guides tell the proxy and the server to do gives the Web UI the visitor's address.
+"""Deployment guide snippets must pass the visitor's real address through the proxy.
 
-Behind a reverse proxy on the same machine (the setup ``docs/deployment.md`` describes) every
-connection reaches the Web UI from 127.0.0.1, so the access control, the rate limiter and the
-routes only this machine may call tell visitors apart by the ``X-Forwarded-For`` header the proxy
-writes (R849, R850).  Two things the guides said left that header out, and nothing noticed: no
-test ran a proxy or a production server, and the guides are text.
+On loopback-only backends the Web UI sees ``127.0.0.1`` unless nginx sets ``X-Forwarded-For``
+and the app server trusts it. Old guides omitted the header on the SSE stream location and
+omitted Waitress ``--trusted-proxy`` flags, so blocked visitors still reached ``/api/events``.
 
-* The nginx block for ``/api/events``, the stream, set ``Connection`` and nothing else.  nginx does
-  not carry the ``proxy_set_header`` lines of the block around a ``location`` into one that sets its
-  own, so the stream reached the Web UI without a client address and its every visitor was judged as
-  ``127.0.0.1``.  Measured with nginx 1.31 in front of Waitress 3.0.2, Waitress with its trust flags,
-  gunicorn 26.2 with gevent and Flask's own server (containers, the guide's snippets as they were):
-  a visitor on ``blocked_ips`` was answered ``403`` on every route but the stream, which answered
-  ``200`` and ``: connected``.
-* Waitress, run as ``waitress-serve --listen=127.0.0.1:8080 ...`` in the guides, removes
-  ``X-Forwarded-For`` (and ``-Host``, ``-Proto``, ``-Port``, ``Forwarded``) from every request
-  unless it is given ``--trusted-proxy`` (``clear_untrusted_proxy_headers`` has defaulted to true
-  since Waitress 3.0).  Behind nginx every visitor was therefore this machine: a request from another
-  machine got ``200`` from ``GET /api/system/api-token-info`` and a visitor on ``blocked_ips`` got
-  ``200`` everywhere.  Gunicorn and Flask's server leave the header alone; Waitress with
-  ``--trusted-proxy=127.0.0.1 --trusted-proxy-headers=x-forwarded-for --trusted-proxy-count=1``
-  puts the visitor's address into ``REMOTE_ADDR`` itself.
-
-The guides now write the header in the stream's block, tell Waitress which proxy to trust and add
-two lines to the validation checklist that ask from another machine.  With those snippets all four
-servers answered that visitor ``403`` everywhere, the stream included; an allowed visitor got
-``: connected`` within a hundredth of a second (the line does not make nginx buffer it); you,
-browsing from the server itself through nginx, were still this machine; and a CDN in front of nginx
-(two hops) was judged by the address the CDN wrote.
-
-What the tests pin:
-
-* the nginx snippets of both guides (read as nginx reads them, comments aside): the stream and the
-  rest are the two locations that reach the Web UI, each writes ``X-Forwarded-For`` once, as the
-  address nginx saw (alone or after what the previous proxy sent), never as the header the visitor
-  sent; the two guides show the same configuration; the rule's own cases;
-* the Waitress command of both guides that names a trusted proxy: the loopback address, the header,
-  and as many proxies as ``trusted_proxy_hops`` has by default; the two guides give the same one;
-* the validation checklist of both guides asks ``/api/system/api-token-info`` and ``/api/events``
-  through the proxy;
-* what those lines rest on, with the real routes behind the real hooks: a table of visitors (what
-  nginx writes for a blocked one, an allowed one and you; a header that is missing; a CDN at two
-  hops and at one; a visitor who writes 127.0.0.1 in front of the chain; no proxy at all) against
-  ``api-token-info``, ``/api/health`` and the stream, and every ``GET`` route refusing the visitor
-  the proxy named, the stream included and without subscribing to anything.
+Tests lock nginx and Waitress snippets in both guides, checklist steps that hit the proxy from
+another machine, and live routes (token info, health, SSE) under varied forwarded headers.
 """
 
 from __future__ import annotations

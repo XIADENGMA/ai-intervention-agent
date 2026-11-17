@@ -1,32 +1,7 @@
-"""R832: a log line says how long the AI's message, the user's answer or an option was, not what it said.
+"""Logs at INFO and above must record text lengths, not prompt/answer/option content.
 
-The project's own convention is already "lengths, not content" (``task.created ... message_len=22``,
-``prompt_len: 320`` in ``service_manager``), and ``LogSanitizer`` plus R826 (no variable values in
-a traceback) keep secrets out of what a log carries. Five call sites still wrote the first
-characters of a text a person typed or an AI wrote into the line, at ``INFO`` or ``WARNING``:
-
-* ``WebFeedbackUI.update_content``: ``内容已更新: <first 50 characters of the prompt>... (task_id: ...)``
-  at ``INFO``, in ``web_ui.log`` (on disk, 5 MB) every time the page's content changes;
-* ``POST /api/tasks/<id>/submit``: ``任务 <id> 反馈已提交 | ... text[:60]="<first 60 characters of
-  the user's own answer>" ua=... referer=...`` at ``INFO``: the answer is the one text the user
-  typed for the AI, and it is the one that may hold a password or a token the AI asked for;
-* ``interactive_feedback``: ``收到反馈请求: <first 50 characters>... `` and the deprecated
-  ``launch_feedback_ui``: ``启动反馈界面: <first 100 characters>... ``: both call ``logger.info``, and
-  ``EnhancedLogger`` maps these two phrases to ``DEBUG``, so the text shows up as soon as someone
-  turns debug logging on to file an issue, which is when logs get pasted;
-* ``validate_input``: ``选项过长被截断: <first 50 characters of the option>...`` at ``WARNING``.
-
-Those lines now carry the length (``prompt_len``, ``text_len``, the option's length) and nothing of
-the text; every other part of them is what it was (task id, option and image counts, user agent,
-referer, the 10 000-character limit). The phrases the level mapping looks for stay in place, so the
-lines keep their effective level.
-
-What this module runs: each call site for real (the Web UI object, the MCP tool with its harness, the
-deprecated launcher, the per-task submit route through Flask's test client, ``validate_input``), with every log
-call recorded before the logger's level filter and mapping, so a ``DEBUG``-mapped line is seen too;
-the level mapping of the three phrases; a scan of the whole package for a slice of a prompt, summary,
-message, option or answer (or a ``..._preview`` variable) inside an f-string of a logger call at ``INFO``
-or above, with a self-check of the rule.
+Several call sites once logged slices of user or AI text; they now log ``*_len`` only.
+Tests exercise each call site and scan the package for forbidden slices in logger f-strings.
 """
 
 from __future__ import annotations

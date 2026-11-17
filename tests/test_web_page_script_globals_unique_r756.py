@@ -1,26 +1,11 @@
-"""R756: the classic scripts of one page share a global scope, so each top-level name belongs to one file.
+"""Classic scripts on one page share a global scope: each top-level name must be unique.
 
-The Web UI template and the VS Code webview load several plain ``<script>``
-files into the same page. A ``function`` or ``var`` declared at the top level
-of two of them silently replaces the earlier one with whichever loads last,
-and a ``const``, ``let`` or ``class`` declared twice is a ``SyntaxError`` that
-stops the later script from running at all. Every other test loads one file at
-a time in a ``vm`` context, so none of them sees the clash.
+Duplicate ``function`` / ``var`` silently override by load order; duplicate
+``const`` / ``let`` / ``class`` is a ``SyntaxError``. This test reads script
+lists from ``web_ui.html`` and ``webview.ts`` and fails on any clash.
 
-``notification-manager.js`` carried an ``isMobileDevice`` that ``app.js`` (which
-loads later) replaced with a better one, and that nothing in its own file
-called; the copy was dead and would have changed the behaviour if the load
-order ever flipped. The lock reads the real script lists out of the template
-and out of ``webview.ts`` and fails on any new clash.
-
-R884: the lock first let one pair through, ``t`` in ``app.js`` and
-``notification-manager.js``, on the grounds that it was "the same two-line
-helper".  It was not: ``app.js`` has ``t(key, params)`` and the notification
-file had ``t(key, params, fallback)``.  ``app.js`` loads later, so on the page
-the weaker one won and a notification with no translation showed the raw key
-instead of its English sentence.  Nothing checked the claim, only *where* the
-two copies lived.  The allow-list is gone: no name is declared by two scripts,
-and the notification file's helper is ``tOrFallback``.
+No allow-list: helpers with different signatures (e.g. ``t`` vs ``tOrFallback``)
+cannot coexist.
 """
 
 from __future__ import annotations
@@ -190,7 +175,7 @@ class TestDeclarationScanner:
         assert clashes(owners) == {"x": {"a.js", "b.js"}}
 
     def test_there_is_no_allowed_pair(self) -> None:
-        # R884: one pair used to be waved through as "identical copies" and was not.
+        # Two scripts must not declare the same top-level name.
         assert clashes({"t": {"app.js", "notification-manager.js"}})
 
 

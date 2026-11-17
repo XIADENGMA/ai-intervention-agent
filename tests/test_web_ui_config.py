@@ -1,13 +1,4 @@
-"""
-Web UI 配置模块单元测试
-
-测试覆盖：
-    - WebUIConfig 数据类的边界验证
-    - 端口号验证（范围、特权端口）
-    - 超时时间验证
-    - 重试次数验证
-    - 重试延迟验证
-"""
+"""``WebUIConfig``、``get_web_ui_config`` 与 Web UI 路由/API 的单元与集成测试。"""
 
 import json
 import socket
@@ -311,24 +302,11 @@ class TestGetWebUIConfig(unittest.TestCase):
         self.assertEqual(auto_resubmit, 240)
 
 
-# ═══════════════════════════════════════════════════════════════════════════
-# R14·B1 · service_manager._config_cache 代际不变量
-# ═══════════════════════════════════════════════════════════════════════════
+# service_manager._config_cache generation token
 class TestGetWebUIConfigGenerationToken(unittest.TestCase):
-    """``get_web_ui_config`` 在 load 期间被 invalidate 时不能写回 stale 值。
+    """``get_web_ui_config`` load 期间若 cache 被 invalidate，不得写回过期配置。
 
-    历史 race（修复前）：
-
-        T1: cache miss → 释放锁 → 开始 load
-        T2: ``_invalidate_runtime_caches_on_config_change`` 触发
-            （文件外部编辑），cache 清空
-        T1: load 完毕 → 把旧值写回 cache（**bug**：复活了已被 invalidate
-            的旧值）
-        T3: cache hit → 拿到 stale config
-
-    修复：把 ``_config_cache_generation`` 当 token 用，invalidate 时 +1，
-    write-back 前 re-check 是否仍等于 ``gen_at_start``；不等就丢弃 write，
-    后续 cache miss 重新 load 即可。
+    ``_config_cache_generation`` 在 invalidate 时递增；写回前 generation 必须仍与 load 开始时相同。
     """
 
     def setUp(self) -> None:
@@ -389,7 +367,7 @@ class TestGetWebUIConfigGenerationToken(unittest.TestCase):
         self.assertFalse(thread.is_alive())
         self.assertIsNotNone(result_box[0])
 
-        # 关键断言：T1 的 load 结果不应被写回 cache
+        # T1 的 load 结果不应被写回 cache
         # （cache 应保持 invalidate 后的 None 状态）
         self.assertIsNone(
             service_manager._config_cache["config"],
@@ -1115,7 +1093,7 @@ class TestWebUINotificationAPIs(unittest.TestCase):
 
 
 # ============================================================================
-# config_manager.py 深度测试
+# config_manager.py 测试
 # ============================================================================
 
 
@@ -1767,15 +1745,9 @@ class TestIsIpAllowed(unittest.TestCase):
         self.assertTrue(self.ui._is_ip_allowed("127.0.0.1"))
 
     def test_invalid_client_ip(self):
-        """无效的客户端 IP 必须 fail-closed 返回 False，不能向上抛 ValueError。
+        """畸形客户端 IP 返回 False，不向 Flask 抛 ``ValueError``。
 
-        历史上 ``_is_ip_allowed`` 的外层 ``try / except`` 只捕获
-        ``AddressValueError``，但 ``ipaddress.ip_address("not_an_ip")``
-        实际抛的是基类 ``ValueError`` —— 这条 ValueError 会冒泡到 Flask
-        ``before_request``，把整个请求兜成 500，*同时丢失访问控制日志*：
-        运维看到 500 风暴而不是"拒掉 1 个非法来源 IP"。R39 把外层
-        ``except`` 拓宽到 ``(AddressValueError, ValueError, TypeError)``
-        统一 fail-closed，本测试锁住修复后的契约。
+        ``ip_address`` 对非法字符串抛 ``ValueError``；外层须捕获并 fail-closed。
         """
         self.ui.network_security_config = {
             "access_control_enabled": True,
@@ -2161,7 +2133,7 @@ class TestValidateAllowedNetworks(unittest.TestCase):
         self.assertEqual(result, ["10.0.0.0/8", "192.168.0.0/16"])
 
     def test_none_and_non_string_entries_classified_as_invalid(self):
-        """直接命中 ``web_ui_validators._judge_ip_entry`` 的早退分支 — `None` / 数字
+        """直接命中 ``web_ui_validators._judge_ip_entry`` 早退分支：`None` / 数字
         不是字符串，直接被判为无效并跳过（空字符串静默跳过），不会进入
         ``ip_network()`` 抛异常路径。
 
@@ -2194,7 +2166,7 @@ class TestValidateBlockedIps(unittest.TestCase):
         self.assertEqual(result, ["10.0.0.1", "192.168.1.1"])
 
     def test_cidr_blocked_normalized(self):
-        """命中 ``web_ui_validators._canonical_ip_entry`` 的 CIDR 分支 — `validate_blocked_ips`
+        """命中 ``web_ui_validators._canonical_ip_entry`` CIDR 分支：`validate_blocked_ips`
         应支持 CIDR 格式
 
         而不只是单 IP。`ip_network(strict=False)` 会把 `10.0.0.1/24` 这种
@@ -2207,7 +2179,7 @@ class TestValidateBlockedIps(unittest.TestCase):
         self.assertEqual(result, ["10.0.0.0/24", "192.168.0.0/16"])
 
     def test_ipv4_mapped_ipv6_normalized(self):
-        """命中 ``web_ui_validators._normalize_ip_str`` — 它应把
+        """命中 ``web_ui_validators._normalize_ip_str``：应把
         IPv4-mapped IPv6（`::ffff:10.0.0.1`）规范化为对应的 IPv4 表示。
 
         防止同一台设备的两种 IP 表示被各自登记到 blocklist，造成
@@ -2308,7 +2280,7 @@ class TestGetRequestClientIp(unittest.TestCase):
         self.assertEqual(self.ui._get_request_client_ip(environ), "10.0.0.5")
 
     def test_loopback_trusts_forwarded_for(self):
-        # R849: the proxy next to the Web UI wrote the right-most entry
+        # Trusted proxy: use right-most X-Forwarded-For entry
         environ = {
             "REMOTE_ADDR": "127.0.0.1",
             "HTTP_X_FORWARDED_FOR": "10.0.0.99, 10.0.0.1",
@@ -2350,12 +2322,10 @@ class TestGetTemplateContext(unittest.TestCase):
         cls.web_ui = WebFeedbackUI(prompt="template test 2", port=18909)
 
     def test_context_keys(self):
-        """_get_template_context 返回 Jinja2 所需的全部变量
+        """_get_template_context 返回模板所需键。
 
-        R20.12-B: 新增 ``inline_locale_json`` 字段（``str | None``），lang=auto 时为
-        ``None`` 让 Jinja 模板的 ``{% if inline_locale_json %}`` 跳过注入。
-        ``locale_versions`` 是给 ``tojson`` 注入的 version map；其他字段仍必须是
-        ``str``，模板用 ``{{ ... }}`` 直接插值不允许 ``None``。
+        ``inline_locale_json`` 可为 ``str`` 或 ``None``（auto 语言时不内联）；
+        ``locale_versions`` 为 JSON map；其余插值键为 ``str``。
         """
         with self.web_ui.app.test_request_context("/"):
             from flask import g
@@ -2373,11 +2343,10 @@ class TestGetTemplateContext(unittest.TestCase):
             "app_version",
         }
         self.assertTrue(required_keys.issubset(ctx.keys()))
-        # inline_locale_json 可以是 str 或 None（R20.12-B 契约）；其他 required key
-        # 仍必须是 str —— 否则 Jinja 模板插值会抛或输出 "None"。
+        # inline_locale_json may be str or None; other template keys must be str.
         nullable_keys = {"inline_locale_json"}
         json_map_keys = {"locale_versions"}
-        # R707：布尔型注入值（模板经 ``|tojson`` 输出 true/false 给 JS）。
+        # Booleans pass through |tojson for JS.
         bool_keys = {"ios_a2hs_dismissed"}
         for k, v in ctx.items():
             if k in nullable_keys:
@@ -3331,7 +3300,7 @@ class TestGetProjectVersionRegexFallback(unittest.TestCase):
 
             mock_open_fn.side_effect = fake_open
             result = get_project_version()
-            # R1083: the regex reads the ``[project]`` table only, so a root-level ``version`` is not it.
+            # Regex fallback reads ``[project].version``, not a root-level ``version`` key.
             self.assertEqual(result, "1.2.3")
 
         get_project_version.cache_clear()

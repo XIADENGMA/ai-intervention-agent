@@ -2,7 +2,7 @@ const assert = require('assert')
 const path = require('path')
 const vscode = require('vscode')
 
-// R899: the settings page is organised around what the user does there.
+// The settings page is organised around what the user does there.
 //
 // One part of it depends on the machine the extension host runs on: the "macOS Native Notification" row.
 // A macOS banner can only be shown by a macOS host, so on Windows, Linux and remote hosts the row must not be
@@ -54,7 +54,7 @@ function macosRowAttributes(html) {
   return match[1]
 }
 
-suite('Settings panel markup (R899)', () => {
+suite('Settings panel markup', () => {
   test('the macOS row is rendered visible on a macOS host', () => {
     const attrs = macosRowAttributes(renderHtmlOn('darwin'))
     assert.ok(!/\bhidden\b/.test(attrs), `unexpected hidden attribute: ${JSON.stringify(attrs)}`)

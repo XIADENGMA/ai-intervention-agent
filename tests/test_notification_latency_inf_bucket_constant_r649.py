@@ -1,4 +1,4 @@
-"""R649 - Notification latency snapshot reuses the +Inf bucket key."""
+"""Notification latency snapshot reuses the +Inf bucket key."""
 
 from __future__ import annotations
 

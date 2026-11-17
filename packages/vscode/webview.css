@@ -225,7 +225,7 @@ body {
   fill: none;
   stroke-width: 2;
   stroke-linecap: round;
-  /* 倒计时圈每秒走一格；stroke-dashoffset 的过渡会让主线程每秒约 20 次样式重算（R889） */
+  /* 倒计时圈每秒走一格；stroke-dashoffset 的过渡会让主线程每秒约 20 次样式重算 */
   transition: stroke 0.2s;
 }
 
@@ -357,7 +357,7 @@ body {
   margin-bottom: 12px;
 }
 
-/* 三个小圆点依次亮起（与网页端同款，R894）；颜色跟随主题的进度条色。steps(5, end) 分步，
+/* 三个小圆点依次亮起（与网页端同款）；颜色跟随主题的进度条色。steps(5, end) 分步，
    只动 opacity：平滑渐变每帧都要重新合成，空闲 CPU 明显更高（网页端实测见 main.css）。 */
 .no-content-progress {
   display: flex;
@@ -1159,8 +1159,9 @@ body.vscode-high-contrast-light .token.url {
   gap: 4px 8px;
   margin-bottom: 6px;
   padding: 6px 8px;
-  border: 1px solid var(--vscode-panel-border, transparent);
-  border-left: 3px solid var(--vscode-focusBorder);
+  /* The accent is on all four sides: a thick stripe on one side of a card is the mark of a template. */
+  border: 1px solid
+    var(--vscode-focusBorder, var(--vscode-panel-border, transparent));
   border-radius: 4px;
   background: var(--vscode-editorWidget-background, transparent);
   color: var(--vscode-descriptionForeground);
@@ -1176,6 +1177,13 @@ body.vscode-high-contrast-light .token.url {
 .unsent-text-preview {
   color: var(--vscode-foreground);
   font-style: italic;
+}
+
+/* A Chinese, Japanese or Korean font has no italic, and the browser slants the upright glyphs by a shear. */
+.unsent-text-preview:lang(zh),
+.unsent-text-preview:lang(ja),
+.unsent-text-preview:lang(ko) {
+  font-style: normal;
 }
 
 .unsent-text-btn {
@@ -1250,13 +1258,13 @@ body.vscode-high-contrast-light .token.url {
   background: rgba(220, 38, 38, 0.9);
 }
 
-/* R903: an image of the agent's message and the thumbnail of an attachment open large when clicked. */
+/* An image of the agent's message and the thumbnail of an attachment open large when clicked. */
 .markdown-content img[data-aiia-zoom],
 .image-preview img[data-aiia-zoom] {
   cursor: zoom-in;
 }
 
-/* R903: the image viewer.  The panel is narrow, so an image shown to fit is hardly larger than the one in
+/* The image viewer.  The panel is narrow, so an image shown to fit is hardly larger than the one in
    the message; the viewer is for its second state (.is-actual): the image at its own size, to scroll through. */
 .image-viewer {
   position: fixed;
@@ -1590,7 +1598,7 @@ body.vscode-high-contrast-light .token.url {
   gap: 10px;
 }
 
-/* R1098: the options of a Bark push in a fold under the basic Bark fields. It is closed, so the Bark section is
+/* The options of a Bark push in a fold under the basic Bark fields. It is closed, so the Bark section is
    as short as it was; inside, three groups (alert, content, history) are fieldsets with a legend each. */
 .settings-bark-options {
   border: 1px solid rgba(127, 127, 127, 0.18);
@@ -1676,8 +1684,8 @@ body.vscode-high-contrast-light .token.url {
   background: none;
 }
 
-/* R1101: the follow-up sentences and the suffix lines are two folds of the same kind as the options of a Bark
-   push (R1098).  They are closed, so the feedback section is as short as it was; a count on the summary says
+/* The follow-up sentences and the suffix lines are two folds of the same kind as the options of a Bark
+   push.  They are closed, so the feedback section is as short as it was; a count on the summary says
    how many rows a closed fold holds.  Inside, a row is one line of the list, set off from the next by a rule:
    a box inside the box of the fold would be one box too many. */
 .settings-prompt-fold {
@@ -1815,6 +1823,11 @@ body.vscode-high-contrast-light .token.url {
     --vscode-toolbar-hoverBackground,
     rgba(127, 127, 127, 0.18)
   );
+}
+
+/* The press is a stronger fill than the hover, so a click is answered at once. */
+.settings-prompt-btn:active:not([aria-disabled="true"]) {
+  background: rgba(127, 127, 127, 0.32);
 }
 
 .settings-prompt-btn:focus-visible {
@@ -2327,6 +2340,49 @@ body.vscode-light .aiia-boot-skeleton__bar {
   }
 }
 
+/* No rule coloured a placeholder, so every one of them (the feedback box, the Bark fields, the prompt lists) was the
+   grey of the browser: 2.4:1 on the input of a dark theme.  The theme has a colour for exactly this; the mix is for
+   a host that does not send it, because an unset variable would make the placeholder as dark as typed text. */
+input::placeholder,
+textarea::placeholder {
+  color: var(
+    --vscode-input-placeholderForeground,
+    color-mix(in srgb, currentColor 65%, transparent)
+  );
+}
+
+/* A Windows contrast theme (forced colors) paints every background, border and text in its own palette and draws no
+   shadow: a ring made of a border colour or a shadow is gone, and a shape drawn with a background colour (the grip of
+   the dock, the dots, the light of the server) takes the colour of the page.  System colours are kept, so each of
+   them gets one; the light keeps three, because it is the only sign of the state of the server on the tab bar.  Only
+   the style and the colour of a ring are set, so the width stays what the layer gave. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-style: solid !important;
+    outline-color: Highlight !important;
+  }
+
+  .options-resize-handle::before,
+  .no-content-progress-dot,
+  .breathing-light {
+    background-color: ButtonText !important;
+  }
+
+  .breathing-light.connected {
+    background-color: Highlight !important;
+  }
+
+  .breathing-light.disconnected {
+    background-color: GrayText !important;
+  }
+
+  /* The grip of the textarea shows on a hover or a drag only, so it is the colour that says the hand is on it. */
+  .textarea-resize-handle:hover::before,
+  .textarea-resize-handle:active::before {
+    background-color: Highlight !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -2337,7 +2393,7 @@ body.vscode-light .aiia-boot-skeleton__bar {
     scroll-behavior: auto !important;
   }
 
-  /* The waiting hint of the no-task state is exempt, as it is on the web page (R712, the maintainer's on-device
+  /* The waiting hint of the no-task state is exempt, as it is on the web page (the maintainer's on-device
      decision): the sprout drawn by script keeps looping, and the three dots beside it must not turn into three
      solid dots. Both are small decorations with no large movement; everything else keeps honouring the setting. */
   .no-content-progress-dot {

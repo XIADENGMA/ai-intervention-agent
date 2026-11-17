@@ -1,17 +1,7 @@
-"""L4·G1 – ``scripts/check_i18n_orphan_keys.py`` 的 pytest 镜像。
+"""``check_i18n_orphan_keys.py`` 扫描器合约（合成 fixture）。
 
-脚本 warn-only（不挂 CI），给贡献者 soft 信号；strict dead-key gate 已在
-``test_runtime_behavior.py``。本文件锁「扫描器合约」而非 codebase 状态：
-  1. ``t(...)`` 提取正则必须认齐我们实际用过的 wrapper（``_t`` / ``tl``
-     / ``hostT`` / ``__vuT`` / ``__domSecT`` / ``__ncT`` / ``tOrFallback``）；新增 wrapper 忘
-     了改扫描器会让 orphan 报告说谎；
-  2. JSON 输出形状稳定（``orphans`` / ``total_keys`` / ``used_keys``
-     per surface），给未来 dashboard / PR commenter 用；
-  3. ``--strict`` 真的在有 orphan 时 exit 1；
-  4. ``--json`` 输出是合法 JSON。
-
-使用合成 fixture，避免与 ``test_runtime_behavior.py`` 的 dead-key 测试
-双重覆盖。
+锁定 ``t(...)`` 正则覆盖全部 wrapper、JSON 输出形状、``--strict`` / ``--json`` CLI。
+仓库 dead-key 严格检查在 ``test_runtime_behavior.py``。
 """
 
 from __future__ import annotations
@@ -47,7 +37,7 @@ class TestRegexCoversAllWrappers(unittest.TestCase):
             ("__vuT('validation.x')", "validation.x"),
             ("__domSecT('page.y')", "page.y"),
             ("__ncT('notify.z')", "notify.z"),
-            # R884：notification-manager.js 的 helper，带 fallback 的三参形式也要认
+            # tOrFallback 三参形式也要认
             ("tOrFallback('notify.q')", "notify.q"),
             ("tOrFallback('notify.r', { id }, `New task: ${id}`)", "notify.r"),
         ]:
@@ -61,12 +51,12 @@ class TestRegexCoversAllWrappers(unittest.TestCase):
         self.assertEqual(matches, [])
 
     def test_variable_identifier_not_matched(self) -> None:
-        """``myT('foo')`` is NOT one of our wrappers — must be skipped."""
+        """``myT('foo')`` is not one of our wrappers and must be skipped."""
         matches = JS_T_CALL_RE.findall("myT('foo.bar')")
         self.assertEqual(matches, [])
 
     def test_fallback_helper_lookalikes_not_matched(self) -> None:
-        """R884：``tOrFallback`` 只认裸名；属性访问和带前缀的同名都不算。"""
+        """``tOrFallback`` 只认裸名；属性访问和带前缀的同名都不算。"""
         for call in (
             "obj.tOrFallback('foo.bar')",
             "mytOrFallback('foo.bar')",
@@ -76,14 +66,7 @@ class TestRegexCoversAllWrappers(unittest.TestCase):
                 self.assertEqual(JS_T_CALL_RE.findall(call), [])
 
     def test_prettier_multiline_call_is_matched(self) -> None:
-        """R18.3 reverse-lock：Prettier 把长参数列表切成多行后第一参数前会带
-        换行 + 缩进；扫描器必须容忍这种格式，否则真在用的 key 会被误报为 dead。
-
-        这是一个真实历史 bug 的回归 fixture：
-        ``static/js/settings-manager.js`` 里 4 个 ``settings.openConfigInIde*``
-        key 在 Prettier 把 ``_tl(`` 切成多行后被旧正则 silent miss，
-        ``test_runtime_behavior::test_web_locale_no_dead_keys`` 误报失败。
-        """
+        """Prettier 多行 ``_tl(`` 调用仍须匹配；否则 ``settings.openConfigInIde*`` 会被误报为 dead。"""
         # 准确还原 Prettier 行为：``_tl(`` 后立刻 ``\n`` + 6 空格缩进
         snippet = (
             '_tl(\n  "settings.openConfigInIdeOpened",\n  "Opened with {editor}.",\n)'
@@ -116,14 +99,7 @@ class TestRegexCoversAllWrappers(unittest.TestCase):
 
 
 class TestStripSourceComments(unittest.TestCase):
-    """``_strip_source_comments`` 必须把注释里的 ``t('key')`` 字面量剥掉，
-    避免 banner / docstring / inline 注释里的示例被当成实际引用。
-
-    历史 bug：``packages/vscode/extension.ts`` banner 注释里写了
-    ``hostT('statusBar.unkown')``（故意拼错让 tsc 挂掉）；
-    扫描器把它当真实引用，输出 ``used > total`` 的假信号——直到 R92 才发现。
-    并且修复时还要避免把"line comment 里的 ``/*``"误判为 block comment 起点。
-    """
+    """剥注释时须去掉注释里的 ``t('key')`` 示例，且不能把行注释里的 ``/*`` 当成块注释起点。"""
 
     def test_line_comment_t_call_is_stripped(self) -> None:
         src = "// see t('foo.bar') for the real key\nconst x = 1;"
@@ -147,14 +123,7 @@ class TestStripSourceComments(unittest.TestCase):
         self.assertIn("real.key", matches)
 
     def test_line_comment_with_slash_star_does_not_swallow_following_code(self) -> None:
-        """关键回归：``// ... locales/*.json`` 这类 line comment 含字面 ``/*``，
-        不能被当成 block comment 起点而吞掉之后几百行真代码。
-
-        v1.5 实测：``static/js/app.js`` line 538 ``// 走 locales/*.json …`` 在
-        修复前让扫描器把后续 688 行（含 ``status.copied`` / ``status.copyFailed``
-        / ``status.submitting`` / ``status.submitFailed`` 等多个真实 ``t(...)``
-        调用）一并视作 block comment，触发 17 个假 orphan。
-        """
+        """行注释里的 ``/*`` 不得让剥注释吞掉后续真实 ``t(...)`` 调用。"""
         src = (
             "// 走 locales/*.json 静态 key 且无参数。详见 docs/i18n.md\n"
             "btn.html = t('status.copied');\n"

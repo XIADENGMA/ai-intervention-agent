@@ -1,4 +1,4 @@
-"""R611 regression coverage for existing active-tab sync loops."""
+"""Regression coverage for existing active-tab sync loops in multi-task UI."""
 
 from __future__ import annotations
 

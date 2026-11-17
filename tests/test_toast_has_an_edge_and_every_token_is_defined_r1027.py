@@ -1,25 +1,7 @@
-"""R1027 — the toast has an edge, and every theme token the page uses is defined.
+"""Toast pill must have visible border/shadow; ``var(--name)`` in UI code must resolve.
 
-``_showToast`` in ``app.js`` (the pill that says "Submitted", "Copied", a warning …) styles itself
-inline with the theme's variables, and two of them were never defined anywhere::
-
-    boxShadow: "0 4px 16px var(--shadow-color)",
-    border: "1px solid var(--border-color)",
-
-(the theme's tokens are ``--shadow-*`` and ``--border-primary``).  A declaration that uses an
-undefined variable is *invalid at computed-value time*, so the browser throws away the whole
-declaration: the toast had no border and no shadow (``getComputedStyle`` in Chromium: ``border: 0px
-none``, ``box-shadow: none``).  Its fill is ``--bg-tertiary`` and the header of the page, which it
-slides over from the top of the window, is the same family of colours, so on a phone the pill melted
-into the header, text floating over the theme and settings buttons, with no edge to say it was a
-layer (the same in both themes: the dark pill ``#30302e`` over the dark header, the light ``#f2f1ec``
-over the light one).
-
-The toast is fixed, and the tokens are defined: the tests below read the real inline style of the
-toast out of ``app.js``, resolve it through the real stylesheet's tokens, and check that the border
-and the shadow exist and can be seen.  The cause is a class of mistake, a ``var(--name)`` with no
-definition and no fallback, so the second half scans every first-party stylesheet, script and
-template for that class; the two above were the only ones.
+Undefined CSS variables invalidate whole declarations. Tests read ``_showToast`` inline styles and
+scan first-party assets for ``var()`` without matching token definitions.
 """
 
 from __future__ import annotations
@@ -38,7 +20,7 @@ PACKAGE = Path(__file__).resolve().parents[1] / "src" / "ai_intervention_agent"
 STATIC = PACKAGE / "static"
 APP_JS = STATIC / "js" / "app.js"
 
-# What is needed to see an edge that is not text (R1025 uses the same, 1.15:1).
+# Minimum contrast to see a non-text frame edge (1.15:1).
 FRAME_VISIBLE = 1.15
 VENDOR_JS = {"marked.js", "prism.js", "tex-mml-chtml.js"}
 

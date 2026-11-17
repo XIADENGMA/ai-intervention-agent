@@ -1,58 +1,8 @@
-"""R307: notification timeout + cache TTL perf-baseline 第三应用 (cycle-31 t31-2)。
+"""Locks notification timeout buffers and config/SSE cache TTL constants.
 
-cycle-30 cr60 §5 #A1 推荐 — perf-baseline pattern 第三应用。R296 (时间)
-→ R304 (容量/系数) → R305 (CI 流水线) → **R307 (业务超时 + 多层缓存
-TTL)**。
-
-================================================================
-| Const                                | Value | Source                       |
-|--------------------------------------|-------|------------------------------|
-| 1. _AS_COMPLETED_TIMEOUT_BUFFER_SECS | 5     | notification_manager.py      |
-| 2. _RETRY_DELAY_JITTER_RATIO         | 0.5   | notification_manager.py      |
-| 3. _network_security_cache_ttl       | 30.0  | config_manager.py            |
-| 4. _section_cache_ttl                | 10.0  | config_manager.py            |
-| 5. _SSE_STATS_CACHE_TTL_S            | 1.0   | server.py                    |
-| 6. _RECENT_LOGS_CACHE_TTL_S          | 1.0   | server.py                    |
-================================================================
-
-锁定理由 (每个 const 单独 review):
-
-1. **_AS_COMPLETED_TIMEOUT_BUFFER_SECONDS = 5**: as_completed 超时 = bark_timeout + 5s.
-   改小会造成 bark 推送实际收到但 Python 端已超时, 用户看到"通知失败"
-   但实际收到推送 (双重打扰)。改大会让 retry 链等待时间累积超出 SLA。
-
-2. **_RETRY_DELAY_JITTER_RATIO = 0.5**: thundering-herd 防御 jitter 系数,
-   实际 delay = retry_delay + Uniform(0, retry_delay * 0.5)。0.5 是
-   "够分散 (50% 抖动) 但又不让重试时间不可预测" 的平衡点; 0.1 太集中
-   仍有雷群, 1.0 太分散用户感受不到 "重试节奏"。
-
-3. **_network_security_cache_ttl = 30.0**: network_security config (IP
-   allowlist/blocklist) 缓存 30s。改小会让每个请求都重新解析 config 文件,
-   IP check 慢 10x; 改大会让 config 修改后生效延迟超过用户耐心。
-
-4. **_section_cache_ttl = 10.0**: generic config section 缓存 10s。比
-   network_security 短 3x 是因为 generic section 可能被频繁 reload (从
-   web UI 改设置), 10s 是 "改完看到生效不会失望" 的边界。
-
-5/6. **_SSE_STATS_CACHE_TTL_S / _RECENT_LOGS_CACHE_TTL_S = 1.0**: SSE
-   stats / recent logs 缓存 1s。R236 引入用于防 /metrics 高频 scrape
-   (Prometheus 默认 15s scrape 间隔, 多个 scraper 同时拉时 cache 1s 内
-   返回同一份 snapshot)。改大会让 stats / logs 看到的实时性变差。
-
-================================================================
-| Tests | 维度                                                            |
-|-------|-------------------------------------------------------------|
-| 6     | 6 个 const 直接锁数值 + 来源文件                                  |
-| 3     | meta-lint: section < network_security TTL / SSE stats == recent logs |
-| 2     | _AS_COMPLETED_TIMEOUT_BUFFER 在 _execute_provider 中实际使用    |
-================================================================
-| 11 总计                                                                  |
-================================================================
-
-**pattern lineage**: R296 (perf 1st, 时间) → R304 (perf 2nd, 容量/系数) →
-R305 (perf 4th app, CI 流水线) → **R307 (perf 5th app, notification 业务
-超时 + 缓存 TTL)** — perf pattern 应用域跨度从 "运行时基础设施" 扩展
-到 "业务超时" + "多层缓存策略"。
+Six values in ``notification_manager.py``, ``config_manager.py``, and ``server.py``.
+Tests pin numeric values, TTL ordering (section < network_security, SSE pair equal),
+and that ``_AS_COMPLETED_TIMEOUT_BUFFER`` appears in provider timeout math.
 """
 
 from __future__ import annotations
@@ -72,9 +22,7 @@ def _read(p: Path) -> str:
     return p.read_text(encoding="utf-8")
 
 
-# ============================================================
-# 6 个 const 直接锁数值
-# ============================================================
+# 六个常量数值
 class TestNotificationTimeoutConsts(unittest.TestCase):
     """notification_manager.py 内 2 个超时/系数常量"""
 
@@ -90,7 +38,7 @@ class TestNotificationTimeoutConsts(unittest.TestCase):
         )
         self.assertIsNotNone(
             m,
-            "R307: _AS_COMPLETED_TIMEOUT_BUFFER_SECONDS 必须 = 5 "
+            "_AS_COMPLETED_TIMEOUT_BUFFER_SECONDS 必须 = 5 "
             "(bark_timeout 之上 +5s 等推送回执, 不能改小防双重打扰)",
         )
 
@@ -103,7 +51,7 @@ class TestNotificationTimeoutConsts(unittest.TestCase):
         )
         self.assertIsNotNone(
             m,
-            "R307: _RETRY_DELAY_JITTER_RATIO 必须 = 0.5 "
+            "_RETRY_DELAY_JITTER_RATIO 必须 = 0.5 "
             "(thundering-herd 防御, 50% 抖动 sweet spot)",
         )
 
@@ -122,7 +70,7 @@ class TestConfigCacheTTLConsts(unittest.TestCase):
         )
         self.assertIsNotNone(
             m,
-            "R307: _network_security_cache_ttl 必须 = 30.0 (IP allow/block 解析缓存)",
+            "_network_security_cache_ttl 必须 = 30.0 (IP allow/block 解析缓存)",
         )
 
     def test_section_cache_ttl_10s(self) -> None:
@@ -133,7 +81,7 @@ class TestConfigCacheTTLConsts(unittest.TestCase):
         )
         self.assertIsNotNone(
             m,
-            "R307: _section_cache_ttl 必须 = 10.0 (generic config section 缓存)",
+            "_section_cache_ttl 必须 = 10.0 (generic config section 缓存)",
         )
 
 
@@ -152,7 +100,7 @@ class TestServerObservabilityCacheTTL(unittest.TestCase):
         )
         self.assertIsNotNone(
             m,
-            "R307: _SSE_STATS_CACHE_TTL_S 必须 = 1.0 (R236 /metrics scrape 防过载缓存)",
+            "_SSE_STATS_CACHE_TTL_S 必须 = 1.0",
         )
 
     def test_recent_logs_cache_ttl_1s(self) -> None:
@@ -164,14 +112,11 @@ class TestServerObservabilityCacheTTL(unittest.TestCase):
         )
         self.assertIsNotNone(
             m,
-            "R307: _RECENT_LOGS_CACHE_TTL_S 必须 = 1.0 "
-            "(R236 recent logs scrape 防过载缓存)",
+            "_RECENT_LOGS_CACHE_TTL_S 必须 = 1.0（recent logs scrape 防过载缓存）",
         )
 
 
-# ============================================================
-# meta-lint: 比例关系
-# ============================================================
+# TTL 比例
 class TestCacheTTLProportions(unittest.TestCase):
     """缓存 TTL 之间的比例关系语义检查"""
 
@@ -182,7 +127,7 @@ class TestCacheTTLProportions(unittest.TestCase):
     def test_section_ttl_less_than_network_security_ttl(self) -> None:
         """``_section_cache_ttl`` (10s) 必须 < ``_network_security_cache_ttl`` (30s)。
 
-        generic section 比 IP allowlist 改动频率高, TTL 应更短。
+        generic section 比 IP allowlist 改动频率高，TTL 应更短。
         """
         sec_m = re.search(r"_section_cache_ttl:\s*float\s*=\s*([\d.]+)", self.cfg)
         net_m = re.search(
@@ -196,14 +141,14 @@ class TestCacheTTLProportions(unittest.TestCase):
         self.assertLess(
             sec,
             net,
-            f"R307: section TTL ({sec}) 必须 < network_security TTL ({net}) "
+            f"section TTL ({sec}) 必须 < network_security TTL ({net}) "
             f"(section 改动频率更高 → TTL 更短)",
         )
 
     def test_sse_stats_equals_recent_logs_ttl(self) -> None:
         """``_SSE_STATS_CACHE_TTL_S`` 必须 = ``_RECENT_LOGS_CACHE_TTL_S``。
 
-        两者都为 /metrics 等高频 scrape 服务, 保持同步避免不一致 snapshot。
+        两者都为 /metrics 等高频 scrape 服务，保持同步避免不一致 snapshot。
         """
         sse_m = re.search(r"_SSE_STATS_CACHE_TTL_S:\s*float\s*=\s*([\d.]+)", self.srv)
         log_m = re.search(r"_RECENT_LOGS_CACHE_TTL_S:\s*float\s*=\s*([\d.]+)", self.srv)
@@ -215,15 +160,15 @@ class TestCacheTTLProportions(unittest.TestCase):
         self.assertEqual(
             sse,
             log,
-            f"R307: SSE stats TTL ({sse}) 必须 = recent logs TTL ({log}) "
+            f"SSE stats TTL ({sse}) 必须 = recent logs TTL ({log}) "
             f"(都为 /metrics scrape 缓存)",
         )
 
     def test_observability_ttl_less_than_section_ttl(self) -> None:
         """``_SSE_STATS_CACHE_TTL_S`` (1s) 必须 << ``_section_cache_ttl`` (10s)。
 
-        observability TTL 应远小于 config TTL — metrics 实时性优先,
-        config 性能优先。
+        observability TTL 应远小于 config TTL：metrics 要新鲜，
+        config 缓存可更长。
         """
         sse_m = re.search(r"_SSE_STATS_CACHE_TTL_S:\s*float\s*=\s*([\d.]+)", self.srv)
         sec_m = re.search(r"_section_cache_ttl:\s*float\s*=\s*([\d.]+)", self.cfg)
@@ -233,8 +178,8 @@ class TestCacheTTLProportions(unittest.TestCase):
         self.assertLess(
             sse * 5,
             sec,
-            f"R307: observability TTL ({sse}) * 5 必须 < section TTL ({sec}) "
-            f"— metrics 实时性优先, config 性能优先",
+            f"observability TTL ({sse}) * 5 必须 < section TTL ({sec}) "
+            f"— metrics 实时性优先，config 性能优先",
         )
 
 
@@ -255,7 +200,7 @@ class TestAsCompletedTimeoutBufferActualUsage(unittest.TestCase):
         )
         self.assertIsNotNone(
             m,
-            "R307: bark_timeout + _AS_COMPLETED_TIMEOUT_BUFFER_SECONDS 必须出现 "
+            "bark_timeout + _AS_COMPLETED_TIMEOUT_BUFFER_SECONDS 必须出现 "
             "(否则 const 定义后没被使用 = dead code)",
         )
 
@@ -267,7 +212,7 @@ class TestAsCompletedTimeoutBufferActualUsage(unittest.TestCase):
         )
         self.assertIsNotNone(
             m,
-            "R307: random.uniform(0.0, base_delay * _RETRY_DELAY_JITTER_RATIO) "
+            "random.uniform(0.0, base_delay * _RETRY_DELAY_JITTER_RATIO) "
             "必须出现 (否则 jitter 系数定义后没生效)",
         )
 

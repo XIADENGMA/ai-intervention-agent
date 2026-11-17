@@ -1,51 +1,10 @@
-"""R187 / T2 · MCP tool call counter middleware 契约测试。
+"""MCP tool 调用 Prometheus 计数与 metrics 渲染 helper。
 
-背景
-----
-R186 / T1 在 ``/api/system/metrics`` 暴露了 Prometheus exposition format
-的整体可观测面。但是 MCP tool 本身的「调用次数 / 成功率」一直没有
-正向计数（R37 ``get_mcp_error_stats()`` 只统计 ``{error_type}:{method}``
-负向计数）。R187 补齐这一面：
+``ToolCallCounterMiddleware`` 统计 success/failure；``/api/system/metrics`` 输出
+``aiia_mcp_tool_calls_total``。``_format_prom_metric_family`` 每个 family 只发一份
+HELP/TYPE（修复 per-provider notification 重复 TYPE 的问题）。
 
-1. 新增 ``src/ai_intervention_agent/mcp_tool_call_metrics.py`` 模块，
-   提供 ``ToolCallCounterMiddleware`` + ``get_mcp_tool_call_stats()``
-   + ``reset_mcp_tool_call_stats()``；
-2. 在 ``server.py`` 把 middleware 注册到 ``mcp.middleware`` 位置 2
-   （RateLimiting 之后、DereferenceRefs/Timing/Logging 之前）；
-3. 在 ``web_ui_routes/system.py`` 的 ``_render_prometheus_metrics()`` 加
-   ``aiia_mcp_tool_calls_total{tool=...,status=success|failure}`` 计数；
-4. 顺手修一个 R186 latent bug：旧实现对每个 ``notif per-provider``
-   sample 都重复发 ``# HELP/# TYPE`` 行，让严格 Prometheus parser
-   报 ``second TYPE for metric`` 错误。改用新 helper
-   ``_format_prom_metric_family`` 一次性发 family（HELP/TYPE 各一行 +
-   N 个 value 行）。
-
-测试覆盖（17 cases / 4 invariant classes）：
-
-1. **module-level counter 行为**（5 cases）
-   - 初始空 dict
-   - 累加 success / failure / 多 tool
-   - reset 清空
-   - 返回值是 copy（外部修改不污染内部）
-
-2. **Middleware 在 mcp.middleware 链中位置 + 行为**（3 cases）
-   - server.py 把实例注册进 mcp.middleware
-   - on_call_tool 成功路径 → success +1
-   - on_call_tool 异常路径 → failure +1 + 异常被重抛
-
-3. **`_format_prom_metric_family` helper**（4 cases）
-   - 空 samples 返回空串
-   - 单 sample 输出 HELP/TYPE/value 三件套
-   - 多 sample 共享 HELP/TYPE（HELP+TYPE 各一行 + N value 行）
-   - 标签转义
-
-4. **R186 latent bug fix: prom 输出 HELP/TYPE 去重**（5 cases）
-   - notification per-provider 不再重复 HELP/TYPE
-   - MCP tool call counter 不再重复 HELP/TYPE
-   - prom 输出 ``aiia_mcp_tool_calls_total`` 含 success+failure 两个 sample
-   - prom 输出格式可被严格 parser 接受（每个 metric name 的 HELP/TYPE
-     最多出现一次）
-   - 当无 tool 被调用过时，``aiia_mcp_tool_calls_total`` family 完全不出现
+覆盖计数器、middleware 链位置、family 格式化与 exposition 合规。
 """
 
 from __future__ import annotations
@@ -67,7 +26,7 @@ from ai_intervention_agent.web_ui_routes import system as system_module
 
 
 def _reset_counter_state() -> None:
-    """每个 test setUp 用——清空内部 ``Counter`` 防止跨测试串扰。"""
+    """每个 test setUp 清空内部 ``Counter``，防止跨测试串扰。"""
     mtcm.reset_mcp_tool_call_stats()
 
 
@@ -176,7 +135,7 @@ class TestMiddlewareBehaviour(unittest.TestCase):
         self.assertEqual(stats["interactive_feedback"]["success"], 0)
 
     def test_middleware_registered_in_server_mcp_chain(self) -> None:
-        # server.py 导入即注册——本测试静态检查链上确实有一个
+        # server.py 导入即注册；本测试静态检查链上确实有一个
         # ToolCallCounterMiddleware 实例，且在合理位置（位置 2）
         from ai_intervention_agent import server
 
@@ -255,9 +214,7 @@ class TestFormatPromMetricFamily(unittest.TestCase):
         self.assertIn('aiia_test_gauge{path="C:\\\\foo \\"bar\\""} 1\n', out)
 
 
-# ---------------------------------------------------------------------------
-# 4. R186 latent bug fix: prom 输出每个 metric 最多一份 HELP/TYPE
-# ---------------------------------------------------------------------------
+# Prometheus 输出：每个 metric family 至多一份 HELP/TYPE
 
 
 class TestPromOutputNoDuplicateHelpType(unittest.TestCase):
@@ -268,7 +225,7 @@ class TestPromOutputNoDuplicateHelpType(unittest.TestCase):
         _reset_counter_state()
 
     def test_render_has_no_duplicate_help_lines(self) -> None:
-        # 模拟多个 tool 都被调用过——这会触发 aiia_mcp_tool_calls_total
+        # 模拟多个 tool 都被调用过；这会触发 aiia_mcp_tool_calls_total
         # 的多 sample 场景（与 notification per-provider 同理）
         with mtcm._counter_lock:
             mtcm._counter[("tool_a", "success")] += 1

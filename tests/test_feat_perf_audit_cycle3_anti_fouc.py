@@ -1,14 +1,7 @@
-"""perf-audit-cycle-3 §2.2 / R250 — Anti-FOUC theme bootstrap regression.
+"""Anti-FOUC 主题 bootstrap inline script 回归。
 
-防止后续重构破坏 anti-FOUC inline ``<script>``：
-  1. 该 inline script **必须存在** 于 ``<head>``;
-  2. 必须出现在所有 ``<link rel="preload" as="script">`` 之前
-     （否则 preload 调度的 script 可能比 inline script 更早开始 paint）；
-  3. 必须读取与 ``theme.js`` 相同的 ``theme-preference`` localStorage 键;
-  4. 必须处理 ``"auto"`` 与 ``null`` 走 ``matchMedia('(prefers-color-scheme:
-     light)')`` fallback;
-  5. 必须用 try/catch 兜底（隐私模式 / iframe sandbox 下 localStorage 抛错）;
-  6. 必须保留 CSP nonce 占位符 ``nonce="{{ csp_nonce }}"``。
+须在 ``<head>``、早于 script preload；读 ``theme-preference``；``auto``/空走
+``matchMedia``；``try/catch`` 包 localStorage；``nonce="{{ csp_nonce }}"``。
 """
 
 from __future__ import annotations
@@ -28,9 +21,7 @@ class TestAntiFoucBootstrap(unittest.TestCase):
         cls.html = _TEMPLATE.read_text(encoding="utf-8")
         cls.theme_js = _THEME_JS.read_text(encoding="utf-8")
 
-    # ------------------------------------------------------------------
     # 1. 存在性
-    # ------------------------------------------------------------------
     def test_inline_script_present(self) -> None:
         self.assertIn(
             "antiFoucThemeBootstrap",
@@ -44,9 +35,7 @@ class TestAntiFoucBootstrap(unittest.TestCase):
         self.assertGreater(idx, -1)
         self.assertLess(idx, head_end, "anti-FOUC 必须在 </head> 之前")
 
-    # ------------------------------------------------------------------
     # 2. 顺序
-    # ------------------------------------------------------------------
     def test_runs_before_preload_scripts(self) -> None:
         fouc_idx = self.html.find("antiFoucThemeBootstrap")
         first_preload = self.html.find('rel="preload"')
@@ -66,9 +55,7 @@ class TestAntiFoucBootstrap(unittest.TestCase):
         self.assertGreater(redirect_idx, -1)
         self.assertGreater(fouc_idx, redirect_idx)
 
-    # ------------------------------------------------------------------
     # 3. storage key 同步
-    # ------------------------------------------------------------------
     def test_uses_same_storage_key_as_theme_js(self) -> None:
         # theme.js 用 STORAGE_KEY = 'theme-preference'
         self.assertIn("'theme-preference'", self.theme_js)
@@ -82,9 +69,7 @@ class TestAntiFoucBootstrap(unittest.TestCase):
             "anti-FOUC 必须 getItem('theme-preference') 与 theme.js 一致",
         )
 
-    # ------------------------------------------------------------------
     # 4. auto fallback to matchMedia
-    # ------------------------------------------------------------------
     def test_handles_auto_with_match_media(self) -> None:
         # IIFE 必须含 matchMedia 调用
         iife = self._iife_block()
@@ -96,17 +81,13 @@ class TestAntiFoucBootstrap(unittest.TestCase):
         iife = self._iife_block()
         self.assertIn("!stored", iife, "必须处理 null/undefined")
 
-    # ------------------------------------------------------------------
     # 5. try/catch 兜底
-    # ------------------------------------------------------------------
     def test_try_catch_present(self) -> None:
         iife = self._iife_block()
         self.assertIn("try {", iife)
         self.assertIn("catch", iife)
 
-    # ------------------------------------------------------------------
     # 6. CSP nonce
-    # ------------------------------------------------------------------
     def test_csp_nonce_present(self) -> None:
         m = re.search(
             r'<script nonce="\{\{ csp_nonce \}\}">\s*\n?\s*'
@@ -118,9 +99,7 @@ class TestAntiFoucBootstrap(unittest.TestCase):
             'anti-FOUC <script> 必须携带 nonce="{{ csp_nonce }}"',
         )
 
-    # ------------------------------------------------------------------
     # 7. 写入 data-theme attribute
-    # ------------------------------------------------------------------
     def test_writes_data_theme_attribute(self) -> None:
         iife = self._iife_block()
         self.assertIn(
@@ -129,9 +108,7 @@ class TestAntiFoucBootstrap(unittest.TestCase):
         )
         self.assertIn('"data-theme"', iife)
 
-    # ------------------------------------------------------------------
     # helpers
-    # ------------------------------------------------------------------
     def _iife_block(self) -> str:
         m = re.search(
             r"\(function antiFoucThemeBootstrap\(\) \{.*?\}\)\(\);",

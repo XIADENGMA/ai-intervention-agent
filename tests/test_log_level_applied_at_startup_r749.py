@@ -1,17 +1,10 @@
-"""R749: the configured log level is applied when a process starts.
+"""The configured log level is applied when a process starts.
 
-``web_ui.log_level`` in ``config.toml`` and ``AI_INTERVENTION_AGENT_LOG_LEVEL``
-were read by ``get_log_level_from_config()``, but nothing ever called
-``configure_logging_from_config()``, so both settings did nothing: the MCP server
-stayed pinned to WARNING, and the Web UI process kept werkzeug's request lines at
-INFO whatever the setting said. The troubleshooting guide tells people to set
-``DEBUG`` to diagnose problems, and they got no debug lines.
+``web_ui.log_level`` and ``AI_INTERVENTION_AGENT_LOG_LEVEL`` must call
+``configure_logging_from_config()`` at MCP and Web UI startup so DEBUG actually prints.
 
-Applying the level at the two process entry points also has to take werkzeug into
-account. It pins its own logger to INFO on first use and, when no root handler
-accepts INFO, adds a plain stderr handler that skips the log sanitiser. At the
-default level that would print raw request lines, so werkzeug follows the global
-level (and the runtime switch of ``/api/system/log-level``).
+Werkzeug pins its logger to INFO on first use. Startup setup must align it with the global
+level and with ``/api/system/log-level`` at runtime.
 """
 
 from __future__ import annotations

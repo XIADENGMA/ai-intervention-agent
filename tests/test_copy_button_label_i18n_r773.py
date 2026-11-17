@@ -1,25 +1,11 @@
-"""R773: a code block's copy button never keeps an untranslated i18n key.
+"""A code block copy button must not freeze an untranslated i18n key in its markup.
 
-``DOMSecurity.createCopyButton`` builds the button while the agent's message is
-rendered. On a page whose language is detected (the default) the locale file is
-fetched by ``AIIA_I18N.init()``, and the message can be on screen before it has
-arrived. ``t()`` then answers with the key itself, and the old button wrote it into
-its own markup for good: the label read ``page.copyCode``, the accessible name was the
-key too, and neither the translation pass that runs when ``init()`` finishes nor a
-later language switch could repair it, because nothing on the button said which key it
-stood for. The same snapshot of the idle look was also what the button went back to
-after a click, so a button built too early brought the key back two seconds after
-"Copied".
+If the locale file is still loading when ``createCopyButton`` runs, ``t()`` can return the
+raw key. The button now uses ``data-i18n`` / ``data-i18n-aria-label`` like the VS Code panel,
+rebuilds idle state when needed, and reads feedback strings on click so language switches
+apply.
 
-The label is now a ``<span data-i18n="page.copyCode">`` and the accessible name is
-bound with ``data-i18n-aria-label``, the way the VS Code panel's copy button already
-binds its title. Until a translation exists the span stays empty rather than showing
-the key. The idle look is rebuilt whenever it is needed, and the feedback labels are
-read when the button is clicked, so they follow the language of that moment.
-
-The tests run the real ``i18n.js`` and ``dom-security.js`` in Node with a fake button
-and a fake root for ``translateDOM`` that finds the button's span and attributes, so
-what is checked is the contract between the two files, not a copy of it.
+Node runs the real ``i18n.js`` and ``dom-security.js`` against a stub DOM root.
 """
 
 from __future__ import annotations

@@ -1,15 +1,10 @@
-"""TODO#8-A：页面不在前台时新任务改发系统桌面通知的回归测试。
+"""新任务在页面不在前台时发系统桌面通知。
 
-历史行为：``notifyNewTasks`` 无条件走页内 Visual Hint + 声音——页面在
-后台/最小化（正是最需要桌面提醒的场景）时用户什么都看不到。
+``notifyNewTasks`` 以前只做页内 Visual Hint 和声音，后台页用户看不到提醒。
 
-新行为：
-- ``document.hidden === true`` 或 ``document.hasFocus() === false`` →
-  调 ``showNotification``（系统桌面通知，固定 tag 折叠连发）
-- 页面可见且聚焦 → 维持原 Visual Hint（不打扰）
-- 测试 harness / 旧浏览器 document 缺这些成员 → 按"页面可见"处理
-  （现有 ``test_notification_new_tasks_lazy_ids_r551.py`` 的 3 个用例
-  即依赖该兜底语义保持绿色）
+- ``document.hidden`` 或 ``!document.hasFocus()`` → ``showNotification``
+- 页面可见且聚焦 → Visual Hint
+- document 缺这些 API → 按可见处理（兼容旧 harness）
 """
 
 from __future__ import annotations
@@ -190,7 +185,7 @@ def test_hidden_page_sends_system_notification_instead_of_visual_hint() -> None:
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node runtime unavailable")
 def test_unfocused_visible_page_sends_system_notification() -> None:
-    # 窗口可见（hidden=false）但焦点在其他应用（hasFocus()=false）——
+    # 窗口可见（hidden=false）但焦点在其他应用（hasFocus()=false）;
     # 用户在 IDE 里工作、Chrome 在旁边屏幕的典型场景。
     script = _notification_harness(
         "{ title: 'AI Intervention Agent', hidden: false, hasFocus() { return false; } }",
@@ -216,8 +211,7 @@ def test_focused_visible_page_keeps_visual_hint() -> None:
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node runtime unavailable")
 def test_document_without_focus_members_defaults_to_visual_hint() -> None:
-    # R551 harness 的 document 只有 title——兜底语义必须是"按页面可见处理"，
-    # 否则旧测试矩阵与真实旧浏览器都会误走系统通知路径。
+    # document 缺 visibility API 时按页面可见处理，避免误发系统通知。
     script = _notification_harness(
         "{ title: 'AI Intervention Agent' }",
         _CASE_JS,

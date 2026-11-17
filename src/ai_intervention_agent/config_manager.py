@@ -271,7 +271,7 @@ def _is_uvx_mode() -> bool:
 
 
 def _macos_legacy_xdg_config_dir() -> Path | None:
-    """**R113** — 返回 macOS 上 ``~/.config/ai-intervention-agent/`` 残留目录。"""
+    """返回 macOS 上非标准的 ``~/.config/ai-intervention-agent/`` 残留目录（存在时）。"""
     if platform.system().lower() != "darwin":
         return None
     legacy_dir = Path.home() / ".config" / "ai-intervention-agent"
@@ -281,35 +281,35 @@ def _macos_legacy_xdg_config_dir() -> Path | None:
 
 
 def _retire_legacy_config_file(legacy_file: Path) -> bool:
-    """R686：把 legacy 配置文件重命名为 ``<name>.migrated-<时间戳>`` 备份。"""
+    """把 legacy 配置文件重命名为 ``<name>.migrated-<时间戳>`` 备份。"""
     try:
         ts = time.strftime("%Y%m%dT%H%M%S")
         backup = legacy_file.with_name(f"{legacy_file.name}.migrated-{ts}")
         legacy_file.rename(backup)
-        logger.info(f"[R686] legacy 配置已重命名为备份: {backup}")
+        logger.info(f"legacy 配置已重命名为备份: {backup}")
         return True
     except OSError as e:
-        logger.warning(f"[R686] 重命名 legacy 配置失败（保留原文件）: {e}")
+        logger.warning(f"重命名 legacy 配置失败（保留原文件）: {e}")
         return False
 
 
 def _migrate_legacy_config_to_standard(
     legacy_file: Path, standard_dir: Path
 ) -> Path | None:
-    """R686（TODO#4）：把 macOS legacy ``~/.config/...`` 配置迁移到标准目录。"""
+    """把 macOS legacy ``~/.config/...`` 下的配置复制到标准用户配置目录。"""
     try:
         standard_dir.mkdir(parents=True, exist_ok=True)
         target = standard_dir / legacy_file.name
         if target.exists():
-            logger.info(f"[R686] 标准路径已存在 {target.name}，跳过复制")
+            logger.info(f"标准路径已存在 {target.name}，跳过复制")
         else:
             shutil.copy2(legacy_file, target)
         _retire_legacy_config_file(legacy_file)
-        logger.info(f"[R686] macOS legacy 配置已自动迁移: {legacy_file} -> {target}")
+        logger.info(f"macOS legacy 配置已自动迁移: {legacy_file} -> {target}")
         return target
     except OSError as e:
         logger.warning(
-            f"[R686] 自动迁移 legacy 配置失败，将临时采用 legacy 路径: {e}",
+            f"自动迁移 legacy 配置失败，将临时采用 legacy 路径: {e}",
             exc_info=True,
         )
         return None
@@ -324,7 +324,7 @@ def _files_have_same_content(a: Path, b: Path) -> bool:
 
 
 def _is_same_physical_file(a: Path, b: Path) -> bool:
-    """R703：判断两个路径是否解析到同一物理文件（samefile 优先，降级 resolve）。"""
+    """判断两个路径是否同一物理文件（``samefile`` 优先，失败时比较 ``resolve()``）。"""
     try:
         return a.samefile(b)
     except OSError:
@@ -335,7 +335,7 @@ def _is_same_physical_file(a: Path, b: Path) -> bool:
 
 
 def _resolve_standard_user_config_dir() -> Path:
-    """解析"标准用户配置目录"（R703：macOS 上免疫 ``XDG_CONFIG_HOME`` 改写）。"""
+    """解析标准用户配置目录；macOS 上若 ``XDG_CONFIG_HOME`` 把 platformdirs 指到非 Apple 路径则回退。"""
     try:
         if not PLATFORMDIRS_AVAILABLE:
             raise ImportError("platformdirs not available")
@@ -360,7 +360,7 @@ def _resolve_standard_user_config_dir() -> Path:
 
     apple_dir = _get_user_config_dir_fallback()
     logger.info(
-        "[R703] macOS 上 platformdirs 受 XDG_CONFIG_HOME 影响返回了 "
+        "macOS 上 platformdirs 受 XDG_CONFIG_HOME 影响返回了 "
         f"{resolved}；本项目在 macOS 上以 Apple 标准路径为准，已改用 "
         f"{apple_dir}（如需自定义位置请配置 AI_INTERVENTION_AGENT_CONFIG_FILE）"
     )
@@ -406,11 +406,11 @@ def _why_path_cannot_be_examined(path: Path) -> str | None:
 
 
 def _config_file_from_env_override(override: str, config_filename: str) -> Path | None:
-    """``AI_INTERVENTION_AGENT_CONFIG_FILE`` 指向的配置文件路径；路径检查不了时返回 ``None``（R793）。
+    """解析 ``AI_INTERVENTION_AGENT_CONFIG_FILE``；路径无法检查时返回 ``None``。
 
     环境变量里写的路径落在没有搜索权限的目录里、某一段超出文件系统上限、或者是
     ``~没有这个用户/...`` 时，``Path.is_dir()`` / ``Path.expanduser()`` 会抛出 ``PermissionError`` /
-    ``OSError`` / ``RuntimeError``——而 ``config_manager`` 在 import 时就要实例化全局
+    ``OSError`` / ``RuntimeError``；而 ``config_manager`` 在 import 时就要实例化全局
     ``ConfigManager()``，于是 MCP 服务器、Web UI、``--print-config`` 全部带着原始 traceback 起不来。
     其它环境变量（端口、日志级别……）写错都是"忽略 + 警告"，这里与它们一致：打一条警告，
     返回 ``None``，调用方按没有设置这个环境变量继续找标准配置位置；用户指定的位置一个字节都不动。
@@ -465,7 +465,8 @@ def find_config_file(config_filename: str = "config.toml") -> Path:
         )
     else:
         logger.info(
-            "配置路径检测：开发模式（仓库源码树 + cwd 在树内），优先使用当前目录配置"
+            "配置路径检测：开发模式（设了 AI_INTERVENTION_AGENT_DEV_MODE，"
+            "或在仓库检出里运行且 cwd 在其中），优先使用当前目录配置"
         )
 
     _COMPAT_NAMES = ("config.toml", "config.jsonc", "config.json")
@@ -510,20 +511,20 @@ def find_config_file(config_filename: str = "config.toml") -> Path:
             if legacy_macos_hit is not None:
                 if _is_same_physical_file(user_hit, legacy_macos_hit):
                     logger.info(
-                        "[R703] 标准路径与 legacy 路径解析到同一物理文件"
-                        f"（symlink 或 XDG 改写）: {user_hit}；跳过 R686 "
+                        "标准路径与 legacy 路径解析到同一物理文件"
+                        f"（symlink 或 XDG 改写）: {user_hit}；跳过 legacy "
                         "退休/迁移逻辑，直接使用该文件"
                     )
 
                 elif _files_have_same_content(user_hit, legacy_macos_hit):
                     if _retire_legacy_config_file(legacy_macos_hit):
                         logger.info(
-                            "[R686] macOS legacy 配置与标准路径内容一致，"
+                            "macOS legacy 配置与标准路径内容一致，"
                             "已自动重命名为备份，后续不再提示"
                         )
                 else:
                     logger.warning(
-                        "[R113] macOS 上检测到非标准 XDG 配置路径残留且内容与"
+                        "macOS 上检测到非标准 XDG 配置路径残留且内容与"
                         f"标准路径不一致: {legacy_macos_hit}。已使用标准路径 "
                         f"{user_hit}；请人工确认后删除非标准路径以避免歧义： "
                         f"`rm -rf {shlex.quote(str(legacy_macos_dir))}`"
@@ -540,7 +541,7 @@ def find_config_file(config_filename: str = "config.toml") -> Path:
                 logger.info(f"使用用户配置目录的配置文件: {migrated}")
                 return migrated
             logger.warning(
-                "[R113] macOS 上仅在非标准 XDG 路径找到配置且自动迁移失败: "
+                "macOS 上仅在非标准 XDG 路径找到配置且自动迁移失败: "
                 f"{legacy_macos_hit}。已临时采用非标准路径；建议手动迁移：\n"
                 f"  mkdir -p {shlex.quote(str(user_config_dir_path))}\n"
                 f"  mv {shlex.quote(str(legacy_macos_hit))} "
@@ -596,7 +597,10 @@ class ConfigManager(
     _cache_epoch: int = 0
 
     def __init__(self, config_file: str = "config.toml"):
-        """初始化配置管理器：查找配置文件、初始化锁和缓存、加载配置、启动文件监听"""
+        """初始化配置管理器：查找配置文件、初始化锁和缓存、加载配置。
+
+        文件监听不在这里启动，由 ``get_config()`` 在第一次调用时启动。
+        """
 
         req = Path(config_file).expanduser()
         self._explicit_path = req.is_absolute() or req.parent != Path(".")
@@ -605,7 +609,7 @@ class ConfigManager(
         self._config: dict[str, Any] = {}
 
         # 初始化锁机制
-        # RLock rationale (R336 contract): 公开方法各自 `with self._lock:`，
+        # RLock rationale: 公开方法各自 `with self._lock:`，
         # 又在持锁状态下调用别的同样取这把锁的方法，即**同一线程在持锁状态下
         # 重入获取同一锁**。读：set() / update() 里调 self.get()，
         # update_section() 里调 self.get_section()，get_section() 里又调
@@ -657,7 +661,7 @@ class ConfigManager(
 
     @staticmethod
     def _exclude_network_security(config: dict[str, Any]) -> dict[str, Any]:
-        """从配置字典中排除 network_security（返回新字典或原地修改）"""
+        """从配置字典中排除 network_security（原地修改传入的字典，并返回它）"""
         if "network_security" in config:
             del config["network_security"]
             logger.debug("已从配置中排除 network_security")
@@ -687,7 +691,7 @@ class ConfigManager(
             mdns = config_data.get("mdns")
             if isinstance(mdns, dict) and mdns.get("enabled") is None:
                 mdns["enabled"] = "auto"
-            # 模板里的新键带着默认值，叠加用户的键时旧名字会被它盖住：先把旧名字的值放到新名字上（R795）
+            # 模板里的新键带着默认值，叠加用户的键时旧名字会被它盖住：先把旧名字的值放到新名字上
             apply_legacy_key_aliases(config_data)
             template_file = find_default_config_template()
             if template_file is not None:
@@ -704,7 +708,7 @@ class ConfigManager(
                 toml_content = tomlkit.dumps(doc)
             else:
                 toml_content = tomlkit.dumps(tomlkit.item(config_data))
-            # 旧文件里的密钥会原样进到新文件：新文件只有属主读得到（R827）
+            # 旧文件里的密钥会原样进到新文件：新文件只有属主读得到
             write_text_owner_only(new_file, toml_content)
             backup = old_file.with_suffix(old_file.suffix + ".bak")
             old_file.rename(backup)
@@ -732,7 +736,7 @@ class ConfigManager(
                 )
                 self._pending_changes.clear()
             # 定时器不能只在有待写入的键时才取消：update_section 排保存时不记键，它的定时器
-            # 会活过这次加载，到点把刚读进来的配置再序列化写回去，手改过的文件被改写（R876）
+            # 会活过这次加载，到点把刚读进来的配置再序列化写回去，手改过的文件被改写
             if self._save_timer is not None:
                 self._save_timer.cancel()
                 self._save_timer = None
@@ -752,7 +756,7 @@ class ConfigManager(
                 if self.config_file.exists():
                     # utf-8-sig：带 BOM 的文件（Windows 记事本、PowerShell 的
                     # Set-Content -Encoding UTF8 都会加）照常读取，tomlkit 和 json 都不认 BOM；
-                    # 没有 BOM 时和 utf-8 完全一样，BOM 也不会进入 _original_content（R784）
+                    # 没有 BOM 时和 utf-8 完全一样，BOM 也不会进入 _original_content
                     with open(self.config_file, encoding="utf-8-sig") as f:
                         content = f.read()
 
@@ -770,7 +774,7 @@ class ConfigManager(
                             self._config[key] = value
 
                     # 必须在下面合并默认值之前：合并之后每个新键都带着默认值在场，
-                    # “文件里只写了旧名字”就再也认不出来了（R795）
+                    # “文件里只写了旧名字”就再也认不出来了
                     apply_legacy_key_aliases(self._config)
 
                     if "network_security" in full_config:
@@ -793,8 +797,7 @@ class ConfigManager(
                 logger.error(f"加载配置文件失败: {e}", exc_info=True)
                 # 文件内容本身的错：解码、解析、结构校验。tomlkit 的解析错误大多是 ValueError，
                 # 但同一个键写两次（含 ``[a.x]`` 压在已有的值 ``x`` 上、内联表里的键重复）抛的
-                # KeyAlreadyPresent 不是，它只继承 TOMLKitError；漏掉它，这样的文件就不受 R783
-                # 保护，下一次保存（退出时的 force_save 也算）会把用户的内容换成默认配置（R916）
+                # KeyAlreadyPresent 不是，它只继承 TOMLKitError；漏掉它，损坏文件可能在保存时被默认配置覆盖
                 if (
                     isinstance(e, ValueError | ConfigValidationError | TOMLKitError)
                     and self._config_file_has_content()
@@ -848,7 +851,7 @@ class ConfigManager(
             if self._is_toml_file() and toml_template is not None:
                 shutil.copyfile(toml_template, self.config_file)
                 # copyfile 建出来的模式是 0666 & ~umask（0644，容器里常常是 0666），而这个文件之后会装
-                # Bark device key、API token；之后保存时沿用原文件的模式，所以得从一开始就收紧（R827）
+                # Bark device key、API token；之后保存时沿用原文件的模式，所以得从一开始就收紧权限
                 restrict_to_owner(self.config_file)
                 with open(toml_template, encoding="utf-8") as f:
                     self._original_content = f.read()
@@ -933,7 +936,7 @@ class ConfigManager(
         """JSON 文件要写的内容。
 
         内存里的配置不含 ``network_security``，这一段从本进程最近一次读到或写出的文本里照原样、
-        在原来的位置带上；否则每次保存都把它从文件里删掉（R1004）。TOML 在原文上改，本来就带着。
+        在原来的位置带上；否则每次保存都会把这一段从文件里删掉。TOML 在原文上改，本来就带着。
         """
         try:
             previous = json.loads(self._original_content or "{}")
@@ -968,10 +971,10 @@ class ConfigManager(
         """原子写入配置文件（tempfile + os.replace，防崩溃截断）；内容与最近一次读写一致时不写盘。
 
         磁盘上的文件加载失败时（``_on_disk_config_invalid``）一律不写：此时内存里是默认配置或
-        上一份好配置，写回去会盖掉用户的内容。退出时的 ``force_save`` 也走这里（R783）。
+        上一份好配置，写回去会盖掉用户的内容。退出时的 ``force_save`` 也走这里。
 
-        文件在本进程上次读写之后被改过时也不写，改为重新加载（external-edit-wins）：文件监听
-        每 2 秒才看一次，延迟保存可能先到，用旧内容盖掉刚做的修改（R1003）。
+        文件在本进程上次读写之后被改过时也不写，改为重新加载：文件监听有间隔，延迟保存可能仍带着
+        旧内存内容，不能盖过磁盘上新版本。
         """
         if self._on_disk_config_invalid:
             logger.warning(
@@ -1021,7 +1024,7 @@ class ConfigManager(
             with open(self.config_file, encoding="utf-8-sig") as f:
                 content = f.read()
 
-            # 只核对写出去的文件还能解析、没有损坏；解析结果不用
+            # 只核对写出去的文件还能解析、没有损坏，不用解析结果。
             self._parse_config_content(content)
 
             self._validate_config_structure(content)
@@ -1035,13 +1038,10 @@ class ConfigManager(
         """核对配置文件本身有没有损坏：目前只有 JSON 里重复的数组定义（TOML 解析器自己就拒绝重复键）。
 
         值写得对不对不在这里判断。``network_security`` 里每一项该是什么类型、写错了退回什么，
-        只在 ``_validate_network_security_config``（R843）一个地方决定：留下写对的项，写坏的
-        那一项退回安全的值（``allowed_networks`` 只放行本机）。
+        只在 ``_validate_network_security_config`` 里逐项决定：写对的留下，写错的退回安全默认。
 
-        以前这里还有一份：``allowed_networks`` 不是列表、列表里混进非字符串、整段不是表，就抛
-        错。读文件时一抛，整个文件按解析失败处理，所有段回到默认值，``bind_interface``、
-        ``blocked_ips``、``api_token`` 也一起：配置里写着 127.0.0.1 加令牌，一处笔误之后重启，
-        就监听 0.0.0.0（R918 之前的默认值）、放开整个内网、黑名单和令牌都没了（R913）。保存之后的核对
+        曾在此处对 ``network_security`` 整段做强校验：一处类型错误就让整文件加载失败、各段回默认，
+        可能把监听地址、黑名单和 API 令牌一并重置。保存后的核对
         （``_validate_saved_config``）也用这一条：``_save_toml_with_comments`` 原样保留
         用户写的 ``network_security``，里面的笔误不是这次写入出的错。
         """
@@ -1268,7 +1268,7 @@ class ConfigManager(
         """通过 Pydantic 模型校验配置段（类型强转 + 钳位）。
 
         某一项的值读不出来（布尔项写成 ``""`` / ``"maybe"`` / 列表等）时，只有这一项退回
-        默认值，其余各项照常强转和钳位（R791）。以前是整段校验失败、整段原样返回：
+        默认值，其余各项照常强转和钳位。整段校验失败、整段原样返回会让
         ``NotificationConfig.from_config_file`` 信任 ``get_section`` 已经校验过，拿着原始
         字典去建严格模型，构造抛出异常，``notification_manager`` 在导入时就失败，MCP
         服务进不来。整数项一直是这个行为（``_clamp_int`` 读不出来就用默认值），
@@ -1396,7 +1396,7 @@ class ConfigManager(
 
     @property
     def cache_epoch(self) -> int:
-        """缓存被整体失效的次数；缓存了配置派生值的调用方用它判断自己手里的是不是最新一份（R792）。
+        """配置被整体替换（reload 等）的次数；持有派生缓存的调用方用来判断是否过期。
 
         ``reload()`` 和 ``restore_config()`` 在把内存里的配置整体换成磁盘上的内容之后都会
         清空缓存，每清一次加一。调用方先取这个数、再读配置，把两者一起记下来；之后数字变了，
@@ -1407,11 +1407,10 @@ class ConfigManager(
 
     @property
     def on_disk_config_invalid(self) -> bool:
-        """磁盘上的配置文件现在解析不了：此时任何保存都被跳过，改动只在本进程里生效（R1065）。
+        """磁盘上的配置文件当前无法解析：跳过写盘，改动只留在本进程内存。
 
-        ``_load_config`` 因文件内容本身的错（解码、解析、结构校验）失败时置位，之后一次成功的加载
-        （用户修好文件，文件监听 2 秒内重新加载）清除。置位期间 ``_save_config_immediate`` 不动
-        文件（R783），调用方却看不出来：``update_section`` 照常返回。改配置的接口用它告诉页面
+        ``_load_config`` 因解码、解析或结构错误失败时置位；成功重载后清除。置位期间
+        ``_save_config_immediate`` 不写文件，``update_section`` 仍可能返回成功。改配置的接口用它告诉页面
         “已生效，但没有写进文件”（响应里的 ``persisted: false``），而不是一句“已保存”。
 
         只说“现在一定写不进去”，不说“一定写得进去”：目录只读、磁盘已满这类失败要到延迟保存

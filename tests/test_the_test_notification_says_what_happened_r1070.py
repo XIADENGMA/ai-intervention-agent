@@ -1,34 +1,12 @@
-r"""R1070: "Test notification sent" is only said when a notification was sent.
+r""" "Test notification sent" only when a channel actually showed or played.
 
-The page has two "test notification" entry points: the button in Settings
-(``settings-manager.js`` ``testNotification``) and ``Ctrl/Cmd+Shift+N``
-(``app.js`` ``testNotification``).  Both did
+Settings and ``Ctrl/Cmd+Shift+N`` used to toast success after ``sendNotification`` even when the
+browser denied permission, HTTP hid the API, or the master switch was off. Warnings could be replaced
+by the success toast in the same tick.
 
-    await notificationManager.sendNotification(...);
-    showStatus(t("status.testNotifySent"), "success");
-
-and ``sendNotification`` never throws: it answers with one ``{type, success}`` entry per
-channel.  So the toast said "sent" whatever had happened: the browser had refused
-notifications, the page was opened over plain HTTP (no Notification API at all, the usual
-case for the Web UI on a phone or another machine), the master switch was off, the system
-refused to show it.  Worse, the notification manager had *just* raised a warning that said
-why ("Notification permission denied; ... Enable system notifications in your browser
-settings"), and the second toast replaced it in the single toast element within the same
-tick.  The person who pressed a button whose only purpose is "does this work?" was told yes.
-
-Now:
-
-* ``sendNotification`` says, for a web channel that failed while a fallback spoke during that
-  very call, ``reason`` and (when the fallback had a sentence) ``hint``;
-* ``describeTestResult`` turns the answer into ``{ok, hint}``: ``ok`` when the system
-  notification was shown, or, with that channel switched off, when the sound played; a
-  system notification that was tried and failed is never "sent", even when the sound played;
-* the two buttons show "sent" when ``ok``, otherwise an error with the fallback's own sentence,
-  or, when there is none, ``status.testNotifyNotShown`` (what to check).
-
-The tests run the real ``notification-manager.js`` (source and minified) and the real
-``testNotification`` of ``app.js`` and ``settings-manager.js`` (source and minified) in Node
-with a fake browser, in twelve situations.
+``describeTestResult`` maps per-channel answers to ``{ok, hint}``. UI entry points use ``ok`` before
+``status.testNotifySent``. Tests run source and minified ``notification-manager.js`` and both
+``testNotification`` handlers in Node across twelve cases.
 """
 
 from __future__ import annotations
@@ -550,7 +528,7 @@ class TestTheWords:
 
     @pytest.mark.parametrize("language", ["en", "zh-CN", "zh-TW"])
     def test_the_sentence_says_what_to_check(self, language: str) -> None:
-        # not just "failed": it names where the switch is (Settings) and what the browser decides
+        # copy names Settings and what the browser decided, not only "failed"
         text = _status(language)["testNotifyNotShown"]
         needles = {
             "en": ("Settings", "browser"),

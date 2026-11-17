@@ -36,15 +36,15 @@
 
 ### `_macos_legacy_xdg_config_dir() -> Path | None`
 
-**R113** — 返回 macOS 上 ``~/.config/ai-intervention-agent/`` 残留目录。
+返回 macOS 上非标准的 ``~/.config/ai-intervention-agent/`` 残留目录（存在时）。
 
 ### `_retire_legacy_config_file(legacy_file: Path) -> bool`
 
-R686：把 legacy 配置文件重命名为 ``<name>.migrated-<时间戳>`` 备份。
+把 legacy 配置文件重命名为 ``<name>.migrated-<时间戳>`` 备份。
 
 ### `_migrate_legacy_config_to_standard(legacy_file: Path, standard_dir: Path) -> Path | None`
 
-R686（TODO#4）：把 macOS legacy ``~/.config/...`` 配置迁移到标准目录。
+把 macOS legacy ``~/.config/...`` 下的配置复制到标准用户配置目录。
 
 ### `_files_have_same_content(a: Path, b: Path) -> bool`
 
@@ -52,11 +52,11 @@ R686（TODO#4）：把 macOS legacy ``~/.config/...`` 配置迁移到标准目�
 
 ### `_is_same_physical_file(a: Path, b: Path) -> bool`
 
-R703：判断两个路径是否解析到同一物理文件（samefile 优先，降级 resolve）。
+判断两个路径是否同一物理文件（``samefile`` 优先，失败时比较 ``resolve()``）。
 
 ### `_resolve_standard_user_config_dir() -> Path`
 
-解析"标准用户配置目录"（R703：macOS 上免疫 ``XDG_CONFIG_HOME`` 改写）。
+解析标准用户配置目录；macOS 上若 ``XDG_CONFIG_HOME`` 把 platformdirs 指到非 Apple 路径则回退。
 
 ### `find_default_config_template() -> Path | None`
 
@@ -71,11 +71,11 @@ R703：判断两个路径是否解析到同一物理文件（samefile 优先，�
 
 ### `_config_file_from_env_override(override: str, config_filename: str) -> Path | None`
 
-``AI_INTERVENTION_AGENT_CONFIG_FILE`` 指向的配置文件路径；路径检查不了时返回 ``None``（R793）。
+解析 ``AI_INTERVENTION_AGENT_CONFIG_FILE``；路径无法检查时返回 ``None``。
 
 环境变量里写的路径落在没有搜索权限的目录里、某一段超出文件系统上限、或者是
 ``~没有这个用户/...`` 时，``Path.is_dir()`` / ``Path.expanduser()`` 会抛出 ``PermissionError`` /
-``OSError`` / ``RuntimeError``——而 ``config_manager`` 在 import 时就要实例化全局
+``OSError`` / ``RuntimeError``；而 ``config_manager`` 在 import 时就要实例化全局
 ``ConfigManager()``，于是 MCP 服务器、Web UI、``--print-config`` 全部带着原始 traceback 起不来。
 其它环境变量（端口、日志级别……）写错都是"忽略 + 警告"，这里与它们一致：打一条警告，
 返回 ``None``，调用方按没有设置这个环境变量继续找标准配置位置；用户指定的位置一个字节都不动。
@@ -105,7 +105,9 @@ platformdirs 不可用时的回退实现，返回跨平台标准配置目录。
 
 ##### `__init__(self, config_file: str = 'config.toml')`
 
-初始化配置管理器：查找配置文件、初始化锁和缓存、加载配置、启动文件监听
+初始化配置管理器：查找配置文件、初始化锁和缓存、加载配置。
+
+文件监听不在这里启动，由 ``get_config()`` 在第一次调用时启动。
 
 ##### `get(self, key: str, default: Any = None) -> Any`
 
@@ -141,7 +143,7 @@ platformdirs 不可用时的回退实现，返回跨平台标准配置目录。
 
 ##### `cache_epoch(self) -> int`
 
-缓存被整体失效的次数；缓存了配置派生值的调用方用它判断自己手里的是不是最新一份（R792）。
+配置被整体替换（reload 等）的次数；持有派生缓存的调用方用来判断是否过期。
 
 ``reload()`` 和 ``restore_config()`` 在把内存里的配置整体换成磁盘上的内容之后都会
 清空缓存，每清一次加一。调用方先取这个数、再读配置，把两者一起记下来；之后数字变了，
@@ -150,11 +152,10 @@ platformdirs 不可用时的回退实现，返回跨平台标准配置目录。
 
 ##### `on_disk_config_invalid(self) -> bool`
 
-磁盘上的配置文件现在解析不了：此时任何保存都被跳过，改动只在本进程里生效（R1065）。
+磁盘上的配置文件当前无法解析：跳过写盘，改动只留在本进程内存。
 
-``_load_config`` 因文件内容本身的错（解码、解析、结构校验）失败时置位，之后一次成功的加载
-（用户修好文件，文件监听 2 秒内重新加载）清除。置位期间 ``_save_config_immediate`` 不动
-文件（R783），调用方却看不出来：``update_section`` 照常返回。改配置的接口用它告诉页面
+``_load_config`` 因解码、解析或结构错误失败时置位；成功重载后清除。置位期间
+``_save_config_immediate`` 不写文件，``update_section`` 仍可能返回成功。改配置的接口用它告诉页面
 “已生效，但没有写进文件”（响应里的 ``persisted: false``），而不是一句“已保存”。
 
 只说“现在一定写不进去”，不说“一定写得进去”：目录只读、磁盘已满这类失败要到延迟保存

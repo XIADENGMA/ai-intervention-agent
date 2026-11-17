@@ -197,9 +197,9 @@ const ThemeManager = (function () {
     }
   }
 
-  // R885: the button's label says which theme is on ("Theme: Dark"), but the page also gives it a
-  // ``data-i18n-title`` with the generic "Toggle theme"; ``translateDOM()`` writes that over the
-  // label on every language switch, and nothing wrote the label back.
+  // The label of the button says which theme setting is on ("Theme: Dark"). The page also gives the
+  // button a ``data-i18n-title`` of "Toggle theme", and ``translateDOM()`` writes that over the label
+  // on every language switch. This listener writes the label back after each switch.
   function setupLanguageSync() {
     if (languageSyncListenerInstalled) return;
 

@@ -1,23 +1,7 @@
-"""R936 回归护栏：倒计时到期时，贴了图片就是回答，而且只发这个任务自己的图片。
+"""倒计时到期：仅贴图也算回答，且只提交该任务自己的图片。
 
-背景：
-
-- 用户决定：只贴了图片、没输入文字、勾选也和推荐一样时，倒计时到期应该把图片发给 AI，而不是发
-  resubmit_prompt。以前图片不算回答，AI 收到「请再调用一次」的提示，图片跟着这条提示一起过去。
-- 网页上，``submitTaskFeedback`` 总是附上输入框里的图片（全局 ``selectedImages``），不管提交的是
-  哪个任务。页面提交一个不在屏幕上的任务时（服务端在屏幕上的任务答完后轮到一个倒计时已经走完的
-  任务，或者另一个客户端把它设为当前任务；倒计时在别的任务显示时走完，页面当时并不提交它），附上的
-  是输入框里的图片：可能是用户为屏幕上那个任务贴的图，A 自己保存的图片（``taskImages``）却从来
-  没发出去。真实浏览器里：A 贴了图、勾了 a1，B 在屏幕上时 A 的倒计时走完，B 答完后服务端轮到 A，
-  页面替 A 提交：R928 发的是 resubmit_prompt 加 A 的图（图是碰巧赶上页面已经换回 A 的输入框），
-  R929 之后同步提交，发的是 ``["a1"]``、没有图。
-
-现在：
-
-- 网页用 ``collectImagesForTask``：屏幕上的任务用输入框里的图片，后台任务用为它保存的图片；
-  ``submitTaskFeedback`` 只发传给它的图片，resubmit_prompt 不带图片。
-- 文字、和推荐不同的勾选、图片，有任何一样就是回答；只有图片时发空文字加图片。
-- VS Code 面板（只替屏幕上的任务提交）同样把能发出去的图片（解得开的 data URL）算作回答。
+``collectImagesForTask`` 按任务取图；``submitTaskFeedback`` 只发传入图片，resubmit_prompt 不带图。
+后台任务用 ``taskImages``，不用输入框全局 ``selectedImages``。VS Code 面板同样把可发送的 data URL 算作回答。
 """
 
 from __future__ import annotations
@@ -258,9 +242,9 @@ globalThis.setTimeout = () => 0;
 function log() {}
 function stopCountdown() {}
 function requestImmediateRefresh() {}
-// R951: no image is being processed here.
+// no image is being processed here.
 function getPendingImageUploadCount() { return 0; }
-// R955: the server has these tasks due.
+// the server has these tasks due.
 async function askServerWhetherDue() { return { state: 'due' }; }
 async function submitWithData(text, options, taskId) {
   submissions.push({ text, options, taskId, images: uploadedImages.length });
@@ -332,7 +316,7 @@ class TestTheGuidesSayImagesCount(unittest.TestCase):
         self.assertIn("只贴了图片也算回答", read("docs/mcp_tools.zh-CN.md"))
         self.assertIn("the images attached", read("docs/architecture.md"))
         self.assertIn("贴的图片", read("docs/architecture.zh-CN.md"))
-        self.assertIn("typed text and attached images are submitted", read("README.md"))
+        self.assertIn("submits your typed text and attached images", read("README.md"))
         self.assertIn("输入的文本和贴的图片", read("README.zh-CN.md"))
 
 

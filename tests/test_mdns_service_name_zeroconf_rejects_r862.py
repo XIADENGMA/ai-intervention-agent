@@ -1,4 +1,4 @@
-"""R862: a service name that zeroconf refuses degrades mDNS like every other failure of it.
+"""A zeroconf-refused mDNS service name must degrade like any other construction failure.
 
 ``MdnsMixin._start_mdns_if_needed`` builds a ``zeroconf.ServiceInfo`` from ``mdns.service_name``.
 Zeroconf checks the name there and refuses one that cannot be a DNS label with

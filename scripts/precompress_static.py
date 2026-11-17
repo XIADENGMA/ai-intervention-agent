@@ -1,69 +1,10 @@
-"""R20.14-D + R21.4 · 预压缩静态资源 (gzip + Brotli)。
+"""为静态资源生成旁路 ``.gz`` / ``.br``，供 Flask 按 ``Accept-Encoding`` 分发。
 
-设计目标
-========
+默认扫 ``static/css``、``static/js``、``static/locales``、``static/lottie``；
+跳过过小文件与已是压缩格式的扩展名。``mtime`` 与解压校验防 stale；
+``tempfile + os.replace`` 原子写入。无 brotli 时仅写 gzip。
 
-Flask 的默认静态资源响应 **不带任何内容压缩**。``static/js/tex-mml-chtml.js``
-1.1 MB、``static/js/lottie.min.js`` 300 KB、``static/locales/zh-CN.json``
-~11 KB 等首屏可见资源都按原始大小通过 loopback 发给浏览器。本机 loopback
-速度快，节流不在带宽上 —— 但远程 / 容器环境 / mDNS LAN 设备访问这些资源
-时，gzip 能直接砍 70-85% 的传输量，Brotli 在 gzip 基础上再额外省
-15-23%。
-
-R21.4 在 R20.14-D（仅 gzip）的基础上扩展为 **gzip + Brotli 双重预压缩**：
-- 客户端 ``Accept-Encoding`` 含 ``br`` 时，运行时优先服务 ``.br`` 副本
-  （所有 2017+ 主流浏览器原生支持）；
-- 否则退化到 ``.gz`` 副本（覆盖几乎所有 client）；
-- 都没有时直接服务原文件（极少数 ``Accept-Encoding: identity`` 客户端）。
-
-为什么是「构建期预压缩」而不是「运行期 on-the-fly」
-====================================================
-
-- on-the-fly 压缩（如 ``flask-compress``）每次请求都吃 CPU；R20.10/R20.11
-  花了大量精力把冷启动从 425ms 压到 156ms / spawn-to-listen 1922→203ms，
-  在 hot path 上塞 zlib.compress / brotli.compress 是反方向；
-- 构建期一次性产出 ``<file>.gz`` / ``<file>.br``，运行时 Flask 只是
-  ``send_from_directory`` 一份预压缩文件外加 ``Content-Encoding`` 头。
-  零 CPU、零内存增量；
-- ``brotli`` 库在我们的 venv 里通过 ``flask-compress`` 间接装入（uv.lock
-  中的 transitive dep），import 失败时降级到 gzip-only 不报错。
-
-工作流
-------
-
-    uv run python scripts/precompress_static.py             # 默认运行（gzip + br）
-    uv run python scripts/precompress_static.py --check     # 只检查不写
-    uv run python scripts/precompress_static.py --clean     # 删除所有 .gz 和 .br
-    uv run python scripts/precompress_static.py --verbose
-    uv run python scripts/precompress_static.py --no-brotli # 强制只 gzip
-
-策略
-----
-
-- 遍历 ``static/css``、``static/js``、``static/locales``、``static/lottie`` 四个目录；
-- 跳过 ``< MIN_SIZE_BYTES`` (默认 500 字节) 的小文件（gzip overhead 不划算）；
-- 跳过已经是压缩格式的文件（``.gz`` / ``.br`` / ``.zip`` / ``.png`` /
-  ``.jpg`` / ``.webp`` / ``.woff`` / ``.woff2``） —— 重复压缩通常会增大；
-- 比较源文件 ``mtime``，并反解已有 ``.gz`` / ``.br`` 校验内容仍匹配当前源文件；
-- 写入时用 ``tempfile + os.replace`` 保证原子性，避免半成品文件被 Flask
-  picked up 后导致响应错误；
-- 反检：如果压缩后体积 ≥ 原文件，跳过写入避免误导。
-
-Brotli quality 选择
--------------------
-
-- ``brotli.compress(data, quality=11)``：最高压缩比（11 是 max），单文件
-  10-50 ms（1.1 MB MathJax 大概 60-80 ms）。这是一次性离线开销，不影响
-  运行时；
-- 不和 gzip ``compresslevel=9`` 做对应——不同算法，``compresslevel=9`` 也是
-  各自的 max；保持「最高压缩比一次性，运行时零开销」语义统一。
-
-集成
-----
-
-应当在 CI / package_vscode_vsix 流水线 / pre-commit 之外的某处批量跑（每
-次开发/部署前）。当前阶段不强制集成 —— 留给 R20.14-E 文档说明，R21.4
-继承同样的策略。
+``uv run python scripts/precompress_static.py [--check|--clean|--no-brotli|-v]``
 """
 
 from __future__ import annotations
@@ -411,17 +352,17 @@ def _format_summary(results: list[Result]) -> str:
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="R20.14-D + R21.4 · pre-compress static assets (gzip + Brotli)"
+        description="Pre-compress static assets (gzip + Brotli sidecars)"
     )
     parser.add_argument(
         "--check",
         action="store_true",
-        help="检查哪些文件需要被（重新）压缩，但不写入；exit 1 if 任意文件 stale",
+        help="只检查哪些副本需要（重新）压缩，不写入；有副本过期就以退出码 1 结束",
     )
     parser.add_argument(
         "--clean",
         action="store_true",
-        help="删除所有 .gz / .br 副本（清理用，开发场景下常用）",
+        help="删除所有 .gz / .br 副本（开发时清理用）",
     )
     parser.add_argument(
         "--verbose",
@@ -432,7 +373,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--no-brotli",
         action="store_true",
-        help="禁用 Brotli 压缩（R21.4），仅生成 .gz（R20.14-D 行为）",
+        help="仅生成 .gz，不写 .br",
     )
     parser.add_argument(
         "--dir",

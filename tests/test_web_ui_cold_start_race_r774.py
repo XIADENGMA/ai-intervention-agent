@@ -1,34 +1,6 @@
-"""R774：几个 ``interactive_feedback`` 同时冷启动 Web UI，只能起一个子进程，一个都不能丢。
+"""并发冷启动 Web UI 时只起一个子进程，且没有调用因竞态失败。
 
-现象（真实 stdio MCP 服务 + 真实 Web UI 子进程，端到端复现）
-============================================================
-
-Web UI 还没起来时，同一个 MCP 进程同时收到三个 ``interactive_feedback`` 调用
-（客户端并行发起工具调用）。三个调用各自 ``ensure_web_ui_running`` →
-健康检查失败 → ``asyncio.to_thread(start_web_service)``，三个线程互不等待：
-
-* 日志里出现两行 ``Web 服务进程已启动，PID: …``，同名服务的登记被后者覆盖，
-  先起的那个进程不再被 ``ServiceManager`` 跟踪，MCP 退出时可能留下孤儿 Web UI；
-* ``_is_port_available`` 用 ``socket.bind`` 探测端口，探测本身会短暂占住端口，
-  另一个线程的探测撞上它就得到 ``EADDRINUSE``，于是第三个调用抛
-  ``ServiceUnavailableError(code="port_in_use")``，日志 ERROR 加整段 traceback，
-  报的却是「端口已被占用（health-check 未识别为本服务）」——占着端口的正是我们
-  自己的探测或刚起的 Web UI。这个调用拿到的是兜底的重调提示，任务根本没建出来。
-
-契约
-====
-
-1. ``start_web_service`` 在进程内串行：并发进入时只有第一个会起子进程，其余等它
-   起完、健康检查通过之后，在锁里重新判断，发现服务已经在跑就直接返回；
-2. 并发调用没有一个抛异常；
-3. 起子进程失败（抛异常）要释放锁，下一次调用还能重试，不能死锁。
-
-测试矩阵
-========
-
-A. 三个线程同时冷启动：Popen 恰好一次，三个都正常返回；
-B. 先起失败的那次释放了锁：随后的调用能起成功；
-C. ``start_web_service`` 保持原签名与原名，``ensure_web_ui_running`` 仍经由它启动。
+``start_web_service`` 在进程内串行；失败释放锁以便重试。
 """
 
 from __future__ import annotations

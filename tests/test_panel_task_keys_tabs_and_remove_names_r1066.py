@@ -1,33 +1,10 @@
-"""R1066 — the VS Code panel can be driven from the keyboard and read by a screen reader.
+"""VS Code panel: ``[``/``]`` task switch, ``tablist`` tabs with ``aria-selected``, named remove-image control.
 
-Why this exists
----------------
-The Web UI page has had ``[`` and ``]`` for the previous and the next task since R977, its task tabs
-are a ``tablist`` of ``tab`` elements with ``aria-selected``, and the button that removes a picture
-is named (``page.removeImage``).  The panel of the VS Code extension had none of the three:
+Matches the Web UI: brackets not in text fields or while settings/lightbox open; server activate on
+switch (60/min). Tabs rebuild keeps focus on successor. Remove uses ``ui.image.remove`` with i18n
+``data-i18n-title`` / ``data-i18n-aria-label``.
 
-* the only way to another task was the mouse: no key, and the tabs were ``div`` elements that
-  could not take the focus;
-* the tabs said nothing about being tabs or about which one is selected;
-* the cross that removes a picture from the answer was a button whose only text is ``×``: a screen
-  reader said "times, button", and there was no tooltip either.
-
-Decision 56A (the person who owns the panel):
-
-* ``[`` / ``]`` switch the task, as on the page: not in a text field (where they are typed), not
-  while the settings or the large picture are open, once per press (every switch asks the server to
-  activate the task, which that route allows 60 times a minute), and with Alt or Ctrl+Alt too (the
-  layouts that type a bracket with Option or AltGr); not with Shift, Ctrl alone or Cmd;
-* the strip of tabs is a ``tablist``, each tab a ``tab`` with ``aria-selected``, and the selected
-  one is the one in the tab order (``tabindex`` 0, the others -1), as on the page; the list of tabs
-  is rebuilt whenever it changes, so a tab that has the focus gets it back on its successor;
-* the remove button has a name and a tooltip: ``ui.image.remove`` ("Remove image", the same words as
-  the page), in the attributes the language switch re-translates (``data-i18n-title`` and
-  ``data-i18n-aria-label``).
-
-Pattern: C (runtime) — the real functions of ``webview-ui.js`` cut out of the file and run in Node
-with a small DOM; the locale files and the generated key type are read as files, the real
-``i18n.js`` is run for the language switch.
+Runtime harness: extract ``webview-ui.js`` functions, run in Node with DOM stub and real ``i18n.js``.
 """
 
 from __future__ import annotations
@@ -76,9 +53,7 @@ def _extract_function(source: str, name: str) -> str:
 
 
 def _functions(*names: str, optional: tuple[str, ...] = ()) -> str:
-    """The functions, cut out of the panel.  ``optional`` ones are skipped if the file has no such function
-    (the code before R1066 has none of the new helpers: with them left out the harness still runs and it
-    is the assertions about the tabs that fail, not the cutting out)."""
+    """Extract named functions from the panel source. ``optional`` names are skipped if missing."""
     source = PANEL_JS.read_text(encoding="utf-8")
     parts = [_extract_function(source, name) for name in names]
     for name in optional:

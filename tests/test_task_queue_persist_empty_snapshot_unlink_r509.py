@@ -1,4 +1,4 @@
-"""R509 - TaskQueue persistence removes empty recoverable snapshots."""
+"""TaskQueue persistence removes empty recoverable snapshots."""
 
 from __future__ import annotations
 
@@ -30,8 +30,7 @@ class TestTaskQueuePersistEmptySnapshotUnlink(unittest.TestCase):
     def test_persist_unlinks_empty_snapshot_before_json_dumps(self) -> None:
         source = inspect.getsource(TaskQueue._persist)
 
-        # Loop 工程 P3 起：只有当任务快照与 loop 台账**都**为空时才删除
-        # 持久化文件——台账要跨重启保留，即使所有轮次任务都已完成清理。
+        # 任务快照与 loop 台账都为空时才 unlink；台账单独保留跨重启。
         self.assertIn("if not snapshot and not loop_history_snapshot:", source)
         self.assertIn("self._persist_path.unlink(missing_ok=True)", source)
         self.assertLess(

@@ -1,28 +1,6 @@
-"""R792 — a ``config.toml`` edit that arrives while the config watcher is still asleep must not be lost.
+"""Notification refresh must not skip while ConfigManager cache lags the file.
 
-Two caches sit between the file and ``NotificationManager``:
-
-* ``ConfigManager`` keeps the parsed file in memory and a watcher thread re-reads it when
-  the file's mtime moves — up to 2 seconds after the edit;
-* ``NotificationManager.refresh_config_from_file`` skipped its work whenever the file's mtime
-  equalled the one it had seen last, and it did that *without asking whether the watcher had
-  loaded the new content yet*.
-
-A refresh that ran in that window — the MCP server calls it for every new task — saw the new
-mtime, wrote it down, read the still-old section out of memory and applied it.  When the
-watcher then loaded the edit, the next refresh compared mtimes again, found them equal and
-returned: the edit was never applied.  Measured with a real watcher thread
-(``sound_volume`` 80 -> 20 written to the file, one refresh 0.3 s later, five more seconds
-for the watcher): the manager stayed at 0.8 until the process restarted or the file was
-touched again; ``force=True`` was the only way out.  Switching Bark off in the Web UI, which
-the *other* process picks up through the file, could leave pushes going out indefinitely.
-
-``ConfigManager`` now counts how often its caches were invalidated wholesale (``reload()``,
-``restore_config()`` — every time the in-memory configuration was replaced) as
-``cache_epoch``.  The refresh skips only when both the mtime and the epoch are the ones it
-last applied, and it reads the epoch *before* the section, so a refresh that got old content
-also holds the old epoch and runs again after the reload.
-"""
+``cache_epoch`` plus mtime gate ``refresh_config_from_file``. Tests use atomic file replace so the watcher never reads an empty file."""
 
 from __future__ import annotations
 
@@ -64,7 +42,7 @@ class World:
         between.  Writing in place left the file empty for a moment, dated by the real clock and
         therefore *above* the made-up one the next ``os.utime`` set; a poll landing in that moment
         read the empty file, noted the high mtime and never reloaded again, because the watcher
-        reloads only on a greater one (R841: ``assert 0.8 == 0.2`` on CI).
+        reloads only on a greater one (CI flake without atomic replace)..
         """
         new = self.path.with_name(self.path.name + ".new")
         new.write_text(f"[notification]\nsound_volume = {volume}\n", encoding="utf-8")

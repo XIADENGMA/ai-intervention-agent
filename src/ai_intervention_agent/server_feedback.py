@@ -1,24 +1,11 @@
-"""反馈交互层 - interactive_feedback 工具实现、任务轮询与上下文管理。
+"""反馈交互层：``interactive_feedback``、任务轮询与上下文管理。
 
-该模块从 `server.py` 抽取反馈相关逻辑，避免在 MCP 入口文件里堆积业务代码。
-注意：`interactive_feedback` 的 MCP 工具注册由 `server.py` 持有的 `mcp` 实例完成，
-本模块内的 `interactive_feedback` 为“未装饰”的实现函数。
+从 ``server.py`` 抽出的反馈逻辑。MCP 在 ``server.py`` 的 ``mcp`` 上注册；这里的
+``interactive_feedback`` 未装饰。
 
-R25.2 性能注解：``httpx`` 顶级导入被推迟到使用点
-================================================
-
-本模块只在 SSE 监听 (``_sse_listener``) / launch_feedback_ui / interactive_feedback
-三处真正发起 HTTP 时才需要 httpx，``server.py`` 顶层 import 本模块时若再 import
-httpx 等于把 ~55 ms 的 transport 初始化预热成本绑死在 MCP 进程 cold-start 上。
-搭配 ``service_manager`` 的同步改造（同样推迟到使用点），cold-start 总省 ~55 ms
-（``httpx`` 只加载一次，两处任意一个先到都会写入 ``sys.modules`` 命中后续 import）。
-
-注意：本模块没有任何模块级 ``httpx.X`` 类型注解（``except httpx.HTTPError`` 与
-``httpx.Timeout(...)`` 都在函数体内），因此**不**需要 ``if TYPE_CHECKING: import httpx``
-守护块——三个使用点（``_sse_listener`` / ``launch_feedback_ui`` / ``interactive_feedback``）
-直接函数体首行 ``import httpx`` 就够了。``service_manager`` 那边因为有 ``_async_client:
-httpx.AsyncClient | None = None`` 等模块级注解，所以保留 TYPE_CHECKING 块；这条
-路径上的不对称是有意的。
+``httpx`` 仅在发起 HTTP 的函数里 import（SSE、``launch_feedback_ui``、``interactive_feedback``），
+避免冷启动多付约 55 ms transport 初始化。本模块无模块级 ``httpx.*`` 注解，不必
+``TYPE_CHECKING``；``service_manager`` 有模块级 ``AsyncClient`` 注解，仍保留该块。
 """
 
 from __future__ import annotations
@@ -91,9 +78,9 @@ _FEEDBACK_COUNTERS_LOCK = threading.Lock()
 
 
 def _bump_feedback_counter(name: str, by: int = 1) -> None:
-    """``_FEEDBACK_COUNTERS[name] += by``（线程安全；未知 key 时静默）。
+    """``_FEEDBACK_COUNTERS[name] += by``（线程安全；未知 key 只记一条 warning）。
 
-    遇到未知 key 不抛异常 / 也不创建新 key——拼写错误应当被测试捕获，
+    遇到未知 key 不抛异常，也不创建新 key；拼写错误应当被测试捕获，
     而不是在生产里悄悄拉一个新指标。
     """
     if name not in _FEEDBACK_COUNTERS:
@@ -104,31 +91,9 @@ def _bump_feedback_counter(name: str, by: int = 1) -> None:
 
 
 def reset_feedback_counters_for_testing() -> None:
-    """R352 (cycle-39 #C2) · **Test-only**: 把 ``_FEEDBACK_COUNTERS`` 全
-    部归零, 用于跨测试隔离 (v3.8 test-isolation 6th 应用)。
+    """仅供测试：把 ``_FEEDBACK_COUNTERS`` 全部归零。
 
-    **为什么需要这个 helper?**
-
-    ``_FEEDBACK_COUNTERS`` 是 module-level dict, 一旦某测试调用了
-    ``_bump_feedback_counter`` 或者真实的 ``interactive_feedback()`` 路径
-    (例如 e2e 测试 / API 集成测试), 计数会在整个 pytest session 内累积,
-    污染后续测试对 ``get_feedback_counters()`` 的预期。
-
-    与 ``NotificationManager.reset_for_testing()`` (R323) /
-    ``ConfigManager._instance`` reset 思路一致 — 给 module-level 可变状态
-    暴露显式 reset API, 让 conftest 可以在测试边界 (fixture autouse) 调
-    用以隔离副作用。
-
-    **使用方式 (conftest.py)**::
-
-        @pytest.fixture(autouse=True)
-        def _reset_feedback_counters():
-            from ai_intervention_agent.server_feedback import (
-                reset_feedback_counters_for_testing,
-            )
-            reset_feedback_counters_for_testing()
-            yield
-            reset_feedback_counters_for_testing()
+    计数在 pytest 进程内累积；conftest 的 autouse 夹具应在用例边界调用。
     """
     with _FEEDBACK_COUNTERS_LOCK:
         for k in _FEEDBACK_COUNTERS:
@@ -136,34 +101,28 @@ def reset_feedback_counters_for_testing() -> None:
 
 
 def get_feedback_counters() -> dict[str, int]:
-    """返回 interactive_feedback 计数器快照（R47）；永远是拷贝，不是引用。
+    """返回 ``interactive_feedback`` 计数器快照（拷贝，不是引用）。
 
-    给 ``server.server_info_resource`` 在 ``aiia://server/info`` 子块里
-    渲染，运维侧通过 MCP `resources/read` 拉取即可看到累计值。
+    供 ``aiia://server/info`` 渲染累计值。
     """
     with _FEEDBACK_COUNTERS_LOCK:
         return _FEEDBACK_COUNTERS.copy()
 
 
 _FAILURE_STREAK_LIMIT = 3
-"""R857：连续失败到这个次数，``interactive_feedback`` 就不再回“请立即重调”。
+"""连续失败到这个次数后，``interactive_feedback`` 不再回“请立即重调”。
 
-前两次照旧回重调提示：一次失败不等于永久失败（Web UI 刚好在重启、一次请求超时），
-让 AI 再调一次通常就好了。第三次起说明原因并让 AI 停下：端口被别的程序占着、
-Web UI 起不来这类失败再试多少次都一样，而每次失败几乎是立刻返回的（真实 stdio
-MCP 服务上实测 0.00 秒），重调提示等于让 AI 以模型的速度原地空转，永远没有人看到。"""
+前两次仍回重调提示（Web UI 重启、单次超时等常可自愈）。第三次起写明原因并让 AI 停下：
+端口占用、Web UI 起不来之类再试也无效，而失败几乎立刻返回，重调只会让模型空转。"""
 
 _FAILURE_REASON_MAX_CHARS = 400
 
 
 class _Streak:
-    """一件事连续发生了几次：发生一次 ``hit`` 加一，``clear`` 清零（R857、R1099）。
+    """连续次数：``hit`` 加一，``clear`` 清零。
 
-    ``_FAILURE_STREAK`` 数连续失败的调用：失败加一，拿到答复或者等待超时就清零。
-    ``_UNANSWERED_STREAK`` 数连续没人回答的轮次：超时或倒计时代答加一，有人答了就清零。
-
-    只是个进程内的计数，不拦截任何调用：下一次调用照样真去连 Web UI，所以用户
-    把问题处理好之后，AI 再调一次就是好的，不会被上一轮的失败挡住。
+    ``_FAILURE_STREAK`` 计调用失败；``_UNANSWERED_STREAK`` 计无人回答轮次。
+    只改返回文案，不拦截下次调用。
     """
 
     def __init__(self) -> None:
@@ -188,20 +147,18 @@ class _Streak:
 _FAILURE_STREAK = _Streak()
 
 _UNANSWERED_STREAK = _Streak()
-"""R1099：连续几轮没人回答（等待超时、任务丢了，或者倒计时代答了），决定 AI 这一轮读到
-``resubmit_prompt`` 还是 ``resubmit_followups`` 里的哪一句。有人回答了就清零。
+"""连续无人回答轮次，用来从 ``resubmit_prompt`` / ``resubmit_followups`` 选文案。
 
-数在 MCP 进程里，不数在 Web UI 进程里：一个 MCP 进程是一个 AI 会话，而一个 Web UI 进程可以同时
-服务好几个会话。一个进程里同时开着几个对话时它们共用这个计数，是近似；进程重启后从头数。"""
+计数在 MCP 进程内，多会话共用 Web UI 时是近似值；重启后归零。"""
 
 
 def reset_failure_streak_for_testing() -> None:
-    """**仅供测试**：把连续失败的次数清零，让用例互不影响（conftest 的 autouse 夹具调用）。"""
+    """仅供测试：把连续失败的次数清零，让用例互不影响（conftest 的 autouse 夹具调用）。"""
     _FAILURE_STREAK.clear()
 
 
 def reset_unanswered_streak_for_testing() -> None:
-    """**仅供测试**：把连续没人回答的轮数清零，让用例互不影响（conftest 的 autouse 夹具调用）。"""
+    """仅供测试：把连续没人回答的轮数清零，让用例互不影响（conftest 的 autouse 夹具调用）。"""
     _UNANSWERED_STREAK.clear()
 
 
@@ -237,10 +194,9 @@ def _giving_up_text(streak: int, reason: str) -> str:
 
 
 def _failed_call_response(reason: str) -> list:
-    """一次调用没能把问题交给 Web UI 时，回给 AI 的内容（R857）。
+    """没能把问题交给 Web UI 时回给 AI 的内容。
 
-    连续失败不到 ``_FAILURE_STREAK_LIMIT`` 次：照旧回“请立即重调”；到了：写明
-    最近一次的原因，让 AI 停下来告诉用户。
+    未达 ``_FAILURE_STREAK_LIMIT``：重调提示；否则写明原因，让 AI 停下并告诉用户。
     """
     streak = _FAILURE_STREAK.hit()
     if streak < _FAILURE_STREAK_LIMIT:
@@ -275,25 +231,10 @@ async def _emit_ctx_info(
     message: str,
     **extra: Any,
 ) -> None:
-    """Best-effort 把 task lifecycle 关键节点回写到 MCP client 端日志。
+    """尽力把任务生命周期节点写到 MCP 客户端日志。
 
-    R44 helper：被 ``interactive_feedback`` 在 ``task.created`` /
-    ``task.notified`` / ``task.completed`` 等关键锚点调用，让
-    Cursor / Claude Desktop / ChatGPT Desktop 在 chat sidebar 渲染一行
-    "正在等用户回复" 进度日志。
-
-    设计取舍：
-    - ``ctx`` 为 ``None``：直接 no-op。pytest / CLI / 集成测试 / 直接 Python
-      调用时都会走到这条；保证本工具仍可在 MCP 之外被人测。
-    - ``ctx.info`` 抛异常：吞掉并降级到本地 ``logger.debug``。MCP client
-      连接断开 / 协议异常都不应该让业务流程崩。
-    - 与 ``logger.event``/``logger.info`` 的关系：
-        * ``logger.event``：结构化事件日志，落到 server 端 stderr，运维诊断
-          走这条；
-        * ``logger.info``：人类可读 server 端日志；
-        * ``ctx.info``：发到 MCP client，是 *人类用户* 在 chat 看到的进度。
-      三条管线各自独立，互不影响——服务器端日志一定有，client 看到的可能
-      因为协议错误丢失，这是预期行为。
+    ``ctx`` 为 ``None`` 时跳过。``ctx.info`` 失败只记 debug，不中断业务。
+    ``logger.event`` / ``logger.info`` 走服务端 stderr；``ctx.info`` 是用户侧进度，可能因协议错误丢失。
     """
     if ctx is None:
         return
@@ -307,7 +248,7 @@ async def _emit_ctx_info(
 
 
 _PROGRESS_KEEPALIVE_INTERVAL_S = 20.0
-"""Seconds between two progress notifications while a person is being waited for (R820).
+"""Seconds between progress notifications while waiting for a person.
 
 The Cursor IDE gives a tool call an idle timeout (120 s by default) that every
 ``notifications/progress`` for the call restarts, for up to an hour in total; the TypeScript MCP
@@ -320,7 +261,7 @@ there.
 
 @contextlib.asynccontextmanager
 async def _client_keepalive(ctx: FastMCPContext | None) -> AsyncIterator[None]:
-    """R820: while the block runs, tell the client every 20 s that the call is still alive.
+    """While the block runs, tell the client every 20 s that the call is still alive.
 
     ``interactive_feedback`` waits for a person, which takes longer than the idle timeout
     clients put on a tool call (Cursor IDE: 120 s). The server sent nothing in the meantime, so
@@ -461,12 +402,7 @@ async def _prepare_local_images(
 
 
 def _new_request_title(web_ui_config: server_config.WebUIConfig) -> str:
-    """R830 · 给手机和桌面的"新请求"推送的标题，用用户选的语言写。
-
-    ``web_ui.language`` 明确选了就用它；``auto`` 取操作系统的语言，说不出来是英文
-    （见 ``i18n.resolve_lang``）。此前它是写死在代码里的中文，``language = "en"`` 的
-    人在手机上看到的也是中文标题。
-    """
+    """推送标题，按 ``web_ui.language``（``auto`` 跟系统，失败则英文）本地化。"""
     return i18n.get_locale_message(
         "notify.newRequestTitle", i18n.resolve_lang(web_ui_config.language)
     )
@@ -475,20 +411,11 @@ def _new_request_title(web_ui_config: server_config.WebUIConfig) -> str:
 def _dispatch_new_task_notification(
     task_id: str, message: str, web_ui_config: server_config.WebUIConfig
 ) -> None:
-    """R776 · 通知用户有新任务（system / sound / Bark）；在工作线程里调用，不会抛异常。
+    """通知有新任务（system / sound / Bark）；在线程里调用，不抛异常。
 
-    ``send_notification`` 的 ``IMMEDIATE`` 触发会一直等到每个渠道都答复
-    （最长 ``bark_timeout`` + 5 秒），``refresh_config_from_file`` 还要读配置文件。
-    直接写在 ``interactive_feedback`` 里，Bark 服务器一慢，整个 MCP 服务的事件
-    循环就冻住这么久：ping、别的工具调用、取消通知和这个任务自己的等待都停着
-    （真实 stdio 复现：``bark_timeout = 3`` 且服务器不应答时，一个 ping 等了
-    3.01 秒才得到回答）。这里整段跑在线程里，调用方用 ``asyncio.to_thread`` 等它。
-
-    R778 · ``metadata["base_url"]`` 是 Bark 点击跳转链接（``bark_url_template`` 里的
-    ``{base_url}``）的来源，``launch_feedback_ui`` 一直会带上，``interactive_feedback``
-    从没带过：``bark_action = "url"`` 加 ``external_base_url`` 时，真实推送里没有
-    ``url`` 字段，点通知什么也不发生。解析结果是回环地址（手机够不着）时不带，由
-    Bark 渠道记下"没有可用链接"。
+    ``IMMEDIATE`` 会等各渠道答复，Bark 慢时会冻住事件循环，故整段放线程，
+    调用方 ``asyncio.to_thread`` 等待。``metadata["base_url"]`` 供 Bark 跳转；
+    回环地址时不带，由渠道记“无可用链接”。
     """
     try:
         notification_manager.refresh_config_from_file()
@@ -501,8 +428,7 @@ def _dispatch_new_task_notification(
             "task_id": task_id,
             "source": "interactive_feedback",
         }
-        # R1095：Bark 的 markdown 要完整的提示词。只在开着的时候才放进事件：事件会写进
-        # in-flight 持久化文件，没人要的 4000 个字符不该在那里多留一份。
+        # Bark markdown 需要完整提示词；仅开启时写入元数据，避免 in-flight 文件多存一份。
         if bark_options.as_flag(
             getattr(notification_manager.config, "bark_markdown", False)
         ):
@@ -545,13 +471,13 @@ def _dispatch_new_task_notification(
 
 
 def _retract_bark_push(task_id: str, timeout: float | None = None) -> None:
-    """R1096 · 任务收场了（答了、超时、取消、退出）：撤回它的 Bark 推送。
+    """任务收场（答了、超时、取消、退出）时撤回 Bark 推送。
 
     ``bark_retract`` 没开、这个任务没发过推送时什么也不发生。``timeout`` 为 ``None`` 时只是把活
     交给 Bark 渠道自己的守护线程，不会等 Bark 服务器，所以放在任何收场路径里都不会让它多等；
     给了秒数时在当前线程里做（退出路径）。从不抛异常。
 
-    调用要放在收场路径的**最前面**：取消时每个 ``await`` 都会被再取消一次（见 ``_run_to_completion``），
+    调用要放在收场路径的最前面：取消时每个 ``await`` 都会被再取消一次（见 ``_run_to_completion``），
     排在它后面的语句可能一条也跑不到；这个函数是同步的，不会被取消打断。
     """
     if not NOTIFICATION_AVAILABLE:
@@ -563,7 +489,7 @@ def _retract_bark_push(task_id: str, timeout: float | None = None) -> None:
 
 
 def _wait_for_bark_retractions(timeout: float) -> bool:
-    """R1096 · 退出路径：等已经在后台跑的撤回做完，最多 ``timeout`` 秒；返回是否一个也没剩。
+    """退出路径：等后台撤回做完，最多 ``timeout`` 秒；返回是否全部结束。
 
     撤回线程是守护线程，进程退出时不会等它们：不在这里等，删除可能还没发出去进程就没了。
     从不抛异常。
@@ -585,22 +511,22 @@ _FETCH_RETRY_BACKOFF_S: tuple[float, ...] = (0.0, 0.1, 0.25, 0.5, 1.0)
 
 
 _WEB_UI_LOST_PROBES: int = 3
-"""R825：轮询连续这么多次被拒绝连接（端口上没有任何进程在监听），就认定 Web UI 没了。
+"""连续这么多次连接被拒绝（端口无监听）则认定 Web UI 没了。
 
 三次足以把一次瞬间的失败（重启间隙、系统睡眠唤醒后的第一个包）和进程真的退出了区分开；
-再大就是在白白拖长用户的等待——这段时间里页面打不开，问题没处回答。轮询每 2 s 一次，
+再大就是在白白拖长用户的等待；这段时间里页面打不开，问题没处回答。轮询每 2 s 一次，
 默认配置的 ``http_max_retries=3`` 让每次被拒绝的请求再多花约 1.5 s（httpx 连接重试的
 退避），实测从 Web UI 退出到开始重启 8 到 9 s。"""
 
 _WEB_UI_REVIVE_MAX: int = 3
-"""R825：一次中断里最多重启 Web UI 几次。Web UI 回应过（任何 HTTP 状态）就重新计数。
+"""一次等待里最多重启 Web UI 这么多次；任意 HTTP 回应即重新计数。
 
 重启失败的常见原因是端口被别的程序占了，再试也不会好；有上限，日志里最多三条错误，
 调用照常等到后端超时然后拿到“请重新调用”的提示。"""
 
 
 class _WebUILossWatch:
-    """R825：数轮询“连续被拒绝连接”的次数，决定该不该把 Web UI 重新起起来。
+    """数连续 ``ConnectError``，决定是否重启 Web UI。
 
     只有 ``ConnectError`` 算一次拒绝（端口上没有进程在监听）；超时、读错误、HTTP 5xx
     都说明 Web UI 还活着，重启它只会添乱。Web UI 回应了任何 HTTP 状态就整个清零，
@@ -639,7 +565,7 @@ class _WebUILossWatch:
 async def _revive_web_ui(
     config: server_config.WebUIConfig, task_id: str, watch: _WebUILossWatch
 ) -> None:
-    """R825：Web UI 进程没了，重新起它；失败只记日志，等待照旧。
+    """Web UI 无响应时重启；失败只记日志，等待继续。
 
     ``ensure_web_ui_running`` 先做健康检查再起进程：另一个窗口抢先起好了就直接用。
     新进程启动时会把持久化的任务恢复出来（``TaskQueue._restore``），所以正在等的
@@ -659,80 +585,58 @@ async def _revive_web_ui(
 
 
 _DEADLINE_EXTENSION_PROBE_MAX: int = 50
-"""R689（TODO#13）：backend 超时前允许探测"任务倒计时是否被用户延长"的
-最大次数。
+"""backend 超时前探测“用户是否延长了倒计时”的次数上限。
 
-手动 extend 受 ``COUNTDOWN_EXTENDS_MAX``（默认 3）约束，所以靠手动延长
-探测最多个位数。R883 起 typing auto-extend（``reason="typing"``）不占这
-份配额：用户只要还在输入，页面在剩余 ≤15 s 时续 60 s，也就是约每 60 s 续一次，
-任务就一直活着，这正是本探测要看到的 ``remaining_time>0``。连续输入时每次
-探测落在剩余 14–75 s 之间，等待 ``remaining + BACKEND_BUFFER`` = 54–115 s，
-50 次合计 45–96 分钟。输入延长自己另有上限（``COUNTDOWN_TYPING_EXTENDS_MAX``，
-30 次 ≈ 30 分钟连续输入），比这里短，所以总是页面先收到拒绝、转而提交已输入的
-内容，而不是 backend 先放弃任务；这个探测上限只防御 pathological 场景
-（例如自定义 backend 无限返回 remaining_time>0），确保
-``wait_for_task_completion`` 不会变成永不返回的僵尸协程。"""
+手动延长受 ``COUNTDOWN_EXTENDS_MAX``（默认 3）约束；typing auto-extend 不占该配额。
+上限主要防 backend 无限看到 ``remaining_time>0``，避免 ``wait_for_task_completion`` 永不返回。"""
 
 
 _INFLIGHT_TASKS: dict[str, str] = {}
-"""R905：本进程在 Web UI 里建出来、还没确认收场的任务：``task_id`` → 那个 Web UI 的基地址。
+"""本进程创建且未确认收场的任务：``task_id`` → Web UI 基地址。
 
 收场只有四种：答案交给了调用方；关闭请求得到 200 / 404（任务已不在队列里）；创建请求被
 Web UI 以 4xx 拒绝，或者连不上（任务根本没建出来）。取消、异常、5xx 等其它出口都把任务
 留在这里，进程退出时由 ``_close_inflight_tasks_sync`` 兜底关掉。"""
 
 _SHUTDOWN_CLOSE_BUDGET_S: float = 1.5
-"""R905：退出时关闭所有还在等的任务，总共最多花这么久。
+"""退出时关闭在等任务的总时间预算。
 
 IDE 先关 stdin 等进程退出，不退出再发 SIGTERM、再过一阵 SIGKILL，宽限期只有几秒；
 关任务是尽力而为，拖不起退出。"""
 
 _SHUTDOWN_CLOSE_REQUEST_TIMEOUT_S: float = 1.0
-"""R905：退出时每个关闭请求的超时；Web UI 在本机，正常几毫秒。"""
+"""退出时每个 close 请求的超时。"""
 
 _SHUTDOWN_RETRACT_BUDGET_S: float = 1.5
-"""R1096：退出时撤回 Bark 推送，总共最多等这么久（只有开了 ``bark_retract`` 才会用到）。
-
-Bark 服务器在公网上，比本机的 Web UI 慢得多，也可能根本连不上；退出等不起。"""
+"""退出时撤回 Bark 推送的总等待时间（``bark_retract`` 开启时）。"""
 
 _SHUTDOWN_RETRACT_REQUEST_TIMEOUT_S: float = 1.0
-"""R1096：退出时每个撤回请求的超时。"""
+"""退出时每个 Bark 撤回请求的超时。"""
 
 
 _exit_safety_net_installed: bool = False
-"""R905：``_install_exit_safety_net`` 已经把 atexit 回调挂上了（只挂一次）。"""
+"""``_install_exit_safety_net`` 已注册 atexit（一次）。"""
 
 _sigterm_closer_installed: bool = False
-"""R905：``_install_sigterm_closer`` 已经装上了 ``_close_tasks_then_die``。"""
+"""``_install_sigterm_closer`` 已安装 ``_close_tasks_then_die``。"""
 
 
 def _track_task(task_id: str, base_url: str) -> None:
-    """R905：登记一个即将在 Web UI 里创建的任务，并确保进程退出时有人来收拾它。"""
+    """登记待创建任务，并确保退出时会关闭。"""
     _install_exit_safety_net()
     _INFLIGHT_TASKS[task_id] = base_url
 
 
 def _untrack_task(task_id: str) -> None:
-    """R905：任务已经收场（见 ``_INFLIGHT_TASKS``），退出时不用再管它。"""
+    """任务已收场，从 ``_INFLIGHT_TASKS`` 移除。"""
     _INFLIGHT_TASKS.pop(task_id, None)
 
 
 def _install_exit_safety_net() -> None:
-    """R905：让每一种「还有机会运行代码」的退出，都先把还在等的任务关掉（幂等）。
+    """在还能跑代码的退出路径上关掉在等任务（幂等）。
 
-    三条路各管一种退出，少一条就有一类退出把任务留在 Web UI 里：
-
-    - ``ServiceManager.cleanup_all`` 的退出前回调：Ctrl-C 和异常重试经 ``server.cleanup_services``
-      走到那里，而它马上要终止本进程起的 Web UI，任务必须在那之前关掉；
-    - atexit：IDE 关窗口的正常情形是关 stdin，``mcp.run`` 随后返回，进程走 atexit 退出。
-      不能只靠 ``ServiceManager`` 自己的 atexit：直接复用另一个窗口起的 Web UI 的进程里
-      它根本不存在；
-    - SIGTERM：见 ``_install_sigterm_closer``。
-
-    这里**不去**构造 ``ServiceManager``。它在主线程里构造会装上自己的 SIGINT / SIGTERM 处理，
-    那个处理 ``raise KeyboardInterrupt`` 展开主线程，随后解释器退出时 ``threading._shutdown``
-    要等 anyio 里阻塞在 stdin 上的非守护线程，stdin 没关就永远等下去（真实 stdio 服务复现：
-    SIGTERM 之后进程不退出）。
+    经 ``cleanup_all`` 钩子、atexit、SIGTERM 三条路；不复用只活在子线程的 ``ServiceManager``
+    信号处理，以免主线程 ``KeyboardInterrupt`` 后卡在 stdin 线程上。
     """
     global _exit_safety_net_installed
     service_manager.register_pre_shutdown_hook(_close_inflight_tasks_sync)
@@ -743,15 +647,9 @@ def _install_exit_safety_net() -> None:
 
 
 def _close_tasks_then_die(signum: int, frame: Any) -> None:
-    """R905：SIGTERM 的处理——先把还在等的任务关掉，再让进程照原样被这个信号结束。
+    """SIGTERM：先关在等任务，再恢复默认处理并重新发送信号。
 
-    没有人处理 SIGTERM 时，信号一到进程就地结束，atexit 一个也不跑。``ServiceManager`` 自己的
-    处理在真实服务里从来没装上：它是在 ``asyncio.to_thread`` 的工作线程里第一次被创建的，
-    ``signal.signal`` 只能在主线程调用，会抛 ValueError，被当成「非主线程，跳过」。
-
-    关完任务后把处置恢复成默认，再给自己补发同一个信号：进程仍然以「被 SIGTERM 终止」退出
-    （退出码 -15 不变），也不像 ``raise KeyboardInterrupt`` 那样要等解释器退出时阻塞在 stdin
-    上的线程。Web UI 子进程的去留不归这里管，和从前一样不动它。
+    无 handler 时 atexit 不跑。关任务后退出码仍为 -15，不等 stdin 上的阻塞线程。
     """
     del frame
     try:
@@ -762,12 +660,7 @@ def _close_tasks_then_die(signum: int, frame: Any) -> None:
 
 
 def _install_sigterm_closer() -> None:
-    """R905：SIGTERM 还是默认处置时，装上 ``_close_tasks_then_die``（幂等）。
-
-    已经有处理的（``ServiceManager`` 的，宿主进程的）或被忽略的（SIG_IGN）都不去覆盖：前者会
-    走到 ``cleanup_all`` 的退出前回调，后者是启动者的明确要求。非主线程装不了信号处理
-    （ValueError），静默跳过，下一次登记任务时再试。
-    """
+    """默认 SIGTERM 处置时装上 ``_close_tasks_then_die``（幂等）。已有 handler 或 SIG_IGN 不覆盖。"""
     global _sigterm_closer_installed
     sigterm = getattr(signal, "SIGTERM", None)
     if sigterm is None or _sigterm_closer_installed:
@@ -782,7 +675,7 @@ def _install_sigterm_closer() -> None:
 
 
 def reset_inflight_tasks_for_testing() -> None:
-    """**仅供测试**：清空退出时要关闭的任务清单，并撤掉为它装的退出路径（conftest 的 autouse 夹具调用）。
+    """仅供测试：清空退出时要关闭的任务清单，并撤掉为它装的退出路径（conftest 的 autouse 夹具调用）。
 
     清单和退出路径跟着模块活整个 pytest 进程。前一个用例留下的条目会在进程退出时被
     ``_close_inflight_tasks_sync`` 拿去向某个端口发真实的 HTTP 请求，那个端口上说不定
@@ -802,14 +695,10 @@ def reset_inflight_tasks_for_testing() -> None:
 
 
 def _retract_pushes_at_exit(task_ids: list[str]) -> None:
-    """R1096 · 退出前撤回 Bark 推送，总共最多等 ``_SHUTDOWN_RETRACT_BUDGET_S`` 秒。
+    """退出前撤回 Bark，总预算 ``_SHUTDOWN_RETRACT_BUDGET_S`` 秒。
 
-    两类要处理：``task_ids`` 里的任务还在等（没有人撤过它们的推送），在这里发删除；任务早已
-    收场的，撤回线程在后台跑着，这里等它们做完。守护线程不会拖住进程，但进程退出时也不会等它们：
-    不等，删除可能还没发出去进程就没了。
-
-    请求可能比预算久（连接重试、对端不答复）：发删除的活放进守护线程，等它一个预算的时间，到点
-    就不等了，进程照常退出，线程随进程结束。撤不撤成都不能拖住退出。
+    对列表里仍在等待的任务发 Bark 删除请求；已在后台跑的撤回在此等待。超预算即停，
+    不拖住退出。
     """
     if not NOTIFICATION_AVAILABLE:
         return
@@ -834,29 +723,14 @@ def _retract_pushes_at_exit(task_ids: list[str]) -> None:
 
 
 def _close_inflight_tasks_sync() -> None:
-    """R905 · 进程退出前，把本进程还在等的任务从 Web UI 里关掉（同步，尽力而为）。
+    """退出前同步关闭 ``_INFLIGHT_TASKS`` 中的任务（尽力而为）。
 
-    现象（真实 stdio MCP 服务 + 真实 Web UI 子进程复现）：agent 的 ``interactive_feedback``
-    还在等人回答，用户关掉 IDE 窗口。MCP 客户端关 stdin，SDK 的 anyio 作用域取消 handler，
-    ``wait_for_task_completion`` 的清理（R13·B1，经 R775 的 ``_run_to_completion`` 放进独立
-    task）刚发出第一个请求，事件循环就结束了，``asyncio.run`` 把还没跑完的 task 全部取消，
-    close 一次也没发出去；随后 atexit 终止本进程起的 Web UI。任务留在 Web UI 的队列里，
-    起 Web UI 的窗口先关则留在 ``tasks-<port>.json`` 里，下一个 Web UI 把它恢复出来。
-    它的调用者已经不存在，没有人会收到答案：用户在页面最前面看到的是旧问题，新问题排在
-    它后面，回答旧问题的话字打进了空里（R13 docstring 的 T4 / T5）。另一个窗口还开着时同样：
-    关掉的那个窗口的问题留在共用的 Web UI 里。
-
-    这里在退出路径上同步地补上那一步（挂在哪几条路径上见 ``_install_exit_safety_net``）：
-    不依赖事件循环，在 ``ServiceManager.cleanup_all`` 终止 Web UI **之前**运行，对每个还登记着
-    的任务 ``POST /api/tasks/<id>/close``。已经 COMPLETED 的任务 close 路由会跳过（答案不会
-    被误删），不存在的回 404，都算收场。Web UI 连不上、超时、被限流都只记日志：总时长受
-    ``_SHUTDOWN_CLOSE_BUDGET_S`` 限制，退出不会被它拖住。
-
-    进程被 SIGKILL、断电这类没有机会运行任何代码的退出，这里无能为力。
+    IDE 关窗口时事件循环先结束，异步 close 可能发不出去，任务会留在 Web UI 队列或持久化文件里。
+    在终止 Web UI 之前对每个登记任务 ``POST .../close``；200/404 视为收场。SIGKILL 等无法覆盖。
     """
     pending = list(_INFLIGHT_TASKS.items())
     if not pending:
-        # R1096：任务都收场了，但它们的 Bark 撤回可能还在后台跑，进程不能抢在删除发出去之前退出。
+        # 任务已收场，但 Bark 撤回可能仍在后台，退出前仍要等一轮。
         _retract_pushes_at_exit([])
         return
 
@@ -890,7 +764,7 @@ def _close_inflight_tasks_sync() -> None:
     except Exception as e:
         logger.debug(f"退出前关闭任务出错（已忽略）: {e}")
 
-    # R1096：任务关掉之后，它的 Bark 推送留在手机上也没有意义；关任务失败的同样要撤。
+    # 关任务后撤回 Bark；关失败的也尝试撤。
     _retract_pushes_at_exit([task_id for task_id, _ in pending])
 
     if closed:
@@ -908,39 +782,12 @@ async def _close_orphan_task_best_effort(
     port: int,
     client: Any | None = None,
 ) -> None:
-    """R13·B1 · timeout / cancel 路径的 ghost-task 兜底清理。
+    """timeout / cancel 时 POST close，清掉占着 active 槽的 ghost task。
 
-    历史教训：``wait_for_task_completion`` 在 ``TimeoutError`` 路径仅返回
-    ``_make_resubmit_response()`` 给 MCP 客户端，**不**通知 web_ui。
-    后果：
+    若只返回重调提示而不关 Web UI 任务，再次调用会堆新任务，用户可能答到旧 prompt 上。
 
-        T0   AI invokes interactive_feedback → POST /api/tasks 加 task A
-             → web_ui task_queue: A=ACTIVE
-        T1+  user 离开，超过 backend_timeout（默认 600s）
-        T2   server.py 这边 ``asyncio.wait_for`` TimeoutError
-             → 返回 resubmit prompt 给 AI
-             → web_ui task_queue: **A 仍 ACTIVE**
-        T3   AI 收到 resubmit，重新 invoke interactive_feedback
-             → POST /api/tasks 加 task B
-             → web_ui: A=ACTIVE, B=PENDING
-        T4   user 回来在前端看到的是 ``current_prompt``（绑定 active）
-             = task A 的 prompt
-        T5   user 提交反馈 → /api/submit → ``task_queue.complete_task(A)``
-             → A=COMPLETED, B 升级为 ACTIVE 但 server.py 这边等的是 B
-                的 SSE，永远等不到 → 又一次 timeout → 死循环。
-
-    本函数 fire-and-forget POST ``/api/tasks/<task_id>/close`` 通知
-    web_ui ``task_queue.remove_task(task_id)``，让 active 槽腾出来。
-    所有失败（连接错 / HTTP 非 200 / 网络 timeout）一律吞掉只 debug 日志，
-    因为父协程已经在 timeout / cancel 通道，cleanup 不该把它进一步阻塞。
-    ``CancelledError`` 必须 re-raise，否则父 cancel 语义被吞，asyncio
-    loop 关闭时会 warn。
-
-    ``client`` 用于 ``wait_for_task_completion`` 热路径复用已创建的
-    AsyncClient；留空时保持历史行为，便于单测和旧调用方直接使用本 helper。
-
-    R905：得到 200 / 404（任务已经不在队列里）时，把任务从 ``_INFLIGHT_TASKS`` 去掉；
-    其它结果它还留在清单里，进程退出时 ``_close_inflight_tasks_sync`` 再试一次。
+    失败只记 debug；``CancelledError`` 必须上抛。200/404 时从 ``_INFLIGHT_TASKS`` 移除。
+    ``client`` 可复用等待路径上的 AsyncClient。
     """
     base_url = server_config.get_target_base_url(host, port)
     close_url = f"{base_url}/api/tasks/{quote(task_id, safe='')}/close"
@@ -973,13 +820,7 @@ def _retire_detached_cleanup(future: asyncio.Future[None]) -> None:
 
 
 async def _run_to_completion(work: Coroutine[Any, Any, None]) -> None:
-    """R775 · 在独立 task 里跑 ``work``，调用方被取消也不会把它截断。
-
-    MCP runner 用 anyio cancel scope 结束一个请求：scope 退出前，handler 的
-    每个 ``await`` 都会被再取消一次，``finally`` 里的清理连第一个网络请求都发
-    不出去。独立 task 不在该 scope 内，``shield`` 再挡住调用方自己的取消；
-    调用方没被取消时照常等它跑完，异常也照常抛给调用方。
-    """
+    """在独立 task 里跑 ``work``；``shield`` 避免 handler 取消截断清理逻辑。"""
     task = asyncio.ensure_future(work)
     _DETACHED_CLEANUPS.add(task)
     task.add_done_callback(_retire_detached_cleanup)
@@ -987,46 +828,14 @@ async def _run_to_completion(work: Coroutine[Any, Any, None]) -> None:
 
 
 async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str, Any]:
-    """SSE 事件驱动 + HTTP 轮询保底等待任务完成。
+    """SSE 与 HTTP 轮询并行等待任务完成。
 
-    双通道并行：SSE 提供 <50 ms 实时检测，HTTP 轮询作为 SSE 断连的安全网。
-    任一通道检测到完成即终止另一通道。
+    ``_sse_listener`` 进入 stream 后 set ``sse_connected``；``_poll_fallback`` 据此选间隔：
+    已连接时 30 s 一次（对齐 ``TASKS_POLL_SSE_FALLBACK_MS``），否则 2 s。SSE 退出时 ``sse_ended``
+    可提前唤醒长睡中的轮询。连续 ``ConnectError`` 时 ``_WebUILossWatch`` 可能重启 Web UI。
 
-    【R22.1】HTTP 轮询节奏自适应：
-        - SSE 已连接 → 30 s safety net（与前端
-          ``static/js/multi_task.js::TASKS_POLL_SSE_FALLBACK_MS = 30000``
-          同节奏）；
-        - SSE 未连接 / 已断开 → 2 s 紧密兜底（与前端
-          ``TASKS_POLL_BASE_MS = 2000`` 同节奏）。
-        ``_sse_listener`` 进入 stream 主循环时 set ``sse_connected``，
-        所有退出路径在 finally 里 clear；``_poll_fallback`` 每周期读
-        flag 决定 interval。SSE 健康场景下，单次任务（默认 240 s 倒计时）
-        从 ~119 次冗余 fetch 减到 ~7 次（-94%），节省 web_ui 端 ``task_queue``
-        锁竞争与网络栈开销。常量见模块顶部 ``_POLL_INTERVAL_FAST_S`` /
-        ``_POLL_INTERVAL_SAFETY_NET_S``。
-        R766：SSE 退出时还会叫醒正在睡 30 s 的轮询，让它立刻补一次 fetch。
-
-    【R13·B1 ghost-task cleanup】timeout / 父 cancel 路径下，本函数会
-    在 finally 中通过 ``_close_orphan_task_best_effort`` 通知 web_ui
-    清理 ``task_queue`` 中的孤儿任务，避免重新 invoke 后旧 task 占着
-    active 槽位让前端展示错乱的 prompt。
-    R775：清理经 ``_run_to_completion`` 在独立 task 里跑。MCP runner 用 anyio
-    cancel scope 取消 handler 时，直接写在 ``finally`` 里 ``await`` 的清理会
-    被再次取消，close 请求发不出去，被放弃的任务就留在 Web UI 上。
-
-    【R825 Web UI 中途没了】两个 IDE 窗口共用一个 Web UI，起它的那个窗口一关，
-    ``ServiceManager.cleanup_all`` 就把它终止；``kill`` 掉、崩溃同理。以前这里
-    只是每 2 s 轮询一次、每次吞掉 ``ConnectError``，页面打不开，调用却要等到后端
-    超时（默认 280 s，``timeout=0`` 则永远）才返回。现在轮询连续
-    ``_WEB_UI_LOST_PROBES`` 次被拒绝连接，就调用 ``ensure_web_ui_running`` 重新
-    起 Web UI，它会把持久化的任务恢复出来，等待照常继续；没被恢复就是 404，
-    马上拿到“请重新调用”的提示。每次中断最多 ``_WEB_UI_REVIVE_MAX`` 次尝试。
-
-    【R905 进程退出】上面的清理都靠事件循环，而 stdin 关闭、SIGTERM 时循环马上就结束，
-    还没发出去的 close 随 ``asyncio.run`` 一起被取消，任务留在 Web UI 里成了没人在等的
-    幽灵。等待没有拿到答案、close 也没得到确认的任务留在 ``_INFLIGHT_TASKS`` 里，
-    ``ServiceManager.cleanup_all`` 在终止 Web UI 之前由 ``_close_inflight_tasks_sync``
-    同步地关掉它们。拿到答案时（本函数的返回值）任务从清单里去掉。
+    ``finally`` 经 ``_run_to_completion`` 调用 ``_close_orphan_task_best_effort``。
+    未收场任务留在 ``_INFLIGHT_TASKS``，由 ``_close_inflight_tasks_sync`` 在进程退出时关闭。
     """
     import httpx
 
@@ -1051,10 +860,7 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
     )
 
     completion = asyncio.Event()
-    # R939: set once the wait is over. A cancellation can get lost in the HTTP client: when it
-    # meets the request's own timeout, httpx (through anyio) raises ReadTimeout instead, which the
-    # loops below take for a failed request. They stop on this event as well, so the clean-up that
-    # waits for them cannot hang.
+    # Set when the wait ends so poll/SSE loops exit on ReadTimeout instead of hanging cleanup.
     stopping = asyncio.Event()
 
     sse_connected = asyncio.Event()
@@ -1063,14 +869,9 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
     watch = _WebUILossWatch()
 
     async def _fetch_result() -> dict[str, Any] | None:
-        """获取已完成任务的结果，404 返回重调提示。
+        """拉取已完成任务结果；404 返回重调提示。
 
-        R685：client 在每次调用时通过 ``_pooled_client()`` 即时获取——
-        配置热更新关闭旧 client 后，下一次 fetch 自动拿到重建的新 client，
-        不会陷入 "closed client 永远抛错" 的死区。
-
-        R825：Web UI 回应了任何 HTTP 状态就 ``watch.answered()``，连接被拒绝才
-        ``watch.refusal()``——哪些情况算“没了”见 ``_WebUILossWatch``。
+        每次经 ``_pooled_client()`` 取 client。任意 HTTP 应答算 Web UI 存活；``ConnectError`` 计拒绝。
         """
         try:
             resp = await _pooled_client().get(api_url, timeout=2)
@@ -1086,9 +887,7 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
                         and task.get("status") == "completed"
                         and task.get("result")
                     ):
-                        # R845：结果里只要有一个孤立代理项，序列化工具返回值时 stdio
-                        # 写出任务就会失败、整个 MCP 进程退出。Web UI 入口已经清洗过，这里是
-                        # 进程边界上的最后一道：对端是什么版本、发来什么，回复都必须能编码。
+                        # MCP 边界上再洗孤立代理项，避免 stdio 序列化失败。
                         return scrub_lone_surrogates(task["result"])
         except httpx.ConnectError as e:
             watch.refusal()
@@ -1100,55 +899,12 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
         return None
 
     async def _sse_listener() -> None:
-        """SSE 实时通道：收到 task_changed(completed) 即通知完成。
+        """SSE：``task_changed(completed)`` 时完成；复用进程级 httpx 连接池。
 
-        R22.1: stream 进入主循环前 set ``sse_connected`` 让 ``_poll_fallback``
-        切到 30s safety net 节奏；任何退出路径（正常完成、cancel、异常）
-        都在 finally 里 clear 该 flag，确保 poll 在下一周期回到 2s 紧密兜底。
-
-        R23.1: 复用 ``service_manager.get_async_client(cfg)`` 维护的进程级
-        ``httpx.AsyncClient`` 连接池，而不是每次任务都新建一个独立 client。
-        why：
-        - **TCP/TLS 握手复用**：同一个 web_ui 进程的 polling 路径
-          （``_fetch_result``）已经通过 connection pool 复用 keep-alive
-          连接；让 SSE stream 也走这个池子，意味着 SSE 不再独占一对
-          new socket，连续多次 ``interactive_feedback`` 调用之间能复用
-          底层 TCP 连接（loopback 上单次握手 ~50-200 µs，但 client
-          构造本身的 ``AsyncHTTPTransport`` + retry 策略初始化 + asyncio
-          lock 获取大概 1-3 ms / 次，省掉这部分是主要收益）。
-        - **资源生命周期统一**：过去每次 ``interactive_feedback`` 都
-          ``__aenter__/__aexit__`` 一个 ``httpx.AsyncClient``，意味着每次
-          MCP 调用都做一次完整的 transport 初始化+销毁；现在交给进程级
-          singleton 管理，进程退出时 ``service_manager._close_async_client_best_effort``
-          统一回收。
-
-        必须显式覆盖 ``timeout``：``service_manager.get_async_client`` 的
-        默认 ``httpx.Timeout(config.timeout, connect=5.0)`` 把 read timeout
-        设成 ``config.timeout``（短请求合适），但 SSE stream 是 long-lived
-        ——服务端在没有事件时一直 hold 住连接不发数据，正常行为。所以
-        ``stream(...)`` 调用时必须传 ``httpx.Timeout(None, connect=5.0)``
-        把 read timeout 解除，否则 SSE 在第一个空闲窗口就会被 httpx 当成
-        超时砍掉。这个 per-call timeout 覆盖只影响本次 stream 请求，不会
-        污染池里其他 short request 的 timeout 行为。
-
-        R25.2: 函数体首行 ``import httpx`` 把 httpx 引入函数局部命名空间——
-        SSE 监听只在 ``interactive_feedback`` 工具调用时触发，到达此处
-        ``service_manager.get_async_client(cfg)`` 必然已经把 httpx 加载到
-        ``sys.modules``，本地 import 走 cache 没有额外开销，但能让 ty 与运行时
-        都正确解析 ``httpx.Timeout``。
-
-        R685: client 在进入 stream 前即时通过 ``service_manager.get_async_client``
-        获取（而不是复用函数开头捕获的引用）——配置热更新会关闭旧 client，
-        即时获取保证拿到的是可用（或重建后）的 pooled client。
-
-        R887: 收到完成事件后先跳出 ``async with``，等 stream 完整关闭，再取结果、
-        ``completion.set()``。以前是在 stream 里面 ``completion.set(); return``：主
-        流程被唤醒后立刻在 ``finally`` 里 ``sse_task.cancel()``，取消正好落在
-        ``response.aclose()`` 中途。httpx/httpcore 的关闭挡不住 asyncio 自己的取消
-        （上游 encode/httpx#3782，至今没有修复），这条 SSE 连接就留在池里不关了：
-        每完成一次调用，MCP 多一个 FD，Web UI 多一个线程、一个 FD 和一个订阅者，
-        空闲也不回收。这样改了之后唤醒主流程的 ``completion.set()`` 是本任务最后
-        一件事，没有可以被取消打断的关闭了。
+        进主循环前 set ``sse_connected``，``finally`` 里 clear。``stream`` 用
+        ``httpx.Timeout(None, connect=5.0)``，避免长连接被默认 read 超时切掉。
+        完成事件后先退出 ``async with`` 再 ``completion.set()``，避免 cancel 打断
+        ``aclose`` 导致连接泄漏。
         """
         import httpx
 
@@ -1192,19 +948,9 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
             sse_ended.set()
 
     async def _poll_fallback() -> None:
-        """HTTP 轮询保底：SSE 已连接时 30s safety net，否则 2s 紧密兜底。
+        """HTTP 轮询：SSE 连接时 30 s，否则 2 s；``sse_ended`` 可提前唤醒。
 
-        R22.1 之前固定 2s 间隔，与 SSE 主路径并行造成每任务 ~119 次
-        冗余 fetch；现在每个 wait 周期开始前读 ``sse_connected.is_set()``
-        决定 interval：SSE 健康 → 30s safety net；SSE 未起 / 已断 → 2s。
-
-        R766: interval 在睡眠开始前就定下了，SSE 在 30s 睡眠中途断开时，轮询要
-        睡满才回来；已完成的任务只在 Web UI 里保留约 10s，这段盲区里提交的反馈
-        就拿不到了。``_sse_listener`` 退出时 set ``sse_ended`` 叫醒睡眠，轮询立刻
-        补一次 fetch 并回到 2s 节奏。
-
-        R825: 连续被拒绝连接到了 ``_WebUILossWatch`` 认定 Web UI 没了的次数，就重启
-        它（``_revive_web_ui``）；重启失败不影响等待，下一个轮询周期照常继续。
+        达到 ``_WebUILossWatch`` 阈值时调用 ``_revive_web_ui``。
         """
         while not completion.is_set():
             r = await _fetch_result()
@@ -1231,21 +977,10 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
     poll_task = asyncio.create_task(_poll_fallback())
 
     async def _probe_deadline_extension() -> float | None:
-        """R689（TODO#13）：backend 等待超时前，探测任务是否仍有剩余倒计时。
+        """backend 超时前探测任务是否仍有剩余倒计时。
 
-        场景：用户在 Web UI / 插件里点了 +60s（extend endpoint）或正在
-        输入触发了 typing auto-extend —— 这些操作只增加 task 的
-        ``auto_resubmit_timeout``，而本函数的 ``backend_timeout`` 是任务
-        创建时一次性算好的（frontend_countdown + BACKEND_BUFFER）。修复
-        前 backend 会在旧 deadline 到期直接超时 → ghost-close 把仍在
-        倒计时的任务删掉 → 用户随后提交必然 404，输入内容永久丢失。
-
-        返回值：
-        - ``float``（> 0）：任务仍存活且有剩余倒计时，backend 应继续等
-          这么多秒（含 BACKEND_BUFFER 余量）；任务已 completed 但完成事
-          件尚未送达时返回一个短窗口让 SSE / poll 取回结果。
-        - ``None``：任务不存在 / 已无剩余倒计时 / 探测失败 → 按原超时
-          语义处理。
+        用户延长倒计时或 typing auto-extend 时，返回应继续等待的秒数（含 ``BACKEND_BUFFER``）。
+        任务已完成但事件未到则返回短窗口 5 s。否则 ``None``。
         """
         try:
             resp = await _pooled_client().get(api_url, timeout=2)
@@ -1303,8 +1038,7 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
                 if extension is None or extension <= 0:
                     timed_out = True
                     elapsed = time.monotonic() - start_time_monotonic
-                    # R935：没人在等待时间内回答是常态（人走开了），AI 收到 resubmit_prompt 后再问，
-                    # 不是故障，不记 ERROR。
+                    # 等待期内无人回答是常态，记 INFO 不记 ERROR。
                     logger.info(
                         f"任务在等待时间内没有得到回答，返回重新调用的提示: {task_id}, "
                         f"等待 {elapsed:.1f}s"
@@ -1313,11 +1047,10 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
                 remaining_wait = extension
                 logger.info(
                     f"任务 {task_id} 倒计时被用户延长，backend 继续等待 "
-                    f"{extension:.0f}s（R689）"
+                    f"{extension:.0f}s"
                 )
     finally:
-        # R1096：等待结束了，不论是答了、超时还是被取消，任务对这次调用来说都收场了。排在最前面：
-        # 下面的每个 await 在取消时都可能再被取消一次，这一句是同步的，不会被打断。
+        # 收场时先同步撤回 Bark；后续 await 在取消时可能被再次取消。
         _retract_bark_push(task_id)
         stopping.set()
         sse_ended.set()  # wakes a poll that is sleeping
@@ -1331,7 +1064,7 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
 
     if result_box[0] is not None:
         logger.info(f"任务完成: {task_id}")
-        _untrack_task(task_id)  # R905：答案已经交给调用方，不需要退出时的兜底
+        _untrack_task(task_id)
         return cast(dict[str, Any], result_box[0])
 
     if timed_out:
@@ -1351,12 +1084,7 @@ def launch_feedback_ui(
     task_id: str | None = None,
     timeout: int = 300,
 ) -> dict[str, Any]:
-    """废弃：旧版 Python API，推荐使用 interactive_feedback() MCP 工具。
-
-    R25.2: 函数体首行 ``import httpx`` 让下面 ``except httpx.HTTPError`` 在运行时
-    可以解析符号；同时本函数会调用 ``service_manager.update_web_content`` 等
-    使用 httpx 的接口，``sys.modules['httpx']`` 命中 cache 后零成本。
-    """
+    """废弃：旧版 Python API；请用 ``interactive_feedback`` MCP 工具。"""
     import httpx  # used by `except httpx.HTTPError` below; ruff sees the usage
 
     if timeout > 0:
@@ -1611,8 +1339,7 @@ async def interactive_feedback(
             "timeout and auto-resubmit countdown."
         ),
     ),
-    # mining-cycle-3 §2.1: borrowed from the ``ask_user`` schema of gemini-cli.  The credit is a
-    # comment, not part of the description: that text goes to the model on every request (R873).
+    # gemini-cli ``ask_user`` schema; credit here, not in Field description.
     feedback_placeholder: str | None = Field(
         default=None,
         description=(
@@ -1627,8 +1354,7 @@ async def interactive_feedback(
             "If omitted or empty, the UI uses its default i18n placeholder."
         ),
     ),
-    # mining-cycle-3 §2.1: borrowed from ``ask_user.header`` of gemini-cli (credit kept here, not
-    # in the description the model reads; R873).
+    # gemini-cli ``ask_user.header``; credit here only.
     header_label: str | None = Field(
         default=None,
         description=(
@@ -1743,7 +1469,7 @@ async def interactive_feedback(
     """Ask the human user for interactive feedback through the Web UI.
 
     Use this tool whenever you need a human decision, clarification, confirmation,
-    plan approval, design review, or final sign-off before continuing — especially
+    plan approval, design review, or final sign-off before continuing, especially
     when the next step has multiple valid approaches, irreversible side effects,
     or significant trade-offs.
 
@@ -1776,22 +1502,8 @@ async def interactive_feedback(
       failures observed when an agent reuses arguments shaped for a
       different feedback MCP server.
     """
-    # 这个 docstring 只写给模型看：FastMCP 把它原样作为工具描述，客户端每次请求都把它放进
-    # 模型的上下文（R873）。给维护者看的说明写在这里，不要写进 docstring。
-    #
-    # 这个函数不是 MCP 的注册点：``server.py`` 用 ``mcp.tool()`` 包装它之后才对客户端可见。
-    #
-    # R25.2: 函数体首行 ``import httpx`` 让下面 ``except httpx.HTTPError`` 在运行时
-    # 解析符号——本工具被 MCP 客户端首次调用时一次性付 ~55 ms 加载费，而 MCP server
-    # cold-start 路径完全不会进入此函数（``server.py`` 顶层 import 时只是定义而已）。
-    #
-    # R44 FastMCP 最佳实践：``ctx`` 关键字参数（FastMCP 自动注入）让本函数可以走
-    # ``await _emit_ctx_info(ctx, ...)`` 把 task lifecycle 事件回送给 client
-    # （Cursor / Claude Desktop / ChatGPT Desktop）。client 收到后会在 chat
-    # sidebar 渲染一行进度日志，让人类用户能"看到工具确实在工作、正在等真人
-    # 回复"，而不是猜"agent 是不是 hung 住了"。``ctx`` 永远 keyword-only 且
-    # 默认 None，所以本工具被通过别的入口（pytest 直接调）调用时不会因为缺
-    # ctx 而崩；具体安全语义见 ``_emit_ctx_info`` 的 docstring。
+    # 工具 docstring 给模型看；维护者说明写在这里。MCP 注册在 ``server.py``。
+    # ``import httpx`` 推迟加载。``ctx`` 由 FastMCP 注入，缺省 None 便于直接测试。
     import httpx  # used by `except httpx.HTTPError` below; ruff sees the usage
 
     resolved_message: Any = message
@@ -1843,10 +1555,7 @@ async def interactive_feedback(
             cast(str, resolved_message), resolved_options
         )
         if not cleaned_message:
-            # R1044：schema 写的是 "MUST be a non-empty string"，空串和纯空白也是参数错误
-            # （和 None、数字一样，BM-1）。放过去的话它会建任务号、必要时拉起 Web UI，再被
-            # ``POST /api/tasks`` 以 HTTP 400 拒绝，AI 只收到“请立即重调”，原样重试两次后
-            # 才由 R857 说明原因。``validate_input("")`` 本身仍返回 ``""``，别的调用方依赖它。
+            # 空 message 应在前端就 ``ToolError``，避免建任务后被 400 且连续重调。
             raise ValueError("message is empty (a blank message counts as empty)")
     except (ValueError, ValidationError) as e:
         logger.warning(f"interactive_feedback 参数错误: {e}")
@@ -1926,8 +1635,7 @@ async def interactive_feedback(
 
             if response.status_code != 200:
                 error_detail = "未知错误"
-                # R857：交给 AI 的原因只引用 Web UI 自己的 JSON 错误字段，别的程序
-                # 回的纯文本响应体不原样转给模型。
+                # 失败原因只引用 Web UI JSON 的 error 字段。
                 web_ui_error = ""
                 try:
                     payload = response.json()
@@ -1962,8 +1670,7 @@ async def interactive_feedback(
                 if web_ui_error:
                     reason += f"：{_one_line(web_ui_error, 120)}"
                 if response.status_code < 500:
-                    # R905：4xx 是 Web UI 看过后拒绝的，没有建出任务；5xx 可能发生在队列
-                    # 已经收下任务之后，留在退出清单里（和 R847 对读超时的判断一致）。
+                    # 4xx 未建任务则 untrack；5xx 可能已入队，留在 in-flight 清单。
                     _untrack_task(task_id)
                 return _failed_call_response(reason + "）")
 
@@ -2002,20 +1709,17 @@ async def interactive_feedback(
             )
             _bump_feedback_counter("failed_total")
 
-            # R847：没有得到答复的请求不等于 Web UI 没收到它。读超时、连接在答复途中断开
-            # 时请求已经送达、队列已经收下任务；这里直接让 agent 重调，第一个任务就成了
-            # 没有人在等的幽灵任务，排在前面被用户看到，用户的回答它收不到。与 R13 /
-            # R775 同一个修法：关掉这次调用可能建出来的任务（本来就没有时是 404，吞掉）。
+            # 读超时可能任务已入队；重调前先 close 避免 ghost task。
             await _run_to_completion(
                 _close_orphan_task_best_effort(
                     task_id, target_host, config.port, client=client
                 )
             )
             if isinstance(e, httpx.ConnectError):
-                _untrack_task(task_id)  # R905：请求没发出去，没有任务可关
+                _untrack_task(task_id)
             return _failed_call_response(f"连不上 Web UI（{_describe_failure(e)}）")
         except asyncio.CancelledError:
-            # R1096：推送可能还在通知线程里发（线程取消不了）：先登记"要撤回"，再去关任务。
+            # 通知线程可能仍在发推送；先登记撤回再关任务。
             _retract_bark_push(task_id)
             await _run_to_completion(
                 _close_orphan_task_best_effort(
@@ -2059,10 +1763,8 @@ async def interactive_feedback(
                 duration_ms=int((time.monotonic() - _task_t0) * 1000),
             )
             _bump_feedback_counter("failed_total")
-            # R857：任务已经送到 Web UI、在那里等过了——等不到人是设计内的长等待循环
-            # （人不在座位上），不是“Web UI 用不了”，所以不计入连续失败。
+            # 正常无人回答，不清失败计数；按轮次选重调文案。
             _FAILURE_STREAK.clear()
-            # R1099：它是连续没人回答的一轮；``result["text"]`` 是第 1 轮的那句，后面几轮可以换。
             resubmit_text = server_config.pick_resubmit_text(
                 str(result["text"]), _UNANSWERED_STREAK.hit()
             )
@@ -2083,8 +1785,7 @@ async def interactive_feedback(
         _bump_feedback_counter("completed_total")
         _FAILURE_STREAK.clear()
         if isinstance(result, dict) and result.get("auto_resubmit") is True:
-            # R1099：这个答案是页面或面板的倒计时代答的（里面只有重调提示语），不是人答的：
-            # 连续第几轮没人回答，决定 AI 读到哪一句。
+            # 倒计时代答：按无人回答轮次换重调文案。
             result = {
                 **result,
                 "user_input": server_config.pick_resubmit_text(
@@ -2100,7 +1801,7 @@ async def interactive_feedback(
             duration_ms=_completed_duration_ms,
         )
 
-        # R1099：任务的这两个值决定追加哪一个后缀（``prompt_suffix_presets``）。
+        # ``loop_phase`` / ``header_label`` 参与 ``prompt_suffix_presets`` 选后缀。
         suffix_scope = {"loop_phase": loop_phase, "header_label": header_label}
 
         if isinstance(result, dict):
@@ -2151,7 +1852,7 @@ async def interactive_feedback(
 
 
 class FeedbackServiceContext:
-    """反馈服务上下文管理器 - 自动管理服务启动和清理"""
+    """反馈服务上下文：进入时加载配置，退出时清理进程。"""
 
     def __init__(self):
         """初始化，延迟加载配置"""

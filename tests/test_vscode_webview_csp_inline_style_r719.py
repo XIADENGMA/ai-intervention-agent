@@ -1,19 +1,10 @@
-"""R719 · the VS Code webview must not depend on CSP-blocked inline styles.
+"""The VS Code webview must not rely on CSP-blocked inline styles.
 
-The webview CSP is ``style-src ${cspSource}`` (no ``'unsafe-inline'``), so every
-``style="..."`` attribute that reaches the DOM is refused *and reported*. Two
-concrete costs were measured in real VS Code 1.110 / Cursor 3.26:
+CSP is ``style-src ${cspSource}`` without ``'unsafe-inline'``. Inline ``style`` attributes
+are refused and reported.
 
-* ``sanitizePromptHtml`` parsed server HTML whose Pygments markup carries
-  ``style`` attributes (``noclasses=True``: one ``<span style>`` per token, one
-  ``<div class="highlight" style>`` and one ``<pre style>`` per block). A 52 KB
-  prompt raised 12 050 CSP violation events during that parse (first render
-  259 ms, 110 ms once the attributes are removed from the string first) - the
-  sanitizer deleted them right afterwards anyway.
-* ``webview.ts`` shipped two inline ``style`` attributes in the settings panel
-  (``#feedbackCountdown`` width, Bark action-row flex layout). Computed styles
-  in the live webview showed ``max-width: none`` / ``display: block``: the
-  intended layout never applied and every load logged two violations.
+Pygments HTML with per-token ``style`` and settings-panel inline styles caused thousands of
+violations and missed layout. Tests lock the sources to class-based styling instead.
 """
 
 from __future__ import annotations
@@ -200,7 +191,7 @@ def test_pre_strip_leaves_no_inline_style_in_the_servers_markdown() -> None:
 
     assert '<span style="' in html, (
         "server markup no longer uses Pygments inline-style tokens; "
-        "re-evaluate the R719 sanitizer pre-strip"
+        "re-evaluate the webview sanitizer pre-strip step"
     )
     assert '<div class="highlight" style="' in html
     assert '<pre style="' in html

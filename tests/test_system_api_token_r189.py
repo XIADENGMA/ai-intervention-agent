@@ -1,50 +1,9 @@
-"""R189 / T4 · 可选 API token 认证（配合 non-loopback hardening）契约测试。
+"""可选 ``api_token``：loopback 或有效 token 方可调用敏感写入端点。
 
-背景
-----
-R188 之前所有「敏感写入端点」（``open-config-file`` /
-``log-level POST`` / ``open-config-file/info``）都是 ``loopback-only``。这
-个策略在本机 / Docker / SSH-tunnel 部署下足够，但**反向代理 / LAN PWA /
-mobile**等 non-loopback 场景下用户被迫放宽到 ``access_control_enabled = false``
-+ ``allowed_networks`` 加私网段，本质相当于「凭 IP 信任远端」，没有真
-正的认证机制。
-
-R189 / T4 把这个 gap 补齐：在 ``[network_security]`` 段引入可选 ``api_token``
-字段，并把所有原本走 ``_is_loopback_request()`` 的端点升级成
-``_is_authorized()`` —— **loopback OR 有效 API token** 双轨。
-
-设计取舍
-========
-1. **默认行为不变**：``api_token = ""`` 视作未配置，端点回退成
-   ``loopback-only``，与既有用户的 zero-config 行为完全一致；
-2. **不强制 token-only**：本机 loopback 始终通过，避免本机管理员被
-   错配的 token 锁在门外（fail-closed footgun）；
-3. **配置侧硬约束**：
-   - ``api_token`` 必须是字符串；
-   - 长度 < 16 字符（< 96 bit entropy，低于 NIST SP 800-63B 推荐）→ 警告
-     + 视作未配置；
-   - 长度 > 256 字符 → 截断到前 256（HTTP header 长度上限近似）；
-   - 含 whitespace / control char → 清洗（防 ``compare_digest`` 永远 False）；
-4. **endpoint 侧 constant-time compare**：用 ``secrets.compare_digest``
-   防 timing-attack 字节级前缀推断；
-5. **不污染 logs**：token 字符串不出现在 stderr / response error message；
-6. **R53-F 契约自动覆盖**：``network_security`` 整段在 ``ConfigManager.
-   get_all()`` 边界被过滤，``api_token`` 字段不会泄漏到
-   ``/api/system/health`` / ``--print-config`` 输出。
-
-支持的认证 header（first-match-wins）：
-
-1. ``Authorization: Bearer <token>``——IETF RFC 6750 标准；
-2. ``X-API-Token: <token>``——curl / Postman / PWA fetch 更直观。
-
-测试覆盖（25 cases / 5 invariant classes）：
-
-1. **``_get_configured_api_token()`` helper**（3 cases）
-2. **``_extract_request_api_token()`` helper**（5 cases）
-3. **``_is_api_token_authorized()`` helper**（5 cases）
-4. **``_is_authorized()`` 复合 helper**（5 cases）
-5. **配置校验**（5 cases）
-6. **R53-F 安全契约**（2 cases）
+``api_token`` 为空时行为与原先 loopback-only 一致；本机 loopback 始终通过。
+配置校验长度与字符；比对用 ``secrets.compare_digest``；token 不出现在日志。
+``network_security`` 不得出现在 ``get_all()`` / health 输出。Header：
+``Authorization: Bearer`` 或 ``X-API-Token``（前者优先）。
 """
 
 from __future__ import annotations
@@ -96,7 +55,7 @@ class TestGetConfiguredApiToken(unittest.TestCase):
             "get_config",
             side_effect=RuntimeError("config blown up"),
         ):
-            # 不应让配置故障扩大成端点 500——helper 静默返回 ""
+            # 不应让配置故障扩大成端点 500，helper 静默返回 ""
             self.assertEqual(system_module._get_configured_api_token(), "")
 
 
@@ -106,7 +65,7 @@ class TestGetConfiguredApiToken(unittest.TestCase):
 
 
 class _ApiTokenRouteBase(unittest.TestCase):
-    """复用 system 路由测试 fixture——FlaskTest client 自带请求上下文。"""
+    """复用 system 路由测试 fixture，FlaskTest client 自带请求上下文。"""
 
     _port: int = 19189
     _ui: Any = None
@@ -138,7 +97,7 @@ class TestExtractRequestApiToken(_ApiTokenRouteBase):
         )
 
     def test_extracts_authorization_bearer_case_insensitive(self) -> None:
-        # ``bearer`` 全小写、混合大小写都该 OK——RFC 6750 § 2.1 不区分大小写
+        # ``bearer`` 全小写、混合大小写都该 OK（RFC 6750 § 2.1 不区分大小写）
         self.assertEqual(
             self._extract_with_headers({"Authorization": "bearer abc123"}),
             "abc123",
@@ -267,7 +226,7 @@ class TestIsAuthorized(_ApiTokenRouteBase):
         )
 
     def test_loopback_with_invalid_token_still_passes(self) -> None:
-        # loopback 是「主轨道」——即使带了错 token，loopback 来源依然通过。
+        # loopback 是「主轨道」：即使带了错 token，loopback 来源依然通过。
         # 这是刻意的「不锁本机管理员」设计；如果未来需要严格 token-only
         # 模式，加 api_token_strict = true 显式 opt-in。
         self.assertTrue(
@@ -286,7 +245,7 @@ class TestIsAuthorized(_ApiTokenRouteBase):
 
 class TestConfigValidation(unittest.TestCase):
     """直接调 ``ConfigManager._validate_network_security_config`` 验证 api_token
-    字段的归一化行为——避免完整 config_manager.get() 路径的依赖耦合。"""
+    字段的归一化行为，避免完整 config_manager.get() 路径的依赖耦合。"""
 
     def setUp(self) -> None:
         # 创建一个最小化的实例，只暴露 validator 需要的接口
@@ -349,15 +308,11 @@ class TestConfigValidation(unittest.TestCase):
         self.assertEqual(result["api_token"], "")
 
 
-# ---------------------------------------------------------------------------
-# 6. R53-F 安全契约：api_token 不能泄漏到 health / print-config
-# ---------------------------------------------------------------------------
+# api_token must not leak via get_all / health
 
 
 class TestApiTokenRedactionBoundary(unittest.TestCase):
-    """``api_token`` 是 secret，不能出现在 ``/api/system/health`` /
-    ``--print-config`` 输出中——R53-F 已经过滤了整个 ``network_security``
-    段，本测试守护这条契约不被未来重构弄丢。"""
+    """``api_token`` 不得出现在 health 或 print-config 输出。"""
 
     def test_config_manager_get_all_filters_network_security(self) -> None:
         # ConfigManager.get_all() 边界过滤掉 network_security
@@ -369,12 +324,11 @@ class TestApiTokenRedactionBoundary(unittest.TestCase):
         self.assertNotIn(
             "network_security",
             all_config,
-            "R53-F: ConfigManager.get_all() 必须过滤 network_security 段（含 api_token）",
+            "ConfigManager.get_all() 必须过滤 network_security 段（含 api_token）",
         )
 
     def test_token_substring_in_sensitive_key_list(self) -> None:
-        # 即便 R53-F 过滤失效，token 也会被 _SENSITIVE_KEY_SUBSTRINGS 的
-        # "token" substring 兜底 redact
+        # ``_SENSITIVE_KEY_SUBSTRINGS`` 含 "token" 作兜底 redact
         from ai_intervention_agent import server
 
         self.assertTrue(

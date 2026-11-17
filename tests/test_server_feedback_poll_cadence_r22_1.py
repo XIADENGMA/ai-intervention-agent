@@ -1,38 +1,8 @@
-"""R22.1 ``wait_for_task_completion`` 自适应轮询节奏测试
+"""``wait_for_task_completion`` 自适应任务轮询间隔。
 
-背景
-----
-
-R21 之前 ``server_feedback.wait_for_task_completion`` 的 ``_poll_fallback``
-固定每 2 秒拉一次 ``GET /api/tasks/<task_id>``，与 SSE 主路径并行；当
-SSE 健康时，这些 fetch 全部是冗余的，单次任务（默认 240 s 倒计时）
-触发 ~119 次冗余 round-trip + ``task_queue._lock`` 竞争。
-
-R22.1 把节奏改为自适应：
-
-    - SSE 已连接（``_sse_listener`` 进入 stream 主循环后 set
-      ``sse_connected``）→ 30 s safety net；
-    - SSE 未连接 / 已断开 → 2 s 紧密兜底。
-
-与前端 ``static/js/multi_task.js`` 的 ``TASKS_POLL_BASE_MS = 2000`` /
-``TASKS_POLL_SSE_FALLBACK_MS = 30000`` 保持完全同步。
-
-测试矩阵
---------
-
-本套件在 5 条互补路径上锁定 R22.1 的契约：
-
-1. **常量层**：模块顶部的 ``_POLL_INTERVAL_FAST_S`` /
-   ``_POLL_INTERVAL_SAFETY_NET_S`` 常量存在、取值与前端对齐。
-2. **源码不变量**：``_sse_listener`` set / clear ``sse_connected``，
-   ``_poll_fallback`` 据此选 interval。这是 R22.1 的"心脏"——如果
-   未来某个无意 PR 把 set/clear 删掉或者把 interval 选择逻辑写
-   错，这层 invariant 测试会立即红灯。
-3. **运行时**：在不破坏既有 R13·B1 / R17.4 契约的前提下，验证
-   poll fallback 在 SSE 未连接时仍按 2 s 节奏跑（确保不引入回归）。
-4. **文档**：docstring 提到 R22.1 / sse_connected / 30 s，让未来
-   维护者读源码就能理解设计意图，无需翻 commit 历史。
-5. **前后端一致性**：源码常量与前端 JS 常量值对齐（避免单边漂移）。
+SSE 已连接时 ``_poll_fallback`` 用 30 s 兜底；未连接时用 2 s。
+``_sse_listener`` 在进入 stream 主循环后 set ``sse_connected``，
+退出路径 clear。间隔与 ``multi_task.js`` 的 ``TASKS_POLL_*_MS`` 对齐。
 """
 
 from __future__ import annotations
@@ -113,9 +83,7 @@ def _extract_nested_closure(parent_body: str, closure_name: str) -> str:
     return "\n".join(closure_lines)
 
 
-# ============================================================================
 # Section 1：常量层
-# ============================================================================
 
 
 class TestConstantsExist(unittest.TestCase):
@@ -140,7 +108,7 @@ class TestConstantsExist(unittest.TestCase):
         self.assertEqual(server_feedback._POLL_INTERVAL_SAFETY_NET_S, 30.0)
 
     def test_safety_net_strictly_larger_than_fast(self) -> None:
-        """语义不变量：safety_net 必须严格大于 fast，否则 R22.1 退化为 R20 状态。"""
+        """safety_net 间隔必须严格大于 fast 间隔。"""
         self.assertGreater(
             server_feedback._POLL_INTERVAL_SAFETY_NET_S,
             server_feedback._POLL_INTERVAL_FAST_S,
@@ -154,17 +122,11 @@ class TestConstantsExist(unittest.TestCase):
         self.assertIsInstance(server_feedback._POLL_INTERVAL_SAFETY_NET_S, float)
 
 
-# ============================================================================
-# Section 2：源码不变量（R22.1 心脏）
-# ============================================================================
+# Section 2：源码不变量
 
 
 class TestSourceInvariants(unittest.TestCase):
-    """R22.1 的核心契约：``_sse_listener`` set/clear ``sse_connected``，
-    ``_poll_fallback`` 据此选 interval。这些 invariant 被破坏 → 性能优化
-    回退到 R21 状态（每任务 ~119 次冗余 fetch）但行为依然"看起来对"，
-    所以光靠运行时测试很难捕获——只有源码 grep 能可靠 lock。
-    """
+    """``_sse_listener`` set/clear ``sse_connected``；``_poll_fallback`` 按此选间隔。"""
 
     def setUp(self) -> None:
         self.source = _read_server_feedback_source()
@@ -185,7 +147,7 @@ class TestSourceInvariants(unittest.TestCase):
         self.assertRegex(
             self.wait_func_body,
             r"sse_connected\s*=\s*asyncio\.Event\(\)",
-            "缺少 sse_connected 事件声明——R22.1 设计核心",
+            "缺少 sse_connected 事件声明",
         )
 
     def test_wait_func_declares_sse_connected_before_closures(self) -> None:
@@ -205,16 +167,14 @@ class TestSourceInvariants(unittest.TestCase):
         """SSE 进入 stream 主循环前必须 set ``sse_connected``。
 
         如果 set 在 stream 外（例如 listener 入口）就会有 false-positive
-        ——SSE 还没真正连上，poll 已经按为 30s 节奏，导致首个事件
+        此时 SSE 还没真正连上，poll 已经按 30s 节奏，导致首个事件
         延迟最多 30s。set 的位置必须紧跟 ``sc.stream(...)`` 后。
 
-        实现策略：用字符串索引代替"嵌套括号"正则——前者鲁棒，后者
+        实现策略：用字符串索引代替"嵌套括号"正则；前者鲁棒，后者
         无法跨多行 ``stream_client.stream("GET", sse_url, timeout=httpx.Timeout(...))``
         正确匹配（嵌套括号让 [^)]* 提前停止）。
 
-        R685 之后 client 改为在 listener 体内即时获取（``stream_client =
-        service_manager.get_async_client(config)``），本测试改抓
-        ``stream_client.stream(``。
+        listener 体内即时 ``get_async_client``；本测试匹配 ``stream_client.stream(``。
         """
         body = self.sse_listener_body
         stream_idx = body.find("stream_client.stream(")
@@ -283,8 +243,7 @@ class TestSourceInvariants(unittest.TestCase):
         )
 
     def test_poll_fallback_no_hardcoded_2s_interval(self) -> None:
-        """R22.1 之前的 ``_INTERVAL = 2.0`` 局部常量必须移除，否则
-        既有的 hardcoded 2s 与新的常量并存，未来调整节奏会错位。"""
+        """``_poll_fallback`` 不得再保留 ``_INTERVAL = 2.0`` 局部常量。"""
         self.assertNotRegex(
             self.poll_fallback_body,
             r"_INTERVAL\s*=\s*2\.0",
@@ -330,16 +289,11 @@ class TestSourceInvariants(unittest.TestCase):
         )
 
 
-# ============================================================================
-# Section 3：运行时行为（确保不引入回归）
-# ============================================================================
+# Section 3：运行时行为
 
 
 class TestPollFallbackBehaviorWithoutSSE(unittest.TestCase):
-    """SSE 未连接（httpx 测试 fixture 全局禁用真实网络）→ ``_poll_fallback``
-    必须按 2 s 节奏运行；同时既有的 R13·B1 / R17.4 / 404 / 完成检测路径
-    必须保持原行为，证明 R22.1 没有把已有契约改坏。
-    """
+    """SSE 未连接时 ``_poll_fallback`` 仍按 2 s 节奏；完成检测等行为不变。"""
 
     def _mock_async_client(self, *, get_side_effect=None, get_return_value=None):
         client = MagicMock()
@@ -348,13 +302,7 @@ class TestPollFallbackBehaviorWithoutSSE(unittest.TestCase):
         else:
             client.get = AsyncMock(return_value=get_return_value)
         client.post = AsyncMock()
-        # R23.1 起 ``_sse_listener`` 也走 ``service_manager.get_async_client``，
-        # 所以测试里必须显式让 ``stream(...)`` 抛出表示"SSE 不可用"，让 listener
-        # 按既有 graceful degradation 路径退出（finally 清 ``sse_connected``，
-        # ``_poll_fallback`` 接管 2 s fast cadence）。否则 MagicMock 默认让
-        # ``async with sc.stream(...)`` 进入主体并触发 ``aiter_lines()`` 的
-        # AsyncMock，产生 RuntimeWarning。R22.1 既有契约（SSE 永不连接 →
-        # poll 按 2 s 节奏运行）保持不变。
+        # stream 须抛错以模拟 SSE 不可用，否则 MagicMock 会误入 listener 主体。
         client.stream = MagicMock(side_effect=RuntimeError("SSE blocked in test"))
         return client
 
@@ -407,21 +355,7 @@ class TestPollFallbackBehaviorWithoutSSE(unittest.TestCase):
     def test_wait_path_reuses_config_and_async_client(
         self, mock_get_client, mock_get_cfg
     ):
-        """同一次 wait 生命周期内只加载一次配置；client 每个请求点即时获取。
-
-        R27.3（保留部分）：``wait_for_task_completion`` 启动时拿一次
-        WebUIConfig，后续子路径复用——配置 TTL 锁不应被每个 poll 周期
-        重复进入。
-
-        R685（策略更新）：AsyncClient **不再**在函数开头一次性捕获后闭包
-        复用——配置热更新回调会 close 旧 client，闭包引用会让等待中的会话
-        永远打不通（用户反馈丢失，TODO#3）。现在每个请求点即时调用
-        ``service_manager.get_async_client``：未关闭时返回同一个 pooled
-        singleton（一次全局读 + is_closed 检查，~百 ns 级，无配置 TTL 锁），
-        已关闭时自动重建。因此本测试对 client lookup 的断言从"恰好 1 次"
-        放宽为"至少 1 次"；连接池复用语义由
-        ``test_sse_listener_pooled_client_r23_1.py`` 继续锁定。
-        """
+        """一次 wait 只读配置一次；各请求点即时 ``get_async_client``。"""
         from ai_intervention_agent.service_manager import WebUIConfig
 
         cfg = WebUIConfig(
@@ -461,7 +395,7 @@ class TestPollFallbackBehaviorWithoutSSE(unittest.TestCase):
         self.assertGreaterEqual(
             mock_get_client.call_count,
             1,
-            "R685: 每个请求点应即时调用 get_async_client（未关闭时仍返回同一个 "
+            "每个请求点应即时调用 get_async_client（未关闭时仍返回同一个 "
             "pooled singleton，连接池复用语义不变）",
         )
 
@@ -499,7 +433,7 @@ class TestPollFallbackBehaviorWithoutSSE(unittest.TestCase):
         self, mock_get_client, mock_get_cfg
     ):
         """SSE 一直不连接（httpx 测试 fixture 阻止真实 SSE），poll 应当
-        按 2 s 节奏运行——通过 timeout=3s 时段内的 GET 调用次数验证。
+        按 2 s 节奏运行，通过 timeout=3s 时段内的 GET 调用次数验证。
 
         预期：3 s 内至少完成一次 fetch + 一次 wait（2 s）= 至少 1-2 次 GET 调用，
         远小于 30s 节奏（那种情况下只会有 1 次 GET）。
@@ -529,29 +463,20 @@ class TestPollFallbackBehaviorWithoutSSE(unittest.TestCase):
         with patch("ai_intervention_agent.server_config.BACKEND_MIN", 1):
             asyncio.run(server_feedback.wait_for_task_completion("t-fast", timeout=3))
 
-        # 3s timeout / 2s interval ≈ 1-2 次 GET（包括首次 + 1-2 次重试）
-        # 算上 R17.4 finally retry 再加 1 次。所以总数 >= 2。
-        # 如果 R22.1 误把 SSE 未连接路径也拉成 30s，就只会有 1 次首次 GET +
-        # 1 次 retry = 2 次，与正常路径一样，所以 *仅靠* call_count 判断
-        # 不是足够强的 invariant；保留作为 smoke。
+        # 3s 超时、2s 间隔下 GET 至少 2 次（smoke，非唯一强断言）。
         self.assertGreaterEqual(client.get.call_count, 2)
 
 
-# ============================================================================
 # Section 4：文档契约
-# ============================================================================
 
 
-class TestDocumentationMentionsR22(unittest.TestCase):
-    """docstring 必须提到 R22.1 / sse_connected / 30 s，让未来维护者
+class TestWaitDocstring(unittest.TestCase):
+    """docstring 必须提到 sse_connected / 30 s / 2 s，让未来维护者
     读源码就能理解设计意图。"""
 
     def setUp(self) -> None:
         self.wait_doc = server_feedback.wait_for_task_completion.__doc__ or ""
         self.module_source = _read_server_feedback_source()
-
-    def test_wait_func_docstring_mentions_r22(self) -> None:
-        self.assertIn("R22.1", self.wait_doc)
 
     def test_wait_func_docstring_mentions_sse_connected(self) -> None:
         # 不强制大小写，因为 docstring 里可能 inline code 或叙述
@@ -565,20 +490,12 @@ class TestDocumentationMentionsR22(unittest.TestCase):
     def test_wait_func_docstring_mentions_2s(self) -> None:
         self.assertRegex(self.wait_doc, r"2\s*s|2 秒")
 
-    def test_module_top_docstring_mentions_r22_constants(self) -> None:
-        """模块顶部应有针对常量的设计注释（让 grep R22.1 直接命中）。"""
-        self.assertIn("R22.1", self.module_source)
 
-
-# ============================================================================
 # Section 5：前后端常量一致性
-# ============================================================================
 
 
 class TestFrontendBackendConstantAlignment(unittest.TestCase):
-    """R22.1 的设计承诺是"前后端节奏完全对齐"，所以前端 ``multi_task.js``
-    的 ``TASKS_POLL_BASE_MS`` / ``TASKS_POLL_SSE_FALLBACK_MS`` 必须与后端
-    Python 常量同步更新。如果哪天前端改了节奏，这里立即红灯。"""
+    """后端轮询常量与 ``multi_task.js`` 的 ``TASKS_POLL_*_MS`` 一致。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -612,16 +529,14 @@ class TestFrontendBackendConstantAlignment(unittest.TestCase):
         )
 
 
-# ============================================================================
-# Section 6：同步逻辑直接单元测试
-# ============================================================================
+# Section 6：interval 选择逻辑
 
 
 class TestPollIntervalSelectionLogic(unittest.TestCase):
     """直接验证"interval 选择三元逻辑"：用一个独立的 ``asyncio.Event``
     模拟 ``sse_connected`` 状态，调用相同的判断式，确认行为正确。
 
-    这等价于把 ``_poll_fallback`` 内部的关键判断抽出来单测——既能挡住
+    这等价于把 ``_poll_fallback`` 内部 interval 选择逻辑抽出来单测，既能挡住
     "if-else 顺序写反"的回归，又能挡住"sse_connected.is_set() 写成
     sse_connected"（少了一个 ``.is_set()`` 调用，会变成总返回 truthy）的
     回归。
@@ -631,7 +546,7 @@ class TestPollIntervalSelectionLogic(unittest.TestCase):
     def _select_interval(sse_connected: asyncio.Event) -> float:
         """与 ``_poll_fallback`` 内部三元写法完全一致的逻辑副本。
 
-        如果 ``server_feedback._poll_fallback`` 改了，这里也要同步——本测
+        如果 ``server_feedback._poll_fallback`` 改了，这里也要同步；本测
         试同时 lock 实现源码中的常量名（见
         ``TestSourceInvariants::test_poll_fallback_uses_*``）。
         """
@@ -688,17 +603,11 @@ class TestPollIntervalSelectionLogic(unittest.TestCase):
         )
 
 
-# ============================================================================
-# Section 7：协程结构层
-# ============================================================================
+# Section 7：协程结构
 
 
 class TestCoroutineStructure(unittest.TestCase):
-    """``wait_for_task_completion`` 仍然是 ``async def``；闭包结构未变。
-
-    R22.1 不该把函数签名 / 异步上下文改坏，否则会破坏所有调用方的
-    ``asyncio.run(wait_for_task_completion(...))`` 链路。
-    """
+    """``wait_for_task_completion`` 仍为 ``async def``，闭包结构未变。"""
 
     def test_wait_for_task_completion_is_coroutine_function(self) -> None:
         self.assertTrue(

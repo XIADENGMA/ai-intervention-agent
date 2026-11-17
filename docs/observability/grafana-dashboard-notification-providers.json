@@ -1,5 +1,5 @@
 {
-  "__comment_r224": "R224 / Cycle 12 · F-cycle11-3: per-provider notification drill-down dashboard. Companion to grafana-dashboard.json (R220) — the overview shows aggregate notification success rate + queue size; this drill-down breaks every panel down by `provider` label for multi-provider ops setups. Schema version 38 targets Grafana 9.x / 10.x. All panels reference metrics produced by src/ai_intervention_agent/web_ui_routes/system.py; metric name parity is locked by tests/test_grafana_dashboard_invariant_r220.py (overview) + tests/test_grafana_dashboard_notif_providers_invariant_r224.py (this file). To import: Grafana UI > Dashboards > New > Import > Upload JSON file; pick a Prometheus datasource when prompted.",
+  "__comment": "Per-provider notification dashboard. It goes with grafana-dashboard.json: the overview shows the notification success rate and the queue size over all providers, and this dashboard splits every panel by the `provider` label for setups with several providers. Schema version 38 targets Grafana 9.x and 10.x. Every panel uses a metric that src/ai_intervention_agent/web_ui_routes/system.py writes; tests/test_grafana_dashboard_invariant_r220.py (overview) and tests/test_grafana_dashboard_notif_providers_invariant_r224.py (this file) check the metric names. To import: Grafana UI > Dashboards > New > Import > Upload JSON file, then pick a Prometheus datasource.",
   "annotations": {
     "list": [
       {
@@ -16,7 +16,7 @@
       }
     ]
   },
-  "description": "Per-provider drill-down for ai-intervention-agent notification subsystem (R142 + R191). Companion to the overview dashboard (R220). Use this when the overview shows degraded delivery_success_rate and you need to identify which provider is at fault.",
+  "description": "Per-provider drill-down for the notification subsystem. Use when the overview success rate panel turns red.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -29,7 +29,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "R142. Per-provider notification attempts rate (5m window). Add together to compare total throughput across providers.",
+      "description": "Per-provider notification attempt rate (5m window).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -113,7 +113,7 @@
           "refId": "A"
         }
       ],
-      "title": "Per-Provider Attempts Rate (R142)",
+      "title": "Per-Provider Attempts Rate",
       "type": "timeseries"
     },
     {
@@ -121,7 +121,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "R142. Per-provider delivery success rate (0.0–1.0). Sustained values below 0.95 for any provider indicate that provider needs investigation.",
+      "description": "Per-provider delivery success rate (0.0 to 1.0). Values below 0.95 warrant investigation.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -214,7 +214,7 @@
           "refId": "A"
         }
       ],
-      "title": "Per-Provider Success Rate (R142)",
+      "title": "Per-Provider Success Rate",
       "type": "timeseries"
     },
     {
@@ -222,7 +222,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "R142. Average per-provider delivery latency (last sample). For percentile-aware analysis use the histogram panel below.",
+      "description": "Average per-provider delivery latency (last sample). See histogram panel for P95.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -305,7 +305,7 @@
           "refId": "A"
         }
       ],
-      "title": "Per-Provider Average Latency (R142)",
+      "title": "Per-Provider Average Latency",
       "type": "timeseries"
     },
     {
@@ -313,7 +313,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "R191. Histogram-derived P95 per-provider send duration over a 5-minute window. Percentile values are stable across high load (avg_latency_ms above does not survive bursts).",
+      "description": "Histogram P95 per-provider send duration (5m window).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -404,7 +404,7 @@
           "refId": "A"
         }
       ],
-      "title": "Per-Provider Send Duration P95 (R191)",
+      "title": "Per-Provider Send Duration P95",
       "type": "timeseries"
     },
     {
@@ -412,7 +412,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "R145. Consecutive failure streak per provider. Non-zero values indicate the provider is currently in a degraded state; sustained streaks > 5 warrant alerting.",
+      "description": "Consecutive delivery failures per provider. Streaks above 5 are alert candidates.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -503,7 +503,7 @@
           "refId": "A"
         }
       ],
-      "title": "Per-Provider Consecutive Failure Streak (R145)",
+      "title": "Per-Provider Failure Streak",
       "type": "timeseries"
     },
     {
@@ -511,7 +511,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "R145. Consecutive success streak per provider. High values indicate sustained healthy delivery; sudden drops to 0 indicate a provider just transitioned to failure.",
+      "description": "Consecutive successful deliveries per provider. A drop to zero means the provider just failed.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -594,7 +594,7 @@
           "refId": "A"
         }
       ],
-      "title": "Per-Provider Consecutive Success Streak (R145)",
+      "title": "Per-Provider Success Streak",
       "type": "timeseries"
     }
   ],

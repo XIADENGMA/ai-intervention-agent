@@ -1,27 +1,8 @@
-r"""R771 regression coverage: the files MathJax asks for while typesetting are shipped, served and survivable.
+r"""MathJax autoloaded TeX extensions and CHTML fonts must be shipped and servable.
 
-``tex-mml-chtml.js`` is the whole MathJax program, but while typesetting it still
-downloads two kinds of files next to itself:
-
-* TeX extensions (``input/tex/extensions/<name>.js``). A formula that uses
-  ``\boldsymbol``, ``\color``, ``\textcolor``, ``\cancel``, ``\bra`` / ``\ket``,
-  ``\ce`` ... makes MathJax autoload one of them. None was shipped, so the
-  download was a 404 and MathJax rejected the whole message: every formula in it, also
-  the plain ones, stayed as raw TeX. (R802 keeps two of them, ``html`` and ``bbox``,
-  out of the package on purpose: they let a formula link, restyle or re-id the page.)
-* The CHTML web fonts (``output/chtml/fonts/woff-v2/``). Only 4 of the 22 the bundle
-  names were shipped, so ``\mathbb``, ``\mathbf``, ``\mathcal``, big brackets ... fell
-  back to a system font.
-
-Two more things stood in the way once those files exist:
-
-* They are nested paths, answered by Flask's own ``/static/<path:filename>`` endpoint,
-  which was not exempt from the default limits ("10 per second"). A formula needing a dozen
-  fonts asks for them all at once, so everything past the tenth got a 429 and the font
-  never loaded.
-* A message in which one formula still cannot be typeset (a ``\require`` of a package
-  that does not exist) lost all of its formulas, so a failed typeset is retried one
-  formula at a time.
+Missing extension or font files 404 and fail the whole message. Nested static paths
+must bypass default rate limits. One bad formula must not drop the rest; typeset retries
+per formula. The ``html`` and ``bbox`` extensions stay disabled (see page-control tests).
 """
 
 from __future__ import annotations
@@ -47,8 +28,7 @@ FONTS_DIR = STATIC_JS / "output" / "chtml" / "fonts" / "woff-v2"
 MATHJAX_VERSION = "3.2.2"
 # ``autoload`` lists it, but it is compiled into the bundle: nothing to download.
 BUILT_IN_EXTENSIONS = {"newcommand"}
-# The bundle names these too, but the page switches them off and does not ship them
-# (R802, test_mathjax_no_page_control_r802.py).
+# Bundle lists html/bbox extensions; the page disables them and does not ship them.
 HELD_BACK_EXTENSIONS = {"html", "bbox"}
 FONT_FILE_PATTERN = (
     r"MathJax_(?:AMS|Calligraphic|Fraktur|Main|Math|SansSerif|Script|Size[1-4]"

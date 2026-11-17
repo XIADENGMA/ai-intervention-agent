@@ -1,35 +1,9 @@
-"""R887：SSE 收到“已完成”之后，流先关干净，等待才结束；否则每次调用漏一条 SSE 连接。
+"""任务完成后须先完整关闭 SSE 流，再结束等待并取结果。
 
-现象（真实 stdio MCP 服务 + 真实 Web UI 子进程，端到端复现）
-============================================================
+在 ``async with client.stream`` 内 ``completion.set(); return`` 时取消任务
+会打断 ``response.aclose()``，连接泄漏。
 
-每完成一次 ``interactive_feedback``，MCP 进程的文件描述符 +1，Web UI 进程的线程 +1、
-文件描述符 +1、SSE 订阅者 +1，空闲多久都不回收（30 轮之后 MCP 8 → 39 个 FD，Web UI
-5 → 36 个线程）。``ulimit -n 64`` 下一次调用卡了 261.8 s，之后日志里全是
-``Too many open files``；部署文档推荐的 Waitress ``--threads=8`` 下，第 8 次调用就挂起。
-
-原因在 ``_sse_listener``：收到完成事件后，是在 ``async with client.stream(...)`` 里面
-``completion.set(); return``。``completion.set()`` 唤醒主流程，主流程在 ``finally`` 里立刻
-``sse_task.cancel()``，而此时 SSE 任务正跑在 ``return`` 触发的 ``response.aclose()`` 中途。
-httpx / httpcore 的关闭挡不住 asyncio 自己的取消（上游 encode/httpx#3782，至今未修），
-取消落在关闭中途，连接留在池里，既不归还也不关闭。配置热重载会把整个池重建，所以
-现网实例上看不出来。
-
-契约
-====
-
-1. 等待返回时，每条打开过的 SSE 流都已完整关闭，没有一条是被取消在关闭中途的；
-2. 结果仍然来自完成之后的那次 ``GET /api/tasks/<id>``，并且在流关闭之后才去取；
-3. 连续多次调用不累积未关闭的流。
-
-测试矩阵
-========
-
-A. 一次调用：流关闭完整、没有被取消在中途、结果正确；
-B. 连续 5 次调用：打开数 == 关闭数，没有一条被取消在中途；
-C. 结果是在流关闭之后才取的（事件顺序）。
-
-三项在旧代码上都失败：流被取消在关闭中途，关闭数为 0，取结果发生在关闭之前。
+契约：打开与关闭成对；结果在关闭后 GET；多次调用不累积未关流。
 """
 
 from __future__ import annotations
@@ -61,7 +35,7 @@ class _Ledger:
 class _Stream:
     """假的 ``client.stream(...)``。
 
-    ``__aexit__`` 要让出事件循环几次——真实的 ``response.aclose()`` 就是这样，``AsyncMock`` 不挂起，
+    ``__aexit__`` 要让出事件循环几次，真实的 ``response.aclose()`` 就是这样，``AsyncMock`` 不挂起，
     取消就没有机会落在关闭中途，旧代码的缺陷会被它藏住。被取消在中途就记下来：那就是连接没关干净。
     """
 

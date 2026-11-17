@@ -1,13 +1,5 @@
-"""cr37 §8 #1 + #3 follow-up regression tests.
-
-#1 [low] PLACEHOLDER_MAX_LENGTH constant extraction
-   — single source of truth for 200-char clamp;
-     prevents drift between ``task_queue.add_task`` clamp
-     and ``web_ui_routes/task.py`` response check.
-
-#3 [info] Yesno hide-textarea a11y hardening
-   — ``display=none`` + ``aria-hidden=true`` + ``tabindex=-1``
-     双保险（Safari + VoiceOver 旧版有 display:none-aware bug）。
+"""跟进回归：``PLACEHOLDER_MAX_LENGTH`` 单一来源（200 字符 clamp）；
+Yesno 隐藏 textarea 时 ``display=none`` + ``aria-hidden`` + ``tabindex=-1``。
 """
 
 from __future__ import annotations
@@ -26,7 +18,7 @@ MULTI_TASK_JS = (
 
 
 class TestPlaceholderMaxLengthConstant(unittest.TestCase):
-    """cr37 §8 #1 — constant must exist, be 200, and replace inline 200 literals."""
+    """常量须为 200，且替换 task 路由里的 inline 200。"""
 
     def test_constant_is_exported(self) -> None:
         from ai_intervention_agent.task_queue import PLACEHOLDER_MAX_LENGTH
@@ -46,7 +38,7 @@ class TestPlaceholderMaxLengthConstant(unittest.TestCase):
         src = TASK_ROUTES_PY.read_text(encoding="utf-8")
         self.assertIn("PLACEHOLDER_MAX_LENGTH", src)
         # 不能再有 inline ``> 200`` 用于 placeholder boundary check
-        # （字符串级别 — 允许其他地方用 200 比如 HTTP 200 status）
+        # （字符串级别，允许其他地方用 200 比如 HTTP 200 status）
         self.assertNotIn("len(feedback_placeholder.strip()) > 200", src)
 
     def test_route_uses_constant_in_response_field(self) -> None:
@@ -55,7 +47,7 @@ class TestPlaceholderMaxLengthConstant(unittest.TestCase):
 
 
 class TestClampBehaviorUnchanged(unittest.TestCase):
-    """重构必须**不**改变 clamp 行为：long → 200 chars。"""
+    """clamp 行为不变：超长 placeholder 截到 200 字符。"""
 
     def test_201_still_clamped_to_200(self) -> None:
         from ai_intervention_agent.task_queue import TaskQueue

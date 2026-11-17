@@ -1,67 +1,8 @@
-"""R780：任务 ID 是内部标识符，必须"无聊"——不依赖目录名里有什么字符、也不依赖目录还在不在。
+"""任务 ID 须 URL 安全，且工作目录缺失时仍能建任务。
 
-现象（真实 stdio MCP 服务 + 真实 Web UI 子进程，端到端复现）
-============================================================
-
-任务 ID 由 ``_generate_task_id`` 生成：``<当前目录名>-<uuid4>``。目录名原样拼进去，
-而这个 ID 之后要进 URL 路径、查询串、CSS 属性选择器、HTML 属性和日志。两个后果：
-
-1. 目录名里含 ``#`` 或 ``?``（``C#-demo``、``what?``）时，MCP 服务轮询
-   ``GET /api/tasks/C#-demo-<uuid>``：``#`` 之后被当作 URL 片段丢掉，请求实际落在
-   ``/api/tasks/C``，Web UI 回 404，``wait_for_task_completion`` 把 404 当成"任务丢了"，
-   2.5 秒后就把"请重新调用"的提示返回给 AI——没有等用户；任务还留在 Web UI 里
-   （幽灵任务）。AI 收到的是重调提示，会立刻再调一次，同样的事再来一遍，形成快速循环。
-   带空格的目录名在同一个实验里一切正常，所以这个问题只在特定字符上冒出来。
-   Bark 的点击链接 ``?task_id={task_id}`` 同理：``#``、``&``、空格都会让链接指向别处或失效。
-2. 服务进程启动之后工作目录被删掉（临时工程目录、``git worktree remove``），
-   ``Path.cwd()`` 抛 ``FileNotFoundError``；它只为了一个展示用的前缀，却让
-   ``interactive_feedback`` 在建任务之前就失败，每次调用都是 0 秒返回重调提示，
-   直到服务重启。代码库里别处（``dir_settings.safe_cwd``、``config_manager``）早就
-   容忍目录不存在，这一处是漏网的。
-
-修复
-====
-
-* ``_generate_task_id`` 的前缀只保留字母、数字（任何语言）、依附在它们后面的组合符号和
-  ``._-``，其余字符一律换成 ``-`` 并合并、去掉首尾的 ``-``；空前缀回落到 ``task``。
-  工作目录不存在时同样回落到 ``task``（用 ``dir_settings.safe_cwd``）。
-* 纵深防御：两处拼 ``/api/tasks/<id>`` 的 Python 代码、Bark 的 ``{task_id}`` 占位、
-  Web UI 里还没做编码的 4 处 ``fetch`` 都对 ID 做百分号编码（VS Code 的 webview
-  早就这么做，这是补齐一致性；正常 ID 编码后原样不变）。
-* Web UI 子进程继承 MCP 服务的工作目录。以脚本方式启动时 Flask 为了推算一个本应用
-  用不到的 ``instance_path`` 会调 ``os.getcwd()``，``app.run()`` 又会为了找 ``.env``
-  再调一次：工作目录被删掉后子进程在这两处崩溃，MCP 服务白等 15 秒，报的还是
-  "请检查端口是否被占用"。现在显式给出 ``instance_path``，并以 ``load_dotenv=False``
-  启动——这同时让项目目录里的 ``.env``（密钥、代理、``FLASK_*``）不再被悄悄读进
-  Web UI 进程。
-
-契约
-====
-
-1. 生成的 ID 对任何目录名都不含 URL / HTML / 选择器敏感字符，ASCII 目录名的 ID
-   不需要任何编码就能直接放进 URL；
-2. 可读性：字母数字（含中文）和组合符号保留，``._-`` 保留；
-3. 工作目录不存在或不可读时，前缀是 ``task``，``interactive_feedback`` 照常建任务；
-4. 任何 ID（含需要编码的）拼进 Web UI URL 时都经过百分号编码；
-5. Bark 点击链接里的 ``task_id`` 经过百分号编码，普通 ID 不变；
-6. Web UI 应用在工作目录不存在时也能构造，且不读取工作目录里的 ``.env``。
-
-测试矩阵
-========
-
-A. 前缀清洗：逐类字符（URL 结构字符、引号和尖括号、空白与控制符、emoji、中文、重音符号）；
-B. 目录不存在：模拟 ``Path.cwd`` 抛错、真删目录（非 Windows）、``interactive_feedback`` 端到端；
-C. 两处 Python URL 都对 ID 编码；
-D. Bark 渲染出的链接对 ID 编码；
-E. Web UI 应用按脚本方式（``__main__``）在没有工作目录时构造；``app.run`` 带
-   ``load_dotenv=False``（AST 检查，避免真的起服务）；
-F. 源码：Web UI 与 VS Code webview 里每处 ``/api/tasks/<id>`` 的 ID 都包着
-   ``encodeURIComponent``（今后新增的 ``fetch`` 忘了编码会在这里失败）。
-
-85 个测试里 48 个在旧代码上失败：清洗用例中含需要替换的字符的那些、三个"没有工作目录"
-的单元用例和端到端用例、两处 Python URL、Bark 的特殊字符用例和 ``{base_url}`` 不被
-编码的用例、E 的三个用例、F 里 ``app.js`` 和 ``multi_task.js`` 两个文件；其余是对照
-（普通目录名不变、普通 ID 不被改动、VS Code webview 本来就编码、扫描规则本身）。
+``_generate_task_id`` 清洗目录前缀；缺失 cwd 时前缀为 ``task``。Python、Bark、
+Web UI、VS Code 拼 URL 时对 ID 编码。Web UI 子进程显式 ``instance_path``、
+``load_dotenv=False``，避免 cwd 删除或项目 ``.env`` 泄漏。
 """
 
 from __future__ import annotations
@@ -492,7 +433,7 @@ class TestWebFrontendsEncodeTheTaskId:
         total = sum(
             len(_task_url_sites(p.read_text(encoding="utf-8"))) for p in WEB_SOURCES
         )
-        # R978 删掉了两端 +60s / 冻结按钮的 4 处请求
+        # 扫描范围不含已删除的 +60s / 冻结按钮请求
         assert total >= 11, "扫描规则失效：应能找到 Web UI 和 webview 里的全部站点"
 
     @pytest.mark.parametrize("path", WEB_SOURCES, ids=lambda p: p.name)

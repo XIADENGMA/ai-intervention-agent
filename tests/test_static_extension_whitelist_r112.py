@@ -1,37 +1,8 @@
-"""R112 — ``/fonts/`` / ``/icons/`` 路由扩展名白名单防御回归。
+"""``/fonts/`` 与 ``/icons/`` 路由须按扩展名白名单返回 404。
 
-背景
-----
-
-R112 修复发现：
-
-* ``serve_sounds`` 路由：白名单 ``.mp3 / .wav / .ogg``（拒绝 ``.txt``
-  ``.bak`` 等→ 404）
-* ``serve_lottie`` 路由：白名单 ``.json``（拒绝其他后缀→ 404）
-* ``serve_locales``（``/static/locales/``）路由：白名单 ``.json``
-* ``serve_fonts`` / ``serve_icons`` 路由：**完全没白名单**——
-  ``send_from_directory`` 仅防路径穿越，不防"任意文件类型对外暴露"
-
-R112 把 fonts / icons 加进白名单家族，与 sounds / lottie / locales 同构：
-
-* fonts：``.woff / .woff2 / .ttf / .otf / .eot / .ttc``
-* icons：``.png / .ico / .svg / .webmanifest / .jpg / .jpeg / .gif``
-
-意图：未来如果 ``fonts/`` ``icons/`` 目录里被误放进 ``README.md`` /
-``.bak`` / ``.tmp`` 等非目标资源，白名单兜底返回 404，避免意外信息泄露。
-
-测试设计（核心：可反向注入）
-----------------------------
-
-简单 ``assertEqual(404)`` 不能区分"白名单 reject"和"文件不存在 404"，
-所以必须**真实创建**文件后才能验证白名单。本测试 monkey-patch
-``_project_root`` 指向临时目录，里面放置：
-
-* 白名单内文件 (``test.woff2``, ``icon-72.png``)：应能被 serve（200）
-* 白名单外文件 (``leaked.txt``, ``README.md``)：白名单应**拒绝**（404）
-
-反向注入验证：移除 R112 ``abort(404)`` 后，``leaked.txt`` 会变成 200
-（这才是真 silent leak），证明白名单确实在阻挡而非"碰巧目录不存在"。
+其他静态路由已有后缀白名单；fonts/icons 曾仅靠 ``send_from_directory`` 防穿越。
+白名单内后缀可 200；目录里存在的非白名单文件（如 ``leaked.txt``）必须 404，
+以区分"不存在"与"被拒绝"。测试在临时根目录放真实文件并 monkey-patch ``_project_root``。
 """
 
 from __future__ import annotations
@@ -62,7 +33,7 @@ class _R112TestBase(unittest.TestCase):
         (fonts_dir / "test.woff2").write_bytes(b"fake-woff2-data")
         (fonts_dir / "test.woff").write_bytes(b"fake-woff-data")
         (fonts_dir / "test.ttf").write_bytes(b"fake-ttf-data")
-        # 白名单外 — 必须真存在，才能让"反向注入"暴露 silent leak
+        # 白名单外：必须真存在，才能让"反向注入"暴露 silent leak
         (fonts_dir / "leaked.txt").write_text(
             "SECRET_API_KEY=abc123\nDB_PASSWORD=hunter2\n"
         )
@@ -122,14 +93,12 @@ class TestFontsExtensionWhitelistR112(_R112TestBase):
         resp.close()
 
     def test_txt_blocked_even_when_file_exists(self) -> None:
-        """**核心 R112 反向注入断言**：``leaked.txt`` **真实存在**于
-        ``fonts/`` 目录内，没有白名单就会 200 + 泄露内容；R112 白名单必须
-        返回 404 防止任何字节泄露。"""
+        """``fonts/leaked.txt`` 真实存在时也必须 404，证明是白名单拒绝而非文件缺失。"""
         resp = self._client.get("/fonts/leaked.txt")
         self.assertEqual(
             resp.status_code,
             404,
-            "R112 白名单应阻止 .txt（即使 fonts/ 里真有这个文件）",
+            "白名单应阻止 .txt（即使 fonts/ 里真有这个文件）",
         )
         self.assertNotIn(
             b"SECRET_API_KEY",
@@ -186,9 +155,7 @@ class TestIconsExtensionWhitelistR112(_R112TestBase):
         resp.close()
 
     def test_txt_blocked_even_when_file_exists(self) -> None:
-        """**核心 R112 反向注入断言**：``leaked.txt`` **真实存在**于
-        ``icons/`` 目录内，没有白名单就会 200 + 泄露 token；R112 必须返
-        回 404。"""
+        """``icons/leaked.txt`` 真实存在时也必须 404。"""
         resp = self._client.get("/icons/leaked.txt")
         self.assertEqual(resp.status_code, 404)
         self.assertNotIn(b"SECRET_TOKEN", resp.data)
@@ -201,7 +168,7 @@ class TestIconsExtensionWhitelistR112(_R112TestBase):
         resp.close()
 
     def test_py_blocked_even_when_file_exists(self) -> None:
-        """``.py`` 源文件——绝不能被 serve（即使路径合法且文件存在）。"""
+        """``.py`` 源文件绝不能被 serve（即使路径合法且文件存在）。"""
         resp = self._client.get("/icons/script.py")
         self.assertEqual(resp.status_code, 404)
         self.assertNotIn(b"rm -rf", resp.data)

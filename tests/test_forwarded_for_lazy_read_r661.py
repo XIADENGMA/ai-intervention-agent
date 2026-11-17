@@ -51,8 +51,7 @@ def test_trusted_loopback_still_reads_forwarded_for_header() -> None:
 
 
 def test_limiter_client_key_does_not_read_the_header_itself() -> None:
-    # R849: the limiter asks the access control's resolver, the only place that reads
-    # the header, and only after its trust check (the two tests above).
+    # The limiter uses the access-control resolver to read the header after its trust check.
     source = inspect.getsource(WebUiRateLimiter._client_key)
 
     assert "X-Forwarded-For" not in source

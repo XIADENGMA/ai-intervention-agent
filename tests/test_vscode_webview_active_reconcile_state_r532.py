@@ -1,4 +1,4 @@
-"""R532 regression coverage for task-tab snapshot active-id reconciliation."""
+"""Task-tab snapshot must reconcile the active task id with store state."""
 
 from __future__ import annotations
 

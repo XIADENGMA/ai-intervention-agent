@@ -1,24 +1,6 @@
-"""P7·L4：属性 i18n binding 覆盖（``data-i18n-alt`` / ``-aria-label`` /
-``-value`` / ``-title`` / ``-placeholder``）。
+"""``ATTR_BINDINGS`` 覆盖 alt、aria-label、value 等属性 i18n。
 
-P7 之前 ``translateDOM`` 只覆盖 4 种属性（text/html/title/placeholder），
-留下三类坑：
-  * ``aria-label`` 是 icon-only 按钮唯一的 accessible name，非中文 locale
-    下会被 ``templates/web_ui.html`` 里硬写的中文冻住；
-  * ``alt`` 同款 a11y 回归；
-  * ``value``——``<input type=button/submit>`` 等场景，先行覆盖避免未来又一轮
-    「加第五个属性」重构。
-
-P7 把 4 份重复循环合并成单一 ``ATTR_BINDINGS`` 表。本文件锁 3 条不变量：
-  1. 5 种属性全部在 binding 表中；
-  2. 每个 binding 的 setter 正确（``property`` 还是 ``attribute``）——
-     ``aria-label`` 不是 DOM property，走 property 赋值会在部分浏览器
-     静默 no-op；
-  3. Web UI + VSCode 两侧 binding 完全相同（selector 级由
-     ``test_i18n_translate_dom_parity.py`` 看管，这里扩到 setter 策略）。
-
-走静态分析而非 jsdom：binding 表是纯字面量数据，模式匹配够了；
-``test_runtime_behavior.py`` 已端到端覆盖字典层。
+锁住五种 ``data-i18n-*`` 绑定、property/attribute setter 选择，以及 Web UI 与 VS Code 表一致。
 """
 
 from __future__ import annotations
@@ -42,7 +24,7 @@ BINDING_RE = re.compile(
     re.VERBOSE,
 )
 
-# Expected bindings per the P7 contract. (data-i18n, data-i18n-html) are
+# Expected attr bindings. (data-i18n, data-i18n-html) are
 # NOT in this list because they are handled by the textContent / innerHTML
 # branches that must stay outside the binding table (different semantics).
 EXPECTED_BINDINGS: dict[str, tuple[str, str]] = {
@@ -170,7 +152,7 @@ class TestBindingTableSelfConsistency(unittest.TestCase):
         """ATTR_BINDINGS must be declared BEFORE translateDOM's binding
         loop. Otherwise the loop captures an undefined reference at
         function-definition time in strict mode, or iterates over an
-        empty array in sloppy mode — both silent regressions."""
+        empty array in sloppy mode; both silent regressions."""
         idx_table = src.find("ATTR_BINDINGS")
         idx_loop = src.find("ATTR_BINDINGS.length")
         self.assertGreaterEqual(

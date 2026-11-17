@@ -1,14 +1,11 @@
-"""R726 · the VS Code webview can show a local image.
+"""VS Code webview must show task images from the Web UI origin.
 
-A prompt that links to a local image reaches the webview as
-``<img src="/api/tasks/<id>/images/<n>">``: a path on the Web UI server, which the
-webview's own origin does not serve. Three existing pieces carry it to the screen and
-nothing else in the suite pins them for images, so they are pinned here:
+Local images arrive as ``<img src="/api/tasks/<id>/images/<n>">``. The webview origin
+does not serve that path. Pinned pieces:
 
 * ``sanitizePromptHtml`` keeps ``<img>`` with ``src``/``alt``/``title``;
-* its ``normalizeUrl`` puts the server in front of a root-relative image URL
-  (and refuses script URLs);
-* the panel's CSP ``img-src`` names the server.
+* ``normalizeUrl`` prefixes root-relative image URLs with the server (and blocks script URLs);
+* panel CSP ``img-src`` allows the server.
 """
 
 from __future__ import annotations

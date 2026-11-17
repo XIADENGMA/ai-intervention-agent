@@ -1,27 +1,9 @@
-"""R723: the apple-touch icon is a full-bleed opaque tile, never a black-framed one.
+"""Apple-touch icon must be full-bleed opaque RGB, not a black-framed tile.
 
-Symptom: the icon saved to the iOS home screen ("Add to Home Screen") had a black
-border.
-
-Root cause: ``apple-touch-icon.png`` was rendered from ``icon.svg``, a rounded plate
-inset by 10 of 120 units on a transparent canvas, and ``generate_pwa_icons.py`` then
-"filled" every transparent pixel with the colour sampled at pixel (1, 1). That pixel is
-transparent, so the colour was black: a third of the 180x180 PNG (the whole margin ring
-and the corners) was solid black, and iOS showed it as a frame around the icon. The old
-test only asserted that the four corner pixels were opaque, which a black fill satisfies.
-
-What is locked here:
-
-* the shipped PNG has no alpha channel and no dark pixel, in particular none in its frame;
-* its source ``icon-apple-touch.svg`` is a full-bleed, opaque, static square;
-* the generator refuses to write an apple-touch or maskable icon whose source renders
-  translucent pixels, writes nothing in that case, and ``--check`` notices an apple-touch
-  icon on disk that has an alpha channel or translucent pixels;
-* the page links the icon with a URL that changes when the file does, because ``/icons/*``
-  is cached for a week and by the service worker and the project version is not bumped
-  for every regeneration;
-* every pre-commit hook ``files`` filter matches at least one file (``check-pwa-icons-fresh``
-  used ``^icons/``, a directory that does not exist, so it never ran).
+Filling transparent margins from a transparent sample pixel produced a black ring on iOS.
+Locks: opaque PNG, dedicated ``icon-apple-touch.svg``, generator ``--check`` rejects
+translucent sources, HTML cache-busts ``/icons/*``, pre-commit hook ``files`` pattern matches
+real icon paths.
 """
 
 from __future__ import annotations

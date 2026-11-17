@@ -1,4 +1,4 @@
-"""R589 regression coverage for app strikethrough text-node processing."""
+"""Regression tests for app strikethrough text-node processing in ``app.js``."""
 
 from __future__ import annotations
 

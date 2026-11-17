@@ -1,4 +1,4 @@
-"""R789 — a request body that is not a JSON object is the caller's mistake, not a server fault.
+"""A request body that is not a JSON object is the caller's mistake, not a server fault.
 
 Nine write routes read a JSON body, and each read it its own way:
 
@@ -16,17 +16,17 @@ Nine write routes read a JSON body, and each read it its own way:
   ``/api/system/notifications/test`` and ``/api/tasks/<id>/extend`` took
   ``get_json(silent=True) or {}`` ("the body is optional").  ``silent=True`` only
   covers parse errors: a JSON scalar or array reached ``payload.get`` and crashed
-  with an ``AttributeError`` — an *unhandled* ``500`` HTML page with a traceback on
-  three of them — and an over-nested document escaped ``silent=True`` altogether
+  with an ``AttributeError`` (an unhandled ``500`` HTML page with a traceback on
+  three of them), and an over-nested document escaped ``silent=True`` altogether
   because ``json.loads`` raises ``RecursionError``, not ``ValueError``.
 
 The contract now lives in ``web_ui_routes/_request_body.py``:
 
-* a route that needs a body calls ``require_json_object()`` *before* its own ``try`` —
+* a route that needs a body calls ``require_json_object()`` *before* its own ``try``:
   anything that is not a JSON object answers ``400`` with the same
   ``{"status": "error", "error": "invalid_json" | "invalid_body", "message": …}``
   that ``/api/update`` has always used;
-* a route whose body is optional calls ``optional_json_object()`` — whatever is not
+* a route whose body is optional calls ``optional_json_object()``; whatever is not
   a JSON object counts as "no body", exactly what ``silent=True`` already meant for
   unparsable text.
 

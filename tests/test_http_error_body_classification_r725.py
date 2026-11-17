@@ -1,16 +1,12 @@
-"""R725 invariant: a failed request is classified by its status code, whatever its body is.
+"""A failed request is classified by status code even when the body is not JSON.
 
-``submitFeedback`` (app.js) used to call ``response.json()`` before looking at
-``response.ok``. The pages that carry the status codes worth telling the user
-about are not JSON: Flask's ``abort(403)`` answers with an HTML page, and a
-reverse proxy answers 502/503/504 with its own HTML (or nothing). ``json()``
-threw ``SyntaxError`` on all of them, so the user read "Server returned an
-invalid response" and the 401/403/5xx messages from ``_classifyHttpResponse``
-(R294) were unreachable for exactly the responses they exist for.
+``submitFeedback`` (app.js) used to call ``response.json()`` before
+``response.ok``. Flask ``abort(403)`` and proxy 502/503/504 pages are HTML,
+not JSON. ``json()`` raised ``SyntaxError``, so the user saw a generic invalid
+response and never saw the 401/403/5xx text from ``_classifyHttpResponse``.
 
-The functions are extracted from the shipped file and run in Node with a
-response whose ``json()`` is a real ``JSON.parse`` (so an HTML body raises the
-same ``SyntaxError`` a browser raises).
+Functions are extracted from the shipped file and run in Node with a response
+whose ``json()`` uses real ``JSON.parse`` (HTML bodies raise like a browser).
 """
 
 from __future__ import annotations

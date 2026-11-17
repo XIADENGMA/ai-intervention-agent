@@ -1,11 +1,10 @@
-"""R726 · serving the images a task's prompt links to.
+"""Serving images linked from a task prompt.
 
-``POST /api/tasks`` accepts ``prompt_images`` (base64 bytes read by the MCP
-process); ``GET /api/tasks/<task_id>/images/<n>`` serves them. The Web UI never
-opens a file by itself, so these tests pin what it does with what it is handed:
-only real images are served, with the type the bytes declare and never the one
-the client claims, positions survive a bad entry, the bytes stay out of every
-listing / export / persisted snapshot, and they disappear with the task.
+``POST /api/tasks`` accepts ``prompt_images`` (base64 from the MCP process);
+``GET /api/tasks/<task_id>/images/<n>`` serves them. The Web UI does not read
+files from disk. These tests lock: only real images are served, MIME follows
+bytes not client claims, bad entries do not break positions, bytes never appear
+in listings, exports, or snapshots, and images go away with the task.
 """
 
 from __future__ import annotations

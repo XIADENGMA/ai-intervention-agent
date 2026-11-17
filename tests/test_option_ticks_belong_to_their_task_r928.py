@@ -1,24 +1,10 @@
-"""R928 回归护栏：勾选只记在它所属的任务名下。
+"""选项勾选只能记在渲染该选项的任务名下。
 
-背景：
+切换任务时 ``activeTaskId`` 先变，详情未到之前屏幕仍是上一任务的复选框。此间保存会把
+上一任务的勾选写入新任务；连续切换时更明显。
 
-切换任务时，Web 页面的 ``switchTask`` 和 VS Code 面板的 ``switchToTask`` 都先把
-``activeTaskId`` 指向下一个任务，再去取那个任务的详情；详情回来之前，屏幕上的复选框
-还是上一个任务的（页面上最多是一次 ``loadTaskDetails`` 往返，面板上是激活请求加一次
-刷新）。这段时间里点一下复选框：
-
-- 页面的 ``handleRealtimeOptionsAutosave`` 和面板的 change 监听把上一个任务的勾选
-  存到了新任务名下；
-- 面板的 ``saveLocalStateForTask`` 在连续切换（A → B → C，B 的配置还没到）时也一样，
-  把屏幕上 A 的勾选当成 B 的存下来。
-
-新任务的选项渲染时会恢复这份错的勾选；倒计时到期，它和推荐不一样，于是一个用户
-从没选过的选项作为回答发给了 AI（R924 之后「和推荐不同」就算用户作答）。
-
-页面上的 ``saveComposerState`` 早就只在 ``renderedTaskId`` 对得上时才保存勾选；这次
-让其余几处遵守同一条规则：屏幕上的复选框属于渲染它们的那个任务（页面看
-``#options-container`` 的 ``data-rendered-task-id``，面板看 ``currentConfig.task_id``），
-勾选只记在那个任务名下。
+页面用 ``#options-container`` 的 ``data-rendered-task-id``，VS Code 面板用
+``currentConfig.task_id``，与 ``saveComposerState`` 同一规则。
 """
 
 from __future__ import annotations

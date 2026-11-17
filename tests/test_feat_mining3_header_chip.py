@@ -1,13 +1,6 @@
-"""mining-cycle-3 §2.1 borrow #1 (gemini-cli ``ask_user.header``)：
-``header_label`` 短标签 chip 全栈回归测试。
+"""``header_label`` 短标签全栈：模型字段、clamp、持久化、MCP、路由与前端标签页名（16 字符）。
 
-测试矩阵：
-- Task model 字段
-- add_task clamp 行为（short / 16 / 17 / empty / whitespace / None）
-- 持久化 round-trip
-- MCP schema 暴露
-- POST /api/tasks 接受 + GET /api/tasks 返回（list + detail）
-- 前端：标签页名取 header_label（截到 16 字符）；R699 / R700 起藏起来的 chip 已在 R999 删除
+页面不再显示 prompt 上方的独立 chip，标签名来自 ``header_label``。
 """
 
 from __future__ import annotations
@@ -110,7 +103,7 @@ class TestPersistence(unittest.TestCase):
 
             q2 = TaskQueue(persist_path=str(p))
             t = q2.get_task("t-persist")
-            # 如果 q1 没 flush，t 会 None — 接受这个 case，
+            # 如果 q1 没 flush，t 会 None，接受这个 case，
             # 只需要确保 model 不 raise + restore 不 raise
             if t is not None:
                 self.assertEqual(t.header_label, "DB")
@@ -138,7 +131,7 @@ class TestRoute(unittest.TestCase):
     in full-suite runs the module-level ``TaskQueue`` singleton fills up
     across tests (10-task hard limit), causing 409 conflicts that are
     unrelated to the feature under test. We switched to text-level
-    assertions on the route source — same coverage of "is the field
+    assertions on the route source. They cover the same "is the field
     plumbed through?" without the cross-test queue pollution.
     """
 
@@ -159,7 +152,7 @@ class TestRoute(unittest.TestCase):
         self.assertGreaterEqual(count, 2)
 
     def test_add_task_clamps_via_constant(self) -> None:
-        """unit-level invariant — TaskQueue 直接调用，无 route 干扰。"""
+        """unit-level invariant：TaskQueue 直接调用，无 route 干扰。"""
         import uuid
 
         from ai_intervention_agent.task_queue import TaskQueue
@@ -175,7 +168,7 @@ class TestRoute(unittest.TestCase):
 
 
 class TestFrontend(unittest.TestCase):
-    """R999: the chip above the prompt (hidden since R699 / R700) is gone; the label names the tab."""
+    """Tab title comes from ``header_label``; no separate chip above the prompt."""
 
     src = MULTI_TASK_JS.read_text(encoding="utf-8")
 

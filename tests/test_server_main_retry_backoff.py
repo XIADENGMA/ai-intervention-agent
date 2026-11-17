@@ -1,21 +1,7 @@
-"""``server.main()`` MCP 重启循环的指数退避 + jitter 不变量锁试。
+"""``server.main()`` retry loop uses exponential backoff and jitter.
 
-历史背景：
-- 历史实现是 ``time.sleep(1)`` 固定 1s 间隔，多实例并发场景（一台机器
-  同时跑 Cursor + VS Code 两个 MCP client）会让所有重启撞向同一个下游
-  资源——thundering herd 反模式。
-- v1.5.x round-15 改为 ``base × 2^(n-1) + jitter``，base=1s、cap=4s、
-  jitter=[0, base × 0.5)。本测试同时锁两个层面：
-
-1. **静态**：AST 解析 ``server.py::main``，确认重试代码块包含指数退避
-   关键字（``2 **`` 幂运算 + ``random.uniform`` jitter + ``min(...,``
-   cap），且没有再硬编码 ``time.sleep(1)``。
-2. **行为**：mock ``mcp.run`` 抛异常，mock ``time.sleep`` / ``sys.exit``
-   / ``cleanup_services`` 拦截副作用，验证 sleep 实参随 retry_count 指
-   数增长（第 1 次 ∈ [1, 1.5)，第 2 次 ∈ [2, 3)），并最终 sys.exit(1)。
-
-未来如果把 ``time.sleep(1)`` 复活会让 (1) 和 (2) 同时 fail，给重构者
-明确的指向。
+Static: ``main`` uses ``2 **``, ``random.uniform``, ``min(...)``, not fixed ``time.sleep(1)``.
+Behavior: mocked failures produce increasing sleep delays then ``sys.exit(1)``.
 """
 
 from __future__ import annotations
@@ -44,7 +30,7 @@ def _load_main_function_source() -> str:
 
 
 class TestMainRetryStaticInvariants(unittest.TestCase):
-    """静态层面：``server.main`` 必须包含指数退避 + jitter 关键字。"""
+    """静态检查：``server.main`` 必须包含指数退避 + jitter 关键字。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -102,7 +88,7 @@ class TestMainRetryBackoffBehaviour(unittest.TestCase):
     def _drive_main_with_mocked_run(
         self, *, run_exception: BaseException
     ) -> tuple[list[float], int | None]:
-        """让 ``server.main()`` 跑完 max_retries 次失败循环，返回 (sleep 实参列表, exit code)。"""
+        """让 ``server.main()`` 跑完 max_retries 次失败循环，返回（sleep 实参列表，exit code）。"""
         import ai_intervention_agent.server as server
 
         sleep_args: list[float] = []
@@ -157,12 +143,12 @@ class TestMainRetryBackoffBehaviour(unittest.TestCase):
         self.assertGreaterEqual(sleeps[1], 2.0)
         self.assertLess(sleeps[1], 3.0)
 
-        # 关键：第 2 次必须严格大于第 1 次（指数增长）
+        # 第 2 次 delay 须大于第 1 次
         self.assertGreater(
             sleeps[1],
             sleeps[0],
             "退避 delay 必须随 retry_count 单调递增——这是指数退避的核心契约；"
-            f"实际: 第 1 次 {sleeps[0]:.3f}s vs 第 2 次 {sleeps[1]:.3f}s",
+            f"实际：第 1 次 {sleeps[0]:.3f}s vs 第 2 次 {sleeps[1]:.3f}s",
         )
 
     def test_keyboard_interrupt_does_not_sleep_or_exit(self) -> None:

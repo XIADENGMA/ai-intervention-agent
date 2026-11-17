@@ -1,38 +1,9 @@
-"""R1076 — the docs name what the repository has, not what it had.
+"""Markdown under ``.github/`` and ``docs/`` must name real Makefile targets, Node
+versions, locales, and support lines.
 
-Why this exists
----------------
-A reading of the files under ``.github/`` and of a few pages under ``docs/`` found statements that
-had been true once and were not any more:
-
-* ``SECURITY.md`` told reporters that ``1.6.x`` is the supported line (the project is at 1.9) and
-  named ``make run`` as the default deployment (the Makefile has no such target);
-* ``CONTRIBUTING.md`` said the authoritative Node version is ``engines.node`` of the extension's
-  ``package.json`` (it has no such key; CI pins Node 24 in its workflows);
-* the pull-request templates, ``docs/i18n.md``, ``docs/perf-mcp-cold-start.md`` and
-  ``scripts/README.md`` listed the locales as ``en`` and ``zh-CN``, and ``docs/i18n.md``'s
-  "adding a string" steps never said that ``zh-TW`` is derived from ``zh-CN`` by a script, so a
-  contributor who followed them shipped a key that Traditional Chinese users saw in English.
-
-Nothing checked any of it: the existing documentation tests cover ``docs/`` and the code, and the
-files under ``.github/`` sit in a hidden directory that most scans skip.
-
-What this module pins (facts, not wording)
-------------------------------------------
-* every ``make <target>`` that a Markdown page names is a target of the Makefile;
-* where ``SECURITY.md`` names a fixed ``M.m.x`` line as supported, it is the current minor of
-  ``pyproject.toml``, and a ``< M.m`` end-of-life row leaves no minor unlisted (a version-agnostic
-  table, as it is today, never goes stale and passes);
-* ``CONTRIBUTING.md`` names the Node major that the workflows use, and does not point at an
-  ``engines.node`` that no ``package.json`` declares;
-* each place that lists the shipped locales lists exactly the ones in
-  ``static/locales/*.json`` (``_pseudo`` where the sentence is about the parity gate), and the
-  "adding a string" steps of ``docs/i18n.md`` name the script that derives ``zh-TW``.
-
-The scanners themselves are tested on small samples, so that a pin that matches nothing cannot pass
-unnoticed.
-
-Pattern: A (documentation vs. repository facts).
+Scans skip most of ``.github/`` unless a test reads it. This module checks ``make``
+targets, ``SECURITY.md`` support minors, CI Node version claims, locale lists, and
+``docs/i18n.md`` steps for ``zh-TW`` generation. Scanners self-test on small samples.
 """
 
 from __future__ import annotations
@@ -310,7 +281,7 @@ class TestEveryPlaceThatListsTheLocalesListsTheShippedOnes:
 
     @pytest.mark.parametrize(
         "name",
-        ["perf-mcp-cold-start.md", "perf-mcp-cold-start.zh-CN.md"],
+        ["performance.md", "performance.zh-CN.md"],
         ids=["en", "zh-CN"],
     )
     def test_the_cold_start_page_lists_the_languages_that_are_inlined(self, name):
@@ -325,7 +296,8 @@ class TestEveryPlaceThatListsTheLocalesListsTheShippedOnes:
         text = (REPO_ROOT / "scripts" / "README.md").read_text(encoding="utf-8")
         listed = re.search(r"must match across\s+(.*?)\.\n", text, re.DOTALL)
         assert listed, "scripts/README.md no longer says what the parity gate compares"
-        assert _locale_tokens(listed.group(1)) == _shipped_locales() | {"_pseudo"}
+        # The gate reads ``*.json`` of each locale dir, so the ``_pseudo`` subfolder is not compared.
+        assert _locale_tokens(listed.group(1)) == _shipped_locales()
 
 
 class TestTheScannersTellTheDifference:

@@ -1,4 +1,4 @@
-"""R595 regression coverage for image-upload drag/drop listener loops."""
+"""Regression tests for image-upload drag/drop listener setup and teardown."""
 
 from __future__ import annotations
 

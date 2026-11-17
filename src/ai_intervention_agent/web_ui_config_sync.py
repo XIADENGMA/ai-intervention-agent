@@ -1,4 +1,4 @@
-"""配置热更新回调 — 从 web_ui.py 提取的纯逻辑。"""
+"""配置热更新回调，从 web_ui.py 提取的纯逻辑。"""
 
 from __future__ import annotations
 
@@ -13,7 +13,10 @@ logger = EnhancedLogger(__name__)
 
 
 def _get_default_auto_resubmit_timeout_from_config() -> int:
-    """从配置文件读取默认 auto_resubmit_timeout（保持向后兼容）"""
+    """从 feedback 段读取默认倒计时：先看 ``frontend_countdown``，没有再看旧键 ``auto_resubmit_timeout``。
+
+    两个键都没有、或值读不出来时用内置默认值。
+    """
     import ai_intervention_agent.web_ui as _wu
 
     config_mgr = _wu.get_config()
@@ -115,8 +118,8 @@ def _ensure_network_security_hot_reload_callback_registered() -> None:
 def _ensure_feedback_timeout_hot_reload_callback_registered() -> None:
     """确保仅注册一次 feedback.frontend_countdown 热更新回调。
 
-    R702：注册时只记录当前配置基线（_LAST_APPLIED_AUTO_RESUBMIT_TIMEOUT），
-    不立即同步已存在任务——同步只在配置真正变更的回调里发生。
+    注册时只记录基线（``_LAST_APPLIED_AUTO_RESUBMIT_TIMEOUT``），
+    不立刻改已有任务；同步只在配置变更回调里执行。
     """
     import ai_intervention_agent.web_ui as _wu
 
@@ -149,20 +152,10 @@ def _ensure_feedback_timeout_hot_reload_callback_registered() -> None:
 _CONFIG_CHANGED_EMIT_DEBOUNCE_S: float = 0.25
 """``_emit_config_changed_to_sse_bus`` 的 leading-edge debounce 窗口（秒）。
 
-设计取舍 (R50-B)：
-- 用户一次 ``Cmd+S`` 通常会让编辑器把 config.toml 写两到三次（先 truncate
-  再 fsync），mtime 跳变两到三轮 → ``ConfigManager._trigger_config_change_callbacks``
-  会在 ~50 ms 内被连击 2-3 次，回调一遍跑下来本来会发 2-3 个 SSE 事件。
-- ``_HISTORY_MAXLEN=128`` 可以容纳得了，但前端 toast / VSCode 状态栏
-  会闪 2-3 次，看起来像 "为啥它一直在喊配置变了"。
-- 250 ms 的 leading-edge 设计：第一次 callback 立刻 emit，
-  紧随其后的 callback 在 250 ms 内全部跳过，250 ms 之后又是新一轮。
-  这样保证 "立刻有提示" 但 "不刷屏"。
-
-为什么不用 trailing-edge：trailing-edge 需要 ``threading.Timer`` 排程一个
-延迟回调，进程退出时若 timer 还在 pending、其 callback 可能在 SSE bus
-已 shut 后跑，造成 ``ValueError: I/O on closed file``。leading-edge 没有
-timer 状态，整体可靠性更好。
+一次保存常让编辑器连写 config.toml 两三次，``mtime`` 会在几十毫秒内触发多次
+回调。250 ms 的 leading-edge debounce：第一次立刻发 SSE，窗口内的后续回调
+跳过，避免前端 toast 连闪。不用 trailing-edge：延迟 ``Timer`` 可能在 SSE 总线
+已关闭后仍触发回调。
 """
 
 _last_emit_monotonic: float = 0.0
@@ -204,7 +197,7 @@ def _emit_config_changed_to_sse_bus() -> None:
 
 
 def _ensure_config_changed_sse_callback_registered() -> None:
-    """确保仅注册一次 config_changed SSE 推送回调（R48）。"""
+    """确保仅注册一次 config_changed SSE 推送回调。"""
     import ai_intervention_agent.web_ui as _wu
 
     if _wu._CONFIG_CHANGED_SSE_CALLBACK_REGISTERED:

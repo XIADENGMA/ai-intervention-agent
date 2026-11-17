@@ -1,10 +1,9 @@
-r"""R886: the images in the agent's message follow the same rule in the browser Web UI and in the VS Code webview.
+r"""Prompt images in the Web UI and VS Code webview must follow the same URL policy.
 
 The VS Code webview sanitises the rendered message (``sanitizePromptHtml``): for an ``<img>`` its
 ``normalizeUrl(url, 'img')`` keeps an in-page ``#`` reference, ``data:image/*``, a same-origin path
 and whatever the URL parser reads as http(s), and removes the image otherwise.  The browser Web UI
-had a policy for the *links* of the message (R801, ``classifyPromptLink`` / ``processLinks``, whose
-comment says "same policy as the VS Code webview") and none for the images: ``marked`` hands every
+had link policy (``classifyPromptLink`` / ``processLinks``) but no image policy: ``marked`` hands every
 ``![alt](src)`` destination to the DOM unchanged, so ``![img](javascript:...)`` stayed in the page
 as ``<img src="javascript:...">`` (seen in a real Chromium: the CSP refused it and logged a
 violation, and nothing ran; the same page holds that no script-bearing payload of a 28-payload run

@@ -1,4 +1,4 @@
-"""R452: VS Code webview task poll failures must not discard local drafts."""
+"""VS Code webview must keep local drafts when task polling fails."""
 
 from __future__ import annotations
 

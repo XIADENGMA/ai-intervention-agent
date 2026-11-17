@@ -1,27 +1,11 @@
-"""R843: "is this entry a valid IP / network, and how is it written" is decided once.
+"""Network list validation rules live in one place.
 
-The ``[network_security]`` section was validated by two independent implementations:
+``web_ui_validators`` and ``ConfigManager`` used to duplicate per-entry checks for
+``allowed_networks``, ``blocked_ips``, and ``trusted_hosts``. Per-entry normalization
+now lives in ``web_ui_validators``; the manager only picks values and fallbacks.
 
-* ``web_ui_validators`` (``validate_allowed_networks`` and friends), which the access
-  control of the Web UI runs over the section it loads, and
-* ``ConfigManager._validate_network_security_config``, which every read and save of the
-  section runs first: ~200 lines, 36 branches, a copy of the same loops for
-  ``allowed_networks`` and ``blocked_ips`` and a third one for ``trusted_hosts``.
-
-In production the data went through both, one after the other, so the second pass was
-mostly redundant, but the two copies were already different in small ways (whitespace,
-duplicates, how an IPv4-mapped IPv6 address is written, what a non-list means), and
-nothing said which of them was meant.  Now the per-entry rules live in
-``web_ui_validators.normalize_ip_entries`` / ``validate_trusted_hosts`` /
-``parse_bind_interface`` and the manager only chooses *which value* goes in and *what to
-fall back to* (and cleans the two ``api_token`` keys, which only it knows).
-
-Equivalence was checked against the previous code with 200 000 random sections (every
-kind of garbage: blanks, non-strings, mapped addresses, duplicates, huge netmasks,
-control characters, non-lists): the section the access control enforces is identical,
-except that two spellings of the same IPv4 address (``::ffff:1.2.3.4`` and ``1.2.3.4``)
-now collapse into one entry.  The table below pins a representative slice of those
-results, so it keeps being true.
+Property tests on random sections matched the old behavior except mapped IPv4 spellings
+collapse to one entry. This file pins representative cases.
 """
 
 from __future__ import annotations
@@ -210,7 +194,7 @@ class TestEnforcedSection(unittest.TestCase):
     CASES: tuple[tuple[str, object, dict[str, object]], ...] = (
         ("empty section", {}, _expected()),
         (
-            "not a table (a direct call; a config file never gets here, R919)",
+            "not a table (a direct call; a config file never gets here)",
             "oops",
             _expected(),
         ),

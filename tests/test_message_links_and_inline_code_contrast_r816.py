@@ -1,47 +1,18 @@
-"""R816: links and inline code of the agent's message are readable and findable.
+"""Agent message links and inline code meet WCAG contrast and non-colour cues.
 
-The message card is the one place of the Web UI (and of the VS Code panel) where text the
-page does not control is drawn: the agent's Markdown.  A real-Chrome pass (axe-core 4.14 and
-computed styles, composited backgrounds, both themes, 1 280 px and 375 px, a sample with a
-link and an inline code span in a paragraph, a list item, a block quote, a table header, a
-table cell and a heading) found two defects in it.
+Measured on desktop card (plain surface and worst table header). Target 4.5:1 for text this size:
 
-**Contrast** (WCAG 1.4.3, 4.5 : 1 for text of this size), on the plain card and on the worst
-surface (a table header), measured in Chrome 153 on a desktop card:
+ link, light           3.35/2.99  → 5.53/4.93
+ link, dark             4.00/3.22  → 5.90/4.76
+ inline code, light     2.76/2.76  → 5.53/5.53
+ inline code, dark      2.52/2.06  → 5.90/4.82
 
-====================  ========================  ========================
- text                  before (card / worst)     after (card / worst)
-====================  ========================  ========================
- link, light           3.35 / 2.99               5.53 / 4.93
- link, dark            4.00 / 3.22               5.90 / 4.76
- inline code, light    2.76 / 2.76               5.53 / 5.53
- inline code, dark     2.52 / 2.06               5.90 / 4.82
-====================  ========================  ========================
+Light theme: global ``code`` ``!important`` accent overrode``.markdown-content code``; rules now align.
+Dark theme tints must pass on every surface (table headers are the lightest dark backdrop).
 
-The light inline code colour was a trap: ``[data-theme="light"] code`` carries
-``color: var(--accent-primary) !important`` (the brand orange, 2.76 : 1 on the card), so the
-darker ``#c7442a`` that ``[data-theme="light"] .markdown-content code`` declares never won.
-Both now say the same colour.  The dark link colour and the dark inline code colour are tints
-of the brand orange and of the code red picked so that they pass on *every* surface a link or
-a code span can sit on, measured, not only on the plain card: a table header is the lightest
-dark surface (``#4a403b`` behind a link, ``#605753`` behind a code span on a desktop card), and
-the first candidates, ``#e8957a`` and ``#ffb4ae``, reached only 4.32 : 1 and 4.15 : 1 there.
-In the dark theme the phone layout paints the same chain on a darker card, so its ratios are
-higher (5.7 : 1 and up) and the light theme is identical on both; the desktop card is the
-case the tests composite.
+WCAG 1.4.1: links need a resting underline when colour difference from body text is small.
 
-**Colour alone** (WCAG 1.4.1): links had ``text-decoration: none`` and an underline only on
-hover, so inside a sentence the only cue was the colour, 2.87 : 1 away from the text colour in
-the dark theme (technique G183 asks for 3 : 1 when colour is the only cue).  Making a link
-readable on its background moves it *towards* the text colour (light 4.86 -> 2.95 : 1, dark
-2.87 -> 1.94 : 1), so an underline at rest stopped being optional; both stylesheets now draw
-one.
-
-The tests read the stylesheets (no browser in CI) and composite the surfaces from the
-stylesheet's own values, in the order the page stacks them (``body``, ``.container``,
-``.description``, ``table``, ``th`` / ``blockquote`` / ``code``), so a lighter tint or a new
-surface fails here instead of silently eroding the contrast.  Code *blocks* keep their own
-colours (their rules are more specific and ``!important``).
+Tests composite stylesheet backgrounds in DOM stack order without a browser.
 """
 
 from __future__ import annotations

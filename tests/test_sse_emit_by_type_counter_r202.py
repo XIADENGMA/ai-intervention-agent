@@ -1,46 +1,8 @@
-"""R202 / Cycle 8 · ``aiia_sse_emit_by_type_total`` Prometheus counter tests。
+"""``aiia_sse_emit_by_type_total`` Prometheus 计数（与无标签 ``aiia_sse_emit_total`` 并存）。
 
-设计目标
-========
-
-R198 在 ``_SSEBus.emit()`` 已经维护了 ``_emit_by_type[event_type] += 1`` 的
-per-type 计数（``stats_snapshot()["emit_by_type"]`` 暴露），R202 把这份数据
-**通过 Prometheus exposition format 暴露**，方便 Grafana 拉 per-event_type
-breakdown。
-
-设计权衡（方案 B vs A）
-=======================
-
-方案 A: 给现有 ``aiia_sse_emit_total`` 加 ``event_type`` label。
-
-- 问题：Prometheus 不允许同一 metric name 在不同 series 间切换 label set
-  ——已有未标签化 series ``aiia_sse_emit_total 42`` 加 label 后变成
-  ``aiia_sse_emit_total{event_type="..."} N``，strict parser 会报
-  ``inconsistent labels for metric family``；Grafana 历史曲线也会断。
-
-方案 B（**本 R202 采用**）：新增独立 metric ``aiia_sse_emit_by_type_total
-{event_type="..."}``，与现有未标签化的 ``aiia_sse_emit_total`` 并存。
-
-- 优点：100% 向后兼容；Grafana 老 dashboard 继续工作；新 dashboard 可用
-  per-type breakdown；不变量 ``sum(by_type series) == aiia_sse_emit_total``
-  让 metric correctness 显式可验证（本测试 4.x 锁定）。
-- 缺点：metric 数量 +1 family + N series（N == event_type 数 == 4 当前）；
-  Prometheus storage 微增（4 series × 16 bytes ≈ 64 bytes/scrape，可忽略）。
-
-测试覆盖
-========
-
-1. **Rendering 正确性** (4 cases): 单 type / 多 type / 零 emit 不出 family /
-   exposition 格式合规 (HELP/TYPE/quoting/排序确定性)
-2. **不变量 sum(by_type) == emit_total** (2 cases): 同步快照 / 多 emit 累积
-3. **R198 schema 覆盖** (2 cases): 4 个已注册 event_type 全部可渲染 + 未注
-   册 type 也能渲染（防止 silently 漏 emit）
-4. **AST guard · _emit_total 与 _emit_by_type 在同一 with self._lock 块**
-   (2 cases): R202 的核心契约——sum 不变量靠 source-level lock co-location
-   保证，refactor 把任一行挪出锁会破坏 atomicity
-5. **向后兼容** (2 cases): 老 ``aiia_sse_emit_total`` 仍存在 + 仍不带 label
-
-总计 12 cases。
+``_SSEBus`` 已有 per-type 计数；单独 metric 避免给旧 series 加 label 导致
+Grafana/Prometheus 不兼容。不变量：``sum(by_type) == aiia_sse_emit_total``；
+``_emit_total`` 与 ``_emit_by_type`` 增量在同一 ``with self._lock`` 块内。
 """
 
 from __future__ import annotations
@@ -65,9 +27,7 @@ from ai_intervention_agent.web_ui_routes import task as task_module
 
 
 def _reset_sse_bus_state() -> None:
-    """把 module-level ``_sse_bus`` 的 emit 计数 reset 到 0，避免跨 test
-    历史累计干扰 sum 不变量。本函数只接触 R202 关注的 ``_emit_total`` /
-    ``_emit_by_type``，不动 history / subscribers (其他 test 可能依赖)。"""
+    """重置 module ``_sse_bus`` 的 ``_emit_total`` / ``_emit_by_type``，不碰 history。"""
     bus = task_module._sse_bus
     with bus._lock:
         bus._emit_total = 0
@@ -117,8 +77,7 @@ class TestSseEmitByTypeCounterRendering(unittest.TestCase):
         self.assertNotIn("aiia_sse_emit_by_type_total", output)
 
     def test_exposition_format_compliant(self) -> None:
-        """HELP/TYPE 各只出现一次（R187 灾难性 bug 复现守护），label 值正确
-        加引号，event_type 按字典序排序使输出 deterministic。"""
+        """exposition 中 HELP/TYPE 各一次，label 加引号，``event_type`` 字典序。"""
         _emit_simple("task_changed", {"task_id": "t1"})
         _emit_simple("config_changed", {"section": "web_ui"})
         _emit_simple("log_level_changed", {"old": "INFO", "new": "DEBUG"})
@@ -171,10 +130,7 @@ class TestSseEmitByTypeSumInvariant(unittest.TestCase):
         )
 
     def test_sum_invariant_holds_under_concurrent_emits(self) -> None:
-        """在多线程并发 emit 下，最终 sum 也必须严格相等——这是 R202 sum
-        不变量的最严格守护（之所以靠谱：emit 内部 ``_emit_total += 1`` 与
-        ``_emit_by_type[...] += 1`` 在同一个 ``with self._lock`` 内原子完
-        成；AST guard 在测试 4.x 锁定这个 source-level structure）。"""
+        """并发 emit 后 ``sum(by_type)`` 仍等于 ``emit_total``（依赖 emit 内同事务递增）。"""
         n_threads = 8
         emits_per_thread = 50
         types = ["task_changed", "config_changed", "log_level_changed"]
@@ -203,8 +159,7 @@ class TestSseEmitByTypeSumInvariant(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# 3. R198 schema 覆盖
-# ---------------------------------------------------------------------------
+# EVENT_SCHEMAS 中的类型应出现在 exposition
 
 
 class TestSseEmitByTypeSchemaCoverage(unittest.TestCase):
@@ -212,12 +167,7 @@ class TestSseEmitByTypeSchemaCoverage(unittest.TestCase):
         _reset_sse_bus_state()
 
     def test_all_registered_event_types_renderable(self) -> None:
-        """R198 注册的 4 个 event_type 全部 emit 一次后，by_type counter
-        都能在 exposition 中找到对应 series。**未来加 event 必须同步**：
-        如果 R198 在 schema 加了第 5 个 event 但 bus.emit 没真的被任何
-        feature code 调到，这个测试不会 fail（不属于 R202 守护范围）；
-        但 R198 自己的 AST guard (test_sse_event_schemas_r198::Test
-        EmitSiteCoverage) 已经守护 source-level 一致性。"""
+        """``EVENT_SCHEMAS`` 中各 ``event_type`` emit 后都能在 Prometheus 输出中找到。"""
         for event_type in EVENT_SCHEMAS:
             with self.subTest(event_type=event_type):
                 _reset_sse_bus_state()
@@ -232,9 +182,7 @@ class TestSseEmitByTypeSchemaCoverage(unittest.TestCase):
                 )
 
     def test_unregistered_event_type_still_rendered(self) -> None:
-        """defensive: 即便 emit 了一个 R198 没注册的 event_type（比如
-        ``oversize_drop`` 替换路径），R202 的 counter 也必须如实呈现
-        ——不能"silently drop"，否则 sum invariant 会破坏。"""
+        """未在 schema 注册的 ``event_type``（如 ``oversize_drop``）仍计数，避免 silently drop。"""
         _emit_simple("oversize_drop", {"reason": "test"})
         output = system_module._render_prometheus_metrics()
         self.assertIn(
@@ -248,20 +196,9 @@ class TestSseEmitByTypeSchemaCoverage(unittest.TestCase):
 
 
 class TestSseEmitCounterLockColocation(unittest.TestCase):
-    """**R202 核心契约**：``_SSEBus.emit`` 源码里 ``self._emit_total += 1``
-    与 ``self._emit_by_type[event_type] += 1`` 必须**在同一个**
-    ``with self._lock:`` 块内紧贴。
+    """AST：``_SSEBus.emit`` 里 ``_emit_total`` 与 ``_emit_by_type`` 的 ``+= 1`` 须在同一 ``with self._lock`` 块。
 
-    **为什么 runtime test 不够**：``TestSseEmitByTypeSumInvariant.
-    test_sum_invariant_holds_under_concurrent_emits`` 已经做了 8 线程 × 50
-    次 emit 的并发压测，但 race window 极窄（两条 ``+= 1`` 之间只差几条
-    bytecode）；如果未来 refactor 把 ``_emit_by_type[...] += 1`` 挪到锁外，
-    runtime test 在 CI 上**仍可能全 PASS**（race window 触发概率不到 1%），
-    然后 prod 上偶尔出现 ``sum(by_type) != emit_total`` 的诡异 bug。**只有
-    AST 锁住 source 结构**才能让 refactor diff 一眼挂掉。
-
-    本设计模式来自 CR#16 §3.5「structural invariants vs runtime tests」+
-    R197 ``TestSourceLevelLatencyPathColocation`` 同款思路。
+    仅靠并发 runtime 测可能漏掉挪出锁的 refactor；AST 让 diff 直接暴露结构变化。
     """
 
     @classmethod
@@ -333,15 +270,15 @@ class TestSseEmitCounterLockColocation(unittest.TestCase):
         self.fail(
             "_SSEBus.emit source does NOT contain a `with self._lock:` block "
             "that increments BOTH `self._emit_total` AND `self._emit_by_type"
-            "[<event_type>]` — R202 sum invariant requires these two to be "
+            "[<event_type>]`. Sum invariant requires these two to be "
             "atomic. If you refactored, restore the co-location or update "
             "the invariant guard in TestSseEmitCounterLockColocation."
         )
 
     def test_no_orphan_emit_by_type_increment_outside_lock(self) -> None:
         """补充守护：整个 ``emit`` 方法里 ``self._emit_by_type[...] += 1``
-        必须**只**出现在 ``with self._lock`` 块内——避免有人把累加复制
-        到锁外做"快速路径"破坏原子性。"""
+        只能出现在 ``with self._lock`` 块内，避免把累加复制
+        到锁外做快速路径破坏原子性。"""
         emit_method = self._find_sse_bus_emit_method()
 
         lock_block_lines: set[int] = set()
@@ -387,8 +324,8 @@ class TestSseEmitCounterLockColocation(unittest.TestCase):
             orphan_increments,
             [],
             f"_SSEBus.emit has `_emit_by_type[...] += 1` at lines "
-            f"{orphan_increments} OUTSIDE `with self._lock:` — breaks "
-            "R202 sum invariant atomicity.",
+            f"{orphan_increments} OUTSIDE `with self._lock:`; breaks "
+            "sum invariant atomicity.",
         )
 
 
@@ -402,8 +339,8 @@ class TestBackwardCompatibility(unittest.TestCase):
         _reset_sse_bus_state()
 
     def test_aiia_sse_emit_total_still_exists_unlabeled(self) -> None:
-        """方案 B 的关键不变量：原 ``aiia_sse_emit_total`` 仍以 **无 label**
-        形式存在，老 Grafana dashboard / Prometheus query 不会断。"""
+        """原 ``aiia_sse_emit_total`` 仍是无 label 形式，
+        老 Grafana dashboard / Prometheus query 不会断。"""
         _emit_simple("task_changed", {"task_id": "t1"})
         output = system_module._render_prometheus_metrics()
 
@@ -413,9 +350,7 @@ class TestBackwardCompatibility(unittest.TestCase):
         self.assertNotIn("aiia_sse_emit_total{", output)
 
     def test_two_metric_families_are_distinct(self) -> None:
-        """``aiia_sse_emit_total`` 和 ``aiia_sse_emit_by_type_total`` 是
-        Prometheus 看的两个独立 metric family；R202 引入新 family 不影响
-        旧 family 的 HELP/TYPE/value 任何字段。"""
+        """``aiia_sse_emit_total`` 与 ``aiia_sse_emit_by_type_total`` 为两个独立 family。"""
         _emit_simple("task_changed", {"task_id": "t1"})
         output = system_module._render_prometheus_metrics()
 

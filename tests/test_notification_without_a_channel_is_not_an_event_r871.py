@@ -1,42 +1,13 @@
-"""R871 - a notification with no channel to go to is not an event.
+"""A notification with no channel must not become an event.
 
-What was wrong
---------------
-``NotificationManager.send_notification`` created the event first and found out only
-afterwards that there was nothing to send it to. With ``types=None`` and every channel
-off in the configuration (a muted sound counts as off), or with an explicit
-``types=[]``, it
+When every channel is off, ``types`` is empty, or auto types resolve to nothing,
+``send_notification`` must answer ``""``. It must not increment counters, queue work,
+or write ``notification_inflight.json``.
 
-* returned a real event id,
-* counted the event in ``events_total``,
-* wrote the event into ``notification_inflight.json``,
-* and then ``_process_event`` returned at ``if not event.types`` without ever calling
-  ``_mark_event_finalized``.
+A named channel that cannot deliver still creates an event and finalizes as failure.
+An enabled channel still delivers and clears the in-flight file.
 
-So the event stayed in flight for the life of the process: ``get_status()`` reported
-``events_in_flight == 1`` for good, and the in-flight file kept the event, so the next
-process reported "a notification was not delivered last time" for something that never
-had a place to go.
-
-Nothing in the project asks for such an event today (the Web UI and the MCP server name
-their channels, and the MCP server passes ``skip_unavailable=True``), so nothing
-user-visible broke. But the ``skip_unavailable`` branch already answered ``""`` for the
-same situation, so the two ways of having no channel disagreed. The old branch-coverage
-test ``test_auto_types_all_disabled`` asserted the leak (a non-empty id); it now asserts
-the empty answer.
-
-What this module pins
----------------------
-* every way of ending up with no channel answers ``""`` and leaves nothing behind: no
-  count, no queue entry, no in-flight id, no file, no timer, nothing for a process that
-  starts afterwards to find, whatever the trigger;
-* a channel that is named but cannot deliver is still an event (it fails, and is
-  finalized as a failure), so the new answer does not swallow real failures;
-* a channel that is on still makes an event that is delivered, finalized and removed
-  from the in-flight file, and explicit channels are not filtered by the configuration.
-
-The in-flight directory is the real one of a real ``ConfigManager`` in ``tmp_path``
-(R794), not a patched function.
+Tests use a real ``ConfigManager`` in ``tmp_path``, not a patched in-flight path.
 """
 
 from __future__ import annotations

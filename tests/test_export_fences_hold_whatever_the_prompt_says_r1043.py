@@ -1,4 +1,4 @@
-"""R1043: the Markdown export keeps every task in its own block, whatever the prompt contains.
+"""Markdown export keeps every task in its own block, whatever the prompt contains.
 
 ``GET /api/tasks/export?format=markdown`` writes each task as a heading with the id and the status in
 code spans, the prompt inside a fenced block of four backticks, and the result inside a second one.

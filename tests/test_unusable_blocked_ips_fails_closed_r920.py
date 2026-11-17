@@ -1,71 +1,10 @@
-"""R920：``blocked_ips`` 里有读不懂的东西，这一段和读不出来的文件一样不放开任何东西。
+"""``blocked_ips`` 含无法解析条目时须 fail-closed，与整段 ``network_security`` 不可读同等保守。
 
-现象（全新进程 + 真实 Web UI，旧代码实测）
-==========================================
+不得静默丢掉坏条目（否则应拦 IP 会放行）。非法名单走 ``_network_security_when_unreadable``：
+运行中沿用上一份；冷启动仅本机回环。ERROR 日志写路径与条目位置，不写条目内容。
+``_judge_ip_entry`` 与 ``normalize_ip_entries`` 共用同一判断。
 
-``network_security`` 里每一项写坏了，退回的都是更保守的值：``bind_interface`` 退回 ``127.0.0.1``，
-``access_control_enabled`` 退回 ``True``，``allowed_networks`` 退回只放行本机，``trusted_hosts`` 丢掉
-读不懂的就是少信任一个，令牌写坏了就当没配置。只有 ``blocked_ips`` 反过来：拦截名单丢掉一项，
-那个地址就没有被拦住。
-
-配置：``allowed_networks = ["127.0.0.0/8", "10.0.0.0/8"]``，要拦的是 ``10.9.9.9``。
-
-  新进程，各个来源得到的状态码（旧代码 → 新代码）::
-
-    blocked_ips 写成               10.1.2.3    10.9.9.9
-    ["10.9.9.9"]（写对）           200         403          新旧一样
-    "10.9.9.9"（字符串）           200 → 403   200 → 403
-    5 / { ip = "10.9.9.9" }        200 → 403   200 → 403
-    ["10.9.9.999"]（拼错）         200 → 403   200 → 403
-    ["10.9.9.9", "10.9.9.999"]     200 → 403   403          旧代码里还拦着写对的那一项
-    ["10.9.9.9", 7]                200 → 403   403          同上
-
-  运行中的 Web UI，文件依次改成：好、字符串、好、拼错、好；10.9.9.9 的状态码，旧代码是
-  403、200、403、200、403（每次改坏，拦截名单就被忘掉），新代码一直是 403，10.1.2.3 一直是 200
-  （改坏的那一版没有生效，生效的还是上一份好配置）。
-
-修复
-====
-
-``ConfigManager.get_network_security_config`` 读到的 ``blocked_ips`` 不是列表、或者有不是 IP 地址也
-不是网段的条目，就交给读不出来的文件用的那个函数（``_network_security_when_unreadable``，R915）：
-服务已经在跑，就继续用上一份读到的配置；刚启动、没有上一份，就只监听 ``127.0.0.1``、只放行本机
-回环。日志里一条 ERROR，写明文件路径、``network_security.blocked_ips`` 和哪几项读不懂（第几项，
-最多列五个，再多写个数），不写内容：读不懂的那一项可能是贴错了地方的令牌。文件里的其他段照常读，
-文件不标记为无效。
-
-这是 nginx 对待写错的配置的办法：旧的继续跑，新的不上线，直到改好。放行名单不需要这样：丢掉一项只是
-少放行一个，本来就更保守。
-
-不变的：没写（TOML 里没有这个键，JSON 里是 ``null``）、空列表、只有空白的条目（静默跳过）、写成
-``::ffff:10.9.9.9`` 的地址、带主机位的网段（``10.9.9.5/24``）、重复的条目，都和以前一样。写入一侧
-（``set_network_security_config`` / ``update_network_security_config``）不变：调用方给了读不懂的条目，
-照旧丢掉并记 WARNING。
-
-判断“哪些条目读不懂”和 ``normalize_ip_entries`` 用的是同一份（``_judge_ip_entry``），不会出现一边
-丢掉了、另一边觉得没问题。
-
-测试矩阵
-========
-
-A. 十七种写法（九种不是列表，其中四种是“空”的值；八种条目有问题）× TOML / JSON，刚启动：
-   只放行本机回环；``get_section`` 给同样的结果；一条 ERROR 写明文件路径、键名、说明；写的内容
-   不出现在日志里；文件里的其他段照常读、文件不标记为无效；修好之后下一次 ``reload()`` 就生效；
-   第二次又读坏时日志仍然说“没有读到过任何配置”（关死的配置不会被记成上一份好配置）；
-B. 对照：没写、空列表、只有空白、带空白的地址、IPv4-mapped 地址、带主机位的网段、重复的条目、
-   JSON 的 ``null`` 都照旧读出来，没有 ERROR；
-C. 运行中改坏：``reload()`` 之后仍是上一份好配置；日志说沿用了上一份；好、坏、读不出来交替时跟着
-   最近一份好的；一次都没读过就没有可沿用的；``invalidate_all_caches()`` 不会让它忘掉；
-D. 保存：整段设置能把坏的一行换成好的；``update`` 在“只放行本机”或正在生效的那一份上改；
-E. 随机对照：24 个种子、每个 100 步，在好表、拦截名单读不懂、不是表、读不出来、没有这一段、重启之间
-   随机切换，每一步读出来的都等于“最近一次读到的好配置，没有就只放行本机”这个模型的结果；
-F. 全新进程：真实 ``WebFeedbackUI`` 里各个来源的状态码；写对的名单仍然拦着；运行中的 Web UI 在
-   好、字符串、另一份好、拼错、好之间一直在执行访问控制；
-G. 判断本身：``blocked_ips_problem`` 的说明（含五个以内列位置、再多写个数）、不含内容、空白和
-   IPv4-mapped 不算问题、``unusable_ip_entries`` 的位置、一份判断（AST）；
-H. 文档：两份配置指南写明拦截名单读不懂时的处理。
-
-每个测试的 docstring 写着它在旧代码上的结果（“对照，新旧代码都通过”的是对照）。
+测试覆盖冷启动、reload、保存、随机序列、真实 Web UI 与配置文档说明。
 """
 
 from __future__ import annotations
@@ -204,7 +143,7 @@ def with_block_list(value: Any, suffix: str = ".toml") -> str:
 
 @pytest.fixture
 def lines(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[Line]]:
-    """包里每一条日志的 ``(级别, 文本)``（``EnhancedLogger`` 去重之前记下来，和 R915 一样）。"""
+    """记下 ``EnhancedLogger`` 去重前每条日志的 ``(级别, 文本)``。"""
     seen: list[Line] = []
 
     def record(
@@ -843,13 +782,13 @@ class TestTheGuidesSayWhatAnUnusableBlockListDoes:
         assert exception in text
 
 
-# 两个固定的“不是表”的例子，保证 R919 的规则在这里也还成立：拦截名单读不懂的检查不能把它们挡在前面
+# “不是表”的配置须先由整段不可读逻辑处理，不能被拦截名单检查抢先
 class TestTheRulesOfR919AreStillTheFirstCheck:
     @pytest.mark.parametrize("content", [STRING, ARRAY_OF_TABLES])
     def test_a_section_that_is_not_a_table_is_still_reported_as_such(
         self, tmp_path: Path, lines: list[Line], content: str
     ) -> None:
-        """对照，新旧代码都通过（R919）：不是表的那一段不会走到拦截名单的检查。"""
+        """整段不是表时不会单独走到拦截名单检查。"""
         _, manager = manager_for(tmp_path, ".toml", content)
         del lines[:]
 

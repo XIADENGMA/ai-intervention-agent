@@ -1,29 +1,8 @@
-"""R689 — 用户延长倒计时后 backend 等待必须跟随延长（TODO#13 后端部分）。
+"""``wait_for_task_completion`` 的超时须随前端倒计时延长而延长。
 
-问题链（修复前）
-----------------
-
-``wait_for_task_completion`` 的 backend 超时在任务创建时一次性算好
-（``frontend_countdown + BACKEND_BUFFER``）。用户点 +60s（extend endpoint）
-或输入触发 typing auto-extend 后，前端倒计时被推后，但 backend 仍按旧
-deadline 超时：
-
-1. backend 超时 → ghost-close 把**仍在倒计时**的任务 remove；
-2. 用户随后提交 → 404，输入内容永久丢失；
-3. MCP 调用方收到 resubmit，而 UI 上任务凭空消失 —— 状态矛盾。
-
-修复
-----
-
-backend 超时前先探测任务：仍存活且 ``remaining_time > 0`` → 继续等待
-``remaining_time + BACKEND_BUFFER``；探测次数受
-``_DEADLINE_EXTENSION_PROBE_MAX`` 防御性上限约束。
-
-本测试锁定：
-
-1. 任务被延长时 backend 不超时、最终取回用户反馈。
-2. 任务无剩余倒计时时，超时语义与修复前一致（返回 resubmit）。
-3. 探测上限存在且为正数（防僵尸协程）。
+用户 extend 或 typing auto-extend 后，若任务仍存活且 ``remaining_time > 0``，
+backend 继续等待 ``remaining_time + BACKEND_BUFFER``，探测次数受
+``_DEADLINE_EXTENSION_PROBE_MAX`` 限制。无剩余倒计时时行为与固定 deadline 相同。
 """
 
 from __future__ import annotations
@@ -149,7 +128,7 @@ class TestDeadlineExtensionAwareWait(unittest.TestCase):
         self.assertGreater(
             server_feedback._DEADLINE_EXTENSION_PROBE_MAX,
             0,
-            "探测上限必须为正数（防止 R689 循环退化为僵尸协程）",
+            "探测上限必须为正数（防止 deadline 扩展循环退化为僵尸协程）",
         )
 
 

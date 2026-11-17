@@ -1,4 +1,4 @@
-"""R652 - last-error classification reuses compiled regex patterns."""
+"""Last-error classification reuses compiled regex patterns."""
 
 from __future__ import annotations
 

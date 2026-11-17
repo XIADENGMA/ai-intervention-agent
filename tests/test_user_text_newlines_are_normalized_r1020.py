@@ -1,24 +1,10 @@
-"""R1020: the text of an answer reaches the agent with ``\\n`` line breaks only.
+"""User answer text reaches the agent with ``\\n`` line breaks only.
 
-A browser encodes every line break of a text field in a ``multipart/form-data`` body as CR LF (the
-HTML standard says so; ``fetch`` in Node does the same), and the Web UI page and the VS Code panel
-both post their answer as ``FormData``.  The text area itself holds ``\\n`` (that is what its value is
-by definition), so an answer typed on two lines arrived at ``POST /api/tasks/<id>/submit`` as
-``first line\\r\\nsecond line`` and was stored, and handed to the agent, exactly like that: the block
-the agent reads has the server's own layout in ``\\n`` (``选择的选项:\\n- a``, the blank line between
-the parts) and the user's line breaks in ``\\r\\n``.  Anything the agent does with the text next sees
-stray carriage returns: they end up in files it writes, in regular expressions that look for ``\\n``,
-in commit messages and diffs.
+``multipart/form-data`` sends CR LF from text fields. The queue used to store ``\\r\\n``, which broke
+regexes and diffs. ``normalize_line_breaks`` maps CR LF and lone CR to ``\\n`` on submit paths
+(task route, legacy ``POST /api/submit``). Trimming rules and other Unicode separators are unchanged.
 
-The server now turns CR LF and a lone CR into ``\\n`` where it takes the text in: one helper,
-``normalize_line_breaks``, used by the route the page and the panel use and by the three ways
-``POST /api/submit`` reads the text (a form with files, a form without, a JSON object, also under
-its old name ``user_input``).  Nothing else about the text changes: the task route still does not
-trim it, the legacy route still does, the other Unicode line separators (U+2028, U+2029, U+0085,
-VT, FF) are left alone, and the pictures and the ticks are not touched.
-
-The tests send the bytes a browser sends (CR LF in the multipart body) and read what the queue
-stored, then what the agent would read, ``parse_structured_response`` of the stored answer.
+Tests post browser-like bodies and read the queue and ``parse_structured_response`` output.
 """
 
 from __future__ import annotations

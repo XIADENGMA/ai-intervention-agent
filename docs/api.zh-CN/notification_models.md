@@ -16,7 +16,7 @@
 
 ### `class NotificationPriority`
 
-通知优先级：用于路由/降级/节流（阶段 A 先完成数据结构与可观测性）。
+通知优先级：用于路由、降级与节流。
 
 ### `class NotificationEvent`
 

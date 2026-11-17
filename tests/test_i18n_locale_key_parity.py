@@ -1,21 +1,7 @@
-"""P7·L4·step-3：``static/locales/*.json`` 的每个 locale 必须（递归）暴露
-相同 key 集合、相同值类型，``t()`` 的 ``currentLang → DEFAULT_LANG`` 回落
-路径才在各 locale 间一致。
+"""各 Web UI locale JSON 的 key 集合、叶子类型与 ``{{placeholder}}`` 须一致。
 
-回落是单跳：若某 key 只在 zh-CN 有而 en 缺，zh-CN 用户看翻译，en 用户
-看 raw key。项目历来强制 parity，但没测试时每次只单侧加 key 就会漂移。
-
-合约：
-  * 结构 parity：递归扁平化后的 key SET 跨 locale 相等；
-  * 类型 parity：某 ``foo.bar`` 若在一 locale 是 object，其他 locale 必须
-    也是 object——挡住「一侧从 flat 重构到 nested 另一侧没跟进」的坑；
-  * 占位符 parity：英文是 ``"Hello {{name}}"``，其他 locale 也必须带
-    ``{{name}}``，否则 interpolation 静默丢参数。比如 ``env.secureOrigin``
-    注入页面 origin、``status.barkTestFailed`` 注入失败原因都是关键占位。
-
-为什么不只靠 ``scripts/check_locales.py``：CI gate 可以被 disable / bypass，
-pytest 在本地 ``pytest`` 默认跑，在 push 之前就能挡。逻辑双轨冗余很便宜，
-抬高下限。
+结构与类型 parity 保证 ``t()`` 回落路径一致；占位符 parity 防止插值丢参数。
+另有 VS Code ``packages/vscode/locales`` 镜像检查。
 """
 
 from __future__ import annotations
@@ -46,7 +32,7 @@ def _flatten_paths(data: Any, prefix: str = "") -> dict[str, str]:
     ``"obj"`` (value is a nested namespace). Keys that are literal
     strings containing ``.`` (see ``page.skipToContent`` in en.json,
     which is historically flat for compatibility) are preserved as-is
-    by joining with the full prefix — the dotted notation in the key
+    by joining with the full prefix. The dotted notation in the key
     itself is respected because both locales would encode it the same
     way.
     """
@@ -210,12 +196,7 @@ class TestPlaceholderParity(unittest.TestCase):
 
 
 class TestVSCodeLocalesParity(unittest.TestCase):
-    """Mirror structural + placeholder parity checks for the VSCode webview
-    locale directory (``packages/vscode/locales/``). The static-gate script
-    ``scripts/check_i18n_locale_parity.py`` already walks this directory,
-    but without a pytest mirror a contributor running ``pytest -q`` locally
-    would only see Web UI regressions and miss VSCode drift until the full
-    ``ci_gate`` runs. P9-L1 adds the pytest layer for symmetry."""
+    """Same parity checks for ``packages/vscode/locales`` (local pytest mirror of the script)."""
 
     @classmethod
     def setUpClass(cls) -> None:

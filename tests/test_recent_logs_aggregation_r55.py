@@ -1,12 +1,8 @@
-"""R55 — 跨进程 recent_logs 聚合测试。
+"""跨进程 ``recent_logs`` 合并与缓存。
 
-覆盖：
-
-* ``_fetch_recent_logs_cached`` 的 cache hit / TTL 过期 / 不同 limit；
-* HTTP 各种失败路径（网络异常 / 4xx / json decode / 非 success body）；
-* ``server_info_resource`` 把 mcp + web_ui entries 按 ts_unix 升序合并并
-  加 ``source`` 标签的行为；
-* web_ui 不在线 / web_ui 拉取失败时的 graceful degradation。
+测 ``_fetch_recent_logs_cached`` 命中/TTL/limit、HTTP 失败路径，以及
+``server_info_resource`` 按 ``ts_unix`` 合并 mcp 与 web_ui 并打 ``source`` 标签；
+web_ui 离线或拉取失败时降级。
 """
 
 from __future__ import annotations
@@ -160,7 +156,7 @@ class TestServerInfoRecentLogsAggregation(unittest.TestCase):
 
     def test_merge_mcp_and_web_ui_sorted_by_ts(self) -> None:
         # /api/system/recent-logs 走 cache，所以 patch 一次就够。
-        # /api/system/sse-stats 也会被 server_info 调用——这次也是同一个 httpx.get
+        # /api/system/sse-stats 也会被 server_info 调用，这次也是同一个 httpx.get
         # mock，只能让它兼顾两类请求：用 side_effect 按 URL 匹配。
         def _fake_get(url, *_args, **_kwargs):  # type: ignore[no-untyped-def]
             if "recent-logs" in url:

@@ -1,11 +1,4 @@
-"""toml_engine.py (TomlEngineMixin) 单元测试。
-
-覆盖：
-- TOML 解析（_parse_toml / _parse_toml_document）
-- 保留注释格式的保存（_save_toml_with_comments）
-- 递归 Table 更新（_update_toml_table）
-- network_security 段操作（_save_network_security_toml）
-"""
+"""TomlEngineMixin 解析、保留注释保存与 network_security 段。"""
 
 from __future__ import annotations
 

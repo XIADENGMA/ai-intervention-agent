@@ -6,8 +6,7 @@ from ai_intervention_agent.web_ui_security import SecurityMixin
 
 
 def test_parse_forwarded_for_cuts_from_the_right_at_most_hops_times() -> None:
-    # R660 kept the cut cheap; R849 moved it to the right-hand end. The header is as
-    # long as the visitor makes it, so the cut count is bounded by the hop count.
+    # Cut from the right end at most ``hops`` times; header length is bounded by hop count.
     source = inspect.getsource(SecurityMixin._parse_forwarded_for)
 
     assert '.rsplit(",", hops)' in source

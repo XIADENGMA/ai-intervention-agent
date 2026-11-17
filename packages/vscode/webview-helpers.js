@@ -222,8 +222,8 @@
     }
   }
 
-  // R1098: the options of a Bark push (alert level, sound, group, history ...).  The Web UI page reads them
-  // with the same rules (settings-manager.js, R1097), and both follow bark_options.py: a box shows what the
+  // The options of a Bark push (alert level, sound, group, history ...).  The Web UI page reads them
+  // with the same rules (settings-manager.js), and both follow bark_options.py: a box shows what the
   // server keeps, and what the server would refuse never leaves the panel (a refused value is a 400 for the
   // whole save, so one wrong box would stop every other setting from being saved).  A reader returns
   // undefined for a value the server would refuse, and the value the server keeps for any other.
@@ -362,9 +362,9 @@
     return options
   }
 
-  // R1101: the sentences of the loop that change with the rounds nobody answered and with the kind of task
-  // (prompt_switching.py).  The settings page of the Web UI reads them with the same rules (settings-manager.js,
-  // R1100): a box shows what the server keeps, and the panel sends nothing else.  The white space is that of
+  // The sentences of the loop that change with the rounds nobody answered and with the kind of task
+  // (prompt_switching.py).  The settings page of the Web UI reads them with the same rules (settings-manager.js):
+  // a box shows what the server keeps, and the panel sends nothing else.  The white space is that of
   // Python's strip() (BARK_SPACE above) and a limit counts code points, as Python's len() does; a text that is
   // not longer than the limit in UTF-16 units cannot be longer in code points, so only a long text is walked.
   const RESUBMIT_MODES = ['escalate', 'rotate']

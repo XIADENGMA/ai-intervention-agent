@@ -316,7 +316,7 @@ console.log('\n=== R6 PluralRules LRU ===')
   check('R6 PluralRules cache bounded ≤ 16', size <= 16 && size > 0, true)
 }
 
-console.log('\n=== E12 selectordinal (Batch-2 H9) ===')
+console.log('\n=== E12 selectordinal ===')
 {
 
   const ordinalLocale = {
@@ -364,7 +364,7 @@ console.log('\n=== E12 selectordinal (Batch-2 H9) ===')
   check('E12f ordinal PluralRules cache populated', dbg12.getPluralRulesOrdinalCacheSize() >= 1, true)
 }
 
-console.log('\n=== E13 cycle-safe cache key (Batch-2 H8) ===')
+console.log('\n=== E13 cycle-safe cache key ===')
 {
   const { api, dbg } = loadI18n(WEB, 'en')
   dbg.clearIntlCaches()
@@ -404,7 +404,7 @@ console.log('\n=== E13 cycle-safe cache key (Batch-2 H8) ===')
   )
 }
 
-console.log('\n=== E14 non-string resolve warn-once (Batch-2 H11) ===')
+console.log('\n=== E14 non-string resolve warn-once ===')
 {
   for (const [tag, libPath] of [
     ['WEB', WEB],
@@ -461,7 +461,7 @@ console.log('\n=== E14 non-string resolve warn-once (Batch-2 H11) ===')
   }
 }
 
-console.log('\n=== E16 wrapBidi FSI/PDI (Batch-3 H14) ===')
+console.log('\n=== E16 wrapBidi FSI/PDI ===')
 {
   const FSI = '\u2068'
   const PDI = '\u2069'
@@ -496,7 +496,7 @@ console.log('\n=== E16 wrapBidi FSI/PDI (Batch-3 H14) ===')
   }
 }
 
-console.log('\n=== E17 ICU AST compile cache (Batch-3 H12) ===')
+console.log('\n=== E17 ICU AST compile cache ===')
 {
   for (const [tag, libPath] of [
     ['WEB', WEB],
@@ -562,7 +562,7 @@ console.log('\n=== E17 ICU AST compile cache (Batch-3 H12) ===')
   }
 }
 
-console.log('\n=== E18 smoke fuzz (Batch-3 H16) ===')
+console.log('\n=== E18 smoke fuzz ===')
 {
 
   const mines = [

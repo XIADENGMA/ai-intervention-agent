@@ -98,16 +98,16 @@ class NetworkSecurityMixin:
     """network_security 配置段的校验/读写/缓存管理。"""
 
     # 磁盘上的配置文件内容加载失败（语法错误、编码不对、结构不合法）。置位期间所有自动写入都
-    # 不碰文件：内存里是默认配置或上一份好配置，把它们写回去会覆盖用户的内容（R783）。
+    # 不碰文件：内存里是默认配置或上一份好配置，把它们写回去会覆盖用户的内容。
     # 由 ``ConfigManager._load_config`` 维护：只在内容错误、且文件非空时置位（读不到文件的
-    # OSError 可能是瞬时的——Windows 上杀毒软件或另一个进程刚好占着文件——一次瞬时错误不该
+    # OSError 可能是瞬时的（Windows 上杀毒软件或另一个进程刚好占着文件）；一次瞬时错误不该
     # 让之后的保存全部作废；0 字节的文件没有可保护的内容），成功加载（用户修好了文件、或
     # 删掉后重新生成）时清除。定义成类属性，只继承这个 mixin、没走 ``__init__`` 的宿主也读得到
     # 默认值。
     _on_disk_config_invalid: bool = False
 
     # 眼下正在生效的那一份 network_security：成功读到文件、或成功保存之后放在这里，文件读不出来时
-    # 就用它（R915）。它不随 ``invalidate_all_caches()`` 清掉——那个方法的用途是逼下一次重新读文件
+    # 就用它。它不随 ``invalidate_all_caches()`` 清掉；该方法用于逼下一次重新读文件
     # （热重载、令牌轮换要立刻生效），不是让我们忘掉正在生效的配置；而热重载时文件被改成读不了的
     # 样子，恰恰是最需要它的时候。定义成类属性，理由同上：没走 ``__init__`` 的宿主也读得到默认值。
     _network_security_last_good: dict[str, Any] | None = None
@@ -136,8 +136,8 @@ class NetworkSecurityMixin:
     def _validate_network_security_config(self, raw: Any) -> dict[str, Any]:
         """强校验并归一化 network_security（与文档/模板对齐，兼容旧字段）。
 
-        IP / 网段 / Host 名单的逐项判断在 ``web_ui_validators`` 里只有一份（R843），
-        这里只决定"哪个值进来、出错时退回什么"，再处理只有这一层认识的 ``api_token`` 两项。
+        IP / 网段 / Host 名单的校验在 ``web_ui_validators`` 统一实现；这里决定入参与出错时的回退，
+        并处理 ``api_token`` 相关字段。
         """
         default_ns_raw = self._get_default_config().get("network_security")
         default_ns = (
@@ -148,7 +148,7 @@ class NetworkSecurityMixin:
 
         if not isinstance(raw, dict):
             # 文件里写成不是表的 network_security 到不了这里：get_network_security_config 先按
-            # “读不出来”处理了（R919）；这一行只给直接调用本方法的人兜底
+            # 文件里非表类型在 ``get_network_security_config`` 已处理；此处给直接调用方兜底
             raw = {}
 
         def given_or_default(key: str) -> Any:
@@ -222,7 +222,7 @@ class NetworkSecurityMixin:
         """将 network_security 原子写回配置文件（不走通用保存逻辑，避免被排除）。
 
         文件在本进程上次读写之后被改过（另一个进程或手动编辑）时先重新加载，再在读进来的内容上
-        只改这一段：在旧内容上改会把别人的修改盖掉。读、改、写都在锁里，延迟保存插不进来（R1003）。
+        只改这一段，避免盖掉别人对其它段的修改。读、改、写都在锁里，与延迟保存互斥。
         """
         with self._lock:
             if self._on_disk_config_invalid:
@@ -237,7 +237,7 @@ class NetworkSecurityMixin:
                     import logging
 
                     logging.getLogger(__name__).debug(
-                        "[R119] _save_network_security_config_immediate "
+                        "_save_network_security_config_immediate "
                         f"_create_default_config_file 失败 (将由后续 read 兜底): "
                         f"{type(e).__name__}: {e}"
                     )
@@ -383,20 +383,20 @@ class NetworkSecurityMixin:
                     self._network_security_cache_time = current_time
                 return result
 
-            # utf-8-sig：兼容带 BOM 的配置文件，见 ConfigManager._load_config（R784）
+            # utf-8-sig：兼容带 BOM 的配置文件，与 ConfigManager._load_config 一致
             with open(self.config_file, encoding="utf-8-sig") as f:
                 content = f.read()
 
             full_config = self._parse_config_content(content)
 
-            # 只拒绝文件本身的损坏；值写坏了不让整个文件作废，逐项退回安全的值（R913）
+            # 只拒绝文件结构损坏；段内单项写坏时逐项退回安全值
             self._validate_config_structure(content)
 
             network_security_obj = full_config.get("network_security")
             if network_security_obj is not None and not isinstance(
                 network_security_obj, dict
             ):
-                # 写了，但不是表：不知道用户想要什么，和读不出来的文件一样不能放开任何东西（R919）。
+                # 不是表：无法推断意图，按不可读配置处理，不能放宽访问。
                 # 只写类型不写内容：那一行可能是贴错了地方的令牌。（None 是 JSON 里的 null，
                 # 和没写一样，走下面的默认值）
                 return self._network_security_when_unreadable(
@@ -413,7 +413,7 @@ class NetworkSecurityMixin:
             )
 
             # 拦截名单里有读不懂的东西：丢掉它，那个地址就没有被拦住。放行名单丢掉一项只是少放行一个，
-            # 这里是多放行一个，所以和读不出来的文件一样，不能放开任何东西（R920）。
+            # 黑名单项无效等于多放行一个地址，因此与整段不可读同样处理。
             block_list_problem = blocked_ips_problem(
                 network_security_config.get("blocked_ips")
             )
@@ -451,7 +451,7 @@ class NetworkSecurityMixin:
     def _network_security_when_unreadable(self, error: Exception) -> dict[str, Any]:
         """文件存在、有内容、却读不出来（TOML 语法错误、重复的键、编码不对、没有权限），或者
         ``network_security`` 写成了不是表的东西（字符串、数字、数组……）、或 ``blocked_ips`` 里有
-        读不懂的东西（不是列表、有不是 IP / 网段的条目）时用哪一份（R915、R919、R920）。
+        ``blocked_ips`` 含无效条目等不可读情形时返回哪一份生效配置。
 
         不知道用户想要什么，就不能放开任何东西：
 

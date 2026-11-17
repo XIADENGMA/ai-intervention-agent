@@ -1,25 +1,10 @@
-"""R841 — the R792 test helper must replace ``config.toml`` the way ``ConfigManager`` itself saves it.
+"""The watcher test helper must replace ``config.toml`` atomically like ``ConfigManager``.
 
-``test_the_real_watcher_thread_closes_the_gap`` (R792) failed once on CI — Python 3.13, run 39916947793
-on Dependabot pull request #127, which only raises the eslint version in two JavaScript files — with
-``assert 0.8 == 0.2 ± 2.0e-07`` *after* the assertion that the watcher had reloaded had passed.
+In-place ``write_text`` truncates briefly; a polling watcher can read an empty file, advance mtime,
+and skip a later reload after ``os.utime`` backs the timestamp down. ``os.replace`` from a temp file
+avoids torn reads.
 
-The product was fine; the helper was not.  ``World.edit`` wrote the file in place (``Path.write_text``)
-and then moved its modification time *back* to a made-up value (``os.utime``).  ``write_text`` truncates
-the file as it opens it, so for a moment ``config.toml`` is empty and carries the real clock's mtime
-(2026), far above the made-up one (2023).  The watcher thread polls every 0.2 s in that test.  A poll in
-that moment reads an empty file (the defaults, volume 80), notes the 2026 mtime and moves the epoch;
-once ``os.utime`` has set the 2023 mtime the watcher never reloads again, because it reloads only on a
-*greater* mtime.  The manager keeps 0.8 for good although the file says 20.
-
-Reproduced with the real test and the real watcher by keeping the file empty for 0.5 s between the
-truncation and the write: it fails with the CI's exact message.  The same slow writer going through a
-temp file and ``os.replace`` — what ``ConfigManager._save_config_immediate`` does — passes.  At natural
-speed (real watcher polling every millisecond, 3000 edits per way) writing in place left the manager on
-the old value after 194 edits on Linux and 36 on macOS; replacing the file, after none.
-
-A reader polling with no pause is how the first property below is checked: every state of ``config.toml`` it
-sees must be a complete one, with the mtime the helper gave it.  The second property pins the mechanism.
+Tests assert every observed file snapshot is complete and that the helper uses replace, not in-place write.
 """
 
 from __future__ import annotations

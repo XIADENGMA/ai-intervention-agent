@@ -1,12 +1,9 @@
-"""R657: ``/metrics`` reuses the MCP metrics module binding within scrapes.
+"""``/metrics`` reuses the MCP metrics module binding within scrapes.
 
-R904 changed how the helper finds the module. It used to import it on first use and
-keep the binding; it now only looks it up in ``sys.modules`` and never imports it,
-because the Web UI process that serves ``/metrics`` never runs the middleware (its two
-snapshots are always empty there) and the module imports fastmcp, which cost that
-process about 33 MiB and 230 ms for a scrape. What R657 asked for stays: one lookup
-per scrape, shared by the counter and the latency family, and a failure of one family
-does not hide the other.
+The helper no longer imports the MCP metrics module on first use; it only looks in
+``sys.modules``. The Web UI ``/metrics`` process never runs the middleware, and importing
+fastmcp costs about 33 MiB and 230 ms per scrape. One lookup per scrape is shared by the
+counter and latency families; one family's failure must not hide the other.
 """
 
 from __future__ import annotations

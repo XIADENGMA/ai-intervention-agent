@@ -14,9 +14,7 @@ _UNRESOLVED: Any = object()
 _flask_request: Any | None = _UNRESOLVED
 """Flask 的 ``request`` 代理：第一次用到时才导入（``None`` 表示没装 Flask）。
 
-R830：MCP 服务进程不加载 Flask（``import ai_intervention_agent.server`` 不会带进 Flask、
-Werkzeug 和 Jinja2），而它现在要从这里取推送标题。顶部的 ``from flask import request``
-会让这个进程为了一个标题多背一整个 Web 框架。
+MCP 服务进程不加载 Flask；``request`` 在首次需要时才导入，避免为推送标题拉上整个 Web 栈。
 """
 
 
@@ -41,8 +39,8 @@ DEFAULT_LANG = "en"
 _MESSAGES: dict[str, dict[str, str]] = {
     "en": {
         "feedback.submitted": "Feedback submitted",
-        "feedback.bodyMustBeJson": "Request body must be JSON (object)",
-        "feedback.bodyMustBeObject": "Request body must be JSON object",
+        "feedback.bodyMustBeJson": "Request body must be valid JSON, sent with Content-Type: application/json",
+        "feedback.bodyMustBeObject": "Request body must be a JSON object, not an array or a single value",
         "feedback.bodyMustBeForm": "No answer in the request: send a form (multipart/form-data or application/x-www-form-urlencoded) with feedback_text and/or selected_options, or image files in fields named image_0, image_1, ...",
         "feedback.payloadTooLarge": "Request is larger than the server accepts (limit: {limit})",
         "feedback.requestLimitsExceeded": "Request exceeds a server limit (total {limit}, {field_limit} per text field, {parts} form parts)",
@@ -54,10 +52,10 @@ _MESSAGES: dict[str, dict[str, str]] = {
         "feedback.contentUpdated": "Content updated",
         "feedback.serverError": "Internal server error",
         "server.shuttingDown": "Server is shutting down",
-        "notify.testSuccess": "Bark test notification sent! Please check your device",
+        "notify.testSuccess": "Bark test notification sent. Check your device.",
         "notify.deviceKeyEmpty": "Device Key cannot be empty",
-        "notify.sendFailedDetail": "Bark notification send failed: {detail}",
-        "notify.sendFailedConfig": "Bark notification send failed, please check configuration",
+        "notify.sendFailedDetail": "Could not send the Bark notification: {detail}",
+        "notify.sendFailedConfig": "Could not send the Bark notification. Check the configuration.",
         "notify.systemUnavailable": "Notification system unavailable",
         "notify.testFailed": "Test failed",
         "notify.countZero": "count=0, ignored",
@@ -68,7 +66,7 @@ _MESSAGES: dict[str, dict[str, str]] = {
         "notify.notTriggered": "Notification not triggered (may be disabled)",
         "notify.triggerFailed": "Trigger failed",
         "notify.configUpdated": "Notification config updated",
-        "notify.noUpdateFields": "No notification config fields to update detected",
+        "notify.noUpdateFields": "No notification config fields to update were found in the request",
         "notify.configUnavailable": "Config system unavailable",
         "notify.updateFailed": "Update failed",
         "notify.invalidFieldValue": "Invalid value for: {fields}",
@@ -79,8 +77,8 @@ _MESSAGES: dict[str, dict[str, str]] = {
     },
     "zh-CN": {
         "feedback.submitted": "反馈已提交",
-        "feedback.bodyMustBeJson": "请求体必须是 JSON（object）",
-        "feedback.bodyMustBeObject": "请求体必须是 JSON object",
+        "feedback.bodyMustBeJson": "请求体必须是合法的 JSON，并带上 Content-Type: application/json",
+        "feedback.bodyMustBeObject": "请求体必须是 JSON 对象，不能是数组或单个值",
         "feedback.bodyMustBeForm": "请求里没有答案：请发送表单（multipart/form-data 或 application/x-www-form-urlencoded），带 feedback_text 和/或 selected_options，或放在 image_0、image_1 等字段里的图片文件",
         "feedback.payloadTooLarge": "请求体超过服务器允许的上限（{limit}）",
         "feedback.requestLimitsExceeded": "请求超出服务器限制（总计 {limit}，每个文本字段 {field_limit}，最多 {parts} 个表单字段）",
@@ -106,7 +104,7 @@ _MESSAGES: dict[str, dict[str, str]] = {
         "notify.notTriggered": "通知未触发（可能已禁用）",
         "notify.triggerFailed": "触发失败",
         "notify.configUpdated": "通知配置已更新",
-        "notify.noUpdateFields": "未检测到需要更新的通知配置字段",
+        "notify.noUpdateFields": "请求里没有要更新的通知配置字段",
         "notify.configUnavailable": "配置系统不可用",
         "notify.updateFailed": "更新失败",
         "notify.invalidFieldValue": "以下字段的值无效：{fields}",
@@ -117,8 +115,8 @@ _MESSAGES: dict[str, dict[str, str]] = {
     },
     "zh-TW": {
         "feedback.submitted": "回饋已提交",
-        "feedback.bodyMustBeJson": "要求主體必須是 JSON（object）",
-        "feedback.bodyMustBeObject": "要求主體必須是 JSON object",
+        "feedback.bodyMustBeJson": "請求主體必須是有效的 JSON，並帶上 Content-Type: application/json",
+        "feedback.bodyMustBeObject": "請求主體必須是 JSON 物件，不能是陣列或單一值",
         "feedback.bodyMustBeForm": "請求中沒有答案：請傳送表單（multipart/form-data 或 application/x-www-form-urlencoded），並帶有 feedback_text 和／或 selected_options，或放在 image_0、image_1 等欄位中的圖片檔案",
         "feedback.payloadTooLarge": "請求主體超過伺服器允許的上限（{limit}）",
         "feedback.requestLimitsExceeded": "請求超出伺服器限制（總計 {limit}，每個文字欄位 {field_limit}，最多 {parts} 個表單欄位）",
@@ -144,7 +142,7 @@ _MESSAGES: dict[str, dict[str, str]] = {
         "notify.notTriggered": "通知未觸發（可能已停用）",
         "notify.triggerFailed": "觸發失敗",
         "notify.configUpdated": "通知設定已更新",
-        "notify.noUpdateFields": "未偵測到需要更新的通知設定欄位",
+        "notify.noUpdateFields": "請求中沒有要更新的通知設定欄位",
         "notify.configUnavailable": "設定系統無法使用",
         "notify.updateFailed": "更新失敗",
         "notify.invalidFieldValue": "以下欄位的值無效：{fields}",
@@ -171,8 +169,7 @@ def normalize_lang(raw: str) -> str:
 def _preferred_request_lang(accept: str) -> str | None:
     """``Accept-Language`` 里页面能说、q 值最高的语言；q 相同取先出现的，``q=0`` 表示不要。
 
-    R987：以前只看第一项，``fr-FR,zh-CN;q=0.9`` 得到英文。页面和面板现在把自己的界面语言放在这个头里，
-    其他调用方（curl、API）给什么列表都按列表算；一个也不支持时返回 ``None``，交给配置。
+    按 ``Accept-Language`` 各项的 q 值选支持的语言；都不支持时返回 ``None``，由调用方回退。
     """
     best: str | None = None
     best_q = 0.0
@@ -194,7 +191,10 @@ def _preferred_request_lang(accept: str) -> str | None:
 
 
 def detect_request_lang() -> str:
-    """从 Flask request 的 Accept-Language 头检测语言，回退到 config.toml 配置。"""
+    """从 Flask request 的 Accept-Language 头检测语言，回退到 config.toml 的 ``web_ui.language``。
+
+    配置是 ``auto``、或读不出来时用 ``DEFAULT_LANG``（``en``）；系统语言在这里不起作用。
+    """
     request_proxy = _request_proxy()
     if request_proxy is not None:
         try:
@@ -283,9 +283,7 @@ def detect_system_lang(
 ) -> str | None:
     """操作系统的显示语言，归一成 ``SUPPORTED_LANGS`` 之一；说不出来就是 ``None``。
 
-    R830：服务端在没有请求可问的时候（给手机和桌面的推送标题）没有 ``Accept-Language``，
-    也拿不到浏览器的 ``navigator.language``——页面上 ``auto`` 靠的就是它。最接近的是
-    操作系统自己的语言：
+    无 HTTP 请求时（例如推送标题）没有 ``Accept-Language``，``web_ui.language=auto`` 用操作系统显示语言：
 
     * macOS：用户全局偏好里的 ``AppleLanguages``。编辑器启动的 MCP 服务进程只有
       ``LANG=C.UTF-8``，终端里的 ``LANG`` 又只带"地区"（中文系统、美国地区是

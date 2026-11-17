@@ -1,26 +1,7 @@
-"""R101 回归：``check_i18n_{ts,js}_no_cjk.py`` 在 scan root 漂移 / 不
-存在时必须 fail-loud (exit 2)，不能 silent skip 返回 0。
+"""``check_i18n_{ts,js}_no_cjk.py`` 在 scan root 不存在时必须 exit 2，不能静默返回 0。
 
-历史 silent breakage（与 R88 / R100 同源）
------------------------------------------
-R76 重布局把 ``static/`` 从仓库根挪进 ``src/ai_intervention_agent/`` 包
-内，导致 R66 brand-color guard 的 ``DEFAULT_ROOT = "static/css"`` 解析
-后指向不存在的目录、scanner 变成 silent no-op；R88 修复时把 missing
-root 路径从 ``return 0`` 改为 ``return 2 + diagnostic``。R100 在 HTML
-template coverage 扫描器上做了同款修复。
-
-R101 把同款 anti-pattern 从两个 i18n CJK 字面量扫描器里清出去：
-
-- ``check_i18n_ts_no_cjk.py``：``_iter_ts_source_files`` 之前在
-  ``_VSCODE_ROOT`` 不存在时 ``return []``，``main()`` 看到 0
-  violations 然后 print "OK" + exit 0；
-- ``check_i18n_js_no_cjk.py``：``_iter_js_source_files`` 之前在 root
-  不存在时 ``continue``，``--scope vscode`` 且 ``packages/vscode``
-  路径漂移时整条 scope 静默 0 文件、main() 仍 print "OK"。
-
-两个 scanner 的 ``main()`` 现在都做 layer-0 path-drift sanity，
-检测到核心 scan root 不存在 → ``return 2 + stderr 诊断``。本测试
-族用 monkey-patch 模拟漂移，逐 scenario 验证 R101 修复有效。
+路径漂移曾让扫描器在空文件集上仍打印 OK。两脚本在 scan root 缺失时
+fail-loud 并写 stderr。本文件用 monkey-patch 模拟漂移场景。
 """
 
 from __future__ import annotations
@@ -70,15 +51,14 @@ class TestTsNoCjkPathDriftR101(unittest.TestCase):
             2,
             msg=(
                 f"main() returned exit {code} for non-existent _VSCODE_ROOT. "
-                f"Per R101 must be 2 (configuration drift), not 0 (silent skip)."
+                f"Must be 2 (configuration drift), not 0 (silent skip)."
             ),
         )
         self.assertIn("ERROR", stderr)
         self.assertIn("configuration drift", stderr)
 
     def test_existing_vscode_root_still_works_normally(self) -> None:
-        """sanity: 真 ``_VSCODE_ROOT`` 仍走正常扫描，不会因为 R101 改动
-        而破坏 happy-path."""
+        """真 ``_VSCODE_ROOT`` 存在时仍正常扫描。"""
         gate = _load_module("ts_b", TS_SCRIPT)
         code, _stdout, _stderr = _capture_main(gate)
         self.assertIn(
@@ -86,8 +66,8 @@ class TestTsNoCjkPathDriftR101(unittest.TestCase):
             (0, 1),
             msg=(
                 f"main() with real _VSCODE_ROOT returned {code}; expected 0 "
-                f"(clean) or 1 (violations), not 2. R101 must not regress "
-                f"happy-path."
+                f"(clean) or 1 (violations), not 2 (misconfigured root "
+                f"on happy-path)."
             ),
         )
 
@@ -127,7 +107,7 @@ class TestJsNoCjkPathDriftR101(unittest.TestCase):
         self.assertIn("configuration drift", stderr)
 
     def test_partial_drift_in_all_scope_returns_exit_2(self) -> None:
-        """``--scope all`` 时一个 root 漂移、另一个还在——partial drift 同样
+        """``--scope all`` 时一个 root 漂移、另一个还在，partial drift 同样
         必须 fail-loud（不允许"还有数据可扫所以 OK"的妥协）。"""
         gate = _load_module("js_c", JS_SCRIPT)
         bogus = REPO_ROOT / "packages" / "__r101_drift__partial__"

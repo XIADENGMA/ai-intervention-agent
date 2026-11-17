@@ -1,31 +1,14 @@
-"""R129 · ``app.js`` 已停用代码注释墓碑清理护栏。
+"""``app.js`` 里停用代码的墓碑注释清理护栏。
 
-背景
-----
-``static/js/app.js`` 在历史演进中累积了若干"已删除/已停用"的 30+ 行
-banner 注释（典型样本："内容轮询 - 已停用"、"updatePageContent() 已删除"），
-以及在两处 ``loadConfig().then() / .catch()`` 路径中重复出现的：
+``static/js/app.js`` 曾留下大量「已删除/已停用」banner 与
+``// startContentPolling() // 已停用`` 一类注释；历史可用 ``git log`` 查，
+但 ``stopContentPolling()`` 必须保留为 no-op，``closeInterface()`` 仍在调用。
 
-    // 【优化】停用 app.js 内容轮询，使用 multi_task.js 的任务轮询统一管理
-    // 原因：两个轮询系统会导致 textarea 内容被意外清空
-    // startContentPolling() // 已停用
+锁住三条不变量：
 
-这种"墓碑注释"对未来阅读者价值很低（``git log --follow`` 已经能取
-回任何被删代码的上下文），却持续占据屏幕空间。R129 把它们清理掉，
-但保留 ``stopContentPolling()`` no-op 函数本体——因为 ``closeInterface()``
-仍在调用，删除会引入 ``ReferenceError``。
-
-本测试覆盖三个反向不变量（reverse-lock）：
-
-1. **死引用注释剥光**：``startContentPolling`` 这个函数名只能出现在
-   合规说明里（即 R129 自己写的解释段落），不能再以
-   "// startContentPolling() // 已停用" 这种墓碑形式出现。
-2. **超长 banner 已合并**：单文件中的 ``// ===…(5个等号以上)`` 风格
-   分隔符行不应连续出现 ≥3 次（这是历史 banner 注释的特征——
-   形如 ``// ====== 内容轮询 - 已停用 ======``）。
-3. **关键安全合约不变**：``stopContentPolling`` 函数本体仍然存在
-   且仍可被 ``closeInterface()`` 调用，否则会引入 ReferenceError
-   并破坏关闭流程。
+1. ``startContentPolling`` 不得以 ``// xxx // 已停用`` 墓碑形式出现。
+2. 不得连续出现 ≥3 行 ``// ===…`` 分隔符（旧 banner 特征）。
+3. ``stopContentPolling`` 函数体仍在，且 ``closeInterface()`` 能调用它。
 """
 
 from __future__ import annotations
@@ -52,8 +35,8 @@ class TestNoStartContentPollingDeadCommentMarkers(unittest.TestCase):
 
     def test_no_disabled_comment_form(self) -> None:
         """禁止再次出现 ``// startContentPolling() // 已停用`` 这类死引用。"""
-        # 只允许在 R129 自身的解释段落里以 ``startContentPolling`` 字面量出现。
-        # 死注释形态要 fail：``//`` + 函数名 + ``// 已停用`` 在同一行。
+        # 解释性注释里至多出现一次函数名字面量。
+        # 同一行 ``//`` + 函数名 + ``// 已停用`` 视为墓碑，应 fail。
         pattern = re.compile(
             r"//\s*startContentPolling\s*\(\s*\)\s*//\s*已停用",
         )
@@ -66,20 +49,17 @@ class TestNoStartContentPollingDeadCommentMarkers(unittest.TestCase):
         )
 
     def test_function_name_only_appears_in_explanatory_form(self) -> None:
-        """``startContentPolling`` 全文只能出现在 R129 注释解释段落（最多 1 处）。
+        """``startContentPolling`` 在 ``app.js`` 全文至多出现 1 次。
 
-        如果将来代码中再出现 ``startContentPolling`` 调用或定义，
-        说明 R129 的"已停用→已迁移"决策被偷偷推翻——本测试要求显式
-        revisit 这个不变量并更新本文件以反映新的语义合约。
+        再次出现调用或定义意味着停用决策被推翻；须先改本测试再动源码。
         """
         occurrences = re.findall(r"startContentPolling", self.source)
-        # R129 注释最多提及 0 次 (此前的 R129 注释提到了一次, 后来删了)
-        # 但允许 ≤ 1 次以容忍未来注释里再次提到名字
+        # 允许 ≤ 1 次，容忍解释性注释里提到名字
         self.assertLessEqual(
             len(occurrences),
             1,
-            f"``startContentPolling`` 在 app.js 中出现 {len(occurrences)} 次"
-            "——R129 之后应只在解释段落保留 ≤ 1 处提及；"
+            f"``startContentPolling`` 在 app.js 中出现 {len(occurrences)} 次；"
+            "解释段落外至多保留 1 处提及。"
             f"如需新增，请同步更新本测试文档 (occurrences={occurrences[:5]})",
         )
 
@@ -104,13 +84,13 @@ class TestNoUpdatePageContentTombstone(unittest.TestCase):
         )
 
     def test_function_only_in_explanatory_form(self) -> None:
-        """``updatePageContent`` 在 app.js 中至多出现 1 次（仅本 R129 注释）。"""
+        """``updatePageContent`` 在 app.js 中至多出现 1 次。"""
         occurrences = re.findall(r"updatePageContent", self.source)
         self.assertLessEqual(
             len(occurrences),
             1,
             f"``updatePageContent`` 在 app.js 中出现 {len(occurrences)} 次；"
-            "R129 之后应只在解释段落保留 ≤ 1 处",
+            "解释段落外至多保留 1 处提及",
         )
 
 
@@ -122,11 +102,7 @@ class TestNoLongBannerCommentRuns(unittest.TestCase):
         cls.source = _read_source()
 
     def test_no_3plus_consecutive_banner_lines(self) -> None:
-        """不允许连续 3 行以上的 ``// =====...`` 分隔符。
-
-        pre-R129 的 ``// === 内容轮询 - 已停用 === \n // === \n // ...``
-        风格 banner 会触发本断言，提醒清理掉。
-        """
+        """不得连续 3 行以上的 ``// =====...`` 分隔符（旧 banner 风格）。"""
         lines = self.source.splitlines()
         run = 0
         max_run = 0
@@ -147,17 +123,15 @@ class TestNoLongBannerCommentRuns(unittest.TestCase):
             max_run,
             3,
             f"app.js 出现连续 {max_run} 行 ``// ====`` 分隔符 "
-            f"(从第 {max_run_start + 1} 行开始) ——"
-            "这是 pre-R129 banner 墓碑注释的特征，应清理后压缩成 ≤ 5 行说明",
+            f"(从第 {max_run_start + 1} 行开始)。"
+            "这是旧 banner 墓碑注释的特征，应清理后压缩成 ≤ 5 行说明",
         )
 
 
 class TestStopContentPollingStillExists(unittest.TestCase):
-    """关键安全合约：``stopContentPolling`` no-op 函数仍然必须存在。
+    """``stopContentPolling`` no-op 必须仍在。
 
-    ``closeInterface()`` 在 line 1151 附近还会调用它；如果 R129 误删了
-    函数本体，会引入 ``ReferenceError: stopContentPolling is not defined``，
-    破坏关闭流程。本测试守护这条不变量。
+    ``closeInterface()`` 仍会调用它；删本体会在关闭时抛 ``ReferenceError``。
     """
 
     @classmethod

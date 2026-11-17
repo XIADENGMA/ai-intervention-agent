@@ -1,39 +1,10 @@
-"""R294 invariant: ``_classifyHttpResponse`` helper + 2 个新 i18n keys
-让 HTTP 4xx/5xx 响应也精细分类 (cycle-28 R289 spillover lock)。
+"""``_classifyHttpResponse`` 按 HTTP status 选 i18n key；401/403 与 5xx 须有专用文案。
 
-背景
-----
-cycle-27 R289 引入 ``_classifyFetchError`` 把 JS-level error (AbortError /
-TypeError / SyntaxError) 分成 5 类。但 ``fetch()`` 默认对 HTTP 4xx/5xx
-**不抛异常** → ``response.ok == false`` 走 ``else`` 分支，原代码：
+``fetch`` 对 4xx/5xx 不抛错，原先 ``submitFeedback`` 一律显示 backend message。
+401/403 → ``status.unauthorized``；5xx → ``status.serviceUnavailable``；
+其余 → null，走 ``result.message`` fallback。
 
-.. code-block:: javascript
-
-    } else {
-      showStatus(result.message || t("status.submitFailed"), "error");
-    }
-
-把所有 HTTP 错误笼统显示 backend ``result.message``。但用户对 401/403
-应该看到"访问被拒绝，检查网络访问设置"(产品没有登录, 见 R724) 而非
-backend message；对 5xx (502/503/504) 应该"稍后重试"而非看 stack trace。
-
-R294 引入 ``_classifyHttpResponse(response)`` 按 ``status`` 分类:
-
-.. code-block:: text
-
-    status 401 / 403 → "status.unauthorized"      (访问被拒绝)
-    status 5xx       → "status.serviceUnavailable" (稍后重试)
-    其他             → null (调用方按既有 backend message + fallback)
-
-实现位置:
-
-- ``app.js`` line ~1198 新增 ``_classifyHttpResponse(response)`` helper
-- ``app.js::submitFeedback`` ``else`` 分支：``const httpKey =
-  _classifyHttpResponse(response); if (httpKey) ... else fallback``
-- ``en/zh-CN/zh-TW/_pseudo`` 各加 ``status.unauthorized`` +
-  ``status.serviceUnavailable`` 2 个 key
-- ``_PRE_RESERVED_KEYS`` + ``_WEB_RESERVED_DYNAMIC`` 加 2 个 key (dynamic
-  pattern, R291 同 lineage)
+须同步 locale 与豁免清单；``_classifyFetchError`` helper 仍须存在。
 """
 
 from __future__ import annotations
@@ -170,7 +141,7 @@ class TestNew2I18nKeysPresent(unittest.TestCase):
                 )
 
     def test_zh_cn_keys_actually_chinese(self) -> None:
-        """zh-CN 翻译必须含至少 3 个 CJK 字符 (防英文 placeholder 漏译)。"""
+        """zh-CN 翻译必须含至少 3 个 CJK 字符（防英文 placeholder 漏译）。"""
         data = _load_json(LOCALES_DIR / "zh-CN.json")
         status = data.get("status", {})
         cjk_re = re.compile(r"[\u4e00-\u9fff]")
@@ -185,7 +156,7 @@ class TestNew2I18nKeysPresent(unittest.TestCase):
             )
 
     def test_en_keys_not_identical_to_zh(self) -> None:
-        """en 和 zh-CN 翻译不能完全相同 (防漏译 placeholder)。"""
+        """en 和 zh-CN 翻译不能完全相同（防漏译 placeholder）。"""
         en = _load_json(LOCALES_DIR / "en.json").get("status", {})
         zh = _load_json(LOCALES_DIR / "zh-CN.json").get("status", {})
         for key in self.NEW_KEYS:
@@ -196,7 +167,7 @@ class TestNew2I18nKeysPresent(unittest.TestCase):
             )
 
     def test_pseudo_keys_have_bang_markers(self) -> None:
-        """pseudo locale 必须含 ``[!! ... !!]`` 标记 (i18n bootstrap 测试)。"""
+        """pseudo locale 必须含 ``[!! ... !!]`` 标记（i18n bootstrap 测试）。"""
         data = _load_json(LOCALES_DIR / "_pseudo/pseudo.json")
         status = data.get("status", {})
         for key in self.NEW_KEYS:
@@ -210,7 +181,7 @@ class TestNew2I18nKeysPresent(unittest.TestCase):
 
 
 class TestExemptionListsUpdatedWithNew2Keys(unittest.TestCase):
-    """新 2 个 dynamic key 必须同步加入 test + script 两处豁免清单 (R291 lineage)。"""
+    """两个新 dynamic key 须同时列入测试与脚本的豁免清单。"""
 
     NEW_KEYS = ("status.unauthorized", "status.serviceUnavailable")
 
@@ -233,15 +204,15 @@ class TestExemptionListsUpdatedWithNew2Keys(unittest.TestCase):
             )
 
 
-class TestR289R291LineagePreserved(unittest.TestCase):
-    """R294 必须保留 R289 既有 helper (_classifyFetchError) + R291 既有 sync 模式。"""
+class TestFetchErrorHelperStillDefined(unittest.TestCase):
+    """``_classifyFetchError`` helper 须仍在 ``app.js`` 中定义。"""
 
     def test_classify_fetch_error_helper_still_defined(self) -> None:
         src = _read(APP_JS)
         self.assertIn(
             "function _classifyFetchError(error)",
             src,
-            "R294 不能砍掉 R289 的 _classifyFetchError helper (互补，不替代)",
+            "不能砍掉 _classifyFetchError helper（与 HTTP 分类互补，不替代）",
         )
 
 

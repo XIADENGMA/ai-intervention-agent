@@ -1,24 +1,10 @@
-"""R1042: the settings panel and the "Insert code" box leave the keys of an input method alone.
+"""Settings panel and "Insert code" dialog must not handle IME composition keys.
 
-Chinese, Japanese and Korean are typed through an input method (IME). While it composes a word,
-Escape cancels the composition, Tab moves among the candidates, and the keys that confirm a word are
-the IME's. The browser still sends those ``keydown`` events to the page, marked ``isComposing`` (the
-UI Events rule) or, in Safari, as the key code 229 right after ``compositionend``.
+During IME composition, Escape, Tab and confirm keys belong to the IME. Handlers must
+return immediately when ``isComposing`` is set (or Safari key code 229 after ``compositionend``).
+Otherwise Escape closes the panel mid-composition and Tab traps focus away from candidates.
 
-The page already knew this in two places (the Enter that submits, and the slash menu), and the VS
-Code panel knew it in all of its handlers. Two page handlers did not:
-
-* the settings panel closed itself on Escape and trapped Tab, whatever the IME was doing. Its two
-  text boxes (the resubmit prompt and the suffix of every answer) are exactly where a Chinese
-  user types, so cancelling a half-typed word closed the whole panel;
-* the "Insert code" box did the same, and took Cmd/Ctrl+Enter for "insert" while a word was
-  still being composed.
-
-Now both return at once for such an event, as the panel does; the next Escape (no composition
-left) closes the dialog as before.
-
-These tests run the shipped handlers in Node, the settings one together with the real shared focus
-trap.
+Tests run the shipped handlers in Node; settings uses the real shared focus trap.
 """
 
 from __future__ import annotations

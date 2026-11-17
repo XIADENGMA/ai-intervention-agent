@@ -1,35 +1,17 @@
-"""R289 invariant: ``_classifyFetchError`` helper + 4 个新 i18n keys 提升
-错误消息精细化。
+"""``_classifyFetchError`` 与四套新 i18n 键。
 
-背景
-----
-cycle-25 R285 §2.2 修复 stale DOM 让"网络错误"误报消失，但根本问题没
-解决——任何 catch 块都笼统显示 "网络错误"（5xx、4xx、timeout、JSON
-parse 失败、stale DOM TypeError 都一样）。用户看到 "网络错误" 会本能
-重试，但如果错误是 5xx 服务端 bug，重试 30 次也不解决；如果是 stale
-DOM，应该刷新页面而非重试。
+原先各 catch 一律显示「网络错误」，超时、离线、HTML 响应、UI 渲染失败无法区分。
+``app.js`` 按 ``error.name`` / ``error.message`` 映射到：
 
-R289 引入分类 helper
--------------------
-``app.js`` 定义 ``_classifyFetchError(error)``，按
-``error.name`` + ``error.message`` 分到 5 个 i18n key:
+| error.name      | message 特征           | i18n key                      |
+|-----------------|------------------------|-------------------------------|
+| ``AbortError``  | —                      | ``status.requestTimeout``     |
+| ``TypeError``   | ``"Failed to fetch"``  | ``status.networkOffline``     |
+| ``SyntaxError`` | —                      | ``status.serverResponseInvalid`` |
+| ``TypeError``   | 其他                   | ``status.uiRenderingError``   |
+| 其他            | —                      | ``status.networkError``       |
 
-| error.name      | error.message 特征      | 分类 key                     | 用户应该做的事       |
-|-----------------|------------------------|------------------------------|---------------------|
-| ``AbortError``  | —                      | ``status.requestTimeout``    | 重试（请求超时）     |
-| ``TypeError``   | ``"Failed to fetch"``  | ``status.networkOffline``    | 检查网络             |
-| ``SyntaxError`` | —                      | ``status.serverResponseInvalid`` | 联系运维（5xx 返回 HTML）|
-| ``TypeError``   | 其他                    | ``status.uiRenderingError``  | 刷新页面             |
-| 其他            | —                      | ``status.networkError``      | 通用兜底             |
-
-``submitFeedback()`` (app.js) 的 catch 块使用此 helper。
-
-本测试锁住：
-1. ``_classifyFetchError`` helper 在 app.js 中定义
-2. 5 个分类规则全部覆盖 (5 条 return path)
-3. submitFeedback 的 catch 用 helper
-4. 4 个新 i18n keys 在 4 个 locale 文件中存在且非空
-5. zh-CN 必须真中文 / en 必须真英文 / 4 keys 双语都不能空
+``submitFeedback()`` catch 须用此 helper；四套键在四份 locale 中非空且语言正确。
 """
 
 from __future__ import annotations
@@ -111,7 +93,7 @@ class TestClassifyFetchErrorHelperDefined(unittest.TestCase):
             "function _classifyFetchError(error)",
             self.clean,
             "app.js 必须定义 ``function _classifyFetchError(error)``"
-            "（R289 错误消息分类 helper）",
+            "（fetch 错误分类 helper）",
         )
 
     def test_helper_handles_5_categories(self) -> None:
@@ -141,7 +123,7 @@ class TestClassifyFetchErrorHelperDefined(unittest.TestCase):
                 f'"{key}"',
                 body,
                 f'_classifyFetchError must return `"{key}"` for at least '
-                f"one error category (R289 §5-category mapping)",
+                f"one error category",
             )
 
     def test_helper_dispatches_on_abort_error(self) -> None:
@@ -288,7 +270,7 @@ class TestExistingNetworkErrorPreserved(unittest.TestCase):
             self.assertIn(
                 "networkError",
                 data.get("status", {}),
-                f"{locale} status.networkError 必须保留（R289 helper fallback 仍用它）",
+                f"{locale} status.networkError 必须保留",
             )
 
 

@@ -1,41 +1,9 @@
-"""R896：标签栏下方的“循环信息卡片”去掉，代码块鼠标移上去不再有动效。
+"""任务 loop 信息卡片与代码块 hover 动效已从 Web 与 VS Code 前端移除。
 
-现象
-====
-
-* 任务带 loop 字段（``loop_id`` / ``loop_phase`` / ``iteration_label`` / ``loop_objective`` /
-  ``success_criteria``）时，Web 页面和 VS Code 面板的标签栏下面会多出一张卡片：loop id、阶段、轮次三个小标签，
-  “循环目标”“完成标准”两行，还有一个“历史轮次”折叠面板（点开会请求 ``GET /api/loops``）。真实 Chrome 里这张卡片
-  占了约 140 px 的高度，维护者觉得它占位置、没什么用，要求整个清掉。
-* 鼠标移到代码块上，容器会突然多出一层大投影（暗色主题还把边框提亮）。基础规则本来写着 ``box-shadow: none``、
-  ``transition: none``，旁边还有几条“取消 hover 效果”的空规则，但样式表后面又有两条同选择器的规则把投影加了回来，
-  层叠的结果是 hover 有效果。维护者要求去掉这个效果。
-
-现在
-====
-
-* 卡片整个去掉：Web 的 ``#task-loop-context`` 和 VS Code 的 ``#taskLoopContext`` 两块标记，两边的样式、渲染脚本和
-  “历史轮次”脚本（``updateLoopContext``、``toggleLoopHistory`` 等），两边的文案键（Web 的 ``page.loop*`` 八个，
-  VS Code 的 ``ui.loop.*`` 八个，含 pseudo 语言和 ``i18n-keys.d.ts``）都没有了。
-* 留下的：后端对 ``loop_*`` 的接收、存储、沿用（R803）、台账和 ``GET /api/loops``；任务标签上的 ``iter-3`` 小徽标
-  （``.task-tab-iter``）；``header_label`` 给标签页起的名字（它的 ``updateHeaderChip`` 在 R999 删掉了：那个 chip
-  从 R699 / R700 起两边都被藏着）。因为页面不再显示这些字段，``interactive_feedback``
-  的参数描述不再说“显示在提示上方”，``success_criteria`` 还提醒 agent：人必须读到的内容写进 ``message``。
-* 代码块容器没有任何 ``:hover`` 规则（也没有互相抵消的空规则）；它的投影在任何状态下都是 ``none``。复制按钮自己的
-  hover 变色（浅色主题）不动，VS Code 面板的代码块工具栏也不动。
-
-契约
-====
-
-1. Web 的模板、脚本、样式（含压缩版）里找不到卡片的任何标记、函数、类名、文案键和 ``/api/loops`` 请求；
-2. VS Code 的 ``webview.ts`` / ``webview-ui.js`` / ``webview.css`` / ``i18n-keys.d.ts`` 里同样找不到，面板脚本也不再读
-   ``loop_id`` 等字段；
-3. 六个语言文件（Web 三个 + VS Code 三个）和两个 pseudo 文件里没有 loop 文案键；
-4. 任务标签上的 ``iteration_label`` 徽标两边都还在，标签页仍以 ``header_label`` 命名（R999 起没有 ``updateHeaderChip``）；
-5. ``interactive_feedback`` 仍带五个 ``loop_*`` 参数，``GET /api/loops`` 仍在；五个参数描述里没有“页面会显示它”的旧说法，
-   ``success_criteria`` 提醒写进 ``message``，``iteration_label`` 说明它是标签上的徽标；
-6. ``main.css`` 与 ``main.min.css`` 里没有任何选择器同时含 ``code-block-container`` 和 ``:hover``；以代码块容器为主体的规则
-   （任何伪类）的 ``box-shadow`` 只能是 ``none``、``transform`` 只能是 ``none``；复制按钮在浅色主题里仍有自己的 hover 变色。
+前端不再有 loop 卡片 DOM、脚本、样式与 i18n 键；``GET /api/loops`` 与
+``interactive_feedback`` 的 ``loop_*`` 参数仍在，描述不再声称页面会显示它们。
+任务标签 ``iteration_label`` 徽标与 ``header_label`` 保留。代码块容器无 ``:hover``
+阴影或 transform（复制按钮 hover 除外）。
 """
 
 from __future__ import annotations
@@ -260,7 +228,7 @@ def test_the_tab_still_shows_the_iteration_badge() -> None:
 
 
 def test_header_label_still_names_the_tab() -> None:
-    # R999 removed updateHeaderChip: its chip had been hidden on both sides since R699 / R700.
+    # updateHeaderChip 已删除；此前 chip 在两边均未显示。
     assert "displayName = clampTabHeaderLabel(task.header_label);" in _text(WEB_JS)
     assert "clampTabHeaderLabel(task.header_label)" in _text(VS_JS)
     for path in (WEB_JS, VS_JS):

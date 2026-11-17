@@ -237,7 +237,7 @@
     __cfgEl && __cfgEl.getAttribute('data-server-url')
       ? __cfgEl.getAttribute('data-server-url')
       : ''
-  // R987 (the web page does the same in i18n.js): requests to the server's API say which language
+  // Same as i18n.js on the web page: API requests name the language
   // the panel speaks, so the server writes back (a refused answer, a rejected setting) in the
   // panel's language rather than VS Code's. A request that already names a language keeps it.
   function installRequestLanguage(serverUrl) {
@@ -973,8 +973,8 @@
   let prismLoadPromise = null
   let markedOptionsConfigured = false
 
-  // Emphasis next to Chinese, Japanese and Korean text (R1057) and a bound on the time marked can
-  // spend on emphasis, strikethrough and long runs (R1061), as a marked extension for
+  // Emphasis next to Chinese, Japanese and Korean text and a bound on the work marked does
+  // for emphasis, strikethrough and long runs, as a marked extension for
   // marked.use(...); null when this marked has no emStrong tokenizer to build on. The same code
   // as DOMSecurity.cjkFriendlyEmphasis in the page's dom-security.js (this file is the VS Code
   // panel's own script, it cannot load that one); the explanation is there.
@@ -1110,7 +1110,7 @@
     return extension
   }
 
-  // Raw HTML in the agent's message is shown as text (R1058), as a marked extension for
+  // Raw HTML in the agent's message is shown as text, as a marked extension for
   // marked.use(...). The same code as DOMSecurity.rawHtmlAsText in the page's dom-security.js (this
   // file is the panel's own script, it cannot load that one); the explanation is there. The server's
   // Python-Markdown (web_ui_markdown.py) does the same, so the panel shows one message the same way
@@ -1155,7 +1155,7 @@
             }
           },
           // After the tag that opens a <code>, <pre>, <kbd> or <script> run, marked stops escaping the text
-          // (it expects that tag to come out as HTML); here the tag never does (R1058)
+          // (it expects that tag to come out as HTML); here the tag never does
           walkTokens(token) {
             if (token.type === 'text' && token.escaped) token.escaped = false
           }
@@ -1167,7 +1167,7 @@
         headerIds: false,
         mangle: false
       })
-      // raw HTML is shown as text instead of dropped (R1058); its own try: a marked that cannot take it keeps
+      // raw HTML is shown as text instead of dropped; its own try: a marked that cannot take it keeps
       // the configuration above, which drops it
       try {
         const rawText = rawHtmlAsText()
@@ -1571,12 +1571,16 @@
   let autoSubmitAttempted = {}
 
   let lastFeedbackTypingAtMs = 0
+  // The task that was on screen at the last keystroke (null: none was).  The stamp above
+  // says when somebody typed; this says in which task, because one box serves all tasks and a
+  // keystroke in one of them is no sign of life in the next one.
+  let lastFeedbackTypingTaskId = null
   let typingAutoExtendInFlight = false
   let typingAutoExtendNextAtMs = 0
   let typingAutoExtendBlockedTasks = {}
   const TYPING_HOLD_IDLE_MS = 10 * 1000
   const TYPING_HOLD_TRIGGER_S = 15
-  // R883: at least this long between two typing extensions, whether the last one worked or
+  // at least this long between two typing extensions, whether the last one worked or
   // not.  A failing request (429, 5xx, offline) would otherwise be retried on every
   // one-second tick; 6 s keeps the panel under the 10-per-minute limit of the extend route.
   const TYPING_EXTEND_MIN_GAP_MS = 6 * 1000
@@ -1603,7 +1607,7 @@
   let taskTextareaContents = {}
   let taskOptionsStates = {}
   let taskImages = {}
-  // R938: the options and recommendations of each task whose config was shown (rememberTaskOptionSet);
+  // the options and recommendations of each task whose config was shown (rememberTaskOptionSet);
   // the task list carries no options, and a task's countdown can end while another one is on screen.
   let taskOptionSets = {}
 
@@ -1715,7 +1719,7 @@
     }, UI_STATE_SAVE_DEBOUNCE_MS)
   }
 
-  // R980: the extension host keeps the images attached to each task, so that they come back when
+  // the extension host keeps the images attached to each task, so that they come back when
   // VS Code recreates the hidden panel; setState keeps the text, not megabytes of images. Nothing
   // is sent before the host has handed back what it kept, or the empty start would wipe it.
   let keptImagesReceived = false
@@ -1787,7 +1791,7 @@
     schedulePersistUiState()
   }
 
-  // R938: a reload keeps the saved ticks, so it keeps the option sets they need with them.
+  // a reload keeps the saved ticks, so it keeps the option sets they need with them.
   function optionSetsOfTasksWithSavedTicks() {
     const kept = {}
     for (const taskId in taskOptionSets) {
@@ -1836,7 +1840,7 @@
   let pollSuggestedDelayMs = null
   let pollAbortController = null
   let pollingInFlight = false
-  // R932: counts the task switches made in the panel, and names the one whose activation the server
+  // counts the task switches made in the panel, and names the one whose activation the server
   // has not answered yet (0 when none). A poll that started before a switch, or runs while one is
   // unanswered, still names the previous task as the server's active one.
   let panelSwitchSeq = 0
@@ -1858,9 +1862,9 @@
   // A stream that the server accepts and then drops at once must not restart the back-off: it goes
   // back to 1 s only after a stream that lived this long (the extension host uses the same 10 s).
   const SSE_STABLE_CONNECTION_MS = 10000
-  // R926: the longest wait between two reconnect attempts while the server cannot be reached (the
+  // the longest wait between two reconnect attempts while the server cannot be reached (the
   // page uses the same caps). A server that is down refuses at once, so trying this often costs
-  // next to nothing; after an opened stream that dropped (R821) the old 30 s cap stays.
+  // next to nothing; after an opened stream that dropped the old 30 s cap stays.
   const SSE_RECONNECT_MAX_MS = 5000
   const SSE_RECONNECT_MAX_AFTER_DROP_MS = 30000
 
@@ -1870,7 +1874,7 @@
   let lastTaskIds = new Set()
 
   let hasInitializedTaskIdTracking = false
-  // R926: a poll failed before the first list was read. That list then holds what arrived while
+  // a poll failed before the first list was read. That list then holds what arrived while
   // the panel could not reach the server (the server is started by the first question), and its
   // open tasks are announced instead of being taken for what the user has already seen.
   let serverUnreachableBeforeTracking = false
@@ -1921,7 +1925,7 @@
         scheduleNextPoll(POLL_SSE_FALLBACK_MS, pollingToken)
       }
 
-      // R837: the stream only carries what happens from now on, and the replay behind
+      // the stream only carries what happens from now on, and the replay behind
       // last_event_id cannot be relied on (a restarted server numbers its events from 1 again),
       // so what happened before the subscription is read once, from the list itself.
       if (_sseDebounceTimer) clearTimeout(_sseDebounceTimer)
@@ -2035,7 +2039,7 @@
     pollingVisibilityHandlerInstalled = true
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
-        // R926: while the panel is hidden the extension host announces new tasks, so a first list
+        // while the panel is hidden the extension host announces new tasks, so a first list
         // read after the panel is shown again must not announce them a second time.
         serverUnreachableBeforeTracking = false
         stopPolling()
@@ -2361,8 +2365,8 @@
 
       }
 
-      // R1050: assigning `value` raises nothing, so tell the listeners of the box the way the page
-      // does (R734) and `restoreUnsentText` does: one `input` once value, caret and focus are final.
+      // assigning `value` raises nothing, so tell the listeners of the box the way the page
+      // does and `restoreUnsentText` does: one `input` once value, caret and focus are final.
       // The listener keeps the draft, the height and the saved state, and stamps the typing marker
       // that holds the countdown of a task about to close while somebody is editing it.
       textarea.dispatchEvent(new Event('input', { bubbles: true }))
@@ -2670,6 +2674,7 @@
         textarea.addEventListener('input', () => {
 
           lastFeedbackTypingAtMs = Date.now()
+          lastFeedbackTypingTaskId = activeTaskId || null
           if (activeTaskId) {
             taskTextareaContents[activeTaskId] = textarea.value || ''
           }
@@ -2685,7 +2690,7 @@
           if (e && e.isComposing) return
           if (ctrlOrCmd && isEnter) {
             e.preventDefault()
-            // R943: a held key repeats; once the answer has gone out, it would send the draft
+            // a held key repeats; once the answer has gone out, it would send the draft
             // of the next task.
             if (e.repeat) return
             submitFeedback()
@@ -3001,7 +3006,7 @@
     const runId = pollingRunId
     activePollingRunId = runId
     const isCurrentPollRun = () => activePollingRunId === runId
-    // R932: a switch made after this poll started, or one the server has not answered yet, wins
+    // a switch made after this poll started, or one the server has not answered yet, wins
     // over what this poll says the active task is; the poll is made again once the switch is answered.
     const switchSeqAtStart = panelSwitchSeq
     let heldBySwitch = false
@@ -3191,8 +3196,8 @@
       return true
     } catch (error) {
       if (error && (error.name === 'AbortError' || error.code === 20)) {
-        // R934: still this run, so its own timeout aborted it (a newer poll or stopPolling would
-        // have moved the run on): the server did not answer, as the extension host counts it (R925).
+        // still this run, so its own timeout aborted it (a newer poll or stopPolling would
+        // have moved the run on): the server did not answer, as the extension host counts it.
         if (isCurrentPollRun() && !hasInitializedTaskIdTracking) {
           serverUnreachableBeforeTracking = true
         }
@@ -3224,7 +3229,7 @@
     }
   }
 
-  // R1066: one place says what "this tab is the one on screen" means: the look (``active``) and what a
+  // one place says what "this tab is the one on screen" means: the look (``active``) and what a
   // screen reader and the Tab key are told (``aria-selected``, and the one tab in the tab order, the way
   // the page does it in ``multi_task.js``).
   function paintTabActive(tab, isActive) {
@@ -3254,9 +3259,9 @@
     }
   }
 
-  // R1066: [ and ] switch the task, as on the page (R977). Not in a text field, where they are typed; not
+  // [ and ] switch the task, as on the page. Not in a text field, where they are typed; not
   // while a dialog is over the answer (the settings, the large picture); once per press (every switch asks
-  // the server to activate the task, which that route allows 60 times a minute: R1032). Alt and Ctrl+Alt
+  // the server to activate the task, which that route allows 60 times a minute). Alt and Ctrl+Alt
   // are the ways the layouts that have no bracket key of their own type one (German, French ... AltGr).
   function isTextEntryTarget(target) {
     if (!target) return false
@@ -3374,7 +3379,7 @@
     return normalizedImages
   }
 
-  // R928: the option boxes on screen belong to the task whose config was rendered last, which is
+  // the option boxes on screen belong to the task whose config was rendered last, which is
   // not always activeTaskId: switchToTask points it at the next task before that task's config
   // arrives.
   function taskWhoseOptionsAreOnScreen() {
@@ -3564,7 +3569,7 @@
     }
   }
 
-  // R982 (R981 on the web page): text typed for a question that closed before it was sent is
+  // Same on the web page: text typed for a question that closed before it was sent is
   // offered back above the answer box until it is restored or dismissed. The panel empties the
   // box when it sends an answer, so text still there never went out from here. The box keeps the
   // closed question's text until the next question's config arrives, so the bar waits for that,
@@ -3754,7 +3759,7 @@
     }
   }
 
-  // R1040: the server keeps a header_label at 16 code points once it is stripped
+  // the server keeps a header_label at 16 code points once it is stripped
   // (HEADER_LABEL_MAX_LENGTH). `slice` counts UTF-16 units, so an emoji (two units) took the place of
   // two characters, and a cut through the middle of one left half of it, which the browser draws as a
   // replacement sign. The Web page has the same function.
@@ -3773,7 +3778,7 @@
       hideTabs()
       lastTasksHash = ''
       clearAllTabCountdowns()
-      // R952: the prune runs also when the task on screen changed, which || would skip.
+      // the prune runs also when the task on screen changed, which || would skip.
       const pruned = pruneTaskLocalState(new Set())
       if (activeTaskChanged || pruned) {
         schedulePersistUiState()
@@ -3853,7 +3858,7 @@
     const activeTaskIdSet = taskTabsState.activeTaskIdSet
     const tabsScroll = document.getElementById('tasksTabsScroll') || container
 
-    // R952: answering the task on screen changes it, and that is when the answered task leaves a
+    // answering the task on screen changes it, and that is when the answered task leaves a
     // tab countdown, a deadline and a draft behind; || would skip the prune right then.
     const pruned = pruneTaskLocalState(activeTaskIdSet)
     if (activeTaskChanged || pruned) {
@@ -3866,10 +3871,10 @@
       tab.setAttribute('role', 'tab')
       tab.dataset.taskId = task.task_id
 
-      // R1066: the selected tab is the task the answer box belongs to (activeTaskId, which was just
-      // reconciled with the list, so exactly one tab is it). The server's own idea of which task is active
-      // is the dot; as a second reason to look selected it put two tabs in the tablist when the two disagreed
-      // (the quick path above and every switch already go by activeTaskId alone).
+      // the selected tab is the task the answer box belongs to (activeTaskId, which was just
+      // reconciled with the list, so at most one tab is it). The server's idea of which task is active
+      // only colours the dot: as a second reason to look selected it put two tabs in the tablist when
+      // the two disagreed (the quick path above and every switch already go by activeTaskId alone).
       const isUiActive = !!(activeTaskId && task.task_id && task.task_id === activeTaskId)
       paintTabActive(tab, isUiActive)
 
@@ -4303,7 +4308,7 @@
     tabCountdownRemaining = {}
   }
 
-  // R960: the ring shows the share of the countdown that is left, so its total follows the task
+  // the ring shows the share of the countdown that is left, so its total follows the task
   // when a typing extension (here or in another window) makes the countdown longer.
   function setTabCountdownTotal(taskId, totalSeconds) {
     const state = tabCountdownTimers[taskId]
@@ -4328,7 +4333,7 @@
     })
   }
 
-  // R986 (the web page does the same): a task whose countdown was switched off through the API
+  // Same on the web page: a task whose countdown was switched off through the API
   // (freeze) keeps no ring and no ticking state. The tabs are rebuilt only when a status changes.
   function stopTabCountdownOf(taskId) {
     if (!taskId) return
@@ -4382,7 +4387,7 @@
       if (!data || !data.success || !data.task) return null
 
       const t = data.task || {}
-      // R952: an answered task is not one to show again; its countdown (0 s left) would answer it
+      // an answered task is not one to show again; its countdown (0 s left) would answer it
       // a second time.
       if (t.status === 'completed') return null
       const prompt = t.prompt ? String(t.prompt) : ''
@@ -4425,7 +4430,7 @@
     }
   }
 
-  // isOutranked (R932): true once a task switch has overtaken this poll; what came back then is not
+  // isOutranked: true once a task switch has overtaken this poll; what came back then is not
   // applied.
   async function pollConfig(fetchOptions, isOutranked) {
     const tryFallback = async reason => {
@@ -4553,7 +4558,7 @@
   let markdownRenderSeq = 0
 
   function schedulePromptEnhancements(markdownContent, promptKey, renderSeq) {
-    // R903: the images are marked at once (a click on one must not wait for an idle moment); the rest waits.
+    // the images are marked at once (a click on one must not wait for an idle moment); the rest waits.
     enablePromptImageZoom(markdownContent)
 
 
@@ -4765,7 +4770,7 @@
           const focusTarget = document.getElementById('feedbackText')
           if (focusTarget && typeof focusTarget.focus === 'function') {
             focusTarget.focus()
-            log('Focused feedback textarea for next task (R692)')
+            log('Focused feedback textarea for next task')
           }
         } catch (e) {
 
@@ -5311,12 +5316,15 @@
   }
 
   function isUserActivelyTyping() {
+    // Typing counts for the task it was done in and for no other (see the page).  A
+    // keystroke made when no task was on screen (no owner) counts for the task that comes next.
+    if (lastFeedbackTypingTaskId && lastFeedbackTypingTaskId !== activeTaskId) return false
     return lastFeedbackTypingAtMs > 0 && Date.now() - lastFeedbackTypingAtMs < TYPING_HOLD_IDLE_MS
   }
 
   function maybeAutoExtendCountdownForTyping(taskId, remaining) {
     if (!taskId) return
-    // R883: no "remaining <= 0" cut-off.  While the panel holds at zero because the user is
+    // no "remaining <= 0" cut-off.  While the panel holds at zero because the user is
     // still typing, the task is still on the backend for BACKEND_BUFFER more seconds, and one
     // more extension is what keeps it there; skipping it let the backend close a task
     // somebody was typing into.  `!(x <= n)` also rejects NaN.
@@ -5328,7 +5336,7 @@
 
     typingAutoExtendInFlight = true
     typingAutoExtendNextAtMs = Date.now() + TYPING_EXTEND_MIN_GAP_MS
-    // R883: `reason: 'typing'` tells the server not to charge the quota of manual extensions.
+    // `reason: 'typing'` tells the server not to charge the quota of manual extensions.
     fetch(SERVER_URL + '/api/tasks/' + encodeURIComponent(taskId) + '/extend', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -5340,7 +5348,7 @@
           const code = (res.data && res.data.code) || 'unknown'
           if (code === 'extends_limit_reached') {
             // The server will not extend this task for typing any more: either the task has
-            // used up its typing extensions (30), or the server is from before R883 and
+            // used up its typing extensions (30), or the server is from before and
             // charges them to the 3 manual ones and ignores `reason`.  Stop asking, and stop
             // holding at zero (see tick): the typed text is submitted instead.
             typingAutoExtendBlockedTasks[taskId] = true
@@ -5417,7 +5425,7 @@
       if (remainingSeconds <= 0) {
 
         if (isUserActivelyTyping()) {
-          // R883: hold only while the server may still extend; once it has refused
+          // hold only while the server may still extend; once it has refused
           // (typingAutoExtendBlockedTasks), fall through and submit what was typed.
           if (!typingAutoExtendBlockedTasks[taskId]) return
         }
@@ -5441,7 +5449,7 @@
     return activeTaskId === taskId
   }
 
-  // R955: a deadline moved in another window (typing there extends it) reaches this one through the
+  // a deadline moved in another window (typing there extends it) reaches this one through the
   // event stream, which a hidden panel does not hold, so a countdown here can end on a deadline that
   // is no longer the task's. Before answering, the server says how the task stands: 'due' (answer
   // it; also when it cannot say), 'closed' (answered, gone, or its countdown turned off), or 'later'
@@ -5485,7 +5493,7 @@
       return
     }
 
-    // R951: the image the reviewer is adding is the answer, not the resubmit prompt. The next
+    // the image the reviewer is adding is the answer, not the resubmit prompt. The next
     // config poll starts the countdown again, and by then the image is in the composer.
     const composerTaskId = taskId || activeTaskId || (currentConfig && currentConfig.task_id) || ''
     if (getPendingImageUploadCount(composerTaskId) > 0) {
@@ -5530,7 +5538,7 @@
       return
     }
     // While the server was asked, the reviewer may have moved to another task; the tab countdown
-    // of this one answers it in the background (R938).
+    // of this one answers it in the background.
     if (taskId && activeTaskId && taskId !== activeTaskId) {
       delete autoSubmitAttempted[taskId]
       return
@@ -5538,7 +5546,7 @@
 
     const typedText = collectTypedFeedbackForAutoSubmit(taskId)
     const typedOptions = collectSelectedOptionsForAutoSubmit()
-    // R936: images the reviewer attached are an answer too, also without a word or a tick.
+    // images the reviewer attached are an answer too, also without a word or a tick.
     const imageCount = countSendableUploadedImages()
     if ((typedText && typedText.trim()) || typedOptions.length > 0 || imageCount > 0) {
       log(
@@ -5596,9 +5604,9 @@
       return
     }
 
-    // R940: the reviewer may have switched tasks while the prompt was on its way; the composer then
+    // the reviewer may have switched tasks while the prompt was on its way; the composer then
     // holds the other task's images, so the task that left the screen is answered from what was
-    // saved for it, the way R938 answers a task in the background.
+    // saved for it, the same way as the countdown of a task in the background answers it.
     if (taskId && activeTaskId && taskId !== activeTaskId) {
       delete autoSubmitAttempted[taskId]
       await autoSubmitBackgroundTask(taskId)
@@ -5637,7 +5645,7 @@
     return ''
   }
 
-  // R924: the options the reviewer chose when the countdown ends. A box the AI pre-checked
+  // the options the reviewer chose when the countdown ends. A box the AI pre-checked
   // (`default: true`) and nobody touched is the AI's own suggestion, not an answer, so boxes that
   // still stand exactly as recommended count as no choice at all: the task then gets the typed
   // text alone, or the resubmit prompt when nothing was typed. Any difference from the
@@ -5665,7 +5673,7 @@
     return changedByReviewer ? selected : []
   }
 
-  // R938 (user decision): the countdown of a task that is not on screen answers it too; the task on
+  // the countdown of a task that is not on screen answers it too; the task on
   // screen is answered by the main countdown (autoSubmit), so autoSubmitBackgroundTask leaves it.
   function answerTaskWhoseTabCountdownEnded(taskId) {
     autoSubmitBackgroundTask(taskId).catch(e => {
@@ -5673,18 +5681,18 @@
     })
   }
 
-  // R938: what was saved for a task that is not on screen answers it: its text, its ticks when they
-  // differ from the recommendation (R924), its images (R936); with none of these, the resubmit
+  // what was saved for a task that is not on screen answers it: its text, its ticks when they
+  // differ from the recommendation, its images; with none of these, the resubmit
   // prompt. The composer, the Submit button and the main countdown belong to the task on screen and
   // stay as they are. A refusal is only logged: nobody is looking at this task, and the next task
   // list restarts its tab countdown, so the attempt is repeated once the retry interval has passed.
   // There is no fallback to /api/submit, which would answer the task on screen.
   async function autoSubmitBackgroundTask(taskId) {
     if (!taskId || taskId === activeTaskId) return false
-    // R952: a task the list already shows as answered has its answer; the server would refuse
+    // a task the list already shows as answered has its answer; the server would refuse
     // another with 409.
     if (!isTaskStillOpenForLocalState(taskId)) return false
-    // R951: an image still being processed for this task is not among its saved images yet; the
+    // an image still being processed for this task is not among its saved images yet; the
     // next task list starts the tab countdown again.
     if (getPendingImageUploadCount(taskId) > 0) {
       log('Background auto-submit for ' + taskId + ' waits for an image still being processed')
@@ -5697,7 +5705,7 @@
     if (submitBackoffUntilMs && now < submitBackoffUntilMs) return false
     autoSubmitAttempted[taskId] = now
 
-    // R955: the deadline this tab countdown ended on may be one another window has moved.
+    // the deadline this tab countdown ended on may be one another window has moved.
     const onServer = await askServerWhetherDue(taskId)
     if (onServer.state === 'closed') return false
     if (onServer.state === 'later') {
@@ -5717,7 +5725,7 @@
     const options = collectSavedOptionsForTask(taskId)
     const images = sendableSavedImages(taskId)
     let text = savedText
-    // R1099: with nothing of the reviewer's, the answer is the resubmit prompt alone, and says so.
+    // with nothing of the reviewer's, the answer is the resubmit prompt alone, and says so.
     let resubmitPromptOnly = false
     if (!savedText.trim() && options.length === 0 && images.length === 0) {
       const prompts = await fetchFeedbackPrompts()
@@ -5779,8 +5787,8 @@
     }
   }
 
-  // R938: the saved ticks of a task that is not on screen, by the rule of R924: they count only when
-  // they differ from the recommendation, and then every ticked option is sent.
+  // the saved ticks of a task that is not on screen count only when they differ from the
+  // recommendation, and then every ticked option is sent.
   function collectSavedOptionsForTask(taskId) {
     const known = taskOptionSets[taskId]
     const options = known && Array.isArray(known.options) ? known.options : []
@@ -5797,7 +5805,7 @@
     return changedByReviewer ? selected : []
   }
 
-  // R938: the saved images of a task that is not on screen that would really go out (data URLs that
+  // the saved images of a task that is not on screen that would really go out (data URLs that
   // decode), ready for the form.
   function sendableSavedImages(taskId) {
     const images = Array.isArray(taskImages[taskId]) ? taskImages[taskId] : []
@@ -5825,7 +5833,7 @@
       return
     }
 
-    // R951: an image joins the composer once it is processed. An answer sent before that goes
+    // an image joins the composer once it is processed. An answer sent before that goes
     // without it, and the image, finished for a task already answered, is thrown away.
     const composerTaskId = activeTaskId || (currentConfig && currentConfig.task_id) || ''
     if (getPendingImageUploadCount(composerTaskId) > 0) {
@@ -5849,7 +5857,7 @@
       })
     }
 
-    // R974: as on the web page, an answer with no text, no ticked option and no readable image is
+    // as on the web page, an answer with no text, no ticked option and no readable image is
     // not sent; the agent would read it as the reviewer having given nothing.
     if (!feedbackText && selected.length === 0 && countSendableUploadedImages() === 0) {
       showToast(t('ui.submit.empty'), {
@@ -5972,11 +5980,11 @@
     return true
   }
 
-  // R854: the server says why it refused an answer in `message`, in the language of the request (409:
+  // the server says why it refused an answer in `message`, in the language of the request (409:
   // the task already has an answer; 413: the request is too large). Anything else (a proxy's HTML
   // page, a body without a message) leaves the status code to speak. The headers have arrived by now
   // and the request's own timer is gone, so a body that never comes must not hold the panel: the wait
-  // is short. `reason` is '' when there is nothing to show, `code` the machine-readable `error` (R954)
+  // is short. `reason` is '' when there is nothing to show, `code` the machine-readable `error`
   // or ''; never throws.
   async function readSubmitFailure(response) {
     let timer = null
@@ -6005,7 +6013,7 @@
     }
   }
 
-  // onlyTheResubmitPrompt (R954): the countdown answers with the resubmit prompt, nothing of the
+  // onlyTheResubmitPrompt: the countdown answers with the resubmit prompt, nothing of the
   // reviewer's.
   async function submitWithData(text, options, taskIdOverride, onlyTheResubmitPrompt) {
 
@@ -6046,7 +6054,7 @@
       const formData = new FormData()
       formData.append('feedback_text', text)
       formData.append('selected_options', JSON.stringify(options))
-      // R1099: the countdown answers with the resubmit prompt alone. Saying so lets the server count
+      // the countdown answers with the resubmit prompt alone. Saying so lets the server count
       // the round as "nobody answered" (the AI reads the next of resubmit_followups), not as a person.
       if (onlyTheResubmitPrompt) formData.append('auto_resubmit', '1')
 
@@ -6182,7 +6190,7 @@
         }
 
         const failure = await readSubmitFailure(response)
-        // R954: another window (the page, a second panel) answered first. This answer held nothing
+        // another window (the page, a second panel) answered first. This answer held nothing
         // of the reviewer's, so nothing was lost and nothing is reported.
         if (
           onlyTheResubmitPrompt &&
@@ -6389,7 +6397,7 @@
       let currentHeight = height
 
       const canvas = document.createElement('canvas')
-      // R1016: a canvas without alpha starts out black, so every transparent pixel drawn on it
+      // a canvas without alpha starts out black, so every transparent pixel drawn on it
       // turns black. PNG and WebP can both be transparent, and a WebP is exported as a WebP,
       // which can carry it; JPEG and BMP cannot.
       const ctx = canvas.getContext('2d', {
@@ -6604,7 +6612,7 @@
     }
   }
 
-  // R903: an image of the agent's message, or one the user attached, opens large when it is clicked
+  // an image of the agent's message, or one the user attached, opens large when it is clicked
   // (Enter or Space on it, when Tab has brought focus there).  The viewer is a dialog of its own
   // (#imageViewer).  The panel is narrow, so an image shown to fit is hardly larger than the one in the
   // message; what the viewer is for is its second state, the image at its own size, to scroll through.
@@ -6807,7 +6815,7 @@
     if (!parts || !isImageViewerOpen()) return false
     parts.viewer.classList.add('hidden')
     parts.viewer.classList.remove(IMAGE_VIEWER_ACTUAL_CLASS, IMAGE_VIEWER_ENLARGE_CLASS)
-    // The element lets go of the image: up to 8 MB that nobody is looking at.
+    // The element lets go of the image: up to 10 MB that nobody is looking at.
     parts.image.removeAttribute('src')
     parts.image.alt = ''
     parts.caption.textContent = ''
@@ -6927,7 +6935,7 @@
       const removeBtn = document.createElement('button')
       removeBtn.className = 'image-remove'
       removeBtn.textContent = '×'
-      // R1066: the cross is no name. The key is the one the language switch re-translates.
+      // the cross is no name. The key is the one the language switch re-translates.
       const removeLabel = t('ui.image.remove')
       removeBtn.title = removeLabel
       removeBtn.setAttribute('aria-label', removeLabel)
@@ -6949,7 +6957,7 @@
     }
   }
 
-  // R936: the composer's images that would really go out (appendUploadedImagesToFormData drops the
+  // the composer's images that would really go out (appendUploadedImagesToFormData drops the
   // ones that do not decode).
   function countSendableUploadedImages() {
     const images = Array.isArray(uploadedImages) ? uploadedImages : []

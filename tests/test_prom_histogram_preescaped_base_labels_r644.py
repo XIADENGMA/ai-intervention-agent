@@ -1,4 +1,4 @@
-"""R644 - histogram buckets reuse preescaped base labels per observation."""
+"""Histogram buckets reuse pre-escaped base labels on each observation."""
 
 from __future__ import annotations
 

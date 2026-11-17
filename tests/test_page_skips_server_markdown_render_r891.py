@@ -1,29 +1,11 @@
-"""R891：浏览器页面请求 ``/api/config?html=0``，服务端不再为它渲染一份没人读的 Markdown。
+"""浏览器页面用 ``/api/config?html=0`` 跳过服务端 Markdown 渲染。
 
-现象（只有浏览器页面、没有 VS Code 的 Web UI 进程，真实 Chrome 156 + 真实进程）
-=======================================================================
+页面只读 ``prompt`` 并用客户端 ``marked``；``prompt_html`` 仅供 VS Code webview。
+无条件服务端 ``render_markdown`` 会多拉 Pygments、占内存并放大响应。
 
-页面的 ``loadConfig()`` 取 ``/api/config``，响应里有 ``prompt``（Markdown 原文）和
-``prompt_html``（服务端渲染好的 HTML）。页面自己用 ``marked`` 渲染 ``prompt``，``prompt_html``
-一个字节都没读过；读它的只有 VS Code webview（``webview-ui.js``，走 ``sanitizePromptHtml``）。
-但服务端每次都渲染：``render_markdown`` 第一次调用会 import Python-Markdown 和 Pygments
-（再加上按需加载的词法分析器），一个只有浏览器页面的 Web UI 进程因此多占约 19 MiB 内存
-（内存占用 40.9 → 60.1 MiB），第一次请求 82 ms（之后每次约 10 ms），响应也多出一份 HTML
-（示例任务 15,019 B → 3,509 B）。
-
-修复：``/api/config`` 认可选的查询参数 ``html``，值是 ``0`` 就不渲染，``prompt_html`` 返回空字符串，
-别的字段原样；页面请求 ``/api/config?html=0``，VS Code 不传。修复后同一进程只多占约 0.6 MiB
-（41.4 → 42.0 MiB），第一次请求 8.5 ms、之后每次约 4 ms。
-
-契约
-====
-
-1. ``html=0``：三条会渲染的分支（激活任务、自动激活的第一个任务、没有任务队列时的单任务快照）
-   都不调用 ``render_markdown``，``prompt_html`` 是空字符串，``prompt`` 和其它字段不变；
-2. 没传、``html=1``、``html=``、``html=false``、``html=00``：都按以前渲染（只有恰好是 ``0`` 才跳过）；
-3. 页面（``app.js`` 和它的压缩版）的 ``/api/config`` 请求都带 ``html=0``，页面的脚本从不读
-   ``prompt_html``；VS Code 的脚本不带 ``html=0``，并且还在读 ``prompt_html``；
-4. Swagger 里写明了这个参数。
+契约：``html=0``（仅此字面）跳过 ``render_markdown`` 且 ``prompt_html`` 为空；
+其它取值仍渲染。页面脚本带 ``html=0`` 且不读 ``prompt_html``；VS Code 相反。
+OpenAPI 须文档化该参数。
 """
 
 from __future__ import annotations
@@ -190,8 +172,7 @@ class TestWhoAsksForWhat:
             if "prompt_html" in _code_lines(path.read_text(encoding="utf-8"))
         ]
         assert readers == [], (
-            "页面一读 prompt_html，就必须去掉 loadConfig 里的 html=0（R891）："
-            + str(readers)
+            "页面一读 prompt_html，就必须去掉 loadConfig 里的 html=0：" + str(readers)
         )
 
     def test_vscode_still_asks_for_the_html_and_reads_it(self) -> None:

@@ -7,7 +7,7 @@ Why this test exists:
            importmap graph) calls ``import('@aiia/tri-state-panel')``.
         2. ``tri-state-panel-bootstrap.js`` (classic script) registers a
            ``DOMContentLoaded`` listener which, when fired, checks
-           ``window.AIIA_TRI_STATE_PANEL`` — if the loader's import
+           ``window.AIIA_TRI_STATE_PANEL``. If the loader's import
            already resolved, the global is set and the bootstrap mounts
            the controller directly; otherwise it registers listeners for
            the ``aiia:tri-state-panel-ready`` / ``-failed`` CustomEvents.
@@ -17,7 +17,7 @@ Why this test exists:
     BEFORE dispatching the event; even if the event fires before the
     bootstrap registers its listener (HTML spec §8.1.3.2: module
     microtasks can drain before ``DOMContentLoaded``), the bootstrap
-    reads the global and recovers. FAILED path had no such flag —
+    reads the global and recovers. FAILED path had no such flag:
     the error event was dispatched to an empty listener set, and the
     bootstrap would later register a listener that never fired,
     leaving the panel permanently stuck at ``data-state="ready"``
@@ -30,7 +30,7 @@ Fix (shipped alongside this test):
     ``window.AIIA_TRI_STATE_PANEL_FAILURE`` BEFORE dispatching the
     FAILED event. The bootstrap's ``start()`` checks the flag as a
     symmetric guard to its existing ``window.AIIA_TRI_STATE_PANEL``
-    short-circuit — if the loader already failed, bootstrap logs the
+    short-circuit: if the loader already failed, bootstrap logs the
     error and returns, avoiding the dead-listener trap.
 
 Static invariants this test pins:
@@ -38,12 +38,12 @@ Static invariants this test pins:
 1. Loader sets ``window.AIIA_TRI_STATE_PANEL_FAILURE`` in
    ``publishError``.
 2. Setter precedes ``dispatchEvent(FAILED_EVENT)`` (write-before-notify)
-   — mirrors the success path's ``publish()`` ordering.
+   (mirrors the success path's ``publish()`` ordering).
 3. Bootstrap's ``start()`` reads ``window.AIIA_TRI_STATE_PANEL_FAILURE``
    before registering the FAILED listener.
 4. The symmetric success guards (``window.AIIA_TRI_STATE_PANEL`` in
-   both loader and bootstrap) are still in place — we do NOT want a
-   "fix regression" that silently removes them.
+   both loader and bootstrap) are still in place; do not drop them in a
+   follow-up fix.
 
 Both Web UI source and VSCode mirror are checked; byte-parity is
 already pinned by ``tests/test_tri_state_panel_parity.py``, but this

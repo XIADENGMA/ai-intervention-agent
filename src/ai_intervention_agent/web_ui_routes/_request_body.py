@@ -1,76 +1,24 @@
-"""请求体读取 — 把"体不是 JSON 对象"统一成 400（必填）或忽略（可选）。
+"""请求体读取：必填路由统一 400，可选路由把坏体当空对象。
 
-为什么要单独一个模块（R789）
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-读 JSON 体的写接口原来各读各的：
+过去各路由自己读 JSON：宽泛 ``try`` 把 ``BadRequest``、``RecursionError`` 吞成 500；
+``silent=True`` 不拦标量/数组和过深嵌套。现在两个入口：
 
-* ``request.json or {}`` 写在宽泛的 ``try`` 里：缺 ``Content-Type``、空体、截断的 JSON、
-  嵌套过深的文档，都会让 Werkzeug 抛 ``BadRequest`` / ``UnsupportedMediaType`` /
-  ``RecursionError``，被 ``except Exception`` 吞成 **500**；而合法 JSON 但不是对象
-  （``"s"``、``123``、``[1]``）有的 500、有的 200「无更新字段」。``curl -X POST`` 漏写
-  ``-H 'Content-Type: application/json'`` 就会被告知「服务器坏了」。
-* ``get_json(silent=True) or {}`` 只吞解析错误：JSON 标量/数组一路走到 ``payload.get``，
-  抛出**未处理**的 ``AttributeError``（HTML 500 + traceback）；嵌套过深的文档更是
-  绕过 ``silent=True``——``json.loads`` 抛的是 ``RecursionError``，不是 ``ValueError``。
+* ``require_json_object()``：不是对象就 ``InvalidRequestBody``（400）。须在路由外层 ``try`` 外
+  调用，避免被 ``except Exception`` 再吞成 500。
+* ``optional_json_object()``：不可解析或不是对象时返回 ``{}``。
 
-两个入口，语义写死：
+仍要求 ``Content-Type`` 为 JSON（不用 ``force=True``），跨站表单发不出 ``application/json``。
 
-``require_json_object()``
-    体必填。不是 JSON 对象就抛 ``InvalidRequestBody``（400），响应体与 ``/api/update`` 一直
-    使用的格式一致：``{"status": "error", "error": "invalid_json" | "invalid_body",
-    "message": …}``。**必须在路由自己的 ``try`` 之外调用**——否则会被那里的
-    ``except Exception`` 再次吞成 500。``InvalidRequestBody`` 自己渲染成 JSON
-    （覆写 ``get_response``），所以不依赖 app 级 ``errorhandler`` 是否注册。
+嵌套深度在 ``loads_bounded`` / ``BoundedJSONProvider`` 里限为 ``MAX_JSON_NESTING``（32）。
+Python 3.14 起解释器默认深度上限变宽，深文档可能拖住 GIL 或栈溢出；过深抛 ``ValueError``，
+与 ``silent=True`` 行为一致。表单里的 JSON 字符串（``selected_options``）走同一路径。
 
-``optional_json_object()``
-    体可选。凡不是 JSON 对象的一律当作"没带体"（``{}``），永不抛——这正是这些路由原本
-    ``silent=True`` 对不可解析文本的语义，只是补上了标量/数组/过深嵌套三种漏网情形。
+``loads_bounded`` 还把孤立代理项换成 U+FFFD（见 ``text_safety``），避免 MCP 序列化失败。
 
-``Content-Type`` 仍然必须是 JSON：``force=True`` 会让 ``text/plain`` / 表单提交也能携带 JSON，
-削弱"写接口只收 ``application/json``（跨站表单发不出来）"这层纵深防御（R787 之外的第二道门）。
+``normalize_line_breaks`` 把表单答案里的 CR LF /  lone CR 换成 ``\\n``，与服务端自写换行一致。
 
-嵌套深度（R828）
-~~~~~~~~~~~~~~~~
-"嵌套过深的文档按不可解析处理"原来靠的是解释器自己的上限：3.11–3.13 的 ``json.loads``
-在几千层处抛 ``RecursionError``。Python 3.14 把 C 解析器的上限改成跟 C 栈走，十万层的
-文档照样读得进来，这张网就没了：对它做 ``str()`` / ``repr()`` 是平方级的、最后还会撑爆 C 栈。
-120–200 kB 的体让处理它的线程空转 0.6–1.1 秒（闲着的机器上量的；C 代码握着 GIL，同时进来的别的
-请求，SSE 心跳也一样，只能等：``/api/health`` 被拖了 0.66 秒），十万层的体有的路由直接答
-``500 RecursionError: Stack overflow``。
-
-所以深度在读体的地方统一限住：``MAX_JSON_NESTING`` 层（客户端最深发 5 层）。app 的 JSON provider
-（``BoundedJSONProvider``）读完文档后检查深度，过深就抛 Werkzeug 本来就当作"不是 JSON"的
-``ValueError``，解释器自己的 ``RecursionError`` 也转成同一个 ``ValueError``——于是
-``require_json_object()`` 在每个解释器上都答 ``400 invalid_json``，``optional_json_object()`` 都当
-"没带体"。表单字段里的 JSON 文本（``selected_options``）走同一个 ``loads_bounded``。
-
-孤立代理项（R845）
-~~~~~~~~~~~~~~~~~~
-标准库 ``json.loads`` 会把不成对的 ``"\\ud800"`` 读成一个没有 UTF-8 编码的字符串（原因和后果见
-``text_safety``：MCP 服务进程会在序列化工具结果时退出）。``loads_bounded`` 读完文档、查过深度之后
-把它们换成 U+FFFD，所以所有读 JSON 文本的入口——任何路由的体、表单里的 JSON 字段——拿到的都是
-能编码的文本。路由里不该再有自己的 ``json.loads``。
-
-换行（R1020）
-~~~~~~~~~~~~~
-浏览器（Node 的 ``fetch`` 也一样）把 multipart 表单里文本字段的每个换行编码成 ``\\r\\n``，而页面和
-VS Code 面板都用 ``FormData`` 提交答案：用户在文本框里敲的两行字（文本框的值里是 ``\\n``）到服务端是
-``第一行\\r\\n第二行``，原样存进任务结果、原样交给 agent。agent 读到的文本块里，服务端自己写的换行
-（``选择的选项:\\n- a``、各段之间的空行）是 ``\\n``，用户的是 ``\\r\\n``，文本之后进文件、进正则、进
-提交说明时多出游离的回车符。``normalize_line_breaks`` 在读答案文本的每个地方（``/api/tasks/<id>/submit``
-和 ``/api/submit`` 的三种读法）把 ``\\r\\n`` 和单独的 ``\\r`` 换成 ``\\n``：只动回车符，其他 Unicode
-换行符（U+2028、U+2029、U+0085、VT、FF）、首尾空白和别的字符都不变。
-
-回答文字的上限（R1037）
-~~~~~~~~~~~~~~~~~~~~~~~
-``multipart/form-data`` 里的文本字段超过 ``MAX_FORM_MEMORY_SIZE`` 字节，Werkzeug 就答 413（恰好等于
-上限的字段照收，多一个字节就拒）。页面的字数提示原来按字符数计，变色的两个固定数字（80 万、100 万）
-跟的是 ``MAX_MESSAGE_LENGTH``——那是 agent 发来的**问题**的上限，不是回答的：回答超过 50 万字节、
-被拒绝的时候，提示仍然是灰的。``MAX_TEXT_FIELD_BYTES`` 把这个数写明白（500 000，正是 Flask 本来的
-默认值），``web_ui.py`` 把它配置成 ``MAX_FORM_MEMORY_SIZE``；页面把配置里的值写在提示的
-``data-max-bytes`` 上，提示按请求里的字节数计数（UTF-8，每个换行按 CR LF 算，那是浏览器把文本
-字段放进 multipart 体的写法；文字先去掉首尾空白，``submitFeedback`` 也是这样发的），到 80 % 变黄，
-超过就变红。没有上限（配置成 ``None``、0、负数或不是整数）时 ``data-max-bytes`` 是空的，提示只计数。
+``MAX_TEXT_FIELD_BYTES``（500 000，Flask 默认）供页面字数提示按字节计数，与 ``MAX_FORM_MEMORY_SIZE``
+对齐。
 """
 
 from __future__ import annotations
@@ -91,9 +39,8 @@ from ai_intervention_agent.text_safety import scrub_lone_surrogates
 # 32 层留足余地，又远在会让 str() / repr() 变慢的深度之下。
 MAX_JSON_NESTING: Final = 32
 
-# 表单里一个文本字段（回答的文字 ``feedback_text`` 是其中之一）最多多少字节：超过它 Werkzeug 就答
-# 413（``MAX_FORM_MEMORY_SIZE``）。数字是 Flask 本来的默认值，现在写明白了（R1037）：页面的字数
-# 提示读的是配置里的这个值。
+# 单个表单文本字段（含 ``feedback_text``）的字节上限；超过则 413。页面字数提示读配置里的
+# ``MAX_FORM_MEMORY_SIZE``。
 MAX_TEXT_FIELD_BYTES: Final = 500_000
 
 
@@ -169,8 +116,7 @@ def require_json_object() -> dict[str, Any]:
 
     捕获 ``Exception`` 而不是 ``BadRequest``：``RecursionError``（嵌套过深）和
     ``UnsupportedMediaType``（缺 / 错 ``Content-Type``）都属于"调用方给了不能用的体"。
-    体超过 ``MAX_CONTENT_LENGTH`` 的 ``RequestEntityTooLarge``（413）例外，照常往上走
-    （R800）：那是 HTTP 本身的状态，不是"体格式不对"，``optional_json_object`` 一直如此。
+    体超过 ``MAX_CONTENT_LENGTH`` 的 413 照常上抛，不是“体格式不对”。
     """
     try:
         raw = request.get_json(silent=False)
@@ -188,8 +134,8 @@ def require_json_object() -> dict[str, Any]:
 def optional_json_object() -> dict[str, Any]:
     """返回请求体里的 JSON 对象；没带 / 不可解析 / 不是对象一律返回 ``{}``。
 
-    体的**内容**永远不会让它抛异常。传输层的 ``HTTPException``（体超过
-    ``MAX_CONTENT_LENGTH`` 的 413、客户端中途断开）照常往上走——那是 HTTP 本身的状态，
+    体的内容永远不会让它抛异常。传输层的 ``HTTPException``（体超过
+    ``MAX_CONTENT_LENGTH`` 的 413、客户端中途断开）照常往上走；那是 HTTP 本身的状态，
     不是"体格式不对"。
     """
     try:
@@ -215,7 +161,7 @@ def fields_that_are_not_text(**values: Any) -> list[str]:
 
 
 def normalize_line_breaks(text: str) -> str:
-    r"""``text`` with every CR LF and every lone CR turned into ``\n`` (R1020).
+    r"""Turn every CR LF and lone CR in ``text`` into ``\n``.
 
     A browser sends each line break of a form text field as CR LF while the text area
     itself holds ``\n``, so a two-line answer arrives as ``one\r\ntwo``; a text pasted by a
@@ -230,7 +176,7 @@ def normalize_line_breaks(text: str) -> str:
 def invalid_value_response(fields: list[str]) -> ResponseReturnValue:
     """``400 invalid_value`` naming the request fields whose value cannot be used.
 
-    The envelope ``/api/update-notification-config`` has answered since R790:
+    Response envelope matches ``/api/update-notification-config``:
     ``{"status": "error", "error": "invalid_value", "fields": [...], "message": ...}``.
     The message names the fields and never echoes the values (``bark_device_key``
     sits beside the rest of the notification settings, and a feedback text is

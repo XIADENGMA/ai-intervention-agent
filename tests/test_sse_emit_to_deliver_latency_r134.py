@@ -1,47 +1,9 @@
-"""R134 — SSE bus emit→deliver 延迟分布（P50 / P95）回归契约。
+"""SSE emit 到 deliver 的延迟 P50/P95 分布。
 
-R47 的 ``_emit_total`` / ``_gap_warnings_emitted`` / ``_backpressure_discards`` /
-``_heartbeat_total`` 给运维 dashboard 提供"事件量"维度，但缺一个最关键的
-**延迟分布** 维度——「emit 到客户端真正收到」之间的延迟，是在线服务质量
-（QoS）的核心指标。R134 用 ``deque(maxlen=512)`` 环形缓冲在 ``_SSEBus``
-内累积近 512 个样本，``stats_snapshot()`` 算 P50 / P95（ms float, 2 位小
-数）+ count 暴露给 ``/api/system/sse-stats`` 端点。
+``_SSEBus`` 用 ``deque(maxlen=512)`` 采样，``stats_snapshot()`` 暴露
+``latency_ms``（p50/p95/count）给 ``/api/system/sse-stats``。
 
-设计契约（覆盖以下 5 个 invariant class）：
-
-1. **常量与 init** —
-   - ``_LATENCY_SAMPLES_MAXLEN`` = 512；deque 初始 empty；类型 ``deque[int]``。
-
-2. **采样 API** —
-   - ``record_emit_to_deliver_latency_ns(ns: int)`` 持锁 append；
-   - 负数静默丢弃（防御 ``monotonic_ns`` mock / 极端 race）；
-   - deque 自动 evict（超 512 时最旧出队）。
-
-3. **percentile 计算** —
-   - ``count == 0`` → p50_ms / p95_ms 都是 None；
-   - ``count == 1`` → 唯一样本同时是 p50 = p95；
-   - 已知 100 样本 [1ms..100ms] → P50 = ms(samples[50]) = 51.0，
-     P95 = ms(samples[95]) = 96.0（nearest-rank）；
-   - **单调**：``record(small) -> snap_a``，``record(big) -> snap_b``
-     则 ``snap_b['p95_ms'] >= snap_a['p95_ms']``。
-
-4. **emit 路径注入与 generator 消费** —
-   - ``emit()`` 把 ``time.monotonic_ns()`` 写进 payload ``"_emit_ts_ns"``
-     字段；history snapshot 里的 payload 也含该字段（这是 emit 路径同
-     步写入的事实）；
-   - generator 在 yield 前调 ``record_emit_to_deliver_latency_ns(ns)``，
-     ``_emit_ts_ns`` 缺失时静默跳过；
-   - source 内出现 ``record_emit_to_deliver_latency_ns(`` 调用至少 1 次
-     在 ``def generate(`` 函数体里。
-
-5. **stats_snapshot 与 TypedDict 契约** —
-   - 返回值含 ``"latency_ms"`` 键；其值是 dict 含 ``p50_ms`` / ``p95_ms`` /
-     ``count``；
-   - ``SSELatencySnapshot`` TypedDict 在 module 顶部定义，含 3 个字段；
-   - ``SSEBusStatsSnapshot`` TypedDict 已含 ``latency_ms`` 字段（保护
-     R47 / R51-B / R58 / R61 既有字段不被新加项打破——R47 那张表的契约
-     测试不应当因 R134 加字段就 fail，所以本测试把"扩张"当合法的；R47
-     测试本身仅断言「关键字段在场 + 类型正确」，不锁全字段）。
+覆盖采样 API、百分位计算、emit 路径注入 ``_emit_ts_ns`` 与 TypedDict 字段。
 """
 
 from __future__ import annotations
@@ -195,7 +157,7 @@ class TestEmitPayloadInjection(unittest.TestCase):
     def test_generator_calls_record_latency_in_source(self) -> None:
         # 源码层断言：generator 内部出现 ``record_emit_to_deliver_latency_ns(``
         # 调用，验证我们没有忘记接进去。这是「单元测试不依赖 Flask app
-        # 启动」的成本——精确的 generator 行为还是要 e2e 测，这里至少
+        # 启动」的成本；精确的 generator 行为还是要 e2e 测，这里至少
         # 锁定 source 不被回滚。
         src = (
             REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes" / "task.py"
@@ -233,7 +195,7 @@ class TestStatsSnapshotShape(unittest.TestCase):
         self.assertEqual(latency["count"], 0)
 
     def test_existing_r47_keys_still_present(self) -> None:
-        # R134 加 latency_ms 不应当打破 R47 / R51-B / R58 / R61 既有字段
+        # 新增 latency_ms 不得删除既有 sse-stats 字段
         bus = _SSEBus()
         snap = bus.stats_snapshot()
         for key in (
@@ -273,8 +235,7 @@ class TestSseStatsEndpointDoc(unittest.TestCase):
         src = (
             REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes" / "system.py"
         ).read_text(encoding="utf-8")
-        # 至少有 R134 标记 + latency_ms 字段名
-        self.assertIn("R134", src)
+        self.assertIn("ring buffer", src)
         self.assertIn("latency_ms:", src)
         self.assertIn("p50_ms:", src)
         self.assertIn("p95_ms:", src)

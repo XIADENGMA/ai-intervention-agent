@@ -1,8 +1,4 @@
-"""
-AI Intervention Agent - 性能测试
-
-测试各模块的性能和并发处理能力
-"""
+"""主要模块的性能与并发行为（时间上限为启发式，非 SLA）。"""
 
 import sys
 import threading
@@ -404,9 +400,7 @@ class TestHighConcurrency(unittest.TestCase):
         self.assertEqual(len(errors), 0)
 
 
-# ============================================================================
-# 集成测试
-# ============================================================================
+# 集成性能用例
 
 
 def run_tests():

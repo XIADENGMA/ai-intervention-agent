@@ -2,7 +2,7 @@
 
 > [English](./CODE_OF_CONDUCT.md) | 简体中文
 >
-> 本仓库遵循 [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/)；本中文译文供方便阅读，正式约束以英文版为准。
+> 本仓库采用 [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/)。中文译文供阅读方便；与英文冲突时以英文为准。
 
 ## 我们的承诺
 

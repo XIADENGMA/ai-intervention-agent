@@ -1,43 +1,9 @@
-"""R181 — Lock the paths-ignore list of ``.github/workflows/test.yml``.
+"""``.github/workflows/test.yml`` must not ignore docs or ``*.md`` on CI.
 
-Background
-----------
-Between v1.6.2 and v1.6.3 the project relied on
-``paths-ignore: [docs/**, '**/*.md']`` in ``test.yml`` as a "doc-only
-commits don't need to run CI" optimisation. That optimisation
-contained a load-bearing latent footgun: every guard the project
-ships for ``CHANGELOG.md`` (``test_housekeeping_r151``,
-``test_changelog_*``), ``docs/*.md`` (``test_docs_links_no_rot``,
-``test_generate_docs_index_prefix_r178``), README, or any other
-``*.md`` source-of-truth — none of them gated doc-only commits.
-
-The first real evidence was the v1.6.3 bump (R179) itself: it
-correctly migrated R148-R151 entries out of ``[Unreleased]`` into
-``[1.6.3]``, which violated ``TestR151ChangelogUnreleased``'s
-``[Unreleased]``-anchored invariant. Because the bump touched
-*only* ``CHANGELOG.md`` + version-strings (all matching ``*.md`` or
-fully-cached version files), CI's ``paths-ignore`` ducked the
-problem. The next thing that touched the tag — ``release.yml`` on
-``v1.6.3 tag push`` — could not duck it (release workflow has no
-paths-ignore), and Build (sdist + wheel) failed at Python CI Gate.
-
-R181 removes ``**/*.md`` and ``docs/**`` from the ``test.yml``
-paths-ignore. ``LICENSE`` and ``.github/ISSUE_TEMPLATE/**`` stay
-ignored because no pytest guard reads them. This test locks the
-configuration so a future PR can't quietly re-introduce the
-optimisation without flipping a red light first.
-
-What this suite locks
----------------------
-*   ``.github/workflows/test.yml`` exists.
-*   Its ``on.push.paths-ignore`` and ``on.pull_request.paths-ignore``
-    do **not** contain ``**/*.md`` or ``docs/**``.
-*   Both blocks still contain ``LICENSE`` and
-    ``.github/ISSUE_TEMPLATE/**`` so we don't waste CI on those
-    truly inert files.
-*   Workflow file has an R181-style comment explaining why we no
-    longer ignore docs (so a future contributor finds the history,
-    not just the diff).
+Ignoring ``docs/**`` and ``**/*.md`` let doc-only commits skip pytest
+guards on ``CHANGELOG.md``, README, and other markdown sources.
+``test.yml`` must still run on those paths. ``LICENSE`` and
+``.github/ISSUE_TEMPLATE/**`` may stay ignored.
 """
 
 from __future__ import annotations
@@ -50,7 +16,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 TEST_YML = ROOT / ".github/workflows/test.yml"
 
-# Globs that **must not** appear in paths-ignore (would let
+# Globs that must not appear in paths-ignore (would let
 # doc-related CHANGELOG / docs / README tests slip through).
 FORBIDDEN_GLOBS = ("**/*.md", "docs/**")
 
@@ -64,7 +30,7 @@ def _load_workflow() -> dict:
     """Parse ``test.yml`` and return the YAML dict.
 
     PyYAML treats ``on:`` as the Python ``True`` key (Norway-problem-
-    style), so we walk both spellings to stay robust against YAML
+    style), so we walk both spellings to handle YAML
     spec quirks.
     """
     text = TEST_YML.read_text(encoding="utf-8")
@@ -116,7 +82,7 @@ class TestR181WorkflowPathsIgnore(unittest.TestCase):
                 forbidden,
                 pi,
                 f"on.push.paths-ignore 不能含 {forbidden!r} "
-                f"(R181: 否则 CHANGELOG/docs 改动会跳过 CI)。"
+                f"（否则 CHANGELOG/docs 改动会跳过 CI）。"
                 f"实际: {pi}",
             )
 
@@ -126,7 +92,7 @@ class TestR181WorkflowPathsIgnore(unittest.TestCase):
             self.assertNotIn(
                 forbidden,
                 pi,
-                f"on.pull_request.paths-ignore 不能含 {forbidden!r} (R181). 实际: {pi}",
+                f"on.pull_request.paths-ignore 不能含 {forbidden!r}。实际: {pi}",
             )
 
     def test_push_paths_ignore_keeps_inert_globs(self) -> None:
@@ -148,46 +114,20 @@ class TestR181WorkflowPathsIgnore(unittest.TestCase):
                 f"on.pull_request.paths-ignore 应保留 {required!r}。实际: {pi}",
             )
 
-    def test_workflow_has_r181_rationale_comment(self) -> None:
-        """Inline R181 comment explains the removal so future contributors
+    def test_workflow_explains_why_docs_are_not_ignored(self) -> None:
+        """Inline comment explains the removal so future contributors
         find the history before re-adding ``docs/**``."""
         text = TEST_YML.read_text(encoding="utf-8")
-        self.assertIn(
-            "R181",
-            text,
-            "test.yml 必须含 R181 注释解释为何移除 docs/md paths-ignore",
-        )
-        # Also check it actually mentions the specific risk so the
-        # comment isn't a stub ("R181 something something").
         self.assertRegex(
             text,
-            r"R181[^\n]*?(CHANGELOG|docs|guard|paths-ignore)",
-            "R181 注释必须解释具体风险 (CHANGELOG / docs / guard)",
+            r"paths-ignore[^\n]*\n[^\n]*(CHANGELOG|docs|guard)",
+            "test.yml 注释必须解释为何不把 docs/md 放进 paths-ignore",
         )
 
     def test_codeql_and_vscode_workflows_dont_run_doc_guards(self) -> None:
-        """CR#13 §F-4 — promote former doc-anchor to assertion.
+        """``codeql.yml`` / ``vscode.yml`` must not invoke pytest or ci_gate.
 
-        F-2 audit (CR#13) confirmed:
-
-        * ``codeql.yml`` analyses code only (steps: ``checkout``,
-          ``codeql/init``, ``codeql/analyze``). Its
-          ``paths-ignore: [docs/**, '**/*.md', ...]`` is *legitimate*
-          optimisation — CodeQL has no reason to look at docs.
-        * ``vscode.yml`` uses ``paths:`` (allow-list), not
-          ``paths-ignore:``. Its allow-list (``packages/vscode/**``,
-          ``scripts/package_vscode_vsix.mjs``, ``package*.json``,
-          ``.github/workflows/vscode.yml``) excludes docs/ by
-          construction. Its steps are ``npm ci`` + ``vscode:lint``
-          + ``vscode:test`` + ``vscode:package`` — no pytest, no
-          ci_gate.py, no doc-aware guard.
-
-        The R181 footgun only matters for workflows that *run
-        doc-aware checks* but *also* skip on doc-only commits. This
-        test locks the absence of pytest / ci_gate.py invocations
-        in codeql + vscode so a future maintainer adding a
-        doc-aware step trips this assertion and revisits R181's
-        scope.
+        Those workflows may ignore docs; only ``test.yml`` runs doc guards.
         """
         forbidden_invocations = (
             "pytest",
@@ -209,9 +149,8 @@ class TestR181WorkflowPathsIgnore(unittest.TestCase):
                 self.assertNotIn(
                     needle,
                     text,
-                    f".github/workflows/{name} 不应调用 {needle!r} —— "
-                    "若加入 doc-aware 检查，需要先重审 R181 paths-ignore "
-                    "posture（CR#13 §F-4 通告）。",
+                    f".github/workflows/{name} 不应调用 {needle!r}。"
+                    "若加入 doc-aware 检查，需要先重审 paths-ignore 策略。",
                 )
 
 

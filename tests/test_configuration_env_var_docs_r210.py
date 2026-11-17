@@ -1,32 +1,8 @@
-"""R210 / Cycle 10 · F-205-1 · `AIIA_SSE_SCHEMA_VALIDATE` env-var docs tests。
+"""``AIIA_SSE_SCHEMA_VALIDATE`` 须在 ``configuration.md`` 与中文版同步说明。
 
-设计目标
-========
-
-R205 (cycle 9) 引入 ``AIIA_SSE_SCHEMA_VALIDATE`` env var toggle 但
-docs/configuration.md 没有同步 — fresh contributor / 运维 grep ``AIIA_``
-环境变量找不到说明。R210 在 docs/configuration.{md,zh-CN.md} §"运维 /
-调试 env vars" 章节加完整说明（off/warn/strict 三 mode + sticky 读
-取 + 计数器暴露路径 + 失败 fall-back 等）。
-
-本测试守护**结构性契约**:
-
-1. 双语 lockstep — 中英都含 ``AIIA_SSE_SCHEMA_VALIDATE``;
-2. 三 mode 名都出现 (off / warn / strict) - 关键 contract;
-3. 提及 R205 / R207 / sticky / Twelve-Factor / omit-when-off 等关
-   键设计取舍 keyword (让 ops grep 能定位完整背景);
-4. 提及计数器暴露的两个路径 (stats JSON + Prom metric)。
-
-沿用 R185 / R206 / R209 同款静态字符串匹配 + 双语 lockstep 模式。
-
-测试覆盖 (6 cases / 2 invariant class)
-=======================================
-
-1. **TestEnglishDocsHasEnvVarSection** (3): docs/configuration.md
-   含 env var 名 + 3 mode + R205 + R207 + sticky + omit-when-off
-2. **TestChineseDocsHasEnvVarSection** (3): 同上 zh-CN 镜像
-
-总计 6 cases。
+检查：变量名；off/warn/strict 三档；文档中的设计关键词（sticky、
+Twelve-Factor、omit-when-off 等）；计数器暴露路径（stats JSON + Prom）。
+中英两份须对称（各 3 个用例）。
 """
 
 from __future__ import annotations
@@ -57,8 +33,7 @@ class TestEnglishDocsHasEnvVarSection(unittest.TestCase):
         )
 
     def test_all_three_modes_documented(self) -> None:
-        """三 mode 名 (off / warn / strict) 必须都出现在 docs — 这是
-        R205 的核心 contract，缺一个 mode 用户就不知道有该选项。"""
+        """off / warn / strict 三档须都在文档中出现。"""
         for mode in ("off", "warn", "strict"):
             self.assertIn(
                 f"`{mode}`",
@@ -67,12 +42,11 @@ class TestEnglishDocsHasEnvVarSection(unittest.TestCase):
             )
 
     def test_key_design_keywords_present(self) -> None:
-        """关键设计取舍 keyword 必须出现在 docs — 让 fresh contributor /
-        ops grep 能定位完整背景 (R205 / R207 / sticky / omit-when-off)。"""
+        """文档须含约定的一组设计关键词，便于运维检索。"""
         for needle in (
-            "R205",  # 起源 cycle
-            "R207",  # Prom metric (相关 surface)
-            "F-204-1",  # follow-up ID
+            "schema_violation_total",
+            "aiia_sse_schema_violation_total",
+            "absent(aiia_sse_schema_violation_total)",
             "Twelve-Factor",  # sticky 读取 rationale
             "omit-when-off",  # Prom metric contract
             "fire-and-forget",  # emit contract
@@ -98,9 +72,9 @@ class TestChineseDocsHasEnvVarSection(unittest.TestCase):
 
     def test_key_design_keywords_present(self) -> None:
         for needle in (
-            "R205",
-            "R207",
-            "F-204-1",
+            "schema_violation_total",
+            "aiia_sse_schema_violation_total",
+            "absent(aiia_sse_schema_violation_total)",
             "Twelve-Factor",
             "omit-when-off",
             "fire-and-forget",

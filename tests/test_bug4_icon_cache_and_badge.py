@@ -1,24 +1,9 @@
-"""BUG4 回归契约：图标缓存离线恢复 + 去除 Notification badge + 清理遗留 CSS。
+"""静态扫描：SW 离线图标恢复、通知 badge 默认关闭、favicon 角标代码清除。
 
-背景：用户报告两个相邻问题：
-1. 后台服务中断恢复后，Web UI 图标（favicon / PWA icon）不再显示，
-   必须 ``Cmd+Shift+R`` 硬刷新才能恢复。
-2. 浏览器通知带"角标"（Web Notification API 的 ``badge`` 字段），
-   用户表示视觉噪声不想要。
-
-修复策略：
-1. ``notification-service-worker.js`` 的 ``handleCacheFirst`` 在 ``fetch``
-   抛 NetworkError 时不再 reject promise，改为先回查 cache 拿 stale 副本，
-   若没有则返回 503 ``X-AIIA-SW-Offline`` Response。这样浏览器知道"暂时
-   不可用"但不会把资源标记为永久 broken，后端恢复后下次访问会重新拉取。
-2. ``web_ui.html`` 中所有 ``/icons/...`` link 加 ``?v={{ version }}``
-   cache-busting query，版本号变化时 SW cache key 自然失效。
-3. ``notification-manager.js`` 默认不写 ``badge`` 字段到 notificationOptions；
-   只有调用方显式传入非空字符串 ``options.badge`` 时才尊重。
-4. 顺手清理 ``main.css`` 中遗留的 ``.task-count-badge`` + ``@keyframes
-   pulse-badge``（对应 JS 与 DOM 早已移除，构成 dead code）。
-
-本测试通过静态扫描锁住上述契约。
+* ``handleCacheFirst`` 在 ``fetch`` 失败时返回 503 ``X-AIIA-SW-Offline`` 或 stale cache，不 reject。
+* ``web_ui.html`` 的 ``/icons/...`` 链接带 ``?v={{ version }}``。
+* ``notification-manager.js`` 仅在调用方传入非空 ``badge`` 时写入该字段。
+* ``main.css`` 不含遗留 ``.task-count-badge`` / ``pulse-badge``。
 """
 
 from __future__ import annotations
@@ -107,7 +92,7 @@ class TestServiceWorkerOfflineResilient(unittest.TestCase):
         )
         assert match is not None, "无法定位 handleCacheFirst 函数体；测试需要更新正则"
         body = match.group("body")
-        # 锁住关键模式：try { networkResponse = await fetch(request) }
+        # fetch must sit inside try/catch
         self.assertRegex(
             body,
             r"try\s*\{[^}]*networkResponse\s*=\s*await\s+fetch\(request\)",
@@ -256,19 +241,9 @@ class TestMultiTaskJsCleanedUp(unittest.TestCase):
 
 
 class TestFaviconDynamicBadgeRemoved(unittest.TestCase):
-    """``multi_task.js`` 中 favicon 动态角标（``updateFaviconBadge`` /
-    ``_faviconState`` / ``_loadOriginalFavicon``）必须被完整移除。
+    """``multi_task.js`` 与 ``multi_task.min.js`` 不得含 favicon 动态角标逻辑。
 
-    背景：cycle-22 用户反馈「favicon 上的红色任务数角标我不喜欢，请去除」。
-    旧实现用 Canvas 把任务计数画到 favicon 的右上角再 ``toDataURL`` 替换
-    ``<link rel="icon">`` 的 href，视觉噪声大且与 SW 缓存策略冲突。
-
-    锁住三条 invariant：
-    1. 函数定义 ``updateFaviconBadge`` 不存在；
-    2. 内部状态 ``_faviconState`` 不存在；
-    3. 内部辅助 ``_loadOriginalFavicon`` 不存在；
-    4. 也无 minified 调用残留（``multi_task.min.js``）。
-    防止未来 rebase / cherry-pick 把 v1.7.10 之前的 badge 实现意外带回。
+    ``updateFaviconBadge``、``_faviconState``、``_loadOriginalFavicon`` 及其 minified 调用必须 absent。
     """
 
     def setUp(self) -> None:

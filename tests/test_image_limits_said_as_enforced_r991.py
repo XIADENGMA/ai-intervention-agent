@@ -1,11 +1,9 @@
-"""R991 回归护栏：告诉 agent 的本地图片上限，和代码真正执行的一致。
+"""Agent 读到的本地图片上限与 ``local_images`` 常量一致。
 
-背景：消息里引用的本地图片由 ``local_images`` 读取，上限是每条 ``MAX_IMAGES`` 张、单张
-``MAX_IMAGE_BYTES``、合计 ``MAX_TOTAL_BYTES``。配置文档三项都写了，但 agent 读到的工具说明
-（``interactive_feedback`` 的 ``message`` 参数）和 ``docs/mcp_tools`` 中英文版只写了前两项，读起来像是
-8 张 8 MB 的图都会显示，实际合计超过 16 MB 的部分不会。按“文档与代码冲突时以代码为准”，说明补上合计。
+每条 ``MAX_IMAGES`` 张、单张 ``MAX_IMAGE_BYTES``、合计 ``MAX_TOTAL_BYTES``。工具说明与
+``docs/mcp_tools`` 必须把三项都写上，否则 agent 会以为 8 张 × 8 MB 全显示，而合计超过 16 MB 的不会。
 
-本模块把这些文字里的数字和常量绑在一起，常量改了而说明没跟上就会失败。
+测试把文档/说明里的数字和源码常量绑在一起。
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""R625 - Prometheus single metric fast path for unlabeled samples."""
+"""Prometheus single-metric fast path for unlabeled samples."""
 
 from __future__ import annotations
 

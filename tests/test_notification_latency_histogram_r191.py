@@ -1,36 +1,7 @@
-"""R191 / Cycle 5 · Notification provider latency histogram tests。
+"""Notification provider 延迟 histogram：桶累加、快照形态、/metrics 渲染。
 
-背景
-----
-R190 落地了 ``_format_prom_histogram_family`` foundational helper +
-``aiia_mcp_tool_call_duration_seconds`` 第一组 histogram 用户。CR#18 §7
-排序里 R191 紧随其后：「notification provider 也有 latency_ms_total /
-latency_ms_count 两个累计字段，能算 average，**不能算 percentile**」。
-
-R190 已经验证 histogram 渲染 helper 自身正确。R191 的测试聚焦于：
-
-1. **``NotificationManager._record_provider_latency_bucket`` 行为**：
-   accumulator 逻辑正确（count / sum / bucket cumulative）；
-2. **``get_provider_latency_histograms_snapshot`` 形态**：与
-   ``get_mcp_tool_call_latency_snapshot`` 对齐（包含 ``+Inf`` 桶，
-   深 copy，空状态时返回空 dict）；
-3. **``_safe_notification_latency_histograms`` 防御性**：单例缺失 /
-   方法 raise → 返回空 dict 不让 /metrics 5xx；
-4. **``_render_prometheus_metrics`` 集成**：渲染出来的 metric name
-   == ``aiia_notification_send_duration_seconds``，HELP/TYPE 各一次，
-   per-provider 多 sample 不重复 HELP/TYPE。
-
-为什么不复用 R190 的测试套件？两者作用对象不同——R190 是 mcp tool
-side（module-level state），R191 是 notification side（NotificationManager
-instance state）。共享 helper（``_format_prom_histogram_family``）的契约
-已经在 R190 测试套件里固化，本套件只覆盖 R191 引入的新代码路径。
-
-测试覆盖（16 cases / 4 invariant classes）：
-
-1. ``_record_provider_latency_bucket`` 累加行为（5 cases）
-2. ``get_provider_latency_histograms_snapshot`` 形态（4 cases）
-3. ``_safe_notification_latency_histograms`` 防御（3 cases）
-4. ``_render_prometheus_metrics`` 集成（4 cases）
+覆盖 ``_record_provider_latency_bucket``、``get_provider_latency_histograms_snapshot``、
+``_safe_notification_latency_histograms`` 与 ``aiia_notification_send_duration_seconds`` 输出。
 """
 
 from __future__ import annotations
@@ -75,11 +46,9 @@ class TestRecordProviderLatencyBucket(unittest.TestCase):
         self.assertAlmostEqual(snap["bark"]["sum_seconds"], 0.5)
 
     def test_cumulative_buckets_increment_correctly(self) -> None:
-        # 关键不变量：duration d 应该让所有 ``upper >= d`` 的 bucket +1。
-        # **不**硬编码具体桶值（R196 改动会调整 notification provider
-        # 桶分布），改用 ``_DEFAULT_LATENCY_BUCKETS_SECONDS`` 模板读取。
+        # duration d 须使所有 ``upper >= d`` 的桶 +1；桶界从 ``_DEFAULT_LATENCY_BUCKETS_SECONDS`` 读
         bucket_template = notification_manager._DEFAULT_LATENCY_BUCKETS_SECONDS
-        # 选用一个落在桶模板某个桶里的 duration——找中位桶
+        # 选用一个落在桶模板某个桶里的 duration，找中位桶
         sample_duration = bucket_template[len(bucket_template) // 2]
         with notification_manager._stats_lock:
             notification_manager._record_provider_latency_bucket(
@@ -116,7 +85,7 @@ class TestRecordProviderLatencyBucket(unittest.TestCase):
         self.assertEqual(snap["bark"]["count"], 3)
         self.assertAlmostEqual(snap["bark"]["sum_seconds"], d1 + d2 + d3)
 
-        # d1 ≤ 第一个桶 → 至少进第一个桶 (累计计数 1)
+        # d1 ≤ 第一个桶 → 至少进第一个桶（累计计数 1）
         self.assertEqual(bk[bucket_template[0]], 1)
         # d2 落在中间 → 至少 d1 + d2 = 2 落在中间桶
         self.assertEqual(bk[d2], 2)
@@ -254,7 +223,7 @@ class TestRenderMetricsIntegration(unittest.TestCase):
         self.assertIn('provider="bark"', text)
 
     def test_help_and_type_unique_for_multi_provider_output(self) -> None:
-        # 关键回归点：R187 latent bug 是 multi-sample family HELP/TYPE 重复
+        # 每个 histogram family 只输出一次 HELP/TYPE
         with notification_manager._stats_lock:
             notification_manager._record_provider_latency_bucket("bark", 0.5)
             notification_manager._record_provider_latency_bucket("web", 5.0)

@@ -1,36 +1,11 @@
-"""BUG6 回归契约：Web 设置页"当前配置文件路径"输入框显示为空。
+"""Web 设置页「当前配置文件路径」输入框在路径回填后不得被 i18n 盖回 Loading。
 
-背景
-----
-用户反馈："Web 设置页 ``当前配置文件路径`` 显示为空但点击按钮可打开"。
-按钮能打开 → 后端配置文件路径解析没问题；输入框为空（实际是停在
-首屏的 ``Loading…`` / ``加载中…``）→ 前端 i18n 与数据写入之间发生
-race condition。
+``config-file-path`` 带 ``data-i18n-value="page.loading"``。``i18n.js`` init 可能
+两次 ``translateDOM()``；若 ``fetchFeedbackPromptsFresh`` 在两次之间写入真实路径，
+第二次翻译会把 value 改回 Loading。
 
-Root cause
-----------
-``<input id="config-file-path" value="Loading…" data-i18n-value="page.loading">``
-的初始 HTML 设计：首屏文案随当前语言翻译。但 ``static/js/i18n.js`` 的
-init 链路会触发 **两次** ``translateDOM()``：
-
-  1. await loadLocale(currentLang) 后第一次 → 把 input.value 设为
-     当前语言的 ``page.loading`` 翻译值。
-  2. ``ensureDefaultLocale()``（fire-and-forget）完成后第二次 →
-     再次扫描所有 ``data-i18n-value``，**覆盖 input.value**。
-
-只要 ``fetchFeedbackPromptsFresh`` 在 (1) 与 (2) 之间完成（典型 LAN
-场景下 5-50ms 完全可能），用户看到的就是：
-
-  Loading… → /actual/config/path → Loading…（被 i18n 覆盖回去）
-
-修复
-----
-在向 ``config-file-path`` 写入真实路径的两处（``multi_task.js`` 的
-``fetchFeedbackPromptsFresh`` 与 ``settings-manager.js`` 的
-``openConfigFileInIde``）写入后立即 ``removeAttribute('data-i18n-value')``，
-切断后续 retranslate 覆盖链。
-
-本测试用静态扫描锁住这个不变量。
+``multi_task.js`` 与 ``settings-manager.js`` 在写入路径后必须 ``removeAttribute('data-i18n-value')``。
+静态扫描锁住该不变量。
 """
 
 from __future__ import annotations
@@ -102,7 +77,7 @@ def _strip_js_comments(source: str) -> str:
 
 
 class TestHtmlInitialAttribute(unittest.TestCase):
-    """初始 HTML 仍保留 ``data-i18n-value="page.loading"`` —— 首屏占位文案需要它翻译。"""
+    """初始 HTML 仍保留 ``data-i18n-value="page.loading"``，首屏占位文案需要它翻译。"""
 
     def test_initial_attribute_present(self) -> None:
         html = _read(WEB_UI_HTML)

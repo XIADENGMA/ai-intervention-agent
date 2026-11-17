@@ -1,7 +1,7 @@
-"""R853: an icon button beside a text field keeps its size - the generic ``.btn`` no longer overrules it.
+"""An icon button beside a text field keeps its size; generic ``.btn`` rules must not overrule it.
 
 The settings panel of the Web UI has two rows made of a text field and a small square button
-beside it: the config file path with its "open in IDE" button, and (since R852) the Device Key
+beside it: the config file path with its "open in IDE" button, and the Device Key
 with its show/hide eye.  Both buttons are ``.btn`` - that is what gives them the button
 colours, the focus ring and the press feedback - and the config path one was sized by a rule
 with a single class, ``.config-path-open-btn``.  The generic ``.btn`` block further down
@@ -22,7 +22,7 @@ beside their longhands.  The model was compared with ``getComputedStyle`` in Chr
 and on the new stylesheet and agreed on every value.  It is strict on purpose: a selector, a
 media query or a property it cannot judge - on a rule that could apply to these elements -
 raises ``Unsupported`` instead of being guessed at, so an edit that outgrows the model fails
-here and the model gets taught, rather than the test going quietly blind.
+here and the model gets taught instead of the test going quietly blind.
 
 The model's own behaviour is tested first, because everything after it leans on it.
 """
@@ -107,7 +107,7 @@ LONGHANDS = {
     "column-gap": ("gap", 1),
 }
 # Other spellings of the same things (logical properties, single corners) are not modelled, so a
-# rule that sets one of them on an element under test is refused rather than ignored.
+# rule that sets one of them on an element under test is refused, not ignored.
 NOT_MODELLED = frozenset(
     {"all", "inline-size", "min-inline-size", "max-inline-size"}
     | {f"{b}-{a}{p}" for b in ("margin", "padding") for a in ("inline", "block") for p in ("", "-start", "-end")}
@@ -929,8 +929,7 @@ class TestCascadeModel:
 class TestStylesheets:
     def test_the_whole_stylesheet_is_read(self, name: str) -> None:
         rules, skipped = stylesheet(name)
-        # A floor, not an exact count: it only has to notice a read that stops halfway.
-        # (839 rules when this was written; deleting a feature's CSS lowers it, 793 after R896.)
+        # Floor, not an exact rule count: must catch a stylesheet read that stops early.
         assert len(rules) > 750, f"{name}: only {len(rules)} rules were read"
         assert not unread_problems(skipped), f"{name}: {unread_problems(skipped)}"
 

@@ -1,4 +1,4 @@
-"""R605 regression coverage for task-tab existing NodeList scans."""
+"""Task-tab code must scan existing DOM nodes with indexed loops, not live NodeLists."""
 
 from __future__ import annotations
 

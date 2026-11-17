@@ -1,45 +1,8 @@
-"""单元测试：``scripts/bump_version.py`` 其余 6 个文件类型的 update/extract helper。
+"""``bump_version.py`` 六类文件的 update/extract helper 合约测试。
 
-历史背景
----------
-``scripts/bump_version.py`` 是发布流程的核心齿轮 —— 一旦 helper 之
-一行为漂移（比如有人把 ``[[package]]`` 写成 ``[package]`` 然后
-``_update_uv_lock_version`` 默默没匹配上），下一次 ``bump_version.py
-1.5.23`` 会让某个文件偷偷停留在旧版本，``--check`` 也会跟着撒谎
-（如果两个 helper 用同一份"看起来对"的正则，二者一起错就互相对得上）。
-
-之前 v1.5.x 已经被 ``CITATION.cff`` **没纳入** 的事故咬过一次（见
-``tests/test_bump_version_citation.py``）。本文件给剩下的六个文件
-类型加对称测试，把 helper 行为冻结到合约层面：
-
-  - **pyproject.toml**：``_update_pyproject_version`` /
-    ``_extract_pyproject_version`` —— 行级 regex on
-    ``[project]`` 节内的 ``version = "X.Y.Z"``；
-  - **uv.lock**：``_update_uv_lock_version`` /
-    ``_extract_uv_lock_version`` —— 多 ``[[package]]`` 数组，
-    必须命中 ``name = "ai-intervention-agent"`` 的那条；
-  - **package.json / packages/vscode/package.json**：
-    ``_update_json_version_text`` —— 顶层 ``version`` 字段；
-  - **package-lock.json**：``_update_package_lock_text`` ——
-    三处 ``version`` 同步（``data.version`` /
-    ``data.packages[""].version`` /
-    ``data.packages["packages/vscode"].version``）；
-  - **.github/ISSUE_TEMPLATE/bug_report.yml**：
-    ``_update_bug_template`` /
-    ``_extract_bug_template_example_version`` ——
-    ``placeholder: e.g. X.Y.Z`` 行。
-
-设计原则
---------
-- **合约级断言**：测试每个 helper 在合法输入上 round-trip 正确，
-  在边角输入（pre-release / build-metadata / 含点号或 hyphen
-  的版本号）上不出错；
-- **副作用保留**：除目标 version 行外的其他内容（``[tool.*]``
-  其他段、``dependencies``、``description`` 等）字节级保留；
-- **失败路径**：缺 ``[project]`` 节、找不到目标 ``[[package]]``、
-  非 dict 顶层 JSON —— 必须 raise 而不是静默；
-- **真仓 sanity**：每个 helper 至少跑一次实际仓库文件（``pyproject``
-  ``uv.lock`` 等真实路径），确保正则与生产文件对得上。
+覆盖 pyproject、uv.lock、package.json、package-lock.json、VS Code
+package.json、bug_report 模板。要求 round-trip 正确、边角版本号可解析、
+非目标字节不变、缺必要结构时抛错，并对照仓库中的真实文件跑一遍。
 """
 
 from __future__ import annotations
@@ -355,7 +318,7 @@ class TestBugTemplateHelpers(unittest.TestCase):
         self.assertEqual(_extract_bug_template_example_version(out), "1.5.23")
 
     def test_update_does_not_touch_textarea_placeholder_block(self) -> None:
-        # textarea 的 `placeholder: |` 多行块不能被误改 —— `\n        1. Run …`
+        # textarea 的 `placeholder: |` 多行块不能被误改；`\n        1. Run …`
         # 之类的内容必须保留
         out = _update_bug_template(SAMPLE_BUG_REPORT, "1.5.23")
         self.assertIn("placeholder: |", out)

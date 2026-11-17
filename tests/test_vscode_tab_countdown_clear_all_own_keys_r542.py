@@ -1,4 +1,4 @@
-"""R542 regression coverage for allocation-free tab countdown cleanup."""
+"""VS Code 面板 tab 倒计时清理循环：分配次数稳定、无多余临时对象。"""
 
 from __future__ import annotations
 

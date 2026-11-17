@@ -1,27 +1,8 @@
-"""R951 回归护栏：VS Code 面板在图片还没处理完时不发答案。
+"""VS Code 面板在当前任务图片尚未处理完时不得提交答案。
 
-背景：
-
-- 面板的 ``processImages`` 先把粘贴或拖入的图片压缩成 data URL，**处理完**才把它放进输入框
-  （``uploadedImages``）。处理期间只有 ``pendingImageUploadCounts`` 记着这张图，而它只用来
-  判断数量上限。
-- ``submitFeedback`` / ``autoSubmit`` / ``autoSubmitBackgroundTask`` 都只看输入框或为任务保存
-  的图片。贴一张大截图后立刻按 Cmd+Enter，答案不带这张图发出去；图片处理完时任务已经回答
-  了，``isTaskStillOpenForLocalState`` 为假，这张图被悄悄丢掉，agent 永远看不到它。倒计时
-  在这期间归零，发出去的是 resubmit prompt 而不是这张图。
-
-现在：
-
-- 手动提交：当前任务还有图片在处理时不发，提示 ``ui.image.stillProcessing``；图片出现后再
-  提交，答案带着它。
-- 倒计时：先不发，也不占用 30 秒的重试间隔；下一次取配置重新开始倒计时，那时图片已在
-  输入框里，答案就是这张图。
-- 后台倒计时（R938）：同样先不发；下一次任务列表重新开始标签倒计时，图片已经保存给这个
-  任务，答案带着它。
-- 另一个任务的图片还在处理，不挡这个任务的答案。
-
-测试从 ``webview-ui.js`` 里切出真实的函数在 Node 里运行；``submitWithData`` / ``fetch``
-的替身在答案发出后把任务记为已回答，和服务端一样，所以旧代码上能看到图片被丢掉。
+``processImages`` 压缩完成后才把图写入 ``uploadedImages``；提交路径只看输入框里已有的图。
+处理中的图必须阻塞手动提交、前台倒计时和后台倒计时，并提示 ``ui.image.stillProcessing``；
+其他任务的图片不得阻塞本任务。Node 测试从 ``webview-ui.js`` 抽出真实函数。
 """
 
 from __future__ import annotations
@@ -79,7 +60,7 @@ function requestImmediateRefresh() {}
 function schedulePersistUiState() {}
 function renderUploadedImages() {}
 function getOpenTaskId(taskId) { return openTasks.has(taskId) ? taskId : null; }
-// R955: the server has these tasks due.
+// the server has these tasks due.
 async function askServerWhetherDue() { return { state: 'due' }; }
 async function fetchFeedbackPrompts() { return { resubmit_prompt: 'RESUBMIT' }; }
 // An answer that goes out completes its task, as the server does.

@@ -1,16 +1,9 @@
-"""R981 回归护栏：问题在文字发出前关闭时，网页保留这段文字，并在输入框上方提供“恢复”。
+"""未发送的文字在任务关闭时由 ``#unsent-text-bar`` 提供恢复。
 
-背景：问题可能在用户打字时关闭：倒计时关闭时 ``backend_max_wait`` 是硬上限，问题在别的窗口里被
-回答了，服务端重启了。网页随后清空输入区（``setActiveTaskId`` → ``loadComposerOf`` →
-``clearComposerInputs``），关闭任务保存的文字也被 ``clearTaskLocalState`` 删掉，打的字就没了；AI 通常
-马上再问一次，用户只能重打。按用户的决定（14A），``updateTasksList`` 在清理已关闭的任务之前，把
-屏幕上那个任务输入框里的文字（这一页自己发送答案时会清空输入框，所以还留着的文字没有从这里发出去）
-或后台任务保存的文字记下来，屏幕上的优先；输入框上方出现一条提示（``#unsent-text-bar``，
-``role="status"``），显示文字的单行预览，“恢复”把文字放回输入框（已有内容时空一行接在后面）并触发
-``input``，“忽略”丢弃。
+``updateTasksList`` 在清理已关闭任务前保存输入框或任务草稿里的文字，优先屏幕上的内容。
+提示条（``role="status"``）显示预览；“恢复”写回输入框并触发 ``input``，“忽略”丢弃。
 
-这个模块在 Node 里运行真实的 ``multi_task.js``（沿用 R452 的 ``_poll_harness``），用一个小的 DOM
-模拟输入框和提示条，走真实的 ``updateTasksList``；另外检查模板、三种语言的文案和接线。
+测试在 Node 里跑真实的 ``multi_task.js`` 与 ``updateTasksList``，并检查模板与三种语言的文案。
 """
 
 from __future__ import annotations

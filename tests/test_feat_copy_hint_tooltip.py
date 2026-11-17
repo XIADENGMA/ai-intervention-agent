@@ -1,9 +1,6 @@
-"""cr35 §8 #1 fix — task tab tooltip 提示 "Shift+双击" modifier 的回归测试。
+"""任务标签 ``title`` 提示 Shift+双击复制深链。
 
-modifier (Shift) 的发现性问题：实现 mining-2 §3.2 时，把"复制深链"
-绑到 ``Shift+dblclick`` 而非新建 UI 元素，是为了避免挤占 task tab 的
-布局空间。但 modifier 完全 invisible 给键盘小白用户。cr35 §8 #1 的
-fix 是把提示直接挂到 native ``title`` tooltip。
+复制绑在 ``Shift+dblclick`` 上；tooltip 须写出 modifier。
 """
 
 from __future__ import annotations
@@ -38,7 +35,7 @@ class TestTooltipWiredToTextSpan(unittest.TestCase):
 
     def test_tooltip_suffix_reads_from_i18n_with_fallback(self) -> None:
         """tooltipSuffix 必须走 ``window.AIIA_I18N.t('page.taskTabCopyHint')``
-        并提供英文 fallback —— 任何 i18n 加载失败都不能让 tooltip 变空。
+        并提供英文 fallback；i18n 加载失败时 tooltip 也不能变空。
         """
         # 1) i18n key 必须是 page.taskTabCopyHint
         self.assertIn(
@@ -54,8 +51,8 @@ class TestTooltipWiredToTextSpan(unittest.TestCase):
         )
 
     def test_data_attribute_persisted_for_a11y_introspection(self) -> None:
-        """把 suffix 也写到 ``data-copy-hint-suffix`` —— 让自动化测试 /
-        屏幕阅读器辅助层可以独立读取提示，而不必依赖 ``title``。
+        """把 suffix 写到 ``data-copy-hint-suffix``，让自动化测试和
+        屏幕阅读器辅助层可独立读提示，不必依赖 ``title``。
         """
         self.assertIn(
             'setAttribute("data-copy-hint-suffix", tooltipSuffix)',

@@ -1,4 +1,4 @@
-"""R552 regression coverage for bounded fallback-event retention."""
+"""Regression tests for bounded fallback-event retention."""
 
 from __future__ import annotations
 

@@ -1,30 +1,10 @@
-"""R901: the options tray can be unpinned, so the list goes back to the end of the message.
+"""The options tray can be unpinned so the list sits after the message again.
 
-TODO "界面优化 1".  R818 (the VS Code panel) and R819 (the Web UI) pinned the multi-select options above the
-input box so that a long message and its options could be read and answered without scrolling back and forth.
-That is the default, and it is the right one for a long message, but a reader of a short message with a few
-options, or someone who simply does not want a tray covering part of the text, wants the options where they were
-before: at the end of the message.
+Pinned stays the default (sticky above the input). Unpinned: Web UI flows after the message;
+panel moves the dock into the scroller; ``aria-pressed`` toggle; persistence via localStorage or
+webview state; grip height unchanged when toggling.
 
-Both surfaces now have a pin button in the top strip of the tray (the Web UI) or in the head row of the dock
-(the panel), a toggle with ``aria-pressed``.  Pinned is the default and the layout of R818 / R819, unchanged.
-Unpinned:
-
-* the Web UI tray stops being sticky and sits in the page flow after the message, unframed, as tall as its
-  options, with no grip (``.options-dock.is-unpinned``); the page no longer keeps anything clear of it;
-* the panel moves the dock into the message scroller, after the message (``.options-dock.is-unpinned`` as well),
-  as tall as its options, with no grip, and the toggle moves it back to its place between the scroller and the
-  input box; focus stays on the button across the move (a moved node loses focus);
-* the choice is remembered: ``localStorage`` in the Web UI (only "unpinned" is stored, pinned is the default),
-  the webview state in the panel; unpinning never touches the height the reader set with the grip, so pinning
-  again gives the same tray back;
-* a task without options shows neither the button nor an empty strip, pinned or not.
-
-The checks: the template and stylesheet of both surfaces (what the button declares, how much room it has, that the
-unpinned rules outrank the pinned ones they undo, including the phone layout that lowers the sticky edge), the
-real ``feedback_options_dock.js`` in Node against a small DOM, the real ``initOptionsPin`` /
-``restorePersistedUiState`` / ``schedulePersistUiState`` of the panel in Node against a DOM that models moving a node
-and losing focus, and the strings.
+Tests cover templates, CSS specificity, Node DOM checks, and strings on both surfaces.
 """
 
 from __future__ import annotations
@@ -403,7 +383,7 @@ class TestWebStylesheet:
         self,
     ) -> None:
         """The phone layout lowers the sticky edge (``bottom: -1.25rem``) inside a media query; the unpinned tray must
-        reset it, so its selector has to be heavier than the one of every rule it undoes, not just come later."""
+        reset it, so its selector must beat every rule it undoes on specificity, not only source order."""
         pairs = _undone(WEB_RULES)
 
         assert {(other, name) for _, other, name in pairs} >= {
@@ -429,8 +409,7 @@ class TestWebStylesheet:
     def test_the_button_is_as_visible_as_a_control_must_be_in_every_theme_and_state(
         self,
     ) -> None:
-        """WCAG 1.4.11: 3:1 against what is behind it. ``--text-tertiary`` is reserved for struck-through text (R257),
-        and the brand orange (``--primary-500``) is 2.96:1 on the light tray, so the pressed pin is ``--primary-600``."""
+        """WCAG 1.4.11: 3:1 against what is behind it. Pressed pin uses ``--primary-600`` on the light tray."""
         rest = _merged(WEB_RULES, ".options-pin-btn")["color"]
         pressed = _merged(WEB_RULES, '.options-pin-btn[aria-pressed="true"]')["color"]
         hover = _merged(WEB_RULES, '.options-pin-btn[aria-pressed="false"]:hover')[

@@ -1,27 +1,11 @@
-"""R1030: the page that a Bark test notification opens says so, in the page's language.
+"""A Bark test notification must open a page that shows a localized "opened" toast.
 
-``POST /api/test-bark`` puts ``aiia_test=1`` on the link of the test notification (R63a). The page
-that the link opens does not try to open a task by it, and, as that contract says, it shows a toast:
-"Bark test notification opened — UI is working.", so that whoever tapped the notification on a phone
-sees that the whole way, from the server through Bark to the page, works.
+``POST /api/test-bark`` adds ``aiia_test=1`` to the notification link. The page must not treat that
+link as a task deep link, and must show a toast that the Bark test path works.
 
-Two things were wrong with the toast:
-
-* It was asked for while ``multi_task.js`` was being evaluated (``var pendingDeepLinkedTaskId =
-  getDeepLinkedTaskIdFromUrl()``, one of the first statements of the file), and the page loads
-  ``multi_task.js`` before ``app.js``, which is where ``_showToast`` is defined. The guard around
-  the call (``typeof _showToast === "function"``) was false at that moment, so the call was skipped
-  and the toast never appeared, in any language.
-* Its words were English in the source, with no entry in the language files, so a page in Chinese
-  would have said it in English.
-
-The page now remembers that it was opened by a test, and says so when it starts
-(``initMultiTaskSupport``, which ``app.js`` calls once the configuration is loaded: every script is
-there by then), once, with ``status.barkTestOpened`` from the language files and the English words
-as the fallback.
-
-These tests run the real ``multi_task.js`` in Node, in the order of the page (``multi_task.js``
-first, ``_showToast`` defined afterwards, as ``app.js`` does).
+The toast is shown from ``initMultiTaskSupport`` (after ``app.js`` defines ``_showToast``), using
+``status.barkTestOpened`` with an English fallback. Tests run real ``multi_task.js`` in Node in script
+load order.
 """
 
 from __future__ import annotations
@@ -41,7 +25,7 @@ from tests.test_multi_task_active_task_reconcile_r452 import (
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LOCALES_DIR = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales"
 KEY = "status.barkTestOpened"
-ENGLISH = "Bark test notification opened — UI is working."
+ENGLISH = "Bark test notification opened. The UI is working."
 
 
 def _locale(name: str) -> dict[str, Any]:
@@ -233,7 +217,7 @@ class TestAnOrdinaryPageSaysNothing(unittest.TestCase):
                 assert result == {"toasts": []}
 
     def test_the_marker_still_keeps_the_page_from_opening_a_task(self) -> None:
-        # R63a: the test link carries a task id that does not exist; the page must not go for it.
+        # Test links may carry a bogus task id; the page must not try to open it.
         result = _run(
             """
         process.stdout.write(JSON.stringify({ pending: pendingDeepLinkedTaskId }));

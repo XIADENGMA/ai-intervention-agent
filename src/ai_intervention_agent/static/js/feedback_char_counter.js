@@ -4,7 +4,7 @@
   const TARGET_ID = "feedback-text";
   const COUNTER_ID = "feedback-char-counter";
 
-  // R1037: the counter measures the answer in bytes, as the server's limit does (a text field of
+  // The counter measures the answer in bytes, as the server's limit does (a text field of
   // a form may not be larger than MAX_FORM_MEMORY_SIZE bytes), and the limit is the server's own:
   // the page writes it on the counter as data-max-bytes. From WARN_PERCENT of it the label shows
   // "used / limit" and turns amber, over it red. No usable limit (none written, or not a whole

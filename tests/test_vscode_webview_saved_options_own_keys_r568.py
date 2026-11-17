@@ -1,4 +1,4 @@
-"""R568 regression coverage for VS Code webview saved option state keys."""
+"""VS Code webview saved option state keys."""
 
 from __future__ import annotations
 

@@ -1,19 +1,7 @@
-"""R858: an option the server itself cut to fit can still be ticked and sent back.
+"""Truncated long options must stay selectable through submit.
 
-``validate_input_with_defaults`` cuts an option longer than ``MAX_OPTION_LENGTH`` (10 000
-characters) at that length and adds ``...``, so the page shows (and the user can tick) an
-option of 10 003 characters.  ``POST /api/submit`` cleaned ``selected_options`` with a limit of
-``MAX_OPTION_LENGTH`` itself: the cut option was thrown away without a word, in all three
-encodings the route reads (urlencoded form, multipart with files, JSON), and the route
-answered ``200``.  The page cleared the text box, and the AI got the other ticks but not this
-one.  (Real stack, before: the AI sent a 20 000-character option and a short one, the page showed
-``[10003, 12]``, the user ticked both through each encoding, and the AI got ``选择的选项:
-short option`` three times.)
-
-The limit is ``MAX_STORED_OPTION_LENGTH``: the longest option the server can have stored.  A
-string longer than that is still dropped (the limit is there against abuse).  The task
-route (``/api/tasks/<id>/submit``) never had a length limit, so it is not touched.
-"""
+Display uses ``MAX_OPTION_LENGTH`` with ``...``; storage uses ``MAX_STORED_OPTION_LENGTH``.
+``POST /api/submit`` must keep truncated options across encodings. Task submit route is unchanged."""
 
 from __future__ import annotations
 

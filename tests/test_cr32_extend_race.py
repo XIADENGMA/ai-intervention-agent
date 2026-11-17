@@ -1,30 +1,18 @@
-"""cr32 §3.1 fix [medium]：``extend_deadline`` 并发竞态回归。
+"""``extend_deadline`` 须在 ``TaskQueue`` 写锁内串行化，消除并发竞态。
 
-背景
-----
-CR#32 §3.1 指出 ``Task.extend_deadline`` 的 ``read extends_used → check →
-write extends_used+1`` 不在锁内，HTTP 路由直接调用会让两个并发请求同时
-通过 ``< max_extends`` 检查，最终 ``auto_resubmit_timeout`` 累加两次但
-``extends_used`` 只 +1。修复方案是新增 ``TaskQueue.extend_task_deadline``
-facade，在 ``self._lock`` 写锁内串行化整个读改写。
+``Task.extend_deadline`` 的读-检查-写若不在锁内，并发 HTTP 请求可同时通过
+``< max_extends``，导致 ``auto_resubmit_timeout`` 多累加而 ``extends_used`` 只 +1。
+路由应调用 ``TaskQueue.extend_task_deadline`` facade。
 
-本测试套件锁三件事：
+锁住：
 
-1. **facade 存在且语义正确**（单线程也对）。
-2. **并发竞态被消除**：10 个线程同时各调 1 次 extend，最终
-   ``extends_used <= max_extends``，且 ``auto_resubmit_timeout`` 累加值
-   严格等于 ``base + extends_used * seconds``（不是 10 * seconds）。
-3. **route handler 走 facade 而不是直接 ``task.extend_deadline``**：把
-   route 源码 grep 一下，确认它调用了 facade 名字。这一步是 anti-regression
-   —— 防止有人后续 "为了减少一次方法调用" 把 facade 拆掉直接走 task 方法。
+1. facade 单线程语义与错误码与 ``Task.extend_deadline`` 一致。
+2. 10 线程并发 extend 后 ``extends_used <= max_extends``，timeout 等于
+   ``base + extends_used * seconds``。
+3. ``task.py`` 路由调用 facade，不直接调用 ``task.extend_deadline``。
 
-边界
-----
-- 完成态 / disabled 态 / 超出范围 / 上限已达 4 种 reject 路径必须保持
-  和 ``Task.extend_deadline`` 一致的 ``error_code`` 字符串（不重写）。
-- facade 返回的 ``extends_used_after`` / ``auto_resubmit_timeout_after``
-  必须反映**当前** task 状态（无论 success/failure）—— 让前端能立即同步
-  按钮的 disabled 状态而不必再发一次 GET。
+facade 返回的 ``extends_used_after`` / ``auto_resubmit_timeout_after`` 须反映
+当前 task 状态，便于前端同步按钮而无须再 GET。
 """
 
 from __future__ import annotations
@@ -66,7 +54,7 @@ class TestFacadeSingleThreadedSemantics(unittest.TestCase):
             "extend_task_deadline 必须可调用",
         )
 
-    # cr32 §3.3 low fix：max_extends/min_seconds/max_seconds 不再有默认值
+    # max_extends / min_seconds / max_seconds 调用方必须显式传入
     EXT_KW = {"max_extends": 3, "min_seconds": 10, "max_seconds": 300}
 
     def test_success_returns_full_tuple(self) -> None:
@@ -95,7 +83,7 @@ class TestFacadeSingleThreadedSemantics(unittest.TestCase):
         )
         self.assertFalse(success)
         self.assertEqual(error_code, "invalid_seconds")
-        # 状态字段反映**当前** task（未变）
+        # 状态字段反映当前 task（未变）
         self.assertEqual(extends_used, 0)
         self.assertEqual(timeout_after, 120)
 
@@ -143,17 +131,8 @@ class TestFacadeSingleThreadedSemantics(unittest.TestCase):
 
 
 class TestExtendDeadlineRaceEliminated(unittest.TestCase):
-    """cr32 §3.1 中描述的核心 race：10 线程同时 extend 1 个 task，
-    最终 ``extends_used <= max_extends`` 而 ``timeout`` 累计值严格等于
-    ``base + extends_used * seconds`` 而**不是** ``base + N_THREADS * seconds``。
-
-    没有 facade 时（直接调用 ``task.extend_deadline``）会观察到：
-    - extends_used = max_extends = 3
-    - timeout = base + 3 * 60 = 300  ✗ wrong baseline
-    - 但实际上 ``auto_resubmit_timeout += seconds`` 被执行了多于 3 次
-      （比如 5 次或 7 次，取决于线程交错），timeout = base + 5*60 / 7*60。
-
-    有 facade 时严格：extends_used = N_SUCCESS, timeout = base + N_SUCCESS * 60。
+    """10 线程并发 extend 同一 task：``extends_used`` 不超过 ``max_extends``，
+    ``auto_resubmit_timeout`` 严格等于 ``base + extends_used * seconds``。
     """
 
     N_THREADS = 10
@@ -176,13 +155,7 @@ class TestExtendDeadlineRaceEliminated(unittest.TestCase):
         barrier = threading.Barrier(self.N_THREADS)
 
         def worker() -> None:
-            # ``threading.Barrier(N).wait()`` 是这条 race 测试的**唯一**同步
-            # 原语：所有 N 个线程都到 barrier 后才一起放行，最大化让它们
-            # 同时进入 ``extend_task_deadline`` 的写锁竞争窗口。这比 ``time.
-            # sleep`` 之类的随机 sleep "race-amplifier" 更可靠，因为 sleep
-            # 在不同 CI runner 调度下会产生不同窗口宽度，反而可能掩盖 race。
-            # 如果未来 refactor 想去掉 Barrier 改用其他原语，请同步更新
-            # ``cr33.md §3.1`` 中关于本测试同步策略的描述。
+            # Barrier 让所有线程同时进入 facade，放大锁竞争窗口
             barrier.wait()
             r = self.q.extend_task_deadline(
                 "t-race",
@@ -228,7 +201,7 @@ class TestExtendDeadlineRaceEliminated(unittest.TestCase):
                 f"失败 reason 必须是 extends_limit_reached，实际 {f[1]}",
             )
 
-        # 关键 invariant：timeout 累加值严格等于 base + N_SUCCESS * seconds
+        # invariant：timeout 累加值严格等于 base + N_SUCCESS * seconds
         task = self.q.get_task("t-race")
         self.assertIsNotNone(task)
         # ``assert`` 给 ty 静态类型检查器明确收紧 ``Task | None`` → ``Task``，
@@ -267,16 +240,11 @@ class TestRouteUsesQueueFacade(unittest.TestCase):
             self.route_src,
             r"task_queue\.extend_task_deadline\s*\(",
             "extend_task_deadline 路由必须调用 task_queue.extend_task_deadline facade。"
-            "如果你看到这条 assert 失败，请阅读 cr32 §3.1 — 不要把锁绕过去。",
+            "不要把锁绕过去。",
         )
 
     def test_route_does_not_call_task_extend_deadline_directly(self) -> None:
-        """防止有人 "为了少一次方法调用" 把 facade 拆掉直接走 task.extend_deadline。
-
-        允许的写法是 ``task_queue.extend_task_deadline(...)``（在锁内）。
-        禁止的写法是 ``task.extend_deadline(...)``（锁外）。这条 invariant
-        让违规改动立刻被这个测试拦下。
-        """
+        """路由只能调用 ``task_queue.extend_task_deadline``，不得直接 ``task.extend_deadline``。"""
         # 把"task_queue.extend_task_deadline" 出现的位置先 mask 掉，避免它
         # 误中后面的 task.extend_deadline 全词匹配
         masked = re.sub(

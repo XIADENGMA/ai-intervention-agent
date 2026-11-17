@@ -1,45 +1,8 @@
-"""R905: a question that is still waiting for its answer must not outlive the process that asked it.
+"""Inflight Web UI tasks must close when the MCP process exits.
 
-What was wrong.  ``interactive_feedback`` creates its task in the Web UI and waits.  When the person
-closes the IDE window the MCP client closes stdin (or sends SIGTERM) and the server exits.  The
-clean-up of an abandoned wait (R13, made independent of the caller's cancellation by R775) lives in
-the event loop: it was started, sent its first request, and the loop ended, so ``asyncio.run``
-cancelled it before the ``POST /api/tasks/<id>/close`` was sent.  Nothing else closed the task:
-
-* the window that started the Web UI terminates it on the way out, and the task stays in
-  ``tasks-<port>.json``; the next Web UI on that port (the next IDE session, or the revival of
-  R825) restores it, and the page shows a question nobody is waiting for as the *active* task, with
-  the new question behind it.  What the person types into the old one goes nowhere;
-* a window that only *used* a Web UI another window had started stays in the shared queue as a
-  pending task, for as long as that Web UI lives.
-
-A real stdio MCP server and a real Web UI child showed both: after a graceful close the snapshot
-still held the task (and the next session listed it first); and a second window closed while the
-first one lived left its task pending in the live Web UI.  A window that only used somebody else's
-Web UI had no ``ServiceManager`` at all (it is created when a process starts a Web UI itself), so it
-had no atexit hook and no signal handler either.  And in the window that did start the Web UI the
-manager's SIGINT / SIGTERM handlers were never installed: the first manager is built in the worker
-thread of ``asyncio.to_thread``, where ``signal.signal`` raises ValueError (logged at DEBUG as "not
-the main thread").  SIGTERM ended every real server on the spot: no atexit, no clean-up, status -15.
-
-What it is now.  ``interactive_feedback`` lists every task it creates (``_INFLIGHT_TASKS``) and takes
-it off the list when the answer was handed to the caller, when a close was confirmed (200 / 404) or
-when the Web UI refused the task (4xx) or could not be reached.  The first listing installs three
-exit paths for ``_close_inflight_tasks_sync``, which is synchronous, independent of the event loop
-and bounded in time: a hook in ``ServiceManager.cleanup_all`` (it runs *before* the Web UI is
-terminated; Ctrl-C and the retry after an error get there through ``cleanup_services``), an atexit
-callback (a closed stdin), and, when nobody handles SIGTERM, a handler that closes the tasks and
-then lets the process die of the signal as before.  It deliberately does not build a
-``ServiceManager``: built on the main thread that installs handlers whose ``KeyboardInterrupt``
-leaves the interpreter waiting for the thread that is blocked on stdin, and the process never exits.
-
-What is checked.  A real child interpreter against a loopback Web UI, with and without a
-``ServiceManager`` built in a worker thread the way the real server does it: the runner cancels the
-call and the loop ends at once (what a closed stdin does), Ctrl-C, and SIGTERM with a thread blocked
-on stdin (the process must still die of the signal, promptly, with the task closed).  The order in
-``cleanup_all``.  The close requests themselves, against a real server: one each, the 404, an
-unreachable Web UI, one that never answers.  The exit paths one by one.  And the bookkeeping on the
-list through every way a call can end.
+``_INFLIGHT_TASKS`` tracks open waits; ``_close_inflight_tasks_sync`` runs on cleanup_all
+(before Web UI shutdown), atexit (closed stdin), and SIGTERM. Tests drive real loopback Web UI
+children through cancelled loops, Ctrl-C, and SIGTERM, and check close HTTP behaviour.
 """
 
 from __future__ import annotations

@@ -196,7 +196,7 @@ function cleanupAllObjectURLs() {
   );
 }
 
-// R1029: the preview URLs that a picture still attached is shown and enlarged with: the pictures of
+// The preview URLs that a picture still attached is shown and enlarged with: the pictures of
 // the composer and the ones parked for another task (taskImages, a switch back draws them again).
 // A URL that ages out while it is in this set leaves the strip with broken thumbnails and the large
 // view with nothing to load, for a picture that is still attached and still goes out with the answer
@@ -352,7 +352,7 @@ async function compressImage(file) {
   const isLargeFile = file.size > 5 * 1024 * 1024;
 
   const canvas = document.createElement("canvas");
-  // R1016: a canvas without alpha starts out black, so every transparent pixel drawn on it turns
+  // A canvas without alpha starts out black, so every transparent pixel drawn on it turns
   // black. PNG and WebP can both be transparent, and a WebP is exported as a WebP, which can carry
   // it; JPEG and BMP cannot.
   const ctx = canvas.getContext("2d", {
@@ -367,7 +367,7 @@ async function compressImage(file) {
   try {
     decoded = await decodeImageSource(file);
   } catch (_) {
-    // R949: every format that gets here is one a browser decodes, so a file it cannot decode is
+    // Every format that gets here is one a browser decodes, so a file it cannot decode is
     // damaged; refused as the VS Code panel refuses it, not sent to the agent as an image.
     throw new Error(t("status.imageUndecodable"));
   }
@@ -562,14 +562,13 @@ async function compressImage(file) {
   });
 }
 
-// R1019: why a file was not added, kept by file. Every refusal is shown for an instant and then the
-// summary of the upload replaces it; the summary (of one file since R736, of a batch since R1019)
-// repeats the reasons from here. Keyed by the file, not "the last one reported": uploads can
-// overlap, and a reason must stay with the file it was for.
+// Why a file was not added, kept by file. Each refusal is shown at once, and the summary of the
+// upload (for one file or for a batch) then repeats the reasons from here. Keyed by the file, not
+// "the last one reported": uploads can overlap, and a reason must stay with the file it was for.
 const _failureReasonByFile = new WeakMap();
 
-// R950: ``reason`` is what the summary repeats ("处理 x 失败：{reason}") when the message shown
-// already wraps it ("图片处理失败: {reason}"), so that "failed" is not said twice.
+// ``reason`` is what the summary repeats ("处理 x 失败：{reason}") when the message shown
+// already wraps it ("图片处理失败：{reason}"), so that "failed" is not said twice.
 function _reportImageFailure(file, message, reason) {
   if (file !== null && typeof file === "object") {
     _failureReasonByFile.set(file, reason || message);
@@ -577,7 +576,7 @@ function _reportImageFailure(file, message, reason) {
   showStatus(message, "error");
 }
 
-// R1019: why none of the files of a batch was added: the distinct reasons in the order of the
+// Why none of the files of a batch was added: the distinct reasons in the order of the
 // files, at most three (each can be a sentence), so that the message stays a message.
 const MAX_BATCH_FAILURE_REASONS = 3;
 
@@ -591,7 +590,7 @@ function _batchFailureReasons(files) {
   return reasons.length > MAX_BATCH_FAILURE_REASONS ? `${shown}; …` : shown;
 }
 
-// R945: a task switch during the compression parks the composer (saveComposerState keeps copies of
+// A task switch during the compression parks the composer (saveComposerState keeps copies of
 // its images in taskImages, and a switch back restores copies of those), so the item being
 // compressed is no longer the one listed. The copies with its id take the compressed file, or the
 // original would go out (up to 10 MB, where the compression keeps an image to 2 MB).
@@ -630,9 +629,9 @@ function adoptCompressedImageCopies(imageId, processedFile) {
   updateImageCounter();
 }
 
-// R947: an answer waits for its images that are still being compressed (at most timeoutMs), or
+// An answer waits for its images that are still being compressed (at most timeoutMs), or
 // their originals would go out. Returns the images to send as they are then, at the same indexes:
-// the copy with the same id (R945 hands the copies the compressed file), and nothing for one
+// the copy with the same id (compression hands the copies the compressed file), and nothing for one
 // removed meanwhile or that could not be processed.
 async function waitForImageProcessing(images, timeoutMs = 10000) {
   const count = images && Number.isFinite(images.length) ? images.length : 0;
@@ -665,7 +664,7 @@ async function waitForImageProcessing(images, timeoutMs = 10000) {
   return toSend;
 }
 
-// R945: the image could not be processed; a copy parked for another task must not go out with it.
+// The image could not be processed; a copy parked for another task must not go out with it.
 // Returns whether there was a copy (an image the user removed meanwhile has none).
 function dropImageCopies(imageId) {
   if (_imageCopiesWithId(imageId).length === 0) return false;
@@ -711,7 +710,7 @@ async function addImageToList(file) {
     return false;
   }
 
-  // R1021: a file picked again is the same file when it has the size the file had when it was picked.
+  // A file picked again is the same file when it has the size the file had when it was picked.
   // ``size`` of an item becomes the size of the shrunk picture once that is ready, so comparing it
   // let a shrunk picture in a second time (and refused a different file of that size).
   const isDuplicate = selectedImages.some(
@@ -737,7 +736,7 @@ async function addImageToList(file) {
       file: file,
       name: file.name,
       size: file.size,
-      // R1021: ``size`` is replaced by the size of the shrunk picture; this stays what was picked.
+      // ``size`` is replaced by the size of the shrunk picture; this stays what was picked.
       originalSize: file.size,
       base64: null,
       timestamp: timestamp,
@@ -747,12 +746,12 @@ async function addImageToList(file) {
     selectedImages.push(imageItem);
     renderImagePreview(imageItem, true);
     updateImageCounter();
-    // R1019: the placeholder with the spinner is in the strip, and the strip is shown now, not when
+    // The placeholder with the spinner is in the strip, and the strip is shown now, not when
     // the whole batch is done: shrinking a large photo takes a second or more, ten of them several
     // seconds, and until then a picked file looked as if nothing had happened.
     updateImagePreviewVisibility();
 
-    // R947: kept on the item (and on the copies a task switch makes of it) so that an answer can
+    // Kept on the item (and on the copies a task switch makes of it) so that an answer can
     // wait for it (waitForImageProcessing).
     imageItem.processing = compressImage(file);
     const processedFile = await imageItem.processing;
@@ -1060,7 +1059,7 @@ async function handleFileUpload(pickedFiles) {
   updateImagePreviewVisibility();
 
   if (fileCount > 1) {
-    // R1019: a batch of which nothing was added says why (the count alone said "0/5" and the
+    // A batch of which nothing was added says why (the count alone said "0/5" and the
     // reasons shown one by one were gone); a batch with files added, or one that was only
     // cancelled (nothing to say), keeps the count.
     const reasons = successful === 0 ? _batchFailureReasons(files) : "";
@@ -1183,7 +1182,7 @@ function initializeDragAndDrop() {
     const files = e && e.dataTransfer ? e.dataTransfer.files : null;
     if (!files || files.length === 0) return;
 
-    // R1064: a drop adds what fits, as picking and pasting do, and then says once that the strip
+    // A drop adds what fits, as picking and pasting do, and then says once that the strip
     // is full. It used to refuse the whole drop above the limit (eight pictures in the strip, five
     // dropped: none of the five came in although two would have fitted). A strip that is full
     // says so at once. The list of a drop is emptied when the event is over, so it is read now.
@@ -1198,8 +1197,8 @@ function initializeDragAndDrop() {
       dropped.push(files[index]);
     }
 
-    // The limit is said only if a file was refused because the strip was full (the reason R1019
-    // keeps for it): a PDF refused for being no picture does not make the limit the thing to say.
+    // The limit is said only if a file was refused because the strip was full (the reason kept
+    // for it): a PDF refused for being no picture does not make the limit the thing to say.
     Promise.resolve(handleFileUpload(dropped)).then(() => {
       for (let index = 0; index < dropped.length; index += 1) {
         if (_failureReasonByFile.get(dropped[index]) === limitMessage) {
@@ -1397,7 +1396,7 @@ function initializeFileSelection() {
 
 let _imageModalPreviouslyFocusedElement = null;
 let _imageModalKeydownHandlersAttached = false;
-// R903: who opened the image that is showing ("prompt": an image of the agent's message, "": one the
+// Who opened the image that is showing ("prompt": an image of the agent's message, "": one the
 // user attached), and which opening a late ``load`` event belongs to.
 let _imageModalSource = "";
 let _imageModalOpenSerial = 0;
@@ -1470,7 +1469,7 @@ function _getImageModalPartsForOpen() {
   return { modal, modalImage, modalInfo };
 }
 
-// R903: what the caption under the large image says.  An image the user attached has a file size to
+// What the caption under the large image says.  An image the user attached has a file size to
 // tell: ``name (12.3 KB)``.  An image of the agent's message has none (the page holds a link to it,
 // not a file), so its caption gives the pixels the browser read from it, ``name (1280 × 720 px)``,
 // as soon as the image has loaded; until then, and if it never does, the name alone.
@@ -1571,8 +1570,8 @@ function closeImageModal() {
 
   _detachImageModalKeydownHandlers();
 
-  // R903: nothing is open any more, so a ``load`` that is still on its way has no caption to write,
-  // and the element lets go of the image: up to 8 MB that nobody is looking at, and the pixels of
+  // Nothing is open any more, so a ``load`` that is still on its way has no caption to write,
+  // and the element lets go of the image: up to 10 MB that nobody is looking at, and the pixels of
   // the next image cannot be read off this one.
   _imageModalOpenSerial += 1;
   _imageModalSource = "";
@@ -1602,7 +1601,7 @@ function handleModalKeydown(event) {
   }
 }
 
-// R903: the message an image was opened from was written again (another request, or the same one
+// The message an image was opened from was written again (another request, or the same one
 // rendered once more), so the large image of the old one goes with it.  An image the user attached is
 // not the message's and stays.
 function closeImageModalFromPrompt() {

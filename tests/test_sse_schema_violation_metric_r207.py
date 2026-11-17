@@ -1,47 +1,7 @@
-"""R207 / Cycle 10 · F-205-2 · ``aiia_sse_schema_violation_total`` Prometheus counter tests。
+"""Prometheus ``aiia_sse_schema_violation_total`` 与 ``stats_snapshot()`` 计数一致。
 
-设计目标
-========
-
-R205 (cycle 9) 把 SSE schema validation 装在 ``AIIA_SSE_SCHEMA_VALIDATE=
-off|warn|strict`` 环境变量后, ``_schema_violation_total`` 计数器只通过
-``stats_snapshot()`` JSON 暴露——alertmanager 想 watch 必须 scrape JSON。
-R207 把这份数据 mirror 到 Prometheus exposition ``aiia_sse_schema_
-violation_total`` counter, 让 alertmanager 用标准 PromQL 即可写规则
-（如 ``rate(aiia_sse_schema_violation_total[5m]) > 0`` 检测新违规）。
-
-设计契约 · omit-when-off vs always-emit-with-zero
-==================================================
-
-R207 选 **omit when mode == "off"**（与 R204 ``aiia_token_age_
-seconds`` 同款 omit-vs-NaN 哲学）：
-
-- mode == "off"：metric **不出现** → alertmanager 用 ``absent(
-  aiia_sse_schema_violation_total)`` 即可分清 "validation off" vs
-  "validation on with 0 violations"，两类 ops 状态走不同 alert 路由；
-- mode in {warn, strict}：metric 出现 (value ≥ 0), 可用
-  ``rate(...)`` / ``aiia_sse_schema_violation_total > N`` 等阈值告警。
-
-Always-emit-with-zero 的反方案：metric 永远存在 = 0 也输出, 看似简单
-但让 ops 无法分辨 "运维忘了开 validation" 与 "validation 开着无违规",
-两者都是 0, alertmanager 写不出区分 rule。
-
-测试覆盖 (12 cases / 5 invariant class)
-========================================
-
-1. **TestOffModeOmitContract** (2): mode == "off" + 0 violation / 50
-   violation 都 omit metric
-2. **TestWarnModeEmitContract** (3): mode == "warn" + 0 violation →
-   value 0 emit / N violation → value N / metric line 格式合规
-3. **TestStrictModeEmitContract** (2): mode == "strict" + N violation
-   → value N (与 warn mode 同款 emit; 只是 R205 log level 不同)
-4. **TestEndpointMetricParity** (3 · **核心契约**): warn + strict
-   mode 下 ``stats_snapshot()['schema_violation_total']`` == metric
-   value (3 subtests: 0 / 1 / 多 violation)
-5. **TestPrometheusOutputFormat** (2): HELP / TYPE 各 1 次 + counter
-   type + HELP 含 R207 / F-205-2 / absent / "Multi-field" 关键字
-
-总计 12 cases。
+``AIIA_SSE_SCHEMA_VALIDATE=off`` 时不输出该 metric；warn/strict 时输出且 value ≥ 0。
+HELP 须说明 ``absent`` 语义与 ``AIIA_SSE_SCHEMA_VALIDATE``。
 """
 
 from __future__ import annotations
@@ -64,8 +24,7 @@ from ai_intervention_agent.web_ui_routes.task import (
 
 
 def _make_bus_with_env(env_value: str | None) -> _SSEBus:
-    """同 R205 test helper, 但本测试只用 mode 字段, env-var sticky 行为
-    一致。"""
+    """构造带指定 ``AIIA_SSE_SCHEMA_VALIDATE`` 的 ``_SSEBus``。"""
     env: dict[str, str] = {}
     if env_value is not None:
         env[_SSE_SCHEMA_VALIDATE_ENV_VAR] = env_value
@@ -96,7 +55,7 @@ def _render_with_bus(bus: _SSEBus) -> str:
 
 
 class TestOffModeOmitContract(unittest.TestCase):
-    """``off`` mode → metric 不出现 (omit-when-off 契约)。"""
+    """``off`` mode → metric 不出现（omit-when-off 契约）。"""
 
     def setUp(self) -> None:
         _clear_log_dedup_cache()
@@ -111,9 +70,7 @@ class TestOffModeOmitContract(unittest.TestCase):
         )
 
     def test_off_mode_with_invalid_emits_still_omits_metric(self) -> None:
-        """off mode 即使 emit 大量 invalid payload, ``_schema_violation_
-        total`` 也永远 = 0 (off mode 不验证); metric 仍 omit (off mode
-        不发, 与 R205 contract 一致)。"""
+        """off mode 不校验 schema，计数仍为 0，且 Prometheus 不输出该 metric。"""
         bus = _make_bus_with_env("off")
         for _ in range(50):
             bus.emit("totally_unknown_type", {"bogus": 1})
@@ -189,8 +146,7 @@ class TestWarnModeEmitContract(unittest.TestCase):
 
 
 class TestStrictModeEmitContract(unittest.TestCase):
-    """``strict`` mode → metric 出现 (与 warn mode 同款 emit; R205 strict
-    与 warn 唯一行为差异是 log level, metric 本身一致)。"""
+    """``strict`` mode 与 ``warn`` 同款 metric 输出（仅日志级别不同）。"""
 
     def setUp(self) -> None:
         _clear_log_dedup_cache()
@@ -210,14 +166,12 @@ class TestStrictModeEmitContract(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# 4. Endpoint / metric parity (核心契约)
+# 4. Endpoint / metric parity
 # ---------------------------------------------------------------------------
 
 
 class TestEndpointMetricParity(unittest.TestCase):
-    """**核心契约**: ``stats_snapshot()['schema_violation_total']`` 与
-    Prometheus metric ``aiia_sse_schema_violation_total`` 必须恒等 (R207
-    渲染层不引入新的计数逻辑, 严格 mirror)。"""
+    """``stats_snapshot()['schema_violation_total']`` 与 Prometheus 行值必须一致。"""
 
     def setUp(self) -> None:
         _clear_log_dedup_cache()
@@ -258,9 +212,7 @@ class TestPrometheusOutputFormat(unittest.TestCase):
         _clear_log_dedup_cache()
 
     def test_help_contains_r207_f_205_2_absent_keywords(self) -> None:
-        """HELP 字符串必须含 R207 / F-205-2 / absent / 'Multi-field' /
-        ``AIIA_SSE_SCHEMA_VALIDATE`` 等关键词, 让运维 grep 也能定位 +
-        理解 omit-when-off 契约。"""
+        """HELP 须含 ``AIIA_SSE_SCHEMA_VALIDATE``、``absent``、``Multi-field`` 等关键词。"""
         bus = _make_bus_with_env("warn")
         payload = _render_with_bus(bus)
         help_line = next(
@@ -273,8 +225,6 @@ class TestPrometheusOutputFormat(unittest.TestCase):
         )
         self.assertTrue(help_line, "HELP 行必须存在")
         for needle in (
-            "R207",
-            "F-205-2",
             "AIIA_SSE_SCHEMA_VALIDATE",
             "absent",
             "Multi-field",

@@ -1,20 +1,9 @@
-"""R1005: a process that changed nothing leaves the config file alone when it exits.
+"""Exit must not rewrite a config file this process did not change.
 
-``ConfigManager.shutdown()`` runs at interpreter exit (``atexit``) and called ``force_save()``
-whether or not anything was waiting to be saved.  R751 made ``_save_config_immediate`` skip a write
-whose text equals what this process last read, which covers a file that already has every key.  The
-in-memory config is the file plus the defaults it lacks, though, so for a file without some keys (a
-short hand-written config, a config from an older version that lacks the keys added since) the text
-always differed and every exit wrote it: a three-line hand-written file came back with fifty lines
-of defaults the first time any process exited, the watchers of the other processes reloaded it, and
-the Web UI said the configuration file had changed when nobody had changed anything.  The
-configuration docs described that write-back as what happens at exit (R795's note), against R751's
-"an exiting process leaves the file alone".
-
-``shutdown()`` now flushes only what is waiting: a scheduled save (the debounce timer) or keys not
-written yet.  ``force_save()`` itself is unchanged (an explicit "save now" still writes the
-in-memory config, defaults included), and a change made through the page or the API is still
-written when the product exits before its debounce ran out.
+``shutdown()`` used to call ``force_save()`` every time. Short or legacy configs picked up
+default keys in memory, so exit expanded them on disk and tripped reloads. ``shutdown()`` now
+only flushes pending debounced writes or keys not yet saved. Explicit ``force_save()`` still
+writes the full in-memory config.
 """
 
 from __future__ import annotations
@@ -205,7 +194,7 @@ class TestTheDocsSayIt:
         [
             (
                 "configuration.md",
-                "when the product exits, it writes only a change that had not been saved yet",
+                "When the agent exits, it writes only a change that had not been saved yet",
                 "rewrites the file on exit",
             ),
             (
@@ -223,7 +212,7 @@ class TestTheDocsSayIt:
 
 
 def test_the_template_is_copied_untouched(tmp_path: Path) -> None:
-    """Control: the template has every key, so R751 already left it alone."""
+    """Control: the template already has every key, so exit should not rewrite it."""
     path = tmp_path / "config.toml"
     shutil.copyfile(TEMPLATE, path)
     before = snapshot(path)

@@ -1,47 +1,16 @@
 #!/usr/bin/env python3
-"""R120 silent-failure 审计扫描器。
+"""扫描 ``except Exception: pass`` 并与 baseline 对比（``check`` 子命令）。
 
-用法
-====
+用法::
 
-::
-
-    # 列出当前所有 ``except Exception: pass`` 站点（人工审阅）
     uv run python scripts/silent_failure_audit.py list
-
-    # 与 baseline 对比，发现新增 site 时 exit 1（CI 用）
     uv run python scripts/silent_failure_audit.py check
-
-    # 重新生成 baseline（人类审阅 + 显式批准 R107-R119 + 后续 R-series 文档化的
-    # intentional silence 后才能跑这条命令；CI 不可调用）
     uv run python scripts/silent_failure_audit.py update-baseline
 
-设计决策
-========
-
-R107-R110 / R114 / R117 / R118 / R119 累计把项目内 ``except Exception: pass``
-从 ~21 处审计、归类、降到 ~11 处显式 intentional silence。R120 把这个
-audit 的成果**机器可执行化**：
-
-1. 用 ``ast`` 而不是 grep——避免 docstring 字符串 false positive（grep
-   会匹配 ``"except Exception:\\n    pass"`` 字面量）。
-2. 站点指纹用 **(filepath, qualified_name)** 而不是 (filepath, lineno)
-   ——避免文件加注释或重排导致 lineno 漂移。
-3. baseline 用 JSON 而不是 Python module——人类 PR diff 能直接看到
-   "新增了哪个 site" / "删除了哪个 site"，code review 友好。
-4. ``update-baseline`` 不能在 CI 里跑——必须人类 PR 显式提交新
-   baseline，强制 R-series 审计纪律延续到未来。
-5. 扫 **`except Exception:` 后跟 `pass`**，不扫 ``except:`` 裸块
-   ——后者 Ruff E722 已经禁止；本脚本只解决「捕了 Exception 然后丢」
-   这一个 anti-pattern。
-
-为什么不只是写一个 pytest 测试
-================================
-
-测试库主要是给 pytest 用的；这个脚本也支持 CLI 用法（``list`` /
-``update-baseline``），方便维护者本地审计、batch 更新 baseline。
-对应的 pytest 测试 ``tests/test_silent_failure_regression_guard_r120.py``
-直接调本脚本的函数，所以 CI 检查 + 本地审计共用同一份扫描逻辑。
+用 AST 定位站点，指纹为 ``(file, qualified_name)``。baseline 在
+``tests/data/silent_failure_baseline_r120.json``；``update-baseline`` 仅本地维护用。
+CI 不直接跑本脚本；它与 ``tests/test_silent_failure_regression_guard_r120.py`` 共用
+扫描逻辑，CI 里由这个测试把关。
 """
 
 from __future__ import annotations
@@ -159,19 +128,13 @@ def write_baseline(sites: list[dict[str, Any]]) -> None:
     BASELINE_PATH.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "_doc": (
-            "R120 silent-failure baseline — by-file 审计批准的 "
-            "`except Exception: pass` 站点。**未在此列表的新 site 会让 "
-            "tests/test_silent_failure_regression_guard_r120.py 失败**。"
-            "新增条目须配套 R-series CHANGELOG 解释为什么这个 site 是 "
-            "intentional silent。批准来源：R107-R110 / R114 / R117 / "
-            "R118 / R119 audit + R120 baseline 初版（notification_manager "
-            "stats 站点：外层 `except Exception as e: logger.error(...)` "
-            "已提供 observability，同 R118 4th-site 排除模式）。"
+            "批准的 ``except Exception: pass`` 站点。未列入的新 site 会使 "
+            "tests/test_silent_failure_regression_guard_r120.py 失败。"
+            "新增须在 CHANGELOG 写明 intentional silence 后再 update-baseline。"
         ),
         "_how_to_update": (
             "本地跑 `uv run python scripts/silent_failure_audit.py "
-            "update-baseline`；CI 不允许调此命令。新增条目必须对应 "
-            "R-series commit 文档化的 intentional silence。"
+            "update-baseline`（CI 禁止）。"
         ),
         "approved_sites": sites,
     }
@@ -242,9 +205,8 @@ def cmd_check() -> int:
             print(f"  + {s['file']}:{s['lineno']:>4d}  {s['qualified_name']}")
         print()
         print(
-            "If these sites are intentional, document each with a "
-            "CHANGELOG R-series entry explaining the symptom-to-cause "
-            "rationale, then run `uv run python scripts/silent_failure_audit.py "
+            "If these sites are intentional, document each in CHANGELOG, "
+            "then run `uv run python scripts/silent_failure_audit.py "
             "update-baseline`."
         )
     if removed:

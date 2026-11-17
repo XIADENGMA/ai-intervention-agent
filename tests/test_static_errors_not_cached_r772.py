@@ -1,16 +1,8 @@
-"""R772 regression coverage: an error is never given the long static Cache-Control.
+"""Static asset errors must not get the long Cache-Control used for successful files.
 
-``add_security_headers`` gave every response under ``/static/js/``, ``/static/css/``,
-``/static/locales/``, ``/static/lottie/``, ``/fonts/``, ``/sounds/`` and ``/icons/`` its
-cache policy (a day, or a year and ``immutable`` for a ``?v=`` URL) whatever the status.
-So a 429 for a font, a 404 for a missing MathJax extension or a 5xx during startup was
-stored by the browser under the same long lifetime: one failed request became a file that
-stayed missing, and for a ``?v=`` URL it stayed missing for a year. Seen in a real browser:
-after a burst of font requests was answered with 429, a reload showed the same 429
-without the request ever reaching the server.
-
-Only a response that actually served the file keeps the long policy; any error is
-``no-store`` so the next load asks again.
+``add_security_headers`` used to attach day-long or immutable caching to every response
+under the static paths, even 404, 429, or 5xx. Browsers then kept serving the error without
+reaching the server. Only successful responses keep the long policy; errors use ``no-store``.
 """
 
 from __future__ import annotations

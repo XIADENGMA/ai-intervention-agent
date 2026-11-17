@@ -1,32 +1,6 @@
-r"""防回归：``server_config.py`` 的 ``*_DEFAULT`` 常量 = ``shared_types.SECTION_MODELS::feedback`` 各字段的 Pydantic ``default`` 值。
+r"""``server_config`` 的 feedback ``*_DEFAULT`` 与 ``SECTION_MODELS::feedback`` 的 Pydantic default 一致。
 
-历史背景
----------
-``tests/test_server_config_shared_types_parity.py`` 已经锁住「MIN/MAX
-钳位边界」的两层一致性（``server_config`` ↔ ``SECTION_MODELS``）。
-但**默认值**这条平行 invariant 之前没有测试守住：
-
-    server_config.FEEDBACK_TIMEOUT_DEFAULT  ←→  SECTION_MODELS::feedback.backend_max_wait    (default)
-    server_config.AUTO_RESUBMIT_TIMEOUT_DEFAULT ←→ SECTION_MODELS::feedback.frontend_countdown (default)
-    server_config.RESUBMIT_PROMPT_DEFAULT   ←→  SECTION_MODELS::feedback.resubmit_prompt    (default)
-    server_config.PROMPT_SUFFIX_DEFAULT     ←→  SECTION_MODELS::feedback.prompt_suffix      (default)
-
-如果任何一边改了默认值另一边没跟上：
-
-  - 用户首次 load config 时拿到 SECTION_MODELS 默认（A）；
-  - ``POST /api/reset-feedback-config`` 把它写回 server_config DEFAULT（B）。
-  - A ≠ B 时 reset 按钮的语义就和「首次 load」不一致 —— 用户点 reset
-    后看到一个不是「初始默认」的值。这是 silent 行为漂移。
-
-设计原则
---------
-- **Introspection 而非硬编码**：通过 ``model_fields[name].default`` 直接
-  从 Pydantic 字段反推默认值，避免和「重新写一遍预期数字」造成新的
-  漂移面。
-- 与 ``test_server_config_shared_types_parity.py`` 形成互补：那一份
-  锁 (min, max) 钳位边界，本份锁默认值；两层加起来把
-  ``server_config`` 顶部的 6 个 feedback 常量全部锁定到
-  ``SECTION_MODELS::feedback``。
+用 ``model_fields`` 内省，避免硬编码数字漂移；与 min/max parity 测试互补。
 """
 
 from __future__ import annotations

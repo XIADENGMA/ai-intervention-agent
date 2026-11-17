@@ -1,40 +1,9 @@
-"""R299: Web Observer (Intersection/Resize/Mutation) 内存泄漏审计 + invariant 测试。
+"""Web Observer API 的 cleanup 不变量。
 
-cycle-29 #D (cr58 §5) 续作 R298: `fetchWithTimeout` AbortController
-cleanup 之后, 继续审计 Web Observer API:
-- ResizeObserver (feedback_textarea_height.js)
-- IntersectionObserver / MutationObserver / PerformanceObserver (当前未使用,
-  但需要锁 invariant 防 future 引入)。IntersectionObserver 原先只出现在
-  validation-utils.js 的 LazyLoader 里，那个类没有任何调用点，已随整段死代码
-  删除，对应的 disconnect / unobserve 测试一并移除。
+``ResizeObserver`` 在 ``feedback_textarea_height.js`` 必须可 disconnect；
+全站目前不应使用 Intersection/Mutation/PerformanceObserver（若引入需配 cleanup）。
 
-Observer API 的 lifecycle 规范:
-- `new XObserver(callback)` 创建实例 → callback 引用 entries/closure 变量
-- `.observe(target)` 注册观察 target
-- `.unobserve(target)` 取消单个 target 观察 (可选)
-- `.disconnect()` 取消所有观察 (必须在 cleanup 时调用)
-
-**leak 风险**:
-1. observe 后忘 disconnect → callback closure 长期持有 target / 外部状态
-2. disconnect 后没有置 = null → 实例本身 GC 不掉, callback 闭包驻留
-3. 单图加载完没有 unobserve → 观察者一直 fire callback 但已无意义
-
-R299 锁定:
-
-================================================================
-| 维度                                                  | tests |
-|-----------------------------------------------------|-------|
-| 1. ResizeObserver setupResizeObserver 必须返回 observer 引用 | 2 |
-| 2. ResizeObserver 必须 feature-detect (旧浏览器降级 fallback) | 2 |
-| 3. meta-lint: 全 source 不应出现 Intersection/Mutation/PerformanceObserver (未来如引入应有 cleanup) | 3 |
-================================================================
-| 合计                                                  | 7     |
-================================================================
-
-**pattern lineage**: R298 lifecycle-cleanup invariant 的延伸扩展到
-Observer API。methodology v3.6 推荐 pattern #3 (lifecycle-cleanup) 的
-进一步推广 - 凡是 *long-lived registration API* (AbortController /
-Observer / addEventListener) 都应有 cleanup invariant 锁定。
+观察者在 cleanup 时必须 ``disconnect``，避免长期持有 DOM 或闭包。
 """
 
 from __future__ import annotations
@@ -113,10 +82,10 @@ class TestResizeObserverReturnsHandle(unittest.TestCase):
 
 
 # ============================================================
-# #2: ResizeObserver 必须 feature-detect (旧浏览器降级)
+# #2: ResizeObserver 必须 feature-detect（旧浏览器降级）
 # ============================================================
 class TestResizeObserverFeatureDetect(unittest.TestCase):
-    """ResizeObserver 必须 feature-detect, 旧浏览器走 mouseup fallback"""
+    """ResizeObserver 必须 feature-detect，旧浏览器走 mouseup fallback"""
 
     def setUp(self) -> None:
         self.js = _strip_js_comments(_read(FEEDBACK_HEIGHT_JS))
@@ -134,7 +103,7 @@ class TestResizeObserverFeatureDetect(unittest.TestCase):
         )
 
     def test_fallback_path_exists(self) -> None:
-        """fallback 必须用 addEventListener mouseup/touchend (非 ResizeObserver 路径)。"""
+        """fallback 必须用 addEventListener mouseup/touchend（非 ResizeObserver 路径）。"""
         m = re.search(
             r"addEventListener\(\s*['\"]mouseup['\"]",
             self.js,
@@ -158,8 +127,8 @@ class TestResizeObserverFeatureDetect(unittest.TestCase):
 #    (未来如引入须有 cleanup invariant)
 # ============================================================
 class TestNoMutationObserverYet(unittest.TestCase):
-    """整 source tree 当前不应出现 Intersection/Mutation/PerformanceObserver 使用
-    — 一旦引入必须配 cleanup invariant"""
+    """整 source tree 当前不应出现 Intersection/Mutation/PerformanceObserver。
+    一旦引入须配 cleanup invariant。"""
 
     def test_no_intersection_observer_in_static_js(self) -> None:
         """扫描 static/js/ 全部 .js 文件不应有 new IntersectionObserver。"""
@@ -173,8 +142,8 @@ class TestNoMutationObserverYet(unittest.TestCase):
         self.assertEqual(
             violators,
             [],
-            f"R299: {violators} 引入了 IntersectionObserver 但本测试还没补对应 "
-            f"disconnect / unobserve cleanup invariant — 请扩展 R299 或新 R30x 锁定其 lifecycle",
+            f"{violators} 使用了 IntersectionObserver 但未配 "
+            f"disconnect / unobserve cleanup：请补测试或扩展本文件的 lifecycle 不变量",
         )
 
     def test_no_mutation_observer_in_static_js(self) -> None:
@@ -189,12 +158,12 @@ class TestNoMutationObserverYet(unittest.TestCase):
         self.assertEqual(
             violators,
             [],
-            f"R299: {violators} 引入了 MutationObserver 但本测试还没补对应 "
-            f"disconnect cleanup invariant — 请扩展 R299 或新 R30x 锁定其 lifecycle",
+            f"{violators} 使用了 MutationObserver 但未配 "
+            f"disconnect cleanup：请补测试或扩展本文件的 lifecycle 不变量",
         )
 
     def test_no_performance_observer_in_static_js(self) -> None:
-        """扫描 static/js/ 不应有 new PerformanceObserver (同样未审计)。"""
+        """扫描 static/js/ 不应有 new PerformanceObserver（同样未审计）。"""
         violators: list[str] = []
         for js_file in JS_DIR.glob("*.js"):
             if not js_file.is_file():
@@ -205,8 +174,8 @@ class TestNoMutationObserverYet(unittest.TestCase):
         self.assertEqual(
             violators,
             [],
-            f"R299: {violators} 引入了 PerformanceObserver 但本测试还没补对应 "
-            f"disconnect cleanup invariant — 请扩展 R299 或新 R30x 锁定其 lifecycle",
+            f"{violators} 使用了 PerformanceObserver 但未配 "
+            f"disconnect cleanup：请补测试或扩展本文件的 lifecycle 不变量",
         )
 
 

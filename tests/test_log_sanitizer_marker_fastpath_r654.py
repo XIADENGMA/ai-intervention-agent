@@ -1,4 +1,4 @@
-"""R654 - LogSanitizer skips regex work for marker-free messages."""
+"""LogSanitizer skips regex work when the message has no sensitive markers."""
 
 from __future__ import annotations
 

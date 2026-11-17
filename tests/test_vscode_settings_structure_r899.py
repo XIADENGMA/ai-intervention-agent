@@ -1,27 +1,8 @@
-"""R899: the settings page of the VS Code panel is organised around what the user does there.
+"""VS Code settings layout: Notifications, Feedback, Configuration sections with clear hierarchy.
 
-TODO "界面优化 8": the logic of the settings page (function, UX, display) "has some problems".  Looked at
-in a real VS Code, the page had these:
-
-* the title said "Notification Settings" over a page that also holds the feedback and configuration
-  settings, and the first two rows had no section title of their own;
-* "Enable Notifications" and "macOS Native Notification" were two bare switches: nothing said that the
-  first one is a master switch, or what the second one does and what happens without it;
-* the "macOS Native Notification" row was shown on Windows, Linux and remote hosts, where it can never work;
-* the test buttons lived in a row at the very bottom, next to the "Auto-save" badge, two screens away from
-  the switches they test (and the Bark test button was not next to the Bark fields);
-* the status line below the header reserved an empty strip at the top of every page;
-* turning the master switch off left every channel looking active.
-
-Now the page reads top to bottom as "Notifications / Feedback / Configuration": a header with the title,
-the "Auto-save" badge and the close button, the status line (only when it has something to say), the
-master switch with a line of explanation, and under it the channels (the macOS row only on a macOS host,
-the "Test Notification" button, Bark with its own "Test Bark" button at the end of its fields).  Switching
-the master switch off dims the channels - they stay usable, so Bark can be set up first.
-
-This file checks the markup (parsed, not grepped), the styles that carry the behaviour, the strings, and the
-real script in Node against a small fake DOM.  The extension-host half (the macOS row is hidden in the
-markup unless the host is macOS) is in ``packages/vscode/test/settings-structure.test.js``.
+Master switch explains channels; macOS-only row hidden elsewhere; test buttons sit with the controls they
+try; master off dims but does not disable channels. Tests parse markup/CSS/strings and run the script in Node.
+Host-side macOS gating lives in ``packages/vscode/test/settings-structure.test.js``.
 """
 
 from __future__ import annotations

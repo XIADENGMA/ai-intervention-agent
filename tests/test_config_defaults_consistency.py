@@ -6,12 +6,9 @@ import tomlkit
 
 
 class TestConfigDefaultsConsistency(unittest.TestCase):
-    """防回归：默认配置字典应与模板 config.toml.default 的键保持一致。
+    """默认配置字典的键必须与 ``config.toml.default`` 一致。
 
-    说明：
-    - 真实默认配置文件优先从模板复制生成，但 `_get_default_config()` 是关键回退路径；
-      一旦两者漂移，会出现"边界场景下默认值/字段名不一致"的问题。
-    - 这里仅校验 **键集合一致性**，不强行约束默认值本身（值可能因安全策略调整而变化）。
+    只比较键集合，不比较默认值。
     """
 
     def _assert_dict_keys_recursive(self, a, b, *, path: str) -> None:

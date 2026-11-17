@@ -1,31 +1,10 @@
-"""R1065 — the settings of the page and of the panel say "not written to the file" when the server says so.
+"""配置无法落盘时，Web 设置页与 VS Code 面板须提示「已应用但未写入文件」。
 
-Why this exists
----------------
-``POST /api/update-notification-config``, ``POST /api/update-feedback-config`` and
-``POST /api/reset-feedback-config`` now carry ``"persisted": false`` while the server's config file
-cannot be parsed (the change is in force in the running process, but nothing can be written; see
-``tests/test_config_routes_say_when_the_file_cannot_take_the_change_r1065.py``).  Both clients used
-to look at ``status`` only:
+``persisted: false`` 时两端用 ``settings.configNotPersisted`` /
+``settings.hint.notPersisted`` 显示同一文案；缺字段视为正常保存。
+通知队列排空只提示一次；失败请求保留原错误文案。
 
-* the page of the Web UI said "Feedback config saved" (``settings.feedbackConfigSaved``) or "Feedback
-  config reset to defaults", and said nothing at all after a notification setting (it only speaks up
-  when saving *fails*);
-* the VS Code panel said "Synced" or "Feedback config saved".
-
-Decision 51A: both say, in the same words ("Applied, but not written to the config file: it cannot
-be parsed. Fix the file, then save again."), that the change is only in the running server:
-``settings.configNotPersisted`` on the page, ``settings.hint.notPersisted`` in the panel, as an error
-(a toast of six seconds on the page while the settings are open; four seconds, red, in the panel).
-
-* the field is only ever sent as ``false``; an answer without it (every answer of an older server) is
-  a normal "saved";
-* a drain of several queued notification snapshots says it once, for the last answer;
-* a failed request keeps its own message.
-
-Pattern: C (runtime) — the real ``settings-manager.js`` (and its minified copy) and the real
-``webview-settings-ui.js`` in a Node ``vm`` with a scripted ``fetch``; the locale files and the
-generated key type are read as files.
+Node ``vm`` 跑真实 ``settings-manager.js`` 与 ``webview-settings-ui.js``。
 """
 
 from __future__ import annotations

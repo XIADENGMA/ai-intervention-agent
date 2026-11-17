@@ -1,23 +1,8 @@
-"""R1055: the status bar tooltip of the VS Code host labels its task counts in the language of the window.
+"""VS Code host status bar tooltip task counts use ``hostT`` locale keys.
 
-The tooltip of the status bar item is built by ``buildStatusBarTooltip`` in ``packages/vscode/extension.ts``.
-Every label in it came from the host locale files (``hostT("statusBar.tasks")``, ``statusBar.language``,
-``statusBar.reason`` ...) except the three words of the counts: the line read ``任务：Active 1  Pending 2
-Total 3`` in a Chinese window, with the labels written into the code.  They are now the keys
-``statusBar.active``, ``statusBar.pending`` and ``statusBar.total`` of every host locale (``en``,
-``zh-CN``, ``zh-TW`` and the pseudo locale that ``gen_pseudo_locale`` derives), the key type
-``i18n-keys.d.ts`` knows them, and the code asks ``hostT`` for them.  ``serverUrl`` stays as it is: it is the
-name of the setting, spelt the same way in the text of ``statusBar.openSettings`` of every language.
-
-Deriving the zh-TW label of ``statusBar.active`` from the zh-CN one exposed a gap in the generator: ``进`` had
-no entry in ``CHAR_MAP_v2`` (only the word ``进度`` was in ``PHRASE_MAP``), so ``进行中`` stayed Simplified and the
-R738 check of the shipped zh-CN text failed.  The character is in the table now.
-
-The behaviour (the line that really comes out in each of the three languages) is tested in a real VS Code
-extension host by ``packages/vscode/test/host-status-bar-tooltip.test.js``; this module pins what that test
-and the generated files rely on, so that a plain ``pytest`` run notices too.
-
-Pattern: A + cross-file (source, locale files and the mocha test; the runtime part is the mocha test).
+``buildStatusBarTooltip`` must resolve ``statusBar.active``, ``statusBar.pending``, and
+``statusBar.total`` in every host locale. Runtime behaviour is covered by the Mocha host test;
+this module pins locale files and ``CHAR_MAP_v2`` for plain ``pytest`` runs.
 """
 
 from __future__ import annotations
@@ -93,7 +78,7 @@ def test_the_chinese_labels_are_chinese_not_the_english_words(name: str) -> None
 
 
 def test_the_traditional_labels_use_traditional_characters() -> None:
-    """The first draft of the derived zh-TW text kept the simplified 进; nothing else catches one character."""
+    """The first draft of the derived zh-TW text kept the simplified 进；nothing else catches one character."""
     traditional = status_bar_labels("zh-TW")
     assert traditional["active"] == "進行中"
 
@@ -145,7 +130,7 @@ def test_the_key_type_knows_the_three_labels() -> None:
 
 def test_the_host_test_runs_the_tooltip_in_all_three_languages() -> None:
     text = HOST_TEST.read_text(encoding="utf-8")
-    assert "R1055" in text
+    assert "the counts of the tasks are labelled in" in text
     for language in ("'en'", "'zh-CN'", "'zh-TW'"):
         assert language in text, (
             f"host-status-bar-tooltip.test.js does not cover {language}"

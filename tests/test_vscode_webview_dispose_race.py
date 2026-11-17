@@ -1,48 +1,7 @@
-"""R18.2 · ``packages/vscode/webview.ts::updateServerUrl`` dispose-race
-源码级 lock。
+"""webview.ts updateServerUrl must compare this._view to the captured view in finally.
 
-背景
-----
-``updateServerUrl`` 走的是 ``_preloadResources()`` 的 async finally：
-
-    this._preloadResources()
-      .catch(() => {})
-      .finally(() => {
-        if (this._view !== view) return       // ← R18.2 dispose-race guard
-        if (view.webview) view.webview.html = this._getHtmlContent(view.webview)
-        this._armWebviewReadyTimer("serverUrl_changed")
-      })
-
-``_preloadResources`` 通常含一次 HTTP probe（locale / config / version
-预热）。如果用户在它 in-flight 期间 dispose webview（``onDidDispose``
-触发，``this._view`` 被置为 ``null``），那么 stale finally 仍然会执行
-两件事：
-
-1. ``view.webview.html = ...``：``view`` 是 capture-time 的 stale
-   引用，VSCode 多半 noop 但偶发抛 ``Webview is disposed``，把
-   finally 转成 unhandled rejection，污染 Output channel。
-
-2. ``this._armWebviewReadyTimer(...)``：dispose 的
-   ``clearTimeout`` 已经在 capture 之前完成，新创建的 timer 不会被
-   dispose 回收。2.5 s 后 timer fires → 写一条
-   ``webview.ready_timeout`` warning 日志 —— 但 webview 早已不存在，
-   这是 false-positive observability 噪声，会让运维在排查"真" CSP /
-   script 注入失败时被误导。
-
-修复是一行 ``if (this._view !== view) return``。这个测试做三件事：
-
-1. **Guard 存在性**（前向 lock）：确认 ``webview.ts`` 的
-   ``updateServerUrl`` 函数体里包含
-   ``if (this._view !== view) return``。
-2. **Guard 出现在 ``_armWebviewReadyTimer`` 之前**（顺序 lock）：保证一旦
-   stale 退出生效，新 timer 永远不会被创建 —— 这是修复"2.5 s 后
-   false-positive 日志"的载荷。
-3. **Reverse lock**：如果将来某次 refactor 把 guard 从 finally 里
-   挪走 / 删掉，这条测试立刻 fail。
-
-为什么写在 Python 端：本仓库 ci_gate 唯一驱动器是 pytest，把
-dev-experience guard 都集中在 ``tests/`` 下能让一次 ``make ci``
-全跑完，无需为单条 source-text guard 另外发明 mocha/jest job。
+After dispose during preload, stale finally must not set webview.html or arm a new ready timer.
+The guard must appear before _armWebviewReadyTimer.
 """
 
 from __future__ import annotations
@@ -95,12 +54,9 @@ GUARD_PATTERN = re.compile(
 
 
 def test_dispose_race_guard_present_in_update_server_url() -> None:
-    """``updateServerUrl`` 的 finally 必须含
-    ``if (this._view !== view) return`` dispose-race guard。
+    """``updateServerUrl`` 的 finally 须含 ``if (this._view !== view) return``。
 
-    这是 R18.2 修复的载荷：没有这一行，webview dispose 之后异步
-    完成的 ``_preloadResources`` finally 会把 stale 引用拖进操作链，
-    生成 false-positive ``webview.ready_timeout`` 日志。
+    无此行时，dispose 后 stale finally 可能新建 ready timer 并打出误报 ``webview.ready_timeout``。
     """
     body = _extract_update_server_url_body()
     matches = GUARD_PATTERN.findall(body)
@@ -122,7 +78,7 @@ def test_dispose_race_guard_present_in_update_server_url() -> None:
 def test_dispose_race_guard_precedes_ready_timer_in_finally() -> None:
     """guard 必须出现在 ``_armWebviewReadyTimer(`` 调用之前。
 
-    这是真正的 load-bearing 不变量：guard 在创建 timer 之前 → 一旦
+    load-bearing 不变量：guard 须在创建 timer 之前。一旦
     stale 退出生效，新 timer 不会被创建，dispose 已经 cancel 的
     timer 不会"再生"。如果 guard 跑到 arm 之后，false-positive
     日志的 race 会原地复活。
@@ -156,7 +112,7 @@ def test_dispose_race_guard_inside_preload_resources_finally() -> None:
     refactor 风险：若有人把 guard "提前"到方法顶部"早 return"，
     dispose 后调用 ``updateServerUrl`` 会被外层 ``if (this._view &&
     this._view.webview)`` 已经挡住（dispose 后 ``_view = null``），
-    所以顶部 guard 是 dead code —— 但 finally 里 stale callback 仍
+    顶部 guard 是 dead code，但 finally 里 stale callback 仍
     会在原 view 还存在 / dispose 进行中等微秒级 race 触发；finally
     里的 guard 才是 race-correct 位置。
     """
@@ -218,13 +174,13 @@ def _extract_arm_ready_timer_body() -> str:
 
 def test_ready_timer_still_armed_for_ready_timeout_observability() -> None:
     """guard 引入后，``updateServerUrl`` 仍然必须创建 ready timer，且 timer 本体
-    仍然在页面没上报 ``ready`` 时写 ``webview.ready_timeout`` warning —— 这是
+    在页面没上报 ``ready`` 时仍须写 ``webview.ready_timeout`` warning。这是
     "webview script 真没起来"时的观测点，不能因为加 guard 顺手把它删掉。
     """
     body = _extract_update_server_url_body()
     assert re.search(r'_armWebviewReadyTimer\s*\(\s*"serverUrl_changed"\s*\)', body), (
         'updateServerUrl 应当仍调用 ``_armWebviewReadyTimer("serverUrl_changed")``。'
-        " R18.2 dispose race guard 仅应让 stale finally 跳过这一段，而不是把可观测性删掉。"
+        " dispose race guard 只应让 stale finally 跳过这一段，不能删掉可观测性。"
     )
     timer = _extract_arm_ready_timer_body()
     assert re.search(

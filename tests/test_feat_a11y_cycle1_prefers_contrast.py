@@ -1,38 +1,8 @@
-"""a11y-audit-cycle-1 Track B (R256) · prefers-contrast: more 支持回归测试。
+"""``prefers-contrast: more`` 时 focus indicator 加强回归测试。
 
-背景
-----
-
-a11y-audit-cycle-1 §7 backlog 列出 prefers-contrast 支持。Track A 关
-overlay focus 的同 cycle bonus ship。
-
-prefers-contrast 是 WCAG 2.1 SC 1.4.11 (Non-text Contrast) 配套的
-user-preference 媒体查询，让 web app 响应用户开启的：
-
-* macOS: System Settings → Accessibility → Display → **Increase contrast**
-* Windows: Settings → Accessibility → **Contrast themes**
-* Chromium: emulate via DevTools "Rendering" panel → ``prefers-contrast: more``
-
-我们的策略
-----------
-
-不在常规模式下硬加视觉冗余（focus ring 仍是 2px 主品牌色），但在
-用户**显式表达更高对比偏好**时，把 focus indicator 升级为：
-
-1. 4px outline-width（vs 2px 常规）
-2. 3px outline-offset（vs 2px 常规）  —— 离元素更远，对比更强
-3. ``outline-color: Highlight`` —— 系统高对比 highlight 色，避免
-   品牌色与用户已选高对比方案冲突
-
-回归契约
---------
-
-1. ``main.css`` 含 ``@media (prefers-contrast: more)`` block
-2. block 在 ``@layer a11y { ... }`` 内 —— 不被普通组件 CSS 覆盖
-3. block 含 outline-width: 4px
-4. block 含 outline-offset: 3px
-5. block 含 outline-color: Highlight
-6. block 标注 R256 + a11y-audit-cycle-1 Track B
+用户开启系统高对比时，``main.css`` 在 ``@layer a11y`` 内的
+``@media (prefers-contrast: more)`` 须把 ``:focus-visible`` 的 outline 调到
+4px 宽、3px offset，``outline-color: Highlight``。常规模式仍用 2px 品牌色。
 """
 
 from __future__ import annotations
@@ -52,7 +22,7 @@ CSS_PATH = (
 
 
 class TestPrefersContrastMore(unittest.TestCase):
-    """R256 · prefers-contrast: more focus indicator upgrade."""
+    """``prefers-contrast: more`` focus indicator upgrade in main.css."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -66,11 +36,7 @@ class TestPrefersContrastMore(unittest.TestCase):
         )
 
     def test_media_query_inside_a11y_layer(self) -> None:
-        # 用 regex 匹配最后一个 @layer a11y 块包住 prefers-contrast
-        # @layer a11y { ... @media (prefers-contrast: more) ... }
-        # 由于嵌套规则可能复杂，我们用更简单的策略：
-        # 找 @media (prefers-contrast: more) 位置，往前找最近的
-        # @layer 行（应该是 a11y）
+        # 从 @media (prefers-contrast: more) 往前找最近的 @layer a11y
         media_idx = self.css.find("@media (prefers-contrast: more)")
         self.assertGreater(media_idx, -1)
         preceding = self.css[:media_idx]
@@ -125,21 +91,18 @@ class TestPrefersContrastMore(unittest.TestCase):
         )
 
     def test_r256_media_block_present(self) -> None:
-        """R256 溯源改由本测试文件名 + git blame 承载（注释已清理）；
-        这里只锁 prefers-contrast 升级块本身存在。"""
+        """``@media (prefers-contrast: more)`` block must exist."""
         media_idx = self.css.find("@media (prefers-contrast: more)")
         self.assertGreater(media_idx, -1)
 
     def _extract_media_block(self) -> str:
-        """抓 @media (prefers-contrast: more) { ... } 的整个 body。"""
+        """Extract the ``@media (prefers-contrast: more)`` rule body."""
         match = re.search(
             r"@media \(prefers-contrast: more\)\s*\{(.*?)\n\s*\}\s*\n\s*\}",
             self.css,
             re.DOTALL,
         )
-        # 上面 regex 期望嵌套在 @layer { @media { ... } } 内，end 匹配
-        # ``}\n  }`` 即 @media 闭 + @layer 闭。如果失败 fallback 抓一对
-        # 大括号
+        # Regex targets nested @layer { @media { ... } }; else brace-count fallback
         if match:
             return match.group(1)
         # fallback brace counting

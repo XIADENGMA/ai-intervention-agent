@@ -1,12 +1,6 @@
-"""G3 pytest 镜像：``scripts/check_i18n_duplicate_values.py`` 的断言层。
+"""pytest 层验证 ``check_i18n_duplicate_values.py`` 能跑通、报告重复值并尊重白名单。
 
-脚本本身是 warn 级（不阻断 CI），但 pytest 层仍要有"回归观察位"——
-确保脚本**能跑通**、核心检测函数**对已知重复值给出正确报告**、
-白名单机制能**屏蔽约定重复**。这样当未来有人把脚本逻辑改错（比如
-改动后对任何 value 都报/都不报），单测能立刻失败。
-
-这个测试**不断言重复数量等于 N**（那是脚本自己要检测的动态值），
-而是构造**最小化 locale 样本**来验证脚本行为。
+用最小 locale 样本测逻辑，不断言仓库里重复条数。
 """
 
 from __future__ import annotations

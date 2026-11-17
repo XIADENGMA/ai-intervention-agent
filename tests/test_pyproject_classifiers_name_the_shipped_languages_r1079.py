@@ -1,21 +1,9 @@
-"""R1079: the package metadata names every language the Web UI ships.
+"""Package metadata must name every language the Web UI ships.
 
-``pyproject.toml`` carries ``Natural Language ::`` trove classifiers.  PyPI shows them on the project page and
-lets people filter by them.  The Web UI has had three languages since 1.7.11 (``en``, ``zh-CN`` and ``zh-TW`` in
-``src/ai_intervention_agent/static/locales``), and the classifiers named two: Traditional Chinese was missing.
-
-What this module pins:
-
-* every locale the Web UI ships has its classifier in the metadata, and the metadata names no language the
-  Web UI does not ship;
-* the table from locale to classifier that this module keeps has a row for each shipped locale and for no
-  other, so a locale that is added without a row fails here and says what to add.
-
-The values of the table are spelled as PyPI lists them (checked against the ``trove-classifiers`` package when
-this was written).  They have to be exact: PyPI refuses an upload with a classifier that is not on its list, and
-that would be found out at the release.
-
-Pattern: A (packaging metadata vs. shipped locales).
+``pyproject.toml`` ``Natural Language ::`` trove classifiers must match
+``src/ai_intervention_agent/static/locales``. Each shipped locale has a row in this module's
+table and no extra classifier may name a locale that is not shipped. Classifier strings must
+match ``trove-classifiers`` exactly or PyPI upload fails.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""R556 regression coverage for allocation-light clipboard image collection."""
+"""Guards VS Code webview clipboard image collection stays allocation-light (one pass)."""
 
 from __future__ import annotations
 

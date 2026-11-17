@@ -1,42 +1,11 @@
-"""R785：包里读写文本文件一律显式用 UTF-8，不跟本机的语言环境走。
+"""包内文本 I/O 必须显式 ``encoding="utf-8"``，不跟本机 locale。
 
-现象
-====
+``notification_inflight.json`` 曾用无 encoding 的 ``write_text`` 写中文，读侧固定 UTF-8：
+非 UTF-8 locale 上可能 ``UnicodeEncodeError`` 被吞掉，或 GBK 字节导致解码失败，重启后看不到未投递通知。
 
-``NotificationManager`` 把"还没投递完的通知"写进配置目录下的 ``notification_inflight.json``
-（R136，进程被杀后下次启动能看到上次丢了几条）。写文件这一行是::
-
-    tmp.write_text(json.dumps(payload, ensure_ascii=False, separators=...))
-
-``write_text`` 没有传 ``encoding``，用的是本机语言环境的编码；而 ``json.dumps(ensure_ascii=False)``
-把中文原样交给它。读的一侧（``_load_persisted_inflight_events``）明确用 UTF-8。两边一错开：
-
-* 西文 Windows（cp1252）、``LANG=C`` 的容器、老 Linux 区域设置：``write_text`` 抛
-  ``UnicodeEncodeError``，被外层 ``except Exception`` 吞成一条 DEBUG 日志——持久化悄悄没做；
-* 中文 Windows（GBK）：写出的是 GBK 字节，读的一侧按 UTF-8 解码失败（``UnicodeDecodeError`` 不是
-  ``OSError``，没被 ``except OSError`` 接住，只靠调用方最外层的 ``except Exception`` 兜底）——
-  文件在、内容却读不回来。
-
-两种情况下"上次重启时有几条通知没发出去"都看不到了，而这个项目的通知标题和正文大多是中文。
-macOS 和 UTF-8 的 Linux 上不会触发，所以开发机和 CI 都看不出来。
-
-修复
-====
-
-写文件时显式传 ``encoding="utf-8"``，和读的一侧、和包里其余所有文本文件的读写一致。
-
-另加一条源码扫描：包里每个文本模式的 ``open`` / ``Path.open`` / ``os.fdopen`` /
-``read_text`` / ``write_text`` / ``subprocess(text=True)`` 都必须写明 ``encoding``。以后再有人漏掉，
-在 macOS 上也会被测试抓到，不用等 Windows 用户报问题。
-
-测试
-====
-
-* 用 ``LC_ALL=C PYTHONUTF8=0 PYTHONCOERCECLOCALE=0`` 起一个子进程，让 ``locale`` 编码变成 ASCII
-  （任何 POSIX 系统都有 C 区域设置），带中文的事件照常落盘、读得回来、字节是合法的 UTF-8；
-  子进程是一个脚本文件，不是 ``-c`` 的参数（R838）：命令行按区域设置解码，Linux 在这个区域设置下
-  会把参数里的中文变成孤立代理字符，Python 编译不了，子进程一行都没跑就退出了；脚本文件永远按 UTF-8 读；
-* 源码扫描（和它的自检）。
+测试：在 ``LC_ALL=C`` 子进程里中文可读写；源码扫描要求每个文本 ``open`` / ``Path`` I/O /
+``subprocess(text=True)`` 写明 encoding。子进程用脚本文件而非 ``python -c``，避免 Linux C locale 下
+命令行中文变成非法源。
 """
 
 from __future__ import annotations
@@ -104,11 +73,8 @@ def run_child(folder: Path) -> dict:
         "AI_INTERVENTION_AGENT_CONFIG_FILE": str(config),
     }
     env.pop("LANG", None)
-    # The child is a file, not ``-c <source>``. A command line is decoded with the locale, and under
-    # this one (ASCII, no UTF-8 mode) Linux turns the Chinese text in the source into lone
-    # surrogates, which Python refuses to compile: the child died before it ran a line (R838).
-    # macOS always decodes the command line as UTF-8, so only Linux showed it. A source file is
-    # always read as UTF-8, whatever the locale.
+    # Child runs from a script file, not ``-c``: under C locale Linux decodes argv as ASCII and
+    # can break inline Chinese in ``-c`` source; the script file is always read as UTF-8.
     script = folder / "child_r785.py"
     script.write_text(CHILD, encoding="utf-8")
     done = subprocess.run(

@@ -1,4 +1,4 @@
-"""R631 - SSE latency singleton snapshot avoids list materialization."""
+"""SSE latency singleton snapshot avoids list materialization."""
 
 from __future__ import annotations
 

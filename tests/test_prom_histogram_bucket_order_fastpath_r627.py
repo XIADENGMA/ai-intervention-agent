@@ -1,4 +1,4 @@
-"""R627 - Prometheus histogram bucket order fast path for ordered producers."""
+"""Prometheus histogram bucket order fast path for ordered producers."""
 
 from __future__ import annotations
 

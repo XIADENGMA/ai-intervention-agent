@@ -1,4 +1,4 @@
-"""R452: VS Code webview task-local caches should prune by active task set."""
+"""VS Code webview task-local caches prune to the active task set."""
 
 from __future__ import annotations
 
@@ -129,7 +129,7 @@ def test_prune_task_local_state_uses_all_task_local_cache_keys() -> None:
         "taskDeadlines": {"active": 111},
         "taskTextareaContents": {"active": "keep"},
         "taskOptionsStates": {"active": {"0": True}},
-        # R938: the option set of a task that left the list goes with its other caches
+        # Option sets for tasks no longer in the list are pruned with other per-task caches.
         "taskOptionSets": {"active": {"options": ["a"], "defaults": [True]}},
         "autoSubmitAttempted": {},
         "taskImages": {

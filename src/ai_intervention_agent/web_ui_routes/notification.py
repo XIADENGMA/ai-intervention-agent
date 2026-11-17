@@ -1,40 +1,23 @@
-"""通知路由 Mixin — Bark 测试、新任务通知、通知配置读写、反馈提示语。
+"""通知路由 Mixin：Bark 测试、新任务通知、通知配置读写、反馈提示语。
 
-启动期解耦（R20.10）
-~~~~~~~~~~~~~~~~~~~~
-本模块顶层只通过 ``importlib.util.find_spec`` 探测 ``notification_manager`` /
-``notification_providers`` 是否可发现，而不真正 ``import`` 它们；后者会强制
-拉入 ``httpx`` (~22ms) 和 ``notification_manager`` 自己的全部依赖（~43ms），
-共计 ~65ms 的纯启动开销。
+顶层只用 ``importlib.util.find_spec`` 探测 ``notification_manager`` /
+``notification_providers`` 是否可发现，不 ``import`` 它们，以免拖入 ``httpx``（约 22ms）
+和通知子系统其余依赖（约 43ms）。
 
-实测：Web UI 子进程 5 条核心 API 路径（``/api/tasks``、``/api/config``、
-``/api/events``、``/api/submit``、``/api/health``）从不接触通知系统；
-通知模块仅在 4 条用户主动触发的路由中使用：
+``/api/tasks``、``/api/config``、``/api/events``、``/api/submit``、``/api/health``
+等路径不接触通知；用户主动触发的路由才会加载通知代码，例如 ``/api/test-bark``、
+``/api/notify-new-tasks``（前端已不再调用，仅兼容）、
+``/api/update-notification-config``，以及只读 ``/api/get-notification-config``
+（经 config_manager，不 import 通知模块）。
 
-* ``/api/test-bark``           - 用户在设置页点击「测试 Bark 推送」时
-* ``/api/notify-new-tasks``    - 兼容旧前端调用（注释明确说明前端已不再调用）
-* ``/api/update-notification-config`` - 用户保存通知配置时
-* ``/api/get-notification-config`` 等只读端点 - 仅读 config_manager，不依赖通知模块
+first-touch hoist：顶层声明 5 个 ``None`` 占位（``notification_manager``、
+``NotificationEvent``、``NotificationTrigger``、``NotificationType``、
+``BarkNotificationProvider``），供 ``mock.patch`` 定位；路由首次调用
+``_ensure_notification_loaded()`` / ``_ensure_bark_provider_loaded()`` 时再拉入真模块。
+占位已非 ``None``（含 mock）时跳过 import。
 
-实施模式：**first-touch hoist**
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-1. 模块顶层声明 5 个 ``None`` 占位 (``notification_manager`` / ``NotificationEvent``
-   / ``NotificationTrigger`` / ``NotificationType`` / ``BarkNotificationProvider``)，
-   这样 ``mock.patch("web_ui_routes.notification.X", mock)`` 能找到 attribute，
-   不会因 ``AttributeError`` 失败。
-2. ``_ensure_notification_loaded()`` / ``_ensure_bark_provider_loaded()`` 在路由
-   函数体内第一次被调用时把真模块从 source 拉进来并写回 module global；后续
-   调用通过 ``if X is None`` 短路、零开销。
-3. 路由代码使用 module-global 名字（闭包查找模块全局），所以 mock.patch 替换
-   的占位生效——``_ensure_*_loaded`` 在 mock 已就位时不会"覆盖" mock（因为 mock
-   不是 None，short-circuit 跳过 lazy import）。
-
-``NOTIFICATION_AVAILABLE`` 的语义保持不变：``True`` 表示模块可发现，graceful
-degradation 仍按原契约工作。``find_spec`` 比 ``try: import`` 节省 100% 模块
-执行成本（仅检查 ``sys.path`` 和 finder 链，不执行模块顶层语句）。
-
-实测：``import web_ui`` 中位数 192 ms → 156 ms（**-36 ms / -19%**）；
-累计相对 R19 baseline 425 ms 累计 156 ms（**-269 ms / -63% cold-start**）。
+``NOTIFICATION_AVAILABLE`` 为 ``True`` 表示模块可发现；不可用时按原契约降级。
+``find_spec`` 只查 finder 链，不执行模块顶层语句。
 """
 
 from __future__ import annotations
@@ -103,20 +86,12 @@ def _get_feedback_prompt_route_deps() -> tuple[Any, int, int]:
 def _ensure_notification_loaded() -> None:
     """First-touch hoist：把 notification_manager 模块拉进本模块 global namespace。
 
-    幂等：``if notification_manager is None`` 短路；mock.patch 注入的 mock
-    会让短路成立，从而保留 mock 不被覆盖。
+    各 attribute 独立 ``is None`` 判断（per-attribute lazy load）。mock.patch 已注入
+    的非 ``None`` 值不会被同一次 import 覆盖。全部已加载时直接返回。
 
-    **R324 修复 (cycle-34 #D)**: 早期版本只检查 ``notification_manager`` 是否
-    None, 但 ``@patch("...NotificationEvent")`` 这类**单一 attribute** mock
-    场景下, 如果 ``notification_manager`` 仍是 None (lazy load 还没被任何路由
-    触发), short-circuit 失败 → 进入 import 分支 → **覆盖**已被 mock 的
-    ``NotificationEvent`` 为真实 class, 导致测试看到的是真 ``NotificationEvent``
-    instance, 而不是 ``mock_event_cls.return_value``。
-
-    修复策略: **per-attribute lazy load**, 每个 attribute 独立检查 / 独立覆盖,
-    保证已 mock 的 attribute 不被 lazy import 覆盖。原 R20.10 性能 (~43 ms
-    cold-start saving) 不受影响, 因为所有 attribute 共享同一次 import 调用,
-    只是赋值前各自 ``is None`` 短路。
+    早期只检查 ``notification_manager``；单独 mock ``NotificationEvent`` 等时，
+    若 ``notification_manager`` 仍为 ``None``，import 会覆盖 mock。因此逐个
+    attribute 短路，仍共享同一次 ``from ... import``。
     """
     global \
         notification_manager, \
@@ -179,7 +154,7 @@ def _float_even_when_too_big(value: Any) -> float:
 
 
 class NotificationRoutesMixin:
-    """提供 5 个通知相关 API 路由，由 WebFeedbackUI 通过 MRO 继承。"""
+    """提供通知和反馈配置相关的 API 路由，由 WebFeedbackUI 通过 MRO 继承。"""
 
     if TYPE_CHECKING:
         app: Flask
@@ -216,7 +191,7 @@ class NotificationRoutesMixin:
                     bark_icon:
                       type: string
                       description: |
-                        通知图标 URL (可选), 支持 https 图片地址; 留空使用
+                        通知图标 URL (可选), 支持 https 图片地址；留空使用
                         Bark App 内置图标。
                     bark_action:
                       type: string
@@ -294,7 +269,7 @@ class NotificationRoutesMixin:
                     message:
                       type: string
               400:
-                description: 请求体不是 JSON 对象，设备密钥为空，或某个字段不是字符串
+                description: 请求体不是 JSON 对象，设备密钥为空，或某个字段的类型或值不能用
                 schema:
                   type: object
                   properties:
@@ -337,29 +312,25 @@ class NotificationRoutesMixin:
                     data.get("bark_url_template", "{base_url}/?task_id={task_id}") or ""
                 ).strip()
 
-                # R797: the provider calls ``.strip()`` / ``.startswith()`` on these;
-                # a number or list reached it, raised ``AttributeError`` and came back
-                # as ``500 "send failed"`` although nothing had been sent.
+                # Bark 提供方对这些字段调 ``.strip()`` / ``.startswith()``；非字符串会
+                # ``AttributeError`` 并变成 500，应在进发送逻辑前拒掉。
                 not_text = fields_that_are_not_text(
                     bark_url=bark_url,
                     bark_device_key=bark_device_key,
                     bark_icon=bark_icon,
                     bark_action=bark_action,
                 )
-                # R1095: the options a push can carry (level, sound, group, ...). A value
-                # that cannot be read as the option is a 400 like the four above, not a
-                # test that quietly leaves it out and reports success.
+                # Bark 可选参数读不成对应类型时同样 400，不能静默忽略后仍报成功。
                 not_text += bark_options.unusable_option_fields(
                     {key: data.get(key) for key in bark_options.BARK_OPTION_DEFAULTS}
                 )
                 if not_text:
-                    logger.warning(f"Bark 测试请求被拒绝，字段不是字符串: {not_text}")
+                    logger.warning(
+                        f"Bark 测试请求被拒绝，字段类型或值不能用: {not_text}"
+                    )
                     return invalid_value_response(not_text)
 
-                # R823: a key that is only blanks is an empty key (400 "enter the key"),
-                # not a send that fails for a reason the page cannot name. ``null`` passed
-                # the check above (it counts as absent). The provider trims the address
-                # and the icon itself.
+                # 全空白的密钥按空密钥 400；``null`` 在上面的类型检查里算缺失。发送端会再 trim。
                 bark_device_key = (bark_device_key or "").strip()
 
                 if not bark_device_key:
@@ -374,9 +345,7 @@ class NotificationRoutesMixin:
                     _ensure_notification_loaded()
                     _ensure_bark_provider_loaded()
 
-                    # R63a: 给 test-bark 渲染出来的点击 URL 强制加 ``aiia_test=1``
-
-                    # tests/test_test_bark_aiia_test_sentinel_r63a.py。
+                    # 测试推送的点击 URL 带上 ``aiia_test=1``（见 tests/test_test_bark_aiia_test_sentinel_r63a.py）。
                     test_url_template = bark_url_template
                     if test_url_template and "aiia_test=" not in test_url_template:
                         sep = "&" if "?" in test_url_template else "?"
@@ -430,12 +399,8 @@ class NotificationRoutesMixin:
                         metadata=test_metadata,
                     )
 
-                    # R909: the provider owns an HTTP client and lives for this one press of
-                    # the button, so it is closed here. Left to the garbage collector, the
-                    # connection to the Bark server stayed open until the cyclic collector ran
-                    # (an httpx response is part of a reference cycle that keeps the pool, and
-                    # the idle connection in it, alive after the client is gone). ``close()``
-                    # does not raise, so it cannot hide how the push ended.
+                    # 一次性 provider 用完即 ``close()``，避免 httpx 连接池因引用环拖到 GC 才释放。
+                    # ``close()`` 不抛异常，不会掩盖发送结果。
                     bark_provider = BarkNotificationProvider(temp_config)
                     try:
                         success = bark_provider.send(test_event)
@@ -614,7 +579,7 @@ class NotificationRoutesMixin:
                     import logging
 
                     logging.getLogger(__name__).debug(
-                        "[R119] /api/notify-new-tasks refresh_config_from_file "
+                        "/api/notify-new-tasks refresh_config_from_file "
                         f"失败 (将继续用 in-memory config): {type(e).__name__}: {e}"
                     )
 
@@ -636,7 +601,7 @@ class NotificationRoutesMixin:
 
                 title = "AI Intervention Agent"
                 message = (
-                    f"新任务已添加: {task_ids[0]}"
+                    f"新任务已添加：{task_ids[0]}"
                     if count == 1 and task_ids
                     else f"收到 {count} 个新任务"
                 )
@@ -690,7 +655,7 @@ class NotificationRoutesMixin:
                     enabled:
                       type: boolean
                       description: |
-                        通知系统总开关; false 时所有 channel 一律静默 (即使
+                        通知系统总开关；false 时所有 channel 一律静默 (即使
                         webEnabled/barkEnabled 等子开关 true 也不发)。
                     webEnabled:
                       type: boolean
@@ -716,7 +681,7 @@ class NotificationRoutesMixin:
                     soundEnabled:
                       type: boolean
                       description: |
-                        声音提示开关; 与 webEnabled 独立, 仅 web channel 受
+                        声音提示开关；与 webEnabled 独立，仅 web channel 受
                         soundVolume 控制。
                     soundFile:
                       type: string
@@ -745,7 +710,7 @@ class NotificationRoutesMixin:
                     barkEnabled:
                       type: boolean
                       description: |
-                        Bark iOS 推送通道开关; 启用后服务端会向 barkUrl + barkDeviceKey
+                        Bark iOS 推送通道开关；启用后服务端会向 barkUrl + barkDeviceKey
                         POST 通知 payload。
                     barkUrl:
                       type: string
@@ -759,11 +724,11 @@ class NotificationRoutesMixin:
                       type: string
                       description: |
                         Bark 设备密钥 (App 内可见); 与 barkUrl 组合发送 iOS
-                        推送, 缺失则 channel 静默 fail 不阻塞主流程。
+                        推送，缺失则 channel 静默 fail 不阻塞主流程。
                     barkIcon:
                       type: string
                       description: |
-                        通知图标 URL (可选), 支持 https 图片地址; 留空使用
+                        通知图标 URL (可选), 支持 https 图片地址；留空使用
                         Bark App 内置图标。
                     barkAction:
                       type: string
@@ -854,8 +819,8 @@ class NotificationRoutesMixin:
                     macosNativeEnabled:
                       type: boolean
                       description: |
-                        macOS 原生通知通道 (osascript display notification 或
-                        terminal-notifier); 仅 macOS 后端生效, 其他平台忽略。
+                        macOS 原生通知开关。服务端只保存它；VS Code / Cursor 扩展读到后，
+                        用 terminal-notifier 或 osascript 显示 macOS 横幅，其他平台忽略。
             responses:
               200:
                 description: 配置已更新
@@ -891,7 +856,7 @@ class NotificationRoutesMixin:
                       type: array
                       items:
                         type: string
-                      description: 仅 invalid_value 时出现：值不能用的字段名（snake_case）
+                      description: 仅 invalid_value 时出现：值不能用的字段名（snake_case）。通知管理器拒绝的值按它自己的字段名报告，``auto_request_permission`` 报成 ``web_permission_auto_request``
                     message:
                       type: string
                       description: 请求不合法的人类可读说明
@@ -949,7 +914,7 @@ class NotificationRoutesMixin:
                         return "" if raw_value is None else str(raw_value)
 
                     def normalize_pasted_string(raw_value: Any) -> str:
-                        # R823: what is saved is what works - no blank at either end.
+                        # 保存前去掉首尾空白，与发送端一致。
                         return normalize_string(raw_value).strip()
 
                     def first_present(*keys: str) -> tuple[bool, Any]:
@@ -958,8 +923,7 @@ class NotificationRoutesMixin:
                                 return True, data.get(key)
                         return False, None
 
-                    # R1095: the options a Bark push can carry. One row per key of
-                    # bark_options, which also names the page's spelling (barkIsArchive).
+                    # Bark 可选参数：与 bark_options 键一一对应（含页面 camelCase 名）。
                     bark_option_specs = [
                         (
                             (bark_options.camel_case_name(key), key),
@@ -1103,10 +1067,8 @@ class NotificationRoutesMixin:
                         *bark_option_specs,
                     ]
 
-                    # 文本字段（Bark 密钥 / URL / 图标 …）原来对任何值做 str()：JSON 列表或对象
-                    # 被存成它的 Python repr（"['abc']"），接口还回"已更新"（R828）。结构化的值
-                    # 不是文本；数字照旧按原样转成文字，null 照旧清空。Bark 的可选参数同样：
-                    # 读不出来的值（级别给了数字、音量给了列表 …）是 400，不是静默存成默认。
+                    # 列表/对象不能当文本字段存入（不能静默 ``str()`` 成 repr）。Bark 可选参数
+                    # 类型不对时 400，不写成默认值。
                     structured = sorted(
                         {
                             config_key
@@ -1126,7 +1088,7 @@ class NotificationRoutesMixin:
                     )
                     if structured:
                         logger.warning(
-                            f"通知配置更新被拒绝，字段值不是文本: {structured}"
+                            f"通知配置更新被拒绝，字段值不能用: {structured}"
                         )
                         return invalid_value_response(structured)
 
@@ -1162,9 +1124,8 @@ class NotificationRoutesMixin:
                             **manager_updates
                         )
                     except ValidationError as exc:
-                        # 调用方给了配置模型不能用的值（如 enabled: null）：不是服务器故障。
-                        # update_config_without_save 已把已赋值的字段放回原值（R790），
-                        # 这里也不落盘。只报字段名，不回显值（bark_device_key 等敏感）。
+                        # Pydantic 拒掉的值不落盘；``update_config_without_save`` 会回滚已改字段。
+                        # 响应只列字段名，不回显密钥等敏感值。
                         fields = sorted(
                             {
                                 str(err["loc"][0])
@@ -1217,12 +1178,7 @@ class NotificationRoutesMixin:
         def get_notification_config() -> ResponseReturnValue:
             """获取当前通知配置
 
-            **幂等性 (idempotent + safe)**: 本端点是 HTTP GET, 严格遵循 RFC
-            7231 §4.2.1 (safe) + §4.2.2 (idempotent) 语义 — N 次调用与 1
-            次调用对**服务端状态影响完全一致** (= 0 影响), 仅读取 in-memory
-            config snapshot 并返回。客户端可以**安全无限重试** (典型场景:
-            网络抖动 / 浏览器 prefetch / 监控 dashboard 高频 poll), 不会引
-            起任何 side-effect 或资源消耗 (除了一次 ConfigManager 读取)。
+            GET 只读内存中的配置快照，不改变服务端状态，可安全重复调用（含 prefetch、轮询）。
             ---
             tags:
               - Notification
@@ -1373,11 +1329,7 @@ class NotificationRoutesMixin:
         def get_feedback_prompts_api() -> ResponseReturnValue:
             """获取反馈提示语配置
 
-            **幂等性 (idempotent + safe)**: HTTP GET, RFC 7231 §4.2.1 +
-            §4.2.2 默认语义 — N 次调用对服务端状态影响为 0 (no side-effect)。
-            前端 settings page 加载时 + localStorage fallback 失败时都会
-            调用, 重试无副作用。返回的是 in-memory feedback config snapshot,
-            不读磁盘。
+            GET 返回内存中的 feedback 配置，不写磁盘，可安全重试。
             ---
             tags:
               - Feedback
@@ -1488,8 +1440,7 @@ class NotificationRoutesMixin:
                                 "feedback.prompt_suffix",
                                 default="\n请积极调用 interactive_feedback 工具",
                             ),
-                            # R1100: what the settings page edits; the same reading as the
-                            # one the MCP process does, so the page shows what the loop uses.
+                            # 与 MCP 进程同一套规范化逻辑，设置页所见即循环所用。
                             "resubmit_followups": prompt_switching.normalize_resubmit_followups(
                                 feedback_config.get("resubmit_followups")
                             ),
@@ -1636,10 +1587,7 @@ class NotificationRoutesMixin:
 
                 changed_keys: list[str] = []
 
-                # R797: look at every field before changing anything. ``int(inf)``
-                # raises ``OverflowError`` (``1e999`` is valid JSON for it) and
-                # ``truncate_string`` calls ``.strip()``: both used to surface as
-                # ``500 "Update failed"`` for what is the caller's mistake.
+                # 先校验全部字段再写入；``int(inf)`` 与对非字符串调 ``.strip()`` 应 400 而非 500。
                 unusable = fields_that_are_not_text(
                     **{
                         key: data[key]
@@ -1653,9 +1601,7 @@ class NotificationRoutesMixin:
                         val = int(data["frontend_countdown"])
                     except (TypeError, ValueError, OverflowError):
                         unusable.append("frontend_countdown")
-                # R1100: the three settings of the prompt switching. A list of the wrong
-                # kind or a mode nobody knows is a 400 like the fields above; the file
-                # takes a typo back to the default, a caller must be told.
+                # 提示语轮换相关字段类型不对时 400；配置文件里的笔误会静默回默认，API 调用方必须被告知。
                 unusable += prompt_switching.unusable_fields(
                     {
                         key: data[key]
@@ -1760,11 +1706,11 @@ class NotificationRoutesMixin:
             tags:
               - Feedback
             description: >-
-              把 feedback.frontend_countdown / resubmit_prompt / prompt_suffix 写回
-              server_config.py 中定义的默认值。前端不再硬编码中文默认值，
-              避免 i18n 破坏和默认值漂移。整个 feedback 段一并重置：
-              backend_max_wait 回到默认，skill_dirs 与 local_image_dirs 回到 ``["auto"]``，
+              把 feedback 段的 9 个设置项写回默认值：backend_max_wait、frontend_countdown、
+              resubmit_prompt、prompt_suffix 回到 server_config.py 中定义的值，
+              skill_dirs 与 local_image_dirs 回到 ``["auto"]``，
               resubmit_followups 与 prompt_suffix_presets 清空，resubmit_mode 回到 ``escalate``。
+              段里不认识的键保持原样。前端不再硬编码中文默认值，避免 i18n 破坏和默认值漂移。
             responses:
               200:
                 description: 配置已重置
@@ -1851,29 +1797,22 @@ class NotificationRoutesMixin:
                     {"status": "error", "message": msg("notify.updateFailed")}
                 ), 500
 
-        # NOTE(feat-remove-test): 设置页"发送系统自检通知"按钮已下线
-        # （见 ``templates/web_ui.html`` 中说明注释 + ``tests/test_feat_remove_test_uis_removed.py``）。
-        # 此 endpoint 仍**保留**供以下非 UI 消费者继续调用：CI 烟测脚本、
-        # 用户支持工单手动 trigger（``curl -X POST /api/system/notifications/test``）、
-        # 外部健康检查集成（验证通知通道是否真的能投递）。删除前请先 grep
-        # 项目外的 ``/api/system/notifications/test`` 引用。
+        # 设置页的「发送系统自检通知」按钮已经下线（见 ``tests/test_feat_remove_test_uis_removed.py``）。
+        # 这个端点仍然保留，供 CI 烟测、支持工单里手动触发
+        # （``curl -X POST /api/system/notifications/test``）和外部健康检查使用，
+        # 健康检查用它验证通知通道能否送达。删除前先 grep 项目外对它的引用。
         @self.app.route("/api/system/notifications/test", methods=["POST"])
         @self.limiter.limit("6 per minute")
         def system_notifications_test() -> ResponseReturnValue:
-            """R141: 系统级通知 self-test endpoint（运维 / 监控用）。
+            """系统级通知 self-test（运维 / 监控）。
 
-            ``/api/test-bark`` 是 **配置阶段** 的 Bark 验证（参数在 JSON 请求体里），
-            而本端点是 **运行阶段** 的 self-test：用既有 NotificationManager 配置
-            触发一条测试通知到指定（或全部已启用的）provider，返回 ``event_id``
-            + 已 dispatch 的 provider 列表，调用方结合 ``GET /api/system/health``
-            的 ``checks.notification.stats`` 字段查看实际投递结果。
+            ``/api/test-bark`` 用请求体里的参数试 Bark；本端点按当前 NotificationManager
+            配置向指定或全部已启用 provider 发一条测试通知，返回 ``event_id`` 与
+            ``providers_dispatched``。投递结果见 ``GET /api/system/health`` 的
+            ``checks.notification.stats``。
 
-            **幂等性: 不幂等 (non-idempotent)**。每次成功调用都触发**真实
-            通知投递** (Bark push / Web Notification / 系统通知 / 声音播放),
-            用户的手机 / 浏览器 / 桌面会**多次响铃 + 振动 + 横幅闪烁**。
-            客户端在监控 dashboard 必须用"点击 + cooldown"模式 (典型 30 - 60 s)
-            避免运维误点把用户手机刷屏。**严禁**自动重试 — 监控脚本失败
-            后应等下一个 monitoring tick 而非立即 retry。
+            非幂等：每次成功调用都会真实推送（响铃、振动等）。监控侧应用冷却（约 30–60 s），
+            不要自动重试。
             ---
             tags:
               - System
@@ -1899,7 +1838,7 @@ class NotificationRoutesMixin:
                       description: 自定义正文（默认携带时间戳）
             responses:
               200:
-                description: 测试通知已 dispatch
+                description: 测试通知已 dispatch。通知总开关关闭、或没有可触发的 provider 时也返回 200，但 ``success`` 为 false，``event_id`` 为空串
                 schema:
                   type: object
                   properties:
@@ -1973,6 +1912,17 @@ class NotificationRoutesMixin:
                     }
                 ), 400
 
+            # 自检回答的是“按现在的设置，通知发不发得出去”。内存里的通知设置只有发送方
+            # 才会从文件刷新（``/api/notify-new-tasks``、MCP 服务的每个新任务）。手工改过
+            # 配置文件而这个进程还没发过通知时，自检会按旧设置作答。所以和别的发送路径
+            # 一样先刷新；刷新失败就沿用内存里的设置。
+            try:
+                notification_manager.refresh_config_from_file()
+            except Exception as e:
+                logger.debug(
+                    f"自检前刷新配置文件失败，沿用内存里的设置：{type(e).__name__}: {e}"
+                )
+
             cfg = notification_manager.config
             enabled_map = {
                 "bark": (NotificationType.BARK, bool(cfg.bark_enabled)),
@@ -2020,7 +1970,7 @@ class NotificationRoutesMixin:
                 or "System self-test"
             )
             default_msg = (
-                f"R141 self-test triggered at {time.strftime('%Y-%m-%d %H:%M:%S')}"
+                f"System notification self-test triggered at {time.strftime('%Y-%m-%d %H:%M:%S')}"
                 f" via /api/system/notifications/test"
             )
             message = str(data.get("message") or default_msg).strip() or default_msg
@@ -2034,7 +1984,9 @@ class NotificationRoutesMixin:
                     priority="normal",
                 )
             except Exception as e:
-                logger.error(f"R141 self-test 触发失败: {e}", exc_info=True)
+                logger.error(
+                    f"System notification self-test 触发失败: {e}", exc_info=True
+                )
                 return jsonify(
                     {
                         "success": False,
@@ -2044,7 +1996,7 @@ class NotificationRoutesMixin:
                 ), 500
 
             logger.info(
-                "R141 self-test event_id=%s provider=%s types=%s",
+                "System notification self-test event_id=%s provider=%s types=%s",
                 event_id,
                 provider_raw,
                 providers_dispatched,

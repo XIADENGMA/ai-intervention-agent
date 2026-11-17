@@ -1,4 +1,4 @@
-"""R517 - Prometheus metric families consume one-pass sample iterables."""
+"""Prometheus metric family formatting must accept one-pass sample iterables."""
 
 from __future__ import annotations
 

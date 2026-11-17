@@ -1,37 +1,8 @@
-"""R287 invariant: ``docs/mcp_tools.md`` 与 ``docs/mcp_tools.zh-CN.md`` 必须
-完整文档化 Agent-mode 参数 (`header_label` / `feedback_placeholder`，加上
-`predefined_options`) + 1 个 Agent-mode 综合调用示例。
+"""Agent-mode 参数须在 ``mcp_tools.md`` 与中文版完整文档化。
 
-R804 更正：本守卫最初还要求文档化 ``auto_resubmit_timeout``，但
-``interactive_feedback`` 从来没有这个参数（schema 是
-``additionalProperties: false``，传它会得到校验错误、不创建任务）。"源码里存在
-该参数"的检查用的是 ``co_varnames``，而它连局部变量也包含，函数体里恰好有同名
-局部变量，所以一直是空转。现在对照真实的 ``tools/list`` schema；整体的
-文档 ↔ 工具表面核对见 ``tests/test_docs_match_tool_surface_r804.py``。
-
-背景
-----
-LLM 调用 MCP 工具时通过 ``tools/list`` JSON-Schema description 拿到
-完整参数描述（server_feedback.py 已写齐）。但 ``docs/mcp_tools.{md,
-zh-CN.md}`` 只文档化了 ``message`` + ``predefined_options``，
-另外 2 个 Agent-mode optional 参数完全没提：
-
-- ``header_label`` (上下文 chip，≤16 chars，借鉴 gemini-cli ask_user)
-- ``feedback_placeholder`` (textarea per-task 提示，≤200 chars)
-
-人类读者读 docs 时找不到 → 维护者 review code 时漏掉 / 开发者吸收同
-类竞品功能时不知道哪些已有 → 文档 ↔ 功能漂移。
-
-R287 在两份 docs 都加上：
-
-1. 新 ``#### Agent-mode parameters`` / ``#### Agent 模式专用参数`` 小节
-   逐字段文档化这些参数（max 长度、推荐值、典型用例）。
-2. 新 ``#### Agent-mode example`` / ``#### Agent 模式示例`` 小节
-   提供一个完整调用，组合所有参数（``header_label`` + ``feedback_placeholder``
-   + ``predefined_options``）。
-
-本测试静态扫描两份 docs 锁住：参数名 + 1 个完整示例 + 双语
-section anchor 必须存在。
+``header_label``、``feedback_placeholder``、``predefined_options`` 各有小节
+与综合示例；长度上限与 schema 一致。不对 ``co_varnames`` 做空转检查，
+以 ``tools/list`` schema 为准（见 ``test_docs_match_tool_surface_r804``）。
 """
 
 from __future__ import annotations
@@ -137,8 +108,7 @@ class TestEnDocAgentModeParams(unittest.TestCase):
             self.source,
             "docs/mcp_tools.md should credit `gemini-cli ask_user` schema "
             "as the borrow source for Agent-mode params "
-            "(header_label, feedback_placeholder); preserves "
-            "the mining-cycle-3 §2.1 attribution chain",
+            "(header_label, feedback_placeholder)",
         )
 
 
@@ -257,12 +227,7 @@ class TestBilingualDocsParity(unittest.TestCase):
 
 
 class TestSourceTruthConsistency(unittest.TestCase):
-    """Docs 中提到的参数必须真的是 ``interactive_feedback`` 的实参。
-
-    对照真实的 ``tools/list`` JSON-Schema，而不是函数的 ``co_varnames``
-    （它也包含局部变量，R804 之前正是因此放过了不存在的
-    ``auto_resubmit_timeout``）。
-    """
+    """文档列出的参数须在 ``tools/list`` schema 中为 ``interactive_feedback`` 的实参。"""
 
     def test_all_documented_params_exist_in_the_tool_schema(self) -> None:
         tool = asyncio.run(mcp.get_tool("interactive_feedback"))

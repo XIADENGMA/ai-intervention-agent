@@ -1,4 +1,4 @@
-"""R761: the Web UI binds its port without a reverse DNS lookup of the address.
+"""The Web UI binds its port without a reverse DNS lookup of the address.
 
 ``http.server.HTTPServer.server_bind`` stores ``socket.getfqdn(host)`` as the
 server's ``server_name``, and Werkzeug's development server inherits it.  On macOS 15

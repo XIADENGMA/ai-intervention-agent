@@ -1,35 +1,8 @@
-"""R734 — programmatic writes to the feedback box reach the listeners that mirror it.
+"""对反馈框的程序化赋值应触发依赖 ``input`` 的监听器。
 
-Why this exists
----------------
-Three modules mirror ``#feedback-text`` and only learn about edits from
-``input`` events: the character counter (``feedback_char_counter.js``), the
-per-task draft store (``feedback_drafts.js``) and the in-memory composer
-(``multi_task.js::handleRealtimeTextareaAutosave``, which also stamps
-``lastFeedbackTypingAtMs`` for the typing hold of the auto-submit countdown).
-Assigning ``textarea.value`` raises no event, and two ``app.js`` paths did
-exactly that:
-
-1. ``insertCodeBlockIntoFeedbackTextarea`` (the paste-code dialog and the
-   clipboard shortcut): the counter kept the old length, and the in-memory
-   and stored drafts kept the text from before the insert until the next
-   keystroke (the 30 s reconcile even persisted the stale in-memory copy).
-2. The ``submitFeedback`` success path clears the box.  When the follow-up
-   task-list refresh fails, or hands back the same active task, nothing
-   re-renders the composer, so the counter kept showing the length of the
-   text that had just been sent.
-
-The fix
--------
-(1) dispatches one bubbling ``input`` event once value and selection are
-final (the same trick ``slash-commands.js`` uses).  (2) calls
-``refreshFeedbackCharCounter()`` directly after the clear.  It deliberately
-does *not* dispatch a synthetic ``input`` there: that would stamp the typing
-marker, and the next task's countdown could then be held back although
-nobody typed.
-
-Pattern: C (runtime) — Node harnesses over the real ``app.js`` functions and,
-for the end-to-end check, the real ``feedback_char_counter.js``.
+字符计数、草稿与 ``multi_task`` 自动保存只监听 ``input``。粘贴代码块与提交后清空曾只改
+``value``；现对插入派发 ``input``，清空后只调 ``refreshFeedbackCharCounter``（避免误触
+打字倒计时）。Node 跑真实 ``app.js`` / ``feedback_char_counter.js``。
 """
 
 from __future__ import annotations
@@ -248,8 +221,7 @@ def test_counter_follows_a_code_insert_through_the_real_counter_module() -> None
     assert outcome["before"] == {"hidden": False, "text": "3 bytes"}
     assert outcome["afterSilentWrite"] == outcome["before"]
     assert outcome["length"] == 18
-    # R1037: bytes, as the request carries them, of the trimmed text: 17 characters (the closing
-    # line break is trimmed) and three line breaks that go out as CR LF
+    # 按请求计数字节：17 个字符，换行按 CRLF 计 3 次
     assert outcome["afterInsert"] == {"hidden": False, "text": "20 bytes"}
 
 
@@ -391,8 +363,7 @@ def test_failed_submit_keeps_the_text_and_the_counter_alone() -> None:
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
 def test_submit_success_without_the_counter_helper_still_completes() -> None:
-    # ``refreshFeedbackCharCounter`` lives in multi_task.js; app.js must not
-    # assume it is loaded (the R452 harnesses load app.js on its own).
+    # ``refreshFeedbackCharCounter`` 在 multi_task.js；单独加载 app.js 时勿假定已存在
     script = _submit_harness(
         _SUBMIT_COMMON
         + """

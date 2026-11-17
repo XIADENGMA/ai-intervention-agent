@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
 """CI 门禁（warn 级）：检测 locale JSON 里相同字符串值被多个 key 引用。
 
-设计目标 —— 从 ``oliviertassinari/i18n-extract`` 的 highly-duplicated keys
+设计目标：从 ``oliviertassinari/i18n-extract`` 的 highly-duplicated keys
 检测思路演化而来，但针对本项目特点做了三点调优：
 
-1. **按目录独立判定**：``static/locales`` 与 ``packages/vscode/locales``
+1. 按目录独立判定：``static/locales`` 与 ``packages/vscode/locales``
    彼此独立。Web UI 和 VSCode webview 有各自的 key 空间，跨空间重复是
    正常的（例如两边都有 ``ui.submit.label``）。
 
-2. **短值豁免**：长度 < ``MIN_LEN`` 字符的 value 不做判定。``"OK"`` /
-   ``"Cancel"`` / ``"Retry"`` 这种词在多个命名空间下重复出现是**惯例**，
+2. 短值豁免：长度 < ``MIN_LEN`` 字符的 value 不做判定。``"OK"`` /
+   ``"Cancel"`` / ``"Retry"`` 这种词在多个命名空间下重复出现是惯例，
    合并反而会让 key 变成 ``common.ok`` 之类"上帝命名空间"，违反
    intlpull.com 2026 指南"按 feature 而非 ui-element 命名"原则。
 
-3. **显式白名单**：``ALLOWLIST_VALUES`` 列出项目内已达成共识的
+3. 显式白名单：``ALLOWLIST_VALUES`` 列出项目内已达成共识的
    常见重复值（例如 ``"Loading…"`` / ``"Copied"``）。进入白名单
    的条件应在 PR review 里显式讨论，避免 warn 噪声淹没真实信号。
 
 ---
 
-**退出码**：
+退出码：
 - ``0``：warn 级，总是成功（即使发现重复也不阻断 CI）；
-- ``1``：保留给未来的 ``--strict`` 模式或 I/O 异常。
+- ``1``：只在加了 ``--strict`` 且发现重复时返回。
 
-**为什么 warn 而不是 fail**：
+为什么 warn 而不是 fail：
 duplicate value 天然是 lint hint，而不是 invariant。如果降级为 warn
 级、但信号仍然抛在终端和 CI 日志里，维护者能在合并前主动合并 key；
 升级为 fail 会在每次加合法短词时都卡住 PR，ROI 负数。
@@ -66,9 +66,7 @@ ALLOWLIST_VALUES: frozenset[str] = frozenset(
         "Disconnected",
         "Settings",
         "Retry",
-        # R1098: one word for two things that have nothing to do with each other: the status bar of the
-        # extension says "Active", and so does the "Active" alert level of a Bark push.  One key for both
-        # would tie a Bark option to the status bar.
+        # "Active" labels the status bar and a Bark alert level; different keys on purpose.
         "Active",
     }
 )

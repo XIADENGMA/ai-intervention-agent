@@ -162,8 +162,7 @@ class FakeWebUi {
       return
     }
     if (url.pathname === '/api/get-notification-config') {
-      // The extension VS Code activated dispatches for real since R927; switched off here, it
-      // shows no banner on the machine that runs the tests.
+      // The activated extension dispatches for real; switched off here so tests show no banner.
       res.writeHead(200, { 'Content-Type': 'application/json' })
       res.end(JSON.stringify({ status: 'success', config: { enabled: false } }))
       return
@@ -176,7 +175,7 @@ class FakeWebUi {
 // The extension VS Code activated cannot be activated again, and what it dispatches goes to the
 // real notification centre. A second activation of the same compiled dist/extension.js, with the
 // VS Code surfaces it talks to replaced by recorders, shows what the host decides; its timers,
-// fetch and http are the real ones of this extension host. Its panel starts as not shown (R927):
+// fetch and http are the real ones of this extension host. The panel starts as not shown:
 // showPanel / hidePanel play the panel reporting its visibility.
 function freshHost(serverUrl) {
   const ext = vscode.extensions.getExtension(EXTENSION_ID)
@@ -319,7 +318,7 @@ function describeTraffic(web) {
   )
 }
 
-suite('Host: the first question after the Web UI starts (R925, fresh activation)', function () {
+suite('Host: the first question after the Web UI starts (fresh activation)', function () {
   this.timeout(30000)
 
   test('a question asked while the Web UI was down is announced as soon as the Web UI answers', async () => {
@@ -372,7 +371,7 @@ suite('Host: the first question after the Web UI starts (R925, fresh activation)
     })
   })
 
-  test('a question that was already answered when the host first saw it is not announced, the next open one is (R1011)', async () => {
+  test('a question that was already answered when the host first saw it is not announced, the next open one is', async () => {
     const web = new FakeWebUi(await freePort())
     web.addTask('already-open')
     await web.start()
@@ -438,7 +437,7 @@ suite('Host: the first question after the Web UI starts (R925, fresh activation)
     })
   })
 
-  test('a panel that was never opened in the window does not keep the host quiet (R927)', async () => {
+  test('a panel that was never opened in the window does not keep the host quiet', async () => {
     const web = new FakeWebUi(await freePort())
     await withFreshHost(web.url, [web], async host => {
       await waitFor(() => host.failedAttempts().length >= 1, 'the host never tried the address while nothing listened')
@@ -653,7 +652,7 @@ suite('Host: the first question after the Web UI starts (R925, fresh activation)
   })
 })
 
-suite('Host: the stream and the poll (R925, the extension VS Code activated)', function () {
+suite('Host: the stream and the poll (the extension VS Code activated)', function () {
   this.timeout(30000)
 
   test('the task list is read as soon as the stream opens, not at the next scheduled poll', async () => {
@@ -688,7 +687,7 @@ suite('Host: the stream and the poll (R925, the extension VS Code activated)', f
     }
   })
 
-  // A stream the server accepted keeps the R718 cap of 30 s: each such cycle costs a poll, so it
+  // A stream the server accepted keeps a 30 s cap: each such cycle costs a poll, so it
   // is not retried every 5 s like a server that cannot be reached at all.
   test('a stream that is accepted and ended at once backs off 1, 2, 4, 8 s and costs one poll per opening at most', async () => {
     const web = new FakeWebUi(await freePort())

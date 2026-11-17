@@ -1,16 +1,10 @@
-"""R1009: an answered task does not take one of the places of the queue.
+"""An answered task must not use one of the queue's ``max_tasks`` (10) slots.
 
-The queue takes ``max_tasks`` (10) tasks.  An answered task stays in it until the cleanup removes it
-(10 s after the answer; the cleanup thread looks every 5 s, and ``GET /api/tasks`` cleans up at most
-every 30 s), so that the MCP side can still fetch the answer, while the page and the VS Code panel no
-longer show it.  ``add_task`` counted every task it held, so for 10 to 15 s after each answer the
-answered task took a place: with several agents asking at once, a new question was refused with
-"任务队列已满或任务ID重复", the AI got an error, and the user saw fewer than ten questions.
-
-Only unanswered tasks count now.  An answer frees its place at once; the answered task is still there
-for the MCP side to fetch, and its ID stays taken until the cleanup removes it; ``max`` in the counts
-is the number of unanswered tasks the queue takes, and ``total`` can be above it while answered tasks
-wait.  A queue of ten unanswered tasks still refuses the eleventh.
+Answered rows stay until cleanup (10 s after the answer; background thread every 5 s;
+``GET /api/tasks`` at most every 30 s) so MCP can still read the result. Only unanswered tasks
+count toward the cap. Submitting an answer frees the slot immediately while the row remains for
+MCP until cleanup. ``max`` counts unanswered tasks; ``total`` may exceed ``max`` while answered
+tasks wait. Ten unanswered tasks must still refuse an eleventh.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""R187 / T2 · MCP tool call counter middleware。"""
+"""MCP 工具调用计数与延迟 histogram 中间件。"""
 
 from __future__ import annotations
 
@@ -20,9 +20,9 @@ _counter: Counter[tuple[str, str]] = Counter()
 _counter_lock: threading.Lock = threading.Lock()
 
 
-# 设计目标：暴露 ``aiia_mcp_tool_call_duration_seconds`` Prometheus
-
-
+# 延迟 histogram，暴露为 Prometheus 的 ``aiia_mcp_tool_call_duration_seconds``。
+# 计数器只能算成功率，看不出耗时分布；有了 histogram，才能画 P95 随时间的变化，
+# 也能对「P99 超过 30 秒」这类延迟设告警。
 _DEFAULT_LATENCY_BUCKETS: tuple[float, ...] = (
     0.1,
     0.5,
@@ -34,18 +34,18 @@ _DEFAULT_LATENCY_BUCKETS: tuple[float, ...] = (
     600.0,
 )
 """默认延迟桶（秒）。``+Inf`` 桶由 ``get_mcp_tool_call_latency_snapshot()``
-自动追加，不在这个元组里——避免 caller 误以为 ``+Inf`` 是真实采样上限。"""
+自动追加，不在这个元组里，避免 caller 误以为 ``+Inf`` 是真实采样上限。"""
 
 _DEFAULT_LATENCY_BUCKET_COUNTS = dict.fromkeys(_DEFAULT_LATENCY_BUCKETS, 0)
 _MCP_LATENCY_INF_BUCKET = float("inf")
 
 _latency_state: dict[tuple[str, str], dict[str, Any]] = {}
 """每个 ``(tool_name, status)`` 一份独立的 histogram 状态。读写均需持
-``_counter_lock``——为避免双锁死锁，本模块复用 counter 锁。"""
+``_counter_lock``；为避免双锁死锁，本模块复用 counter 锁。"""
 
 
 def reset_mcp_tool_call_stats() -> None:
-    """清零所有累计计数 **和** latency histogram（仅供测试 / 运维 reset 使用）。"""
+    """清零所有累计计数和 latency histogram（仅供测试 / 运维 reset 使用）。"""
     with _counter_lock:
         _counter.clear()
         _latency_state.clear()
@@ -113,7 +113,7 @@ def get_mcp_tool_call_latency_snapshot() -> dict[tuple[str, str], dict[str, Any]
 
 
 class ToolCallCounterMiddleware(Middleware):
-    """累计 MCP tool 调用次数（success / failure 两档）。"""
+    """累计 MCP tool 调用次数（success / failure 两档），并记录每次调用的耗时（latency histogram）。"""
 
     async def on_call_tool(
         self,

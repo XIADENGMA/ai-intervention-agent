@@ -2,7 +2,7 @@ const assert = require('assert')
 const path = require('path')
 const vscode = require('vscode')
 
-// R903: an image in the message or among the attachments opens in a viewer of its own.
+// An image in the message or among the attachments opens in a viewer of its own.
 //
 // The viewer is part of the page the extension host renders, and what it says comes from the locale files the host
 // reads. Two things can therefore only go wrong, or be seen going wrong, in the real host: a label that is still its
@@ -80,7 +80,7 @@ function cspDirective(html, name) {
   return directive[1].trim().split(/\s+/)
 }
 
-suite('Image viewer markup (R903)', () => {
+suite('Image viewer markup', () => {
   test('every label of the viewer is the text of the locale, not the key that was looked up', () => {
     for (const lang of ['en', 'zh-CN', 'zh-TW']) {
       const labels = labelsOf(renderHtml(lang))

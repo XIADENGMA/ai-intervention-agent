@@ -1,34 +1,8 @@
-"""R22.3 · Web 前端 ``initMultiTaskSupport`` 冷启关键路径并行化的不变量与运行时验证。
+"""``initMultiTaskSupport`` 必须并行拉取 prompts 与任务列表。
 
-背景
-----
-``static/js/multi_task.js::initMultiTaskSupport`` 是 Web UI 启动后任务面板
-的初始化入口（被 ``app.js::initializeApp`` 在 ``loadConfig().then(...)``
-内异步调用），R22.3 之前的代码形如：
-
-    await fetchFeedbackPromptsFresh()  // GET /api/get-feedback-prompts
-    await refreshTasksList()           // GET /api/tasks
-
-这两个 endpoint 互相独立——前者只回写 ``window.feedbackPrompts`` 与设置面板
-``config-file-path`` 输入框，后者只回写任务列表 UI——但被串行 ``await``
-等于把两次独立的网络往返叠加成 ``2× RTT``。在典型 LAN/loopback 链路 RTT
-单次 ~5-15 ms 的场景，这是 ~10-30 ms 的纯阻塞延迟，落在用户感知最敏感的
-"页面已加载但任务区还在转圈"窗口里。
-
-R22.3 修复：把两个 await 合并成 ``await Promise.all([..., ...])``，让两个
-fetch 在同一个事件循环 tick 内并行下发，关键路径压到 ``max(RTT_a, RTT_b)``。
-
-本测试覆盖三个层面：
-
-1.  **源码不变量**：``initMultiTaskSupport`` 函数体里包含 ``Promise.all([...])``
-    且其中显式引用了 ``fetchFeedbackPromptsFresh`` / ``refreshTasksList``，
-    禁止再次出现旧的 ``await fetchFeedbackPromptsFresh(); await refreshTasksList();``
-    串行写法。
-2.  **文档契约**：函数体附近的注释 / docstring 提到 ``R22.3`` 与 ``Promise.all``
-    设计要点，便于 ``git grep R22.3`` 定位上下文。
-3.  **运行时行为**（仅当本机有 ``node``）：在 Node sandbox 里把两个目标函数
-    替换成可控的 stub，确认 ``initMultiTaskSupport`` 真的并发触发它们而不是
-    顺序触发。
+``fetchFeedbackPromptsFresh`` 与 ``refreshTasksList`` 互不依赖，须在同一
+``Promise.all`` / ``Promise.allSettled`` 中触发，不能串行 ``await``。有 node
+时用 stub 验证并发；无 node 时只做源码扫描。
 """
 
 from __future__ import annotations
@@ -51,7 +25,7 @@ MULTI_TASK_PATH = (
 
 
 def _strip_js_comments(source: str) -> str:
-    """剥离 JS 单行/块注释，避免静态扫描误命中文档字面量（BUG5 修复后必备）。"""
+    """剥离 JS 单行/块注释，避免静态扫描误命中文档字面量。"""
     out: list[str] = []
     i = 0
     n = len(source)
@@ -198,8 +172,7 @@ class TestSourceInvariants(unittest.TestCase):
         self.assertIn("async function initMultiTaskSupport()", self.source)
 
     def test_init_body_contains_promise_all(self) -> None:
-        # BUG5 之后实际代码是 Promise.allSettled；旧断言 "Promise.all(" 是
-        # 靠注释里的字面示例碰巧通过的（注释清理后暴露），改为族匹配。
+        # 实现使用 Promise.allSettled；用 all|allSettled 族匹配。
         self.assertRegex(
             self.init_body,
             r"Promise\.(?:all|allSettled)\s*\(",
@@ -207,14 +180,10 @@ class TestSourceInvariants(unittest.TestCase):
         )
 
     def test_promise_all_includes_both_targets(self) -> None:
-        """``Promise.all([...])`` / ``Promise.allSettled([...])`` 数组里必须同时引用两个目标函数。
+        """``Promise.all`` / ``Promise.allSettled`` 数组里必须同时引用两个目标函数。
 
-        BUG5 修复将 ``Promise.all`` 升级为 ``Promise.allSettled`` 以提供容错
-        （任一 reject 不阻塞另一个）。R22.3 的"并行 fetch"契约不变，但
-        允许同名族（all / allSettled）。
-
-        BUG5 注释里出现 ``Promise.all([...])`` 字面（解释历史代码问题），
-        需先剥离注释再做 regex search 才能避免误命中。
+        任一 reject 不阻塞另一个时也须并行派发。扫描前先剥离 JS 注释，避免误命中注释里的
+        ``Promise.all`` 示例。
         """
         clean = _strip_js_comments(self.init_body)
         match = re.search(
@@ -251,10 +220,8 @@ class TestSourceInvariants(unittest.TestCase):
         )
 
     def test_promise_all_is_awaited(self) -> None:
-        """``Promise.all([...])`` / ``Promise.allSettled([...])`` 必须被 ``await``。
-
-        BUG5 升级后允许 allSettled；无论哪种都必须 await，否则后续
-        ``startTasksPolling`` 会与 fire-and-forget 的 fetch 交错。
+        """``Promise.all`` / ``Promise.allSettled`` 必须被 ``await``，否则
+        ``startTasksPolling`` 会与未完成的 fetch 交错。
         """
         self.assertRegex(
             self.init_body,
@@ -264,7 +231,7 @@ class TestSourceInvariants(unittest.TestCase):
 
     def test_start_tasks_polling_after_promise_all(self) -> None:
         """``startTasksPolling()`` 必须出现在 ``await Promise.all(...)`` 之后。"""
-        # BUG5：allSettled 含子串 "Promise.all"，find 命中前者即可
+        # allSettled 含子串 Promise.all，find 命中前者即可
         all_idx = self.init_body.find("Promise.all")
         polling_idx = self.init_body.find("startTasksPolling()")
         self.assertGreater(all_idx, -1, "找不到 Promise.all/allSettled 调用位置")
@@ -276,10 +243,9 @@ class TestSourceInvariants(unittest.TestCase):
         )
 
     def test_only_one_promise_all_in_init(self) -> None:
-        """``initMultiTaskSupport`` 函数体内只应有一次 ``await Promise.{all,allSettled}(`` 真实调用。
+        """``initMultiTaskSupport`` 内只应有一次 ``await Promise.{all,allSettled}(``。
 
-        BUG5 把 Promise.all 替换成了 Promise.allSettled；本测试改成只数实际 await
-        调用次数，并忽略注释中的对比说明（注释里会出现多次 "Promise.all" 字样）。
+        只数真实 await 调用，忽略注释里的 ``Promise.all`` 字样。
         """
         # 只数实际 await 触发，不数注释（``await`` 前缀让我们能精确定位真实调用）。
         count = len(
@@ -299,15 +265,14 @@ class TestSourceInvariants(unittest.TestCase):
 
 
 class TestDocstringContract(unittest.TestCase):
-    """R22.3 溯源改由本测试文件承载（源码注释已按维护者决策清理）。
-    并行化契约由 TestSourceInvariants 的代码级断言锁定。"""
+    """并行 fetch 契约由 TestSourceInvariants 的源码断言锁定。"""
 
     @classmethod
     def setUpClass(cls) -> None:
         cls.init_body = _extract_init_function(_read_source())
 
     def test_init_body_parallelizes_fetches(self) -> None:
-        """代码级契约：并行族调用存在（替代旧的注释关键词检查）。"""
+        """代码级契约：并行族调用存在。"""
         self.assertRegex(
             self.init_body,
             r"Promise\.(?:all|allSettled)\s*\(",
@@ -379,9 +344,9 @@ class TestRuntimeBehavior(unittest.TestCase):
                   calls.push({ fn: 'startTasksPolling', enter: Date.now() });
                 }
 
-                // R123：``initMultiTaskSupport`` 在 R22.3 之后又新增了一处
-                // ``startTasksHealthCheck()`` 调用（取代了原来的裸
-                // ``setInterval(..., 30000)``）。R22.3 的 harness 只关心
+                // ``initMultiTaskSupport`` 现在还会调用
+                // ``startTasksHealthCheck()``（取代了原来的裸
+                // ``setInterval(..., 30000)``）。这个 harness 只关心
                 // ``Promise.all([fetchFeedbackPromptsFresh, refreshTasksList])``
                 // 是否被并行派发，而不关心健康检查 timer 的语义，因此这里
                 // 提供一个 no-op stub，避免 ``ReferenceError`` 把整个 harness
@@ -396,9 +361,9 @@ class TestRuntimeBehavior(unittest.TestCase):
                 function setupRealtimeAutosaveListeners() {
                   return { textarea: null, optionsContainer: null };
                 }
-                // R981：init 绑定“未发送文字”提示条的按钮，与并行派发无关
+                // init 绑定“未发送文字”提示条的按钮，与并行派发无关
                 function bindUnsentTextBar() {}
-                // R1030：init 一开头播报“Bark 测试通知已打开”（只有页面由测试通知打开时才有动作），
+                // init 一开头播报“Bark 测试通知已打开”（只有页面由测试通知打开时才有动作），
                 // 与并行派发无关；它的行为由 test_bark_test_page_says_it_opened_r1030.py 覆盖
                 function announceBarkTestOpened() {}
 
@@ -408,7 +373,7 @@ class TestRuntimeBehavior(unittest.TestCase):
                 // 因为 multi_task.js 在 stub 化之后某些 fallback 路径会 warn 出来。
                 globalThis.console = { log: () => {}, warn: () => {}, error: () => {}, info: () => {}, debug: () => {} };
 
-                // R218 (Cycle 11): multi_task.js 内 console.log → _debugLog
+                // multi_task.js 内 console.log → _debugLog
                 // (定义在文件顶部, harness 只 inject init body 不带 helper)。
                 // 提供 no-op stub 让 init body 内的 _debugLog 引用不抛
                 // ReferenceError。_debugLog 的真正语义 (window.AIIA_DEBUG
@@ -488,7 +453,7 @@ class TestRuntimeBehavior(unittest.TestCase):
         assert prompt_enter is not None  # for type-narrowing
         assert tasks_enter is not None
 
-        # exits 必须发生在两个 enters 都完成之后 —— 这是并行的强信号
+        # exits 须在两个 enters 都完成之后，并行的强信号
         # （串行实现会先等第一个 exit 才让第二个 enter）
         first_exit_idx: int = calls.index(exits[0])
         first_prompt_enter_idx: int = calls.index(prompt_enter)

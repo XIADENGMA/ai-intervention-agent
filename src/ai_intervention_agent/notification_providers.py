@@ -88,10 +88,10 @@ def render_bark_url_template(template: str, params: dict[str, Any]) -> str:
     """安全渲染 Bark 点击 URL 模板；任何渲染失败都退化为空 URL，不抛异常。
 
     模板是 ``str.format`` 语法，``params`` 里没有的名字原样保留（``{foo}`` 渲染为
-    ``{foo}``）。模板写坏时——括号不成对、``{0}`` / ``{task_id[99]}`` 越界、
+    ``{foo}``）。模板写坏时（括号不成对、``{0}`` / ``{task_id[99]}`` 越界、
     ``{task_id.foo}`` 取不存在的属性、``{task_id[abc]}`` 用非整数下标、格式说明符
-    非法——一律记 warning 并返回空串：调用方 ``BarkNotificationProvider.send`` 据此
-    发出不带点击链接的推送，而不是因为一个异常把整条推送丢掉（R906：此前只接住
+    非法）一律记 warning 并返回空串：调用方 ``BarkNotificationProvider.send`` 据此
+    发出不带点击链接的推送，而不是因为一个异常把整条推送丢掉（此前只接住
     ``ValueError`` / ``IndexError``，``AttributeError`` / ``TypeError`` 会一路抛到
     ``send`` 最外层，推送整条没发出去）。
     """
@@ -114,7 +114,7 @@ def render_bark_url_template(template: str, params: dict[str, Any]) -> str:
 
 
 class BaseNotificationProvider(ABC):
-    """通知 Provider 抽象基类（阶段 A：统一接口与可观测性基线）。"""
+    """通知 Provider 抽象基类。"""
 
     notification_type: NotificationType
 
@@ -275,14 +275,13 @@ class BarkNotificationProvider(BaseNotificationProvider):
         """初始化 Session 连接池（3次重试）"""
         super().__init__(config)
         self.notification_type = NotificationType.BARK
-        # R1096：哪个任务的推送发去了哪里。每个渠道自己一份：渠道没了（Bark 被关掉），
-        # 推送的发送和撤回也都没了，这份记录不该比它活得更久。
+        # 哪个任务的推送发去了哪里；渠道关掉时账本随 provider 一起销毁。
         self._ledger = bark_retract.RetractionLedger()
-        # R1096：正在后台撤回的线程。守护线程：进程退出不等它们（退出路径自己有限时的等待）。
+        # 后台撤回用守护线程；进程退出不等它们（退出路径另行限时等待）。
         self._retractions: set[threading.Thread] = set()
         self._retractions_lock = threading.Lock()
         transport = httpx.HTTPTransport(retries=3)
-        # 传了 transport 时 httpx 本来就不读环境代理；显式写明，不依赖这条实现细节（R782）
+        # 传了 transport 时 httpx 本来就不读环境代理；显式写明，不依赖这条实现细节。
         self.session = httpx.Client(
             transport=transport,
             trust_env=False,
@@ -298,7 +297,7 @@ class BarkNotificationProvider(BaseNotificationProvider):
             self.session.close()
         except Exception as e:
             logger.debug(
-                "[R117] BarkNotificationProvider.close() httpx.Client.close() "
+                "BarkNotificationProvider.close() httpx.Client.close() "
                 f"raised (suppressed to keep shutdown chain intact): "
                 f"{type(e).__name__}: {self._sanitize_error_text(str(e))}",
             )
@@ -313,7 +312,7 @@ class BarkNotificationProvider(BaseNotificationProvider):
         """
         # 地址多半是从聊天、笔记里复制来的，末尾带一个空格或换行很常见：空格会变成
         # ``POST /push%20``（404），换行直接让 httpx 抛 InvalidURL；而协议头本来就不区分
-        # 大小写（RFC 3986 §3.1），``HTTPS://`` 同样有效（R823）。
+        # 协议头不区分大小写（RFC 3986 §3.1），``HTTPS://`` 同样有效。
         bark_url = _stripped(self.config.bark_url)
         if not bark_url or not self.config.bark_device_key:
             logger.warning("Bark配置不完整，跳过发送")
@@ -515,7 +514,7 @@ class BarkNotificationProvider(BaseNotificationProvider):
         return False
 
     def _retractable_task(self, event: NotificationEvent) -> str | None:
-        """这条推送要在任务结束时撤回的话，返回任务号（R1096）。
+        """这条推送要在任务结束时撤回的话，返回任务号。
 
         要同时满足：``bark_retract`` 开着、事件带着字符串任务号、不是设置页的测试推送
         （测试推送不属于任何任务，没有"结束"可言）。
@@ -562,11 +561,11 @@ class BarkNotificationProvider(BaseNotificationProvider):
     def _post_for_task(
         self, task_id: str, url: str, data: dict[str, Any], event: NotificationEvent
     ) -> bool:
-        """发一条属于任务的推送，并在账本里留下记录（R1096）。
+        """发一条属于任务的推送，并在账本里留下记录。
 
         任务在这条推送开始发送之前就结束了（重试计时器、排在线程池里没来得及跑的事件）：
-        不发，算作已处理。发送途中任务结束了：推送返回之后，由这里补发删除——先推后删，
-        在同一个线程里依次发出，服务器不会先收到删除。
+        不发，算作已处理。发送途中任务结束了：推送返回之后，由这里补发删除（先推后删，
+        在同一个线程里依次发出），服务器不会先收到删除。
         """
         target = bark_retract.Target(url, data["device_key"])
         if not self._ledger.begin(task_id, target):
@@ -590,7 +589,7 @@ class BarkNotificationProvider(BaseNotificationProvider):
         push_id: str,
         timeout: float | None = None,
     ) -> bool:
-        """向 ``target`` 发一条静默的删除推送，返回服务器是否接受。从不抛异常（R1096）。
+        """向 ``target`` 发一条静默的删除推送，返回服务器是否接受。从不抛异常。
 
         请求体只有设备密钥、推送的 ``id`` 和 ``delete = "1"``：Bark 服务器把它当作后台推送，
         手机上用这个 ``id`` 发出的通知从通知中心和应用历史里删掉。``timeout`` 给了的话，
@@ -618,7 +617,7 @@ class BarkNotificationProvider(BaseNotificationProvider):
         return False
 
     def retract(self, task_id: str, timeout: float | None = None) -> bool:
-        """任务结束了：把它的推送从手机上撤下来，返回是否有一条删除被服务器接受（R1096）。
+        """任务结束了：把它的推送从手机上撤下来，返回是否有一条删除被服务器接受。
 
         推送还在发送时只是记下"要撤回"，删除由发送它的线程补发（见 ``_post_for_task``）；
         没发过推送的任务只是被记为已结束。同一个任务调用多次是安全的。
@@ -630,7 +629,7 @@ class BarkNotificationProvider(BaseNotificationProvider):
         return any(accepted)
 
     def retract_in_background(self, task_id: str) -> None:
-        """在一个自己的线程里撤回，立刻返回（R1096）。
+        """在一个自己的线程里撤回，立刻返回。
 
         调用方（MCP 的事件循环）不会被 Bark 服务器拖住。线程是守护线程，而且不放进通知线程池：
         线程池的 worker 不是守护线程，解释器退出时会一直等到它们的请求返回，Bark 服务器不答复时
@@ -660,7 +659,7 @@ class BarkNotificationProvider(BaseNotificationProvider):
                 self._retractions.discard(threading.current_thread())
 
     def wait_for_retractions(self, timeout: float) -> bool:
-        """等后台撤回做完，最多 ``timeout`` 秒；返回等的那些线程是否都做完了（R1096）。
+        """等后台撤回做完，最多 ``timeout`` 秒；返回等的那些线程是否都做完了。
 
         期间新启动的撤回线程也等。时间到了还在跑的线程只被等这一次：它们是守护线程，留给自己
         去做，之后的调用不再等它们（退出路径会先后进来好几次，每次都等满，预算就被乘上了几倍）。
@@ -692,11 +691,11 @@ class BarkNotificationProvider(BaseNotificationProvider):
             bark_url, bark_data = checked
 
             self._apply_click_action(bark_data, event)
-            # 顺序有意义（R1095）：设置先进请求体，事件元数据（group / level / sound /
-            # isArchive）可以逐条覆盖它；volume 和 markdown 要看覆盖之后的 level 和剩余字节。
+            # 设置先进请求体，事件元数据（group / level / sound / isArchive）可逐条覆盖；
+            # volume 和 markdown 要看覆盖之后的 level 和剩余字节。
             bark_data.update(bark_options.payload_options(self.config))
             self._apply_metadata_fields(bark_data, event)
-            # R1096：id 要在 finish_payload 之前进请求体，它占的字节也算进预算。
+            # 撤回用的 id 须在 finish_payload 之前写入，其字节计入预算。
             task_id = self._retractable_task(event)
             if task_id is not None:
                 bark_data["id"] = bark_retract.push_id(task_id)

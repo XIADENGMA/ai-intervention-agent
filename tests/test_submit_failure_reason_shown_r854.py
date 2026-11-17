@@ -1,37 +1,8 @@
-"""R854 invariant: an automatic submit that is refused says so; the panel says why.
+"""Countdown auto-submit and the VS Code panel must surface server refusal reasons.
 
-Found while looking at what R851's 409 ("this task was already answered") looks like to
-the person it is for. Two places let a refusal pass without a word:
-
-* **Web UI, the countdown's automatic submit** (``multi_task.js::submitTaskFeedback``).
-  The Submit button (``app.js::submitFeedback``) shows an error when the server refuses an
-  answer, but nobody presses anything when a countdown ends: the answer was already given
-  on another device (409), the task is gone (404), the proxy answered with a 502 page, the
-  network dropped the request. All of them ended in a ``console.error`` and a page with a
-  finished countdown and no explanation. It also read the body with ``response.json()``
-  before looking at the status, so the HTML of a proxy's 502 ended as "invalid response"
-  (R725 fixed that for the button, not for this path).
-* **VS Code panel** (``webview-ui.js::submitWithData``). Every refusal read "Submit failed
-  (HTTP 409)"; the sentence the server sends for 409 and 413 (``message``, in the language
-  of the request) was thrown away.
-
-Contract:
-
-* The automatic submit shows what the Submit button shows, for the same response: the
-  status first (401/403/5xx), then the server's own sentence, then the generic one; a
-  request that failed before any answer came gets the message of its failure; nothing is
-  shown when the server took the answer, and a failure of the page's own clean-up after
-  that is not reported as a failed submit; the reporter never throws.
-* The panel names the reason the server gives (a non-empty string ``message``, cut at 200
-  characters); without one, the status code stays the message. The wait for that body is
-  short, because a body that never comes must not hold the panel, and the timer is always
-  released. A 429 keeps its rate-limit handling and never reads the body.
-
-The Web UI half runs the shipped ``multi_task.js`` in the sandbox of the R452 harness with
-the shipped classifiers from ``app.js``; the manual path is run with the R725 harness on
-the same responses, so the two cannot drift. The panel half extracts the shipped functions
-and constants from ``webview-ui.js``. Responses carry a real ``JSON.parse`` as ``json()``,
-so an HTML body raises the error a browser raises.
+Web UI: ``submitTaskFeedback`` matches manual submit error handling (status, then server
+``message``). Panel: show server ``message`` for 409/413 instead of HTTP code only.
+Tests run shipped JS in Node harnesses with realistic ``json()`` behavior.
 """
 
 from __future__ import annotations

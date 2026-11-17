@@ -1,32 +1,9 @@
-"""R900: the settings page of the VS Code panel behaves like the dialog it is.
+"""VS Code settings panel acts as a modal dialog (focus trap, inert backdrop, toasts above).
 
-TODO "界面优化 8", part 2 (R899 is the structure of the page).  The page is a modal dialog -
-``role="dialog" aria-modal="true"`` and a backdrop over the whole panel - but it only looked like one.
-Driven by real key events in a real VS Code 1.110.0 (the panel opened through its command):
+Fixes: focus enters the dialog; Tab cycles inside; Escape closes; close restores opener focus; toast host
+z-index above the dialog; countdown field mirrors server clamp 10..3600 and rejects non-numeric input.
 
-* focus stayed on the settings button behind the backdrop, so a keyboard user was "inside" a dialog they
-  could not reach with Tab, and a screen reader read the page behind it;
-* Tab from the last control left the dialog (to the document, then out of the panel), Shift+Tab from the
-  first control landed on the settings button behind the backdrop;
-* Escape reached the page and did nothing;
-* closing the dialog (the X, the backdrop) left focus nowhere, on the page body;
-* the messages the dialog raises ("Synced", "Test notification sent", a failed save) are toasts, and the toast
-  host was *below* the dialog (z-index 999 against 2000): the real hit-test at the toast's centre returned the
-  backdrop;
-* the countdown field kept whatever was typed: ``5`` was shown and the server held 10, ``5000`` was shown and
-  silently not saved (the server kept the old value), an emptied field stayed empty, and ``1e2`` - 100 in a
-  number field - was read as 1 by ``parseInt`` and saved as 10.
-
-Now opening the dialog moves focus into it (the dialog itself, ``tabindex="-1"``) and makes the rest of the page
-inert, except the toast host; Tab and Shift+Tab wrap inside; Escape closes (not while an input method is
-composing, and not when something else already handled the key); closing gives focus back to what opened the
-dialog, or else to the settings button that is on screen (the toolbar has one, the page without a task has its own);
-the toast host is above the dialog; the countdown field shows what the server will keep (0 stays 0, anything else is
-held to 10..3600 as the server does) and puts back what is not a number, with a message.
-
-The checks: the real ``webview-settings-ui.js`` in Node against a small DOM that models focus, ``inert`` and
-document-level key events; the markup the behaviour depends on; the two style rules; the strings; and the
-constants the field shares with the server.
+Tests: ``webview-settings-ui.js`` in Node, markup, CSS, strings, shared constants.
 """
 
 from __future__ import annotations

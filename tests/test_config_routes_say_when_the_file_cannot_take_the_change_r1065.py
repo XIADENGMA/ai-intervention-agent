@@ -1,34 +1,14 @@
-"""R1065 — a config file that cannot be parsed no longer gets an "updated" and a "saved" for a change it cannot hold.
+"""Unparseable ``config.toml`` must not look "saved" for changes that never hit disk.
 
-Why this exists
----------------
-``config.toml`` is edited by hand, and a slip (``this is not valid toml`` on a line of its own) makes
-it unparseable.  The running server copes (R783): the load fails, the memory keeps the last good
-configuration, and every save is skipped so that the person's file is never overwritten with
-defaults (``_save_config_immediate`` logs a WARNING and returns).  Changes made through the page or
-the VS Code panel still work in the running process.
+A bad TOML line leaves the in-memory config and skips disk writes.  Notification and
+feedback update routes still returned success while the deferred writer would never run.
 
-What nobody was told: ``POST /api/update-notification-config``, ``POST /api/update-feedback-config``
-and ``POST /api/reset-feedback-config`` answered ``200 {"status": "success"}`` and the page said
-"Feedback config saved".  The write is delayed (a background timer, three seconds), so the route
-cannot see it fail; but it *can* see that the file is in the state in which every write is skipped.
-After a restart the change was gone and nothing had said so but a line in a log.
+Those routes now set ``"persisted": false`` when ``on_disk_config_invalid`` is true, and the
+Web UI / VS Code copy says the change was applied but not written.  In-memory state still
+updates.  ``persisted`` only appears as ``false``; successful parses omit the field.
 
-Decision 51A (the person who owns the page): the three answers carry ``"persisted": false`` while
-the file cannot be parsed, and the Web UI page and the VS Code panel say "applied, but not written
-to the config file" instead of "saved".  (A change that cannot be written for another reason, a
-read-only folder or a full disk, is only known to the background writer and is not handled.)
-
-* ``ConfigManager.on_disk_config_invalid`` is the public form of the flag R783 keeps;
-* the field is only ever sent as ``false``: a normal answer is exactly what it was, so nothing that
-  reads the answer today can break; an answer in which nothing was changed (no field it knows, or a
-  value it refuses with 400) does not carry it, as nothing was to be written;
-* the request is still carried out in the running process (the notification manager and the
-  feedback section take the new values), only the file is left alone.
-
-Pattern: B (Flask test client) with a real ``ConfigManager`` on a throw-away file — the route and
-the writer are the real ones; the notification manager is a stand-in so the process singleton is
-left alone (as R790 does).
+Flask test client against a real ``ConfigManager`` on a temp file; notification manager is
+stubbed.
 """
 
 from __future__ import annotations
@@ -261,8 +241,7 @@ class TestAnAnswerWithoutAChangeHasNothingToSay:
 
 
 def _note(manager: Any) -> dict[str, bool]:
-    # Imported here: on the code before R1065 the helper does not exist, and only the tests that
-    # are about it should fail then, not the whole file.
+    # Late import so missing helpers fail only the tests that need them.
     from ai_intervention_agent.web_ui_routes._config_persistence import (
         persistence_note,
     )

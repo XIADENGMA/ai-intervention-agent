@@ -1,26 +1,7 @@
-"""R809: VS Code webview — a task's submit never touches another task's composer.
+"""VS Code webview: submitting one task must not clear or send another task's composer draft.
 
-``packages/vscode/webview-ui.js`` shows one feedback form (textarea, images, option
-check-boxes) and swaps its contents when the reviewer clicks another task's tab. Two
-code paths still acted on "the form" as if it always belonged to the task they were
-started for:
-
-* ``submitWithData`` — after a successful submit it emptied the live form no matter
-  which task was on screen. A slow upload (screenshots over a remote server) finishing
-  while the reviewer had moved to task B and started typing wiped B's note, B's images
-  and B's ticked options. The browser page has guarded this since R452
-  (``isSubmitTargetStillCurrent``); the webview never got the guard.
-* ``autoSubmit`` — a countdown that hit zero for task A while the reviewer had just
-  clicked B's tab (activation pending) sent the *live* form — B's draft and B's
-  images — as A's answer.
-
-Real-Chrome evidence (scratch harness around the real webview-ui.js + Web UI server):
-``B-DRAFT-…`` was stored as task A's ``user_input`` and, in the second scenario, B's
-typed note and ticked option were emptied when A's slow submit finished.
-
-The webview needs ``acquireVsCodeApi`` and a DOM, so these tests run the real function
-sources (extracted from the file) in Node against small stand-ins for the surrounding
-state, the same way the other ``test_vscode_webview_*`` guards do.
+``submitWithData`` and ``autoSubmit`` must check the active task before touching the live form
+(browser page uses ``isSubmitTargetStillCurrent``). Tests extract real functions into Node with DOM stubs.
 """
 
 from __future__ import annotations
@@ -123,11 +104,11 @@ function appendUploadedImagesToFormData(formData) {
   uploadedImages.forEach((image, index) => formData.append('image_' + index, image.name));
   return { dropped: 0, appended: uploadedImages.length };
 }
-// R936: images count as an answer; every image goes out with the stub above.
+// images count as an answer; every image goes out with the stub above.
 function countSendableUploadedImages() { return uploadedImages.length; }
-// R951: no image is being processed here.
+// no image is being processed here.
 function getPendingImageUploadCount() { return 0; }
-// R955: the server has these tasks due.
+// the server has these tasks due.
 async function askServerWhetherDue() { return { state: 'due' }; }
 const vscode = { postMessage() {} };
 globalThis.fetch = async (url, options) => {

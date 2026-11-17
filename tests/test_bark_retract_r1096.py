@@ -1,57 +1,14 @@
-"""R1096: a Bark push is taken off the phone when its task is over.
+"""Bark push retraction when a feedback task ends.
 
-The push for a task says "please answer". Once the question has an answer (or the call timed out,
-or the agent cancelled it) the push is stale: it stays on the lock screen and the history of the Bark
-app, and tapping it opens a page with nothing to answer. Bark can delete a notification it has
-already delivered: a second push to the same server with the same ``id`` and ``delete = "1"`` is a
-silent background push that removes the notification and its entry in the history (read in
-``route_push.go`` and ``apns/apns.go`` of bark-server: ``id`` is the collapse id *and* an extra field,
-``IsDelete()`` turns the push into a background push).
+A task push asks the user to answer. After answer, timeout, or cancel the notification is stale on
+the phone. Bark can delete a delivered push: a second POST with the same ``id`` and ``delete = "1"``
+removes it (see bark-server ``route_push.go`` / ``apns/apns.go``).
 
-``bark_retract`` (off by default) makes the Bark channel do that:
+With ``bark_retract`` enabled the channel tracks servers per task and sends deletes on a daemon
+thread so the event loop and process exit do not wait on Bark.
 
-* a push that belongs to a task (the event has a ``task_id``; the test button's event does not count)
-  carries ``id = "aiia-" + 32 hex digits of sha256(task_id)``; the two sides (the pusher and the one who
-  retracts) compute the same id and no state has to travel between them;
-* ``bark_retract.RetractionLedger`` remembers, per task, which servers may have received the push.
-  It is pure state with the four orderings that must not go wrong (see the module);
-* ``BarkNotificationProvider.retract`` sends the delete: exactly ``device_key``, ``id`` and
-  ``delete = "1"``, to every server that may have the push, never raising;
-* ``BarkNotificationProvider.retract_in_background`` does it on a daemon thread of its own: the event
-  loop never waits for Bark and neither does the exit of the process (the workers of the notification
-  pool are not daemon threads, and the interpreter waits for them); ``wait_for_retractions`` is the
-  limited wait of the exit path; ``NotificationManager.retract_task`` asks the channel for the one or,
-  with a timeout, does it in the calling thread (process exit);
-* the MCP server calls it where a task ends: first statement of the ``finally`` of
-  ``wait_for_task_completion`` (answered, timed out, cancelled, failed), the cancel branch of
-  ``interactive_feedback`` (cancelled before the wait began), and ``_close_inflight_tasks_sync`` (the
-  process exits while a task is waiting; bounded by ``_SHUTDOWN_RETRACT_BUDGET_S``, which also covers
-  the wait for the retractions that are already running).
-
-What this file pins:
-
-* A. the push id: the same for the same task everywhere, valid for any text, small enough for a
-  collapse id;
-* B. the ledger: normal order, a task that ends before its push, during its push, with overlapping
-  pushes, with two servers, with a failed push; the bounds of its memory;
-* C. the provider with a recording session: no ``id`` and no ledger entry unless the setting is on, the
-  event has a string task id and is not a test; the delete is exact and goes once to every server that
-  may have the push (also when the configuration changed in between); which answers and errors count as
-  "may have reached"; a retraction during the push waits for it; the delete never raises; its timeout;
-  the ``id`` counts in the byte budget of the push; the retraction on a thread of its own (daemon,
-  registered before it can end, the limited wait that gives up on a thread once and does not wait for
-  it again);
-* D. the manager: background or inline, nothing to do (and nothing said) without a Bark channel, safe
-  after shutdown, never raising whatever the channel does, the wait handed to the channel;
-* E. the MCP server: each way the wait can end retracts exactly once and first, the retraction does not
-  make the event loop wait for Bark, the cancel window before the wait, the exit path and its budget
-  (one budget for every run of the exit path, retractions already running included);
-* F. a real loopback Bark server: the bytes on the wire, the order push then delete when the task ends
-  during the push, a delete that fails or hangs, a server that is gone, and the whole path from
-  ``_dispatch_new_task_notification`` to the delete;
-* G. the setting in the template and the documentation, and ``bark_retract`` stays free of I/O.
-
-Pattern: B (the other side reads the request as Bark reads it) and C (state shared by threads).
+Sections A–G cover push ids, ledger orderings, the provider, the manager, MCP hooks, loopback
+wire tests, and the setting in config plus docs.
 """
 
 from __future__ import annotations
@@ -863,9 +820,8 @@ class TestTheDelete:
     def test_an_address_and_a_key_with_stray_whitespace_go_to_the_delete_the_way_they_went_with_the_push(
         self,
     ) -> None:
-        """The push strips both (R823: an address copied from a chat ends with a space or a newline; a
-        space makes ``POST /push%20`` and a newline makes httpx raise ``InvalidURL``). The delete has to
-        reach the very same address with the very same key, and not the raw text of the settings."""
+        """Push and delete both strip stray whitespace from URL and device key (chat paste may
+        leave a space or newline). The delete must use the same normalized values, not raw settings."""
         session = Session()
         provider = make_provider(
             session, bark_url="  http://h.test/push\n", bark_device_key="  KEY-1 \t"

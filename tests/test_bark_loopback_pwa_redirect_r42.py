@@ -1,27 +1,8 @@
-"""TODO #3 / r42 — Bark→PWA 跳转 loopback 抑制 + LAN 推荐端到端契约测试。
+"""Bark 打开 PWA 时抑制 loopback URL 并推荐 LAN 地址。
 
-历史：默认 ``web_ui.host=127.0.0.1``，``server_config.resolve_external_base_url``
-返回 ``http://localhost:8080``，写进 Bark 通知 metadata 的 ``base_url`` 经
-``bark_url_template`` 渲染成 ``http://localhost:8080/?task_id=...`` 推到手机
-Bark 上——手机点击通知后浏览器把 loopback 解析成手机自身（RFC 6762 §11），打不开
-Web UI，用户体验是"点了通知没反应/掉回 Bark App"。
-
-r42 引入：
-
-* ``server_config.is_loopback_url`` —— 暴露公共 helper，覆盖 IPv4/IPv6/
-  ``localhost`` 三类 loopback。
-* ``resolve_external_base_url(for_external_use=True)`` —— 跨设备推送场景下
-  loopback 直接返回 ``""``，让上游不写 ``metadata['base_url']``。
-* ``suggest_lan_base_url(port)`` —— 复用 ``web_ui_mdns_utils.detect_best_publish_ipv4``
-  的 LAN 探测，给 UI 推荐具体的 ``http://<lan-ip>:<port>``。
-* ``server_feedback.launch_feedback_ui`` —— 走 ``for_external_use=True``，空
-  base_url 时记 info 日志说明原因。
-* ``notification_providers.BarkNotificationProvider`` —— 三处兜底：metadata 显式
-  url、模板渲染结果、``bark_action`` 直接当 URL 时都过滤 loopback 并 warn。
-* ``/api/system/network-base-url-status`` —— GET 返回诊断 JSON 给设置面板渲染。
-* PWA / VS Code 设置面板 —— 字面量级别锁定关键 ID、API URL、i18n key。
-
-本文件以 *behaviour* 为单位组织 11 个测试，覆盖：单元、集成、端到端字面量。
+手机无法打开通知里的 loopback ``base_url``（RFC 6762 §11）。跨设备场景下
+``resolve_external_base_url(for_external_use=True)`` 过滤 loopback；Bark 与
+设置面板有相关兜底与诊断 API。本文件覆盖 helper、提供方、路由与前端字面量。
 """
 
 from __future__ import annotations
@@ -52,7 +33,7 @@ from ai_intervention_agent.server_config import (
 )
 
 # ---------------------------------------------------------------------------
-# Section 1 — is_loopback_url 单元
+# Section 1: is_loopback_url 单元
 # ---------------------------------------------------------------------------
 
 
@@ -87,7 +68,7 @@ class TestIsLoopbackUrl(unittest.TestCase):
 
     def test_invalid_inputs(self) -> None:
         # 空 / None / 非 string / 无 host 均放行（"未识别即不阻断"）。
-        # ``cast(Any, ...)`` 显式让 ty 接受非 str 输入——本函数运行时
+        # ``cast(Any, ...)`` 显式让 ty 接受非 str 输入；本函数运行时
         # 用 ``isinstance`` 判断类型，刻意保留对错误类型的容忍。
         self.assertFalse(is_loopback_url(""))
         self.assertFalse(is_loopback_url("not-a-url"))
@@ -97,7 +78,7 @@ class TestIsLoopbackUrl(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Section 2 — resolve_external_base_url for_external_use 行为
+# Section 2: resolve_external_base_url for_external_use 行为
 # ---------------------------------------------------------------------------
 
 
@@ -137,7 +118,7 @@ class TestResolveExternalBaseUrlForExternalUse(unittest.TestCase):
     def test_loopback_explicit_external_base_url_filtered_for_external_use(
         self, mock_get_config: MagicMock
     ) -> None:
-        # 同样的 loopback URL 在跨设备推送场景下必须被过滤——名字承诺了"外部"。
+        # 跨设备推送时同样的 loopback URL 必须被过滤，名字承诺了"外部"。
         mock_get_config.return_value.get_section.side_effect = (
             self._make_section_side_effect(
                 {
@@ -154,8 +135,8 @@ class TestResolveExternalBaseUrlForExternalUse(unittest.TestCase):
     def test_default_loopback_filtered_for_external_use(
         self, mock_get_config: MagicMock
     ) -> None:
-        # 默认配置（127.0.0.1 + mDNS 关 + 无 external_base_url）—— 这是问题的
-        # 默认场景，必须返回空串。
+        # 默认配置（127.0.0.1 + mDNS 关 + 无 external_base_url）是常见场景，
+        # for_external_use 须返回空串。
         mock_get_config.return_value.get_section.side_effect = (
             self._make_section_side_effect(
                 {
@@ -171,10 +152,10 @@ class TestResolveExternalBaseUrlForExternalUse(unittest.TestCase):
     def test_zero_bind_no_mdns_filtered_for_external_use(
         self, mock_get_config: MagicMock
     ) -> None:
-        # 关键 case：``host=0.0.0.0 + mDNS off + 无 external_base_url``。
-        # ``get_target_host`` 把 ``0.0.0.0`` 翻译成 ``localhost``——
-        # 这对**同机浏览器**有用（``http://localhost:8080`` 可访问 Web UI），
-        # 但 ``for_external_use=True`` 必须把它过滤为空，否则手机端 Bark
+        # ``host=0.0.0.0 + mDNS off + 无 external_base_url``。
+        # ``get_target_host`` 把 ``0.0.0.0`` 翻译成 ``localhost``，
+        # 同机浏览器可用（``http://localhost:8080``），
+        # 但 ``for_external_use=True`` 须过滤为空，否则手机端 Bark
         # 仍会拿到 ``http://localhost:8080``、解析到自身、打不开。
         mock_get_config.return_value.get_section.side_effect = (
             self._make_section_side_effect(
@@ -195,7 +176,7 @@ class TestResolveExternalBaseUrlForExternalUse(unittest.TestCase):
     def test_lan_ip_bind_keeps_for_external_use(
         self, mock_get_config: MagicMock
     ) -> None:
-        # 真正的 LAN IPv4 bind（``192.168.x.y``）：``for_external_use=True``
+        # LAN IPv4 bind（``192.168.x.y``）：``for_external_use=True``
         # 必须原样返回，不能被错误过滤。
         mock_get_config.return_value.get_section.side_effect = (
             self._make_section_side_effect(
@@ -251,7 +232,7 @@ class TestResolveExternalBaseUrlForExternalUse(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Section 3 — suggest_lan_base_url 探测行为
+# Section 3: suggest_lan_base_url 探测行为
 # ---------------------------------------------------------------------------
 
 
@@ -287,7 +268,7 @@ class TestSuggestLanBaseUrl(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Section 4 — BarkNotificationProvider 三处 loopback 兜底
+# Section 4: BarkNotificationProvider 三处 loopback 兜底
 # ---------------------------------------------------------------------------
 
 
@@ -340,7 +321,7 @@ class TestBarkProviderLoopbackSuppression(unittest.TestCase):
             metadata={"url": "http://127.0.0.1:8080/page"},
         )
         body = self._capture_send(provider, event)
-        # metadata['url'] 直接是 loopback —— 不应作为 bark_data['url'] 发出
+        # metadata['url'] 为 loopback 时不应作为 bark_data['url'] 发出
         self.assertNotIn(
             "url",
             body,
@@ -427,12 +408,12 @@ class TestBarkProviderLoopbackSuppression(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Section 5 — /api/system/network-base-url-status route literal contract
+# Section 5: /api/system/network-base-url-status route literal contract
 # ---------------------------------------------------------------------------
 
 
 class TestNetworkBaseUrlStatusRouteContract(unittest.TestCase):
-    """字面量锁定 endpoint 的 route 注册 + 关键字段拼装逻辑。"""
+    """字面量锁定 endpoint 的 route 注册与字段拼装逻辑。"""
 
     def test_route_is_registered_and_returns_diagnostics(self) -> None:
         source = (
@@ -466,7 +447,7 @@ class TestNetworkBaseUrlStatusRouteContract(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Section 6 — server_feedback for_external_use=True 上游切换
+# Section 6: server_feedback for_external_use=True 上游切换
 # ---------------------------------------------------------------------------
 
 
@@ -487,7 +468,7 @@ class TestServerFeedbackUsesForExternalUse(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Section 7 — 前端字面量契约（PWA + VS Code webview）
+# Section 7: 前端字面量契约（PWA + VS Code webview）
 # ---------------------------------------------------------------------------
 
 
@@ -606,7 +587,7 @@ class TestFrontendDiagnosticsLiteralContract(unittest.TestCase):
 
     def test_recommendation_enum_alignment(self) -> None:
         # 后端发的 recommendation 枚举（"ok" / "configure_external_base_url" /
-        # "bind_lan_interface"）必须与前端 if-else 分支一致——只有两侧都改才会
+        # "bind_lan_interface"）须与前端 if-else 分支一致；两侧都改才会
         # 让所有三种状态展示正确文案。
         backend = (
             REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes" / "system.py"
@@ -643,12 +624,12 @@ class TestFrontendDiagnosticsLiteralContract(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Section 8 — Bark provider 现有行为 regression（确保 loopback 兜底没破老路径）
+# Section 8: Bark provider regression（loopback 兜底不破老路径）
 # ---------------------------------------------------------------------------
 
 
 class TestBarkProviderExistingBehaviorIntact(unittest.TestCase):
-    """老的 happy path 不应被 r42 破坏。"""
+    """既有 Bark happy path 仍必须通过。"""
 
     def test_action_none_does_not_set_url(self) -> None:
         provider = BarkNotificationProvider(_make_bark_config(bark_action="none"))
@@ -690,7 +671,7 @@ class TestBarkProviderExistingBehaviorIntact(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Section 9 — server_config.py 公共 helper 的导入面（防止误删）
+# Section 9: server_config.py 公共 helper 的导入面（防止误删）
 # ---------------------------------------------------------------------------
 
 
@@ -719,7 +700,7 @@ class TestServerConfigPublicSurface(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Section 10 — 端到端 string scan：loopback 兜底必须 warn 一次
+# Section 10: 端到端 string scan：loopback 兜底必须 warn 一次
 # ---------------------------------------------------------------------------
 
 
@@ -727,7 +708,7 @@ class TestLoopbackSuppressionLogsWarning(unittest.TestCase):
     """落到 BarkProvider 的 loopback 抑制必须留下排查痕迹。
 
     项目用 ``EnhancedLogger``（基于 Loguru），不走 ``logging.getLogger``
-    命名空间——所以这里直接 patch ``notification_providers.logger`` 对象
+    命名空间，故这里直接 patch ``notification_providers.logger``，
     断言 ``logger.warning`` 被调用并匹配特定关键字。
     """
 
@@ -790,7 +771,7 @@ class TestLoopbackSuppressionLogsWarning(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Section 11 — sanity：r42 改动不应误伤现有 i18n 替换流程
+# Section 11: i18n 占位符回归
 # ---------------------------------------------------------------------------
 
 
@@ -835,7 +816,7 @@ class TestI18nKeysMatchTemplatePlaceholders(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Section 12 — i18n key naming alignment
+# Section 12: i18n key naming alignment
 # ---------------------------------------------------------------------------
 
 
@@ -846,7 +827,7 @@ class TestVSCodeUiUsesScopedI18nKeys(unittest.TestCase):
         ui = (REPO_ROOT / "packages" / "vscode" / "webview-settings-ui.js").read_text(
             encoding="utf-8"
         )
-        # 不可漏掉关键事件
+        # 不可漏掉这些 i18n key
         for key in (
             "settings.bark.baseUrlStatusOk",
             "settings.bark.baseUrlStatusLoopback",

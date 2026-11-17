@@ -1,45 +1,8 @@
-r"""防回归：``docs/configuration{,.zh-CN}.md`` 表格里给出的 string 默认值必须能
-被用户**原样复制粘贴**到 ``config.toml`` 并解析回 ``config.toml.default`` 的真实
-默认值。
+r"""配置文档表格中的 string 默认值须能原样贴入 ``config.toml`` 并解析为
+``config.toml.default`` 中的真实值。
 
-历史背景（R95）
----------------
-2026-05-09 巡检 ``[feedback]::prompt_suffix`` 时发现：
-
-  - ``config.toml.default`` line 140 写：
-    ``prompt_suffix = "\n请积极调用 interactive_feedback 工具"``
-    （TOML 双引号串里的 ``\n`` 是 escape sequence，解析为真换行 ``0x0A``）。
-  - ``docs/configuration.md`` line 207 写表格 Default 列为：
-    `` `"\\n请积极调用 interactive_feedback 工具"` ``。
-  - Markdown 反引号内 inline code 不解析反斜杠转义，所以 GitHub 渲染显示
-    ``"\\n请积极调用 interactive_feedback 工具"``（**两**反斜杠 + ``n``）。
-  - 用户照渲染结果原样复制到 ``config.toml`` 得到：
-    ``prompt_suffix = "\\n请积极..."``。TOML 把 ``\\`` 解析为字面反斜杠 ``\``，
-    ``n`` 字面 ``n`` —— 解析后字符串首字符 = 字面 ``\n`` 两字符（**不是换行**）。
-
-==> 用户"恢复默认值"会得到字面反斜杠开头的字符串，AI 提示语就和反馈正文
-紧贴在一起没换行。无报错、无警告，纯 silent breakage（v1.5.x 起一直存在
-直到 R95 才发现）。
-
-设计原则
---------
-- **唯一可靠对齐方式 = TOML 双向解析**：把 doc 表格 Default 列的字面字符串
-  当作 ``key = <Default>`` 拼出一行临时 TOML，``tomllib.loads`` 解析；
-  与 ``config.toml.default`` 的同 key 对比。两边都过 TOML 解析器，自动正确
-  处理任何 escape 形态差异。
-- **只校验 string 字段**：bool / int / float 在 doc 表格里通常写
-  ``true`` / ``600`` / ``1.0``，可以用 ``test_config_defaults_consistency``
-  / ``test_config_docs_range_parity`` 守住。本测试只关心带 ``"..."`` 包裹
-  的字符串默认值——这正是 escape-sequence 误用的高发区。
-- **逐项跳过非字面**：表格里的占位符（``""`` 空串、``"see notes"``、``—``、
-  ``\`null\`` 等）只对 doc 表格写法是否能 roundtrip 解析做判断；解析失败的
-  跳过（既然 doc 写的不是合法 TOML 字面，就不该用 toml roundtrip 校验它）。
-- **English & Chinese both checked**：两份配置 doc 都参与，避免一份修对了
-  另一份还错（之前 R94 / R93 都是双语同错）。
-
-附加证明：单元测试 ``test_prompt_suffix_doc_roundtrips_to_real_newline``
-直接用 ``\n`` 默认值这个具体字段作 byte-equal 锁，下次有人不小心把
-``\n`` 改回 ``\\n``，本测试会精确指出。
+用 TOML 解析对比 doc Default 列字面与模板默认值；只测 string 列，跳过非字面
+占位。中英文 doc 都测。``feedback.prompt_suffix`` 须以真换行 ``0x0A`` 开头。
 """
 
 from __future__ import annotations
@@ -81,7 +44,7 @@ def _toml_section_keys() -> dict[tuple[str, str], object]:
 def _parse_doc_string_defaults(doc_path: Path) -> dict[tuple[str, str], str]:
     """从配置 doc 的表格抓 string 默认值字面（含两侧的 ``"..."``）。
 
-    返回 ``{(section, key): doc_default_literal}``——只收集类型列写 ``string``
+    返回 ``{(section, key): doc_default_literal}``，只收集类型列写 ``string``
     且 default 列为反引号包裹双引号字面的行。
     """
     text = doc_path.read_text(encoding="utf-8")
@@ -154,13 +117,7 @@ class TestConfigDocsStringDefaultRoundtrip(unittest.TestCase):
             self.fail("\n".join(lines))
 
     def test_prompt_suffix_doc_roundtrips_to_real_newline(self) -> None:
-        """精确锁住 R95 的具体修复点：``feedback.prompt_suffix`` 默认值
-        必须以**真实换行符** ``0x0A`` 开头，而不是字面 ``\\n``。
-
-        之前 R95 修复前，doc 写 ``"\\\\n请积极..."`` 用户复制粘贴到 toml 会得到
-        字面反斜杠 ``\\n请积极...``（首字符 = 反斜杠 ``\\`` + 字母 ``n``）。
-        修复后 doc 写 ``"\\n请积极..."``，复制粘贴解析后 = 真换行 + ``请积极...``。
-        """
+        """``feedback.prompt_suffix`` 默认值须以真换行 ``0x0A`` 开头，非字面 ``\\n``。"""
         tval = self.toml_defaults.get(("feedback", "prompt_suffix"))
         self.assertIsNotNone(
             tval, "config.toml.default 缺少 feedback.prompt_suffix 默认值"

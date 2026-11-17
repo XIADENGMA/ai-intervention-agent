@@ -1,16 +1,10 @@
-"""R969 回归护栏：故障排查第 6 节（“Open in IDE” 按钮）说的就是按钮和接口真正做的事。
+"""故障排查文档中“Open in IDE”一节须与按钮和接口行为一致。
 
-背景：这一节写着“点了没有任何反应”，说三道 guard “见 ``.github/SECURITY.md``”，第一道是
-“仅 loopback”，编辑器优先级是“环境变量 → 请求体的 ``editor`` → cursor / code / windsurf / subl /
-webstorm / pycharm → 系统 opener”。可是：设置页打开时先问 ``/api/system/open-config-file/info``，
-不能用时按钮变灰并在下方写明原因（其他机器上：“仅本机访问可使用”；没有编辑器也没有系统
-opener：“未在 PATH 中找到受支持的 IDE”），并不是没反应；SECURITY 文档（中英文）里根本没有这三道
-guard；接口认的是“本机**或**有效的 API 令牌”；代码先看请求里的 ``editor``（设置页不发），找不到
-才调用 ``_detect_default_editor``（先环境变量、再自动探测）；自动探测的列表还有 code-insiders /
-zed / mate / idea。
+设置页先请求 ``/api/system/open-config-file/info``；不可用时按钮禁用并显示原因。
+接口允许本机或有效 API 令牌；编辑器顺序为请求体 ``editor``、环境变量、自动探测列表
+（含 code-insiders、zed、mate、idea 等），与 ``_AUTO_DETECT_EDITORS`` 一致。
 
-现在两种语言都照代码写。这个模块把这一节和界面文案、``_AUTO_DETECT_EDITORS`` 以及接口代码的
-先后顺序绑在一起。
+中英文文档、界面文案与源码顺序由本模块绑定。
 """
 
 from __future__ import annotations

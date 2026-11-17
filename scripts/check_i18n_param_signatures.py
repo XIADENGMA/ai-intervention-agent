@@ -1,26 +1,15 @@
 #!/usr/bin/env python3
-"""P9·L9·G1 – call site 与 locale value 的 param 签名一致性扫描。
+"""对账静态 ``t('key', { … })`` 调用与 locale 值里的占位符签名。
 
-runtime 对缺参做了 graceful fallback（保留字面 ``{name}``），这让
-``t('greet', { usre: 'Alice' })`` 之类的 typo 可以一直藏到用户肉眼发现。
-本扫描把每个「静态可解析」的 ``t('key', { a, b })`` call site 与源 locale
-（``static/locales/en.json`` / ``packages/vscode/locales/en.json``）的 ICU
-占位符集合对账，报告三类失败：
-  * **Missing** – locale 有 ``{name}`` 但 call site 未传：UI 会直接露出占位。
-  * **Extra**   – call site 多传 ``{name}`` 但 locale 从不引用：多半是 rename 残留。
-  * **Unknown** – key 在源 locale 里根本不存在（与 ``test_runtime_behavior.py``
-    的 dead-key 检查 overlap，这里一并报便于一屏看完）。
+Runtime 缺参时仍显示字面 ``{name}``，typo 不易察觉。本脚本比较 call site
+传入的参数名与 ``en.json`` 中同一 key 的 ``{{name}}`` / ICU 占位符集合，
+报告 missing、extra 或 unknown key。
 
-仅扫静态可解析 call site：
-  * ``t('literal.key', { a, b })`` / ``{ a: x }`` / ``{ a: fn(), b: 'lit' }``
-  * ``t('literal.key')``
-动态 key、动态 param 对象、spread（``{...rest}``）跳过。
+只解析字面 key 与可静态展开的 object 实参；动态 key、spread 等跳过。
 
-无论 warn/strict 都会打 summary；``--strict`` 任一 mismatch 即 exit 1，CI gate
-用它作硬线。
+默认 warn（exit 0）；``--strict`` 有 mismatch 时 exit 1。
 
-Exit：``0`` 干净或 warn；``1`` strict 下命中；``2`` 源 locale 缺失（R110
-layer-0 path-drift sanity check，与 R102 ``check_locales.py`` 同款约定）。
+退出码：``0`` 无问题或 warn；``1`` strict 下有问题；``2`` 源 locale 文件缺失。
 """
 
 from __future__ import annotations
@@ -251,11 +240,7 @@ def _collect_surface(
 
 
 def _scan_web() -> list[dict[str, Any]]:
-    """Scan Web UI surface. ``WEB_LOCALES_DIR/en.json`` 必须由 main() 的
-    layer-0 path-drift sanity check (R110) 已验证存在；本函数不再做
-    silent ``if not en.is_file(): return []`` (那是 R102 已经在
-    ``check_locales.py`` 修过的 silent-skip-on-missing-source 反模式)。
-    """
+    """Scan Web UI JS; ``en.json`` 存在性由 ``main()`` 开头检查。"""
     en = WEB_LOCALES_DIR / "en.json"
     flat = _flatten(_load_json(en))
     placeholders = {k: _placeholders_in(v) for k, v in flat.items()}
@@ -268,8 +253,7 @@ def _scan_web() -> list[dict[str, Any]]:
 
 
 def _scan_vscode() -> list[dict[str, Any]]:
-    """Scan VS Code extension surface. ``VSCODE_LOCALES_DIR/en.json``
-    存在性同 ``_scan_web``，由 main() 的 layer-0 sanity check 保证。"""
+    """Scan VS Code 扩展源码；``en.json`` 存在性由 ``main()`` 开头检查。"""
     en = VSCODE_LOCALES_DIR / "en.json"
     flat = _flatten(_load_json(en))
     placeholders = {k: _placeholders_in(v) for k, v in flat.items()}
@@ -316,7 +300,9 @@ def _format_human(report: dict[str, list[dict[str, Any]]]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument(
         "--strict",
         action="store_true",
@@ -337,7 +323,7 @@ def main(argv: list[str] | None = None) -> int:
     if missing:
         print(
             "ERROR: missing required source locale(s) (configuration drift, "
-            "not 'OK' — failing loud per R110, mirrors R102 in check_locales.py):",
+            "not 'OK' — failing loud on path drift, mirrors check_locales.py):",
             file=sys.stderr,
         )
         for path, label in missing:

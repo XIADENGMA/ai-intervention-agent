@@ -1,15 +1,8 @@
-"""R995 回归护栏：无任务页的说明、离线页的按钮和状态行达到 WCAG AA；离线页一改就换缓存名。
+"""无任务页说明、离线页按钮和状态行达到 WCAG AA；离线页变更须同步 Service Worker 缓存名。
 
-背景：R992 之后在浏览器里接着逐个状态量（无任务页、提示、页内通知、快捷键帮助、轮次徽章、
-插入代码弹窗、未发送文字条、离线页）。没过的有两处：深色主题无任务页那行“AI 有新问题时……”是
-写死的 iOS 灰 #8e8e93，卡片上只有 4.16:1（浅色主题被 ``[data-theme="light"] p`` 盖成主文字色）；
-离线页的“再试试”是 80% 不透明的品牌橙配白字，浅色 2.48:1、深色 4.19:1。它的注释写着“对齐
-main.css .btn”，可 R979 之后 ``.btn-primary`` 早已是实色 #b35730 配白字。
-
-修正：说明文字用 ``--text-secondary``（深色 #b8b4ab，6.6:1）；离线页按钮用 ``--primary-700``，悬停和
-按下用 ``--primary-800``，与 ``.btn-primary`` 相同。离线页由 Service Worker 缓存，脚本里写着
-“offline.html 一改就升 OFFLINE_CACHE_NAME”，否则装过的浏览器一直显示旧页；以前靠记性（R895、R926
-各升过一次），这里把 offline.html 的摘要和缓存名绑在一起，页面变了而缓存名没变就失败。
+深色主题无任务页说明曾用 #8e8e93（4.16:1）。离线页「再试试」曾用半透明品牌橙配白字（浅色
+2.48:1）。说明改用 ``--text-secondary``；离线按钮用 ``--primary-700`` / ``--primary-800``，与
+``.btn-primary`` 一致。本文件把 ``offline.html`` 摘要比对与 ``OFFLINE_CACHE_NAME`` 绑定。
 """
 
 from __future__ import annotations
@@ -42,6 +35,7 @@ SERVICE_WORKER = PACKAGE / "static" / "js" / "notification-service-worker.js"
 OFFLINE_PAGE_FOR_CACHE = {
     "aiia-offline-v4": "3ad7f69d8eef8fea2e1f14725d3ccec857f97363afc8466fc21cf12276cbdde4",
     "aiia-offline-v5": "9557fcf0517e558334f4047b0b9794423aba5907da4595bd64ae3e44a4be3596",
+    "aiia-offline-v6": "915e28458f3cff19ff67ea36d07d24a125626218c5b5a285ebd17c1eef1ce000",
 }
 
 

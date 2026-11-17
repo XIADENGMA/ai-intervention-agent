@@ -1,4 +1,4 @@
-"""R536 regression coverage for allocation-free tab countdown idle checks."""
+"""Tab countdown idle checks avoid extra allocations."""
 
 from __future__ import annotations
 

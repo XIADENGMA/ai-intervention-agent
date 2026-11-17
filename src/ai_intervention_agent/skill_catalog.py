@@ -19,10 +19,11 @@ then the user's home); every other entry is a directory, where ``~`` is expanded
 and a relative path is resolved against the working directory. Entries that do
 not exist are ignored.
 
-A skill is inserted into the feedback box as ``/<token>``. The token is the
-skill's ``name`` when that is a single word; otherwise the name written after
-``触发名:`` / ``trigger name:`` in the description, then the folder name, then a
-dash-joined form of the name.
+A skill is inserted into the feedback box as ``/<token>``. The token is the word
+written after ``触发名:`` / ``trigger name:`` in the description when there is one;
+otherwise the skill's ``name`` when it holds no white space or slash and is at most
+64 characters long; otherwise the folder name under the same rule; otherwise a
+dash-joined form of the name (or of the folder name).
 
 Only display metadata (name, token, description, kind and a short origin label)
 leaves this module. File bodies and absolute paths never do, and scanning is

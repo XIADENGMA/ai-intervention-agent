@@ -6,10 +6,10 @@ Before P7 the Web UI's "restore defaults" button in the feedback-prompt
 settings panel hardcoded the Chinese default strings in JavaScript, which
 caused two problems:
 
-1. **Default drift**: changing defaults in ``server_config.py`` required
+1. Default drift: changing defaults in ``server_config.py`` required
    editing the frontend too; unsynced edits led to "OK, I clicked reset
    but nothing changed" bug reports.
-2. **i18n leak**: the hardcoded Chinese strings made the frontend
+2. i18n leak: the hardcoded Chinese strings made the frontend
    non-localizable; other locales would have seen Chinese after reset.
 
 The endpoint centralizes the defaults on the server
@@ -19,7 +19,7 @@ The endpoint centralizes the defaults on the server
 What we test
 ------------
 * Happy path: endpoint returns ``status=success`` and the three server
-  defaults, **and** calls ``config_mgr.update_section`` with those
+  defaults, and calls ``config_mgr.update_section`` with those
   defaults merged over the previous feedback section (never dropping
   unrelated keys).
 * Preserves unrelated keys: e.g. a ``feedback.timeout`` field that
@@ -174,9 +174,7 @@ class TestResetFeedbackConfig(_ResetFeedbackBase):
     def test_resets_the_prompt_switching_settings(
         self, mock_get_cfg: MagicMock
     ) -> None:
-        """R1099: the follow-up sentences, their mode and the suffix presets are part of
-        the ``feedback`` section, so the reset empties the lists and restores the mode
-        (fresh lists each time, never a shared module-level one)."""
+        """Reset clears follow-up lists and restores mode/suffix presets in the ``feedback`` section."""
         mock_cfg = MagicMock()
         mock_cfg.get_section.return_value = {
             "resubmit_followups": ["second", "third"],

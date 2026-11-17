@@ -1,4 +1,4 @@
-"""R588 regression coverage for app code-block processing loops."""
+"""Guards ``app.js`` code-block processing uses an indexed for loop, not ``forEach``."""
 
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ def test_process_code_blocks_uses_indexed_loop_without_nodelist_foreach() -> Non
     body = _extract_function(_source(), "function processCodeBlocks(")
 
     assert "codeBlocks.forEach" not in body
-    # 正则兼容 Prettier 对超长 for 头的折行（单行 / 多行语义等价）
+    # Prettier 可能把 for 头折行；两种写法等价
     assert re.search(r"for \(\s*let codeBlockIndex = 0;", body)
     assert "codeBlockIndex < codeBlockCount" in body
     assert "const pre = codeBlocks[codeBlockIndex]" in body

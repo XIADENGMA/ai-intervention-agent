@@ -1,15 +1,6 @@
-"""P6R-2 回归：set_active_task 对 already-active 的任务必须幂等。
+"""``set_active_task`` 对已是 ACTIVE 的任务必须幂等（不产生虚假 ACTIVE↔PENDING 事件）。
 
-背景：
-    历史实现里，调用 set_active_task(current_active_id) 会：
-      1. 先把自己从 ACTIVE 降级为 PENDING（产生事件 ACTIVE→PENDING）；
-      2. 再升级回 ACTIVE（产生事件 PENDING→ACTIVE）。
-    结果：
-      - 单次幂等调用触发两个虚假状态变更事件；
-      - SSE 推送闪烁、回调被重复触发、持久化快照多写一次；
-      - 日志里每次都会出现"切换到任务: <self>"噪音。
-
-这里用 register_status_change_callback 捕捉事件做断言。
+用 ``register_status_change_callback`` 断言无多余事件与持久化。
 """
 
 from __future__ import annotations

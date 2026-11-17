@@ -1,60 +1,15 @@
-"""R122 — 图片上传 MIME 白名单三端一致性 + SVG 拒收回归护栏。
+"""图片上传 MIME 白名单：Web UI、VS Code、后端一致；三端拒收 SVG。
 
-## 背景
+前端三处 ``SUPPORTED_IMAGE_TYPES``：
 
-历史上前端有三处独立的 `SUPPORTED_IMAGE_TYPES` MIME 白名单：
-
-1. ``src/ai_intervention_agent/static/js/image-upload.js`` — Web UI 主上传逻辑
-2. ``src/ai_intervention_agent/static/js/validation-utils.js`` — 通用 ValidationUtils 工具类
-3. ``packages/vscode/webview-ui.js`` — VS Code 扩展 webview UI
+1. ``src/ai_intervention_agent/static/js/image-upload.js``（Web UI 主上传逻辑）
+2. ``src/ai_intervention_agent/static/js/validation-utils.js``（ValidationUtils）
+3. ``packages/vscode/webview-ui.js``（VS Code webview UI）
 
 后端 ``src/ai_intervention_agent/file_validator.py::IMAGE_MAGIC_NUMBERS``
-是终极仲裁——通过文件魔数识别真实类型，**只支持 PNG / JPEG / GIF /
-WebP / BMP 五种**（无 SVG）。
-
-R122 之前的状态：
-
-- ``image-upload.js`` / ``webview-ui.js`` 都把 ``image/svg+xml`` 列入白名单
-- ``validation-utils.js`` 的白名单不含 ``image/svg+xml`` **也不含** ``image/jpg``
-- 后端 ``file_validator.py`` 不识别 SVG（无 magic-byte）
-
-后果：
-
-- **安全风险**：SVG 是 XML 文本格式，可携带 ``<script>``/``onload`` 等
-  实现 XSS（[OWASP SVG Security](https://owasp.org/www-community/attacks/Server_Side_Request_Forgery_via_SVG_files)）。
-  前端 MIME 白名单"放行" SVG → 用户能在拖拽/选择阶段确认上传 → 但
-  后端会因为 magic-byte 不命中而拒绝 → UX 断裂兼安全错觉（用户以为
-  SVG 被支持了）。
-- **一致性 bug**：``validation-utils.js`` 与 ``image-upload.js`` /
-  ``webview-ui.js`` 不同步——同样是 Web UI 的两个验证入口，只要前者
-  被先调用就可能放行/拦截行为不一致（``image-upload.js:75`` 优先委
-  托给 ``ValidationUtils``，再回退本地白名单）。
-
-R122 修复策略：**前端三处统一拒收 SVG**，与后端默认拒绝行为对齐。
-不在后端添加 SVG magic-byte 是因为：
-
-- SVG 安全展示需要 sanitize（DOMPurify / 服务端 SVG sanitizer），
-  这是单独的、复杂得多的话题；
-- 当前用户场景是"AI 输出 → 用户上传截图给 AI 看"，PNG/JPG/WebP 已
-  完全覆盖；
-- 默认拒绝最安全。如未来真要支持 SVG，应单独走 R-XXX 计划，先做
-  sanitize 层。
-
-R122 同时把 ``validation-utils.js`` 加上 ``image/jpg``——少数浏览器
-/上传组件（特别是 Edge legacy 与某些 Windows 老版本）会上报
-``image/jpg`` 而非标准 ``image/jpeg``，三端 MIME 白名单都收两个，
-后端 magic-byte 检测层仍按 ``image/jpeg`` 一种实际格式识别。
-
-## 本测试锁定的不变量
-
-1. **三端 MIME 白名单完全一致**（同样的 6 种 MIME，同序列）
-2. **三端都不含 ``image/svg+xml``**
-3. **三端都同时含 ``image/jpeg`` 与 ``image/jpg``**
-4. **后端 ``file_validator.IMAGE_MAGIC_NUMBERS`` 不含 SVG mime_type**
-   （反向锁——未来如果有人加 SVG magic-byte，就要补 sanitize 层）
-
-任何一条违反都会让 CI 立即失败，把"前端 X 处放行 SVG / 后端 Y 处不
-识别 SVG"这种类型的悄悄回归挡在合并前。
+通过魔数识别类型，不支持 SVG。前端须统一拒收 SVG（XSS 风险）；须同时接受
+``image/jpeg`` 与 ``image/jpg``。不变量：三端白名单相同；无 SVG；含 jpeg/jpg；
+后端 ``IMAGE_MAGIC_NUMBERS`` 无 SVG。
 """
 
 from __future__ import annotations
@@ -65,9 +20,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
-# ----------------------------------------------------------------------
-# R122 期望的统一白名单（按 image-upload.js 的字面顺序，三端必须一致）
-# ----------------------------------------------------------------------
+# 统一白名单（按 image-upload.js 字面顺序，三端须一致）
 EXPECTED_MIME_WHITELIST: tuple[str, ...] = (
     "image/jpeg",
     "image/jpg",
@@ -77,9 +30,7 @@ EXPECTED_MIME_WHITELIST: tuple[str, ...] = (
     "image/bmp",
 )
 
-# ----------------------------------------------------------------------
 # 三处前端白名单源文件
-# ----------------------------------------------------------------------
 IMAGE_UPLOAD_JS = (
     REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "image-upload.js"
 )
@@ -104,10 +55,9 @@ def _extract_mime_array(source: str, marker: str) -> list[str]:
     ``SUPPORTED_IMAGE_TYPES = [`` 或 ``SUPPORTED_IMAGE_TYPES = [``）的位置，
     再用最朴素的 ``[`` ... 第一个匹配 ``]`` 之间的内容做正则抽取。
 
-    这里**故意**不调 JS engine 来 eval（保留 unit test 纯静态、跨语言、
-    秒级跑完的特性）。如果未来有人把 MIME 字面量替换成 ``"image/" +
-    "jpeg"`` 这种拼接，会扫不到，但那种代码会先被 ESLint / minify 阶段
-    标记，本测试退化为不约束—不是一个值得保护的场景。
+    这里故意不调 JS engine 来 eval（保留纯静态、跨语言、秒级跑完）。
+    若 MIME 字面量改成 ``"image/" + "jpeg"`` 拼接，本测试扫不到；
+    那种写法通常会先被 ESLint / minify 拦住，本测试对此不兜底。
     """
     idx = source.find(marker)
     if idx < 0:
@@ -140,8 +90,8 @@ class TestMimeWhitelistThreeSiteParity(unittest.TestCase):
             tuple(actual),
             EXPECTED_MIME_WHITELIST,
             "src/ai_intervention_agent/static/js/image-upload.js 的 "
-            "SUPPORTED_IMAGE_TYPES 不再与 R122 期望白名单一致。"
-            "如需调整，请同时改三处前端白名单 + 评估后端 file_validator.py "
+            "SUPPORTED_IMAGE_TYPES 不再与本测试期望白名单一致。"
+            "如需调整，请同时改三处前端白名单并评估后端 file_validator.py "
             f"是否也需要支持新 MIME。期望: {EXPECTED_MIME_WHITELIST}, 实际: {actual}",
         )
 
@@ -153,9 +103,9 @@ class TestMimeWhitelistThreeSiteParity(unittest.TestCase):
             tuple(actual),
             EXPECTED_MIME_WHITELIST,
             "src/ai_intervention_agent/static/js/validation-utils.js 的 "
-            "SUPPORTED_IMAGE_TYPES 不再与 R122 期望白名单一致。注意 "
-            "ValidationUtils 是 Web UI 的通用工具类，image-upload.js 优先委"
-            "托它做校验，两者必须严格相等。"
+            "SUPPORTED_IMAGE_TYPES 不再与本测试期望白名单一致。"
+            "ValidationUtils 是 Web UI 通用工具，image-upload.js 委托它校验，"
+            "两者必须严格相等。"
             f"期望: {EXPECTED_MIME_WHITELIST}, 实际: {actual}",
         )
 
@@ -165,15 +115,14 @@ class TestMimeWhitelistThreeSiteParity(unittest.TestCase):
             tuple(actual),
             EXPECTED_MIME_WHITELIST,
             "packages/vscode/webview-ui.js 的 SUPPORTED_IMAGE_TYPES 不再与 "
-            "R122 期望白名单一致。VS Code 扩展与 Web UI 后端共享 /api/submit "
-            "上传路径，三端 MIME 白名单必须一致以避免 UX 断裂（用户在 VS "
-            "Code 里能选 SVG 但服务端拒绝）。"
+            "本测试期望白名单一致。VS Code 与 Web UI 后端共享 /api/submit，"
+            "三端 MIME 白名单须一致（避免前端可选类型被服务端拒绝）。"
             f"期望: {EXPECTED_MIME_WHITELIST}, 实际: {actual}",
         )
 
 
 class TestSvgRejectedByFrontendThreeSites(unittest.TestCase):
-    """三端前端白名单都必须**不**含 ``image/svg+xml``（XSS 风险）。"""
+    """三端前端白名单都不得含 ``image/svg+xml``（XSS 风险）。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -203,7 +152,7 @@ class TestSvgRejectedByFrontendThreeSites(unittest.TestCase):
             "image/svg+xml",
             types,
             "validation-utils.js (ValidationUtils.SUPPORTED_IMAGE_TYPES) "
-            "不应允许 SVG 上传——同 R122 安全理由。",
+            "不应允许 SVG 上传（XSS 风险，与 image-upload 一致）。",
         )
 
     def test_webview_ui_js_has_no_svg(self) -> None:
@@ -211,7 +160,7 @@ class TestSvgRejectedByFrontendThreeSites(unittest.TestCase):
         self.assertNotIn(
             "image/svg+xml",
             types,
-            "VS Code webview-ui.js 不应允许 SVG 上传——同 R122 安全理由。",
+            "VS Code webview-ui.js 不应允许 SVG 上传（XSS 风险）。",
         )
 
 
@@ -220,7 +169,7 @@ class TestJpgAliasPresentThreeSites(unittest.TestCase):
 
     why：少数浏览器/上传组件（Edge legacy / Windows 老版本 / 某些剪贴板
     路径）会把 .jpg 文件的 MIME 报作 ``image/jpg`` 而非标准
-    ``image/jpeg``。R122 把两个 MIME 都列入白名单，后端 magic-byte
+    ``image/jpeg``。白名单同时包含两者；后端 magic-byte
     检测仍按 ``image/jpeg`` 一种实际格式识别。
     """
 
@@ -245,9 +194,9 @@ class TestJpgAliasPresentThreeSites(unittest.TestCase):
         self.assertIn(
             "image/jpg",
             types,
-            "validation-utils.js 缺少 image/jpg ——R122 之前是这条 bug 的"
-            "唯一漏网之鱼（少数 Edge legacy / Windows 老版本剪贴板路径"
-            "上报 image/jpg，会被 ValidationUtils 误判为不支持格式）。",
+            "validation-utils.js 缺少 image/jpg（少数 Edge legacy / Windows "
+            "老版本剪贴板路径上报 image/jpg，会被 ValidationUtils 误判为"
+            "不支持格式）。",
         )
 
     def test_webview_ui_js_has_jpg_alias(self) -> None:
@@ -257,7 +206,7 @@ class TestJpgAliasPresentThreeSites(unittest.TestCase):
 
 
 class TestBackendFileValidatorRejectsSvg(unittest.TestCase):
-    """后端 ``file_validator.IMAGE_MAGIC_NUMBERS`` 必须**不**含 SVG mime_type。
+    """后端 ``file_validator.IMAGE_MAGIC_NUMBERS`` 不得含 SVG mime_type。
 
     反向锁：如果未来有人在后端加了 SVG magic-byte 支持，必须同步：
 
@@ -285,7 +234,7 @@ class TestBackendFileValidatorRejectsSvg(unittest.TestCase):
         self.assertGreaterEqual(
             idx, 0, "在 file_validator.py 里找不到 IMAGE_MAGIC_NUMBERS"
         )
-        # 表的结束锚点：定义后第一个顶层 ``}\n``——保守起见，扫到第一个
+        # 表的结束锚点：定义后第一个顶层 ``}\n``；保守起见，扫到第一个
         # 模块级常量 / 函数定义即可
         next_def = self.src.find("\ndef ", idx)
         next_class = self.src.find("\nclass ", idx)

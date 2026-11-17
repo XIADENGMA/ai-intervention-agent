@@ -1,24 +1,10 @@
-"""R1077: the VS Code host tells its user, in the user's language, that the configuration file changed.
+"""VS Code host shows ``config.toml`` changes in the user's language.
 
-``config_changed`` is the event the Web UI puts on its event stream when ``config.toml`` changes.  The
-browser page turns it into a toast and translates it (``status.configChangedReload``); the extension host
-turns it into a message in the status bar for six seconds.  What the host showed was the ``hint`` the
-server sends along, ``"Configuration file changed. Reload the page to see the latest values."``: English
-whatever the language of the user, and written for the browser page, where there is a page to reload.
-Every other text the host puts in front of its user goes through ``hostT`` (the status bar's own texts) or
-``vscode.l10n.t`` (the rest); this one was the exception.
-
-Now the host shows ``statusBar.configChanged`` from its locale files (``en``, ``zh-CN``, ``zh-TW``), in
-the language it has once the language of the server is known: the file that changed may be the one that
-sets the language, so the message waits for the language sync that the event starts, which the provider
-bounds at one second and which never blocks the message when it fails.  The server's hint is not shown.
-
-The behaviour is played in a real VS Code extension host by
-``packages/vscode/test/host-config-changed-message.test.js``; this module pins what is not visible from
-there: the source no longer carries an English sentence for it, no status bar message of the host is
-written as a literal, and the text exists in every host locale.
-
-Pattern: A (documentation of the behaviour in the locale files vs. the code) + extension-host runtime.
+On ``config_changed``, the host uses ``statusBar.configChanged`` from host locales
+(``en``, ``zh-CN``, ``zh-TW``), not the server's English ``hint``. It may wait up to
+one second for language sync. Runtime behavior is in
+``packages/vscode/test/host-config-changed-message.test.js``; here we pin locale keys and
+no hard-coded status bar strings in source.
 """
 
 from __future__ import annotations

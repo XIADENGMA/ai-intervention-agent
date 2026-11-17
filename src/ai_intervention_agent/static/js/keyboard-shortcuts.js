@@ -139,9 +139,9 @@ const KeyboardShortcuts = (function () {
       event.stopPropagation();
     }
 
-    // R1031: a held key repeats (event.repeat) about 30 times a second. A shortcut acts once per
-    // press unless its registration says allowRepeat; the default stays prevented above, so the
-    // repeats of a held key still type nothing and open nothing of the browser's own.
+    // A held key repeats (event.repeat) about 30 times a second. A shortcut runs once per press
+    // unless its registration sets allowRepeat. preventDefault above still applies, so held-key
+    // repeats do not type or trigger the browser's own shortcuts.
     if (event.repeat && !options.allowRepeat) return;
 
     try {
@@ -195,7 +195,7 @@ const KeyboardShortcuts = (function () {
 
     registerDefaults: function () {
 
-      // R990: the settings panel closes itself on Escape (settings-manager's _settingsEscHandler).
+      // The settings panel closes itself on Escape (settings-manager _settingsEscHandler).
       this.register('escape', () => {
         const imageModal = document.getElementById('image-modal');
         if (imageModal && imageModal.classList.contains('show')) {
@@ -211,10 +211,9 @@ const KeyboardShortcuts = (function () {
 
       const submitShortcut = navigator.platform.includes('Mac') ? 'meta+enter' : 'ctrl+enter';
       this.register(submitShortcut, (event) => {
-        // R943: a held key repeats; once the answer has gone out, it would send the draft
-        // of the next task.
+        // Ignore key repeat so one press does not submit the next task's draft.
         if (event && event.repeat) return;
-        // R1033: the answer is behind a dialog (inert, yet a click from a script goes through).
+        // Do not submit through a modal (inert blocks clicks, not scripted clicks).
         if (isModalDialogOpen()) return;
         const submitBtn = document.getElementById('submit-btn');
         if (submitBtn && !submitBtn.disabled) {
@@ -222,7 +221,7 @@ const KeyboardShortcuts = (function () {
         }
       }, { allowInInputs: true });
 
-      // R975: also while typing; "/" with the modifier inserts nothing, unlike "?" on its own.
+      // Works in inputs; meta+/ or ctrl+/ does not insert "/" (unlike "?" alone).
       const helpShortcut = navigator.platform.includes('Mac') ? 'meta+/' : 'ctrl+/';
       this.register(helpShortcut, () => {
         this.showHelp();
@@ -240,9 +239,8 @@ const KeyboardShortcuts = (function () {
         }
       });
 
-      // R977: [ and ] switch tasks; Tab stays the key that moves the focus, which a keyboard user
-      // needs to reach the buttons. Not in a text field, where [ and ] are typed. Layouts that put
-      // the brackets on Option or AltGr (German, French ...) send them with alt, or ctrl and alt.
+      // [ and ] switch tasks; Tab still moves focus. Outside text fields only. On layouts where
+      // brackets need Option or AltGr (German, French, ...), also register alt+ and ctrl+alt+.
       const switchTask = (step) => (event) => {
         if (isModalDialogOpen()) return;
         const tabs = document.querySelectorAll('.task-tab:not(.hidden)');
@@ -252,9 +250,7 @@ const KeyboardShortcuts = (function () {
           tabs[(currentIndex + step + tabs.length) % tabs.length].click();
         }
       };
-      // R1032: a held bracket switches once, like every other key (R1031). Every step asks the
-      // server to activate the task and that route allows 60 a minute; run through the tabs by
-      // pressing again.
+      // Bracket shortcuts do not repeat on hold. Each press calls task activation (60/min limit).
       for (const prefix of ['', 'alt+', 'ctrl+alt+']) {
         this.register(prefix + ']', switchTask(1), { preventDefault: false });
         this.register(prefix + '[', switchTask(-1), { preventDefault: false });

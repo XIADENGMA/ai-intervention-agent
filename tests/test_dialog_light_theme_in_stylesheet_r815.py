@@ -1,46 +1,8 @@
-"""R815: the light theme of the Web UI's two dialogs lives in the stylesheet.
+"""Light theme rules for settings and code-paste dialogs live in ``main.css``.
 
-The settings panel and the code-paste dialog ("Insert code") are the same
-component: both are a ``.settings-panel`` holding a ``.settings-content`` with
-a ``.settings-header`` and a ``.settings-body``.  Their light theme was not in
-``main.css`` but in a string of ``settings-manager.js``: ``applySettingsTheme()``
-built a ``<style id="settings-light-theme-styles">`` with 18 rules and was called
-from exactly one place, ``showSettings()``.  So the code-paste dialog was only
-light after the settings panel had been opened once since the page loaded.
-
-A real-Chrome pass (computed styles, WCAG contrast, light theme, a fresh page
-and the "Insert code" button as the first thing tapped) found the dialog dark
-with the dark title of the light theme on it:
-
-======================  ============  ============
-                         fresh page   settings opened first
-======================  ============  ============
-title on header, 1280   1.14 : 1      16.3 : 1
-title on header, 375    1.22 : 1      16.3 : 1
-hint on dialog, 1280    2.99 : 1      6.66 : 1
-hint on dialog, 375     2.16 : 1      6.66 : 1
-======================  ============  ============
-
-(axe-core reported the 320 px case as a serious ``color-contrast`` violation.)
-The Web UI opens on a phone from the Bark notification, and "Insert code" is
-the button next to the feedback box, so this was the first thing many light
-theme users saw.
-
-Moving the rules into ``main.css`` is the fix for the cause, not for the
-symptom: the dialog is themed from the first paint whichever dialog opens
-first, nothing is built at run time, and a third dialog that reuses the classes
-cannot repeat the mistake.  Two details keep it equivalent to what the settings
-panel looked like (a full computed-style comparison of both dialogs, every
-element and every property, old tree after opening the settings against the new
-tree on a fresh page, found no difference):
-
-* every declaration is ``!important`` (the base rules and the dark defaults are
-  more specific in places) and the block sits at the end of the file, where the
-  injected ``<style>`` used to sit in the cascade;
-* the selectors are still keyed on ``[data-theme="light"]``, which ``theme.js``
-  always sets to ``light`` or ``dark``.
-
-The tests parse ``main.css`` and the scripts (no browser in CI).
+Both dialogs share ``.settings-panel`` markup. Rules use ``[data-theme="light"]``
+with ``!important`` at the end of the stylesheet so either dialog is readable
+on first paint. Tests parse CSS and scripts (no browser in CI).
 """
 
 from __future__ import annotations

@@ -1,13 +1,10 @@
-"""R998 回归护栏：``header_label`` 被说成它实际的样子——任务标签页的短名称。
+"""``header_label`` 文档须与实现一致：任务标签页的短名称。
 
-背景：R699 / R700（用户决定）撤掉了任务窗格顶部那一行，``header_label`` 从此只用作任务标签页的
-名字（完整 ID 留在标签页的提示里）；两边的“小标签”元素一直被 CSS 藏着（网页
-``.header-info-container``、面板 ``.task-header-chip`` 都是 ``display: none``）。但 agent 读到的工具说明
-仍写着“提示语上方的 chip，不传就不显示”，README 说“context chips”，``mcp_tools`` 的示例和“UX 效果”、
-架构文档的参数表和时序图也都还是 chip。R896 已经这样修过 ``iteration_label`` 的说明。
+窗格顶栏已去掉；``header_label`` 只用于标签页标题（完整 ID 在 tooltip）。
+``.header-info-container``、``.task-header-chip`` 在 CSS 里隐藏，但工具说明和文档仍写 chip。
 
-文档与代码冲突时以代码为准：说明和文档改成“标签页的短名称，不传就显示任务 ID”；这里把它们和
-网页、面板实际给标签页起名的代码绑在一起。
+文档与代码不一致时以代码为准：说明应写“标签页短名，省略则用任务 ID”。
+本文件把文档/说明与网页、面板的标签命名代码对齐。
 """
 
 from __future__ import annotations
@@ -82,7 +79,7 @@ class TestTheDocs(unittest.TestCase):
                 self.assertTrue(any(word in line for line in _lines(rel)))
 
     def test_the_example_result_describes_a_tab(self) -> None:
-        self.assertIn("the user sees a tab named `Auth`", _read("docs/mcp_tools.md"))
+        self.assertIn("The user sees a tab named `Auth`", _read("docs/mcp_tools.md"))
         self.assertIn(
             "用户看到名为 `Auth` 的任务标签页", _read("docs/mcp_tools.zh-CN.md")
         )

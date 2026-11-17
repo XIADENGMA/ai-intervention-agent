@@ -1,4 +1,4 @@
-"""R630 - SSE latency empty snapshot avoids list materialization."""
+"""SSE latency empty snapshot avoids list materialization."""
 
 from __future__ import annotations
 

@@ -1,13 +1,10 @@
-"""R452 · Browser multi-tab SSE sharing contract.
+"""Browser multi-tab SSE sharing contract.
 
-The Web UI keeps one direct ``EventSource`` per visible tab when
-``BroadcastChannel`` is not available. When it is available, only one same-origin
-tab should hold ``/api/events`` and fan out named SSE events to followers.
+Without ``BroadcastChannel``, each tab keeps its own ``EventSource``. With it,
+one same-origin tab holds ``/api/events`` and fans events to followers.
 
-This is intentionally a source-level invariant suite. The edge we are guarding
-is not JSON parsing or DOM rendering; it is the easily-regressed cross-tab
-contract: leader election, direct fallback, Last-Event-ID propagation, and
-leader handoff on hidden/unload.
+Source-level invariants: leader election, direct fallback, Last-Event-ID
+propagation, and leader handoff on hidden/unload.
 """
 
 from __future__ import annotations

@@ -1,13 +1,17 @@
-"""系统集成路由 Mixin — 让 Web UI 能调用本机命令打开配置文件等。
+"""系统集成路由 Mixin：让 Web UI 能调用本机命令打开配置文件等。
 
-设计要点（TODO #4）：
-- 仅响应 ``loopback``（127.0.0.1 / ::1）来源的请求，避免远程主机通过本机
+安全要点：
+- 敏感端点只放行 ``loopback``（127.0.0.1 / ::1）来源的请求，或带有效 API token
+  （``Authorization: Bearer`` / ``X-API-Token``）的请求；没配 token 时只有 loopback 能过。
+  轮换 token、查 token 信息这两个端点只认 loopback。这样远程主机不能通过本机
   Web UI 触发任意命令执行；这是首层安全保护。
 - 仅允许"已知配置文件"被打开（白名单：当前配置 + ``config.toml.default``），
   绝不接受外部传入的任意路径，杜绝路径穿越/任意文件打开攻击。
-- 选择 IDE 的优先级：``AI_INTERVENTION_AGENT_OPEN_WITH`` 环境变量 →
-  请求体 ``editor`` 参数 → 自动探测（cursor / code / windsurf / subl /
-  webstorm / pycharm）→ 系统默认 (``open`` / ``xdg-open`` / ``start``)。
+- 选择 IDE 的优先级：请求体 ``editor`` 参数（须在白名单内，且在 ``PATH`` 里）→
+  ``AI_INTERVENTION_AGENT_OPEN_WITH`` 环境变量 → 自动探测（cursor / code /
+  code-insiders / windsurf / zed / subl / mate / webstorm / pycharm / idea）→
+  系统默认 (``open`` / ``xdg-open`` / ``start``)。``editor`` 为 ``system`` 或 ``default``
+  时直接用系统默认。
 - 命令以参数列表方式传入 ``subprocess.Popen``，``shell=False``，
   避免 shell 注入。
 """
@@ -55,7 +59,7 @@ _SSE_COUNTER_FIELD_SPECS: tuple[tuple[str, str, str], ...] = (
     (
         "aiia_sse_heartbeat_total",
         "heartbeat_total",
-        'Total SSE heartbeat (": heartbeat\\n\\n") frames pushed.',
+        'Total SSE heartbeat events ("event: heartbeat") pushed to subscribers.',
     ),
     (
         "aiia_sse_oversize_drops_total",
@@ -122,13 +126,13 @@ _NOTIFICATION_PROVIDER_FIELD_SPECS: tuple[tuple[str, str, str, str], ...] = (
     (
         "success_streak",
         "success_streak",
-        "Consecutive successful deliveries per provider (R145).",
+        "Consecutive successful deliveries per provider.",
         "gauge",
     ),
     (
         "failure_streak",
         "failure_streak",
-        "Consecutive failed deliveries per provider (R145).",
+        "Consecutive failed deliveries per provider.",
         "gauge",
     ),
 )
@@ -146,7 +150,7 @@ def _get_mcp_tool_call_metrics_module() -> Any | None:
 
     Only the MCP middleware increments those counters, and it runs in the MCP server
     process. The Web UI subprocess that answers ``/api/system/metrics`` never calls
-    it, so there the two snapshots are always empty — and the module imports fastmcp
+    it, so there the two snapshots are always empty. The module imports fastmcp
     at its top, so importing it for a scrape cost that process about 33 MiB and
     230 ms to read two empty dicts. This looks the module up and never imports it:
     a process that does run the middleware has already imported it, and ``None``
@@ -183,7 +187,7 @@ def _safe_uptime_seconds() -> float | None:
     """返回进程启动至今的秒数；任何错误返回 None。
 
     起点来自 ``process_meta``（只依赖标准库，``web_ui`` 在 import Flask 之前就
-    加载了它），**不要**改回 ``import server``：Web UI 子进程里那会把整个 MCP 栈
+    加载了它），不要改回 ``import server``：Web UI 子进程里那会把整个 MCP 栈
     （约 570 个模块、约 40 MiB）拉进来，而且起点会变成第一次请求的时刻。
     """
     try:
@@ -212,8 +216,8 @@ def _safe_config_file_path() -> str | None:
     """返回当前配置文件绝对路径（仅路径，不读值）；任何错误返回 None。
 
     路径本身在 ``/api/system/open-config-file/info`` 已经暴露过，所以从
-    health 端点也透出不构成新的泄漏面——但反之它对 K8s probe / 监控仪
-    表板非常有价值（"我连的对了吗？"）。
+    health 端点也透出不构成新的泄漏面；它对 K8s probe 和监控仪表板
+    很有价值（"我连的对了吗？"）。
     """
     try:
         cfg = get_config()
@@ -230,19 +234,19 @@ def _safe_web_ui_env_overrides() -> dict[str, str] | None:
     使用场景
     ----
     * 用户在 systemd unit 里写错 ``AI_INTERVENTION_AGENT_WEB_UI_PORT=80``
-      （非数字 / 越界），server 会 fallback 到 ``config.toml`` 值——监控
+      （非数字 / 越界），server 会 fallback 到 ``config.toml`` 值；监控
       仪表板看 ``port`` 字段以为正常，但用户实际期望 80。本端点的
       ``web_ui_env_overrides`` 字段会让运维立刻看到 "env 设了，但 fallback
-      了"——配合 stderr WARNING 形成双重证据链。
+      了"，可与 stderr WARNING 对照。
     * 多实例滚动升级：``config.toml`` 一致但 env vars 不同时，本字段帮
       仪表板区分实例。
 
     返回语义
     ----
-    * ``{}``（空 dict）：当前进程**无** web_ui env override 生效，所有
+    * ``{}``（空 dict）：当前进程无 web_ui env override 生效，所有
       值来自 ``config.toml`` / 默认值；
     * ``{env_name: value, ...}``：当前生效的 env var 名 + 字符串值（明文
-      暴露——host/port/language 都不是敏感信息，与 ``config_file_path``
+      暴露；host/port/language 都不是敏感信息，与 ``config_file_path``
       的暴露层级一致）；
     * ``None``：探测失败（``service_manager`` 模块异常 / ``os.environ``
       访问异常等）。
@@ -251,8 +255,8 @@ def _safe_web_ui_env_overrides() -> dict[str, str] | None:
     ----
     * 仅暴露 web_ui 三个明确白名单 env var（HOST/PORT/LANGUAGE），不会
       泄漏 secret / token 类敏感 env vars；
-    * 仅读 env，**不**触碰 ``config.toml`` 真实值——与 R53-F
-      ``test_no_config_value_passthrough`` 契约一致。
+    * 仅读 env，不触碰 ``config.toml`` 真实值（与
+      ``test_no_config_value_passthrough`` 一致）。
     """
     try:
         from ai_intervention_agent import service_manager as _sm
@@ -278,24 +282,12 @@ def _safe_web_ui_env_overrides() -> dict[str, str] | None:
 def _safe_build_info() -> dict[str, str] | None:
     """返回 ``{git_commit, git_branch, git_dirty}`` build 元信息；失败返回 None。
 
-    R132：把 R63 已有的 ``process_meta.resolve_build_info()`` 投影到 health
-    端点。比 ``version`` 字段精确（``v1.5.45`` 可能对应过 100 个 commit，
-    ``git_commit=fa6f49d`` 只对应一份代码）；监控做 PR rollout 时立刻
-    能区分「新版本上线了吗 / 这个实例还在跑老 commit 吗 / 是 dirty 工作
-    树吗」三个问题。
+    调用 ``process_meta.resolve_build_info()``。``git_commit`` 比 ``version``
+    字符串更能区分具体构建。
 
-    实现策略：
-    1. ``resolve_build_info`` 是 lazy + module-level cache，源码检出里第
-       一次调 fork 3 个 ``git`` subprocess（安装副本一个都不 fork），后
-       续只是 dict 浅拷贝——监控按 10 s 一次 K8s probe 拉这个端点，性能
-       开销可忽略；
-    2. pip install / uvx / docker / pyinstaller 等不是本项目源码检出的
-       部署（包括装在别的 git 仓库目录里的副本，R1081），cache 里全是
-       ``"unknown"``，handler 仍然返回 dict 而不是 None——「unknown 不是
-       失败」是 R63 的契约；只有 import 阶段炸了（罕见）才返回 None；
-    3. 任何错误一律 swallow（与 ``_safe_notification_summary`` /
-       ``_safe_uptime_seconds`` / ``_safe_project_version`` 同款防
-       御策略）。
+    ``resolve_build_info`` 带 module 级缓存：源码检出首次会 fork ``git``，
+    非检出部署（pip / uvx / docker 等）字段为 ``"unknown"``，仍返回 dict；
+    仅 import 失败时返回 ``None``。其它异常与 ``_safe_*`` helper 一样吞掉。
     """
     try:
         from ai_intervention_agent import process_meta
@@ -339,14 +331,13 @@ _LAST_ERROR_NETWORK_KEYWORDS: tuple[str, ...] = (
 
 
 def _classify_last_error(last_error: str | None) -> str | None:
-    """R143：把 NotificationManager 写入的 ``last_error`` 字符串归一化成
-    一个稳定的错误类。
+    """把 NotificationManager 写入的 ``last_error`` 归一化为稳定错误类。
 
     输入约定（``NotificationManager._send_single_notification`` 在一次发送失败
     时写入，截断到 800 字符）：
 
     * Bark：``str(dict)``，含 ``status_code`` / ``detail`` 子键，如
-      ``"{'status_code': 401, 'detail': 'Bark API returned 401...'}"``——只有
+      ``"{'status_code': 401, 'detail': 'Bark API returned 401...'}"``；只有
       debug 或测试事件才会留下这份细节，平时 Bark 失败不写 last_error
     * provider not registered：固定字符串 ``"provider_not_registered"``
     * provider 抛出异常：``"<异常类名>: <消息>"``，如 ``"TimeoutError: ..."``
@@ -354,13 +345,13 @@ def _classify_last_error(last_error: str | None) -> str | None:
 
     设计契约：
 
-    * **永不暴露原文本** —— 只看模式特征 (HTTP status code / 关键字)，
-      返回 ``_HEALTH_ERROR_CLASS_VALUES`` 之一。
-    * **决定性** —— 同一 last_error 字符串在任何环境都返回同一类。
-    * **5xx > 4xx > timeout > network > not_registered > unknown** 的优先
-      级，避免一个 error 同时落到多类（如 "Connection timeout" 优先归
-      timeout 不是 network）。
-    * ``None`` / ``""`` → ``None`` —— 与 ``last_error_present`` 同语义。
+    * 不返回 last_error 原文，只按 HTTP status code 与固定英文 token
+      归入 ``_HEALTH_ERROR_CLASS_VALUES`` 之一。
+    * 同一 last_error 字符串在任何环境都返回同一类。
+    * 优先级：先判固定字符串 ``provider_not_registered``（→ ``not_registered``），
+      再 5xx > 4xx > timeout > network > unknown，避免一个 error 同时落到多类
+      （如 "Connection timeout" 优先归 timeout 而不是 network）。
+    * ``None`` / ``""`` → ``None``，与 ``last_error_present`` 同语义。
     """
     if not last_error:
         return None
@@ -396,22 +387,22 @@ def _classify_last_error(last_error: str | None) -> str | None:
 def _safe_per_provider_snapshot(
     providers_stats: dict[str, Any], now: float
 ) -> dict[str, dict[str, object] | None]:
-    """R142：把 ``stats.providers`` 整理成「监控/dashboard 友好」的安全摘要。
+    """把 ``stats.providers`` 整理成适合监控的安全摘要。
 
-    输入是 ``notification_manager.get_status()['stats']['providers']``——
+    输入是 ``notification_manager.get_status()['stats']['providers']``：
     每个 provider 已经是 dict（包含 attempts/success/failure/last_*_at 等）。
-    本函数刻意 **不** 透出 ``last_error`` 原始字符串：
+    本函数不透出 ``last_error`` 原始字符串：
 
     * Bark 的 ``last_error`` 来自 BarkProvider 写到 ``event.metadata
       ["bark_error"]`` 的运行时错误（虽然已经在 NotificationManager 内
       truncate 到 800 字符，但仍可能含有 device_key / 服务器 URL 这种
       不希望出现在 ``/api/system/health`` 公共端点的 PII）。
-    * 改成 ``last_error_present: bool``——告诉调用方"最近一次失败有没
-      有 error 信息"，详情仍然要回 logs 看。
+    * ``last_error_present: bool`` 表示最近一次失败是否有 error 信息，
+      详情仍要回 logs 看。
 
     其他字段都已经是聚合量或时间戳，直接转为 ``last_*_age_seconds``
-    （相对 ``now``）暴露，而不是绝对时间——绝对时间在跨机器/跨时区
-    的多副本场景里没意义，age 是更稳定的语义。
+    （相对 ``now``）暴露，而不是绝对时间；绝对时间在跨机器/跨时区
+    的多副本场景里没意义，age 更稳定。
     """
     out: dict[str, dict[str, object] | None] = {}
     for ptype in _HEALTH_PER_PROVIDER_KEYS:
@@ -484,8 +475,7 @@ def _safe_per_provider_snapshot(
 
 
 def _safe_notification_latency_histograms() -> dict[str, dict[str, Any]]:
-    """R191 / Cycle 5：从全局 ``notification_manager`` 提取 provider latency
-    histogram 状态。
+    """从全局 ``notification_manager`` 读取 provider latency histogram 快照。
 
     与 ``_safe_notification_summary`` 同款防御策略：任何错误（import 失败、
     单例还没初始化、histogram 字段不存在）一律 swallow + 返回空 dict。让
@@ -516,17 +506,14 @@ def _safe_notification_latency_histograms() -> dict[str, dict[str, Any]]:
 def _safe_notification_summary(now: float | None = None) -> dict[str, object] | None:
     """从全局 ``notification_manager`` 提取 health 端点需要的安全字段。
 
-    刻意 **不** 透出 ``config`` 子树（含 token / bark_secret 等敏感字段），
+    不透出 ``config`` 子树（含 token / bark_secret 等敏感字段），
     只暴露 enabled、providers 数量、queue 积压、delivery_success_rate 这种
     监控真正会用的聚合量。
 
-    R142：增加 ``per_provider`` 字段——bark/web/sound/system 各自的
-    attempts/success/failure/success_rate/avg_latency_ms/last_*_age_seconds
-    /last_error_present 摘要，让 K8s 探针/Datadog/Grafana 能 **定位**
-    具体哪家 provider 在故障，而不仅"全局成功率掉了"。``last_error``
-    原文本不暴露（防 PII），只暴露 boolean。
+    含 ``per_provider``：四家 provider 的聚合与 ``last_*_age_seconds``；
+    ``last_error`` 原文不暴露，仅有 ``last_error_present``。
 
-    ``now`` 允许 ``/api/system/health`` 传入请求级 wall-clock 快照，让顶层
+    ``now`` 供 ``/api/system/health`` 传入请求级时间，让顶层
     ``ts_unix`` 和 provider ``last_*_age_seconds`` 使用同一个时间边界；直接
     调 helper 的旧调用方仍可省略参数。
     """
@@ -581,35 +568,18 @@ def _safe_notification_summary(now: float | None = None) -> dict[str, object] | 
 def _compute_age_seconds_from_iso(rotated_at: object) -> int | None:
     """计算给定 ISO8601 时间戳到现在的秒数；失败 / 异常 → ``None``。
 
-    R208 / Cycle 10 · F-204-2 (CR#22 §4 Important) 新增。**统一两处
-    verbatim duplicated 的 token age 计算**:
+    供 ``GET /api/system/api-token-info`` 的 ``age_seconds`` 与
+    ``_safe_token_age_seconds()``（Prometheus gauge）共用。
 
-    1. R199 ``GET /api/system/api-token-info`` endpoint 的 ``age_seconds`` 字段;
-    2. R204 ``_safe_token_age_seconds()`` helper (Prom gauge 数据源)。
+    - 非 ``str`` / 空串 → ``None``；
+    - ISO8601 解析失败 → ``None``；
+    - age < 0（时钟回拨或未来时间戳）→ ``None``；
+    - 否则返回 ``int`` 秒数。
 
-    在 R208 之前，两处都各自 ``rotated_at.replace("Z", "+00:00")`` +
-    ``fromisoformat`` + clock skew 检查，bug fix 必须同步 (R204
-    ``TestEndpointMetricParity`` invariant 在运行时验证两路结果一致)。
-    R208 把算法提到 module-level 单一 helper，消除 source-level
-    drift 风险。**契约严格保持与原两份实现一致**:
-
-    - 输入非 ``str`` / 空串 → ``None``;
-    - ``rotated_at`` 解析失败 (脏数据) → ``None``;
-    - ``age`` < 0 (系统时钟跳变 / config 里时间戳来自未来) → ``None``
-      (0 也不合适, dashboard 看到 0 会误以为刚轮换);
-    - 正常情况 → ``int`` (秒, ≥ 0)。
-
-    helper 是 **pure function** (无 log、无 I/O), 让 caller 自由决定
-    是否在 None 时记 log / 返回 fallback。R199 endpoint 在 R208 重构
-    时一并删除 ``logger.debug`` (debug log 不是公共契约的一部分; helper
-    silent 与 ``_safe_uptime_seconds`` 等其他 ``_safe_*`` helper 风格
-    一致)。
+    纯函数，无 I/O。``rotated_at`` 类型为 ``object``，内部自行校验。
 
     Args:
-        rotated_at: ISO8601 时间戳字符串 (典型: ``"2026-01-15T00:00:00Z"``)，
-            非 str / 空串 → 返回 None。**注意** 类型签名是 ``object``,
-            让 caller 不必预先 isinstance check (helper 内部统一处理),
-            R199 endpoint + R204 helper 调用点都简化。
+        rotated_at: ISO8601 字符串，例如 ``"2026-01-15T00:00:00Z"``。
     """
     if not isinstance(rotated_at, str) or not rotated_at:
         return None
@@ -625,19 +595,10 @@ def _compute_age_seconds_from_iso(rotated_at: object) -> int | None:
 def _safe_token_age_seconds() -> int | None:
     """读 ``[network_security].api_token_rotated_at`` 计算当前 token age (秒)。
 
-    R204 / Cycle 9 · F-203-1 (CR#21 §4.3) 新增。**逻辑契约与 R199
-    ``GET /api/system/api-token-info`` endpoint 的 ``age_seconds`` 字段
-    完全一致**：
+    与 ``GET /api/system/api-token-info`` 的 ``age_seconds`` 一致。
 
-    - 无 token (``api_token`` 缺失 / 长度 < 16) → ``None`` (Prom 端
-      不输出 metric，与 ``_safe_uptime_seconds`` 等 helper 同款契约);
-    - 无 / 解析失败 / 未来时间戳的 ``api_token_rotated_at`` → ``None`` (
-      详见 ``_compute_age_seconds_from_iso`` docstring)。
-
-    R208 / Cycle 10 · F-204-2 把算法部分抽到 ``_compute_age_seconds_
-    from_iso`` 共享 helper，与 R199 endpoint 共用同一份实现, 消除
-    verbatim duplicated drift 风险。本函数现仅负责 config 读取 + token
-    validity check, age 计算委托 helper。
+    无有效 token（缺失或长度 < 16）→ ``None``，Prometheus 不输出该指标。
+    age 计算委托 ``_compute_age_seconds_from_iso``。
     """
     try:
         cfg = get_config()
@@ -652,7 +613,7 @@ def _safe_token_age_seconds() -> int | None:
     return _compute_age_seconds_from_iso(ns.get("api_token_rotated_at", ""))
 
 
-# 3. **命名规约**：``aiia_<subsystem>_<name>[_unit][_total]`` 前缀。监控
+# 3. 命名规约：``aiia_<subsystem>_<name>[_unit][_total]`` 前缀。监控
 #    系统看到 ``aiia_*`` 就知道是本项目暴露的指标，避免命名冲突；
 
 
@@ -674,7 +635,7 @@ def _escape_prom_label_value(value: str) -> str:
 def _format_prom_labels(labels: dict[str, str] | None) -> str:
     """把 ``{k: v, ...}`` 渲染成 ``{k="v",k2="v2"}``；空 dict → 空串。
 
-    label 键顺序按字典插入顺序（Python 3.7+ 有序）—— caller 想要稳定
+    label 键顺序按字典插入顺序（Python 3.7+ 有序）；caller 想要稳定
     顺序就传入有序 dict，本函数不做隐式排序，避免每次 scrape 输出
     抖动让 diff 工具误判。
     """
@@ -802,10 +763,10 @@ def _format_prom_metric(
     """渲染单条 Prometheus metric（含 HELP / TYPE / 值行三行）。
 
     ``metric_type``：``counter`` / ``gauge`` / ``histogram`` / ``summary``。
-    本项目当前只用 counter + gauge；histogram/summary 需要 _bucket / _sum /
-    _count 配套，暂不实现以保持手写格式化器的简单性。
+    本项目当前只用 counter + gauge；histogram/summary 需要 bucket / sum /
+    count 配套行，暂不实现以保持手写格式化器的简单性。
 
-    **同一 metric name 多 label 场景**：用 :func:`_format_prom_metric_family`
+    同一 metric name 多 label 时：用 :func:`_format_prom_metric_family`
     一次性发完整的「family」（HELP/TYPE 各只出现一次 + 多个 value 行），
     避免严格 Prometheus parser 因为「second TYPE for metric」报错。本函数
     只适合「一个 metric name 只发一个 value」的场景。
@@ -835,11 +796,10 @@ def _format_prom_metric_family(
 ) -> str:
     """渲染同一 metric name 的 family（HELP + TYPE 各只出现一次 + N 个 value 行）。
 
-    Prometheus exposition format 规约：**同一个 metric name 的 HELP/TYPE
-    最多出现一次**——重复 TYPE 行会让 strict parser（VictoriaMetrics、
-    Cortex、最新版 prom）报 ``second TYPE for metric`` 错误。R186 初版
-    在 ``aiia_notification_*`` per-provider 循环里对每条样本都 emit
-    HELP+TYPE，是一个 latent bug，本函数在 R187 follow-up 修掉。
+    Prometheus exposition format 规约：同一 metric name 的 HELP/TYPE
+    最多出现一次。重复 TYPE 行会让 strict parser（VictoriaMetrics、
+    Cortex、新版 prom）报 ``second TYPE for metric`` 错误。
+    同一 name 的多条样本应只发一次 HELP/TYPE。
 
     ``samples``：``(labels, value)`` iterable。``labels=None`` 视作无 label
     样本（一个 family 内一般不混用，但允许）。空 iterable 返回空串。
@@ -875,7 +835,7 @@ def _format_prom_histogram_family(
     help_text: str,
     observations: Iterable[_PromHistogramObservation],
 ) -> str:
-    """渲染同一 metric name 的 histogram family（R190 foundational）。
+    """渲染同一 metric name 的 histogram family。
 
     Prometheus histogram exposition format 规约（见
     https://prometheus.io/docs/concepts/metric_types/#histogram）：
@@ -892,21 +852,19 @@ def _format_prom_histogram_family(
         <name>_sum{<other_labels>} 187.4
         <name>_count{<other_labels>} 42
 
-    关键约束：
+    须满足：
 
-    - ``HELP`` / ``TYPE`` 在 family 内**只出现一次**（与 counter family
-      同理，R187 已经踩过这个坑）；
-    - ``_bucket`` 行必须按 ``le`` 升序，``+Inf`` 在末尾；
-    - 同一 (其他 labels) 组合的 ``_bucket`` / ``_sum`` / ``_count`` 三个
-      子指标的非-le 标签必须**完全一致**；
-    - ``_count`` 必然 == 最后一个 ``_bucket`` (le="+Inf") 的值——本函数
-      接受冗余 ``count`` 参数作为 caller-side sanity check，**不**自动
+    - ``HELP`` / ``TYPE`` 在 family 内只出现一次；
+    - bucket 行（Prometheus 的 ``<name>_bucket`` 后缀）必须按 ``le`` 升序，``+Inf`` 在末尾；
+    - 同一 (其他 labels) 组合的 bucket / sum / count 三个子指标的非-le 标签必须完全一致；
+    - count 必然等于最后一个 bucket 行 (le="+Inf") 的值；本函数
+      接受冗余 ``count`` 参数作为 caller-side sanity check，不自动
       推断，避免渲染时静默修复数据 bug。
 
     ``observations``：每个元组对应一个独立的「label 组合 + 直方图」。
     空 iterable 返回空串（与 ``_format_prom_metric_family`` 行为一致）。
 
-    本函数为 R190 / R191 / R192 / 未来所有 histogram 类指标共享。
+    所有 histogram 指标共用此渲染逻辑。
     """
     out_lines: list[str] = []
     for base_labels, buckets, count, sum_value in observations:
@@ -1052,7 +1010,7 @@ def _render_prometheus_metrics() -> str:
     """收集所有可观测指标并按 Prometheus 0.0.4 exposition format 渲染。
 
     返回 ``str``（``text/plain; version=0.0.4; charset=utf-8``）。任何子项
-    探测失败都被跳过——caller 应当把整体 payload 直接当响应体回，不要再
+    探测失败都被跳过；caller 应当把整体 payload 直接当响应体回，不要再
     包装 JSON envelope。
     """
     lines: list[str] = []
@@ -1110,11 +1068,9 @@ def _render_prometheus_metrics() -> str:
 
         emit_by_type_raw = snap.get("emit_by_type")
         if isinstance(emit_by_type_raw, dict) and emit_by_type_raw:
-            # ``aiia_sse_emit_by_type_total{event_type="..."}``，与现有未
-            # 标签化的 ``aiia_sse_emit_total`` 并存（**不**用 label 覆盖原
-
-            # 不变量：``sum(aiia_sse_emit_by_type_total) == aiia_sse_emit_total``，
-
+            # ``aiia_sse_emit_by_type_total{event_type="..."}`` 与现有未标签化的
+            # ``aiia_sse_emit_total`` 并存，不替换它。
+            # 不变量：``sum(aiia_sse_emit_by_type_total) == aiia_sse_emit_total``。
             emit_by_type_metrics = _format_prom_metric_family(
                 "aiia_sse_emit_by_type_total",
                 help_text=(
@@ -1148,21 +1104,15 @@ def _render_prometheus_metrics() -> str:
                         _format_prom_metric(
                             "aiia_sse_emit_to_deliver_ms",
                             float(raw),
-                            help_text="emit→deliver latency snapshot in ms (gauge with quantile label; R134 ring buffer ≤512 samples).",
+                            help_text="emit→deliver latency snapshot in ms (gauge with quantile label; ring buffer ≤512 samples).",
                             metric_type="gauge",
                             labels={"quantile": quantile_label},
                         )
                     )
 
-        # _SSEBus.emit() when AIIA_SSE_SCHEMA_VALIDATE=warn|strict).
-
-        # Omit-when-off contract（与 R204 `aiia_token_age_seconds` 同款
-
-        #   aiia_sse_schema_violation_total)` 即可分清 "validation off"
-
-        #   用 `rate(aiia_sse_schema_violation_total[5m]) > 0` 检测新
-        #   violation 出现，或 `aiia_sse_schema_violation_total{...} > 100`
-
+        # SSE schema 违规计数：仅当 AIIA_SSE_SCHEMA_VALIDATE 为 warn 或 strict 时
+        # （_SSEBus.emit() 逐条校验事件）才输出；校验关闭时整条指标缺席。
+        # 告警可用 ``rate(aiia_sse_schema_violation_total[5m]) > 0``。
         mode_raw = snap.get("schema_validate_mode")
         violation_raw = snap.get("schema_violation_total")
         if (
@@ -1176,8 +1126,8 @@ def _render_prometheus_metrics() -> str:
                     violation_raw,
                     help_text=(
                         "Total SSE emit payload schema violations detected "
-                        "by R205 AIIA_SSE_SCHEMA_VALIDATE=warn|strict "
-                        "toggle (R207 / Cycle 10 · F-205-2). Omitted when "
+                        "when AIIA_SSE_SCHEMA_VALIDATE=warn|strict "
+                        "is enabled. Omitted when "
                         "toggle is off — use 'absent(...)' rule to "
                         "distinguish 'monitoring off' vs 'monitoring on "
                         "with 0 violations'. Multi-field violations on "
@@ -1196,8 +1146,8 @@ def _render_prometheus_metrics() -> str:
                 help_text=(
                     "Seconds since the API token "
                     "(network_security.api_token) was last rotated; mirrors "
-                    "GET /api/system/api-token-info age_seconds field "
-                    "(R204 / Cycle 9 · F-203-1). Omitted when no token is "
+                    "GET /api/system/api-token-info age_seconds field. "
+                    "Omitted when no token is "
                     "configured or api_token_rotated_at is unparseable / "
                     "in the future; use for alertmanager rules like "
                     "'aiia_token_age_seconds > 90 * 86400' for stale-token "
@@ -1249,8 +1199,8 @@ def _render_prometheus_metrics() -> str:
             )
         )
     except Exception:
-        # 整端点 5xx；丢失一行 ``aiia_recent_errors_5min`` gauge 比让
-
+        # 读最近日志时出任何错，都不能让 ``/api/system/metrics`` 整个返回 5xx。
+        # 少一行 ``aiia_recent_errors_5min``，比让 Prometheus 把整个 target 标红更可以接受。
         pass
 
     try:
@@ -1307,8 +1257,8 @@ def _render_prometheus_metrics() -> str:
                 )
             )
 
-        # 单独调 ``_format_prom_metric``，让同一 ``aiia_notification_<suffix>``
-
+        # 每个 provider 一行样本，用 ``provider`` 标签区分。同名指标族只输出一份 HELP / TYPE，
+        # 原因见 ``_format_prom_metric_family``。
         per_provider = notif.get("per_provider")
         if isinstance(per_provider, dict):
             for (
@@ -1331,8 +1281,8 @@ def _render_prometheus_metrics() -> str:
                 if provider_metrics:
                     lines.append(provider_metrics)
 
-    # ``aiia_notification_send_duration_seconds{provider}`` 让运维仪表板能
-
+    # ``aiia_notification_send_duration_seconds{provider}``：按 provider 拆分的发送耗时
+    # histogram。``last_latency_ms`` 只有最近一次，平均耗时也看不出长尾；要画 P95 得有 histogram。
     try:
         provider_latencies = _safe_notification_latency_histograms()
     except Exception:
@@ -1341,8 +1291,8 @@ def _render_prometheus_metrics() -> str:
         notification_histogram_metrics = _format_prom_histogram_family(
             "aiia_notification_send_duration_seconds",
             help_text=(
-                "Notification send duration distribution per provider "
-                "(R191 / Cycle 5). Buckets aligned with MCP tool "
+                "Notification send duration distribution per provider. "
+                "Buckets aligned with MCP tool "
                 "latency: 0.1s → 600s, covers human-in-the-loop "
                 "feedback semantics."
             ),
@@ -1353,8 +1303,9 @@ def _render_prometheus_metrics() -> str:
         if notification_histogram_metrics:
             lines.append(notification_histogram_metrics)
 
-    # ``aiia_mcp_tool_calls_total{tool,status}`` 给监控仪表板做
-
+    # ``aiia_mcp_tool_calls_total{tool,status}``：仪表板用它算请求速率、错误率和成功率
+    # （success / (success + failure)）。配合 ``get_mcp_error_stats()`` 的 ``{error_type}:{method}``
+    # 计数，可以查「哪个工具错得最多，错的是什么类型」。
     mcp_tool_call_metrics_module = _get_mcp_tool_call_metrics_module()
     if mcp_tool_call_metrics_module is None:
         tool_stats = {}
@@ -1369,7 +1320,7 @@ def _render_prometheus_metrics() -> str:
             "aiia_mcp_tool_calls_total",
             help_text=(
                 "Total MCP tool invocations by tool name and outcome "
-                "(R187 / T2; partner of get_mcp_error_stats's "
+                "(partner of get_mcp_error_stats's "
                 "error_type:method breakdown)."
             ),
             metric_type="counter",
@@ -1378,8 +1329,9 @@ def _render_prometheus_metrics() -> str:
         if mcp_tool_call_metrics:
             lines.append(mcp_tool_call_metrics)
 
-    # ``aiia_mcp_tool_call_duration_seconds{tool,status}`` 让监控能画
-
+    # ``aiia_mcp_tool_call_duration_seconds{tool,status}``：按工具拆分的耗时 histogram，
+    # 可以画 P95 耗时，也能对比成功和失败的耗时。加上上面的计数器，就是完整的 RED
+    # （Rate / Errors / Duration）三项指标。
     if mcp_tool_call_metrics_module is None:
         tool_latency = {}
     else:
@@ -1395,7 +1347,7 @@ def _render_prometheus_metrics() -> str:
             "aiia_mcp_tool_call_duration_seconds",
             help_text=(
                 "MCP tool invocation duration distribution by tool name "
-                "and outcome (R190 / Cycle 5). Buckets chosen for "
+                "and outcome. Buckets chosen for "
                 "human-in-the-loop feedback latency: 0.1s (instant) "
                 "→ 600s (long research round)."
             ),
@@ -1408,7 +1360,7 @@ def _render_prometheus_metrics() -> str:
 
 
 def _get_client_ip() -> str:
-    """这次请求的访问者地址：和访问控制、限流认同一个（R850）。
+    """这次请求的客户端 IP，与访问控制、限流使用同一来源。
 
     ``before_request`` 钩子把 ``SecurityMixin._current_client_ip()`` 的答案放在
     ``g.client_ip``。同机反向代理后面所有请求的连接地址都是 127.0.0.1，按连接地址
@@ -1431,16 +1383,16 @@ _API_TOKEN_HEADER = "X-API-Token"
 
 _MIN_API_TOKEN_LEN = 16
 """配置侧已经强制 ≥ 16 char（见 ``_validate_network_security_config``），
-本常量是 endpoint 侧的 belt-and-suspenders 复查——一旦 config validator
-被未来 refactor 出 bug 让短 token 漏过，endpoint 仍然不接受弱 token。"""
+本常量是 endpoint 侧的 belt-and-suspenders 复查：一旦 config validator
+有 bug 让短 token 漏过，endpoint 仍不接受弱 token。"""
 
 
 def _get_configured_api_token() -> str:
-    """读取 ``network_security.api_token``——空字符串表示未配置（关闭认证）。
+    """读取 ``network_security.api_token``；空字符串表示未配置（关闭认证）。
 
     config 加载失败时返回空串，与「未配置」等价；不让 config 故障扩大成
-    端点 500 错误。Token 字符串本身仅在 endpoint 路径内对比，**不**写日志、
-    **不**写错误响应（避免被 stderr / response body 泄漏到 PII 通道）。
+    端点 500 错误。Token 字符串本身仅在 endpoint 路径内对比，不写日志、
+    不写错误响应（避免被 stderr / response body 泄漏到 PII 通道）。
     """
     try:
         cfg = get_config()
@@ -1458,9 +1410,9 @@ def _extract_request_api_token() -> str:
 
     优先级（first-match-wins）：
 
-    1. ``Authorization: Bearer <token>``——IETF RFC 6750 标准格式，监控
+    1. ``Authorization: Bearer <token>``（IETF RFC 6750），监控
        仪表板 / 第三方工具默认走这条；
-    2. ``X-API-Token: <token>``——curl / Postman 手写更直观，PWA 走
+    2. ``X-API-Token: <token>``：curl / Postman 手写更直观，PWA 走
        ``fetch`` 时也可以省掉 ``Authorization`` 的 CORS preflight 开销。
 
     返回空串表示没附带 token；不引发异常，让 caller 决定 401 / 403 / 200。
@@ -1478,7 +1430,7 @@ def _is_api_token_authorized() -> bool:
     timing 推断 token 前缀（Web 上有公开 PoC 演示 1-byte 累计时间差能推
     50 字节 token）。
 
-    按**字节**比较（R788）：``compare_digest`` 收到含非 ASCII 字符的 ``str``
+    按字节比较：``compare_digest`` 收到含非 ASCII 字符的 ``str``
     会抛 ``TypeError``，对端随便发一个非 ASCII 的头就能把准入检查变成 500，
     配置里的 token 含中文时更是永远认证不了。配置侧取 UTF-8 字节；请求头的值
     WSGI 按 latin-1 交给应用，``encode("latin-1")`` 还原的正是对端实际发送的
@@ -1486,12 +1438,12 @@ def _is_api_token_authorized() -> bool:
     latin-1 之外的字符（真实服务器给不出来）算不匹配。
 
     返回 False 的情形：
-    - config 未配置 token（``api_token == ""``）—— 此时本函数不能授权任何
+    - config 未配置 token（``api_token == ""``）时本函数不能授权任何
       请求，调用者需要回退到 loopback gate；
     - client 没附带 token；
     - client 附带的 token 与 config 不匹配。
 
-    本函数**不**记日志，避免错误的 token 字符串被脱敏器漏过进 stderr。
+    本函数不记日志，避免错误的 token 字符串被脱敏器漏过进 stderr。
     """
     configured = _get_configured_api_token()
     if not configured or len(configured) < _MIN_API_TOKEN_LEN:
@@ -1510,13 +1462,13 @@ def _is_api_token_authorized() -> bool:
 
 
 def _is_authorized() -> bool:
-    """统一的「敏感端点准入」判定：loopback 来源 **或** 带有效 API token。
+    """统一的「敏感端点准入」判定：loopback 来源或带有效 API token。
 
     设计原则：
 
-    - 默认行为不变：``api_token`` 未配置时，仅 loopback 通过——所有现有
-      loopback-only 端点的语义完全保留；
-    - 配置 ``api_token`` 后**叠加**而不是**替换** loopback——本机用户不
+    - 默认行为不变：``api_token`` 未配置时，仅 loopback 通过，现有
+      loopback-only 端点语义保留；
+    - 配置 ``api_token`` 后叠加 loopback（不替换）：本机用户不
       被迫在 curl 里粘 token，反向代理 / LAN PWA 等 non-loopback 场景拿
       token 即可通过；
     - 不引入「token-only 模式」：避免 fail-closed 配置错误把本机管理员
@@ -1597,7 +1549,7 @@ def _system_open_command(target: Path) -> list[str] | None:
 
 
 class SystemRoutesMixin:
-    """系统集成路由：当前仅 1 个 endpoint，后续可扩展（如打开 logs 目录）。"""
+    """系统集成路由：``/api/system/*`` 下的打开配置文件、网络地址状态、SSE 统计、健康检查、指标、日志级别、最近日志和 API token 端点。"""
 
     if TYPE_CHECKING:
         app: Flask
@@ -1609,13 +1561,13 @@ class SystemRoutesMixin:
         def open_config_file() -> ResponseReturnValue:
             """用本机 IDE / 默认应用打开当前配置文件
 
-            **幂等性: 不幂等 (non-idempotent)**。每次成功调用都会通过
+            幂等性：不幂等 (non-idempotent)。每次成功调用都会通过
             ``subprocess.Popen`` spawn 一个新 child process (即使目标编辑器
             是 GUI 应用，OS 一般会聚焦已有窗口而非新开窗口，但 server 侧
-            **始终** spawn 新 subprocess，并消耗 PID / fd / 限流配额)。
-            重复点击 / 自动重试**不安全** — 会浪费 rate-limit (20/min) 并
-            可能让用户看到多次窗口闪烁。客户端必须在按钮按下后**禁用 +
-            cooldown**，不要做"网络超时 → 自动重发"重试。
+            仍会 spawn 新 subprocess，并消耗 PID / fd / 限流配额)。
+            重复点击或自动重试不安全，会浪费 rate-limit (20/min)，并
+            可能让用户看到多次窗口闪烁。客户端须在按钮按下后禁用并
+            cooldown，不要做"网络超时 → 自动重发"重试。
 
             ---
             tags:
@@ -1885,8 +1837,8 @@ class SystemRoutesMixin:
                 是否回环、并展示 ``suggested_lan_base_url`` 推荐值，引导用户配
                 ``web_ui.external_base_url`` 或调整 ``network_security.bind_interface``。
 
-                **任意来源** 的请求都允许查询 —— LAN 上 PWA 设置面板也需要看到
-                这个状态。所有字段都是诊断元数据，不暴露内部敏感配置。
+                任意来源的请求都允许查询；LAN 上 PWA 设置面板也需要看到这个
+                状态。所有字段都是诊断元数据，不暴露内部敏感配置。
             responses:
               200:
                 description: 诊断快照
@@ -1904,11 +1856,11 @@ class SystemRoutesMixin:
                       type: boolean
                       description: |
                         ``effective_base_url`` 是否命中 ``is_loopback_url``。
-                        ``true`` 表示跨设备点击通知**会失败**。
+                        ``true`` 表示跨设备点击通知会失败。
                     external_safe_base_url:
                       type: string
                       description: |
-                        ``for_external_use=True`` 模式的结果——loopback 时为空串，
+                        ``for_external_use=True`` 模式的结果；loopback 时为空串，
                         Bark 推送链路实际用这个。
                     suggested_lan_base_url:
                       type: string
@@ -1980,24 +1932,24 @@ class SystemRoutesMixin:
         @self.app.route("/api/system/ios-a2hs-dismiss", methods=["POST"])
         @self.limiter.limit("10 per minute")
         def ios_a2hs_dismiss() -> ResponseReturnValue:
-            """持久化 iOS「安装到桌面」引导横幅的 dismiss 状态（R707）
+            """持久化 iOS「安装到桌面」引导横幅的 dismiss 状态。
 
             ---
             tags:
               - System
             description: |
-                iOS A2HS 横幅的「永久不再显示」此前只写 localStorage——但
+                iOS A2HS 横幅的「永久不再显示」若只写 localStorage，
                 快捷指令「显示网页」（SFSafariViewController）的 localStorage
                 与 Safari 不共享且跨会话不持久，用户每次通过快捷指令打开
                 Web UI 都会重新看到横幅。
 
                 本端点把 dismiss 写入 ``web_ui.ios_a2hs_hint_dismissed``
                 （config.toml），模板渲染时注入
-                ``window.AIIA_IOS_A2HS_DISMISSED``——任何设备/会话点一次叉，
+                ``window.AIIA_IOS_A2HS_DISMISSED``：任何设备/会话点一次叉，
                 所有后续访问都不再显示（单用户工具的全局语义）。
 
-                **幂等**：重复调用结果一致（true 只会被写成 true）。
-                **任意来源**允许调用——横幅本来就只出现在远程 iOS 设备上，
+                幂等：重复调用结果一致（true 只会被写成 true）。
+                任意来源允许调用；横幅本来就只出现在远程 iOS 设备上，
                 限制 loopback 会让功能完全失效；写入内容是固定布尔值，
                 无注入面。
             responses:
@@ -2040,16 +1992,15 @@ class SystemRoutesMixin:
                     500,
                 )
 
-        # NOTE(feat-remove-test): 设置页"活动面板"已下线（见 ``templates/web_ui.html``
-        # 中说明注释 + ``tests/test_feat_remove_test_uis_removed.py``）。
-        # 此 endpoint 仍**保留**：MCP 服务器的 ``aiia://server/info`` 资源（``sse_bus``
+        # 设置页的「活动面板」已经下线（见 ``tests/test_feat_remove_test_uis_removed.py``）。
+        # 这个端点仍然保留：MCP 服务器的 ``aiia://server/info`` 资源（``sse_bus``
         # 子块，见 ``server._fetch_sse_stats_cached``）、``scripts/smoke_test_r50.py``，
-        # 以及监控 / dev 调试都靠它程序化拉取 SSE 总线指标；本项目自己的页面、
-        # VS Code 面板和扩展不调用它（R1085）。删除前请先 grep ``/api/system/sse-stats``。
+        # 以及监控和调试都靠它程序化拉取 SSE 总线指标。本项目自己的页面、
+        # VS Code 面板和扩展不调用它。删除前先 grep ``/api/system/sse-stats``。
         @self.app.route("/api/system/sse-stats", methods=["GET"])
         @self.limiter.limit("60 per minute")
         def sse_stats() -> ResponseReturnValue:
-            """返回 SSE 总线运行时计数器（R47）。
+            """返回 SSE 总线运行时计数器。
 
             ---
             tags:
@@ -2064,8 +2015,8 @@ class SystemRoutesMixin:
                 ``latency_ms`` / ``schema_validate_mode`` / ``schema_violation_total``。
 
                 所有字段都是单调累计或瞬时值；caller 可以记两次快照算速率。
-                **任意来源** 的请求都允许查询——这是只读诊断元数据，不暴露任何
-                敏感配置 / 用户内容（payload 只含计数）。
+                任意来源的请求都允许查询。这是只读诊断元数据，不暴露任何
+                敏感配置或用户内容（payload 只含计数）。
             responses:
               200:
                 description: SSE 总线指标快照
@@ -2113,7 +2064,7 @@ class SystemRoutesMixin:
                     latency_ms:
                       type: object
                       description: |
-                        R134：emit→deliver 延迟分布快照（基于 ring buffer
+                        emit→deliver 延迟分布快照（基于 ring buffer
                         最近 ≤512 个样本）。p50_ms / p95_ms 是 ms float（2
                         位小数），count == 0 时两者均为 null（刚启动还没数据）。
                       properties:
@@ -2146,21 +2097,20 @@ class SystemRoutesMixin:
                     500,
                 )
 
-        # NOTE(feat-remove-test): 设置页"活动面板"已下线（同上）。
-        # 此 endpoint 仍**保留** —— 实际 release 必备：Prometheus exporter /
-        # k8s liveness probe / 通知自检结果 probe（POST /api/system/notifications/test
-        # 之后的二次校验）都依赖它。**绝不可** 因为 UI 下线就删该 route。
+        # 设置页的「活动面板」已经下线。这个端点仍然保留：Prometheus exporter、
+        # k8s liveness probe，以及通知自检之后的二次校验
+        # （``POST /api/system/notifications/test``）都依赖它。不要因为 UI 下线就删这个路由。
         @self.app.route("/api/system/health", methods=["GET"])
         @self.limiter.limit("120 per minute")
         def system_health() -> ResponseReturnValue:
-            """综合健康检查端点（R53-F + R121-A），适合 K8s liveness/readiness probe / 监控仪表板。
+            """综合健康检查，适合 K8s liveness/readiness probe 与监控仪表板。
 
             ---
             tags:
               - System
             description: |
-                聚合 SSE bus / TaskQueue / 最近日志 / 通知子系统 四个维度的健康
-                指标，用一份简单 JSON 给监控系统消费。**不包含敏感信息**（无
+                聚合 SSE bus / TaskQueue / 最近 5 分钟 ERROR 日志数 / 通知子系统 四个维度的健康
+                指标，用一份简单 JSON 给监控系统消费。不含敏感信息（无
                 prompt 内容、无 config 字段值），所有字段都是数值 / enum / 路径，
                 可直接对接 Datadog / Prometheus / 自建监控。
 
@@ -2169,8 +2119,8 @@ class SystemRoutesMixin:
                 * ``status``：整体健康度的 enum：
 
                   - ``healthy``：所有子系统正常；
-                  - ``degraded``：有 ERROR 级日志、backpressure 累计、或通知投递
-                    成功率明显偏低（<80% 且 finalized 样本 ≥30），但服务仍在跑，
+                  - ``degraded``：最近 5 分钟有 ERROR 级日志、backpressure 累计、或通知已启用且
+                    投递成功率明显偏低（<80% 且 finalized 样本 ≥30），但服务仍在跑，
                     监控可以告警但不应自动重启；
                   - ``unhealthy``：任何子系统拉取失败 / 内部异常，监控应当 page
                     on-call。
@@ -2180,64 +2130,35 @@ class SystemRoutesMixin:
                 * ``ts_unix``：本次 health 评估时刻（int 秒），监控可基于它检测
                   端点本身的 freshness。
 
-                * ``version``（R121-A）：项目版本号，用于滚动升级时区分实例；
+                * ``version``：项目版本；探测失败为 ``null``。
+
+                * ``uptime_seconds``：进程启动至今秒数（float，三位小数）；
                   探测失败为 ``null``。
 
-                * ``uptime_seconds``（R121-A）：进程启动至今秒数（float, 3 位小数），
-                  监控可借此判 "异常重启" / "init 卡死"；探测失败为 ``null``。
+                * ``config_file_path``：当前配置文件绝对路径（仅路径，不含字段值）；
+                  探测失败或未配置为 ``null``。
 
-                * ``config_file_path``（R121-A）：当前加载的配置文件绝对路径
-                  （**仅路径，不暴露字段值**），监控可据此发现 "加载了错配置"
-                  这类故障；探测失败或未配置为 ``null``。
+                * ``web_ui_env_overrides``：生效的 ``web_ui`` env 覆盖。
+                  ``{}`` 表示无覆盖；``null`` 表示探测失败。
 
-                * ``web_ui_env_overrides``（CR#15 续）：当前生效的 web_ui
-                  env override 名单。``{}`` = 无 env 覆盖（值来自
-                  ``config.toml`` / 默认值）；``{env_name: value, ...}`` =
-                  有 env 覆盖（明文值，host/port/language 都不敏感）；
-                  ``null`` = 探测失败。配合 ``AI_INTERVENTION_AGENT_WEB_UI_*``
-                  env vars，让运维一眼看出 "为什么 port 不是 config.toml
-                  里写的那个"。
+                * ``build``：``{git_commit, git_branch, git_dirty}``；非源码检出部署常为
+                  ``"unknown"``；整体探测失败为 ``null``。
 
-                * ``build``（R132）：``{git_commit, git_branch, git_dirty}`` 三
-                  字段元信息，比 ``version`` 字符串精确——``v1.5.45`` 可能对应
-                  过 100 个 commit，``git_commit`` 只对应一份代码。监控做 PR
-                  rollout 时可借此立刻区分"新版本上线了吗 / 这个实例还在跑老
-                  commit 吗 / 是 dirty 工作树吗"三个问题；pip install / uvx /
-                  docker / pyinstaller 等不是本项目源码检出的部署里字段值是
-                  ``"unknown"``（安装目录恰好在别的 git 仓库里也一样，R1081），
-                  探测整体失败为 ``null``。
+                * ``checks.notification.per_provider``：四家 provider 摘要。
+                  不暴露 ``last_error`` 原文，仅有 ``last_error_present`` 与
+                  ``last_error_class``。可与 ``POST /api/system/notifications/test``
+                  联用定位故障 provider。
 
-                * ``checks.notification.per_provider``（R142）：``bark`` /
-                  ``web`` / ``sound`` / ``system`` 四家 provider 的独立摘要。
-                  每家结构 ``{attempts, success, failure, success_rate,
-                  avg_latency_ms, last_success_age_seconds,
-                  last_failure_age_seconds, last_error_present,
-                  last_error_class}``；从未尝试投递的 provider（也未
-                  注册）为 ``null``。``last_error_present`` 是 boolean——
-                  刻意 **不** 暴露 ``last_error`` 原始字符串（防
-                  device_key / 服务器 URL 等 PII 泄漏到公共健康端点）；
-                  详情仍然要回 logs 看。R142 与 R141 的 ``POST
-                  /api/system/notifications/test`` 形成「触发 → 定位」
-                  闭环：self-test 跑完后立刻 GET 本端点就能知道哪家
-                  provider 挂、最近一次失败距今多久、平均延迟漂没漂。
+                * ``last_error_class``：``last_error`` 的稳定分类（``client_error``、
+                  ``server_error``、``network_error``、``timeout``、
+                  ``not_registered``、``unknown``）。分类优先级：先判
+                  ``provider_not_registered``（→ ``not_registered``），再 5xx > 4xx >
+                  timeout > network > unknown。
 
-                * ``last_error_class``（R143）：把 ``last_error`` 归一化成
-                  一个稳定字符串（``client_error`` / ``server_error`` /
-                  ``network_error`` / ``timeout`` / ``not_registered`` /
-                  ``unknown``），与 ``last_error_present`` boolean 互
-                  补。监控可基于此做 stack-bar："这个 provider 最近
-                  N 次失败，4xx / 5xx / network / timeout 各占多少"，
-                  比单 boolean 信号丰富 5 倍。优先级 5xx > 4xx >
-                  timeout > network > not_registered > unknown 避免
-                  一个 error 同时落多类。``None`` 当且仅当
-                  ``last_error_present=False``。所有取值都不含具体
-                  URL / device_key / token / error message——PII 边界
-                  与 R142 一致。
-
-                * ``success_streak`` / ``failure_streak``（R145）：连
-                  续成功 / 连续失败计数（互斥——同时只有一个 > 0）。
+                * ``success_streak`` / ``failure_streak``：连
+                  续成功 / 连续失败计数（互斥，同时只有一个 > 0）。
                   比"成功率掉到 X% 之下"更早发现「这家 provider 突然
-                  全挂」型故障——监控对 ``failure_streak >= N`` 直接
+                  全挂」型故障；监控可对 ``failure_streak >= N`` 直接
                   alert，避免等待 finalized sample 累积到 30 才识别异
                   常。第一次成功 / 失败时分别累加自己的 streak，并把
                   另一边 streak 归 0。``provider_not_registered``（route
@@ -2246,8 +2167,8 @@ class SystemRoutesMixin:
 
                 ## HTTP 状态码
 
-                * 200 — ``healthy`` / ``degraded``：服务可用；
-                * 503 — ``unhealthy``：服务有内部问题，K8s readiness probe 应据此
+                * 200（``healthy`` / ``degraded``）：服务可用；
+                * 503（``unhealthy``）：服务有内部问题，K8s readiness probe 应据此
                   判定不发流量给本实例。
 
                 rate-limit 120/min（高于 sse-stats 60/min 和 recent-logs 30/min），
@@ -2266,7 +2187,7 @@ class SystemRoutesMixin:
                       description: 固定为 "unhealthy"
                     ts_unix:
                       type: integer
-                      description: 本次检查的 Unix timestamp (秒)
+                      description: 本次检查的 Unix timestamp（秒）
                     checks:
                       type: object
                       description: 各子检查的状态映射
@@ -2377,7 +2298,7 @@ class SystemRoutesMixin:
         @self.app.route("/api/system/metrics", methods=["GET"])
         @self.limiter.limit("120 per minute")
         def system_metrics() -> ResponseReturnValue:
-            """T1 (cycle 4)：Prometheus exposition format `/api/system/metrics` 端点。
+            """Prometheus exposition 端点 ``/api/system/metrics``。
 
             ---
             tags:
@@ -2386,11 +2307,11 @@ class SystemRoutesMixin:
               - text/plain
             description: |
                 Prometheus 0.0.4 exposition format 输出，与 ``/api/system/health``
-                JSON 端点同一份数据，**面向 monitoring scrape**（Prometheus / Grafana
+                JSON 端点同一份数据，供 monitoring scrape（Prometheus / Grafana
                 Agent / VictoriaMetrics / Datadog OpenMetrics ingestor 等都直接吃这种
                 格式）。
 
-                **使用**：在 Prometheus ``scrape_configs:`` 加一条：
+                使用：在 Prometheus ``scrape_configs:`` 加一条：
 
                 ```yaml
                 - job_name: ai-intervention-agent
@@ -2400,50 +2321,29 @@ class SystemRoutesMixin:
                   scrape_interval: 15s
                 ```
 
-                **暴露的 metric 类别**（HELP 字符串带具体含义）：
+                暴露的 metric 类别（HELP 字符串带具体含义）：
 
                 * 进程：``aiia_uptime_seconds``，``aiia_build_info{version,git_*}``
-                * SSE：``aiia_sse_emit_total`` / ``aiia_sse_subscriber_count`` /
-                  ``aiia_sse_emit_to_deliver_ms{quantile=0.5|0.95}`` 等 8 个，
-                  外加 **R202 / Cycle 8** 新增的 ``aiia_sse_emit_by_type_total
-                  {event_type="..."}`` 按 R198 schema 4 个 event_type
-                  (``task_changed`` / ``config_changed`` /
-                  ``log_level_changed`` / ``oversize_drop``) 维度统计 emit
-                  次数，与未标签化的 ``aiia_sse_emit_total`` 并存（向后兼
-                  容 + 提供 per-type breakdown），不变量 ``sum(by_type) ==
-                  overall``
-                * Security：``aiia_token_age_seconds``（R204 / Cycle 9 · F-203-1）
-                  ——当前 API token 自上次 rotation 经过的秒数，mirror
-                  ``GET /api/system/api-token-info`` 的 ``age_seconds``
-                  字段，让 alertmanager 不必 scrape JSON 即可设阈值告
-                  警（如 ``aiia_token_age_seconds > 90 * 86400`` 提醒
-                  rotation per NIST SP 800-63B）。无 token / rotated_at
-                  解析失败时该 metric 不出现（与 ``aiia_uptime_seconds``
-                  等其他 ``_safe_*`` helper 同款契约，让 Grafana 显示
-                  "no data" 触发不同告警策略）
-                * SSE schema 验证（R207 / Cycle 10 · F-205-2）：
-                  ``aiia_sse_schema_violation_total`` counter ——
-                  R205 ``AIIA_SSE_SCHEMA_VALIDATE=warn|strict`` 开关检测到
-                  的 emit-site schema 违规累计次数（mirror
-                  ``stats_snapshot()['schema_violation_total']``）。**omit
-                  when off**：开关 == "off" 时 metric **不出现**，
-                  alertmanager 用 ``absent(aiia_sse_schema_violation_total)``
-                  可分清"validation off"（不在监控）vs "validation on with
-                  0 violations"（监控中但无违规），两类 ops 状态走不同
-                  alert 路由处理；warn/strict mode 时 metric 出现 (value ≥ 0)。
-                  一条 emit 多字段错只算 1 次违规（matches R205 不噪声
-                  膨胀契约）。
+                * SSE：计数器 / gauge（含 ``aiia_sse_emit_by_type_total{event_type}``，
+                  四类 event_type 与未标签化 ``aiia_sse_emit_total`` 并存；
+                  ``sum(by_type) == overall``）
+                * Security：``aiia_token_age_seconds`` 镜像
+                  ``GET /api/system/api-token-info`` 的 ``age_seconds``；无 token 或
+                  时间戳无效时不输出
+                * SSE schema：``aiia_sse_schema_violation_total``（``AIIA_SSE_SCHEMA_VALIDATE``
+                  为 warn/strict 时输出；关闭时不出现，便于 ``absent(...)`` 区分
+                  「未监控」与「零违规」）
                 * TaskQueue：``aiia_task_queue_size`` / ``aiia_task_queue_max``
                 * 错误日志：``aiia_recent_errors_5min``
                 * Notification：``aiia_notification_enabled`` /
                   ``aiia_notification_attempts_total{provider="bark|web|sound|system"}``
                   及 success/failure/streak 配套
 
-                **PII 边界**：与 ``/api/system/health`` 一致——所有 metric 值
+                PII 边界：与 ``/api/system/health`` 一致；所有 metric 值
                 都是数值或 enum，绝不暴露 config 字段值 / token / device_key /
                 last_error 原始字符串。
 
-                **失败优雅降级**：任何子项探测失败，对应 metric 直接被跳过；
+                失败优雅降级：任何子项探测失败，对应 metric 直接被跳过；
                 整端点永远 200，最坏情况返回空 body 让监控发现 "metric 消失"
                 而不是 5xx 拖累 scrape budget。
 
@@ -2457,7 +2357,7 @@ class SystemRoutesMixin:
 
             payload = _render_prometheus_metrics()
             # ``content_type``, not ``mimetype``: Werkzeug adds ``; charset=utf-8`` to a
-            # ``text/*`` mimetype itself, so this string would name the charset twice (R861).
+            # ``text/*`` mimetype 时 Werkzeug 会自行追加 charset，勿重复声明。
             return Response(
                 payload,
                 status=200,
@@ -2467,7 +2367,7 @@ class SystemRoutesMixin:
         @self.app.route("/api/system/log-level", methods=["GET"])
         @self.limiter.limit("60 per minute")
         def system_log_level_get() -> ResponseReturnValue:
-            """T3 (cycle 4) / R188：查询当前运行时日志级别。
+            """查询当前运行时日志级别。
 
             ---
             tags:
@@ -2477,7 +2377,7 @@ class SystemRoutesMixin:
                 有效日志级别，以及可被 ``POST`` 接受的 enum 值清单（让 client
                 UI 渲染下拉菜单时不用硬编码）。
 
-                **任意来源** 的请求都允许查询——返回的只是 enum + level 名，
+                任意来源的请求都允许查询；返回的只是 enum + level 名，
                 没有 PII / 敏感信息。rate-limit 60/min 比 POST 宽松（查询无副
                 作用），但仍设了下限避免被滥用做 health-probe substitute。
             responses:
@@ -2524,7 +2424,7 @@ class SystemRoutesMixin:
         @self.app.route("/api/system/log-level", methods=["POST"])
         @self.limiter.limit("30 per minute")
         def system_log_level_post() -> ResponseReturnValue:
-            """T3 (cycle 4) / R188：运行时修改 root logger 日志级别。
+            """运行时修改 root logger 日志级别。
 
             ---
             tags:
@@ -2534,35 +2434,33 @@ class SystemRoutesMixin:
                 （``DEBUG`` 排查具体问题）或拉低（事后恢复 ``WARNING`` 避免
                 stderr 爆量）。
 
-                **幂等性 (idempotent)**：本端点**收敛幂等**。重复用同一个
-                ``level`` 调用 N 次，root logger 最终级别一致 (``new_level``
-                = 第一次设置的值，``old_level`` 则反映上一次调用结果)。这
-                意味着监控 / 自动化脚本可以**安全重试**——网络抖动或临时
-                超时后再次发同一请求不会破坏 logger 状态。
+                幂等性 (idempotent)：本端点收敛幂等。重复用同一个 ``level``
+                调用 N 次，root logger 最终级别一致 (``new_level`` 为第一次
+                设置的值，``old_level`` 反映上一次调用结果)。监控 / 自动化脚本
+                可以安全重试：网络抖动或临时超时后再次发同一请求不会破坏
+                logger 状态。
 
-                **副作用 (non-pure)**：每次成功调用都会向 SSE bus emit
+                副作用 (non-pure)：每次成功调用都会向 SSE bus emit
                 ``log_level_changed`` 事件（监控仪表板能看到「N 秒前又被
                 set 到 DEBUG」），即使 ``new_level`` 与 ``old_level`` 相等。
-                这是设计选择——重复 emit 比"判断是否变化再决定 emit"更简
-                单可靠 (R318 §2 设计 trade-off)。如果未来需要"真"幂等
-                (重复调用不 emit)，应在 SSE bus 侧加 dedupe，不要在端点
-                内 short-circuit (保持 contract 简单)。
+                重复调用即使级别未变也会 emit；若将来要 dedupe，应在 SSE bus
+                侧处理，不在本端点 short-circuit。
 
-                **安全约束**：
+                安全约束：
 
                 * 仅 ``loopback`` 来源（``127.0.0.1`` / ``::1``），或带有效 API token
                   （``Authorization: Bearer <token>`` / ``X-API-Token: <token>``，
-                  见 ``[network_security].api_token``）的请求允许调用——与
+                  见 ``[network_security].api_token``）的请求允许调用，与
                   ``open-config-file`` 同档安全级别，避免远程主机通过
                   web UI 把日志炸到磁盘满；
                 * 只接受 ``DEBUG`` / ``INFO`` / ``WARNING`` / ``ERROR`` /
                   ``CRITICAL`` 5 个 enum 值（大小写不敏感）；其他值返回 400；
-                * 只改 root logger + 所有 handler 级别——**不接受**任意
-                  ``logger_name`` 参数（攻击面最小化）；
-                * 修改**不持久化**：只影响当前进程，重启后回到 env var /
+                * 只改 root logger、它的所有 handler 和 ``werkzeug`` logger 的级别，
+                  不接受任意 ``logger_name`` 参数（攻击面最小化）；
+                * 修改不持久化：只影响当前进程，重启后回到 env var /
                   config 控制的初始级别。运维忘记关回去也不会污染 config。
 
-                rate-limit 30/min（与 ``recent-logs`` 同档）—— 这是一个
+                rate-limit 30/min（与 ``recent-logs`` 同档），属于
                 "偶尔切换" 而不是 "高频调用" 的运维端点。
             parameters:
               - in: body
@@ -2691,8 +2589,7 @@ class SystemRoutesMixin:
         @self.app.route("/api/system/rotate-api-token", methods=["POST"])
         @self.limiter.limit("5 per hour")
         def rotate_api_token() -> ResponseReturnValue:
-            """R195 / Cycle 5：本机管理员请求**轮换** ``api_token``（用于
-            常规凭据 rotation，符合 NIST SP 800-63B 推荐的 30-90 天周期）。
+            """本机管理员轮换 ``api_token``（NIST SP 800-63B 建议 30–90 天周期）。
 
             ---
             tags:
@@ -2700,52 +2597,36 @@ class SystemRoutesMixin:
             description: |
                 生成新的 32-byte URL-safe random token（约 43 字符），写入
                 ``config.toml`` 的 ``[network_security].api_token`` 字段
-                （保留注释 + 原子替换），并通过响应体返回**一次**新 token。
+                （保留注释 + 原子替换），并通过响应体返回一次新 token。
 
-                **幂等性: 不幂等 (non-idempotent)**。每次成功调用都生成**全
-                新**的 random token + 时间戳，旧 token **立即失效**。重复
-                调用 N 次会产生 N 个新 token (后 N-1 个被废弃)，并触发 N
-                次 audit 日志。客户端**绝对不能**重试 — 网络超时**不重发**,
-                而应让用户手动确认是否生成成功 (检查 ``GET /api/system/
-                api-token-info`` 的 ``rotated_at``)。这是 R313 / R318 "非幂
-                等 endpoint 不重试" contract 中**最严格**的 1 个 (security
-                blast radius).
+                幂等性：不幂等 (non-idempotent)。每次成功调用都生成全新的
+                random token + 时间戳，旧 token 立即失效。重复调用 N 次会
+                产生 N 个新 token (后 N-1 个被废弃)，并触发 N 次 audit 日志。
+                客户端绝对不能重试；网络超时不重发，而应让用户手动确认是否
+                生成成功 (检查 ``GET /api/system/api-token-info`` 的
+                ``rotated_at``)。客户端不可自动重试。
 
-                **同步写入 ``api_token_rotated_at``**（R199 / Cycle 7 起）：
-                同一次 ``update_network_security_config`` 调用里把
-                ``[network_security].api_token_rotated_at`` 设为本次 rotation
-                的 ISO-8601 UTC 时间戳（``...Z`` 后缀，与响应体 ``rotated_at``
-                完全一致——见函数体内的「先生成时间戳再写 config」注释）。
-                ``GET /api/system/api-token-info`` 端点（R199）从 config
-                读取这个字段，配合 wall-clock 算出 token age，用于驱动
-                dashboard 按 NIST SP 800-63B 30-90 天周期发轮换告警。
-                如果 admin 后续手动把 ``api_token`` 清空（撤销），R200
-                cascade-clear 会**自动**同步清空 ``api_token_rotated_at``，
-                避免「has_token=false 但 rotated_at 仍是上次时间戳」的
-                「stale ghost」状态。
+                同一次写入会更新 ``api_token_rotated_at``（ISO-8601 UTC）。
+                ``GET /api/system/api-token-info`` 据此计算 age。清空
+                ``api_token`` 时会联动清空 ``api_token_rotated_at``。
 
-                **安全约束**：
+                安全约束：
 
-                * **仅 loopback 来源**（``127.0.0.1`` / ``::1``）允许调用。
-                  ``_is_authorized()`` 用「loopback OR token」复合鉴权 ——
-                  但这个端点**强制**要求 loopback。**不能**用旧 token 直
+                * 仅 loopback 来源（``127.0.0.1`` / ``::1``）允许调用。
+                  ``_is_authorized()`` 用 loopback OR token 复合鉴权，
+                  本端点强制要求 loopback。不能用旧 token 直
                   接换新 token，避免「token 已经泄漏 → 攻击者自动续期」
                   这条攻击路径（业界普遍叫做 「token rotation hijacking」）。
-                * **rate-limit 5/hour**：admin 工具偶尔调，攻击者高频尝试
+                * rate-limit 5/hour：admin 工具偶尔调，攻击者高频尝试
                   立即被限流。
-                * **响应体含明文 token**：这是 rotation 端点的**唯一**返
-                  回时机——admin 必须当场把它复制到 secret manager。后续
-                  ``GET /api/system/...`` 端点**都不**再透出 token。
-                * **R53-F 契约自动覆盖**：``network_security`` 段已经在
-                  ``ConfigManager.get_all()`` 边界被过滤，rotation 写入
-                  后 ``/api/system/health`` / ``--print-config`` 都不会
-                  暴露新 token。
-                * **R193 即时生效**：写入触发 ``invalidate_all_caches()``，
-                  下一次 ``_is_authorized()`` 就**只**接受新 token（旧
-                  token 立刻失效，与传统 rotation 「new token starts
-                  working at T+0，old token stops at T+0」一致）。
+                * 响应体含明文 token：这是 rotation 端点唯一返回时机；
+                  admin 必须当场把它复制到 secret manager。后续
+                  ``GET /api/system/...`` 端点都不再透出 token。
+                * ``ConfigManager.get_all()`` 不返回 token；health / ``--print-config``
+                  不会暴露新值。
+                * 写入后 ``invalidate_all_caches()``，旧 token 立即失效。
 
-                **失败兜底**：写入失败（磁盘满 / 权限错 / config 文件不
+                失败兜底：写入失败（磁盘满 / 权限错 / config 文件不
                 可写）时返回 500 + ``error`` 字段，旧 token 仍然有效，
                 不会让管理员被锁在门外。
             responses:
@@ -2758,7 +2639,7 @@ class SystemRoutesMixin:
                       type: boolean
                     api_token:
                       type: string
-                      description: 新生成的 token；**立即记录到 secret manager**
+                      description: 新生成的 token；须立即记录到 secret manager
                     token_length:
                       type: integer
                       description: |
@@ -2858,7 +2739,7 @@ class SystemRoutesMixin:
         @self.app.route("/api/system/api-token-info", methods=["GET"])
         @self.limiter.limit("30 per minute")
         def api_token_info() -> ResponseReturnValue:
-            """R199 / Cycle 7：返回 API token 的**元数据**（不含 token 本身）。
+            """返回 API token 元数据（不含 token 本身）。
 
             ---
             tags:
@@ -2867,28 +2748,28 @@ class SystemRoutesMixin:
                 给 admin 工具 / dashboard 查询 token age 信息，配合
                 NIST SP 800-63B 推荐的 30-90 天轮换周期发 alert。
 
-                **响应字段**：
+                响应字段：
 
-                - ``has_token``: ``bool`` —— config 里 ``api_token`` 是否已
+                - ``has_token``: ``bool``，config 里 ``api_token`` 是否已
                   设置（非空 + 长度 ≥ 16）。
-                - ``token_length``: ``int | None`` —— token 字符长度，
+                - ``token_length``: ``int | None``，token 字符长度，
                   ``has_token=false`` 时为 ``null``。
-                - ``rotated_at``: ``str`` —— 上次轮换的 ISO-8601 UTC 时间戳
+                - ``rotated_at``: ``str``，上次轮换的 ISO-8601 UTC 时间戳
                   （由 ``POST /api/system/rotate-api-token`` 写入），从未
                   轮换则为空串。
-                - ``age_seconds``: ``int | None`` —— 当前时刻 -
+                - ``age_seconds``: ``int | None``，当前时刻减
                   ``rotated_at`` 的秒差。``rotated_at`` 为空 → ``null``。
 
-                **安全约束**：
+                安全约束：
 
-                * **仅 loopback 来源**——跟 ``rotate-api-token`` 同款。
-                  虽然本端点**不**透出 token，但 token age 仍是敏感信息
+                * 仅 loopback 来源，与 ``rotate-api-token`` 同款。
+                  本端点不透出 token，但 token age 仍是敏感信息
                   （攻击者知道 token 已经用了 89 天可以预测下次 rotation
                   时机）。
-                * **rate-limit 30/min**：admin 工具可能 poll，单端点
+                * rate-limit 30/min：admin 工具可能 poll，单端点
                   30/min 足够 + 防滥用。
 
-                **不会返回 token 本身**——rotation 端点是唯一返回明文
+                不会返回 token 本身；rotation 端点是唯一返回明文
                 token 的时机。如果你忘了存上次返回的 token，唯一恢复
                 路径是 ``POST /api/system/rotate-api-token`` 再轮换一次。
             responses:
@@ -2965,8 +2846,8 @@ class SystemRoutesMixin:
                 ns.get("api_token_rotated_at", "") if isinstance(ns, dict) else ""
             )
 
-            # `_safe_token_age_seconds` / `aiia_token_age_seconds` Prom
-
+            # 与 Prometheus 的 ``aiia_token_age_seconds``（``_safe_token_age_seconds``）
+            # 共用同一个计算函数。它是纯函数，遇到脏数据也不写日志。
             age_seconds = _compute_age_seconds_from_iso(rotated_at)
 
             return (
@@ -2982,24 +2863,23 @@ class SystemRoutesMixin:
                 200,
             )
 
-        # NOTE(feat-remove-test): 设置页"活动面板"已下线（同上）。
-        # 此 endpoint 仍**保留**：MCP 服务器的 ``aiia://server/info`` 资源靠它取 Web UI
-        # 进程的日志（``recent_logs`` 子块，见 ``server._fetch_recent_logs_cached``），
-        # CI 调试、用户支持工单时也手动 curl 查看最近日志
-        # （``curl /api/system/recent-logs?limit=50``）；本项目自己的页面、VS Code 面板
-        # 和扩展不调用它（R1085）。
+        # 设置页的「活动面板」已经下线。这个端点仍然保留：MCP 服务器的
+        # ``aiia://server/info`` 资源靠它取 Web UI 进程的日志（``recent_logs`` 子块，
+        # 见 ``server._fetch_recent_logs_cached``）。CI 调试和支持工单也会手动 curl 它
+        # （``curl /api/system/recent-logs?limit=50``）。本项目自己的页面、VS Code 面板
+        # 和扩展不调用它。
         @self.app.route("/api/system/recent-logs", methods=["GET"])
         @self.limiter.limit("30 per minute")
         def recent_logs() -> ResponseReturnValue:
-            """返回 ``enhanced_logging`` ring buffer 里最近 N 条 WARN/ERROR（R52-B）。
+            """返回 ``enhanced_logging`` ring buffer 里最近 N 条 WARN/ERROR。
 
             ---
             tags:
               - System
             description: |
-                给运维脚本 / 监控系统拉取最近的 WARNING/ERROR 日志摘要，**已脱敏**
-                （password / sk- key / ghp_ token 等被 ``LogSanitizer`` 替换为
-                ``***REDACTED***``）、单条 message 截断到 500 字符。
+                给运维脚本 / 监控系统拉取最近的 WARNING/ERROR 日志摘要，已脱敏
+                （password / sk- key / ghp_ token 等由 ``LogSanitizer`` 替换为
+                固定占位符）、单条 message 截断到 500 字符。
 
                 ``limit`` query 参数可选，默认 50，上限 200（即 ring buffer 容量）；
                 返回顺序按时间正序（旧 → 新）。
@@ -3009,7 +2889,7 @@ class SystemRoutesMixin:
                 (1) 不经过 MCP 也能直接看 Web UI 进程的日志（``curl``、监控脚本；本项目
                 自己的页面、VS Code 面板和扩展不调用它）；(2) 默认 20 条不够时可以拿更多。
 
-                **任意来源** 的请求都允许查询——payload 已脱敏，无敏感信息。
+                任意来源的请求都允许查询；payload 已脱敏，无敏感信息。
                 rate-limit 30/min 比 sse-stats 更紧（500 字节/条 × 200 条 ≈ 100KB
                 相对昂贵），避免被滥用做日志爬取。
             parameters:
@@ -3100,21 +2980,21 @@ class SystemRoutesMixin:
                   properties:
                     success:
                       type: boolean
-                      description: 探测是否成功 (loopback 调用永远 true)
+                      description: 探测是否成功（通过鉴权的调用永远 true）
                     editor:
                       type: [string, "null"]
-                      description: 默认编辑器命令名 (例如 "code" / "subl"); 未探测到则 null
+                      description: 默认编辑器命令名（例如 "code" / "subl"）；未探测到则 null
                     editor_available:
                       type: boolean
                       description: 是否存在可用编辑器
                     system_fallback_available:
                       type: boolean
-                      description: 是否存在系统 open 后备 (xdg-open / open)
+                      description: 是否存在系统 open 后备（xdg-open / open）
                     allowed_paths:
                       type: array
                       items:
                         type: string
-                      description: 允许打开的配置文件绝对路径列表 (R20 安全策略)
+                      description: 允许打开的配置文件绝对路径列表（白名单）
                     primary_path:
                       type: [string, "null"]
                       description: allowed_paths 的第一项，即「打开配置文件」默认打开的那个；列表为空时为 null

@@ -1,4 +1,4 @@
-"""R914: a request that one limit refuses is not let through by another limit.
+"""When one rate limit refuses, another limit must not let the request through.
 
 Every route that carries no limit of its own falls under the default limits of
 the Web UI, ``60 per minute`` and ``10 per second`` (``GET /``, ``/api/health``,

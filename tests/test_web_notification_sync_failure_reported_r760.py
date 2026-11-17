@@ -1,14 +1,8 @@
-"""R760: a notification setting the server did not take is reported.
+"""A failed notification-settings sync must be visible on the page.
 
-Every change in the notification settings is applied in the browser at once and
-sent to the server in the background (the server needs it for Bark and the
-other channels).  A failed request used to leave only a console line behind, so
-the page kept showing a Bark switch that the server never received, and the next
-page load went back to the server's value without a word.  The feedback config
-next to it has always reported its failures.
-
-These tests run the real ``settings-manager.js`` in Node; only fetch and the
-status line are faked.
+The UI applies changes locally and POSTs them for Bark and other channels.
+These tests run ``settings-manager.js`` in Node with fetch and the status line
+stubbed.
 """
 
 from __future__ import annotations

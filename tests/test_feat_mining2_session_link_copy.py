@@ -1,15 +1,7 @@
-"""mining-cycle-2 §3.2 — task deep-link copy 回归测试
+"""任务深链复制：helper、双击分流与 ``_writeToClipboard`` 抽取。
 
-覆盖：
-- ``buildTaskDeepLink(taskId, base?)`` helper 存在 + 正确构造 URL
-- ``copyTaskLinkToClipboard(taskId)`` helper 存在 + 调
-  ``buildTaskDeepLink`` + 调 ``_writeToClipboard``
-- task tab textSpan dblclick 现在分流：
-  - 普通 dblclick → ``copyTaskIdToClipboard``
-  - Shift+dblclick → ``copyTaskLinkToClipboard``
-- ``window.copyTaskLinkToClipboard`` + ``window.buildTaskDeepLink``
-  暴露
-- ``_writeToClipboard`` 被抽取为低阶 helper（架构清晰度回归）
+``buildTaskDeepLink`` / ``copyTaskLinkToClipboard`` 存在且挂到 window；
+普通双击复制 ID，Shift+双击复制链接；剪贴板写入经单一 ``_writeToClipboard``。
 """
 
 from __future__ import annotations
@@ -80,10 +72,7 @@ class TestCopyLinkHelper(unittest.TestCase):
 
 
 class TestLowLevelHelperExtracted(unittest.TestCase):
-    """mining-2 §3.2 重构 invariant：``_writeToClipboard`` 必须被抽取出来
-    作为独立低阶 helper，``copyTaskIdToClipboard`` 与 ``copyTaskLinkToClipboard``
-    都通过它写剪贴板，避免双 path 逻辑重复两次。
-    """
+    """``copyTaskIdToClipboard`` 与 ``copyTaskLinkToClipboard`` 均经 ``_writeToClipboard``。"""
 
     src = MULTI_TASK_JS.read_text(encoding="utf-8")
 
@@ -109,12 +98,7 @@ class TestLowLevelHelperExtracted(unittest.TestCase):
         )
 
     def test_no_duplicated_execcommand(self) -> None:
-        """``document.execCommand("copy")`` 不再在 ``multi_task.js`` 里出现。
-
-        mining-2 时它**只出现一次**（在 ``_writeToClipboard`` 内）；R810 起
-        ``_writeToClipboard`` 也委托给 ``DOMSecurity.writeTextToClipboard``，
-        整个页面只剩 ``dom-security.js`` 里这一份选区复制实现。
-        """
+        """``multi_task.js`` 内不得再直接调用 ``document.execCommand("copy")``。"""
         count = len(re.findall(r"""execCommand\(\s*['"]copy['"]""", self.src))
         self.assertEqual(
             count,

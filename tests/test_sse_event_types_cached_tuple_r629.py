@@ -1,4 +1,4 @@
-"""R629 - cached sorted SSE event type tuple."""
+"""SSE event types are exposed as a cached sorted tuple."""
 
 from __future__ import annotations
 

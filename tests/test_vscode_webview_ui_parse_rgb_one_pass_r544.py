@@ -1,4 +1,4 @@
-"""R544 regression coverage for allocation-light VS Code webview UI RGB parsing."""
+"""Allocation-light VS Code webview UI RGB parsing."""
 
 from __future__ import annotations
 

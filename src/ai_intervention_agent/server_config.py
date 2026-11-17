@@ -1,4 +1,4 @@
-"""MCP 服务器配置与工具函数 — 配置数据类、常量、输入验证、响应解析。"""
+"""MCP 服务器配置与工具函数：配置数据类、常量、输入验证、响应解析。"""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ from ai_intervention_agent.runtime_constants import (
 )
 
 if TYPE_CHECKING:
-    # 仅出现在字符串化的类型注解中，ruff 看不到使用——用 noqa 显式声明。
+    # 仅出现在字符串化的类型注解中，ruff 看不到使用，所以用 noqa 显式声明。
     from mcp.types import ContentBlock, ImageContent, TextContent  # noqa: F401
 
 
@@ -66,13 +66,17 @@ MAX_MESSAGE_LENGTH = 1_000_000
 MAX_OPTION_LENGTH = 10_000
 # An option longer than MAX_OPTION_LENGTH is cut there and gets the mark, so the
 # longest option the server ever shows (and so the longest one a user can tick) is
-# MAX_STORED_OPTION_LENGTH. The submit routes must take that back (R858).
+# MAX_STORED_OPTION_LENGTH. Submit routes must enforce the same stored cap.
 OPTION_TRUNCATION_MARK = "..."
 MAX_STORED_OPTION_LENGTH = MAX_OPTION_LENGTH + len(OPTION_TRUNCATION_MARK)
 
 
 class WebUIConfig(BaseModel):
-    """Web UI 服务配置：host, port, timeout, max_retries, retry_delay"""
+    """Web UI 服务配置。
+
+    字段：host、port、language、timeout（配置文件里的键是 ``http_request_timeout``）、
+    max_retries、retry_delay、external_base_url、mdns_hostname、trusted_hosts。
+    """
 
     PORT_MIN: ClassVar[int] = 1
     PORT_MAX: ClassVar[int] = 65535
@@ -126,7 +130,7 @@ class WebUIConfig(BaseModel):
     @field_validator("timeout")
     @classmethod
     def clamp_timeout(cls, v: int) -> int:
-        # 警告里写配置文件里的键名（字段 ``timeout`` 读的是 http_request_timeout，R1086）
+        # 警告里写配置文件里的键名（字段 ``timeout`` 对应 ``http_request_timeout``）
         return clamp_value(
             v, cls.TIMEOUT_MIN, cls.TIMEOUT_MAX, "web_ui.http_request_timeout"
         )
@@ -161,7 +165,7 @@ class FeedbackConfig(BaseModel):
     @classmethod
     def clamp_timeout(cls, v: int) -> int:
         # 配置文件里现行的键是 backend_max_wait / frontend_countdown（timeout /
-        # auto_resubmit_timeout 是旧名）；警告要写用户在文件里看得到的那个（R1086）
+        # auto_resubmit_timeout 是旧名）；警告写用户在文件里看到的键名
         return clamp_value(
             v, FEEDBACK_TIMEOUT_MIN, FEEDBACK_TIMEOUT_MAX, "feedback.backend_max_wait"
         )
@@ -267,7 +271,14 @@ def get_feedback_config() -> FeedbackConfig:
 def calculate_backend_timeout(
     auto_resubmit_timeout: int, max_timeout: int = 0, infinite_wait: bool = False
 ) -> int:
-    """计算后端等待超时：前端倒计时 + 缓冲，0 表示无限等待"""
+    """计算后端等待超时（秒）。
+
+    ``infinite_wait`` 为真时返回 0，表示无限等待。倒计时大于 0 时返回
+    ``min(max(倒计时 + 缓冲, BACKEND_MIN), max_timeout)``，所以 ``max_timeout`` 小于
+    ``BACKEND_MIN`` 时它说了算。倒计时是 0 或负数（前端不倒计时）时返回
+    ``max(max_timeout, BACKEND_MIN)``。``max_timeout`` 不大于 0 时用
+    ``feedback.backend_max_wait``。
+    """
     if infinite_wait:
         return 0
 
@@ -289,7 +300,7 @@ def get_feedback_prompts() -> tuple[str, str]:
 
 
 def pick_resubmit_text(first: str, attempt: int) -> str:
-    """连续第 ``attempt`` 轮没人回答时，AI 该读的那句；``first`` 是第 1 轮的那句（R1099）。
+    """连续第 ``attempt`` 轮没人回答时，AI 该读的那句；``first`` 是第 1 轮的那句。
 
     配置里没有 ``resubmit_followups`` 时每一轮都是 ``first``。
     """
@@ -305,7 +316,7 @@ def _append_prompt_suffix(
     """为用户反馈类文本追加 prompt_suffix（若已存在则不重复追加）。
 
     ``loop_phase`` 和 ``header_label`` 是任务的两个值：``prompt_suffix_presets`` 里有项符合它们时，
-    追加那一项的后缀（R1099）。
+    追加那一项的后缀。
     """
     config = get_feedback_config()
     prompt_suffix = pick_prompt_suffix(
@@ -333,7 +344,11 @@ def _make_resubmit_response(as_mcp: bool = True) -> list | dict:
 
 
 def _normalize_option_default(value: Any) -> bool:
-    """把任意输入归一化为 bool（接受 true/false/1/0/"true"/"false"/"yes"/"no"）。"""
+    """把任意输入归一化为 bool。
+
+    bool 原样返回；数字非 0 为真；字符串 ``true``、``1``、``yes``、``y``、``on``、``selected``
+    （不分大小写、去掉首尾空白）为真，其余字符串为假；其他类型为假。
+    """
     if isinstance(value, bool):
         return value
     if isinstance(value, (int, float)):
@@ -353,7 +368,7 @@ def validate_input_with_defaults(
         raise ValueError("prompt 必须是字符串类型") from None
     if len(cleaned_prompt) > MAX_MESSAGE_LENGTH:
         logger.warning(
-            f"prompt 长度过长 ({len(cleaned_prompt)} 字符)，将被截断到 {MAX_MESSAGE_LENGTH}"
+            f"prompt 长度过长 ({len(cleaned_prompt)} 字符)，只保留前 {MAX_MESSAGE_LENGTH} 个字符并加省略号"
         )
         cleaned_prompt = cleaned_prompt[:MAX_MESSAGE_LENGTH] + "..."
 
@@ -367,7 +382,7 @@ def clean_predefined_options(
     """清理选项：任务显示的标签，以及同一位置上 AI 是否推荐它。
 
     ``interactive_feedback``（经 ``validate_input_with_defaults``）和 ``POST /api/tasks``
-    共用这一份规则（R930），同样的选项从哪个入口进来都得到同样的任务：标签去掉首尾空白，
+    共用这一份规则，入口不同结果一致：标签去掉首尾空白，
     空白标签连同它的推荐一起丢掉，超过 ``MAX_OPTION_LENGTH`` 的标签截到这个长度并加
     ``OPTION_TRUNCATION_MARK``。
     """
@@ -413,7 +428,7 @@ def clean_predefined_options(
 
             if len(cleaned_option) > MAX_OPTION_LENGTH:
                 logger.warning(
-                    f"选项过长 ({len(cleaned_option)} 字符)，将被截断到 {MAX_OPTION_LENGTH}"
+                    f"选项过长 ({len(cleaned_option)} 字符)，只保留前 {MAX_OPTION_LENGTH} 个字符并加省略号"
                 )
                 cleaned_option = (
                     cleaned_option[:MAX_OPTION_LENGTH] + OPTION_TRUNCATION_MARK
@@ -468,7 +483,7 @@ def _generate_task_id() -> str:
 def get_target_host(host: str) -> str:
     """将不可直连的监听地址转换为客户端可访问地址（如 localhost）
 
-    返回的是**主机地址**，不是 URL 里的写法：IPv6 字面量不带方括号。它要原样交给
+    返回的是主机地址，不是 URL 里的写法：IPv6 字面量不带方括号。它要原样交给
     ``getaddrinfo`` 之类的套接字接口（``is_web_service_running``），拼 URL 请用
     :func:`get_target_base_url` / :func:`format_url_host`。
     """
@@ -742,7 +757,7 @@ def _process_image(image: dict, index: int) -> tuple[ImageContent | None, str | 
 def _options_one_per_line(options: list[str]) -> str:
     """每个选项一行、以 ``- `` 开头；选项内部的换行缩进两格。
 
-    选项本身可以含 ``, ``，用逗号连起来时 AI 分不出选项的边界（R973）。
+    选项本身可以含逗号，拼成一行时 AI 无法区分边界。
     """
     return "\n".join("- " + option.replace("\n", "\n  ") for option in options)
 

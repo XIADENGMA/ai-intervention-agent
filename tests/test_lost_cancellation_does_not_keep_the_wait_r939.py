@@ -1,22 +1,7 @@
-"""R939 回归护栏：取消在 HTTP 客户端里丢了，等待也照样结束，后台不留轮询。
+"""丢失的 HTTP 取消仍须结束等待，后台不留轮询。
 
-背景：
-
-- R905 的真实进程测试（等待中按 Ctrl-C）在全量 CI 里偶发「the child did not exit」。压力复现
-  （400 次里 1 次）抓到的现场：主任务停在 ``wait_for_task_completion`` 的 ``finally`` 里等轮询任务
-  结束；轮询任务被取消过（cancelling），却已经在下一轮的睡眠里，取消丢了；关闭任务的请求一直
-  没发出去。
-- 根因：外部取消碰上请求自己的超时时，httpx（经 anyio）抛出 ``ReadTimeout``，而不是
-  ``CancelledError``（anyio 4.14.2、httpx 0.28.1、httpcore 1.0.9、Python 3.11：超时设成服务端的
-  延迟时，600 次取消里有 6 次变成 ``ReadTimeout``）。``_fetch_result`` 把它当作一次失败的请求吞掉，
-  轮询循环只靠取消结束，于是一直转下去，``finally`` 一直等它：只取消一次的等待（``asyncio.run``
-  收到 Ctrl-C）进程不退出、任务不关；等待正常超时时工具调用不返回。MCP runner 的 anyio 取消
-  在每个 ``await`` 上重来一次，经由 ``await poll_task`` 落到轮询任务上，这条路以前就不受影响，
-  最后一个测试是它的对照。
-
-现在等待结束时先 set ``stopping``、叫醒睡着的轮询，再取消两个后台任务；轮询每次请求回来、重启
-Web UI 之后都检查 ``stopping``，SSE 每读一行也检查。这里用一个客户端桩模拟丢失的取消：轮询的
-第一个请求被取消时抛 ``ReadTimeout``。
+取消与请求超时叠加时 httpx 可能抛 ``ReadTimeout`` 而非 ``CancelledError``，轮询会一直转。
+契约：``stopping`` 标志、唤醒睡眠中的轮询、取消后台任务；轮询与 SSE 循环检查 ``stopping``。
 """
 
 from __future__ import annotations

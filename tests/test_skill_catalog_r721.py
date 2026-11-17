@@ -1,12 +1,8 @@
-"""R721 · skill / slash-command catalogue behind the feedback box's ``/`` picker.
+"""Skill / ``/`` picker catalogue from ``[feedback] skill_dirs``.
 
-``ai_intervention_agent.skill_catalog`` turns ``[feedback] skill_dirs`` into the
-rows the picker shows. These tests pin the parts that are easy to get subtly
-wrong on real machines: the hand-written front-matter reader (no PyYAML
-dependency), the choice of the word inserted after ``/`` (63 of 229 skills in
-one real library have non-ASCII display names), directory discovery (hidden
-``.system`` folders, nested skills, symlink loops, dedupe priority) and the
-bounds that keep a hostile directory from stalling the Web UI.
+Covers the hand-written front-matter reader (no PyYAML), slash token choice with non-ASCII names,
+directory discovery (``.system``, nesting, symlink loops, dedupe), and bounds against slow hostile
+trees.
 """
 
 from __future__ import annotations

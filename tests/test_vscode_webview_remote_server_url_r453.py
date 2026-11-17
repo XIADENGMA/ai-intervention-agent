@@ -1,10 +1,6 @@
-"""R453 · VS Code webview server URL must be remote-safe.
+"""VS Code webview 中的服务 URL 须适配 Remote/Codespaces。
 
-VS Code's Remote/Codespaces guidance warns that `localhost` inside webview
-content points at the UI/browser side, not necessarily the remote extension
-host. The extension host should keep using the configured direct server URL,
-while browser-side webview fetch/SSE URLs should use `vscode.env.asExternalUri`
-when VS Code can provide a forwarded URL.
+扩展主机侧用配置的直接地址；webview 内 fetch/SSE 在可用时用 ``vscode.env.asExternalUri`` 转发。
 """
 
 from __future__ import annotations

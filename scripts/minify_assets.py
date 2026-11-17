@@ -1,25 +1,7 @@
 #!/usr/bin/env python3
-"""
-静态资源压缩脚本
+"""为 ``static/js`` 与 ``static/css`` 生成 ``.min.js`` / ``.min.css``（需 rjsmin / rcssmin）。
 
-功能说明：
-    压缩 JavaScript 和 CSS 文件，减少文件大小，提升加载速度。
-
-使用方法：
-    python scripts/minify_assets.py [--check] [--force]
-
-参数说明：
-    --check: 只检查是否需要压缩，不执行压缩
-    --force: 强制重新压缩所有文件
-
-依赖：
-    - rjsmin: JavaScript 压缩 (pip install rjsmin)
-    - rcssmin: CSS 压缩 (pip install rcssmin)
-
-注意事项：
-    - 压缩后的文件保存为 .min.js / .min.css
-    - 原始文件不会被修改
-    - 仅压缩 static/js 和 static/css 目录下的文件
+``python scripts/minify_assets.py [--check] [--force]``；源文件不改，只写旁路 ``.min.*``。
 """
 
 import argparse

@@ -1,4 +1,4 @@
-"""R566 regression coverage for VS Code webview sanitizer NodeList traversal."""
+"""VS Code webview 清理器按 NodeList 反向遍历，不用 ``Array.from`` + ``reverse``。"""
 
 from __future__ import annotations
 

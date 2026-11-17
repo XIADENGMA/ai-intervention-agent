@@ -1,9 +1,6 @@
 """protocol.py 单元测试。
 
-目标：
-- 锁定 PROTOCOL_VERSION 为语义化版本
-- 锁定 capabilities 返回字段集合（结构变更即失败，强制同步更新客户端契约）
-- 锁定 clock 的单位与单调性（毫秒整数）
+检查 PROTOCOL_VERSION、capabilities 字段集合，以及 clock 的毫秒单调字段。
 """
 
 from __future__ import annotations
@@ -57,12 +54,12 @@ class TestGetCapabilities(unittest.TestCase):
         self.assertFalse(caps["features"]["sse"])
 
     def test_baseline_feature_keys_are_stable(self):
-        """核心 feature key 名不应变化：这是前后端契约锁。"""
+        """feature key 名不应变化：这是前后端契约锁。"""
         caps = get_capabilities("1.0.0")
         expected = {"sse", "polling", "multi_task", "capabilities_endpoint", "clock"}
         self.assertTrue(
             expected.issubset(caps["features"].keys()),
-            f"features 缺少基线键: expected⊂{expected}, got={set(caps['features'].keys())}",
+            f"features 缺少基线键：expected⊂{expected}, got={set(caps['features'].keys())}",
         )
 
     def test_all_fields_json_serializable(self):

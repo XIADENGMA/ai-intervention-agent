@@ -1,10 +1,8 @@
-"""R452 task-count counter decision invariants.
+"""Task-queue pending/active/completed counters stay unimplemented on purpose.
 
-The tempting optimization is to maintain pending/active/completed counters on
-every mutation. For the current product shape that is extra shared state, not a
-measured win: TaskQueue defaults to max_tasks=10, completed tasks are cleaned
-quickly, and correctness of status transitions matters more than shaving a tiny
-O(n) loop.
+Maintaining counters on every mutation adds shared state without a measured win:
+``max_tasks`` defaults to 10, completed tasks are cleaned quickly, and status
+transition correctness matters more than a small O(n) scan.
 """
 
 from __future__ import annotations
@@ -17,8 +15,8 @@ from ai_intervention_agent.task_queue import TaskQueue
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TASK_QUEUE_PY = REPO_ROOT / "src" / "ai_intervention_agent" / "task_queue.py"
-PERF_DOC_EN = REPO_ROOT / "docs" / "perf-mcp-cold-start.md"
-PERF_DOC_ZH = REPO_ROOT / "docs" / "perf-mcp-cold-start.zh-CN.md"
+PERF_DOC_EN = REPO_ROOT / "docs" / "performance.md"
+PERF_DOC_ZH = REPO_ROOT / "docs" / "performance.zh-CN.md"
 
 
 def _task_queue_source() -> str:
@@ -69,12 +67,10 @@ def test_counter_decision_is_documented_bilingually() -> None:
     english = PERF_DOC_EN.read_text(encoding="utf-8")
     chinese = PERF_DOC_ZH.read_text(encoding="utf-8")
 
-    assert "R452 counter decision" in english
     assert "max_tasks=10" in english
     assert "maintained counters" in english
     assert "benchmark shows queue stats as a bottleneck" in english
 
-    assert "R452 计数器决策" in chinese
     assert "max_tasks=10" in chinese
-    assert "维护型 counters" in chinese
+    assert "维护型 counter" in chinese
     assert "benchmark" in chinese

@@ -1,14 +1,6 @@
-"""interactive_feedback MCP 工具 annotations 契约测试。
+"""``interactive_feedback`` 的 MCP ``ToolAnnotations`` 须完整暴露。
 
-目标
-----
-锁定 `mcp.list_tools()` 协议输出中包含 `ToolAnnotations`，
-让 client (ChatGPT / Claude Desktop / Cursor) 能正确识别工具语义：
-- 不是破坏性操作（不弹"危险操作"二次确认）
-- 不是只读操作（client 知道会有副作用）
-- 涉及外部交互（与人和通知服务交互）
-
-防止后续重构误删 annotations，导致 client 退回到「默认按破坏性处理」的体验。
+client 据此判断非破坏性、有副作用、开放世界交互；缺失时易按危险操作二次确认。
 """
 
 from __future__ import annotations
@@ -46,7 +38,7 @@ class TestInteractiveFeedbackAnnotations(unittest.TestCase):
         self.assertIsNotNone(_resolved_tool())
 
     def test_annotations_attached(self) -> None:
-        """annotations 字段不能为 None —— 否则 client 退回默认严格模式。"""
+        """annotations 字段不能为 None，否则 client 退回默认严格模式。"""
         self.assertIsNotNone(_resolved_annotations())
 
     def test_title_is_human_friendly(self) -> None:

@@ -1,45 +1,7 @@
-"""R20.13 · packages/vscode 性能审计源码级 lock。
+"""源码级锁：VS Code 扩展激活与 webview 首屏路径的性能相关写法。
 
-背景
-----
-R20.4-R20.11 完成 MCP server 侧 cold-start 优化（425 ms → 156 ms 主进程
-+ 1922 ms → 203 ms Web UI 子进程），R20.12 完成浏览器运行时优化
-（``mathjax-loader.js`` defer + inline locale + ``createImageBitmap``）。
-
-R20.13 把刀对准 VSCode 插件的扩展宿主（extension host）+ webview 渲染
-路径，目标是把「VSCode 启动 → Activity Bar 出现 → webview 首屏 ready」
-的端到端延迟再压一层。
-
-R20.13 一共改 6 个点，都在本文件锁住：
-
-A. ``extension.ts::BUILD_ID`` IIFE → ``getBuildId()`` lazy + ``fs.existsSync(.git)``
-   守卫。pre-fix 在生产 VSIX（``__BUILD_SHA__`` 未替换 + ``.git`` 不存在）
-   仍会跑 ``execSync('git rev-parse --short HEAD')`` 付 ~10 ms 代价；
-   post-fix 一次 ``existsSync`` ~5-20 µs 直接跳过。
-
-B. ``webview.ts::WebviewProvider`` 接受 ``extensionVersion: string`` 构造器
-   参数；不再每次 ``_getHtmlContent`` 调 ``vscode.extensions.getExtension``
-   注册表查表。
-
-C. ``extension.ts::activate`` 改 ``async``；``hostLocales`` 加载从串行
-   ``fs.readFileSync`` 切到并行 ``Promise.all + fs.promises.readFile``。
-
-D. ``webview-ui.js::ensureI18nReady`` 启动只 eager-register active 语言 +
-   ``en`` fallback，不再 ``Object.keys(__AIIA_I18N_ALL_LOCALES) + 循环 register``。
-   ``applyServerLanguage`` 接 ``ensureLocaleRegistered`` lazy hook 做运行时
-   切语言时的补注册，保留 i18n fallback 合约。
-
-E. ``webview.ts::_getHtmlContent`` 用 ``_cachedInlineAllLocalesJson`` 缓存
-   ``safeJsonForInlineScript(allLocales)`` 序列化结果。键由 locale 名 +
-   各 locale entry 字典 key 数组成的 signature 字符串决定。
-
-F. ``webview.ts::_getHtmlContent`` 直接读 ``this._extensionVersion``；不再
-   ``vscode.extensions.getExtension('xiadengma.ai-intervention-agent')`` 查表
-   （与 B 同源，B 是写入侧、F 是读取侧）。
-
-为什么测试都写在 Python 端：本仓库 ci_gate 唯一驱动器是 pytest，
-所有 dev-experience guard / source-text invariant 集中放 ``tests/`` 下，
-一次 ``make ci`` 全跑完，不需要为单条 source-text guard 另开 mocha/jest job。
+覆盖 lazy ``getBuildId``（``existsSync(.git)`` 先于 ``execSync``）、构造器注入版本号、
+并行读 locale、精简 i18n 注册与缓存 inline locales JSON 等六点（见各 ``test_*``）。
 """
 
 from __future__ import annotations
@@ -120,29 +82,26 @@ def test_a_no_top_level_build_id_iife() -> None:
         text,
     ), (
         "extension.ts 顶层不应再有 ``const BUILD_ID = (() => {...})()`` IIFE；"
-        " 它在模块加载即跑 execSync，违背 R20.13-A 设计。"
+        "模块加载即跑 execSync，应避免。"
     )
 
 
 def test_a_get_build_id_uses_fs_existsSync_for_git_dir() -> None:
     """``getBuildId`` 函数体必须先 ``fs.existsSync(.../.git)`` 才 ``execSync``。
 
-    这是核心收益：production VSIX 没有 ``.git``，``existsSync`` 一次
-    ~5-20 µs 直接走 ``return 'dev'``，跳过 ~10 ms execSync。
+    production VSIX 无 ``.git`` 时 ``existsSync`` 约 ~5-20 µs 即
+    ``return 'dev'``，跳过 ~10 ms ``execSync``。
     """
     text = _read(EXTENSION_TS)
     body = _extract_function_body_after(text, r"function\s+getBuildId\s*\(\s*\)")
     assert re.search(r"fs\.existsSync\s*\([^)]*\.git", body), (
         "getBuildId 必须含 ``fs.existsSync(... '.git' ...)`` 守卫；"
-        " 缺它则生产 VSIX 仍会付 ~10 ms execSync 代价（违背 R20.13-A 设计）。"
+        "缺它则生产 VSIX 仍会付 ~10 ms execSync 代价。"
     )
 
 
 def test_a_get_build_id_existsSync_precedes_execSync() -> None:
-    """``existsSync`` 必须在 ``execSync`` 之前 — 这是「能不 fork+exec 就别 fork+exec」的核心。
-
-    若顺序倒了（先 execSync 再 existsSync），R20.13-A 优化原地复活成 pre-fix 行为。
-    """
+    """``getBuildId`` 中 ``fs.existsSync`` 必须出现在 ``execSync`` 之前。"""
     text = _read(EXTENSION_TS)
     body = _extract_function_body_after(text, r"function\s+getBuildId\s*\(\s*\)")
     exists_match = re.search(r"fs\.existsSync\s*\(", body)
@@ -219,14 +178,7 @@ def test_b_constructor_assigns_extension_version() -> None:
 
 
 def test_f_get_html_content_does_not_call_get_extension() -> None:
-    """``_getHtmlContent`` 函数体不应再调 ``vscode.extensions.getExtension(...)``。
-
-    pre-fix 每次 HTML 渲染都查一次 host extension registry (~1-3 ms)；
-    post-fix 一次 activate 就把版本号传给构造器，渲染零查表。
-
-    匹配模式带 ``\\s*\\(``，避免误伤注释里解释 R20.13 设计动机的
-    ``vscode.extensions.getExtension`` 文字（没有跟着括号说明不是调用）。
-    """
+    """``_getHtmlContent`` 不得调用 ``vscode.extensions.getExtension(...)``（版本由构造器注入）。"""
     text = _read(WEBVIEW_TS)
     body = _extract_function_body_after(
         text, r"_getHtmlContent\s*\(\s*webview:\s*vscode\.Webview\s*\)\s*:\s*string"
@@ -287,8 +239,8 @@ def test_c_activate_is_async() -> None:
     assert re.search(
         r"async\s+function\s+activate\s*\([^)]*\)\s*:\s*Promise<\s*void\s*>", text
     ), (
-        "extension.ts ``activate`` 应当签名为 ``async function activate(context):"
-        " Promise<void>``；改 async 是 R20.13-C 让 locale 并行 readFile 的前置条件。"
+        "extension.ts ``activate`` 应为 ``async function activate(context):"
+        " Promise<void>``，以便 locale 并行 readFile。"
     )
 
 
@@ -342,7 +294,7 @@ def test_c_activate_no_top_level_fs_readFileSync_for_locales() -> None:
     for pat in locale_sync_patterns:
         assert not re.search(pat, body), (
             f"activate 不应再用 ``fs.readFileSync`` 同步加载 locale（pattern: {pat}）；"
-            " 改 ``fs.promises.readFile + Promise.all`` 才是 R20.13-C 设计。"
+            "应使用 ``fs.promises.readFile + Promise.all``。"
         )
 
 
@@ -367,7 +319,7 @@ def test_d_ensure_i18n_ready_only_eager_registers_active_plus_en() -> None:
     iife_body = _extract_block_by_brace(text, iife_match.end() - 1)
     assert "Object.keys(allLocales)" not in iife_body, (
         "ensureI18nReady IIFE 不应再 ``Object.keys(allLocales)`` 全量循环 register；"
-        " R20.13-D 设计是只 eager-register active + 'en'。"
+        "只 eager-register active 与 'en'。"
     )
 
 
@@ -390,17 +342,11 @@ def test_d_ensure_i18n_ready_registers_active_and_en_fallback() -> None:
 
 
 def test_d_ensure_locale_registered_helper_exists() -> None:
-    """``webview-ui.js`` 应当定义 ``function ensureLocaleRegistered``，
-    ``applyServerLanguage`` runtime 切换语言时按需补注册。
-
-    没这个 helper，R20.13-D 的「只 register active + en」会让 server 推送
-    ``langDetected`` 到一个未 register 的 locale 时 silently fallback 到英文，
-    破坏 i18n 合约。
-    """
+    """须定义 ``ensureLocaleRegistered``，供 ``applyServerLanguage`` 在切换语言时补注册 locale。"""
     text = _read(WEBVIEW_UI_JS)
     assert re.search(r"function\s+ensureLocaleRegistered\s*\(", text), (
         "webview-ui.js 应定义 ``function ensureLocaleRegistered(targetLang)`` helper；"
-        " 缺它则 R20.13-D 启动期省的 µs 换不来运行时 i18n 正确性。"
+        "缺它则切换语言时无法补注册 locale。"
     )
 
 
@@ -416,7 +362,7 @@ def test_d_apply_server_language_calls_ensure_locale_registered() -> None:
     setlang_match = re.search(r"i18n\.setLang\s*\(", body)
     assert ensure_match, (
         "applyServerLanguage 应在切语言前调 ``ensureLocaleRegistered(normalized)``"
-        " 补注册（R20.13-D fallback hook）"
+        " 补注册"
     )
     assert setlang_match, "applyServerLanguage 应当含 ``i18n.setLang(...)``"
     assert ensure_match.start() < setlang_match.start(), (
@@ -462,8 +408,7 @@ def test_e_get_html_content_uses_cached_inline_all_locales() -> None:
         text, r"_getHtmlContent\s*\(\s*webview:\s*vscode\.Webview\s*\)\s*:\s*string"
     )
     assert "_cachedInlineAllLocalesJson" in body, (
-        "_getHtmlContent 应当查 ``this._cachedInlineAllLocalesJson`` 缓存；"
-        " 不查等于没做 R20.13-E"
+        "_getHtmlContent 应当查 ``this._cachedInlineAllLocalesJson`` 缓存。"
     )
     assert "_cachedInlineAllLocalesKey" in body, (
         "_getHtmlContent 应当用 ``this._cachedInlineAllLocalesKey`` 比对签名（locale 名 + key 计数）"
@@ -481,7 +426,7 @@ def test_e_inline_all_locales_signature_uses_locale_names_and_key_counts() -> No
     body = _extract_function_body_after(
         text, r"_getHtmlContent\s*\(\s*webview:\s*vscode\.Webview\s*\)\s*:\s*string"
     )
-    # 关键特征：构建签名时 join 既有 locale 名又有 ``Object.keys(...).length``
+    # 构建签名时 join locale 名与 ``Object.keys(...).length``
     assert re.search(r"Object\.keys\s*\(\s*allLocales\[", body) or re.search(
         r"Object\.keys\s*\(\s*allLocales\s*\[", body
     ), "签名构造必须读 ``Object.keys(allLocales[...]).length`` 反映各 locale entry 大小"
@@ -499,8 +444,8 @@ def test_cumulative_no_extensions_get_extension_anywhere_in_get_html_content() -
         text, r"_getHtmlContent\s*\(\s*webview:\s*vscode\.Webview\s*\)\s*:\s*string"
     )
     assert not re.search(r"vscode\.extensions\.getExtension\s*\(", body), (
-        "_getHtmlContent 函数体彻底不应再含 ``vscode.extensions.getExtension(...)`` 调用；"
-        " 那是 R20.13-B/F 共同约定的核心契约"
+        "_getHtmlContent 函数体不得再含 ``vscode.extensions.getExtension(...)``；"
+        "版本号应由构造器注入。"
     )
 
 

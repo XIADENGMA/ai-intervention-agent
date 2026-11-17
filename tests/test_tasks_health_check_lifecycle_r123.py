@@ -1,70 +1,9 @@
-"""R123 — ``multi_task.js`` 健康检查 setInterval 必须有可清理句柄。
+"""``multi_task.js`` 30s 健康检查 ``setInterval`` 须可清理。
 
-## 背景
-
-R123 之前 ``initMultiTaskSupport`` 在文件末尾写道：
-
-    setInterval(function () { ... }, 30000)
-
-这条 ``setInterval`` 的返回值（IntervalID）从未被赋值给任何变量——
-意味着该 timer **永远无法被 ``clearInterval``**。两个失效模式：
-
-1. **页面隐藏路径回收不彻底**：``visibilitychange`` 事件 handler 调用
-   ``stopTasksPolling()`` 把短间隔轮询暂停了，但 30s 健康检查仍然在
-   后台 tick——每个 tick 进入 ``if (document.hidden) return;`` 早退，
-   表面上"无害"，实际上：
-   - macOS / iOS Safari 在 ``page hidden`` 状态下仍会调度 setInterval
-     callback（虽然降到 1Hz），消耗背景 tab 的 CPU 与 setInterval
-     调度配额。
-   - tab 切回前台时，30s 健康检查可能恰好命中"polling 还没拉起"
-     的 race window，触发一次冗余的 ``startTasksPolling`` 调用，
-     与 ``visibilitychange`` 的同步重启冲突。
-2. **``initMultiTaskSupport`` 重复调用累积 interval**：``app.js`` 的
-   ``loadConfig().then(initMultiTaskSupport).catch(setTimeout(initMultiTaskSupport))``
-   分支看上去 .then/.catch 互斥，但若未来加入"reconnect 后重新初始化"
-   等场景，就会 leak 多个 30s 健康检查 interval，每个独立触发
-   ``startTasksPolling`` / ``_connectSSE``，造成"打开越久 = SSE
-   reconnect 节奏越乱"的隐性 bug。
-
-## R123 修复策略
-
-把无名 ``setInterval`` 改造成一对幂等启停函数：
-
-- ``startTasksHealthCheck()``：检查 ``window.tasksHealthCheckTimer``
-  是否已存在；存在则 no-op（幂等），不存在则 ``setInterval(...)`` 并
-  把 id 挂到 ``window.tasksHealthCheckTimer``。
-- ``stopTasksHealthCheck()``：``clearInterval(window.tasksHealthCheckTimer)``
-  并置 null（幂等）。
-
-``visibilitychange`` 与 ``beforeunload`` handler 同步调用
-``stopTasksHealthCheck`` ——彻底回收，零 background tick。
-
-## 本测试锁定的不变量
-
-1. **``setInterval`` 必须把返回值绑到 ``window.tasksHealthCheckTimer``**
-   ——AST/字符串静态扫描，避免未来重构成"裸 setInterval"形式
-   重新引入 leak。
-2. **``startTasksHealthCheck`` 与 ``stopTasksHealthCheck`` 都必须存在**
-   ——保证 module 暴露这两个函数，让 testing / Storybook 等使用方
-   可以显式控制 timer 生命周期。
-3. **``visibilitychange`` handler 必须在 hidden 分支调
-   ``stopTasksHealthCheck``**——防止"只 stopTasksPolling 没 stop
-   health check"的 partial-fix 退化。
-4. **``beforeunload`` handler 必须调 ``stopTasksHealthCheck``**——
-   避免 jsdom / SPA 内嵌场景跨页面 leak timer ref。
-5. **``window.multiTaskModule.startTasksHealthCheck`` /
-   ``stopTasksHealthCheck`` 必须在 export 列表里**——让 caller 能
-   稳定取到接口。
-
-## 实现说明
-
-走纯静态字符串扫描而不是 jsdom 运行时验证：
-
-- jsdom + node-fetch 的 setup 比扫一个 ~100 KB 的 JS 文件慢 100×；
-- 静态扫描已经能锁住所有契约（结构 + 命名 + 调用关系）；
-- 真正的 runtime 行为由 ``manual_test.py`` 真机 smoke 覆盖（页面
-  隐藏 1 分钟后回到前台，看 console 是否有"Task polling stopped;
-  auto-restarting" 的多余 warning）。
+``startTasksHealthCheck`` / ``stopTasksHealthCheck`` 幂等；id 存
+``window.tasksHealthCheckTimer``；``visibilitychange``（hidden）与
+``beforeunload`` 须调用 stop；``multiTaskModule`` 导出两函数。
+``initMultiTaskSupport`` 内不得再有裸 ``setInterval``。静态扫描锁契约。
 """
 
 from __future__ import annotations
@@ -93,7 +32,7 @@ class TestHealthCheckTimerHasHandle(unittest.TestCase):
         self.assertGreater(
             start,
             0,
-            "找不到 startTasksHealthCheck 函数定义；R123 后该函数必须存在",
+            "找不到 startTasksHealthCheck 函数定义",
         )
         # 函数体大致到 next ``\nfunction `` 或 ``\n}`` 结束
         end = self.src.find("\nfunction ", start + 1)
@@ -105,9 +44,8 @@ class TestHealthCheckTimerHasHandle(unittest.TestCase):
             body,
             r"window\.tasksHealthCheckTimer\s*=\s*setInterval\s*\(",
             "startTasksHealthCheck 必须把 setInterval 返回值赋给 "
-            "window.tasksHealthCheckTimer——pre-R123 的"
-            "裸 ``setInterval(...)`` 没保存 id 导致永远无法清理，"
-            "本测试守护这个修复不被回退。",
+            "window.tasksHealthCheckTimer；裸 setInterval 不保存 id "
+            "则无法 clearInterval。",
         )
 
         # 必须有幂等检查：已有 timer 时 return / no-op
@@ -124,7 +62,7 @@ class TestHealthCheckTimerHasHandle(unittest.TestCase):
         self.assertGreater(
             start,
             0,
-            "找不到 stopTasksHealthCheck 函数定义；R123 后该函数必须存在",
+            "找不到 stopTasksHealthCheck 函数定义",
         )
         end = self.src.find("\nfunction ", start + 1)
         # stopTasksHealthCheck 可能是文件最后一个函数，没有下一个 ``\nfunction ``
@@ -168,10 +106,7 @@ class TestVisibilityChangeStopsHealthCheck(unittest.TestCase):
         # 锚点：``visibilitychange``
         start = self.src.find('"visibilitychange"')
         self.assertGreater(start, 0, "找不到 visibilitychange 事件注册")
-        # handler body：从 function 的开括号做括号平衡截取。
-        # （TODO#8-A 之前用 ``src.find("});")`` 截取，但 handler 体内出现
-        # ``stopTasksPolling({ keepSse: true });`` 这类"对象字面量实参"
-        # 后启发式会提前截断——平衡截取对代码形态不敏感。）
+        # handler body：括号平衡截取（避免 ``});`` 启发式提前截断）
         func_kw = self.src.find("function", start)
         self.assertGreater(func_kw, start, "找不到 visibilitychange handler function")
         open_brace = self.src.find("{", func_kw)
@@ -207,9 +142,8 @@ class TestVisibilityChangeStopsHealthCheck(unittest.TestCase):
         self.assertIn(
             "stopTasksHealthCheck()",
             hidden_body,
-            "visibilitychange hidden 分支必须调 stopTasksHealthCheck()——"
-            "pre-R123 只 stopTasksPolling 没停 health check，导致后台 30s "
-            "tick 仍持续消耗 CPU/调度配额",
+            "visibilitychange hidden 分支必须调 stopTasksHealthCheck()；"
+            "只停 polling 不停 health check 时，后台 30s tick 仍会消耗 CPU",
         )
 
 
@@ -299,18 +233,17 @@ class TestNoBareSetIntervalInsideInitFunction(unittest.TestCase):
         end = min(end_candidates) if end_candidates else len(self.src)
         body = self.src[start:end]
 
-        # 该函数体内不应再有任何形如 ``setInterval(`` 的调用——
+        # 该函数体内不应再有任何形如 ``setInterval(`` 的调用；
         # 健康检查启动应统一走 ``startTasksHealthCheck()``。
-        # 任务倒计时 setInterval 在别的函数 (``setupCountdownTimer`` 等)，
+        # 任务倒计时 setInterval 在别的函数（``setupCountdownTimer`` 等），
         # 不在本函数体内。
         bare_calls = re.findall(r"\bsetInterval\s*\(", body)
         self.assertEqual(
             len(bare_calls),
             0,
             "initMultiTaskSupport 函数体不应直接调用 setInterval；"
-            f"实测找到 {len(bare_calls)} 处。R123 后所有健康检查 timer "
-            "都应通过 startTasksHealthCheck() 间接启动，避免再次 leak "
-            "无 id 的 interval。",
+            f"实测找到 {len(bare_calls)} 处。健康检查须经 startTasksHealthCheck() "
+            "启动，避免无 handle 的 interval leak。",
         )
 
 

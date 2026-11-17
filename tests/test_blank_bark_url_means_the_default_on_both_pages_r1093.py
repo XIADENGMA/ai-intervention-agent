@@ -1,36 +1,15 @@
-"""R1093: a blank Bark Push URL or click-link template means the default, on both settings pages.
+"""A blank Bark Push URL or click-link template means the default, on Web UI and VS Code settings.
 
-Two screens edit the notification settings: the page of the Web UI and the panel of the VS Code
-extension. Both talk to the same REST routes, and until R1093 they disagreed about two Bark fields that
-the server keeps empty by default (``bark_url = ""``; the template may be empty on purpose):
+Web UI and the VS Code panel share REST routes. Both must treat empty ``bark_url`` and empty
+templates like the defaults ``https://api.day.app/push`` and ``{base_url}/?task_id={task_id}``
+when loading, testing, and saving. The Device Key has no default; the Web UI test button must
+require only the key when URL fields are blank.
 
-* the VS Code panel showed, tested and saved ``https://api.day.app/push`` and
-  ``{base_url}/?task_id={task_id}`` whenever the box was empty;
-* the Web UI page loaded the empty value, posted the empty value, tested with the empty value, and its
-  test button refused to run ("enter the Push URL and the Device Key first") although the very box it
-  named already shows ``https://api.day.app/push`` as its placeholder.
+The server stores what clients send: empty ``bark_url`` means Bark is not set up, and
+``/api/test-bark`` cannot send with an explicit empty URL.
 
-So the same person got a working Bark from one screen and a silent "Bark配置不完整" from the other, and
-a configuration written by one screen was read differently by the other. Decision 82A: the page behaves
-like the panel. A blank (or whitespace-only) Push URL or click-link template is the default when the
-page or the panel loads it, tests it and saves it; the Device Key has no default, so the page's test
-button asks for that alone. The server does **not** change: what a client writes through the REST
-route is stored as written (an empty ``bark_url`` still means "Bark is not set up", and an explicit
-empty ``bark_url`` sent to ``/api/test-bark`` still cannot be sent), and the configuration pages say so.
-
-What this module runs and reads:
-
-* the real ``settings-manager.js`` of the page, the real ``webview-settings-ui.js`` of the panel and
-  the real ``webview-notify-core.js`` of the panel, in Node, each driven through "loaded", "saved" and
-  "tested" with the same four inputs (blank, whitespace only, own server, own server with padding),
-  and the two surfaces must answer the same;
-* the page's test button: no request without a Device Key (and the warning names only the key), a
-  request with the default address when only the address is blank;
-* the server: the REST route keeps a blank as a blank, ``/api/test-bark`` takes the default only for
-  an absent key and cannot send with an explicit empty one;
-* every spelling of the two defaults in code, locales, ``config.toml.default`` and the documentation
-  is the same text, and the server default stays empty (that is the declared difference);
-* the configuration pages and the OpenAPI text say what the surfaces do.
+Checks the real JS surfaces in Node, server routes, locales, ``config.toml.default``, docs,
+and OpenAPI text for the same spelling and behaviour.
 """
 
 from __future__ import annotations
@@ -467,8 +446,7 @@ class TestTheOtherWaysTheSettingsReachThePage:
     def test_a_reset_keeps_the_key_and_writes_the_default_for_a_blank_address(
         self, fallback_rows: dict[str, Any]
     ) -> None:
-        # R976 keeps the key and the address (a blank address reaches the server as the default, like
-        # every other save); the template and the switch go back to their defaults, as before.
+        # Reset keeps key and address (blank address saves as server default); template and switch revert.
         assert fallback_rows["reset"] == [DEFAULT_URL, "KEY", DEFAULT_TEMPLATE, False]
 
 

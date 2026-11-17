@@ -1,4 +1,4 @@
-"""R622 - Prometheus label formatter fast path for single-label mappings."""
+"""Prometheus label formatter fast path for single-label mappings."""
 
 from __future__ import annotations
 

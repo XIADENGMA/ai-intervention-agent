@@ -1,31 +1,10 @@
-"""R893：只请求 ``http://`` 本机回环的 httpx 客户端不再装载 CA 证书包。
+"""回环 ``http://`` 的 httpx 连接池客户端不得装载 CA 证书包。
 
-现象（MCP 主进程里首次创建两个连接池客户端，Python 3.13.15，M3 Max）
-================================================================
+``get_async_client`` / ``get_sync_client`` 只访问本机 Web UI（无 TLS）。
+默认 ``verify=True`` 会加载 certifi，浪费内存与启动时间。
 
-``service_manager.get_async_client`` / ``get_sync_client`` 建的是模块级连接池客户端，
-只访问 ``server_config.get_target_base_url`` 给出的 Web UI 地址，那个地址是写死的
-``http://<主机>:<端口>``，用不到 TLS。httpx 的传输层默认 ``verify=True``，创建时就为它建一个
-SSL 上下文并装载 certifi 的 CA 证书包，两个客户端各一份：
-
-- 常驻内存约 +3.2 MiB（每个 MCP 进程，一个 IDE 窗口一个）；
-- 首次创建：异步客户端 11.9 ms，同步客户端 2.9 ms（6 个全新进程的中位数）。
-
-传输层改成 ``verify=False`` 之后：约 +1.5 MiB，异步 7.9 ms，同步 0.13 ms。这个客户端只发明文
-HTTP 的回环请求，``verify`` 对它没有任何作用。
-
-契约
-====
-
-1. 两个客户端的传输层都以 ``verify=False`` 创建；创建它们不会触发 SSL 上下文装载 CA 证书包
-   （对照：``httpx.Client()`` 默认会，测试靠它确认探针还看得见装载）；
-2. ``service_manager.py`` 里每一处 ``HTTPTransport`` / ``AsyncHTTPTransport`` 都是
-   ``verify=False``；
-3. 前提：``get_target_base_url`` 永远给 ``http://``，用到连接池客户端的两个模块
-   （``service_manager.py``、``server_feedback.py``）的代码里没有 ``https://`` 字面量。哪天要让
-   客户端去请求 ``https://``，这两条会先失败，提醒去掉 ``verify=False``；
-4. 这两个传输层照样能请求本机的 ``http://`` 服务。（``tests/conftest.py`` 禁了 ``Client.send`` 和
-   ``AsyncClient.send``，所以直接用客户端手里的传输层发请求。）
+契约：传输层 ``verify=False``；``service_manager.py`` 中全部如此；
+``get_target_base_url`` 与相关模块无 ``https://`` 字面量；仍能请求本机 HTTP。
 """
 
 from __future__ import annotations
@@ -133,7 +112,7 @@ class TestTheClientsDoNotLoadTheCaBundle:
             verify = {k.arg: k.value for k in call.keywords}.get("verify")
             assert isinstance(verify, ast.Constant) and verify.value is False, (
                 f"line {call.lineno}: a transport of the pooled loopback clients must be "
-                "created with verify=False (R893)"
+                "created with verify=False"
             )
 
 
@@ -174,7 +153,7 @@ class TestTheClientsOnlyGoToPlainHttp:
         ]
 
         assert offenders == [], (
-            "连接池客户端的传输层是 verify=False；要请求 https:// 先去掉它（R893）"
+            "连接池客户端的传输层是 verify=False；要请求 https:// 先去掉它"
         )
 
 

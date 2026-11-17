@@ -1,34 +1,6 @@
-"""R705 回归护栏：预定义选项渲染单一真源 + 详情加载失败自愈。
+"""选项列表须由 ``updateOptionsDisplay`` 单一渲染；``loadConfig`` 不得用 inline display 绕过 ``.hidden``。
 
-背景（TODO#38「加载网页后只显示主体内容，多选选项没有正确显示」）：
-
-选项区域此前有两条互不知情的渲染路径：
-
-1. ``app.js loadConfig``（``/api/config``）：append 选项后只设 inline
-   ``style.display = "block"``——但 ``#options-container`` 初始
-   ``class="hidden"`` 对应 ``display: none !important``，inline 值
-   永远盖不过它，**选项渲染进 DOM 却完全不可见**；
-2. ``multi_task.js updateOptionsDisplay``（``loadTaskDetails`` /
-   ``/api/tasks/{id}``）：清空重建 + classList 切换，渲染正确。
-
-平时页面"能看到选项"全靠路径 2 在 1-2s 内覆盖路径 1 的隐形产物。
-一旦 ``loadTaskDetails`` 失败（移动端网络抖动 / 页面后台恢复 / 服务
-重启窗口），旧轮询条件在 pending 任务场景（serverActiveTask 不存在、
-activeTaskChanged 已回落 false）下**永不重试**——选项永久不可见，
-页面只剩主体内容。CLI ``--prompt`` 单任务模式（任务不进 TaskQueue）
-下路径 2 根本不存在，选项 100% 不可见。
-
-R705 契约：
-
-1. **单一真源**：``loadConfig`` 的选项渲染委托 ``updateOptionsDisplay``
-   （multi_task.js 以 defer 排在 app.js 之前，函数必然已定义）；
-   本地回退分支仅作测试桩兜底，且必须用 classList 摘 ``hidden``、
-   渲染前清空容器，禁止 inline ``style.display`` 控制显隐。
-2. **失败自愈**：``window.lastLoadedDetailsTaskId`` 记录最近一次成功
-   渲染详情的任务 ID；轮询发现 activeTaskId 尚未成功加载过详情时
-   每轮重试 ``loadTaskDetails``，网络恢复即自愈。
-
-本文件锁定上述契约，防止未来重构恢复双路径渲染或 inline display。
+``loadTaskDetails`` 失败时轮询应根据 ``lastLoadedDetailsTaskId`` 重试，避免选项长期不可见。
 """
 
 from __future__ import annotations
@@ -103,8 +75,7 @@ class TestScriptOrderContract(unittest.TestCase):
         )
 
     def test_hidden_class_still_important(self) -> None:
-        # R705 根因锚点：.hidden 是 !important——一旦这个前提变化，
-        # 本护栏的威胁模型需要重新评估。
+        # .hidden 使用 !important；若 CSS 改掉此语义，本测试须同步更新。
         css = CSS_PATH.read_text(encoding="utf-8")
         match = re.search(r"\.hidden\s*\{([^}]*)\}", css)
         self.assertIsNotNone(match)
@@ -128,7 +99,7 @@ class TestDetailsLoadRetryWatermark(unittest.TestCase):
         body = _function_body(self.source, "loadTaskDetails")
         self.assertIn("window.lastLoadedDetailsTaskId = taskId", body)
         # 水位推进必须在 data.success 渲染分支内（选项渲染之后），
-        # 失败路径不得推进——用 updateOptionsDisplay 调用位置近似锁定。
+        # 失败路径不得推进；用 updateOptionsDisplay 调用位置近似锁定。
         options_idx = body.find("updateOptionsDisplay(")
         watermark_idx = body.find("window.lastLoadedDetailsTaskId = taskId")
         self.assertGreater(options_idx, 0)

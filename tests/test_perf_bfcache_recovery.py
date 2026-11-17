@@ -1,7 +1,7 @@
 """perf-bfcache 回归契约：
 
 Web 页面从浏览器 BFCache (back-forward cache) 还原时，``multi_task.js``
-应当主动重启 polling + 健康检查 —— 否则用户看到的是冻结时刻的
+应当主动重启 polling + 健康检查，否则用户看到的是冻结时刻的
 任务列表 + 全部 timer 实际已暂停，要 ``Cmd+R`` 才能恢复。
 
 这是 BUG5 的姊妹问题：
@@ -10,12 +10,12 @@ Web 页面从浏览器 BFCache (back-forward cache) 还原时，``multi_task.js`
 
 为什么必须锁定为 invariant
 --------------------------
-1. BFCache 是 Safari iOS / Chrome 96+ / Firefox 的**默认**行为，不是
+1. BFCache 是 Safari iOS / Chrome 96+ / Firefox 的默认行为，不是
    边缘场景；
 2. 没有 ``pageshow`` 监听，从其他 tab 返回后任务列表静止、SSE 也死
-   连接，但 UI 上一切正常 —— 用户唯一感知就是"突然不更新了"，
+   连接，但 UI 上一切正常；用户唯一感知就是"突然不更新了"，
    debug 路径非常隐蔽（控制台看起来正常，network 看不到新请求）；
-3. ``visibilitychange`` 在 BFCache 还原路径**不一定**触发（取决于
+3. ``visibilitychange`` 在 BFCache 还原路径不一定触发（取决于
    浏览器实现 + 是否同时切回 tab）；
 4. 既有 BUG5 ``online`` event 修补在 BFCache 路径也不会触发（网络
    一直在线，只是 JS 被冻结）。
@@ -23,14 +23,14 @@ Web 页面从浏览器 BFCache (back-forward cache) 还原时，``multi_task.js`
 锁定的不变量
 ------------
 1. ``pageshow`` 必须被注册为 window listener；
-2. handler 必须检查 ``event.persisted`` —— 非 BFCache 路径（正常
+2. handler 必须检查 ``event.persisted``；非 BFCache 路径（正常
    加载）不应误触发；
 3. handler 必须尊重 ``document.hidden``（避免 hidden tab 中 BFCache
    恢复后浪费资源）；
 4. handler 必须调用 ``startTasksPolling`` + ``startTasksHealthCheck``
    两个幂等函数（与 ``online`` 事件路径完全对称）；
 5. 整段必须包 try/catch，避免 init 主流程被 listener 注册失败破坏；
-6. 与 BUG5 ``online`` 监听**互不依赖**（两者都注册），允许两者
+6. 与 BUG5 ``online`` 监听互不依赖（两者都注册），允许两者
    独立触发恢复路径。
 """
 
@@ -47,7 +47,7 @@ MULTI_TASK_JS = (
 
 
 def _strip_js_comments(src: str) -> str:
-    """剥除 // 行注释 + /* */ 块注释 —— 让 regex 不会被注释里的字符串误命中。"""
+    """剥除 // 行注释 + /* */ 块注释，让 regex 不会被注释里的字符串误命中。"""
     src = re.sub(r"/\*.*?\*/", "", src, flags=re.DOTALL)
     src = re.sub(r"//[^\n]*", "", src)
     return src
@@ -87,8 +87,8 @@ class TestPageShowListenerRegistered(unittest.TestCase):
         )
 
     def test_respects_document_hidden(self) -> None:
-        """隐藏 tab 中 BFCache 恢复不启动轮询 timer：pageshow 交给 ``startTasksPolling``，
-        它的后台分支只重新打开 SSE（R926：后台也要收得到新任务），不安排轮询。"""
+        """BFCache 恢复于隐藏标签时不启轮询：``pageshow`` 调 ``startTasksPolling``，
+        后台分支只重开 SSE，不安排轮询。"""
         m = re.search(
             r"window\.addEventListener\s*\(\s*['\"]pageshow['\"]\s*,\s*function\s*\(\s*\w+\s*\)\s*\{(.*?)\}\s*\)",
             self.code,

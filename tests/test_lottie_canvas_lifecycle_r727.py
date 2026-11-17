@@ -1,45 +1,6 @@
-"""R727 回归护栏：移动端空态 Lottie 嫩芽不再闪烁 / 不稳定。
+"""移动端空态 Lottie 须稳定：canvas 渲染、无 CSS 反色滤镜、visibility 时 pause 而非销毁。
 
-症状：手机上等待页（当时的标题是「暂无交互反馈请求」）的嫩芽会闪、切回页面时从头重播，
-关闭服务后的卡片上还会冒出第二只嫩芽。iOS 上的闪烁本身无法在桌面引擎里复现，
-所以下面每一条都是「已知机制」加「在真实 WebKit 27.2 / Chromium 156
-（iPhone 15 模拟，3x DPR）里量到的事实」，不是对闪烁的复现：
-
-1. **SVG 渲染器**。嫩芽（1200x1200、12 fps、72 帧、135 个形状图层、184 个静态纯色
-   填充）被展开成 514 个 DOM 节点，播放时每秒约 265 次 DOM 属性变更（8 秒内
-   Chromium 2114 次、WebKit 2089 次）；canvas 渲染器只有 1 个节点，播放期间
-   0 次 DOM 变更。lottie 社区有 iOS 上 SVG 渲染器白闪的报告，通行解法是 canvas
-   渲染器（airbnb/lottie-web#2051、ngx-lottie/ngx-lottie#183）。桌面引擎里两种
-   渲染器的帧率都是 60 fps、0 次跳帧，8 倍 CPU 降速下各有 1 个长任务，所以这里
-   不声称性能提升。
-2. **深色主题的 ``filter: invert(1)``**。滤镜套在持续重绘的容器上，依赖 WebKit
-   的滤镜合成路径，而它对动画内容有公开的未修复缺陷（例如 WebKit 219729）。
-   深色配色现在直接烘焙进动画数据（``fl`` / ``st`` 的 RGB 取反，alpha 不动），
-   页面上没有任何 CSS filter。与旧实现（SVG + 滤镜）逐像素对比（WebKit，3x DPR，
-   8 个关键帧 x 明暗两套）：对齐 1 个设备像素后平均差 <= 0.13/255，不对齐
-   <= 1.5/255（只有边缘像素）。
-3. **每次 visibilitychange 都销毁并重建**（旧代码：来回切 3 次，loadAnimation
-   共 4 次、destroy 共 3 次）。切 App / 锁屏 / 下拉通知栏都会触发，每次回来动画
-   都从第 0 帧重播并短暂空白。现在隐藏只 ``pause()``，回来 ``resize()`` +
-   ``play()``（resize 同时强制重画，系统回收 canvas 位图后也不会留空白）；动画
-   数据只取一次。
-4. **canvas 的像素尺寸在创建时就定死**。容器是 ``display: none`` 时创建得到
-   0x0 画布，之后再显示也不会自己长出来（lottie 不会自动 resize）。所以显示 /
-   隐藏空态页（``showNoContentPage`` / ``showContentPage``）与 ResizeObserver
-   都会同步一次：有盒子 -> resize + play，没盒子 -> pause（内容页显示时动画
-   也不再空转）。
-5. **已关闭卡片被复活**（老 bug）。关闭服务后卡片只画一个绿色对勾，但切走再切回
-   标签页，``visibilitychange`` 会再建一个动画（旧代码实测 loadAnimation 1 -> 2）。
-   现在 ``renderClosedTerminalState`` 走 ``retireHourglassAnimation``，之后任何
-   init 都直接返回。
-6. 创建前清空容器：降级 SVG 之后再成功创建时不再叠在一起。
-
-降级用的 CSS 嫩芽原来写死 ``#111`` 并依赖那个滤镜反色，滤镜没了之后改成
-``currentColor``，``.no-content-icon`` 提供主题文字色。
-
-本文件不依赖真实浏览器：用 Node ``vm`` 沙箱跑真实的 ``app.js``，lottie /
-fetch / ResizeObserver 都是可观测的桩。无法在这里覆盖的部分（真机 iOS 上闪烁
-是否消失）只能靠真机确认。
+用 Node vm 跑真实 ``app.js``；lottie / fetch / ResizeObserver 为桩。真机闪烁靠手工确认。
 """
 
 from __future__ import annotations
@@ -931,8 +892,7 @@ class TestSourceContracts(unittest.TestCase):
         body = _function_body(self.app, "installHourglassAnimationLifecycleHandlers")
         hidden_branch = body[body.index("if (document.hidden)") :]
         hidden_branch = hidden_branch[: hidden_branch.index("} else {")]
-        # R902: the hidden branch goes through _syncAmbientAnimations(), which freezes the CSS loops of the
-        # no-task state and then calls _syncHourglassPlayback() (that is what pauses the canvas).
+        # 隐藏分支经 _syncAmbientAnimations() 暂停 canvas
         self.assertIn("_syncAmbientAnimations()", hidden_branch)
         self.assertIn(
             "_syncHourglassPlayback()",

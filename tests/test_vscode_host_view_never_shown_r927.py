@@ -1,4 +1,4 @@
-"""R927: a panel that was never opened in the window no longer keeps the extension host quiet.
+"""A panel that was never opened in the window must not keep the extension host quiet.
 
 The extension host leaves new-task notifications to the panel while the panel is in view
 (``ext.skip_dispatch_webview_visible``, added in 8da85e7a to stop the host and the panel from both
@@ -15,7 +15,7 @@ off when it is hidden or disposed. Nothing else writes it.
 The test window of the extension-host suite never opens the panel either, so the extension VS Code
 activated there now notifies for real; ``.vscode-test.mjs`` points its ``serverUrl`` at a port that
 refuses (it used to poll whatever Web UI runs on this machine at the default
-``http://localhost:8080``), and the fake Web UI of the R925 suite switches notifications off.
+``http://localhost:8080``), and the fake Web UI test suite switches notifications off.
 
 The behaviour is tested in a real VS Code extension host by
 ``packages/vscode/test/host-first-question.test.js`` (a panel that was never opened does not keep

@@ -1,14 +1,8 @@
-"""R51-B：SSE generator named-event heartbeat + ``_heartbeat_total`` 计数器契约。
+"""SSE 心跳用 named event，``_heartbeat_total`` 可统计。
 
-关键不变量：
-
-  1. ``_SSEBus`` 暴露 ``_heartbeat_total`` 字段、``bump_heartbeat()`` 方法、
-     ``stats_snapshot()['heartbeat_total']`` 字段。
-  2. ``bump_heartbeat()`` 是线程安全的（多线程并发 bump 后，最终值 = 总次数）。
-  3. ``/api/events`` generator 在 ``q.get`` 超时时 yield 的是 named event
-     ``event: heartbeat\\ndata: {...}\\n\\n``，不再是 SSE comment 行。
-  4. 静态扫源码：``static/js/multi_task.js`` / ``packages/vscode/extension.ts``
-     都注册了 heartbeat listener。
+``_SSEBus`` 提供 ``_heartbeat_total``、``bump_heartbeat()`` 与 ``stats_snapshot()['heartbeat_total']``。
+并发 bump 不丢计数。``/api/events`` 在 ``q.get`` 超时 yield ``event: heartbeat``，不是 ``: heartbeat``
+注释行。``multi_task.js`` 与 ``extension.ts`` 均注册 listener。
 """
 
 from __future__ import annotations
@@ -98,7 +92,7 @@ class TestGeneratorYieldsNamedHeartbeat(unittest.TestCase):
         self.assertIn(
             "event: heartbeat",
             body,
-            "generator 必须 yield named event ``event: heartbeat``（R51-B）",
+            "generator 必须 yield named event ``event: heartbeat``",
         )
 
     def test_generator_calls_bump_heartbeat(self) -> None:
@@ -146,7 +140,7 @@ class TestGeneratorYieldsNamedHeartbeat(unittest.TestCase):
 
 
 class TestHeartbeatPayloadFormatter(unittest.TestCase):
-    """R468：heartbeat payload 是固定单字段整数 JSON，避免通用 JSON encoder。"""
+    """heartbeat payload 为单字段整数 JSON。"""
 
     def test_formatter_returns_parseable_integer_payload_without_json_dumps(
         self,
@@ -184,7 +178,7 @@ class TestFrontendHeartbeatListener(unittest.TestCase):
         self.assertRegex(
             src,
             r"addEventListener\(['\"]heartbeat['\"]",
-            "multi_task.js 必须注册 heartbeat listener（R51-B）",
+            "multi_task.js 必须注册 heartbeat listener",
         )
 
     def test_extension_ts_handles_heartbeat(self) -> None:
@@ -193,7 +187,7 @@ class TestFrontendHeartbeatListener(unittest.TestCase):
         self.assertRegex(
             src,
             r"evType === ['\"]heartbeat['\"]",
-            "extension.ts 必须处理 evType === heartbeat 分支（R51-B）",
+            "extension.ts 必须处理 evType === heartbeat 分支",
         )
         self.assertIn(
             "sse.heartbeat",

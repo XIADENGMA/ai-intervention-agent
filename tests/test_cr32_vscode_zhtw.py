@@ -1,34 +1,8 @@
-"""cr32 §3.2 fix [medium]：VSCode 插件端 zh-TW locale 完整性。
+"""VS Code 扩展 zh-TW locale 完整性。
 
-背景
-----
-feat-zhtw-locale (§3.3) 更新了 ``packages/vscode/i18n.js::normalizeLang``
-把 ``zh-TW / zh-HK / zh-MO / zh-Hant*`` 折叠到 ``zh-TW``，但没有同步
-ship ``packages/vscode/locales/zh-TW.json``。运行时行为：
-
-1. zh-TW 用户打开扩展，``setLang('zh-TW')`` → ``currentLang = 'zh-TW'``
-2. ``_t('settings.title')`` 走 ``locales[currentLang]`` → undefined
-3. fallback 到 ``locales[DEFAULT_LANG]`` → 'en'
-4. 用户体感："web UI 显示繁中、扩展显示英文"
-
-cr32 §3.2 fix
--------------
-1. ``scripts/gen_zhtw_from_zhcn.py`` 加 ``--variant {web|vscode}`` /
-   ``--all`` 参数，从 ``packages/vscode/locales/zh-CN.json`` 派生
-   ``packages/vscode/locales/zh-TW.json``。
-2. ``packages/vscode/webview.ts::_preloadResources`` 把
-   ``loadLocale('zh-TW')`` 加进 ``Promise.all`` 并行预加载。
-3. ``packages/vscode/webview.ts::_getHtmlContent`` 的 fallback 列表
-   ``['en', 'zh-CN']`` → ``['en', 'zh-CN', 'zh-TW']``。
-
-本测试套件锁四件事：
-
-1. ``packages/vscode/locales/zh-TW.json`` 文件存在且 JSON 可解析。
-2. ``_meta.translationNote`` 字段存在（标注派生来源 + 邀请 PR review）。
-3. ``packages/vscode/i18n.js`` 的 normalizeLang 折叠表与
-   ``static/js/i18n.js`` 行为一字不差（reuse feat-zhtw 既有测试覆盖）。
-4. ``packages/vscode/webview.ts`` 预加载 + fallback 列表都包含 zh-TW。
-"""
+须有 ``packages/vscode/locales/zh-TW.json``、``_meta.translationNote``、与 Web UI 一致的
+``normalizeLang`` 折叠；``webview.ts`` 预加载与 fallback 列表含 zh-TW；生成脚本支持
+``--variant`` / ``--all``。"""
 
 from __future__ import annotations
 
@@ -58,7 +32,7 @@ class TestZhTwJsonShipped(unittest.TestCase):
             VSCODE_ZH_TW.is_file(),
             f"VSCode 插件必须 ship {VSCODE_ZH_TW}，"
             "否则 normalizeLang('zh-TW') 后 locales[zh-TW] undefined → "
-            "用户看到英文（cr32 §3.2 bug）。",
+            "用户看到英文。",
         )
 
     def test_vscode_zh_tw_is_valid_json(self) -> None:
@@ -95,7 +69,7 @@ class TestZhTwMetaPresent(unittest.TestCase):
         self.assertIn("translationNote", meta)
         note = meta["translationNote"]
         self.assertIsInstance(note, str)
-        # 邀请 PR review 是 _meta 存在的核心目的
+        # translationNote 应邀请 PR review
         self.assertIn("PR", note, "translationNote 应邀请 PR review")
         self.assertIn(
             "scripts/gen_zhtw_from_zhcn.py",
@@ -173,7 +147,7 @@ class TestWebviewTsLoadsZhTw(unittest.TestCase):
             'loadLocale("zh-TW")',
             self.src,
             "webview.ts::_preloadResources 必须 await loadLocale('zh-TW')，"
-            "否则 _cachedLocales['zh-TW'] 永远 undefined（cr32 §3.2 fix）",
+            "否则 _cachedLocales['zh-TW'] 永远 undefined",
         )
 
     def test_html_fallback_list_includes_zh_tw(self) -> None:
@@ -210,7 +184,7 @@ class TestGenScriptVariantSupport(unittest.TestCase):
             self.src,
             "_VARIANTS 必须有 'vscode' 入口",
         )
-        # 看生成脚本真正指向的路径，而不是它的源码怎么拼（R1073 把路径拆成了两个常量）。
+        # 断言生成脚本实际写入路径，而非源码里如何拼接路径字符串。
         spec = importlib.util.spec_from_file_location("gen_zhtw_cr32", GEN_SCRIPT)
         assert spec is not None and spec.loader is not None
         gen = importlib.util.module_from_spec(spec)
@@ -232,7 +206,7 @@ class TestGenScriptVariantSupport(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# 6. 翻译质量基线：核心 GUI 字符已转繁体
+# 6. 翻译质量基线：主要 GUI 字符已转繁体
 # ---------------------------------------------------------------------------
 
 
@@ -246,7 +220,7 @@ class TestTranslationQualityBaseline(unittest.TestCase):
         发现新残留时直接改 zh-TW.json 里那条字符串，并把字加进
         ``scripts/gen_zhtw_from_zhcn.py::CHAR_MAP_v2``（生成脚本默认保留已有
         译文，只影响之后新派生的 key）。"""
-        residue_chars = ["测", "缀"]  # cr32 §3.2 fix 顺手补的字
+        residue_chars = ["测", "缀"]  # 曾补进 CHAR_MAP 的残留简体
         offenders: list[str] = []
         for ch in residue_chars:
             cnt = cls = self.text.count(ch)

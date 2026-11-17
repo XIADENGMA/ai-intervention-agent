@@ -1,4 +1,4 @@
-"""R608 regression coverage for incremental added-tab loops."""
+"""Regression: incremental added-tab loops in the multi-task UI."""
 
 from __future__ import annotations
 

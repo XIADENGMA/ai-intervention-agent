@@ -1,31 +1,10 @@
-"""R1061: a message that Markdown cannot finish quickly no longer freezes the page or the panel.
+"""Pathological Markdown must not freeze the Web UI or VS Code panel.
 
-``marked`` finds the end of ``*a``, ``_a`` or ``~~a`` by searching the rest of the paragraph for a closer, and it
-does that again for every opener that finds none.  So a paragraph full of openers that cannot close (``*args``,
-``_private``, ``~/path``, a list of globs, a pasted log) costs the square of its length:
+Unclosed ``*`` / ``_`` / ``~`` emphasis can make ``marked`` quadratic on long
+input. ``DOMSecurity.cjkFriendlyEmphasis`` (page and panel) caps scan work via
+``scanBudget``, long unbroken runs, and long space runs; ordinary Markdown is unchanged.
 
-    *a *a *a ...  (60,000 characters)      21 s        ~~a ~~a ...  (80,000 characters)      13 s
-    x_y_z_x_y_z_  (150,000 characters)     12 s        100,000 asterisks, then a letter      26 s
-
-and ``marked``'s text rule, which looks ahead over the run of letters, digits and ``.!#$%&'*+/=?_`{|}~-`` that follows
-every character it takes, makes a long run of those that has ``*``, ``_`` or ``!`` in it quadratic as well, as does a
-run of spaces (200,000 of them cost 16 s).  A model that loops can write any of these; the page and the panel stood
-still while ``marked`` worked.  R892 guards the server's Python-Markdown with a size limit; a size limit cannot guard
-``marked`` (a paragraph that costs a second is a few thousand characters long, and 48,000 characters of ordinary
-Markdown take 9 ms), so the extension of R1057 (``DOMSecurity.cjkFriendlyEmphasis`` on the page, its copy in
-``webview-ui.js`` in the panel) now bounds the work itself:
-
-- every call that searches adds the length of what it searched to a count that starts again with every
-  ``marked.parse``, and once the count passes ``scanBudget`` (10,000,000 characters, a third of a second) the ``*``,
-  ``_`` and ``~`` in the rest of that text are plain characters;
-- a space-free stretch of 1,024 characters or more of the text rule's run characters is taken whole as text;
-- a run of 1,024 spaces or more is cut to 1,023.
-
-Headings, lists, tables, links and code are untouched, and every ordinary text renders exactly as before.
-
-Pattern: C + Node runtime (the real functions, extracted from the sources, run against the real ``marked`` files, each
-pathological text in a worker that is stopped when it takes too long, so that a regression fails in seconds instead
-of hanging the suite).
+Tests run real ``marked`` paths in Node workers with timeouts.
 """
 
 from __future__ import annotations
@@ -348,7 +327,7 @@ SHAPES: list[tuple[str, str, str, int, str]] = [
     ("exclamation_marks", "a", "!", 150000, ""),
     ("spaces", "a ", " ", 200000, " b"),
 ]
-# in ``*_~a *_~a`` the second underscore closes the first
+# in ``*_~a *_~a``, the second underscore closes the first
 CAN_PAIR = {"mixed_delimiters"}
 SHAPE_PARAMS = [pytest.param(shape, id=shape[0]) for shape in SHAPES]
 SMOKE_NAMES = {"star_a", "double_tilde_a"}

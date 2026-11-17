@@ -1,48 +1,7 @@
-"""R20.11 mDNS 异步发布锁定测试
+"""mDNS 注册在 daemon 线程运行，``app.run()`` 不等待 conflict-probe。
 
-背景
-----
-``WebFeedbackUI.run()`` 中原本同步调用 ``_start_mdns_if_needed()``，其内部
-``zeroconf.register_service`` 因 RFC 6762 §8 要求的 conflict-probe announcement
-而**同步阻塞 ~1.7 s**（多次 250 ms multicast probe）。这把 ``app.run()`` 进入
-listen 状态延迟了 ~1.7 s——浏览器/插件第一次访问 Web UI 需要等近 2 秒才有响应。
-
-实测（``subprocess.Popen([python, '-u', web_ui.py, ...])`` 到 socket 可连接）：
-
-* R20.10 baseline：1922 ms
-* R20.11 中位数：203 ms（5 次：196.5 / 222.9 / 194.7 / 223.6 / 203.3）
-* **改进：-1718 ms / -89.4%**
-
-R20.11 实施：``run()`` 启动后台 daemon 线程跑 ``_start_mdns_if_needed``，
-``app.run()`` 立即进入 listen；``_stop_mdns`` 在 finally 块中 ``join`` 线程，
-防止 daemon 在主进程结束时 race 写入 ``_mdns_zeroconf``。``_start_mdns_if_needed``
-方法本身**保持同步语义**——所有现有 26+ 直接测试调用该方法的单元测试无需修改。
-
-本测试套件锁定 4 条不变量：
-
-1. **生命周期管理**
-   - ``_mdns_thread`` 属性在 ``__init__`` 后是 ``None``
-   - ``run()`` 启动线程前 ``_mdns_thread`` is None
-   - ``_stop_mdns`` 在 thread 仍存活时调用 ``join(timeout=2.0)``
-   - ``_stop_mdns`` 后 ``_mdns_thread`` 被清理为 ``None``
-
-2. **行为正确性**
-   - daemon 线程完成后 ``_mdns_zeroconf`` 被正确设置
-   - 现有 ``_start_mdns_if_needed`` 同步契约保留（直接调用仍按原方式工作）
-   - ``_stop_mdns`` 在 thread join 失败时不抛异常
-
-3. **源文本不变量**
-   - ``run()`` 中必须用 ``threading.Thread(target=self._start_mdns_if_needed)``
-     而不是直接 ``self._start_mdns_if_needed()``
-   - thread 必须设置 ``daemon=True`` 防止 hang shutdown
-   - thread 必须有命名（便于诊断）
-
-4. **集成测试（subprocess-isolated 端到端）**
-   - 完整 ``subprocess.Popen([python, '-u', web_ui.py])`` 到 socket
-     可连接的 wall time 最佳采样必须 < 1200 ms（R20.11 本地中位数约 200 ms；
-     GitHub Actions + coverage 曾实测到 1500+ ms 的 runner 抖动。CI coverage
-     门禁使用 1800 ms 预算，仍低于 R20.10 同步 mDNS baseline 1922 ms，可抓住
-     “又同步化”的回归，同时避免冷启动抖动误报）
+``_start_mdns_if_needed`` 仍可同步调用；``run()`` 用 ``Thread(..., daemon=True)``
+启动发布，``_stop_mdns`` join 并清理 ``_mdns_thread``。端到端冷启动采样须低于预算。
 """
 
 from __future__ import annotations
@@ -206,11 +165,7 @@ class TestAsyncMdnsRegisterBehavior(unittest.TestCase):
         self.ui._mdns_zeroconf = None
 
     def test_sync_call_to_start_mdns_still_works(self) -> None:
-        """直接调用 _start_mdns_if_needed（同步契约）必须仍可工作
-
-        现有 26+ 测试直接调用 self.ui._start_mdns_if_needed() 并立即 assert
-        _mdns_zeroconf 状态——R20.11 不能破坏这个 contract。
-        """
+        """直接调用 ``_start_mdns_if_needed`` 的同步语义必须保留。"""
         # 通过 _get_mdns_config 返回 enabled=False 跳过实际 register（不依赖 zeroconf 库）
         with patch.object(self.ui, "_get_mdns_config", return_value={"enabled": False}):
             self.ui._start_mdns_if_needed()
@@ -271,8 +226,8 @@ class TestSourceTextInvariants(unittest.TestCase):
         self.assertIn(
             "threading.Thread(",
             window,
-            "run() 必须用 threading.Thread 启动 mDNS 注册——这是 R20.11 节省 1.7s "
-            "spawn-to-listen 延迟的核心",
+            "run() 必须用 threading.Thread 启动 mDNS 注册，"
+            "否则 spawn-to-listen 会多等约 1.7s。",
         )
         self.assertIn(
             "target=self._start_mdns_if_needed",
@@ -292,7 +247,7 @@ class TestSourceTextInvariants(unittest.TestCase):
         )
 
     def test_run_does_not_directly_call_start_mdns(self) -> None:
-        """禁止 run() 中保留同步调用形式 self._start_mdns_if_needed() （会破坏 R20.11）"""
+        """``run()`` 不得直接调用 ``self._start_mdns_if_needed()``。"""
         marker = "def run(self) -> FeedbackResult:"
         idx = self.web_ui_src.find(marker)
         window = self.web_ui_src[idx : idx + 5000]
@@ -368,9 +323,7 @@ class TestEndToEndSpawnToListenLatency(unittest.TestCase):
         env = {**os.environ, "AI_INTERVENTION_AGENT_NO_BROWSER": "1"}
 
         t1 = time.monotonic()
-        # R76 src/ layout：``web_ui.py`` 已迁入 ``src/ai_intervention_agent/``，
-        # 直接以包内模块路径 ``-m ai_intervention_agent.web_ui`` 启动，避免依
-        # 赖仓库根 cwd（也保证子进程走 site-packages editable install）。
+        # 子进程用 ``-m ai_intervention_agent.web_ui`` 启动，不依赖仓库根 cwd。
         proc = subprocess.Popen(
             [
                 sys.executable,
@@ -409,16 +362,7 @@ class TestEndToEndSpawnToListenLatency(unittest.TestCase):
                 proc.wait(timeout=5)
 
     def test_spawn_to_listen_under_1200ms(self) -> None:
-        """端到端冷启动到 socket listen 最佳采样必须 < 1200 ms
-
-        预期实测中位数 ~200 ms（R20.11 后）；GitHub Actions + coverage
-        会因 xdist worker 竞争、coverage tracing、runner 抖动出现 1500+ ms
-        冷启动采样。普通本地/非 coverage 跑法仍用 1200 ms 阈值；CI coverage
-        跑法用 1800 ms 阈值，继续低于 R20.10 同步 mDNS baseline。
-
-        R20.10 baseline: 1922 ms（mDNS conflict-probe 同步阻塞 ~1.7s）
-        R20.11 target:   best-of-two < 1200 ms（mDNS 异步发布，不阻塞 listen）
-        """
+        """Popen 到 socket listen 的最佳采样须低于本地 1200 ms 或 CI coverage 1800 ms。"""
         budget_ms = _spawn_to_listen_budget_ms()
         attempts = [self._measure_spawn_to_listen_ms()]
         max_attempts = 3 if _is_github_coverage_gate() else 2
@@ -431,7 +375,7 @@ class TestEndToEndSpawnToListenLatency(unittest.TestCase):
             best_ms,
             budget_ms,
             f"spawn-to-listen 最佳采样 {best_ms:.1f} ms 仍超过 {budget_ms:.0f} ms 上限"
-            f"（attempts: {formatted_attempts}）——R20.11 baseline 是 ~200 ms 中位数；"
+            f"（attempts: {formatted_attempts}）。中位数 baseline 约 200 ms；"
             f"best-of-{max_attempts} 仍失败时，最可能原因是 mDNS 被同步化了"
             f"（run() 中 _start_mdns_if_needed 又被裸调用而非 Thread target）",
         )

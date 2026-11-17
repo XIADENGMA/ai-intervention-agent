@@ -1,16 +1,10 @@
-"""R731: the feedback form belongs to exactly one task at a time.
+"""The feedback form belongs to exactly one task at a time.
 
-The text box, the attached images and the option check boxes show the state
-of ``activeTaskId``.  Every change of the active task (a click on a tab, a
-server-side activation seen by the poll, a finished or closed task) goes
-through ``setActiveTaskId``, which parks the leaving task's state, empties the
-form and loads what was parked for the entering task.  Before this, a task
-without a draft inherited the previous task's text and images, the draft
-could even be stored under the wrong task, and a switch decided by the poll
-did not save anything at all.
+The text box, images and option checkboxes follow ``activeTaskId``. Each switch
+goes through ``setActiveTaskId``, which parks the leaving task, clears the form,
+and loads the entering task's parked state.
 
-These tests run the real ``multi_task.js`` in Node against a small DOM model;
-only the browser surface (elements, fetch) is faked.
+Tests run ``multi_task.js`` in Node with a small DOM stub; only browser I/O is faked.
 """
 
 from __future__ import annotations

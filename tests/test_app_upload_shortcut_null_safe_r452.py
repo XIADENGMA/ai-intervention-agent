@@ -112,7 +112,7 @@ def _app_shortcut_harness(case_js: str) -> str:
             getElementById(id) {{
               return elements.get(id) || null;
             }},
-            // R1063: the handler asks whether a dialog is over the page; none is here
+            // the handler asks whether a dialog is over the page; none is here
             querySelector() {{
               return null;
             }},

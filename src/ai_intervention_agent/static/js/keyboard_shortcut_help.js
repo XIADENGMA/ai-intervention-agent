@@ -103,8 +103,7 @@
     return fallback;
   }
 
-  // R958: on macOS the bindings use Cmd (keyboard-shortcuts.js registers meta+enter and meta+,
-  // there), as the shortcuts section of the page says.
+  // On macOS the sheet shows Cmd; keyboard-shortcuts.js binds meta+enter and meta+,.
   function _keyLabel(key) {
     var isMac = false;
     try {

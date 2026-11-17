@@ -1,4 +1,4 @@
-"""R623 - Prometheus histogram bucket labels fast path for one base label."""
+"""Prometheus histogram bucket labels fast path for one base label."""
 
 from __future__ import annotations
 

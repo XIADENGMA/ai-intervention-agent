@@ -1,24 +1,10 @@
-"""R702：显式 per-task timeout 不被 config 热更新覆盖（幽灵提交根因修复）。
+"""API 显式传入的 per-task timeout 不得被配置热更新覆盖。
 
-背景（受控实验 + 提交指纹日志定位，2026-07）
---------------------------------------------------
-用户配置 ``feedback.frontend_countdown = 30``。服务重启后第一个
-task/config 请求触发 ``_ensure_feedback_timeout_hot_reload_callback_
-registered``，历史实现会在注册时**立刻执行一次同步**，把所有未完成任务
-的 ``auto_resubmit_timeout``（包括 HTTP API 显式传入 3600s 的）无差别
-覆盖为 30。30 秒后前端倒计时如实归零并自动提交 resubmit_prompt——
-表现为「任务莫名其妙消失/被提交」，且只有重启后第一批任务中招（之后
-基准已记录，回调 no-op），因此呈间歇性、极难定位。
+热更新回调若在注册时立刻同步，会把显式长 timeout 改成全局倒计时，
+导致任务被意外自动提交。
 
-修复两层：
-
-A. ``Task.auto_resubmit_timeout_explicit``：API 调用方显式传 timeout 的
-   任务打标记，``update_auto_resubmit_timeout_for_all`` 永远跳过它们
-   （per-task 显式值优先于全局配置）。
-B. 回调注册时只记录基准（``_LAST_APPLIED_AUTO_RESUBMIT_TIMEOUT``），
-   不执行覆盖——注册不等于配置变更。
-
-本文件的护栏级断言保证两层修复都不被回归。
+``auto_resubmit_timeout_explicit`` 标记跳过批量更新；注册回调只记基准、
+不立刻改已有任务。
 """
 
 from __future__ import annotations
@@ -91,7 +77,7 @@ class TestExplicitTimeoutSkipsHotReloadSync(unittest.TestCase):
             q.stop_cleanup()
 
     def test_default_flag_is_false_for_backward_compat(self) -> None:
-        """旧持久化快照没有该字段——pydantic 默认 False，行为与修复前一致。"""
+        """旧持久化快照没有该字段；pydantic 默认 False，行为与修复前一致。"""
         q = _make_queue()
         try:
             q.add_task("legacy", "p", auto_resubmit_timeout=240)
@@ -116,11 +102,7 @@ class TestRouteMarksExplicitTimeout(unittest.TestCase):
 
 
 class TestExplicitFlagPersistenceRoundTrip(unittest.TestCase):
-    """R702：显式标记必须随快照落盘并在重启恢复后存活。
-
-    该场景正是幽灵提交的原始触发路径（服务重启后第一批任务被热更新
-    回调覆盖）——若恢复丢失标记，修复在重启场景会静默失效。
-    """
+    """显式 timeout 标记须随快照落盘，重启恢复后仍跳过批量热更新。"""
 
     def test_explicit_flag_survives_restart_and_hot_reload(self) -> None:
         import os
@@ -163,7 +145,7 @@ class TestMcpPayloadOmitsConfigTimeout(unittest.TestCase):
     """MCP 侧（server_feedback）创建任务不显式传 config 默认倒计时。
 
     显式传入会被路由标记为 per-task explicit（config 热更新永不覆盖），
-    而 MCP 的值本来就来自 config——必须省略，让任务保持「跟随热更新」
+    而 MCP 的值本来就来自 config，必须省略，让任务保持「跟随热更新」
     的历史语义。
     """
 
@@ -191,7 +173,7 @@ class TestRegistrationDoesNotSync(unittest.TestCase):
         self.assertNotIn("            _sync_existing_tasks_timeout_from_config()", body)
         # 必须记录基准
         self.assertIn("_LAST_APPLIED_AUTO_RESUBMIT_TIMEOUT", body)
-        self.assertIn("R702", body)
+        self.assertIn("只记录基线", src)
 
 
 if __name__ == "__main__":

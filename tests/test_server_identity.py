@@ -2,13 +2,13 @@
 
 目标
 ----
-锁定 `FastMCP` 实例在 initialize 协议响应中下发的关键身份字段：
+锁定 `FastMCP` 实例在 initialize 协议响应中下发的身份字段：
 - name：工具列表显示
 - instructions：指导 LLM 何时调用 / 不调用工具（最重要）
 - version：暴露版本号便于 client 兼容判断 / 故障排查
 - website_url：项目主页 / 反馈链接
 
-防止后续重构误删，导致 client / LLM 失去关键上下文。
+防止后续重构误删，导致 client / LLM 失去上下文。
 """
 
 from __future__ import annotations

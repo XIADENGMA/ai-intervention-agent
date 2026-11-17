@@ -1,4 +1,4 @@
-"""反馈提交路由 Mixin — 通用提交、内容更新、反馈查询。"""
+"""反馈提交路由 Mixin：通用提交、内容更新、反馈查询。"""
 
 from __future__ import annotations
 
@@ -37,30 +37,14 @@ logger = EnhancedLogger(__name__)
 
 
 def _sanitize_selected_options(raw: Any) -> list[str]:
-    """【P6Y-3 修复】清洗 /api/submit 传入的 selected_options 字段。
+    """规范化 ``/api/submit`` 的 ``selected_options``，保证写入任务的是字符串列表。
 
-    前端可能通过 multipart/form-data、URL-encoded form、application/json 三种方式提交，
-    任何一种都可能把 selected_options 传成 None / 字符串 / 字典 / 包含非字符串元素的列表。
-    若不校验直接写入 Task.result['selected_options']，前端读取时会出现：
-      - `.forEach is not a function` 或 `.map is not a function`
-      - 历史任务面板渲染崩溃
-      - 状态事件推送的数据结构异常
+    表单或 JSON 可能传入 ``None``、单字符串、对象或非字符串元素的列表；未清洗时前端
+    读 ``selected_options`` 会报 ``forEach`` / ``map`` 不存在。
 
-    规则：
-      1. 非 list → 空列表
-      2. list 中的每个元素：非字符串则先用 str() 转；然后 strip；
-         过滤掉空字符串和超过 ``MAX_STORED_OPTION_LENGTH`` 的异常长串；
-      3. 去重但保持顺序；
-      4. 最多保留 50 项（上层 UI 一般也就几项，这里只做兜底防滥用）。
-
-    R166：单项长度上限从硬编码 500 → 引用 server_config 的常量，对齐服务端
-    ``validate_input_with_defaults``，避免软上限不一致让"前端提交"和"后端
-    schema 校验"两套数值漂移。
-
-    R858：上限是 ``MAX_STORED_OPTION_LENGTH``（10000 个字符加截断标记 ``...``），
-    不是 ``MAX_OPTION_LENGTH``：服务端把更长的选项截成这个长度再显示，用户勾选的
-    就是这份文字；上限再小一点，这个选项就被悄悄丢掉，AI 收不到用户选了什么，页面
-    却答"已提交"。
+    规则：非 list 视为 ``[]``；元素非字符串则 ``str()`` 后 strip；丢弃空串与超过
+    ``MAX_STORED_OPTION_LENGTH`` 的项（与展示截断长度一致，避免勾选文案被静默丢掉）；
+    去重且保序；最多 50 项。
     """
     if not isinstance(raw, list):
         return []
@@ -100,11 +84,10 @@ def _selected_options_from_form(raw: str) -> list[str]:
     conversion, and ``RecursionError`` for nesting deeper than the interpreter
     allows; both used to escape the handler and came back as ``500``.
 
-    The interpreter's limit is not a limit any more on Python 3.14 (it reads documents
-    ~100 000 levels deep), so the depth is bounded here as well (R828): a nested array
-    would otherwise be kept as the ``str()`` of its first element. ``loads_bounded``
-    does both, and turns a lone surrogate (``"\\ud800"``) into U+FFFD (R845): kept, it
-    would make the tool result impossible to serialise.
+    On Python 3.14 the interpreter allows very deep JSON. Depth is capped here so a
+    nested array is not kept as the ``str()`` of its first element. ``loads_bounded``
+    also replaces a lone surrogate (``"\\ud800"``) with U+FFFD so the tool result
+    stays serialisable.
     """
     try:
         parsed = loads_bounded(raw)
@@ -187,10 +170,10 @@ class FeedbackRoutesMixin:
                       type: string
                     persistent:
                       type: boolean
-                      description: 是否保留在前端历史 (true=保留, false=自动清空)
+                      description: 是否保留在前端历史（true=保留，false=自动清空）
                     clear_content:
                       type: boolean
-                      description: 提交后是否清空 textarea (前端 UX 提示)
+                      description: 提交后是否清空 textarea（前端 UX 提示）
               400:
                 description: |
                   请求体不能用，任务保持未回答：表单里既没有 ``feedback_text`` 也没有
@@ -268,7 +251,7 @@ class FeedbackRoutesMixin:
                     message:
                       type: string
               429:
-                description: 速率超限 (60 per minute)；响应头 `Retry-After` 给出建议等待的秒数
+                description: 速率超限（60 per minute）；响应头 `Retry-After` 给出建议等待的秒数
                 headers:
                   Retry-After:
                     type: integer
@@ -285,11 +268,9 @@ class FeedbackRoutesMixin:
             logger.debug(f"request.files keys: {list(request.files.keys())}")
             logger.debug(f"request.form keys: {list(request.form.keys())}")
 
-            # R1020：三种读法都先把换行统一成 \n 再修剪（浏览器发的是 \r\n）。
+            # 表单与 JSON 路径均先把换行统一为 LF 再 strip。
             if request.files:
-                # R1071：有文件不等于有答案：只认字段名以 ``image_`` 开头的图片。一个请求只带
-                # ``images=@a.png`` 这样的文件、没有任何答案字段时，图片没人读，原来却以空答案
-                # 完成目标任务并答 200；与 /api/tasks/<id>/submit 一样答 400。
+                # 有上传文件不等于有答案：只处理 ``image_`` 前缀字段；仅错名字的文件且无文字/选项时 400。
                 if not request_holds_an_answer():
                     return no_answer_response()
                 requested_task_id = request.form.get("task_id", "").strip()
@@ -308,9 +289,7 @@ class FeedbackRoutesMixin:
                     request, include_metadata=True
                 )
             elif request.form:
-                # R912：表单里既没有 feedback_text 也没有 selected_options（也没有文件）
-                # 不是答案：原来取默认值，以空答案完成目标任务并答 200，与
-                # /api/tasks/<id>/submit 的同一个洞一起堵上。JSON 对象照旧（R829）。
+                # 纯表单且无文字、选项、文件时不是有效答案，答 400（与 task submit 一致）。
                 if not request_holds_an_answer():
                     return no_answer_response()
                 requested_task_id = request.form.get("task_id", "").strip()
@@ -329,10 +308,8 @@ class FeedbackRoutesMixin:
 
                 images = []
             else:
-                # R829: 既没有文件也没有表单字段时，体必须是 JSON 对象。读不了的体（空体、
-                # 缺 JSON Content-Type、语法错、不是对象、嵌套过深）原来被当作“空答案”，
-                # 去完成当前活动任务并答 200：一个坏掉的脚本就能让用户正在等的那个问题
-                # 以空答案结束。调用必须在任何 ``try`` 之外，否则 400 又被吞掉。
+                # 无表单时体必须是 JSON 对象；解析失败应 400，不能当空答案完成活动任务。
+                # ``require_json_object()`` 须在 broad ``try`` 外调用，避免 400 被吞。
                 data = require_json_object()
                 # null 等同没带；文本字段给了别的类型（数字、列表、对象）原来被 str()
                 # 成 "5" / "['a']"，null 成了字面的 "None" 答案。
@@ -386,9 +363,7 @@ class FeedbackRoutesMixin:
 
             if target_task_id:
                 logger.info(f"同时将反馈提交到TaskQueue中的目标任务: {target_task_id}")
-                # R846：队列没收下答案（任务刚被移除）就不能答"成功"，也不能把这份答案留在
-                # ``feedback_result`` 里让 ``GET /api/feedback`` 当作已提交的取走；见 task.py。
-                # R851：任务已经有答案时同理，答 409。
+                # 队列未收下（任务不存在或已有答案）时不能 200，也不能把结果留给 GET /api/feedback。
                 if not task_queue.complete_task(
                     target_task_id,
                     cast(dict[str, Any], feedback_result),
@@ -442,12 +417,12 @@ class FeedbackRoutesMixin:
                         type: string
                       description: |
                         预定义选项列表 (供前端 chip 按钮显示); 缺省则前端
-                        只渲染 freeform 输入框, 不展示 chip。
+                        只渲染 freeform 输入框，不展示 chip。
                     task_id:
                       type: string
                       description: |
-                        目标任务 ID; 必须是当前 queue 内存在的 task, 否则
-                        返回 400。
+                        目标任务 ID；原样写进页面状态，不检查它是否在任务队列里。
+                        省略或为空串时，页面状态里的任务 ID 为空。
                     auto_resubmit_timeout:
                       type: integer
                       minimum: 0
@@ -466,7 +441,7 @@ class FeedbackRoutesMixin:
                       type: string
                     prompt:
                       type: string
-                      description: 提示文本原文 (Markdown)
+                      description: 提示文本原文（Markdown）
                     prompt_html:
                       type: string
                       description: Markdown 渲染后的 HTML
@@ -474,16 +449,16 @@ class FeedbackRoutesMixin:
                       type: array
                       items:
                         type: string
-                      description: 预定义选项列表 (供前端 chip 按钮)
+                      description: 预定义选项列表（供前端 chip 按钮）
                     task_id:
                       type: string
                       description: 关联的任务 ID
                     auto_resubmit_timeout:
                       type: number
-                      description: 倒计时秒数, 0=禁用
+                      description: 倒计时秒数，0=禁用
                     has_content:
                       type: boolean
-                      description: 是否已有内容 (用于前端判断是否需要 toast 通知)
+                      description: 是否已有内容（用于前端判断是否需要 toast 通知）
               400:
                 description: 请求参数错误
                 schema:
@@ -512,7 +487,7 @@ class FeedbackRoutesMixin:
             try:
                 raw = request.get_json(silent=False)
             except RequestEntityTooLarge:
-                # R800: 体超过上限的 413 是 HTTP 本身的状态，不是"JSON 格式不对"
+                # 体过大时保留 werkzeug 的 413，不改成 invalid_json。
                 raise
             except Exception:
                 return (
@@ -569,7 +544,7 @@ class FeedbackRoutesMixin:
 
             if len(new_prompt) > MAX_MESSAGE_LENGTH:
                 logger.warning(
-                    f"/api/update prompt 过长：{len(new_prompt)}，将截断到 {MAX_MESSAGE_LENGTH}"
+                    f"/api/update prompt 过长：{len(new_prompt)}，只保留前 {MAX_MESSAGE_LENGTH} 个字符并加省略号"
                 )
                 new_prompt = new_prompt[:MAX_MESSAGE_LENGTH] + "..."
 

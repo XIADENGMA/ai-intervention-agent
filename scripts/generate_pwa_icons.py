@@ -5,32 +5,32 @@ PWA 图标生成器：从 SVG 源生成 PNG / ICO 资产族。
 ----------------------
 PWA / favicon / iOS apple-touch-icon 对图标质量有不同的硬性要求：
 
-1. ``favicon.ico`` 应包含**多尺寸**（16/32/48/256），单尺寸会让浏览器 tab
+1. ``favicon.ico`` 应包含多尺寸（16/32/48/256），单尺寸会让浏览器 tab
    位置（16×16 渲染槽）和 Windows 资源管理器（256×256 槽）均有质量损失；
-2. ``apple-touch-icon.png`` 在 iOS 主屏幕必须是**整张 canvas 实色的方形**
-   （无圆角、无留白、无阴影）——iOS 自己裁圆角，并把 PNG 里每一个透明像素
+2. ``apple-touch-icon.png`` 在 iOS 主屏幕必须是整张 canvas 实色的方形
+   （无圆角、无留白、无阴影）：iOS 自己裁圆角，并把 PNG 里每一个透明像素
    涂成黑色。曾经把带圆角和留白的 ``icon.svg`` 直接渲染、再把透明像素
    "实色化"：背景色取自一个透明像素（黑色），结果留白区变成包住图标的黑边。
    现在由专用的全幅源 ``icon-apple-touch.svg`` 渲染，输出不带 alpha 通道的
    RGB PNG；
-3. ``icon-maskable-*.png`` 必须**整张 canvas 实色填充**且主体落在中心 80%
+3. ``icon-maskable-*.png`` 必须整张 canvas 实色填充且主体落在中心 80%
    safe zone 内（W3C maskable spec）。OS 蒙板（圆形 / squircle / teardrop）
    会按设备形状裁切，透明角或越界主体都会丢失视觉；
-4. ``icon.svg`` 是 "any" purpose 的源——透明角可以保留（OS 不会裁切，会
+4. ``icon.svg`` 是 "any" purpose 的源；透明角可以保留（OS 不会裁切，会
    渲染原始矩形），但 raster fallback PNG 需要支持降级。
 
-为了同时满足以上 4 类约束，我们维护**三个 SVG 源**：
+为了同时满足以上 4 类约束，我们维护三个 SVG 源：
 
-* ``src/ai_intervention_agent/icons/icon.svg``              — "any" purpose，原始设计；
-* ``src/ai_intervention_agent/icons/icon-maskable.svg``     — 实色背景 + 主体缩到 0.6× 居中，专供 maskable；
-* ``src/ai_intervention_agent/icons/icon-apple-touch.svg``  — 全幅实色方形，主体与底板的比例同 ``icon.svg``，专供 apple-touch-icon。
+* ``src/ai_intervention_agent/icons/icon.svg``              : "any" purpose，原始设计；
+* ``src/ai_intervention_agent/icons/icon-maskable.svg``     : 实色背景 + 主体缩到 0.6× 居中，专供 maskable；
+* ``src/ai_intervention_agent/icons/icon-apple-touch.svg``  : 全幅实色方形，主体与底板的比例同 ``icon.svg``，专供 apple-touch-icon。
 
 并由本脚本一次性产出所有 PNG/ICO，幂等可重复。要求整张实色的两类图标
 （maskable、apple-touch）渲染出任何半透明像素时，脚本直接报错、不写文件。
 
 零额外依赖
 ----------
-脚本**只依赖 Python 标准库 + 系统 ``rsvg-convert`` CLI**，故意不引入 Pillow /
+脚本只依赖 Python 标准库 + 系统 ``rsvg-convert`` CLI，故意不引入 Pillow /
 cairosvg：
 
 * ``rsvg-convert``（GNOME librsvg 提供）与 Firefox / WebKit / Chromium SVG
@@ -40,11 +40,10 @@ cairosvg：
   ``zlib`` + ``struct`` 纯 Python 实现，避免 ``uv sync`` 把 Pillow 装进
   lockfile 又因为只在 scripts/ 用而成为僵尸依赖。
 
-CI 行为
--------
-本脚本是 **dev-only 工具**，不在 ``ci_gate.py`` 阶段运行（产出物 commit 进
-仓库）。CI 校验交给 ``tests/test_pwa_icon_assets.py`` —— 验证 disk 上的图标
-满足规范，但不重新渲染。
+CI
+--
+dev-only；产出物入仓。CI 由 ``tests/test_pwa_icon_assets.py`` 校验磁盘上的
+图标，不在这里重渲染。
 
 使用
 ----
@@ -61,7 +60,7 @@ CI 行为
     uv run python scripts/generate_pwa_icons.py --check
 
 只检查模式（``--check``）校验：文件存在、尺寸一致、要求实色的图标没有半透明
-像素、apple-touch-icon 不带 alpha 通道。它不逐像素对比渲染结果——不同机器上
+像素、apple-touch-icon 不带 alpha 通道。它不逐像素对比渲染结果；不同机器上
 librsvg 版本不同，边缘抗锯齿会有细微差异。
 
 退出码
@@ -490,7 +489,7 @@ def main() -> int:
     parser.add_argument(
         "--check",
         action="store_true",
-        help="只检查不写入；任何 drift 退出码 1（适合 dev workflow）。",
+        help="只检查，不写入；图标和源 SVG 不一致时以退出码 1 结束。",
     )
     args = parser.parse_args()
     return generate_all(check_only=args.check)

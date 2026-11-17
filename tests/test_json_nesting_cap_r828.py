@@ -1,40 +1,11 @@
-"""R828 — a JSON body nested far deeper than any client sends is refused, on every interpreter.
+"""Over-deep JSON bodies must be refused on every Python version.
 
-Python 3.14 made ``json.loads`` accept documents nested about 100 000 levels deep (the C
-parser's limit now follows the C stack; 3.11–3.13 raise ``RecursionError`` past a few
-thousand).  The routes leaned on that limit as a safety net — "an over-nested document is
-unparsable" is what R789 / R799 pinned — and on 3.14 the net is gone:
+Python 3.14 accepts far deeper nesting than 3.11–3.13; routes previously relied on
+``RecursionError``. ``web_ui_routes/_request_body.py`` caps depth with ``MAX_JSON_NESTING``
+and ``BoundedJSONProvider`` so routes return ``400 invalid_json`` consistently.
 
-* ``str()`` / ``repr()`` of such a document is quadratic and finally overflows the C stack.
-  ``/api/notify-new-tasks`` (``str(item)``), ``/api/submit``, ``/api/test-bark`` ... kept
-  a Flask thread busy for 0.6–1.1 s on a 120–200 kB body (idle machine; the C code keeps
-  the GIL, so a ``/api/health`` probe sent meanwhile waited 0.66 s and SSE keep-alives
-  would too), and ``/api/update-language`` /
-  ``/api/update-notification-config`` / ``/api/test-bark`` /
-  ``/api/system/open-config-file`` answered ``500 RecursionError: Stack overflow``.
-* Nothing else bounded the depth, so a document just *over* what a client could ever
-  send (33 levels) was read like any other: ``/api/submit`` took a form field
-  ``selected_options="[[[[…]]]]"`` and kept its repr as the selected option.
-
-``web_ui_routes/_request_body.py`` now bounds the depth where every body is read:
-
-* ``MAX_JSON_NESTING`` (32 containers) — no client sends more than 5;
-* the app's JSON provider (``BoundedJSONProvider``) refuses anything deeper with the
-  ``ValueError`` Werkzeug already maps to "not JSON", and turns the interpreter's own
-  ``RecursionError`` into the same ``ValueError`` — so ``require_json_object()`` answers
-  ``400 invalid_json`` and ``optional_json_object()`` means "no body" on **every**
-  interpreter, which is what R789 promised;
-* the form field that carries JSON text on ``/api/submit`` (``selected_options``) uses
-  ``json_nesting_exceeds`` on the parsed value.  (The task-scoped submit needs nothing:
-  it has always refused everything but a flat array of strings.)
-
-The same sweep found a bug that does not depend on the interpreter: the string-typed
-notification settings (``barkDeviceKey``, ``barkUrl``, ``barkIcon``, ``barkAction``,
-``barkUrlTemplate``, ``webIcon``) ran every value through ``str()``, so a JSON list or
-object was **saved** as its Python repr (``"['abc']"``) and the route said "updated" —
-although the route's own OpenAPI says a value of the wrong type is
-``400 invalid_value`` and that nothing is changed.  Structured values are refused now;
-numbers and ``null`` keep their old meaning (``12345`` → ``"12345"``, ``null`` → ``""``).
+``selected_options`` on ``/api/submit`` is checked after parse. String-typed notification
+settings must reject structured JSON (wrong type → ``400 invalid_value``, nothing saved).
 """
 
 from __future__ import annotations
@@ -88,9 +59,6 @@ def cap() -> int:
     return int(body_contract.MAX_JSON_NESTING)
 
 
-# ---------------------------------------------------------------------------
-# The helpers
-# ---------------------------------------------------------------------------
 class TestJsonNestingExceeds:
     @pytest.mark.parametrize("value", [1, "s", None, True, 1.5])
     def test_a_scalar_has_no_nesting(self, value: object) -> None:

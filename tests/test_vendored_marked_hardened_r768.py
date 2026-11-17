@@ -1,4 +1,4 @@
-r"""R768 regression coverage: the vendored marked.js is a release that is safe on agent text.
+r"""Regression: vendored marked.js must be a release that is safe on agent text.
 
 The Web UI renders the agent's message with the copy of marked in
 ``static/js/marked.js`` and inserts the result with ``innerHTML``. That copy was

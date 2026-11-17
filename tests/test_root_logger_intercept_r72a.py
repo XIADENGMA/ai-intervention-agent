@@ -1,34 +1,7 @@
-"""R72-A · root-logger InterceptHandler 单元测试。
+"""stdlib 日志经 root ``InterceptHandler`` 进入 Loguru 的 sanitize 路径。
 
-锁定一个非常重要的安全契约：**所有 stdlib ``logging.getLogger(__name__)``
-模块（``task_queue`` / ``config_manager`` / ``file_validator`` / ``i18n`` /
-``config_utils`` / 第三方库）必须经过 Loguru 的 ``_sanitize_and_escape``
-patcher**，从而享受 CRLF / null byte 转义 + PII 脱敏。
-
-背景
-====
-
-CodeQL ``py/log-injection`` 在 ``task_queue.py`` 等 5 个文件里报了 15 个 high
-severity 的警告，根因是这些文件用 ``logging.getLogger(__name__)`` 而不是
-``EnhancedLogger``。它们的 ``logger.propagate=True`` 会冒泡到 root logger；
-**root logger 之前没装 handler**，所以 ``logging.lastResort`` 会把消息原样
-吐到 stderr，绕过 Loguru 的 sanitize 路径。
-
-R72-A 的修复是 ``enhanced_logging.py`` 模块加载时调用一次
-``_install_root_intercept_once()``，给 root logger 装 ``InterceptHandler``。
-本文件锁定这个修复不被未来 refactor 静默回退。
-
-覆盖
-====
-
-1. ``InterceptHandler`` 已经在 root logger 上 idempotent 安装。
-2. 重复 import ``enhanced_logging`` 不会重复安装（idempotent contract）。
-3. ``logging.getLogger("any_module").info("inject\\nFAKE")`` 经过 root
-   intercept → Loguru patcher → CRLF 被转义为 ``\\n``。
-4. PII（``password=secret123``）被 ``LogSanitizer`` 替换为
-   ``***REDACTED***``，无论是用 stdlib logger 还是 EnhancedLogger 都一致。
-5. ``setup_logger`` 装的 named logger 仍设置 ``propagate=False``，与 root
-   handler 路径独立、不双重输出。
+``_install_root_intercept_once`` 在模块加载时 idempotent 安装；重复 reload 不叠加 handler。
+覆盖 CRLF/null 转义、PII 脱敏，以及 named logger 仍 ``propagate=False``。
 """
 
 from __future__ import annotations
@@ -60,27 +33,22 @@ class TestRootInterceptHandlerInstalled(unittest.TestCase):
     """root logger 必须有 InterceptHandler。"""
 
     def test_root_has_intercept_handler(self) -> None:
-        """模块加载后 root 至少有一个 InterceptHandler 实例。
-
-        Note：pytest fixture 顺序可能让其他 test reset 过 root.handlers，
-        因此这里 actively 调一次 install ensure 函数。这正是 R72-A 把
-        install 函数做成 idempotent 的目的。
-        """
+        """安装后 root 至少有一个 InterceptHandler（测试前显式调用 install）。"""
         enhanced_logging._install_root_intercept_once()
         intercepts = _root_intercepts()
         self.assertGreaterEqual(
             len(intercepts),
             1,
-            "root logger 必须有至少一个 InterceptHandler（R72-A 契约）；"
+            "root logger 必须有至少一个 InterceptHandler；"
             f"当前 handlers: {logging.getLogger().handlers!r}",
         )
 
     def test_install_is_idempotent(self) -> None:
         """重复调 ``_install_root_intercept_once`` 不会增加 handler。
 
-        前置条件：先调一次 ensure 模块的 install 被触发（pytest collection
-        顺序里其他 test 可能 reload/clear 过 root，所以这里用先 +1 后比对的
-        方式锁住"幂等"语义而不是依赖 module-load 时机）。
+        先调一次 ensure，使模块级 install 被触发（pytest collection
+        顺序里其他 test 可能 reload/clear root，这里用先 +1 后比对
+        锁住幂等语义，不依赖 module-load 时机）。
         """
         enhanced_logging._install_root_intercept_once()
         before = len(_root_intercepts())
@@ -180,7 +148,7 @@ class TestNamedLoggerNotDoubleEmitted(unittest.TestCase):
         self.assertFalse(
             named.propagate,
             "setup_logger 配置的 logger 必须 propagate=False，否则会和 root "
-            "intercept 双重输出（R72-A 兼容性契约）",
+            "intercept 双重输出",
         )
 
     def test_enhanced_logger_uses_setup_logger(self) -> None:
@@ -217,7 +185,7 @@ class TestRootInterceptDoesNotBreakStdlibBehavior(unittest.TestCase):
 
 
 class TestRegressionContract(unittest.TestCase):
-    """直接绑定 enhanced_logging.py 中的常量，防止 R72-A 修复被静默删除。"""
+    """``_install_root_intercept_once`` 等入口必须保留且 reload 后仍安装 intercept。"""
 
     def test_install_function_exists(self) -> None:
         """``_install_root_intercept_once`` 必须存在。"""
@@ -231,27 +199,14 @@ class TestRegressionContract(unittest.TestCase):
         )
 
     def test_install_function_called_at_module_load(self) -> None:
-        """``importlib.reload(enhanced_logging)`` 后 root 必须有 InterceptHandler。
-
-        Reload 等价于"重新执行模块顶层"，所以是模块顶层有调
-        ``_install_root_intercept_once()`` 的强一致性检测。如果 R72-A 的
-        ``_install_root_intercept_once()`` 调用被静默从 module top-level 移
-        除，这个 test 就会失败。
-
-        **Reload isolation 注意 (cycle-52 fix, R452 tightened)**:
-        ``importlib.reload(enhanced_logging)`` 会**重新创建** ``InterceptHandler``
-        类，与本测试文件顶部 ``from ai_intervention_agent.enhanced_logging
-        import InterceptHandler`` 拿到的旧类**不是同一个对象**。因此测试和
-        production install 都使用 ``_is_root_intercept_handler`` 这个稳定语义
-        谓词，而不是直接绑死在某次 module execution 的 class identity 上。
-        """
+        """reload 后 root 仍有 InterceptHandler；用 ``_is_root_intercept_handler`` 识别 handler 类。"""
         importlib.reload(enhanced_logging)
         intercepts = _root_intercepts()
         self.assertGreaterEqual(
             len(intercepts),
             1,
             "module-level 必须 eager-call _install_root_intercept_once；"
-            "如果 root 没有 InterceptHandler，说明 R72-A 的安装路径被绕过",
+            "root 无 InterceptHandler 说明安装路径被绕过",
         )
 
 

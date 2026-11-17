@@ -1,4 +1,4 @@
-"""R628 - Prometheus histogram bucket sortedness scan avoids list slicing."""
+"""Prometheus histogram bucket sortedness scan avoids list slicing."""
 
 from __future__ import annotations
 

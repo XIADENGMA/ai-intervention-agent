@@ -1,29 +1,7 @@
-"""R1041 回归护栏：一个 pytest 进程退出时不发警告、不拖延，也不去碰机器上真实的端口。
+"""Pytest exit must not emit ``ResourceWarning``, stall on port probes, or touch real services.
 
-背景：整个套件在 ``PYTHONDEVMODE=1`` 下跑一遍（``ResourceWarning`` 默认是被忽略的，``-X dev`` 才把它打出来），
-再用 ``faulthandler`` 看每个 xdist worker 退出时在做什么，查出两件平时看不见的事，都发生在解释器退出那一刻：
-
-1. ``tests/conftest.py`` 把会话临时目录放在 ``tempfile.TemporaryDirectory`` 里，清理交给对象的终结器。
-   终结器在退出时清理目录，同时发出 ``ResourceWarning: Implicitly cleaning up <TemporaryDirectory …>``：
-   每个 pytest 进程、每个 worker 各一条；R798 的九个子进程用例断言 ``stderr == ""``，在 ``-X dev`` 下全部失败。
-   现在 conftest 自己在 ``atexit`` 里调 ``cleanup()``。
-2. ``ServiceManager`` 构造时给 ``atexit`` 登记 ``cleanup_all``，``atexit`` 从此拿着这个实例；测试又常把单例重置后
-   重新造一个，一个 worker 退出时有几十个实例排队清理（实测 55 个）。用例里登记的假进程
-   （``poll()`` 回 ``None`` 的 ``MagicMock``，端口是默认的 8080）多半没有注销，退出时每个都走
-   ``terminate_process`` → ``_wait_for_port_release``：去连真实的 127.0.0.1:8080，端口上有别的服务就最多等 10 秒。
-   开发者机器上 8080 常被占着：``pytest tests/test_server_functions.py::TestServiceManager`` 自己 0.92 秒跑完，
-   进程却用了 11.4 秒才退出；整套带 ``-n 4`` 跑，xdist 主进程等满 10 秒后把那个 worker 杀掉，它的临时目录也就
-   留在 ``$TMPDIR`` 里，一次整跑留一个（实测 ``$TMPDIR`` 里攒了 940 个）。干净的 CI 机器上 8080 没人听，看不出来。
-   现在会话结束时由 ``forget_fake_service_processes`` 让所有 ``ServiceManager`` 实例忘掉里面的 mock 进程。
-   真的子进程（``subprocess.Popen``）不动，退出时仍由 ``cleanup_all`` 终止。
-
-这个模块分三块：
-
-* 临时目录：新解释器里 ``-W always::ResourceWarning`` 导入真实的 ``tests.conftest``，退出时 stderr 为空、目录已经删掉；
-* 退出时连端口：新的 pytest 进程里跑一个故意不注销假进程的用例，``socket.connect_ex`` 被监听，只看 ``pytest.main`` 返回之后
-  （解释器退出阶段）有没有连接尝试。对照：不加载 conftest 时同一个用例必然让退出阶段去连那个端口，所以这一块不会空转。
-  端口是现取的空闲端口，不碰开发者自己的服务；
-* ``forget_fake_service_processes`` 本身：只忘 mock，不忘真进程；旧实例、按名字认的类（模块被 ``reload`` 过也认）都覆盖。
+``conftest`` cleans temp dirs in ``atexit`` instead of implicit ``TemporaryDirectory`` finalizers.
+``forget_fake_service_processes`` drops mock ``ServiceManager`` processes so exit does not probe 8080.
 """
 
 from __future__ import annotations

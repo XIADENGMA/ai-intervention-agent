@@ -1,23 +1,10 @@
-"""R811: two blocks of the front end that existed twice now have one home each.
+"""Two front-end helpers must stay deduplicated.
 
-The "thermo-nuclear" review listed them as the cheapest wins; each of them had already
-cost two rounds, because a fix to one copy had to be found, repeated and tested in the
-other:
-
-* **The Tab focus trap of the modal dialogs.**  ``app.js`` (code-paste dialog,
-  ``_modalFocusTrap``) and ``settings-manager.js`` (settings panel,
-  ``_settingsFocusTrap``) carried the same ~25 lines, and R586 and R587 are the same bug
-  in the two copies.  The loop lives once, in ``DOMSecurity.trapTabFocus``
-  (``dom-security.js``, loaded before both dialogs); the dialogs only decide when to call
-  it.  The behaviour is proved in ``test_app_modal_focus_trap_loop_r586.py`` and
-  ``test_settings_focus_trap_loop_r587.py``; this file guards that no third copy grows
-  back and that the helper is loaded before the scripts that call it.
-* **The "feedback was submitted" tail of the VS Code webview.**  ``submitWithData`` was a
-  253-line function whose success branch (log line, clearing the form of the *submitted*
-  task, dropping that task's cached draft, toast, refresh) sat in the middle of the
-  network and error handling.  It is ``finishSuccessfulSubmit`` now, reached from exactly
-  one place.  R716 (form reset), R809 (another task on screen) and R452 (timeout path)
-  read the two functions together.
+* Modal tab focus trapping lives only in ``DOMSecurity.trapTabFocus`` (``dom-security.js``),
+  loaded before ``app.js`` and ``settings-manager.js``. Dedicated loop tests cover behaviour;
+  this file blocks a third inline copy.
+* VS Code webview submit success handling is ``finishSuccessfulSubmit``, called from one place
+  instead of a long inline block inside ``submitWithData``.
 """
 
 from __future__ import annotations
@@ -73,8 +60,8 @@ class TestTabFocusTrapHasOneHome(unittest.TestCase):
             holders,
             ["src/ai_intervention_agent/static/js/dom-security.js"],
             msg=(
-                "R811 invariant: Tab-trap loop 只允许存在于 DOMSecurity.trapTabFocus。"
-                "出现第二份拷贝意味着下一个修复要做两遍 (R586/R587 的教训)。"
+                "Tab-trap loop 只允许存在于 DOMSecurity.trapTabFocus。"
+                "出现第二份拷贝意味着下一个修复要做两遍。"
             ),
         )
 
@@ -97,7 +84,7 @@ class TestTabFocusTrapHasOneHome(unittest.TestCase):
                 order.index("dom-security"),
                 order.index(later),
                 msg=(
-                    f"R811 invariant: dom-security.js 必须先于 {later}.js 加载, "
+                    f"dom-security.js 必须先于 {later}.js 加载, "
                     "否则对话框的 Tab 焦点陷阱不可用。"
                 ),
             )

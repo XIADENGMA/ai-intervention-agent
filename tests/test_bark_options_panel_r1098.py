@@ -1,45 +1,11 @@
-"""R1098: the settings panel of the VS Code extension edits the eleven options of a Bark push.
+"""VS Code settings panel: all eleven Bark push options (same "Push options" fold as the Web UI).
 
-R1097 gave the settings page of the Web UI a fold named "Push options" with a box for each of the eleven
-options of R1095 and R1096 (alert level, volume, sound, call, group, history, lifetime, subtitle, image,
-Markdown and the retraction of a push).  The panel of the extension, the other screen that edits the
-notification settings, still had the five fields of the first Bark version, so a person who works in the
-editor had to leave it for ``config.toml`` or the browser to make the push ring in silent mode.  The panel
-has the same fold now, in the Bark part, above the test button.
+Runs ``webview-helpers.js``, ``webview-notify-core.js``, and ``webview-settings-ui.js`` in Node; reads
+``webview.ts``, CSS, and locales; checks ``bark_options.py`` against the Web UI page.
 
-What this module runs and reads:
-
-* the real ``webview-helpers.js`` (it holds the table and the readers of the options, so the two scripts
-  that need them share one copy), ``webview-notify-core.js`` and ``webview-settings-ui.js`` in Node;
-* the real markup in ``webview.ts``, ``webview.css`` and the three locales, read as the webview would;
-* the Python registry of ``bark_options.py`` and the real ``settings-manager.js`` of the Web UI, which the
-  panel has to agree with.
-
-What it pins:
-
-* (A) The readers.  The contract of R1097 is run again, sample by sample, against the readers of the panel
-  (the very test class of R1097 is the base of the class here): every value that Python can read is kept
-  as Python keeps it, a value that Python refuses is refused by the panel and no other is, and what the
-  panel ends up holding is what the server keeps.  The two surfaces answer alike for every value, those
-  that Python cannot read included, and the table (names, order, fall-backs, check boxes, what the test
-  push carries) is the same on both and is the registry's.
-* (B) The scripts.  The panel loads the options from the server through ``webview-notify-core.js`` (an old
-  server, a hand-written file, a value that is not a value: valid settings in every case, and the same
-  ones that ``normalize_*`` gives); it fills the boxes from the settings it keeps; it saves every option
-  under the name the update route takes; a box that holds a value the server would refuse sends the value
-  the server holds instead, so one wrong box cannot stop the other settings from being saved; a change
-  shows what the server keeps (a number cut to its range, a line with its spaces folded) and a refused
-  sound or image goes back with a warning; the volume row shows for the critical level only; the test
-  push carries the boxes except the retraction.  Without ``webview-helpers.js`` the panel keeps working
-  with the five fields it had.
-* (C) The markup, the texts, the style and the documents.  Every option has a box of the right kind with
-  the limits of the registry, a label or title, a hint that describes it; the fold is closed, inside the
-  Bark fields, above the test button; the volume row starts hidden; the groups are fieldsets with
-  legends; the three locales have every key, say what the page of the Web UI says, and the types file has
-  them; the style draws one arrow and keeps a focus ring; both configuration pages and both READMEs name
-  the fold.
-
-Pattern: A (panel vs. registry and vs. page) + B (behaviour of the real scripts) + C (markup and texts).
+(A) Option readers match Python and the Web UI page tests.
+(B) Load, fill, save, normalize, and test-push behaviour in the real scripts.
+(C) Markup, i18n, styles, and README fold naming match the Web UI.
 """
 
 from __future__ import annotations
@@ -306,7 +272,7 @@ def run_core(case_js: str, *, helpers: bool = True) -> Any:
 
 @pytest.fixture(scope="module")
 def page_answers() -> dict[str, list[dict[str, Any]]]:
-    """What the readers of the panel answer for every sample.  The name is the one the R1097 tests ask for."""
+    """Panel reader answers for every sample (same names as the Web UI page tests)."""
     if not _node_available():
         pytest.skip("node runtime unavailable")
     return run_helpers(
@@ -328,7 +294,7 @@ def page_answers() -> dict[str, list[dict[str, Any]]]:
 class TestThePanelReadersAgreeWithThePythonOnes(
     page_tests.TestTheReadersAgreeWithThePythonOnes
 ):
-    """Every test of the class of R1097 runs again, on the answers of ``page_answers`` above."""
+    """Re-runs the Web UI page reader tests against ``page_answers`` above."""
 
     def test_white_space_is_the_white_space_of_python_for_every_code_point_of_the_basic_plane(
         self,
@@ -1646,6 +1612,6 @@ class TestTheDocuments:
         text = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         unreleased = text.split("\n## [", 2)[1]
         heading = re.search(r"^- \*\*(?P<title>[^*]*\(R1098\))\.\*\*", unreleased, re.M)
-        assert heading, "the unreleased section has no bullet for R1098"
+        assert heading, "the unreleased section has no Bark settings panel bullet"
         assert "settings panel of the VS Code extension" in heading["title"]
         assert "Bark" in heading["title"]

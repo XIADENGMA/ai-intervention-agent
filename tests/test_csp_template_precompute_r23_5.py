@@ -1,29 +1,6 @@
-"""R23.5 · CSP 头模板预拼接的契约 + 性能测试
+"""CSP 头模板预拼接：``_CSP_PREFIX`` / ``_CSP_SUFFIX`` 与 ``_build_csp_header``。
 
-背景
-----
-``web_ui_security.SecurityMixin.setup_security_headers`` 的 ``after_request``
-钩子之前每次都把 10 段 CSP directive 重新 concat 一次（CPython 用
-``BUILD_STRING`` 字节码合成，但仍要重新 alloc + 10 次 memcpy）。R23.5 把
-不变部分预拼接到 class attribute（``_CSP_PREFIX`` / ``_CSP_SUFFIX``），
-hot path 上每个请求只做 3 段 concat（prefix + nonce + suffix）。
-
-本测试覆盖：
-
-1.  **常量存在性 + 类型**：``_CSP_PREFIX`` / ``_CSP_SUFFIX`` 是模块级
-    string 常量。
-2.  **拼接函数行为**：``_build_csp_header(nonce)`` 返回的字符串与
-    R23.5 之前 f-string 拼接版本逐字节一致。
-3.  **directive 完整性**：所有 9 个不变 directive + ``script-src`` 都
-    在最终字符串里。
-4.  **nonce 不泄漏到常量**：``_CSP_PREFIX`` / ``_CSP_SUFFIX`` 不能
-    包含具体 nonce，否则失去『请求级随机性』。
-5.  **源码契约**：``add_security_headers`` 不再用 f-string 拼 CSP，
-    而是调用 ``_build_csp_header``。
-6.  **文档契约**：CSP 区块 docstring 必须解释 R23.5 的优化目的。
-7.  **集成回归**：用 Flask test client 真实拉一次响应，确认
-    ``Content-Security-Policy`` 头以 ``default-src 'self'`` 开头、含
-    ``nonce-`` 字段、且最后一段是 ``object-src 'none'``。
+``setup_security_headers`` hot path 只做三段 concat（prefix + nonce + suffix），输出与旧 f-string 版逐字节一致；常量不得含具体 nonce；源码须调用 ``_build_csp_header``；集成测试校验真实响应头。
 """
 
 from __future__ import annotations
@@ -39,9 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 WEB_UI_SECURITY_PY = REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_security.py"
 
 
-# ---------------------------------------------------------------------------
 # 1. 常量存在性 + 类型
-# ---------------------------------------------------------------------------
 
 
 class TestConstantsExist(unittest.TestCase):
@@ -70,17 +45,15 @@ class TestConstantsExist(unittest.TestCase):
         )
 
 
-# ---------------------------------------------------------------------------
-# 2. 拼接函数行为（byte-for-byte 与 R23.5 前一致）
-# ---------------------------------------------------------------------------
+# 2. 拼接函数行为
 
 
 class TestBuildCspHeader(unittest.TestCase):
-    """``_build_csp_header`` 输出与 R23.5 之前拼接版本逐字节一致。"""
+    """``_build_csp_header`` 输出与旧 f-string 拼接版本逐字节一致。"""
 
     @staticmethod
     def _legacy_csp(nonce: str) -> str:
-        """R23.5 之前的 f-string 拼接逻辑（保留作为基准）。"""
+        """旧版 f-string 拼接逻辑（保留作字节一致基准）。"""
         return (
             "default-src 'self'; "
             f"script-src 'self' 'nonce-{nonce}'; "
@@ -99,7 +72,7 @@ class TestBuildCspHeader(unittest.TestCase):
         self.assertEqual(
             SecurityMixin._build_csp_header(nonce),
             self._legacy_csp(nonce),
-            "新拼接结果必须与 R23.5 之前 f-string 版本逐字节一致",
+            "新拼接结果必须与既有 f-string 实现逐字节一致",
         )
 
     def test_matches_legacy_for_empty_nonce(self) -> None:
@@ -272,14 +245,14 @@ class TestSourceContract(unittest.TestCase):
 
 
 class TestDocstringContract(unittest.TestCase):
-    """docstring 必须解释 R23.5 的优化目的。"""
+    """CSP 相关 docstring 必须说明预拼接与 hot path 优化。"""
 
     @classmethod
     def setUpClass(cls) -> None:
         cls.source = WEB_UI_SECURITY_PY.read_text(encoding="utf-8")
 
-    def test_module_or_class_doc_mentions_r23_5(self) -> None:
-        self.assertIn("R23.5", self.source)
+    def test_build_csp_header_method_exists(self) -> None:
+        self.assertIn("_build_csp_header", self.source)
 
     def test_doc_mentions_predcompute_or_concat(self) -> None:
         self.assertRegex(

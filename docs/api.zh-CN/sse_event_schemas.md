@@ -2,13 +2,13 @@
 
 > 英文 signature-only 版本（仅函数 / 类签名速查）：[`docs/api/sse_event_schemas.md`](../api/sse_event_schemas.md)
 
-R198 / Cycle 7 · SSE event schema registry。
+SSE 事件 payload schema 注册表。
 
 ## 函数
 
 ### `get_known_event_types() -> tuple[str, ...]`
 
-返回已注册的 event type 名集合 (tuple, 顺序按字母排序)。
+返回已注册的 event type 名集合（tuple，按字母顺序排序）。
 
 ### `get_schema(event_type: str) -> EventSchema | None`
 

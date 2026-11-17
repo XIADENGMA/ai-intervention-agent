@@ -1,27 +1,10 @@
-"""R747 invariant: every top-level function, class and class member of the page scripts has a user.
+"""Top-level page script symbols must appear used outside their own definition.
 
-Code that nothing calls is still read, tested and shipped with every page load.
-It also misleads: a close-task path that no tab could trigger, a submit-button
-helper whose only call had gone, a tooltip builder for a tooltip that was removed,
-and in ``validation-utils.js`` a lazy loader, a virtual scroller and two
-``debounce`` copies that no script used, kept alive by exports and tests only.
-
-A symbol counts as used when its name appears as a whole word somewhere in the
-product's scripts or templates other than:
-
-* its own body, or the body of another symbol with the same name;
-* the bodies of symbols that turn out to be unused themselves (so a helper that
-  only a dead function calls is reported together with it);
-* export lists: ``window.x = x;``, ``module.exports = x;``, and the ``x,`` /
-  ``x: x,`` entries of a ``module.exports = {`` / ``window.X = {`` block.
-
-The symbols are the top-level ``function``, ``class`` and ``const x = (...) =>``
-declarations that start in column 0, and the methods, accessors and static fields
-of the classes among them (``Class.member``).
-
-It is a floor, not a proof. Mentions in comments and strings count, a method name
-that another object also has looks used, indented code (inside an IIFE) is not
-looked at, and a cluster whose members are all called at load time looks used.
+Scans column-0 ``function`` / ``class`` / arrow declarations and class members.
+A name counts as used if it appears as a whole word in other product JS or
+templates, excluding self-reference, dead-only callees, and bare export list
+entries. Comment and string mentions count; IIFE innards and homonym methods are
+blind spots. This is a cheap dead-code floor, not reachability analysis.
 """
 
 from __future__ import annotations
@@ -254,7 +237,7 @@ def vscode_sources() -> tuple[dict[str, str], dict[str, str]]:
 
 def _hint(unused: list[str], where: str) -> str:
     return (
-        f"R747 invariant: {where} declares functions, classes or class members that "
+        f"{where} declares functions, classes or class members that "
         f"nothing uses: {unused}. Delete them (with the tests that only pin them), "
         "or call them; an export list or a test does not make code live."
     )

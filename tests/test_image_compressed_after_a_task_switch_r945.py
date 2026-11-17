@@ -1,18 +1,12 @@
-"""R945 回归护栏：压缩图片时换了任务，那张图也用压缩后的文件，不把原图发出去。
+"""切任务时正在压缩的图片也应提交压缩后的文件，不能留下原图。
 
-背景：
+``addImageToList`` 先登记条目再 ``await compressImage``。压缩结束时若 ``isImageItemActive`` 为假会
+直接返回。换任务时 ``saveComposerState`` / ``restoreComposerInputs`` 按 id 拷贝条目，压缩结果可能写
+在已脱离列表的对象上，``taskImages`` 里仍是原图且无预览；提交会带上几 MB 原图而非 2 MB 上限内的
+压缩体。
 
-- 网页的 ``addImageToList`` 先把图片条目放进 ``selectedImages``，再 ``await compressImage(file)``；
-  压缩完时条目已经不在列表里（``isImageItemActive`` 为假）就直接返回。可换任务时
-  ``saveComposerState`` 把输入框里的图片拷贝一份存进 ``taskImages``，切回来时
-  ``restoreComposerInputs`` 又拷贝一份放回 ``selectedImages``：压缩中的条目已经不是列表里的那个，
-  压缩结果被丢掉，拷贝留着原图、没有预览地址。真实浏览器里：给 A 贴一张 6.4 MB 的图，压缩完之前
-  切到 B 再切回 A，A 的图还是 6595 KB、没有预览地址，提交后服务端收到的也是 6595 KB；压缩本来把图
-  控制在 2 MB 以内（模型接口对单张图片有大小上限）。
-
-现在压缩完时，同一 id 的拷贝（``selectedImages`` 和每个任务的 ``taskImages``）都换成压缩后的文件和
-预览地址，屏幕上的那份重新渲染；压缩失败时把这些拷贝去掉并提示；用户已经删掉的图片什么都不留、
-也不提示。新页面上同样的操作：637 KB、有预览。
+压缩完成后，``selectedImages`` 与同 id 的 ``taskImages`` 拷贝应一起换成压缩文件与预览；失败则移除
+拷贝并提示；用户已删的图片不保留也不提示。
 """
 
 from __future__ import annotations

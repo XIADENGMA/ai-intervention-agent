@@ -1,7 +1,6 @@
-"""R668 - build-info cache snapshots use dict.copy().
+"""build-info cache snapshots must use ``dict.copy()``.
 
-R904 moved the cache from ``server`` to ``process_meta`` (the Web UI process reads it
-without importing the MCP stack); the checks are the same, aimed at the new home.
+The cache lives in ``process_meta`` so the Web UI process can read it without importing the MCP stack.
 """
 
 from __future__ import annotations

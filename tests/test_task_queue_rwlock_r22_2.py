@@ -1,22 +1,7 @@
-"""R22.2 · TaskQueue 升级 ReadWriteLock 的回归与不变量测试
+"""``TaskQueue`` 使用 ``ReadWriteLock``：读读并发，读写与写写互斥。
 
-背景
-----
-``task_queue.TaskQueue`` 在 R22.2 之前用一把粗粒度 ``threading.Lock`` 保护
-所有共享状态，``GET /api/tasks`` / SSE / 倒计时刷新等纯读路径在多 client
-场景下会自相阻塞。R22.2 把 ``self._lock`` 升级为 ``ReadWriteLock``，让
-读读并发、读写仍互斥、写写仍互斥。
-
-本测试覆盖五个层面：
-
-1.  **锁类型与公共属性**：``_lock`` 是 ``ReadWriteLock`` 实例，且能拿到
-    ``read_lock()`` / ``write_lock()`` 上下文管理器；保留 R22.1 之前
-    所有公共行为。
-2.  **源码不变量**：写路径必须走 ``write_lock``、读路径必须走 ``read_lock``，
-    禁止裸 ``with self._lock:`` 残留。
-3.  **运行时语义**：读读并发、读阻塞写、写阻塞读、写写互斥。
-4.  **文档契约**：类 docstring 与字段说明已经反映 R22.2 的语义变化。
-5.  **回归用例**：add/get/complete/remove/clear 的对外行为不受锁切换影响。
+扫描 ``task_queue.py`` 写路径用 ``write_lock``、读路径用 ``read_lock``；
+运行时与文档须一致；对外 add/get/complete 行为不变。
 """
 
 from __future__ import annotations
@@ -72,7 +57,7 @@ class TestLockType(_TaskQueueFixture):
             pass
 
     def test_lock_does_not_support_legacy_with_protocol(self) -> None:
-        """旧用法 ``with tq._lock:`` 必须显式失败 —— 否则会静默忽略锁。"""
+        """旧用法 ``with tq._lock:`` 必须显式失败，否则会静默忽略锁。"""
         tq = self._make()
         with self.assertRaises(TypeError):
             with tq._lock:  # ty: ignore[invalid-context-manager]
@@ -91,7 +76,7 @@ class TestLockType(_TaskQueueFixture):
 
 
 class TestSourceInvariants(unittest.TestCase):
-    """直接扫描 ``task_queue.py``，确保 R22.2 的契约写在代码里。"""
+    """``task_queue.py`` 源码须体现 ReadWriteLock 契约。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -101,7 +86,7 @@ class TestSourceInvariants(unittest.TestCase):
         self.assertIn(
             "from ai_intervention_agent.rw_lock import ReadWriteLock",
             self.source,
-            "R22.2/R22.x perf 必须显式从轻量 rw_lock 导入 ReadWriteLock",
+            "task_queue.py 必须显式从轻量 rw_lock 导入 ReadWriteLock",
         )
 
     def test_lock_assignment_uses_read_write_lock(self) -> None:
@@ -120,7 +105,7 @@ class TestSourceInvariants(unittest.TestCase):
         )
 
     def test_no_naked_with_self_lock(self) -> None:
-        """禁止 ``with self._lock:`` 出现 —— 必须显式选择 read/write。"""
+        """禁止 ``with self._lock:`` 出现，必须显式选择 read/write。"""
         # 注意：只匹配真正的语法，不匹配 docstring 内容
         # 用一个相对宽松的正则：以 with self._lock: 开头（前面允许空白），
         # 后面紧跟换行或者注释
@@ -134,12 +119,7 @@ class TestSourceInvariants(unittest.TestCase):
         )
 
     def test_write_paths_use_write_lock(self) -> None:
-        """每个写方法的方法体内必须取写锁。
-
-        R22.2 起：``self._lock.write_lock()`` 直接调用；
-        R51-A 起：可以通过 ``_watched_write_lock(self._lock, "...")`` 包装，
-        deadlock detector 透明包了一层。两种 pattern 任一即合契。
-        """
+        """各写方法体内须 ``write_lock``（或 ``_watched_write_lock`` 包装）。"""
         write_methods = [
             "clear_all_tasks",
             "add_task",
@@ -159,8 +139,8 @@ class TestSourceInvariants(unittest.TestCase):
                 )
                 self.assertTrue(
                     acquires_write_lock,
-                    f"写方法 {method} 必须取写锁（裸 ``self._lock.write_lock()`` 或"
-                    " R51-A 起的 ``_watched_write_lock(self._lock, ...)`` 包装）",
+                    f"写方法 {method} 必须取写锁（``self._lock.write_lock()`` 或"
+                    " ``_watched_write_lock(self._lock, ...)`` 包装）",
                 )
                 self.assertNotIn(
                     "self._lock.read_lock()",
@@ -202,8 +182,7 @@ class TestSourceInvariants(unittest.TestCase):
     def test_class_docstring_mentions_read_write_lock(self) -> None:
         """类 docstring 必须显式描述 ReadWriteLock 升级。"""
         self.assertIn("ReadWriteLock", self.source)
-        # 至少在某处提及 R22.2 标记，方便回溯
-        self.assertIn("R22.2", self.source)
+        self.assertIn("self._lock = ReadWriteLock()", self.source)
 
     def test_no_threading_lock_for_main_lock(self) -> None:
         """``self._lock`` 不应再被指定为 ``threading.Lock()`` 或 ``Lock()``。"""
@@ -255,7 +234,7 @@ class TestSourceInvariants(unittest.TestCase):
 
 
 class TestRuntimeConcurrency(_TaskQueueFixture):
-    """验证 R22.2 升级后实际多线程行为符合 R/W 锁语义。"""
+    """多线程下读锁可并存、读写与写写互斥。"""
 
     def test_multiple_readers_can_run_concurrently(self) -> None:
         """多个 read_lock 持有者可同时存在，不互相阻塞。"""
@@ -427,7 +406,7 @@ class TestRuntimeConcurrency(_TaskQueueFixture):
 
 
 class TestDocstringContract(unittest.TestCase):
-    """类 docstring 与字段说明必须匹配 R22.2 的语义。"""
+    """类 docstring 须描述 ReadWriteLock 语义。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -465,7 +444,7 @@ class TestDocstringContract(unittest.TestCase):
         """docstring 至少描述读读并发、读写互斥语义。"""
         self.assertRegex(
             self.source,
-            r"读读并发|多读者并发|read.*concurrent",
+            r"多读并发|读读并发|多读者并发|read.*concurrent",
             "类 docstring 必须描述读读并发语义",
         )
 
@@ -485,7 +464,7 @@ class TestDocstringContract(unittest.TestCase):
 
 
 class TestBehaviouralRegression(_TaskQueueFixture):
-    """R22.2 锁切换不应改变任何对外可观察行为。"""
+    """锁类型切换不改变对外 API 行为。"""
 
     def test_add_task_then_get_task(self) -> None:
         tq = self._make()

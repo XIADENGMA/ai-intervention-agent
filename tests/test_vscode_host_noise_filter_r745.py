@@ -1,4 +1,4 @@
-"""R745: the VS Code host tests do not print VS Code's own failed network lookups.
+"""VS Code host test output drops VS Code workbench network noise.
 
 The extension host tests start a real VS Code. While they run, the workbench of that
 VS Code looks things up on the Internet (the marketplace entry of the extension under

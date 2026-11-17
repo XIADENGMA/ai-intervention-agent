@@ -9,7 +9,7 @@ The command is intentionally small and boring:
 * allow only the documented brace-expansion dev-toolchain exception.
 
 Anything else is a hard failure. The exception is tied to
-``docs/security/npm-audit-2026-07-26.md`` and a package dry-run check so it
+``docs/security/dependency-audit.md`` and a package dry-run check so it
 does not silently become a runtime/package exposure.
 """
 
@@ -26,7 +26,7 @@ from typing import Any, cast
 ROOT = Path(__file__).resolve().parents[1]
 
 
-NPM_TRIAGE_DOC_BRACE_EXPANSION = ROOT / "docs" / "security" / "npm-audit-2026-07-26.md"
+NPM_TRIAGE_DOC_BRACE_EXPANSION = ROOT / "docs" / "security" / "dependency-audit.md"
 
 
 BRACE_EXPANSION_REDOS_GHSAS = {
@@ -132,7 +132,7 @@ def _via_ghsa_ids(finding: dict[str, Any]) -> set[str]:
 
 
 def _is_accepted_brace_expansion_family(name: str, finding: dict[str, Any]) -> bool:
-    """R711：brace-expansion 2026-07 advisory 家族的 dev-only 豁免。"""
+    """brace-expansion 相关 dev 依赖链的文档化 npm audit 豁免。"""
     if name not in BRACE_EXPANSION_DEV_CHAIN:
         return False
     if not NPM_TRIAGE_DOC_BRACE_EXPANSION.exists():
@@ -157,7 +157,7 @@ def _pack_packages(data: Any) -> list[dict[str, Any]]:
 
     npm 11 打印包对象的列表；npm 12 带 ``--workspace`` 时打印以 workspace 名为键的对象
     （``{"ai-intervention-agent": {...}}``）；没有 ``--workspace`` 的写法可能直接给一个包对象。
-    三种都认，别的形状报错（R1049）。
+    三种都认，别的形状报错。
     """
     if isinstance(data, list):
         return [item for item in data if isinstance(item, dict)]

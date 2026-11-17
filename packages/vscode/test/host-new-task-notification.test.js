@@ -215,7 +215,7 @@ suite('Host new-task notification language', () => {
 })
 
 // The task list that the panel and the host poll keeps the first 100 characters of a prompt and says
-// nothing of the rest, so words that long were probably cut by the sender; the page (R831) ends them in
+// nothing of the rest, so words that long were probably cut by the sender; the Web UI page ends them in
 // an ellipsis. One table for the three clients: a prompt is announced in the same words wherever it is
 // announced. Each row is [what it checks, the prompt, the words]; the words are '' when the prompt
 // says nothing.
@@ -267,7 +267,7 @@ function sliceBlock(source, header) {
 }
 
 suite('Host, panel and page announce a prompt in the same words', () => {
-  test('the host (R1013)', async () => {
+  test('the extension host summarizes prompts the same way as the task list', async () => {
     const { provider, events } = makeProvider()
     provider._cachedServerLang = 'en'
     for (const [name, prompt, words] of SUMMARY_CASES) {
@@ -295,7 +295,7 @@ suite('Host, panel and page announce a prompt in the same words', () => {
     assert.strictEqual(event.message, 'x'.repeat(100) + '\u2026 (2 tasks)')
   })
 
-  test('the panel (R1013)', async () => {
+  test('the panel summarizes prompts the same way as the task list', async () => {
     const posted = []
     const sandbox = { __AIIA_VSCODE_API: { postMessage: message => posted.push(message) } }
     vm.runInNewContext(fs.readFileSync(path.join(getExtension().extensionPath, 'webview-notify-core.js'), 'utf8'), sandbox)
@@ -315,7 +315,7 @@ suite('Host, panel and page announce a prompt in the same words', () => {
     }
   })
 
-  test('the page (R831)', () => {
+  test('the Web UI page summarizes prompts the same way as the task list', () => {
     const source = fs.readFileSync(
       path.resolve(getExtension().extensionPath, '..', '..', 'src', 'ai_intervention_agent', 'static', 'js', 'notification-manager.js'),
       'utf8'

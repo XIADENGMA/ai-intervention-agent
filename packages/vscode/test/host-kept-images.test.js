@@ -70,7 +70,7 @@ function makePage() {
 
 const png = tag => 'data:image/png;base64,' + Buffer.from('image ' + tag).toString('base64')
 
-suite('Images kept by the host for a recreated panel (R980)', () => {
+suite('Images kept by the host for a recreated panel', () => {
   test('a new page is handed back what it kept, and nothing when nothing was kept', async () => {
     const provider = makeProvider()
     try {

@@ -1,4 +1,4 @@
-"""R643 - generated Prometheus histogram le labels skip no-op escaping."""
+"""Generated Prometheus histogram ``le`` labels skip no-op escaping."""
 
 from __future__ import annotations
 

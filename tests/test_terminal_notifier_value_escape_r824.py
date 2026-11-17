@@ -1,4 +1,4 @@
-"""R824: a request whose first words start with ``-``, ``[``, ``(`` ... no longer reaches the desktop 2.5 s late.
+"""macOS ``terminal-notifier`` title/message values that start with ``-``, ``[``, or ``(`` must be escaped.
 
 The VS Code extension raises its macOS banner with the ``terminal-notifier`` 2.0.0 binary
 it bundles (``packages/vscode/vendor``), passing the text as ``-title`` and ``-message``
@@ -67,7 +67,7 @@ MISREAD = [
     "[Plan] next steps",
     "[x] done",
     "(1) first",
-    "(R823) fixed",
+    "(paren) fixed",
     "{x} y",
     "<think> abc",
     '"quoted" start',

@@ -1,4 +1,4 @@
-"""R519 - active-question fallback finds the first incomplete task lazily."""
+"""active-question 回退时惰性选取第一个未完成任务。"""
 
 from __future__ import annotations
 

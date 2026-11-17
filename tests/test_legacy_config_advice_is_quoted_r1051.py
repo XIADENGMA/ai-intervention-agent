@@ -1,24 +1,9 @@
-"""R1051 — the ``rm -rf`` the macOS legacy-config warning suggests is safe to paste.
+"""Legacy-config warning ``rm -rf`` advice must be safe to paste into a shell.
 
-Why this exists
----------------
-When ``~/.config/ai-intervention-agent/`` and the Apple standard directory both hold a config and
-the two differ, ``find_config_file`` keeps the standard one and logs a warning that tells the
-reader to check the leftover and then delete it with a command in backticks.  The command was
-``rm -rf {legacy_macos_dir}`` with the path written as it is.  The other advice of the same
-function (the ``mkdir`` / ``mv`` / ``rmdir`` of the failed migration) goes through
-``shlex.quote``; this one did not.  A home directory with a space in it (``/Users/Jo Doe``) made
-the pasted command remove ``/Users/Jo`` and ``Doe/.config/ai-intervention-agent`` instead of the
-one directory, and an apostrophe in the name left a quote open.
-
-What these tests pin
---------------------
-* the command in the warning reads back, by shell rules (``shlex.split``), as exactly
-  ``rm -rf <the leftover directory>``: for a home with a space, for one with a space and an
-  apostrophe, and for one with ``$``, ``;``, double quotes and ``&``;
-* an ordinary path stays as it was (no quotes are added where none are needed).
-
-Pattern: C (runtime) — the real ``find_config_file`` runs over a throwaway home, as in R113.
+When two config directories disagree, the warning suggests deleting the leftover
+with ``rm -rf`` in backticks. That path must go through the same quoting as other
+shell advice. These tests run the real ``find_config_file`` over throwaway homes
+with spaces and special characters in the path name.
 """
 
 from __future__ import annotations
@@ -32,7 +17,7 @@ from tests.test_macos_legacy_xdg_config_r113 import _R113TestBase
 
 
 class _OddHome(_R113TestBase):
-    """The R113 layout, with the home directory renamed to ``self.home_name``."""
+    """Legacy dual-config layout, with the home directory renamed to ``self.home_name``."""
 
     home_name = "home"
 

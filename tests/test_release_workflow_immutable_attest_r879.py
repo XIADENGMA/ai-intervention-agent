@@ -1,49 +1,8 @@
-"""R879: the GitHub Release job survives release immutability, and signs what it ships.
+"""``release.yml`` github-release job must work with immutable releases and ship attestations.
 
-Release immutability is a repository setting (generally available since October 2025).  Once a
-Release is published, its tag and its assets are locked: nothing can be added, replaced or
-deleted, and GitHub adds a signed *release attestation* for the files.  ``release.yml`` was written
-before that, and its last job, ``github-release``, had two problems that the setting turns from
-"harmless" into "breaks the release":
-
-* **A re-run replaced files.**  When a Release for the tag existed, the step ran
-  ``gh release upload --clobber``, which deletes the same-named assets first.  The step is the one
-  that is re-run when a *later* step of the job fails (the clean-up of old Releases), so the
-  re-run reached an already published Release.  On an immutable one that upload is refused and the
-  job turned red; on a mutable one it silently swapped the files under a Release that had been
-  public for minutes.
-* **A leftover draft made the job green with nothing published.**  ``gh release view`` finds a
-  draft by its tag, so a draft left behind by a killed runner sent the step down the "upload
-  again" branch, which ends green and leaves the draft a draft.  (From the source of ``gh``; it
-  was not tried on GitHub.)
-
-The job now does this, in this order, and every part of it is pinned below:
-
-1. **Look at the tag's Release first.**  A leftover draft stops the job with an error that says
-   what to delete; an already published Release skips everything up to the clean-up, so a re-run is
-   safe and the clean-up still runs.
-2. **Attest the build** with ``actions/attest`` (SLSA build provenance for the sdist, the wheel and
-   the VSIX), keep the bundle as ``ai-intervention-agent-<version>.sigstore.json`` next to them
-   (OpenSSF Scorecard's *Signed-Releases* looks for that suffix) and verify the files against it
-   with ``gh attestation verify --bundle ... --repo ... --signer-workflow ...`` before anything
-   is published.
-3. **Create the Release as a draft, upload every file, check them, publish last** (the order
-   GitHub documents for immutable releases): the names and the sha256 digests that GitHub reports
-   must equal the local files, or the job fails while everything can still be thrown away.
-4. **Say what happened** (``isImmutable``, the release attestation) in notices only: the Release
-   is out by then, and a repository that has not switched immutability on is a legal state.
-
-``id-token: write`` and ``attestations: write`` go to this job only.  The ``build`` job runs
-``npm ci`` and the whole CI gate and must not be able to ask Sigstore for a certificate.
-
-What this file can and cannot show.  The job's shell scripts are run, the way ``bash -e`` runs them
-in Actions, against a fake ``gh`` that keeps one Release in a JSON file, logs every call and
-refuses what GitHub refuses (an upload to a published immutable Release, a second Release for a
-tag, a ``gh attestation verify`` with other flags or another bundle), so each scenario asserts what
-was done to the Release and in which order, not only the exit code.  ``actions/attest`` and the
-real GitHub API are not run here.  The flags of ``gh attestation verify`` and ``gh release verify``
-were tried once by hand on a real SLSA bundle and a real immutable Release (the ones of
-``cli/cli`` v2.103.2), and the first real run of the job is the rest of the proof.
+Pinned order: detect draft/published state; ``actions/attest`` + ``gh attestation verify`` before publish;
+draft → upload → digest check → publish; attestations scoped to this job only.
+Simulates ``gh`` with a fake release store (no live GitHub API).
 """
 
 from __future__ import annotations
@@ -74,7 +33,7 @@ TAG = "v1.9.0"
 #: The condition the three scripted steps carry; the simulation refuses any other one.
 GATE = "steps.state.outputs.state == 'none'"
 
-#: The step this job had before R879, verbatim, to show what the change fixes.
+#: Previous release upload step kept for regression comparison.
 OLD_RELEASE_STEP = """\
 set -euo pipefail
 tag="${GITHUB_REF_NAME}"
@@ -564,8 +523,8 @@ class Sim:
     ) -> Outcome:
         """One run of the job; *release* is the Release the tag already has.
 
-        With *release_script* only that script runs, as the job's whole release step (used for
-        the step the job had before R879).  *faults* are the fake's switches (see ``state``).
+        With *release_script* only that script runs as the whole release step (legacy comparison).
+        *faults* are the fake's switches (see ``state``).
         """
         self.count += 1
         work = self.root / f"run{self.count}"
@@ -654,9 +613,7 @@ class Sim:
     @staticmethod
     def _steps(release_script: str | None) -> list[tuple[str, dict[str, Any]]]:
         """The scripted steps in workflow order (the order itself is pinned by a static test)."""
-        if (
-            release_script is not None
-        ):  # the step as it was before R879: no gate, same token
+        if release_script is not None:  # legacy release step without immutability gate
             env = {"GITHUB_TOKEN": "${{ secrets.GITHUB_TOKEN }}"}
             return [("release", {"run": release_script, "env": env})]
         return [

@@ -1,16 +1,7 @@
-"""TODO#12 — VS Code 设置面板「在编辑器中打开配置文件」按钮链路。
+"""VS Code 设置面板「在编辑器中打开配置文件」链路。
 
-链路（本测试逐段锁定）：
-    webview.ts 设置面板 HTML：
-        只读 #settingsConfigPath 右侧渲染 #settingsOpenConfigBtn
-    webview-settings-ui.js：
-        点击按钮 → postMessage({type:'openConfigFile', path:<input 值>})
-    webview.ts 宿主 handler：
-        case 'openConfigFile' → _handleOpenConfigFile →
-        绝对路径校验 → vscode.window.showTextDocument（当前编辑器打开）
-    locales：
-        en / zh-CN / zh-TW 均含 settings.config.openInEditor(+Title)
-"""
+webview HTML 渲染按钮；settings UI postMessage ``openConfigFile``；宿主校验绝对路径并用
+``showTextDocument`` 打开；三份 locale 含对应文案键。"""
 
 from __future__ import annotations
 

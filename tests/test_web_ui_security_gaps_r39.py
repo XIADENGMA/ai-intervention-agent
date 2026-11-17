@@ -1,31 +1,8 @@
-"""``web_ui_security`` 安全关键路径补全测试 (R39)
+"""``web_ui_security`` 里高风险的未覆盖分支。
 
-R39 之前 ``web_ui_security.py`` 的整体覆盖率 93.79%，但漏掉的恰好是 *最
-不能漏* 的几条安全分支：
-
-1. ``_get_csp_nonce`` 在非请求上下文（``has_request_context() is False``
-   或访问 ``flask.g`` 抛 ``RuntimeError``）的兜底分支 (lines 151-153)。
-   这条路径在 SSE 心跳协程、后台清理线程、以及单元测试用 mock app 时被
-   命中；如果 fallback 失效会让 nonce 为空字符串，CSP 直接放过任何脚本。
-2. ``_is_ip_allowed`` 黑名单 *CIDR 网段* 命中分支 (lines 198-202)。
-   现有 ``test_blocked_ip`` 只覆盖单 IP 字符串黑名单（``"192.168.1.100"``），
-   *没有* 覆盖网段（``"192.168.1.0/24"``）—— 而这正是生产环境上"封整段
-   IP 范围"最常用的写法。
-3. ``_is_ip_allowed`` 黑名单条目格式异常时的静默跳过分支 (lines 207-208)。
-   如果 ``config.toml`` 里有人手抖写出 ``"abc.def"`` 这种非法 CIDR/IP，
-   helper 必须 ``continue`` 跳过，否则 1 个错条目会让整个 IP 校验环节
-   抛 ``AddressValueError`` 把所有正常请求拒绝（fail-closed 但实际是
-   误伤所有人，非预期）。
-
-为什么这些"特别小"的 gap 值得单独写测试：
-
-- 安全代码的边界 *是* 安全代码本身。``_is_ip_allowed`` 漏一个分支不会
-  让 lint / format / type-check 报错，coverage 报告里也只是 ``93.79%``
-  这样温和的数字；而漏掉的恰是 fail-open 风险路径。
-- 这套 helper 没有"业务侧测试"——它的失败现场在生产 server 拒掉合法
-  请求或放过黑名单 IP 的瞬间，事后回放成本极高。
-- R32.1 的反思（"为什么 PWA 漏检"）告诉我们：声明 / 单测 / 集成 必须
-  分层都覆盖到，单纯靠模型层面集成测试漏掉运行时分支是常态。
+覆盖 ``_get_csp_nonce`` 无请求上下文与 ``RuntimeError`` 兜底、``_is_ip_allowed``
+CIDR 黑名单、非法条目静默跳过。这些路径在覆盖率里不易看出，但会影响 CSP 与
+IP 访问控制。
 """
 
 from __future__ import annotations
@@ -157,8 +134,8 @@ class TestCspNonceOutsideRequestContext(unittest.TestCase):
         )
 
     def test_two_calls_outside_context_yield_distinct_nonces(self) -> None:
-        """两次调用应当返回不同的 nonce —— 否则 fallback 退化成静态值，
-        攻击者可预测注入脚本的 nonce 旁路 CSP。"""
+        """两次 fallback 调用须返回不同 nonce；否则退化成静态值，
+        攻击者可预测 nonce 旁路 CSP。"""
         n1 = self.ui._get_csp_nonce()
         n2 = self.ui._get_csp_nonce()
         self.assertNotEqual(
@@ -172,7 +149,7 @@ class TestCspNonceOutsideRequestContext(unittest.TestCase):
         例如 app context teardown 期 / 多线程 race）必须落到
         ``return secrets.token_urlsafe(16)`` 而不是冒泡。
 
-        R656 后 ``has_request_context`` 是 ``web_ui_security`` 的模块级绑定，
+        ``has_request_context`` 是 ``web_ui_security`` 的模块级绑定，
         所以必须 patch ``web_ui_security.has_request_context``；否则 patch
         不会被命中，测试看起来"通过"实际上根本没走到 except 分支。
         """
@@ -189,7 +166,7 @@ class TestCspNonceOutsideRequestContext(unittest.TestCase):
             self.assertGreater(len(nonce), 10)
 
     def test_existing_request_nonce_does_not_generate_unused_fallback(self) -> None:
-        """R464: request context already has ``g.csp_nonce`` → no extra CSPRNG call.
+        """Request context already has ``g.csp_nonce`` → no extra CSPRNG call.
 
         Regression target: ``getattr(g, "csp_nonce", secrets.token_urlsafe(16))``
         looks lazy but Python evaluates call arguments before invoking
@@ -209,7 +186,7 @@ class TestCspNonceOutsideRequestContext(unittest.TestCase):
         self.assertEqual(nonce, "request-nonce")
 
     def test_missing_request_nonce_still_generates_secure_fallback(self) -> None:
-        """R464 fallback behavior is preserved when ``g.csp_nonce`` is absent."""
+        """Fallback still works when ``g.csp_nonce`` is absent."""
         with self.ui.app.test_request_context("/"):
             with patch(
                 "ai_intervention_agent.web_ui_security.secrets.token_urlsafe",
@@ -244,7 +221,7 @@ class TestBlockedCidrNetwork(unittest.TestCase):
                 )
 
     def test_ip_outside_blocked_cidr_passes_to_allowlist(self) -> None:
-        """段外 IP 不应被黑名单 CIDR 误拦——继续走白名单判断。"""
+        """网段外 IP 不被 CIDR 黑名单误拦，仍走白名单判断。"""
         self.ui.network_security_config["blocked_ips"] = ["192.168.1.0/24"]
         self.ui.network_security_config["allowed_networks"] = ["10.0.0.0/8"]
         # 段外 + 白名单内
@@ -259,7 +236,7 @@ class TestBlockedCidrNetwork(unittest.TestCase):
         self.assertFalse(self.ui._is_ip_allowed("2001:db8::1"))
 
     def test_blocked_single_ip_still_works_after_cidr_branch(self) -> None:
-        """混合写法（CIDR + 单 IP）—— 防止"加了 CIDR 分支后单 IP 失效"。"""
+        """混合写法（CIDR + 单 IP）：CIDR 分支不能使单 IP 条目失效。"""
         self.ui.network_security_config["blocked_ips"] = [
             "10.0.0.0/8",
             "8.8.8.8",
@@ -275,7 +252,7 @@ class TestBlockedIpsMalformedEntry(unittest.TestCase):
 
     这是 fail-fast 与 fail-safe 的取舍：黑名单条目错配时，正确做法是
     跳过那一条让其它条目继续生效（最大程度保留预期防护），而不是 raise
-    把整套访问控制打崩——后者是"配置错一个字段全员 403"的 DoS 漏洞。
+    整条访问控制失败，相当于配置错一项即全员 403 的 DoS。
     """
 
     def setUp(self) -> None:
@@ -287,7 +264,7 @@ class TestBlockedIpsMalformedEntry(unittest.TestCase):
         self.ui.network_security_config["access_control_enabled"] = True
 
     def test_garbage_string_entry_is_skipped(self) -> None:
-        """``"abc.def"`` 既不是合法 IP 也不是合法 CIDR —— continue。"""
+        """``"abc.def"`` 非法 IP/CIDR 条目应被跳过（continue）。"""
         self.ui.network_security_config["blocked_ips"] = [
             "abc.def",
             "8.8.8.8",
@@ -359,7 +336,7 @@ class TestNetworkSecurityConfigFallback(unittest.TestCase):
 
     def test_access_control_disabled_short_circuits(self) -> None:
         """已经被 ``test_network_security_config`` 覆盖；这里只做 sanity，
-        防止 R39 重构时把 short-circuit 误删。"""
+        防止重构时把 short-circuit 误删。"""
         ui = WebFeedbackUI(
             prompt="test",
             predefined_options=[],
@@ -412,7 +389,7 @@ class TestNetworkSecurityConfigLoadFailure(unittest.TestCase):
 
     def test_get_config_raises_falls_back_to_defaults(self) -> None:
         """``get_config()`` / ``get_section()`` 抛异常时必须落到默认安全配置
-        而不是冒泡——这是 server 启动期 ConfigManager 还没就绪时的常见情况。"""
+        不得向上冒泡（启动期 ConfigManager 未就绪时常见）。"""
         with patch(
             "ai_intervention_agent.web_ui_security.get_config",
             side_effect=RuntimeError("config not initialized"),
@@ -435,7 +412,7 @@ class TestNetworkSecurityConfigLoadFailure(unittest.TestCase):
 
 
 class TestNetworkSecurityLazyTestingGuard(unittest.TestCase):
-    """R474: TESTING guard must not allocate an unused dict fallback."""
+    """TESTING guard must not allocate an unused dict fallback."""
 
     def test_testing_short_circuit_does_not_load_config(self) -> None:
         ui = WebFeedbackUI(

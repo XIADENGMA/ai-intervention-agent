@@ -91,6 +91,40 @@ function randomStream(rand, eventCount) {
   return pieces.join('')
 }
 
+// The terminator of a line may be LF, CRLF or a lone CR (WHATWG HTML, "Server-sent events"). The
+// events of a stream do not depend on which one a server picks, so every variant of the same
+// stream must give the events of its LF form.
+const LINE_ENDS = { LF: '\n', CRLF: '\r\n', CR: '\r' }
+
+function withLineEnd(stream, end) {
+  return stream.replace(/\n/g, end)
+}
+
+function withMixedLineEnds(stream, rand) {
+  const ends = Object.values(LINE_ENDS)
+  let mixed = ''
+  let previous = ''
+  for (const char of stream) {
+    if (char !== '\n') {
+      mixed += char
+      previous = ''
+      continue
+    }
+    // A lone CR with an LF right behind it is one CRLF, not two line ends: never build that pair.
+    const allowed = previous === '\r' ? ends.filter(end => end !== '\n') : ends
+    previous = allowed[Math.floor(rand() * allowed.length)]
+    mixed += previous
+  }
+  return mixed
+}
+
+function parseChunks(chunks) {
+  const events = []
+  const parser = new SseParser(ev => events.push(ev))
+  for (const chunk of chunks) parser.push(chunk)
+  return events
+}
+
 suite('SSE parser', function () {
   test('parses id / event / multi-line data and ignores comments', () => {
     const events = parseWith(
@@ -210,6 +244,130 @@ suite('SSE parser', function () {
     for (let i = 0; i < 200; i++) parser.push(chunk)
     const elapsedMs = Number(process.hrtime.bigint() - started) / 1e6
     assert.strictEqual(events.length, 100000)
+    assert.ok(elapsedMs < 3000, `took ${elapsedMs.toFixed(1)} ms`)
+  })
+  const FRAMED = 'id: 42\nevent: task_changed\ndata: {"a":1}\n\n: ping\n\nevent: heartbeat\n\n'
+  const FRAMED_EVENTS = [
+    { id: '42', type: 'task_changed', data: '{"a":1}' },
+    { id: null, type: 'heartbeat', data: '' }
+  ]
+
+  for (const [name, end] of Object.entries(LINE_ENDS)) {
+    test(`${name} line ends: the stream gives the same events at every split and one char at a time`, () => {
+      const stream = withLineEnd(FRAMED, end)
+      assert.deepStrictEqual(parseChunks([stream]), FRAMED_EVENTS)
+      for (let cut = 0; cut <= stream.length; cut++) {
+        assert.deepStrictEqual(parseChunks([stream.slice(0, cut), stream.slice(cut)]), FRAMED_EVENTS, `cut at ${cut}`)
+      }
+      assert.deepStrictEqual(parseChunks(stream.split('')), FRAMED_EVENTS)
+    })
+  }
+
+  test('a CRLF cut between its CR and its LF is one line end, not an empty line', () => {
+    // Read as two line ends, the LF would be an empty line: the event would be sent after
+    // "data: a" and "data: b" would open a second one.
+    const events = parseChunks(['data: a\r', '\ndata: b\r\n\r\n'])
+    assert.deepStrictEqual(events, [{ id: null, type: null, data: 'a\nb' }])
+  })
+
+  test('an empty chunk between the CR and the LF of one CRLF changes nothing', () => {
+    assert.deepStrictEqual(parseChunks(['data: a\r', '', '\ndata: b\r\n\r\n']), [
+      { id: null, type: null, data: 'a\nb' }
+    ])
+  })
+
+  test('a CR at the end of a chunk ends its line when no LF follows', () => {
+    assert.deepStrictEqual(parseChunks(['data: a\r', 'data: b\r\r']), [{ id: null, type: null, data: 'a\nb' }])
+  })
+
+  test('an LF at the start of a chunk is an empty line unless a CR just before it ended the line', () => {
+    // After "data: a\n" the next LF is a real empty line: the event must be sent.
+    assert.deepStrictEqual(parseChunks(['data: a\n', '\n']), [{ id: null, type: null, data: 'a' }])
+    // The second CR of "\r\r" is an empty line; the LF that opens the next chunk is the second
+    // half of its CRLF, so it is not one more empty line.
+    assert.deepStrictEqual(parseChunks(['data: a\r\r', '\n', 'data: b\n\n']), [
+      { id: null, type: null, data: 'a' },
+      { id: null, type: null, data: 'b' }
+    ])
+  })
+
+  test('the pending CR of an earlier chunk is forgotten once the next chunk has text', () => {
+    // If the "skip one LF" memory outlived the chunk after it, the empty line below would be
+    // swallowed and the first event would never be sent.
+    assert.deepStrictEqual(parseChunks(['data: a\r', 'data: b\n', '\n']), [{ id: null, type: null, data: 'a\nb' }])
+  })
+
+  test('line ends may be mixed inside one stream', () => {
+    assert.deepStrictEqual(parseChunks(['id: 1\r\nevent: x\rdata: y\n\r\nid: 2\ndata: z\r\n\n']), [
+      { id: '1', type: 'x', data: 'y' },
+      { id: '2', type: null, data: 'z' }
+    ])
+  })
+
+  test('a byte order mark in front of the stream is not part of the first field name', () => {
+    const stream = 'id: 1\nevent: task_changed\ndata: x\n\n'
+    const expected = [{ id: '1', type: 'task_changed', data: 'x' }]
+    assert.deepStrictEqual(parseChunks(['\uFEFF' + stream]), expected)
+    assert.deepStrictEqual(parseChunks(['\uFEFF', stream]), expected)
+    assert.deepStrictEqual(parseChunks(['', '\uFEFF', '', stream]), expected)
+    assert.deepStrictEqual(parseChunks(('\uFEFF' + stream).split('')), expected)
+  })
+
+  test('only one byte order mark, the one in front of the stream, is dropped', () => {
+    // A mark inside the stream belongs to a field name: that line names no field and is ignored.
+    assert.deepStrictEqual(parseChunks(['data: a\n\n', '\uFEFFdata: b\n\n']), [{ id: null, type: null, data: 'a' }])
+    assert.deepStrictEqual(parseChunks(['\uFEFF\uFEFFdata: a\n\n']), [])
+    assert.deepStrictEqual(parseChunks(['data: a\n\n\uFEFFdata: b\n\n']), [{ id: null, type: null, data: 'a' }])
+  })
+
+  test('random streams with random line ends give the events of their LF form, at any chunk size', () => {
+    const rand = mulberry32(20261116)
+    for (let round = 0; round < 60; round++) {
+      const stream = randomStream(rand, 40)
+      const expected = legacyParse(stream, [stream.length + 1])
+      for (const sizes of [[1], [2], [3, 5, 7], [64], [stream.length + 1]]) {
+        for (const [name, end] of Object.entries(LINE_ENDS)) {
+          assert.deepStrictEqual(parseWith(withLineEnd(stream, end), sizes), expected, `${name} round ${round} sizes ${sizes}`)
+        }
+        const mixed = withMixedLineEnds(stream, rand)
+        assert.deepStrictEqual(parseWith(mixed, sizes), expected, `mixed round ${round} sizes ${sizes}`)
+        assert.deepStrictEqual(parseWith('\uFEFF' + mixed, sizes), expected, `BOM mixed round ${round} sizes ${sizes}`)
+      }
+    }
+  })
+
+  for (const [name, end] of Object.entries(LINE_ENDS)) {
+    test(`${name} line ends: a line of exactly the limit is accepted, one char more overflows`, () => {
+      const max = 1000
+      const okLine = 'data: ' + 'x'.repeat(max - 6)
+      assert.strictEqual(okLine.length, max)
+      assert.strictEqual(parseWith(okLine + end + end, [97], max).length, 1)
+      // The line end may come in a later chunk than the last char of the line.
+      const events = []
+      const parser = new SseParser(ev => events.push(ev), max)
+      parser.push(okLine)
+      parser.push(end + end)
+      assert.strictEqual(events.length, 1)
+      const tooLong = new SseParser(() => {}, max)
+      assert.throws(
+        () => {
+          tooLong.push(okLine + 'x')
+          tooLong.push(end)
+        },
+        err => err instanceof SseBufferOverflowError && err.limit === max
+      )
+    })
+  }
+
+  test('a long CRLF stream of small events parses in linear time', () => {
+    const events = []
+    const parser = new SseParser(ev => events.push(ev))
+    const frame = 'id: 1\r\nevent: task_changed\r\ndata: {"task_id":"t","new_status":"active"}\r\n\r\n'
+    const chunk = frame.repeat(500)
+    const started = process.hrtime.bigint()
+    for (let i = 0; i < 100; i++) parser.push(chunk)
+    const elapsedMs = Number(process.hrtime.bigint() - started) / 1e6
+    assert.strictEqual(events.length, 50000)
     assert.ok(elapsedMs < 3000, `took ${elapsedMs.toFixed(1)} ms`)
   })
 })

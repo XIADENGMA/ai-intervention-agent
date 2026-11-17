@@ -1,4 +1,4 @@
-"""R632 - SSE latency two-sample snapshot avoids list materialization."""
+"""SSE latency snapshot reads two samples by index without materializing a list."""
 
 from __future__ import annotations
 

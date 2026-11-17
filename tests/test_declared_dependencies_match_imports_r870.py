@@ -1,37 +1,10 @@
-"""R870: the packages ``pyproject.toml`` asks every user to install are the packages the code uses.
+"""``[project].dependencies`` must match third-party imports under ``src/ai_intervention_agent``.
 
-``flask-limiter`` was a runtime dependency that nothing imported.  R452 replaced Flask-Limiter with
-the in-house ``WebUiRateLimiter`` and removed the last ``import flask_limiter`` from the package, but
-``pyproject.toml`` kept ``flask-limiter>=4.0.0``: every ``uvx`` start and every ``pip install``
-fetched and installed it, together with ``limits``, ``ordered-set``, ``deprecated`` and ``wrapt``,
-for code that is not there.  It kept costing too: the ``limits`` pin of the lock file had to be
-raised for security and resolver reasons (``virtualenv`` needs ``packaging>=26.3``, which ``limits``
-capped), and every audit report listed it.  Nothing noticed, because nothing compared what the
-package declares with what it imports; the cold-start test only asserts that ``flask_limiter`` is
-not *loaded*, which is true when the code never mentions it.
-
-What the tests pin, comparing ``[project].dependencies`` with an ``ast`` scan of
-``src/ai_intervention_agent`` (every absolute import, in a function body too):
-
-* every third-party module the package must have comes from a declared dependency.  The exceptions
-  are written down in ``COMES_WITH``: ``werkzeug``, ``jinja2`` and ``markupsafe`` are what Flask is
-  built on, and ``fastmcp`` is a distribution that holds no module (``fastmcp-slim`` does).  Each
-  entry has to be true: the declared package requires the other one, and the code imports it.  An
-  import in a ``try`` that catches ``ImportError`` (``rich`` is silenced when it is there) or under
-  ``if TYPE_CHECKING:`` is optional and needs no declaration;
-* every declared dependency is used: a module it provides is imported (an optional import counts),
-  or a package that comes with it is, or it is on the short list of packages that run without an
-  import and say why (``pygments`` is loaded by Markdown's ``codehilite``, ``brotli`` by
-  Flask-Compress).  An entry of that list that is not declared, is imported after all, or whose
-  reason no longer appears in the source fails the test, so the list cannot rot into the thing it
-  guards against;
-* the scanner and the metadata helpers: dotted names, ``from`` imports, relative imports,
-  function-level imports, the ``try`` / ``except`` forms (``ImportError``, ``ModuleNotFoundError``,
-  a tuple, ``Exception``, a bare ``except``, ``except*``) that make an import optional and the ones
-  that do not (another exception, the ``except`` body, ``else``, ``finally``), ``TYPE_CHECKING``
-  blocks and their ``else``, ``importlib.import_module("x")`` and ``__import__("x")`` with a
-  literal, the PEP 503 names, the extras and platform markers that are not part of what a package
-  brings along.
+AST scan (including function-local imports) is compared to declared packages.
+Each import needs a dependency unless listed in ``COMES_WITH`` or optional
+(``ImportError`` / ``TYPE_CHECKING``). Each declared dependency must be used
+or documented on the no-import allowlist. Scanner cases cover dotted imports,
+``try``/``except`` optional forms, and dynamic ``import_module`` calls.
 """
 
 from __future__ import annotations

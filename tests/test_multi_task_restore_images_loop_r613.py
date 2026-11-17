@@ -1,4 +1,4 @@
-"""R613 regression coverage for the image-restore loops of the task composer."""
+"""Task composer image-restore loops."""
 
 from __future__ import annotations
 

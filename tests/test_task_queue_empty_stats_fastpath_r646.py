@@ -1,4 +1,4 @@
-"""R646 - empty TaskQueue stats avoid generic values() scan setup."""
+"""Empty TaskQueue stats avoid a generic values() scan setup."""
 
 from __future__ import annotations
 

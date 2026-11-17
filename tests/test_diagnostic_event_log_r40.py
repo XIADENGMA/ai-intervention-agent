@@ -1,34 +1,7 @@
-r"""端到端诊断日志链回归 (R40 P0-S3)
+r"""``EnhancedLogger.event`` 与 server / server_feedback 诊断日志。
 
-R40 引入 ``EnhancedLogger.event(name, **ctx)`` API，并在 ``server.py`` 的
-启动入口、``server_feedback.interactive_feedback`` 的关键节点打
-event-style 单行日志。这套日志专为 ``grep '^.*event=task\.created'`` 等
-"按 event 名拉时间线"的运维场景设计。
-
-借鉴 ``cursor-count`` v0.4.5 的诊断日志链做法：用户贴一段 stderr，运维
-能一眼看出"卡在哪一环"。
-
-测试组织：
-
-1. ``EnhancedLogger.event()`` 行为：
-   - 输出格式 ``event=<name> k1=v1 k2=v2 ...``；
-   - bare vs repr 的边界（int / float / bool / None / 简单字符串 /
-     含空格字符串 / 含转义字符）；
-   - 空 ctx 时只输出 ``event=<name>``；
-   - 走的是 ``self.info()``，因此被 root logger 级别约束 + 受去重保护
-     （连续相同 event 1 秒内只打一次）。
-
-2. server.py 启动 banner：
-   - ``server.boot`` event 在 ``main()`` 里被打印；
-   - 包含 version / mcp_name / transport / python / middleware 字段。
-
-3. server_feedback.py 关键节点：
-   - ``task.created`` 在 task_id 生成后立刻打；
-   - ``task.notified`` 在 HTTP /api/tasks 200 后立刻打；
-   - ``task.failed`` 在三条错误路径上各自打（http_status / httpx_error /
-     wait_error）；
-   - ``task.completed`` 在反馈完成后打，含 ``duration_ms``。
-"""
+覆盖：``event=<name> k=v`` 格式与 repr 边界；经 ``info`` 与去重；``server.boot`` 启动字段；
+interactive_feedback 上的 ``task.created`` / ``notified`` / ``failed`` / ``completed``。"""
 
 from __future__ import annotations
 
@@ -127,8 +100,8 @@ class TestEnhancedLoggerEventMethod(unittest.TestCase):
         self.assertEqual(emitted, "event=task.failed reason='connection refused'")
 
     def test_event_routes_through_info_and_dedup_pipeline(self) -> None:
-        """``event`` 真的走的是 ``info`` 路径——可以被去重 / 脱敏 /
-        level mapping 影响（与项目其它 logger 一致）。"""
+        """``event`` 走 ``info`` 路径，受去重、脱敏与 level mapping 影响
+        （与项目其它 logger 一致）。"""
         # SingletonLogManager 默认把新 logger 级别设为 WARNING；此处显式提到
         # INFO，让 ``self.logger.isEnabledFor(INFO)`` 为真，dedup 路径才被
         # 命中（否则 EnhancedLogger.log() 在 isEnabledFor 这一关就短路返回，
@@ -142,10 +115,10 @@ class TestEnhancedLoggerEventMethod(unittest.TestCase):
 
 
 class TestServerBootBanner(unittest.TestCase):
-    """``server.main()`` 启动 banner 必须包含 ``event=server.boot`` + 关键字段。
+    """``server.main()`` 启动 banner 必须包含 ``event=server.boot`` 与必备字段。
 
-    不真的让 ``mcp.run()`` 起来——把它 patch 成 raise KeyboardInterrupt
-    让 main() 立刻退出，只验证 banner 已经被打了。
+    不启动 ``mcp.run()``：把它 patch 成 raise KeyboardInterrupt，
+    让 main() 立刻退出，只验证 banner 已写入日志。
     """
 
     def test_main_emits_server_boot_event_with_required_fields(self) -> None:
@@ -176,12 +149,12 @@ class TestServerBootBanner(unittest.TestCase):
 
 
 class TestInteractiveFeedbackEventLog(unittest.TestCase):
-    """``server_feedback.interactive_feedback`` 关键节点的 event 日志。
+    """``server_feedback.interactive_feedback`` 各阶段 event 日志。
 
-    用 patch.object(server_feedback, 'logger', ...) 监视所有 event 调用，
-    通过 mock 切断真正的 web_ui HTTP 路径（ensure_web_ui_running / client.post /
-    wait_for_task_completion 各自用 AsyncMock 返回成功值），让函数能跑完
-    happy path 并打齐 task.created → task.notified → task.completed。
+    用 patch.object(server_feedback, 'logger', ...) 监视所有 event 调用；
+    mock 代替 web_ui HTTP（ensure_web_ui_running、client.post、
+    wait_for_task_completion 均返回成功），函数走通
+    task.created → task.notified → task.completed。
     """
 
     def _make_async_mock(self, return_value: Any) -> Any:

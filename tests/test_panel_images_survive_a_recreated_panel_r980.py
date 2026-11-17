@@ -1,18 +1,11 @@
-"""R980 回归护栏：VS Code 面板被隐藏、重建之后，各任务附加的图片还在。
+"""VS Code 面板隐藏并重建后，各任务附加的图片仍在。
 
-背景：面板默认不保留隐藏时的 webview（``retainContextWhenHidden`` 为 false），VS Code 隐藏面板时会
-销毁它，再次显示时重新创建。文字和勾选靠 ``vscode.setState`` 保存，回来时都在；图片只在面板的内存
-（``taskImages`` / ``uploadedImages``）里，切到别的视图再回来，附加的截图就没了，而界面上没有任何提示。
-按用户的决定（13A），图片由扩展宿主按任务保存在内存里：面板在每次保存界面状态时，把各任务的图片
-（指纹变了才发）交给宿主（``keepImages``）；新面板报告就绪时，宿主把保存的图片还回去
-（``restoreImages``），面板放回 ``taskImages``，正在显示的任务还没有图片时直接放回输入区。宿主那一侧
-（校验、上限、重建后交还）由 ``packages/vscode/test/host-kept-images.test.js`` 在 VS Code 里运行验证。
+默认 ``retainContextWhenHidden`` 为 false 时 webview 会销毁；文字与勾选由 ``vscode.setState`` 恢复，
+图片原先只留在面板内存里。扩展宿主按任务保存图片：面板 ``keepImages`` 交出变更，``restoreImages`` 在新
+面板就绪时交还。宿主侧由 ``packages/vscode/test/host-kept-images.test.js`` 覆盖。
 
-这个模块在 Node 里运行面板的真实函数（``schedulePersistUiState`` 及这些新函数），锁定：宿主交还之前
-不发送（否则新面板空的起始状态会把宿主保存的图片清掉）；之后只在图片变化时发送，答完的任务随之去掉；
-交还的图片放回各任务和输入区，面板已有的图片优先，格式不对的条目被忽略；以及几处接线：增删图片
-（``syncImagesToTaskCache``）和提交成功（``finishSuccessfulSubmit``）会触发保存，消息分派到
-``restoreKeptImages``。
+Node 测试运行 ``schedulePersistUiState`` 等真实函数：宿主交还前不发送；仅在图片变化时发送；交还时写回
+任务与输入区；``syncImagesToTaskCache`` / ``finishSuccessfulSubmit`` 触发保存并分派 ``restoreKeptImages``。
 """
 
 from __future__ import annotations

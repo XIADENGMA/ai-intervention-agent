@@ -1,4 +1,4 @@
-"""R834 - ``TaskQueue._persist`` writes happen one at a time, each from a fresh snapshot.
+"""``TaskQueue._persist`` writes happen one at a time, each from a fresh snapshot.
 
 Symptom: every state change ends in ``_persist()``: take a snapshot under the read
 lock, write it to a temporary file, ``fsync`` it, ``os.replace`` it over ``tasks.json``.
@@ -81,8 +81,7 @@ class _StalledFirstPersist:
 
     def wrap_fsync(self, real: Callable[[int], None]) -> Callable[[int], None]:
         def wrapper(fd: int) -> None:
-            # Only the ``fsync`` of ``_persist``'s own write counts (R844: that write is
-            # ``atomic_write_text`` called by ``_persist``).
+            # Only the ``fsync`` from ``_persist``'s own ``atomic_write_text`` write counts.
             callers = (sys._getframe(1).f_code.co_name, sys._getframe(2).f_code.co_name)
             if callers == ("atomic_write_text", "_persist"):
                 self.stall_if_first()

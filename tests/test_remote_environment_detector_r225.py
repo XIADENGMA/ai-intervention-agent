@@ -1,34 +1,9 @@
-"""R225 / Cycle 12: SSH / WSL remote-environment detector tests.
+"""``detect_remote_environment`` SSH/WSL 探测（纯函数，无真实 ``/proc`` 读）。
 
-Validates ``ai_intervention_agent.remote_environment.detect_remote_environment``
-behavior across the environment matrices the startup banner cares
-about. Pure function tests — no subprocess, no socket, no real
-``/proc/version`` reads (we monkey-patch the module constant).
+13 个用例：环境变量（``SSH_CONNECTION`` / ``SSH_CLIENT`` / WSL 变量）、
+空字符串、``/proc/version`` 含 Microsoft、读失败时静默返回非 WSL。
 
-Cases (13 total):
-1. Clean baseline — no SSH, no WSL → both False.
-2. ``SSH_CONNECTION`` set + non-empty → SSH detected via that var.
-3. ``SSH_CLIENT`` set + non-empty (no ``SSH_CONNECTION``) → SSH via SSH_CLIENT.
-4. Both vars set → prefers ``SSH_CONNECTION`` (canonical OpenSSH var).
-5. ``SSH_CONNECTION`` set but **empty string** → not detected
-   (defensive — hardened sshd configs may set blank values).
-6. ``WSL_DISTRO_NAME`` set → WSL detected via that var.
-7. ``WSL_INTEROP`` set (no ``WSL_DISTRO_NAME``) → WSL via WSL_INTEROP.
-8. Neither WSL env var, ``/proc/version`` contains "Microsoft" (mixed case)
-   → WSL detected via filesystem probe (WSL1 path).
-9. ``/proc/version`` contains "microsoft-standard" → WSL detected.
-10. ``/proc/version`` reads fine but doesn't mention microsoft → not WSL.
-11. ``/proc/version`` raises ``FileNotFoundError`` → detector returns
-    not WSL (silent degrade, no crash).
-12. ``/proc/version`` raises ``PermissionError`` → silent degrade.
-13. ``/proc/version`` raises ``UnicodeDecodeError`` → silent degrade.
-
-Plus 2 invariant checks:
-- Return dict matches the ``RemoteEnvironment`` TypedDict keys
-  (no key drift between module + callers).
-- SSH + WSL flags are independent — both can be True simultaneously
-  (rare but real: developer SSHs into a WSL distro from another
-  machine).
+另锁 ``RemoteEnvironment`` 键集合，以及 SSH 与 WSL 标志可同时为真。
 """
 
 from __future__ import annotations
@@ -63,7 +38,7 @@ def _strip_env_keys() -> dict[str, str]:
 
 
 class _CleanEnvTestCase(unittest.TestCase):
-    """Shared setUp/tearDown to ensure no env leakage between cases."""
+    """Shared setUp/tearDown so env vars do not leak between cases."""
 
     def setUp(self) -> None:
         self._saved_env = _strip_env_keys()
@@ -308,8 +283,8 @@ class TestWebUiIntegrationGuard(unittest.TestCase):
             "from ai_intervention_agent.remote_environment import detect_remote_environment",
             self.source,
             (
-                "web_ui.py no longer imports detect_remote_environment "
-                "— the R225 SSH/WSL startup hint is broken."
+                "web_ui.py no longer imports detect_remote_environment. "
+                "The SSH/WSL startup hint is broken."
             ),
         )
 
@@ -326,7 +301,7 @@ class TestWebUiIntegrationGuard(unittest.TestCase):
         self.assertIn(
             "ssh -L",
             self.source,
-            "web_ui.py R225 hint missing actionable `ssh -L` recipe.",
+            "web_ui.py startup hint missing actionable `ssh -L` recipe.",
         )
 
 

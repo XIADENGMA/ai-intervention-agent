@@ -1,35 +1,7 @@
-"""feat-sse-status-indicator (§3.1) 回归契约
+"""SSE connection state pill in the header (connected / reconnecting / disconnected).
 
-对标 mcp-feedback-enhanced 的 Connection Monitoring 特性，把项目原本
-仅作为内部 boolean (``_sseConnected``) 的 SSE 连接状态 surface 到 UI：
-顶部一个 3 态胶囊 (connected / reconnecting / disconnected)，配合 i18n
-+ a11y。
-
-设计原则（必须 lock 住，避免回归）
-----------------------------------
-1. **非侵入式**：``connected`` 状态 UI 完全隐藏（避免对健康路径添加
-   视觉噪声）；仅在异常状态显示，符合 "Don't make me think" 原则。
-2. **CSS-driven**：JS 仅写 ``data-sse-state`` 属性；样式 / 可见性 /
-   动画全部由 CSS 根据属性切换。这让 JS 模块未加载时 fallback 完美
-   （DOM 元素静默隐藏，不影响 init 路径）。
-3. **i18n + a11y**：每个状态都有 ``title`` (hover tooltip) + ``aria-label``
-   双覆盖，``role="status"`` + ``aria-live="polite"`` 让屏幕阅读器
-   可感知状态切换。
-4. **3 个 SSE state machine hook 点**：``onopen`` 触发 ``connected``，
-   ``onerror`` 区分 reconnecting vs disconnected（用 ``_sseReconnectDelay``
-   是否退到 30s 上限判定），``_disconnectSSE`` (主动关闭) 回到 connected
-   隐藏态。
-5. **不引入新计时器**：复用既有 ``_sseReconnectDelay`` 状态，避免
-   并行 timer 链导致的复杂度增加。
-6. **reduce-motion 友好**：呼吸动画在 ``prefers-reduced-motion: reduce``
-   下被禁用（a11y 必备）。
-
-锁定的不变量
-------------
-A. HTML 元素 + 必备属性
-B. CSS 3 状态 selector + 默认隐藏 + reduce-motion override
-C. JS state machine 在正确 hook 点切换状态
-D. i18n keys 双语完整
+JS sets ``data-sse-state``; CSS shows the pill only for abnormal states. HTML, CSS, JS hooks,
+and ``page.sseStatus`` i18n keys must stay aligned.
 """
 
 from __future__ import annotations
@@ -137,7 +109,7 @@ class TestHtmlStructure(unittest.TestCase):
 
     def test_indicator_inside_header_actions(self) -> None:
         """元素位置：必须在 ``.header-actions`` 容器内（顶部右侧操作区），
-        而不是 footer / 任务列表里 —— 视觉信息架构。"""
+        不能放在 footer 或任务列表（顶部操作区信息架构）。"""
         header_match = re.search(
             r'class="header-actions"(.*?)</div>',
             self.html,
@@ -326,8 +298,7 @@ class TestJsStateMachine(unittest.TestCase):
         )
 
     def test_disconnect_threshold_constant_matches_backoff_cap(self) -> None:
-        """``SSE_STATUS_DISCONNECTED_DELAY_MS`` 跟随 onerror 里的 backoff 上限
-        （R926 起是 ``SSE_RECONNECT_MAX_MS`` = 5000，此前是 30000）。"""
+        """``SSE_STATUS_DISCONNECTED_DELAY_MS`` must track the onerror backoff cap."""
         self.assertRegex(
             self.code,
             r"SSE_STATUS_DISCONNECTED_DELAY_MS\s*=\s*SSE_RECONNECT_MAX_MS",
@@ -336,7 +307,7 @@ class TestJsStateMachine(unittest.TestCase):
         self.assertRegex(
             self.code,
             r"SSE_RECONNECT_MAX_MS\s*=\s*5000",
-            "连不上服务时的 backoff cap 为 5000（R926）",
+            "连不上服务时的 backoff cap 为 5000",
         )
         self.assertRegex(
             self.code,
@@ -400,9 +371,7 @@ class TestI18nKeys(unittest.TestCase):
             )
 
 
-# ============================================================
-# E. 设计文档锚点（feature mining backlog 引用）
-# ============================================================
+# DOM/CSS anchors
 class TestDesignAnchors(unittest.TestCase):
     def test_html_has_feat_anchor_comment(self) -> None:
         # 注释锚点已清理，改锁功能的 DOM id 本身
@@ -421,7 +390,7 @@ class TestDesignAnchors(unittest.TestCase):
         )
 
     def test_js_has_feat_anchor_comment(self) -> None:
-        # 注释锚点已清理，改锁指示器的核心更新函数
+        # 锁定指示器的主更新函数名
         self.assertIn(
             "sse-status-indicator",
             MULTI_TASK_JS.read_text(encoding="utf-8"),

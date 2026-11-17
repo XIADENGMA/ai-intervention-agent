@@ -1,11 +1,7 @@
-"""mining-cycle-4 §4.5 B.4 borrow #1 — pretty 404 page (session-not-found UX)。
+"""404 响应：按 Accept 返回 HTML 模板或 JSON，状态码均为 404。
 
-测试矩阵：
-- HTML accept → 渲染 not_found.html (200 OK template render)
-- JSON accept → return jsonify(error=not_found)
-- Status code = 404 in both cases
-- Template renders request_path
-- Template has Home link
+- ``text/html`` → ``not_found.html``，展示 ``request_path`` 和 Home 链接
+- JSON → ``jsonify(error=not_found)``
 """
 
 from __future__ import annotations
@@ -31,7 +27,7 @@ class TestTemplateExists(unittest.TestCase):
         self.assertIn('href="/"', src)
 
     def test_template_uses_inline_styles(self) -> None:
-        """no <link rel=stylesheet> — survives even when static asset
+        """no <link rel=stylesheet>; survives even when static asset
         routes are also broken (which is why we render this page)."""
         src = TEMPLATE.read_text(encoding="utf-8")
         self.assertNotIn('rel="stylesheet"', src)
@@ -80,7 +76,7 @@ class TestRoute(unittest.TestCase):
         )
         self.assertEqual(rv.status_code, 404)
         body = rv.get_data(as_text=True)
-        # Either the pretty page or the inline fallback — both must
+        # Either the pretty page or the inline fallback; both must
         # contain a Home link and the path
         self.assertIn("/this-path-does-not-exist", body)
         self.assertIn('href="/"', body)
@@ -96,12 +92,7 @@ class TestRoute(unittest.TestCase):
         self.assertEqual(data["error"], "not_found")
 
     def test_missing_accept_header_still_gets_html_page(self) -> None:
-        """R712：PWA Service Worker 转发 navigation 请求时 Accept 头丢失。
-
-        历史实现只认 ``Accept: text/html``，SW 在场时浏览器用户会被
-        打到 JSON 分支、永远看不到品牌 404 页。现在非 API 路径 +
-        无显式 json Accept → 一律渲染 HTML 404 页。
-        """
+        """Service Worker 转发后 Accept 可能丢失；非 API 且无显式 JSON Accept 时渲染 HTML 404。"""
         rv = self.client.get("/this-path-does-not-exist-3", headers={"Accept": "*/*"})
         self.assertEqual(rv.status_code, 404)
         body = rv.get_data(as_text=True)
@@ -109,8 +100,7 @@ class TestRoute(unittest.TestCase):
         self.assertIn('href="/"', body)
 
     def test_api_prefix_404_always_json(self) -> None:
-        """R712：``/api/`` 前缀是程序化 surface，404 永远 JSON——即使
-        请求方伪装浏览器 Accept。"""
+        """``/api/`` 下 404 始终返回 JSON，不因浏览器式 Accept 改变。"""
         rv = self.client.get(
             "/api/this-endpoint-does-not-exist",
             headers={"Accept": "text/html"},

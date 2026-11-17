@@ -2,7 +2,7 @@
 
 > 英文 signature-only 版本（仅函数 / 类签名速查）：[`docs/api/remote_environment.md`](../api/remote_environment.md)
 
-R225 / Cycle 12: SSH / WSL remote-environment detection.
+Detect whether the process runs in an SSH or WSL environment.
 
 ## 函数
 
@@ -16,7 +16,7 @@ WSL detection via env vars (WSL2) plus ``/proc/version`` fallback.
 
 ### `detect_remote_environment() -> RemoteEnvironment`
 
-Public entry-point. See module docstring for invariants.
+Return the SSH and WSL flags for this process, with the source of each flag.
 
 ## 类
 

@@ -1,28 +1,8 @@
-"""R865: a HEAD request for the event stream subscribes to nothing.
+"""HEAD on ``/api/events`` must not subscribe to the SSE bus.
 
-Flask answers HEAD for every route that serves GET by running the view and throwing the body away.
-``GET /api/events`` subscribes a queue to the SSE bus while the view runs and builds a generator
-whose ``finally`` takes the queue off the bus again.  A HEAD answer has no body, so the WSGI server
-never starts that generator, ``finally`` never runs and the queue stays on the bus: every HEAD left
-a subscriber behind.  Nothing took it off but ``emit()``: once 48 events (``_BACKPRESSURE_THRESHOLD``)
-had piled up in the dead queue it was dropped as a client that stopped reading and counted in
-``backpressure_discards``, the figure an operator reads to learn about slow clients.  Any client that
-sends HEAD (``curl -I``, a monitor, a proxy that probes) made ``emit()`` carry more dead queues and
-the figure count clients that never existed.
-
-The route now answers a HEAD with the status and headers of the GET, no body, and no subscription.
-
-What the tests pin, each on a bus of the test's own so that what other tests left on the shared one
-cannot count:
-
-* a HEAD request, with or without a point to resume from, leaves no subscriber behind;
-* the answer has the status and the headers of the GET answer (``Content-Type``, ``Cache-Control``,
-  ``X-Accel-Buffering``), neither of them has a ``Content-Length``, and the HEAD body is empty;
-* the events that follow a few HEAD requests discard no subscriber as backpressure;
-* a GET is unchanged: it subscribes while the view runs, so an event emitted before the first frame is
-  read still reaches it, and closing it takes its queue off the bus;
-* a HEAD of every GET route of the Web UI leaves the bus as it found it, with the sweep held to reach
-  the stream.
+Flask runs the GET view for HEAD but drops the body, so the generator ``finally`` never ran and HEAD
+left ghost subscribers until backpressure dropped them at 48 events. The route now answers HEAD with
+GET headers only. Tests use an isolated bus: no subscriber after HEAD, headers match GET, GET unchanged.
 """
 
 from __future__ import annotations

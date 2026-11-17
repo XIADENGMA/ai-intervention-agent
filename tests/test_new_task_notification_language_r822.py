@@ -1,32 +1,10 @@
-"""R822: the notification for a new request speaks the page's language and says what happened.
+"""New-task desktop notification uses the page language and states the event.
 
-The desktop notification that ``notifyNewTasks`` raises when the page is hidden or
-unfocused (the moment a notification is for: the user is in the editor, the browser is
-somewhere else) had two defects, seen in a real Chrome with the page in Chinese:
+When the page is hidden, ``notifyNewTasks`` must use i18n strings (not fixed English) and,
+on insecure origins, pass the real title and message to the fallback toast.
 
-1. Its body was a fixed English sentence: ``Received 1 new task(s)``. The in-page hint
-   for the same event, a few lines further down in the same function's sibling
-   (``showNewTaskVisualHint``), already used the translated
-   ``page.noContent.newTasks``; the notification, the one the user sees outside the
-   browser, did not.
-2. On a page that is not a secure context (``http://192.168.x.x:8081``, ``http://ai.local``:
-   the documented way to open the Web UI from a phone or another machine) the notification
-   API does not exist, and the fallback was raised with an English *explanation* in place of
-   the event: the toast read ``Browser native notifications unavailable: Current origin
-   (http://...) is not a secure context. Please access over HTTPS or localhost/127.0.0.1 and
-   retry. — <translated hint>``, on every new request, and never said that a request had
-   arrived. Every other reason (permission denied, unsupported, ...) hands the fallback the
-   real title and message and lets the translated hint explain why; this branch was the odd
-   one out, and its English sentence said what the translated ``status.notifFallbackInsecure``
-   already says.
-
-The fix keeps the English text as the last resort (the i18n module did not load) and never
-shows a raw key, uses the translated strings otherwise, and hands the real title and message
-to the fallback in an insecure page.
-
-The script is loaded into Node with a fake browser whose ``AIIA_I18N.t`` returns
-``<<key|params>>``, so a test can tell the text came from the translation table and with
-which parameters.
+Tests load ``notification-manager.js`` in Node with ``AIIA_I18N.t`` returning
+``<<key|params>>``.
 """
 
 from __future__ import annotations
@@ -65,10 +43,10 @@ def _harness(
     i18n: str | None = TRANSLATING,
     later_scripts: str = "",
 ) -> str:
-    """The fake browser around ``notification-manager.js``.
+    """Fake browser harness for ``notification-manager.js``.
 
-    ``later_scripts`` is JavaScript run in the same global scope *after* the notification
-    script, as the page does with the scripts that follow it (R884: ``app.js`` is one).
+    ``later_scripts`` runs after the notification script in the same global scope
+    (as ``app.js`` does on the page).
     """
     i18n_entry = f"AIIA_I18N: {i18n}," if i18n else ""
     return textwrap.dedent(
@@ -257,10 +235,8 @@ class TestAnInsecurePageStillTellsTheUserAboutTheRequest:
         assert out["statusCalls"][0]["message"].startswith(
             "Settings Test: Everything works"
         )
-        # ...and the page is told the web notification was not delivered (``null``, not
-        # ``undefined``): the sound still plays.  R1070: the entry also says why, when a fallback
-        # spoke during the call (here it did: the page is not a secure context), so that the test
-        # button can say it instead of "sent".
+        # Web notification undelivered is ``null`` (not ``undefined``); sound still plays.
+        # Result entry records insecure-context fallback reason for the test button.
         assert out["results"] == [
             {
                 "type": "web",
@@ -285,10 +261,7 @@ def _helper(call: str, i18n: str | None) -> Any:
 
 
 class TestTheTranslationHelperKeepsItsContract:
-    """``tOrFallback(key, params)`` is used all over the script; the optional third argument is new.
-
-    (R884: it was called ``t`` until the page's other ``t`` replaced it; see that test.)
-    """
+    """``tOrFallback(key, params[, fallback])`` 契约（曾用名 ``t``，见相关测试）。"""
 
     def test_without_a_fallback_the_key_is_the_answer_when_there_is_no_module(
         self,

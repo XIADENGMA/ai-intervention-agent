@@ -1,11 +1,10 @@
-"""``/api/update-language`` 端点测试 — 之前完全无覆盖。
+"""``/api/update-language`` 端点契约。
 
-锁定的契约：
-- 已知语言（``auto`` / ``en`` / ``zh-CN``）→ 200 + 写入 ``web_ui`` section
-- 未知语言 → 400 + 不写配置
-- 配置写入异常 → 500（兜底）
-- 请求体不是 JSON 对象 → 400（R789；细节见 ``test_request_body_shapes_r789.py``）
-- 空对象 ``{}`` → 视为 ``auto``（默认值），不报错
+- 已知语言（``auto`` / ``en`` / ``zh-CN``）→ 200，写入 ``web_ui`` section
+- 未知语言 → 400，不写配置
+- 配置写入异常 → 500
+- 请求体不是 JSON 对象 → 400（见 ``test_request_body_shapes_r789.py``）
+- 空对象 ``{}`` → ``auto``
 """
 
 from __future__ import annotations
@@ -97,7 +96,7 @@ class TestUpdateLanguageEndpoint(_UpdateLanguageBase):
 
     @patch("ai_intervention_agent.web_ui.get_config")
     def test_config_manager_exception_returns_500(self, mock_get_config) -> None:
-        """``update_section`` 抛异常 → 500，不应让 5xx 泄漏 traceback 或异常文字给前端（R859）。"""
+        """``update_section`` 抛异常 → 500，响应不得泄漏 traceback 或异常原文。"""
         mock_mgr = MagicMock()
         mock_mgr.update_section.side_effect = OSError("simulated config write failure")
         mock_get_config.return_value = mock_mgr

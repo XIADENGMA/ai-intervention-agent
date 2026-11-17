@@ -9,7 +9,7 @@
 Webview JS 侧由 ``tests/test_i18n_js_no_hardcoded_cjk.py`` 覆盖，合起来
 锁住所有面向终端用户的 runtime。
 
-豁免：行尾 ``// aiia:i18n-allow-cjk``。慎用——受影响的用户往往读不懂
+豁免：行尾 ``// aiia:i18n-allow-cjk``。慎用：受影响的用户往往读不懂
 英文测试输出，回归很难在 issue tracker 露头。
 """
 

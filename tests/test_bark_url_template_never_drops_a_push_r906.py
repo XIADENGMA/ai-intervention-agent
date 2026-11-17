@@ -1,39 +1,12 @@
-"""R906: a Bark click-link template that cannot be rendered no longer costs the push.
+"""Bad Bark click-link templates must not block the push.
 
-``render_bark_url_template`` is where text the user typed (the click-link template of the
-settings page, or ``bark_url_template`` in the config file) meets ``str.format``. It promised to
-turn a template it cannot render into an empty URL ("已退化为空 URL"), after which
-``BarkNotificationProvider.send`` posts the push without a click link. It caught ``ValueError``
-and ``IndexError`` only, but ``str.format`` has two more ways to fail on a text whose braces are
-all balanced:
+``render_bark_url_template`` uses ``str.format``. Unrenderable templates become an empty URL and
+``BarkNotificationProvider.send`` still posts without a click link. Besides ``ValueError`` and
+``IndexError``, balanced-brace templates can raise ``AttributeError`` (e.g. ``{task.id}``),
+``TypeError`` (bad index slices), or ``MemoryError`` (absurd width). Those used to bubble to
+``send``'s broad ``except`` and drop the whole push.
 
-* ``AttributeError``: ``{task.id}`` (the dotted way most systems spell it; ``task`` is not a
-  placeholder, so it stays the literal text ``{task}``, and a text has no attribute ``id``),
-  ``{task_id.foo}``, ``{event_id.a.b}``;
-* ``TypeError``: ``{task_id[abc]}``, ``{task_id[-1]}``, ``{task_id[1:2]}`` (a text is indexed by
-  an integer, and ``-1`` and ``1:2`` are not integers inside a format field);
-* ``MemoryError``: ``{task_id:>9223372036854775807}`` (a width no string can have; it is refused
-  at once, nothing is allocated).
-
-All of them travelled up to the broad ``except`` at the end of ``send``. Against a real HTTP server (a
-local fake Bark that answers ``200`` to ``POST /push``):
-
-=======================  =======================================  ===============================
-template ends in         old provider                             now
-=======================  =======================================  ===============================
-``{task_id``             push sent, no ``url``                    the same
-``{task_id[99]}``        push sent, no ``url``                    the same
-``{task.id}``            nothing sent, ``send()`` is ``False``    push sent, no ``url``
-``{task_id[abc]}``       nothing sent, ``send()`` is ``False``    push sent, no ``url``
-=======================  =======================================  ===============================
-
-For the cases in the last two rows the log held "Bark通知发送失败: 'str' object has no attribute
-'id'" with a traceback and nothing that said the template was the reason; the phone got
-nothing. The *Test* button of the settings page took the same path and answered ``500`` ("send
-failed") although the Bark server was fine.
-
-Now every failure to render is the same thing: a warning that names the template and the reason,
-an empty URL, and a push that goes out without a link.
+Now every render failure logs template and reason, clears the URL, and still sends the push.
 """
 
 from __future__ import annotations
@@ -447,7 +420,7 @@ class TestAPushWithABrokenTemplateIsStillSent:
 
 @pytest.fixture(scope="module")
 def web_client() -> Any:
-    """The Flask test client of a Web UI that is never started (as in R63a)."""
+    """Flask test client without starting the Web UI process."""
     from ai_intervention_agent.web_ui import WebFeedbackUI
 
     ui = WebFeedbackUI(prompt="bark template test", task_id="rt-r906", port=19096)

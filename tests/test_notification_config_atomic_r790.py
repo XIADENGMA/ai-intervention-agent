@@ -1,22 +1,10 @@
-"""R790 — a refused notification-config update must not leave part of it applied.
+"""A rejected notification-config update must not apply part of the fields.
 
-``NotificationManager.update_config_without_save`` assigned the fields one by one.
-The config model validates every assignment (``validate_assignment=True``), so a value
-pydantic cannot turn into a boolean (``null``, a list, ``"maybe"``) raised halfway
-through the loop: the fields *before* it were already in force, the ones after it never
-were.  ``POST /api/update-notification-config`` then answered ``500 "Update failed"``
-while the process went on running with half of the request applied — web
-notifications switched off, volume at 10 % — and ``config.toml`` still holding the
-old values, so memory and file disagreed until the next restart.  The caller was told
-the update had failed.
+Field-by-field assignment could leave earlier fields applied when validation failed
+mid-loop, while the route returned 500 and ``config.toml`` stayed unchanged.
 
-The update is now all or nothing:
-
-* ``update_config_without_save`` puts every field it already assigned back before it
-  re-raises, and only touches the Bark provider after the whole update went through;
-* the route turns the model's ``ValidationError`` into ``400`` with
-  ``{"status": "error", "error": "invalid_value", "fields": [...], "message": ...}``
-  (a value the caller got wrong is not a server fault) and persists nothing.
+Updates are all-or-nothing: rollback on error, Bark only after success;
+``ValidationError`` maps to ``400`` with field details and nothing is saved.
 """
 
 from __future__ import annotations

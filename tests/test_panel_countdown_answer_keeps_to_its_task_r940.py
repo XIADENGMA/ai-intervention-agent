@@ -1,15 +1,8 @@
-"""R940 回归护栏：面板倒计时取提示语的时候换了任务，答案也不借用新任务输入框里的图片。
+"""VS Code 面板：resubmit 时若任务已切换，不得带上新任务输入框里的图片。
 
-背景：
-
-- 面板的 ``autoSubmit`` 在什么都没留下时先 ``await fetchFeedbackPrompts()`` 取 resubmit prompt，
-  再 ``submitWithData``。``submitWithData`` 总是附上输入框里的图片（``uploadedImages``），还会
-  ``stopCountdown()``。用户正好在这次请求期间切到 B 时，A 的 resubmit prompt 带上的是 B 贴的图，
-  B 的主倒计时也被停下（下一次取配置才重新开始）。网页没有这个问题：R936 之后 resubmit prompt
-  明确不带图片，``submitTaskFeedback`` 在提交那一刻才判断任务还在不在屏幕上。
-
-现在取完提示语，倒计时的任务已经不在屏幕上时，交给 R938 的 ``autoSubmitBackgroundTask``，
-只用为 A 保存的内容回答，输入框、提交按钮和 B 的主倒计时都不碰。
+``autoSubmit`` 先 ``fetchFeedbackPrompts`` 再 ``submitWithData``。若在等待期间用户
+切到另一任务，背景提交必须只用原任务保存的内容，不得 ``stopCountdown`` 或读取当前
+``uploadedImages``。
 """
 
 from __future__ import annotations
@@ -53,11 +46,11 @@ function log() {}
 function stopCountdown() { countdownStops += 1; }
 function requestImmediateRefresh() {}
 function schedulePersistUiState() {}
-// R951: no image is being processed here.
+// no image is being processed here.
 function getPendingImageUploadCount() { return 0; }
-// R955: the server has these tasks due.
+// the server has these tasks due.
 async function askServerWhetherDue() { return { state: 'due' }; }
-// R952: the tasks here are still open.
+// the tasks here are still open.
 function isTaskStillOpenForLocalState() { return true; }
 async function submitWithData(text, options, taskId) {
   submissions.push({ text, options, taskId, images: uploadedImages.map((image) => image.name) });

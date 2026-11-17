@@ -5,7 +5,7 @@
       - 只要某一条 item 的 created_at 不是合法 ISO 时间，
         或 auto_resubmit_timeout 非法，或 Pydantic 构造失败，
         就会直接跳进外层 except，日志一条 "任务恢复失败（将使用空队列）"，
-        然后内存完全空——用户看到"所有任务丢失"。
+        然后内存完全空，用户看到"所有任务丢失"。
     修复：per-item try/except，跳过坏记录并累加 skipped 计数。
 
 下面的样本覆盖：
@@ -323,15 +323,8 @@ class TestRestoreResilience(unittest.TestCase):
 
 
 class TestCorruptPersistQuarantine(unittest.TestCase):
-    """R17.8：损坏的持久化文件必须被 quarantine（重命名带时间戳后缀），
-    避免被下次 ``_persist`` 的 ``os.replace`` 静默覆盖丢失 forensic 数据。
-
-    动机：v1.5.x R17.2 修了 _persist 的 fsync 漏洞，但旧版本写入的损坏
-    tasks.json 仍可能留在用户磁盘上。如果重启时 ``_restore`` 顶层 except
-    无声地降级到空队列，第一个 ``add_task`` 触发的 ``_persist`` 会用
-    ``os.replace`` 原子覆盖原文件 —— 用户的损坏证据永久消失，事后无法
-    inspect 当时的字节内容做断电诊断。本测试类锁住"损坏文件被
-    quarantine"的不变量。
+    """损坏的 ``tasks.json`` 必须 quarantine 为 ``*.corrupt-<时间戳>``，
+    避免下次 ``_persist`` 的 ``os.replace`` 覆盖原字节以便事后诊断。
     """
 
     def setUp(self) -> None:
@@ -416,7 +409,7 @@ class TestCorruptPersistQuarantine(unittest.TestCase):
     def test_subsequent_persist_does_not_overwrite_quarantine(self) -> None:
         """quarantine 后下次 ``_persist`` 写入新文件，不应覆盖隔离副本。
 
-        这是修复的核心价值：如果 quarantine 副本被覆盖，等于没做隔离。
+        若 quarantine 副本被覆盖，等于没做隔离。
         """
         self.persist_path.write_text(
             '{"version": 1, "tasks": [{}',  # 截断
@@ -464,7 +457,7 @@ class TestCorruptPersistQuarantine(unittest.TestCase):
 
     def test_quarantine_failure_does_not_propagate(self) -> None:
         """quarantine 自身失败（rename 抛 OSError）也不能让 ``_restore`` 抛
-        异常 —— 否则 ``__init__`` 会直接挂掉，整个 server 启动失败。
+        异常，否则 ``__init__`` 会直接挂掉，整个 server 启动失败。
 
         反向锁：``_quarantine_corrupt_persist_file`` 必须吞 OSError，
         ``_restore`` 必须仍然返回正常（用空队列继续）。
@@ -479,7 +472,7 @@ class TestCorruptPersistQuarantine(unittest.TestCase):
             "ai_intervention_agent.task_queue.os.replace",
             side_effect=OSError("simulated quarantine failure"),
         ):
-            # 不应抛异常 —— 队列正常构造
+            # 不应抛异常；队列正常构造
             q = self._make_queue()
             try:
                 self.assertEqual(len(q.get_all_tasks()), 0)

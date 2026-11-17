@@ -1,39 +1,10 @@
-"""R703 — macOS 上 ``XDG_CONFIG_HOME`` 骑劫标准路径导致 R686 自迁移清零配置的回归。
+"""macOS 上 ``XDG_CONFIG_HOME=~/.config`` 时 platformdirs 可能与 legacy 路径重合。
 
-事故复盘（v1.8.2 现场）
-----
+platformdirs ≥ 4.5 在 macOS 上尊重 ``XDG_CONFIG_HOME``，迁移逻辑可能把唯一
+配置改名并反复重置。测试 patch ``user_config_dir`` 模拟该行为。
 
-R686 的迁移逻辑隐含假设：「标准配置路径（platformdirs 解析）」与「legacy
-路径（硬编码 ``~/.config/ai-intervention-agent/``）」在 macOS 上**必然不同**。
-该假设被 platformdirs 4.5.0（2025-10）打破——macOS 加入 ``XDGMixin`` 后，
-只要用户 shell 导出了 ``XDG_CONFIG_HOME``（最常见的值恰是 ``~/.config``），
-``user_config_dir()`` 就返回 ``$XDG_CONFIG_HOME/ai-intervention-agent``：
-
-1. 「标准路径」与「legacy 路径」解析到**同一个文件**；
-2. R686 的「双路径内容一致性检查」变成同一文件自比，恒判「一致」；
-3. 触发「退休 legacy」分支，把唯一的配置文件改名 ``config.toml.migrated-<ts>``；
-4. 返回的「标准路径」已不存在 → ``ConfigManager`` 重建纯默认配置；
-5. **每次进程启动重复 1-4**，任何用户自定义（prompt_suffix / 端口 / 声音开关）
-   都活不过一次重启；真正的权威配置 ``~/Library/Application Support/...``
-   永远不会被读取。
-
-仓库 ``uv.lock`` 锁定 platformdirs 4.3.8（无 XDGMixin），所以仓库内测试全绿、
-测不出——本文件通过 patch ``user_config_dir`` 模拟 >= 4.5.0 的 XDG 行为。
-
-R703 修复（两条守卫）
-----
-
-* :func:`_resolve_standard_user_config_dir`：macOS 上检测到 platformdirs 结果
-  被 ``XDG_CONFIG_HOME`` 改写（返回值 == ``$XDG_CONFIG_HOME/ai-intervention-agent``）
-  时，强制改回 Apple 标准路径 ``~/Library/Application Support/ai-intervention-agent``。
-  macOS 上标准路径的优先级**恒高于** ``~/.config/...``；想自定义的用户走
-  最高优先级的 ``AI_INTERVENTION_AGENT_CONFIG_FILE``。
-* :func:`_is_same_physical_file`：R686 退休/迁移分支前先判「同一物理文件」
-  （samefile，降级 resolve），命中即跳过——防 symlink（dotfiles 用户把
-  ``~/.config/ai-intervention-agent`` 软链到标准目录）等任何路径同一化场景
-  把唯一配置真身改名掉。
-
-Linux 行为不变：``$XDG_CONFIG_HOME`` 本来就是 Linux 的标准语义，不干预。
+守卫：macOS 上强制 Apple 标准路径；迁移前用 ``_is_same_physical_file`` 跳过
+同一真身。Linux 仍用 XDG 语义。
 """
 
 from __future__ import annotations
@@ -115,7 +86,7 @@ class TestResolveStandardUserConfigDirR703(_R703TestBase):
     """``_resolve_standard_user_config_dir`` 单元测试。"""
 
     def test_macos_xdg_hijack_forced_back_to_apple_path(self) -> None:
-        """核心根因：XDG=~/.config + 新版 platformdirs → 必须强制回 Apple 路径。"""
+        """XDG=~/.config 且新版 platformdirs 时，必须强制回 Apple 路径。"""
         from ai_intervention_agent.config_manager import (
             _resolve_standard_user_config_dir,
         )
@@ -372,7 +343,11 @@ class TestFindConfigFileXdgHijackEndToEndR703(_R703TestBase):
             [],
             "同一物理文件绝不能触发退休/迁移（修复前真身被改名）",
         )
-        self.assertIn("R703", "\n".join(cm.output), "应留下 R703 守卫日志便于回溯")
+        joined = "\n".join(cm.output)
+        self.assertTrue(
+            "XDG_CONFIG_HOME" in joined or "同一物理文件" in joined,
+            "应记录 XDG 骑劫或同一物理文件跳过迁移的日志",
+        )
 
     def test_symlinked_legacy_file_not_retired(self) -> None:
         """samefile 守卫：目录真实存在、``config.toml`` 本身是软链的变体。"""
@@ -400,7 +375,7 @@ class TestFindConfigFileXdgHijackEndToEndR703(_R703TestBase):
         )
 
     def test_distinct_identical_files_still_retired(self) -> None:
-        """回归保护：真正的双文件 + 内容一致场景，R686 退休行为必须保持。"""
+        """两个独立文件内容一致时仍应退休 legacy 副本。"""
         same = 'shared = "yes"\n'
         self._apple_dir.mkdir(parents=True)
         self._apple_file.write_text(same)
@@ -419,7 +394,7 @@ class TestFindConfigFileXdgHijackEndToEndR703(_R703TestBase):
         self.assertEqual(result, self._apple_file)
         self.assertFalse(
             self._xdg_file.exists(),
-            "两个独立文件内容一致时仍应退休 legacy（R686 原契约）",
+            "两个独立文件内容一致时仍应退休 legacy",
         )
         self.assertEqual(
             len(list(self._xdg_dir.glob("config.toml.migrated-*"))),
@@ -427,7 +402,7 @@ class TestFindConfigFileXdgHijackEndToEndR703(_R703TestBase):
         )
 
     def test_linux_xdg_config_still_standard(self) -> None:
-        """Linux 上 ``.config/`` 是标准路径，R703 不得改变其行为。"""
+        """Linux 上 ``.config/`` 仍是标准路径，行为不变。"""
         content = 'linux = "yes"\n'
         self._xdg_dir.mkdir(parents=True)
         self._xdg_file.write_text(content)

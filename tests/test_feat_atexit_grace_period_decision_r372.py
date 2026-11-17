@@ -1,53 +1,10 @@
-"""R372 · `_ATEXIT_GRACE_PERIOD_SECONDS = 1.5` 决策三层 invariant
-(cycle-42 #C2, **v3.7 decision-three-layer pattern 4th 应用 — 完全工业
-化深化期**)。
+"""``notification_manager._ATEXIT_GRACE_PERIOD_SECONDS = 1.5`` 的三层不变量。
 
-v3.7 decision-three-layer 应用 lineage
---------------------------------------
+atexit shutdown grace period 固定 1.5s。本测试锁住：
 
-- 1st app: R308 (cr61) — CI pytest-xdist ``-n 4`` benchmark decision
-- 2nd app: R314 (cr62) — ``_FETCH_RETRY_BACKOFF_S`` retry sequence
-- 3rd app: R321 (cr64) — ``_LOCK_WATCHDOG_TIMEOUT_S`` 决策
-- **4th app: R372 (本 commit)** — ``_ATEXIT_GRACE_PERIOD_SECONDS = 1.5``
-  决策
-
-背景
-----
-
-``notification_manager.py:1923`` 把 atexit shutdown grace period 固定
-为 1.5s。这个数字背后的设计依据 (人对 <2s 退出延迟无感 + 单次
-Bark/钉钉 HTTP request 典型 200-800ms) 在 inline rationale 中给出, 但
-之前没有 invariant 强制锁定:
-
-- 字面量 (1.5)
-- inline rationale (说明为何不是 1.0 / 3.0 / 5.0)
-- 唯一消费者 (``_shutdown_global_notification_manager`` 直接传给
-  ``shutdown(grace_period=...)``)
-
-R372 invariant (3 层)
----------------------
-
-1. **Layer 1 (Code constant)**: ``_ATEXIT_GRACE_PERIOD_SECONDS = 1.5``
-   字面量精确, 类型 float
-2. **Layer 2 (Inline rationale)**: 常量声明前方有 docstring 或注释,
-   包含 "1.5" 字面量 + 长度 ≥ 100 字符 (证明是实质决策记录, 而非
-   placeholder)
-3. **Layer 3 (Single consumer + cross-source)**: ``_atexit`` 注册的
-   ``_shutdown_global_notification_manager`` 函数体内必须引用此常量
-   (无 magic 1.5 硬编码)
-
-为什么 4th 应用进入完全工业化深化期
------------------------------------
-
-v3.7 decision-three-layer pattern 在 R321 (3rd app) 达到 "工业化" 阈
-值。R372 是 **4th app — 完全工业化深化期**, 标志着该 pattern 已经稳
-定到可以**任意复用到新 magic number** 而无需重新设计模板:
-
-- R321 用 separate decision doc (``docs/perf-lock-watchdog-r321.md``)
-- R372 用 inline rationale (常量声明前的 commentary)
-
-两者证明 pattern 兼容多种实现风格 (独立文档 vs 内嵌注释), 增加可复
-用性。
+1. 字面量 1.5（float）
+2. 常量声明前的注释含 ``1.5`` 且足够长（说明为何不是 1.0 / 3.0 / 5.0）
+3. ``_shutdown_global_notification_manager`` 引用该常量，不得硬编码 1.5
 """
 
 from __future__ import annotations
@@ -77,13 +34,12 @@ def _get_const_value() -> float:
                 ):
                     return float(node.value.value)
     raise AssertionError(
-        "R372-L1: cannot find _ATEXIT_GRACE_PERIOD_SECONDS assignment "
-        "in notification_manager.py"
+        "cannot find _ATEXIT_GRACE_PERIOD_SECONDS assignment in notification_manager.py"
     )
 
 
 def _get_rationale_text() -> str:
-    """提取常量声明前的注释段 (作为 Layer 2 rationale source)。"""
+    """提取常量声明前的注释段（作为 Layer 2 rationale source）。"""
     text = NM_PY.read_text(encoding="utf-8")
     lines = text.splitlines()
     # 找到 _ATEXIT_GRACE_PERIOD_SECONDS 这一行的索引
@@ -92,8 +48,8 @@ def _get_rationale_text() -> str:
         if "_ATEXIT_GRACE_PERIOD_SECONDS" in line and "=" in line:
             target_idx = i
             break
-    assert target_idx >= 0, "R372-L2: _ATEXIT_GRACE_PERIOD_SECONDS assignment not found"
-    # 向上回溯, 收集连续的 # 开头注释
+    assert target_idx >= 0, "_ATEXIT_GRACE_PERIOD_SECONDS assignment not found"
+    # 向上回溯，收集连续的 # 开头注释
     rationale_lines: list[str] = []
     j = target_idx - 1
     while j >= 0:
@@ -103,7 +59,7 @@ def _get_rationale_text() -> str:
             j -= 1
         elif s == "":
             j -= 1
-            # 空行允许穿透 (有时注释中间有空行段落)
+            # 空行允许穿透（有时注释中间有空行段落）
             if j >= 0 and not lines[j].strip().startswith("#"):
                 break
         else:
@@ -117,15 +73,14 @@ class TestLayer1CodeConstant:
     def test_constant_value_is_1_5(self):
         v = _get_const_value()
         assert v == EXPECTED_GRACE_PERIOD, (
-            f"R372-L1: _ATEXIT_GRACE_PERIOD_SECONDS should equal "
+            f"_ATEXIT_GRACE_PERIOD_SECONDS should equal "
             f"{EXPECTED_GRACE_PERIOD}, got {v}"
         )
 
     def test_constant_type_is_float(self):
         v = _get_const_value()
         assert isinstance(v, float), (
-            f"R372-L1: _ATEXIT_GRACE_PERIOD_SECONDS must be float, "
-            f"got {type(v).__name__}"
+            f"_ATEXIT_GRACE_PERIOD_SECONDS must be float, got {type(v).__name__}"
         )
 
 
@@ -135,7 +90,7 @@ class TestLayer2InlineRationale:
     def test_rationale_contains_value_literal(self):
         rationale = _get_rationale_text()
         assert "1.5" in rationale, (
-            "R372-L2: rationale comment must mention the literal "
+            "rationale comment must mention the literal "
             "value '1.5' (so the value choice is anchored in prose, "
             "not just code)"
         )
@@ -143,7 +98,7 @@ class TestLayer2InlineRationale:
     def test_rationale_length_substantive(self):
         rationale = _get_rationale_text()
         assert len(rationale) >= 100, (
-            f"R372-L2: rationale comment must be >= 100 chars to "
+            f"rationale comment must be >= 100 chars to "
             f"qualify as substantive decision record (got "
             f"{len(rationale)} chars). Either expand or split into "
             f"separate decision doc."
@@ -157,7 +112,7 @@ class TestLayer2InlineRationale:
         )
         has_perception = any(kw in rationale for kw in ("无感", "用户", "退出", "卡住"))
         assert has_factor and has_perception, (
-            "R372-L2: rationale should mention both a quantitative "
+            "rationale should mention both a quantitative "
             "factor (request latency, HTTP timing) AND a user-perception "
             "argument (why 1.5s feels right for the user)"
         )
@@ -176,34 +131,16 @@ class TestLayer3SingleConsumerCrossSource:
             ):
                 body_src = ast.unparse(node)
                 assert "_ATEXIT_GRACE_PERIOD_SECONDS" in body_src, (
-                    "R372-L3: _shutdown_global_notification_manager "
+                    "_shutdown_global_notification_manager "
                     "must reference _ATEXIT_GRACE_PERIOD_SECONDS by "
                     "name, not hardcoded 1.5"
                 )
                 # 不能有 magic 1.5 hardcoded
                 magic_hits = re.findall(r"\b1\.5\b", body_src)
                 assert not magic_hits, (
-                    "R372-L3: _shutdown_global_notification_manager "
+                    "_shutdown_global_notification_manager "
                     "must not contain hardcoded magic '1.5' — use "
                     "_ATEXIT_GRACE_PERIOD_SECONDS constant"
                 )
                 return
-        raise AssertionError("R372-L3: _shutdown_global_notification_manager not found")
-
-
-class TestR372LineageMarker:
-    def test_this_file_contains_r372_marker(self):
-        text = Path(__file__).read_text(encoding="utf-8")
-        assert "R372" in text
-
-    def test_this_file_references_decision_lineage(self):
-        text = Path(__file__).read_text(encoding="utf-8")
-        for prior in ("R308", "R314", "R321"):
-            assert prior in text, (
-                f"R372: must cite decision-three-layer lineage: {prior}"
-            )
-
-    def test_this_file_marks_fourth_application(self):
-        text = Path(__file__).read_text(encoding="utf-8")
-        for kw in ("4th 应用", "完全工业化深化期"):
-            assert kw in text, f"R372: missing keyword: {kw!r}"
+        raise AssertionError("_shutdown_global_notification_manager not found")

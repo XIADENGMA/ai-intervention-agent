@@ -9,7 +9,7 @@ BEST_PRACTICES_PLAN.tmp.md §T1 v3:
 * The Import Map ``<script type="importmap">`` MUST carry the CSP nonce,
   otherwise ``script-src 'self' 'nonce-...'`` refuses to apply it.
 * The Import Map ``<script>`` MUST appear **before** any ``<script type="module">``
-  tag in the same document — this is a browser hard requirement
+  tag in the same document. This is a browser hard requirement
   (once any module script fetches, the importmap is frozen).
 
 C10b wired the Web UI half; C10c (this file's ``TestVscodeWebviewImportMap``)
@@ -39,7 +39,7 @@ EXPECTED_BARE_SPECIFIERS = {
 # VSCode webview maps the same specifier KEYS but to template-literal
 # placeholders that resolve to ``vscode-webview://<authority>/...`` URIs
 # at runtime via ``webview.asWebviewUri()``. We only assert the placeholder
-# name here — the real URI is generated per-extension at activation time.
+# name here: the real URI is generated per-extension at activation time.
 EXPECTED_BARE_SPECIFIERS_VSCODE = {
     "@aiia/tri-state-panel": "${triStatePanelJsUri}",
 }
@@ -222,7 +222,7 @@ class TestVscodeWebviewImportMap(unittest.TestCase):
             ),
         )
         # Replace template placeholders with quoted strings so json.loads
-        # can parse the body. The placeholder names matter — preserve them
+        # can parse the body. The placeholder names matter, so preserve them
         # in the parsed value for the assertion below.
         body = match.group("body")
         body_for_json = re.sub(

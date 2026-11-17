@@ -1,29 +1,14 @@
-"""单元测试：``scripts/bump_version.py`` 的 ``CITATION.cff`` 同步逻辑。
+"""``scripts/bump_version.py`` 对 ``CITATION.cff`` 版本字段的 helper 单元测试。
 
-历史背景
----------
-``bump_version.py`` 曾经只守了 6 个版本号文件（``pyproject.toml`` /
-``uv.lock`` / ``package.json`` / ``package-lock.json`` /
-``packages/vscode/package.json`` / ``.github/ISSUE_TEMPLATE/bug_report.yml``）
-但**漏掉**了 ``CITATION.cff::version``。后果：发布 v1.5.23 时
-``.github/RELEASE_NOTES_DRAFT.md::step 1`` 让发布者跑
-``bump_version.py 1.5.23``，结果 ``CITATION.cff`` 还停留在 v1.5.22 —
-学术引用工具会显示错版本，且 ``--check`` 不会发现。
+``bump_version.py`` 应与其它版本号文件一并更新 ``CITATION.cff`` 的 ``version``。
+本文件检查 ``_extract_citation_version`` 与 ``_update_citation_version``：
 
-修复同时加 helper（``_update_citation_version`` /
-``_extract_citation_version``）+ 把 ``CITATION.cff`` 接入 ``targets``
-列表 + ``--check`` 校验段。本文件单元覆盖两个 helper，确保：
+  - 从合法 CITATION.cff 读出 ``version``；
+  - 只改 ``version: "X.Y.Z"``，不误动 ``cff-version``、``date-released`` 等行；
+  - 引号风格与原文一致；
+  - 其余内容（authors / keywords / abstract）字节级不变。
 
-  - ``_extract_citation_version`` 能从合法 CITATION.cff 提取 version 字段；
-  - ``_update_citation_version`` 重写 ``version: "X.Y.Z"`` 行而**不**误改
-    ``cff-version: 1.2.0`` / ``date-released: ...`` 等姊妹字段；
-  - 引号样式与原文一致（项目用双引号；裸值场景留作未来扩展）；
-  - 整个文件的其他内容（authors / keywords / abstract）字节级保留。
-
-不覆盖（独立的集成测试 + dry-run / --check 已 cover 的范围）：
-  - ``bump_version.py main()`` 的 CLI 入口；那需要构造 fake repo，已通过
-    实际跑 ``bump_version.py --dry-run 1.5.23`` 与 ``--check --from-pyproject``
-    手工验证。
+不覆盖 ``main()`` CLI（见 dry-run / ``--check`` 集成与手工验证）。
 """
 
 from __future__ import annotations
@@ -98,9 +83,8 @@ class TestUpdateCitationVersion(unittest.TestCase):
         self.assertIn("cff-version: 1.2.0", result)
 
     def test_preserves_date_released_field(self) -> None:
-        # ``_update_citation_version`` 只管 version 这一行；date-released 由另一个函数
-        # ``_update_citation_date`` 按 CHANGELOG 里的发布日期改（R874，见
-        # tests/test_citation_release_date_follows_changelog_r874.py）
+        # ``_update_citation_version`` 只管 version；date-released 由 ``_update_citation_date``
+        # 按 CHANGELOG 发布日期更新（见 tests/test_citation_release_date_follows_changelog_r874.py）
         result = _update_citation_version(SAMPLE_CITATION, "1.5.23")
         self.assertIn('date-released: "2026-05-04"', result)
 

@@ -1,27 +1,19 @@
-"""R706 回归护栏：Bark 点击 URL 支持自定义 scheme（shortcuts:// 深链）。
+"""Bark 通知点击 URL 须接受自定义 scheme（如 ``shortcuts://`` 深链）。
 
-背景（TODO#14/32「bark 通知带 url 功能修复 / URL 模板不适配 shortcuts://」）：
+iOS Bark 的 ``url`` 字段支持任意 scheme。推荐
+``shortcuts://run-shortcut?name=ai%20intervention%20agent``：点通知启动快捷指令
+打开 Web UI。
 
-iOS Bark 客户端的 ``url`` 字段支持任意 URL scheme 跳转——推荐用法是
-``shortcuts://run-shortcut?name=ai%20intervention%20agent``：点击 Bark
-通知直接启动快捷指令（内嵌"显示网页"动作打开 Web UI），比 http 链接
-多一层免地址栏、免横幅的原生体验。
+旧代码要求渲染结果以 ``http://`` 或 ``https://`` 开头，``shortcuts://``
+模板被丢弃并 warn，推荐用法不可用。
 
-旧实现要求 ``bark_url_template`` 渲染结果 ``startswith(("http://",
-"https://"))``，``shortcuts://`` 模板被整个丢弃（warning「渲染结果不是
-合法 URL」），推荐用法完全不可用。
+契约：
 
-R706 契约：
-
-1. **模板路径**：渲染结果接受任意合法 ``scheme://`` 形式
-   （``_is_acceptable_bark_click_url``，RFC 3986 §3.1 scheme 语法 +
-   强制 ``://``）；``javascript:`` / ``data:`` 等无 authority 形态
-   天然不匹配，不会被误放行。
-2. **metadata 路径**：显式提供的候选 URL 同样按此校验（非法值跳过并
-   warn，让模板兜底），自定义 scheme 可直接透传。
-3. **loopback 抑制仅对 http(s) 生效**：``shortcuts://localhost`` 这类
-   值是 App 深链、不涉及网络 host 解析，不得被误杀；
-   ``http://localhost:8080`` 的既有抑制行为保持不变。
+1. 模板路径：``_is_acceptable_bark_click_url`` 接受合法 ``scheme://``
+   （RFC 3986 §3.1，须含 ``://``）；``javascript:`` / ``data:`` 等无 authority 形态拒绝。
+2. metadata 路径：显式候选 URL 同样校验；非法则跳过并由模板兜底。
+3. loopback 抑制只对 http(s)：``shortcuts://localhost`` 是 App 深链，不做 host 解析；
+   ``http://localhost:8080`` 抑制行为不变。
 """
 
 from __future__ import annotations
@@ -87,7 +79,7 @@ def _send_and_capture_body(
 
 
 class TestAcceptableClickUrlHelper(unittest.TestCase):
-    """_is_acceptable_bark_click_url：scheme:// 白形态判定。"""
+    """``_is_acceptable_bark_click_url`` 接受合法 ``scheme://``。"""
 
     def test_http_and_https_accepted(self) -> None:
         self.assertTrue(_is_acceptable_bark_click_url("http://ai.local:8081/"))
@@ -113,7 +105,7 @@ class TestAcceptableClickUrlHelper(unittest.TestCase):
 
 
 class TestLoopbackOnlyAppliesToHttp(unittest.TestCase):
-    """loopback 抑制仅 http(s)：自定义 scheme 不做 host 解析。"""
+    """loopback 抑制仅对 http(s)；自定义 scheme 不解析 host。"""
 
     def test_http_loopback_still_detected(self) -> None:
         self.assertTrue(_bark_url_is_loopback("http://localhost:8080"))
@@ -127,7 +119,7 @@ class TestLoopbackOnlyAppliesToHttp(unittest.TestCase):
 
 
 class TestTemplateRendersCustomScheme(unittest.TestCase):
-    """bark_url_template 配置为 shortcuts:// 深链时必须生效。"""
+    """``shortcuts://`` 模板渲染结果须写入 Bark payload。"""
 
     def test_static_shortcuts_template_sent_as_url(self) -> None:
         provider = BarkNotificationProvider(
@@ -183,7 +175,7 @@ class TestTemplateRendersCustomScheme(unittest.TestCase):
 
 
 class TestMetadataCustomSchemePassthrough(unittest.TestCase):
-    """metadata 显式候选：自定义 scheme 透传，非法值跳过让模板兜底。"""
+    """metadata 候选 URL 合法则透传，非法则跳过并由模板兜底。"""
 
     def test_metadata_shortcuts_url_passthrough(self) -> None:
         provider = BarkNotificationProvider(_make_bark_config())

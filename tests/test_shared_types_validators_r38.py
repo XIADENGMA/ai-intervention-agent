@@ -1,38 +1,8 @@
-"""``shared_types`` Pydantic BeforeValidator 助手单元覆盖 (R38)
+"""``shared_types`` 中 BeforeValidator 助手（coerce/clamp）直接单测。
 
-R38 之前 ``shared_types.py`` 整体覆盖率 75.66%，所有未覆盖行都集中在
-``_coerce_bool`` / ``_coerce_int`` / ``_coerce_float`` / ``_coerce_str`` /
-``_clamp_int`` / ``_clamp_int_allow_zero`` / ``_clamp_float`` 这一组
-``BeforeValidator`` 助手函数——它们承担 TOML / JSON 配置值 *入口* 的强转
-+ 钳位职责，是 ``SECTION_MODELS`` 的"防御性外壳"，但仅通过 Pydantic 段模
-型间接调用，正常配置文件根本走不到它们的异常分支。
-
-为什么直接测函数而不是只测 Pydantic 模型：
-
-- ``test_config_manager.py`` / ``test_server_config_shared_types_parity.py``
-  覆盖的是"模型在合法配置上的行为"，无法系统性触达这一组 helper 的
-  异常分支（例如 ``_coerce_int("not-a-number")`` / ``_clamp_float(None)``）。
-- 这些 helper 是 *公开行为* —— 任何用户写出的诡异 TOML 值（``port = "8080"``、
-  ``retry_delay = "1.0"``、``enabled = "yes"``）都会走到它们；如果有人未来
-  把 ``except (TypeError, ValueError)`` 写成 ``except ValueError`` 漏掉
-  ``int(None)`` 抛 ``TypeError`` 的路径，配置加载就会在生产 server 启动
-  期 hard-fail，而本来 ``_clamp_int`` 应当 fall back 到 default。
-- pytest+coverage 跑下来这一文件落到 96%+，把实际"防御逻辑"完整锁死。
-
-测试矩阵：
-==========
-``_coerce_bool``  : True/False, 0/1 (int), 0.0/1.0 (float), "true"/"TRUE"/
-                    "1"/"yes"/"y"/"on", "false"/"FALSE"/"0"/"no"/"n"/"off",
-                    带前后空白, 不可识别字符串, None, dict, list 这种 fall
-                    through 路径。
-``_coerce_int``   : True/False (bool 子类提前返回), int, float (走 int(float)),
-                    数字字符串, 浮点字符串, 非数字字符串, None。
-``_coerce_float`` : 同上 + isinstance bool 排除。
-``_coerce_str``   : None passthrough, 数字 / list 转 str。
-``_clamp_int``    : 在范围内 / 上越界 / 下越界 / 无法转换 (TypeError, ValueError)
-                    → 走 default。
-``_clamp_int_allow_zero``: 0 / 负值 → 0 ; 1+ 钳位常规路径 ; 异常路径 → default。
-``_clamp_float``  : 同 ``_clamp_int`` 但 float 域。
+段模型单测走不到 ``_coerce_*`` / ``_clamp_*`` 的异常分支；这些助手处理
+诡异 TOML 输入，漏捕 ``TypeError`` 会在启动期硬失败。矩阵覆盖 bool/int/float/
+str 强转与 int/float 钳位（含 allow_zero）。
 """
 
 from __future__ import annotations
@@ -221,11 +191,11 @@ class TestClampInt(unittest.TestCase):
         self.assertEqual(self.validator("75"), 75)
 
     def test_invalid_string_returns_default(self) -> None:
-        """ValueError 路径——确保 fall-through 到 default 而不是冒泡到上层。"""
+        """ValueError 路径：落到 default，不要冒泡到上层。"""
         self.assertEqual(self.validator("abc"), 50)
 
     def test_none_returns_default(self) -> None:
-        """TypeError 路径——``int(float(None))`` 会抛 TypeError，必须捕获。"""
+        """TypeError 路径：``int(float(None))`` 会抛 TypeError，必须捕获。"""
         self.assertEqual(self.validator(None), 50)
 
     def test_bool_handled_explicitly(self) -> None:
@@ -246,7 +216,7 @@ class TestClampIntAllowZero(unittest.TestCase):
         self.assertEqual(self.validator(0), 0)
 
     def test_negative_returns_zero(self) -> None:
-        """负值视作"禁用意图"——降级到 0，而不是 default。"""
+        """负值视作"禁用意图"，降级到 0，而不是 default。"""
         self.assertEqual(self.validator(-5), 0)
         self.assertEqual(self.validator(-99999), 0)
 
@@ -302,7 +272,7 @@ class TestClampFloat(unittest.TestCase):
 class TestSectionModelsIntegration(unittest.TestCase):
     """末端集成 sanity check：通过实际段模型走一遍 helper 路径。
 
-    主要捕获"helper 改了签名但 Annotated 没同步"这种远距离回归——单独跑
+    主要捕获"helper 改了签名但 Annotated 没同步"这种远距离回归。单独跑
     helper 单测能锁住 helper 行为，但模型层面 Annotated 配置可能漂移。
     """
 

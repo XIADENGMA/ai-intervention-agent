@@ -1,40 +1,7 @@
-"""port-in-use friendly message · ``start_web_service`` 端口冲突错误文案契约。
+"""``port_in_use`` 错误须含可执行的换端口与排查提示。
 
-设计目标
-========
-
-历史 ``port_in_use`` 错误信息是：
-
-    端口 127.0.0.1:8080 已被占用，但 health-check 未识别为本服务。
-    请检查是否有其他进程占用该端口，或在配置中改用其他端口。
-
-——文字干净，但 actionable 程度低：用户得自己去翻
-``docs/troubleshooting.md`` 才能找到 ``lsof`` / ``pkill`` / env override
-等具体修复路径。
-
-本次改进把 3 条可执行解决方案内联进 error message：
-
-1. **env override**（首推）：
-   ``export AI_INTERVENTION_AGENT_WEB_UI_PORT=<新端口>``
-   ——配合本项目新增的 web_ui env override 形成闭环，无需改 config.toml；
-2. **永久换端口**：编辑 ``config.toml [web_ui] port=<新端口>``；
-3. **查看占用**：``lsof -nP -iTCP:<port> -sTCP:LISTEN``；
-
-并保留指向 ``docs/troubleshooting.md#1`` 的索引供深度排查。
-
-invariant 守护
-========
-
-测试目标是锁住「friendly message 不会被悄悄回滚」这条契约，避免某次
-i18n / refactor 把可执行 hint 删掉、message 回到旧版「请检查」泛泛
-表述。同时也守住：
-
-* error code **仍**是 ``port_in_use``（上层 monitoring / VS Code
-  插件精确文案路径依赖该码）；
-* host:port **仍**出现在 message（与 ``test_server_functions::
-  test_port_in_use_message_mentions_host_and_port`` 一致）。
-
-这些 invariant 是用户体验的安全网，回归会立刻打到 CI。
+消息内联 env override、``config.toml`` 改端口、``lsof`` 示例与 troubleshooting 链接；
+错误码仍为 ``port_in_use``，且包含 host:port。
 """
 
 from __future__ import annotations
@@ -103,9 +70,9 @@ class TestPortInUseFriendlyMessage(unittest.TestCase):
     # ---- 3) friendly hint：env override 路径必须可见 ----
 
     def test_message_mentions_env_override(self) -> None:
-        """env override 是首推方案——避免被回滚成"请改 config"的泛泛建议。
+        """env override 是首推方案，避免被回滚成"请改 config"的泛泛建议。
 
-        与 ``AI_INTERVENTION_AGENT_WEB_UI_PORT`` 形成闭环，让用户不
+        与 ``AI_INTERVENTION_AGENT_WEB_UI_PORT`` 对齐，让用户不
         重启 IDE / 不编辑文件就能换端口。
         """
         exc = self._raise_port_in_use()
@@ -135,7 +102,7 @@ class TestPortInUseFriendlyMessage(unittest.TestCase):
             msg,
             f"message 应含 lsof 诊断命令，实际：{msg!r}",
         )
-        # 端口号要正确替代进 lsof 命令——避免硬编码 "8080" 等占位符
+        # 端口号要正确替代进 lsof 命令，避免硬编码 "8080" 等占位符
         self.assertIn(
             "12345",
             msg,
@@ -143,7 +110,7 @@ class TestPortInUseFriendlyMessage(unittest.TestCase):
         )
 
     def test_message_links_to_troubleshooting_doc(self) -> None:
-        """深度排查入口：``docs/troubleshooting.md`` Issue #1 的链接。"""
+        """排查入口：``docs/troubleshooting.md`` Issue #1 的链接。"""
         exc = self._raise_port_in_use()
         msg = str(exc)
         self.assertIn(

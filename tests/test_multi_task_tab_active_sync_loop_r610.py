@@ -1,4 +1,4 @@
-"""R610 regression coverage for rebuilt active-tab sync loops."""
+"""Regression tests for active-tab sync loops after rebuild."""
 
 from __future__ import annotations
 

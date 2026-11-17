@@ -1,4 +1,4 @@
-"""R452: VS Code webview polling abort controllers must be run-owned."""
+"""VS Code webview polling ``AbortController`` instances are owned by each poll run."""
 
 from __future__ import annotations
 

@@ -1,15 +1,7 @@
-"""P9·L5·G2 — missing-key 观测钩子。
+"""两份 ``i18n.js`` 的 missing-key API：handler、strict 模式、统计。
 
-``t(key)`` 命中不到时回显原 key 对 UI robustness 很好，但完全屏蔽
-了 dev 反馈循环。三条 API 补上：
-  * ``setMissingKeyHandler(fn)``——``(key, lang)`` 回调，dev tooling
-    / prod telemetry 用；
-  * ``setStrict(on)``——无 handler 时 ``t()`` 直接抛，dev build + 单测搭配；
-  * ``getMissingKeyStats()`` / ``resetMissingKeyStats()``——key→count，
-    给 dev dashboard 高亮热 key。
-
-两份 ``i18n.js`` 都要锁合约；通过 node subprocess 跑真实 IIFE，与
-``test_i18n_icu_plural.py`` 对齐。
+``setMissingKeyHandler``、``setStrict``、``getMissingKeyStats`` / ``resetMissingKeyStats``。
+用 node 跑真实 IIFE，与 ``test_i18n_icu_plural.py`` 同 harness。
 """
 
 from __future__ import annotations

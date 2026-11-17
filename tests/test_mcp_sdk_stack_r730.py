@@ -1,23 +1,12 @@
-"""R730 · the MCP SDK stack the tests run is the stack users install.
+"""CI must exercise the same MCP SDK major line that ``uvx`` can install.
 
-``uvx ai-intervention-agent`` resolves its dependencies on every start, while CI
-installs from ``uv.lock``. The project used to declare ``fastmcp>=3.0.0`` with no
-upper bound and never declared ``mcp``, although it imports it. The lock stayed on
-fastmcp 3 / mcp 1 while users already ran fastmcp 4 / mcp 2, and nothing went red
-when ``Context.list_roots`` disappeared (images stopped resolving against the
-client's workspace folders) or when two deprecation notices began to reach stderr
-on every start.
+``uvx`` resolves deps on every start; CI uses ``uv.lock``. Both ``fastmcp`` and
+``mcp`` need declared floor and ceiling so a new SDK major cannot reach users
+before tests ran on it. Installed versions and ``uv.lock`` must sit in those ranges.
 
-What is pinned:
-
-* both packages are declared, each with a floor and a ceiling that closes the
-  major line, so a new SDK major cannot reach users before the tests ran on it;
-* the installed versions and the versions in ``uv.lock`` sit inside those ranges,
-  so the tests really run on what the ranges allow;
-* through a real fastmcp server and client (not a fake of today's API) the tool
-  hints, the server icons and an image block still leave the process under their
-  protocol names, and ``ctx.info`` is still delivered while the SDK's one known
-  deprecation notice about it is silenced and nothing else is.
+Integration checks use a real fastmcp server and client: tool hints, server icons,
+image blocks, and ``ctx.info`` still match today's protocol names, with the one
+known ``ctx.info`` deprecation silenced.
 """
 
 from __future__ import annotations

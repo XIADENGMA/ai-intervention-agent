@@ -1,14 +1,9 @@
-"""R755: a package folder that cannot be written to does not stop the server.
+"""A read-only install directory must not prevent the server from starting.
 
-The task queue keeps its snapshot in ``<package>/data/tasks.json`` and the Web UI
-subprocess writes ``<package>/logs/web_ui.log``. Neither folder ships in the wheel;
-both are created on first use. When the package sits somewhere the user cannot write
-(a system-wide install run by another user, a container that runs as a non-root user,
-a read-only store), ``TaskQueue.__init__`` and ``_get_web_ui_log_path`` raised
-``PermissionError``, so the first feedback request failed even though neither the
-queue nor the Web UI needs the disk to work. The code already called a failed
-snapshot "does not affect the run" and discarded the output of a log file it could
-not open; creating the folders now falls back the same way.
+The queue snapshot and Web UI log path default under the package tree. If those
+directories cannot be created, initialization used to raise ``PermissionError``
+even though runtime work does not require disk. Creation now degrades like a failed
+snapshot or unreadable log: the server keeps running.
 """
 
 from __future__ import annotations

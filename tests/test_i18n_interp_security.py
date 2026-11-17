@@ -1,19 +1,13 @@
-"""``_interpolateMustache`` 的原型污染加固（Batch-1.5 H4）。
+"""``_interpolateMustache`` 原型污染加固。
 
-Snyk SNYK-JS-I18NEXT-1065979 记录过 i18next 的原型污染路径——可控参数名
-命中 ``Object.prototype`` 继承属性就把 runtime 内部漏到 UI。本仓
-``_interpolateMustache`` 直接走 ``params[name]``，同类 payload
-（``{{__proto__}}`` / ``{{constructor}}`` / ``{{toString}}`` / ``{{hasOwnProperty}}``）
-即便 ``params = {}`` 也会把 ``function Object() { [native code] }`` /
-``[object Object]`` 渲染出去：既是正确性 bug，也是信息泄漏红线。
+可控参数名若走 ``params[name]`` 可能读到 ``Object.prototype``，把 ``{{__proto__}}`` 等渲染进 UI。
 
-合约（每处 ``{{name}}``）：
-  1. 仅当 ``params`` 自有 own 属性命中时替换（``hasOwnProperty.call``）；
-  2. 即便 own 属性里塞了 ``__proto__`` / ``constructor`` / ``prototype``
-     也硬拒，给未来合并不受信 JSON 的场景留后手；
-  3. 命不中保留字面 ``{{x}}``，维持「缺参保占位」既有合约。
+每处 ``{{name}}``：
+  1. 仅 ``params`` 自有属性才替换（``hasOwnProperty.call``）；
+  2. own 属性名为 ``__proto__`` / ``constructor`` / ``prototype`` 时拒绝；
+  3. 未命中保留字面 ``{{x}}``。
 
-两份 i18n.js 都要通过；任一回归必须立刻挂测试，避免一半先沾上 bug。
+``static/js/i18n.js`` 与 VS Code 副本均须通过。
 """
 
 from __future__ import annotations
@@ -102,7 +96,7 @@ class _InterpolationSecurityMixin(unittest.TestCase):
         self.assertEqual(
             out,
             template,
-            f"case={label!r} 漏出原型内容: got={out!r} 期望字面 {template!r}",
+            f"case={label!r} 漏出原型内容：got={out!r} 期望字面 {template!r}",
         )
 
     def test_own_properties_still_interpolate_normally(self) -> None:

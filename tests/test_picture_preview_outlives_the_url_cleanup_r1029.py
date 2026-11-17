@@ -1,25 +1,6 @@
-"""R1029: the preview of a picture that is still in the composer is not revoked as "expired".
+"""Attached picture previews must not be revoked as expired blob URLs.
 
-Every picture the reviewer attaches gets a blob URL (``createObjectURL`` of the shrunk file) that the
-strip of thumbnails and the large view load as ``previewUrl``. The page keeps a list of the blob URLs
-it made and revokes each one that is older than ``OBJECT_URL_MAX_AGE_MS`` (20 minutes), once every
-5 minutes and whenever the page becomes visible again. That is a net for URLs that nobody revoked, but
-it does not ask whether anybody still uses the URL, and the preview of a picture is used for as long
-as the picture is attached:
-
-* the thumbnail that is on screen keeps its pixels, but the next time it is drawn (switching to
-  another task and back draws the whole strip again) it has a dead address and shows a broken image;
-* the large view of the picture (a click on its thumbnail) has nothing to load;
-* the picture itself is still attached and will be sent with the answer (the file is what goes out,
-  not the URL), and picking the same file again is refused as a duplicate, so the reviewer sees a
-  broken thumbnail they cannot replace without removing it first.
-
-Revoking frees nothing while the item holds its file (the blob lives as long as the ``File``), so the
-net now leaves alone every URL that is the ``previewUrl`` of a picture in the composer or parked for
-another task (``taskImages``), and still reclaims what nobody uses: the pictures of a task that closed,
-or of a composer that was emptied without revoking.
-
-These tests run the real ``image-upload.js`` in Node, through the harness of the object-URL tests.
+The sweeper skips ``previewUrl`` values still held by composer or parked ``taskImages`` items; tests run ``image-upload.js`` in Node.
 """
 
 from __future__ import annotations
@@ -253,7 +234,7 @@ class TestTheScanOfThePicturesIsRobust(unittest.TestCase):
     def test_the_pass_does_not_use_the_iteration_helpers_the_other_loops_avoid(
         self,
     ) -> None:
-        # R596 runs the expired pass with Set/Map/Array.prototype.forEach disabled; so does this.
+        # Runs the expired pass with Set/Map/Array.prototype.forEach disabled.
         result = _run(
             """
             const url = exported.createObjectURL({ name: 'a.png' });

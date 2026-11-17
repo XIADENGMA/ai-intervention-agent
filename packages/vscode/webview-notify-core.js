@@ -65,7 +65,7 @@
     }
   }
 
-  // R1098: the options of a Bark push (level, sound, group ...) are read by webview-helpers.js, which the page
+  // the options of a Bark push (level, sound, group ...) are read by webview-helpers.js, which the page
   // loads before this script, by the rules of bark_options.py: a value the server cannot use is its default.
   function readBarkOptions(config) {
     try {
@@ -93,7 +93,7 @@
       mobileOptimized: c.mobile_optimized !== false,
       mobileVibrate: c.mobile_vibrate !== false,
       barkEnabled: !!c.bark_enabled,
-      // R1093: blank, or only whitespace, is the default (see collectSettingsForm).
+      // blank, or only whitespace, is the default (see collectSettingsForm).
       barkUrl: String(c.bark_url || '').trim() || 'https://api.day.app/push',
       barkDeviceKey: c.bark_device_key || '',
       barkIcon: c.bark_icon || '',
@@ -231,7 +231,7 @@
 
       logDebug('[notify-core] New task(s) detected: ' + msg)
 
-      // R926: the first list after the server could not be reached is announced before the panel
+      // the first list after the server could not be reached is announced before the panel
       // ever read the settings (the read at start-up failed), and the defaults would show a banner
       // the user may have turned off; it waits for the read, which has its own timeout.
       if (!notificationSettings) {

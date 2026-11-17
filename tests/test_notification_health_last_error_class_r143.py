@@ -1,75 +1,9 @@
-"""R143 · ``per_provider.last_error_class`` 错误类归一化契约测试。
+"""``per_provider.last_error_class`` 把 ``last_error`` 规整为 6 个稳定类。
 
-背景
-----
+类：``client_error``、``server_error``、``network_error``、``timeout``、
+``not_registered``、``unknown``。HTTP 状态优先于关键字；输出不得含 PII。
 
-R142 给 ``/api/system/health`` 暴露 ``per_provider.last_error_present``
-boolean——能告诉调用方「最近一次失败有 / 没有 error 信息」，但回答
-不了「是 4xx 还是 5xx」「是网络问题还是 Bark 服务器问题」。监控做
-stack-bar 这种维度时，1 bit 信号太粗。
-
-R143 在保留 R142 PII 边界的前提下，加 ``last_error_class``：把
-NotificationManager 写入的 ``last_error`` 字符串规整成 6 个稳定类
-之一：
-
-- ``client_error``：4xx HTTP / 设备密钥错 / 鉴权失败
-- ``server_error``：5xx HTTP / Bark 自身故障
-- ``network_error``：connection refused / DNS 失败 / 网络中断
-- ``timeout``：请求超时
-- ``not_registered``：provider 没在 NotificationManager 注册
-- ``unknown``：无法归类的字符串（兜底）
-
-设计契约（共 ~25 cases）：
-
-1. **常量与值集合** — ``_HEALTH_ERROR_CLASS_VALUES`` 是 6 个；都
-   出现在 source 中。
-
-2. **None / "" 输入** — ``_classify_last_error(None)`` /
-   ``_classify_last_error("")`` 都返回 ``None``，与
-   ``last_error_present=False`` 同语义。
-
-3. **HTTP status code 优先级**：
-   - ``"{'status_code': 401, 'detail': '...'}"`` → ``client_error``
-   - ``"{'status_code': 500, 'detail': '...'}"`` → ``server_error``
-   - ``"{'status_code': 503}"`` → ``server_error``
-   - ``"HTTP 401 Unauthorized"`` → ``client_error``（裸 status）
-   - ``"500 Internal Server Error"`` → ``server_error``
-
-4. **provider not registered** — ``"provider_not_registered"``
-   字符串无歧义直接归 ``not_registered``（NotificationManager line
-   1046 的固定输出）。
-
-5. **timeout / network 关键字**（无 status code 时）：
-   - ``"Connection timeout"`` → ``timeout``（timeout 优先）
-   - ``"Connection refused"`` → ``network_error``
-   - ``"Name resolution failed"`` → ``network_error``
-   - ``"DNS lookup error"`` → ``network_error``
-   - ``"Network unreachable"`` → ``network_error``
-   - ``"httpx.TimeoutException"`` → ``timeout``
-
-6. **优先级层次** — 同时含有 timeout 关键字 + 5xx → ``server_error``
-   优先（因为 server_error 是 HTTP layer 的明确信号，timeout 只是
-   transport layer 的弱信号）。
-
-7. **PII 安全边界**：
-   - 输入含 ``device_key=SECRET_KEY_123`` 仍只输出归一类，绝不返
-     回原文本片段；
-   - 输入含 Bark URL ``https://api.day.app/push`` 同样；
-   - 输入含 Bark token ``BARK_TOKEN_xxx`` 同样。
-
-8. **integration with `_safe_per_provider_snapshot`**：
-   - last_error_present=True 时 last_error_class 必出现且非 None；
-   - last_error_present=False 时 last_error_class=None；
-   - 9 个 key 不多不少。
-
-9. **`/api/system/health` 端点真打**：HTTP 响应里 per_provider 的
-   每个 provider（如已注册）有 ``last_error_class``；
-   ``last_error_class`` 取值始终在 ``_HEALTH_ERROR_CLASS_VALUES``
-   ∪ ``{None}`` 内。
-
-10. **Swagger doc 提及 R143** — system.py 源码中 ``R143`` /
-    ``last_error_class`` / ``client_error`` / ``server_error`` 等
-    标识都出现。
+覆盖分类函数、snapshot 字段、``/api/system/health`` 与 system.py 文档。
 """
 
 from __future__ import annotations
@@ -242,7 +176,7 @@ class TestClassifyUnknown(unittest.TestCase):
 
 
 class TestPIIBoundary(unittest.TestCase):
-    """PII 边界——last_error_class 永远是 6 个泛化字符串之一，永远不漏原文本。"""
+    """PII 边界：last_error_class 永远是 6 个泛化字符串之一，不漏原文本。"""
 
     def test_classify_with_device_key_secret(self):
         evil = (
@@ -338,8 +272,7 @@ class TestSnapshotIntegration(unittest.TestCase):
         )
         bark = snap["bark"]
         assert isinstance(bark, dict)
-        # R145：在 R143 9 个 key 上再加 success_streak / failure_streak
-        # 两个互斥连续计数 → 共 11 个 key。
+        # success_streak / failure_streak 与 last_error 字段一并出现在 snapshot
         self.assertEqual(
             set(bark.keys()),
             {
@@ -387,7 +320,7 @@ class TestSnapshotIntegration(unittest.TestCase):
 
 
 class TestHealthEndpointIntegration(unittest.TestCase):
-    """HTTP /api/system/health 真打——last_error_class 出现在 per_provider 子结构。"""
+    """HTTP /api/system/health 真打：last_error_class 出现在 per_provider 子结构。"""
 
     _port: int = 19113
     _ui: Any = None
@@ -422,16 +355,13 @@ class TestHealthEndpointIntegration(unittest.TestCase):
 
 
 class TestSwaggerDocAndSourceInvariants(unittest.TestCase):
-    """source / Swagger doc 锁住 R143 + last_error_class + 6 类标识。"""
+    """system.py 文档与源码须列出 ``last_error_class`` 及六个类名。"""
 
     @classmethod
     def setUpClass(cls) -> None:
         cls.source = (
             REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes" / "system.py"
         ).read_text(encoding="utf-8")
-
-    def test_r143_string_in_source(self):
-        self.assertIn("R143", self.source)
 
     def test_last_error_class_in_source(self):
         self.assertIn("last_error_class", self.source)

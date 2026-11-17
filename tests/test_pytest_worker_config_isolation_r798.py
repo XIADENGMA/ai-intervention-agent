@@ -1,21 +1,8 @@
-"""R798: every pytest process owns the config file its tests reset and write.
+"""Each pytest worker must use its own managed ``config.toml``.
 
-``tests/conftest.py`` points ``AI_INTERVENTION_AGENT_CONFIG_FILE`` at a temp directory
-the process created, and resets that file before each test, but only while the path
-is inside the process's *own* temp directory (``_is_managed_tmp_config``).  Under
-pytest-xdist the master process imports ``conftest`` first and exports its path; the
-workers used to take that inherited value for an explicit choice (``setdefault``), so
-the reset was a no-op in every worker and all workers shared one ``config.toml`` in
-the master's directory.  A test that writes the config in one worker (rotating the
-API token, editing the notification settings) then leaked into whatever another
-worker was reading at that moment: ``aiia_token_age_seconds`` showed up in the
-Prometheus payload that two other tests scan for the word ``token``, and those tests
-failed in the full run, a few seconds after a sweep had rotated the token in a third
-worker.  CI runs ``pytest -n 4 --dist=loadfile``.
-
-The subprocess tests start a fresh interpreter, export a path the way the xdist master
-does, import the real ``tests.conftest`` and read back what it decided.  The in-process
-tests check the process they run in, in whatever mode the suite runs.
+Under xdist the master used to export ``AI_INTERVENTION_AGENT_CONFIG_FILE``
+into workers; ``conftest`` reset then became a no-op and workers shared one file.
+Subprocess and in-process checks read what ``conftest`` picks after import.
 """
 
 from __future__ import annotations

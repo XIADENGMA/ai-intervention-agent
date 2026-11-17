@@ -1,20 +1,16 @@
 """
 ``scripts/check_tag_push_safety.py`` 的单元测试。
 
-锁定 R19.1 的 GitHub 3-tag 硬限制防护逻辑。这些测试故意 mock 掉
-``_run_git`` 而不调用真实 git——本工具的行为完全由 git 输出决定，把
-git 隔离掉之后我们可以稳定地复现 0/1/2/3/4/5/N tag 的边界场景，避
-免依赖 CI runner 当前 git 仓库的实际 tag 状态。
+GitHub 未推送 tag 超过阈值时发布 workflow 可能不触发。测试 mock ``_run_git``，
+在固定 stdout 下复现 0–N 个未推送 tag 的退出码与 stderr。
 
-锁定的不变量：
-- 本地 == 远端：exit 0，不打印 unpushed 列表
-- 本地有 1–threshold 个未推送：exit 0，提示但不报错
-- 本地有 threshold+1 及以上：exit 1，stderr 列出每个 tag + 修复建议
-- git 不可用：exit 2（与业务级 fail exit=1 区分开）
-- 远端 ``ls-remote`` 返回 ``^{}`` dereference 行：去重后只算一次（不
-  会因为 annotated tag 多算一次而虚标"已推送"或"未推送"）
-- 非 SemVer 形态（``v1.5``、``foo``、``1.5.0`` 缺 ``v`` 前缀等）：被
-  正则过滤掉，不会污染 ``unpushed`` 集合
+不变量：
+- 本地与远端一致 → exit 0，不列 unpushed
+- 1–threshold 个未推送 → exit 0，仅提示
+- threshold+1 及以上 → exit 1，stderr 列出 tag 与修复建议
+- git 不可用 → exit 2（与业务失败 exit 1 区分）
+- ``ls-remote`` 含 ``^{}`` 去重行 → 每个 tag 只计一次
+- 非 SemVer tag → 过滤，不进入 unpushed 集合
 """
 
 from __future__ import annotations
@@ -234,7 +230,7 @@ class TestSemverSortKey:
     def test_sort_orders_by_numeric_components(self) -> None:
         """排序 key：按 MAJOR.MINOR.PATCH 数值排，非按字典序。
 
-        关键防回归：字典序会把 ``v1.5.10`` 排在 ``v1.5.2`` 之前——这会让
+        字典序会把 ``v1.5.10`` 排在 ``v1.5.2`` 之前，这会让
         修复建议的 "逐个 push" 顺序错乱（跳号 push 不影响功能但不符合
         "按版本顺序发布" 的人类预期）。
         """
@@ -247,7 +243,7 @@ class TestSemverSortKey:
         (1, 5, 24, "")，元组比较 "" < "rc.1"，所以 release 排在 pre 前面。
 
         SemVer 规范实际是 pre-release < release（``-rc.1`` 应该排在 ``-`` 前），
-        本工具按字符串 ``""`` < ``"rc.1"`` 反向排——但这只影响 "修复建议
+        本工具按字符串 ``""`` < ``"rc.1"`` 反向排，但这只影响 "修复建议
         的 push 顺序"，不影响发布正确性。锁定当前行为，未来若改成严格
         SemVer 排序时这个测试会失败提醒。
         """

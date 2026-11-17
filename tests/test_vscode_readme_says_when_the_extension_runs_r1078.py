@@ -1,29 +1,9 @@
-"""R1078: the extension README says in which windows, and when, the extension announces a request.
+"""VS Code extension README must match manifest activation and per-window announce behavior.
 
-``package.json`` lists three activation events: the first time the extension's view is shown
-(``onView:aiInterventionAgent.feedbackView``) and the two commands (``onCommand:...openPanel``,
-``onCommand:...openSettings``).  Nothing starts the extension by itself (no ``*``, no
-``onStartupFinished``), so in a window where its view has not been shown and none of its commands has run,
-nothing of the extension is running: no poll, no stream, no toast, no banner.  The README said that a new
-request "is announced by a regular VS Code notification" and never said under which condition, and it did not
-say what happens with several windows: each window whose extension is running announces by itself (the
-status poll and the notification state live inside ``activate()``, per window), so a request gives one toast,
-and on macOS one banner, per window.  It did not mention either that a request announced by a macOS banner
-while the window is not in front opens the panel when the window comes back within 30 seconds
-(``_armRevealPanelOnNextFocus``).
-
-Both READMEs now have a paragraph, "Which windows announce, and when".  What this module pins is what that
-paragraph states and can go stale:
-
-* it says the extension starts only on demand exactly while the manifest has no activation event other than
-  the view and commands (adding ``onStartupFinished`` has to change the paragraph, and the other way round);
-* it names the view container and every command that starts the extension, by the titles the manifest gives
-  them in that language;
-* the 30 seconds it gives are the ones the code uses;
-* it says every window announces on its own, and nothing in the extension's sources keeps state that windows
-  share (``globalState``, ``globalStorageUri``), which is what would let one window hold another back.
-
-Pattern: A (documentation vs. manifest and code).
+The extension starts only via its view or commands (no ``*``, no ``onStartupFinished``).
+Each window with a running instance announces on its own; README names those entry points,
+the 30-second macOS reveal window from ``_armRevealPanelOnNextFocus``, and that sources use
+no shared ``globalState`` / ``globalStorageUri`` across windows.
 """
 
 from __future__ import annotations

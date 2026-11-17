@@ -1,60 +1,10 @@
-"""R1095: the options of a Bark push: level, volume, sound, call, group, archive, ttl, subtitle, image, markdown.
+"""Bark push options flow from ``[notification]`` through ``bark_options`` to the wire.
 
-(R1096 added an eleventh key to the same registry, ``bark_retract``. It is not a parameter of the push, so
-what it does is pinned in ``test_bark_retract_r1096.py``; here it only has to be one of the keys.)
-
-A push could carry a title, a body, an icon, a click link and a text to copy. The other things Bark
-can do with a push (how urgent it is, which sound it plays, which group it joins, how long Bark keeps
-it, a picture, the whole prompt instead of its first 100 characters) could only be asked for by the
-*code*, through the metadata of an event, and no event ever asked. A user who wanted the push to ring in
-silent mode had no way to say so.
-
-Ten settings of ``[notification]`` now say it (the registry holds one more since R1096). ``bark_options`` holds their ranges and the one place that
-writes them into the request. What the code stands on was read in the sources of Bark, not only in its
-documentation (the app's ``NotificationServiceExtension``, and ``route_push.go`` and ``apns/apns.go`` of
-bark-server):
-
-* bark-server turns every parameter other than ``title`` / ``subtitle`` / ``body`` / ``sound`` into a
-  *string* (``fmt.Sprintf("%v", v)``) and writes its name in lower case. The app reads ``level``,
-  ``volume``, ``call`` and ``isArchive`` as strings and compares them with ``"1"``: a boolean
-  ``isArchive`` arrives as ``"true"`` and is not ``"1"``. So these four are sent as strings and ``ttl``
-  as a number;
-* ``ttl`` of ``0`` or less makes the app not save the push at all, so ``0`` means "leave it out";
-* ``volume`` counts only for ``level = "critical"``;
-* a non-empty ``markdown`` replaces the body in the notification. The whole push has to fit in the 4096
-  bytes of APNs, and **nothing in bark-server checks that**: a push that is one byte too large is
-  refused by APNs and bark-server answers 500, so the user gets no notification at all;
-* bark-server builds the APNs payload with Go's ``json.Marshal``, which writes ``<``, ``>`` and ``&``
-  as ``\\u003c`` (6 bytes) and U+2028 / U+2029 as ``\\u2028``, and it puts ``group`` in the payload twice
-  (as the thread id and as a field). A prompt with ``->``, ``&&`` or ``List<str>`` in it is common; one
-  character in ten of those adds 1.5 KB to 3 KB of text.
-
-``go_json`` and ``apns_payload_size`` below are a model of what bark-server builds, written from those
-two files and independent of ``bark_options`` (which counts the same bytes its own way). The size tests
-use the model as the judge.
-
-What this file pins:
-
-* A. each setting is read the same way every time: the tables of values for the nine normalisers, the
-  fixed point at the default, and idempotence;
-* B. a value a REST caller sends and Bark cannot use (``critial``, ``true`` for a level, a list for a
-  volume) is named as unusable, so the routes answer 400; the same value in ``config.toml`` falls
-  back to the default (R791: one typo must not take the section down);
-* C. what the provider sends: nothing at all for the defaults (the request is byte for byte what it was
-  before), exactly one parameter per setting, with the wire type Bark reads, ``volume`` only when the
-  final level is ``critical``, and the metadata of an event winning over the settings;
-* D. the size of the push, judged by the model of bark-server, for hostile prompts and the longest
-  values of every other setting; ``markdown`` never takes the place of a summary it cannot hold;
-* E. the settings in the model, the section, the file and the manager: defaults, normalisation on
-  assignment, a typo in the file, and a round trip through the file;
-* F. the two routes: ``update-notification-config`` applies and persists them (400 for a value that
-  cannot be used, nothing changed), ``test-bark`` sends them;
-* G. the keys are the same list in the template, the section model, the manager model and the
-  OpenAPI document, and every one of them changes the push (none is dead);
-* H. the path the MCP server takes: ``_dispatch_new_task_notification`` puts the full prompt in the
-  event only when ``bark_markdown`` is on, and the push a real manager and provider send fits.
-
-Pattern: B (a setting must reach the wire the way the other side reads it).
+Registry covers level, volume, sound, call, group, archive, ttl, subtitle, image, markdown
+(``bark_retract`` is registry-only; see ``test_bark_retract_r1096.py``). Wire rules follow
+bark-server: extras as strings, ``ttl`` numeric, ``volume`` only when level is ``critical``,
+``markdown`` replaces body within 4096-byte APNs limit. Tests cover normalisation, 400 vs config
+fallback, provider shape, size model, OpenAPI parity, routes, and MCP dispatch.
 """
 
 from __future__ import annotations
@@ -126,12 +76,8 @@ ROUTES = "ai_intervention_agent.web_ui_routes.notification"
 NOTIFICATION_MANAGER = "ai_intervention_agent.notification_manager"
 
 
-# --------------------------------------------------------------------------------------------------
-# A model of what bark-server sends to APNs
-# --------------------------------------------------------------------------------------------------
-# What ``route_push.go`` reads into the message itself; every other parameter is an extra one.
-# ``id`` is both: ``msg.Id = val`` (the collapse id) and ``msg.ExtParams["id"] = val``, so it is
-# not in this set and the model counts it as an extra (R1096 sends one).
+# Model of bark-server APNs payload (from route_push.go).
+# Message fields vs extras; ``id`` is both collapse id and extra param.
 MESSAGE_FIELDS = {"device_key", "subtitle", "title", "body", "sound"}
 
 
@@ -968,7 +914,7 @@ class TestThePushFitsWhatAppleAccepts:
             assert apns_payload_size(body) <= APNS_LIMIT
 
     def test_a_lone_surrogate_does_not_reach_the_wire(self) -> None:
-        """The prompt is cleaned where it enters (R845); the markdown does not rely on that."""
+        """Lone surrogates are stripped at task entry; markdown push does not depend on that path."""
         body = push(
             {"bark_markdown": True},
             metadata={"task_id": "t", BARK_FULL_MESSAGE_KEY: "ab\ud800cd" + "x" * 5000},
@@ -1093,7 +1039,7 @@ class TestTheModels:
         assert set(self.RAW_VALUES) == set(BARK_OPTION_NORMALIZERS)
 
     def test_the_section_reads_each_key_on_its_own(self) -> None:
-        """R791: one unreadable value must not hand back the raw section for the rest."""
+        """One bad Bark option value must fall back to default, not reject the whole section."""
         result = ConfigManager._validate_section(
             "notification",
             {

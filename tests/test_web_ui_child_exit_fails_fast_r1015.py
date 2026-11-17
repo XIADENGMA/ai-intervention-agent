@@ -1,24 +1,7 @@
-"""R1015: a Web UI process that exits at startup is reported at once, with its exit code.
+"""A Web UI child that exits during startup must fail fast with exit code and log path.
 
-``start_web_service`` waited 15 seconds for ``/api/health`` whatever became of the process it had
-just started. When that process died (an import error, a port taken between the pre-flight check
-and the bind, a crash while the app was built) nothing could ever answer, the loop ran to its end,
-and the call failed with "Web 服务启动超时 (15秒)，请检查端口 N 是否被占用": the wrong hint, since
-the real reason is in ``logs/web_ui.log`` and the message never names that file. The message goes
-to the AI as the reason it shows the user when it gives up, so the user was sent looking at the
-port.
-
-The wait loop now looks at the process after each unsuccessful health check. A process that has
-exited ends the wait, one last health check still decides (two MCP servers starting together: the
-other one's Web UI may be the one that answers), and when nothing answers the call fails with
-``ServiceUnavailableError(code="process_exited")`` naming the exit code and the log file.
-
-A. a process that exits ends the wait at once, whatever the exit code, and the error says so;
-B. the message names the log file only when the process really writes one;
-C. an exit does not undo a Web UI that answers (the other MCP server's);
-D. a live process that never answers is still the 15 second timeout, and one that answers late
-   still starts normally;
-E. a real process that crashes at startup is reported within seconds with its reason in the log.
+``start_web_service`` checks process status after failed health polls. Exit ends the wait early
+with ``ServiceUnavailableError(code="process_exited")`` instead of a 15 s port-timeout hint.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""R572: multi_task image state clones avoid Array.map callbacks."""
+"""``multi_task.js`` clones image state in one pass without ``Array.map`` callbacks."""
 
 from __future__ import annotations
 

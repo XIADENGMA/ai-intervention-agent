@@ -1,25 +1,11 @@
-"""R766 — 配置热重载不得让等待中的反馈丢失。
+"""配置热重载不得让等待中的反馈丢失。
 
-事故链（修复前，由真实 wheel 的故障注入复现）
---------------------------------------------
+``wait_for_task_completion`` 等用户时，若在监听线程里 ``asyncio.run(client.aclose())`` 关掉
+属于主循环的 HTTP client，SSE 读可能一直阻塞；轮询又在长睡眠里，用户回复会丢失。
 
-1. ``interactive_feedback`` 在 ``wait_for_task_completion`` 里等用户回复：SSE 监听器
-   阻塞在 ``/api/events`` 的读上，``sse_connected`` 已 set，轮询进入 30 s 的 safety net 睡眠。
-2. 配置文件变化（包括用户在 Web UI 里改任何一个设置）→ 文件监听线程回调
-   ``_invalidate_runtime_caches_on_config_change`` → 旧 client 在**监听线程**里
-   ``asyncio.run(client.aclose())``。
-3. 连接属于主事件循环。别的线程直接关掉 transport，主循环却没被唤醒，SSE 读一直
-   不报错；R685 只修了轮询侧，没发现这一点。
-4. 用户回复。任务 completed，Web UI 约 10 s 后清掉它；30 s 的轮询醒来拿到 404，
-   返回 "请立即调用 interactive_feedback 工具"，用户的文字永久丢失。
-
-即使 SSE 立刻报错，``_poll_fallback`` 的 interval 在睡眠前就定好了，睡眠中途 SSE 断开
-并不会叫醒它，盲区同样存在。
-
-本测试锁定两层修复：
-
-1. 旧 client 在**创建它的事件循环**里关闭（真实回环 socket 上的 SSE 读立刻结束）；
-2. SSE 退出会叫醒睡眠中的轮询，已完成的任务在被清理前就被取回。
+本测试锁定：
+1. 旧 client 在创建它的事件循环里关闭，阻塞中的 SSE 读立刻结束；
+2. SSE 退出会叫醒睡眠中的轮询，已完成任务在被清理前取回。
 """
 
 from __future__ import annotations

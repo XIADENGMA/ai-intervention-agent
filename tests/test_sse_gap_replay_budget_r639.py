@@ -1,4 +1,4 @@
-"""R639 · SSE gap_warning replay copies only queue-visible history prefix."""
+"""SSE ``gap_warning`` replay must copy only the queue-visible history prefix."""
 
 from __future__ import annotations
 

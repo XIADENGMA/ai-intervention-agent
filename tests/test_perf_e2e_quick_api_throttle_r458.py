@@ -1,4 +1,4 @@
-"""R458 · quick API perf benchmarks should not sleep below the rate limit."""
+"""Quick API perf benchmarks must not sleep below the rate limit."""
 
 from __future__ import annotations
 

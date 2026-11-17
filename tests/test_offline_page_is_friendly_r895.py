@@ -1,43 +1,8 @@
-"""R895：断线页（离线页）的图标和文字更友好——不再是被斜线划掉的 wifi 加“无法连接到…”，也不再有解释段落。
+"""``offline.html`` 图标、文案与 Service Worker 缓存契约。
 
-现象
-====
-
-服务停了、或设备断网时，浏览器显示的是 Service Worker 缓存起来的 ``offline.html``。旧页面是一个被整条斜线
-划掉的 wifi 图标，标题“无法连接到 AI Intervention Agent”，下面两句解释（“服务可能已停止，或设备当前处于离线
-状态。连接恢复后将自动重新加载。”），读起来像是报错，而多数时候只是服务暂时没回来。维护者希望图标和文字都更
-友好；看过预览后又觉得那段解释没必要，要求去掉。
-
-现在
-====
-
-* 图标：去掉斜线，换成淡橙圆底里的信号波（一个圆点加三道弧，``.icon-badge`` 里的 ``svg.icon``）。四个部分由内
-  向外依次亮起，相隔 0.3 s、一圈 1.8 s，只改 ``opacity``、每半圈分五步（``steps(5, end)``），与 R894 的三个点同
-  一种动法；“减少动态效果”时常亮不动。真实 Chrome 156（DPR 2、真实 GPU，每个版本 3 轮、每轮 12 s 取中位数，
-  占一个核的百分比，Chrome 全部进程合计）：旧图标页 1.06 %，新图标静止 0.50 %，新图标亮起 2.91 %（渲染进程
-  1.19 %、GPU 进程 1.59 %、浏览器进程 0.13 %），样式重算每秒 0 次（opacity 动画在合成器上跑）。
-* 文字：标题和按钮三种语言各一句——“稍等，服务还没回来 / 再试试”（English：Hang on, the service isn't back
-  yet / Try again；繁体是手写的）。解释段落（``.hint``）和 ``MESSAGES`` 里的 ``hint`` 都去掉了；服务恢复时的
-  状态提示（``#status``）不变。标题 ``text-wrap: balance``，窄屏换行均匀。
-* 标题不再带产品名，所以卡片底部加一行小字“AI Intervention Agent”（``.brand``），浏览器标签页标题
-  （``docTitle`` / ``<title>``）仍带产品名。
-* Service Worker 只在安装时把离线页放进缓存（缓存名里的版本号就是“这一份”的标识），脚本一字不变的话已经
-  装过的浏览器不会重新安装，会一直显示旧页；所以 ``OFFLINE_CACHE_NAME`` 从 ``aiia-offline-v1`` 升到
-  ``aiia-offline-v2``：浏览器发现脚本变了就重新安装、抓新页，激活时再把 ``v1`` 删掉。
-
-契约
-====
-
-1. 图标里没有 ``<line>``（旧的斜线和旧的“用线画的点”都没了）；它在一个 ``aria-hidden`` 的圆形淡橙底里，底色是
-   品牌色的半透明，圆点和三道弧各带 ``wave`` 类，三道弧的编号（``wave-1`` 到 ``wave-3``）从内到外对应半径从小
-   到大；
-2. ``.wave`` 的动画是只改 ``opacity`` 的分步循环（不是 ``linear`` / ``ease``），圆点、``wave-1``、``wave-2``、
-   ``wave-3`` 依次最亮、相隔 1/6 圈；减少动态效果时 ``.wave`` 的动画是 ``none``；
-3. 三种语言的标题和按钮就是上面那几句，页面静态写的英文与内联英文一致（脚本没跑起来时看到的也是这两句），没有
-   ``hint`` 键、没有 ``.hint`` 段落，旧文案不再出现，三种语言的键一致，繁体与简体不同，``docTitle`` 带产品名；
-4. ``.brand`` 是卡片里的最后一个元素，文字是产品名，在深色和浅色两套主题里与卡片底色的对比度都不低于
-   4.5:1（WCAG AA）；
-5. Service Worker 的离线缓存名版本号不低于 2，压缩过的 ``.min.js`` 与源文件一致。
+信号波 SVG（无 ``<line>``）、``.wave`` 仅用 ``opacity`` 分步动画；三语标题与
+按钮无 ``hint``；``.brand`` 对比度 ≥ 4.5:1；``OFFLINE_CACHE_NAME`` 版本 ≥ 2，
+``offline.min.js`` 与源一致。
 """
 
 from __future__ import annotations
@@ -189,7 +154,7 @@ def _icon_svg() -> str:
 
 
 def _messages() -> dict[str, dict[str, str]]:
-    """内联的 ``MESSAGES`` 对象，``{语言: {键: 文字}}``。"""
+    """内联的 ``MESSAGES`` 对象，``{语言: {键：文字}}``。"""
     page = _page()
     start = page.index("var MESSAGES = {") + len("var MESSAGES = {")
     body = _balanced(page, start)

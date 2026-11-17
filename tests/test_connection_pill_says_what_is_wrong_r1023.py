@@ -1,36 +1,9 @@
-"""R1023 — the connection pill in the page header says what is wrong, in the colour of what is wrong.
+"""Header connection pill: visible text and colour match SSE state.
 
-The pill (``#sse-status-indicator``) is hidden while the live stream works and appears when it
-does not: "reconnecting" (amber) while the page retries, "disconnected" (red) once the back-off has
-reached its cap.  Three things made it say less than it should (real Chromium on a throw-away
-server, the server stopped and started again, and the states forced by hand at 1280 and 390 px):
-
-* **The words never changed.**  The visible label was the static ``Live`` (实时) in every state.
-  ``_setSseStatus`` updated the tooltip and the ``aria-label`` but not the text, so the one moment
-  the pill is on screen, it read "Live" next to a red tint, with the real state ("Disconnected —
-  retrying automatically") only in a tooltip nobody gets on a phone.  Screen readers got nothing
-  either: the pill is a live region, and a live region announces changed *text*, not a changed
-  attribute.  The words now follow the state ("Reconnecting…", "Offline"; ``Live`` when connected),
-  from three short strings of their own, in every language.
-
-* **In the light theme the dot and the words were black.**  The light theme has a catch-all
-  ``[data-theme="light"] … span { color: var(--text-primary) }``.  It is more specific than
-  inheritance, so the two ``span`` children of the pill did not take the pill's colour: the page
-  measured ``rgb(20, 20, 19)`` for both, in every state, and only the faint tint of the pill's
-  background told amber from red.  (Same family as R992.)  In the dark theme the colours were
-  simply too dark for 12 px text: amber 3.35:1 and red 2.64:1 on the pill.  The pill now takes the
-  theme's own warning and error colours (the ones the rest of the page uses), the children take
-  the pill's colour, and every state is at least WCAG AA (4.5:1) in both themes.
-
-* **At 390 px the words broke in two.**  The pill is a flex item of the header, next to a title
-  that wraps; with nothing to stop it, the pill was squeezed until its two-character label
-  wrapped ("实" over "时", a 24 px tall label in a 24 px pill).  The pill now keeps its size and
-  its words stay on one line.
-
-Pattern: C (runtime) + cascade - the real ``_setSseStatus`` from ``multi_task.js`` in a Node
-``vm`` with the real locale files behind ``_t``; the colours come from the cascade of ``main.css``
-worked out the way R992 does (specificity, order, inheritance, the backdrop composed up the DOM
-chain of the real page).
+``#sse-status-indicator`` label text follows connected / reconnecting / offline.
+Warning and error colours meet WCAG AA in both themes. Pill text stays on one line
+at 390 px. Runtime: real ``_setSseStatus`` from ``multi_task.js`` in a Node ``vm``
+with locales; colours from the ``main.css`` cascade on the real page.
 """
 
 from __future__ import annotations

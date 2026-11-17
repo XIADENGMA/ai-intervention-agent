@@ -1,20 +1,7 @@
-"""R198 / Cycle 7 · SSE event schema registry tests。
+"""``sse_event_schemas`` 注册表、校验 API 与 emit 站点覆盖。
 
-锁定 ``sse_event_schemas`` 模块的:
-
-1. **Registry well-formedness**: 每个 ``EVENT_SCHEMAS`` 条目结构合规 (4 cases)
-2. **Validation API correctness**: ``validate_payload`` 正确识别 5 类
-   违规 (5 cases)
-3. **Public API stability**: ``get_known_event_types`` / ``get_schema``
-   返回类型契约 (2 cases)
-4. **Source-coverage AST guard**: 整 source tree 里所有
-   ``_sse_bus.emit("<literal>", ...)`` 调用的 event_type literal **必须
-   在 EVENT_SCHEMAS** —— 加新 emit 类型不同步注册的 commit 会被这
-   个测试 catch (4 cases)
-5. **emit-site payload coverage**: 已知 emit site 的 payload literal
-   字段必须 ⊆ required ∪ optional (3 cases)
-
-总计 18 cases。
+检查 ``EVENT_SCHEMAS`` 结构、``validate_payload``、公开查询 API，以及源码里每个
+``_sse_bus.emit("<literal>", ...)`` 是否在注册表中且 payload 字段合法。
 """
 
 from __future__ import annotations
@@ -49,7 +36,7 @@ class TestSchemaRegistryWellFormed(unittest.TestCase):
             )
 
     def test_schema_name_matches_registry_key(self) -> None:
-        """``EVENT_SCHEMAS["task_changed"].name == "task_changed"`` 一致, 防止
+        """``EVENT_SCHEMAS["task_changed"].name == "task_changed"`` 一致，防止
         future refactor 重命名 dict key 但忘了同步 ``.name``。"""
         for event_type, schema in EVENT_SCHEMAS.items():
             self.assertEqual(
@@ -72,7 +59,7 @@ class TestSchemaRegistryWellFormed(unittest.TestCase):
             )
 
     def test_required_and_optional_fields_disjoint(self) -> None:
-        """同一字段不应同时出现在 required 和 optional ——逻辑 confusion。"""
+        """同一字段不应同时出现在 required 和 optional（逻辑混乱）。"""
         for event_type, schema in EVENT_SCHEMAS.items():
             overlap = schema.required_fields & schema.optional_fields
             self.assertEqual(
@@ -167,12 +154,12 @@ class TestPublicApiContract(unittest.TestCase):
 
 
 def _find_sse_emit_call_sites_in_source_tree() -> list[tuple[str, int, str | None]]:
-    """扫整个 ``src/ai_intervention_agent/`` source tree, 找所有
+    """扫整个 ``src/ai_intervention_agent/`` source tree，找所有
     ``_sse_bus.emit(...)`` / ``sse_bus.emit(...)`` 调用。
 
     返回 ``(file_path, lineno, event_type_literal_or_None)`` 三元组列表。
-    ``event_type_literal`` 是首参数 (字符串 literal); 如果 emit 用变量
-    传递, literal 是 None (跳过 ——AST 静态识别不了 dynamic event type)。
+    ``event_type_literal`` 是首参数（字符串 literal）；如果 emit 用变量
+    传递，literal 是 None（跳过：AST 静态识别不了 dynamic event type）。
     """
     src_root = REPO_ROOT / "src" / "ai_intervention_agent"
     results: list[tuple[str, int, str | None]] = []
@@ -184,7 +171,7 @@ def _find_sse_emit_call_sites_in_source_tree() -> list[tuple[str, int, str | Non
         for node in ast.walk(tree):
             if not isinstance(node, ast.Call):
                 continue
-            # 期望: ``something.emit(...)`` 且 something attribute 名包含 ``sse_bus``
+            # 期望：``something.emit(...)`` 且 something attribute 名包含 ``sse_bus``
             if not isinstance(node.func, ast.Attribute):
                 continue
             if node.func.attr != "emit":
@@ -221,7 +208,7 @@ class TestSourceCoverageAstGuard(unittest.TestCase):
 
     def test_finds_at_least_known_emit_call_sites(self) -> None:
         """sanity: 至少找到我们已知的 3 个 emit (task / config / log_level)。
-        如果未来重构把 emit 改名 (比如统一到 ``sse_bus.send``), 这个测试
+        如果未来重构把 emit 改名（比如统一到 ``sse_bus.send``），这个测试
         会先 fail 提示。"""
         literals = [t[2] for t in self.call_sites if t[2] is not None]
         self.assertGreaterEqual(
@@ -238,7 +225,7 @@ class TestSourceCoverageAstGuard(unittest.TestCase):
         known_types = set(EVENT_SCHEMAS)
         for file_path, lineno, literal in self.call_sites:
             if literal is None:
-                # dynamic event type (变量传参) —— 静态识别不了, 跳过
+                # dynamic event type（变量传参），静态识别不了，跳过
                 continue
             self.assertIn(
                 literal,
@@ -250,14 +237,14 @@ class TestSourceCoverageAstGuard(unittest.TestCase):
 
     def test_no_emit_without_event_type_literal(self) -> None:
         """``_sse_bus.emit(variable, ...)`` 形式只允许 bus 内部 oversize_drop
-        替换路径 (line 414 替换 event_type 后调用)。所有 *feature* emit
-        都应该用 string literal —— 利于 AST guard 锁定 contract。"""
+        替换路径（line 414 替换 event_type 后调用）。所有 *feature* emit
+        都应该用 string literal，利于 AST guard 锁定 contract。"""
         non_literal_sites = [(f, ln) for (f, ln, lit) in self.call_sites if lit is None]
-        # 期望: 没有 feature code 用 variable event_type
-        # 实际可能有 0 个 (本测试更多是 documentation guard, 防止以后
+        # 期望：没有 feature code 用 variable event_type
+        # 实际可能有 0 个 (本测试更多是 documentation guard，防止以后
         # 有人偷工省事把 event_type 改成变量)
         for file_path, lineno in non_literal_sites:
-            # 允许的例外: web_ui_routes/task.py 内部 emit (bus 实现自身)
+            # 允许的例外：web_ui_routes/task.py 内部 emit（bus 实现自身）
             self.assertEqual(
                 file_path,
                 "src/ai_intervention_agent/web_ui_routes/task.py",
@@ -270,7 +257,7 @@ class TestSourceCoverageAstGuard(unittest.TestCase):
     def test_every_known_emit_site_module_path_recorded_in_schema(self) -> None:
         """每个 emit 站的 module path 必须出现在它发出的 event 的
         ``EventSchema.emitted_by`` tuple 里。如果未来把 emit 移到别的
-        module 而忘了同步 schema, 测试会 fail 提示。"""
+        module 而忘了同步 schema，测试会 fail 提示。"""
         for file_path, lineno, literal in self.call_sites:
             if literal is None:
                 continue
@@ -297,8 +284,8 @@ class TestEmitSitePayloadCoverage(unittest.TestCase):
     """检查 src/ 下每个 ``_sse_bus.emit("<literal>", {...dict literal...})``
     的 payload dict literal 字段 ⊆ schema.required ∪ schema.optional。
 
-    只检 dict literal 形式; 变量 payload (像 task.py 的 ``_sse_bus.emit(
-    "task_changed", payload)``) 跳过 ——payload 在变量里需要数据流分析,
+    只检 dict literal 形式；变量 payload (像 task.py 的 ``_sse_bus.emit(
+    "task_changed", payload)``) 跳过：payload 在变量里需要数据流分析，
     本测试不做。
     """
 
@@ -309,7 +296,7 @@ class TestEmitSitePayloadCoverage(unittest.TestCase):
     def _extract_payload_dict_literal_keys(
         self, call_node: ast.Call
     ) -> frozenset[str] | None:
-        """如果 emit 的 payload 是 dict literal, 返回 keys (frozenset);
+        """如果 emit 的 payload 是 dict literal，返回 keys (frozenset);
         否则 ``None``。"""
         if len(call_node.args) < 2:
             return None
@@ -327,7 +314,7 @@ class TestEmitSitePayloadCoverage(unittest.TestCase):
 
     def test_config_changed_emit_payload_keys_match_schema(self) -> None:
         """``web_ui_config_sync.py`` 里的 config_changed emit payload (dict
-        literal) 字段必须 ⊆ schema required ∪ optional, 且必须 ⊇ required。"""
+        literal) 字段必须 ⊆ schema required ∪ optional，且必须 ⊇ required。"""
         path = self.src_root / "web_ui_config_sync.py"
         tree = ast.parse(path.read_text(encoding="utf-8"))
         schema = EVENT_SCHEMAS["config_changed"]
@@ -402,8 +389,8 @@ class TestEmitSitePayloadCoverage(unittest.TestCase):
         )
 
     def test_oversize_drop_internal_replacement_payload(self) -> None:
-        """``oversize_drop`` 是 bus 内部替换路径, 不在 emit() 调用站点
-        看; 通过直接 inspect ``data = {...}`` 赋值看它的 dict literal
+        """``oversize_drop`` 是 bus 内部替换路径，不在 emit() 调用站点
+        看；通过直接 inspect ``data = {...}`` 赋值看它的 dict literal
         fields。"""
         path = self.src_root / "web_ui_routes" / "task.py"
         src = path.read_text(encoding="utf-8")
@@ -411,7 +398,7 @@ class TestEmitSitePayloadCoverage(unittest.TestCase):
         schema = EVENT_SCHEMAS["oversize_drop"]
         all_allowed = schema.required_fields | schema.optional_fields
         # 找 emit(..) function 内紧跟在 event_type = "oversize_drop" 之后
-        # 的 data = {...} 赋值。直接简化: 全文搜 dict literal 后 keys
+        # 的 data = {...} 赋值。直接简化：全文搜 dict literal 后 keys
         # 集合刚好等于 ``original_event_type / size_bytes / limit_bytes``。
         found = False
         for node in ast.walk(tree):
@@ -431,8 +418,8 @@ class TestEmitSitePayloadCoverage(unittest.TestCase):
                     "oversize_drop internal data dict keys should match "
                     "schema.required_fields exactly",
                 )
-                # 不退出 loop —— 可能 task.py 里有多个 dict literals 都
-                # 偶然 match 这组 keys; 至少 schema 命中即可。
+                # 不退出 loop：可能 task.py 里有多个 dict literals 都
+                # 偶然 match 这组 keys；至少 schema 命中即可。
         self.assertTrue(
             found,
             f"no dict literal with keys == {schema.required_fields!r} found "

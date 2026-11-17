@@ -1,4 +1,4 @@
-"""R603 regression coverage for completed-task cleanup loops."""
+"""``multi_task.js`` 已完成任务清理循环的源码契约。"""
 
 from __future__ import annotations
 

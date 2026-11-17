@@ -1,4 +1,4 @@
-"""R452: VS Code webview state toggles should tolerate missing chrome nodes."""
+"""VS Code webview state toggles must tolerate missing chrome nodes."""
 
 from __future__ import annotations
 

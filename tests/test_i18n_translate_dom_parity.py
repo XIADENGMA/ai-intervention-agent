@@ -1,26 +1,7 @@
-"""T1·C10c 跨端 parity 守卫：``AIIA_I18N.translateDOM``。
+"""Web 与 VS Code 的 ``i18n.js`` 须都导出 ``translateDOM``，并扫描相同的 ``data-i18n*`` 属性。
 
-``static/js/tri-state-panel-bootstrap.js``（由 ``package_vscode_vsix.mjs``
-byte-mirror 到 VSCode 侧）在 panel 挂载后调用 ``translateDOM(rootEl)``
-把 13 个 ``data-i18n="aiia.state.*"`` 串 i18n 化（bootstrap §Behavior §3）。
-合约首源于 BEST_PRACTICES_PLAN.tmp.md §T1 v3 §4：
-
-  > SSR + data-i18n 双写不是冗余：SSR 防 JS 失败时首屏空白；
-  > data-i18n 喂客户端 translateDOM(rootEl) 让语言切换无需重渲染。
-
-Web UI 侧一直有 ``translateDOM``；VSCode 侧早期缺，导致 bootstrap 调用
-在 VSCode 沦为静默 no-op。本文件锁不变量：两份 ``i18n.js`` 必须都导出
-``translateDOM`` 且扫同样四种 ``data-i18n[-variant]`` 属性集合。
-
-捕获的失败模式：
-  1. 任一侧移掉 ``translateDOM`` → bootstrap 本地化步骤变 dead code；
-  2. 只在单侧加 ``data-i18n-foo`` → 语言切换 retranslation 不对称；
-  3. 函数体在但未挂到 ``AIIA_I18N`` 公共 API → settings-manager.js 等
-     消费者静默失效。
-
-走静态分析而非 JSDOM：这些 IIFE 跑在 ``window.AIIA_I18N`` 副作用里；
-runtime 行为由 ``test_runtime_behavior.py`` 覆盖，结构断言足够挡 §T1 v3
-记录的那种漂移。
+panel bootstrap 依赖 ``translateDOM`` 本地化 ``data-i18n`` 节点；行为由 ``test_runtime_behavior.py`` 覆盖，
+此处做静态结构检查。
 """
 
 from __future__ import annotations
@@ -61,7 +42,7 @@ def _extract_translate_selectors(src: str) -> set[str]:
        different setters.
 
     2. **Binding-table driven**: ``{ dataAttr: 'data-i18n-foo', target: ...,
-       setter: ... }`` — the selector is derived at runtime via
+       setter: ... }``. The selector is derived at runtime via
        ``'[' + binding.dataAttr + ']'``. Used for attribute-style bindings
        (title / placeholder / alt / aria-label / value) so adding a new
        attribute is a single table row, not three duplicated loops.
@@ -118,7 +99,7 @@ class TestTranslateDomSymbolParity(unittest.TestCase):
         self._assert_api_exposes_translate_dom(self.vsc_src, "packages/vscode/i18n.js")
 
     def test_function_definition_exists_on_both_sides(self) -> None:
-        """The symbol in the api object must point at a real function —
+        """The symbol in the api object must point at a real function.
         detect accidental removal of the function body while leaving
         the api entry stale."""
         for src, label in (

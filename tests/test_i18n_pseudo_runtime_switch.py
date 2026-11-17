@@ -1,16 +1,7 @@
-"""P9·L5·G1 — runtime pseudo-locale 切换回归。
+"""pseudo locale 运行时切换：normalize、loadLocale 映射、detectLang 与 VS Code 设置声明。
 
-``gen_pseudo_locale.py`` 已生成 pseudo JSON，但没有 runtime 激活路径
-开发者就看不到效果。本文件锁定四条激活链：
-  1. ``normalizeLang('pseudo')`` 返回 ``'pseudo'``（不塌陷到 en/zh-CN）；
-  2. Web UI ``loadLocale('pseudo')`` 走 ``i18n.js`` 的 special-case 映射
-     到 ``locales/_pseudo/pseudo.json``；
-  3. Web UI ``detectLang`` 能读取 ``?lang=pseudo`` / ``localStorage['aiia_i18n_lang']``
-     sticky opt-in；
-  4. VSCode 扩展设置 ``ai-intervention-agent.i18n.pseudoLocale`` 声明正确
-     （schema-only；runtime 由 mocha smoke 覆盖）。
-
-本测试跑在两份 ``i18n.js`` 上，``node`` 不可用时 SKIP。
+``normalizeLang('pseudo')`` 不塌陷；``loadLocale`` 读 ``locales/_pseudo/pseudo.json``；
+支持 URL 与 localStorage。两份 ``i18n.js`` 同测，无 Node 时跳过。
 """
 
 from __future__ import annotations
@@ -56,7 +47,7 @@ def _harness(i18n_path: Path, body: str, *, with_location: str | None = None) ->
     can test the URL-based pseudo toggle."""
     # Node 21+ 把 ``globalThis.navigator`` 变成只读 accessor property（getter-only），
     # 直接 ``globalThis.navigator = ...`` 会被静默忽略，导致 mock 失效后 detectLang
-    # 仍然读到运行环境真实的 ``navigator.language`` (例如 ``'en-US'``)。统一用
+    # 仍然读到运行环境真实的 ``navigator.language``（例如 ``'en-US'``）。统一用
     # ``Object.defineProperty`` 把它重写为可写 data property，让单测里的 mock 不会
     # 因为 Node 版本升级而失效。
     header = textwrap.dedent(
@@ -110,8 +101,8 @@ class TestPseudoNormalizeLang(unittest.TestCase):
 
 @unittest.skipUnless(_node_available(), _NODE_MESSAGE)
 class TestPseudoDetectLang(unittest.TestCase):
-    """Web UI detectLang priority chain — URL param beats
-    localStorage beats ``navigator.language``."""
+    """Web UI detectLang priority: URL param, then localStorage,
+    then ``navigator.language``."""
 
     def test_url_query_param_wins(self) -> None:
         out = _harness(

@@ -1,8 +1,8 @@
-"""R501 - SSE oversize UTF-8 byte-size fast path.
+"""SSE oversize guard uses a UTF-8 byte-size fast path.
 
-The oversize guard must compare serialized SSE payloads by UTF-8 bytes, but the
-common small-event path should not allocate ``serialized.encode("utf-8")`` just
-to prove the payload is below a 256 KiB limit.
+The guard compares serialized SSE payloads by UTF-8 bytes. The common small-event
+path must not call ``serialized.encode("utf-8")`` only to show the payload is below
+256 KiB.
 """
 
 from __future__ import annotations

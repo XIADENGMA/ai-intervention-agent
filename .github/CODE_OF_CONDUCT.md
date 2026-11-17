@@ -2,7 +2,7 @@
 
 > English | [简体中文](./CODE_OF_CONDUCT.zh-CN.md)
 >
-> This repository adopts [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/) verbatim.  The Chinese translation is provided for convenience; the English text governs in case of conflict.
+> This repository uses [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/). The Chinese translation is for convenience; English governs if they differ.
 
 ## Our Pledge
 

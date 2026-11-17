@@ -1,47 +1,10 @@
-"""R113 — macOS ``~/.config/ai-intervention-agent/`` 残留 config 检测回归。
+"""macOS 上 ``~/.config/ai-intervention-agent/`` 遗留配置的发现与迁移。
 
-背景
-----
+标准目录为 ``~/Library/Application Support/...``；旧式 XDG 路径仍可能存在。
+``find_config_file`` 在 macOS 上探测 legacy：内容一致时备份 legacy；不一致时 warn；
+仅 legacy 时迁移；仅标准或皆无则行为不变。Linux 上 ``.config`` 即标准，不 warn。
 
-R113 修复一个**长期潜伏的用户体验问题**：
-
-* macOS 用户配置标准位置：``~/Library/Application Support/ai-intervention-agent/``
-  （Apple File System Programming Guide / platformdirs ``user_config_dir``
-  在 macOS 上的实现都返回此路径）。
-* 但用户机器上**仍可能存在** ``~/.config/ai-intervention-agent/config.toml``，
-  来源包括：
-
-  - 历史早期版本 / 早期 platformdirs 误用 XDG 路径
-  - 用户从 Linux 迁移过来的跨平台 dotfiles
-  - 第三方安装脚本假设 ``.config/`` 跨平台
-  - 进程在错误的 cwd 下启动（dev 模式分支会在 cwd 创建 ``config.toml``）
-
-R113 在 macOS 上额外探测此路径；R686（TODO#4）把行为升级为"标准路径始终
-优先 + 自动迁移"：
-
-1. **标准 + legacy 都有、内容一致** → 用标准路径，legacy 自动重命名为
-   ``*.migrated-<时间戳>`` 备份（幂等消除歧义）
-2. **标准 + legacy 都有、内容不一致** → 用标准路径，warn 让用户人工取舍
-3. **仅 legacy 有** → 自动迁移到标准路径（copy2 + 重命名备份）后使用标准
-   路径；迁移失败才降级为临时采用 legacy
-4. **仅标准有 / 都没有** → 行为不变
-
-Linux 上 ``.config/`` 是 XDG 标准（``user_config_dir`` 直接指向那里），R113
-仅在 macOS 触发。
-
-测试设计（核心：可反向注入 + 跨平台分支隔离）
-----
-
-每个测试都用 ``unittest.mock.patch`` monkey-patch ``platform.system`` 和
-``Path.home`` 到 ``tempfile.TemporaryDirectory``，再在临时目录里**真实创建**
-所需的 config 布局，验证 ``find_config_file`` 的：
-
-* 返回值（哪个路径被选）
-* 日志（R113 标记是否出现 + warning level）
-
-反向注入：移除 R113 ``_macos_legacy_xdg_config_dir`` 调用 → 5 个 macOS-only
-测试中至少 3 个会失败（standard+legacy 不再 warn / legacy-only 不再用 legacy
-而创建新 default / migrate 提示丢失），证明 R113 是 load-bearing 的。
+测试用临时 HOME 与 patch ``platform.system`` / ``Path.home``。
 """
 
 from __future__ import annotations
@@ -199,13 +162,13 @@ class TestMacosLegacyXdgConfigDirR113(_R113TestBase):
             self.assertIsNone(result, "macOS + .config/ 不存在 → 应返回 None")
 
     def test_linux_returns_none_even_when_dir_exists(self) -> None:
-        """Linux 上 ``.config/`` 是 XDG 标准，**不**应被 R113 标记为 legacy。"""
+        """Linux 上 ``.config/`` 是 XDG 标准，不属于 legacy 探测。"""
         from ai_intervention_agent.config_manager import _macos_legacy_xdg_config_dir
 
         with self._patch_linux_environment():
             self._create_xdg_legacy_config()  # Linux 上这是标准位置
             result = _macos_legacy_xdg_config_dir()
-            self.assertIsNone(result, "Linux 上 .config/ 不属于 R113 范围")
+            self.assertIsNone(result, "Linux 上 .config/ 不是 legacy 探测范围")
 
     def test_windows_returns_none(self) -> None:
         from ai_intervention_agent.config_manager import _macos_legacy_xdg_config_dir
@@ -228,7 +191,7 @@ class TestMacosLegacyXdgConfigDirR113(_R113TestBase):
 
 
 class TestFindConfigFileMacosLegacyR113(_R113TestBase):
-    """``find_config_file`` 集成 R113 行为：3 种宏观场景。"""
+    """``find_config_file`` 在 macOS legacy 布局下的选择。"""
 
     def test_standard_and_legacy_conflicting_content_uses_standard_warns(
         self,
@@ -252,7 +215,7 @@ class TestFindConfigFileMacosLegacyR113(_R113TestBase):
 
             self.assertEqual(result, self._mac_standard_file, "应优先用 macOS 标准路径")
             joined = "\n".join(cm.output)
-            self.assertIn("R113", joined, "warn 应携带 R113 标签便于回溯")
+            self.assertIn("非标准 XDG", joined, "warn 应说明非标准 XDG 路径")
             self.assertIn(
                 str(self._xdg_legacy_file),
                 joined,
@@ -264,7 +227,7 @@ class TestFindConfigFileMacosLegacyR113(_R113TestBase):
             )
 
     def test_standard_and_legacy_identical_content_retires_legacy(self) -> None:
-        """场景 1b（R686）：内容一致 → 用标准路径，legacy 自动重命名为备份。"""
+        """标准与 legacy 内容一致：用标准路径，legacy 重命名为备份。"""
         from ai_intervention_agent.config_manager import find_config_file
 
         with self._patch_macos_environment():
@@ -286,11 +249,11 @@ class TestFindConfigFileMacosLegacyR113(_R113TestBase):
             self.assertEqual(backups[0].read_text(), same, "备份内容必须原样保留")
 
     def test_only_legacy_exists_auto_migrates_to_standard(self) -> None:
-        """场景 2（R686）：仅 legacy 存在 → 自动迁移到标准路径并使用标准路径。"""
+        """仅 legacy：迁移到标准路径后使用标准路径。"""
         from ai_intervention_agent.config_manager import find_config_file
 
         with self._patch_macos_environment():
-            # 仅创建 legacy；标准路径**不**预创建
+            # 仅创建 legacy 路径，不预创建标准路径
             content = 'legacy_only = "yes"\n'
             self._create_xdg_legacy_config(content)
 
@@ -299,7 +262,7 @@ class TestFindConfigFileMacosLegacyR113(_R113TestBase):
             self.assertEqual(
                 result,
                 self._mac_standard_file,
-                "R686: 应自动迁移到 macOS 标准路径并返回标准路径",
+                "应自动迁移到 macOS 标准路径并返回标准路径",
             )
             self.assertTrue(
                 self._mac_standard_file.exists(), "标准路径应出现迁移后的配置文件"
@@ -342,7 +305,7 @@ class TestFindConfigFileMacosLegacyR113(_R113TestBase):
                 "迁移失败时应降级为临时采用 legacy（零数据丢失优先）",
             )
             joined = "\n".join(cm.output)
-            self.assertIn("R113", joined)
+            self.assertIn("非标准 XDG", joined)
             self.assertIn("mv ", joined, "降级 warn 应包含 mv 手动迁移命令")
             self.assertIn(
                 "Library/Application Support",
@@ -351,14 +314,14 @@ class TestFindConfigFileMacosLegacyR113(_R113TestBase):
             )
 
     def test_only_standard_exists_no_warn(self) -> None:
-        """场景 3：仅标准路径有 config → 不应 emit R113 warn。"""
+        """仅标准路径有配置：不应打 legacy warn。"""
         from ai_intervention_agent.config_manager import find_config_file
 
         with self._patch_macos_environment():
             self._create_standard_config()
             # 不创建 .config/ai-intervention-agent
 
-            # 用 root logger 捕获，确认 warning 流上没有 R113
+            # 捕获 root logger，确认无 legacy warn
             with self.assertLogs(
                 "ai_intervention_agent.config_manager", level="INFO"
             ) as cm:
@@ -366,10 +329,12 @@ class TestFindConfigFileMacosLegacyR113(_R113TestBase):
 
             self.assertEqual(result, self._mac_standard_file)
             joined = "\n".join(cm.output)
-            self.assertNotIn("R113", joined, "无 legacy 残留时不应触发 R113 warn")
+            self.assertNotIn(
+                "非标准 XDG", joined, "无 legacy 残留时不应触发非标准 XDG warn"
+            )
 
     def test_neither_exists_returns_standard_path_no_warn(self) -> None:
-        """场景 4：两边都没有 → 返回标准路径用于创建 default，不 warn R113。"""
+        """两边都无：返回标准路径供创建默认文件，无 legacy warn。"""
         from ai_intervention_agent.config_manager import find_config_file
 
         with self._patch_macos_environment():
@@ -380,12 +345,10 @@ class TestFindConfigFileMacosLegacyR113(_R113TestBase):
 
             self.assertEqual(result, self._mac_standard_file)
             joined = "\n".join(cm.output)
-            self.assertNotIn("R113", joined)
+            self.assertNotIn("非标准 XDG", joined)
 
     def test_linux_with_xdg_dir_does_not_emit_r113_warn(self) -> None:
-        """**关键反向注入**：Linux 上 ``.config/`` 是 XDG 标准（platformdirs
-        ``user_config_dir`` 在 Linux 上**就是**返回它），所以会被走"标准路径"
-        分支。此测试断言此场景下绝**不**出现 R113 warn。"""
+        """Linux 上 ``.config`` 走标准分支，不得出现 macOS legacy warn。"""
         from ai_intervention_agent.config_manager import find_config_file
 
         with self._patch_linux_environment():
@@ -403,11 +366,12 @@ class TestFindConfigFileMacosLegacyR113(_R113TestBase):
                 "Linux 上 .config/ai-intervention-agent/config.toml 是标准路径",
             )
             joined = "\n".join(cm.output)
-            self.assertNotIn(
-                "R113",
-                joined,
-                "Linux 上**绝不**应触发 R113 warn（否则把所有 Linux 用户都误报）",
-            )
+            for marker in ("非标准 XDG", "自动迁移"):
+                self.assertNotIn(
+                    marker,
+                    joined,
+                    "Linux 上不应输出 legacy 迁移 warn（否则误报全部 Linux 用户）",
+                )
 
 
 if __name__ == "__main__":

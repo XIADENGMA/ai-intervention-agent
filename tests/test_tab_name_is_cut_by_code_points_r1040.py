@@ -1,20 +1,6 @@
-"""R1040 回归护栏：任务标签页上的名字（``header_label``）按码点截到 16 个，和服务端一致。
+"""标签页 ``header_label`` 按 Unicode 码点截到 16，与 Python 服务端一致。
 
-背景：``header_label`` 是任务标签页上显示的短名字。服务端（``task_queue._normalize_optional_text``）
-把它去掉首尾空白后按 *码点* 截到 ``HEADER_LABEL_MAX_LENGTH`` = 16 个。页面（``multi_task.js``）和
-VS Code 面板（``webview-ui.js``）又各自用 ``label.trim().slice(0, 16)`` 截了一次，而 JavaScript 的
-``slice`` 数的是 UTF-16 编码单元：一个 emoji（U+1F527 之类）占两个单元。结果：
-
-* 名字里有 emoji 时，16 个码点以内的名字也会被多截掉：``"🔧 " + 14 个汉字`` 在服务端是 16 个码点、
-  完整保留，标签页上只剩 15 个码点，最后一个字不见了；
-* 第 16 个单元正好落在一个 emoji 的中间时，标签页上留下半个 emoji（孤立的高位代理项），浏览器把它画成
-  替换符号 ``�``：``"x" + 8 个 🔧`` 才 9 个码点，标签页上却是 7 个 🔧 加一个 ``�``。
-
-两边现在都用 ``clampTabHeaderLabel``：去掉首尾空白后按码点截到 16 个，和服务端同一把尺子。
-
-这个模块在 Node 里运行真实的脚本：页面的 ``createTaskTab``（沿用 R452 的环境，同一份脚本再对页面真正
-加载的 ``multi_task.min.js`` 跑一遍），面板的 ``clampTabHeaderLabel`` 从 ``webview-ui.js`` 里原样取出来；
-结果和 Python 里 ``label.strip()[:16]`` 逐个比较，另有一组固定种子的随机字符串。
+``slice(0,16)`` 按 UTF-16 会截坏 emoji；Web 与 VS Code 均用 ``clampTabHeaderLabel``。本文件在 Node 中对比页面、min 脚本与面板实现。
 """
 
 from __future__ import annotations

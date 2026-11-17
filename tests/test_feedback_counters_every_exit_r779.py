@@ -1,40 +1,6 @@
-"""R779：``interactive_feedback`` 的每个返回出口都要被计数，且只计一次。
+"""``interactive_feedback`` 每个返回出口恰好计入 ``completed_total`` 或 ``failed_total`` 一次。
 
-现象
-====
-
-``aiia://server/info`` 的 ``interactive_feedback`` 子块给出三个累计值：
-``created_total``、``completed_total``、``failed_total``。运维靠它判断"建了多少个
-任务、多少个有了答案、多少个失败"，``created_total`` 减去另外两个应当等于"还在等
-的"那几个。
-
-``interactive_feedback`` 里每个失败出口都先记一条 ``task.failed`` 事件，再给
-``failed_total`` 加一，只有一处例外：建任务的 ``POST /api/tasks`` 得到非 200
-（队列满或任务 ID 重复的 409、被限流的 429、请求被拒的 400、服务端出错的 500）时，
-只记了事件，没有加 ``failed_total``。这样每出现一次，"还在等的"就多一个永远不会
-消失的幻影，``failed_total`` 又比真实失败少一个，而这个出口恰恰是 Web UI 过载、
-队列被占满时最常走的出口。
-
-契约
-====
-
-一次返回了的调用，恰好计入 ``completed_total`` 或 ``failed_total`` 之一：
-``created_total == completed_total + failed_total``。被取消的调用不返回，也就不在
-这条契约里。
-
-测试矩阵
-========
-
-A. 拿到用户答复：completed 加一；
-B. 建任务的 POST 得到非 200（400 / 409 / 429 / 500）：failed 加一（旧代码上失败）；
-C. 连不上 Web UI：failed 加一；
-D. 等待阶段返回 error：failed 加一；
-E. 等待阶段超时（只有 text 的结果）：failed 加一；
-F. 出口之外的意外异常：failed 加一；
-G. 上面所有出口各走一遍之后，created 恰好等于 completed 加 failed。
-
-只有 B 在旧代码上失败，其余是对照：它们锁住"每个出口恰好计一次"，防止以后为了补
-B 而把别的出口算两次。
+含 ``created_total == completed_total + failed_total``；建任务 POST 非 200 也必须计 failed（矩阵 A–G）。
 """
 
 from __future__ import annotations

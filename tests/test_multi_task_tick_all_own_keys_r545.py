@@ -1,4 +1,4 @@
-"""R545 regression coverage for allocation-free multi-task countdown ticking."""
+"""Multi-task countdown tick loops must not allocate per tick."""
 
 from __future__ import annotations
 

@@ -1,28 +1,7 @@
-"""R178 follow-up — ``generate_docs.generate_index`` 必须保留 index.md 前置手工块。
+"""``generate_index`` 在再生模块列表时必须保留 ``index.md`` 里模块标题之前的手写块。
 
-背景
-====
-
-R169 把 README 的 5 个技术 section （"How it works" / "Architecture" /
-"Production-grade middleware" / "Server self-info resource" / "MCP-spec
-compliance"）手工插入到 ``docs/api/index.md`` 与 ``docs/api.zh-CN/index.md``
-的 ``## Modules`` / ``## 模块列表`` 标题**之前**。这是 R169 提交时的设计
-决策：README 面向使用者（保持简洁），技术细节下沉到 docs 顶部。
-
-R178 之前的 ``generate_docs.py`` 会按 signatures-only 模板**完全重写**
-index.md，跑 ``--check`` 会把 R169 手工块判为 drift，从而把
-``scripts/ci_gate.py:222`` 的 ``generate_docs.py --check`` gate 红掉。这
-是个 latent CI footgun ——本测试集合是 R178 落地这条 invariant 的回归
-保险：
-
-1. ``generate_index`` 支持 ``existing_path``，传 ``None`` 时行为与历史
-   完全一致（首次生成）；
-2. 传一个**包含 modules-heading** 的现有文件时，函数保留 heading 之前
-   的所有内容（手工块）；
-3. 不传 / 传不存在的路径 / 传不含 heading 的文件时，回退到"全文重写"
-   行为（保留原版策略）；
-4. 真实仓库的 ``docs/api(.zh-CN)/index.md`` 当前必须包含 R169 手工块且
-   ``--check`` 通过——锁住 R178 落地后没有回归。
+``existing_path=None`` 全量生成；含 ``## Modules`` / ``## 模块列表`` 的现有文件保留其前缀；
+无标题或文件不存在则全文重写。仓库内英法 index 须仍含 README 下沉的那五段技术章节且 ``--check`` 通过。
 """
 
 from __future__ import annotations
@@ -60,7 +39,7 @@ class TestGenerateIndexPrefixPreservation(unittest.TestCase):
         )
         self.assertIn("# AI Intervention Agent API Docs", out)
         self.assertIn("## Modules", out)
-        # 首次生成不应带任何 R169 手工 section
+        # 首次生成不含手写技术章节
         self.assertNotIn("## How it works", out)
         self.assertNotIn("## Architecture", out)
 
@@ -97,7 +76,7 @@ class TestGenerateIndexPrefixPreservation(unittest.TestCase):
         self.assertIn("## Modules", out)
 
     def test_existing_file_with_modules_heading_preserves_custom_prefix(self) -> None:
-        """关键契约：手工块**必须**被保留到 generated content 之前。"""
+        """手工块必须被保留到 generated content 之前。"""
         with tempfile.TemporaryDirectory() as tmp:
             existing = Path(tmp) / "index.md"
             existing.write_text(
@@ -161,7 +140,7 @@ class TestGenerateIndexPrefixPreservation(unittest.TestCase):
         self.assertNotIn("- 旧条目", out)
 
     def test_real_repo_en_index_has_r169_prefix_block(self) -> None:
-        """真实仓库 ``docs/api/index.md`` 必须包含 R169 5 个 section（落地 invariant）。"""
+        """仓库 ``docs/api/index.md`` 须在 ``## Modules`` 前保留五个手写技术章节。"""
         text = DOCS_API_EN_INDEX.read_text(encoding="utf-8")
         for heading in (
             "## How it works",
@@ -170,10 +149,10 @@ class TestGenerateIndexPrefixPreservation(unittest.TestCase):
             "## Server self-info resource",
             "## MCP-spec compliance",
         ):
-            self.assertIn(heading, text, f"R169 prefix block lost: {heading}")
+            self.assertIn(heading, text, f"prefix block lost: {heading}")
 
     def test_real_repo_zh_cn_index_has_r169_prefix_block(self) -> None:
-        """真实仓库 ``docs/api.zh-CN/index.md`` 必须包含 R169 5 个 section（中文版）。"""
+        """仓库 ``docs/api.zh-CN/index.md`` 须在模块列表前保留手写技术章节。"""
         text = DOCS_API_ZH_INDEX.read_text(encoding="utf-8")
         for heading in (
             "## 工作原理",
@@ -182,14 +161,14 @@ class TestGenerateIndexPrefixPreservation(unittest.TestCase):
             "## Server 自检 resource",
             "## MCP 协议规范",
         ):
-            self.assertIn(heading, text, f"R169 prefix block lost (zh-CN): {heading}")
+            self.assertIn(heading, text, f"prefix block lost (zh-CN): {heading}")
 
 
 class TestGenerateIndexSignature(unittest.TestCase):
     """``generate_index`` 函数签名锁定。"""
 
     def test_existing_path_param_exists(self) -> None:
-        """``existing_path: Path | None = None`` 必须是 kwarg —— R178 设计契约。"""
+        """``existing_path`` 须为 keyword-only 可选参数。"""
         import inspect
 
         sig = inspect.signature(gd.generate_index)

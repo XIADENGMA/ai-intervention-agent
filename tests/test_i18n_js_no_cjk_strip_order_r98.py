@@ -1,26 +1,8 @@
-"""R98 回归：锁住 ``js_source_scan.py::blank_comments`` 的剥序契约。
+"""``js_source_scan.blank_comments`` 必须先剥 ``//`` 再剥 ``/* */``。
 
-历史 silent breakage（与 R97 同源）
---------------------
-``check_i18n_js_no_cjk.py`` 是 R92 修复族里**最后一个**仍带 buggy block-first
-strip 实现的扫描器。R92 在 ``check_i18n_orphan_keys.py`` /
-``check_i18n_param_signatures.py`` 修了同源 bug 时，docstring 里点名提到
-``static/js/app.js:538`` 的 ``// 走 locales/*.json 静态 key`` 是真实触发
-案例：line comment 内裸写的 ``/*`` 被 block-comment 正则误识为开头，
-吞 509 行真代码（直到下一处 JSDoc ``*/``）。R92 提交时漏 back-port
-到 ``js_no_cjk``，导致它沿用 buggy 实现至 R98 修复。
-
-修复时的实测影响：``static/js/app.js`` 吞 509 行（lines 539-1201），
-``static/js/i18n.js`` 吞 58 行（lines 1015-1089）；两个被吞区域当前均
-无未豁免硬编码 CJK 字面量，所以表面零误报，但属 latent silent
-breakage——未来在被吞区域加 CJK 字面量都会逃过扫描。
-
-这套 fixture-based 测试独立于真实 JS 文件内容，直接锁住 line-first
-契约——R97 同款，复用经过 reverse-injection 验证的测试模式。
-
-后续：R753 起两份 CJK 扫描脚本不再各自带 ``_strip_comments``，注释剥除与字面量识别
-合并为 ``scripts/js_source_scan.py`` 的一次词法扫描；本文件的契约改由其
-``blank_comments`` 承担（字符串里的 ``//`` 也不再被当作注释，见 R753）。
+若先剥块注释，行注释里的裸 ``/*`` 会与远处的 ``*/`` 误配对，吞掉中间真代码
+（典型：`static/js/app.js:538` 一行 `//` 注释）。本文件用合成 fixture 锁住
+剥序与字节长度不变性；扫描入口为 ``scripts/js_source_scan.py``。
 """
 
 from __future__ import annotations
@@ -59,9 +41,7 @@ def _load_scanner_module():
 
 
 class TestStripCommentsLineFirstR98(unittest.TestCase):
-    """``blank_comments`` 必须先剥 ``//`` 再剥 ``/* */``，否则 line comment
-    内的裸 ``/*`` 会触发 block-comment 跨吞数百行真代码（R92 docstring
-    点名的 ``static/js/app.js:538`` 案例）。"""
+    """``blank_comments`` 须先剥行注释再剥块注释。"""
 
     def test_line_comment_with_bare_block_opener_does_not_swallow_code(
         self,
@@ -69,9 +49,9 @@ class TestStripCommentsLineFirstR98(unittest.TestCase):
         """复刻 ``app.js:538`` 的最小 silent breakage：line comment 里
         裸 ``/*``，下一行真代码必须保留。
 
-        关键：fixture **必须**在后面包含一个真实的 ``*/``（配在合法 block
-        comment 里）才能让 buggy block-first 实现真正 swallow——否则 buggy
-        正则找不到配对 ``*/`` 0 命中，跟正确实现等价，反向注入验证不了。
+        fixture 须在末尾放一个合法 block comment 的 ``*/``，
+        否则 buggy block-first 实现找不到配对 ``*/``，与正确实现等价，
+        反向注入测不出差异。
         """
         scanner = _load_scanner_module()
         src = (
@@ -84,14 +64,14 @@ class TestStripCommentsLineFirstR98(unittest.TestCase):
         self.assertIn(
             "should-survive",
             stripped,
-            msg="line-comment 后的真代码字符串被剥注释逻辑误吞 —— "
-            "强烈提示 strip 顺序回归到了 R98 之前的 block-first 实现。",
+            msg="line-comment 后的真代码字符串被剥注释逻辑误吞，"
+            "说明 strip 顺序回到了 block-first 实现。",
         )
         self.assertIn(
             "中文真字符串",
             stripped,
-            msg="line-comment 后的 CJK 真字符串被剥注释逻辑误吞 —— "
-            "扫描器会漏报硬编码 CJK，silent breakage。",
+            msg="line-comment 后的 CJK 真字符串被剥注释逻辑误吞；"
+            "扫描器会漏报硬编码 CJK。",
         )
 
     def test_line_comment_with_block_opener_then_closer_far_below(
@@ -119,8 +99,8 @@ class TestStripCommentsLineFirstR98(unittest.TestCase):
         self.assertNotIn(
             "legitimate block",
             stripped,
-            msg="真实 block comment 没被剥 —— 注释里 'legitimate block' "
-            "字面量泄漏到 strip 输出，会让 STRING_RE 把注释内容误认作字符串。",
+            msg="真实 block comment 没被剥；注释里 'legitimate block' "
+            "泄漏到 strip 输出会让 STRING_RE 误认作字符串。",
         )
 
     def test_strip_preserves_byte_length_for_line_number_mapping(self) -> None:
@@ -143,8 +123,8 @@ class TestStripCommentsLineFirstR98(unittest.TestCase):
     def test_strip_preserves_string_byte_offset_around_line_comment_block_opener(
         self,
     ) -> None:
-        """更精细的 byte-offset 契约：``// /*`` 触发陷阱时，关键真代码字
-        符串字面量在 strip 后位置不变，喂给 ``scan_file()`` 行号映射。"""
+        """byte-offset 契约：``// /*`` 陷阱下，真代码字符串在 strip 后
+        位置不变，供 ``scan_file()`` 行号映射。"""
         scanner = _load_scanner_module()
         src = (
             "// 引用 locales/*.json 中的 layout note\n"
@@ -158,7 +138,7 @@ class TestStripCommentsLineFirstR98(unittest.TestCase):
         self.assertEqual(
             original_start,
             stripped_start,
-            msg=f"R98 之前 buggy block-first 实现把 line-comment 后的 ``/*``"
+            msg=f"buggy block-first 实现把 line-comment 后的 ``/*``"
             f" 当 block opener，吞掉到下一处 ``*/``，会让 ``'中文硬编码'``"
             f" 在 strip 输出里位置偏移甚至丢失。原 byte offset"
             f" {original_start}, strip 后 {stripped_start}。",
@@ -166,14 +146,13 @@ class TestStripCommentsLineFirstR98(unittest.TestCase):
 
 
 class TestScanFileEndToEndR98(unittest.TestCase):
-    """端到端：fixture 写成临时 ``.js`` 文件，调用 ``scan_file()``，验证
-    R98 回归不会让 line-comment 后的硬编码 CJK 静默漏报。"""
+    """临时 ``.js`` 走 ``scan_file()``，行注释陷阱后仍能报出硬编码 CJK。"""
 
     def test_scan_file_catches_cjk_after_line_comment_with_block_opener(
         self,
     ) -> None:
-        """fixture 必须含尾部 ``*/`` 才能让 buggy block-first 实现真正
-        swallow 中间真代码——否则反向注入验证不了。"""
+        """fixture 须含尾部 ``*/``，block-first 实现才会 swallow 中间真代码；
+        否则反向注入验证不了。"""
         gate = _load_gate_module()
         with tempfile.NamedTemporaryFile(
             "w",
@@ -193,10 +172,9 @@ class TestScanFileEndToEndR98(unittest.TestCase):
             self.assertIn(
                 "中文硬编码",
                 literals,
-                msg="scan_file() 没扫到 line-comment 之后的硬编码 CJK 字面量"
-                "—— 高度提示 ``blank_comments`` 的剥序回归到了 R98 之前的"
-                " block-first 实现，line-comment 内裸 ``/*`` 与后续真实"
-                " ``*/`` 误配对吞掉了中间真代码。",
+                msg="scan_file() 没扫到 line-comment 之后的硬编码 CJK 字面量；"
+                "``blank_comments`` 可能又按 block-first 剥序，"
+                "line-comment 内裸 ``/*`` 与后续 ``*/`` 误配对吞掉中间真代码。",
             )
         finally:
             tmp_path.unlink(missing_ok=True)

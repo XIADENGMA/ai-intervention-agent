@@ -6,11 +6,10 @@
 Web UI 的前端代码全部通过 i18n key + locale JSON 提供用户可见文本。为了让
 locale 成为唯一真源、方便未来扩展更多语言，我们约束 JS 源文件里不出现
 中文/日文/韩文字符（CJK Unified Ideographs、Hiragana、Katakana、Hangul）
-的**字符串字面量**。注释里的 CJK 字符不受限制（它们是开发者文档）。
+的字符串字面量。注释里的 CJK 字符不受限制（它们是开发者文档）。
 
-默认作用域是 Web UI（``static/js/*``）。VSCode webview（``packages/vscode/*``）
-目前不在本门禁范围内——它会在 P8 阶段单独处理。当 VSCode webview 完成 i18n
-清理后，只需把 ``--scope all`` 改为默认即可收口。
+默认作用域是 Web UI（``static/js/*``）。``--scope vscode`` 或 ``all`` 可扩展
+到 ``packages/vscode``（仍跳过 ``dist/``、``vendor/`` 等目录）。
 
 实现细节
 --------
@@ -32,10 +31,7 @@ locale 成为唯一真源、方便未来扩展更多语言，我们约束 JS 源
 ------
 - 0：所有 JS 源文件不包含硬编码 CJK 字符串字面量。
 - 1：至少有一个违反项；逐行输出位置与内容。
-- 2：配置错误（``--scope`` 对应的某个 scan root 解析后指向不存在的
-  目录）。R101 之前这条路径返回 0（silent skip），与 R76 重布局后
-  R88/R100 修过的同款 silent-broken 风险一致；改为 fail-loud 让
-  reviewer 立刻看到漂移。
+- 2：``--scope`` 对应 scan root 不存在（配置漂移，fail-loud）。
 """
 
 from __future__ import annotations
@@ -129,9 +125,7 @@ def main(argv: list[str] | None = None) -> int:
         "--scope",
         choices=sorted(SCOPES.keys()),
         default="webui",
-        help="扫描范围：webui=Web UI（默认，P7 已清理完毕）；"
-        "vscode=VSCode webview（P8 待清理，暂不挂 CI）；"
-        "all=两者合并。",
+        help="扫描范围：webui=Web UI（默认）；vscode=VSCode 扩展；all=两者。",
     )
     args = parser.parse_args(argv)
 
@@ -144,7 +138,7 @@ def main(argv: list[str] | None = None) -> int:
             f"{', '.join(rels)}\n"
             f"  Resolved absolute paths: {[str(p) for p in missing]}\n"
             f"  This is a configuration drift, not 'OK' — failing loud "
-            f"(exit 2) instead of silently skipping (R101; matches R88/R100).",
+            f"(exit 2) instead of silently skipping.",
             file=sys.stderr,
         )
         return 2

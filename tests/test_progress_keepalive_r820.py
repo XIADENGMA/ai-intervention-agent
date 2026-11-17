@@ -1,30 +1,11 @@
-"""R820: ``interactive_feedback`` tells the client it is still alive while a human thinks.
+"""``interactive_feedback`` sends MCP progress while waiting for a human reply.
 
-Cursor gives every MCP tool call an *idle* timeout, 120 s by default, and resets it each time
-the server sends a ``notifications/progress`` for the call's progress token, up to a total of one
-hour (its client sets ``resetTimeoutOnProgress`` and sends ``_meta.progressToken`` with every
-``tools/call``). The server never sent one, so a question that was not answered, or auto-submitted
-by an open panel, within two minutes ended in ``MCP error -32001: Request timed out``; the
-countdown (default 240 s), the 260 s backend wait and the reply a person was still typing were all
-cut off, and the answer went to a request nobody waited for any more. Measured in a real Cursor
-session: three questions in a row failed after 120 s while the countdown had run out long before
-(no panel was open to submit the text).
+Clients such as Cursor reset idle timeouts on ``notifications/progress``. Without
+keepalive, long waits hit ``-32001`` even when the backend countdown is still running.
 
-The wait now carries a keepalive: one progress notification every ``_PROGRESS_KEEPALIVE_INTERVAL_S``
-seconds, from the moment the task is on screen until the wait ends. A client that did not send a
-progress token ignores the call (``Context.report_progress`` is then a no-op), a client that does
-not reset on progress is unaffected, and a failure to send one never touches the wait.
-
-Cases:
-
-A. A real FastMCP server and a real client: progress arrives while the tool waits, increases,
-   carries no total (the wait can be extended, so the end is unknown); no token, no notification,
-   no error; both protocol modes.
-B. The keepalive itself: no ``ctx`` means no task; a failing ``report_progress`` is retried and
-   never raises; leaving the block, by return, error or cancellation, stops it at once and leaves
-   no task behind.
-C. The tool puts the wait inside the keepalive (and not before or after it).
-D. The interval stays far below the shortest idle timeout a client is likely to use.
+``_PROGRESS_KEEPALIVE_INTERVAL_S`` ticks from task display until the wait ends.
+No progress token → no-op; send failures must not break the wait. Tests cover
+live client progress, keepalive lifecycle, tool wiring, and interval vs client timeout.
 """
 
 from __future__ import annotations

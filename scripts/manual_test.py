@@ -1,140 +1,8 @@
 #!/usr/bin/env python3
-"""
-AI Intervention Agent 智能介入代理测试工具
+"""交互式手工冒烟：配置校验、健康检查、Web UI 工作流与并行任务。
 
-提供全面的功能测试套件，验证AI介入代理的各项功能是否正常工作。
-
-## 功能概览
-
-### 1. 配置管理测试
-- 配置文件加载和验证
-- 输入数据验证
-- 异常配置处理
-
-### 2. 服务健康检查
-- 端口可用性检测
-- Web服务运行状态
-- API端点健康检查
-
-### 3. 智能介入工作流程测试
-- 服务启动和初始化
-- 用户交互反馈收集
-- 内容动态更新
-- Markdown渲染验证
-
-### 4. 多任务并发测试
-- 多任务API端点验证
-- 任务标签页UI验证
-- 任务切换功能验证
-- 并行任务创建和管理
-
-## 主要特性
-
-### 信号处理和资源清理
-- 捕获 SIGINT 和 SIGTERM 信号
-- 优雅关闭服务和清理资源
-- atexit 注册的退出清理
-
-### 智能端口管理
-- 动态从配置获取端口
-- 端口占用检测
-- 自动查找可用端口
-
-### 灵活的超时配置
-- 可配置的线程等待超时
-- 可配置的反馈超时
-- 智能超时计算策略
-
-### 详细的日志和反馈
-- Emoji 增强的日志输出
-- 测试进度实时显示
-- 测试结果统计和摘要
-
-## 使用方法
-
-### 基本用法
-- 直接运行：`python scripts/manual_test.py`
-
-### 高级用法
-- 指定端口：`--port 8080`
-- 指定主机：`--host 127.0.0.1`
-- 指定线程等待超时（秒）：`--thread-timeout 600`
-- 指定反馈超时（秒，写入 feedback.backend_max_wait）：`--timeout 60`
-- 启用详细日志：`--verbose`
-- 组合使用：支持同时使用多个参数
-
-## 命令行参数
-
-- `--port, -p`: 指定测试使用的端口号
-- `--host`: 指定测试使用的主机地址
-- `--timeout`: 指定反馈超时时间（秒），即 feedback.backend_max_wait
-- `--thread-timeout`: 指定线程等待超时时间（秒）
-- `--verbose, -v`: 显示详细日志信息
-- `--help, -h`: 显示帮助信息
-
-## 测试流程
-
-1. **环境初始化**
-   - 解析命令行参数
-   - 验证参数合理性
-   - 设置测试环境
-   - 注册信号处理器
-
-2. **配置验证**
-   - 加载配置文件
-   - 验证配置项
-   - 测试输入验证
-
-3. **服务健康检查**
-   - 检查端口状态
-   - 验证服务运行
-   - 健康检查API
-
-4. **智能介入工作流程**
-   - 启动介入服务
-   - 等待用户交互
-   - 验证内容更新
-   - 检查渲染效果
-
-5. **并行任务测试**
-   - 创建多个并发任务
-   - 验证任务标签页
-   - 测试任务切换
-   - 检查独立倒计时
-
-6. **结果统计**
-   - 汇总测试结果
-   - 显示通过率
-   - 提供使用提示
-
-## 测试结果
-
-测试完成后会显示：
-- 每个测试的通过/失败状态
-- 总体通过率
-- 详细的错误信息（如有）
-- 使用提示和建议
-
-## 注意事项
-
-- 测试需要Web浏览器交互
-- 某些测试有较长的超时时间
-- 可以使用Ctrl+C安全中断测试
-- 测试过程中会自动清理资源
-- 配置参数仅在内存中修改，不会写入文件
-
-## 依赖项
-
-- Python 3.11+
-- httpx (HTTP请求)
-- server.py (AI介入代理服务)
-- enhanced_logging (可选，增强日志)
-- config_manager (配置管理)
-
-## 作者和维护
-
-此测试工具是 AI Intervention Agent 项目的一部分。
-详细信息请参考项目README。
+需在浏览器里提交反馈。``--timeout`` 写入 ``feedback.backend_max_wait``（内存，
+不落盘）；``--host`` 经环境变量覆盖监听地址。见 ``--help``。
 """
 
 import argparse
@@ -990,14 +858,14 @@ def parse_arguments():
         "-p",
         type=int,
         default=None,
-        help="指定测试使用的端口号 (默认使用配置文件中的设置)",
+        help="指定测试使用的端口号（默认使用配置文件中的设置）",
     )
 
     parser.add_argument(
         "--host",
         type=str,
         default=None,
-        help="指定测试使用的主机地址 (默认使用配置文件 network_security.bind_interface 的设置，没写则 127.0.0.1)",
+        help="指定测试使用的主机地址（默认使用配置文件 network_security.bind_interface 的设置，没写则 127.0.0.1）",
     )
 
     from ai_intervention_agent.runtime_constants import (
@@ -1012,8 +880,8 @@ def parse_arguments():
         default=None,
         help=(
             "指定反馈超时时间（秒），写入 feedback.backend_max_wait "
-            f"(范围 {FEEDBACK_TIMEOUT_MIN}-{FEEDBACK_TIMEOUT_MAX}，"
-            f"默认使用配置文件中的设置，没写则 {FEEDBACK_TIMEOUT_DEFAULT})"
+            f"（范围 {FEEDBACK_TIMEOUT_MIN}-{FEEDBACK_TIMEOUT_MAX}，"
+            f"默认使用配置文件中的设置，没写则 {FEEDBACK_TIMEOUT_DEFAULT}）"
         ),
     )
 
@@ -1035,7 +903,7 @@ def parse_arguments():
         "--thread-timeout",
         type=int,
         default=TestConfig.DEFAULT_THREAD_TIMEOUT,
-        help=f"指定线程等待超时时间（秒）(默认{TestConfig.DEFAULT_THREAD_TIMEOUT}秒)",
+        help=f"指定线程等待超时时间（秒，默认 {TestConfig.DEFAULT_THREAD_TIMEOUT} 秒）",
     )
 
     parser.add_argument("--verbose", "-v", action="store_true", help="显示详细日志信息")
@@ -1111,8 +979,7 @@ def setup_test_environment(args):
             print(f"📌 设置主机: {args.host}")
 
         if args.timeout is not None:
-            # 旧名 ``timeout``（feedback 段）只在文件里没有 ``backend_max_wait`` 时才被读到，
-            # 而默认值合并总会补上新键，写旧名等于没写（R1086）。
+            # 须写 ``feedback.backend_max_wait``；旧键 ``timeout`` 在默认合并后不会被读到。
             config_mgr.set("feedback.backend_max_wait", args.timeout, save=False)
             config_updated = True
             print(f"📌 设置反馈超时 (feedback.backend_max_wait): {args.timeout}秒")
@@ -1217,7 +1084,7 @@ def get_test_config(args):
         return {
             "server_config": config,
             # ``config.timeout`` 是 HTTP 请求超时（web_ui.http_request_timeout），
-            # 反馈超时是 feedback.backend_max_wait（R1086）。
+            # 反馈超时来自 ``feedback.backend_max_wait``，不是 HTTP ``config.timeout``。
             "feedback_timeout": get_feedback_config().timeout,
             "auto_resubmit_timeout": auto_resubmit_timeout,
             "resubmit_prompt": resubmit_prompt,

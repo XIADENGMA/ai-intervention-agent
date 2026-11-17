@@ -1,19 +1,9 @@
-"""R1080: the bug report form tells the reporter how to read the version in a way that works for the install the README leads with.
+"""Bug report form must name a version command that matches the README quick start.
 
-``.github/ISSUE_TEMPLATE/bug_report.yml`` asked for the version as "`pip show ai-intervention-agent` or the
-version the extension's settings page shows".  The README's quick start is ``uvx ai-intervention-agent``; that
-installs into no environment that ``pip`` can see, so there ``pip show`` answers "Package(s) not found" (or gives
-the version of some other copy), and the form's list of install channels had no entry for ``uvx`` at all.  The
-CLI has a ``--version`` flag for exactly this question.
-
-What this module pins:
-
-* the version field names ``ai-intervention-agent --version`` (and ``uvx ai-intervention-agent --version``,
-  the way to run it for the install the README leads with) and no longer sends anyone to ``pip show``;
-* the CLI has that flag: it prints its name and the version, and exits 0;
-* the list of install channels starts with the one the README leads with, ``uvx``.
-
-Pattern: A (issue form vs. CLI and README).
+README leads with ``uvx ai-intervention-agent``, which ``pip show`` cannot see. The form must
+point at ``ai-intervention-agent --version`` (and ``uvx ai-intervention-agent --version``),
+list ``uvx`` first among install channels, and the CLI ``--version`` flag must print the
+package name and version and exit 0.
 """
 
 from __future__ import annotations

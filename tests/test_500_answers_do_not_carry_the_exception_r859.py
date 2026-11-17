@@ -1,31 +1,9 @@
-"""R859: a ``500`` answer does not carry the text of the exception that caused it.
+"""Web UI ``500`` responses must not echo raw exception text.
 
-Every route of the Web UI that fails on the server's side answers with a fixed text
-(``服务器内部错误``) or a localised one (``msg("notify.updateFailed")``, ``msg("feedback.serverError")``)
-and writes the real cause, with the traceback, to the log.  Two routes did not:
-
-* ``GET /api/loops`` answered ``{"success": false, "error": str(e)}``;
-* ``POST /api/update-language`` answered ``{"status": "error", "message": str(e)}``.
-
-``str(e)`` of the usual failures here is an ``OSError`` that names a file
-(``[Errno 13] Permission denied: '/Users/someone/.config/ai-intervention-agent/config.toml'``),
-so a caller that is allowed to reach the page (``allowed_networks``) learned the
-account name and the directory layout of the machine, and the two answers were the only ones
-in the web layer that differed from their neighbours in the way they fail.  The
-notification routes already have a test for the same rule
-(``tests/test_web_ui_routes.py``: "标准化文案，不应是 raw exception text").
-
-What the tests pin:
-
-* the two routes answer ``500`` with the standard text and the cause is not in the body;
-* the cause is still in the log, with its traceback (``/api/loops`` used to log it without);
-* what did not change: a working ``/api/loops``, a working ``/api/update-language``, the
-  ``400`` for a language that is not supported (that text repeats the caller's own input);
-* a static rule over ``web_ui.py`` and ``web_ui_routes/*.py`` so the next route cannot do the
-  same: no ``except ... as name`` block answers with a status of 500 or above (or one that
-  cannot be read) and puts ``name`` into the response, other than as ``type(name).__name__``.
-  The rule reads the response expression itself, so a cause copied into a variable first
-  would pass it; the checker's own cases below show what it does and does not catch.
+Failing routes answer with fixed or i18n text and log the traceback. These tests cover
+``/api/loops`` and ``/api/update-language``, plus a static rule: no ``except ... as name``
+block may put ``name`` into a 500+ response except ``type(name).__name__``.
+(``tests/test_web_ui_routes.py`` covers the same rule for notification routes.)
 """
 
 from __future__ import annotations

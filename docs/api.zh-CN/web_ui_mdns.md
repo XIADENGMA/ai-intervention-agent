@@ -2,7 +2,7 @@
 
 > 英文 signature-only 版本（仅函数 / 类签名速查）：[`docs/api/web_ui_mdns.md`](../api/web_ui_mdns.md)
 
-mDNS 生命周期 Mixin — 从 WebFeedbackUI 提取。
+mDNS 生命周期 Mixin，从 WebFeedbackUI 提取。
 
 ## 函数
 

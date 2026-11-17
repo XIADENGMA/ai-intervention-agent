@@ -1,22 +1,7 @@
-"""P7·L1·step-13：Web UI JS 里引用的每个 i18n key 必须在所有 Web UI
-locale JSON 中存在。
+"""Web UI JS/HTML 引用的 i18n key 必须在每个 locale JSON 中存在。
 
-``t()`` 的 forgive 默认值（miss → 回 default → 回 raw key）对在翻的
-新 key 是 feature，对 typo / 漏翻是 regression——UI 静默印 ``foo.bar.baz``
-而不是响报。
-
-覆盖范围：
-  * ``static/js/**`` 非 min JS + ``templates/web_ui.html``（其
-    ``data-i18n*`` 属性由 ``translateDOM`` 处理）；
-  * 识别的 call site（codebase 稳定）：``t('key')`` / ``__vuT('key')``
-    （validation-utils）/ ``__domSecT('key')``（dom-security）/
-    ``_t('key')``（multi_task）/ ``tOrFallback('key', params, fallback)``
-    （notification-manager，R884）/ ``data-i18n*="key"``；
-  * 动态 key（``t(variable)`` / ``t('prefix.' + suffix)``）无法静态解析，
-    刻意跳过——接受这个 trade-off，不禁模板 key 构造。
-
-「存在」判定：``a.b.c`` 按点段走 JSON，最终落在字符串叶子。中途缺段 /
-中途命到非叶子字符串都算 missing。
+扫描 ``static/js``（非 min）、``web_ui.html`` 的 ``t()``/``tOrFallback``/``data-i18n*``。
+动态 key 跳过。按点路径解析 JSON，缺段或非叶子叶子视为 missing。
 """
 
 from __future__ import annotations
@@ -47,8 +32,7 @@ _CALLSITE_RES: tuple[re.Pattern[str], ...] = (
     re.compile(r"__vuT\(\s*(['\"])([\w.-]+)\1"),
     re.compile(r"__domSecT\(\s*(['\"])([\w.-]+)\1"),
     re.compile(r"(?<![.\w])_t\(\s*(['\"])([\w.-]+)\1"),
-    # R884：notification-manager.js 的 helper（原名 ``t``，和 app.js 的全局 ``t`` 重名）。
-    # 它的 fallback 句子会盖住「key 不存在」，所以 key 写错时页面不会出声，只能在这里查。
+    # notification-manager.js 的 tOrFallback：缺 key 时显示 fallback 句子，页面看不出来。
     re.compile(r"(?<![.\w])tOrFallback\(\s*(['\"])([\w.-]+)\1"),
 )
 
@@ -123,7 +107,7 @@ def _key_exists(data: dict[str, Any], key: str) -> bool:
     # the locale tree by each segment, so a key ``page.skipToContent``
     # is resolvable *only* if the JSON is ``{"page": {"skipToContent":
     # "..."}}``. A flat top-level ``"page.skipToContent"`` entry would
-    # never be reached at runtime — we rejected that shape by pytest
+    # never be reached at runtime; we rejected that shape by pytest
     # on purpose (it was a silent invisible regression when we missed
     # it before).
     cur: Any = data
@@ -175,12 +159,7 @@ class TestI18nUsedKeysExist(unittest.TestCase):
 
 
 class TestFallbackHelperKeysAreChecked(unittest.TestCase):
-    """R884: the keys passed to ``tOrFallback`` are checked like any other.
-
-    ``tOrFallback(key, params, fallback)`` in ``notification-manager.js`` shows the fallback
-    sentence when the i18n module has no entry, so a mistyped key never shows on the page.
-    Only this scan can see it, and it can only see a name it knows.
-    """
+    """``tOrFallback`` keys are checked like other call sites (fallback hides typos on the page)."""
 
     HELPER_CALL = re.compile(r"""(?<![.\w])tOrFallback\(\s*['"]([\w.-]+)['"]""")
 

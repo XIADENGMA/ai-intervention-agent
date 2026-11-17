@@ -1,15 +1,8 @@
-"""R52-B：``GET /api/system/recent-logs`` 端点契约。
+"""``GET /api/system/recent-logs`` 端点契约。
 
-让运维脚本、监控和 ``curl`` 可以不经过 MCP 直接拉 Web UI 进程的 R51-C ring buffer
-（本项目自己的页面、VS Code 面板和扩展不调用它，见 R1085）。
-本测试用静态扫源码 + 单元行为两层覆盖：
-
-  1. 路由 path / method / rate-limit / 调用 ``get_recent_logs`` 的契约
-     —— 静态源码扫描，避免起 Flask app（`web_ui` 的 ``create_app`` 有
-     副作用，单测不能依赖）。
-  2. ``get_recent_logs(limit=...)`` 在 ``limit`` 边界条件下的行为
-     —— 直接调函数验证。
-  3. 端点不应做 loopback 限制（与 ``sse-stats`` 一致，LAN 上的工具可用）。
+供运维脚本与监控读取 Web UI ring buffer（页面与 VS Code 扩展不调用此路由）。
+静态扫路由源码，并直接测 ``get_recent_logs`` 的 limit 行为；
+端点不做 loopback 限制（与 ``sse-stats`` 一致）。
 """
 
 from __future__ import annotations
@@ -37,7 +30,7 @@ class TestRouteShape(unittest.TestCase):
         self.assertIn(
             '@self.app.route("/api/system/recent-logs"',
             SOURCE,
-            "/api/system/recent-logs 路由未注册（R52-B）",
+            "/api/system/recent-logs 路由未注册",
         )
 
     def test_route_method_is_get(self) -> None:

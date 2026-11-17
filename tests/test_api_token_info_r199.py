@@ -1,37 +1,13 @@
-"""R199 / Cycle 7 · ``GET /api/system/api-token-info`` 测试套件。
+"""``GET /api/system/api-token-info`` 测试。
 
-背景
-----
-R195 引入 ``POST /api/system/rotate-api-token`` 让 admin 通过 HTTP 端点
-轮换 token，但**没有**任何方式查询「上次什么时候轮换的」——admin 工具
-想做「90 天没轮换就 alert」需要自己维护 rotation 时间戳，重启就丢。
+端点只读 token 元数据（``has_token``、``token_length``、``rotated_at``、
+``age_seconds``），不返回明文 token；仅 loopback 可访问；限速 30/min。
 
-R199 把 rotation 时间戳**持久化**进 ``config.toml.network_security
-.api_token_rotated_at``（R195 endpoint 改造同步写入），再提供新端点
-``GET /api/system/api-token-info`` 让 admin 工具读取 token 元数据
-（has_token / token_length / rotated_at / age_seconds）但**绝不**返回
-token 本身——rotation endpoint 仍是唯一的明文 token 发放时机。
+轮换时间戳存在 ``config.toml.network_security.api_token_rotated_at``，
+与 ``POST /api/system/rotate-api-token`` 写入一致。
 
-设计要点（与 implementation 对齐）
-================================
-- ``_is_loopback_request()``：loopback-only（token age 是元数据但仍敏感，
-  泄露给 LAN 攻击者可让他们预测 admin rotation 窗口）；
-- 响应字段：
-  * ``has_token: bool`` —— config 里 ``api_token`` 是否已设置（非空 +
-    长度 ≥ 16）
-  * ``token_length: int | None`` —— ``has_token=false`` 时为 ``null``
-  * ``rotated_at: str`` —— ISO-8601 UTC 或空串
-  * ``age_seconds: int | None`` —— 时钟跳变 / 未设置 → ``null``
-- rate-limit 30/min（poll-friendly + 防滥用）；
-- 响应**不**含 ``api_token`` 明文。
-
-测试覆盖（14 cases / 5 invariant classes）：
-
-1. **Loopback gate**（2 cases）
-2. **响应 schema**（5 cases）
-3. **age_seconds 计算**（4 cases）
-4. **rotation → info 端到端**（2 cases）
-5. **source-level 约束**（1 case：rate-limit + 不泄漏 token）
+测试分五组：loopback 门禁、响应 schema、``age_seconds`` 边界、轮换后立即可读、
+源码静态约束（限速与防泄漏）。
 """
 
 from __future__ import annotations
@@ -73,8 +49,7 @@ class _TokenInfoRouteBase(unittest.TestCase):
 
 
 class TestLoopbackGate(_TokenInfoRouteBase):
-    """R199 严格 loopback-only——token age 是元数据但仍敏感
-    （攻击者据此预测下一次 rotation 时机）。"""
+    """仅 loopback 可访问：token 年龄是元数据，泄露后仍可帮助猜测轮换窗口。"""
 
     def test_non_loopback_returns_403(self) -> None:
         from ai_intervention_agent.web_ui_routes import system as system_module
@@ -100,8 +75,7 @@ class TestLoopbackGate(_TokenInfoRouteBase):
 
 
 class TestResponseSchema(_TokenInfoRouteBase):
-    """response body 必须严格满足 R199 schema——dashboard / admin 工具
-    会按字段直接 parse，缺字段 / 多字段都是 breaking change。"""
+    """响应体字段集固定；dashboard 按字段解析，多缺字段都会破坏兼容。"""
 
     def _get(self, *, token: str = "", rotated_at: str = "") -> Any:
         from ai_intervention_agent.web_ui_routes import system as system_module
@@ -128,7 +102,7 @@ class TestResponseSchema(_TokenInfoRouteBase):
         resp = self._get()
         body = resp.get_json()
         for k in ("success", "has_token", "token_length", "rotated_at", "age_seconds"):
-            self.assertIn(k, body, f"R199 response missing field: {k}")
+            self.assertIn(k, body, f"response missing field: {k}")
 
     def test_no_token_response_shape(self) -> None:
         # 未配置 token / config 里是空串 → has_token=False, length=None
@@ -139,8 +113,8 @@ class TestResponseSchema(_TokenInfoRouteBase):
         self.assertIsNone(body["token_length"])
 
     def test_response_never_leaks_api_token(self) -> None:
-        # **最关键的安全不变量**：response 体里**绝不**应该出现明文
-        # token——rotation endpoint 是唯一的发放时机
+        # 安全不变量：response 体里不应出现明文 token。
+        # rotation endpoint 是唯一的发放时机
         secret = "supersecret-token-do-not-leak-32xx"
         resp = self._get(token=secret)
         body = resp.get_json()
@@ -149,7 +123,7 @@ class TestResponseSchema(_TokenInfoRouteBase):
         # 2. 任何字符串字段都不应包含 secret 子串
         for k, v in body.items():
             if isinstance(v, str):
-                self.assertNotIn(secret, v, f"R199 leaked token via field {k!r}: {v!r}")
+                self.assertNotIn(secret, v, f"leaked token via field {k!r}: {v!r}")
 
     def test_has_token_true_when_long_enough(self) -> None:
         # token 长度 ≥ 16 → has_token=True + token_length 返回真实值
@@ -160,7 +134,7 @@ class TestResponseSchema(_TokenInfoRouteBase):
 
     def test_has_token_false_when_too_short(self) -> None:
         # 实战中 validate_network_security_config 会把 < 16 的 token
-        # 视作未配置——但 endpoint 仍然应该按当前看到的 config 状态
+        # 视作未配置，但 endpoint 仍应按当前看到的 config 状态
         # 给一致结论。如果 config 已经 sanitize 过，应该走 has_token=False
         # 路径。我们模拟一个未经 sanitize 的脏 config（len < 16）来
         # 验证 endpoint 自己的判断逻辑（不依赖上游 sanitize）。
@@ -176,8 +150,7 @@ class TestResponseSchema(_TokenInfoRouteBase):
 
 
 class TestAgeSecondsCalculation(_TokenInfoRouteBase):
-    """``age_seconds`` 是 R199 的核心 deliverable——这是 dashboard 做
-    「90 天没轮换 → alert」的关键字段，必须正确处理边界。"""
+    """``age_seconds`` 供 dashboard 做轮换告警；须正确处理空值、未来时间与脏数据。"""
 
     def _get_age(self, rotated_at: str) -> Any:
         from ai_intervention_agent.web_ui_routes import system as system_module
@@ -220,7 +193,7 @@ class TestAgeSecondsCalculation(_TokenInfoRouteBase):
         self.assertLessEqual(body["age_seconds"], 30)
 
     def test_90_days_ago_rotation_yields_correct_age(self) -> None:
-        # NIST SP 800-63B 推荐 30-90 天 rotation——这是核心 use-case
+        # NIST SP 800-63B 推荐 30-90 天 rotation，也是 dashboard 告警的主要场景
         ts = (datetime.now(UTC) - timedelta(days=90)).isoformat().replace("+00:00", "Z")
         body = self._get_age(ts)
         # 90 天 = 7,776,000 秒，容忍 ±60 秒
@@ -251,9 +224,7 @@ class TestAgeSecondsCalculation(_TokenInfoRouteBase):
 
 
 class TestRotationE2E(_TokenInfoRouteBase):
-    """R195 rotate → R199 read 必须一致：rotation 写入的 ``rotated_at``
-    应该在下一次 ``GET /api/system/api-token-info`` 立即可见，
-    不能因 cache / async write 落后一拍。"""
+    """轮换写入的 ``rotated_at`` 在紧随其后的 GET 中立即可见，不能滞后一拍。"""
 
     def test_rotation_then_info_returns_recent_rotated_at(self) -> None:
         from ai_intervention_agent.web_ui_routes import system as system_module
@@ -266,8 +237,7 @@ class TestRotationE2E(_TokenInfoRouteBase):
         self.assertEqual(r2.status_code, 200)
         info = r2.get_json()
         rotate_body = r1.get_json()
-        # rotated_at **完全一致**——R199 endpoint 改造保证 rotate 写
-        # config 的时间戳就是 response 里那个
+        # rotated_at 与 rotate 响应一致（写 config 的时间戳即 GET 返回值）
         self.assertEqual(info["rotated_at"], rotate_body["rotated_at"])
         # age 应该接近 0（刚轮换）
         self.assertIsNotNone(info["age_seconds"])
@@ -302,7 +272,7 @@ class TestRotationE2E(_TokenInfoRouteBase):
 
 
 class TestSourceLevelGuards(unittest.TestCase):
-    """对 ``system.py`` 做静态扫描——防止后续 refactor 摘掉关键约束。"""
+    """对 ``system.py`` 做静态扫描，防止后续 refactor 摘掉安全约束。"""
 
     def test_endpoint_has_rate_limit_and_returns_no_token(self) -> None:
         system_py = (
@@ -315,13 +285,13 @@ class TestSourceLevelGuards(unittest.TestCase):
         source = system_py.read_text(encoding="utf-8")
 
         idx = source.find("def api_token_info")
-        self.assertGreater(idx, 0, "R199 endpoint api_token_info not found")
+        self.assertGreater(idx, 0, "endpoint api_token_info not found")
         # 装饰器在 def 上方 ~300 字符内
         nearby = source[max(0, idx - 300) : idx]
         self.assertIn(
             "30 per minute",
             nearby,
-            "R199 api_token_info must have @self.limiter.limit('30 per minute')",
+            "api_token_info must have @self.limiter.limit('30 per minute')",
         )
 
         # 找到 endpoint 结束位置（下一个 @self.app.route）
@@ -330,13 +300,13 @@ class TestSourceLevelGuards(unittest.TestCase):
             end_idx = len(source)
         body = source[idx:end_idx]
 
-        # 关键安全不变量：endpoint 函数体里**不应**出现「写入 api_token
-        # 到 response」的代码——任何 ``"api_token":`` 字面量（response
+        # 安全不变量：endpoint 函数体里不应出现「写入 api_token
+        # 到 response」的代码。任何 ``"api_token":`` 字面量（response
         # 字典 key）都不允许出现
         self.assertNotIn(
             '"api_token":',
             body,
-            "R199 api_token_info MUST NOT include api_token field in response",
+            "api_token_info MUST NOT include api_token field in response",
         )
 
 

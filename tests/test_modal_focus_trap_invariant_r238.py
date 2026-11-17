@@ -1,49 +1,13 @@
-"""R238 / Cycle 15: modal dialogs trap Tab focus + restore focus on close.
+"""Modal dialogs trap Tab focus and restore focus on close.
 
-Why this invariant
-------------------
+For ``#code-paste-panel`` and ``#settings-panel``:
 
-R237 locked the **declarative** ARIA contract on `role="dialog"`
-elements (aria-modal, aria-labelledby, hidden default). R238 locks
-the **imperative** focus-management contract: when a modal is open,
-Tab/Shift-Tab must cycle within it (focus trap), and on close, focus
-must return to a sensible element (opener or feedback area).
+1. Keydown handlers delegate non-Escape keys to ``DOMSecurity.trapTabFocus``
+   (shared in ``dom-security.js``).
+2. The trap cycles focus within visible focusable elements.
+3. Close handlers return focus to ``#feedback-text`` or ``#settings-btn``.
 
-Why this matters (WCAG / ARIA Authoring Practices 1.2):
-
-* Without a focus trap, keyboard users tabbing through an open modal
-  can land on hidden/background controls — confusing and bypasses
-  the modal's intended interaction barrier.
-* Without focus restore, the focus pointer can be left "nowhere"
-  after close (typically falls back to `<body>`), forcing the user
-  to start Tab cycle from scratch.
-
-What this test guards
----------------------
-
-For the 2 existing modals (`#code-paste-panel` + `#settings-panel`):
-
-1. Their keydown handlers include a Tab handler (not just Escape).
-   Specifically, `app.js` `handleCodePasteModalKeydown` and
-   `settings-manager.js` `_settingsEscHandler` hand every key but
-   Escape to `DOMSecurity.trapTabFocus` (R811: one shared helper in
-   `dom-security.js` instead of the two private copies
-   `_modalFocusTrap` / `_settingsFocusTrap`).
-2. The shared focus-trap helper queries focusable elements with the
-   standard selector and pivots between first/last.
-3. The close handlers restore focus to the opener (or sensible
-   fallback): `closeCodePasteModal` focuses `#feedback-text`;
-   `hideSettings` focuses `#settings-btn`.
-
-Patterns
---------
-
-This is Pattern B (cross-file content check) — the test reads JS
-files as text and uses regex to assert the presence of the
-focus-trap and focus-restore patterns. It does NOT exercise the
-JS at runtime (that requires a browser harness); it instead
-guarantees the *code* exists, so a future refactor that breaks
-the trap will fail the invariant.
+Source-text checks only (no browser harness).
 """
 
 from __future__ import annotations
@@ -95,9 +59,9 @@ class TestCodePasteModalHasFocusTrap(unittest.TestCase):
             "window.DOMSecurity.trapTabFocus(panel, event)",
             body,
             msg=(
-                "R238 invariant: handleCodePasteModalKeydown 必须调用 "
-                "DOMSecurity.trapTabFocus (Tab 焦点陷阱, R811 起全站共用一份)。"
-                "如果只处理 Escape, 键盘用户 Tab 时会跑到背景元素, 失去模态隔离。"
+                "handleCodePasteModalKeydown 必须调用 "
+                "DOMSecurity.trapTabFocus（Tab 焦点陷阱，与全站共用一份 helper）。"
+                "若只处理 Escape，Tab 会落到背景元素，失去模态隔离。"
             ),
         )
 
@@ -108,9 +72,9 @@ class TestCodePasteModalHasFocusTrap(unittest.TestCase):
                 selector,
                 body,
                 msg=(
-                    f"R238 invariant: DOMSecurity.trapTabFocus 焦点选择器必须覆盖 "
+                    f"DOMSecurity.trapTabFocus 焦点选择器必须覆盖 "
                     f"{selector!r} (W3C ARIA Authoring Practices 1.2 标准)。"
-                    "缺失会让某类可聚焦元素被遗漏, 导致 Tab 跳过或卡住。"
+                    "缺失会让某类可聚焦元素被遗漏，导致 Tab 跳过或卡住。"
                 ),
             )
         self.assertIn("event.preventDefault()", body)
@@ -129,16 +93,16 @@ class TestCodePasteModalHasFocusTrap(unittest.TestCase):
             'document.getElementById("feedback-text")',
             body,
             msg=(
-                "R238 invariant: closeCodePasteModal 必须把焦点还给 "
+                "closeCodePasteModal 必须把焦点还给 "
                 "#feedback-text (modal 触发点的主战场)。不还焦点会让"
-                "用户的键盘 cursor 落在 body 上, 必须重新 Tab 才能继续。"
+                "用户的键盘 cursor 落在 body 上，必须重新 Tab 才能继续。"
             ),
         )
         self.assertIn(
             "focusCodePasteModalRestoreTarget(feedbackTextarea)",
             body,
             msg=(
-                "R238/R452 invariant: #feedback-text fallback 必须通过 "
+                "#feedback-text fallback 必须通过 "
                 "scroll-safe focus helper 恢复焦点，而不是裸 focus()。"
             ),
         )
@@ -147,7 +111,7 @@ class TestCodePasteModalHasFocusTrap(unittest.TestCase):
             r"function\s+focusCodePasteModalRestoreTarget[\s\S]*?"
             r"focus\(\{\s*preventScroll:\s*true\s*\}\)",
             msg=(
-                "R452 invariant: code-paste modal restore helper 必须优先 "
+                "code-paste modal restore helper 必须优先 "
                 "focus({ preventScroll: true })，避免关闭 modal 时页面跳动。"
             ),
         )
@@ -160,9 +124,9 @@ class TestSettingsPanelHasFocusTrap(unittest.TestCase):
             src,
             r"window\.DOMSecurity\.trapTabFocus\(panel,\s*e\)",
             msg=(
-                "R238 invariant: settings-manager.js _settingsEscHandler 必须"
-                "把 Escape 以外的按键交给 DOMSecurity.trapTabFocus (Tab 焦点陷阱, "
-                "R811 起与 code-paste 对话框共用一份)。当前匹配的 pattern: "
+                "settings-manager.js _settingsEscHandler 必须把"
+                "Escape 以外的按键交给 DOMSecurity.trapTabFocus（Tab 焦点陷阱，"
+                "与 code-paste 对话框共用 helper）。当前 pattern："
                 "window.DOMSecurity.trapTabFocus(panel, e)。"
             ),
         )
@@ -175,16 +139,13 @@ class TestSettingsPanelHasFocusTrap(unittest.TestCase):
         self.assertRegex(
             body,
             r'getElementById\("settings-btn"\)',
-            msg=(
-                "R238 invariant: hideSettings() 必须把焦点还给 "
-                "#settings-btn (modal 的打开按钮)。"
-            ),
+            msg=("hideSettings() 必须把焦点还给 #settings-btn (modal 的打开按钮)。"),
         )
         self.assertIn(
             "this._focusElementWithoutScroll(settingsBtn)",
             body,
             msg=(
-                "R238/R452 invariant: hideSettings() 必须通过 scroll-safe "
+                "hideSettings() 必须通过 scroll-safe "
                 "focus helper 恢复 settingsBtn 焦点。"
             ),
         )
@@ -193,23 +154,23 @@ class TestSettingsPanelHasFocusTrap(unittest.TestCase):
             r"_focusElementWithoutScroll\s*\([^)]*\)\s*\{[\s\S]*?"
             r"focus\(\{\s*preventScroll:\s*true\s*\}\)",
             msg=(
-                "R452 invariant: settings restore helper 必须优先 "
+                "settings restore helper 必须优先 "
                 "focus({ preventScroll: true })，避免关闭设置面板时页面跳动。"
             ),
         )
 
 
 class TestFocusTrapDoesNotMatchHiddenElements(unittest.TestCase):
-    """trap 必须用 offsetParent !== null 之类的可见性判定, 避免把 hidden 元素当焦点。"""
+    """trap 必须用 offsetParent !== null 之类的可见性判定，避免把 hidden 元素当焦点。"""
 
     def test_shared_trap_filters_visible(self) -> None:
         self.assertIn(
             "offsetParent",
             _trap_tab_focus_body(),
             msg=(
-                "R238 invariant: DOMSecurity.trapTabFocus 必须用 offsetParent !== "
-                "null 过滤掉 display:none / 父级 hidden 的元素, 否则 Tab 会跳到"
-                "不可见的元素上, 用户看不到焦点指示。"
+                "DOMSecurity.trapTabFocus 必须用 offsetParent !== "
+                "null 过滤掉 display:none / 父级 hidden 的元素，否则 Tab 会跳到"
+                "不可见的元素上，用户看不到焦点指示。"
             ),
         )
 

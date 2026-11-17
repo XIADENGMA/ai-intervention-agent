@@ -1,31 +1,10 @@
-"""R921：配置指南写明容器里发布端口该怎么写。
+"""配置指南里「容器里发布端口」一节的内容与位置。
 
-背景
-====
+默认监听 ``127.0.0.1`` 时，容器外无法连上只绑定回环的 Web UI；指南须说明用
+``127.0.0.1:hostPort:containerPort`` 发布，并解释来源地址与访问控制的局限。
 
-R918 把没写 ``bind_interface`` 时的监听地址从 ``0.0.0.0`` 改成 ``127.0.0.1``。容器里发布的端口，是经过
-容器自己的网络地址到达 Web UI 的，不走回环地址：监听 ``127.0.0.1`` 的 Web UI 从容器外面什么也连不上。
-配置指南的环境变量一节提到了 Docker，却没有说这件事，用户只会看到“连不上”，然后很可能顺手写成不带地址的
-``-p 8080:8080``：Docker 会在宿主机的所有地址上打开这个端口（Docker 文档：发布的端口默认不只对宿主机可用，
-对外面的世界也可用，只有在发布参数里写上 ``127.0.0.1`` 才只有宿主机能访问），而容器里的 Web UI 看到的来源
-地址又可能是容器网络的网关（用户态代理等），``allowed_networks`` 和 ``blocked_ips`` 分不出访问者。
-
-本轮只改文档：两份配置指南各加一节“容器里发布端口”（命令 + 一段说明）。代码没动。
-
-钉住的东西
-==========
-
-A. 位置和内容：这一节在“SSH 远程绑定”一节之后、“验证当前生效的配置”一节之前；两份指南里的命令一字不差；
-   说明里的四句话都在（经过容器自己的地址、只在宿主机回环地址上发布、不要用不带地址的 ``-p``、来源地址可能是
-   网关所以访问控制分不出访问者），并指向存在的部署指南；
-B. 说明依赖的代码事实：环境变量名就是代码读的那个；默认监听地址是 ``127.0.0.1``；写了 ``"0.0.0.0"`` 的文件读出
-   ``0.0.0.0``，没写这个键读出 ``127.0.0.1``（“默认值只在没写这个键时才起作用”）；命令里的端口 8080 是
-   ``web_ui.port`` 的默认值（模板、段模型、模型里的取值范围）；
-C. 说明说“本项目没有提供容器镜像”：仓库里确实没有 Dockerfile、compose 文件、Containerfile、devcontainer。以后
-   谁加了容器支持，这条测试会提醒他把这句话改掉。
-
-每个测试的 docstring 写着它在旧文档上的结果（“对照”是新旧都通过）。
-"""
+测试锁：节的位置与措辞；与 ``bind_interface`` 默认、``web_ui.port`` 默认 8080 等代码事实一致；
+并声明仓库未附带容器镜像。"""
 
 from __future__ import annotations
 
@@ -75,10 +54,10 @@ SAYS = [
             "(the default only applies when the key is missing)",
             "Do not publish with a bare `-p 8080:8080`: Docker then opens the port on every address "
             "of the host",
-            "the address the Web UI sees for a connection can be the gateway of the container network "
+            "The address the Web UI sees for a connection can be the gateway of the container network "
             "instead of the visitor's, and then `allowed_networks` and `blocked_ips` cannot tell "
             "visitors apart",
-            "use an SSH tunnel to the host's loopback port, or a reverse proxy on the host that "
+            "Use an SSH tunnel to the host's loopback port, or a reverse proxy on the host that "
             "passes the visitor's address on ([deployment.md](deployment.md))",
             "this project ships no container image",
         ],

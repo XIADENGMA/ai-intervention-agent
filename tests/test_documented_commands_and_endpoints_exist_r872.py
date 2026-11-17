@@ -1,43 +1,10 @@
-"""R872: the commands, endpoints and switches the docs tell a reader to use exist.
+"""Commands, HTTP paths, env vars, and ``localStorage`` keys named in docs must exist.
 
-Four things the docs named did not exist, and nothing noticed, because every docs check there was
-looked at files, links or config keys, never at what a reader is told to *run* or *call*:
-
-* ``docs/troubleshooting.md`` (and its zh-CN twin) told a maintainer upgrading ``ovsx`` to
-  ``npm run build:vscode`` and to expect ``dist/vsix/*.vsix``.  Neither ``package.json`` has that
-  script: the VSIX comes from ``npm run vscode:package`` and lands in ``packages/vscode/``.
-* ``README.md``, ``README.zh-CN.md`` and both ``docs/observability/README`` files called the
-  Prometheus endpoint ``/metrics``.  The Web UI serves it at ``/api/system/metrics`` and answers
-  ``/metrics`` with a JSON 404, so a scrape job left on Prometheus's default ``metrics_path``
-  collected nothing, and the Grafana dashboard that doc imports stayed empty.  (The route's own
-  docstring, which becomes the OpenAPI page, also gave the scrape target as port 8765; the default
-  is 8080.)
-* ``docs/noise-levels.md`` said the Web UI takes its log level from ``localStorage.AIIA_LOG_LEVEL``.
-  No script reads that key; the only switch is ``window.AIIA_DEBUG``, for one helper.
-  ``docs/perf-ci-xdist-r308.md`` said ``AIIA_TEST_WORKERS=auto uv run pytest`` works; nothing reads
-  ``AIIA_TEST_WORKERS`` (further down, the same file says it is not implemented).
-* ``docs/configuration.md`` called an SSH tunnel ``--ssh -L ...`` (the zh-CN twin has ``ssh -L``).
-
-What the tests pin, over the *living* documents (the READMEs, ``docs/``, ``.github/``,
-``packages/vscode/`` and ``scripts/``; the generated API pages, changelogs, dated reviews and
-audits, and the one-row-per-round invariant tables name what used to exist on purpose and are
-left out, each by a pattern that says why):
-
-* every ``npm run <script>`` a doc gives is a script of the root or of a package ``package.json``;
-* every endpoint a doc names in backticks is served by the real Web UI's URL map, when its first
-  segment is one the app serves (``/api``, ``/static`` ...) or one a reader expects any service
-  to answer (``/metrics``, ``/health`` ...).  A placeholder (``<id>``, ``{task_id}``) stands for
-  any segment, a route that exists for another method counts, and a path ending in ``/`` is a
-  prefix;
-* every ``AI_INTERVENTION_AGENT_*`` / ``AIIA_*`` / ``AI_AGENT_*`` name a doc gives occurs in the
-  code (``src/``, ``scripts/``, ``packages/vscode/``, ``.github/`` and the config files, never
-  ``tests/``, which would vouch for itself), unless the doc says right there that the name is not
-  implemented.  That exception is a short list; an entry whose doc no longer says so, or whose
-  name the code reads after all, fails;
-* every ``localStorage.<key>`` a doc gives occurs in a script or template;
-* the scanners and the helpers: what each regex takes and leaves, the URL-map matching on a small
-  map of its own (wrong method, placeholder, prefix, redirect, a miss), the corpus and the doc
-  discovery, and that the checks look at enough to mean something.
+Living docs (READMEs, ``docs/``, ``.github/``, ``packages/vscode/``, ``scripts/``) are
+scanned. Changelogs and generated API pages are excluded by pattern. Each ``npm run``
+script, backtick endpoint, ``AIIA_*`` / ``AI_*`` env name, and ``localStorage`` key must
+match the repo unless the same paragraph says it is not implemented. Scanners self-test on
+a small URL map and sample corpus.
 """
 
 from __future__ import annotations
@@ -72,20 +39,10 @@ DOC_GLOBS = (
 RECORDS: tuple[tuple[str, str], ...] = (
     (r"packages/vscode/CHANGELOG", "history"),
     (r"docs/api(?:\.zh-CN)?/", "generated from the code"),
-    (r"docs/code-reviews/", "dated reviews"),
-    (r"docs/feature-mining-", "dated research"),
-    (r"docs/perf-audit-", "dated audits"),
-    (r"docs/a11y-audit-", "dated audits"),
-    (r"docs/security/", "dated audits"),
-    (r"docs/triage/", "dated triage"),
     (
         r"docs/contributor-guide-invariant-tests",
-        "one row per round, each naming what the round found",
+        "one row per test family, each naming what the family found",
     ),
-    (r"docs/lessons-learned-", "post-mortems that name what broke"),
-    (r"docs/methodology-evolution", "history of the method"),
-    (r"docs/zhconv-eval", "an evaluation record"),
-    (r"docs/loop-engineering-design-notes", "a design note"),
 )
 
 #: Names a reader expects any HTTP service to answer, whether or not this one does.
@@ -141,12 +98,7 @@ SKIPPED_DIRS = frozenset({"node_modules", "dist", "out", "__pycache__", "test"})
 #: they are not implemented.  ``{(doc, name): the sentence the doc must still contain}``.  The
 #: sentence has to be in the same section as the mention (one under the next heading, a fenced
 #: block's ``#`` comments aside), so the name cannot be called working above it.
-NOT_IMPLEMENTED: dict[tuple[str, str], str] = {
-    (
-        "docs/perf-ci-xdist-r308.md",
-        "AIIA_TEST_WORKERS",
-    ): "not yet implemented in `ci_gate.py`",
-}
+NOT_IMPLEMENTED: dict[tuple[str, str], str] = {}
 
 # --------------------------------------------------------------------------- the scanners
 
@@ -374,7 +326,8 @@ class TestLivingDocs:
             "docs/troubleshooting.md",
             "docs/observability/README.md",
             "docs/noise-levels.md",
-            "docs/perf-ci-xdist-r308.md",
+            "docs/performance.md",
+            "docs/security/dependency-audit.md",
             ".github/CONTRIBUTING.md",
             "packages/vscode/README.md",
             "scripts/README.md",
@@ -385,13 +338,8 @@ class TestLivingDocs:
             "packages/vscode/CHANGELOG.md",
             "docs/api/index.md",
             "docs/api.zh-CN/index.md",
-            "docs/code-reviews/cr9.md",
-            "docs/feature-mining-cycle-1.md",
-            "docs/perf-audit-cycle-3.md",
-            "docs/security/AUDIT_2026-05-04.md",
             "docs/contributor-guide-invariant-tests.md",
             "docs/contributor-guide-invariant-tests.zh-CN.md",
-            "docs/lessons-learned-silent-decay.md",
         ):
             assert name not in docs, name
 

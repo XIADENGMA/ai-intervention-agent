@@ -1,4 +1,4 @@
-"""R594 regression coverage for MathJax pending element flushing."""
+"""MathJax pending elements must flush without an infinite loop."""
 
 from __future__ import annotations
 

@@ -1,14 +1,4 @@
-"""
-Network Security 配置模块单元测试
-
-测试覆盖：
-    - validate_bind_interface() 函数
-    - validate_network_cidr() 函数
-    - validate_allowed_networks() 函数
-    - validate_blocked_ips() 函数
-    - validate_network_security_config() 函数
-    - _load_network_security_config() 方法
-"""
+"""``network_security`` 配置校验与 ConfigManager Mixin 的单元测试。"""
 
 import inspect
 import json
@@ -490,7 +480,7 @@ class TestRequestClientIpResolution(unittest.TestCase):
         self.assertEqual(response.status_code, 403)
 
     def test_loopback_proxy_forwarded_for_is_respected(self):
-        """仅本机反向代理转发的 X-Forwarded-For 才会被信任，取代理写的最右一项（R849）"""
+        """仅本机反向代理转发的 X-Forwarded-For 才信任，取最右一项。"""
         self.ui.network_security_config["allowed_networks"] = ["192.168.0.0/16"]
         self.ui.network_security_config["blocked_ips"] = []
         self.ui.network_security_config["access_control_enabled"] = True
@@ -550,9 +540,7 @@ class TestIntegration(unittest.TestCase):
         self.assertEqual(len(result["blocked_ips"]), 1)  # 过滤了无效 IP
 
 
-# ============================================================================
 # config_modules/network_security.py Mixin 方法测试
-# ============================================================================
 
 
 class TestValidateNetworkSecurityConfigMixin(unittest.TestCase):
@@ -747,9 +735,10 @@ class TestValidateNetworkSecurityConfigMixin(unittest.TestCase):
         self.assertTrue(result["access_control_enabled"])
 
     def test_output_structure(self):
-        """输出字典应包含且仅包含预期字段（R189 新增 api_token；R199 新增
-        api_token_rotated_at）。任何字段增删都要同步更新这个 invariant
-        test——schema 变更是 breaking change 候选。"""
+        """输出字典字段集合须与契约一致（含 ``api_token``、``api_token_rotated_at``）。
+
+        增删字段须同步更新本测试。
+        """
         mgr = self._get_manager()
         result = mgr._validate_network_security_config({})
         self.assertEqual(
@@ -1052,7 +1041,7 @@ class TestSaveNetworkSecurityImmediate(unittest.TestCase):
             self.assertIn("network_security", content)
 
     def test_json_format_invalid_json(self):
-        """文件在加载之后才变成非法 JSON（文件监听还没看到）→ 和加载时就非法一样拒绝写入（R1003）"""
+        """加载后文件变非法 JSON 时拒绝写入（与加载时已非法相同）。"""
         with tempfile.TemporaryDirectory() as td:
             cfg_path = Path(td) / "config.json"
             cfg_path.write_text('{"notification": {}}')
@@ -1069,7 +1058,7 @@ class TestSaveNetworkSecurityImmediate(unittest.TestCase):
             self.assertEqual(cfg_path.read_text(), "{bad json")
 
     def test_json_invalid_json_at_load_is_refused(self):
-        """加载时就已经是非法 JSON → 拒绝写入，文件保持原样（R783）"""
+        """加载时已是非法 JSON 则拒绝写入，文件保持原样。"""
         with tempfile.TemporaryDirectory() as td:
             cfg_path = Path(td) / "config.json"
             cfg_path.write_text("{bad json")
@@ -1210,7 +1199,7 @@ class TestGetNetworkSecurityConfig(unittest.TestCase):
             self.assertIn("bind_interface", result)
 
     def test_read_exception_returns_the_config_in_force(self):
-        """读到过一份好配置之后文件读不出来：沿用那一份，缓存过期、被清空都一样（R915）。"""
+        """曾有过有效配置后读失败：继续沿用缓存（过期或清空亦然）。"""
         with tempfile.TemporaryDirectory() as td:
             cfg_path = Path(td) / "config.toml"
             cfg_path.write_text(
@@ -1231,7 +1220,7 @@ class TestGetNetworkSecurityConfig(unittest.TestCase):
             self.assertEqual(result["allowed_networks"], ["10.0.0.0/8"])
 
     def test_read_exception_nothing_in_force_lets_only_the_own_machine_in(self):
-        """没有读到过好配置、又读不出来：只监听本机、只放行本机回环，不是放开内网的默认值（R915）。"""
+        """从未读到有效配置且读失败：回退为仅本机回环，不开放内网默认。"""
         with tempfile.TemporaryDirectory() as td:
             cfg_path = Path(td) / "config.toml"
             cfg_path.write_text(
@@ -1280,9 +1269,9 @@ class TestCallbackExceptions(unittest.TestCase):
 
 
 class TestBlockedIpsAddressValueError(unittest.TestCase):
-    """条目解析抛 AddressValueError 时，这一条被丢弃，不往外冒。
+    """AddressValueError 时丢弃该条目，不向外抛出。
 
-    逐项解析在 ``web_ui_validators`` 里只有一份（R843），所以替换点在那里。"""
+    解析逻辑在 ``web_ui_validators``。"""
 
     def test_address_value_error_caught(self):
         from ipaddress import AddressValueError

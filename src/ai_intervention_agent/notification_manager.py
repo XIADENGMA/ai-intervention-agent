@@ -1,7 +1,4 @@
-"""通知管理器模块 - 统一管理 Web/声音/Bark/系统多渠道通知。
-
-采用单例模式，支持插件化提供者注册、事件队列、失败降级。线程安全。
-"""
+"""统一管理 Web、声音、Bark、系统等多渠道通知（单例，线程安全）。"""
 
 import json
 import logging
@@ -98,41 +95,31 @@ _COMPACT_JSON_SEPARATORS: tuple[str, str] = (",", ":")
 
 
 def _get_inflight_file_dir() -> Path | None:
-    """R136 — 解析 in-flight 持久化文件所在目录。
+    """解析 in-flight 持久化文件所在目录。
 
-    优先复用 ``config_manager.get_config()`` 已经解析好的 config 文件路
-    径的 ``parent``——保证持久化文件与 config 文件同位（典型为
-    ``~/.config/ai-intervention-agent/`` on Linux 或
-    ``~/Library/Application Support/ai-intervention-agent/`` on macOS）。
+    优先用 ``get_config().config_file`` 的 ``parent``，与配置文件同目录（Linux 多为
+    ``~/.config/ai-intervention-agent/``，macOS 多为
+    ``~/Library/Application Support/ai-intervention-agent/``）。
 
-    若 config 模块不可用（e.g. 单元测试隔离场景），返回 ``None``——
-    callers 应当跳过持久化路径，避免污染 cwd。
-
-    R794：这里曾经向配置管理器要 ``config_path``——``ConfigManager`` 没有这个属性
-    （配置文件路径叫 ``config_file``），``getattr(..., None)`` 把拼写错误吞成了
-    ``None``，整个 in-flight 持久化从 R136 起就没有真正运行过。现在直接读
-    ``config_file``，读不到（属性不存在、配置管理器出错）时留一条 DEBUG 日志再返回
-    ``None``，下一个这样的拼写错误不会再悄无声息。"""
+    config 模块不可用（例如单测隔离）时返回 ``None``，调用方应跳过持久化，勿写入 cwd。
+    读 ``config_file`` 失败时记 DEBUG 并返回 ``None``。
+    """
     if not CONFIG_FILE_AVAILABLE:
         return None
     try:
         return Path(get_config().config_file).parent
     except Exception as exc:
-        logger.debug(f"[R794] 解析 inflight 持久化目录失败，本次不持久化: {exc!r}")
+        logger.debug(f"解析 inflight 持久化目录失败，本次不持久化: {exc!r}")
         return None
 
 
 def _interpreter_is_exiting() -> bool:
-    """R777 — 解释器是否已经进入退出流程（``threading._shutdown`` 已经开始跑）。
+    """解释器是否已在退出流程中（``threading._shutdown`` 已启动）。
 
-    退出时 Python 先跑 ``threading._shutdown``，再跑 ``atexit``：前者通过
-    ``concurrent.futures.thread._python_exit`` 叫醒线程池的 worker，worker 发现
-    解释器在退出，就把自己所属的 ``ThreadPoolExecutor`` 标成已关闭
-    （``executor._shutdown = True``）。此时 ``NotificationManager.shutdown()``
-    （挂在 ``atexit`` 上）还没有被调用，``_shutdown_called`` 仍是 ``False``，
-    R114 的二次确认认不出这是退出竞态。主线程在 ``threading._shutdown`` 里被标成
-    已结束，``threading.main_thread().is_alive()`` 因此变成 ``False``，是公开 API
-    里能认出这一阶段的信号。
+    退出时先跑 ``threading._shutdown``，再跑 ``atexit``；线程池 worker 会把
+    ``ThreadPoolExecutor`` 标为已关闭，而此时 ``NotificationManager.shutdown()``
+    可能尚未执行，``_shutdown_called`` 仍为 ``False``。主线程在 ``_shutdown`` 里
+    会被标为已结束，``threading.main_thread().is_alive()`` 为 ``False`` 可据此判断。
     """
     return not threading.main_thread().is_alive()
 
@@ -142,8 +129,9 @@ _NOTIFICATION_WORKER_COUNT = len(NotificationType)
 
 _RETRY_DELAY_JITTER_RATIO = 0.5
 
-# 网页和声音渠道在服务端只把数据写进事件的 metadata，没有代码读它，永远"成功"：
-# 不能拿它们判断通知有没有送到，只有这两个渠道才真的把通知送出进程。
+# 网页和声音渠道在服务端只把数据写进事件的 metadata，没有代码读它：写进去就算"成功"
+# （只有标题或正文为空、或写入出错时才返回失败）。不能拿它们判断通知有没有送到，
+# 只有 Bark 和系统通知才真的把通知送出进程。
 _SENDING_TYPES = frozenset({NotificationType.BARK, NotificationType.SYSTEM})
 
 
@@ -154,7 +142,7 @@ def _deciding_types(types: list[NotificationType]) -> list[NotificationType]:
 
 
 class NotificationConfig(BaseModel):
-    """通知配置类 - 全局开关/Web/声音/触发时机/重试/移动优化/Bark 等配置。"""
+    """通知全局与各渠道（Web、声音、Bark、系统等）的配置模型。"""
 
     model_config = ConfigDict(validate_assignment=True)
 
@@ -192,7 +180,7 @@ class NotificationConfig(BaseModel):
 
     bark_url_template: str = "{base_url}/?task_id={task_id}"
 
-    # R1095：Bark 的可选参数。取值范围、默认值和规范化都在 bark_options 里，这里只声明字段。
+    # Bark 可选参数：取值与规范化见 bark_options，此处只声明字段。
     bark_level: str = bark_options.BARK_LEVEL_DEFAULT
     bark_volume: int = bark_options.BARK_VOLUME_DEFAULT
     bark_sound: str = ""
@@ -246,8 +234,7 @@ class NotificationConfig(BaseModel):
     @field_validator("bark_url", "bark_device_key", "bark_icon", mode="before")
     @classmethod
     def strip_bark_text(cls, v: Any) -> Any:
-        """首尾空白去掉（R823）：从聊天/笔记里复制来的地址和密钥常带一个空格或换行，
-        设置页、配置文件和 ``update_config_without_save`` 都是原样交给这里的。"""
+        """去掉首尾空白；从聊天或笔记复制的地址和密钥常带空格或换行。"""
         return v.strip() if isinstance(v, str) else v
 
     @field_validator(*bark_options.BARK_OPTION_NORMALIZERS, mode="before")
@@ -332,12 +319,11 @@ class NotificationConfig(BaseModel):
 
 
 class NotificationManager:
-    """通知管理器（单例）- 管理提供者注册、事件队列、配置和回调，线程安全。"""
+    """通知管理器单例：提供者注册、事件队列、配置与回调；线程安全。"""
 
     _instance = None
     _lock = threading.Lock()
-    # 上次应用配置时 ConfigManager 的 cache_epoch（-1 = 还没应用过）。类属性默认值：
-    # 绕过 __init__ 手工拼出来的实例（测试里常见）也能跑 refresh_config_from_file（R792）。
+    # 上次应用配置时的 ConfigManager.cache_epoch（-1 表示尚未应用）；类属性便于测试用实例刷新配置。
     _config_cache_epoch: int = -1
 
     def __new__(cls):
@@ -431,71 +417,39 @@ class NotificationManager:
                 self._inflight_seen_at_startup = self._load_persisted_inflight_events()
                 if self._inflight_seen_at_startup:
                     logger.info(
-                        "[R136] 加载到 %d 条上次未投递的 in-flight 通知"
+                        "加载到 %d 条上次未投递的 in-flight 通知"
                         "（仅暴露给 stats，不自动重发）",
                         len(self._inflight_seen_at_startup),
                     )
             except Exception as exc:
                 logger.warning(
-                    "[R136] 加载 inflight 持久化文件失败，跳过恢复: %s",
+                    "加载 inflight 持久化文件失败，跳过恢复: %s",
                     exc,
                     exc_info=True,
                 )
                 self._inflight_seen_at_startup = []
 
     def reset_for_testing(self) -> None:
-        """R323 (cycle-34 #B2) · **Test-only**: 重置 singleton instance state
-        以实现跨测试隔离 (与 R319 ``_create_test_instance()`` 互补)。
+        """Test-only：重置 ``notification_manager`` 单例状态。
 
-        **为什么需要两个 helper?**
+        清空全局单例上的队列、统计、回调、延迟定时器与 inflight 记录，使
+        ``from ai_intervention_agent.notification_manager import notification_manager``
+        的调用方（例如 Web 路由）每条用例前看到一致的空状态。
 
-        - **R319 ``_create_test_instance()``** (classmethod): 创建一个**新**
-          的 fresh instance, **不操作** singleton ``_instance``。适合需要
-          完全独立 instance 的测试 (e.g. R145, 测 streak 累加逻辑)
-        - **R323 ``reset_for_testing()``** (instance method, 本方法): 重置
-          ``notification_manager`` singleton 自身的 state, 让所有从
-          ``from ai_intervention_agent.notification_manager import
-          notification_manager`` 拿到 singleton 的代码 (e.g. ``web_ui_routes``
-          的多个 route handler) 在每个测试开始时看到 fresh state, 不被前一
-          个测试污染
+        要独立对象用 ``_create_test_instance()``；要沿用同一单例引用但归零状态用本方法。
+        ``tests/conftest.py`` 的 ``_isolate_config_and_notification_singletons`` 会在每条
+        用例前后自动调用 ``reset_for_testing()``。
 
-        **R323 重置范围**:
+        会重置：``_stats``（含 providers 子表）、``_callbacks``、``_delayed_timers``、
+        ``_provider_latency_histograms``、``_finalized_event_ids``、``_event_queue``、
+        ``_inflight_persisted_ids``、``_inflight_seen_at_startup``；pending 定时器会 cancel。
 
-        - state dicts: ``_stats`` (含完整 schema) / ``_providers`` /
-          ``_callbacks`` / ``_delayed_timers`` /
-          ``_provider_latency_histograms`` / ``_finalized_event_ids`` /
-          ``_event_queue``
-        - inflight: ``_inflight_persisted_ids`` /
-          ``_inflight_seen_at_startup``
+        不重置（保留 singleton integrity / lifecycle）：``config``（仍由 ConfigManager 控制）、
+        ``_initialized``（避免再次触发 ``__init__`` 读配置文件）、``_executor``、
+        ``_worker_thread``、``_stop_event``（由 shutdown 与 restart 管理 lifecycle），以及
+        ``_stats_lock`` 等 lock 对象本身（只覆盖锁内 state，不替换 lock 实例）。
 
-        **R323 不重置** (保留 singleton 完整性):
-
-        - ``config`` (由 ConfigManager 控制, conftest.py 已有 reload 逻辑)
-        - ``_initialized`` (避免触发 ``__init__`` 重新跑 config load)
-        - ``_executor`` / ``_worker_thread`` / ``_stop_event`` (由 shutdown
-          / restart 处理, R323 不参与 lifecycle)
-        - lock instances 本身 (``_stats_lock`` 等不替换, 因为正在被并发持
-          有的 lock 不能换掉, 只能让锁内 state 被覆盖)
-
-        **conftest.py 自动调用 (R323 同 commit)**:
-        ``_isolate_config_and_notification_singletons`` fixture 在每个测试
-        前后都会调用 ``notification_manager.reset_for_testing()``, 让默认行
-        为是 "singleton 跨测试隔离全自动化"。测试方不需要主动调用, 也不
-        需要在 setUp 维护一长串 reset 代码。
-
-        **Pattern lineage (test-isolation, v3.8)**:
-
-        - 1st app: R316 (cycle-33 #A1) — R145 setUp 显式补充缺失 attr (单
-          点修复, "止血")
-        - 2nd app: R319 (cycle-33 #A2) — ``_create_test_instance()`` class
-          method (集中化 helper for fresh instance, "升级")
-        - **3rd app: R323 (本 commit, cycle-34 #B2)** — ``reset_for_testing()``
-          instance method + conftest fixture 自动调用 (singleton 跨测试隔
-          离自动化, "全覆盖")
-
-        到 R323 cycle-34 #B2, **v3.8 test-isolation pattern 完全工业化** (3
-        app), 是 v3.8 第 2 个全工业化 pattern (与 R322 idempotent 同 cycle
-        达到全工业化).
+        请勿把本方法改成「全部清空」：替换并发中仍被持有的 lock 或 executor 会引入新的 flake。
         """
         with self._stats_lock:
             self._stats = {
@@ -533,72 +487,12 @@ class NotificationManager:
 
     @classmethod
     def _create_test_instance(cls) -> "NotificationManager":
-        """R319 (cycle-33 #A2) · **Test-only**: 创建一个完整初始化的 fresh
-        instance, 绕过 singleton + config file load + background worker。
+        """Test-only：返回字段与 ``__init__`` 对齐的独立实例。
 
-        **为什么需要**:
-
-        R316 (cycle-33 #A1) 修复了 R145 setUp 的间歇性 flake — 根因是 R145
-        ``__new__(NotificationManager)`` 拿到的 singleton instance 在某些
-        测试顺序下没有 ``_provider_latency_histograms`` 等 attr, 导致
-        ``_send_single_notification`` 下游的 latency histogram 记录 method
-        触发 ``AttributeError`` 被外层 ``except`` 静默吞掉, streak 不更新,
-        测试 fail (R197 invariant 限制 latency 记录只能从 1 处入口调用,
-        所以这里不再展开具体方法名)。
-
-        R316 fix 在 R145 setUp 显式补充 3 个缺失 attr, 是**单点修复**。但
-        其他测试文件 (``test_notification_shutdown_race_r114`` /
-        ``test_notification_manager`` 等共 5 处) 也用 ``__new__()`` + 手动
-        部分初始化模式, 同款 flake 风险**仍未消除**。
-
-        R319 是 **test-isolation pattern 2nd app**, 把"完整 attr 初始化"集中
-        到 NotificationManager 自己暴露的 classmethod, 调用方:
-
-        .. code-block:: python
-
-            self.mgr = NotificationManager._create_test_instance()
-
-        即可拿到完整初始化的 instance, 不需要在 setUp 维护一长串 attr 列表,
-        也不会随 ``__init__`` 加新 attr 而被新引入 flake。
-
-        **覆盖的 attr** (与 ``__init__`` 完全对齐, 同 schema 但不读 config /
-        不启 worker / 不 load inflight 文件):
-
-        - locks: ``_stats_lock`` / ``_providers_lock`` / ``_callbacks_lock``
-          / ``_delayed_timers_lock`` / ``_queue_lock`` / ``_config_lock``
-        - state dicts: ``_stats`` (含完整 schema) / ``_providers`` /
-          ``_callbacks`` / ``_delayed_timers`` / ``_provider_latency_
-          histograms`` / ``_finalized_event_ids``
-        - state caps: ``_finalized_max_size`` / ``_config_file_mtime`` / ``_config_cache_epoch``
-        - lifecycle: ``_executor`` (None - 测试不启动后台 worker) /
-          ``_worker_thread`` / ``_stop_event`` / ``_shutdown_called``
-        - inflight: ``_inflight_persisted_ids`` / ``_inflight_seen_at_startup``
-        - flags: ``_initialized`` (True - 防止意外触发 ``__init__`` 再去读
-          config)
-        - config: ``config`` (一个无 side-effect 的 ``NotificationConfig()``
-          实例, 拿默认值)
-
-        **不读 config file**: 避免测试环境因为缺少 ``config.toml`` 而 raise
-        ``NotificationError``。``config`` 字段始终是默认 ``NotificationConfig()``,
-        测试方可以通过 ``inst.config.bark_enabled = True`` 等方式 override
-        任何字段而无需 patch。
-
-        **不启 worker / 不 load inflight**: 测试要全确定性, 不引入 I/O 或
-        异步副作用。
-
-        **R145 已是 R319 第 1 个 caller** (cycle-33 R319 同 commit 迁移)。其
-        他 4 处 (R114 / test_notification_manager:1101 / :1230) 暂保留, 标
-        为 future-migration target. R319 不强制迁移避免风险扩散。
-
-        Pattern lineage (test-isolation):
-
-        - 1st app: R316 (5a15a6c, cycle-33 #A1) — R145 setUp 显式补充缺失 attr
-        - **2nd app: R319 (本 commit, cycle-33 #A2)** — NotificationManager
-          自己提供集中化 helper API, R145 setUp 迁移为 1st caller
-
-        **Returns**: 全初始化的 ``NotificationManager`` instance, **不**等
-        于 singleton ``_instance`` (即 ``cls._instance``)。多次调用返回不同
-        instance, 适合每个 test 一个独立 instance。
+        不读配置文件、不启动后台 worker、不加载 inflight；``config`` 为默认
+        ``NotificationConfig()``，``_executor`` 为 ``None``，``_initialized`` 为 ``True``。
+        多次调用返回不同对象，不是全局 ``_instance``。与 ``reset_for_testing()`` 互补：
+        本方法给每个测试一个新的 manager 对象；``reset_for_testing()`` 则清空已存在的 singleton 状态。
         """
         inst = super().__new__(cls)
         inst._initialized = True
@@ -665,6 +559,8 @@ class NotificationManager:
         except Exception as e:
             logger.debug(f"关闭通知提供者资源失败（忽略）: {e}")
 
+    # 通知发送延迟直方图桶（秒）：典型 50ms–10s，与 MCP 工具调用（秒级到数百秒）分开设桶。
+    # ``+Inf`` 由快照 helper 按 count 追加，不在此元组中。
     _DEFAULT_LATENCY_BUCKETS_SECONDS: tuple[float, ...] = (
         0.05,
         0.1,
@@ -678,39 +574,15 @@ class NotificationManager:
     _DEFAULT_LATENCY_BUCKET_COUNTS: dict[float, int] = dict.fromkeys(
         _DEFAULT_LATENCY_BUCKETS_SECONDS, 0
     )
-    """provider-side 通知发送的 latency 桶（秒）—— R196 / Cycle 6 重新调
-    优 (CR#19 §4.1 「R190' · histogram bucket selection per-metric vs
-    project-wide」follow-up)。
-
-    R191 起步实现复用了 ``mcp_tool_call_metrics._DEFAULT_LATENCY_BUCKETS``
-    （0.1 / 0.5 / 1 / 5 / 30 / 120 / 300 / 600）——逻辑上同属「人机交互延
-    迟」语义。**但**实测分布完全不同：
-
-    - **MCP tool 调用**延迟由「人类阅读问题 + 思考 + 打字」主导，典型分
-      布在 10 - 300 秒，最长可达 600 秒（``auto_resubmit_timeout`` 触发
-      边界）；
-    - **Notification 发送**延迟由「网络往返 + provider 端处理」主导，典
-      型分布在 50ms - 500ms（Bark / Pushover / system notif），极端尾部
-      也不会超过 ~10 秒（超过基本是 ``http_timeout`` 配置上限）。
-
-    CR#19 §4.1 指出：用同一组桶让两边的 cumulative distribution 看起来
-    很不同——dashboard 模板得跟着 metric name 不同切换桶 axis，给运维
-    平添 cognitive load。R196 拆出 notification-specific 桶 (50ms - 10s
-    密集采样)，让 ``histogram_quantile(0.95, …{__name__=~"aiia_notif.*"})``
-    在常见范围内得到 < 100ms 精度的 P95 估计。
-
-    ``+Inf`` 由 snapshot helper 动态追加，不在元组里——避免 caller 误
-    以为 ``+Inf`` 是真实采样上限。
-    """
+    """通知发送延迟桶（秒）；详情见本类上方 ``#`` 注释。"""
 
     def _record_provider_latency_bucket(
         self, provider_name: str, duration_seconds: float
     ) -> None:
         """把一次 provider 发送耗时写入 latency histogram。
 
-        约定：**必须**在 ``self._stats_lock`` 已持有的临界区内调用——本
-        方法不重新加锁，避免双锁死锁。调用点（``_send_single_notification``
-        的 latency 记录块）天然持锁，零额外开销。
+        须在已持有 ``self._stats_lock`` 的临界区内调用；本方法不再加锁。调用方
+        ``_send_single_notification`` 的 latency 记录块在持锁时调用。
 
         边界处理：
 
@@ -743,8 +615,8 @@ class NotificationManager:
         """返回 provider latency histogram 快照（深 copy）。
 
         形态与 ``mcp_tool_call_metrics.get_mcp_tool_call_latency_snapshot``
-        对齐——``buckets`` 字典自动附加 ``+Inf`` 键，值 == count。
-        若某 provider 还从未发送过，**不**出现在返回字典里。
+        对齐：``buckets`` 字典自动附加 ``+Inf`` 键，值 == count。
+        若某 provider 还从未发送过，不出现在返回字典里。
 
         返回值是新建 dict，调用者修改不会污染内部状态。
         """
@@ -798,7 +670,7 @@ class NotificationManager:
 
         一个渠道都不剩就不创建事件，返回 ""：``types`` 是空列表，或自动选择时配置里的渠道
         全关着（声音只开了静音也算）。事件一旦创建，就计入 ``events_total`` 并写进 in-flight
-        文件，而没有渠道的事件永远走不到 ``_mark_event_finalized``——它会一直算"在飞行中"，
+        文件，而没有渠道的事件永远走不到 ``_mark_event_finalized``；它会一直算"在飞行中"，
         重启后还会被当成"上次没投递出去"。
         """
         if not self.config.enabled:
@@ -872,7 +744,7 @@ class NotificationManager:
             self._track_event_inflight(event)
         except Exception as exc:
             logger.debug(
-                "[R136] 持久化 inflight event %s 失败（不影响主流程）: %s",
+                "持久化 inflight event %s 失败（不影响主流程）: %s",
                 event_id,
                 exc,
             )
@@ -902,23 +774,10 @@ class NotificationManager:
         return event_id
 
     def _mark_event_finalized(self, event: NotificationEvent, succeeded: bool) -> None:
-        """标记事件完成状态用于统计去重。
+        """标记事件完成状态，用于统计去重。
 
-        **R117**：原 ``except Exception: pass`` 把 stats 一致性失败完全静默——
-        ``self._stats["events_succeeded" / "events_failed"]`` 与
-        ``self._finalized_event_ids`` 集合是 ``get_status()`` 计算
-        ``delivery_success_rate`` / ``events_in_flight`` 的唯一来源，一旦
-        这里 raise（例如 LRU dict 内部状态被并发污染、或 ``next(iter())``
-        在罕见的 ``OrderedDict`` mutation race 下抛 ``StopIteration`` /
-        ``RuntimeError: dictionary changed size during iteration``），
-        统计数字会永久偏移，但运维 / 维护者完全看不见。
-
-        修复策略：保持 try/except 不让异常打断调用方（``_process_event``
-        在 success / failure 两路都调它，扩散异常会污染上层），但把
-        exception 写到 debug 级日志——和 ``BarkNotificationProvider.close()``
-        的 R117 修复同一 spirit，符合项目 "fail-loud, no silent skips"
-        政策（cf. R107-R110 系列），仅在排查"为什么 ``delivery_success_rate``
-        看起来不对"时打开 debug 即可定位 root cause。
+        异常不向上抛出，以免打断 ``_process_event``；失败时写 debug 日志，便于核对
+        ``delivery_success_rate`` 与 ``events_in_flight``。
         """
         try:
             with self._stats_lock:
@@ -938,13 +797,13 @@ class NotificationManager:
                 self._untrack_event_inflight(event.id)
             except Exception as exc:
                 logger.debug(
-                    "[R136] 摘除 inflight event %s 失败（不影响主流程）: %s",
+                    "摘除 inflight event %s 失败（不影响主流程）: %s",
                     event.id,
                     exc,
                 )
         except Exception as e:
             logger.debug(
-                "[R117] _mark_event_finalized stats update raised "
+                "_mark_event_finalized stats update raised "
                 f"(suppressed to keep _process_event flow intact): "
                 f"event_id={event.id} succeeded={succeeded} "
                 f"err={type(e).__name__}: {e}",
@@ -997,22 +856,19 @@ class NotificationManager:
         timer.start()
 
     def _inflight_file_path(self) -> Path | None:
-        """R136 — 返回 inflight 持久化文件绝对路径，或 ``None`` 表示
-        持久化不可用（无 config dir 时）。"""
+        """返回 inflight 持久化文件路径；无配置目录时返回 ``None``。"""
         base = _get_inflight_file_dir()
         if base is None:
             return None
         return base / _INFLIGHT_FILE_NAME
 
     def _track_event_inflight(self, event: NotificationEvent) -> None:
-        """R136 — 把事件 id 加入持久化集合并刷盘。
+        """把事件 id 加入持久化集合并刷盘；入队后立刻调用，函数里自己拿 ``_queue_lock``。
 
-        与 ``send_notification`` 入队后路径同步调用；自带 ``_queue_lock``
-        保护，复用既有锁避免引入新锁等级冲突。
+        调用方不能已持有 ``_queue_lock``（它是普通 ``Lock``，不可重入）。
 
-        ``getattr`` 兜底：兼容绕开 ``__init__`` 的测试 helper / 老调
-        用路径——首次访问时按需补建空集合，避免 ``AttributeError`` 把
-        通知主路径打挂。"""
+        ``getattr`` 兜底：绕开 ``__init__`` 的测试路径首次访问时补建空集合。
+        """
         with self._queue_lock:
             ids = getattr(self, "_inflight_persisted_ids", None)
             if ids is None:
@@ -1023,10 +879,7 @@ class NotificationManager:
             self._persist_inflight_unlocked()
 
     def _untrack_event_inflight(self, event_id: str) -> None:
-        """R136 — 把事件 id 从持久化集合摘除并刷盘。
-
-        与 ``_mark_event_finalized`` 同步调用；最后一个 id 摘除后会主
-        动删除磁盘文件，避免长期保留空 envelope。"""
+        """从持久化集合摘除事件 id 并刷盘；集合空时删除磁盘文件。"""
         with self._queue_lock:
             ids = getattr(self, "_inflight_persisted_ids", None)
             if ids is None or event_id not in ids:
@@ -1035,14 +888,7 @@ class NotificationManager:
             self._persist_inflight_unlocked()
 
     def _persist_inflight_unlocked(self) -> None:
-        """R136 — caller 持 ``_queue_lock`` 时写盘。
-
-        - 持久化集合空 → 删文件（不留空 envelope）；
-        - 否则 dump events 列表 → 写 ``.tmp`` → ``os.replace``。
-        - 失败仅 debug 日志，不抛异常（caller 期望 best-effort）。
-
-        ``getattr`` 兜底：与 ``_track_event_inflight`` 同款，绕开
-        ``__init__`` 的测试 helper 调用时不挂。"""
+        """在已持有 ``_queue_lock`` 时写盘；失败只记 debug，不抛异常。"""
         path = self._inflight_file_path()
         if path is None:
             return
@@ -1071,8 +917,8 @@ class NotificationManager:
             }
             path.parent.mkdir(parents=True, exist_ok=True)
             tmp = path.with_suffix(path.suffix + ".tmp")
-            # 里面是还没送达的通知的标题和正文：只有属主读得到（R827）。replace 之后新 inode 的模式就是
-            # tmp 的模式，所以旧版本留下的 0644 文件会在下一次写入时换成 0600 的；崩溃留下的旧 .tmp 同理
+            # 文件里有通知的标题和正文，只让属主读写；经 replace 后新 inode 继承 tmp 的 0600，
+            # 可收紧旧的 0644 文件。
             write_text_owner_only(
                 tmp,
                 json.dumps(
@@ -1080,22 +926,21 @@ class NotificationManager:
                     ensure_ascii=False,
                     separators=_COMPACT_JSON_SEPARATORS,
                 ),
-                # 读的一侧（_load_persisted_inflight_events）按 UTF-8 解码；不写 encoding 就跟本机
-                # 语言环境走：西文 Windows / LANG=C 上写不出中文，中文 Windows 上写成 GBK（R785）
+                # 读写均固定 UTF-8，避免本机 locale 写成 GBK 或漏写中文。
                 encoding="utf-8",
                 tighten_existing=True,
             )
             os.replace(tmp, path)
         except Exception as exc:
             logger.debug(
-                "[R136] 持久化 inflight events 失败（不影响主流程）: %s",
+                "持久化 inflight events 失败（不影响主流程）: %s",
                 exc,
             )
 
     def _load_persisted_inflight_events(self) -> list[dict[str, Any]]:
-        """R136 — 启动时从磁盘读 inflight events，返回 ``list[dict]``。
+        """启动时从磁盘读 inflight 事件，返回 ``list[dict]``。
 
-        容错策略（任一失败都返回 ``[]`` 而不抛）：
+        任一失败均返回 ``[]`` 而不抛：
         - 文件不存在 → ``[]``；
         - JSON 解析失败 → ``[]`` + warn；
         - schema_version 不匹配 → ``[]`` + warn（未来加 migrator 时统一处理）；
@@ -1110,19 +955,19 @@ class NotificationManager:
         except FileNotFoundError:
             return []
         except OSError as exc:
-            logger.warning("[R136] inflight 持久化文件损坏，跳过: %s", exc)
+            logger.warning("读取 inflight 持久化文件失败，跳过: %s", exc)
             return []
 
         try:
             data = json.loads(raw)
         except (json.JSONDecodeError, OSError) as exc:
-            logger.warning("[R136] inflight 持久化文件损坏，跳过: %s", exc)
+            logger.warning("inflight 持久化文件损坏，跳过: %s", exc)
             return []
         if not isinstance(data, dict):
             return []
         if data.get("schema_version") != _INFLIGHT_SCHEMA_VERSION:
             logger.warning(
-                "[R136] inflight 文件 schema_version 不匹配，跳过: %s",
+                "inflight 文件 schema_version 不匹配，跳过: %s",
                 data.get("schema_version"),
             )
             return []
@@ -1185,7 +1030,7 @@ class NotificationManager:
             except RuntimeError as submit_err:
                 if getattr(self, "_shutdown_called", False):
                     logger.debug(
-                        f"[R114] _executor.submit 与 shutdown 竞态，跳过事件: "
+                        f"_executor.submit 与 shutdown 竞态，跳过事件: "
                         f"{event.id} (submitted={len(futures)}/{len(targets)}, "
                         f"reason={submit_err})"
                     )
@@ -1193,7 +1038,7 @@ class NotificationManager:
                     return
                 if _interpreter_is_exiting():
                     logger.debug(
-                        f"[R777] 解释器正在退出，线程池已拒绝新任务，跳过事件: "
+                        f"解释器正在退出，线程池已拒绝新任务，跳过事件: "
                         f"{event.id} (submitted={len(futures)}/{len(targets)}, "
                         f"reason={submit_err})"
                     )
@@ -1206,7 +1051,6 @@ class NotificationManager:
             total_count = len(futures)
             sent_types: set[NotificationType] = set()
 
-            # 锁住 contract。
             try:
                 bark_timeout = max(int(getattr(self.config, "bark_timeout", 10)), 1)
                 as_completed_timeout = (
@@ -1258,7 +1102,7 @@ class NotificationManager:
                     pass
 
                 logger.warning(
-                    f"通知发送失败，将在 {self.config.retry_delay}s 后重试 "
+                    f"通知发送失败，将在约 {self.config.retry_delay}s 后重试 "
                     f"({event.retry_count}/{event.max_retries}): {event.id}"
                 )
                 self._schedule_retry(event, unsent, delivered)
@@ -1290,7 +1134,7 @@ class NotificationManager:
                 except Exception:
                     pass
                 logger.warning(
-                    f"处理通知事件异常，将在 {self.config.retry_delay}s 后重试 "
+                    f"处理通知事件异常，将在约 {self.config.retry_delay}s 后重试 "
                     f"({event.retry_count}/{event.max_retries}): {event.id}"
                 )
                 self._schedule_retry(event, targets, delivered)
@@ -1361,8 +1205,6 @@ class NotificationManager:
                         int(stats.get("latency_ms_count", 0) or 0) + 1
                     )
 
-                    # 才是 Prom histogram ``aiia_notification_send_duration
-
                     self._record_provider_latency_bucket(
                         notification_type.value, latency_ms / 1000.0
                     )
@@ -1420,11 +1262,11 @@ class NotificationManager:
             return False
 
     def retract_task(self, task_id: str, timeout: float | None = None) -> None:
-        """任务结束了（答了、超时、取消、退出）：把它的 Bark 推送从手机上撤下来（R1096）。
+        """任务结束（已答、超时、取消、退出）时撤回该任务的 Bark 推送。
 
         ``timeout`` 为 ``None``（平时）时交给 Bark 渠道自己的守护线程，立刻返回，调用方（MCP 的
         事件循环）不会被 Bark 服务器拖住，进程退出也不会等它；给了秒数时在当前线程里做，每个请求
-        最多等这么久，用于进程退出——线程池那时已经不收新任务了。Bark 渠道没开、这个任务没有
+        最多等这么久，用于进程退出（线程池那时已经不收新任务了）。Bark 渠道没开、这个任务没有
         推送要撤时什么也不做。从不抛异常。
         """
         try:
@@ -1440,12 +1282,12 @@ class NotificationManager:
                 return
             retract_later(task_id)
         except RuntimeError as exc:
-            logger.debug(f"[R1096] 线程起不来或解释器正在退出，不撤回 Bark 推送: {exc}")
+            logger.debug(f"线程起不来或解释器正在退出，不撤回 Bark 推送: {exc}")
         except Exception as exc:
             logger.warning(f"撤回任务 {task_id} 的 Bark 推送出错（已忽略）: {exc}")
 
     def wait_for_retractions(self, timeout: float) -> bool:
-        """等 Bark 渠道后台撤回做完，最多 ``timeout`` 秒；返回是否一个也没剩（R1096）。
+        """等 Bark 渠道后台撤回做完，最多 ``timeout`` 秒；返回是否已全部结束。
 
         进程退出时用：撤回线程是守护线程，不等就可能还没把删除发出去进程就没了。没有 Bark 渠道
         就没有什么可等，返回 ``True``。从不抛异常。
@@ -1460,7 +1302,10 @@ class NotificationManager:
             return False
 
     def _handle_fallback(self, event: NotificationEvent):
-        """所有渠道失败时触发 notification_fallback 回调"""
+        """重试用完后，决定送达的渠道都没送到时，触发 notification_fallback 回调。
+
+        决定送达的渠道是 Bark 和系统通知；一个都没要求时才看其余渠道（见 ``_deciding_types``）。
+        """
         logger.info(f"执行降级处理: {event.id}")
         self.trigger_callbacks("notification_fallback", event)
 
@@ -1474,22 +1319,15 @@ class NotificationManager:
             grace_period: ``wait=False`` 时的额外宽限窗口（秒）。
                 取值 ``> 0`` 表示：在 ``shutdown`` 调用线程上 best-effort
                 ``join`` 每个 worker 线程，最多累计 ``grace_period`` 秒，
-                让正在跑的 osascript / HTTP 通知有机会自然收尾，避免
+                让正在跑的 Bark 请求和系统通知有机会自然收尾，避免
                 ``atexit`` 阶段 in-flight 被切断后才意识到（log 已经
-                关、进程已经在 cleanup）。**不**会让 ``shutdown`` 等到
-                超过 ``grace_period``——超时则直接 return，worker 继续
-                由 Python 主进程退出阶段去 join 收尾（worker 默认
-                non-daemon）。
+                关、进程已经在 cleanup）。超出 ``grace_period`` 即返回，worker 仍由
+                主进程退出阶段 join（worker 默认 non-daemon）。
 
-        Why grace_period 而不是直接 ``daemon=True``:
-            把 worker 标 daemon 需要子类化 ``ThreadPoolExecutor`` 重写
-            ``_adjust_thread_count``（私有 API，跨 Python 版本不稳）。
-            grace_period 路径只读 ``_threads`` 集合（私有但仅遍历），
-            不修改 ``ThreadPoolExecutor`` 行为，最低耦合。
-
-            行业参考：Pgsql / etcd / aiohttp 在退出阶段都给 worker
-            一段固定 grace（典型 1-3s），平衡"通知应当尽量送达"与
-            "用户不该看到程序挂起"两个目标。
+            未把 worker 标为 daemon：子类化 ``ThreadPoolExecutor`` 改私有
+            ``_adjust_thread_count`` 跨 Python 版本不稳。``grace_period`` 只遍历
+            ``_threads`` 做限时 join，不改线程池行为。典型宽限 1–3 秒，在送达通知与
+            尽快退出之间折中。
         """
         if getattr(self, "_shutdown_called", False):
             return
@@ -1558,11 +1396,11 @@ class NotificationManager:
     def refresh_config_from_file(self, force: bool = False) -> None:
         """从配置文件刷新配置（force=True 强制刷新）。
 
-        文件 mtime 和 ``ConfigManager.cache_epoch`` 都与上次应用时相同才跳过（R792）。
+        文件 mtime 与 ``ConfigManager.cache_epoch`` 均与上次应用时相同才跳过。
         只看 mtime 不够：``ConfigManager`` 的监听线程最多 2 秒后才把磁盘上的新内容读进内存，
-        这段时间里来的刷新读到的是旧内容，却把新 mtime 记了下来——监听线程随后载入新内容，
+        这段时间里来的刷新读到的是旧内容，却把新 mtime 记了下来；监听线程随后载入新内容，
         下一次刷新比较 mtime 发现相同，直接返回，改动永远没有生效（MCP 服务每来一个新任务
-        就刷新一次，窗口并不罕见）。epoch 在读配置段**之前**取：读到旧内容的刷新记下的
+        就刷新一次，窗口并不罕见）。epoch 在读配置段之前取：读到旧内容的刷新记下的
         也是旧 epoch，载入之后会再跑一次。
         """
         if not CONFIG_FILE_AVAILABLE:
@@ -1644,9 +1482,9 @@ class NotificationManager:
     def update_config_without_save(self, **kwargs: Any) -> None:
         """仅内存更新配置，不写文件。bark_enabled 变化时自动更新提供者。
 
-        要么全部生效，要么都不生效（R790）：配置模型对每次赋值做校验
+        要么全部生效，要么都不生效：配置模型对每次赋值做校验
         （``validate_assignment=True``），不能转成布尔的值（``None``、列表、``"maybe"``）
-        会在循环中途抛 ``ValidationError``——此前它前面的字段已经生效、后面的没有，
+        会在循环中途抛 ``ValidationError``；此前它前面的字段已经生效、后面的没有，
         调用方拿到失败却留下半个更新。现在抛出之前先把已赋值的字段放回原值，
         Bark 提供者也只在整批更新成功后才调整。
         """
@@ -1758,14 +1596,8 @@ class NotificationManager:
     def get_status(self) -> dict[str, Any]:
         """返回管理器状态：enabled/providers/queue_size/config/stats。
 
-        R136：``status`` 增加两个字段：
-        - ``inflight_persisted_count``：当前进程持久化集合中的 inflight
-          事件数（与磁盘文件 events 列表长度一致，未过 TTL）。
-        - ``inflight_seen_at_startup``：本次进程启动时一次性 load 的
-          上次进程退出时还在 in-flight 的事件元数据列表（list[dict]，
-          每项 = 序列化的 NotificationEvent + ``saved_at_ts``）。该字
-          段仅"暴露给 stats"，进程不会自动重发——避免重启后用户被旧
-          通知刷屏；运维 / dashboard 可基于此发出 alarm。
+        另含 ``inflight_persisted_count``（当前持久化中的 in-flight 数量）与
+        ``inflight_seen_at_startup``（启动时读到的上次未完结事件元数据；不自动重发）。
         """
 
         with self._queue_lock:
@@ -1861,9 +1693,9 @@ import atexit  # noqa: E402
 
 # atexit 的 grace 窗口（秒）。1.5s 是经验值：
 #   - 短到不会让用户察觉"程序卡住"（人对 <2s 退出延迟一般无感）；
-#   - 长到能覆盖一次完整的 Bark / 钉钉 HTTP request（典型 200-800ms），
+#   - 长到能覆盖一次完整的 Bark HTTP 请求（典型 200-800ms），
 #     让 in-flight 通知有机会自然 ack 后再让进程退出。
-# 如果 worker 在 grace 内未完成（例如卡 osascript），剩余 join 留给
+# 如果 worker 在 grace 内未完成（例如 Bark 请求或系统通知调用卡住），剩余 join 留给
 # Python 主进程退出阶段（worker 默认 non-daemon，主进程会再等一次），
 # grace_period 这一层只负责"显式可观测"。
 _ATEXIT_GRACE_PERIOD_SECONDS = 1.5

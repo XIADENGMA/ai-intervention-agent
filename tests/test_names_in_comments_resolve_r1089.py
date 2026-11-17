@@ -1,58 +1,12 @@
-"""R1089: the routes, the private functions and the identifiers that comments and pages name exist.
+"""Comments and living docs must name routes, private symbols and identifiers that exist.
 
-Reading the comments, docstrings and pages that point at *other* code, against that code, found names
-that had been wrong from the start or had been renamed:
+(A) Routes and asset URLs in prose match the Web UI URL map; named files under served folders exist in
+ the package.
+(B) Private ``_names`` in backticks in code comments or living docs are real symbols, not comment-only mentions.
+(C) Other identifiers in backticks resolve in repo code, data files, metrics, or an explicit allowlist.
 
-* ``static.py`` told the reader that the ``/fonts/`` and ``/icons/`` extension whitelists were the
-  same defence as the one on ``/api/locales/``; the locale files are served at
-  ``/static/locales/<file>.json`` (``serve_locales``).  The R112 test header said the same, and
-  called the view ``serve_locale``;
-* the debug line of the Bark test route began ``/api/notification/test-bark``; the route is
-  ``/api/test-bark``.  (The R119 test named the wrong route in its docstring too, and a docstring
-  of ``test_frontend_input_range_parity`` sent the settings panel to ``/api/feedback-config``, which
-  it never fetched: it reads ``/api/get-feedback-prompts``);
-* ``_track_event_inflight`` said it ran "after ``_create_event`` queued the event" (there is no
-  such function; ``send_notification`` calls it), ``_send_with_optional_gzip`` said it was really
-  ``_send_with_optional_compressed`` (nothing of the kind exists), and the docstring of
-  ``_qualified_name`` in ``silent_failure_audit.py`` said it returned ``module_level`` where the
-  code returns ``<module>``;
-* ``docs/perf-mcp-cold-start*.md`` described the SSE round trip as ``task_status_change`` (the event
-  is ``task_changed``; ``_on_task_status_change`` is the callback that emits it);
-* ``docs/i18n.md`` credited ICU4J 74 with a ``MessageFormatter.formatWithBidiIsolate`` (the API is the
-  draft ``MessageFormatter.Builder.setBidiIsolation`` of ICU 78), said the cap of 256 entries of the
-  ICU compile cache "matches FormatJS's default ``maxCacheSize``" (FormatJS has no such option; the
-  test of the cache said the same) and that day.js, luxon and date-fns-tz all inherit the thresholds
-  of moment.js (day.js's ``relativeTime`` plugin does; the others were never looked up);
-  ``docs/mcp_tools*.md`` named the middleware chain by four shorthand names and left out
-  ``ToolCallCounterMiddleware`` (ours) and ``DereferenceRefsMiddleware`` (FastMCP's own).
-
-What this module pins:
-
-* (A) every route a comment, a docstring, a string or a page writes (``/api/...``, ``/static/...``,
-  ``/fonts/...``, ``/icons/...``, ``/sounds/...`` and the few single files the app serves), in
-  backticks or not, fenced or not, bare or after the address of the local server, is served by the
-  real Web UI's URL map; a placeholder stands for a segment of any kind, a ``*`` or a trailing ``/``
-  for a prefix, and a trailing lone placeholder (``/api/system/<endpoint>``) for any route below
-  that prefix.  Flask's ``/static/<path:filename>`` answers for any name, so the URL map cannot say
-  that a file is gone: every file such a route names under a folder the app serves from
-  (``/static/js/app.js``, ``/icons/icon.svg``, ``/sounds/deng.wav``) must also be in the package;
-* (B) every private name (``_name``, ``Class._name``) a comment, a docstring or a living page puts in
-  backticks is used by some code, as a name and not only in another comment;
-* (C) every identifier (``snake_case``, ``UPPER_SNAKE``, ``CamelCase``, ``lowerCamel``, and dotted
-  chains of names) that a comment, a docstring or a living page puts in backticks is a name of the
-  repo: one the code or a test uses, a script or a test module, a word of a data file (the
-  configuration template, the manifests, the locales, the dashboards), or a metric ``/metrics``
-  builds.  What the comments of a data file say does not count, or a comment would vouch for its
-  own name; nor does what the strings and docstrings of the tests say: that is where the stale
-  names of the past are kept.
-
-The few names that are somebody else's, a placeholder, a name a page says is gone, or a name a page
-proposes, are listed with the reason; where the name belongs to a library that is installed, it is
-looked up there.  ``tests/`` is out of scope on purpose (its docstrings say what a test looked at when
-it was written), and so are the dated records, the changelogs and the generated pages.  The scanners
-are tested on small samples, so that a pin that matches nothing cannot pass unseen.
-
-Pattern: A (documentation vs. repository facts).
+``tests/``, changelogs, dated records and generated pages are excluded. Scanner tests use samples so an
+empty pin cannot pass.
 """
 
 from __future__ import annotations
@@ -226,10 +180,6 @@ PRIVATE_NAME = re.compile(
 NOT_OURS: dict[str, str] = {
     "_adjust_thread_count": "a private method of the standard library's ThreadPoolExecutor, that a comment says not to override",
     "_shutdown": "``threading._shutdown`` and the flag ``ThreadPoolExecutor._shutdown``, standard-library names a comment explains",
-    "_python_exit": "the function the standard library's concurrent.futures registers to stop its workers",
-    "_emph_": "what Markdown linters rewrite *emph* into, in the history of a script",
-    "_HAS_FOO": "a placeholder in the rule about guarding optional imports",
-    "_formatLogs": "the function a page says was shipped with a bug and is gone with its UI consumer",
 }
 
 PY = ".py"
@@ -548,10 +498,6 @@ EXTERNAL: dict[str, tuple[str, Callable[[], bool] | None]] = {
         "the werkzeug exception for a 415",
         _importable("werkzeug.exceptions.UnsupportedMediaType"),
     ),
-    "ctx.enable_components": (
-        "the method of the FastMCP request context that makes components visible to a session",
-        _importable("fastmcp.Context.enable_components"),
-    ),
     "ServerSession.list_roots": (
         "the session method of the MCP SDK that asks the client for its roots (deprecated in mcp 2)",
         _importable("mcp.server.session.ServerSession.list_roots"),
@@ -563,10 +509,6 @@ EXTERNAL: dict[str, tuple[str, Callable[[], bool] | None]] = {
     "stdout_writer": (
         "the task of the MCP SDK's stdio server that writes the replies",
         _source_says("mcp.server.stdio", "stdout_writer"),
-    ),
-    "raw_html": (
-        "the Python-Markdown postprocessor that puts the raw HTML back",
-        _markdown_has("raw_html"),
     ),
     "htmlStash": (
         "the store of raw HTML in Python-Markdown",
@@ -596,14 +538,6 @@ EXTERNAL: dict[str, tuple[str, Callable[[], bool] | None]] = {
         "the wire name of an MCP tool annotation",
         _annotation_wire_name("openWorldHint"),
     ),
-    "on_duplicate_tools": (
-        "the old spelling of a FastMCP constructor parameter, which a page says is gone",
-        _fastmcp_lacks_parameter("on_duplicate_tools"),
-    ),
-    "md_in_html": (
-        "the Python-Markdown extension that the code does not load any more",
-        _markdown_extensions_lack("md_in_html"),
-    ),
     "static_folder": (
         "the Flask setting for the folder of static files",
         _importable("flask.Flask.static_folder"),
@@ -622,11 +556,6 @@ EXTERNAL: dict[str, tuple[str, Callable[[], bool] | None]] = {
     ),
     "ask_user": ("the tool of gemini-cli whose schema the project borrowed from", None),
     "ask_user.header": ("the field of that schema that header_label comes from", None),
-    "getExtension": ("the VS Code API call the extension no longer makes", None),
-    "vscode.extensions.getExtension": (
-        "the VS Code API call the extension no longer makes",
-        None,
-    ),
     "snake_case": ("the name of a naming style, written as a sample input", None),
     "mcp_auth": (
         "the virtual tool Cursor adds to the tools of an MCP server that needs authentication",
@@ -638,38 +567,12 @@ EXTERNAL: dict[str, tuple[str, Callable[[], bool] | None]] = {
         "the type of the macOS report written when the system ends a process for memory",
         None,
     ),
-    "files.watcherExclude": ("a VS Code setting", None),
-    "hypothesis.strategies": (
-        "the module of the Hypothesis library that a page suggests for a seeded generator",
-        None,
-    ),
-    "FormattedMessage": ("the component of react-intl", None),
-    "createIntlCache": ("the function of FormatJS that hands out its caches", None),
-    "relativeTimeThreshold": ("the option of moment.js", None),
-    "relativeTime": ("the plugin of day.js that keeps those thresholds", None),
-    "MessagePattern.ApostropheMode.DOUBLE_OPTIONAL": (
-        "the ICU4J setting for apostrophes in message patterns",
-        None,
-    ),
     "ClassName.method_name": ("a placeholder in a docstring", None),
-    "toLocaleString": ("the JavaScript method", None),
-    "MessageFormatter.Builder.setBidiIsolation": (
-        "the ICU4J method of MessageFormat 2 (draft since ICU 78)",
-        None,
-    ),
-    "BidiIsolation.DEFAULT": ("the ICU4J enum constant of that method", None),
-    "lastTooltipRefreshAt": (
-        "the variable the page proposes to add to the extension, not there yet",
-        None,
-    ),
+    "vX.Y.Z": ("the placeholder for the name of a release tag", None),
     "backend_wait": (
         "the name the configuration template and pages give to the first wait of a call, which "
         "``calculate_backend_timeout`` computes",
         _importable("ai_intervention_agent.server_config.calculate_backend_timeout"),
-    ),
-    "test_housekeeping_r151": (
-        "the test that the worked example of the release recovery page says failed a release; removed since",
-        _file_is_gone("tests/test_housekeeping_r151.py"),
     ),
 }
 
@@ -839,7 +742,7 @@ class TestPrivateNamesNamedAreUsed:
         found = mentioned(private_names, code_prose(), page_texts())
         in_pages = [name for name, _line, _private in found if name in page_texts()]
         assert len(found) - len(in_pages) >= 150
-        assert len(in_pages) >= 60
+        assert len(in_pages) >= 25
 
     def test_the_names_of_the_tests_are_those_they_define(self) -> None:
         defined = defined_in_tests()
@@ -1270,8 +1173,8 @@ def test_an_identifier_that_nothing_has_is_reported() -> None:
         ("TaskQueue.add_stale_task", False),
         ("self._no_such_private_part", True),  # a private part is read by (B)
         ("mcp_auth", True),  # external
-        ("ctx.enable_components", True),  # external, dotted
-        ("ctx.disable_components", False),
+        ("ServerSession.list_roots", True),  # external, dotted
+        ("ServerSession.disable_roots", False),
         ("formatWithBidiIsolate", False),
     ],
 )

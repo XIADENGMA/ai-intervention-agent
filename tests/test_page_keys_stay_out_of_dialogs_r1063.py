@@ -1,22 +1,10 @@
-"""R1063: Delete, Cmd/Ctrl+U and Option/Alt+C of the page do nothing while a dialog is over the answer.
+"""Delete, Cmd/Ctrl+U, and Option/Alt+C must not touch the answer while an ``aria-modal`` dialog is open.
 
-R1033 stopped Cmd/Ctrl+Enter from sending the answer that sits behind a dialog (the settings panel, the "Insert
-code" box, the large view of a picture, the list of keyboard shortcuts: all ``aria-modal``).  Three more keys of the
-``keydown`` handler of ``app.js`` acted on the answer behind a dialog in the same way:
+With a dialog open, Delete must not clear answer images, upload must not target the answer, and clipboard paste must
+not fill the answer behind the dialog. Cmd/Ctrl+U and Option/Alt+C still call ``preventDefault`` so the browser keeps
+its default shortcuts. Cmd/Ctrl+Shift+N (test notification) is unchanged.
 
-* Delete cleared every picture of the answer, with no question and no way back, whenever the focus was not in a field:
-  on the button that had just opened the settings, for instance;
-* Cmd/Ctrl+U opened the file picker, and what was picked went into the answer behind the dialog;
-* Option/Alt+C read the clipboard and put it into the answer box behind the dialog as a code block (or, when the browser
-  could not read the clipboard, opened the "Insert code" box on top of the settings).
-
-Now all three ask the question that R1033 already asks (``_isAriaModalOpen``).  Cmd/Ctrl+U and Option/Alt+C still take
-their key (without that, the browser would show the source of the page, and on a Mac Option+C would type a ``ç``);
-Delete is not taken at all, so it keeps deleting a character wherever the focus can.  Cmd/Ctrl+Shift+N (the test
-notification) is unchanged: it touches nothing behind a dialog.
-
-The tests run the shipped scripts in Node: the handler of ``app.js`` and of ``app.min.js`` on their own, and the whole
-``app.js`` with the dialogs opened and closed the way the page does it (the page of R1033's tests).
+Tests run ``app.js`` / ``app.min.js`` in Node and exercise real dialog open/close flows.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""R53-A：``TaskQueue.add_task`` 必须对 prompt 字节数做 6 MB / 10 MB 双阈值校验。
+"""``TaskQueue.add_task`` 按 prompt UTF-8 字节数做 6 MB / 10 MB 双阈值校验。
 
 | 输入字节数 | add_task 行为     | 日志             |
 | ---------- | ----------------- | ---------------- |
@@ -6,8 +6,7 @@
 | 6-10 MB    | 接受 + warn       | warning 一条     |
 | > 10 MB    | 拒绝 (return False) | warning 一条 |
 
-设计目标：保护进程内存 / SSE history deque / 跨进程 IPC，但**不破坏正常业务**
-（人类可读 prompt 几乎从不接近 6 MB）。
+保护进程内存、SSE history deque 与跨进程 IPC；人类可读 prompt 通常远小于 6 MB。
 """
 
 from __future__ import annotations
@@ -69,8 +68,8 @@ class TestPromptSizeWarning(unittest.TestCase):
         # 至少一条 warn 提到 size
         self.assertGreaterEqual(fake_warn.call_count, 1)
         warn_str = "\n".join(str(c) for c in fake_warn.call_args_list)
-        self.assertIn("R53-A", warn_str)
         self.assertIn("warn 阈值", warn_str)
+        self.assertIn("MB", warn_str)
 
 
 class TestPromptSizeRejection(unittest.TestCase):
@@ -89,11 +88,10 @@ class TestPromptSizeRejection(unittest.TestCase):
         self.assertFalse(ok, "11 MB prompt 必须被拒绝")
         # 没有进队列
         self.assertIsNone(self.q.get_task("t-11mb"))
-        # 至少一条 warn 提到 R53-A 拒绝
         self.assertGreaterEqual(fake_warn.call_count, 1)
         warn_str = "\n".join(str(c) for c in fake_warn.call_args_list)
-        self.assertIn("R53-A", warn_str)
         self.assertIn("硬上限", warn_str)
+        self.assertIn("拒绝", warn_str)
 
     def test_50mb_prompt_rejected_does_not_oom(self) -> None:
         """50 MB 也必须被快速拒绝；不应进 Task() 构造路径产生大对象拷贝。"""
@@ -149,9 +147,7 @@ class TestPromptSizeEdgeCases(unittest.TestCase):
         self.assertGreaterEqual(fake_warn.call_count, 1)
 
     def test_utf8_multibyte_counted_in_bytes_not_chars(self) -> None:
-        """7 MB 中文 (UTF-8 3 字节/字) 也应触发 warn。
-
-        之前若用 ``len(prompt)`` 而不是 ``encode().__len__()`` 会漏掉一半 size。"""
+        """UTF-8 多字节文本按字节计长，不按字符数。"""
         # 3 MB chars × 3 bytes/char = 9 MB UTF-8 bytes（落在 6-10 MB warn 区间）
         chars_count = 3 * 1024 * 1024
         prompt = "测" * chars_count
@@ -177,16 +173,12 @@ class TestNonStringPromptDoesNotCrash(unittest.TestCase):
         self.q.stop_cleanup()
 
     def test_int_prompt_returns_false_or_handled(self) -> None:
-        # 非 str：encode() 会抛 AttributeError，被 try/except 接住，
-        # prompt_bytes=0，跳过 size gate，进入 Task() pydantic 校验，
-        # 因类型不对返回 False（ValidationError 被 caller 吞）或抛
-        # 异常（这两种 R53-A 都不在意，只要不让 size gate 自己 crash）
+        # 非 str：size gate 不应自行 crash；类型错误交给下游 pydantic。
         non_str_prompt: object = 12345
         try:
             ok = self.q.add_task("t-non-str", non_str_prompt)  # ty: ignore[invalid-argument-type]
         except Exception:
-            # pydantic ValidationError 是合法的下游错误；R53-A 不该让它们更早
-            # 在 size gate 阶段失败，这里就当 pass
+            # pydantic ValidationError 在下游处理即可
             return
         # 若没抛，那应当返回 False（pydantic 验证 prompt 必须是 str）
         self.assertFalse(ok)

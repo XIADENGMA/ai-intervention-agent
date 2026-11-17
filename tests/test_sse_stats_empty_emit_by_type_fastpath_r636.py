@@ -1,4 +1,4 @@
-"""R636 - empty SSE emit_by_type snapshot avoids Counter copy."""
+"""An empty SSE ``emit_by_type`` snapshot must not copy a ``Counter``."""
 
 from __future__ import annotations
 

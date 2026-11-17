@@ -1,46 +1,8 @@
-"""R229 / Cycle 13 invariant: #submit-btn 与 #insert-code-btn 禁用状态视觉降级。
+"""``#submit-btn`` 与 ``#insert-code-btn`` 禁用态必须有可见样式。
 
-为什么需要这条不变量
-----------------------
-
-R229 之前，``disableSubmitButton()`` (app.js) 给两个按钮写 inline
-``.style.backgroundColor = "#3a3a3c"``，期望把禁用状态降级成灰色。但
-``main.css`` 里 ``#submit-btn { background: linear-gradient(...) !important }``
-对所有状态 (无 ``:not(:disabled)`` 限定) 都生效——CSS ``!important`` 永远赢
-过 inline non-important 声明 (W3C CSS Cascade Spec 优先级：author
-``!important`` > inline normal)，所以禁用按钮视觉与启用完全一致，用户
-点击没反应才能发现"哦原来是禁用了"。R229 把降级视觉下沉到 CSS 的
-``:disabled`` pseudo-class，并把 JS 的 inline color 抠掉（只保留
-``.disabled`` 属性切换）。``disableSubmitButton`` 后来因为没有任何调用点被整个
-删除，JS 一侧只剩 ``enableSubmitButton`` 需要锁。
-
-这条不变量 lock 住 R229 的两个修复点：
-
-1. CSS 必须有 ``#submit-btn:disabled`` / ``#insert-code-btn:disabled``
-   规则 (深 + 浅两套主题)，否则禁用状态又会回到"看起来一模一样"的
-   bug 状态。
-2. JS 的 ``enableSubmitButton`` 必须不再给
-   ``#submit-btn`` / ``#insert-code-btn`` 写 ``style.backgroundColor``——
-   否则即便 CSS 加了 ``:disabled`` 规则，inline 也会 silently 覆盖
-   （inline normal < CSS !important，但如果谁日后把 CSS 的
-   ``!important`` 删掉，inline 又会赢，形成新一轮 silent override）。
-
-测试结构
---------
-
-* ``TestCssHasDisabledRule``：CSS 文件包含两个按钮的 ``:disabled``
-  选择器，深+浅两套主题各一套。
-* ``TestCssDisabledRuleHasOverride``：``:disabled`` 规则用了
-  ``!important``，能 override 启用规则的 ``!important``。
-* ``TestJsDoesNotInlineColorForButtons``：``app.js`` 的
-  ``enableSubmitButton`` 不给
-  ``submitBtn`` / ``insertBtn`` 写任何 ``.style.backgroundColor``
-  ``.style.color`` ``.style.cursor``。
-* ``TestJsStillTogglesDisabledAttribute``：JS 仍然切换 ``.disabled``
-  属性（删除 inline 的同时不能把整个降级逻辑也删掉）。
-* ``TestFeedbackTextareaInlineStyleKept``：``feedback-text`` 的 inline
-  styling 故意保留，因为 textarea 的 CSS 没用 ``!important``，
-  R229 不需要碰它（防御性 lock，避免后续误删）。
+启用规则用了 CSS ``!important`` 渐变时，inline 背景色无法表达禁用。
+须有深/浅主题的 ``:disabled`` 规则（含 ``!important``）；
+``enableSubmitButton`` 不得写 inline 颜色，但仍切换 ``disabled`` 属性。
 """
 
 from __future__ import annotations
@@ -65,7 +27,7 @@ class TestCssHasDisabledRule(unittest.TestCase):
             css,
             r"#submit-btn:disabled",
             msg=(
-                "R229 invariant: main.css 必须包含 '#submit-btn:disabled' 选择器，"
+                "main.css 必须包含 '#submit-btn:disabled' 选择器，"
                 "否则启用规则的 !important 渐变会让禁用按钮视觉与启用一致 "
                 "(W3C CSS cascade: author !important > inline normal)。"
             ),
@@ -73,9 +35,7 @@ class TestCssHasDisabledRule(unittest.TestCase):
         self.assertRegex(
             css,
             r"#insert-code-btn:disabled",
-            msg=(
-                "R229 invariant: main.css 必须包含 '#insert-code-btn:disabled' 选择器。"
-            ),
+            msg=("main.css 必须包含 '#insert-code-btn:disabled' 选择器。"),
         )
 
     def test_light_theme_disabled_selector_present(self) -> None:
@@ -84,7 +44,7 @@ class TestCssHasDisabledRule(unittest.TestCase):
             css,
             r'\[data-theme="light"\]\s+#submit-btn:disabled',
             msg=(
-                "R229 invariant: 浅色主题必须有 '#submit-btn:disabled' 规则，"
+                "浅色主题必须有 '#submit-btn:disabled' 规则，"
                 "否则 light theme 下禁用按钮仍显示橙色 (CSS #d97757 !important "
                 "win over inline non-important)。"
             ),
@@ -105,7 +65,7 @@ class TestCssDisabledRuleHasOverride(unittest.TestCase):
             css,
         )
         assert match is not None, (
-            "R229 invariant: 期望深色模式合并了 #submit-btn:disabled + "
+            "期望深色模式合并了 #submit-btn:disabled + "
             "#insert-code-btn:disabled 一条规则；如果未来拆开，请同步更新此测试。"
         )
         block = match.group(1)
@@ -113,7 +73,7 @@ class TestCssDisabledRuleHasOverride(unittest.TestCase):
             "!important",
             block,
             msg=(
-                "R229 invariant: 深色模式 :disabled 规则必须用 !important，否则启用"
+                "深色模式 :disabled 规则必须用 !important，否则启用"
                 "规则的 'background: linear-gradient(...) !important' 永远赢，禁用"
                 "视觉退化为零。"
             ),
@@ -157,7 +117,7 @@ class TestJsDoesNotInlineColorForButtons(unittest.TestCase):
                 body,
                 pat,
                 msg=(
-                    f"R229 invariant: enableSubmitButton 不能再写 inline {pat}——"
+                    f"enableSubmitButton 不能再写 inline {pat}——"
                     "CSS :disabled 规则已接管禁用视觉，inline non-important 在 CSS "
                     "!important 面前永远输，这里写了也只是死代码，但读起来误导后人 "
                     "(让人以为 JS 才是禁用降级的真相)。"
@@ -176,7 +136,7 @@ class TestJsDoesNotInlineColorForButtons(unittest.TestCase):
 
 
 class TestJsStillTogglesDisabledAttribute(unittest.TestCase):
-    """删 inline color 时，不能顺手把 .disabled 属性切换也删掉——否则按钮真的能被点击。"""
+    """删 inline color 时不能顺手删掉 .disabled 切换，否则按钮仍能被点击。"""
 
     def _function_body(self, name: str) -> str:
         js = _read(APP_JS_PATH)
@@ -198,14 +158,7 @@ class TestJsStillTogglesDisabledAttribute(unittest.TestCase):
 
 
 class TestFeedbackTextareaInlineStyleRemovedByR234(unittest.TestCase):
-    """R234 follow-up: textarea 的 inline styling 已下沉到 CSS, JS 不应再写。
-
-    R229 当时定的 "故意保留 textarea inline" 现在被 R234 反转——textarea
-    虽然 CSS 没用 !important, inline 能生效, 但 R229 写死的 4 个 hex
-    (#2c2c2e / #8e8e93 / rgba(255,255,255,0.03) / #f5f5f7) 全是 dark-theme
-    色, 浅色主题 textarea 禁用视觉错位。R234 给浅+深两套主题加 CSS
-    :disabled 规则后, JS inline 反而成了多余的死代码。
-    """
+    """``feedback-text`` 禁用样式在 CSS；JS 不得再写 textarea inline 颜色。"""
 
     def _function_body(self, name: str) -> str:
         js = _read(APP_JS_PATH)
@@ -229,10 +182,10 @@ class TestFeedbackTextareaInlineStyleRemovedByR234(unittest.TestCase):
                 body,
                 pat,
                 msg=(
-                    f"R234 invariant: enableSubmitButton 不能再写 inline {pat}——"
-                    "R234 已把 textarea 的禁用视觉下沉到 CSS .feedback-textarea:disabled "
-                    "(深+浅两套), inline 写法会引入 dark-theme-only hex 在浅色主题"
-                    "下错位, 等价于 R229 修过的同一类型 bug。"
+                    f"enableSubmitButton 不能再写 inline {pat}；"
+                    "禁用视觉应在 CSS .feedback-textarea:disabled（深+浅两套）。"
+                    "inline 写法会在浅色主题引入 dark-theme-only hex 导致错位，"
+                    "与 submit 按钮同类 bug 相同。"
                 ),
             )
 

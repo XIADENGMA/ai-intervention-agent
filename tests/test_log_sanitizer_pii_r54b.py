@@ -1,27 +1,6 @@
-"""R54-B：``LogSanitizer`` 扩展 PII / API key 脱敏覆盖。
+"""``LogSanitizer`` API key / PII 脱敏：覆盖主流 LLM 与云厂商 key 形态，控制误伤边界。
 
-锁定目标：让 ``enhanced_logging.LogSanitizer`` 的脱敏正则集覆盖现代主流
-LLM / 云服务 vendor 的 API key 形态，同时不引入误伤普通日志的退路。
-
-为什么单独做这一轮：
-
-- 原始正则（R51-C 时）只覆盖 ``sk-XXX`` (OpenAI 老格式) / ``xoxb-`` /
-  ``ghp_``，已经不够用——
-  - OpenAI 在 2024 推出工程级 key ``sk-proj-XXX``、Anthropic 用
-    ``sk-ant-XXX``，两者都在 ``sk-`` 后多了一段 ``proj-`` / ``ant-``，老
-    regex 的字符集 ``[A-Za-z0-9]`` 不收 dash → 在 ``sk-proj-...`` 处只 match
-    到 ``sk-proj`` 4 个字符就失败、整条 key 漏脱敏。
-  - 公司日志里同样会出现 AWS / GCP / GitHub server token / Slack user
-    token / HuggingFace / Stripe / JWT 等形态。
-- 一旦泄漏一次就需要全 vendor 走轮换流程，运维成本远高于"提前覆盖"。
-- 测试组织：每个 vendor 独立 case，方便 git log 直接读懂 "本轮加了哪些
-  vendor 的覆盖"。
-
-不锁定的边界（明确不收，避免误伤）：
-
-- Bearer header 里的 token（很多合法日志含 ``Bearer xxx``，宽 regex 必伤）。
-- 单段 base64（无 ``eyJ.<seg>.<seg>`` 形态的，可能是合法 image / hash）。
-- 短 hex（< 16 char）—— 太短随机字符串容易跟 commit hash / uuid 撞误伤。
+不收 Bearer header 整段 token、非 JWT 单段 base64、短 hex；按 vendor 分测试 case。
 """
 
 from __future__ import annotations
@@ -40,7 +19,7 @@ REDACTED = "***REDACTED***"
 
 
 class TestExistingPatternsStillCovered(unittest.TestCase):
-    """既有覆盖（R51-C 之前）必须不退化。"""
+    """既有 ``sk-`` / ``xoxb`` / ``ghp_`` 等覆盖不退化。"""
 
     def setUp(self) -> None:
         self.s = LogSanitizer()
@@ -74,9 +53,7 @@ class TestExistingPatternsStillCovered(unittest.TestCase):
         self.assertIn(REDACTED, self.s.sanitize(f"GH={token}"))
 
 
-# ============================================================================
-# 新增覆盖（R54-B）
-# ============================================================================
+# 新增 vendor 覆盖
 
 
 class TestOpenAIProjectKey(unittest.TestCase):
@@ -135,18 +112,9 @@ class TestAllGitHubTokenForms(unittest.TestCase):
 
 
 class TestGitHubFineGrainedPATR111(unittest.TestCase):
-    """R111：GitHub fine-grained PAT (``github_pat_<11+82>``) 必须脱敏。
+    """GitHub fine-grained PAT（``github_pat_…``）必须脱敏。
 
-    历史漂移：R54-B 实施时（2022 之前）GitHub fine-grained PAT 还不普
-    及，sanitizer 只盯了 5 种经典 ``gh[psour]_`` 前缀；2022 GitHub 推
-    出 fine-grained PAT 并设为新建 token 的默认形态后，本 sanitizer
-    完全不识别——任何 fine-grained PAT 黏到日志会**明文进 stderr**，
-    MCP 客户端可见，高严重 PII 漏脱敏。R111 补这个家族。
-
-    Fine-grained PAT 实际格式：``github_pat_<11 char ID>_<82 char
-    secret>``，total ≈ 93 字符。GitHub 自家 secret-scanning pattern
-    是 ``github_pat_[A-Z0-9_]{82}``（限大写），实测真实 token 含小写
-    所以本项目用更宽的 ``[A-Za-z0-9_]{60,}``，覆盖现行所有形态。
+    格式约 93 字符；正则用 ``[A-Za-z0-9_]{60,}`` 覆盖大小写实测形态。
     """
 
     def setUp(self) -> None:
@@ -168,13 +136,7 @@ class TestGitHubFineGrainedPATR111(unittest.TestCase):
         self.assertNotIn(token, out)
 
     def test_fine_grained_pat_in_curl_command(self) -> None:
-        """实战常见 leak 路径：``curl -H "Authorization: token github_pat_..."``。
-
-        这条测试**不能**用 URL basic auth 形式（``https://user:token@host``），
-        因为那条 regex 会兜底脱敏整个 token 部分，无法单独验证 R111
-        fine-grained PAT 自己的 regex 是否生效。改用 curl 命令字符串
-        + ``Authorization: token <PAT>`` header 形式 —— 实战中开发者
-        最常 copy-paste 进 issue / 讨论组的 leak 形态。"""
+        """``curl -H Authorization: token github_pat_…`` 场景须脱敏（不用 URL basic auth 测法）。"""
         token = "github_pat_11ABCDEFGHI" + "J" * 11 + "_" + "K" * 82
         cmd = f"curl -H 'Authorization: token {token}' https://api.github.com/user"
         out = self.s.sanitize(cmd)
@@ -189,7 +151,7 @@ class TestGitHubFineGrainedPATR111(unittest.TestCase):
         self.assertIn(REDACTED, self.s.sanitize(f"GH={token}"))
 
     def test_does_not_match_short_string_with_prefix(self) -> None:
-        """``github_pat_short`` (< 60 char 后缀) 不应误匹——R111 lower bound 防误伤。"""
+        """``github_pat_`` 后缀过短时不应误匹。"""
         msg = "github_pat_short"  # 小于 60 char，不收
         self.assertEqual(self.s.sanitize(msg), msg)
 
@@ -275,7 +237,7 @@ class TestURLBasicAuth(unittest.TestCase):
         url = "https://alice:s3cr3tpass@db.example.com/path"
         out = self.s.sanitize(f"connecting to {url}")
         self.assertNotIn("s3cr3tpass", out)
-        # username 应保留——便于运维定位是哪个账号在 leak
+        # username 应保留，便于运维定位是哪个账号在 leak
         self.assertIn("alice", out)
         # host 应保留
         self.assertIn("db.example.com", out)
@@ -317,7 +279,7 @@ class TestNoFalsePositives(unittest.TestCase):
         self.assertEqual(self.s.sanitize(msg), msg)
 
     def test_short_sk_word_not_redacted(self) -> None:
-        # ``sk-foo`` 应该不被认作 key——长度 < 24 char，正则不收
+        # ``sk-foo`` 不应被认作 key；长度 < 24 char，正则不收
         msg = "Skip sk-foo and continue"
         self.assertEqual(self.s.sanitize(msg), msg)
 
@@ -353,7 +315,7 @@ class TestSanitizerIsCalledByPatcher(unittest.TestCase):
 
 
 class TestRingBufferUsesNewSanitizer(unittest.TestCase):
-    """R51-C 的 ring buffer 写入路径也走新脱敏。"""
+    """ring buffer 写入路径使用同一套脱敏。"""
 
     def setUp(self) -> None:
         from ai_intervention_agent.enhanced_logging import clear_recent_logs

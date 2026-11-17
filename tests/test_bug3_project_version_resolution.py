@@ -1,19 +1,13 @@
-"""BUG3 回归契约：``get_project_version()`` 必须返回真实版本号而非 ``"unknown"``。
+"""``get_project_version()`` 必须返回真实版本号，不能是 ``"unknown"``。
 
-历史问题：``web_ui.py::get_project_version`` 把 ``pyproject.toml`` 拼成
-``src/ai_intervention_agent/pyproject.toml``（与 ``__file__`` 同目录），
-但仓库实际只有 ``<repo-root>/pyproject.toml``。开发模式 / pip 安装下都
-找不到文件，函数永远返回 ``"unknown"``，前端拼 ``v`` 前缀后渲染为
-``vunknown``。
+以前 ``get_project_version`` 在模块目录下找 ``pyproject.toml``，仓库根目录的文件永远读不到。
 
-新实现的多层兜底策略（按优先级）：
-    1. ``importlib.metadata.version("ai-intervention-agent")`` — pip/uv/
-       editable install 都能命中的 PEP 566 dist-info 元数据；
-    2. 从 ``Path(__file__).parents[2]`` 找 ``pyproject.toml``（开发模式
-       裸跑源码兜底）；
-    3. 返回 ``"unknown"``（极端兜底，仅 (1)(2) 都失败时）。
+兜底顺序：
+    1. ``importlib.metadata.version("ai-intervention-agent")``
+    2. ``Path(__file__).parents[2] / pyproject.toml``
+    3. ``"unknown"``
 
-本测试通过 happy-path + 注入失败 fixture 锁住所有三层契约。
+测试覆盖三层路径。
 """
 
 from __future__ import annotations
@@ -162,11 +156,7 @@ class TestUltimateFallback(unittest.TestCase):
 
 
 class TestPathArithmetic(unittest.TestCase):
-    """锁住路径推导：``Path(__file__).parents[2]`` 必须指向仓库根。
-
-    这是修复 BUG3 的核心 — 历史代码用了 ``parent``（指向模块目录），
-    结果永远找不到 pyproject.toml。
-    """
+    """``Path(__file__).parents[2]`` 必须指向仓库根，不是模块目录。"""
 
     def test_parents_2_is_repo_root(self) -> None:
         from ai_intervention_agent import web_ui
@@ -181,7 +171,7 @@ class TestPathArithmetic(unittest.TestCase):
         )
 
     def test_parent_is_not_repo_root_regression_guard(self) -> None:
-        """回归守卫：``Path(__file__).parent`` 绝不是仓库根（BUG3 历史 bug 位置）。"""
+        """``Path(__file__).parent`` 不是仓库根。"""
         from ai_intervention_agent import web_ui
 
         module_dir = Path(web_ui.__file__).resolve().parent

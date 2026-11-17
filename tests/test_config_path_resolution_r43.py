@@ -1,39 +1,8 @@
-"""TODO #2 / r43 — 配置路径检测端到端契约测试。
+"""``config_manager`` 配置路径与安装模式检测端到端契约。
 
-历史问题：``_is_uvx_mode`` 只识别 ``"uvx" in sys.executable``，对 2026 年常见
-的 4 类隔离运行时（``uvx`` / ``uv tool install`` / ``pipx install`` / ``pip install
-+ site-packages``）有大量漏判 ——
-
-* ``uv tool install ai-intervention-agent`` 的 sys.executable 在
-  ``~/.local/share/uv/tools/<name>/.venv/bin/python``，旧检测不命中。
-* ``pipx install ai-intervention-agent`` 的 sys.executable 在
-  ``~/.local/share/pipx/venvs/<name>/bin/python``，旧检测完全不识别 pipx。
-* 新版 ``uvx`` 是 ``uv tool run``，cache 在 ``~/.cache/uv/builds-v0/<hash>/``，
-  路径不含 ``uvx`` 字面量。
-
-而漏判会让 ``find_config_file`` 错走"开发模式"，把 ``config.toml`` 创建在用户的
-任意 cwd 里——典型用户体验：他在 ``~/projects/foo/`` 目录运行
-``uvx ai-intervention-agent``，发现自己的项目突然多出来一个 ``config.toml``。
-
-r43 在 ``config_manager.py`` 里：
-
-* 新增 :func:`_path_contains_segment` / :func:`_path_under` /
-  :func:`_looks_like_repo_checkout` / :func:`_is_isolated_install_runtime`
-  公共/私有 helper，覆盖 4 类隔离运行时 + 用户自定义 ``UV_TOOL_DIR`` /
-  ``PIPX_HOME`` / ``UV_CACHE_DIR`` 等 env-driven 路径前缀。
-* 新增 ``AI_INTERVENTION_AGENT_DEV_MODE`` / ``AI_INTERVENTION_AGENT_USER_MODE``
-  两个显式 env override，优先级最高，方便长期 host 服务（systemd /
-  Docker entrypoint）锁定模式。
-* 在 ``find_config_file`` 中给 "目录里同时存在 TOML/JSONC/JSON" 加 warn 日志，
-  避免用户的 ``config.jsonc`` 被悄悄忽略。
-
-本文件 22 个测试覆盖：
-
-* ``_is_isolated_install_runtime``：4 类隔离运行时各 ≥ 1 case + env 前缀
-  override + Windows 路径分隔符。
-* ``_is_uvx_mode``：6 级优先级链（DEV_MODE → USER_MODE → UVX_PROJECT →
-  isolated runtime → repo + cwd → 默认）。
-* ``find_config_file``：env override / 多格式 warn / 用户配置目录回退。
+误判隔离安装（``uv tool`` / ``pipx`` / cache 路径等）会让 ``find_config_file``
+在用户 cwd 写出 ``config.toml``。覆盖 helper、``_is_uvx_mode`` 六级优先级、
+``find_config_file`` 多格式告警与 env override。
 """
 
 from __future__ import annotations
@@ -58,9 +27,7 @@ from ai_intervention_agent.config_manager import (
     find_config_file,
 )
 
-# ---------------------------------------------------------------------------
-# Section 1 — 内部 helper 工具函数
-# ---------------------------------------------------------------------------
+# 内部 helper
 
 
 class TestPathContainsSegment(unittest.TestCase):
@@ -69,7 +36,7 @@ class TestPathContainsSegment(unittest.TestCase):
         self.assertTrue(_path_contains_segment("/a/.uv/b", "uv"))
 
     def test_does_not_match_substring(self) -> None:
-        # ``/a/uv-foo/`` 不应把 segment="uv" 视为命中——避免 ``uvloop`` /
+        # ``/a/uv-foo/`` 不应把 segment="uv" 视为命中，避免 ``uvloop`` /
         # ``uv-bar`` 之类的目录被误判为 uv tool 安装。
         self.assertTrue(
             _path_contains_segment("/a/uv-foo/b", "uv"),
@@ -89,14 +56,9 @@ class TestPathContainsSegment(unittest.TestCase):
 
 
 class TestLooksLikeRepoCheckout(unittest.TestCase):
-    """R76 src/ layout 改造之后的语义：
+    """``_looks_like_repo_checkout``：包目录含 ``server.py``，且上两级有 ``pyproject.toml``（src layout）。
 
-    ``_looks_like_repo_checkout(module_dir)`` 现在要求：
-    1. ``module_dir`` 自身有 ``server.py``——即 ``src/ai_intervention_agent/``；
-    2. ``module_dir.parent.parent`` 有 ``pyproject.toml``——即 src layout 的仓库根。
-
-    旧契约（``module_dir`` 是 REPO_ROOT 且包含 ``pyproject.toml`` + ``server.py``）
-    在 R76 之后已不再适用：``server.py`` 移入了包内，``pyproject.toml`` 留在根。
+    仓库根不再同时含 ``server.py`` 与 ``pyproject.toml``。
     """
 
     def test_true_for_pkg_dir_in_src_layout(self) -> None:
@@ -105,7 +67,7 @@ class TestLooksLikeRepoCheckout(unittest.TestCase):
         self.assertTrue(_looks_like_repo_checkout(pkg_dir))
 
     def test_false_for_repo_root_after_r76(self) -> None:
-        # R76 之后 REPO_ROOT 不再有 server.py，所以应当返回 False
+        # 仓库根无 ``server.py``，应返回 False
         self.assertFalse(_looks_like_repo_checkout(REPO_ROOT))
 
     def test_false_for_random_directory(self) -> None:
@@ -154,9 +116,7 @@ class TestPathUnder(unittest.TestCase):
             self.assertTrue(_path_under(p, (p,)))
 
 
-# ---------------------------------------------------------------------------
-# Section 2 — _is_isolated_install_runtime 4 类隔离运行时
-# ---------------------------------------------------------------------------
+# _is_isolated_install_runtime
 
 
 class TestIsIsolatedInstallRuntimeUVTools(unittest.TestCase):
@@ -208,7 +168,7 @@ class TestIsIsolatedInstallRuntimePipx(unittest.TestCase):
 
 
 class TestIsIsolatedInstallRuntimeSitePackages(unittest.TestCase):
-    """模块本身 import 自 ``site-packages`` —— 已经 ``pip install`` 到 venv 或全局。"""
+    """模块本身 import 自 ``site-packages``，已 ``pip install`` 到 venv 或全局。"""
 
     def test_module_in_site_packages(self) -> None:
         fake_module_path = "/some/venv/lib/python3.11/site-packages/ai_intervention_agent/config_manager.py"
@@ -256,15 +216,14 @@ class TestIsIsolatedInstallRuntimeEnvOverride(unittest.TestCase):
 
 
 class TestIsIsolatedInstallRuntimeRepoVenv(unittest.TestCase):
-    """开发者在仓库内用 ``uv run`` / venv —— 不应被误判为 isolated install。"""
+    """开发者在仓库内用 ``uv run`` / venv，不应被误判为 isolated install。"""
 
     def test_repo_dot_venv_not_flagged(self) -> None:
         with patch(
             "ai_intervention_agent.config_manager.sys.executable",
             str(REPO_ROOT / ".venv" / "bin" / "python"),
         ):
-            # 重要：仓库内 .venv 必须仍判为非 isolated（让上层 ``_is_uvx_mode``
-            # 走"仓库 + cwd"分支返回 False）。
+            # 仓库内 .venv 仍为非 isolated，供 ``_is_uvx_mode`` 走 repo+cwd 分支。
             self.assertFalse(_is_isolated_install_runtime())
 
     def test_uv_managed_python_interpreter_not_flagged(self) -> None:
@@ -277,9 +236,7 @@ class TestIsIsolatedInstallRuntimeRepoVenv(unittest.TestCase):
             self.assertFalse(_is_isolated_install_runtime())
 
 
-# ---------------------------------------------------------------------------
-# Section 3 — _is_uvx_mode 6 级优先级链
-# ---------------------------------------------------------------------------
+# _is_uvx_mode
 
 
 class TestIsUvxModePriorityChain(unittest.TestCase):
@@ -399,9 +356,7 @@ class TestIsUvxModeFalsyEnvValuesIgnored(unittest.TestCase):
             self.assertFalse(_is_uvx_mode())
 
 
-# ---------------------------------------------------------------------------
-# Section 4 — find_config_file 多格式冲突 + env override
-# ---------------------------------------------------------------------------
+# find_config_file
 
 
 class TestFindConfigFileEnvOverrideAbsolute(unittest.TestCase):
@@ -429,7 +384,7 @@ class TestFindConfigFileEnvOverrideAbsolute(unittest.TestCase):
 
 
 class TestFindConfigFileMultiFormatWarning(unittest.TestCase):
-    """目录里同时存在 TOML/JSONC/JSON 时必须 warn 出来——避免 user-edited
+    """目录里同时存在 TOML/JSONC/JSON 时必须 warn，避免 user-edited
     JSONC 静默被忽略。"""
 
     def test_warns_when_dev_dir_has_toml_and_jsonc(self) -> None:

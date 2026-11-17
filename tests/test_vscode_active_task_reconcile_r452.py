@@ -1,4 +1,4 @@
-"""R452: VS Code webview active task ids must be revalidated against live tasks."""
+"""VS Code webview revalidates active task ids against live tasks."""
 
 from __future__ import annotations
 

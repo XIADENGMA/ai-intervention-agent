@@ -1,4 +1,4 @@
-"""R508 - TaskQueue persistence writes compact machine JSON."""
+"""TaskQueue persistence writes compact machine JSON."""
 
 from __future__ import annotations
 

@@ -1,13 +1,4 @@
-"""
-Notification 配置模块单元测试
-
-测试覆盖：
-    - NotificationConfig 数据类的边界验证
-    - sound_volume 范围验证
-    - bark_action 枚举验证
-    - bark_url 格式验证
-    - from_config_file 方法
-"""
+"""``NotificationConfig`` 与相关配置的单元测试。"""
 
 import unittest
 from unittest.mock import MagicMock, patch
@@ -413,9 +404,7 @@ class TestNotificationEvent(unittest.TestCase):
         self.assertIn(NotificationType.WEB, event.types)
 
 
-# ============================================================================
-# notification_providers.py 覆盖率提升
-# ============================================================================
+# notification_providers.py
 
 
 class TestNotificationTrigger(unittest.TestCase):
@@ -516,9 +505,7 @@ class TestNotificationEventAdvanced(unittest.TestCase):
         self.assertEqual(event.metadata, {})
 
 
-# ============================================================================
-# config_manager.py 高级功能测试
-# ============================================================================
+# config_manager.py
 
 
 class TestNotificationConfigValidation(unittest.TestCase):
@@ -584,9 +571,7 @@ class TestNotificationConfigAdvanced(unittest.TestCase):
         self.assertIsNotNone(config.bark_device_key)
 
 
-# ============================================================================
-# config_manager.py 剩余路径测试
-# ============================================================================
+# config_manager.py（剩余路径）
 
 
 class TestNotificationFinalPush(unittest.TestCase):

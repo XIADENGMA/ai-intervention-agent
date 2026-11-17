@@ -1,4 +1,4 @@
-"""R606 regression coverage for added-task countdown bootstrap loops."""
+"""Added-task countdown bootstrap loops in the multi-task UI."""
 
 from __future__ import annotations
 

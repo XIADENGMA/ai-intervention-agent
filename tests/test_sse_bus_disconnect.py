@@ -1,25 +1,7 @@
-"""锁住 ``_SSEBus`` 的 backpressure 主动断开 contract。
+"""``_SSEBus`` must signal the generator when a slow subscriber is dropped for backpressure.
 
-历史 bug：``_SSEBus.emit`` 在订阅者 queue 积压超过 3/4 容量时，会把那个
-订阅者从 ``_subscribers`` 集合里 ``discard`` 掉——但**没有通知 generator
-端**。Generator 在 ``q.get(timeout=25)`` 上继续 wait/yield，旧消息消费完
-后开始无限发心跳，浏览器 EventSource 看着心跳跳，认为连接活着，但 emit
-已经不再往这个 queue 写新事件 → silent disconnection。
-
-修复：
-- 引入 module-level sentinel ``_SSE_DISCONNECT_SENTINEL``。
-- ``emit`` discard 订阅者时尝试 ``put_nowait(sentinel)``。
-- ``generate`` generator 看到 sentinel 后 ``return``，触发 SSE EOF →
-  浏览器自动 reconnect → 重新 ``subscribe()`` 拿全新 queue。
-
-本文件 6 个测试覆盖：
-1. 正常 emit 不触发 backpressure，sentinel 不出现。
-2. 队列 Full（满 64）时订阅者被 discard 且 sentinel 被塞入。
-3. 队列积压到 BACKPRESSURE_THRESHOLD（48） 时订阅者被 discard 且 sentinel 被塞入。
-4. Subscribe 后 unsubscribe 不会向 queue 塞 sentinel（正常断开路径）。
-5. ``subscriber_count`` 反映 discard 后的实际数。
-6. 反向锁：sentinel 必须是 ``object()`` 单例（不能改成 ``None`` 之类的，
-   否则 ``q.get`` 拿到合法 ``None`` payload 会被误识别）。
+Without a sentinel, discarded queues keep heartbeating and clients miss new events.
+``_SSE_DISCONNECT_SENTINEL`` ends the stream so EventSource reconnects.
 """
 
 from __future__ import annotations
@@ -131,7 +113,7 @@ class TestSSEBusBackpressureDisconnect(unittest.TestCase):
         """反向锁：``_SSE_DISCONNECT_SENTINEL`` 必须是 ``object()`` 单例。
 
         如果未来有人改成 ``None`` / ``False`` / ``""`` 等"看起来 falsy 的值"，
-        那就和合法的 SSE 事件 payload 撞了——比如 ``q.get`` 拿到 ``{"type":
+        那就和合法的 SSE 事件 payload 撞了，比如 ``q.get`` 拿到 ``{"type":
         "...", "data": {}}`` 时 ``data`` 是空字典，generator 用 ``is`` 比较
         sentinel 也会匹配 → 误以为该退出。``object()`` 实例的 ``id()`` 全局
         唯一，``is`` 比较绝对安全。

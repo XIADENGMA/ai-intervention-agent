@@ -1,30 +1,9 @@
 #!/usr/bin/env python3
-"""
-AI Intervention Agent - MCP 客户端测试脚本
+"""对运行中的 Web UI 测倒计时自动提交（resubmit）与图片 MCP 返回格式。
 
-测试倒计时自动提交功能（resubmit）的完整工作流程：
-1. 创建任务
-2. 等待前端倒计时结束
-3. 验证自动提交的反馈内容
-4. 确认反馈包含配置的 resubmit_prompt
-
-使用方法:
-    python scripts/test_mcp_client.py --port 8080 --timeout 60
-
-测试依赖：
-    - Web UI 服务器运行中
-    - 浏览器页面已打开（用于触发前端倒计时）
-
-补充：图片返回格式自检（用于排查 Cursor/uvx 下图片不渲染问题）
-------------------------------------------------------------
-历史上出现过 uvx 模式下的图片返回报错：
-`Error calling tool 'interactive_feedback': Unable to serialize unknown type: <class 'fastmcp.utilities.types.Image'>`
-
-根因通常是：工具返回了“普通 dict / 或 fastmcp 的 Image 类对象”，导致 FastMCP 无法把它识别为 MCP 的 ImageContent。
-
-本脚本提供 `--check-image-return` 快速自检模式，验证：
-1) server.parse_structured_response() 返回的是 mcp.types.ImageContent/TextContent（不是 dict）
-2) FastMCP 的内部转换逻辑不会把它降级成“文本(JSON字符串)”
+默认连 ``--host`` / ``--port``，在浏览器里等倒计时结束后断言反馈内容。
+``--check-image-return`` 不启服务，只检 ``parse_structured_response`` 与
+FastMCP 是否保留 ``ImageContent`` / ``TextContent``。
 """
 
 import argparse
@@ -295,12 +274,14 @@ def main():
         description="测试 AI Intervention Agent 的自动提交功能"
     )
     parser.add_argument(
-        "--host", default="127.0.0.1", help="服务器地址 (默认: 127.0.0.1)"
+        "--host", default="127.0.0.1", help="服务器地址（默认：127.0.0.1）"
     )
     parser.add_argument(
-        "--port", type=int, default=8080, help="服务器端口 (默认: 8080)"
+        "--port", type=int, default=8080, help="服务器端口（默认：8080）"
     )
-    parser.add_argument("--timeout", type=int, default=60, help="超时时间秒 (默认: 60)")
+    parser.add_argument(
+        "--timeout", type=int, default=60, help="超时时间，单位秒（默认：60）"
+    )
     parser.add_argument("--verbose", "-v", action="store_true", help="详细输出")
     parser.add_argument(
         "--check-image-return",

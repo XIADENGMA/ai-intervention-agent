@@ -2,13 +2,15 @@
 
 > 英文 signature-only 版本（仅函数 / 类签名速查）：[`docs/api/web_ui_config_sync.md`](../api/web_ui_config_sync.md)
 
-配置热更新回调 — 从 web_ui.py 提取的纯逻辑。
+配置热更新回调，从 web_ui.py 提取的纯逻辑。
 
 ## 函数
 
 ### `_get_default_auto_resubmit_timeout_from_config() -> int`
 
-从配置文件读取默认 auto_resubmit_timeout（保持向后兼容）
+从 feedback 段读取默认倒计时：先看 ``frontend_countdown``，没有再看旧键 ``auto_resubmit_timeout``。
+
+两个键都没有、或值读不出来时用内置默认值。
 
 ### `_sync_existing_tasks_timeout_from_config() -> None`
 
@@ -26,8 +28,8 @@
 
 确保仅注册一次 feedback.frontend_countdown 热更新回调。
 
-R702：注册时只记录当前配置基线（_LAST_APPLIED_AUTO_RESUBMIT_TIMEOUT），
-不立即同步已存在任务——同步只在配置真正变更的回调里发生。
+注册时只记录基线（``_LAST_APPLIED_AUTO_RESUBMIT_TIMEOUT``），
+不立刻改已有任务；同步只在配置变更回调里执行。
 
 ### `_emit_config_changed_to_sse_bus() -> None`
 
@@ -35,4 +37,4 @@ R702：注册时只记录当前配置基线（_LAST_APPLIED_AUTO_RESUBMIT_TIMEOU
 
 ### `_ensure_config_changed_sse_callback_registered() -> None`
 
-确保仅注册一次 config_changed SSE 推送回调（R48）。
+确保仅注册一次 config_changed SSE 推送回调。

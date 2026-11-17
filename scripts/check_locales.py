@@ -1,20 +1,14 @@
 #!/usr/bin/env python3
-"""Locale 文件一致性校验：Web UI 和 VS Code 两处的 en.json / zh-CN.json、VS Code
-清单文案（``package.nls.json`` 与 zh-cn / zh-tw 两份翻译）的 key 完全对齐，
-跨端 ``aiia.*`` namespace 一致。
+"""校验 Web UI 与 VS Code 的 locale 键集合及跨端 ``aiia.*`` 对齐。
 
-``check_i18n_locale_parity.py`` 不看清单文案，也不比跨端的 ``aiia.*``，这里补上；
-``ci_gate.py`` 两个都跑。也可单独运行：
-    uv run python scripts/check_locales.py
+覆盖 ``en.json`` / ``zh-CN.json``、``package.nls.json`` 与 ``package.nls.zh-cn.json``
+/ ``package.nls.zh-tw.json``。``check_i18n_locale_parity.py`` 不覆盖清单与跨端
+``aiia.*``；``ci_gate.py`` 两个脚本都跑。
 
-退出码
-------
-- 0：所有 locale 文件键集合一致；跨端 ``aiia.*`` namespace 对齐。
-- 1：至少一个一致性问题；逐项输出错误列表。
-- 2：配置错误（核心 locale 目录或文件解析后指向不存在的位置）。
-  R102 之前这条路径返回 0（silent skip），与 R76 重布局后 R88/R100/
-  R101 修过的同款 silent-broken 风险一致；改为 fail-loud 让 reviewer
-  立刻看到漂移。
+单独运行：``uv run python scripts/check_locales.py``
+
+退出码：0 一致；1 有不一致（ stdout 列错误）；2 必需 locale 文件缺失
+（configuration drift，exit 2 代替过去的 silent skip）。
 """
 
 from __future__ import annotations
@@ -72,9 +66,8 @@ def check_locale_pair(dir_path: Path, label: str) -> list[str]:
 
 #: 清单字符串（``package.nls*.json``）的翻译文件及其语言名。文件名里的语言标记必须是小写：
 #: VS Code 先把界面语言转成小写（``zh-CN`` → ``zh-cn``）再去找 ``package.nls.<语言>.json``，
-#: 在区分大小写的文件系统（Linux、Remote-SSH、WSL、容器）上带大写标记的文件名永远找不到
-#: （R1072）。繁体中文语言包的语言 id 是 ``zh-tw``（系统语言是 zh-HK、zh-MO、zh-Hant 时
-#: VS Code 也映射到它，R1073）。
+#: 在区分大小写的文件系统（Linux、Remote-SSH、WSL、容器）上带大写标记的文件名永远找不到。
+#: 繁体语言 id 为 ``zh-tw``（zh-HK、zh-MO、zh-Hant 也映射到它）。
 NLS_TRANSLATIONS: tuple[tuple[str, str], ...] = (
     ("package.nls.zh-cn.json", "zh-CN"),
     ("package.nls.zh-tw.json", "zh-TW"),
@@ -166,7 +159,7 @@ def main() -> int:
     if missing:
         print(
             "ERROR: missing required locale resources (configuration drift, "
-            "not 'OK' — failing loud per R102, mirrors R88/R100/R101):",
+            "not 'OK' — failing loud):",
             file=sys.stderr,
         )
         for path, label in missing:
@@ -199,12 +192,12 @@ def main() -> int:
     )
 
     if all_errors:
-        print(f"❌ 发现 {len(all_errors)} 个 locale 一致性问题：")
+        print(f"发现 {len(all_errors)} 个 locale 一致性问题：")
         for err in all_errors:
             print(f"  - {err}")
         return 1
 
-    print("✅ Locale 文件一致性检查通过")
+    print("Locale 文件一致性检查通过")
     return 0
 
 

@@ -1,4 +1,4 @@
-"""安全策略 Mixin — 从 WebFeedbackUI 提取。
+"""安全策略 Mixin，从 WebFeedbackUI 提取。
 
 提供 IP 访问控制、CSP 安全头注入、网络安全配置加载等方法，
 由 WebFeedbackUI 通过 MRO 继承。
@@ -201,7 +201,7 @@ def is_cross_origin_write(
     allowed_origins: Collection[str | re.Pattern[str]] = (),
     path: str = "",
 ) -> bool:
-    """Should this request be refused because a page of another origin caused it? (R787)
+    """Should this request be refused because a page of another origin caused it?
 
     A page on any web site can make the visitor's browser send a ``POST`` to
     ``http://127.0.0.1:<port>``: a form with ``enctype="multipart/form-data"`` or
@@ -339,37 +339,31 @@ class SecurityMixin:
 
     @classmethod
     def _build_csp_header(cls, nonce: str) -> str:
-        """拼出 ``Content-Security-Policy`` 头值（R23.5 hot path 三段 concat）。
+        """拼出 ``Content-Security-Policy`` 头值（hot path 三段 concat）。
 
-        故意写成 ``classmethod`` 而不是模块级函数：让子类（极小概率出现的
-        ``SecurityMixin`` 派生类）能 override 常量来调整 directive，而不需要
-        重写整个 ``setup_security_headers``。
+        写成 ``classmethod`` 便于子类覆盖 ``_CSP_PREFIX`` / ``_CSP_SUFFIX``，
+        而无需重写整个 ``setup_security_headers``。
         """
         return cls._CSP_PREFIX + nonce + cls._CSP_SUFFIX
 
     def setup_security_headers(self) -> None:
         """注册 before_request / after_request 钩子：IP 访问控制 + 安全头注入。
 
-        R306: 同时注册 ``context_processor``, 让所有 ``render_template()``
-        调用自动拿到 ``csp_nonce`` 变量, 不再需要每个 route 手动传 ctx。
-        历史 bug: ``offline.html`` 通过 ``render_template("offline.html")``
-        渲染时没传 ``csp_nonce``, Jinja2 ``{{ csp_nonce }}`` 默认渲染为空
-        字符串, 浏览器 CSP 阻止其 ``<script nonce="">`` 执行, "Retry"
-        按钮永不工作。改用 context_processor 后, 任何模板都自动获得当前
-        请求的 nonce, 防同类 bug 再生。
+        同时注册 ``context_processor``，让所有 ``render_template()`` 自动带上
+        ``csp_nonce``。``offline.html`` 若漏传 nonce，CSP 会挡住其脚本，
+        Retry 按钮无法工作。
         """
 
         @self.app.context_processor
         def _inject_csp_nonce() -> dict[str, str]:
-            """让所有模板自动拿到 ``csp_nonce`` (R306 防 offline.html 类 bug)。"""
+            """让所有模板自动拿到 ``csp_nonce``。"""
             return {"csp_nonce": getattr(g, "csp_nonce", "")}
 
         @self.app.before_request
         def check_ip_and_generate_nonce() -> ResponseReturnValue | None:
             self._ensure_network_security_config_loaded()
             client_ip = self._current_client_ip()
-            # R850：这个请求的访问者是谁只在这里算一次，访问控制和“只许本机”的
-            # 路由（web_ui_routes.system._get_client_ip）都认这个地址。
+            # 客户端 IP 只在此算一次；访问控制与 system 路由共用 ``g.client_ip``。
             g.client_ip = client_ip
             if not self._is_ip_allowed(client_ip):
                 logger.warning(f"拒绝来自 {client_ip} 的访问请求")
@@ -498,10 +492,10 @@ class SecurityMixin:
         return secrets.token_urlsafe(16)
 
     def _load_network_security_config(self) -> dict:
-        """加载并验证 network_security 配置；连配置管理器都用不了时只放行本机（R915）。
+        """加载并验证 network_security 配置；配置管理器不可用时只放行本机。
 
-        配置文件读不出来的情形在 ``ConfigManager.get_network_security_config`` 里已经处理好
-        （上一份好配置，没有就只放行本机）；这里兜的是更靠前的失败，同样不能退回放开内网的默认值。
+        文件读失败时 ``ConfigManager.get_network_security_config`` 会回退到上一份好配置或
+        仅回环；此处覆盖更早阶段的异常，同样不能退回默认的内网白名单。
         """
         try:
             config_mgr = get_config()
@@ -522,11 +516,9 @@ class SecurityMixin:
     def _ensure_network_security_config_loaded(self) -> None:
         """Load network security config once, just before request enforcement.
 
-        R325 audit: this is a single-attribute lazy load for
-        ``network_security_config`` only. It has a non-default-config guard,
-        a TESTING short-circuit, and an instance lock, so it is not the
-        multi-attribute mock-pollution pattern handled by the notification
-        lazy loaders.
+        Lazy-load ``network_security_config`` once before enforcement. Skips when
+        the instance already holds a non-default dict, when ``TESTING`` is set,
+        or after a prior load. Uses an instance lock for double-checked init.
         """
         if getattr(self, "_network_security_config_loaded_from_config", False):
             return
@@ -624,7 +616,7 @@ class SecurityMixin:
     ) -> str:
         """X-Forwarded-For 里 ``hops`` 层代理共同确认的客户端 IP：从右数第 ``hops`` 项。
 
-        每一层代理把它看到的连接对端追加在右边，最左边的则是访问者自己写的，不可信（R849）。
+        每一层代理把对端追加在右边；最左侧可能是客户端自填，不可信。
         项数不足 ``hops`` 时取第一项；``hops`` 小于 1 表示不信任这个头。只从右边切
         ``hops`` 刀：头的长度由访问者决定。
         """

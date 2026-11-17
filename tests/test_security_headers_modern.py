@@ -1,32 +1,10 @@
-"""Modern security-header policy guards.
+"""Guards modern security headers in ``web_ui_security.setup_security_headers``.
 
-Locks the contracts established in Round-16.3:
+1. ``X-XSS-Protection`` must be ``"0"`` (CSP owns XSS defence; ``"1; mode=block"`` is
+   deprecated and unsafe on legacy browsers).
+2. ``Cross-Origin-Opener-Policy: same-origin`` must be set (tabnabbing / Spectre hardening).
 
-1. ``X-XSS-Protection`` is **explicitly disabled** (``"0"``), not the
-   historical ``"1; mode=block"``. The header is deprecated; modern
-   browsers ignore it, and legacy browsers that still honour it have
-   been shown to use the auditor as an XSS oracle. Mozilla Observatory
-   and OWASP Secure Headers Project both recommend ``"0"`` to make the
-   intent explicit ("CSP owns XSS defence here").
-
-2. ``Cross-Origin-Opener-Policy: same-origin`` is set, severing
-   ``window.opener`` between cross-origin tabs (Spectre + tabnabbing
-   defence — [MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Cross-Origin-Opener-Policy)).
-   We don't legitimately need a cross-origin opener (VSCode webview
-   has its own isolation via ``vscode-webview://``), so this is
-   zero-cost hardening.
-
-These are reverse-locks — if a future PR ever:
-
-- restores ``X-XSS-Protection: 1; mode=block`` (regressing back to
-  pre-2024 best practice that already turned out to be footgun-y),
-- or removes the COOP header entirely,
-
-this test fails with a direct pointer to the round-16.3 commit
-rationale.
-
-Both checks are AST/string-level on the source file (no Flask app
-spin-up needed) so they run in <50ms.
+String-level checks on ``web_ui_security.py``; no Flask app required.
 """
 
 from __future__ import annotations
@@ -115,8 +93,7 @@ class TestModernSecurityHeaders(unittest.TestCase):
         )
 
     def test_csp_remains_nonce_based(self) -> None:
-        """sanity check：本次 R16.3 不应触动 CSP 主体（已被
-        ``test_csp_allows_importmap_nonce`` 锁住）。"""
+        """COOP/X-XSS 变更不得改动 CSP nonce 主体。"""
         self.assertIn(
             "script-src 'self' 'nonce-",
             self.src,
@@ -125,11 +102,7 @@ class TestModernSecurityHeaders(unittest.TestCase):
         )
 
     def test_existing_headers_not_regressed(self) -> None:
-        """sanity check：``X-Frame-Options: DENY`` 与
-        ``X-Content-Type-Options: nosniff`` 仍在。
-
-        Round-16.3 不应顺手删任何旧头。
-        """
+        """``X-Frame-Options: DENY`` 与 ``X-Content-Type-Options: nosniff`` 仍须存在。"""
         self.assertIn(
             'response.headers["X-Frame-Options"] = "DENY"',
             self.src,

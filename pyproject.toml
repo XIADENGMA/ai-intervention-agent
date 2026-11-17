@@ -57,13 +57,13 @@ dependencies = [
     "pydantic>=2.0.0",
     "plyer>=2.1.0",
     "psutil>=6.1.0",
-    # Pygments 没有被任何 ``import pygments`` 直接引用 —— 它是
+    # Pygments 没有被任何 ``import pygments`` 直接引用；它是
     # ``markdown`` 包的 ``codehilite`` 扩展运行时依赖，由
     # ``web_ui.py::setup_markdown`` 通过 ``use_pygments=True`` 激活
     # 触发（见 ``src/ai_intervention_agent/web_ui.py`` 里
     # ``_MD_EXTENSION_CONFIGS`` 的 ``codehilite`` 配置）。
     # ``markdown[pygments]`` 没有 PEP 508 extra，所以必须显式声明为
-    # first-class dep——否则 ``uv sync`` 在 transitive 解析失败 / pip
+    # first-class dep，否则 ``uv sync`` 在 transitive 解析失败 / pip
     # resolver 收紧时会悄悄少装 Pygments，运行时代码块会回落到无高亮的
     # ``<code>...``，且零报错。deptry 这类静态扫描会把它误标为 unused，
     # 不要因此删除。
@@ -72,13 +72,13 @@ dependencies = [
     "zeroconf>=0.146.0",
     "loguru>=0.7.3",
     "flasgger>=0.9.7",
-    # R21.4: brotli precompression for static assets (br > gzip > identity in
+    # brotli precompression for static assets (br > gzip > identity in
     # `web_ui_routes/static.py` negotiation). Saves additional 17-23% on top of
     # gzip on our largest assets (tex-mml-chtml.js: 264 KB gz → 204 KB br).
     # Already pulled in transitively via flask-compress[brotli], but declared
     # here as a first-class dep so `uv sync` / `pip install ai-intervention-agent`
     # always installs it explicitly.
-    # R875: 1.2.1 fixes an out-of-bounds write in the Brotli *decoder*
+    # 1.2.1+ fixes an out-of-bounds write in the Brotli decoder
     # (GHSA-9v8h-qqgm-4m35 / CVE-2026-111497, critical). httpx decodes
     # ``Content-Encoding: br`` replies with this package, so the floor moves up.
     "brotli>=1.2.1",
@@ -87,7 +87,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pre-commit>=4.0.0",
-    # R184：pytest >= 9.0.3 修复 CVE GHSA-6w46-j5rx-g56g（tmp_path
+    # pytest >= 9.0.3 fixes CVE GHSA-6w46-j5rx-g56g (tmp_path
     # symlink attack）。本仓所有测试已经在用 ``tmp_path`` 现代
     # fixture（不是 ``tmpdir``），破坏面不大；但仍紧跟最新 LTS。
     # 9.x 唯一 breaking 变更是私有 ``config.inicfg``（9.0.2 已加
@@ -95,12 +95,8 @@ dev = [
     "pytest>=9.0.3",
     "pytest-cov>=6.2.1",
     "pytest-timeout>=2.3.0",
-    # R305/R308：pytest-xdist 并行化（4 worker 把 tests/ 总时长从 ~191s 压到
-    # ~51s，3.7x 加速）。本仓 CI 显式使用 `-n 4 --dist=loadfile`：官方 xdist
-    # 语义保证同一文件里的测试留在同一 worker，保住 R72-A 这类 file-local
-    # 隔离边界；`worksteal` 会跨队列偷任务，曾被决策文档拒绝为污染风险。
-    # pytest.ini 不开 -n auto 默认，是因为开发者本地单测
-    # (`pytest path/to/test_x.py`) 不需要 xdist overhead。
+    # pytest-xdist：CI 用 ``-n 4 --dist=loadfile``，同文件测试留在同一 worker。
+    # pytest.ini 默认不开 -n，减轻本地单文件运行开销。
     "pytest-xdist>=3.6.0",
     "ruff>=0.8.0",
     "ty",
@@ -124,8 +120,7 @@ Changelog = "https://github.com/xiadengma/ai-intervention-agent/blob/main/CHANGE
 # 历史测试套件和 ``python -m ai_intervention_agent.server`` 用法。
 ai-intervention-agent = "ai_intervention_agent.server:_cli_main"
 
-# R76：迁入 src/ layout（PyPA / Hatch 推荐），让 editable install 与发布安装
-# 的 import 路径一致，避免开发环境靠 ``cwd`` 找模块。
+# PyPA src layout：editable 与 wheel 的 import 路径一致。
 # - wheel: 单一包 ``ai_intervention_agent``，对应 ``src/ai_intervention_agent/``
 # - sdist: 显式 include 仍然在仓库根的 templates/static/sounds/icons/config 模板
 #   等运行时数据资产，源码部分由 hatch 默认沿 wheel.packages 自动包含
@@ -137,11 +132,8 @@ packages = ["src/ai_intervention_agent"]
 "config.toml.default" = "ai_intervention_agent/config.toml.default"
 
 [tool.hatch.build.targets.sdist]
-# R76 起所有运行时资产（``templates/`` ``static/`` ``icons/`` ``sounds/``）都迁入
-# ``src/ai_intervention_agent/`` 包内，会随 wheel.packages 自动随 sdist 一并打包；
-# 此处仅再列出仓库根的 TOML 配置模板与说明文档。
-# JSONC 模板已在 R76 一并移除（详见 v1.5 之后单一 TOML 主线 +
-# config_manager 里的 v1.4 jsonc auto-migrate 路径）。
+# 运行时资产在 ``src/ai_intervention_agent/``，随 wheel.packages 打进 sdist。
+# 此处再列仓库根的 TOML 模板与说明文档。
 include = [
     "/src/ai_intervention_agent",
     "/config.toml.default",
@@ -179,8 +171,7 @@ ignore_missing_imports = true
 [dependency-groups]
 dev = [
     "pre-commit>=4.0.0",
-    # R184：与 ``[project.optional-dependencies].dev`` 同步——
-    # pytest 9.0.3 修复 GHSA-6w46-j5rx-g56g。
+    # 与 ``[project.optional-dependencies].dev`` 同步（pytest 9.0.3+）。
     "pytest>=9.0.3",
     "pytest-cov>=6.2.1",
     "pytest-timeout>=2.3.0",
@@ -193,20 +184,13 @@ dev = [
 ]
 
 [tool.coverage.run]
-# R76 src/ layout 改造后，测出 ai_intervention_agent.* 这些 import 名
-# 同时实际文件落在 src/ai_intervention_agent/ 下；显式列源码根，让
-# pytest-cov 在并行场景下正确归一覆盖率。
+# src layout：源码在 ``src/ai_intervention_agent/``，coverage 需显式列源码根。
 source = ["src/ai_intervention_agent"]
 # 测试时排除一次性 / 离线脚本，避免被算进 fail_under 红线（它们独立跑）
 omit = ["scripts/*", "tests/*", "*/test_*.py", "manual_test.py"]
 # 让 pytest-xdist / xfail 等场景正确合并多次 run 的 .coverage 数据
 parallel = true
-# R82：把 ``parallel = true`` 在仓库根撒下的 ``.coverage.<host>.<pid>.<rand>``
-# 中间文件挪到 ``.coverage_data/`` 子目录，避免污染 CI 工作目录 / artifacts。
-# coverage.py 5.x 起会自动创建 data_file 的父目录，所以 CI 不需要 mkdir；
-# ``.coverage_data/`` 已纳入 .gitignore（v1.5.39+）。
-# 本地开发者的 ``.coveragerc``（git untracked）也独立配了同款路径，两边
-# 行为一致；不会出现"我本地干净 / CI 还是撒"的漂移。
+# 并行 coverage 中间文件写到 ``.coverage_data/``（见 .gitignore）。
 data_file = ".coverage_data/coverage"
 
 [tool.coverage.report]
@@ -243,8 +227,7 @@ select = [
     "SIM",  # flake8-simplify — 简化代码模式
     "PIE",  # flake8-pie — 各种微小优化
     "PERF", # perflint — 性能反模式检测
-    "LOG",  # flake8-logging — 抓 root-logger 直调 / exc_info 误用，配合 R72-A
-    # 的 InterceptHandler 防回归
+    "LOG",  # flake8-logging — root logger / exc_info 误用
     "RUF", # Ruff 自有规则
 ]
 ignore = [
@@ -264,7 +247,7 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # 测试文件允许导入不在顶部（需要先修改 sys.path）
 "tests/*.py" = ["E402", "F841"]
-# server.py 特殊配置（R76 后 src layout 的入口模块）
+# server.py 入口：允许在 import 前改 sys.path
 "src/ai_intervention_agent/server.py" = ["E402"]
 
 [tool.ruff.format]

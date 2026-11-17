@@ -1,4 +1,4 @@
-"""R535 regression coverage for one-pass VS Code task image normalization."""
+"""One-pass VS Code task image normalization."""
 
 from __future__ import annotations
 

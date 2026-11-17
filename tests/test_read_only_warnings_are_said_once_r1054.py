@@ -1,31 +1,8 @@
-"""R1054 — a package folder that cannot be written to is warned about once, not at every Web UI start.
+"""A read-only install logs one WARNING per cause, not on every Web UI restart.
 
-Why this exists
----------------
-R755 made a package folder that cannot be written to (a system-wide install run by another user, a
-container with a read-only root, a read-only store such as Nix) harmless: the Web UI starts without a
-log file and says so.  It said so every time.  ``start_web_service`` runs again whenever the Web UI
-child has to be started again (it was closed, it crashed, the machine woke up), and each run logged a
-WARNING for the same folder that nobody can change from where the server runs; the MCP clients show
-the stderr of a server as errors, so a read-only install put one more red line into the log pane at
-every restart.  (The duplicate window of ``EnhancedLogger`` does not help: it is five seconds long.)
-
-What these tests pin
---------------------
-* ``EnhancedLogger.warning_once(cause, ...)``: the first message for a ``cause`` is a WARNING, every
-  later one for the same ``cause`` is a DEBUG line (still there for whoever looks); another ``cause``
-  starts again with a WARNING; two loggers do not share their causes; the arguments are passed on as
-  in ``warning``; several threads asking at once get exactly one WARNING.
-* ``_get_web_ui_log_path`` (the ``logs`` folder cannot be created) and ``start_web_service`` (the log
-  file cannot be opened) go through it: the causes are told apart by what failed *and* where, so a
-  second folder, or a folder that fails in the other way, is a new cause.
-* The conftest forgets the causes before each test (with the duplicate windows), so an earlier test
-  cannot make a later one see only DEBUG.
-
-Pattern: C (runtime) — the real functions run against real blocked folders (a file where the folder
-should be, a folder where the log file should be: no permission bits, so root is no exception).  The
-calls that reach ``warning`` and ``debug`` are counted on the logger, because the duplicate window
-would swallow a repeated identical line before any handler saw it.
+``EnhancedLogger.warning_once`` maps cause to one WARNING then DEBUG repeats. Log path creation and
+``start_web_service`` open failures use distinct causes. Tests use real blocked folders; conftest
+clears causes between tests.
 """
 
 from __future__ import annotations

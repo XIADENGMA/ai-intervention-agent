@@ -1,8 +1,7 @@
-"""R452 · Heavy asset budget / optionalization guard.
+"""Heavy VS Code asset budget guard.
 
-Packed VSIX size is already guarded by ``tests/test_vscode_vsix_size_budget.py``.
-This test catches a different failure earlier: a known heavy asset silently
-doubling while the total package still happens to fit under the packed limit.
+Packed VSIX size is covered by ``tests/test_vscode_vsix_size_budget.py``. This file
+catches a known heavy asset doubling while the packed total still fits the limit.
 """
 
 from __future__ import annotations
@@ -48,12 +47,9 @@ def test_known_heavy_assets_stay_inside_review_budgets() -> None:
 
 
 def test_asset_strategy_docs_record_offline_first_tradeoff() -> None:
-    en = (REPO_ROOT / "docs" / "perf-web-asset-pipeline.md").read_text(encoding="utf-8")
-    zh = (REPO_ROOT / "docs" / "perf-web-asset-pipeline.zh-CN.md").read_text(
-        encoding="utf-8"
-    )
+    en = (REPO_ROOT / "docs" / "performance.md").read_text(encoding="utf-8")
+    zh = (REPO_ROOT / "docs" / "performance.zh-CN.md").read_text(encoding="utf-8")
     for text in (en, zh):
-        assert "R452" in text
         assert "terminal-notifier" in text
         assert "MathJax" in text
         assert "offline" in text.lower() or "离线" in text

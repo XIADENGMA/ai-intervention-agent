@@ -1,51 +1,6 @@
-"""R904 (TODO "health/metrics 不再 import MCP 栈"): a health check must not cost the Web UI the MCP stack.
+"""Web UI health and metrics endpoints must not import the MCP stack.
 
-What was wrong. The Web UI subprocess answers ``/api/system/health`` and
-``/api/system/metrics``. To read two small facts, the helpers behind them imported the
-MCP server: ``_safe_uptime_seconds`` and ``_safe_build_info`` did
-``from ai_intervention_agent import server``, and the metrics lookup imported
-``mcp_tool_call_metrics`` (which imports fastmcp at its top). The first call of either
-endpoint loaded about 570 modules (fastmcp, mcp, pydantic, starlette, uvicorn,
-cryptography, ...) into a process that never runs any MCP code: in a real Web UI
-process (Python 3.13, 20 s old) the footprint went from 41.0 to 81.9 MiB and the call
-took 329 ms; it never came back, so a Prometheus scrape or a probe left the Web UI 41
-MiB heavier for good. And since ``server`` stamped "the start time" when it was first
-imported, the Web UI reported the age of its first health request as its uptime
-(0.27 s for a process that was 20.26 s old; ``aiia_uptime_seconds`` the same).
-
-What it is now. The start time and the build info live in ``process_meta``, which needs
-nothing but the standard library; ``web_ui`` imports it before Flask, ``server`` before
-fastmcp, so each process counts from its own start. The metrics helper only looks the
-MCP metrics module up in ``sys.modules`` (the counters are filled by the MCP
-middleware, which only the MCP process runs; in the Web UI process they are always
-empty, and "no module" renders exactly what "empty snapshots" did). Real Web UI
-process: +0.6 MiB and 70 ms on the first health call, uptime 20.243 s (real age
-20.25 s), the same for a scrape of ``/metrics`` first.
-
-What is checked.
-
-* In a fresh interpreter, built like the Web UI process (``WebFeedbackUI`` plus the
-  requests every used Web UI has answered), the MCP stack is not loaded before the
-  first health / metrics call and is not loaded after it, in either order (the first
-  call of one endpoint must not hide a load made by the other).
-* The uptime of the first answer counts from the start of the process (a pause taken
-  before the first request is part of it), in both endpoints.
-* ``process_meta`` imports nothing but the standard library, before and after the build
-  info was read.
-* No module of the Web UI side of the package imports the MCP stack (a static guard
-  for what the subprocess cannot see: a path nobody asked in the test).
-* ``web_ui`` imports ``process_meta`` before Flask and ``server`` before fastmcp (the
-  stamp is the first import), and ``server`` takes its start time and build info from
-  ``process_meta``, so the two processes use one definition.
-* The helpers read ``process_meta``; the metrics helper never imports.
-
-Against the code before the change 15 of these 44 tests fail (the other 29 guard what
-must stay true: both endpoints answer, the build info is still reported, no other module
-imports the MCP stack). And 25 hand-made breakages of the new code are each caught by at
-least one of them: importing the server or the counters module again (plainly, through
-importlib, through ``__import__``), stamping the start late, early, as zero or as an int,
-keeping a second start time or a build cache in ``server``, dropping a build field, and
-pulling a heavy import into ``process_meta``.
+Uptime and build info come from ``process_meta`` (stdlib only). Metrics read counters from ``sys.modules`` without importing fastmcp. Tests cover import order, uptime, and static guards on Web UI modules.
 """
 
 from __future__ import annotations

@@ -1,28 +1,8 @@
-"""R732: an open dialog is never inside the inert subtree, wherever it sits.
+"""Open dialogs must not sit inside an inert subtree.
 
-``inert`` is inherited: an element is inert when it, or any ancestor, carries
-the attribute. While a dialog is open the page behind it is made inert, and the
-helper that does so (``_setContainerSiblingsInert`` in ``app.js`` and
-``settings-manager.js``) used to mark only the direct children of
-``.container`` except the dialog. ``#settings-panel`` is a direct child, so it
-worked; ``#code-paste-panel`` sits two levels deeper
-(``.container > #content-container > .feedback-group``), so its ancestor
-``#content-container`` was made inert and, with it, the dialog itself: focus
-stayed on ``<body>``, typing did nothing, and the Insert button could not be
-clicked. The earlier invariants (R240, R244, R245) read the source text and so
-could not see it.
-
-This test runs the shipped helpers against the real template: the template is
-parsed into an element tree, a minimal DOM is built from it in Node, and for
-every ``role="dialog"`` it checks that
-
-* the dialog and everything above it stay interactive,
-* everything else under ``.container`` is inert (nothing behind the dialog can
-  be reached), and
-* closing the dialog leaves nothing inert.
-
-A synthetic, deeply nested dialog keeps the property covered even if the
-template changes shape.
+``_setContainerSiblingsInert`` inerted only direct ``.container`` children. Nested dialogs
+had an inert ancestor and could not take focus. Node tests run shipped helpers on the
+real template and a synthetic nested dialog.
 """
 
 from __future__ import annotations

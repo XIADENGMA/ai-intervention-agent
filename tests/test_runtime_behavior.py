@@ -1,12 +1,4 @@
-"""
-运行时行为正确性验证测试
-
-针对静态代码审查（Code Review）无法发现的缺陷类型：
-- Design Token Drift：硬编码颜色值 vs CSS 变量
-- I18n Bootstrap Failure：国际化 key 覆盖率与 locale 一致性
-- Configuration Propagation Gap：配置传播完整性
-- Integration Gap：跨模块数据流断裂
-"""
+"""跨文件运行时不变量：设计 token、i18n、配置传播与集成契约。"""
 
 import json
 import re
@@ -38,9 +30,7 @@ def _load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-# ============================================================================
-# 1. Design Token Drift（排查 Visual Regression）
-# ============================================================================
+# 1. Design Token Drift
 
 # 需要审计的 CSS 颜色属性
 _COLOR_PROPERTIES = (
@@ -105,47 +95,15 @@ class TestDesignTokenDrift(unittest.TestCase):
             self.fail("\n".join(msg_lines))
 
 
-# ============================================================================
-# 2. I18n Key Coverage（排查 I18n Bootstrap Failure）
-# ============================================================================
+# 2. I18n Key Coverage
 
 # 同时匹配：data-i18n / data-i18n-html / data-i18n-title / data-i18n-placeholder /
 # data-i18n-alt / data-i18n-value / data-i18n-aria-label。用 [\w-]* 支持含连字符的变体。
 _DATA_I18N_RE = re.compile(r'data-i18n(?:-[a-z][\w-]*)?="([^"]+)"')
-# 匹配翻译函数调用：
-#   - t('key')       — 主 i18n 入口（static/js/i18n.js 暴露 window.AIIA_I18N.t）
-#   - _t('key')      — multi_task.js 的内联封装
-#   - tl('key')      — 历史保留的 VSCode host 端快捷方式
-#   - hostT('key')   — VSCode 扩展主进程内的 i18n helper
-#   - __vuT('key')   — validation-utils.js 的本地 helper（避开 import 循环）
-#   - __domSecT('key') — dom-security.js 的本地 helper（同上）
-#   - __ncT('key')   — webview-notify-core.js 的本地 helper（P8 新增）
-#   - tOrFallback('key', params, fallback) — notification-manager.js 的本地 helper（R884）
-# 负向先行 ``(?<![.\w])`` 避免把 ``obj.t('foo')`` 这类属性访问误判成翻译。
+# 匹配 Web/VS Code 各 JS helper 的 ``t('key')`` 字面量调用（含 ``AIIA_I18N.t``、
+# ``tOrFallback``、``_resolveLabel`` 等）。``(?<![.\w])`` 排除 ``obj.t``。
+# 须与 ``scripts/check_i18n_orphan_keys.py::JS_T_CALL_RE`` 同步；``\(\s*`` 兼容 Prettier 换行。
 _JS_T_CALL_RE = re.compile(
-    # ``\(\s*`` 而不是 ``\(``：Prettier 把
-    # ``_tl("settings.openConfigInIdeOpened", "Opened with {editor}.")``
-    # 切成多行后第一参数前会带 ``\n      `` 缩进，旧正则 silent miss → 4 个
-    # 真在用的 key 被误判 dead；锁在 R18.3。必须与
-    # ``scripts/check_i18n_orphan_keys.py::JS_T_CALL_RE`` 同步。
-    #
-    # cr40 cycle health-fix #3：新增 ``AIIA_I18N.t(...)`` 命名空间调用
-    # 识别 — 多任务模块 ``multi_task.js`` 用 ``window.AIIA_I18N.t("...")``
-    # 调用 i18n，原正则因 ``(?<![.\w])`` 排除 dot-access 而漏识别，导致
-    # ``page.taskTabCopyHint`` 等被误判 dead。新增 ``|AIIA_I18N\.t``
-    # 旁支允许该 namespace。同步到 scripts/check_i18n_orphan_keys.py。
-    #
-    # a11y-audit-cycle-4 R259c：新增 ``_resolveLabel('key', fallback)``
-    # 识别 — ios_a2hs_hint.js 的本地 i18n helper（带 fallback 默认值，
-    # 用于 i18n 未就绪时 SSR/早期渲染兜底）。原正则只识别 ``_tl/_t``
-    # 标准 helper，``_resolveLabel`` 被漏导致 4 个真在用 key
-    # (page.iosA2hs.{title,desc,dismissAriaLabel,dismissTitle}) 误判
-    # dead。同步到 scripts/check_i18n_orphan_keys.py。
-    #
-    # R884：新增 ``tOrFallback('key', params, fallback)`` 识别 — notification-manager.js
-    # 的本地 helper（原来叫 ``t``，和 app.js 的全局 ``t`` 重名，改名后旧正则漏掉它，
-    # ``notify.newTask`` 等 7 个真在用的 key 被误判 dead）。同步到
-    # scripts/check_i18n_orphan_keys.py。
     r"""(?:(?<![.\w])(?:_?tl?|hostT|__vuT|__domSecT|__ncT|_resolveLabel|tOrFallback)|AIIA_I18N\.t)\(\s*['"]([a-zA-Z][a-zA-Z0-9_.]+)['"]\s*[,)]"""
 )
 
@@ -271,9 +229,7 @@ class TestI18nKeyCoverage(unittest.TestCase):
             self.fail("\n".join(lines))
 
 
-# ============================================================================
-# 3. Locale Parity（排查多语言文件结构漂移）
-# ============================================================================
+# 3. Locale Parity
 
 
 class TestLocaleParity(unittest.TestCase):
@@ -355,9 +311,7 @@ class TestLocaleParity(unittest.TestCase):
         )
 
 
-# ============================================================================
-# 4. Configuration Propagation（排查 Integration Gap）
-# ============================================================================
+# 4. Configuration Propagation
 
 
 class TestConfigPropagation(unittest.TestCase):
@@ -401,9 +355,7 @@ class TestConfigPropagation(unittest.TestCase):
         )
 
 
-# ============================================================================
-# 5. Extension Version Sanity（排查 Environment-specific Defect）
-# ============================================================================
+# 5. Extension Version Sanity
 
 
 class TestExtensionVersionSanity(unittest.TestCase):
@@ -459,9 +411,7 @@ class TestProjectMetadataConsistency(unittest.TestCase):
         self.assertEqual(vscode_pkg.get("license"), "MIT")
 
 
-# ============================================================================
-# 6. Static Resource Integrity（排查 Build-time Resource Resolution Failure）
-# ============================================================================
+# 6. Static Resource Integrity
 
 _TEMPLATE_SRC_RE = re.compile(
     r'(?:src|href)="((?:/static/|/icons/)[^"?]+|/manifest\.webmanifest)'
@@ -470,12 +420,7 @@ _JINJA_TAG_RE = re.compile(r"\{\{[^}]+\}\}")
 
 
 def _resolve_web_asset_path(ref: str) -> Path:
-    """把浏览器路由引用映射回仓库实体文件路径。
-
-    R76 src/ layout 后所有静态资源（``/static/`` ``/icons/`` ``/sounds/``
-    ``/fonts/`` ``/manifest.webmanifest``）都迁入 ``src/ai_intervention_agent/``
-    包内；除 manifest 锚点外，统一在路由前面拼包前缀即可。
-    """
+    """把 ``/static/`` 等浏览器路由映射到 ``src/ai_intervention_agent/`` 下实体文件。"""
     pkg_root = REPO_ROOT / "src" / "ai_intervention_agent"
     clean = _JINJA_TAG_RE.sub("", ref).rstrip("/")
     if clean == "/manifest.webmanifest":
@@ -557,9 +502,7 @@ class TestStaticResourceIntegrity(unittest.TestCase):
             )
 
 
-# ============================================================================
-# 7. API Response Schema（排查 Integration Gap / Config Propagation）
-# ============================================================================
+# 7. API Response Schema
 
 
 class TestAPIResponseSchema(unittest.TestCase):
@@ -631,9 +574,7 @@ class TestAPIResponseSchema(unittest.TestCase):
         )
 
 
-# ============================================================================
-# 8. Config Round-trip（排查 Configuration Propagation Gap）
-# ============================================================================
+# 8. Config Round-trip
 
 
 class TestFeedbackConfigRoundTrip(unittest.TestCase):
@@ -728,43 +669,13 @@ class TestNotificationConfigRoundTrip(unittest.TestCase):
         )
 
 
-# ============================================================================
-# 9. I18n Dead Key Detection（排查 Locale Drift）
-# ============================================================================
+# 9. I18n Dead Key Detection
 
 
 class TestI18nDeadKeys(unittest.TestCase):
-    """排查 Locale Drift：locale 文件中不应存在未被任何代码引用的 dead key
+    """locale 中不得有未被引用的 key；``_PRE_RESERVED_KEYS`` 按端跟踪预留给双端同步的 key。"""
 
-    注意 C10a（IG-8 §四 预留 key 清单）引入的**预留** key 需要显式豁免：
-    这些 key 已经**同步注入** Web UI 与 VSCode 插件两端的 locale（受
-    ``check_cross_platform_aiia_parity`` 守护跨端对齐），以便 C10b / C10c
-    落地三态面板时直接引用——避免"阶段 1 先各加两份、阶段 3 再合并"的改动发散。
-
-    C10b（BEST_PRACTICES_PLAN.tmp.md §T1 v3 §4）升级了反向闸门：原先
-    ``_PRE_RESERVED_KEYS`` 是 ``frozenset[str]``，"任一端消费"就触发 fail；
-    但 C10b 只先消费 Web 端（C10c 才消费 VSCode 端），旧闸门会在 C10b 阶段
-    误报。升级后的数据结构是 ``dict[str, frozenset[str]]``，value 是该 key
-    "需要哪些端都消费过才能从 allowlist 移除"——只有当实际消费端集合
-    **完全覆盖**预期集合时，反向闸门才 fail。这样：
-
-    * C10b 消费 web 端 → actual={web}，expected={web, vscode} → 不 fail（继续豁免）
-    * C10c 消费 vscode 端 → actual={web, vscode} == expected → fail，强制删除
-
-    删除后，普通 dead-key 检查会立即接管，保证新一轮 locale 改动不出 dead key。
-    """
-
-    # T1 · C10c 已完成（packages/vscode/webview.ts 注入了 13 个 data-i18n
-    # 与 ${tl(...)} SSR 调用，_collect_all_used_vscode_keys 也将 aiia.state.*
-    # 标记为 vscode 已消费），双端皆已消费 → 反向闸门移除豁免，普通 dead-key
-    # 检查接管。如果未来又新增"短期单端豁免"，再按 T1 v3 §4 的 dict[str, frozenset[str]]
-    # 形态填回；空字典 + skipTest 是常态。
-    #
-    # cr40 cycle health-fix #3：customSound.errors.* 系列 keys 用
-    # **dynamic-key 模式** 由 ``settings-manager.js`` 通过 ``let msgKey =
-    # "..."`` 变量赋值后用 ``t(msgKey)`` 调用，正则无法 trace 到字面 key。
-    # 除 generic 已被异常兜底路径直接 ``t("...")`` 消费外，其余 dynamic
-    # keys 加入 reserved set，避免 dead-key check 误报。
+    # dynamic-key（``t(msgKey)``）无法被正则扫描的 key 列入预留；空 dict 时 skip 反向闸门。
     _PRE_RESERVED_KEYS: dict[str, frozenset[str]] = {
         "settings.customSound.errors.invalidMime": frozenset({"web"}),
         "settings.customSound.errors.tooLarge": frozenset({"web"}),
@@ -772,20 +683,15 @@ class TestI18nDeadKeys(unittest.TestCase):
         "settings.customSound.errors.storageFailed": frozenset({"web"}),
         "settings.customSound.errors.decodeFailed": frozenset({"web"}),
         "settings.customSound.errors.durationTooLong": frozenset({"web"}),
-        # cr40 cycle health-fix #3 — ``settings.customSound.uploaded`` 是
-        # 上传成功提示，通过 i18n setter 路径触发；同 dynamic 模式。
+        # ``settings.customSound.uploaded``：dynamic-key 上传成功提示
         "settings.customSound.uploaded": frozenset({"web"}),
-        # R289 / cycle-27 t27-3：``_classifyFetchError`` 通过 helper 返回
-        # i18n key 字符串，在调用点写成 ``t(_classifyFetchError(error))``，
-        # JS_T_CALL_RE 只识别字面值 ``t('...')``，无法 trace dynamic 引用。
-        # 5 个 status.* fetch-error key 全部走 dynamic 模式，加入豁免清单。
+        # ``_classifyFetchError`` 返回的 status.* key 为 dynamic 引用
         "status.networkError": frozenset({"web"}),
         "status.networkOffline": frozenset({"web"}),
         "status.requestTimeout": frozenset({"web"}),
         "status.serverResponseInvalid": frozenset({"web"}),
         "status.uiRenderingError": frozenset({"web"}),
-        # R294 / cycle-28 t28-5：``_classifyHttpResponse`` 同 dynamic 模式
-        # (按 response.status 分类返回 i18n key)，2 个新 key 走豁免清单。
+        # ``_classifyHttpResponse`` 按 HTTP status 返回 dynamic i18n key
         "status.unauthorized": frozenset({"web"}),
         "status.serviceUnavailable": frozenset({"web"}),
         "status.badGateway": frozenset({"web"}),
@@ -872,22 +778,7 @@ class TestI18nDeadKeys(unittest.TestCase):
             )
 
     def test_pre_reserved_keys_not_yet_consumed(self):
-        """反向断言：``_PRE_RESERVED_KEYS`` 里 key 的实际消费端必须**真子集**于预期端。
-
-        C10b（BEST_PRACTICES_PLAN.tmp.md §T1 v3 §4）升级：原先只要任一端消费
-        就 fail，这会在 C10b（只消费 Web）阶段误报；升级后按端跟踪消费，只有
-        当 key 的实际消费端完全覆盖预期端集合时，本测试才 fail，强制提交者
-        从 ``_PRE_RESERVED_KEYS`` 移除该 key。
-
-        判定逻辑：
-            actual = {平台 | key 已被该平台代码引用（HTML data-i18n / JS t(...)）}
-            expected = _PRE_RESERVED_KEYS[key]
-            - 若 actual ⊇ expected（所有预期端都已消费）→ fail，必须从清单删除
-            - 否则（仍有端未消费）→ 通过
-
-        这样清单只会 "从多到少单向收敛"，不会变成"任一端消费就炸"的假警报，
-        也不会退化为"permanent backdoor"。
-        """
+        """预留 key 仅在各预期端都消费后才应从 ``_PRE_RESERVED_KEYS`` 移除。"""
         if not self._PRE_RESERVED_KEYS:
             self.skipTest("_PRE_RESERVED_KEYS 已清空，C10b / C10c 已全部消费")
 
@@ -916,9 +807,7 @@ class TestI18nDeadKeys(unittest.TestCase):
             )
 
 
-# ============================================================================
-# 10. Plugin Resource Bundle Completeness（排查 VSIX 打包产物缺失）
-# ============================================================================
+# 10. Plugin Resource Bundle Completeness
 
 
 class TestPluginResourceBundle(unittest.TestCase):
@@ -975,10 +864,7 @@ class TestPluginResourceBundle(unittest.TestCase):
         )
 
 
-# ============================================================================
 # 11. I18n Interpolation Placeholder Parity
-#     排查 Locale Drift / Silent Interpolation Failure
-# ============================================================================
 
 _PLACEHOLDER_RE = re.compile(r"\{\{(\w+)\}\}")
 
@@ -1038,10 +924,7 @@ class TestI18nPlaceholderParity(unittest.TestCase):
         self._check_parity(VSCODE_LOCALES_DIR, "VS Code")
 
 
-# ============================================================================
 # 12. CSS Variable Reference Integrity
-#     排查 Design Token Drift / Visual Regression
-# ============================================================================
 
 _CSS_VAR_USAGE_RE = re.compile(r"var\(--([a-zA-Z0-9_-]+)")
 _CSS_VAR_DEFINITION_RE = re.compile(r"--([a-zA-Z0-9_-]+)\s*:")
@@ -1100,10 +983,7 @@ class TestCSSVariableReferenceIntegrity(unittest.TestCase):
             )
 
 
-# ============================================================================
 # 13. Client-Server Route Alignment
-#     排查 Integration Gap / 404 Silent Failure
-# ============================================================================
 
 _JS_FETCH_ROUTE_RE = re.compile(r"""fetch\s*\(\s*['"]([^'"]+/api/[^'"?]+)""")
 _JS_FETCH_RELATIVE_RE = re.compile(
@@ -1202,10 +1082,7 @@ class TestClientServerRouteAlignment(unittest.TestCase):
             )
 
 
-# ============================================================================
 # 14. WebView Message Type Handler Matching
-#     排查 Integration Gap / Silent Message Drop
-# ============================================================================
 
 _POSTMESSAGE_TYPE_RE = re.compile(
     r"""postMessage\s*\(\s*\{[^}]*type\s*:\s*['"](\w+)['"]"""
@@ -1243,10 +1120,7 @@ class TestWebviewMessageTypeMatching(unittest.TestCase):
             )
 
 
-# ============================================================================
 # 15. Jinja2 Template Variable Injection
-#     排查 Environment-specific Defect / Template Render Failure
-# ============================================================================
 
 _JINJA2_VARIABLE_RE = re.compile(r"\{\{\s*(\w+)[\s|]")
 
@@ -1285,14 +1159,11 @@ class TestJinja2TemplateVariableInjection(unittest.TestCase):
             )
 
 
-# ============================================================================
 # 16. Theme Token Coverage
-#     排查 Visual Regression / Design Token Drift
-# ============================================================================
 
 
 class TestThemeTokenCoverage(unittest.TestCase):
-    """浅色主题 [data-theme='light'] 应覆盖 :root 中定义的所有关键 CSS 变量"""
+    """浅色主题 [data-theme='light'] 应覆盖 :root 中定义的所有 CSS 变量"""
 
     _CORE_TOKEN_PREFIXES = (
         "bg-",
@@ -1338,9 +1209,7 @@ class TestThemeTokenCoverage(unittest.TestCase):
             )
 
 
-# ============================================================================
-# 17. Locale Value Quality（排查细粒度显示问题）
-# ============================================================================
+# 17. Locale Value Quality
 
 
 class TestLocaleValueQuality(unittest.TestCase):
@@ -1369,7 +1238,7 @@ class TestLocaleValueQuality(unittest.TestCase):
                     issues.append(f"[{f.name}] {key}: 尾部/首部空白（'{val[:20]}…'）")
                 # 旧实现只数 ``{{`` / ``}}``（Mustache），引入 ICU subset 之后
                 # 会漏报 ``{count, plural, one {...}}`` 这类单大括号模板的不平
-                # 衡问题。改为统计单个 ``{`` 与 ``}`` 是否成对 —— 这同时覆盖
+                # 衡问题。改为统计单个 ``{`` 与 ``}`` 是否成对，这同时覆盖
                 # Mustache（每个占位符各自含一对）和 ICU（嵌套也必须配对）。
                 single_opens = val.count("{")
                 single_closes = val.count("}")
@@ -1392,10 +1261,7 @@ class TestLocaleValueQuality(unittest.TestCase):
         self._check_quality(VSCODE_LOCALES_DIR, "VS Code")
 
 
-# ============================================================================
 # 18. data-i18n Attribute Variant Coverage
-#     排查 I18n Bootstrap Failure —— 分别验证各 data-i18n-* 变体
-# ============================================================================
 
 _DATA_I18N_VARIANTS = {
     "data-i18n": re.compile(r'data-i18n="([^"]+)"'),
@@ -1438,10 +1304,7 @@ class TestDataI18nVariantCoverage(unittest.TestCase):
             )
 
 
-# ============================================================================
 # 19. TOML Config Structural Integrity
-#     排查 Configuration Schema Mismatch
-# ============================================================================
 
 
 class TestTOMLConfigIntegrity(unittest.TestCase):
@@ -1488,10 +1351,7 @@ class TestTOMLConfigIntegrity(unittest.TestCase):
         )
 
 
-# ============================================================================
 # 20. Locale Nesting Depth Consistency
-#     排查 Key Resolution Failure（嵌套结构不一致导致 t() 返回 undefined）
-# ============================================================================
 
 
 class TestLocaleNestingConsistency(unittest.TestCase):

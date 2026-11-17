@@ -1,4 +1,4 @@
-"""R656: ``_get_csp_nonce`` reuses the module-level Flask context helper."""
+"""``_get_csp_nonce`` reuses the module-level Flask context helper."""
 
 from __future__ import annotations
 

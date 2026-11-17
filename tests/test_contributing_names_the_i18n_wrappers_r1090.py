@@ -1,33 +1,18 @@
-"""R1090: the i18n wrapper checklist names the files that define each wrapper, and the regex it prints is the scanner's.
+"""CONTRIBUTING i18n wrapper table matches real definitions and the orphan-key scanner regex.
 
-``.github/CONTRIBUTING.md`` (and its Chinese twin) tells a contributor which i18n wrapper functions the project
-has, where each one is defined, and which regex has to learn a new wrapper.  Read against the code, the table
-was wrong in its first two rows:
+``.github/CONTRIBUTING.md`` (and zh-CN) lists each wrapper, its defining files, and the regex
+``scripts/check_i18n_orphan_keys.py`` must learn. Rows must match code: ``_t``/``t`` are not all in ``i18n.js``,
+and ``_tl`` lives in ``settings-manager.js`` as a no-arg fallback helper.
 
-* ``_t`` / ``t`` were said to live in ``static/js/i18n.js`` ("universal Web UI t()").  ``i18n.js`` defines the
-  namespace ``AIIA_I18N`` and its ``t``; the page's global ``t`` is ``app.js``'s, ``_t`` is ``multi_task.js``'s
-  (three more files keep a private copy of it), and the VS Code panel defines its own ``t`` in two scripts;
-* ``_tl`` was said to live in ``i18n.js`` and to be "t() + locale interpolation".  It is a helper of
-  ``settings-manager.js`` that returns a fallback string when the key is missing and takes no parameters.
+This module locks:
 
-A contributor who followed the table to ``i18n.js`` looked for the wrapper in a file that does not have it.  The
-older tests only check that a backticked identifier is a word of the code somewhere (R1089) and that a path
-exists (R1088); neither asks whether *that file* holds *that name*.
+* each table row names a regex-recognised wrapper defined in every listed file (comments excluded);
+* EN and zh-CN list the same wrappers in the same files;
+* every regex-recognised wrapper that exists in the repo appears in the table;
+* the printed "Regex pattern" block matches the scanner (placeholder name aside);
+* each documented file→name pair refers to a real definition in that file.
 
-What this module pins (facts, not wording):
-
-* every row of the wrapper table, on both pages, names a wrapper the call-site regex of
-  ``scripts/check_i18n_orphan_keys.py`` recognises, and the wrapper is defined in every file the row lists
-  (comments do not count);
-* the two pages list the same wrappers in the same files;
-* every wrapper that the regex recognises and that some script really defines is in the table;
-* the regex block printed under "Regex pattern" is the scanner's regex, apart from the placeholder name;
-* every ``file`` -> ``name`` pair of a living page names something that file defines (the checklist's five
-  "keeps its own copy of the wrapper list" entries are such pairs).
-
-The scanners are tested on small samples, so that a pin that matches nothing cannot pass unseen.
-
-Pattern: A (documentation vs. repository facts).
+Small samples keep false positives from passing silently.
 """
 
 from __future__ import annotations
@@ -64,7 +49,7 @@ SCRIPT_SUFFIXES = (".js", ".ts", ".mjs")
 PLACEHOLDER = "|YOUR_NEW_NAME"
 
 # the regex block sits under this marker on each page
-REGEX_MARKERS = {"en": "**Regex pattern**", "zh-CN": "**正则模式**"}
+REGEX_MARKERS = {"en": "Regex pattern:", "zh-CN": "正则模式："}
 
 # a ``file`` -> ``name`` pointer: the file defines the name
 POINTER = re.compile(

@@ -1,37 +1,14 @@
 #!/usr/bin/env python3
-"""CI 门禁：HTML 模板里不允许残留硬编码中文/日文/韩文文本节点或属性值。
+"""CI 门禁：HTML 模板里不允许残留硬编码 CJK 文本节点或属性值。
 
-背景
-----
-``templates/web_ui.html`` 是 Web UI 的唯一模板入口，所有用户可见文本都应通过
-``data-i18n`` / ``data-i18n-html`` / ``data-i18n-title`` / ``data-i18n-placeholder``
-/ ``data-i18n-alt`` / ``data-i18n-aria-label`` / ``data-i18n-value`` 等属性提供
-i18n key；元素内的英文默认文本只是「fallback」，运行时会被 ``translateDOM()``
-覆盖。因此：
+``web_ui.html`` 中用户可见文案应通过 ``data-i18n*`` 属性绑定 locale key；
+元素内英文仅为 fallback，运行时由 ``translateDOM()`` 覆盖。
 
-- 若 HTML 元素内文本含有 CJK 字符，说明漏打了 ``data-i18n*`` 属性。
-- 若 ``placeholder``/``title``/``aria-label``/``alt``/``value`` 等属性值含 CJK，
-  同样说明缺少配对的 ``data-i18n-*`` 变体。
+用 ``HTMLParser`` 扫描：文本节点或属性值含 CJK 即违规；``<script>`` /
+``<style>`` 内容跳过。同行 ``<!-- aiia:i18n-allow-cjk -->`` 可豁免。
 
-实现
-----
-- 逐行扫描 ``templates/web_ui.html``。
-- 使用 ``html.parser.HTMLParser`` 逐 token 解析，命中：
-    * 文本节点含 CJK 字符；
-    * 标签属性值含 CJK 字符。
-- ``<script>`` / ``<style>`` 的 raw 内容不参与 CJK 检查（它们是脚本/样式，
-  不是用户文本）。
-- 同样支持 ``<!-- aiia:i18n-allow-cjk -->`` 注释在同一行豁免，但默认不鼓励。
-
-退出码
-------
-- 0：模板中无硬编码 CJK 用户文本。
-- 1：至少有一个违反项；逐行输出位置与上下文。
-- 2：配置错误（``TEMPLATE_PATH`` 解析后指向不存在的文件）。R100 之前
-  这条路径返回 0（silent skip），与 R88 修复 brand-color guard 时的
-  ``DEFAULT_ROOT`` 漂移问题完全同源——R76 重布局把 ``static/`` 挪进
-  ``src/ai_intervention_agent/`` 包内时也可能动 ``templates/``，这里
-  改成 fail-loud 阻止类似 silent breakage 复发。
+退出码：``0`` 无违规；``1`` 有违规；``2`` ``TEMPLATE_PATH`` 不存在（配置漂移，
+不 silent skip）。
 """
 
 from __future__ import annotations
@@ -123,7 +100,7 @@ def main() -> int:
             f"  This is a configuration drift, not 'OK' — the template either\n"
             f"  moved (update TEMPLATE_PATH in scripts/check_i18n_html_coverage.py)\n"
             f"  or got accidentally deleted. Failing loud (exit 2) instead of\n"
-            f"  silently skipping (R100; matches R88's fix on brand-color guard).",
+            f"  silently skipping.",
             file=sys.stderr,
         )
         return 2

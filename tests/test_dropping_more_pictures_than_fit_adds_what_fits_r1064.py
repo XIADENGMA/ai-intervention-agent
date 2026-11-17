@@ -1,38 +1,10 @@
-"""R1064 — dropping more pictures than fit adds the ones that fit, then says the limit was reached.
+"""A drop adds pictures until the strip is full, then reports the limit once.
 
-Why this exists
----------------
-At most ``MAX_IMAGE_COUNT`` (10) pictures go with an answer.  The three ways to add pictures
-treated a number above that differently:
+At most ``MAX_IMAGE_COUNT`` (10) images. Dropping more than fit used to refuse the whole drop.
+Now each file goes through ``handleFileUpload`` like a pick; a full strip still rejects immediately.
+Limit messages follow per-file refusal reasons from ``_failureReasonByFile``. VS Code has no drop target.
 
-* picking in the file dialog and pasting add as many as fit (``handleFileUpload`` hands every file
-  to ``addImageToList``, which refuses what does not fit, one by one);
-* **dropping refused the whole drop**: ``dropHandler`` added the number of pictures already in the
-  strip to the number of files dropped and, above 10, showed "at most 10 images" and added
-  *nothing*.  Eight pictures in the strip and five dropped: none of the five came in, although two
-  would have fitted; the same for twelve files dropped on an empty strip, where ten fit.
-
-Decision 52A (the person who owns the page): a drop adds what fits first, then says that the limit
-was reached.  The drop of more than fits is no longer a special case:
-
-* with room for at least one picture, every file goes through ``handleFileUpload`` like a pick
-  does (one summary: "Processed: 2/5 files successful"), and **after** the summary the limit is
-  said once ("at most 10 images") if a file was refused *because the strip was full*: a file that
-  was refused for its own reason (a PDF, a file too large) is not the limit's doing, so five files
-  of which three were PDFs and two fitted say nothing about a limit;
-* a strip that is full already says so at once and processes nothing, as before.
-
-The reason of each refusal is the one R1019 keeps by file (``_failureReasonByFile``), so the notice
-does not need a state of its own, and a file dropped again after room was made is not marked by
-its earlier refusal (``addImageToList`` forgets the old reason first).  The list of a drop is read
-at once: the browser empties it when the event is over, and the upload waits between groups.
-
-The panel of the VS Code extension has no drop target for pictures (it takes them from the
-picker, the paste and the clipboard), so there is nothing to change there.
-
-Pattern: C (runtime) — the real ``image-upload.js`` and its minified copy in a Node ``vm`` with the
-stand-ins of R561/R736/R1019 (a live file list, a compression that can be held) and the listeners
-that ``initializeDragAndDrop`` puts on the document.
+Node runs real ``image-upload.js`` with drag/drop listeners stubbed.
 """
 
 from __future__ import annotations

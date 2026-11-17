@@ -1,32 +1,10 @@
-"""R1050 — "Insert code" in the VS Code panel tells the listeners of the feedback box, as the page does.
+"""Panel "Insert code" must dispatch a bubbling ``input`` after updating the feedback box.
 
-Why this exists
----------------
-The page's ``insertCodeBlockIntoFeedbackTextarea`` raises one bubbling ``input`` event after it
-writes the box (R734), so that everything that mirrors the box learns about the edit, among it the
-typing marker of the auto-submit countdown: while somebody typed within the last 10 s, a task that
-is about to close is extended by a minute instead of sending the draft.
+The web UI raises ``input`` so countdown typing-hold and slash UI see programmatic edits.
+The panel used to update value and mimic two listener side effects by hand.
 
-The panel's function of the same name wrote ``textarea.value`` and then copied two of the effects
-of its ``input`` listener by hand (the in-memory draft, the height and the saved state) and none of
-the others.  The typing marker was missing: a draft that "Insert code" had just changed was sent
-at zero as it stood, while the same code pasted with the keyboard (which raises ``input``) held
-the countdown.  The slash-command popup listens to ``input`` too and was not told either.
-
-The fix is the one the page got and ``restoreUnsentText`` of the panel already uses: after value,
-selection and focus are final, raise one bubbling ``input`` event and let the listener do its
-work.  Nothing is copied by hand any more.
-
-What these tests pin
---------------------
-* the box gets the fence at the caret exactly as before, one ``input`` event follows it, and the
-  event comes after value, selection and focus are final;
-* the real ``input`` listener of ``setupEventListeners`` (cut out of the source and run) marks the
-  box as typed into, stores the draft and asks for the height and the saved state, so after
-  "Insert code" the countdown hold applies (``isUserActivelyTyping()``);
-* nothing is written, and no event is raised, when there is nothing to insert or no box.
-
-Pattern: C (runtime) — the real functions run in Node over a stub of the box.
+Tests run the real insert helper in Node: one ``input`` after focus/selection are set,
+listener updates draft and typing hold, no-op when there is no box or content.
 """
 
 from __future__ import annotations
@@ -85,6 +63,7 @@ const document = { getElementById: (id) => (id === 'feedbackText' && present ? t
 let activeTaskId = 'task-a';
 const taskTextareaContents = {};
 let lastFeedbackTypingAtMs = 0;
+let lastFeedbackTypingTaskId = null;
 let resized = 0;
 let persisted = 0;
 function autoResizeFeedbackTextarea() { resized += 1; }

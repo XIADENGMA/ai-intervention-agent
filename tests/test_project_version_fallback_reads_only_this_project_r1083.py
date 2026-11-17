@@ -1,31 +1,8 @@
-"""R1083: the ``pyproject.toml`` fallback of ``get_project_version()`` reads this project's file, nobody else's.
+"""``get_project_version()`` must read this project's ``pyproject.toml``, not a host project's.
 
-Why this exists
----------------
-``web_ui.get_project_version()`` asks the installed metadata first (``importlib.metadata``), and when a copy has no
-``dist-info`` (it runs from source, or it is vendored into another project's tree) it reads ``project.version``
-from the ``pyproject.toml`` two directories above the module, without asking whose file that is.  A copy vendored
-as ``<project>/vendor/ai_intervention_agent/`` therefore announced the version of ``<project>`` as its own, in the
-page footer, in ``/api/system/health`` (``version``) and in the ``aiia_build_info`` metric: the same hole as the
-git commit of R1081, with less to lose, a wrong label.  The regex that reads the file when it cannot be parsed
-took the first ``version = "..."`` anywhere in the text, so ``target-version = "py311"`` of a ``[tool.ruff]`` table
-or the ``version`` of ``[tool.commitizen]`` could be taken for the version.
-
-What this module pins
----------------------
-* a copy next to a ``pyproject.toml`` of another project reports ``unknown``, not that project's version, for a
-  file that parses and for one that does not; a file with no project name, a name that is not text, a name that
-  only contains this project's, or no ``[project]`` table is not this project's either;
-* this project's file is found under any spelling of its name (case and ``-`` ``_`` ``.`` do not matter, as for
-  pip), by the parser and, when the file cannot be parsed, by the regex, which reads whole lines of the
-  ``[project]`` table only;
-* the installed metadata still comes first, whatever file sits next to the copy;
-* the helper that decides whose name it is compares the way pip does.
-
-That this checkout gets its own version from its own ``pyproject.toml`` is pinned by
-``test_bug3_project_version_resolution.py``.
-
-Pattern: runtime contract (``get_project_version`` called from layouts built in temporary directories).
+When ``importlib.metadata`` has no dist-info, the fallback walks up to ``pyproject.toml`` and
+must match ``[project].name`` (pip-normalized spelling). Unparsed files use a regex limited to
+the ``[project]`` table. Installed metadata still wins.
 """
 
 from __future__ import annotations

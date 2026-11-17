@@ -1,31 +1,7 @@
-"""R137 · Feedback textarea 高度持久化契约测试。
+"""Feedback textarea height persists in ``localStorage`` across reloads.
 
-背景
-----
-``.feedback-textarea`` 已经支持 CSS ``resize: vertical``，用户可以拖
-拽调整高度。但每次刷新 / 新会话后高度都会重置回 ``min-height: 180px``
-默认值。R137 把高度持久化到 ``localStorage``，下次进 web UI 自动恢
-复——对齐 ``mcp-feedback-enhanced`` v2.4.3 "Input Height Memory" 体感。
-
-设计契约（5 个 invariant class，共 18 cases）：
-
-1. **JS 模块文件存在 + 关键常量** — STORAGE_KEY / SCHEMA_VERSION /
-   MIN_HEIGHT_PX / MAX_HEIGHT_PX / DEBOUNCE_MS / TARGET_ID 锁定。
-
-2. **API 函数签名** — readPersistedHeight / persistHeight /
-   applyPersistedHeight / setupResizeObserver / init 在 source 中可
-   见，``window.AIIA_FEEDBACK_TEXTAREA_HEIGHT`` 暴露完整 API。
-
-3. **clamp 与容错** — clamp 防止极端值；persistHeight 拒绝非数字；
-   readPersistedHeight 容错（无 / 损坏 / schema 不匹配 / 数值非法）。
-
-4. **HTML 集成** — web_ui.html 引用 ``feedback_textarea_height.js``
-   带 ``?v={{ feedback_textarea_height_version }}`` 与 ``defer`` +
-   ``nonce``；``_get_template_context`` 返回
-   ``feedback_textarea_height_version``。
-
-5. **ResizeObserver 优先 + fallback** — source 内含 ``ResizeObserver``
-   primary path + ``mouseup`` / ``touchend`` fallback。
+五组检查：模块常量、公开 API、clamp 与损坏数据容错、``web_ui.html`` 脚本引用与
+版本号、ResizeObserver 主路径与 ``mouseup``/``touchend`` 回退。
 """
 
 from __future__ import annotations
@@ -66,7 +42,7 @@ def _read_web_ui_py() -> str:
 
 
 # ----------------------------------------------------------------------------
-# 1. 文件 + 关键常量
+# 1. 文件与常量
 # ----------------------------------------------------------------------------
 
 
@@ -74,11 +50,11 @@ class TestModuleFileAndConstants(unittest.TestCase):
     def test_js_file_exists(self) -> None:
         self.assertTrue(
             JS_PATH.exists(),
-            "feedback_textarea_height.js 必须存在（R137 模块入口）",
+            "feedback_textarea_height.js 必须存在",
         )
 
     def test_storage_key_v1(self) -> None:
-        # localStorage key 与 R130 quick_phrases 同款命名风格
+        # localStorage key 与 quick_phrases 同款命名风格
         self.assertIn(
             'STORAGE_KEY = "aiia.feedbackTextareaHeight.v1"',
             _read_js(),
@@ -94,7 +70,7 @@ class TestModuleFileAndConstants(unittest.TestCase):
         self.assertIn("MAX_HEIGHT_PX = 800", src)
 
     def test_debounce_constant_reasonable(self) -> None:
-        # 150ms debounce — 用户拖动停手后写盘
+        # 150ms debounce：用户拖动停手后写盘
         self.assertIn("DEBOUNCE_MS = 150", _read_js())
 
     def test_target_id_matches_html(self) -> None:
@@ -253,8 +229,7 @@ class TestResizeObserverWithFallback(unittest.TestCase):
         self.assertIn('addEventListener("touchend"', src)
 
     def test_setup_returns_mode_marker(self) -> None:
-        # 返回 binding 结构含 observer + mode，让单元测试 + 调试能检测当前路径。
-        # R452 后 binding 同时承载 active lifecycle state，避免 repeat init 泄漏。
+        # binding 含 observer + mode 与 active lifecycle state，便于测试与防重复 init 泄漏。
         src = _read_js()
         self.assertIn('binding.mode = "resize_observer"', src)
         self.assertIn('binding.mode = "mouseup_fallback"', src)

@@ -1,38 +1,10 @@
-"""R224 / Cycle 12 · F-cycle11-3: per-provider notification dashboard invariant.
+"""Grafana per-provider notification dashboard invariant.
 
-Sibling of `tests/test_grafana_dashboard_invariant_r220.py`. R220 ships
-the **overview** Grafana dashboard with 7 high-signal panels covering
-SSE health, token age, and aggregate notification health. R224 adds a
-**drill-down** dashboard focused entirely on per-provider notification
-metrics (R142 / R145 / R191) — useful when the overview's aggregate
-`delivery_success_rate` panel turns red and ops needs to identify
-*which* provider is at fault.
-
-This test enforces the same silent-decay shield contracts as R220:
-
-1. JSON parses successfully.
-2. `schemaVersion` is within the Grafana 10–11 supported range.
-3. UID is the stable `aiia-notification-providers-r224` (referenced
-   in `docs/observability/README{,.zh-CN}.md`).
-4. Title mentions both "AI Intervention Agent" and "Notification" so
-   Grafana's search bar can find it alongside the overview.
-5. Panel count is locked at 6.
-6. Each panel has a non-empty + globally-unique title.
-7. Each panel has ≥ 1 target, each target uses the `${DS_PROMETHEUS}`
-   template variable (no hardcoded datasource UID).
-8. **Core invariant** (same as R220): every `aiia_*` metric name
-   referenced by any panel target expr must substring-appear in
-   `src/ai_intervention_agent/web_ui_routes/system.py`. This is the
-   `/metrics` ↔ dashboard parity contract.
-9. Each panel target expr breaks down by `provider` (either via
-   `sum by (provider)` aggregation or by carrying a `{{provider}}`
-   legend, since R142 / R145 metrics already carry the label
-   natively). Without this, the dashboard degrades silently into a
-   duplicate of R220's overview.
-10. README cross-references the dashboard file by name in both
-    EN and zh-CN.
-
-Implemented 2026-05-14, 14 cases / ~24 subtests.
+Drill-down dashboard alongside the overview: panels break down notification
+metrics by ``provider``. Same decay checks as the overview test: JSON shape,
+``schemaVersion``, stable UID, panel titles, ``${DS_PROMETHEUS}`` datasources,
+every ``aiia_*`` metric in targets must appear in ``system.py``, and README
+links in EN and zh-CN.
 """
 
 from __future__ import annotations
@@ -95,14 +67,14 @@ class TestDashboardFileExistsAndParses(unittest.TestCase):
     def test_dashboard_file_exists(self) -> None:
         self.assertTrue(
             DASHBOARD_PATH.is_file(),
-            f"R224 dashboard JSON missing: {DASHBOARD_PATH}",
+            f"dashboard JSON missing: {DASHBOARD_PATH}",
         )
 
     def test_dashboard_json_parses(self) -> None:
         try:
             data = _load_dashboard()
         except json.JSONDecodeError as exc:
-            self.fail(f"R224 dashboard JSON is not valid: {exc}")
+            self.fail(f"dashboard JSON is not valid: {exc}")
         self.assertIsInstance(data, dict)
 
 
@@ -152,7 +124,7 @@ class TestDashboardPanelLayout(unittest.TestCase):
             len(panels),
             self.EXPECTED_PANEL_COUNT,
             (
-                f"R224 dashboard panel count drifted: expected "
+                f"dashboard panel count drifted: expected "
                 f"{self.EXPECTED_PANEL_COUNT}, got {len(panels)}. If "
                 "you intentionally added / removed panels, also update "
                 "EXPECTED_PANEL_COUNT here."
@@ -196,26 +168,10 @@ class TestDashboardDatasourceBinding(unittest.TestCase):
 
 
 class TestMetricNameParityWithSystemPy(unittest.TestCase):
-    """8. Every `aiia_*` metric in target exprs is produced by system.py.
+    """Every ``aiia_*`` metric in panel targets must be produced by system.py.
 
-    Two acceptance paths because per-provider notification families are
-    emitted via ``f"aiia_notification_{metric_suffix}"`` dynamic
-    construction (see system.py ``_per_provider_field_specs`` at the
-    R142 section), so the full literal name never appears:
-
-    - **Direct hit**: the full metric name appears verbatim somewhere
-      in system.py (covers static metric names like
-      ``aiia_notification_send_duration_seconds`` and
-      ``aiia_notification_attempts_total`` which has a docstring
-      mention plus the f-string assembly site).
-    - **Suffix hit**: the metric has the ``aiia_notification_`` prefix
-      AND the remaining suffix appears as a quoted string in system.py
-      AND ``aiia_notification_`` appears anywhere (the f-string
-      assembly anchor). This catches the dynamically-emitted families:
-      success_rate / avg_latency_ms / success_streak / failure_streak
-      etc. The contract is that any future contributor renaming the
-      suffix tuple in ``_per_provider_field_specs`` must also update
-      this dashboard.
+    Direct match, or ``aiia_notification_`` prefix plus suffix quoted in
+    ``_per_provider_field_specs`` dynamic assembly.
     """
 
     def _metric_is_produced_by_system_py(self, metric: str, system_source: str) -> bool:
@@ -258,14 +214,14 @@ class TestMetricNameParityWithSystemPy(unittest.TestCase):
                 f"  - {lab}: {names}" for lab, names in sorted(missing.items())
             )
             self.fail(
-                "R224 dashboard references metric names not produced by "
+                "dashboard references metric names not produced by "
                 "src/ai_intervention_agent/web_ui_routes/system.py — "
                 "rename drift or typo. Mismatches:\n" + details
             )
 
 
 class TestPerProviderBreakdown(unittest.TestCase):
-    """9. Each panel actually drills down by provider — otherwise we're
+    """9. Each panel drills down by provider. Otherwise we're
     not really a drill-down dashboard but a duplicate of the overview."""
 
     def test_each_panel_breaks_down_by_provider(self) -> None:
@@ -285,11 +241,11 @@ class TestPerProviderBreakdown(unittest.TestCase):
                     has_provider_breakdown,
                     (
                         f"Panel {panel.get('title', '?')} does not appear "
-                        "to break down by `provider` — either the expr "
+                        "to break down by `provider`. Either the expr "
                         "lacks `sum by (provider)` aggregation or the "
                         "legendFormat lacks `{{provider}}` placeholder. "
                         "Without provider breakdown this dashboard "
-                        "duplicates R220's aggregate view."
+                        "duplicates the aggregate-only overview."
                     ),
                 )
 
@@ -304,7 +260,7 @@ class TestReadmeCrossReference(unittest.TestCase):
             text,
             (
                 "docs/observability/README.md does not reference "
-                "the R224 drill-down dashboard filename. Users will "
+                "the drill-down dashboard filename. Users will "
                 "import the overview but never discover the drill-down."
             ),
         )
@@ -313,7 +269,7 @@ class TestReadmeCrossReference(unittest.TestCase):
             text,
             (
                 "docs/observability/README.md does not reference "
-                "the R224 dashboard uid (aiia-notification-providers-r224)."
+                "dashboard uid aiia-notification-providers-r224."
             ),
         )
 
@@ -322,12 +278,12 @@ class TestReadmeCrossReference(unittest.TestCase):
         self.assertIn(
             "grafana-dashboard-notification-providers.json",
             text,
-            "docs/observability/README.zh-CN.md does not reference the R224 dashboard filename.",
+            "docs/observability/README.zh-CN.md does not reference the drill-down dashboard filename.",
         )
         self.assertIn(
             "aiia-notification-providers-r224",
             text,
-            "docs/observability/README.zh-CN.md does not reference the R224 dashboard uid.",
+            "docs/observability/README.zh-CN.md does not reference dashboard uid aiia-notification-providers-r224.",
         )
 
 

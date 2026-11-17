@@ -1,10 +1,8 @@
-"""R726 · the ``[feedback] local_image_dirs`` setting.
+"""``[feedback] local_image_dirs`` config.
 
-One list decides which folders prompt images may be read from: ``["auto"]`` is
-the default (workspace folders reported by the MCP client plus the temp
-directory), ``[]`` switches the feature off, anything else names folders. These
-tests pin the model, the shipped default file and the user documentation to the
-same behaviour, and keep the setting aligned with its sibling ``skill_dirs``.
+``["auto"]`` (default) uses MCP workspace folders plus the temp directory;
+``[]`` disables reads; any other list names explicit folders. Pins the model,
+shipped default, docs, and parity with ``skill_dirs``.
 """
 
 from __future__ import annotations

@@ -1,27 +1,18 @@
 """CLI · ``ai-intervention-agent --version`` / ``--help`` 回归测试。
 
-设计目标
-========
+PyPI 工具（pip / ruff / uv 等）普遍支持 ``--version`` 和 ``--help``。
+v1.6.4 之前本项目没有这层 CLI：``uvx ai-intervention-agent --version``
+会直接进入 ``mcp.run(transport="stdio")`` 并在 stdin 上挂起。
 
-PyPI 工具的事实标准（pip / ruff / uv / black / fastmcp 自己）都支持
-``--version`` 和 ``--help``。本项目在 v1.6.4 之前没有这层 CLI——用户输入
-``uvx ai-intervention-agent --version`` 会被 ``mcp.run(transport="stdio")``
-当作纯 MCP server 启动，永远 hang 在 stdin EOF 上，得 Ctrl+C 才能退。
+本文件守护四条 invariant：
 
-本测试守护四条 invariant：
+1. ``--version`` / ``-V``：``sys.exit(0)``，stdout 含包名与版本号；
+2. ``--help`` / ``-h``：``sys.exit(0)``，stdout 含 ``usage:``；
+3. 未知 flag：``sys.exit(2)``，stderr 含 ``unrecognized arguments``；
+4. 无参数：fall through 到 stdio loop；mock ``mcp.run`` 确认它被调用一次，
+   且 argv 解析不抛 ``SystemExit``。
 
-1. ``--version`` / ``-V``：``sys.exit(0)``，stdout 包含 ``ai-intervention-agent`` +
-   版本号；
-2. ``--help`` / ``-h``：``sys.exit(0)``，stdout 含 ``usage:`` 段；
-3. 未知 flag：``sys.exit(2)``（argparse 默认），stderr 含 ``unrecognized
-   arguments``；
-4. 无参数（MCP client 调起的默认调用形态）：fall through 到 stdio loop——
-   测试时 mock ``mcp.run`` 验证它**确实**被调用一次，且 argv 解析不抛
-   ``SystemExit``。
-
-这四条守护"CLI 改造没有破坏 MCP client 调用契约"——任何后续修改
-（加新 flag、改 help 文本）都必须先过这四条 invariant，避免悄悄回归到
-"--version hang 永远"的旧 bug。
+新增 flag 或 help 改动须先过这四条，避免 MCP client 默认调用被破坏。
 """
 
 from __future__ import annotations
@@ -53,9 +44,8 @@ class TestBuildArgParser(unittest.TestCase):
     def test_version_action_is_registered(self) -> None:
         """``--version`` 必须存在且 ``action == "version"``。
 
-        避免后续重构误改成 ``store_true`` 之类需要手工 print + sys.exit
-        的形态——argparse 自带的 ``action="version"`` 是唯一不会留 bug
-        余地的实现。
+        避免误改成 ``store_true`` 等需手工 print + sys.exit 的形态；
+        argparse 自带的 ``action="version"`` 更不容易留坑。
         """
         parser = server._build_arg_parser()
         actions = {a.option_strings[0]: a for a in parser._actions}
@@ -82,9 +72,8 @@ class TestMainCliVersionFlag(unittest.TestCase):
     def _run_main_capture(self, argv: list[str]) -> tuple[int, str, str]:
         """运行 ``server.main(argv)``，捕获 (exit_code, stdout, stderr)。
 
-        ``main`` 的 stdio loop 路径不会触发——argparse ``--version`` 在
-        ``sys.exit(0)`` 之前已经退出。但万一以后有 regression，``mcp.run``
-        被 patch 成 no-op，避免测试 hang。
+        ``--version`` 会在进入 stdio loop 前 ``sys.exit(0)``。
+        将 ``mcp.run`` patch 成 no-op，避免 regression 时测试挂起。
         """
         stdout = io.StringIO()
         stderr = io.StringIO()
@@ -122,8 +111,8 @@ class TestMainCliVersionFlag(unittest.TestCase):
         self.assertIn("ai-intervention-agent", out)
 
     def test_version_output_matches_resolve_server_version(self) -> None:
-        """打印的版本号必须与 ``_resolve_server_version()`` 一致——避免
-        两条版本号路径漂移（一条进 MCP initialize，一条进 CLI）。"""
+        """打印的版本号须与 ``_resolve_server_version()`` 一致，
+        避免 MCP initialize 与 CLI 两条路径漂移。"""
         _, out, _ = self._run_main_capture(["--version"])
         expected = server._resolve_server_version()
         self.assertIn(expected, out)
@@ -171,8 +160,7 @@ class TestMainCliHelpFlag(unittest.TestCase):
         self.assertIn("--version", out)
 
     def test_help_mentions_mcp_or_stdio_context(self) -> None:
-        """help 应当让"不知道这是个 MCP server"的新用户也能搞清楚——
-        epilog 里有 stdio / MCP 提示。"""
+        """help 应让不熟悉 MCP 的用户能看懂；epilog 含 stdio / MCP 提示。"""
         _, out, _ = self._run_main_capture(["--help"])
         out_lower = out.lower()
         self.assertTrue(
@@ -213,10 +201,10 @@ class TestMainCliUnknownFlag(unittest.TestCase):
 
 
 class TestMainCliBackwardCompat(unittest.TestCase):
-    """无参数调用：必须 fall through 到 ``mcp.run``，保持 MCP client 契约。
+    """无参数调用须 fall through 到 ``mcp.run``，保持 MCP client 契约。
 
-    这是最关键的契约——Cursor / Claude Desktop / mcp-cli 默认调起本 binary
-    时 ``sys.argv[1:] == []``。本类守护此路径**不**被 argparse 截掉。
+    Cursor / Claude Desktop / mcp-cli 默认调起时 ``sys.argv[1:] == []``。
+    本类守护此路径不被 argparse 截掉。
     """
 
     def test_no_args_falls_through_to_mcp_run(self) -> None:
@@ -239,7 +227,7 @@ class TestMainCliBackwardCompat(unittest.TestCase):
         )
 
     def test_no_args_uses_stdio_transport(self) -> None:
-        """``mcp.run`` 必须以 ``transport='stdio'`` 调起——MCP 协议契约。"""
+        """``mcp.run`` 必须以 ``transport='stdio'`` 调起（MCP 协议契约）。"""
         called = []
 
         def _fake_run(*args, **kwargs):
@@ -254,13 +242,12 @@ class TestMainCliBackwardCompat(unittest.TestCase):
         )
 
     def test_none_argv_skips_argparse(self) -> None:
-        """``main(None)`` 必须**跳过** argparse 直接走 stdio loop——这是
-        保护历史测试套件的关键契约。
+        """``main(None)`` 必须跳过 argparse，直接走 stdio loop。
 
-        否则 pytest 自己的 sys.argv（带 ``-v`` / ``-q`` / 路径等 flag）会被
-        argparse 当成 server CLI flag，整套 ``test_server_functions::TestMain``
-        / ``test_server_main_retry_backoff`` / ``test_diagnostic_event_log_r40``
-        都会炸 ``argparse.SystemExit(2)``。
+        否则 pytest 的 sys.argv（``-v`` / ``-q`` / 路径等）会被当成 server flag，
+        整套 ``test_server_functions::TestMain``、
+        ``test_server_main_retry_backoff``、``test_diagnostic_event_log_r40``
+        会因 ``argparse.SystemExit(2)`` 失败。
         """
         called = []
 
@@ -290,15 +277,7 @@ class TestMainCliBackwardCompat(unittest.TestCase):
 
 
 class TestConsoleScriptEntryPointWiring(unittest.TestCase):
-    """``pyproject.toml [project.scripts]`` 必须把 ``ai-intervention-agent``
-    指向 ``_cli_main``——CR#15 F-3 提案的护栏。
-
-    单 typo（如 reset 回 ``:main``）会让 ``ai-intervention-agent --version``
-    重新回到 stdio hang 老 bug 路径，但**不会**让本目录里任何其他测试 fail
-    （它们都直接 import ``server.main`` / ``server._cli_main`` 跳过 wheel
-    metadata）。本测试通过查 installed package 的 ``entry_points``
-    metadata 守住「wheel → console_script wrapper → _cli_main」这条链。
-    """
+    """``[project.scripts]`` 须把 ``ai-intervention-agent`` 指向 ``_cli_main``（wheel entry point）。"""
 
     def test_console_script_points_to_cli_main(self) -> None:
         """``[project.scripts] ai-intervention-agent`` 必须指向
@@ -323,9 +302,8 @@ class TestConsoleScriptEntryPointWiring(unittest.TestCase):
         )
 
     def test_console_script_resolves_to_callable(self) -> None:
-        """entry point 必须能 load 成可调用对象——避免 ``_cli_main`` 被
-        rename / delete 后 wheel 仍能 build 但 ``ai-intervention-agent``
-        命令一调就 ``AttributeError``。"""
+        """entry point 必须能 load 成可调用对象；避免 ``_cli_main`` 被删后
+        wheel 仍能 build 但命令一调就 ``AttributeError``。"""
         import importlib.metadata
 
         eps = importlib.metadata.entry_points(group="console_scripts")

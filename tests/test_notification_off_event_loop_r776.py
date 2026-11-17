@@ -1,49 +1,11 @@
-"""R776：给用户发"新任务"通知时，不能把 MCP 服务的事件循环冻住。
+"""Task notifications must not block the MCP event loop.
 
-现象（真实 stdio MCP 服务 + 真实 Web UI 子进程，端到端复现）
-============================================================
+``send_notification`` waited on channels on the async thread and could freeze the server for
+``bark_timeout`` seconds. Notifications now run in a worker thread; errors log WARNING only.
+Cancels between task creation and wait must close the task. ``interactive_feedback`` must not call
+``send_notification`` directly.
 
-``interactive_feedback`` 在任务建好之后调用 ``notification_manager.send_notification``。
-它的 ``IMMEDIATE`` 触发会一直等到每个渠道（system / sound / Bark）都答复，最长
-``bark_timeout`` + 5 秒（默认 15 秒），而且这一步直接写在 async handler 里，跑在事件
-循环的线程上。Bark 服务器不应答（手机端的自建服务离线、网络抖动）时：
-
-* ``bark_timeout = 3`` 的复现里，一个 MCP ``ping`` 发出去后等了 3.01 秒才得到回答，
-  正常情况是 0.01 秒；服务器健康时则没有可见的停顿；
-* 冻住期间，所有别的请求都不动：并发的另一个 ``interactive_feedback``、取消通知、
-  这个任务自己开始等用户回复的那一步，以及其它任务的 SSE 结果都停着。
-
-事件循环里不应该有阻塞的网络调用；``_prepare_local_images``（R726）早就走线程了，
-这一步是漏网的一处。
-
-修复带来的另一个取消窗口
-==========================
-
-通知挪到线程里，``await`` 它就成了新的取消点：用户点「停止」恰好落在这里，取消
-在任务已经建好、``wait_for_task_completion`` 还没进入的时候送达，R775 的清理就
-接不上了。``interactive_feedback`` 因此在任务建好之后到开始等待之前的整段
-（POST 本身、``ctx`` 的进度消息、通知）上多了一个取消守卫：收到取消就把刚建的任务
-关掉（走 R775 的独立 task），再把取消照常抛出去。
-
-契约
-====
-
-1. 通知（含读配置文件）不在事件循环的线程上跑；它慢的时候事件循环照常转；
-2. 通知出错只记 WARNING，任务照常等用户回复（不能因此把已建好的任务弃在 Web UI 里）；
-3. 任务建好后、开始等待前的任何一处被取消（POST 在途、通知在途），任务都被关掉，
-   取消仍传给调用方；
-4. ``interactive_feedback`` 本身不直接调用 ``send_notification``。
-
-测试矩阵
-========
-
-A. 慢渠道（0.8 秒）期间事件循环继续转；通知跑在别的线程上；
-B. 通知在途时被 anyio scope 取消：close 恰好 POST 一次，取消传给调用方；
-C. 任务 POST 在途时被取消：同样 close 一次；
-D. 通知抛异常：记 WARNING，调用照常得到用户的回复；
-E. 源码：通知经 ``asyncio.to_thread`` 发出，``interactive_feedback`` 里没有 ``send_notification``。
-
-A、C 在旧代码上失败；B 守住新增的 ``await`` 窗口（去掉取消守卫就失败）。
+矩阵：A 慢渠道时循环仍转；B/C 取消窗口；D 异常不丢任务；E 源码契约。
 """
 
 from __future__ import annotations

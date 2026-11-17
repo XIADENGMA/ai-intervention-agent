@@ -1,18 +1,7 @@
-"""R847: a task whose creation request got no answer must not stay in the Web UI.
+"""If ``POST /api/tasks`` fails after the Web UI queued the task, that task must be removed.
 
-``interactive_feedback`` creates the task with ``POST /api/tasks`` and, when that request fails with an
-``httpx`` error, tells the agent to call again.  For some errors the Web UI has *not* seen the request
-(``ConnectError``: nothing listens), for others it certainly has: a ``ReadTimeout`` means the request was
-sent and the answer did not arrive in time, a ``RemoteProtocolError`` / ``ReadError`` that the connection
-broke while the answer was on its way.  The queue had already taken the task by then.  The agent calls
-again, a second task with the same question is queued behind the first, and the person sees the first one:
-what they type goes to a task that nobody waits for, and the agent's second call (the one that is waiting)
-only gets its answer when they answer again.  It is the ghost-task loop that R13 closed for the wait and
-R775 for the cancellation, here for the request that creates the task.
-
-The client below hands every request to the real Web UI routes (a Flask test client), so the task is
-really created and ``/api/tasks/<id>/close`` really removes it; only the *answer* to ``POST /api/tasks`` is
-replaced by the failure.  Nothing in the Web UI is patched.
+``ReadTimeout`` / ``ReadError`` mean the server may already have created the task; the agent retries and
+users can answer a ghost task. Tests use real Flask routes; only the HTTP response to task creation is faked.
 """
 
 from __future__ import annotations
@@ -287,7 +276,7 @@ class TestTheCleanupIsBestEffort:
 
 class TestStructure:
     def test_the_failure_branch_closes_through_the_shielded_runner(self) -> None:
-        """R775: a cleanup awaited directly in a cancelled handler never sends its request."""
+        """Cleanup awaited in a cancelled handler must not send its HTTP request."""
         source = textwrap.dedent(
             inspect.getsource(server_feedback.interactive_feedback)
         )

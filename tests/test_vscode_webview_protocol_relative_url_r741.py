@@ -1,16 +1,6 @@
-"""R741 — a protocol-relative URL in a prompt keeps its own host in the VS Code webview.
+"""Protocol-relative URLs (``//host/path``) in prompts keep their host in the VS Code webview.
 
-The panel's sanitiser rewrites every link and image URL with ``normalizeUrl``.  A URL
-that starts with ``/`` is a path on the Web UI server and gets the server in front of
-it (R726).  The test was ``startsWith('/')``, which also matched ``//host/path``: the
-link ``[docs](//example.com/docs)`` became ``http://127.0.0.1:8080//example.com/docs``,
-a 404 on the local server, instead of ``http://example.com/docs``.  Only a single
-leading slash is a local path now; ``//host/path`` is resolved against the server's
-scheme like any other URL, and an unusable one (``//``, no server) is dropped.
-
-The tests run the real function from ``webview-ui.js`` in Node.
-
-Pattern: C + Node runtime.
+Only a single leading ``/`` is treated as a local path; ``//`` URLs resolve like absolute URLs. Tests run ``normalizeUrl`` from ``webview-ui.js`` in Node.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""R503 - TaskQueue prompt byte-size guard fast path."""
+"""TaskQueue prompt byte-size guard fast path."""
 
 from __future__ import annotations
 

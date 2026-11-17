@@ -1,26 +1,8 @@
-"""R876: a reload drops the save that was scheduled before it, whoever scheduled it.
+"""``reload()`` / ``restore_config()`` 取消已调度的 debounce 保存。
 
-``ConfigManager`` writes behind a 3 s debounce: ``set``, ``update``, ``import_config`` and
-``update_section`` start a ``threading.Timer`` whose callback writes the in-memory config to the
-file.  ``reload()`` (what the file watcher calls when the file changed on disk) and
-``restore_config()`` replace the in-memory config with what is on disk, and the policy is "the
-external edit wins": whatever was waiting to be saved is thrown away.  ``_load_config`` did that
-for the saves that had a key in ``_pending_changes`` (``set``, ``update``, ``import_config``) and
-forgot the one that has none: ``update_section`` marks nothing as pending, so its timer survived the
-reload and fired up to three seconds later on top of the config that had just been loaded.
-
-That save serialises the config into the file it was just told is the truth.  A file that lacks a
-key the defaults have, such as a hand-written minimal config, comes back with every default key
-added: a hand edit rewritten behind the editor's back.  A save of this kind, parsing the default
-config in the middle of another test's ``tracemalloc`` window, is also what made a memory test of
-R845 fail at random in the CI (R828 has one of the same pattern); those tests now measure in a
-clean interpreter (see ``tests/conftest.py``).
-
-The timer is cancelled by the reload itself, not by whoever scheduled it.  These tests pin that for
-every way of scheduling, for ``restore_config`` (the other caller of ``_load_config``), and that a
-save scheduled after the reload still runs.  Nothing here waits for a timer: the delay is parked far
-away, and "the time has come" is done by hand, as the timer thread would, for a timer that was not
-cancelled.
+``ConfigManager`` 用 3 s 定时器写盘；``update_section`` 的定时器曾不会在 ``_load_config``
+里取消，导致外置编辑 wins 后仍把内存配置写回文件。现由 ``reload`` 本身取消任何来源的
+待写定时器；``reload`` 之后新调的保存仍可执行。测试用手动触发回调，不真等 3 s。
 """
 
 from __future__ import annotations

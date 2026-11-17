@@ -1,25 +1,10 @@
-"""CR#16 F-4 护栏：``check_changelog_diff_scope.py`` 单元测试。
+"""``check_changelog_diff_scope.py`` 的单元测试。
 
-被测的 invariant
-================
+不变量：单次 commit 中 CHANGELOG 在 ``[Unreleased]`` 区段外的 +/- 行数超过阈值（默认 100）时
+hook 必须失败。
 
-CHANGELOG.md 在一次 commit 中如果 ``[Unreleased]`` 区段外的 +/- 行数
-超过阈值（默认 100），hook 必须 fail-fast，避免格式化 / 历史段落整
-理悄悄混入 feature commit。
-
-测试边界
-========
-
-* ``_release_sections_in_staged_file``：能正确切分 ``## [Unreleased]``
-  与 ``## [vX.Y.Z]`` 区段；
-* ``_classify_line_section``：把 new-file 行号映射到对应区段标签；
-* ``_count_non_unreleased_lines``：能跳过 ``unreleased`` 区段、累加其它
-  区段的 ``+``/``-`` 行；
-* ``main()`` CLI：``--threshold`` 默认 100；超过 → exit 1；
-  ``--allow-massive-changelog-rewrite`` → exit 0 with WARNING；非负
-  ``--threshold`` 校验；CHANGELOG.md 未 staged 时 short-circuit exit 0。
-
-测试用 ``mock.patch`` 桩掉 ``_run_git`` 调用，避免对真实 git 状态依赖。
+覆盖区段切分、行号映射、非 Unreleased 行计数，以及 ``main()`` 的阈值、应急绕过和未 stage 时 exit 0。
+用 mock 替代 ``_run_git``。
 """
 
 from __future__ import annotations
@@ -40,9 +25,7 @@ if str(SCRIPTS) not in sys.path:
 
 import check_changelog_diff_scope as M  # ty: ignore[unresolved-import]
 
-# ---------------------------------------------------------------------------
 # 1. _release_sections_in_staged_file: 区段切分
-# ---------------------------------------------------------------------------
 
 
 _SAMPLE_CHANGELOG = """# Changelog
@@ -101,9 +84,7 @@ class TestClassifyLineSection(unittest.TestCase):
         self.assertIsNone(M._classify_line_section(100, ranges))
 
 
-# ---------------------------------------------------------------------------
 # 2. _count_non_unreleased_lines: 统计语义
-# ---------------------------------------------------------------------------
 
 
 class TestCountNonUnreleasedLines(unittest.TestCase):
@@ -141,7 +122,7 @@ class TestCountNonUnreleasedLines(unittest.TestCase):
 
 
 class TestMainShortCircuitWhenChangelogNotStaged(unittest.TestCase):
-    """没改 CHANGELOG.md 时立即 exit 0——pre-commit 几乎零开销。"""
+    """没改 CHANGELOG.md 时立即 exit 0，pre-commit 几乎零开销。"""
 
     def test_returns_zero_when_changelog_not_staged(self) -> None:
         with mock.patch.object(M, "_is_changelog_staged", return_value=False):
@@ -192,8 +173,7 @@ class TestMainFailsAboveThreshold(unittest.TestCase):
         self.assertIn("150", out, "stderr 必须打印实际超出的行数")
 
     def test_emergency_override_passes_with_warning(self) -> None:
-        """``--allow-massive-changelog-rewrite`` 显式绕过——
-        但 stderr 必须留 WARNING 让 reviewer 看见。"""
+        """``--allow-massive-changelog-rewrite`` 允许通过，但 stderr 必须有 WARNING。"""
         diff = [(20 + i, "+", f"line {i}") for i in range(150)]
         with (
             mock.patch.object(M, "_is_changelog_staged", return_value=True),

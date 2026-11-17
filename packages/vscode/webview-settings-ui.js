@@ -314,8 +314,8 @@
     channels.classList.toggle("is-muted", !master.checked);
   }
 
-  // R1098: the options of a Bark push (alert level, sound, group, history ...).  The table of them and the
-  // functions that read a value are in webview-helpers.js, the same ones the Web UI page has (R1097); this
+  // The options of a Bark push (alert level, sound, group, history ...).  The table of them and the
+  // functions that read a value are in webview-helpers.js, the same ones the Web UI page has; this
   // script puts them in boxes, one box per option, named notify + the name of the option (notifyBarkLevel).
   // A box shows what the server keeps, and what the server would refuse never leaves the panel: a refused
   // value is a 400 for the whole save, so one wrong box would stop every other setting from being saved.
@@ -472,7 +472,7 @@
       macosNativeEnabled: getChecked("notifyMacOSNativeEnabled"),
 
       barkEnabled: getChecked("notifyBarkEnabled"),
-      // R1093: a blank Push URL or click-link template means the default, here and on the
+      // A blank Push URL or click-link template means the default, here and on the
       // Web UI page alike; whitespace alone is blank (the server strips a URL, so a URL of
       // spaces would be no URL at all).
       barkUrl: getValue("notifyBarkUrl").trim() || "https://api.day.app/push",
@@ -944,7 +944,7 @@
       }
 
       if (data.persisted === false) {
-        // R1065: the server took the settings but could not write them (its config file cannot
+        // The server took the settings but could not write them (its config file cannot
         // be parsed): they hold until it restarts. "Synced" would be only half of the truth.
         setSettingsHint(t("settings.hint.notPersisted"), true);
       } else {
@@ -984,7 +984,8 @@
   }
 
   function nativeNotificationsAvailable() {
-    // The extension host decides: a remote or non-macOS host cannot raise a macOS banner.
+    // The extension host decides: a host that is not macOS (a Linux or Windows remote, for example)
+    // cannot raise a macOS banner.
     const el = document.getElementById("aiia-config");
     const platform = el ? el.getAttribute("data-host-platform") : "";
     return !platform || platform === "darwin";
@@ -1214,10 +1215,10 @@
     }
   }
 
-  // R1101: the sentences of the loop that change with the rounds nobody answered and with the kind of task
+  // The sentences of the loop that change with the rounds nobody answered and with the kind of task
   // (prompt_switching.py): the follow-up sentences and the suffix lines, two lists of rows, and the mode that
   // says what the rounds after the last sentence say.  The readers and the table of the two lists are in
-  // webview-helpers.js, the same ones the settings page of the Web UI has (R1100), so a box shows what the
+  // webview-helpers.js, the same ones the settings page of the Web UI has, so a box shows what the
   // server keeps and the panel never sends what the server would refuse: a refused value is a 400 for the
   // whole save, and the panel saves by itself, so one wrong box would stop every other setting from being
   // saved.  Without the helpers the two folds are hidden and nothing is sent.
@@ -1851,7 +1852,7 @@
       });
       const data = await resp.json().catch(() => ({}));
       if (resp.ok && data.status === "success") {
-        // ``persisted: false`` is only ever sent as false (R1065).
+        // ``persisted: false`` is only ever sent as false.
         return { ok: true, persisted: data.persisted !== false };
       }
       return {
@@ -1874,7 +1875,7 @@
 
   function showFeedbackConfigSaveResult(result) {
     if (result && result.ok && result.persisted === false) {
-      // R1065: taken by the server, not written to its config file: not "saved".
+      // Taken by the server, not written to its config file: not "saved".
       setSettingsHint(t("settings.hint.notPersisted"), true);
     } else if (result && result.ok) {
       setSettingsHint(t("settings.feedback.saved"), false, 1200);

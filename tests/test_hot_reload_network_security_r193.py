@@ -1,38 +1,10 @@
-"""R193 / Cycle 5 · Hot-reload 即时失效 network_security 缓存契约。
+"""``reload()`` 与 ``invalidate_all_caches()`` 立刻丢掉 ``network_security`` 缓存。
 
-背景
-----
-CR#18 §4.5 + §4.4(a) 担心：``ConfigManager._network_security_cache`` 有
-30 秒 TTL，担心运维改了 ``config.toml`` 的 ``api_token`` 后会有一段
-「两个 token 都有效」的灰色窗口，相当于安全敏感操作没"原子切换"。
+``_network_security_cache`` 有 TTL，但文件监听触发 ``reload()`` 时会清空该缓存，真实滞后
+不超过默认 2 s 的监听间隔，不存在「两个 token 长期并存」的 30 s 窗口。
 
-**实际验证后发现**：该担忧不成立。
-
-- ``ConfigManager.reload()`` 内部调用 ``invalidate_all_caches()``，**显式**
-  清空 ``_network_security_cache``（``config_manager.py`` 第 1423 行）；
-- ``FileWatcherMixin._file_watcher_loop()`` 每 2 秒检查一次 mtime，发现
-  变化立即调 ``self.reload()`` → 缓存随即失效；
-- 因此真实窗口 ≤ ``_file_watcher_interval``（默认 2 秒），**不是** CR#18
-  §4.5 推测的 30 秒。
-
-R193 不"修"这个 bug——bug 不存在。R193 的工作量收敛到「写回归测试锁定
-这个隐式契约」，防止未来 refactor 删掉 ``invalidate_all_caches()`` 或者
-把 ``_network_security_cache`` 移出 ``invalidate_all_caches()`` 的清空
-范围，把这个 0-bug 变成真 bug。
-
-测试覆盖（11 cases / 3 invariant classes）：
-
-1. **``invalidate_all_caches()`` 字段覆盖**（3 cases）：清空 section
-   cache + 清空 network_security 缓存 + 重置缓存时间戳；
-2. **``reload()`` 触发缓存失效**（4 cases）：reload() 自动清缓存、
-   reload() 后下一次 get_network_security_config() 重新读文件、
-   api_token 变更立即生效、bind_interface 变更立即生效；
-3. **``_file_watcher_loop()`` 调用链完整性**（4 cases，AST + 行为）：
-   ``_file_watcher_loop`` 源码内引用 ``reload()``、``_trigger_config
-   _change_callbacks()`` 在 reload 之后调用、reload 不抛异常 / 文件
-   watcher 不死、注册的 callback 在 reload 之后被触发。
-
-这是「契约回归 + 行为验证」双层守护，足以让 CR#18 §4.5 / §4.4(a) 关闭。
+测 ``invalidate_all_caches`` 字段、``reload`` 后读盘、以及 ``_file_watcher_loop`` 到
+``reload`` 与回调的链路。
 """
 
 from __future__ import annotations
@@ -110,7 +82,7 @@ class TestInvalidateAllCachesFieldCoverage(unittest.TestCase):
             self._cfg.get_section("web_ui")
         except Exception:
             pass  # 缺字段是预期的，重点是 cache 被填充
-        # 直接 inspect cache state——具体填了什么不重要
+        # 直接 inspect cache state；具体填了什么不重要
         self._cfg.invalidate_all_caches()
         with self._cfg._lock:
             self.assertEqual(len(self._cfg._section_cache), 0)
@@ -142,7 +114,7 @@ class TestReloadInvalidatesCache(unittest.TestCase):
 
         with self._cfg._lock:
             # 注意：reload() 内部会先 _load_config + invalidate，再
-            # **不会**主动 prefetch network_security cache。所以这里
+            # 不会主动 prefetch network_security cache。所以这里
             # 应该是 None。
             self.assertIsNone(self._cfg._network_security_cache)
 
@@ -176,8 +148,7 @@ class TestReloadInvalidatesCache(unittest.TestCase):
         )
 
     def test_api_token_rotation_no_overlap_window(self) -> None:
-        # 关键 R193 / §4.5 反驳点：token 旋转后，**下一次** 读取就
-        # 应该看到新 token，没有「两个都有效」的 30s 灰色窗口。
+        # token 变更后下一次读取即生效，无长 TTL 灰色窗口
         old_token = "a" * 32
         new_token = "b" * 32
         _write_config(self._cfg_path, api_token=old_token)
@@ -206,8 +177,7 @@ class TestReloadInvalidatesCache(unittest.TestCase):
 
 
 class TestFileWatcherCallChain(unittest.TestCase):
-    """``_file_watcher_loop`` 源码层面必须保证 mtime-change → reload() →
-    callbacks 这条链路完整，CR#18 §4.5 担忧的「30s 窗口」不能藏在这里。"""
+    """``_file_watcher_loop`` 源码保证 mtime 变化 → ``reload()`` → 回调。"""
 
     def setUp(self) -> None:
         self._tmpdir = tempfile.mkdtemp(prefix="r193_watcher_")
@@ -232,13 +202,13 @@ class TestFileWatcherCallChain(unittest.TestCase):
             "self.reload",
             source,
             "_file_watcher_loop must call self.reload() on mtime change "
-            "(R193 contract: CR#18 §4.5 'no 30s overlap window')",
+            "(config 变更须立即 reload，不得依赖长轮询重叠窗口)",
         )
 
     def test_file_watcher_loop_source_triggers_callbacks_after_reload(
         self,
     ) -> None:
-        # callbacks 必须在 reload **之后**触发（否则 callback 看到老 cache）
+        # callbacks 必须在 reload 之后触发（否则 callback 看到老 cache）
         import inspect
 
         source = inspect.getsource(self._cfg._file_watcher_loop)
@@ -256,9 +226,7 @@ class TestFileWatcherCallChain(unittest.TestCase):
         )
 
     def test_reload_doesnt_raise_on_valid_config(self) -> None:
-        # 防 R193 regression：reload() raise 会让 file_watcher_loop 进
-        # except 分支，下一次轮询才尝试——也就是单次 mtime change 跳
-        # 过 reload。测试 reload() 在 happy path 不 raise。
+        # ``reload()`` 在 happy path 不抛，避免 watcher 跳过一次重载
         _write_config(self._cfg_path, api_token="a" * 32)
         try:
             self._cfg.reload()

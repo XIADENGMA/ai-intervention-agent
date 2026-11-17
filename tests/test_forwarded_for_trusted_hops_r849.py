@@ -1,29 +1,7 @@
-"""R849: behind a reverse proxy the client is the address the proxy wrote, not the first one.
+"""Behind a reverse proxy, client IP comes from ``trusted_proxy_hops`` on ``X-Forwarded-For``, not the leftmost entry.
 
-When a connection came from this machine (a reverse proxy on the same host, the profile
-``docs/deployment.md`` describes) the Web UI took the *first* entry of ``X-Forwarded-For`` as
-the client address, for the access control (``allowed_networks``, ``blocked_ips``) and for
-the rate limit.  The first entry is the one a visitor writes: nginx's usual
-``proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`` keeps what the visitor sent
-and appends the address it saw on the right.
-
-Real Web UI process (``allowed_networks = ["203.0.113.0/24"]``, ``blocked_ips =
-["203.0.113.66"]``, every request from 127.0.0.1 as a proxy on the same machine looks), status
-of ``GET /api/tasks`` for each ``X-Forwarded-For``, before and after:
-
-    203.0.113.7                       (the visitor wrote it)        200  200
-    203.0.113.7, 198.51.100.9         (visitor, then the real one)  200  403
-    203.0.113.7, 203.0.113.66         (visitor, then a blocked one) 200  403
-    198.51.100.9                      (an honest proxy)             403  403
-
-A visitor outside the allowed networks was let in by naming an allowed address in front of
-their own, and a blocked one by naming an allowed address in front of the blocked one; the
-rate limiter gave every made-up first entry a bucket of its own.
-
-Now the client is the entry ``network_security.trusted_proxy_hops`` places from the right:
-1 (the default) is the one proxy next to the Web UI, 2 is a CDN in front of nginx, 0 trusts
-no ``X-Forwarded-For`` at all.  A header with fewer entries than that gives its first one
-(what Express does).  The access control and the rate limiter ask the same method.
+The first list entry is trivially spoofable; access control and rate limiting must use the hop the proxy appended.
+Default ``trusted_proxy_hops=1`` picks the entry one step from the right.
 """
 
 from __future__ import annotations

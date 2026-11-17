@@ -1,11 +1,6 @@
-"""Tests for ``scripts/check_locales.py``:
+"""Tests for ``scripts/check_locales.py``.
 
-- IG-8: cross-platform ``aiia.*`` namespace parity.
-- R102: layer-0 path-drift sanity check in ``main()`` —— 4 个核心 locale
-  资源缺失时必须 fail-loud (exit 2)，与 R88/R100/R101 同款修复对齐，
-  不能再 silent skip 返回 0。
-
-运行：``uv run pytest tests/test_check_locales.py -v``
+覆盖跨端 ``aiia.*`` 命名空间一致性，以及 ``main()`` 在核心 locale 资源缺失时必须以 exit 2 退出（不能 silent skip 返回 0）。
 """
 
 from __future__ import annotations
@@ -148,16 +143,7 @@ class TestCrossPlatformAiiaParity(unittest.TestCase):
 
 
 class TestMainPathDriftR102(unittest.TestCase):
-    """R102：``main()`` 必须在核心 locale 资源缺失时 fail-loud (exit 2)。
-
-    历史 silent breakage：``check_locales.py`` 之前用嵌套 ``if X.exists():``
-    守护每个分支：``locale_dirs`` / ``vscode_dir`` / cross-platform 任一漂移
-    时对应分支 silent 0 coverage，``check_nls_pair`` 内部 ``if not en or
-    not zh: return []`` 也是 silent skip。R76 重布局把 ``static/`` 挪进
-    ``src/`` 包内时让 R66 brand-color guard silently broken（R88 修），R100
-    /R101 把同款修复 port 到 HTML coverage 和 ts/js no-cjk 扫描器，R102
-    收尾把它从最后一个 i18n 一致性扫描器里也清出去。
-    """
+    """``main()`` 在核心 locale 路径缺失时必须 exit 2，不能静默返回 0。"""
 
     @classmethod
     def setUpClass(cls):
@@ -191,10 +177,7 @@ class TestMainPathDriftR102(unittest.TestCase):
         self.assertIn("configuration drift", stderr)
 
     def test_missing_vscode_nls_returns_exit_2(self) -> None:
-        """``packages/vscode/package.nls.json`` 缺失 → exit 2.
-
-        R102 之前因为 ``check_nls_pair`` 内部 ``if not en.exists() or not
-        zh.exists(): return []`` silent skip 导致 NLS 漂移完全无声。"""
+        """``packages/vscode/package.nls.json`` 缺失时必须 exit 2。"""
         with self._patched_path("package.nls.json"):
             code, _stdout, stderr = self._capture_main()
         self.assertEqual(code, 2)
@@ -208,8 +191,7 @@ class TestMainPathDriftR102(unittest.TestCase):
         self.assertIn("VS Code zh-CN locale", stderr)
 
     def test_existing_paths_run_normal_consistency_check(self) -> None:
-        """sanity: 全部核心路径存在时仍走正常的 1-vs-2 一致性检查路径，
-        不会因 R102 改动而 break happy-path."""
+        """核心路径齐全时 ``main()`` 仍走正常一致性检查（exit 0 或 1）。"""
         code, _stdout, _stderr = self._capture_main()
         self.assertIn(
             code,

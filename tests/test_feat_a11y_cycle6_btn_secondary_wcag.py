@@ -1,39 +1,8 @@
-"""a11y-audit-cycle-6 Track A (R259i) · ``.btn-secondary`` WCAG 1.4.3 contrast。
+"""``.btn-secondary`` WCAG 1.4.3 对比度（``main.css``）。
 
-背景
-----
-
-cycle-5 Track D 修了 ``.btn-primary``，cr49 §5 #4 follow-up 指出
-``.btn-secondary`` 是同源 risk（同样 white-on-X bg pattern + light theme
-彩色背景）。审计结果：
-
-dark theme:
-- bg: ``rgba(255, 255, 255, 0.1)`` 半透明白（合成于黑色背景）
-- color: ``#f5f5f7`` 浅灰白
-- 实际合成 ≈ #303030，浅灰 on #303030 = 12.12:1 (AAA)
-
-→ **dark theme 通过**，无需修复。
-
-light theme（cycle-6 修复对象）:
-- 旧 bg: ``#cc785c`` (Book Cloth)，white-on = 3.28:1 ❌
-- 旧 hover: ``#b86a50``，white-on = 4.03:1 ❌
-
-cycle-6 升级到同 Claude 暖棕红家族 deeper variants：
-- 新 bg: ``#a85234`` (Book Cloth deeper)，white-on = 5.36:1 ✓
-- 新 hover: ``#8a4525`` (深 Book Cloth)，white-on = 7.10:1 ✓
-
-R65 ``.btn-secondary:active`` 仍用 ``#c56a4c`` 保留品牌色（R65 invariant
-已锁定，瞬时态 contrast 要求更低）。
-
-回归契约
---------
-
-4 invariants：
-1. light default white-on-bg ≥ 4.5:1 (AA-normal)
-2. light hover white-on-bg ≥ 4.5:1
-3. dark default 合成 effective bg 与文字 contrast ≥ 4.5:1
-   （以 ``#1a1a1a`` 为底，半透明白 0.1 合成 ≈ ``#303030``）
-4. R65 ``.btn-secondary:active`` 保留 Anthropic Orange 字面量
+light：默认/hover 白字 on 背景 ≥ 4.5:1（如 ``#a85234`` / ``#8a4525``）。
+dark：半透明白合成到 ``#1a1a1a`` 后浅灰字 ≥ 4.5:1。
+``:active`` 保留 ``#c56a4c`` 品牌色。
 """
 
 from __future__ import annotations
@@ -108,7 +77,7 @@ DARK_BG_PRIMARY = "#1a1a1a"
 
 
 class TestBtnSecondaryLightContrast(unittest.TestCase):
-    """R259i · light theme btn-secondary 与白色文字 ≥ AA-normal。"""
+    """light theme：``.btn-secondary`` 白字对比度 ≥ AA-normal。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -124,7 +93,7 @@ class TestBtnSecondaryLightContrast(unittest.TestCase):
             contrast,
             AA_NORMAL,
             f"light .btn-secondary 默认 white-on-{bg} = {contrast:.2f}:1 < "
-            f"{AA_NORMAL}（cycle-6 Track A R259i 要求 AA-normal）。"
+            f"{AA_NORMAL}（须达到 WCAG AA-normal）。"
             f"建议色：#a85234 (5.36:1)。",
         )
 
@@ -143,10 +112,7 @@ class TestBtnSecondaryLightContrast(unittest.TestCase):
 
 
 class TestBtnSecondaryDarkContrast(unittest.TestCase):
-    """R259i · dark theme btn-secondary 合成 effective bg 与文字 ≥ AA-normal。
-
-    半透明白色背景需 simulate composite on dark base 才能算 contrast。
-    """
+    """dark theme：半透明白合成底色后与文字 ≥ AA-normal。"""
 
     def test_translucent_bg_composite_contrast(self) -> None:
         # alpha=0.1 半透明白 + 黑色 #1a1a1a 合成 → ~#303030
@@ -158,7 +124,7 @@ class TestBtnSecondaryDarkContrast(unittest.TestCase):
             f"dark .btn-secondary effective bg={effective_bg} (composite of "
             f"rgba(255,255,255,0.1) on {DARK_BG_PRIMARY})，"
             f"{LIGHT_GRAY}-on-{effective_bg} = {contrast:.2f}:1 < {AA_NORMAL}。"
-            f"若不达标，调高 alpha 或改文字颜色（不动 R65/R109 baseline）。",
+            f"若不达标，调高 alpha 或改文字颜色，勿动 :active baseline 规则。",
         )
 
     def test_translucent_hover_bg_composite_contrast(self) -> None:
@@ -174,11 +140,7 @@ class TestBtnSecondaryDarkContrast(unittest.TestCase):
 
 
 class TestActiveStillUsesBrandOrangeSecondary(unittest.TestCase):
-    """R259i · 确保 R65 ``.btn-secondary:active`` 仍使用 Anthropic Orange。
-
-    cycle-6 Track A 升级 default + hover，但 :active 保留品牌色（R65 invariant
-    已锁定）。防止 Track A 修复时误改 :active 规则。
-    """
+    """``:active`` 仍使用 Anthropic Orange（``#c56a4c``）。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -194,15 +156,15 @@ class TestActiveStillUsesBrandOrangeSecondary(unittest.TestCase):
         m = block_pat.search(self.css)
         self.assertIsNotNone(
             m,
-            "R65 .btn-secondary:active 规则块丢失？cycle-6 Track A 应当只改 default + :hover。",
+            ".btn-secondary:active 规则块丢失；只应改 default 与 :hover。",
         )
         assert m is not None
         body = m.group(1)
         self.assertTrue(
             re.search(r"#(?:d97757|c56a4c)", body, re.IGNORECASE)
             or re.search(r"rgba\(\s*217\s*,\s*119\s*,\s*87", body, re.IGNORECASE),
-            "R65 .btn-secondary:active 规则块不再含 Anthropic Orange。"
-            "cycle-6 Track A 应当只改 default + :hover，保留 :active。",
+            ".btn-secondary:active 规则块须仍含 Anthropic Orange。"
+            "只改 default 与 :hover，保留 :active。",
         )
 
 

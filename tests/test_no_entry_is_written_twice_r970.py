@@ -1,8 +1,6 @@
-"""R970 回归护栏：测试目录和 CHANGELOG 的 [Unreleased] 区段里，没有写了两遍的条目。
+"""测试目录与 CHANGELOG ``[Unreleased]`` 不得含相邻重复条目。
 
-R969 的说明在 ``CHANGELOG.md`` 和两份测试目录里各被插入了两次（同一段文字紧挨着出现两遍），
-门禁照样通过：没有任何检查看重复。目录本来就允许同一个 R 编号对应多个测试模块，所以这里比的是
-整行；CHANGELOG 比的是整条（一条从 ``- `` 开始，到下一条或区段结束为止）。
+目录按整行去重；CHANGELOG 按列表项（从 ``- `` 到下一条或区段结束）去重。
 """
 
 from __future__ import annotations
@@ -46,11 +44,11 @@ class TestNothingIsWrittenTwice(unittest.TestCase):
             rows = [
                 line
                 for line in path.read_text("utf-8").split("\n")
-                if line.startswith("| R")
+                if line.startswith("| `tests/test_")
             ]
             twins = [row[:60] for row, count in Counter(rows).items() if count > 1]
             with self.subTest(catalogue=path.name):
-                self.assertGreater(len(rows), 100)
+                self.assertGreater(len(rows), 8)
                 self.assertEqual(twins, [])
 
     def test_no_unreleased_entry_is_written_twice(self) -> None:

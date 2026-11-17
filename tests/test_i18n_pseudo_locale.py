@@ -1,23 +1,11 @@
-"""G4 / R107：校验 ``scripts/gen_pseudo_locale.py`` 对 Web UI / VSCode webview
-两侧生成的 pseudo locale 形状正确且保持最新。
+"""``gen_pseudo_locale.py`` 为 Web UI 与 VS Code webview 生成的 pseudo locale 形状正确且与
+en 同步。
 
-合约：
-  1. ``<locales>/_pseudo/pseudo.json`` 存在；
-  2. ``--check`` 绿——committed pseudo 与各自 en.json 同步；
-  3. key 集合 / 嵌套结构与 en.json 镜像；
-  4. 每个叶子串都被 ``[!! !!]`` 包裹且 ``{{placeholder}}`` 原样保留；
-  5. 变换幂等——同输入两次 pseudoize 结果一致，``--check`` 才稳。
+检查：``_pseudo/pseudo.json`` 存在；``--check`` 通过；键集与嵌套镜像 en；叶子串包 ``[!! !!]``，
+``{{placeholder}}`` 不变；同输入两次 pseudoize 结果相同。
 
-合约 3 防 key drift；合约 4 是 pseudo-localization 全部意义所在（未括
-起来的串等于漏了 ``t()``，QA 渲染时能直观发现）；合约 5 防有人往
-generator 里塞随机字符让 ``--check`` flaky。
-
-R107：原实现对「``en.json`` / ``pseudo.json`` 不存在」用 ``pytest.skip``
-silent skip。这 4 个 locale 文件都是项目 i18n 单一源，缺失即配置漂移
-（与 R104 ``main.css/webview.css`` / R105 ``packages/vscode/i18n.js``
-/ R102 ``check_locales.py`` 的 6 个核心资源同款）。改成 ``pytest.fail``
-让 reviewer 立刻看到漂移，与 R88/R100/R101/R102/R104/R105/R106 silent-
-skip 修复家族对齐。
+未包裹的串说明漏了 ``t()``；非幂等变换会让 ``--check``  flaky。缺 ``en.json`` 或
+``pseudo.json`` 时用 ``pytest.fail`` 而不是 silent skip，缺失即 i18n 漂移。
 """
 
 from __future__ import annotations
@@ -97,10 +85,7 @@ class TestPseudoizeFn:
         )
 
     def test_idempotent_for_check_mode(self):
-        """Running pseudoize twice on the same input gives the same output.
-
-        关键：--check 模式依赖此不变量。若 generator 对同一输入产生两种
-        输出（例如加入随机插入位置），--check 将成为 flaky test。"""
+        """同一输入 pseudoize 两次结果相同；``--check`` 依赖此性质。"""
         src = "The quick brown fox jumps"
         assert pseudoize(src) == pseudoize(src)
 
@@ -125,7 +110,7 @@ class TestPseudoizeFn:
         """ICU 外壳保留，但 option body 里的 `task`/`tasks` 文本必须 pseudo 化。"""
         src = "{count, plural, one {# task} other {# tasks}}"
         out = pseudoize(src)
-        # 纯 ASCII 的 body 字符应已被替换为重音变体 (至少 1 个 non-ASCII)
+        # 纯 ASCII 的 body 字符应已被替换为重音变体（至少 1 个 non-ASCII）
         # 剥掉 prefix/suffix + ICU 关键字后仍应含非 ASCII
         stripped = out[len(PREFIX) : -len(SUFFIX)]
         for kw in ("{count,", "plural,", "one {", "other {", "}"):
@@ -162,10 +147,10 @@ class TestPseudoStructuralParity:
             # 的 false-positive（多行 f-string 隐式拼接 / call expr 会被 ty
             # 解析成多参传递）。
             reason: str = (
-                f"R107: en locale missing: {en_path}\n"
+                f"en locale missing: {en_path}\n"
                 f"  This is configuration drift (i18n single-source missing),\n"
-                f"  not 'OK' — failing loud per R107 (matches R102/R104/R105\n"
-                f"  silent-skip purge family). Either restore the file or\n"
+                f"  not 'OK'. The test fails loud instead of skipping.\n"
+                f"  Either restore the file or\n"
                 f"  update WEB_EN/VSCODE_EN at top of "
                 f"tests/test_i18n_pseudo_locale.py."
             )
@@ -192,7 +177,7 @@ class TestEveryLeafTransformed:
     def test_all_leaves_are_bracketed(self, pseudo_path: Path):
         if not pseudo_path.is_file():
             reason: str = (
-                f"R107: pseudo locale missing: {pseudo_path}\n"
+                f"pseudo locale missing: {pseudo_path}\n"
                 f"  Run ``uv run python scripts/gen_pseudo_locale.py`` to (re)generate.\n"
                 f"  silent skip would mask the case where someone deletes "
                 f"_pseudo/pseudo.json\n"
@@ -212,7 +197,7 @@ class TestEveryLeafTransformed:
         ("en_path", "pseudo_path"), [(WEB_EN, WEB_PSEUDO), (VSCODE_EN, VSCODE_PSEUDO)]
     )
     def test_placeholders_preserved(self, en_path: Path, pseudo_path: Path):
-        """en.json 中的每个 {{name}} 必须在对应 pseudo 字符串里**原样**出现。"""
+        """en.json 中的每个 {{name}} 必须在对应 pseudo 字符串里原样出现。"""
         if not en_path.is_file() or not pseudo_path.is_file():
             missing_paths: list[str] = []
             if not en_path.is_file():
@@ -220,8 +205,8 @@ class TestEveryLeafTransformed:
             if not pseudo_path.is_file():
                 missing_paths.append(f"pseudo={pseudo_path}")
             reason: str = (
-                f"R107: locale file(s) missing: {', '.join(missing_paths)}\n"
-                f"  This is configuration drift; failing loud per R107.\n"
+                f"locale file(s) missing: {', '.join(missing_paths)}\n"
+                f"  This is configuration drift; the test fails loud.\n"
                 f"  Restore the missing files or fix the path constants in "
                 f"tests/test_i18n_pseudo_locale.py."
             )

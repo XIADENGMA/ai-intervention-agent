@@ -1,4 +1,4 @@
-"""R604 regression coverage for updateTasksList countdown fallback scan."""
+"""``updateTasksList`` countdown fallback scan regression."""
 
 from __future__ import annotations
 

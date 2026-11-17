@@ -1,36 +1,11 @@
-"""R685 — 配置热更新关闭 httpx client 后，等待中的会话不得丢失反馈（TODO#3）。
+"""配置热更新关闭 httpx client 后，等待中的反馈仍能取回。
 
-事故链（修复前）
-----------------
+``wait_for_task_completion`` 以前在入口缓存 ``http_client``；配置变更关闭 client 后
+轮询与 SSE 全部失败，Web UI 已提交的结果 MCP 拿不到。
 
-1. ``interactive_feedback`` → ``wait_for_task_completion`` 在函数开头一次性
-   捕获 ``http_client = service_manager.get_async_client(config)``，闭包内
-   ``_fetch_result`` / ``_sse_listener`` / ghost-task close 全部复用该引用。
-2. 用户在等待期间编辑 ``config.toml`` → MCP 进程内 ``ConfigManager`` file
-   watcher 触发 ``service_manager._invalidate_runtime_caches_on_config_change``
-   → 旧 client 被 ``close()``。
-3. 已关闭的 ``httpx.AsyncClient`` 上任何请求都抛
-   ``RuntimeError("Cannot send a request, as the client has been closed.")``：
-   - ``_sse_listener`` 的 stream 立即断开（SSE 通道死亡）；
-   - ``_poll_fallback`` 的 ``_fetch_result`` 每轮抛错被 except 吞掉，
-     永远拿不到结果。
-4. 用户在 Web UI 提交反馈 → web_ui 子进程里任务 completed（页面显示已反馈），
-   但 MCP 侧直到 backend_timeout 到期都拿不到 result → 返回 resubmit
-   提示 → **用户反馈永久丢失**，且 Web/插件页面与 MCP 调用方状态矛盾。
+现在每次请求都通过 ``get_async_client`` 取当前 client（关闭后会重建）。
 
-修复
-----
-
-``wait_for_task_completion`` 内所有请求点改为**即时**调用
-``service_manager.get_async_client(config)``（该访问器在 client 已关闭时
-自动重建），不再复用函数开头捕获的引用。
-
-本测试锁定：
-
-1. **行为**：等待期间 pooled client 被关闭（模拟配置热更新），后续轮询
-   自动拿到重建后的 client 并成功取回用户反馈——绝不返回 resubmit 文本。
-2. **源码契约**：``wait_for_task_completion`` 不得再出现
-   ``http_client = service_manager.get_async_client`` 的一次性捕获形态。
+测试覆盖行为与源码里禁止一次性缓存 client 的形态。
 """
 
 from __future__ import annotations
@@ -180,12 +155,11 @@ class TestSourceContract(unittest.TestCase):
         self.src = inspect.getsource(server_feedback.wait_for_task_completion)
 
     def test_no_top_level_client_capture(self) -> None:
-        # 只匹配真实代码行（行首为缩进 + 赋值），不误伤 R685 说明注释里
-        # 引用的历史写法（注释行以 ``#`` 开头，不会命中本正则）。
+        # 只匹配赋值行，不匹配 ``#`` 注释里的示例文本。
         self.assertNotRegex(
             self.src,
             r"(?m)^\s*http_client\s*=\s*service_manager\.get_async_client",
-            "R685: wait_for_task_completion 不得在函数开头一次性捕获 client；"
+            "wait_for_task_completion 不得在函数开头一次性捕获 client；"
             "必须在每个请求点即时调用 service_manager.get_async_client",
         )
 
@@ -212,7 +186,7 @@ class TestSourceContract(unittest.TestCase):
         self.assertIn(
             "service_manager.get_async_client",
             m.group(0),
-            "_sse_listener 必须在函数体内即时获取 pooled client（R685）",
+            "_sse_listener 必须在函数体内即时获取 pooled client",
         )
 
 

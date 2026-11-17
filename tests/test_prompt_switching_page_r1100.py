@@ -1,55 +1,8 @@
-r"""R1100: the settings page of the Web UI edits the sentences of the loop (R1099).
+r"""Web UI settings for feedback loop sentences and suffix presets.
 
-R1099 let the loop say different sentences: ``feedback.resubmit_followups`` (what the AI reads in round 2, 3, ...
-when nobody answers), ``feedback.resubmit_mode`` (what the rounds after the last sentence say) and
-``feedback.prompt_suffix_presets`` (a suffix that depends on the loop phase and the tab name of the task).
-The configuration file took them, the REST routes did not know them, and the settings page had no box for
-them.  Now ``GET /api/get-feedback-prompts``, ``POST /api/update-feedback-config`` and
-``POST /api/reset-feedback-config`` carry them, and the settings page has two folds in its feedback group:
-"Follow-up sentences" (a mode select and a list of sentences) and "Suffix by kind of task" (a list of lines
-of three boxes).  A row can be moved up, moved down and removed; the list saves itself, like the boxes
-around it.
-
-What this module runs and reads:
-
-* the Flask routes, against a configuration manager that records what is persisted, and against a real
-  ``ConfigManager`` on a copy of ``config.toml.default`` (the engine writes a list of tables as ``[[...]]``
-  blocks, and a list that is emptied must take them away again);
-* the real ``settings-manager.js`` in Node, with a stand-in for the elements of the page that can hold
-  children, attributes and listeners, driven through "loaded", "typed", "moved", "removed", "added", "saved",
-  "reset" and "switched to another language";
-* the real ``web_ui.html``, ``main.css`` and the three locales, read as the browser would;
-* the Python readers of ``prompt_switching.py``, which the page has to agree with.
-
-What it pins:
-
-* (A) The routes.  ``prompt_switching.unusable_fields`` says which of the three values a caller sent cannot be
-  read (a list of the wrong kind, a mode nobody knows, a table with a number where text belongs); the route
-  answers ``400 invalid_value`` with the names and persists nothing, not even the valid fields of the same
-  request.  What passes is stored as the readers of the configuration file read it (blank sentences go,
-  conditions lose their outer white space, the limits cut), ``null`` clears, and the three keys alone count
-  as a change.  The answer of the GET route and the ``defaults`` of the reset route carry the three keys.
-  A real round trip through the engine keeps the file valid TOML, deletes what was deleted and keeps the
-  comments and the other keys.
-* (B) The readers.  A value reaches the page from a box, from ``/api/get-feedback-prompts`` and from the copy
-  kept in the page; each is read by the same function, and the function does what ``prompt_switching.py``
-  does, sample by sample and for every code point of the basic plane (the white space is that of Python's
-  ``strip()``, which JavaScript's ``\s`` is not).  A limit counts code points, not UTF-16 units.  What the
-  page reads is always something the server accepts, so one box can never make the server refuse a save.
-* (C) The page.  Loading reads the three keys (and falls back to the defaults when the server is old, slow or
-  wrong); the rows are drawn from the loaded values with their titles, labels, limits and the state of
-  every button; a typed value is read the way the server will keep it and saved; a row moves, goes away and
-  is added with the focus where a keyboard user expects it, and an empty row, which the server would not
-  keep, saves nothing; the mode select saves a mode and only a mode; a reset empties both lists; switching
-  the language writes the texts of the rows again without rebuilding them.
-* (D) The markup, the style, the texts.  Two closed ``<details>`` in the feedback group, each with a list that
-  is described by its note, an add button, a status that counts, and a badge that is hidden until there is
-  a row; the locale keys exist in the three locales with the same placeholders, and the fallback text of the
-  page reads like the English locale; the style has the touch size, the markers taken off, a light theme, a
-  one-column layout on a phone and the rules that the global ``.btn`` would otherwise win; the
-  configuration pages name the folds the way the page does.
-
-Pattern: A (page vs. readers) + B (behaviour of the real script).
+Exercises Flask routes (get/update/reset feedback config), ``prompt_switching.py`` readers,
+``settings-manager.js`` in Node, and static HTML/CSS/locales. Pins validation (400 on bad shapes),
+round-trip TOML, reader parity with JavaScript strip/limit rules, UI list behaviour, and markup/i18n.
 """
 
 from __future__ import annotations
@@ -2766,7 +2719,7 @@ class TestTheStyle:
 
     def test_a_phone_gets_less_padding(self) -> None:
         mobile = re.search(
-            r"\.bark-options-body \{\s*padding: 0 0\.75rem 0\.25rem;\s*\}\s*\.prompt-fold-summary \{\s*padding: 0\.5rem 0\.75rem;\s*\}\s*\.prompt-fold-body \{\s*padding: 0 0\.75rem 0\.25rem;\s*\}\s*\.prompt-row \{\s*padding: 0\.5rem;\s*\}",
+            r"\.bark-options-body \{\s*padding: 0 0\.75rem 0\.25rem;\s*\}\s*\.prompt-fold-summary \{\s*padding: 0\.5rem 0\.75rem;\s*\}\s*\.prompt-fold-body \{\s*padding: 0 0\.75rem 0\.25rem;\s*\}\s*\.prompt-row \+ \.prompt-row \{\s*padding-top: 0\.5rem;\s*\}",
             self.css,
         )
         assert mobile
@@ -2782,7 +2735,7 @@ class TestTheStyle:
             '[data-theme="light"] .prompt-fold',
             '[data-theme="light"] .prompt-fold-summary',
             '[data-theme="light"] .prompt-fold-badge',
-            '[data-theme="light"] .prompt-row',
+            '[data-theme="light"] .prompt-row + .prompt-row',
             '[data-theme="light"] .prompt-row-title',
             '[data-theme="light"] .prompt-row-btn',
             '[data-theme="light"] .prompt-row-btn:hover:not([aria-disabled="true"])',
@@ -2814,7 +2767,8 @@ class TestTheStyle:
         pale(f"{light}.prompt-fold", "background")
         dark(f"{light}.prompt-fold-summary", "color")
         dark(f"{light}.prompt-fold-badge", "color")
-        dark(f"{light}.prompt-row", "border-color", "background")
+        # a row is told from the one before it by a line, not by a card of its own
+        dark(f"{light}.prompt-row + .prompt-row", "border-top-color")
         dark(f"{light}.prompt-row-title", "color")
         dark(f"{light}.prompt-row-btn", "border-color", "background", "color")
         dark(f"{light}.prompt-row-btn{hover}", "border-color", "background", "color")

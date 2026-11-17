@@ -1,4 +1,4 @@
-"""R558 regression coverage for one-pass service worker cache cleanup."""
+"""Service worker activate clears caches in one pass on cleanup."""
 
 from __future__ import annotations
 
@@ -89,6 +89,7 @@ def _run_node(case_js: str) -> str:
                 'aiia-offline-v3',
                 'aiia-offline-v4',
                 'aiia-offline-v5',
+                'aiia-offline-v6',
                 'foreign-cache',
                 42,
               ];
@@ -193,6 +194,7 @@ def test_activate_cleanup_deletes_only_old_aiia_cache_versions() -> None:
             "aiia-offline-v2",
             "aiia-offline-v3",
             "aiia-offline-v4",
+            "aiia-offline-v5",
         ],
         "claimCalls": 1,
     }

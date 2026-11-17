@@ -1,4 +1,4 @@
-"""R452: VS Code submit fallback must not reuse a stale timeout signal."""
+"""VS Code submit fallback must not reuse a stale timeout signal."""
 
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ def _extract_function(source: str, name: str) -> str:
 def _submit_with_data_source() -> str:
     source = _read_source()
     # ``submitWithData`` hands a successful response to ``finishSuccessfulSubmit``, which
-    # asks ``isSubmitTargetStillCurrent`` (R809) whether the form on screen still belongs
+    # asks ``isSubmitTargetStillCurrent`` whether the form on screen still belongs
     # to the task it just submitted, so the real helpers go along.
     return "\n".join(
         (

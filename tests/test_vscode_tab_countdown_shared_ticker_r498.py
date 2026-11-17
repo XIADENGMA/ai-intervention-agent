@@ -1,4 +1,4 @@
-"""R498: VS Code task-tab countdowns share one 1Hz ticker."""
+"""VS Code task-tab countdowns share one 1 Hz ticker."""
 
 from __future__ import annotations
 
@@ -183,6 +183,6 @@ def test_runtime_starts_one_interval_for_multiple_tab_countdowns() -> None:
         "timerKeys": [],
         "tickerTimer": None,
         "cleared": [1],
-        # R938: each countdown that ends answers its task (the one on screen is skipped there)
+        # Each countdown that ends answers its task (the on-screen one is skipped there).
         "answered": ["a", "b"],
     }

@@ -1,39 +1,7 @@
-"""R292 invariant: 3 个 numeric const 第三轮 cross-source audit (R290 spillover lock)。
+"""``retry_delay``、``sound_volume``、``http_retry_delay`` 跨文件默认值一致。
 
-背景
-----
-cycle-27 R290 锁了 4 个 retry / timeout const (bark_timeout / retry_count /
-http_request_timeout / http_max_retries)，cr57 §5 #A 推荐第三轮 audit。
-R292 锁定 3 个新 numeric const：
-
-1. **``retry_delay``** (notification, 2s)，**7 source**:
-   - ``shared_types.NotificationSectionConfig.retry_delay`` Pydantic
-   - ``notification_manager.NotificationConfig.retry_delay = 2`` class default
-   - ``coerce_retry_delay`` validator fallback (``return 2``)
-   - ``from_config_file()`` parser: ``cfg.get("retry_delay", 2)``
-   - ``_set_runtime_config()``: 同上
-   - ``_schedule_retry`` 内 ``getattr(self.config, "retry_delay", 2)`` 运行时兜底
-   - ``config.toml.default``: ``retry_delay = 2``
-
-2. **``sound_volume``** (notification, 80 int ↔ 0.8 float)，**7 source**:
-   - ``shared_types.NotificationSectionConfig.sound_volume`` Pydantic = 80
-   - ``notification_manager.NotificationConfig.sound_volume: float = 0.8`` (内部 0-1 range)
-   - ``from_config_file()``: ``cfg.get("sound_volume", 80) / 100.0``
-   - ``_set_runtime_config()``: 同上
-   - ``save_config()``: ``round(self.config.sound_volume * 100)`` (反向转换回 80)
-   - ``web_ui_routes/notification.py::normalize_sound_volume``: ``int(...get("sound_volume", 80))``
-   - ``config.toml.default``: ``sound_volume = 80``
-   - 特殊性：0-100 int ↔ 0.0-1.0 float 双向转换，需要 lock 两端 default 一致
-
-3. **``http_retry_delay``** (web_ui HTTP, 1.0s)，**5 source**:
-   - ``shared_types.WebUISectionConfig.http_retry_delay`` Pydantic = 1.0
-   - ``server_config.WebUIConfig.retry_delay = 1.0`` (另一个 model 同语义)
-   - ``server_config.clamp_retry_delay`` validator (无 fallback default，纯 clamp)
-   - ``service_manager.py``: ``get_compat_config(..., "retry_delay", 1.0)``
-   - ``config.toml.default``: ``http_retry_delay = 1.0``
-
-R290 总 source 18 处 → R292 新增 19 处 (7+7+5)。两轮 cumulative: 37 source
-sites locked。
+``retry_delay`` (notification, 2s) 7 处；``sound_volume`` (80 int ↔ 0.8 float)
+7 处；``http_retry_delay`` (1.0s) 5 处。模块 docstring 列出 7+7+5 处来源。
 """
 
 from __future__ import annotations
@@ -126,10 +94,10 @@ class TestSoundVolume7SourceWithIntFloatBridge(unittest.TestCase):
     """``sound_volume`` (notification, 80 int ↔ 0.8 float) 双向 bridge 一致性。
 
     特殊性：source 在 ``[0, 100] int`` 和 ``[0.0, 1.0] float`` 之间转换，
-    必须**同时**锁定：
-        80 (int, 公开 API + TOML + 80% 默认 == 80/100)
-        0.8 (float, 内部 audio API 用 0-1)
-        转换式: from_file = int/100.0 / save = round(float*100)
+    须同时锁定：
+        80（int，公开 API + TOML + 80% 默认 == 80/100）
+        0.8（float，内部 audio API 用 0-1）
+        转换式：from_file = int/100.0 / save = round(float*100)
     任一端漂移都会导致用户感知音量错乱。
     """
 
@@ -207,7 +175,7 @@ class TestHttpRetryDelay5Source(unittest.TestCase):
     """``http_retry_delay`` (web_ui HTTP, 1.0s) 5 source 一致性。
 
     特殊性：``server_config.WebUIConfig`` 和 ``shared_types.WebUISectionConfig``
-    是 2 个独立 Pydantic model (cycle-25 R277 双 model 共存设计)；都必须 = 1.0。
+    是 2 个独立 Pydantic model；都必须 = 1.0。
     """
 
     EXPECTED = 1.0
@@ -255,28 +223,6 @@ class TestHttpRetryDelay5Source(unittest.TestCase):
         self.assertIsNotNone(
             match,
             "config.toml.default http_retry_delay line missing (expected '= 1.0')",
-        )
-
-
-class TestR290LineagePreserved(unittest.TestCase):
-    """meta-doc: R292 docstring 必须 reference R290 (cycle-27 第二轮) 作为
-    第三轮 audit 的前置 anchor。"""
-
-    def test_docstring_mentions_3_consts_and_r290(self) -> None:
-        src = _read(Path(__file__))
-        for const in ["retry_delay", "sound_volume", "http_retry_delay"]:
-            self.assertIn(const, src, f"R292 docstring must list `{const}`")
-        self.assertIn(
-            "R290", src, "R292 docstring must reference R290 (cycle-27 第二轮)"
-        )
-
-    def test_total_source_count_documented(self) -> None:
-        """docstring 必须显式列出本轮新增 source 总数 (7+7+5=19)。"""
-        src = _read(Path(__file__))
-        self.assertRegex(
-            src,
-            r"7\s*\+\s*7\s*\+\s*5",
-            "R292 docstring 必须列出 7+7+5 source 分解 (便于 cumulative 跟踪)",
         )
 
 

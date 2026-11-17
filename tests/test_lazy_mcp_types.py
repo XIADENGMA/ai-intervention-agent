@@ -1,41 +1,7 @@
-"""R20.9 ``server_config._lazy_mcp_types`` 行为锁定测试
+"""``server_config._lazy_mcp_types`` 延迟加载 ``mcp.types``。
 
-背景
-----
-``mcp.types`` 单独 import 约 ~184 ms。Web UI 子进程通过
-``task_queue → server_config`` 间接拖入 mcp.types 是 R20.8 优化后剩余
-的最大启动开销。R20.9 把 ``server_config.py`` 中 ``from mcp.types
-import ...`` 改成 ``TYPE_CHECKING`` gate + 单例 lazy loader，让
-``mcp.types`` 仅在**首次**响应构建（``parse_structured_response`` /
-``_process_image`` / ``_make_resubmit_response``）时才加载，
-后续调用完全零开销。
-
-实测：``import server_config`` 从 ~213 ms 降至 ~72 ms（-141 ms / -66%）。
-
-本测试套件锁定 5 条不变量：
-
-1. **解耦不变量**（fresh interpreter 子进程独立验证）
-   - 加载 ``server_config`` 时**不**触发 ``mcp.types`` 加载
-   - 加载 ``task_queue`` 时**不**触发 ``mcp.types`` 加载
-   - 第一次调用 ``parse_structured_response`` 后 ``mcp.types`` 必须已加载
-
-2. **lazy loader 缓存正确性**
-   - 多次调用 ``_lazy_mcp_types()`` 返回同一对象（单例）
-   - 缓存对象拥有 ``TextContent`` / ``ImageContent`` / ``ContentBlock`` 属性
-
-3. **运行时行为零回归**
-   - ``parse_structured_response`` 输出与 R20.9 前完全一致
-   - ``_make_resubmit_response(as_mcp=True)`` 返回 list of TextContent
-   - ``_process_image`` 返回 (ImageContent, str)
-
-4. **源文本不变量**
-   - ``server_config.py`` 必须**不**含模块顶层 ``from mcp.types import``
-   - ``server_config.py`` 必须包含 ``from __future__ import annotations``
-   - ``server_config.py`` 必须保留 ``_lazy_mcp_types`` 函数定义
-
-5. **类型注解兼容**
-   - ``parse_structured_response`` 的 ``__annotations__`` 仍能解析（字符串
-     形式但可访问）——确保 IDE / mypy 不被打破
+``import server_config`` 不应 eager import ``mcp.types``；首次 MCP 响应构建时再加载。
+单例缓存；运行时输出与源文本约束（无顶层 import、保留 lazy loader、PEP 563）。
 """
 
 from __future__ import annotations
@@ -48,9 +14,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
-# ═══════════════════════════════════════════════════════════════════════════
-# 1. 解耦不变量：使用全新子进程独立验证
-# ═══════════════════════════════════════════════════════════════════════════
+# 1. 解耦：子进程里 import 不加载 mcp.types
 class TestImportDecoupling(unittest.TestCase):
     """fresh interpreter 中 server_config / task_queue 不应触发 mcp.types 加载"""
 
@@ -75,7 +39,7 @@ class TestImportDecoupling(unittest.TestCase):
         self.assertEqual(
             last,
             "NOT_LOADED",
-            "import ai_intervention_agent.server_config 不应触发 mcp.types 加载（R20.9 lazy 化的全部价值）",
+            "import ai_intervention_agent.server_config 不应触发 mcp.types 加载",
         )
 
     def test_loading_task_queue_does_not_load_mcp_types(self) -> None:
@@ -111,9 +75,7 @@ class TestImportDecoupling(unittest.TestCase):
         )
 
 
-# ═══════════════════════════════════════════════════════════════════════════
-# 2. Lazy loader 缓存正确性
-# ═══════════════════════════════════════════════════════════════════════════
+# 2. Lazy loader 缓存
 class TestLazyLoaderCache(unittest.TestCase):
     def test_repeated_calls_return_same_object(self) -> None:
         from ai_intervention_agent.server_config import _lazy_mcp_types
@@ -136,9 +98,7 @@ class TestLazyLoaderCache(unittest.TestCase):
             )
 
 
-# ═══════════════════════════════════════════════════════════════════════════
-# 3. 运行时行为零回归
-# ═══════════════════════════════════════════════════════════════════════════
+# 3. 运行时行为
 class TestRuntimeBehaviorParity(unittest.TestCase):
     def test_parse_structured_response_returns_list_with_text_content(self) -> None:
         from ai_intervention_agent.server_config import (
@@ -185,9 +145,7 @@ class TestRuntimeBehaviorParity(unittest.TestCase):
         self.assertIn("text", result)
 
 
-# ═══════════════════════════════════════════════════════════════════════════
-# 4. 源文本不变量
-# ═══════════════════════════════════════════════════════════════════════════
+# 4. 源文本
 class TestSourceTextInvariants(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -204,7 +162,7 @@ class TestSourceTextInvariants(unittest.TestCase):
             self.assertNotIn(
                 forbidden,
                 self.src,
-                f"server_config.py 不允许 {forbidden!r}—— 这会破坏 R20.9 lazy 化",
+                f"server_config.py 不允许 {forbidden!r}；这会破坏 lazy 导入。",
             )
 
     def test_has_future_annotations(self) -> None:
@@ -231,9 +189,7 @@ class TestSourceTextInvariants(unittest.TestCase):
         self.assertIn("_mcp_types_module", self.src)
 
 
-# ═══════════════════════════════════════════════════════════════════════════
-# 5. 类型注解兼容（PEP 563 字符串形式仍可访问）
-# ═══════════════════════════════════════════════════════════════════════════
+# 5. 类型注解（PEP 563）
 class TestAnnotationCompatibility(unittest.TestCase):
     def test_annotations_are_strings_after_pep563(self) -> None:
         """PEP 563 后所有注解都应该是字符串形式"""

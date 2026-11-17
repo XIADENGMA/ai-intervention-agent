@@ -1,28 +1,12 @@
-"""``feat-footer-link-web`` 回归契约：
+"""设置页底部版本信息与 GitHub 链合并为单一 ``version-link``。
 
-设置页底部"AI Intervention Agent v X.Y.Z + GitHub"两段视觉合并为单一链接
-``[AI Intervention Agent X.Y.Z](GitHub url)``。
+契约：
 
-背景
-----
-用户偏好："web 页面上设置页面的底部 ``AI Intervention Agent vunknown
-[GitHub](https://github.com/XIADENGMA/ai-intervention-agent)``，这三个应该都在
-``[GitHub](https://github.com/XIADENGMA/ai-intervention-agent)`` 这个按钮里面，
-也就是 ``[AI Intervention Agent x.x.x](GitHub url)``。"
-
-实现要点
---------
-- HTML：``<div class="version-info">`` 下不再有 ``.version-text`` / ``.version-name``
-  / ``.version-number`` / ``.github-link`` 这四种旧 class；改为单一
-  ``<a class="version-link">`` 内嵌 ``<svg.github-icon>`` + ``<span.version-link-text>``，
-  span 文本是 ``AI Intervention Agent {{ version }}``（合并 name + version）。
-- CSS：删除 ``.version-text`` / ``.version-name`` / ``.version-number`` / ``.github-link``
-  以及对应的 ``[data-theme="light"]`` 浅色覆盖，新增 ``.version-link`` / ``.version-link-text``
-  样式（沿用原 ``.github-link`` 视觉规格）。
-- i18n：``page.githubTitle`` 退役，换成 ``page.versionLinkTitle``（含项目全名 + 操作动词），
-  三个 locale 同步。
-- 不动后端 ``version`` / ``github_url`` 两个模板变量 —— 它们已被 BUG3 修好且其他
-  invariant（R220 / R244 等）锁着。
+- HTML：``<a class="version-link">`` 内嵌图标 + ``AI Intervention Agent {{ version }}`` 文案；
+  移除 ``.version-text`` / ``.version-name`` / ``.version-number`` / ``.github-link``。
+- CSS：``.version-link`` / ``.version-link-text`` 替代旧 GitHub 链样式。
+- i18n：``page.versionLinkTitle`` 替代 ``page.githubTitle``，三 locale 同步。
+- 后端仍注入 ``version`` 与 ``github_url``。
 """
 
 from __future__ import annotations
@@ -108,7 +92,7 @@ class TestVersionInfoMergedLink(unittest.TestCase):
         self.assertIn('rel="noopener noreferrer"', self.anchor)
 
     def test_link_text_contains_full_product_and_version(self) -> None:
-        """链接文字应是 ``AI Intervention Agent {{ version }}`` —— 把项目名与
+        """链接文字应是 ``AI Intervention Agent {{ version }}``，把项目名与
         版本号都纳入可点击 anchor。"""
         assert self.anchor is not None
         # 注意：HTML 格式化器会把 ``</span\n>`` 这种「关标签 + 换行 + ``>``」

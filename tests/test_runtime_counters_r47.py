@@ -1,23 +1,8 @@
-"""R47 运行时计数器回归契约。
+"""SSE bus 计数器、反馈计数器、``server/info`` 与 ``/api/system/sse-stats`` 契约。
 
-覆盖三个新指标族 + 一个新 API：
-
-1. ``_SSEBus`` 三个累计计数器（``_emit_total`` / ``_gap_warnings_emitted`` /
-   ``_backpressure_discards``）+ ``stats_snapshot()`` 公开接口，让 MCP 服务器的
-   ``aiia://server/info`` 资源和监控脚本能不订阅 SSE 流就拿到健康度指标。
-2. ``server_feedback._FEEDBACK_COUNTERS`` 三个生命周期计数（``created_total`` /
-   ``completed_total`` / ``failed_total``）+ ``get_feedback_counters()`` 公开接口；
-   通过直接调 ``_bump_feedback_counter`` 验证（``interactive_feedback`` 整体
-   是 async + 跨进程，不在单测里跑全套）。
-3. ``server.server_info_resource`` 在 R44 已有的 4 个子块基础上新增
-   ``interactive_feedback`` 子块，内容来自 ``get_feedback_counters()``。
-4. 新增 ``/api/system/sse-stats`` 接口的 schema / 来源契约。
-
-设计原则：
-- 单元测试粒度，不依赖 web_ui 子进程或 MCP client；
-- 计数器测完一个用例必须复位，避免 pytest 跨用例顺序污染（测试用本地
-  ``_SSEBus()`` 实例 + 在 ``setUp`` / ``tearDown`` 里手动复位
-  ``_FEEDBACK_COUNTERS``）。
+锁 ``_SSEBus`` 累计字段与 ``stats_snapshot``；``get_feedback_counters``；
+``server_info_resource`` 的 ``interactive_feedback`` 子块；``sse-stats`` 路由与限流。
+单测用本地 bus 实例并在用例间复位计数器。
 """
 
 from __future__ import annotations
@@ -42,7 +27,7 @@ from ai_intervention_agent.web_ui_routes.task import _sse_bus, _SSEBus
 
 
 class TestSSEBusCountersInitialState(unittest.TestCase):
-    """新建 ``_SSEBus`` 实例时，所有 R47 计数器初值必须是 0。"""
+    """新建 ``_SSEBus`` 时各累计计数器初值为 0。"""
 
     def test_emit_total_starts_at_zero(self) -> None:
         bus = _SSEBus()
@@ -390,15 +375,12 @@ class TestSSEStatsRouteRegistered(unittest.TestCase):
         )
 
     def test_route_does_not_gate_on_loopback(self) -> None:
-        """sse-stats 不应包含 ``_is_loopback_request`` 调用——LAN 上的 PWA 也要能查。
+        """sse-stats 不应包含 ``_is_loopback_request`` 调用，LAN 上的 PWA 也要能查。
 
         通过验证 endpoint 函数体里没有出现 loopback 判断字符串来锁定行为。
         如果未来真的要加 loopback gate，必须先开协商：这是设计约定，不是 bug。
         """
-        # 找出 sse_stats 函数体的范围（到 sse_stats **紧邻**的下一个端点
-        # ``/api/system/health`` 为止——R188 起 sse_stats 之后陆续插入了
-        # ``log-level`` 等含 loopback gate 的端点，end_marker 不能跨越它们，
-        # 否则 regex 会把不相关端点的 ``_is_loopback_request()`` 误匹配）。
+        # sse_stats 函数体止于紧邻的 ``/api/system/health``，勿跨过其间其它端点。
         start_marker = '"/api/system/sse-stats"'
         end_marker = '"/api/system/health"'
         start = self.source.index(start_marker)
@@ -407,7 +389,7 @@ class TestSSEStatsRouteRegistered(unittest.TestCase):
         self.assertNotIn(
             "_is_loopback_request()",
             body,
-            "sse-stats 不应限制为 loopback——这是只读诊断，LAN PWA 也要查",
+            "sse-stats 不应限制为 loopback；这是只读诊断，LAN PWA 也要查",
         )
 
 

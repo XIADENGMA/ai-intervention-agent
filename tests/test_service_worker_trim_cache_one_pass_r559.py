@@ -1,4 +1,4 @@
-"""R559 regression coverage for one-pass service worker cache trimming."""
+"""Regression tests for one-pass service worker cache trimming."""
 
 from __future__ import annotations
 

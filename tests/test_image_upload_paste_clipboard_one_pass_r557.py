@@ -1,4 +1,4 @@
-"""R557 regression coverage for allocation-light WebUI paste image collection."""
+"""Web UI paste-to-upload must collect images in one pass without extra allocations."""
 
 from __future__ import annotations
 

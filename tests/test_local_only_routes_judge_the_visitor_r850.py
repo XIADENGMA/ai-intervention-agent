@@ -1,18 +1,7 @@
-"""R850: the routes only this machine may call judge the visitor, not the proxy in front of them.
+"""Local-only system routes must judge the real visitor, not the reverse proxy hop.
 
-``POST /api/system/rotate-api-token``, ``GET /api/system/api-token-info``,
-``POST /api/system/log-level``, ``POST /api/system/open-config-file`` and its ``/info`` ask
-"is the caller this machine?" of ``request.remote_addr``.  Behind a reverse proxy on the same
-machine (the setup ``docs/deployment.md`` describes) every connection comes from 127.0.0.1, so
-every visitor the access control let in counted as this machine: ``rotate-api-token`` made the
-API token useless and answered the new one to whoever asked.
-
-Now these routes ask the address the access control judged (``SecurityMixin._current_client_ip``,
-kept in ``g.client_ip`` by the ``before_request`` hook): the visitor is this machine only when
-the proxy wrote a loopback address as the client (you, browsing from the server) or when there is
-no proxy at all.  Nothing is let in that was not let in before: the address is only ever read
-from a connection that came from this machine, so the new answer is the old one or "not this
-machine".
+These routes used ``request.remote_addr``, which is loopback behind a same-machine proxy.
+They now use ``SecurityMixin._current_client_ip`` (``g.client_ip`` from access control).
 """
 
 from __future__ import annotations

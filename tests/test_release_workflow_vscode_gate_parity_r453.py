@@ -1,8 +1,7 @@
-"""R453 · release workflow must validate VSCode before publishing VSIX.
+"""Release workflow must run VS Code lint and tests before publishing a VSIX.
 
-The dedicated VSCode workflow runs lint, tests, and packaging. The release
-workflow builds the VSIX that is later published to Open VSX, so it
-must not regress to a package-only path that skips extension tests.
+The release job builds the extension artifact for Open VSX. It must not
+skip the same checks as the dedicated VS Code workflow.
 """
 
 from __future__ import annotations

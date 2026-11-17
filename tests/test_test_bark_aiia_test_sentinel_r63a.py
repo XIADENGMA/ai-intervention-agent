@@ -1,35 +1,8 @@
-"""R63a — Bark 测试通知 ``aiia_test=1`` sentinel 端到端契约。
+"""Bark 测试通知 ``aiia_test=1`` 端到端契约。
 
-为什么需要这层锁
-================
-
-历史 ``/api/test-bark`` 路径里硬编码 ``"task_id": "test-task-id"`` 作为
-metadata 占位符。配合默认 ``bark_url_template = "{base_url}/?task_id={task_id}"``
-渲染出的点击 URL 是 ``https://your.host/?task_id=test-task-id``。
-
-用户在 PWA 端打开后：
-
-1. ``static/js/multi_task.js::getDeepLinkedTaskIdFromUrl()`` 读出
-   ``task_id=test-task-id`` → 写入 ``pendingDeepLinkedTaskId``；
-2. ``tryApplyDeepLinkedTask()`` 在 ``currentTasks`` 里 ``find`` 这个虚
-   假 ID 永远找不到；
-3. 源码注释明说「任务可能还没从后端快照恢复出来，保留 pending，下一轮
-   轮询继续尝试」—— 对真实 task 是合理的，但对 sentinel 来说就是
-   ``pendingDeepLinkedTaskId`` 永久挂着、每轮 ``.find()`` 白调。
-
-R63a 的设计：
-
-* 后端 ``/api/test-bark`` 在传给 ``BarkNotificationProvider`` 之前给
-  ``bark_url_template`` 末尾自动追加 ``aiia_test=1`` query
-  （已有 ``aiia_test=`` 的不重复加，幂等）；
-* 前端 ``getDeepLinkedTaskIdFromUrl`` 识别 ``aiia_test=1`` /
-  ``aiia_test=true`` / ``aiia_test=yes``（大小写不敏感、自动 trim）后
-  跳过 deep-link 路径并 toast 提示「Bark test notification opened —
-  UI is working.」。
-
-这一层只是「不再让测试通知制造死链路」的回归契约，运行时 bark provider
-不依赖这个 query；用户的真实 ``bark_url_template`` 配置完全不受影响
-（只在 ``/api/test-bark`` 路径里插入）。
+测试 URL 若带 ``task_id=test-task-id``，PWA 会永久 pending deep-link。``/api/test-bark``
+在模板末尾追加 ``aiia_test=1``（幂等）；前端识别 sentinel 后跳过 deep-link 并 toast。
+仅影响 test-bark 路径，用户配置的 ``bark_url_template`` 不变。
 """
 
 from __future__ import annotations
@@ -114,7 +87,7 @@ class TestTestBarkUrlTemplateAppendsSentinel(_RouteTestBase):
         mock_provider.send.return_value = True
         mock_provider_cls.return_value = mock_provider
 
-        # 模板里完全没有 ``?`` —— sentinel 必须用 ``?`` 起头，不要写成 ``&``
+        # 模板里完全没有 ``?``; sentinel 必须用 ``?`` 起头，不要写成 ``&``
         resp = self._client.post(
             "/api/test-bark",
             json={
@@ -145,7 +118,7 @@ class TestTestBarkUrlTemplateAppendsSentinel(_RouteTestBase):
         mock_provider.send.return_value = True
         mock_provider_cls.return_value = mock_provider
 
-        # 用户已经手动写了 aiia_test —— 不要重复加
+        # 用户已经手动写了 aiia_test；不要重复加
         resp = self._client.post(
             "/api/test-bark",
             json={
@@ -176,7 +149,7 @@ class TestTestBarkUrlTemplateAppendsSentinel(_RouteTestBase):
         mock_provider.send.return_value = True
         mock_provider_cls.return_value = mock_provider
 
-        # 空模板 —— sentinel 不应在空字符串上凭空冒出来
+        # 空模板：sentinel 不应在空字符串上凭空冒出来
         resp = self._client.post(
             "/api/test-bark",
             json={
@@ -192,7 +165,7 @@ class TestTestBarkUrlTemplateAppendsSentinel(_RouteTestBase):
         self.assertEqual(
             temp_config.bark_url_template,
             "",
-            "空模板不应被注入 sentinel——空 URL 走 default URL 路径，不需要 aiia_test",
+            "空模板不应被注入 sentinel; 空 URL 走 default URL 路径，不需要 aiia_test",
         )
 
 

@@ -1,24 +1,10 @@
-"""R825 — 等待回复期间 Web UI 进程没了，要把它拉起来，而不是静等到后端超时。
+"""等待期间 Web UI 进程退出时应重启服务，而不是空转到后端超时。
 
-事故链（修复前，由真实 stdio MCP 服务器 + 真实 Web UI 子进程的故障注入复现）
-------------------------------------------------------------------------
+共用端口的第二个 MCP 实例在他人退出时可能一直轮询 ``ConnectError``。连续 3 次连接被拒后
+调用 ``ensure_web_ui_running``（每次中断最多 3 次）；任一 HTTP 响应清零计数。仅
+``ConnectError`` 视为进程消失。
 
-1. 两个 IDE 窗口各有一个 MCP 服务器，配置相同，所以共用同一个端口上的 Web UI：谁先调用
-   ``interactive_feedback`` 谁起子进程，另一个发现服务已在运行就直接用，不拥有它。
-2. 起子进程的那个窗口关闭 → 它的 MCP 服务器退出 → ``ServiceManager.cleanup_all`` 终止它起的
-   Web UI。另一个窗口里的 ``wait_for_task_completion`` 还在等：SSE 读结束，轮询每 2 s
-   一次拿到 ``ConnectError``，``_fetch_result`` 把它吞成 ``None``，循环永远继续。
-3. 没人再起 Web UI，页面打不开，问题也没地方回答。真实运行里 80 s 之后调用还在挂着；默认配置
-   （倒计时 240 s）要等满 280 s 的后端超时才拿到 "请重新调用" 的提示，``timeout=0`` 则永远。
-   ``kill -9`` Web UI 同样 272 s。持久化文件里明明还留着这个任务，新起的 Web UI 会把它恢复出来。
-
-修复：轮询连续 3 次被拒绝连接（没有任何进程在监听）就调用 ``ensure_web_ui_running``，它会
-重新起 Web UI（并恢复持久化的任务）；每次中断最多尝试 3 次，Web UI 一旦回应（任何 HTTP 状态）
-计数清零。被恢复的任务继续等；没被恢复（404）则立刻拿到重新调用的提示。只有 ``ConnectError``
-算“没了”：超时、读错误、5xx 都说明进程还在。
-
-测试对着真实的回环 HTTP 服务器（假 Web UI），``kill`` 会关掉监听 socket 和所有已接受的连接，
-和进程退出一致；``ensure_web_ui_running`` 换成在同一端口重新起一个假 Web UI。
+测试用回环假 Web UI；``kill`` 模拟进程退出。
 """
 
 from __future__ import annotations
@@ -527,7 +513,7 @@ class TestOnlyConsecutiveRefusalsCount(unittest.TestCase):
 
 
 class TestLossWatchPolicy(unittest.TestCase):
-    """“几次拒绝算没了、试几次、什么时候重新计”本身——不起任何服务器，直接问策略。"""
+    """“几次拒绝算没了、试几次、什么时候重新计”本身；不起任何服务器，直接问策略。"""
 
     @staticmethod
     def _due_at(watch: Any, refusals: int) -> list[int]:
@@ -586,7 +572,7 @@ class TestLossWatchPolicy(unittest.TestCase):
 
 
 class TestReviveWebUi(unittest.TestCase):
-    """``_revive_web_ui``：该重启时怎么做，重启失败时怎么办——不起任何服务器。"""
+    """``_revive_web_ui``: 该重启时怎么做，重启失败时怎么办；不起任何服务器。"""
 
     def _watch_due(self) -> Any:
         watch = server_feedback._WebUILossWatch()

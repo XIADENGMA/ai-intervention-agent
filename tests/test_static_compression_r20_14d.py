@@ -1,32 +1,6 @@
-"""R20.14-D 静态资源 gzip 预压缩测试。
+"""静态资源 gzip 预压缩与 ``_send_with_optional_gzip`` 协商。
 
-覆盖目标
-========
-
-锁定两个层面：
-
-A. ``scripts/precompress_static.py``（构建期工具）
-   - 对 ``static/css``、``static/js``、``static/locales`` 三个目录里的大文件
-     生成 ``.gz`` 副本；
-   - 跳过小文件（< 4 KB）、已压缩格式（.png/.woff2 等）、和已经新鲜的 .gz；
-   - ``--clean`` 模式删除 .gz；
-   - ``--check`` 模式 exit 1 if 任意文件 stale；
-   - 脚本是 idempotent 的（重复跑产出 byte-identical 输出，因为 mtime=0）。
-
-B. ``web_ui_routes/static.py`` 的 ``_send_with_optional_gzip`` 协商器
-   - ``Accept-Encoding: gzip`` 且 ``.gz`` sibling 存在 → 发预压缩文件 +
-     ``Content-Encoding: gzip`` 头 + 原 Content-Type；
-   - 其它情况（不接受 gzip / 没 .gz / IO 异常）→ 原文件 fallback；
-   - 任何响应都打 ``Vary: Accept-Encoding`` 给 CDN / 中间缓存看；
-   - serve_css / serve_js / serve_locales / serve_lottie 都接到这个协商器。
-
-不覆盖（且为什么）
-==================
-
-- ``flask-compress`` 自身的行为 —— 那是上游库，已有自己的测试套；
-- 真实 HTTP 客户端的 gzip 解码 —— 浏览器 / curl 早证明可用，过度测试无收益；
-- 与 flask-compress 并存的双重压缩防御 —— flask-compress 本身在
-  ``after_request`` 看到 ``Content-Encoding`` 已设置时就跳过，是它的契约。
+``precompress_static.py`` 为大文件写 ``.gz``；路由在客户端接受 gzip 且 sibling 存在时发预压缩体并打 ``Vary: Accept-Encoding``。
 """
 
 from __future__ import annotations
@@ -102,7 +76,7 @@ class TestCompressFile(unittest.TestCase):
 
     def test_idempotent_with_mtime_zero(self) -> None:
         # ``compress_file`` 用 ``gzip.compress(..., mtime=0)``，重复跑应得到
-        # byte-identical 输出 —— 这个 invariant 让 CI ``--check`` 可靠。
+        # byte-identical 输出；这个 invariant 让 CI ``--check`` 可靠。
         with TemporaryDirectory() as tmp:
             p = Path(tmp) / "main.js"
             p.write_bytes(b"x" * 10000)
@@ -251,10 +225,7 @@ class TestRunIntegration(unittest.TestCase):
             self.assertEqual(rc, 1, "check 模式发现 stale 时必须 exit 1（CI gate 用）")
 
     def test_main_check_returns_0_when_all_fresh(self) -> None:
-        # R21.4：``--check`` 同时验证 gzip 和 br 两份产物，所以 setup 必须把
-        # 两种副本都备齐才能让 ``_main(["--check"])`` 返 0。R20.14-D 时代只造
-        # ``.gz`` 就够了；保留这条测试是验证「fresh 路径全绿时 _main 返 0」
-        # 的契约，不是验 R20.14-D 的 single-encoding 行为。
+        # ``--check`` 需 gzip 与 br 副本齐备；本用例只验证 fresh 时 _main 返回 0。
         with TemporaryDirectory() as tmp:
             d = Path(tmp)
             (d / "main.js").write_bytes(b"x" * 10000)
@@ -390,8 +361,7 @@ class TestStaticRoutesIntegration(unittest.TestCase):
     """
 
     def setUp(self) -> None:
-        # 锁定 R20.14-D 实现成立的前提：``static/js/`` 至少要有一个 .gz 存在
-        # （precompress_static.py 已跑过）。如果没有 .gz，整个测试族都没意义。
+        # 前提：``static/js/`` 至少有一个 .gz（构建脚本已运行）。
         gz_files = sorted(
             (REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js").glob(
                 "*.min.js.gz"
@@ -474,7 +444,7 @@ class TestStaticRoutesIntegration(unittest.TestCase):
             )
 
     def test_serve_locales_route_exists_and_returns_json(self) -> None:
-        # R20.14-D 新增的 /static/locales/<filename>.json 路由
+        # /static/locales/<filename>.json 路由
         ui = self._make_ui()
         client = ui.app.test_client()
         with closing(
@@ -533,7 +503,7 @@ class TestSourceInvariants(unittest.TestCase):
                 "_send_with_optional_gzip",
                 body,
                 f"{route} 必须用 _send_with_optional_gzip 协商；"
-                "纯 send_from_directory 会丢掉 R20.14-D 的预压缩收益",
+                "纯 send_from_directory 会跳过预压缩 .gz/.br 协商",
             )
 
     def test_precompress_uses_mtime_zero(self) -> None:
@@ -559,13 +529,7 @@ class TestSourceInvariants(unittest.TestCase):
         self.assertIn('".gz"', src, "SKIP_EXTENSIONS 必须包含 .gz 防嵌套")
 
     def test_ci_gate_precompresses_after_minify_before_pytest(self) -> None:
-        """CI gate 更新 .min 后必须重生 .gz/.br，再进入 pytest。
-
-        R305 把 ``pytest_cmd`` 改成多行 list 形式 (加 ``-n 4 --dist=loadfile``
-        xdist 参数), 原 ``src.find('pytest_cmd = ["uv", "run", "pytest"')``
-        单行字面值匹配失效。改用 regex 匹配 ``pytest_cmd\\s*=\\s*\\[`` 兼容
-        单行 / 多行两种格式, 既保留 invariant 又不限制代码格式。
-        """
+        """CI 在更新 .min 后须重生 .gz/.br 再跑 pytest；检测 ``pytest_cmd = [...]`` 用 regex 兼容多行 list。"""
         import re as _re
 
         src = (REPO_ROOT / "scripts" / "ci_gate.py").read_text(encoding="utf-8")

@@ -1,24 +1,6 @@
-"""R20.7 ``WebFeedbackUI.render_markdown`` LRU 缓存测试
+"""``WebFeedbackUI.render_markdown`` 的 LRU 缓存。
 
-背景
-----
-``/api/config`` 是被 VSCode webview + 浏览器 web UI 反复轮询的 hot path
-（默认 ~2-30s 一次），handler 中 ``render_markdown(active_task.prompt)``
-是 ~5-20 ms 的 CPU 密集型操作（codehilite Pygments + 10+ 扩展）。
-但同一个 prompt 在任务生命周期内不会变，引入 LRU 缓存后命中率 ~100%。
-
-本测试套件通过两条互补路径锁定行为：
-
-1. **功能正确性**
-   - 命中返回与 miss 结果完全一致（不是 stale）
-   - LRU 逐出最旧条目，保留热条目
-   - 容量上限严格守住
-   - 空字符串不进 cache（避免污染）
-   - markdown 实例只对 unique prompt 调用一次 ``convert``
-
-2. **源文本不变量**（防止 cache 在重构中被悄悄拆掉）
-   - ``self._md_cache`` 字段在 ``__init__`` 里声明
-   - ``render_markdown`` 持锁、查表、写表、LRU 逐出四条关键代码路径仍在原位
+同一 prompt 在任务存续期内不变；缓存须命中一致、LRU 逐出、容量上限，且源码保留锁与逐出路径。
 """
 
 from __future__ import annotations
@@ -69,7 +51,7 @@ class TestRenderMarkdownCacheCorrectness(unittest.TestCase):
         self.assertEqual(first, second)
 
     def test_cache_hit_skips_markdown_convert(self) -> None:
-        """命中时 ``self.md.convert`` 不再被调用（核心性能不变量）"""
+        """命中时 ``self.md.convert`` 不再被调用（性能不变量）"""
         text = "# Hot path"
         self.ui.render_markdown(text)
         with patch.object(
@@ -82,10 +64,7 @@ class TestRenderMarkdownCacheCorrectness(unittest.TestCase):
     def test_cache_miss_calls_convert_once_per_unique_text(self) -> None:
         """N 个不同 prompt 调 ``convert`` 恰好 N 次"""
         prompts = [f"# Heading {i}" for i in range(5)]
-        # R26.3: ``self.ui.md`` 现在 lazy-init——首次 ``render_markdown`` 才构造，
-        # 否则 ``patch.object(self.ui.md, ...)`` 会拿到 None 报 AttributeError。
-        # 用一个**不在 ``prompts`` 列表里**的 warmup text，让 lazy init 触发但
-        # 不污染 ``call_count`` 计数（``patch`` 是在 warmup *之后*才生效的）。
+        # ``self.ui.md`` lazy-init：先 warmup 一次再 patch，避免 None 且不计入 call_count。
         self.ui.render_markdown("# warmup-not-in-prompts")
         with patch.object(
             self.ui.md, "convert", wraps=self.ui.md.convert

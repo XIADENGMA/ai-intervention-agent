@@ -1,13 +1,9 @@
-"""R989 回归护栏：``aiia://server/info`` 说清楚任务队列在哪个进程，并给出它的任务数。
+"""``aiia://server/info`` 标明任务队列在哪个进程，并给出任务统计。
 
-背景：服务信息报的是 MCP 进程自己的任务队列单例。这个进程从不建队列，真正的队列在 Web UI 子进程里，
-于是 ``task_queue`` 永远是 ``{"initialized": false}``，排查问题的人（或 agent）会以为队列没在运行。
-用户选定（20A）：``held_by`` 写明是 ``web_ui`` 还是 ``this_process``；队列在 Web UI 而 Web UI 在线时，
-用它 ``GET /api/tasks`` 的 ``stats`` 给出 ``total`` / ``pending`` / ``active``（1 秒超时，问不到就写
-``probe_error``）；队列就在本进程时照旧从本地读数。
+MCP 进程常无队列实例；``held_by`` 区分 ``web_ui`` 与 ``this_process``。队列在 Web UI 且在线时，
+经 ``GET /api/tasks`` 取 ``stats``（1 秒超时，失败记 ``probe_error``）。
 
-测试的 ``conftest`` 同时让服务信息不去碰开发者自己可能开着的 Web UI（测试配置用 8080）：用例没有
-替换 ``server.is_web_service_running`` 时当它不在线，这里也检查这一点。
+默认不把开发者本机 Web UI 当在线（端口 8080 配置）。
 """
 
 from __future__ import annotations

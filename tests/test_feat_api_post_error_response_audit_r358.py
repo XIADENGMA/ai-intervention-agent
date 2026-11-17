@@ -1,41 +1,7 @@
-"""R358 · POST endpoint error response 覆盖 audit invariant (cycle-41
-#A1, **API contract 2nd 应用 — 巩固阶段**)。
+"""POST 路由的 OpenAPI docstring 必须写明至少一种 4xx/5xx 响应。
 
-R355 (cycle-40) 引入 OpenAPI docstring 三件套 (---/tags:/responses:)
-强制覆盖; R358 进一步**深化** API contract — 锁定 POST endpoint 必须
-显式文档化 error response (4xx 或 5xx), 因为 POST 路径的 input
-validation / auth / state mutation 都是常见失败点。
-
-API contract 应用 lineage
--------------------------
-
-- R355 (cycle-40 #B1): 1st app — OpenAPI 三件套覆盖
-- **R358 (本 commit, cycle-41)**: **2nd app 巩固期** — POST 必须有
-  error response 文档
-
-R358 invariant (3 层)
----------------------
-
-1. **Layer 1 (Anchor)**: routes/ 内能找到至少 10 个 POST endpoint
-2. **Layer 2 (Error response coverage)**: 每个 POST endpoint docstring
-   含至少 1 个 4xx 或 5xx response (代表 error path 被显式文档化)
-3. **Layer 3 (Whitelist)**: 显式列出**豁免** POST endpoint (e.g.,
-   纯触发型 POST 没有任何 error path), whitelist 应该为空 (R358 修复
-   让 100% POST 都有 error documentation)
-
-R358 fix
---------
-
-cycle-41 修复 `submit_feedback` (`/api/submit` POST) 缺失 400 / 413 / 429
-error response 文档, 添加完整 4 个 status code 文档块 (200 / 400 / 413
-/ 429)。
-
-methodology
------------
-
-R358 与 R322 (v3.8 idempotent contract GET docstring) 同源 — 都是给
-endpoint docstring 添加**特定字段**的强制契约, 但 R358 锁的是 **error
-path 覆盖**, R322 锁的是 **幂等性声明**。
+三层检查：routes 下 POST 数量下限；每个 POST docstring 含错误状态码；
+豁免列表应为空（``POST_ERROR_RESPONSE_WHITELIST``）。
 """
 
 from __future__ import annotations
@@ -46,13 +12,13 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ROUTES_DIR = REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes"
 
-# Whitelist: POST endpoints 豁免 error response 强制 (理想空集合)
+# Whitelist: POST endpoints 豁免 error response 强制（理想空集合）
 POST_ERROR_RESPONSE_WHITELIST: dict[str, str] = {
     # (endpoint, reason)
-    # 当前空 — R358 让 100% POST 都有 error path 文档
+    # 当前空：所有 POST 都应有 error path 文档
 }
 
-# 4xx / 5xx HTTP status code 匹配字符串 (docstring YAML 内会出现的格式)
+# 4xx / 5xx HTTP status code 匹配字符串（docstring YAML 内会出现的格式）
 ERROR_STATUS_PATTERNS = [
     "400:",
     "401:",
@@ -143,7 +109,7 @@ class TestLayer1Anchor:
     def test_at_least_10_post_endpoints(self):
         posts = _collect_post_endpoints()
         assert len(posts) >= 10, (
-            f"R358-L1: only {len(posts)} POST endpoints found — "
+            f"only {len(posts)} POST endpoints found — "
             f"expected >= 10. AST collector likely broken or codebase "
             f"shrank dramatically."
         )
@@ -168,7 +134,7 @@ class TestLayer2PostErrorResponseCoverage:
                     )
         if missing:
             raise AssertionError(
-                f"R358-L2: {len(missing)} POST endpoint(s) lack error "
+                f"{len(missing)} POST endpoint(s) lack error "
                 f"response documentation:\n"
                 + "\n".join(missing)
                 + "\nFix: add at least one ``4xx:`` or ``5xx:`` block in "
@@ -179,28 +145,13 @@ class TestLayer2PostErrorResponseCoverage:
 
 
 class TestLayer3WhitelistMustBeEmpty:
-    """Layer 3: whitelist 理想为空, 强制 100% POST 都有 error 文档。"""
+    """Layer 3: whitelist 理想为空，强制 100% POST 都有 error 文档。"""
 
     def test_whitelist_is_empty(self):
         if POST_ERROR_RESPONSE_WHITELIST:
             raise AssertionError(
-                f"R358-L3: POST_ERROR_RESPONSE_WHITELIST has "
+                f"POST_ERROR_RESPONSE_WHITELIST has "
                 f"{len(POST_ERROR_RESPONSE_WHITELIST)} entries; ideal is "
                 f"0. Either fix the endpoint or document persistent "
                 f"exemption rationale."
             )
-
-
-class TestR358LineageMarker:
-    def test_this_file_contains_r358_marker(self):
-        text = Path(__file__).read_text(encoding="utf-8")
-        assert "R358" in text
-
-    def test_this_file_references_r355_lineage(self):
-        text = Path(__file__).read_text(encoding="utf-8")
-        assert "R355" in text, "R358 must cite R355 (1st app)"
-
-    def test_this_file_marks_second_application(self):
-        text = Path(__file__).read_text(encoding="utf-8")
-        for kw in ("2nd 应用", "巩固期"):
-            assert kw in text, f"R358: missing keyword: {kw!r}"

@@ -1,4 +1,4 @@
-"""R651 - latency histogram state creation copies zeroed bucket templates."""
+"""Latency histogram state creation copies zeroed bucket templates."""
 
 from __future__ import annotations
 

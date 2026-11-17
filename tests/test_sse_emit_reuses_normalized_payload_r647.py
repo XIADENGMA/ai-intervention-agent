@@ -1,4 +1,4 @@
-"""R647 - SSE emit reuses the serializer-normalized payload object."""
+"""SSE emit must reuse the serializer-normalized payload object."""
 
 from __future__ import annotations
 

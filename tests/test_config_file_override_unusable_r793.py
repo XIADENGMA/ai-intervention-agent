@@ -1,33 +1,14 @@
-"""R793 — 指向"无法检查的路径"的 ``AI_INTERVENTION_AGENT_CONFIG_FILE`` 不再让整个产品起不来。
+"""无效的 ``AI_INTERVENTION_AGENT_CONFIG_FILE`` must not abort startup.
 
-事故现场
---------
-``find_config_file`` 在查标准配置位置时整段包在 ``except Exception`` 里（出错就回退到
-当前目录并打一条警告），但 **环境变量覆盖这一支没有任何保护**：
+``Path.is_dir()`` on the override path can raise ``PermissionError``, ``OSError``
+(``ENAMETOOLONG``), or ``RuntimeError`` from bad ``~user``. That used to crash import of
+``ai_intervention_agent.server`` because only the standard search path was wrapped in
+``except Exception``.
 
-    if override_path.is_dir() or override.endswith(("/", backslash)):
-
-``Path.is_dir()`` 只把"路径不存在"这一类错误（ENOENT / ENOTDIR / ELOOP / EBADF）当成
-``False``，其它错误照常抛出。于是下面三种写法让 ``import ai_intervention_agent.server`` 直接
-带着原始 traceback 失败——MCP 服务器起不来、Web UI 起不来、``--print-config`` 也起不来
-（``config_manager`` 在 import 时就实例化了全局 ``ConfigManager()``）：
-
-* 路径落在一个当前用户没有搜索权限的目录里（``EACCES``，比如 ``/root/...``、别的用户的家目录、
-  chmod 000 的目录）→ ``PermissionError``；
-* 路径的某一段超过文件系统上限（``ENAMETOOLONG``，把一整段文字误贴进环境变量就会这样）→
-  ``OSError``；
-* ``~没有这个用户/...`` → ``Path.expanduser()`` 抛 ``RuntimeError``。
-
-同类的环境变量（``..._WEB_UI_PORT=abc``、``..._LOG_LEVEL=bogus``）早就是"忽略 + 警告"。
-这条覆盖是唯一一个写错就让进程崩溃的。
-
-契约
-----
-* 覆盖路径检查不了（``stat`` 报了"不存在"以外的错）时：忽略这个环境变量，打**一条**警告
-  （写明变量名、原值、原因、后果），按没有设置它的情况继续找标准配置位置。
-* 覆盖路径"只是不存在"（目录不存在、父路径里有个普通文件、文件还没创建）照旧：用它，
-  文件由后面的流程创建。
-* 能用的覆盖（已有文件、目录、带 ``~``）一律不变。
+* If the path cannot be stat'd (any error other than "not found"): ignore the variable, log one
+  warning, continue with the normal search.
+* If the path is merely missing: keep using it; later code may create the file.
+* Valid overrides (existing file, directory, expanded ``~``) stay unchanged.
 """
 
 from __future__ import annotations
@@ -361,7 +342,7 @@ def test_config_manager_uses_the_standard_file_and_leaves_the_override_alone(
 
 
 # ---------------------------------------------------------------------------
-# 5. 真正的进程：import 服务器
+# 5. import 服务器
 # ---------------------------------------------------------------------------
 IMPORT_THE_SERVER = (
     "import ai_intervention_agent.server; "

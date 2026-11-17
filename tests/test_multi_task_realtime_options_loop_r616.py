@@ -1,4 +1,4 @@
-"""R616 regression coverage for realtime option autosave loops."""
+"""Realtime option autosave loops."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def test_realtime_options_autosave_uses_sparse_safe_indexed_loop() -> None:
     assert "if (!(index in checkboxes)) continue;" in body
     assert "const checkbox = checkboxes[index];" in body
     assert "states[checkbox.id] = checkbox.checked;" in body
-    # R928: filed under the task the boxes were rendered for, not whichever task is active.
+    # Checkbox state is filed under the task that owned the boxes, not the active task.
     assert "taskOptionsStates[ownerTaskId] = states;" in body
 
 

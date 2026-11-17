@@ -1,18 +1,8 @@
-"""R60 — ``server_info_resource`` 暴露 process 块（pid / thread_count /
-peak_rss_bytes / user_cpu_seconds / sys_cpu_seconds / open_fds）。
+"""``server_info_resource`` 的 process 块字段与单位约定。
 
-R988（决定 19A）：``ru_maxrss`` 是进程到现在为止最大的常驻内存，不是当前值，字段从 ``rss_bytes``
-改名为 ``peak_rss_bytes``。
-
-设计：
-
-* 所有指标走 stdlib（``os`` / ``threading`` / ``resource`` / ``platform``），
-  不引入 ``psutil`` 依赖；
-* macOS 与 Linux 的 ``ru_maxrss`` 单位不同（macOS bytes / Linux KB），
-  本测试通过 patch ``platform.system()`` 验证两种 normalize 路径都对；
-* ``open_fds`` 仅 Linux 可用（``/proc/self/fd``），macOS / Windows
-  返回 ``-1``，client UI 该展示 "n/a"。
-* 每个子项独立 try/except，单点失败不影响整块。
+暴露 pid、线程数、``peak_rss_bytes``（``ru_maxrss`` 峰值，非当前 RSS）、CPU 秒、
+``open_fds``（Linux 计数，其他平台 -1）。指标来自 stdlib；macOS 与 Linux 的
+``ru_maxrss`` 单位不同，单字段失败不得拆掉整块。
 """
 
 from __future__ import annotations
@@ -45,7 +35,7 @@ class TestProcessBlockShape(unittest.TestCase):
         info = server.server_info_resource()
         block = cast(dict[str, Any], info["process"])
         # 测试运行时 rss 至少要 ≥ 1 MB（Python 解释器自身基线）；
-        # 上限放宽到 4 GB —— 任何超过这个的几乎肯定是单位 bug。
+        # 上限放宽到 4 GB。任何超过这个的几乎肯定是单位 bug。
         self.assertIn("peak_rss_bytes", block, "peak_rss_bytes 字段必须存在")
         self.assertIsInstance(block["peak_rss_bytes"], int)
         self.assertGreaterEqual(block["peak_rss_bytes"], 1024 * 1024)
@@ -128,7 +118,7 @@ class TestProcessBlockIsLastFailureSafe(unittest.TestCase):
 
 
 class TestTheFieldIsThePeak(unittest.TestCase):
-    """R988：值是 ``ru_maxrss``（macOS 字节、Linux KB）换算成字节，名字说它是峰值。"""
+    """``peak_rss_bytes`` 来自 ``ru_maxrss``，按平台换算为字节。"""
 
     def _block(self, system: str, maxrss: int) -> dict[str, Any]:
         usage = SimpleNamespace(ru_maxrss=maxrss, ru_utime=0.5, ru_stime=0.25)

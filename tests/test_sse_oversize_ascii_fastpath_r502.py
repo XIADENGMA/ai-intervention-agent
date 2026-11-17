@@ -1,4 +1,4 @@
-"""R502 - SSE oversize ASCII exact-size fast path."""
+"""SSE oversize ASCII exact-size fast path."""
 
 from __future__ import annotations
 

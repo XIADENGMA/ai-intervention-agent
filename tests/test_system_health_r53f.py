@@ -1,17 +1,13 @@
-"""R53-F：``GET /api/system/health`` 综合健康检查端点契约。
+"""``GET /api/system/health`` 端点契约。
 
-聚合 sse_bus / task_queue / recent_errors 三个子检查，给监控系统一个单
-endpoint 决策。覆盖：
+聚合 ``sse_bus`` / ``task_queue`` / ``recent_errors`` 供监控单点查询：
 
-  1. 路由路径、方法、rate-limit 必须正确（120/min）。
-  2. handler 必须聚合至少 ``sse_bus`` / ``task_queue`` / ``recent_errors``
-     三个 check，每个 check 必含 ``ok`` 字段。
-  3. 决策逻辑：
-     - 全 ok + 无 backpressure + 无 recent_error → ``healthy`` + HTTP 200
-     - 全 ok + backpressure>0 或 recent_errors>0 → ``degraded`` + HTTP 200
-     - 任一 check ok=False → ``unhealthy`` + HTTP 503
-  4. 不做 loopback gate（K8s probe 必然来自非 loopback IP）。
-  5. payload 不应含敏感字段（无 prompt 内容、config 值等）。
+  1. 路由、方法、限流 120/min。
+  2. 至少三个 check，各有 ``ok``。
+  3. 全 ok 且无 backpressure/recent_error → ``healthy`` 200；有 backpressure 或 recent_error → ``degraded`` 200；
+     任一 ok=False → ``unhealthy`` 503。
+  4. 不限制 loopback（K8s probe 来自集群内）。
+  5. payload 不含 prompt、config 等敏感字段。
 """
 
 from __future__ import annotations
@@ -37,7 +33,7 @@ class TestRouteShape(unittest.TestCase):
         self.assertIn(
             '@self.app.route("/api/system/health"',
             SOURCE,
-            "/api/system/health 路由未注册（R53-F）",
+            "/api/system/health 路由未注册",
         )
 
     def test_route_method_is_get(self) -> None:

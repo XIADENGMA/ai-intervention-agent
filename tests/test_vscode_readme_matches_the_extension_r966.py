@@ -1,13 +1,8 @@
-"""R966 回归护栏：扩展 README 说的设置和通知开关，与扩展真正提供的一致。
+"""VS Code 扩展 README 必须与 ``package.json`` 贡献点和面板实际 UI 一致。
 
-背景：``packages/vscode/README``（中英文）写着“通知开关（Web / 声音 / 系统 / Bark）由面板设置页的
-通知部分维护”。面板设置页的通知部分只有“启用通知”总开关、“macOS 原生通知”（只在 macOS 宿主
-上显示）和 Bark；浏览器与声音渠道在 Web UI 的设置页里，系统渠道（``system_enabled``）只在
-``config.toml`` 里。README 的设置列表也少了 ``package.json`` 声明的
-``ai-intervention-agent.webview.retainContextWhenHidden``。
-
-现在两种语言都照扩展本身写：列表列出 ``contributes.configuration`` 的每一项，通知说明里加粗的
-名字是面板上的标签，并说明另外三个渠道在哪里设置。
+README 曾称 Web/声音/系统/Bark 都在面板设置里维护；面板只有总开关、macOS 原生与 Bark，
+其余渠道在 Web UI 或 ``config.toml``。双语 README 应列出每个 ``contributes.configuration``
+项，并说明各通知渠道在哪里配置。
 """
 
 from __future__ import annotations

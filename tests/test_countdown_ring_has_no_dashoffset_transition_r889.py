@@ -1,28 +1,10 @@
-"""R889：倒计时圈不再给 ``stroke-dashoffset`` 加过渡，一个有任务的页面不再每秒约 20 次样式重算。
+"""倒计时圈的 ``circle`` 不得给 ``stroke-dashoffset`` 加 CSS 过渡。
 
-现象（真实 Chrome 156 + CDP，干净 profile，修改前后交替各 3 轮取中位数）
-=======================================================================
+脚本每秒写一次 ``stroke-dashoffset``；缓动过渡会在主线程上触发高频样式重算。
+``stroke`` 变色过渡（``0.2s``）仍保留。
 
-页面上有一个待回复的任务时，Web UI 空闲也占着 CPU：Chrome 全部进程合计约 6.3%（一个核；
-渲染进程 2.7%，GPU 进程 3.6%），主线程每秒约 19.9 次样式重算（``Performance.getMetrics`` 的
-``RecalcStyleCount``）。来源是倒计时圈的这条规则::
-
-    .countdown-ring svg circle { transition: stroke-dashoffset 0.3s ease, stroke 0.2s; }
-
-脚本每秒把一次 ``stroke-dashoffset`` 写进 SVG 属性（``multi_task.js``、``webview-ui.js``），
-0.3 s 的缓动意味着每一秒里有 0.3 s 在逐帧动画，而 ``stroke-dashoffset`` 不走合成器，每一帧都是
-主线程上的样式重算。去掉这个过渡后同一页面是 0.85%（渲染进程 0.4%，GPU 进程 0.5%），样式重算
-每秒 1.0 次。圈每秒“跳一格”，而不是 0.3 s 滑过去；颜色变化的过渡（``stroke 0.2s``，快到时变色）
-原样保留。
-
-契约
-====
-
-1. 网页的 ``main.css`` 和 VS Code 的 ``webview.css`` 里，倒计时圈的 ``circle`` 规则的 ``transition``
-   只剩 ``stroke``；
-2. 两份样式表里没有任何规则给 ``stroke-dashoffset`` 做过渡（含 ``transition-property``），
-   以后换个选择器加回来也会被抓住；
-3. 网页实际加载的压缩版 ``main.min.css`` 里已经没有 ``stroke-dashoffset``。
+契约：``main.css`` 与 ``webview.css`` 里圈上 ``transition`` 只含 ``stroke``；
+无规则对 ``stroke-dashoffset`` 做过渡；``main.min.css`` 不含 ``stroke-dashoffset``。
 """
 
 from __future__ import annotations
@@ -90,8 +72,8 @@ class TestRingRules:
             if name in declarations and "stroke-dashoffset" in declarations[name]
         ]
         assert offenders == [], (
-            "stroke-dashoffset 每秒由脚本写一次，给它加过渡会让主线程每秒约 20 次样式重算"
-            f"（R889）：{offenders}"
+            "stroke-dashoffset 每秒由脚本写一次，给它加过渡会让主线程每秒约 20 次样式重算："
+            f"{offenders}"
         )
 
     def test_the_minified_page_stylesheet_has_the_same_rule(self) -> None:

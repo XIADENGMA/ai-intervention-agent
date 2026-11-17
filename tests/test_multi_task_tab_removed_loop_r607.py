@@ -1,4 +1,4 @@
-"""R607 regression coverage for incremental removed-tab loops."""
+"""``multi_task.js`` 已移除 tab 的增量循环，避免 ``filter`` 扫整个 NodeList。"""
 
 from __future__ import annotations
 
@@ -100,7 +100,7 @@ def test_incremental_removed_tabs_use_sparse_safe_indexed_loop() -> None:
     assert "for (let index = 0; index < removedTabCount; index += 1)" in body
     assert "if (!(index in tabState.removedIds)) continue;" in body
     assert "const id = tabState.removedIds[index];" in body
-    # R1028: the id is escaped before it goes into the selector (an id may hold a quote).
+    # id 写入 selector 前须 ``_cssEscape``（id 可能含引号）。
     assert re.search(
         r"const el = tabsContainer\.querySelector"
         r"\(\s*`\[data-task-id=\"\$\{_cssEscape\(id\)\}\"\]`,?\s*\);[\s\S]*?"

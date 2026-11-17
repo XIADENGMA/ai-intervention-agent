@@ -1,31 +1,7 @@
-"""feat-countdown-extend (§3.2) 回归契约
+"""feat-countdown-extend：``POST /api/tasks/<id>/extend`` 与 Task 延长语义。
 
-对标 mcp-feedback-enhanced v2.6.0 的 "Auto-commit pause/resume" 控制：
-用户写长反馈时倒计时一直滴答压力大；当初加了 +60s 按钮把单个 task
-的 auto-resubmit deadline 往后推 60 秒（每个 task 最多 3 次）。R699 / R700
-起两端的按钮在界面上隐藏，由"输入即延长"（R883，``reason: "typing"``）取代；
-R978（用户决定 2）把两端按钮的标记、样式、脚本和文案一并删除，本模块只剩
-服务端部分：``POST /api/tasks/<id>/extend`` 仍在，供输入延长和 API 调用方使用。
-
-设计原则
---------
-1. **最小可用 (MVP)**：单向 extend（只增不减），不实现 pause/resume。
-   用户真要"无限暂停"应该走全局禁用 auto_resubmit_timeout 路径。
-2. **per-task 限额防滥用**：每个 task 最多 3 次延长 + 单次 [10, 300]s，
-   避免绕开 auto-resubmit 永久挂住任务。
-3. **零 SSE schema 改动**：不新增 SSE 事件类型，前端用 fetch response
-   立即更新本地状态，其他 client 通过下一次 5s 轮询同步。
-4. **后端为 source-of-truth**：``extends_used`` 写在 Task model，
-   API 响应返回 ``extends_used + extends_max``。
-
-锁定的不变量
-------------
-A. 后端 Task model：``extends_used`` 字段 + ``extend_deadline`` 方法
-B. 后端 endpoint：路由注册 + 速率限制 + 4 种错误码 + 422 上限保护
-C. 后端业务规则：completed task / disabled auto-resubmit / 超出 [10,300] /
-   达到 max_extends 全部拒绝
-D. 字段透传：GET /api/tasks 和 GET /api/tasks/export 都返回 extends_used
-   和 extends_max（供 API 调用方读取）
+单向延长：每 task 最多 3 次，每次 +[10,300]s；UI 按钮已移除，输入延长与 API 仍可用。
+``extends_used`` 在 Task 上；路由带限流与错误码；列表/export 暴露 extends 字段。
 """
 
 from __future__ import annotations
@@ -81,9 +57,7 @@ class TestTaskModelExtendsUsed(unittest.TestCase):
         )
 
 
-# ============================================================
-# A2. Task.extend_deadline 行为契约（直接调用 + 状态）
-# ============================================================
+# Task.extend_deadline behavior
 class TestTaskExtendBehavior(unittest.TestCase):
     """直接 import Task 模块跑业务逻辑，端到端验证四种拒绝路径。"""
 
@@ -92,8 +66,7 @@ class TestTaskExtendBehavior(unittest.TestCase):
 
         self.Task = Task
 
-    # cr32 §3.3 low fix：所有调用强制传 max_extends/min/max；这里集中给
-    # 测试用一份默认 keyword，避免每个 case 重复书写。
+    # Default keyword args for extend_deadline in tests
     EXT_KW = {"max_extends": 3, "min_seconds": 10, "max_seconds": 300}
 
     def test_extend_increases_timeout_and_used(self) -> None:
@@ -153,14 +126,7 @@ class TestTaskExtendBehavior(unittest.TestCase):
         self.assertGreaterEqual(after, before + 59)
 
     def test_extend_keyword_only_enforced(self) -> None:
-        """cr32 §3.3 low fix invariant：max_extends/min_seconds/max_seconds
-        是 keyword-only **且必填**，不能用 positional 也不能省略 → 让
-        ``server_config.COUNTDOWN_*`` 调整后不会出现"路由侧改了但有遗漏
-        的调用点仍用旧默认值 3 / 10 / 300"漂移。
-
-        故意走 ``cast(Any, ...)`` 让 ty/mypy 不在 IDE / pre-commit 阶段
-        拦截 — 我们就是要测**运行时** ``TypeError``。
-        """
+        """``extend_deadline`` limits must be keyword-only and required (runtime TypeError if omitted)."""
         from typing import Any, cast
 
         t = self.Task(task_id="t1", prompt="hi", auto_resubmit_timeout=120)
@@ -232,10 +198,7 @@ class TestBackendEndpoint(unittest.TestCase):
         self.assertIsNotNone(m)
         assert m is not None
         body = m.group(0)
-        # cr32 §3.1 fix 之后改走 ``TaskQueue.extend_task_deadline`` facade，
-        # task 不存在时 facade 返回 ``error_code == "task_not_found"``，
-        # route 据此返回 404。``re.DOTALL`` 让 ``.`` 跨换行；视图函数里
-        # ``"task_not_found"`` → ``404`` 之间可能因为换行/缩进而距离很大。
+        # Route maps facade task_not_found to HTTP 404 (body may span lines)
         self.assertRegex(
             body,
             r'"task_not_found"[\s\S]*?404',
@@ -302,23 +265,17 @@ class TestBackendEndpoint(unittest.TestCase):
         )
 
 
-# ============================================================
-# G. 设计锚点
-# ============================================================
+# anchors in source
 class TestDesignAnchors(unittest.TestCase):
     def test_task_queue_has_anchor(self) -> None:
-        self.assertIn(
-            "feat-countdown-extend",
-            TASK_QUEUE_PY.read_text(encoding="utf-8"),
-            "task_queue.py 必须有 feat-countdown-extend 锚点",
-        )
+        text = TASK_QUEUE_PY.read_text(encoding="utf-8")
+        self.assertIn("def extend_task_deadline", text)
+        self.assertIn("extends_used", text)
 
     def test_route_has_anchor(self) -> None:
-        self.assertIn(
-            "feat-countdown-extend",
-            TASK_ROUTE_PY.read_text(encoding="utf-8"),
-            "task.py 必须有 feat-countdown-extend 锚点",
-        )
+        text = TASK_ROUTE_PY.read_text(encoding="utf-8")
+        self.assertIn("/api/tasks/<task_id>/extend", text)
+        self.assertIn("def extend_task_deadline", text)
 
 
 if __name__ == "__main__":

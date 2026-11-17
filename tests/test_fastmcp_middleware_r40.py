@@ -1,40 +1,10 @@
-"""FastMCP 最佳实践增量回归 (R40)
+"""``server.mcp`` 上的 TimingMiddleware、LoggingMiddleware 与 ``aiia://server/info`` resource。
 
-R40 在 ``server.mcp`` 上叠加另外两层 FastMCP 推荐中间件，并暴露一个 self-info
-resource，让运维 / client UI 能在不调用任何 tool 的情况下拿到 server 自检
-信息：
+静态契约：恰好各一个 Timing 与 Logging 中间件；顺序为 ErrorHandling → … → Timing → Logging；
+logger 名、``include_payloads=False``、``max_payload_length=1000``、
+``include_payload_length=True`` 与 ``server.py`` 一致。
 
-1. ``TimingMiddleware`` ─ 写每次 request 的执行时间，按需开 INFO 即可看
-   tool latency 分布；
-2. ``LoggingMiddleware`` ─ 写 request/response 入口出口结构化日志，开
-   ``include_payload_length=True`` 让我们能看 payload 大小但不落隐私正文；
-3. ``aiia://server/info`` resource ─ 一次性返回 ``name / version /
-   transport / error_stats / web_ui``，client UI 可在 "MCP server 详情"
-   页面直接渲染。
-
-为什么 R40 单独建一个测试文件而不是合进 R37：
-
-- 静态契约边界清晰：``server.py`` 的中间件 / resource 注册逻辑分两批落地
-  （R37 = ErrorHandling，R40 = Timing+Logging+resource），把每批的 spec
-  snapshot 单独放一个文件让 ``git log -p tests/test_fastmcp_middleware_r40.py``
-  能直接读出"这批改动锁了哪些契约"。
-- 运行时行为：R40 关注 timing/logging/resource 都是"运行后能跑出值"而非
-  "异常被转换"。两类断言天生不同，分文件更易读。
-
-测试组织：
-
-1. 静态契约
-   - ``mcp.middleware`` 必须存在恰好 1 个 TimingMiddleware + 1 个
-     LoggingMiddleware；
-   - 顺序：ErrorHandling[0] → ... → Timing → Logging（Logging 最内层）；
-   - 配置必须与 ``server.py`` 设计一致（logger 名、include_payloads
-     的安全默认 False、max_payload_length=1000、include_payload_length=True）。
-
-2. 运行时行为
-   - ``server.server_info_resource()`` 返回 dict 含必填字段；
-   - resource URI 注册到 ``aiia://server/info``，能通过
-     ``mcp.get_resource(...)`` 拿到；
-   - resource 是 read-only：不论 web_ui 是否在跑，都不会试图启动它。
+运行时：``server_info_resource()`` 返回必填字段；resource 只读，不启动 Web UI。
 """
 
 from __future__ import annotations
@@ -60,7 +30,7 @@ _SERVER_INFO_URI = "aiia://server/info"
 
 
 class TestTimingMiddlewareStaticContract(unittest.TestCase):
-    """``server.mcp`` 必须按 R40 接好 TimingMiddleware。"""
+    """``server.mcp`` 必须注册 TimingMiddleware。"""
 
     def test_timing_middleware_registered_exactly_once(self) -> None:
         instances = [
@@ -99,7 +69,7 @@ class TestTimingMiddlewareStaticContract(unittest.TestCase):
 
 
 class TestLoggingMiddlewareStaticContract(unittest.TestCase):
-    """``server.mcp`` 必须按 R40 接好 LoggingMiddleware（非 Structured）。"""
+    """``server.mcp`` 必须注册 LoggingMiddleware（非 Structured）。"""
 
     def test_logging_middleware_registered_exactly_once(self) -> None:
         # 严格挑 LoggingMiddleware 而不是 StructuredLoggingMiddleware（前者是
@@ -147,7 +117,7 @@ class TestLoggingMiddlewareStaticContract(unittest.TestCase):
         self.assertEqual(
             mw.max_payload_length,
             1000,
-            "max_payload_length 默认 1000：与 R40 server.py 设计取舍一致",
+            "max_payload_length 默认 1000，与 server.py 里该项设计取舍一致",
         )
 
 
@@ -158,7 +128,7 @@ class TestMiddlewareOrder(unittest.TestCase):
         self.assertIsInstance(
             server.mcp.middleware[0],
             ErrorHandlingMiddleware,
-            "ErrorHandlingMiddleware 必须保持在 mcp.middleware[0]（R37 契约）",
+            "ErrorHandlingMiddleware 必须保持在 mcp.middleware[0]",
         )
 
     def test_timing_outer_than_logging(self) -> None:
@@ -299,7 +269,7 @@ class TestServerInfoResourceRuntime(unittest.TestCase):
         self.assertIsInstance(info, dict)
         # ``server_info_resource`` 声明返回 ``dict[str, object]``,
         # ty 静态分析下 ``info["web_ui"]`` 推断为 ``object``,
-        # 必须 cast 后才能继续下标访问;
+        # 必须 cast 后才能继续下标访问；
         # 运行时由 self.assertIsInstance 断言兜底实际类型。
         web_ui = cast(dict[str, Any], info["web_ui"])
         self.assertIsInstance(web_ui, dict)
@@ -326,7 +296,7 @@ class TestServerInfoResourceRuntime(unittest.TestCase):
         ):
             info = server.server_info_resource()
 
-        # 同 test_web_ui_probe_swallows_config_error: cast 后再下标访问;
+        # 同 test_web_ui_probe_swallows_config_error: cast 后再下标访问；
         # 运行时由 assertIsInstance 兜底。
         web_ui = cast(dict[str, Any], info["web_ui"])
         self.assertIsInstance(web_ui, dict)

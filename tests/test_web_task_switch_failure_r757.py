@@ -1,16 +1,12 @@
-"""R757: a tab click that the server did not accept is reported and undone at once.
+"""When the server rejects a tab switch, the Web UI reports it and rolls back at once.
 
-``switchTask`` shows the clicked task immediately and tells the server in the
-background.  The refresh that follows treats the server's active task as the
-truth, so when the request failed the page kept the clicked task for as long
-as it took the next refresh to arrive (about 30 s once the event stream is
-connected) and then jumped back without a word, possibly while the user was
-typing.  The VS Code webview already rolls back and says so; the Web UI now
-reports the failure and fetches the task list as soon as the switch lock is
-released.
+``switchTask`` shows the clicked task, then calls the server.  A later refresh
+overwrites the UI with the server's active task, so a failed switch could sit
+wrong for up to about 30 s until the next list update.  The page now surfaces
+the error and refreshes the task list when the switch lock clears.
 
-These tests run the real ``multi_task.js`` in Node with a fake clock; only the
-browser surface (fetch, timers, ``showStatus``) is faked.
+Tests run real ``multi_task.js`` in Node with a fake clock; fetch, timers, and
+``showStatus`` are stubbed.
 """
 
 from __future__ import annotations

@@ -1,28 +1,7 @@
-"""R12·A4 · ``scripts/package_vscode_vsix.mjs`` 尺寸预算静态守护。
+"""Static guards on ``scripts/package_vscode_vsix.mjs`` packed size thresholds.
 
-打包脚本里 ``WARN_PACKED_MB_DEFAULT`` / ``FAIL_PACKED_MB_DEFAULT`` 是
-"出厂"阈值；env var 只能在临时 escape hatch 场景覆盖。这条测试
-做两件事：
-
-1. **常量存在性**：确认两个默认值还在脚本里、还在 1-50 MB 这个
-   合理区间。防止"为通过 CI 把阈值改到 100 MB"这种自残式改动
-   被悄悄合并 —— 任何对默认值的调整必须同步修改本测试，从而
-   被 PR review 看见。
-
-2. **WARN ≤ FAIL 顺序**：硬性要求 ``WARN_PACKED_MB_DEFAULT
-   <= FAIL_PACKED_MB_DEFAULT``。如果作者把 WARN 写得比 FAIL
-   高，运行时会 ``process.exit(1)``（脚本里另有运行时 guard），
-   但这条静态 check 让作者在 PR 阶段就被卡住，不用等到 CI 跑
-   到打包步骤才发现。
-
-3. **当前 VSIX 尺寸 < FAIL_PACKED_MB_DEFAULT**：如果上一次
-   打包产物 ``packages/vscode/*.vsix`` 存在，确认它没超 FAIL
-   阈值；这一步是软 check，仅当文件存在时才比较，避免在
-   "刚 clone、还没打过包"的 dev 机器上无效红屏。
-
-为什么写在 Python 端：本仓库 ci_gate 唯一驱动器是 pytest，把
-dev-experience guard 都集中在 ``tests/`` 下能让一次 ``make ci``
-全跑完，无需另外发明 mocha/jest job。
+Defaults must stay in a sane MB band, WARN <= FAIL, and an existing ``*.vsix`` must be under FAIL.
+Lives in pytest so ``make ci`` covers it.
 """
 
 from __future__ import annotations
@@ -52,7 +31,7 @@ def _extract_default_mb(name: str) -> int:
     """从 mjs 里抓 ``const NAME = 整数`` 字面量。
 
     脚本里的写法形如 ``const WARN_PACKED_MB_DEFAULT = 4``，
-    用正则就够了；不用上 acorn —— 增加依赖只为这一行不划算。
+    用正则即可；不必为这一行引入 acorn。
     """
     text = _read_script_text()
     m = re.search(rf"\bconst\s+{re.escape(name)}\s*=\s*(\d+)\b", text)
@@ -82,19 +61,14 @@ class TestSizeBudgetDefaultsArePresent:
             "上调到 >50 MB 等于关掉硬上限，请审查。"
         )
 
-    # R49：除"宽 sanity 区间"之外，再锁住"当前生效的具体阈值"——
-    # 任何对默认值的调整都必须同步修改下面这两个测试，从而被 PR
-    # review 看到。两层守护的分工：
-    #   - 上面 sane-range：防止灾难（改成 100 MB 之类）
-    #   - 下面 anchor：让正常的"再次上调阈值"动作可见
-    # 当下数值（v1.5.37 R49 收紧后）：WARN=3 MB / FAIL=5 MB。
+    # 除宽区间外，锁住当前默认阈值；调整须同步改下面两个测试（WARN=3 MB / FAIL=5 MB）。
     EXPECTED_WARN_MB_R49 = 3
     EXPECTED_FAIL_MB_R49 = 5
 
     def test_warn_default_matches_r49_anchor(self) -> None:
         warn_mb = _extract_default_mb("WARN_PACKED_MB_DEFAULT")
         assert warn_mb == self.EXPECTED_WARN_MB_R49, (
-            f"WARN_PACKED_MB_DEFAULT={warn_mb} MB 与 R49 锚定值 "
+            f"WARN_PACKED_MB_DEFAULT={warn_mb} MB 与测试锚定值 "
             f"{self.EXPECTED_WARN_MB_R49} MB 不一致；"
             "若确需调整，请同步修改 EXPECTED_WARN_MB_R49 + CHANGELOG。"
         )
@@ -102,7 +76,7 @@ class TestSizeBudgetDefaultsArePresent:
     def test_fail_default_matches_r49_anchor(self) -> None:
         fail_mb = _extract_default_mb("FAIL_PACKED_MB_DEFAULT")
         assert fail_mb == self.EXPECTED_FAIL_MB_R49, (
-            f"FAIL_PACKED_MB_DEFAULT={fail_mb} MB 与 R49 锚定值 "
+            f"FAIL_PACKED_MB_DEFAULT={fail_mb} MB 与测试锚定值 "
             f"{self.EXPECTED_FAIL_MB_R49} MB 不一致；"
             "若确需调整，请同步修改 EXPECTED_FAIL_MB_R49 + CHANGELOG。"
         )
@@ -124,7 +98,7 @@ class TestSizeBudgetDefaultsArePresent:
         )
 
     def test_size_check_uses_packed_bytes_via_statSync(self) -> None:
-        """守卫真在打包后跑——而不是 grep 不到的 dead code。"""
+        """守卫在打包后执行，不是 grep 不到的 dead code。"""
         text = _read_script_text()
         assert "fs.statSync(outVsix).size" in text, (
             "尺寸 check 必须用 ``fs.statSync(outVsix).size`` 读 packed 字节数；"
@@ -135,10 +109,11 @@ class TestSizeBudgetDefaultsArePresent:
         )
 
     def test_success_summary_uses_neutral_threshold_labels(self) -> None:
-        """成功路径不应输出 WARN/FAIL 字样，避免健康 CI 日志被误读。"""
+        """成功路径不输出 warn / WARN / FAIL 这些字样，健康的 CI 日志不会被误读。"""
         text = _read_script_text()
-        assert "review threshold ≥ ${warnMb} MB" in text
-        assert "hard limit ≥ ${failMb} MB" in text
+        assert "提醒线 ≥ ${warnMb} MB" in text
+        assert "上限 ≥ ${failMb} MB" in text
+        assert "warn threshold" not in text
         assert "；WARN ≥ ${warnMb} MB；FAIL ≥ ${failMb} MB" not in text
 
 

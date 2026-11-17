@@ -1,4 +1,4 @@
-"""R597 regression coverage for image-upload clear-all loops."""
+"""Regression tests for image-upload clear-all loops."""
 
 from __future__ import annotations
 

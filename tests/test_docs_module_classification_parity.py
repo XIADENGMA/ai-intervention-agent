@@ -1,23 +1,8 @@
-"""``scripts/generate_docs.py`` 中所有项目根 ``*.py`` 必须被分类。
+"""项目根 ``*.py`` 必须在 ``generate_docs.py`` 里登记为文档化或显式忽略。
 
-每个项目根的 ``*.py`` 模块要么 (a) 列在 ``MODULES_TO_DOCUMENT`` —— 实际生成
-``docs/api(.zh-CN)/<name>.md``，要么 (b) 列在 ``IGNORED_MODULES`` —— 显式打
-TODO 标记说明为什么暂不文档化。两个集合必须互斥且并集等于项目根 ``*.py``。
-
-本测试同时锁住:
-
-1. ``_assert_top_level_modules_classified`` 仍然在 ``generate_index`` 入口
-   被调用——通过对函数源码做 substring 检查。如果未来有人 inadvertently
-   把这道 invariant call 删掉，本测试立即 fail。
-2. 当前不变量在真实仓库上 PASS（即 9 个未文档化模块都已显式登记到
-   IGNORED_MODULES）。
-3. ``IGNORED_MODULES`` 中每个条目都带 ``TODO`` 注释（防止未来悄悄塞个
-   "出于政治原因不文档化"的模块进 IGNORED 集合）。
-
-边界情况：
-- 子目录中的 ``*.py`` 不算（``web_ui_routes/``、``tests/``、``scripts/`` 都有自己的
-  分类机制；本测试只看项目根）。
-- ``__init__.py`` 不算（命名空间标记，不是文档化目标）。
+``MODULES_TO_DOCUMENT`` 与 ``IGNORED_MODULES`` 互斥，并集等于项目根 ``*.py``（不含子目录与 ``__init__.py``）。
+检查 ``generate_index`` 仍调用 ``_assert_top_level_modules_classified``，以及 ``IGNORED_MODULES``
+条目旁有 ``TODO`` 注释。
 """
 
 from __future__ import annotations
@@ -40,7 +25,7 @@ class TestTopLevelModuleClassification(unittest.TestCase):
         gd._assert_top_level_modules_classified()
 
     def test_classification_sets_disjoint(self) -> None:
-        """``MODULES_TO_DOCUMENT`` 与 ``IGNORED_MODULES`` 必须互斥——
+        """``MODULES_TO_DOCUMENT`` 与 ``IGNORED_MODULES`` 必须互斥；
         一个模块同时被宣告"文档化"和"忽略"是矛盾。"""
         declared = set(gd.MODULES_TO_DOCUMENT)
         ignored = set(gd.IGNORED_MODULES)
@@ -52,7 +37,7 @@ class TestTopLevelModuleClassification(unittest.TestCase):
         )
 
     def test_classification_covers_all_top_level_modules(self) -> None:
-        """两个集合的并必须等于项目根 ``*.py``——没有未分类、没有过期条目。"""
+        """两个集合的并必须等于项目根 ``*.py``；没有未分类、没有过期条目。"""
         actual = gd._enumerate_top_level_python_modules()
         classified = set(gd.MODULES_TO_DOCUMENT) | set(gd.IGNORED_MODULES)
         unclassified = actual - classified
@@ -71,12 +56,7 @@ class TestTopLevelModuleClassification(unittest.TestCase):
         )
 
     def test_invariant_is_called_from_generate_index(self) -> None:
-        """``_assert_top_level_modules_classified`` 必须在 ``generate_index`` 入口被调用。
-
-        反向锁：如果未来有人删除这条调用（或重命名函数后忘了调），本测试
-        会 fail。比单纯检测两个集合是否对齐多覆盖一道防线——后者只在
-        函数被调用时才生效。
-        """
+        """``generate_index`` 源码必须调用 ``_assert_top_level_modules_classified()``。"""
         source = inspect.getsource(gd.generate_index)
         self.assertIn(
             "_assert_top_level_modules_classified()",
@@ -86,16 +66,7 @@ class TestTopLevelModuleClassification(unittest.TestCase):
         )
 
     def test_ignored_modules_have_todo_marker(self) -> None:
-        """``IGNORED_MODULES`` 中每个非空条目上方都必须有 ``TODO`` 注释。
-
-        源码可能是两种形态：
-          * ``IGNORED_MODULES = frozenset({"foo.py", "bar.py"})``——有内容
-          * ``IGNORED_MODULES: frozenset[str] = frozenset()``——空集（v1.5.x
-            round-8 把所有 docs-debt 全部 graduate 之后的状态）
-
-        空集时本测试 noop（loop 没有 iteration），自动通过；
-        非空时遍历每个 quoted 模块名，断言上方紧邻一行包含 ``TODO``。
-        """
+        """``IGNORED_MODULES`` 里每个模块在源文件中紧邻上方一行须含 ``TODO``。空集时跳过。"""
         if not gd.IGNORED_MODULES:
             return
         gd_file = gd.__file__

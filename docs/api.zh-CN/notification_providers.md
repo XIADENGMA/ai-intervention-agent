@@ -27,10 +27,10 @@ Bark provider 内部 helper：判断渲染出的点击 URL 是否回环地址。
 安全渲染 Bark 点击 URL 模板；任何渲染失败都退化为空 URL，不抛异常。
 
 模板是 ``str.format`` 语法，``params`` 里没有的名字原样保留（``{foo}`` 渲染为
-``{foo}``）。模板写坏时——括号不成对、``{0}`` / ``{task_id[99]}`` 越界、
+``{foo}``）。模板写坏时（括号不成对、``{0}`` / ``{task_id[99]}`` 越界、
 ``{task_id.foo}`` 取不存在的属性、``{task_id[abc]}`` 用非整数下标、格式说明符
-非法——一律记 warning 并返回空串：调用方 ``BarkNotificationProvider.send`` 据此
-发出不带点击链接的推送，而不是因为一个异常把整条推送丢掉（R906：此前只接住
+非法）一律记 warning 并返回空串：调用方 ``BarkNotificationProvider.send`` 据此
+发出不带点击链接的推送，而不是因为一个异常把整条推送丢掉（此前只接住
 ``ValueError`` / ``IndexError``，``AttributeError`` / ``TypeError`` 会一路抛到
 ``send`` 最外层，推送整条没发出去）。
 
@@ -58,7 +58,7 @@ str.format_map() 的兜底字典：未命中的 key 原样返回 "{key}"。
 
 ### `class BaseNotificationProvider`
 
-通知 Provider 抽象基类（阶段 A：统一接口与可观测性基线）。
+通知 Provider 抽象基类。
 
 #### 方法
 
@@ -120,14 +120,14 @@ Bark iOS 推送 - 通过 HTTP POST 发送通知到 Bark 服务器。
 
 ##### `retract(self, task_id: str, timeout: float | None = None) -> bool`
 
-任务结束了：把它的推送从手机上撤下来，返回是否有一条删除被服务器接受（R1096）。
+任务结束了：把它的推送从手机上撤下来，返回是否有一条删除被服务器接受。
 
 推送还在发送时只是记下"要撤回"，删除由发送它的线程补发（见 ``_post_for_task``）；
 没发过推送的任务只是被记为已结束。同一个任务调用多次是安全的。
 
 ##### `retract_in_background(self, task_id: str) -> None`
 
-在一个自己的线程里撤回，立刻返回（R1096）。
+在一个自己的线程里撤回，立刻返回。
 
 调用方（MCP 的事件循环）不会被 Bark 服务器拖住。线程是守护线程，而且不放进通知线程池：
 线程池的 worker 不是守护线程，解释器退出时会一直等到它们的请求返回，Bark 服务器不答复时
@@ -136,7 +136,7 @@ Bark iOS 推送 - 通过 HTTP POST 发送通知到 Bark 服务器。
 
 ##### `wait_for_retractions(self, timeout: float) -> bool`
 
-等后台撤回做完，最多 ``timeout`` 秒；返回等的那些线程是否都做完了（R1096）。
+等后台撤回做完，最多 ``timeout`` 秒；返回等的那些线程是否都做完了。
 
 期间新启动的撤回线程也等。时间到了还在跑的线程只被等这一次：它们是守护线程，留给自己
 去做，之后的调用不再等它们（退出路径会先后进来好几次，每次都等满，预算就被乘上了几倍）。

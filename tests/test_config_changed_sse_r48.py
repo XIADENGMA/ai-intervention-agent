@@ -1,21 +1,7 @@
-"""R48 ``config_changed`` SSE 推送回归契约。
+"""``config_changed`` SSE 推送回归。
 
-覆盖：
-1. ``_emit_config_changed_to_sse_bus`` 真的会调用 ``_sse_bus.emit('config_changed', ...)``
-   一次，且只发轻量字典（不带敏感配置内容）。
-2. ``_ensure_config_changed_sse_callback_registered`` 是 idempotent（双检 lock 模式）：
-   - 首次调用注册 callback、置 flag；
-   - 重复调用不再注册；
-   - 注册时若 ``get_config`` 抛异常，flag 保持 False 且不抛出。
-3. 端到端：``ConfigManager._trigger_config_change_callbacks`` 触发回调
-   → SSE bus 收到 ``config_changed`` 事件（payload 含 ``reason`` / ``hint``）。
-4. 前端 / VSCode 扩展端 listener 已通过源码静态扫描确认存在。
-
-设计原则：
-- 整个测试不依赖 web_ui 子进程 / Flask app；通过 lazy import + monkey patch
-  让 ``_emit_config_changed_to_sse_bus`` 走 fake bus，避免真的去触发 web_ui 路由。
-- 所有用到 ``web_ui._CONFIG_CHANGED_SSE_CALLBACK_REGISTERED`` 模块级 flag
-  的测试用 ``setUp`` / ``tearDown`` 保存恢复，避免污染其它测试。
+覆盖 emit 一次且 payload 无敏感字段、注册 helper idempotent、ConfigManager 端到端、
+前端与 VS Code listener 源码扫描。用 fake bus，不启 web_ui 子进程；模块 flag 在 setUp/tearDown 恢复。
 """
 
 from __future__ import annotations
@@ -32,17 +18,14 @@ if str(REPO_ROOT) not in sys.path:
 import ai_intervention_agent.web_ui as web_ui
 import ai_intervention_agent.web_ui_config_sync as web_ui_config_sync
 
-# ============================================================================
 # 1. _emit_config_changed_to_sse_bus 行为契约
-# ============================================================================
 
 
 class TestEmitConfigChangedSendsSSEEvent(unittest.TestCase):
     """``_emit_config_changed_to_sse_bus`` 必须调用 ``_sse_bus.emit`` 恰好一次。"""
 
     def setUp(self) -> None:
-        # R50-B：每个用例前重置 debounce state，避免上个用例刚 emit 完
-        # 让本用例落进 250ms 抑制窗口里。
+        # 每个用例前重置 debounce，避免落在 250ms 抑制窗口。
         web_ui_config_sync._last_emit_monotonic = 0.0
 
     def test_emit_is_called_with_event_type_and_payload(self) -> None:
@@ -92,9 +75,7 @@ class TestEmitConfigChangedSendsSSEEvent(unittest.TestCase):
                 self.fail(f"_emit_config_changed_to_sse_bus 不应让异常扩散：{exc!r}")
 
 
-# ============================================================================
-# 2. _ensure_config_changed_sse_callback_registered 是 idempotent
-# ============================================================================
+# 2. _ensure_config_changed_sse_callback_registered idempotent
 
 
 class TestEnsureCallbackRegistration(unittest.TestCase):
@@ -140,9 +121,7 @@ class TestEnsureCallbackRegistration(unittest.TestCase):
         )
 
 
-# ============================================================================
-# 3. 端到端：ConfigManager 触发 callback → SSE bus 收到事件
-# ============================================================================
+# 3. ConfigManager 触发 callback → SSE bus
 
 
 class TestEndToEndCallbackChain(unittest.TestCase):
@@ -151,7 +130,7 @@ class TestEndToEndCallbackChain(unittest.TestCase):
     def setUp(self) -> None:
         self._original_flag = web_ui._CONFIG_CHANGED_SSE_CALLBACK_REGISTERED
         web_ui._CONFIG_CHANGED_SSE_CALLBACK_REGISTERED = False
-        # R50-B：重置 debounce state，避免和别的用例打架
+        # 重置 debounce，避免用例互相影响
         web_ui_config_sync._last_emit_monotonic = 0.0
 
     def tearDown(self) -> None:
@@ -180,9 +159,7 @@ class TestEndToEndCallbackChain(unittest.TestCase):
             cfg.shutdown()
 
 
-# ============================================================================
-# 4. 前端 + VSCode 扩展端 listener 静态扫描
-# ============================================================================
+# 4. 前端与 VS Code listener 静态扫描
 
 
 class TestFrontendListenersExist(unittest.TestCase):
@@ -251,9 +228,7 @@ class TestFrontendListenersExist(unittest.TestCase):
             )
 
 
-# ============================================================================
-# 5. web_ui.py 在首个真实请求路径注册 _ensure_config_changed_sse_callback_registered
-# ============================================================================
+# 5. web_ui.py runtime 路径注册 callback
 
 
 class TestWebUIRuntimeHooksRegisterCallback(unittest.TestCase):

@@ -1,16 +1,8 @@
-"""``_intlCache`` / ``_pluralRulesCache`` 的稳定排序 cache key（Batch-1.5 H1）。
+"""``_intlCache`` / ``_pluralRulesCache`` 用稳定排序的 cache key。
 
-FormatJS ``intl-format-cache`` 在 JSON-stringify 前强制排序 options key，
-否则同义但 key 顺序不同的 options（``Object.assign`` / spread 产物）会产
-生不同缓存项，悄悄让 LRU 体积翻倍。
-
-合约（两份 i18n.js 必须一致）：
-  * 递归排序所有嵌套对象 key；
-  * 数组保序（Intl options 里数组都是位置语义）；
-  * 任何 key 排列的序列化结果一致，两份 i18n.js 需 byte-parity。
-
-测试走 ``dbg.getIntlCacheSize`` / ``dbg.peekIntlCacheKeys`` 的可观察效
-果，而非私有 ``_intlKey``，与调用方真正依赖的契约对齐。
+JSON-stringify 前须排序 options 的 key，否则同义不同 key 顺序会拆成多条缓存。
+两份 ``i18n.js`` 须一致：递归排序对象 key、数组保序、canonical key 字节相同。
+通过 ``dbg.getIntlCacheSize`` / ``dbg.peekIntlCacheKeys`` 观测，不测私有 ``_intlKey``。
 """
 
 from __future__ import annotations

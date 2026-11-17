@@ -1,18 +1,7 @@
-"""R1016 回归护栏：透明的 WebP 压缩之后仍然透明，网页和 VS Code 面板一样。
+"""透明 WebP 压缩后仍保留 alpha（Web 与 VS Code 面板一致）。
 
-背景：
-
-- 压缩图片时，网页（``compressImage``）和 VS Code 面板（``compressImageToDataURL``）都先把图片画到
-  一张 canvas 上，再导出。创建 canvas 的 2D 上下文时 ``alpha`` 只对 PNG 打开：``alpha: false``
-  的 canvas 底色是不透明的黑色，透明的像素在画上去的时候就变成了黑色。
-- WebP 和 PNG 一样可以有透明通道，WebP 的压缩结果也仍然是 WebP，能带着透明。所以一张透明的 WebP
-  （贴纸、抠过图的截图）压缩之后，透明的地方是黑的，AI 看到的是一块黑底（在 Chromium 里实测：
-  ``alpha: false`` 时左上角像素是 ``[0,0,0,255]``，``alpha: true`` 时是 ``[0,0,0,0]``）。
-  PNG 的透明一直都保留着。
-
-现在 WebP 和 PNG 一样：压缩用的 canvas 带透明通道。JPEG 和 BMP 没有透明通道，画布保持不透明。
-这里只量创建 canvas 时要的是什么，因为 canvas 的像素行为是浏览器的；真实浏览器里的像素结果在
-CHANGELOG 里记着。
+压缩前画到 canvas 时，WebP 与 PNG 一样需要 ``alpha: true``；``alpha: false`` 会把透明像素
+涂成黑底。JPEG/BMP 仍用不透明画布。本文件只断言创建 canvas 时的 ``alpha`` 选项。
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""R640 - singleton SSE emit-by-type Prometheus samples avoid sorting."""
+"""Singleton SSE emit-by-type Prometheus samples must not sort."""
 
 from __future__ import annotations
 

@@ -1,27 +1,11 @@
-"""R62 — server_info_resource ``runtime`` 块扩展（python_implementation / 启动时戳 / uptime）。
+"""``server_info_resource`` 的 ``runtime`` 块字段与类型。
 
-设计目标：
+除 ``python_version``、``python_executable``、``platform`` 外，还有
+``python_implementation``、``started_at_unix``、``uptime_seconds``。字段来自
+stdlib；整块失败时写 ``error`` 而不影响其他块。
 
-* R44 起初 runtime 块只有 ``python_version`` / ``python_executable`` /
-  ``platform`` 三字段。R62 在同一块内追加：
-  - ``python_implementation``：解释器实现（CPython / PyPy / Jython / ...），
-  - ``started_at_unix``：进程启动 unix 时戳（= module 加载时刻），
-  - ``uptime_seconds``：``time.time() - started_at_unix``，每次调用动态算。
-* 全部走 stdlib（``sys`` / ``platform`` / ``time``），零依赖；
-* 整个块在一个 ``try`` 里：任一字段失败都走 ``error`` 兜底，不影响顶层
-  ``info`` 的其他块；
-* ``process_meta.PROCESS_STARTED_AT_UNIX`` 是 module-level 常量，进程生命周期内不变
-  （R904 起它在 ``process_meta``，原先是 ``server._PROCESS_STARTED_AT_UNIX``：
-  Web UI 子进程的 health 端点读它，不该为此 import MCP 栈）。
-
-覆盖：
-
-* R62 新增字段都存在；
-* 字段值类型与格式正确（``python_implementation`` 非空字符串）；
-* ``uptime_seconds`` 是非负 float 且 = ``time.time() - started_at_unix``；
-* ``started_at_unix`` 是 module-level 常量，多次调用保持一致；
-* R44 老字段仍然在（不破坏 R44 的契约）；
-* ``PROCESS_STARTED_AT_UNIX`` 在 ``process_meta`` 里被定义为 float。
+``process_meta.PROCESS_STARTED_AT_UNIX`` 为进程启动时戳，供 Web UI 子进程 health
+读取。
 """
 
 from __future__ import annotations
@@ -41,17 +25,17 @@ class TestRuntimeBlockShape(unittest.TestCase):
         self.assertIsInstance(info["runtime"], dict)
 
     def test_runtime_has_r44_legacy_fields(self) -> None:
-        """R62 不应破坏 R44 现有契约。"""
+        """legacy runtime 字段仍在。"""
         info = cast(dict, server.server_info_resource())
         rt = cast(dict, info["runtime"])
         for key in ("python_version", "python_executable", "platform"):
-            self.assertIn(key, rt, f"R44 老字段 {key} 应保留")
+            self.assertIn(key, rt, f"老字段 {key} 应保留")
 
     def test_runtime_has_r62_new_fields(self) -> None:
         info = cast(dict, server.server_info_resource())
         rt = cast(dict, info["runtime"])
         for key in ("python_implementation", "started_at_unix", "uptime_seconds"):
-            self.assertIn(key, rt, f"R62 新字段缺失：{key}")
+            self.assertIn(key, rt, f"新字段缺失：{key}")
 
 
 class TestRuntimeFieldFormats(unittest.TestCase):
@@ -115,7 +99,7 @@ class TestUptimeSemantics(unittest.TestCase):
         diff = abs(float(rt["uptime_seconds"]) - expected)
         # uptime 在 server_info_resource 内部计算，到测试这里取 time.time()
         # 中间最多差 100 ms（系统调度抖动也算上）
-        self.assertLess(diff, 0.5, f"uptime 偏离当前差额过大: diff={diff:.3f}s")
+        self.assertLess(diff, 0.5, f"uptime 偏离当前差额过大：diff={diff:.3f}s")
 
 
 class TestRuntimeBlockDoesNotBreakOtherBlocks(unittest.TestCase):

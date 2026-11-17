@@ -1,12 +1,9 @@
-r"""R1101: the settings panel of the VS Code extension edits the sentences of the loop (R1099, R1100).
+r"""VS Code settings panel edits follow-up sentences and per-task suffixes like the Web UI.
 
-R1099 let the loop say different sentences, and R1100 gave the settings page of the Web UI two folds for
-them: "Follow-up sentences" (a mode select and a list of texts, what the AI reads in round 2, 3, ... when
-nobody answers) and "Suffix by kind of task" (a list of lines of three boxes, the suffix that depends on the
-loop phase and the tab name of the task).  The settings panel of the extension, the other screen that edits
-the feedback settings, still had the countdown, the resubmit prompt and the suffix, so a person who works in
-the editor had to leave it for ``config.toml`` or the browser.  The panel has the same two folds now, in its
-Feedback group.
+The extension Feedback group has the same two folds as the browser settings page: follow-up
+sentence list plus mode, and suffix lines by task kind. Tests cover readers, panel script
+behaviour, markup, locales, and agreement with ``prompt_switching.py`` and
+``settings-manager.js``.
 
 What this module runs and reads:
 
@@ -44,7 +41,6 @@ What it pins:
   every class the markup and the script use has a rule; both configuration pages and both READMEs name the
   folds the way the panel does.
 
-Pattern: A (panel vs. readers and vs. page) + B (behaviour of the real scripts) + C (markup and texts).
 """
 
 from __future__ import annotations

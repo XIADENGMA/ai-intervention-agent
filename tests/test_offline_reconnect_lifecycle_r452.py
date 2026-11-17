@@ -235,8 +235,7 @@ def _offline_harness(case_js: str) -> str:
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
 def test_hidden_tabs_keep_probing_and_visible_tabs_probe_at_once() -> None:
-    # R926: a hidden offline page keeps probing, so a background tab finds the server the first
-    # question started; coming back to the front probes at once.
+    # Hidden tabs keep probing; visible tab probes immediately when brought forward.
     script = _offline_harness(
         """
         const initial = sandbox.__activeTimers();

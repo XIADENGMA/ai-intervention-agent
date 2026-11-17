@@ -1,10 +1,5 @@
 #!/bin/bash
-# 运行测试并生成覆盖率报告
-# 使用方法: ./scripts/run_coverage.sh [options]
-# 选项:
-#   --html    生成 HTML 报告
-#   --xml     生成 XML 报告
-#   --open    自动打开 HTML 报告
+# 跑全量 pytest 并收集覆盖率；可选 --html / --xml / --open（打开 htmlcov）
 
 set -e
 

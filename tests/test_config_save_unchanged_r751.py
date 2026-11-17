@@ -1,4 +1,4 @@
-"""R751: saving a config that did not change leaves the file alone.
+"""Saving a config that did not change must leave the file alone.
 
 ``ConfigManager.shutdown()`` runs at interpreter exit and calls ``force_save()``,
 which wrote ``config.toml`` whether or not anything had changed. The text it wrote

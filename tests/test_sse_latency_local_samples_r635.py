@@ -1,4 +1,4 @@
-"""R635 - SSE latency snapshot caches the sample deque locally."""
+"""SSE latency snapshot reads the sample deque once per update."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""R452: VS Code webview submitFeedback entry should tolerate stale DOM."""
+"""VS Code webview ``submitFeedback`` tolerates stale DOM nodes."""
 
 from __future__ import annotations
 
@@ -123,7 +123,7 @@ def test_submit_feedback_present_textarea_keeps_trim_and_selected_options() -> N
           }},
         }};
         const currentConfig = {{ predefined_options: ['Keep', 'Skip'] }};
-        // R951: no image is being processed here.
+        // no image is being processed here.
         const activeTaskId = null;
         function getPendingImageUploadCount() {{ return 0; }}
         async function submitWithData(text, selected) {{

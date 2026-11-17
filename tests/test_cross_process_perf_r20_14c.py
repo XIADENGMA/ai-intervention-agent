@@ -1,39 +1,13 @@
-"""R20.14-C 跨进程热路径优化测试。
+"""跨进程热路径（SSE emit、任务状态、VS Code SSE）优化不变量。
 
-锁定改动
-========
+1. ``_SSEBus.emit``：预序列化 ``_serialized``；``_lock`` 只快照订阅者，
+   ``put_nowait`` 在锁外。
+2. ``_on_task_status_change``：payload 带 ``stats``；``get_task_count`` 失败时省略该字段。
+3. ``extension.ts::_connectSSE``：``task_changed`` 且带 ``ev.stats`` 时立即更新状态栏，
+   再 debounce 拉 ``/api/tasks``。
 
-R20.14-C 在三处地方做了非破坏性优化：
-
-1. ``web_ui_routes/task.py::_SSEBus.emit``
-   - **预序列化**：``json.dumps(data)`` 从 N 次 generator 内调用收敛到 emit
-     里一次调用，结果存入 payload 的 ``_serialized`` 字段。
-   - **缩小临界区**：``_lock`` 只覆盖 ``list(self._subscribers)`` 一次拍快照，
-     ``put_nowait`` 移到锁外执行。``set.discard`` 重新拿锁，但 sentinel
-     注入 (`_SSE_DISCONNECT_SENTINEL`) 留在锁外。
-
-2. ``web_ui_routes/task.py::_on_task_status_change``
-   - 在事件 payload 里塞 ``stats: {pending, active, completed}``，
-     来自 ``TaskQueue.get_task_count()``。失败兜底：抛异常时省略字段，
-     不写脏数据。
-
-3. ``packages/vscode/extension.ts::_connectSSE`` SSE 数据帧处理
-   - 收到 ``task_changed`` 事件且带 ``ev.stats`` 时，立刻
-     ``applyStatusBarPresentation`` 做 optimistic UI 更新；80ms debounce
-     之后再走 ``scheduleStatusPoll(0)`` 拉 ``/api/tasks`` 兜底校验。
-
-不变量
-======
-
-每条改动都加 source-text invariant + functional behavior assertion，避免后
-续重构悄悄回归：
-
-- emit 必须把 ``_serialized`` 写进 payload；generator 必须优先消费它，
-  缺失时再 fallback 到 on-demand dumps。
-- emit 临界区：``_lock`` 不能再覆盖 put_nowait（这是性能改动的核心）。
-- ``_on_task_status_change`` 在 ``get_task_count`` 抛异常时仍能完成 emit，
-  payload 里 ``stats`` 字段不应被写成脏数据。
-- ``extension.ts`` 必须读 ``ev.stats`` 并调用 ``applyStatusBarPresentation``。
+断言源码与行为：generator 优先 ``_serialized``；锁不覆盖 ``put_nowait``；
+异常时不写脏 ``stats``；extension 读取 ``ev.stats``。
 """
 
 from __future__ import annotations
@@ -123,26 +97,10 @@ class TestSSEBusPreSerialization(unittest.TestCase):
         self.assertEqual(payload["_serialized"], "{}")
 
     def test_emit_without_subscribers_still_writes_serialized_history(self) -> None:
-        """R40-S2 后契约：无订阅者也必须序列化 + 写 history。
+        """无订阅者时 emit 仍须序列化并写入 history（Last-Event-ID 补发）。
 
-        历史背景
-        --------
-        - **R20.14-C 旧语义**：emit 在无订阅者时直接 ``return``，``json.dumps``
-          被视为"为无人消费的事件做无意义序列化"，因此 patch ``json.dumps`` 让
-          它抛 ``AssertionError``、再 emit 一条事件验证"该路径完全没走"。
-        - **R40-S2 新语义**：``_SSEBus`` 引入 history ring buffer 后，emit 必须
-          把 ``(id, payload)`` 写进 ``_history``，让稍后 ``subscribe(after_id=N)``
-          的客户端能从 history 里拿到 ``_serialized`` 字符串补发——不预先序列化
-          的话，重连补发要么得 lazy-dumps（多线程下竞态难处理）要么得保留原
-          ``data`` 字典（重连补发时再 dumps，每个新订阅者都要做一次，把"省 N
-          倍 dumps"的优化反向放大成"重连风暴下乘 M 倍 dumps"）。
-
-        所以 R40-S2 后这条测试**必须反向**：
-        - emit 仍要 ``json.dumps``（无论是否有订阅者）；
-        - history 必须保留 ``_serialized`` 字符串；
-        - 后续 ``subscribe(after_id=N)`` 能直接拿到 ``_serialized``，零 dumps。
-
-        被锁住的契约：history append（写）和 ``_serialized`` 字段（结构）。
+        history 中的 payload 须含 ``_serialized``，``subscribe(after_id=N)`` 可直接
+        拿到字符串，无需再 dumps。
         """
         bus = _SSEBus()
         # 无订阅者时 emit
@@ -153,7 +111,7 @@ class TestSSEBusPreSerialization(unittest.TestCase):
         self.assertEqual(
             len(history),
             1,
-            "R40-S2 contract: emit 必须写 history,即使无订阅者(支持 Last-Event-ID resume)",
+            "emit 必须写 history,即使无订阅者(支持 Last-Event-ID resume)",
         )
         event_id, payload = history[0]
         self.assertEqual(event_id, 1, "首条 emit id 应为 1")
@@ -163,7 +121,7 @@ class TestSSEBusPreSerialization(unittest.TestCase):
         self.assertEqual(
             payload["_serialized"],
             '{"task_id": "nobody"}',
-            "R40-S2 contract: history 里的 payload 必须含预序列化字符串",
+            "history 里的 payload 必须含预序列化字符串",
         )
 
         # 后置验证：现在订阅 + 用 after_id=0 → 应该补发这条事件
@@ -236,10 +194,7 @@ class TestSSEBusLockTightening(unittest.TestCase):
         t_sub.join(timeout=1.0)
 
     def test_emit_still_correct_under_concurrent_subscribe(self) -> None:
-        """correctness：emit 期间 subscribe 进来的新订阅者不会收到本条消息。
-
-        这条 contract 与 R20.14-C 之前一致，是为了语义稳定性。
-        """
+        """emit 期间新订阅者不收当前这条消息。"""
         bus = _SSEBus()
         early_q = bus.subscribe()
         bus.emit("first", {"v": 1})
@@ -262,7 +217,7 @@ class TestSSEBusLockTightening(unittest.TestCase):
 
 
 class TestSSEBusBackpressurePreserved(unittest.TestCase):
-    """R20.14-C 改动后 backpressure / discard / sentinel 行为必须不变。"""
+    """backpressure、discard、sentinel 行为须与优化前一致。"""
 
     def test_full_queue_still_signals_sentinel(self) -> None:
         bus = _SSEBus()
@@ -279,7 +234,7 @@ class TestSSEBusBackpressurePreserved(unittest.TestCase):
         self.assertIn(
             _SSE_DISCONNECT_SENTINEL,
             seen,
-            "Sentinel 注入逻辑不应被 R20.14-C 的锁改造打掉",
+            "Sentinel 注入逻辑不应在锁改造中被删掉",
         )
 
     def test_threshold_still_signals_sentinel(self) -> None:
@@ -304,14 +259,7 @@ class TestSSEBusBackpressurePreserved(unittest.TestCase):
 
 
 class TestEmitPerformance(unittest.TestCase):
-    """smoke 性能：N=10 订阅者的 emit 不应明显比 N=1 慢。
-
-    历史实现：N 次 ``json.dumps(data)`` 在 generator 内执行；emit 的临界区
-    覆盖整个 N 次 put_nowait。R20.14-C 后：1 次 dumps + 锁外 put_nowait。
-
-    这里只做粗 sanity check（emit 总耗时 < 5 ms），不做精确 benchmark
-    （perf_e2e_bench.py 才是 benchmarks 真正归属）。
-    """
+    """smoke：10 个订阅者时 100 次 emit 平均每条应在 5 ms 内完成。"""
 
     def test_emit_to_10_subscribers_completes_under_5ms(self) -> None:
         bus = _SSEBus()
@@ -409,28 +357,20 @@ class TestSSEGeneratorConsumesPreSerialized(unittest.TestCase):
     )
 
     def test_generator_uses_serialized_field_in_yield(self) -> None:
-        """源码不变量：``yield`` 那一行必须先取 ``event.get('_serialized')``。
+        """``sse_events`` generator 的 yield 须先读 ``event.get('_serialized')``。
 
-        切片长度
-        --------
-        函数体在 R40-S2 引入 Last-Event-ID resume 后膨胀到约 ~80 行
-        （新增 query/header 解析 + history-aware ``id:`` 输出注释），所以
-        简单的 ``[idx:idx+2500]`` 切片会把 ``event.get("_serialized")``
-        甩出窗口。这里把切片放大到 5000 字节，且为下一次扩展留出余量；
-        函数继续膨胀时再把这个数字往上调即可，不要降级到"全文 grep"——
-        全文 grep 会把同名调用从其它类（``_SSEBus.emit``）匹配进来，
-        失去"必须出现在 sse_events generator 里"的契约保障。
+        函数体较长，用 5000 字节窗口切片；勿全文 grep，以免匹配到 ``_SSEBus.emit``。
         """
         src = self.SCRIPT_PATH.read_text(encoding="utf-8")
         idx = src.find("def sse_events")
         self.assertGreaterEqual(idx, 0)
         body = src[idx : idx + 5000]
-        # 关键 invariant：generator 必须优先消费 _serialized
+        # generator 必须优先消费 _serialized
         self.assertIn(
             'event.get("_serialized")',
             body,
-            "sse_events generator 必须先尝试 event.get('_serialized')，否则 R20.14-C 的"
-            "预序列化优化失效",
+            "sse_events generator 必须先尝试 event.get('_serialized')，"
+            "否则预序列化优化失效",
         )
         # 兜底路径必须保留：缺失时回退到 on-demand dumps
         self.assertIn(
@@ -466,11 +406,7 @@ class TestExtensionTsConsumesStats(unittest.TestCase):
     def setUp(self) -> None:
         self.src = self.EXT_PATH.read_text(encoding="utf-8")
 
-    # R40-S2 后 _connectSSE 函数体显著膨胀（新增 id/event/data 三类
-    # SSE 字段的逐行累积 + flushPendingEvent 内联处理 + Last-Event-ID
-    # query/header 双写），从大约 100 行扩到 ~200 行。原 4000 字节切片
-    # 不再覆盖到 ``if (optStats)`` 这段位于 flushPendingEvent 内部的
-    # optimistic 更新分支，把切片放大到 15000 留出未来 refactor 余量。
+    # _connectSSE 体量大，15000 字节窗口须覆盖 flushPendingEvent 内 optStats 分支。
     _CONNECT_SSE_BODY_WINDOW = 15000
 
     def test_sse_handler_reads_stats_field(self) -> None:
@@ -481,7 +417,7 @@ class TestExtensionTsConsumesStats(unittest.TestCase):
         self.assertIn(
             "ev.stats",
             body,
-            "extension.ts SSE handler 必须读 ev.stats（R20.14-C optimistic 更新依赖它）",
+            "extension.ts SSE handler 必须读 ev.stats",
         )
 
     def test_sse_handler_calls_apply_status_bar_presentation_optimistically(
@@ -490,10 +426,7 @@ class TestExtensionTsConsumesStats(unittest.TestCase):
         idx = self.src.find("_connectSSE")
         self.assertGreaterEqual(idx, 0)
         body = self.src[idx : idx + self._CONNECT_SSE_BODY_WINDOW]
-        # R40-S2 重构后：``if (optStats) { ... if (lastConnected !== false) {
-        # ... applyStatusBarPresentation }}`` 形成嵌套块，原 ``[^}]*`` 走到
-        # 内层 ``if (lastConnected !== false) {`` 后会卡住。改用 ``[\s\S]*?``
-        # （DOTALL，非贪婪）让 regex 跨任意嵌套块到达 applyStatusBarPresentation。
+        # optStats 与 lastConnected 嵌套；用 DOTALL 非贪婪 regex 匹配到 applyStatusBarPresentation。
         match = re.search(
             r"if\s*\(\s*optStats\s*\)\s*\{[\s\S]*?applyStatusBarPresentation",
             body,
@@ -512,7 +445,7 @@ class TestExtensionTsConsumesStats(unittest.TestCase):
         self.assertIn(
             "scheduleStatusPoll(0)",
             body,
-            "scheduleStatusPoll(0) 不能被 R20.14-C 删掉；fetch 仍是新任务检测的源头",
+            "scheduleStatusPoll(0) 不能删掉；fetch 仍是新任务检测的源头",
         )
 
 
@@ -527,16 +460,10 @@ class TestSourceInvariants(unittest.TestCase):
         self.src = self.SCRIPT_PATH.read_text(encoding="utf-8")
 
     def _emit_body(self) -> str:
-        """提取 emit 函数源码体。
-
-        R61 之前用魔数窗口 3000 字节裁切；随着 R40-S2/R58/R61 加入注释和
-        分支，emit 函数体已超过该窗口导致后段断言假阴性。改为「从
-        ``def emit(`` 到下一个 top-level ``def`` 之间」精确切片，与文件
-        长度无关、与新增注释无关。
-        """
+        """从 ``def emit(`` 到同类下一个 ``def`` 之间切片，避免固定字节窗口漏断言。"""
         idx = self.src.find("def emit(")
         self.assertGreaterEqual(idx, 0, "emit 方法找不到")
-        # 找下一个同缩进级别的 def——emit 是 _SSEBus 类成员，缩进 4 空格，
+        # 找下一个同缩进级别的 def。emit 是 _SSEBus 类成员，缩进 4 空格，
         # 下一个 ``    def `` 就是 emit 的尽头。
         next_def = self.src.find("\n    def ", idx + 1)
         end = next_def if next_def > 0 else len(self.src)

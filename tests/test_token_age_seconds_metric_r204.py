@@ -1,42 +1,11 @@
-"""R204 / Cycle 9 · F-203-1 · ``aiia_token_age_seconds`` Prometheus gauge tests。
+"""``aiia_token_age_seconds`` Prometheus gauge 测试。
 
-设计目标
-========
+与 ``GET /api/system/api-token-info`` 的 ``age_seconds`` 同源，供 PromQL 告警（如 90 天未轮换）。
 
-R199 把 token rotation 时间戳暴露到 ``GET /api/system/api-token-info``
-endpoint 的 ``age_seconds`` 字段，但 alertmanager 想做「90 天没轮换 →
-alert」必须**自己 scrape JSON**——绕开 Prometheus scrape 的标准方式，
-增加运维复杂度。R204 把同一份数据 mirror 到 Prometheus exposition
-``aiia_token_age_seconds`` gauge，让 alertmanager 用标准 PromQL 直接
-写规则（如 ``aiia_token_age_seconds > 90 * 86400``）。
+无 token / 无 ``rotated_at`` / 解析失败 / 未来时间戳时不输出该 metric（不用 NaN 或 0）。
+``_safe_token_age_seconds`` 与 endpoint 内联逻辑刻意重复；``TestEndpointMetricParity`` 防漂移。
 
-设计决策（与 ``_safe_uptime_seconds`` 等其他 ``_safe_*`` helper 同款契约）
-================================================================================
-
-- **No token / no rotated_at / 解析失败 / future timestamp**：metric
-  **不出现**（不输出 NaN，不输出 0）。Grafana 会显示 "no data"
-  触发 ``absent(aiia_token_age_seconds)`` 类型的告警规则，与 normal
-  age threshold 告警分开（two-tier alerting）。
-- **Helper 函数与 R199 endpoint inline 逻辑刻意 verbatim duplicated**：
-  endpoint inline 已被 R199 测试覆盖 5+ case，重构有 backward-compat
-  风险；endpoint 返回 dict (多字段) vs helper 返回 int | None (单值)，
-  抽象层不对齐。R205+ 可以考虑统一。两份实现的 bug fix 必须同步——
-  本套件的 ``TestEndpointMetricParity`` invariant 守护一致性。
-
-测试覆盖 (10 cases / 4 invariant class)
-=========================================
-
-1. **TestSafeTokenAgeHelper** (5): no token / token < 16 char / no
-   rotated_at / malformed rotated_at / future timestamp 全部 → None
-2. **TestPrometheusMetricRendering** (3): 正常 token + recent rotation
-   → exposition 含 metric line / no token → metric absent / age 计算
-   正确 (45-day-old token)
-3. **TestEndpointMetricParity** (1): 同一份 config 下 endpoint
-   ``age_seconds`` ≈ metric value，差异 ≤ 2 秒（运算 + clock 容忍）
-4. **TestPrometheusOutputFormat** (1): HELP/TYPE/value 行格式合规
-   （metric_type=gauge，help_text 含 R204 / F-203-1 标识）
-
-总计 10 cases。
+覆盖 helper 边界、exposition 渲染、endpoint 与 metric 一致、HELP/TYPE 格式。
 """
 
 from __future__ import annotations
@@ -160,9 +129,9 @@ class TestPrometheusMetricRendering(unittest.TestCase):
         self.assertNotIn("aiia_token_age_seconds", output)
 
     def test_45_day_old_token_renders_correct_age(self) -> None:
-        """NIST SP 800-63B 30-90 天 rotation 中点（45 天）—— 这是核心
-        use-case 的代表性数据点，确保 ``aiia_token_age_seconds > 90 *
-        86400`` 这类 alertmanager rule 真的会在该 boundary 触发。"""
+        """NIST SP 800-63B 30-90 天 rotation 中点（45 天）的代表性数据点，
+        确保 ``aiia_token_age_seconds > 90 * 86400`` 这类 alertmanager rule
+        会在该 boundary 触发。"""
         output = self._render_with(_ns_stub_with(rotated_at=_iso_ago(days=45)))
         metric_lines = [
             line
@@ -182,10 +151,7 @@ class TestPrometheusMetricRendering(unittest.TestCase):
 
 
 class TestEndpointMetricParity(unittest.TestCase):
-    """**R204 核心契约**: helper + endpoint inline 逻辑刻意 duplicated
-    （见 ``_safe_token_age_seconds`` docstring），任何 bug fix 必须同步。
-    本测试在同一份 config + 同一时间点下抽样验证两路 age 计算一致，
-    防止 future drift。"""
+    """helper 与 endpoint 内联 age 计算在同 config 下一致（≤2s）。"""
 
     _port: int = 19204
     _ui: Any = None
@@ -235,8 +201,8 @@ class TestEndpointMetricParity(unittest.TestCase):
             abs(endpoint_age - metric_age),
             2,
             f"endpoint age_seconds={endpoint_age} drifts from metric "
-            f"value={metric_age} by > 2 seconds — R199 endpoint inline "
-            f"logic and R204 _safe_token_age_seconds helper diverged. "
+            f"value={metric_age} by > 2 seconds. "
+            f"Endpoint inline logic and _safe_token_age_seconds diverged. "
             "Both implementations should compute identical age modulo "
             "clock-granularity skew; if you changed one without the "
             "other, sync now.",
@@ -265,8 +231,7 @@ class TestPrometheusOutputFormat(unittest.TestCase):
             for line in output.splitlines()
             if line.startswith("# HELP aiia_token_age_seconds")
         )
-        self.assertIn("R204", help_line)
-        self.assertIn("F-203-1", help_line)
+        self.assertIn("api-token-info", help_line)
         self.assertIn("rotated", help_line.lower())
 
 

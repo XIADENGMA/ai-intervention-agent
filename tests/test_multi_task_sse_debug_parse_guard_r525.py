@@ -1,4 +1,4 @@
-"""R525 regression tests for debug-only SSE JSON parsing."""
+"""Tests for debug-only SSE JSON parsing."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""R812: nothing in the message card may run past the card on a narrow screen.
+"""Nothing in the message card may run past the card on a narrow screen.
 
 The approval page is read on phones (the Bark notification opens it there) and
 in the VS Code side panel, both of which are 300-400 px wide.  A real-Chrome

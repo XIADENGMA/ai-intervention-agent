@@ -1,17 +1,12 @@
-"""R943 回归护栏：按一次提交只发一次，按住不放也不会把下一个任务的草稿发出去。
+"""一次按键只应提交一次；按住不放不得发出下一任务的草稿。
 
-背景：
+``app.js`` 的 Cmd/Ctrl+Enter 直接调 ``submitFeedback()``，不随提交按钮禁用状态变化。
+快速连按会在同一任务上提交两次（200 后 409）。
 
-- 网页的 Cmd/Ctrl+Enter 由 ``app.js`` 的 ``handleGlobalKeydown`` 直接调用 ``submitFeedback()``，
-  不看提交按钮的状态（按钮在提交途中是禁用的，鼠标点不了第二次）。真实浏览器里两次按键隔 50 ms：
-  同一个任务发了两次，先 200 后 409，页面先说「反馈已提交」，紧接着报错「这个任务已经被回答过了，
-  这次的答案没有发送」。
-- 按住不放时键盘会自动重复（``event.repeat``）。答案发出去、按钮恢复、页面换到下一个任务并把
-  焦点给它的输入框（R692）之后，重复的按键会把下一个任务保存的草稿也发出去。``keyboard-shortcuts.js``
-  的提交快捷键、Enter 提交模式（``feedback_submit_mode.js``）和 VS Code 面板的 Cmd/Ctrl+Enter 都一样。
+按住时 ``event.repeat`` 会在提交完成、焦点切到下一任务输入框后继续触发，
+把下一任务的草稿也提交。网页快捷键、Enter 提交模式、VS Code 面板均须拦住重复。
 
-现在 ``submitFeedback`` 在提交按钮禁用（答案在路上）时直接返回；四处提交按键都不理会自动重复
-（Enter 模式照旧拦住默认行为，不插入换行）。
+``submitFeedback`` 在提交途中（按钮禁用）直接返回；各处提交键忽略 ``event.repeat``。
 """
 
 from __future__ import annotations

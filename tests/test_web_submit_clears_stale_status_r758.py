@@ -1,14 +1,10 @@
-"""R758: a new submit attempt starts without the previous attempt's error.
+"""A new submit attempt clears the previous attempt's inline error.
 
-An error from ``showStatus`` stays in the inline status line for 10 s.  A
-success only raises a toast, so after "Please enter feedback" (an empty form
-submitted by mistake) or a failed submit followed by a good one, the red
-line was still there next to the next task's form.  ``submitFeedback`` now
-hides the inline status when an attempt starts, after the form passed
-validation.
+``showStatus`` errors stay on the form for 10 s while success is only a toast. A later
+attempt could still show the old red line. ``submitFeedback`` hides inline status when a
+valid attempt starts.
 
-These tests run the real ``app.js`` in Node against a small DOM model; only
-the browser surface (elements, fetch, timers) is faked.
+Runs real ``app.js`` in Node with a small DOM stub.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""R569 regression coverage for VS Code webview sanitizer attribute traversal."""
+"""Regression coverage for VS Code webview sanitizer attribute traversal."""
 
 from __future__ import annotations
 

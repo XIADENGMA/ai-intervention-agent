@@ -1,38 +1,8 @@
-"""R205 / Cycle 9 · F-204-1 · SSE schema runtime validation toggle tests。
+"""``AIIA_SSE_SCHEMA_VALIDATE=off|warn|strict`` 控制 emit 时 schema 校验。
 
-设计目标
-========
-
-R198 把 ``EVENT_SCHEMAS`` + ``validate_payload`` API 暴露好了, 但**故意
-不在 production emit 路径调用**（hot path 性能优先, 见
-``sse_event_schemas.py`` 模块 docstring "设计取舍"）。F-204-1 加 env
-var ``AIIA_SSE_SCHEMA_VALIDATE=off|warn|strict`` toggle, 让运维 / 调
-试期可以选择性开启 emit-site 验证, 不污染 default zero-overhead 行为。
-
-测试目标
-========
-
-1. **off (default) 是真零开销** —— mode 检查通过 attribute compare;
-   schema_violation_total 永远 = 0; validate_payload 不被调用 (spy 验证);
-2. **warn mode** —— violations 走 logger.warning + counter += 1 (一条
-   emit 多字段错只算 1 次), 但 emit 仍 fanout subscriber 不阻塞;
-3. **strict mode** —— violations 走 logger.error (alertmanager 路由)
-   + 同样 counter += 1 + emit 仍 fanout 不 raise (production fire-
-   and-forget 契约);
-4. **env var parsing** —— 大小写 normalize / 无效值 fall-back off
-   + startup WARN / unset / empty default;
-5. **4 R198 registered events round-trip** —— task_changed /
-   config_changed / log_level_changed / oversize_drop 正确 payload
-   下 warn / strict mode 都不报 violation;
-6. **stats_snapshot 暴露** —— schema_validate_mode + schema_violation
-   _total 两个 key 必存在 + TypedDict 字段类型正确;
-7. **oversize_drop 替换路径不被验证污染** —— validate 在 emit() 最
-   早期跑 (oversize 替换之前), 验证的是 caller 真实传入, 不是 bus
-   内部替换路径;
-8. **不 raise 契约** (strict mode) —— invalid payload 不会让 emit()
-   抛异常, 测 emit() 调用本身不抛 + subscriber 仍收到 event。
-
-总计: 14 cases / 8 invariant class + 4 subtests。
+默认 off 不调 ``validate_payload``；warn/strict 记 violation 并打日志，
+emit 仍 fanout 不 raise。覆盖 env 解析、四类已注册事件、stats_snapshot
+与 oversize 路径不污染校验。
 """
 
 from __future__ import annotations
@@ -59,23 +29,19 @@ from ai_intervention_agent.web_ui_routes.task import (
     _SSEBus,
 )
 
-# EnhancedLogger 包装了 logging.Logger; 拿底层 logger.name 给 assertLogs 用。
+# EnhancedLogger 包装了 logging.Logger；拿底层 logger.name 给 assertLogs 用。
 _TASK_LOGGER_NAME: str = task_module.logger.logger.name
 
 
 def _clear_log_dedup_cache() -> None:
-    """清空 EnhancedLogger 的 5-秒 dedup cache。
-
-    R205 测试反复触发 ``logger.warning`` / ``logger.error`` 同一条
-    violation message; 不清就被去重 → assertLogs 抓不到第二条。
-    """
+    """清空 EnhancedLogger 5 秒 dedup cache，避免 assertLogs 漏第二条。"""
     task_module.logger.deduplicator.cache.clear()
 
 
 def _make_bus_with_env(env_value: str | None) -> _SSEBus:
     """临时设 ``AIIA_SSE_SCHEMA_VALIDATE`` 然后 new 一个 _SSEBus()。
 
-    sticky env-var 设计意味着每个 mode 需要独立 bus 实例 —— 不能用
+    sticky env-var 设计意味着每个 mode 需要独立 bus 实例，不能用
     module-level ``_sse_bus`` singleton。
     """
     env: dict[str, str] = {}
@@ -112,7 +78,7 @@ class TestSseSchemaValidateModeOff(unittest.TestCase):
         self.assertEqual(bus._schema_validate_mode, "off")
 
     def test_off_does_not_invoke_validate_payload(self) -> None:
-        """``off`` mode emit 不应该调 validate_payload (零开销契约)。
+        """``off`` mode emit 不应该调 validate_payload（零开销契约）。
         spy validate_payload, emit 100 次 invalid payload 全部 counter
         仍为 0 / spy call_count 仍为 0。"""
         bus = _make_bus_with_env("off")
@@ -150,11 +116,17 @@ class TestSseSchemaValidateModeWarn(unittest.TestCase):
                 "task_changed",
                 {"task_id": "t1", "old_status": "p", "new_status": "a"},
             )
-            # workaround: assertLogs 要求至少 1 条 — 主动 log 一条无关 warning
+            # workaround: assertLogs 要求至少 1 条，主动 log 一条无关 warning
             task_module.logger.warning("test sentinel")
         self.assertEqual(bus._schema_violation_total, 0)
-        violation_logs = [r for r in cm.records if "R205 SSE schema" in r.getMessage()]
-        self.assertEqual(violation_logs, [], "合法 payload 不应触发 R205 log")
+        violation_logs = [
+            r
+            for r in cm.records
+            if "SSE schema" in r.getMessage() and "violation" in r.getMessage()
+        ]
+        self.assertEqual(
+            violation_logs, [], "合法 payload 不应触发 schema violation log"
+        )
 
     def test_warn_invalid_payload_logs_warning_and_counts(self) -> None:
         """缺 required field → 1 warning log + counter += 1。"""
@@ -163,17 +135,23 @@ class TestSseSchemaValidateModeWarn(unittest.TestCase):
             bus.emit("task_changed", {"task_id": "t1"})  # 缺 old_status / new_status
         self.assertEqual(bus._schema_violation_total, 1)
         violation_logs = [
-            r for r in cm.records if "R205 SSE schema warn" in r.getMessage()
+            r
+            for r in cm.records
+            if "SSE schema warn violation" in r.getMessage()
+            or (
+                "SSE schema" in r.getMessage()
+                and "violation" in r.getMessage()
+                and r.levelno == logging.WARNING
+            )
         ]
         self.assertGreaterEqual(
             len(violation_logs),
             1,
-            "缺 required field 必须 log 至少 1 条 R205 warning",
+            "缺 required field 必须 log 至少 1 条 schema violation warning",
         )
 
     def test_warn_multi_field_violation_increments_counter_once(self) -> None:
-        """一条 emit 多个字段错 → counter += 1 (不 += N) —— 与 R203
-        WARN-once 同款 "per-emit 计数" 语义，避免噪声膨胀。"""
+        """一条 emit 多个字段错只让 counter += 1（per-emit 计数）。"""
         bus = _make_bus_with_env("warn")
         with self.assertLogs(_TASK_LOGGER_NAME, level="WARNING"):
             bus.emit(
@@ -190,12 +168,12 @@ class TestSseSchemaValidateModeWarn(unittest.TestCase):
         )
 
     def test_warn_emit_still_fanouts_to_subscriber(self) -> None:
-        """warn mode 下 invalid emit 仍 fanout 给 subscriber (不阻塞)。"""
+        """warn mode 下 invalid emit 仍 fanout 给 subscriber（不阻塞）。"""
         bus = _make_bus_with_env("warn")
         q = bus.subscribe()
         with self.assertLogs(_TASK_LOGGER_NAME, level="WARNING"):
             bus.emit("task_changed", {"task_id": "t1"})  # invalid
-        # 给 emit 一点点时间 fanout (lock-free 路径不需要 sleep, 但 queue.put
+        # 给 emit 一点点时间 fanout (lock-free 路径不需要 sleep，但 queue.put
         # 是 thread-safe)
         evt = q.get(timeout=1.0)
         self.assertEqual(evt["type"], "task_changed")
@@ -218,14 +196,15 @@ class TestSseSchemaValidateModeStrict(unittest.TestCase):
 
     def test_strict_invalid_payload_logs_error_not_warning(self) -> None:
         """strict mode 下 violations 必须走 ``logger.error``，不是
-        warning —— 这是 strict 与 warn 唯一行为差异。"""
+        warning。这是 strict 与 warn 唯一行为差异。"""
         bus = _make_bus_with_env("strict")
         with self.assertLogs(_TASK_LOGGER_NAME, level="ERROR") as cm:
             bus.emit("task_changed", {"task_id": "t1"})  # invalid
         error_logs = [
             r
             for r in cm.records
-            if r.levelno == logging.ERROR and "R205 SSE schema strict" in r.getMessage()
+            if r.levelno == logging.ERROR
+            and "SSE schema strict violation" in r.getMessage()
         ]
         self.assertGreaterEqual(
             len(error_logs),
@@ -234,14 +213,14 @@ class TestSseSchemaValidateModeStrict(unittest.TestCase):
         )
 
     def test_strict_does_not_raise_on_invalid_payload(self) -> None:
-        """**关键契约**: strict mode 下 invalid payload **不会** 让 emit() 抛
-        异常 (production fire-and-forget; emit-site 大量没 try/except 包裹)。"""
+        """契约：strict mode 下 invalid payload 不会让 emit() 抛
+        异常（production fire-and-forget; emit-site 大量没 try/except 包裹）。"""
         bus = _make_bus_with_env("strict")
         try:
             with self.assertLogs(_TASK_LOGGER_NAME, level="ERROR"):
                 bus.emit("totally_unknown_type", {"random": 1})  # unknown event_type
                 bus.emit("task_changed", None)  # None payload
-                # 故意传非 dict 类型 — 测试 emit 对 caller 误用的 robust 处理。
+                # 故意传非 dict 类型，测试 emit 对 caller 误用的处理。
                 bus.emit("task_changed", "not a dict")  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
                 bus.emit(
                     "task_changed", {"unknown_field": 1}
@@ -284,7 +263,7 @@ class TestSseSchemaValidateEnvVarParsing(unittest.TestCase):
         """``yes`` / ``1`` / 拼错 → fall back ``off`` + WARN 一次。"""
         for raw in ["yes", "1", "true", "STRICTT", "warning"]:
             with self.subTest(raw=raw):
-                # 每个 subTest 清 dedup cache, 否则同一段 WARN message
+                # 每个 subTest 清 dedup cache，否则同一段 WARN message
                 # 在 5 秒内重复 → 后续 subTest assertLogs 抓不到。
                 _clear_log_dedup_cache()
                 with self.assertLogs(_TASK_LOGGER_NAME, level="WARNING") as cm:
@@ -293,7 +272,8 @@ class TestSseSchemaValidateEnvVarParsing(unittest.TestCase):
                 fallback_logs = [
                     r
                     for r in cm.records
-                    if "not a valid mode" in r.getMessage() and "R205" in r.getMessage()
+                    if "not a valid mode" in r.getMessage()
+                    and "SSE schema validate" in r.getMessage()
                 ]
                 self.assertGreaterEqual(
                     len(fallback_logs),
@@ -310,15 +290,11 @@ class TestSseSchemaValidateEnvVarParsing(unittest.TestCase):
         self.assertEqual(result, _SSE_SCHEMA_VALIDATE_DEFAULT_MODE)
 
 
-# ---------------------------------------------------------------------------
-# 5. 4 R198 registered event round-trip 契约
-# ---------------------------------------------------------------------------
+# 5. 已注册事件 round-trip
 
 
 class TestSseSchemaValidateRegisteredEventsRoundTrip(unittest.TestCase):
-    """4 个 R198 registered event + 正确 payload → warn / strict mode 都
-    不报 violation。这是 schema registry 与 validate_payload 的端到端
-    可用性证明（避免 schema 定义错 → 永远报 violation 的 silent decay）。"""
+    """四类已注册事件在合法 payload 下 warn/strict 均不记 violation。"""
 
     PAYLOADS_BY_EVENT: dict[str, dict[str, Any]] = {
         "task_changed": {
@@ -416,13 +392,13 @@ class TestModuleLevelConstants(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# 8. Strict mode 不 raise 契约 — concurrency edge
+# 8. Strict mode 不 raise 契约（concurrency edge）
 # ---------------------------------------------------------------------------
 
 
 class TestStrictModeNoRaiseUnderConcurrency(unittest.TestCase):
-    """**核心安全契约**: strict mode 下并发 emit invalid payload 不会
-    引发任何 thread crash 或 emit() 失败——这是 production fire-and-forget
+    """安全契约：strict mode 下并发 emit invalid payload 不会
+    引发任何 thread crash 或 emit() 失败。这是 production fire-and-forget
     契约的硬性要求。"""
 
     def setUp(self) -> None:
@@ -447,7 +423,7 @@ class TestStrictModeNoRaiseUnderConcurrency(unittest.TestCase):
                 t.start()
             for t in threads:
                 t.join()
-        self.assertEqual(errors, [], f"strict mode 并发 emit 不应抛, got: {errors}")
+        self.assertEqual(errors, [], f"strict mode 并发 emit 不应抛，got: {errors}")
         self.assertEqual(
             bus._schema_violation_total, 80, "4 thread × 20 emit = 80 violations"
         )

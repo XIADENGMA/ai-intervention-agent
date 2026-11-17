@@ -1,25 +1,7 @@
-r"""R1017: the tab of a task whose countdown is switched off carries no countdown ring.
+r"""Task tabs skip the countdown ring when ``auto_resubmit_timeout <= 0``.
 
-A task made with ``auto_resubmit_timeout: 0`` has its countdown switched off (the setting
-``feedback.frontend_countdown`` is 0 / "off"): the server never auto-resubmits it, and the page
-never starts a countdown for it (``loadTaskDetails``, the added-task path and the list pass all
-read ``auto_resubmit_timeout <= 0`` as "off").  ``createTaskTab()`` did not read it: every tab that
-was not completed got a ring, so a page with the countdown off showed a small ring with a ``0`` in
-the middle on each tab and, when hovered, the tooltip "0 seconds until auto-resubmit" -- a
-promise of a resubmit that is not going to happen.  Found by running the real page against a task
-made with ``auto_resubmit_timeout: 0`` in a real Chromium and reading the tab; the tooltip also
-showed up as the one string that stayed in the old language after a language switch, because the
-ring that is never ticked is never rewritten (the ticking rings write their own title once a
-second).
-
-The VS Code panel has always drawn its tab countdown only for ``auto_resubmit_timeout > 0``; the
-page now does the same, so a tab shows a ring exactly when a countdown is running for it.
-
-The tests run the real ``createTaskTab()`` from ``multi_task.js`` in a node vm and look at what is
-appended to the tab.  The controls keep the rest of the ring as it was: a task with a running
-countdown, one whose timeout the list does not name (the page assumes the default of 240 s, as
-everywhere else), one with a ``null`` timeout, a one-second countdown, a ring that reads the
-remaining time of a countdown already running, and a completed task (no ring, as before).
+Matches the VS Code panel: only active countdowns get a ring. Node vm tests call real
+``createTaskTab()`` for off, default, null timeout, running, and completed tasks.
 """
 
 from __future__ import annotations

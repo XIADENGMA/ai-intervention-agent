@@ -1,4 +1,4 @@
-"""R612 regression coverage for the option-state loops of the task composer."""
+"""Regression: option-state loops in the task composer."""
 
 from __future__ import annotations
 

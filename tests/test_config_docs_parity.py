@@ -1,30 +1,11 @@
 """防回归：``docs/configuration{,.zh-CN}.md`` 必须列出 ``config.toml.default`` 中的所有 key。
 
-历史背景
----------
-2026-05-04（v1.5.23 候选）一次审计发现三处真实漂移：
+``config.toml.default`` 增删改 key 时，两份 configuration 文档的表格必须同步更新。
 
-  1. ``[notification]::debug`` 在 TOML 模板中存在多个版本，但**两份**
-     docs/configuration*.md 表格都未列出；
-  2. ``[web_ui]::language`` 同上，是用户最常问的 key 之一却未文档化；
-  3. ``docs/configuration.zh-CN.md::[mdns]::enabled`` 仍写 ``boolean / null``
-     默认 ``null``，但运行时早已用字符串 sentinel ``"auto"``（英文版与
-     ``config.toml.default`` 都是 ``"auto"``）。
-
-修复完后加这个回归位，把"配置文档表格 = TOML 模板 key 集合"的契约
-锁住——以后任何 ``config.toml.default`` 新增 / 重命名 / 删除 key 都
-必须同时更新两份 ``docs/configuration*.md`` 才能合入。
-
-设计原则
---------
-- **只校验 key 集合**，不强约束默认值或类型描述（值可能因安全调整变更，
-  类型描述涉及自然语言措辞，不适合做 byte-equal 断言）。这里和
-  ``test_config_defaults_consistency.py`` 形成互补：那份守
-  *运行时* 默认 dict ↔ TOML 模板，本份守 *文档表格* ↔ TOML 模板。
-- 容忍中英两份文档的小幅措辞差异（中文用「配置项」，英文用「Key」），
-  靠**表头匹配 + section 标题匹配**而非精确文本对齐。
-- 仅扫描表格第一列里被反引号包裹的标识符，对自然语言的 notes 列完全不
-  关心。
+- 只校验 key 集合，不约束默认值或类型描述（与 ``test_config_defaults_consistency.py``
+  互补：那份守运行时默认 dict ↔ TOML，本份守文档表格 ↔ TOML）。
+- 中英文档允许措辞差异；靠表头与 section 标题匹配，不靠全文对齐。
+- 只扫表格第一列反引号里的标识符，不看 notes 列。
 """
 
 from __future__ import annotations
@@ -61,7 +42,7 @@ def _toml_section_keys(template_path: Path) -> dict[str, set[str]]:
     out: dict[str, set[str]] = {}
     for section, body in data.items():
         if not isinstance(body, dict):
-            # Top-level scalar — not a section; skip (current template has none).
+            # Top-level scalar: not a section; skip (current template has none).
             continue
         out[section] = set(body.keys())  # ty: ignore[invalid-assignment]
     return out
@@ -73,7 +54,7 @@ def _doc_section_keys(doc_path: Path) -> dict[str, set[str]]:
     Walks the markdown linearly: every ``### `name``` heading opens a new
     section, and every ``| `key` | …`` row inside that section contributes a
     key. We do **not** require the row to come from the *first* table after
-    the heading — some sections (e.g. `mdns`) interleave prose with multiple
+    the heading. Some sections (e.g. `mdns`) interleave prose with multiple
     tables, but only the per-key rows have backticked first cells.
     """
     text = doc_path.read_text(encoding="utf-8")
@@ -91,7 +72,7 @@ def _doc_section_keys(doc_path: Path) -> dict[str, set[str]]:
         )
         body = text[body_start:body_end]
         keys = {km.group(1) for km in TABLE_ROW_KEY_RE.finditer(body)}
-        # Merge — if the same `### \`name\`` appears more than once in a doc
+        # Merge: if the same `### \`name\`` appears more than once in a doc
         # (today they don't, but future-proof) union rather than overwrite.
         out.setdefault(section, set()).update(keys)
     return out
@@ -158,7 +139,7 @@ class TestConfigDocsKeyParity(unittest.TestCase):
 
 
 class TestParserSelfChecks(unittest.TestCase):
-    """守住解析器本身的契约 —— 重构 _toml_section_keys / _doc_section_keys 时不要悄悄变弱。"""
+    """解析器契约：重构 ``_toml_section_keys`` / ``_doc_section_keys`` 时不得削弱匹配规则。"""
 
     def test_toml_parser_returns_at_least_known_sections(self) -> None:
         keys = _toml_section_keys(TOML_TEMPLATE)

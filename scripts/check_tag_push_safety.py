@@ -1,70 +1,33 @@
 """
-发布前 tag 推送安全检查工具。
+发布前检查：未推送的 ``v*.*.*`` tag 数量是否在 GitHub 单次 push 限制内。
 
-## 解决的真实 bug（R19.1，2026-05-05 v1.5.24 发布期间踩到）
+背景
+----
 
-GitHub 平台对 ``push.tags`` 触发器有一条**未经文档化的硬限制**：
+GitHub 对 ``push.tags`` 有一条文档外限制：一次 push 超过 3 个 tag 时，
+不会为 tag 生成 webhook event。``release.yml`` 依赖该事件；push 表面成功，
+但 Release workflow、PyPI、Open VSX 等下游可能完全不触发，且 UI 无报错。
 
-> "Events will not be created for tags when more than three tags are pushed
-> at once."
+v1.5.24（2026-05-05）曾复现：4 个未推送 tag 随 ``git push --follow-tags``
+一次推出后，远端有 tag 却无 Release run。修复是逐个 ``git push origin <tag>``。
 
-来源：https://github.com/actions/runner/issues/3644 + GitHub webhook 文档。
+行为
+----
 
-也就是说，``git push --follow-tags origin main`` 在本地堆积了 ≥4 个未推送
-``v*.*.*`` tag 时，**虽然 push 本身成功**（远端能看到所有 tag），**但 GitHub
-不会为任何 tag 生成 webhook event**，导致 ``release.yml``（``on.push.tags``）
-静默不触发，PyPI / GitHub Release / Open VSX 全线都不
-会发布——**且 push 输出和 GitHub UI 都不会给开发者任何错误反馈**，唯一的现
-象是 "tag 在远端但 Actions 列表里没看到 Release run"。
+- 列出本地与 ``origin`` 上的 ``v*.*.*`` tag（SemVer 形态）。
+- 未推送数 = 本地集合减远端集合。
+- 0 个：OK（exit 0）。
+- 1–3 个：OK，可 ``git push --follow-tags``。
+- ≥4 个：FAIL（exit 1），stderr 打印逐个推送命令。
 
-v1.5.24 的真实复现（2026-05-05）：本地累积了 v1.5.20 / v1.5.21 / v1.5.23 /
-v1.5.24 共 4 个未推送 tag，``git push --follow-tags origin main`` 后 push
-输出显示 "[new tag] v1.5.20 / v1.5.21 / v1.5.23 / v1.5.24" 全部成功，但
-``gh run list --workflow=Release`` 里没有任何 v1.5.* 触发——只有 main
-branch 的 Tests / VSCode Extension / CodeQL / OSSF Scorecard 跑了。修复方
-法是 ``git push origin :refs/tags/v1.5.24`` 删除远端再 ``git push origin
-v1.5.24`` 单独重推（一次只 push 1 个 tag，不触发限流）。
+远端列表用 ``git ls-remote --tags``，避免本地 fetch 快照过时。
 
-## 这个工具做什么
+用法：发布前 ``uv run python scripts/check_tag_push_safety.py``，或写入
+``pre-push`` hook。CI 不 push tag，故不放进 ``ci_gate.py``。
 
-- 列出本地所有 ``v*.*.*`` tag（``git tag -l 'v*.*.*'``）。
-- 列出远端 ``origin`` 上所有 ``v*.*.*`` tag（``git ls-remote --tags
-  origin``）。
-- 计算未推送 tag = 本地集合 − 远端集合。
-- ``len(unpushed) == 0``：OK（exit 0），无 tag 需要 push。
-- ``1 <= len(unpushed) <= 3``：OK（exit 0），可以安全 ``git push
-  --follow-tags``。
-- ``len(unpushed) >= 4``：**FAIL（exit 1）**，打印每个 tag 的名字和推荐的
-  修复操作（按版本号升序逐个 ``git push origin <tag>``）。
+可选 ``--check-cve``：用 ``gh api`` 查 open 的 Dependabot alert。
 
-## 为什么阈值是 3 而不是 5/10
-
-GitHub 文档原文是 "more than three tags"（即 >3，所以 4+ 被屏蔽）。本工具
-只在 ``>= 4`` 时报错，``<= 3`` 时放行——和官方阈值严格对齐。
-
-## 为什么需要 ``git ls-remote`` 而不是 ``git for-each-ref refs/remotes/origin``
-
-``git for-each-ref`` 读的是本地 ``.git/refs/remotes/origin``，依赖最近一
-次 ``git fetch`` 时的快照——如果开发者忘了 fetch，就会得到过时数据。
-``git ls-remote --tags origin`` 强制走网络拉取**当前**的远端 tag 列表，从
-而消除"陈旧本地缓存导致虚警 / 漏警"的整类失败模式。代价是一次网络往返
-（10–500 ms），对人工触发的 release-readiness 检查来说完全可接受。
-
-## 适用场景
-
-- 在执行 ``git push --follow-tags origin main`` 之前手动调用，作为发布前
-  的最后一道闸门：``make release-check`` 或 ``uv run python
-  scripts/check_tag_push_safety.py``。
-- 也可以集成到本地 ``pre-push`` git hook 中（项目当前不强制，因为 hook
-  是开发者机器配置，不在仓库版本控制范围内）。
-- **不**集成到 ``ci_gate.py``，因为 CI 不 push tag，跑这个检查没意义。
-
-## 退出码
-
-- 0：安全推送（unpushed ∈ [0, 3]）。
-- 1：不安全（unpushed >= 4），需要逐个推送。
-- 2：环境问题（git 不可用 / 不是 git 仓库 / origin remote 不存在 / 网络
-  失败）——和 git 子进程错误透传一致，不和 1（业务级失败）混淆。
+退出码：0 安全；1 超阈值或 CVE 阻断；2 git/网络等环境问题。
 """
 
 from __future__ import annotations
@@ -231,7 +194,7 @@ def _check_cve_gate(
     """运行 CVE gate 检查。"""
     if not _gh_available():
         print(
-            "WARNING (R185): ``gh`` CLI 未安装，跳过 CVE gate。"
+            "WARNING: ``gh`` CLI 未安装，跳过 CVE gate。"
             "若要启用 CVE 阻断，请 `brew install gh` 或参见 "
             "https://cli.github.com/。",
             file=sys.stderr,
@@ -241,7 +204,7 @@ def _check_cve_gate(
     owner_repo = _parse_origin_owner_repo(remote)
     if owner_repo is None:
         print(
-            f"WARNING (R185): 无法从 remote {remote!r} 解析 owner/repo（"
+            f"WARNING: 无法从 remote {remote!r} 解析 owner/repo（"
             "可能是非 GitHub 仓库或 URL 形态不识别），跳过 CVE gate。",
             file=sys.stderr,
         )
@@ -251,7 +214,7 @@ def _check_cve_gate(
     alerts = _query_open_alerts(owner, repo, blocking_severities)
     if alerts is None:
         print(
-            f"WARNING (R185): 无法从 `gh api repos/{owner}/{repo}/dependabot/"
+            f"WARNING: 无法从 `gh api repos/{owner}/{repo}/dependabot/"
             "alerts` 拉取 Dependabot alerts（可能是 `gh auth login` 未做、"
             "网络问题或 Dependabot 未启用），跳过 CVE gate。",
             file=sys.stderr,
@@ -260,11 +223,11 @@ def _check_cve_gate(
 
     if not alerts:
         sev_label = "/".join(sorted(blocking_severities))
-        print(f"OK (R185)：0 个 open {sev_label} 级 Dependabot alert，CVE gate 通过。")
+        print(f"OK：0 个 open {sev_label} 级 Dependabot alert，CVE gate 通过。")
         return 0, []
 
     print(
-        f"FAIL (R185)：发现 {len(alerts)} 个阻断级 Dependabot alert：",
+        f"FAIL：发现 {len(alerts)} 个阻断级 Dependabot alert：",
         file=sys.stderr,
     )
     for alert in alerts:
@@ -276,7 +239,7 @@ def _check_cve_gate(
         print(f"  - #{num} [{sev}] {pkg}: {ghsa} — {summary}", file=sys.stderr)
     print(
         "\n修复方法：\n"
-        "  uv run python scripts/silent_failure_audit.py list  # 看上下文\n"
+        "  gh api repos/<owner>/<repo>/dependabot/alerts       # 看每条 alert 的详情\n"
         "  uv lock --upgrade-package <pkg>                     # 升级依赖\n"
         "  uv sync --dev && uv run pytest -W error -q          # 验证\n"
         "\n或者，紧急情况下绕过该检查：--allow-cve（仅在确认 CVE 不影响"
@@ -287,7 +250,7 @@ def _check_cve_gate(
 
 
 def _check(threshold: int = 3, remote: str = "origin") -> int:
-    """核心逻辑。返回 exit code：0=OK，1=超阈值，2=git 错误。"""
+    """主逻辑。返回 exit code：0=OK，1=超阈值，2=git 错误。"""
     try:
         local_tags = _list_local_v_tags()
         remote_tags = _list_remote_v_tags(remote)
@@ -367,9 +330,9 @@ def main(argv: list[str]) -> int:
         action=argparse.BooleanOptionalAction,
         default=False,
         help=(
-            "R185：是否额外检查 Dependabot 上 open 的 high/critical CVE alert，"
-            "≥ 1 时阻止 push。需要 `gh` CLI 已登录 + 仓库启用 Dependabot。"
-            "默认 OFF（opt-in），开启请加 --check-cve。"
+            "是否额外检查 Dependabot 上未关闭的 high / critical CVE alert，"
+            "有 1 条或以上就阻止 push。需要 `gh` CLI 已登录，且仓库启用了 Dependabot。"
+            "默认关闭，加 --check-cve 开启。"
         ),
     )
     parser.add_argument(
@@ -416,7 +379,7 @@ def main(argv: list[str]) -> int:
             return 1
         if cve_rc == 1 and args.allow_cve:
             print(
-                "WARNING (R185)：--allow-cve 强制放行 CVE blocker。"
+                "WARNING: --allow-cve 强制放行 CVE blocker。"
                 "请在 commit 消息中记录绕过理由。",
                 file=sys.stderr,
             )

@@ -1,28 +1,8 @@
-"""R794 — 通知的 in-flight 文件真的写在配置文件旁边（之前一个字节都没写过）。
+"""通知 in-flight 状态必须写入配置文件所在目录。
 
-事故现场
---------
-R136 的功能是：通知事件入队时把它写进配置目录里的 ``notification_inflight.json``，投递完成时
-摘掉；进程被杀（崩溃 / SIGKILL / OOM）之后重新启动，``get_status()["inflight_seen_at_startup"]``
-能告诉运维"上次还有 N 条没投递出去"。
-
-``_get_inflight_file_dir()`` 向配置管理器要的是 ``config_path``：
-
-    path = getattr(config_mgr, "config_path", None)
-    if path is None:
-        return None
-
-``ConfigManager`` 没有这个属性——配置文件路径叫 ``config_file``。``getattr(..., None)`` 把拼写
-错误吞成了 ``None``，而上面每一层都把 ``None`` 当成"持久化不可用"静默跳过，于是这个功能从
-R136 起就没有真正运行过：真实进程里事件在飞行中时磁盘上没有任何文件，
-``get_status()["inflight_persisted_count"]`` 却一本正经地报 1；进程被杀后重启，
-``inflight_seen_at_startup`` 永远是空的。
-
-没人发现，是因为 R136 / R504 / R506 / R510 / R511 / R513 / R785 的所有测试都把
-``_get_inflight_file_dir`` 本身 patch 掉了——被 patch 的恰好就是出错的那一个函数。
-
-本文件不 patch 它：配置文件用真实的 ``ConfigManager``，事件走真实的 ``send_notification`` →
-``_process_event`` → ``_mark_event_finalized`` 全链路，"重启"用一个新实例读同一个目录。
+``_get_inflight_file_dir()`` 必须用 ``ConfigManager.config_file`` 的目录
+（不能用不存在的 ``config_path``）。本文件不 patch 该函数：用真实
+``ConfigManager`` 与 ``send_notification`` 全链路，并用新实例模拟重启读盘。
 """
 
 from __future__ import annotations
@@ -55,9 +35,7 @@ def config_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         manager.shutdown()
 
 
-# ---------------------------------------------------------------------------
 # 1. 目录
-# ---------------------------------------------------------------------------
 class TestTheDirectory:
     def test_it_is_the_directory_of_the_config_file(self, config_dir: Path) -> None:
         assert nm._get_inflight_file_dir() == config_dir
@@ -90,9 +68,7 @@ class TestTheDirectory:
         assert nm._get_inflight_file_dir() is None
 
 
-# ---------------------------------------------------------------------------
-# 2. 真实全链路：文件的生命周期 = 事件在飞行中的时间
-# ---------------------------------------------------------------------------
+# 2. 全链路：in-flight 文件生命周期
 class Blocking:
     """渠道提供者：``send`` 一直占着，直到测试放行。"""
 

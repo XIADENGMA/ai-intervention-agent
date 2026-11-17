@@ -1,25 +1,8 @@
-"""R909: the Test button of the Bark settings closes the HTTP client it opened.
+"""The Bark settings Test route must close its ``httpx.Client`` after each press.
 
-``POST /api/test-bark`` builds a ``BarkNotificationProvider`` from the form of the settings page for every
-press of the button, sends one push through it and answers. The provider owns an ``httpx.Client`` (a
-connection pool). The route never closed it, while every other place that creates a provider hands it to
-something that does (the notification manager closes the providers it registers).
-
-Letting it go out of scope is not enough. An ``httpx`` response is part of a reference cycle (the stream
-it is bound to holds the response and the response holds the stream; httpx 0.28.1), and that stream holds
-the pool, so the pool and the idle keep-alive connection in it outlive the client until the cyclic garbage
-collector happens to run. Measured against a Bark stand-in that keeps its connections open, with the
-collector switched off: after the first, second and third press the server still had 1, 2 and 3
-connections open, and none after ``gc.collect()``; with the route closing the provider it has none after
-each press.
-
-What is pinned, with a real loopback Bark server and the real provider (a recording subclass, so that the
-test can look at the client after the route is done with it): the client of every press is closed when the
-answer is given, however the press ended (the push went through; the server refused it with a reason; the
-provider rejected the address before anything left; ``send`` raised; the event could not be built), one per
-press and not a shared one, and the server sees the connection end with the garbage collector switched off.
-The answers themselves are pinned too (they must not change): the status codes, the body of the push, the
-detail of a refusal, and the two answers that never reach a provider.
+Each ``POST /api/test-bark`` builds a provider with a connection pool. httpx reference cycles can keep
+pools alive until GC runs. Tests use a loopback Bark server and assert the client is closed after the
+response for every outcome, without relying on ``gc.collect()``.
 """
 
 from __future__ import annotations
@@ -172,7 +155,7 @@ def providers(monkeypatch: pytest.MonkeyPatch) -> list[BarkNotificationProvider]
 
 @pytest.fixture(scope="module")
 def web_client() -> Any:
-    """The Flask test client of a Web UI that is never started (as in R63a and R906)."""
+    """Flask test client for routes that do not require a running Web UI process."""
     from ai_intervention_agent.web_ui import WebFeedbackUI
 
     ui = WebFeedbackUI(prompt="bark provider test", task_id="rt-r909", port=19097)

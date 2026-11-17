@@ -1,54 +1,9 @@
-"""R128 · 任务倒计时在 ``document.hidden`` 时跳过 DOM 写入 + visibility 切回时立即同步。
+"""标签页 hidden 时任务倒计时应跳过 DOM 写入，切回时立即同步显示。
 
-背景
-----
-R460 之前，``static/js/multi_task.js::startTaskCountdown`` 给每个并发任务装一个
-``setInterval(..., 1000)``，每秒做：
-
-- ``getElementById('countdown-${taskId}')``
-- ``.querySelector('circle')``
-- ``.querySelector('.countdown-number')``
-- ``circle.setAttribute('stroke-dashoffset', offset)``
-- ``numberSpan.textContent = remaining``
-- ``countdownRing.title = _t(...)``
-- 如果是活跃任务，再 ``updateCountdownDisplay(remaining)``
-
-这套 DOM 写入在用户切走标签页时**完全是浪费**——浏览器把 1Hz interval
-节流到 ~1Hz 但**不会停 callback**，每个 tick 仍走 Layout/Paint phase
-（哪怕没有像素被绘制，DOM mutation 仍触发 reflow recompute）。N 个并
-发任务 + 用户切走 5 分钟 = ``N × 300`` 次冗余 DOM 操作，对长时间挂在
-后台等待 AI 反馈的"侧边栏式" workflow 影响显著。
-
-R128/R460 的修复策略：
-
-1. R460 把 N 个 per-task interval 收敛为一个 ``tickAllTaskCountdowns``
-   共享 1Hz ticker；``tickTaskCountdown`` 内把所有 DOM 写入框在
-   ``if (!document.hidden) { ... }`` 内；``calculateTaskCountdownRemaining``
-   仍正常执行（deadline 是绝对时间，autoSubmit 的判定不能因为页面 hidden
-   而推迟）。
-2. 安装一个 process-scope 的 ``visibilitychange`` handler，在 visible
-   边沿事件上调用 ``forceUpdateAllTaskCountdowns``，让所有 alive timer
-   立即同步一次 SVG 圆环 / 数字 / 主倒计时——避免用户切回标签页瞬间
-   看到"切走那一刻的旧数字停留 0-1s"。
-
-本测试覆盖五个层面：
-
-1.  **源码不变量**：``tickTaskCountdown`` body 包含
-    ``document.hidden`` 检查，且 DOM 写入分支被框在
-    ``if (!documentHidden) { ... }`` 内；``calculateTaskCountdownRemaining``
-    必须在该 if 之外（保持每秒更新）。
-2.  **autoSubmit 仍然触发**：``remaining <= 0`` 的 if-block 必须
-    位于 ``if (!documentHidden)`` 之外——"页面隐藏期间到期的任务
-    不能延迟提交"。
-3.  **forceUpdate helper 存在 + 行为正确**：
-    ``forceUpdateAllTaskCountdowns`` 函数体存在；``hidden``
-    时早返回；遍历 ``taskCountdowns``。
-4.  **install once 幂等**：``installCountdownVisibilitySyncHandlerOnce``
-    用 ``window.tasksCountdownVisibilityHandlerInstalled`` flag 守护，
-    重复调用不会装第二个 listener。
-5.  **module export 暴露**：``window.multiTaskModule`` 同时导出
-    ``forceUpdateAllTaskCountdowns`` 与
-    ``installCountdownVisibilitySyncHandlerOnce``。
+``multi_task.js`` 用共享 1Hz ticker；``tickTaskCountdown`` 仅在 ``!document.hidden``
+时改 SVG/数字，但 ``calculateTaskCountdownRemaining`` 与到期 ``autoSubmit`` 仍每秒运行。
+``visibilitychange`` 触发 ``forceUpdateAllTaskCountdowns``；安装 handler 须幂等；
+``window.multiTaskModule`` 导出相关 helper。
 """
 
 from __future__ import annotations
@@ -169,7 +124,7 @@ class TestTaskCountdownTickHiddenSkipsDOM(unittest.TestCase):
         cls.body = _extract_named_function_body(cls.source, "tickTaskCountdown")
 
     def test_body_checks_document_hidden(self) -> None:
-        """函数体里必须显式检查 ``document.hidden``——这是 hidden-tab CPU 优化的核心信号。"""
+        """函数体须检查 ``document.hidden``（隐藏标签页时跳过 DOM 写入）。"""
         self.assertRegex(
             self.body,
             r"document\.hidden",
@@ -186,7 +141,7 @@ class TestTaskCountdownTickHiddenSkipsDOM(unittest.TestCase):
         )
 
     def test_calculate_remaining_runs_outside_hidden_guard(self) -> None:
-        """``calculateTaskCountdownRemaining`` 必须在 ``if (!documentHidden)`` 之**前**调用。
+        """``calculateTaskCountdownRemaining`` 须在 ``if (!documentHidden)`` 之前调用。
 
         why：deadline 是绝对时间，autoSubmit 的判定不能因为页面 hidden
         而推迟一秒（会让到期任务被推迟 0-N 秒提交）。
@@ -204,7 +159,7 @@ class TestTaskCountdownTickHiddenSkipsDOM(unittest.TestCase):
 
 
 class TestAutoSubmitRunsEvenWhenHidden(unittest.TestCase):
-    """倒计时归零的 autoSubmit 路径必须**不**被 hidden 守护框住。"""
+    """倒计时归零的 autoSubmit 不得被 hidden 守护挡住。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -258,7 +213,7 @@ class TestForceUpdateHelperContract(unittest.TestCase):
         self.assertIn(
             "function forceUpdateAllTaskCountdowns()",
             self.source,
-            "R128 后必须存在 forceUpdateAllTaskCountdowns 函数",
+            "必须存在 forceUpdateAllTaskCountdowns 函数",
         )
 
     def test_helper_early_returns_when_hidden(self) -> None:
@@ -372,12 +327,12 @@ class TestStartTaskCountdownInstallsHandler(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# 5. R460 shared countdown ticker
+# 5. shared countdown ticker
 # ---------------------------------------------------------------------------
 
 
 class TestSharedCountdownTicker(unittest.TestCase):
-    """R460：所有任务倒计时必须复用一个页面级 1Hz ticker。"""
+    """所有任务倒计时复用同一个页面级 1Hz ticker。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -408,7 +363,7 @@ class TestSharedCountdownTicker(unittest.TestCase):
         self.assertIn(
             "setInterval(tickAllTaskCountdowns, 1000)",
             self.ensure_body,
-            "R460 期望唯一 1Hz countdown interval 位于 ensureSharedTaskCountdownTicker",
+            "期望唯一 1Hz countdown interval 位于 ensureSharedTaskCountdownTicker",
         )
         self.assertNotIn(
             "setInterval(",

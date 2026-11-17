@@ -1,4 +1,4 @@
-"""R617 - Prometheus histogram +Inf fallback avoids copy and second sort."""
+"""Prometheus histogram +Inf bucket fallback avoids copying buckets and re-sorting."""
 
 from __future__ import annotations
 

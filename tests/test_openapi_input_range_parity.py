@@ -1,37 +1,7 @@
-"""``web_ui_routes/*.py`` OpenAPI input spec 的数值边界必须与
-``shared_types.SECTION_MODELS`` 的 Pydantic ``BeforeValidator`` 一致。
+"""OpenAPI body 里 ``frontend_countdown`` / ``auto_resubmit_timeout`` 的 min/max 须与
+``SECTION_MODELS`` 中 Pydantic 边界一致（``maximum`` 必须 3600；``minimum`` 允许 0 作禁用哨兵）。
 
-历史背景：
-- 三个端点接受同一个语义字段 ``auto_resubmit_timeout`` /
-  ``frontend_countdown``：
-    1. ``POST /api/add-task`` (web_ui_routes/task.py)
-    2. ``POST /api/update-feedback`` (web_ui_routes/feedback.py)
-    3. ``POST /api/update-feedback-config`` (web_ui_routes/notification.py)
-  其中 (3) 已正确写出 ``minimum: 0`` + ``maximum: 3600``。
-- 而 (1) (2) 的 OpenAPI input spec 长期只有 ``type: number`` +
-  ``description``，没有 ``minimum`` / ``maximum``。
-- 这意味着任何按 OpenAPI 规范生成 client / 跑 swagger-validator 的
-  下游消费者，都看不到边界约束——必须看 description 文字才知道
-  范围 [10, 3600]。属于 OpenAPI 工具链眼里的"无边界"，是文档面的
-  silent truncation 等价物。
-- v1.5.x round-8 audit 把 (1) (2) 补齐；本测试锁住该对齐不再回退。
-
-实现：
-- 用 Python ``ast`` 模块解析 endpoint function 的 docstring。
-- 用 ``yaml`` 解析 ``---`` 之后的 OpenAPI block。
-- 遍历 properties / 嵌套 schema 找出每一个名字符合
-  ``SAME_AS_FEEDBACK_TIMEOUT`` 集合的字段。
-- 断言其 ``minimum`` / ``maximum`` 与 ``SECTION_MODELS::feedback.frontend_countdown``
-  的 Pydantic ``BeforeValidator`` closure cell 中的边界一致。
-
-边界点：
-- 仅校验 ``parameters.in == body`` 中的字段（response schema 中的
-  字段没有外部约束意义）。
-- 兼容 Pydantic 实际允许的 ``[10, 3600]`` 与 OpenAPI 选用的
-  ``[0, 3600]``（其中 0 是"禁用"特殊值，非纯 Pydantic 范围）。
-  断言以 ``maximum`` 为锚——它必须严格等于 Pydantic max（3600）；
-  ``minimum`` 允许为 0（因为 0 被 task_queue 当作"禁用"处理，
-  不进入 ``_clamp_int`` 路径）。
+解析 ``web_ui_routes`` docstring 里的 YAML；只检查 ``parameters[in=body]``。
 """
 
 from __future__ import annotations
@@ -53,7 +23,7 @@ from tests.test_config_docs_range_parity import _introspect_field_bounds
 ROUTES_DIR = REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes"
 
 # 这些字段在 OpenAPI input spec 中代表 feedback.frontend_countdown 的同义。
-# 加新别名时同步 ``server_config`` 的注释——它们都该走相同的 [0, 3600] 边界。
+# 加新别名时同步 ``server_config`` 的注释，它们都该走相同的 [0, 3600] 边界。
 SAME_AS_FEEDBACK_FRONTEND_COUNTDOWN = frozenset(
     {"auto_resubmit_timeout", "frontend_countdown"}
 )
@@ -164,9 +134,7 @@ def test_all_feedback_countdown_inputs_have_bounds() -> None:
     )
 
 
-# ═══════════════════════════════════════════════════════════════════════════
-# R13·B3 · OpenAPI response schema 缩进契约
-# ═══════════════════════════════════════════════════════════════════════════
+# OpenAPI response schema 缩进：``GET /api/tasks`` deadline 须在 items.properties 下
 def test_get_tasks_response_includes_deadline_under_items_properties() -> None:
     """``GET /api/tasks`` 的 response 中 ``tasks.items.properties.deadline`` 必须存在。
 
@@ -187,13 +155,13 @@ def test_get_tasks_response_includes_deadline_under_items_properties() -> None:
     swagger UI / OpenAPI client generators 看到的 task 对象 schema 会
     缺失 deadline 字段说明，调用方实现 deserializer 时会忽略它，再加
     上字段名又是合法 YAML key（不会触发 yaml.safe_load 异常），整个
-    bug 沉默——本测试直接走 yaml 解析后断言字段位置正确，是这种
+    bug 沉默。本测试直接走 yaml 解析后断言字段位置正确，是这种
     "YAML 合法 / 语义错位" 的最便宜防御。
     """
     source_path = ROUTES_DIR / "task.py"
     blocks = _extract_yaml_blocks(source_path)
 
-    # 找 GET /api/tasks 的 200 响应 schema —— 它的 properties.tasks.items 必须有 deadline。
+    # 找 GET /api/tasks 的 200 响应 schema：properties.tasks.items 必须有 deadline。
     target_items_properties: dict | None = None
     for spec in blocks:
         responses = spec.get("responses")

@@ -1,58 +1,6 @@
-"""R145 · per-provider stats 暴露 success_streak / failure_streak。
+"""``per_provider`` 暴露互斥的 ``success_streak`` / ``failure_streak``。
 
-背景
-----
-
-R141 引入 ``POST /api/system/notifications/test`` 系统级 self-test，R142
-把 per-provider stats 暴露到 ``/api/system/health``，R143 把 ``last_error``
-归一成 ``last_error_class``——构成"触发-观察"的可观测闭环。R142 的
-``success_rate`` 适合"长期健康度"，但故障定位时往往需要更早识别
-**"这家 provider 突然连续失败 N 次"** 型故障——成功率掉到 X% 之下时
-样本已经累积到几十了，对监控来说太晚。
-
-R145 在 ``stats.providers.{ptype}`` 里新增两个互斥的连续计数字段：
-
-- ``success_streak``：当前累计连续成功次数；任何一次失败 → 归 0
-- ``failure_streak``：当前累计连续失败次数；任何一次成功 → 归 0
-
-监控可以直接对 ``failure_streak >= N`` 配 alert，比"15 分钟成功率<X%"
-更早 5-10 个 sample 识别 incident。
-
-设计契约（共 ~30 cases）：
-
-1. **常量 / 形状** — ``_safe_per_provider_snapshot`` 返回的 provider dict
-   含 ``success_streak`` / ``failure_streak`` 两个 key；类型 int >= 0。
-
-2. **未启动 stats** — 没在 stats.providers 里出现的 provider → 不会
-   leak 到 streak 字段；已注册但没有 streak 字段（旧版本 stats）→
-   返回 0 / 0 而非 raise。
-
-3. **互斥语义** — 同一 provider，``success_streak`` 与 ``failure_streak``
-   不能同时 > 0；至少一个是 0。
-
-4. **success_streak 累加** — NotificationManager._send_single_notification
-   连续 N 次 ``ok=True`` → ``success_streak == N``，``failure_streak == 0``。
-
-5. **failure_streak 累加** — 连续 M 次 ``ok=False`` → ``failure_streak
-   == M``，``success_streak == 0``。
-
-6. **streak 重置** — 连续 N 次成功后再来 1 次失败 → ``failure_streak
-   == 1``，``success_streak == 0``。反之同理。
-
-7. **provider_not_registered 计为失败** — 一个 provider 没在 manager
-   里 register（``provider_not_registered`` 失败路径）→ ``failure_streak``
-   累加。
-
-8. **异常路径计为失败** — provider.send() 抛异常被 catch 时，
-   ``failure_streak`` 累加，与正常 ``ok=False`` 路径一致。
-
-9. **PII 安全** — streak 是纯整数，不含任何 last_error 字符串。
-
-10. **HTTP 集成** — GET /api/system/health 实际 response 含
-    ``checks.notification.per_provider.{ptype}.success_streak`` /
-    ``failure_streak``，类型 int。
-
-11. **Swagger doc 字段** — health docstring 里出现 R145 字段说明。
+连续成功/失败计数、重置、未注册与异常路径、HTTP 与 Swagger 字段名。
 """
 
 from __future__ import annotations
@@ -90,9 +38,7 @@ def _build_provider_stats(
     success_streak: int | None = None,
     failure_streak: int | None = None,
 ) -> dict[str, Any]:
-    """模拟 NotificationManager.get_status()['stats']['providers'][type]。
-    R145：可选的 success_streak / failure_streak —— None 表示这个字
-    段不存在（旧数据兼容性）。"""
+    """构造 provider stats dict；缺 streak 字段时按旧数据兼容处理。"""
     out: dict[str, Any] = {
         "attempts": attempts,
         "success": success,
@@ -166,7 +112,7 @@ class TestStreakBackwardCompat(unittest.TestCase):
     """旧版本 stats（没有 streak 字段）→ 默认 0 / 0 不 raise。"""
 
     def test_missing_streak_fields_default_to_zero(self):
-        # 模拟"老 stats 数据 / patch 后第一次跑"——streak 不存在
+        # 模拟旧 stats（无 streak 字段）
         snap = _safe_per_provider_snapshot(
             {"bark": _build_provider_stats(attempts=10, success=8, failure=2)},
             time.time(),
@@ -202,9 +148,8 @@ class TestStreakBackwardCompat(unittest.TestCase):
 
 
 class TestStreakMutualExclusion(unittest.TestCase):
-    """同一 provider，两个 streak 同时 > 0 是非法状态——
-    应当被 NotificationManager.write 时维护，但 health snapshot 兜底
-    照写不破坏。"""
+    """同一 provider 上 success_streak 与 failure_streak 不能同时 > 0。
+    write 路径应维护此约束；health snapshot 兜底写入也不应破坏。"""
 
     def test_typical_only_success_streak(self):
         # 典型：连续 5 次成功，failure_streak 应为 0
@@ -275,8 +220,8 @@ class TestStreakIntegrationViaNotificationManager(unittest.TestCase):
         self.mgr._inflight_persisted_ids = set()
 
     def _bump_success(self, ptype: str = "bark") -> None:
-        """模拟一次成功——直接操作 stats（NotificationManager 内部用同
-        样套路），便于测试在不需要真 provider 的情况下验证 streak 行为。"""
+        """模拟一次成功：直接改 stats（与 NotificationManager 内部一致），
+        便于无真 provider 时验证 streak 行为。"""
         with self.mgr._stats_lock:
             providers = self.mgr._stats.setdefault("providers", {})
             stats = providers.setdefault(
@@ -398,11 +343,7 @@ class TestStreakInRealNotificationManagerSendPath(unittest.TestCase):
     """通过 NotificationManager._send_single_notification 真路径验证 streak。"""
 
     def setUp(self):
-        # R319 (cycle-33 #A2): 用 NotificationManager._create_test_instance()
-        # 集中化 helper, 替代 R316 的"显式补充缺失 attr"模式 — R319 是
-        # test-isolation pattern 2nd app, R145 setUp 是其 1st caller.
-        # 旧模式 (R316 R145 setUp 手动 13 行属性 init) 已被 R319 收编, 见
-        # NotificationManager._create_test_instance() docstring 详细说明.
+        # 使用 ``NotificationManager._create_test_instance()`` 建测试实例。
         from ai_intervention_agent.notification_manager import (
             NotificationEvent,
             NotificationManager,
@@ -535,7 +476,7 @@ class TestStreakHttpIntegration(unittest.TestCase):
     def test_health_endpoint_includes_streak_fields(self):
         # _safe_notification_summary 函数内部 ``from
         # ai_intervention_agent.notification_manager import
-        # notification_manager`` —— 必须 patch 源 module 的 attribute。
+        # notification_manager``；须 patch 源 module 的 attribute。
         mock_mgr = MagicMock()
         mock_mgr.get_status.return_value = {
             "enabled": True,
@@ -600,7 +541,7 @@ class TestStreakHttpIntegration(unittest.TestCase):
 
 
 class TestStreakSwaggerDoc(unittest.TestCase):
-    """``/api/system/health`` 的 Swagger doc 应该提到 R145 字段。"""
+    """health 路由源码含 ``success_streak`` / ``failure_streak`` 说明。"""
 
     def test_swagger_doc_mentions_streak_fields(self):
         # 直接从 web_ui.py 装载的 system route 里读 docstring；最稳的
@@ -609,10 +550,7 @@ class TestStreakSwaggerDoc(unittest.TestCase):
 
         src_path = Path(sys_mod.__file__)
         text = src_path.read_text(encoding="utf-8")
-        # 必须把 R145 / success_streak / failure_streak 都写入 health
-        # endpoint 的 docstring（监控 onboarding 的人能在 Swagger UI 上
-        # 自助理解字段含义）
-        self.assertIn("R145", text)
+        # ``system.py`` docstring 须出现 streak 字段名。
         self.assertIn("success_streak", text)
         self.assertIn("failure_streak", text)
 

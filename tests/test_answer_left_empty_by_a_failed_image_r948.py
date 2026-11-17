@@ -1,14 +1,10 @@
-"""R948 回归护栏：唯一的图片压缩失败时，不发出一个空答案。
+"""唯一一张图压缩失败时，不得提交空答案。
 
-背景：
+答案会等图片压缩；失败的图不会进 payload。若答案里只有这一张图（无文字、无勾选），
+手动提交曾发出空内容，服务端仍当作有效答案（``request_holds_an_answer`` 只看字段是否存在）。
+倒计时也会在等压缩前就按「有图」走「发答案」，失败后同样为空，本应变 resubmit prompt。
 
-- R947 让答案等压缩中的图片，压缩失败的图片不发。答案里只有这张图（没写字、没勾选）时，手动提交
-  就发出空文字、空勾选；服务端把空答案当作真实的答案收下（``request_holds_an_answer`` 只看字段在不在），
-  AI 收到「用户未提供任何内容」，而用户是想发一张图（图片处理失败页面已经提示过）。
-- 倒计时的 ``autoSubmitTask`` 在等之前就按「有图片」选了「发答案」，图片失败之后同样发出空答案，
-  而什么都没留下时本来应该发 resubmit prompt。
-
-现在手动提交等完之后答案为空就提示「请输入反馈内容」、不发；倒计时先等压缩，再决定发答案还是
+契约：手动提交在等压缩后若仍为空则提示「请输入反馈内容」且不提交；倒计时先等压缩再选答案或
 resubmit prompt。
 """
 
@@ -38,7 +34,7 @@ def _load_submit_harness() -> tuple[Callable[[str], str], Callable[[str], str]]:
     return module._submit_harness, module._run_node
 
 
-# the compression of the only image fails while the answer waits for it (R947 leaves it out)
+# the only image fails compression while the answer waits for it
 DROP_THE_IMAGE = (
     "waitForImageProcessing = async (images) => new Array(images.length);\n"
 )

@@ -1,4 +1,4 @@
-"""R518 - Prometheus family renderers avoid scrape-time staging lists."""
+"""Prometheus family renderers must not build staging lists at scrape time."""
 
 from __future__ import annotations
 

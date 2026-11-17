@@ -1,4 +1,4 @@
-"""R624 - Prometheus metric family fast path for one-sample families."""
+"""Prometheus metric family formatter: fast path when a family has one sample."""
 
 from __future__ import annotations
 

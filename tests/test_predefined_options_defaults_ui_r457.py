@@ -1,4 +1,4 @@
-"""R457 predefined option defaults must reach every frontend path."""
+"""Predefined option defaults must reach every frontend path."""
 
 from __future__ import annotations
 

@@ -1,27 +1,7 @@
-"""R738 — ``scripts/gen_zhtw_from_zhcn.py`` keeps what is translated and derives clean text.
+"""``gen_zhtw_from_zhcn.py`` keeps existing zh-TW strings and derives missing keys.
 
-Why this exists
----------------
-The release checklist ran the generator with ``--all``.  That re-derived every
-zh-TW string from zh-CN and overwrote the files: 34 Web UI and 17 VS Code
-strings that had been corrected by hand were lost, and the Simplified
-characters the generator's table does not cover came back.  The derivation was
-unsafe on its own as well:
-
-* phrases were replaced one after another over the whole text, so a phrase's
-  output could be rewritten by a later phrase or by itself (``尚未授予`` became
-  ``尚尚未授予``);
-* the one-character phrases ``块 -> 區塊`` and ``段 -> 區段`` fired inside other
-  words and shipped in the VS Code zh-TW text (``模块`` -> ``模區塊``,
-  ``一段代码`` -> ``一區段程式碼``);
-* 40 characters used by the shipped zh-CN text had no table entry.
-
-The generator now merges by default (existing zh-TW text is kept, only missing
-keys are derived, ``--force`` overwrites), converts phrases in one
-left-to-right pass, and the release checklist runs it with ``--check``.
-
-Pattern: A (data invariant) + behaviour tests on temporary copies.
-"""
+Default merge mode; ``--force`` overwrites. One left-to-right phrase pass; single-char maps must not add characters inside words.
+Release checklist runs ``--check``."""
 
 from __future__ import annotations
 
@@ -48,8 +28,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "scripts" / "gen_zhtw_from_zhcn.py"
 RELEASE_CHECKLIST = REPO_ROOT / "docs" / "release-checklist.md"
 
-# Every target of the generator.  ``nls`` and ``l10n`` (R1073) are the two files VS Code itself
-# reads for the extension host; a test below fails when the generator gains one that is not here.
+# Generator targets; VS Code host ``nls`` / ``l10n`` must stay in this set.
+# A new target not listed here should fail a test.
 VARIANTS = ("web", "vscode", "nls", "l10n")
 # Loose lower bounds on the number of strings of each zh-CN source: they only prove it was read.
 MIN_SOURCE_STRINGS = {"web": 250, "vscode": 150, "nls": 10, "l10n": 25}
@@ -91,7 +71,7 @@ def pair(
     return cn, tw
 
 
-# -- the derivation is clean ------------------------------------------------------
+# derivation
 
 
 def test_every_variant_of_the_generator_is_exercised(gen: ModuleType) -> None:
@@ -166,7 +146,7 @@ def test_table_targets_hold_no_simplified_only_text(gen: ModuleType) -> None:
 
 def test_one_character_phrases_only_rewrite_to_one_character(gen: ModuleType) -> None:
     # A one-character key fires inside every word that contains it, so it may
-    # only convert the character (节 -> 節), never add characters (块 -> 區塊
+    # only convert the character（节 -> 節），never add characters (块 -> 區塊
     # turned 模块 into 模區塊).
     offenders = {
         key: value
@@ -176,7 +156,7 @@ def test_one_character_phrases_only_rewrite_to_one_character(gen: ModuleType) ->
     assert offenders == {}
 
 
-# -- the phrase pass --------------------------------------------------------------
+# phrase pass
 
 
 @pytest.mark.parametrize(
@@ -191,9 +171,7 @@ def test_one_character_phrases_only_rewrite_to_one_character(gen: ModuleType) ->
         ("格式异常", "格式異常"),
         ("查看日志", "查看日誌"),
         ("代码块", "程式碼區塊"),
-        # The host texts of the extension (R1073): a phrase that fires inside another word
-        # (断开 inside 诊断开关 gave 診中斷關), a word left half converted (复杂 -> 复雜), and
-        # the terms the manifest uses.
+        # Extension host strings: no in-word replacements; manifest terms stay Traditional.
         ("开发/诊断开关", "開發/診斷開關"),
         ("判断开始，推断开关", "判斷開始，推斷開關"),
         ("连接断开", "連線中斷"),
@@ -225,9 +203,7 @@ def test_derivation_examples(gen: ModuleType, source: str, expected: str) -> Non
 def test_each_character_the_host_texts_needed_has_a_table_entry(
     gen: ModuleType, simplified: str, traditional: str
 ) -> None:
-    # R1073: deriving the manifest strings and the host bundle left these Simplified.  Some are
-    # reached only through a phrase today (脚 inside 脚本), so the shipped texts alone would not
-    # notice an entry going missing.
+    # Manifest and host bundle must have no Simplified left; some chars are phrase-only.
     assert gen.CHAR_MAP_v2[simplified] == traditional
     assert gen._convert_value(f"一{simplified}一") == f"一{traditional}一"
 
@@ -264,7 +240,7 @@ def test_every_phrase_converts_to_its_own_target(gen: ModuleType) -> None:
     assert wrong == {}
 
 
-# -- merge behaviour --------------------------------------------------------------
+# merge behaviour
 
 
 def test_merge_keeps_translated_text_and_derives_only_missing_keys(
@@ -484,7 +460,7 @@ def test_all_covers_every_variant(
     assert all(_read(tw)["a"] == "設定" for _cn, tw in variants.values())
 
 
-# -- the shipped files ------------------------------------------------------------
+# shipped files
 
 
 @pytest.mark.parametrize("variant", VARIANTS)

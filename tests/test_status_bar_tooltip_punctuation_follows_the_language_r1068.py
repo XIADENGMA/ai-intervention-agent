@@ -1,26 +1,7 @@
-"""R1068: the status bar tooltip of the VS Code host punctuates its labels in the language of the window.
+"""VS Code 宿主状态栏 tooltip 标点须随窗口语言切换。
 
-``buildStatusBarTooltip`` in ``packages/vscode/extension.ts`` wrote the title as
-``AI Intervention Agent（Connected）`` and the task and reason lines as ``Tasks：Active 1  Pending 2
-Total 3`` / ``Reason：...`` with the full-width brackets and colon of Chinese typography in every
-language.  In an English window that is a full-width colon after "Tasks" and full-width brackets around
-"Connected".  R1055 had put the labels into the locale files and the mocha test of it (``host-status-bar-tooltip
-.test.js``) wrote the full-width colon into the line it expects for ``en`` as well: the test locked what the
-code did, not what an English tooltip should look like.
-
-The punctuation is now picked by ``tooltipPunctuation``: ``zh-CN`` and ``zh-TW`` keep the full-width colon
-and brackets, every other language gets the ASCII colon and round brackets, so a language added later is
-not written with full-width punctuation by default.  ``serverUrl: ...`` and ``Language: ...`` were ASCII
-already and stay.
-
-The tests here run the real ``tooltipPunctuation`` and ``buildStatusBarTooltip`` (cut out of
-``extension.ts``, their types taken out by Node itself, see R1067) against the real host locale files, for
-the three languages and a fourth that has no locale file of its own (the host falls back to English labels),
-for a connected, a disconnected, an unknown and a never-told state; the expected lines are written out
-here from the locale files and the punctuation of each language, not read from the code.  The same lines
-in a real VS Code extension host are checked by ``packages/vscode/test/host-status-bar-tooltip.test.js``.
-
-Pattern: A + Node runtime (the functions cut out of the host, run against the locale files).
+中文用全角括号与冒号；其它语言用 ASCII。``tooltipPunctuation`` +
+``buildStatusBarTooltip`` 对 en / zh-CN / zh-TW 及无 locale 回退 English 做 Node 级对比。
 """
 
 from __future__ import annotations
@@ -291,7 +272,7 @@ class TestTheFullWidthPunctuationHasOnePlace:
 
 def test_the_host_test_checks_the_punctuation_in_a_real_extension_host() -> None:
     text = HOST_TEST.read_text(encoding="utf-8")
-    assert "R1068" in text
+    assert "the reason of a failed poll is written in the punctuation of" in text
     for language in ("'en'", "'zh-CN'", "'zh-TW'"):
         assert language in text
     assert "colon: ': '" in text and "colon: '：'" in text

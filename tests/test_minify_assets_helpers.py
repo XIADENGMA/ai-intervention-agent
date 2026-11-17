@@ -1,12 +1,6 @@
-"""``scripts/minify_assets.py`` helpers 单元测试。
+"""``scripts/minify_assets.py`` 辅助函数：``content_drifts`` 与 ``needs_minification``。
 
-历史背景：``--check`` 模式过去用 mtime (``needs_minification``) 判定漂移，
-在 ``git checkout`` / fresh clone 之后 mtime 完全不可控，导致 CI 100% 误报。
-v1.5.23 引入 ``content_drifts`` 改为字节比较，本文件锁住其行为不再回退。
-
-覆盖：
-- ``needs_minification``：仅作"何时跳过 minify 工作"的增量启发式
-- ``content_drifts``：``--check`` 模式的漂移真相，纯内容比较
+``--check`` 用字节比较定漂移；``needs_minification`` 仅作增量 mtime 启发式。
 """
 
 from __future__ import annotations
@@ -73,11 +67,7 @@ class TestContentDrifts(unittest.TestCase):
         self.assertTrue(content_drifts(src, dst, _uppercase))
 
     def test_minify_failure_treated_as_drift(self) -> None:
-        """minifier 抛异常 → 必须视为漂移（CI 暴露问题，不沉默通过）。
-
-        典型场景：``rjsmin`` 未安装 / 升级后接口变了。如果默认通过，
-        会让 v1.5.x 历史上吃过的"silent fix" 风险卷土重来。
-        """
+        """minifier 抛错须视为漂移，避免 CI 沉默通过。"""
         src = self._make("a.js", "x")
         dst = self._make("a.min.js", "x")
         self.assertTrue(content_drifts(src, dst, _broken))
@@ -120,7 +110,7 @@ class TestNeedsMinificationIsHeuristicOnly(unittest.TestCase):
         self.assertTrue(needs_minification(src, dst))
 
     def test_src_newer_returns_true(self) -> None:
-        """同内容、src mtime 更新 → 报告"需要"——这正是 git checkout 后误报的根源。"""
+        """同内容、src mtime 更新时报告"需要"，这正是 git checkout 后误报的根源。"""
         src = self.tmp / "a.js"
         dst = self.tmp / "a.min.js"
         src.write_text("X", encoding="utf-8")

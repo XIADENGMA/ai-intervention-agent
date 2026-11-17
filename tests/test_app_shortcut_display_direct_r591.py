@@ -1,4 +1,4 @@
-"""R591 regression coverage for app shortcut display updates."""
+"""Regression tests for app shortcut display updates."""
 
 from __future__ import annotations
 

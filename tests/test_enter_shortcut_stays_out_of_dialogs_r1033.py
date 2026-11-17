@@ -1,21 +1,8 @@
-"""R1033: Cmd/Ctrl+Enter does not send the answer that is behind a dialog.
+"""Cmd/Ctrl+Enter must not submit the answer while a modal dialog is open.
 
-The page has four dialogs that sit over the answer: the settings panel, the "Insert code" box, the
-large view of a picture and the list of keyboard shortcuts (all ``aria-modal="true"``). While one is
-open, the rest of the page is inert, yet Cmd/Ctrl+Enter was still a page-wide shortcut: the
-``keydown`` handler of ``app.js`` called ``submitFeedback()`` and the shortcut of
-``keyboard-shortcuts.js`` clicked the Submit button (a click from a script goes through an inert
-button). So the answer went out from behind a dialog:
-
-* in the "Insert code" box the key is the natural way to say "done", and it sent the answer instead;
-* in a settings field (the Bark address, the device key) it sent whatever was in the answer box.
-
-Now both ignore the key while a dialog is open, the same question the task keys of
-``keyboard-shortcuts.js`` already ask (R733), and in the "Insert code" box the key inserts the code,
-as its Insert button does (the user's decision 49A); a held key inserts once (R943, R1031).
-
-These tests run the shipped scripts in Node: the handler of the page and the registry on their own, and
-the whole ``app.js`` with the dialog opened and closed the way the page does it.
+Four ``aria-modal`` dialogs cover the answer area. The shortcut must not call
+``submitFeedback()`` or click Submit through an inert layer. In the code-paste dialog the
+same key inserts code instead. Tests run ``app.js`` and ``keyboard-shortcuts.js`` in Node.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""R452: VS Code webview image cache/upload edge cases."""
+"""VS Code webview image cache and upload edge cases."""
 
 from __future__ import annotations
 

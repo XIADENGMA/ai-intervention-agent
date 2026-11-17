@@ -1,41 +1,7 @@
-"""R892：超过 20 万字符的消息不再做服务端 Markdown 渲染，退回转义后的 ``<pre><code>`` 纯文本。
+"""超过 200,000 字符的 prompt 不做 Markdown 渲染，返回转义后的 ``<pre><code>``。
 
-现象（Web UI 进程内直接调用 ``render_markdown``，M3 Max，Python 3.13.15）
-=====================================================================
-
-Python-Markdown 处理“一大段不含空行的文本”是超线性的，Pygments 的行内样式还会把带语言标注的
-代码块撑得很大。同一个进程里：
-
-- 40 万字符 ≈ 0.44 s；100 万字符（MCP 工具的 ``MAX_MESSAGE_LENGTH`` 上限）≈ 2.0 s，进程多占约
-  50 MiB；
-- 40 万字符的 Python 围栏代码块 ≈ 1.2 s，响应 9.2 MB（正文本身 0.4 MB）；
-- 500 万字符（``POST /api/tasks`` 的硬上限是 10 MB，``MAX_MESSAGE_LENGTH`` 只管 MCP 工具）：
-  45 s 还没渲染完，一个线程占满一个核，进程 41 MiB → 480 MiB。
-
-渲染在 ``_md_lock`` 里，所以这段时间里别的消息的渲染也在排队；``/api/config``、``/api/update`` 都
-会调用它，VS Code 面板每次刷新都会取 ``/api/config``。
-
-修复：``len(text) > _MD_RENDER_MAX_CHARS``（200,000 个字符）时直接返回
-``<pre class="aiia-plain-prompt"><code>…转义后的原文…</code></pre>``，不走 Markdown、不进缓存。
-内容完整，只是没有格式。同样的消息（真实 Web UI 的 ``GET /api/config``）：40 万字符 0.44 s → 11 ms，
-100 万 2.0 s → 18 ms，40 万字符的 Python 围栏 1.23 s、9.2 MB → 16 ms、1.1 MB，500 万 45 s 超时 → 46 ms。
-
-回退的标记故意只用 ``pre`` 和 ``code``、``pre`` 上只有 ``class``：VS Code webview 的
-``sanitizePromptHtml`` 会删掉 ``style`` 属性，换行不能靠内联样式，靠 ``webview.css`` 里已有的
-``.markdown-content pre code { white-space: pre-wrap }``。
-
-契约
-====
-
-1. 阈值是 200,000 个字符，恰好等于阈值还渲染，多一个字符就退回；
-2. 退回的输出只有 ``pre``（带一个 ``class``）和 ``code`` 两个标签，原文经 HTML 解析后一字不差，
-   里面的 ``</code></pre><img onerror=…>`` 之类被转义，不会变成标签，Markdown 语法也不会被解释；
-3. 退回不创建 ``markdown.Markdown`` 实例（不 import Markdown / Pygments）、不进缓存，也不拿
-   ``_md_lock``；
-4. 正常长度的消息还是渲染并缓存；空文本还是 ``""``；
-5. 标记用到的标签和属性都在 VS Code 的 ``sanitizePromptHtml`` 白名单里，``webview.css`` 里的
-   ``pre code`` 规则会折行；
-6. 经 ``/api/config``：超长的任务消息拿到退回的 HTML，``prompt`` 原文不变。
+大段文本的 Markdown/Pygments 路径会占满 ``_md_lock`` 并拖慢 ``/api/config``。
+阈值以上跳过 Markdown、缓存和锁；输出标签须在 VS Code ``sanitizePromptHtml`` 白名单内。
 """
 
 from __future__ import annotations

@@ -1,37 +1,7 @@
-"""R903: an image of the agent's message opens large when it is clicked.
+"""Agent 消息中的图片点击后在 modal 中放大（Web UI + VS Code panel）。
 
-TODO "界面优化 10" (the text is dictation noise around one clear request: "需要一个点击后查看大图的功能").  An agent can
-put images into its message (``![chart](/abs/chart.png)``; the MCP server reads the file and the page gets
-``/api/tasks/<id>/images/<n>``), and the Web UI and the VS Code panel both showed them at the width of the message and
-nothing more: there was nothing to click.  The Web page had a viewer for the thumbnails of what the *user* attaches
-(``openImageModal``), the panel had none, and the viewer of the page had a bug of its own that this change makes
-reachable from every image of every message: an image taller than wide (a phone screenshot) was shown at its own size
-and cut off by the window, with no way to see the rest, because ``max-height: 100%`` of a box that has no height of its
-own is no limit at all.
-
-Now:
-
-* **Web page** (``app.js``, ``image-upload.js``, ``multi_task.js``, ``main.css``).  ``enablePromptImageZoom`` runs at
-  both places that paint the message, after ``processPromptImages`` has decided which images stay and before the maths
-  is typeset.  An image that stays becomes a button: ``role``, ``tabindex="0"``, an ``aria-label`` that names it,
-  ``cursor: zoom-in``; click, Enter or Space (plain: a Ctrl/Cmd/Alt/Shift chord is somebody else's) opens it in the
-  existing modal.  An image inside a link keeps doing what its link does; an image the browser could not load has
-  nothing to show, so it is not offered (and loses the offer if the error comes late).  The caption says the pixels the
-  browser read (``name (1920 × 1080 px)``) as soon as the image has loaded and, until then, the name alone; an
-  attachment keeps its file size.  The modal lets go of the image when it closes, and a viewer opened from the message
-  closes when the message is written again (an attachment's does not: it is not the message's).  The image now fits
-  the window, tall or wide, and the caption is as wide as its text, not as wide as a narrow strip of an image.
-* **VS Code panel** (``webview.ts``, ``webview-ui.js``, ``webview.css``).  The same marking for the images of the
-  message and for the thumbnails of attachments, and a viewer of its own (``#imageViewer``, a modal dialog: it takes
-  focus, keeps Tab on its two buttons, closes on Escape and on a click outside the image, and hands focus back).  The
-  panel is narrow, so "to fit" is hardly larger than the message itself; what the viewer is for is the second state,
-  the image at its own size, to scroll through.  A click on the image (the spot clicked ends up in the middle of the
-  view) or the 1:1 button goes from one state to the other, and the button is off while there is nothing to enlarge.
-
-The checks run the real source: the page's functions in Node against a small DOM, and the panel's block of
-``webview-ui.js`` the same way; then the two stylesheets (what the new rules are, that the minified file the page
-loads has them), the places that call the new functions (and in what order), the panel's markup, and the strings in
-every locale.  The real Chrome and VS Code runs of this change are the other half.
+``enablePromptImageZoom`` 在 ``processPromptImages`` 之后标记可点图片、
+复用/新建 viewer；竖图须 fit 窗口。Node 跑真实 JS/CSS 与各 locale 文案。
 """
 
 from __future__ import annotations
@@ -896,7 +866,7 @@ class TestWebWiring:
     def test_the_marking_is_not_part_of_the_rule_that_decides_which_images_stay(
         self,
     ) -> None:
-        # R886 runs ``processPromptImages`` over a bare DOM and compares the markup: it must stay a pure filter
+        # ``processPromptImages`` 须保持纯过滤（另见专用测试）
         body = _extract_function(
             APP_JS.read_text(encoding="utf-8"), "function processPromptImages("
         )

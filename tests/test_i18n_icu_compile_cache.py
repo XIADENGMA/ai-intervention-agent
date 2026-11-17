@@ -1,13 +1,7 @@
-"""ICU AST 编译缓存（Batch-3 H12）。
+"""ICU 消息编译缓存：`i18n.js` 与 VS Code 侧行为一致。
 
-合约：
-  * 同模板重复 parse → cache size 保持 1
-  * 不同模板 → 不同 cache entry
-  * LRU 上限 256（本项目自己的取值，FormatJS 没有这个选项），淘汰后下次命中重新 parse
-  * 命中与冷 parse 必须产出一致结果
-  * ``_testingClearIntlCaches()`` 清空 ICU 桶
-  * 调试钩子 ``dbg.getIcuCompileCacheSize()`` 可读
-  * Web UI 与 VSCode 对上述行为 byte-parity
+同模板复用一条缓存；LRU 上限 256；命中与冷 parse 结果相同；
+``_testingClearIntlCaches()`` 清空桶；``dbg.getIcuCompileCacheSize()`` 可读。
 """
 
 from __future__ import annotations

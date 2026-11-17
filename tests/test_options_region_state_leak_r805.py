@@ -1,4 +1,4 @@
-"""R805: the hairline that belongs to the options block must follow the block.
+"""The hairline that belongs to the options block must follow the block.
 
 The Web UI keeps one page for every task. Between ``#content-container`` and
 the textarea sit two elements that only make sense together:
@@ -8,7 +8,7 @@ the textarea sit two elements that only make sense together:
   divides the options from the text box.
 
 Both start as ``class="hidden"`` in ``web_ui.html``.  ``updateOptionsDisplay``
-(``multi_task.js``, the single source of truth for this region since R705)
+(``multi_task.js``, the single source of truth for this region)
 shows them for a task that has options.  For a task *without* options it hid
 only the container: ``#separator`` kept the ``visible`` class of the previous
 task, so the same prompt looked different depending on what had been on the

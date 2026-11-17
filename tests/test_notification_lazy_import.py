@@ -1,66 +1,9 @@
-"""R20.10 ``web_ui_routes/notification.py`` 通知模块惰性化锁定测试
+"""``notification.py`` 懒加载：``import web_ui`` 不得 eager 拉通知栈。
 
-背景
-----
-R20.4–R20.9 累积优化后，Web UI 子进程 cold-start 仍有 ~65 ms 净浪费来自
-``web_ui_routes/notification.py`` 顶层强制 import 的两条路径：
+顶层用 ``find_spec`` 设 ``NOTIFICATION_AVAILABLE``；路由函数体内再 import
+``notification_manager`` / ``notification_providers``。高频轮询/SSE 路径不触碰通知。
 
-* ``from notification_manager import ...`` 拖入 ``pydantic`` 校验器、
-  ``concurrent.futures`` thread-pool、``config_manager`` 等共 ~43 ms
-* ``from notification_providers import BarkNotificationProvider`` 拖入
-  ``httpx`` (含 ``httpcore`` / ``httpcore._sync.connection_pool`` /
-  ``rich.console``) 共 ~22 ms
-
-而事实是：Web UI 子进程的高频路径（``/api/tasks`` 轮询、``/api/config``
-轮询、``/api/events`` SSE、``/api/submit`` 反馈、``/api/health``）**永远
-不接触通知模块**；通知模块仅在 4 条用户主动触发的低频路由中使用：
-``test_bark_notification`` / ``notify_new_tasks`` / ``update_notification_config``
-（``get_notification_config`` 等只读端点完全不依赖通知模块）。
-
-R20.10 修复：
-
-1. 模块顶层把 ``try: from notification_manager import ...; except ImportError``
-   改成 ``find_spec`` 探测——后者只走 ``sys.path`` 扫描而不执行模块顶层语句，
-   实测开销 0.04 ms（vs eager import 65 ms），收益比 ~1600×。
-2. 4 条使用点函数体内做 lazy import；首次实际触发该路由时一次性付 ~65 ms
-   并被 ``sys.modules`` 缓存，之后所有调用 0 开销。
-3. ``NOTIFICATION_AVAILABLE`` 语义保持不变：``True`` 表示模块可发现；
-   graceful degradation 契约不动。
-
-实测：``import web_ui`` 中位数 192 ms → 156 ms（-36 ms / -19%）；
-累计相对 R19 baseline 425 ms → 156 ms（**-269 ms / -63%**）。
-
-本测试套件锁定 5 条不变量：
-
-1. **解耦不变量**（fresh interpreter 子进程独立验证）
-   - 加载 ``web_ui`` 时**不**触发 ``notification_manager`` 加载
-   - 加载 ``web_ui`` 时**不**触发 ``notification_providers`` 加载
-   - 加载 ``web_ui`` 时**不**触发 ``httpx`` 加载（最大单点开销 ~22 ms）
-
-2. **NOTIFICATION_AVAILABLE 探测正确性**
-   - 标准开发环境下应为 ``True``（两个模块都能 ``find_spec``）
-   - ``find_spec`` 不应触发模块加载
-
-3. **行为零回归**
-   - ``test_bark_notification`` 在 NOTIFICATION_AVAILABLE=False 时仍正确返回 500
-     （而非 NameError——因为 lazy import 在 if NOTIFICATION_AVAILABLE 后执行）
-   - ``notify_new_tasks`` / ``update_notification_config`` 同样 graceful degradation
-
-4. **源文本不变量**
-   - ``web_ui_routes/notification.py`` 顶层**不**含 ``from notification_manager import``
-   - ``web_ui_routes/notification.py`` 顶层**不**含 ``from notification_providers import``
-   - 顶层必须包含 ``find_spec`` 探测（防止有人误把 lazy 化复原）
-   - 4 个使用点函数体内必须有 ``from notification_manager`` / ``from notification_providers``
-
-5. **lazy import 路径正确性**
-   - ``test_bark_notification`` 函数体首次执行时拉入 notification_manager + notification_providers
-   - 后续调用 ``sys.modules`` 复用、不重复加载（Python import 缓存语义）
-
-设计决策：
-* 所有 fresh-interpreter 检查必须放进 ``subprocess.run([sys.executable, '-c', ...])``，
-  因为本测试 runner 自己的进程早已 import 过 notification_manager（任何时候 server.py
-  / server_feedback.py 被加载都会走完整链），单进程内 ``'notification_manager'
-  in sys.modules`` 总是 True，无法验证 cold-start 收益。
+子进程内验证 cold-start；本进程已 import 过通知模块，单进程检查无效。
 """
 
 from __future__ import annotations
@@ -75,14 +18,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 def calls_in(source: str, function: str) -> set[str]:
-    """Names called in the body of the one function called ``function`` (nested ones count).
+    """AST 列出名为 ``function`` 的函数体内的调用（含嵌套函数）。
 
-    The route functions sit inside a method, behind an OpenAPI docstring that grows with every response
-    code or request key it documents. A slice of N characters after the ``def`` has to cover that docstring
-    before it reaches the first statement, so each documented key moved the call closer to the edge: R789
-    widened one window, R1092 found it 73 characters from the edge at HEAD, and the window of
-    ``update_notification_config`` 801 characters from the edge once its docstring was complete. The syntax
-    tree has no such limit, and a call that only a comment or the docstring mentions does not count.
+    OpenAPI docstring 很长，字符切片不可靠；语法树只计真实调用，不计注释或 docstring 提及。
     """
     found = [
         node
@@ -131,7 +69,7 @@ class TestImportDecoupling(unittest.TestCase):
             last,
             "NOT_LOADED",
             "import web_ui_routes.notification 不应触发 notification_manager 加载"
-            "（这是 R20.10 节省 ~43ms 启动延迟的核心）",
+            "（lazy 化用于节省约 ~43ms 启动时间）",
         )
 
     def test_loading_notification_route_does_not_load_notification_providers(
@@ -150,7 +88,7 @@ class TestImportDecoupling(unittest.TestCase):
         )
 
     def test_loading_notification_route_does_not_load_httpx(self) -> None:
-        """httpx 是 R20.10 节省的最大单点（~22ms）——通过 notification_providers 拖入"""
+        """import ``web_ui`` 不得加载 ``httpx``（经 notification_providers 拖入）。"""
         out = self._run_in_subprocess(
             "import sys\n"
             "from ai_intervention_agent.web_ui_routes import notification  # noqa: F401\n"
@@ -228,7 +166,7 @@ class TestNotificationAvailableDetection(unittest.TestCase):
         )
 
     def test_find_spec_does_not_load_module(self) -> None:
-        """find_spec 仅扫 sys.path，不执行模块顶层——在 fresh interpreter 中验证"""
+        """find_spec 仅扫 sys.path，不执行模块顶层；在 fresh interpreter 中验证。"""
         result = subprocess.run(
             [
                 sys.executable,
@@ -249,7 +187,7 @@ class TestNotificationAvailableDetection(unittest.TestCase):
         self.assertEqual(
             last,
             "spec=True loaded=False",
-            "find_spec 必须能找到模块但不触发加载——这是 R20.10 节省的全部技术核心",
+            "find_spec 必须能找到模块但不触发加载（lazy import 契约）",
         )
 
 
@@ -261,7 +199,7 @@ class TestGracefulDegradationParity(unittest.TestCase):
 
     实现细节：路由处理函数中 ``if not NOTIFICATION_AVAILABLE:`` 是闭包查找
     ``web_ui_routes.notification`` 模块的全局变量，所以测试要在 ``client.post``
-    调用**期间**保持 patch 生效；不能在 setup 时 patch 完就退出 with 块。
+    调用期间保持 patch 生效；不能在 setup 时 patch 完就退出 with 块。
     """
 
     @classmethod
@@ -287,7 +225,7 @@ class TestGracefulDegradationParity(unittest.TestCase):
         ty 类型检查器对 ``ModuleType.NOTIFICATION_AVAILABLE`` 的赋值发出
         ``invalid-assignment`` 警告（因为 ModuleType 没有静态 attribute schema）；
         通过 ``# type: ignore[invalid-assignment]`` 显式标注我们知道这是动态
-        模块属性翻转——这是 Python 测试隔离的合法手段。
+        模块属性翻转是 Python 测试隔离的合法手段。
         """
         original = bool(self._notif_module.NOTIFICATION_AVAILABLE)
         self._notif_module.NOTIFICATION_AVAILABLE = value  # ty: ignore[unresolved-attribute]
@@ -371,12 +309,12 @@ class TestSourceTextInvariants(unittest.TestCase):
         ):
             # 容忍 docstring 里出现的提示文本（比如开头的"注意"段落），仅检查
             # 是否存在带前导换行 + 行首关键字的真实 Python 顶层 import 语句。
-            # 这里通过简单子串检查就能过滤——docstring 内的叙述都带缩进或不在行首。
+            # 这里通过简单子串检查就能过滤；docstring 内的叙述都带缩进或不在行首。
             self.assertNotIn(
                 forbidden,
                 self.src,
-                f"web_ui_routes/notification.py 不允许 {forbidden!r}——"
-                "这会破坏 R20.10 lazy 化，重新拖入 ~43ms 启动延迟",
+                f"web_ui_routes/notification.py 不允许 {forbidden!r}；"
+                "顶层 import 会破坏 lazy 化并拖慢启动（约 ~43ms）",
             )
 
     def test_no_module_level_notification_providers_import(self) -> None:
@@ -423,8 +361,8 @@ class TestSourceTextInvariants(unittest.TestCase):
         self.assertIn(
             "def _ensure_notification_loaded(",
             self.src,
-            "_ensure_notification_loaded helper 必须存在——R20.10 first-touch "
-            "hoist 模式的核心，提供 mock-friendly 的延迟加载接口",
+            "_ensure_notification_loaded helper 必须存在（first-touch hoist，"
+            "mock-friendly 延迟加载）",
         )
         self.assertIn(
             "def _ensure_bark_provider_loaded(",
@@ -519,7 +457,7 @@ class TestTheCallScanReadsCallsNotText(unittest.TestCase):
 # 5. lazy import 缓存语义：首次触发后 sys.modules 复用
 # ═══════════════════════════════════════════════════════════════════════════
 class TestLazyImportCachingSemantics(unittest.TestCase):
-    """Python 自带 sys.modules 缓存即可——本测试只验证 contract 不被破坏"""
+    """Python 自带 sys.modules 缓存即可；本测试只验证 contract 不被破坏。"""
 
     def test_first_test_bark_call_loads_notification_manager(self) -> None:
         """通过 fresh interpreter 验证：调用 /api/test-bark 后 notification_manager 进入 sys.modules"""
@@ -544,7 +482,7 @@ class TestLazyImportCachingSemantics(unittest.TestCase):
         self.assertEqual(
             result.returncode,
             0,
-            f"subprocess 执行失败: stdout={result.stdout!r} stderr={result.stderr!r}",
+            f"subprocess 执行失败：stdout={result.stdout!r} stderr={result.stderr!r}",
         )
         last = result.stdout.strip().splitlines()[-1]
         self.assertEqual(

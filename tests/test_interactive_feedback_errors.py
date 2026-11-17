@@ -1,7 +1,6 @@
-"""interactive_feedback MCP 工具错误返回契约测试（BM-1）。
+"""``interactive_feedback`` 错误返回双轨语义。
 
-目标：锁定"参数错误用 ToolError，服务/任务错误走 _make_resubmit_response"
-的双轨语义，防止后续重构又把参数错误裹进 resubmit 文本导致 agent 死循环。
+参数错误用 ``ToolError``；服务/任务错误走 ``_make_resubmit_response``。
 """
 
 from __future__ import annotations
@@ -53,7 +52,7 @@ def _patch_async_post(*, return_value=None, side_effect=None):
 
 
 class TestInteractiveFeedbackRaisesToolError(unittest.TestCase):
-    """参数错误 —— MCP 必须以 ToolError 形式上报，agent 才能感知到"别再拿同参数重试"。"""
+    """参数错误时 MCP 必须以 ToolError 形式上报，agent 才能感知到"别再拿同参数重试"。"""
 
     def test_non_string_message_raises_tool_error(self):
         with self.assertRaises(ToolError) as ctx:
@@ -66,7 +65,7 @@ class TestInteractiveFeedbackRaisesToolError(unittest.TestCase):
             _run(None)  # type: ignore[arg-type]
 
     def test_tool_error_includes_actionable_hint(self):
-        """错误消息必须告诉 agent「下一步怎么做」—— 对照 MCP 可操作错误消息最佳实践"""
+        """错误消息必须告诉 agent 下一步怎么做（对照 MCP 可操作错误消息最佳实践）。"""
         with self.assertRaises(ToolError) as ctx:
             _run(object())  # type: ignore[arg-type]
         msg = str(ctx.exception)
@@ -75,7 +74,7 @@ class TestInteractiveFeedbackRaisesToolError(unittest.TestCase):
 
 
 class TestInteractiveFeedbackResubmitPathPreserved(unittest.TestCase):
-    """服务/任务错误继续走 _make_resubmit_response —— 保留"等待用户反馈"的重试语义。
+    """服务/任务错误继续走 _make_resubmit_response，保留"等待用户反馈"的重试语义。
 
     反向回归保护：如果未来有人把所有 error 都粗暴换成 ToolError，
     这里的断言会立刻红灯，提醒重新评估。
@@ -241,17 +240,10 @@ class TestInteractiveFeedbackCompatAliases(unittest.TestCase):
             self.assertIsInstance(result, list)
 
     def test_v1_5_36_drift_args_do_not_raise(self):
-        """R77：v1.5.36 测试反馈里实际报错的 drift 字段必须被吸收。
+        """未知 drift 字段（``timeout_seconds``、``task_id`` 等）应被忽略而非 ToolError。
 
-        错误样本（TODO.md 引用）：
-          - ``predefined_options_defaults=[...]`` —— R63b 一度作为正式参数；
-            R167 已移除，请改用 ``list[dict]`` 形态（本用例已迁移）。
-          - ``timeout_seconds=600`` —— R77 加 alias（与 ``timeout`` 同义）
-          - ``task_id='src-layout-resources-decision-r76'`` —— R77 加并显式忽略
-
-        本用例同时传两个仍合法的 drift 字段以及 R167 后表达"推荐项预选"
-        的正确形态（``list[dict]``），验证不再触发 Pydantic
-        ``unexpected_keyword_argument``，调用能跑通到 ``wait_for_task_completion``。
+        用 ``list[dict]`` 形态的 ``predefined_options`` 传推荐预选，调用应到达
+        ``wait_for_task_completion``。
         """
         with (
             patch(
@@ -281,8 +273,7 @@ class TestInteractiveFeedbackCompatAliases(unittest.TestCase):
             mock_resp = MagicMock()
             mock_resp.status_code = 200
             with _patch_async_post(return_value=mock_resp):
-                # R167：用 list[dict] 形态表达"第二项推荐预选"的语义，
-                # 等价于旧 predefined_options_defaults=[False, True] 写法。
+                # 第二项 ``recommended: true`` 表示推荐预选。
                 result = asyncio.run(
                     _interactive_feedback_fn(
                         "Continue?",
@@ -298,14 +289,7 @@ class TestInteractiveFeedbackCompatAliases(unittest.TestCase):
             mock_wait.assert_called_once()
 
     def test_predefined_options_defaults_now_raises_r167(self):
-        """R167：原 ``predefined_options_defaults`` 顶层参数已移除——再传会触发 TypeError。
-
-        这是 R167 "形态收敛到 list[dict]" 的回归锁：在 Python 函数级别，
-        旧调用方传 ``predefined_options_defaults=[...]`` 会被 Pydantic /
-        函数签名拒掉（``unexpected_keyword_argument`` → TypeError）。
-        在 FastMCP schema 级别，``additionalProperties: false`` 也会让 LLM
-        客户端收到清晰的 schema ToolError。两者都引导 LLM 用 dict 形态。
-        """
+        """已移除的 ``predefined_options_defaults`` 再传应触发 TypeError / schema 错误。"""
         with self.assertRaises(TypeError) as ctx:
             asyncio.run(
                 _interactive_feedback_fn(
@@ -317,7 +301,7 @@ class TestInteractiveFeedbackCompatAliases(unittest.TestCase):
         self.assertIn("predefined_options_defaults", str(ctx.exception))
 
     def test_timeout_seconds_alias_does_not_override_server_config(self):
-        """``timeout_seconds`` 是兼容别名 — 不应改变实际后端等待时间（由 server_config 计算）。"""
+        """``timeout_seconds`` 是兼容别名，不应改变实际后端等待时间（由 server_config 计算）。"""
         with (
             patch(
                 "ai_intervention_agent.server_feedback.wait_for_task_completion"

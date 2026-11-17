@@ -1,15 +1,7 @@
-"""R944 回归护栏：贴了图片时，在输入框里按 Delete 删的是字，不是全部图片。
+"""贴了图时，输入框里按 Delete 应删字，而不是清空全部图片。
 
-背景：
-
-- ``app.js`` 的 ``handleGlobalKeydown`` 挂在整个文档上，``Delete`` 键在贴了图片时
-  ``preventDefault()`` 并 ``clearAllImages()``，不看焦点在哪里。Delete 是向后删除一个字的键
-  （Windows、Linux 的 Delete，macOS 的 fn+Delete）：在反馈输入框里按下去，字没删掉，贴的图片
-  全没了；设置面板的输入框里也一样。真实浏览器里：输入框写着 ``abc``、光标在 a 后面、贴了一张图，
-  按 Delete 之后文字还是 ``abc``，图片从 1 张变成 0 张。这个键没有写进快捷键帮助，帮助里说的是
-  在输入框之外按快捷键。
-
-现在焦点在输入框、文本框、下拉框或可编辑内容里时，Delete 交给那个控件；焦点在别处时照旧清空图片。
+``handleGlobalKeydown`` 曾全局拦截 Delete：有图时 ``clearAllImages()``，不区分焦点。
+焦点在输入框、文本框、下拉框或可编辑区域时，Delete 交给该控件；焦点在别处时仍清空图片。
 """
 
 from __future__ import annotations
@@ -46,7 +38,7 @@ def _press(targets_js: str) -> list:
             function insertCodeFromClipboard() {}
             function clearAllImages() { cleared += 1; selectedImages = []; }
             function testNotification() {}
-            function _isAriaModalOpen() { return false; }  // R1063: no dialog is over the page here
+            function _isAriaModalOpen() { return false; }  // no dialog is over the page here
             const document = { getElementById() { return null; } };
             """
         )

@@ -1,40 +1,7 @@
-"""R140 — Feedback 提交模式切换（Ctrl+Enter vs Enter）测试。
+"""反馈提交模式：Enter 提交或 Ctrl/Cmd+Enter 提交（localStorage 偏好）。
 
-R140 给键盘党 + 短文本反馈用户提供一个偏好开关：让 Enter 直接提交
-（Slack / Discord / Notion / Telegram 同款 IM 模式），Shift+Enter 换
-行；既保留 Ctrl/Cmd+Enter 路径不破坏熟悉用户。设置走纯前端
-``localStorage``（与 R137 / R138 / R139 同款架构），不上服务端
-``user_settings``，多设备不同步是合理边界。
-
-约束 / 不变式（覆盖 6 类）：
-
-1.  **JS 模块文件存在 + 体积合理** — 模块文件存在；约 130-200 行（实
-    际实现 ≈ 165 行），防误删 / 意外膨胀。
-2.  **常量值锁定** — STORAGE_KEY = ``aiia.submitMode.v1`` /
-    SCHEMA_VERSION = 1 / DEFAULT_MODE = ``ctrl_enter`` / VALID_MODES =
-    [``ctrl_enter``, ``enter``] / TARGET_ID = ``feedback-text`` /
-    SUBMIT_BTN_ID = ``submit-btn`` 字面值不漂移。
-3.  **API 函数签名** — getMode / setMode / _shouldSubmitOnEnter /
-    _triggerSubmit / _isStorageAvailable / setupKeydownInterceptor /
-    setupSelectListener / init 全部可见；
-    ``window.AIIA_FEEDBACK_SUBMIT_MODE`` 暴露完整 API。
-4.  **graceful failure** — _isStorageAvailable / getMode / setMode 全
-    try/catch；getMode 在 storage 不可用 / corrupt JSON / schema 不匹
-    配 / mode 非法时全部 fallback DEFAULT_MODE。
-5.  **keydown 拦截边界** — _shouldSubmitOnEnter 排除 Shift / Alt /
-    Ctrl / Cmd / IME composition (isComposing + keyCode 229) 组合
-    键，仅单 Enter 命中；setupKeydownInterceptor 用 capture phase
-    （第三参数 true）确保 preventDefault 在浏览器 newline 默认行为
-    前生效；ctrl_enter 模式下 listener 直接 return（不拦截既有
-    handler 路径）。
-6.  **HTML / context 集成** — settings panel 含 ``<select id=
-    "feedback-submit-mode-select">`` + 两个 option（``ctrl_enter`` /
-    ``enter``）；``<script>`` 标签带 ``defer`` + ``nonce={{ csp_nonce
-    }}`` + ``?v={{ feedback_submit_mode_version }}``；
-    ``_get_template_context`` 用 ``_compute_file_version`` 计算
-    ``feedback_submit_mode_version``；i18n 三 locale ``settings.
-    submitMode`` / ``settings.submitModeCtrlEnter`` / ``settings.
-    submitModeEnter`` / ``settings.submitModeHint`` 全覆盖。
+``feedback_submit_mode.js`` 提供 getMode/setMode、keydown 拦截（含 IME）、
+设置页 select 与三语 i18n。测试锁住模块体积、常量、API 与模板集成。
 """
 
 from __future__ import annotations
@@ -73,14 +40,14 @@ class TestJsFileExistsAndSize(unittest.TestCase):
     def test_js_file_exists(self) -> None:
         self.assertTrue(
             JS_PATH.exists(),
-            f"R140 JS 模块文件必须存在: {JS_PATH}",
+            f"JS 模块文件必须存在: {JS_PATH}",
         )
 
     def test_js_file_line_count_in_envelope(self) -> None:
         line_count = len(_read_js().splitlines())
         # 130-220 行 envelope；当前 ≈ 170 行
-        self.assertGreaterEqual(line_count, 130, "R140 JS 模块过短，疑似空壳")
-        self.assertLessEqual(line_count, 220, "R140 JS 模块超出预期，疑似膨胀")
+        self.assertGreaterEqual(line_count, 130, "JS 模块过短，疑似空壳")
+        self.assertLessEqual(line_count, 220, "JS 模块超出预期，疑似膨胀")
 
 
 # ----------------------------------------------------------------------
@@ -280,7 +247,7 @@ class TestKeydownInterception(unittest.TestCase):
         )
 
     def test_setup_keydown_interceptor_uses_capture_phase(self) -> None:
-        # textarea.addEventListener("keydown", handler, true) — 第三参数 true 走 capture
+        # textarea.addEventListener("keydown", handler, true)；第三参数 true 走 capture
         self.assertRegex(
             self.js,
             r'textarea\.addEventListener\(\s*"keydown"\s*,\s*handler\s*,\s*true\s*\)',

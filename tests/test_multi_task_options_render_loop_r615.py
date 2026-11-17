@@ -1,4 +1,4 @@
-"""R615 regression coverage for option render loops."""
+"""Regression tests for multi-task option render loops."""
 
 from __future__ import annotations
 

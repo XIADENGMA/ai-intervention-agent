@@ -1,4 +1,4 @@
-"""Skill catalogue route Mixin — data source of the feedback box's ``/`` picker."""
+"""Skill catalogue route Mixin: data source of the feedback box's ``/`` picker."""
 
 from __future__ import annotations
 
@@ -47,10 +47,11 @@ class SkillRoutesMixin:
             tags:
               - Feedback
             description: |
-              **幂等性 (idempotent + safe)**: HTTP GET，无副作用。扫描
-              ``[feedback] skill_dirs`` 指向的目录（``"auto"`` 展开为
-              ``~/.cursor/skills``、``~/.claude/skills``、``~/.codex/skills``、
-              ``~/.agents/skills`` 及对应的 commands 目录和项目级同名目录），
+              幂等 (idempotent + safe): HTTP GET，无副作用。扫描
+              ``[feedback] skill_dirs`` 指向的目录（``"auto"`` 展开为项目目录和用户主目录下的
+              ``.cursor/skills``、``.agents/skills``、``.claude/skills``、``.codex/skills``、
+              ``.cursor/commands``、``.claude/commands``，另加用户主目录下的
+              ``.cursor/skills-cursor`` 和 ``.codex/prompts``），
               结果在服务端缓存 30 秒。只返回展示用元数据，不返回文件内容或
               绝对路径。
             responses:

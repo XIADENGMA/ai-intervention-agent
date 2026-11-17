@@ -1,27 +1,8 @@
-"""R806: the first paint of the prompt highlights code like every later render.
+"""The first paint of the prompt must highlight code like later renders.
 
-The Web UI has two writers for the ``#description`` element:
-
-* ``renderMarkdownContent`` (``app.js``) - the first paint, run by
-  ``loadConfig`` when the page opens or leaves the "no request" screen;
-* ``updateDescriptionDisplay`` (``multi_task.js``) - the multi-task view, run
-  when the reviewer switches tabs.
-
-Since R767 the first paint no longer shows the server's raw HTML, and both
-writers skip a prompt that the element already shows (R687).  That made the
-first writer the permanent one - and ``renderMarkdownContent`` had never called
-``Prism.highlightAllUnder``: it was always the multi-task view that did, about
-100 ms later, by replacing the first paint.  After R767 nothing replaced it, so
-a fenced code block in the agent's message was highlighted only after a tab
-switch and stayed plain on every fresh page load and every first task after an
-idle screen (real Chrome, same prompt: 22 ``token`` spans after a tab switch,
-0 on a fresh load and 0 when the task arrived on an open page; ``<pre>`` also
-lacked the ``language-*`` class and the ``tabindex`` Prism sets).
-
-The contract: whichever writer gets to the element first, the element ends up
-the same.  The Node tests run both real functions against recording stubs and
-require the same post-processing steps in the same order, with the code
-highlighted after the HTML is in place and before the code blocks are wrapped.
+``#description`` is filled by ``renderMarkdownContent`` (first load) and
+``updateDescriptionDisplay`` (tab switch). Both must run Prism after HTML is
+in place and before code-block wrapping, in the same order.
 """
 
 from __future__ import annotations

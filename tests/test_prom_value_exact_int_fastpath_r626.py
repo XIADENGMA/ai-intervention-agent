@@ -1,4 +1,4 @@
-"""R626 - Prometheus value formatter fast path for exact integers."""
+"""Prometheus value formatter uses a fast path for exact integers."""
 
 from __future__ import annotations
 

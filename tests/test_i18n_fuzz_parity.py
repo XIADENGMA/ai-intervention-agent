@@ -1,23 +1,10 @@
-"""受控随机 fuzz 的 Web↔VSCode parity 测试（Batch-3 H16 + Round-11 扩展）。
+"""受控随机 fuzz，检查 Web 与 VS Code 两份 ``i18n.js`` 输出一致。
 
-覆盖人工单测容易漏掉的组合（随机 ICU 模板让 ``_renderIcu`` 泄漏 PUA、
-撇号 tokenizer 双重 unescape、嵌套 plural 丢 ``#`` 作用域等）。
+``SEED = 0xA11ABADE`` 生成约 200 条 ICU 模板；断言不抛错、输出为字符串、
+两边 byte 相同、无私用区 U+F0000–U+F0FFF 泄漏。
 
-固定 ``SEED = 0xA11ABADE`` 驱动语法生成 ~200 条模板+参数，分别跑两份
-``i18n.js``；断言：返回不抛、输出是字符串、Web/VSCode byte-identical、
-U+F0000–U+F0FFF PUA 字符零漏出。
-
-seed 固定 → CI 可复现；失败时 seed 下标同时打印，便于拉到永久样本集。
-
-Round-11 扩展（``EXT_SEED = 0xFACECAFE``）：在原始 corpus 之外追加针对
-ICU 标准 corner case 的 100 条样本：
-  * ``=N`` 字面值匹配（``i18n.js::_selectPluralOption`` line 410 实现）
-  * emoji / 非-BMP 字符（surrogate pair 处理）
-  * 组合字符（grapheme cluster，e.g. ``a\u0301`` = á 但占两个 code unit）
-  * 极短输入（空 plural arm body、零字符 mustache 参数）
-覆盖目的：让 ``=N`` 分支不再是「只在生产 locale 没有用就永远不知道是否
-work」的盲点；同时用 surrogate pair 防止未来引入「按 length 切片」的
-正则误改 silently 砍掉一个 emoji 的低位 surrogate。
+``EXT_SEED = 0xFACECAFE`` 再追加 100 条 corner case（``=N`` plural、emoji
+surrogate、空 plural arm、bidi 等），与主 corpus 分开诊断。
 """
 
 from __future__ import annotations
@@ -104,7 +91,7 @@ def _plural_with_exact(rng: random.Random, depth: int, args: list[str]) -> str:
 
 
 def _empty_arm_plural(rng: random.Random, depth: int, args: list[str]) -> str:
-    """空 ``one {}`` arm — 0 个字符的合法 ICU body。
+    """空 ``one {}`` arm：0 个字符的合法 ICU body。
 
     历史上 ``_parseIcuOptions`` 用 ``while depth > 0`` 扫描花括号，空 body 是
     「打开 ``{`` 立即关闭 ``}``」，对深度计数器是个边界条件。
@@ -175,13 +162,7 @@ def _build_corpus() -> list[dict]:
 
 
 def _ext_template(rng: random.Random) -> tuple[str, dict]:
-    """Round-11 扩展 corpus 的模板生成器。
-
-    从 ``[=N plural | empty-arm plural | emoji-heavy mustache | bidi mustache]``
-    四档随机选一种结构性 corner case，再用 ``_plural_with_exact``/
-    ``_empty_arm_plural``/常规 ``_template`` 组合，强制每条样本都至少触发
-    一个新的代码路径（不退化成与原 corpus 重复的纯文本）。
-    """
+    """扩展 corpus 模板：随机选 ``=N``、空 arm、emoji 或 bidi 结构。"""
     args: list[str] = []
     pieces: list[str] = []
     flavor = rng.choice(["exact", "empty_arm", "emoji", "bidi"])

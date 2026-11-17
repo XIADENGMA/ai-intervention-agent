@@ -1,20 +1,12 @@
-r"""R769 regression coverage: only TeX the page recognised is typeset, and Markdown leaves it alone.
+r"""Only TeX the page recognises is typeset; Markdown must not rewrite it.
 
-Two things were wrong with math in the Web UI.
+``protectMathDelimiters`` used to hide only \(...\) and \[...\], so TeX in ``$...$``
+and ``$$...$$`` was altered by marked (lost backslashes, emphasis on ``_`` / ``*``).
+MathJax also scanned the whole page for ``$...$``, so prose like ``$5`` became a formula.
 
-1. protectMathDelimiters hid only \(...\) and \[...\] from Markdown, so the TeX inside
-   $...$ and $$...$$ was rewritten by marked: \\ lost a backslash (a matrix collapsed
-   into one row), \, became a comma, \{ and \} lost their backslashes and _ / *
-   turned into emphasis.
-2. MathJax read every $...$ it found in the page, so ordinary prose such as
-   "The total is $5 and the deposit is $10" came out as one italic formula
-   (5anddthedepositis10), and so did option labels and anything else on the page,
-   because MathJax also typeset the whole body once after it loaded.
-
-The page now finds the TeX itself (Pandoc / GitHub rules for $), hides it from marked,
-puts the original text back inside a tex2jax_process span and has MathJax look only
-inside those spans (the container gets tex2jax_ignore and MathJax no longer typesets the
-whole page on load).
+The page now finds TeX spans (Pandoc / GitHub ``$`` rules), hides them from marked,
+wraps them in ``tex2jax_process``, and limits MathJax to those spans
+(``tex2jax_ignore`` on the container; no full-body typeset on load).
 """
 
 from __future__ import annotations

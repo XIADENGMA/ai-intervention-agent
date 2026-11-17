@@ -1,12 +1,7 @@
-"""G1 回归：确保 <html dir> 在 Web UI 与 VSCode webview 两侧都被显式注入，
-且 setLang() 同步更新 document.documentElement.dir（LTR/RTL 白名单）。
+"""Web UI 与 VS Code webview 须在根 ``<html>`` 上设置 ``dir``，且 ``setLang`` 同步更新。
 
-证据来源：
-- W3C string-meta 要求 dir 与 lang 同级显式声明。
-- intlpull.com 2026 i18n 最佳实践：pseudo-locale 之外最先被忽视的就是 dir 缺失。
-
-本测试纯静态（grep + regex + Jinja context 构造），不启动服务/浏览器，
-因此既能跑在 ci_gate 也能跑在单测环境。"""
+静态检查模板、Jinja 上下文与 ``i18n.js``；RTL 语言前缀落在白名单内。
+"""
 
 from __future__ import annotations
 

@@ -1,18 +1,14 @@
-"""R726 · the MCP side of local images.
+"""MCP local image wiring end to end.
 
-The MCP process runs next to the files, so it decides what may be read: it asks
-the client for its workspace folders (``roots/list``), resolves the allowed
-folders, ships the bytes with the task and rewrites the prompt. These tests pin
-that wiring end to end with fakes for the MCP client and the Web UI, plus a few
-runs through a real fastmcp server and client (a fake of today's API cannot tell
-when the SDK changes it, which is how roots stopped working on fastmcp 4 unseen):
+The tool asks the client for workspace folders (``roots/list``), resolves allowed
+paths, attaches image bytes to the task, and rewrites the prompt. Tests use fakes
+for the MCP client and Web UI, plus real fastmcp server/client runs (SDK behavior
+cannot be faked safely):
 
-* the configuration and the roots request are only paid for when the prompt
-  contains an image reference;
-* every failure (no ``ctx``, no roots support, timeouts, bad config, a crash in
-  the scanner) leaves the prompt as written instead of failing the tool call;
-* the task payload carries ``prompt_images`` only when there are images, with a
-  longer timeout, and the push notification keeps the author's text.
+* roots and config work run only when the prompt references an image;
+* failures leave the prompt unchanged instead of failing the tool call;
+* ``prompt_images`` and a longer timeout apply only when images exist; push text
+  stays the author's.
 """
 
 from __future__ import annotations

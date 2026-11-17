@@ -1,4 +1,4 @@
-"""R554 regression coverage for allocation-light image failure cleanup."""
+"""Failed uploads must remove previews through ``prepareImageRemoval``, not by scanning ``selectedImages``."""
 
 from __future__ import annotations
 

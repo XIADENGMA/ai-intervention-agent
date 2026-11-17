@@ -1,30 +1,6 @@
-r"""防回归：``docs/mcp_tools{,.zh-CN}.md`` 中的硬编码上限必须 = ``server_config`` 中的常量。
+r"""``docs/mcp_tools{,.zh-CN}.md`` 中加粗的 ``MAX_*`` 数字须与 ``server_config`` 一致。
 
-历史背景
----------
-``docs/mcp_tools{,.zh-CN}.md`` 是 LLM-facing 工具文档，其中明确写出
-``MAX_MESSAGE_LENGTH`` / ``MAX_OPTION_LENGTH`` 的具体数值（R166 调整为
-``1_000_000`` / ``10_000``）作为开发者契约。这两个数字最初由 ``server_config.py`` 顶层
-常量定义；早期版本其中一个曾被改过（``MAX_OPTION_LENGTH`` 250 → 500
-的扩张），但 docs 没跟上。最终是一次 issue 反馈才发现"文档说 250、
-代码允许 500，所以用户的合法选项被误以为超长"。本测试是同类漂移的
-**直接防御**：
-
-  - ``MAX_MESSAGE_LENGTH`` 改了 → 两份 mcp_tools docs 都必须出现新数字；
-  - 同理 ``MAX_OPTION_LENGTH``。
-
-设计原则
---------
-- **数字级断言而非语义级**：测试不解析"**10000**"周围的 prose（中英文
-  语法不同，太脆），而是直接断言 docs 中**子字符串**出现 ``**<N>**``
-  形式（项目当前一致用 backtick + 加粗强调数字常量）。这样未来无论
-  prose 怎么调，只要数字依然以加粗形式出现，测试都能通过；改了数字
-  必须同时改 docs 才能合入。
-- **失败 message 自带修复指引**：dump 当前期望值 + 文件路径，让 reviewer
-  无需翻代码就能改 docs。
-- 与 ``test_config_docs_range_parity.py``（lock 配置表的 ``Range \`[lo, hi]\```
-  数字）+ ``test_config_docs_parity.py``（lock 配置 key 集合）形成三层
-  防御，每层守住不同的 docs ↔ code 边界。
+断言 ``**<N>**`` 子串出现；改常量须同步改两份文档。
 """
 
 from __future__ import annotations
@@ -96,12 +72,7 @@ class TestMcpToolsDocLimitsMatchCode(unittest.TestCase):
         """
         import re
 
-        # 当前项目允许在 docs/mcp_tools 中加粗出现的"长度类"整数：
-        #   1000000 = MAX_MESSAGE_LENGTH (R166: 10000 -> 1_000_000)
-        #   10000   = MAX_OPTION_LENGTH  (R166: 500   -> 10_000)
-        # 注：240 / 250 / 3600 / 7200 (秒级 timeout) 也是合法 token，但它们
-        #   也都跟其他真实常量绑定（feedback.frontend_countdown / backend_max_wait
-        #   范围），所以一并白名单化。
+        # 文档里允许加粗的长度类整数（须与 server_config / task 常量一致）。
         allowed = {
             str(MAX_MESSAGE_LENGTH),  # 1000000
             str(MAX_OPTION_LENGTH),  # 10000
@@ -109,15 +80,15 @@ class TestMcpToolsDocLimitsMatchCode(unittest.TestCase):
             "3600",  # frontend_countdown 上限
             "7200",  # backend_max_wait 上限
             "10",  # frontend / backend 下限
-            # R287 / R291：Agent-mode 参数 max-length 常量（task_queue 单一真相源）
-            str(HEADER_LABEL_MAX_LENGTH),  # 16 — header_label chip 最长字符数
-            str(PLACEHOLDER_MAX_LENGTH),  # 200 — feedback_placeholder 最长字符数
-            # Loop 工程参数 max-length 常量（task_constants 单一真相源）
-            str(LOOP_ID_MAX_LENGTH),  # 64 — loop_id 最长字符数
-            str(LOOP_TEXT_MAX_LENGTH),  # 500 — loop_objective / success_criteria
-            str(LOOP_LABEL_MAX_LENGTH),  # 32 — loop_phase / iteration_label
+            # Agent-mode 字段长度上限（task_queue）
+            str(HEADER_LABEL_MAX_LENGTH),  # 16: header_label chip 最长字符数
+            str(PLACEHOLDER_MAX_LENGTH),  # 200: feedback_placeholder 最长字符数
+            # Loop 相关字段长度上限（task_constants）
+            str(LOOP_ID_MAX_LENGTH),  # 64: loop_id 最长字符数
+            str(LOOP_TEXT_MAX_LENGTH),  # 500: loop_objective / success_criteria
+            str(LOOP_LABEL_MAX_LENGTH),  # 32: loop_phase / iteration_label
         }
-        # R166：放宽正则匹配 2-7 位整数（旧版只到 5 位，新 MAX_MESSAGE_LENGTH=1_000_000 有 7 位）
+        # 匹配 2–7 位加粗整数（覆盖 MAX_MESSAGE_LENGTH=1_000_000）
         bold_int_re = re.compile(r"\*\*(\d{2,7})\*\*")
         for path in DOC_PATHS:
             text = path.read_text(encoding="utf-8")

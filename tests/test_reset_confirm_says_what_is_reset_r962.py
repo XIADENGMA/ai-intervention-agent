@@ -1,18 +1,8 @@
-"""R962 回归护栏：页面设置里“重置设置”的确认框说的就是这个按钮真正做的事。
+"""“重置设置”确认框文案必须与实际重置行为一致。
 
-背景：确认框写着“确定要把所有**本地**通知设置恢复为默认值吗？……（服务端保存的反馈配置
-不受影响）”。可通知设置早就存在服务端了：页面打开时先读 ``/api/get-notification-config``，
-``localStorage`` 只在读不到时兜底；``resetSettings`` 把默认值写进浏览器之后调用
-``applySettings()``，默认 ``syncBackend = true``，于是把整份默认值 POST 到
-``/api/update-notification-config``。服务端写进配置文件、通过 SSE 广播 ``config_changed``，
-其它浏览器和 VS Code 面板都跟着变，Bark 被关掉，设备 Key 被清空（要从手机上重新拿）。
-只有自定义提示音是真的存在本浏览器里的。
-
-现在三种语言的确认框都说：这些设置保存在服务端，改动会同步到其他浏览器和 VS Code 面板；
-R976（用户的决定 12）起重置保留 Bark 的设备 Key 和推送地址，确认框随之改说“Bark 会被关闭，
-但设备 Key 和推送地址会保留”；反馈配置（自动重调倒计时、重调提示语、反馈后缀）保持不变；
-这个浏览器的自定义提示音会被移除。``settings-manager.js`` 里的英文兜底文案相同。这个模块
-把这些话和真实的 ``settings-manager.js`` 绑在一起（在 Node 里运行，只替换 fetch 等外部依赖）。
+重置会通过 ``/api/update-notification-config`` 同步到服务端及其它客户端。确认框说明
+Bark、设备 Key、推送地址、反馈配置与自定义提示音各自会怎样。测试在 Node 里运行
+``settings-manager.js``。
 """
 
 from __future__ import annotations
@@ -145,7 +135,7 @@ class TestWhatTheButtonDoes(unittest.TestCase):
         )
         body = out["posts"][0]["body"]
         self.assertIs(body["barkEnabled"], False)
-        # R976: the Device Key and the push URL survive the reset
+        # Reset keeps the Device Key and push URL
         self.assertEqual(body["barkDeviceKey"], "KEY-FROM-THE-PHONE")
         self.assertEqual(body["soundVolume"], 80)
         for feedback_key in ("frontend_countdown", "resubmit_prompt", "prompt_suffix"):

@@ -1,4 +1,4 @@
-"""R851: the first answer a task receives is the answer; a later one is refused with 409.
+"""The first answer a task receives is kept; a later one is refused with 409.
 
 ``TaskQueue.complete_task`` took any number of answers for the same task.  The second one replaced
 ``task.result``, set ``completed_at`` again (so the ten-second retention started over), sent a

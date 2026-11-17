@@ -1,18 +1,9 @@
-"""P6Y-3 回归：/api/submit 必须对 selected_options 做类型校验。
+"""``/api/submit`` 必须校验 ``selected_options`` 类型与内容。
 
-背景：
-    历史实现里 selected_options 直接从请求体中读取，然后透传到
-    Task.result['selected_options']。当调用方传入：
-      - selected_options: null / "opt" / 42 / {"a": 1}
-      - 列表中含 None / dict / 空串 / 过长串
-    都会进入 Task.result 并由前端渲染，触发：
-      - `.forEach is not a function` 等前端崩溃
-      - 历史任务面板异常
-      - 通知标题/正文出现奇怪 repr。
-
-修复后 _sanitize_selected_options 会：
-  1. 非 list 直接返回 []
-  2. list 内元素转 str / strip / 去空 / 去过长 / 去重 / 截断 50 项
+非法 JSON 形状或列表中的非字符串、空项、超长项不得进入
+``Task.result``（否则前端 ``forEach`` 等会崩溃）。
+``_sanitize_selected_options``：非 list → ``[]``；list 内规范化、去重、
+最多 50 项，长度以 ``MAX_STORED_OPTION_LENGTH`` 为界。
 """
 
 from __future__ import annotations
@@ -74,9 +65,7 @@ class TestSanitizeSelectedOptions(unittest.TestCase):
         )
 
     def test_overlong_items_dropped(self) -> None:
-        # R166：单项长度上限从 500 提升到 10_000；测试相对常量构造超长项，避免硬编码漂移。
-        # R858：服务端自己存下的最长选项是 MAX_STORED_OPTION_LENGTH（截断后的长度加
-        # 省略号），上限就是它，所以“超长”从比它长一个字符算起。
+        # 超长项相对 MAX_STORED_OPTION_LENGTH 多一字节构造，避免硬编码上限。
         from ai_intervention_agent.server_config import MAX_STORED_OPTION_LENGTH
 
         too_long = "x" * (MAX_STORED_OPTION_LENGTH + 1)

@@ -1,58 +1,12 @@
-"""R902: what moves on the no-task page stands still while nobody is looking at it.
+"""No-task UI pauses ambient animation when hidden or not in front.
 
-TODO "无任务动画在失焦/不可见时暂停".  The no-task page of the Web UI and the no-task state of the VS Code panel run
-a Lottie sprout (the hourglass), the three progress dots, a breathing status light and a few more CSS loops, all of
-them for as long as the page is open.  The Web page already paused the sprout when its tab was hidden, and nothing
-else: losing the focus paused nothing, the CSS loops never stopped, and the panel stopped nothing at all.  Measured
-with real focus changes on a 120 Hz display, an idle no-task page cost about 16-17 % of a core in a Chrome window and
-about 15 % (35 % counting every process of VS Code) in the panel, all of it spent drawing what nobody looks at.
+``aiia-ambient-paused`` freezes CSS loops; Lottie ``pause`` / ``play`` resumes at
+the same frame. The Web page uses window events, not ``document.hasFocus``. The
+VS Code panel listens for ``window-focus`` from the host.
 
-Now, while the page is hidden *or* its window is not in front, everything on the no-task page stops where it is and
-goes on from there.  The class ``aiia-ambient-paused`` on ``<html>`` freezes every CSS animation of the no-task state
-(``animation-play-state: paused``, ``::before`` and ``::after`` included); the sprout is ``pause()``d, and when the
-page is back it is ``resize()``d (a canvas the system reclaimed must be redrawn) and ``play()``ed from the frame where
-it stopped: no new animation, no new fetch, no seek.  The care is in where "in front" comes from:
-
-* The Web page knows it from events only: ``blur`` / ``focus`` of the window, ``visibilitychange``, ``pageshow`` (a
-  page restored from the back/forward cache is in front) and, as a safety net, ``pointerdown`` / ``keydown`` in the
-  capture phase (a page that is being used is in front, whatever the last event said).  It never asks
-  ``document.hasFocus()``: in an embedded view (an iframe, a webview) that stays ``false`` for good and would freeze a
-  page that is in use.  The default is "in front", so a page nobody told anything keeps moving.
-* The panel cannot see its window: the ``blur`` / ``focus`` of a webview follow the focus *inside* its frame.  The
-  extension host posts ``{type: "window-focus", focused}`` instead: on every window state change, after the queue
-  held until ``ready`` is flushed (the state as it is now) and whenever the view is shown again.  The panel applies
-  it, also follows its own ``visibilitychange`` and ``pointerdown`` / ``keydown``, and ignores its own ``blur`` /
-  ``focus``.
-
-Measured in real programs with real focus changes (Finder in front, then the program in front again; medians of
-three runs, % of one core).  Chrome 156 with a window, 120 Hz: the old page 16.2 % in front and 17.1 % with another
-app in front; now 16.9 % in front and 1.8 % behind (renderer 1.0, GPU 0.02, no style recalculation instead of 120 a
-second).  VS Code 1.110.0, the no-task panel: 14.9 % in the webview process (35.6 % with all processes) in front,
-0.18 % (0.9 %) with the window behind.  The sprout goes on at the frame where it stopped (37.2 -> 38.8, 160 ms after
-the window is back), and none of it prints a console warning or error.
-
-Known limits, on purpose and recorded here so that nobody mistakes them for bugs:
-
-* A Web page that is loaded while its window is already behind, or whose window never owned the focus (the address
-  bar had it), is told nothing, so it moves until the first focus, blur or use.  The panel has no such gap: the host
-  tells it its state when it reports ``ready``.
-* The panel follows the window, not the panel: a visible panel in a window in front moves even while the editor has
-  the focus.  What is saved is the window being behind or the panel being hidden.
-* The breathing status light of the panel's no-task state is frozen with the rest; the one in the header is not part
-  of it.
-
-The checks: the real ``app.js`` (and the ``app.min.js`` the page loads) in Node against the harness of R727: the sprout
-and the class for blur, focus, hidden, shown, repeated and out-of-order events, a sprout created or rebuilt (theme
-switch) while out of front, the listeners installed once, a class list that throws, the document never asked about its
-focus, no warning or error over a round trip; the real block of ``webview-ui.js`` in Node against a small DOM, and how
-it is wired (the message, the start, a sprout that finishes loading while the window is behind); the two stylesheets
-(everything that moves in the no-task state can be frozen, the rule only ever freezes, no id selector beats it, the
-class name is the one the scripts set); and the host (``webview.ts``: the message and its three call sites).
-``packages/vscode/test/webview-window-focus.test.js`` runs the real ``WebviewProvider`` in a real VS Code.  This module
-(55 tests, 46 of which fail on the old files; the other 9 are controls: a page nobody told anything keeps moving, a
-page restored from the cache is in front, the document is never asked, a retired animation stays retired, a round trip
-without warning, the freeze rule only freezes and no id selector beats it, in both stylesheets) catches all 86 one-point
-mutants of the five sources; the mocha tests catch all 7 mutants of the host.
+Source-text tests cover ``app.js``, ``webview-ui.js``, CSS, and ``webview.ts``.
+Known gap: a Web page loaded while already behind may animate until the first
+focus event; the panel gets state on ``ready``.
 """
 
 from __future__ import annotations

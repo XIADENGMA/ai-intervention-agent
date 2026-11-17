@@ -1,34 +1,11 @@
-"""R827 — 可能装着密钥的文件，只有它的主人读得到。
+"""含密钥的配置与通知文件新建时必须是 0600。
 
-事故现场
---------
-``config.toml`` 里放着 ``notification.bark_device_key``（拿到它的人可以往用户手机推任意通知）和
-``network_security.api_token``（局域网访问的钥匙）。第一次运行时，文件是这样建出来的：
+``copyfile`` 与默认 umask 可能产生 0644/0666 的 ``config.toml``、备份 JSON、
+迁移文件、``notification_inflight.json``，同机其他用户可读。
 
-    shutil.copyfile(toml_template, self.config_file)      # 模式 = 0666 & ~umask
+新建走 ``write_text_owner_only`` / ``restrict_to_owner``；已存在文件权限不主动改动。
 
-umask 是 022（几乎所有 Linux 发行版的默认值）时文件是 0644：同一台机器上的任何账号都能读。
-umask 是 0（容器、某些 CI、``systemd`` 的 ``UMask=0000``）时文件是 0666：任何账号还能改——比如把
-``network_security.allowed_networks`` 改成 ``0.0.0.0/0``。
-
-之后保存配置时走的是 ``tempfile.mkstemp``（0600）+ ``os.fchmod(fd, 原文件的模式)``：那一步是对的——
-用户自己放宽的权限（组共享）不该被悄悄收回——但它让 0644 一直是 0644：用户在设置页填进去的密钥
-落进一个所有人可读的文件。
-
-同类的还有三处：``backup_config()`` 导出的备份 JSON（``include_network_security=True``，里面有
-``api_token``）、JSON→TOML 迁移写出来的新文件、``notification_inflight.json``（还没送达的通知
-的标题和正文）。它们都是 ``open(path, "w")`` / ``Path.write_text``，模式取决于 umask。
-
-macOS 上这个问题碰不到——``~/Library`` 是 0700，别的账号走不进去——所以没人发现；
-Linux 上 ``~/.config`` 往往是 0755，家目录是 0755（Debian / Ubuntu 21.04 之前）或 0750。
-
-修法
-----
-新建这几类文件时，模式直接是 0600（``config_utils.write_text_owner_only`` /
-``restrict_to_owner``）。**已经存在的文件不动**——不替用户收回，也不替用户放宽。
-
-本文件不 patch 任何一个写文件的函数：真实的 ``ConfigManager`` / ``NotificationManager``，
-真的 ``stat`` 磁盘上的文件。
+测试用真实 ``ConfigManager`` / ``NotificationManager`` 写盘并 ``stat``。
 """
 
 from __future__ import annotations
@@ -81,7 +58,7 @@ def umask(value: int) -> Iterator[None]:
 
 @pytest.fixture(autouse=True)
 def _common_umask() -> Iterator[None]:
-    """022：几乎所有 Linux 发行版的默认值——旧代码在这个 umask 下建出 0644。"""
+    """022: 几乎所有 Linux 发行版的默认值；旧代码在这个 umask 下建出 0644。"""
     with umask(0o022):
         yield
 
@@ -167,7 +144,7 @@ class TestTheFirstRunConfigFile:
     def test_a_read_only_packaged_template_still_gives_a_file_its_owner_can_edit(
         self, tmp_path: Path, make_manager, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        # R752 的约定：``copyfile`` 不带模式，Nix store / 只读卷里的模板（0444）拷出来仍可写。
+        # ``copyfile`` 不带模式；只读模板拷出后文件仍可写。
         shipped = tmp_path / "shipped" / "config.toml.default"
         shipped.parent.mkdir()
         shipped.write_text(TEMPLATE.read_text("utf-8"), encoding="utf-8")
@@ -432,7 +409,7 @@ class TestTheInflightFile:
         self, config_dir: Path
     ) -> None:
         # 旧版本在 replace 之前被杀，留下一个 0644 的 .tmp；新版本复用它写下一份，
-        # 然后 replace 成正式文件——模式得在这一步之前收紧，而不是跟着旧 inode 走
+        # 然后 replace 成正式文件；模式得在这一步之前收紧，而不是跟着旧 inode 走
         leftover = config_dir / (_INFLIGHT_FILE_NAME + ".tmp")
         leftover.write_text("{}", encoding="utf-8")
         leftover.chmod(0o644)

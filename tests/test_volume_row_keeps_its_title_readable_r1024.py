@@ -1,31 +1,9 @@
-"""R1024 — the volume row of the settings panel does not squeeze its title on a phone.
+"""The settings volume row must not squeeze its title on narrow phones.
 
-The row is one flex line, ``title | slider | value``.  The title had ``flex: 1`` (a basis of
-zero) and so had the slider, but a slider cannot be made narrower than the 129 px the browser
-gives it, so the title got whatever was left.  Measured in Chromium on a throw-away server,
-in the light theme, with the settings panel open:
-
-* 390 px: the title is 53 px wide and breaks into two lines (in English "Volume" does not fit
-  its 56 px and the row overflows sideways);
-* 360 px: the Chinese title ("音量调节", four characters) is 23 px wide and stands on **four
-  lines, one character each**, 90 px high;
-* 320 px: 16 px wide, four lines, and the row overflows.
-
-360 px is the width of a large share of the phones in use.  A breakpoint would only move the
-problem (the panel is 85 % of the screen between 481 and 768 px and the whole screen below, so the
-row is 305 px wide at 520 px but 378 px at 480 px, and a longer translation needs more room again),
-so the row now wraps by itself: the title and the slider with its value each ask for a width of their own
-(``flex: 1 1 14rem``), and when the two do not fit side by side the slider and its value move to a
-line below the title.  An item of a wrapping flex line is only ever made narrower than its basis
-when it is alone on its line, so the title is never squeezed.  The slider and its value are put in
-one wrapper (``.volume-control``) so that a wrap can never separate them (without it, a row in which
-the title and the slider fit side by side but the value does not would leave the value alone on a
-line).
-
-The tests read the page template and the stylesheet: the template has the wrapper and the marker,
-the row wraps, the title's basis is at least what the longest title of any language needs, and the
-control's basis is at least what a slider and its value need.  The measurements on the real page are
-in the CHANGELOG entry.
+The row was ``title | slider | value`` on one flex line; the slider needs ~129 px and the title
+lost the rest. The layout now wraps: ``flex: 1 1 14rem`` on title and ``.volume-control`` keep
+the slider and value together. Tests check the template and stylesheet for wrapper, wrap, and
+minimum flex-basis values.
 """
 
 from __future__ import annotations

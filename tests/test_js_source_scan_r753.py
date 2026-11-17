@@ -1,11 +1,11 @@
-"""R753: the i18n gates read JavaScript/TypeScript with a lexer, not with regexes.
+"""i18n gates read JavaScript/TypeScript with a lexer, not with regexes.
 
 ``check_i18n_js_no_cjk.py`` and ``check_i18n_ts_no_cjk.py`` used to blank
 everything after the first ``//`` of a line and then pair quotes with a regex.
 A string such as ``"http://localhost/"`` lost its closing quote that way, and
 from there on the quotes of the file were paired the wrong way round: in
 ``multi_task.js`` the scan lost 25 of 885 literals and missed
-`` _debugLog(`显示新任务视觉提示: ${count} 个新任务`) ``. Text written as
+`` _debugLog(`显示新任务视觉提示：${count} 个新任务`) ``. Text written as
 ``\\u65b0\\u4efb\\u52a1`` was invisible to it by construction, which is how the
 host-side new-task notification kept a Chinese title and body in ``webview.ts``.
 

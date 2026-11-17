@@ -1,34 +1,9 @@
-"""R1022 — the custom notification sound can be uploaded, kept, and is the one heard.
+"""Custom notification sounds must upload, persist, and play for new task notifications.
 
-Settings has an "upload audio" control under the name "Custom notification sound".  Two things
-kept it from doing what it says:
+CSP ``connect-src 'self'`` blocks ``fetch(data:...)``; bytes must be read with ``atob``.
+``notifyNewTasks`` must call ``playSound()`` without forcing ``default`` when a custom buffer exists.
 
-* **The upload never worked on the real page.**  ``saveCustomSoundFromFile`` read the chosen file
-  into a ``data:`` URI and then ``fetch()``-ed that URI to get the bytes back for a trial decode,
-  and ``loadCustomSoundFromStorage`` did the same for the copy kept in ``localStorage``.  A
-  ``fetch`` is a *connection*, and the page's Content-Security-Policy says ``connect-src 'self'``:
-  the browser refuses a ``data:`` URL there ("Refused to connect to 'data:...' because it violates
-  ... connect-src").  The ``catch`` turned the refusal into ``decode_failed``, so every file, a
-  good WAV included, ended in "Could not decode this audio file." and nothing was kept (real
-  Chromium on a throw-away server; decoding the very same bytes from the file or from the data
-  URI by hand worked on the same page).  Every test of the feature stubbed ``fetch`` to always
-  succeed, so none could notice.
-* **Even a sound that was in place was not used for new requests.**  ``notifyNewTasks`` asked for
-  ``playSound('default')``, the built-in chime; "Test" and an ordinary notification ask for no
-  sound by name and get the custom one.  So the sound announced as "Custom sound active" stayed
-  silent for the one notification people actually wait for (real Chromium with a custom buffer in
-  place: new request -> ``default``, test notification -> ``custom``, ``playSound()`` ->
-  ``custom``).
-
-The bytes now come from the data URI itself (``atob``, no connection), and ``notifyNewTasks``
-asks ``playSound()`` for no sound by name like every other notification.  An explicit
-``playSound('default')`` still means the built-in sound.
-
-Pattern: C (runtime) - the real ``notification-manager.js`` in a Node ``vm``.  ``fetch`` is
-*browser-faithful*: it refuses what the page's real ``connect-src`` (read from
-``SecurityMixin._build_csp_header``) does not allow, and for a ``data:`` URI that the policy
-would allow it returns the real bytes.  The audio stand-in checks the bytes it is given
-(``RIFF`` header) instead of accepting anything, and records which buffer is started.
+Tests run ``notification-manager.js`` in Node ``vm`` with a CSP-faithful ``fetch`` stub.
 """
 
 from __future__ import annotations

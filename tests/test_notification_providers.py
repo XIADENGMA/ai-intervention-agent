@@ -1,12 +1,4 @@
-"""
-AI Intervention Agent - 通知提供者单元测试
-
-测试覆盖：
-1. WebNotificationProvider - Web 浏览器通知
-2. SoundNotificationProvider - 声音通知
-3. BarkNotificationProvider - Bark 推送通知
-4. SystemNotificationProvider - 系统通知
-"""
+"""``notification_manager`` 各 Provider 与工厂函数的单元测试。"""
 
 import unittest
 from typing import Any, cast
@@ -1000,9 +992,7 @@ class TestNotificationProvidersExceptions(unittest.TestCase):
             self.fail(f"不应该抛出异常: {e}")
 
 
-# ============================================================================
-# 覆盖率补充测试
-# ============================================================================
+# 覆盖率补充
 
 
 class TestBaseProviderClose(unittest.TestCase):

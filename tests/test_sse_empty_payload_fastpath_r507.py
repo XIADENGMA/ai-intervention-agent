@@ -1,4 +1,4 @@
-"""R507 - SSE empty payloads bypass generic JSON serialization."""
+"""SSE emit must serialize payloads through ``_serialize_sse_payload``, not ``json.dumps(data or {})``."""
 
 from __future__ import annotations
 

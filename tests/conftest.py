@@ -1,17 +1,9 @@
-"""pytest 全局测试配置
+"""pytest 全局测试配置。
 
-目标：
-- 让测试完全可重复、可离线运行
-- 避免读取/污染用户真实配置（~/.config/ai-intervention-agent/）
-
-实现：
-- 通过环境变量 AI_INTERVENTION_AGENT_CONFIG_FILE 指定临时配置文件路径
-- 该环境变量会被 config_manager.find_config_file() 优先读取
-
-注意：
-- 这里使用 TemporaryDirectory，并把对象保存在模块全局，确保整个 pytest 会话期间目录不被提前清理
-- 环境变量若已被显式设成临时目录之外的路径，``pytest_configure`` 直接以 ``UsageError`` 退出（R1053），
-  不会在真实配置上跑
+套件须离线可重复，且不读写 ``~/.config/ai-intervention-agent/``。
+环境变量 ``AI_INTERVENTION_AGENT_CONFIG_FILE`` 指向本会话临时 ``config.toml``；
+``find_config_file()`` 优先读该变量。``TemporaryDirectory`` 挂在模块全局，整段会话不提前清理。
+若变量指向非临时路径，``pytest_configure`` 以 ``UsageError`` 退出。
 """
 
 from __future__ import annotations
@@ -30,10 +22,7 @@ from collections.abc import Callable
 from pathlib import Path
 from unittest.mock import NonCallableMock
 
-# R76 src/ layout 改造之后，让 ``import ai_intervention_agent.<module>`` 在
-# 不依赖 ``pip install -e .`` 的本地 / CI 测试环境也可以解析：把
-# ``<repo>/src`` 注入 ``sys.path[0]``。pytest 自身会把 ``tests/`` 注入但
-# 不会自动注入 ``src/``，所以这一行是必须的；若已注入则不重复添加。
+# 将 ``<repo>/src`` 加入 ``sys.path[0]``，无需 ``pip install -e .`` 即可 import 包；已存在则跳过。
 _REPO_ROOT_CONFTEST = Path(__file__).resolve().parent.parent
 _SRC_ROOT_CONFTEST = _REPO_ROOT_CONFTEST / "src"
 if _SRC_ROOT_CONFTEST.is_dir() and str(_SRC_ROOT_CONFTEST) not in sys.path:
@@ -47,15 +36,12 @@ _TEST_TMP_PREFIX = "ai-intervention-agent-pytest-"
 _TEST_TMP_DIR = tempfile.TemporaryDirectory(
     prefix=_TEST_TMP_PREFIX, ignore_cleanup_errors=True
 )
-# 退出时由这里显式清理，不留给 ``TemporaryDirectory`` 的终结器：终结器在解释器退出时清理目录，
-# 同时发出 ``ResourceWarning: Implicitly cleaning up <TemporaryDirectory …>``（``-X dev`` 或
-# ``-W default`` 下可见），每个 pytest 进程、每个 xdist worker 各一条（R1041）。``atexit`` 里
-# 后登记的先执行；这一行在 conftest 导入时就登记了，产品代码的退出回调都在它之后才登记，
-# 所以它们还能读写这个目录，它最后才删。
+# 显式 ``atexit`` 清理，避免 ``-X dev`` 下 ``TemporaryDirectory`` 终结器的 ResourceWarning。
+# 本回调导入时即登记，早于产品退出钩子，故会话内仍可读写该目录。
 atexit.register(_TEST_TMP_DIR.cleanup)
 _TEST_CONFIG_PATH = Path(_TEST_TMP_DIR.name) / "config.toml"
 # 全局 TaskQueue 单例的快照文件。生产路径是 <包目录>/data/tasks.json，而
-# ``get_task_queue()`` 构造时会从它恢复任务、之后每次变更都写回——测试若直接
+# ``get_task_queue()`` 构造时会从它恢复任务、之后每次变更都写回；测试若直接
 # 用它，会把 ``r520-new`` 之类的夹具任务留在开发者的真实快照里，并且让同一
 # 台机器上下一次的测试 / 服务启动读到"幽灵任务"。每个 xdist worker 各有自己
 # 的临时目录，所以也不会互相覆盖。
@@ -86,10 +72,9 @@ def _temporary_roots() -> list[Path]:
 
 
 def _is_in_a_temporary_directory(raw: str) -> bool:
-    """``raw`` 展开 ``~``、``..`` 和符号链接之后落在某个临时目录里（R1053）。解析不了的路径算不在。
+    """解析 ``raw`` 后判断是否落在系统临时目录树下；解析失败视为不在。
 
-    先解析再比：``/tmp/../home/x``、临时目录里指向别处的符号链接、``/tmp-elsewhere``（只是前缀相同）、
-    以及某个恰好叫 ``tmp`` 的普通目录，都不能靠写法混进来。
+    须先 ``resolve``，避免 ``..``、符号链接或前缀撞名绕过。
     """
     if "\0" in raw:
         return False
@@ -101,13 +86,9 @@ def _is_in_a_temporary_directory(raw: str) -> bool:
 
 
 def pytest_configure() -> None:
-    """配置文件的环境变量已经设了、又不在临时目录里：拒绝运行（R1053）。
+    """``AI_INTERVENTION_AGENT_CONFIG_FILE`` 指向非临时路径时拒绝收集。
 
-    上面的注入只在变量没设时才发生（R798：自己指定一份配置文件照样可用），而且只在自己的临时目录里才
-    重置文件。于是一个 shell 里为别的目的导出了这个变量（同一个检出的 MCP 服务通常就是这样启动的，指着真实
-    配置），整个套件就在真实配置上跑：每个用例前 ``ConfigManager.reload()``，保存设置、轮换 token、改通知配置
-    的用例都会写它，而且没有任何提示。这里在收集之前、任何 fixture 运行之前就用 ``UsageError`` 停下
-    （退出码 4）。空值当作没设。
+    否则套件会在用户真实配置上跑：每用例 ``reload`` 且保存类用例会写盘。空值视为未设置。
     """
     raw = os.environ.get(_CONFIG_ENV, "")
     if raw and not _is_in_a_temporary_directory(raw):
@@ -134,13 +115,7 @@ def _project_root() -> Path:
 
 
 def _default_config_template() -> Path:
-    """返回仓库随附的默认 TOML 配置模板路径。
-
-    R76 起仅保留 TOML 模板（``config.toml.default``）。v1.4 之前的 JSONC
-    自动迁移路径在 ``config_manager`` 中仍然支持，但已不再分发独立的
-    ``config.jsonc.default`` 样例（用户若要切回 JSONC 自行从 TOML 改写
-    即可，``_load_jsonc`` 路径不需要它做 parity）。
-    """
+    """返回仓库随附的 ``config.toml.default`` 路径。"""
     return _project_root() / "config.toml.default"
 
 
@@ -178,24 +153,10 @@ _reset_config_file_to_default(_active_config_path())
 
 @pytest.fixture(scope="session", autouse=True)
 def _silence_loguru_sinks_during_tests():
-    """会话级：移除 enhanced_logging 模块加载时注入的 loguru stderr sink。
+    """会话级移除 loguru 的 stderr sink，稳定 pytest 终端输出。
 
-    背景
-    ----
-    `enhanced_logging.py` 通过 `InterceptHandler` 把 stdlib logging 路由到
-    loguru，并把 loguru sink 接到 `sys.__stderr__`（绕过 pytest capsys）。
-    LogDeduplicator 还有 5 秒时间窗口去重——这两件事叠加导致 CI Gate 偶尔
-    会“漏出”一条 retry/重试类 WARNING 到终端：
-      1. 同一条消息在 5s 内只会输出一次（首次测试触发后被印一次）；
-      2. 后续相同消息被去重静默，造成下一轮 ci_gate 看不到 WARNING；
-      3. 但跨用例时序变化时（首测顺序不同）会再次漏出，输出不可预测。
-
-    `assertLogs` 抓的是 stdlib LogRecord（在 InterceptHandler.emit 之前），
-    因此移除 loguru sink 不影响“断言能抓到 WARNING”，只是让 loguru 不再
-    直接写 stderr。pytest 输出立刻变得稳定干净。
-
-    退出时不再 restore——pytest 进程立刻终止，restore 反而会引入额外的
-    edge case（fixture 顺序、其他 finalizer 也想往 stderr 写）。
+    loguru 经 ``sys.__stderr__`` 写出且 5 秒去重，会使 retry 类 WARNING 是否出现在终端取决于用例顺序。
+    ``assertLogs`` 仍抓 stdlib 记录。进程结束即退出，不 restore sink。
     """
     try:
         # 触发 enhanced_logging 加载（确保 sink 已注册），然后再 remove。
@@ -211,20 +172,10 @@ def _silence_loguru_sinks_during_tests():
 
 
 def forget_fake_service_processes() -> int:
-    """让每个 ``ServiceManager`` 实例忘掉登记在里面的假进程（``unittest.mock`` 对象），返回忘掉的个数。
+    """从各 ``ServiceManager`` 实例中移除 ``unittest.mock`` 假进程，返回移除个数。
 
-    R1041。``ServiceManager`` 构造时给 ``atexit`` 登记 ``cleanup_all``，``atexit`` 从此一直拿着
-    这个实例；测试又常把单例重置（``ServiceManager._instance = None``）后重新造一个，于是一个
-    pytest 进程退出时有几十个实例排队清理。用例里登记的假进程多半没有注销：``poll()`` 回
-    ``None`` 的 ``MagicMock``，端口是 ``WebUIConfig`` 的默认值 8080。退出时每个都走
-    ``terminate_process`` → ``_wait_for_port_release``：去连真实的 127.0.0.1:8080，端口上有别的
-    服务就最多等 10 秒。开发者机器上 8080 常被占着，于是整个 pytest 进程的退出被拖慢 10 秒；
-    xdist 主进程等满 ``EXIT_TIMEOUT`` 后把这个 worker 杀掉，它的临时目录跟着留在 ``$TMPDIR``。
-    干净的 CI 机器上 8080 没人听，看不出来。
-
-    只忘 ``unittest.mock`` 对象：真的子进程（``subprocess.Popen``）原样留着，退出时仍由
-    ``cleanup_all`` 终止。类按名字认，不按 ``isinstance``：有用例会 ``reload`` 模块，旧实例
-    属于旧的类对象。
+    假进程的 ``poll()`` 为 None 时退出清理会连 127.0.0.1:8080 最多等 10 秒，拖慢 xdist worker。
+    真 ``subprocess.Popen`` 不动。按类名匹配，避免 ``reload`` 后的旧类对象漏判。
     """
     forgotten = 0
     for candidate in gc.get_objects():
@@ -251,7 +202,7 @@ def forget_fake_service_processes() -> int:
 
 @pytest.fixture(scope="session", autouse=True)
 def _service_manager_forgets_fake_processes_at_the_end():
-    """会话结束时调用 :func:`forget_fake_service_processes`（R1041）。"""
+    """会话结束时调用 :func:`forget_fake_service_processes`。"""
     yield
     forget_fake_service_processes()
 
@@ -272,8 +223,7 @@ def reset_log_duplicate_windows() -> None:
                 continue
             with candidate.deduplicator.lock:
                 candidate.deduplicator.cache.clear()
-            # ``warning_once`` 记住的"已经警告过的原因"（R1054）：同样随 logger 活整个进程，
-            # 不清的话先跑的用例会让后跑的用例只看到 DEBUG。
+            # ``warning_once`` 记录进程级；不清则后跑用例可能收不到 WARN。
             once_lock = getattr(candidate, "_once_lock", None)
             once_causes = getattr(candidate, "_once_causes", None)
             if once_lock is not None and once_causes is not None:
@@ -286,7 +236,7 @@ def _reset_log_duplicate_window():
     """每个用例都从空的重复日志窗口开始。
 
     ``EnhancedLogger`` 在 5 秒内丢弃相同的消息，窗口随 logger 实例存在于整个
-    进程。先跑的用例发过某条警告，后跑的 ``assertLogs`` 就什么也收不到——
+    进程。先跑的用例发过某条警告，后跑的 ``assertLogs`` 就什么也收不到，
     用例是否通过取决于执行顺序。
     """
     reset_log_duplicate_windows()
@@ -295,17 +245,14 @@ def _reset_log_duplicate_window():
 
 @pytest.fixture(autouse=True)
 def _reset_feedback_failure_streak():
-    """每个用例都从“还没有连续失败过”开始（R857）。
+    """每用例前后清零 ``interactive_feedback`` 的连续失败计数。
 
-    ``interactive_feedback`` 在进程里数连续失败：第三次起不再回“请立即重调”，而是
-    说明原因。这个计数跟着模块活整个 pytest 进程，前面的用例失败过两次，后面用例
-    的第一次失败就会拿到另一种回复——用例是否通过取决于执行顺序。
-    只在模块已经被导入时才动它：没导入过就没有计数，也不该为此付一次导入。
+    计数进程级存活，否则先失败的用例会让后跑用例的回复类型错乱。模块未导入则跳过。
     """
 
     def reset() -> None:
         module = sys.modules.get("ai_intervention_agent.server_feedback")
-        # R1099：还有一个数“连续没人回答”的计数，同样跟着模块活整个进程。
+        # “连续没人回答”计数同样进程级；一并清零。
         for name in (
             "reset_failure_streak_for_testing",
             "reset_unanswered_streak_for_testing",
@@ -321,12 +268,10 @@ def _reset_feedback_failure_streak():
 
 @pytest.fixture(autouse=True)
 def _reset_inflight_feedback_tasks():
-    """每个用例结束后清空“退出时要关闭的任务”清单（R905）。
+    """每用例前后清空 ``interactive_feedback`` 的进程级 inflight 任务清单。
 
-    ``interactive_feedback`` 把它在 Web UI 里建的任务登记在一个进程级清单里，进程退出
-    （``ServiceManager.cleanup_all``）时对清单里剩下的任务发真实的 HTTP 关闭请求。用例
-    里被取消、被桩替换的调用会把条目留下；留到 pytest 进程退出时，请求就会发往某个本机
-    端口，那里说不定正跑着开发者自己的 Web UI。只在模块已经被导入时才动它。
+    否则 pytest 退出时 ``cleanup_all`` 会对残留任务发真实 HTTP 关闭，可能打到本机 Web UI。
+    仅在 ``server_feedback`` 已导入时调用 ``reset_inflight_tasks_for_testing``。
     """
 
     def reset() -> None:
@@ -342,12 +287,9 @@ def _reset_inflight_feedback_tasks():
 
 @pytest.fixture(autouse=True)
 def _server_info_leaves_a_real_web_ui_alone(monkeypatch: pytest.MonkeyPatch):
-    """``aiia://server/info`` 不去问开发者自己可能正开着的 Web UI（R989）。
+    """默认把 Web UI 当作离线，避免 ``aiia://server/info`` 打到开发者本机 8080。
 
-    测试配置用默认端口 8080。Web UI 在线时，``server_info_resource`` 会去取它的 SSE 统计、
-    最近日志和任务数：不打桩的用例会真的请求那个 Web UI，结果还取决于它开没开。用例没有
-    替换 ``server.is_web_service_running`` 时当它不在线；替换了就照它说的办。只在模块已经
-    被导入时才动它。
+    用例若自行 patch ``is_web_service_running`` 则尊重其设定。仅在 ``server`` 模块已导入时生效。
     """
     module = sys.modules.get("ai_intervention_agent.server")
     if module is not None and hasattr(module, "_web_ui_up"):
@@ -389,17 +331,12 @@ def peak_traced_bytes_in_a_clean_interpreter(
     *,
     timeout: float = 180.0,
 ) -> int:
-    """在一个只跑这段代码的新解释器里量 ``measured`` 的 ``tracemalloc`` 峰值（字节）。
+    """在干净子解释器里量 ``measured`` 段的 ``tracemalloc`` 峰值（字节）。
 
-    ``tracemalloc`` 记的是整个进程的分配，不管哪个线程分配的。pytest 进程里总有前面的用例留下的
-    线程：``ConfigManager`` 的延迟保存（``update_section`` 起一个 3 秒的 ``threading.Timer``；
-    R876 之前 ``reload`` 在没有待写入的键时不会取消它，现在会）、配置文件的监听线程、任务队列的清理线程……它们醒来
-    解析一次 TOML 就分配 2–3 MB，落在测量窗口里，一个断言“峰值小于 256 KiB”的用例就随机失败：
-    CI 的 Python 3.13 上红过一次；在 Linux 容器里按 CI 的方式整跑（xdist 4、loadfile），诊断版本四次里
-    复现了两次。新解释器里只有主线程，数字只来自被测的代码。
+    pytest 进程里残留的 ``ConfigManager`` 定时器、配置监听和队列清理线程会在测量窗口里分配数 MB，
+    使小峰值断言随用例顺序抖动。子进程只有主线程，峰值只反映被测代码。
 
-    四段代码按顺序在子进程里执行：``imports``、``build``（造数据，不计入）、``measured``（计入）、
-    ``check``（测量结束后的断言）。返回的是 ``measured`` 期间的峰值减去开始时已有的量。
+    子进程依次跑 ``imports``、``build``（不计入）、``measured``、``check``；返回 ``measured`` 峰值减基线。
     """
     script = "\n".join(
         [
@@ -451,16 +388,10 @@ def _redirected_default_persist_path() -> Path:
 
 @pytest.fixture(scope="session", autouse=True)
 def _isolate_task_queue_persist_path():
-    """把全局 TaskQueue 单例的持久化文件重定向到本会话的临时目录（R770）。
+    """把 TaskQueue 持久化路径重定向到本会话的临时目录。
 
-    与上面的配置文件隔离同一个思路：``get_task_queue()`` 的默认路径在包目录里
-    （``_default_persist_path()``），测试不应该读写它。只替换路径解析函数，
-    单例本身、``TaskQueue`` 的持久化 / 恢复逻辑都保持原样，因此仍在真实地
-    被测试覆盖。
-
-    必须是 session 级：unittest 风格的用例在 ``setUpClass`` 里就会首次创建单例
-    （例如 ``WebFeedbackUI`` 的构造），那一步发生在任何 function 级 fixture
-    之前，function 级的替换来不及生效。
+    ``get_task_queue()`` 默认写在包目录；测试只 patch ``_default_persist_path``，
+    持久化逻辑仍走真实代码。须为 session 级：``setUpClass`` 早于 function fixture。
     """
     try:
         import ai_intervention_agent.task_queue_singleton as task_queue_singleton
@@ -497,8 +428,7 @@ def _reassert_task_queue_persist_redirect():
     task_queue_singleton._default_persist_path = (  # ty: ignore[invalid-assignment]
         _redirected_default_persist_path
     )
-    # R836：``web_feedback_ui`` 会把单例绑到它的端口；一个用例绑过的端口不该决定下一个
-    # 用例里快照文件的名字。
+    # ``web_feedback_ui`` 会把单例绑到端口；用例间须清 ``_bound_port``，避免快照路径串用例。
     task_queue_singleton._bound_port = None
 
 
@@ -548,18 +478,13 @@ def _isolate_config_and_notification_singletons():
         except Exception:
             pass
 
-        # R323 (cycle-34 #B2, v3.8 test-isolation pattern 3rd app): 调用
-        # ``reset_for_testing()`` 重置 singleton 的 in-memory state (stats /
-        # histograms / queue / callbacks / delayed timers / inflight 等),
-        # 让跨测试 singleton 隔离全自动化, 不再需要测试 setUp 手动维护。
-        # 详见 ``NotificationManager.reset_for_testing()`` docstring (与 R319
-        # ``_create_test_instance()`` 互补关系)。
+        # 每个用例前调用 ``reset_for_testing()``，清空 stats、队列、回调、延迟定时器和 inflight 等内存状态。
         try:
             notification_manager.reset_for_testing()
         except Exception:
             pass
 
-        # 关键：有些测试会直接改 config 字段绕过 update_config_without_save，
+        # 有些测试会直接改 config 字段绕过 update_config_without_save，
         # 这里强制对齐 provider（避免 Bark provider “幽灵存在”）
         try:
             notification_manager._update_bark_provider()

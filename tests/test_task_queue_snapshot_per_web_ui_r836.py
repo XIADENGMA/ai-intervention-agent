@@ -1,17 +1,9 @@
-"""R836 - each Web UI keeps its own task snapshot, named after its port.
+"""Each Web UI keeps its own task snapshot, named after its port.
 
-Symptom: ``get_task_queue()`` put the snapshot at ``<package>/data/tasks.json`` for every
-Web UI process of an installation. Two projects with two configs (so two ports) from the
-same ``uvx`` environment therefore shared one file: the second Web UI restored the first
-one's pending questions at start-up and listed them as its own, and from then on each
-process rewrote the file with only its own tasks, erasing the other's. A real two-server
-run showed the second Web UI listing ``QUESTION FROM A`` next to ``QUESTION FROM B``.
-
-Fix: the Web UI binds the task queue to its listening port before the queue is built
-(``bind_task_queue_to_port`` from ``web_feedback_ui``), and the snapshot becomes
-``tasks-<port>.json`` next to the old name. The same port (a Web UI that was killed and
-started again, R825) finds its own file; another port never sees it. Unbound users of
-the singleton (tests, the WSGI entry point) keep ``tasks.json``.
+Two Web UI processes on different ports shared ``tasks.json`` and overwrote each other's
+pending tasks. ``bind_task_queue_to_port`` (from ``web_feedback_ui``) before the queue is
+built makes the snapshot ``tasks-<port>.json``. The same port reuses its file after restart;
+another port never sees it. Tests and the WSGI entry point without a bind keep ``tasks.json``.
 """
 
 from __future__ import annotations

@@ -1,17 +1,6 @@
-"""R50 SSE 子块 + config_changed debounce 回归契约。
+"""``server/info`` 的 ``sse_bus`` 子块与配置变更 SSE debounce（250ms）。
 
-R50 是 R47/R48 的"打磨"周期：
-
-A. ``aiia://server/info`` 资源新增 ``sse_bus`` 子块，让 MCP client UI
-   不需要单独打 ``/api/system/sse-stats`` 也能在自检页里直接看到 SSE
-   总线的健康度（emit_total / gap_warnings_emitted / 等等）。
-B. ``_emit_config_changed_to_sse_bus`` 加 leading-edge debounce
-   (250ms)，吸收 mtime 风暴，避免一次 ``Cmd+S`` 让 toast 闪 3 次。
-
-设计原则：
-- A 用 ``httpx`` mock 验证 best-effort HTTP 调用契约（实际不起 web_ui）；
-- B 用 ``monotonic`` 时间逻辑直接 reset/inspect ``_last_emit_monotonic``
-  全局状态，确保 debounce 边界精确。
+Mock ``httpx`` 验证 web_ui 未运行时降级；用固定 ``monotonic`` 验证 debounce 边界。
 """
 
 from __future__ import annotations
@@ -42,7 +31,7 @@ class TestServerInfoSseBusBlockShape(unittest.TestCase):
         self.assertIn(
             "sse_bus",
             info,
-            "server_info_resource 应当暴露 sse_bus 子块（R50-A）",
+            "server_info_resource 应当暴露 sse_bus 子块",
         )
 
     def test_sse_bus_block_is_dict(self) -> None:
@@ -75,7 +64,7 @@ class TestServerInfoSseBusWebUIRunningOK(unittest.TestCase):
     """web_ui 在跑且 ``/api/system/sse-stats`` 返回成功 → 字段透传。"""
 
     def setUp(self) -> None:
-        # R54-A：清 cache，避免上一个测试用例的成功结果污染本用例。
+        # 清 cache，避免上一用例的成功结果污染本用例。
         with server._sse_stats_cache_lock:
             server._sse_stats_cache.clear()
             server._sse_stats_cache_ts = 0.0
@@ -112,8 +101,7 @@ class TestServerInfoSseBusWebUIRunningFailureModes(unittest.TestCase):
     """各种异常路径都必须降级到 ``error`` 字段，绝不抛异常。"""
 
     def setUp(self) -> None:
-        # R54-A：每个用例前清 cache，否则前一个用例（possibly success path）写入
-        # 的 cache 会在 TTL 内被本用例命中，本用例的失败 mock 永远跑不到。
+        # 用例前清 cache，避免 TTL 内命中上一用例的成功缓存。
         with server._sse_stats_cache_lock:
             server._sse_stats_cache.clear()
             server._sse_stats_cache_ts = 0.0
@@ -249,7 +237,7 @@ class TestDebounceLockExists(unittest.TestCase):
         lock = web_ui_config_sync._emit_debounce_lock
         self.assertTrue(hasattr(lock, "acquire"))
         self.assertTrue(hasattr(lock, "release"))
-        # 也允许是 RLock —— 一次 tuple isinstance 涵盖两类
+        # 也允许是 RLock；一次 tuple isinstance 涵盖两类
         lock_classes = (type(threading.Lock()), threading.RLock)
         self.assertIsInstance(lock, lock_classes)
 

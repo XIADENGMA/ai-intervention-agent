@@ -1,26 +1,12 @@
-"""R1084: the SSE event names the clients listen for are names the server can send, and the events nobody listens for are the ones the registry says are server-only.
+"""SSE handlers must listen only for events the server can send; server-only events stay documented.
 
-Why this exists
----------------
-``sse_event_schemas.EVENT_SCHEMAS`` described what the clients do with each event, and two of the descriptions
-were not true: ``task_changed`` was said to update an "activity dashboard and PWA status bar" (neither exists: the
-page and the VS Code panel re-read the task list, the extension host shows ``stats`` in its status bar and
-polls), and ``log_level_changed`` was said to be rendered as "a top-of-dashboard banner" (no page, panel or
-extension handles it).  Nothing could notice: ``test_feat_sse_cross_language_schema_r297.py`` reads the page's
-``multi_task.js`` only, and keeps its own copy of the list of server-only events.
+Pins:
 
-What this module pins
----------------------
-* every named event the VS Code panel (``webview-ui.js``) and the extension host (``extension.ts``) listen for is
-  an event the server can send (a registered one, ``heartbeat``, ``gap_warning``) or, for the host, the unnamed
-  ``message`` of the old protocol: a typo or a leftover handler would otherwise listen for nothing, silently (the
-  page is covered by R297);
-* the registered events that none of the three clients handles are exactly ``log_level_changed`` and
-  ``oversize_drop``, which is what their descriptions in the registry say; when a client starts to handle one of
-  them, this fails and says what to update (the description, and ``_SERVER_ONLY_EVENTS`` of R297);
-* the scanners are checked on synthetic input.
-
-Pattern: A (source scan of three clients) + cross-file.
+* VS Code panel (``webview-ui.js``) and extension host (``extension.ts``) listen only for
+  registered events, ``heartbeat``, ``gap_warning``, or (host) legacy unnamed ``message``;
+* Events no client handles are exactly ``log_level_changed`` and ``oversize_drop``, matching
+  ``EVENT_SCHEMAS``; page coverage is in ``test_feat_sse_cross_language_schema_r297.py``;
+* Event-name scanners are checked on synthetic input.
 """
 
 from __future__ import annotations

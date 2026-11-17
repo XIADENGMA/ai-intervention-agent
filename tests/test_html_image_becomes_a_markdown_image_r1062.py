@@ -1,20 +1,7 @@
-"""R1062: a local ``<img>`` tag that has been read becomes a Markdown image.
+"""Local ``<img src="...">`` in an MCP message becomes a Markdown image after upload.
 
-R726 lets an agent show a local picture with a Markdown image or with ``<img src="chart.png">`` (the second
-spelling is written down in ``docs/mcp_tools.md`` and ``docs/configuration.md``).  The MCP process reads the file
-and used to rewrite only the ``src`` value, so the message that reached the Web UI still held
-``<img src="/api/tasks/<id>/images/0">``.  Since R1058 raw HTML is shown as text in all three renderers, so an
-agent that wrote ``<img src="chart.png">`` got the *tag* on screen and not the picture.
-
-Now the whole tag is replaced by ``![alt](/api/tasks/<id>/images/0)``.  Only the alt text of the tag survives
-(``width``, ``height``, ``title`` and the rest have no place in a message that shows HTML as text).  The label is
-made safe: on one line, at most 300 characters, and the characters that could end it early or turn part of it into
-emphasis, a code span or a link are escaped.  A tag that is escaped with a backslash is text, as an escaped
-Markdown image is, and a tag that is hostile to the scanner (long runs of spaces, quotes, ``=``) is read in one
-pass.
-
-Pattern: C + Node runtime (the rewritten message is drawn by the real page and panel code on the real ``marked``
-and by the real server renderer, and the picture has to come out of each of them).
+Raw HTML renders as text in all clients, so the whole tag is replaced by ``![alt](/api/tasks/<id>/images/N)``
+with a sanitized alt (one line, max 300 chars, escapes that would break Markdown).
 """
 
 from __future__ import annotations
@@ -422,7 +409,7 @@ class TestTheDocsSayWhatHappens:
             ),
             (
                 "docs/mcp_tools.md",
-                "an `<img>` tag is shown as a Markdown image that keeps only its `alt` text",
+                "An `<img>` tag is shown as a Markdown image that keeps only its `alt` text",
             ),
             (
                 "docs/mcp_tools.zh-CN.md",
@@ -430,7 +417,7 @@ class TestTheDocsSayWhatHappens:
             ),
             (
                 "docs/mcp_tools.md",
-                "raw HTML is shown as text, only `<br>` breaks a line",
+                "Raw HTML is shown as text; only `<br>` breaks a line",
             ),
             (
                 "docs/mcp_tools.zh-CN.md",

@@ -1,21 +1,11 @@
-"""R762: a test does not see what the tests before it left in two shared places.
+"""``tests/conftest.py`` resets shared state so test order does not change outcomes.
 
-Two pieces of process-wide state made the outcome of a test depend on the order in
-which the tests ran.  A random order (pytest-randomly) exposed seven such tests.
+* ``EnhancedLogger`` suppresses duplicate messages for five seconds; a prior test's
+  warning can hide the same warning in the next test's log capture.
+* ``NotificationManager`` is a singleton; a custom instance can leak to later ``NotificationManager()`` calls.
 
-* ``EnhancedLogger`` drops a message that repeats within five seconds, and the
-  window lives as long as the process.  A warning one test had emitted hid the same
-  warning from the log capture of the next test.
-* ``NotificationManager.__new__`` registers whatever instance it builds as the
-  singleton, so a test that built its own manager left it behind for every later
-  ``NotificationManager()``, shut down or not.
-
-``tests/conftest.py`` empties the log windows (``reset_log_duplicate_windows``) and
-puts the module's ``notification_manager`` back before each test.  The two pairs
-below rely on pytest running the functions of a module in definition order: the
-first leaves the state behind, the second looks for it.  With the conftest they pass
-in any order; without it the second fails whenever it follows the first.  The
-remaining tests call the reset itself.
+conftest clears dedupe windows and restores ``notification_manager`` before each test.
+Ordered pairs below fail without conftest when the second runs after the first.
 """
 
 from __future__ import annotations

@@ -1,42 +1,10 @@
-"""FastMCP ErrorHandlingMiddleware 集成回归 (R37)
+"""FastMCP ``ErrorHandlingMiddleware`` 的注册位置、配置与运行时错误映射。
 
-R37 把 ``fastmcp.server.middleware.error_handling.ErrorHandlingMiddleware``
-作为 *最外层* middleware 接进 ``server.mcp``，统一捕获 / 记录 / 转换所有下游
-异常，并暴露 ``server.get_mcp_error_stats()`` 给运维 / 测试观测。
+静态：middleware 在索引 0，logger 名为 ``ai_intervention_agent.fastmcp_errors``，
+``include_traceback=False``，``transform_errors=True``，``get_mcp_error_stats`` 可用。
 
-本文件分两组测试：
-
-1. 静态契约（``TestErrorHandlingMiddlewareStaticContract``）
-   - ``mcp.middleware`` 必须存在 ErrorHandlingMiddleware；
-   - 它必须在索引 0（最外层），可以 wrap 住 FastMCP 内置的
-     DereferenceRefsMiddleware；
-   - 配置必须与 server.py 的设计取舍一致：
-     * logger.name == ``ai_intervention_agent.fastmcp_errors``
-     * include_traceback is False
-     * transform_errors is True
-   - ``get_mcp_error_stats`` 暴露在 ``server`` 模块上，调用返回 ``dict``。
-
-2. 运行时行为（``TestErrorHandlingMiddlewareRuntime``）
-   - 直接调用 ``await middleware(ctx, call_next)``，验证：
-     * ValueError / TypeError → MCPError(-32602 Invalid params)
-     * FileNotFoundError / KeyError @ ``tools/call`` → MCPError(-32001 Not found)
-     * FileNotFoundError @ ``resources/read`` → MCPError(-32002 Resource not found)
-     * PermissionError → MCPError(-32000 Permission denied)
-     * TimeoutError → MCPError(-32000 Request timeout)
-       （Python 3.11+ 起 ``asyncio.TimeoutError is TimeoutError``，仅锁内置类型）
-     * 其它未识别异常 → MCPError(-32603 Internal error)
-     * 已经是 MCPError 时不被二次转换 / 不丢失原始 error code
-     * 正常路径 (no exception) 返回值原样透传，logger 不被触发
-     * error_counts 按 ``{ErrorType}:{method}`` 累加，``get_error_stats()``
-       返回的是 *副本*（外部修改不影响内部累加器）
-
-为什么要既测静态又测运行时：
-
-- 单测静态（spec snapshot）能拦住「有人误删 ``mcp.middleware.insert``」、
-  「config 被改回默认值」、「位置被 swap 到 inner」这类回归。
-- 单测运行时能拦住「升级 fastmcp 后 _transform_error 表行为改了」、
-  「on_message 改名 / 被覆盖」之类的库侧变更，避免我们生产环境
-  client 收到的不是统一错误码。
+运行时：常见异常映射到 MCP 错误码；已有 ``MCPError`` 不二次包装；
+``error_counts`` 按类型累加且 ``get_error_stats`` 返回副本。
 """
 
 from __future__ import annotations
@@ -80,7 +48,7 @@ def _build_context(
 
 
 class TestErrorHandlingMiddlewareStaticContract(unittest.TestCase):
-    """静态契约：server.mcp 已经按 R37 设计接好 ErrorHandlingMiddleware。"""
+    """``server.mcp`` 须在最外层挂载 ``ErrorHandlingMiddleware``。"""
 
     def test_module_exposes_get_mcp_error_stats(self) -> None:
         self.assertTrue(
@@ -91,7 +59,7 @@ class TestErrorHandlingMiddlewareStaticContract(unittest.TestCase):
         self.assertIsInstance(stats, dict)
 
     def test_get_mcp_error_stats_returns_copy(self) -> None:
-        """返回值应当是 *副本*——外部修改不能污染内部累加器。"""
+        """返回值应当是 *副本*: 外部修改不能污染内部累加器。"""
         stats_before = server.get_mcp_error_stats()
         stats_before["__poisoned__"] = 99999
         stats_after = server.get_mcp_error_stats()
@@ -128,7 +96,7 @@ class TestErrorHandlingMiddlewareStaticContract(unittest.TestCase):
         self.assertGreaterEqual(
             len(server.mcp.middleware),
             1,
-            "mcp.middleware 不能为空；至少应当有 R37 的 ErrorHandlingMiddleware",
+            "mcp.middleware 不能为空；至少应当装有 ErrorHandlingMiddleware",
         )
         outermost = server.mcp.middleware[0]
         self.assertIsInstance(
@@ -142,7 +110,7 @@ class TestErrorHandlingMiddlewareStaticContract(unittest.TestCase):
 
     def test_middleware_singleton_matches_module_attribute(self) -> None:
         """``server._ERROR_HANDLING_MIDDLEWARE`` 必须就是注册到 mcp 上那一只
-        实例——这是 ``get_mcp_error_stats()`` 能取到正确累加器的前提。"""
+        实例，这是 ``get_mcp_error_stats()`` 能取到正确累加器的前提。"""
         self.assertIs(
             server._ERROR_HANDLING_MIDDLEWARE,
             server.mcp.middleware[0],
@@ -208,7 +176,7 @@ class TestErrorHandlingMiddlewareRuntime(unittest.TestCase):
             return return_value
 
         # ``CallNext`` 是一个 ``runtime_checkable`` Protocol（接受 Awaitable）；
-        # ``async def`` 推断出的类型是 ``Coroutine`` —— 它本质上 *is* 一个
+        # ``async def`` 推断出的类型是 ``Coroutine``，它 *is* 一个
         # Awaitable，运行时完全兼容，但 ty 不会自动把 Coroutine 推升到
         # CallNext。直接 ``cast`` 跳过结构子类型化的保守判断，等价于运行时
         # ``isinstance(_call_next, CallNext) is True`` 的事实。
@@ -277,7 +245,7 @@ class TestErrorHandlingMiddlewareRuntime(unittest.TestCase):
 
     def test_timeout_error_maps_to_request_timeout(self) -> None:
         """Python 3.11+ 起 ``asyncio.TimeoutError is TimeoutError``，所以这里
-        只验证内置 ``TimeoutError`` 的转换路径——FastMCP 之所以同时检查两个
+        只验证内置 ``TimeoutError`` 的转换路径。FastMCP 之所以同时检查两个
         类型，是为了兼容 Python 3.10。我们只锁现网行为。"""
         self._assert_mcperror(
             self._drive(TimeoutError()),

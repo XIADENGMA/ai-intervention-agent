@@ -1,25 +1,7 @@
-"""R839 回归护栏：Dependabot 的 PR 只由人合并，版本更新每月检查一次。
+"""Dependabot 配置与 workflow：PR 须人工合并，版本检查为 monthly。
 
-背景
-----
-以前 ``.github/workflows/dependabot-auto-merge.yml`` 对 patch / minor 的 Dependabot PR 执行
-``gh pr merge --auto --squash``。仓库没有开 "Allow auto-merge"，``main`` 的 ruleset 也没有必需检查，
-所以这条命令是**立刻合并**，不等 CI：#113 到 #126 这 8 个 Dependabot PR（2026-09-28 至 2026-10-19）
-都在开出 17–24 秒后就被合并，而一轮 ``Tests`` 要跑好几分钟；跑完时这 8 个的 Python 3.11 全是红的，
-#123 和 #126 的 3.12、3.13 也是红的。结果是 ``origin/main`` 每周凭空多 1–3 个本地没有的提交，
-本地有未推送提交的人必须先 ``git pull --rebase``。
-
-现在：
-
-* 删掉自动合并的 workflow，Dependabot 开出来的 PR 由人看过 CI 再合并；
-* ``dependabot.yml`` 的三个生态（pip、github-actions、npm）都改成 ``monthly``（每月 1 日）；
-  ``schedule.day`` 只对 ``weekly`` 有效，GitHub 的校验器会拒绝 monthly + day（Zcash Foundation 的
-  zebra#10014 就是为这个报错删的 ``day``），所以 ``day`` 必须一起删；
-* 安全更新不受 ``schedule`` 管，漏洞公布时照旧立刻开 PR。
-
-本文件锁住：每个生态是 monthly 且没有 ``day``；没有任何 workflow 自己合并 PR；仓库里没有文字还在指向
-已删除的 workflow。检查器本身也各带一个“应当报错”的反例，免得它空转。
-"""
+须满足：三个生态 ``schedule.interval`` 为 monthly 且不含 ``day``；无 workflow 自动合并 PR；
+仓库文本不引用已删的 ``dependabot-auto-merge`` workflow。"""
 
 from __future__ import annotations
 

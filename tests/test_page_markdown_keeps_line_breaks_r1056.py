@@ -1,24 +1,8 @@
-"""R1056: a single line break in the agent's message is a line break on the web page, as it is in the panel.
+"""Web 页 ``marked`` 须与面板一致：单行换行渲染为换行。
 
-The same message is drawn by two renderers.  The VS Code panel shows the HTML that the server makes with
-Python-Markdown and its ``nl2br`` extension (``web_ui._MD_EXTENSIONS``), and its fallback renderer is
-``marked`` with ``breaks: true``; the browser page renders ``prompt`` itself with ``marked`` and configured it
-with ``mangle`` and ``headerIds`` only, so ``breaks`` stayed at the default ``false``.  A message written as
-
-    Step one: open the file
-    Step two: edit it
-    Step three: save
-
-was three lines in the panel and one run-on paragraph (``Step one: open the file Step two: edit it ...``) on the
-page.  Agents write their messages with single line breaks all the time, and CommonMark's rule that a single
-newline is a space is not what they, or the person reading the page, expect.
-
-Both places that configure ``marked`` for the page (``configureMarkedSecurity`` in ``app.js`` and
-``configureMarkedSecurityOnce`` in ``multi_task.js``; whichever script runs first configures, the other is a
-no-op) now pass ``breaks: true``.  What does not change: a blank line still separates paragraphs, two trailing
-spaces are still one line break (not two), the lines of a code fence and the items of a list stay what they were.
-
-Pattern: C + Node runtime (the real configuration functions run against the real ``marked.js``).
+面板侧已有 ``breaks: true``；页面 ``configureMarkedSecurity`` /
+``configureMarkedSecurityOnce`` 亦须 ``breaks: true``。空行仍分段，代码块与
+列表规则不变。Node 运行真实配置函数与 ``marked.js``。
 """
 
 from __future__ import annotations

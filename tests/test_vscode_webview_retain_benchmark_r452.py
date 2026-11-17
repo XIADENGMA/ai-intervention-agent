@@ -1,4 +1,4 @@
-"""R452 · VS Code Webview retainContextWhenHidden benchmark contract."""
+"""VS Code webview ``retainContextWhenHidden`` benchmark contract."""
 
 from __future__ import annotations
 

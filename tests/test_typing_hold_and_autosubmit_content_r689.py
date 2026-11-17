@@ -1,20 +1,11 @@
-"""R689 前端部分 — 输入保持倒计时 + 归零自动提交已输入内容（TODO#13）。
+"""前端：输入时延长倒计时，归零时提交已输入内容。
 
-覆盖两端：
+Web（``multi_task.js``）做源码与 Node 运行时检查；VS Code webview 做源码检查
+（完整运行在扩展宿主测试中）。
 
-- web (``static/js/multi_task.js``)：源码契约 + node vm 运行时行为。
-- 插件 (``packages/vscode/webview-ui.js``)：源码契约（webview 依赖
-  acquireVsCodeApi / DOM 全家桶，运行时行为由 vscode-test 宿主覆盖）。
-
-行为要求：
-
-1. textarea input 事件刷新输入活跃时间戳；
-2. 倒计时 tick 在剩余 ≤ 触发窗口且用户正在输入时调用 extend endpoint
-   自动延长。R883 起带 ``reason: "typing"``：不占手动 extends_max 配额，单个
-   任务另有输入延长上限（``COUNTDOWN_TYPING_EXTENDS_MAX``）；详见
-   ``test_typing_extension_keeps_the_task_alive_r883.py``；
-3. 倒计时归零时优先提交用户已输入文本 / 已勾选选项；无输入才回落到
-   resubmit_prompt 原路径。
+textarea 输入刷新活跃时间戳；tick 在窗口内触发 typing extend（见
+``test_typing_extension_keeps_the_task_alive_r883.py``）；归零时先提交已输入
+文本与勾选项，否则走 resubmit。
 """
 
 from __future__ import annotations
@@ -44,9 +35,7 @@ def _vscode_source() -> str:
     return WEBVIEW_UI_JS.read_text(encoding="utf-8")
 
 
-# ============================================================================
-# Web：源码契约
-# ============================================================================
+# Web 源码契约
 
 
 class TestWebSourceContract(unittest.TestCase):
@@ -55,7 +44,7 @@ class TestWebSourceContract(unittest.TestCase):
         self.assertIn(
             "lastFeedbackTypingAtMs",
             body,
-            "R689: textarea input 自动保存路径必须刷新输入活跃时间戳",
+            "textarea input 自动保存路径必须刷新输入活跃时间戳",
         )
 
     def test_tick_invokes_typing_auto_extend(self) -> None:
@@ -63,7 +52,7 @@ class TestWebSourceContract(unittest.TestCase):
         self.assertIn(
             "maybeAutoExtendCountdownForTyping",
             body,
-            "R689: 倒计时 tick 必须挂接 typing auto-extend",
+            "倒计时 tick 必须挂接 typing auto-extend",
         )
 
     def test_auto_submit_prefers_typed_content(self) -> None:
@@ -71,18 +60,16 @@ class TestWebSourceContract(unittest.TestCase):
         self.assertIn(
             "collectTypedFeedbackForTask",
             body,
-            "R689: 归零自动提交必须优先提交用户已输入内容",
+            "归零自动提交必须优先提交用户已输入内容",
         )
         self.assertIn(
             "collectSelectedOptionsForTask",
             body,
-            "R689: 归零自动提交必须携带用户已勾选选项",
+            "归零自动提交必须携带用户已勾选选项",
         )
 
 
-# ============================================================================
-# Web：node vm 运行时行为
-# ============================================================================
+# Web Node 运行时
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
@@ -103,7 +90,7 @@ class TestWebRuntimeBehavior(unittest.TestCase):
 
             activeTaskId = 't-typed';
             taskTextareaContents['t-typed'] = 'user typed feedback';
-            // R929: the task list carries no options; the page remembers them from the details.
+            // the task list carries no options; the page remembers them from the details.
             window.currentTasks = [{ task_id: 't-typed' }];
             rememberTaskOptionSet('t-typed', ['A', 'B'], []);
             taskOptionsStates['t-typed'] = { 'option-1': true };
@@ -221,9 +208,7 @@ class TestWebRuntimeBehavior(unittest.TestCase):
         )
 
 
-# ============================================================================
-# 插件：源码契约
-# ============================================================================
+# VS Code webview 源码契约
 
 
 class TestVscodeSourceContract(unittest.TestCase):
@@ -239,7 +224,7 @@ class TestVscodeSourceContract(unittest.TestCase):
         self.assertIn(
             "lastFeedbackTypingAtMs",
             listener.group(0),
-            "R689: 插件端 input 监听必须刷新输入活跃时间戳",
+            "插件端 input 监听必须刷新输入活跃时间戳",
         )
 
     def test_countdown_tick_invokes_typing_auto_extend(self) -> None:
@@ -250,7 +235,7 @@ class TestVscodeSourceContract(unittest.TestCase):
         self.assertIn(
             "maybeAutoExtendCountdownForTyping",
             tick.group(0),
-            "R689: 插件端倒计时 tick 必须挂接 typing auto-extend",
+            "插件端倒计时 tick 必须挂接 typing auto-extend",
         )
 
     def test_auto_submit_prefers_typed_content(self) -> None:
@@ -264,12 +249,12 @@ class TestVscodeSourceContract(unittest.TestCase):
         self.assertIn(
             "collectTypedFeedbackForAutoSubmit",
             body,
-            "R689: 插件端归零自动提交必须优先提交用户已输入内容",
+            "插件端归零自动提交必须优先提交用户已输入内容",
         )
         self.assertIn(
             "collectSelectedOptionsForAutoSubmit",
             body,
-            "R689: 插件端归零自动提交必须携带用户已勾选选项",
+            "插件端归零自动提交必须携带用户已勾选选项",
         )
 
     def test_auto_extend_helper_uses_server_extend_endpoint(self) -> None:
@@ -284,7 +269,7 @@ class TestVscodeSourceContract(unittest.TestCase):
         self.assertIn(
             "/extend",
             helper.group(0),
-            "R689: 插件端 typing-hold 必须复用服务端 extend endpoint（R883: reason=typing）",
+            "插件端 typing-hold 必须复用服务端 extend endpoint",
         )
 
 

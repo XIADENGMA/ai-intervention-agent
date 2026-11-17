@@ -1,4 +1,4 @@
-"""R642 - two-bucket Prometheus histogram keys avoid list materialization."""
+"""Prometheus histogram two-bucket keys avoid list materialization."""
 
 from __future__ import annotations
 

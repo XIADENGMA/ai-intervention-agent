@@ -1,4 +1,4 @@
-"""mDNS 生命周期 Mixin — 从 WebFeedbackUI 提取。"""
+"""mDNS 生命周期 Mixin，从 WebFeedbackUI 提取。"""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ class MdnsMixin:
             return {}
 
     def _should_enable_mdns(self, mdns_config: dict[str, Any]) -> bool:
-        """判断当前是否应启用 mDNS（默认策略：bind_interface 不是 127.0.0.1）"""
+        """判断当前是否应启用 mDNS（默认策略：监听地址 ``host`` 不是回环地址 127.0.0.1 / localhost / ::1）"""
         enabled_raw = mdns_config.get("enabled")
         if isinstance(enabled_raw, bool):
             return enabled_raw
@@ -119,7 +119,7 @@ class MdnsMixin:
         except Exception as e:
             # zeroconf 对不合格的 service_name（UTF-8 超过 63 字节、含控制字符）抛的
             # BadTypeInNameException 既不是 OSError 也不是 ValueError；本函数跑在后台线程里，
-            # 漏出去就是 stderr 上一段 traceback，既不降级也不提示该改哪个配置项（R862）。
+            # 漏到 stderr 只会打出 traceback，不会降级也不会提示改哪项配置。
             logger.warning(
                 f"mDNS ServiceInfo 构造失败（service_name={service_name!r}，"
                 f"publish_ip={publish_ip!r}），已降级，不影响 Web UI 启动: {e}"
@@ -175,7 +175,7 @@ class MdnsMixin:
                 zc.close()
             except Exception as zc_err:
                 logger.debug(
-                    "[R119] hostname 冲突路径下 zc.close() 失败 "
+                    "hostname 冲突路径下 zc.close() 失败 "
                     f"(zeroconf UDP socket 可能泄漏): "
                     f"{type(zc_err).__name__}: {zc_err}"
                 )
@@ -189,7 +189,7 @@ class MdnsMixin:
                 zc.close()
             except Exception as zc_err:
                 logger.debug(
-                    "[R119] mDNS 发布失败路径下 zc.close() 失败 "
+                    "mDNS 发布失败路径下 zc.close() 失败 "
                     f"(zeroconf UDP socket 可能泄漏): "
                     f"{type(zc_err).__name__}: {zc_err}"
                 )

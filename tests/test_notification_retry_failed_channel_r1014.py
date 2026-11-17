@@ -1,24 +1,10 @@
-"""R1014: a push that failed is retried, and web and sound do not make it a delivery.
+"""A failed push channel is retried on its own; web and sound do not count as delivery.
 
-``NotificationManager._process_event`` retried an event only when every channel had failed, and
-counted it as delivered as soon as one channel had succeeded. The web and sound providers cannot fail:
-all they do is write the data a page would show or play into ``event.metadata``, and nothing in
-the project reads it. So with the defaults, where both are on, one failed Bark push was tried once,
-counted as a delivery and never retried; ``retry_count`` and ``retry_delay`` did nothing for it,
-and ``events_failed`` / ``delivery_success_rate`` could not show it.
+Previously one successful web or sound channel blocked retry even when Bark failed. Web and sound
+only stash metadata nothing reads. Bark and system notification channels drive retry; web and sound
+apply only when no sending channel was requested.
 
-The channels that really send something (Bark and the system notification) now decide, and a
-channel that failed is retried on its own. Web and sound decide only when neither of those two was
-asked for.
-
-A. a failed push is retried although the other channels succeeded, and only it is sent again;
-B. web and sound do not turn a failed push into a delivery, and a failing one of them is not
-   retried beside a channel that sends;
-C. without a sending channel web and sound decide, as before;
-D. what stays as it was: all channels failing, a delivery on a retry, no retries, a channel that
-   raises;
-E. a channel that has not answered when the wait ends is retried; an error in a retry does not
-   undo an earlier delivery; a channel that never got through is named in the log.
+Covers: per-channel retry, web/sound not masking push failure, legacy paths, timeouts, and logging.
 """
 
 from __future__ import annotations

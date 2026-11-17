@@ -1,44 +1,7 @@
-"""R235 / Cycle 14 · F-cycle13 a11y wave: every form input has an accessible name.
+"""Every ``web_ui.html`` input and textarea needs an accessible name (WCAG 4.1.2).
 
-Why this invariant
-------------------
-
-R230 hid 29 decorative SVGs from screen readers. R232 then locked
-that all icon-only ``<button>`` / ``<a role="button">`` elements
-have ``aria-label``. Both protect graphical controls.
-
-R235 closes the symmetric gap on the **text/data input** side: every
-``<input>`` (except hidden / submit / button / reset variants) and
-every ``<textarea>`` in ``web_ui.html`` must have an accessible name
-exposed to assistive technology — or be explicitly removed from the
-a11y tree via ``aria-hidden="true"`` (the
-programmatically-driven-hidden-file-input pattern, e.g.
-``#file-upload-input``；quickPhrases 面板移除后仅剩此一个).
-
-Accepted accessible-name sources (WCAG 4.1.2 + WAI-ARIA 1.2):
-
-1. **Wrapping label** — ``<label class="..."><input ...></label>``.
-   This is the dominant pattern in the settings panel (every
-   ``setting-item`` is a wrapping label).
-2. **Explicit label** — ``<label for="foo">Bar</label>`` paired with
-   ``<input id="foo">``.
-3. **``aria-label="…"``** — direct annotation.
-4. **``aria-labelledby="other-id"``** — references another element's
-   text.
-5. **``aria-hidden="true"``** — input is *intentionally* removed from
-   the a11y tree (the file-input pattern, where a separate visible
-   button with its own ``aria-label`` drives ``.click()``). The
-   invariant additionally requires ``tabindex="-1"`` so keyboard
-   users cannot land on it via Tab.
-
-Discovery context
------------------
-
-The audit script that produced R235 found 2 inputs in ``web_ui.html``
-with no accessible name: ``#file-upload-input`` (L799) had only
-``class="hidden"`` while the since-removed quickPhrases import input
-had ``aria-hidden="true"`` + ``tabindex="-1"``. R235 brought them to a
-single pattern and locks it.
+Allowed: wrapping/explicit label, ``aria-label``, ``aria-labelledby``, or
+``aria-hidden="true"`` + ``tabindex="-1"`` for programmatic file inputs (``#file-upload-input``).
 """
 
 from __future__ import annotations
@@ -160,8 +123,8 @@ class TestEveryFormInputHasAccessibleName(unittest.TestCase):
             failures,
             [],
             msg=(
-                "R235 invariant: 所有 <input> 与 <textarea> 必须有 accessible name "
-                "之一: (1) 包裹 <label>, (2) <label for=id>, (3) aria-label, "
+                "所有 <input> 与 <textarea> 必须有 accessible name "
+                "之一：(1) 包裹 <label>, (2) <label for=id>, (3) aria-label, "
                 "(4) aria-labelledby, 或 (5) aria-hidden=true + tabindex=-1。"
                 "WCAG 4.1.2 (Name, Role, Value) 违反:\n" + "\n".join(failures)
             ),
@@ -169,12 +132,7 @@ class TestEveryFormInputHasAccessibleName(unittest.TestCase):
 
 
 class TestHiddenFileInputPatternIsConsistent(unittest.TestCase):
-    """programmatically-clicked <input type='file' class='hidden'> 必须用 R235 pattern.
-
-    web_ui.html 现有 #file-upload-input（quickPhrases 面板移除后仅剩
-    此一个），用 class='hidden' 隐藏后由可见按钮 .click() 路由焦点。
-    R235 锁定统一 pattern：`aria-hidden='true' + tabindex='-1'`。
-    """
+    """Hidden file input 须 ``aria-hidden='true'`` 且 ``tabindex='-1'``。"""
 
     def test_all_hidden_file_inputs_use_the_pattern(self) -> None:
         html = _read_html()
@@ -194,9 +152,9 @@ class TestHiddenFileInputPatternIsConsistent(unittest.TestCase):
             len(hidden_file_inputs),
             1,
             msg=(
-                "R235 sanity: 至少存在 1 个 hidden file input "
+                "sanity: 至少存在 1 个 hidden file input "
                 "(file-upload-input); "
-                "若为 0, pattern 可能被重构, 请更新此测试。"
+                "若为 0, pattern 可能被重构，请更新此测试。"
             ),
         )
 
@@ -217,7 +175,7 @@ class TestHiddenFileInputPatternIsConsistent(unittest.TestCase):
             failures,
             [],
             msg=(
-                "R235 invariant: 所有 hidden file input 必须用统一 pattern "
+                "所有 hidden file input 必须用统一 pattern "
                 "(aria-hidden=true + tabindex=-1)。新增此类 input 时复制 "
                 "现有写法即可:\n" + "\n".join(failures)
             ),
@@ -225,7 +183,7 @@ class TestHiddenFileInputPatternIsConsistent(unittest.TestCase):
 
 
 class TestInputCoverageSanity(unittest.TestCase):
-    """sanity 用: 总数大致稳定, 别让 input 被无声删除/复制。"""
+    """sanity 用：总数大致稳定，别让 input 被无声删除/复制。"""
 
     def test_total_input_count_is_in_expected_range(self) -> None:
         html = _read_html()
@@ -236,18 +194,17 @@ class TestInputCoverageSanity(unittest.TestCase):
             total,
             18,
             msg=(
-                f"R235 sanity: form input 总数 (input + textarea) 异常低 "
-                f"({total} < 18), 可能存在大批删除。基线为 ~21 (R235 实施时为 "
-                f"17 input + 4 textarea = 21)。如果是合法删除, 请下调下限"
-                "并加上理由。"
+                f"sanity: form input 总数 (input + textarea) 异常低 "
+                f"({total} < 18), 可能存在大批删除。基线约为 21 "
+                f"(17 input + 4 textarea)。如果是合法删除，请下调下限并加上理由。"
             ),
         )
         self.assertLessEqual(
             total,
             40,
             msg=(
-                f"R235 sanity: form input 总数异常高 ({total} > 40), 可能存在"
-                "复制粘贴扩散, 请审查是否引入 a11y 债务。如果是合法增长, 请上调"
+                f"sanity: form input 总数异常高 ({total} > 40), 可能存在"
+                "复制粘贴扩散，请审查是否引入 a11y 债务。如果是合法增长，请上调"
                 "上限并加上理由。"
             ),
         )

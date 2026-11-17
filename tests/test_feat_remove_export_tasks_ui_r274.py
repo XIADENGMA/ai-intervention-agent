@@ -1,47 +1,10 @@
-"""R274 / cycle-24 t24-1: 整体下架 Settings 页 Export task history UI。
+"""Settings 页的 Export task history UI 已移除；后端导出 API 保留。
 
-用户偏好理由
-------------
+删除 ``web_ui.html``、``settings-manager.js``、``main.css`` 与各 locale 中
+与 export tasks 相关的 DOM、脚本、样式和 ``settings.exportTasks`` 键。
 
-用户在 TODO 明确要求"web 页面上右上角的下载按钮，这个功能我不喜欢，请完整去除"。
-
-虽然 "右上角" 与实际位置 (Settings 面板的 Export task history row) 不完全
-对应，但项目内仅剩 `#export-tasks-link` 一个可见"下载按钮" — `R125b` 引入
-的右上角任务列表下载按钮早已在 cycle-22 下架。因此用户描述指向的唯一前端
-入口就是这个 Settings row。
-
-R274 范围
----------
-
-**删除**:
-- `templates/web_ui.html` `.export-tasks-row` (label + select + anchor)
-- `static/js/settings-manager.js` `_wireExportTasksControls` 函数 + 调用
-- `static/css/main.css` `.export-tasks-*` 4 条规则
-- 4 个 locale 文件的 `settings.exportTasks` object (5 keys × 4 locales = 20 keys)
-
-**保留** (`POST /api/tasks/export` 后端 API 保持可用):
-- CI / 备份脚本依然可以通过 curl / HTTP client 调用
-- R125 / R135 后端集成测试不受影响
-- 仅前端 UI 入口移除
-
-R274 invariant
---------------
-
-1. `web_ui.html` 中**不能**再出现 `.export-tasks-row`/`#export-tasks-format`
-   /`#export-tasks-link`/`settings.exportTasks.*` 引用
-2. `settings-manager.js` 中**不能**再有 `_wireExportTasksControls` 函数
-   或调用
-3. `main.css` 中**不能**再有 `.export-tasks-*` 选择器
-4. 4 个 locale 文件**不能**再有 `settings.exportTasks` 顶级 key
-5. (保留 sanity) `web_ui_routes/tasks.py` 中 `/api/tasks/export` 路由
-   依然存在（防止误删后端 API）
-
-Why locked
-----------
-
-防止未来重新引入下载入口时打回原状 (forgotten user preference)。如果
-真的需要重新引入，必须**显式编辑此测试** + 在 CHANGELOG 中标注用户
-重新启用了该 UI，避免静默回归。
+``POST /api/tasks/export`` 仍在 ``web_ui_routes/tasks.py``。若重新加入 UI，
+须改本测试并在 CHANGELOG 写明。
 """
 
 from __future__ import annotations
@@ -71,29 +34,29 @@ class TestHtmlExportTasksUiRemoved(unittest.TestCase):
         self.assertNotIn(
             'class="setting-item export-tasks-row"',
             self.src,
-            "R274: ``.export-tasks-row`` div 必须从 web_ui.html 移除",
+            "``.export-tasks-row`` div 必须从 web_ui.html 移除",
         )
 
     def test_no_export_tasks_format_id(self) -> None:
         self.assertNotIn(
             'id="export-tasks-format"',
             self.src,
-            "R274: ``#export-tasks-format`` select 必须从 web_ui.html 移除",
+            "``#export-tasks-format`` select 必须从 web_ui.html 移除",
         )
 
     def test_no_export_tasks_link_id(self) -> None:
         self.assertNotIn(
             'id="export-tasks-link"',
             self.src,
-            "R274: ``#export-tasks-link`` anchor 必须从 web_ui.html 移除",
+            "``#export-tasks-link`` anchor 必须从 web_ui.html 移除",
         )
 
     def test_no_export_tasks_btn_class_usage(self) -> None:
-        """匹配实际 HTML attribute 写法，不包含 R125b 旧注释里的 ID 文本。"""
+        """匹配实际 HTML attribute 写法，不扫注释里的旧 ID 文本。"""
         self.assertNotIn(
             'class="btn btn-secondary export-tasks-btn"',
             self.src,
-            "R274: ``.export-tasks-btn`` class 用法必须从 web_ui.html 移除",
+            "``.export-tasks-btn`` class 用法必须从 web_ui.html 移除",
         )
 
     def test_no_export_tasks_i18n_keys_referenced(self) -> None:
@@ -102,7 +65,7 @@ class TestHtmlExportTasksUiRemoved(unittest.TestCase):
             self.assertNotIn(
                 key,
                 self.src,
-                f'R274: ``data-i18n="{key}"`` 必须从 web_ui.html 移除',
+                f'``data-i18n="{key}"`` 必须从 web_ui.html 移除',
             )
 
 
@@ -113,16 +76,14 @@ class TestSettingsManagerJsWireFunctionRemoved(unittest.TestCase):
         self.assertNotRegex(
             self.src,
             r"_wireExportTasksControls\s*\(\s*\)\s*\{",
-            "R274: ``_wireExportTasksControls()`` 函数定义必须从 settings-"
-            "manager.js 移除",
+            "``_wireExportTasksControls()`` 函数定义必须从 settings-manager.js 移除",
         )
 
     def test_no_wire_function_invocation(self) -> None:
         self.assertNotIn(
             "this._wireExportTasksControls()",
             self.src,
-            "R274: ``this._wireExportTasksControls()`` 调用必须从 settings-"
-            "manager.js 移除",
+            "``this._wireExportTasksControls()`` 调用必须从 settings-manager.js 移除",
         )
 
     def test_no_export_tasks_dom_query(self) -> None:
@@ -130,7 +91,7 @@ class TestSettingsManagerJsWireFunctionRemoved(unittest.TestCase):
             self.assertNotIn(
                 dom_id,
                 self.src,
-                f"R274: ``{dom_id}`` DOM 查询必须从 settings-manager.js 移除",
+                f"``{dom_id}`` DOM 查询必须从 settings-manager.js 移除",
             )
 
 
@@ -141,28 +102,28 @@ class TestMainCssExportTasksRulesRemoved(unittest.TestCase):
         self.assertNotRegex(
             self.src,
             r"^\.export-tasks-row\s*\{",
-            "R274: ``.export-tasks-row { ... }`` CSS 规则必须从 main.css 移除",
+            "``.export-tasks-row { ... }`` CSS 规则必须从 main.css 移除",
         )
 
     def test_no_export_tasks_label_selector(self) -> None:
         self.assertNotRegex(
             self.src,
             r"^\.export-tasks-label\s*\{",
-            "R274: ``.export-tasks-label { ... }`` CSS 规则必须从 main.css 移除",
+            "``.export-tasks-label { ... }`` CSS 规则必须从 main.css 移除",
         )
 
     def test_no_export_tasks_format_selector(self) -> None:
         self.assertNotRegex(
             self.src,
             r"^\.export-tasks-format\s*\{",
-            "R274: ``.export-tasks-format { ... }`` CSS 规则必须从 main.css 移除",
+            "``.export-tasks-format { ... }`` CSS 规则必须从 main.css 移除",
         )
 
     def test_no_export_tasks_btn_selector(self) -> None:
         self.assertNotRegex(
             self.src,
             r"^\.export-tasks-btn\s*\{",
-            "R274: ``.export-tasks-btn { ... }`` CSS 规则必须从 main.css 移除",
+            "``.export-tasks-btn { ... }`` CSS 规则必须从 main.css 移除",
         )
 
 
@@ -172,7 +133,7 @@ class TestLocalesExportTasksKeysRemoved(unittest.TestCase):
         self.assertNotIn(
             '"exportTasks"',
             text,
-            "R274: en.json settings.exportTasks 顶级 object 必须移除",
+            "en.json settings.exportTasks 顶级 object 必须移除",
         )
 
     def test_zh_cn_locale_no_export_tasks_key(self) -> None:
@@ -180,7 +141,7 @@ class TestLocalesExportTasksKeysRemoved(unittest.TestCase):
         self.assertNotIn(
             '"exportTasks"',
             text,
-            "R274: zh-CN.json settings.exportTasks 顶级 object 必须移除",
+            "zh-CN.json settings.exportTasks 顶级 object 必须移除",
         )
 
     def test_zh_tw_locale_no_export_tasks_key(self) -> None:
@@ -188,7 +149,7 @@ class TestLocalesExportTasksKeysRemoved(unittest.TestCase):
         self.assertNotIn(
             '"exportTasks"',
             text,
-            "R274: zh-TW.json settings.exportTasks 顶级 object 必须移除",
+            "zh-TW.json settings.exportTasks 顶级 object 必须移除",
         )
 
     def test_pseudo_locale_no_export_tasks_key(self) -> None:
@@ -196,18 +157,17 @@ class TestLocalesExportTasksKeysRemoved(unittest.TestCase):
         self.assertNotIn(
             '"exportTasks"',
             text,
-            "R274: pseudo.json settings.exportTasks 顶级 object 必须移除",
+            "pseudo.json settings.exportTasks 顶级 object 必须移除",
         )
 
 
 class TestBackendApiRoutePreserved(unittest.TestCase):
-    """R274 范围 sanity check — 仅删前端 UI，保留后端 ``/api/tasks/export``
-    路由（CI / 备份脚本依然依赖）。"""
+    """后端 ``/api/tasks/export`` 路由必须仍在。"""
 
     def test_tasks_route_module_exists(self) -> None:
         self.assertTrue(
             TASKS_ROUTE.exists(),
-            "R274: web_ui_routes/task.py 必须存在 (后端 API 保留)",
+            "web_ui_routes/task.py 必须存在 (后端 API 保留)",
         )
 
     def test_export_endpoint_still_registered(self) -> None:
@@ -215,8 +175,8 @@ class TestBackendApiRoutePreserved(unittest.TestCase):
         self.assertRegex(
             text,
             r"/api/tasks/export|export_tasks",
-            "R274: ``/api/tasks/export`` 后端路由必须保留 (R125/R135 用例"
-            "依赖；用户偏好只移除前端入口)",
+            "``/api/tasks/export`` 后端路由必须保留（其他用例依赖；"
+            "用户偏好只移除前端入口）",
         )
 
 

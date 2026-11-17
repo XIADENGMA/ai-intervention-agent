@@ -1,21 +1,6 @@
-"""P8 不变量：VSCode webview 的 ``retranslateAllI18nElements`` 委托给
-``i18n.translateDOM()``，并仅保留 ``data-i18n-version`` 本地处理。
+"""``retranslateAllI18nElements`` 委托 ``translateDOM()``，仅本地处理 ``data-i18n-version``。
 
-P8 之前 ``retranslateAllI18nElements`` 只认 3 种 selector（text/title/placeholder），
-而 P7 的 ``translateDOM`` 已扩到 5 种 + ``data-i18n-html``。任何新属性（如
-``data-i18n-alt``）在首屏被 ``translateDOM`` 翻译、但语言切换时被漏掉，
-静默回归。P8 改为委托 ``translateDOM()`` 自动继承所有当前 + 未来 selector，
-只把 ``data-i18n-version`` 的版本号插值留在本地（避免两份 i18n.js runtime
-行为漂移）。
-
-合约：
-  1. 函数调用了 ``i18n.translateDOM(``（主路径）；
-  2. 仍保留 ``data-i18n-version`` special case（``t(..., { version: ... })``）；
-  3. i18n 模块还没挂到 window 的竞态 fallback 至少覆盖
-     ``data-i18n`` / ``-title`` / ``-placeholder``。
-
-走静态分析而非 JSDOM：runtime 行为由 translateDOM 自身 parity 测试覆盖
-（``test_i18n_translate_dom_parity`` / ``test_i18n_attr_translation``）。
+保证语言切换覆盖与首屏相同的 selector 集；静态扫源码，runtime 由 i18n parity 测试覆盖。
 """
 
 from __future__ import annotations
@@ -61,7 +46,7 @@ def _extract_retranslate_body(source: str) -> str:
 
 
 class RetranslateVscodeParityTest(unittest.TestCase):
-    """Pin the P8 contract on ``retranslateAllI18nElements``."""
+    """Pin the ``retranslateAllI18nElements`` contract."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -116,7 +101,7 @@ class RetranslateVscodeParityTest(unittest.TestCase):
 
         This only matters in the theoretical race where ``retranslateAllI18nElements``
         fires before ``globalThis.AIIA_I18N`` is populated. The minimal set
-        ensures first-render doesn't leave raw keys on-screen even in that case.
+        so first render still replaces raw keys on screen in that race.
         """
         for selector in ("[data-i18n]", "[data-i18n-title]", "[data-i18n-placeholder]"):
             self.assertIn(
@@ -130,8 +115,8 @@ class RetranslateVscodeParityTest(unittest.TestCase):
             )
 
     def test_function_stays_defensive(self) -> None:
-        """Everything inside a try/catch — a single DOM error must not brick the UI."""
-        # Count top-level try's — expect >= 1 wrapping the whole function body.
+        """Keep the body in try/catch so one DOM error does not break the UI."""
+        # Expect at least one try wrapping the function body.
         self.assertGreaterEqual(
             self.body.count("try"),
             1,

@@ -1,26 +1,10 @@
-"""R1021 — a picture that was shrunk is still recognised when it is picked again.
+"""Duplicate detection must use the file size at pick time, not after compression.
 
-``addImageToList`` refuses a file that is already in the strip: same name, same size, same
-``lastModified``.  But the item in the list is not left as it was picked: when the picture has
-been read and shrunk (every large photo is), its ``size`` is replaced by the size of the shrunk
-picture, which is what the thumbnail shows and what will be sent.  The comparison then looked at
-that size and at the size of the file that was picked *now*, so two things went wrong:
+``addImageToList`` dedupes on name, size, and ``lastModified``. After shrink, ``size`` is the
+compressed byte count, so re-picking the same photo could add twice or block a different file.
 
-* a picture picked again after it had been shrunk was not seen to be the same file and was added a
-  second time: on the real page in Chromium a 9,017,503-byte ``photo-4032.jpg`` picked twice
-  gave two items of 226,968 bytes (picked again *while* it was still being shrunk, the placeholder
-  still carried the original size and the second one was refused, so how often it worked depended
-  on how long the picture took);
-* a different file whose size happens to be the size an earlier picture was shrunk to, with the
-  same name and date, was refused as a duplicate.
-
-The item now also remembers ``originalSize``, the size of the file as it was picked, and the
-check compares that one.  An item without it (nothing in the page makes one, but a copy of the
-list may come from older state) falls back to ``size``.  What the thumbnail shows, ``size``, is
-unchanged.
-
-Pattern: C (runtime) — the real ``image-upload.js`` in a Node ``vm`` with a compression stand-in
-that gives back a picture of a chosen size, like the harness of R1019.
+Items store ``originalSize`` for the comparison; missing ``originalSize`` falls back to ``size``.
+Tests run ``image-upload.js`` in Node with a compression stub.
 """
 
 from __future__ import annotations

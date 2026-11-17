@@ -1,50 +1,8 @@
-"""R777：进程退出时重试定时器恰好触发，不能再打 ERROR 加整段 traceback。
+"""退出过程中触发的通知重试定时器不得打 ERROR traceback。
 
-现象
-====
-
-发送失败的通知会用 ``threading.Timer`` 排一次重试（``retry_delay`` 秒之后）。进程
-正好在这段时间里退出——MCP 客户端关闭、IDE 关窗口都会——定时器线程是 daemon，退出
-流程里它还活着，到点就去跑 ``_process_event``，``self._executor.submit`` 抛出
-``RuntimeError: cannot schedule new futures after shutdown``，日志里是：
-
-    ERROR   处理通知事件失败: <id> - cannot schedule new futures after shutdown
-    Traceback (most recent call last): ...（整段，十几帧）
-    WARNING 处理通知事件异常，将在 2s 后重试 (2/3)
-    WARNING 处理通知事件异常，将在 2s 后重试 (3/3)
-
-线程池明明没有被 ``NotificationManager.shutdown()`` 关过：R114 的二次确认
-（``_shutdown_called`` 为真才静默）认不出这一种。原因在 CPython：退出时先跑
-``threading._shutdown``，它的 ``concurrent.futures.thread._python_exit`` 叫醒所有
-线程池的 worker，worker 发现解释器在退出，就把各自的 ``executor._shutdown`` 标成
-``True``；``NotificationManager.shutdown()`` 挂在 ``atexit`` 上，要等 ``threading``
-那一步结束之后才跑，这一段（MCP 服务里是终止 Web UI 子进程的 100 多毫秒，还有 Bark
-在途请求的 join 时间）``_shutdown_called`` 仍是 ``False``。
-
-真实 stdio MCP 服务 + Bark 一直不应答的复现里，退出时看到了上面这组日志。
-
-修复
-====
-
-``_process_event`` 的 ``submit`` 被拒绝、``_shutdown_called`` 为假时，再问一句
-``_interpreter_is_exiting()``：``threading._shutdown`` 会把主线程标成已结束，
-``threading.main_thread().is_alive()`` 为 ``False`` 就是退出流程已经开始。是的话和
-R114 一样静默跳过（DEBUG，带 ``[R777]`` 标记），不进外层 ``except``，也就不再排重试。
-应用还在正常运行时线程池被人关掉（主线程活着、``_shutdown_called`` 为假）仍然是
-ERROR——R114 的反向防御不能丢。
-
-测试矩阵
-========
-
-A. 退出流程里 ``submit`` 被拒绝：静默跳过，没有 ERROR / WARNING，没有排重试；
-B. 同样的拒绝发生在应用正常运行时：仍然是 ERROR 加 ``处理通知事件失败``；
-C. ``_interpreter_is_exiting()`` 跟着主线程的存活状态走；
-D. 真实解释器退出：子进程里让重试定时器恰好在 ``atexit`` 阶段触发，stderr 里没有
-   ``处理通知事件失败`` / ``Traceback`` / ``cannot schedule new futures``，并且
-   ``atexit`` 阶段里 ``threading.main_thread().is_alive()`` 确实是 ``False``（这个
-   判断依据本身的前提）。
-
-A、D 在旧代码上失败。
+CPython 在 ``atexit`` 之前会先关掉线程池，此时 ``_shutdown_called`` 仍为假。
+``_process_event`` 在 ``submit`` 被拒绝且解释器正在退出时静默跳过；正常运行时仍
+记 ERROR。测试覆盖静默路径、ERROR 路径、``_interpreter_is_exiting()`` 与真实退出子进程。
 """
 
 from __future__ import annotations
@@ -92,7 +50,7 @@ class TestAnExecutorFlaggedByTheInterpreter(unittest.TestCase):
             self.mgr._process_event(event)
 
         self.assertTrue(
-            any("[R777]" in line for line in logs.output),
+            any("解释器正在退出，线程池已拒绝新任务" in line for line in logs.output),
             f"the skip should leave a DEBUG line: {logs.output}",
         )
         loud = [line for line in logs.output if line.startswith(("ERROR", "WARNING"))]
@@ -200,8 +158,7 @@ class TestARealInterpreterExit(unittest.TestCase):
 
         self.assertEqual(proc.returncode, 0, proc.stderr[-3000:])
         self.assertIn("main thread alive in atexit: False", proc.stdout)
-        # The R777 DEBUG line quotes the executor's message, so look for what the
-        # old code produced: an ERROR record and its traceback.
+        # 旧实现会打 ERROR 与 traceback，不是 DEBUG 跳过。
         errors = [
             line
             for line in proc.stderr.splitlines()

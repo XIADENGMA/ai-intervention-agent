@@ -1,14 +1,6 @@
-"""web_ui_routes/system.py 测试 - /api/system/open-config-file 端点。
+"""``/api/system/*`` 路由：在 IDE 中打开配置文件及其它系统端点的安全与行为。
 
-覆盖目标：TODO #4「用 IDE 打开配置文件」按钮的安全门禁与运行时行为，
-锁定下列契约（防止后续 refactor 时把安全护栏拆掉）：
-
-- 仅 loopback 客户端允许调用；其他来源一律 403
-- 仅当前进程读到的配置文件 / 仓库内 default 模板可被打开
-- 客户端传入的 path 必须命中白名单，否则 403
-- 客户端可显式指定 editor，但必须在 ``_ALLOWED_EDITOR_NAMES`` 里
-- 编辑器全部不可用、系统 fallback 也没有时返回 500
-- 启动子进程时 shell=False / start_new_session=True，避免 shell 注入与父子进程联动
+打开配置仅 loopback；路径白名单；``shell=False``；编辑器须在允许列表内。
 """
 
 from __future__ import annotations
@@ -38,9 +30,7 @@ class _SystemRouteBase(unittest.TestCase):
         cls._client = cls._ui.app.test_client()
 
 
-# ════════════════════════════════════════════════════════════════════════════
-#  POST /api/system/open-config-file - 主请求路径
-# ════════════════════════════════════════════════════════════════════════════
+# POST /api/system/open-config-file
 class TestOpenConfigFileEndpoint(_SystemRouteBase):
     _port = 19110
 
@@ -214,14 +204,7 @@ class TestOpenConfigFileEndpoint(_SystemRouteBase):
     @patch("ai_intervention_agent.web_ui_routes.system.subprocess.Popen")
     @patch("ai_intervention_agent.web_ui_routes.system._detect_default_editor")
     def test_popen_oserror_returns_500(self, mock_detect, mock_popen):
-        """Popen 抛 OSError（如权限不足） → 500，错误信息不暴露 stderr。
-
-        R72-B（CodeQL py/stack-trace-exposure 修复）锁定：错误响应仅包含
-        generic "check server logs" 提示，**不能** 把 OSError 的 detail
-        （这里是 "Permission denied"，更恶意的场景下可能包含路径、errno、
-        系统库版本等）回传给客户端——这些都属于"对外可见的 stack-trace 类
-        信息泄漏"。详情写到服务器 log（已经 ``exc_info=True``）。
-        """
+        """Popen 抛 OSError 时返回 500；响应不得含 OSError 详情，仅提示查服务器日志。"""
         mock_detect.return_value = ("/opt/cursor", [])
         mock_popen.side_effect = OSError("Permission denied")
 
@@ -236,12 +219,12 @@ class TestOpenConfigFileEndpoint(_SystemRouteBase):
         self.assertIn(
             "check server logs",
             body["error"].lower(),
-            "R72-B 契约：错误信息必须引导运维去查日志",
+            "错误信息必须引导运维去查日志",
         )
         self.assertNotIn(
             "Permission denied",
             body["error"],
-            "R72-B 契约：OSError 的原始 detail 不能泄漏给客户端",
+            "OSError 的原始 detail 不能泄漏给客户端",
         )
 
     @patch("ai_intervention_agent.web_ui_routes.system.subprocess.Popen")
@@ -423,7 +406,7 @@ class TestSystemHelpers(unittest.TestCase):
 
         paths = _resolve_allowed_paths()
         path_strs = {str(p) for p in paths}
-        # R76 起仅 ``config.toml.default`` 随包发布；JSONC 模板已移除。
+        # 白名单须含 ``config.toml.default`` 模板。
         self.assertTrue(
             any(s.endswith("config.toml.default") for s in path_strs),
             f"default 模板未出现在白名单中: {path_strs}",
@@ -441,14 +424,10 @@ class TestSystemHelpers(unittest.TestCase):
 
 
 # ════════════════════════════════════════════════════════════════════════════
-#  GET /api/system/network-base-url-status — 探测 effective base URL 是否对外可达
+#  GET /api/system/network-base-url-status: 探测 effective base URL 是否对外可达
 # ════════════════════════════════════════════════════════════════════════════
 class TestNetworkBaseUrlStatusEndpoint(_SystemRouteBase):
-    """R77 补测：原 endpoint 在 web_ui_routes/system.py L445-489 完全无覆盖。
-
-    目标：锁定四种 status 推荐的输出契约（``ok`` / ``configure_external_base_url``
-    / ``bind_lan_interface`` + 内部异常 fallback 500）。
-    """
+    """``/api/system/network-base-url-status`` 四种 recommendation 与异常时 500。"""
 
     _port = 19130
 
@@ -551,14 +530,10 @@ class TestNetworkBaseUrlStatusEndpoint(_SystemRouteBase):
 
 
 # ════════════════════════════════════════════════════════════════════════════
-#  GET /api/system/health — K8s probe 友好的综合健康检查
+#  GET /api/system/health: K8s probe 友好的综合健康检查
 # ════════════════════════════════════════════════════════════════════════════
 class TestSystemHealthEndpoint(_SystemRouteBase):
-    """R77 补测：原 endpoint 在 web_ui_routes/system.py L602-681 完全无覆盖。
-
-    目标：锁定三档 status enum（``healthy`` / ``degraded`` / ``unhealthy``）
-    的判定边界，特别是 backpressure / recent-error 数值的强制 int 守卫。
-    """
+    """``/api/system/health`` 的 healthy / degraded / unhealthy 判定。"""
 
     _port = 19131
 
@@ -607,34 +582,26 @@ class TestSystemHealthEndpoint(_SystemRouteBase):
         self.assertFalse(body["checks"]["sse_bus"]["ok"])
 
     def test_payload_carries_no_sensitive_fields(self):
-        """规约：payload 必须不含 prompt 内容 / config 值（只有数值/enum/路径）。
-
-        R121-A 扩展了顶层 schema，加入 ``version`` / ``uptime_seconds`` /
-        ``config_file_path`` 三个**显式非敏感**的诊断字段。本测试同步演进：
-        从"key set 必须严格等于 R53-F 的 3 个字段"改为"key set 必须是
-        R53-F + R121-A 的白名单子集"，并对每个新字段单独断言其类型 +
-        非敏感语义。这样既保留了"不允许偷偷加新字段"的回归保护，也允许
-        R121-A 这种 *显式* 演进。
-        """
+        """health JSON 键在白名单内，不含 prompt 或配置秘密；新字段须为基本类型。"""
         with patch(
             "ai_intervention_agent.enhanced_logging.get_recent_error_stats",
             return_value=(0, 0),
         ):
             resp = self._get()
         body = resp.get_json()
-        # R53-F 原始字段 + R121-A 新增字段 + R132 新增字段，且**只能是这些**
+        # 顶层键只能是白名单这些字段
         allowed_keys = {
-            # R53-F 原 schema
+            # 基础 checks 字段
             "status",
             "ts_unix",
             "checks",
-            # R121-A 新增（每个都有专项类型断言，确保不偷渡敏感字段）
+            # version / uptime / config_file_path
             "version",
             "uptime_seconds",
             "config_file_path",
-            # R132 新增：build info（git_commit / git_branch / git_dirty）
+            # build 子对象
             "build",
-            # CR#15 续：web_ui env override 名单（host/port/language 白名单）
+            # web_ui_env_overrides 白名单键
             "web_ui_env_overrides",
         }
         actual_keys = set(body.keys())
@@ -645,7 +612,7 @@ class TestSystemHealthEndpoint(_SystemRouteBase):
         )
         self.assertIsInstance(body["ts_unix"], int)
 
-        # R121-A 字段类型 + 非敏感性专项断言
+        # 诊断字段类型须为基本类型
         # version 必须是 str 或 None（探测失败可降级），不允许 dict/list 等可
         # 能携带 config 值的复合结构
         if "version" in body:
@@ -663,7 +630,7 @@ class TestSystemHealthEndpoint(_SystemRouteBase):
                 "uptime_seconds 字段必须是数值或 None",
             )
 
-        # config_file_path 必须是字符串路径或 None；同时**不能**是绝对路径
+        # config_file_path 必须是字符串路径或 None；同时不能是绝对路径
         # 之外的任何东西（防止泄漏 dict 化的 config 内容）
         if "config_file_path" in body:
             cfp = body["config_file_path"]
@@ -672,9 +639,7 @@ class TestSystemHealthEndpoint(_SystemRouteBase):
                 "config_file_path 字段必须是字符串或 None",
             )
 
-        # R132：build 必须是 dict 或 None；dict 时严格仅含 git_commit /
-        # git_branch / git_dirty 三个字符串字段——绝不能允许 dict 透出
-        # 任何 config 值 / token / path 之外的复合结构
+        # build 仅允许 git_commit、git_branch、git_dirty 三个字符串键
         if "build" in body:
             build = body["build"]
             self.assertTrue(
@@ -692,9 +657,7 @@ class TestSystemHealthEndpoint(_SystemRouteBase):
                         v, str, f"build.{k} 必须是字符串（含 'unknown' 兜底）"
                     )
 
-        # CR#15 续：web_ui_env_overrides 必须是 dict 或 None；dict 时严格
-        # 仅允许 web_ui 三个白名单 env var key，**绝不**接受任意 key——避
-        # 免未来加新 env override 时悄悄扩面到敏感字段。
+        # web_ui_env_overrides 仅允许 host/port/language 三个 env 键
         if "web_ui_env_overrides" in body:
             overrides = body["web_ui_env_overrides"]
             self.assertTrue(
@@ -720,8 +683,7 @@ class TestSystemHealthEndpoint(_SystemRouteBase):
                     )
 
         # checks 必须是 dict，每个 sub-check 都是 dict 含 ok 字段
-        # 这是 R53-F 已有的 invariant；R121-A 加了 notification 子检查，
-        # 也必须满足同样形态
+        # checks 下每个子项均为含 ok 的 dict（含 notification）
         self.assertIsInstance(body["checks"], dict)
         for check_name, check_value in body["checks"].items():
             self.assertIsInstance(
@@ -737,14 +699,10 @@ class TestSystemHealthEndpoint(_SystemRouteBase):
 
 
 # ════════════════════════════════════════════════════════════════════════════
-#  GET /api/system/recent-logs — ring buffer 最近 N 条 WARN/ERROR 日志摘要
+#  GET /api/system/recent-logs: ring buffer 最近 N 条 WARN/ERROR 日志摘要
 # ════════════════════════════════════════════════════════════════════════════
 class TestSystemRecentLogsEndpoint(_SystemRouteBase):
-    """R77 补测：原 endpoint 在 web_ui_routes/system.py L740-768 完全无覆盖。
-
-    目标：锁定 limit 边界（默认 50 / 上限 _LOG_RING_MAXLEN / 非法值降级），
-    确认正常路径返回 ring buffer 已脱敏快照。
-    """
+    """``/api/system/recent-logs`` 的 limit 边界与脱敏条目。"""
 
     _port = 19132
 

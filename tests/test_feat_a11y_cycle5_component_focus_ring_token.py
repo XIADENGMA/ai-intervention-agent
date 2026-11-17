@@ -1,30 +1,10 @@
-"""a11y-audit-cycle-5 Track C (R259g) · 组件 :focus-visible 必须用
-``--focus-ring-color`` token。
+"""组件 ``:focus-visible`` 必须使用 ``--focus-ring-color`` token。
 
-背景
-----
+全局 ``@layer a11y`` 已用 token；列出的组件不得再硬绑 ``--primary-500``，否则浅色主题
+focus 色不满足 WCAG 1.4.11。
 
-cycle-3 R258 引入 ``--focus-ring-color`` 语义 token，dark = ``#a855f7``
-（reuses primary-500），light = ``#b35a3c``（deeper Anthropic orange，3.78:1
-WCAG 1.4.11 compliant on bg-primary）。``@layer a11y :focus-visible`` 全局
-规则用了新 token，但 8 个具体组件还在硬绑 ``var(--primary-500)`` 或
-``var(--primary-500, #8b5cf6)``，导致 light theme 用户看到的不是 cycle-3
-的 WCAG-compliant 橙色而是 ``#d97757`` (2.50:1 FAIL)。
-
-cycle-5 Track C 把这 8 个组件迁到 ``var(--focus-ring-color, var(--primary-500
-, fallback))`` 三级 fallback，自动继承 R258。
-
-回归契约
---------
-
-8 个组件 selector 必须出现在 ``var(--focus-ring-color, ...)`` 形式的
-``outline:`` 规则中：
-
-1. ``.upload-btn-label``
-2. ``.custom-sound-btn``
-
-未来如果有新组件 ``:focus-visible``，按 §3.ter / §3.quater CONTRIBUTING
-checklist 也应该跟随这个模式。
+回归：各 selector 的 ``outline`` 规则含 ``var(--focus-ring-color, ...)``，且全文件
+``var(--focus-ring-color`` 引用数不低于既有下限。新组件应沿用同一模式。
 """
 
 from __future__ import annotations
@@ -42,7 +22,7 @@ CSS_PATH = (
     / "main.css"
 )
 
-# cycle-5 Track C 迁移的 8 个 selector
+# 必须用 --focus-ring-color 的 selector
 REQUIRED_SELECTORS = [
     ".upload-btn-label",
     ".custom-sound-btn",
@@ -74,7 +54,7 @@ def _has_focus_ring_color_var(body: str) -> bool:
 
 
 class TestRequiredComponentsUseFocusRingColor(unittest.TestCase):
-    """R259g · 8 个组件的 :focus-visible 必须用 var(--focus-ring-color)。"""
+    """列出的组件 ``:focus-visible`` 必须用 ``var(--focus-ring-color)``。"""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -96,19 +76,14 @@ class TestRequiredComponentsUseFocusRingColor(unittest.TestCase):
                 self.assertTrue(
                     any(_has_focus_ring_color_var(body) for body in matching_rules),
                     f"组件 {selector}:focus-visible 应当用 var(--focus-ring-color, "
-                    f"var(--primary-500, fallback)) 三级 fallback，继承 cycle-3 "
-                    f"R258 WCAG-compliant focus 色。当前规则体：\n  "
+                    f"var(--primary-500, fallback)) 三级 fallback，"
+                    f"使用 WCAG 合规的 focus 色。当前规则体：\n  "
                     + "\n  ".join(matching_rules),
                 )
 
 
 class TestRegressionFloor(unittest.TestCase):
-    """R259g 防止 cycle-5 之后 ``--focus-ring-color`` 使用计数倒退。
-
-    cycle-3 R258: @layer a11y 1 处
-    cycle-5 R259g: 8 component 处 → total ≥ 5（按规则块数算，因 8 selector
-    被合并到 4 rules + global a11y rule = 5）
-    """
+    """``var(--focus-ring-color`` 引用数不得低于下限（全局 a11y 规则 + 组件规则块）。"""
 
     def test_focus_ring_color_usage_count_floor(self) -> None:
         css = CSS_PATH.read_text(encoding="utf-8")
@@ -116,8 +91,8 @@ class TestRegressionFloor(unittest.TestCase):
         self.assertGreaterEqual(
             count,
             5,
-            f"CSS 中 var(--focus-ring-color) 引用应 ≥ 5（cycle-3 1 处 + cycle-5 "
-            f"4+ 处）。当前 {count}。若数量下降说明组件迁移被还原，违反 R259g。",
+            f"CSS 中 var(--focus-ring-color) 引用应 ≥ 5（全局规则 1 处 + 组件规则 "
+            f"4+ 处）。当前 {count}。若数量下降说明组件迁移被还原。",
         )
 
 

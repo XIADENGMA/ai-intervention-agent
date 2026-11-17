@@ -1,4 +1,4 @@
-"""R534 regression coverage for one-pass webview platform detection."""
+"""Webview helpers detect the platform in one pass."""
 
 from __future__ import annotations
 

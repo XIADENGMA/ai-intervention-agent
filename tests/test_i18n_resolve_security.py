@@ -1,16 +1,13 @@
-"""locale 查找加固（Batch-1.5 H3）：``resolve(key, lang)`` 绝不能遍历
-``Object.prototype``。
+"""``resolve(key, lang)`` must not walk ``Object.prototype``.
 
-威胁：``resolve`` 按 dotted-key 下潜（``node = node[part]``）。恶意或被污染
-的 locale 对象可以让 ``ui.__proto__.constructor.name`` 泄出 runtime 内部
-（Snyk 对 i18next 有同类 CVE）。即便没有主动攻击，任何 shared dep 污染
-``Object.prototype`` 也会让 ``resolve`` 返回 locale 从未声明的字符串。
+Dotted keys use ``node = node[part]``. A polluted locale object can read
+``ui.__proto__.constructor.name``. Prototype pollution on shared deps can
+return strings the locale never defined.
 
-合约（每段必须）：
-  1. 拒绝 ``__proto__`` / ``constructor`` / ``prototype`` 三个关键字；
-  2. 用 ``Object.prototype.hasOwnProperty.call`` 判断，原型链继承属性
-     （如 ``toString``）不算命中，避免 ``typeof === 'string'`` 兜底把问题
-     降级成 missing-key 掩盖。
+Rules:
+  1. Reject ``__proto__``, ``constructor``, and ``prototype`` as key parts.
+  2. Use ``Object.prototype.hasOwnProperty.call`` so inherited keys (e.g.
+     ``toString``) are misses, not mistaken locale strings.
 """
 
 from __future__ import annotations
@@ -85,7 +82,7 @@ class _ResolveSecurityMixin(unittest.TestCase):
         self.assertEqual(
             out,
             key,
-            f"case={label!r} 泄漏了原型链值: got={out!r}; 期望退化为原始 key {key!r}",
+            f"case={label!r} 泄漏了原型链值：got={out!r}; 期望退化为原始 key {key!r}",
         )
 
     def test_ownership_guard_allows_normal_keys(self) -> None:

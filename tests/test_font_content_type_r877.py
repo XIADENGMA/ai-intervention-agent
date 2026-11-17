@@ -1,23 +1,7 @@
-"""R877: the Content-Type of a Web font does not depend on the host's ``mime.types``.
+"""Web font Content-Type must not depend on the host ``mime.types``.
 
-The Web UI serves the MathJax CHTML fonts (``static/js/output/chtml/fonts/woff-v2/*.woff``) with
-Flask's own static endpoint, and ``send_from_directory`` asks the standard library's ``mimetypes``
-for the type of a file by its extension.  The table that ``mimetypes`` ships with has no ``.woff`` and
-no ``.woff2`` up to Python 3.13 (3.14 added them), so there the answer came from the host:
-``/etc/mime.types`` on Debian and Ubuntu, ``/etc/apache2/mime.types`` on macOS.  A slim Linux image
-has no such file, and the fonts went out as ``application/octet-stream`` there; a host whose file
-still says ``application/x-font-woff`` made it a third value.  Browsers load a web font whatever its
-type says, so nothing visible broke, but the header of the same file differed from host to host.
-
-``web_ui_routes/static.py`` registers ``font/woff`` and ``font/woff2`` (RFC 8081) with ``mimetypes``
-when it is imported.  These tests run a clean interpreter for each scenario, because the type table
-is process-wide state that the pytest process has already filled from its own host:
-
-* a host without any ``mime.types`` file (and, on Python 3.14, without the table's own entries): the
-  shipped font is answered as ``font/woff``;
-* a host whose file says something else for both extensions: ours wins, so the answer is the same
-  everywhere;
-* every font extension that is shipped under ``static/`` is one that gets registered.
+``static.py`` registers ``font/woff`` and ``font/woff2`` on import. Subprocess tests use a clean
+``mimetypes`` table so answers are ``font/woff`` even when the host file is missing or wrong.
 """
 
 from __future__ import annotations
@@ -33,7 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 STATIC_DIR = REPO_ROOT / "src" / "ai_intervention_agent" / "static"
 FONTS_DIR = STATIC_DIR / "js" / "output" / "chtml" / "fonts" / "woff-v2"
 
-# The extensions the ``/fonts/`` route lets through (R112).
+# Extensions allowed on the ``/fonts/`` route.
 FONT_EXTENSIONS = {".woff", ".woff2", ".ttf", ".otf", ".eot", ".ttc"}
 
 CHILD = r"""

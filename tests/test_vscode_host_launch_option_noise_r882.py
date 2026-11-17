@@ -1,24 +1,8 @@
-"""R882: the VS Code host tests do not print VS Code's complaint about ``--no-cached-data``.
+"""Host test wrapper filters VS Code's spurious ``--no-cached-data`` warning from output.
 
-``@vscode/test-electron`` 3 starts the VS Code of the extension host tests with a fixed
-``--no-cached-data`` among its arguments (2.5.2 did not). The command line parser inside VS
-Code turns every ``--no-<name>`` into ``<name>=false``, finds no option called ``cached-data``
-(it knows ``no-cached-data``) and prints one line on every start::
-
-    Warning: 'cached-data' is not in the list of known options, but still passed to Electron/Chromium.
-
-The run is green and the tests are untouched, but that line is in the output of every run, on
-Linux and on macOS, and the output of the host tests is meant to hold nothing but results.
-Our own ``launchArgs`` cannot remove it: ``test-electron`` puts them in front of its fixed
-arguments, and there is no switch to drop one.
-
-``scripts/run_vscode_host_tests.mjs`` (R745) already leaves VS Code's failed network lookups out
-of the output and says how many. It now also leaves out exactly this line, counts it
-apart from the network lines and says so in a note of its own, which names the flag. Any other
-"is not in the list of known options" line stays: a misspelt option of ours must still show.
-
-The tests load the real script in Node: the line filter on samples, and the whole wrapper
-around a stand-in command.
+``test-electron`` passes ``--no-cached-data``; VS Code warns about unknown ``cached-data``.
+``run_vscode_host_tests.mjs`` drops that line, counts it, and still shows other unknown-option warnings.
+Tests load the real script in Node.
 """
 
 from __future__ import annotations
@@ -315,8 +299,7 @@ class TestWrapperAroundACommand(unittest.TestCase):
     def test_a_line_between_a_left_out_line_and_its_stack_ends_the_stack_pass(
         self,
     ) -> None:
-        # R745: the stack of a left-out line goes with it, up to the first other line.
-        # The launch line is such a line, so what follows it is not hidden by accident.
+        # Filtered lines include their stack until the next kept line.
         result = self._run(
             textwrap.dedent(
                 f"""

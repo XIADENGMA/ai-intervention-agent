@@ -120,7 +120,7 @@ def _multi_task_harness(case_js: str) -> str:
 
         function createOptionsContainer(name) {{
           const container = createElement('div', name);
-          // R928: boxes on screen belong to the task they were rendered for (updateOptionsDisplay).
+          // boxes on screen belong to the task they were rendered for (updateOptionsDisplay).
           container.dataset.renderedTaskId = 'task-one';
           container.checkboxes = [
             createCheckbox('option-0', true),

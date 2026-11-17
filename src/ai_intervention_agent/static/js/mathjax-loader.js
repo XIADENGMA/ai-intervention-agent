@@ -12,10 +12,9 @@ window.MathJax = {
     processEnvironments: true,
     packages: { '[+]': ['ams', 'newcommand', 'configmacros'] },
     tags: 'ams',
-    // A formula must not be able to link, restyle or re-id the approval page.
-    // The html extension (\href, \class, \style, \cssId) and \bbox (whose
-    // option takes any CSS) can do all of that, so autoload registers none of
-    // their macros and \require refuses to load them.
+    // Block macros that can link, restyle, or retarget the approval page.
+    // The html extension (\href, \class, \style, \cssId) and \bbox (CSS in options)
+    // can do that, so autoload skips them and \require cannot load them.
     autoload: { html: [], bbox: [] },
     require: { allow: { html: false, bbox: false } }
   },

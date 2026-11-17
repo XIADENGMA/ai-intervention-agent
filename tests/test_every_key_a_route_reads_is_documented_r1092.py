@@ -1,58 +1,13 @@
-"""R1092: the request a route documents is the request the route reads, in both directions.
+"""OpenAPI docs must match what each route actually reads.
 
-R378 asks one question of the write routes: is every parameter the docstring names read by the handler?
-Nothing asked the other one: is every key the handler reads named by the docstring? Whoever writes a client
-from the OpenAPI document (Swagger UI, ``AI_AGENT_ENABLE_SWAGGER=1``) can only use what it names. Seven
-routes read keys it did not name:
+On the Flask test client and ``/apispec_1.json``:
 
-* ``POST /api/update-notification-config`` reads 18 settings and the schema named 10. ``webIcon``,
-  ``webTimeout``, ``autoRequestPermission``, ``soundFile``, ``soundMute``, ``mobileOptimized``,
-  ``mobileVibrate`` and ``barkUrlTemplate`` were missing, and nothing said that every key can also be written
-  in snake_case (the spelling of the configuration file), that camelCase wins when both are given, and that
-  a body with no key it knows changes nothing and still answers ``200``.
-* ``POST /api/test-bark`` reads ``bark_url_template`` and ``POST /api/notify-new-tasks`` reads ``task_ids``
-  (an alias of ``taskIds``): neither was named.
-* ``POST /api/tasks`` reads ``id``, ``message``, ``options`` and ``timeout`` as older names of ``task_id``,
-  ``prompt``, ``predefined_options`` and ``auto_resubmit_timeout``. The error texts said "task_id (or id)", the
-  schema did not.
-* ``POST /api/submit`` takes a form *or* a JSON body. Swagger 2.0 cannot put both in one operation, so only
-  the form fields were described; the JSON keys (``user_input``, ``images``, ...) were nowhere. They are named
-  in the description of the operation now.
-* ``GET /api/events`` reads the query parameter ``last_event_id`` and the header ``Last-Event-ID``: the way a
-  client resumes the stream after a dropped connection (the VS Code extension uses both). Neither was named.
-* ``GET /api/get-notification-config`` answered with a ``config`` object that had no ``properties``, so the
-  response walk of R1091 had nothing to compare. It names its 23 settings now.
-
-Three sentences were wrong, not missing: the ``barkAction`` text sent the reader to the Bark documentation for
-values (``url``, ``copy``, a full address) that are this project's own; the ``barkUrl`` text said the default is
-the day.app address, which is only the placeholder of the settings page (the default is the empty string); and a
-debug line of ``/api/notify-new-tasks`` was labelled ``/api/test-bark``.
-
-The rule, on a real Web UI (the Flask test client, the OpenAPI document served at ``/apispec_1.json``):
-
-* **JSON bodies, at run time.** ``Request.get_json`` is replaced by a version that hands the handler a dict that
-  writes down every name asked of it (``get``, ``[]``, ``in``, ``pop``, ``setdefault``). Each of the 12 routes
-  that read a JSON body is called once with a body that reaches the code which reads it, and the names it
-  asked for must be the properties of its body schema, and every property of the schema must have been
-  asked for (R378's question, answered by running the route instead of searching its text for the string:
-  R1071 showed that a string can be in the function for another reason). A route that walks its whole
-  body (``items()``, iteration) reads keys the recorder cannot name, and fails.
-* **Query parameters, headers and form fields, from the source.** A route function's ``request.args`` /
-  ``request.headers`` / ``request.form`` / ``request.files`` reads with a literal name, found with ``ast``, are
-  the ``in: query`` / ``in: header`` / ``in: formData`` parameters of its docstring, and each such parameter is
-  read.
-* **No route escapes the scan.** The write routes that call a JSON reader are exactly the routes of the
-  table; every other write route is named in ``READS_NO_JSON_BODY``, so a new route has to be classified.
-* **Enums.** The four request properties that list an ``enum`` (``language``, ``level``, ``provider``,
-  ``reason``) are sent each listed value, which the route must accept (``200``), and a value that is not
-  listed, which it must refuse (``400``: a route that takes anything lists nothing). A request enum that is
-  not in the table fails, so a new one has to be checked. The calls change the interface language and the
-  log level of the process; both are put back.
-
-Two spellings: ``POST /api/update-notification-config`` takes ``webEnabled`` and ``web_enabled`` for the same
-setting. The schema names the camelCase keys and the description says every key can also be written in
-snake_case; the scan accepts the snake_case twin of a named key for that route only, and checks the description
-says so.
+* JSON: instrument ``Request.get_json`` to record key access; each JSON route is called once; schema
+  properties and recorded names must agree both ways.
+* Query, header, form: ``ast`` literal reads must match docstring parameters, and each parameter must be read.
+* Every write route is in the JSON table or ``READS_NO_JSON_BODY``.
+* Documented request enums get valid and invalid samples; language and log level are restored.
+* ``POST /api/update-notification-config`` may document camelCase and snake_case pairs when the description says so.
 """
 
 from __future__ import annotations
@@ -637,9 +592,7 @@ ENUM_CALLS = [
         stub_the_notification_manager,
     ),
     EnumCall("/api/tasks/{task_id}/extend", "reason", {"seconds": 10}),
-    # R1095: the two Bark settings that have a fixed list of values, on the route that saves them
-    # and on the route that tests them. A value off the list is a 400 on both; a config file takes
-    # the same typo and falls back to ``default`` (tests/test_bark_options_r1095.py).
+    # Bark enum settings: off-list values are 400; config file typos fall back (tests/test_bark_options_r1095.py).
     EnumCall(
         "/api/update-notification-config",
         "barkLevel",
@@ -664,9 +617,7 @@ ENUM_CALLS = [
         {"bark_device_key": "r1092-key"},
         stub_the_bark_push,
     ),
-    # R1100: what the loop says after the last follow-up sentence. A word off the list is a 400; a
-    # config file takes the same typo and falls back to ``escalate``
-    # (tests/test_prompt_switching_page_r1100.py).
+    # Feedback resubmit_mode enum; config typos fall back (tests/test_prompt_switching_page_r1100.py).
     EnumCall(
         "/api/update-feedback-config",
         "resubmit_mode",

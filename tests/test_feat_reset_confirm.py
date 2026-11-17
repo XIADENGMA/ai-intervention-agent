@@ -1,33 +1,8 @@
-"""``feat-reset-confirm`` 回归契约：
+"""设置页"重置"须先 ``window.confirm``，取消则不改动状态。
 
-"重置设置"按钮必须先弹二次确认，用户取消即 noop。
-
-背景
-----
-用户偏好："web 页面上设置页面的重置设置点击后应该需要二次确认。"
-
-重置设置是破坏性操作——一键覆盖全部本地通知偏好。误点曾导致"全部偏好
-被刷掉、只能手工逐项再调一遍"的痛点。
-
-实现要点
---------
-- 复用 ``quick_phrases.js`` 的 ``window.confirm`` + i18n 文案范式：最小变更面、
-  与既有删除短语 / 全量替换确认一致。
-- 三个 locale 都加 ``settings.resetConfirm`` + ``settings.resetCancelled``。
-- 用户取消（confirm 返回 false）时立即 ``return``，**不**触碰 ``this.settings``、
-  也**不**调用 ``saveSettings`` / ``updateUI`` / ``applySettings``。
-
-测试覆盖
---------
-1. ``resetSettings`` 函数体里**先**出现 ``window.confirm`` 调用，**后**才出现
-   状态修改三件套（``this.settings = ... defaultSettings``、``saveSettings``、
-   ``updateUI``）。
-2. confirm 返回 false 时必须 ``return``，不能继续走重置路径。
-3. en / zh-CN / pseudo 三个 locale 都注册 ``settings.resetConfirm`` 和
-   ``settings.resetCancelled``。
-4. ``_tl`` (i18n 帮助函数) 用于取文案，避免硬编码导致中文用户看到英文。
-5. confirm 消息从 i18n key 取（而不是裸字符串），通过 ``_tl("settings.resetConfirm", ...)``
-   调用站可观察。
+``resetSettings`` 先 confirm，再改 ``this.settings`` / ``saveSettings`` / ``updateUI``；
+cancel 时 ``return``。en / zh-CN / pseudo 均有 ``settings.resetConfirm`` 与
+``settings.resetCancelled``；文案经 ``_tl`` 读取。
 """
 
 from __future__ import annotations

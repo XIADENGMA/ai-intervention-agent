@@ -102,7 +102,7 @@ class InvalidTransition(ValueError):
 
 
 class StateMachine:
-    """最小可用状态机：校验迁移合法性 + 订阅变化。"""
+    """校验合法迁移并通知订阅者。"""
 
     def __init__(self, kind: str, *, initial: str) -> None:
         if kind not in TRANSITIONS:

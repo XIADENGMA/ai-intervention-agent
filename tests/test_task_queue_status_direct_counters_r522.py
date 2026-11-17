@@ -1,4 +1,4 @@
-"""R522 regression coverage for direct task status counters."""
+"""任务状态计数器直接维护，不走间接聚合。"""
 
 from __future__ import annotations
 
@@ -68,9 +68,11 @@ class TestTaskQueueStatusDirectCountersSource(unittest.TestCase):
             self.assertIn('"active": active', method_src)
             self.assertIn('"completed": completed', method_src)
 
-    def test_docstrings_record_r522_reason(self) -> None:
-        self.assertIn("R522", TaskQueue.get_all_tasks_with_stats.__doc__ or "")
-        self.assertIn("R522", TaskQueue.get_task_count.__doc__ or "")
+    def test_docstrings_describe_direct_status_counters(self) -> None:
+        stats_doc = TaskQueue.get_all_tasks_with_stats.__doc__ or ""
+        count_doc = TaskQueue.get_task_count.__doc__ or ""
+        self.assertIn("read_lock", stats_doc)
+        self.assertIn("分桶", count_doc)
 
 
 if __name__ == "__main__":
