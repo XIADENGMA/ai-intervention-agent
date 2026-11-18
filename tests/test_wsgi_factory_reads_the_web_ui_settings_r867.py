@@ -4,7 +4,8 @@ The MCP server starts the Web UI as a child process and puts what it reads from 
 on that process's command line: ``--host`` (``network_security.bind_interface``), ``--port``
 (``web_ui.port``), ``--external-base-url`` (``web_ui.external_base_url``), ``--mdns-hostname``
 (``mdns.hostname``) and ``--trusted-hosts`` (``network_security.trusted_hosts``).  The ``Host``
-names the Web UI accepts (Flask's ``TRUSTED_HOSTS``) are made from those five at construction.
+names the Web UI accepts (Flask's ``TRUSTED_HOSTS``) are made from four of those five at
+construction; the port is no part of a name, it goes into the origins that may write.
 ``ai_intervention_agent.web_ui_wsgi:create_app``, the entrypoint ``docs/deployment.md`` gives for
 Waitress and Gunicorn behind a reverse proxy, built ``WebFeedbackUI(prompt="", ...)`` with the
 constructor's defaults, so none of the five reached it: the setting the guides tell the reader to
@@ -228,6 +229,16 @@ class TestTheFactoryReadsTheSettings:
         assert NAME in first.config["TRUSTED_HOSTS"]
         assert "another.example" not in first.config["TRUSTED_HOSTS"]
 
+    def test_an_external_base_url_set_later_needs_a_new_app(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        configure()
+        first = web_ui_wsgi.create_app()
+        configure(external=f"https://{NAME}")
+        assert NAME not in accepted(first)
+        monkeypatch.setattr(web_ui_wsgi, "_app", None)
+        assert NAME in accepted(web_ui_wsgi.create_app())
+
     def test_the_lazy_application_builds_the_same_app(self) -> None:
         configure(trusted=(NAME,))
         seen: list[str] = []
@@ -399,6 +410,32 @@ class TestTheSameFiveValues:
             : WebFeedbackUI.__init__.__code__.co_argcount
         ]
         assert set(factory_values()) <= set(parameters)
+
+
+class TestWhatThePortDecides:
+    """The port is no part of a ``Host`` name; it goes into the origins that may write."""
+
+    @staticmethod
+    def constructed(port: int) -> WebFeedbackUI:
+        return WebFeedbackUI(
+            prompt="", auto_resubmit_timeout=0, host="0.0.0.0", port=port
+        )
+
+    def test_two_ports_give_the_same_host_names_and_other_origins(self) -> None:
+        first, second = self.constructed(18401), self.constructed(18402)
+        assert first.app.config["TRUSTED_HOSTS"] == second.app.config["TRUSTED_HOSTS"]
+        assert "http://localhost:18401" in first._write_origin_allowlist
+        assert "http://localhost:18401" not in second._write_origin_allowlist
+
+    def test_the_module_text_says_what_each_setting_decides(self) -> None:
+        text = " ".join((web_ui_wsgi.__doc__ or "").split())
+        assert (
+            "The bind host, ``mdns.hostname``, ``external_base_url`` and "
+            "``trusted_hosts`` set the accepted ``Host`` names." in text
+        )
+        assert (
+            "The port and ``external_base_url`` set the origins that may write." in text
+        )
 
 
 # ------------------------------------------------------------------- the guides

@@ -11,11 +11,25 @@ from tomlkit.exceptions import TOMLKitError
 from tomlkit.items import AoT, Table
 
 from ai_intervention_agent.enhanced_logging import EnhancedLogger
+from ai_intervention_agent.exceptions import ConfigValidationError
 
 if TYPE_CHECKING:
     pass
 
 logger = EnhancedLogger(__name__)
+
+
+def is_config_content_error(error: BaseException) -> bool:
+    """错误出在配置文件的内容上吗：编码不对、TOML 语法错、键重复、结构不合要求。
+
+    这类错误改文件里的一行就能修好，日志里一行说明就够，不需要调用栈。读不到文件
+    （没有权限、被别的进程占着）不算。
+
+    同一个键写两次（含 ``[a.x]`` 压在已有的值 ``x`` 上、内联表里的键重复）抛的
+    KeyAlreadyPresent 不是 ValueError，它只继承 TOMLKitError。
+    """
+    return isinstance(error, ValueError | ConfigValidationError | TOMLKitError)
+
 
 # 文档里的一段，tomlkit 给出的是 Table，或者 OutOfOrderTableProxy：同一段由几处拼成时（用点号键写
 # ``notification.sound_volume = 80`` 又接着写 ``notification.enabled = true``，或者 ``[a]`` 被别的表隔开后

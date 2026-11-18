@@ -201,6 +201,15 @@ class TestTheWordsFollowTheState:
         assert got["words"] == ENGLISH_FALLBACK[state]
 
     @pytest.mark.parametrize("state", ALL_STATES)
+    def test_a_description_that_is_not_translated_is_the_english_text_of_the_locale(
+        self, state: str
+    ) -> None:
+        (got,) = _run([state], missing=True)
+        english = _status_strings("en")[LONG_KEY[state]]
+        assert got["title"] == english
+        assert got["aria"] == english
+
+    @pytest.mark.parametrize("state", ALL_STATES)
     def test_words_that_are_translated_to_nothing_fall_back_to_english(
         self, state: str
     ) -> None:

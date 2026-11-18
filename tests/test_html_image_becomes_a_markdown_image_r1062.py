@@ -405,7 +405,7 @@ class TestTheDocsSayWhatHappens:
             ),
             (
                 "docs/configuration.zh-CN.md",
-                "随后消息里会用一张 Markdown 图片取代它，只保留标签的 `alt` 文本",
+                "标签会被一张 Markdown 图片取代，只保留标签的 `alt` 文本",
             ),
             (
                 "docs/mcp_tools.md",

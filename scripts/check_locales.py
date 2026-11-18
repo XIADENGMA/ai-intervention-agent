@@ -7,8 +7,8 @@
 
 单独运行：``uv run python scripts/check_locales.py``
 
-退出码：0 一致；1 有不一致（ stdout 列错误）；2 必需 locale 文件缺失
-（configuration drift，exit 2 代替过去的 silent skip）。
+退出码：0 一致；1 有不一致（错误列在 stdout）；2 找不到必需的 locale 文件
+（此时报错，不再静默跳过）。
 """
 
 from __future__ import annotations
@@ -157,21 +157,17 @@ def main() -> int:
     ]
     missing = [(path, label) for path, label in required_paths if not path.exists()]
     if missing:
-        print(
-            "ERROR: missing required locale resources (configuration drift, "
-            "not 'OK' — failing loud):",
-            file=sys.stderr,
-        )
+        print("错误：找不到必需的 locale 文件：", file=sys.stderr)
         for path, label in missing:
             rel = path.relative_to(root).as_posix()
             print(
-                f"  - {label}: {rel}\n    Resolved absolute path: {path}",
+                f"  - {label}: {rel}\n    绝对路径：{path}",
                 file=sys.stderr,
             )
         print(
-            "\nThese resources are project core (i18n source of truth). If a\n"
-            "refactor moved them, update the paths in main() of\n"
-            "scripts/check_locales.py (and any matching CI gate).",
+            "\n这些文件是 i18n 的唯一来源。文件缺失是错误，不能当作检查通过。\n"
+            "如果重构移动了它们，请改 scripts/check_locales.py 里 main() 的路径，\n"
+            "并同步改 CI gate 里对应的路径。",
             file=sys.stderr,
         )
         return 2

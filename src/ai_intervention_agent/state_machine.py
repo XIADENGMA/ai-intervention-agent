@@ -7,7 +7,7 @@ from typing import Any
 
 
 class ConnectionStatus:
-    """连接状态机（SSE / WebSocket / 轮询 fallback）。"""
+    """连接状态机（SSE 与轮询兜底）。"""
 
     IDLE = "idle"
     CONNECTING = "connecting"

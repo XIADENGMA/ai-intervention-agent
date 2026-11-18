@@ -27,11 +27,11 @@
       "resubmitModeEscalate": "一直用最后一句",
       "resubmitModeRotate": "从头再来",
       "resubmitModeHint": "决定最后一句之后的自动回复说什么。一直用最后一句适合越催越严的场景；从头再来会把整个列表再走一遍。",
-      "followupRound": "第 {{number}} 次",
+      "followupRound": "第 {{number}} 次自动回复",
       "followupPlaceholder": "这一次发给 AI 的话",
-      "followupMoveUp": "把第 {{number}} 次上移",
-      "followupMoveDown": "把第 {{number}} 次下移",
-      "followupRemove": "删除第 {{number}} 次",
+      "followupMoveUp": "把第 {{number}} 次自动回复上移",
+      "followupMoveDown": "把第 {{number}} 次自动回复下移",
+      "followupRemove": "删除第 {{number}} 次自动回复",
       "followupAdd": "添加一句",
       "followupEmpty": "没有后续句子，每次都用上面的内容。",
       "presetsSummary": "特定提问换一种附加语",
@@ -88,12 +88,12 @@
       "levelTimeSensitive": "时效性",
       "levelPassive": "被动",
       "levelCritical": "重要警告",
-      "levelHint": "主动（默认）：亮屏并响铃。时效性：可以突破专注模式。被动：只加入通知列表，不亮屏、不响铃。重要警告：静音时也响铃，需要先在 Bark 里允许「重要警告」。",
+      "levelHint": "主动（默认）：亮屏并响铃。时效性：可以突破专注模式。被动：只加入通知列表，不亮屏、不响铃。重要警告：静音时也响铃，需要先在 iOS 里为 Bark 允许「重要警告」。",
       "volume": "重要警告音量",
       "volumeHint": "0 到 10，只在「重要警告」级别下生效。",
       "sound": "铃声",
       "soundPlaceholder": "minuet",
-      "soundHint": "Bark 里的铃声名称（字母、数字、点、短横线、下划线，最长 64 个字符）。留空则用 Bark 里选的铃声。",
+      "soundHint": "Bark 里的铃声名称（字母、数字、点、连字符、下划线，最长 64 个字符）。留空则用 Bark 里选的铃声。",
       "call": "持续响铃 30 秒",
       "callHint": "铃声重复约 30 秒，不只响一次。",
       "sectionContent": "推送内容",
@@ -126,6 +126,7 @@
     },
     "hint": {
       "loading": "加载中…",
+      "loaded": "已加载",
       "synced": "已保存",
       "notPersisted": "已生效，但没有写入配置文件：文件无法解析。请修好文件后再保存一次。",
       "syncing": "保存中…",
@@ -194,8 +195,8 @@
       "submit": "发送回复"
     },
     "toast": {
-      "configFallback": "没能读取设置，已改用提问自带的内容",
-      "configFallbackReason": "没能读取设置，已改用提问自带的内容（{{reason}}）"
+      "configFallback": "没能读取当前提问，已改用提问自带的内容",
+      "configFallbackReason": "没能读取当前提问，已改用提问自带的内容（{{reason}}）"
     },
     "status": {
       "connected": "已连接",
@@ -220,7 +221,7 @@
     },
     "clipboard": {
       "empty": "剪贴板为空，请先复制一段代码。",
-      "noCode": "插入失败：剪贴板里没有代码",
+      "notInserted": "没能插入代码",
       "inserted": "已插入剪贴板内容",
       "insertFailed": "插入代码失败：{{reason}}"
     },

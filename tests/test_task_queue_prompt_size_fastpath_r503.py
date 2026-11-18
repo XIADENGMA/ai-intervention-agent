@@ -72,7 +72,7 @@ class TestPromptUtf8GuardBehavior(unittest.TestCase):
             self.assertTrue(ok)
             self.assertGreaterEqual(fake_warn.call_count, 1)
             self.assertIn(
-                "warn 阈值", "\n".join(str(c) for c in fake_warn.call_args_list)
+                "警告阈值", "\n".join(str(c) for c in fake_warn.call_args_list)
             )
         finally:
             q.stop_cleanup()

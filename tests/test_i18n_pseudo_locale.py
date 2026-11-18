@@ -147,11 +147,9 @@ class TestPseudoStructuralParity:
             # 解析成多参传递）。
             reason: str = (
                 f"en locale missing: {en_path}\n"
-                f"  This is configuration drift (i18n single-source missing),\n"
-                f"  not 'OK'. The test fails loud instead of skipping.\n"
-                f"  Either restore the file or\n"
-                f"  update WEB_EN/VSCODE_EN at top of "
-                f"tests/test_i18n_pseudo_locale.py."
+                f"  A missing file is a failure, not a skip.\n"
+                f"  Restore the file, or update WEB_EN and VSCODE_EN at the top "
+                f"of tests/test_i18n_pseudo_locale.py."
             )
             pytest.fail(reason)
         assert pseudo_path.is_file(), (
@@ -205,7 +203,7 @@ class TestEveryLeafTransformed:
                 missing_paths.append(f"pseudo={pseudo_path}")
             reason: str = (
                 f"locale file(s) missing: {', '.join(missing_paths)}\n"
-                f"  This is configuration drift; the test fails loud.\n"
+                f"  A missing file is a failure, not a skip.\n"
                 f"  Restore the missing files or fix the path constants in "
                 f"tests/test_i18n_pseudo_locale.py."
             )

@@ -133,6 +133,20 @@ class TestEvaluatePassPaths(unittest.TestCase):
         self.assertEqual(v["results"][0]["verdict"], "pass")
         self.assertLess(v["results"][0]["delta_ms"], 0)
 
+    def test_the_pass_line_names_a_slowdown_not_a_band(self) -> None:
+        # The gate lets a run be slower by the tolerance and never fails a faster one,
+        # so the line must not promise a two-sided band.
+        cur = {"a": _make_bench(50.0), "b": _make_bench(104.0)}
+        base = {"a": _make_bench(100.0), "b": _make_bench(100.0)}
+        v = perf_gate.evaluate(current=cur, baseline=base)
+        messages = {r["name"]: r["message"] for r in v["results"]}
+
+        self.assertTrue(v["ok"])
+        self.assertNotIn("±", messages["a"])
+        self.assertIn("is no more than 30.00ms slower than baseline", messages["a"])
+        self.assertIn("Δ=-50.00ms", messages["a"])
+        self.assertIn("Δ=+4.00ms", messages["b"])
+
     def test_within_pct_threshold_passes(self) -> None:
         # 100ms baseline + 30% pct + 5ms abs → 容忍 30ms（max 30 vs 5）
         # 130ms 是边界值（恰好 ≤ 30ms 增长），按定义 PASS
@@ -245,6 +259,40 @@ class TestEvaluateEdgeVerdicts(unittest.TestCase):
         base = {"a": _make_bench(100.0)}
         v = perf_gate.evaluate(current=cur, baseline=base)
         self.assertEqual(v["results"][0]["verdict"], "error")
+
+    def test_the_lines_of_new_and_dropped_say_what_the_gate_does(self) -> None:
+        cur = {"fresh": _make_bench(10.0)}
+        base = {"gone": _make_bench(10.0)}
+        v = perf_gate.evaluate(current=cur, baseline=base)
+        messages = {r["name"]: r["message"] for r in v["results"]}
+
+        self.assertIn(
+            "is not in the baseline. Run --update-baseline to record it.",
+            messages["fresh"],
+        )
+        self.assertIn(
+            "is in the baseline but not in the current results", messages["gone"]
+        )
+        # a dropped benchmark fails the gate, as the line says; a new one does not
+        self.assertIn("counts a dropped benchmark as a failure", messages["gone"])
+        self.assertFalse(v["ok"])
+        self.assertEqual([r["name"] for r in v["regressions"]], ["gone"])
+        for text in messages.values():
+            self.assertNotIn("``", text)
+            self.assertNotIn("—", text)
+
+    def test_the_line_of_an_error_says_it_does_not_fail_the_gate(self) -> None:
+        cur = {"a": {"median_ms": None, "iterations": 0}}
+        base = {"a": _make_bench(100.0)}
+        v = perf_gate.evaluate(current=cur, baseline=base)
+        message = v["results"][0]["message"]
+
+        self.assertIn(
+            "the current median is None and the baseline median is 100.0", message
+        )
+        self.assertIn("This row does not fail the gate.", message)
+        self.assertTrue(v["ok"])
+        self.assertNotIn("—", message)
 
 
 class TestRunEntryPoint(unittest.TestCase):

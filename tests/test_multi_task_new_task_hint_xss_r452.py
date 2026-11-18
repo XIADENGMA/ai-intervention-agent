@@ -10,6 +10,8 @@ import textwrap
 import unittest
 from pathlib import Path
 
+from tests.test_new_task_notification_language_r822 import english_new_questions
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MULTI_TASK_JS = (
     REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "multi_task.js"
@@ -293,6 +295,34 @@ def test_new_task_hint_translation_is_text_not_html() -> None:
         "maliciousInnerHTMLWrites": 0,
         "svgInnerHTMLWrites": 1,
     }
+
+
+def _hint_text(count: int, i18n: str) -> str:
+    return _run_node(
+        _multi_task_harness(
+            f"""
+            window.AIIA_I18N = {i18n};
+            showNewTaskVisualHint({count});
+            const hint = window.__appendedToBody.find((entry) => entry.id === 'new-task-hint');
+            process.stdout.write(hint.children[1].textContent);
+            """
+        )
+    )
+
+
+@unittest.skipUnless(_node_available(), "node runtime unavailable")
+def test_new_task_hint_without_a_translation_is_the_english_text_of_the_locale() -> (
+    None
+):
+    # ``_t`` answers with the key when it has no entry; the hint must show a sentence instead.
+    no_answers = {
+        "the key": "{ t(key) { return key; } }",
+        "nothing": "{ t() { return ''; } }",
+        "no module": "undefined",
+    }
+    for count in (1, 3):
+        for name, i18n in no_answers.items():
+            assert _hint_text(count, i18n) == english_new_questions(count), name
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")

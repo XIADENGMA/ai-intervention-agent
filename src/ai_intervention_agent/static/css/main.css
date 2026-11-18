@@ -1582,8 +1582,8 @@ h1 {
   padding: 0 1rem 0.5rem;
 }
 
-/* The notes of a fold start at its left edge: the 3 rem indent of a setting description lines it
-   up with the words of a check box, and there is no check box here. */
+/* The notes of a fold start at its left edge: the indent of a setting description lines it up
+   with the words of a check box, and there is no check box here. */
 .prompt-fold .setting-description {
   margin-left: 0;
 }

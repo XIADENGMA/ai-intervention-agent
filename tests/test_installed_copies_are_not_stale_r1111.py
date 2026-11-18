@@ -36,7 +36,7 @@ FOLDERS = ("css", "js", "locales")
 BASE_TIME = 1_700_000_000.0
 INSTALL_GAP = 0.071
 """The largest gap between a copy and its source that a fresh ``uv`` install of the wheel showed."""
-WARNING_TEXT = "stale minified asset"
+WARNING_TEXT = "压缩版资源已过期"
 
 
 class TestWhatIsStale:

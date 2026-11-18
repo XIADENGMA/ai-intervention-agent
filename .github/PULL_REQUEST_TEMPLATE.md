@@ -35,11 +35,11 @@ Fixes #
 
 ## Touched areas
 
-- [ ] Web UI (`src/ai_intervention_agent/static/`, `templates/`, `web_ui*.py`)
+- [ ] Web UI (in `src/ai_intervention_agent/`: `static/`, `templates/`, `web_ui*.py`)
 - [ ] VS Code extension (`packages/vscode/`)
-- [ ] MCP server / runtime (`task_queue.py`, `web_ui_routes/`)
-- [ ] i18n (`static/locales/`, `packages/vscode/locales/`, `l10n/`, `package.nls*.json`)
-- [ ] CI / release (`.github/workflows/`, `scripts/ci_gate.py`, `package_vscode_vsix.mjs`)
+- [ ] MCP server / runtime (in `src/ai_intervention_agent/`: `task_queue.py`, `web_ui_routes/`)
+- [ ] i18n (`src/ai_intervention_agent/static/locales/`, `packages/vscode/locales/`, `packages/vscode/l10n/`, `packages/vscode/package.nls*.json`)
+- [ ] CI / release (`.github/workflows/`, `scripts/ci_gate.py`, `scripts/package_vscode_vsix.mjs`)
 - [ ] Documentation (`README*.md`, `docs/**`)
 
 ## Screenshots

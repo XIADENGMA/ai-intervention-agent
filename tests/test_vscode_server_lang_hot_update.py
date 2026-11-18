@@ -75,7 +75,7 @@ class TestRuntimeBehaviour:
             textwrap.dedent(
                 """
             const calls = {
-              setLang: [], retranslate: 0, rerender: 0, postMessage: [],
+              setLang: [], retranslate: 0, status: 0, rerender: 0, postMessage: [],
             };
             let currentLang = '__START__';
 
@@ -92,6 +92,7 @@ class TestRuntimeBehaviour:
             function getAutoLanguage() { return 'zh-TW'; }
             function ensureLocaleRegistered() { return true; }
             function retranslateAllI18nElements() { calls.retranslate += 1; }
+            function rerenderServerStatus() { calls.status += 1; }
             function rerenderSettingsDynamicText() { calls.rerender += 1; }
 
             let _serverLangLastApplied = '';
@@ -127,6 +128,8 @@ class TestRuntimeBehaviour:
         # zh-CN → en → auto(=zh-TW) 各切换一次；重复值与空值都不切
         assert calls["setLang"] == ["zh-CN", "en", "zh-TW"]
         assert calls["retranslate"] == 3
+        # Every switch paints the connection state again after the retranslation.
+        assert calls["status"] == 3
         assert calls["rerender"] == 3
         # langDetected 只在值变化时回传，auto 以原值回传给宿主
         langs = [m.get("language") for m in calls["postMessage"]]
@@ -136,6 +139,7 @@ class TestRuntimeBehaviour:
         calls = self._run_case(start_lang="pseudo")
         assert calls["setLang"] == [], "伪语言不得被服务端语言（含 auto）覆盖"
         assert calls["retranslate"] == 0
+        assert calls["status"] == 0
         assert calls["rerender"] == 0
         langs = [m.get("language") for m in calls["postMessage"]]
         assert langs == ["zh-CN", "en", "auto"], "宿主侧文案仍需跟随服务端语言"

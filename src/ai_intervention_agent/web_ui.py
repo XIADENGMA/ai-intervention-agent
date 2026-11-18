@@ -52,6 +52,7 @@ from flask_compress import Compress
 from flask_cors import CORS
 
 from ai_intervention_agent import task_queue_singleton
+from ai_intervention_agent import web_ui_markdown_sandbox as _md_sandbox
 from ai_intervention_agent.enhanced_logging import (
     EnhancedLogger,
     configure_logging_from_config,
@@ -342,6 +343,8 @@ _MD_EXTENSION_CONFIGS: dict[str, dict[str, Any]] = {
 # 队列 10 MB 的硬上限约束，500 万字符 45 s 还没渲染完（单核占满，进程 41 → 480 MiB）；
 # 带语言标注的大代码块还会让 Pygments 的行内样式把响应撑到 9 MB（40 万字符的 Python
 # 围栏）。超限的消息退回成转义后的纯文本，内容完整，只是没有格式。
+# 没超限的消息里，2,000 字符及以上或含 64 个连续相同字符的，在子进程里渲染，限时 5 s
+# （见 ``web_ui_markdown_sandbox``）：有些文本让 ``markdown`` 渲染几十秒甚至不结束。
 _MD_RENDER_MAX_CHARS: int = 200_000
 
 
@@ -355,6 +358,11 @@ def _render_plain_text_fallback(text: str) -> str:
     import html
 
     return '<pre class="aiia-plain-prompt"><code>' + html.escape(text) + "</code></pre>"
+
+
+def _warn_plain_text(length: int, what: str, detail: str = "") -> None:
+    """记一行日志：这条消息改用纯文本显示。只记长度，不记消息内容。"""
+    logger.warning(f"{length} 字符的消息{what}{detail}，改用纯文本显示")
 
 
 _RTL_LANG_PREFIXES: frozenset[str] = frozenset(
@@ -628,7 +636,7 @@ class WebFeedbackUI(
             self._task_queue_runtime_hooks_registered = True
 
     def _init_swagger_lazy(self) -> None:
-        """``AI_AGENT_ENABLE_SWAGGER`` 为真时懒加载 ``flasgger`` 并挂载 ``/apidocs/``。"""
+        """``AI_AGENT_ENABLE_SWAGGER`` 为真时，``__init__`` 才导入 ``flasgger`` 并挂载 ``/apidocs/``；默认不导入。"""
         from flasgger import Swagger
 
         Swagger(
@@ -683,24 +691,45 @@ class WebFeedbackUI(
 
         创建 ``_md_lock`` 与容量 16 的 LRU ``_md_cache``；``self.md`` 在首次
         ``render_markdown`` 时才构造，避免冷启动 import ``markdown``。
+        ``_md_sandbox_lock`` 让子进程一次只跑一个。
         """
         self._md_lock = threading.Lock()
+        self._md_sandbox_lock = threading.Lock()
         self.md: Any = None
 
         self._md_cache: dict[str, str] = {}
         self._md_cache_capacity: int = 16
+
+    def _md_cache_get(self, text: str) -> str | None:
+        """查缓存并把命中的条目挪到最新。调用方要持有 ``_md_lock``。"""
+        cached = self._md_cache.get(text)
+        if cached is not None:
+            self._md_cache.pop(text)
+            self._md_cache[text] = cached
+        return cached
+
+    def _md_cache_put(self, text: str, html: str) -> None:
+        """写缓存，满了先删最旧的。调用方要持有 ``_md_lock``。"""
+        if len(self._md_cache) >= self._md_cache_capacity:
+            oldest_key = next(iter(self._md_cache))
+            self._md_cache.pop(oldest_key, None)
+        self._md_cache[text] = html
 
     def render_markdown(self, text: str) -> str:
         """把 Markdown 转成 HTML；空串返回 ``""``。
 
         同一条 ``text`` 走 LRU 缓存（key 为全文，容量 16）。``_md_lock`` 串行
         ``reset`` + ``convert``。超过 ``_MD_RENDER_MAX_CHARS`` 时返回转义后的
-        ``<pre><code>``，不进缓存。原始 HTML 标签当文字，仅 ``<br>`` 为换行。
+        ``<pre><code>``，不进缓存。``needs_sandbox`` 选中的文本交给子进程渲染，
+        见 ``_render_markdown_in_sandbox``。库抛出异常时也返回纯文本，并进缓存：
+        调用方不会收到异常。原始 HTML 标签当文字，仅 ``<br>`` 为换行。
         """
         if not text:
             return ""
         if len(text) > _MD_RENDER_MAX_CHARS:
             return _render_plain_text_fallback(text)
+        if _md_sandbox.needs_sandbox(text):
+            return self._render_markdown_in_sandbox(text)
         with self._md_lock:
             if self.md is None:
                 import markdown
@@ -710,19 +739,53 @@ class WebFeedbackUI(
                     extension_configs=_MD_EXTENSION_CONFIGS,
                 )
 
-            cached = self._md_cache.get(text)
+            cached = self._md_cache_get(text)
             if cached is not None:
-                self._md_cache.pop(text)
-                self._md_cache[text] = cached
                 return cached
 
-            self.md.reset()
-            html = str(self.md.convert(text))
+            try:
+                self.md.reset()
+                html = str(self.md.convert(text))
+            except Exception as exc:
+                # 例如嵌套太深的列表让库抛出 ``RecursionError``。实例的状态不可信，丢掉，下次重建。
+                self.md = None
+                _warn_plain_text(len(text), "渲染出错", f"（{type(exc).__name__}）")
+                html = _render_plain_text_fallback(text)
 
-            if len(self._md_cache) >= self._md_cache_capacity:
-                oldest_key = next(iter(self._md_cache))
-                self._md_cache.pop(oldest_key, None)
-            self._md_cache[text] = html
+            self._md_cache_put(text, html)
+            return html
+
+    def _render_markdown_in_sandbox(self, text: str) -> str:
+        """在子进程里渲染可能很慢的文本；超时或失败时返回纯文本。
+
+        ``_md_sandbox_lock`` 让子进程一次只跑一个，等锁的调用在轮到时先查缓存。
+        ``_md_lock`` 只在查、写缓存时持有，子进程运行期间，短消息照常渲染。
+        超时和失败的结果同样进缓存，面板轮询同一条消息不会反复起子进程；
+        子进程起不来（``unavailable``）不进缓存，下一次再试。
+        """
+        with self._md_sandbox_lock:
+            with self._md_lock:
+                cached = self._md_cache_get(text)
+            if cached is not None:
+                return cached
+
+            result = _md_sandbox.render_in_sandbox(
+                text, _MD_EXTENSIONS, _MD_EXTENSION_CONFIGS
+            )
+            if result.html is not None:
+                html = result.html
+            else:
+                what = {
+                    "timeout": f"超过 {_md_sandbox.SANDBOX_TIMEOUT_S:g} 秒还没渲染完",
+                    "unavailable": "子进程启动失败",
+                }.get(result.reason, "渲染出错")
+                detail = f"（{result.detail}）" if result.detail else ""
+                _warn_plain_text(len(text), what, detail)
+                html = _render_plain_text_fallback(text)
+
+            if result.reason != "unavailable":
+                with self._md_lock:
+                    self._md_cache_put(text, html)
             return html
 
     def setup_routes(self) -> None:
@@ -776,7 +839,7 @@ class WebFeedbackUI(
                       nullable: true
                       items:
                         type: string
-                      description: 预定义选项列表；激活的任务没有选项时为 null，没有任务时为 []
+                      description: 预定义选项列表。没有任务时为 []；激活的任务没有选项时为 []，只有经 ``POST /api/tasks`` 创建且没传该字段的任务才是 null
                     predefined_options_defaults:
                       type: array
                       items:
@@ -898,7 +961,7 @@ class WebFeedbackUI(
                     first_task = task_queue.get_first_incomplete_task()
                     if first_task is not None:
                         task_queue.set_active_task(first_task.task_id)
-                        logger.info(f"自动激活第一个pending任务: {first_task.task_id}")
+                        logger.info(f"自动激活第一个待处理任务: {first_task.task_id}")
 
                         now_monotonic = time.monotonic()
                         remaining_time = _task_remaining_time(first_task, now_monotonic)
@@ -1202,7 +1265,7 @@ class WebFeedbackUI(
                       type: string
                       description: 请求体不合法，或语言不受支持的人类可读说明
               500:
-                description: 写入配置失败
+                description: 更新配置时发生未预期的错误；写盘失败不走这里（见 200 的 persisted）
                 schema:
                   type: object
                   properties:
@@ -1212,7 +1275,7 @@ class WebFeedbackUI(
                       description: 固定为 "error"
                     message:
                       type: string
-                      description: 写入 config 失败的人类可读说明
+                      description: 人类可读的错误说明
             """
             data = require_json_object()
             try:
@@ -1563,9 +1626,9 @@ class WebFeedbackUI(
             if warn_key not in self._stale_minified_warned:
                 self._stale_minified_warned.add(warn_key)
                 logger.warning(
-                    "stale minified asset: %s mtime=%.0f < source %s mtime=%.0f → "
-                    "falling back to source. 修复: 运行 `uv run python "
-                    "scripts/minify_assets.py` 重生 .min 文件。",
+                    "压缩版资源已过期：%s 的修改时间 %.0f 早于源文件 %s 的 %.0f，"
+                    "改用源文件。修复：运行 `uv run python "
+                    "scripts/minify_assets.py` 重新生成 .min 文件。",
                     minified_path.name,
                     min_mtime,
                     filename,

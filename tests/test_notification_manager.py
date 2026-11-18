@@ -1488,7 +1488,7 @@ class TestProcessEvent(unittest.TestCase):
         ) as cm:
             mgr._process_event(event)
         self.assertEqual(event.retry_count, 1)
-        self.assertTrue(any("发送失败" in m for m in cm.output))
+        self.assertTrue(any("未送达：web，将在约" in m for m in cm.output))
 
     def test_all_fail_no_retries_triggers_fallback(self):
         mgr = _make_manager()

@@ -14,6 +14,14 @@ Exit code 0. If it reports drift, update `CHANGELOG.md` first.
 
 Promote `[Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` and add a new `[Unreleased]` section above it with one placeholder bullet under `### Changed`. The freshness check fails on an empty `[Unreleased]` section while commits exist after the latest tag. Keep the placeholder bullet until the tag exists.
 
+The Release page shows the `[X.Y.Z]` section as its text, above the notes that GitHub generates. Read it the way the page will show it:
+
+```sh
+uv run python scripts/release_notes.py vX.Y.Z
+```
+
+The command exits 1 when the section is missing or empty. The workflow then still publishes the Release, with only the generated notes.
+
 ## 2. Tests
 
 ```sh

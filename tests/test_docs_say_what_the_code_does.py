@@ -10,7 +10,12 @@ notification, where the task snapshot sits, the toast constants, how to run the 
 source, what the Makefile targets run, what the benchmark script measures, when the changelog
 freshness check fails, what the Dependabot groups hold, when `notification.debug` applies,
 what the rows of the contributor guide say that the tests check, which channels
-send a notification, the cold-start budgets, and what the dependency audit gate does.
+send a notification, the cold-start budgets, what the dependency audit gate does, how an item of
+``predefined_options`` is read, when the Web UI starts, which log level the local image lines
+use, which edit of ``external_base_url`` needs a restart, what the default gate does to the
+lock file, what the extension does with the server address, when a page that is already
+open uses new notification values, which service names mDNS accepts, and what a countdown
+below 10 becomes.
 Each test below reads the value from the code (or from the workflow) and checks that the docs
 say the same thing, in both languages.
 """
@@ -45,6 +50,41 @@ def _section(text: str, start: str, end: str) -> str:
     after = text.split(start, 1)
     assert len(after) == 2, f"no line starts with {start!r}"
     return re.split(rf"^{re.escape(end)}", after[1], maxsplit=1, flags=re.M)[0]
+
+
+def _logger_texts(path: Path, level: str) -> list[str]:
+    """The fixed text of every ``logger.<level>(...)`` call in the file (the f-string parts)."""
+    texts: list[str] = []
+    for node in ast.walk(ast.parse(_read(path))):
+        if not (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == level
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "logger"
+            and node.args
+        ):
+            continue
+        first = node.args[0]
+        parts = first.values if isinstance(first, ast.JoinedStr) else [first]
+        texts.append(
+            "".join(
+                part.value
+                for part in parts
+                if isinstance(part, ast.Constant) and isinstance(part.value, str)
+            )
+        )
+    return texts
+
+
+def _calls_named(tree: ast.AST, name: str) -> int:
+    """How many calls to a function or method called ``name`` the tree holds."""
+    return sum(
+        1
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and name in (getattr(node.func, "id", None), getattr(node.func, "attr", None))
+    )
 
 
 @pytest.fixture(scope="module")
@@ -765,7 +805,7 @@ class TestWhenAFailedCallGivesUp:
             (
                 "troubleshooting.zh-CN.md",
                 [
-                    "连续失败的前两次，AI 会收到「请再调用一次」的提示",
+                    "连续失败的前两次，AI 会收到重调提示，让它再调用一次",
                     "从连续第三次失败起，agent 说明失败并停止空转",
                 ],
             ),
@@ -891,7 +931,7 @@ class TestTheReleaseBuildJob:
     def test_open_vsx_publishes_only_with_a_token(self) -> None:
         workflow = _read(WORKFLOWS / "release.yml")
         assert "if: env.OVSX_TOKEN != ''" in workflow
-        assert "OPEN_VSX_TOKEN secret not configured, skipping" in workflow
+        assert "OPEN_VSX_TOKEN 未配置，跳过 Open VSX 发布" in workflow
         assert "`OPEN_VSX_TOKEN` secret" in _read(DOCS / "release-checklist.md")
 
     def test_the_freshness_check_looks_at_the_commits_after_the_latest_tag(
@@ -912,8 +952,8 @@ class TestTheLogLineOfAFailedNotification:
     @pytest.mark.parametrize(
         ("doc", "said", "stale"),
         [
-            ("troubleshooting.md", "(an `ERROR` line)", "DEBUG MCP log"),
-            ("troubleshooting.zh-CN.md", "（`ERROR` 行）", "DEBUG MCP 日志"),
+            ("troubleshooting.md", "an `ERROR` line", "DEBUG MCP log"),
+            ("troubleshooting.zh-CN.md", "（一条 `ERROR` 日志）", "DEBUG MCP 日志"),
         ],
         ids=["en", "zh-CN"],
     )
@@ -1271,6 +1311,60 @@ class TestThePseudoLocaleSetting:
         assert "Developer-only: leave it off for daily use" in english
         assert "仅限开发者，日常使用请保持关闭" in chinese
 
+    def test_only_a_new_server_address_rebuilds_the_page(self) -> None:
+        """The page's HTML reads the setting; no listener rebuilds that HTML when it changes."""
+        for name in ("extension.ts", "webview.ts"):
+            source = _read(REPO_ROOT / "packages" / "vscode" / name)
+            keys = set(re.findall(r'affectsConfiguration\("([^"]+)"\)', source))
+            assert keys <= {"ai-intervention-agent.serverUrl"}, (name, keys)
+
+    @pytest.mark.parametrize(
+        ("name", "said"),
+        [
+            ("package.nls.json", "reload the window after you change it"),
+            ("package.nls.zh-cn.json", "重新加载窗口"),
+            ("package.nls.zh-tw.json", "重新載入視窗"),
+        ],
+        ids=["en", "zh-CN", "zh-TW"],
+    )
+    def test_the_settings_page_says_to_reload_the_window(
+        self, name: str, said: str
+    ) -> None:
+        texts = json.loads(_read(self.MANIFEST.parent / name))
+        for key in (
+            "config.i18nPseudoLocale.description",
+            "config.i18nPseudoLocale.markdownDescription",
+        ):
+            assert said in texts[key].lower(), key
+
+    @pytest.mark.parametrize(
+        ("path", "marker", "said"),
+        [
+            (
+                "packages/vscode/README.md",
+                "`ai-intervention-agent.i18n.pseudoLocale`",
+                "Reload the window after you change it",
+            ),
+            (
+                "packages/vscode/README.zh-CN.md",
+                "`ai-intervention-agent.i18n.pseudoLocale`",
+                "改动后需重新加载窗口",
+            ),
+            (
+                "docs/i18n.md",
+                "**AI Intervention Agent › I18n: Pseudo Locale**",
+                "reload the window after you change it",
+            ),
+        ],
+        ids=["readme-en", "readme-zh-CN", "i18n-guide"],
+    )
+    def test_the_guides_say_to_reload_the_window(
+        self, path: str, marker: str, said: str
+    ) -> None:
+        text = _read(REPO_ROOT / path)
+        start = text.index(marker)
+        assert said in " ".join(text[start : start + 700].split())
+
 
 class TestTheColdStartBudgets:
     TEST = REPO_ROOT / "tests" / "test_feat_cold_start_perf_baseline_r344.py"
@@ -1626,3 +1720,828 @@ class TestTheDocsIndexAndTheContributingGuide:
         assert not (REPO_ROOT / "static").exists()
         assert (SRC / "static" / "js" / "app.js").is_file()
         assert said in _read(REPO_ROOT / ".github" / guide)
+
+
+class TestPredefinedOptionsAsRead:
+    def test_an_option_over_the_limit_is_cut_not_dropped(self) -> None:
+        from ai_intervention_agent import server_config
+
+        limit = server_config.MAX_OPTION_LENGTH
+        labels, defaults = server_config.clean_predefined_options(["x" * (limit + 1)])
+        assert limit == 10_000
+        assert server_config.OPTION_TRUNCATION_MARK == "..."
+        assert labels == ["x" * limit + "..."]
+        assert defaults == [False]
+
+    def test_a_label_and_default_pair_is_an_item(self) -> None:
+        from ai_intervention_agent import server_config
+
+        labels, defaults = server_config.clean_predefined_options(
+            [["Yes", True], ("No", False)]
+        )
+        assert labels == ["Yes", "No"]
+        assert defaults == [True, False]
+
+    def test_an_item_without_a_text_label_is_dropped(self) -> None:
+        from ai_intervention_agent import server_config
+
+        labels, defaults = server_config.clean_predefined_options(
+            [7, {"label": 5}, "  ", {"label": ""}, "Keep"]
+        )
+        assert labels == ["Keep"]
+        assert defaults == [False]
+
+    @pytest.mark.parametrize(
+        ("doc", "pieces"),
+        [
+            (
+                "mcp_tools.md",
+                [
+                    "A `[label, default]` pair is accepted as an item too.",
+                    "keeps its first 10000 characters and ends with `...`",
+                    "An item without a text label (wrong type or empty) is dropped.",
+                ],
+            ),
+            (
+                "mcp_tools.zh-CN.md",
+                [
+                    "`[label, default]` 二元组也可以作为一项。",
+                    "只保留前 10000 个字符，并以 `...` 结尾",
+                    "没有文本 label 的元素（类型不对或为空）会被丢弃",
+                ],
+            ),
+        ],
+        ids=["en", "zh-CN"],
+    )
+    def test_the_tools_guide_says_so(self, doc: str, pieces: list[str]) -> None:
+        text = " ".join(_read(DOCS / doc).split())
+        for piece in pieces:
+            assert piece in text, piece
+
+
+class TestWhenTheWebUiStarts:
+    def test_the_feedback_call_starts_it_and_the_launch_does_not(self) -> None:
+        feedback = ast.parse(_read(SRC / "server_feedback.py"))
+        call = next(
+            node
+            for node in ast.walk(feedback)
+            if isinstance(node, ast.AsyncFunctionDef)
+            and node.name == "interactive_feedback"
+        )
+        assert _calls_named(call, "ensure_web_ui_running") >= 1
+        assert (
+            _calls_named(ast.parse(_read(SRC / "server.py")), "ensure_web_ui_running")
+            == 0
+        )
+
+    @pytest.mark.parametrize(
+        ("doc", "said"),
+        [
+            (
+                "troubleshooting.md",
+                "The MCP server starts the Web UI at the first `interactive_feedback` call",
+            ),
+            (
+                "troubleshooting.zh-CN.md",
+                "MCP 服务在第一次调用 `interactive_feedback` 时才启动 Web UI",
+            ),
+        ],
+        ids=["en", "zh-CN"],
+    )
+    def test_the_troubleshooting_page_says_so(self, doc: str, said: str) -> None:
+        assert said in " ".join(_read(DOCS / doc).split())
+
+
+class TestTheLocalImageLogLines:
+    def test_the_count_is_info_and_each_skip_is_debug(self) -> None:
+        path = SRC / "server_feedback.py"
+        counts = [t for t in _logger_texts(path, "info") if "本地图片" in t]
+        skips = [t for t in _logger_texts(path, "debug") if "本地图片被跳过" in t]
+        assert len(counts) == 1
+        assert "已附带" in counts[0]
+        assert "跳过" in counts[0]
+        assert len(skips) == 1
+        for level in ("info", "warning", "error"):
+            assert [
+                t for t in _logger_texts(path, level) if "本地图片被跳过" in t
+            ] == []
+
+    @pytest.mark.parametrize(
+        ("doc", "said"),
+        [
+            (
+                "troubleshooting.md",
+                "An `INFO` line counts the images sent and skipped. A `DEBUG` line for each skipped image gives the reason",
+            ),
+            (
+                "troubleshooting.zh-CN.md",
+                "一条 `INFO` 行统计已附带和跳过的张数，每张被跳过的图有一条 `DEBUG` 行写明原因",
+            ),
+        ],
+        ids=["en", "zh-CN"],
+    )
+    def test_the_troubleshooting_page_says_so(self, doc: str, said: str) -> None:
+        assert said in " ".join(_read(DOCS / doc).split())
+
+
+class TestTheRestartRowOfExternalBaseUrl:
+    @pytest.mark.parametrize(
+        ("doc", "start", "needles"),
+        [
+            (
+                "configuration.md",
+                "### When an edit takes effect",
+                ("restart the MCP server", "reverse proxy"),
+            ),
+            (
+                "configuration.zh-CN.md",
+                "### 修改何时生效",
+                ("重启 MCP 服务端", "反向代理"),
+            ),
+        ],
+        ids=["en", "zh-CN"],
+    )
+    def test_the_table_says_the_host_names_need_a_restart(
+        self, doc: str, start: str, needles: tuple[str, str]
+    ) -> None:
+        section = _section(_read(DOCS / doc), start, "### ")
+        (row,) = [
+            line
+            for line in section.splitlines()
+            if line.startswith("| `web_ui.external_base_url`")
+        ]
+        for needle in needles:
+            assert needle in row, needle
+
+
+class TestTheContributorCommands:
+    @pytest.mark.parametrize("guide", ["CONTRIBUTING.md", "CONTRIBUTING.zh-CN.md"])
+    def test_every_pytest_command_runs_through_uv(self, guide: str) -> None:
+        bare = [
+            line
+            for line in _read(REPO_ROOT / ".github" / guide).splitlines()
+            if re.match(r"\s*(python -m )?pytest\b", line)
+        ]
+        assert bare == []
+
+
+class TestTheDefaultGateAndTheLockFile:
+    def test_only_the_check_mode_freezes_the_lock(self) -> None:
+        tree = ast.parse(_read(REPO_ROOT / "scripts" / "ci_gate.py"))
+        assert ast.unparse(tree).count("UV_FROZEN") == 1
+        assert any(
+            isinstance(node, ast.If)
+            and ast.unparse(node.test) == "args.ci"
+            and any("UV_FROZEN" in ast.unparse(stmt) for stmt in node.body)
+            for node in ast.walk(tree)
+        )
+
+    @pytest.mark.parametrize(
+        ("doc", "said"),
+        [
+            (
+                "workflow.md",
+                "(it may update `uv.lock`; the shortcuts below never do)",
+            ),
+            ("workflow.zh-CN.md", "（可能更新 `uv.lock`；下面的快捷命令不会）"),
+        ],
+        ids=["en", "zh-CN"],
+    )
+    def test_the_workflow_guide_says_so(self, doc: str, said: str) -> None:
+        assert said in _read(DOCS / doc)
+
+
+class TestTheContributorPathsAndCommands:
+    def test_install_in_the_makefile_help_names_the_flags_it_runs(self) -> None:
+        makefile = _read(REPO_ROOT / "Makefile")
+        recipe = re.search(r"^install:\n\tuv sync (.+)$", makefile, re.M)
+        listed = re.search(
+            r"make install\s+install dev deps via uv \(([^)]*)\)", makefile
+        )
+        assert recipe and listed
+        assert listed.group(1).split() == recipe.group(1).split()
+
+    def test_the_lock_row_of_the_scripts_readme_is_the_recipe(self) -> None:
+        makefile = _read(REPO_ROOT / "Makefile")
+        recipe = re.search(r"^lock:\n\t(.+)$", makefile, re.M)
+        assert recipe
+        row = next(
+            line
+            for line in _read(REPO_ROOT / "scripts" / "README.md").splitlines()
+            if line.startswith("| `make lock`")
+        )
+        assert f"`{recipe.group(1)}`" in row
+
+    @pytest.mark.parametrize("guide", ["CONTRIBUTING.md", "CONTRIBUTING.zh-CN.md"])
+    def test_the_first_install_command_is_the_make_target(self, guide: str) -> None:
+        makefile = _read(REPO_ROOT / "Makefile")
+        recipe = re.search(r"^install:\n\t(.+)$", makefile, re.M)
+        assert recipe
+        line = next(
+            row
+            for row in _read(REPO_ROOT / ".github" / guide).splitlines()
+            if row.startswith("uv sync")
+        )
+        assert line.split("#")[0].split() == recipe.group(1).split()
+        assert "make install" in line
+
+    @pytest.mark.parametrize("guide", ["CONTRIBUTING.md", "CONTRIBUTING.zh-CN.md"])
+    def test_the_node_note_names_the_red_team_that_the_gate_runs(
+        self, guide: str
+    ) -> None:
+        assert "red_team_i18n_runtime.mjs" in _read(
+            REPO_ROOT / "scripts" / "ci_gate.py"
+        )
+        line = next(
+            row
+            for row in _read(REPO_ROOT / ".github" / guide).splitlines()
+            if row.startswith("fnm use")
+        )
+        assert "red-team" in line
+
+    def test_the_dependency_review_step_names_only_what_the_action_checks(
+        self,
+    ) -> None:
+        import yaml
+
+        workflow = yaml.safe_load(_read(WORKFLOWS / "dependency-review.yml"))
+        step = next(
+            item
+            for item in workflow["jobs"]["review"]["steps"]
+            if "dependency-review-action" in item.get("uses", "")
+        )
+        settings = step["with"]
+        assert "fail-on-severity" in settings
+        license_keys = {
+            "allow-licenses",
+            "deny-licenses",
+            "allow-dependencies-licenses",
+        }
+        if "license" in step["name"].lower():
+            assert license_keys & set(settings)
+
+    @pytest.mark.parametrize(
+        ("template", "heading"),
+        [
+            ("PULL_REQUEST_TEMPLATE.md", "## Touched areas"),
+            ("PULL_REQUEST_TEMPLATE.zh-CN.md", "## 影响面"),
+        ],
+        ids=["en", "zh-CN"],
+    )
+    def test_every_path_of_the_pull_request_template_exists(
+        self, template: str, heading: str
+    ) -> None:
+        section = _section(_read(REPO_ROOT / ".github" / template), heading, "## ")
+        missing: list[str] = []
+        for row in section.splitlines():
+            names = re.findall(r"`([^`]+)`", row)
+            base = (
+                names[0]
+                if len(names) > 1 and names[0] == "src/ai_intervention_agent/"
+                else ""
+            )
+            for name in names[1:] if base else names:
+                path = base + name
+                if not list(REPO_ROOT.glob(path.rstrip("/"))):
+                    missing.append(path)
+        assert missing == []
+
+
+def _view_spec(app, rule: str) -> dict:
+    """The YAML after the ``---`` of the docstring of the view that serves ``rule``."""
+    import inspect
+
+    import yaml
+
+    for item in app.url_map.iter_rules():
+        if item.rule == rule:
+            doc = inspect.getdoc(app.view_functions[item.endpoint]) or ""
+            return yaml.safe_load(doc.split("---", 1)[1]) or {}
+    raise AssertionError(f"no route {rule}")
+
+
+class TestTheApiTextsOfTheCountdownAndTheNotificationAnswer:
+    def test_the_countdown_texts_say_what_the_validator_does(self) -> None:
+        from ai_intervention_agent.web_ui_validators import (
+            validate_auto_resubmit_timeout,
+        )
+
+        got = {
+            value: validate_auto_resubmit_timeout(value)
+            for value in (-5, 0, 1, 9, 10, 3600, 3601)
+        }
+        assert got == {-5: 0, 0: 0, 1: 10, 9: 10, 10: 10, 3600: 3600, 3601: 3600}
+        for name in ("task.py", "feedback.py"):
+            text = " ".join(_read(SRC / "web_ui_routes" / name).split())
+            said = (
+                "范围外的值按边界收下：1 到 9 存成 10，大于 3600 存成 3600，负数存成 0"
+            )
+            assert said in text, name
+        notification = " ".join(
+            _read(SRC / "web_ui_routes" / "notification.py").split()
+        )
+        assert (
+            "范围外的正数按边界收下（1 到 9 存成 10，大于 3600 存成 3600）"
+            in notification
+        )
+
+    def test_event_id_and_message_come_with_the_status_the_text_names(self) -> None:
+        from unittest.mock import MagicMock, patch
+
+        from ai_intervention_agent.web_ui import WebFeedbackUI
+
+        ui = WebFeedbackUI(prompt="", task_id="docs", port=19877)
+        ui.app.config["TESTING"] = True
+        ui.limiter.enabled = False
+        client = ui.app.test_client()
+
+        module = "ai_intervention_agent.web_ui_routes.notification"
+        with (
+            patch(f"{module}.NOTIFICATION_AVAILABLE", True),
+            patch(f"{module}.notification_manager") as manager,
+        ):
+            manager.config = MagicMock(
+                enabled=True, bark_enabled=True, bark_device_key="key"
+            )
+            manager.send_notification.return_value = "evt-1"
+            sent = client.post(
+                "/api/notify-new-tasks", json={"count": 1, "taskIds": ["t1"]}
+            ).get_json()
+            manager.send_notification.return_value = None
+            skipped = client.post(
+                "/api/notify-new-tasks", json={"count": 1, "taskIds": ["t1"]}
+            ).get_json()
+
+        assert sent == {"status": "success", "event_id": "evt-1"}
+        assert set(skipped) == {"status", "message"}
+        assert skipped["status"] == "skipped"
+
+        properties = _view_spec(ui.app, "/api/notify-new-tasks")["responses"][200][
+            "schema"
+        ]["properties"]
+        assert "只在 status 为 success 时返回" in properties["event_id"]["description"]
+        assert "只在 status 为 skipped 时返回" in properties["message"]["description"]
+
+    def test_the_network_check_says_which_port_it_names(self) -> None:
+        from ai_intervention_agent.web_ui import WebFeedbackUI
+
+        ui = WebFeedbackUI(prompt="", task_id="docs", port=19878)
+        spec = _view_spec(ui.app, "/api/system/network-base-url-status")
+        said = spec["responses"][200]["schema"]["properties"]["port"]["description"]
+        assert "这个 Web UI 实际监听的端口" in said
+        assert "AI_INTERVENTION_AGENT_WEB_UI_PORT" in said
+        assert "AI_INTERVENTION_AGENT_WEB_UI_PORT" in _read(SRC / "service_manager.py")
+
+
+class TestTheEventStreamTextsNameEveryEvent:
+    def test_the_texts_name_every_event_the_stream_can_carry(self) -> None:
+        from ai_intervention_agent.sse_event_schemas import EVENT_SCHEMAS
+        from ai_intervention_agent.web_ui import WebFeedbackUI
+
+        ui = WebFeedbackUI(prompt="", task_id="docs", port=19879)
+        said = _view_spec(ui.app, "/api/events")["responses"][200]["description"]
+        names = (*EVENT_SCHEMAS, "heartbeat")
+        for name in (*names, "gap_warning"):
+            assert name in said, name
+        for guide in ("architecture.md", "architecture.zh-CN.md"):
+            text = _read(DOCS / guide)
+            for name in names:
+                assert name in text, (guide, name)
+
+    def test_the_stream_passes_each_event_on_under_its_own_name(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from collections.abc import Iterator
+        from typing import cast
+
+        from flask import Response
+
+        from ai_intervention_agent.web_ui import WebFeedbackUI
+        from ai_intervention_agent.web_ui_routes import task as task_module
+
+        bus = task_module._SSEBus()
+        monkeypatch.setattr(task_module, "_sse_bus", bus)
+        payloads = {
+            "task_changed": {
+                "task_id": "t",
+                "old_status": None,
+                "new_status": "pending",
+            },
+            "config_changed": {"reason": "config_file_modified", "hint": "changed"},
+            "log_level_changed": {
+                "old_level": "INFO",
+                "new_level": "DEBUG",
+                "logger": "x",
+                "changed_by": "127.0.0.1",
+            },
+        }
+        ui = WebFeedbackUI(prompt="", task_id="docs", port=19880)
+        with ui.app.test_request_context("/api/events"):
+            streaming = ui.app.view_functions["sse_events"]()
+            assert isinstance(streaming, Response)
+            try:
+                chunks = cast("Iterator[str]", iter(streaming.response))
+                assert next(chunks) == ": connected\n\n"
+                for name, payload in payloads.items():
+                    bus.emit(name, payload)
+                frames = [next(chunks) for _ in payloads]
+            finally:
+                streaming.close()
+        assert [frame.split("\n")[1] for frame in frames] == [
+            f"event: {name}" for name in payloads
+        ]
+
+
+class TestTheSwaggerImportHappensWhereTheTextsSayIt:
+    def test_the_import_runs_at_construction_and_only_when_the_switch_is_on(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        import sys
+
+        from ai_intervention_agent.web_ui import WebFeedbackUI
+
+        monkeypatch.delenv("AI_AGENT_ENABLE_SWAGGER", raising=False)
+        monkeypatch.delitem(sys.modules, "flasgger", raising=False)
+        WebFeedbackUI(prompt="", task_id="docs", port=19881)
+        assert "flasgger" not in sys.modules
+
+        monkeypatch.setenv("AI_AGENT_ENABLE_SWAGGER", "1")
+        WebFeedbackUI(prompt="", task_id="docs", port=19882)
+        assert "flasgger" in sys.modules
+
+    def test_the_guides_and_the_docstring_say_so(self) -> None:
+        from ai_intervention_agent.web_ui import WebFeedbackUI
+
+        assert "``__init__`` 才导入 ``flasgger``" in (
+            WebFeedbackUI._init_swagger_lazy.__doc__ or ""
+        )
+        for guide in ("performance.md", "performance.zh-CN.md"):
+            text = _read(DOCS / guide)
+            assert "_init_swagger_lazy()" in text, guide
+            assert "AI_AGENT_ENABLE_SWAGGER" in text, guide
+
+
+class TestTheCountdownSyncTextsNameTheTasksItSkips:
+    def test_a_task_with_its_own_countdown_keeps_it_and_the_texts_say_so(self) -> None:
+        from ai_intervention_agent.task_queue import TaskQueue
+
+        queue = TaskQueue(max_tasks=5)
+        try:
+            queue.add_task("own", "p", auto_resubmit_timeout=60)
+            queue.add_task("default", "p", auto_resubmit_timeout=60)
+            own, default = queue.get_task("own"), queue.get_task("default")
+            assert own is not None
+            assert default is not None
+            own.auto_resubmit_timeout_explicit = True
+
+            assert queue.update_auto_resubmit_timeout_for_all(300) == 1
+            assert (own.auto_resubmit_timeout, default.auto_resubmit_timeout) == (
+                60,
+                300,
+            )
+        finally:
+            queue.stop_cleanup()
+
+        doc = TaskQueue.update_auto_resubmit_timeout_for_all.__doc__ or ""
+        assert "自己指定过倒计时的任务不动" in doc
+        assert "自己指定过倒计时的任务不动" in _read(SRC / "web_ui_config_sync.py")
+
+
+class TestTheSubmitTextNamesWhatItDoesWithWrongTypes:
+    def test_a_value_that_is_not_an_array_counts_as_no_images(self) -> None:
+        # The behavior is pinned by ``tests/test_submit_json_body_r829.py``
+        # (``"images": "nope"`` leaves ``[]``); this keeps the text in step.
+        text = " ".join(_read(SRC / "web_ui_routes" / "feedback.py").split())
+        assert "不是数组就当作没有图片" in text
+
+
+class TestTheTextsNameOnlyWhatTheCodeHas:
+    def test_the_connection_states_name_no_transport_that_the_code_lacks(self) -> None:
+        from ai_intervention_agent.state_machine import ConnectionStatus
+
+        doc = ConnectionStatus.__doc__ or ""
+        others = [
+            path
+            for pattern in ("*.py", "*.js")
+            for path in SRC.rglob(pattern)
+            if path.name != "state_machine.py" and not path.name.endswith(".min.js")
+        ]
+        for transport in ("WebSocket",):
+            if transport.lower() in doc.lower():
+                assert any(transport.lower() in _read(path).lower() for path in others)
+
+    def test_the_using_defaults_flag_follows_the_folder_of_the_file(
+        self, tmp_path: Path
+    ) -> None:
+        import ai_intervention_agent.server as server
+
+        root = Path(server.__file__).resolve().parents[2]
+        assert server._is_using_default_config("") is True
+        assert server._is_using_default_config(str(root / "custom.toml")) is True
+        assert server._is_using_default_config(str(tmp_path / "config.toml")) is False
+
+    def test_json_text_of_a_submit_gets_lf_and_no_edge_spaces(self) -> None:
+        from ai_intervention_agent.task_queue_singleton import get_task_queue
+        from ai_intervention_agent.web_ui import WebFeedbackUI
+
+        ui = WebFeedbackUI(prompt="", task_id="docs-submit", port=19879)
+        ui.app.config["TESTING"] = True
+        ui.limiter.enabled = False
+        object.__setattr__(ui, "shutdown_server", lambda: None)
+        queue = get_task_queue()
+        queue.clear_all_tasks()
+        queue.add_task(
+            task_id="docs-submit",
+            prompt="p",
+            predefined_options=[],
+            auto_resubmit_timeout=300,
+        )
+        try:
+            response = ui.app.test_client().post(
+                "/api/submit",
+                json={"task_id": "docs-submit", "feedback_text": "  a\r\nb\rc  "},
+                environ_base={"REMOTE_ADDR": "127.0.0.1"},
+            )
+            assert response.status_code == 200
+            task = queue.get_task("docs-submit")
+            assert task is not None and task.result is not None
+            assert task.result["user_input"] == "a\nb\nc"
+        finally:
+            queue.clear_all_tasks()
+        text = " ".join(_read(SRC / "web_ui_routes" / "feedback.py").split())
+        assert (
+            "JSON 里的文本和表单字段一样处理：换行统一存成 LF，首尾空白被修剪" in text
+        )
+
+
+class TestTheMdnsSwitchWords:
+    @pytest.mark.parametrize(
+        "doc", ["configuration.md", "configuration.zh-CN.md"], ids=["en", "zh-CN"]
+    )
+    def test_the_guide_names_every_word_that_the_switch_reads(self, doc: str) -> None:
+        from ai_intervention_agent import web_ui_mdns_utils as utils
+
+        section = _section(_read(DOCS / doc), "### `mdns`", "### ")
+        words = sorted(utils._MDNS_ON_WORDS | utils._MDNS_OFF_WORDS)
+        assert words, "the switch reads no words"
+        missing = [
+            word
+            for word in words
+            if f"`{word}`" not in section and f'`"{word}"`' not in section
+        ]
+        assert missing == []
+
+
+class TestTheLocalImageTextsSayHowFarTheScanGoes:
+    def test_the_texts_name_the_scan_limit_and_the_tag_size(self) -> None:
+        from ai_intervention_agent import local_images
+
+        limit = local_images._MAX_REFS_SCANNED
+        text = " ".join((local_images.__doc__ or "").split())
+        assert "the first :data:`_MAX_REFS_SCANNED` Markdown images" in text
+        assert "later ones stay as they are" in text
+        assert "each reference it could read" in text
+        prepare = " ".join((local_images.prepare_prompt_images.__doc__ or "").split())
+        assert "past the scan limit" in prepare
+        assert "are not looked at and stay as they are" in prepare
+
+        # The code: the first ``limit`` references are rewritten, the next ones stay.
+        prompt = "![x](missing.png) " * (limit + 3)
+        result = local_images.prepare_prompt_images(prompt, "task", [])
+        assert result.prompt.count("image not shown") == limit
+        assert result.prompt.count("](missing.png)") == 3
+
+        # The size of a tag is counted between ``<img`` and ``>``.
+        attribute = " ".join((local_images._html_attribute.__doc__ or "").split())
+        assert "between ``<img`` and ``>``" in attribute
+        biggest = "<img " + "x" * (local_images._MAX_IMG_TAG_CHARS - 1) + ">"
+        assert local_images._IMG_TAG_RE.fullmatch(biggest)
+        assert local_images._IMG_TAG_RE.fullmatch(biggest[:-1] + "x>") is None
+
+
+class TestTheIpCheckTextNamesItsSwitch:
+    def test_the_check_lets_everyone_in_when_the_switch_is_off(self) -> None:
+        from ai_intervention_agent.web_ui_security import SecurityMixin
+
+        class Probe(SecurityMixin):
+            network_security_config = {
+                "access_control_enabled": False,
+                "blocked_ips": ["8.8.8.8"],
+                "allowed_networks": ["127.0.0.0/8"],
+            }
+
+        probe = Probe()
+        assert probe._is_ip_allowed("8.8.8.8") is True
+        probe.network_security_config = {
+            **probe.network_security_config,
+            "access_control_enabled": True,
+        }
+        assert probe._is_ip_allowed("8.8.8.8") is False
+
+        doc = SecurityMixin._is_ip_allowed.__doc__ or ""
+        assert "access_control_enabled" in doc
+        assert "一律放行" in doc
+
+
+def _load_script(name: str):
+    """``scripts/<name>.py`` as a module."""
+    spec = importlib.util.spec_from_file_location(
+        f"{name}_probe", REPO_ROOT / "scripts" / f"{name}.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class TestTheScriptTextsSayWhatTheScriptsDo:
+    def test_the_perf_gate_row_names_both_ways_the_gate_fails(self) -> None:
+        gate = _load_script("perf_gate")
+        row = " ".join(
+            _section(
+                _read(REPO_ROOT / "scripts" / "README.md"),
+                "- [`perf_gate.py`]",
+                "- [`perf_report.py`]",
+            ).split()
+        )
+        assert "slower than its tolerance" in row
+        assert "missing from the fresh snapshot" in row
+
+        baseline = {"a": {"median_ms": 10.0}}
+        slower = gate.evaluate(current={"a": {"median_ms": 99.0}}, baseline=baseline)
+        dropped = gate.evaluate(current={}, baseline=baseline)
+        assert (slower["ok"], [r["verdict"] for r in slower["results"]]) == (
+            False,
+            ["regression"],
+        )
+        assert (dropped["ok"], [r["verdict"] for r in dropped["results"]]) == (
+            False,
+            ["dropped"],
+        )
+
+    def test_the_pseudo_locale_text_says_the_output_is_not_plain_ascii(self) -> None:
+        module = _load_script("gen_pseudo_locale")
+        assert not module.pseudoize("Hello world").isascii()
+        text = " ".join((module.__doc__ or "").split())
+        assert "不是纯 ASCII" in text
+        assert "ASCII 兼容" not in text
+
+
+class TestTheServerUrlSettingSaysWhatTheExtensionDoes:
+    VSCODE = REPO_ROOT / "packages" / "vscode"
+
+    def test_the_description_names_the_ignored_path_and_the_fallback(self) -> None:
+        # The behavior itself is pinned by ``packages/vscode/test/server-url.test.js``.
+        source = _read(self.VSCODE / "server-url.ts")
+        assert "return u.origin;" in source
+        assert 'export const DEFAULT_SERVER_URL = "http://localhost:8080";' in source
+        assert 'if (protocol !== "http:" && protocol !== "https:")' in source
+
+        expected = {
+            "package.nls.json": (
+                "A path in the address is ignored",
+                "not http or https",
+            ),
+            "package.nls.zh-cn.json": ("地址里的路径会被忽略", "不是 http 或 https"),
+            "package.nls.zh-tw.json": ("位址裡的路徑會被忽略", "不是 http 或 https"),
+        }
+        for name, words in expected.items():
+            text = json.loads(_read(self.VSCODE / name))["config.serverUrl.description"]
+            for word in words:
+                assert word in text, f"{name} lacks {word!r}"
+            assert text.count("http://localhost:8080") == 2, name
+
+
+class TestAnOpenPageKeepsItsNotificationValues:
+    """The guides say that a page that is already open needs a refresh for new values."""
+
+    JS = SRC / "static" / "js"
+
+    def test_the_page_loads_the_values_at_start_and_when_the_panel_opens(self) -> None:
+        settings = _read(self.JS / "settings-manager.js")
+        assert settings.count("await this.loadSettings()") == 2
+        refresh = _section(
+            settings, "  async _refreshSettingsForOpen() {", "  hideSettings() {"
+        )
+        assert "await this.loadSettings()" in refresh
+        # The panel shows the new values; the sound and the pop-ups keep the old ones.
+        assert "applySettings" not in refresh
+        assert "notificationManager" not in refresh
+
+    def test_a_changed_file_only_raises_a_toast_on_the_page(self) -> None:
+        events = _read(self.JS / "multi_task.js")
+        handler = events.split('source.addEventListener("config_changed"', 1)[1]
+        handler = handler.split('source.addEventListener("heartbeat"', 1)[0]
+        assert '_t("status.configChangedReload")' in handler
+        for name in ("loadSettings", "applySettings", "updateConfig"):
+            assert name not in handler, name
+
+    def test_both_guides_say_so(self) -> None:
+        for name, sentence in (
+            (
+                "configuration.md",
+                "A page that is already open shows a toast and keeps using the old "
+                "values until you refresh it.",
+            ),
+            ("configuration.zh-CN.md", "已经打开的页面只弹出提示，刷新后才用新值。"),
+        ):
+            rows = [
+                line
+                for line in _read(DOCS / name).splitlines()
+                if line.startswith("| `notification.*`")
+            ]
+            assert len(rows) == 1, name
+            assert sentence in rows[0], name
+
+
+class TestTheServiceNameLimitIsStatedAsItIs:
+    """``mdns.service_name`` must fit what ``zeroconf`` accepts; the docs say how much that is."""
+
+    @staticmethod
+    def _accepted(name: str) -> bool:
+        import socket
+
+        from zeroconf import ServiceInfo
+
+        service_type = "_http._tcp.local."
+        try:
+            ServiceInfo(
+                service_type,
+                f"{name}.{service_type}",
+                addresses=[socket.inet_aton("192.168.1.2")],
+                port=8080,
+                properties={},
+                server="ai.local.",
+            )
+        except Exception:
+            return False
+        return True
+
+    def test_63_bytes_in_utf_8_pass_and_more_or_a_control_character_do_not(
+        self,
+    ) -> None:
+        assert self._accepted("a" * 63)
+        assert not self._accepted("a" * 64)
+        assert self._accepted("测" * 21)  # 63 bytes
+        assert not self._accepted("测" * 22)  # 66 bytes
+        assert not self._accepted("ab\x01cd")
+        assert not self._accepted("ab\ncd")
+
+    def test_the_guides_and_the_template_state_the_limit(self) -> None:
+        for name, sentence in (
+            (
+                "configuration.md",
+                "At most 63 bytes in UTF-8, and no control characters; otherwise "
+                "mDNS is not published and the agent logs a warning",
+            ),
+            (
+                "configuration.zh-CN.md",
+                "按 UTF-8 计最多 63 字节，不能含控制字符；否则不发布 mDNS，只记一条警告",
+            ),
+        ):
+            rows = [
+                line
+                for line in _read(DOCS / name).splitlines()
+                if line.startswith("| `service_name`")
+            ]
+            assert len(rows) == 1, name
+            assert sentence in rows[0], name
+        template = _read(REPO_ROOT / "config.toml.default")
+        assert "按 UTF-8 计最多 63 字节，不能含控制字符，否则不发布 mDNS" in template
+        assert "At most 63 bytes in UTF-8 and no control characters" in template
+
+    def test_a_refused_name_logs_a_warning_that_names_the_setting(self) -> None:
+        source = _read(SRC / "web_ui_mdns.py")
+        assert (
+            "mdns.service_name 按 UTF-8 计不能超过 63 字节，也不能含控制字符" in source
+        )
+
+
+class TestTheCountdownRangeIsStatedWithItsFloor:
+    """A positive countdown below 10 is raised to 10 on load; the docs say so."""
+
+    def test_the_config_model_raises_a_small_positive_value_to_ten(self) -> None:
+        from ai_intervention_agent.shared_types import FeedbackSectionConfig
+
+        def saved(value: int) -> int:
+            return FeedbackSectionConfig(frontend_countdown=value).frontend_countdown
+
+        values = (0, -5, 1, 9, 10, 3600, 4000)
+        assert [saved(value) for value in values] == [0, 0, 10, 10, 10, 3600, 3600]
+
+    def test_both_guides_and_the_template_say_so(self) -> None:
+        for name, sentence in (
+            ("configuration.md", "(a positive value below 10 is raised to 10)"),
+            ("configuration.zh-CN.md", "（小于 10 的正数按 10 处理）"),
+        ):
+            rows = [
+                line
+                for line in _read(DOCS / name).splitlines()
+                if line.startswith("| `frontend_countdown`")
+            ]
+            assert len(rows) == 1, name
+            assert sentence in rows[0], name
+        template = _read(REPO_ROOT / "config.toml.default")
+        assert (
+            "range [10, 3600] (a positive value below 10 becomes 10), 0=off" in template
+        )

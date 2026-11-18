@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | `name` | `AI Intervention Agent MCP` | 客户端工具列表显示名 |
 | `version` | 从 `importlib.metadata` 读取的包版本（如 `1.6.0`；未安装时为 `0.0.0+local`） | 兼容性判断 |
-| `instructions` | 中文使用指引（何时调用、行为约定等） | 初始化时交给 LLM 的元规则 |
+| `instructions` | 中文使用指引（何时调用、何时不调用、行为约定等） | 初始化时交给 LLM 的元规则 |
 | `website_url` | `https://github.com/xiadengma/ai-intervention-agent` | 项目主页 |
 | `icons` | 4 个 base64 data URI（32/192/512 PNG + SVG），启动时嵌入 | 列表图标，不依赖 CDN |
 
@@ -32,7 +32,7 @@
 
 ### FastMCP 工具元数据
 
-Tags：`human-in-the-loop`、`feedback`、`approval`。工具级 `version` 与包版本一致。未设置 FastMCP decorator `timeout`；等待策略见下文配置项。
+Tags：`human-in-the-loop`、`feedback`、`approval`。工具级 `version` 与包版本一致。工具没有使用 FastMCP 装饰器的 `timeout` 参数；等待策略见下文配置项。
 
 ### 动态工具注册
 
@@ -47,7 +47,7 @@ Tags：`human-in-the-loop`、`feedback`、`approval`。工具级 `version` 与�
 #### 参数
 
 - `message`（string，必填）
-  - 展示给用户的问题（Markdown）。原始 HTML 按文字显示，只有 `<br>` 会换行。
+  - 展示给用户的提问、摘要或方案（Markdown）。原始 HTML 按文字显示，只有 `<br>` 会换行。
   - 最大 **1000000** 字符（超出截断；`task_queue` 仍有 10 MB 字节硬上限）。
   - 本地图片：agent 主机上的 Markdown 或 `file:` 路径，工作区或临时目录内的 png/jpg/gif/webp/bmp/avif 会读取展示（每条消息最多 8 张，单张不超过 8 MB，合计不超过 16 MB）；其余路径改为一行说明。见 [configuration.zh-CN.md](configuration.zh-CN.md) 的 `local_image_dirs`。`<img>` 标签会显示成一张只保留 `alt` 文本的 Markdown 图片。
   - 用户可点击或聚焦已加载图片查看大图（Web UI 查看窗；VS Code 适应/原始大小）。链接内图片仍打开链接。
@@ -55,8 +55,9 @@ Tags：`human-in-the-loop`、`feedback`、`approval`。工具级 `version` 与�
   - 与自由文本并列的多选 checkbox。两种形态（v1.6.0+）：
     1. `list[dict]`：`{ "label": str, "default": bool }`（别名：`label`/`text`/`value`，`default`/`selected`/`checked`）。`default: true` 表示推荐并预勾。
     2. `list[str]`：纯字符串，默认未勾。
-  - 单项最长 **10000** 字符。非法元素忽略。`null` / 不传 / `[]` 表示无选项。
-  - 推荐不等于回答：倒计时结束且勾选仍与推荐一致时，客户端收到 `resubmit_prompt`（用户输入了文字或贴了图时只收到这些），不把推荐项当作用户选择。只贴了图片也算回答：空文字加图片，不发 `resubmit_prompt`。勾选和推荐不一样时，自动回复才会把全部已勾选项连同文字和图片发送。手动提交发送当前勾选。每个未回答问题各有倒计时；别的问题在屏幕上时走完的倒计时按同样规则立刻作答。
+  - `[label, default]` 二元组也可以作为一项。
+  - 超过 **10000** 字符的选项只保留前 10000 个字符，并以 `...` 结尾。没有文本 label 的元素（类型不对或为空）会被丢弃。`null` / 不传 / `[]` 表示无选项。
+  - 推荐不等于回答：倒计时结束且勾选仍与推荐一致时，客户端收到 `resubmit_prompt`（用户输入了文字或贴了图时只收到这些），不把推荐项当作用户选择。只贴了图片也算回答：空文字加图片，不发 `resubmit_prompt`。勾选和推荐不一样时，自动回复才会把全部已勾选项连同文字和图片发送。手动提交发送当前勾选。每个未回答的提问各有倒计时；别的提问在屏幕上时走完的倒计时按同样规则立刻作答。
   - v1.6.0+ 已移除 `predefined_options_defaults`。schema 是严格的（`additionalProperties: false`），仍传入会得到校验错误（`Unexpected keyword argument`）。
 
 #### Agent 模式专用参数（Cursor / Composer / Cline / Augment / Trae）
@@ -64,31 +65,31 @@ Tags：`human-in-the-loop`、`feedback`、`approval`。工具级 `version` 与�
 面向 Agent 高频调用。LLM 在 `tools/list` JSON Schema 中也能看到这些字段；本节供人阅读。
 
 - `header_label`（string，可选，**最长 16 字符**）
-  - 任务标签页短标题（优先于任务 ID；完整 ID 在 tooltip）。示例：`"Auth"`、`"DB"`。借鉴 `gemini-cli` 的 `ask_user.header`。空则显示任务 ID。
+  - 标签页上的短标题，代替任务 ID；完整 ID 显示在鼠标悬停提示里。示例：`"Auth"`、`"DB"`。这个做法借鉴 `gemini-cli` 的 `ask_user.header`。值为空时，标签页显示任务 ID。
 - `feedback_placeholder`（string，可选，**最长 200 字符**）
-  - 每任务 textarea placeholder（覆盖全局 `page.feedbackPlaceholder`）。仅单行；超长静默截断。借鉴 `gemini-cli` 的 `ask_user`。
+  - 这个任务的输入框占位文字，覆盖全局的 `page.feedbackPlaceholder`。只写一行：更长的文字会被服务端悄悄截断。这个做法借鉴 `gemini-cli` 的 `ask_user`。
 
-没有按次倒计时参数。自动回复由 `feedback.frontend_countdown` 控制（默认 **240** 秒，范围 **[10, 3600]**，**0** 关闭）。`timeout` / `timeout_seconds` 接受但忽略。schema 外的参数名（如 `auto_resubmit_timeout=120`）触发 `additionalProperties: false`，不建任务。
+没有按次倒计时参数。自动回复由 `feedback.frontend_countdown` 控制（默认 **240** 秒，范围 **[10, 3600]**，**0** 关闭）。`timeout` / `timeout_seconds` 接受但忽略。schema 外的参数名（例如 `auto_resubmit_timeout=120`）触发 `additionalProperties: false`，不建任务。
 
 #### Loop 工程参数
 
-纯字符串元数据（出现在 `GET /api/tasks`、`GET /api/loops`、导出 API；页面只显示 `iteration_label` 徽标）。人必须阅读的内容写在 `message`。
+这些是存在任务上的纯字符串。它们出现在 `GET /api/tasks`、`GET /api/loops` 和导出 API 里；标签页徽标上只显示 `iteration_label`。人必须阅读的内容写在 `message` 里。
 
 - `loop_id`（string，可选，最长 **64** 字符）：循环台账分组 ID。
 - `loop_objective`（string，可选，最长 **500** 字符）：总目标，首轮传入。
-- `loop_phase`（string，可选，最长 **32** 字符）：如 `plan` / `implement` / `verify`。
+- `loop_phase`（string，可选，最长 **32** 字符）：例如 `plan`、`implement` 或 `verify`。
 - `success_criteria`（string，可选，最长 **500** 字符）：完成标准。
 - `iteration_label`（string，可选，最长 **32** 字符）：标签页轮次徽标。
 
-规范化同 `header_label`（去空白、空串归 `None`、截断、非字符串忽略）。台账最多 20 个 loop × 每 loop 50 轮（verdict 截断 200 字符）。
+这些值的清理方式和 `header_label` 相同：去掉首尾空白，空字符串变成 `None`，超长的值按最大长度截断，不是字符串的值被忽略。循环台账最多保留 20 个 loop，每个 loop 最多 50 轮，verdict 截断为 200 字符。
 
 #### 兼容性参数
 
-严格 schema：未知参数名直接报错。
+schema 是严格的：这里没列出的参数名会直接报错。
 
-- `summary`、`prompt`：`message` 别名；仅 `message` 缺失或空白时生效；三者都空 → `Invalid argument`，不建任务。
-- `options`：`predefined_options` 别名；仅未提供 `predefined_options` 时生效。
-- `project_directory`、`submit_button_text`、`feedback_type`、`priority`、`language`、`tags`、`user_id`、`task_id`：接受但忽略。
+- `summary`、`prompt`：`message` 的别名，只在 `message` 缺失或空白时生效。三者都为空时，调用以 `Invalid argument` 失败，不建任务。
+- `options`：`predefined_options` 的别名，只在没有提供 `predefined_options` 时生效。
+- `project_directory`、`submit_button_text`、`feedback_type`、`priority`、`language`、`tags`、`user_id`、`task_id`：接受但忽略（界面和 ID 由 Web UI 决定）。
 - `timeout`、`timeout_seconds`：接受但忽略（见[关于超时](#关于超时)）。
 
 #### 返回值
@@ -102,8 +103,8 @@ MCP 内容块列表：
 
 - 启动或复用 Web UI，再 `POST /api/tasks`。
 - 以 SSE `GET /api/events` 为主，轮询 `GET /api/tasks/{task_id}` 为辅（SSE 正常时每 30s 一次，断线时每 2s 一次）。
-- 在 stderr 记录 `task.created`、`task.notified`（Web UI 已接收任务）、`task.completed`、`task.failed`（带 `stage` 和 `reason` 字段）事件；用 `ctx.info(...)` 向 MCP 客户端发进度行（例如 `Created interactive feedback task <id>`、`Waiting for human feedback on task <id>`、`Received human feedback for task <id>`）。
-- 中间件顺序：`ErrorHandlingMiddleware`、`RateLimitingMiddleware`（10 req/s，burst 20）、`ToolCallCounterMiddleware`、`DereferenceRefsMiddleware`、`TimingMiddleware`、`LoggingMiddleware`（实时列表见 `aiia://server/info` 的 `middleware`）。
+- 在 stderr 记录 `task.created`、`task.notified`（Web UI 已接收任务）、`task.completed` 和 `task.failed` 事件，其中 `task.failed` 带 `stage` 和 `reason` 字段；用 `ctx.info(...)` 向 MCP 客户端发进度行（例如 `Created interactive feedback task <id>`、`Waiting for human feedback on task <id>`、`Received human feedback for task <id>`）。
+- 中间件顺序：`ErrorHandlingMiddleware`、`RateLimitingMiddleware`（每秒 10 个请求，突发 20 个）、`ToolCallCounterMiddleware`、`DereferenceRefsMiddleware`、`TimingMiddleware`、`LoggingMiddleware`（实时列表见 `aiia://server/info` 的 `middleware`）。
 - 超时返回 `feedback.resubmit_prompt`；连续多轮没人回答后，依次换成 `feedback.resubmit_followups` 里的句子（配置了才有；见[配置](configuration.zh-CN.md)）。调用失败时（Web UI 起不来、任务没建成、意外错误），连续前两次失败仍返回这条提示；连续第三次失败起，返回内容写明原因并让 AI 停下。
 
 #### Server 自检 resource

@@ -113,7 +113,7 @@ def bench_import_web_ui(iterations: int) -> list[float]:
         except ValueError as e:
             raise RuntimeError(
                 f"import ai_intervention_agent.web_ui subprocess produced "
-                f"unparseable stdout: {proc.stdout!r}"
+                f"stdout that cannot be parsed: {proc.stdout!r}"
             ) from e
     return samples
 
@@ -579,7 +579,7 @@ def _main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--quick",
         action="store_true",
-        help="快速模式（每项只跑几次，通常几秒内跑完）",
+        help="快速模式（减少每项的迭代次数，通常几秒内跑完）",
     )
     parser.add_argument(
         "--select",

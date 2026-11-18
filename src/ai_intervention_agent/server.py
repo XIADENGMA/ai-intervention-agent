@@ -865,7 +865,7 @@ def _redact_sensitive(value: object) -> object:
 
 
 def _is_using_default_config(config_file_path: object) -> bool:
-    """判断 ``config_file_path`` 是否指向项目自带的默认配置。"""
+    """判断配置文件是不是项目自带的：没给路径，或路径在项目目录里（不是用户自己放的文件）。"""
     if not isinstance(config_file_path, str) or not config_file_path:
         return True
     try:
@@ -1034,7 +1034,7 @@ def main(argv: list[str] | None = None) -> None:
                 jitter = random.uniform(0.0, base * _RETRY_JITTER_RATIO)
                 delay = base + jitter
                 logger.warning(
-                    f"将在 {delay:.2f}s 后尝试重启服务器（指数退避 + jitter）..."
+                    f"将在 {delay:.2f}s 后尝试重启服务器（指数退避，并加随机抖动）..."
                 )
                 time.sleep(delay)
             else:

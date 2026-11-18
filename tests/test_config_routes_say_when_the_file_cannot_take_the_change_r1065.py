@@ -1,4 +1,4 @@
-"""Unparseable ``config.toml`` must not look "saved" for changes that never hit disk.
+"""A ``config.toml`` that cannot be parsed must not look "saved" for changes that never hit disk.
 
 A bad TOML line leaves the in-memory config and skips disk writes.  Notification and
 feedback update routes still returned success while the deferred writer would never run.

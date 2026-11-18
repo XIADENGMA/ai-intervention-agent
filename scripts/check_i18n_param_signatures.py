@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""对账静态 ``t('key', { … })`` 调用与 locale 值里的占位符签名。
+"""对照静态 ``t('key', { … })`` 调用传入的参数，和 locale 值里的占位符。
 
-Runtime 缺参时仍显示字面 ``{name}``，typo 不易察觉。本脚本比较 call site
-传入的参数名与 ``en.json`` 中同一 key 的 ``{{name}}`` / ICU 占位符集合，
-报告 missing、extra 或 unknown key。
+运行时少传参数，界面会直接显示 ``{name}``，拼写错误不容易发现。本脚本把调用处传入的
+参数名，和 ``en.json`` 里同一个 key 的 ``{{name}}`` / ICU 占位符对比，报告缺少的参数
+（missing）、多余的参数（extra）和不存在的 key（unknown key）。
 
-只解析字面 key 与可静态展开的 object 实参；动态 key、spread 等跳过。
+只解析字面量 key 和能静态展开的对象实参；动态 key、展开语法（spread）等一律跳过。
 
-默认 warn（exit 0）；``--strict`` 有 mismatch 时 exit 1。
+默认只警告（退出码 0）；加 ``--strict`` 后，有不一致就以退出码 1 结束。
 
-退出码：``0`` 无问题或 warn；``1`` strict 下有问题；``2`` 源 locale 文件缺失。
+退出码：``0`` 没有问题，或默认的只警告模式；``1`` ``--strict`` 下有问题，或扫描出错；
+``2`` 找不到源 locale 文件。
 """
 
 from __future__ import annotations
@@ -306,12 +307,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--strict",
         action="store_true",
-        help="Exit 1 if any mismatch is found (default: warn-only, exit 0).",
+        help="有不一致就以退出码 1 结束（默认只警告，退出码 0）。",
     )
     parser.add_argument(
         "--json",
         action="store_true",
-        help="Emit machine-readable JSON instead of a human report.",
+        help="输出 JSON，不输出给人看的报告。",
     )
     args = parser.parse_args(argv)
 
@@ -321,26 +322,22 @@ def main(argv: list[str] | None = None) -> int:
     ]
     missing = [(path, label) for path, label in required_paths if not path.is_file()]
     if missing:
-        print(
-            "ERROR: missing required source locale(s) (configuration drift, "
-            "not 'OK' — failing loud on path drift, mirrors check_locales.py):",
-            file=sys.stderr,
-        )
+        print("ERROR: source locale file not found:", file=sys.stderr)
         for path, label in missing:
             try:
                 rel = path.relative_to(ROOT).as_posix()
             except ValueError:
                 rel = str(path)
             print(
-                f"  - {label}: {rel}\n    Resolved absolute path: {path}",
+                f"  - {label}: {rel}\n    Absolute path: {path}",
                 file=sys.stderr,
             )
         print(
-            "\nThese resources are i18n single-source-of-truth — every key\n"
-            "and placeholder in the call-site / locale-value diff comes from\n"
-            "them. If a refactor moved them, update WEB_LOCALES_DIR /\n"
-            "VSCODE_LOCALES_DIR at the top of this script (and any matching\n"
-            "CI gate path).",
+            "\nThe script reads every key and placeholder from these files, so "
+            "a missing file is an error, not a pass.\n"
+            "If a refactor moved them, update WEB_LOCALES_DIR and "
+            "VSCODE_LOCALES_DIR at the top of this script,\n"
+            "and the matching path in the CI gate.",
             file=sys.stderr,
         )
         return 2

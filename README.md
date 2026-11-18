@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://github.com/xiadengma/ai-intervention-agent">
-    <img src="src/ai_intervention_agent/icons/icon.svg" width="140" height="140" alt="AI Intervention Agent" />
+    <img src="https://raw.githubusercontent.com/xiadengma/ai-intervention-agent/main/src/ai_intervention_agent/icons/icon.svg" width="140" height="140" alt="AI Intervention Agent" />
   </a>
 
   <h2>AI Intervention Agent</h2>
@@ -8,8 +8,8 @@
   <p><strong>Real-time user intervention for MCP agents: pause, course-correct, resume.</strong></p>
 
   <p>
-    <a href="./README.md"><img alt="English" height="40" src="https://img.shields.io/badge/English-BCDCF7" /></a>&nbsp;
-    <a href="./README.zh-CN.md"><img alt="简体中文" height="40" src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-CDCFD4" /></a>
+    <a href="https://github.com/xiadengma/ai-intervention-agent/blob/main/README.md"><img alt="English" height="40" src="https://img.shields.io/badge/English-BCDCF7" /></a>&nbsp;
+    <a href="https://github.com/xiadengma/ai-intervention-agent/blob/main/README.zh-CN.md"><img alt="简体中文" height="40" src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-CDCFD4" /></a>
   </p>
 
   <p>
@@ -159,12 +159,12 @@ Please configure my IDE / AI tool to use the `ai-intervention-agent` MCP server:
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/desktop_dark_content.png">
-    <img alt="Desktop - question page" src=".github/assets/desktop_light_content.png" width="600" height="795" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xiadengma/ai-intervention-agent/main/.github/assets/desktop_dark_content.png">
+    <img alt="Desktop - question page" src="https://raw.githubusercontent.com/xiadengma/ai-intervention-agent/main/.github/assets/desktop_light_content.png" width="600" height="795" />
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mobile_dark_content.png">
-    <img alt="Mobile - question page" src=".github/assets/mobile_light_content.png" width="180" height="694" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xiadengma/ai-intervention-agent/main/.github/assets/mobile_dark_content.png">
+    <img alt="Mobile - question page" src="https://raw.githubusercontent.com/xiadengma/ai-intervention-agent/main/.github/assets/mobile_light_content.png" width="180" height="694" />
   </picture>
 </p>
 
@@ -175,12 +175,12 @@ Please configure my IDE / AI tool to use the `ai-intervention-agent` MCP server:
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/desktop_dark_no_content.png">
-    <img alt="Desktop - empty state" src=".github/assets/desktop_light_no_content.png" width="600" height="422" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xiadengma/ai-intervention-agent/main/.github/assets/desktop_dark_no_content.png">
+    <img alt="Desktop - empty state" src="https://raw.githubusercontent.com/xiadengma/ai-intervention-agent/main/.github/assets/desktop_light_no_content.png" width="600" height="422" />
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mobile_dark_no_content.png">
-    <img alt="Mobile - empty state" src=".github/assets/mobile_light_no_content.png" width="180" height="390" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xiadengma/ai-intervention-agent/main/.github/assets/mobile_dark_no_content.png">
+    <img alt="Mobile - empty state" src="https://raw.githubusercontent.com/xiadengma/ai-intervention-agent/main/.github/assets/mobile_light_no_content.png" width="180" height="390" />
   </picture>
 </p>
 
@@ -188,12 +188,12 @@ Please configure my IDE / AI tool to use the `ai-intervention-agent` MCP server:
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/desktop_dark_settings.png">
-    <img alt="Desktop - settings page" src=".github/assets/desktop_light_settings.png" width="600" height="422" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xiadengma/ai-intervention-agent/main/.github/assets/desktop_dark_settings.png">
+    <img alt="Desktop - settings page" src="https://raw.githubusercontent.com/xiadengma/ai-intervention-agent/main/.github/assets/desktop_light_settings.png" width="600" height="422" />
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mobile_dark_settings.png">
-    <img alt="Mobile - settings page" src=".github/assets/mobile_light_settings.png" width="180" height="390" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xiadengma/ai-intervention-agent/main/.github/assets/mobile_dark_settings.png">
+    <img alt="Mobile - settings page" src="https://raw.githubusercontent.com/xiadengma/ai-intervention-agent/main/.github/assets/mobile_light_settings.png" width="180" height="390" />
   </picture>
 </p>
 
@@ -216,13 +216,13 @@ Please configure my IDE / AI tool to use the `ai-intervention-agent` MCP server:
 - Three languages: the web page and the VS Code extension come in `en`, `zh-CN`, and `zh-TW`.
 - Installable and accessible: install the page as an app (PWA) from the browser. Text colors meet WCAG 2.1 AA contrast in both themes.
 
-The core features and the path of one question are in [`docs/product.md`](docs/product.md). The tool parameters (`header_label`, `loop_id`, and others) are in [`docs/mcp_tools.md`](docs/mcp_tools.md). Diagrams are in [`docs/architecture.md`](docs/architecture.md).
+The core features and the path of one question are in [`docs/product.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/product.md). The tool parameters (`header_label`, `loop_id`, and others) are in [`docs/mcp_tools.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/mcp_tools.md). Diagrams are in [`docs/architecture.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/architecture.md).
 
 ## Architecture overview
 
 One MCP stdio server per IDE window exposes `interactive_feedback`. A shared Flask process serves the Web UI and SSE event bus; a task queue drives notifications. The VS Code extension embeds the same UI in the sidebar.
 
-Component diagrams, sequence flows, MCP parameter tables, and deployment notes are in [`docs/architecture.md`](docs/architecture.md) and [`docs/deployment.md`](docs/deployment.md).
+Component diagrams, sequence flows, MCP parameter tables, and deployment notes are in [`docs/architecture.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/architecture.md) and [`docs/deployment.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/deployment.md).
 
 ## VS Code extension (optional)
 
@@ -240,11 +240,11 @@ Component diagrams, sequence flows, MCP parameter tables, and deployment notes a
 
 Install from [Open VSX](https://open-vsx.org/extension/xiadengma/ai-intervention-agent), or use the VSIX from [GitHub Releases](https://github.com/xiadengma/ai-intervention-agent/releases/latest) (required for Microsoft VS Code: Command Palette → **Extensions: Install from VSIX...**).
 
-Set `ai-intervention-agent.serverUrl` to your Web UI URL (default `http://localhost:8080`; port from `web_ui.port` in [`config.toml.default`](config.toml.default)). Settings and macOS banner behavior are in [`packages/vscode/README.md`](packages/vscode/README.md).
+Set `ai-intervention-agent.serverUrl` to your Web UI URL (default `http://localhost:8080`; port from `web_ui.port` in [`config.toml.default`](https://github.com/xiadengma/ai-intervention-agent/blob/main/config.toml.default)). Settings and macOS banner behavior are in [`packages/vscode/README.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/packages/vscode/README.md).
 
 ## Configuration
 
-On first run, `config.toml` is created from [`config.toml.default`](config.toml.default) in your OS user config directory:
+On first run, `config.toml` is created from [`config.toml.default`](https://github.com/xiadengma/ai-intervention-agent/blob/main/config.toml.default) in your OS user config directory:
 
 | OS      | User config directory                                  |
 | ------- | ------------------------------------------------------ |
@@ -252,7 +252,7 @@ On first run, `config.toml` is created from [`config.toml.default`](config.toml.
 | macOS   | `~/Library/Application Support/ai-intervention-agent/` |
 | Windows | `%APPDATA%/ai-intervention-agent/`                     |
 
-Full keys and defaults: [`docs/configuration.md`](docs/configuration.md). Common overrides via environment variables. The host replaces `network_security.bind_interface`. The port and the push language replace `web_ui.port` and `web_ui.language`:
+Full keys and defaults: [`docs/configuration.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/configuration.md). Environment variables override some values. The host overrides `network_security.bind_interface`, the port overrides `web_ui.port`, and the push language overrides `web_ui.language`:
 
 ```bash
 export AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0      # listen address, default 127.0.0.1 (this computer only); 0.0.0.0 = all interfaces
@@ -261,23 +261,23 @@ export AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE=en       # language of the push tit
 uvx ai-intervention-agent
 ```
 
-CLI: `--version`, `--help`, `--print-config` (merged config as redacted JSON). iPhone + Bark setup: [`docs/configuration.md#recommended-iphone-setup-shortcuts--bark`](docs/configuration.md#recommended-iphone-setup-shortcuts--bark).
+CLI: `--version`, `--help`, `--print-config` (merged config as redacted JSON). iPhone + Bark setup: [`docs/configuration.md#recommended-iphone-setup-shortcuts--bark`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/configuration.md#recommended-iphone-setup-shortcuts--bark).
 
 ## Documentation
 
-- Docs index: [`docs/README.md`](docs/README.md) · [`docs/README.zh-CN.md`](docs/README.zh-CN.md)
-- Product overview: [`docs/product.md`](docs/product.md)
-- Configuration: [`docs/configuration.md`](docs/configuration.md)
-- MCP tools: [`docs/mcp_tools.md`](docs/mcp_tools.md)
-- Architecture: [`docs/architecture.md`](docs/architecture.md)
-- Deployment: [`docs/deployment.md`](docs/deployment.md)
-- Troubleshooting: [`docs/troubleshooting.md`](docs/troubleshooting.md)
-- Performance: [`docs/performance.md`](docs/performance.md)
-- API reference: [`docs/api/index.md`](docs/api/index.md)
-- Release notes: [`CHANGELOG.md`](CHANGELOG.md), and for the VS Code extension (the Open VSX listing) [`packages/vscode/CHANGELOG.md`](packages/vscode/CHANGELOG.md)
-- Contributing: [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) · [`CODE_OF_CONDUCT.md`](.github/CODE_OF_CONDUCT.md) · scripts index [`scripts/README.md`](scripts/README.md) · i18n guide [`docs/i18n.md`](docs/i18n.md)
-- Support and security: [`SUPPORT.md`](.github/SUPPORT.md) · [`SECURITY.md`](.github/SECURITY.md)
-- Release recovery: [`docs/release-recovery.md`](docs/release-recovery.md)
+- Docs index: [`docs/README.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/README.md) · [`docs/README.zh-CN.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/README.zh-CN.md)
+- Product overview: [`docs/product.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/product.md)
+- Configuration: [`docs/configuration.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/configuration.md)
+- MCP tools: [`docs/mcp_tools.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/mcp_tools.md)
+- Architecture: [`docs/architecture.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/architecture.md)
+- Deployment: [`docs/deployment.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/deployment.md)
+- Troubleshooting: [`docs/troubleshooting.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/troubleshooting.md)
+- Performance: [`docs/performance.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/performance.md)
+- API reference: [`docs/api/index.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/api/index.md)
+- Release notes: [`CHANGELOG.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/CHANGELOG.md), and for the VS Code extension (the Open VSX listing) [`packages/vscode/CHANGELOG.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/packages/vscode/CHANGELOG.md)
+- Contributing: [`CONTRIBUTING.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/.github/CONTRIBUTING.md) · [`CODE_OF_CONDUCT.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/.github/CODE_OF_CONDUCT.md) · scripts index [`scripts/README.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/scripts/README.md) · i18n guide [`docs/i18n.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/i18n.md)
+- Support and security: [`SUPPORT.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/.github/SUPPORT.md) · [`SECURITY.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/.github/SECURITY.md)
+- Release recovery: [`docs/release-recovery.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/release-recovery.md)
 - Ask questions about the repo: <a href="https://deepwiki.com/xiadengma/ai-intervention-agent"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki" valign="middle" /></a>
 
 ## Related projects
@@ -292,7 +292,7 @@ CLI: `--version`, `--help`, `--print-config` (merged config as redacted JSON). i
 | [interactive-feedback-mcp](https://github.com/poliva/interactive-feedback-mcp) (poliva) | ~310 | The direct ancestor fork (see Acknowledgements). A minimal Python MCP with one feedback dialog. |
 | [interactive-feedback-mcp](https://github.com/Pursue-LLL/interactive-feedback-mcp) (Pursue-LLL) | ~30 | A smaller independent fork with minimal dependencies. |
 
-Where AIIA sits on the spectrum: AIIA goes deep on operations. The Web UI and the VS Code extension share one backend. A `/api/system/metrics` Prometheus endpoint and a [reference Grafana dashboard](docs/observability/README.md) cover observability. The Web UI ships in three languages and the docs in two. The project follows an invariant test discipline (21,500+ tests and 3,600+ subtests), and releases run through a 4-job pipeline. For the smallest drop-in, use poliva's fork. For a desktop app, use mcp-feedback-enhanced. For voice input or a multi-tab UI, look at Relay or the Node.js port.
+Where AIIA fits: it goes deep on operations. The Web UI and the VS Code extension share one backend. A `/api/system/metrics` Prometheus endpoint and a [reference Grafana dashboard](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/observability/README.md) cover observability. The Web UI ships in three languages and the docs in two. The project pins its rules with invariant tests (22,000+ tests and 3,600+ subtests), and releases run through a 4-job pipeline. For the smallest drop-in, use poliva's fork. For a desktop app, use mcp-feedback-enhanced. For voice input or a multi-tab UI, look at Relay or the Node.js port.
 
 Feature gaps (contributions welcome): speech-to-text input, an always-on-top native window, Cursor usage monitoring, and a multi-tab session merging UI.
 
@@ -300,7 +300,7 @@ Feature gaps (contributions welcome): speech-to-text input, an always-on-top nat
 
 ## Acknowledgements
 
-The `interactive_feedback` tool surface builds on [`noopstudios/interactive-feedback-mcp`](https://github.com/noopstudios/interactive-feedback-mcp) and [`poliva/interactive-feedback-mcp`](https://github.com/poliva/interactive-feedback-mcp). Copyright notices remain in [`LICENSE`](LICENSE). Current maintainers: [@xiadengma](https://github.com/xiadengma) (PyPI and Open VSX publisher).
+The `interactive_feedback` tool surface builds on [`noopstudios/interactive-feedback-mcp`](https://github.com/noopstudios/interactive-feedback-mcp) and [`poliva/interactive-feedback-mcp`](https://github.com/poliva/interactive-feedback-mcp). Copyright notices remain in [`LICENSE`](https://github.com/xiadengma/ai-intervention-agent/blob/main/LICENSE). Current maintainers: [@xiadengma](https://github.com/xiadengma) (PyPI and Open VSX publisher).
 
 ## License
 

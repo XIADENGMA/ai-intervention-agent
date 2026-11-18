@@ -35,10 +35,10 @@ If GitHub is unavailable, email the maintainer from the address on `@xiadengma`'
 
 Default (`uvx ai-intervention-agent`) binds the Web UI to `127.0.0.1`. If you set
 `AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0`, these endpoints are reachable on your LAN and return
-user-specific credentials:
+your private data:
 
-- `GET /api/get-notification-config`: full `notification` config, including `bark_device_key`.
-- `GET /api/get-feedback-prompts`: saved feedback prompt library.
+- `GET /api/get-notification-config`: the full `notification` config, including the credential `bark_device_key`.
+- `GET /api/get-feedback-prompts`: your saved feedback prompt library.
 
 They are not redacted at the HTTP boundary so Settings can round-trip values. If you bind outside loopback:
 

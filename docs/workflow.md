@@ -2,16 +2,16 @@
 
 Development and release steps for this repo. Reusable notes live here because `TODO.md` may stay local.
 
-### Web UI smoke test
+## Web UI smoke test
 
 - `uv run python scripts/manual_test.py --port 8080 --verbose --thread-timeout 0`
 - Open (local): `http://127.0.0.1:8080` (LAN, once `network_security.bind_interface` is `"0.0.0.0"`: `http://ai.local:8080` or `http://<LAN-IP>:8080`)
 - VS Code extension (optional): set `ai-intervention-agent.serverUrl` to your server URL (e.g. `http://ai.local:8080`)
 
-### Pre-commit (local CI gate)
+## Pre-commit (local CI gate)
 
 - One command: `uv run python scripts/ci_gate.py`
-  - Default local mode runs `uv sync`, `ruff format`, ruff, ty, the i18n and locale checks, the brand-color check, the API docs checks (`docs/api/` and `docs/api.zh-CN/`), the version check, minify, precompress, pytest, and the i18n red-team smoke test. `scripts/ci_gate.py` has the exact order.
+  - Default local mode runs `uv sync` (it may update `uv.lock`; the shortcuts below never do), `ruff format`, ruff, ty, the i18n and locale checks, the brand-color check, the API docs checks (`docs/api/` and `docs/api.zh-CN/`), the version check, minify, precompress, pytest, and the i18n red-team smoke test. `scripts/ci_gate.py` has the exact order.
   - CI mode (check only): `uv run python scripts/ci_gate.py --ci` (add `--with-coverage` to measure coverage; the CI workflow does that on one Python version only)
   - Include VS Code: `uv run python scripts/ci_gate.py --with-vscode`
   - Shortcuts (they never rewrite `uv.lock`; after a dependency change, run `make lock` first):
@@ -31,7 +31,7 @@ Development and release steps for this repo. Reusable notes live here because `T
 - VS Code: `npm run vscode:check` (headless Linux: `xvfb-run -a npm run vscode:check`; fnm: `fnm exec --using v24.14.0 -- npm run vscode:check`)
   - Creates a `.vsix` under `packages/vscode/` (gitignored). `ci_gate.py --with-vscode` removes it before and after. After a manual run: `rm -f packages/vscode/*.vsix`
 
-### Release (tag triggers `.github/workflows/release.yml`)
+## Release (tag triggers `.github/workflows/release.yml`)
 
 - Run `export UV_FROZEN=1` first and keep it set for the whole release: with it, `uv` never rewrites `uv.lock` (a uv config that makes a PyPI mirror the default index does that otherwise). [`release-checklist.md`](release-checklist.md) has the steps in order.
 - Sync versions (no `v` prefix on the argument): `uv run python scripts/bump_version.py X.Y.Z`
@@ -44,7 +44,7 @@ Development and release steps for this repo. Reusable notes live here because `T
 - `git push --follow-tags origin main` (or push tags one by one if the check failed)
 - If the release pipeline fails: fix, bump patch, tag again. Do not retag a version already on PyPI or Open VSX. See [`release-recovery.md`](release-recovery.md).
 
-### Post-release checks
+## Post-release checks
 
 - GitHub Actions: `Tests`, `VSCode Extension (Lint/Test)`, and `Release` are green ([actions](https://github.com/XIADENGMA/ai-intervention-agent/actions); `gh run list --limit 20`, `gh run watch <run-id> --exit-status`)
 - PyPI: latest `ai-intervention-agent` is `X.Y.Z` ([pypi](https://pypi.org/project/ai-intervention-agent/))

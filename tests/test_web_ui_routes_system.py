@@ -516,6 +516,18 @@ class TestNetworkBaseUrlStatusEndpoint(_SystemRouteBase):
         self.assertTrue(body["is_loopback"])
         self.assertEqual(body["suggested_lan_base_url"], "")
 
+    def test_the_port_is_the_one_this_web_ui_listens_on(self):
+        """配置文件写 8080，这个 Web UI 监听 ``_port``：诊断、推荐地址和推送链接都按真实端口算。"""
+        with patch(
+            "ai_intervention_agent.server_config.suggest_lan_base_url",
+            return_value=f"http://192.168.1.10:{self._port}",
+        ) as suggest:
+            body = self._get().get_json()
+        self.assertNotEqual(self._port, 8080)
+        self.assertEqual(body["port"], self._port)
+        self.assertTrue(body["effective_base_url"].endswith(f":{self._port}"))
+        suggest.assert_called_once_with(self._port)
+
     def test_internal_exception_returns_500(self):
         """resolver 抛异常时 endpoint 返回 500，并不泄漏 stack trace。"""
         with patch(

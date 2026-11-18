@@ -518,7 +518,7 @@ def apply_runtime_log_level(level: str) -> dict[str, str]:
 
     old_name = logging.getLevelName(old_level_int)
     enhanced_logger.info(
-        f"运行时日志级别已切换: {old_name} -> {level_upper}（runtime override）"
+        f"运行时日志级别已切换: {old_name} -> {level_upper}（运行时覆盖）"
     )
     return {
         "old_level": old_name,

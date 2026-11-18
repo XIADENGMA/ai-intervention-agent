@@ -90,13 +90,13 @@ def main(argv: list[str] | None = None) -> int:
     if not _VSCODE_ROOT.exists():
         rel = _VSCODE_ROOT.relative_to(ROOT).as_posix()
         print(
-            f"ERROR: VS Code extension root not found: {rel}\n"
-            f"  Resolved absolute path: {_VSCODE_ROOT}\n"
-            f"  This is a configuration drift, not 'OK' — packages/vscode is\n"
-            f"  the project's VS Code extension surface; it either moved\n"
-            f"  (update _VSCODE_ROOT in scripts/check_i18n_ts_no_cjk.py) or\n"
-            f"  got accidentally deleted. Failing loud (exit 2) instead of\n"
-            f"  silently skipping.",
+            f"ERROR: VS Code extension directory not found: {rel}\n"
+            f"  Absolute path: {_VSCODE_ROOT}\n"
+            f"  A missing directory is an error, not a pass. The script exits "
+            f"with code 2 and does not skip the scan.\n"
+            f"  If packages/vscode moved, update _VSCODE_ROOT in "
+            f"scripts/check_i18n_ts_no_cjk.py.\n"
+            f"  If someone deleted it by mistake, restore it.",
             file=sys.stderr,
         )
         return 2

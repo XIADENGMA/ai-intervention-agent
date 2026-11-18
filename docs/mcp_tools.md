@@ -47,7 +47,7 @@ Ask the user for input through the Web UI or VS Code panel, then return text and
 #### Parameters
 
 - `message` (string, required)
-  - Prompt for the user (Markdown). Raw HTML is shown as text; only `<br>` breaks a line.
+  - The question, summary or proposal to show the user (Markdown). Raw HTML is shown as text; only `<br>` breaks a line.
   - Max length **1000000** characters (truncated; `task_queue` still enforces a 10 MB byte cap).
   - Local images: Markdown or `file:` paths on the agent host are read when they point at png/jpg/gif/webp/bmp/avif under workspace or temp dirs (max 8 per message, 8 MB each, 16 MB in all); other paths become a one-line note. See `local_image_dirs` in [configuration.md](configuration.md). An `<img>` tag is shown as a Markdown image that keeps only its `alt` text.
   - Users can click or focus any loaded image for a larger view (Web UI viewer; VS Code fit/actual-size). Images inside links still open the link.
@@ -55,7 +55,8 @@ Ask the user for input through the Web UI or VS Code panel, then return text and
   - Multi-select checkboxes beside free text. Two shapes (v1.6.0+):
     1. `list[dict]`: `{ "label": str, "default": bool }` (aliases: `label`/`text`/`value`, `default`/`selected`/`checked`). Use `default: true` for a pre-checked recommendation.
     2. `list[str]`: plain labels, all unchecked.
-  - Each option max **10000** characters. Invalid items are dropped. `null` / missing / `[]` means no options.
+  - A `[label, default]` pair is accepted as an item too.
+  - An option longer than **10000** characters keeps its first 10000 characters and ends with `...`. An item without a text label (wrong type or empty) is dropped. `null` / missing / `[]` means no options.
   - A recommendation is not an answer: when the countdown ends and checkboxes still match the recommendation, the client gets `resubmit_prompt` (or only typed text and images if the user added any), not the recommended labels. Images alone are an answer: empty text plus images, not `resubmit_prompt`. When selections differ from the recommendation, the auto-reply sends every checked box with text and images. Manual Submit sends whatever is checked. Each open question has its own countdown; one that ends while another question is on screen is answered at once under the same rules.
   - `predefined_options_defaults` was removed in v1.6.0+. The schema is strict (`additionalProperties: false`), so a client that still sends it gets a validation error (`Unexpected keyword argument`).
 
@@ -64,32 +65,32 @@ Ask the user for input through the Web UI or VS Code panel, then return text and
 Optional fields for frequent agent calls. The LLM also sees them in `tools/list` JSON Schema; this section is for human readers.
 
 - `header_label` (string, optional, max **16** chars)
-  - Short tab title (overrides the task ID on the tab; full ID in tooltip). Examples: `"Auth"`, `"DB"`. Borrowed from `gemini-cli` `ask_user.header`. Empty → tab shows task ID.
+  - Short tab title. It replaces the task ID on the tab, and the tooltip shows the full ID. Examples: `"Auth"`, `"DB"`. The idea comes from `gemini-cli` `ask_user.header`. An empty value makes the tab show the task ID.
 - `feedback_placeholder` (string, optional, max **200** chars)
-  - Per-task textarea placeholder (overrides global `page.feedbackPlaceholder`). Single line; longer text is truncated silently. Borrowed from `gemini-cli` `ask_user`.
+  - Placeholder text of the answer box for this task. It overrides the global `page.feedbackPlaceholder`. Use one line: the server cuts longer text without a warning. The idea comes from `gemini-cli` `ask_user`.
 
-There is no per-call countdown parameter. The auto-reply uses `feedback.frontend_countdown` (default **240** seconds, range **[10, 3600]**, **0** disables). `timeout` and `timeout_seconds` are accepted but ignored. A name outside the schema (e.g. `auto_resubmit_timeout=120`) fails `additionalProperties: false` and creates no task.
+There is no per-call countdown parameter. The auto-reply uses `feedback.frontend_countdown` (default **240** seconds, range **[10, 3600]**, **0** disables). `timeout` and `timeout_seconds` are accepted but ignored. A name outside the schema (for example `auto_resubmit_timeout=120`) fails `additionalProperties: false` and creates no task.
 
 #### Loop engineering parameters
 
-Plain strings on the task (visible in `GET /api/tasks`, `GET /api/loops`, export APIs; only `iteration_label` appears on the tab badge). Put anything the human must read in `message`.
+These are plain strings stored on the task. They appear in `GET /api/tasks`, `GET /api/loops` and the export APIs. Only `iteration_label` appears on the tab badge. Put anything that the human must read in `message`.
 
 - `loop_id` (string, optional, max **64** chars): groups rounds in the loop ledger.
 - `loop_objective` (string, optional, max **500** chars): overall goal; set on the first round.
-- `loop_phase` (string, optional, max **32** chars): e.g. `plan` / `implement` / `verify`.
+- `loop_phase` (string, optional, max **32** chars): for example `plan`, `implement` or `verify`.
 - `success_criteria` (string, optional, max **500** chars): definition of done.
 - `iteration_label` (string, optional, max **32** chars): round badge on the tab.
 
-Normalization matches `header_label` (trim, empty → `None`, clamp, non-string ignored). Ledger keeps up to 20 loops × 50 rounds (verdict truncated to 200 chars).
+The server cleans these values like `header_label`: it trims spaces, turns an empty string into `None`, cuts a value to its maximum length and ignores a value that is not a string. The loop ledger keeps up to 20 loops of 50 rounds each and cuts a verdict to 200 characters.
 
 #### Compatibility parameters
 
-Strict schema: unknown names error.
+The schema is strict. A name that is not listed here causes an error.
 
-- `summary`, `prompt`: aliases for `message` when `message` is missing or blank; all empty → `Invalid argument` (no task).
-- `options`: alias for `predefined_options` when `predefined_options` is missing.
-- `project_directory`, `submit_button_text`, `feedback_type`, `priority`, `language`, `tags`, `user_id`, `task_id`: accepted, ignored (UI and IDs come from the Web UI).
-- `timeout`, `timeout_seconds`: accepted, ignored (see [Notes on timeouts](#notes-on-timeouts)).
+- `summary`, `prompt`: aliases for `message`. They count only when `message` is missing or blank. If all three are empty, the call fails with `Invalid argument` and creates no task.
+- `options`: alias for `predefined_options`. It counts only when `predefined_options` is missing.
+- `project_directory`, `submit_button_text`, `feedback_type`, `priority`, `language`, `tags`, `user_id`, `task_id`: accepted and ignored (the Web UI sets the UI and the IDs).
+- `timeout`, `timeout_seconds`: accepted and ignored (see [Notes on timeouts](#notes-on-timeouts)).
 
 #### Returns
 
@@ -102,7 +103,7 @@ List of MCP content blocks:
 
 - Starts or reuses the Web UI, then `POST /api/tasks`.
 - Waits on SSE `GET /api/events` and polls `GET /api/tasks/{task_id}` as a fallback (every 30s while SSE is healthy, every 2s when it drops).
-- Logs the events `task.created`, `task.notified` (the Web UI accepted the task), `task.completed` and `task.failed` (with the fields `stage` and `reason`) on stderr. Sends progress lines to the MCP client with `ctx.info(...)` (for example `Created interactive feedback task <id>`, `Waiting for human feedback on task <id>`, `Received human feedback for task <id>`).
+- Logs the events `task.created`, `task.notified` (the Web UI accepted the task), `task.completed` and `task.failed` on stderr. `task.failed` has the fields `stage` and `reason`. Sends progress lines to the MCP client with `ctx.info(...)` (for example `Created interactive feedback task <id>`, `Waiting for human feedback on task <id>`, `Received human feedback for task <id>`).
 - Middleware chain (in order): `ErrorHandlingMiddleware`, `RateLimitingMiddleware` (10 req/s, burst 20), `ToolCallCounterMiddleware`, `DereferenceRefsMiddleware`, `TimingMiddleware`, `LoggingMiddleware` (live list in `aiia://server/info` → `middleware`).
 - On timeout, returns `feedback.resubmit_prompt`. After more unanswered rounds in a row, it returns the next sentence of `feedback.resubmit_followups`, if you set any (see [configuration](configuration.md)). When the call fails (the Web UI does not start, the task is not created, an unexpected error), the first two failures in a row return that same prompt. From the third failure in a row, the result states the reason and tells the agent to stop.
 

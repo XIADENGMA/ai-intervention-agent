@@ -108,7 +108,7 @@ def render_bark_url_template(template: str, params: dict[str, Any]) -> str:
     except Exception as exc:
         logger.warning(
             f"渲染 Bark URL 模板失败: template={tpl!r} "
-            f"error={type(exc).__name__}: {exc}; 已退化为空 URL"
+            f"error={type(exc).__name__}: {exc}；已改用空 URL"
         )
         return ""
 

@@ -90,6 +90,31 @@ def test_python_audit_fails_when_pip_audit_reports_vulnerability() -> None:
     assert '"flask"' in message
 
 
+def test_a_failed_export_is_not_reported_as_a_pip_audit_finding(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def fake_run_capture(cmd: list[str]) -> subprocess.CompletedProcess[str]:
+        assert cmd == dependency_audit._python_requirements_export_cmd()
+        return subprocess.CompletedProcess(
+            cmd, 1, stdout="", stderr="uv export: lock file is stale"
+        )
+
+    with (
+        mock.patch.object(
+            dependency_audit, "_run_capture", side_effect=fake_run_capture
+        ),
+        mock.patch.object(
+            dependency_audit, "_run_npm_audit", return_value=(True, [], [])
+        ),
+    ):
+        assert dependency_audit._main([]) == 1
+
+    out = capsys.readouterr().out
+    assert "uv export: lock file is stale" in out
+    assert "the Python audit did not pass" in out
+    assert "pip-audit reported" not in out
+
+
 def test_accepted_npm_exception_still_requires_package_dry_run() -> None:
     finding = {
         "via": [advisory("brace-expansion", TRIAGED_GHSA)],

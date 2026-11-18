@@ -7,7 +7,7 @@
 1. **Build (sdist + wheel)**：依次跑 `scripts/bump_version.py --check`、`scripts/ci_gate.py --ci --skip-version-check`、`uv build`、`twine check`、`npm ci`、`scripts/dependency_audit.py --gate release`，以及 `npm run vscode:check`（测试与 VSIX，在 `xvfb-run` 下）。上传 `dist` 与 `vsix`。
 2. **Publish to PyPI (Trusted Publisher)**：依赖 Build。上传 `dist/*`，附带 attestation。
 3. **Publish VSCode Extension to Open VSX**：依赖 Build，所以和 PyPI job 并行，不在它之后。`npx --yes ovsx@0.10.9 publish`（仅 Open VSX）。
-4. **Create GitHub Release**：只依赖 PyPI job，不等 Open VSX。草稿、上传 sdist / wheel / VSIX 与 `ai-intervention-agent-<version>.sigstore.json`，核对 sha256 后发布。说明为自动生成（`--generate-notes`），不是 `CHANGELOG.md`。
+4. **Create GitHub Release**：只依赖 PyPI job，不等 Open VSX。草稿、上传 sdist / wheel / VSIX 与 `ai-intervention-agent-<version>.sigstore.json`，核对 sha256 后发布。说明由两部分组成：`CHANGELOG.md` 里这个 tag 的段落（`scripts/release_notes.py`），后面接 GitHub 自动生成的说明（`--generate-notes`）。没有这个段落时，Release 只有自动生成的说明。
 
 规则：PyPI 或 Open VSX 一旦接收某个版本号，该号即作废，不能重复上传。改为 bump 下一个 patch。
 
@@ -79,9 +79,13 @@ npx --yes ovsx@0.10.9 publish -p "$OVSX_TOKEN" vsix/*.vsix
 gh run download <run-id> --name dist --dir dist
 gh run download <run-id> --name vsix --dir vsix
 
-gh release create vX.Y.Z --verify-tag --title vX.Y.Z --generate-notes \
+uv run python scripts/release_notes.py vX.Y.Z > release-notes.md
+gh release create vX.Y.Z --verify-tag --title vX.Y.Z \
+  --notes-file release-notes.md --generate-notes \
   dist/* vsix/*.vsix
 ```
+
+`release_notes.py` 退出码为 1 时，说明这个 tag 在 `CHANGELOG.md` 里没有可用的段落。去掉第一行和 `--notes-file release-notes.md`。
 
 打开 release immutability 时须一次传齐所有文件。手工 Release 没有 CI 生成的 `ai-intervention-agent-<version>.sigstore.json`。
 
@@ -191,4 +195,5 @@ uv run python scripts/bump_version.py X.Y.<Z+1>
 
 - `make release-check` / `make release-check-cve`：`scripts/check_tag_push_safety.py`（`--check-cve` 可选）
 - `scripts/bump_version.py`：版本同步；`[Unreleased]` 为空时警告；从 changelog 标题写 `CITATION.cff` `date-released`
+- `scripts/release_notes.py`：打印 `CHANGELOG.md` 里成为 GitHub Release 页正文的那一段
 - [`docs/release-checklist.md`](release-checklist.md)：按顺序的发布步骤

@@ -17,8 +17,8 @@ v1.5.24（2026-05-05）曾复现：4 个未推送 tag 随 ``git push --follow-ta
 - 列出本地与远端（默认 ``origin``，用 ``--remote`` 改）上的 ``v*.*.*`` tag（SemVer 形态）。
 - 未推送数 = 本地集合减远端集合。
 - 0 个：OK（exit 0）。
-- 1–3 个：OK，可 ``git push --follow-tags``。
-- ≥4 个：FAIL（exit 1），stderr 打印逐个推送命令。
+- 1 到阈值个（默认 3，``--threshold`` 可改）：OK，可 ``git push --follow-tags``。
+- 超过阈值：FAIL（exit 1），stderr 打印逐个推送命令。
 
 远端列表用 ``git ls-remote --tags``，避免本地 fetch 快照过时。
 
@@ -49,6 +49,9 @@ _SEMVER_TAG_RE = re.compile(
 
 
 _DEFAULT_BLOCKING_SEVERITIES: frozenset[str] = frozenset({"critical", "high"})
+
+# GitHub 单次 push 最多带 3 个 tag，再多就不为 tag 生成 webhook event。
+_GITHUB_TAG_PUSH_LIMIT = 3
 
 
 def _repo_root() -> Path:
@@ -196,8 +199,8 @@ def _check_cve_gate(
     """运行 CVE gate 检查。"""
     if not _gh_available():
         print(
-            "WARNING: ``gh`` CLI 未安装，跳过 CVE gate。"
-            "若要启用 CVE 阻断，请 `brew install gh` 或参见 "
+            "WARNING: 没有安装 `gh`，跳过 CVE gate。"
+            "要启用 CVE 阻断，请运行 `brew install gh`，或参见 "
             "https://cli.github.com/。",
             file=sys.stderr,
         )
@@ -238,21 +241,20 @@ def _check_cve_gate(
         pkg = alert.get("package", "?")
         ghsa = alert.get("ghsa", "?")
         summary = alert.get("summary", "")
-        print(f"  - #{num} [{sev}] {pkg}: {ghsa} — {summary}", file=sys.stderr)
+        print(f"  - #{num} [{sev}] {pkg}: {ghsa}: {summary}", file=sys.stderr)
     print(
         "\n修复方法：\n"
         "  gh api repos/<owner>/<repo>/dependabot/alerts       # 看每条 alert 的详情\n"
         "  env -u UV_FROZEN uv lock --default-index https://pypi.org/simple \\\n"
         "      --upgrade-package <pkg>                         # 升级依赖\n"
         "  uv sync --frozen --dev && uv run --frozen pytest -W error -q  # 验证\n"
-        "\n或者，紧急情况下绕过该检查：--allow-cve（仅在确认 CVE 不影响"
-        "本仓 exploit 路径时使用）。",
+        "\n紧急情况下可以加 --allow-cve 放行。只在确认漏洞不影响本仓库时使用。",
         file=sys.stderr,
     )
     return 1, alerts
 
 
-def _check(threshold: int = 3, remote: str = "origin") -> int:
+def _check(threshold: int = _GITHUB_TAG_PUSH_LIMIT, remote: str = "origin") -> int:
     """主逻辑。返回 exit code：0=OK，1=超阈值，2=git 错误。"""
     try:
         local_tags = _list_local_v_tags()
@@ -288,14 +290,21 @@ def _check(threshold: int = 3, remote: str = "origin") -> int:
     )
     for t in unpushed:
         print(f"  - {t}", file=sys.stderr)
-    print(
-        "\nGitHub 平台限制：单次 push >3 个 tag 时 webhook events 不会被创建，"
-        "release.yml（on.push.tags）将静默不触发——PyPI / GitHub Release / "
-        "Open VSX 等下游发布全部不会发生，且 push 输出和 GitHub UI "
-        "都不会给出错误反馈。\n"
-        "参考：https://github.com/actions/runner/issues/3644\n",
-        file=sys.stderr,
-    )
+    if len(unpushed) > _GITHUB_TAG_PUSH_LIMIT:
+        print(
+            f"\nGitHub 平台限制：一次 push 超过 {_GITHUB_TAG_PUSH_LIMIT} 个 tag 时，"
+            "GitHub 不会创建 webhook 事件，release.yml（on.push.tags）不会触发。"
+            "PyPI、GitHub Release、Open VSX 等发布都不会发生，"
+            "push 输出和 GitHub 页面也不会报错。\n"
+            "参考：https://github.com/actions/runner/issues/3644\n",
+            file=sys.stderr,
+        )
+    else:
+        print(
+            f"\n这个数量还没超过 GitHub 的限制（单次 push 最多 {_GITHUB_TAG_PUSH_LIMIT} 个 tag）；"
+            f"是 --threshold {threshold} 把上限设得更严。\n",
+            file=sys.stderr,
+        )
     print("修复方法（按版本号升序逐个推送，每次 ≤ 3 个）：", file=sys.stderr)
     print("  # 推荐：一次只推 1 个，最稳妥", file=sys.stderr)
     for t in unpushed:
@@ -311,13 +320,14 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
         description=(
             "发布前 tag 推送安全检查：检测本地有多少 v*.*.* tag 尚未推送到远端（默认 origin）。"
-            "若 > 3，GitHub 不会为 tag push 触发 webhook events，Release workflow 静默不触发。"
+            "GitHub 单次 push 超过 3 个 tag 时不会触发 webhook events，Release workflow 静默不触发。"
+            "未推送数超过 --threshold（默认 3）时，本脚本以退出码 1 结束。"
         ),
     )
     parser.add_argument(
         "--threshold",
         type=int,
-        default=3,
+        default=_GITHUB_TAG_PUSH_LIMIT,
         help=(
             "允许一次性 push 的 tag 上限（默认 3，与 GitHub 平台硬限制对齐）。"
             "超过这个数量将报错。"
@@ -333,9 +343,9 @@ def main(argv: list[str]) -> int:
         action=argparse.BooleanOptionalAction,
         default=False,
         help=(
-            "是否额外检查 Dependabot 上未关闭的 high / critical CVE alert，"
-            "有 1 条或以上就阻止 push。需要 `gh` CLI 已登录，且仓库启用了 Dependabot。"
-            "默认关闭，加 --check-cve 开启。"
+            "额外检查 Dependabot 上还没关闭的 CVE 告警（默认只看 critical 和 high），"
+            "有一条就拦截 push。需要已登录的 `gh`，且仓库开启了 Dependabot。"
+            "默认不检查，加 --check-cve 开启。"
         ),
     )
     parser.add_argument(
@@ -343,9 +353,9 @@ def main(argv: list[str]) -> int:
         action="store_true",
         default=False,
         help=(
-            "紧急绕过开关：即使 --check-cve 发现 blocker 也允许放行。"
-            "仅在确认 CVE 不影响本仓 exploit 路径（如传递依赖的非利用面）时使用，"
-            "应配合 commit 消息记录绕过理由。"
+            "紧急放行开关：即使 --check-cve 发现会拦截 push 的漏洞，也放行。"
+            "只在确认漏洞不影响本仓库时使用（例如传递依赖里用不到的部分），"
+            "并在提交说明里写出放行的理由。"
         ),
     )
     parser.add_argument(
@@ -384,8 +394,8 @@ def main(argv: list[str]) -> int:
             return 1
         if cve_rc == 1 and args.allow_cve:
             print(
-                "WARNING: --allow-cve 强制放行 CVE blocker。"
-                "请在 commit 消息中记录绕过理由。",
+                "WARNING: 因为加了 --allow-cve，会拦截 push 的漏洞被放行。"
+                "请在提交说明里写出放行的理由。",
                 file=sys.stderr,
             )
 

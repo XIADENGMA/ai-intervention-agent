@@ -151,8 +151,16 @@
       ensureLocaleRegistered(normalized)
       i18n.setLang(normalized)
       retranslateAllI18nElements()
+      rerenderServerStatus()
       rerenderSettingsDynamicText()
     }
+  }
+
+  // The status text and the light titles are set from the connection state; a retranslation
+  // resets them to the texts of the first paint ("Connecting…"), so paint the state again.
+  function rerenderServerStatus() {
+    if (typeof updateServerStatus._last !== 'boolean') return
+    updateServerStatus(updateServerStatus._last, { report: false })
   }
 
   function rerenderSettingsDynamicText() {
@@ -2415,7 +2423,7 @@
 
       const inserted = insertCodeBlockIntoFeedbackTextarea(text, '')
       if (!inserted) {
-        vscode.postMessage({ type: 'showInfo', message: t('ui.clipboard.noCode') })
+        vscode.postMessage({ type: 'showInfo', message: t('ui.clipboard.notInserted') })
         return
       }
 
@@ -4045,11 +4053,9 @@
         requestImmediateRefresh()
       } else {
         const status = response && typeof response.status === 'number' ? response.status : 0
-        logError(t('ui.task.switchFailed', { reason: 'HTTP ' + status }))
-        vscode.postMessage({
-          type: 'showInfo',
-          message: t('ui.task.switchFailed', { reason: taskId })
-        })
+        const failure = t('ui.task.switchFailed', { reason: 'HTTP ' + status })
+        logError(failure)
+        vscode.postMessage({ type: 'showInfo', message: failure })
 
         // A later switch has already moved on; going back to this one's previous task would undo it.
         if (prevTaskId && switchSeq === panelSwitchSeq) {
@@ -4085,17 +4091,12 @@
         error &&
         (error.name === 'AbortError' || String(error.name || '') === 'AbortError')
       )
-      const errMsg =
-        error && error.message
-          ? String(error.message)
-          : isAbort
-            ? t('settings.hint.timeout')
-            : String(error)
-      logError(isAbort ? t('ui.task.activateTimeoutCheckServer') : t('ui.task.switchFailed', { reason: errMsg }))
-      vscode.postMessage({
-        type: 'showInfo',
-        message: t('ui.task.switchFailed', { reason: errMsg })
-      })
+      const errMsg = error && error.message ? String(error.message) : String(error)
+      const failure = isAbort
+        ? t('ui.task.activateTimeoutCheckServer')
+        : t('ui.task.switchFailed', { reason: errMsg })
+      logError(failure)
+      vscode.postMessage({ type: 'showInfo', message: failure })
 
       try {
         const prevTaskId = currentConfig && currentConfig.task_id ? currentConfig.task_id : null

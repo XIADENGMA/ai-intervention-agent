@@ -11,8 +11,10 @@ future release introduces an external queue backend.
 The app is built with the settings the MCP server hands the Web UI it starts as
 command-line arguments (``network_security.bind_interface``, ``web_ui.port``,
 ``web_ui.external_base_url``, ``mdns.hostname`` and
-``network_security.trusted_hosts``), read once when the app is first built: the
-``Host`` names the Web UI accepts are made from them.
+``network_security.trusted_hosts``), read once when the app is first built. The
+bind host, ``mdns.hostname``, ``external_base_url`` and ``trusted_hosts`` set the
+accepted ``Host`` names. The port and ``external_base_url`` set the origins that
+may write.
 """
 
 from __future__ import annotations

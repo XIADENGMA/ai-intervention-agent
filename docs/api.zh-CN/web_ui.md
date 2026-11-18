@@ -73,6 +73,10 @@ Return task remaining time, reusing a caller-provided monotonic snapshot.
 ``sanitizePromptHtml`` 会删掉 ``style``，所以换行靠 ``webview.css`` 里已有的
 ``.markdown-content pre code { white-space: pre-wrap }``，不靠内联样式。
 
+### `_warn_plain_text(length: int, what: str, detail: str = '') -> None`
+
+记一行日志：这条消息改用纯文本显示。只记长度，不记消息内容。
+
 ### `_compute_file_version(file_path_str: str) -> str`
 
 根据文件 mtime 生成 8 位版本字符串，按 ``file_path_str`` 缓存。
@@ -144,6 +148,7 @@ Flask Web 反馈界面：安全头、任务与反馈 API、静态资源、系统
 
 创建 ``_md_lock`` 与容量 16 的 LRU ``_md_cache``；``self.md`` 在首次
 ``render_markdown`` 时才构造，避免冷启动 import ``markdown``。
+``_md_sandbox_lock`` 让子进程一次只跑一个。
 
 ##### `render_markdown(self, text: str) -> str`
 
@@ -151,7 +156,9 @@ Flask Web 反馈界面：安全头、任务与反馈 API、静态资源、系统
 
 同一条 ``text`` 走 LRU 缓存（key 为全文，容量 16）。``_md_lock`` 串行
 ``reset`` + ``convert``。超过 ``_MD_RENDER_MAX_CHARS`` 时返回转义后的
-``<pre><code>``，不进缓存。原始 HTML 标签当文字，仅 ``<br>`` 为换行。
+``<pre><code>``，不进缓存。``needs_sandbox`` 选中的文本交给子进程渲染，
+见 ``_render_markdown_in_sandbox``。库抛出异常时也返回纯文本，并进缓存：
+调用方不会收到异常。原始 HTML 标签当文字，仅 ``<br>`` 为换行。
 
 ##### `setup_routes(self) -> None`
 

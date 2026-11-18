@@ -88,14 +88,14 @@ def main() -> int:
 
     tag = latest_git_tag()
     if tag is None:
-        print("[changelog-freshness] OK — 仓库里没有 git tag，跳过检查")
+        print("[changelog-freshness] OK：仓库里没有 git tag，跳过检查")
         return 0
 
     version = tag.lstrip("v")
 
     if find_section(text, version) is None:
         issues.append(
-            f"CHANGELOG.md 缺少 ``## [{version}]`` 段：最新的 git tag 是 {tag}，"
+            f"CHANGELOG.md 缺少 `## [{version}]` 段：最新的 git tag 是 {tag}，"
             "CHANGELOG 里没有对应的段。"
         )
 
@@ -105,13 +105,13 @@ def main() -> int:
         if unreleased is None:
             issues.append(
                 f"{tag} 之后已有 {new_commits} 个提交，"
-                "但 CHANGELOG.md 没有 ``## [Unreleased]`` 段。"
+                "但 CHANGELOG.md 没有 `## [Unreleased]` 段。"
             )
         elif unreleased_is_empty(unreleased):
             issues.append(
                 f"{tag} 之后已有 {new_commits} 个提交，"
-                "但 CHANGELOG.md 的 ``## [Unreleased]`` 段是空的"
-                "（``###`` 子节下都没有正文）。"
+                "但 CHANGELOG.md 的 `## [Unreleased]` 段是空的"
+                "（`###` 子节下都没有正文）。"
             )
 
     if not issues:
@@ -119,7 +119,7 @@ def main() -> int:
             tail = f"{tag} 之后的 {new_commits} 个提交已记在 Unreleased 段"
         else:
             tail = f"{tag} 之后没有新提交"
-        print(f"[changelog-freshness] OK — 最新 tag {tag} 在 CHANGELOG 里，{tail}")
+        print(f"[changelog-freshness] OK：最新 tag {tag} 在 CHANGELOG 里，{tail}")
         return 0
 
     print("[changelog-freshness] DRIFT DETECTED:")

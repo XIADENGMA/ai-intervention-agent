@@ -211,8 +211,60 @@ HIDDEN_SETTING_WORDS = {
     },
 }
 
+# What each locale calls the settings that the page shows.
+SHOWN_SETTING_WORDS = {
+    "frontend_countdown": {
+        "en": "auto-reply countdown",
+        "zh-CN": "自动回复的倒计时",
+        "zh-TW": "自動回覆的倒數計時",
+    },
+    "resubmit_prompt": {
+        "en": "countdown and text",
+        "zh-CN": "倒计时和内容",
+        "zh-TW": "倒數計時和內容",
+    },
+    "resubmit_followups": {
+        "en": "2nd auto-reply",
+        "zh-CN": "第 2 次起换的说法",
+        "zh-TW": "第 2 次起換的說法",
+    },
+    "resubmit_mode": {
+        "en": "after the last sentence",
+        "zh-CN": "用完最后一句之后",
+        "zh-TW": "用完最後一句之後",
+    },
+    "prompt_suffix": {
+        "en": "text added to every reply",
+        "zh-CN": "回复附加语",
+        "zh-TW": "回覆附加語",
+    },
+    "prompt_suffix_presets": {
+        "en": "different text for some questions",
+        "zh-CN": "特定提问换的附加语",
+        "zh-TW": "特定提問換的附加語",
+    },
+}
+
 
 class TestTheResetConfirmation:
+    def test_the_dialog_names_every_setting_that_the_reset_writes(self) -> None:
+        named = sorted([*HIDDEN_SETTING_WORDS, *SHOWN_SETTING_WORDS])
+        assert named == sorted(_keys_written_by_the_reset()), (
+            "The reset writes a key that the dialog does not name (or the dialog names "
+            "one that the reset no longer writes). Update the dialog texts in the three "
+            "locale files and the two word lists."
+        )
+
+    @pytest.mark.parametrize("locale", ["en", "zh-CN", "zh-TW"])
+    def test_the_dialog_names_each_setting_that_the_page_shows(
+        self, locale: str
+    ) -> None:
+        text = json.loads(_read(LOCALES / f"{locale}.json"))["settings"][
+            "resetFeedbackConfirm"
+        ]
+        for key, words in SHOWN_SETTING_WORDS.items():
+            assert words[locale].lower() in text.lower(), (locale, key)
+
     def test_the_page_hides_exactly_the_settings_that_the_dialog_names(self) -> None:
         script = _read(PACKAGE / "static" / "js" / "settings-manager.js")
         hidden = sorted(k for k in _keys_written_by_the_reset() if k not in script)

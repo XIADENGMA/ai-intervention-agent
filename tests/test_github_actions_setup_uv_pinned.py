@@ -69,8 +69,8 @@ def test_harden_runner_workflows_grant_actions_read() -> None:
 
 def test_release_optional_open_vsx_skip_uses_notice_not_warning() -> None:
     text = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-    assert "::warning::OPEN_VSX_TOKEN secret not configured" not in text
-    assert "::notice::OPEN_VSX_TOKEN secret not configured" in text
+    assert "::warning::OPEN_VSX_TOKEN 未配置" not in text
+    assert "::notice::OPEN_VSX_TOKEN 未配置" in text
 
 
 def test_coverage_artifact_missing_file_fails_closed() -> None:

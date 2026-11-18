@@ -126,6 +126,7 @@
     },
     "hint": {
       "loading": "Loading…",
+      "loaded": "Loaded",
       "synced": "Saved",
       "notPersisted": "Applied, but not written to the config file: it cannot be parsed. Fix the file, then save again.",
       "syncing": "Saving…",
@@ -194,8 +195,8 @@
       "submit": "Send reply"
     },
     "toast": {
-      "configFallback": "Could not load the settings. Using the content that came with the question.",
-      "configFallbackReason": "Could not load the settings. Using the content that came with the question ({{reason}})."
+      "configFallback": "Could not load the current question. Using the content that came with the question.",
+      "configFallbackReason": "Could not load the current question. Using the content that came with the question ({{reason}})."
     },
     "status": {
       "connected": "Connected",
@@ -220,7 +221,7 @@
     },
     "clipboard": {
       "empty": "Clipboard is empty. Copy some code first.",
-      "noCode": "Could not insert: the clipboard has no code",
+      "notInserted": "Could not insert the code",
       "inserted": "Clipboard content inserted",
       "insertFailed": "Insert code failed: {{reason}}"
     },

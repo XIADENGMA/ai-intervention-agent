@@ -222,6 +222,22 @@ jobs:
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
           done
 
+      # Release 页的正文 = CHANGELOG.md 里这个版本的段落，后面接 GitHub 自动生成的
+      # 说明（PR 列表和 Full Changelog 链接）。取不到段落时 Release 照常发布，正文只有
+      # 自动生成的说明：这时 PyPI 已经发布了，不能因为说明让 job 失败。这条提示用
+      # notice，不用 warning：项目要求 Release 日志里没有警告。
+      - name: 从 CHANGELOG 取这个版本的发布说明
+        if: steps.state.outputs.state == 'none'
+        run: |
+          set -euo pipefail
+          notes="${RUNNER_TEMP}/release-notes.md"
+          if python3 scripts/release_notes.py "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" > "$notes"; then
+            echo "RELEASE_NOTES_FILE=$notes" >> "$GITHUB_ENV"
+            echo "::notice::发布说明取自 CHANGELOG.md，共 $(wc -c < "$notes") 字节"
+          else
+            echo "::notice::CHANGELOG.md 里没有可用的 ${GITHUB_REF_NAME} 段落，Release 正文只有 GitHub 自动生成的说明"
+          fi
+
       # GitHub 建议的顺序：建草稿 → 传齐所有文件 → 核对 → 最后才发布。
       # 开着 release immutability 时，发布的那一刻起 tag 和文件就再也改不了，
       # 所以核对必须在发布之前。
@@ -234,7 +250,11 @@ jobs:
           tag="${GITHUB_REF_NAME}"
           files=(dist/* vsix/*.vsix "attestation/ai-intervention-agent-${tag#v}.sigstore.json")
 
+          # --notes-file 的内容会接在自动生成的说明前面
           create_args=(--draft --verify-tag --title "$tag" --generate-notes)
+          if [[ -s "${RELEASE_NOTES_FILE:-}" ]]; then
+            create_args+=(--notes-file "$RELEASE_NOTES_FILE")
+          fi
           if [[ "$tag" == *-* ]]; then
             create_args+=(--prerelease)
           fi
@@ -346,4 +366,4 @@ jobs:
         if: env.OVSX_TOKEN == ''
         env:
           OVSX_TOKEN: ${{ secrets.OPEN_VSX_TOKEN }}
-        run: echo "::notice::OPEN_VSX_TOKEN secret not configured, skipping Open VSX publish"
+        run: echo "::notice::OPEN_VSX_TOKEN 未配置，跳过 Open VSX 发布"

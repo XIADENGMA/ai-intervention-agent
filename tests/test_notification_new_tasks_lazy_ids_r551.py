@@ -175,7 +175,7 @@ def test_notify_new_tasks_counts_truthy_ids_without_filter_array() -> None:
     assert json.loads(_run_node(script)) == {
         "result": {
             "title": "AI Intervention Agent",
-            "message": "Received 2 new task(s)",
+            "message": "Received 2 new questions",
             "count": 2,
             "taskIds": ["task-a", "task-b"],
         },
@@ -243,7 +243,7 @@ def test_notify_new_tasks_keeps_count_override_with_empty_task_ids() -> None:
     assert json.loads(_run_node(script)) == {
         "result": {
             "title": "Custom",
-            "message": "Received 2 new task(s)",
+            "message": "Received 2 new questions",
             "count": 2,
             "taskIds": [],
         },

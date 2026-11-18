@@ -176,7 +176,7 @@ def diff_sites(
 def cmd_list() -> int:
     """打印当前所有匹配 site，便于人工审阅。"""
     sites = scan_repo()
-    print(f"# silent-failure audit — {len(sites)} site(s) found in src/")
+    print(f"# silent-failure audit: {len(sites)} site(s) found in src/")
     print()
     for site in sites:
         print(f"{site['file']}:{site['lineno']:>4d}  {site['qualified_name']}")
@@ -190,17 +190,17 @@ def cmd_check() -> int:
     added, removed = diff_sites(current, baseline)
 
     if not added and not removed:
-        print(f"OK — {len(current)} approved site(s); none added, none removed.")
+        print(f"OK: {len(current)} approved site(s); none added, none removed.")
         return 0
 
     print(
-        f"FAIL — silent-failure baseline drift detected ("
+        f"FAIL: silent-failure baseline drift detected ("
         f"current={len(current)}, baseline={len(baseline)}, "
         f"added={len(added)}, removed={len(removed)})"
     )
     if added:
         print()
-        print("Added (not in baseline — new silent failure introduced?):")
+        print("Added (not in baseline, so a new silent failure?):")
         for s in added:
             print(f"  + {s['file']}:{s['lineno']:>4d}  {s['qualified_name']}")
         print()
@@ -211,7 +211,7 @@ def cmd_check() -> int:
         )
     if removed:
         print()
-        print("Removed (in baseline but no longer in source — refactored?):")
+        print("Removed (in baseline but no longer in the source, so refactored?):")
         for s in removed:
             print(f"  - {s['file']}:{s['lineno']:>4d}  {s['qualified_name']}")
         print()
@@ -237,6 +237,9 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     cmd = argv[1]
+    if cmd in ("-h", "--help"):
+        print(__doc__)
+        return 0
     if cmd == "list":
         return cmd_list()
     if cmd == "check":

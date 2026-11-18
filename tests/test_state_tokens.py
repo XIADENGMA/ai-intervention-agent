@@ -49,11 +49,10 @@ def _fail_missing_css(test: unittest.TestCase, path: Path, label: str) -> None:
         rel = str(path)
     test.fail(
         f"CSS 文件不存在: {label} {rel}\n"
-        f"  Resolved absolute path: {path}\n"
-        f"  Configuration drift, not OK. Fail loud.\n"
-        f"  Update WEB_CSS / VSCODE_CSS in tests/test_state_tokens.py\n"
-        f"  or restore the missing file.\n"
-        f""
+        f"  绝对路径：{path}\n"
+        f"  缺少 CSS 文件是失败，不是跳过。\n"
+        f"  请改 tests/test_state_tokens.py 里的 WEB_CSS / VSCODE_CSS，\n"
+        f"  或者把缺失的文件恢复回来。"
     )
 
 

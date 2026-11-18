@@ -97,7 +97,7 @@ def main() -> int:
     if args.fix:
         fixed = fix_text(text)
         if fixed == text:
-            print("✅ no changes — CHANGELOG inline-code already conforms.")
+            print("✅ no changes: CHANGELOG inline-code already conforms.")
             return 0
         path.write_text(fixed, encoding="utf-8")
         print(f"✅ fixed in place: {path}")
@@ -105,7 +105,9 @@ def main() -> int:
 
     violations = find_violations(text)
     if not violations:
-        print("✅ CHANGELOG inline-code style OK (no ``X`` outside fenced blocks).")
+        print(
+            "✅ CHANGELOG inline-code style OK (no double-backtick code outside fenced blocks)."
+        )
         return 0
 
     print(

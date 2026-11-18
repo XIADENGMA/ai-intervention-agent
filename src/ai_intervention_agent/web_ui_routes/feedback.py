@@ -128,7 +128,8 @@ class FeedbackRoutesMixin:
             体有两种读法：请求里有文件或表单字段时按表单读（字段见下面的参数），否则体必须是
             JSON 对象，键是 ``task_id``、``feedback_text``（``user_input`` 是旧名字，只在
             ``feedback_text`` 没给或为 null 时用）、``selected_options``（字符串数组）和
-            ``images``（图片对象数组，原样交给任务，不做表单上传那样的校验和限额）。
+            ``images``（图片对象数组，原样交给任务，不做表单上传那样的校验和限额；不是数组就当作没有图片）。
+            JSON 里的文本和表单字段一样处理：换行统一存成 LF，首尾空白被修剪。
             ---
             tags:
               - Feedback
@@ -430,7 +431,7 @@ class FeedbackRoutesMixin:
                       type: integer
                       minimum: 0
                       maximum: 3600
-                      description: 倒计时秒数；0=禁用；非零值范围 [10, 3600]，与 server_config.AUTO_RESUBMIT_TIMEOUT_MAX 对齐，取值规则与 POST /api/update-feedback-config 的 frontend_countdown 相同（那个字段改所有新任务的默认值，这里只管这一次更新的任务）。省略时取配置项 feedback.frontend_countdown
+                      description: 倒计时秒数；0=禁用；非零值范围 [10, 3600]，与 server_config.AUTO_RESUBMIT_TIMEOUT_MAX 对齐。范围外的值按边界收下：1 到 9 存成 10，大于 3600 存成 3600，负数存成 0。取值规则与 POST /api/update-feedback-config 的 frontend_countdown 相同（那个字段改所有新任务的默认值，这里只管这一次更新的任务）。省略时取配置项 feedback.frontend_countdown
             responses:
               200:
                 description: 更新成功

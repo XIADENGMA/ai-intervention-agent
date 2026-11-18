@@ -4,10 +4,10 @@
   "viewContainer.title": "AI Intervention Agent",
   "command.openPanel": "AI Intervention Agent: 打开面板",
   "command.openSettings": "AI Intervention Agent: 设置服务地址",
-  "config.serverUrl.description": "AI Intervention Agent 服务的地址，要带端口。例如：http://localhost:8080",
+  "config.serverUrl.description": "AI Intervention Agent 服务的地址，要带端口。例如：http://localhost:8080。地址里的路径会被忽略；不是 http 或 https 的地址按 http://localhost:8080 处理。",
   "config.logLevel.description": "扩展写入日志的详细程度（输出面板 → AI Intervention Agent）",
-  "config.i18nPseudoLocale.description": "使用伪本地化渲染 webview（仅限开发者；用于在视觉上检查每一条可翻译字符串）。",
-  "config.i18nPseudoLocale.markdownDescription": "使用伪本地化（如 `[!! Šé·ŧŧ·íñ·ğš· !!]`）渲染 webview，便于看出硬编码字符串、拼接 bug 和布局溢出。**仅限开发者。** 日常使用请保持关闭。",
-  "config.webview.retainContextWhenHidden.description": "隐藏侧边栏时继续保留 webview 上下文（开发/诊断开关；内存开销更高；改后需重新加载窗口）。",
+  "config.i18nPseudoLocale.description": "使用伪本地化渲染 webview，便于看出硬编码字符串和布局溢出。仅限开发者。改后需重新加载窗口。",
+  "config.i18nPseudoLocale.markdownDescription": "使用伪本地化（如 `[!! Šé·ŧŧ·íñ·ğš· !!]`）渲染 webview，便于看出硬编码字符串、拼接 bug 和布局溢出。**仅限开发者。** 日常使用请保持关闭。改动后需要重新加载窗口。",
+  "config.webview.retainContextWhenHidden.description": "隐藏侧边栏时继续保留 webview 上下文。仅用于诊断，内存开销更高。改后需重新加载窗口。",
   "config.webview.retainContextWhenHidden.markdownDescription": "隐藏侧边栏时继续保留 webview 的 DOM 和 JavaScript 上下文。日常使用建议保持关闭：面板通过 `getState`/`setState` 保存文字和勾选，这是 VS Code 文档推荐的低开销路径，附加的图片由扩展保存。仅在做基准测试或诊断复杂恢复行为时开启。改动后需要重新加载窗口。"
 }

@@ -86,7 +86,7 @@ class TestCatalogueEntriesPointAtRealFiles(unittest.TestCase):
 
     def test_every_referenced_test_file_is_valid_python(self) -> None:
         # Combine both guides' references. If either guide passes
-        # but the file is unparseable, fail loudly.
+        # but the file cannot be parsed, fail loudly.
         en_paths = _extract_test_paths(GUIDE_EN.read_text(encoding="utf-8"))
         zh_paths = _extract_test_paths(GUIDE_ZH.read_text(encoding="utf-8"))
         all_paths = sorted(en_paths | zh_paths)

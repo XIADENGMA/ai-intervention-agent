@@ -36,7 +36,7 @@ jobs:
       - name: 检出代码
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: 依赖审查（vuln + license 拦截）
+      - name: 依赖审查（拦截新引入的漏洞）
         uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
         with:
           # 引入 moderate 级及以上漏洞的 PR 直接 fail（PR gate）

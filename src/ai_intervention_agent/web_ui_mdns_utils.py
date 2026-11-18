@@ -18,6 +18,27 @@ logger = EnhancedLogger(__name__)
 MDNS_DEFAULT_HOSTNAME = "ai.local"
 MDNS_SERVICE_TYPE_HTTP = "_http._tcp.local."
 
+_MDNS_ON_WORDS = frozenset({"true", "1", "yes", "on", "enabled"})
+_MDNS_OFF_WORDS = frozenset({"false", "0", "no", "off", "disabled"})
+_LOOPBACK_BIND_HOSTS = frozenset({"127.0.0.1", "localhost", "::1", "[::1]"})
+
+
+def mdns_enabled(value: Any, host: str) -> bool:
+    """``mdns.enabled`` 要不要发布 mDNS。
+
+    布尔值照用。字符串不分大小写：``true`` / ``1`` / ``yes`` / ``on`` / ``enabled`` 为开，
+    ``false`` / ``0`` / ``no`` / ``off`` / ``disabled`` 为关。其余取值（包括 ``"auto"`` 和没写）
+    看监听地址 ``host``：不是回环地址就开。
+    """
+    if isinstance(value, bool):
+        return value
+    word = str(value).strip().lower()
+    if word in _MDNS_ON_WORDS:
+        return True
+    if word in _MDNS_OFF_WORDS:
+        return False
+    return str(host).strip().lower() not in _LOOPBACK_BIND_HOSTS
+
 
 def normalize_mdns_hostname(value: Any) -> str:
     """规范化 mDNS 主机名。"""

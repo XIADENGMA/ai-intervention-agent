@@ -157,10 +157,10 @@ def main(argv: list[str] | None = None) -> int:
         action="append",
         default=None,
         help=(
-            "Directory to scan for ``*.json`` locale bundles. "
+            "Directory to scan for `*.json` locale bundles. "
             "May be passed multiple times; if omitted, scans the "
-            "project's ``src/ai_intervention_agent/static/locales`` and "
-            "``packages/vscode/locales`` trees."
+            "project's `src/ai_intervention_agent/static/locales` and "
+            "`packages/vscode/locales` trees."
         ),
     )
     parser.add_argument(

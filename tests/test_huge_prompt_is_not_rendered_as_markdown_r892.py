@@ -82,7 +82,8 @@ class TestThreshold:
         self, ui: WebFeedbackUI, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(web_ui, "_MD_RENDER_MAX_CHARS", 1000)
-        text = "# t\n\n" + "x" * 995
+        # no run of 64 equal characters: those texts render in a child process
+        text = "# t\n\n" + "word " * 199
         assert len(text) == 1000
 
         out = ui.render_markdown(text)

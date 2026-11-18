@@ -559,7 +559,7 @@ class SecurityMixin:
         return addr
 
     def _is_ip_allowed(self, client_ip: str) -> bool:
-        """根据白名单/黑名单验证客户端 IP 是否允许访问。"""
+        """按黑名单和白名单判断客户端 IP 能否访问；``access_control_enabled`` 为假时一律放行。"""
         cfg = (
             self.network_security_config
             if isinstance(self.network_security_config, dict)

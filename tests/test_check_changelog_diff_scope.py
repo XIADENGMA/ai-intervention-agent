@@ -117,7 +117,70 @@ class TestCountNonUnreleasedLines(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# 3. main() CLI flow
+# 3. 解析 git diff：删掉的列表项在 diff 里是 ``-- text``
+# ---------------------------------------------------------------------------
+
+
+def _diff_that_replaces_sixty_list_items() -> str:
+    removed = [f"-- old item {i}" for i in range(60)]
+    return "\n".join(
+        [
+            "diff --git a/CHANGELOG.md b/CHANGELOG.md",
+            "index 1111111..2222222 100644",
+            "--- a/CHANGELOG.md",
+            "+++ b/CHANGELOG.md",
+            "@@ -5,60 +5,1 @@",
+            *removed,
+            "+- one new item",
+            "@@ -90,0 +40,1 @@",
+            "+- an item in a later place",
+            "\\ No newline at end of file",
+        ]
+    )
+
+
+class TestStagedDiffParser(unittest.TestCase):
+    """列表项 ``- text`` 被删掉时，diff 行以 ``--`` 开头，仍然是一条删除。
+
+    旧解析把它当文件头跳过，还让新文件的行号多走一步，后面的行就落进了别的区段。
+    """
+
+    def test_removed_list_items_count_and_keep_the_line_numbers(self) -> None:
+        with mock.patch.object(
+            M, "_run_git", return_value=_diff_that_replaces_sixty_list_items()
+        ):
+            lines = M._staged_changelog_diff_lines()
+        expected = [(5, "-", f"- old item {i}") for i in range(60)]
+        expected += [
+            (5, "+", "- one new item"),
+            (40, "+", "- an item in a later place"),
+        ]
+        self.assertEqual(lines, expected)
+
+    def test_a_rewrite_inside_unreleased_is_not_counted_as_history(self) -> None:
+        text = "\n".join(
+            ["# Changelog", "", "## [Unreleased]"]
+            + [f"line {i}" for i in range(4, 60)]
+            + ["## [1.6.5]", ""]
+            + [f"- old {i}" for i in range(140)]
+        )
+
+        def fake_git(args: list[str]) -> str:
+            return (
+                _diff_that_replaces_sixty_list_items()
+                if "--unified=0" in args
+                else text
+            )
+
+        with (
+            mock.patch.object(M, "_is_changelog_staged", return_value=True),
+            mock.patch.object(M, "_run_git", side_effect=fake_git),
+        ):
+            self.assertEqual(M.main(["--threshold", "0"]), 0)
+
+
+# ---------------------------------------------------------------------------
+# 4. main() CLI flow
 # ---------------------------------------------------------------------------
 
 

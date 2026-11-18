@@ -63,6 +63,8 @@ SECTION_KEYWORDS = [
     (19, "cross_origin_write_blocked", "cross_origin_write_blocked"),
     (20, "MCP error -32001", "MCP error -32001"),
     (21, "stops answering while a question is waiting", "页面不响应了"),
+    (22, "shows as plain text", "显示为纯文本"),
+    (23, "加载配置文件失败", "加载配置文件失败"),
 ]
 
 

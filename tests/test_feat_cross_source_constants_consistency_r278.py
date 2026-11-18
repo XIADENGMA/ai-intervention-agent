@@ -22,7 +22,6 @@ WEB_UI_HTML = REPO_ROOT / "src" / "ai_intervention_agent" / "templates" / "web_u
 VSCODE_WEBVIEW_TS = REPO_ROOT / "packages" / "vscode" / "webview.ts"
 WEB_UI_PY = REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui.py"
 SERVICE_MANAGER_PY = REPO_ROOT / "src" / "ai_intervention_agent" / "service_manager.py"
-SYSTEM_PY = REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes" / "system.py"
 
 
 def _parse_python_int_const(src: str, name: str) -> int:
@@ -223,18 +222,6 @@ class TestDefaultWebPortCrossSource(unittest.TestCase):
             src,
             r'get\("port",\s*8080\)',
             'service_manager.py 必须保持 ``web_ui_config.get("port", 8080)`` fallback',
-        )
-
-    def test_system_py_fallback_8080(self) -> None:
-        """``web_ui_routes/system.py`` 解析 + catch path fallback。"""
-        src = SYSTEM_PY.read_text(encoding="utf-8")
-        matches = re.findall(r"\b8080\b", src)
-        self.assertGreaterEqual(
-            len(matches),
-            2,
-            "web_ui_routes/system.py 必须至少 2 处 ``8080`` "
-            "(parse + catch fallback)。"
-            f" 当前 {len(matches)} 处",
         )
 
 

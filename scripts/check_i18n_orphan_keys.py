@@ -1,24 +1,26 @@
 #!/usr/bin/env python3
-"""Warn 级 CI 扫描：locale JSON 里未被引用的 i18n 孤儿 key。
+"""扫描 locale JSON 里没人引用的 i18n key（孤儿 key）。
 
-「孤儿」= locale JSON 里存在但下列 surface 都没引用：
-  * ``templates/web_ui.html`` 的 ``data-i18n[-*]="..."`` 属性；
-  * ``static/js/*.js``（只扫这一层，不进子目录）的 ``t('key')`` / ``__…T('key')`` 调用，
-    跳过 vendor 和 ``.min.`` 文件；
-  * ``packages/vscode/`` 下的 ``webview-ui.js``、``slash-commands.js``、
+孤儿 key 是 locale JSON 里有、但下面三处都没引用的 key：
+  * ``templates/web_ui.html`` 里的 ``data-i18n[-*]="..."`` 属性；
+  * ``static/js/*.js`` 里的 ``t('key')`` 和 ``__…T('key')`` 调用（只扫这一层，不进
+    子目录；跳过 vendor 和 ``.min.`` 文件）；
+  * ``packages/vscode/`` 下 ``webview-ui.js``、``slash-commands.js``、
     ``webview-settings-ui.js``、``webview-notify-core.js``、``webview.ts``、
-    ``extension.ts``、``notification-providers.ts``、``applescript-executor.ts``，同款调用。
+    ``extension.ts``、``notification-providers.ts``、``applescript-executor.ts``
+    里的同样调用。
 
-``scripts/ci_gate.py`` 会跑本脚本，但只当提示用：warn 级输出（exit 0），
-key 暂时没人引用时下游 gate 照常往下跑，贡献者本地 rename 时也能直接看
-diff。需要强制时用 ``--strict``。
+``scripts/ci_gate.py`` 会运行本脚本，但只把结果当提示：默认只打印警告，退出码是 0。
+这样 key 暂时没人引用时，后面的检查照常运行；贡献者在本地重命名 key 时，也能直接
+看到差异。要让孤儿 key 导致失败，加 ``--strict``。
 
 用法：
-    python scripts/check_i18n_orphan_keys.py           # warn
-    python scripts/check_i18n_orphan_keys.py --strict  # 命中任一孤儿即 exit 1
-    python scripts/check_i18n_orphan_keys.py --json    # 机读
+    python scripts/check_i18n_orphan_keys.py           # 只警告
+    python scripts/check_i18n_orphan_keys.py --strict  # 有孤儿 key 就以退出码 1 结束
+    python scripts/check_i18n_orphan_keys.py --json    # 输出 JSON，给程序读
 
-Exit：``0`` 扫完（warn）或无孤儿（strict）；``1`` strict 下有孤儿 / 扫描错误。
+退出码：``0`` 扫描完成（默认），或 ``--strict`` 下没有孤儿 key；
+``1`` ``--strict`` 下有孤儿 key，或扫描出错。
 """
 
 from __future__ import annotations
@@ -206,12 +208,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--strict",
         action="store_true",
-        help="Exit 1 if any orphan is found (default: warn-only, exit 0).",
+        help="有孤儿 key 就以退出码 1 结束（默认只警告，退出码 0）。",
     )
     parser.add_argument(
         "--json",
         action="store_true",
-        help="Emit machine-readable JSON instead of a human-readable report.",
+        help="输出 JSON，不输出给人看的报告。",
     )
     args = parser.parse_args(argv)
 

@@ -1,6 +1,6 @@
 """噪音等级文档里登记的 DOM 锚点与常量（``docs/noise-levels.zh-CN.md``）。
 
-不跑 UI，只断言文档 §五「现状快照」里的 DOM 锚点与常量仍在源码中。
+不跑 UI，只断言文档 §五「测试锚点快照」里的 DOM 锚点与常量仍在源码中。
 改锚点须同步更新 ``docs/noise-levels.zh-CN.md``。
 """
 
@@ -21,10 +21,10 @@ def _read(path: Path) -> str:
 
 
 class TestNoiseLevelAnchors(unittest.TestCase):
-    """§五 现状快照 · 锚点回归（T1 - T6）。"""
+    """§五 测试锚点快照 · 锚点回归（T1 - T6）。"""
 
     def test_t1_toast_host_has_polite_aria_live(self):
-        """T1（§五.1 A1）: ``toastHost`` 容器带 ``aria-live="polite"``。"""
+        """T1（§五 A1）: ``toastHost`` 容器带 ``aria-live="polite"``。"""
         if not WEBVIEW_TS.exists():
             self.skipTest("webview.ts 不存在")
         content = _read(WEBVIEW_TS)
@@ -45,7 +45,7 @@ class TestNoiseLevelAnchors(unittest.TestCase):
         )
 
     def test_t2_webview_ui_toast_uses_role_status_polite(self):
-        """T2（§五.1 A2）: ``showToast`` 里 toast 元素保留 role=status + aria-live=polite。
+        """T2（§五 A2）: ``showToast`` 里 toast 元素保留 role=status + aria-live=polite。
 
         注意：以后若把手写 aria-live 改为仅 role='status'，本断言、
         文档第五节的 A2 和本测试要一起更新。
@@ -70,7 +70,7 @@ class TestNoiseLevelAnchors(unittest.TestCase):
         )
 
     def test_t3_web_ui_status_messages_have_aria_live(self):
-        """T3（§五.1 A3/A4）: Web UI 两个 status-message 节点都带 aria-live。"""
+        """T3（§五 A3/A4）: Web UI 两个 status-message 节点都带 aria-live。"""
         if not WEB_UI_HTML.exists():
             self.skipTest("templates/web_ui.html 不存在")
         content = _read(WEB_UI_HTML)
@@ -92,7 +92,7 @@ class TestNoiseLevelAnchors(unittest.TestCase):
         )
 
     def test_t4_toast_dedupe_window_constant_declared(self):
-        """T4（§五.2 D1）: ``TOAST_DEDUPE_WINDOW_MS`` 常量仍声明。"""
+        """T4（§五 D1）: ``TOAST_DEDUPE_WINDOW_MS`` 常量仍声明。"""
         if not WEBVIEW_UI_JS.exists():
             self.skipTest("webview-ui.js 不存在")
         content = _read(WEBVIEW_UI_JS)
@@ -103,7 +103,7 @@ class TestNoiseLevelAnchors(unittest.TestCase):
         )
 
     def test_t5_toast_max_visible_constant_declared(self):
-        """T5（§五.2 D2）: ``TOAST_MAX_VISIBLE`` 常量仍声明。"""
+        """T5（§五 D2）: ``TOAST_MAX_VISIBLE`` 常量仍声明。"""
         if not WEBVIEW_UI_JS.exists():
             self.skipTest("webview-ui.js 不存在")
         content = _read(WEBVIEW_UI_JS)

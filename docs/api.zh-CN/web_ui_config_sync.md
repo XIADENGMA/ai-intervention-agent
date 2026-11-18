@@ -14,7 +14,7 @@
 
 ### `_sync_existing_tasks_timeout_from_config() -> None`
 
-配置变更回调：将新的默认倒计时同步到所有未完成任务
+配置变更回调：把新的默认倒计时同步到未完成的任务（自己指定过倒计时的任务不动）
 
 ### `_sync_network_security_from_config() -> None`
 

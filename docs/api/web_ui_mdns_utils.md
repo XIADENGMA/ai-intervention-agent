@@ -4,6 +4,8 @@
 
 ## Functions
 
+### `mdns_enabled(value: Any, host: str) -> bool`
+
 ### `normalize_mdns_hostname(value: Any) -> str`
 
 ### `_is_probably_virtual_interface(ifname: str) -> bool`

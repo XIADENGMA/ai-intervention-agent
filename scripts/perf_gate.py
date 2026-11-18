@@ -112,8 +112,8 @@ def evaluate(
                     "abs_floor_ms": abs_floor_ms,
                     "verdict": "dropped",
                     "message": (
-                        f"benchmark {name!r} present in baseline but missing from "
-                        "current results — coverage regression"
+                        f"benchmark {name!r} is in the baseline but not in the "
+                        "current results. The gate counts a dropped benchmark as a failure."
                     ),
                 }
             )
@@ -131,8 +131,8 @@ def evaluate(
                     "abs_floor_ms": abs_floor_ms,
                     "verdict": "new",
                     "message": (
-                        f"benchmark {name!r} not in baseline — run "
-                        "``--update-baseline`` to record it"
+                        f"benchmark {name!r} is not in the baseline. "
+                        "Run --update-baseline to record it."
                     ),
                 }
             )
@@ -156,9 +156,10 @@ def evaluate(
                     "abs_floor_ms": abs_floor_ms,
                     "verdict": "error",
                     "message": (
-                        f"benchmark {name!r}: current_median={cur_ms!r}, "
-                        f"baseline_median={base_ms!r} — at least one is not a "
-                        "number; benchmark may have failed at runtime"
+                        f"benchmark {name!r}: the current median is {cur_ms!r} and the "
+                        f"baseline median is {base_ms!r}. At least one is not a number, "
+                        "so the benchmark may have failed at runtime. "
+                        "This row does not fail the gate."
                     ),
                 }
             )
@@ -192,9 +193,9 @@ def evaluate(
                 )
                 if is_regression
                 else (
-                    f"current {cur_ms_f:.2f}ms within tolerance of baseline "
-                    f"{base_ms_f:.2f}ms (Δ={delta_ms:+.2f}ms, "
-                    f"tolerance ±{tolerance_ms:.2f}ms)"
+                    f"current {cur_ms_f:.2f}ms is no more than "
+                    f"{tolerance_ms:.2f}ms slower than baseline "
+                    f"{base_ms_f:.2f}ms (Δ={delta_ms:+.2f}ms)"
                 ),
             }
         )
@@ -333,8 +334,8 @@ def _build_parser() -> argparse.ArgumentParser:
         type=float,
         default=DEFAULT_ABS_FLOOR_MS,
         help=(
-            "absolute milliseconds noise floor — regressions strictly within "
-            f"this much are tolerated regardless of percent (default: {DEFAULT_ABS_FLOOR_MS}ms)"
+            "noise floor in milliseconds. A run that is slower by no more than "
+            f"this passes, whatever the percent (default: {DEFAULT_ABS_FLOOR_MS}ms)"
         ),
     )
     parser.add_argument(

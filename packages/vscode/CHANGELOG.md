@@ -6,9 +6,9 @@ extension-relevant changes; for the complete project history (PyPI
 package, MCP server, Web UI internals), see the
 [root `CHANGELOG.md`][root-changelog] on GitHub.
 
-> 中文用户请阅读 [`README.zh-CN.md`](README.zh-CN.md)。版本号与 PyPI
-> 包同步发布；扩展自身仅依赖 TypeScript dev-dependency，运行时不
-> 引入第三方 npm 包。
+> 中文用户请阅读 [`README.zh-CN.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/packages/vscode/README.zh-CN.md)。
+> 扩展与 PyPI 包用同一个版本号，一起发布。扩展运行时没有第三方 npm
+> 依赖；TypeScript、ESLint 和 VS Code 测试工具只在开发时使用。
 
 [root-changelog]: https://github.com/xiadengma/ai-intervention-agent/blob/main/CHANGELOG.md
 

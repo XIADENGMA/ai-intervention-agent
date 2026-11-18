@@ -51,11 +51,11 @@ class TestTsNoCjkPathDrift(unittest.TestCase):
             2,
             msg=(
                 f"main() returned exit {code} for non-existent _VSCODE_ROOT. "
-                f"Must be 2 (configuration drift), not 0 (silent skip)."
+                f"Must be 2 (the directory is missing), not 0 (silent skip)."
             ),
         )
         self.assertIn("ERROR", stderr)
-        self.assertIn("configuration drift", stderr)
+        self.assertIn("A missing directory is an error, not a pass", stderr)
 
     def test_existing_vscode_root_still_works_normally(self) -> None:
         """真 ``_VSCODE_ROOT`` 存在时仍正常扫描。"""
@@ -89,7 +89,7 @@ class TestJsNoCjkPathDrift(unittest.TestCase):
 
         self.assertEqual(code, 2, msg=f"exit code {code}, expected 2")
         self.assertIn("ERROR", stderr)
-        self.assertIn("configuration drift", stderr)
+        self.assertIn("A missing directory is an error, not a pass", stderr)
 
     def test_missing_vscode_root_returns_exit_2(self) -> None:
         """``--scope vscode`` 但 ``packages/vscode`` 漂移。"""
@@ -104,7 +104,7 @@ class TestJsNoCjkPathDrift(unittest.TestCase):
 
         self.assertEqual(code, 2)
         self.assertIn("ERROR", stderr)
-        self.assertIn("configuration drift", stderr)
+        self.assertIn("A missing directory is an error, not a pass", stderr)
 
     def test_partial_drift_in_all_scope_returns_exit_2(self) -> None:
         """``--scope all`` 时一个 root 漂移、另一个还在，partial drift 同样

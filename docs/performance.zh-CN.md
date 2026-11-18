@@ -16,7 +16,8 @@
   （`NOTIFICATION_AVAILABLE`），第一次用到时才加载它们。
 - `notification_providers.py` 通过代理对象（`_LazyHttpx`）访问 `httpx`，第一次访问属性时才导入这个库。
 - `server_config.py` 的 `_lazy_mcp_types()`。
-- `WebFeedbackUI` 的 `_init_swagger_lazy()`。
+- `WebFeedbackUI._init_swagger_lazy()` 在构造 Web UI 时才导入 `flasgger`，而且只在
+  `AI_AGENT_ENABLE_SWAGGER` 为真时导入。
 - `service_manager` 导入路径上不放 `httpx`（见 `tests/test_lazy_httpx_r25_2.py`）。
 
 惰性路径首次使用可能多花几十毫秒，通常隐藏在 `interactive_feedback` 的网络或用户延迟之后。
@@ -82,7 +83,7 @@ uv run python scripts/perf_gate.py --results /tmp/perf.json \
 |------|----------|
 | `import_web_ui` | 子进程 `from ai_intervention_agent import web_ui` |
 | `web_ui_construct` | import 后构造 `WebFeedbackUI(...)` |
-| `web_ui_route_setup` | 路由与安全配置切片 |
+| `web_ui_route_setup` | 路由、安全响应头和 Markdown 配置三段耗时之和 |
 | `socket_listen_after_construct` | 构造后 dev server 监听 |
 | `spawn_to_listen` | `python -m ai_intervention_agent.web_ui` 至 socket 监听 |
 | `html_render` | `_get_template_context()` + `render_template()` |

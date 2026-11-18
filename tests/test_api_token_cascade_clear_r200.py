@@ -23,6 +23,8 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
+CLEARED = "已自动清空该时间戳"
+
 # ``EnhancedLogger`` 不向 root 传播；patch ``logger.warning`` 收集 warning 文本。
 
 
@@ -85,9 +87,9 @@ class TestDirectNormalize(unittest.TestCase):
             "",
             "cascade-clear: rotated_at must be empty when token is empty",
         )
-        # warning 提到 cascade-clear
-        warnings_text = " ".join(warnings).lower()
-        self.assertIn("cascade-clear", warnings_text)
+        # warning 说明时间戳已被清空
+        warnings_text = " ".join(warnings)
+        self.assertIn(CLEARED, warnings_text)
 
     def test_short_token_normalized_to_empty_also_cascades(self) -> None:
         """边界：raw token 长度 < 16 → _validate 视作未设置 → rotated_at 也清。"""
@@ -136,7 +138,7 @@ class TestDirectNormalize(unittest.TestCase):
         self.assertEqual(result["api_token"], "")
         self.assertEqual(result["api_token_rotated_at"], "")
         # 全空配对不应再打 cascade-clear warning。
-        cascade_warnings = [w for w in warnings if "cascade-clear" in w.lower()]
+        cascade_warnings = [w for w in warnings if CLEARED in w]
         self.assertEqual(
             cascade_warnings,
             [],
@@ -315,8 +317,8 @@ class TestInvariantAndIdempotency(unittest.TestCase):
         )
         self.assertEqual(result1["api_token_rotated_at"], "")
         # 仅第一次 warning
-        first_cascade = [w for w in warnings1 if "cascade-clear" in w.lower()]
-        second_cascade = [w for w in warnings2 if "cascade-clear" in w.lower()]
+        first_cascade = [w for w in warnings1 if CLEARED in w]
+        second_cascade = [w for w in warnings2 if CLEARED in w]
         self.assertEqual(len(first_cascade), 1, "first normalize should warn once")
         self.assertEqual(
             second_cascade,
@@ -325,17 +327,17 @@ class TestInvariantAndIdempotency(unittest.TestCase):
         )
 
     def test_cascade_clear_log_includes_specific_marker(self) -> None:
-        """cascade-clear warning 含 ``cascade-clear`` 或 ``stale ghost``。"""
+        """cascade-clear warning 说明时间戳已被自动清空。"""
         mgr = self._get_manager()
         with capture_ns_warnings() as warnings:
             mgr._validate_network_security_config(
                 {"api_token": "", "api_token_rotated_at": _valid_ts()}
             )
-        joined = " ".join(warnings).lower()
-        self.assertTrue(
-            "cascade-clear" in joined or "stale ghost" in joined,
-            f"warning must include 'cascade-clear' or 'stale ghost' "
-            f"marker for audit grep; got: {joined!r}",
+        joined = " ".join(warnings)
+        self.assertIn(
+            CLEARED,
+            joined,
+            f"warning must say that the timestamp was cleared; got: {joined!r}",
         )
 
 

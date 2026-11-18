@@ -11,10 +11,10 @@ This page is the short checklist for day-to-day work. The full local pipeline is
 git clone https://github.com/xiadengma/ai-intervention-agent.git
 cd ai-intervention-agent
 
-uv sync --all-groups    # or: make install
+uv sync --frozen --all-groups    # same as: make install
 make install-hooks      # pre-commit + pre-push hooks
 
-fnm use 24              # VS Code extension only; CI uses Node 24 (see .github/workflows/)
+fnm use 24              # VS Code extension and the i18n red-team of make ci; CI uses Node 24 (see .github/workflows/)
 npm install
 ```
 
@@ -128,7 +128,7 @@ new wrappers in all five places below, or call sites stop being checked. A path 
 | `_resolveLabel` | `static/js/ios_a2hs_hint.js` | fallback-aware i18n |
 | `tOrFallback` | `static/js/notification-manager.js` | fallback-aware i18n |
 
-Update in lockstep:
+Update these files together:
 
 1. `scripts/check_i18n_orphan_keys.py` → `JS_T_CALL_RE`
 2. `tests/test_runtime_behavior.py` → `_JS_T_CALL_RE`
@@ -145,11 +145,11 @@ Regex pattern:
 Add your function name to the `(?:...)` alternation, then run:
 
 ```bash
-pytest tests/test_i18n_orphan_keys.py \
-       tests/test_runtime_behavior.py::TestI18nDeadKeys \
-       tests/test_i18n_param_signatures.py \
-       tests/test_i18n_used_keys_exist.py \
-       tests/test_i18n_innerhtml_safety_comment.py
+uv run pytest tests/test_i18n_orphan_keys.py \
+              tests/test_runtime_behavior.py::TestI18nDeadKeys \
+              tests/test_i18n_param_signatures.py \
+              tests/test_i18n_used_keys_exist.py \
+              tests/test_i18n_innerhtml_safety_comment.py
 ```
 
 ## Pull requests

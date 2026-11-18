@@ -88,14 +88,14 @@ class TestHtmlCoveragePathDrift(unittest.TestCase):
             2,
             msg=(
                 f"main() returned exit {code} for a non-existent TEMPLATE_PATH. "
-                f"Must be 2 (configuration drift), not 0 (silent skip). "
+                f"Must be 2 (the template is missing), not 0 (silent skip). "
                 f"Exit 0 lets CI pass while the template scanner has zero coverage."
             ),
         )
 
     def test_missing_template_emits_clear_stderr_diagnostic(self) -> None:
-        """漂移情况必须 stderr 输出明确的诊断信息，否则等于把 silent
-        skip 换成 silent fail，同样不接受。"""
+        """模板缺失时，stderr 必须输出明确的诊断信息；否则只是把静默
+        跳过换成静默失败，同样不接受。"""
         bogus = (
             REPO_ROOT
             / "src"
@@ -112,10 +112,10 @@ class TestHtmlCoveragePathDrift(unittest.TestCase):
             msg="stderr 缺少 ERROR 标签——漂移诊断必须显眼。",
         )
         self.assertIn(
-            "configuration drift",
+            "A missing template is an error, not a pass",
             stderr,
             msg=(
-                "stderr 须含 'configuration drift'，便于区分改 TEMPLATE_PATH "
+                "stderr 须说明缺模板是错误，并告诉读者是改 TEMPLATE_PATH "
                 "还是恢复模板文件。"
             ),
         )

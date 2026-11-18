@@ -130,13 +130,12 @@ class TestHostTCallsAreTypeable:
         return "\n".join(lines)
 
     def test_all_hostt_keys_present_in_dts(self) -> None:
-        # 缺少 extension.ts 须 fail，避免 hostT / en.json / .d.ts 漂移被静默跳过。
+        # 缺少 extension.ts 须 fail，免得 hostT / en.json / .d.ts 不一致时被静默跳过。
         if not EXTENSION_TS.is_file():
             reason: str = (
                 f"extension.ts missing: {EXTENSION_TS}\n"
-                f"  This is configuration drift (VS Code extension host single-source\n"
-                f"  missing). The test fails loud instead of skipping.\n"
-                f"  Either restore the file or update EXTENSION_TS at top of\n"
+                f"  A missing file is a failure, not a skip.\n"
+                f"  Restore the file, or update EXTENSION_TS at the top of\n"
                 f"  tests/test_i18n_ts_types_gen.py."
             )
             pytest.fail(reason)

@@ -2,34 +2,38 @@
 
 > English: [`troubleshooting.md`](troubleshooting.md)
 
-按症状 → 原因 → 修复整理的常见运行时问题。渠道与升级见
-[`SUPPORT.zh-CN.md`](../.github/SUPPORT.zh-CN.md)。
+这一页列出常见的运行时问题，每一项给出症状、原因和修复。
+支持渠道与升级见 [`SUPPORT.zh-CN.md`](../.github/SUPPORT.zh-CN.md)。
 
-> 在 `config.toml` 设 `web_ui.log_level = "DEBUG"`（或环境变量
-> `AI_INTERVENTION_AGENT_LOG_LEVEL=DEBUG`，优先于文件），重启 MCP 服务端；
-> VS Code 里把 `ai-intervention-agent.logLevel` 设为 `debug`。复现一次，
-> 复制 stderr / Output 最后 20–30 行。
+> 要看更详细的日志：在 `config.toml` 里设 `web_ui.log_level = "DEBUG"`，或设环境变量
+> `AI_INTERVENTION_AGENT_LOG_LEVEL=DEBUG`（环境变量优先于文件），然后重启 MCP 服务端。
+> 在 VS Code 里，把 `ai-intervention-agent.logLevel` 设为 `debug`。
+> 把问题复现一次，复制 stderr 或输出面板的最后 20–30 行。
 
-**按领域：** Web UI → §1、3、5、7、8、19、21 · VS Code 扩展 → §2、15 ·
-通知 → §4、8 · MCP 客户端 → §16、20 · 配置 → §6、17、18、19（详见
+**按领域：** Web UI → §1、3、5、7、8、19、21 · VS Code 扩展 → §2、11、14、15、22 ·
+通知 → §4、8 · MCP 客户端 → §16、20 · 配置 → §6、17、18、19、23（详见
 [`configuration.zh-CN.md`](configuration.zh-CN.md)）· 安装 / CI → §9、10 ·
 发布 → §12 · 性能 → §15（[`performance.zh-CN.md`](performance.zh-CN.md)）·
 监控字段 → §13（[`observability/README.md`](observability/README.md)）。
 
 ## 1. Web UI 启动失败（端口被占用）
 
-**症状**：没有问题弹出（工具几秒内返回）；MCP 日志出现
+**症状**：没有提问弹出，工具几秒内就返回了。MCP 日志里有
 `端口 127.0.0.1:8080 已被占用（health-check 未识别为本服务）`（`port_in_use`），
-或 Web UI 日志 `Address already in use` / `Errno 48`；浏览器打不开
+或者 Web UI 日志里有 `Address already in use` 或 `Errno 48`。浏览器打不开
 `http://127.0.0.1:8080`。
 
-**原因**：`8080`（`web_ui.port`）被占，或有程序对 `GET /api/health` 回 200
-但不是 `{"status": "ok"}`（常见是前端 dev server）。日志会写清回应方。若日志说
-端口上的 Web UI 与当前 MCP 版本不一致，停掉残留或换端口。连续失败的前两次，AI 会收到「请再调用一次」的提示；
+**原因**：`8080`（`web_ui.port`）被占，或者有程序对 `GET /api/health` 回了 200，
+但内容不是 `{"status": "ok"}`。前端 dev server 常常这样。日志会写清是谁在回应。
+连续失败的前两次，AI 会收到重调提示，让它再调用一次；
 从连续第三次失败起，agent 说明失败并停止空转。修好后让 agent 再调 `interactive_feedback`。
 
+端口上已有另一个版本的 Web UI 不算失败：MCP 服务会继续使用它，并记一次 `WARNING`
+（新版本的功能可能还没生效）。要换成当前版本，请停掉旧的 Web UI 进程，或把 `web_ui.port`
+换成别的端口。
+
 **症状**（`process_exited`）：`Web 服务进程启动后退出了（退出码 N），没有开始监听端口 8080。原因写在它的日志里：…/logs/web_ui.log`。
-看 `web_ui.log`。仅慢启动、未退出时，15 秒后仍以 `Web 服务启动超时 (15秒)` 结束。
+请看 `web_ui.log`。进程启动得慢但没有退出时，15 秒后仍会以 `Web 服务启动超时 (15秒)` 失败。
 
 **修复**：
 
@@ -57,26 +61,29 @@ lsof -nP -iTCP:8080 -sTCP:LISTEN
 
 **症状**：活动栏面板空白或转圈。
 
-**原因 / 修复**：
+**原因和修复**：
 
-- **`serverUrl` 不对**：与真实 Web UI 一致；浏览器也打不开就看 §1。
-- **MCP 未启动**：先调一次 MCP 工具（如 `interactive_feedback`）。事件流
-  最长每 5 秒重连，连上即读任务，Web UI 起来后大约 5 秒内渲染。
-- **脚本未就绪**：Output → "AI Intervention Agent"。正常：`event=webview.ready`。
-  可见 2.5 秒仍未就绪：`event=webview.ready_timeout`（`WARN`）。用
-  **Developer: Open Webview Developer Tools** 看 CSP / 加载错误。
-- **防火墙**：只有把 `network_security.bind_interface` 设为非 `127.0.0.1` 后，
-  才能把 `serverUrl` 指到局域网 IP。
+- **`serverUrl` 不对**：把它设成真实的 Web UI 地址。浏览器也打不开这个地址的话，看 §1。
+- **Web UI 还没启动**：MCP 服务在第一次调用 `interactive_feedback` 时才启动
+  Web UI，让 AI 调一次。事件流最长每 5 秒重连，连上即读任务，所以 Web UI 起来后大约 5 秒内渲染。
+- **面板脚本没有就绪**：打开输出面板，选 "AI Intervention Agent"。正常启动会记录
+  `event=webview.ready`。面板可见 2.5 秒仍没有这一行时，日志里有
+  `event=webview.ready_timeout`（`WARN`）。运行 **Developer: Open Webview Developer Tools**
+  查看 CSP 和加载错误。
+- **服务只监听回环地址**：只有把 `network_security.bind_interface` 设成不是 `127.0.0.1`
+  （默认值）的地址后，才能把 `serverUrl` 指到局域网 IP。
 
 ## 3. AI 调用了 `interactive_feedback` 后 Web UI 没有出现提问
 
-**症状**：AI 在等，Web UI 上没有提问。
+**症状**：AI 在等，Web UI 上却没有提问。
 
 **修复**：
 
-1. 刷新一次（漏掉 SSE；v1.5+ 用 [`Last-Event-ID`][sse] 重放）。
-2. `curl http://127.0.0.1:8080/api/tasks`：服务端有则浏览器硬刷新。
-3. MCP 日志：端口被占或外来 `/api/health` → §1；残留 Web UI 版本不一致 → 停掉或换端口。
+1. 刷新一次页面。页面可能在网络短暂中断时漏掉了 SSE 事件。从 v1.5 起，服务端会按
+   [`Last-Event-ID`][sse] 重放漏掉的事件。
+2. 运行 `curl http://127.0.0.1:8080/api/tasks`。服务端的列表里有这个任务的话，浏览器硬刷新。
+3. 看 MCP 日志。端口被占，或有外来程序响应 `/api/health` 的话，见 §1。
+   残留的 Web UI 版本不一致的话，停掉它，或换一个端口。
 
 [sse]: https://html.spec.whatwg.org/multipage/server-sent-events.html#concept-event-stream-last-event-id
 
@@ -85,32 +92,35 @@ lsof -nP -iTCP:8080 -sTCP:LISTEN
 | 渠道              | 原因                                   | 修复 |
 | ----------------- | -------------------------------------- | ---- |
 | **Web**           | 标签在后台或权限被阻止                   | 开着 **自动申请通知权限**（默认）时，首次点击时允许；或打开 设置 → 通知，点 **测试通知**。展开 **通知检测**：**通知权限** 若为 `已拒绝，请在浏览器的网站设置里允许`，请在浏览器里允许这个网站。Safari：系统设置 → 通知 → Safari。 |
-| **声音**          | `notification.sound_mute = true` 或音量 0 | 设置 → 通知 → **声音与震动**：关掉 **静音**，调高 **音量**。iOS 每个会话至少要在前台打开一次页面。 |
+| **声音**          | `notification.sound_mute = true` 或音量 0 | 设置 → 通知 → **声音与震动**：关掉 **静音**，调高 **音量**。在你点击、按键或轻触页面之前，浏览器会一直锁住声音。在 iOS 上，别的应用占用过音频后，要再轻触一次。 |
 | **系统（plyer）** | `system_enabled = false`（默认）       | 设 `system_enabled = true`。macOS 上这个渠道还需要 `pyobjus`（不随包安装）；没装时渠道会被跳过，日志里有说明。VS Code 扩展通过 `macos_native_enabled = true` 显示它自己的 macOS 横幅。Linux：`libnotify`；Windows：Toast。 |
-| **Bark**          | key 错、不可达、loopback（`localhost` / `127.x.x.x` / `::1` 或 `0.0.0.0` / `::`） | `curl -v "$BARK_URL/$DEVICE_KEY/test"`。设 `bark_action = "url"` 与 `bark_url_template = "{base_url}/?task_id={task_id}"`。把 LAN 建议写入 `web_ui.external_base_url`。见 [`configuration.zh-CN.md`](configuration.zh-CN.md)。 |
+| **Bark**          | key 错、不可达、回环地址（`localhost` / `127.x.x.x` / `::1` 或 `0.0.0.0` / `::`） | `curl -v "$BARK_URL/$DEVICE_KEY/test"`。设 `bark_action = "url"` 与 `bark_url_template = "{base_url}/?task_id={task_id}"`。把 LAN 建议写入 `web_ui.external_base_url`。见 [`configuration.zh-CN.md`](configuration.zh-CN.md)。 |
 
 Bark 直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY`。若在设了代理变量的终端里 `curl -v "$BARK_URL/$DEVICE_KEY/test"` 能通、推送却始终没到，说明推送未走代理。只能经代理访问外网时，在应用之下路由（VPN / TUN），或把 `bark_url` 指向网络能直连的服务器。
 
 ## 5. mDNS（`ai.local`）局域网解析不出来
 
-**症状**：手机打不开 `http://ai.local:8080`，`http://<电脑 IP>:8080` 可以。
+**症状**：手机打不开 `http://ai.local:8080`，但 `http://<电脑 IP>:8080` 可以。
 
-**原因**：`network_security.bind_interface` 须为局域网 IP 或 `0.0.0.0`，不能是
-`127.0.0.1`（`bind_interface` 在 `[network_security]`；`web_ui.host` 不决定监听地址）。
-休眠或屏蔽组播的 Wi‑Fi 会掉记录；`bind_interface = "0.0.0.0"` 时可用设置页 IP / 二维码。
+**原因**：`network_security.bind_interface` 必须是局域网 IP 或 `0.0.0.0`，不能是
+`127.0.0.1`（`bind_interface` 在 `[network_security]` 下；`web_ui.host` 不决定监听地址）。
+休眠或屏蔽组播的 Wi‑Fi 会丢掉这条记录。这时改用 IP 地址打开页面（`bind_interface` 为 `"0.0.0.0"` 或你的局域网 IP 时可用）。
 
 ## 6. 「用编辑器打开配置文件」没反应，或打开了不对的程序
 
 **症状**：**用编辑器打开配置文件** 变灰、报错，或打开了不对的程序。
 
-**原因**：`/api/system/open-config-file` 要求 (1) 在运行服务的这台电脑上，或带有
-`network_security.api_token`（没有时，远程页面显示
-`出于安全考虑，只有在运行服务的这台电脑上才能用编辑器打开。`）；(2) 只能打开当前配置与
-`config.toml.default`；(3) 编辑器按这个顺序选：请求里的 `editor`（设置页不发）→
-`AI_INTERVENTION_AGENT_OPEN_WITH` → `PATH` 上第一个
-`cursor` / `code` / `code-insiders` / `windsurf` / `zed` / `subl` / `mate` /
-`webstorm` / `pycharm` / `idea` → 系统默认程序。都找不到时，页面显示
-`没有找到支持的编辑器（Cursor、VS Code、Sublime 等）。请安装其中一个，并把它的命令行工具加入 PATH。`
+**原因**：`/api/system/open-config-file` 有三条规则：
+
+1. 调用方必须在运行服务的这台电脑上，或带有 `network_security.api_token`。
+   没有令牌的远程页面显示
+   `出于安全考虑，只有在运行服务的这台电脑上才能用编辑器打开。`
+2. 文件必须是当前配置或 `config.toml.default`。
+3. 编辑器按这个顺序选，用第一个找到的：请求里的 `editor`（设置页不发）→
+   `AI_INTERVENTION_AGENT_OPEN_WITH` → `PATH` 上第一个
+   `cursor` / `code` / `code-insiders` / `windsurf` / `zed` / `subl` / `mate` /
+   `webstorm` / `pycharm` / `idea` → 系统默认程序。都找不到时，页面显示
+   `没有找到支持的编辑器（Cursor、VS Code、Sublime 等）。请安装其中一个，并把它的命令行工具加入 PATH。`
 
 **修复**：
 
@@ -122,12 +132,15 @@ export AI_INTERVENTION_AGENT_OPEN_WITH=cursor
 
 ## 7. PWA "安装" / "添加到主屏幕" 不出现
 
-**症状**：浏览器不提示安装。
+**症状**：Chrome、Edge 或 Safari 不提示安装。
 
-**原因**：须 HTTPS 或 `localhost`；纯 `http://192.168.x.y:8080` 不会触发。
-`curl http://127.0.0.1:8080/manifest.webmanifest` 应含 `start_url`、`icons`、
-`display: standalone`。iOS：分享 → 添加到主屏幕。图标旧：删快捷方式再加；
-`curl -s http://127.0.0.1:8080/ | grep -A2 apple-touch-icon` 核对。
+**原因**：浏览器只在 HTTPS 或 `localhost` 下提示安装页面。纯 `http://192.168.x.y:8080` 地址不满足这个条件。
+
+**修复**：
+
+1. 运行 `curl http://127.0.0.1:8080/manifest.webmanifest`。输出里必须有 `start_url`、`icons` 和 `"display": "standalone"`。
+2. 在 iOS 上，点分享，再点 **添加到主屏幕**。
+3. 图标是旧的：删掉快捷方式，再添加一次。运行 `curl -s http://127.0.0.1:8080/ | grep -A2 apple-touch-icon`，可以看到页面提供的图标。
 
 ## 8. 点 Bark 推送，打开的是 Bark 而不是这个页面
 
@@ -137,57 +150,48 @@ export AI_INTERVENTION_AGENT_OPEN_WITH=cursor
 
 **修复**：
 
-1. 打开 设置 → 通知 → Bark 推送（iPhone）→ **更多选项** → **服务器与点击**。**手机能否打开本页面** 会显示下面几种提示之一：
-
-`手机点击推送后可以打开本页面（<url>）。`
-
-`推送里的链接指向这台电脑（<url>）…`
-
-`没有找到手机能访问的地址…`
-
-`把下面的局域网地址填到 web_ui.external_base_url…`
-
-`没有找到可用的局域网地址…`
-
-点 **复制局域网地址**，粘贴到 `web_ui.external_base_url`，保存后重试。
-2. 可选：`curl http://127.0.0.1:<端口>/api/system/network-base-url-status`
-  （`recommendation`：`ok` / `configure_external_base_url` / `bind_lan_interface`）。
+1. 打开 设置 → 通知 → Bark 推送（iPhone）→ **更多选项** → **服务器与点击**。
+   **手机能否打开本页面** 一行会显示下面几种提示之一：
+   - `手机点击推送后可以打开本页面（<url>）。`
+   - `推送里的链接指向这台电脑（<url>）…`
+   - `没有找到手机能访问的地址…`
+   - `把下面的局域网地址填到 web_ui.external_base_url…`
+   - `没有找到可用的局域网地址…`
+2. 点 **复制局域网地址**，粘贴到 `web_ui.external_base_url`，保存后重试。
+3. 可选：`curl http://127.0.0.1:<端口>/api/system/network-base-url-status`
+   （`recommendation`：`ok` / `configure_external_base_url` / `bind_lan_interface`）。
 
 `0.0.0.0` 不能作为 `external_base_url`（绑定通配符，手机不可达）。
 
 ## 9. 本地 CI Gate 挂了，但 GitHub Actions 是绿的（或反过来）
 
-**症状**：`uv run python scripts/ci_gate.py` 与 CI 结果不一致。
+**症状**：`uv run python scripts/ci_gate.py` 的结果和 CI 不一致。
 
-**原因 / 修复**：
+**原因和修复**：
 
-- `make install`（即 `uv sync --frozen --all-groups`）让环境对齐锁文件；CI 同样用 `--frozen`。
-- Node：CI 为 v24。运行 `fnm exec --using v24.14.0 -- npm run vscode:check`。
-- 时区：`TZ=UTC uv run pytest tests/test_i18n_relative_time_thresholds.py`。
+- 你的环境和锁文件不一致：运行 `make install`（即 `uv sync --frozen --all-groups`）。CI 同样用 `--frozen`。
+- 你的 Node 版本和 CI 不同：CI 用 v24。运行 `fnm exec --using v24.14.0 -- npm run vscode:check`。
+- 你的时区和 CI 不同：运行 `TZ=UTC uv run pytest tests/test_i18n_relative_time_thresholds.py`。
 
-否则带 `[ci]` 前缀开 [bug report][bug]。
+都不是这些原因时，开一个 [bug report][bug]，并在标题里加上 `[ci]`。
 
 [bug]: https://github.com/xiadengma/ai-intervention-agent/issues/new?template=bug_report.yml
 
 ## 10. 每个 PR 上的 `Dependency Review` 检查都报 "not supported on this repository"
 
-**症状**：日志含 `Dependency review is not supported on this repository.`
+**症状**：日志里有 `Dependency review is not supported on this repository.`
 
-**原因**：Dependency graph 未开（私有库、fork 常见）。
+**原因**：仓库关闭了 Dependency graph。fork 常常如此。私有仓库还需要 GitHub Advanced Security。
 
-**修复**（owner）：设置 → Code security → 打开 **Dependency graph**；重跑 job。
-验证：`gh api repos/<owner>/<repo>/vulnerability-alerts -i`（204 为开）。红灯仅是基础设施，不代表 PR 依赖有问题。
+**修复**（仓库所有者）：打开设置 → Code security，开启 **Dependency graph**，再重跑这个 job。日志里的那一行也带着仓库 `settings/security_analysis` 页面的链接。检查这个设置：运行 `gh api repos/<owner>/<repo>/dependency-graph/sbom --silent`。开着时命令退出码为 0，关着时返回 HTTP 404。这个红灯来自仓库设置，不表示 PR 的依赖有问题。
 
 ## 11. Cursor 报 "Extension host terminated unexpectedly 3 times within the last 5 minutes"
 
-**症状**：横幅在正常使用或 `interactive_feedback` 等待期间出现。
+**症状**：横幅在正常使用时出现，或在 `interactive_feedback` 等待期间出现。
 
-**原因**：[Cursor 已知问题][cursor-ext-host]；MCP 面板一直绿则多为其他扩展。
-`interactive_feedback` 忽略调用方传入的 `timeout` / `timeout_seconds`。
+**原因**：这是 [Cursor 已知问题][cursor-ext-host]，常常与本扩展无关。MCP 面板一直是绿的，说明多半是其他扩展的问题。`interactive_feedback` 忽略调用方传入的 `timeout` 和 `timeout_seconds`。
 
-**修复**：**Developer: Restart Extension Host**；升级 Cursor；MCP 日志里异常的
-`处理通知事件失败`（`ERROR` 行）→ [issue][bug]。仅在等待时复发：保持 Web UI / 面板前台，在
-`frontend_countdown` 内回复。`extensionHost crashed with code 9` → §14。
+**修复**：运行 **Developer: Restart Extension Host**，并升级 Cursor。MCP 日志里如果有 `处理通知事件失败`（一条 `ERROR` 日志），请开 [issue][bug]。只在等待提问时出现：让 Web UI 或面板保持在前台，并在 `frontend_countdown` 结束前回复。`extensionHost crashed with code 9` 见 §14。
 
 [cursor-ext-host]: https://forum.cursor.com/t/how-to-recover-from-extension-host-terminated-unexpectedly-3-times/148772
 
@@ -195,23 +199,23 @@ export AI_INTERVENTION_AGENT_OPEN_WITH=cursor
 
 **症状**：Open VSX job 报错，如 `Display name in extension.vsixmanifest and package.json does not match.`
 
-**原因**：`ovsx publish` 用未展开的 NLS 占位符对比 VSIX manifest。仓库已把 `displayName` 写成字面量，
-只有有人又改回 `%displayName%` 时才会再报错。`release.yml` 里两行 CLI 版本须一致。
+**原因**：`ovsx publish` 拿 `package.json` 里没展开的 NLS 占位符去对比 VSIX manifest。仓库已把 `displayName` 写成字面量，所以只有有人把它改回 `%displayName%`，才会再报这个错。`release.yml` 里还有两行固定了 `ovsx` 的版本，这两行必须一致。
 
-**修复**：
+**修复**：把 `displayName` 重新写成字面量：
 
 ```diff
 - "displayName": "%displayName%",
 + "displayName": "AI Intervention Agent",
 ```
 
+`release.yml` 里固定 `ovsx` 版本的写法：
+
 ```yaml
 npx --yes ovsx@0.10.9 verify-pat xiadengma -p "$OVSX_TOKEN"
 npx --yes ovsx@0.10.9 publish -p "$OVSX_TOKEN" vsix/*.vsix
 ```
 
-升级：`npm run vscode:package`，新版本 `verify-pat` 试跑，两行同步 bump，CI 禁止
-`ovsx@latest`。见 [`CHANGELOG.md`](../CHANGELOG.md)、[`release-recovery.zh-CN.md`](release-recovery.zh-CN.md)。
+升级 `ovsx`：运行 `npm run vscode:package`，用 `ovsx@<新版本> verify-pat` 检查新版本，把两行 YAML 一起改掉，CI 里不要用 `ovsx@latest`。见 [`CHANGELOG.md`](../CHANGELOG.md) 和 [`release-recovery.zh-CN.md`](release-recovery.zh-CN.md)。
 
 ## 13. 后端 `/api/system/*` 的 JSON 字段在脚本里像空的
 
@@ -219,16 +223,15 @@ npx --yes ovsx@0.10.9 publish -p "$OVSX_TOKEN" vsix/*.vsix
 
 **症状**：`curl /api/system/recent-logs | jq '.logs'` 打印 `null`（列表在 `.entries` 下面）；`curl /api/system/health | jq '.checks.notification.status'` 打印 `null`（通知这一项的检查结果叫 `ok`，不叫 `status`）。
 
-**原因**：HTTP 200 有 JSON，但消费者读了错误的字段名。
+**原因**：HTTP 200 返回了 JSON，但脚本读错了字段名。
 
-**修复**：`curl -s http://localhost:8080/api/system/<endpoint> | jq`，对照顶层键名；
-在自有测试里 pin 字段。见 [`observability/README.md`](observability/README.md)。
+**修复**：运行 `curl -s http://localhost:8080/api/system/<endpoint> | jq`，把顶层键名和脚本读取的字段名对一遍。在你自己的代码里为这些字段名加测试。见 [`observability/README.md`](observability/README.md)。
 
 ## 14. 日志里出现 `extensionHost crashed with code 9 and reason 'killed'`
 
-**症状**：宿主以 code 9 重启；本扩展此前无报错。
+**症状**：宿主以 code 9 重启。这之前本扩展没有报错。
 
-**原因**：`SIGKILL`（jetsam、端口耗尽；见 [VS Code 类问题][vscode-326338]）或 `kill -9`。
+**原因**：系统发了 `SIGKILL`（jetsam 或端口耗尽；见 [VS Code issue 326338][vscode-326338]），或者有人运行了 `kill -9`。
 
 **修复**（macOS）：
 
@@ -239,86 +242,125 @@ npx --yes ovsx@0.10.9 publish -p "$OVSX_TOKEN" vsix/*.vsix
 ls -lt /Library/Logs/DiagnosticReports/JetsamEvent-*.ips | head
 ```
 
-`cursor --disable-extensions` 重试。输出 → AI Intervention Agent：`sse.buffer_overflow`
-是 1 MiB SSE 上限的有意行为。仍复现 → [issue][bug] 附 Jetsam 行。
+然后用 `cursor --disable-extensions` 重试。打开输出面板，选 **AI Intervention Agent** 频道。出现 `sse.buffer_overflow` 的那一行来自事件流有意设置的 1 MiB 上限，不是宿主被杀。崩溃仍然出现时，开一个 [issue][bug]，附上 Jetsam 的日志行。
 
 [vscode-326338]: https://github.com/microsoft/vscode/issues/326338
 
 ## 15. 侧边栏面板打开或重新加载很慢
 
-**症状**：加载骨架久，或长代码块慢。
+**症状**：加载骨架停留很久，或带长代码块的提示词渲染得慢。
 
-**原因**：冷启动 webview（Cursor 约 1 s）在编辑器侧；扩展 HTML 到就绪约 60–90 ms；
-再次显示约 55 ms（`ai-intervention-agent.webview.retainContextWhenHidden` 约 25 ms）。
-长代码块首次高亮在服务端。详见 [`performance.zh-CN.md`](performance.zh-CN.md)。
+**原因**：下面的数字是在 Apple 芯片 Mac 上多次热运行的中位数。
 
-**修复**：Output 里对比 `event=webview.ready`；webview 控制台看 CSP；
-可选 `AIIA_WEBVIEW_BENCH_OUTPUT=/tmp/aiia-webview.ndjson` +
-`npm run vscode:webview-bench`。计 Markdown：
-`curl -s -o /dev/null -w '%{time_total}\n' http://localhost:8080/api/config`。
-
-## 16. Cursor 把服务器标成 "Needs Authentication"，或工具列表里多出一个 `mcp_auth`
-
-**症状**：**Needs Authentication** 或多出 `mcp_auth`。
-
-**原因**：本服务走 stdio（`uvx ai-intervention-agent`）；Cursor 注入 `mcp_auth`，
-错误文本含 `unauthorized` 或 `401` 就标需认证（例如 Web UI 端口上别的程序）。
-
-**修复**：MCP 日志或 `~/Library/Application Support/Cursor/logs/.../mcp-server-user-*.log`
-搜 `401` / `unauthorized` → §1；**Developer: Reload Window**。Web UI「访问被拒绝」另查
-`network_security.allowed_networks`、`blocked_ips`。
-
-## 17. 提示词里的本地图片被替换成说明，或显示为破图
-
-**症状**：`![shot](path)` 变说明或破图。
-
-**原因**：MCP 内联允许的图片；说明含 `outside the allowed folders`、`file not found` 等。
-仅破图：`https:` / `data:`（CSP）、`local_image_dirs = []`、Web UI 重启（图片在内存）。
-限制见 [`configuration.zh-CN.md`](configuration.zh-CN.md)。
-
-**修复**：MCP 日志 `本地图片`；
-`curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/api/tasks/<task_id>/images/0`；
-无工作区时设 `local_image_dirs = ["auto", "~/work"]`。
-
-## 18. MCP 服务端每次启动都记录 `WARNING`：`event=server.boot`
-
-**症状**：`event=server.boot version=… transport=stdio …` 级别 `WARNING`。
-
-**原因**：默认 `WARNING` 下的故意横幅。报 bug 请附上。设 `web_ui.log_level = "ERROR"` 并重启 MCP 服务端后会隐藏（日志级别只在启动时读取）。
-
-## 19. Web UI 里的按钮没反应，浏览器里看到 `403 cross_origin_write_blocked`
-
-**症状**：写入失败 `cross_origin_write_blocked`；日志 `拒绝跨源写请求` 带 `Origin` / `Host` / `Sec-Fetch-Site`（反向代理或自定义主机）。
-
-**原因**：改状态的请求须同源或允许的来源；纯 HTTP nginx 改写 `Host` 会失配。规则见 [`configuration.zh-CN.md`](configuration.zh-CN.md)。
+- 编辑器创建冷启动的 webview：在 Cursor 里约 1 s。扩展无法缩短它。
+- 从设置 HTML 到内容上屏，扩展自己需要：VS Code 约 60 ms，Cursor 约 90 ms。
+- 隐藏后再显示侧边栏约 55 ms；开启 `ai-intervention-agent.webview.retainContextWhenHidden`
+  后约 25 ms（占用更多内存，默认关闭）。
+- 带长代码块的提示词，第一次渲染要多花些时间，因为服务端要高亮代码。服务端会缓存结果。
 
 **修复**：
 
-1. `web_ui.external_base_url` 设为浏览器里输入的地址；重启 MCP。
-2. nginx：`proxy_set_header Host $http_host;`，主机名写入 `network_security.trusted_hosts`。
+1. 打开 **Output → AI Intervention Agent**，把 `event=webview.ready` 的时间和你打开面板的时间对比。
+   两者之间的空档是编辑器在创建 webview，不是扩展慢。
+2. 运行 **Developer: Open Webview Developer Tools**，在控制台里看有没有 CSP（内容安全策略）报错。
+3. 想看数字：开启探针启动编辑器，把侧边栏隐藏再显示几次，再在本仓库的检出目录里汇总文件：
+
+   ```bash
+   AIIA_WEBVIEW_BENCH_OUTPUT=/tmp/aiia-webview.ndjson cursor .
+   npm run vscode:webview-bench -- --input /tmp/aiia-webview.ndjson
+   ```
+
+4. 只有长提示词慢时，给面板为当前任务发的请求计时：
+   `curl -s -o /dev/null -w '%{time_total}\n' http://localhost:8080/api/config`。
+
+## 16. Cursor 把服务器标成 "Needs Authentication"，或工具列表里多出一个 `mcp_auth`
+
+**症状**：服务器显示 **Needs Authentication**，或工具列表里多出一个 `mcp_auth` 工具。
+
+**原因**：本服务走 stdio（`uvx ai-intervention-agent`）。只要有错误文本含 `unauthorized` 或 `401`，Cursor 就会加上 `mcp_auth`，并把服务器标成需要认证。例如，Web UI 端口上的另一个程序可能返回这样的错误。
+
+**修复**：在 MCP 日志（或 `~/Library/Application Support/Cursor/logs/.../mcp-server-user-*.log`）里搜 `401` 和 `unauthorized`。搜到的话，见 §1。然后运行 **Developer: Reload Window**。Web UI 自己返回的 `403 Forbidden` 页面（日志里写着 `拒绝访问`）是另一个问题，查 `network_security.allowed_networks` 和 `blocked_ips`。
+
+## 17. 提示词里的本地图片被替换成说明，或显示为破图
+
+**症状**：`![shot](path)` 变成说明或破图。
+
+**原因**：MCP 服务会把它允许的图片内联。跳过某张图时，说明里写明原因，例如 `outside the allowed folders`、
+`file not found`，或超出大小、数量上限。限制见 [`configuration.zh-CN.md`](configuration.zh-CN.md)。
+
+没有说明的破图另有原因：
+
+- 图片是远程 `https:` 地址，页面的内容安全策略（CSP）会拦截它。
+- `local_image_dirs = []` 关闭了这个功能。
+- Web UI 重启过。它只把图片放在内存里。
+
+**修复**：
+
+1. 把日志级别设为 `DEBUG`（见本页开头），再发一次提示词，在 MCP 日志里搜 `本地图片`。
+   一条 `INFO` 行统计已附带和跳过的张数，每张被跳过的图有一条 `DEBUG` 行写明原因。
+2. 看 Web UI 对任务第一张图返回的状态码：
+   `curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/api/tasks/<task_id>/images/0`
+3. 客户端没有发送工作区目录时，设 `local_image_dirs = ["auto", "~/work"]`。
+
+## 18. MCP 服务端每次启动都记录 `WARNING`：`event=server.boot`
+
+**症状**：每次启动都以 `WARNING` 级别记录 `event=server.boot version=… transport=stdio …`。
+
+**原因**：这是有意加的启动横幅。默认日志级别是 `WARNING`，所以这一行会显示。报 bug 时请附上它。要隐藏它，设 `web_ui.log_level = "ERROR"` 并重启 MCP 服务端。服务端只在启动时读取日志级别。
+
+## 19. Web UI 里的按钮没反应，浏览器里看到 `403 cross_origin_write_blocked`
+
+**症状**：写入失败，返回 `cross_origin_write_blocked`。在反向代理后面或自定义主机上，日志里有 `拒绝跨源写请求`，并带着 `Origin`、`Host` 和 `Sec-Fetch-Site` 的值。
+
+**原因**：改变状态的请求必须来自 Web UI 自己的来源，或来自允许的来源。纯 HTTP 的 nginx 如果改写 `Host`，这个匹配就会失败。完整规则见 [`configuration.zh-CN.md`](configuration.zh-CN.md)。
+
+**修复**：
+
+1. 把 `web_ui.external_base_url` 设为你在浏览器里输入的地址，并重启 MCP 服务端。
+2. 在 nginx 里设 `proxy_set_header Host $http_host;`，并把主机名加到 `network_security.trusted_hosts`。
 
 另见 [`deployment.zh-CN.md`](deployment.zh-CN.md)。
 
 ## 20. 调用在大约两分钟后以 `MCP error -32001: Request timed out` 结束
 
-**症状**：约 120 秒（Cursor IDE）或约 60 秒（CLI agent）；问题可能仍在页面。
+**症状**：调用约 120 秒（Cursor IDE）或约 60 秒（CLI agent）后失败。提问可能仍在页面上。
 
-**原因**：客户端空闲超时。客户端调用时带了 progress token 的话，服务器每 20 秒发 progress（`Waiting for human feedback (N s)`）。
-1.9.0 之前的版本不发 progress。CLI agent 固定 60 秒、不重置。后端下限与 `frontend_countdown`：
-[`configuration.zh-CN.md`](configuration.zh-CN.md#feedback反馈超时)。
+**原因**：客户端有空闲超时。如果客户端调用时带了 progress token，服务器每 20 秒发一次 progress（`Waiting for human feedback (N s)`）。1.9.0 之前的版本不发 progress。CLI agent 忽略 progress，固定 60 秒就结束。后端等待的下限和 `frontend_countdown` 见 [`configuration.zh-CN.md`](configuration.zh-CN.md#feedback反馈超时)。
 
-**修复**：尽快回答、面板打开时降低 `frontend_countdown`、或调大客户端超时。
-日志 `等待任务完成:` 显示服务端上限（默认倒计时 240 秒时是 `超时: 280秒`）；约 120 秒失败而上限更大 → 客户端超时。
+**修复**：尽快回答；面板打开时降低 `frontend_countdown`；客户端允许的话，调大客户端超时。日志行 `等待任务完成:` 显示服务端的上限（默认倒计时 240 秒时是 `超时: 280秒`）。如果调用在约 120 秒时失败，而服务端上限更大，就是客户端超时造成的。
 
-## 21. 有问题在等回答时 Web UI 页面不响应了，MCP 日志写着 `Web UI 没有响应`
+## 21. 有提问在等回答时 Web UI 页面不响应了，MCP 日志写着 `Web UI 没有响应`
 
-**症状**：`ERR_CONNECTION_REFUSED` 后恢复；日志如
+**症状**：浏览器显示 `ERR_CONNECTION_REFUSED`，随后恢复。日志里有类似这样的一行：
 `Web UI 没有响应（连续 3 次连接被拒绝），任务 <task_id> 仍在等待，正在重新启动（第 1/3 次）`。
 
-**原因**：等待时 Web UI 退出（多窗口共 `web_ui.port`、`kill`、崩溃）。最多重启 3 次；
-任务从包目录下的 `data/tasks-<端口>.json` 恢复。失败见 `重新启动 Web UI 失败`（常见 §1）。
+**原因**：任务在等待时，Web UI 退出了。多个窗口共用一个 `web_ui.port`、`kill` 或崩溃都会这样。服务端最多重启 Web UI 3 次，并从包目录下的 `data/tasks-<端口>.json` 恢复任务。重启失败时，日志里有 `重新启动 Web UI 失败`，常见原因见 §1。
 
-**修复**：一般等待后刷新；否则 `lsof -nP -iTCP:8080 -sTCP:LISTEN`（你的 `web_ui.port`）。
+**修复**：一般等一会儿再刷新页面。页面不恢复的话，运行 `lsof -nP -iTCP:8080 -sTCP:LISTEN`（用你的 `web_ui.port`），看是哪个进程在监听这个端口。
+
+## 22. 较长或特殊的消息在 VS Code 面板里显示为纯文本
+
+**症状**：提问显示成等宽的原文块，Markdown 标记还留在里面。
+
+**原因**：服务器把消息转成 HTML 给面板用。转不了时，改用纯文本。有三种情况：
+
+- 消息超过 200,000 字符。
+- 渲染超过 5 秒。一长串 `[` 或反引号会让 Markdown 库变得非常慢。
+- 库抛出错误。嵌套很深的列表会这样。
+
+2,000 字符及以上、或含 64 个连续相同字符的消息，在子进程里渲染。服务器 5 秒后终止子进程。
+Web UI 页面在浏览器里渲染消息，不用这份 HTML。
+
+**修复**：发短一点的消息，或拆开那串重复字符。日志里每次发生都有一行 `改用纯文本显示`，
+写长度和原因，不写正文。
+
+## 23. 日志写着 `加载配置文件失败`，程序在用默认配置运行
+
+**症状**：日志里有一行 `ERROR`：`加载配置文件失败: <路径>: <原因>`，后面跟着一行 `WARNING`：`先用默认配置运行，不会改写这个配置文件`。你改的设置没有生效。启动时还有第二行 `ERROR`：`读取 network_security 配置失败`，说明程序只监听 `127.0.0.1`、只放行本机访问。
+
+**原因**：文件的内容有错：TOML 语法错误（原因里有行号和列号）、同一个键写了两次，或文本不是 UTF-8。程序不会改写这样的文件，你写的内容原样保留。
+
+**修复**：打开日志里写出的那个文件，改掉原因里指出的那一行，保存。运行中的进程几秒内会重新加载。监听地址要重启 MCP 服务端后才会变。想从默认值重新开始，就删掉这个文件，程序下次启动时会写一份新的。
 
 ## 还是没解决？
 

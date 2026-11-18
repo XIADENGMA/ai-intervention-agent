@@ -172,9 +172,9 @@ class TestMainPathDrift(unittest.TestCase):
         with self._patched_path("static/locales/en.json"):
             code, _stdout, stderr = self._capture_main()
         self.assertEqual(code, 2, msg=f"exit {code}, expected 2")
-        self.assertIn("ERROR", stderr)
+        self.assertIn("错误", stderr)
         self.assertIn("Web UI 源 locale", stderr)
-        self.assertIn("configuration drift", stderr)
+        self.assertIn("找不到必需的 locale 文件", stderr)
 
     def test_missing_vscode_nls_returns_exit_2(self) -> None:
         """``packages/vscode/package.nls.json`` 缺失时必须 exit 2。"""
@@ -200,15 +200,15 @@ class TestMainPathDrift(unittest.TestCase):
         )
 
     def test_stderr_diagnostic_format_is_actionable(self) -> None:
-        """漂移诊断必须包含：ERROR 标签 + 资源 label + relative path
-        + absolute path + 修复指引（指向脚本顶部 path 常量）。让 reviewer
+        """路径缺失的诊断必须包含：错误标签 + 资源 label + 相对路径
+        + 绝对路径 + 修复指引（指向脚本里的路径）。让 reviewer
         立刻看到该改哪里。"""
         with self._patched_path("static/locales/en.json"):
             _code, _stdout, stderr = self._capture_main()
         # 必须命名缺失资源
         self.assertIn("Web UI 源 locale", stderr)
         # 必须给绝对路径（让 reviewer 不需要二次解析）
-        self.assertIn("Resolved absolute path", stderr)
+        self.assertIn("绝对路径", stderr)
         # 必须告诉 reviewer 该去哪里改路径
         self.assertIn("scripts/check_locales.py", stderr)
 

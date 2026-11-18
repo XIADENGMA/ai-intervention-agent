@@ -80,9 +80,9 @@ class TestTheHintText(unittest.TestCase):
         self,
     ) -> None:
         for locale, cheatsheet, field in (
-            ("en", "all shortcuts", "text box"),
-            ("zh-CN", "全部快捷键", "输入框"),
-            ("zh-TW", "全部快捷鍵", "輸入框"),
+            ("en", "more shortcuts", "text box"),
+            ("zh-CN", "更多快捷键", "输入框"),
+            ("zh-TW", "更多快捷鍵", "輸入框"),
         ):
             with self.subTest(locale=locale):
                 text = _hint(locale)

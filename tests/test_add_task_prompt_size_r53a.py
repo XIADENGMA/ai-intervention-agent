@@ -68,7 +68,7 @@ class TestPromptSizeWarning(unittest.TestCase):
         # 至少一条 warn 提到 size
         self.assertGreaterEqual(fake_warn.call_count, 1)
         warn_str = "\n".join(str(c) for c in fake_warn.call_args_list)
-        self.assertIn("warn 阈值", warn_str)
+        self.assertIn("警告阈值", warn_str)
         self.assertIn("MB", warn_str)
 
 

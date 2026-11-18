@@ -53,7 +53,8 @@ the Web UI has accepted the task, the MCP server itself sends the system notific
 and the Bark push through the notification manager. The Web UI page shows its own
 browser notification and plays its own sound: the MCP server does not send them. The
 Web UI subprocess holds the `TaskQueue` (`task_queue.py`, RW lock) and serves
-HTTP and SSE (`/api/events`: `task_changed`, `heartbeat` every 25 s).
+HTTP and SSE (`/api/events`: `task_changed`, `config_changed`, `log_level_changed` and
+`oversize_drop`, plus a `heartbeat` after 25 s of silence).
 Mutations persist to `data/tasks-<port>.json` in the package directory (one file
 per Web UI port); settings live in `config.toml` with env overrides.
 

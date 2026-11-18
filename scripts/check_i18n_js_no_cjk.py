@@ -31,7 +31,7 @@ locale 成为唯一真源、方便未来扩展更多语言，我们约束 JS 源
 ------
 - 0：所有 JS 源文件不包含硬编码 CJK 字符串字面量。
 - 1：至少有一个违反项；逐行输出位置与内容。
-- 2：``--scope`` 对应 scan root 不存在（配置漂移，fail-loud）。
+- 2：``--scope`` 对应的扫描目录不存在（此时报错，不静默跳过）。
 """
 
 from __future__ import annotations
@@ -134,11 +134,11 @@ def main(argv: list[str] | None = None) -> int:
     if missing:
         rels = [r.relative_to(ROOT).as_posix() for r in missing]
         print(
-            f"ERROR: JS scan root(s) not found for scope={args.scope}: "
+            f"ERROR: JS scan directory not found for scope={args.scope}: "
             f"{', '.join(rels)}\n"
-            f"  Resolved absolute paths: {[str(p) for p in missing]}\n"
-            f"  This is a configuration drift, not 'OK' — failing loud "
-            f"(exit 2) instead of silently skipping.",
+            f"  Absolute paths: {[str(p) for p in missing]}\n"
+            f"  A missing directory is an error, not a pass. The script exits "
+            f"with code 2 and does not skip the scan.",
             file=sys.stderr,
         )
         return 2

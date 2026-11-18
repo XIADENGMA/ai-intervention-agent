@@ -130,6 +130,40 @@ class TestCheckBehaviour:
         captured = capsys.readouterr()
         assert "v1.5.20" in captured.err
 
+    def test_a_stricter_threshold_does_not_blame_the_platform_limit(
+        self, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        """1 个未推送 tag 没超过 GitHub 的限制：``--threshold 0`` 失败时只说是阈值更严。"""
+        with mock.patch.object(
+            mod,
+            "_run_git",
+            _make_git_output(local=["v1.5.20"], remote_with_dereferences=[]),
+        ):
+            rc = mod._check(threshold=0)
+        assert rc == 1
+        err = capsys.readouterr().err
+        assert "没超过 GitHub 的限制" in err
+        assert "--threshold 0" in err
+        assert "webhook" not in err.lower()
+
+    def test_more_tags_than_the_platform_allows_say_so_at_any_threshold(
+        self, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        """4 个未推送 tag 超过 GitHub 的限制：即使 ``--threshold 3`` 以外的值也要讲平台限制。"""
+        with mock.patch.object(
+            mod,
+            "_run_git",
+            _make_git_output(
+                local=["v1.5.20", "v1.5.21", "v1.5.22", "v1.5.23"],
+                remote_with_dereferences=[],
+            ),
+        ):
+            rc = mod._check(threshold=1)
+        assert rc == 1
+        err = capsys.readouterr().err
+        assert "GitHub 平台限制" in err
+        assert "没超过 GitHub 的限制" not in err
+
     def test_dereferenced_remote_refs_deduplicated(
         self, capsys: pytest.CaptureFixture[str]
     ) -> None:

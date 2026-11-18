@@ -78,7 +78,7 @@ class TestTaskQueueQuarantineNoExistsProbe(unittest.TestCase):
 
         warn.assert_called_once()
         self.assertIn(
-            "quarantine 损坏持久化文件失败",
+            "改名损坏的持久化文件失败",
             str(warn.call_args.args[0]),
         )
         self.assertTrue(self.persist_path.exists())

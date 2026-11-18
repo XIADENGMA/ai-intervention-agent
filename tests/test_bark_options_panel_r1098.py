@@ -55,6 +55,7 @@ CONFIGURATION_DOCS = (
 READMES = (VSCODE / "README.md", VSCODE / "README.zh-CN.md")
 LANGUAGES = ("en", "zh-CN", "zh-TW")
 CJK = re.compile(r"[\u4e00-\u9fff]")
+FOLD_BULLET = re.compile(r'of the VS Code panel has a "([^"]+)" fold')
 
 needs_node = pytest.mark.skipif(
     not _node_available(), reason="node runtime unavailable"
@@ -1643,8 +1644,20 @@ class TestTheDocuments:
 
     def test_the_changelog_names_the_panel(self) -> None:
         text = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        unreleased = text.split("\n## [", 2)[1]
-        heading = re.search(r"^- \*\*(?P<title>[^*]*\(R1098\))\.\*\*", unreleased, re.M)
-        assert heading, "the unreleased section has no Bark settings panel bullet"
-        assert "settings panel of the VS Code extension" in heading["title"]
-        assert "Bark" in heading["title"]
+        # The first section is [Unreleased]. The bullet moves into the section of
+        # its release when the version ships. From then on it is history, and only
+        # its existence is checked.
+        sections = [" ".join(part.split()) for part in text.split("\n## [")[1:]]
+        found = [FOLD_BULLET.search(section) for section in sections]
+        newest = next((match for match in found if match), None)
+        assert newest is not None, (
+            "no section of the changelog has a bullet for the Bark fold of the panel"
+        )
+        if found[0]:
+            shown = _lookup(
+                _locale(PANEL_LOCALES, "en"), "settings.bark.optionsSummary"
+            )
+            assert newest.group(1) == shown, (
+                "the unreleased bullet for the Bark fold of the panel does not use the "
+                "name that the panel shows"
+            )

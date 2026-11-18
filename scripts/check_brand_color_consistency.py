@@ -132,7 +132,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         type=int,
         default=DEFAULT_BASELINE,
         help=(
-            f"rgba decimal 形式 ``rgba(0, 122, 255, X)`` 的允许硬编码上限"
+            f"rgba decimal 形式 `rgba(0, 122, 255, X)` 的允许硬编码上限"
             f"（默认 {DEFAULT_BASELINE}）"
         ),
     )
@@ -141,7 +141,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         type=int,
         default=DEFAULT_HEX_BASELINE,
         help=(
-            f"hex 家族（``#007aff`` / ``#0a84ff`` / ``#0056cc`` / ``#0045a0``）"
+            f"hex 家族（`#007aff` / `#0a84ff` / `#0056cc` / `#0045a0`）"
             f"的允许硬编码上限（默认 {DEFAULT_HEX_BASELINE}）"
         ),
     )
@@ -163,9 +163,9 @@ def _report_violation(
     """fail 路径输出工具：把超 baseline 的硬编码列表打到 stderr。"""
     print(
         f"❌ CSS 品牌色检查失败 ({label})：iOS 蓝硬编码数量 {total} > baseline {baseline}\n"
-        f"   新增了 {total - baseline} 处 ``{pattern_human}``。\n"
+        f"   新增了 {total - baseline} 处 `{pattern_human}`。\n"
         f"   请使用品牌色（dark mode 紫 #a855f7 / light mode Orange #d97757），\n"
-        f"   或为新组件添加 ``[data-theme='light']`` override。\n",
+        f"   或为新组件添加 `[data-theme='light']` override。\n",
         file=sys.stderr,
     )
     for path, locs in per_file.items():
@@ -220,16 +220,16 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 f"ℹ️  CSS 品牌色检查通过（rgba decimal 已降低）："
                 f"iOS 蓝硬编码 {rgba_total} < baseline {args.baseline}\n"
-                f"   你似乎重构掉了 {args.baseline - rgba_total} 处 ``rgba(0, 122, 255, X)``，\n"
-                f"   建议把脚本里的 ``DEFAULT_BASELINE`` 同步降到 {rgba_total} 锁定本次进度。"
+                f"   你似乎重构掉了 {args.baseline - rgba_total} 处 `rgba(0, 122, 255, X)`，\n"
+                f"   建议把脚本里的 `DEFAULT_BASELINE` 同步降到 {rgba_total} 锁定本次进度。"
             )
         if hex_total < args.hex_baseline:
             print(
                 f"ℹ️  CSS 品牌色检查通过（hex 家族已降低）："
                 f"iOS 蓝硬编码 {hex_total} < baseline {args.hex_baseline}\n"
                 f"   你似乎重构掉了 {args.hex_baseline - hex_total} 处 hex 家族 "
-                f"(``#007aff`` / ``#0a84ff`` / ``#0056cc``)，\n"
-                f"   建议把脚本里的 ``DEFAULT_HEX_BASELINE`` 同步降到 {hex_total} 锁定本次进度。"
+                f"(`#007aff` / `#0a84ff` / `#0056cc`)，\n"
+                f"   建议把脚本里的 `DEFAULT_HEX_BASELINE` 同步降到 {hex_total} 锁定本次进度。"
             )
         if rgba_total == args.baseline and hex_total == args.hex_baseline:
             print(

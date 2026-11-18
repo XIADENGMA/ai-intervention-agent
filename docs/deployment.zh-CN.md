@@ -4,8 +4,8 @@ Web UI 的两种运行方式：默认桌面进程，或反向代理后的 WSGI�
 
 ## 本地桌面 Profile
 
-默认路径。`WebFeedbackUI.run()` 使用 Flask 内置 server，`debug=False`、
-`use_reloader=False`：快速启动、绑定配置的本机或局域网地址、单用户、干净退出。
+这是默认方式。`WebFeedbackUI.run()` 使用 Flask 内置 server，`debug=False`、
+`use_reloader=False`。它启动快，绑定配置的本机或局域网地址，只服务一个用户，退出时干净。
 
 适用于本地 CLI、`uvx`、VS Code、Cursor、Claude Desktop 和 SSH 隧道。
 
@@ -20,8 +20,8 @@ python -m pip install ai-intervention-agent waitress
 waitress-serve --listen=127.0.0.1:8080 --threads=8 --call 'ai_intervention_agent.web_ui_wsgi:create_app'
 ```
 
-POSIX 上若有长连接 SSE，优先 Gunicorn gevent。保持单 worker：任务队列与 SSE
-bus 在进程内内存中。
+在 POSIX 上，长连接 SSE 优先用 Gunicorn 加 gevent。只开一个 worker，因为任务队列和 SSE
+bus 都在进程的内存里。
 
 ```bash
 python -m pip install ai-intervention-agent gunicorn gevent
@@ -42,7 +42,7 @@ gunicorn 'ai_intervention_agent.web_ui_wsgi:create_app()' \
 绑定主机、`mdns.hostname`、`external_base_url` 和 `trusted_hosts` 决定接受的 `Host`；
 端口和 `external_base_url` 决定哪些来源可以发写请求（见
 [troubleshooting.zh-CN.md](troubleshooting.zh-CN.md) 里的 `cross_origin_write_blocked`）。
-改后需重启 WSGI。读不到配置时回退到 loopback 与 `ai.local`。
+改后需重启 WSGI 服务。读不到配置时，应用回退到回环地址与 `ai.local`。
 监听地址和端口由 `--listen` / `--bind` 决定，不是 `bind_interface` 和 `web_ui.port`。
 
 ## SSE 代理要求
@@ -73,7 +73,7 @@ location /api/events {
 `network_security.trusted_hosts`（见
 [故障排查 §19](troubleshooting.zh-CN.md#19-web-ui-里的按钮没反应浏览器里看到-403-cross_origin_write_blocked)）。
 
-暴露到 loopback 之外时尽量收窄 `network_security.allowed_networks`，可行时
+暴露到回环地址之外时尽量收窄 `network_security.allowed_networks`，可行时
 优先 SSH 隧道。
 
 ## 反向代理后面的客户端地址
@@ -100,7 +100,7 @@ location / {
 }
 ```
 
-原样传递 `$http_x_forwarded_for` 不安全。不写头则人人都像 `127.0.0.1`。
+原样传递 `$http_x_forwarded_for` 不安全。没有这个头时，每个访客看起来都是 `127.0.0.1`。
 
 Waitress 3.0+ 会去掉转发头，除非指定代理：
 

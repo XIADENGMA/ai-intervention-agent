@@ -1,6 +1,7 @@
 """``release.yml`` github-release job must work with immutable releases and ship attestations.
 
 Pinned order: detect draft/published state; ``actions/attest`` + ``gh attestation verify`` before publish;
+the CHANGELOG section of the tag becomes the release notes (a missing section costs only that text);
 draft → upload → digest check → publish; attestations scoped to this job only.
 Simulates ``gh`` with a fake release store (no live GitHub API).
 """
@@ -104,6 +105,10 @@ def _bundle_step() -> dict[str, Any]:
     return _step("gh attestation verify")
 
 
+def _notes_step() -> dict[str, Any]:
+    return _step("scripts/release_notes.py")
+
+
 def _release_step() -> dict[str, Any]:
     return _step("gh release create")
 
@@ -190,13 +195,14 @@ def test_every_file_is_checked_against_the_bundle_with_repo_and_signer_pinned() 
     assert _attest_step()["id"] == "attest"
 
 
-def test_the_steps_run_in_the_order_look_attest_check_publish_clean_up() -> None:
+def test_the_steps_run_in_the_order_look_attest_notes_publish_clean_up() -> None:
     order = [
         _index(step)
         for step in (
             _state_step(),
             _attest_step(),
             _bundle_step(),
+            _notes_step(),
             _release_step(),
             _cleanup_step(),
         )
@@ -209,7 +215,7 @@ def test_all_but_the_look_and_the_clean_up_wait_for_a_tag_without_release() -> N
     assert "if" not in _cleanup_step(), (
         "the clean-up must also run when the Release exists"
     )
-    for step in (_attest_step(), _bundle_step(), _release_step()):
+    for step in (_attest_step(), _bundle_step(), _notes_step(), _release_step()):
         assert step["if"] == GATE
 
 
@@ -223,7 +229,9 @@ def test_the_release_is_a_draft_without_files_and_published_after_the_check() ->
     assert args, (
         "the flags of gh release create must be in one `create_args=(...)` array"
     )
-    assert {"--draft", "--verify-tag"} <= set(args.group("body").split())
+    assert {"--draft", "--verify-tag", "--generate-notes"} <= set(
+        args.group("body").split()
+    )
     assert "create_args+=(--prerelease)" in script
     upload = script.index('gh release upload "$tag" "${files[@]}"')
     check = script.index('if [[ "$want" != "$have" ]]')
@@ -340,7 +348,13 @@ elif words == ["release", "create"]:
         fail("fake gh: wrong tag " + args[2], 2)
     if release is not None:
         fail("HTTP 422: a release with the same tag name already exists: " + tag)
-    value_flags = {"--title", "-t", "--notes", "-n", "--target"}
+    value_flags = {"--title", "-t", "--notes", "-n", "--notes-file", "-F", "--target"}
+    notes = None
+    if "--notes-file" in args:
+        notes_path = args[args.index("--notes-file") + 1]
+        if not Path(notes_path).is_file():
+            fail("open " + notes_path + ": no such file or directory")
+        notes = Path(notes_path).read_text(encoding="utf-8")
     files, skip = [], False
     for word in args[3:]:
         if skip:
@@ -355,6 +369,8 @@ elif words == ["release", "create"]:
         "assets": {},
         "prerelease": "--prerelease" in args,
         "verify_tag": "--verify-tag" in args,
+        "notes": notes,
+        "generate_notes": "--generate-notes" in args,
     }
     state["release"] = release
     if files:  # gh makes a draft, uploads, then publishes - unless --draft was given
@@ -410,6 +426,41 @@ FAKE_SLEEP = "#!/bin/sh\nexit 0\n"
 SHA256SUM_SHIM = '#!/bin/sh\nexec shasum -a 256 "$@"\n'
 
 BUNDLE_BYTES = b'{"mediaType":"application/vnd.dev.sigstore.bundle.v0.3+json"}\n'
+
+#: The CHANGELOG the job reads (it has a section for ``TAG``, a newer and an older one).
+SAMPLE_CHANGELOG = """\
+# Changelog
+
+## [Unreleased]
+
+### Added
+
+- Something that is not released yet.
+
+## [1.9.0] - 2026-10-25
+
+### Added
+
+- A long bullet that the
+  changelog wraps over two lines.
+
+### Fixed
+
+- A fix.
+
+## [1.8.0] - 2026-07-01
+
+### Added
+
+- An older change.
+"""
+#: What the Release page gets from ``SAMPLE_CHANGELOG`` for ``TAG``.
+SAMPLE_NOTES = (
+    "### Added\n\n"
+    "- A long bullet that the changelog wraps over two lines.\n\n"
+    "### Fixed\n\n"
+    "- A fix.\n"
+)
 
 needs_bash_and_jq = pytest.mark.skipif(
     sys.platform == "win32"
@@ -504,6 +555,8 @@ class Sim:
             f'#!/bin/sh\nexec {shlex.quote(sys.executable)} {shlex.quote(str(script))} "$@"\n',
         )
         self._tool("sleep", FAKE_SLEEP)
+        # the runner's python3 is whatever is on PATH; the test uses its own interpreter
+        self._tool("python3", f'#!/bin/sh\nexec {shlex.quote(sys.executable)} "$@"\n')
         if shutil.which("sha256sum") is None:
             self._tool("sha256sum", SHA256SUM_SHIM)
 
@@ -519,11 +572,13 @@ class Sim:
         tag: str = TAG,
         immutable_setting: bool = True,
         release_script: str | None = None,
+        changelog: str | None = SAMPLE_CHANGELOG,
         **faults: Any,
     ) -> Outcome:
         """One run of the job; *release* is the Release the tag already has.
 
         With *release_script* only that script runs as the whole release step (legacy comparison).
+        *changelog* is the CHANGELOG.md of the checkout (``None``: the file is missing).
         *faults* are the fake's switches (see ``state``).
         """
         self.count += 1
@@ -536,6 +591,12 @@ class Sim:
         attest_bundle = work / "runner-temp" / "attestation.json"
         attest_bundle.parent.mkdir()
         attest_bundle.write_bytes(BUNDLE_BYTES)
+        (work / "scripts").mkdir()
+        shutil.copy(REPO / "scripts" / "release_notes.py", work / "scripts")
+        if changelog is not None:
+            (work / "CHANGELOG.md").write_text(changelog, encoding="utf-8")
+        github_env = work / "github_env"
+        github_env.write_text("")
         state: dict[str, Any] = {
             "tag": tag,
             "repository": REPOSITORY,
@@ -568,6 +629,8 @@ class Sim:
             "GITHUB_REF_NAME": tag,
             "GITHUB_REPOSITORY": REPOSITORY,
             "GITHUB_OUTPUT": str(output),
+            "GITHUB_ENV": str(github_env),
+            "RUNNER_TEMP": str(work / "runner-temp"),
             "FAKE_GH_STATE": str(work / "state.json"),
             "FAKE_GH_LOG": str(log),
         }
@@ -585,6 +648,11 @@ class Sim:
                 if answers.get("state") != "none":
                     continue
             env = dict(base_env)
+            # what an earlier step wrote to $GITHUB_ENV reaches the steps after it
+            for line in github_env.read_text().splitlines():
+                name, found, value = line.partition("=")
+                if found:
+                    env[name] = value
             for name, value in (step.get("env") or {}).items():
                 env[name] = re.sub(
                     r"\$\{\{\s*(.*?)\s*\}\}",
@@ -619,6 +687,7 @@ class Sim:
         return [
             ("state", _state_step()),
             ("bundle", _bundle_step()),
+            ("notes", _notes_step()),
             ("release", _release_step()),
         ]
 
@@ -632,7 +701,7 @@ def sim(tmp_path: Path) -> Sim:
 def test_a_new_release_is_drafted_filled_checked_then_published(sim: Sim) -> None:
     done = sim.run(release=None, immutable_setting=True)
     assert done.code == 0, done.out
-    assert done.ran == ["state", "bundle", "release"]
+    assert done.ran == ["state", "bundle", "notes", "release"]
     assert done.verbs == ["create", "upload", "edit"]
     create = done.calls_of("release", "create")[0]
     assert create[:3] == ["release", "create", TAG], "no file goes to `create`"
@@ -642,6 +711,8 @@ def test_a_new_release_is_drafted_filled_checked_then_published(sim: Sim) -> Non
         "--title",
         TAG,
         "--generate-notes",
+        "--notes-file",
+        create[create.index("--notes-file") + 1],
     }
     assert done.calls_of("release", "edit") == [
         ["release", "edit", TAG, "--draft=false"]
@@ -658,6 +729,46 @@ def test_a_new_release_is_drafted_filled_checked_then_published(sim: Sim) -> Non
         Path(call[2]).name for call in done.calls_of("attestation", "verify")
     )
     assert checked == sorted(Path(path).name for path in _local_files(TAG))
+    assert "::warning::" not in done.out and "::error::" not in done.out
+
+
+@needs_bash_and_jq
+def test_the_release_body_is_the_changelog_section_of_the_tag(sim: Sim) -> None:
+    """The section comes first; ``--generate-notes`` adds GitHub's own notes after it."""
+    done = sim.run()
+    assert done.code == 0, done.out
+    create = done.calls_of("release", "create")[0]
+    assert "--generate-notes" in create
+    assert done.release is not None
+    assert done.release["generate_notes"] is True
+    assert done.release["notes"] == SAMPLE_NOTES
+    assert "::warning::" not in done.out and "::error::" not in done.out
+    # the notes file is no asset: the Release has exactly the four files it ships
+    assert len(done.release["assets"]) == 4
+
+
+@needs_bash_and_jq
+@pytest.mark.parametrize(
+    "changelog",
+    [
+        None,
+        "# Changelog\n\n## [1.8.0] - 2026-07-01\n\n- An older change.\n",
+        "# Changelog\n\n## [1.9.0] - 2026-10-25\n\n## [1.8.0] - 2026-07-01\n\n- Old.\n",
+    ],
+    ids=["no file", "no section", "empty section"],
+)
+def test_a_missing_section_costs_only_the_changelog_text(
+    sim: Sim, changelog: str | None
+) -> None:
+    """PyPI has the version by then: the job must still publish, with GitHub's notes alone."""
+    done = sim.run(changelog=changelog)
+    assert done.code == 0, done.out
+    assert done.ran == ["state", "bundle", "notes", "release"]
+    create = done.calls_of("release", "create")[0]
+    assert "--generate-notes" in create and "--notes-file" not in create
+    assert done.release is not None
+    assert done.release["notes"] is None and done.release["draft"] is False
+    assert "::notice::" in done.out
     assert "::warning::" not in done.out and "::error::" not in done.out
 
 

@@ -109,7 +109,7 @@ def test_probe_results_are_reported_to_the_host() -> None:
     ]
 
 
-def test_init_is_the_only_caller_that_keeps_its_paint_to_itself() -> None:
+def test_only_init_and_the_language_redraw_keep_their_paint_to_themselves() -> None:
     source = read_source()
     init_body = extract_function(source, "init")
 
@@ -118,6 +118,11 @@ def test_init_is_the_only_caller_that_keeps_its_paint_to_itself() -> None:
     ]
 
     arguments = re.findall(r"(?<!function )updateServerStatus\(([^)]*)\)", source)
-    assert [a for a in arguments if "report" in a] == ["false, { report: false }"], (
-        "only init() may call updateServerStatus without reporting"
+    assert sorted(a for a in arguments if "report" in a) == [
+        "false, { report: false }",
+        "updateServerStatus._last, { report: false }",
+    ], (
+        "only init() and the language redraw may call updateServerStatus without reporting"
     )
+    redraw_body = extract_function(source, "rerenderServerStatus")
+    assert "updateServerStatus._last, { report: false }" in redraw_body

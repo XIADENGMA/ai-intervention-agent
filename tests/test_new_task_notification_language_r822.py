@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import functools
 import json
+import re
 import shutil
 import subprocess
 import textwrap
@@ -139,6 +140,18 @@ PLAIN_TEST = (
 NO_IDS = "await manager.notifyNewTasks({ count: 1 }); report();"
 
 
+def english_new_questions(count: int) -> str:
+    """The English sentence of ``page.noContent.newTasks`` for ``count`` (a one/other plural)."""
+    locale = json.loads((LOCALES / "en.json").read_text(encoding="utf-8"))
+    message = locale["page"]["noContent"]["newTasks"]
+    match = re.fullmatch(
+        r"(.*)\{count, plural, one \{(.*?)\} other \{(.*?)\}\}", message
+    )
+    assert match, f"{message!r} is no longer a one/other plural; update this helper"
+    head, one, other = match.groups()
+    return head + (one if count == 1 else other).replace("#", str(count))
+
+
 class TestTheDesktopNotificationSpeaksThePagesLanguage:
     def test_the_body_for_several_requests_is_the_translated_count(self) -> None:
         out = _run(COUNT_TWO, AWAY, True)
@@ -175,15 +188,20 @@ class TestTheDesktopNotificationSpeaksThePagesLanguage:
     def test_without_the_i18n_module_the_english_sentences_remain(self) -> None:
         several = _run(COUNT_TWO, AWAY, True, None)
         named = _run(ONE_NAMED, AWAY, True, None)
-        assert [n["body"] for n in several["shown"]] == ["Received 2 new task(s)"]
+        assert [n["body"] for n in several["shown"]] == ["Received 2 new questions"]
         assert [n["body"] for n in named["shown"]] == ["New question: task-a"]
+
+    def test_the_english_counts_are_the_text_of_the_english_locale(self) -> None:
+        for case, count in ((NO_IDS, 1), (COUNT_TWO, 2)):
+            out = _run(case, AWAY, True, None)
+            assert [n["body"] for n in out["shown"]] == [english_new_questions(count)]
 
     def test_a_missing_translation_never_shows_a_raw_key(self) -> None:
         # ``t`` that echoes the key (what the real one does for an unknown key)
         echo = "{ t(key) { return key; } }"
         out = _run(COUNT_TWO, AWAY, True, echo)
         body = out["shown"][0]["body"]
-        assert body == "Received 2 new task(s)"
+        assert body == "Received 2 new questions"
         assert "page.noContent" not in body
 
     def test_the_page_in_front_still_gets_the_hint_and_no_notification(self) -> None:

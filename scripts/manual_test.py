@@ -483,7 +483,9 @@ def _launch_task_in_thread(prompt, options, feedback_timeout, task_id=None):
         except Exception as e:
             TestLogger.log_exception("任务执行失败", e, include_traceback=True)
 
-    thread = threading.Thread(target=run_task)
+    # daemon: with ``--thread-timeout 0`` this thread waits without end, and a normal
+    # thread would keep the process alive after Ctrl-C or SIGTERM.
+    thread = threading.Thread(target=run_task, daemon=True)
     thread.start()
 
     return thread, result_container
@@ -674,7 +676,7 @@ def test_web_ui_features():
         return True
     except Exception as e:
         TestLogger.log_exception("Web UI验证出错", e, include_traceback=True)
-        return True
+        return False
 
 
 def test_multi_task_concurrent():
@@ -742,7 +744,7 @@ def test_multi_task_concurrent():
         return True
     except Exception as e:
         TestLogger.log_exception("多任务验证出错", e, include_traceback=True)
-        return True
+        return False
 
 
 def test_parallel_tasks():
@@ -840,11 +842,11 @@ def test_parallel_tasks():
                 f"并行任务功能验证失败: 仅完成{completed_count}/{TestConfig.PARALLEL_TASKS_COUNT}个任务",
                 "❌",
             )
-            return True
+            return False
 
     except Exception as e:
         TestLogger.log_exception("并行任务测试出错", e, include_traceback=True)
-        return True
+        return False
 
 
 def parse_arguments():

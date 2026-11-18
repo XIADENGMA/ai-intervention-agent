@@ -20,6 +20,8 @@
 
 ### `_render_plain_text_fallback(text: str) -> str`
 
+### `_warn_plain_text(length: int, what: str, detail: str = '') -> None`
+
 ### `_compute_file_version(file_path_str: str) -> str`
 
 ### `_get_module_static_dir() -> Path`

@@ -10,8 +10,8 @@ image whose destination is a path on its own machine, for example
 the Web UI must never read a file because a path arrived over HTTP
 (``POST /api/tasks`` is open to every allowed network). So the MCP process, which
 runs next to the files, reads the bytes and ships them with the task, rewrites
-each reference to ``/api/tasks/<task_id>/images/<n>``, and the Web UI only serves
-what it was handed.
+each reference it could read to ``/api/tasks/<task_id>/images/<n>``, and the Web UI
+only serves what it was handed.
 
 What may be read is deliberately narrow:
 
@@ -31,7 +31,10 @@ A reference that cannot be honored is replaced by a one-line text placeholder
 that names the reason, so the person reading the prompt knows what is missing;
 references that are not local (``http(s):``, ``data:``, ``#fragment``) are left
 alone. Only the inline syntaxes ``![alt](dest "title")`` and ``<img src="...">``
-are recognized, and nothing inside fenced code or inline code is touched.
+are recognized, and nothing inside fenced code or inline code is touched. A prompt
+is scanned only so far: the first :data:`_MAX_REFS_SCANNED` Markdown images and the
+first :data:`_MAX_REFS_SCANNED` ``<img>`` tags are looked at; later ones stay as
+they are.
 
 Raw HTML is shown as text everywhere the message is drawn, so an ``<img>`` tag
 that is read cannot stay a tag: the whole tag becomes a Markdown image with the
@@ -88,6 +91,15 @@ Half-open spans of fenced code blocks and inline code spans, sorted.
 
 ### `_inline_code_spans(paragraph: str, offset: int) -> list[tuple[int, int]]`
 
+Half-open spans of the inline code in one paragraph.
+
+A span opens at a run of backticks and closes at the next run of exactly the
+same length. A run without such a partner is plain text. Each run learns its
+partner in one pass from the end, so the cost grows with the length of the
+paragraph. A paragraph made of runs of every length cannot make each opener
+scan the rest of the text again (the prompt comes from the agent and may be
+a megabyte long).
+
 ### `_in_code(position: int, spans: list[tuple[int, int]], starts: list[int]) -> bool`
 
 ### `_skip_whitespace(text: str, index: int) -> int`
@@ -123,8 +135,9 @@ The decoded value of attribute ``wanted`` of an ``<img ...>`` tag.
 The first attribute of that name wins and a missing or value-less one is
 empty. A quoted value ends at its closing quote, so the text inside one
 attribute's value never passes for another attribute. One pass, no nested
-scanning: a tag is at most :data:`_MAX_IMG_TAG_CHARS` characters long and
-up to :data:`_MAX_REFS_SCANNED` of them are read per prompt.
+scanning: the part of a tag between ``<img`` and ``>`` is at most
+:data:`_MAX_IMG_TAG_CHARS` characters long and up to :data:`_MAX_REFS_SCANNED`
+tags are read per prompt.
 
 ### `_markdown_image(tag: str, url: str) -> str`
 
@@ -142,8 +155,10 @@ Resolve the local images referenced by ``prompt``.
 Every readable image becomes an entry of ``images``: a Markdown image keeps
 its text and only its destination is rewritten to :func:`image_url`, an
 ``<img>`` tag is replaced as a whole by a Markdown image (see
-:func:`_markdown_image`). Every other local reference becomes a text
-placeholder. ``roots`` are the already resolved allowed folders (see
+:func:`_markdown_image`). Every other local reference that is looked at
+becomes a text placeholder; the references past the scan limit
+(:data:`_MAX_REFS_SCANNED` per syntax) are not looked at and stay as they
+are. ``roots`` are the already resolved allowed folders (see
 :func:`resolve_allowed_dirs`).
 
 ### `encode_prompt_images(images: Sequence[PromptImage]) -> list[dict[str, str]]`

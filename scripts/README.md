@@ -9,7 +9,7 @@ One-liner index for every script in this directory. Most run from
 
 | Target | Equivalent |
 | --- | --- |
-| `make lock` | `uv lock --default-index https://pypi.org/simple` (the only recipe that locks) |
+| `make lock` | `env -u UV_FROZEN uv lock --default-index https://pypi.org/simple` (the only recipe that locks) |
 | `make ci` | `uv run --frozen python scripts/ci_gate.py` |
 | `make coverage` | `uv run --frozen python scripts/ci_gate.py --with-coverage` |
 | `make vscode-check` | `uv run --frozen python scripts/ci_gate.py --with-vscode` |
@@ -122,6 +122,10 @@ pre-commit hooks have `--frozen` too.
   has a section; when HEAD is ahead of the tag, `[Unreleased]` has text under at
   least one `###` heading; `--strict` exits 1.
   CI runs it via `tests/test_changelog_freshness_invariant.py`, not pre-commit.
+- [`release_notes.py`](release_notes.py): prints the `CHANGELOG.md` section of a tag
+  (`v1.9.2`, or `Unreleased` for a preview) as the body of the GitHub Release. It joins
+  wrapped lines, cuts a text over `--max-chars` (default 100000) with a link to the full file,
+  and exits 1 when the section is missing or empty. `release.yml` runs it.
 - [`check_tag_push_safety.py`](check_tag_push_safety.py): `make release-check`:
   at most three unpushed `v*.*.*` tags locally (GitHub may drop webhooks if more
   are pushed at once). Opt-in `--check-cve` calls
@@ -140,7 +144,8 @@ pre-commit hooks have `--frozen` too.
 - [`perf_e2e_bench.py`](perf_e2e_bench.py): Web UI latency benchmark: import,
   start-up until it listens, route setup, HTML render, and API round trips.
 - [`perf_gate.py`](perf_gate.py): compares a fresh bench snapshot to committed
-  baseline; fails on budget regression.
+  baseline; fails when a benchmark is slower than its tolerance or is missing
+  from the fresh snapshot.
 - [`perf_report.py`](perf_report.py): JSON report with env metadata;
   `--fail-on-regression` for comparable hardware.
 - [`bench_vscode_webview_retain.mjs`](bench_vscode_webview_retain.mjs): summarize

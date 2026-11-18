@@ -922,8 +922,8 @@ def _check(variant: str = "web") -> int:
     dst_path = _VARIANTS[variant][1]
     if not dst_path.exists():
         print(
-            f"[ERR] {dst_path} 不存在；先跑 "
-            f"``python scripts/gen_zhtw_from_zhcn.py --variant {variant}``"
+            f"[ERR] {dst_path} 不存在。先运行 "
+            f"`python scripts/gen_zhtw_from_zhcn.py --variant {variant}`"
         )
         return 1
     _, report, _ = _plan(variant, force=False)

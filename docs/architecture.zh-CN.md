@@ -50,7 +50,8 @@ graph LR
 MCP server 进程走 stdio，用 `POST /api/tasks` 添加任务。Web UI 接受任务后，由
 MCP server 自己通过通知管理器发出系统通知和 Bark 推送。Web UI 页面自己弹出浏览器通知、播放声音，MCP server 不发这两样。Web UI 子进程持有
 `TaskQueue`（`task_queue.py`，读写锁），并提供 HTTP 与 SSE（`/api/events`：
-`task_changed`，`heartbeat` 每 25 s）。变更写入包目录下的 `data/tasks-<port>.json`
+`task_changed`、`config_changed`、`log_level_changed` 和 `oversize_drop`，安静 25 s 就发一条
+`heartbeat`）。变更写入包目录下的 `data/tasks-<port>.json`
 （每个 Web UI 端口一个文件）；配置在 `config.toml`，可用环境变量覆盖。
 
 HTTP 侧用 `network_security.allowed_networks`、`blocked_ips` 与写请求的
@@ -130,7 +131,7 @@ sequenceDiagram
     AIIA->>Agent: 工具返回结果（完整回复）
 ```
 
-**第一个问题。** 第一次 `interactive_feedback` 才拉起 Web UI，首个问题常在
+**第一个提问。** 第一次 `interactive_feedback` 才拉起 Web UI，首个提问常在
 页面尚未就绪时到达。浏览器页面把最近一次展示的任务列表的 id 记在 `sessionStorage`，
 VS Code 面板记在内存里。两者都会重连 SSE（退避规则见上图），只通知尚未展示过
 的任务；别处已答完或倒计时已提交的不重复通知。

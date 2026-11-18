@@ -1069,11 +1069,12 @@ class NotificationManager {
     // language, like the in-page hint (``showNewTaskVisualHint``) that the same event raises while
     // the page is in front; English only when the i18n module did not load or has no entry for it.
     const summary = count === 1 ? NotificationManager.summarizeNewTask(event.summary) : ''
+    const countedFallback = `Received ${count} new ${count === 1 ? 'question' : 'questions'}`
     const message =
       summary ||
       (count === 1 && taskIdCount === 1
         ? tOrFallback('notify.newTask', { id: taskIds[0] }, `New question: ${taskIds[0]}`)
-        : tOrFallback('page.noContent.newTasks', { count }, `Received ${count} new task(s)`))
+        : tOrFallback('page.noContent.newTasks', { count }, countedFallback))
 
     let pageAway = false
     try {

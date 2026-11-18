@@ -725,9 +725,9 @@ def main(argv: list[str]) -> int:
                 cl_text = None
             if cl_text is not None and _unreleased_section_is_empty(cl_text):
                 print(
-                    "WARNING: CHANGELOG.md [Unreleased] 看起来为空——"
-                    "是否忘了把本次 bump 的发布说明落到该区段？"
-                    "（继续 bump；通过 --no-warn-empty-unreleased 关闭此提示）",
+                    "WARNING: CHANGELOG.md 的 [Unreleased] 段看起来为空。"
+                    "是否忘了把本次 bump 的发布说明写进这一段？"
+                    "bump 会继续；加 --no-warn-empty-unreleased 可关闭这条提示。",
                     file=sys.stderr,
                 )
 

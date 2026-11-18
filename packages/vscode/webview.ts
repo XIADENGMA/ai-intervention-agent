@@ -1402,7 +1402,7 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
         try {
           if (this._logger && typeof this._logger.warn === "function") {
             this._logger.warn(
-              `Refused openExternal for unparseable URL: ${url.slice(0, 120)}`,
+              `Refused openExternal for a URL that cannot be parsed: ${url.slice(0, 120)}`,
             );
           }
         } catch {

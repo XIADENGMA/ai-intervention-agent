@@ -9,7 +9,7 @@
 enabled = true
 # 调试模式（把通知模块的日志级别设为 DEBUG：启动时读取一次，修改后需重启。开着时，Bark 发送失败还会把错误详情写进事件的 metadata，这一条不用重启）/ Debug mode (sets the notification module log level to DEBUG: read once at start, restart to apply. While on, a failed Bark push also puts the error detail into the event metadata, with no restart needed)
 debug = false
-# Web浏览器通知 / Web browser notifications
+# Web 浏览器通知 / Web browser notifications
 web_enabled = true
 auto_request_permission = true
 # Web 通知图标 / Web notification icon ("default" or custom URL)
@@ -119,16 +119,16 @@ http_retry_delay = 1.0
 # 日志级别 / Log level of the MCP server and of the Web UI process. Each process reads it
 # once when it starts; restart the MCP server after an edit.
 # Valid values (case-insensitive): "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL".
-# Override with the env var ``AI_INTERVENTION_AGENT_LOG_LEVEL``; the env var wins
+# Override with the env var `AI_INTERVENTION_AGENT_LOG_LEVEL`; the env var wins
 # over this config when both are set, useful for one-off debugging without touching
-# config.toml. VS Code extension users tune ``ai-intervention-agent.logLevel`` in
+# config.toml. VS Code extension users tune `ai-intervention-agent.logLevel` in
 # VS Code settings instead (separate axis).
 log_level = "WARNING"
 # 外部访问基地址 / External base URL for notification click links and reverse proxies.
 # Leave empty to prefer mDNS http://{mdns.hostname}:{port} when available, then fall back
 # to http://{bind_interface}:{port}. Set explicitly for reverse proxies, HTTPS, or a custom LAN host.
 external_base_url = ""
-# iOS「安装到桌面」引导横幅的永久关闭状态 / Server-side dismiss state of the
+# iOS「添加到主屏幕」横幅是否已关闭 / Server-side dismiss state of the
 # iOS "Add to Home Screen" hint banner. Auto-set to true when the user taps
 # the banner's close button (persisted here because the Shortcuts "Show Web
 # Page" WebView does not retain localStorage across sessions). Reset to
@@ -202,19 +202,20 @@ trusted_proxy_hops = 1
 access_control_enabled = true
 # 可选 API token 认证 / Optional API token authentication
 #
-# 默认空字符串 = 关闭认证（仅 loopback 来源能访问敏感写入端点，与既有行为一致）。
-# 配置后：non-loopback 客户端可通过 Header 提交 token 通过认证：
-#   - ``Authorization: Bearer <token>``（IETF RFC 6750 标准）
-#   - ``X-API-Token: <token>``（curl / PWA 友好）
-# Loopback 来源始终通过，token 只是为 non-loopback / 反向代理 / LAN PWA
-# 场景提供的额外认证通道，避免本机管理员被锁在门外。
-# “Loopback”指访问者本人的地址：同机反向代理后面，看代理写在 X-Forwarded-For
+# 默认空字符串 = 不用 token（只有来自回环地址的请求能访问敏感写入端点，行为与以前一致）。
+# 配置后，非回环地址的客户端可以在请求头里带上 token 来通过认证：
+#   - `Authorization: Bearer <token>`（IETF RFC 6750 标准）
+#   - `X-API-Token: <token>`（方便 curl 和 PWA 使用）
+# 回环地址的请求始终放行。token 只是给非回环地址、反向代理、局域网 PWA 这些
+# 场景多开一条认证通道，不会把本机管理员锁在门外。
+# “回环地址”指访问者本人的地址：同机反向代理后面，看代理写在 X-Forwarded-For
 # 里的那一项（见 trusted_proxy_hops），经代理来的远程访问者不算。
 #
-# 生成强 token: ``python -c "import secrets; print(secrets.token_urlsafe(32))"``
-# 长度要求：≥ 16 字符（< 16 会被视作未配置，并在日志里警告）。
-# 不要把 token 提交到公开 git 仓库；建议结合 ``${VAR}`` env 引用或 ``$(cat
-# /path/to/secret)`` 通过 systemd / docker secret 注入。
+# 生成强 token: `python -c "import secrets; print(secrets.token_urlsafe(32))"`
+# 长度要求：至少 16 个字符，至多 256 个字符（更短的按未配置处理，更长的只保留前 256 个字符，都在日志里警告）。
+# token 里的空白和控制字符会被去掉，同样在日志里警告。
+# 这里写的就是 token 本身：程序不会展开 `${VAR}` 之类的环境变量引用。
+# 不要把含 token 的 config.toml 提交到公开 git 仓库。
 #
 # Default empty string = authentication disabled (loopback-only writes,
 # matches existing behavior). When set, non-loopback clients can authenticate
@@ -223,6 +224,8 @@ access_control_enabled = true
 # preventing local admins from being locked out. "Loopback" is the visitor's own
 # address: behind a reverse proxy on the same machine, the one the proxy wrote in
 # X-Forwarded-For (see trusted_proxy_hops); a remote visitor behind it is not.
+# The value is the token itself: the Web UI does not expand ${VAR}-style references.
+# Do not commit a config.toml that holds a token to a public git repository.
 api_token = ""
 
 # api_token_rotated_at: ISO-8601 UTC timestamp of the
@@ -246,6 +249,7 @@ enabled = "auto"
 # mDNS 发布后，局域网里的浏览器可访问 / Once mDNS publishes, a browser on the LAN can open: http://ai.local:8080
 hostname = "ai.local"
 # DNS-SD 服务实例名 / DNS-SD service instance name (for service discovery, e.g. avahi-browse / dns-sd)
+# 按 UTF-8 计最多 63 字节，不能含控制字符，否则不发布 mDNS / At most 63 bytes in UTF-8 and no control characters, otherwise mDNS is not published
 service_name = "AI Intervention Agent"
 
 # ──────────────────────────────────────────────
@@ -266,7 +270,7 @@ service_name = "AI Intervention Agent"
 # 后端最大等待时间(秒) / Backend max wait time (seconds) - range [10, 7200]
 # 限制后端第一次等待的最长时间（规则见上） / Limits the first backend wait (see the rules above)
 backend_max_wait = 600
-# 自动回复倒计时(秒) / Auto-reply countdown (seconds) - range [10, 3600], 0=off
+# 自动回复倒计时(秒) / Auto-reply countdown (seconds) - range [10, 3600] (a positive value below 10 becomes 10), 0=off
 # 参考 Cursor 5分钟超时 / Based on Cursor 5-min session timeout, recommend 4 min (240s)
 frontend_countdown = 240
 # 错误/超时时的提示语 / Prompt on error/timeout (guides AI to re-invoke the tool)

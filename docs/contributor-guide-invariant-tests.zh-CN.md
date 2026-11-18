@@ -129,7 +129,7 @@ def test_dashboard_structure() -> None:
 
 锁定数量时，在断言信息里说明如何更新期望值。
 
-### 模式 D（locale 平价）
+### 模式 D（locale 对等）
 
 **场景：** `en.json`、`zh-CN.json` 及其他 locale 须对齐。
 
@@ -165,10 +165,10 @@ def test_bilingual_key_parity() -> None:
     assert not missing_in_zh, f"zh-CN 缺少 key: {sorted(missing_in_zh)}"
 ```
 
-新增 key 后若动到文案，按需运行 `uv run python scripts/gen_pseudo_locale.py`
+新增 key 后若动到文案，请运行 `uv run python scripts/gen_pseudo_locale.py`
 更新伪 locale。
 
-### 模式 E（跨文件字节平价）
+### 模式 E（跨文件字节一致）
 
 **场景：** 两条路径必须字节相同（Web UI 与 VS Code webview）。
 
@@ -238,14 +238,14 @@ def test_twins_are_byte_identical() -> None:
 | --- | --- |
 | `tests/test_grafana_dashboard_invariant_r220.py` | 概览 Grafana JSON 与 `system.py` 指标名及布局规则一致。 |
 
-### Locale 平价
+### Locale 对等
 
 | 测试文件 | 锁定内容 |
 | --- | --- |
 | `tests/test_feat_i18n_untranslated_keys_audit_r350.py` | 未翻译的 zh-CN 字符串控制在配置的比例上限内。 |
 | `tests/test_i18n_locale_key_parity.py` | 各 Web UI locale 与 VS Code 镜像的 key、叶子类型和 `{{placeholder}}` 名称都与 `en.json` 一致。 |
 
-### 跨文件平价
+### 跨文件一致
 
 | 测试文件 | 锁定内容 |
 | --- | --- |

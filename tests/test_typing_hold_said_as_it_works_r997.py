@@ -28,7 +28,7 @@ def _number(source: str, name: str) -> int:
     return value * int(match.group(2)) if match.group(2) else value
 
 
-def _sentence(text: str, pattern: str) -> str:
+def _passage(text: str, pattern: str) -> str:
     match = re.search(pattern, text)
     assert match, f"no passage matches {pattern!r}"
     return match.group(0)
@@ -81,11 +81,11 @@ class TestTheDocsSayWhatHappens(unittest.TestCase):
             "docs/architecture.zh-CN.md": _bullet(
                 _read("docs/architecture.zh-CN.md"), "- **输入即延长"
             ),
-            "docs/configuration.md": _sentence(
+            "docs/configuration.md": _passage(
                 _read("docs/configuration.md"),
-                r"While you type in the answer box[^.]*\.",
+                r"(?s)While you type in the answer box.*?(?=\n\n)",
             ),
-            "docs/configuration.zh-CN.md": _sentence(
+            "docs/configuration.zh-CN.md": _passage(
                 _read("docs/configuration.zh-CN.md"), r"你在输入框里打字时[^。]*。"
             ),
         }

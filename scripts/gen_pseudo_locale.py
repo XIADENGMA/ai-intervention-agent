@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
-"""生成 / 校验 pseudo locale JSON，用于 i18n QA。
+"""生成并检查 pseudo locale JSON，用来做 i18n 测试。
 
-Pseudo-localization 是业界标准 QA 技术：把源串变成视觉上明显但 ASCII
-兼容的变体，不等翻译就能发现：
-  * 硬编码串（没走 ``t()`` / ``data-i18n`` 的仍渲成英文）；
-  * 拼接 bug（``t('a') + ' ' + t('b')`` 拼出来会断开）；
-  * 布局溢出（每两个非空白字符后插一个 ``·``，pseudo 平均比英文长约 43%，
-    裁剪 / 截断立现）；
-  * Unicode 路径问题（重音字符遍历渲染/编码层）。
+伪本地化（pseudo-localization）是常见的 i18n 测试方法：把英文源文本改成仍能读懂、
+但一眼能认出的样子（带重音字符，不是纯 ASCII）。不用等翻译，就能发现这些问题：
+  * 硬编码文本：没走 ``t()`` 或 ``data-i18n`` 的文字，界面上仍是普通英文；
+  * 拼接错误：``t('a') + ' ' + t('b')`` 这类拼出来的句子，在别的语言里会断开；
+  * 布局溢出：每两个非空白字符后插入一个 ``·``，pseudo 文本平均比英文长约 43%，
+    裁剪和截断一眼就能看出来；
+  * Unicode 问题：重音字符会走完整个渲染和编码路径。
 
-产物落在 ``<locales>/_pseudo/pseudo.json``（子目录，既有 ``glob('*.json')``
-loader 不会误加载）。启用 pseudo（dev URL 参数 / 调试开关）不在本脚本范围。
+输出文件是 ``<locales>/_pseudo/pseudo.json``。它放在子目录里，现有的
+``glob('*.json')`` 加载器不会把它当成正式语言。启用 pseudo 的方式（开发用 URL 参数、
+调试开关）不归本脚本管。
 
 用法：
-    python scripts/gen_pseudo_locale.py           # 两侧各再生
-    python scripts/gen_pseudo_locale.py --check   # stale 则 exit 1
+    python scripts/gen_pseudo_locale.py           # 重新生成 Web UI 和 VS Code 两处
+    python scripts/gen_pseudo_locale.py --check   # 文件过期就以退出码 1 结束
 
-Exit：``0`` 成功 / 全部最新；``1`` ``--check`` 时有文件缺失或过期。
+退出码：``0`` 成功，或全部是最新的；``1`` ``--check`` 时有文件缺失或过期。
 """
 
 from __future__ import annotations
@@ -265,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Fail non-zero if any pseudo file is missing or stale (CI mode).",
+        help="只检查，不写入：有 pseudo 文件缺失或过期就以退出码 1 结束（CI 用）。",
     )
     args = parser.parse_args(argv)
     failures: list[str] = []

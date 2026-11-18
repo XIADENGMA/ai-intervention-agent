@@ -32,11 +32,11 @@
       "resubmitModeEscalate": "一直用最後一句",
       "resubmitModeRotate": "從頭再來",
       "resubmitModeHint": "決定最後一句之後的自動回覆說什麼。一直用最後一句適合越催越嚴的場景；從頭再來會把整個列表再走一遍。",
-      "followupRound": "第 {{number}} 次",
+      "followupRound": "第 {{number}} 次自動回覆",
       "followupPlaceholder": "這一次發給 AI 的話",
-      "followupMoveUp": "把第 {{number}} 次上移",
-      "followupMoveDown": "把第 {{number}} 次下移",
-      "followupRemove": "刪除第 {{number}} 次",
+      "followupMoveUp": "把第 {{number}} 次自動回覆上移",
+      "followupMoveDown": "把第 {{number}} 次自動回覆下移",
+      "followupRemove": "刪除第 {{number}} 次自動回覆",
       "followupAdd": "新增一句",
       "followupEmpty": "沒有後續句子，每次都用上面的內容。",
       "presetsSummary": "特定提問換一種附加語",
@@ -93,12 +93,12 @@
       "levelTimeSensitive": "時效性",
       "levelPassive": "被動",
       "levelCritical": "重要警告",
-      "levelHint": "主動（預設）：亮起螢幕並響鈴。時效性：可以突破專注模式。被動：只加入通知列表，不亮起螢幕、不響鈴。重要警告：靜音時也響鈴，需要先在 Bark 裡允許「重要警告」。",
+      "levelHint": "主動（預設）：亮起螢幕並響鈴。時效性：可以突破專注模式。被動：只加入通知列表，不亮起螢幕、不響鈴。重要警告：靜音時也響鈴，需要先在 iOS 裡為 Bark 允許「重要警告」。",
       "volume": "重要警告音量",
       "volumeHint": "0 到 10，只在「重要警告」級別下生效。",
       "sound": "鈴聲",
       "soundPlaceholder": "minuet",
-      "soundHint": "Bark 裡的鈴聲名稱（字母、數字、點、短橫線、下劃線，最長 64 個字元）。留空則用 Bark 裡選的鈴聲。",
+      "soundHint": "Bark 裡的鈴聲名稱（字母、數字、點、連字號、底線，最長 64 個字元）。留空則用 Bark 裡選的鈴聲。",
       "call": "持續響鈴 30 秒",
       "callHint": "鈴聲重複約 30 秒，不只響一次。",
       "sectionContent": "推播內容",
@@ -131,6 +131,7 @@
     },
     "hint": {
       "loading": "載入中…",
+      "loaded": "已載入",
       "synced": "已儲存",
       "notPersisted": "已生效，但沒有寫入設定檔案：檔案無法解析。請修好檔案後再儲存一次。",
       "syncing": "儲存中…",
@@ -199,8 +200,8 @@
       "submit": "傳送回覆"
     },
     "toast": {
-      "configFallback": "沒能讀取設定，已改用提問自帶的內容",
-      "configFallbackReason": "沒能讀取設定，已改用提問自帶的內容（{{reason}}）"
+      "configFallback": "沒能讀取目前提問，已改用提問自帶的內容",
+      "configFallbackReason": "沒能讀取目前提問，已改用提問自帶的內容（{{reason}}）"
     },
     "status": {
       "connected": "已連線",
@@ -225,7 +226,7 @@
     },
     "clipboard": {
       "empty": "剪貼簿為空，請先複製一段程式碼。",
-      "noCode": "插入失敗：剪貼簿裡沒有程式碼",
+      "notInserted": "沒能插入程式碼",
       "inserted": "已插入剪貼簿內容",
       "insertFailed": "插入程式碼失敗：{{reason}}"
     },

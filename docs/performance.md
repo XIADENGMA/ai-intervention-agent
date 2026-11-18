@@ -19,7 +19,8 @@ exists. It does not run the module. Examples:
 - `notification_providers.py` reaches `httpx` through a proxy (`_LazyHttpx`) that
   imports the library on the first attribute access.
 - MCP SDK types via `_lazy_mcp_types()` in `server_config.py`.
-- Swagger setup via `_init_swagger_lazy()` on `WebFeedbackUI`.
+- `WebFeedbackUI._init_swagger_lazy()` imports `flasgger` when the Web UI is built, and only when
+  `AI_AGENT_ENABLE_SWAGGER` is on.
 - `httpx` stays off the `service_manager` import path (see `tests/test_lazy_httpx_r25_2.py`).
 
 The first use of a lazy path can cost tens of milliseconds. That cost sits behind user
@@ -87,7 +88,7 @@ Benchmark names in `perf_e2e_bench.py`:
 |------|------------------|
 | `import_web_ui` | Subprocess `from ai_intervention_agent import web_ui` |
 | `web_ui_construct` | `WebFeedbackUI(...)` after import |
-| `web_ui_route_setup` | Route and security setup slice |
+| `web_ui_route_setup` | Route, security header and Markdown setup, added up |
 | `socket_listen_after_construct` | Dev server listen after construct |
 | `spawn_to_listen` | `python -m ai_intervention_agent.web_ui` until socket listen |
 | `html_render` | `_get_template_context()` + `render_template()` |

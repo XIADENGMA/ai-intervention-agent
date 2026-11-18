@@ -108,7 +108,7 @@ class SkillRoutesMixin:
                     }
                 )
             except Exception as exc:
-                logger.error(f"Failed to list skills: {exc}", exc_info=True)
+                logger.error(f"获取技能列表失败: {exc}", exc_info=True)
                 return jsonify(
                     {"status": "error", "message": msg("feedback.serverError")}
                 ), 500

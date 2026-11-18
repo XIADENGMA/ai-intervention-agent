@@ -4,11 +4,11 @@ How to run the Web UI: default desktop process, or WSGI behind a reverse proxy.
 
 ## Local Desktop Profile
 
-Default path. `WebFeedbackUI.run()` uses Flask's built-in server with
-`debug=False` and `use_reloader=False`: quick start, bind to the configured
-local/LAN address, single user, clean exit.
+This is the default. `WebFeedbackUI.run()` uses Flask's built-in server with
+`debug=False` and `use_reloader=False`. It starts fast, binds to the configured
+local or LAN address, serves one user and exits cleanly.
 
-Use for local CLI, `uvx`, VS Code, Cursor, Claude Desktop, and SSH tunnels.
+Use it for the local CLI, `uvx`, VS Code, Cursor, Claude Desktop and SSH tunnels.
 
 ## WSGI / Reverse Proxy Profile
 
@@ -21,8 +21,8 @@ python -m pip install ai-intervention-agent waitress
 waitress-serve --listen=127.0.0.1:8080 --threads=8 --call 'ai_intervention_agent.web_ui_wsgi:create_app'
 ```
 
-On POSIX with long-lived SSE connections, prefer Gunicorn gevent. Use one worker:
-the task queue and SSE bus are in-process memory.
+On POSIX, with long-lived SSE connections, prefer Gunicorn with gevent. Use one
+worker, because the task queue and the SSE bus live in the memory of the process.
 
 ```bash
 python -m pip install ai-intervention-agent gunicorn gevent
@@ -44,7 +44,8 @@ release adds an external backend.
 The bind host, `mdns.hostname`, `external_base_url` and `trusted_hosts` set the
 accepted `Host` names. The port and `external_base_url` set the origins that may
 write (see `cross_origin_write_blocked` in [troubleshooting.md](troubleshooting.md)).
-Restart WSGI after a change. Unreadable config falls back to loopback and `ai.local`.
+Restart the WSGI server after a change. If the config cannot be read, the app falls
+back to loopback and `ai.local`.
 The listen address and port come from `--listen` / `--bind`, not from
 `bind_interface` and `web_ui.port`.
 
@@ -108,8 +109,8 @@ location / {
 }
 ```
 
-Passing `$http_x_forwarded_for` through unchanged is not safe. Missing headers
-treat each visitor as `127.0.0.1`.
+Passing `$http_x_forwarded_for` through unchanged is not safe. If the header is
+missing, every visitor looks like `127.0.0.1`.
 
 Waitress 3.0+ strips forwarded headers unless you name the proxy:
 
@@ -154,7 +155,7 @@ curl -i -m 3 http://<proxy address>/api/events
 ```
 
 A healthy stream prints `: connected` at once, then `event: heartbeat` every 25
-seconds. No early comment means something is buffering SSE.
+seconds while it is idle. No early comment means something is buffering SSE.
 
 Same-origin tabs share one `EventSource` when `BroadcastChannel` exists, to stay
 under the HTTP/1.x per-browser SSE connection limit; otherwise each tab connects

@@ -333,9 +333,9 @@ class StaticRoutesMixin:
 
             返回 ``templates/offline.html``。Service Worker 在 ``install`` 时
             预缓存此页；导航 fetch 失败时返回它，替代浏览器默认网络错误页。
-            页面沿用主界面主题 token，文案按浏览器语言显示（en / zh-CN /
-            zh-TW）。含重连按钮、每 5s 后台 ping 与 ``online`` 监听，恢复后
-            自动 reload。
+            页面沿用主界面主题 token。文案用主界面存下的语言，没存就用浏览器语言
+            （en / zh-CN / zh-TW）。含重连按钮、每 5s 后台 ping 与 ``online`` 监听，
+            恢复后自动 reload。
 
             响应 ``Cache-Control: public, max-age=600``。限流已豁免。
             相关测试：``tests/test_feat_mining9_pwa_offline.py``。

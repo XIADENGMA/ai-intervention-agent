@@ -121,8 +121,26 @@ class TestAiiaI18nEslintRule(unittest.TestCase):
             f"Rule incorrectly fired on a known-good key: {bad!r}",
         )
 
+    def test_rule_ignores_keys_built_at_run_time(self) -> None:
+        """A key that is not a plain string literal is not checked."""
+        source = "function test(name) { t('this.' + name); t(`this.looks.${name}`) }\n"
+        results = _run_eslint(source)
+        messages = results[0].get("messages", [])
+        bad = [m for m in messages if m.get("ruleId") == self.RULE]
+        self.assertEqual(
+            bad,
+            [],
+            f"Rule incorrectly fired on a key built at run time: {bad!r}",
+        )
+
+    def test_the_rule_text_names_what_it_skips(self) -> None:
+        """The text of the rule says what the two tests above show."""
+        text = (VSCODE_DIR / "eslint-plugin-aiia-i18n.mjs").read_text(encoding="utf-8")
+        self.assertIn("Member calls such as `obj.t()`", text)
+        self.assertIn("keys that are built at run time are not checked", text)
+
     def test_rule_ignores_member_access(self) -> None:
-        """obj.t('...') MUST NOT trip the rule (see plugin doc)."""
+        """obj.t('...') MUST NOT trip the rule (the text of the rule says so)."""
         source = "function test() { const api = {}; api.t('this.looks.fake') }\n"
         results = _run_eslint(source)
         messages = results[0].get("messages", [])

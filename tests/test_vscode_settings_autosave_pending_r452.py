@@ -348,7 +348,7 @@ def test_pending_autosave_after_inflight_response_sends_newer_form_state() -> No
         ],
         "hints": [
             {"message": "settings.hint.loading", "kind": "success"},
-            {"message": "settings.hint.synced", "kind": "success"},
+            {"message": "settings.hint.loaded", "kind": "success"},
             {"message": "settings.hint.synced", "kind": "success"},
             {"message": "settings.hint.synced", "kind": "success"},
         ],

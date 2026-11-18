@@ -2,7 +2,7 @@
 
 > 英文 signature-only 版本（仅函数 / 类签名速查）：[`docs/api/config_manager.md`](../api/config_manager.md)
 
-配置管理模块：TOML 配置文件的跨平台加载、读写、热重载。
+配置管理模块：TOML 配置文件的跨平台加载、读写、热重载；遗留的 ``config.jsonc`` / ``config.json`` 首次加载时迁移成 TOML。
 
 ## 函数
 

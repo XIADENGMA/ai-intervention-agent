@@ -504,8 +504,10 @@ class NotificationRoutesMixin:
                       enum: [success, skipped]
                     event_id:
                       type: string
+                      description: 通知事件 ID，只在 status 为 success 时返回。
                     message:
                       type: string
+                      description: 跳过的原因，只在 status 为 skipped 时返回。
               400:
                 description: 请求体不是 JSON 对象
                 schema:
@@ -1485,7 +1487,7 @@ class NotificationRoutesMixin:
                       type: integer
                       minimum: 0
                       maximum: 3600
-                      description: 倒计时秒数；0=禁用（负数同样存成 0）；正数范围 [10, 3600]，与 server_config.AUTO_RESUBMIT_TIMEOUT_MAX 对齐
+                      description: 倒计时秒数；0=禁用（负数同样存成 0）；正数范围 [10, 3600]，范围外的正数按边界收下（1 到 9 存成 10，大于 3600 存成 3600）；上限与 server_config.AUTO_RESUBMIT_TIMEOUT_MAX 对齐
                     resubmit_prompt:
                       type: string
                       maxLength: 100000
@@ -1987,9 +1989,7 @@ class NotificationRoutesMixin:
                     priority="normal",
                 )
             except Exception as e:
-                logger.error(
-                    f"System notification self-test 触发失败: {e}", exc_info=True
-                )
+                logger.error(f"系统通知自检触发失败: {e}", exc_info=True)
                 return jsonify(
                     {
                         "success": False,

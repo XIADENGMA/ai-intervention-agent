@@ -82,7 +82,7 @@ daemon 后台线程主循环：用 Event 而非裸 ``time.sleep``，方便测试
 就是手动延长，行为和以前完全一样。
 
 以前两种延长共用 3 次手动配额：配额用完后页面仍按"输入中不提交"一直等，
-而 backend 在最终截止后 ``BACKEND_BUFFER`` 秒就关掉任务（ghost-close）；
+而后端在最终截止后 ``BACKEND_BUFFER`` 秒就关掉任务；
 用户还在打字，任务却没了，随后提交得到 404。输入延长必须保留一个上限
 （配额原本的作用就是不让任务被无限挂住），只是上限要大到正常输入碰不到。
 其余校验（已完成 / 已冻结 / 秒数范围）一视同仁。
@@ -150,7 +150,7 @@ Return whether the queue currently contains any task.
 
 ##### `update_auto_resubmit_timeout_for_all(self, auto_resubmit_timeout: int) -> int`
 
-更新所有未完成任务的 auto_resubmit_timeout
+更新未完成任务的 auto_resubmit_timeout（已完成的任务和自己指定过倒计时的任务不动）
 
 倒计时有变的任务各触发一次状态回调（锁外，``old_status`` 与 ``new_status`` 均为
 当前状态，见 ``extend_task_deadline``）。配置热更新走此路径，否则 SSE 客户端要等

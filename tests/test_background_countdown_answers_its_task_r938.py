@@ -534,7 +534,7 @@ class TestTheGuidesSayABackgroundTaskIsAnswered(unittest.TestCase):
             "one that ends while another question is on screen",
             read("docs/mcp_tools.md"),
         )
-        self.assertIn("别的问题在屏幕上时走完的倒计时", read("docs/mcp_tools.zh-CN.md"))
+        self.assertIn("别的提问在屏幕上时走完的倒计时", read("docs/mcp_tools.zh-CN.md"))
         self.assertIn("A task not on screen is answered", read("docs/architecture.md"))
         self.assertIn("不在屏幕上的任务", read("docs/architecture.zh-CN.md"))
 

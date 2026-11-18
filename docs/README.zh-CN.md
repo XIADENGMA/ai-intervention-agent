@@ -23,7 +23,7 @@
 ## 参与贡献
 
 - [`architecture.zh-CN.md`](architecture.zh-CN.md) · [`en`](architecture.md)：组件、任务流程和运行时不变量。
-- [`workflow.zh-CN.md`](workflow.zh-CN.md) · [`en`](workflow.md)：Web UI 真机验证、本地 CI 门禁和发布流程。
+- [`workflow.zh-CN.md`](workflow.zh-CN.md) · [`en`](workflow.md)：Web UI 冒烟测试、本地 CI 门禁和发布流程。
 - [`i18n.md`](i18n.md)：`t()` 在运行时怎么工作，每个 `check_i18n_*.py` 门禁检查什么，如何新增 locale（仅英文）。
 - [`contributor-guide-invariant-tests.zh-CN.md`](contributor-guide-invariant-tests.zh-CN.md) · [`en`](contributor-guide-invariant-tests.md)：如何编写和维护不变量测试（`tests/test_*_invariant_*.py`）。
 - [`api.zh-CN/index.md`](api.zh-CN/index.md) · [`api/index.md`](api/index.md)：由源码生成的 Python 模块参考。重新生成中英两份：`make docs`；检查是否漂移：`make docs-check`。

@@ -134,7 +134,7 @@ class TestOutputLocationMentioned(unittest.TestCase):
         en = _load_locale("en.json")
         value = _nested_get(en, I18N_KEY)
         assert isinstance(value, str)
-        self.assertIn("all shortcuts", value.lower())
+        self.assertIn("more shortcuts", value.lower())
         self.assertNotIn("console", value.lower())
         self.assertIn("text box", value.lower())
 
@@ -144,7 +144,7 @@ class TestOutputLocationMentioned(unittest.TestCase):
                 value = _nested_get(_load_locale(name), I18N_KEY)
                 assert isinstance(value, str)
                 self.assertIn(
-                    "全部快捷鍵" if name == "zh-TW.json" else "全部快捷键", value
+                    "更多快捷鍵" if name == "zh-TW.json" else "更多快捷键", value
                 )
                 self.assertNotIn("控制台", value)
                 self.assertIn("輸入框" if name == "zh-TW.json" else "输入框", value)

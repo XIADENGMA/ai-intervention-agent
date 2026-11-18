@@ -4,10 +4,10 @@
   "viewContainer.title": "AI Intervention Agent",
   "command.openPanel": "AI Intervention Agent: Open Panel",
   "command.openSettings": "AI Intervention Agent: Set Server Address",
-  "config.serverUrl.description": "Address of the AI Intervention Agent server, with the port. For example: http://localhost:8080",
+  "config.serverUrl.description": "Address of the AI Intervention Agent server, with the port. For example: http://localhost:8080. A path in the address is ignored, and an address that is not http or https becomes http://localhost:8080.",
   "config.logLevel.description": "How much detail the extension writes to its log (Output panel → AI Intervention Agent)",
-  "config.i18nPseudoLocale.description": "Render the webview in the pseudo-locale (developer-only; visually tests every translatable string).",
-  "config.i18nPseudoLocale.markdownDescription": "Render the webview in the pseudo-locale (text such as `[!! Šé·ŧŧ·íñ·ğš· !!]`) so hardcoded strings, concatenation bugs, and overflow stand out. **Developer-only.** Do not enable for daily use.",
-  "config.webview.retainContextWhenHidden.description": "Keep the sidebar webview alive while hidden (developer/diagnostic opt-in; higher memory overhead; reload the window after you change it).",
+  "config.i18nPseudoLocale.description": "Render the webview in the pseudo-locale, so hardcoded strings and overflow stand out. For developers only. Reload the window after you change it.",
+  "config.i18nPseudoLocale.markdownDescription": "Render the webview in the pseudo-locale (text such as `[!! Šé·ŧŧ·íñ·ğš· !!]`) so hardcoded strings, concatenation bugs, and overflow stand out. **Developer-only.** Do not enable for daily use. Reload the window after you change it.",
+  "config.webview.retainContextWhenHidden.description": "Keep the sidebar webview alive while it is hidden. For diagnosis only: it uses more memory. Reload the window after you change it.",
   "config.webview.retainContextWhenHidden.markdownDescription": "Keep the sidebar webview DOM and JavaScript context alive while the view is hidden. Leave disabled for normal use: the panel keeps text and checkboxes with `getState`/`setState` (lower overhead), and the extension keeps attached images. Enable only when benchmarking or diagnosing complex restore behavior. Reload the window after you change this setting."
 }

@@ -127,7 +127,7 @@ class TestStarCountMetadataPresent(unittest.TestCase):
                 )
 
 
-class TestWhereAiiaSitsPositioning(unittest.TestCase):
+class TestWhereAiiaFitsPositioning(unittest.TestCase):
     """D. Positioning paragraph survives reformats in both languages."""
 
     def test_en_positioning_paragraph_keywords_present(self) -> None:
@@ -138,7 +138,7 @@ class TestWhereAiiaSitsPositioning(unittest.TestCase):
         # claim. Loose enough to allow rewording, strict enough to fail
         # if the whole paragraph gets accidentally deleted.
         for keyword in (
-            "AIIA sits on the spectrum",
+            "Where AIIA fits",
             "observability",
             "invariant test",
         ):
@@ -147,7 +147,7 @@ class TestWhereAiiaSitsPositioning(unittest.TestCase):
                     keyword,
                     section,
                     (
-                        f"EN README 'Where AIIA sits' paragraph missing "
+                        f"EN README 'Where AIIA fits' paragraph missing "
                         f"keyword {keyword!r} — the positioning text "
                         "appears to have been removed or heavily "
                         "rewritten without updating this guard."
@@ -159,7 +159,7 @@ class TestWhereAiiaSitsPositioning(unittest.TestCase):
         anchor = re.compile(r"^## 同类产品\s*$", re.MULTILINE)
         section = _extract_section(text, anchor_re=anchor)
         for keyword in (
-            "AIIA 在光谱中的位置",
+            "AIIA 的定位",
             "可观测",
             "不变量测试",
         ):

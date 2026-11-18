@@ -596,7 +596,7 @@ class TestTheGuidesSayItIsTreatedLikeAFileThatCannotBeRead:
         [
             (
                 "configuration.md",
-                "A `network_security` that is not a table (a string, a number, an array, an array of tables) is treated the same way",
+                "A `network_security` that is not a table (a string, a number, an array, an array of tables) is treated like an unreadable section",
                 "is ignored, as if the section were missing",
             ),
             (

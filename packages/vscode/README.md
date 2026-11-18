@@ -45,7 +45,7 @@ npm -w ai-intervention-agent run compile    # builds dist/extension.js
 
 - `ai-intervention-agent.serverUrl`: server URL (default: `http://localhost:8080`)
 - `ai-intervention-agent.logLevel`: extension log level (default: `info`; view: Output → AI Intervention Agent)
-- `ai-intervention-agent.i18n.pseudoLocale` _(experimental)_: when `true`, renders the webview in the pseudo-locale (text such as `[!! Šé·ŧŧ·íñ·ğš· !!]`), so hardcoded strings, concatenation bugs, and layout overflow stand out. Developer-only: leave it off for daily use. Default: `false`.
+- `ai-intervention-agent.i18n.pseudoLocale` _(experimental)_: when `true`, renders the webview in the pseudo-locale (text such as `[!! Šé·ŧŧ·íñ·ğš· !!]`), so hardcoded strings, concatenation bugs, and layout overflow stand out. Developer-only: leave it off for daily use. Reload the window after you change it. Default: `false`.
 - `ai-intervention-agent.webview.retainContextWhenHidden` _(diagnostic)_: keep the sidebar webview alive while hidden. Leave off for normal use; the panel keeps text and checked options with `getState`/`setState`, the extension keeps attached images, and a retained webview uses more memory. Reload the window after you change it. Default: `false`.
 
 > On the panel **Settings** page, **Notifications** has the master switch (**Get notifications**), **macOS notification banner** (macOS hosts only), and Bark. Browser and sound notifications are set on the Web UI settings page; the system channel uses `system_enabled` in `config.toml`. All of these live in the server `config.toml`, not in `settings.json`. Bark has a **More options** fold for the server address, what a tap does, alert level, sound, group, image, Markdown, history, and push retraction; the Web UI settings page has the same fold.
@@ -70,7 +70,7 @@ The extension includes `applescript-executor.ts` for the macOS banner path. It i
 
 Turn off **macOS notification banner** under **Settings** → **Notifications** on the panel to skip the executor.
 
-> To report a security issue on this surface, follow [`SECURITY.md`](../../.github/SECURITY.md) and open a private GitHub Security Advisory, not a public issue.
+> To report a security issue on this surface, follow [`SECURITY.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/.github/SECURITY.md) and open a private GitHub Security Advisory, not a public issue.
 
 ## macOS notification banners
 
@@ -117,13 +117,17 @@ npm run vscode:test
 
 ## Troubleshooting
 
-- **No questions shown**:
-  - Check that the server is reachable (default port 8080, or your `serverUrl`)
-  - Check the VS Code Developer Tools console
+If no question shows up in the panel:
+
+- Check that the server is reachable (default port 8080, or your `serverUrl`).
+- Open the **Output** panel and choose **AI Intervention Agent** to read the extension log.
+- Run **Developer: Open Webview Developer Tools** and look in the console for errors.
+
+The [troubleshooting guide](https://github.com/XIADENGMA/ai-intervention-agent/blob/main/docs/troubleshooting.md) covers a blank panel (section 2), a question that never arrives (section 3) and the other problems of the server, the panel and notifications.
 
 ## Changelog
 
-- **Extension-only (Open VSX listing)**: [`CHANGELOG.md`](CHANGELOG.md)
+- **Extension-only (Open VSX listing)**: [`CHANGELOG.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/packages/vscode/CHANGELOG.md)
 - **Repository-wide (server / Web UI / docs)**: [GitHub `CHANGELOG.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/CHANGELOG.md)
 
 ## Repository

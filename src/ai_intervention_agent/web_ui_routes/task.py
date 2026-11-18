@@ -908,7 +908,7 @@ class TaskRoutesMixin:
                 description: 与 last_event_id 相同；浏览器 EventSource 自动重连时自带。两个都给时用 last_event_id。
             responses:
               200:
-                description: SSE 事件流（连接后立即发一个注释帧，之后是 task_changed 事件 + 25s 心跳；续传有缺口时多一条 gap_warning）
+                description: SSE 事件流（连接后立即发一个注释帧；之后按事件名发 task_changed、config_changed、log_level_changed 和 oversize_drop，安静 25 s 就发一条 heartbeat；续传有缺口时先收到一条 gap_warning）
             """
             # No ``Connection`` header: PEP 3333 forbids a WSGI application to set a hop-by-hop
             # header, and Waitress (the server docs/deployment.md recommends) enforces it by
@@ -1739,7 +1739,7 @@ class TaskRoutesMixin:
                       minimum: 0
                       maximum: 3600
                       default: 240
-                      description: 倒计时秒数；0=禁用；非零值范围 [10, 3600]，与 server_config.AUTO_RESUBMIT_TIMEOUT_MAX 对齐，取值规则与 POST /api/update-feedback-config 的 frontend_countdown 相同（那个字段改所有新任务的默认值，这里只管这一个任务）。省略时取配置项 feedback.frontend_countdown，出厂值是 240
+                      description: 倒计时秒数；0=禁用；非零值范围 [10, 3600]，与 server_config.AUTO_RESUBMIT_TIMEOUT_MAX 对齐。范围外的值按边界收下：1 到 9 存成 10，大于 3600 存成 3600，负数存成 0。取值规则与 POST /api/update-feedback-config 的 frontend_countdown 相同（那个字段改所有新任务的默认值，这里只管这一个任务）。省略时取配置项 feedback.frontend_countdown，出厂值是 240
                     feedback_placeholder:
                       type: string
                       maxLength: 200
@@ -2696,9 +2696,10 @@ class TaskRoutesMixin:
 
             关闭或移除任务；详见 ``server_feedback.py`` 中 ``wait_for_task_completion``。
 
-            - COMPLETED 任务短路返回，不调用 remove，避免与 MCP 重试竞态时丢掉用户反馈。
-            - ACTIVE / PENDING 走 ``remove_task``，与 ghost-task 清理一致。
-            - 短路时响应带 ``skipped`` / ``reason``。
+            - 已 COMPLETED 的任务直接返回，不调用 ``remove_task``。这样在和 MCP 重试
+              竞态时，不会丢掉用户反馈。
+            - ACTIVE / PENDING 的任务走 ``remove_task``，与孤儿任务清理一致。
+            - 跳过删除时，响应带 ``skipped`` 和 ``reason``。
             ---
             tags:
               - Tasks
@@ -2709,7 +2710,7 @@ class TaskRoutesMixin:
                 required: true
             responses:
               200:
-                description: 任务已关闭（COMPLETED 任务会 short-circuit 跳过删除）
+                description: 任务已关闭（已 COMPLETED 的任务不删除，直接返回）
                 schema:
                   type: object
                   properties:

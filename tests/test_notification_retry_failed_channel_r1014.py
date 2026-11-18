@@ -254,6 +254,21 @@ def test_an_error_in_a_retry_retries_only_what_that_retry_was_to_send(
     assert fallbacks == []
 
 
+def test_the_retry_warning_names_the_channels_it_retries(
+    mgr: NotificationManager,
+) -> None:
+    system, bark = _Channel(True), _Channel(False)
+
+    with patch.object(manager_module.logger, "warning") as warning:
+        _deliver(mgr, {SYSTEM: system, BARK: bark}, retry_count=1)
+
+    messages = [str(call.args[0]) for call in warning.call_args_list]
+    retries = [message for message in messages if "将在约" in message]
+    assert len(retries) == 1, messages
+    assert "未送达：bark，" in retries[0]
+    assert "system" not in retries[0]
+
+
 def test_a_channel_that_never_got_through_is_named_in_the_log(
     mgr: NotificationManager,
 ) -> None:

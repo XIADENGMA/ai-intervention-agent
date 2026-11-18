@@ -91,7 +91,7 @@ class TestStaleWarningLoggedOnce(_BaseMinifiedRuntimeTest):
         warn_calls = [
             c
             for c in warn_spy.call_args_list
-            if "stale minified asset" in (c.args[0] if c.args else "")
+            if "压缩版资源已过期" in (c.args[0] if c.args else "")
         ]
         self.assertEqual(
             len(warn_calls),
@@ -121,7 +121,7 @@ class TestStaleWarningLoggedOnce(_BaseMinifiedRuntimeTest):
         warn_calls = [
             c
             for c in warn_spy.call_args_list
-            if "stale minified asset" in (c.args[0] if c.args else "")
+            if "压缩版资源已过期" in (c.args[0] if c.args else "")
         ]
         self.assertEqual(
             len(warn_calls),

@@ -316,8 +316,8 @@ class TestMainPathDrift:
         assert rc == 2, (
             f"missing web en.json must yield exit 2 (got {rc}); stderr:\n{err}"
         )
-        assert "configuration drift" in err, (
-            f"diagnostic must mention drift; stderr:\n{err}"
+        assert "source locale file not found" in err, (
+            f"diagnostic must say that the file is missing; stderr:\n{err}"
         )
         assert "Web UI 源 locale" in err, f"label missing; stderr:\n{err}"
 
@@ -337,7 +337,7 @@ class TestMainPathDrift:
         assert rc == 2, (
             f"missing vscode en.json must yield exit 2 (got {rc}); stderr:\n{err}"
         )
-        assert "configuration drift" in err
+        assert "source locale file not found" in err
         assert "VS Code 源 locale" in err
 
     def test_both_missing_lists_both_paths(
@@ -355,7 +355,7 @@ class TestMainPathDrift:
         assert rc == 2
         assert "Web UI 源 locale" in err
         assert "VS Code 源 locale" in err
-        assert err.count("Resolved absolute path") == 2
+        assert err.count("Absolute path") == 2
 
     def test_happy_path_returns_0(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
@@ -386,6 +386,30 @@ class TestMainPathDrift:
             vscode_pkg=vscode_pkg,
         )
         assert rc == 0, f"happy path must exit 0 (got {rc}); stdout:\n{out}"
+
+    def test_a_scan_that_fails_exits_1_even_without_strict(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        """扫描本身出错（``en.json`` 不是合法 JSON）时，不带 ``--strict`` 也退出 1。"""
+        web_locales = tmp_path / "web_locales"
+        vscode_locales = tmp_path / "vscode_locales"
+        web_js = tmp_path / "web_js"
+        vscode_pkg = tmp_path / "vscode_pkg"
+        for folder in (web_locales, vscode_locales, web_js, vscode_pkg):
+            folder.mkdir()
+        (web_locales / "en.json").write_text("not json", encoding="utf-8")
+        (vscode_locales / "en.json").write_text("{}", encoding="utf-8")
+
+        rc, _out, err = self._run_main(
+            [],
+            web_locales,
+            vscode_locales,
+            capsys,
+            web_js=web_js,
+            vscode_pkg=vscode_pkg,
+        )
+        assert rc == 1
+        assert "scan failed" in err
 
     def test_diagnostic_includes_remediation_hint(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]

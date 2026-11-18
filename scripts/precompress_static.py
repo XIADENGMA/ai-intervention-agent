@@ -352,7 +352,7 @@ def _format_summary(results: list[Result]) -> str:
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Pre-compress static assets (gzip + Brotli sidecars)"
+        description="预压缩静态资源：为每个文件生成 gzip 和 Brotli 副本"
     )
     parser.add_argument(
         "--check",

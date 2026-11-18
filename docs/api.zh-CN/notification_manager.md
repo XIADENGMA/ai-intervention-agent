@@ -73,7 +73,8 @@ config 模块不可用（例如单测隔离）时返回 ``None``，调用方应�
 从配置文件 notification 段加载配置，sound_volume 自动转换 0-100 到 0.0-1.0
 
 注意：get_section() 已通过 Pydantic 段模型（NotificationSectionConfig）完成
-类型强转（SafeBool/ClampedInt）和范围钳位，此处无需再做手工转换。
+类型强转（SafeBool/ClampedInt）和范围钳位，此处不再做类型转换或范围检查；
+只有 ``sound_volume`` 要从 0-100 换算成 0.0-1.0。
 
 ### `class NotificationManager`
 

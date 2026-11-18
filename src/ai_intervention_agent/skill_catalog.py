@@ -588,7 +588,7 @@ def get_catalog(
         try:
             catalog = scan_roots(roots, clock=clock)
         except Exception as exc:
-            logger.warning(f"Skill catalog scan failed: {exc}")
+            logger.warning(f"扫描技能目录失败: {exc}")
             return {"skills": [], "truncated": False}
         _cache_key = key
         _cache_value = catalog

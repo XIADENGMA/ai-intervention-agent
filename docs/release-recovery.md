@@ -7,7 +7,7 @@ What to do when pushing `v*.*.*` starts `.github/workflows/release.yml` and a jo
 1. **Build (sdist + wheel)**: in this order, `scripts/bump_version.py --check`, `scripts/ci_gate.py --ci --skip-version-check`, `uv build`, `twine check`, `npm ci`, `scripts/dependency_audit.py --gate release`, and `npm run vscode:check` (tests and VSIX, under `xvfb-run`). Uploads `dist` and `vsix`.
 2. **Publish to PyPI (Trusted Publisher)**: needs Build. Uploads `dist/*` with attestations.
 3. **Publish VSCode Extension to Open VSX**: needs Build, so it runs next to the PyPI job, not after it. `npx --yes ovsx@0.10.9 publish` (Open VSX only).
-4. **Create GitHub Release**: needs the PyPI job only; it does not wait for Open VSX. Draft, upload sdist, wheel, VSIX, and `ai-intervention-agent-<version>.sigstore.json`, verify sha256, publish. Notes are auto-generated (`--generate-notes`), not `CHANGELOG.md`.
+4. **Create GitHub Release**: needs the PyPI job only; it does not wait for Open VSX. Draft, upload sdist, wheel, VSIX, and `ai-intervention-agent-<version>.sigstore.json`, verify sha256, publish. The notes are the `CHANGELOG.md` section of the tag (`scripts/release_notes.py`), then the notes that GitHub generates (`--generate-notes`). If the section is missing, the Release has only the generated notes.
 
 Rule: once PyPI or Open VSX accepts a version, that number is burned. Do not upload the same version again. Bump the patch instead.
 
@@ -15,7 +15,7 @@ Rule: once PyPI or Open VSX accepts a version, that number is burned. Do not upl
 
 **Detect:** `Build (sdist + wheel)` is red. PyPI, Open VSX, and GitHub Release show skipped. No Release exists.
 
-**Fix:** Safe to delete the tag and re-tag after a fix on `main`.
+**Fix:** Fix the cause on `main`, then delete the tag and tag again. This is safe because nothing was published.
 
 ```bash
 gh run view <run-id> --log-failed | head -200
@@ -66,11 +66,11 @@ npx --yes ovsx@0.10.9 publish -p "$OVSX_TOKEN" vsix/*.vsix
 
 **Fix:** Re-run that job. It does not publish to PyPI or Open VSX again. Its first step inspects the Release for this tag.
 
-Step names in `release.yml` are in Chinese; behavior:
+The step names in `release.yml` are in Chinese. The job behaves like this:
 
 - Draft already exists: delete it (`gh release delete vX.Y.Z --yes`), then re-run.
 - Attestation or bundle verify failed: re-run (nothing published yet).
-- Upload or pre-publish verify failed: delete draft if any, re-run.
+- Upload or the check before publishing failed: delete the draft, if there is one, and re-run.
 - Cleanup failed after publish: re-run (skips attestation and publish).
 
 **Manual Release** if re-run cannot work:
@@ -79,9 +79,13 @@ Step names in `release.yml` are in Chinese; behavior:
 gh run download <run-id> --name dist --dir dist
 gh run download <run-id> --name vsix --dir vsix
 
-gh release create vX.Y.Z --verify-tag --title vX.Y.Z --generate-notes \
+uv run python scripts/release_notes.py vX.Y.Z > release-notes.md
+gh release create vX.Y.Z --verify-tag --title vX.Y.Z \
+  --notes-file release-notes.md --generate-notes \
   dist/* vsix/*.vsix
 ```
+
+If `release_notes.py` exits 1, the tag has no usable `CHANGELOG.md` section. Leave out the first line and `--notes-file release-notes.md`.
 
 Attach every file in one command when release immutability is on. A hand-made Release has no `ai-intervention-agent-<version>.sigstore.json` from CI.
 
@@ -191,4 +195,5 @@ Dependabot opens security PRs immediately; merge by hand. Routine updates run mo
 
 - `make release-check` / `make release-check-cve`: `scripts/check_tag_push_safety.py` (`--check-cve` is opt-in)
 - `scripts/bump_version.py`: version sync; warns on empty `[Unreleased]`; sets `CITATION.cff` `date-released` from the changelog heading
+- `scripts/release_notes.py`: prints the `CHANGELOG.md` section that becomes the text of the GitHub Release page
 - [`docs/release-checklist.md`](release-checklist.md): ordered cut-release steps

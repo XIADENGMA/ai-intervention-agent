@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 import unittest
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -60,9 +61,22 @@ class TestInteractiveFeedbackRaisesToolError(unittest.TestCase):
         self.assertIn("Invalid argument", str(ctx.exception))
         self.assertIn("retry", str(ctx.exception).lower())
 
+    def test_non_string_message_error_names_the_argument_and_the_type(self):
+        with self.assertRaises(ToolError) as ctx:
+            _run(123)  # type: ignore[arg-type]
+        self.assertIn("message must be a string, got int", str(ctx.exception))
+
     def test_none_message_raises_tool_error(self):
         with self.assertRaises(ToolError):
             _run(None)  # type: ignore[arg-type]
+
+    def test_missing_message_error_says_it_is_required_in_plain_english(self):
+        with self.assertRaises(ToolError) as ctx:
+            _run(None)  # type: ignore[arg-type]
+        text = str(ctx.exception)
+        self.assertIn("message is required", text)
+        # the whole text goes to an MCP client: no Chinese fragment inside the English text
+        self.assertIsNone(re.search(r"[\u4e00-\u9fff]", text), text)
 
     def test_tool_error_includes_actionable_hint(self):
         """错误消息必须告诉 agent 下一步怎么做（对照 MCP 可操作错误消息最佳实践）。"""

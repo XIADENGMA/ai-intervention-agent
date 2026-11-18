@@ -638,7 +638,7 @@
         populateSettingsForm(next);
         if (!silent) {
 
-          setSettingsHint(t("settings.hint.synced"), false, 1200);
+          setSettingsHint(t("settings.hint.loaded"), false, 1200);
         }
       }
       return true;

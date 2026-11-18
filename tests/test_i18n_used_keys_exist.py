@@ -172,7 +172,7 @@ class TestFallbackHelperKeysAreChecked(unittest.TestCase):
             5,
             msg="notification-manager.js no longer calls tOrFallback with literal "
             "keys; if the helper was renamed, register the new name in every i18n scanner "
-            "(.github/CONTRIBUTING.md, section 3.quater) and update this test",
+            '(.github/CONTRIBUTING.md, section "i18n wrapper functions") and update this test',
         )
         collected = _collect_js_keys()
         for key in sorted(literal):

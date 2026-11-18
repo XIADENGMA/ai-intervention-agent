@@ -11,10 +11,10 @@
 git clone https://github.com/xiadengma/ai-intervention-agent.git
 cd ai-intervention-agent
 
-uv sync --all-groups    # 或：make install
+uv sync --frozen --all-groups    # 等同于：make install
 make install-hooks      # 安装 pre-commit 与 pre-push
 
-fnm use 24              # 仅 VS Code 扩展；CI 用 Node 24（见 .github/workflows/）
+fnm use 24              # VS Code 扩展和 make ci 里的 i18n red-team 要用；CI 用 Node 24（见 .github/workflows/）
 npm install
 ```
 
@@ -115,8 +115,8 @@ make ci                      # 推送前全量门禁
 | `t` | `static/js/app.js`、`packages/vscode/webview-ui.js`、`packages/vscode/webview-settings-ui.js` | 页面和面板各自的 `t()`，包在 `AIIA_I18N.t` 外 |
 | `_t` | `static/js/multi_task.js`、`static/js/feedback_char_counter.js`、`static/js/slash-commands.js`、`packages/vscode/slash-commands.js` | 各文件私有的 `t()` |
 | `_tl` | `static/js/settings-manager.js` | 带 fallback 的 `t()` |
-| `tl` | `packages/vscode/webview.ts` | 主进程渲染 HTML，填入 `{{params}}` |
-| `hostT` | `packages/vscode/extension.ts` | VS Code 扩展主进程 |
+| `tl` | `packages/vscode/webview.ts` | 在扩展主机里渲染 HTML，填入 `{{params}}` |
+| `hostT` | `packages/vscode/extension.ts` | VS Code 扩展主机（extension host） |
 | `__vuT` | `static/js/validation-utils.js` | 本地 helper（避 import 循环） |
 | `__domSecT` | `static/js/dom-security.js` | 本地 helper |
 | `__ncT` | `packages/vscode/webview-notify-core.js` | 本地 helper |
@@ -124,7 +124,7 @@ make ci                      # 推送前全量门禁
 | `_resolveLabel` | `static/js/ios_a2hs_hint.js` | 带 fallback 的 i18n |
 | `tOrFallback` | `static/js/notification-manager.js` | 带 fallback 的 i18n |
 
-须 lockstep 更新的文件：
+必须一起更新的文件：
 
 1. `scripts/check_i18n_orphan_keys.py` → `JS_T_CALL_RE`
 2. `tests/test_runtime_behavior.py` → `_JS_T_CALL_RE`
@@ -138,14 +138,14 @@ make ci                      # 推送前全量门禁
 (?:(?<![.\w])(?:_?tl?|hostT|__vuT|__domSecT|__ncT|_resolveLabel|tOrFallback|YOUR_NEW_NAME)|AIIA_I18N\.t)\(\s*['"]([a-zA-Z][a-zA-Z0-9_.]+)['"]\s*[,)]
 ```
 
-在 `(?:...)` alternation 里加入函数名，然后运行：
+在 `(?:...)` 的分支列表里加入函数名，然后运行：
 
 ```bash
-pytest tests/test_i18n_orphan_keys.py \
-       tests/test_runtime_behavior.py::TestI18nDeadKeys \
-       tests/test_i18n_param_signatures.py \
-       tests/test_i18n_used_keys_exist.py \
-       tests/test_i18n_innerhtml_safety_comment.py
+uv run pytest tests/test_i18n_orphan_keys.py \
+              tests/test_runtime_behavior.py::TestI18nDeadKeys \
+              tests/test_i18n_param_signatures.py \
+              tests/test_i18n_used_keys_exist.py \
+              tests/test_i18n_innerhtml_safety_comment.py
 ```
 
 ## PR 流程

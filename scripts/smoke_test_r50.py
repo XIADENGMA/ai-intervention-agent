@@ -3,6 +3,8 @@
 在随机端口起最小 Web UI，校验 ``GET /api/system/sse-stats``、
 ``/api/events`` 流，以及连发 emit 后 ``emit_total`` 增量。失败时 stderr
 打印原因并 exit 1。
+
+用法（没有选项）：``uv run python scripts/smoke_test_r50.py``
 """
 
 from __future__ import annotations
@@ -107,6 +109,9 @@ def _consume_events_in_thread(
 
 
 def main() -> None:
+    if any(arg in ("-h", "--help") for arg in sys.argv[1:]):
+        print(__doc__)
+        return
     print("[1/5] 启动 Web UI ...", flush=True)
     server, host, port = _start_web_ui_in_thread()
     print(f"  ✓ http://{host}:{port}", flush=True)

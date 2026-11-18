@@ -369,7 +369,13 @@ def validate_input_with_defaults(
     try:
         cleaned_prompt = prompt.strip()
     except AttributeError:
-        raise ValueError("prompt 必须是字符串类型") from None
+        # 这段文字连同工具提示一起返回给 MCP 客户端：用英文，并写客户端实际传的参数名
+        # ``message``，不写本函数自己的参数名 ``prompt``。
+        if prompt is None:
+            raise ValueError("message is required") from None
+        raise ValueError(
+            f"message must be a string, got {type(prompt).__name__}"
+        ) from None
     if len(cleaned_prompt) > MAX_MESSAGE_LENGTH:
         logger.warning(
             f"prompt 长度过长 ({len(cleaned_prompt)} 字符)，只保留前 {MAX_MESSAGE_LENGTH} 个字符并加省略号"
@@ -600,20 +606,9 @@ def resolve_external_base_url(
         if not host:
             return ""
 
-        host_normalized = host.strip().lower()
-        loopback_hosts = {"127.0.0.1", "localhost", "::1", "[::1]"}
-        mdns_enabled_raw = mdns_section.get("enabled", "auto")
-        mdns_enabled = False
-        if isinstance(mdns_enabled_raw, bool):
-            mdns_enabled = mdns_enabled_raw
-        else:
-            mdns_enabled_text = str(mdns_enabled_raw).strip().lower()
-            if mdns_enabled_text in {"true", "1", "yes", "on", "enabled"}:
-                mdns_enabled = True
-            elif mdns_enabled_text in {"false", "0", "no", "off", "disabled"}:
-                mdns_enabled = False
-            else:
-                mdns_enabled = host_normalized not in loopback_hosts
+        from ai_intervention_agent.web_ui_mdns_utils import mdns_enabled as _mdns_on
+
+        mdns_enabled = _mdns_on(mdns_section.get("enabled", "auto"), host)
 
         mdns_hostname = str(mdns_section.get("hostname", "ai.local") or "").strip()
         mdns_hostname = mdns_hostname.rstrip(".").strip("/")
@@ -625,7 +620,7 @@ def resolve_external_base_url(
     if for_external_use and resolved and is_loopback_url(resolved):
         logger.debug(
             "resolve_external_base_url(for_external_use=True): "
-            f"过滤 loopback 结果 {resolved!r}，调用方将走无外部 base_url 降级路径"
+            f"丢弃回环地址结果 {resolved!r}，调用方将走无外部 base_url 降级路径"
         )
         return ""
 

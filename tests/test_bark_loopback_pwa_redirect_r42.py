@@ -423,9 +423,9 @@ class TestNetworkBaseUrlStatusRouteContract(unittest.TestCase):
             source,
             "诊断 endpoint 必须挂在 SystemRoutesMixin",
         )
-        self.assertIn(
-            "resolve_external_base_url(for_external_use=True)",
+        self.assertRegex(
             source,
+            r"resolve_external_base_url\([^)]*for_external_use=True",
             "诊断必须使用 for_external_use=True 的语义来反映 Bark 实际行为",
         )
         self.assertIn(

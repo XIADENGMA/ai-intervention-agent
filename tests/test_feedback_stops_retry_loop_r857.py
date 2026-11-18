@@ -226,6 +226,25 @@ class TestTheThirdFailureInARowSaysWhy:
         for fragment in fragments:
             assert fragment in third
 
+    def test_a_failure_after_the_question_was_handed_over_does_not_say_it_was_not(
+        self, env: _Env
+    ) -> None:
+        # The wait failed: the Web UI has the question. The text names the call, and the
+        # reason line names the stage.
+        env.wait_errors("the Web UI went away")
+        env.call()
+        env.call()
+
+        third = _explanation(env.call())
+
+        assert "已连续 3 次调用失败" in third
+        assert "没能把问题交给 Web UI" not in third
+        assert "等待用户答复时出错：the Web UI went away" in third
+        doc = server._failed_call_response.__doc__ or ""
+        assert "没能把问题交给" not in doc
+        assert "交出问题时" in doc
+        assert "等答复时" in doc
+
     @pytest.mark.parametrize(("arrange", "fragments"), FAILURES)
     def test_the_count_keeps_growing(
         self, env: _Env, arrange: Callable[[_Env], None], fragments: tuple[str, ...]

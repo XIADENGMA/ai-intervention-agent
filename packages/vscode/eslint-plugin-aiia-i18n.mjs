@@ -45,8 +45,9 @@ function makeRule(name) {
       type: 'problem',
       docs: {
         description:
-          `Require every key passed to ${[...WRAPPERS].map(x => `\`${x}()\``).join(' / ')} ` +
-          'to exist in at least one loaded locale JSON.',
+          `Require every string-literal key that a plain call of ${[...WRAPPERS].map(x => `\`${x}()\``).join(' / ')} ` +
+          'passes to exist in at least one loaded locale JSON. ' +
+          'Member calls such as `obj.t()` and keys that are built at run time are not checked.',
         recommended: true
       },
       schema: [

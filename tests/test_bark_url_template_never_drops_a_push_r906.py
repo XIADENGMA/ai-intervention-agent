@@ -183,7 +183,7 @@ class TestARenderThatFailsIsAnEmptyUrl:
         message = warning.call_args.args[0]
         assert "渲染 Bark URL 模板失败" in message
         assert repr(template) in message
-        assert "已退化为空 URL" in message
+        assert "已改用空 URL" in message
 
     @pytest.mark.parametrize(
         ("template", "kind"),

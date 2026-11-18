@@ -142,13 +142,11 @@ def _coerce_env_int(env_name: str, lo: int, hi: int) -> int | None:
         value = int(raw)
     except ValueError:
         logger.warning(
-            f"环境变量 {env_name}={raw!r} 不是合法整数，忽略 override（fallback 到 config.toml）"
+            f"环境变量 {env_name}={raw!r} 不是合法整数，已忽略（改用 config.toml 的值）"
         )
         return None
     if not (lo <= value <= hi):
-        logger.warning(
-            f"环境变量 {env_name}={value} 超出合法范围 [{lo}, {hi}]，忽略 override"
-        )
+        logger.warning(f"环境变量 {env_name}={value} 超出合法范围 [{lo}, {hi}]，已忽略")
         return None
     return value
 
@@ -1338,9 +1336,9 @@ async def ensure_web_ui_running(
 
 
 def cleanup_http_clients() -> None:
-    """清理 HTTP 客户端（供 server.cleanup_services 调用）。
+    """关闭同步和异步 HTTP 客户端（供 ``server.cleanup_services`` 调用）。
 
-    ``server.cleanup_services`` 会关同步 HTTP 客户端；``close()`` 失败只记 DEBUG，不打断后续异步客户端清理。
+    同步客户端的 ``close()`` 失败只记 DEBUG，不打断后面的异步客户端清理。
     """
     global _sync_client, _async_client, _async_client_loop
     with _http_client_lock:

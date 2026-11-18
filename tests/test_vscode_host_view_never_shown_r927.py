@@ -66,7 +66,10 @@ class TestThePanelReportsItsVisibility:
 class TestTheTestWindowIsHermetic:
     def test_the_test_window_reaches_no_web_ui_of_this_machine(self) -> None:
         config = _read(TEST_CONFIG)
-        assert 'const USER_DATA_DIR = "/tmp/aiia-vscode-user-data";' in config
+        assert (
+            "const USER_DATA_DIR = `/tmp/aiia-vscode-user-data-${CHECKOUT_ID}`;"
+            in config
+        )
         assert (
             'settings["ai-intervention-agent.serverUrl"] = "http://127.0.0.1:9";'
             in config

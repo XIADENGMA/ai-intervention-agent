@@ -556,3 +556,25 @@ class TestTheTroubleshootingGuideSaysHowItIsRecognised:
 
         assert "/api/health" in section
         assert '{"status": "ok"}' in section
+
+    @pytest.mark.parametrize(
+        ("guide", "said"),
+        [
+            (
+                "docs/troubleshooting.md",
+                "A Web UI of another version on the port is not a failure: the MCP server reuses it and logs one `WARNING`",
+            ),
+            (
+                "docs/troubleshooting.zh-CN.md",
+                "端口上已有另一个版本的 Web UI 不算失败：MCP 服务会继续使用它，并记一次 `WARNING`",
+            ),
+        ],
+        ids=["en", "zh-CN"],
+    )
+    def test_the_port_in_use_section_says_another_version_is_reused(
+        self, guide: str, said: str
+    ) -> None:
+        text = (REPO / guide).read_text(encoding="utf-8")
+        section = re.split(r"^## 2\. ", text, maxsplit=1, flags=re.MULTILINE)[0]
+
+        assert said in " ".join(section.split())

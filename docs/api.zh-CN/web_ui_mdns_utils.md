@@ -9,6 +9,14 @@ mDNS / DNS-SD 辅助工具，从 web_ui.py 提取。
 
 ## 函数
 
+### `mdns_enabled(value: Any, host: str) -> bool`
+
+``mdns.enabled`` 要不要发布 mDNS。
+
+布尔值照用。字符串不分大小写：``true`` / ``1`` / ``yes`` / ``on`` / ``enabled`` 为开，
+``false`` / ``0`` / ``no`` / ``off`` / ``disabled`` 为关。其余取值（包括 ``"auto"`` 和没写）
+看监听地址 ``host``：不是回环地址就开。
+
 ### `normalize_mdns_hostname(value: Any) -> str`
 
 规范化 mDNS 主机名。

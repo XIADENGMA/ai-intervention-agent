@@ -149,7 +149,10 @@ def process_directory(
         except Exception as e:
             print(f"处理失败 {filepath.name}: {e}")
 
-    print(f"处理完成: {files_processed} 个文件, 跳过 {files_skipped} 个")
+    if check_only:
+        print(f"检查完成: {needs_count} 个文件需要压缩, 跳过 {files_skipped} 个")
+    else:
+        print(f"处理完成: {files_processed} 个文件, 跳过 {files_skipped} 个")
     if total_saved > 0:
         print(f"总共节省: {total_saved:,} bytes ({total_saved / 1024:.1f} KB)")
     return needs_count

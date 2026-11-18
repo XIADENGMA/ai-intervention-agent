@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import os
 import sys
 import time
@@ -149,6 +151,41 @@ class TestDefaultMinifyRepairsContentDrift(unittest.TestCase):
             "BODY",
             "默认生成模式不能只看 mtime；否则 --check 发现的内容漂移无法被普通生成修复",
         )
+
+
+class TestCheckModeSummary(unittest.TestCase):
+    """A check writes nothing, so its summary must not say that files were processed."""
+
+    def test_the_summary_counts_the_files_that_need_the_minifier(self) -> None:
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            (directory / "a.js").write_text("var a = 1;\n", encoding="utf-8")
+            (directory / "b.js").write_text("var b = 2;\n", encoding="utf-8")
+            (directory / "b.min.js").write_text("var b = 2;\n", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                needs = process_directory(
+                    directory, "js", _identity, check_only=True, force=False
+                )
+
+            self.assertEqual(needs, 1)
+            self.assertFalse((directory / "a.min.js").exists())
+            text = out.getvalue()
+            self.assertIn("需要压缩: a.js", text)
+            self.assertIn("检查完成: 1 个文件需要压缩", text)
+            self.assertNotIn("处理完成", text)
+
+    def test_a_run_that_writes_still_says_processed(self) -> None:
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            (directory / "a.js").write_text("var a = 1;\n", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                process_directory(directory, "js", _identity)
+
+            self.assertTrue((directory / "a.min.js").exists())
+            self.assertIn("处理完成: 1 个文件", out.getvalue())
+            self.assertNotIn("检查完成", out.getvalue())
 
 
 if __name__ == "__main__":

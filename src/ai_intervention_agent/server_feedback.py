@@ -182,7 +182,7 @@ def _describe_failure(exc: BaseException) -> str:
 
 def _giving_up_text(streak: int, reason: str) -> str:
     return (
-        f"【interactive_feedback 暂时不可用】已连续 {streak} 次没能把问题交给 Web UI，"
+        f"【interactive_feedback 暂时不可用】已连续 {streak} 次调用失败，"
         "再立刻重试不会有结果。\n"
         f"原因：{reason}\n"
         "请先不要再调用 interactive_feedback：把上面的原因告诉用户，"
@@ -194,9 +194,10 @@ def _giving_up_text(streak: int, reason: str) -> str:
 
 
 def _failed_call_response(reason: str) -> list:
-    """没能把问题交给 Web UI 时回给 AI 的内容。
+    """interactive_feedback 调用失败时回给 AI 的内容。
 
-    未达 ``_FAILURE_STREAK_LIMIT``：重调提示；否则写明原因，让 AI 停下并告诉用户。
+    失败可能出在交出问题时，也可能出在等答复时。未达 ``_FAILURE_STREAK_LIMIT``：
+    重调提示；否则写明原因，让 AI 停下并告诉用户。
     """
     streak = _FAILURE_STREAK.hit()
     if streak < _FAILURE_STREAK_LIMIT:
@@ -783,7 +784,7 @@ async def _close_orphan_task_best_effort(
     port: int,
     client: Any | None = None,
 ) -> None:
-    """timeout / cancel 时 POST close，清掉占着 active 槽的 ghost task。
+    """超时或取消时 POST close，关掉占着 active 槽的孤儿任务。
 
     若只返回重调提示而不关 Web UI 任务，再次调用会堆新任务，用户可能答到旧 prompt 上。
 
@@ -799,16 +800,16 @@ async def _close_orphan_task_best_effort(
 
         resp = await client.post(close_url, timeout=2)
         if resp.status_code == 200:
-            logger.info(f"timeout/cancel 路径已清理 ghost task: {task_id}")
+            logger.info(f"超时或取消后，已关闭 Web UI 里的孤儿任务: {task_id}")
         else:
             level = logger.debug if resp.status_code == 404 else logger.warning
-            level(f"清理 ghost task {task_id} 收到非 200: HTTP {resp.status_code}")
+            level(f"关闭孤儿任务 {task_id} 时收到非 200: HTTP {resp.status_code}")
         if resp.status_code in (200, 404):
             _untrack_task(task_id)
     except asyncio.CancelledError:
         raise
     except Exception as e:
-        logger.debug(f"清理 ghost task {task_id} 失败（已忽略，best-effort）: {e}")
+        logger.debug(f"关闭孤儿任务 {task_id} 失败（已忽略）: {e}")
 
 
 _DETACHED_CLEANUPS: set[asyncio.Future[None]] = set()
@@ -1013,9 +1014,9 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
                 if retry_result is not None:
                     result_box[0] = retry_result
                     logger.info(
-                        f"close 前第 {retry_idx + 1}/{len(_FETCH_RETRY_BACKOFF_S)} "
-                        f"次 fetch（退避 {backoff_s:.2f}s）拿到 result，"
-                        f"跳过 ghost-task close: {task_id}"
+                        f"关闭任务前，第 {retry_idx + 1}/{len(_FETCH_RETRY_BACKOFF_S)} "
+                        f"次重试（退避 {backoff_s:.2f}s）取回了结果，"
+                        f"不再关闭孤儿任务: {task_id}"
                     )
                     break
 
@@ -1048,8 +1049,7 @@ async def wait_for_task_completion(task_id: str, timeout: int = 260) -> dict[str
                     break
                 remaining_wait = extension
                 logger.info(
-                    f"任务 {task_id} 倒计时被用户延长，backend 继续等待 "
-                    f"{extension:.0f}s"
+                    f"任务 {task_id} 倒计时被用户延长，后端继续等待 {extension:.0f}s"
                 )
     finally:
         # 收场时先同步撤回 Bark；后续 await 在取消时可能被再次取消。
@@ -1178,7 +1178,7 @@ def launch_feedback_ui(
                         notif_metadata["base_url"] = base_url
                     else:
                         logger.info(
-                            "Bark 通知 base_url 为空（host 为 loopback 或未配置 external_base_url）"
+                            "Bark 通知 base_url 为空（host 是回环地址，或未配置 external_base_url）"
                             "；已跳过 url 字段，建议在设置面板配置 web_ui.external_base_url 或 mDNS"
                         )
 
@@ -1220,7 +1220,7 @@ def launch_feedback_ui(
             infinite_wait=(timeout == 0),
         )
         logger.info(
-            f"后端等待时间: {backend_timeout}秒 (前端倒计时: {auto_resubmit_timeout}秒, 传入timeout: {timeout}秒)"
+            f"后端等待时间: {backend_timeout}秒 (前端倒计时: {auto_resubmit_timeout}秒, 传入的 timeout: {timeout}秒)"
         )
 
         result = asyncio.run(wait_for_task_completion(task_id, timeout=backend_timeout))
@@ -1265,13 +1265,13 @@ async def interactive_feedback(
             "line break, so write formatting in Markdown. "
             "To show a screenshot or chart that lives on this machine, embed it as a "
             "Markdown image whose destination is the file path, e.g. "
-            "`![chart](/abs/path/chart.png)` or a path relative to the workspace: "
-            "png/jpg/gif/webp/bmp/avif files inside the workspace or the temp "
-            "directory are displayed (max 8 per message, 8 MB each, 16 MB in all); any other "
-            "local path is replaced by a short note and never read. "
-            "Recommended length: 1-2000 characters; soft cap 1,000,000 characters "
-            "(~1 MB UTF-8); inputs longer than the cap are truncated with a "
-            "trailing ellipsis marker. "
+            "`![chart](/abs/path/chart.png)`, or a path relative to the workspace. "
+            "The server displays png/jpg/gif/webp/bmp/avif files inside the workspace "
+            "or the temp directory (max 8 per message, 8 MB each, 16 MB in all). "
+            "It replaces any other local path with a short note and never reads it. "
+            "Recommended length: 1-2000 characters. "
+            "Maximum: 1,000,000 characters (~1 MB UTF-8). "
+            "The server cuts a longer message there and adds `...` at the end. "
             "Best practices: (1) state the question clearly in the first line; "
             "(2) include the recommended/default answer when proposing options; "
             '(3) escape special characters properly in JSON (use \\" for quotes, \\n for newlines). '
@@ -1283,27 +1283,28 @@ async def interactive_feedback(
         description=(
             "Optional list of predefined choices the user can pick from "
             "(rendered as multi-select checkboxes alongside a free-text reply). "
-            "Two canonical input shapes (the older parallel-array shape "
-            "`predefined_options_defaults` has been removed; use the "
-            "dict form below to mark recommended options): "
-            "(a) **RECOMMENDED** list[dict] of shape "
-            '{"label": str, "default": bool} — mark the recommended option '
+            "Use one of two shapes. "
+            "(a) **RECOMMENDED**: list[dict] of shape "
+            '{"label": str, "default": bool}. Mark the recommended option '
             "with `default: true` so the UI shows a pre-checked checkbox; "
             "when the countdown expires, a recommendation the user left "
-            "unchanged is not returned as their choice "
-            "(field aliases accepted: "
-            '"label"/"text"/"value", "default"/"selected"/"checked"); '
-            "(b) list[str] — simple labels, all initially unchecked "
+            "unchanged is not returned as their choice. "
+            'The server also reads `text` or `value` as "label", and '
+            '`selected` or `checked` as "default". '
+            "(b) list[str]: simple labels, all initially unchecked "
             "(use this when no recommendation is needed). "
+            "The older parameter `predefined_options_defaults` is removed, "
+            "and a call that sends it fails. "
             "Items that are not a string, an object, or a `[label, default]` pair are silently dropped. "
-            "Each option max length: 10000 characters (longer items truncated). "
+            "A label has at most 10000 characters. "
+            "The server cuts a longer label and adds `...` at the end. "
             "Tips: "
-            "(1) keep options short, action-oriented and mutually distinguishable; "
-            "(2) PREFER the dict form for ANY recommended option — "
-            '`{"label": "Apply", "default": true}`. The UI renders real '
-            "pre-checked checkboxes, so do NOT use text-prefix hacks "
-            "(adding marker words to the label) for marking recommendations; "
-            "(3) the user may also ignore options and reply with free text. "
+            "(1) keep options short, action-oriented and different from each other. "
+            "(2) PREFER the dict form for ANY recommended option, "
+            'for example `{"label": "Apply", "default": true}`. '
+            "The UI renders real pre-checked checkboxes, "
+            "so do NOT mark a recommendation with a marker word in the label. "
+            "(3) The user may also ignore the options and reply with free text. "
             "If omitted, the server falls back to `options` for "
             "cross-tool compatibility."
         ),
@@ -1349,13 +1350,13 @@ async def interactive_feedback(
         default=None,
         description=(
             "Optional textarea placeholder hint shown to the user when waiting "
-            "for free-text feedback. Per-task override of the global "
-            "``page.feedbackPlaceholder`` i18n string. "
+            "for free-text feedback. It overrides the global "
+            "`page.feedbackPlaceholder` i18n string for this task. "
             "Examples: 'Paste the error stack trace', 'Describe the visual glitch', "
-            "'Reply 'ok' to approve or 'no' + reason to reject'. "
-            "Length: clamped to 200 characters server-side (single-line "
-            "placeholders only; longer text is silently truncated and the tool "
-            "result does not report it). "
+            "'Reply ok to approve, or no and a reason to reject'. "
+            "Use one line. Maximum 200 characters. "
+            "The server cuts a longer text without a warning, and the tool "
+            "result does not report it. "
             "If omitted or empty, the UI uses its default i18n placeholder."
         ),
     ),
@@ -1364,13 +1365,13 @@ async def interactive_feedback(
         default=None,
         description=(
             "Optional short name for the task's tab (e.g. 'Auth', 'DB', "
-            "'Layout', 'CSS', 'i18n'), shown instead of the task ID on the web "
-            "page and in the VS Code panel; the full ID stays in the tab's "
-            "tooltip. Length: clamped to 16 characters server-side; "
-            "single-word recommendation, no spaces if avoidable. Especially "
-            "useful in multi-task mode where the user juggles 3+ concurrent "
-            "feedback requests — the tab names let them tell the tasks apart "
-            "at a glance. If omitted or empty, the tab shows the task ID."
+            "'Layout', 'CSS', 'i18n'). The web page and the VS Code panel show "
+            "it instead of the task ID. The full ID stays in the tab's "
+            "tooltip. Maximum 16 characters; the server cuts a longer value. "
+            "Use one word, with no spaces if you can. It helps most when the "
+            "user has 3 or more feedback requests open at once. "
+            "The tab names tell the tasks apart at a glance. "
+            "If omitted or empty, the tab shows the task ID."
         ),
     ),
     loop_id: str | None = Field(
@@ -1378,13 +1379,12 @@ async def interactive_feedback(
         description=(
             "Loop engineering: optional stable identifier shared by every "
             "feedback round that belongs to the same goal / outer loop "
-            "(agent-chosen, e.g. 'auth-refactor-2026-07'). Rounds that carry "
-            "the same loop_id are grouped in the server's loop ledger "
-            "(GET /api/loops), which records 'which rounds did this objective "
-            "go through, and what was decided each time'. The page itself does "
-            "not display it. Length: clamped to 64 characters server-side. "
-            "Omit for standalone one-shot questions (default behavior "
-            "unchanged)."
+            "(agent-chosen, e.g. 'auth-refactor-2026-07'). Rounds with the "
+            "same loop_id are grouped in the server's loop ledger "
+            "(GET /api/loops). The ledger records which rounds an objective "
+            "went through and what was decided each time. It is not "
+            "displayed on the page. Maximum 64 characters; the server cuts a "
+            "longer value. Omit it for a standalone one-shot question (the default)."
         ),
     ),
     loop_objective: str | None = Field(
@@ -1393,18 +1393,18 @@ async def interactive_feedback(
             "Loop engineering: optional one-sentence description of the "
             "loop's goal (e.g. 'Migrate auth/session.py to PyJWT 2.x with "
             "green integration tests'). Pass it on the first round of a "
-            "loop_id; later rounds may omit it. Stored with the task and "
-            "the loop ledger, not displayed on the page. Length: clamped to "
-            "500 characters server-side."
+            "loop_id; later rounds may omit it. The server stores it with the "
+            "task and the loop ledger. It is not displayed on the page. "
+            "Maximum 500 characters; the server cuts a longer value."
         ),
     ),
     loop_phase: str | None = Field(
         default=None,
         description=(
             "Loop engineering: optional free-form phase tag for this round, "
-            "e.g. 'investigate' / 'implement' / 'verify' / 'review'. Stored "
-            "with the task and the loop ledger, not displayed on the page. "
-            "Length: clamped to 32 characters server-side."
+            "e.g. 'investigate' / 'implement' / 'verify' / 'review'. The server "
+            "stores it with the task and the loop ledger. It is not displayed "
+            "on the page. Maximum 32 characters; the server cuts a longer value."
         ),
     ),
     success_criteria: str | None = Field(
@@ -1412,19 +1412,19 @@ async def interactive_feedback(
         description=(
             "Loop engineering: optional verifiable completion criteria the "
             "human should judge the evidence against (e.g. 'pytest all "
-            "green + no new ruff warnings + docs regenerated'). Stored with "
-            "the task and the loop ledger but not displayed on the page, so "
-            "put anything the human must read in `message`. Length: clamped "
-            "to 500 characters server-side."
+            "green + no new ruff warnings + docs regenerated'). The server "
+            "stores it with the task and the loop ledger. It is not displayed "
+            "on the page, so put anything the human must read in `message`. "
+            "Maximum 500 characters; the server cuts a longer value."
         ),
     ),
     iteration_label: str | None = Field(
         default=None,
         description=(
             "Loop engineering: optional round label such as 'iter-3' or "
-            "'attempt-2'. Shown as a small badge on the task's tab so "
-            "multiple rounds of the same loop are distinguishable at a "
-            "glance. Length: clamped to 32 characters server-side."
+            "'attempt-2'. The task's tab shows it as a small badge, so the "
+            "user can tell the rounds of one loop apart at a glance. "
+            "Maximum 32 characters; the server cuts a longer value."
         ),
     ),
     feedback_type: str | None = Field(
@@ -1462,9 +1462,9 @@ async def interactive_feedback(
     task_id: str | None = Field(
         default=None,
         description=(
-            "Accepted for compatibility (some agents pre-generate a trace ID "
-            "and pass it through); this server always auto-generates an "
-            "internal task ID and ignores the externally supplied value. "
+            "Accepted for compatibility. Some agents pre-generate a trace ID "
+            "and pass it through. This server always generates its own "
+            "internal task ID and ignores the value that you send. "
             "Useful when the same `mcp.json` config also points at MCP "
             "variants that *do* honor an externally supplied task ID."
         ),
@@ -1715,7 +1715,7 @@ async def interactive_feedback(
             )
             _bump_feedback_counter("failed_total")
 
-            # 读超时可能任务已入队；重调前先 close 避免 ghost task。
+            # 读超时可能任务已入队；重调前先 close，避免留下孤儿任务。
             await _run_to_completion(
                 _close_orphan_task_best_effort(
                     task_id, target_host, config.port, client=client

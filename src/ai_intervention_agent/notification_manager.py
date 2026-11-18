@@ -131,8 +131,8 @@ _NOTIFICATION_WORKER_COUNT = len(NotificationType)
 _RETRY_DELAY_JITTER_RATIO = 0.5
 
 # 网页和声音渠道在服务端只把数据写进事件的 metadata，没有代码读它：写进去就算"成功"
-# （只有标题或正文为空、或写入出错时才返回失败）。不能拿它们判断通知有没有送到，
-# 只有 Bark 和系统通知才真的把通知送出进程。
+# （只有标题或正文为空、或写入出错时才返回失败）。所以事件里有 Bark 或系统通知时，
+# 只看这两个渠道有没有送到：只有它们才真的把通知送出进程。
 _SENDING_TYPES = frozenset({NotificationType.BARK, NotificationType.SYSTEM})
 
 
@@ -277,7 +277,8 @@ class NotificationConfig(BaseModel):
         """从配置文件 notification 段加载配置，sound_volume 自动转换 0-100 到 0.0-1.0
 
         注意：get_section() 已通过 Pydantic 段模型（NotificationSectionConfig）完成
-        类型强转（SafeBool/ClampedInt）和范围钳位，此处无需再做手工转换。
+        类型强转（SafeBool/ClampedInt）和范围钳位，此处不再做类型转换或范围检查；
+        只有 ``sound_volume`` 要从 0-100 换算成 0.0-1.0。
         """
         if not CONFIG_FILE_AVAILABLE:
             logger.error("配置文件管理器不可用，无法初始化通知配置")
@@ -418,13 +419,13 @@ class NotificationManager:
                 self._inflight_seen_at_startup = self._load_persisted_inflight_events()
                 if self._inflight_seen_at_startup:
                     logger.info(
-                        "加载到 %d 条上次未投递的 in-flight 通知"
-                        "（仅暴露给 stats，不自动重发）",
+                        "加载到 %d 条上次未发完的通知"
+                        "（只出现在 stats 里，不会自动重发）",
                         len(self._inflight_seen_at_startup),
                     )
             except Exception as exc:
                 logger.warning(
-                    "加载 inflight 持久化文件失败，跳过恢复: %s",
+                    "读取未完成通知的记录失败，不恢复上次的通知: %s",
                     exc,
                     exc_info=True,
                 )
@@ -958,19 +959,19 @@ class NotificationManager:
         except FileNotFoundError:
             return []
         except OSError as exc:
-            logger.warning("读取 inflight 持久化文件失败，跳过: %s", exc)
+            logger.warning("读取未完成通知的记录文件失败，已跳过: %s", exc)
             return []
 
         try:
             data = json.loads(raw)
         except (json.JSONDecodeError, OSError) as exc:
-            logger.warning("inflight 持久化文件损坏，跳过: %s", exc)
+            logger.warning("未完成通知的记录文件已损坏，已跳过: %s", exc)
             return []
         if not isinstance(data, dict):
             return []
         if data.get("schema_version") != _INFLIGHT_SCHEMA_VERSION:
             logger.warning(
-                "inflight 文件 schema_version 不匹配，跳过: %s",
+                "未完成通知的记录文件的 schema_version 不匹配，已跳过: %s",
                 data.get("schema_version"),
             )
             return []
@@ -1105,7 +1106,8 @@ class NotificationManager:
                     pass
 
                 logger.warning(
-                    f"通知发送失败，将在约 {self.config.retry_delay}s 后重试 "
+                    f"通知渠道未送达：{', '.join(t.value for t in unsent)}，"
+                    f"将在约 {self.config.retry_delay}s 后重试 "
                     f"({event.retry_count}/{event.max_retries}): {event.id}"
                 )
                 self._schedule_retry(event, unsent, delivered)
@@ -1190,7 +1192,7 @@ class NotificationManager:
             if hasattr(provider, "send"):
                 ok = bool(provider.send(event))
             else:
-                logger.error(f"通知提供者缺少send方法: {notification_type.value}")
+                logger.error(f"通知提供者缺少 send 方法: {notification_type.value}")
                 ok = False
             completed_at = time.time()
             latency_ms = max(int((completed_at - started_at) * 1000), 0)
@@ -1542,10 +1544,10 @@ class NotificationManager:
                     removed = self._providers.pop(NotificationType.BARK, None)
                 if removed is not None:
                     self._safe_close_provider(removed)
-                    logger.info("Bark通知提供者已移除")
+                    logger.info("Bark 通知提供者已移除")
         except ImportError as e:
             logger.error(
-                f"更新Bark提供者失败: 无法导入 BarkNotificationProvider - {e}",
+                f"更新 Bark 提供者失败: 无法导入 BarkNotificationProvider - {e}",
                 exc_info=True,
             )
         except Exception as e:

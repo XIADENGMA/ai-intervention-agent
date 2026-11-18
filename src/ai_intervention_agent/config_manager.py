@@ -1,4 +1,4 @@
-"""配置管理模块：TOML 配置文件的跨平台加载、读写、热重载。"""
+"""配置管理模块：TOML 配置文件的跨平台加载、读写、热重载；遗留的 ``config.jsonc`` / ``config.json`` 首次加载时迁移成 TOML。"""
 
 import errno
 import json
@@ -17,7 +17,6 @@ from typing import Any, cast
 
 import tomlkit
 from pydantic import BaseModel, ValidationError
-from tomlkit.exceptions import TOMLKitError
 
 from ai_intervention_agent.config_utils import (
     apply_legacy_key_aliases,
@@ -42,6 +41,7 @@ from ai_intervention_agent.config_modules import (
     NetworkSecurityMixin,
     TomlEngineMixin,
 )
+from ai_intervention_agent.config_modules.toml_engine import is_config_content_error
 
 logger = logging.getLogger(__name__)
 
@@ -292,10 +292,10 @@ def _retire_legacy_config_file(legacy_file: Path) -> bool:
         ts = time.strftime("%Y%m%dT%H%M%S")
         backup = legacy_file.with_name(f"{legacy_file.name}.migrated-{ts}")
         legacy_file.rename(backup)
-        logger.info(f"legacy 配置已重命名为备份: {backup}")
+        logger.info(f"遗留配置已重命名为备份: {backup}")
         return True
     except OSError as e:
-        logger.warning(f"重命名 legacy 配置失败（保留原文件）: {e}")
+        logger.warning(f"重命名遗留配置失败（保留原文件）: {e}")
         return False
 
 
@@ -311,11 +311,11 @@ def _migrate_legacy_config_to_standard(
         else:
             shutil.copy2(legacy_file, target)
         _retire_legacy_config_file(legacy_file)
-        logger.info(f"macOS legacy 配置已自动迁移: {legacy_file} -> {target}")
+        logger.info(f"macOS 遗留配置已自动迁移: {legacy_file} -> {target}")
         return target
     except OSError as e:
         logger.warning(
-            f"自动迁移 legacy 配置失败，将临时采用 legacy 路径: {e}",
+            f"自动迁移遗留配置失败，将临时使用遗留路径: {e}",
             exc_info=True,
         )
         return None
@@ -517,15 +517,15 @@ def find_config_file(config_filename: str = "config.toml") -> Path:
             if legacy_macos_hit is not None:
                 if _is_same_physical_file(user_hit, legacy_macos_hit):
                     logger.info(
-                        "标准路径与 legacy 路径解析到同一物理文件"
-                        f"（symlink 或 XDG 改写）: {user_hit}；跳过 legacy "
-                        "退休/迁移逻辑，直接使用该文件"
+                        "标准路径与遗留路径解析到同一物理文件"
+                        f"（符号链接或 XDG 改写）: {user_hit}；跳过遗留配置的"
+                        "重命名和迁移，直接使用该文件"
                     )
 
                 elif _files_have_same_content(user_hit, legacy_macos_hit):
                     if _retire_legacy_config_file(legacy_macos_hit):
                         logger.info(
-                            "macOS legacy 配置与标准路径内容一致，"
+                            "macOS 遗留配置与标准路径内容一致，"
                             "已自动重命名为备份，后续不再提示"
                         )
                 else:
@@ -735,8 +735,8 @@ class ConfigManager(
         with self._lock:
             if self._pending_changes:
                 logger.warning(
-                    f"reload 时发现 {len(self._pending_changes)} 个未保存的"
-                    f"进程内 config 变更，将被外部编辑覆盖（external-edit-wins 策略）："
+                    f"重新加载配置时，发现 {len(self._pending_changes)} 个尚未保存的"
+                    f"内存中配置改动，将被外部编辑覆盖（以外部编辑为准）："
                     f"{sorted(self._pending_changes)}"
                 )
                 self._pending_changes.clear()
@@ -799,14 +799,17 @@ class ConfigManager(
                 self._on_disk_config_invalid = False
 
             except Exception as e:
-                logger.error(f"加载配置文件失败: {e}", exc_info=True)
-                # 文件内容本身的错：解码、解析、结构校验。tomlkit 的解析错误大多是 ValueError，
-                # 但同一个键写两次（含 ``[a.x]`` 压在已有的值 ``x`` 上、内联表里的键重复）抛的
-                # KeyAlreadyPresent 不是，它只继承 TOMLKitError；漏掉它，损坏文件可能在保存时被默认配置覆盖
-                if (
-                    isinstance(e, ValueError | ConfigValidationError | TOMLKitError)
-                    and self._config_file_has_content()
-                ):
+                # 文件内容本身的错：解码、解析、结构校验。漏掉其中一种（比如只继承 TOMLKitError 的
+                # KeyAlreadyPresent），损坏文件可能在保存时被默认配置覆盖
+                content_error = is_config_content_error(e)
+                if content_error:
+                    # 改文件里的一行就能修好，调用栈帮不上忙：ERROR 这一行写明哪个文件、
+                    # 错在哪，调用栈留给 DEBUG。
+                    logger.error(f"加载配置文件失败: {self.config_file}: {e}")
+                    logger.debug("加载配置文件失败的调用栈", exc_info=True)
+                else:
+                    logger.error(f"加载配置文件失败: {e}", exc_info=True)
+                if content_error and self._config_file_has_content():
                     self._on_disk_config_invalid = True
                 if had_previous_config:
                     self._config = previous_config
@@ -819,6 +822,10 @@ class ConfigManager(
                         self._get_default_config()
                     )
                     self._original_content = None
+                    if self._on_disk_config_invalid:
+                        logger.warning(
+                            "先用默认配置运行，不会改写这个配置文件；修好并保存后会自动重新加载"
+                        )
 
     def _config_file_has_content(self) -> bool:
         """配置文件在磁盘上且不是 0 字节（探测不到时按"没有"处理）。"""

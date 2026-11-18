@@ -7,8 +7,8 @@
 用 ``HTMLParser`` 扫描：文本节点或属性值含 CJK 即违规；``<script>`` /
 ``<style>`` 内容跳过。同行 ``<!-- aiia:i18n-allow-cjk -->`` 可豁免。
 
-退出码：``0`` 无违规；``1`` 有违规；``2`` ``TEMPLATE_PATH`` 不存在（配置漂移，
-不 silent skip）。
+退出码：``0`` 无违规；``1`` 有违规；``2`` 找不到 ``TEMPLATE_PATH``（此时报错，
+不静默跳过）。
 """
 
 from __future__ import annotations
@@ -96,11 +96,12 @@ def main() -> int:
         rel = TEMPLATE_PATH.relative_to(ROOT).as_posix()
         print(
             f"ERROR: HTML template not found: {rel}\n"
-            f"  Resolved absolute path: {TEMPLATE_PATH}\n"
-            f"  This is a configuration drift, not 'OK' — the template either\n"
-            f"  moved (update TEMPLATE_PATH in scripts/check_i18n_html_coverage.py)\n"
-            f"  or got accidentally deleted. Failing loud (exit 2) instead of\n"
-            f"  silently skipping.",
+            f"  Absolute path: {TEMPLATE_PATH}\n"
+            f"  A missing template is an error, not a pass. The script exits "
+            f"with code 2 and does not skip the scan.\n"
+            f"  If the template moved, update TEMPLATE_PATH in "
+            f"scripts/check_i18n_html_coverage.py.\n"
+            f"  If someone deleted it by mistake, restore it.",
             file=sys.stderr,
         )
         return 2

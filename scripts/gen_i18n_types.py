@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """从 ``packages/vscode/locales/en.json`` 生成 ``I18nKey`` 联合类型（``i18n-keys.d.ts``）。
 
-``extension.ts`` 里 ``hostT(key: string)`` 无法靠 tsc 拦住 typo；生成的
-``I18nKey`` 可在编译期报错。读 ``en.json`` 叶子路径写 ``.d.ts``；``--check`` 对比
-已提交文件，漂移则 exit 1。只使用 VS Code locale（``extension.ts`` 唯一消费者）。
+``extension.ts`` 里的 ``hostT(key: string)`` 接受任何字符串，tsc 发现不了拼错的 key。
+有了生成的 ``I18nKey`` 类型，拼错的 key 在编译时就会报错。脚本读取 ``en.json`` 的每条
+叶子路径，写出 ``.d.ts``。``--check`` 把结果和已提交的文件对比，不一致就以退出码 1
+结束。只用 VS Code 的 locale，因为只有 ``extension.ts`` 用到这个类型。
 """
 
 from __future__ import annotations
@@ -67,24 +68,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Exit 1 if the committed .d.ts doesn't match regenerated output.",
+        help="只检查：已提交的 .d.ts 和重新生成的结果不一致时，以退出码 1 结束。",
     )
     parser.add_argument(
         "--stdout",
         action="store_true",
-        help="Write the generated .d.ts to stdout instead of a file.",
+        help="把生成结果打印到 stdout，不写文件。",
     )
     parser.add_argument(
         "--source",
         type=Path,
         default=EN_JSON,
-        help=f"Source locale JSON (default: {EN_JSON.relative_to(ROOT)}).",
+        help=f"源 locale JSON（默认 {EN_JSON.relative_to(ROOT)}）。",
     )
     parser.add_argument(
         "--out",
         type=Path,
         default=OUT_DTS,
-        help=f"Destination .d.ts (default: {OUT_DTS.relative_to(ROOT)}).",
+        help=f"输出的 .d.ts 文件（默认 {OUT_DTS.relative_to(ROOT)}）。",
     )
     args = parser.parse_args(argv)
 

@@ -44,7 +44,7 @@ AI_INTERVENTION_AGENT_USER_MODE=1
 标准位置；你给的那个路径不会被创建任何东西。路径只是不存在时照写的路径使用，文件会创建在那里。
 
 `UV_TOOL_DIR`、`UV_CACHE_DIR`、`UV_PYTHON_INSTALL_DIR`、`PIPX_HOME`、`PIPX_LOCAL_VENVS` 也会被识别：
-即使你修改过这些工具的默认安装目录，只要 `sys.executable` 在它们下面，agent
+即使你修改过这些工具的默认安装目录，只要 `sys.executable` 在它们下面，程序
 就会按「已安装」处理，不需要你设置任何额外环境变量。
 
 #### uvx / `uv tool install` / pipx 模式（推荐给普通用户）
@@ -74,7 +74,7 @@ dev 模式内部优先级顺序：
 
 > 提示（避免“我改了 config.jsonc 但没生效”）
 > 同一目录如果同时存在 `config.toml` 和 `config.jsonc`（或 `config.json`），TOML 优先；
-> agent 启动时会打印 `WARNING` 列出被忽略的旧格式文件。迁移完成后请删除或重命名旧文件。
+> 程序启动时会打印 `WARNING`，列出被忽略的旧格式文件。迁移完成后请删除或重命名旧文件。
 
 ### 修改何时生效
 
@@ -83,18 +83,19 @@ MCP 服务端和它启动的 Web UI 各自每 2 秒检查一次配置文件的�
 
 | 设置                                                                                                                         | 何时生效                                                                                                                            |
 | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `notification.*`（`notification.debug` 除外）                                                                                | Web UI：约 2 秒内。MCP 服务端：每次反馈请求之前                                                                                     |
+| `notification.*`（`notification.debug` 除外）                                                                                | Web UI：约 2 秒内。已经打开的页面只弹出提示，刷新后才用新值。MCP 服务端：每次反馈请求之前                                                                                     |
 | `feedback.*`                                                                                                                 | MCP 服务端：每次反馈请求。Web UI：使用默认倒计时的未完成任务在页面加载后约 2 秒内跟随 `frontend_countdown`                          |
 | `web_ui.language`                                                                                                            | 约 2 秒内。已经打开的 Web UI 页面只弹出提示，刷新后才换语言；VS Code 面板自己切换                                                    |
 | `web_ui.http_request_timeout`、`http_max_retries`                                                                            | MCP 服务端：HTTP 客户端会重建，下一次请求使用新值                                                                                   |
 | `network_security.allowed_networks`、`blocked_ips`、`access_control_enabled`、`trusted_proxy_hops`、`api_token`              | 正在运行的 Web UI 约 2 秒内应用新规则                                                                                               |
+| `web_ui.external_base_url`                                                                                                             | 通知里的链接无需重启即可跟随文件。Web UI 接受哪些主机名只在启动时读一次：为反向代理设置它之后，请重启 MCP 服务端                    |
 | `web_ui.port`、`network_security.bind_interface`、`network_security.trusted_hosts`、`mdns.*`、`web_ui.log_level`、`notification.debug` | 进程启动时读取一次：请重启 MCP 服务端                                                                                               |
 
 重启 MCP 服务端会停止它启动的 Web UI，下一次反馈请求会用新值再启动一个。如果有 Web UI
 在它的 MCP 服务端之后还活着（服务端是被杀掉而不是正常停止的），它会继续使用旧值和旧端口：
 把它也停掉，参见 [故障排查 第 1 条](troubleshooting.zh-CN.md#1-web-ui-启动失败端口被占用)。
 
-通过 Web UI 或接口改配置会写回文件；进程退出时只写还没来得及保存的修改，没有改动就不碰文件。能保留排版时会保留注释和段顺序；否则整文件按当前设置重写并打 `WARNING`。Web UI 保存有约 3 秒防抖，期间的手改以文件为准。`network_security`（API 令牌、访问规则）立即写入。
+在 Web UI 或接口里改设置时，程序会写回文件。进程退出时只写还没来得及保存的修改，没有改动就不碰文件。能保留排版时，会保留你的注释和段顺序，点分键和内联表也尽量保留。如果保留排版会改变含义（例如一个内联表后面跟着另一段的点分键），程序会不带注释地重写整个文件并打 `WARNING`；这样重写后读回来仍与当前设置对不上的话，就什么也不写。Web UI 保存有约 3 秒防抖：期间如果你手改了文件，以手改为准，待保存的界面修改会被丢弃并打 `WARNING`。`network_security`（API 令牌、访问规则）的修改立即写入，写在当时的文件内容之上。
 
 ### 环境变量覆盖
 
@@ -104,23 +105,21 @@ MCP 服务端和它启动的 Web UI 各自每 2 秒检查一次配置文件的�
 
 | 环境变量                                | 覆盖项            | 类型 / 范围             | 说明                                                                |
 | --------------------------------------- | ----------------- | ----------------------- | ------------------------------------------------------------------- |
-| `AI_INTERVENTION_AGENT_WEB_UI_HOST`     | `network_security.bind_interface` | string  | Web UI 监听的地址。典型值：`127.0.0.1`（loopback）/ `0.0.0.0`（局域网 / SSH 远程访问） |
-| `AI_INTERVENTION_AGENT_WEB_UI_PORT`     | `web_ui.port`     | int，`[1, 65535]`       | 越界或非数字会记 WARNING 并忽略，server 继续用 `config.toml` 中的值 |
+| `AI_INTERVENTION_AGENT_WEB_UI_HOST`     | `network_security.bind_interface` | string  | Web UI 监听的地址。典型值：`127.0.0.1`（回环地址，只有本机能访问）/ `0.0.0.0`（局域网 / SSH 远程访问） |
+| `AI_INTERVENTION_AGENT_WEB_UI_PORT`     | `web_ui.port`     | int，`[1, 65535]`       | 越界或不是数字时记 WARNING 并忽略，服务端继续用 `config.toml` 里的值 |
 | `AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE` | `web_ui.language` | `auto` / `en` / `zh-CN` / `zh-TW` | MCP 服务端发出的推送标题所用的语言。Web UI 页面不读这个变量：页面语言取 `config.toml` 里的 `web_ui.language` |
 
-Server runtime 选择刻意**不是** env-var override。本地桌面 profile 继续使用
-`WebFeedbackUI.run()`；需要长期运行 / 远程访问时，应按
-[`deployment.zh-CN.md`](deployment.zh-CN.md) 用 WSGI server 启动
+Web 服务的运行方式不由环境变量控制。本地桌面使用时，仍然是 `WebFeedbackUI.run()`；需要长期运行或远程访问时，
+请按 [`deployment.zh-CN.md`](deployment.zh-CN.md) 用 WSGI 服务器启动
 `ai_intervention_agent.web_ui_wsgi:create_app`。
 
-非法值**不会让 server 起不来**：env override 是「便利路径」，shell profile 里
-打错一个字符不应该让 MCP server 起不来。
+环境变量写错不会让服务起不来：
 
-- 端口不是 `[1, 65535]` 内的整数：记 `WARNING` 并忽略，`config.toml` 的值保留。
+- 端口不是 `[1, 65535]` 内的整数：记 `WARNING` 并忽略，保留 `config.toml` 的值。
 - 语言不在支持列表里：记 `WARNING` 并回退到 `auto`，不会用 `config.toml` 的值。
 - 监听地址不做检查：空白会被忽略，其他文字照原样使用。
 
-`WARNING` 行会写到 stderr，让你能在日志里查 typo。
+`WARNING` 行写到 stderr，你可以在日志里查笔误。
 
 #### 示例：SSH 远程绑定到非默认端口
 
@@ -130,21 +129,19 @@ export AI_INTERVENTION_AGENT_WEB_UI_PORT=18080
 uvx ai-intervention-agent
 ```
 
-> **安全提示：绑定非 loopback 地址时。** 设置
-> `AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0`（或任何非 `127.0.0.1`
-> 地址）会把 `/api/get-notification-config` 之类的端点暴露给同网段所有
-> 机器。这些响应包含 `notification.bark_device_key` 等 user-specific
-> 凭证。绑定到 loopback 之外时建议的加固：
+> **安全提示：绑定到回环地址以外的地址时。** 把 `AI_INTERVENTION_AGENT_WEB_UI_HOST`
+> 设为 `0.0.0.0`（或 `127.0.0.1` 以外的任何地址），同一网络里的所有机器都能访问
+> `/api/get-notification-config` 这类接口。它们的响应里有私密凭证，例如
+> `notification.bark_device_key`。绑定到回环地址以外时：
 >
-> 1. 在 `config.toml` 把 `network_security.allowed_networks` 设置为你
->    实际信任的最小 CIDR（例如 `["192.168.1.0/24"]`）。默认值
->    （loopback 加内网网段 `192.168.0.0/16`、`10.0.0.0/8`、`172.16.0.0/12`）
->    **不会**被 `*_WEB_UI_HOST` env var 覆盖，它们是相互独立的两层。
-> 2. 优先考虑 `ssh -L 18080:127.0.0.1:18080` 隧道，而不是直接 bind
->    `0.0.0.0`：从远端机器上访问的体验一样，端口却完全不暴露。
-> 3. `ai-intervention-agent --print-config` 会自动 redact 敏感 key，
->    但运行中的 HTTP API **不会**：边界 redaction 故意没启用，否
->    则 settings 面板就没法 round-trip 已有配置值。
+> 1. 在 `config.toml` 里把 `network_security.allowed_networks` 设为你信任的最小网段
+>    （例如 `["192.168.1.0/24"]`）。默认网段（回环地址，加私有网段 `192.168.0.0/16`、
+>    `10.0.0.0/8`、`172.16.0.0/12`）**不会**被环境变量 `*_WEB_UI_HOST` 改掉：两者是
+>    各自独立的两层。
+> 2. 优先用 SSH 隧道（`ssh -L 18080:127.0.0.1:18080`），不要直接绑定 `0.0.0.0`。
+>    从远程机器访问时用起来一样，端口却完全不对外暴露。
+> 3. `ai-intervention-agent --print-config` 会隐藏敏感值，运行中的 HTTP API 不会。
+>    API 不隐藏是有意的：设置页要读回已保存的值。
 
 #### 示例：容器里发布端口
 
@@ -177,7 +174,7 @@ curl -s http://127.0.0.1:8080/api/system/health | jq '{config_file_path, web_ui_
 被拒绝的环境变量（例如端口不是数字）也会出现在那里；日志里的 `WARNING` 会说明它被忽略了。
 
 要接入 **Prometheus / Grafana / Datadog OpenMetrics**，请抓取 `/api/system/metrics`。
-它以 Prometheus 0.0.4 exposition format 返回指标：
+它按 Prometheus 0.0.4 的文本格式（exposition format）返回指标：
 
 ```yaml
 # prometheus.yml
@@ -198,19 +195,21 @@ scrape_configs:
   `ai-intervention-agent.logLevel`。
 - `AI_INTERVENTION_AGENT_OPEN_WITH`：决定 **用编辑器打开配置文件** 按钮调用的
   编辑器，详见 [`docs/troubleshooting.zh-CN.md`](troubleshooting.zh-CN.md)。
-- 路径探测类 env vars（`AI_INTERVENTION_AGENT_CONFIG_FILE`、`*_DEV_MODE`、
+- 路径探测类环境变量（`AI_INTERVENTION_AGENT_CONFIG_FILE`、`*_DEV_MODE`、
   `*_USER_MODE`、`UVX_PROJECT`），详见上面的查找顺序表格。
 
-#### 运维 / 调试 env vars
+#### 运维 / 调试环境变量
 
-- `AIIA_SSE_SCHEMA_VALIDATE`：进程启动时读取（Twelve-Factor sticky）。
-  `off`（默认）、`warn`、`strict`；无效值回退 `off` 并 `WARNING`。
-  `warn`/`strict` 记录违规且 `emit` 仍为 fire-and-forget、不阻塞。
-  计数器：`schema_violation_total`（`/api/system/sse-stats`）与
-  `aiia_sse_schema_violation_total`（`/api/system/metrics`，omit-when-off：
-  用 `absent(aiia_sse_schema_violation_total)` 区分关闭与零违规）。同一次
-  emit 多字段错误计 1 次。
-- `AI_AGENT_ENABLE_SWAGGER`：交互式 API 文档的 opt-in 开关。`1`、`true`、`yes`、`on`（不区分大小写，忽略首尾空格）
+- `AIIA_SSE_SCHEMA_VALIDATE`：按数据格式检查每一条 SSE 事件。进程启动时只读一次
+  （Twelve-Factor 的做法：要改就在启动前改）。取值：`off`（默认，不做额外工作）、
+  `warn`（每个违规记一条 `WARNING`，并把 `_schema_violation_total` 加 1）、
+  `strict`（同 `warn`，但按 `ERROR` 记，方便按它设告警）。任何模式下事件都照常发送、
+  发送不等结果（fire-and-forget），也不会抛错。无效值回退到 `off`，启动时记一条 `WARNING`。
+  计数器：`/api/system/sse-stats` 返回里的 `schema_violation_total`，以及
+  `/api/system/metrics` 里的 `aiia_sse_schema_violation_total`（关闭时不输出，即
+  omit-when-off：用 `absent(aiia_sse_schema_violation_total)` 区分“关闭”与“开启但零违规”）。
+  同一条事件里有多个错误字段，只计 1 次。
+- `AI_AGENT_ENABLE_SWAGGER`：交互式 API 文档的开关，默认关闭。`1`、`true`、`yes`、`on`（不区分大小写，忽略首尾空格）
   为开启；其它取值或没设置都是关闭。开启时 Web UI 在 `/apidocs/` 提供 Swagger UI，在 `/apispec_1.json` 提供
   OpenAPI 文档；关闭（默认）时不导入 `flasgger`（启动少约 75 ms），`/apidocs/` 返回一个简短页面，
   写明怎么打开，并链到 [API 文档](api.zh-CN/index.md)。**Web UI 进程启动时读一次**。这个进程继承启动它的
@@ -228,16 +227,24 @@ scrape_configs:
 - macOS：`~/Library/Application Support/ai-intervention-agent/`
 - Windows：`%APPDATA%/ai-intervention-agent/`
 
-> **macOS 遗留 `~/.config/` 路径。** 标准目录为
-> `~/Library/Application Support/ai-intervention-agent/`。内容与 legacy
-> 一致则重命名 legacy 为 `config.toml.migrated-<时间戳>`；冲突则保留标准路径并
-> `WARNING`；仅 legacy 则复制后迁移。macOS 标准路径不受 `XDG_CONFIG_HOME`
-> 影响；两路径指向同一物理文件时跳过改名。自定义位置用
+> **macOS 上遗留的 `~/.config/` 路径。** 在 macOS 上，程序使用
+> `~/Library/Application Support/ai-intervention-agent/`。旧版本可能在
+> `~/.config/ai-intervention-agent/` 里留下文件。程序按下面几种情况处理：
+>
+> - 只有遗留文件：把它复制到标准路径，再把原文件改名为 `config.toml.migrated-<时间戳>`。
+>   复制失败时，程序记一条 `WARNING`，附上手动移动文件的命令，本次运行继续用遗留文件。
+> - 两处都有，内容相同：保留标准路径，把遗留文件改名为 `config.toml.migrated-<时间戳>`。
+> - 两处都有，内容不同：使用标准路径并记一条 `WARNING`。程序不会合并两个文件，请自己检查遗留目录，
+>   确认后删除。
+> - 两个路径指向同一个文件（例如符号链接）：直接用这个文件，不复制也不改名。
+>
+> Linux 不受影响（那里 `~/.config/` 本来就是标准路径）。macOS 的标准路径不受 `XDG_CONFIG_HOME`
+> 影响，所以它不会和遗留路径指向同一处。要用自定义的 macOS 位置，设置
 > `AI_INTERVENTION_AGENT_CONFIG_FILE`。
 
 ### 文件权限
 
-`config.toml` 里可能放着密钥（`notification.bark_device_key` 和 `network_security.api_token`），所以代理新建它时只给属主读写（`0600`），不看进程的 `umask`。它写的其他可能带密钥或提示词正文的文件也一样：由旧的 `config.jsonc` / `config.json` 迁移出来的 `config.toml`、`backup_config()` 写出的备份（里面有 `api_token`）、`notification_inflight.json`（还没送达的通知的标题和正文）。
+`config.toml` 里可能放着密钥（`notification.bark_device_key` 和 `network_security.api_token`），所以程序新建它时只给属主读写（`0600`），不看进程的 `umask`。程序写的其他可能带密钥或提示词正文的文件也一样：由旧的 `config.jsonc` / `config.json` 迁移出来的 `config.toml`、`backup_config()` 写出的备份（里面有 `api_token`）、`notification_inflight.json`（还没送达的通知的标题和正文）。
 
 已存在的文件保持原权限。旧安装若是 `0644`/`0666`，在共享机器上执行
 `chmod 600 config.toml`。备份与 `notification_inflight.json` 每次重写会收紧为 `0600`。
@@ -256,8 +263,10 @@ scrape_configs:
 - **network_security**
   - `enable_access_control` → `access_control_enabled`
 
-旧名仅在新名缺失时生效；两者并存以新名为准。加载时在内存复制旧值并记 `INFO`。
-若需旧名生效，删掉新名那一行。加载时校验并钳位；单项读不出则该项回默认并 `WARNING`，同段其他项仍生效。
+旧名只在新名缺失时生效；两者都有时，以新名为准。加载（或迁移 JSON）时，程序在内存里把旧值复制到新键，并记一条 `INFO`。
+经设置页或 API 保存后，文件里会有补全的默认值；想让旧名再次生效，请删掉新键那一行。
+
+加载时会校验取值，并把超出范围的值限制在允许范围内。读不出的值回退到该键的默认值并记 `WARNING`；同一段里的其他键仍然生效。
 
 ## 配置段说明
 
@@ -326,27 +335,27 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 | `http_request_timeout` | number  | `30`        | HTTP 请求超时（秒），范围 `[1, 600]`                                                                                                                                                                                                                                                   |
 | `http_max_retries`     | number  | `3`         | HTTP 最大重试次数，范围 `[0, 20]`                                                                                                                                                                                                                                                      |
 | `http_retry_delay`     | number  | `1.0`       | HTTP 重试间隔（秒），范围 `[0, 60]`。**目前未生效**：值会被校验，但没有任何地方读取它。`http_max_retries` 的重试按 httpx 固定的间隔等待（0、0.5、1.0、2.0 … 秒），与本项的值无关                                                                                                        |
-| `log_level`            | string  | `"WARNING"` | MCP 服务端和 Web UI 进程的日志级别，各自在启动时读取一次，所以修改后需要重启 MCP 服务端。大小写不敏感，有效值：`"DEBUG"` / `"INFO"` / `"WARNING"` / `"ERROR"` / `"CRITICAL"`。可被环境变量 `AI_INTERVENTION_AGENT_LOG_LEVEL` 覆盖（env 优先）。VS Code 扩展使用方应改 VS Code 设置里的 `ai-intervention-agent.logLevel`（独立维度）。 |
+| `log_level`            | string  | `"WARNING"` | MCP 服务端和 Web UI 进程的日志级别，各自在启动时读取一次，所以修改后需要重启 MCP 服务端。大小写不敏感，有效值：`"DEBUG"` / `"INFO"` / `"WARNING"` / `"ERROR"` / `"CRITICAL"`。可被环境变量 `AI_INTERVENTION_AGENT_LOG_LEVEL` 覆盖（环境变量优先）。VS Code 扩展使用方应改 VS Code 设置里的 `ai-intervention-agent.logLevel`（独立维度）。 |
 | `external_base_url`    | string  | `""`        | 通知点击跳转使用的外部 Web UI 基地址，例如 `http://ai.local:8080`。留空时，mDNS 开启则回退到 `http://{mdns.hostname}:{port}`，否则回退到监听地址 `http://{bind_interface}:{port}`（`0.0.0.0` 按 `localhost` 处理）。回环或通配地址不会用作点击链接，所以默认配置（`127.0.0.1`、mDNS 关闭）下 Bark 推送不带链接 |
-| `ios_a2hs_hint_dismissed` | boolean | `false`  | iOS「添加到主屏幕」横幅是否已关闭；经 `POST /api/system/ios-a2hs-dismiss` 写入。改回 `false` 可再显示。 |
+| `ios_a2hs_hint_dismissed` | boolean | `false`  | iOS「添加到主屏幕」横幅是否已关闭；用户关闭横幅时，经 `POST /api/system/ios-a2hs-dismiss` 写入（快捷指令的网页视图不保存 localStorage）。改回 `false` 可再显示。 |
 
 ### `network_security`（网络安全）
 
 控制 Web UI 绑定网卡与访问控制。
 
-| 配置项                   | 类型     | 默认值      | 说明                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ------------------------ | -------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bind_interface`         | string   | `127.0.0.1` | `127.0.0.1`（默认）：仅本机。`0.0.0.0`：所有接口，手机或别的电脑要访问就要用它（见 [iPhone 推荐用法](#iphone-推荐用法快捷指令--bark)）                                                                                                                                                                                                                                                                                                                                                                                     |
-| `allowed_networks`       | string[] | （见模板）  | CIDR 白名单                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `blocked_ips`            | string[] | `[]`        | IP 黑名单                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `trusted_hosts`          | string[] | `[]`        | 额外允许的 HTTP `Host` 头具体值。默认会自动信任 loopback、具体 `bind_interface`、`mdns.hostname`、以及 `web_ui.external_base_url` 的主机名。仅当反向代理、自定义 DNS、隧道域名或 VS Code 自定义 `serverUrl` 使用其它主机名时才需要追加。通配符/后缀模式（如 `*.example.com` 或 `.example.com`）会被忽略。不要填写 `0.0.0.0` 或 `::`；它们是监听地址，不是请求 Host。                                                                                                                                    |
-| `trusted_proxy_hops`     | integer  | `1`         | 访客和 Web UI 之间有几层反向代理（`0`–`8`）。只有来自 Web UI 所在机器的连接（同机反向代理）才会读取 `X-Forwarded-For`；客户端是从右数这么多项的那个地址，因为每一层代理把它看到的地址追加在右边，更左边的都是访客自己写的。`1`：一层代理（如 nginx）；`2`：CDN → nginx → Web UI；`0`：不信任这个头（经本机代理来的请求都按 `127.0.0.1` 算）。访问控制和限流用的是同一个地址。不是 0 到 8 的整数一律按 `1` 处理并打 warning。详见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。                                                                                                                                                                       |
-| `access_control_enabled` | boolean  | `true`      | 是否启用访问控制                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `api_token`              | string   | `""`        | 可选 Bearer token。空：默认仅 loopback 可写。设置后，非 loopback 的调用者在 `POST /api/system/log-level` 这类写入接口上用 `Authorization: Bearer <token>` 或 `X-API-Token: <token>`；loopback 始终放行。最少 16 字符（更短的丢弃并 warning）。生成：`python -c "import secrets; print(secrets.token_urlsafe(32))"`。见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。 |
-| `api_token_rotated_at`   | string   | `""`        | 上次 `POST /api/system/rotate-api-token` 的 ISO-8601 UTC 时间，自动写入；`GET /api/system/api-token-info` 用于 token 龄期。空=未轮换。勿手改。非法值清空并 warning。                                                                                               |
+| 配置项                   | 类型     | 默认值      | 说明                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------ | -------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bind_interface`         | string   | `127.0.0.1` | `127.0.0.1`（默认）：仅本机。`0.0.0.0`：所有接口，手机或别的电脑要访问就要用它（见 [iPhone 推荐用法](#iphone-推荐用法快捷指令--bark)）                                                                                                                                                                                                                                                                                                                                                                                |
+| `allowed_networks`       | string[] | （见模板）  | CIDR 白名单                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `blocked_ips`            | string[] | `[]`        | IP 黑名单                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `trusted_hosts`          | string[] | `[]`        | 额外允许的 HTTP `Host` 头具体值。程序默认已信任回环地址（`localhost`、`127.0.0.1`、`::1`）、具体的 `bind_interface`、`mdns.hostname`，以及 `web_ui.external_base_url` 的主机名。仅当反向代理、自定义 DNS、隧道域名或 VS Code 自定义 `serverUrl` 使用其它主机名时才需要追加。通配符/后缀模式（如 `*.example.com` 或 `.example.com`）会被忽略。不要填写 `0.0.0.0` 或 `::`；它们是监听地址，不是请求 Host。                                                                                                              |
+| `trusted_proxy_hops`     | integer  | `1`         | 访客和 Web UI 之间有几层反向代理（`0`–`8`）。只有来自 Web UI 所在机器的连接（同机反向代理）才会读取 `X-Forwarded-For`；客户端是从右数这么多项的那个地址，因为每一层代理把它看到的地址追加在右边，更左边的都是访客自己写的。`1`：一层代理（如 nginx）；`2`：CDN → nginx → Web UI；`0`：不信任这个头（经本机代理来的请求都按 `127.0.0.1` 算）。访问控制和限流用的是同一个地址。不是 0 到 8 的整数一律按 `1` 处理并打 warning。详见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。                                |
+| `access_control_enabled` | boolean  | `true`      | 是否启用访问控制                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `api_token`              | string   | `""`        | 可选 Bearer token。留空（默认）时，只有来自回环地址的请求可以调用敏感的写入接口。设置后，非回环地址的调用者在 `POST /api/system/log-level` 这类接口上用 `Authorization: Bearer <token>` 或 `X-API-Token: <token>`；回环地址始终放行。至少 16 个字符，至多 256 个字符（更短的会被丢弃，更长的只保留前 256 个字符，都记 `WARNING`）。token 里的空白和控制字符会被去掉，同样记 `WARNING`。生成：`python -c "import secrets; print(secrets.token_urlsafe(32))"`。见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。 |
+| `api_token_rotated_at`   | string   | `""`        | 上次 `POST /api/system/rotate-api-token` 的 ISO-8601 UTC 时间，自动写入；`GET /api/system/api-token-info` 用于 token 龄期。空=未轮换。勿手改。非法值清空并 warning。                                                                                                                                                                                                                                                                                                                                                  |
 
 类型错误通常只影响单项：该项回退并 `WARNING`，同段其他项仍生效（`blocked_ips` 是例外，见下）。
-`network_security` 写成不是表的东西（字符串、数字、数组、表的数组）也一样处理：运行中保留上一份规则，新启动仅 loopback。
+`network_security` 写成不是表的东西（字符串、数字、数组、表的数组）也一样处理：运行中保留上一份规则；新启动时，只允许来自回环地址的请求。
 `blocked_ips` 不是列表、或有不是 IP 地址也不是网段的条目时同样处理。修好文件后约 2 秒内恢复。
 
 **Host 选择规则**：
@@ -366,7 +375,7 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 | -------------- | ---------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `enabled`      | boolean / string | `"auto"`                | `true` 强制启用（`bind_interface` 是回环地址时仍不发布，只记一条警告）；`false` 强制禁用；`"auto"`（默认）= 自动检测 |
 | `hostname`     | string           | `ai.local`              | mDNS 主机名（发布后，局域网里的浏览器可访问 `http://ai.local:8080`）                                                 |
-| `service_name` | string           | `AI Intervention Agent` | DNS-SD 服务实例名（用于服务发现列表展示）                                                                            |
+| `service_name` | string           | `AI Intervention Agent` | DNS-SD 服务实例名（用于服务发现列表展示）。按 UTF-8 计最多 63 字节，不能含控制字符；否则不发布 mDNS，只记一条警告    |
 
 `enabled` 为 `"auto"` 时，只要 `bind_interface` 不是回环地址（`127.0.0.1`、`localhost`、`::1`），就自动启用 mDNS。
 默认值是 `127.0.0.1`，所以改成局域网地址之前什么都不会发布。程序优先选「看起来是物理网卡」的 IPv4 地址，
@@ -375,6 +384,9 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 但 Web UI 照常启动（用 IP 或 `localhost` 访问）。mDNS 只帮客户端发现服务，不会绕过 `allowed_networks` 和
 `access_control_enabled`。
 
+带引号的 `"true"` 或 `"false"` 和布尔值一样，词 `1`、`yes`、`on`、`enabled` 与 `0`、`no`、`off`、`disabled`
+也行（不分大小写）；其他字符串按 `"auto"` 处理。MCP 服务生成推送链接时用同一条规则。
+
 `enabled = true` 在回环地址上也不发布：程序记一条警告并跳过。这时 `web_ui.external_base_url` 留空的回退仍然用 mDNS
 主机名作通知点击链接，所以要同时把 `bind_interface` 改成局域网地址。
 
@@ -382,17 +394,17 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 
 控制等待时间、自动回复的文字、回复框里 `/` 选择器扫描的 skill 目录，以及提问里本地图片的读取范围。
 
-| 配置项                  | 类型     | 默认值                                     | 说明                                                                                                                                    |
-| ----------------------- | -------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `backend_max_wait`      | number   | `600`                                      | 后端最大等待（秒），范围 `[10, 7200]`；只限制第一次等待，见下面的超时规则                                                               |
-| `frontend_countdown`    | number   | `240`                                      | 自动回复倒计时（秒），范围 `[10, 3600]`；`0`（或任意非正整数）关闭                                                                  |
-| `resubmit_prompt`       | string   | `"请立即调用 interactive_feedback 工具"`   | 错误/超时返回的引导语                                                                                                                   |
-| `resubmit_followups`    | string[] | `[]`                                       | 连续第 2、3…轮没人回答时 AI 读到的句子；第 1 轮是 `resubmit_prompt`（见下文）。`[]` = 每一轮都是 `resubmit_prompt`                      |
-| `resubmit_mode`         | string   | `"escalate"`                               | `"escalate"` = 依次用完后一直用最后一句；`"rotate"` = `resubmit_prompt` 和后续句子轮流                                                  |
+| 配置项                  | 类型     | 默认值                                     | 说明                                                                                                                                  |
+| ----------------------- | -------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `backend_max_wait`      | number   | `600`                                      | 后端最大等待（秒），范围 `[10, 7200]`；只限制第一次等待，见下面的超时规则                                                             |
+| `frontend_countdown`    | number   | `240`                                      | 自动回复倒计时（秒），范围 `[10, 3600]`（小于 10 的正数按 10 处理）；`0`（或任意非正整数）关闭                                        |
+| `resubmit_prompt`       | string   | `"请立即调用 interactive_feedback 工具"`   | 错误/超时返回的引导语                                                                                                                 |
+| `resubmit_followups`    | string[] | `[]`                                       | 连续第 2、3…轮没人回答时 AI 读到的句子；第 1 轮是 `resubmit_prompt`（见下文）。`[]` = 每一轮都是 `resubmit_prompt`                    |
+| `resubmit_mode`         | string   | `"escalate"`                               | `"escalate"` = 依次用完后一直用最后一句；`"rotate"` = `resubmit_prompt` 和后续句子轮流                                                |
 | `prompt_suffix`         | string   | `"\n请积极调用 interactive_feedback 工具"` | 加在每条回复末尾的附加语。开头的 `\n` 是 TOML 转义的换行符；原样复制到 `config.toml` 即可（加载时 TOML 解析器会把它还原成真实换行）。 |
-| `prompt_suffix_presets` | table[]  | `[]`                                      | 任务的 `loop_phase` / `header_label` 符合条件时换一个附加语（表的列表，见下文）                               |
-| `skill_dirs`            | string[] | `["auto"]`                                 | 回复框 `/` 选择器扫描的目录（见下文）；`"auto"` = 常见位置，`[]` 关闭选择器                                                         |
-| `local_image_dirs`      | string[] | `["auto"]`                                 | 提示词里的本地图片可以从哪些目录读取（见下文）；`"auto"` = MCP 客户端声明的工作区目录 + 系统临时目录，`[]` 关闭该功能                   |
+| `prompt_suffix_presets` | table[]  | `[]`                                       | 任务的 `loop_phase` / `header_label` 符合条件时换一个附加语（表的列表，见下文）                                                       |
+| `skill_dirs`            | string[] | `["auto"]`                                 | 回复框 `/` 选择器扫描的目录（见下文）；`"auto"` = 常见位置，`[]` 关闭选择器                                                           |
+| `local_image_dirs`      | string[] | `["auto"]`                                 | 提示词里的本地图片可以从哪些目录读取（见下文）；`"auto"` = MCP 客户端声明的工作区目录 + 系统临时目录，`[]` 关闭该功能                 |
 
 **超时规则**：
 
@@ -407,7 +419,7 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 倒计时关闭时，小于 260 的 `backend_max_wait` 按 260 处理（该键仍接受 `[10, 7200]`）。倒计时开启时，`backend_max_wait` 只限制第一次等待，之后下面的探测会让后端一直等到倒计时结束。260 秒的下限是有意的：过小的超时会在用户来得及回答之前就结束任务（见 [troubleshooting.zh-CN.md](troubleshooting.zh-CN.md)）。
 
 `后端等待` 只是第一次等待。等待结束时，服务端会问一次任务还剩多少前端倒计时；还有剩余就再等「剩余时间 + 40 秒」，之后再问一次，最多问 50 次。
-`backend_max_wait` 仅在倒计时关闭或已耗尽时才是硬上限。你在输入框里打字时（最近 10 秒内有按键），网页和 VS Code 面板会在剩余不超过 15 秒时把倒计时延长 60 秒；每个问题最多 30 次，另有 3 次手动延长。`POST /api/tasks/<id>/freeze` 冻结的任务仍在 `后端等待` 结束。
+`backend_max_wait` 仅在倒计时关闭或已耗尽时才是硬上限。你在输入框里打字时（最近 10 秒内有按键），网页和 VS Code 面板会在剩余不超过 15 秒时把倒计时延长 60 秒，走到 0 时也停住而不提交；每个提问最多 30 次，另有 3 次手动延长。`POST /api/tasks/<id>/freeze` 冻结的任务仍在 `后端等待` 结束。
 
 等待期间每 20 秒发进度；Cursor IDE 可借此续期。CLI `agent acp` 约 60 秒超时，见 [故障排查](troubleshooting.zh-CN.md#20-调用在大约两分钟后以-mcp-error--32001-request-timed-out-结束)。
 
@@ -417,6 +429,7 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 一句；`rotate` 循环）。有人回答就清零，计数按 MCP 进程分别算。`prompt_suffix_presets`
 按 `loop_phase` / `header_label` 匹配（不分大小写，分别最多比较 32 / 16 个字符），某一行
 匹配时覆盖 `prompt_suffix`。最多 20 条、每条 100000 字符。
+
 - **在页面里编辑。** Web UI「回复」里有名为“第 2 次起换一种说法”的折叠区和名为“特定提问换一种附加语”的折叠区。VS Code 扩展的设置面板在“回复”分组里有同样的两个折叠区。`POST /api/update-feedback-config` 读不出的值返回 `400 invalid_value`。内联表与 `[[feedback.prompt_suffix_presets]]` 二选一（先删 `prompt_suffix_presets = []`）。
 
 ```toml
@@ -433,12 +446,13 @@ prompt_suffix_presets = [
 ]
 ```
 
-**`/` 选择器**（`skill_dirs`）：行首 `/` 列出本机 skill 与命令。`"auto"` 扫描项目
-和用户主目录下常见的 `.cursor`、`.agents`、`.claude`、`.codex` 目录；缓存 30 秒、最多 1000 条。`[]` 关闭（热加载）。
+**`/` 选择器**（`skill_dirs`）：在回复框里于词首键入 `/`，会列出运行 Web UI 的机器上的 skill 与命令。`"auto"` 扫描项目
+和用户主目录下常见的 `.cursor`、`.agents`、`.claude`、`.codex` 目录。其他路径按目录处理；名为 `commands` 或
+`prompts` 的文件夹里的 `*.md` 会作为命令列出。缓存 30 秒，最多 1000 条。`[]` 关闭选择器（热加载）。
 
-**本地图片**（`local_image_dirs`）：MCP 读取本地路径并在 Web UI 显示。`<img src="…">`
-随后消息里会用一张 Markdown 图片取代它，只保留标签的 `alt` 文本。`"auto"` 用工作区
-roots + 临时目录。png/jpeg/gif/webp/bmp/avif；每条提示词最多 8 张，单张不超过 8 MB，合计不超过 16 MB。仅存内存。`[]` 关闭；下次工具调用生效。
+**本地图片**（`local_image_dirs`）：`interactive_feedback` 里的 Markdown 或 `<img>` 本地路径由 MCP 服务端读取，并在 Web UI 里显示。
+`<img src="…">` 标签会被一张 Markdown 图片取代，只保留标签的 `alt` 文本。`"auto"` 用 MCP 工作区根目录加系统临时目录。
+只读取 png/jpeg/gif/webp/bmp/avif 文件；每条提示词最多 8 张，单张不超过 8 MB，合计不超过 16 MB。图片只存在内存里。`[]` 关闭这个功能（下次工具调用时生效）。
 
 ## 最小示例
 

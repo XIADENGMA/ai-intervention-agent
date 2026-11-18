@@ -31,21 +31,21 @@ GitHub 不可用时，通过 `@xiadengma` 主页所列邮箱联系维护者，�
 - 定级与修复 ETA：确认后 **7 天**内给出。
 - 协同披露：补丁上线（PyPI / Open VSX）后发布 GitHub Security Advisory；除非要求匿名，会在 advisory 中致谢。
 
-## 非 loopback 部署加固
+## 非回环部署加固
 
 默认（`uvx ai-intervention-agent`）将 Web UI 绑在 `127.0.0.1`。若设置
-`AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0`，下列端点对局域网可达，且响应含用户凭证：
+`AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0`，下列端点对局域网可达，返回的是你的私人数据：
 
-- `GET /api/get-notification-config`：完整 `notification` 配置，含 `bark_device_key`。
-- `GET /api/get-feedback-prompts`：已保存的反馈 prompt 库。
+- `GET /api/get-notification-config`：完整的 `notification` 配置，含凭证 `bark_device_key`。
+- `GET /api/get-feedback-prompts`：你已保存的反馈 prompt 库。
 
-HTTP 边界不做 redact，以便 Settings 往返编辑。绑定到 loopback 之外时请：
+HTTP 接口不做脱敏，这样设置页才能读回再保存。绑定到回环地址以外时请：
 
-1. 在 `config.toml` 将 `network_security.allowed_networks` 设为最小可信 CIDR（如 `["192.168.1.0/24"]`）。该 ACL 与 `*_WEB_UI_HOST` 独立，env 不会覆盖它。
+1. 在 `config.toml` 将 `network_security.allowed_networks` 设为最小可信 CIDR（如 `["192.168.1.0/24"]`）。该 ACL 与 `*_WEB_UI_HOST` 相互独立，设置 `*_WEB_UI_HOST` 不会改变它。
 2. 优先 `ssh -L 8080:127.0.0.1:8080 user@remote`，而不是绑 `0.0.0.0`（把 8080 换成你的 `web_ui.port`）。
-3. 临时排查可用 `ai-intervention-agent --print-config`，会自动 redact 敏感 key（`*_device_key`、`*_token`、`*_secret`、`password`、`*_api_key` 等）；HTTP API 不会。
+3. 临时排查可用 `ai-intervention-agent --print-config`，会隐藏疑似敏感的键（`*_device_key`、`*_token`、`*_secret`、`password`、`*_api_key` 等）的值；HTTP API 不会。
 
-按威胁模型选择绑定、CIDR 或 SSH 隧道。若需要更严的 API redact（如 kiosk UI），请开 discussion。
+按你的威胁模型，在绑定地址、网段限制和 SSH 隧道里选。需要更严的 API 脱敏（例如展示屏界面）时，请开 discussion。
 
 ## 非受理范围
 

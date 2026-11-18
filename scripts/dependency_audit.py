@@ -280,7 +280,10 @@ def _main(argv: list[str]) -> int:
         print(f"[dependency-audit] PASS: {python_message}")
     else:
         ok = False
-        print("[dependency-audit] FAIL: pip-audit reported unresolved findings")
+        print(
+            "[dependency-audit] FAIL: the Python audit did not pass "
+            "(the output of the failing step follows)"
+        )
         print(python_message)
 
     npm_ok, accepted, unaccepted = _run_npm_audit()

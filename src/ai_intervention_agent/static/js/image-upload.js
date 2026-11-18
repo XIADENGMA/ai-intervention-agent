@@ -594,7 +594,7 @@ function _batchFailureReasons(files) {
 // A task switch during the compression parks the composer (saveComposerState keeps copies of
 // its images in taskImages, and a switch back restores copies of those), so the item being
 // compressed is no longer the one listed. The copies with its id take the compressed file, or the
-// original would go out (up to 10 MB, where the compression keeps an image to 2 MB).
+// original would go out (up to 10 MB, while the compression aims at 2 MB).
 function _imageCopiesWithId(imageId) {
   const copies = [];
   const collect = (list) => {

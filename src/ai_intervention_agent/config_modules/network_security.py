@@ -8,6 +8,7 @@ from datetime import datetime
 from ipaddress import ip_address
 from typing import TYPE_CHECKING, Any, cast
 
+from ai_intervention_agent.config_modules.toml_engine import is_config_content_error
 from ai_intervention_agent.config_utils import atomic_write_text
 from ai_intervention_agent.enhanced_logging import EnhancedLogger
 from ai_intervention_agent.web_ui_validators import (
@@ -50,12 +51,12 @@ def _clean_api_token(raw: Any) -> str:
     if cleaned and len(cleaned) < 16:
         logger.warning(
             "network_security.api_token 长度 < 16 字符不安全；已视作未配置。"
-            '建议生成 ``python -c "import secrets; print(secrets.token_urlsafe(32))"``'
+            '建议生成 `python -c "import secrets; print(secrets.token_urlsafe(32))"`'
         )
         cleaned = ""
     if len(cleaned) > 256:
         logger.warning(
-            "network_security.api_token 长度 > 256 字符，已截断为前 256（header 限制）"
+            "network_security.api_token 长度 > 256 字符，已截断为前 256（请求头长度限制）"
         )
         cleaned = cleaned[:256]
     return cleaned
@@ -189,10 +190,9 @@ class NetworkSecurityMixin:
         )
         if not api_token and rotated_at:
             logger.warning(
-                "network_security.api_token 已被撤销（空串）但 api_token_rotated_at"
-                f" 仍存在 ({rotated_at!r}); 已自动 cascade-clear 时间戳避免"
-                " stale ghost 状态。如果需要保留历史 rotation 记录请使用外部"
-                " audit log。"
+                "network_security.api_token 已被撤销（空串），但 api_token_rotated_at"
+                f" 仍有值（{rotated_at!r}）；已自动清空该时间戳，避免留下过期状态。"
+                "需要保留历史轮换记录的话，请使用外部审计日志。"
             )
             rotated_at = ""
 
@@ -467,19 +467,26 @@ class NetworkSecurityMixin:
         """
         with self._lock:
             last_good = self._network_security_last_good
+        # 文件内容有错：ERROR 这一行说清楚就够，调用栈留给 DEBUG。读不到文件才在 ERROR 里带调用栈。
+        content_error = is_config_content_error(error)
+        trace = None if content_error else error
         if last_good is not None:
             logger.error(
                 f"读取 network_security 配置失败，沿用上一次读到的配置，"
                 f"{self.config_file} 修好后自动恢复: {error}",
-                exc_info=error,
+                exc_info=trace,
             )
+            if content_error:
+                logger.debug("读取 network_security 配置失败的调用栈", exc_info=error)
             return last_good
         logger.error(
             f"读取 network_security 配置失败，又没有上一份可用的配置，按最保守的方式运行："
             f"只监听本机（127.0.0.1）、只放行本机访问。{self.config_file} 修好后访问控制"
             f"自动恢复，监听地址在下次启动服务时恢复: {error}",
-            exc_info=error,
+            exc_info=trace,
         )
+        if content_error:
+            logger.debug("读取 network_security 配置失败的调用栈", exc_info=error)
         return self._validate_network_security_config(
             {
                 "bind_interface": "127.0.0.1",

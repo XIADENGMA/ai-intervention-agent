@@ -45,7 +45,7 @@ npm -w ai-intervention-agent run compile    # 生成 dist/extension.js
 
 - `ai-intervention-agent.serverUrl`：服务端地址（默认 `http://localhost:8080`）
 - `ai-intervention-agent.logLevel`：日志级别（默认 `info`；Output → AI Intervention Agent）
-- `ai-intervention-agent.i18n.pseudoLocale` _（实验性）_：开启后用伪本地化文案（如 `[!! Šé·ŧŧ·íñ·ğš· !!]`）渲染 webview，便于看出硬编码字符串、拼接 bug 和布局溢出。仅限开发者，日常使用请保持关闭。默认 `false`。
+- `ai-intervention-agent.i18n.pseudoLocale` _（实验性）_：开启后用伪本地化文案（如 `[!! Šé·ŧŧ·íñ·ğš· !!]`）渲染 webview，便于看出硬编码字符串、拼接 bug 和布局溢出。仅限开发者，日常使用请保持关闭。改动后需重新加载窗口。默认 `false`。
 - `ai-intervention-agent.webview.retainContextWhenHidden` _（诊断用）_：隐藏侧边栏时仍保留 webview。日常请关闭：面板用 `getState`/`setState` 保存文字与勾选，扩展保存附加图片；保留 webview 占用更多内存。改动后需重新加载窗口。默认 `false`。
 
 > 面板 **设置** 页的 **通知** 部分有总开关（**接收通知**）、**macOS 通知横幅**（仅 macOS 宿主）和 Bark。浏览器和声音通知在 Web UI 设置页里设置；系统通知用 `config.toml` 中的 `system_enabled`。这些设置都保存在服务端的 `config.toml`，不在 VS Code 的 `settings.json`。Bark 有 **更多选项** 折叠区，里面是服务器地址、点击推送后的动作、提醒级别、铃声、分组、图片、Markdown、历史和撤回；Web UI 设置页有同样的折叠区。
@@ -117,9 +117,13 @@ npm run vscode:test
 
 ## 排错
 
-- **看不到提问**：
-  - 确认服务端可访问（默认 8080 或你的 `serverUrl`）
-  - VS Code → Help → Toggle Developer Tools 查看控制台
+如果面板里看不到提问：
+
+- 确认服务端可访问（默认 8080，或你的 `serverUrl`）。
+- 打开**输出**面板，选择 **AI Intervention Agent**，查看扩展日志。
+- 运行 **Developer: Open Webview Developer Tools**，在控制台里看有没有报错。
+
+[排错指南](https://github.com/XIADENGMA/ai-intervention-agent/blob/main/docs/troubleshooting.zh-CN.md)里有面板空白（第 2 节）、提问迟迟不到（第 3 节），以及服务端、面板和通知的其他问题。
 
 ## 更新日志
 

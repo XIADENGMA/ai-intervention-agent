@@ -75,7 +75,7 @@ Return diagnostic self-information for this MCP server.
 
 ### `_is_using_default_config(config_file_path: object) -> bool`
 
-判断 ``config_file_path`` 是否指向项目自带的默认配置。
+判断配置文件是不是项目自带的：没给路径，或路径在项目目录里（不是用户自己放的文件）。
 
 ### `_json_for_stdout(payload: object) -> str`
 

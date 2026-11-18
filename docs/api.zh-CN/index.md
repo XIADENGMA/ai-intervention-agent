@@ -14,7 +14,7 @@
 5. MCP 服务通过 SSE + 低频 HTTP 轮询（`GET /api/tasks/{task_id}`）等待，
    再把反馈（文本 + 图片）回传给 AI 客户端。
 6. 同时根据用户配置触发通知（Bark / 系统通知 / 提示音 / Web 提示）。
-   loopback 形态的 Bark URL 会被自动过滤，并由设置面板推荐对应的局域网 IP。
+   指向回环地址的 Bark URL 会被自动过滤，并由设置面板推荐对应的局域网 IP。
 
 ## 架构
 
@@ -160,6 +160,7 @@ ChatGPT Desktop / Claude Desktop / Cursor 等客户端原生渲染，避免在�
 - [web_ui](web_ui.md)
 - [web_ui_config_sync](web_ui_config_sync.md)
 - [web_ui_markdown](web_ui_markdown.md)
+- [web_ui_markdown_sandbox](web_ui_markdown_sandbox.md)
 - [web_ui_mdns](web_ui_mdns.md)
 - [web_ui_mdns_utils](web_ui_mdns_utils.md)
 - [web_ui_rate_limiter](web_ui_rate_limiter.md)
@@ -214,6 +215,7 @@ ChatGPT Desktop / Claude Desktop / Cursor 等客户端原生渲染，避免在�
 - **remote_environment**: SSH / WSL 远程环境探测：纯函数探针。Web UI 启动横幅据此在 host 为回环且检测到远程会话时，给出可操作的端口转发提示
 - **web_ui_config_sync**: 配置热更新回调：把 `feedback.frontend_countdown` 与网络安全配置变更同步到运行中的任务 / Web UI 实例
 - **web_ui_markdown**: Python-Markdown 扩展：消息里的原始 HTML 一律当文字显示（只有 `<br>` 是换行），与网页和面板自带 `marked` 配置的策略一致
+- **web_ui_markdown_sandbox**: 在一次性子进程里渲染可能很慢的消息，限时 5 s，免得一条消息拖住 Web UI；子进程超时或出错时，调用方改显示纯文本
 - **web_ui_mdns**: mDNS / DNS-SD 生命周期 Mixin：服务发现、注册、注销
 - **web_ui_mdns_utils**: mDNS 纯函数辅助：主机名规范化、虚拟网卡过滤、IPv4 探测
 - **web_ui_rate_limiter**: Web UI 轻量内存限流器：保留 Flask-Limiter 的装饰器接口（`limit`、`exempt`），不依赖任何第三方包

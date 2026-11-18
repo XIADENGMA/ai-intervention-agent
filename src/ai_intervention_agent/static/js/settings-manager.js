@@ -2390,7 +2390,7 @@ class SettingsManager {
 
     const confirmMsg = _tl(
       "settings.resetFeedbackConfirm",
-      "Reset the reply settings to their defaults? This covers the auto-reply countdown and text, the wording from the 2nd auto-reply, the text added to every reply, and the different text for some questions. It also resets three settings that this page does not show: the maximum wait, the skill folders and the local image folders. Every open page and VS Code panel gets the change.",
+      "Reset the reply settings to their defaults? This covers the auto-reply countdown and text, the wording from the 2nd auto-reply and what happens after the last sentence, the text added to every reply, and the different text for some questions. It also resets three settings that this page does not show: the maximum wait, the skill folders and the local image folders. Every open page and VS Code panel gets the change.",
     );
     if (
       typeof window !== "undefined" &&
@@ -2417,7 +2417,7 @@ class SettingsManager {
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok || data.status !== "success") {
         showStatus(
-          data.message || t("settings.feedbackConfigSaveFailed"),
+          data.message || t("settings.feedbackConfigResetFailed"),
           "error",
         );
         return;
@@ -2433,7 +2433,7 @@ class SettingsManager {
       }
     } catch (e) {
       console.error("Reset feedback config failed:", e);
-      showStatus(t("settings.feedbackConfigSaveFailed"), "error");
+      showStatus(t("settings.feedbackConfigResetFailed"), "error");
       return;
     }
     this.updateFeedbackUI();

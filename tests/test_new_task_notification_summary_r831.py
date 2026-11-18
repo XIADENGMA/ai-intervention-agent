@@ -235,7 +235,7 @@ class TestWithoutWordsTheCountIsWhatItWas:
             True,
             None,
         )
-        assert _bodies(one) == ["Received 1 new task(s)"]
+        assert _bodies(one) == ["Received 1 new question"]
 
     def test_several_requests_are_counted_whatever_the_summary_says(self) -> None:
         out = _notify({"count": 2, "summary": QUESTION})

@@ -32,7 +32,7 @@ def _get_default_auto_resubmit_timeout_from_config() -> int:
 
 
 def _sync_existing_tasks_timeout_from_config() -> None:
-    """配置变更回调：将新的默认倒计时同步到所有未完成任务"""
+    """配置变更回调：把新的默认倒计时同步到未完成的任务（自己指定过倒计时的任务不动）"""
     import ai_intervention_agent.web_ui as _wu
 
     try:
@@ -210,10 +210,10 @@ def _ensure_config_changed_sse_callback_registered() -> None:
             config_mgr.register_config_change_callback(_emit_config_changed_to_sse_bus)
             _wu._CONFIG_CHANGED_SSE_CALLBACK_REGISTERED = True
             logger.debug(
-                "已注册 config_changed SSE 推送回调（让 client 在配置变更时主动提示）"
+                "已注册 config_changed SSE 推送回调（让客户端在配置变更时主动提示）"
             )
         except Exception as e:
             logger.warning(
-                f"注册 config_changed SSE 推送回调失败（client 将无法收到变更提示）：{e}",
+                f"注册 config_changed SSE 推送回调失败（客户端将无法收到变更提示）：{e}",
                 exc_info=True,
             )

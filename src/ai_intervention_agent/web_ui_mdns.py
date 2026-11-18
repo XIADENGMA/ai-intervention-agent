@@ -12,6 +12,7 @@ from ai_intervention_agent.web_ui_mdns_utils import (
     MDNS_DEFAULT_HOSTNAME,
     MDNS_SERVICE_TYPE_HTTP,
     detect_best_publish_ipv4,
+    mdns_enabled,
     normalize_mdns_hostname,
 )
 
@@ -53,11 +54,8 @@ class MdnsMixin:
             return {}
 
     def _should_enable_mdns(self, mdns_config: dict[str, Any]) -> bool:
-        """判断当前是否应启用 mDNS（默认策略：监听地址 ``host`` 不是回环地址 127.0.0.1 / localhost / ::1）"""
-        enabled_raw = mdns_config.get("enabled")
-        if isinstance(enabled_raw, bool):
-            return enabled_raw
-        return self.host not in {"127.0.0.1", "localhost", "::1"}
+        """判断当前是否应启用 mDNS：读 ``mdns.enabled``，``"auto"`` 看监听地址 ``host`` 是不是回环地址。"""
+        return mdns_enabled(mdns_config.get("enabled"), self.host)
 
     def _start_mdns_if_needed(self) -> None:
         """启动 mDNS 发布（失败则降级，不影响 Web UI 启动）"""
@@ -133,8 +131,8 @@ class MdnsMixin:
             zc = Zeroconf()
         except OSError as e:
             logger.warning(
-                f"Zeroconf 构造失败（端口冲突 / 接口不可用 / IPv6 loopback 无 "
-                f"multicast 等），已降级为仅 IP/localhost 访问: {e}",
+                f"Zeroconf 构造失败（端口冲突、接口不可用、IPv6 回环接口不支持 "
+                f"多播等），已降级为仅 IP/localhost 访问: {e}",
                 exc_info=True,
             )
             print(

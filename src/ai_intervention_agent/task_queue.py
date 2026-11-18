@@ -176,7 +176,7 @@ def _lock_watchdog_loop() -> None:
                 _lock_watchdog_wake_event.clear()
             _scan_pending_and_dump_slow()
         except Exception as exc:
-            logger.warning(f"Lock watchdog loop 异常（已吞）: {exc}", exc_info=True)
+            logger.warning(f"锁监视线程出错（已忽略）: {exc}", exc_info=True)
 
 
 def _ensure_lock_watchdog_started() -> None:
@@ -313,7 +313,7 @@ class Task(BaseModel):
         就是手动延长，行为和以前完全一样。
 
         以前两种延长共用 3 次手动配额：配额用完后页面仍按"输入中不提交"一直等，
-        而 backend 在最终截止后 ``BACKEND_BUFFER`` 秒就关掉任务（ghost-close）；
+        而后端在最终截止后 ``BACKEND_BUFFER`` 秒就关掉任务；
         用户还在打字，任务却没了，随后提交得到 404。输入延长必须保留一个上限
         （配额原本的作用就是不让任务被无限挂住），只是上限要大到正常输入碰不到。
         其余校验（已完成 / 已冻结 / 秒数范围）一视同仁。"""
@@ -456,8 +456,8 @@ class TaskQueue:
             return False
         if prompt_bytes > _PROMPT_WARN_BYTES:
             logger.warning(
-                f"add_task 大 prompt 警告 task_id={task_id}："
-                f"prompt {prompt_bytes / 1024 / 1024:.1f} MB 超过 warn 阈值 "
+                f"add_task 收到很大的 prompt（task_id={task_id}）："
+                f"{prompt_bytes / 1024 / 1024:.1f} MB，超过警告阈值 "
                 f"{_PROMPT_WARN_BYTES / 1024 / 1024:.0f} MB（未拒绝）"
             )
 
@@ -612,7 +612,7 @@ class TaskQueue:
             return tasks_view, stats
 
     def update_auto_resubmit_timeout_for_all(self, auto_resubmit_timeout: int) -> int:
-        """更新所有未完成任务的 auto_resubmit_timeout
+        """更新未完成任务的 auto_resubmit_timeout（已完成的任务和自己指定过倒计时的任务不动）
 
         倒计时有变的任务各触发一次状态回调（锁外，``old_status`` 与 ``new_status`` 均为
         当前状态，见 ``extend_task_deadline``）。配置热更新走此路径，否则 SSE 客户端要等
@@ -1396,14 +1396,11 @@ class TaskQueue:
             )
             os.replace(str(self._persist_path), str(corrupt_path))
             logger.warning(
-                "已将损坏的持久化文件 quarantine 至 "
+                "已把损坏的持久化文件改名为 "
                 f"{corrupt_path.name}（原因: {reason}）；"
-                "运维可保留该文件用于断电 / fsync 异常诊断，"
-                "或手动删除"
+                "可保留它来排查断电或 fsync 异常，也可手动删除"
             )
         except FileNotFoundError:
             return
         except OSError as quarantine_err:
-            logger.warning(
-                f"quarantine 损坏持久化文件失败（best-effort 已忽略）: {quarantine_err}"
-            )
+            logger.warning(f"改名损坏的持久化文件失败（已忽略）: {quarantine_err}")

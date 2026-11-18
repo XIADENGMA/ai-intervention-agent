@@ -244,9 +244,9 @@ singleton lookup；未传入时保持历史行为。
 
 ### `cleanup_http_clients() -> None`
 
-清理 HTTP 客户端（供 server.cleanup_services 调用）。
+关闭同步和异步 HTTP 客户端（供 ``server.cleanup_services`` 调用）。
 
-``server.cleanup_services`` 会关同步 HTTP 客户端；``close()`` 失败只记 DEBUG，不打断后续异步客户端清理。
+同步客户端的 ``close()`` 失败只记 DEBUG，不打断后面的异步客户端清理。
 
 ## 类
 

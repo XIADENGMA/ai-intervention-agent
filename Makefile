@@ -24,7 +24,7 @@ export UV_FROZEN := 1
 help:
 	@echo "AI Intervention Agent · Makefile entry points"
 	@echo ""
-	@echo "  make install           install dev deps via uv (--all-groups)"
+	@echo "  make install           install dev deps via uv (--frozen --all-groups)"
 	@echo "  make install-hooks     install pre-commit + pre-push git hooks"
 	@echo "  make lock              lock the dependencies against pypi.org (after a change in pyproject.toml)"
 	@echo "  make lint              ruff format + check + ty type-check"

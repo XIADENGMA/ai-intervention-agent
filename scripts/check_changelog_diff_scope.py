@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
-"""检测 CHANGELOG.md 在 ``[Unreleased]`` 区段外的大幅 staged 改动。
+"""检查 staged 的 CHANGELOG.md 改动，有没有大面积落在 ``[Unreleased]`` 之外。
 
-单次 commit 若在历史 release 段落里改动行数超过阈值（默认 100），则失败，
-避免整段格式化或历史整理与 feature 改动混在同一 diff 里。
+一次提交在已发布版本的段落里改动的行数超过阈值（默认 100）就失败。这样，整段格式化
+或历史整理不会和功能改动混在同一个 diff 里。
 
-流程：读 ``git diff --cached`` 中 ``CHANGELOG.md`` 的 ``+``/``-`` 行，按
-``## [Unreleased]`` 与 ``## [vX.Y.Z]`` 标题映射行号，累加非 Unreleased 区段的
-变更行数。
+做法：读 ``git diff --cached`` 里 ``CHANGELOG.md`` 的 ``+``/``-`` 行，按
+``## [Unreleased]`` 和 ``## [vX.Y.Z]`` 标题把行号对应到段落，累加已发布版本段落
+的改动行数。
 
-只检查 staged diff，不读 working tree。未 staged ``CHANGELOG.md`` 时直接
-``0``。可用 ``--allow-massive-changelog-rewrite`` 显式放行，并在 stderr 打
-WARNING。
+只看 staged 的 diff，不读工作区。``CHANGELOG.md`` 没有 staged 改动时，直接返回 ``0``。
+加 ``--allow-massive-changelog-rewrite`` 可以放行，同时向 stderr 打印 WARNING。
 
-退出码：``0`` 未触发或未超阈值或已绕过；``1`` 超阈值；``2`` 非法 ``--threshold``。
+退出码：``0`` 没触发、没超过阈值，或已放行；``1`` 超过阈值；``2`` ``--threshold`` 不合法。
 
-仅依赖 ``git`` CLI，无第三方包。
+只依赖 ``git`` 命令，没有第三方包。
 """
 
 from __future__ import annotations
@@ -26,11 +25,10 @@ import sys
 from pathlib import Path
 
 _DEFAULT_THRESHOLD = 100
-"""默认阈值：100 行非-Unreleased 改动。
+"""默认阈值：已发布版本的段落最多改 100 行。
 
-正常 release 历史区段的微调（typo / link 修复）一般 < 50 行；> 100 行
-通常意味着批量格式化或大段重写；这两种都应拆成独立 commit 让 reviewer
-看清楚。"""
+给已发布版本的段落做小修（拼写、链接）一般不到 50 行。超过 100 行，通常是批量
+格式化或大段重写。这两种改动都应该单独提交，方便评审。"""
 
 _UNRELEASED_HEADER_RE = re.compile(r"^## \[Unreleased\]\s*$", re.MULTILINE)
 """``## [Unreleased]`` 区段标题正则。"""
@@ -73,26 +71,26 @@ def _staged_changelog_diff_lines() -> list[tuple[int, str, str]]:
 
     result: list[tuple[int, str, str]] = []
     new_lineno = 0
-    in_hunk_header = False
+    in_hunk = False
     for line in diff.splitlines():
         if line.startswith("@@"):
             m = re.match(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@", line)
             if m:
                 new_lineno = int(m.group(1))
-            in_hunk_header = True
+            in_hunk = True
             continue
-        if line.startswith(("+++", "---")):
+        if not in_hunk:
+            # 第一个 hunk 之前是文件头（``diff --git``、``index``、``---``、``+++``）。
             continue
-        if line.startswith("+") and not line.startswith("++"):
+        # hunk 里只看首字符判断行类型。文件里的列表项 ``- text`` 被删掉时，
+        # diff 里写成 ``-- text``，不能当文件头跳过。
+        if line.startswith("+"):
             result.append((new_lineno, "+", line[1:]))
             new_lineno += 1
-        elif line.startswith("-") and not line.startswith("--"):
+        elif line.startswith("-"):
             result.append((new_lineno, "-", line[1:]))
-
-        else:
+        elif not line.startswith("\\"):
             new_lineno += 1
-        in_hunk_header = False
-    _ = in_hunk_header
     return result
 
 
@@ -150,24 +148,24 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="check_changelog_diff_scope.py",
         description=(
-            "CHANGELOG.md 单次 commit 在非-Unreleased 区段的改动超过阈值时失败"
-            f"（默认 {_DEFAULT_THRESHOLD} 行）。请把格式化或历史段落整理拆成"
-            "独立 commit。"
+            "检查一次提交对 CHANGELOG.md 里已发布版本段落（[Unreleased] 以外）的"
+            f"改动行数，超过阈值（默认 {_DEFAULT_THRESHOLD} 行）就失败。"
+            "格式化和历史整理请单独提交。"
         ),
     )
     parser.add_argument(
         "--threshold",
         type=int,
         default=_DEFAULT_THRESHOLD,
-        help=f"非 Unreleased 区段改动行数阈值（默认 {_DEFAULT_THRESHOLD}）",
+        help=f"已发布版本段落的改动行数上限（默认 {_DEFAULT_THRESHOLD}）",
     )
     parser.add_argument(
         "--allow-massive-changelog-rewrite",
         action="store_true",
         default=False,
         help=(
-            "紧急绕过：真有需要整体重写历史 release 区段时显式启用。"
-            "会在 stderr 记一条 WARNING，让 reviewer 看到该 commit 主动绕过了护栏。"
+            "紧急放行：确实要整体重写已发布版本的段落时才用。"
+            "会向 stderr 打印一条 WARNING，让评审者看到这次提交绕过了检查。"
         ),
     )
     return parser
@@ -189,8 +187,8 @@ def main(argv: list[str] | None = None) -> int:
     ranges = _release_sections_in_staged_file()
     if not ranges:
         print(
-            "WARNING (check_changelog_diff_scope): 无法解析 CHANGELOG.md 区段结构，"
-            "本次不做检测。",
+            "WARNING (check_changelog_diff_scope): 无法解析 CHANGELOG.md 的段落结构，"
+            "本次不检查。",
             file=sys.stderr,
         )
         return 0
@@ -201,26 +199,24 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.allow_massive_changelog_rewrite:
         print(
-            "WARNING (check_changelog_diff_scope): 非-Unreleased 区段改动 "
-            f"{non_unreleased} 行 > 阈值 {args.threshold}，但 "
-            "--allow-massive-changelog-rewrite 已显式启用——放行。",
+            "WARNING (check_changelog_diff_scope): 已发布版本的段落改动了 "
+            f"{non_unreleased} 行，超过阈值 {args.threshold}。"
+            "因为加了 --allow-massive-changelog-rewrite，本次放行。",
             file=sys.stderr,
         )
         return 0
 
     print(
-        "FAIL (check_changelog_diff_scope): 本次 commit 在 CHANGELOG.md "
-        f"的非-Unreleased 区段改动 {non_unreleased} 行，超过阈值 "
-        f"{args.threshold}。\n\n"
-        "可能原因 + 修复路径：\n"
-        "  1. 你顺带把 markdownlint 自动格式化卷进了 feature commit。\n"
-        "     → 撤回这些变更，单独提一个 `:art: chore(changelog): "
-        "normalize markdownlint formatting in <region>` commit；\n"
-        "  2. 你有意整理某个旧 release 段落。\n"
-        "     → 也请拆独立 commit，让 reviewer 一眼看出"
-        "「这是历史整理 vs 这是 feature」的边界；\n"
-        "  3. 真的需要本 commit 同时改大段历史：\n"
-        "     → 加 `--allow-massive-changelog-rewrite`（会在 stderr 记 WARNING）。\n",
+        "FAIL (check_changelog_diff_scope): 这次提交改动了 CHANGELOG.md 里"
+        f"已发布版本的段落 {non_unreleased} 行，超过阈值 {args.threshold}。\n\n"
+        "可能的原因和做法：\n"
+        "  1. markdownlint 的自动格式化改动混进了功能提交。\n"
+        "     → 撤销这些改动，另开一个提交，例如 `:art: chore(changelog): "
+        "normalize markdownlint formatting in <region>`。\n"
+        "  2. 你有意整理旧版本的段落。\n"
+        "     → 同样单独提交，让评审者一眼分清「历史整理」和「功能改动」。\n"
+        "  3. 这次确实要同时大改历史段落。\n"
+        "     → 加 `--allow-massive-changelog-rewrite`（会向 stderr 打印 WARNING）。\n",
         file=sys.stderr,
     )
     return 1

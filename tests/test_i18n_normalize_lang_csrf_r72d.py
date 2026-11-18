@@ -160,7 +160,7 @@ class TestNormalizeLangCsrfHardening(unittest.TestCase):
 
         Harness 读取 ``sandbox.window.AIIA_I18N`` 或 ``sandbox.AIIA_I18N``；跑 KNOWN_GOOD 与 HOSTILE 用例集。
         """
-        # 缺少 ``packages/vscode/i18n.js`` 视为配置漂移，直接 fail。
+        # 找不到 ``packages/vscode/i18n.js`` 时直接 fail。
         if not _I18N_JS_VSCODE.exists():
             try:
                 rel = _I18N_JS_VSCODE.relative_to(_PROJECT_ROOT).as_posix()
@@ -168,10 +168,11 @@ class TestNormalizeLangCsrfHardening(unittest.TestCase):
                 rel = str(_I18N_JS_VSCODE)
             self.fail(
                 f"packages/vscode/i18n.js missing: {rel}\n"
-                f"  Resolved absolute path: {_I18N_JS_VSCODE}\n"
-                f"  This is configuration drift, not OK. Failing loud. Either update\n"
-                f"  _I18N_JS_VSCODE in tests/test_i18n_normalize_lang_csrf_r72d.py\n"
-                f"  or restore the missing mirror file."
+                f"  Absolute path: {_I18N_JS_VSCODE}\n"
+                f"  A missing file is a failure, not a skip.\n"
+                f"  If the file moved, update _I18N_JS_VSCODE in\n"
+                f"  tests/test_i18n_normalize_lang_csrf_r72d.py.\n"
+                f"  If someone deleted it by mistake, restore it."
             )
         # NODE_FAIL 表示导出或语法问题，应 fail 而非 silent skip。
         sentinel = _run_normalize(_I18N_JS_VSCODE, "evil/path")

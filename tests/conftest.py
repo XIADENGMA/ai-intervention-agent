@@ -361,6 +361,30 @@ def snapshot_global_log_levels() -> Callable[[], None]:
     return restore
 
 
+def put_stand_in_markdown(
+    directory: Path, monkeypatch: pytest.MonkeyPatch, convert_body: str
+) -> None:
+    """让每个子进程 ``import markdown`` 时得到一个替身模块，它的 ``convert`` 执行 ``convert_body``。
+
+    真库只对少数文本变慢或报错，新版本又可能修掉。渲染时限和失败路径的测试不该依赖
+    装了哪一版，所以用替身。``PYTHONPATH`` 在子进程的 ``sys.path`` 里排在 site-packages
+    前面；本进程已经导入的 ``markdown`` 不受影响。
+    """
+    (directory / "markdown.py").write_text(
+        "import time\n\n\n"
+        "class Markdown:\n"
+        "    def __init__(self, *args, **kwargs):\n"
+        "        pass\n\n"
+        "    def convert(self, text):\n"
+        + textwrap.indent(convert_body, "        ")
+        + "\n",
+        encoding="utf-8",
+    )
+    inherited = os.environ.get("PYTHONPATH")
+    paths = [str(directory), inherited] if inherited else [str(directory)]
+    monkeypatch.setenv("PYTHONPATH", os.pathsep.join(paths))
+
+
 _PEAK_MARKER = "PEAK_TRACED_BYTES="
 
 

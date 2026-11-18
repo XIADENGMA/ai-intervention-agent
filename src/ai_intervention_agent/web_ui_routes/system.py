@@ -51,12 +51,12 @@ _SSE_COUNTER_FIELD_SPECS: tuple[tuple[str, str, str], ...] = (
     (
         "aiia_sse_gap_warnings_total",
         "gap_warnings_emitted",
-        "Total gap_warning events sent because subscribe(after_id=...) was past the history window.",
+        "Total gap_warning events sent because the event ID that a client resumed from was older than the history window.",
     ),
     (
         "aiia_sse_backpressure_discards_total",
         "backpressure_discards",
-        "Total times emit() dropped a subscriber due to queue Full / backlog over threshold.",
+        "Total times the server dropped a subscriber because its queue was full or its backlog went over the threshold.",
     ),
     (
         "aiia_sse_heartbeat_total",
@@ -79,7 +79,7 @@ _SSE_GAUGE_FIELD_SPECS: tuple[tuple[str, str, str], ...] = (
     (
         "aiia_sse_history_size",
         "history_size",
-        "Current SSE history deque length (instantaneous, ≤ _HISTORY_MAXLEN).",
+        "Number of events now in the SSE history buffer (instantaneous, at most 128).",
     ),
     (
         "aiia_sse_latest_event_id",
@@ -1106,7 +1106,7 @@ def _render_prometheus_metrics() -> str:
                         _format_prom_metric(
                             "aiia_sse_emit_to_deliver_ms",
                             float(raw),
-                            help_text="emit→deliver latency snapshot in ms (gauge with quantile label; ring buffer ≤512 samples).",
+                            help_text="Latency from emit to delivery of an SSE event, in milliseconds. A gauge with a quantile label, from at most the last 512 samples.",
                             metric_type="gauge",
                             labels={"quantile": quantile_label},
                         )
@@ -1127,13 +1127,14 @@ def _render_prometheus_metrics() -> str:
                     "aiia_sse_schema_violation_total",
                     violation_raw,
                     help_text=(
-                        "Total SSE emit payload schema violations detected "
-                        "when AIIA_SSE_SCHEMA_VALIDATE=warn|strict "
-                        "is enabled. Omitted when "
-                        "toggle is off — use 'absent(...)' rule to "
-                        "distinguish 'monitoring off' vs 'monitoring on "
-                        "with 0 violations'. Multi-field violations on "
-                        "one emit count as 1."
+                        "Total SSE emit payload schema violations. "
+                        "The server counts them only when "
+                        "AIIA_SSE_SCHEMA_VALIDATE is warn or strict, "
+                        "and omits this metric when the toggle is off. "
+                        "Use an 'absent(...)' alert rule to tell "
+                        "'monitoring off' from 'monitoring on "
+                        "with 0 violations'. Multi-field violations "
+                        "on one emit count as 1."
                     ),
                     metric_type="counter",
                 )
@@ -1147,13 +1148,13 @@ def _render_prometheus_metrics() -> str:
                 token_age,
                 help_text=(
                     "Seconds since the API token "
-                    "(network_security.api_token) was last rotated; mirrors "
-                    "GET /api/system/api-token-info age_seconds field. "
-                    "Omitted when no token is "
-                    "configured or api_token_rotated_at is unparseable / "
-                    "in the future; use for alertmanager rules like "
-                    "'aiia_token_age_seconds > 90 * 86400' for stale-token "
-                    "detection per NIST SP 800-63B rotation guidance."
+                    "(network_security.api_token) was last rotated. It matches "
+                    "the age_seconds field of GET /api/system/api-token-info. "
+                    "The metric is absent when no token is set, or when "
+                    "api_token_rotated_at cannot be parsed or is in the future. "
+                    "Use it in alert rules such as "
+                    "'aiia_token_age_seconds > 90 * 86400' to find a stale "
+                    "token (NIST SP 800-63B rotation guidance)."
                 ),
                 metric_type="gauge",
             )
@@ -1170,7 +1171,7 @@ def _render_prometheus_metrics() -> str:
                 _format_prom_metric(
                     "aiia_task_queue_size",
                     int(total),
-                    help_text="Current TaskQueue size (instantaneous, includes pending + active + completed-not-yet-evicted).",
+                    help_text="Current number of tasks in the task queue (instantaneous). It counts pending, active and completed tasks that the server has not removed yet.",
                     metric_type="gauge",
                 )
             )
@@ -1180,7 +1181,7 @@ def _render_prometheus_metrics() -> str:
                 _format_prom_metric(
                     "aiia_task_queue_max",
                     int(max_tasks),
-                    help_text="Configured TaskQueue capacity (max_tasks) for unanswered tasks; answered tasks waiting for cleanup do not count.",
+                    help_text="Configured capacity of the task queue (max_tasks) for unanswered tasks. Answered tasks that wait for cleanup do not count.",
                     metric_type="gauge",
                 )
             )
@@ -1321,9 +1322,8 @@ def _render_prometheus_metrics() -> str:
             "aiia_mcp_tool_calls_total",
             help_text=(
                 "Total MCP tool invocations by tool name and outcome. "
-                "failure means the tool raised an exception; a normal return is "
-                "success (partner of get_mcp_error_stats's "
-                "error_type:method breakdown)."
+                "The outcome is failure when the tool raised an exception, "
+                "and success when it returned normally."
             ),
             metric_type="counter",
             samples=_iter_mcp_tool_call_samples(tool_stats),
@@ -1349,9 +1349,9 @@ def _render_prometheus_metrics() -> str:
             "aiia_mcp_tool_call_duration_seconds",
             help_text=(
                 "MCP tool invocation duration distribution by tool name "
-                "and outcome. Buckets chosen for "
-                "human-in-the-loop feedback latency: 0.1s (instant) "
-                "→ 600s (long research round)."
+                "and outcome. The buckets suit human-in-the-loop "
+                "feedback latency: from 0.1s (instant) "
+                "to 600s (a long research round)."
             ),
             observations=_iter_mcp_tool_latency_histogram_observations(tool_latency),
         )
@@ -1556,6 +1556,9 @@ class SystemRoutesMixin:
     if TYPE_CHECKING:
         app: Flask
         limiter: Any
+        host: str
+        port: int
+        external_base_url: str
 
     def _setup_system_routes(self) -> None:
         @self.app.route("/api/system/open-config-file", methods=["POST"])
@@ -1563,13 +1566,12 @@ class SystemRoutesMixin:
         def open_config_file() -> ResponseReturnValue:
             """用本机 IDE / 默认应用打开当前配置文件
 
-            幂等性：不幂等 (non-idempotent)。每次成功调用都会通过
-            ``subprocess.Popen`` spawn 一个新 child process (即使目标编辑器
-            是 GUI 应用，OS 一般会聚焦已有窗口而非新开窗口，但 server 侧
-            仍会 spawn 新 subprocess，并消耗 PID / fd / 限流配额)。
-            重复点击或自动重试不安全，会浪费 rate-limit (20/min)，并
-            可能让用户看到多次窗口闪烁。客户端须在按钮按下后禁用并
-            cooldown，不要做"网络超时 → 自动重发"重试。
+            不幂等：每次成功调用都会用 ``subprocess.Popen`` 启动一个新的
+            子进程。编辑器是 GUI 应用时，系统通常聚焦已有窗口，而不是新开
+            一个，但服务端仍会启动新进程，并消耗进程号、文件描述符和限流配额。
+            重复点击或自动重试不安全：既浪费限流配额（20 次/分钟），又可能让
+            用户看到窗口多次闪烁。客户端应在按钮按下后禁用它，并冷却一段
+            时间；网络超时后不要自动重发。
 
             ---
             tags:
@@ -1876,6 +1878,10 @@ class SystemRoutesMixin:
                         ``ok``，对应不同的修复建议（前端可选择性国际化）。
                     port:
                       type: integer
+                      description: |
+                        这个 Web UI 实际监听的端口，``suggested_lan_base_url`` 用的也是它。
+                        配置文件里的 ``web_ui.port`` 可能不同：启动 Web UI 的 MCP 服务
+                        可能用了环境变量 ``AI_INTERVENTION_AGENT_WEB_UI_PORT`` 或 ``--port``。
               500:
                 description: 探测 base_url 时出错
                 schema:
@@ -1892,20 +1898,23 @@ class SystemRoutesMixin:
             try:
                 import ai_intervention_agent.server_config as server_config
 
-                effective = server_config.resolve_external_base_url() or ""
+                # 用这个 Web UI 自己监听的地址和端口来算：启动它的 MCP 服务可能用了环境变量
+                # 或 ``--port``，这时 ``web_ui.port`` 写的不是真实端口；MCP 进程按真实端口
+                # 生成推送链接，这里的诊断要和它一致。
+                own = server_config.WebUIConfig.model_construct(
+                    host=self.host,
+                    port=self.port,
+                    external_base_url=self.external_base_url,
+                )
+                effective = server_config.resolve_external_base_url(own) or ""
                 external_safe = (
-                    server_config.resolve_external_base_url(for_external_use=True) or ""
+                    server_config.resolve_external_base_url(own, for_external_use=True)
+                    or ""
                 )
                 is_loopback = bool(
                     effective and server_config.is_loopback_url(effective)
                 )
-
-                cfg = get_config()
-                web_section = cfg.get_section("web_ui") or {}
-                try:
-                    port = int(web_section.get("port", 8080))
-                except (TypeError, ValueError):
-                    port = 8080
+                port = own.port
 
                 suggested_lan: str = ""
                 if is_loopback or not external_safe:
@@ -1946,29 +1955,27 @@ class SystemRoutesMixin:
         @self.app.route("/api/system/ios-a2hs-dismiss", methods=["POST"])
         @self.limiter.limit("10 per minute")
         def ios_a2hs_dismiss() -> ResponseReturnValue:
-            """持久化 iOS「安装到桌面」引导横幅的 dismiss 状态。
+            """记住用户已经关掉 iOS「添加到主屏幕」横幅。
 
             ---
             tags:
               - System
             description: |
-                iOS A2HS 横幅的「永久不再显示」若只写 localStorage，
-                快捷指令「显示网页」（SFSafariViewController）的 localStorage
-                与 Safari 不共享且跨会话不持久，用户每次通过快捷指令打开
-                Web UI 都会重新看到横幅。
+                横幅的「不再显示」若只写进 localStorage，就不够用：快捷指令的
+                「显示网页」（SFSafariViewController）与 Safari 不共享 localStorage，
+                也不跨会话保留，所以用户每次从快捷指令打开 Web UI，都会再看到横幅。
 
-                本端点把 dismiss 写入 ``web_ui.ios_a2hs_hint_dismissed``
-                （config.toml），模板渲染时注入
-                ``window.AIIA_IOS_A2HS_DISMISSED``：任何设备/会话点一次叉，
-                所有后续访问都不再显示（单用户工具的全局语义）。
+                本端点把关闭状态写入 ``web_ui.ios_a2hs_hint_dismissed``
+                （config.toml）。渲染页面时，服务端把它注入为
+                ``window.AIIA_IOS_A2HS_DISMISSED``。在任何设备或会话里点一次叉，
+                之后所有访问都不再显示横幅（这是单用户工具，所以关闭对所有访问生效）。
 
                 幂等：重复调用结果一致（true 只会被写成 true）。
-                任意来源允许调用；横幅本来就只出现在远程 iOS 设备上，
-                限制 loopback 会让功能完全失效；写入内容是固定布尔值，
-                无注入面。
+                任何来源都可以调用：横幅只出现在远程 iOS 设备上，只放行
+                loopback 来源会让它完全失效；写入的是固定的布尔值，没有注入风险。
             responses:
               200:
-                description: dismiss 状态已交给配置管理器保存（写盘走后台定时器；config.toml 被手改坏时只在本进程内生效，应答不报告这一点）
+                description: 关闭状态已交给配置管理器保存（写盘走后台定时器；config.toml 被手改坏时只在本进程内生效，应答不报告这一点）
                 schema:
                   type: object
                   properties:
@@ -1992,7 +1999,7 @@ class SystemRoutesMixin:
                 if not web_section.get("ios_a2hs_hint_dismissed"):
                     web_section["ios_a2hs_hint_dismissed"] = True
                     cfg.update_section("web_ui", web_section)
-                    logger.info("iOS A2HS 横幅已被用户永久关闭（服务端持久化）")
+                    logger.info("用户已关掉 iOS「添加到主屏幕」横幅，状态已写入配置")
                 return jsonify({"success": True})
             except Exception as exc:
                 logger.warning(f"ios-a2hs-dismiss 写入失败: {exc}", exc_info=True)
@@ -2020,7 +2027,7 @@ class SystemRoutesMixin:
             tags:
               - System
             description: |
-                给运维脚本 / 监控系统提供 ``_SSEBus`` 的健康指标快照（MCP 服务器的
+                给运维脚本和监控系统提供 SSE 总线的健康指标快照（MCP 服务器的
                 ``aiia://server/info`` 资源，``sse_bus`` 子块，取的就是本端点；本项目自己的
                 页面、VS Code 面板和扩展不调用它）：
                 ``emit_total`` / ``latest_event_id`` / ``gap_warnings_emitted`` /
@@ -2028,9 +2035,9 @@ class SystemRoutesMixin:
                 ``heartbeat_total`` / ``oversize_drops`` / ``emit_by_type`` /
                 ``latency_ms`` / ``schema_validate_mode`` / ``schema_violation_total``。
 
-                所有字段都是单调累计或瞬时值；caller 可以记两次快照算速率。
-                任意来源的请求都允许查询。这是只读诊断元数据，不暴露任何
-                敏感配置或用户内容（payload 只含计数）。
+                所有字段都是单调累计值或瞬时值；调用方可以记两次快照来算速率。
+                任意来源的请求都允许查询。这是只读诊断数据，不含任何
+                敏感配置或用户内容（响应里只有计数）。
             responses:
               200:
                 description: SSE 总线指标快照
@@ -2041,58 +2048,58 @@ class SystemRoutesMixin:
                       type: boolean
                     emit_total:
                       type: integer
-                      description: emit() 被调用的累计次数
+                      description: 服务端发出事件的累计次数
                     latest_event_id:
                       type: integer
-                      description: 最近一次 emit 分配的 id
+                      description: 最近一个事件的 id
                     gap_warnings_emitted:
                       type: integer
-                      description: subscribe(after_id=...) 命中 evict 分支的累计次数
+                      description: 服务端发出 gap_warning 事件的累计次数（客户端续传时给的事件 id 比历史窗口里最早的事件还旧）
                     backpressure_discards:
                       type: integer
-                      description: emit() 因 queue Full / 积压超阈值踢 subscriber 的累计次数
+                      description: 服务端因订阅者队列已满或积压超过阈值而踢掉订阅者的累计次数
                     subscriber_count:
                       type: integer
                       description: 当前活跃 SSE 订阅者数（瞬时值）
                     history_size:
                       type: integer
-                      description: 当前 history deque 长度（瞬时值，≤ _HISTORY_MAXLEN）
+                      description: 当前 SSE 历史缓冲里的事件数（瞬时值，最多 128）
                     heartbeat_total:
                       type: integer
-                      description: 订阅者的生成器因等待超时而发出 heartbeat 帧的累计次数
+                      description: 服务端因等待超时而发出 heartbeat 帧的累计次数
                     oversize_drops:
                       type: integer
-                      description: 序列化后超过字节上限、被一条 oversize_drop 提示事件顶替的 emit 累计次数
+                      description: 事件序列化后超过字节上限，被一条 oversize_drop 提示事件顶替的累计次数
                     emit_by_type:
                       type: object
-                      description: 事件类型 → emit 累计次数；类型超过 100 种时多出来的计入 __other__
+                      description: 每种事件类型发出的累计次数；类型超过 100 种时，多出来的计入 __other__
                       additionalProperties:
                         type: integer
                     schema_validate_mode:
                       type: string
                       enum: ["off", warn, strict]
-                      description: 环境变量 AIIA_SSE_SCHEMA_VALIDATE 在进程启动时读到的模式；非法取值回落为 off
+                      description: 进程启动时从环境变量 AIIA_SSE_SCHEMA_VALIDATE 读到的模式；取值不合法时按 off 处理
                     schema_violation_total:
                       type: integer
-                      description: 校验开启（warn / strict）时，payload 不符合事件 schema 的 emit 累计次数
+                      description: 校验开启（warn 或 strict）时，内容不符合事件 schema 的事件累计数
                     latency_ms:
                       type: object
                       description: |
-                        emit→deliver 延迟分布快照（基于 ring buffer
-                        最近 ≤512 个样本）。p50_ms / p95_ms 是 ms float（2
-                        位小数），count == 0 时两者均为 null（刚启动还没数据）。
+                        事件从发出到送达订阅者的延迟分布快照，取最近最多 512 个样本。
+                        p50_ms 和 p95_ms 的单位是毫秒（保留 2 位小数）；count 为 0
+                        （刚启动，还没有样本）时两者都是 null。
                       properties:
                         p50_ms:
                           type: number
                           nullable: true
-                          description: 50 分位延迟（ms, float）；count 为 0 时为 null
+                          description: 50 分位延迟（毫秒）；count 为 0 时为 null
                         p95_ms:
                           type: number
                           nullable: true
-                          description: 95 分位延迟（ms, float）；count 为 0 时为 null
+                          description: 95 分位延迟（毫秒）；count 为 0 时为 null
                         count:
                           type: integer
-                          description: 当前 ring buffer 实际样本数
+                          description: 当前参与计算的样本数（最多 512）
               500:
                 description: 读取 SSE 总线快照时出错
                 schema:
@@ -2198,8 +2205,8 @@ class SystemRoutesMixin:
                 * 503（``unhealthy``）：服务有内部问题，K8s readiness probe 应据此
                   判定不发流量给本实例。
 
-                rate-limit 120/min（高于 sse-stats 60/min 和 recent-logs 30/min），
-                因为 K8s probe 默认 10 s 一次，120/min 给两实例共用足够余量。
+                限流 120 次/分钟（高于 sse-stats 的 60 次和 recent-logs 的 30 次），
+                因为 K8s probe 默认 10 s 一次，120 次/分钟给两个实例共用足够余量。
             responses:
               200:
                 description: 服务健康（healthy 或 degraded）
@@ -2355,7 +2362,7 @@ class SystemRoutesMixin:
                 * SSE：计数器 / gauge（含 ``aiia_sse_emit_by_type_total{event_type}``，
                   按 event_type 拆分，与未标签化的 ``aiia_sse_emit_total`` 并存；
                   ``sum(by_type) == overall``），另有 ``aiia_sse_emit_to_deliver_ms{quantile}``
-                  （emit 到送达的耗时，毫秒）
+                  （事件从发出到送达的耗时，毫秒）
                 * Security：``aiia_token_age_seconds`` 镜像
                   ``GET /api/system/api-token-info`` 的 ``age_seconds``；无 token 或
                   时间戳无效时不输出
@@ -2380,8 +2387,8 @@ class SystemRoutesMixin:
                 整端点永远 200，最坏情况返回空 body 让监控发现 "metric 消失"
                 而不是 5xx 拖累 scrape budget。
 
-                rate-limit 120/min（与 health 端点同档），覆盖 Prometheus 默认
-                15 s 抓取 + 多副本余量。
+                限流 120 次/分钟（与 health 端点相同），够 Prometheus 默认
+                15 s 一次的抓取，并给多个副本留出余量。
             responses:
               200:
                 description: Prometheus exposition format（``text/plain; version=0.0.4``）
@@ -2406,13 +2413,13 @@ class SystemRoutesMixin:
             tags:
               - System
             description: |
-                返回 root logger + ``ai_intervention_agent`` 命名空间的当前
-                有效日志级别，以及可被 ``POST`` 接受的 enum 值清单（让 client
-                UI 渲染下拉菜单时不用硬编码）。
+                返回 root logger 和 ``ai_intervention_agent`` 命名空间当前
+                有效的日志级别，以及 ``POST`` 接受的取值清单（客户端界面渲染
+                下拉菜单时不用硬编码）。
 
-                任意来源的请求都允许查询；返回的只是 enum + level 名，
-                没有 PII / 敏感信息。rate-limit 60/min 比 POST 宽松（查询无副
-                作用），但仍设了下限避免被滥用做 health-probe substitute。
+                任意来源的请求都允许查询；返回的只有取值清单和级别名，
+                不含个人信息或敏感信息。限流 60 次/分钟，比 POST 宽松（查询
+                没有副作用），但仍设了上限，避免被滥用来代替健康探针。
             responses:
               200:
                 description: 当前日志级别快照
@@ -2475,21 +2482,18 @@ class SystemRoutesMixin:
             tags:
               - System
             description: |
-                让运维 / 调试场景下不重启 server 就能临时把日志级别拉高
-                （``DEBUG`` 排查具体问题）或拉低（事后恢复 ``WARNING`` 避免
-                stderr 爆量）。
+                不重启服务就能临时调高日志级别（用 ``DEBUG`` 排查具体问题），
+                或调低它（事后恢复 ``WARNING``，避免 stderr 输出过多）。
 
-                幂等性 (idempotent)：本端点收敛幂等。重复用同一个 ``level``
-                调用 N 次，root logger 最终级别一致 (``new_level`` 为第一次
-                设置的值，``old_level`` 反映上一次调用结果)。监控 / 自动化脚本
-                可以安全重试：网络抖动或临时超时后再次发同一请求不会破坏
-                logger 状态。
+                幂等：用同一个 ``level`` 调用多次，root logger 最后的级别相同。
+                ``new_level`` 是这次设置的级别，``old_level`` 是调用前的级别。
+                网络抖动或超时后，监控和自动化脚本可以安全地再发同一个请求，
+                不会破坏 logger 状态。
 
-                副作用 (non-pure)：每次成功调用都会向 SSE bus emit
-                ``log_level_changed`` 事件（监控仪表板能看到「N 秒前又被
-                set 到 DEBUG」），即使 ``new_level`` 与 ``old_level`` 相等。
-                重复调用即使级别未变也会 emit；若将来要 dedupe，应在 SSE bus
-                侧处理，不在本端点 short-circuit。
+                副作用：每次成功调用都会向 SSE 总线发出一个 ``log_level_changed``
+                事件，即使 ``new_level`` 和 ``old_level`` 相等（监控面板能看到
+                「N 秒前又被设成 DEBUG」）。要去重，就在 SSE 总线一侧做，
+                不要让本端点提前返回。
 
                 安全约束：
 
@@ -2502,11 +2506,11 @@ class SystemRoutesMixin:
                   ``CRITICAL`` 5 个 enum 值（大小写不敏感）；其他值返回 400；
                 * 只改 root logger、它的所有 handler 和 ``werkzeug`` logger 的级别，
                   不接受任意 ``logger_name`` 参数（攻击面最小化）；
-                * 修改不持久化：只影响当前进程，重启后回到 env var /
-                  config 控制的初始级别。运维忘记关回去也不会污染 config。
+                * 修改不持久化：只影响当前进程，重启后回到环境变量或配置文件
+                  设定的初始级别。运维忘记改回去，也不会污染配置。
 
-                rate-limit 30/min（与 ``recent-logs`` 同档），属于
-                "偶尔切换" 而不是 "高频调用" 的运维端点。
+                限流 30 次/分钟（与 ``recent-logs`` 相同）。这是偶尔切换用的
+                运维端点，不适合高频调用。
             parameters:
               - in: body
                 name: body
@@ -2536,7 +2540,7 @@ class SystemRoutesMixin:
                       type: string
                       description: 始终为 "root"（本端点只支持 root logger）
               400:
-                description: payload 无效或 level 不在 enum 内
+                description: 请求体无效，或 level 不是 5 个允许值之一
                 schema:
                   type: object
                   properties:
@@ -2652,20 +2656,19 @@ class SystemRoutesMixin:
             tags:
               - System
             description: |
-                生成新的 32-byte URL-safe random token（约 43 字符），写入
-                ``config.toml`` 的 ``[network_security].api_token`` 字段
-                （保留注释 + 原子替换），并通过响应体返回一次新 token。
+                生成新的 32 字节 URL 安全随机 token（约 43 个字符），写入
+                ``config.toml`` 的 ``[network_security].api_token``
+                （保留注释，原子替换），并在响应体里返回这一次的新 token。
 
-                幂等性：不幂等 (non-idempotent)。每次成功调用都生成全新的
-                random token + 时间戳，旧 token 立即失效。重复调用 N 次会
-                产生 N 个新 token (后 N-1 个被废弃)，并触发 N 次 audit 日志。
-                客户端绝对不能重试；网络超时不重发，而应让用户手动确认是否
-                生成成功 (检查 ``GET /api/system/api-token-info`` 的
-                ``rotated_at``)。客户端不可自动重试。
+                不幂等：每次成功调用都生成全新的随机 token 和时间戳，旧 token
+                立即失效。调用 N 次会产生 N 个新 token（前 N-1 个作废），
+                并写 N 条审计日志。客户端不要自动重试：网络超时后不要重发，
+                让用户手动确认是否生成成功（看 ``GET /api/system/api-token-info``
+                的 ``rotated_at``）。
 
-                同一次写入会更新 ``api_token_rotated_at``（ISO-8601 UTC）。
-                ``GET /api/system/api-token-info`` 据此计算 age。清空
-                ``api_token`` 时会联动清空 ``api_token_rotated_at``。
+                同一次写入会更新 ``api_token_rotated_at``（ISO-8601 UTC）；
+                ``GET /api/system/api-token-info`` 用它算 token 的年龄。清空
+                ``api_token`` 时，``api_token_rotated_at`` 也会被清空。
 
                 安全约束：
 
@@ -2674,8 +2677,8 @@ class SystemRoutesMixin:
                   本端点强制要求 loopback。不能用旧 token 直
                   接换新 token，避免「token 已经泄漏 → 攻击者自动续期」
                   这条攻击路径（业界普遍叫做 「token rotation hijacking」）。
-                * rate-limit 5/hour：admin 工具偶尔调，攻击者高频尝试
-                  立即被限流。
+                * 限流 5 次/小时：管理工具只是偶尔调用，攻击者高频尝试
+                  会立即被限流。
                 * 响应体含明文 token：这是 rotation 端点唯一返回时机；
                   admin 必须当场把它复制到 secret manager。后续
                   ``GET /api/system/...`` 端点都不再透出 token。
@@ -2823,8 +2826,8 @@ class SystemRoutesMixin:
                   本端点不透出 token，但 token age 仍是敏感信息
                   （攻击者知道 token 已经用了 89 天可以预测下次 rotation
                   时机）。
-                * rate-limit 30/min：admin 工具可能 poll，单端点
-                  30/min 足够 + 防滥用。
+                * 限流 30 次/分钟：管理工具可能轮询，30 次/分钟
+                  足够，也能防滥用。
 
                 不会返回 token 本身；rotation 端点是唯一返回明文
                 token 的时机。如果你忘了存上次返回的 token，唯一恢复
@@ -2940,7 +2943,7 @@ class SystemRoutesMixin:
         @self.app.route("/api/system/recent-logs", methods=["GET"])
         @self.limiter.limit("30 per minute")
         def recent_logs() -> ResponseReturnValue:
-            """返回 ``enhanced_logging`` ring buffer 里最近 N 条 WARNING 及以上的日志。
+            """返回日志缓冲里最近 N 条 WARNING 及以上的日志。
 
             ---
             tags:
@@ -2950,7 +2953,7 @@ class SystemRoutesMixin:
                 （password / sk- key / ghp_ token 等由 ``LogSanitizer`` 替换为
                 固定占位符）、单条 message 截断到 500 字符。
 
-                ``limit`` query 参数可选，默认 50。只认 1 到 200（ring buffer 容量）的整数；
+                ``limit`` 查询参数可选，默认 50。只认 1 到 200（缓冲容量）的整数；
                 不是整数、小于 1 或大于 200 时按默认 50 处理，不会截成 200。
                 返回顺序按时间正序（旧 → 新）。
 
@@ -2959,9 +2962,9 @@ class SystemRoutesMixin:
                 (1) 不经过 MCP 也能直接看 Web UI 进程的日志（``curl``、监控脚本；本项目
                 自己的页面、VS Code 面板和扩展不调用它）；(2) 默认 20 条不够时可以拿更多。
 
-                任意来源的请求都允许查询；payload 已脱敏，无敏感信息。
-                rate-limit 30/min 比 sse-stats 更紧（最多 200 条，每条 message 最长 500 字符，
-                响应体相对大），避免被滥用做日志爬取。
+                任意来源的请求都允许查询；内容已脱敏，不含敏感信息。
+                限流 30 次/分钟，比 sse-stats 更严（最多 200 条，每条 message 最长
+                500 字符，响应体相对大），避免被滥用来爬日志。
             parameters:
               - in: query
                 name: limit
@@ -2996,7 +2999,7 @@ class SystemRoutesMixin:
                           message:
                             type: string
               500:
-                description: 读取日志 ring buffer 失败
+                description: 读取日志缓冲失败
                 schema:
                   type: object
                   properties:

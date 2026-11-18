@@ -140,6 +140,7 @@ export type I18nKey =
   | "settings.hint.countdownInvalid"
   | "settings.hint.loadFailed"
   | "settings.hint.loadFailedReason"
+  | "settings.hint.loaded"
   | "settings.hint.loading"
   | "settings.hint.macosTestTriggered"
   | "settings.hint.noChange"
@@ -181,7 +182,7 @@ export type I18nKey =
   | "ui.clipboard.empty"
   | "ui.clipboard.insertFailed"
   | "ui.clipboard.inserted"
-  | "ui.clipboard.noCode"
+  | "ui.clipboard.notInserted"
   | "ui.connecting"
   | "ui.copy.failed"
   | "ui.copy.label"
@@ -385,6 +386,7 @@ export const I18N_KEYS: readonly I18nKey[] = [
   "settings.hint.countdownInvalid",
   "settings.hint.loadFailed",
   "settings.hint.loadFailedReason",
+  "settings.hint.loaded",
   "settings.hint.loading",
   "settings.hint.macosTestTriggered",
   "settings.hint.noChange",
@@ -426,7 +428,7 @@ export const I18N_KEYS: readonly I18nKey[] = [
   "ui.clipboard.empty",
   "ui.clipboard.insertFailed",
   "ui.clipboard.inserted",
-  "ui.clipboard.noCode",
+  "ui.clipboard.notInserted",
   "ui.connecting",
   "ui.copy.failed",
   "ui.copy.label",

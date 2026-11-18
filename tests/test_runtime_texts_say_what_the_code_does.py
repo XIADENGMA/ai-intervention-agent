@@ -18,6 +18,7 @@ import re
 import socket
 import subprocess
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any, cast
@@ -962,7 +963,37 @@ class TestTheServerAndConfigTexts:
         assert _clean_api_token("x" * 15) == ""
         assert _clean_api_token("x" * 16) == "x" * 16
         zh = _read(REPO_ROOT / "docs" / "configuration.zh-CN.md")
-        assert "loopback 始终放行。最少 16 字符（更短的丢弃并 warning）" in zh
+        assert (
+            "回环地址始终放行。至少 16 个字符，至多 256 个字符（更短的会被丢弃，" in zh
+        )
+
+    def test_the_token_limits_and_cleaning_are_stated_as_the_code_does_them(
+        self,
+    ) -> None:
+        from ai_intervention_agent.config_modules import network_security
+
+        with mock.patch.object(network_security.logger, "warning") as warned:
+            assert network_security._clean_api_token("x" * 256) == "x" * 256
+            warned.assert_not_called()
+            assert network_security._clean_api_token("x" * 257) == "x" * 256
+            assert warned.call_count == 1
+            cleaned = network_security._clean_api_token("a" * 10 + " \t" + "b" * 10)
+            assert cleaned == "a" * 10 + "b" * 10
+            assert warned.call_count == 2
+
+        zh = _read(REPO_ROOT / "docs" / "configuration.zh-CN.md")
+        assert "更长的只保留前 256 个字符，都记 `WARNING`）。" in zh
+        assert "token 里的空白和控制字符会被去掉，同样记 `WARNING`。" in zh
+        en = _read(REPO_ROOT / "docs" / "configuration.md")
+        assert (
+            "At least 16 and at most 256 characters (a shorter token is dropped, "
+            "and a longer one is cut to its first 256 characters; each is logged "
+            "as a `WARNING`). Whitespace and control characters inside the token "
+            "are removed, also with a `WARNING`." in en
+        )
+        template = _read(REPO_ROOT / "config.toml.default")
+        assert "# 长度要求：至少 16 个字符，至多 256 个字符（" in template
+        assert "# token 里的空白和控制字符会被去掉，同样在日志里警告。" in template
 
     def test_the_legacy_alias_comment_does_not_claim_the_doc_lists_only_its_table(
         self,
@@ -1841,3 +1872,179 @@ class TestThePageScriptComments:
         comment = script[start : script.index("const countdownIsOff", start)]
         assert f'"0s\n  // {words}"' in comment, comment
         assert "auto-resubmit" not in comment
+
+
+class _FallbackScan(HTMLParser):
+    """Collect every English fallback that a template holds next to a ``data-i18n*`` key.
+
+    A ``data-i18n`` element counts when it has text and no child element; the
+    ``data-i18n-title``, ``-placeholder``, ``-alt``, ``-aria-label`` and ``-value``
+    attributes count when the matching attribute is there.
+    """
+
+    ATTRIBUTES = {
+        "data-i18n-title": "title",
+        "data-i18n-placeholder": "placeholder",
+        "data-i18n-alt": "alt",
+        "data-i18n-aria-label": "aria-label",
+        "data-i18n-value": "value",
+    }
+    VOID = frozenset(
+        {
+            "area",
+            "base",
+            "br",
+            "col",
+            "embed",
+            "hr",
+            "img",
+            "input",
+            "link",
+            "meta",
+            "source",
+            "track",
+            "wbr",
+        }
+    )
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.found: list[tuple[int, str, str, str]] = []
+        self._open: list[dict[str, Any]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = {name: value or "" for name, value in attrs}
+        line = self.getpos()[0]
+        for name, target in self.ATTRIBUTES.items():
+            if name in values and target in values:
+                self.found.append((line, name, values[name], values[target]))
+        if self._open:
+            self._open[-1]["has_child"] = True
+        if tag in self.VOID:
+            return
+        self._open.append(
+            {
+                "tag": tag,
+                "key": values.get("data-i18n"),
+                "line": line,
+                "text": [],
+                "has_child": False,
+            }
+        )
+
+    def handle_data(self, data: str) -> None:
+        if self._open:
+            self._open[-1]["text"].append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        while self._open:
+            element = self._open.pop()
+            if element["tag"] == tag:
+                if element["key"] and not element["has_child"]:
+                    self.found.append(
+                        (
+                            element["line"],
+                            "data-i18n",
+                            element["key"],
+                            "".join(element["text"]),
+                        )
+                    )
+                return
+
+
+class TestThePageFallbackTexts:
+    """Until the script loads the locale, the page shows the English text in its HTML.
+
+    The script then replaces that text with the words of the locale. When the two
+    differ, the page changes its words as it loads, and a reader sees the older ones
+    when the script does not run.
+    """
+
+    TEMPLATE = PACKAGE / "templates" / "web_ui.html"
+    EN = PACKAGE / "static" / "locales" / "en.json"
+
+    @staticmethod
+    def _words(data: Any, key: str) -> str | None:
+        for part in key.split("."):
+            if not isinstance(data, dict) or part not in data:
+                return None
+            data = data[part]
+        return data if isinstance(data, str) else None
+
+    def _compared(self) -> tuple[int, list[str]]:
+        scan = _FallbackScan()
+        scan.feed(_read(self.TEMPLATE))
+        en = json.loads(_read(self.EN))
+        compared = 0
+        differ: list[str] = []
+        for line, kind, key, fallback in scan.found:
+            words = self._words(en, key)
+            # A key that en.json lacks is the business of the used-keys test. A value
+            # with ``{`` takes a parameter that only the script knows. A value with
+            # a character beyond ASCII is a language name: the CJK gate keeps those
+            # out of the template.
+            if words is None or "{" in words or not words.isascii():
+                continue
+            compared += 1
+            if " ".join(fallback.split()) != " ".join(words.split()):
+                differ.append(
+                    f"line {line}: {kind}={key}: the page says {fallback!r}, "
+                    f"en.json says {words!r}"
+                )
+        return compared, differ
+
+    def test_every_fallback_is_the_english_text_of_its_key(self) -> None:
+        compared, differ = self._compared()
+        assert not differ, "\n".join(differ)
+        assert compared > 130, f"the scan found only {compared} fallbacks"
+
+
+class TestTheManualTestVerdicts:
+    """When ``manual_test.py`` prints that a check failed, its verdict says failed too."""
+
+    def _parallel_verdict(self, monkeypatch: pytest.MonkeyPatch, launch: Any) -> bool:
+        from ai_intervention_agent import server
+
+        with mock.patch.object(sys, "path", list(sys.path)):
+            module = _script("manual_test")
+        monkeypatch.setattr(server, "launch_feedback_ui", launch)
+        monkeypatch.setattr(
+            module, "time", SimpleNamespace(sleep=lambda _seconds: None)
+        )
+        monkeypatch.setattr(module.TestConfig, "PARALLEL_THREAD_JOIN_TIMEOUT", 30)
+        return bool(module.test_parallel_tasks())
+
+    def test_tasks_that_never_finish_fail_the_parallel_check(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        def never_answered(**_given: Any) -> None:
+            return None
+
+        assert self._parallel_verdict(monkeypatch, never_answered) is False
+
+    def test_tasks_that_finish_pass_the_parallel_check(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        def answered(**_given: Any) -> dict[str, Any]:
+            return {"selected_options": ["done"]}
+
+        assert self._parallel_verdict(monkeypatch, answered) is True
+
+
+class TestTheFollowUpRowLabelsOfTheChineseLocales:
+    """A row label says what the row is, as the English label does: an auto-reply."""
+
+    AUTO_REPLY = {"zh-CN": "自动回复", "zh-TW": "自動回覆"}
+    ROW_KEYS = ("followupRound", "followupMoveUp", "followupMoveDown", "followupRemove")
+
+    def test_the_follow_up_row_labels_say_auto_reply(self) -> None:
+        for language, word in self.AUTO_REPLY.items():
+            places = {
+                "page": _locale(language)["settings"],
+                "panel": _panel_locale(language)["settings"]["feedback"],
+            }
+            for where, texts in places.items():
+                for key in self.ROW_KEYS:
+                    text = texts[key]
+                    assert word in text, f"{language} {where} {key}: {text!r}"
+                    assert "{{number}}" in text, f"{language} {where} {key}: {text!r}"

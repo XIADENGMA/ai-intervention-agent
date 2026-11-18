@@ -25,6 +25,9 @@ QUICK_START_TITLE = {"en": "Quick start", "zh-CN": "快速开始"}
 DOCUMENTATION_TITLE = {"en": "Documentation", "zh-CN": "文档"}
 SERVER_NAME = "ai-intervention-agent"
 RAW_BASE = "https://raw.githubusercontent.com/xiadengma/ai-intervention-agent/main/"
+# README.md is the PyPI description and PyPI does not resolve relative targets, so it links with
+# absolute addresses; README.zh-CN.md is not on PyPI and keeps relative ones.
+DOC_BASE = "https://github.com/xiadengma/ai-intervention-agent/blob/main/"
 
 
 # helpers
@@ -153,6 +156,14 @@ def _python_floor() -> str:
     return _must_match(r">=\s*(\d+\.\d+)", requires).group(1)
 
 
+def _language_badge_href(href: str) -> str:
+    """The language badges point at the two READMEs; the English page writes them as absolute addresses."""
+    name = href.removeprefix(DOC_BASE)
+    if href.startswith(DOC_BASE) and name in ("README.md", "README.zh-CN.md"):
+        return f"./{name}"
+    return href
+
+
 def _shield_badges(lang: str) -> list[tuple[str, dict[str, str]]]:
     """页首所有 shields.io 徽章：``(链接, <img> 属性)``，按出现顺序。"""
     badges: list[tuple[str, dict[str, str]]] = []
@@ -161,7 +172,7 @@ def _shield_badges(lang: str) -> list[tuple[str, dict[str, str]]]:
     ):
         img = dict(re.findall(r'([\w-]+)="([^"]*)"', attrs))
         if img.get("src", "").startswith("https://img.shields.io/"):
-            badges.append((href, img))
+            badges.append((_language_badge_href(href), img))
     return badges
 
 
@@ -281,7 +292,8 @@ def test_documentation_lists_support_and_security(lang: str) -> None:
     documentation = _section(_text(lang), DOCUMENTATION_TITLE[lang])
     for stem in ("SUPPORT", "SECURITY"):
         relative = f".github/{stem}{suffix}.md"
-        assert f"]({relative})" in documentation, f"[{lang}] {relative} not linked"
+        target = DOC_BASE + relative if lang == "en" else relative
+        assert f"]({target})" in documentation, f"[{lang}] {relative} not linked"
         assert (ROOT / relative).is_file(), f"{relative} does not exist"
 
 

@@ -139,7 +139,7 @@ class TestImagePreviewI18nKeyExists(unittest.TestCase):
             missing,
             [],
             f"page.imagePreview 缺失于 locale(s): {missing}。"
-            f"i18n lockstep（CONTRIBUTING §3.quater）",
+            "三个语言文件必须同步（见 .github/CONTRIBUTING.md 的 Translations 一节）",
         )
 
 

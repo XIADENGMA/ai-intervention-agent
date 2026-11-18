@@ -890,13 +890,13 @@ function _resolveSseStatusLabel(state) {
   var fallback;
   if (state === SSE_STATUS_CONNECTED) {
     key = "page.sseStatus.connected";
-    fallback = "Connected";
+    fallback = "Connected. Live updates are on.";
   } else if (state === SSE_STATUS_RECONNECTING) {
     key = "page.sseStatus.reconnecting";
     fallback = "Reconnecting…";
   } else {
     key = "page.sseStatus.disconnected";
-    fallback = "Disconnected";
+    fallback = "Disconnected. Retrying automatically.";
   }
   var v;
   if (key === "page.sseStatus.connected") {
@@ -3182,7 +3182,9 @@ function calculateTaskCountdownRemaining(taskId, entry) {
     return Math.max(0, Math.floor(deadline - adjustedNow));
   }
 
-  return entry.remaining - 1;
+  // The count stops at 0 here as well: the page holds at 0 while the reviewer types, and a
+  // task without a deadline must not show -1, -2, ... in the ring and its tooltip.
+  return Math.max(0, entry.remaining - 1);
 }
 
 function hasRunningTaskCountdowns() {
@@ -3787,10 +3789,15 @@ function showNewTaskVisualHint(count) {
   iconWrapper.innerHTML = createSvg;
   hint.appendChild(iconWrapper);
 
+  // ``_t`` answers with the key when it has no entry, and a hint must not show a key.
+  const counted = _t("page.noContent.newTasks", { count: count });
   const label = document.createElement("span");
   label.textContent =
-    _t("page.noContent.newTasks", { count: count }) ||
-    "Received " + count + " new feedback requests";
+    typeof counted === "string" &&
+    counted.length > 0 &&
+    counted !== "page.noContent.newTasks"
+      ? counted
+      : "Received " + count + " new " + (count === 1 ? "question" : "questions");
   hint.appendChild(label);
 
   document.body.appendChild(hint);

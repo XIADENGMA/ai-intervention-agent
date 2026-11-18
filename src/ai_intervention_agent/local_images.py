@@ -6,8 +6,8 @@ image whose destination is a path on its own machine, for example
 the Web UI must never read a file because a path arrived over HTTP
 (``POST /api/tasks`` is open to every allowed network). So the MCP process, which
 runs next to the files, reads the bytes and ships them with the task, rewrites
-each reference to ``/api/tasks/<task_id>/images/<n>``, and the Web UI only serves
-what it was handed.
+each reference it could read to ``/api/tasks/<task_id>/images/<n>``, and the Web UI
+only serves what it was handed.
 
 What may be read is deliberately narrow:
 
@@ -27,7 +27,10 @@ A reference that cannot be honored is replaced by a one-line text placeholder
 that names the reason, so the person reading the prompt knows what is missing;
 references that are not local (``http(s):``, ``data:``, ``#fragment``) are left
 alone. Only the inline syntaxes ``![alt](dest "title")`` and ``<img src="...">``
-are recognized, and nothing inside fenced code or inline code is touched.
+are recognized, and nothing inside fenced code or inline code is touched. A prompt
+is scanned only so far: the first :data:`_MAX_REFS_SCANNED` Markdown images and the
+first :data:`_MAX_REFS_SCANNED` ``<img>`` tags are looked at; later ones stay as
+they are.
 
 Raw HTML is shown as text everywhere the message is drawn, so an ``<img>`` tag
 that is read cannot stay a tag: the whole tag becomes a Markdown image with the
@@ -44,6 +47,7 @@ import html
 import os
 import re
 import stat
+from array import array
 from bisect import bisect_right
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -93,6 +97,7 @@ _SCHEME_RE: Final = re.compile(r"[A-Za-z][A-Za-z0-9+.\-]*:")
 _DRIVE_RE: Final = re.compile(r"[A-Za-z]:[\\/]")
 _WINDOWS_URI_DRIVE_RE: Final = re.compile(r"/[A-Za-z]:")
 _FENCE_RE: Final = re.compile(r"(`{3,}|~{3,})([^\n]*)")
+_BACKTICK_RUN_RE: Final = re.compile(r"`+")
 _PARAGRAPH_BREAK_RE: Final = re.compile(r"\n[ \t]*\n")
 _PLACEHOLDER_UNSAFE_RE: Final = re.compile(r"[`|\x00-\x1f\x7f]")
 _ALT_CONTROL_RE: Final = re.compile(r"[\x00-\x1f\x7f]")
@@ -357,35 +362,40 @@ def _code_ranges(text: str) -> list[tuple[int, int]]:
 
 
 def _inline_code_spans(paragraph: str, offset: int) -> list[tuple[int, int]]:
+    """Half-open spans of the inline code in one paragraph.
+
+    A span opens at a run of backticks and closes at the next run of exactly the
+    same length. A run without such a partner is plain text. Each run learns its
+    partner in one pass from the end, so the cost grows with the length of the
+    paragraph. A paragraph made of runs of every length cannot make each opener
+    scan the rest of the text again (the prompt comes from the agent and may be
+    a megabyte long).
+    """
+    if "`" not in paragraph:
+        return []
+    starts = array("L")
+    ends = array("L")
+    for run in _BACKTICK_RUN_RE.finditer(paragraph):
+        starts.append(run.start())
+        ends.append(run.end())
+    count = len(starts)
+    if count < 2:
+        return []
+    partner = array("l", [-1]) * count
+    last_with_length: dict[int, int] = {}
+    for number in range(count - 1, -1, -1):
+        size = ends[number] - starts[number]
+        partner[number] = last_with_length.get(size, -1)
+        last_with_length[size] = number
     spans: list[tuple[int, int]] = []
-    length = len(paragraph)
-    index = 0
-    while True:
-        opener = paragraph.find("`", index)
-        if opener < 0:
-            break
-        run_end = opener
-        while run_end < length and paragraph[run_end] == "`":
-            run_end += 1
-        run = run_end - opener
-        scan = run_end
-        close = -1
-        while True:
-            candidate = paragraph.find("`", scan)
-            if candidate < 0:
-                break
-            candidate_end = candidate
-            while candidate_end < length and paragraph[candidate_end] == "`":
-                candidate_end += 1
-            if candidate_end - candidate == run:
-                close = candidate_end
-                break
-            scan = candidate_end
+    number = 0
+    while number < count:
+        close = partner[number]
         if close < 0:
-            index = run_end
-        else:
-            spans.append((offset + opener, offset + close))
-            index = close
+            number += 1
+            continue
+        spans.append((offset + starts[number], offset + ends[close]))
+        number = close + 1
     return spans
 
 
@@ -693,8 +703,9 @@ def _html_attribute(tag: str, wanted: str) -> str:
     The first attribute of that name wins and a missing or value-less one is
     empty. A quoted value ends at its closing quote, so the text inside one
     attribute's value never passes for another attribute. One pass, no nested
-    scanning: a tag is at most :data:`_MAX_IMG_TAG_CHARS` characters long and
-    up to :data:`_MAX_REFS_SCANNED` of them are read per prompt.
+    scanning: the part of a tag between ``<img`` and ``>`` is at most
+    :data:`_MAX_IMG_TAG_CHARS` characters long and up to :data:`_MAX_REFS_SCANNED`
+    tags are read per prompt.
     """
     length = len(tag)
     index = 4
@@ -754,8 +765,10 @@ def prepare_prompt_images(
     Every readable image becomes an entry of ``images``: a Markdown image keeps
     its text and only its destination is rewritten to :func:`image_url`, an
     ``<img>`` tag is replaced as a whole by a Markdown image (see
-    :func:`_markdown_image`). Every other local reference becomes a text
-    placeholder. ``roots`` are the already resolved allowed folders (see
+    :func:`_markdown_image`). Every other local reference that is looked at
+    becomes a text placeholder; the references past the scan limit
+    (:data:`_MAX_REFS_SCANNED` per syntax) are not looked at and stay as they
+    are. ``roots`` are the already resolved allowed folders (see
     :func:`resolve_allowed_dirs`).
     """
     refs = _find_refs(prompt)

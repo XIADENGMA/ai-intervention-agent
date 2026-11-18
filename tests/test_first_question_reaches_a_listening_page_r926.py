@@ -730,7 +730,7 @@ class TestTheSourcesAgree(unittest.TestCase):
         self.assertIn("up to 5s while the server<br/>cannot be reached", en)
         self.assertIn("连不上服务时最长 5s", zh)
         self.assertIn("**The first question.**", en)
-        self.assertIn("**第一个问题。**", zh)
+        self.assertIn("**第一个提问。**", zh)
         self.assertIn("sessionStorage", en)
         self.assertIn("sessionStorage", zh)
 
