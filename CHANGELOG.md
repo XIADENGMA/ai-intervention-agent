@@ -288,6 +288,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   through `shlex.quote`, so spaces or apostrophes stay in one argument.
 - `scripts/manual_test.py --timeout` sets `backend_max_wait` (10-7200, default 600), and its help
   and printed configuration match the loader.
+- A save of one setting, and `POST /api/system/rotate-api-token`, no longer rewrite the keys that did
+  not change. Before, `allowed_networks` lost its line breaks and the comments between its items,
+  and a string in single quotes got double quotes, so the first token made a messy diff.
 
 #### Notifications
 

@@ -70,6 +70,40 @@ def _same_toml_data(left: Any, right: Any) -> bool:
     return isinstance(left, bool) == isinstance(right, bool) and left == right
 
 
+def _identical_toml_data(left: Any, right: Any) -> bool:
+    """Same data and the same TOML types: ``2`` is not ``2.0`` and ``true`` is not ``1``.
+
+    ``_same_toml_data`` answers "does the file mean the same". This one answers "can the writer
+    leave the key alone". A key that changes its type must be written.
+    """
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(
+            _identical_toml_data(value, right[key]) for key, value in left.items()
+        )
+    if isinstance(left, list | tuple) and isinstance(right, list | tuple):
+        return len(left) == len(right) and all(
+            _identical_toml_data(a, b) for a, b in zip(left, right, strict=True)
+        )
+    return type(left) is type(right) and _same_toml_data(left, right)
+
+
+def _file_already_says(existing: Any, value: Any) -> bool:
+    """Does the file already hold ``value`` under this key?
+
+    ``table[key] = value`` builds the key again from plain data. A list that the person wrote on
+    several lines, with a comment after each item, comes out on one line without the comments, and
+    a string comes out with another kind of quotes. A save that changes one setting must not do
+    that to the settings next to it, so the writer skips a key whose value did not change.
+    """
+    unwrap = getattr(existing, "unwrap", None)
+    if not callable(unwrap):
+        return False
+    try:
+        return _identical_toml_data(unwrap(), value)
+    except Exception:
+        return False
+
+
 def _contains_toml_data(whole: Any, part: Any) -> bool:
     """``whole`` 是否包含 ``part``：``part`` 是表就逐键包含（``whole`` 里多出来的键不管），其余要相同。"""
     if isinstance(part, dict):
@@ -200,6 +234,9 @@ class TomlEngineMixin:
     ) -> None:
         """递归更新 tomlkit 的表（Table 或 OutOfOrderTableProxy），已有的键原地改，新键写在最后一个键值之后（保留格式/注释）。
 
+        值没有变的键不碰（``_file_already_says``）：保存一个设置时，旁边的多行列表、列表项后的注释、
+        字符串的引号写法都保持原样。
+
         不能把一段拼成的表整段换成 dict：tomlkit 会沿用原来点号键的写法，输出 ``[notification]`` 后面
         接着 ``notification.sound_volume = 58``，读回可能是自嵌套表，设置丢失。
         """
@@ -208,7 +245,7 @@ class TomlEngineMixin:
                 existing = table[key]
                 if isinstance(value, dict) and isinstance(existing, _TABLE_LIKE):
                     TomlEngineMixin._update_toml_table(existing, value)
-                else:
+                elif not _file_already_says(existing, value):
                     table[key] = value
             else:
                 TomlEngineMixin._add_toml_key(table, key, value)
