@@ -87,6 +87,7 @@ MCP 服务端和它启动的 Web UI 各自每 2 秒检查一次配置文件的�
 | `feedback.*`                                                                                                                 | MCP 服务端：每次反馈请求。Web UI：使用默认倒计时的未完成任务在页面加载后约 2 秒内跟随 `frontend_countdown`                          |
 | `web_ui.language`                                                                                                            | 约 2 秒内。已经打开的 Web UI 页面只弹出提示，刷新后才换语言；VS Code 面板自己切换                                                    |
 | `web_ui.http_request_timeout`、`http_max_retries`                                                                            | MCP 服务端：HTTP 客户端会重建，下一次请求使用新值                                                                                   |
+| `web_ui.replace_older_web_ui`                                                                                                | MCP 服务端：下一次反馈请求就用新值                                                                                                  |
 | `network_security.allowed_networks`、`blocked_ips`、`access_control_enabled`、`trusted_proxy_hops`、`api_token`              | 正在运行的 Web UI 约 2 秒内应用新规则                                                                                               |
 | `web_ui.external_base_url`                                                                                                             | 通知里的链接无需重启即可跟随文件。Web UI 接受哪些主机名只在启动时读一次：为反向代理设置它之后，请重启 MCP 服务端                    |
 | `web_ui.port`、`network_security.bind_interface`、`network_security.trusted_hosts`、`mdns.*`、`web_ui.log_level`、`notification.debug` | 进程启动时读取一次：请重启 MCP 服务端                                                                                               |
@@ -346,6 +347,7 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 | `log_level`            | string  | `"WARNING"` | MCP 服务端和 Web UI 进程的日志级别，各自在启动时读取一次，所以修改后需要重启 MCP 服务端。大小写不敏感，有效值：`"DEBUG"` / `"INFO"` / `"WARNING"` / `"ERROR"` / `"CRITICAL"`。可被环境变量 `AI_INTERVENTION_AGENT_LOG_LEVEL` 覆盖（环境变量优先）。VS Code 扩展使用方应改 VS Code 设置里的 `ai-intervention-agent.logLevel`（独立维度）。 |
 | `external_base_url`    | string  | `""`        | 通知点击跳转使用的外部 Web UI 基地址，例如 `http://ai.local:8080`。留空时，mDNS 开启则回退到 `http://{mdns.hostname}:{port}`，否则回退到监听地址 `http://{bind_interface}:{port}`（`0.0.0.0` 按 `localhost` 处理）。回环或通配地址不会用作点击链接，所以默认配置（`127.0.0.1`、mDNS 关闭）下 Bark 推送不带链接 |
 | `ios_a2hs_hint_dismissed` | boolean | `false`  | iOS「添加到主屏幕」横幅是否已关闭；用户关闭横幅时，经 `POST /api/system/ios-a2hs-dismiss` 写入（快捷指令的网页视图不保存 localStorage）。改回 `false` 可再显示。 |
+| `replace_older_web_ui` | boolean | `true`    | 新版 MCP 服务发现端口上有一个旧版 Web UI，它在本机、又没有任何任务（没有在等的、在显示的，也没有刚回答完的）时，会停掉它并起一个自己这个版本的。`false`：永远不停它，MCP 服务继续使用它，并记一次点名这个键的 `WARNING`。只有 MCP 服务读它，下一次反馈请求就生效。见[故障排查 第 1 条](troubleshooting.zh-CN.md#1-web-ui-启动失败端口被占用) |
 
 ### `network_security`（网络安全）
 

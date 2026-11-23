@@ -18,6 +18,7 @@ stops it when there is none. Each rule below is a reason not to touch a program:
 5. Once per port in a process. A Web UI that refuses, or does not go away, is not asked again with
    every tool call.
 6. A failure is never an error for the caller: the Web UI is reused, as before this change.
+7. ``web_ui.replace_older_web_ui = false`` turns the whole step off: no look at the tasks, no stop.
 
 The Web UI is played by a small server on a real port, and by the real routes of the Web UI on a
 real port. ``start_web_service`` and ``keep_web_ui_lease`` are stand-ins: no process starts.
@@ -41,6 +42,7 @@ import pytest
 from werkzeug.serving import BaseWSGIServer, make_server
 
 import ai_intervention_agent.service_manager as sm
+from ai_intervention_agent.config_manager import ConfigManager
 from ai_intervention_agent.server_config import WebUIConfig
 from ai_intervention_agent.task_queue import TaskQueue
 from ai_intervention_agent.web_ui import WebFeedbackUI, get_project_version
@@ -831,6 +833,231 @@ class TestCallsThatRunTogether:
         assert old.closes_asked() == 1
 
 
+# ───────────────────────────── the switch ─────────────────────────────
+
+
+def switched(port: int, *, on: bool) -> WebUIConfig:
+    return WebUIConfig(host="127.0.0.1", port=port, replace_older_web_ui=on)
+
+
+class TestTheSwitchValue:
+    @pytest.mark.parametrize(
+        "value",
+        [
+            False,
+            0,
+            0.0,
+            "false",
+            "False",
+            "FALSE",
+            " false ",
+            "0",
+            "no",
+            "No",
+            "n",
+            "off",
+            "OFF",
+            "Disabled",
+        ],
+        ids=repr,
+    )
+    def test_what_turns_it_off(self, value: object) -> None:
+        assert sm._switch_is_on(value) is False
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            True,
+            1,
+            2,
+            -1,
+            0.5,
+            "true",
+            "TRUE",
+            "1",
+            "yes",
+            "on",
+            "y",
+            "",
+            "  ",
+            "maybe",
+            "falsey",
+            "nope",
+            None,
+            [],
+            {},
+            pytest.param(object(), id="an-object"),
+        ],
+        ids=repr,
+    )
+    def test_everything_else_leaves_it_on(self, value: object) -> None:
+        assert sm._switch_is_on(value) is True
+
+    def test_it_is_on_in_a_config_that_says_nothing(self) -> None:
+        assert WebUIConfig(host="127.0.0.1", port=8080).replace_older_web_ui is True
+
+
+class TestTheSwitchComesFromTheFile:
+    @pytest.fixture(autouse=True)
+    def _no_environment_and_no_old_cache(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> Iterator[None]:
+        for name in (
+            sm._ENV_WEB_UI_HOST,
+            sm._ENV_WEB_UI_PORT,
+            sm._ENV_WEB_UI_LANGUAGE,
+        ):
+            monkeypatch.delenv(name, raising=False)
+        sm.invalidate_web_ui_config_cache()
+        yield
+        sm.invalidate_web_ui_config_cache()
+
+    def load(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, web_ui: str
+    ) -> WebUIConfig:
+        """``get_web_ui_config()`` for a real ``config.toml`` whose ``[web_ui]`` holds ``web_ui``."""
+        path = tmp_path / "config.toml"
+        path.write_text(f"[web_ui]\n{web_ui}\n", encoding="utf-8")
+        manager = ConfigManager(str(path))
+        monkeypatch.setattr(sm, "get_config", lambda: manager)
+        sm.invalidate_web_ui_config_cache()
+        config, _ = sm.get_web_ui_config()
+        return config
+
+    def test_a_file_without_the_key_leaves_it_on(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        assert self.load(monkeypatch, tmp_path, "port = 8080").replace_older_web_ui
+
+    def test_false_turns_it_off(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        config = self.load(monkeypatch, tmp_path, "replace_older_web_ui = false")
+
+        assert config.replace_older_web_ui is False
+
+    def test_true_leaves_it_on(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        config = self.load(monkeypatch, tmp_path, "replace_older_web_ui = true")
+
+        assert config.replace_older_web_ui is True
+
+    @pytest.mark.parametrize("word", ["no", "off", "0", "false", "n"])
+    def test_a_word_for_no_turns_it_off(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, word: str
+    ) -> None:
+        config = self.load(monkeypatch, tmp_path, f'replace_older_web_ui = "{word}"')
+
+        assert config.replace_older_web_ui is False
+
+    @pytest.mark.parametrize("value", ['"maybe"', '"nonsense"', "[]", "3.5"])
+    def test_a_value_that_means_nothing_leaves_it_on_and_breaks_nothing(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, value: str
+    ) -> None:
+        config = self.load(monkeypatch, tmp_path, f"replace_older_web_ui = {value}")
+
+        assert config.replace_older_web_ui is True
+
+    def test_the_template_names_the_key_with_the_default_of_the_code(self) -> None:
+        template = (REPO / "config.toml.default").read_text(encoding="utf-8")
+
+        assert "\nreplace_older_web_ui = true\n" in template
+
+
+class TestTheSwitchOff:
+    def test_the_old_web_ui_is_reused_and_nothing_is_asked_about_its_tasks(
+        self, old_web_ui: Callable[..., OldWebUi], calls: Calls, said: Said
+    ) -> None:
+        old = old_web_ui()
+
+        ensure(switched(old.port, on=False))
+
+        stays(old, calls)
+        assert old.requests == [("GET", "/api/health")]
+
+    def test_the_warning_names_the_key_and_both_releases(
+        self, old_web_ui: Callable[..., OldWebUi], calls: Calls, said: Said
+    ) -> None:
+        old = old_web_ui()
+
+        ensure(switched(old.port, on=False))
+
+        (line,) = said.warnings
+        assert "web_ui.replace_older_web_ui" in line
+        assert "false" in line and "true" in line
+        assert OLD in line and OWN in line
+
+    def test_the_warning_comes_once_however_often_the_tools_are_called(
+        self, old_web_ui: Callable[..., OldWebUi], calls: Calls, said: Said
+    ) -> None:
+        old = old_web_ui()
+        config = switched(old.port, on=False)
+
+        for _ in range(4):
+            ensure(config)
+
+        assert len(said.warnings) == 1
+        assert old.requests == [("GET", "/api/health")] * 4
+        assert calls.keep.call_count == 4
+
+    def test_a_busy_web_ui_is_not_asked_about_its_tasks_either(
+        self, old_web_ui: Callable[..., OldWebUi], calls: Calls, said: Said
+    ) -> None:
+        old = old_web_ui(tasks_answer=(200, task_list(2)))
+
+        ensure(switched(old.port, on=False))
+
+        assert ("GET", "/api/tasks") not in old.requests
+        (line,) = said.warnings
+        assert "web_ui.replace_older_web_ui" in line
+        assert "还有任务没处理完" not in line
+
+    def test_the_try_of_the_port_is_not_used_up(
+        self, old_web_ui: Callable[..., OldWebUi], calls: Calls
+    ) -> None:
+        old = old_web_ui()
+
+        ensure(switched(old.port, on=False))
+        ensure(switched(old.port, on=False))
+        assert old.closes_asked() == 0
+
+        ensure(switched(old.port, on=True))
+
+        assert old.closes_asked() == 1
+        calls.start.assert_called_once()
+
+    @pytest.mark.parametrize(
+        "version", [OWN, "1.11.0", None, "unknown", "main", ""], ids=repr
+    )
+    def test_a_web_ui_that_is_not_older_gets_the_warning_it_always_got(
+        self,
+        old_web_ui: Callable[..., OldWebUi],
+        calls: Calls,
+        said: Said,
+        version: object,
+    ) -> None:
+        old = old_web_ui(version=version)
+
+        ensure(switched(old.port, on=False))
+
+        stays(old, calls)
+        assert old.requests == [("GET", "/api/health")]
+        assert all("replace_older_web_ui" not in line for line in said.warnings)
+
+
+class TestTheSwitchOnIsTheDefault:
+    def test_an_idle_older_web_ui_is_replaced_without_any_setting(
+        self, old_web_ui: Callable[..., OldWebUi], calls: Calls
+    ) -> None:
+        old = old_web_ui()
+
+        ensure(config_for(old.port))
+
+        assert old.closes_asked() == 1
+        calls.start.assert_called_once()
+
+
 # ───────────────────── the real routes of the Web UI ─────────────────────
 
 
@@ -957,12 +1184,14 @@ class TestTheGuidesSayWhatTheCodeDoes:
             "holds no task",
             "A Web UI that you started by hand counts too",
             "Each MCP process does this at most once per port",
+            "Set `web_ui.replace_older_web_ui = false` to turn this off",
         ),
         "docs/troubleshooting.zh-CN.md": (
             "MCP 服务会停掉它，再起一个自己这个版本的",
             "没有任何任务",
             "你手动启动的 Web UI 也算",
             "每个 MCP 进程对同一个端口最多这样换一次",
+            "要关掉这个行为，设置 `web_ui.replace_older_web_ui = false`",
         ),
     }
 
@@ -973,3 +1202,12 @@ class TestTheGuidesSayWhatTheCodeDoes:
 
         for sentence in self.SENTENCES[path]:
             assert "".join(sentence.split()) in text, f"{path} does not say: {sentence}"
+
+    @pytest.mark.parametrize(
+        "path", ["docs/configuration.md", "docs/configuration.zh-CN.md"]
+    )
+    def test_the_configuration_guide_lists_the_key_twice(self, path: str) -> None:
+        """Once for when an edit takes effect, once in the table of the ``web_ui`` keys."""
+        text = (REPO / path).read_text(encoding="utf-8")
+
+        assert text.count("replace_older_web_ui") == 2

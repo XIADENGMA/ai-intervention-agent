@@ -121,6 +121,14 @@ TCP 端口检查，验证服务是否在监听
 这种组合一直能用，所以只提醒。任何一边读不到版本号就不比较
 （老版本的 ``/api/health`` 没有 ``version``）。``kept`` 说明为什么没有换掉它。
 
+### `_switch_is_on(value: object) -> bool`
+
+A switch of ``config.toml`` that is on unless the file clearly says it is off.
+
+Off are ``False``, ``0`` and the words ``false``, ``0``, ``no``, ``n``, ``off`` and
+``disabled`` in any case. A missing key, ``None`` or a value that means nothing leaves the
+switch on, so a typo never turns a feature off, and a bad value never raises.
+
 ### `reset_web_ui_check_memory_for_testing() -> None`
 
 Forget which Web UI notes were logged and which ports were tried for a replacement.
@@ -345,6 +353,10 @@ singleton lookup；未传入时保持历史行为。
 ``/api/health`` 的响应必须是本服务的（见 ``_is_this_web_ui``）才算“已经在运行”；
 别的程序占着端口并回 200 时走启动流程，``start_web_service`` 发现端口被占用后
 抛 ``port_in_use``，而不是把任务发给那个程序。
+
+已在运行的 Web UI 比本 MCP 服务旧、在本机、又没有任何任务时，会被停掉并换成当前版本
+（``_replace_older_web_ui``）。``web_ui.replace_older_web_ui`` 为 false 时不换：继续复用它，
+并提醒一次。
 
 端口上没有监听进程时不发 HTTP 健康检查，直接尝试启动 Web UI，避免 httpx 对
 “连接被拒绝”的多轮重试拖长冷启动等待。

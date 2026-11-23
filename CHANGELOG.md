@@ -33,6 +33,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   until it works, so a Web UI that runs for days is never left without `ai.local` after a bad hour.
   The first six failures are logged; later ones only go to the debug log.
   `mdns.auto_refresh = false` turns this off.
+- `web_ui.replace_older_web_ui` (default `true`) turns the replacement of an idle Web UI of an older
+  release on or off. With `false`, the MCP server keeps the old Web UI and logs one `WARNING` that
+  names the key. An edit applies at the next feedback request.
 
 ### Changed
 

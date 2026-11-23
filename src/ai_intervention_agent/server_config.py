@@ -75,7 +75,8 @@ class WebUIConfig(BaseModel):
     """Web UI 服务配置。
 
     字段：host、port、language、timeout（配置文件里的键是 ``http_request_timeout``）、
-    max_retries、retry_delay、external_base_url、mdns_hostname、trusted_hosts。
+    max_retries、retry_delay、external_base_url、mdns_hostname、trusted_hosts、
+    replace_older_web_ui。
     """
 
     PORT_MIN: ClassVar[int] = 1
@@ -100,6 +101,8 @@ class WebUIConfig(BaseModel):
     external_base_url: str = ""
     mdns_hostname: str = "ai.local"
     trusted_hosts: list[str] = Field(default_factory=list)
+    replace_older_web_ui: bool = True
+    """``web_ui.replace_older_web_ui``：空闲的旧版 Web UI 要不要被换成本 MCP 服务的版本。"""
 
     @field_validator("language")
     @classmethod

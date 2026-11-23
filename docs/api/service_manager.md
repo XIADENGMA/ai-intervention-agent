@@ -34,6 +34,8 @@
 
 ### `_warn_if_other_version(config: WebUIConfig, theirs: object) -> None`
 
+### `_switch_is_on(value: object) -> bool`
+
 ### `reset_web_ui_check_memory_for_testing() -> None`
 
 ### `_release_numbers(text: object) -> tuple[int, ...] | None`

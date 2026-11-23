@@ -449,6 +449,27 @@ _REPLACE_BUSY = (
     "它还有任务没处理完，先继续复用它，空闲之后本 MCP 服务会把它换成当前版本"
 )
 
+_REPLACE_OFF = (
+    "web_ui.replace_older_web_ui 是 false，不替换旧版 Web UI（改成 true，"
+    "它空闲时本 MCP 服务就会把它换成当前版本），这里继续复用它"
+)
+
+_SWITCH_OFF_WORDS = frozenset({"false", "0", "no", "n", "off", "disabled"})
+
+
+def _switch_is_on(value: object) -> bool:
+    """A switch of ``config.toml`` that is on unless the file clearly says it is off.
+
+    Off are ``False``, ``0`` and the words ``false``, ``0``, ``no``, ``n``, ``off`` and
+    ``disabled`` in any case. A missing key, ``None`` or a value that means nothing leaves the
+    switch on, so a typo never turns a feature off, and a bad value never raises.
+    """
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int | float):
+        return value != 0
+    return str(value).strip().lower() not in _SWITCH_OFF_WORDS
+
 
 def reset_web_ui_check_memory_for_testing() -> None:
     """Forget which Web UI notes were logged and which ports were tried for a replacement.
@@ -1161,6 +1182,9 @@ def get_web_ui_config() -> tuple[WebUIConfig, int]:
             max_retries=max_retries,
             retry_delay=retry_delay,
             external_base_url=str(web_ui_config.get("external_base_url", "") or ""),
+            replace_older_web_ui=_switch_is_on(
+                web_ui_config.get("replace_older_web_ui", True)
+            ),
             mdns_hostname=str(mdns_config.get("hostname", "ai.local") or "ai.local"),
             trusted_hosts=[
                 str(item)
@@ -1609,6 +1633,10 @@ async def ensure_web_ui_running(
     别的程序占着端口并回 200 时走启动流程，``start_web_service`` 发现端口被占用后
     抛 ``port_in_use``，而不是把任务发给那个程序。
 
+    已在运行的 Web UI 比本 MCP 服务旧、在本机、又没有任何任务时，会被停掉并换成当前版本
+    （``_replace_older_web_ui``）。``web_ui.replace_older_web_ui`` 为 false 时不换：继续复用它，
+    并提醒一次。
+
     端口上没有监听进程时不发 HTTP 健康检查，直接尝试启动 Web UI，避免 httpx 对
     “连接被拒绝”的多轮重试拖长冷启动等待。
     """
@@ -1628,11 +1656,16 @@ async def ensure_web_ui_running(
                 theirs = _reported_version(response)
                 outcome = "kept"
                 if _is_older_than_this_process(theirs):
-                    outcome = await asyncio.to_thread(
-                        _replace_older_web_ui, config, cast(str, theirs)
-                    )
+                    if config.replace_older_web_ui:
+                        outcome = await asyncio.to_thread(
+                            _replace_older_web_ui, config, cast(str, theirs)
+                        )
+                    else:
+                        outcome = "off"
                 if outcome == "busy":
                     _warn_if_other_version(config, theirs, kept=_REPLACE_BUSY)
+                elif outcome == "off":
+                    _warn_if_other_version(config, theirs, kept=_REPLACE_OFF)
                 elif outcome == "kept":
                     _warn_if_other_version(config, theirs)
                 if outcome != "replaced":

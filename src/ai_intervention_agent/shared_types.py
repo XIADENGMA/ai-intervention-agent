@@ -185,6 +185,9 @@ class WebUISectionConfig(BaseModel):
 
     ios_a2hs_hint_dismissed: SafeBool = False
 
+    # 新版 MCP 服务发现端口上有一个空闲的旧版 Web UI 时，要不要停掉它换成自己的版本。
+    replace_older_web_ui: SafeBool = True
+
 
 class MdnsSectionConfig(BaseModel):
     """mdns TOML 配置段"""

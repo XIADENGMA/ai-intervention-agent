@@ -134,6 +134,12 @@ external_base_url = ""
 # Page" WebView does not retain localStorage across sessions). Reset to
 # false to show the banner again.
 ios_a2hs_hint_dismissed = false
+# 是否替换空闲的旧版 Web UI / Replace an idle Web UI of an older release. When the MCP server
+# finds a Web UI of an older release on the port, on this computer and with no task (none waiting,
+# none shown, none answered a moment ago), it stops that Web UI and starts one of its own release.
+# Set false to keep the old one: the MCP server then reuses it and logs one WARNING. An edit applies
+# at the next feedback request; no restart is needed.
+replace_older_web_ui = true
 
 # ──────────────────────────────────────────────
 # 网络安全配置 / Network Security Settings

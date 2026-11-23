@@ -154,7 +154,8 @@ MCP 服务访问 Web UI 的基地址 ``http://<可直连主机>:<port>``。
 Web UI 服务配置。
 
 字段：host、port、language、timeout（配置文件里的键是 ``http_request_timeout``）、
-max_retries、retry_delay、external_base_url、mdns_hostname、trusted_hosts。
+max_retries、retry_delay、external_base_url、mdns_hostname、trusted_hosts、
+replace_older_web_ui。
 
 #### 方法
 
