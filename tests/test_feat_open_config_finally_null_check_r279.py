@@ -148,6 +148,7 @@ class TestFinallyBlockMetaLint(unittest.TestCase):
             ],
             "app.js": [
                 "if (submitBtn)",  # submitFeedback finally guard
+                "_closeRequestInFlight = false",  # closeInterface finally: a flag, no DOM
             ],
             # dom-security copy fallback: removes helper textarea with null checks.
             "dom-security.js": ["if (helper && helper.parentNode)"],

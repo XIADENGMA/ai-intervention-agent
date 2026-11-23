@@ -266,6 +266,7 @@
     "serverResponseInvalid": "伺服器傳回了無法辨識的內容，請重試",
     "uiRenderingError": "頁面顯示出錯，請重新整理頁面",
     "unauthorized": "伺服器拒絕了這次存取（401 或 403）。請檢查設定檔裡的網路存取控制設定（network_security），然後重新整理頁面。",
+    "signInEnded": "登入已失效。你輸入的內容還在，請先複製儲存，再重新整理頁面重新登入。",
     "serviceUnavailable": "服務暫時無法使用，請稍後重試",
     "badGateway": "無法連線到後端服務，請稍後重試",
     "serviceOverloaded": "服務繁忙或正在維護，請稍後重試",

@@ -1124,7 +1124,8 @@ function showNoContentPage() {
     taskTabsContainer.classList.add("hidden");
   }
 
-  if (config) {
+  // Not while the "service stopped" card is up: its buttons stay hidden until the card is left.
+  if (config && !_closedCard) {
     setElementDisplayById("no-content-buttons", "block");
   }
 
@@ -1132,6 +1133,8 @@ function showNoContentPage() {
 }
 
 function showContentPage() {
+  // A question is on the page, so the page is no longer the one that said "service stopped".
+  leaveClosedTerminalState();
   setElementDisplayById("content-container", "block");
   setElementDisplayById("no-content-container", "none");
 
@@ -1955,6 +1958,14 @@ async function submitFeedback() {
       } else {
         showStatus(result.message || t("status.submitFailed"), "error");
       }
+      // 409: answered in another window first. 404: gone, for instance after a restart. The
+      // question is not open any more, and the page would offer it until the next poll.
+      if (
+        (response.status === 404 || response.status === 409) &&
+        typeof refreshTasksList === "function"
+      ) {
+        await refreshTasksList();
+      }
     }
   } catch (error) {
     console.error("Submit failed:", error);
@@ -1980,7 +1991,13 @@ async function submitFeedback() {
   }
 }
 
+// One stop request at a time, and none while the card is up. A second one reaches a service that is
+// already going away, fails, and the failure path reloads the page the card was written to spare.
+let _closeRequestInFlight = false;
+
 async function closeInterface() {
+  if (_closeRequestInFlight || _closedCard) return;
+  _closeRequestInFlight = true;
   try {
     showStatus(t("status.closingWebUI"), "info");
 
@@ -2007,6 +2024,8 @@ async function closeInterface() {
   } catch (error) {
     console.error("Close UI failed:", error);
     showStatus(t("status.closeUIFailed"), "error");
+  } finally {
+    _closeRequestInFlight = false;
   }
 
   setTimeout(() => {
@@ -2014,12 +2033,84 @@ async function closeInterface() {
   }, 2000);
 }
 
-function renderClosedTerminalState() {
+// The "service stopped" card.
+//
+// closeInterface() ends on it, and it is a state of the page, not the end of the page: the next
+// interactive_feedback call starts the service again, and the tab that is still open is where that
+// question shows up. The card used to be written one way (title, hint, check mark, no buttons, no
+// animation) with nothing to take it back, so the question arrived under "Service stopped" and,
+// once answered, the page fell back to the same card. _closedCard holds what the card replaced.
+//
+// The card is left when a question is shown (showContentPage) or when the service answers a task
+// list after CLOSED_CARD_GRACE_MS (noteServiceAnswered). Not sooner: the instance that was just told
+// to stop still answers for a moment, and that answer is not the service coming back.
+//
+// The task stream is left alone on purpose. It is how a page hears that the service is back (a page
+// in the background hears it from nothing else), and the retry loop it already has is the one a page
+// runs when the service has crashed; this page is in the same position, only on purpose.
+const CLOSED_CARD_GRACE_MS = 5 * 1000;
+let _closedCard = null;
+
+function _rememberCardText(element) {
+  if (!element) return null;
+  return {
+    element,
+    i18nKey: element.getAttribute("data-i18n"),
+    text: element.textContent,
+  };
+}
+
+// ``data-i18n`` is pointed at the closed copy and not removed: a language switch runs translateDOM(),
+// and an element that has no key stays in the old language for as long as the card is up, while an
+// element that still has the key of the waiting copy is written back to it. The caller passes the
+// text as well as the key, so each key stays a literal ``t("...")`` call that the key scanners find.
+function _setCardText(element, i18nKey, text) {
+  if (!element) return;
   try {
-    if (typeof _disconnectSSE === "function") _disconnectSSE();
+    element.setAttribute("data-i18n", i18nKey);
   } catch (_e) {
 
   }
+  element.textContent = text;
+}
+
+function _restoreCardText(remembered) {
+  if (!remembered) return;
+  const { element, i18nKey, text } = remembered;
+  try {
+    if (i18nKey) {
+      element.setAttribute("data-i18n", i18nKey);
+    } else {
+      element.removeAttribute("data-i18n");
+    }
+  } catch (_e) {
+
+  }
+  const translated = i18nKey ? t(i18nKey) : text;
+  element.textContent = translated === i18nKey ? text : translated;
+}
+
+function _captureClosedCard() {
+  const hidden = [
+    document.querySelector("#no-content-container .no-content-progress"),
+    document.getElementById("no-content-buttons"),
+    document.getElementById("sse-status-indicator"),
+  ]
+    .filter((element) => element)
+    .map((element) => ({ element, display: element.style.display }));
+  return {
+    at: Date.now(),
+    title: _rememberCardText(
+      document.querySelector("#no-content-container .no-content-title"),
+    ),
+    description: _rememberCardText(
+      document.querySelector("#no-content-container .no-content-description"),
+    ),
+    hidden,
+  };
+}
+
+function renderClosedTerminalState() {
   try {
     retireHourglassAnimation();
   } catch (_e) {
@@ -2027,6 +2118,10 @@ function renderClosedTerminalState() {
   }
 
   showNoContentPage();
+
+  // Taken once the page is in the no-task state and before anything is changed, and not again
+  // by a second call: that one would take the card for what it replaced.
+  if (!_closedCard) _closedCard = _captureClosedCard();
 
   const icon = document.getElementById("hourglass-lottie");
   if (icon) {
@@ -2038,26 +2133,16 @@ function renderClosedTerminalState() {
     `;
   }
 
-  const title = document.querySelector("#no-content-container .no-content-title");
-  if (title) {
-    try {
-      title.removeAttribute("data-i18n");
-    } catch (_e) {
-
-    }
-    title.textContent = t("status.closedTitle");
-  }
-  const desc = document.querySelector(
-    "#no-content-container .no-content-description",
+  _setCardText(
+    document.querySelector("#no-content-container .no-content-title"),
+    "status.closedTitle",
+    t("status.closedTitle"),
   );
-  if (desc) {
-    try {
-      desc.removeAttribute("data-i18n");
-    } catch (_e) {
-
-    }
-    desc.textContent = t("status.closedHint");
-  }
+  _setCardText(
+    document.querySelector("#no-content-container .no-content-description"),
+    "status.closedHint",
+    t("status.closedHint"),
+  );
 
   const progress = document.querySelector(
     "#no-content-container .no-content-progress",
@@ -2071,6 +2156,40 @@ function renderClosedTerminalState() {
     const statusElement = document.getElementById(id);
     if (statusElement) statusElement.style.display = "none";
   }
+}
+
+// What renderClosedTerminalState() changed, put back; the page is a waiting page again. The caller
+// decides what is shown (showContentPage / showNoContentPage); this restores the card only.
+function leaveClosedTerminalState() {
+  const card = _closedCard;
+  if (!card) return false;
+  _closedCard = null;
+
+  _restoreCardText(card.title);
+  _restoreCardText(card.description);
+  for (const { element, display } of card.hidden) {
+    element.style.display = display;
+  }
+
+  const icon = document.getElementById("hourglass-lottie");
+  if (icon) icon.textContent = "";
+  _hourglassLifecycleRetired = false;
+  try {
+    initHourglassAnimation();
+  } catch (_e) {
+
+  }
+  return true;
+}
+
+// A task list has just come from a live service (called by fetchAndApplyTasks). After the grace
+// the page that shows "service stopped" knows the service is back.
+function noteServiceAnswered() {
+  if (!_closedCard) return false;
+  const sinceCloseMs = Date.now() - _closedCard.at;
+  // A clock that went backwards must not hold the card up for good.
+  if (sinceCloseMs >= 0 && sinceCloseMs < CLOSED_CARD_GRACE_MS) return false;
+  return leaveClosedTerminalState();
 }
 
 function refreshPageSafely() {

@@ -6,8 +6,10 @@
 契约：
 
 1. ``/api/close`` 成功时调用 ``renderClosedTerminalState()`` 并 ``return``；失败仍可用 ``refreshPageSafely``。
-2. ``renderClosedTerminalState`` 停 SSE（``_disconnectSSE``）、处理 Lottie、设置 closedTitle/closedHint、
-   移除 data-i18n 防迟到翻译覆盖，并隐藏等待区控件。
+2. ``renderClosedTerminalState`` 处理 Lottie、把 ``data-i18n`` 指向 closedTitle/closedHint
+   （迟到的 translateDOM 和语言切换写的都是终态文案），并隐藏等待区控件；它不切断任务流——
+   终态卡片是页面的一个状态而不是终点，页面要靠任务流得知服务回来。
+   怎样离开这个状态见 ``test_closed_card_goes_away_when_the_service_is_back.py``。
 3. 三语 locale 提供 ``status.closedTitle`` / ``status.closedHint``。
 """
 
@@ -77,13 +79,12 @@ class TestTerminalStateRenderer(unittest.TestCase):
         self.app = APP_JS.read_text(encoding="utf-8")
         self.body = _function_body(self.app, "renderClosedTerminalState")
 
-    def test_stops_sse_with_full_disconnect(self) -> None:
-        self.assertIn(
-            "_disconnectSSE",
-            self.body,
-            "终态页必须走 _disconnectSSE（含全部重连定时器清理），"
-            "否则角落 SSE 徽章转红报警 + 后台空转重连",
-        )
+    def test_leaves_the_task_stream_alone(self) -> None:
+        # 旧版在这里 _disconnectSSE()：终态卡片被当成页面的终点。可服务会被下一次 interactive_feedback
+        # 重新拉起，还开着的标签页就是那个提问要出现的地方；后台标签页只能靠任务流得知服务回来。
+        # 角落徽章在卡片期间是隐藏的，所以重连不会“转红报警”。
+        self.assertNotIn("_disconnectSSE", self.body)
+        self.assertIn("sse-status-indicator", self.body)
 
     def test_retires_lottie_lifecycle(self) -> None:
         # 登记「已退役」，否则切标签再回来 visibilitychange 会重建 Lottie。
@@ -93,12 +94,35 @@ class TestTerminalStateRenderer(unittest.TestCase):
         self.assertIn("disposeHourglassAnimationLifecycle()", retire)
 
     def test_swaps_copy_to_closed_keys(self) -> None:
+        # 文案以字面量 ``t("key")`` 传入：脚本扫描 i18n key 的用法只认这种写法，
+        # 经过变量传进去的 key 会被当成没人引用。
+        self.assertIn('"status.closedTitle"', self.body)
+        self.assertIn('"status.closedHint"', self.body)
         self.assertIn('t("status.closedTitle")', self.body)
         self.assertIn('t("status.closedHint")', self.body)
+        self.assertIn(
+            "element.textContent = text", _function_body(self.app, "_setCardText")
+        )
 
-    def test_strips_data_i18n_before_writing_copy(self) -> None:
-        # 须移除 data-i18n，否则迟到 translateDOM 会盖回默认空态文案。
-        self.assertIn('removeAttribute("data-i18n")', self.body)
+    def test_points_data_i18n_at_the_closed_copy(self) -> None:
+        # data-i18n 要指向终态文案，而不是移除：移除后语言切换（translateDOM）碰不到这两个元素，
+        # 卡片会一直停在旧语言；留着默认键则迟到的 translateDOM 会盖回空态文案。
+        self.assertIn(
+            'setAttribute("data-i18n", i18nKey)',
+            _function_body(self.app, "_setCardText"),
+        )
+        self.assertNotIn('removeAttribute("data-i18n")', self.body)
+
+    def test_leaving_the_card_puts_the_waiting_copy_back(self) -> None:
+        # 终态卡片不是单向的：leaveClosedTerminalState 还原被换掉的一切。
+        leave = _function_body(self.app, "leaveClosedTerminalState")
+        for part in (
+            "_restoreCardText(",
+            "card.hidden",
+            "_hourglassLifecycleRetired = false",
+        ):
+            self.assertIn(part, leave)
+        self.assertIn("initHourglassAnimation()", leave)
 
     def test_hides_waiting_affordances(self) -> None:
         self.assertIn("no-content-progress", self.body)

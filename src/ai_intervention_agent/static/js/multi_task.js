@@ -1587,6 +1587,85 @@ function getNextBackoffMs(currentMs) {
   return next + jitter;
 }
 
+// The Web UI answered 401. On a Web UI that listens beyond this computer that means the sign-in of
+// this browser is over: the token was changed, or the cookie is gone. Every later request gets the
+// same answer and the task stream cannot reconnect, so the page would stay as it is, with its last
+// question and a "reconnecting" badge, until somebody reloaded it by hand. The reload shows the
+// sign-in form.
+//
+// The page reloads by itself only when nothing is lost with it. What the reviewer typed (in any
+// task) and the images they added are theirs: then the page says what happened and the next task
+// list read decides again. A reload happens at most once in SIGN_IN_RELOAD_GAP_MS. The time is kept
+// in sessionStorage so that it holds across the reload itself: a proxy that answers 401 for the API
+// and serves the page would otherwise make a loop of it.
+var SIGN_IN_RELOAD_GAP_MS = 30 * 1000;
+var SIGN_IN_NOTICE_GAP_MS = 60 * 1000;
+var SIGN_IN_RELOAD_MARK_KEY = "aiia.signInReloadAt";
+var _signInReloadAtMs = 0;
+var _signInNoticeAtMs = 0;
+
+function _hasTypedInput() {
+  var textarea = document.getElementById("feedback-text");
+  if (textarea && String(textarea.value || "").trim()) return true;
+  if (
+    typeof selectedImages !== "undefined" &&
+    selectedImages &&
+    selectedImages.length > 0
+  ) {
+    return true;
+  }
+  // The box on screen was read above; what is stored for its task is older than the box.
+  var typedIds = Object.keys(taskTextareaContents);
+  for (var typedIndex = 0; typedIndex < typedIds.length; typedIndex += 1) {
+    var typedId = typedIds[typedIndex];
+    if (typedId === String(activeTaskId)) continue;
+    if (String(taskTextareaContents[typedId] || "").trim()) return true;
+  }
+  var imageIds = Object.keys(taskImages);
+  for (var imageIndex = 0; imageIndex < imageIds.length; imageIndex += 1) {
+    var imageId = imageIds[imageIndex];
+    if (imageId === String(activeTaskId)) continue;
+    var stored = taskImages[imageId];
+    if (stored && stored.length > 0) return true;
+  }
+  return false;
+}
+
+// A time that is in the future was written by a clock that has been set back: it holds nothing.
+function _withinGap(since, now, gapMs) {
+  return since > 0 && now >= since && now - since < gapMs;
+}
+
+function _signInReloadAllowed(now) {
+  var last = _signInReloadAtMs;
+  try {
+    var stored = Number(window.sessionStorage.getItem(SIGN_IN_RELOAD_MARK_KEY));
+    if (Number.isFinite(stored) && stored > last) last = stored;
+  } catch (_e) {
+
+  }
+  return !_withinGap(last, now, SIGN_IN_RELOAD_GAP_MS);
+}
+
+function noteSignInEnded() {
+  var now = Date.now();
+  if (!_hasTypedInput() && _signInReloadAllowed(now)) {
+    _signInReloadAtMs = now;
+    try {
+      window.sessionStorage.setItem(SIGN_IN_RELOAD_MARK_KEY, String(now));
+    } catch (_e) {
+
+    }
+    window.location.reload();
+    return;
+  }
+  if (_withinGap(_signInNoticeAtMs, now, SIGN_IN_NOTICE_GAP_MS)) return;
+  _signInNoticeAtMs = now;
+  if (typeof showStatus === "function") {
+    showStatus(_t("status.signInEnded"), "error");
+  }
+}
+
 async function fetchAndApplyTasks(reason) {
 
   var sseDriven =
@@ -1642,6 +1721,10 @@ async function fetchAndApplyTasks(reason) {
 
   try {
     const response = await fetch("/api/tasks", fetchOptions);
+    if (response.status === 401) {
+      noteSignInEnded();
+      return false;
+    }
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
@@ -1658,6 +1741,10 @@ async function fetchAndApplyTasks(reason) {
     }
 
     if (data.success) {
+
+      // A live service answered. A page that says "service stopped" learns here that it is back
+      // (it also leaves that card when a task is shown, in showContentPage).
+      if (typeof noteServiceAnswered === "function") noteServiceAnswered();
 
       if (data.server_time) {
         const localTime = Date.now() / 1000;
@@ -3732,6 +3819,12 @@ async function submitTaskFeedback(
     } else if (answeredOnScreen) {
       console.error("Submit task failed:", data.error);
       _showSubmitFailure(response, data, null);
+      // Not open any more (answered elsewhere, or gone): do not keep offering it until the next poll.
+      // Not waited for: what this submit reports must not hang on a list read that stalls, and a
+      // list read that fails must not add a second, wrong message to the one shown above.
+      if (response.status === 404 || response.status === 409) {
+        Promise.resolve(refreshTasksList()).catch(() => {});
+      }
     } else {
       _debugLog(
         `Task ${taskId} was not answered in the background: HTTP ${response.status}`,

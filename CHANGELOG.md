@@ -176,6 +176,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   line, and the image preview no longer sends a broken-image request at load.
 - Minified and compressed Web UI assets stay valid when an install makes them a few milliseconds
   older than their sources; a copy is stale only when its source is more than 10 s newer.
+- After you press "Stop service" and the next question arrives, the page leaves the "Service
+  stopped" screen when that question shows, or when the service answers again. Before, the page
+  said "Service stopped" again after you answered the new question, and the waiting screen with its
+  hourglass and connection badge did not come back. A second press while the first one is still
+  sending is ignored.
+- A submit that the server refuses with `404` (the question is gone, for instance after a restart)
+  or `409` (it was answered in another window) reads the task list at once, so the page stops
+  offering that question. Before, it stayed until the next poll, up to 30 s with the stream up.
+- When the task list answers `401` (on a Web UI beyond this computer: the token was changed or the
+  cookie is gone), the page reloads itself once, to the sign-in form, if no text or image of yours
+  would be lost. Otherwise it says that the sign-in has ended, once a minute, and keeps your text.
+  Before, the page kept its last question and a "reconnecting" badge until you reloaded it by hand.
 - Internal: the Escape shortcut no longer runs a dead branch.
 
 #### VS Code extension

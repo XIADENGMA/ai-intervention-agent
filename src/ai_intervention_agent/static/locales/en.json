@@ -261,6 +261,7 @@
     "serverResponseInvalid": "The server sent something unreadable. Try again.",
     "uiRenderingError": "The page failed to display. Refresh it.",
     "unauthorized": "The server refused this visit (401 or 403). Check the network access settings in the config file (network_security), then refresh the page.",
+    "signInEnded": "Your sign-in has ended. What you typed is still here: copy it, then refresh the page to sign in again.",
     "serviceUnavailable": "The service is not available right now. Try again shortly.",
     "badGateway": "Cannot reach the backend service. Try again shortly.",
     "serviceOverloaded": "The service is busy or under maintenance. Try again shortly.",
