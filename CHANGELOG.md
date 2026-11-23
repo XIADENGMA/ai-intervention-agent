@@ -261,6 +261,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - The Web UI that the MCP server starts stays up while any MCP process uses it, and exits by itself
   after the last one is gone. A killed MCP process no longer leaves a Web UI that never exits, and
   closing one IDE window no longer stops a Web UI that another window uses (macOS and Linux).
+- Two MCP processes that ask for a Web UI in the same second, while none runs, start it one after
+  the other. A lock file next to `config.toml` (`.web-ui-start-<port>.lock`) makes the second one
+  wait and then use the Web UI of the first. Before this, about one such start in four told the
+  agent to call the tool again (`port_in_use` or `process_exited`) for a start that was fine.
 - `POST /api/close` and the exit of an unused Web UI also work when the program that started the
   Web UI ignores `SIGINT`, as a background job of a shell script does.
 - `aiia://server/info` names the process that holds the task queue (`held_by`) and reports its

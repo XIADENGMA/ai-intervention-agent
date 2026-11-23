@@ -21,7 +21,7 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -1299,6 +1299,125 @@ def _is_port_available(host: str, port: int) -> bool:
     return False
 
 
+_START_LOCK_WAIT_SECONDS = 20.0
+"""How long one MCP process waits for another one that is starting the Web UI, in seconds.
+
+A start takes up to 15 seconds (``max_wait`` in ``_start_web_service_locked``), so a wait of 20
+seconds sees the other start through. After that, this process goes on without the lock.
+"""
+
+
+def _start_lock_file(config: WebUIConfig) -> Path | None:
+    """The file that the MCP processes of this user lock while one of them starts the Web UI.
+
+    It sits next to ``config.toml``, a directory that belongs to the user and that every one of
+    their MCP processes (and every release) shares, with the port in its name: a Web UI on
+    another port is another Web UI. ``None`` when the directory cannot be told.
+    """
+    try:
+        return (
+            Path(get_config().config_file).parent / f".web-ui-start-{config.port}.lock"
+        )
+    except Exception:
+        return None
+
+
+def _try_lock(fd: int) -> bool:
+    """Take the exclusive lock on the open file ``fd`` if nobody holds it; ``True`` if taken.
+
+    Raises ``OSError`` when the file system cannot lock at all (a network share): the caller then
+    goes on without a lock and does not wait for one.
+    """
+    if sys.platform == "win32":
+        import msvcrt
+
+        try:
+            os.lseek(fd, 0, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+        except PermissionError:
+            return False
+        except OSError as exc:
+            # Windows answers "locked by another process" with EACCES or EDEADLOCK
+            if exc.errno in (13, 36):
+                return False
+            raise
+        return True
+    import fcntl
+
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except (BlockingIOError, PermissionError):
+        return False
+    return True
+
+
+def _take_file_lock(path: Path, seconds: float) -> int | None:
+    """Wait up to ``seconds`` for the exclusive lock on ``path``; the open file, or ``None``.
+
+    The lock belongs to the process, not to a file name: when the process ends, even with
+    ``kill -9``, the system lets it go, so a crashed process never leaves a lock behind. The file
+    is not inherited by a child process (``os.open`` makes it non-inheritable, and the Web UI is
+    started with ``close_fds=True``): a Web UI that lives for hours must not keep the lock.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(path, flags | getattr(os, "O_BINARY", 0), 0o600)
+    try:
+        deadline = time.monotonic() + seconds
+        while not _try_lock(fd):
+            if time.monotonic() >= deadline:
+                os.close(fd)
+                return None
+            time.sleep(0.05)
+        return fd
+    except BaseException:
+        os.close(fd)
+        raise
+
+
+def _release_file_lock(fd: int) -> None:
+    """Let go of the lock taken by ``_take_file_lock`` (closing the file does it)."""
+    try:
+        os.close(fd)
+    except OSError:
+        pass
+
+
+@contextlib.contextmanager
+def _one_mcp_process_starts_the_web_ui(config: WebUIConfig) -> Iterator[None]:
+    """Hold, for the ``with`` block, the lock that makes MCP processes start the Web UI one by one.
+
+    Two IDE windows can ask for a Web UI in the same second while none runs. Without this lock
+    both started one: the second one's port probe collided with the first one's (``port_in_use``),
+    or its Web UI lost the port and exited while the first was not answering yet
+    (``process_exited``). The caller got "call the tool again" for a start that was fine, in
+    about one of four starts at the same moment. With the lock, the second process waits, then
+    finds the Web UI that the first one started, and uses it.
+
+    It is a help and not a requirement: when the file cannot be locked (no such directory, a
+    file system without locks) or the other start takes longer than ``_START_LOCK_WAIT_SECONDS``,
+    the block runs without the lock, as it did before.
+    """
+    fd: int | None = None
+    path = _start_lock_file(config)
+    if path is not None:
+        try:
+            fd = _take_file_lock(path, _START_LOCK_WAIT_SECONDS)
+            if fd is None:
+                logger.warning_once(
+                    f"start-lock-wait:{config.port}",
+                    f"另一个 MCP 进程启动 Web UI 超过 {_START_LOCK_WAIT_SECONDS:.0f} 秒"
+                    "还没有结束，这里不再等它，自己继续启动",
+                )
+        except OSError as exc:
+            logger.debug(f"无法锁住启动锁文件 {path}（已忽略，不加锁继续）: {exc}")
+    try:
+        yield
+    finally:
+        if fd is not None:
+            _release_file_lock(fd)
+
+
 def start_web_service(config: WebUIConfig, script_dir: Path) -> None:
     """启动 Flask Web UI 子进程，含健康检查。
 
@@ -1306,11 +1425,14 @@ def start_web_service(config: WebUIConfig, script_dir: Path) -> None:
     其余等它起完，在锁里重新判断服务是否已在运行，不重复起、也不会因为撞上别的线程
     的端口探测而误报 ``port_in_use``。
 
+    进程之间也串行（``_one_mcp_process_starts_the_web_ui``）：两个 IDE 窗口的 MCP 进程在
+    同一秒里冷启动时，后到的先等先到的起完，再用它起的 Web UI。
+
     等待健康检查期间子进程退出了（导入出错、端口在预检之后被抢走……）就不再等满 15 秒：
     先再查一次健康（另一个 MCP 进程的 Web UI 可能已经在应答），仍不通就抛
     ``ServiceUnavailableError(code="process_exited")``，消息写明退出码和日志文件。
     """
-    with _web_service_start_lock:
+    with _web_service_start_lock, _one_mcp_process_starts_the_web_ui(config):
         _start_web_service_locked(config, script_dir)
 
 

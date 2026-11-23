@@ -325,6 +325,49 @@ bind 失败会按启动失败处理。
 
 返回 ``True`` 表示可绑定；``False`` 表示占用、权限不足或 host 非法等。
 
+### `_start_lock_file(config: WebUIConfig) -> Path | None`
+
+The file that the MCP processes of this user lock while one of them starts the Web UI.
+
+It sits next to ``config.toml``, a directory that belongs to the user and that every one of
+their MCP processes (and every release) shares, with the port in its name: a Web UI on
+another port is another Web UI. ``None`` when the directory cannot be told.
+
+### `_try_lock(fd: int) -> bool`
+
+Take the exclusive lock on the open file ``fd`` if nobody holds it; ``True`` if taken.
+
+Raises ``OSError`` when the file system cannot lock at all (a network share): the caller then
+goes on without a lock and does not wait for one.
+
+### `_take_file_lock(path: Path, seconds: float) -> int | None`
+
+Wait up to ``seconds`` for the exclusive lock on ``path``; the open file, or ``None``.
+
+The lock belongs to the process, not to a file name: when the process ends, even with
+``kill -9``, the system lets it go, so a crashed process never leaves a lock behind. The file
+is not inherited by a child process (``os.open`` makes it non-inheritable, and the Web UI is
+started with ``close_fds=True``): a Web UI that lives for hours must not keep the lock.
+
+### `_release_file_lock(fd: int) -> None`
+
+Let go of the lock taken by ``_take_file_lock`` (closing the file does it).
+
+### `_one_mcp_process_starts_the_web_ui(config: WebUIConfig) -> Iterator[None]`
+
+Hold, for the ``with`` block, the lock that makes MCP processes start the Web UI one by one.
+
+Two IDE windows can ask for a Web UI in the same second while none runs. Without this lock
+both started one: the second one's port probe collided with the first one's (``port_in_use``),
+or its Web UI lost the port and exited while the first was not answering yet
+(``process_exited``). The caller got "call the tool again" for a start that was fine, in
+about one of four starts at the same moment. With the lock, the second process waits, then
+finds the Web UI that the first one started, and uses it.
+
+It is a help and not a requirement: when the file cannot be locked (no such directory, a
+file system without locks) or the other start takes longer than ``_START_LOCK_WAIT_SECONDS``,
+the block runs without the lock, as it did before.
+
 ### `start_web_service(config: WebUIConfig, script_dir: Path) -> None`
 
 启动 Flask Web UI 子进程，含健康检查。
@@ -332,6 +375,9 @@ bind 失败会按启动失败处理。
 进程内串行：几个 ``interactive_feedback`` 同时冷启动时，只有第一个会起子进程，
 其余等它起完，在锁里重新判断服务是否已在运行，不重复起、也不会因为撞上别的线程
 的端口探测而误报 ``port_in_use``。
+
+进程之间也串行（``_one_mcp_process_starts_the_web_ui``）：两个 IDE 窗口的 MCP 进程在
+同一秒里冷启动时，后到的先等先到的起完，再用它起的 Web UI。
 
 等待健康检查期间子进程退出了（导入出错、端口在预检之后被抢走……）就不再等满 15 秒：
 先再查一次健康（另一个 MCP 进程的 Web UI 可能已经在应答），仍不通就抛

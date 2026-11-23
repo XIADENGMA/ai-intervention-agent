@@ -76,6 +76,16 @@
 
 ### `_is_port_available(host: str, port: int) -> bool`
 
+### `_start_lock_file(config: WebUIConfig) -> Path | None`
+
+### `_try_lock(fd: int) -> bool`
+
+### `_take_file_lock(path: Path, seconds: float) -> int | None`
+
+### `_release_file_lock(fd: int) -> None`
+
+### `_one_mcp_process_starts_the_web_ui(config: WebUIConfig) -> Iterator[None]`
+
 ### `start_web_service(config: WebUIConfig, script_dir: Path) -> None`
 
 ### `_start_web_service_locked(config: WebUIConfig, script_dir: Path) -> None`

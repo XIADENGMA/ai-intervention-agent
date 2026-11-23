@@ -68,7 +68,9 @@ speaks stdio and offers the single `interactive_feedback` tool.
 
 Each IDE window has its own MCP server process, and all of them share one Web UI
 subprocess. The first process that needs it starts it in a session of its own (on macOS and
-Linux). The others reuse it. Every MCP process holds a lease on the Web UI
+Linux). Processes that need it in the same second take turns through a lock file next to
+`config.toml` (`.web-ui-start-<port>.lock`): the second one waits, then uses the Web UI that the
+first one started. The others reuse it. Every MCP process holds a lease on the Web UI
 (`POST /api/lease`, renewed every 10 s, given back with `POST /api/lease/release`).
 The Web UI exits by itself when no lease is left, so one process that exits or is killed
 never stops a Web UI that another process uses, and no Web UI stays behind for good. A Web

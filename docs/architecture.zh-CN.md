@@ -62,7 +62,9 @@ HTTP 侧用 `network_security.allowed_networks`、`blocked_ips` 与写请求的
 只走 stdio，只提供 `interactive_feedback` 一个工具。
 
 每个 IDE 窗口各有一个 MCP server 进程，它们共用同一个 Web UI 子进程。第一个需要它的进程把它
-拉起来（在 macOS 和 Linux 上放进独立的会话），其余进程直接复用。每个 MCP 进程都持有 Web UI 上的
+拉起来（在 macOS 和 Linux 上放进独立的会话）。同一秒里都需要它的几个进程靠 `config.toml` 旁边的
+锁文件（`.web-ui-start-<端口>.lock`）轮流启动：后到的先等，再用先到的那个起好的 Web UI。其余进程直接复用。
+每个 MCP 进程都持有 Web UI 上的
 一份租约（`POST /api/lease`，每 10 秒续一次，退出时用 `POST /api/lease/release` 还回去）。
 没有租约时 Web UI 自己退出：一个进程退出或被杀，不会带走别的进程还在用的 Web UI，也不会留下
 永远不退出的 Web UI。手动启动的 Web UI 不会自己退出。旧版本的 Web UI 没有任何任务时，会被第一个
