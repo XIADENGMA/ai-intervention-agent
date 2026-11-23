@@ -56,7 +56,9 @@ MCP server 自己通过通知管理器发出系统通知和 Bark 推送。Web UI
 
 HTTP 侧用 `network_security.allowed_networks`、`blocked_ips` 与写请求的
 同源规则（见 [`configuration.zh-CN.md`](configuration.zh-CN.md)、
-[`deployment.zh-CN.md`](deployment.zh-CN.md)）。MCP 服务端不监听任何端口：
+[`deployment.zh-CN.md`](deployment.zh-CN.md)）。Web UI 监听的地址不只是本机时，再加一道
+令牌墙：不在本机的客户端要先出示 `network_security.api_token`，MCP 服务端用 `X-API-Token` 头
+出示它（[`configuration.zh-CN.md`](configuration.zh-CN.md#令牌墙)）。MCP 服务端不监听任何端口：
 只走 stdio，只提供 `interactive_feedback` 一个工具。
 
 测试锁定的时序与 SSE schema：`test_feat_sse_cross_language_schema_r297.py`、

@@ -5,8 +5,8 @@
 ## Web UI 冒烟测试
 
 - `uv run python scripts/manual_test.py --port 8080 --verbose --thread-timeout 0`
-- 打开（本机）：`http://127.0.0.1:8080`（局域网访问前先把 `network_security.bind_interface` 设成 `"0.0.0.0"`：`http://ai.local:8080` 或 `http://<局域网IP>:8080`）
-- VS Code 扩展（可选）：在设置里配置 `ai-intervention-agent.serverUrl`（例如 `http://ai.local:8080`）
+- 打开（本机）：`http://127.0.0.1:8080`（局域网访问前先把 `network_security.bind_interface` 设成 `"0.0.0.0"`：`http://ai.local:8080` 或 `http://<局域网IP>:8080`，并用 `network_security.api_token` 登录）
+- VS Code 扩展（可选）：在设置里把 `ai-intervention-agent.serverUrl` 配成本机的地址（例如 `http://localhost:8080`）
 
 ## 提交前（本地 CI gate）
 

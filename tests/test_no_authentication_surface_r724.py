@@ -1,12 +1,14 @@
-"""The product must not show or declare a sign-in flow.
+"""The product has one sign-in page, and no other sign-in flow.
 
-The MCP server is local stdio and the Web UI has no login, but 401/403 toasts
-once said "sign in again". Only network access control or a reverse proxy can
-return 401/403, so copy now says access was denied and points at network
-settings. This file guards FastMCP, templates, and first-party front-end code.
+The MCP server is local stdio. The Web UI has no login for this computer. A Web UI that
+listens beyond this computer asks other devices for the API token on one page,
+``sign_in.html``, which the token wall serves with its ``401`` answer. The main page, the
+settings page and the toasts never ask for a sign-in: a ``401`` or ``403`` toast says access
+was denied and points at the network settings. This file guards FastMCP, templates, and
+first-party front-end code.
 
-A masked input is not sign-in: the allowed password field is a third-party Bark
-device key (``PASTED_CREDENTIAL_FIELD_IDS`` below).
+A masked input is not a sign-in either: the other password field is a third-party Bark
+device key (``PASSWORD_FIELD_IDS`` below).
 """
 
 from __future__ import annotations
@@ -41,12 +43,34 @@ AUTH_HEADER = re.compile(r"""['"]authorization['"]|\bbearer\s""", re.I)
 PASSWORD_FIELD = re.compile(r"""type\s*=\s*['"]?password""", re.I)
 INPUT_TAG = re.compile(r"<input\b[^>]*>", re.I | re.S)
 FIELD_ID = re.compile(r"""\bid\s*=\s*['"]([^'"]+)['"]""", re.I)
-PASTED_CREDENTIAL_FIELD_IDS = {"bark-device-key"}
+# The password fields that a template may have, by template. Every other template has none.
+PASSWORD_FIELD_IDS = {
+    # A key from a third party that the user pastes into the settings page.
+    "web_ui.html": {"bark-device-key"},
+    # The page of the token wall: the one place that asks for the API token.
+    "sign_in.html": {"token"},
+}
 
 
 def _status_text(locale: str) -> str:
     data = json.loads((LOCALES / f"{locale}.json").read_text(encoding="utf-8"))
     return str(data["status"]["unauthorized"])
+
+
+def _first_party_front_end_sources() -> list[Path]:
+    sources = [
+        path
+        for path in WEB_JS.glob("*.js")
+        if not path.name.endswith(".min.js") and path.name not in VENDORED_WEB_JS
+    ]
+    sources += [
+        path
+        for pattern in ("*.js", "*.ts")
+        for path in VSCODE.glob(pattern)
+        if not path.name.endswith(".min.js")
+    ]
+    assert len(sources) > 20
+    return sources
 
 
 @pytest.mark.parametrize("locale", sorted(SIGN_IN_WORDS))
@@ -78,29 +102,32 @@ class TestNoAuthenticationSurface:
         for call in constructors:
             assert "auth" not in {kw.arg for kw in call.keywords}
 
-    def test_page_templates_have_no_password_field(self) -> None:
+    def test_only_the_listed_templates_have_a_password_field(self) -> None:
         templates = sorted((PACKAGE / "templates").glob("*.html"))
         assert templates
         for path in templates:
+            allowed = PASSWORD_FIELD_IDS.get(path.name, set())
             for tag in INPUT_TAG.findall(path.read_text(encoding="utf-8")):
                 if PASSWORD_FIELD.search(tag) is None:
                     continue
                 field_id = FIELD_ID.search(tag)
                 assert field_id is not None, (path, tag)
-                assert field_id.group(1) in PASTED_CREDENTIAL_FIELD_IDS, (path, tag)
+                assert field_id.group(1) in allowed, (path, tag)
+
+    def test_the_sign_in_page_has_its_one_field(self) -> None:
+        html = (PACKAGE / "templates" / "sign_in.html").read_text(encoding="utf-8")
+        fields = [tag for tag in INPUT_TAG.findall(html) if PASSWORD_FIELD.search(tag)]
+
+        assert len(fields) == 1
+
+    def test_the_main_page_and_the_first_party_scripts_never_use_the_sign_in_route(
+        self,
+    ) -> None:
+        main_page = (PACKAGE / "templates" / "web_ui.html").read_text(encoding="utf-8")
+        assert "/api/session" not in main_page
+        for path in _first_party_front_end_sources():
+            assert "/api/session" not in path.read_text(encoding="utf-8"), path
 
     def test_first_party_front_end_code_sets_no_authorization_header(self) -> None:
-        sources = [
-            path
-            for path in WEB_JS.glob("*.js")
-            if not path.name.endswith(".min.js") and path.name not in VENDORED_WEB_JS
-        ]
-        sources += [
-            path
-            for pattern in ("*.js", "*.ts")
-            for path in VSCODE.glob(pattern)
-            if not path.name.endswith(".min.js")
-        ]
-        assert len(sources) > 20
-        for path in sources:
+        for path in _first_party_front_end_sources():
             assert AUTH_HEADER.search(path.read_text(encoding="utf-8")) is None, path

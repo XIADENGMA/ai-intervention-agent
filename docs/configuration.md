@@ -125,21 +125,28 @@ uvx ai-intervention-agent
 
 > **Security note: binding outside loopback.** Setting
 > `AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0` (or any address other than
-> `127.0.0.1`) lets everyone on the same network reach endpoints such as
+> `127.0.0.1`) lets other computers on the same network reach endpoints such as
 > `/api/get-notification-config`. Their responses include private credentials,
-> for example `notification.bark_device_key`. When you bind outside loopback:
+> for example `notification.bark_device_key`. The [token wall](#token-wall) guards
+> them: a client that is not on this computer gets `401` until it shows
+> `network_security.api_token`. When you bind outside loopback:
 >
-> 1. Set `network_security.allowed_networks` in `config.toml` to the smallest
+> 1. Set `network_security.api_token`. With no token, the wall refuses every
+>    client except this computer.
+> 2. Set `network_security.allowed_networks` in `config.toml` to the smallest
 >    network range that you trust (for example `["192.168.1.0/24"]`).
 >    The default range (loopback and the private ranges `192.168.0.0/16`,
 >    `10.0.0.0/8` and `172.16.0.0/12`) is **not** changed by the
 >    `*_WEB_UI_HOST` environment variable. The two are separate layers.
-> 2. Use an SSH tunnel (`ssh -L 18080:127.0.0.1:18080`) instead of binding to
+> 3. Use an SSH tunnel (`ssh -L 18080:127.0.0.1:18080`) instead of binding to
 >    `0.0.0.0`. It works the same from the remote machine, and the port is not
 >    exposed at all.
-> 3. `ai-intervention-agent --print-config` hides secret values, but the running
->    HTTP API does not. The API does not hide them on purpose: the settings
->    panel must read back the saved values.
+> 4. The page and the token travel over plain HTTP. A computer on the same
+>    network can read them. Use a network that you trust, or put TLS in front
+>    ([deployment.md](deployment.md)).
+> 5. `ai-intervention-agent --print-config` hides secret values, but the running
+>    HTTP API does not. A client that passed the wall can read them. The API does
+>    not hide them on purpose: the settings panel must read back the saved values.
 
 #### Example: a container with a published port
 
@@ -152,7 +159,9 @@ inside the container and publish the port on the host's loopback address only
 docker run -e AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0 -p 127.0.0.1:8080:8080 <your-image>
 ```
 
-A `config.toml` that says `bind_interface = "0.0.0.0"` works the same way (the default only applies when the key is missing). Do not publish with a bare `-p 8080:8080`: Docker then opens the port on every address of the host, and anyone who can reach the host can open the page that shows the Bark device key. Access control does not close the gap. The address the Web UI sees for a connection can be the gateway of the container network instead of the visitor's, and then `allowed_networks` and `blocked_ips` cannot tell visitors apart. Use an SSH tunnel to the host's loopback port, or a reverse proxy on the host that passes the visitor's address on ([deployment.md](deployment.md)).
+A `config.toml` that says `bind_interface = "0.0.0.0"` works the same way (the default only applies when the key is missing). Do not publish with a bare `-p 8080:8080`: Docker then opens the port on every address of the host, and only the token wall keeps a visitor out. The address the Web UI sees for a connection can be the gateway of the container network instead of the visitor's, and then `allowed_networks` and `blocked_ips` cannot tell visitors apart. Use an SSH tunnel to the host's loopback port, or a reverse proxy on the host that passes the visitor's address on ([deployment.md](deployment.md)).
+
+The gateway is not this computer, so the [token wall](#token-wall) asks every visit for `network_security.api_token`, also yours. Set it in the `config.toml` of the container. Or make one with a call from inside the container, because the route answers only a caller on the computer that runs the Web UI: `docker exec <container> curl -X POST http://127.0.0.1:8080/api/system/rotate-api-token`.
 
 #### Verifying the effective config
 
@@ -191,6 +200,8 @@ scrape_configs:
 ```
 
 Metrics use the `aiia_*` prefix. Probe failures drop lines but keep HTTP 200.
+
+A Web UI that listens beyond this computer asks a scraper on another computer for the token ([token wall](#token-wall)). Add `authorization: {type: Bearer, credentials: <api_token>}` to the job. `/api/system/health` stays open.
 
 #### Other env vars (already documented elsewhere)
 
@@ -372,13 +383,13 @@ Controls which interfaces the Web UI binds to and which networks can access it.
 
 | Key                      | Type     | Default        | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------------------ | -------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bind_interface`         | string   | `127.0.0.1`    | `127.0.0.1` (the default): this computer only. `0.0.0.0`: all interfaces, which a phone or another computer needs (see [the iPhone setup](#recommended-iphone-setup-shortcuts--bark))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `bind_interface`         | string   | `127.0.0.1`    | `127.0.0.1` (the default): this computer only. `0.0.0.0`: all interfaces, which a phone or another computer needs (see [the iPhone setup](#recommended-iphone-setup-shortcuts--bark)). Any address that is not a loopback address turns on the [token wall](#token-wall)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `allowed_networks`       | string[] | (see template) | CIDR allowlist                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `blocked_ips`            | string[] | `[]`           | Explicit deny list                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `trusted_hosts`          | string[] | `[]`           | Extra concrete HTTP `Host` header values to accept (Flask `TRUSTED_HOSTS`). The Web UI already trusts `localhost`, `127.0.0.1`, `::1`, a concrete `bind_interface`, `mdns.hostname` and the host of `web_ui.external_base_url`. Add an entry only for a reverse proxy, a custom DNS name, a tunnel domain or a custom `serverUrl` host in VS Code. Wildcards/suffix patterns such as `*.example.com` or `.example.com` are ignored. Do not add `0.0.0.0` or `::`; they are listen addresses, not request hosts.                                                                                                                                                                                      |
-| `trusted_proxy_hops`     | integer  | `1`            | How many reverse proxies stand between visitors and the Web UI (`0`–`8`). Only a connection from the Web UI's own machine (a proxy on the same host) is asked for `X-Forwarded-For`; the client is the entry this many places from the right, because each proxy appends the address it saw and everything left of that is written by the visitor. `1`: one proxy such as nginx; `2`: CDN → nginx → Web UI; `0`: never trust the header (requests through a local proxy count as `127.0.0.1`). Access control and rate limiting use the same address. Anything but a whole number from 0 to 8 is read as `1`, with a warning. See [Deployment](deployment.md#client-address-behind-a-reverse-proxy). |
+| `trusted_proxy_hops`     | integer  | `1`            | How many reverse proxies stand between visitors and the Web UI (`0`–`8`). Only a connection from the Web UI's own machine (a proxy on the same host) is asked for `X-Forwarded-For`; the client is the entry this many places from the right, because each proxy appends the address it saw and everything left of that is written by the visitor. `1`: one proxy such as nginx; `2`: CDN → nginx → Web UI; `0`: never trust the header (requests through a local proxy count as `127.0.0.1`). Access control, rate limiting and the token wall use the same address. Anything but a whole number from 0 to 8 is read as `1`, with a warning. See [Deployment](deployment.md#client-address-behind-a-reverse-proxy). |
 | `access_control_enabled` | boolean  | `true`         | Enable allow/deny checks                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `api_token`              | string   | `""`           | Optional bearer token. Empty (default): only loopback callers may use the sensitive write routes. When set, a non-loopback caller sends `Authorization: Bearer <token>` or `X-API-Token: <token>` to such a route, for example `POST /api/system/log-level`. A loopback caller always passes. At least 16 and at most 256 characters (a shorter token is dropped, and a longer one is cut to its first 256 characters; each is logged as a `WARNING`). Whitespace and control characters inside the token are removed, also with a `WARNING`. Generate: `python -c "import secrets; print(secrets.token_urlsafe(32))"`. See [Deployment](deployment.md#client-address-behind-a-reverse-proxy).       |
+| `api_token`              | string   | `""`           | Optional token. It has two uses. First, the [token wall](#token-wall): while `bind_interface` is not a loopback address, a client that is not on this computer must show it, or the Web UI answers `401`. Second, the sensitive write routes such as `POST /api/system/log-level`: a caller that is not on this computer sends `Authorization: Bearer <token>` or `X-API-Token: <token>`. A caller on this computer always passes. Empty (default): with a loopback `bind_interface` nothing changes, and with another one the wall refuses every client except this computer. At least 16 and at most 256 characters (a shorter token is dropped, and a longer one is cut to its first 256 characters; each is logged as a `WARNING`). Whitespace and control characters inside the token are removed, also with a `WARNING`. Generate: `python -c "import secrets; print(secrets.token_urlsafe(32))"`. See [Deployment](deployment.md#client-address-behind-a-reverse-proxy).       |
 | `api_token_rotated_at`   | string   | `""`           | ISO-8601 UTC time of the last `POST /api/system/rotate-api-token`. Auto-written; `GET /api/system/api-token-info` reads it for token age. Empty = never rotated. Do not edit by hand. Bad timestamps clear to empty with warning.                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 Wrong types usually affect one key: that key falls back with `WARNING`; the other keys of the section still apply (`blocked_ips` is the exception, see below). A `network_security` that is not a table (a string, a number, an array, an array of tables) is treated like an unreadable section. While the Web UI runs, it keeps the last good rules. On a fresh start, it accepts loopback callers only. A `blocked_ips` that is not a list, or that has an entry that is not an IP address or network, is treated the same way. Fix the file and rules recover within about 2 seconds.
@@ -392,6 +403,21 @@ Wrong types usually affect one key: that key falls back with `WARNING`; the othe
   another site triggered the request). Non-browser clients without `Origin` are
   allowed. Behind nginx that rewrites `Host`, set `web_ui.external_base_url` or
   add the public host to `trusted_hosts` ([Troubleshooting §19](troubleshooting.md#19-a-button-in-the-web-ui-does-nothing-and-the-browser-shows-403-cross_origin_write_blocked)).
+
+#### Token wall
+
+The token wall asks a client for `network_security.api_token` when the Web UI listens beyond this computer.
+
+- **When it is on**: `bind_interface` (or `AI_INTERVENTION_AGENT_WEB_UI_HOST`) is not a loopback address. `0.0.0.0`, `::`, a LAN address and every host name except `localhost` turn it on. A loopback bind has no wall, also behind a reverse proxy on this computer.
+- **Who it asks**: every client that is not on this computer. A client on this computer passes with no token: the MCP server, a browser at `http://localhost:8080` and the VS Code panel. Behind a proxy on this computer, the client is the visitor that `trusted_proxy_hops` picks. A browser on this computer that opens `http://ai.local:8080` or `http://<LAN-IP>:8080` counts as another device and signs in.
+- **What stays open**: the files of the page (`/static/css/`, `/static/js/`, `/static/locales/`, `/static/lottie/`, `/fonts/`, `/icons/`, `/sounds/`), `/favicon.ico`, `/manifest.webmanifest`, `/offline.html`, `/notification-service-worker.js`, `/api/health`, `/api/system/health` and `POST /api/session`. Every other route is behind the wall, also a route that a later release adds.
+- **Browsers**: a page request without a token gets the sign-in page. The visitor pastes the token, or opens `http://ai.local:8080/#token=<token>` (the browser never sends the text after `#`). The link holds the token: the page removes it from the address bar, but the browser history, a bookmark or a chat may still hold it. Paste the token into the form when that matters. `POST /api/session` with `{"token": "<token>"}` then sets the cookie `aiia_session_<port>` for 30 days (HttpOnly, `SameSite=Lax`, and `Secure` when the server reports HTTPS to the Web UI; see [Deployment](deployment.md#token-wall)). A new token signs every browser out: the next request is refused, and an event stream that is already open ends at its next event (within 25 seconds when nothing happens). An open page finds out at its next read of the task list (within about 30 seconds; a hidden tab, when it is shown again) and reloads itself once to the sign-in page. When the page holds text or an image of yours that a reload would lose, it keeps them, says that the sign-in has ended and waits for you to reload it. Then sign in again.
+- **Scripts and proxies**: send `Authorization: Bearer <token>` or `X-API-Token: <token>`. A reverse proxy can add the header.
+- **Wrong tokens**: an address that sends ten wrong tokens within 60 seconds gets `429` with `Retry-After`, also for the right token, until its oldest wrong token is 60 seconds old. No other address is affected, and neither is a client on this computer. Visitors that share one address, such as every visitor behind a container gateway, share one count: one of them can make the others wait.
+- **No token set**: every client except this computer gets `401` with the error `token_not_configured`, and the start logs a `WARNING`. A Web UI on `0.0.0.0` answers on `127.0.0.1`: make a token there with `curl -X POST http://127.0.0.1:8080/api/system/rotate-api-token`. A Web UI on one LAN address does not answer on `127.0.0.1`, and the MCP server on this computer connects to that address and is refused too. Write `api_token` into `config.toml`. The Web UI applies it within about 2 seconds.
+- **The MCP server**: sends `X-API-Token` when `api_token` is set and the Web UI is at an address that is not a loopback address. It never sends the token to a loopback address. When the Web UI answers `401`, `interactive_feedback` names `network_security.api_token` in its reason (from the third failure in a row on). A token that you write into `config.toml` reaches the running MCP server within about 2 seconds.
+- **VS Code**: the extension cannot send a token. Set `ai-intervention-agent.serverUrl` to an address of this computer. For a Web UI on another computer, use an SSH tunnel (`ssh -L 8080:127.0.0.1:8080 <host>`) and `http://localhost:8080`.
+- **Limits**: the wall encrypts nothing. Over plain HTTP, the token and the cookie are readable on the network. The wall runs after `allowed_networks` and `blocked_ips`, so those apply first.
 
 ### `mdns`
 
@@ -513,6 +539,8 @@ frontend_countdown = 240
 
 Your phone has to reach this computer first. The Web UI listens on `127.0.0.1` by default, which only this computer can open: set `network_security.bind_interface = "0.0.0.0"` (or this computer's LAN address) in `config.toml` and restart the MCP server. The default `allowed_networks` already lets the private networks in; read the security note under [Example: SSH-remote bind](#example-ssh-remote-bind-on-a-non-default-port) before you do.
 
+The phone is not on this computer, so the [token wall](#token-wall) asks it for `network_security.api_token`. Make one first (`curl -X POST http://127.0.0.1:8080/api/system/rotate-api-token` on this computer, or write `api_token` into `config.toml`). A browser that opens the page signs in once and keeps the cookie. The Shortcuts web view may not keep it, so put the token in the address of the shortcut (step 3 below): `http://ai.local:8080/#token=<your api_token>` signs in at every start.
+
 The smoothest way to open the Web UI on an iPhone is to wrap it in a
 Shortcuts automation, then point [Bark](https://github.com/Finb/Bark)
 notification taps straight at it. No address bar, no install, an
@@ -521,7 +549,7 @@ app-like experience:
 1. Open the built-in **Shortcuts** app on your iPhone.
 2. Tap **+** to create a new shortcut and name it `ai intervention agent`.
 3. Add the first action: search for **URL** and enter your Web UI address
-   (e.g. `http://ai.local:8080`).
+   (e.g. `http://ai.local:8080/#token=<your api_token>`).
 4. Add the second action: search for **Show Web Page** (older iOS versions
    call it "Show Web View"); it automatically consumes the URL from step 3.
 

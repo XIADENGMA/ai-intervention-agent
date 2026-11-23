@@ -10,8 +10,8 @@
 > 在 VS Code 里，把 `ai-intervention-agent.logLevel` 设为 `debug`。
 > 把问题复现一次，复制 stderr 或输出面板的最后 20–30 行。
 
-**按领域：** Web UI → §1、3、5、7、8、19、21、22 · VS Code 扩展 → §2、11、14、15、22 ·
-通知 → §4、8 · MCP 客户端 → §16、20 · 配置 → §6、17、18、19、23（详见
+**按领域：** Web UI → §1、3、5、7、8、19、21、22、24 · VS Code 扩展 → §2、11、14、15、22 ·
+通知 → §4、8 · MCP 客户端 → §16、20 · 配置 → §6、17、18、19、23、24（详见
 [`configuration.zh-CN.md`](configuration.zh-CN.md)）· 安装 / CI → §9、10 ·
 发布 → §12 · 性能 → §15（[`performance.zh-CN.md`](performance.zh-CN.md)）·
 监控字段 → §13（[`observability/README.md`](observability/README.md)）。
@@ -71,7 +71,8 @@ lsof -nP -iTCP:8080 -sTCP:LISTEN
   `event=webview.ready_timeout`（`WARN`）。运行 **Developer: Open Webview Developer Tools**
   查看 CSP 和加载错误。
 - **服务只监听回环地址**：只有把 `network_security.bind_interface` 设成不是 `127.0.0.1`
-  （默认值）的地址后，才能把 `serverUrl` 指到局域网 IP。
+  （默认值）的地址后，才能把 `serverUrl` 指到局域网 IP。这时 Web UI 会向每个不在本机的客户端
+  要 token，而面板发不了 token。请在 `serverUrl` 里用本机的地址（§24）。
 
 ## 3. AI 调用了 `interactive_feedback` 后 Web UI 没有出现提问
 
@@ -355,6 +356,21 @@ ls -lt /Library/Logs/DiagnosticReports/JetsamEvent-*.ips | head
 **原因**：文件的内容有错：TOML 语法错误（原因里有行号和列号）、同一个键写了两次，或文本不是 UTF-8。程序不会改写这样的文件，你写的内容原样保留。
 
 **修复**：打开日志里写出的那个文件，改掉原因里指出的那一行，保存。运行中的进程几秒内会重新加载。监听地址要重启 MCP 服务端后才会变。想从默认值重新开始，就删掉这个文件，程序下次启动时会写一份新的。
+
+## 24. Web UI 显示登录页，或者回 `401`
+
+**症状**：手机或另一台电脑看到一个要 token 的页面。脚本收到 `401`，错误码是 `token_required`、`invalid_token` 或 `token_not_configured`；错了 10 次 token 之后收到带 `Retry-After` 的 `429`。运行 Web UI 的那台电脑上的浏览器仍然正常。`serverUrl` 是局域网地址时，VS Code 面板一直是空的。`interactive_feedback` 连续失败三次后停下，原因以 `Web UI 拒绝了新任务（HTTP 401` 开头。每个错误的 token 在日志里有一行 `拒绝来自 <地址> 的请求：API token 不对`；没有设置 token 时，启动日志里还有 `Web UI 监听 0.0.0.0，不只本机能连上，但 network_security.api_token 没有设置`。
+
+**原因**：Web UI 监听的地址不只是本机（`network_security.bind_interface` 是 `0.0.0.0` 或局域网地址）。不在本机的客户端要出示 `network_security.api_token`。这就是[令牌墙](configuration.zh-CN.md#令牌墙)。
+
+**修复**：
+
+1. `token_not_configured`：没有设置 token。监听 `0.0.0.0` 的 Web UI，在它所在的电脑上运行 `curl -X POST http://127.0.0.1:8080/api/system/rotate-api-token`（用你的 `web_ui.port`）。只监听一个局域网地址的 Web UI 在那里不应答，请改为在 `config.toml` 的 `[network_security]` 下写入 `api_token`（至少 16 个字符）。Web UI 和本机的 MCP 服务约 2 秒内生效。
+2. `token_required` 或 `invalid_token`：在登录页贴上 `api_token` 的值，或者打开一次 `http://<地址>:8080/#token=<token>`。脚本发 `Authorization: Bearer <token>` 或 `X-API-Token: <token>`。
+3. `429`：等 `Retry-After` 给出的秒数。等待按地址计算，在这 10 次错误里最早的一次满 60 秒后结束。
+4. 浏览器一再要求登录：检查它是否为这个地址保存 cookie。换了 `api_token`，所有浏览器都要重新登录，已经打开的页面也一样。它会在约 30 秒内自己刷新到登录页；页面里有你输入的文字或图片时，它提示登录已失效并保留它们：先复制要留的内容，再刷新页面，重新登录。
+5. VS Code 面板：它发不了 token。把 `ai-intervention-agent.serverUrl` 设成本机的地址，例如 `http://localhost:8080`。别的电脑上的 Web UI 用 SSH 隧道（`ssh -L 8080:127.0.0.1:8080 <host>`）。
+6. iPhone 上的快捷指令网页视图：它可能不保存 cookie。把 token 放进快捷指令的地址：`http://ai.local:8080/#token=<token>`。
 
 ## 还是没解决？
 

@@ -89,6 +89,7 @@ from ai_intervention_agent.web_ui_rate_limiter import (
     WebUiRateLimiter,
 )
 from ai_intervention_agent.web_ui_routes import (
+    AuthRoutesMixin,
     FeedbackRoutesMixin,
     NotificationRoutesMixin,
     SkillRoutesMixin,
@@ -418,6 +419,7 @@ class WebFeedbackUI(
     SkillRoutesMixin,
     StaticRoutesMixin,
     SystemRoutesMixin,
+    AuthRoutesMixin,
 ):
     """Flask Web 反馈界面：安全头、任务与反馈 API、静态资源、系统端点。
 
@@ -554,6 +556,7 @@ class WebFeedbackUI(
 
         self.setup_security_headers()
         self.setup_routes()
+        self._check_token_wall_at_startup()
 
     def _ensure_base_config_runtime_hooks_registered(self) -> None:
         """Register the base config callbacks on the first HTTP request.
@@ -635,6 +638,8 @@ class WebFeedbackUI(
 
         具体路径见各 Mixin；限流见 ``@self.limiter.limit`` 及构造时的 default_limits。
         """
+        # 令牌墙的钩子要排在其他钩子前面：没出示令牌的访问者什么也触发不了。
+        self._setup_auth_routes()
 
         @self.app.before_request
         def _ensure_task_queue_hooks_for_task_requests() -> None:

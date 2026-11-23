@@ -120,6 +120,11 @@ CALLS: dict[str, dict[int | None, set[str]]] = {
     "no_answer_response": answers(
         _function(ROUTES / "_task_answer.py", "no_answer_response")
     )[0],
+    # ``refuse`` answers 401 (a wrong or missing token) and 429 (too many wrong tokens).
+    "refuse": {
+        status: literal_keys(_function(ROUTES / "auth.py", "refuse"))
+        for status in (401, 429)
+    },
 }
 # What the app answers for every route.
 APP_WIDE: dict[int, set[str]] = {

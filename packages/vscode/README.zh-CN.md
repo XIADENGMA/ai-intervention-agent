@@ -43,7 +43,7 @@ npm -w ai-intervention-agent run compile    # 生成 dist/extension.js
 
 ## 配置
 
-- `ai-intervention-agent.serverUrl`：服务端地址（默认 `http://localhost:8080`）
+- `ai-intervention-agent.serverUrl`：服务端地址（默认 `http://localhost:8080`）。请用本机的地址：监听局域网地址的 Web UI 会要 token，而扩展发不了 token。别的电脑上的 Web UI 请用 SSH 隧道。
 - `ai-intervention-agent.logLevel`：日志级别（默认 `info`；Output → AI Intervention Agent）
 - `ai-intervention-agent.i18n.pseudoLocale` _（实验性）_：开启后用伪本地化文案（如 `[!! Šé·ŧŧ·íñ·ğš· !!]`）渲染 webview，便于看出硬编码字符串、拼接 bug 和布局溢出。仅限开发者，日常使用请保持关闭。改动后需重新加载窗口。默认 `false`。
 - `ai-intervention-agent.webview.retainContextWhenHidden` _（诊断用）_：隐藏侧边栏时仍保留 webview。日常请关闭：面板用 `getState`/`setState` 保存文字与勾选，扩展保存附加图片；保留 webview 占用更多内存。改动后需重新加载窗口。默认 `false`。

@@ -212,7 +212,7 @@ Please configure my IDE / AI tool to use the `ai-intervention-agent` MCP server:
 - Tab names and loop context from the AI: `header_label` names the tab, `feedback_placeholder` sets the hint, and `loop_id`, `loop_phase`, and `success_criteria` describe the loop.
 - Different wording for each auto-reply: from the 2nd auto-reply on, the AI can read a different sentence each time (`[feedback] resubmit_followups`), and the text added to every reply can follow the task's `loop_phase` or `header_label` (`[feedback] prompt_suffix_presets`). Edit both under **Replies** on the settings page or in the VS Code panel.
 - Notifications on the web page, by sound, through the system, and as Bark pushes to your iPhone (with Bark's level, sound, group, and other push options). You can upload your own sound.
-- SSH and LAN use: works through port forwarding. It listens on this computer only by default. When `network_security.bind_interface` is not a loopback address (`0.0.0.0` or a LAN address), mDNS publishes a `<host>.local` URL where supported.
+- SSH and LAN use: works through port forwarding. It listens on this computer only by default. When `network_security.bind_interface` is not a loopback address (`0.0.0.0` or a LAN address), other devices must show `network_security.api_token`, and mDNS publishes a `<host>.local` URL where supported.
 - Three languages: the web page and the VS Code extension come in `en`, `zh-CN`, and `zh-TW`.
 - Installable and accessible: install the page as an app (PWA) from the browser. Text colors meet WCAG 2.1 AA contrast in both themes.
 
@@ -255,7 +255,7 @@ On first run, `config.toml` is created from [`config.toml.default`](https://gith
 Full keys and defaults: [`docs/configuration.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/configuration.md). Environment variables override some values. The host overrides `network_security.bind_interface`, the port overrides `web_ui.port`, and the push language overrides `web_ui.language`:
 
 ```bash
-export AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0      # listen address, default 127.0.0.1 (this computer only); 0.0.0.0 = all interfaces
+export AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0      # listen address, default 127.0.0.1 (this computer only); 0.0.0.0 = all interfaces, and other devices need api_token
 export AI_INTERVENTION_AGENT_WEB_UI_PORT=8181         # default 8080, range [1, 65535]
 export AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE=en       # language of the push titles: auto / en / zh-CN / zh-TW
 uvx ai-intervention-agent
@@ -292,7 +292,7 @@ CLI: `--version`, `--help`, `--print-config` (merged config as redacted JSON). i
 | [interactive-feedback-mcp](https://github.com/poliva/interactive-feedback-mcp) (poliva) | ~310 | The direct ancestor fork (see Acknowledgements). A minimal Python MCP with one feedback dialog. |
 | [interactive-feedback-mcp](https://github.com/Pursue-LLL/interactive-feedback-mcp) (Pursue-LLL) | ~30 | A smaller independent fork with minimal dependencies. |
 
-Where AIIA fits: it goes deep on operations. The Web UI and the VS Code extension share one backend. A `/api/system/metrics` Prometheus endpoint and a [reference Grafana dashboard](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/observability/README.md) cover observability. The Web UI ships in three languages and the docs in two. The project pins its rules with invariant tests (22,000+ tests and 3,600+ subtests), and releases run through a 4-job pipeline. For the smallest drop-in, use poliva's fork. For a desktop app, use mcp-feedback-enhanced. For voice input or a multi-tab UI, look at Relay or the Node.js port.
+Where AIIA fits: it goes deep on operations. The Web UI and the VS Code extension share one backend. A `/api/system/metrics` Prometheus endpoint and a [reference Grafana dashboard](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/observability/README.md) cover observability. The Web UI ships in three languages and the docs in two. The project pins its rules with invariant tests (22,500+ tests and 3,600+ subtests), and releases run through a 4-job pipeline. For the smallest drop-in, use poliva's fork. For a desktop app, use mcp-feedback-enhanced. For voice input or a multi-tab UI, look at Relay or the Node.js port.
 
 Feature gaps (contributions welcome): speech-to-text input, an always-on-top native window, Cursor usage monitoring, and a multi-tab session merging UI.
 

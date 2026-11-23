@@ -142,6 +142,9 @@ ios_a2hs_hint_dismissed = false
 # 绑定网络接口 / Bind network interface: the address the Web UI listens on
 # (127.0.0.1=this computer only, the default; 0.0.0.0=all interfaces, which a phone or another
 # computer on the network needs). The env var AI_INTERVENTION_AGENT_WEB_UI_HOST overrides it.
+# 不是回环地址时，不在本机的访问者要先出示下面的 api_token。
+# Any other address turns on the token wall: a visitor that is not on this computer must show
+# the api_token below.
 bind_interface = "127.0.0.1"
 # 允许访问的网络段 / Allowed network segments
 allowed_networks = [
@@ -200,30 +203,49 @@ trusted_hosts = []
 trusted_proxy_hops = 1
 # 访问控制开关 / Access control switch
 access_control_enabled = true
-# 可选 API token 认证 / Optional API token authentication
+# 可选 API token / Optional API token
 #
-# 默认空字符串 = 不用 token（只有来自回环地址的请求能访问敏感写入端点，行为与以前一致）。
-# 配置后，非回环地址的客户端可以在请求头里带上 token 来通过认证：
+# token 有两个用处：
+#   1. 令牌墙：bind_interface 不是回环地址（0.0.0.0 或局域网地址）时，不在本机的访问者
+#      要先出示 token，否则收到 401。没配 token 时，除本机外的所有访问者都收到 401。
+#      浏览器在登录页贴上 token，或打开 http://<地址>:<端口>/#token=<token>；脚本用请求头。
+#      回环地址的访问者不受影响，bind_interface 是回环地址（默认）时令牌墙不启用。
+#   2. 敏感写入端点（例如 POST /api/system/log-level）：不在本机的调用者带上 token 才能用。
+# 请求头（两种任选）：
 #   - `Authorization: Bearer <token>`（IETF RFC 6750 标准）
 #   - `X-API-Token: <token>`（方便 curl 和 PWA 使用）
-# 回环地址的请求始终放行。token 只是给非回环地址、反向代理、局域网 PWA 这些
-# 场景多开一条认证通道，不会把本机管理员锁在门外。
 # “回环地址”指访问者本人的地址：同机反向代理后面，看代理写在 X-Forwarded-For
 # 里的那一项（见 trusted_proxy_hops），经代理来的远程访问者不算。
 #
-# 生成强 token: `python -c "import secrets; print(secrets.token_urlsafe(32))"`
+# 生成并写入 token（Web UI 监听 0.0.0.0 时）：
+#   curl -X POST http://127.0.0.1:8080/api/system/rotate-api-token
+# 只监听一个局域网地址的 Web UI 在 127.0.0.1 上不应答，要自己把 token 写在这里。
+# 自己生成: `python -c "import secrets; print(secrets.token_urlsafe(32))"`
 # 长度要求：至少 16 个字符，至多 256 个字符（更短的按未配置处理，更长的只保留前 256 个字符，都在日志里警告）。
 # token 里的空白和控制字符会被去掉，同样在日志里警告。
 # 这里写的就是 token 本身：程序不会展开 `${VAR}` 之类的环境变量引用。
 # 不要把含 token 的 config.toml 提交到公开 git 仓库。
 #
-# Default empty string = authentication disabled (loopback-only writes,
-# matches existing behavior). When set, non-loopback clients can authenticate
-# via header (Bearer or X-API-Token). Loopback always passes; token only adds
-# an *additional* path for non-loopback / reverse proxy / LAN PWA scenarios,
-# preventing local admins from being locked out. "Loopback" is the visitor's own
-# address: behind a reverse proxy on the same machine, the one the proxy wrote in
-# X-Forwarded-For (see trusted_proxy_hops); a remote visitor behind it is not.
+# The token has two uses:
+#   1. The token wall. When bind_interface is not a loopback address (0.0.0.0 or a LAN
+#      address), a visitor that is not on this computer must show the token, or it gets 401.
+#      With no token set, every visitor except this computer gets 401. A browser pastes the
+#      token on the sign-in page or opens http://<address>:<port>/#token=<token>. A script
+#      sends a header. A visitor on a loopback address is never asked, and the wall is off
+#      while bind_interface is a loopback address (the default).
+#   2. The sensitive write routes, such as POST /api/system/log-level: a caller that is not
+#      on this computer shows the token to use them.
+# The header (either one):
+#   - `Authorization: Bearer <token>` (IETF RFC 6750)
+#   - `X-API-Token: <token>` (handy for curl and a PWA)
+# "Loopback" is the visitor's own address: behind a reverse proxy on the same machine, the
+# one the proxy wrote in X-Forwarded-For (see trusted_proxy_hops); a remote visitor behind
+# it is not.
+#
+# Make a token and save it (a Web UI that listens on 0.0.0.0):
+#   curl -X POST http://127.0.0.1:8080/api/system/rotate-api-token
+# A Web UI that listens on one LAN address does not answer on 127.0.0.1: write the token here.
+# Or make one yourself: `python -c "import secrets; print(secrets.token_urlsafe(32))"`
 # The value is the token itself: the Web UI does not expand ${VAR}-style references.
 # Do not commit a config.toml that holds a token to a public git repository.
 api_token = ""

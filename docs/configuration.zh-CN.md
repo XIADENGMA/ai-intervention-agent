@@ -130,18 +130,22 @@ uvx ai-intervention-agent
 ```
 
 > **安全提示：绑定到回环地址以外的地址时。** 把 `AI_INTERVENTION_AGENT_WEB_UI_HOST`
-> 设为 `0.0.0.0`（或 `127.0.0.1` 以外的任何地址），同一网络里的所有机器都能访问
+> 设为 `0.0.0.0`（或 `127.0.0.1` 以外的任何地址），同一网络里的其他机器都能连到
 > `/api/get-notification-config` 这类接口。它们的响应里有私密凭证，例如
-> `notification.bark_device_key`。绑定到回环地址以外时：
+> `notification.bark_device_key`。[令牌墙](#令牌墙)守着它们：不在本机的客户端要先出示
+> `network_security.api_token`，否则收到 `401`。绑定到回环地址以外时：
 >
-> 1. 在 `config.toml` 里把 `network_security.allowed_networks` 设为你信任的最小网段
+> 1. 设置 `network_security.api_token`。没有 token 时，令牌墙会拒绝除本机外的所有客户端。
+> 2. 在 `config.toml` 里把 `network_security.allowed_networks` 设为你信任的最小网段
 >    （例如 `["192.168.1.0/24"]`）。默认网段（回环地址，加私有网段 `192.168.0.0/16`、
 >    `10.0.0.0/8`、`172.16.0.0/12`）**不会**被环境变量 `*_WEB_UI_HOST` 改掉：两者是
 >    各自独立的两层。
-> 2. 优先用 SSH 隧道（`ssh -L 18080:127.0.0.1:18080`），不要直接绑定 `0.0.0.0`。
+> 3. 优先用 SSH 隧道（`ssh -L 18080:127.0.0.1:18080`），不要直接绑定 `0.0.0.0`。
 >    从远程机器访问时用起来一样，端口却完全不对外暴露。
-> 3. `ai-intervention-agent --print-config` 会隐藏敏感值，运行中的 HTTP API 不会。
->    API 不隐藏是有意的：设置页要读回已保存的值。
+> 4. 页面和 token 走的是明文 HTTP，同一网络里的机器读得到它们。请用你信任的网络，
+>    或者在前面放 TLS（见 [deployment.zh-CN.md](deployment.zh-CN.md)）。
+> 5. `ai-intervention-agent --print-config` 会隐藏敏感值，运行中的 HTTP API 不会：
+>    通过令牌墙的客户端读得到它们。API 不隐藏是有意的：设置页要读回已保存的值。
 
 #### 示例：容器里发布端口
 
@@ -151,7 +155,9 @@ uvx ai-intervention-agent
 docker run -e AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0 -p 127.0.0.1:8080:8080 <your-image>
 ```
 
-`config.toml` 里写 `bind_interface = "0.0.0.0"` 效果一样（默认值只在没写这个键时才起作用）。不要用不带地址的 `-p 8080:8080` 发布：Docker 会在宿主机的所有地址上打开这个端口，能连到宿主机的人都能打开显示 Bark device key 的页面。访问控制补不上这个缺口：取决于容器运行时和网络模式，Web UI 看到的连接来源地址可能是容器网络的网关，而不是访问者本人的地址，这时 `allowed_networks` 和 `blocked_ips` 分不出谁是谁。要从另一台机器访问，用 SSH 隧道连到宿主机的回环端口，或者在宿主机上放一个把访问者地址传过来的反向代理（见 [deployment.zh-CN.md](deployment.zh-CN.md)）。
+`config.toml` 里写 `bind_interface = "0.0.0.0"` 效果一样（默认值只在没写这个键时才起作用）。不要用不带地址的 `-p 8080:8080` 发布：Docker 会在宿主机的所有地址上打开这个端口，只有令牌墙挡着访问者。取决于容器运行时和网络模式，Web UI 看到的连接来源地址可能是容器网络的网关，而不是访问者本人的地址，这时 `allowed_networks` 和 `blocked_ips` 分不出谁是谁。要从另一台机器访问，用 SSH 隧道连到宿主机的回环端口，或者在宿主机上放一个把访问者地址传过来的反向代理（见 [deployment.zh-CN.md](deployment.zh-CN.md)）。
+
+网关不是本机，所以[令牌墙](#令牌墙)对每次访问都要 `network_security.api_token`，你自己的访问也一样。请在容器的 `config.toml` 里设好它；也可以在容器里发一个调用来生成，因为这个路由只应答 Web UI 所在电脑上的调用者：`docker exec <container> curl -X POST http://127.0.0.1:8080/api/system/rotate-api-token`。
 
 #### 验证当前生效的配置
 
@@ -187,6 +193,8 @@ scrape_configs:
 ```
 
 指标以 `aiia_*` 为前缀；探测失败只少对应行，HTTP 仍返回 200。
+
+Web UI 监听的地址不只是本机时，另一台电脑上的采集器要出示 token（[令牌墙](#令牌墙)）。在采集任务里加 `authorization: {type: Bearer, credentials: <api_token>}`。`/api/system/health` 保持开放。
 
 #### 其他 env vars（已在别处文档化）
 
@@ -345,13 +353,13 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 
 | 配置项                   | 类型     | 默认值      | 说明                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ------------------------ | -------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bind_interface`         | string   | `127.0.0.1` | `127.0.0.1`（默认）：仅本机。`0.0.0.0`：所有接口，手机或别的电脑要访问就要用它（见 [iPhone 推荐用法](#iphone-推荐用法快捷指令--bark)）                                                                                                                                                                                                                                                                                                                                                                                |
+| `bind_interface`         | string   | `127.0.0.1` | `127.0.0.1`（默认）：仅本机。`0.0.0.0`：所有接口，手机或别的电脑要访问就要用它（见 [iPhone 推荐用法](#iphone-推荐用法快捷指令--bark)）。不是回环地址的任何地址都会启用[令牌墙](#令牌墙)                                                                                                                                                                                                                                                                                                                                                                                |
 | `allowed_networks`       | string[] | （见模板）  | CIDR 白名单                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `blocked_ips`            | string[] | `[]`        | IP 黑名单                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `trusted_hosts`          | string[] | `[]`        | 额外允许的 HTTP `Host` 头具体值。程序默认已信任回环地址（`localhost`、`127.0.0.1`、`::1`）、具体的 `bind_interface`、`mdns.hostname`，以及 `web_ui.external_base_url` 的主机名。仅当反向代理、自定义 DNS、隧道域名或 VS Code 自定义 `serverUrl` 使用其它主机名时才需要追加。通配符/后缀模式（如 `*.example.com` 或 `.example.com`）会被忽略。不要填写 `0.0.0.0` 或 `::`；它们是监听地址，不是请求 Host。                                                                                                              |
-| `trusted_proxy_hops`     | integer  | `1`         | 访客和 Web UI 之间有几层反向代理（`0`–`8`）。只有来自 Web UI 所在机器的连接（同机反向代理）才会读取 `X-Forwarded-For`；客户端是从右数这么多项的那个地址，因为每一层代理把它看到的地址追加在右边，更左边的都是访客自己写的。`1`：一层代理（如 nginx）；`2`：CDN → nginx → Web UI；`0`：不信任这个头（经本机代理来的请求都按 `127.0.0.1` 算）。访问控制和限流用的是同一个地址。不是 0 到 8 的整数一律按 `1` 处理并打 warning。详见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。                                |
+| `trusted_proxy_hops`     | integer  | `1`         | 访客和 Web UI 之间有几层反向代理（`0`–`8`）。只有来自 Web UI 所在机器的连接（同机反向代理）才会读取 `X-Forwarded-For`；客户端是从右数这么多项的那个地址，因为每一层代理把它看到的地址追加在右边，更左边的都是访客自己写的。`1`：一层代理（如 nginx）；`2`：CDN → nginx → Web UI；`0`：不信任这个头（经本机代理来的请求都按 `127.0.0.1` 算）。访问控制、限流和令牌墙用的是同一个地址。不是 0 到 8 的整数一律按 `1` 处理并打 warning。详见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。                                |
 | `access_control_enabled` | boolean  | `true`      | 是否启用访问控制                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `api_token`              | string   | `""`        | 可选 Bearer token。留空（默认）时，只有来自回环地址的请求可以调用敏感的写入接口。设置后，非回环地址的调用者在 `POST /api/system/log-level` 这类接口上用 `Authorization: Bearer <token>` 或 `X-API-Token: <token>`；回环地址始终放行。至少 16 个字符，至多 256 个字符（更短的会被丢弃，更长的只保留前 256 个字符，都记 `WARNING`）。token 里的空白和控制字符会被去掉，同样记 `WARNING`。生成：`python -c "import secrets; print(secrets.token_urlsafe(32))"`。见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。 |
+| `api_token`              | string   | `""`        | 可选 token，有两个用处。一是[令牌墙](#令牌墙)：`bind_interface` 不是回环地址时，不在本机的客户端要出示它，否则 Web UI 回 `401`。二是 `POST /api/system/log-level` 这类敏感写入接口：不在本机的调用者用 `Authorization: Bearer <token>` 或 `X-API-Token: <token>`；本机的调用者始终放行。留空（默认）：`bind_interface` 是回环地址时没有变化；是别的地址时，令牌墙拒绝除本机外的所有客户端。至少 16 个字符，至多 256 个字符（更短的会被丢弃，更长的只保留前 256 个字符，都记 `WARNING`）。token 里的空白和控制字符会被去掉，同样记 `WARNING`。生成：`python -c "import secrets; print(secrets.token_urlsafe(32))"`。见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。 |
 | `api_token_rotated_at`   | string   | `""`        | 上次 `POST /api/system/rotate-api-token` 的 ISO-8601 UTC 时间，自动写入；`GET /api/system/api-token-info` 用于 token 龄期。空=未轮换。勿手改。非法值清空并 warning。                                                                                                                                                                                                                                                                                                                                                  |
 
 类型错误通常只影响单项：该项回退并 `WARNING`，同段其他项仍生效（`blocked_ips` 是例外，见下）。
@@ -366,6 +374,21 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 - 浏览器写操作另做同源校验（`403 cross_origin_write_blocked`）。无 `Origin` 的
   客户端放行。nginx 改写 `Host` 时设置 `web_ui.external_base_url` 或
   `trusted_hosts`（见 [故障排查 §19](troubleshooting.zh-CN.md#19-web-ui-里的按钮没反应浏览器里看到-403-cross_origin_write_blocked)）。
+
+#### 令牌墙
+
+Web UI 监听的地址不只是本机时，令牌墙会要求客户端出示 `network_security.api_token`。
+
+- **何时启用**：`bind_interface`（或 `AI_INTERVENTION_AGENT_WEB_UI_HOST`）不是回环地址。`0.0.0.0`、`::`、局域网地址和 `localhost` 以外的任何主机名都会启用。监听回环地址时没有令牌墙，同机反向代理后面也一样。
+- **问谁要**：每个不在本机的客户端。本机的客户端不用 token 就能通过：MCP 服务、访问 `http://localhost:8080` 的浏览器和 VS Code 面板。同机代理后面，客户端是 `trusted_proxy_hops` 选出的那个访问者。本机的浏览器打开 `http://ai.local:8080` 或 `http://<局域网IP>:8080`，算作另一台设备，也要登录。
+- **哪些保持开放**：页面文件（`/static/css/`、`/static/js/`、`/static/locales/`、`/static/lottie/`、`/fonts/`、`/icons/`、`/sounds/`）、`/favicon.ico`、`/manifest.webmanifest`、`/offline.html`、`/notification-service-worker.js`、`/api/health`、`/api/system/health` 和 `POST /api/session`。其他路由都在墙后，以后新增的路由也一样。
+- **浏览器**：没带 token 的页面请求得到登录页。访问者贴上 token，或打开 `http://ai.local:8080/#token=<token>`（浏览器不会把 `#` 后面的文字发出去）。链接里有 token：页面读过之后会把它从地址栏去掉，但浏览器历史、书签或聊天记录里可能还留着。介意的话，把 token 贴进输入框。随后 `POST /api/session`（正文 `{"token": "<token>"}`）设置 cookie `aiia_session_<端口>`，有效 30 天（HttpOnly、`SameSite=Lax`；服务器告诉 Web UI 是 HTTPS 时加 `Secure`，见[部署](deployment.zh-CN.md#令牌墙)）。换了 token，所有浏览器都要重新登录：下一个请求被拒绝，已经打开的事件流在下一个事件时结束（没有事件时最多 25 秒）。已经打开的页面在下一次读任务列表时发现（约 30 秒内；后台标签页在重新显示时），自己刷新一次，回到登录页。页面里有刷新会丢掉的文字或图片时，它不刷新：保留它们，提示登录已失效，等你自己刷新。然后再登录一次。
+- **脚本和代理**：发 `Authorization: Bearer <token>` 或 `X-API-Token: <token>`。反向代理可以加这个头。
+- **错误的 token**：同一个地址在 60 秒内发出 10 次错误的 token，会得到带 `Retry-After` 的 `429`，这时发对的 token 也一样，要等到它最早的一次错误满 60 秒。其他地址和本机的客户端不受影响。共用一个地址的访问者（例如容器网关后面的所有访问者）共用一份计数：其中一个人可以让其他人等待。
+- **没有设置 token**：除本机外的所有客户端都得到 `401`，错误码是 `token_not_configured`，启动时日志有一条 `WARNING`。监听 `0.0.0.0` 的 Web UI 在 `127.0.0.1` 上应答：在那里用 `curl -X POST http://127.0.0.1:8080/api/system/rotate-api-token` 生成 token。只监听一个局域网地址的 Web UI 在 `127.0.0.1` 上不应答，本机的 MCP 服务连的就是那个地址，也会被拒绝。请把 `api_token` 写进 `config.toml`，Web UI 约 2 秒内生效。
+- **MCP 服务**：设置了 `api_token`，并且 Web UI 的地址不是回环地址时，发 `X-API-Token`。它从不把 token 发给回环地址。Web UI 回 `401` 时，`interactive_feedback` 会在原因里写出 `network_security.api_token`（连续失败第三次起）。写进 `config.toml` 的 token 约 2 秒内到达运行中的 MCP 服务。
+- **VS Code**：扩展发不了 token。把 `ai-intervention-agent.serverUrl` 设成本机的地址。别的电脑上的 Web UI 用 SSH 隧道（`ssh -L 8080:127.0.0.1:8080 <host>`）和 `http://localhost:8080`。
+- **局限**：令牌墙不加密任何东西。走明文 HTTP 时，网络上的机器读得到 token 和 cookie。令牌墙在 `allowed_networks` 和 `blocked_ips` 之后检查，所以那两项先起作用。
 
 ### `mdns`（mDNS / 局域网服务发现）
 
@@ -468,13 +491,15 @@ frontend_countdown = 240
 
 手机要先能访问到这台电脑。Web UI 默认只监听 `127.0.0.1`，只有本机打得开：在 `config.toml` 里把 `network_security.bind_interface` 设成 `"0.0.0.0"`（或这台电脑的局域网地址），再重启 MCP 服务。默认的 `allowed_networks` 已经放行内网网段；设置之前请先看[示例：SSH 远程绑定](#示例ssh-远程绑定到非默认端口)下面的安全提示。
 
+手机不在本机，所以[令牌墙](#令牌墙)会向它要 `network_security.api_token`。先生成一个（在本机运行 `curl -X POST http://127.0.0.1:8080/api/system/rotate-api-token`，或者把 `api_token` 写进 `config.toml`）。浏览器打开页面后登录一次就会保存 cookie。快捷指令的网页视图可能不保存它，所以把 token 放进快捷指令的地址（下面第 3 步）：`http://ai.local:8080/#token=<你的 api_token>` 每次启动都会自动登录。
+
 手机上最顺手的打开方式是把 Web UI 包进一个快捷指令（Shortcuts），
 再让 [Bark](https://github.com/Finb/Bark) 通知点击后直接启动它：
 免地址栏、免安装、原生 App 般的体验：
 
 1. 打开 iPhone 自带的「快捷指令」（Shortcuts）App。
 2. 点击右上角 **+** 新建一个快捷指令，顶部命名为 `ai intervention agent`。
-3. 添加第一个动作：搜索 **URL**，填入你的 Web UI 地址（例如 `http://ai.local:8080`）。
+3. 添加第一个动作：搜索 **URL**，填入你的 Web UI 地址（例如 `http://ai.local:8080/#token=<你的 api_token>`）。
 4. 添加第二个动作：搜索 **显示网页**（旧版本叫「显示网页视图」），它会自动连接上一步的 URL。
 
 然后在 `config.toml` 的 `[notification]` 段启用 Bark，并让点击推送后的动作指向这个快捷指令：

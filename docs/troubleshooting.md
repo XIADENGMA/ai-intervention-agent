@@ -13,8 +13,8 @@ For support channels and escalation, see [`SUPPORT.md`](../.github/SUPPORT.md).
 > Most log lines of the program are in Chinese. This page quotes them as they appear and adds
 > an English gloss in quotation marks.
 
-**By area:** Web UI → §1, 3, 5, 7, 8, 19, 21, 22 · VS Code extension → §2, 11, 14, 15, 22 ·
-Notifications → §4, 8 · MCP client → §16, 20 · Configuration → §6, 17, 18, 19, 23
+**By area:** Web UI → §1, 3, 5, 7, 8, 19, 21, 22, 24 · VS Code extension → §2, 11, 14, 15, 22 ·
+Notifications → §4, 8 · MCP client → §16, 20 · Configuration → §6, 17, 18, 19, 23, 24
 (details in [`configuration.md`](configuration.md)) · Install / CI → §9, 10 ·
 Release → §12 · Performance → §15 ([`performance.md`](performance.md)) ·
 Monitoring payloads → §13 ([`observability/README.md`](observability/README.md)).
@@ -81,6 +81,8 @@ Update `ai-intervention-agent.serverUrl` when you change the port (for example
   **Developer: Open Webview Developer Tools** to see CSP and load errors.
 - **The server listens on loopback only**: `serverUrl` can point at a LAN IP only after you set
   `network_security.bind_interface` to something other than `127.0.0.1` (the default).
+  Then the Web UI asks every client that is not on this computer for a token, and the panel
+  cannot send one. Use an address of this computer in `serverUrl` (§24).
 
 ## 3. No question shows up after the AI calls `interactive_feedback`
 
@@ -372,6 +374,21 @@ The panel shows plain text in two more cases. `marked` may not be loaded yet: th
 **Cause**: The content of the file has a mistake: a TOML syntax error (the reason names the line and the column), a key that appears twice, or text that is not UTF-8. The program never rewrites such a file, so your text stays as you wrote it.
 
 **Fix**: Open the file that the line names. Correct the line that the reason names, and save. The running process reloads the file within a few seconds. The listen address changes only after you restart the MCP server. To start again from the defaults, delete the file. The program writes a new one at the next start.
+
+## 24. The Web UI shows a sign-in page or answers `401`
+
+**Symptom**: A phone or another computer gets a page that asks for a token. A script gets `401` with the error `token_required`, `invalid_token` or `token_not_configured`, or `429` with `Retry-After` after ten wrong tokens. The browser on the computer that runs the Web UI still works. The VS Code panel stays empty when `serverUrl` is a LAN address. `interactive_feedback` stops after three failures in a row, and its reason starts with `Web UI 拒绝了新任务（HTTP 401` ("the Web UI refused the new task"). The log has `拒绝来自 <address> 的请求：API token 不对` ("refused a request from <address>: the API token is not right") for each wrong token. When no token is set, the start also logs `Web UI 监听 0.0.0.0，不只本机能连上，但 network_security.api_token 没有设置` ("the Web UI listens on 0.0.0.0, so more than this computer can connect, but `network_security.api_token` is not set").
+
+**Cause**: The Web UI listens beyond this computer (`network_security.bind_interface` is `0.0.0.0` or a LAN address). A client that is not on this computer must show `network_security.api_token`. This is the [token wall](configuration.md#token-wall).
+
+**Fix**:
+
+1. `token_not_configured`: no token is set. For a Web UI on `0.0.0.0`, run `curl -X POST http://127.0.0.1:8080/api/system/rotate-api-token` on the computer that runs it (use your `web_ui.port`). A Web UI on one LAN address does not answer there: write `api_token` (16 characters or more) under `[network_security]` in `config.toml` instead. The Web UI and the MCP server on this computer apply it within about 2 seconds.
+2. `token_required` or `invalid_token`: paste the value of `api_token` on the sign-in page, or open `http://<address>:8080/#token=<token>` once. A script sends `Authorization: Bearer <token>` or `X-API-Token: <token>`.
+3. `429`: wait the seconds in `Retry-After`. The wait is per address and ends 60 seconds after the oldest of the ten wrong tokens.
+4. A browser that asks you to sign in again and again: check that it keeps cookies for the address. A new `api_token` signs every browser out, also a page that stays open. That page reloads itself to the sign-in page within about 30 seconds. When it holds text or an image of yours, it says that the sign-in has ended and keeps them: copy what you need, reload the page and sign in again.
+5. The VS Code panel: it cannot send a token. Set `ai-intervention-agent.serverUrl` to an address of this computer, such as `http://localhost:8080`. For a Web UI on another computer, use an SSH tunnel (`ssh -L 8080:127.0.0.1:8080 <host>`).
+6. The Shortcuts web view on an iPhone: it may not keep the cookie. Put the token in the address of the shortcut: `http://ai.local:8080/#token=<token>`.
 
 ## Still stuck?
 

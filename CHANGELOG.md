@@ -19,9 +19,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   box for each of the eleven Bark keys. It is closed until you open it and hidden while Bark is off.
 - New `[feedback]` keys (`resubmit_followups`, `resubmit_mode`, `prompt_suffix_presets`) vary the
   resubmit prompt by round and the answer suffix by task kind. The defaults keep the old texts.
+- A Web UI that listens beyond this computer shows a sign-in page to a browser that has no token. The
+  visitor pastes `network_security.api_token`, or opens `http://<address>:<port>/#token=<token>`. The
+  new `POST /api/session` then sets a cookie for 30 days.
+- The MCP server sends `X-API-Token` when `network_security.api_token` is set and the Web UI is not on
+  this computer.
 
 ### Changed
 
+- Breaking: a Web UI that listens on `0.0.0.0` or a LAN address answers every client that is not on
+  this computer with `401` until the client shows `network_security.api_token`. With no token set, it
+  refuses all of them. Set the token (on `0.0.0.0`, `POST /api/system/rotate-api-token` makes one).
+  A Web UI on `127.0.0.1` is unchanged.
+- Breaking: the VS Code extension cannot send a token. Set `ai-intervention-agent.serverUrl` to an
+  address of this computer, such as `http://localhost:8080`, or use an SSH tunnel.
 - Breaking: `prompt_html` in the answers of `GET /api/config` and `POST /api/update` is always an
   empty string, and `GET /api/config` takes no `?html=` parameter. Read `prompt` and render it as
   Markdown. The field stays for now, marked deprecated; a later release removes it.
@@ -303,6 +314,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Security
 
+- A Web UI on `0.0.0.0` no longer gives the task text, the settings and the Bark device key to every
+  device on the network. A client that sends ten wrong tokens within 60 seconds waits until the
+  window ends (`429` with `Retry-After`). A new token ends every sign-in, also an open event stream.
 - `uv.lock` moves `joserfc` from 1.6.8 to 1.8.0 (GHSA-jpxq-7h8p-2q76, GHSA-9pg5-8c7x-5hfx). The
   server uses stdio without authentication, so the risk was in the locked dev and CI environment.
 - The root `overrides` hold `glob` at `^14.0.4` and `minimatch` at `^11.0.5` (GHSA-3g3m-2fjr-6pw4,

@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#D97757" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Sign in · AI Intervention Agent</title>
+
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <style>
+      /* 主题 token 与 static/css/main.css 同名同值。默认暗色；亮色为米色家族。 */
+      :root {
+        color-scheme: dark;
+        --bg-primary: #1f1e1d;
+        --bg-secondary: #262624;
+        --bg-input: #1f1e1d;
+        --text-primary: #faf9f5;
+        --text-secondary: #b8b4ab;
+        --border-secondary: rgba(255, 255, 255, 0.08);
+        --card-hairline: rgba(255, 255, 255, 0.1);
+        --primary-500: #d97757;
+        --primary-700: #b35730;
+        --primary-800: #9a4929;
+        --focus-ring-color: #d97757;
+        --danger-500: #f87171;
+        --success-500: #22c55e;
+        --shadow-card: 0 6px 12px rgba(0, 0, 0, 0.3);
+        --font-sans:
+          system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji",
+          "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+        --font-mono:
+          ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+          monospace;
+      }
+      [data-theme="light"] {
+        color-scheme: light;
+        --bg-primary: #e8e6dc;
+        --bg-secondary: #faf9f5;
+        --bg-input: #ffffff;
+        --text-primary: #141413;
+        --text-secondary: #5a5955;
+        --border-secondary: rgba(176, 174, 165, 0.2);
+        --card-hairline: rgba(176, 174, 165, 0.35);
+        --focus-ring-color: #b35a3c;
+        --danger-500: #b3261e;
+        --success-500: #506840;
+        --shadow-card:
+          0 4px 8px rgba(20, 20, 19, 0.08), 0 8px 16px rgba(20, 20, 19, 0.12);
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not([data-theme]) {
+          color-scheme: light;
+          --bg-primary: #e8e6dc;
+          --bg-secondary: #faf9f5;
+          --bg-input: #ffffff;
+          --text-primary: #141413;
+          --text-secondary: #5a5955;
+          --border-secondary: rgba(176, 174, 165, 0.2);
+          --card-hairline: rgba(176, 174, 165, 0.35);
+          --focus-ring-color: #b35a3c;
+          --danger-500: #b3261e;
+          --success-500: #506840;
+          --shadow-card:
+            0 4px 8px rgba(20, 20, 19, 0.08),
+            0 8px 16px rgba(20, 20, 19, 0.12);
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        line-height: 1.5;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+      .card {
+        position: relative;
+        max-width: 460px;
+        width: 100%;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-secondary);
+        border-radius: 24px;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--card-hairline),
+          transparent
+        );
+      }
+      .icon-badge {
+        display: grid;
+        place-items: center;
+        width: 96px;
+        height: 96px;
+        margin: 0 auto 1.25rem;
+        border-radius: 50%;
+        background: rgba(217, 119, 87, 0.15);
+        color: var(--primary-500);
+      }
+      .icon {
+        width: 46px;
+        height: 46px;
+      }
+      h1 {
+        font-size: 1.35rem;
+        margin: 0 0 0.75rem;
+        font-weight: 600;
+        text-wrap: balance;
+      }
+      .hint {
+        margin: 0 0 1.5rem;
+        font-size: 0.92rem;
+        color: var(--text-secondary);
+        text-wrap: pretty;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      input {
+        width: 100%;
+        min-height: 44px;
+        padding: 0.65rem 0.9rem;
+        background: var(--bg-input);
+        color: var(--text-primary);
+        border: 1px solid var(--border-secondary);
+        border-radius: 10px;
+        font-family: var(--font-mono);
+        font-size: 1rem;
+      }
+      input:focus-visible {
+        outline: 2px solid var(--focus-ring-color);
+        outline-offset: 1px;
+      }
+      button {
+        background: var(--primary-700);
+        border: 1px solid rgba(217, 119, 87, 0.3);
+        border-radius: 10px;
+        color: #ffffff;
+        padding: 0.75rem 1.5rem;
+        min-height: 44px;
+        font-family: inherit;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover:not(:disabled) {
+        background: var(--primary-800);
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: progress;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--focus-ring-color);
+        outline-offset: 2px;
+      }
+      .status {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin: 1rem 0 0;
+        min-height: 1.3em;
+      }
+      .status.is-error {
+        color: var(--danger-500);
+      }
+      .status.is-ok {
+        color: var(--success-500);
+      }
+      .steps {
+        margin: 0 0 1rem;
+        padding: 0;
+        list-style: none;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        text-align: left;
+      }
+      .steps li {
+        margin: 0 0 0.6rem;
+      }
+      code {
+        display: block;
+        margin-top: 0.35rem;
+        padding: 0.55rem 0.7rem;
+        background: var(--bg-input);
+        border: 1px solid var(--border-secondary);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        overflow-wrap: anywhere;
+        user-select: all;
+      }
+      .brand {
+        margin: 1.25rem 0 0;
+        font-size: 0.75rem;
+        letter-spacing: 0.04em;
+        color: var(--text-secondary);
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main
+      class="card"
+      role="main"
+      data-token-configured="{{ 'yes' if token_configured else 'no' }}"
+      data-can-make-token-here="{{ 'yes' if can_make_token_here else 'no' }}"
+      data-wait-seconds="{{ wait_seconds }}"
+    >
+      <div class="icon-badge" aria-hidden="true">
+        <svg
+          class="icon"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="4" y="10.5" width="16" height="10" rx="2.5" />
+          <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+          <circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none" />
+        </svg>
+      </div>
+
+      {% if token_configured %}
+      <h1 id="title">Sign in to use this Web UI</h1>
+      <p class="hint" id="hint">
+        This Web UI is open to other devices, so it asks for the access token.
+        The owner finds it in the setting network_security.api_token.
+      </p>
+      <form id="sign-in-form" autocomplete="off">
+        <input
+          id="token"
+          name="token"
+          type="password"
+          required
+          autofocus
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          aria-labelledby="title"
+        />
+        <button id="submit" type="submit">Sign in</button>
+      </form>
+      {% else %}
+      <h1 id="title">This Web UI has no access token yet</h1>
+      <p class="hint" id="hint">
+        This Web UI is open to other devices, but its owner has not set an access
+        token yet. It refuses you until then.
+      </p>
+      <ol class="steps">
+        {% if can_make_token_here %}
+        <li id="step-create">
+          On the computer that runs this Web UI, create a token:
+          <code>curl -X POST http://127.0.0.1:{{ port }}/api/system/rotate-api-token</code>
+        </li>
+        <li id="step-open">
+          Open this page again and type the token that the command prints
+          (the value of "api_token").
+        </li>
+        {% else %}
+        <li id="step-create">
+          On the computer that runs this Web UI, open config.toml. Under
+          [network_security], set api_token to a text of at least 16 characters.
+          The change applies within about 2 seconds.
+        </li>
+        <li id="step-open">Open this page again and type that text.</li>
+        {% endif %}
+      </ol>
+      {% endif %}
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <p class="brand">AI Intervention Agent</p>
+    </main>
+
+    <script nonce="{{ csp_nonce }}">
+      (function () {
+        "use strict";
+
+        /* 页面无法 fetch /static/locales/*.json（它本身就是被拦下的那一页），
+           所以三份文案内联。语言取主界面最后显示的语言，没有时按浏览器语言。 */
+        var MESSAGES = {
+          en: {
+            docTitle: "Sign in · AI Intervention Agent",
+            title: "Sign in to use this Web UI",
+            hint: "This Web UI is open to other devices, so it asks for the access token. The owner finds it in the setting network_security.api_token.",
+            submit: "Sign in",
+            working: "Checking…",
+            ok: "Signed in. Loading…",
+            wrong: "That token is not right.",
+            tooMany: "Too many tries. Wait {n} seconds, then try again.",
+            network: "The Web UI did not answer. Try again.",
+            noTokenTitle: "This Web UI has no access token yet",
+            noTokenHint:
+              "This Web UI is open to other devices, but its owner has not set an access token yet. It refuses you until then.",
+            stepCreate:
+              "On the computer that runs this Web UI, create a token:",
+            stepOpen:
+              'Open this page again and type the token that the command prints (the value of "api_token").',
+            stepEdit:
+              "On the computer that runs this Web UI, open config.toml. Under [network_security], set api_token to a text of at least 16 characters. The change applies within about 2 seconds.",
+            stepOpenText: "Open this page again and type that text."
+          },
+          "zh-CN": {
+            docTitle: "登录 · AI Intervention Agent",
+            title: "登录后使用这个 Web UI",
+            hint: "这个 Web UI 对其他设备开放，所以要先输入访问令牌。令牌在配置项 network_security.api_token 里，向管理员要。",
+            submit: "登录",
+            working: "正在检查…",
+            ok: "已登录，正在加载…",
+            wrong: "令牌不对。",
+            tooMany: "试得太频繁了。请等 {n} 秒再试。",
+            network: "Web UI 没有响应。请再试一次。",
+            noTokenTitle: "这个 Web UI 还没有访问令牌",
+            noTokenHint:
+              "这个 Web UI 对其他设备开放，但管理员还没设置访问令牌。在那之前，它会拒绝你的访问。",
+            stepCreate: "在运行这个 Web UI 的电脑上，生成一个令牌：",
+            stepOpen:
+              "然后重新打开这个页面，输入命令打印出来的令牌（“api_token”的值）。",
+            stepEdit:
+              "在运行这个 Web UI 的电脑上，打开 config.toml，在 [network_security] 下把 api_token 设成至少 16 个字符的文本。约 2 秒内生效。",
+            stepOpenText: "然后重新打开这个页面，输入这段文本。"
+          },
+          "zh-TW": {
+            docTitle: "登入 · AI Intervention Agent",
+            title: "登入後使用這個 Web UI",
+            hint: "這個 Web UI 對其他裝置開放，所以要先輸入存取權杖。權杖在設定項 network_security.api_token 裡，請向管理員索取。",
+            submit: "登入",
+            working: "正在檢查…",
+            ok: "已登入，正在載入…",
+            wrong: "權杖不對。",
+            tooMany: "試得太頻繁了。請等 {n} 秒再試。",
+            network: "Web UI 沒有回應。請再試一次。",
+            noTokenTitle: "這個 Web UI 還沒有存取權杖",
+            noTokenHint:
+              "這個 Web UI 對其他裝置開放，但管理員還沒設定存取權杖。在那之前，它會拒絕你的存取。",
+            stepCreate: "在執行這個 Web UI 的電腦上，產生一個權杖：",
+            stepOpen:
+              "然後重新開啟這個頁面，輸入指令印出來的權杖（「api_token」的值）。",
+            stepEdit:
+              "在執行這個 Web UI 的電腦上，開啟 config.toml，在 [network_security] 下把 api_token 設成至少 16 個字元的文字。約 2 秒內生效。",
+            stepOpenText: "然後重新開啟這個頁面，輸入這段文字。"
+          }
+        };
+
+        // 与 static/js/i18n.js normalizeLang 同源的折叠规则。
+        function normalizeLang(raw) {
+          var s = String(raw || "")
+            .trim()
+            .toLowerCase();
+          if (s.indexOf("zh") === 0) {
+            if (
+              s === "zh-tw" ||
+              s === "zh-hk" ||
+              s === "zh-mo" ||
+              s === "zh-hant" ||
+              s.indexOf("zh-hant-") === 0
+            ) {
+              return "zh-TW";
+            }
+            return "zh-CN";
+          }
+          return "en";
+        }
+
+        function detectLang() {
+          try {
+            var shown =
+              typeof localStorage !== "undefined" && localStorage
+                ? localStorage.getItem("aiia-page-language")
+                : null;
+            if (shown && Object.prototype.hasOwnProperty.call(MESSAGES, shown)) {
+              return shown;
+            }
+          } catch (_e) {
+            /* 存储不可用：按浏览器语言 */
+          }
+          try {
+            if (typeof navigator !== "undefined" && navigator.language) {
+              return normalizeLang(navigator.language);
+            }
+          } catch (_e) {
+            /* noop */
+          }
+          return "en";
+        }
+
+        var LANG = detectLang();
+        var T = MESSAGES[LANG] || MESSAGES.en;
+
+        // 主题：跟随主界面 localStorage['theme-preference']；没有时由 CSS 的
+        // prefers-color-scheme 兜底。
+        try {
+          var storedTheme =
+            typeof localStorage !== "undefined"
+              ? localStorage.getItem("theme-preference")
+              : null;
+          if (storedTheme === "dark" || storedTheme === "light") {
+            document.documentElement.setAttribute("data-theme", storedTheme);
+          }
+        } catch (_e) {
+          /* noop */
+        }
+
+        var main = document.querySelector("main");
+        var configured = main.getAttribute("data-token-configured") === "yes";
+        var canMakeTokenHere =
+          main.getAttribute("data-can-make-token-here") === "yes";
+        var waitSeconds = parseInt(main.getAttribute("data-wait-seconds"), 10);
+        var statusEl = document.getElementById("status");
+
+        function setText(id, text) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = text;
+        }
+
+        function setStatus(text, kind) {
+          statusEl.textContent = text;
+          statusEl.className = "status" + (kind ? " is-" + kind : "");
+        }
+
+        function tooManyText(seconds) {
+          return T.tooMany.replace("{n}", String(Math.max(seconds, 1)));
+        }
+
+        if (LANG !== "en") {
+          document.documentElement.lang = LANG;
+          document.title = T.docTitle;
+          if (configured) {
+            setText("title", T.title);
+            setText("hint", T.hint);
+            setText("submit", T.submit);
+          } else {
+            setText("title", T.noTokenTitle);
+            setText("hint", T.noTokenHint);
+            if (canMakeTokenHere) {
+              // 步骤文字后面跟着 <code>，只换第一个文本节点。
+              var create = document.getElementById("step-create");
+              if (create && create.firstChild) {
+                create.firstChild.nodeValue = T.stepCreate + " ";
+              }
+              setText("step-open", T.stepOpen);
+            } else {
+              setText("step-create", T.stepEdit);
+              setText("step-open", T.stepOpenText);
+            }
+          }
+        }
+
+        if (!configured) return;
+
+        var form = document.getElementById("sign-in-form");
+        var input = document.getElementById("token");
+        var button = document.getElementById("submit");
+        var busy = false;
+
+        if (waitSeconds > 0) setStatus(tooManyText(waitSeconds), "error");
+
+        function setBusy(on) {
+          busy = on;
+          button.disabled = on;
+          input.readOnly = on;
+        }
+
+        async function signIn(token) {
+          if (busy) return;
+          setBusy(true);
+          setStatus(T.working);
+          try {
+            var res = await fetch("/api/session", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ token: token }),
+              credentials: "same-origin",
+              cache: "no-store"
+            });
+            if (res.ok) {
+              setStatus(T.ok, "ok");
+              window.location.reload();
+              return;
+            }
+            if (res.status === 429) {
+              var seconds = parseInt(res.headers.get("Retry-After"), 10);
+              setStatus(tooManyText(seconds || 60), "error");
+            } else {
+              setStatus(T.wrong, "error");
+              input.select();
+            }
+          } catch (_e) {
+            setStatus(T.network, "error");
+          }
+          setBusy(false);
+        }
+
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var value = input.value.trim();
+          if (value) signIn(value);
+        });
+
+        // 链接 http://主机:端口/#token=… 里 # 之后的内容不会发给服务器，
+        // 所以令牌不进访问日志；读到后立刻从地址栏抹掉。
+        function signInFromLink() {
+          var fromLink = "";
+          try {
+            fromLink = new URLSearchParams(
+              (window.location.hash || "").replace(/^#/, "")
+            ).get("token");
+          } catch (_e) {
+            fromLink = "";
+          }
+          if (!fromLink) return;
+          try {
+            window.history.replaceState(
+              null,
+              "",
+              window.location.pathname + window.location.search
+            );
+          } catch (_e) {
+            /* noop：抹不掉也不影响登录 */
+          }
+          input.value = fromLink;
+          signIn(fromLink.trim());
+        }
+
+        signInFromLink();
+        // 在已经打开的登录页上，把带 #token=… 的链接贴进地址栏：浏览器只换 # 之后的
+        // 内容，不重新载入页面，所以要在这里再读一次。
+        window.addEventListener("hashchange", signInFromLink);
+      })();
+    </script>
+  </body>
+</html>

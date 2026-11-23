@@ -6,7 +6,9 @@
   时只有 loopback 能过。轮换 token、查 token 信息这两个端点只认 loopback。这样远程主机不能
   通过本机 Web UI 触发任意命令执行；这是首层安全保护。
 - 其余端点（health、metrics、sse-stats、recent-logs、log-level 的 GET、network-base-url-status、
-  ios-a2hs-dismiss）不限来源：它们只返回诊断数据（不含密钥和用户内容），或只写一个固定的布尔值。
+  ios-a2hs-dismiss）自己不限来源：它们只返回诊断数据（不含密钥和用户内容），或只写一个固定的布尔值。
+  Web UI 监听本机以外的地址时，它们和其他所有路由一样在令牌墙（``web_ui_auth``）后面：
+  非本机的访问者要先出示 API token，只有 ``/api/health`` 和 ``/api/system/health`` 例外。
 - 仅允许"已知配置文件"被打开（白名单：当前配置 + ``config.toml.default``），
   绝不接受外部传入的任意路径，杜绝路径穿越/任意文件打开攻击。
 - 选择 IDE 的优先级：请求体 ``editor`` 参数（须在白名单内，且在 ``PATH`` 里）→
@@ -36,6 +38,11 @@ from flask import g, jsonify, request
 from flask.typing import ResponseReturnValue
 
 from ai_intervention_agent.enhanced_logging import EnhancedLogger
+from ai_intervention_agent.web_ui_auth import (
+    configured_api_token,
+    extract_presented_token,
+    token_matches,
+)
 from ai_intervention_agent.web_ui_routes._request_body import optional_json_object
 
 if TYPE_CHECKING:
@@ -1378,17 +1385,6 @@ def _is_loopback_request() -> bool:
     return _get_client_ip() in _resolve_loopback_ips()
 
 
-_API_TOKEN_HEADER = "X-API-Token"
-"""项目自定义 header，与 Bearer token 互补。``Authorization: Bearer <token>``
-是 IETF 标准，但 ``X-API-Token: <token>`` 让 ``curl -H "X-API-Token: ..."``
-书写更直观，PWA fetch 也省一道 ``Authorization`` 的 cors preflight 路径。"""
-
-_MIN_API_TOKEN_LEN = 16
-"""配置侧已经强制 ≥ 16 char（见 ``_validate_network_security_config``），
-本常量是 endpoint 侧的 belt-and-suspenders 复查：一旦 config validator
-有 bug 让短 token 漏过，endpoint 仍不接受弱 token。"""
-
-
 def _get_configured_api_token() -> str:
     """读取 ``network_security.api_token``；空字符串表示未配置（关闭认证）。
 
@@ -1396,15 +1392,7 @@ def _get_configured_api_token() -> str:
     端点 500 错误。Token 字符串本身仅在 endpoint 路径内对比，不写日志、
     不写错误响应（避免被 stderr / response body 泄漏到 PII 通道）。
     """
-    try:
-        cfg = get_config()
-        ns = cfg.get_network_security_config()
-    except Exception:
-        return ""
-    if not isinstance(ns, dict):
-        return ""
-    raw = ns.get("api_token", "")
-    return str(raw) if isinstance(raw, str) else ""
+    return configured_api_token(get_config)
 
 
 def _extract_request_api_token() -> str:
@@ -1419,25 +1407,14 @@ def _extract_request_api_token() -> str:
 
     返回空串表示没附带 token；不引发异常，让 caller 决定 401 / 403 / 200。
     """
-    auth = request.headers.get("Authorization", "").strip()
-    if auth.lower().startswith("bearer "):
-        return auth[7:].strip()
-    return request.headers.get(_API_TOKEN_HEADER, "").strip()
+    return extract_presented_token(request.headers)
 
 
 def _is_api_token_authorized() -> bool:
     """当请求附带与 config 一致的 API token 时返回 True。
 
-    使用 :func:`secrets.compare_digest` 做 constant-time 比较，避免按字符串
-    timing 推断 token 前缀（Web 上有公开 PoC 演示 1-byte 累计时间差能推
-    50 字节 token）。
-
-    按字节比较：``compare_digest`` 收到含非 ASCII 字符的 ``str``
-    会抛 ``TypeError``，对端随便发一个非 ASCII 的头就能把准入检查变成 500，
-    配置里的 token 含中文时更是永远认证不了。配置侧取 UTF-8 字节；请求头的值
-    WSGI 按 latin-1 交给应用，``encode("latin-1")`` 还原的正是对端实际发送的
-    字节（``curl -H 'X-API-Token: 口令'`` 发的是 UTF-8，两边对得上）；头里有
-    latin-1 之外的字符（真实服务器给不出来）算不匹配。
+    比较规则（constant-time、按字节、非 ASCII 的头不抛异常）见
+    ``web_ui_auth.token_matches``；令牌墙用的是同一个函数。
 
     返回 False 的情形：
     - config 未配置 token（``api_token == ""``）时本函数不能授权任何
@@ -1447,20 +1424,7 @@ def _is_api_token_authorized() -> bool:
 
     本函数不记日志，避免错误的 token 字符串被脱敏器漏过进 stderr。
     """
-    configured = _get_configured_api_token()
-    if not configured or len(configured) < _MIN_API_TOKEN_LEN:
-        return False
-    presented = _extract_request_api_token()
-    if not presented:
-        return False
-
-    try:
-        presented_bytes = presented.encode("latin-1")
-    except UnicodeEncodeError:
-        return False
-    return secrets.compare_digest(
-        configured.encode("utf-8", errors="surrogatepass"), presented_bytes
-    )
+    return token_matches(_get_configured_api_token(), _extract_request_api_token())
 
 
 def _is_authorized() -> bool:

@@ -4,6 +4,7 @@
 每个 Mixin 定义各自的 route-setup 方法；闭包路由通过 ``self`` 访问宿主实例。
 """
 
+from ai_intervention_agent.web_ui_routes.auth import AuthRoutesMixin
 from ai_intervention_agent.web_ui_routes.feedback import FeedbackRoutesMixin
 from ai_intervention_agent.web_ui_routes.notification import NotificationRoutesMixin
 from ai_intervention_agent.web_ui_routes.skills import SkillRoutesMixin
@@ -12,6 +13,7 @@ from ai_intervention_agent.web_ui_routes.system import SystemRoutesMixin
 from ai_intervention_agent.web_ui_routes.task import TaskRoutesMixin
 
 __all__ = [
+    "AuthRoutesMixin",
     "FeedbackRoutesMixin",
     "NotificationRoutesMixin",
     "SkillRoutesMixin",

@@ -259,6 +259,8 @@ CASES = [
         {"editor": "system"},
         stub_the_editor_launch,
     ),
+    # no token is set here, so the route reads the key and answers 401
+    Case("POST", "/api/session", {"token": "r1092-token"}),
 ]
 
 

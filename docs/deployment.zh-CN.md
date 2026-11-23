@@ -5,7 +5,7 @@ Web UI 的两种运行方式：默认桌面进程，或反向代理后的 WSGI�
 ## 本地桌面 Profile
 
 这是默认方式。`WebFeedbackUI.run()` 使用 Flask 内置 server，`debug=False`、
-`use_reloader=False`。它启动快，绑定配置的本机或局域网地址，只服务一个用户，退出时干净。
+`use_reloader=False`。它启动快，绑定配置的本机或局域网地址，只服务一个用户，退出时干净。绑定到回环地址以外时，会启用[令牌墙](#令牌墙)。
 
 适用于本地 CLI、`uvx`、VS Code、Cursor、Claude Desktop 和 SSH 隧道。
 
@@ -73,8 +73,8 @@ location /api/events {
 `network_security.trusted_hosts`（见
 [故障排查 §19](troubleshooting.zh-CN.md#19-web-ui-里的按钮没反应浏览器里看到-403-cross_origin_write_blocked)）。
 
-暴露到回环地址之外时尽量收窄 `network_security.allowed_networks`，可行时
-优先 SSH 隧道。
+暴露到回环地址之外时，设置 `network_security.api_token`，尽量收窄
+`network_security.allowed_networks`，可行时优先 SSH 隧道（见[令牌墙](#令牌墙)）。
 
 ## 反向代理后面的客户端地址
 
@@ -119,6 +119,25 @@ Gunicorn 与 Flask 内置 server 不修改 `X-Forwarded-For`。
 `curl http://127.0.0.1:8080/api/system/api-token-info`。后三个路由也接受 API token。
 `trusted_proxy_hops = 0` 时经代理的流量都算本机。
 
+## 令牌墙
+
+`network_security.bind_interface`（或 `AI_INTERVENTION_AGENT_WEB_UI_HOST`）不是回环地址时，
+Web UI 对每个不在本机的客户端回 `401`，直到客户端出示 `network_security.api_token`。监听回环地址时没有令牌墙。
+规则、登录步骤和开放的路径见 [`configuration.zh-CN.md`](configuration.zh-CN.md#令牌墙)。部署时：
+
+- **WSGI**：令牌墙看 `bind_interface`，不看 `--listen` 或 `--bind`。`bind_interface` 是
+  `127.0.0.1`、服务器却监听所有地址时，没有令牌墙。让服务器只监听 `127.0.0.1`，
+  或者把 `bind_interface` 设成服务器监听的地址。
+- **本机上的代理**，Web UI 在 `127.0.0.1`：没有令牌墙。登录和 TLS 由代理负责。
+- **另一台电脑上的代理**，Web UI 在局域网地址：客户端就是代理，所以代理要在每个请求里出示
+  token：`proxy_set_header X-API-Token "<token>";`。这样代理的每个访问者都能通过，
+  所以代理要自己让访问者登录。
+- **TLS 与 cookie**：只有 WSGI 服务器告诉 Web UI 这条连接是 HTTPS 时，会话 cookie 才带
+  `Secure`。代理自己结束 TLS、再用普通 HTTP 连 Web UI 时，服务器不会这样说，cookie 就没有
+  `Secure`。这种部署里让 Web UI 留在 `127.0.0.1`，由代理负责登录。
+- **监控**：`/api/health` 和 `/api/system/health` 保持开放。另一台电脑上的采集器要为
+  `/api/system/metrics` 出示 token。
+
 ## 验证清单
 
 ```bash
@@ -133,7 +152,7 @@ uv run pytest -q tests/test_web_ui_wsgi_profile_r452.py tests/test_sse_last_even
 curl -i http://<代理地址>/api/system/api-token-info
 ```
 
-应返回 `403`。返回 `200` 表示人人都被当成 `127.0.0.1`：先修好代理头和
+应返回 `403`；[令牌墙](#令牌墙)启用时返回 `401`，因为令牌墙先应答。返回 `200` 表示人人都被当成 `127.0.0.1`：先修好代理头和
 `trusted_proxy_hops`，因为应用看不到真实地址时，`blocked_ips` 分不出访问者。
 返回 `403` 之后，再把该机器写入 `network_security.blocked_ips`，并确认事件流同样拒绝：
 

@@ -6,7 +6,8 @@ How to run the Web UI: default desktop process, or WSGI behind a reverse proxy.
 
 This is the default. `WebFeedbackUI.run()` uses Flask's built-in server with
 `debug=False` and `use_reloader=False`. It starts fast, binds to the configured
-local or LAN address, serves one user and exits cleanly.
+local or LAN address, serves one user and exits cleanly. A bind outside loopback turns on the
+[token wall](#token-wall).
 
 Use it for the local CLI, `uvx`, VS Code, Cursor, Claude Desktop and SSH tunnels.
 
@@ -78,8 +79,8 @@ set `web_ui.external_base_url` or pass the original `Host` and list it in
 `network_security.trusted_hosts` (see
 [Troubleshooting §19](troubleshooting.md#19-a-button-in-the-web-ui-does-nothing-and-the-browser-shows-403-cross_origin_write_blocked)).
 
-Outside loopback, narrow `network_security.allowed_networks` and prefer SSH
-tunnels when you can.
+Outside loopback, set `network_security.api_token`, narrow `network_security.allowed_networks`
+and prefer SSH tunnels when you can ([Token Wall](#token-wall)).
 
 ## Client Address Behind a Reverse Proxy
 
@@ -131,6 +132,28 @@ Local-only routes use the same IP:
 accept the API token. With `trusted_proxy_hops = 0`, traffic through the proxy counts
 as this machine.
 
+## Token Wall
+
+While `network_security.bind_interface` (or `AI_INTERVENTION_AGENT_WEB_UI_HOST`) is not a loopback
+address, the Web UI answers every client that is not on this computer with `401` until the client
+shows `network_security.api_token`. A loopback bind has no wall. The rules, the sign-in steps and the
+open paths are in [`configuration.md`](configuration.md#token-wall). For a deployment:
+
+- **WSGI**: the wall follows `bind_interface`, not `--listen` or `--bind`. A server that listens on
+  every address while `bind_interface` is `127.0.0.1` runs with no wall. Keep the server on
+  `127.0.0.1`, or set `bind_interface` to the address that the server listens on.
+- **A proxy on this computer**, with the Web UI on `127.0.0.1`: no wall. Sign-in and TLS are the
+  job of the proxy.
+- **A proxy on another computer**, with the Web UI on a LAN address: the proxy is the client, so it
+  must show the token with every request: `proxy_set_header X-API-Token "<token>";`. Every visitor
+  of the proxy then passes, so the proxy must sign its visitors in itself.
+- **TLS and the cookie**: the session cookie gets the `Secure` flag only when the WSGI server
+  tells the Web UI that the connection is HTTPS. A proxy that ends TLS and then speaks plain HTTP
+  to the Web UI does not do that, so the cookie has no `Secure` flag. Behind such a proxy, keep
+  the Web UI on `127.0.0.1` and let the proxy handle sign-in.
+- **Monitoring**: `/api/health` and `/api/system/health` stay open. A scraper on another computer
+  shows the token for `/api/system/metrics`.
+
 ## Validation Checklist
 
 ```bash
@@ -145,7 +168,8 @@ From another machine (not the server):
 curl -i http://<proxy address>/api/system/api-token-info
 ```
 
-Expect `403`. A `200` means every visitor looks like `127.0.0.1`: fix the proxy
+Expect `403`, or `401` while the [token wall](#token-wall) is on, because the wall answers first.
+A `200` means every visitor looks like `127.0.0.1`: fix the proxy
 headers and `trusted_proxy_hops` first, because `blocked_ips` cannot tell visitors apart
 until the app sees their real addresses. After a `403`, block that machine in
 `network_security.blocked_ips` and confirm the stream refuses it:

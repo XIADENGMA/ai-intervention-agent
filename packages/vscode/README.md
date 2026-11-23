@@ -43,7 +43,7 @@ npm -w ai-intervention-agent run compile    # builds dist/extension.js
 
 ## Settings
 
-- `ai-intervention-agent.serverUrl`: server URL (default: `http://localhost:8080`)
+- `ai-intervention-agent.serverUrl`: server URL (default: `http://localhost:8080`). Use an address of this computer. A Web UI that listens on a LAN address asks for a token, and the extension cannot send one. For a Web UI on another computer, use an SSH tunnel.
 - `ai-intervention-agent.logLevel`: extension log level (default: `info`; view: Output → AI Intervention Agent)
 - `ai-intervention-agent.i18n.pseudoLocale` _(experimental)_: when `true`, renders the webview in the pseudo-locale (text such as `[!! Šé·ŧŧ·íñ·ğš· !!]`), so hardcoded strings, concatenation bugs, and layout overflow stand out. Developer-only: leave it off for daily use. Reload the window after you change it. Default: `false`.
 - `ai-intervention-agent.webview.retainContextWhenHidden` _(diagnostic)_: keep the sidebar webview alive while hidden. Leave off for normal use; the panel keeps text and checked options with `getState`/`setState`, the extension keeps attached images, and a retained webview uses more memory. Reload the window after you change it. Default: `false`.

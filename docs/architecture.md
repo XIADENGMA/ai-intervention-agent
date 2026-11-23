@@ -60,8 +60,11 @@ per Web UI port); settings live in `config.toml` with env overrides.
 
 HTTP access uses `network_security.allowed_networks`, `blocked_ips`, and
 same-origin rules for writes (see [`configuration.md`](configuration.md) and
-[`deployment.md`](deployment.md)). The MCP server listens on no port: it speaks
-stdio and offers the single `interactive_feedback` tool.
+[`deployment.md`](deployment.md)). A Web UI that listens beyond this computer adds
+the token wall: a client that is not on this computer shows `network_security.api_token`
+first, and the MCP server shows it with the `X-API-Token` header
+([`configuration.md`](configuration.md#token-wall)). The MCP server listens on no port: it
+speaks stdio and offers the single `interactive_feedback` tool.
 
 Test-locked timings and SSE schema:
 `test_feat_sse_cross_language_schema_r297.py`,

@@ -597,7 +597,12 @@ class TestTheGuidesSayTheNewDefault:
         index = next(
             i for i, line in enumerate(lines) if line.startswith("bind_interface = ")
         )
-        comment = "\n".join(lines[index - 3 : index])
+        block: list[str] = []
+        for line in reversed(lines[:index]):
+            if not line.startswith("#"):
+                break
+            block.append(line)
+        comment = "\n".join(reversed(block))
 
         assert "127.0.0.1=this computer only, the default" in comment
         assert lines[index] == f'bind_interface = "{LOOPBACK}"'

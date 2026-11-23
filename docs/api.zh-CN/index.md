@@ -158,6 +158,7 @@ ChatGPT Desktop / Claude Desktop / Cursor 等客户端原生渲染，避免在�
 - [task_queue_singleton](task_queue_singleton.md)
 - [text_safety](text_safety.md)
 - [web_ui](web_ui.md)
+- [web_ui_auth](web_ui_auth.md)
 - [web_ui_config_sync](web_ui_config_sync.md)
 - [web_ui_mdns](web_ui_mdns.md)
 - [web_ui_mdns_utils](web_ui_mdns_utils.md)
@@ -184,6 +185,7 @@ ChatGPT Desktop / Claude Desktop / Cursor 等客户端原生渲染，避免在�
 - **task_queue**: 任务队列
 - **task_queue_singleton**: 轻量级 `TaskQueue` 单例访问器（与 `server.py` 解耦）。Web UI 子进程为了拿一个 task queue，不会再加载 `fastmcp` / `mcp` 整条依赖链
 - **web_ui**: Flask Web UI 主类：多任务面板、文件上传、通知、mDNS 发布、安全中间件与浏览器引导
+- **web_ui_auth**: 令牌墙的规则：哪些客户端在本机、哪些路径保持公开、令牌与会话 cookie 的检查、错误令牌的计数，以及让 MCP 服务向另一个地址上的 Web UI 出示令牌的 `httpx` 钩子
 - **web_ui_security**: 安全策略 Mixin：IP 访问控制、CSP 安全头注入、网络安全配置加载（通过 MRO 注入 `WebFeedbackUI`）
 - **web_ui_validators**: 网络安全配置 / 超时校验的纯函数（从 `web_ui.py` 抽出；测试 / CLI / 配置热更新均可安全复用）
 

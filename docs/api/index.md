@@ -167,6 +167,7 @@ point, gated on proven client support for `notifications/tools/list_changed`.
 - [task_queue_singleton](task_queue_singleton.md)
 - [text_safety](text_safety.md)
 - [web_ui](web_ui.md)
+- [web_ui_auth](web_ui_auth.md)
 - [web_ui_config_sync](web_ui_config_sync.md)
 - [web_ui_mdns](web_ui_mdns.md)
 - [web_ui_mdns_utils](web_ui_mdns_utils.md)
@@ -193,6 +194,7 @@ point, gated on proven client support for `notifications/tools/list_changed`.
 - **task_queue**: Task queue
 - **task_queue_singleton**: Lightweight `TaskQueue` singleton accessor, separate from `server.py`, so that the Web UI subprocess does not load `fastmcp` / `mcp` just to reach the queue
 - **web_ui**: Flask Web UI main class: multi-task panel, file uploads, notifications, mDNS publishing, security middleware, and browser bootstrapping
+- **web_ui_auth**: Rules of the token wall: which clients are on this computer, which paths stay public, the checks of the token and of the session cookie, the count of wrong tokens, and the `httpx` hooks that show the token to a Web UI on another address
 - **web_ui_security**: Security policy mixin: IP allow/deny lists, CSP headers, and network-security config loading (mixed into `WebFeedbackUI` via MRO)
 - **web_ui_validators**: Pure validation/normalization helpers for network-security configs and timeouts (extracted from `web_ui.py`; safe to call from tests / CLI / hot-reload paths)
 

@@ -963,9 +963,7 @@ class TestTheServerAndConfigTexts:
         assert _clean_api_token("x" * 15) == ""
         assert _clean_api_token("x" * 16) == "x" * 16
         zh = _read(REPO_ROOT / "docs" / "configuration.zh-CN.md")
-        assert (
-            "回环地址始终放行。至少 16 个字符，至多 256 个字符（更短的会被丢弃，" in zh
-        )
+        assert "至少 16 个字符，至多 256 个字符（更短的会被丢弃，" in zh
 
     def test_the_token_limits_and_cleaning_are_stated_as_the_code_does_them(
         self,

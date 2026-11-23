@@ -211,7 +211,7 @@ pip install ai-intervention-agent
 - AI 传来的标签页名和循环信息：`header_label` 是标签页名称，`feedback_placeholder` 是输入框提示，`loop_id`、`loop_phase`、`success_criteria` 描述当前循环
 - 每次自动回复换一种说法：从第 2 次自动回复起，AI 读到的句子可以逐次升级或轮换（`[feedback] resubmit_followups`）；加在每条回复末尾的附加语可以跟着任务的 `loop_phase` 或 `header_label` 变化（`[feedback] prompt_suffix_presets`）。两者都能在设置页的 **回复** 里或 VS Code 面板里编辑
 - 通知：网页通知、声音、系统通知，以及发到 iPhone 的 Bark 推送（支持级别、铃声、分组等推送选项）；还可以上传自己的提示音
-- SSH 与局域网：支持 SSH 端口转发。默认只监听本机；把 `network_security.bind_interface` 改成非回环地址（`0.0.0.0` 或局域网地址）后，在网络支持时通过 mDNS 发布 `<host>.local` 入口
+- SSH 与局域网：支持 SSH 端口转发。默认只监听本机；把 `network_security.bind_interface` 改成非回环地址（`0.0.0.0` 或局域网地址）后，其他设备要出示 `network_security.api_token`，并在网络支持时通过 mDNS 发布 `<host>.local` 入口
 - 三种语言：网页和 VS Code 扩展都有 `en`、`zh-CN`、`zh-TW`
 - 可安装、易访问：可以从浏览器把页面安装成应用（PWA）；两种主题下的文字颜色都符合 WCAG 2.1 AA 对比度
 
@@ -254,7 +254,7 @@ pip install ai-intervention-agent
 完整键与默认值：[`docs/configuration.zh-CN.md`](docs/configuration.zh-CN.md)。常用项可用环境变量覆盖。监听地址覆盖 `network_security.bind_interface`；端口和推送语言覆盖 `web_ui.port` 和 `web_ui.language`：
 
 ```bash
-export AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0      # 监听地址，默认 127.0.0.1（只有本机）；0.0.0.0 = 所有网卡
+export AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0      # 监听地址，默认 127.0.0.1（只有本机）；0.0.0.0 = 所有网卡，其他设备要出示 api_token
 export AI_INTERVENTION_AGENT_WEB_UI_PORT=8181         # 默认 8080，范围 [1, 65535]
 export AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE=zh-CN    # 推送标题的语言：auto / en / zh-CN / zh-TW
 uvx ai-intervention-agent
@@ -291,7 +291,7 @@ CLI：`--version`、`--help`、`--print-config`（合并后的配置 JSON，敏�
 | [interactive-feedback-mcp](https://github.com/poliva/interactive-feedback-mcp)（poliva） | 约 310 | 直系上游 fork（见致谢）。最精简的 Python MCP，只有一个反馈对话框。 |
 | [interactive-feedback-mcp](https://github.com/Pursue-LLL/interactive-feedback-mcp)（Pursue-LLL） | 约 30 | 体量更小的独立 fork，依赖最少。 |
 
-AIIA 的定位：运维做得很深。Web UI 与 VS Code 扩展共用同一个后端；可观测性由 `/api/system/metrics` Prometheus 端点和[参考 Grafana 仪表盘](docs/observability/README.zh-CN.md)提供。Web UI 提供三种界面语言，文档提供中英两种。项目用不变量测试固定规则（22,000+ 测试和 3,600+ subtests），发布流水线有 4 个 job。只想要最轻量的即插即用，选 poliva 的 fork；想要桌面应用，选 mcp-feedback-enhanced；想要语音输入或多 tab 界面，看 Relay 或 Node.js 版本。
+AIIA 的定位：运维做得很深。Web UI 与 VS Code 扩展共用同一个后端；可观测性由 `/api/system/metrics` Prometheus 端点和[参考 Grafana 仪表盘](docs/observability/README.zh-CN.md)提供。Web UI 提供三种界面语言，文档提供中英两种。项目用不变量测试固定规则（22,500+ 测试和 3,600+ subtests），发布流水线有 4 个 job。只想要最轻量的即插即用，选 poliva 的 fork；想要桌面应用，选 mcp-feedback-enhanced；想要语音输入或多 tab 界面，看 Relay 或 Node.js 版本。
 
 功能缺口（欢迎贡献）：语音转文字输入、原生置顶窗口、Cursor 用量监控、多 tab 会话合并界面。
 

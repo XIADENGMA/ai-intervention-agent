@@ -258,19 +258,25 @@ def _ensure_config_change_callbacks_registered() -> None:
 def get_async_client(config: WebUIConfig) -> httpx.AsyncClient:
     """获取（或创建）模块级异步 HTTP 客户端，支持连接池复用和自动重试。
 
-    只访问本机的 Web UI，所以 ``trust_env=False``：不读 ``HTTP_PROXY`` 之类的环境代理
-    （httpx 不会自动绕过 localhost）。传了 ``transport`` 时 httpx 本来就不读，写明是为了
-    不依赖这条实现细节。
+    只访问 Web UI（默认在本机；``network_security.bind_interface`` 设成具体地址时就是那个
+    地址），所以 ``trust_env=False``：不读 ``HTTP_PROXY`` 之类的环境代理（httpx 不会自动绕过
+    localhost）。传了 ``transport`` 时 httpx 本来就不读，写明是为了不依赖这条实现细节。
+
+    请求钩子 ``add_token_to_request_async``：Web UI 不在回环地址时，每个请求带上
+    ``network_security.api_token``（Web UI 监听本机以外的地址时它要求这个令牌）；
+    回环地址不带，见 ``web_ui_auth``。
 
     首次调用时在函数体内 ``import httpx``。
 
     ``verify=False``：只请求 ``server_config.get_target_base_url`` 给出的
-    地址，那是写死的 ``http://`` 本机回环，用不到 TLS。httpx 默认会为每个传输建一个装载
+    ``http://`` 地址，用不到 TLS。httpx 默认会为每个传输建一个装载
     CA 证书包的 SSL 上下文（实测两个客户端合计约 3.2 MiB，异步客户端首次约 12 ms）；这样
     改了之后约 1.5 MiB、8 ms。以后要是让它去请求 ``https://`` 地址，要先去掉这里的
     ``verify=False``。
     """
     import httpx
+
+    from ai_intervention_agent.web_ui_auth import add_token_to_request_async
 
     global _async_client, _async_client_loop
     client = _async_client
@@ -285,6 +291,7 @@ def get_async_client(config: WebUIConfig) -> httpx.AsyncClient:
                     transport=transport,
                     timeout=httpx.Timeout(config.timeout, connect=5.0),
                     trust_env=False,
+                    event_hooks={"request": [add_token_to_request_async]},
                 )
                 try:
                     _async_client_loop = asyncio.get_running_loop()
@@ -297,9 +304,12 @@ def get_async_client(config: WebUIConfig) -> httpx.AsyncClient:
 def get_sync_client(config: WebUIConfig) -> httpx.Client:
     """获取（或创建）模块级同步 HTTP 客户端。
 
-    与 ``get_async_client`` 一样在函数体内导入 httpx；只访问本机 ``http://``，``verify=False``。
+    与 ``get_async_client`` 一样在函数体内导入 httpx，只访问 Web UI 的 ``http://`` 地址
+    （``verify=False``），并在 Web UI 不在回环地址时带上 ``network_security.api_token``。
     """
     import httpx
+
+    from ai_intervention_agent.web_ui_auth import add_token_to_request
 
     global _sync_client
     client = _sync_client
@@ -314,6 +324,7 @@ def get_sync_client(config: WebUIConfig) -> httpx.Client:
                     transport=transport,
                     timeout=httpx.Timeout(config.timeout, connect=5.0),
                     trust_env=False,
+                    event_hooks={"request": [add_token_to_request]},
                 )
                 _sync_client = client
     return client

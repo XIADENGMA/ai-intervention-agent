@@ -383,8 +383,15 @@ def _fetch_sse_stats_cached(host: str, port: int) -> dict[str, object]:
     try:
         import httpx
 
+        from ai_intervention_agent.web_ui_auth import token_header_for_host
+
         # 本机 Web UI 的请求不读环境代理：httpx 默认 trust_env=True，且不会绕过 localhost
-        resp = httpx.get(target_url, timeout=0.5, trust_env=False)
+        resp = httpx.get(
+            target_url,
+            timeout=0.5,
+            trust_env=False,
+            headers=token_header_for_host(host),
+        )
     except Exception as net_exc:
         result["error"] = f"{type(net_exc).__name__}: {net_exc}"
         return result
@@ -454,8 +461,15 @@ def _fetch_recent_logs_cached(
     try:
         import httpx
 
+        from ai_intervention_agent.web_ui_auth import token_header_for_host
+
         # 本机 Web UI 的请求不读环境代理：httpx 默认 trust_env=True，且不会绕过 localhost
-        resp = httpx.get(target_url, timeout=0.5, trust_env=False)
+        resp = httpx.get(
+            target_url,
+            timeout=0.5,
+            trust_env=False,
+            headers=token_header_for_host(host),
+        )
     except Exception as net_exc:
         result["error"] = f"{type(net_exc).__name__}: {net_exc}"
         return result

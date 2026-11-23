@@ -144,7 +144,11 @@ class WebUiRateLimiter:
                 response.headers["X-RateLimit-Limit"] = str(decision.limit)
                 response.headers["X-RateLimit-Remaining"] = str(decision.remaining)
                 response.headers["X-RateLimit-Reset"] = str(decision.reset_at)
-                if response.status_code == 429:
+                # 别处（例如令牌墙）自己做的 429 已经带着 Retry-After，不覆盖它。
+                if (
+                    response.status_code == 429
+                    and "Retry-After" not in response.headers
+                ):
                     response.headers["Retry-After"] = str(decision.retry_after)
             return response
 

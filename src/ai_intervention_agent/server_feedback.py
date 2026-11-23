@@ -117,6 +117,13 @@ _FAILURE_STREAK_LIMIT = 3
 
 _FAILURE_REASON_MAX_CHARS = 400
 
+_TOKEN_WALL_HINT = (
+    "Web UI 开着令牌墙，这个 MCP 服务没有被放行。"
+    "请检查 network_security.api_token，设好后约 2 秒生效。"
+)
+"""``401`` 的原因后面接这一句：失败几乎只会来自令牌墙，而用户读到原因时需要知道改哪里。
+这句是本服务自己写的固定文字。对方的响应体不能进模型的上下文。"""
+
 
 class _Streak:
     """连续次数：``hit`` 加一，``clear`` 清零。
@@ -738,11 +745,15 @@ def _close_inflight_tasks_sync() -> None:
 
     import httpx
 
+    from ai_intervention_agent.web_ui_auth import add_token_to_request
+
     deadline = time.monotonic() + _SHUTDOWN_CLOSE_BUDGET_S
     closed = 0
     try:
         with httpx.Client(
-            transport=httpx.HTTPTransport(verify=False), trust_env=False
+            transport=httpx.HTTPTransport(verify=False),
+            trust_env=False,
+            event_hooks={"request": [add_token_to_request]},
         ) as client:
             for task_id, base_url in pending:
                 left = deadline - time.monotonic()
@@ -1675,10 +1686,13 @@ async def interactive_feedback(
                 reason = f"Web UI 拒绝了新任务（HTTP {response.status_code}"
                 if web_ui_error:
                     reason += f"：{_one_line(web_ui_error, 120)}"
+                reason += "）"
+                if response.status_code == 401:
+                    reason += "。" + _TOKEN_WALL_HINT
                 if response.status_code < 500:
                     # 4xx 未建任务则 untrack；5xx 可能已入队，留在 in-flight 清单。
                     _untrack_task(task_id)
-                return _failed_call_response(reason + "）")
+                return _failed_call_response(reason)
 
             logger.info(f"任务已通过API添加到队列: {task_id}")
             logger.event(

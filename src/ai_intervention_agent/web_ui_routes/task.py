@@ -36,6 +36,8 @@ from ai_intervention_agent.web_ui_routes._task_answer import (
 from ai_intervention_agent.web_ui_routes._upload_helpers import extract_uploaded_images
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from flask import Flask
 
     from ai_intervention_agent.web_ui_rate_limiter import WebUiLimiterProtocol
@@ -869,6 +871,8 @@ class TaskRoutesMixin:
         app: Flask
         limiter: WebUiLimiterProtocol
 
+        def _open_stream_guard(self) -> Callable[[], bool] | None: ...
+
     def _setup_task_routes(self) -> None:
         from ai_intervention_agent.web_ui import (
             _get_default_auto_resubmit_timeout_from_config,
@@ -886,6 +890,10 @@ class TaskRoutesMixin:
             试时太容易触顶。提到 ``300/min`` 与 ``/api/tasks`` 拉取频率
             对齐，并避免 ``@limiter.exempt`` 让滥用者无限建立连接消耗
             server-side 队列。
+
+            令牌墙开着时（Web UI 监听本机以外的地址），不在本机的客户端要带令牌或会话
+            cookie 才能连上。流开着期间令牌换了，这条流在下一个事件时结束；没有事件时，
+            在下一条 heartbeat 前结束（最多 25 s）。客户端要用新令牌重新连。
             ---
             tags:
               - Tasks
@@ -942,6 +950,11 @@ class TaskRoutesMixin:
                 except (ValueError, TypeError):
                     after_id = None
 
+            # The token wall checks a token once, when this request starts, and the stream lasts
+            # far longer. Ask again before each send: a stream whose token was changed ends at its
+            # next event, or at its next heartbeat (25 s at most) when the bus is quiet.
+            may_continue = self._open_stream_guard()
+
             q = _sse_bus.subscribe(after_id=after_id)
 
             def generate():
@@ -955,11 +968,15 @@ class TaskRoutesMixin:
                         try:
                             event = q.get(timeout=25)
                         except queue.Empty:
+                            if may_continue is not None and not may_continue():
+                                return
                             _sse_bus.bump_heartbeat()
                             hb_payload = _format_sse_heartbeat_payload()
                             yield f"event: heartbeat\ndata: {hb_payload}\n\n"
                             continue
                         if event is _SSE_DISCONNECT_SENTINEL:
+                            return
+                        if may_continue is not None and not may_continue():
                             return
 
                         serialized = (
