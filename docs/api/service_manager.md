@@ -34,6 +34,20 @@
 
 ### `_warn_if_other_version(config: WebUIConfig, theirs: object) -> None`
 
+### `reset_web_ui_check_memory_for_testing() -> None`
+
+### `_release_numbers(text: object) -> tuple[int, ...] | None`
+
+### `_is_older_than_this_process(theirs: object) -> bool`
+
+### `_reported_version(response: Any) -> object`
+
+### `_no_task_is_open(session: httpx.Client, base_url: str) -> bool | None`
+
+### `_web_ui_now(config: WebUIConfig, session: httpx.Client, base_url: str) -> tuple[str, object]`
+
+### `_replace_older_web_ui(config: WebUIConfig, theirs: str) -> str`
+
 ### `_is_this_web_ui(response: Any, config: WebUIConfig) -> bool`
 
 ### `health_check_service(config: WebUIConfig) -> bool`

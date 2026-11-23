@@ -570,11 +570,11 @@ class TestTheTroubleshootingGuideSaysHowItIsRecognised:
         [
             (
                 "docs/troubleshooting.md",
-                "A Web UI of another version on the port is not a failure: the MCP server reuses it and logs one `WARNING`",
+                "Every other Web UI of another version is reused, and the MCP server logs one `WARNING`",
             ),
             (
                 "docs/troubleshooting.zh-CN.md",
-                "端口上已有另一个版本的 Web UI 不算失败：MCP 服务会继续使用它，并记一次 `WARNING`",
+                "其余情况下 MCP 服务会继续使用它，并记一次 `WARNING`",
             ),
         ],
         ids=["en", "zh-CN"],

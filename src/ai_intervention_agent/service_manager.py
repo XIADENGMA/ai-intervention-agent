@@ -14,6 +14,7 @@ import atexit
 import contextlib
 import functools
 import os
+import re
 import signal
 import socket
 import subprocess
@@ -411,12 +412,14 @@ def _body_preview(response: Any) -> str:
     return repr(text[:80] + ("…" if len(text) > 80 else ""))
 
 
-def _warn_if_other_version(config: WebUIConfig, theirs: object) -> None:
+def _warn_if_other_version(
+    config: WebUIConfig, theirs: object, *, kept: str = "这里继续复用它"
+) -> None:
     """连上的 Web UI 与本 MCP 进程不是同一个版本时，提醒一次，不拒绝。
 
     多个 IDE 窗口共用一个 Web UI，升级之后旧窗口起的 Web UI 可能还在跑；
     这种组合一直能用，所以只提醒。任何一边读不到版本号就不比较
-    （老版本的 ``/api/health`` 没有 ``version``）。
+    （老版本的 ``/api/health`` 没有 ``version``）。``kept`` 说明为什么没有换掉它。
     """
     ours = _own_version()
     if (
@@ -430,20 +433,228 @@ def _warn_if_other_version(config: WebUIConfig, theirs: object) -> None:
         config,
         f"version:{theirs}",
         f"端口 {config.port} 上已有的 Web UI 是 {theirs} 版，本 MCP 服务是 {ours} 版；"
-        "它是另一个 MCP 进程（或升级前的进程）启动的，这里继续复用它，"
+        f"它是另一个 MCP 进程（或升级前的进程）启动的，{kept}，"
         "新版本带来的功能可能还没生效。要换成当前版本：先停掉旧的 Web UI 进程"
         f"（lsof -nP -iTCP:{config.port} -sTCP:LISTEN 找到它），"
         "或者把 web_ui.port 换成别的端口",
     )
 
 
-def _is_this_web_ui(response: Any, config: WebUIConfig) -> bool:
+_REPLACE_ATTEMPTED: set[tuple[str, int]] = set()
+_REPLACE_LOCK = threading.Lock()
+_REPLACE_EXIT_WAIT_SECONDS = 10.0
+"""How long a replaced Web UI has to give up its port, in seconds."""
+
+_REPLACE_BUSY = (
+    "它还有任务没处理完，先继续复用它，空闲之后本 MCP 服务会把它换成当前版本"
+)
+
+
+def reset_web_ui_check_memory_for_testing() -> None:
+    """Forget which Web UI notes were logged and which ports were tried for a replacement.
+
+    Both lists live as long as the process. A test that left a port in them would change what the
+    next test sees on the same port number.
+    """
+    with _HEALTH_NOTES_LOCK:
+        _HEALTH_NOTES_SEEN.clear()
+    with _REPLACE_LOCK:
+        _REPLACE_ATTEMPTED.clear()
+
+
+def _release_numbers(text: object) -> tuple[int, ...] | None:
+    """The release part of a version such as ``1.10.0`` as numbers, without trailing zeros.
+
+    ``1.9.1rc1``, ``1.9.1.dev0`` and ``1.9.1+local`` all give ``(1, 9, 1)``: the comparison is
+    about releases, so a pre-release of a version counts as that version. Anything that does not
+    start with a number gives ``None``.
+    """
+    if not isinstance(text, str):
+        return None
+    match = re.match(r"\s*v?(\d+(?:\.\d+)*)", text)
+    if match is None:
+        return None
+    numbers = [int(part) for part in match.group(1).split(".")]
+    while len(numbers) > 1 and numbers[-1] == 0:
+        numbers.pop()
+    return tuple(numbers)
+
+
+def _is_older_than_this_process(theirs: object) -> bool:
+    """Does ``theirs`` name a release that is older than the one this process runs?
+
+    ``False`` when either side has no version that can be read: a Web UI that does not say what it
+    is (an old release, or another program) is never replaced.
+    """
+    ours = _own_version()
+    if (
+        not isinstance(theirs, str)
+        or theirs in _UNKNOWN_VERSIONS
+        or ours in _UNKNOWN_VERSIONS
+    ):
+        return False
+    older, newer = _release_numbers(theirs), _release_numbers(ours)
+    return older is not None and newer is not None and older < newer
+
+
+def _reported_version(response: Any) -> object:
+    """The ``version`` of an ``/api/health`` answer; ``None`` when there is none."""
+    try:
+        body = response.json()
+    except Exception:
+        return None
+    return body.get("version") if isinstance(body, dict) else None
+
+
+def _no_task_is_open(session: httpx.Client, base_url: str) -> bool | None:
+    """Does the Web UI at ``base_url`` hold no task at all? ``None`` when it cannot be told.
+
+    A task that is waiting, shown or just answered (the Web UI forgets an answered task after about
+    ten seconds) belongs to a person or to an MCP process that has not picked up the answer yet.
+    Only an empty list means that stopping the Web UI takes nothing from anybody.
+    """
+    try:
+        response = session.get(f"{base_url}/api/tasks", timeout=5)
+        body = response.json() if response.status_code == 200 else None
+    except Exception:
+        return None
+    if not isinstance(body, dict) or body.get("success") is not True:
+        return None
+    tasks, stats = body.get("tasks"), body.get("stats")
+    if not isinstance(tasks, list) or not isinstance(stats, dict):
+        return None
+    counts = [stats.get(key) for key in ("total", "pending", "active", "completed")]
+    if any(not isinstance(count, int) or isinstance(count, bool) for count in counts):
+        return None
+    return not tasks and not any(counts)
+
+
+def _web_ui_now(
+    config: WebUIConfig, session: httpx.Client, base_url: str
+) -> tuple[str, object]:
+    """What is on the port now: ``("up", version)``, ``("gone", None)`` or ``("error", None)``.
+
+    Only a refused connection says that nothing listens. A timeout or an error status does not: the
+    Web UI may be slow, and a slow Web UI must not be treated as one that is gone.
+    """
+    import httpx
+
+    if not is_web_service_running(config.host, config.port, timeout=0.5):
+        return "gone", None
+    try:
+        response = session.get(f"{base_url}/api/health", timeout=5)
+    except httpx.ConnectError:
+        return "gone", None
+    except Exception:
+        return "error", None
+    if response.status_code != 200:
+        return "error", None
+    return "up", _reported_version(response)
+
+
+def _replace_older_web_ui(config: WebUIConfig, theirs: str) -> str:
+    """Stop the Web UI on the port when it is older than this process and nobody uses it.
+
+    Why: the Web UI outlives the MCP process that started it, and every IDE window reuses it. After
+    an upgrade, the old Web UI answered for as long as it ran, and nothing of the new release
+    reached the person: the sign-in page, the lease that ends a Web UI nobody uses, the fixes of
+    the page. The only way out was to find the process and stop it by hand.
+
+    The rules, each one a reason not to touch a program:
+
+    * ``theirs`` is an older release than this process (``_is_older_than_this_process``);
+    * the Web UI is on this computer (a loopback or wildcard ``host``): a Web UI on another
+      computer is not ours to stop;
+    * ``/api/health`` still says ``theirs`` just before the stop. A Web UI that is gone, or that
+      says another release, was replaced in the meantime by another call: there is nothing left to
+      stop, and the caller carries on as if no Web UI was there;
+    * ``GET /api/tasks`` answers in the shape of this Web UI and lists no task at all
+      (``_no_task_is_open``), so nobody loses a question or an answer. This is the last look
+      before the stop. Between the look and the stop, a few milliseconds long, another MCP process
+      could still add a task. The Web UI saves a task to disk when it is added, and the new Web UI
+      restores it; the process that waits for it starts a Web UI after about ten seconds
+      (``_WebUILossWatch`` in ``server_feedback``);
+    * this process stops a Web UI on this port once, so a Web UI that does not go away is not asked
+      again with every tool call.
+
+    One replacement runs at a time in a process: a call that arrives while another one stops the
+    Web UI waits, and then finds the Web UI gone.
+
+    Return ``"replaced"`` when there is nothing left to stop (the caller starts a Web UI of this
+    release, or finds the one that another call started), ``"busy"`` when a task keeps the old one
+    for now (the caller asks again at the next call), and ``"kept"`` for every other case: the
+    caller reuses the Web UI as before. Never raises.
+    """
+    from ai_intervention_agent.web_ui_auth import (
+        bind_host_is_wildcard,
+        is_loopback_address,
+    )
+
+    try:
+        if not _is_older_than_this_process(theirs):
+            return "kept"
+        if not (is_loopback_address(config.host) or bind_host_is_wildcard(config.host)):
+            return "kept"
+        key = (config.host, config.port)
+        base_url = get_target_base_url(config.host, config.port)
+        session = create_http_session(config)
+        with _REPLACE_LOCK:
+            state, version = _web_ui_now(config, session, base_url)
+            if state == "error":
+                return "kept"
+            if state == "gone" or version != theirs:
+                return "replaced"
+            if key in _REPLACE_ATTEMPTED:
+                return "kept"
+            idle = _no_task_is_open(session, base_url)
+            if idle is None:
+                return "kept"
+            if not idle:
+                return "busy"
+            _REPLACE_ATTEMPTED.add(key)
+            logger.info(
+                f"端口 {config.port} 上的 Web UI 是 {theirs} 版，"
+                f"比本 MCP 服务的 {_own_version()} 版旧，也没有任务在用它：停掉它，换成当前版本"
+            )
+            closed = session.post(f"{base_url}/api/close", timeout=5)
+            if closed.status_code != 200:
+                logger.warning(
+                    f"旧版 Web UI（{theirs}）拒绝了停止请求（HTTP {closed.status_code}），"
+                    "继续使用它"
+                )
+                return "kept"
+            deadline = time.monotonic() + _REPLACE_EXIT_WAIT_SECONDS
+            while time.monotonic() < deadline:
+                if not is_web_service_running(config.host, config.port, timeout=0.5):
+                    logger.info(
+                        f"旧版 Web UI（{theirs}）已退出，端口 {config.port} 已空出来"
+                    )
+                    return "replaced"
+                time.sleep(0.2)
+            logger.warning(
+                f"旧版 Web UI（{theirs}）在 {_REPLACE_EXIT_WAIT_SECONDS:.0f} 秒内没有退出，"
+                f"端口 {config.port} 仍被它占着，继续使用它"
+            )
+            return "kept"
+    except Exception as exc:
+        logger.debug(
+            f"换掉旧版 Web UI 失败（已忽略，继续使用它）: {exc}", exc_info=True
+        )
+        return "kept"
+
+
+def _is_this_web_ui(
+    response: Any, config: WebUIConfig, *, warn_about_version: bool = True
+) -> bool:
     """``GET /api/health`` 的响应是不是本服务的：HTTP 200 且 JSON ``status == "ok"``。
 
     只看 200 不够：别的程序占着这个端口时（8080 上常见的前端开发服务器对任何路径
     都回 200 加一页 HTML），会被当成已经在运行的 Web UI，既不启动 Web UI，也看不到
     “端口被占用”的提示，任务却发给了那个程序。本服务的每个版本都回
     ``{"status": "ok"}``，认这个形状不会误伤任何已能正常工作的组合。
+
+    ``warn_about_version`` 为假时不提醒版本不同：调用方要先决定是不是换掉它
+    （``_replace_older_web_ui``），再自己提醒。
 
     永远不抛异常：响应读不出 JSON 也只是“不是本服务”。
     """
@@ -463,7 +674,8 @@ def _is_this_web_ui(response: Any, config: WebUIConfig) -> bool:
             "或者把 web_ui.port 换成别的端口",
         )
         return False
-    _warn_if_other_version(config, body.get("version"))
+    if warn_about_version:
+        _warn_if_other_version(config, body.get("version"))
     return True
 
 
@@ -1412,10 +1624,21 @@ async def ensure_web_ui_running(
                 f"{get_target_base_url(config.host, config.port)}/api/health",
                 timeout=2,
             )
-            if _is_this_web_ui(response, config):
-                logger.debug("Web UI 已经在运行")
-                keep_web_ui_lease(config)
-                return
+            if _is_this_web_ui(response, config, warn_about_version=False):
+                theirs = _reported_version(response)
+                outcome = "kept"
+                if _is_older_than_this_process(theirs):
+                    outcome = await asyncio.to_thread(
+                        _replace_older_web_ui, config, cast(str, theirs)
+                    )
+                if outcome == "busy":
+                    _warn_if_other_version(config, theirs, kept=_REPLACE_BUSY)
+                elif outcome == "kept":
+                    _warn_if_other_version(config, theirs)
+                if outcome != "replaced":
+                    logger.debug("Web UI 已经在运行")
+                    keep_web_ui_lease(config)
+                    return
     except Exception as e:
         logger.debug(f"Web UI 健康检查失败，将尝试启动: {e}", exc_info=True)
 

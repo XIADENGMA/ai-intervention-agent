@@ -347,6 +347,26 @@ def _stop_the_lease_renewal_thread():
 
 
 @pytest.fixture(autouse=True)
+def _forget_what_the_web_ui_checks_noted():
+    """每个用例前后清空 Web UI 检查的进程级记忆：已提醒过的问题、已试过换掉旧版的端口。
+
+    两份记录都按 ``(主机, 端口)`` 记，端口号在用例之间会被系统重新分配：上一个用例留下的
+    记录会让下一个用例在同一个端口号上少看到一条提醒、或者不再尝试换掉旧版 Web UI。
+    模块未导入则跳过。
+    """
+
+    def forget() -> None:
+        module = sys.modules.get("ai_intervention_agent.service_manager")
+        clear = getattr(module, "reset_web_ui_check_memory_for_testing", None)
+        if clear is not None:
+            clear()
+
+    forget()
+    yield
+    forget()
+
+
+@pytest.fixture(autouse=True)
 def _server_info_leaves_a_real_web_ui_alone(monkeypatch: pytest.MonkeyPatch):
     """默认把 Web UI 当作离线，避免 ``aiia://server/info`` 打到开发者本机 8080。
 

@@ -33,9 +33,16 @@ does this. The log names what answered. The first two failures in a row tell the
 to call again. From the third failure in a row, the agent reports the failure and
 stops spinning. After you fix the port, call `interactive_feedback` again.
 
-A Web UI of another version on the port is not a failure: the MCP server reuses it
-and logs one `WARNING` (new features may be missing). To switch to the current
-version, stop the old Web UI process or change `web_ui.port`.
+A Web UI of another version on the port is not a failure. If it is older than the MCP server, runs
+on this computer (`network_security.bind_interface` is a loopback address, `0.0.0.0` or `::`) and
+holds no task (none waiting, none shown, none answered a moment ago), the MCP server stops it and
+starts one of its own release. The log says so: `…停掉它，换成当前版本` ("stop it and switch to the
+current version"). A Web UI that you started by hand counts too. Each MCP process does this at most
+once per port. Every other Web UI of another version is reused, and the MCP server logs one
+`WARNING` (new features may be missing): a newer one, one that does not say its version, one on
+another computer or on one LAN address, one that has a task (the `WARNING` says that it is replaced
+as soon as it is idle), and one that refuses to stop. To switch by hand, stop the old Web UI process
+or change `web_ui.port`.
 
 **How long the Web UI stays up**: The Web UI that the MCP server starts stays up while at
 least one MCP process uses it. Each MCP process renews a lease on it every 10 seconds and

@@ -47,6 +47,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `X-Real-IP`. A Web UI on one LAN address keeps the strict rule. The routes that start programs or
   change the log level (`rotate-api-token`, `log-level`, `open-config-file`) still need the loopback
   address or the token.
+- An MCP server of a newer release stops the Web UI of an older release on its port and starts one of
+  its own, when that Web UI is on this computer and holds no task (none waiting, none shown, none
+  answered a moment ago). Before this, the old Web UI answered for as long as it ran, and nothing of
+  the new release reached you until you stopped it by hand. The MCP server asks `GET /api/tasks`
+  first and stops the Web UI with `POST /api/close`. Each MCP process does this at most once per
+  port. A Web UI that has a task (it is replaced once it is idle), is newer, says no version, is on
+  another computer or refuses to stop is reused as before, with one `WARNING`. A Web UI that you
+  started by hand counts too.
 - Breaking: the VS Code extension cannot send a token. Set `ai-intervention-agent.serverUrl` to an
   address of this computer, such as `http://localhost:8080`, or use an SSH tunnel.
 - Breaking: `prompt_html` in the answers of `GET /api/config` and `POST /api/update` is always an

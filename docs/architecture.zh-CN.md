@@ -65,7 +65,9 @@ HTTP 侧用 `network_security.allowed_networks`、`blocked_ips` 与写请求的
 拉起来（在 macOS 和 Linux 上放进独立的会话），其余进程直接复用。每个 MCP 进程都持有 Web UI 上的
 一份租约（`POST /api/lease`，每 10 秒续一次，退出时用 `POST /api/lease/release` 还回去）。
 没有租约时 Web UI 自己退出：一个进程退出或被杀，不会带走别的进程还在用的 Web UI，也不会留下
-永远不退出的 Web UI。手动启动的 Web UI 不会自己退出。见
+永远不退出的 Web UI。手动启动的 Web UI 不会自己退出。旧版本的 Web UI 没有任何任务时，会被第一个
+发现它的新版本 MCP 进程停掉，由这个进程起一个自己版本的；有任务的、或在另一台电脑上的 Web UI
+照常复用。见
 [`troubleshooting.zh-CN.md`](troubleshooting.zh-CN.md#1-web-ui-启动失败端口被占用)。
 
 测试锁定的时序与 SSE schema：`test_feat_sse_cross_language_schema_r297.py`、

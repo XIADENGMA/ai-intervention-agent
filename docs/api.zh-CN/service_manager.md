@@ -119,7 +119,82 @@ TCP 端口检查，验证服务是否在监听
 
 多个 IDE 窗口共用一个 Web UI，升级之后旧窗口起的 Web UI 可能还在跑；
 这种组合一直能用，所以只提醒。任何一边读不到版本号就不比较
-（老版本的 ``/api/health`` 没有 ``version``）。
+（老版本的 ``/api/health`` 没有 ``version``）。``kept`` 说明为什么没有换掉它。
+
+### `reset_web_ui_check_memory_for_testing() -> None`
+
+Forget which Web UI notes were logged and which ports were tried for a replacement.
+
+Both lists live as long as the process. A test that left a port in them would change what the
+next test sees on the same port number.
+
+### `_release_numbers(text: object) -> tuple[int, ...] | None`
+
+The release part of a version such as ``1.10.0`` as numbers, without trailing zeros.
+
+``1.9.1rc1``, ``1.9.1.dev0`` and ``1.9.1+local`` all give ``(1, 9, 1)``: the comparison is
+about releases, so a pre-release of a version counts as that version. Anything that does not
+start with a number gives ``None``.
+
+### `_is_older_than_this_process(theirs: object) -> bool`
+
+Does ``theirs`` name a release that is older than the one this process runs?
+
+``False`` when either side has no version that can be read: a Web UI that does not say what it
+is (an old release, or another program) is never replaced.
+
+### `_reported_version(response: Any) -> object`
+
+The ``version`` of an ``/api/health`` answer; ``None`` when there is none.
+
+### `_no_task_is_open(session: httpx.Client, base_url: str) -> bool | None`
+
+Does the Web UI at ``base_url`` hold no task at all? ``None`` when it cannot be told.
+
+A task that is waiting, shown or just answered (the Web UI forgets an answered task after about
+ten seconds) belongs to a person or to an MCP process that has not picked up the answer yet.
+Only an empty list means that stopping the Web UI takes nothing from anybody.
+
+### `_web_ui_now(config: WebUIConfig, session: httpx.Client, base_url: str) -> tuple[str, object]`
+
+What is on the port now: ``("up", version)``, ``("gone", None)`` or ``("error", None)``.
+
+Only a refused connection says that nothing listens. A timeout or an error status does not: the
+Web UI may be slow, and a slow Web UI must not be treated as one that is gone.
+
+### `_replace_older_web_ui(config: WebUIConfig, theirs: str) -> str`
+
+Stop the Web UI on the port when it is older than this process and nobody uses it.
+
+Why: the Web UI outlives the MCP process that started it, and every IDE window reuses it. After
+an upgrade, the old Web UI answered for as long as it ran, and nothing of the new release
+reached the person: the sign-in page, the lease that ends a Web UI nobody uses, the fixes of
+the page. The only way out was to find the process and stop it by hand.
+
+The rules, each one a reason not to touch a program:
+
+* ``theirs`` is an older release than this process (``_is_older_than_this_process``);
+* the Web UI is on this computer (a loopback or wildcard ``host``): a Web UI on another
+  computer is not ours to stop;
+* ``/api/health`` still says ``theirs`` just before the stop. A Web UI that is gone, or that
+  says another release, was replaced in the meantime by another call: there is nothing left to
+  stop, and the caller carries on as if no Web UI was there;
+* ``GET /api/tasks`` answers in the shape of this Web UI and lists no task at all
+  (``_no_task_is_open``), so nobody loses a question or an answer. This is the last look
+  before the stop. Between the look and the stop, a few milliseconds long, another MCP process
+  could still add a task. The Web UI saves a task to disk when it is added, and the new Web UI
+  restores it; the process that waits for it starts a Web UI after about ten seconds
+  (``_WebUILossWatch`` in ``server_feedback``);
+* this process stops a Web UI on this port once, so a Web UI that does not go away is not asked
+  again with every tool call.
+
+One replacement runs at a time in a process: a call that arrives while another one stops the
+Web UI waits, and then finds the Web UI gone.
+
+Return ``"replaced"`` when there is nothing left to stop (the caller starts a Web UI of this
+release, or finds the one that another call started), ``"busy"`` when a task keeps the old one
+for now (the caller asks again at the next call), and ``"kept"`` for every other case: the
+caller reuses the Web UI as before. Never raises.
 
 ### `_is_this_web_ui(response: Any, config: WebUIConfig) -> bool`
 
@@ -129,6 +204,9 @@ TCP 端口检查，验证服务是否在监听
 都回 200 加一页 HTML），会被当成已经在运行的 Web UI，既不启动 Web UI，也看不到
 “端口被占用”的提示，任务却发给了那个程序。本服务的每个版本都回
 ``{"status": "ok"}``，认这个形状不会误伤任何已能正常工作的组合。
+
+``warn_about_version`` 为假时不提醒版本不同：调用方要先决定是不是换掉它
+（``_replace_older_web_ui``），再自己提醒。
 
 永远不抛异常：响应读不出 JSON 也只是“不是本服务”。
 

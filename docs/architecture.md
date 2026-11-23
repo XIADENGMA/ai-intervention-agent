@@ -72,7 +72,9 @@ Linux). The others reuse it. Every MCP process holds a lease on the Web UI
 (`POST /api/lease`, renewed every 10 s, given back with `POST /api/lease/release`).
 The Web UI exits by itself when no lease is left, so one process that exits or is killed
 never stops a Web UI that another process uses, and no Web UI stays behind for good. A Web
-UI started by hand does not exit by itself. See
+UI started by hand does not exit by itself. A Web UI of an older release that holds no task is
+stopped by the first MCP process of a newer release that finds it, and that process starts a Web
+UI of its own release. A Web UI with a task, or one on another computer, is reused. See
 [`troubleshooting.md`](troubleshooting.md#1-web-ui-does-not-start-port-already-in-use).
 
 Test-locked timings and SSE schema:
