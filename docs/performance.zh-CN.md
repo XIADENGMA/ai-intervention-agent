@@ -83,7 +83,7 @@ uv run python scripts/perf_gate.py --results /tmp/perf.json \
 |------|----------|
 | `import_web_ui` | 子进程 `from ai_intervention_agent import web_ui` |
 | `web_ui_construct` | import 后构造 `WebFeedbackUI(...)` |
-| `web_ui_route_setup` | 路由、安全响应头和 Markdown 配置三段耗时之和 |
+| `web_ui_route_setup` | 路由和安全响应头两段耗时之和 |
 | `socket_listen_after_construct` | 构造后 dev server 监听 |
 | `spawn_to_listen` | `python -m ai_intervention_agent.web_ui` 至 socket 监听 |
 | `html_render` | `_get_template_context()` + `render_template()` |

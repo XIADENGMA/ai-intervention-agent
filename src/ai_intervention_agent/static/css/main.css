@@ -3416,11 +3416,6 @@ h1 {
   word-break: break-word;
 }
 
-.markdown-content .highlight,
-.markdown-content div[style*="background"] {
-  background: transparent !important;
-}
-
 .markdown-content pre *,
 .markdown-content code *,
 .markdown-content pre,
@@ -3447,9 +3442,7 @@ h1 {
 pre *,
 pre,
 code *,
-code,
-.highlight *,
-.highlight {
+code {
   text-decoration: none !important;
   text-decoration-line: none !important;
   text-decoration-style: none !important;
@@ -5138,52 +5131,12 @@ code,
   border-color: var(--border-primary) !important;
 }
 
-[data-theme="light"] .markdown-content pre code span[style],
-[data-theme="light"] .code-block-container pre code span[style] {
-  text-shadow: none !important;
-}
-
 .token.property,
 .token.tag,
 .token.constant,
 .token.symbol,
 .token.deleted {
   color: #ff6188;
-}
-
-[data-theme="light"] .markdown-content pre code span[style*="66D9EF"],
-[data-theme="light"] .code-block-container pre code span[style*="66D9EF"] {
-  color: #9a4929 !important;
-}
-
-[data-theme="light"] .markdown-content pre code span[style*="A6E22E"],
-[data-theme="light"] .code-block-container pre code span[style*="A6E22E"] {
-  color: #0066cc !important;
-}
-
-[data-theme="light"] .markdown-content pre code span[style*="E6DB74"],
-[data-theme="light"] .code-block-container pre code span[style*="E6DB74"] {
-  color: #2e7d32 !important;
-}
-
-[data-theme="light"] .markdown-content pre code span[style*="AE81FF"],
-[data-theme="light"] .code-block-container pre code span[style*="AE81FF"] {
-  color: #a85234 !important;
-}
-
-[data-theme="light"] .markdown-content pre code span[style*="75715E"],
-[data-theme="light"] .code-block-container pre code span[style*="75715E"] {
-  color: #5c6670 !important;
-}
-
-[data-theme="light"] .markdown-content pre code span[style*="F8F8F2"],
-[data-theme="light"] .code-block-container pre code span[style*="F8F8F2"] {
-  color: #24292e !important;
-}
-
-[data-theme="light"] .markdown-content pre code span[style*="F92672"],
-[data-theme="light"] .code-block-container pre code span[style*="F92672"] {
-  color: #a85234 !important;
 }
 
 [data-theme="light"] .token.keyword {

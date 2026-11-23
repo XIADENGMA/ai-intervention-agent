@@ -16,7 +16,6 @@ from pathlib import Path
 import pytest
 
 from ai_intervention_agent import local_images as li
-from ai_intervention_agent.web_ui import WebFeedbackUI
 from tests.test_local_images_r726 import PNG
 from tests.test_raw_html_is_shown_as_text_r1058 import VARIANTS, read
 from tests.test_raw_html_is_shown_as_text_r1058 import run as draw_with
@@ -325,7 +324,7 @@ def tag_messages() -> dict[str, str]:
     return messages
 
 
-RENDERERS = [variant.label for variant in VARIANTS] + ["server"]
+RENDERERS = [variant.label for variant in VARIANTS]
 
 
 @pytest.fixture(scope="module")
@@ -333,12 +332,7 @@ def drawn(roots: list[Path]) -> dict[str, dict[str, str]]:
     prompts = {
         name: convert(text, roots).prompt for name, text in tag_messages().items()
     }
-    server = WebFeedbackUI(prompt="r1062", task_id="r1062", port=19062)
-    server.app.config["TESTING"] = True
-    server.limiter.enabled = False
-    pages: dict[str, dict[str, str]] = {
-        "server": {name: server.render_markdown(text) for name, text in prompts.items()}
-    }
+    pages: dict[str, dict[str, str]] = {}
     if shutil.which("node") is not None:
         for variant in VARIANTS:
             pages[variant.label] = draw_with(variant, texts=prompts)["html"]

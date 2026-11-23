@@ -2888,8 +2888,16 @@ async function updateDescriptionDisplay(prompt) {
     }
 
     let htmlContent = null;
+    let plainBlock = null;
 
-    if (typeof marked !== "undefined") {
+    if (
+      window.DOMSecurity &&
+      typeof window.DOMSecurity.exceedsMarkdownLimit === "function" &&
+      window.DOMSecurity.exceedsMarkdownLimit(prompt)
+    ) {
+      // too long for marked: one plain-text block, no Markdown
+      plainBlock = window.DOMSecurity.plainTextBlock(prompt);
+    } else if (typeof marked !== "undefined") {
       try {
 
         const mathGuard = window.protectMathDelimiters
@@ -2908,7 +2916,21 @@ async function updateDescriptionDisplay(prompt) {
       }
     }
 
-    if (htmlContent === null) {
+    // marked is missing or failed: show the same block as for a message that is too long,
+    // so line breaks survive
+    if (
+      !plainBlock &&
+      htmlContent === null &&
+      window.DOMSecurity &&
+      typeof window.DOMSecurity.plainTextBlock === "function"
+    ) {
+      plainBlock = window.DOMSecurity.plainTextBlock(prompt);
+    }
+
+    if (plainBlock) {
+      descriptionElement.innerHTML = "";
+      descriptionElement.appendChild(plainBlock);
+    } else if (htmlContent === null) {
       descriptionElement.textContent = prompt;
     } else {
       descriptionElement.innerHTML = htmlContent;

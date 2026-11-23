@@ -52,7 +52,6 @@ from flask_compress import Compress
 from flask_cors import CORS
 
 from ai_intervention_agent import task_queue_singleton
-from ai_intervention_agent import web_ui_markdown_sandbox as _md_sandbox
 from ai_intervention_agent.enhanced_logging import (
     EnhancedLogger,
     configure_logging_from_config,
@@ -311,60 +310,6 @@ _CONFIG_CHANGED_SSE_CALLBACK_REGISTERED: bool = False
 _CONFIG_CHANGED_SSE_CALLBACK_LOCK = threading.Lock()
 
 
-_MD_EXTENSIONS: list[str] = [
-    "fenced_code",
-    "codehilite",
-    "tables",
-    "toc",
-    "nl2br",
-    "attr_list",
-    "def_list",
-    "abbr",
-    "footnotes",
-    # 原始 HTML 当文字显示，仅 <br> 为换行；按 ``模块:类`` 懒加载，首次渲染才 import markdown。
-    "ai_intervention_agent.web_ui_markdown:RawHtmlAsTextExtension",
-]
-
-_MD_EXTENSION_CONFIGS: dict[str, dict[str, Any]] = {
-    "codehilite": {
-        "css_class": "highlight",
-        "use_pygments": True,
-        "noclasses": True,
-        "pygments_style": "monokai",
-        "guess_lang": True,
-        "linenums": False,
-    }
-}
-
-
-# 超过此长度的消息不走 Markdown。``markdown`` 处理"一大段不含空行的
-# 文本"是超线性的：40 万字符约 0.44 s，100 万字符（MCP 工具 ``MAX_MESSAGE_LENGTH`` 的
-# 上限）约 2.0 s 且让 Web UI 进程多占约 50 MiB；直接 ``POST /api/tasks`` 的任务只受任务
-# 队列 10 MB 的硬上限约束，500 万字符 45 s 还没渲染完（单核占满，进程 41 → 480 MiB）；
-# 带语言标注的大代码块还会让 Pygments 的行内样式把响应撑到 9 MB（40 万字符的 Python
-# 围栏）。超限的消息退回成转义后的纯文本，内容完整，只是没有格式。
-# 没超限的消息里，2,000 字符及以上或含 64 个连续相同字符的，在子进程里渲染，限时 5 s
-# （见 ``web_ui_markdown_sandbox``）：有些文本让 ``markdown`` 渲染几十秒甚至不结束。
-_MD_RENDER_MAX_CHARS: int = 200_000
-
-
-def _render_plain_text_fallback(text: str) -> str:
-    """把消息原样放进一个 ``<pre><code>``（已转义），不做任何 Markdown 处理。
-
-    只用 ``pre`` / ``code`` 和 ``pre`` 上的 ``class``：VS Code webview 的
-    ``sanitizePromptHtml`` 会删掉 ``style``，所以换行靠 ``webview.css`` 里已有的
-    ``.markdown-content pre code { white-space: pre-wrap }``，不靠内联样式。
-    """
-    import html
-
-    return '<pre class="aiia-plain-prompt"><code>' + html.escape(text) + "</code></pre>"
-
-
-def _warn_plain_text(length: int, what: str, detail: str = "") -> None:
-    """记一行日志：这条消息改用纯文本显示。只记长度，不记消息内容。"""
-    logger.warning(f"{length} 字符的消息{what}{detail}，改用纯文本显示")
-
-
 _RTL_LANG_PREFIXES: frozenset[str] = frozenset(
     {
         "ar",
@@ -608,7 +553,6 @@ class WebFeedbackUI(
         )
 
         self.setup_security_headers()
-        self.setup_markdown()
         self.setup_routes()
 
     def _ensure_base_config_runtime_hooks_registered(self) -> None:
@@ -686,108 +630,6 @@ class WebFeedbackUI(
             methods=["GET"],
         )
 
-    def setup_markdown(self) -> None:
-        """初始化 Markdown 渲染状态（扩展列表见 ``_MD_EXTENSIONS``）。
-
-        创建 ``_md_lock`` 与容量 16 的 LRU ``_md_cache``；``self.md`` 在首次
-        ``render_markdown`` 时才构造，避免冷启动 import ``markdown``。
-        ``_md_sandbox_lock`` 让子进程一次只跑一个。
-        """
-        self._md_lock = threading.Lock()
-        self._md_sandbox_lock = threading.Lock()
-        self.md: Any = None
-
-        self._md_cache: dict[str, str] = {}
-        self._md_cache_capacity: int = 16
-
-    def _md_cache_get(self, text: str) -> str | None:
-        """查缓存并把命中的条目挪到最新。调用方要持有 ``_md_lock``。"""
-        cached = self._md_cache.get(text)
-        if cached is not None:
-            self._md_cache.pop(text)
-            self._md_cache[text] = cached
-        return cached
-
-    def _md_cache_put(self, text: str, html: str) -> None:
-        """写缓存，满了先删最旧的。调用方要持有 ``_md_lock``。"""
-        if len(self._md_cache) >= self._md_cache_capacity:
-            oldest_key = next(iter(self._md_cache))
-            self._md_cache.pop(oldest_key, None)
-        self._md_cache[text] = html
-
-    def render_markdown(self, text: str) -> str:
-        """把 Markdown 转成 HTML；空串返回 ``""``。
-
-        同一条 ``text`` 走 LRU 缓存（key 为全文，容量 16）。``_md_lock`` 串行
-        ``reset`` + ``convert``。超过 ``_MD_RENDER_MAX_CHARS`` 时返回转义后的
-        ``<pre><code>``，不进缓存。``needs_sandbox`` 选中的文本交给子进程渲染，
-        见 ``_render_markdown_in_sandbox``。库抛出异常时也返回纯文本，并进缓存：
-        调用方不会收到异常。原始 HTML 标签当文字，仅 ``<br>`` 为换行。
-        """
-        if not text:
-            return ""
-        if len(text) > _MD_RENDER_MAX_CHARS:
-            return _render_plain_text_fallback(text)
-        if _md_sandbox.needs_sandbox(text):
-            return self._render_markdown_in_sandbox(text)
-        with self._md_lock:
-            if self.md is None:
-                import markdown
-
-                self.md = markdown.Markdown(
-                    extensions=_MD_EXTENSIONS,
-                    extension_configs=_MD_EXTENSION_CONFIGS,
-                )
-
-            cached = self._md_cache_get(text)
-            if cached is not None:
-                return cached
-
-            try:
-                self.md.reset()
-                html = str(self.md.convert(text))
-            except Exception as exc:
-                # 例如嵌套太深的列表让库抛出 ``RecursionError``。实例的状态不可信，丢掉，下次重建。
-                self.md = None
-                _warn_plain_text(len(text), "渲染出错", f"（{type(exc).__name__}）")
-                html = _render_plain_text_fallback(text)
-
-            self._md_cache_put(text, html)
-            return html
-
-    def _render_markdown_in_sandbox(self, text: str) -> str:
-        """在子进程里渲染可能很慢的文本；超时或失败时返回纯文本。
-
-        ``_md_sandbox_lock`` 让子进程一次只跑一个，等锁的调用在轮到时先查缓存。
-        ``_md_lock`` 只在查、写缓存时持有，子进程运行期间，短消息照常渲染。
-        超时和失败的结果同样进缓存，面板轮询同一条消息不会反复起子进程；
-        子进程起不来（``unavailable``）不进缓存，下一次再试。
-        """
-        with self._md_sandbox_lock:
-            with self._md_lock:
-                cached = self._md_cache_get(text)
-            if cached is not None:
-                return cached
-
-            result = _md_sandbox.render_in_sandbox(
-                text, _MD_EXTENSIONS, _MD_EXTENSION_CONFIGS
-            )
-            if result.html is not None:
-                html = result.html
-            else:
-                what = {
-                    "timeout": f"超过 {_md_sandbox.SANDBOX_TIMEOUT_S:g} 秒还没渲染完",
-                    "unavailable": "子进程启动失败",
-                }.get(result.reason, "渲染出错")
-                detail = f"（{result.detail}）" if result.detail else ""
-                _warn_plain_text(len(text), what, detail)
-                html = _render_plain_text_fallback(text)
-
-            if result.reason != "unavailable":
-                with self._md_lock:
-                    self._md_cache_put(text, html)
-            return html
-
     def setup_routes(self) -> None:
         """注册页面、REST API、静态资源与 Mixin 路由。
 
@@ -811,17 +653,6 @@ class WebFeedbackUI(
             ---
             tags:
               - System
-            parameters:
-              - name: html
-                in: query
-                type: string
-                required: false
-                description: |
-                  传 ``0`` 时不在服务端渲染 Markdown，``prompt_html`` 返回空字符串，
-                  ``prompt`` 原样不变。浏览器页面用 ``marked`` 在前端渲染 ``prompt``，从不读
-                  ``prompt_html``，所以请求 ``/api/config?html=0``；VS Code webview 读
-                  ``prompt_html``，不传该参数。其它取值都按没传处理。
-                example: "0"
             responses:
               200:
                 description: 当前任务配置
@@ -830,10 +661,11 @@ class WebFeedbackUI(
                   properties:
                     prompt:
                       type: string
-                      description: 提示文本（Markdown 原文）
+                      description: 提示文本（Markdown 原文）。网页和 VS Code 面板各自在客户端渲染它
                     prompt_html:
                       type: string
-                      description: 渲染后的 HTML；请求带 ``html=0`` 时为空字符串
+                      deprecated: true
+                      description: 已弃用，恒为空字符串。服务端不再渲染 Markdown；以后的版本会删除该字段
                     predefined_options:
                       type: array
                       nullable: true
@@ -904,8 +736,6 @@ class WebFeedbackUI(
                 description: 服务器内部错误
             """
             try:
-                # 浏览器用 ``?html=0`` 跳过服务端渲染；VS Code webview 不传该参数。
-                want_html = request.args.get("html") != "0"
                 try:
                     ui_lang = get_config().get_section("web_ui").get("language", "auto")
                 except Exception:
@@ -921,11 +751,7 @@ class WebFeedbackUI(
                     return jsonify(
                         {
                             "prompt": active_task.prompt,
-                            "prompt_html": (
-                                self.render_markdown(active_task.prompt)
-                                if want_html
-                                else ""
-                            ),
+                            "prompt_html": "",
                             "predefined_options": active_task.predefined_options,
                             "predefined_options_defaults": (
                                 _task_predefined_options_defaults(active_task)
@@ -969,11 +795,7 @@ class WebFeedbackUI(
                         return jsonify(
                             {
                                 "prompt": first_task.prompt,
-                                "prompt_html": (
-                                    self.render_markdown(first_task.prompt)
-                                    if want_html
-                                    else ""
-                                ),
+                                "prompt_html": "",
                                 "predefined_options": first_task.predefined_options,
                                 "predefined_options_defaults": (
                                     _task_predefined_options_defaults(first_task)
@@ -1055,19 +877,10 @@ class WebFeedbackUI(
                         with self._state_lock:
                             self.current_auto_resubmit_timeout = effective_timeout
 
-                    prompt_html = ""
-                    if has_content_snapshot and want_html:
-                        try:
-                            prompt_html = self.render_markdown(prompt_snapshot)
-                        except Exception as e:
-                            logger.warning(
-                                f"/api/config prompt 渲染失败: {e}", exc_info=True
-                            )
-                            prompt_html = ""
                     return jsonify(
                         {
                             "prompt": prompt_snapshot,
-                            "prompt_html": prompt_html,
+                            "prompt_html": "",
                             "predefined_options": options_snapshot,
                             "predefined_options_defaults": option_defaults_snapshot,
                             "task_id": task_id_snapshot,

@@ -26,8 +26,6 @@ from pathlib import Path
 
 import pytest
 
-from ai_intervention_agent.web_ui import WebFeedbackUI
-
 REPO_ROOT = Path(__file__).resolve().parent.parent
 STATIC_JS = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js"
 PAGE_MARKED = STATIC_JS / "marked.js"
@@ -529,7 +527,7 @@ class TestEmphasisNextToCjkText:
 
 
 # --------------------------------------------------------------------------------------
-# the page, the panel's renderer and the server draw the same message the same way
+# the page and the panel's renderer draw the same message the same way
 
 
 class _Emphasised(HTMLParser):
@@ -557,15 +555,8 @@ def emphasised_texts(html: str) -> list[str]:
     return parser.texts
 
 
-@pytest.fixture(scope="module")
-def server() -> WebFeedbackUI:
-    return WebFeedbackUI(prompt="r1057", task_id="r1057", port=19057)
-
-
-class TestThePageAgreesWithTheServer:
-    """What the panel normally shows is the server's Python-Markdown HTML."""
-
-    def test_the_emphasised_words_are_the_same(self, server: WebFeedbackUI) -> None:
+class TestThePageAgreesWithThePanel:
+    def test_the_emphasised_words_are_the_same(self) -> None:
         page = _answers(VARIANTS[0].label)["friendly"]
         panel = _answers(VARIANTS[4].label)["friendly"]
         # Out of scope: underscores, strikethrough, block syntax
@@ -574,19 +565,11 @@ class TestThePageAgreesWithTheServer:
             for name in CASES
             if name not in {"strikethrough_inside", "underscores_inside", "table_cell"}
         ]
-        disagree = {}
-        for name in names:
-            text = CASES[name][0]
-            from_server = emphasised_texts(server.render_markdown(text))
-            if (
-                emphasised_texts(page[name]) != from_server
-                or emphasised_texts(panel[name]) != from_server
-            ):
-                disagree[name] = (
-                    emphasised_texts(page[name]),
-                    emphasised_texts(panel[name]),
-                    from_server,
-                )
+        disagree = {
+            name: (emphasised_texts(page[name]), emphasised_texts(panel[name]))
+            for name in names
+            if emphasised_texts(page[name]) != emphasised_texts(panel[name])
+        }
         assert not disagree, disagree
 
 

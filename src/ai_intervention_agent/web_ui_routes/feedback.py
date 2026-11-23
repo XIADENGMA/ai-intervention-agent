@@ -112,8 +112,6 @@ class FeedbackRoutesMixin:
         _single_task_timeout_explicit: bool
         has_content: bool
 
-        def render_markdown(self, text: str) -> str: ...
-
     def _setup_feedback_routes(self) -> None:
         from ai_intervention_agent.web_ui import (
             _get_default_auto_resubmit_timeout_from_config,
@@ -448,7 +446,8 @@ class FeedbackRoutesMixin:
                       description: 提示文本原文（Markdown）
                     prompt_html:
                       type: string
-                      description: Markdown 渲染后的 HTML
+                      deprecated: true
+                      description: 已弃用，恒为空字符串。服务端不再渲染 Markdown；以后的版本会删除该字段
                     predefined_options:
                       type: array
                       items:
@@ -642,22 +641,12 @@ class FeedbackRoutesMixin:
                     timeout_snapshot = int(self.current_auto_resubmit_timeout)
                     has_content_snapshot = bool(self.has_content)
 
-                prompt_html = ""
-                if has_content_snapshot:
-                    try:
-                        prompt_html = self.render_markdown(prompt_snapshot)
-                    except Exception as e:
-                        logger.warning(
-                            f"/api/update prompt 渲染失败: {e}", exc_info=True
-                        )
-                        prompt_html = ""
-
                 return jsonify(
                     {
                         "status": "success",
                         "message": msg("feedback.contentUpdated"),
                         "prompt": prompt_snapshot,
-                        "prompt_html": prompt_html,
+                        "prompt_html": "",
                         "predefined_options": options_snapshot,
                         "predefined_options_defaults": [],
                         "task_id": task_id_snapshot,

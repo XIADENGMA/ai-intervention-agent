@@ -88,7 +88,7 @@ Benchmark names in `perf_e2e_bench.py`:
 |------|------------------|
 | `import_web_ui` | Subprocess `from ai_intervention_agent import web_ui` |
 | `web_ui_construct` | `WebFeedbackUI(...)` after import |
-| `web_ui_route_setup` | Route, security header and Markdown setup, added up |
+| `web_ui_route_setup` | Route and security header setup, added up |
 | `socket_listen_after_construct` | Dev server listen after construct |
 | `spawn_to_listen` | `python -m ai_intervention_agent.web_ui` until socket listen |
 | `html_render` | `_get_template_context()` + `render_template()` |

@@ -1,6 +1,6 @@
-"""Raw HTML in agent messages must render as literal text in all three Markdown paths.
+"""Raw HTML in agent messages must render as literal text in both Markdown paths.
 
-Browser ``marked``, VS Code fallback ``marked``, and server Python-Markdown agree:
+The page's ``marked`` and the VS Code panel's ``marked`` agree:
 tags and comments show as written; only ``<br>`` variants break a line. Tests use
 real extensions plus Node extraction of the client helpers.
 """
@@ -18,15 +18,11 @@ from pathlib import Path
 
 import pytest
 
-from ai_intervention_agent import web_ui
-from ai_intervention_agent.web_ui import WebFeedbackUI
-
 REPO_ROOT = Path(__file__).resolve().parent.parent
 STATIC_JS = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js"
 PAGE_MARKED = STATIC_JS / "marked.js"
 PANEL_MARKED = REPO_ROOT / "packages" / "vscode" / "marked.min.js"
 WEBVIEW_UI_JS = REPO_ROOT / "packages" / "vscode" / "webview-ui.js"
-EXTENSION_NAME = "ai_intervention_agent.web_ui_markdown:RawHtmlAsTextExtension"
 
 needs_node = pytest.mark.skipif(
     shutil.which("node") is None, reason="node runtime unavailable"
@@ -581,104 +577,23 @@ class TestAMarkedThatCannotTakeTheExtension:
         assert read(page).count("br") == 2, page  # its lines stay lines
 
 
-# --------------------------------------------------------------------------------------
-# the server
-
-
-@pytest.fixture(scope="module")
-def server() -> WebFeedbackUI:
-    instance = WebFeedbackUI(prompt="r1058", task_id="r1058", port=19058)
-    instance.app.config["TESTING"] = True
-    instance.limiter.enabled = False
-    return instance
-
-
-class TestTheServerShowsRawHtmlAsText:
-    def test_the_reader_sees_what_was_written(self, server: WebFeedbackUI) -> None:
-        wrong = {
-            name: (read(server.render_markdown(text)).text, expected)
-            for name, (text, expected) in SHOWN.items()
-            if read(server.render_markdown(text)).text != expected
-        }
-        assert not wrong, wrong
-
-    def test_the_written_tags_are_not_elements(self, server: WebFeedbackUI) -> None:
-        wrong = {
-            name: tags
-            for name, tags in NOT_ELEMENTS.items()
-            if any(read(server.render_markdown(SHOWN[name][0])).count(t) for t in tags)
-        }
-        assert not wrong, wrong
-
-    def test_a_break_tag_is_a_line_break(self, server: WebFeedbackUI) -> None:
-        wrong = {
-            name: (read(server.render_markdown(SHOWN[name][0])).count("br"), expected)
-            for name, expected in BREAKS.items()
-            if read(server.render_markdown(SHOWN[name][0])).count("br") != expected
-        }
-        assert not wrong, wrong
-
-    def test_nothing_comes_out_that_markdown_could_not_have_made(
-        self, server: WebFeedbackUI
-    ) -> None:
-        # the server's highlighted code block is Markdown too (``div`` / ``span`` / ``style`` from Pygments)
-        wrong = {
-            name: foreign_markup(server.render_markdown(text))
-            for name, (text, _) in SHOWN.items()
-            if name != "fence" and foreign_markup(server.render_markdown(text))
-        }
-        assert not wrong, wrong
-
-    def test_random_text_full_of_tags_comes_out_as_markdown_elements_only(
-        self, server: WebFeedbackUI
-    ) -> None:
-        bad = {
-            i: (text, foreign_markup(server.render_markdown(text)))
-            for i, text in enumerate(CORPUS)
-            if foreign_markup(server.render_markdown(text))
-        }
-        assert not bad, dict(list(bad.items())[:3])
-
-    def test_random_plain_text_keeps_every_angle_bracket(
-        self, server: WebFeedbackUI
-    ) -> None:
-        pages = [server.render_markdown(text) for text in PLAIN_CORPUS]
-        lost = _angle_brackets_lost(PLAIN_CORPUS, pages)
-        assert not lost, lost[:3]
-
-    def test_the_refresh_prompt_stays_text(self, server: WebFeedbackUI) -> None:
-        html = server.render_markdown(SHOWN["meta_refresh"][0])
-        assert "<meta" not in html and "http-equiv" in html
-
-    def test_the_extension_is_loaded_by_name_and_md_in_html_is_gone(self) -> None:
-        assert EXTENSION_NAME in web_ui._MD_EXTENSIONS
-        assert "md_in_html" not in web_ui._MD_EXTENSIONS
-
-    def test_the_extension_replaces_exactly_the_two_raw_html_hooks(self) -> None:
-        import markdown
-
-        fresh = markdown.Markdown(extensions=web_ui._MD_EXTENSIONS)
-        assert "html_block" not in fresh.preprocessors
-        assert "html" not in fresh.inlinePatterns
-        assert "break_tag" in fresh.inlinePatterns
-        plain = markdown.Markdown()
-        assert "html_block" in plain.preprocessors
-        assert "html" in plain.inlinePatterns
-
-
 @needs_node
 @pytest.mark.parametrize("variant", VARIANT_PARAMS)
-class TestTheThreeRenderersShowTheSameText:
-    """One message, three renderers (the page, the panel's fallback, the server): one text."""
+class TestEveryRendererShowsTheSameText:
+    """One message, every place that configures ``marked`` (the page twice, the panel): one text."""
 
     def test_the_inline_corpus_reads_the_same_everywhere(
-        self, variant: Variant, server: WebFeedbackUI
+        self, variant: Variant
     ) -> None:
-        pages = _corpus_answers(variant.label)[len(CORPUS) + len(PLAIN_CORPUS) :]
+        skip = len(CORPUS) + len(PLAIN_CORPUS)
+        reference = _corpus_answers(VARIANTS[0].label)[skip:]
+        pages = _corpus_answers(variant.label)[skip:]
         different = [
-            (text, visible(page), visible(server.render_markdown(text)))
-            for text, page in zip(INLINE_CORPUS, pages, strict=True)
-            if visible(page) != visible(server.render_markdown(text))
+            (text, visible(page), visible(expected))
+            for text, page, expected in zip(
+                INLINE_CORPUS, pages, reference, strict=True
+            )
+            if visible(page) != visible(expected)
         ]
         assert not different, (len(different), different[:3])
 

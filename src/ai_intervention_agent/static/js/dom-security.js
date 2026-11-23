@@ -271,9 +271,8 @@ class DOMSecurity {
   // CommonMark lets a run of ``*`` close only when it is right-flanking, and a run with
   // punctuation on one side and a letter on the other is flanking on one side only. These
   // languages put no spaces between words, so "a bold sentence that ends in a full-width colon
-  // or a closing quote, then more text" never closed: the asterisks were printed. Python-Markdown,
-  // which draws the same message in the VS Code panel, has no such rule. A Han, Hiragana,
-  // Katakana, Hangul or Bopomofo letter now counts as the other side of that punctuation (the
+  // or a closing quote, then more text" never closed: the asterisks were printed. A Han,
+  // Hiragana, Katakana, Hangul or Bopomofo letter now counts as the other side of that punctuation (the
   // CJK-friendly amendment to CommonMark, commonmark-spec#650):
   //  - opening: the letter before a run of ``*`` counts as a space, so the run may open when
   //    punctuation follows it;
@@ -468,13 +467,11 @@ class DOMSecurity {
   // Raw HTML in an agent's message is shown as text, as a ``marked`` extension for
   // ``marked.use(...)``: every tag, comment, declaration and processing instruction comes out
   // escaped, exactly as the agent wrote it, and only ``<br>`` / ``<br/>`` / ``<br />`` (any
-  // case) is a line break. The server's Python-Markdown (``web_ui_markdown.py``) and the VS Code
-  // panel's copy of this do the same, so the three renderers show one message the same way.
-  // Before, this page dropped inline tags and swallowed a block of HTML together with the lines
-  // after it (up to the next blank line), the server let raw HTML through, and the panel's
-  // fallback behaved like the page.
+  // case) is a line break. The VS Code panel has its own copy of this, so the page and the panel
+  // show one message the same way. Before, this page dropped inline tags and swallowed a block of
+  // HTML together with the lines after it (up to the next blank line).
   //  - the block-level ``html`` tokenizer is turned off, so a line that starts with a tag is an
-  //    ordinary paragraph: the Markdown inside it works, as it does in Python-Markdown;
+  //    ordinary paragraph: the Markdown inside it works;
   //  - the ``html`` renderer escapes what is left (the inline tags); ``token.block`` is a
   //    safety net for a ``marked`` whose tokenizer cannot be turned off.
   // The caller applies it after the configuration that drops raw HTML, so a ``marked`` that
@@ -503,6 +500,28 @@ class DOMSecurity {
         },
       },
     }
+  }
+
+  // ``marked`` slows down sharply on some long inputs: 200,000 characters of nested list markers
+  // take about three seconds, and 1,000,000 characters take more than twelve. A message with more
+  // characters than this is shown as plain text, not as Markdown. The VS Code panel has its own
+  // copy of this limit.
+  static MARKDOWN_MAX_CHARS = 200000
+
+  static exceedsMarkdownLimit(text) {
+    return typeof text === 'string' && text.length > DOMSecurity.MARKDOWN_MAX_CHARS
+  }
+
+  // The plain-text view of a message: one ``<pre><code>`` block that holds the text exactly as
+  // the agent wrote it. The block is built with ``textContent``, so no part of the message becomes
+  // markup. The style sheet wraps long lines in ``.markdown-content pre code``.
+  static plainTextBlock(text) {
+    const pre = document.createElement('pre')
+    pre.className = 'aiia-plain-prompt'
+    const code = document.createElement('code')
+    code.textContent = String(text)
+    pre.appendChild(code)
+    return pre
   }
 
   static replaceContent(element, content) {

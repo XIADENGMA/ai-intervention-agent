@@ -13,7 +13,7 @@ For support channels and escalation, see [`SUPPORT.md`](../.github/SUPPORT.md).
 > Most log lines of the program are in Chinese. This page quotes them as they appear and adds
 > an English gloss in quotation marks.
 
-**By area:** Web UI → §1, 3, 5, 7, 8, 19, 21 · VS Code extension → §2, 11, 14, 15, 22 ·
+**By area:** Web UI → §1, 3, 5, 7, 8, 19, 21, 22 · VS Code extension → §2, 11, 14, 15, 22 ·
 Notifications → §4, 8 · MCP client → §16, 20 · Configuration → §6, 17, 18, 19, 23
 (details in [`configuration.md`](configuration.md)) · Install / CI → §9, 10 ·
 Release → §12 · Performance → §15 ([`performance.md`](performance.md)) ·
@@ -355,21 +355,15 @@ restarting, attempt 1 of 3").
 
 **Fix**: Usually, wait and reload the page. If the page does not recover, run `lsof -nP -iTCP:8080 -sTCP:LISTEN` (use your `web_ui.port`) to see which process listens on the port.
 
-## 22. A long or odd message shows as plain text in the VS Code panel
+## 22. A long message shows as plain text
 
-**Symptom**: the question shows as raw text in a monospace block, with the Markdown marks still in it.
+**Symptom**: The question shows as raw text in a monospace block, with the Markdown marks still in it. This happens on the Web UI page and in the VS Code panel.
 
-**Cause**: the server turns the message into HTML for the panel. When it cannot, it shows plain text. There are three cases:
+**Cause**: Both draw the Markdown in the browser with `marked`, and `marked` is very slow on some long inputs. A message with more than 200,000 characters is shown as plain text, in one block. The server sends the text as it is and takes no part in this.
 
-- The message has more than 200,000 characters.
-- The render takes more than 5 s. A long run of `[` or of backticks makes the Markdown library very slow.
-- The library raises an error. A very deeply nested list does this.
+The panel shows plain text in two more cases. `marked` may not be loaded yet: the panel loads it at start, waits 5 seconds at most, and draws the message again as Markdown when `marked` is ready. Or `marked` may have raised an error.
 
-A message of 2,000 characters or more, or with 64 equal characters in a row, renders in a child process.
-The server stops the child after 5 s. The Web UI page renders the message in the browser and does not use this HTML.
-
-**Fix**: send a shorter message, or break up the long run. The log has a line with `改用纯文本显示` ("shown as plain text instead") each time
-this happens. It gives the length and the reason, never the text.
+**Fix**: Send a shorter message, or split it into two. The plain text is complete, so you can read all of it. In VS Code, set `ai-intervention-agent.logLevel` to `debug`. The Output panel then has the line `message has N characters, rendering as plain text` each time this happens (N is the length, never the text).
 
 ## 23. The log says `加载配置文件失败`, and the program runs with the default settings
 

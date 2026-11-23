@@ -18,10 +18,6 @@
 
 ### `_task_remaining_time(task: Any, now_monotonic: float) -> int`
 
-### `_render_plain_text_fallback(text: str) -> str`
-
-### `_warn_plain_text(length: int, what: str, detail: str = '') -> None`
-
 ### `_compute_file_version(file_path_str: str) -> str`
 
 ### `_get_module_static_dir() -> Path`
@@ -41,10 +37,6 @@
 #### Methods
 
 ##### `__init__(self, prompt: str, predefined_options: list[str] | None = None, task_id: str | None = None, auto_resubmit_timeout: int = AUTO_RESUBMIT_TIMEOUT_DEFAULT, host: str = DEFAULT_BIND_INTERFACE, port: int = 8080, external_base_url: str = '', mdns_hostname: str = MDNS_DEFAULT_HOSTNAME, trusted_hosts: list[str] | None = None)`
-
-##### `setup_markdown(self) -> None`
-
-##### `render_markdown(self, text: str) -> str`
 
 ##### `setup_routes(self) -> None`
 

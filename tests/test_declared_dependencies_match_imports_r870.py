@@ -37,10 +37,6 @@ COMES_WITH: dict[str, str] = {
 #: Declared dependencies that run without any ``import`` in the package, each with the reason and
 #: a phrase that has to stay in the source for the reason to be true.
 RUNS_WITHOUT_AN_IMPORT: dict[str, tuple[str, str]] = {
-    "pygments": (
-        "Markdown's codehilite extension imports it when the codehilite config turns use_pygments on",
-        '"use_pygments": True',
-    ),
     "brotli": (
         "Flask-Compress compresses with it when the client accepts br",
         "Compress(self.app)",

@@ -22,6 +22,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- Breaking: `prompt_html` in the answers of `GET /api/config` and `POST /api/update` is always an
+  empty string, and `GET /api/config` takes no `?html=` parameter. Read `prompt` and render it as
+  Markdown. The field stays for now, marked deprecated; a later release removes it.
+- The server no longer renders Markdown. The page and the VS Code panel render it in the browser.
+  Both show a message of more than 200,000 characters, or one the browser cannot render, as plain
+  text. The `markdown` and `Pygments` packages are no longer dependencies.
 - Breaking: `aiia://server/info` reports the process memory as `peak_rss_bytes` (the largest
   resident size) and no longer as `rss_bytes`.
 - The settings page has three groups and hides `mobile_optimized`, which stays valid in
@@ -77,10 +83,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 #### Web UI
 
-- A message that makes the `markdown` library slow no longer freezes the VS Code panel. The server
-  renders a long or repetitive message in a child process and shows plain text after 5 s.
-- A message that the `markdown` library cannot render, such as a very deeply nested list, shows as
-  plain text. Before, `/api/config` answered 500 and the question did not show.
+- A long or deeply nested message no longer freezes the VS Code panel or hides the question
+  (`/api/config` answered 500 when the Markdown library of the server failed). Above 200,000
+  characters, the page and the panel show plain text.
 - A task that you click stays active, and a box that you tick during a task switch stays with its
   own task, so a countdown no longer sends an option that you never chose.
 - When a countdown ends while another task is on screen, the page and the panel answer the ended
@@ -262,8 +267,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   and changed ticks are the answer, and otherwise the resubmit prompt says to call the tool again.
 - The troubleshooting guide names the controls as the page shows them (**Test notification**,
   **Mute**, **Volume**) and lists the editors that **Open the config file in an editor** tries.
-- The troubleshooting guide has a new section 22: why the VS Code panel shows a long or odd message
-  as plain text, and which log line names the reason.
+- The troubleshooting guide has a new section 22: why a long message shows as plain text on the
+  page or in the VS Code panel, and which log line names the reason.
 - The extension README lists every `contributes.configuration` key, says where each notification
   channel is set, and tells users to allow banners for the bundled notifier app.
 - The configuration reference says how an empty `external_base_url` resolves, and that a loopback or
@@ -305,7 +310,7 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - `uv.lock` moves `dnspython` (GHSA-vvf4-9x63-8xvv) and `opentelemetry-api` (GHSA-mf5v-w3w3-f6cg) to
   patched versions, so `scripts/dependency_audit.py` passes again.
 - Text after `<code>` and similar raw HTML tags is escaped in the Markdown rendering of the page and
-  the panel. `prompt_html` shows raw HTML as text, except `<br>`.
+  the panel.
 
 ## [1.9.1] - 2026-10-28
 

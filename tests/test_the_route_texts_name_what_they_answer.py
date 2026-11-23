@@ -47,7 +47,7 @@ def client() -> Iterator[FlaskClient]:
 
 
 def _config(client: FlaskClient) -> dict[str, Any]:
-    response = client.get("/api/config?html=0", environ_base=LOOPBACK)
+    response = client.get("/api/config", environ_base=LOOPBACK)
     assert response.status_code == 200
     body = response.get_json()
     assert isinstance(body, dict)
@@ -158,7 +158,7 @@ class TestThePageSaysWhatItCouldNotLoad:
         assert source.count('t("status.loadFailed")') == 1
         function = source.split("async function loadConfig() {", 1)[1]
         function = function.split("\nfunction setElementDisplayById", 1)[0]
-        assert re.search(r'fetchWithTimeout\(\s*"/api/config\?html=0"', function)
+        assert re.search(r'fetchWithTimeout\(\s*"/api/config"', function)
         catch = function.rsplit("} catch (error) {", 1)[1]
         assert 't("status.loadFailed")' in catch
 

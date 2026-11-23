@@ -136,7 +136,6 @@ def test_load_config_preserves_option_dom_order_defaults_and_sparse_skip() -> No
             json: async () => ({{
               has_content: true,
               prompt: 'Prompt',
-              prompt_html: '<p>Prompt</p>',
               predefined_options: options,
               predefined_options_defaults: [true, true, false],
             }}),

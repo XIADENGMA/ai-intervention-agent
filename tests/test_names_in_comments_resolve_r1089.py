@@ -431,15 +431,6 @@ def _source_says(module: str, word: str) -> Callable[[], bool]:
     return lambda: word in inspect.getsource(importlib.import_module(module))
 
 
-def _markdown_has(attribute: str) -> Callable[[], bool]:
-    def check() -> bool:
-        markdown = importlib.import_module("markdown")
-        md = markdown.Markdown()
-        return hasattr(md, attribute) or attribute in md.postprocessors
-
-    return check
-
-
 def _annotation_wire_name(name: str) -> Callable[[], bool]:
     def check() -> bool:
         types = importlib.import_module("mcp.types")
@@ -463,14 +454,6 @@ def _fastmcp_lacks_parameter(name: str) -> Callable[[], bool]:
     def check() -> bool:
         fastmcp = importlib.import_module("fastmcp")
         return name not in inspect.signature(fastmcp.FastMCP.__init__).parameters
-
-    return check
-
-
-def _markdown_extensions_lack(name: str) -> Callable[[], bool]:
-    def check() -> bool:
-        web_ui = importlib.import_module("ai_intervention_agent.web_ui")
-        return not any(name in str(extension) for extension in web_ui._MD_EXTENSIONS)
 
     return check
 
@@ -509,10 +492,6 @@ EXTERNAL: dict[str, tuple[str, Callable[[], bool] | None]] = {
     "stdout_writer": (
         "the task of the MCP SDK's stdio server that writes the replies",
         _source_says("mcp.server.stdio", "stdout_writer"),
-    ),
-    "htmlStash": (
-        "the store of raw HTML in Python-Markdown",
-        _markdown_has("htmlStash"),
     ),
     "input_value": (
         "a field of the text of a pydantic validation error",

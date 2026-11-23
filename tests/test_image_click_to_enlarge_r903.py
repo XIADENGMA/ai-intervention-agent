@@ -1900,7 +1900,8 @@ class TestPanelWiring:
         writes = [
             m.start() for m in re.finditer(r"markdownContent\.innerHTML = ", source)
         ]
-        assert len(writes) == 3
+        # the first draw of a message and the second one, after ``marked`` has loaded
+        assert len(writes) == 2
         for position in writes:
             assert (
                 "schedulePromptEnhancements(markdownContent, promptKey, renderSeq)"

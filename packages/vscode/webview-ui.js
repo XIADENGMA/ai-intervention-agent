@@ -981,6 +981,12 @@
   let prismLoadPromise = null
   let markedOptionsConfigured = false
 
+  // marked slows down sharply on some long inputs: 200,000 characters of nested list markers take
+  // about three seconds, and 1,000,000 characters take more than twelve. A message with more
+  // characters than this is shown as plain text, not as Markdown. The page has its own copy of this
+  // limit (DOMSecurity.MARKDOWN_MAX_CHARS in dom-security.js).
+  const MARKDOWN_MAX_CHARS = 200000
+
   // Emphasis next to Chinese, Japanese and Korean text and a bound on the work marked does
   // for emphasis, strikethrough and long runs, as a marked extension for
   // marked.use(...); null when this marked has no emStrong tokenizer to build on. The same code
@@ -1120,9 +1126,7 @@
 
   // Raw HTML in the agent's message is shown as text, as a marked extension for
   // marked.use(...). The same code as DOMSecurity.rawHtmlAsText in the page's dom-security.js (this
-  // file is the panel's own script, it cannot load that one); the explanation is there. The server's
-  // Python-Markdown (web_ui_markdown.py) does the same, so the panel shows one message the same way
-  // with the server's HTML and with this fallback.
+  // file is the panel's own script, it cannot load that one); the explanation is there.
   function rawHtmlAsText() {
     const lineBreak = /^<br\s*\/?>$/i
     const escapeText = text =>
@@ -1160,6 +1164,11 @@
           renderer: {
             html() {
               return ''
+            },
+            // A task list item is "[x] text" or "[ ] text". marked would write an <input>, and
+            // sanitizePromptHtml drops every <input>, so the state of the item would be lost.
+            checkbox(token) {
+              return token && token.checked ? '[x] ' : '[ ] '
             }
           },
           // After the tag that opens a <code>, <pre>, <kbd> or <script> run, marked stops escaping the text
@@ -2439,6 +2448,9 @@
   }
 
   async function init() {
+    // The panel renders every message itself, so start loading marked before the first config
+    // arrives. Until marked is ready, the message shows as plain text.
+    ensureMarkedLoaded().catch(() => {})
     installHostThemeObserver()
     setupEventListeners()
 
@@ -4399,7 +4411,6 @@
         : []
       return {
         prompt,
-        prompt_html: '',
         predefined_options: predefined,
         predefined_options_defaults: predefinedDefaults,
 
@@ -4515,7 +4526,7 @@
         activeTaskId = config.task_id
       }
 
-      if (config.has_content && (config.prompt || config.prompt_html)) {
+      if (config.has_content && config.prompt) {
         updateUI(config)
       } else {
 
@@ -4618,30 +4629,26 @@
     noContentLottieRetryAttempt = 0
 
     const markdownContent = document.getElementById('markdownContent')
-    const promptKey = config.prompt_html || config.prompt || ''
+    const promptKey = config.prompt || ''
     if (promptKey !== lastRenderedPrompt) {
       const renderSeq = ++markdownRenderSeq
 
-      if (config.prompt_html && typeof config.prompt_html === 'string') {
-        markdownContent.innerHTML = sanitizePromptHtml(config.prompt_html)
-        schedulePromptEnhancements(markdownContent, promptKey, renderSeq)
-      } else {
+      markdownContent.innerHTML = sanitizePromptHtml(renderSimpleMarkdown(config.prompt))
+      schedulePromptEnhancements(markdownContent, promptKey, renderSeq)
 
-        markdownContent.innerHTML = sanitizePromptHtml(renderSimpleMarkdown(config.prompt))
-        schedulePromptEnhancements(markdownContent, promptKey, renderSeq)
-
-        if (typeof marked === 'undefined') {
-          ensureMarkedLoaded().then(ok => {
-            if (!ok) return
-            if (renderSeq !== markdownRenderSeq) return
-            try {
-              markdownContent.innerHTML = sanitizePromptHtml(renderSimpleMarkdown(config.prompt))
-            } catch (e) {
-              return
-            }
-            schedulePromptEnhancements(markdownContent, promptKey, renderSeq)
-          })
-        }
+      // marked is not ready yet: the message shows as plain text now and as Markdown once marked
+      // has loaded. A message over the limit stays plain text, so it needs no second render.
+      if (typeof marked === 'undefined' && promptKey.length <= MARKDOWN_MAX_CHARS) {
+        ensureMarkedLoaded().then(ok => {
+          if (!ok) return
+          if (renderSeq !== markdownRenderSeq) return
+          try {
+            markdownContent.innerHTML = sanitizePromptHtml(renderSimpleMarkdown(config.prompt))
+          } catch (e) {
+            return
+          }
+          schedulePromptEnhancements(markdownContent, promptKey, renderSeq)
+        })
       }
       lastRenderedPrompt = promptKey
     }
@@ -4886,8 +4893,18 @@
     stopCountdown()
   }
 
+  // The plain-text view of a message: one <pre><code> block with the text as the agent wrote it.
+  // webview.css wraps long lines in `.markdown-content pre code`.
+  function plainTextHtml(text) {
+    return '<pre class="aiia-plain-prompt"><code>' + escapeHtml(text) + '</code></pre>'
+  }
+
   function renderSimpleMarkdown(text) {
     if (!text) return ''
+    if (text.length > MARKDOWN_MAX_CHARS) {
+      log('message has ' + text.length + ' characters, rendering as plain text')
+      return plainTextHtml(text)
+    }
 
     try {
       if (typeof marked !== 'undefined') {
@@ -4898,10 +4915,10 @@
       }
 
       log('marked.js not loaded, rendering as plain text')
-      return '<pre>' + text.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre>'
+      return plainTextHtml(text)
     } catch (e) {
       log('Markdown render failed, falling back to plain text: ' + (e && e.message ? e.message : String(e)))
-      return '<pre>' + text.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre>'
+      return plainTextHtml(text)
     }
   }
 
@@ -4917,7 +4934,7 @@
 
     try {
       const container = document.createElement('div')
-      container.innerHTML = rawHtml.replace(/(<(?:span|pre|div class="highlight")) style="[^"]*">/g, '$1>')
+      container.innerHTML = rawHtml
 
       const DROP_TAGS = new Set([
         'script',

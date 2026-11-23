@@ -228,19 +228,8 @@ class ProfiledWebFeedbackUI(web_ui.WebFeedbackUI):
         finally:
             self._perf_setup_security_ms = (time.monotonic() - t) * 1000
 
-    def setup_markdown(self):
-        t = time.monotonic()
-        try:
-            return super().setup_markdown()
-        finally:
-            self._perf_setup_markdown_ms = (time.monotonic() - t) * 1000
-
 ui = ProfiledWebFeedbackUI(prompt="perf-bench", port=0)
-total = (
-    ui._perf_setup_routes_ms
-    + ui._perf_setup_security_ms
-    + ui._perf_setup_markdown_ms
-)
+total = ui._perf_setup_routes_ms + ui._perf_setup_security_ms
 print(f"{total:.3f}")
 """
     for _ in range(iterations):

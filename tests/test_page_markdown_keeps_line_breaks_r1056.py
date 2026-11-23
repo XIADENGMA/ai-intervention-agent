@@ -21,6 +21,7 @@ MARKED_JS = STATIC_JS / "marked.js"
 APP_JS = STATIC_JS / "app.js"
 MULTI_TASK_JS = STATIC_JS / "multi_task.js"
 APP_MIN_JS = STATIC_JS / "app.min.js"
+PANEL = REPO_ROOT / "packages" / "vscode"
 MULTI_TASK_MIN_JS = STATIC_JS / "multi_task.min.js"
 
 pytestmark = pytest.mark.skipif(
@@ -85,6 +86,52 @@ def render(path: Path, name: str, texts: dict[str, str]) -> dict[str, str]:
     assert done.returncode == 0, done.stderr
     result = json.loads(done.stdout)
     assert result["flag"] is True, "the configuration function did not finish"
+    return result["out"]
+
+
+PANEL_HARNESS = r"""
+const vm = require('vm');
+const fs = require('fs');
+const sandbox = vm.createContext({ console: { warn() {}, error() {}, log() {}, debug() {}, info() {} } });
+vm.runInContext(fs.readFileSync(process.env.R1056_MARKED, 'utf8'), sandbox);
+vm.runInContext(
+  'let markedOptionsConfigured = false\nfunction log() {}\n' + process.env.R1056_FUNCTIONS + '\nconfigureMarkedOnce()',
+  sandbox
+);
+const out = {};
+for (const [name, text] of Object.entries(JSON.parse(process.env.R1056_TEXTS))) {
+  out[name] = sandbox.marked.parse(text);
+}
+process.stdout.write(JSON.stringify({ out, flag: vm.runInContext('markedOptionsConfigured', sandbox) }));
+"""
+
+
+def render_panel(texts: dict[str, str]) -> dict[str, str]:
+    """Render with the panel's own ``configureMarkedOnce`` and the helpers it calls."""
+    import os
+
+    source = (PANEL / "webview-ui.js").read_text(encoding="utf-8")
+    functions = "\n".join(
+        extract_function(source, name)
+        for name in ("cjkFriendlyEmphasis", "rawHtmlAsText", "configureMarkedOnce")
+    )
+    env = {
+        **os.environ,
+        "R1056_MARKED": str(PANEL / "marked.min.js"),
+        "R1056_FUNCTIONS": functions,
+        "R1056_TEXTS": json.dumps(texts),
+    }
+    done = subprocess.run(
+        ["node", "-e", PANEL_HARNESS],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    result = json.loads(done.stdout)
+    assert result["flag"] is True, "the panel configuration did not finish"
     return result["out"]
 
 
@@ -170,7 +217,7 @@ class TestEveryLineBreakIsDrawn:
 
 
 class TestThePageAndThePanelAgree:
-    """The server draws the panel's message with Python-Markdown; the line structure must be the same."""
+    """The panel has its own ``marked`` configuration; its line structure must be the page's."""
 
     @staticmethod
     def lines_of(html: str) -> list[str]:
@@ -188,16 +235,9 @@ class TestThePageAndThePanelAgree:
 
     @pytest.mark.parametrize("name", ["steps", "cjk", "hard_and_soft", "quote"])
     def test_the_same_lines_come_out(self, name: str) -> None:
-        import markdown
-
-        from ai_intervention_agent import web_ui
-
-        server = markdown.Markdown(
-            extensions=web_ui._MD_EXTENSIONS,
-            extension_configs=web_ui._MD_EXTENSION_CONFIGS,
-        ).convert(TEXTS[name])
         page = render(APP_JS, "configureMarkedSecurity", TEXTS)[name]
-        assert self.lines_of(page) == self.lines_of(server)
+        panel = render_panel(TEXTS)[name]
+        assert self.lines_of(page) == self.lines_of(panel)
 
 
 class TestTheShippedFilesSayTheSame:

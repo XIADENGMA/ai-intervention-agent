@@ -1077,7 +1077,7 @@ class TestUpdateContent(_RouteTestBase):
         data = resp.get_json()
         self.assertEqual(data["status"], "success")
         self.assertTrue(data["has_content"])
-        self.assertIn("Hello", data["prompt_html"])
+        self.assertEqual(data["prompt_html"], "")
 
     def test_update_empty_prompt(self):
         resp = self._client.post("/api/update", json={"prompt": "   "})
@@ -1978,17 +1978,6 @@ class TestSubmitTaskFeedback(_RouteTestBase):
 # ═══════════════════════════════════════════════════════════════════════════
 class TestUpdateContentEdge(_RouteTestBase):
     _port = 19026
-
-    def test_render_markdown_exception_returns_empty_html(self):
-        """render_markdown 异常时 prompt_html 为空字符串"""
-        with patch.object(
-            self._ui, "render_markdown", side_effect=RuntimeError("render fail")
-        ):
-            resp = self._client.post("/api/update", json={"prompt": "# valid markdown"})
-            self.assertEqual(resp.status_code, 200)
-            data = resp.get_json()
-            self.assertEqual(data["prompt_html"], "")
-            self.assertTrue(data["has_content"])
 
     def test_state_lock_exception_returns_500(self):
         """_state_lock 内部异常 → 500"""

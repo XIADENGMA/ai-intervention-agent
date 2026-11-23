@@ -117,11 +117,11 @@ function configureMarkedSecurity() {
 
     if (typeof marked.setOptions === "function") {
       // breaks: a single line break of the message is a line break on the page, as it is in the panel
-      // (Python-Markdown's nl2br on the server, ``breaks: true`` in the panel's own marked)
+      // (the panel's own marked has ``breaks: true`` too)
       marked.setOptions({ mangle: false, headerIds: false, breaks: true });
     }
 
-    // raw HTML in the message is shown as text instead of dropped, as in the panel and on the server;
+    // raw HTML in the message is shown as text instead of dropped, as in the panel;
     // its own try, so that a marked that cannot take it keeps the configuration above (which drops it)
     try {
       const rawHtmlAsText =
@@ -633,10 +633,19 @@ function renderMarkdownContent(element, content, isMarkdown = false) {
       }
       let htmlContent = content;
       let renderAsText = false;
+      let plainBlock = null;
 
       if (isMarkdown) {
         renderAsText = true;
-        if (typeof marked !== "undefined") {
+        if (
+          window.DOMSecurity &&
+          typeof window.DOMSecurity.exceedsMarkdownLimit === "function" &&
+          window.DOMSecurity.exceedsMarkdownLimit(content)
+        ) {
+          // too long for marked: one plain-text block, no Markdown
+          plainBlock = window.DOMSecurity.plainTextBlock(content);
+          renderAsText = false;
+        } else if (typeof marked !== "undefined") {
           try {
 
             const mathGuard = window.protectMathDelimiters
@@ -654,9 +663,22 @@ function renderMarkdownContent(element, content, isMarkdown = false) {
             console.warn("marked.js parse failed:", e);
           }
         }
+        // marked is missing or failed: show the same block as for a message that is too long,
+        // so line breaks survive
+        if (
+          renderAsText &&
+          window.DOMSecurity &&
+          typeof window.DOMSecurity.plainTextBlock === "function"
+        ) {
+          plainBlock = window.DOMSecurity.plainTextBlock(content);
+          renderAsText = false;
+        }
       }
 
-      if (renderAsText) {
+      if (plainBlock) {
+        element.innerHTML = "";
+        element.appendChild(plainBlock);
+      } else if (renderAsText) {
         element.textContent = content;
       } else {
         const fragment = document.createDocumentFragment();
@@ -1000,13 +1022,7 @@ function enablePromptImageZoom(container) {
 
 async function loadConfig() {
   try {
-    // This page renders ``config.prompt`` itself (marked) and never uses the
-    // HTML the server renders from it, so ask the server not to render it at all.
-    const response = await fetchWithTimeout(
-      "/api/config?html=0",
-      undefined,
-      10000,
-    );
+    const response = await fetchWithTimeout("/api/config", undefined, 10000);
     config = await response.json();
 
     if (!config.has_content) {

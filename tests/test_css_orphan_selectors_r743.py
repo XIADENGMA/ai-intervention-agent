@@ -99,7 +99,7 @@ class TestStylesheetsHaveNoOrphanClassSelectors(unittest.TestCase):
     def test_the_scan_reads_the_files_that_produce_classes(self) -> None:
         self.assertIn("task-tab-text", web_haystack())
         self.assertIn("code-block-container", web_haystack())
-        self.assertIn('"css_class": "highlight"', web_haystack())
+        self.assertIn("class WebFeedbackUI", web_haystack())
         self.assertIn("submit-btn-embedded", vscode_haystack())
         self.assertIn("aiia-slash-popup", vscode_haystack())
 

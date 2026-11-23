@@ -168,8 +168,6 @@ point, gated on proven client support for `notifications/tools/list_changed`.
 - [text_safety](text_safety.md)
 - [web_ui](web_ui.md)
 - [web_ui_config_sync](web_ui_config_sync.md)
-- [web_ui_markdown](web_ui_markdown.md)
-- [web_ui_markdown_sandbox](web_ui_markdown_sandbox.md)
 - [web_ui_mdns](web_ui_mdns.md)
 - [web_ui_mdns_utils](web_ui_mdns_utils.md)
 - [web_ui_rate_limiter](web_ui_rate_limiter.md)
@@ -223,8 +221,6 @@ point, gated on proven client support for `notifications/tools/list_changed`.
 - **enhanced_logging**: Logging enhancements
 - **remote_environment**: SSH / WSL remote-environment detection: pure-function probes that the Web UI startup banner uses to show port-forwarding hints when the server is bound to loopback on a remote host
 - **web_ui_config_sync**: Hot-reload callbacks that pass changes of `feedback.frontend_countdown` and of the network-security config to running tasks and Web UI instances
-- **web_ui_markdown**: Python-Markdown extension that shows raw HTML in a message as text (only `<br>` is a line break), the same policy as the page and the panel's own `marked` configuration
-- **web_ui_markdown_sandbox**: Renders messages that may be slow in a one-shot child process with a deadline (5 s), so one message cannot hold up the Web UI; the caller shows plain text when the child times out or fails
 - **web_ui_mdns**: mDNS / DNS-SD lifecycle mixin: service discovery, registration, and deregistration
 - **web_ui_mdns_utils**: mDNS pure helpers: hostname normalization, virtual-NIC filtering, and IPv4 detection
 - **web_ui_rate_limiter**: Lightweight in-memory Web UI rate limiter. It keeps the Flask-Limiter decorator surface (`limit`, `exempt`) and needs no third-party package

@@ -1836,14 +1836,6 @@ class TestAPIRouteBranches(unittest.TestCase):
         data = json.loads(resp.data)
         self.assertEqual(data["status"], "ok")
 
-    def test_render_markdown_empty(self):
-        result = self.web_ui.render_markdown("")
-        self.assertEqual(result, "")
-
-    def test_render_markdown_content(self):
-        result = self.web_ui.render_markdown("# Hello")
-        self.assertIn("<h1", result)
-
 
 class TestAIAgentErrorHandler(unittest.TestCase):
     @classmethod
@@ -3529,11 +3521,11 @@ class TestIsIpAllowedNetworkException(unittest.TestCase):
 
 
 # ──────────────────────────────────────────────────────────
-# 单任务页面：render_markdown 抛异常的分支
+# 单任务页面：prompt_html 恒为空串（Markdown 由前端渲染）
 # ──────────────────────────────────────────────────────────
 
 
-class TestSingleTaskRenderMarkdownFails(unittest.TestCase):
+class TestSingleTaskPromptHtmlIsEmpty(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from ai_intervention_agent.web_ui import WebFeedbackUI
@@ -3542,7 +3534,7 @@ class TestSingleTaskRenderMarkdownFails(unittest.TestCase):
         cls.web_ui.app.config["TESTING"] = True
         cls.client = cls.web_ui.app.test_client()
 
-    def test_render_failure_returns_empty_html(self):
+    def test_the_server_sends_the_prompt_as_text_and_no_html(self):
         mock_tq = MagicMock()
         mock_tq.get_active_task.return_value = None
         mock_tq.get_first_incomplete_task.return_value = None
@@ -3555,15 +3547,11 @@ class TestSingleTaskRenderMarkdownFails(unittest.TestCase):
         self.web_ui.current_auto_resubmit_timeout = 100
         self.web_ui._single_task_timeout_explicit = True
 
-        with (
-            patch("ai_intervention_agent.web_ui.get_task_queue", return_value=mock_tq),
-            patch.object(
-                self.web_ui, "render_markdown", side_effect=RuntimeError("render fail")
-            ),
-        ):
+        with patch("ai_intervention_agent.web_ui.get_task_queue", return_value=mock_tq):
             resp = self.client.get("/api/config")
             self.assertEqual(resp.status_code, 200)
             data = json.loads(resp.data)
+            self.assertEqual(data["prompt"], "markdown content")
             self.assertEqual(data["prompt_html"], "")
 
 
