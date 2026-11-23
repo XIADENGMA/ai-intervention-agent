@@ -138,6 +138,13 @@ Local-only routes use the same IP:
 accept the API token. With `trusted_proxy_hops = 0`, traffic through the proxy counts
 as this machine.
 
+A request from `127.0.0.1` that carries `X-Forwarded-Proto`, `Forwarded` or `X-Real-IP` but no
+usable `X-Forwarded-For` comes from a proxy that does not say who the visitor is. While
+`trusted_proxy_hops` is 1 or more, the token wall and the routes above treat that visitor as
+another computer: the wall asks for the token, the routes answer `403`, and the log has one
+`WARNING`. Add `proxy_set_header X-Forwarded-For $remote_addr;` to the proxy. A request with no proxy
+header at all is a program or a browser on this machine.
+
 ## Token Wall
 
 While `network_security.bind_interface` (or `AI_INTERVENTION_AGENT_WEB_UI_HOST`) is not a loopback

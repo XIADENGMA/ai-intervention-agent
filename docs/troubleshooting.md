@@ -52,7 +52,9 @@ A lease that nobody renews ends after 30 seconds, and the Web UI exits 10 second
 last lease has ended: after `kill -9` on the last MCP process it is gone in about 40 seconds.
 On macOS and Linux, closing one IDE window does not stop a Web UI that another window uses.
 A Web UI that you start by hand never exits by itself, and neither does one from a release
-that has no leases: stop those yourself.
+that has no leases: stop those yourself. An MCP process of a release that has no leases
+renews nothing, so a Web UI that only such a process still uses can exit when the last
+newer process ends. After an upgrade, reload every IDE window.
 
 **Symptom** (`process_exited`): `Web 服务进程启动后退出了（退出码 N），没有开始监听端口 8080。原因写在它的日志里：…/logs/web_ui.log`
 ("the Web service process exited after it started (exit code N) and did not listen on port 8080;

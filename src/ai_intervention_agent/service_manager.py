@@ -592,9 +592,12 @@ def _replace_older_web_ui(config: WebUIConfig, theirs: str) -> str:
     * ``GET /api/tasks`` answers in the shape of this Web UI and lists no task at all
       (``_no_task_is_open``), so nobody loses a question or an answer. This is the last look
       before the stop. Between the look and the stop, a few milliseconds long, another MCP process
-      could still add a task. The Web UI saves a task to disk when it is added, and the new Web UI
-      restores it; the process that waits for it starts a Web UI after about ten seconds
-      (``_WebUILossWatch`` in ``server_feedback``);
+      could still add a task. The new Web UI does not take it over: a Web UI saves its tasks in its
+      own package directory (``data/tasks-<port>.json``), and a new release runs from another
+      directory. A process of the new release that waits for the task gets "not found" and tells
+      the agent to call the tool again (``_fetch_result`` in ``server_feedback``). A waiting
+      process of the old release starts a Web UI of its own after about ten seconds
+      (``_WebUILossWatch``), and that one reads the file;
     * this process stops a Web UI on this port once, so a Web UI that does not go away is not asked
       again with every tool call.
 

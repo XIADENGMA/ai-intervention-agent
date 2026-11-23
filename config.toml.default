@@ -198,6 +198,9 @@ trusted_hosts = []
 #   0 = 不信任 X-Forwarded-For：经本机代理来的请求都按代理自己（127.0.0.1）判断
 # 填 Web UI 前面真正有的代理层数；填得比实际多，访问者自己写的一项会被当成客户端。
 # 写错（不是 0-8 的整数）按 1 处理，并在日志里警告。
+# 1 或更大时：请求从 127.0.0.1 来，带着 X-Forwarded-Proto、Forwarded 或 X-Real-IP，
+# 却没有可用的 X-Forwarded-For，说明代理没有说访问者是谁；令牌墙和改设置的接口把它
+# 当成另一台电脑（要 token），日志里记一次 WARNING。请让代理发送 X-Forwarded-For。
 #
 # Only connections from this machine (a reverse proxy on the same host) are asked
 # for X-Forwarded-For. The client is the Nth entry from the right, N being this
@@ -212,6 +215,11 @@ trusted_hosts = []
 # Use the number of proxies that really are in front of the Web UI; a larger number
 # makes an entry the visitor wrote the client.
 # An invalid value (not an integer from 0 to 8) is read as 1, with a warning in the log.
+# With 1 or more: a request from 127.0.0.1 that carries X-Forwarded-Proto, Forwarded or
+# X-Real-IP but no usable X-Forwarded-For comes from a proxy that does not say who the
+# visitor is; the token wall and the routes that change settings treat it as another
+# computer (the token is needed), and the log has one WARNING. Make the proxy send
+# X-Forwarded-For.
 trusted_proxy_hops = 1
 # 访问控制开关 / Access control switch
 access_control_enabled = true

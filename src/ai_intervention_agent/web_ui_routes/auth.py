@@ -141,10 +141,15 @@ class AuthRoutesMixin:
           reverse proxy adds (``X-Forwarded-For``, ``Forwarded``, ``X-Real-IP``) is a visitor of
           that proxy. A proxy that connects to the loopback address is the trusted proxy of
           ``trusted_proxy_hops``: the client is the visitor that it names, as before.
+        * A request from a proxy on this computer that carries proxy headers but no usable
+          ``X-Forwarded-For`` does not say who the visitor is (``visitor_is_hidden``). The
+          connection address is the proxy's, so it is not this computer, whatever the address.
 
         The routes that start programs or change the log level (``system.py``) keep asking for a
         loopback address or the token. They do not use this method.
         """
+        if g.get("visitor_is_hidden", False):
+            return False
         if is_loopback_address(client):
             return True
         if not bind_host_is_wildcard(self.host):

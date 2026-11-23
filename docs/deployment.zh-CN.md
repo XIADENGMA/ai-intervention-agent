@@ -124,6 +124,11 @@ Gunicorn 与 Flask 内置 server 不修改 `X-Forwarded-For`。
 `curl http://127.0.0.1:8080/api/system/api-token-info`。后三个路由也接受 API token。
 `trusted_proxy_hops = 0` 时经代理的流量都算本机。
 
+请求从 `127.0.0.1` 来，带着 `X-Forwarded-Proto`、`Forwarded` 或 `X-Real-IP`，却没有可用的
+`X-Forwarded-For`，说明代理没有说访问者是谁。`trusted_proxy_hops` 是 1 或更大时，令牌墙和上面这些
+路由把这个访问者当成另一台电脑：令牌墙要求出示 token，路由回 `403`，日志里记一次 `WARNING`。
+请在代理里加上 `proxy_set_header X-Forwarded-For $remote_addr;`。一个请求没带任何代理头，那是本机上的程序或浏览器。
+
 ## 令牌墙
 
 `network_security.bind_interface`（或 `AI_INTERVENTION_AGENT_WEB_UI_HOST`）不是回环地址时，

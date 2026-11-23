@@ -1380,9 +1380,19 @@ def _get_client_ip() -> str:
     return g.get("client_ip", "")
 
 
+def _visitor_is_hidden() -> bool:
+    """本机反向代理有没有说访问者是谁：``before_request`` 钩子判过，放在 ``g.visitor_is_hidden``。
+
+    请求从回环地址连进来、带着代理头、却没有可用的 ``X-Forwarded-For`` 时为真：连接地址只是
+    代理自己，访问者是谁不知道。钩子没有跑过时为假（那时 ``_get_client_ip`` 也是空串）。
+    """
+    return bool(g.get("visitor_is_hidden", False))
+
+
 def _is_loopback_request() -> bool:
-    """访问者本人在本机（127.0.0.1 / ::1）才允许；经本机代理来的远程访问者不算。"""
-    return _get_client_ip() in _resolve_loopback_ips()
+    """访问者本人在本机（127.0.0.1 / ::1）才允许；经本机代理来的远程访问者、
+    代理没说是谁的访问者都不算。"""
+    return not _visitor_is_hidden() and _get_client_ip() in _resolve_loopback_ips()
 
 
 def _get_configured_api_token() -> str:

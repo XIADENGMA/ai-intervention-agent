@@ -609,12 +609,18 @@ def resolve_external_base_url(
         if not host:
             return ""
 
-        from ai_intervention_agent.web_ui_mdns_utils import mdns_enabled as _mdns_on
+        from ai_intervention_agent import web_ui_mdns_utils
 
-        mdns_enabled = _mdns_on(mdns_section.get("enabled", "auto"), host)
+        mdns_enabled = web_ui_mdns_utils.mdns_enabled(
+            mdns_section.get("enabled", "auto"), host
+        )
 
-        mdns_hostname = str(mdns_section.get("hostname", "ai.local") or "").strip()
-        mdns_hostname = mdns_hostname.rstrip(".").strip("/")
+        # The name that the Web UI publishes: a name without a dot gets ``.local``, an empty
+        # one is ``ai.local``. A link to ``http://ai:8080`` would point at nothing.
+        hostname_setting = mdns_section.get("hostname", "ai.local")
+        if isinstance(hostname_setting, str):
+            hostname_setting = hostname_setting.strip().strip("/")
+        mdns_hostname = web_ui_mdns_utils.normalize_mdns_hostname(hostname_setting)
         if mdns_enabled and mdns_hostname and "://" not in mdns_hostname:
             resolved = f"http://{mdns_hostname}:{port}"
         else:

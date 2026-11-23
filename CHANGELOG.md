@@ -50,6 +50,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `X-Real-IP`. A Web UI on one LAN address keeps the strict rule. The routes that start programs or
   change the log level (`rotate-api-token`, `log-level`, `open-config-file`) still need the loopback
   address or the token.
+- A request from `127.0.0.1` that carries `X-Forwarded-Proto`, `Forwarded` or `X-Real-IP` but no usable
+  `X-Forwarded-For` comes from a reverse proxy that does not say who the visitor is. While
+  `trusted_proxy_hops` is 1 or more, the token wall and the routes that start programs or change the
+  log level treat that visitor as another computer, and the log has one `WARNING`. Before this, the
+  visitor counted as this computer. `trusted_proxy_hops = 0` and a request with no proxy header are
+  unchanged.
 - An MCP server of a newer release stops the Web UI of an older release on its port and starts one of
   its own, when that Web UI is on this computer and holds no task (none waiting, none shown, none
   answered a moment ago). Before this, the old Web UI answered for as long as it ran, and nothing of
@@ -206,6 +212,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   cookie is gone), the page reloads itself once, to the sign-in form, if no text or image of yours
   would be lost. Otherwise it says that the sign-in has ended, once a minute, and keeps your text.
   Before, the page kept its last question and a "reconnecting" badge until you reloaded it by hand.
+- The toast for a refused request (`401` or `403`) now says that what you typed is still on the page
+  and that you should copy it before you refresh. Before, it only pointed at the network settings.
 - Internal: the Escape shortcut no longer runs a dead branch.
 
 #### VS Code extension
@@ -309,6 +317,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   retried on its own, and `retry_count` covers Bark and the system notification.
 - The test notification button and `Ctrl/Cmd+Shift+N` show a success toast only when a desktop
   notification shows or, with that channel off, the sound plays; otherwise they show an error.
+- The link in a notification names the host that the Web UI publishes. With `mdns.hostname = "ai"`
+  it is `http://ai.local:<port>`, as the Web UI publishes `ai.local`; before, it was `http://ai:<port>`,
+  which a phone does not resolve. An empty `mdns.hostname` gives `ai.local`.
 
 #### Network and security
 

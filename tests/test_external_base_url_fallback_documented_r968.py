@@ -62,6 +62,36 @@ class TestTheCodeTakesThatRoute(unittest.TestCase):
             "http://aiia.local:8080",
         )
 
+    def test_the_link_names_what_the_web_ui_publishes(self) -> None:
+        """A name without a dot is published as ``<name>.local`` and an empty one as ``ai.local``;
+        a link to ``http://ai:8080`` would point at nothing."""
+        for setting, link in [
+            ("ai", "http://ai.local:8080"),
+            ("  ai  ", "http://ai.local:8080"),
+            ("", "http://ai.local:8080"),
+            ("aiia.local.", "http://aiia.local:8080"),
+            ("aiia.local/", "http://aiia.local:8080"),
+            ("home.example.com", "http://home.example.com:8080"),
+        ]:
+            with self.subTest(setting=setting):
+                self.assertEqual(
+                    _resolve(
+                        bind="0.0.0.0", mdns="auto", hostname=setting, external_use=True
+                    ),
+                    link,
+                )
+
+    def test_a_url_where_a_name_belongs_is_not_used(self) -> None:
+        self.assertEqual(
+            _resolve(
+                bind="0.0.0.0",
+                mdns="auto",
+                hostname="http://ai.local",
+                external_use=False,
+            ),
+            "http://localhost:8080",
+        )
+
     def test_mdns_off_uses_the_listen_address_not_the_host_key(self) -> None:
         self.assertEqual(
             _resolve(bind="192.168.1.42", mdns=False, external_use=True),

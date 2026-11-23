@@ -260,7 +260,7 @@
     "networkOffline": "无法连接，请检查网络",
     "serverResponseInvalid": "服务器返回了无法识别的内容，请重试",
     "uiRenderingError": "页面显示出错，请刷新页面",
-    "unauthorized": "服务器拒绝了这次访问（401 或 403）。请检查配置文件里的网络访问控制设置（network_security），然后刷新页面。",
+    "unauthorized": "服务器拒绝了这次访问（401 或 403）。你输入的内容还在，请先复制保存。再检查配置文件里的网络访问控制设置（network_security），然后刷新页面。",
     "signInEnded": "登录已失效。你输入的内容还在，请先复制保存，再刷新页面重新登录。",
     "serviceUnavailable": "服务暂时不可用，请稍后重试",
     "badGateway": "无法连接到后端服务，请稍后重试",

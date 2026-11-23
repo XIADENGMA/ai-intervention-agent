@@ -253,11 +253,25 @@ class TestOnlyTheHookSaysWho(unittest.TestCase):
         self.assertEqual(names, {"g"})
         self.assertIn("client_ip", strings)
 
-    def test_this_machine_is_decided_from_that_one_helper(self) -> None:
+    def test_the_helper_for_a_hidden_visitor_only_reads_what_the_hook_kept(
+        self,
+    ) -> None:
+        path = SRC / "web_ui_routes" / "system.py"
+        function = _function(path, "_visitor_is_hidden")
+        strings = {
+            node.value
+            for statement in function.body[1:]
+            for node in ast.walk(statement)
+            if isinstance(node, ast.Constant) and isinstance(node.value, str)
+        }
+        self.assertEqual(_names_in_body(function), {"bool", "g"})
+        self.assertIn("visitor_is_hidden", strings)
+
+    def test_this_machine_is_decided_from_those_two_helpers(self) -> None:
         path = SRC / "web_ui_routes" / "system.py"
         self.assertEqual(
             _names_in_body(_function(path, "_is_loopback_request")),
-            {"_get_client_ip", "_resolve_loopback_ips"},
+            {"_get_client_ip", "_resolve_loopback_ips", "_visitor_is_hidden"},
         )
         self.assertEqual(
             _names_in_body(_function(path, "_is_authorized")),

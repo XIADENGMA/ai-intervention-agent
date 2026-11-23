@@ -27,7 +27,10 @@ from flask import Response, abort, g, has_request_context, request
 from flask.typing import ResponseReturnValue
 
 from ai_intervention_agent.enhanced_logging import EnhancedLogger
-from ai_intervention_agent.web_ui_auth import bind_host_is_wildcard
+from ai_intervention_agent.web_ui_auth import (
+    bind_host_is_wildcard,
+    carries_forwarding_headers,
+)
 from ai_intervention_agent.web_ui_mdns_utils import (
     MDNS_DEFAULT_HOSTNAME,
     normalize_mdns_hostname,
@@ -514,6 +517,8 @@ class SecurityMixin:
             g.csp_nonce = secrets.token_urlsafe(16)
             # 连接本身来自哪个地址（不看代理头）也只在此读，令牌墙分辨本机浏览器和本机代理要用。
             g.connection_ip = self._connection_ip()
+            # 本机代理不说访问者是谁时，令牌墙和改设置的接口都不把这个访问者当本机。
+            g.visitor_is_hidden = self._proxy_hides_the_visitor()
             if self.app.config.get("TESTING"):
                 return None
             ensure_hooks = getattr(
@@ -811,3 +816,32 @@ class SecurityMixin:
         这里不越过。
         """
         return str(request.environ.get("REMOTE_ADDR", "")).strip()
+
+    def _proxy_hides_the_visitor(self) -> bool:
+        """这个请求是不是经本机反向代理来的，而代理没有说访问者是谁。
+
+        本机的反向代理总是从回环地址连进来。``trusted_proxy_hops`` 是 1 或更大时，访问者是谁
+        由 ``X-Forwarded-For`` 说了算。一个请求从回环地址连进来，带着别的代理头
+        （``X-Forwarded-Proto``、``Forwarded``、``X-Real-IP``……），却没有可用的
+        ``X-Forwarded-For``：代理不按这个设置说话，访问者是谁不知道，连接地址只是代理自己。
+        这时按连接地址把它当本机，等于让代理后面的陌生人不用令牌就进来。令牌墙和改设置的接口
+        都把这样的访问者当成另一台电脑；访问控制和限流照旧按连接地址认人。
+
+        两种情况不算：``trusted_proxy_hops`` 是 0，那是管理员决定本机代理的访问者算本机；
+        一个请求没带任何代理头，那是本机上的程序或浏览器。
+        """
+        if not self._should_trust_forwarded_for(self._connection_ip()):
+            return False
+        hops = self._trusted_proxy_hops()
+        if hops < 1 or not carries_forwarding_headers(request.headers.keys()):
+            return False
+        forwarded_for = str(request.environ.get("HTTP_X_FORWARDED_FOR", "")).strip()
+        if self._parse_forwarded_for(forwarded_for, hops):
+            return False
+        logger.warning_once(
+            "proxy-hides-the-visitor",
+            "收到来自本机的请求，带着反向代理的头（X-Forwarded-Proto、Forwarded 或 X-Real-IP），"
+            "却没有可用的 X-Forwarded-For，认不出访问者是谁：令牌墙和改设置的接口不把它当本机。"
+            "请让代理加上 X-Forwarded-For（见部署指南）",
+        )
+        return True
