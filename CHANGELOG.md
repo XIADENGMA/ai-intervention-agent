@@ -396,6 +396,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   GHSA-g3hv-75wg-m249). Both sit in the VS Code dev toolchain only, not in the wheel or the VSIX.
 - `uv.lock` moves `dnspython` (GHSA-vvf4-9x63-8xvv) and `opentelemetry-api` (GHSA-mf5v-w3w3-f6cg) to
   patched versions, so `scripts/dependency_audit.py` passes again.
+- `uv.lock` moves `mistune` from 3.3.3 to 3.4.0 (GHSA-ww7q-mxrj-5ffg, GHSA-phmp-hrw4-r36r: crafted
+  Markdown costs quadratic CPU time). Only `flasgger` uses it, for the text of the Swagger page; the
+  server renders no Markdown of users with it. The dependency audit passes again.
 - Text after `<code>` and similar raw HTML tags is escaped in the Markdown rendering of the page and
   the panel.
 
