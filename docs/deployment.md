@@ -141,16 +141,20 @@ as this machine.
 A request from `127.0.0.1` that carries `X-Forwarded-Proto`, `Forwarded` or `X-Real-IP` but no
 usable `X-Forwarded-For` comes from a proxy that does not say who the visitor is. While
 `trusted_proxy_hops` is 1 or more, the token wall and the routes above treat that visitor as
-another computer: the wall asks for the token, the routes answer `403`, and the log has one
-`WARNING`. Add `proxy_set_header X-Forwarded-For $remote_addr;` to the proxy. A request with no proxy
-header at all is a program or a browser on this machine.
+another computer: a wall that is on asks for the token, the routes answer `403` (the three that
+take the API token accept it; `rotate-api-token` and `api-token-info` never do), and the log has
+one `WARNING`. Add `proxy_set_header X-Forwarded-For $remote_addr;` to the proxy. A request with no
+proxy header at all is a program or a browser on this machine.
 
 ## Token Wall
 
 While `network_security.bind_interface` (or `AI_INTERVENTION_AGENT_WEB_UI_HOST`) is not a loopback
 address, the Web UI answers every client that is not on this computer with `401` until the client
-shows `network_security.api_token`. A loopback bind has no wall. The rules, the sign-in steps and the
-open paths are in [`configuration.md`](configuration.md#token-wall). For a deployment:
+shows `network_security.api_token`. A loopback bind has no wall. The check of `allowed_networks` and
+`blocked_ips` comes first: a client outside `allowed_networks` (by default this computer and the
+private ranges `192.168.0.0/16`, `10.0.0.0/8` and `172.16.0.0/12`) or on `blocked_ips` gets `403`,
+not `401`. The rules, the sign-in steps and the open paths are in
+[`configuration.md`](configuration.md#token-wall). For a deployment:
 
 - **WSGI**: the wall follows `bind_interface`, not `--listen` or `--bind`. A server that listens on
   every address while `bind_interface` is `127.0.0.1` runs with no wall. Keep the server on
@@ -163,10 +167,12 @@ open paths are in [`configuration.md`](configuration.md#token-wall). For a deplo
 - **A proxy on another computer**, with the Web UI on a LAN address: the proxy is the client, so it
   must show the token with every request: `proxy_set_header X-API-Token "<token>";`. Every visitor
   of the proxy then passes, so the proxy must sign its visitors in itself.
-- **TLS and the cookie**: the session cookie gets the `Secure` flag only when the WSGI server
-  tells the Web UI that the connection is HTTPS. A proxy that ends TLS and then speaks plain HTTP
-  to the Web UI does not do that, so the cookie has no `Secure` flag. Behind such a proxy, keep
-  the Web UI on `127.0.0.1` and let the proxy handle sign-in.
+- **TLS and the cookie**: the session cookie gets the `Secure` flag when the WSGI server tells the
+  Web UI that the connection is HTTPS, and when a proxy on this computer ends TLS and sends
+  `X-Forwarded-Proto: https` (while `trusted_proxy_hops` is 1 or more, the default). A header from
+  any other address is not believed. A proxy on another computer, or one that sends no such header
+  and speaks plain HTTP to the Web UI, leaves the flag off. Behind such a proxy, keep the Web UI on
+  `127.0.0.1` and let the proxy handle sign-in.
 - **Monitoring**: `/api/health` and `/api/system/health` stay open. A scraper on another computer
   shows the token for `/api/system/metrics`.
 

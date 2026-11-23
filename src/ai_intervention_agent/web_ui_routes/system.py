@@ -9,6 +9,9 @@
   ios-a2hs-dismiss）自己不限来源：它们只返回诊断数据（不含密钥和用户内容），或只写一个固定的布尔值。
   Web UI 监听本机以外的地址时，它们和其他所有路由一样在令牌墙（``web_ui_auth``）后面：
   非本机的访问者要先出示 API token，只有 ``/api/health`` 和 ``/api/system/health`` 例外。
+- health 对监控开放，但它里面说这台电脑本身的三个字段（``config_file_path``、
+  ``web_ui_env_overrides``、``build``）只给本机的访问者或出示 API token 的访问者；其他访问者得到
+  ``null``，``status`` 和 ``checks`` 照常给。
 - 仅允许"已知配置文件"被打开（白名单：当前配置 + ``config.toml.default``），
   绝不接受外部传入的任意路径，杜绝路径穿越/任意文件打开攻击。
 - 选择 IDE 的优先级：请求体 ``editor`` 参数（须在白名单内，且在 ``PATH`` 里）→
@@ -221,11 +224,21 @@ def _safe_project_version() -> str | None:
         return None
 
 
+_HOST_DETAIL_FIELDS = ("config_file_path", "web_ui_env_overrides", "build")
+"""``GET /api/system/health`` 里说这台电脑本身的字段：配置文件路径、环境变量覆盖、提交号。
+
+路由对监控开放（令牌墙放行，见 ``web_ui_auth.PUBLIC_PATHS``），但这几个字段只给本机的访问者
+或出示 API token 的访问者（``_is_authorized``）；其他访问者拿到 ``null``，监控照样能读
+``status`` 和 ``checks``。
+"""
+
+
 def _safe_config_file_path() -> str | None:
     """返回当前配置文件绝对路径（仅路径，不读值）；任何错误返回 None。
 
-    路径本身在 ``/api/system/open-config-file/info`` 已经暴露过，所以从
-    health 端点也透出不构成新的泄漏面；它对 K8s probe 和监控仪表板
+    路径带着用户名和目录结构，``/api/system/open-config-file/info`` 只给本机的访问者或出示
+    API token 的访问者。health 路由对监控开放，所以它对其他访问者把这个字段置空
+    （见 ``_HOST_DETAIL_FIELDS``）；对能看到它的访问者，它对 K8s probe 和监控仪表板
     很有价值（"我连的对了吗？"）。
     """
     try:
@@ -2119,7 +2132,8 @@ class SystemRoutesMixin:
                 聚合 SSE bus / TaskQueue / 最近 5 分钟 ERROR 及以上日志数 / 通知子系统 四个维度的
                 健康指标，用一份简单 JSON 给监控系统消费。不含敏感信息（无
                 prompt 内容、无 config 字段值），所有字段都是数值 / enum / 路径，
-                可直接对接 Datadog / Prometheus / 自建监控。
+                可直接对接 Datadog / Prometheus / 自建监控。路径等说这台电脑本身的字段
+                只给本机的访问者或出示 API token 的访问者（见下面的响应规约）。
 
                 ## 响应规约
 
@@ -2151,6 +2165,11 @@ class SystemRoutesMixin:
 
                 * ``build``：``{git_commit, git_branch, git_dirty}``；非源码检出部署常为
                   ``"unknown"``；整体探测失败为 ``null``。
+
+                * 以上三个字段说的是这台电脑本身，只给本机的访问者，或出示 API token 的访问者
+                  （``Authorization: Bearer <token>`` 或 ``X-API-Token``）。其他访问者得到
+                  ``null``：路由对监控开放，状态码、``status`` 和 ``checks`` 照常给，
+                  但不把路径、环境变量和提交号给陌生设备。
 
                 * ``checks.notification.per_provider``：四家 provider 摘要。
                   不暴露 ``last_error`` 原文，仅有 ``last_error_present`` 与
@@ -2300,6 +2319,9 @@ class SystemRoutesMixin:
                 "web_ui_env_overrides": _safe_web_ui_env_overrides(),
                 "build": _safe_build_info(),
             }
+            if not _is_authorized():
+                for field in _HOST_DETAIL_FIELDS:
+                    payload[field] = None
             http_code = 503 if status == "unhealthy" else 200
             return jsonify(payload), http_code
 

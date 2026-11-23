@@ -19,7 +19,7 @@
 ## 1. Web UI 启动失败（端口被占用）
 
 **症状**：没有提问弹出，工具几秒内就返回了。MCP 日志里有
-`端口 127.0.0.1:8080 已被占用（health-check 未识别为本服务）`（`port_in_use`），
+`端口 127.0.0.1:8080 已被占用（health-check 未识别为本服务）。`（`port_in_use`），
 或者 Web UI 日志里有 `Address already in use` 或 `Errno 48`。浏览器打不开
 `http://127.0.0.1:8080`。
 
@@ -386,6 +386,7 @@ ls -lt /Library/Logs/DiagnosticReports/JetsamEvent-*.ips | head
 4. 浏览器一再要求登录：检查它是否为这个地址保存 cookie。换了 `api_token`，所有浏览器都要重新登录，已经打开的页面也一样。它会在约 30 秒内自己刷新到登录页；页面里有你输入的文字或图片时，它提示登录已失效并保留它们：先复制要留的内容，再刷新页面，重新登录。
 5. VS Code 面板：它发不了 token。把 `ai-intervention-agent.serverUrl` 设成本机的地址，例如 `http://localhost:8080`。别的电脑上的 Web UI 用 SSH 隧道（`ssh -L 8080:127.0.0.1:8080 <host>`）。
 6. iPhone 上的快捷指令网页视图：它可能不保存 cookie。把 token 放进快捷指令的地址：`http://ai.local:8080/#token=<token>`。
+7. 看到的是普通的 `403 Forbidden` 页面，不是登录页：`network_security.allowed_networks` 和 `blocked_ips` 的检查在令牌墙之前，客户端的地址没通过。默认的名单是本机加 `192.168.0.0/16`、`10.0.0.0/8`、`172.16.0.0/12`。经 VPN 连来、地址在别的网段的手机（Tailscale 用 `100.64.0.0/10`），或者用 IPv6 连来的手机，要把它的网段加进名单。日志里是 `IP <地址> 不在允许的网络范围内，拒绝访问`；在 `blocked_ips` 里的是 `IP <地址> 在黑名单中，拒绝访问`。
 
 ## 还是没解决？
 

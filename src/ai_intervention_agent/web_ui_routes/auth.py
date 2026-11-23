@@ -121,6 +121,8 @@ class AuthRoutesMixin:
         port: int
         _sign_in_failures: SignInFailures
 
+        def _proxy_says_https(self) -> bool: ...
+
     def _remote_clients_need_token(self) -> bool:
         """Does this Web UI listen beyond this computer? Then clients from outside need the token."""
         return not bind_host_is_loopback(self.host)
@@ -284,7 +286,8 @@ class AuthRoutesMixin:
             description: |
               Web UI 监听本机以外的地址时，不在本机的浏览器要先登录：登录页把用户输入的
               ``network_security.api_token`` 发到这里，对了就写入会话 cookie
-              （HttpOnly、``SameSite=Lax``，30 天）。cookie 的值是令牌的 HMAC，不是令牌；
+              （HttpOnly、``SameSite=Lax``，30 天；连接是 HTTPS，或本机上结束 TLS 的反向代理发了
+              ``X-Forwarded-Proto: https`` 时还带 ``Secure``）。cookie 的值是令牌的 HMAC，不是令牌；
               换一个新令牌，所有浏览器的登录立刻失效：下一个请求被拒绝，
               已经打开的事件流在下一个事件时结束。同一个来源地址 60 秒内给错 10 次，
               之后要等一会儿。脚本不用这条路由，直接带请求头 ``Authorization: Bearer <token>``
@@ -374,7 +377,7 @@ class AuthRoutesMixin:
                 max_age=SESSION_SECONDS,
                 httponly=True,
                 samesite="Lax",
-                secure=request.is_secure,
+                secure=request.is_secure or self._proxy_says_https(),
                 path="/",
             )
             response.headers["Cache-Control"] = "no-store"

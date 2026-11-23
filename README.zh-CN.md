@@ -291,7 +291,7 @@ CLI：`--version`、`--help`、`--print-config`（合并后的配置 JSON，敏�
 | [interactive-feedback-mcp](https://github.com/poliva/interactive-feedback-mcp)（poliva） | 约 310 | 直系上游 fork（见致谢）。最精简的 Python MCP，只有一个反馈对话框。 |
 | [interactive-feedback-mcp](https://github.com/Pursue-LLL/interactive-feedback-mcp)（Pursue-LLL） | 约 30 | 体量更小的独立 fork，依赖最少。 |
 
-AIIA 的定位：运维做得很深。Web UI 与 VS Code 扩展共用同一个后端；可观测性由 `/api/system/metrics` Prometheus 端点和[参考 Grafana 仪表盘](docs/observability/README.zh-CN.md)提供。Web UI 提供三种界面语言，文档提供中英两种。项目用不变量测试固定规则（23,200+ 测试和 3,600+ subtests），发布流水线有 4 个 job。只想要最轻量的即插即用，选 poliva 的 fork；想要桌面应用，选 mcp-feedback-enhanced；想要语音输入或多 tab 界面，看 Relay 或 Node.js 版本。
+AIIA 的定位：运维做得很深。Web UI 与 VS Code 扩展共用同一个后端；可观测性由 `/api/system/metrics` Prometheus 端点和[参考 Grafana 仪表盘](docs/observability/README.zh-CN.md)提供。Web UI 提供三种界面语言，文档提供中英两种。项目用不变量测试固定规则（23,600+ 测试和 3,600+ subtests），发布流水线有 4 个 job。只想要最轻量的即插即用，选 poliva 的 fork；想要桌面应用，选 mcp-feedback-enhanced；想要语音输入或多 tab 界面，看 Relay 或 Node.js 版本。
 
 功能缺口（欢迎贡献）：语音转文字输入、原生置顶窗口、Cursor 用量监控、多 tab 会话合并界面。
 

@@ -817,6 +817,23 @@ class SecurityMixin:
         """
         return str(request.environ.get("REMOTE_ADDR", "")).strip()
 
+    def _proxy_says_https(self) -> bool:
+        """本机的反向代理有没有说访问者用的是 HTTPS。
+
+        Flask 的 ``request.is_secure`` 只看代理到 Web UI 这一段，那一段是明文 HTTP。结束 TLS 的
+        代理用 ``X-Forwarded-Proto: https`` 告诉 Web UI 访问者那一段是加密的。和访问者的地址一样，
+        只信本机代理说的（连接来自回环地址，``trusted_proxy_hops`` 是 1 或更大），取从右数第
+        ``hops`` 项；别的设备自己写的这个头不算。
+        """
+        if not self._should_trust_forwarded_for(self._connection_ip()):
+            return False
+        hops = self._trusted_proxy_hops()
+        if hops < 1:
+            return False
+        header = str(request.headers.get("X-Forwarded-Proto", ""))
+        entries = header.rsplit(",", hops)
+        return entries[max(len(entries) - hops, 0)].strip().lower() == "https"
+
     def _proxy_hides_the_visitor(self) -> bool:
         """这个请求是不是经本机反向代理来的，而代理没有说访问者是谁。
 

@@ -179,6 +179,9 @@ curl -s http://127.0.0.1:8080/api/system/health | jq '{config_file_path, web_ui_
 端点不返回合并后的值，只返回配置文件的位置（`config_file_path`），以及已设置的
 三个 `AI_INTERVENTION_AGENT_WEB_UI_*` 环境变量和它们的原文（`web_ui_env_overrides`）。
 被拒绝的环境变量（例如端口不是数字）也会出现在那里；日志里的 `WARNING` 会说明它被忽略了。
+这两个字段和 `build`（git 提交号）说的都是这台电脑本身，所以 health 端点只给本机的访问者，
+或出示 API token 的访问者；其他访问者拿到的是 `null`，答案的其余部分（`status`、`checks`）
+对所有人一样。
 
 要接入 **Prometheus / Grafana / Datadog OpenMetrics**，请抓取 `/api/system/metrics`。
 它按 Prometheus 0.0.4 的文本格式（exposition format）返回指标：
@@ -384,7 +387,7 @@ Web UI 监听的地址不只是本机时，令牌墙会要求客户端出示 `ne
 - **何时启用**：`bind_interface`（或 `AI_INTERVENTION_AGENT_WEB_UI_HOST`）不是回环地址。`0.0.0.0`、`::`、局域网地址和 `localhost` 以外的任何主机名都会启用。监听回环地址时没有令牌墙，同机反向代理后面也一样。
 - **问谁要**：每个不在本机的客户端。本机的客户端不用 token 就能通过：MCP 服务、访问 `http://localhost:8080` 的浏览器和 VS Code 面板。监听所有地址（`0.0.0.0`、`::`）的 Web UI，还把这台电脑网卡的地址也算作本机：本机的浏览器打开 `http://ai.local:8080` 或 `http://<局域网IP>:8080` 不用 token。操作系统把网卡地址报告为这类请求的来源地址，别的电脑发不出这个来源地址。Web UI 在每个请求到来时现查网卡，所以换 Wi‑Fi 不用重启。只监听一个地址的 Web UI 不算网卡（本机的程序和本机的代理在那里看起来一样）：只有回环地址算本机。同机代理后面，客户端是 `trusted_proxy_hops` 选出的那个访问者。请求从网卡地址来，又带着 `X-Forwarded-For`、`Forwarded` 或 `X-Real-IP`，就是代理的访问者，要出示 token；同机的代理请连 `127.0.0.1`。请求从 `127.0.0.1` 来，带着 `X-Forwarded-Proto`、`Forwarded` 或 `X-Real-IP`，却没有可用的 `X-Forwarded-For`，说明代理没有说访问者是谁。`trusted_proxy_hops` 是 1 或更大时，这个访问者同样要出示 token，日志里记一次 `WARNING`；请让代理发送 `X-Forwarded-For`。启动程序或改运行中服务设置的路由有自己的规则，网卡地址也一样：`POST /api/system/log-level`、`POST /api/system/open-config-file` 和 `GET /api/system/open-config-file/info` 要回环地址或 token，`POST /api/system/rotate-api-token` 和 `GET /api/system/api-token-info` 只认回环地址。在 `http://ai.local:8080` 的浏览器里，打开配置文件的按钮保持关闭；要用它，请打开 `http://localhost:8080`。
 - **哪些保持开放**：页面文件（`/static/css/`、`/static/js/`、`/static/locales/`、`/static/lottie/`、`/fonts/`、`/icons/`、`/sounds/`）、`/favicon.ico`、`/manifest.webmanifest`、`/offline.html`、`/notification-service-worker.js`、`/api/health`、`/api/system/health` 和 `POST /api/session`。其他路由都在墙后，以后新增的路由也一样。
-- **浏览器**：没带 token 的页面请求得到登录页。访问者贴上 token，或打开 `http://ai.local:8080/#token=<token>`（浏览器不会把 `#` 后面的文字发出去）。链接里有 token：页面读过之后会把它从地址栏去掉，但浏览器历史、书签或聊天记录里可能还留着。介意的话，把 token 贴进输入框。随后 `POST /api/session`（正文 `{"token": "<token>"}`）设置 cookie `aiia_session_<端口>`，有效 30 天（HttpOnly、`SameSite=Lax`；服务器告诉 Web UI 是 HTTPS 时加 `Secure`，见[部署](deployment.zh-CN.md#令牌墙)）。换了 token，所有浏览器都要重新登录：下一个请求被拒绝，已经打开的事件流在下一个事件时结束（没有事件时最多 25 秒）。已经打开的页面在下一次读任务列表时发现（约 30 秒内；后台标签页在重新显示时），自己刷新一次，回到登录页。页面里有刷新会丢掉的文字或图片时，它不刷新：保留它们，提示登录已失效，等你自己刷新。然后再登录一次。
+- **浏览器**：没带 token 的页面请求得到登录页。访问者贴上 token，或打开 `http://ai.local:8080/#token=<token>`（浏览器不会把 `#` 后面的文字发出去）。链接里有 token：页面读过之后会把它从地址栏去掉，但浏览器历史、书签或聊天记录里可能还留着。介意的话，把 token 贴进输入框。随后 `POST /api/session`（正文 `{"token": "<token>"}`）设置 cookie `aiia_session_<端口>`，有效 30 天（HttpOnly、`SameSite=Lax`；服务器告诉 Web UI 是 HTTPS、或本机上的代理发 `X-Forwarded-Proto: https` 时加 `Secure`，见[部署](deployment.zh-CN.md#令牌墙)）。换了 token，所有浏览器都要重新登录：下一个请求被拒绝，已经打开的事件流在下一个事件时结束（没有事件时最多 25 秒）。已经打开的页面在下一次读任务列表时发现（约 30 秒内；后台标签页在重新显示时），自己刷新一次，回到登录页。页面里有刷新会丢掉的文字或图片时，它不刷新：保留它们，提示登录已失效，等你自己刷新。然后再登录一次。
 - **脚本和代理**：发 `Authorization: Bearer <token>` 或 `X-API-Token: <token>`。反向代理可以加这个头。
 - **错误的 token**：同一个地址在 60 秒内发出 10 次错误的 token，会得到带 `Retry-After` 的 `429`，这时发对的 token 也一样，要等到它最早的一次错误满 60 秒。其他地址和本机的客户端不受影响。共用一个地址的访问者（例如容器网关后面的所有访问者）共用一份计数：其中一个人可以让其他人等待。
 - **没有设置 token**：除本机外的所有客户端都得到 `401`，错误码是 `token_not_configured`，启动时日志有一条 `WARNING`。监听 `0.0.0.0` 的 Web UI 在 `127.0.0.1` 上应答：在那里用 `curl -X POST http://127.0.0.1:8080/api/system/rotate-api-token` 生成 token。只监听一个局域网地址的 Web UI 在 `127.0.0.1` 上不应答，本机的 MCP 服务连的就是那个地址，也会被拒绝。请把 `api_token` 写进 `config.toml`，Web UI 约 2 秒内生效。

@@ -22,7 +22,7 @@ Monitoring payloads → §13 ([`observability/README.md`](observability/README.m
 ## 1. Web UI does not start (port already in use)
 
 **Symptom**: No question appears, and the tool returns within seconds. The MCP log shows
-`端口 127.0.0.1:8080 已被占用（health-check 未识别为本服务）` ("port 127.0.0.1:8080 is in use; the
+`端口 127.0.0.1:8080 已被占用（health-check 未识别为本服务）。` ("port 127.0.0.1:8080 is in use; the
 health check did not recognize it as this service", `port_in_use`),
 or the Web UI log shows `Address already in use` or `Errno 48`. The browser cannot open
 `http://127.0.0.1:8080`.
@@ -408,6 +408,7 @@ The panel shows plain text in two more cases. `marked` may not be loaded yet: th
 4. A browser that asks you to sign in again and again: check that it keeps cookies for the address. A new `api_token` signs every browser out, also a page that stays open. That page reloads itself to the sign-in page within about 30 seconds. When it holds text or an image of yours, it says that the sign-in has ended and keeps them: copy what you need, reload the page and sign in again.
 5. The VS Code panel: it cannot send a token. Set `ai-intervention-agent.serverUrl` to an address of this computer, such as `http://localhost:8080`. For a Web UI on another computer, use an SSH tunnel (`ssh -L 8080:127.0.0.1:8080 <host>`).
 6. The Shortcuts web view on an iPhone: it may not keep the cookie. Put the token in the address of the shortcut: `http://ai.local:8080/#token=<token>`.
+7. A plain `403 Forbidden` page instead of the sign-in page: the check of `network_security.allowed_networks` and `blocked_ips` comes before the wall, and the address of the client failed it. The default list holds this computer and `192.168.0.0/16`, `10.0.0.0/8` and `172.16.0.0/12`. A phone that connects over a VPN with other addresses (Tailscale uses `100.64.0.0/10`), or over IPv6, needs its range in the list. The log has `IP <address> 不在允许的网络范围内，拒绝访问` ("the address is not in the allowed networks, refused"), or `IP <address> 在黑名单中，拒绝访问` ("the address is on the blocked list, refused") for `blocked_ips`.
 
 ## Still stuck?
 

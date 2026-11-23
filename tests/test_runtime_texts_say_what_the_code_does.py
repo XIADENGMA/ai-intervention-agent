@@ -654,6 +654,8 @@ class TestTheSystemRouteTexts:
             "open_config_file",
             "open_config_file_info",
             "system_log_level_post",
+            # open to every visitor, but three of its fields tell about this computer
+            "system_health",
         }
         assert loopback_only == {
             "/api/system/rotate-api-token",
@@ -662,6 +664,8 @@ class TestTheSystemRouteTexts:
         doc = _flat(ast.get_docstring(ast.parse(_read(self.FILE))) or "")
         assert "打开配置文件及其 info、改日志级别" in doc
         assert "log-level 的 GET" in doc
+        for field in ("config_file_path", "web_ui_env_overrides", "build"):
+            assert field in doc, field
         open_names = {
             path.rsplit("/", 1)[1]
             for name, path, checks in rows

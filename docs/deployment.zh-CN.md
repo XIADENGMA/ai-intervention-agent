@@ -126,13 +126,16 @@ Gunicorn 与 Flask 内置 server 不修改 `X-Forwarded-For`。
 
 请求从 `127.0.0.1` 来，带着 `X-Forwarded-Proto`、`Forwarded` 或 `X-Real-IP`，却没有可用的
 `X-Forwarded-For`，说明代理没有说访问者是谁。`trusted_proxy_hops` 是 1 或更大时，令牌墙和上面这些
-路由把这个访问者当成另一台电脑：令牌墙要求出示 token，路由回 `403`，日志里记一次 `WARNING`。
+路由把这个访问者当成另一台电脑：开着的令牌墙要求出示 token，路由回 `403`（接受 API token 的
+三个路由认 token；`rotate-api-token` 和 `api-token-info` 从不认），日志里记一次 `WARNING`。
 请在代理里加上 `proxy_set_header X-Forwarded-For $remote_addr;`。一个请求没带任何代理头，那是本机上的程序或浏览器。
 
 ## 令牌墙
 
 `network_security.bind_interface`（或 `AI_INTERVENTION_AGENT_WEB_UI_HOST`）不是回环地址时，
 Web UI 对每个不在本机的客户端回 `401`，直到客户端出示 `network_security.api_token`。监听回环地址时没有令牌墙。
+`allowed_networks` 和 `blocked_ips` 的检查在前：不在 `allowed_networks` 里的客户端（默认是本机加私有网段
+`192.168.0.0/16`、`10.0.0.0/8`、`172.16.0.0/12`），或在 `blocked_ips` 里的客户端，得到的是 `403`，不是 `401`。
 规则、登录步骤和开放的路径见 [`configuration.zh-CN.md`](configuration.zh-CN.md#令牌墙)。部署时：
 
 - **WSGI**：令牌墙看 `bind_interface`，不看 `--listen` 或 `--bind`。`bind_interface` 是
@@ -144,9 +147,10 @@ Web UI 对每个不在本机的客户端回 `401`，直到客户端出示 `netwo
 - **另一台电脑上的代理**，Web UI 在局域网地址：客户端就是代理，所以代理要在每个请求里出示
   token：`proxy_set_header X-API-Token "<token>";`。这样代理的每个访问者都能通过，
   所以代理要自己让访问者登录。
-- **TLS 与 cookie**：只有 WSGI 服务器告诉 Web UI 这条连接是 HTTPS 时，会话 cookie 才带
-  `Secure`。代理自己结束 TLS、再用普通 HTTP 连 Web UI 时，服务器不会这样说，cookie 就没有
-  `Secure`。这种部署里让 Web UI 留在 `127.0.0.1`，由代理负责登录。
+- **TLS 与 cookie**：WSGI 服务器告诉 Web UI 这条连接是 HTTPS 时，会话 cookie 带 `Secure`；
+  本机上的代理自己结束 TLS、并发 `X-Forwarded-Proto: https` 时也带（`trusted_proxy_hops` 是 1 或
+  更大，默认就是）。别的地址发来的这个头不信。另一台电脑上的代理，或不发这个头、再用普通 HTTP
+  连 Web UI 的代理，cookie 就没有 `Secure`。这种部署里让 Web UI 留在 `127.0.0.1`，由代理负责登录。
 - **监控**：`/api/health` 和 `/api/system/health` 保持开放。另一台电脑上的采集器要为
   `/api/system/metrics` 出示 token。
 

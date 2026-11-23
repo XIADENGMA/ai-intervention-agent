@@ -346,6 +346,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   unreadable bytes (`Bad request version ('\x16\x03...')`) each time you open the page. The Web UI
   closes that connection and writes at most one INFO line in ten minutes. Other bad requests still
   get the usual `400` and the usual log line.
+- The sign-in cookie gets the `Secure` flag when a reverse proxy on this computer ends TLS and sends
+  `X-Forwarded-Proto: https` (the entry that `trusted_proxy_hops` counts from the right). Before,
+  only a Web UI that served HTTPS itself set it, so a browser would also send the cookie over plain
+  `http://` to the same host name. A header from any other address is not believed.
 
 #### Docs
 
@@ -373,6 +377,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `SUPPORT.md` promises a 72-hour security response, like `SECURITY.md`.
 - The bug report form asks for `ai-intervention-agent --version` or
   `uvx ai-intervention-agent --version` instead of `pip show`, and lists `uvx` first.
+- The deployment guide and troubleshooting section 24 say that a client outside `allowed_networks`
+  (default: this computer and the private ranges; a VPN such as Tailscale needs its range added) or
+  on `blocked_ips` gets `403` before the token wall can answer `401`. The deployment guide says
+  which routes take the API token behind a proxy that hides the visitor, and when a proxy's
+  `X-Forwarded-Proto: https` makes the cookie `Secure`.
+- The quote of the `port_in_use` message in troubleshooting section 1 ends with its full stop, as
+  in the log.
 
 #### Build, release and tests
 
@@ -394,6 +405,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - A Web UI on `0.0.0.0` no longer gives the task text, the settings and the Bark device key to every
   device on the network. A client that sends ten wrong tokens within 60 seconds waits until the
   window ends (`429` with `Retry-After`). A new token ends every sign-in, also an open event stream.
+- `GET /api/system/health` stays open to monitors, but a visitor that is not on this computer and
+  shows no API token gets `null` for `config_file_path`, `web_ui_env_overrides` and `build`. Before
+  this, any device that reached the port read the path of `config.toml` (with the user name in it),
+  the `web_ui` environment overrides and the git commit of the build.
 - `uv.lock` moves `joserfc` from 1.6.8 to 1.8.0 (GHSA-jpxq-7h8p-2q76, GHSA-9pg5-8c7x-5hfx). The
   server uses stdio without authentication, so the risk was in the locked dev and CI environment.
 - The root `overrides` hold `glob` at `^14.0.4` and `minimatch` at `^11.0.5` (GHSA-3g3m-2fjr-6pw4,
