@@ -56,6 +56,8 @@ from tests.test_web_ui_token_wall_over_sockets import address_of_this_computer
 
 PORT = 19291
 TOKEN = "ip-host-token-0123456789-abcdefghi"
+# A visitor of a reverse proxy on this computer that connects by an address of its network card.
+PROXIED = {"X-Forwarded-For": "203.0.113.9"}
 LAN_CLIENT = "192.168.31.50"
 FIXED = ("localhost", "127.0.0.1", "[::1]", "ai.local")
 
@@ -790,10 +792,20 @@ class TestOverRealSockets:
         assert status == 200
         assert json.loads(body)["status"] == "ok"
 
-    def test_the_page_by_address_asks_for_the_token_and_is_not_a_400(
+    def test_the_page_by_address_opens_on_this_computer_and_is_not_a_400(
         self, running: Running
     ) -> None:
+        # The browser is on this computer: the kernel sends from the address that it connected to.
         status, _headers, body = running.ask("/")
+
+        assert status == 200
+        assert b'id="sign-in-form"' not in body
+
+    def test_the_page_by_address_asks_a_visitor_of_a_proxy_for_the_token_and_is_not_a_400(
+        self, running: Running
+    ) -> None:
+        # One computer cannot play a phone, so the visitor is one that a proxy on it passes on.
+        status, _headers, body = running.ask("/", headers=PROXIED)
 
         assert status == 401
         assert b'id="sign-in-form"' in body
@@ -802,11 +814,12 @@ class TestOverRealSockets:
         self, running: Running
     ) -> None:
         status, headers, _body = running.ask(
-            "/api/session", method="POST", body={"token": TOKEN}
+            "/api/session", method="POST", body={"token": TOKEN}, headers=PROXIED
         )
         assert status == 200
-        cookie = {"Cookie": headers["Set-Cookie"].split(";", 1)[0]}
+        cookie = {"Cookie": headers["Set-Cookie"].split(";", 1)[0], **PROXIED}
 
+        assert running.ask("/api/tasks", headers=PROXIED)[0] == 401
         assert running.ask("/api/tasks", headers=cookie)[0] == 200
         status, _headers, body = running.ask("/", headers=cookie)
         assert status == 200

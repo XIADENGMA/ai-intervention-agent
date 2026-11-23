@@ -11,7 +11,9 @@ Reading the addresses is allowed in four modules. Each asks when it needs the an
 * ``web_ui_mdns`` publishes and watches (the watcher asks again every few seconds);
 * ``server_config`` suggests a LAN address when the settings page asks for one;
 * ``web_ui_security`` checks the ``Host`` of a request against the addresses of this computer, so a
-  browser that opens the Web UI by an IP address gets in (the walk through the trusted hosts asks).
+  browser that opens the Web UI by an IP address gets in (the walk through the trusted hosts asks),
+  and checks the address of the client against them, so a browser on this computer that opens the
+  Web UI by its own address needs no token (``is_network_card_address`` asks for each request).
 
 A new caller fails here on purpose. If it is right to read the addresses there, ask again at the
 time of use (or follow the network the way ``watch_network`` does) and add the module to ``MAY_ASK``
@@ -44,7 +46,10 @@ MAY_ASK = {
     "web_ui_mdns_utils.py": "defines the readers; one calls the list, the other wraps it",
     "web_ui_mdns.py": "publishing, and the watcher that asks again every few seconds",
     "server_config.py": "suggest_lan_base_url asks at the time the settings page asks",
-    "web_ui_security.py": "TrustedHosts asks at each walk, that is, for each request that needs it",
+    "web_ui_security.py": (
+        "TrustedHosts asks at each walk, and is_network_card_address asks for each request "
+        "that the token wall has to judge: both for each request that needs it"
+    ),
 }
 
 CACHE_DECORATORS = frozenset({"cache", "lru_cache", "cached_property"})

@@ -25,9 +25,20 @@ mDNS / DNS-SD 辅助工具，从 web_ui.py 提取。
 
 规范化 mDNS 主机名。
 
+### `_is_tunnel_or_system_interface(ifname: str) -> bool`
+
+这块网卡的地址从不属于局域网：回环、隧道、macOS 的系统接口。
+
 ### `_is_probably_virtual_interface(ifname: str) -> bool`
 
-启发式过滤虚拟网卡（避免优先选到 docker0 / veth 等）
+启发式过滤虚拟网卡：隧道、macOS 系统接口，加上容器和虚拟机的网桥。
+
+避免把 ``docker0``、``bridge100``（虚拟机）、``utun4``（VPN 或代理）的地址当成这台机器在
+局域网里的地址发布出去。
+
+### `_is_primary_interface(ifname: str) -> bool`
+
+名字像一块真的有线或无线网卡：``en0``、``eth0``、``wlan0``、``Wi-Fi``。
 
 ### `_get_default_route_ipv4() -> str | None`
 
@@ -35,11 +46,32 @@ mDNS / DNS-SD 辅助工具，从 web_ui.py 提取。
 
 ### `_list_non_loopback_ipv4(prefer_physical: bool = True) -> list[str]`
 
-枚举本机非回环 IPv4 地址（优先物理网卡）。
+枚举本机已启用的非回环 IPv4 地址，排好序：私有地址在前，像真网卡的在前，再按网卡名。
+
+``prefer_physical`` 为真时只要物理网卡的地址：容器和虚拟机的网桥、隧道、macOS 系统接口都不要。
+为假时多要网桥和虚拟交换机的地址，隧道和系统接口仍然不要。
+
+两种情况下 ``198.18.0.0/15`` 里的地址都不要：代理软件的 TUN 和假 IP 用这个段，
+局域网里的设备连不到。顺序只由网卡名和地址决定，不随系统枚举网卡的先后变。
+
+### `_nic_listing_works() -> bool`
+
+读得到本机的网卡列表吗。读不到时，``_list_non_loopback_ipv4`` 只会返回空列表。
 
 ### `detect_best_publish_ipv4(bind_interface: str) -> str | None`
 
-自动探测适合对外发布的 IPv4 地址。
+自动探测适合对外发布的 IPv4 地址：局域网里的其他设备能连上的那个。
+
+监听地址是一个具体的 IPv4 时直接用它。否则在物理网卡的地址里选：默认路由用的那个优先，
+没有就取排在最前的。
+
+没有物理网卡的地址时，返回 ``None``，不勉强凑一个。换网络的当口（Wi-Fi 刚断、DHCP 还没给
+地址）、或者电脑只剩 VPN 和虚拟机的网卡时，常见的“凑法”是发布默认路由的地址：开着
+Surge 的 Mac 上那是 ``198.18.0.1``（它的 TUN），发布出去，``ai.local`` 就指向一个谁也连不到的
+地址，直到下一次网络变化。不发布，调用方过一会儿再试，有了地址就发布。
+
+例外有两个：默认路由走在网桥或虚拟交换机上（Hyper-V 的 “vEthernet (External)” 就是这台
+机器的真网络）时用它；读不到网卡列表时，路由选出的地址是唯一的线索，也用它。
 
 ### `mdns_auto_refresh(value: Any) -> bool`
 

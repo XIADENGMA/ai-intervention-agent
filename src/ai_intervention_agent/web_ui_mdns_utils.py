@@ -10,11 +10,12 @@
 
 from __future__ import annotations
 
+import re
 import socket
 import threading
 import time
 from collections.abc import Callable
-from ipaddress import AddressValueError, ip_address
+from ipaddress import AddressValueError, ip_address, ip_network
 from typing import Any, Final, Literal, NamedTuple
 
 from ai_intervention_agent.enhanced_logging import EnhancedLogger
@@ -97,33 +98,86 @@ def normalize_mdns_hostname(value: Any) -> str:
     return hostname
 
 
-def _is_probably_virtual_interface(ifname: str) -> bool:
-    """启发式过滤虚拟网卡（避免优先选到 docker0 / veth 等）"""
+_BRIDGE_NAME_PREFIXES: Final = (
+    # Linux 与容器：容器、虚拟机、Kubernetes 的网桥和虚拟对端
+    "docker",
+    "br-",
+    "veth",
+    "virbr",
+    "vmnet",
+    "cni",
+    "flannel",
+    "lxcbr",
+    "lxdbr",
+    "incusbr",
+    "podman",
+    "vboxnet",
+    "cali",
+    "kube",
+    # macOS：虚拟机和“互联网共享”的网桥
+    "bridge",
+    "vmenet",
+    "vnic",
+    # Windows：Hyper-V 的虚拟交换机、VMware 和 VirtualBox 的虚拟网卡
+    "vethernet",
+    "vmware",
+    "virtualbox",
+)
+"""名字以这些开头的网卡是网桥或虚拟交换机：地址在这台机器和它的虚拟机、容器之间有效。
+
+局域网里的手机连不到这样的地址。但有的机器的真网络就在这样的网卡上（Hyper-V 的
+“vEthernet (External)”），所以默认路由走在它上面时，仍然用它（见 ``detect_best_publish_ipv4``）。"""
+
+_TUNNEL_NAME_TOKENS: Final = (
+    "tun",
+    "tap",
+    "wg",
+    "tailscale",
+    "zerotier",
+    "vpn",
+    "ppp",
+    "ipsec",
+)
+"""名字里带这些词的网卡是隧道（VPN，代理软件的 TUN 模式）：地址只在隧道里有意义。"""
+
+_MACOS_SYSTEM_INTERFACE: Final = re.compile(
+    r"^(awdl|llw|anpi|ap|gif|stf|pdp_ip|xhc)\d*$"
+)
+"""macOS 自己的接口：隔空投送（awdl）、低延迟无线（llw）、个人热点（ap）、隧道占位（gif、stf）……
+它们不连局域网。"""
+
+_LOOPBACK_NAME: Final = re.compile(r"^lo\d*$")
+
+_FAKE_IP_NETWORK: Final = ip_network("198.18.0.0/15")
+"""RFC 2544 留给网络测试的地址段。Surge、Clash 等代理软件的 TUN 模式和“假 IP”（fake-ip）用它：
+隧道接口拿到这个段里的地址，域名解析出来的也是这个段里的假地址。局域网里的设备连不到。"""
+
+_PRIMARY_NAME_PREFIXES: Final = ("en", "eth", "wlan", "wl", "wi-fi", "wifi")
+
+
+def _is_tunnel_or_system_interface(ifname: str) -> bool:
+    """这块网卡的地址从不属于局域网：回环、隧道、macOS 的系统接口。"""
     name = (ifname or "").lower()
-    if name == "lo":
+    if _LOOPBACK_NAME.match(name) or _MACOS_SYSTEM_INTERFACE.match(name):
         return True
+    return any(token in name for token in _TUNNEL_NAME_TOKENS)
 
-    if name.startswith(
-        (
-            "docker",
-            "br-",
-            "veth",
-            "virbr",
-            "vmnet",
-            "cni",
-            "flannel",
-            "lxcbr",
-            "podman",
-        )
-    ):
-        return True
 
-    return bool(
-        any(
-            token in name
-            for token in ("tun", "tap", "wg", "tailscale", "zerotier", "vpn", "ppp")
-        )
+def _is_probably_virtual_interface(ifname: str) -> bool:
+    """启发式过滤虚拟网卡：隧道、macOS 系统接口，加上容器和虚拟机的网桥。
+
+    避免把 ``docker0``、``bridge100``（虚拟机）、``utun4``（VPN 或代理）的地址当成这台机器在
+    局域网里的地址发布出去。
+    """
+    name = (ifname or "").lower()
+    return _is_tunnel_or_system_interface(name) or name.startswith(
+        _BRIDGE_NAME_PREFIXES
     )
+
+
+def _is_primary_interface(ifname: str) -> bool:
+    """名字像一块真的有线或无线网卡：``en0``、``eth0``、``wlan0``、``Wi-Fi``。"""
+    return (ifname or "").lower().startswith(_PRIMARY_NAME_PREFIXES)
 
 
 def _get_default_route_ipv4() -> str | None:
@@ -143,7 +197,14 @@ def _get_default_route_ipv4() -> str | None:
 
 
 def _list_non_loopback_ipv4(prefer_physical: bool = True) -> list[str]:
-    """枚举本机非回环 IPv4 地址（优先物理网卡）。"""
+    """枚举本机已启用的非回环 IPv4 地址，排好序：私有地址在前，像真网卡的在前，再按网卡名。
+
+    ``prefer_physical`` 为真时只要物理网卡的地址：容器和虚拟机的网桥、隧道、macOS 系统接口都不要。
+    为假时多要网桥和虚拟交换机的地址，隧道和系统接口仍然不要。
+
+    两种情况下 ``198.18.0.0/15`` 里的地址都不要：代理软件的 TUN 和假 IP 用这个段，
+    局域网里的设备连不到。顺序只由网卡名和地址决定，不随系统枚举网卡的先后变。
+    """
     try:
         import psutil
 
@@ -152,10 +213,15 @@ def _list_non_loopback_ipv4(prefer_physical: bool = True) -> list[str]:
     except Exception:
         return []
 
-    result: list[str] = []
+    found: list[tuple[str, str]] = []
 
     for ifname, snics in addrs.items():
-        if prefer_physical and _is_probably_virtual_interface(ifname):
+        skip = (
+            _is_probably_virtual_interface(ifname)
+            if prefer_physical
+            else _is_tunnel_or_system_interface(ifname)
+        )
+        if skip:
             continue
 
         stat = stats.get(ifname)
@@ -176,23 +242,48 @@ def _list_non_loopback_ipv4(prefer_physical: bool = True) -> list[str]:
                 continue
             if ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_unspecified:
                 continue
+            if ip_obj in _FAKE_IP_NETWORK:
+                continue
 
-            result.append(ip)
+            found.append((ifname, ip))
 
-    seen: set[str] = set()
-    uniq: list[str] = []
-    for ip in result:
-        if ip in seen:
-            continue
-        seen.add(ip)
-        uniq.append(ip)
+    found.sort(
+        key=lambda entry: (
+            0 if ip_address(entry[1]).is_private else 1,
+            0 if _is_primary_interface(entry[0]) else 1,
+            entry[0],
+            entry[1],
+        )
+    )
+    return list(dict.fromkeys(ip for _name, ip in found))
 
-    uniq.sort(key=lambda x: 0 if ip_address(x).is_private else 1)
-    return uniq
+
+def _nic_listing_works() -> bool:
+    """读得到本机的网卡列表吗。读不到时，``_list_non_loopback_ipv4`` 只会返回空列表。"""
+    try:
+        import psutil
+
+        psutil.net_if_addrs()
+        psutil.net_if_stats()
+    except Exception:
+        return False
+    return True
 
 
 def detect_best_publish_ipv4(bind_interface: str) -> str | None:
-    """自动探测适合对外发布的 IPv4 地址。"""
+    """自动探测适合对外发布的 IPv4 地址：局域网里的其他设备能连上的那个。
+
+    监听地址是一个具体的 IPv4 时直接用它。否则在物理网卡的地址里选：默认路由用的那个优先，
+    没有就取排在最前的。
+
+    没有物理网卡的地址时，返回 ``None``，不勉强凑一个。换网络的当口（Wi-Fi 刚断、DHCP 还没给
+    地址）、或者电脑只剩 VPN 和虚拟机的网卡时，常见的“凑法”是发布默认路由的地址：开着
+    Surge 的 Mac 上那是 ``198.18.0.1``（它的 TUN），发布出去，``ai.local`` 就指向一个谁也连不到的
+    地址，直到下一次网络变化。不发布，调用方过一会儿再试，有了地址就发布。
+
+    例外有两个：默认路由走在网桥或虚拟交换机上（Hyper-V 的 “vEthernet (External)” 就是这台
+    机器的真网络）时用它；读不到网卡列表时，路由选出的地址是唯一的线索，也用它。
+    """
     try:
         bind_ip = ip_address(bind_interface)
         if (
@@ -212,12 +303,11 @@ def detect_best_publish_ipv4(bind_interface: str) -> str | None:
     if candidates:
         return candidates[0]
 
-    if route_ip:
+    others = _list_non_loopback_ipv4(prefer_physical=False)
+    if route_ip and route_ip in others:
         return route_ip
-
-    candidates = _list_non_loopback_ipv4(prefer_physical=False)
-    if candidates:
-        return candidates[0]
+    if route_ip and not others and not _nic_listing_works():
+        return route_ip
 
     return None
 

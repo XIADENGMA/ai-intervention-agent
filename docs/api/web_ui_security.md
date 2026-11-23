@@ -10,6 +10,8 @@
 
 ### `this_computer_hosts() -> list[str]`
 
+### `is_network_card_address(value: str) -> bool`
+
 ### `build_trusted_hosts() -> TrustedHosts`
 
 ### `_may_change_state(method: str, path: str) -> bool`

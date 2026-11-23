@@ -1379,25 +1379,43 @@ class TestDetectBestPublishIPv4(unittest.TestCase):
             result = detect_best_publish_ipv4("0.0.0.0")
             self.assertEqual(result, "192.168.1.1")
 
-    def test_no_candidates_route_only(self):
+    def test_route_address_on_no_card_is_not_published(self):
+        """网卡列表读得到、没有一块能用的卡拥有路由选出的地址：它是隧道的，不发布。"""
         from ai_intervention_agent.web_ui import detect_best_publish_ipv4
-
-        call_count = [0]
-
-        def mock_list(prefer_physical=True):
-            call_count[0] += 1
-            if call_count[0] == 1:
-                return []
-            return []
 
         with (
             patch(
                 "ai_intervention_agent.web_ui_mdns_utils._list_non_loopback_ipv4",
-                side_effect=mock_list,
+                return_value=[],
             ),
             patch(
                 "ai_intervention_agent.web_ui_mdns_utils._get_default_route_ipv4",
                 return_value="10.0.0.1",
+            ),
+            patch(
+                "ai_intervention_agent.web_ui_mdns_utils._nic_listing_works",
+                return_value=True,
+            ),
+        ):
+            result = detect_best_publish_ipv4("0.0.0.0")
+            self.assertIsNone(result)
+
+    def test_cards_cannot_be_listed_so_the_route_address_is_used(self):
+        """读不到网卡列表时，路由选出的地址是唯一的线索。"""
+        from ai_intervention_agent.web_ui import detect_best_publish_ipv4
+
+        with (
+            patch(
+                "ai_intervention_agent.web_ui_mdns_utils._list_non_loopback_ipv4",
+                return_value=[],
+            ),
+            patch(
+                "ai_intervention_agent.web_ui_mdns_utils._get_default_route_ipv4",
+                return_value="10.0.0.1",
+            ),
+            patch(
+                "ai_intervention_agent.web_ui_mdns_utils._nic_listing_works",
+                return_value=False,
             ),
         ):
             result = detect_best_publish_ipv4("0.0.0.0")
@@ -2988,14 +3006,11 @@ class TestDetectBestPublishIPv4Edge(unittest.TestCase):
             result = detect_best_publish_ipv4("not_an_ip")
             self.assertEqual(result, "10.0.0.1")
 
-    def test_physical_fallback_has_candidates(self):
-        """第二轮（无物理过滤）有候选"""
+    def test_a_bridge_alone_is_not_published(self):
+        """只剩网桥的地址（容器、虚拟机用的），没有默认路由走在上面：局域网里谁也连不到。"""
         from ai_intervention_agent.web_ui import detect_best_publish_ipv4
 
-        call_count = [0]
-
         def mock_list(prefer_physical=True):
-            call_count[0] += 1
             if prefer_physical:
                 return []
             return ["172.17.0.1"]
@@ -3011,7 +3026,29 @@ class TestDetectBestPublishIPv4Edge(unittest.TestCase):
             ),
         ):
             result = detect_best_publish_ipv4("0.0.0.0")
-            self.assertEqual(result, "172.17.0.1")
+            self.assertIsNone(result)
+
+    def test_a_bridge_that_carries_the_default_route_is_published(self):
+        """默认路由走在虚拟交换机上（Hyper-V 的 vEthernet (External)）：它就是真网络。"""
+        from ai_intervention_agent.web_ui import detect_best_publish_ipv4
+
+        def mock_list(prefer_physical=True):
+            if prefer_physical:
+                return []
+            return ["192.168.1.20"]
+
+        with (
+            patch(
+                "ai_intervention_agent.web_ui_mdns_utils._list_non_loopback_ipv4",
+                side_effect=mock_list,
+            ),
+            patch(
+                "ai_intervention_agent.web_ui_mdns_utils._get_default_route_ipv4",
+                return_value="192.168.1.20",
+            ),
+        ):
+            result = detect_best_publish_ipv4("0.0.0.0")
+            self.assertEqual(result, "192.168.1.20")
 
 
 # ──────────────────────────────────────────────────────────

@@ -3,9 +3,10 @@
 The rules are in ``web_ui_auth``. A Web UI that listens on a loopback address needs no token. One
 that listens on any other address (``0.0.0.0``, a LAN address) answers every request from a client
 that is not on this computer with ``401`` until the client shows ``network_security.api_token``
-(a header, or the cookie from ``POST /api/session``). Files that every installation serves in the
-same way and the two health routes stay open. Every other route is behind the wall, also a route
-that is added later.
+(a header, or the cookie from ``POST /api/session``). A client is on this computer when it comes
+from a loopback address, or, on a Web UI that listens on every address, from an address of one of
+this computer's network cards. Files that every installation serves in the same way and the two
+health routes stay open. Every other route is behind the wall, also a route that is added later.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ from ai_intervention_agent.web_ui_auth import (
     SignInFailures,
     bind_host_is_loopback,
     bind_host_is_wildcard,
+    carries_forwarding_headers,
     configured_api_token,
     credentials_match,
     extract_presented_token,
@@ -35,7 +37,7 @@ from ai_intervention_agent.web_ui_auth import (
     typed_token_matches,
 )
 from ai_intervention_agent.web_ui_routes._request_body import require_json_object
-from ai_intervention_agent.web_ui_security import get_config
+from ai_intervention_agent.web_ui_security import get_config, is_network_card_address
 
 if TYPE_CHECKING:
     from flask import Flask
@@ -123,6 +125,38 @@ class AuthRoutesMixin:
         """Does this Web UI listen beyond this computer? Then clients from outside need the token."""
         return not bind_host_is_loopback(self.host)
 
+    def _client_is_on_this_computer(self, client: str) -> bool:
+        """Is ``client``, the address of the request that runs now, a person or program on this computer?
+
+        A loopback address says so. A Web UI that listens on every address (``0.0.0.0``, ``::``)
+        also says so for an address of one of this computer's network cards. A browser that
+        opens ``http://ai.local:8081`` or ``http://<LAN address>:8081`` on this computer arrives
+        from that address, and a computer on the network cannot send from it. Two limits keep
+        this narrow:
+
+        * A Web UI that listens on one address does not count the cards. A program on this
+          computer and a reverse proxy on this computer look the same there, so it keeps the
+          strict reading: only loopback is this computer.
+        * A request that comes from an address that is not loopback and carries a header that a
+          reverse proxy adds (``X-Forwarded-For``, ``Forwarded``, ``X-Real-IP``) is a visitor of
+          that proxy. A proxy that connects to the loopback address is the trusted proxy of
+          ``trusted_proxy_hops``: the client is the visitor that it names, as before.
+
+        The routes that start programs or change the log level (``system.py``) keep asking for a
+        loopback address or the token. They do not use this method.
+        """
+        if is_loopback_address(client):
+            return True
+        if not bind_host_is_wildcard(self.host):
+            return False
+        # ``check_ip_and_generate_nonce`` keeps the address of the connection in ``g``.
+        connected_from = g.get("connection_ip", "")
+        if not is_loopback_address(connected_from) and carries_forwarding_headers(
+            request.headers.keys()
+        ):
+            return False
+        return is_network_card_address(client)
+
     def _configured_api_token(self) -> str:
         """The token from the configuration; ``""`` when it is not set (or too short)."""
         return configured_api_token(get_config)
@@ -132,8 +166,13 @@ class AuthRoutesMixin:
         if not self._remote_clients_need_token():
             return
         if self._configured_api_token():
+            also = (
+                "（在本机用 ai.local 或本机的网卡地址打开，也算本机）"
+                if bind_host_is_wildcard(self.host)
+                else ""
+            )
             logger.info(
-                f"Web UI 监听 {self.host}，不在本机的访问者要先出示 network_security.api_token"
+                f"Web UI 监听 {self.host}，不在本机的访问者要先出示 network_security.api_token{also}"
             )
             return
         if bind_host_is_wildcard(self.host):
@@ -201,7 +240,9 @@ class AuthRoutesMixin:
         configured now. Call that function before each send; the stream ends when it says no.
         """
         client = g.get("client_ip", "")
-        if not self._remote_clients_need_token() or is_loopback_address(client):
+        if not self._remote_clients_need_token() or self._client_is_on_this_computer(
+            client
+        ):
             return None
         header_token = extract_presented_token(request.headers)
         cookie = request.cookies.get(session_cookie_name(self.port), "")
@@ -224,7 +265,7 @@ class AuthRoutesMixin:
             # ``check_ip_and_generate_nonce`` runs first and keeps the visitor's address
             # (the one behind a local reverse proxy, not the proxy) in ``g.client_ip``.
             client = g.get("client_ip", "")
-            if is_loopback_address(client) or is_public_path(request.path):
+            if is_public_path(request.path) or self._client_is_on_this_computer(client):
                 return None
             return self._check_remote_client(client)
 

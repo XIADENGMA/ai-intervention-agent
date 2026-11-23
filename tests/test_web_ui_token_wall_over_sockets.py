@@ -1,9 +1,14 @@
 """The token wall on real sockets: the address that the kernel reports decides who is this computer.
 
 The Web UI listens on ``0.0.0.0``. A request to ``127.0.0.1`` arrives from ``127.0.0.1``. A request
-to an address of this computer's network card arrives from that address, so the Web UI sees a
-client from outside, as it sees a phone on the LAN. The test skips when the computer has no such
-address.
+to an address of this computer's network card arrives from that address: the kernel uses the address
+that the browser connected to as the source. The Web UI counts both as this computer, so a person who
+opens ``http://ai.local:8081`` or ``http://<LAN address>:8081`` on the computer needs no token.
+
+One computer cannot play a phone on the LAN: every address that it can send from is its own. The
+tests use the other way to be "from outside" that the wall knows: a request that comes by a card
+address and carries ``X-Forwarded-For`` is a visitor of a reverse proxy that connects by that
+address. The test skips when the computer has no address outside loopback.
 """
 
 from __future__ import annotations
@@ -31,6 +36,8 @@ from ai_intervention_agent.web_ui_routes import task as task_module
 
 TOKEN = "socket-token-0123456789-abcdefg"
 OTHER_TOKEN = "other-token-0123456789-abcdefg"
+# A visitor of a reverse proxy that connects to the Web UI by a card address of this computer.
+PROXIED = {"X-Forwarded-For": "203.0.113.9"}
 
 
 def address_of_this_computer() -> str | None:
@@ -120,19 +127,52 @@ def test_this_computer_is_let_in_without_a_token(running: Running) -> None:
     assert reply.status == 200
 
 
-def test_the_same_computer_through_its_network_address_needs_the_token(
+def test_the_same_computer_through_its_network_address_needs_no_token(
     running: Running,
 ) -> None:
     reply = running.ask("/api/tasks", via=running.lan)
+
+    assert reply.status == 200
+
+
+def test_the_page_opens_through_the_network_address_without_a_sign_in(
+    running: Running,
+) -> None:
+    reply = running.ask("/", via=running.lan)
+
+    assert reply.status == 200
+    assert b'id="sign-in-form"' not in reply.body
+
+
+def test_a_visitor_of_a_proxy_that_connects_by_the_network_address_needs_the_token(
+    running: Running,
+) -> None:
+    reply = running.ask("/api/tasks", via=running.lan, headers=PROXIED)
 
     assert reply.status == 401
     assert reply.json()["error"] == "token_required"
 
 
 def test_the_token_in_a_header_lets_that_client_in(running: Running) -> None:
-    reply = running.ask("/api/tasks", via=running.lan, headers={TOKEN_HEADER: TOKEN})
+    reply = running.ask(
+        "/api/tasks", via=running.lan, headers={**PROXIED, TOKEN_HEADER: TOKEN}
+    )
 
     assert reply.status == 200
+
+
+def test_the_routes_that_start_programs_stay_closed_to_the_network_address(
+    running: Running,
+) -> None:
+    rotate = running.ask(
+        "/api/system/rotate-api-token", via=running.lan, method="POST", body={}
+    )
+    info = running.ask("/api/system/api-token-info", via=running.lan)
+    on_loopback = running.ask("/api/system/api-token-info", via="127.0.0.1")
+
+    assert rotate.status == 403
+    assert info.status == 403
+    assert on_loopback.status == 200
 
 
 def test_a_header_that_says_127_0_0_1_does_not_make_the_client_local(
@@ -146,12 +186,16 @@ def test_a_header_that_says_127_0_0_1_does_not_make_the_client_local(
 
 
 def test_a_browser_signs_in_and_the_cookie_lets_it_in(running: Running) -> None:
-    page = running.ask("/", via=running.lan)
+    page = running.ask("/", via=running.lan, headers=PROXIED)
     assert page.status == 401
     assert b'id="sign-in-form"' in page.body
 
     signed_in = running.ask(
-        "/api/session", via=running.lan, method="POST", body={"token": TOKEN}
+        "/api/session",
+        via=running.lan,
+        method="POST",
+        headers=PROXIED,
+        body={"token": TOKEN},
     )
     assert signed_in.status == 200
     set_cookie = signed_in.headers["Set-Cookie"]
@@ -160,7 +204,7 @@ def test_a_browser_signs_in_and_the_cookie_lets_it_in(running: Running) -> None:
     )
     assert "HttpOnly" in set_cookie
     assert TOKEN not in set_cookie
-    cookie = {"Cookie": set_cookie.split(";", 1)[0]}
+    cookie = {**PROXIED, "Cookie": set_cookie.split(";", 1)[0]}
 
     assert running.ask("/api/tasks", via=running.lan, headers=cookie).status == 200
     after = running.ask("/", via=running.lan, headers=cookie)
@@ -169,7 +213,7 @@ def test_a_browser_signs_in_and_the_cookie_lets_it_in(running: Running) -> None:
 
 
 def test_the_event_stream_needs_the_token_and_then_streams(running: Running) -> None:
-    refused = running.ask("/api/events", via=running.lan)
+    refused = running.ask("/api/events", via=running.lan, headers=PROXIED)
     assert refused.status == 401
     assert refused.headers["Content-Type"].startswith("application/json")
 
@@ -178,7 +222,11 @@ def test_the_event_stream_needs_the_token_and_then_streams(running: Running) -> 
         connection.request(
             "GET",
             "/api/events",
-            headers={"Host": f"ai.local:{running.port}", TOKEN_HEADER: TOKEN},
+            headers={
+                "Host": f"ai.local:{running.port}",
+                TOKEN_HEADER: TOKEN,
+                **PROXIED,
+            },
         )
         response = connection.getresponse()
         assert response.status == 200
@@ -193,14 +241,19 @@ def test_too_many_wrong_tokens_stop_that_address_and_not_this_computer(
 ) -> None:
     for _ in range(MAX_FAILURES):
         reply = running.ask(
-            "/api/tasks", via=running.lan, headers={TOKEN_HEADER: OTHER_TOKEN}
+            "/api/tasks",
+            via=running.lan,
+            headers={**PROXIED, TOKEN_HEADER: OTHER_TOKEN},
         )
         assert reply.status == 401
 
-    blocked = running.ask("/api/tasks", via=running.lan, headers={TOKEN_HEADER: TOKEN})
+    blocked = running.ask(
+        "/api/tasks", via=running.lan, headers={**PROXIED, TOKEN_HEADER: TOKEN}
+    )
     assert blocked.status == 429
     assert int(blocked.headers["Retry-After"]) > 0
     assert running.ask("/api/tasks", via="127.0.0.1").status == 200
+    assert running.ask("/api/tasks", via=running.lan).status == 200
 
 
 def read_frame(response: http.client.HTTPResponse) -> list[bytes]:
@@ -228,7 +281,11 @@ def test_a_stream_that_is_open_ends_when_the_token_changes(
         connection.request(
             "GET",
             "/api/events",
-            headers={"Host": f"ai.local:{running.port}", TOKEN_HEADER: TOKEN},
+            headers={
+                "Host": f"ai.local:{running.port}",
+                TOKEN_HEADER: TOKEN,
+                **PROXIED,
+            },
         )
         response = connection.getresponse()
         assert response.status == 200

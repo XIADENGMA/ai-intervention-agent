@@ -17,6 +17,7 @@ from flask.testing import FlaskClient
 
 import ai_intervention_agent.web_ui_routes.auth as auth_routes
 import ai_intervention_agent.web_ui_routes.task as task_module
+from ai_intervention_agent import web_ui_security
 from ai_intervention_agent import web_ui_validators as validators
 from ai_intervention_agent.web_ui import WebFeedbackUI
 from ai_intervention_agent.web_ui_auth import (
@@ -143,6 +144,17 @@ class Wall:
             json={"token": typed},
             **kwargs,
         )
+
+
+@pytest.fixture(autouse=True)
+def a_computer_with_no_network_cards(monkeypatch: pytest.MonkeyPatch) -> None:
+    """``LAN`` and ``OTHER_LAN`` are other devices, also on a computer that has such an address.
+
+    A Web UI that listens on every address counts the addresses of this computer's network cards
+    as this computer. These tests are about the clients that are not, so the computer has no
+    cards. ``test_this_computers_own_address_is_this_computer`` has the cards.
+    """
+    monkeypatch.setattr(web_ui_security, "this_computer_hosts", list)
 
 
 @pytest.fixture

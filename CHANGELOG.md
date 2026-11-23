@@ -40,6 +40,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   this computer with `401` until the client shows `network_security.api_token`. With no token set, it
   refuses all of them. Set the token (on `0.0.0.0`, `POST /api/system/rotate-api-token` makes one).
   A Web UI on `127.0.0.1` is unchanged.
+- A Web UI that listens on every address (`0.0.0.0`, `::`) counts the addresses of this computer's
+  network cards as this computer. A browser on the computer that opens `http://ai.local:8081` or
+  `http://<LAN address>:8081` needs no token. Another device still does, and so does a visitor of a
+  reverse proxy that connects by such an address and sends `X-Forwarded-For`, `Forwarded` or
+  `X-Real-IP`. A Web UI on one LAN address keeps the strict rule. The routes that start programs or
+  change the log level (`rotate-api-token`, `log-level`, `open-config-file`) still need the loopback
+  address or the token.
 - Breaking: the VS Code extension cannot send a token. Set `ai-intervention-agent.serverUrl` to an
   address of this computer, such as `http://localhost:8080`, or use an SSH tunnel.
 - Breaking: `prompt_html` in the answers of `GET /api/config` and `POST /api/update` is always an
@@ -301,6 +308,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   the addresses of the network cards for each request, so a Wi-Fi switch needs no restart. A Web UI
   on one address is unchanged, and a domain name that is not trusted is still refused.
 - `0:0:0:0:0:0:0:0` and `::0` in `trusted_hosts` no longer become a trusted name, like `::`.
+- The Web UI no longer publishes `ai.local` with the address of a tunnel (`198.18.0.1` of Surge,
+  Clash or a VPN), of a container or VM bridge (`bridge100`, `docker0`) or of a macOS system card
+  (`awdl0`, `llw0`). A phone could not open those addresses. It publishes the address of the card
+  that the default route uses. With no such address (no network, or only a VPN) it publishes
+  nothing, withdraws the old record, logs one INFO line, and tries again when the network changes.
+- A browser that tries `https://` on the Web UI port no longer writes three to eight ERROR lines of
+  unreadable bytes (`Bad request version ('\x16\x03...')`) each time you open the page. The Web UI
+  closes that connection and writes at most one INFO line in ten minutes. Other bad requests still
+  get the usual `400` and the usual log line.
 
 #### Docs
 

@@ -359,7 +359,7 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 | `trusted_hosts`          | string[] | `[]`        | 额外允许的 HTTP `Host` 头具体值。程序默认已信任回环地址（`localhost`、`127.0.0.1`、`::1`）、具体的 `bind_interface`、`mdns.hostname`，以及 `web_ui.external_base_url` 的主机名。`bind_interface` 为 `0.0.0.0` 或 `::` 时，还会信任本机网卡在请求到来时的每个 IP 地址，所以 `http://<本机 IP>:<端口>` 能打开，换网络之后也一样。仅当反向代理、自定义 DNS、隧道域名或 VS Code 自定义 `serverUrl` 使用其它主机名时才需要追加。通配符/后缀模式（如 `*.example.com` 或 `.example.com`）会被忽略。不要填写 `0.0.0.0` 或 `::`；它们是监听地址，不是请求 Host。                                                                                                              |
 | `trusted_proxy_hops`     | integer  | `1`         | 访客和 Web UI 之间有几层反向代理（`0`–`8`）。只有来自 Web UI 所在机器的连接（同机反向代理）才会读取 `X-Forwarded-For`；客户端是从右数这么多项的那个地址，因为每一层代理把它看到的地址追加在右边，更左边的都是访客自己写的。`1`：一层代理（如 nginx）；`2`：CDN → nginx → Web UI；`0`：不信任这个头（经本机代理来的请求都按 `127.0.0.1` 算）。访问控制、限流和令牌墙用的是同一个地址。不是 0 到 8 的整数一律按 `1` 处理并打 warning。详见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。                                |
 | `access_control_enabled` | boolean  | `true`      | 是否启用访问控制                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `api_token`              | string   | `""`        | 可选 token，有两个用处。一是[令牌墙](#令牌墙)：`bind_interface` 不是回环地址时，不在本机的客户端要出示它，否则 Web UI 回 `401`。二是 `POST /api/system/log-level` 这类敏感写入接口：不在本机的调用者用 `Authorization: Bearer <token>` 或 `X-API-Token: <token>`；本机的调用者始终放行。留空（默认）：`bind_interface` 是回环地址时没有变化；是别的地址时，令牌墙拒绝除本机外的所有客户端。至少 16 个字符，至多 256 个字符（更短的会被丢弃，更长的只保留前 256 个字符，都记 `WARNING`）。token 里的空白和控制字符会被去掉，同样记 `WARNING`。生成：`python -c "import secrets; print(secrets.token_urlsafe(32))"`。见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。 |
+| `api_token`              | string   | `""`        | 可选 token，有两个用处。一是[令牌墙](#令牌墙)：`bind_interface` 不是回环地址时，不在本机的客户端要出示它，否则 Web UI 回 `401`。二是 `POST /api/system/log-level` 这类敏感写入接口：不在回环地址的调用者用 `Authorization: Bearer <token>` 或 `X-API-Token: <token>`；回环地址的调用者始终放行（令牌墙还放行这台电脑自己网卡的地址，这些接口不放行）。留空（默认）：`bind_interface` 是回环地址时没有变化；是别的地址时，令牌墙拒绝除本机外的所有客户端。至少 16 个字符，至多 256 个字符（更短的会被丢弃，更长的只保留前 256 个字符，都记 `WARNING`）。token 里的空白和控制字符会被去掉，同样记 `WARNING`。生成：`python -c "import secrets; print(secrets.token_urlsafe(32))"`。见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。 |
 | `api_token_rotated_at`   | string   | `""`        | 上次 `POST /api/system/rotate-api-token` 的 ISO-8601 UTC 时间，自动写入；`GET /api/system/api-token-info` 用于 token 龄期。空=未轮换。勿手改。非法值清空并 warning。                                                                                                                                                                                                                                                                                                                                                  |
 
 类型错误通常只影响单项：该项回退并 `WARNING`，同段其他项仍生效（`blocked_ips` 是例外，见下）。
@@ -370,7 +370,7 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 
 - Web UI 监听的地址：设置了环境变量 `AI_INTERVENTION_AGENT_WEB_UI_HOST` 就用它，否则用 `network_security.bind_interface`（默认 `127.0.0.1`：只有本机能访问；手机或别的电脑要访问，改成 `0.0.0.0` 或某个局域网地址）。`web_ui.host` 只是没有 `bind_interface` 时的回退；合并过默认值的配置里 `bind_interface` 总是存在，所以只改 `web_ui.host` **不会**改变监听地址（`web_ui.host = "0.0.0.0"` 不会让 Web UI 对网络开放，要用 `network_security.bind_interface = "0.0.0.0"`）。早先版本生成的 `config.toml` 里写着 `bind_interface = "0.0.0.0"`，不改这一行就仍然监听所有网卡。
 - HTTP `Host` 校验与 IP 白名单是两层不同边界：`trusted_hosts` 描述浏览器/代理可以使用哪些主机名，`allowed_networks` 描述哪些客户端来源网段可以访问。
-- 默认允许 `localhost`、`127.0.0.1`、`[::1]`、`mdns.hostname`（默认 `ai.local`）、配置的具体 bind host/IP，以及 `web_ui.external_base_url` 中的主机名。监听 `0.0.0.0` 或 `::` 时，也允许本机网卡的 IP 地址。程序在每个请求到来时现查这些地址，所以换 Wi‑Fi 不用重启。不在名单里的域名会被拒绝，这是对 DNS 重绑定的防护。不在本机的客户端即使用 IP 地址访问，也仍要出示[令牌](#令牌墙)。
+- 默认允许 `localhost`、`127.0.0.1`、`[::1]`、`mdns.hostname`（默认 `ai.local`）、配置的具体 bind host/IP，以及 `web_ui.external_base_url` 中的主机名。监听 `0.0.0.0` 或 `::` 时，也允许本机网卡的 IP 地址。程序在每个请求到来时现查这些地址，所以换 Wi‑Fi 不用重启。不在名单里的域名会被拒绝，这是对 DNS 重绑定的防护。不在本机的客户端即使用 IP 地址访问，也仍要出示[令牌](#令牌墙)；本机的浏览器不用。
 - 浏览器写操作另做同源校验（`403 cross_origin_write_blocked`）。无 `Origin` 的
   客户端放行。nginx 改写 `Host` 时设置 `web_ui.external_base_url` 或
   `trusted_hosts`（见 [故障排查 §19](troubleshooting.zh-CN.md#19-web-ui-里的按钮没反应浏览器里看到-403-cross_origin_write_blocked)）。
@@ -380,7 +380,7 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 Web UI 监听的地址不只是本机时，令牌墙会要求客户端出示 `network_security.api_token`。
 
 - **何时启用**：`bind_interface`（或 `AI_INTERVENTION_AGENT_WEB_UI_HOST`）不是回环地址。`0.0.0.0`、`::`、局域网地址和 `localhost` 以外的任何主机名都会启用。监听回环地址时没有令牌墙，同机反向代理后面也一样。
-- **问谁要**：每个不在本机的客户端。本机的客户端不用 token 就能通过：MCP 服务、访问 `http://localhost:8080` 的浏览器和 VS Code 面板。同机代理后面，客户端是 `trusted_proxy_hops` 选出的那个访问者。本机的浏览器打开 `http://ai.local:8080` 或 `http://<局域网IP>:8080`，算作另一台设备，也要登录。
+- **问谁要**：每个不在本机的客户端。本机的客户端不用 token 就能通过：MCP 服务、访问 `http://localhost:8080` 的浏览器和 VS Code 面板。监听所有地址（`0.0.0.0`、`::`）的 Web UI，还把这台电脑网卡的地址也算作本机：本机的浏览器打开 `http://ai.local:8080` 或 `http://<局域网IP>:8080` 不用 token。操作系统把网卡地址报告为这类请求的来源地址，别的电脑发不出这个来源地址。Web UI 在每个请求到来时现查网卡，所以换 Wi‑Fi 不用重启。只监听一个地址的 Web UI 不算网卡（本机的程序和本机的代理在那里看起来一样）：只有回环地址算本机。同机代理后面，客户端是 `trusted_proxy_hops` 选出的那个访问者。请求从网卡地址来，又带着 `X-Forwarded-For`、`Forwarded` 或 `X-Real-IP`，就是代理的访问者，要出示 token；同机的代理请连 `127.0.0.1`。启动程序或改运行中服务设置的路由有自己的规则，网卡地址也一样：`POST /api/system/log-level`、`POST /api/system/open-config-file` 和 `GET /api/system/open-config-file/info` 要回环地址或 token，`POST /api/system/rotate-api-token` 和 `GET /api/system/api-token-info` 只认回环地址。在 `http://ai.local:8080` 的浏览器里，打开配置文件的按钮保持关闭；要用它，请打开 `http://localhost:8080`。
 - **哪些保持开放**：页面文件（`/static/css/`、`/static/js/`、`/static/locales/`、`/static/lottie/`、`/fonts/`、`/icons/`、`/sounds/`）、`/favicon.ico`、`/manifest.webmanifest`、`/offline.html`、`/notification-service-worker.js`、`/api/health`、`/api/system/health` 和 `POST /api/session`。其他路由都在墙后，以后新增的路由也一样。
 - **浏览器**：没带 token 的页面请求得到登录页。访问者贴上 token，或打开 `http://ai.local:8080/#token=<token>`（浏览器不会把 `#` 后面的文字发出去）。链接里有 token：页面读过之后会把它从地址栏去掉，但浏览器历史、书签或聊天记录里可能还留着。介意的话，把 token 贴进输入框。随后 `POST /api/session`（正文 `{"token": "<token>"}`）设置 cookie `aiia_session_<端口>`，有效 30 天（HttpOnly、`SameSite=Lax`；服务器告诉 Web UI 是 HTTPS 时加 `Secure`，见[部署](deployment.zh-CN.md#令牌墙)）。换了 token，所有浏览器都要重新登录：下一个请求被拒绝，已经打开的事件流在下一个事件时结束（没有事件时最多 25 秒）。已经打开的页面在下一次读任务列表时发现（约 30 秒内；后台标签页在重新显示时），自己刷新一次，回到登录页。页面里有刷新会丢掉的文字或图片时，它不刷新：保留它们，提示登录已失效，等你自己刷新。然后再登录一次。
 - **脚本和代理**：发 `Authorization: Bearer <token>` 或 `X-API-Token: <token>`。反向代理可以加这个头。
@@ -403,7 +403,9 @@ Web UI 监听的地址不只是本机时，令牌墙会要求客户端出示 `ne
 
 `enabled` 为 `"auto"` 时，只要 `bind_interface` 不是回环地址（`127.0.0.1`、`localhost`、`::1`），就自动启用 mDNS。
 默认值是 `127.0.0.1`，所以改成局域网地址之前什么都不会发布。程序优先选「看起来是物理网卡」的 IPv4 地址，
-并避开常见的容器网卡和 VPN/隧道接口（`docker0`、`br-*`、`*tun*`、`tailscale*` 等）。想固定发布某个 IP，
+并避开局域网里别的设备连不到的网卡：容器和虚拟机的网桥（`docker0`、`br-*`、`bridge100`）、
+隧道（`*tun*`、`tailscale*`，以及 Surge 这类代理软件的 TUN）、macOS 的系统接口（`awdl0`、`llw0`），
+还有代理软件拿来当假 IP 的 `198.18.0.0/15` 地址段。都不剩时什么也不发布（见下）。想固定发布某个 IP，
 就把 `network_security.bind_interface` 设成这个 IP，不要设成 `0.0.0.0`。`hostname` 冲突时，启动日志会记一条错误，
 但 Web UI 照常启动（用 IP 或 `localhost` 访问）。mDNS 只帮客户端发现服务，不会绕过 `allowed_networks` 和
 `access_control_enabled`。
@@ -417,7 +419,7 @@ Web UI 监听的地址不只是本机时，令牌墙会要求客户端出示 `ne
 mDNS 会跟着网络走。换了 Wi‑Fi、插拔网线、IP 变了、电脑从睡眠中醒来，程序会在约 10 秒内撤掉旧记录，
 按当时的网络重新发布。没发布成的（还没有网络，或 `Zeroconf()` 起不来）会再试：间隔 10、20、40、80、160、320 秒，
 之后每 10 分钟一次，直到发布成功，没有次数上限。同一轮的前六次失败会写日志并打印，之后只写进 DEBUG 日志；
-完全没有网络就等网络出现。换了网络或电脑睡醒，间隔从 10 秒重新算。重新发布用的是服务启动时读到的设置，
+没有可用地址（Wi‑Fi 关着、新网络还没给地址、或者只剩 VPN 和虚拟机的网卡）时，程序撤掉旧记录、什么也不发布，等地址出现；它从不发布隧道的地址，因为手机连不到。换了网络或电脑睡醒，间隔从 10 秒重新算。重新发布用的是服务启动时读到的设置，
 所以改了 `mdns.*` 仍然要重启。`auto_refresh = false` 关掉这一切：只在启动时发布一次。
 
 ### `feedback`（反馈/超时）

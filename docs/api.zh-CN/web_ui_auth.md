@@ -6,7 +6,11 @@ Rules for the token wall: who must show a token, and how.
 
 A Web UI that listens only on this computer needs no token. A Web UI that listens beyond
 it (``0.0.0.0``, a LAN address) answers every client that is not on this computer with ``401``
-until the client shows ``network_security.api_token``. The client shows it in one of two ways:
+until the client shows ``network_security.api_token``. A client is on this computer when it
+comes from a loopback address. A Web UI that listens on every address (``0.0.0.0``, ``::``) also
+counts the addresses of this computer's network cards, so a browser that opens
+``http://ai.local:8081`` on this computer needs no token. The client shows the token in one of two
+ways:
 
 * the header ``Authorization: Bearer <token>`` or ``X-API-Token: <token>`` (scripts, the MCP
   server, a reverse proxy that adds the header),
@@ -51,6 +55,15 @@ listens on one LAN address does not answer there, so the program must use that a
 ### `is_public_path(path: str) -> bool`
 
 Does the token wall let this path through without a token?
+
+### `carries_forwarding_headers(names: Iterable[str]) -> bool`
+
+Does one of the header ``names`` show that a reverse proxy passed this request on?
+
+A browser on this computer sends none of these headers. A proxy adds ``X-Forwarded-For``,
+``Forwarded`` or ``X-Real-IP`` to say who the visitor is. The wall uses this for a request
+that comes from an address of this computer's own network card: with such a header, the
+visitor of a proxy is not a person on this computer.
 
 ### `extract_presented_token(headers: HeaderSource) -> str`
 

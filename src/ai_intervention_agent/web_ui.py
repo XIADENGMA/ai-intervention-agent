@@ -74,6 +74,7 @@ from ai_intervention_agent.web_ui_config_sync import (
     _sync_existing_tasks_timeout_from_config,
     _sync_network_security_from_config,
 )
+from ai_intervention_agent.web_ui_http import TlsAwareRequestHandler
 from ai_intervention_agent.web_ui_lease import LeaseBook
 from ai_intervention_agent.web_ui_mdns import MdnsMixin
 from ai_intervention_agent.web_ui_mdns_utils import (
@@ -1562,6 +1563,7 @@ class WebFeedbackUI(
                     debug=False,
                     use_reloader=False,
                     load_dotenv=False,
+                    request_handler=TlsAwareRequestHandler,
                 )
             except KeyboardInterrupt:
                 pass

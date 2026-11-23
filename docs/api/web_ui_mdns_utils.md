@@ -8,11 +8,17 @@
 
 ### `normalize_mdns_hostname(value: Any) -> str`
 
+### `_is_tunnel_or_system_interface(ifname: str) -> bool`
+
 ### `_is_probably_virtual_interface(ifname: str) -> bool`
+
+### `_is_primary_interface(ifname: str) -> bool`
 
 ### `_get_default_route_ipv4() -> str | None`
 
 ### `_list_non_loopback_ipv4(prefer_physical: bool = True) -> list[str]`
+
+### `_nic_listing_works() -> bool`
 
 ### `detect_best_publish_ipv4(bind_interface: str) -> str | None`
 

@@ -146,6 +146,31 @@ def this_computer_hosts() -> list[str]:
     return list(hosts)
 
 
+def is_network_card_address(value: str) -> bool:
+    """Is ``value`` an IP address that one of this computer's network cards has now?
+
+    A program on this computer that connects to one of these addresses (a browser that opens
+    ``http://<LAN address>:8081``) arrives from that same address: the kernel uses the address
+    that the program connected to as the source. A computer on the network cannot send from an
+    address that this computer has. So a client with such an address is on this computer.
+
+    A zone (``fe80::1%en0``) is cut off, and an IPv4 address inside an IPv6 one
+    (``::ffff:192.168.1.5``) counts as the IPv4 address. A loopback address answers ``False``
+    here (``is_loopback_address`` answers for it), and so does anything that is not an address.
+    ``this_computer_hosts`` reads the cards for each call, so an address that the computer gave up
+    does not count any more. A card list that cannot be read gives ``False``.
+    """
+    try:
+        address = ip_address(value.strip().partition("%")[0])
+    except ValueError:
+        return False
+    mapped = getattr(address, "ipv4_mapped", None)
+    if mapped is not None:
+        address = mapped
+    host = _address_as_host(str(address))
+    return host is not None and host in this_computer_hosts()
+
+
 class TrustedHosts(Collection[str]):
     """The ``Host`` values that the Web UI answers to: what Flask reads as ``TRUSTED_HOSTS``.
 
@@ -487,6 +512,8 @@ class SecurityMixin:
                 logger.warning(f"拒绝来自 {client_ip} 的访问请求")
                 abort(403)
             g.csp_nonce = secrets.token_urlsafe(16)
+            # 连接本身来自哪个地址（不看代理头）也只在此读，令牌墙分辨本机浏览器和本机代理要用。
+            g.connection_ip = self._connection_ip()
             if self.app.config.get("TESTING"):
                 return None
             ensure_hooks = getattr(
@@ -776,3 +803,11 @@ class SecurityMixin:
     def _current_client_ip(self) -> str:
         """正在处理的这个请求的客户端 IP：访问控制和限流都按它认人。"""
         return self._get_request_client_ip(request.environ)
+
+    def _connection_ip(self) -> str:
+        """正在处理的这个请求的连接来自哪个地址，不看代理头。
+
+        本机的反向代理总是从回环地址连进来，不管访客是谁；``_current_client_ip`` 会越过这一跳，
+        这里不越过。
+        """
+        return str(request.environ.get("REMOTE_ADDR", "")).strip()

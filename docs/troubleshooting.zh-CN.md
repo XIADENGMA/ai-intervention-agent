@@ -112,7 +112,7 @@ Bark 直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY`
 
 **原因**：`network_security.bind_interface` 必须是局域网 IP 或 `0.0.0.0`，不能是
 `127.0.0.1`（`bind_interface` 在 `[network_security]` 下；`web_ui.host` 不决定监听地址）。
-换了 Wi‑Fi、插拔网线、IP 变了、电脑睡醒后，程序会在约 10 秒内自己重新发布这条记录（`mdns.auto_refresh`，默认开）：等一会儿再试。
+换了 Wi‑Fi、插拔网线、IP 变了、电脑睡醒后，程序会在约 10 秒内自己重新发布这条记录（`mdns.auto_refresh`，默认开）：等一会儿再试。电脑这一刻没有可用的局域网地址（Wi‑Fi 关着、DHCP 还没给地址、或者只剩 VPN 和虚拟机的网卡）时，程序什么也不发布，一直等地址出现；它从不发布隧道（比如 Surge 的 TUN）的地址，因为手机连不到。
 屏蔽组播的 Wi‑Fi（例如访客网络、酒店网络的客户端隔离）仍然会丢掉它。这时改用 IP 地址打开页面。`bind_interface` 为 `"0.0.0.0"` 时，本机的任何地址都能用，刚换网络得到的新地址也行，因为 Web UI 在每个请求到来时现查网卡地址；`bind_interface` 写的是局域网 IP 时，只有那一个地址能用。手机不在本机，页面会让它用 `network_security.api_token` 登录一次。
 
 ## 6. 「用编辑器打开配置文件」没反应，或打开了不对的程序
@@ -367,7 +367,7 @@ ls -lt /Library/Logs/DiagnosticReports/JetsamEvent-*.ips | head
 
 ## 24. Web UI 显示登录页，或者回 `401`
 
-**症状**：手机或另一台电脑看到一个要 token 的页面。脚本收到 `401`，错误码是 `token_required`、`invalid_token` 或 `token_not_configured`；错了 10 次 token 之后收到带 `Retry-After` 的 `429`。运行 Web UI 的那台电脑上的浏览器仍然正常。`serverUrl` 是局域网地址时，VS Code 面板一直是空的。`interactive_feedback` 连续失败三次后停下，原因以 `Web UI 拒绝了新任务（HTTP 401` 开头。每个错误的 token 在日志里有一行 `拒绝来自 <地址> 的请求：API token 不对`；没有设置 token 时，启动日志里还有 `Web UI 监听 0.0.0.0，不只本机能连上，但 network_security.api_token 没有设置`。
+**症状**：手机或另一台电脑看到一个要 token 的页面。脚本收到 `401`，错误码是 `token_required`、`invalid_token` 或 `token_not_configured`；错了 10 次 token 之后收到带 `Retry-After` 的 `429`。运行 Web UI 的那台电脑上的浏览器仍然正常，用 `http://ai.local:8080` 或那台电脑的局域网地址打开也一样（Web UI 监听 `0.0.0.0` 时）。`serverUrl` 是局域网地址时，VS Code 面板一直是空的。`interactive_feedback` 连续失败三次后停下，原因以 `Web UI 拒绝了新任务（HTTP 401` 开头。每个错误的 token 在日志里有一行 `拒绝来自 <地址> 的请求：API token 不对`；没有设置 token 时，启动日志里还有 `Web UI 监听 0.0.0.0，不只本机能连上，但 network_security.api_token 没有设置`。
 
 **原因**：Web UI 监听的地址不只是本机（`network_security.bind_interface` 是 `0.0.0.0` 或局域网地址）。不在本机的客户端要出示 `network_security.api_token`。这就是[令牌墙](configuration.zh-CN.md#令牌墙)。
 

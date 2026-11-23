@@ -34,6 +34,21 @@ The operating system answers on each call, and nobody may keep the answer: the l
 one after a Wi-Fi switch or a cable plugged in or out. A card list that cannot be read gives an
 empty list, so nothing extra is trusted.
 
+### `is_network_card_address(value: str) -> bool`
+
+Is ``value`` an IP address that one of this computer's network cards has now?
+
+A program on this computer that connects to one of these addresses (a browser that opens
+``http://<LAN address>:8081``) arrives from that same address: the kernel uses the address
+that the program connected to as the source. A computer on the network cannot send from an
+address that this computer has. So a client with such an address is on this computer.
+
+A zone (``fe80::1%en0``) is cut off, and an IPv4 address inside an IPv6 one
+(``::ffff:192.168.1.5``) counts as the IPv4 address. A loopback address answers ``False``
+here (``is_loopback_address`` answers for it), and so does anything that is not an address.
+``this_computer_hosts`` reads the cards for each call, so an address that the computer gave up
+does not count any more. A card list that cannot be read gives ``False``.
+
 ### `build_trusted_hosts() -> TrustedHosts`
 
 Build the allowlist of ``Host`` values for Flask ``TRUSTED_HOSTS``.

@@ -2,7 +2,11 @@
 
 A Web UI that listens only on this computer needs no token. A Web UI that listens beyond
 it (``0.0.0.0``, a LAN address) answers every client that is not on this computer with ``401``
-until the client shows ``network_security.api_token``. The client shows it in one of two ways:
+until the client shows ``network_security.api_token``. A client is on this computer when it
+comes from a loopback address. A Web UI that listens on every address (``0.0.0.0``, ``::``) also
+counts the addresses of this computer's network cards, so a browser that opens
+``http://ai.local:8081`` on this computer needs no token. The client shows the token in one of two
+ways:
 
 * the header ``Authorization: Bearer <token>`` or ``X-API-Token: <token>`` (scripts, the MCP
   server, a reverse proxy that adds the header),
@@ -21,7 +25,7 @@ import hmac
 import threading
 import time
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from functools import lru_cache
 from ipaddress import ip_address
 from typing import TYPE_CHECKING, Any, Final, Protocol
@@ -131,6 +135,28 @@ def bind_host_is_wildcard(host: str) -> bool:
 def is_public_path(path: str) -> bool:
     """Does the token wall let this path through without a token?"""
     return path in PUBLIC_PATHS or path.startswith(PUBLIC_PATH_PREFIXES)
+
+
+FORWARDING_HEADERS: Final[frozenset[str]] = frozenset({"forwarded", "x-real-ip"})
+FORWARDING_HEADER_PREFIX: Final = "x-forwarded-"
+"""The headers that a reverse proxy adds to a request that it passes on (lower case)."""
+
+
+def carries_forwarding_headers(names: Iterable[str]) -> bool:
+    """Does one of the header ``names`` show that a reverse proxy passed this request on?
+
+    A browser on this computer sends none of these headers. A proxy adds ``X-Forwarded-For``,
+    ``Forwarded`` or ``X-Real-IP`` to say who the visitor is. The wall uses this for a request
+    that comes from an address of this computer's own network card: with such a header, the
+    visitor of a proxy is not a person on this computer.
+    """
+    for name in names:
+        lowered = name.strip().lower()
+        if lowered in FORWARDING_HEADERS or lowered.startswith(
+            FORWARDING_HEADER_PREFIX
+        ):
+            return True
+    return False
 
 
 class HeaderSource(Protocol):

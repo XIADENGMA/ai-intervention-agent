@@ -14,6 +14,8 @@
 
 ### `is_public_path(path: str) -> bool`
 
+### `carries_forwarding_headers(names: Iterable[str]) -> bool`
+
 ### `extract_presented_token(headers: HeaderSource) -> str`
 
 ### `configured_api_token(get_config: Callable[[], Any]) -> str`

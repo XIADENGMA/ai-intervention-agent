@@ -216,7 +216,9 @@ access_control_enabled = true
 #      要先出示 token，否则收到 401。没配 token 时，除本机外的所有访问者都收到 401。
 #      浏览器在登录页贴上 token，或打开 http://<地址>:<端口>/#token=<token>；脚本用请求头。
 #      回环地址的访问者不受影响，bind_interface 是回环地址（默认）时令牌墙不启用。
-#   2. 敏感写入端点（例如 POST /api/system/log-level）：不在本机的调用者带上 token 才能用。
+#      监听 0.0.0.0 或 :: 时，这台电脑自己网卡的地址也算本机：本机的浏览器打开
+#      http://ai.local:<端口> 不用 token。
+#   2. 敏感写入端点（例如 POST /api/system/log-level）：不在回环地址的调用者带上 token 才能用。
 # 请求头（两种任选）：
 #   - `Authorization: Bearer <token>`（IETF RFC 6750 标准）
 #   - `X-API-Token: <token>`（方便 curl 和 PWA 使用）
@@ -238,9 +240,11 @@ access_control_enabled = true
 #      With no token set, every visitor except this computer gets 401. A browser pastes the
 #      token on the sign-in page or opens http://<address>:<port>/#token=<token>. A script
 #      sends a header. A visitor on a loopback address is never asked, and the wall is off
-#      while bind_interface is a loopback address (the default).
+#      while bind_interface is a loopback address (the default). With 0.0.0.0 or ::, the
+#      addresses of this computer's own network cards count as this computer too, so a browser
+#      on this computer at http://ai.local:<port> needs no token.
 #   2. The sensitive write routes, such as POST /api/system/log-level: a caller that is not
-#      on this computer shows the token to use them.
+#      on a loopback address shows the token to use them.
 # The header (either one):
 #   - `Authorization: Bearer <token>` (IETF RFC 6750)
 #   - `X-API-Token: <token>` (handy for curl and a PWA)

@@ -1012,18 +1012,17 @@ class TestPublishingAgain:
 QUIET = utils.MDNS_QUIET_AFTER_FAILURES
 
 THE_WAYS_A_TRY_FAILS = [
-    "no address",
     "zeroconf cannot start",
     "registration refused",
     "name taken",
 ]
+"""The failures that are errors worth a WARNING or an ERROR. "No address" is not one: it is what
+switching networks looks like, and ``TestAnEmptyNetworkIsNotAnError`` covers it."""
 
 
 def break_the_publish(how: str, network: Network, zeroconfs: Zeroconfs) -> None:
     """Make every try fail the way ``how`` says (each of these asks the loop for a retry)."""
-    if how == "no address":
-        network.picture = OFFLINE
-    elif how == "zeroconf cannot start":
+    if how == "zeroconf cannot start":
         zeroconfs.fail = OSError(98, "Address already in use")
     elif how == "registration refused":
         zeroconfs.register_fails = RuntimeError("the socket is gone")
@@ -1075,6 +1074,36 @@ class TestTheLogDoesNotFillUp:
         assert seen[:QUIET] == [(1, True, 0)] * QUIET, "the first failures say why"
         assert seen[QUIET:] == [(0, False, 1)] * 3, "later ones leave one debug line"
         assert host._mdns_failures == QUIET + 3
+        assert host._mdns_phase()[0] == "failed", "and it is still tried again"
+
+    def test_an_empty_network_says_so_at_info_and_then_goes_quiet(
+        self, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        host = Host()
+        seen: list[tuple[int, int, bool, int]] = []
+        with (
+            a_world(HOME) as (network, _),
+            watching_the_log() as calls,
+            patch.object(web_ui_mdns.logger, "info") as info,
+        ):
+            network.picture = OFFLINE
+            for _ in range(QUIET + 3):
+                capsys.readouterr()
+                before = (loud(calls), info.call_count, calls["debug"].call_count)
+                assert host._publish_mdns() == "retry"
+                seen.append(
+                    (
+                        loud(calls) - before[0],
+                        info.call_count - before[1],
+                        bool(capsys.readouterr().out),
+                        calls["debug"].call_count - before[2],
+                    )
+                )
+
+        assert seen[:QUIET] == [(0, 1, True, 0)] * QUIET, (
+            "an INFO line and a screen line"
+        )
+        assert seen[QUIET:] == [(0, 0, False, 1)] * 3, "later ones leave one debug line"
         assert host._mdns_phase()[0] == "failed", "and it is still tried again"
 
     def test_the_debug_line_still_has_the_reason(self) -> None:

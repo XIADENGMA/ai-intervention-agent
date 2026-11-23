@@ -149,7 +149,10 @@ open paths are in [`configuration.md`](configuration.md#token-wall). For a deplo
   every address while `bind_interface` is `127.0.0.1` runs with no wall. Keep the server on
   `127.0.0.1`, or set `bind_interface` to the address that the server listens on.
 - **A proxy on this computer**, with the Web UI on `127.0.0.1`: no wall. Sign-in and TLS are the
-  job of the proxy.
+  job of the proxy. Let the proxy connect to `127.0.0.1`. A Web UI on `0.0.0.0` counts the
+  addresses of this computer's network cards as this computer, so a proxy that connects by one
+  of them and sends no `X-Forwarded-For`, `Forwarded` or `X-Real-IP` looks like a browser on this
+  computer, and its visitors pass without a token.
 - **A proxy on another computer**, with the Web UI on a LAN address: the proxy is the client, so it
   must show the token with every request: `proxy_set_header X-API-Token "<token>";`. Every visitor
   of the proxy then passes, so the proxy must sign its visitors in itself.

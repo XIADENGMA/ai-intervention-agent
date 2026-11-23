@@ -165,11 +165,16 @@ class MdnsMixin:
             self._mdns_failures = 0
         publish_ip = network.publish_ip
         if not publish_ip:
+            # 换网络的当口、Wi-Fi 关着、只剩 VPN 和虚拟机的网卡：这台电脑现在没有局域网里别的
+            # 设备能连上的地址。这不是故障，所以不记 ERROR；什么也不发布，留着旧地址才是错的。
+            # 监视线程会在有地址的第一时间再发布。
             self._mdns_say(
-                logger.error,
-                "mDNS 发布失败：无法探测可发布的内网 IPv4 地址",
+                logger.info,
+                "mDNS 暂不发布：这台电脑现在没有局域网里其他设备能连上的 IPv4 地址"
+                "（没连上网络，或者只有 VPN、虚拟机的网卡）；有了之后会自动发布",
                 (
-                    "mDNS 发布失败：无法探测可发布的内网 IP（已降级为仅通过 IP/localhost 访问）。",
+                    "mDNS 暂不发布：现在没有可用的局域网 IPv4 地址，有网之后会自动发布"
+                    "（暂时只能通过 IP/localhost 访问）。",
                 ),
             )
             return self._mdns_retry_later(network)

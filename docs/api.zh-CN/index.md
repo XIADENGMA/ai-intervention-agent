@@ -160,6 +160,7 @@ ChatGPT Desktop / Claude Desktop / Cursor 等客户端原生渲染，避免在�
 - [web_ui](web_ui.md)
 - [web_ui_auth](web_ui_auth.md)
 - [web_ui_config_sync](web_ui_config_sync.md)
+- [web_ui_http](web_ui_http.md)
 - [web_ui_lease](web_ui_lease.md)
 - [web_ui_lease_keeper](web_ui_lease_keeper.md)
 - [web_ui_mdns](web_ui_mdns.md)
@@ -216,6 +217,7 @@ ChatGPT Desktop / Claude Desktop / Cursor 等客户端原生渲染，避免在�
 - **enhanced_logging**: 日志增强
 - **remote_environment**: SSH / WSL 远程环境探测：纯函数探针。Web UI 启动横幅据此在 host 为回环且检测到远程会话时，给出可操作的端口转发提示
 - **web_ui_config_sync**: 配置热更新回调：把 `feedback.frontend_countdown` 与网络安全配置变更同步到运行中的任务 / Web UI 实例
+- **web_ui_http**: Web UI 自带 HTTP 服务器的请求处理器：浏览器对纯 HTTP 端口试 `https://` 时，直接关掉这条 TLS 握手连接，不再写 ERROR 日志
 - **web_ui_lease**: Web UI 上的租约：MCP 进程持有的租约簿，以及用 `--exit-when-unused` 启动的 Web UI 何时退出的规则（只依赖标准库）
 - **web_ui_lease_keeper**: 租约的 MCP 进程一侧：后台线程替本进程在 Web UI 上续租，退出时把租约还回去
 - **web_ui_mdns**: mDNS / DNS-SD 生命周期 Mixin：服务发现、注册、注销，以及换了网络之后重新发布

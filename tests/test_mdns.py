@@ -26,12 +26,17 @@ class TestMdnsHelpers(unittest.TestCase):
         self.assertEqual(detect_best_publish_ipv4("192.168.1.23"), "192.168.1.23")
 
     def test_detect_best_publish_ipv4_uses_default_route(self):
+        """网卡列表读不到时，默认路由选出的地址是唯一的线索。"""
         from ai_intervention_agent.web_ui import detect_best_publish_ipv4
 
         with (
             patch(
                 "ai_intervention_agent.web_ui_mdns_utils._list_non_loopback_ipv4",
                 return_value=[],
+            ),
+            patch(
+                "ai_intervention_agent.web_ui_mdns_utils._nic_listing_works",
+                return_value=False,
             ),
             patch(
                 "ai_intervention_agent.web_ui_mdns_utils._get_default_route_ipv4",
