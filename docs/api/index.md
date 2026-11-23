@@ -227,8 +227,8 @@ point, gated on proven client support for `notifications/tools/list_changed`.
 - **web_ui_config_sync**: Hot-reload callbacks that pass changes of `feedback.frontend_countdown` and of the network-security config to running tasks and Web UI instances
 - **web_ui_lease**: Leases on the Web UI: the book of leases that MCP processes hold, and the rule for when a Web UI started with `--exit-when-unused` exits (standard library only)
 - **web_ui_lease_keeper**: The MCP process side of the leases: a background thread that renews this process's lease on the Web UI and gives it back on exit
-- **web_ui_mdns**: mDNS / DNS-SD lifecycle mixin: service discovery, registration, and deregistration
-- **web_ui_mdns_utils**: mDNS pure helpers: hostname normalization, virtual-NIC filtering, and IPv4 detection
+- **web_ui_mdns**: mDNS / DNS-SD lifecycle mixin: service discovery, registration, deregistration, and publishing again when the network changes
+- **web_ui_mdns_utils**: mDNS helpers: hostname normalization, virtual-NIC filtering, IPv4 detection, and the loop that watches the network for changes
 - **web_ui_rate_limiter**: Lightweight in-memory Web UI rate limiter. It keeps the Flask-Limiter decorator surface (`limit`, `exempt`) and needs no third-party package
 - **web_ui_wsgi**: Optional WSGI application factory for production-style runners while preserving the local Flask dev-server default
 

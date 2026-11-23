@@ -218,8 +218,8 @@ ChatGPT Desktop / Claude Desktop / Cursor 等客户端原生渲染，避免在�
 - **web_ui_config_sync**: 配置热更新回调：把 `feedback.frontend_countdown` 与网络安全配置变更同步到运行中的任务 / Web UI 实例
 - **web_ui_lease**: Web UI 上的租约：MCP 进程持有的租约簿，以及用 `--exit-when-unused` 启动的 Web UI 何时退出的规则（只依赖标准库）
 - **web_ui_lease_keeper**: 租约的 MCP 进程一侧：后台线程替本进程在 Web UI 上续租，退出时把租约还回去
-- **web_ui_mdns**: mDNS / DNS-SD 生命周期 Mixin：服务发现、注册、注销
-- **web_ui_mdns_utils**: mDNS 纯函数辅助：主机名规范化、虚拟网卡过滤、IPv4 探测
+- **web_ui_mdns**: mDNS / DNS-SD 生命周期 Mixin：服务发现、注册、注销，以及换了网络之后重新发布
+- **web_ui_mdns_utils**: mDNS 辅助：主机名规范化、虚拟网卡过滤、IPv4 探测，以及盯着网络变化的循环
 - **web_ui_rate_limiter**: Web UI 轻量内存限流器：保留 Flask-Limiter 的装饰器接口（`limit`、`exempt`），不依赖任何第三方包
 - **web_ui_wsgi**: 可选 WSGI app factory，用于生产风格 runner，同时保留本地 Flask dev-server 默认路径
 

@@ -6,7 +6,11 @@
 
 ### `_normalize_trusted_host_candidate(value: object) -> str | None`
 
-### `build_trusted_hosts() -> list[str]`
+### `_address_as_host(text: str) -> str | None`
+
+### `this_computer_hosts() -> list[str]`
+
+### `build_trusted_hosts() -> TrustedHosts`
 
 ### `_may_change_state(method: str, path: str) -> bool`
 
@@ -25,6 +29,16 @@
 ### `get_config() -> Any`
 
 ## Classes
+
+### `class TrustedHosts`
+
+#### Methods
+
+##### `__init__(self, names: Iterable[str]) -> None`
+
+##### `names(self) -> tuple[str, ...]`
+
+##### `this_computer(self) -> bool`
 
 ### `class SecurityMixin`
 

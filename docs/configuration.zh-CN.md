@@ -356,7 +356,7 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 | `bind_interface`         | string   | `127.0.0.1` | `127.0.0.1`（默认）：仅本机。`0.0.0.0`：所有接口，手机或别的电脑要访问就要用它（见 [iPhone 推荐用法](#iphone-推荐用法快捷指令--bark)）。不是回环地址的任何地址都会启用[令牌墙](#令牌墙)                                                                                                                                                                                                                                                                                                                                                                                |
 | `allowed_networks`       | string[] | （见模板）  | CIDR 白名单                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `blocked_ips`            | string[] | `[]`        | IP 黑名单                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `trusted_hosts`          | string[] | `[]`        | 额外允许的 HTTP `Host` 头具体值。程序默认已信任回环地址（`localhost`、`127.0.0.1`、`::1`）、具体的 `bind_interface`、`mdns.hostname`，以及 `web_ui.external_base_url` 的主机名。仅当反向代理、自定义 DNS、隧道域名或 VS Code 自定义 `serverUrl` 使用其它主机名时才需要追加。通配符/后缀模式（如 `*.example.com` 或 `.example.com`）会被忽略。不要填写 `0.0.0.0` 或 `::`；它们是监听地址，不是请求 Host。                                                                                                              |
+| `trusted_hosts`          | string[] | `[]`        | 额外允许的 HTTP `Host` 头具体值。程序默认已信任回环地址（`localhost`、`127.0.0.1`、`::1`）、具体的 `bind_interface`、`mdns.hostname`，以及 `web_ui.external_base_url` 的主机名。`bind_interface` 为 `0.0.0.0` 或 `::` 时，还会信任本机网卡在请求到来时的每个 IP 地址，所以 `http://<本机 IP>:<端口>` 能打开，换网络之后也一样。仅当反向代理、自定义 DNS、隧道域名或 VS Code 自定义 `serverUrl` 使用其它主机名时才需要追加。通配符/后缀模式（如 `*.example.com` 或 `.example.com`）会被忽略。不要填写 `0.0.0.0` 或 `::`；它们是监听地址，不是请求 Host。                                                                                                              |
 | `trusted_proxy_hops`     | integer  | `1`         | 访客和 Web UI 之间有几层反向代理（`0`–`8`）。只有来自 Web UI 所在机器的连接（同机反向代理）才会读取 `X-Forwarded-For`；客户端是从右数这么多项的那个地址，因为每一层代理把它看到的地址追加在右边，更左边的都是访客自己写的。`1`：一层代理（如 nginx）；`2`：CDN → nginx → Web UI；`0`：不信任这个头（经本机代理来的请求都按 `127.0.0.1` 算）。访问控制、限流和令牌墙用的是同一个地址。不是 0 到 8 的整数一律按 `1` 处理并打 warning。详见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。                                |
 | `access_control_enabled` | boolean  | `true`      | 是否启用访问控制                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `api_token`              | string   | `""`        | 可选 token，有两个用处。一是[令牌墙](#令牌墙)：`bind_interface` 不是回环地址时，不在本机的客户端要出示它，否则 Web UI 回 `401`。二是 `POST /api/system/log-level` 这类敏感写入接口：不在本机的调用者用 `Authorization: Bearer <token>` 或 `X-API-Token: <token>`；本机的调用者始终放行。留空（默认）：`bind_interface` 是回环地址时没有变化；是别的地址时，令牌墙拒绝除本机外的所有客户端。至少 16 个字符，至多 256 个字符（更短的会被丢弃，更长的只保留前 256 个字符，都记 `WARNING`）。token 里的空白和控制字符会被去掉，同样记 `WARNING`。生成：`python -c "import secrets; print(secrets.token_urlsafe(32))"`。见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。 |
@@ -370,7 +370,7 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 
 - Web UI 监听的地址：设置了环境变量 `AI_INTERVENTION_AGENT_WEB_UI_HOST` 就用它，否则用 `network_security.bind_interface`（默认 `127.0.0.1`：只有本机能访问；手机或别的电脑要访问，改成 `0.0.0.0` 或某个局域网地址）。`web_ui.host` 只是没有 `bind_interface` 时的回退；合并过默认值的配置里 `bind_interface` 总是存在，所以只改 `web_ui.host` **不会**改变监听地址（`web_ui.host = "0.0.0.0"` 不会让 Web UI 对网络开放，要用 `network_security.bind_interface = "0.0.0.0"`）。早先版本生成的 `config.toml` 里写着 `bind_interface = "0.0.0.0"`，不改这一行就仍然监听所有网卡。
 - HTTP `Host` 校验与 IP 白名单是两层不同边界：`trusted_hosts` 描述浏览器/代理可以使用哪些主机名，`allowed_networks` 描述哪些客户端来源网段可以访问。
-- 默认允许 `localhost`、`127.0.0.1`、`[::1]`、`mdns.hostname`（默认 `ai.local`）、配置的具体 bind host/IP，以及 `web_ui.external_base_url` 中的主机名。
+- 默认允许 `localhost`、`127.0.0.1`、`[::1]`、`mdns.hostname`（默认 `ai.local`）、配置的具体 bind host/IP，以及 `web_ui.external_base_url` 中的主机名。监听 `0.0.0.0` 或 `::` 时，也允许本机网卡的 IP 地址。程序在每个请求到来时现查这些地址，所以换 Wi‑Fi 不用重启。不在名单里的域名会被拒绝，这是对 DNS 重绑定的防护。不在本机的客户端即使用 IP 地址访问，也仍要出示[令牌](#令牌墙)。
 - 浏览器写操作另做同源校验（`403 cross_origin_write_blocked`）。无 `Origin` 的
   客户端放行。nginx 改写 `Host` 时设置 `web_ui.external_base_url` 或
   `trusted_hosts`（见 [故障排查 §19](troubleshooting.zh-CN.md#19-web-ui-里的按钮没反应浏览器里看到-403-cross_origin_write_blocked)）。
@@ -399,6 +399,7 @@ Web UI 监听的地址不只是本机时，令牌墙会要求客户端出示 `ne
 | `enabled`      | boolean / string | `"auto"`                | `true` 强制启用（`bind_interface` 是回环地址时仍不发布，只记一条警告）；`false` 强制禁用；`"auto"`（默认）= 自动检测 |
 | `hostname`     | string           | `ai.local`              | mDNS 主机名（发布后，局域网里的浏览器可访问 `http://ai.local:8080`）                                                 |
 | `service_name` | string           | `AI Intervention Agent` | DNS-SD 服务实例名（用于服务发现列表展示）。按 UTF-8 计最多 63 字节，不能含控制字符；否则不发布 mDNS，只记一条警告    |
+| `auto_refresh` | boolean          | `true`                  | 网络变了或电脑睡醒后，自动重新发布 mDNS，`ai.local` 不用重启服务就能继续用。`false` 只在启动时发布一次              |
 
 `enabled` 为 `"auto"` 时，只要 `bind_interface` 不是回环地址（`127.0.0.1`、`localhost`、`::1`），就自动启用 mDNS。
 默认值是 `127.0.0.1`，所以改成局域网地址之前什么都不会发布。程序优先选「看起来是物理网卡」的 IPv4 地址，
@@ -412,6 +413,12 @@ Web UI 监听的地址不只是本机时，令牌墙会要求客户端出示 `ne
 
 `enabled = true` 在回环地址上也不发布：程序记一条警告并跳过。这时 `web_ui.external_base_url` 留空的回退仍然用 mDNS
 主机名作通知点击链接，所以要同时把 `bind_interface` 改成局域网地址。
+
+mDNS 会跟着网络走。换了 Wi‑Fi、插拔网线、IP 变了、电脑从睡眠中醒来，程序会在约 10 秒内撤掉旧记录，
+按当时的网络重新发布。没发布成的（还没有网络，或 `Zeroconf()` 起不来）会再试：间隔 10、20、40、80、160、320 秒，
+之后每 10 分钟一次，直到发布成功，没有次数上限。同一轮的前六次失败会写日志并打印，之后只写进 DEBUG 日志；
+完全没有网络就等网络出现。换了网络或电脑睡醒，间隔从 10 秒重新算。重新发布用的是服务启动时读到的设置，
+所以改了 `mdns.*` 仍然要重启。`auto_refresh = false` 关掉这一切：只在启动时发布一次。
 
 ### `feedback`（反馈/超时）
 

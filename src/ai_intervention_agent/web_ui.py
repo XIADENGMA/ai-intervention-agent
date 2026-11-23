@@ -1529,6 +1529,7 @@ class WebFeedbackUI(
             daemon=True,
         )
         self._mdns_thread.start()
+        self._start_mdns_auto_refresh()
         self._start_lease_monitor()
 
         try:

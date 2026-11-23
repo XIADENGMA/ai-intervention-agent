@@ -47,7 +47,9 @@ release adds an external backend.
 `mdns.hostname`, `network_security.trusted_hosts`, plus
 `AI_INTERVENTION_AGENT_WEB_UI_HOST` and `AI_INTERVENTION_AGENT_WEB_UI_PORT`.
 The bind host, `mdns.hostname`, `external_base_url` and `trusted_hosts` set the
-accepted `Host` names. The port and `external_base_url` set the origins that may
+accepted `Host` names. A `bind_interface` of `0.0.0.0` or `::` also accepts the IP
+addresses of this computer's network cards, which the app reads for each request.
+The port and `external_base_url` set the origins that may
 write (see `cross_origin_write_blocked` in [troubleshooting.md](troubleshooting.md)).
 Restart the WSGI server after a change. If the config cannot be read, the app falls
 back to loopback and `ai.local`.

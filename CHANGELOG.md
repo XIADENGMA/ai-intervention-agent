@@ -27,6 +27,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   new `POST /api/session` then sets a cookie for 30 days.
 - The MCP server sends `X-API-Token` when `network_security.api_token` is set and the Web UI is not on
   this computer.
+- The Web UI publishes `ai.local` again by itself when the network changes (a Wi-Fi switch, a cable
+  plugged in or out, a new IP address) and when the computer wakes from sleep. The new record is out
+  within about 10 s. A failed try repeats 10, 20, 40, 80, 160 and 320 s later, then every 10 minutes
+  until it works, so a Web UI that runs for days is never left without `ai.local` after a bad hour.
+  The first six failures are logged; later ones only go to the debug log.
+  `mdns.auto_refresh = false` turns this off.
 
 ### Changed
 
@@ -277,6 +283,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   that a phone can open: the status route warns, and Bark leaves the click link out.
 - Build info reports `unknown` for an install that is not a git checkout of this project, and no
   longer runs `git` in a parent repository.
+- A Web UI on `0.0.0.0` or `::` now lets in a browser that opens it by an IP address of the
+  computer (`http://192.168.1.5:8080`), the sign-in included. It answered `400` before, so only
+  `ai.local` and `localhost` worked, and a network that blocks mDNS left no way in. The Web UI reads
+  the addresses of the network cards for each request, so a Wi-Fi switch needs no restart. A Web UI
+  on one address is unchanged, and a domain name that is not trusted is still refused.
+- `0:0:0:0:0:0:0:0` and `::0` in `trusted_hosts` no longer become a trusted name, like `::`.
 
 #### Docs
 

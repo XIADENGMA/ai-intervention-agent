@@ -10,8 +10,9 @@ import functools
 import json
 import re
 import secrets
+import socket
 import warnings
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Iterable, Iterator
 from ipaddress import (
     AddressValueError,
     IPv4Address,
@@ -26,6 +27,7 @@ from flask import Response, abort, g, has_request_context, request
 from flask.typing import ResponseReturnValue
 
 from ai_intervention_agent.enhanced_logging import EnhancedLogger
+from ai_intervention_agent.web_ui_auth import bind_host_is_wildcard
 from ai_intervention_agent.web_ui_mdns_utils import (
     MDNS_DEFAULT_HOSTNAME,
     normalize_mdns_hostname,
@@ -95,9 +97,120 @@ def _normalize_trusted_host_candidate(value: object) -> str | None:
         parsed_ip = ip_address(host)
     except ValueError:
         return host
+    if parsed_ip.is_unspecified:
+        # ``0:0:0:0:0:0:0:0`` and ``::0`` spell ``::`` too.
+        return None
     if parsed_ip.version == 6:
         return f"[{parsed_ip.compressed}]"
     return str(parsed_ip)
+
+
+def _address_as_host(text: str) -> str | None:
+    """A network card address, spelled as an entry of ``TRUSTED_HOSTS``; ``None`` if no client can use it.
+
+    The zone of a link-local IPv6 address (``fe80::1%en0``) is cut off: a ``Host`` header has none.
+    Loopback is left out because it is always trusted, and so are the unspecified and multicast
+    addresses, which name no computer.
+    """
+    try:
+        address = ip_address(text.partition("%")[0])
+    except ValueError:
+        return None
+    if address.is_unspecified or address.is_loopback or address.is_multicast:
+        return None
+    return f"[{address.compressed}]" if address.version == 6 else str(address)
+
+
+def this_computer_hosts() -> list[str]:
+    """The IP addresses that this computer's network cards have now, spelled as ``Host`` values.
+
+    The operating system answers on each call, and nobody may keep the answer: the list is another
+    one after a Wi-Fi switch or a cable plugged in or out. A card list that cannot be read gives an
+    empty list, so nothing extra is trusted.
+    """
+    try:
+        import psutil
+
+        cards = psutil.net_if_addrs()
+    except Exception as exc:
+        logger.debug(f"读取本机网卡地址失败，不额外信任任何 IP: {exc}")
+        return []
+    hosts: dict[str, None] = {}
+    for addresses in cards.values():
+        for card_address in addresses:
+            if card_address.family not in (socket.AF_INET, socket.AF_INET6):
+                continue
+            host = _address_as_host(card_address.address)
+            if host is not None:
+                hosts[host] = None
+    return list(hosts)
+
+
+class TrustedHosts(Collection[str]):
+    """The ``Host`` values that the Web UI answers to: what Flask reads as ``TRUSTED_HOSTS``.
+
+    ``names`` are fixed when the app is built. When ``this_computer`` is true, the IP addresses
+    of this computer's network cards count as well. They are read each time something walks the
+    collection, so an address that the computer gets after a Wi-Fi switch is trusted at once and
+    an address that it gave up is not trusted any more. Werkzeug walks the collection for each
+    request and stops at the first match: a request for a fixed name (``localhost``,
+    ``ai.local``) never reads the addresses.
+
+    Why trust them: a Web UI that listens on ``0.0.0.0`` has one way left when ``ai.local`` does
+    not resolve, a browser that opens ``http://<IP address of this computer>:<port>``. The check
+    of ``Host`` is the defence against DNS rebinding: a page of another site gets a domain name
+    to point at this computer, and then reads the answers as if it were the Web UI. That attack
+    sends its own domain name in ``Host``, and no domain name comes from the network cards. A
+    page of another site can send a request to the address itself, with this very ``Host``, but
+    the browser does not let it read the answer, and ``reject_cross_origin_writes`` refuses a
+    request that writes.
+
+    The collection is never empty (an empty ``TRUSTED_HOSTS`` trusts every ``Host``), and it is
+    true without reading the network cards.
+    """
+
+    def __init__(self, names: Iterable[str], *, this_computer: bool = False) -> None:
+        self._names = tuple(names)
+        if not self._names:
+            raise ValueError("an empty list of trusted hosts trusts every Host")
+        self._this_computer = this_computer
+
+    @property
+    def names(self) -> tuple[str, ...]:
+        """The fixed names, in the order they were given."""
+        return self._names
+
+    @property
+    def this_computer(self) -> bool:
+        """Do the addresses of this computer's network cards count too?"""
+        return self._this_computer
+
+    def __iter__(self) -> Iterator[str]:
+        yield from self._names
+        if self._this_computer:
+            yield from this_computer_hosts()
+
+    def __contains__(self, item: object) -> bool:
+        return any(item == entry for entry in self)
+
+    def __len__(self) -> int:
+        return sum(1 for _ in self)
+
+    def __bool__(self) -> bool:
+        return True
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, TrustedHosts):
+            return NotImplemented
+        return (self._names, self._this_computer) == (
+            other._names,
+            other._this_computer,
+        )
+
+    def __repr__(self) -> str:
+        return (
+            f"TrustedHosts({list(self._names)!r}, this_computer={self._this_computer})"
+        )
 
 
 def build_trusted_hosts(
@@ -106,8 +219,13 @@ def build_trusted_hosts(
     mdns_hostname: str | None = MDNS_DEFAULT_HOSTNAME,
     external_base_url: str = "",
     configured_trusted_hosts: list[str] | tuple[str, ...] | None = None,
-) -> list[str]:
-    """Build the concrete host allowlist for Flask ``TRUSTED_HOSTS``."""
+) -> TrustedHosts:
+    """Build the allowlist of ``Host`` values for Flask ``TRUSTED_HOSTS``.
+
+    The fixed names are the loopback names, the bind address, the mDNS name, the host of
+    ``external_base_url`` and the configured entries. A Web UI that listens on every address
+    (``0.0.0.0``, ``::``) also trusts the IP addresses of this computer; ``TrustedHosts`` says why.
+    """
     candidates: list[object] = [*_LOOPBACK_TRUSTED_HOSTS, host]
 
     normalized_mdns = normalize_mdns_hostname(mdns_hostname)
@@ -126,7 +244,7 @@ def build_trusted_hosts(
             continue
         trusted_hosts.append(normalized)
         seen.add(normalized)
-    return trusted_hosts
+    return TrustedHosts(trusted_hosts, this_computer=bind_host_is_wildcard(host))
 
 
 _SAFE_HTTP_METHODS: frozenset[str] = frozenset({"GET", "HEAD", "OPTIONS"})

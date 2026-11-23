@@ -123,7 +123,7 @@ Bark goes straight to `bark_url`. It does not read `HTTP_PROXY`, `HTTPS_PROXY`, 
 **Symptom**: `http://ai.local:8080` fails on the phone, but `http://<laptop-IP>:8080` works.
 
 **Cause**: mDNS publishes only when `network_security.bind_interface` is your LAN IP
-or `0.0.0.0`, not `127.0.0.1` (`bind_interface` is under `[network_security]`; `web_ui.host` does not choose the listen address). Sleep or multicast-filtered Wi‑Fi can drop the record. Open the page by its IP address instead (it works when `bind_interface` is `"0.0.0.0"` or your LAN IP).
+or `0.0.0.0`, not `127.0.0.1` (`bind_interface` is under `[network_security]`; `web_ui.host` does not choose the listen address). After a Wi‑Fi switch, a cable plugged in or out, a new IP address or a wake from sleep, the agent publishes the record again by itself within about 10 seconds (`mdns.auto_refresh`, on by default): wait that long, then try again. Multicast-filtered Wi‑Fi (client isolation on a guest or hotel network, for example) still drops it. Open the page by its IP address instead. With `bind_interface` set to `"0.0.0.0"`, every address of the computer works, also one that a new network just gave it, because the Web UI reads the addresses of the network cards for each request. With your LAN IP in `bind_interface`, only that address works. A phone is not this computer, so the page asks it once for `network_security.api_token`.
 
 ## 6. “Open the config file in an editor” does nothing or opens the wrong app
 

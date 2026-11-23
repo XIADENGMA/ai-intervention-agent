@@ -194,6 +194,7 @@ class MdnsSectionConfig(BaseModel):
     enabled: SafeBool | str = "auto"
     hostname: SafeStr = "ai.local"
     service_name: SafeStr = "AI Intervention Agent"
+    auto_refresh: SafeBool = True
 
 
 class NetworkSecuritySectionConfig(BaseModel):

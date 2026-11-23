@@ -160,6 +160,8 @@ blocked_ips = []
 #
 # Web UI 会自动信任 localhost、127.0.0.1、::1、具体 bind_interface、
 # mdns.hostname（默认 ai.local）以及 web_ui.external_base_url 的主机名。
+# bind_interface 为 0.0.0.0 或 :: 时，还会信任本机网卡此刻的 IP 地址
+# （每个请求现查，换网络不用重启），所以 http://<本机 IP>:<端口> 也能打开。
 # 只有在反向代理、自定义 DNS、隧道域名或 VS Code 自定义 serverUrl 使用
 # 其它主机名时，才需要在这里追加“具体 Host”。
 #
@@ -168,8 +170,12 @@ blocked_ips = []
 #
 # The Web UI automatically trusts localhost, 127.0.0.1, ::1, a concrete
 # bind_interface, mdns.hostname (default ai.local), and the hostname from
-# web_ui.external_base_url. Add entries here only for reverse proxies, custom
-# DNS names, tunnel domains, or VS Code custom serverUrl hosts.
+# web_ui.external_base_url. When bind_interface is 0.0.0.0 or ::, it also
+# trusts the IP addresses that this computer's network cards have when each
+# request arrives (a network switch needs no restart), so
+# http://<IP of this computer>:<port> opens too. Add entries here only for
+# reverse proxies, custom DNS names, tunnel domains, or VS Code custom
+# serverUrl hosts.
 #
 # Wildcards/suffixes are intentionally unsupported. Do not add 0.0.0.0 or ::;
 # those are listen addresses, not request Host values.
@@ -273,6 +279,11 @@ hostname = "ai.local"
 # DNS-SD 服务实例名 / DNS-SD service instance name (for service discovery, e.g. avahi-browse / dns-sd)
 # 按 UTF-8 计最多 63 字节，不能含控制字符，否则不发布 mDNS / At most 63 bytes in UTF-8 and no control characters, otherwise mDNS is not published
 service_name = "AI Intervention Agent"
+# 换了网络（换 Wi-Fi、插拔网线、IP 变了）或电脑睡醒后，自动重新发布 mDNS，ai.local 不用重启服务就能继续用
+# After the network changes (another Wi-Fi, a cable plugged or unplugged, a new IP) or the computer wakes up, publish mDNS again, so ai.local keeps working without a restart
+# - true: 自动重新发布 / Publish again automatically
+# - false: 只在启动时发布一次 / Publish once, at start
+auto_refresh = true
 
 # ──────────────────────────────────────────────
 # 反馈配置 / Feedback Settings

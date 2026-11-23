@@ -112,7 +112,8 @@ Bark 直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY`
 
 **原因**：`network_security.bind_interface` 必须是局域网 IP 或 `0.0.0.0`，不能是
 `127.0.0.1`（`bind_interface` 在 `[network_security]` 下；`web_ui.host` 不决定监听地址）。
-休眠或屏蔽组播的 Wi‑Fi 会丢掉这条记录。这时改用 IP 地址打开页面（`bind_interface` 为 `"0.0.0.0"` 或你的局域网 IP 时可用）。
+换了 Wi‑Fi、插拔网线、IP 变了、电脑睡醒后，程序会在约 10 秒内自己重新发布这条记录（`mdns.auto_refresh`，默认开）：等一会儿再试。
+屏蔽组播的 Wi‑Fi（例如访客网络、酒店网络的客户端隔离）仍然会丢掉它。这时改用 IP 地址打开页面。`bind_interface` 为 `"0.0.0.0"` 时，本机的任何地址都能用，刚换网络得到的新地址也行，因为 Web UI 在每个请求到来时现查网卡地址；`bind_interface` 写的是局域网 IP 时，只有那一个地址能用。手机不在本机，页面会让它用 `network_security.api_token` 登录一次。
 
 ## 6. 「用编辑器打开配置文件」没反应，或打开了不对的程序
 

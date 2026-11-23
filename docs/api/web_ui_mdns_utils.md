@@ -15,3 +15,25 @@
 ### `_list_non_loopback_ipv4(prefer_physical: bool = True) -> list[str]`
 
 ### `detect_best_publish_ipv4(bind_interface: str) -> str | None`
+
+### `mdns_auto_refresh(value: Any) -> bool`
+
+### `network_addresses() -> tuple[str, ...]`
+
+### `watch_network(snapshot: Callable[[], NetworkSnapshot], phase: Callable[[], tuple[MdnsPhase, NetworkSnapshot | None]], refresh: Callable[[str], MdnsOutcome], stop: threading.Event) -> None`
+
+## Classes
+
+### `class NetworkSnapshot`
+
+### `class _Backoff`
+
+#### Methods
+
+##### `__init__(self) -> None`
+
+##### `reset(self) -> None`
+
+##### `failed(self, now: float, network: NetworkSnapshot) -> None`
+
+##### `waiting(self, now: float) -> bool`

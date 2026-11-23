@@ -44,6 +44,7 @@ gunicorn 'ai_intervention_agent.web_ui_wsgi:create_app()' \
 `mdns.hostname`、`network_security.trusted_hosts`，以及
 `AI_INTERVENTION_AGENT_WEB_UI_HOST`、`AI_INTERVENTION_AGENT_WEB_UI_PORT`。
 绑定主机、`mdns.hostname`、`external_base_url` 和 `trusted_hosts` 决定接受的 `Host`；
+`bind_interface` 为 `0.0.0.0` 或 `::` 时，还接受本机网卡的 IP 地址，应用在每个请求到来时现查；
 端口和 `external_base_url` 决定哪些来源可以发写请求（见
 [troubleshooting.zh-CN.md](troubleshooting.zh-CN.md) 里的 `cross_origin_write_blocked`）。
 改后需重启 WSGI 服务。读不到配置时，应用回退到回环地址与 `ai.local`。

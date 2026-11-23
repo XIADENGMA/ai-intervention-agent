@@ -18,9 +18,29 @@ or an absolute URL such as ``https://ai.example.com:8443``. Wildcard bind
 addresses are excluded because they are listen addresses, not request
 authority values.
 
-### `build_trusted_hosts() -> list[str]`
+### `_address_as_host(text: str) -> str | None`
 
-Build the concrete host allowlist for Flask ``TRUSTED_HOSTS``.
+A network card address, spelled as an entry of ``TRUSTED_HOSTS``; ``None`` if no client can use it.
+
+The zone of a link-local IPv6 address (``fe80::1%en0``) is cut off: a ``Host`` header has none.
+Loopback is left out because it is always trusted, and so are the unspecified and multicast
+addresses, which name no computer.
+
+### `this_computer_hosts() -> list[str]`
+
+The IP addresses that this computer's network cards have now, spelled as ``Host`` values.
+
+The operating system answers on each call, and nobody may keep the answer: the list is another
+one after a Wi-Fi switch or a cable plugged in or out. A card list that cannot be read gives an
+empty list, so nothing extra is trusted.
+
+### `build_trusted_hosts() -> TrustedHosts`
+
+Build the allowlist of ``Host`` values for Flask ``TRUSTED_HOSTS``.
+
+The fixed names are the loopback names, the bind address, the mDNS name, the host of
+``external_base_url`` and the configured entries. A Web UI that listens on every address
+(``0.0.0.0``, ``::``) also trusts the IP addresses of this computer; ``TrustedHosts`` says why.
 
 ### `_may_change_state(method: str, path: str) -> bool`
 
@@ -101,6 +121,41 @@ missing or fails the probe is left alone too.
 Lazy proxy kept patchable for tests and security helpers.
 
 ## 类
+
+### `class TrustedHosts`
+
+The ``Host`` values that the Web UI answers to: what Flask reads as ``TRUSTED_HOSTS``.
+
+``names`` are fixed when the app is built. When ``this_computer`` is true, the IP addresses
+of this computer's network cards count as well. They are read each time something walks the
+collection, so an address that the computer gets after a Wi-Fi switch is trusted at once and
+an address that it gave up is not trusted any more. Werkzeug walks the collection for each
+request and stops at the first match: a request for a fixed name (``localhost``,
+``ai.local``) never reads the addresses.
+
+Why trust them: a Web UI that listens on ``0.0.0.0`` has one way left when ``ai.local`` does
+not resolve, a browser that opens ``http://<IP address of this computer>:<port>``. The check
+of ``Host`` is the defence against DNS rebinding: a page of another site gets a domain name
+to point at this computer, and then reads the answers as if it were the Web UI. That attack
+sends its own domain name in ``Host``, and no domain name comes from the network cards. A
+page of another site can send a request to the address itself, with this very ``Host``, but
+the browser does not let it read the answer, and ``reject_cross_origin_writes`` refuses a
+request that writes.
+
+The collection is never empty (an empty ``TRUSTED_HOSTS`` trusts every ``Host``), and it is
+true without reading the network cards.
+
+#### 方法
+
+##### `__init__(self, names: Iterable[str]) -> None`
+
+##### `names(self) -> tuple[str, ...]`
+
+The fixed names, in the order they were given.
+
+##### `this_computer(self) -> bool`
+
+Do the addresses of this computer's network cards count too?
 
 ### `class SecurityMixin`
 

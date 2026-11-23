@@ -14,7 +14,9 @@ command-line arguments (``network_security.bind_interface``, ``web_ui.port``,
 ``network_security.trusted_hosts``), read once when the app is first built. The
 bind host, ``mdns.hostname``, ``external_base_url`` and ``trusted_hosts`` set the
 accepted ``Host`` names. The port and ``external_base_url`` set the origins that
-may write.
+may write. A bind on every address (``0.0.0.0``, ``::``) also accepts the IP
+addresses of this computer's network cards, which are read for each request and
+not when the app is built.
 """
 
 from __future__ import annotations
