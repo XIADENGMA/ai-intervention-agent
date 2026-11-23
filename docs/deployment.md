@@ -9,6 +9,10 @@ This is the default. `WebFeedbackUI.run()` uses Flask's built-in server with
 local or LAN address, serves one user and exits cleanly. A bind outside loopback turns on the
 [token wall](#token-wall).
 
+The MCP server starts the Web UI with `--exit-when-unused`: it exits by itself when no MCP
+process holds a lease on it (see [`architecture.md`](architecture.md)). A Web UI that you
+start by hand does not take that flag and keeps running until you stop it.
+
 Use it for the local CLI, `uvx`, VS Code, Cursor, Claude Desktop and SSH tunnels.
 
 ## WSGI / Reverse Proxy Profile

@@ -259,6 +259,9 @@ CASES = [
         {"editor": "system"},
         stub_the_editor_launch,
     ),
+    # a Web UI that a person started does not exit when its last lease is given back
+    Case("POST", "/api/lease", {"holder": "r1092-holder"}),
+    Case("POST", "/api/lease/release", {"holder": "r1092-holder"}),
     # no token is set here, so the route reads the key and answers 401
     Case("POST", "/api/session", {"token": "r1092-token"}),
 ]

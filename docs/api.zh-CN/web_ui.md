@@ -109,7 +109,7 @@ itself is left alone, and so is our own override: calling this again is a no-op.
 只改错误处理，不动编码，所以在 UTF-8 的终端里输出和以前完全一样。流不支持
 ``reconfigure``（被替换成别的对象，或者是 ``None``）时什么都不做。
 
-### `web_feedback_ui(prompt: str, predefined_options: list[str] | None = None, task_id: str | None = None, auto_resubmit_timeout: int = AUTO_RESUBMIT_TIMEOUT_DEFAULT, output_file: str | None = None, host: str = DEFAULT_BIND_INTERFACE, port: int = 8080, external_base_url: str = '', mdns_hostname: str = MDNS_DEFAULT_HOSTNAME, trusted_hosts: list[str] | None = None) -> FeedbackResult | None`
+### `web_feedback_ui(prompt: str, predefined_options: list[str] | None = None, task_id: str | None = None, auto_resubmit_timeout: int = AUTO_RESUBMIT_TIMEOUT_DEFAULT, output_file: str | None = None, host: str = DEFAULT_BIND_INTERFACE, port: int = 8080, external_base_url: str = '', mdns_hostname: str = MDNS_DEFAULT_HOSTNAME, trusted_hosts: list[str] | None = None, exit_when_unused: bool = False) -> FeedbackResult | None`
 
 创建 ``WebFeedbackUI`` 并 ``run()``；可选把结果写入 ``output_file``（JSON）。
 
@@ -126,9 +126,12 @@ Flask Web 反馈界面：安全头、任务与反馈 API、静态资源、系统
 
 #### 方法
 
-##### `__init__(self, prompt: str, predefined_options: list[str] | None = None, task_id: str | None = None, auto_resubmit_timeout: int = AUTO_RESUBMIT_TIMEOUT_DEFAULT, host: str = DEFAULT_BIND_INTERFACE, port: int = 8080, external_base_url: str = '', mdns_hostname: str = MDNS_DEFAULT_HOSTNAME, trusted_hosts: list[str] | None = None)`
+##### `__init__(self, prompt: str, predefined_options: list[str] | None = None, task_id: str | None = None, auto_resubmit_timeout: int = AUTO_RESUBMIT_TIMEOUT_DEFAULT, host: str = DEFAULT_BIND_INTERFACE, port: int = 8080, external_base_url: str = '', mdns_hostname: str = MDNS_DEFAULT_HOSTNAME, trusted_hosts: list[str] | None = None, exit_when_unused: bool = False)`
 
 初始化 Flask 应用、安全策略、路由
+
+``exit_when_unused`` 为真时，所有租约结束一小段时间后本进程自己退出（见
+``web_ui_lease``）。MCP 服务拉起 Web UI 时设它；手动启动的 Web UI 保持默认的假。
 
 ##### `setup_routes(self) -> None`
 
@@ -139,6 +142,9 @@ Flask Web 反馈界面：安全头、任务与反馈 API、静态资源、系统
 ##### `shutdown_server(self) -> None`
 
 向本进程发送 SIGINT，触发 Flask 优雅退出。
+
+启动者把 SIGINT 设成了“忽略”时（非交互 shell 里的后台任务就是这样），
+SIGINT 没有任何效果，进程停不下来。这时改发 SIGTERM：``run()`` 对它做同样的优雅退出。
 
 ##### `update_content(self, new_prompt: str, new_options: list[str] | None = None, new_task_id: str | None = None) -> None`
 

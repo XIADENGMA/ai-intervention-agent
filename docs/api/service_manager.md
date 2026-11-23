@@ -42,6 +42,12 @@
 
 ### `unregister_pre_shutdown_hook(hook: Callable[[], None]) -> None`
 
+### `keep_web_ui_lease(config: WebUIConfig) -> None`
+
+### `release_web_ui_lease() -> dict[str, Any] | None`
+
+### `_others_still_use_web_ui(answer: dict[str, Any] | None) -> bool`
+
 ### `invalidate_web_ui_config_cache() -> None`
 
 ### `get_web_ui_config() -> tuple[WebUIConfig, int]`
@@ -49,6 +55,8 @@
 ### `_web_ui_child_env() -> dict[str, str]`
 
 ### `_get_web_ui_log_path(script_dir: Path) -> Path | None`
+
+### `_detached_spawn_kwargs(platform: str = sys.platform) -> dict[str, Any]`
 
 ### `_is_port_available(host: str, port: int) -> bool`
 
@@ -73,6 +81,8 @@
 ##### `register_process(self, name: str, process: subprocess.Popen, config: WebUIConfig) -> None`
 
 ##### `unregister_process(self, name: str) -> None`
+
+##### `forget_process(self, name: str) -> None`
 
 ##### `get_process(self, name: str) -> subprocess.Popen | None`
 

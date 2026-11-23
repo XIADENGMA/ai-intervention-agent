@@ -19,6 +19,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   box for each of the eleven Bark keys. It is closed until you open it and hidden while Bark is off.
 - New `[feedback]` keys (`resubmit_followups`, `resubmit_mode`, `prompt_suffix_presets`) vary the
   resubmit prompt by round and the answer suffix by task kind. The defaults keep the old texts.
+- The Web UI takes `--exit-when-unused`: it exits when no MCP process holds a lease on it. The MCP
+  server sets it; a Web UI that you start by hand never exits by itself. MCP processes hold leases
+  with the new `POST /api/lease` and `POST /api/lease/release`.
 - A Web UI that listens beyond this computer shows a sign-in page to a browser that has no token. The
   visitor pastes `network_security.api_token`, or opens `http://<address>:<port>/#token=<token>`. The
   new `POST /api/session` then sets a cookie for 30 days.
@@ -211,6 +214,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 #### MCP server and API
 
+- The Web UI that the MCP server starts stays up while any MCP process uses it, and exits by itself
+  after the last one is gone. A killed MCP process no longer leaves a Web UI that never exits, and
+  closing one IDE window no longer stops a Web UI that another window uses (macOS and Linux).
+- `POST /api/close` and the exit of an unused Web UI also work when the program that started the
+  Web UI ignores `SIGINT`, as a background job of a shell script does.
 - `aiia://server/info` names the process that holds the task queue (`held_by`) and reports its
   `total`, `pending` and `active` counts when the Web UI holds it.
 - API error text follows the best supported language of `Accept-Language`; without a supported one,

@@ -32,6 +32,13 @@
 （新版本的功能可能还没生效）。要换成当前版本，请停掉旧的 Web UI 进程，或把 `web_ui.port`
 换成别的端口。
 
+**Web UI 会活多久**：MCP 服务拉起的 Web UI，只要还有一个 MCP 进程在用它就一直在。每个 MCP
+进程每 10 秒向它续一次租约，退出时把租约还回去。最后一个 MCP 进程退出时，Web UI 随之退出。
+没人续的租约 30 秒后结束，最后一个租约结束 10 秒后 Web UI 退出：对最后一个 MCP 进程执行
+`kill -9` 后，大约 40 秒内 Web UI 就没了。在 macOS 和 Linux 上，关掉一个 IDE 窗口不会停掉
+另一个窗口还在用的 Web UI。你手动启动的 Web UI 不会自己退出，没有租约功能的旧版本启动的
+Web UI 也不会：这两种要自己停。
+
 **症状**（`process_exited`）：`Web 服务进程启动后退出了（退出码 N），没有开始监听端口 8080。原因写在它的日志里：…/logs/web_ui.log`。
 请看 `web_ui.log`。进程启动得慢但没有退出时，15 秒后仍会以 `Web 服务启动超时 (15秒)` 失败。
 
@@ -49,8 +56,8 @@ uvx ai-intervention-agent --print-config  # uvx 同样适用
 #   port = 8181
 
 # C: 腾出端口
-pkill -f ai-intervention-agent || true
-lsof -nP -iTCP:8080 -sTCP:LISTEN
+pkill -f ai-intervention-agent || true   # 停掉 MCP 进程；它们的 Web UI 会自己退出
+lsof -nP -iTCP:8080 -sTCP:LISTEN         # 一分钟后仍在监听的进程：手动停掉
 ```
 
 改端口后同步 VS Code 的 `ai-intervention-agent.serverUrl`（如
@@ -84,7 +91,7 @@ lsof -nP -iTCP:8080 -sTCP:LISTEN
    [`Last-Event-ID`][sse] 重放漏掉的事件。
 2. 运行 `curl http://127.0.0.1:8080/api/tasks`。服务端的列表里有这个任务的话，浏览器硬刷新。
 3. 看 MCP 日志。端口被占，或有外来程序响应 `/api/health` 的话，见 §1。
-   残留的 Web UI 版本不一致的话，停掉它，或换一个端口。
+   别的版本的 Web UI 占着端口的话，停掉它，或换一个端口。
 
 [sse]: https://html.spec.whatwg.org/multipage/server-sent-events.html#concept-event-stream-last-event-id
 

@@ -656,13 +656,18 @@ def _install_exit_safety_net() -> None:
 
 
 def _close_tasks_then_die(signum: int, frame: Any) -> None:
-    """SIGTERM：先关在等任务，再恢复默认处理并重新发送信号。
+    """SIGTERM：先关在等任务，再还 Web UI 的租约，最后恢复默认处理并重新发送信号。
 
-    无 handler 时 atexit 不跑。关任务后退出码仍为 -15，不等 stdin 上的阻塞线程。
+    无 handler 时 atexit 不跑，``cleanup_all`` 也不会跑，所以租约要在这里还：本进程是最后
+    一个持有者时，Web UI 随之退出；还有别的进程在用，它就留着。关任务后退出码仍为 -15，
+    不等 stdin 上的阻塞线程。
     """
     del frame
     try:
-        _close_inflight_tasks_sync()
+        try:
+            _close_inflight_tasks_sync()
+        finally:
+            service_manager.release_web_ui_lease()
     finally:
         signal.signal(signum, signal.SIG_DFL)
         os.kill(os.getpid(), signum)

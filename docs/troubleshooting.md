@@ -37,6 +37,15 @@ A Web UI of another version on the port is not a failure: the MCP server reuses 
 and logs one `WARNING` (new features may be missing). To switch to the current
 version, stop the old Web UI process or change `web_ui.port`.
 
+**How long the Web UI stays up**: The Web UI that the MCP server starts stays up while at
+least one MCP process uses it. Each MCP process renews a lease on it every 10 seconds and
+gives the lease back when it exits. When the last MCP process exits, the Web UI exits with it.
+A lease that nobody renews ends after 30 seconds, and the Web UI exits 10 seconds after the
+last lease has ended: after `kill -9` on the last MCP process it is gone in about 40 seconds.
+On macOS and Linux, closing one IDE window does not stop a Web UI that another window uses.
+A Web UI that you start by hand never exits by itself, and neither does one from a release
+that has no leases: stop those yourself.
+
 **Symptom** (`process_exited`): `Web 服务进程启动后退出了（退出码 N），没有开始监听端口 8080。原因写在它的日志里：…/logs/web_ui.log`
 ("the Web service process exited after it started (exit code N) and did not listen on port 8080;
 the reason is in its log").
@@ -57,8 +66,8 @@ uvx ai-intervention-agent --print-config  # same via uvx
 #   port = 8181
 
 # C: free the port
-pkill -f ai-intervention-agent || true
-lsof -nP -iTCP:8080 -sTCP:LISTEN
+pkill -f ai-intervention-agent || true   # stops the MCP processes; their Web UI exits by itself
+lsof -nP -iTCP:8080 -sTCP:LISTEN         # a process that still listens after a minute: stop it by hand
 ```
 
 Update `ai-intervention-agent.serverUrl` when you change the port (for example
@@ -94,7 +103,7 @@ Update `ai-intervention-agent.serverUrl` when you change the port (for example
    the server replays the missed events by [`Last-Event-ID`][sse].
 2. Run `curl http://127.0.0.1:8080/api/tasks`. If the task is in the list, hard-reload the browser.
 3. Read the MCP log. If the port is taken, or a foreign program answers `/api/health`, see §1.
-   If an orphan Web UI has a different version, stop it or change the port.
+   If a Web UI of another version keeps the port, stop it or change the port.
 
 [sse]: https://html.spec.whatwg.org/multipage/server-sent-events.html#concept-event-stream-last-event-id
 

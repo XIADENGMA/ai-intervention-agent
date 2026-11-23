@@ -152,6 +152,9 @@ def _async_says_running(port: int, monkeypatch: pytest.MonkeyPatch) -> bool:
     """``ensure_web_ui_running`` returned without trying to start a Web UI."""
     start = MagicMock()
     monkeypatch.setattr(sm, "start_web_service", start)
+    # A Web UI that is ours also gets a lease request. That request has its own tests; this
+    # test counts what the identity check sends.
+    monkeypatch.setattr(sm, "keep_web_ui_lease", MagicMock())
 
     async def main() -> None:
         # a client per event loop: the module-level one stays bound to the first loop
@@ -438,12 +441,17 @@ class TestAnotherVersionIsReportedNotRefused:
 class TestAForeignProgramBlocksTheStart:
     @pytest.fixture
     def no_process(self, monkeypatch: pytest.MonkeyPatch) -> MagicMock:
-        """The real start path, but nothing may be spawned and no notification set-up runs."""
+        """The real start path, but nothing may be spawned and no notification set-up runs.
+
+        The lease request has its own tests. It arrives later than the checks, so it would
+        make the request lists below depend on timing.
+        """
         popen = MagicMock(side_effect=AssertionError("a Web UI process was started"))
         monkeypatch.setattr(sm.subprocess, "Popen", popen)
         monkeypatch.setattr(
             sm, "_ensure_notification_system_loaded", lambda: (None, None)
         )
+        monkeypatch.setattr(sm, "keep_web_ui_lease", MagicMock())
         return popen
 
     def test_ensure_web_ui_running_raises_port_in_use(

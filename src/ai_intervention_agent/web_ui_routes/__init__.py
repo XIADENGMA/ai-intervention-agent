@@ -6,6 +6,7 @@
 
 from ai_intervention_agent.web_ui_routes.auth import AuthRoutesMixin
 from ai_intervention_agent.web_ui_routes.feedback import FeedbackRoutesMixin
+from ai_intervention_agent.web_ui_routes.lease import LeaseRoutesMixin
 from ai_intervention_agent.web_ui_routes.notification import NotificationRoutesMixin
 from ai_intervention_agent.web_ui_routes.skills import SkillRoutesMixin
 from ai_intervention_agent.web_ui_routes.static import StaticRoutesMixin
@@ -15,6 +16,7 @@ from ai_intervention_agent.web_ui_routes.task import TaskRoutesMixin
 __all__ = [
     "AuthRoutesMixin",
     "FeedbackRoutesMixin",
+    "LeaseRoutesMixin",
     "NotificationRoutesMixin",
     "SkillRoutesMixin",
     "StaticRoutesMixin",

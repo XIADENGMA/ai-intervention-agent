@@ -3568,9 +3568,33 @@ class TestShutdownServer(unittest.TestCase):
         from ai_intervention_agent.web_ui import WebFeedbackUI
 
         ui = WebFeedbackUI(prompt="shutdown", port=18931)
-        with patch("ai_intervention_agent.web_ui.os.kill") as mock_kill:
+        with (
+            patch(
+                "ai_intervention_agent.web_ui.signal.getsignal",
+                return_value=signal.default_int_handler,
+            ),
+            patch("ai_intervention_agent.web_ui.os.kill") as mock_kill,
+        ):
             ui.shutdown_server()
             mock_kill.assert_called_once_with(os.getpid(), signal.SIGINT)
+
+    def test_shutdown_sends_sigterm_when_sigint_is_ignored(self):
+        """后台任务启动的进程忽略 SIGINT；发 SIGINT 它不会停，所以改发 SIGTERM。"""
+        import os
+        import signal
+
+        from ai_intervention_agent.web_ui import WebFeedbackUI
+
+        ui = WebFeedbackUI(prompt="shutdown", port=18931)
+        with (
+            patch(
+                "ai_intervention_agent.web_ui.signal.getsignal",
+                return_value=signal.SIG_IGN,
+            ),
+            patch("ai_intervention_agent.web_ui.os.kill") as mock_kill,
+        ):
+            ui.shutdown_server()
+            mock_kill.assert_called_once_with(os.getpid(), signal.SIGTERM)
 
 
 # ──────────────────────────────────────────────────────────

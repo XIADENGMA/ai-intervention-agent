@@ -120,6 +120,7 @@ class TestPublicPaths:
             "/api/events",
             "/api/config",
             "/api/close",
+            "/api/lease",
             "/api/get-notification-config",
             "/api/system/recent-logs",
             "/api/health/",

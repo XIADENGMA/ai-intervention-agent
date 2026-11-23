@@ -7,6 +7,10 @@ Web UI 的两种运行方式：默认桌面进程，或反向代理后的 WSGI�
 这是默认方式。`WebFeedbackUI.run()` 使用 Flask 内置 server，`debug=False`、
 `use_reloader=False`。它启动快，绑定配置的本机或局域网地址，只服务一个用户，退出时干净。绑定到回环地址以外时，会启用[令牌墙](#令牌墙)。
 
+MCP 服务用 `--exit-when-unused` 启动 Web UI：没有 MCP 进程持有租约时，它自己退出
+（见 [`architecture.zh-CN.md`](architecture.zh-CN.md)）。你手动启动的 Web UI 不带这个参数，
+会一直运行到你停掉它。
+
 适用于本地 CLI、`uvx`、VS Code、Cursor、Claude Desktop 和 SSH 隧道。
 
 ## WSGI / 反向代理 Profile

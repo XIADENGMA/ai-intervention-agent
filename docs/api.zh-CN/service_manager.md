@@ -154,6 +154,23 @@ HTTP /api/health 检查，验证服务是否正常。
 
 取消 ``register_pre_shutdown_hook`` 登记的回调；未登记则不做任何事。
 
+### `keep_web_ui_lease(config: WebUIConfig) -> None`
+
+告诉 ``config`` 指向的 Web UI“本进程在用你”，并在后台持续续租。立即返回。
+
+``ensure_web_ui_running`` 每次确认 Web UI 在运行时调用。失败只记日志，不影响调用方。
+
+### `release_web_ui_lease() -> dict[str, Any] | None`
+
+停止续租并释放租约，返回 Web UI 的答复（``{"leases": 还有效的租约数, "exiting": …}``）。
+
+本进程没持有租约、或 Web UI 没答复时返回 ``None``。退出路径（``cleanup_all``、SIGTERM 收尾）
+调用；重复调用什么都不做。
+
+### `_others_still_use_web_ui(answer: dict[str, Any] | None) -> bool`
+
+``release_web_ui_lease`` 的答复是否说明还有别的进程持有有效租约。
+
 ### `invalidate_web_ui_config_cache() -> None`
 
 清空 ``get_web_ui_config()`` 的 TTL 缓存（公开 helper）。
@@ -201,6 +218,13 @@ emoji 提示编码不了就抛 ``UnicodeEncodeError``，进程在服务器起来
 获取 Web UI 子进程日志文件路径，自动创建 logs 目录并截断过大文件。
 
 logs 目录建不出来（例如包目录只读）时返回 ``None``，调用方丢弃子进程日志。
+
+### `_detached_spawn_kwargs(platform: str = sys.platform) -> dict[str, Any]`
+
+``Popen`` 的参数：让 Web UI 进到自己的会话里（只在 POSIX 上）。
+
+不这样做，Web UI 和启动它的 MCP 进程同属一个进程组；宿主对进程组发的信号（关窗口、
+Ctrl-C）会连它一起带走，别的窗口正在用它。Windows 没有这个参数，行为不变。
 
 ### `_is_port_available(host: str, port: int) -> bool`
 
@@ -266,6 +290,13 @@ singleton lookup；未传入时保持历史行为。
 ##### `register_process(self, name: str, process: subprocess.Popen, config: WebUIConfig) -> None`
 
 ##### `unregister_process(self, name: str) -> None`
+
+##### `forget_process(self, name: str) -> None`
+
+不再管这个进程：既不发信号也不等它退出，只关掉本进程这一侧的管道并注销。
+
+别的 MCP 进程还在用这个 Web UI 时调用。Web UI 在自己的会话里，本进程退出后由
+init 接管；最后一个持有者走后它自己退出。
 
 ##### `get_process(self, name: str) -> subprocess.Popen | None`
 

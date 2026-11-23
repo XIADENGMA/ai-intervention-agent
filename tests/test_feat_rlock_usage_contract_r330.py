@@ -15,7 +15,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SRC = REPO_ROOT / "src" / "ai_intervention_agent"
 
 
-# 已审查的 RLock 使用白名单 (file_rel_path, line_substring)，4 处
+# 已审查的 RLock 使用白名单 (file_rel_path, line_substring)，5 处
 # 任何变更必须经过 audit + 更新本列表 + 在源代码附近注释 rationale
 ALLOWED_RLOCK_SITES = frozenset(
     {
@@ -31,6 +31,10 @@ ALLOWED_RLOCK_SITES = frozenset(
         # (4) web_ui.py: WebFeedbackUI 共享状态保护
         #     合理因为 Flask threaded mode 下 polling + submission 并发
         ("web_ui.py", "self._state_lock = threading.RLock()"),
+        # (5) web_ui_lease_keeper.py: LeaseKeeper 的租约状态锁
+        #     合理因为 SIGTERM 处理函数在主线程调用 release()，
+        #     而主线程可能正好在 keep() 里持有这把锁；普通锁会让进程卡在退出路径上
+        ("web_ui_lease_keeper.py", "self._lock = threading.RLock()"),
     }
 )
 

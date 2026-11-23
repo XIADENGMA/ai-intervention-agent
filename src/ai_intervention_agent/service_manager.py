@@ -43,6 +43,7 @@ from ai_intervention_agent.server_config import (
     get_target_host,
     validate_input,
 )
+from ai_intervention_agent.web_ui_lease_keeper import LeaseKeeper
 
 logger = EnhancedLogger(__name__)
 
@@ -522,6 +523,46 @@ def unregister_pre_shutdown_hook(hook: Callable[[], None]) -> None:
         _pre_shutdown_hooks.remove(hook)
 
 
+_lease_keeper = LeaseKeeper()
+"""本进程在 Web UI 上的租约（见 ``web_ui_lease``）：Web UI 活到最后一个持有者退出。"""
+
+
+def keep_web_ui_lease(config: WebUIConfig) -> None:
+    """告诉 ``config`` 指向的 Web UI“本进程在用你”，并在后台持续续租。立即返回。
+
+    ``ensure_web_ui_running`` 每次确认 Web UI 在运行时调用。失败只记日志，不影响调用方。
+    """
+    try:
+        _lease_keeper.keep(get_target_base_url(config.host, config.port))
+    except Exception as exc:
+        logger.debug(f"无法登记 Web UI 租约（已忽略）: {exc}")
+
+
+def release_web_ui_lease() -> dict[str, Any] | None:
+    """停止续租并释放租约，返回 Web UI 的答复（``{"leases": 还有效的租约数, "exiting": …}``）。
+
+    本进程没持有租约、或 Web UI 没答复时返回 ``None``。退出路径（``cleanup_all``、SIGTERM 收尾）
+    调用；重复调用什么都不做。
+    """
+    try:
+        return _lease_keeper.release()
+    except Exception as exc:
+        logger.debug(f"释放 Web UI 租约失败（已忽略）: {exc}")
+        return None
+
+
+# 只用别人启动的 Web UI 的进程从没创建过 ``ServiceManager``，``cleanup_all`` 不会为它登记 atexit，
+# 租约就要等 30 秒到期。这里在导入时登记：atexit 倒序执行，所以启动过 Web UI 的进程先经
+# ``cleanup_all`` 还租约并决定要不要终止它，这一次再还什么也不做。
+atexit.register(release_web_ui_lease)
+
+
+def _others_still_use_web_ui(answer: dict[str, Any] | None) -> bool:
+    """``release_web_ui_lease`` 的答复是否说明还有别的进程持有有效租约。"""
+    leases = answer.get("leases") if isinstance(answer, dict) else None
+    return isinstance(leases, int) and not isinstance(leases, bool) and leases > 0
+
+
 class ServiceManager:
     """服务进程生命周期管理器（线程安全单例）"""
 
@@ -591,6 +632,19 @@ class ServiceManager:
             if name in self._processes:
                 del self._processes[name]
                 logger.debug(f"已注销服务进程: {name}")
+
+    def forget_process(self, name: str) -> None:
+        """不再管这个进程：既不发信号也不等它退出，只关掉本进程这一侧的管道并注销。
+
+        别的 MCP 进程还在用这个 Web UI 时调用。Web UI 在自己的会话里，本进程退出后由
+        init 接管；最后一个持有者走后它自己退出。
+        """
+        with self._lock:
+            process_info = self._processes.get(name)
+        if process_info is None:
+            return
+        self._cleanup_process_resources(name, process_info)
+        self.unregister_process(name)
 
     def get_process(self, name: str) -> subprocess.Popen | None:
         with self._lock:
@@ -698,6 +752,9 @@ class ServiceManager:
             except Exception as e:
                 logger.warning(f"退出前的回调出错（已忽略）: {e}", exc_info=True)
 
+        # 先还租约：Web UI 是别的进程也在用的共享服务，不能只因为本进程退出就终止它。
+        lease_answer = release_web_ui_lease()
+
         with self._lock:
             processes_to_cleanup = list(self._processes.items())
 
@@ -709,6 +766,13 @@ class ServiceManager:
 
         for name, _ in processes_to_cleanup:
             try:
+                if _others_still_use_web_ui(lease_answer):
+                    logger.info(
+                        f"还有 {lease_answer['leases'] if lease_answer else 0} 个 MCP 进程"
+                        f"在用 Web UI，保留它: {name}"
+                    )
+                    self.forget_process(name)
+                    continue
                 logger.debug(f"正在清理进程: {name}")
                 success = self.terminate_process(name)
                 if not success:
@@ -955,6 +1019,15 @@ def _get_web_ui_log_path(script_dir: Path) -> Path | None:
     return log_path
 
 
+def _detached_spawn_kwargs(platform: str = sys.platform) -> dict[str, Any]:
+    """``Popen`` 的参数：让 Web UI 进到自己的会话里（只在 POSIX 上）。
+
+    不这样做，Web UI 和启动它的 MCP 进程同属一个进程组；宿主对进程组发的信号（关窗口、
+    Ctrl-C）会连它一起带走，别的窗口正在用它。Windows 没有这个参数，行为不变。
+    """
+    return {} if platform == "win32" else {"start_new_session": True}
+
+
 def _is_port_available(host: str, port: int) -> bool:
     """检测 ``(host, port)`` 是否可被 bind（pre-flight check）。
 
@@ -1058,6 +1131,9 @@ def _start_web_service_locked(config: WebUIConfig, script_dir: Path) -> None:
         config.mdns_hostname,
         "--trusted-hosts",
         ",".join(config.trusted_hosts),
+        # 没有 MCP 进程持有租约时它自己退出：关一个窗口不拖死别的窗口在用的 Web UI，
+        # 进程被 kill -9 也不会留下永远不退出的孤儿。
+        "--exit-when-unused",
     ]
 
     log_path = _get_web_ui_log_path(script_dir)
@@ -1084,6 +1160,7 @@ def _start_web_service_locked(config: WebUIConfig, script_dir: Path) -> None:
                 stdin=subprocess.DEVNULL,
                 close_fds=True,
                 env=_web_ui_child_env(),
+                **_detached_spawn_kwargs(),
             )
             logger.info(f"Web 服务进程已启动，PID: {process.pid}")
             service_manager.register_process(service_name, process, config)
@@ -1337,6 +1414,7 @@ async def ensure_web_ui_running(
             )
             if _is_this_web_ui(response, config):
                 logger.debug("Web UI 已经在运行")
+                keep_web_ui_lease(config)
                 return
     except Exception as e:
         logger.debug(f"Web UI 健康检查失败，将尝试启动: {e}", exc_info=True)
@@ -1344,6 +1422,7 @@ async def ensure_web_ui_running(
     logger.info("Web UI 未运行，正在启动...")
     script_dir = Path(__file__).resolve().parent
     await asyncio.to_thread(start_web_service, config, script_dir)
+    keep_web_ui_lease(config)
 
 
 def cleanup_http_clients() -> None:

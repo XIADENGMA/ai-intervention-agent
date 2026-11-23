@@ -74,6 +74,7 @@ from ai_intervention_agent.web_ui_config_sync import (
     _sync_existing_tasks_timeout_from_config,
     _sync_network_security_from_config,
 )
+from ai_intervention_agent.web_ui_lease import LeaseBook
 from ai_intervention_agent.web_ui_mdns import MdnsMixin
 from ai_intervention_agent.web_ui_mdns_utils import (
     MDNS_DEFAULT_HOSTNAME,
@@ -91,6 +92,7 @@ from ai_intervention_agent.web_ui_rate_limiter import (
 from ai_intervention_agent.web_ui_routes import (
     AuthRoutesMixin,
     FeedbackRoutesMixin,
+    LeaseRoutesMixin,
     NotificationRoutesMixin,
     SkillRoutesMixin,
     StaticRoutesMixin,
@@ -419,6 +421,7 @@ class WebFeedbackUI(
     SkillRoutesMixin,
     StaticRoutesMixin,
     SystemRoutesMixin,
+    LeaseRoutesMixin,
     AuthRoutesMixin,
 ):
     """Flask Web 反馈界面：安全头、任务与反馈 API、静态资源、系统端点。
@@ -438,8 +441,13 @@ class WebFeedbackUI(
         external_base_url: str = "",
         mdns_hostname: str = MDNS_DEFAULT_HOSTNAME,
         trusted_hosts: list[str] | None = None,
+        exit_when_unused: bool = False,
     ):
-        """初始化 Flask 应用、安全策略、路由"""
+        """初始化 Flask 应用、安全策略、路由
+
+        ``exit_when_unused`` 为真时，所有租约结束一小段时间后本进程自己退出（见
+        ``web_ui_lease``）。MCP 服务拉起 Web UI 时设它；手动启动的 Web UI 保持默认的假。
+        """
         self.prompt = prompt
         self.predefined_options = predefined_options or []
         self.task_id = task_id
@@ -456,6 +464,10 @@ class WebFeedbackUI(
         self._mdns_publish_ip: str | None = None
 
         self._mdns_thread: threading.Thread | None = None
+        self.exit_when_unused = exit_when_unused
+        self._lease_book = LeaseBook()
+        self._lease_monitor: threading.Thread | None = None
+        self._lease_monitor_stop = threading.Event()
         self.feedback_result: FeedbackResult | None = None
         self._project_root: Path = Path(__file__).resolve().parent
 
@@ -1126,6 +1138,7 @@ class WebFeedbackUI(
         self._setup_skill_routes()
         self._setup_static_routes()
         self._setup_system_routes()
+        self._setup_lease_routes()
 
         from jinja2 import TemplateNotFound
 
@@ -1222,9 +1235,16 @@ class WebFeedbackUI(
             return response
 
     def shutdown_server(self) -> None:
-        """向本进程发送 SIGINT，触发 Flask 优雅退出。"""
+        """向本进程发送 SIGINT，触发 Flask 优雅退出。
 
-        os.kill(os.getpid(), signal.SIGINT)
+        启动者把 SIGINT 设成了“忽略”时（非交互 shell 里的后台任务就是这样），
+        SIGINT 没有任何效果，进程停不下来。这时改发 SIGTERM：``run()`` 对它做同样的优雅退出。
+        """
+
+        stop = signal.SIGINT
+        if signal.getsignal(stop) == signal.SIG_IGN:
+            stop = signal.SIGTERM
+        os.kill(os.getpid(), stop)
 
     def _get_template_context(self) -> dict[str, Any]:
         """构建 Jinja2 模板渲染上下文。
@@ -1509,6 +1529,7 @@ class WebFeedbackUI(
             daemon=True,
         )
         self._mdns_thread.start()
+        self._start_lease_monitor()
 
         try:
             if threading.current_thread() is threading.main_thread() and hasattr(
@@ -1544,6 +1565,7 @@ class WebFeedbackUI(
             except KeyboardInterrupt:
                 pass
         finally:
+            self._stop_lease_monitor()
             self._stop_mdns()
 
         empty_result: FeedbackResult = {
@@ -1565,6 +1587,7 @@ def web_feedback_ui(
     external_base_url: str = "",
     mdns_hostname: str = MDNS_DEFAULT_HOSTNAME,
     trusted_hosts: list[str] | None = None,
+    exit_when_unused: bool = False,
 ) -> FeedbackResult | None:
     """创建 ``WebFeedbackUI`` 并 ``run()``；可选把结果写入 ``output_file``（JSON）。
 
@@ -1583,6 +1606,7 @@ def web_feedback_ui(
         external_base_url,
         mdns_hostname,
         trusted_hosts,
+        exit_when_unused,
     )
     result = ui.run()
 
@@ -1640,6 +1664,14 @@ if __name__ == "__main__":
         default="",
         help="额外允许的 Host，逗号分隔（例如 ai.example.com,10.0.0.5）",
     )
+    parser.add_argument(
+        "--exit-when-unused",
+        action="store_true",
+        help=(
+            "没有 MCP 进程持有租约时自己退出（MCP 服务拉起 Web UI 时设置；"
+            "手动启动时不要设，这样它不会自己退出）"
+        ),
+    )
     args = parser.parse_args()
 
     configure_logging_from_config()
@@ -1666,6 +1698,7 @@ if __name__ == "__main__":
         external_base_url=args.external_base_url,
         mdns_hostname=args.mdns_hostname,
         trusted_hosts=trusted_hosts,
+        exit_when_unused=args.exit_when_unused,
     )
     if result:
         user_input = result.get("user_input", "")

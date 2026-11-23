@@ -66,6 +66,15 @@ first, and the MCP server shows it with the `X-API-Token` header
 ([`configuration.md`](configuration.md#token-wall)). The MCP server listens on no port: it
 speaks stdio and offers the single `interactive_feedback` tool.
 
+Each IDE window has its own MCP server process, and all of them share one Web UI
+subprocess. The first process that needs it starts it in a session of its own (on macOS and
+Linux). The others reuse it. Every MCP process holds a lease on the Web UI
+(`POST /api/lease`, renewed every 10 s, given back with `POST /api/lease/release`).
+The Web UI exits by itself when no lease is left, so one process that exits or is killed
+never stops a Web UI that another process uses, and no Web UI stays behind for good. A Web
+UI started by hand does not exit by itself. See
+[`troubleshooting.md`](troubleshooting.md#1-web-ui-does-not-start-port-already-in-use).
+
 Test-locked timings and SSE schema:
 `test_feat_sse_cross_language_schema_r297.py`,
 `test_feat_perf_baseline_const_r296.py`. More invariants:

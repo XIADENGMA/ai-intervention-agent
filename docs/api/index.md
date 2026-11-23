@@ -169,6 +169,8 @@ point, gated on proven client support for `notifications/tools/list_changed`.
 - [web_ui](web_ui.md)
 - [web_ui_auth](web_ui_auth.md)
 - [web_ui_config_sync](web_ui_config_sync.md)
+- [web_ui_lease](web_ui_lease.md)
+- [web_ui_lease_keeper](web_ui_lease_keeper.md)
 - [web_ui_mdns](web_ui_mdns.md)
 - [web_ui_mdns_utils](web_ui_mdns_utils.md)
 - [web_ui_rate_limiter](web_ui_rate_limiter.md)
@@ -223,6 +225,8 @@ point, gated on proven client support for `notifications/tools/list_changed`.
 - **enhanced_logging**: Logging enhancements
 - **remote_environment**: SSH / WSL remote-environment detection: pure-function probes that the Web UI startup banner uses to show port-forwarding hints when the server is bound to loopback on a remote host
 - **web_ui_config_sync**: Hot-reload callbacks that pass changes of `feedback.frontend_countdown` and of the network-security config to running tasks and Web UI instances
+- **web_ui_lease**: Leases on the Web UI: the book of leases that MCP processes hold, and the rule for when a Web UI started with `--exit-when-unused` exits (standard library only)
+- **web_ui_lease_keeper**: The MCP process side of the leases: a background thread that renews this process's lease on the Web UI and gives it back on exit
 - **web_ui_mdns**: mDNS / DNS-SD lifecycle mixin: service discovery, registration, and deregistration
 - **web_ui_mdns_utils**: mDNS pure helpers: hostname normalization, virtual-NIC filtering, and IPv4 detection
 - **web_ui_rate_limiter**: Lightweight in-memory Web UI rate limiter. It keeps the Flask-Limiter decorator surface (`limit`, `exempt`) and needs no third-party package

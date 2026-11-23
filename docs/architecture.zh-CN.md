@@ -61,6 +61,13 @@ HTTP 侧用 `network_security.allowed_networks`、`blocked_ips` 与写请求的
 出示它（[`configuration.zh-CN.md`](configuration.zh-CN.md#令牌墙)）。MCP 服务端不监听任何端口：
 只走 stdio，只提供 `interactive_feedback` 一个工具。
 
+每个 IDE 窗口各有一个 MCP server 进程，它们共用同一个 Web UI 子进程。第一个需要它的进程把它
+拉起来（在 macOS 和 Linux 上放进独立的会话），其余进程直接复用。每个 MCP 进程都持有 Web UI 上的
+一份租约（`POST /api/lease`，每 10 秒续一次，退出时用 `POST /api/lease/release` 还回去）。
+没有租约时 Web UI 自己退出：一个进程退出或被杀，不会带走别的进程还在用的 Web UI，也不会留下
+永远不退出的 Web UI。手动启动的 Web UI 不会自己退出。见
+[`troubleshooting.zh-CN.md`](troubleshooting.zh-CN.md#1-web-ui-启动失败端口被占用)。
+
 测试锁定的时序与 SSE schema：`test_feat_sse_cross_language_schema_r297.py`、
 `test_feat_perf_baseline_const_r296.py`。更多不变量见
 [`contributor-guide-invariant-tests.zh-CN.md`](contributor-guide-invariant-tests.zh-CN.md)。

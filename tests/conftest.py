@@ -327,6 +327,26 @@ def _reset_inflight_feedback_tasks():
 
 
 @pytest.fixture(autouse=True)
+def _stop_the_lease_renewal_thread():
+    """每个用例前后让本进程的租约续期线程停下，且不向 Web UI 发任何请求。
+
+    ``ensure_web_ui_running`` 会起一个后台线程替本进程续租。线程活在进程里，不跟着用例结束；
+    留下的线程会在后面的用例里继续发请求（那些用例看到的是被禁用的网络，或者开发者本机的
+    Web UI）。模块未导入则跳过。
+    """
+
+    def stop() -> None:
+        module = sys.modules.get("ai_intervention_agent.service_manager")
+        keeper = getattr(module, "_lease_keeper", None)
+        if keeper is not None:
+            keeper.abandon()
+
+    stop()
+    yield
+    stop()
+
+
+@pytest.fixture(autouse=True)
 def _server_info_leaves_a_real_web_ui_alone(monkeypatch: pytest.MonkeyPatch):
     """默认把 Web UI 当作离线，避免 ``aiia://server/info`` 打到开发者本机 8080。
 

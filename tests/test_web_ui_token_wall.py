@@ -570,6 +570,8 @@ class TestEveryRouteIsBehindTheWall:
         ("method", "path"),
         [
             ("POST", "/api/close"),
+            ("POST", "/api/lease"),
+            ("POST", "/api/lease/release"),
             ("GET", "/api/events"),
             ("GET", "/api/get-notification-config"),
             ("POST", "/api/update-notification-config"),
