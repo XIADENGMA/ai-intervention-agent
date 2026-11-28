@@ -85,7 +85,7 @@ dev = [
     "pytest-timeout>=2.3.0",
     # pytest-xdist：CI 用 ``-n 4 --dist=loadfile``，同文件测试留在同一 worker。
     # pytest.ini 默认不开 -n，减轻本地单文件运行开销。
-    "pytest-xdist>=3.6.0",
+    "pytest-xdist>=3.8.0",
     "ruff>=0.8.0",
     "ty",
     "rcssmin>=1.1.2",
@@ -161,7 +161,7 @@ dev = [
     "pytest>=9.0.3",
     "pytest-cov>=6.2.1",
     "pytest-timeout>=2.3.0",
-    "pytest-xdist>=3.6.0",
+    "pytest-xdist>=3.8.0",
     "rcssmin>=1.1.2",
     "rjsmin>=1.2.5",
     "ruff>=0.8.0",
