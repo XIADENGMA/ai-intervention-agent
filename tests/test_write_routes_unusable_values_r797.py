@@ -354,6 +354,16 @@ SWEEP_VALUES = [
     '{"a":1}',
 ]
 SWEEP_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+
+# A handler that never reads the request body answers the same for every swept value. These
+# routes get the values under one field name, not under every field name of their module.
+# ``/api/system/rotate-api-token`` rewrites config.toml on every call (three TOML parses, about
+# 65 ms), so its 430 requests took about 94 percent of the run time of the whole sweep.
+BODY_IGNORED = {("POST", "/api/system/rotate-api-token")}
+BODY_ACCESS_RE = re.compile(
+    r"\brequest\s*\.\s*(?:get_json|json|data|get_data|form|values|stream|files)\b"
+    r"|\bget_json\s*\("
+)
 FIELD_RE = re.compile(
     r"""(?:data|payload|body|request_data)\s*\.get\(\s*["']([A-Za-z_][A-Za-z0-9_]*)["']"""
 )
@@ -389,7 +399,11 @@ def _write_routes(ui: WebFeedbackUI) -> list[tuple[str, str, set[str]]]:
         view = ui.app.view_functions[rule.endpoint]
         path = re.sub(r"<[^>]+>", "r797-task", rule.rule)
         for method in sorted(methods):
-            found.append((method, path, _field_names_read_by(view)))
+            if (method, path) in BODY_IGNORED:
+                names = {"unread"}
+            else:
+                names = _field_names_read_by(view)
+            found.append((method, path, names))
     return sorted(found, key=lambda item: (item[1], item[0]))
 
 
@@ -434,12 +448,6 @@ class TestNoWriteRouteAnswers5xxForAnUnusableNumberOrType:
         every_field = set().union(*(fields for _, _, fields in routes))
         assert {"frontend_countdown", "soundVolume", "bark_device_key"} <= every_field
 
-    # The sweep sends over a thousand requests, and many of them reach
-    # ``/api/rotate-api-token``. Each one rewrites config.toml and parses it three times
-    # (about 65 ms). The test needs 30 seconds alone and more than 60 seconds inside a
-    # full run. The release checklist runs ``pytest --timeout=60``, so this one test
-    # carries a limit of its own. A hung request still fails it.
-    @pytest.mark.timeout(300)
     def test_no_5xx_and_no_escaped_exception(
         self, ui: WebFeedbackUI, client: FlaskClient
     ) -> None:
@@ -473,3 +481,39 @@ class TestNoWriteRouteAnswers5xxForAnUnusableNumberOrType:
         assert not failures, f"{len(failures)} of {requests} requests:\n" + "\n".join(
             failures[:25]
         )
+
+
+class TestTheSweepSkipsOnlyRoutesThatIgnoreTheBody:
+    def test_every_route_that_gets_one_field_still_exists_and_ignores_the_body(
+        self, ui: WebFeedbackUI
+    ) -> None:
+        seen: set[tuple[str, str]] = set()
+        reading: list[tuple[str, str]] = []
+        for rule in ui.app.url_map.iter_rules():
+            for method in (rule.methods or set()) & SWEEP_METHODS:
+                if (method, rule.rule) not in BODY_IGNORED:
+                    continue
+                seen.add((method, rule.rule))
+                view = inspect.unwrap(ui.app.view_functions[rule.endpoint])
+                if BODY_ACCESS_RE.search(inspect.getsource(view)):
+                    reading.append((method, rule.rule))
+        assert seen == BODY_IGNORED, "BODY_IGNORED names a route that does not exist"
+        assert not reading, f"these routes read the request body now: {reading}"
+
+    @pytest.mark.parametrize(
+        ("code", "reads_the_body"),
+        [
+            ("data = request.get_json(silent=True)", True),
+            ("payload = request.json or {}", True),
+            ("raw = request.get_data()", True),
+            ("name = request.form['name']", True),
+            ("payload = flask_request.get_json()", True),
+            ("ip = request.remote_addr", False),
+            ("if not _is_loopback_request():", False),
+            ("return jsonify({'success': True}), 200", False),
+        ],
+    )
+    def test_the_body_check_sees_a_read_and_ignores_the_rest(
+        self, code: str, reads_the_body: bool
+    ) -> None:
+        assert bool(BODY_ACCESS_RE.search(code)) is reads_the_body
