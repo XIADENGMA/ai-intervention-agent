@@ -33,10 +33,10 @@ jobs:
     name: Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     # 3.11 这一格带 coverage，是最慢的一格。v1.9.1 时它用了 14 分钟（15,814 个用例）。
-    # 现在有约 23,700 个用例。同一台机器上，整套测试的耗时是 v1.9.1 的 1.8 倍，
-    # 所以这一格预计要 25 分钟，旧上限 20 分钟会掐掉它。35 分钟给 1.4 倍余量。
+    # 现在有约 23,700 个用例，在 GitHub 上实测 27 分钟（2026-11-28）。
+    # 45 分钟给 1.7 倍余量，CI 慢 50% 也跑得完。
     # 2026-10-23 还发生过一次：旧的 10 分钟上限在测试结束后 1 秒掐掉了任务，后面的步骤没跑。
-    timeout-minutes: 35
+    timeout-minutes: 45
 
     strategy:
       fail-fast: false
