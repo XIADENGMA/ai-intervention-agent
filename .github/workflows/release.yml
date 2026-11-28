@@ -17,7 +17,10 @@ jobs:
   build:
     name: Build (sdist + wheel)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 这个任务跑完整的 CI gate。v1.9.1 时整个任务用了 12 分钟（15,815 个用例）。
+    # 现在有约 23,700 个用例，预计要 21 分钟，旧上限 15 分钟会掐掉它。30 分钟给 1.4 倍余量。
+    # 构建被掐掉，整次发布就失败。
+    timeout-minutes: 30
 
     steps:
       # 审计模式下 harden-runner 仅记录 egress，不 block；样本够了再切 block
