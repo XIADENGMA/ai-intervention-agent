@@ -434,6 +434,12 @@ class TestNoWriteRouteAnswers5xxForAnUnusableNumberOrType:
         every_field = set().union(*(fields for _, _, fields in routes))
         assert {"frontend_countdown", "soundVolume", "bark_device_key"} <= every_field
 
+    # The sweep sends over a thousand requests, and many of them reach
+    # ``/api/rotate-api-token``. Each one rewrites config.toml and parses it three times
+    # (about 65 ms). The test needs 30 seconds alone and more than 60 seconds inside a
+    # full run. The release checklist runs ``pytest --timeout=60``, so this one test
+    # carries a limit of its own. A hung request still fails it.
+    @pytest.mark.timeout(300)
     def test_no_5xx_and_no_escaped_exception(
         self, ui: WebFeedbackUI, client: FlaskClient
     ) -> None:
