@@ -43,7 +43,7 @@ body:
     attributes:
       label: Version · 版本号
       description: "`ai-intervention-agent --version`（用 uvx 时：`uvx ai-intervention-agent --version`），或 VS Code 扩展设置页显示的版本。"
-      placeholder: e.g. 1.9.1
+      placeholder: e.g. 1.9.2
     validations:
       required: true
 

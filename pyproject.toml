@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ai-intervention-agent"
-version = "1.9.1"
+version = "1.9.2"
 description = "MCP server with a Web UI. An AI agent calls interactive_feedback to ask you a question and waits for your reply, screenshots or option picks before it continues."
 readme = "README.md"
 license = "MIT"

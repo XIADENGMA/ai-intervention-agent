@@ -9,6 +9,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Changed
+
+- Nothing yet.
+
+## [1.9.2] - 2026-11-28
+
 ### Added
 
 - Ten new `[notification]` keys (`bark_level`, `bark_sound`, `bark_group`, `bark_ttl`,
