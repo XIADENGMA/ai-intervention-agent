@@ -58,7 +58,7 @@ dependencies = [
     "psutil>=6.1.0",
     "tomlkit>=0.14.0",
     "zeroconf>=0.146.0",
-    "loguru>=0.7.3",
+    "loguru>=0.8.0",
     "flasgger>=0.9.7",
     # brotli precompression for static assets (br > gzip > identity in
     # `web_ui_routes/static.py` negotiation). Saves additional 17-23% on top of
