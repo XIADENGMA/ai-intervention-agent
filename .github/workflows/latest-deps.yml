@@ -1,0 +1,78 @@
+name: Latest dependencies
+
+# test.yml 按 uv.lock 装依赖。用户用 uvx 装时没有锁，装到的是版本范围允许的最新版本。
+# 这个工作流每周按后一种方式装一次，再跑测试。上游的新版本弄坏本项目时，这里先变红，
+# 不用等用户报错。变红后在本地跑同样的两条命令就能重现：先 uv sync --upgrade，
+# 再 uv run --no-sync pytest。前一条会改写 uv.lock，改完别提交。
+
+on:
+  schedule:
+    # 每周一 04:23 UTC。避开整点，那时 GitHub 的定时任务排队最久。
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+# 同一分支只保留最新一次运行，避免排队浪费
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# harden-runner 要读本次运行的元数据，所以给 actions: read。其余步骤只读代码。
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  latest:
+    name: Latest dependencies on Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    # 不带 coverage，比 test.yml 里最慢的 3.11 一格快。上限与它相同。
+    timeout-minutes: 45
+    env:
+      # 明确指定解释器，避免 uv 悄悄选了另一个版本
+      UV_PYTHON: ${{ matrix.python-version }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # 受支持版本里最旧和最新的一个。中间的版本由 test.yml 覆盖。
+        python-version: ["3.11", "3.14"]
+
+    steps:
+      # 审计模式下 harden-runner 仅记录 egress，不 block；样本够了再切 block
+      - name: Harden runner（audit）
+        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2.22.2
+        with:
+          egress-policy: audit
+
+      - name: 检出代码
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 设置 Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 安装 uv
+        uses: astral-sh/setup-uv@18d369b23da25a81e9458561248e1aafff6a70fa # v10.3.1
+        with:
+          version: "0.11.9"
+          # 不缓存：缓存键来自 uv.lock，这里装的却是另一组版本
+          enable-cache: false
+
+      - name: 装版本范围允许的最新依赖（忽略 uv.lock 里的版本）
+        id: install
+        run: |
+          uv sync --upgrade
+          uv pip list
+          uv pip freeze > "$RUNNER_TEMP/installed.txt"
+
+      - name: 跑测试
+        # --no-sync：只用刚装好的环境，不让 uv 再同步
+        run: uv run --no-sync pytest -q -o log_cli=false -n 4 --dist=loadfile
+
+      - name: 确认测试期间已装的版本没有变
+        # 个别用例会自己调 uv run。依赖若在途中被换掉，这次就没有测到最新版本。
+        if: always() && steps.install.outcome == 'success'
+        run: uv pip freeze | diff "$RUNNER_TEMP/installed.txt" -
