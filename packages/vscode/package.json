@@ -157,8 +157,8 @@
     "@types/vscode": "1.105.0",
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.1.0",
-    "eslint": "^10.13.0",
-    "globals": "^17.13.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
     "typescript": "^7.0.2"
   }
 }
