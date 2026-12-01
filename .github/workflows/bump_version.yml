@@ -33,6 +33,7 @@ jobs:
         with:
           egress-policy: audit
 
+      # 最后一步要 git push，用的是 checkout 留下的 token，所以这里不关 persist-credentials。
       - name: 检出代码
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

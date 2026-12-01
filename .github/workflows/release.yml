@@ -32,20 +32,21 @@ jobs:
 
       - name: 检出代码
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: 设置 Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
 
-      - name: 安装 uv（带缓存）
+      # 这个任务构建要发布的文件，所以不读也不写缓存：缓存里的包被换掉，发布的文件就会带上。
+      # setup-uv 的默认值 auto 在 tag 推送时本来就不用缓存，显式写 true 会盖掉它。
+      - name: 安装 uv（不用缓存）
         uses: astral-sh/setup-uv@18d369b23da25a81e9458561248e1aafff6a70fa # v10.3.1
         with:
           version: "0.11.9"
-          enable-cache: true
-          cache-dependency-glob: |
-            uv.lock
-            pyproject.toml
+          enable-cache: false
 
       - name: 版本一致性检查（bump_version.py --check）
         run: uv run python scripts/bump_version.py --check
@@ -63,8 +64,7 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
-          cache: "npm"
-          cache-dependency-path: "package-lock.json"
+          package-manager-cache: false
 
       - name: 安装 Node 依赖（npm workspaces）
         run: npm ci
@@ -155,6 +155,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: 下载构建产物
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -354,6 +355,7 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
+          package-manager-cache: false
 
       - name: 发布到 Open VSX（从 VSIX 发布）
         if: env.OVSX_TOKEN != ''
