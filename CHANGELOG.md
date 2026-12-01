@@ -21,6 +21,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   again, in the Web UI and in the VS Code panel. Version 1.9.2 colored only JavaScript, CSS and HTML.
 - On Windows, saving a setting no longer fails when antivirus, the search indexer or a sync client
   holds `config.toml` for a moment. The save waits up to 0.4 seconds and tries again.
+- The `aiia://server/info` resource still lists the recent log lines when one line from the Web UI
+  has no usable time. Before, that one line dropped the whole list and showed a `TypeError`.
 
 ### Security
 

@@ -66,6 +66,7 @@ __all__ = [
 
 import argparse
 import io
+import math
 import os
 import random
 import sys
@@ -500,6 +501,18 @@ def _fetch_recent_logs_cached(
     return result
 
 
+def _log_entry_time(entry: dict[str, object]) -> float:
+    """The ``ts_unix`` of a log entry, or 0 when it is missing or not a finite number.
+
+    The Web UI side sends these entries as JSON. One bad value must not
+    fail the sort of the whole list.
+    """
+    ts = entry.get("ts_unix")
+    if isinstance(ts, (int, float)) and not isinstance(ts, bool) and math.isfinite(ts):
+        return float(ts)
+    return 0.0
+
+
 def _web_ui_up(host: str, port: int) -> bool:
     """Whether something accepts a TCP connection on ``host:port``.
 
@@ -754,7 +767,7 @@ def server_info_resource() -> dict[str, object]:
             recent_logs_info["web_ui_meta"] = web_ui_recent_meta
 
         merged = mcp_entries + web_ui_entries
-        merged.sort(key=lambda e: e.get("ts_unix", 0) if isinstance(e, dict) else 0)
+        merged.sort(key=_log_entry_time)
         recent_logs_info["count"] = len(merged)
         recent_logs_info["entries"] = merged
     except Exception as log_exc:

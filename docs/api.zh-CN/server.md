@@ -39,6 +39,13 @@ MCP 服务器入口。
 
 给 GET /api/system/recent-logs 加 1.0 秒 TTL 缓存。
 
+### `_log_entry_time(entry: dict[str, object]) -> float`
+
+The ``ts_unix`` of a log entry, or 0 when it is missing or not a finite number.
+
+The Web UI side sends these entries as JSON. One bad value must not
+fail the sort of the whole list.
+
 ### `_web_ui_up(host: str, port: int) -> bool`
 
 Whether something accepts a TCP connection on ``host:port``.

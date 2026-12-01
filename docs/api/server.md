@@ -18,6 +18,8 @@
 
 ### `_fetch_recent_logs_cached(host: str, port: int, limit: int = 20) -> dict[str, object]`
 
+### `_log_entry_time(entry: dict[str, object]) -> float`
+
 ### `_web_ui_up(host: str, port: int) -> bool`
 
 ### `_task_counts(counts: Any) -> dict[str, object]`
