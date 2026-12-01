@@ -44,7 +44,7 @@
     "flatted": "^3.4.2",
     "serialize-javascript": "^7.0.5",
     "diff": "^8.0.3",
-    "glob": "^14.0.4",
+    "glob": "^14.0.6",
     "minimatch": "^11.0.5"
   }
 }

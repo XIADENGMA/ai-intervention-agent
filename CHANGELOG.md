@@ -13,6 +13,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 - Raised the minimum versions of `fastmcp` to 4.1.2, `flask-cors` to 6.0.0 and `zeroconf` to 0.149.16.
   The old minimums allowed releases with published advisories.
+- `package-lock.json` moves `glob` to 14.0.7 and `cross-spawn` to 7.1.2 (GHSA-qxr8-q827-836c,
+  GHSA-ghv9-86vm-4v8m). Both sit in the VS Code dev toolchain only. The dependency audit passes again.
 
 ## [1.9.2] - 2026-11-28
 

@@ -13,12 +13,13 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ROOT_PACKAGE_JSON = REPO_ROOT / "package.json"
+ROOT_LOCKFILE = REPO_ROOT / "package-lock.json"
 
 REQUIRED_OVERRIDES: dict[str, str] = {
     "flatted": "^3.4.2",
     "serialize-javascript": "^7.0.5",
     "diff": "^8.0.3",
-    "glob": "^14.0.2",
+    "glob": "^14.0.6",
     "minimatch": "^11.0.1",
 }
 
@@ -36,6 +37,10 @@ def _parse_caret_min(spec: str) -> tuple[int, int, int]:
     if not m:
         raise ValueError(f"unsupported semver spec: {spec!r}")
     return int(m.group("major")), int(m.group("minor")), int(m.group("patch"))
+
+
+def _parse_locked_version(version: str) -> tuple[int, int, int]:
+    return _parse_caret_min(f"^{version}")
 
 
 class TestNpmSecurityOverrides(unittest.TestCase):
@@ -98,6 +103,25 @@ class TestNpmSecurityOverrides(unittest.TestCase):
                 "REQUIRED_OVERRIDES，方便审计追踪"
             ),
         )
+
+    def test_every_locked_copy_meets_its_override_floor(self) -> None:
+        """An override floor that the lockfile does not meet only looks patched."""
+        packages = json.loads(ROOT_LOCKFILE.read_text(encoding="utf-8"))["packages"]
+        for name, spec in _load_root_pkg()["overrides"].items():
+            floor = _parse_caret_min(spec)
+            copies = {
+                path: entry["version"]
+                for path, entry in packages.items()
+                if path.rsplit("node_modules/", 1)[-1] == name
+            }
+            with self.subTest(package=name):
+                self.assertTrue(copies, f"package-lock.json has no copy of {name!r}")
+                for path, version in copies.items():
+                    self.assertGreaterEqual(
+                        _parse_locked_version(version),
+                        floor,
+                        f"{path} is locked at {version}, below the override {spec}",
+                    )
 
     def test_root_package_overrides_does_not_silently_drop_workspace(self) -> None:
         """``overrides`` 是 npm 顶层独有特性，加入 overrides 不应误删 workspaces。"""
