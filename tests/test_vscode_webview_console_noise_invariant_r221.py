@@ -27,6 +27,7 @@ PROJECT_OWNED_FILES: tuple[str, ...] = (
     "webview-ui.js",
     "slash-commands.js",
     "prism-bootstrap.js",
+    "code-highlight.js",
 )
 
 VENDOR_ALLOW_FILES: tuple[str, ...] = (
@@ -34,6 +35,22 @@ VENDOR_ALLOW_FILES: tuple[str, ...] = (
     "marked.min.js",
     "prism.min.js",
     "mathjax/tex-mml-svg.js",
+    "prism-components/prism-bash.min.js",
+    "prism-components/prism-c.min.js",
+    "prism-components/prism-cpp.min.js",
+    "prism-components/prism-go.min.js",
+    "prism-components/prism-java.min.js",
+    "prism-components/prism-json.min.js",
+    "prism-components/prism-markdown.min.js",
+    "prism-components/prism-markup-templating.min.js",
+    "prism-components/prism-php.min.js",
+    "prism-components/prism-python.min.js",
+    "prism-components/prism-ruby.min.js",
+    "prism-components/prism-rust.min.js",
+    "prism-components/prism-shell-session.min.js",
+    "prism-components/prism-sql.min.js",
+    "prism-components/prism-typescript.min.js",
+    "prism-components/prism-yaml.min.js",
 )
 
 SKIP_DIR_FRAGMENTS: tuple[str, ...] = (

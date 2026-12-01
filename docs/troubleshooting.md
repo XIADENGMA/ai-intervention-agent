@@ -412,14 +412,14 @@ The panel shows plain text in two more cases. `marked` may not be loaded yet: th
 
 ## 25. A code block has no colors
 
-**Symptom**: In the Web UI page, a fenced code block shows as plain monospace text, with no colors.
+**Symptom**: In the Web UI page or the VS Code panel, a fenced code block shows as plain monospace text, with no colors.
 
-**Cause**: Prism colors code in the browser. There are two causes.
+**Cause**: Prism colors code in the browser and in the VS Code webview. There are two causes.
 
-- The block has more than 12,000 characters. The Prism grammars take quadratic time on some input: 20,000 letters in a row keep the JavaScript grammar busy for two seconds, and 100,000 characters of `<a ` keep the HTML grammar busy for twenty. The page leaves a block of more than 12,000 characters without colors, so one block cannot freeze the tab. The text is complete, and the copy button copies all of it.
-- The language is not on the list. The page colors a block whose fence names `js`, `css`, `html`, `bash` (`sh`), `c`, `cpp`, `go`, `java`, `json`, `markdown` (`md`), `php`, `python` (`py`), `ruby` (`rb`), `rust`, `shell-session`, `sql`, `typescript` (`ts`) or `yaml` (`yml`). It loads the file of a language the first time a block needs it. A block in any other language, such as `kotlin`, stays plain.
+- The block has more than 12,000 characters. The Prism grammars take quadratic time on some input: 20,000 letters in a row keep the JavaScript grammar busy for two seconds, and 100,000 characters of `<a ` keep the HTML grammar busy for twenty. The page and the panel leave a block of more than 12,000 characters without colors, so one block cannot freeze the tab or the panel. The text is complete, and the copy button copies all of it.
+- The language is not on the list. The page and the panel color a block whose fence names `js`, `css`, `html`, `bash` (`sh`), `c`, `cpp`, `go`, `java`, `json`, `markdown` (`md`), `php`, `python` (`py`), `ruby` (`rb`), `rust`, `shell-session`, `sql`, `typescript` (`ts`) or `yaml` (`yml`). They load the file of a language the first time a block needs it. A block in any other language, such as `kotlin`, stays plain.
 
-**Fix**: Split a long block into parts of fewer than 12,000 characters, or read it as plain text. For a language on the list, open the browser console and look for a failed request to `/static/js/prism-components/`.
+**Fix**: Split a long block into parts of fewer than 12,000 characters, or read it as plain text. For a language on the list, open the browser console and look for a failed request to `/static/js/prism-components/`. In the panel, run `Developer: Open Webview Developer Tools` and look for a failed request to `prism-components/`.
 
 ## Still stuck?
 

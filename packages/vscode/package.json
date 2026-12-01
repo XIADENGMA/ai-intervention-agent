@@ -64,6 +64,8 @@
     "marked.min.js",
     "prism.min.css",
     "prism.min.js",
+    "code-highlight.js",
+    "prism-components/**",
     "locales/**",
     "l10n/**",
     "package.nls.json",

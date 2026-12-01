@@ -317,6 +317,14 @@
     __cfgEl && __cfgEl.getAttribute('data-prism-js-url')
       ? __cfgEl.getAttribute('data-prism-js-url')
       : ''
+  const CODE_HIGHLIGHT_JS_URL =
+    __cfgEl && __cfgEl.getAttribute('data-code-highlight-js-url')
+      ? __cfgEl.getAttribute('data-code-highlight-js-url')
+      : ''
+  const PRISM_COMPONENTS_URL =
+    __cfgEl && __cfgEl.getAttribute('data-prism-components-url')
+      ? __cfgEl.getAttribute('data-prism-components-url')
+      : ''
   const NOTIFY_CORE_JS_URL =
     __cfgEl && __cfgEl.getAttribute('data-notify-core-js-url')
       ? __cfgEl.getAttribute('data-notify-core-js-url')
@@ -337,7 +345,7 @@
     }
   }
 
-  function loadLazyScriptOnce(scriptId, scriptUrl, isReady, timeoutMs) {
+  function loadLazyScriptOnce(scriptId, scriptUrl, isReady, timeoutMs, attributes) {
     if (lazyScriptIsReady(isReady)) return Promise.resolve(true)
     if (!scriptId || !scriptUrl) return Promise.resolve(false)
 
@@ -376,6 +384,9 @@
           script = document.createElement('script')
           script.id = scriptId
           script.defer = true
+          if (attributes) {
+            Object.keys(attributes).forEach(name => script.setAttribute(name, attributes[name]))
+          }
           if (CSP_NONCE) {
             try {
               script.setAttribute('nonce', CSP_NONCE)
@@ -1236,9 +1247,19 @@
     return markedLoadPromise
   }
 
+  function prismIsReady() {
+    return typeof Prism !== 'undefined' && Prism && typeof Prism.highlightAllUnder === 'function'
+  }
+
+  // Prism runs only with code-highlight.js in place: its size limit stops a huge block from freezing the
+  // panel, and it loads the language files. Without it the panel shows code without colors.
+  function codeHighlightIsReady() {
+    return prismIsReady() && !!(Prism.plugins && Prism.plugins.aiiaCodeHighlight)
+  }
+
   function ensurePrismLoaded() {
     try {
-      if (typeof Prism !== 'undefined' && Prism && typeof Prism.highlightAllUnder === 'function') {
+      if (codeHighlightIsReady()) {
         return Promise.resolve(true)
       }
     } catch (e) {
@@ -1265,13 +1286,19 @@
 
         }
 
-        loadLazyScriptOnce(
-          'aiia-prism-script',
-          PRISM_JS_URL,
-          () =>
-            typeof Prism !== 'undefined' && Prism && typeof Prism.highlightAllUnder === 'function',
-          5000
-        ).then(resolve)
+        loadLazyScriptOnce('aiia-prism-script', PRISM_JS_URL, prismIsReady, 5000)
+          .then(ok =>
+            ok
+              ? loadLazyScriptOnce(
+                  'aiia-code-highlight-script',
+                  CODE_HIGHLIGHT_JS_URL,
+                  codeHighlightIsReady,
+                  5000,
+                  { 'data-components-url': PRISM_COMPONENTS_URL }
+                )
+              : false
+          )
+          .then(resolve)
       } catch (e) {
         resolve(false)
       }

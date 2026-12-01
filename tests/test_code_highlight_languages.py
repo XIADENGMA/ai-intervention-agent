@@ -90,6 +90,7 @@ def one_block(language: str, code: str, **browser: object) -> dict:
           after: colored(element),
           html: element.innerHTML,
           requests,
+          nonces,
           loadErrors,
         }});
         """,
@@ -180,6 +181,41 @@ def test_a_block_over_the_limit_asks_for_nothing() -> None:
     result = one_block("python", "x = 1\n" * (MAX_CODE_CHARS // 6 + 1))
     assert result["requests"] == []
     assert result["after"] is False
+
+
+def test_the_components_url_and_the_nonce_come_from_the_script_tag() -> None:
+    result = run_node(
+        f"""
+        const element = block({PYTHON!r}, 'python');
+        Prism.highlightElement(element);
+        await settle();
+        report({{ colored: colored(element), requests, nonces }});
+        """,
+        browser={
+            "base": "/ext/prism-components/",
+            "currentScript": {
+                "dataset": {"componentsUrl": "https://panel.test/ext/prism-components"},
+                "nonce": "n0nce",
+            },
+        },
+    )
+    assert result == {
+        "colored": True,
+        "requests": ["https://panel.test/ext/prism-components/prism-python.min.js"],
+        "nonces": ["n0nce"],
+    }
+
+
+def test_a_script_tag_without_a_nonce_gives_none_to_the_scripts_it_adds() -> None:
+    result = one_block("python", PYTHON)
+    assert result["nonces"] == [None]
+
+
+def test_the_script_tells_the_page_that_it_is_in_place() -> None:
+    result = run_node(
+        "report(Prism.plugins.aiiaCodeHighlight);",
+    )
+    assert result == {"maxChars": MAX_CODE_CHARS}
 
 
 def test_a_failed_load_leaves_the_block_plain_and_is_not_tried_again() -> None:

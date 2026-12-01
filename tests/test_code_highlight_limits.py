@@ -38,54 +38,106 @@ const path = require('path');
 const vm = require('vm');
 const config = JSON.parse(fs.readFileSync(0, 'utf8'));
 
-const sandbox = { console, Prism: { manual: true } };
+const sandbox = { console, setTimeout, clearTimeout, Prism: { manual: true } };
 sandbox.window = sandbox;
 
 const requests = [];
+const nonces = [];
 const loadErrors = [];
 let inflight = 0;
 let browser = null;
+const blocked = [];
 if (config.browser) {
   const failing = new Set(config.browser.failing || []);
   const empty = new Set(config.browser.empty || []);
+  const root = config.browser.root || config.components;
+  const byId = new Map();
+  const fire = (element, type) => {
+    if (typeof element['on' + type] === 'function') element['on' + type]();
+    element.listeners[type].slice().forEach((listener) => listener());
+  };
   browser = {
     currentScript: config.browser.currentScript || null,
+    getElementById: (id) => byId.get(id) || null,
     head: config.browser.noHead ? null : {
       appendChild(element) {
         requests.push(element.src);
+        nonces.push(element.nonce);
+        if (element.id) byId.set(element.id, element);
         inflight += 1;
         setTimeout(() => {
           const url = new URL(element.src, 'http://page.test');
           const name = path.basename(url.pathname);
-          const file = path.join(config.components, name);
-          const reachable = url.pathname === config.browser.base + name && fs.existsSync(file) && !failing.has(name);
+          const file = path.join(root, url.pathname.slice(config.browser.base.length));
+          const allowed = !config.browser.requireNonce || element.nonce === config.browser.requireNonce;
+          const reachable = allowed && url.pathname.startsWith(config.browser.base) && fs.existsSync(file) && !failing.has(name);
           inflight -= 1;
+          if (!allowed) blocked.push(element.src);
           if (!reachable) {
-            element.onerror();
+            fire(element, 'error');
             return;
           }
+          const previous = browser.currentScript;
+          browser.currentScript = element;
           try {
             if (!empty.has(name)) vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: name });
           } catch (error) {
             loadErrors.push(name + ': ' + error.message);
           }
-          element.onload();
+          browser.currentScript = previous;
+          fire(element, 'load');
         }, config.browser.delay || 0);
       },
     },
     createElement(tag) {
-      return { tag, src: '', async: false, onload: null, onerror: null, remove() {} };
+      const attributes = {};
+      const listeners = { load: [], error: [] };
+      const element = {
+        tagName: tag.toUpperCase(), src: '', id: '', async: false, defer: false,
+        onload: null, onerror: null, nonce: undefined, attributes, listeners,
+        setAttribute(name, value) {
+          if (name === 'nonce') element.nonce = String(value);
+          else attributes[name] = String(value);
+        },
+        getAttribute(name) { return name in attributes ? attributes[name] : null; },
+        hasAttribute(name) { return name in attributes; },
+        addEventListener(type, listener) { listeners[type].push(listener); },
+        removeEventListener(type, listener) {
+          listeners[type] = listeners[type].filter((other) => other !== listener);
+        },
+        remove() {},
+        get dataset() {
+          const data = {};
+          for (const [name, value] of Object.entries(attributes)) {
+            if (name.startsWith('data-')) {
+              data[name.slice(5).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())] = value;
+            }
+          }
+          return data;
+        },
+      };
+      return element;
     },
   };
 }
 
 vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync(config.prism, 'utf8'), sandbox, { filename: 'prism.min.js' });
-if (browser) sandbox.document = browser;
-if (config.codeHighlight) {
+const scriptStandIn = (extra) => ({ tagName: 'SCRIPT', src: '', hasAttribute: () => false, ...extra });
+let preset = null;
+if (browser) {
+  sandbox.Element = { prototype: { matches() { return false; } } };
+  sandbox.document = browser;
+  preset = browser.currentScript;
+  browser.currentScript = config.lazy ? null : scriptStandIn({ src: 'prism.min.js' });
+}
+if (!config.lazy) {
+  vm.runInContext(fs.readFileSync(config.prism, 'utf8'), sandbox, { filename: 'prism.min.js' });
+}
+if (browser) browser.currentScript = preset && scriptStandIn(preset);
+if (config.codeHighlight && !config.lazy) {
   vm.runInContext(fs.readFileSync(config.codeHighlight, 'utf8'), sandbox, { filename: 'code-highlight.js' });
 }
-const Prism = sandbox.Prism;
+let Prism = sandbox.Prism;
 
 function block(code, language) {
   const pre = {
@@ -95,6 +147,7 @@ function block(code, language) {
     classList: { add(name) { if (!pre.className.split(/\s+/).includes(name)) pre.className += ' ' + name; } },
     setAttribute() {},
     hasAttribute() { return true; },
+    matches() { return false; },
   };
   const element = {
     nodeName: 'CODE',
@@ -106,6 +159,7 @@ function block(code, language) {
     classList: { add(name) { if (!element.className.split(/\s+/).includes(name)) element.className += ' ' + name; } },
     setAttribute() {},
     hasAttribute() { return true; },
+    matches() { return false; },
   };
   return element;
 }

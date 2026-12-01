@@ -71,6 +71,8 @@ const includeList = [
   "marked.min.js",
   "prism.min.css",
   "prism.min.js",
+  "code-highlight.js",
+  "prism-components",
   "locales",
 
   "l10n",
@@ -121,7 +123,64 @@ function syncSharedTriStatePanel() {
   }
 }
 
+const SHARED_CODE_HIGHLIGHT_DIR = "src/ai_intervention_agent/static/js";
+// prism.min.js already holds these two, so the panel needs no file for them.
+const CODE_HIGHLIGHT_NOT_MIRRORED = new Set([
+  "prism-css.min.js",
+  "prism-javascript.min.js",
+]);
+
+function syncSharedCodeHighlight() {
+  const srcRoot = path.join(repoRoot, SHARED_CODE_HIGHLIGHT_DIR);
+  const srcComponents = path.join(srcRoot, "prism-components");
+  const destComponents = path.join(vscodeDir, "prism-components");
+  if (!fs.existsSync(srcComponents)) {
+    console.error(
+      `code-highlight 真源缺失：${SHARED_CODE_HIGHLIGHT_DIR}/prism-components`,
+    );
+    process.exit(1);
+  }
+  const wanted = fs
+    .readdirSync(srcComponents)
+    .filter(
+      (name) =>
+        /^prism-.+\.min\.js$/.test(name) &&
+        !CODE_HIGHLIGHT_NOT_MIRRORED.has(name),
+    );
+  const pairs = [
+    [
+      path.join(srcRoot, "code-highlight.js"),
+      path.join(vscodeDir, "code-highlight.js"),
+    ],
+    ...wanted.map((name) => [
+      path.join(srcComponents, name),
+      path.join(destComponents, name),
+    ]),
+  ];
+  fs.mkdirSync(destComponents, { recursive: true });
+  for (const name of fs.readdirSync(destComponents)) {
+    if (wanted.includes(name)) continue;
+    fs.rmSync(path.join(destComponents, name), { force: true });
+    console.log(`code-highlight 清理：packages/vscode/prism-components/${name}`);
+  }
+  for (const [src, dest] of pairs) {
+    if (!fs.existsSync(src)) {
+      console.error(
+        `code-highlight 真源缺失：${path.relative(repoRoot, src)}`,
+      );
+      process.exit(1);
+    }
+    const srcBuf = fs.readFileSync(src);
+    if (fs.existsSync(dest) && srcBuf.equals(fs.readFileSync(dest))) continue;
+    fs.writeFileSync(dest, srcBuf);
+    console.log(
+      `code-highlight 同步：${path.relative(repoRoot, src)} → ${path.relative(repoRoot, dest)}`,
+    );
+  }
+}
+
 syncSharedTriStatePanel();
+syncSharedCodeHighlight();
 
 const tmpDir = fs.mkdtempSync(
   path.join(os.tmpdir(), "ai-intervention-agent-vscode-"),

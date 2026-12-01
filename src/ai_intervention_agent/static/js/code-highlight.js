@@ -2,7 +2,6 @@
   if (typeof Prism === 'undefined' || !Prism || !Prism.hooks) return
 
   const MAX_CODE_CHARS = 12000
-  const COMPONENTS_PATH = '/static/js/prism-components/'
 
   const COMPONENTS = {
     bash: { aliases: ['sh', 'shell'] },
@@ -24,7 +23,10 @@
   }
 
   const script = typeof document === 'undefined' ? null : document.currentScript
-  const version = (script && script.dataset && script.dataset.version) || ''
+  const data = (script && script.dataset) || {}
+  const version = data.version || ''
+  const nonce = (script && script.nonce) || ''
+  const base = (data.componentsUrl || '/static/js/prism-components').replace(/\/+$/, '') + '/'
 
   const componentOf = new Map()
   Object.keys(COMPONENTS).forEach(name => {
@@ -38,8 +40,8 @@
     return new Promise(resolve => {
       const element = document.createElement('script')
       element.async = true
-      element.src =
-        COMPONENTS_PATH + 'prism-' + name + '.min.js' + (version ? '?v=' + encodeURIComponent(version) : '')
+      element.src = base + 'prism-' + name + '.min.js' + (version ? '?v=' + encodeURIComponent(version) : '')
+      if (nonce) element.nonce = nonce
       element.onload = () => {
         element.remove()
         resolve(true)
@@ -79,4 +81,6 @@
       })
       .catch(error => console.debug('code highlight failed:', error))
   })
+
+  Prism.plugins.aiiaCodeHighlight = { maxChars: MAX_CODE_CHARS }
 })()

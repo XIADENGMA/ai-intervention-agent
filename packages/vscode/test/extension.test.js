@@ -201,10 +201,15 @@ suite('Extension Test Suite', () => {
     assert.ok(webviewJs.includes('data-prism-js-url'))
     assert.ok(webviewUi.includes('data-marked-js-url'))
     assert.ok(webviewUi.includes('data-prism-js-url'))
+    assert.ok(webviewJs.includes('data-code-highlight-js-url'))
+    assert.ok(webviewJs.includes('data-prism-components-url'))
+    assert.ok(webviewUi.includes('data-code-highlight-js-url'))
+    assert.ok(webviewUi.includes('data-prism-components-url'))
     assert.ok(webviewUi.includes('ensureMarkedLoaded'))
     assert.ok(webviewUi.includes('ensurePrismLoaded'))
     assert.ok(!webviewJs.includes('script nonce="${nonce}" src="${markedJsUri}"'))
     assert.ok(!webviewJs.includes('script nonce="${nonce}" src="${prismJsUri}"'))
+    assert.ok(!webviewJs.includes('script nonce="${nonce}" src="${codeHighlightUri}"'))
 
     // 通知配置与设置面板应按需懒加载
     assert.ok(webviewJs.includes('data-notify-core-js-url'))

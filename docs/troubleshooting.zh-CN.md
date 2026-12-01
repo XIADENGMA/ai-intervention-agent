@@ -390,14 +390,14 @@ ls -lt /Library/Logs/DiagnosticReports/JetsamEvent-*.ips | head
 
 ## 25. 代码块没有颜色
 
-**症状**：在 Web UI 页面里，围栏代码块显示成无颜色的等宽纯文本。
+**症状**：在 Web UI 页面或 VS Code 面板里，围栏代码块显示成无颜色的等宽纯文本。
 
-**原因**：Prism 在浏览器里给代码上色。有两种原因。
+**原因**：Prism 在浏览器和 VS Code 的 webview 里给代码上色。有两种原因。
 
-- 代码块超过 12,000 个字符。Prism 的语法规则处理某些输入时耗时按平方增长：连续 20,000 个字母会让 JavaScript 语法规则忙上两秒，100,000 个字符的 `<a ` 会让 HTML 语法规则忙上二十秒。页面对超过 12,000 个字符的代码块不上色，所以一个代码块不会让标签页卡住。文本是完整的，复制按钮会复制全部内容。
-- 语言不在名单里。页面给围栏标成 `js`、`css`、`html`、`bash`（`sh`）、`c`、`cpp`、`go`、`java`、`json`、`markdown`（`md`）、`php`、`python`（`py`）、`ruby`（`rb`）、`rust`、`shell-session`、`sql`、`typescript`（`ts`）或 `yaml`（`yml`）的代码块上色。第一次有代码块需要某种语言时，页面才加载它的文件。其他语言（例如 `kotlin`）的代码块保持纯文本。
+- 代码块超过 12,000 个字符。Prism 的语法规则处理某些输入时耗时按平方增长：连续 20,000 个字母会让 JavaScript 语法规则忙上两秒，100,000 个字符的 `<a ` 会让 HTML 语法规则忙上二十秒。页面和面板对超过 12,000 个字符的代码块不上色，所以一个代码块不会让标签页或面板卡住。文本是完整的，复制按钮会复制全部内容。
+- 语言不在名单里。页面和面板给围栏标成 `js`、`css`、`html`、`bash`（`sh`）、`c`、`cpp`、`go`、`java`、`json`、`markdown`（`md`）、`php`、`python`（`py`）、`ruby`（`rb`）、`rust`、`shell-session`、`sql`、`typescript`（`ts`）或 `yaml`（`yml`）的代码块上色。第一次有代码块需要某种语言时，它们才加载这种语言的文件。其他语言（例如 `kotlin`）的代码块保持纯文本。
 
-**修复**：把长代码块拆成不足 12,000 个字符的几段，或直接读纯文本。名单里的语言没有颜色时，打开浏览器控制台，找 `/static/js/prism-components/` 的失败请求。
+**修复**：把长代码块拆成不足 12,000 个字符的几段，或直接读纯文本。名单里的语言没有颜色时，打开浏览器控制台，找 `/static/js/prism-components/` 的失败请求。在面板里，运行 `Developer: Open Webview Developer Tools`，找 `prism-components/` 的失败请求。
 
 ## 还是没解决？
 
