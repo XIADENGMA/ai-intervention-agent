@@ -3,21 +3,37 @@
 
   const MAX_CODE_CHARS = 12000
 
+  // A component holds the grammar of one language. `aliases` are the other names of that language. Prism
+  // registers some of them itself, and the script registers the rest once the component has loaded.
   const COMPONENTS = {
-    bash: { aliases: ['sh', 'shell'] },
+    bash: { aliases: ['sh', 'shell', 'zsh'] },
     c: {},
     cpp: { requires: ['c'] },
-    go: {},
+    csharp: { aliases: ['cs', 'dotnet'] },
+    diff: { aliases: ['patch'] },
+    docker: { aliases: ['dockerfile'] },
+    go: { aliases: ['golang'] },
+    ini: {},
     java: {},
-    json: { aliases: ['webmanifest'] },
+    json: { aliases: ['webmanifest', 'jsonc'] },
+    jsx: {},
+    kotlin: { aliases: ['kt', 'kts'] },
+    lua: {},
+    makefile: { aliases: ['make'] },
     markdown: { aliases: ['md'] },
     'markup-templating': {},
+    nginx: {},
     php: { requires: ['markup-templating'] },
+    powershell: { aliases: ['pwsh', 'ps1'] },
     python: { aliases: ['py'] },
     ruby: { aliases: ['rb'] },
-    rust: {},
-    'shell-session': { requires: ['bash'], aliases: ['shellsession', 'sh-session'] },
+    rust: { aliases: ['rs'] },
+    scss: {},
+    'shell-session': { requires: ['bash'], aliases: ['shellsession', 'sh-session', 'console'] },
     sql: {},
+    swift: {},
+    toml: {},
+    tsx: { requires: ['jsx', 'typescript'] },
     typescript: { aliases: ['ts'] },
     yaml: { aliases: ['yml'] }
   }
@@ -54,12 +70,22 @@
     })
   }
 
+  function shareGrammar(name) {
+    ;(COMPONENTS[name].aliases || []).forEach(alias => {
+      Prism.languages[alias] = Prism.languages[name]
+    })
+  }
+
   function load(name) {
     let pending = loads.get(name)
     if (!pending) {
       pending = Promise.all((COMPONENTS[name].requires || []).map(load))
         .then(loaded => (loaded.every(Boolean) ? addScript(name) : false))
-        .then(loaded => loaded && Boolean(Prism.languages[name]))
+        .then(loaded => {
+          const ready = loaded && Boolean(Prism.languages[name])
+          if (ready) shareGrammar(name)
+          return ready
+        })
         .catch(() => false)
       loads.set(name, pending)
     }

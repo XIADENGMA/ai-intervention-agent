@@ -19,6 +19,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.test_code_highlight_languages import SAMPLES
 from tests.test_code_highlight_limits import (
     COMPONENTS,
     MAX_CODE_CHARS,
@@ -173,6 +174,29 @@ def test_the_panel_loads_prism_then_the_script_then_the_language_of_a_block() ->
     assert result["blocked"] == []
     assert result["loadErrors"] == []
     assert result["limit"] == MAX_CODE_CHARS
+
+
+@needs_node
+def test_the_panel_colors_a_block_in_every_language_it_ships() -> None:
+    result = run_panel(
+        f"""
+        await panel.ensurePrismLoaded();
+        Prism = sandbox.Prism;
+        const blocks = Object.entries({json.dumps(SAMPLES)}).map(
+          ([name, code]) => [name, block(code, name)],
+        );
+        blocks.forEach(([, element]) => Prism.highlightElement(element));
+        await settle();
+        report({{
+          colored: Object.fromEntries(blocks.map(([name, element]) => [name, colored(element)])),
+          blocked,
+          loadErrors,
+        }});
+        """
+    )
+    assert result["colored"] == dict.fromkeys(SAMPLES, True)
+    assert result["blocked"] == []
+    assert result["loadErrors"] == []
 
 
 @needs_node

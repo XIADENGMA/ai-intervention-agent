@@ -15,7 +15,6 @@ from __future__ import annotations
 import re
 import shutil
 from collections.abc import Iterator
-from pathlib import Path
 
 import pytest
 from flask.testing import FlaskClient
@@ -46,16 +45,30 @@ SAMPLES = {
     "bash": 'echo "hi" | grep h # note',
     "c": "int main(void) { return 0; }",
     "cpp": "#include <vector>\nstd::vector<int> v{1, 2};",
+    "csharp": "public class A { int x = 1; }",
+    "diff": "@@ -1 +1 @@\n-old\n+new",
+    "docker": "FROM python:3.12\nRUN pip install x",
     "go": 'func main() { fmt.Println("hi") }',
+    "ini": "[core]\nkey = value ; note",
     "java": "public class A { int x = 1; }",
     "json": '{"a": [1, true, null]}',
+    "jsx": 'const a = <div className="x">{y}</div>;',
+    "kotlin": "fun main() { val x: Int = 1 }",
+    "lua": "local x = 1 -- note",
+    "makefile": "all: build\n\tgo build ./...",
     "markdown": "# title\n**bold** and `code`",
+    "nginx": "server { listen 80; }",
     "php": '<?php echo "hi"; ?>',
+    "powershell": "Get-ChildItem -Path . # note",
     "python": "def f(x):\n    return x + 1  # note",
     "ruby": "def f(x)\n  x + 1\nend",
     "rust": "fn main() { let x: i32 = 1; }",
+    "scss": "$c: red;\na { color: $c; }",
     "shell-session": "$ ls -la\nfile",
     "sql": "SELECT a FROM t WHERE b = 1;",
+    "swift": "let x: Int = 1",
+    "toml": "[a]\nb = 1",
+    "tsx": "const a = <div>{x as string}</div>;",
     "typescript": "const a: number = 1;",
     "yaml": "a: 1\nb:\n  - x",
 }
@@ -63,6 +76,37 @@ SAMPLES = {
 
 PYTHON = SAMPLES["python"]
 BASH = SAMPLES["bash"]
+
+# Names that GitHub accepts in a fence (its Linguist list) and Prism leaves out. The script registers them.
+EXTRA_ALIASES = {
+    "zsh": "bash",
+    "console": "shell-session",
+    "jsonc": "json",
+    "golang": "go",
+    "rs": "rust",
+    "pwsh": "powershell",
+    "ps1": "powershell",
+    "make": "makefile",
+    "patch": "diff",
+}
+
+
+def table_rows() -> dict[str, set[str]]:
+    source = CODE_HIGHLIGHT.read_text(encoding="utf-8")
+    table = source.split("const COMPONENTS = {", 1)[1].split("\n  }\n", 1)[0]
+    rows: dict[str, set[str]] = {}
+    for name, body in re.findall(r"^\s*'?([\w-]+)'?: \{(.*)\},?$", table, re.M):
+        aliases = re.search(r"aliases: \[(.*?)\]", body)
+        rows[name] = (
+            set(re.findall(r"'([\w-]+)'", aliases.group(1))) if aliases else set()
+        )
+    return rows
+
+
+def table_aliases(component: str) -> set[str]:
+    rows = table_rows()
+    assert component in rows, f"{component} is not in the table of code-highlight.js"
+    return rows[component]
 
 
 def shipped_components() -> list[str]:
@@ -120,6 +164,11 @@ def test_a_python_block_is_colored_once_its_component_has_loaded() -> None:
         ("webmanifest", "json"),
         ("shellsession", "shell-session"),
         ("sh-session", "shell-session"),
+        ("dockerfile", "docker"),
+        ("kt", "kotlin"),
+        ("kts", "kotlin"),
+        ("cs", "csharp"),
+        ("dotnet", "csharp"),
     ],
 )
 def test_an_alias_loads_the_component_of_its_language(
@@ -155,6 +204,7 @@ def test_a_component_loads_once_however_many_blocks_ask_for_it() -> None:
         ("cpp", ["c", "cpp"]),
         ("shell-session", ["bash", "shell-session"]),
         ("php", ["markup-templating", "php"]),
+        ("tsx", ["jsx", "typescript", "tsx"]),
     ],
 )
 def test_a_component_waits_for_the_one_it_extends(
@@ -168,7 +218,7 @@ def test_a_component_waits_for_the_one_it_extends(
 
 @pytest.mark.parametrize(
     "language",
-    ["kotlin", "text-with-no-component", "__proto__", "constructor", "tostring", "x"],
+    ["haskell", "text-with-no-component", "__proto__", "constructor", "tostring", "x"],
 )
 def test_a_language_without_a_component_asks_for_nothing(language: str) -> None:
     result = one_block(language, "plain <b> text")
@@ -258,25 +308,62 @@ def test_a_component_that_registers_no_grammar_does_not_loop() -> None:
     assert result == {"colored": False, "requests": 1}
 
 
-def test_an_alias_that_its_component_does_not_register_does_not_loop(
-    tmp_path: Path,
+@pytest.mark.parametrize(("alias", "component"), sorted(EXTRA_ALIASES.items()))
+def test_an_alias_that_prism_lacks_is_registered_once_its_component_has_loaded(
+    alias: str, component: str
 ) -> None:
-    source = CODE_HIGHLIGHT.read_text(encoding="utf-8")
-    table, count = re.subn(r"(python: \{ aliases: \[)", r"\1'pyx', ", source, count=1)
-    assert count == 1
-    loader = tmp_path / "loader.js"
-    loader.write_text(table, encoding="utf-8")
     result = run_node(
         f"""
-        const element = block({PYTHON!r}, 'pyx');
-        Prism.highlightElement(element);
+        const first = block({SAMPLES[component]!r}, {alias!r});
+        Prism.highlightElement(first);
+        const before = colored(first);
         await settle();
-        report({{ colored: colored(element), requests: requests.length }});
+        const second = block({SAMPLES[component]!r}, {alias!r});
+        Prism.highlightElement(second);
+        report({{
+          before,
+          first: colored(first),
+          second: colored(second),
+          shared: Prism.languages[{alias!r}] === Prism.languages[{component!r}],
+          requests,
+        }});
         """,
         browser=BROWSER,
-        codeHighlight=str(loader),
     )
-    assert result == {"colored": False, "requests": 1}
+    assert result["before"] is False
+    assert result["first"] is True
+    assert result["second"] is True, "the second block needed a second load"
+    assert result["shared"] is True
+    assert names_of(result["requests"])[-1] == component
+
+
+def test_the_aliases_of_a_loaded_component_need_no_second_load() -> None:
+    result = run_node(
+        f"""
+        const first = block({BASH!r}, 'bash');
+        Prism.highlightElement(first);
+        await settle();
+        const count = requests.length;
+        const second = block({BASH!r}, 'zsh');
+        Prism.highlightElement(second);
+        report({{ colored: colored(second), loadedAgain: requests.length - count }});
+        """,
+        browser=BROWSER,
+    )
+    assert result == {"colored": True, "loadedAgain": 0}
+
+
+def test_a_component_that_registers_no_grammar_shares_nothing() -> None:
+    result = run_node(
+        f"""
+        const element = block({BASH!r}, 'zsh');
+        Prism.highlightElement(element);
+        await settle();
+        report({{ colored: colored(element), zsh: 'zsh' in Prism.languages }});
+        """,
+        browser={**BROWSER, "empty": ["prism-bash.min.js"]},
+    )
+    assert result == {"colored": False, "zsh": False}
 
 
 def test_the_minified_script_behaves_like_the_source() -> None:
@@ -350,10 +437,26 @@ def test_every_shipped_component_is_loaded_by_its_language_and_its_aliases() -> 
         assert result["colored"] is True, name
         assert result["loadErrors"] == [], name
         assert names_of(result["requests"])[-1] == name, name
+        assert set(result["aliases"]) == table_aliases(name), (
+            f"the aliases of {name} that Prism registers or the script adds differ from its table row"
+        )
         for alias in result["aliases"]:
             again = one_block(alias, SAMPLES[name])
             assert again["after"] is True, f"{alias} (alias of {name})"
             assert names_of(again["requests"])[-1] == name, alias
+
+
+def test_the_table_has_one_row_for_each_component_file_and_no_name_twice() -> None:
+    rows = table_rows()
+    assert set(rows) == set(shipped_components())
+    names = [*rows, *(alias for aliases in rows.values() for alias in aliases)]
+    twice = sorted({name for name in names if names.count(name) > 1})
+    assert not twice, f"names in two rows of the table: {twice}"
+
+
+def test_every_extra_alias_has_its_row_in_the_table() -> None:
+    for alias, component in EXTRA_ALIASES.items():
+        assert alias in table_aliases(component), (alias, component)
 
 
 def test_the_support_components_are_loaded_by_the_language_that_needs_them() -> None:

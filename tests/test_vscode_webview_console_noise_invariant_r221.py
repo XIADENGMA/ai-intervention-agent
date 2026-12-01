@@ -35,23 +35,10 @@ VENDOR_ALLOW_FILES: tuple[str, ...] = (
     "marked.min.js",
     "prism.min.js",
     "mathjax/tex-mml-svg.js",
-    "prism-components/prism-bash.min.js",
-    "prism-components/prism-c.min.js",
-    "prism-components/prism-cpp.min.js",
-    "prism-components/prism-go.min.js",
-    "prism-components/prism-java.min.js",
-    "prism-components/prism-json.min.js",
-    "prism-components/prism-markdown.min.js",
-    "prism-components/prism-markup-templating.min.js",
-    "prism-components/prism-php.min.js",
-    "prism-components/prism-python.min.js",
-    "prism-components/prism-ruby.min.js",
-    "prism-components/prism-rust.min.js",
-    "prism-components/prism-shell-session.min.js",
-    "prism-components/prism-sql.min.js",
-    "prism-components/prism-typescript.min.js",
-    "prism-components/prism-yaml.min.js",
 )
+
+# 第三方 Prism 语言文件，逐字节取自 prismjs；目录内每个文件都按 vendor 处理。
+VENDOR_ALLOW_DIRS: tuple[str, ...] = ("prism-components/",)
 
 SKIP_DIR_FRAGMENTS: tuple[str, ...] = (
     ".vscode-test",
@@ -142,6 +129,14 @@ class TestVendorAllowList(unittest.TestCase):
                     ),
                 )
 
+    def test_all_vendor_dirs_hold_files(self) -> None:
+        for dirname in VENDOR_ALLOW_DIRS:
+            with self.subTest(vendor_dir=dirname):
+                self.assertTrue(
+                    any((VSCODE_DIR / dirname).glob("*.js")),
+                    f"VENDOR_ALLOW_DIRS references an empty or missing dir: {dirname}",
+                )
+
 
 class TestForwardCompatStrictDefault(unittest.TestCase):
     """3. 未来加入的 .js 文件如果两个 list 都不在，必须被发现（强制分类）。"""
@@ -149,7 +144,11 @@ class TestForwardCompatStrictDefault(unittest.TestCase):
     def test_no_unclassified_js_files_present(self) -> None:
         observed = {str(p).replace("\\", "/") for p in _list_vscode_js_files()}
         classified = set(PROJECT_OWNED_FILES) | set(VENDOR_ALLOW_FILES)
-        unclassified = sorted(observed - classified)
+        unclassified = sorted(
+            name
+            for name in observed - classified
+            if not name.startswith(VENDOR_ALLOW_DIRS)
+        )
         if unclassified:
             self.fail(
                 "Found new packages/vscode/*.js files not yet classified "

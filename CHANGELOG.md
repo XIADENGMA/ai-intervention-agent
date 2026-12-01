@@ -13,8 +13,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 - A code block of more than 12,000 characters is shown without colors. Some input made the Prism
   grammars take quadratic time, so one huge block could freeze the Web UI tab or the VS Code panel.
-- Code blocks in Python, Bash, JSON, YAML, TypeScript and ten more languages have colors again, in the
-  Web UI and in the VS Code panel. Version 1.9.2 colored only JavaScript, CSS and HTML.
+- Code blocks in Python, Bash, JSON, YAML, TOML, diff, TypeScript and 22 more languages have colors
+  again, in the Web UI and in the VS Code panel. Version 1.9.2 colored only JavaScript, CSS and HTML.
 
 ### Security
 
