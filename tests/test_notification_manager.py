@@ -1211,25 +1211,25 @@ class TestNotificationConfigEdgeCases(unittest.TestCase):
     def test_retry_count_string_coerced(self):
         from ai_intervention_agent.notification_manager import NotificationConfig
 
-        cfg = NotificationConfig(retry_count="5")  # ty: ignore[invalid-argument-type]
+        cfg = NotificationConfig(retry_count="5")
         self.assertEqual(cfg.retry_count, 5)
 
     def test_retry_count_invalid_string(self):
         from ai_intervention_agent.notification_manager import NotificationConfig
 
-        cfg = NotificationConfig(retry_count="abc")  # ty: ignore[invalid-argument-type]
+        cfg = NotificationConfig(retry_count="abc")
         self.assertEqual(cfg.retry_count, 3)
 
     def test_retry_delay_invalid(self):
         from ai_intervention_agent.notification_manager import NotificationConfig
 
-        cfg = NotificationConfig(retry_delay="bad")  # ty: ignore[invalid-argument-type]
+        cfg = NotificationConfig(retry_delay="bad")
         self.assertEqual(cfg.retry_delay, 2)
 
     def test_bark_timeout_invalid(self):
         from ai_intervention_agent.notification_manager import NotificationConfig
 
-        cfg = NotificationConfig(bark_timeout="x")  # ty: ignore[invalid-argument-type]
+        cfg = NotificationConfig(bark_timeout="x")
         self.assertEqual(cfg.bark_timeout, 10)
 
     def test_bark_action_invalid_enum(self):

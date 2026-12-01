@@ -3293,10 +3293,10 @@ class TestMigrateJsoncToToml(unittest.TestCase):
             mgr._lock = __import__("threading").RLock()
             mgr._config = {}
             mgr._original_content = ""
-            mgr._callbacks = {}
+            mgr._config_change_callbacks = []
             mgr._section_cache = {}
             mgr._save_timer = None
-            mgr._pending_changes = False
+            mgr._pending_changes = {}
             mgr._file_watcher_running = False
             mgr._file_watcher_thread = None
             mgr._last_file_mtime = 0.0

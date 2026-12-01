@@ -74,7 +74,7 @@ call stays and only this message is filtered; any other deprecation shows.
 ``ctx`` 为 ``None`` 时跳过。``ctx.info`` 失败只记 debug，不中断业务。
 ``logger.event`` / ``logger.info`` 走服务端 stderr；``ctx.info`` 是用户侧进度，可能因协议错误丢失。
 
-### `async _client_keepalive(ctx: FastMCPContext | None) -> AsyncIterator[None]`
+### `async _client_keepalive(ctx: FastMCPContext | None) -> AsyncGenerator[None]`
 
 While the block runs, tell the client every 20 s that the call is still alive.
 

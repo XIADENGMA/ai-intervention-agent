@@ -10,7 +10,7 @@ Updates are all-or-nothing: rollback on error, Bark only after success;
 from __future__ import annotations
 
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -43,7 +43,7 @@ def _manager() -> NotificationManager:
     """A manager that is not the process singleton (``__new__`` would hand that one out)."""
     mgr = object.__new__(NotificationManager)
     mgr.config = NotificationConfig()
-    mgr._config_lock = threading.RLock()
+    mgr._config_lock = threading.RLock()  # ty: ignore[invalid-assignment]
     return mgr
 
 
@@ -129,7 +129,7 @@ def client() -> FlaskClient:
 
 
 @contextmanager
-def _route_with(mgr: NotificationManager) -> Iterator[MagicMock]:
+def _route_with(mgr: NotificationManager) -> Generator[MagicMock]:
     """Run the route against ``mgr`` with a config manager that records what is persisted."""
     module = "ai_intervention_agent.web_ui_routes.notification"
     with (

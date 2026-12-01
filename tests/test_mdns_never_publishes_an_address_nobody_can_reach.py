@@ -23,7 +23,7 @@ from __future__ import annotations
 import itertools
 import logging
 import socket
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from types import SimpleNamespace
 from typing import Any, cast
@@ -41,7 +41,7 @@ Cards = dict[str, list[str]]
 @contextmanager
 def machine(
     cards: Cards, *, route: str | None = None, down: tuple[str, ...] = ()
-) -> Iterator[None]:
+) -> Generator[None]:
     """A computer with these network cards (name -> IPv4 addresses) and this default route."""
     addresses = {
         name: [

@@ -14,7 +14,7 @@ import re
 import socket
 import subprocess
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -56,12 +56,12 @@ def client(ui: WebFeedbackUI) -> FlaskClient:
 def _manager() -> NotificationManager:
     mgr = object.__new__(NotificationManager)
     mgr.config = NotificationConfig()
-    mgr._config_lock = threading.RLock()
+    mgr._config_lock = threading.RLock()  # ty: ignore[invalid-assignment]
     return mgr
 
 
 @contextmanager
-def _config_manager(section: dict[str, Any] | None = None) -> Iterator[MagicMock]:
+def _config_manager(section: dict[str, Any] | None = None) -> Generator[MagicMock]:
     """The route runs against a config manager that records what is persisted."""
     with patch(f"{NOTIFICATION}.get_config") as get_config:
         get_config.return_value.get_section.return_value = dict(section or {})
@@ -209,7 +209,7 @@ HUGE = 10**400
 
 class TestNotificationConfigRoute:
     @contextmanager
-    def _route_with(self, mgr: NotificationManager) -> Iterator[MagicMock]:
+    def _route_with(self, mgr: NotificationManager) -> Generator[MagicMock]:
         with (
             patch.multiple(
                 NOTIFICATION, notification_manager=mgr, NOTIFICATION_AVAILABLE=True
@@ -278,7 +278,7 @@ class TestNotificationConfigRoute:
 # /api/test-bark
 # ---------------------------------------------------------------------------
 @contextmanager
-def _bark_provider_spy() -> Iterator[MagicMock]:
+def _bark_provider_spy() -> Generator[MagicMock]:
     """A provider class that must not even be built for a refused request."""
     with patch(f"{NOTIFICATION}.BarkNotificationProvider") as provider_cls:
         provider_cls.return_value.send.return_value = True

@@ -37,7 +37,7 @@ The contract now lives in ``web_ui_routes/_request_body.py``:
 from __future__ import annotations
 
 import ast
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from typing import Any
@@ -115,7 +115,7 @@ def _post(
 
 
 @contextmanager
-def _config_untouched() -> Iterator[list[MagicMock]]:
+def _config_untouched() -> Generator[list[MagicMock]]:
     """Replace ``get_config`` where the strict routes use it; a refused body must not reach it."""
     with ExitStack() as stack:
         spies = [
@@ -258,7 +258,7 @@ class TestAnObjectStillGoesThroughTheHandler:
 # Routes whose body is optional: what is not an object is "no body"
 # ---------------------------------------------------------------------------
 @contextmanager
-def _side_effects_stubbed(route: str) -> Iterator[None]:
+def _side_effects_stubbed(route: str) -> Generator[None]:
     """Keep the optional-body routes from opening an editor / notifying anyone."""
     with ExitStack() as stack:
         if route.endswith("/open-config-file"):

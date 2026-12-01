@@ -2533,7 +2533,7 @@ class TestOnARealSocket:
         manager._executor = ThreadPoolExecutor(
             max_workers=3, thread_name_prefix="R1096"
         )
-        manager.refresh_config_from_file = lambda force=False: None  # ty: ignore[invalid-assignment]
+        manager.refresh_config_from_file = lambda force=False: None
         manager.config.bark_enabled = True
         manager.config.bark_url = bark.url
         manager.config.bark_device_key = "ABCDEF1234567890abcdef"
@@ -2570,7 +2570,7 @@ class TestOnARealSocket:
         manager._executor = ThreadPoolExecutor(
             max_workers=2, thread_name_prefix="R1096"
         )
-        manager.refresh_config_from_file = lambda force=False: None  # ty: ignore[invalid-assignment]
+        manager.refresh_config_from_file = lambda force=False: None
         manager.config.bark_enabled = True
         manager.config.bark_url = bark.url
         manager.config.bark_device_key = "ABCDEF1234567890abcdef"

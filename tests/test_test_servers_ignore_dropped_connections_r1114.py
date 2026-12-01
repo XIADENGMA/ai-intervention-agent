@@ -92,7 +92,7 @@ def test_any_other_error_is_still_printed(
 def test_the_replacement_keeps_the_original_reachable() -> None:
     replacement = socketserver.BaseServer.handle_error
 
-    original = replacement.__wrapped__  # ty: ignore[unresolved-attribute]
+    original = replacement.__wrapped__  # ty: ignore[missing-attribute]
 
     assert original.__qualname__ == "BaseServer.handle_error"
     assert original.__module__ == "socketserver"

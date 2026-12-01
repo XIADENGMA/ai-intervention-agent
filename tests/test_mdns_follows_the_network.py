@@ -34,7 +34,7 @@ import socket
 import threading
 import time
 import tomllib
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from itertools import pairwise
 from pathlib import Path
@@ -194,7 +194,7 @@ class Collect(logging.Handler):
 
 
 @contextmanager
-def warnings_of(name: str) -> Iterator[list[logging.LogRecord]]:
+def warnings_of(name: str) -> Generator[list[logging.LogRecord]]:
     handler = Collect()
     target = logging.getLogger(name)
     level = target.level
@@ -734,7 +734,7 @@ class Network:
 @contextmanager
 def a_world(
     picture: NetworkSnapshot = HOME,
-) -> Iterator[tuple[Network, Zeroconfs]]:
+) -> Generator[tuple[Network, Zeroconfs]]:
     network = Network(picture)
     zeroconfs = Zeroconfs()
     with (
@@ -1031,7 +1031,7 @@ def break_the_publish(how: str, network: Network, zeroconfs: Zeroconfs) -> None:
 
 
 @contextmanager
-def watching_the_log() -> Iterator[dict[str, MagicMock]]:
+def watching_the_log() -> Generator[dict[str, MagicMock]]:
     """The calls the publisher makes to its logger: a stand-in, because the real logger drops a
     line that repeats within five seconds, and a test that fails ten times in a row repeats it."""
     names = ("warning", "error", "debug")

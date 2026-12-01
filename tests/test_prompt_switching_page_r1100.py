@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import re
 import tomllib
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -183,7 +183,7 @@ def client(ui: WebFeedbackUI) -> FlaskClient:
 
 
 @contextmanager
-def recording_config(section: dict[str, Any] | None = None) -> Iterator[MagicMock]:
+def recording_config(section: dict[str, Any] | None = None) -> Generator[MagicMock]:
     """The routes run against a configuration manager that records what is persisted."""
     with patch(f"{NOTIFICATION}.get_config") as get_config:
         manager = get_config.return_value

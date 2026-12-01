@@ -16,7 +16,7 @@ import socket
 import threading
 import time
 import unittest
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncGenerator, Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 from unittest.mock import AsyncMock, patch
@@ -192,7 +192,7 @@ class _Scenario:
                 ui.kill()
 
     @contextlib.asynccontextmanager
-    async def patched(self, client: Any | None = None) -> AsyncIterator[None]:
+    async def patched(self, client: Any | None = None) -> AsyncGenerator[None]:
         async with httpx.AsyncClient(trust_env=False) as real:
             with (
                 patch.object(httpx.AsyncClient, "send", _REAL_ASYNC_SEND),

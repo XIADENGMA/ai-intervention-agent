@@ -15,7 +15,7 @@ sanitising sink, so a secret passed to a broken call would reach stderr unmasked
 from __future__ import annotations
 
 import logging
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from typing import Any
 
@@ -33,7 +33,7 @@ class Unprintable:
 
 
 @contextmanager
-def loguru_lines() -> Iterator[list[str]]:
+def loguru_lines() -> Generator[list[str]]:
     lines: list[str] = []
     sink_id = loguru_logger.add(
         lambda text: lines.append(str(text)), format="{message}", level="DEBUG"

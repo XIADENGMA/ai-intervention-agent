@@ -101,7 +101,7 @@ def _real_manager() -> tuple[NotificationManager, MagicMock]:
     """真实的 manager 和 Bark 渠道；渠道的 HTTP session 换成记录器。"""
     manager = NotificationManager._create_test_instance()
     manager._executor = ThreadPoolExecutor(max_workers=3, thread_name_prefix="R778")
-    manager.refresh_config_from_file = lambda force=False: None  # ty: ignore[invalid-assignment]
+    manager.refresh_config_from_file = lambda force=False: None
     manager.config.bark_enabled = True
     manager.config.bark_url = "https://bark.example.com/push"
     manager.config.bark_device_key = "ABCDEF1234567890abcdef"

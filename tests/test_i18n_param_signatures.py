@@ -290,12 +290,12 @@ class TestMainPathDrift:
         spec.loader.exec_module(mod)
         # ty 看不到动态加载模块的 module-level 常量，用 ignore 注释抑制
         # unresolved-attribute false-positive；运行时直接属性赋值等价。
-        mod.WEB_LOCALES_DIR = web_locales  # ty: ignore[unresolved-attribute]
-        mod.VSCODE_LOCALES_DIR = vscode_locales  # ty: ignore[unresolved-attribute]
+        mod.WEB_LOCALES_DIR = web_locales  # ty: ignore[missing-attribute]
+        mod.VSCODE_LOCALES_DIR = vscode_locales  # ty: ignore[missing-attribute]
         if web_js is not None:
-            mod.WEB_JS_DIR = web_js  # ty: ignore[unresolved-attribute]
+            mod.WEB_JS_DIR = web_js  # ty: ignore[missing-attribute]
         if vscode_pkg is not None:
-            mod.VSCODE_PKG_DIR = vscode_pkg  # ty: ignore[unresolved-attribute]
+            mod.VSCODE_PKG_DIR = vscode_pkg  # ty: ignore[missing-attribute]
         rc = mod.main(argv)
         captured = capsys.readouterr()
         return rc, captured.out, captured.err

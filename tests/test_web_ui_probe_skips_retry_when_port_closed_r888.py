@@ -11,7 +11,7 @@ import asyncio
 import socket
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from typing import Any
 from unittest.mock import MagicMock
@@ -30,7 +30,7 @@ def _free_port() -> int:
 
 
 @contextmanager
-def _listening() -> Iterator[int]:
+def _listening() -> Generator[int]:
     """一个真的在监听的端口（不需要 accept：TCP 握手由内核完成）。"""
     server = socket.socket()
     server.bind(("127.0.0.1", 0))

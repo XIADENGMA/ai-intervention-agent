@@ -21,7 +21,7 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -1384,7 +1384,7 @@ def _release_file_lock(fd: int) -> None:
 
 
 @contextlib.contextmanager
-def _one_mcp_process_starts_the_web_ui(config: WebUIConfig) -> Iterator[None]:
+def _one_mcp_process_starts_the_web_ui(config: WebUIConfig) -> Generator[None]:
     """Hold, for the ``with`` block, the lock that makes MCP processes start the Web UI one by one.
 
     Two IDE windows can ask for a Web UI in the same second while none runs. Without this lock

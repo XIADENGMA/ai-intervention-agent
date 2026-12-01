@@ -25,7 +25,7 @@ import sys
 import textwrap
 import threading
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -117,7 +117,7 @@ class _SlowToAcquire:
 
 
 @contextmanager
-def _stalling(queue: TaskQueue, stall_point: str) -> Iterator[_StalledFirstPersist]:
+def _stalling(queue: TaskQueue, stall_point: str) -> Generator[_StalledFirstPersist]:
     stall = _StalledFirstPersist()
     with patch.object(os, "replace", stall.note_replace(os.replace)):
         try:

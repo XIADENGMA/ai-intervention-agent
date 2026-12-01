@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import textwrap
 import tomllib
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
@@ -100,7 +100,7 @@ def open_manager(tmp_path: Path) -> Iterator[Any]:
 
 
 @contextmanager
-def _routes_use(manager: ConfigManager) -> Iterator[None]:
+def _routes_use(manager: ConfigManager) -> Generator[None]:
     with (
         patch.multiple(
             MODULE, notification_manager=_manager(), NOTIFICATION_AVAILABLE=True

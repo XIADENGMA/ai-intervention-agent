@@ -100,7 +100,7 @@ def _load_toml_sections() -> dict[str, set[str]]:
     out: dict[str, set[str]] = {}
     for sec, body in data.items():
         if isinstance(body, dict):
-            out[sec] = set(body.keys())  # ty: ignore[invalid-assignment]
+            out[sec] = set(body.keys())
     return out
 
 

@@ -1616,7 +1616,7 @@ def web_feedback_ui(
     )
     result = ui.run()
 
-    if output_file and result:
+    if output_file:
         output_path = Path(str(output_file)).expanduser()
         output_path.parent.mkdir(parents=True, exist_ok=True)
 

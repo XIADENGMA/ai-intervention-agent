@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import threading
 import tomllib
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, ClassVar
@@ -1222,12 +1222,12 @@ def manager() -> NotificationManager:
     """A manager that is not the process singleton."""
     mgr = object.__new__(NotificationManager)
     mgr.config = NotificationConfig()
-    mgr._config_lock = threading.RLock()
+    mgr._config_lock = threading.RLock()  # ty: ignore[invalid-assignment]
     return mgr
 
 
 @contextmanager
-def route_with(mgr: NotificationManager) -> Iterator[MagicMock]:
+def route_with(mgr: NotificationManager) -> Generator[MagicMock]:
     """Run the route against ``mgr`` with a config manager that records what is persisted."""
     with (
         patch.multiple(ROUTES, notification_manager=mgr, NOTIFICATION_AVAILABLE=True),
@@ -1425,7 +1425,7 @@ class FakeProvider:
 
 
 @contextmanager
-def route_with_fake_provider() -> Iterator[type[FakeProvider]]:
+def route_with_fake_provider() -> Generator[type[FakeProvider]]:
     FakeProvider.configs, FakeProvider.events, FakeProvider.succeed = [], [], True
     with patch.multiple(
         ROUTES,

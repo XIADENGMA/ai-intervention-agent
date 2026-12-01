@@ -23,7 +23,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 
 sys.path.insert(0, str(SCRIPTS_DIR))
-import check_css_quote_consistency as guard  # ty: ignore[unresolved-import]
+import check_css_quote_consistency as guard  # ty: ignore[import-not-found]
 
 
 class TestStripCommentsAndUrlBlocks(unittest.TestCase):

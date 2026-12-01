@@ -19,7 +19,7 @@ import signal
 import threading
 import time
 import warnings
-from collections.abc import AsyncIterator, Coroutine
+from collections.abc import AsyncGenerator, Coroutine
 from pathlib import Path
 from typing import Any, cast
 from urllib.parse import quote
@@ -268,7 +268,7 @@ there.
 
 
 @contextlib.asynccontextmanager
-async def _client_keepalive(ctx: FastMCPContext | None) -> AsyncIterator[None]:
+async def _client_keepalive(ctx: FastMCPContext | None) -> AsyncGenerator[None]:
     """While the block runs, tell the client every 20 s that the call is still alive.
 
     ``interactive_feedback`` waits for a person, which takes longer than the idle timeout

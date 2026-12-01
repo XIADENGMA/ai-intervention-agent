@@ -353,7 +353,7 @@ started with ``close_fds=True``): a Web UI that lives for hours must not keep th
 
 Let go of the lock taken by ``_take_file_lock`` (closing the file does it).
 
-### `_one_mcp_process_starts_the_web_ui(config: WebUIConfig) -> Iterator[None]`
+### `_one_mcp_process_starts_the_web_ui(config: WebUIConfig) -> Generator[None]`
 
 Hold, for the ``with`` block, the lock that makes MCP processes start the Web UI one by one.
 

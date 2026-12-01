@@ -15,7 +15,7 @@ from ai_intervention_agent.config_modules.toml_engine import TomlEngineMixin
 class _Engine(TomlEngineMixin):
     """最小测试桩，继承 Mixin 并提供必要属性。"""
 
-    _original_content: str = ""
+    _original_content: str | None = ""
 
     @staticmethod
     def _exclude_network_security(config: dict[str, Any]) -> dict[str, Any]:

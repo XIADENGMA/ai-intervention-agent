@@ -31,7 +31,7 @@ from __future__ import annotations
 import logging
 import socket
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -89,7 +89,7 @@ class Collect(logging.Handler):
 
 
 @contextmanager
-def warnings_logged() -> Iterator[list[logging.LogRecord]]:
+def warnings_logged() -> Generator[list[logging.LogRecord]]:
     """The warnings the mDNS module writes, as the ``LogRecord`` the standard library made."""
     handler = Collect()
     target = logging.getLogger(LOGGER_NAME)
@@ -104,7 +104,7 @@ def warnings_logged() -> Iterator[list[logging.LogRecord]]:
 
 
 @contextmanager
-def mdns_environment() -> Iterator[MagicMock]:
+def mdns_environment() -> Generator[MagicMock]:
     """The real ``ServiceInfo`` and a ``Zeroconf`` that opens no socket (its class is yielded)."""
     with (
         patch(
@@ -174,7 +174,7 @@ class TestARefusedName:
         assert f"publish_ip={PUBLISH_IP!r}" in message
         assert "mdns.service_name" in message
         assert "63" in message
-        assert record.exc_info is not None
+        assert isinstance(record.exc_info, tuple)
         assert record.exc_info[0] is zeroconf.BadTypeInNameException
 
         printed = capsys.readouterr().out

@@ -21,7 +21,7 @@ import sys
 import textwrap
 import time
 import tomllib
-from collections.abc import Iterator
+from collections.abc import Generator
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -354,7 +354,7 @@ class TestReadingTheConfiguration:
 @contextlib.contextmanager
 def _real_config(
     text: str | None, tmp_path: Path, env: str | None = None
-) -> Iterator[None]:
+) -> Generator[None]:
     """真实的 ``ConfigManager`` 读 ``text``，``ENV_HOST`` 为 ``env``（不碰全局配置管理器）。"""
     manager = _manager(tmp_path, text)
     with (
@@ -663,7 +663,7 @@ def child_environment(config_path: Path, **extra: str) -> dict[str, str]:
 @contextlib.contextmanager
 def web_ui_command_line(
     tmp_path: Path, *arguments: str
-) -> Iterator[tuple[int, subprocess.Popen[bytes]]]:
+) -> Generator[tuple[int, subprocess.Popen[bytes]]]:
     """命令行起的真实 Web UI（和 MCP 服务起子进程是同一个脚本），等它在本机上能连。"""
     port = free_port()
     config_path = tmp_path / "config.toml"

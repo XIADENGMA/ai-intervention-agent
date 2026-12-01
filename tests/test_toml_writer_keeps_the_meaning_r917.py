@@ -497,7 +497,7 @@ class TestOrdinaryFilesKeepTheirComments:
 
 
 class _Engine(TomlEngineMixin):
-    _original_content: str = ""
+    _original_content: str | None = ""
 
     @staticmethod
     def _exclude_network_security(config: dict[str, Any]) -> dict[str, Any]:

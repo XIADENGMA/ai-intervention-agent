@@ -125,7 +125,7 @@ class ToolCallCounterMiddleware(Middleware):
         call_next: Callable[
             [MiddlewareContext[mt.CallToolRequestParams]], Awaitable[Any]
         ],
-    ) -> CallToolResult:  # ty: ignore[invalid-method-override]
+    ) -> CallToolResult:  # ty: ignore[incompatible-method-override]
         tool_name = context.message.name
 
         start = time.monotonic()

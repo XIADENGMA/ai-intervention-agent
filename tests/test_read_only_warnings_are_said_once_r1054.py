@@ -11,7 +11,7 @@ import logging
 import subprocess
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -35,7 +35,7 @@ class Routes:
 
 
 @contextmanager
-def routed(log: EnhancedLogger) -> Iterator[Routes]:
+def routed(log: EnhancedLogger) -> Generator[Routes]:
     with (
         patch.object(log, "warning") as warning,
         patch.object(log, "debug") as debug,
@@ -53,7 +53,7 @@ class Collect(logging.Handler):
 
 
 @contextmanager
-def captured(log: EnhancedLogger) -> Iterator[list[tuple[int, str]]]:
+def captured(log: EnhancedLogger) -> Generator[list[tuple[int, str]]]:
     """(level, message) of what the logger writes; caplog is blind to it, it does not propagate."""
     target = log.logger
     handler = Collect()

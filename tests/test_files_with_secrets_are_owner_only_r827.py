@@ -18,7 +18,7 @@ import stat
 import sys
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from pathlib import Path
 from typing import IO, Any
 
@@ -48,7 +48,7 @@ def mode_of(path: Path) -> int:
 
 
 @contextlib.contextmanager
-def umask(value: int) -> Iterator[None]:
+def umask(value: int) -> Generator[None]:
     previous = os.umask(value)
     try:
         yield
@@ -350,7 +350,7 @@ def config_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path
 
 
 @contextlib.contextmanager
-def in_flight(config_dir: Path) -> Iterator[Path]:
+def in_flight(config_dir: Path) -> Generator[Path]:
     """一条通知停在渠道里没送完：它的 in-flight 文件就在磁盘上。"""
     manager = nm.notification_manager
     manager.config.enabled = True

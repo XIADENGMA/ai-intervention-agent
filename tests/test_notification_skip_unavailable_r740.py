@@ -7,7 +7,7 @@ The MCP server uses ``skip_unavailable``; other callers keep prior accounting fo
 from __future__ import annotations
 
 import logging
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from unittest.mock import MagicMock
@@ -48,7 +48,7 @@ class _Collect(logging.Handler):
 
 
 @contextmanager
-def _captured(module_logger: EnhancedLogger) -> Iterator[_Collect]:
+def _captured(module_logger: EnhancedLogger) -> Generator[_Collect]:
     # caplog is blind to these loggers (they do not propagate), and an
     # identical message repeated within five seconds is dropped.
     module_logger.deduplicator.cache.clear()

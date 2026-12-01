@@ -14,7 +14,7 @@ import io
 import re
 import threading
 import time
-from collections.abc import Iterable, Iterator
+from collections.abc import Generator, Iterable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from wsgiref.handlers import SimpleHandler
@@ -135,7 +135,7 @@ class Stream:
 
 
 @contextmanager
-def served(ui: WebFeedbackUI, path: str) -> Iterator[Stream]:
+def served(ui: WebFeedbackUI, path: str) -> Generator[Stream]:
     stream = Stream(ui, path)
     try:
         yield stream

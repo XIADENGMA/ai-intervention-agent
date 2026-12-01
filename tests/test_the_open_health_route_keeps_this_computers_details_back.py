@@ -13,7 +13,7 @@ nothing it needs.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 from typing import Any, cast
 from unittest.mock import patch
@@ -30,7 +30,7 @@ PROXY_WITHOUT_VISITOR = {"X-Forwarded-Proto": "https"}
 
 
 @contextmanager
-def a_token_is_set() -> Iterator[None]:
+def a_token_is_set() -> Generator[None]:
     """The system routes read the token from the configuration; nothing is written."""
     config_class = type(system_module.get_config())
     with (

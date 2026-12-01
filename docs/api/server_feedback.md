@@ -26,7 +26,7 @@
 
 ### `async _emit_ctx_info(ctx: FastMCPContext | None, message: str) -> None`
 
-### `async _client_keepalive(ctx: FastMCPContext | None) -> AsyncIterator[None]`
+### `async _client_keepalive(ctx: FastMCPContext | None) -> AsyncGenerator[None]`
 
 ### `async _client_roots(ctx: FastMCPContext | None) -> list[Path]`
 

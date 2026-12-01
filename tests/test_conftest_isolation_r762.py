@@ -14,7 +14,7 @@ import logging
 import sys
 import threading
 import types
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from types import SimpleNamespace
 from typing import Any
@@ -49,7 +49,7 @@ class Collect(logging.Handler):
 
 
 @contextmanager
-def captured(module_logger: Any) -> Iterator[list[str]]:
+def captured(module_logger: Any) -> Generator[list[str]]:
     """What the module logger writes; caplog is blind to it, it does not propagate."""
     target = module_logger.logger
     handler = Collect()

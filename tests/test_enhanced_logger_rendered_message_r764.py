@@ -18,7 +18,7 @@ that fails, and feeds the result to both.
 from __future__ import annotations
 
 import logging
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 from typing import Any
 from unittest.mock import patch
@@ -53,7 +53,7 @@ def _empty_ring() -> Iterator[None]:
 
 
 @contextmanager
-def watched(name: str) -> Iterator[tuple[EnhancedLogger, Collect]]:
+def watched(name: str) -> Generator[tuple[EnhancedLogger, Collect]]:
     logger = EnhancedLogger(f"r764.{name}")
     collector = Collect()
     logger.logger.addHandler(collector)

@@ -26,7 +26,7 @@ import inspect
 import itertools
 import logging
 import threading
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -166,7 +166,7 @@ class WritersMeetBeforeTheLock:
         return self._inner.read_lock()
 
     @contextmanager
-    def write_lock(self) -> Iterator[None]:
+    def write_lock(self) -> Generator[None]:
         if getattr(self._member, "waiting", False):
             self._member.waiting = False
             self._barrier.wait()

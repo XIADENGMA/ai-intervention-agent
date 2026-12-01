@@ -18,7 +18,7 @@ import socket
 import sys
 import tomllib
 from argparse import Namespace
-from collections.abc import Iterator
+from collections.abc import Generator
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -83,7 +83,7 @@ def template() -> dict[str, Any]:
 
 
 @contextlib.contextmanager
-def real_config(tmp_path: Path, toml: str) -> Iterator[ConfigManager]:
+def real_config(tmp_path: Path, toml: str) -> Generator[ConfigManager]:
     """A real ``ConfigManager`` over ``toml``, behind every reader the script and the app use."""
     path = tmp_path / "config.toml"
     path.write_text(toml, encoding="utf-8")

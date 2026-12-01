@@ -18,7 +18,7 @@ class _TrackingEnviron(dict[str, Any]):
         )
         self.forwarded_for_reads = 0
 
-    def get(self, key: str, default: Any = None) -> Any:
+    def get(self, key: str, default: Any = None) -> Any:  # ty: ignore[incompatible-method-override]
         if key == "HTTP_X_FORWARDED_FOR":
             self.forwarded_for_reads += 1
         return super().get(key, default)

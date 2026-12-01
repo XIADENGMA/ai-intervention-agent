@@ -214,7 +214,7 @@ def self_check_image_return_format() -> bool:
                 _convert_to_content,
             )
         except ImportError:
-            from fastmcp.tools.tool import (  # ty: ignore[unresolved-import]
+            from fastmcp.tools.tool import (  # ty: ignore[import-not-found]
                 _convert_to_content,
             )
         from mcp.types import ImageContent, TextContent

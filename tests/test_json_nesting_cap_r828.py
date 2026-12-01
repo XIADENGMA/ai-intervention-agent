@@ -14,7 +14,7 @@ import json
 import re
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -198,7 +198,7 @@ def _post(client: FlaskClient, route: str, body: bytes) -> Any:
 
 
 @contextmanager
-def _config_untouched() -> Iterator[None]:
+def _config_untouched() -> Generator[None]:
     with (
         patch("ai_intervention_agent.web_ui.get_config") as in_app,
         patch(
@@ -411,12 +411,12 @@ STRUCTURED: list[Any] = [["abc"], {"k": 1}, [[["deep"]]], []]
 def _manager() -> NotificationManager:
     mgr = object.__new__(NotificationManager)
     mgr.config = NotificationConfig()
-    mgr._config_lock = threading.RLock()
+    mgr._config_lock = threading.RLock()  # ty: ignore[invalid-assignment]
     return mgr
 
 
 @contextmanager
-def _route_with(mgr: NotificationManager) -> Iterator[MagicMock]:
+def _route_with(mgr: NotificationManager) -> Generator[MagicMock]:
     module = "ai_intervention_agent.web_ui_routes.notification"
     with (
         patch.multiple(module, notification_manager=mgr, NOTIFICATION_AVAILABLE=True),

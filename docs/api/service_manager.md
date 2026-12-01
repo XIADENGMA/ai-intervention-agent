@@ -84,7 +84,7 @@
 
 ### `_release_file_lock(fd: int) -> None`
 
-### `_one_mcp_process_starts_the_web_ui(config: WebUIConfig) -> Iterator[None]`
+### `_one_mcp_process_starts_the_web_ui(config: WebUIConfig) -> Generator[None]`
 
 ### `start_web_service(config: WebUIConfig, script_dir: Path) -> None`
 

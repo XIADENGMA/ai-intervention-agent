@@ -395,7 +395,7 @@ def _manager_for_the_route() -> NotificationManager:
     """A manager that is not the process singleton (``__new__`` would hand that one out)."""
     manager = object.__new__(NotificationManager)
     manager.config = NotificationConfig()
-    manager._config_lock = threading.RLock()
+    manager._config_lock = threading.RLock()  # ty: ignore[invalid-assignment]
     return manager
 
 

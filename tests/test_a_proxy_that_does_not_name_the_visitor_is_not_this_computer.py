@@ -24,7 +24,7 @@ from __future__ import annotations
 import http.client
 import json
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -118,7 +118,7 @@ def wall_with(
 
 
 @contextmanager
-def routes_that_know_a_token() -> Iterator[None]:
+def routes_that_know_a_token() -> Generator[None]:
     """The routes read the configuration; this gives them a token, and nothing is written."""
     config_class = type(system_module.get_config())
     with (

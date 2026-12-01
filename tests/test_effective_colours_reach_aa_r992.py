@@ -267,13 +267,13 @@ def _colour(rules, chain: list[El], env: dict[str, str], index: int = 0) -> str:
 def _paint(value: str | None, env: dict[str, str]) -> str:
     if value is None:
         return "transparent"
-    value = _resolve(value, env)
-    if "gradient" in value:
+    resolved = _resolve(value, env)
+    if "gradient" in resolved:
         # A gradient counts as its most opaque stop.
-        stops = re.findall(r"rgba?\([^)]*\)|#[0-9a-f]{6}\b|#[0-9a-f]{3}\b", value)
-        assert stops, f"a gradient without colour stops: {value}"
-        value = max(stops, key=lambda stop: _rgba(stop)[3])
-    return "transparent" if value in ("none", "transparent") else value
+        stops = re.findall(r"rgba?\([^)]*\)|#[0-9a-f]{6}\b|#[0-9a-f]{3}\b", resolved)
+        assert stops, f"a gradient without colour stops: {resolved}"
+        resolved = max(stops, key=lambda stop: _rgba(stop)[3])
+    return "transparent" if resolved in ("none", "transparent") else resolved
 
 
 def _backdrop(

@@ -18,7 +18,7 @@ import sys
 import tempfile
 import unittest
 from argparse import Namespace
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from pathlib import Path
 from unittest.mock import patch
 
@@ -37,7 +37,7 @@ LANGS = ("en", "zh-CN", "zh-TW")
 
 
 @contextlib.contextmanager
-def _real_config(toml: str, *, env: str | None = None) -> Iterator[None]:
+def _real_config(toml: str, *, env: str | None = None) -> Generator[None]:
     """Run with a real ``ConfigManager`` over ``toml`` and ``ENV_HOST`` set to ``env``.
 
     The first call of ``get_web_ui_config`` hooks its cache invalidation onto whatever

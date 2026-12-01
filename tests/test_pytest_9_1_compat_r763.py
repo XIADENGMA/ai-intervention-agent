@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import ast
 import logging
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -34,7 +34,7 @@ def a_level_none_of_them_has() -> tuple[str, int]:
 
 
 @contextmanager
-def probe_handler(level: int) -> Iterator[logging.Handler]:
+def probe_handler(level: int) -> Generator[logging.Handler]:
     handler = logging.NullHandler(level)
     logging.getLogger().addHandler(handler)
     try:

@@ -28,7 +28,7 @@ class TestSilentFailureRegressionGuard(unittest.TestCase):
         """baseline JSON 必须存在且能 load（pre-CI sanity）。"""
         # ty 看不到 ``sys.path.insert`` 后的运行时 search path，
         # 所有从 scripts/ 进来的 import 都要 ignore unresolved-import。
-        from silent_failure_audit import BASELINE_PATH  # ty: ignore[unresolved-import]
+        from silent_failure_audit import BASELINE_PATH  # ty: ignore[import-not-found]
 
         self.assertTrue(
             BASELINE_PATH.exists(),
@@ -50,7 +50,7 @@ class TestSilentFailureRegressionGuard(unittest.TestCase):
 
     def test_no_unapproved_silent_failures(self) -> None:
         """当前扫描结果须与 baseline 完全一致；新增 site 须改代码或 update-baseline。"""
-        from silent_failure_audit import (  # ty: ignore[unresolved-import]
+        from silent_failure_audit import (  # ty: ignore[import-not-found]
             diff_sites,
             load_baseline,
             scan_repo,
@@ -92,7 +92,7 @@ class TestSilentFailureRegressionGuard(unittest.TestCase):
 
     def test_baseline_count_is_not_silently_growing(self) -> None:
         """baseline 条目数不超过 30；超出须核对每条新增是否有 CHANGELOG 说明。"""
-        from silent_failure_audit import load_baseline  # ty: ignore[unresolved-import]
+        from silent_failure_audit import load_baseline  # ty: ignore[import-not-found]
 
         baseline = load_baseline()
         self.assertLessEqual(
@@ -105,7 +105,7 @@ class TestSilentFailureRegressionGuard(unittest.TestCase):
 
     def test_scanner_handles_nested_except_handlers(self) -> None:
         """scanner 须递归进 ``except`` 块；baseline 须含 ``server_feedback`` 嵌套 site。"""
-        from silent_failure_audit import load_baseline  # ty: ignore[unresolved-import]
+        from silent_failure_audit import load_baseline  # ty: ignore[import-not-found]
 
         baseline = load_baseline()
         nested_known_sites = [
@@ -131,7 +131,7 @@ class TestSilentFailureRegressionGuard(unittest.TestCase):
         # 当成代码节点
         import tempfile
 
-        from silent_failure_audit import scan_file  # ty: ignore[unresolved-import]
+        from silent_failure_audit import scan_file  # ty: ignore[import-not-found]
 
         sample = '''
 """Some docstring text that mentions::
@@ -169,7 +169,7 @@ def real_function() -> None:
         """仅 ``except Exception: pass``（无 alias）计入；``as e`` 形式不匹配。"""
         import tempfile
 
-        from silent_failure_audit import scan_file  # ty: ignore[unresolved-import]
+        from silent_failure_audit import scan_file  # ty: ignore[import-not-found]
 
         sample = """
 def f1() -> None:

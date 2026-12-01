@@ -27,7 +27,7 @@ SCRIPTS = REPO_ROOT / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
-import release_notes as M  # ty: ignore[unresolved-import]
+import release_notes as M  # ty: ignore[import-not-found]
 
 SCRIPT = SCRIPTS / "release_notes.py"
 CHANGELOG = REPO_ROOT / "CHANGELOG.md"

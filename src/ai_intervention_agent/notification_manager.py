@@ -531,7 +531,7 @@ class NotificationManager:
         inst._config_file_mtime = 0.0
         inst._config_cache_epoch = -1
 
-        inst._executor = None
+        inst._executor = None  # ty: ignore[invalid-assignment]
         inst._worker_thread = None
         inst._stop_event = threading.Event()
         inst._shutdown_called = False

@@ -3,7 +3,7 @@
 import logging
 import re
 from collections.abc import Callable
-from typing import TypedDict, cast
+from typing import TypedDict
 
 logger = logging.getLogger(__name__)
 
@@ -285,24 +285,18 @@ class FileValidator:
         detected_type: ImageTypeInfo | None = None
 
         if file_data.startswith(b"\x89\x50\x4e\x47\x0d\x0a\x1a\x0a"):
-            detected_type = cast(
-                ImageTypeInfo,
-                {
-                    "extension": ".png",
-                    "mime_type": "image/png",
-                    "description": "PNG图片",
-                },
-            )
+            detected_type = {
+                "extension": ".png",
+                "mime_type": "image/png",
+                "description": "PNG图片",
+            }
 
         elif file_data.startswith(b"\xff\xd8\xff"):
-            detected_type = cast(
-                ImageTypeInfo,
-                {
-                    "extension": ".jpg",
-                    "mime_type": "image/jpeg",
-                    "description": "JPEG图片",
-                },
-            )
+            detected_type = {
+                "extension": ".jpg",
+                "mime_type": "image/jpeg",
+                "description": "JPEG图片",
+            }
 
         if detected_type:
             result["file_type"] = detected_type["description"]

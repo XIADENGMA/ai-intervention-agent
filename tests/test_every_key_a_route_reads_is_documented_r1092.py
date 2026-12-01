@@ -16,7 +16,7 @@ import ast
 import logging
 import re
 import subprocess
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from pathlib import Path
 from typing import Any, ClassVar, NamedTuple
@@ -177,7 +177,7 @@ def stub_the_notification_manager() -> AbstractContextManager[Any]:
 
 
 @contextmanager
-def stub_the_notification_settings() -> Iterator[None]:
+def stub_the_notification_settings() -> Generator[None]:
     """The route runs to the end, and neither the manager nor the configuration file is changed.
 
     ``barkLevel=critical`` would otherwise stay in the manager of this process and in the file, and
@@ -196,7 +196,7 @@ def stub_the_notification_settings() -> Iterator[None]:
 
 
 @contextmanager
-def stub_the_bark_push() -> Iterator[None]:
+def stub_the_bark_push() -> Generator[None]:
     """The route runs to the end, and no push leaves the machine."""
     provider = MagicMock()
     provider.return_value.send.return_value = True
@@ -643,7 +643,7 @@ def documented_enum(spec: dict[str, Any], path: str, prop: str) -> list[str]:
 
 
 @contextmanager
-def language_and_log_levels_restored() -> Iterator[None]:
+def language_and_log_levels_restored() -> Generator[None]:
     """The enum calls change the interface language and the log level of the whole process."""
     language = get_config().get_section("web_ui").get("language", "auto")
     root = logging.getLogger()
