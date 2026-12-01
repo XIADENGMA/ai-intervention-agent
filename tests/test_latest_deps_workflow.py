@@ -4,7 +4,7 @@
 versions that the ranges in ``pyproject.toml`` allow. ``latest-deps.yml`` tests that
 second set once a week. These checks keep it doing that. It re-resolves. It checks that
 the new versions stay installed while the tests run. It runs on the oldest and the newest
-Python of test.yml, and on newer ones. It holds no more rights than a test run needs.
+Python of test.yml, and on any newer one. It holds no more rights than a test run needs.
 
 The self-check exists because one test runs ``uv run --frozen pytest --collect-only``.
 ``uv run`` brings the environment back to ``uv.lock``, so that test alone would replace

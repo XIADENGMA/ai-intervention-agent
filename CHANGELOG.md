@@ -9,6 +9,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Added
+
+- Python 3.15 is now tested in CI and listed as a supported version (3.11 to 3.15).
+
 ### Fixed
 
 - A code block of more than 12,000 characters is shown without colors. Some input made the Prism
