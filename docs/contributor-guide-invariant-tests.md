@@ -94,6 +94,7 @@ and requires each literal in `EVENT_SCHEMAS` inside `sse_event_schemas.py`.
 import ast
 from pathlib import Path
 
+
 def _emit_event_types(path: Path) -> set[str]:
     tree = ast.parse(path.read_text(encoding="utf-8"))
     found: set[str] = set()

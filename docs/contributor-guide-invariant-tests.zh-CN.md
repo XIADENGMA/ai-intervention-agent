@@ -83,6 +83,7 @@ def test_no_console_log_calls() -> None:
 import ast
 from pathlib import Path
 
+
 def _emit_event_types(path: Path) -> set[str]:
     tree = ast.parse(path.read_text(encoding="utf-8"))
     found: set[str] = set()
@@ -120,8 +121,7 @@ def test_dashboard_structure() -> None:
     data = json.loads(DASHBOARD.read_text(encoding="utf-8"))
     panels = data.get("panels") or []
     assert len(panels) == 7, (
-        f"面板数漂移: 期望 7, 实际 {len(panels)}。"
-        "若有意调整面板，请同步更新期望值。"
+        f"面板数漂移: 期望 7, 实际 {len(panels)}。若有意调整面板，请同步更新期望值。"
     )
     titles = [p.get("title") for p in panels]
     assert len(titles) == len(set(titles)), "重复的面板标题"

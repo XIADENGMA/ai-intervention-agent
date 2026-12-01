@@ -164,8 +164,8 @@ class TestOpenConfigFileEndpoint(_SystemRouteBase):
     @patch("ai_intervention_agent.web_ui_routes.system.shutil.which")
     def test_explicit_editor_in_allowlist_used(self, mock_which, mock_popen):
         """前端显式 editor=cursor + cursor 在 PATH → 用 cursor。"""
-        mock_which.side_effect = (
-            lambda name: f"/opt/{name}" if name == "cursor" else None
+        mock_which.side_effect = lambda name: (
+            f"/opt/{name}" if name == "cursor" else None
         )
         mock_popen.return_value = MagicMock()
 

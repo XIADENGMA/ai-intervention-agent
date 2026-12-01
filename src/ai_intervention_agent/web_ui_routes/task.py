@@ -832,7 +832,7 @@ def _on_task_status_change(
     except Exception:
         stats = None
 
-    payload: dict[str, str | None | dict[str, int]] = {
+    payload: dict[str, str | dict[str, int] | None] = {
         "task_id": task_id,
         "old_status": old_status,
         "new_status": new_status,

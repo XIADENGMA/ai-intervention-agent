@@ -175,8 +175,9 @@ class TestTheFileFollowsTheEvent:
                 first.release.set()
                 sender_one.join(10)
                 assert _wait_until(
-                    lambda: len(json.loads(path.read_text(encoding="utf-8"))["events"])
-                    == 1
+                    lambda: (
+                        len(json.loads(path.read_text(encoding="utf-8"))["events"]) == 1
+                    )
                 ), "finishing one event must leave exactly the other one on disk"
             finally:
                 second.release.set()
