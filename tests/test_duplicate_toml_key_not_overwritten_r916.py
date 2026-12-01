@@ -1,7 +1,9 @@
 """重复 TOML 键不得触发默认配置覆盖磁盘文件。
 
-tomlkit 重复键抛 KeyAlreadyPresent（TOMLKitError，非 ValueError）。_load_config 须把
-TOMLKitError 当作无效文件并置位 _on_disk_config_invalid，五条写入路径在置位期间不得改文件。
+tomlkit 0.14 及更早的重复键抛 KeyAlreadyPresent（TOMLKitError，非 ValueError），0.15 起抛
+ParseError（ValueError 加 TOMLKitError）。uvx 每次按范围重新解析，两代都会出现在用户机器上。
+_load_config 须把两代都当作无效文件并置位 _on_disk_config_invalid，五条写入路径在置位期间
+不得改文件。
 
 矩阵：三种重复写法 × 写入路径、运行中热改文件、合法 TOML 对照、OSError 不置位、
 network_security 重复键时只放行本机。
@@ -19,7 +21,7 @@ from unittest.mock import patch
 
 import pytest
 import tomlkit
-from tomlkit.exceptions import KeyAlreadyPresent, TOMLKitError
+from tomlkit.exceptions import KeyAlreadyPresent, ParseError, TOMLKitError
 
 from ai_intervention_agent.config_manager import ConfigManager
 
@@ -84,8 +86,26 @@ class TestThePremise:
         with pytest.raises(TOMLKitError) as caught:
             tomlkit.parse(FORMS[form].decode("utf-8"))
 
-        # 重复键抛 KeyAlreadyPresent，不是 ValueError
-        assert isinstance(caught.value, KeyAlreadyPresent)
+        # 0.14 及更早抛 KeyAlreadyPresent（不是 ValueError），0.15 起抛 ParseError（是 ValueError）
+        assert isinstance(caught.value, KeyAlreadyPresent | ParseError)
+
+    @pytest.mark.parametrize(
+        "error",
+        [KeyAlreadyPresent("port"), ParseError(2, 1, 'Key "port" already exists')],
+        ids=["KeyAlreadyPresent", "ParseError"],
+    )
+    def test_an_error_of_either_tomlkit_generation_leaves_the_file_alone(
+        self, error: TOMLKitError, tmp_path: Path
+    ) -> None:
+        path = tmp_path / "config.toml"
+        path.write_bytes(GOOD)
+
+        with patch("tomlkit.parse", side_effect=error):
+            manager = ConfigManager(str(path))
+        manager.force_save()
+
+        assert manager._on_disk_config_invalid is True
+        assert path.read_bytes() == GOOD
 
     def test_the_file_is_marked_as_unusable_after_it_is_loaded(
         self, broken_file: Path
