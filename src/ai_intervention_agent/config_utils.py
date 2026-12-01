@@ -4,6 +4,7 @@ import contextlib
 import logging
 import os
 import tempfile
+import time
 from collections.abc import Mapping
 from typing import Any, TypeVar, cast, overload
 
@@ -262,6 +263,19 @@ def write_text_owner_only(
         restrict_to_owner(path)
 
 
+_IS_WINDOWS = os.name == "nt"
+_WINDOWS_FILE_BUSY_ERRORS = frozenset({5, 32, 33})
+_REPLACE_RETRY_DELAYS = (0.01, 0.02, 0.05, 0.1, 0.2)
+
+
+def _windows_file_busy(error: OSError) -> bool:
+    """Windows 上文件被别的进程占着（错误码 5、32、33），稍等就会放开。
+
+    杀毒软件、搜索索引、网盘会在文件写完后的几毫秒里打开它。这样的句柄不允许别人删除或换名，
+    换名因此失败。权限不足等其他错误不算。"""
+    return _IS_WINDOWS and getattr(error, "winerror", None) in _WINDOWS_FILE_BUSY_ERRORS
+
+
 def atomic_write_text(
     path: str | os.PathLike[str],
     text: str,
@@ -273,6 +287,8 @@ def atomic_write_text(
 
     读的一侧要么看到旧内容、要么看到新内容，崩溃或断电后也不会留下写了一半的文件；``fsync``
     必须在 ``replace`` 之前，否则文件名已指向新 inode 而数据仍在页缓存。任何异常都会先删掉临时文件再抛出。
+    Windows 上目标被别的进程占着时，``replace`` 最多再试 5 次，总共等 0.38 秒；仍被占着就抛出
+    ``PermissionError``。
 
     新文件的模式是 ``mkstemp`` 给的 0600，内容可能含密钥。``keep_existing_mode=True``
     时，被替换的文件原来是什么模式就保持什么模式；可能是用户有意放宽的（组共享），保存一次
@@ -296,7 +312,16 @@ def atomic_write_text(
             stream.write(text)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(tmp_path, target)
+        delays = iter(_REPLACE_RETRY_DELAYS)
+        while True:
+            try:
+                os.replace(tmp_path, target)
+                break
+            except PermissionError as exc:
+                delay = next(delays, None)
+                if delay is None or not _windows_file_busy(exc):
+                    raise
+                time.sleep(delay)
     except BaseException:
         with contextlib.suppress(OSError):
             os.unlink(tmp_path)

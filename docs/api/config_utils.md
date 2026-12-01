@@ -28,4 +28,6 @@
 
 ### `write_text_owner_only(path: str | os.PathLike[str], text: str) -> None`
 
+### `_windows_file_busy(error: OSError) -> bool`
+
 ### `atomic_write_text(path: str | os.PathLike[str], text: str) -> None`

@@ -70,12 +70,21 @@ umask 0（容器、``UMask=0000``）时还可写。这里把模式交给 ``os.op
 让旧版本留下的 0644 文件在被覆盖时一并收紧：在已打开的描述符上 ``fchmod``，第一个字节
 写进去之前就是 0600；没有 ``fchmod`` 的平台（Windows）或它失败时，写完再按路径 chmod。
 
+### `_windows_file_busy(error: OSError) -> bool`
+
+Windows 上文件被别的进程占着（错误码 5、32、33），稍等就会放开。
+
+杀毒软件、搜索索引、网盘会在文件写完后的几毫秒里打开它。这样的句柄不允许别人删除或换名，
+换名因此失败。权限不足等其他错误不算。
+
 ### `atomic_write_text(path: str | os.PathLike[str], text: str) -> None`
 
 整个文件换成 ``text``：同目录的临时文件写满 → ``flush`` → ``fsync`` → ``os.replace``。
 
 读的一侧要么看到旧内容、要么看到新内容，崩溃或断电后也不会留下写了一半的文件；``fsync``
 必须在 ``replace`` 之前，否则文件名已指向新 inode 而数据仍在页缓存。任何异常都会先删掉临时文件再抛出。
+Windows 上目标被别的进程占着时，``replace`` 最多再试 5 次，总共等 0.38 秒；仍被占着就抛出
+``PermissionError``。
 
 新文件的模式是 ``mkstemp`` 给的 0600，内容可能含密钥。``keep_existing_mode=True``
 时，被替换的文件原来是什么模式就保持什么模式；可能是用户有意放宽的（组共享），保存一次
