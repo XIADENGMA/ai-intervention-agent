@@ -287,8 +287,8 @@ Then retry with `cursor --disable-extensions`. Open the Output panel and choose 
   90 ms in Cursor.
 - Re-showing the sidebar takes about 55 ms, or about 25 ms with
   `ai-intervention-agent.webview.retainContextWhenHidden` (more memory; off by default).
-- A prompt with long code blocks needs more time on its first render, because the server highlights
-  the code. The server caches the result.
+- A prompt with long code blocks needs more time on its first render, because the webview colors
+  the code.
 
 **Fix**:
 
@@ -410,13 +410,16 @@ The panel shows plain text in two more cases. `marked` may not be loaded yet: th
 6. The Shortcuts web view on an iPhone: it may not keep the cookie. Put the token in the address of the shortcut: `http://ai.local:8080/#token=<token>`.
 7. A plain `403 Forbidden` page instead of the sign-in page: the check of `network_security.allowed_networks` and `blocked_ips` comes before the wall, and the address of the client failed it. The default list holds this computer and `192.168.0.0/16`, `10.0.0.0/8` and `172.16.0.0/12`. A phone that connects over a VPN with other addresses (Tailscale uses `100.64.0.0/10`), or over IPv6, needs its range in the list. The log has `IP <address> 不在允许的网络范围内，拒绝访问` ("the address is not in the allowed networks, refused"), or `IP <address> 在黑名单中，拒绝访问` ("the address is on the blocked list, refused") for `blocked_ips`.
 
-## 25. A long code block has no colors
+## 25. A code block has no colors
 
-**Symptom**: In the Web UI page, a fenced code block shows as plain monospace text, with no colors. It has more than 12,000 characters. Shorter blocks have colors.
+**Symptom**: In the Web UI page, a fenced code block shows as plain monospace text, with no colors.
 
-**Cause**: Prism colors code in the browser, and its grammars take quadratic time on some input. 20,000 letters in a row keep the JavaScript grammar busy for two seconds, and 100,000 characters of `<a ` keep the HTML grammar busy for twenty. The page leaves a block of more than 12,000 characters without colors, so one block cannot freeze the tab. The text is complete, and the copy button copies all of it.
+**Cause**: Prism colors code in the browser. There are two causes.
 
-**Fix**: Split the block into parts of fewer than 12,000 characters, or read it as plain text.
+- The block has more than 12,000 characters. The Prism grammars take quadratic time on some input: 20,000 letters in a row keep the JavaScript grammar busy for two seconds, and 100,000 characters of `<a ` keep the HTML grammar busy for twenty. The page leaves a block of more than 12,000 characters without colors, so one block cannot freeze the tab. The text is complete, and the copy button copies all of it.
+- The language is not on the list. The page colors a block whose fence names `js`, `css`, `html`, `bash` (`sh`), `c`, `cpp`, `go`, `java`, `json`, `markdown` (`md`), `php`, `python` (`py`), `ruby` (`rb`), `rust`, `shell-session`, `sql`, `typescript` (`ts`) or `yaml` (`yml`). It loads the file of a language the first time a block needs it. A block in any other language, such as `kotlin`, stays plain.
+
+**Fix**: Split a long block into parts of fewer than 12,000 characters, or read it as plain text. For a language on the list, open the browser console and look for a failed request to `/static/js/prism-components/`.
 
 ## Still stuck?
 

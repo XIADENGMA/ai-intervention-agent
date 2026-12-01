@@ -24,6 +24,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 STATIC_JS = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js"
 PRISM = STATIC_JS / "prism.min.js"
 CODE_HIGHLIGHT = STATIC_JS / "code-highlight.js"
+COMPONENTS = STATIC_JS / "prism-components"
 
 MAX_CODE_CHARS = 12000
 
@@ -33,13 +34,54 @@ pytestmark = pytest.mark.skipif(
 
 PRELUDE = r"""
 const fs = require('fs');
+const path = require('path');
 const vm = require('vm');
 const config = JSON.parse(fs.readFileSync(0, 'utf8'));
 
 const sandbox = { console, Prism: { manual: true } };
 sandbox.window = sandbox;
+
+const requests = [];
+const loadErrors = [];
+let inflight = 0;
+let browser = null;
+if (config.browser) {
+  const failing = new Set(config.browser.failing || []);
+  const empty = new Set(config.browser.empty || []);
+  browser = {
+    currentScript: config.browser.currentScript || null,
+    head: config.browser.noHead ? null : {
+      appendChild(element) {
+        requests.push(element.src);
+        inflight += 1;
+        setTimeout(() => {
+          const url = new URL(element.src, 'http://page.test');
+          const name = path.basename(url.pathname);
+          const file = path.join(config.components, name);
+          const reachable = url.pathname === config.browser.base + name && fs.existsSync(file) && !failing.has(name);
+          inflight -= 1;
+          if (!reachable) {
+            element.onerror();
+            return;
+          }
+          try {
+            if (!empty.has(name)) vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: name });
+          } catch (error) {
+            loadErrors.push(name + ': ' + error.message);
+          }
+          element.onload();
+        }, config.browser.delay || 0);
+      },
+    },
+    createElement(tag) {
+      return { tag, src: '', async: false, onload: null, onerror: null, remove() {} };
+    },
+  };
+}
+
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(config.prism, 'utf8'), sandbox, { filename: 'prism.min.js' });
+if (browser) sandbox.document = browser;
 if (config.codeHighlight) {
   vm.runInContext(fs.readFileSync(config.codeHighlight, 'utf8'), sandbox, { filename: 'code-highlight.js' });
 }
@@ -60,6 +102,7 @@ function block(code, language) {
     parentElement: pre,
     textContent: code,
     innerHTML: null,
+    isConnected: true,
     classList: { add(name) { if (!element.className.split(/\s+/).includes(name)) element.className += ' ' + name; } },
     setAttribute() {},
     hasAttribute() { return true; },
@@ -67,13 +110,27 @@ function block(code, language) {
   return element;
 }
 
+function colored(element) {
+  return typeof element.innerHTML === 'string' && element.innerHTML.includes('class="token');
+}
+
 function highlight(code, language) {
   const element = block(code, language);
   const start = process.hrtime.bigint();
   Prism.highlightElement(element);
   const ms = Number(process.hrtime.bigint() - start) / 1e6;
-  const html = element.innerHTML;
-  return { html, ms, colored: typeof html === 'string' && html.includes('class="token') };
+  return { html: element.innerHTML, ms, colored: colored(element) };
+}
+
+async function settle() {
+  for (let round = 0; round < 60; round += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 3));
+    if (inflight === 0) {
+      await new Promise((resolve) => setTimeout(resolve, 3));
+      if (inflight === 0) return;
+    }
+  }
+  throw new Error('the loads did not settle');
 }
 """
 
@@ -83,11 +140,14 @@ def run_node(body: str, **config: object) -> dict:
     script = (
         PRELUDE
         + "\nconst report = (value) => console.log(JSON.stringify(value));\n"
+        + "(async () => {\n"
         + body
+        + "\n})().catch((error) => { console.error(error); process.exit(1); });\n"
     )
     payload: dict[str, object] = {
         "prism": str(PRISM),
         "codeHighlight": str(CODE_HIGHLIGHT),
+        "components": str(COMPONENTS),
     }
     payload.update(config)
     completed = subprocess.run(
@@ -95,7 +155,7 @@ def run_node(body: str, **config: object) -> dict:
         input=json.dumps(payload),
         capture_output=True,
         text=True,
-        timeout=120,
+        timeout=30,
         check=False,
     )
     assert completed.returncode == 0, completed.stderr

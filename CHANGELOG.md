@@ -13,6 +13,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 - A code block of more than 12,000 characters is shown without colors. Some input made the Prism
   grammars take quadratic time, so one huge block could freeze the Web UI tab for seconds or minutes.
+- Code blocks in Python, Bash, JSON, YAML, TypeScript and ten more languages have colors again. Version
+  1.9.2 colored only JavaScript, CSS and HTML.
 
 ### Security
 
