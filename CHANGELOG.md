@@ -9,6 +9,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Fixed
+
+- A code block of more than 12,000 characters is shown without colors. Some input made the Prism
+  grammars take quadratic time, so one huge block could freeze the Web UI tab for seconds or minutes.
+
 ### Security
 
 - Raised the minimum versions of `fastmcp` to 4.1.2, `flask-cors` to 6.0.0 and `zeroconf` to 0.149.16.

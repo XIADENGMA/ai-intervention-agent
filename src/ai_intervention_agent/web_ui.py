@@ -1377,6 +1377,9 @@ class WebFeedbackUI(
             "prism_min_js_version": _compute_file_version(
                 str(static_dir / "js" / "prism.min.js")
             ),
+            "code_highlight_version": _compute_file_version(
+                str(static_dir / "js" / "code-highlight.js")
+            ),
             "feedback_textarea_height_version": _compute_file_version(
                 str(static_dir / "js" / "feedback_textarea_height.js")
             ),
