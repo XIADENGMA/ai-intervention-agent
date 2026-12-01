@@ -34,8 +34,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 受支持版本里最旧和最新的一个。中间的版本由 test.yml 覆盖。
-        python-version: ["3.11", "3.14"]
+        # 受支持版本里最旧和最新的一个，再加一个更新的。中间的版本由 test.yml 覆盖。
+        # requires-python 没有上限。机器上没有 Python 时，uv 会装最新的稳定版，
+        # 2026-12 是 3.15.2。用 uvx 的新用户因此跑在这个版本上。
+        # test.yml 的锁文件装不上它：rpds-py 0.26.0 等包的 PyO3 只支持到 3.14。
+        python-version: ["3.11", "3.14", "3.15"]
 
     steps:
       # 审计模式下 harden-runner 仅记录 egress，不 block；样本够了再切 block

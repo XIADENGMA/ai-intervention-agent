@@ -2,9 +2,9 @@
 
 ``test.yml`` installs the versions in ``uv.lock``. People who run ``uvx`` get the newest
 versions that the ranges in ``pyproject.toml`` allow. ``latest-deps.yml`` tests that
-second set once a week. These checks keep it doing that: it re-resolves, it checks that
-the new versions stay installed while the tests run, it runs on the Python versions that
-bound the support range, and it holds no more rights than a test run needs.
+second set once a week. These checks keep it doing that. It re-resolves. It checks that
+the new versions stay installed while the tests run. It runs on the oldest and the newest
+Python of test.yml, and on newer ones. It holds no more rights than a test run needs.
 
 The self-check exists because one test runs ``uv run --frozen pytest --collect-only``.
 ``uv run`` brings the environment back to ``uv.lock``, so that test alone would replace
@@ -202,9 +202,16 @@ class TestTheSelfCheck:
         assert done.returncode != 0
 
 
-def test_covers_the_oldest_and_the_newest_python_of_the_main_test_run() -> None:
+def test_covers_the_python_range_of_the_main_test_run_and_only_newer_ones() -> None:
     main = sorted(python_versions(load(TESTS)), key=version_key)
-    assert sorted(python_versions(load(LATEST)), key=version_key) == [main[0], main[-1]]
+    mine = sorted(python_versions(load(LATEST)), key=version_key)
+    assert mine[:2] == [main[0], main[-1]], (
+        "the oldest and the newest of test.yml come first"
+    )
+    for version in mine[2:]:
+        assert version_key(version) > version_key(main[-1]), (
+            f"{version} lies inside the range that test.yml covers with the lock"
+        )
 
 
 def test_tests_the_python_that_the_job_name_says() -> None:
