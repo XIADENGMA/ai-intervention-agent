@@ -105,8 +105,8 @@ class TestSaveTomlWithComments(unittest.TestCase):
             "network_security": {"enable_access_control": True},
         }
         result = self.engine._save_toml_with_comments(config)
-        parsed = tomlkit.parse(result)
-        self.assertFalse(parsed["network_security"]["enable_access_control"])  # ty: ignore[not-subscriptable]
+        parsed = tomlkit.parse(result).unwrap()
+        self.assertFalse(parsed["network_security"]["enable_access_control"])
 
     def test_skips_network_security_key_in_iteration(self):
         """config_to_save 中如果还残留 network_security 键，循环中跳过"""
@@ -125,16 +125,16 @@ class TestSaveTomlWithComments(unittest.TestCase):
         self.engine._original_content = 'top_key = "old_value"\n'
         config = {"top_key": {"nested": 42}}
         result = self.engine._save_toml_with_comments(config)
-        parsed = tomlkit.parse(result)
-        self.assertEqual(parsed["top_key"]["nested"], 42)  # ty: ignore[not-subscriptable]
+        parsed = tomlkit.parse(result).unwrap()
+        self.assertEqual(parsed["top_key"]["nested"], 42)
 
     def test_new_section_added_to_doc(self):
         """原始文档中没有的新 section 应被添加"""
         self.engine._original_content = "[server]\nhost = '127.0.0.1'\n"
         config = {"server": {"host": "127.0.0.1"}, "new_section": {"key": "value"}}
         result = self.engine._save_toml_with_comments(config)
-        parsed = tomlkit.parse(result)
-        self.assertEqual(parsed["new_section"]["key"], "value")  # ty: ignore[not-subscriptable]
+        parsed = tomlkit.parse(result).unwrap()
+        self.assertEqual(parsed["new_section"]["key"], "value")
 
     def test_existing_non_dict_value_overwritten(self):
         """原始文档中 section 已存在且不是 dict，直接覆盖"""
@@ -149,8 +149,9 @@ class TestUpdateTomlTable(unittest.TestCase):
     """_update_toml_table 静态方法"""
 
     def _make_table(self, toml_str: str, section: str) -> Table:
-        doc = tomlkit.parse(toml_str)
-        return doc[section]  # ty: ignore[invalid-return-type]
+        table = tomlkit.parse(toml_str)[section]
+        assert isinstance(table, Table)
+        return table
 
     def test_update_existing_key(self):
         table = self._make_table("[s]\nk = 1\n", "s")
@@ -167,7 +168,7 @@ class TestUpdateTomlTable(unittest.TestCase):
         toml_str = "[s]\n[s.nested]\ninner = 1\n"
         table = self._make_table(toml_str, "s")
         TomlEngineMixin._update_toml_table(table, {"nested": {"inner": 99}})
-        self.assertEqual(table["nested"]["inner"], 99)  # ty: ignore[not-subscriptable]
+        self.assertEqual(table.unwrap()["nested"]["inner"], 99)
 
     def test_nested_dict_replaces_non_table(self):
         """目标键存在但不是 Table 时，dict 值直接替换"""
@@ -194,24 +195,24 @@ class TestSaveNetworkSecurityToml(unittest.TestCase):
         result = self.engine._save_network_security_toml(
             {"enable_access_control": True}
         )
-        parsed = tomlkit.parse(result)
-        self.assertTrue(parsed["network_security"]["enable_access_control"])  # ty: ignore[not-subscriptable]
+        parsed = tomlkit.parse(result).unwrap()
+        self.assertTrue(parsed["network_security"]["enable_access_control"])
 
     def test_create_ns_section_when_missing(self):
         self.engine._original_content = "[server]\nhost = '127.0.0.1'\n"
         result = self.engine._save_network_security_toml(
             {"enable_access_control": True}
         )
-        parsed = tomlkit.parse(result)
-        self.assertTrue(parsed["network_security"]["enable_access_control"])  # ty: ignore[not-subscriptable]
+        parsed = tomlkit.parse(result).unwrap()
+        self.assertTrue(parsed["network_security"]["enable_access_control"])
 
     def test_preserves_other_sections(self):
         self.engine._original_content = SAMPLE_TOML
         result = self.engine._save_network_security_toml(
             {"enable_access_control": True}
         )
-        parsed = tomlkit.parse(result)
-        self.assertEqual(parsed["server"]["host"], "127.0.0.1")  # ty: ignore[not-subscriptable]
+        parsed = tomlkit.parse(result).unwrap()
+        self.assertEqual(parsed["server"]["host"], "127.0.0.1")
 
 
 if __name__ == "__main__":
