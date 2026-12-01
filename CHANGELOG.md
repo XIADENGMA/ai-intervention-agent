@@ -24,6 +24,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   The old minimums allowed releases with published advisories.
 - `package-lock.json` moves `glob` to 14.0.7 and `cross-spawn` to 7.1.2 (GHSA-qxr8-q827-836c,
   GHSA-ghv9-86vm-4v8m). Both sit in the VS Code dev toolchain only. The dependency audit passes again.
+- `package-lock.json` moves `minimatch` to 11.0.10 (GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4,
+  GHSA-hqmv-qgp3-jx75). It sits in the VS Code dev toolchain only. The dependency audit passes again.
 
 ## [1.9.2] - 2026-11-28
 

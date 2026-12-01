@@ -59,7 +59,7 @@ The script has no exception for `@vscode/test-cli`, `diff`, or `serialize-javasc
 
 ### Overrides
 
-The root `package.json` holds `overrides` that keep dev-toolchain packages at patched versions: `flatted`, `serialize-javascript`, `diff`, `glob` (`^14.0.6`) and `minimatch` (`^11.0.5`). `mocha`, `@vscode/test-cli`, `c8` (through `test-exclude`) and `eslint` ask for older majors, so `npm update` cannot move the nested copies.
+The root `package.json` holds `overrides` that keep dev-toolchain packages at patched versions: `flatted`, `serialize-javascript`, `diff`, `glob` (`^14.0.6`) and `minimatch` (`^11.0.8`). `mocha`, `@vscode/test-cli`, `c8` (through `test-exclude`) and `eslint` ask for older majors, so `npm update` cannot move the nested copies.
 
 The overrides are not exceptions. The audit stays clean with them, and the gate still fails when a new advisory reaches a package they do not cover.
 
@@ -67,8 +67,8 @@ After you raise an override floor, run `npm update <package> --package-lock-only
 
 Remove the `glob` and `minimatch` overrides when one of these is true:
 
-- Every consumer above asks for `glob >=14.0.6` and `minimatch >=11.0.1` itself.
-- `npm audit` stops reporting `GHSA-3g3m-2fjr-6pw4` and `GHSA-qxr8-q827-836c` (`glob`) and `GHSA-g3hv-75wg-m249` (`minimatch`) on the tree without overrides.
+- Every consumer above asks for `glob >=14.0.6` and `minimatch >=11.0.8` itself.
+- `npm audit` stops reporting `GHSA-3g3m-2fjr-6pw4` and `GHSA-qxr8-q827-836c` (`glob`) and `GHSA-g3hv-75wg-m249`, `GHSA-cf2h-pxjq-68xw`, `GHSA-c859-jr93-m5j4` and `GHSA-hqmv-qgp3-jx75` (`minimatch`) on the tree without overrides.
 
 If a consumer breaks on `glob` 14 or `minimatch` 11, pin that consumer to a patched copy it supports. Otherwise, add an exception to the script and describe it on this page.
 

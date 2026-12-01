@@ -20,7 +20,7 @@ REQUIRED_OVERRIDES: dict[str, str] = {
     "serialize-javascript": "^7.0.5",
     "diff": "^8.0.3",
     "glob": "^14.0.6",
-    "minimatch": "^11.0.1",
+    "minimatch": "^11.0.8",
 }
 
 _SEMVER_RE = re.compile(
