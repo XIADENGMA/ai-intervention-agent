@@ -66,6 +66,7 @@ SECTION_KEYWORDS = [
     (22, "shows as plain text", "显示为纯文本"),
     (23, "加载配置文件失败", "加载配置文件失败"),
     (24, "shows a sign-in page", "显示登录页"),
+    (25, "has no colors", "没有颜色"),
 ]
 
 
