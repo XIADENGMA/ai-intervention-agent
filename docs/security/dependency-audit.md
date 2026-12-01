@@ -38,6 +38,19 @@ uvx pip-audit -r <exported-requirements> --format json --no-deps --disable-pip
 
 Any `pip-audit` finding fails every gate level. The script leaves out the local editable project, because it is not a third-party dependency.
 
+### Declared floors
+
+The lock holds the versions the tests run on. It does not cover the oldest release that `pyproject.toml` allows. An install into an environment that already holds an older release keeps it, because `pip` does not upgrade a package that still satisfies the range. The script audits that set too:
+
+```bash
+uv pip compile pyproject.toml --resolution lowest-direct --no-header --no-annotate
+uvx pip-audit -r <compiled-requirements> --format json --no-deps --disable-pip
+```
+
+`lowest-direct` takes the declared floor of every direct dependency and the newest release of everything else. A floor that admits a release with a published advisory fails every gate level.
+
+To fix it, raise the floor to the first patched release, name the advisories in a comment next to the floor in `pyproject.toml`, and run `make lock`.
+
 ## npm audit
 
 The script runs `npm audit --audit-level=moderate --json` against the root lockfile. The audit is clean today, and no finding is accepted.

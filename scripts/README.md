@@ -133,11 +133,13 @@ pre-commit hooks have `--frozen` too.
   `critical`/`high` alerts (default severities; tune with `--cve-severity`;
   bypass `--allow-cve` with stderr warning). Without `gh` or Dependabot, passes
   with a log line. `make release-check-cve` passes `--check-cve`.
-- [`dependency_audit.py`](dependency_audit.py): `uv export` + `pip-audit` for
-  Python; `npm audit --audit-level=moderate` for npm. Documented exceptions (e.g.
-  triaged `brace-expansion` GHSA IDs) live in `docs/security/dependency-audit.md`;
-  accepted npm findings trigger a pack dry-run to prove they are not shipped.
-  `--gate local|pr|release` labels context; all modes fail on unaccepted findings.
+- [`dependency_audit.py`](dependency_audit.py): `uv export` + `pip-audit` for the
+  locked Python set and `uv pip compile --resolution lowest-direct` + `pip-audit`
+  for the declared floors; `npm audit --audit-level=moderate` for npm. Documented
+  exceptions (e.g. triaged `brace-expansion` GHSA IDs) live in
+  `docs/security/dependency-audit.md`; accepted npm findings trigger a pack
+  dry-run to prove they are not shipped. `--gate local|pr|release` labels context;
+  all modes fail on unaccepted findings.
 
 ## Performance
 

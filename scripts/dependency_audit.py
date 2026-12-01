@@ -5,6 +5,8 @@ The command is intentionally small and boring:
 
 * export locked third-party Python requirements with ``uv export``;
 * audit the pinned requirements with ``uvx pip-audit`` without resolver work;
+* resolve every direct dependency at its declared floor with ``uv pip compile``
+  and audit that set the same way;
 * run ``npm audit --audit-level=moderate --json`` against the root lockfile;
 * allow only the documented brace-expansion dev-toolchain exception.
 
@@ -66,6 +68,23 @@ def _python_requirements_export_cmd() -> list[str]:
         "--no-emit-project",
         "--no-hashes",
         "--frozen",
+    ]
+
+
+def _python_floor_requirements_cmd() -> list[str]:
+    # ``lowest-direct`` takes the declared floor of every direct dependency and the newest
+    # release of everything else. A user who already holds an older release keeps it, because
+    # pip does not upgrade a package that still satisfies the range. The floor is therefore
+    # the oldest release the package can run with, and the lock never covers it.
+    return [
+        "uv",
+        "pip",
+        "compile",
+        "pyproject.toml",
+        "--resolution",
+        "lowest-direct",
+        "--no-header",
+        "--no-annotate",
     ]
 
 
@@ -210,18 +229,33 @@ def _assert_accepted_npm_not_packaged() -> None:
         )
 
 
-def _run_python_audit() -> tuple[bool, str]:
+def _audit_python_requirements(
+    requirements_cmd: list[str], clean_message: str
+) -> tuple[bool, str]:
     with tempfile.TemporaryDirectory(prefix="aiia-pip-audit-") as tmp:
         requirements = Path(tmp) / "requirements.txt"
-        export = _run_capture(_python_requirements_export_cmd())
-        if export.returncode != 0:
-            return False, export.stderr or export.stdout
-        requirements.write_text(export.stdout, encoding="utf-8")
+        produced = _run_capture(requirements_cmd)
+        if produced.returncode != 0:
+            return False, produced.stderr or produced.stdout
+        requirements.write_text(produced.stdout, encoding="utf-8")
 
         audit = _run_capture(_pip_audit_cmd(requirements))
         if audit.returncode == 0:
-            return True, "pip-audit: no known vulnerabilities"
+            return True, clean_message
         return False, audit.stdout or audit.stderr
+
+
+def _run_python_audit() -> tuple[bool, str]:
+    return _audit_python_requirements(
+        _python_requirements_export_cmd(), "pip-audit: no known vulnerabilities"
+    )
+
+
+def _run_python_floor_audit() -> tuple[bool, str]:
+    return _audit_python_requirements(
+        _python_floor_requirements_cmd(),
+        "pip-audit: no known vulnerabilities at the declared floors",
+    )
 
 
 def _run_npm_audit() -> tuple[bool, list[str], list[str]]:
@@ -285,6 +319,17 @@ def _main(argv: list[str]) -> int:
             "(the output of the failing step follows)"
         )
         print(python_message)
+
+    floors_ok, floors_message = _run_python_floor_audit()
+    if floors_ok:
+        print(f"[dependency-audit] PASS: {floors_message}")
+    else:
+        ok = False
+        print(
+            "[dependency-audit] FAIL: the audit of the declared floors did not pass "
+            "(the output of the failing step follows)"
+        )
+        print(floors_message)
 
     npm_ok, accepted, unaccepted = _run_npm_audit()
     if accepted:

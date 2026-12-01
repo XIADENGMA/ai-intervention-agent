@@ -9,9 +9,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
-### Changed
+### Security
 
-- Nothing yet.
+- Raised the minimum versions of `fastmcp` to 4.1.2, `flask-cors` to 6.0.0 and `zeroconf` to 0.149.16.
+  The old minimums allowed releases with published advisories.
 
 ## [1.9.2] - 2026-11-28
 

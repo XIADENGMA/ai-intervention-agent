@@ -1464,6 +1464,7 @@ class TestTheDependencyAuditPage:
             "every level prints a warning and checks the package dry-run",
             "`mocha` keeps only the exception for the `brace-expansion` chain",
             "A `mocha` finding that comes through `diff` or `serialize-javascript` fails the gate.",
+            "A floor that admits a release with a published advisory fails every gate level.",
         ):
             assert phrase in page, phrase
 
