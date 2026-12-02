@@ -360,10 +360,12 @@ fn render_files(dir: &std::path::Path) -> Value {
     Value::Object(out)
 }
 
+/// The first 16 hex digits of the SHA-256 of the state, as the recorder writes them.
 fn digest(state: &Value) -> String {
     let text = serde_json::to_string(state).expect("state is JSON");
     Sha256::digest(text.as_bytes())
         .iter()
+        .take(8)
         .map(|byte| format!("{byte:02x}"))
         .collect()
 }
