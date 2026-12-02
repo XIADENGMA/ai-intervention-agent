@@ -4,6 +4,7 @@ mod auth;
 mod health;
 mod pages;
 mod static_files;
+mod wasm;
 
 use axum::Router;
 use axum::handler::Handler;
@@ -18,6 +19,7 @@ pub fn router() -> Router<AppState> {
         .merge(auth::routes())
         .merge(health::routes())
         .merge(pages::routes())
+        .merge(wasm::routes())
         .merge(static_files::routes())
 }
 
