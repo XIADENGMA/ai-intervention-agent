@@ -27,6 +27,10 @@ pub struct Scenario {
     /// Tables and keys written over `config.toml.default` before the server starts.
     #[serde(default, skip_serializing_if = "Map::is_empty")]
     pub config: Map<String, Value>,
+    /// The exact text of `config.toml`, written instead of the template and `config`. For a file
+    /// that the server cannot parse.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub config_text: Option<String>,
     /// Extra arguments after `--host 127.0.0.1 --port N --prompt ""`. A `--host` here replaces the
     /// default one. The harness still connects to `127.0.0.1`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -107,6 +111,8 @@ pub enum Step {
     Raw(RawStep),
     /// Record what the fake Bark server of the scenario has received. See `Scenario::bark`.
     BarkLog(BarkLog),
+    /// Record the text of `config.toml` as it is now.
+    ConfigFile(ConfigFileStep),
 }
 
 /// A look into the log of the fake Bark server. The record is an exchange with the method `BARK`
@@ -123,6 +129,18 @@ pub struct BarkLog {
     /// Stop waiting after this long.
     #[serde(default = "default_bark_timeout")]
     pub timeout_ms: u64,
+}
+
+/// The server writes a change of the config after a pause, so a step that reads the file after a
+/// request comes after a `sleep` that is longer than the pause.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ConfigFileStep {
+    pub id: String,
+    /// Keep only this table: its `[name]` line and the lines up to the next table line. The
+    /// whole template is 26 KB, so a scenario that reads the file often names the table.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub section: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -312,6 +330,9 @@ impl Scenario {
             regex::Regex::new(&rewrite.pattern)
                 .with_context(|| format!("normalize_text pattern {:?}", rewrite.pattern))?;
         }
+        if self.config_text.is_some() && !self.config.is_empty() {
+            bail!("config_text replaces the template, so it cannot come with config");
+        }
         let mut ids = std::collections::BTreeSet::new();
         let mut open_streams = std::collections::BTreeSet::new();
         for step in &self.steps {
@@ -361,6 +382,7 @@ impl Scenario {
                     }
                     Some(log.id.as_str())
                 }
+                Step::ConfigFile(c) => Some(c.id.as_str()),
                 Step::Sleep { .. } => None,
                 Step::Align { period_ms } => {
                     if *period_ms == 0 {
@@ -506,5 +528,57 @@ mod tests {
             panic!("not a request");
         };
         assert_eq!(request.path, "/{{bark_url}}");
+    }
+
+    fn parse(value: Value) -> Result<Scenario> {
+        let scenario: Scenario = serde_json::from_value(value)?;
+        scenario.validate()?;
+        Ok(scenario)
+    }
+
+    #[test]
+    fn a_config_file_step_reads_back_with_or_without_a_table() {
+        let scenario = parse(json!({
+            "name": "x",
+            "steps": [
+                {"op": "config_file", "id": "whole"},
+                {"op": "config_file", "id": "part", "section": "feedback"},
+            ],
+        }))
+        .expect("a valid scenario");
+        let sections: Vec<_> = scenario
+            .steps
+            .iter()
+            .map(|step| match step {
+                Step::ConfigFile(file) => file.section.clone(),
+                other => panic!("not a config_file step: {other:?}"),
+            })
+            .collect();
+        assert_eq!(sections, [None, Some("feedback".to_owned())]);
+    }
+
+    #[test]
+    fn a_config_file_step_cannot_reuse_an_id() {
+        let steps = json!([
+            {"op": "request", "id": "same", "path": "/api/health"},
+            {"op": "config_file", "id": "same"},
+        ]);
+        assert!(parse(json!({"name": "x", "steps": steps})).is_err());
+    }
+
+    #[test]
+    fn config_text_takes_the_place_of_the_overlay() {
+        let text = json!({"name": "x", "config_text": "not toml", "steps": []});
+        assert_eq!(
+            parse(text).expect("text alone").config_text.as_deref(),
+            Some("not toml")
+        );
+        let both = json!({
+            "name": "x",
+            "config_text": "not toml",
+            "config": {"web_ui": {"port": 1}},
+            "steps": [],
+        });
+        assert!(parse(both).is_err());
     }
 }

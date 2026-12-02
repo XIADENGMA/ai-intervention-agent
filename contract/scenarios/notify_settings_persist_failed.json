@@ -1,0 +1,19 @@
+{
+  "name": "notify_settings_persist_failed",
+  "about": "A config file that cannot be parsed. The writing routes still answer 200 and say persisted is false. The file is not rewritten.",
+  "config_text": "[notification\nenabled = false\n",
+  "steps": [
+    {"op": "request", "id": "read_before", "path": "/api/get-notification-config"},
+    {"op": "request", "id": "prompts_before", "path": "/api/get-feedback-prompts"},
+    {"op": "request", "id": "update", "method": "POST", "path": "/api/update-notification-config", "json": {"enabled": false, "webTimeout": 4000}},
+    {"op": "request", "id": "update_refused", "method": "POST", "path": "/api/update-notification-config", "json": {"enabled": "maybe"}},
+    {"op": "request", "id": "update_nothing", "method": "POST", "path": "/api/update-notification-config", "json": {}},
+    {"op": "request", "id": "feedback_update", "method": "POST", "path": "/api/update-feedback-config", "json": {"frontend_countdown": 30}},
+    {"op": "request", "id": "feedback_nothing", "method": "POST", "path": "/api/update-feedback-config", "json": {}},
+    {"op": "request", "id": "feedback_reset", "method": "POST", "path": "/api/reset-feedback-config", "json": {}},
+    {"op": "request", "id": "read_after", "path": "/api/get-notification-config"},
+    {"op": "request", "id": "prompts_after", "path": "/api/get-feedback-prompts"},
+    {"op": "sleep", "ms": 3600},
+    {"op": "config_file", "id": "file_after"}
+  ]
+}

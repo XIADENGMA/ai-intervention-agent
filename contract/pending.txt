@@ -42,3 +42,12 @@ system_host_open_config_token
 
 # Needs service-web. Same cause as system_host_open_config. With LiveConfig all 5 steps pass, and the token wall answers before the route.
 system_host_open_config_token_wall
+
+# Needs service-web: run_web builds ConfigHandle::new(...) with no config file behind it, so the settings routes cannot write config.toml. Checked with run_web opening the file: all steps pass.
+notify_settings_file_text
+
+# Needs service-web: run_web builds a handle without a manager, so the persisted flag never turns false. Checked with run_web opening the file: all steps pass.
+notify_settings_persist_failed
+
+# Needs service-web and a fix in the TOML engine of the config slice. When the reset turns the table array prompt_suffix_presets into an empty array, Python writes the new key above the blank line that ends the section and Rust writes it below. Checked with run_web opening the file: this is the only difference.
+notify_settings_file_reset
