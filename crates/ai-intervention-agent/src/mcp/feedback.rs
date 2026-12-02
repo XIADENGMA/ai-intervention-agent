@@ -42,8 +42,6 @@ const WEB_UI_REVIVE_MAX: u32 = 3;
 /// How often the wait looks whether the user stretched the countdown.
 const DEADLINE_EXTENSION_PROBE_MAX: i32 = 50;
 
-const POST_TIMEOUT: Duration = Duration::from_secs(5);
-const POST_TIMEOUT_WITH_IMAGES: Duration = Duration::from_secs(15);
 const SHUTDOWN_CLOSE_REQUEST_TIMEOUT: Duration = Duration::from_secs(1);
 const SHUTDOWN_RETRACT_BUDGET: Duration = Duration::from_millis(1500);
 const SHUTDOWN_RETRACT_REQUEST_TIMEOUT: Duration = Duration::from_secs(1);
@@ -69,6 +67,10 @@ pub struct Timings {
     pub client_roots: Duration,
     /// How long the call waits for the local images of a prompt to be read.
     pub local_images: Duration,
+    /// How long the Web UI has to answer the request that creates a task.
+    pub post: Duration,
+    /// The same when images go with the task. The body is large, so Python gives it more time.
+    pub post_with_images: Duration,
 }
 
 impl Default for Timings {
@@ -83,6 +85,8 @@ impl Default for Timings {
             shutdown_close_budget: Duration::from_millis(1500),
             client_roots: Duration::from_secs(3),
             local_images: Duration::from_secs(20),
+            post: Duration::from_secs(5),
+            post_with_images: Duration::from_secs(15),
         }
     }
 }
@@ -717,9 +721,9 @@ impl FeedbackService {
             task_id: &task_id,
             payload: &payload,
             timeout: if has_images {
-                POST_TIMEOUT_WITH_IMAGES
+                self.timings.post_with_images
             } else {
-                POST_TIMEOUT
+                self.timings.post
             },
             message: &cleaned.message,
             web: &web,

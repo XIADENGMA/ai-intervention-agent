@@ -5,6 +5,10 @@
 //! in the worker and a deadline all end in the same place: the message as the agent wrote it.
 //! The roots of the client have a deadline of their own, and a client that never answers does not
 //! hold the call. The timings are shortened here, and the defaults are 3 s and 20 s.
+//!
+//! The same file shows what the call leaves alone: a prompt with no image link asks the client
+//! nothing and reads nothing, a setting with no folder does the same, and the notifier is told the
+//! prompt as the agent wrote it. A task that carries images is given more time to be posted.
 
 mod fake_web_ui;
 
@@ -23,6 +27,7 @@ use ai_intervention_agent::mcp::local_images::{
 };
 use ai_intervention_agent::mcp::notifier::{NewTask, NewTaskNotifier};
 use ai_intervention_agent::mcp::response::ContentBlock;
+use ai_intervention_agent::mcp::settings::RESUBMIT_PROMPT_DEFAULT;
 use ai_intervention_agent::mcp::web_client::{Target, WebClient};
 use ai_intervention_agent::mcp::webui::{AttachOnly, EnvLookup, WebUiError, WebUiProvider};
 use fake_web_ui::MockWebUi;
@@ -50,6 +55,8 @@ fn fast() -> Timings {
         shutdown_close_budget: ms(1500),
         client_roots: ms(150),
         local_images: ms(150),
+        post: Duration::from_secs(5),
+        post_with_images: Duration::from_secs(15),
     }
 }
 
@@ -66,35 +73,61 @@ enum Job {
 
 struct Images {
     job: Job,
+    /// What `has_candidates` answers.
+    candidates: bool,
+    /// What `has_directories` answers.
+    directories: bool,
     roots_seen: Mutex<Vec<Vec<PathBuf>>>,
+    settings_seen: Mutex<Vec<Value>>,
 }
 
 impl Images {
-    fn new(job: Job) -> Arc<Self> {
-        Arc::new(Self {
+    fn new(job: Job) -> Self {
+        Self {
             job,
+            candidates: true,
+            directories: true,
             roots_seen: Mutex::new(Vec::new()),
-        })
+            settings_seen: Mutex::new(Vec::new()),
+        }
+    }
+
+    /// A prompt in which nothing looks like a link to a local image.
+    fn without_candidates(mut self) -> Self {
+        self.candidates = false;
+        self
+    }
+
+    /// A setting that names no folder.
+    fn without_directories(mut self) -> Self {
+        self.directories = false;
+        self
+    }
+
+    /// How often the job was started.
+    fn jobs_started(&self) -> usize {
+        lock(&self.roots_seen).len()
     }
 }
 
 impl LocalImages for Images {
     fn has_candidates(&self, _message: &str) -> bool {
-        true
+        self.candidates
     }
 
     fn has_directories(&self, _setting: &Value) -> bool {
-        true
+        self.directories
     }
 
     fn prepare(
         &self,
-        _setting: &Value,
+        setting: &Value,
         client_roots: &[PathBuf],
         message: &str,
         task_id: &str,
     ) -> Result<PreparedPrompt, ImageFailure> {
         lock(&self.roots_seen).push(client_roots.to_vec());
+        lock(&self.settings_seen).push(setting.clone());
         match &self.job {
             Job::Fail => Err(ImageFailure("OSError: disk gone".to_owned())),
             Job::Panic => panic!("the image job panicked"),
@@ -122,6 +155,8 @@ enum Roots {
 
 struct Peer {
     roots: Roots,
+    /// How often the client was asked for its roots.
+    asked: Arc<AtomicUsize>,
 }
 
 impl CallPeer for Peer {
@@ -130,6 +165,7 @@ impl CallPeer for Peer {
     fn progress(&self, _progress: f64, _message: &str) {}
 
     fn client_roots(&self) -> BoxFuture<'_, Vec<PathBuf>> {
+        self.asked.fetch_add(1, Ordering::SeqCst);
         match &self.roots {
             Roots::Answer(list) => {
                 let list = list.clone();
@@ -140,10 +176,16 @@ impl CallPeer for Peer {
     }
 }
 
-struct Quiet;
+/// Remembers what the notifier is told about a new task.
+#[derive(Default)]
+struct Notes {
+    told: Mutex<Vec<String>>,
+}
 
-impl NewTaskNotifier for Quiet {
-    fn new_task(&self, _task: &NewTask<'_>) {}
+impl NewTaskNotifier for Notes {
+    fn new_task(&self, task: &NewTask<'_>) {
+        lock(&self.told).push(task.message.to_owned());
+    }
 
     fn retract(&self, _task_id: &str, _timeout: Option<Duration>) {}
 
@@ -178,15 +220,23 @@ struct Rig {
     service: Arc<FeedbackService>,
     provider: Arc<Leasing>,
     images: Arc<Images>,
+    notes: Arc<Notes>,
+    roots_asked: Arc<AtomicUsize>,
 }
 
 impl Rig {
     async fn start(job: Job, timings: Timings) -> Self {
+        Self::build(Images::new(job), timings, |_| {}).await
+    }
+
+    /// A rig with its own image double, and a change to the configuration before it is used.
+    async fn build(images: Images, timings: Timings, tweak: impl FnOnce(&mut Config)) -> Self {
         let web = MockWebUi::start().await;
         let mut config = Config::default();
         config.web_ui.port = i64::from(web.port);
         config.web_ui.http_max_retries = 0;
         config.network_security.bind_interface = "127.0.0.1".to_owned();
+        tweak(&mut config);
         let config = Arc::new(ConfigHandle::new(config));
         let env: EnvLookup = Arc::new(|_| None);
         let http = WebClient::new().expect("client");
@@ -194,13 +244,14 @@ impl Rig {
             inner: AttachOnly::new(config.clone(), env.clone(), http.clone()).expect("provider"),
             released: AtomicUsize::new(0),
         });
-        let images = Images::new(job);
+        let images = Arc::new(images);
+        let notes = Arc::new(Notes::default());
         let service = FeedbackService::new(FeedbackParts {
             provider: provider.clone(),
             http,
             config,
             env,
-            notifier: Arc::new(Quiet),
+            notifier: notes.clone(),
             images: images.clone(),
             timings,
         });
@@ -209,6 +260,8 @@ impl Rig {
             service,
             provider,
             images,
+            notes,
+            roots_asked: Arc::new(AtomicUsize::new(0)),
         }
     }
 
@@ -217,12 +270,24 @@ impl Rig {
         roots: Roots,
         cancel: Cancel,
     ) -> tokio::task::JoinHandle<Result<Vec<ContentBlock>, ToolFailure>> {
+        self.start_call_with(MESSAGE, roots, cancel)
+    }
+
+    fn start_call_with(
+        &self,
+        message: &str,
+        roots: Roots,
+        cancel: Cancel,
+    ) -> tokio::task::JoinHandle<Result<Vec<ContentBlock>, ToolFailure>> {
         let service = Arc::clone(&self.service);
         let ctx = CallContext {
-            peer: Arc::new(Peer { roots }),
+            peer: Arc::new(Peer {
+                roots,
+                asked: Arc::clone(&self.roots_asked),
+            }),
             cancel,
         };
-        let arguments = json!({"message": MESSAGE})
+        let arguments = json!({ "message": message })
             .as_object()
             .cloned()
             .unwrap_or_default();
@@ -373,6 +438,131 @@ async fn a_call_cancelled_during_the_image_job_leaves_nothing_open() {
     // No task was made, so there is nothing to close.
     assert!(rig.web.posted().is_empty());
     rig.leave().await;
+}
+
+/// The call left everything about images alone: the client was not asked, the job did not start,
+/// and the task holds the prompt as written.
+fn assert_left_alone(rig: &Rig, message: &str) {
+    assert_eq!(
+        rig.roots_asked.load(Ordering::SeqCst),
+        0,
+        "the client was asked for its roots"
+    );
+    assert_eq!(rig.images.jobs_started(), 0, "the image job started");
+    let posted = rig.web.posted();
+    assert_eq!(posted.len(), 1);
+    assert_eq!(posted[0]["prompt"], message);
+    assert!(posted[0].get("prompt_images").is_none(), "{}", posted[0]);
+}
+
+#[tokio::test]
+async fn a_prompt_without_images_asks_nothing_and_reads_nothing() {
+    let message = "plain text with [a link](https://example.com) and `code`";
+    let images = Images::new(Job::ReadOne).without_candidates();
+    let rig = Rig::build(images, fast(), |_| {}).await;
+    let roots = Roots::Answer(vec![PathBuf::from("/work")]);
+    let call = rig.start_call_with(message, roots, Cancel::never());
+    rig.answer(call).await;
+    assert_left_alone(&rig, message);
+    rig.leave().await;
+}
+
+#[tokio::test]
+async fn a_setting_that_names_no_folder_asks_nothing_and_reads_nothing() {
+    let images = Images::new(Job::ReadOne).without_directories();
+    let rig = Rig::build(images, fast(), |_| {}).await;
+    let roots = Roots::Answer(vec![PathBuf::from("/work")]);
+    let call = rig.start_call(roots, Cancel::never());
+    rig.answer(call).await;
+    assert_left_alone(&rig, MESSAGE);
+    rig.leave().await;
+}
+
+#[tokio::test]
+async fn the_setting_of_the_configuration_reaches_the_job() {
+    let rig = Rig::start(Job::ReadOne, fast()).await;
+    let call = rig.start_call(Roots::Answer(Vec::new()), Cancel::never());
+    rig.answer(call).await;
+    assert_eq!(*lock(&rig.images.settings_seen), [json!(["auto"])]);
+    rig.leave().await;
+
+    let rig = Rig::build(Images::new(Job::ReadOne), fast(), |config| {
+        config.feedback.local_image_dirs = vec!["/work".to_owned(), "auto".to_owned()];
+    })
+    .await;
+    let call = rig.start_call(Roots::Answer(Vec::new()), Cancel::never());
+    rig.answer(call).await;
+    assert_eq!(*lock(&rig.images.settings_seen), [json!(["/work", "auto"])]);
+    rig.leave().await;
+}
+
+#[tokio::test]
+async fn the_notifier_is_told_the_prompt_as_the_author_wrote_it() {
+    let rig = Rig::start(Job::ReadOne, fast()).await;
+    let call = rig.start_call(Roots::Answer(Vec::new()), Cancel::never());
+    rig.answer(call).await;
+    assert_eq!(*lock(&rig.notes.told), [MESSAGE]);
+    // The task itself holds the rewritten prompt, and a push must not show a link to the Web UI.
+    let posted = rig.web.posted();
+    let prompt = posted[0]["prompt"].as_str().expect("prompt");
+    assert!(prompt.contains("/api/tasks/"), "{prompt}");
+    rig.leave().await;
+}
+
+/// Two limits for the request that creates a task, far apart, for a Web UI that is slow to answer.
+fn slow_post() -> Timings {
+    Timings {
+        post: ms(300),
+        post_with_images: Duration::from_secs(5),
+        ..fast()
+    }
+}
+
+#[tokio::test]
+async fn a_task_with_images_is_given_longer_to_be_posted() {
+    let rig = Rig::start(Job::ReadOne, slow_post()).await;
+    rig.web.delay_post_reply(ms(900));
+    let call = rig.start_call(Roots::Answer(Vec::new()), Cancel::never());
+    let task_id = rig.web.first_task_id().await;
+    // The Web UI knows the task only after it has answered the request.
+    tokio::time::sleep(ms(1300)).await;
+    rig.web.complete(
+        &task_id,
+        &json!({"user_input": "done", "selected_options": [], "images": []}),
+        false,
+    );
+    let content = tokio::time::timeout(Duration::from_secs(5), call)
+        .await
+        .expect("the call ends")
+        .expect("join")
+        .expect("content");
+    assert!(matches!(content.as_slice(), [ContentBlock::Text(_)]));
+    assert_eq!(rig.web.posted().len(), 1);
+    rig.leave().await;
+}
+
+#[tokio::test]
+async fn a_task_without_images_is_given_the_short_time_to_be_posted() {
+    let rig = Rig::start(Job::Sleep(Duration::ZERO), slow_post()).await;
+    rig.web.delay_post_reply(ms(1500));
+    let started = Instant::now();
+    let call = rig.start_call(Roots::Answer(Vec::new()), Cancel::never());
+    let content = tokio::time::timeout(Duration::from_secs(5), call)
+        .await
+        .expect("the call ends")
+        .expect("join")
+        .expect("content");
+    assert!(
+        started.elapsed() < ms(1200),
+        "the call waited for the answer: {:?}",
+        started.elapsed()
+    );
+    let [ContentBlock::Text(text)] = content.as_slice() else {
+        panic!("one text block, got {content:?}");
+    };
+    // A task that cannot be posted ends the call with the sentence that asks the agent to retry.
+    assert_eq!(text, RESUBMIT_PROMPT_DEFAULT);
+    assert_eq!(rig.web.posted().len(), 1);
 }
 
 /// A deadline for the image job that is longer than the test waits, so that only the cancel can

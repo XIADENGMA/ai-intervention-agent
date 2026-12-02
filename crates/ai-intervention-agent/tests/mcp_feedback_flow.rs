@@ -33,6 +33,8 @@ fn fast() -> Timings {
         shutdown_close_budget: ms(1500),
         client_roots: Duration::from_secs(3),
         local_images: Duration::from_secs(20),
+        post: Duration::from_secs(5),
+        post_with_images: Duration::from_secs(15),
     }
 }
 
