@@ -299,23 +299,26 @@ fn is_allowed(tag: &StartTag<'_>) -> bool {
     }
 }
 
-fn is_allowed_attribute(element: &str, attribute: &str) -> bool {
-    matches!(
-        (element, attribute),
-        ("a", "href" | "title")
-            | ("img", "src" | "alt" | "title")
-            | ("code" | "span", "class")
-            | ("ol", "start")
-            | ("th" | "td", "align")
-            | ("input", "type" | "checked" | "disabled")
-    )
+/// Whether an attribute with this value may appear in the output. The values that the formatter
+/// writes are a few fixed shapes, so a value of another shape is dropped with its attribute.
+fn is_allowed_attribute(element: &str, attribute: &str, value: &str) -> bool {
+    match (element, attribute) {
+        ("a", "href" | "title") | ("img", "src" | "alt" | "title") => true,
+        ("code", "class") => value.starts_with("language-"),
+        ("span", "class") => value == MATH_CLASS,
+        ("ol", "start") => !value.is_empty() && value.bytes().all(|byte| byte.is_ascii_digit()),
+        ("th" | "td", "align") => matches!(value, "left" | "right" | "center"),
+        ("input", "type") => value == "checkbox",
+        ("input", "checked" | "disabled") => true,
+        _ => false,
+    }
 }
 
 fn write_start(out: &mut String, name: &str, attrs: &[Attr<'_>], extra: &[(&str, &str)]) {
     out.push('<');
     out.push_str(name);
     for attr in attrs {
-        if is_allowed_attribute(name, &attr.name) {
+        if is_allowed_attribute(name, &attr.name, &attr.value) {
             push_attribute(out, &attr.name, &attr.value);
         }
     }

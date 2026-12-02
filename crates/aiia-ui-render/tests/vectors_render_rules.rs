@@ -303,11 +303,13 @@ fn math_restore_matches_the_old_page() {
 
 /// Markup that the old page keeps and the passes drop on purpose: the passes write only what the
 /// formatter of the page writes. Prism puts a class on a `pre` and spans inside a `code`, and
-/// the page does that after this crate.
-const DROPPED_ON_PURPOSE: [&str; 3] = [
+/// the page does that after this crate. A class on a `code` that does not start with
+/// `language-` is not written by the formatter either.
+const DROPPED_ON_PURPOSE: [&str; 4] = [
     "fragment:code_with_inline_markup",
     "fragment:code_with_span_tokens",
     "fragment:code_pre_with_class",
+    "fragment:code_language_none",
 ];
 
 #[test]

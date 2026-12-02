@@ -5,7 +5,7 @@
 //! `classifyPromptImage` and `cleanUrl` of the old page.
 
 use crate::jstext;
-use crate::url_check::ImageUrlCheck;
+use crate::url_check::{ImageUrlCheck, names_no_other_scheme};
 
 /// What the page does with a link.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -92,7 +92,9 @@ pub fn classify_prompt_image(src: &str, urls: &dyn ImageUrlCheck) -> ImageKind {
     if chars.next() == Some('/') && chars.next() != Some('/') {
         return ImageKind::Keep;
     }
-    if urls.is_web_url(target) {
+    // The page's own check is the exact one. The scheme test is a second lock, so that a check
+    // that says yes to everything still cannot let `javascript:` through.
+    if urls.is_web_url(target) && names_no_other_scheme(target) {
         ImageKind::Keep
     } else {
         ImageKind::Drop
