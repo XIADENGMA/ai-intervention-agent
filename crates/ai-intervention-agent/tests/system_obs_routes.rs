@@ -282,11 +282,13 @@ async fn a_visitor_from_the_network_reads_the_level_and_may_not_change_it() {
 async fn a_refused_visitor_is_refused_before_the_body_is_read() {
     let _turn = turn().await;
     let rig = Rig::new();
-    // A body that is no JSON would be a 400 for a visitor who may change the level.
-    let refused = rig.post_level(&[STRANGER], "{ this is not json").await;
+    // Only a route that reads the body can answer 413, so the status shows who read it.
+    let oversize = ("content-length", "200000000");
+    let body = r#"{"level":"debug"}"#;
+    let refused = rig.post_level(&[STRANGER, oversize], body).await;
     assert_eq!(refused.status, 403);
-    let allowed = rig.post_level(&[], "{ this is not json").await;
-    assert_eq!(allowed.status, 400);
+    let allowed = rig.post_level(&[oversize], body).await;
+    assert_eq!(allowed.status, 413);
 }
 
 #[tokio::test]

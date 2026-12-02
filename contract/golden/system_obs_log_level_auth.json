@@ -84,7 +84,7 @@
       }
     },
     {
-      "step": "stranger_broken_body_is_refused_first",
+      "step": "stranger_broken_body",
       "request": {
         "method": "POST",
         "path": "/api/system/log-level",
@@ -115,6 +115,74 @@
           "kind": "json",
           "value": {
             "error": "log-level changes require loopback caller or valid API token (Authorization: Bearer / X-API-Token)",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "stranger_oversize_is_refused_first",
+      "request": {
+        "method": "RAW",
+        "path": "",
+        "body": "POST /api/system/log-level HTTP/1.1\r\nHost: 127.0.0.1:<port>\r\nConnection: close\r\nContent-Type: application/json\r\nX-Forwarded-For: 192.168.1.20\r\nContent-Length: 200000000\r\n\r\n"
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "log-level changes require loopback caller or valid API token (Authorization: Bearer / X-API-Token)",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "local_oversize_is_too_large",
+      "request": {
+        "method": "RAW",
+        "path": "",
+        "body": "POST /api/system/log-level HTTP/1.1\r\nHost: 127.0.0.1:<port>\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: 200000000\r\n\r\n"
+      },
+      "response": {
+        "status": 413,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "payload_too_large",
+            "message": "Request is larger than the server accepts (limit: 101 MB)",
+            "status": "error",
             "success": false
           }
         }
