@@ -1,0 +1,54 @@
+{
+  "name": "webcore_wall_padded_token",
+  "about": "Spaces and control characters inside the configured token are removed.",
+  "config": {
+    "network_security": {
+      "api_token": "  contract-token- 0123\t456789\n"
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "clean_token",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "X-API-Token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "padded_token",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.4",
+        "X-API-Token": " contract-token-0123456789 "
+      }
+    },
+    {
+      "op": "request",
+      "id": "token_with_spaces",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.5",
+        "X-API-Token": "contract token 0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cookie",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.6",
+        "Cookie": "aiia_session_{{port}}=682d9cda8aa48440135b4b03b07c51bd9125d6be682cfa3902f515832f8cc3ae"
+      }
+    }
+  ]
+}

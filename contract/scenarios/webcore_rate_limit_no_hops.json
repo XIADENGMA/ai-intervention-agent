@@ -1,0 +1,37 @@
+{
+  "name": "webcore_rate_limit_no_hops",
+  "about": "With trusted_proxy_hops = 0 every request counts under the proxy.",
+  "config": {
+    "network_security": {
+      "trusted_proxy_hops": 0
+    }
+  },
+  "steps": [
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "other_visitor_one",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      },
+      "repeat": 6
+    },
+    {
+      "op": "request",
+      "id": "other_visitor_two",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9"
+      },
+      "repeat": 6
+    },
+    {
+      "op": "request",
+      "id": "no_header",
+      "path": "/api/capabilities"
+    }
+  ]
+}

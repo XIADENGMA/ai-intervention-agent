@@ -1,0 +1,63 @@
+{
+  "name": "webcore_rate_limit_hops",
+  "about": "The default limit counts the client behind the proxy, by trusted_proxy_hops.",
+  "steps": [
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "one_entry",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      },
+      "repeat": 11
+    },
+    {
+      "op": "request",
+      "id": "two_entries_same_last",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9, 10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "two_entries_other_last",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3, 10.9.9.9"
+      }
+    },
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "garbage_entry",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "garbage"
+      },
+      "repeat": 11
+    },
+    {
+      "op": "request",
+      "id": "garbage_entry_other",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "other garbage"
+      }
+    },
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "no_header",
+      "path": "/api/health",
+      "repeat": 11
+    }
+  ]
+}
