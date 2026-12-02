@@ -5,19 +5,19 @@
 //! truncation and the fallbacks that the models applied, and read the three environment
 //! overrides of the Web UI address.
 
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use crate::config::model::{Config, FeedbackConfig};
+use crate::config::prompt_switching::{
+    PROMPT_TEXT_MAX_LENGTH, head, normalize_resubmit_followups, normalize_resubmit_mode,
+    normalize_suffix_presets, pick_resubmit_prompt,
+};
 use crate::constants::{
     AUTO_RESUBMIT_TIMEOUT_MAX, AUTO_RESUBMIT_TIMEOUT_MIN, BACKEND_BUFFER, BACKEND_MIN,
     FEEDBACK_TIMEOUT_MAX, FEEDBACK_TIMEOUT_MIN,
 };
 use crate::pycompat::{decimal_digit, strip};
 
-use super::prompts::{
-    PROMPT_TEXT_MAX_LENGTH, SuffixPreset, normalize_resubmit_followups, normalize_resubmit_mode,
-    normalize_suffix_presets, pick_resubmit_prompt, truncate_chars,
-};
 use super::response::SuffixSettings;
 
 /// The sentence the AI reads when nobody answered, unless the configuration sets another.
@@ -68,7 +68,7 @@ pub fn truncate_string(value: &str, max: usize, field: &str, default: Option<&st
     let length = value.chars().count();
     if length > max {
         tracing::warn!("{field} 过长 ({length}>{max})，已截断");
-        return truncate_chars(value, max).to_owned();
+        return head(value, max).to_owned();
     }
     value.to_owned()
 }
@@ -84,7 +84,7 @@ pub struct FeedbackSettings {
     pub prompt_suffix: String,
     pub resubmit_followups: Vec<String>,
     pub resubmit_mode: String,
-    pub prompt_suffix_presets: Vec<SuffixPreset>,
+    pub prompt_suffix_presets: Vec<Map<String, Value>>,
 }
 
 impl FeedbackSettings {
