@@ -48,8 +48,6 @@ function check(engine, row, name, pass, detail = "") {
   console.log(`[${engine}] ${row} ${pass ? "pass" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`);
 }
 
-// ---- helpers that run in the page -----------------------------------------------------------
-
 // Runs before every script of every page of a context.
 function installHelpers() {
   window.__hash = (text) => {
@@ -115,8 +113,6 @@ function firstDiff(a, b) {
   return `at ${at}: ${cut(left)} against ${cut(right)}`;
 }
 
-// ---- the two pages --------------------------------------------------------------------------
-
 // The no-task answer of the oracle: the old page then shows its own waiting page.
 const NO_TASKS = JSON.stringify({ server_time: 1796184577.97, stats: { active: 0, completed: 0, max: 10, pending: 0, total: 0 }, success: true, tasks: [] });
 
@@ -160,8 +156,6 @@ const call = (page, name, ...rest) =>
   );
 
 const noise = (logs) => logs.console.filter((entry) => ["error", "warning"].includes(entry.type));
-
-// ---- the theme: G-07, G-08 ------------------------------------------------------------------
 
 const themeState = (page) =>
   page.evaluate(() => ({
@@ -273,8 +267,6 @@ async function themeSection(E, browser, running) {
     }
   }
 }
-
-// ---- the tri-state panel: I-01, I-02 --------------------------------------------------------
 
 const panelState = (page) =>
   page.evaluate(() => {
@@ -406,8 +398,6 @@ async function triStateSection(E, browser, running) {
     await context.close();
   }
 }
-
-// ---- the sprout: I-03 to I-07 ---------------------------------------------------------------
 
 // The waiting page on each side. The old page shows it when the task list is empty. The Rust page
 // has no slice that shows it yet, so the test shows the container and tells the player.
@@ -587,8 +577,6 @@ async function sproutSection(E, browser, running) {
   }
 }
 
-// ---- the shortcut help: D-24 ----------------------------------------------------------------
-
 const OVERLAY = "#aiia-keyboard-shortcut-help-overlay";
 
 const helpState = (page) =>
@@ -694,8 +682,6 @@ async function helpSection(E, browser, running) {
   }
 }
 
-// ---- teardown -------------------------------------------------------------------------------
-
 async function teardownSection(E, browser, running) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
   await context.addInitScript(installHelpers);
@@ -731,8 +717,6 @@ async function teardownSection(E, browser, running) {
     await context.close();
   }
 }
-
-// ---- main -----------------------------------------------------------------------------------
 
 const SECTIONS = {
   theme: themeSection,
