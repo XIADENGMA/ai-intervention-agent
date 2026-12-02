@@ -7,7 +7,10 @@ use std::sync::Arc;
 
 use ai_intervention_agent::clock::ManualClock;
 use ai_intervention_agent::config::{Config, ConfigHandle};
-use ai_intervention_agent::web::hosts::NetworkCards;
+use ai_intervention_agent::notify::manager::NotificationManager;
+use ai_intervention_agent::notify::settings::SettingsHandle;
+use ai_intervention_agent::tasks::{DEFAULT_MAX_TASKS, TaskQueue};
+use ai_intervention_agent::web::hosts::FixedCards;
 use ai_intervention_agent::web::state::WebSettings;
 use ai_intervention_agent::web::{self, AppState};
 use axum::Router;
@@ -19,14 +22,6 @@ use tower::ServiceExt;
 
 const TOKEN: &str = "0123456789abcdef-token";
 const PORT: u16 = 8081;
-
-struct NoCards;
-
-impl NetworkCards for NoCards {
-    fn addresses(&self) -> Vec<String> {
-        Vec::new()
-    }
-}
 
 struct Rig {
     app: Router,
@@ -55,13 +50,20 @@ impl Rig {
     fn new(host: &str, tweak: impl FnOnce(&mut Config)) -> Self {
         let mut config = Config::default();
         tweak(&mut config);
+        let clock = Arc::new(ManualClock::new(1_700_000_000.5));
         let state = AppState::with_parts(
             host.to_owned(),
             PORT,
             Arc::new(ConfigHandle::new(config)),
             WebSettings::default(),
-            Arc::new(ManualClock::new(1_700_000_000.5)),
-            Arc::new(NoCards),
+            clock.clone(),
+            Arc::new(FixedCards::default()),
+            Arc::new(TaskQueue::new(DEFAULT_MAX_TASKS, None, clock.clone())),
+            Arc::new(NotificationManager::new(
+                SettingsHandle::default(),
+                clock,
+                None,
+            )),
         );
         Self {
             app: web::app(state),

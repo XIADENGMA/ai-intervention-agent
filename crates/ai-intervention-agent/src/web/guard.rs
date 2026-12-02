@@ -335,31 +335,33 @@ mod tests {
 
     use crate::clock::ManualClock;
     use crate::config::{Config, ConfigHandle};
-    use crate::web::hosts::NetworkCards;
+    use crate::notify::manager::NotificationManager;
+    use crate::notify::settings::SettingsHandle;
+    use crate::tasks::{DEFAULT_MAX_TASKS, TaskQueue};
+    use crate::web::hosts::FixedCards;
     use crate::web::state::WebSettings;
 
     use super::*;
 
     const TOKEN: &str = "0123456789abcdef-token";
 
-    struct Cards(Vec<String>);
-
-    impl NetworkCards for Cards {
-        fn addresses(&self) -> Vec<String> {
-            self.0.clone()
-        }
-    }
-
     fn state(host: &str, token: &str, cards: &[&str]) -> AppState {
         let mut config = Config::default();
         config.network_security.api_token = token.to_owned();
+        let clock = Arc::new(ManualClock::new(1_000.0));
         AppState::with_parts(
             host.to_owned(),
             8081,
             Arc::new(ConfigHandle::new(config)),
             WebSettings::default(),
-            Arc::new(ManualClock::new(1_000.0)),
-            Arc::new(Cards(cards.iter().map(|c| (*c).to_owned()).collect())),
+            clock.clone(),
+            Arc::new(FixedCards(cards.iter().map(|c| (*c).to_owned()).collect())),
+            Arc::new(TaskQueue::new(DEFAULT_MAX_TASKS, None, clock.clone())),
+            Arc::new(NotificationManager::new(
+                SettingsHandle::default(),
+                clock,
+                None,
+            )),
         )
     }
 
