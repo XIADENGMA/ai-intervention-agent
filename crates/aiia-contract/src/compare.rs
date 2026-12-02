@@ -75,6 +75,7 @@ impl fmt::Display for Mismatch {
 pub fn normalize(raw: &Transcript, scenario: &Scenario) -> Transcript {
     let fuzzies = Fuzzies::new(&scenario.fuzzy);
     let norm = Normalizer::new(&raw.context);
+    let rewrites = scenario.text_rewrites();
     Transcript {
         scenario: raw.scenario.clone(),
         recorded_with: raw.recorded_with.clone(),
@@ -95,14 +96,19 @@ pub fn normalize(raw: &Transcript, scenario: &Scenario) -> Transcript {
                         .collect(),
                     body: e.request.body.as_ref().map(|b| norm.json(b)),
                 },
-                response: normalize_response(&e.response, &norm, &fuzzies),
+                response: normalize_response(&e.response, &norm, &fuzzies, &rewrites),
             })
             .collect(),
         aborted: raw.aborted.clone(),
     }
 }
 
-fn normalize_response(resp: &Response, norm: &Normalizer, fuzzies: &Fuzzies) -> Response {
+fn normalize_response(
+    resp: &Response,
+    norm: &Normalizer,
+    fuzzies: &Fuzzies,
+    rewrites: &[(Regex, &str)],
+) -> Response {
     Response {
         status: resp.status,
         headers: normalize_headers(&resp.headers, norm),
@@ -111,7 +117,7 @@ fn normalize_response(resp: &Response, norm: &Normalizer, fuzzies: &Fuzzies) -> 
                 value: norm.json_fuzzy("$", value, fuzzies),
             },
             Body::Text { text } => Body::Text {
-                text: norm.string(text),
+                text: rewrite_text(norm.string(text), rewrites),
             },
             Body::Sse { events, timed_out } => Body::Sse {
                 events: events
@@ -127,6 +133,13 @@ fn normalize_response(resp: &Response, norm: &Normalizer, fuzzies: &Fuzzies) -> 
             other => other.clone(),
         },
     }
+}
+
+/// Apply the scenario's `normalize_text` rewrites, in order.
+fn rewrite_text(text: String, rewrites: &[(Regex, &str)]) -> String {
+    rewrites.iter().fold(text, |text, (pattern, replace)| {
+        pattern.replace_all(&text, *replace).into_owned()
+    })
 }
 
 fn normalize_headers(headers: &[(String, String)], norm: &Normalizer) -> Vec<(String, String)> {
@@ -629,5 +642,127 @@ fn short(value: &Value) -> String {
         format!("{head}...")
     } else {
         text
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+    use crate::transcript::SentRequest;
+
+    fn scenario(rewrites: Value) -> Scenario {
+        serde_json::from_value(json!({
+            "name": "t",
+            "normalize_text": rewrites,
+            "steps": [],
+        }))
+        .expect("scenario")
+    }
+
+    fn transcript(bodies: &[Body]) -> Transcript {
+        Transcript {
+            scenario: "t".into(),
+            recorded_with: "test".into(),
+            context: Context::default(),
+            exchanges: bodies
+                .iter()
+                .enumerate()
+                .map(|(i, body)| Exchange {
+                    step: format!("s{i}"),
+                    request: SentRequest {
+                        method: "GET".into(),
+                        path: "/".into(),
+                        headers: BTreeMap::new(),
+                        body: None,
+                    },
+                    response: Response {
+                        status: 200,
+                        headers: Vec::new(),
+                        body: body.clone(),
+                    },
+                })
+                .collect(),
+            aborted: None,
+        }
+    }
+
+    fn text(value: &str) -> Body {
+        Body::Text {
+            text: value.to_owned(),
+        }
+    }
+
+    #[test]
+    fn rewrites_hide_values_that_follow_the_machine() {
+        let scenario = scenario(json!([{ "pattern": r"\?v=\d{8}\b", "replace": "?v=<mtime>" }]));
+        let golden = normalize(
+            &transcript(&[text(
+                "<a href=\"/x.js?v=12345678\"> <b href=\"/y.js?v=1.9.2\">",
+            )]),
+            &scenario,
+        );
+        let run = transcript(&[text(
+            "<a href=\"/x.js?v=87654321\"> <b href=\"/y.js?v=1.9.2\">",
+        )]);
+        assert_eq!(compare(&golden, &run, &scenario).len(), 0);
+        let Body::Text { text } = &golden.exchanges[0].response.body else {
+            panic!("a text body")
+        };
+        assert_eq!(
+            text,
+            "<a href=\"/x.js?v=<mtime>\"> <b href=\"/y.js?v=1.9.2\">"
+        );
+    }
+
+    #[test]
+    fn a_difference_outside_the_pattern_still_fails() {
+        let scenario = scenario(json!([{ "pattern": r"\?v=\d{8}\b", "replace": "?v=<mtime>" }]));
+        let golden = normalize(&transcript(&[text("a ?v=12345678 b")]), &scenario);
+        let run = transcript(&[text("a ?v=87654321 c")]);
+        assert_eq!(compare(&golden, &run, &scenario).len(), 1);
+    }
+
+    #[test]
+    fn without_rewrites_the_numbers_are_compared() {
+        let scenario = scenario(json!([]));
+        let golden = normalize(&transcript(&[text("a ?v=12345678")]), &scenario);
+        let run = transcript(&[text("a ?v=87654321")]);
+        assert_eq!(compare(&golden, &run, &scenario).len(), 1);
+    }
+
+    #[test]
+    fn rewrites_run_in_order_and_use_groups() {
+        let scenario = scenario(json!([
+            { "pattern": r"(\w+)@(\w+)", "replace": "$2:$1" },
+            { "pattern": "host", "replace": "H" },
+        ]));
+        let out = normalize(&transcript(&[text("user@host")]), &scenario);
+        assert_eq!(out.exchanges[0].response.body, text("H:user"));
+    }
+
+    #[test]
+    fn binary_digests_are_left_alone() {
+        let digest = Body::Digest {
+            len: 3,
+            sha256: "ab".into(),
+        };
+        let scenario = scenario(json!([{ "pattern": "ab", "replace": "cd" }]));
+        let out = normalize(&transcript(std::slice::from_ref(&digest)), &scenario);
+        assert_eq!(out.exchanges[0].response.body, digest);
+    }
+
+    #[test]
+    fn a_bad_pattern_is_refused_when_the_scenario_loads() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join("t.json");
+        std::fs::write(
+            &path,
+            r#"{"name":"t","normalize_text":[{"pattern":"(","replace":""}],"steps":[]}"#,
+        )
+        .expect("write");
+        let err = Scenario::load(&path).expect_err("pattern does not compile");
+        assert!(format!("{err:#}").contains("normalize_text"), "{err:#}");
     }
 }
