@@ -1,6 +1,6 @@
 // Records the JavaScript rules that `aiia-ui-core::jscompat` copies: white space, `toLowerCase`,
-// `toUpperCase`, `String(number)`, `toFixed`, `Math.round`, `Number(string)`, the coercions of other values,
-// the order of object keys and `JSON.parse`.
+// `toUpperCase`, `String(number)`, `toFixed`, `Math.round`, `Number(string)`, `parseInt(string)`, the
+// coercions of other values, the order of object keys and `JSON.parse`.
 //
 //     LC_ALL=en_US.UTF-8 node tools/golden/js/ui_jscompat.mjs
 //
@@ -241,6 +241,37 @@ const data = { recorded_by: "tools/golden/js/ui_jscompat.mjs", node: process.ver
     extra.push(text);
   }
   data.utf16_len = [...strings, ...extra].map((s) => ({ s: enc(s), len: s.length }));
+}
+
+// 11. parseInt(text) with no radix, which the page reads the volume box with. It comes last so that
+// the random stream of the sections above stays as it was.
+{
+  const texts = [
+    "", " ", "0", "-0", "+0", "7", "-7", "+7", "007", "  42", "42  ", "\t\n42", "\u00a042", "\ufeff42", "\u200b42", "\u001c42", "\u008542",
+    "\u202842", "\u205f42", "12px", "12.9", "-12.9", "1e3", "1E3", ".5", "-.5", "5.", "0x", "0X", "0x1f", "0X1F", "0x1F", "0xg", "0x1fz",
+    "-0x1f", "+0x1f", " 0x1f", "0x 1f", "0x-1", "-0x0", "0x0", "0b101", "0o17", "00x1", "0x0x1", "0xffffffffffffffff", "0x1fffffffffffff",
+    "0x20000000000000", "0x20000000000001", "0x20000000000002", "0x20000000000003", "0x3fffffffffffff", "0x1fffffffffffffff",
+    "0x" + "f".repeat(20), "0x" + "f".repeat(32), "0x" + "f".repeat(33), "0x" + "f".repeat(40), "0x" + "f".repeat(256), "0x" + "f".repeat(300),
+    "0x" + "1" + "0".repeat(30), "0x" + "8" + "0".repeat(15) + "1", "0x" + "1" + "0".repeat(13) + "8", "0x" + "1" + "0".repeat(13) + "88", "-0x" + "f".repeat(20),
+    "abc", "px12", "-", "+", "--1", "+-1", "-+1", "1_000", "1,000", "1 000", "٣", "１２", "NaN", "Infinity", "-Infinity", "null", "undefined",
+    "99999999999999999999", "123456789012345678901", "9007199254740993", "-9007199254740993", "9007199254740992", "9007199254740995",
+    "1".repeat(400), "0".repeat(30) + "5", "5" + "0".repeat(25), "0.0000001", "0.00000001", "1e21", "100000000000000000000000", "4294967296",
+    "-2147483649", "007.5", "-007", "1\u0000", "\u00001", "٠", "1\u200b", "3.99", "-3.99", "50%", "80 ", "80px", "1e-7",
+  ];
+  const pieces = ["", " ", "-", "+", "0", "0x", "0X", "1", "9", "a", "f", "g", ".", "e", "5", "00", "12", "x", "\u00a0", "\n", "٣"];
+  for (let i = 0; i < 300; i += 1) {
+    let text = "";
+    const n = r.int(1, 6);
+    for (let j = 0; j < n; j += 1) text += r.pick(pieces);
+    texts.push(text);
+  }
+  for (let i = 0; i < 80; i += 1) {
+    const length = r.int(14, 30);
+    let digits = "";
+    for (let j = 0; j < length; j += 1) digits += "0123456789abcdef"[r.int(0, 15)];
+    texts.push(`0x${digits}`, digits.replace(/[a-f]/g, "7"));
+  }
+  data.parse_int = unique(texts).map((s) => ({ s: enc(s), n: enc(parseInt(s)) }));
 }
 
 writeVectors("ui_jscompat", data);
