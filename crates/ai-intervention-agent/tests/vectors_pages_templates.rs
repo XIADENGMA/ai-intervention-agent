@@ -78,6 +78,7 @@ fn the_main_page_matches_jinja2() {
                 nonce,
                 language,
                 ios_a2hs_dismissed: dismissed,
+                wasm_version: None,
             },
             &versions,
         )

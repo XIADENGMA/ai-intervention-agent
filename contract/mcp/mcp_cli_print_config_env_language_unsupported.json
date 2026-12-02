@@ -1,0 +1,18 @@
+{
+  "name": "mcp_cli_print_config_env_language_unsupported",
+  "about": "A language override that the Web UI does not offer is listed, and the language falls back to auto.",
+  "args": [
+    "--print-config"
+  ],
+  "web_ui": "absent",
+  "handshake": false,
+  "env": {
+    "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "klingon"
+  },
+  "steps": [
+    {
+      "op": "wait_exit",
+      "id": "exit"
+    }
+  ]
+}

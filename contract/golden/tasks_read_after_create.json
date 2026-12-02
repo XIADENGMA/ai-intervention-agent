@@ -1,0 +1,1171 @@
+{
+  "scenario": "tasks_read_after_create",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "create_alpha",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks",
+        "body": {
+          "task_id": "alpha",
+          "prompt": "First question",
+          "predefined_options": [
+            "yes",
+            "no"
+          ],
+          "predefined_options_defaults": [
+            true,
+            false
+          ],
+          "auto_resubmit_timeout": 0
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": true,
+            "task_id": "alpha"
+          }
+        }
+      }
+    },
+    {
+      "step": "create_beta",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks",
+        "body": {
+          "task_id": "beta",
+          "prompt": "Second question with `code`\n```\na fence\n```",
+          "feedback_placeholder": "say more",
+          "header_label": "Beta",
+          "loop_id": "L1",
+          "loop_objective": "Ship it",
+          "loop_phase": "implement",
+          "success_criteria": "tests pass",
+          "iteration_label": "iter-1",
+          "auto_resubmit_timeout": 0
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": true,
+            "task_id": "beta"
+          }
+        }
+      }
+    },
+    {
+      "step": "create_pictures",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks",
+        "body": {
+          "task_id": "pictures",
+          "prompt": "see ![a](/api/tasks/pictures/images/0)",
+          "prompt_images": [
+            {
+              "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg=="
+            },
+            {
+              "data": "bm90IGFuIGltYWdl"
+            }
+          ],
+          "auto_resubmit_timeout": 0
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": true,
+            "task_id": "pictures"
+          }
+        }
+      }
+    },
+    {
+      "step": "create_timer",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks",
+        "body": {
+          "task_id": "timer",
+          "prompt": "A prompt that is longer than one hundred characters, so that the list cuts it and the detail and the export do not.",
+          "auto_resubmit_timeout": 3600
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": true,
+            "task_id": "timer"
+          }
+        }
+      }
+    },
+    {
+      "step": "create_unicode",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks",
+        "body": {
+          "task_id": "q 任务",
+          "prompt": "an id with a space and two Chinese characters",
+          "auto_resubmit_timeout": 0
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": true,
+            "task_id": "q 任务"
+          }
+        }
+      }
+    },
+    {
+      "step": "list",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "server_time": 0,
+            "stats": {
+              "active": 1,
+              "completed": 0,
+              "max": 10,
+              "pending": 4,
+              "total": 5
+            },
+            "success": true,
+            "tasks": [
+              {
+                "auto_resubmit_timeout": 0,
+                "created_at": "<timestamp>",
+                "deadline": 0,
+                "extends_max": 3,
+                "extends_used": 0,
+                "feedback_placeholder": null,
+                "header_label": null,
+                "iteration_label": null,
+                "loop_id": null,
+                "loop_objective": null,
+                "loop_phase": null,
+                "prompt": "First question",
+                "remaining_time": 0,
+                "status": "active",
+                "success_criteria": null,
+                "task_id": "alpha"
+              },
+              {
+                "auto_resubmit_timeout": 0,
+                "created_at": "<timestamp>",
+                "deadline": 0,
+                "extends_max": 3,
+                "extends_used": 0,
+                "feedback_placeholder": "say more",
+                "header_label": "Beta",
+                "iteration_label": "iter-1",
+                "loop_id": "L1",
+                "loop_objective": "Ship it",
+                "loop_phase": "implement",
+                "prompt": "Second question with `code`\n```\na fence\n```",
+                "remaining_time": 0,
+                "status": "pending",
+                "success_criteria": "tests pass",
+                "task_id": "beta"
+              },
+              {
+                "auto_resubmit_timeout": 0,
+                "created_at": "<timestamp>",
+                "deadline": 0,
+                "extends_max": 3,
+                "extends_used": 0,
+                "feedback_placeholder": null,
+                "header_label": null,
+                "iteration_label": null,
+                "loop_id": null,
+                "loop_objective": null,
+                "loop_phase": null,
+                "prompt": "see ![a](/api/tasks/pictures/images/0)",
+                "remaining_time": 0,
+                "status": "pending",
+                "success_criteria": null,
+                "task_id": "pictures"
+              },
+              {
+                "auto_resubmit_timeout": 3600,
+                "created_at": "<timestamp>",
+                "deadline": 0,
+                "extends_max": 3,
+                "extends_used": 0,
+                "feedback_placeholder": null,
+                "header_label": null,
+                "iteration_label": null,
+                "loop_id": null,
+                "loop_objective": null,
+                "loop_phase": null,
+                "prompt": "A prompt that is longer than one hundred characters, so that the list cuts it and the detail and the",
+                "remaining_time": 0,
+                "status": "pending",
+                "success_criteria": null,
+                "task_id": "timer"
+              },
+              {
+                "auto_resubmit_timeout": 0,
+                "created_at": "<timestamp>",
+                "deadline": 0,
+                "extends_max": 3,
+                "extends_used": 0,
+                "feedback_placeholder": null,
+                "header_label": null,
+                "iteration_label": null,
+                "loop_id": null,
+                "loop_objective": null,
+                "loop_phase": null,
+                "prompt": "an id with a space and two Chinese characters",
+                "remaining_time": 0,
+                "status": "pending",
+                "success_criteria": null,
+                "task_id": "q 任务"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "step": "loops",
+      "request": {
+        "method": "GET",
+        "path": "/api/loops"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 120",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "loops": [
+              {
+                "live_tasks": [
+                  {
+                    "created_at": "<timestamp>",
+                    "header_label": "Beta",
+                    "iteration_label": "iter-1",
+                    "loop_phase": "implement",
+                    "status": "pending",
+                    "task_id": "beta"
+                  }
+                ],
+                "loop_id": "L1",
+                "objective": "Ship it",
+                "rounds": [],
+                "success_criteria": "tests pass",
+                "updated_at": null
+              }
+            ],
+            "server_time": 0,
+            "success": true
+          }
+        }
+      }
+    },
+    {
+      "step": "detail_alpha",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/alpha"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "server_time": 0,
+            "success": true,
+            "task": {
+              "auto_resubmit_timeout": 0,
+              "created_at": "<timestamp>",
+              "deadline": 0,
+              "feedback_placeholder": null,
+              "header_label": null,
+              "iteration_label": null,
+              "loop_id": null,
+              "loop_objective": null,
+              "loop_phase": null,
+              "predefined_options": [
+                "yes",
+                "no"
+              ],
+              "predefined_options_defaults": [
+                true,
+                false
+              ],
+              "prompt": "First question",
+              "remaining_time": 0,
+              "result": null,
+              "status": "active",
+              "success_criteria": null,
+              "task_id": "alpha"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "detail_beta",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/beta"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "server_time": 0,
+            "success": true,
+            "task": {
+              "auto_resubmit_timeout": 0,
+              "created_at": "<timestamp>",
+              "deadline": 0,
+              "feedback_placeholder": "say more",
+              "header_label": "Beta",
+              "iteration_label": "iter-1",
+              "loop_id": "L1",
+              "loop_objective": "Ship it",
+              "loop_phase": "implement",
+              "predefined_options": null,
+              "predefined_options_defaults": null,
+              "prompt": "Second question with `code`\n```\na fence\n```",
+              "remaining_time": 0,
+              "result": null,
+              "status": "pending",
+              "success_criteria": "tests pass",
+              "task_id": "beta"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "detail_pictures",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/pictures"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "server_time": 0,
+            "success": true,
+            "task": {
+              "auto_resubmit_timeout": 0,
+              "created_at": "<timestamp>",
+              "deadline": 0,
+              "feedback_placeholder": null,
+              "header_label": null,
+              "iteration_label": null,
+              "loop_id": null,
+              "loop_objective": null,
+              "loop_phase": null,
+              "predefined_options": null,
+              "predefined_options_defaults": null,
+              "prompt": "see ![a](/api/tasks/pictures/images/0)",
+              "remaining_time": 0,
+              "result": null,
+              "status": "pending",
+              "success_criteria": null,
+              "task_id": "pictures"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "detail_timer",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/timer"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "server_time": 0,
+            "success": true,
+            "task": {
+              "auto_resubmit_timeout": 3600,
+              "created_at": "<timestamp>",
+              "deadline": 0,
+              "feedback_placeholder": null,
+              "header_label": null,
+              "iteration_label": null,
+              "loop_id": null,
+              "loop_objective": null,
+              "loop_phase": null,
+              "predefined_options": null,
+              "predefined_options_defaults": null,
+              "prompt": "A prompt that is longer than one hundred characters, so that the list cuts it and the detail and the export do not.",
+              "remaining_time": 0,
+              "result": null,
+              "status": "pending",
+              "success_criteria": null,
+              "task_id": "timer"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "detail_unicode",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/q%20%E4%BB%BB%E5%8A%A1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "server_time": 0,
+            "success": true,
+            "task": {
+              "auto_resubmit_timeout": 0,
+              "created_at": "<timestamp>",
+              "deadline": 0,
+              "feedback_placeholder": null,
+              "header_label": null,
+              "iteration_label": null,
+              "loop_id": null,
+              "loop_objective": null,
+              "loop_phase": null,
+              "predefined_options": null,
+              "predefined_options_defaults": null,
+              "prompt": "an id with a space and two Chinese characters",
+              "remaining_time": 0,
+              "result": null,
+              "status": "pending",
+              "success_criteria": null,
+              "task_id": "q 任务"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "export_json",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/export"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-disposition: ",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": true,
+            "schema_version": 1,
+            "exported_at": "<timestamp>",
+            "server_time": 0,
+            "stats": {
+              "total": 5,
+              "pending": 4,
+              "active": 1,
+              "completed": 0,
+              "max": 10
+            },
+            "include_images": true,
+            "since": null,
+            "incremental": false,
+            "tasks": [
+              {
+                "task_id": "alpha",
+                "status": "active",
+                "prompt": "First question",
+                "predefined_options": [
+                  "yes",
+                  "no"
+                ],
+                "predefined_options_defaults": [
+                  true,
+                  false
+                ],
+                "auto_resubmit_timeout": 0,
+                "remaining_time": 0,
+                "deadline": 0,
+                "extends_used": 0,
+                "extends_max": 3,
+                "feedback_placeholder": null,
+                "header_label": null,
+                "loop_id": null,
+                "loop_objective": null,
+                "loop_phase": null,
+                "success_criteria": null,
+                "iteration_label": null,
+                "created_at": "<timestamp>",
+                "completed_at": null,
+                "result": null
+              },
+              {
+                "task_id": "beta",
+                "status": "pending",
+                "prompt": "Second question with `code`\n```\na fence\n```",
+                "predefined_options": null,
+                "predefined_options_defaults": null,
+                "auto_resubmit_timeout": 0,
+                "remaining_time": 0,
+                "deadline": 0,
+                "extends_used": 0,
+                "extends_max": 3,
+                "feedback_placeholder": "say more",
+                "header_label": "Beta",
+                "loop_id": "L1",
+                "loop_objective": "Ship it",
+                "loop_phase": "implement",
+                "success_criteria": "tests pass",
+                "iteration_label": "iter-1",
+                "created_at": "<timestamp>",
+                "completed_at": null,
+                "result": null
+              },
+              {
+                "task_id": "pictures",
+                "status": "pending",
+                "prompt": "see ![a](/api/tasks/pictures/images/0)",
+                "predefined_options": null,
+                "predefined_options_defaults": null,
+                "auto_resubmit_timeout": 0,
+                "remaining_time": 0,
+                "deadline": 0,
+                "extends_used": 0,
+                "extends_max": 3,
+                "feedback_placeholder": null,
+                "header_label": null,
+                "loop_id": null,
+                "loop_objective": null,
+                "loop_phase": null,
+                "success_criteria": null,
+                "iteration_label": null,
+                "created_at": "<timestamp>",
+                "completed_at": null,
+                "result": null
+              },
+              {
+                "task_id": "timer",
+                "status": "pending",
+                "prompt": "A prompt that is longer than one hundred characters, so that the list cuts it and the detail and the export do not.",
+                "predefined_options": null,
+                "predefined_options_defaults": null,
+                "auto_resubmit_timeout": 3600,
+                "remaining_time": 0,
+                "deadline": 0,
+                "extends_used": 0,
+                "extends_max": 3,
+                "feedback_placeholder": null,
+                "header_label": null,
+                "loop_id": null,
+                "loop_objective": null,
+                "loop_phase": null,
+                "success_criteria": null,
+                "iteration_label": null,
+                "created_at": "<timestamp>",
+                "completed_at": null,
+                "result": null
+              },
+              {
+                "task_id": "q 任务",
+                "status": "pending",
+                "prompt": "an id with a space and two Chinese characters",
+                "predefined_options": null,
+                "predefined_options_defaults": null,
+                "auto_resubmit_timeout": 0,
+                "remaining_time": 0,
+                "deadline": 0,
+                "extends_used": 0,
+                "extends_max": 3,
+                "feedback_placeholder": null,
+                "header_label": null,
+                "loop_id": null,
+                "loop_objective": null,
+                "loop_phase": null,
+                "success_criteria": null,
+                "iteration_label": null,
+                "created_at": "<timestamp>",
+                "completed_at": null,
+                "result": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "step": "export_markdown",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/export?format=markdown"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-disposition: ",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/markdown; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "# AI Intervention Agent · Task Export\n\n- Exported at: `<timestamp>`\n- Server time: `<time>`\n- Stats: total=5 pending=4 active=1 completed=0\n\n---\n\n## Task `alpha` — `active`\n\n- Created: `<timestamp>`\n- Remaining: `<n>`s / Deadline epoch `<epoch>` / Auto-reply `0`s\n\n### Prompt\n\n````markdown\nFirst question\n````\n\n### Predefined options\n\n- [x] yes\n- [ ] no\n\n---\n\n## Task `beta` — `pending`\n\n- Created: `<timestamp>`\n- Remaining: `<n>`s / Deadline epoch `<epoch>` / Auto-reply `0`s\n\n### Prompt\n\n````markdown\nSecond question with `code`\n```\na fence\n```\n````\n\n---\n\n## Task `pictures` — `pending`\n\n- Created: `<timestamp>`\n- Remaining: `<n>`s / Deadline epoch `<epoch>` / Auto-reply `0`s\n\n### Prompt\n\n````markdown\nsee ![a](/api/tasks/pictures/images/0)\n````\n\n---\n\n## Task `timer` — `pending`\n\n- Created: `<timestamp>`\n- Remaining: `<n>`s / Deadline epoch `<epoch>` / Auto-reply `3600`s\n\n### Prompt\n\n````markdown\nA prompt that is longer than one hundred characters, so that the list cuts it and the detail and the export do not.\n````\n\n---\n\n## Task `q 任务` — `pending`\n\n- Created: `<timestamp>`\n- Remaining: `<n>`s / Deadline epoch `<epoch>` / Auto-reply `0`s\n\n### Prompt\n\n````markdown\nan id with a space and two Chinese characters\n````\n\n---\n"
+        }
+      }
+    },
+    {
+      "step": "export_without_images",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/export?include_images=false"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-disposition: ",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": true,
+            "schema_version": 1,
+            "exported_at": "<timestamp>",
+            "server_time": 0,
+            "stats": {
+              "total": 5,
+              "pending": 4,
+              "active": 1,
+              "completed": 0,
+              "max": 10
+            },
+            "include_images": false,
+            "since": null,
+            "incremental": false,
+            "tasks": [
+              {
+                "task_id": "alpha",
+                "status": "active",
+                "prompt": "First question",
+                "predefined_options": [
+                  "yes",
+                  "no"
+                ],
+                "predefined_options_defaults": [
+                  true,
+                  false
+                ],
+                "auto_resubmit_timeout": 0,
+                "remaining_time": 0,
+                "deadline": 0,
+                "extends_used": 0,
+                "extends_max": 3,
+                "feedback_placeholder": null,
+                "header_label": null,
+                "loop_id": null,
+                "loop_objective": null,
+                "loop_phase": null,
+                "success_criteria": null,
+                "iteration_label": null,
+                "created_at": "<timestamp>",
+                "completed_at": null,
+                "result": null
+              },
+              {
+                "task_id": "beta",
+                "status": "pending",
+                "prompt": "Second question with `code`\n```\na fence\n```",
+                "predefined_options": null,
+                "predefined_options_defaults": null,
+                "auto_resubmit_timeout": 0,
+                "remaining_time": 0,
+                "deadline": 0,
+                "extends_used": 0,
+                "extends_max": 3,
+                "feedback_placeholder": "say more",
+                "header_label": "Beta",
+                "loop_id": "L1",
+                "loop_objective": "Ship it",
+                "loop_phase": "implement",
+                "success_criteria": "tests pass",
+                "iteration_label": "iter-1",
+                "created_at": "<timestamp>",
+                "completed_at": null,
+                "result": null
+              },
+              {
+                "task_id": "pictures",
+                "status": "pending",
+                "prompt": "see ![a](/api/tasks/pictures/images/0)",
+                "predefined_options": null,
+                "predefined_options_defaults": null,
+                "auto_resubmit_timeout": 0,
+                "remaining_time": 0,
+                "deadline": 0,
+                "extends_used": 0,
+                "extends_max": 3,
+                "feedback_placeholder": null,
+                "header_label": null,
+                "loop_id": null,
+                "loop_objective": null,
+                "loop_phase": null,
+                "success_criteria": null,
+                "iteration_label": null,
+                "created_at": "<timestamp>",
+                "completed_at": null,
+                "result": null
+              },
+              {
+                "task_id": "timer",
+                "status": "pending",
+                "prompt": "A prompt that is longer than one hundred characters, so that the list cuts it and the detail and the export do not.",
+                "predefined_options": null,
+                "predefined_options_defaults": null,
+                "auto_resubmit_timeout": 3600,
+                "remaining_time": 0,
+                "deadline": 0,
+                "extends_used": 0,
+                "extends_max": 3,
+                "feedback_placeholder": null,
+                "header_label": null,
+                "loop_id": null,
+                "loop_objective": null,
+                "loop_phase": null,
+                "success_criteria": null,
+                "iteration_label": null,
+                "created_at": "<timestamp>",
+                "completed_at": null,
+                "result": null
+              },
+              {
+                "task_id": "q 任务",
+                "status": "pending",
+                "prompt": "an id with a space and two Chinese characters",
+                "predefined_options": null,
+                "predefined_options_defaults": null,
+                "auto_resubmit_timeout": 0,
+                "remaining_time": 0,
+                "deadline": 0,
+                "extends_used": 0,
+                "extends_max": 3,
+                "feedback_placeholder": null,
+                "header_label": null,
+                "loop_id": null,
+                "loop_objective": null,
+                "loop_phase": null,
+                "success_criteria": null,
+                "iteration_label": null,
+                "created_at": "<timestamp>",
+                "completed_at": null,
+                "result": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "step": "image_first",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/pictures/images/0"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=3600, private",
+          "content-disposition: ",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: image/png",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "digest",
+          "len": 70,
+          "sha256": "b26679c9006f519b516401e0a0d2351bac2d3377ca99d83ad56135e1c4f9970d"
+        }
+      }
+    },
+    {
+      "step": "image_first_head",
+      "request": {
+        "method": "HEAD",
+        "path": "/api/tasks/pictures/images/0"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=3600, private",
+          "content-disposition: ",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: image/png",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "image_that_is_not_an_image",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/pictures/images/1"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "图片不存在",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "image_past_the_end",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/pictures/images/2"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "图片不存在",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "image_of_a_task_without_images",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/alpha/images/0"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "图片不存在",
+            "success": false
+          }
+        }
+      }
+    }
+  ]
+}

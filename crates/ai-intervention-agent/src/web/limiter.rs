@@ -6,9 +6,9 @@
 //!
 //! The default limits run in the request pipeline, before the checks that refuse a client, as the
 //! `before_request` hook of the Python limiter does. The pipeline learns the policy of a route by
-//! asking the router, without running a handler: it sends a probe, an `OPTIONS` request that
-//! carries a [`Probe`] marker, and the layer that [`limited`] puts around the route answers it
-//! with the policy. A named limit runs inside the route, after the checks, as the decorator does.
+//! asking the router, without running a handler (see [`probe`](super::probe)): the layer that
+//! [`limited`] puts around the route answers the probe with the policy. A named limit runs inside
+//! the route, after the checks, as the decorator does.
 //!
 //! A reply reports the limit that is closest to running out: a refusal beats a pass, of two
 //! refusals the one that lifts later, of two passes the one with fewer calls left.
@@ -17,15 +17,17 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use axum::extract::Request;
+use axum::extract::rejection::RawPathParamsRejection;
+use axum::extract::{RawPathParams, Request};
 use axum::http::StatusCode;
 use axum::middleware::Next;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::MethodRouter;
 use serde_json::json;
 
 use super::environ::RequestFacts;
 use super::errors;
+use super::probe::{self, Accepts, Candidate, Probe};
 use super::state::AppState;
 
 /// The limits for a route that names none.
@@ -42,18 +44,6 @@ pub enum Policy {
     Per(&'static str),
 }
 
-/// What the router says about a route when the pipeline asks. It rides on a response.
-#[derive(Debug, Clone, Copy)]
-pub(super) struct Matched {
-    pub policy: Policy,
-    pub scope: u32,
-}
-
-/// The marker on the request that the pipeline sends to learn about a route. A route that was
-/// made with [`limited`] answers it and runs no handler.
-#[derive(Debug, Clone, Copy)]
-pub(super) struct Probe;
-
 /// A layer on `route` that enforces `policy`, for the handlers and for the answer to a method
 /// that has no handler. Python's endpoint is the scope of the counters, so each call of this
 /// function opens a scope of its own.
@@ -67,6 +57,16 @@ pub fn limited<S>(route: MethodRouter<S>, policy: Policy) -> MethodRouter<S>
 where
     S: Clone + Send + Sync + 'static,
 {
+    limited_if(route, policy, |_| true)
+}
+
+/// [`limited`] for a route whose pattern takes paths that Flask's rules do not. `accepts` says
+/// which of the paths that the pattern took have a rule in Flask. The others are answered as
+/// paths without a route, before any hook counts them.
+pub fn limited_if<S>(route: MethodRouter<S>, policy: Policy, accepts: Accepts) -> MethodRouter<S>
+where
+    S: Clone + Send + Sync + 'static,
+{
     if let Policy::Per(raw) = policy {
         assert!(
             parse(raw).is_some(),
@@ -76,14 +76,10 @@ where
     static NEXT_SCOPE: AtomicU32 = AtomicU32::new(1);
     let scope = NEXT_SCOPE.fetch_add(1, Ordering::Relaxed);
     route.layer(axum::middleware::from_fn(
-        move |req: Request, next: Next| gate(policy, scope, req, next),
+        move |params: Result<RawPathParams, RawPathParamsRejection>, req: Request, next: Next| {
+            gate(policy, scope, accepts, params, req, next)
+        },
     ))
-}
-
-fn probe_answer(policy: Policy, scope: u32) -> Response {
-    let mut response = StatusCode::NO_CONTENT.into_response();
-    response.extensions_mut().insert(Matched { policy, scope });
-    response
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -224,9 +220,22 @@ pub fn too_many_requests() -> Response {
 
 /// The layer of a route. A probe is answered here and goes no further. For a real request a named
 /// limit counts, then the handler runs. The default limits were counted by the pipeline already.
-async fn gate(policy: Policy, scope: u32, req: Request, next: Next) -> Response {
-    if req.extensions().get::<Probe>().is_some() {
-        return probe_answer(policy, scope);
+async fn gate(
+    policy: Policy,
+    scope: u32,
+    accepts: Accepts,
+    params: Result<RawPathParams, RawPathParamsRejection>,
+    req: Request,
+    next: Next,
+) -> Response {
+    if let Some(asked) = req.extensions().get::<Probe>() {
+        let captures: Vec<(&str, &str)> = params.iter().flat_map(RawPathParams::iter).collect();
+        let candidate = Candidate::new(&asked.path, captures);
+        return if accepts(&candidate) {
+            probe::matched(policy, scope)
+        } else {
+            probe::not_matched()
+        };
     }
     let Policy::Per(_) = policy else {
         return next.run(req).await;

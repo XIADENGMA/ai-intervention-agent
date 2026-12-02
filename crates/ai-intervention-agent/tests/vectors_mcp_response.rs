@@ -1,7 +1,7 @@
 //! Replays `contract/vectors/mcp_response.json.gz`: file sizes, image types, one image, the
 //! option list and the whole answer of the Web UI.
 
-use ai_intervention_agent::mcp::prompts::normalize_suffix_presets;
+use ai_intervention_agent::config::prompt_switching::normalize_suffix_presets;
 use ai_intervention_agent::mcp::response::{
     ContentBlock, PyException, SuffixSettings, format_file_size, guess_mime_type_from_data,
     options_one_per_line, parse_structured_response, process_image,

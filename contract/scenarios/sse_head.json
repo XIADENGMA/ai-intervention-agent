@@ -1,0 +1,16 @@
+{
+  "name": "sse_head",
+  "about": "HEAD /api/events answers the head and never joins the bus, so no queue is left behind. HEAD on the stats route answers like GET without a body.",
+  "steps": [
+    { "op": "request", "id": "head_events", "method": "HEAD", "path": "/api/events", "repeat": 3 },
+    {
+      "op": "request",
+      "id": "head_events_with_id",
+      "method": "HEAD",
+      "path": "/api/events?last_event_id=1",
+      "headers": { "Last-Event-ID": "2" }
+    },
+    { "op": "request", "id": "stats", "path": "/api/system/sse-stats" },
+    { "op": "request", "id": "head_stats", "method": "HEAD", "path": "/api/system/sse-stats" }
+  ]
+}

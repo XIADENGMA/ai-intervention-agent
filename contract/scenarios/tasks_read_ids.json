@@ -1,0 +1,53 @@
+{
+  "name": "tasks_read_ids",
+  "about": "Task ids with spaces, plus signs, percent signs, dots and non-ASCII text, read back through percent-encoded paths. The detail route does not check an id, so a padded id that the create route trimmed is simply missing.",
+  "fuzzy": {
+    "$.task.deadline": "any"
+  },
+  "steps": [
+    {
+      "op": "request", "id": "create_space", "method": "POST", "path": "/api/tasks",
+      "json": {"task_id": "a b", "prompt": "space", "auto_resubmit_timeout": 0, "prompt_images": [{"data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg=="}]}
+    },
+    {
+      "op": "request", "id": "create_plus", "method": "POST", "path": "/api/tasks",
+      "json": {"task_id": "a+b", "prompt": "plus", "auto_resubmit_timeout": 0}
+    },
+    {
+      "op": "request", "id": "create_percent", "method": "POST", "path": "/api/tasks",
+      "json": {"task_id": "100%", "prompt": "percent", "auto_resubmit_timeout": 0}
+    },
+    {
+      "op": "request", "id": "create_dot", "method": "POST", "path": "/api/tasks",
+      "json": {"task_id": "dot.id", "prompt": "dot", "auto_resubmit_timeout": 0}
+    },
+    {
+      "op": "request", "id": "create_question_mark", "method": "POST", "path": "/api/tasks",
+      "json": {"task_id": "?q", "prompt": "question mark", "auto_resubmit_timeout": 0}
+    },
+    {
+      "op": "request", "id": "create_hash", "method": "POST", "path": "/api/tasks",
+      "json": {"task_id": "#h", "prompt": "hash", "auto_resubmit_timeout": 0}
+    },
+    {
+      "op": "request", "id": "create_cjk", "method": "POST", "path": "/api/tasks",
+      "json": {"task_id": "\u4efb\u52a1", "prompt": "cjk", "auto_resubmit_timeout": 0}
+    },
+    {
+      "op": "request", "id": "create_padded", "method": "POST", "path": "/api/tasks",
+      "json": {"task_id": "  padded  ", "prompt": "the create route trims the id", "auto_resubmit_timeout": 0}
+    },
+    {"op": "request", "id": "detail_space", "path": "/api/tasks/a%20b"},
+    {"op": "request", "id": "detail_plus_encoded", "path": "/api/tasks/a%2Bb"},
+    {"op": "request", "id": "detail_plus_raw", "path": "/api/tasks/a+b"},
+    {"op": "request", "id": "detail_percent", "path": "/api/tasks/100%25"},
+    {"op": "request", "id": "detail_dot", "path": "/api/tasks/dot.id"},
+    {"op": "request", "id": "detail_question_mark", "path": "/api/tasks/%3Fq"},
+    {"op": "request", "id": "detail_hash", "path": "/api/tasks/%23h"},
+    {"op": "request", "id": "detail_cjk", "path": "/api/tasks/%E4%BB%BB%E5%8A%A1"},
+    {"op": "request", "id": "detail_padded_trimmed", "path": "/api/tasks/padded"},
+    {"op": "request", "id": "detail_padded_as_sent", "path": "/api/tasks/%20%20padded%20%20"},
+    {"op": "request", "id": "image_of_space_id", "path": "/api/tasks/a%20b/images/0"},
+    {"op": "request", "id": "image_of_space_id_arabic_digit", "path": "/api/tasks/a%20b/images/%D9%A0"}
+  ]
+}

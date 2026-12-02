@@ -1,0 +1,43 @@
+{
+  "name": "s1b_wasm_wall",
+  "about": "The token wall lets a client from outside reach everything below /static/js/ without a token, so the files of the Rust page need no token either. Other paths below /static/ and other routes still ask for it.",
+  "normalize_text": [
+    {"pattern": "\\?v=\\d{8}\\b", "replace": "?v=00000000"},
+    {"pattern": "(\"(?:en|pseudo|zh-CN|zh-TW)\": \")\\d{8}(\")", "replace": "${1}00000000${2}"},
+    {"pattern": "(&amp;r=)\\d{8}\\b", "replace": "${1}00000000"},
+    {"pattern": "(data-version=\")\\d{8}(\")", "replace": "${1}00000000${2}"}
+  ],
+  "config": {
+    "network_security": {
+      "api_token": "contract-token-0123456789"
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "steps": [
+    {"op": "request", "id": "outside-boot", "path": "/static/js/wasm/boot.js", "headers": {"X-Forwarded-For": "10.1.2.3"}},
+    {"op": "request", "id": "outside-boot-versioned", "path": "/static/js/wasm/boot.js?v=0123456789ab", "headers": {"X-Forwarded-For": "10.1.2.3"}},
+    {"op": "request", "id": "outside-app", "path": "/static/js/wasm/app.js?v=0123456789ab", "headers": {"X-Forwarded-For": "10.1.2.3"}},
+    {"op": "request", "id": "outside-module-br", "path": "/static/js/wasm/app_bg.wasm?v=0123456789ab", "headers": {"X-Forwarded-For": "10.1.2.3", "Accept-Encoding": "br, gzip"}, "decode": "auto"},
+    {"op": "request", "id": "outside-boot-head", "method": "HEAD", "path": "/static/js/wasm/boot.js", "headers": {"X-Forwarded-For": "10.1.2.3"}},
+    {"op": "request", "id": "outside-boot-html", "path": "/static/js/wasm/boot.js", "headers": {"X-Forwarded-For": "10.1.2.3", "Accept": "text/html"}},
+    {"op": "request", "id": "outside-folder", "path": "/static/js/wasm/", "headers": {"X-Forwarded-For": "10.1.2.3"}},
+    {"op": "request", "id": "outside-manifest", "path": "/static/js/wasm/manifest.json", "headers": {"X-Forwarded-For": "10.1.2.3"}},
+    {"op": "request", "id": "outside-script", "path": "/static/js/app.js", "headers": {"X-Forwarded-For": "10.1.2.3"}},
+    {"op": "request", "id": "outside-missing-script", "path": "/static/js/missing-file.js", "headers": {"X-Forwarded-For": "10.1.2.3"}},
+    {"op": "request", "id": "outside-token-boot", "path": "/static/js/wasm/boot.js", "headers": {"X-Forwarded-For": "10.1.2.3", "X-API-Token": "contract-token-0123456789"}},
+    {"op": "request", "id": "outside-wrong-token-boot", "path": "/static/js/wasm/boot.js", "headers": {"X-Forwarded-For": "10.1.2.3", "X-API-Token": "wrong-token-0123456789"}},
+    {"op": "request", "id": "outside-private-static", "path": "/static/wasm/boot.js", "headers": {"X-Forwarded-For": "10.1.2.3"}},
+    {"op": "request", "id": "outside-js-folder-name", "path": "/static/js", "headers": {"X-Forwarded-For": "10.1.2.3"}},
+    {"op": "request", "id": "outside-api", "path": "/api/capabilities", "headers": {"X-Forwarded-For": "10.1.2.3"}},
+    {"op": "request", "id": "outside-page", "path": "/", "headers": {"X-Forwarded-For": "10.1.2.3", "Accept": "text/html"}},
+    {"op": "request", "id": "outside-missing-page", "path": "/nope", "headers": {"X-Forwarded-For": "10.1.2.3", "Accept": "text/html"}},
+    {"op": "request", "id": "local-boot", "path": "/static/js/wasm/boot.js"},
+    {"op": "request", "id": "local-page", "path": "/", "decode": "auto"}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "tasks_read_image_bad_index",
+  "about": "An image path whose index is not a run of digits, or whose task id is empty, has no route in Flask: a plain 404 that no limit counts and no X-RateLimit header marks.",
+  "steps": [
+    {"op": "request", "id": "letters", "path": "/api/tasks/x/images/abc"},
+    {"op": "request", "id": "negative", "path": "/api/tasks/x/images/-1"},
+    {"op": "request", "id": "plus_sign", "path": "/api/tasks/x/images/%2B1"},
+    {"op": "request", "id": "underscore", "path": "/api/tasks/x/images/1_0"},
+    {"op": "request", "id": "leading_space", "path": "/api/tasks/x/images/%200"},
+    {"op": "request", "id": "trailing_space", "path": "/api/tasks/x/images/0%20"},
+    {"op": "request", "id": "extension", "path": "/api/tasks/x/images/0.png"},
+    {"op": "request", "id": "exponent", "path": "/api/tasks/x/images/1e0"},
+    {"op": "request", "id": "hex", "path": "/api/tasks/x/images/0x1"},
+    {"op": "request", "id": "superscript_two", "path": "/api/tasks/x/images/%C2%B2"},
+    {"op": "request", "id": "empty_task_id", "path": "/api/tasks//images/0"},
+    {"op": "request", "id": "head_letters", "method": "HEAD", "path": "/api/tasks/x/images/abc"}
+  ]
+}

@@ -6,8 +6,8 @@
 use serde_json::{Map, Value};
 use thiserror::Error;
 
-use super::prompts::truncate_chars;
-use super::pyrepr::{repr, type_name};
+use crate::config::prompt_switching::head;
+use crate::config::pyrepr::{py_repr, py_type_name};
 use crate::pycompat::strip;
 
 /// Most characters of a message. A longer one is cut here and gets [`OPTION_TRUNCATION_MARK`].
@@ -87,14 +87,17 @@ pub fn clean_predefined_options(options: &[Value]) -> (Vec<String>, Vec<bool>) {
             ),
             Value::Array(items) if !items.is_empty() => (items.first(), items.get(1)),
             _ => {
-                tracing::warn!("跳过非法选项（既不是字符串也不是对象）: {}", repr(option));
+                tracing::warn!(
+                    "跳过非法选项（既不是字符串也不是对象）: {}",
+                    py_repr(option)
+                );
                 continue;
             }
         };
         let Some(Value::String(label)) = label_raw else {
             tracing::warn!(
                 "跳过非字符串选项 label: {}",
-                label_raw.map_or_else(|| "None".to_string(), repr)
+                label_raw.map_or_else(|| "None".to_string(), py_repr)
             );
             continue;
         };
@@ -109,7 +112,7 @@ pub fn clean_predefined_options(options: &[Value]) -> (Vec<String>, Vec<bool>) {
             );
             format!(
                 "{}{OPTION_TRUNCATION_MARK}",
-                truncate_chars(cleaned, MAX_OPTION_LENGTH)
+                head(cleaned, MAX_OPTION_LENGTH)
             )
         } else {
             cleaned.to_string()
@@ -131,7 +134,7 @@ pub fn validate_input_with_defaults(
     let text = match message {
         Value::String(text) => text,
         Value::Null => return Err(InputError::MessageRequired),
-        other => return Err(InputError::MessageNotText(type_name(other))),
+        other => return Err(InputError::MessageNotText(py_type_name(other))),
     };
     let stripped = strip(text);
     let length = stripped.chars().count();
@@ -141,7 +144,7 @@ pub fn validate_input_with_defaults(
         );
         format!(
             "{}{OPTION_TRUNCATION_MARK}",
-            truncate_chars(stripped, MAX_MESSAGE_LENGTH)
+            head(stripped, MAX_MESSAGE_LENGTH)
         )
     } else {
         stripped.to_string()

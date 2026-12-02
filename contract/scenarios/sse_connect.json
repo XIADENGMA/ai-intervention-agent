@@ -1,0 +1,9 @@
+{
+  "name": "sse_connect",
+  "about": "GET /api/events answers 200 with the head of an event stream and stays open. The stats route counts the stream.",
+  "steps": [
+    { "op": "sse_open", "id": "open", "path": "/api/events" },
+    { "op": "sse_collect", "id": "quiet", "stream": "open", "events": 0 },
+    { "op": "request", "id": "stats", "path": "/api/system/sse-stats" }
+  ]
+}

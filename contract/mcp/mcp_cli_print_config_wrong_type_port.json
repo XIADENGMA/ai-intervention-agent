@@ -1,0 +1,18 @@
+{
+  "name": "mcp_cli_print_config_wrong_type_port",
+  "about": "A text in web_ui.port is printed as written in the sections, and the web_ui block shows the default port.",
+  "args": [
+    "--print-config"
+  ],
+  "web_ui": "absent",
+  "handshake": false,
+  "files": {
+    "config.toml": "[web_ui]\nport = \"not a number\"\nlanguage = 5\n"
+  },
+  "steps": [
+    {
+      "op": "wait_exit",
+      "id": "exit"
+    }
+  ]
+}

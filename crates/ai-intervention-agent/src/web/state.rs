@@ -17,9 +17,9 @@ use crate::tasks::{DEFAULT_MAX_TASKS, TaskQueue};
 use super::access::{AccessPolicy, DEFAULT_TRUSTED_PROXY_HOPS};
 use super::auth::SignInFailures;
 use super::cors::Cors;
-use super::events::EventBus;
 use super::hosts::{FixedCards, NetworkCards, SystemCards, TrustedHosts, build_trusted_hosts};
 use super::limiter::Limiter;
+use super::sse::EventBus;
 
 /// The wall time that a state for tests starts at: 2023-11-14 22:13:20 UTC.
 const TEST_START_UNIX_SECONDS: f64 = 1_700_000_000.0;
@@ -38,6 +38,8 @@ pub struct WebSettings {
     pub mdns_hostname: String,
     /// More `Host` values to answer to.
     pub trusted_hosts: Vec<String>,
+    /// Whether the server serves the WebAssembly page, and the build it serves.
+    pub wasm_ui: super::wasm_ui::WasmUi,
 }
 
 impl Default for WebSettings {
@@ -46,6 +48,7 @@ impl Default for WebSettings {
             external_base_url: String::new(),
             mdns_hostname: super::hosts::MDNS_DEFAULT_HOSTNAME.to_owned(),
             trusted_hosts: Vec::new(),
+            wasm_ui: super::wasm_ui::WasmUi::off(),
         }
     }
 }
@@ -82,6 +85,7 @@ pub struct Shared {
     pub limiter: Limiter,
     /// The count of wrong tokens, per client address (`_sign_in_failures`).
     pub sign_in_failures: SignInFailures,
+    /// The bus of server-sent events (`_sse_bus` in Python).
     pub events: EventBus,
     pub started_at: Instant,
     access: Mutex<Option<AccessLoad>>,
@@ -136,6 +140,7 @@ impl AppState {
             &settings.trusted_hosts,
             Arc::clone(&cards),
         );
+        let events = EventBus::new(Arc::clone(&clock));
         Self(Arc::new(Shared {
             cors: Cors::new(&host, port),
             host,
@@ -149,7 +154,7 @@ impl AppState {
             tasks,
             notifier,
             limiter: Limiter::new(),
-            events: EventBus::new(),
+            events,
             started_at: Instant::now(),
             access: Mutex::new(None),
             shutdown: Notify::new(),
