@@ -397,3 +397,31 @@ pub fn parse_structured_response(
     )));
     Ok(blocks)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_wire_form_sorts_the_keys_and_the_recorded_form_puts_the_type_first() {
+        let text = ContentBlock::Text("hi".into());
+        let image = ContentBlock::Image {
+            data: "AAAA".into(),
+            mime_type: "image/png".into(),
+        };
+        let shown = |value: Value| serde_json::to_string(&value).expect("json");
+        assert_eq!(
+            shown(text.to_wire_value()),
+            r#"{"text":"hi","type":"text"}"#
+        );
+        assert_eq!(
+            shown(image.to_wire_value()),
+            r#"{"data":"AAAA","mimeType":"image/png","type":"image"}"#
+        );
+        assert_eq!(shown(text.to_value()), r#"{"type":"text","text":"hi"}"#);
+        assert_eq!(
+            shown(image.to_value()),
+            r#"{"type":"image","data":"AAAA","mimeType":"image/png"}"#
+        );
+    }
+}
