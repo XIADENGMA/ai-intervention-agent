@@ -184,6 +184,24 @@ mod tests {
     }
 
     #[test]
+    fn a_png_of_the_size_limit_keeps_the_hash_that_the_goldens_record() {
+        // `tasks_write_submit_images` records the first 16 hex digits of the SHA-256 that the
+        // oracle computed for this file. A change of the bytes would break that golden.
+        use sha2::{Digest as _, Sha256};
+        let file = Generate::Png {
+            size: 10 * 1024 * 1024,
+        }
+        .build()
+        .expect("build");
+        let hex: String = Sha256::digest(&file)
+            .iter()
+            .take(8)
+            .map(|byte| format!("{byte:02x}"))
+            .collect();
+        assert_eq!(hex, "0c4e53f7df51157b");
+    }
+
+    #[test]
     fn a_png_below_the_minimum_is_refused() {
         for size in [0, 1, PNG_MIN_SIZE - 1] {
             let err = Generate::Png { size }.build().expect_err("too small");
