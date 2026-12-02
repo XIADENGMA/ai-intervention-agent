@@ -20,6 +20,7 @@ pub mod jscompat;
 pub mod lang;
 pub mod leader;
 pub mod live;
+pub mod options_display;
 pub mod options_dock;
 pub mod settings_rules;
 pub mod shortcut_help;
