@@ -1150,6 +1150,20 @@ function word(rand, min, max, extra = []) {
   hand.push(["reset forgets the catalogue", {}, [
     T("/re"), { op: "reset" }, T("/re"), T("/rev"),
   ]]);
+  // `open` does not move the focus. The list can go to a box that the page did not focus, with the same word
+  // in it. The page closes the old list first, so the highlight starts again at the top and a press that was
+  // held in the old list no longer counts.
+  hand.push(["the list moves to a box that was not focused", { fields: 2, detail: true }, [
+    T("/re"), { op: "silent", field: 1, value: "/re", start: 3 }, K("ArrowDown"), K("ArrowDown"),
+    { op: "pointer_down", on: "row", row: 2 }, { op: "open", field: 1 }, { op: "key", field: 1, key: "ArrowDown" },
+    { op: "silent", field: 0, value: "/re", start: 3 }, { op: "open", field: 0 }, { op: "blur", field: 0 },
+  ]]);
+  // A press in the list is forgotten when the list closes for another reason. The next blur then closes it.
+  hand.push(["a close before the pointer is released clears the press", { detail: true }, [
+    T("/re"), { op: "pointer_down", on: "row", row: 0 }, { op: "visibility", state: "hidden" },
+    T("/re"), { op: "blur", field: 0 }, { op: "focus", field: 0 },
+    T("/re"), { op: "pointer_down", on: "row", row: 1 }, K("Escape"), T("/rev"), { op: "blur", field: 0 },
+  ]]);
   hand.push(["answers of every shape", {
     fetches: [
       { kind: "ok", payload: {} }, { kind: "ok", payload: null }, { kind: "ok", payload: [] }, { kind: "ok", payload: { skills: "x" } },
