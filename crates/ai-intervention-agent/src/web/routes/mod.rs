@@ -1,8 +1,10 @@
 //! One module per route group. Every route names its rate-limit policy.
 
 mod auth;
+mod events;
 mod health;
 mod pages;
+mod sse_stats;
 mod static_files;
 
 use axum::Router;
@@ -16,8 +18,10 @@ use super::state::AppState;
 pub fn router() -> Router<AppState> {
     Router::new()
         .merge(auth::routes())
+        .merge(events::routes())
         .merge(health::routes())
         .merge(pages::routes())
+        .merge(sse_stats::routes())
         .merge(static_files::routes())
 }
 
