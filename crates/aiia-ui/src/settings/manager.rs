@@ -1517,7 +1517,10 @@ impl Manager {
         let request = HttpRequest::get("/api/get-feedback-prompts").with_no_store();
         match self.send(request).await {
             Ok(response) if response.ok() => match self.parse(&response.body) {
-                Ok(body) => load_feedback(true, Some(&body)),
+                Ok(body) => {
+                    self.show_config_path(&body);
+                    load_feedback(true, Some(&body))
+                }
                 Err(message) => {
                     self.page
                         .warn(&format!("Load feedback config failed: {message}"));
@@ -1531,6 +1534,27 @@ impl Manager {
                 FeedbackConfig::default()
             }
         }
+    }
+
+    /// The box of the config file shows `meta.config_file` of the answer. In the old page that is
+    /// done by `fetchFeedbackPromptsFresh` (`multi_task.js:818-826`), which reads the same answer.
+    /// That function is not ported, and nothing else fills the box (it holds a placeholder until
+    /// then), so the dialog does it where it reads the answer.
+    fn show_config_path(&self, body: &Value) {
+        if prop(body, "status") != Some(&Value::String("success".to_owned()))
+            || !truthy(body, "config")
+        {
+            return;
+        }
+        let Some(meta) = prop(body, "meta") else {
+            return;
+        };
+        let path = text_or(meta, "config_file", "");
+        if path.is_empty() || !self.page.has(CONFIG_PATH) {
+            return;
+        }
+        self.page.set_value(CONFIG_PATH, &path);
+        self.page.set_attr(CONFIG_PATH, "data-i18n-value", None);
     }
 
     /// `updateFeedbackUI`.

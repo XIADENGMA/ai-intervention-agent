@@ -1469,6 +1469,60 @@ fn a_system_fallback_alone_enables_the_button_with_the_system_default() {
 }
 
 #[test]
+fn the_reply_answer_fills_the_box_of_the_config_file() {
+    let rig = Rig::new();
+    rig.page
+        .set_attr("config-file-path", "data-i18n-value", Some("page.loading"));
+    rig.handles.http.answer(
+        FEEDBACK_GET,
+        200,
+        &json!({
+            "status": "success",
+            "config": default_feedback(),
+            "meta": { "config_file": "/home/u/.config/aiia/config.toml" }
+        })
+        .to_string(),
+    );
+    rig.manager.boot();
+    rig.handles.settle();
+    assert_eq!(
+        rig.page.value_of("config-file-path"),
+        "/home/u/.config/aiia/config.toml"
+    );
+    assert_eq!(
+        rig.page.attr_of("config-file-path", "data-i18n-value"),
+        None
+    );
+}
+
+#[test]
+fn a_reply_answer_without_a_path_or_a_success_leaves_the_box_alone() {
+    for body in [
+        json!({ "status": "success", "config": default_feedback() }),
+        json!({ "status": "success", "config": default_feedback(), "meta": { "config_file": "" } }),
+        json!({ "status": "error", "config": default_feedback(), "meta": { "config_file": "/x" } }),
+        json!({ "status": "success", "meta": { "config_file": "/x" } }),
+    ] {
+        let rig = Rig::new();
+        rig.page
+            .set_attr("config-file-path", "data-i18n-value", Some("page.loading"));
+        rig.handles
+            .http
+            .answer(FEEDBACK_GET, 200, &body.to_string());
+        rig.manager.boot();
+        rig.handles.settle();
+        assert_eq!(rig.page.value_of("config-file-path"), "");
+        assert_eq!(
+            rig.page
+                .attr_of("config-file-path", "data-i18n-value")
+                .as_deref(),
+            Some("page.loading"),
+            "{body}"
+        );
+    }
+}
+
+#[test]
 fn opening_the_file_shows_the_path_and_the_editor_and_restores_the_button() {
     let rig = Rig::booted();
     rig.page
