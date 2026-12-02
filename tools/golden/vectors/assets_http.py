@@ -70,8 +70,6 @@ def mutate(rng: random.Random, text: str, alphabet: list[str], edits: int = 1) -
     return "".join(chars)
 
 
-# ---------------------------------------------------------------- dates
-
 DAYS = [
     "Mon",
     "Tue",
@@ -343,8 +341,6 @@ epochs = [
 epochs += [rng.randint(-62135596800, 253402300799) for _ in range(400)]
 data["format_date"] = [[e, email.utils.formatdate(e, usegmt=True)] for e in epochs]
 
-# ---------------------------------------------------------------- entity tags
-
 TAGS = [
     '"a"',
     '"abc"',
@@ -417,8 +413,6 @@ data["unquote_etag"] = [
     [text, None if unquote_etag(text)[0] is None else list(unquote_etag(text))]
     for text in [*TAGS, "", 'W/"', '"abc', 'abc"', "w/x", '"""', 'W/"a"b"']
 ]
-
-# ---------------------------------------------------------------- ranges
 
 RANGE_ITEMS = [
     "0-0",
@@ -497,8 +491,6 @@ def range_view(text: str):
 data["parse_range"] = [[text, range_view(text)] for text in range_inputs]
 data["range_lengths"] = LENGTHS
 
-# ---------------------------------------------------------------- if-range
-
 if_range_inputs = [
     "",
     '"abc"',
@@ -524,8 +516,6 @@ def if_range_view(text: str):
 
 
 data["parse_if_range"] = [[text, if_range_view(text)] for text in if_range_inputs]
-
-# ---------------------------------------------------------------- conditional requests
 
 LAST_MODIFIED = 1796180983
 LM_TEXT = email.utils.formatdate(LAST_MODIFIED, usegmt=True)
@@ -603,8 +593,6 @@ for range_, if_range, ims, inm, im, etag, lm, ignore in grid[:5000]:
         }
     )
 data["conditional"] = conditional
-
-# ---------------------------------------------------------------- Accept-Encoding
 
 CODINGS = [
     "br",
@@ -696,8 +684,6 @@ data["choose_algorithm"] = {
     ],
 }
 
-# ---------------------------------------------------------------- Content-Disposition
-
 NAMES = [
     "main.css",
     "deng[噔].mp3",
@@ -733,8 +719,6 @@ with tempfile.TemporaryDirectory() as tmp:
         dispositions.append([name, response.headers["Content-Disposition"]])
         response.close()
 data["content_disposition"] = dispositions
-
-# ---------------------------------------------------------------- MIME types and paths
 
 MIME_NAMES = []
 for stem in ["a", "app.min", "A", "x.y", "deng[噔]", ".hidden", "a."]:
@@ -834,8 +818,6 @@ data["copy_is_stale"] = [
     ]
 ]
 data["COPY_MTIME_SLACK_SECONDS"] = static.COPY_MTIME_SLACK_SECONDS
-
-# ---------------------------------------------------------------- the URL map
 
 from flask import Flask, Request  # noqa: E402
 from werkzeug.exceptions import MethodNotAllowed, NotFound  # noqa: E402

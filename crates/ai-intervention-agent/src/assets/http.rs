@@ -19,10 +19,6 @@ pub fn latin1(bytes: &[u8]) -> String {
     bytes.iter().map(|&b| char::from(b)).collect()
 }
 
-// ---------------------------------------------------------------------------------------------
-// Dates
-// ---------------------------------------------------------------------------------------------
-
 const DAY_NAMES: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MONTH_NAMES: [&str; 12] = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
@@ -339,10 +335,6 @@ fn parsedate_tz(text: &str) -> Option<ParsedDate> {
     })
 }
 
-// ---------------------------------------------------------------------------------------------
-// Entity tags
-// ---------------------------------------------------------------------------------------------
-
 /// `werkzeug.datastructures.ETags`. An empty quoted tag (`""`) is kept as `None`, because Werkzeug
 /// keeps it as `None`, and it still makes the set non-empty.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -520,10 +512,6 @@ pub fn unquote_etag(etag: &str) -> Option<(String, bool)> {
     Some((rest.to_owned(), weak))
 }
 
-// ---------------------------------------------------------------------------------------------
-// Ranges
-// ---------------------------------------------------------------------------------------------
-
 /// `werkzeug.datastructures.IfRange`: a date or an entity tag.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct IfRange {
@@ -652,10 +640,6 @@ impl Range {
     }
 }
 
-// ---------------------------------------------------------------------------------------------
-// Conditional requests
-// ---------------------------------------------------------------------------------------------
-
 /// The request headers that decide a conditional answer. A header that is absent is `None`.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Conditions<'a> {
@@ -709,10 +693,6 @@ pub fn is_resource_modified(
     !unmodified
 }
 
-// ---------------------------------------------------------------------------------------------
-// Accept-Encoding
-// ---------------------------------------------------------------------------------------------
-
 /// `static._parse_accept_encoding`: the codings a client accepts, in lower case.
 ///
 /// It does not rank by quality. A coding with `q=0` is left out and every other coding counts.
@@ -742,10 +722,6 @@ pub fn parse_accept_encoding(header: &str) -> std::collections::BTreeSet<String>
     }
     accepted
 }
-
-// ---------------------------------------------------------------------------------------------
-// Content-Disposition
-// ---------------------------------------------------------------------------------------------
 
 /// The characters of an HTTP token, which `werkzeug.http.quote_header_value` leaves unquoted.
 fn is_token_char(c: char) -> bool {
