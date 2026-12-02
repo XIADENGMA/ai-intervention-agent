@@ -877,15 +877,28 @@ impl FeedbackService {
             images.prepare(&setting, &roots, &message_owned, &task_owned)
         });
         match tokio::time::timeout(LOCAL_IMAGES_TIMEOUT, work).await {
-            Ok(Ok(prepared)) => {
-                if !prepared.images.is_empty() {
+            Ok(Ok(Ok(prepared))) => {
+                if !prepared.images.is_empty() || !prepared.skipped.is_empty() {
                     tracing::info!(
                         target: LOGGER,
-                        "任务 {task_id} 的本地图片: 已附带 {} 张",
-                        prepared.images.len()
+                        "任务 {task_id} 的本地图片: 已附带 {} 张，跳过 {} 张",
+                        prepared.images.len(),
+                        prepared.skipped.len()
                     );
+                    for skipped in &prepared.skipped {
+                        tracing::debug!(
+                            target: LOGGER,
+                            "本地图片被跳过: {} ({})",
+                            pyrepr::repr_text(&skipped.reference),
+                            skipped.reason.text()
+                        );
+                    }
                 }
                 prepared
+            }
+            Ok(Ok(Err(failure))) => {
+                tracing::warn!(target: LOGGER, "本地图片处理失败，提示词按原文发送: {failure}");
+                unchanged
             }
             Ok(Err(err)) => {
                 tracing::warn!(target: LOGGER, "本地图片处理失败，提示词按原文发送: JoinError: {err}");
