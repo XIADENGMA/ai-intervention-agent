@@ -191,11 +191,8 @@ export function cases() {
           [
             group(
               [
-                group([path(square(0, 0, 40)), transform({ p: [3, 4], r: 10 })]),
-                group(
-                  [path(square(40, 40, 30)), fill(green, { opacity: 50 }), transform({ s: [50, 150], o: 80 })],
-                  { s: [100, 100] },
-                ),
+                group([path(square(0, 0, 40))], { p: [3, 4], r: 10 }),
+                group([path(square(40, 40, 30)), fill(green, { opacity: 50 })], { s: [50, 150], o: 80 }),
                 fill(red, { opacity: 75 }),
               ],
               { p: [10, 10], s: [110, 90], r: 5, o: 90 },

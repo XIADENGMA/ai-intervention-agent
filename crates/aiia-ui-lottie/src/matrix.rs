@@ -19,10 +19,24 @@ pub struct Matrix {
 
 impl Matrix {
     /// The identity.
-    pub const IDENTITY: Self = Self { a: 1.0, b: 0.0, c: 0.0, d: 1.0, e: 0.0, f: 0.0 };
+    pub const IDENTITY: Self = Self {
+        a: 1.0,
+        b: 0.0,
+        c: 0.0,
+        d: 1.0,
+        e: 0.0,
+        f: 0.0,
+    };
 
     /// All zeros. lottie-web starts the entries of its context stack like this.
-    pub const ZERO: Self = Self { a: 0.0, b: 0.0, c: 0.0, d: 0.0, e: 0.0, f: 0.0 };
+    pub const ZERO: Self = Self {
+        a: 0.0,
+        b: 0.0,
+        c: 0.0,
+        d: 0.0,
+        e: 0.0,
+        f: 0.0,
+    };
 
     /// Store six doubles the way a `Float32Array` does.
     #[must_use]
@@ -53,7 +67,12 @@ impl Matrix {
     /// `Matrix.isIdentity`.
     #[must_use]
     pub fn is_identity(&self) -> bool {
-        self.a == 1.0 && self.b == 0.0 && self.c == 0.0 && self.d == 1.0 && self.e == 0.0 && self.f == 0.0
+        self.a == 1.0
+            && self.b == 0.0
+            && self.c == 0.0
+            && self.d == 1.0
+            && self.e == 0.0
+            && self.f == 0.0
     }
 
     /// `Matrix.transform`: this matrix first, then the one given by the six numbers.

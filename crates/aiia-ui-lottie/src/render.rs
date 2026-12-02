@@ -19,7 +19,11 @@ struct Level {
 
 impl Level {
     fn new() -> Self {
-        Self { opacity: -1.0, transform: Matrix::ZERO, fill_style: String::new() }
+        Self {
+            opacity: -1.0,
+            transform: Matrix::ZERO,
+            fill_style: String::new(),
+        }
     }
 }
 
@@ -77,7 +81,8 @@ impl ContextData {
         self.transform = level.transform;
         if native {
             canvas.restore();
-            self.applied_fill_style.clone_from(&self.stack[self.position + 1].fill_style);
+            self.applied_fill_style
+                .clone_from(&self.stack[self.position + 1].fill_style);
         }
         let [a, b, c, d, e, f] = level.transform.components();
         canvas.set_transform(a, b, c, d, e, f);
@@ -184,13 +189,19 @@ impl Renderer {
     #[must_use]
     pub fn new(animation: Animation, dpr: f64) -> Self {
         let elements = build_elements(&animation, &animation.layers);
-        let transform_canvas = TransformCanvas { width: animation.width, height: animation.height };
+        let transform_canvas = TransformCanvas {
+            width: animation.width,
+            height: animation.height,
+        };
         Self {
             animation,
             dpr,
             context: ContextData::new(),
             elements,
-            globals: Globals { modified: false, blend: BlendCache::Unset },
+            globals: Globals {
+                modified: false,
+                blend: BlendCache::Unset,
+            },
             rendered_frame: -1.0,
             transform_canvas,
         }
@@ -211,7 +222,12 @@ impl Renderer {
     /// `updateContainerSize()`: size the bitmap from the size of the container, set the base
     /// transform and clip, and draw the last frame again. With `meet` and `xMidYMid`, which is
     /// what the page asks for.
-    pub fn update_container_size(&mut self, canvas: &mut dyn Canvas2d, css_width: f64, css_height: f64) {
+    pub fn update_container_size(
+        &mut self,
+        canvas: &mut dyn Canvas2d,
+        css_width: f64,
+        css_height: f64,
+    ) {
         self.context.reset();
         let (i, r) = (css_width, css_height);
         let dpr = self.dpr;
@@ -219,9 +235,21 @@ impl Renderer {
         let (w, h) = (self.transform_canvas.width, self.transform_canvas.height);
         let screen = i / r;
         let aspect = w / h;
-        let scale = if aspect > screen { i / (w / dpr) } else { r / (h / dpr) };
-        let tx = if aspect < screen { (i - w * (r / h)) / 2.0 * dpr } else { 0.0 };
-        let ty = if aspect > screen { (r - h * (i / w)) / 2.0 * dpr } else { 0.0 };
+        let scale = if aspect > screen {
+            i / (w / dpr)
+        } else {
+            r / (h / dpr)
+        };
+        let tx = if aspect < screen {
+            (i - w * (r / h)) / 2.0 * dpr
+        } else {
+            0.0
+        };
+        let ty = if aspect > screen {
+            (r - h * (i / w)) / 2.0 * dpr
+        } else {
+            0.0
+        };
         let base = Matrix::new(scale, 0.0, 0.0, scale, tx, ty);
         self.context.transform(canvas, &base);
         canvas.begin_path();
@@ -240,10 +268,21 @@ impl Renderer {
         self.globals.modified = force;
         let layers = &self.animation.layers;
         for index in (0..layers.len()).rev() {
-            prepare(&self.animation, &layers[index], &mut self.elements[index], frame - layers[index].start, &mut self.globals);
+            prepare(
+                &self.animation,
+                &layers[index],
+                &mut self.elements[index],
+                frame - layers[index].start,
+                &mut self.globals,
+            );
         }
         if self.globals.modified {
-            canvas.clear_rect(0.0, 0.0, self.transform_canvas.width, self.transform_canvas.height);
+            canvas.clear_rect(
+                0.0,
+                0.0,
+                self.transform_canvas.width,
+                self.transform_canvas.height,
+            );
             for index in (0..layers.len()).rev() {
                 draw(
                     &self.animation,
@@ -266,7 +305,9 @@ fn build_elements(animation: &Animation, layers: &[Layer]) -> Vec<Element> {
             hidden: true,
             rendered_frame: 0.0,
             children: match &layer.content {
-                Content::Comp { comp, .. } => build_elements(animation, &animation.comps[*comp].layers),
+                Content::Comp { comp, .. } => {
+                    build_elements(animation, &animation.comps[*comp].layers)
+                }
                 Content::Shapes(_) => Vec::new(),
             },
         })
@@ -274,7 +315,13 @@ fn build_elements(animation: &Animation, layers: &[Layer]) -> Vec<Element> {
 }
 
 /// `prepareFrame(t)`: decide which layers are in range and note every change.
-fn prepare(animation: &Animation, layer: &Layer, element: &mut Element, time: f64, globals: &mut Globals) {
+fn prepare(
+    animation: &Animation,
+    layer: &Layer,
+    element: &mut Element,
+    time: f64,
+    globals: &mut Globals,
+) {
     // checkLayerLimits
     if layer.in_point - layer.start <= time && layer.out_point - layer.start > time {
         if !element.is_in_range {
@@ -287,14 +334,20 @@ fn prepare(animation: &Animation, layer: &Layer, element: &mut Element, time: f6
         element.is_in_range = false;
         element.hidden = true;
     }
-    if let Content::Comp { comp, .. } = &layer.content {
-        if element.is_in_range {
-            element.rendered_frame = time / layer.stretch;
-            let inner = &animation.comps[*comp].layers;
-            for index in (0..inner.len()).rev() {
-                let child_time = element.rendered_frame - inner[index].start;
-                prepare(animation, &inner[index], &mut element.children[index], child_time, globals);
-            }
+    if let Content::Comp { comp, .. } = &layer.content
+        && element.is_in_range
+    {
+        element.rendered_frame = time / layer.stretch;
+        let inner = &animation.comps[*comp].layers;
+        for index in (0..inner.len()).rev() {
+            let child_time = element.rendered_frame - inner[index].start;
+            prepare(
+                animation,
+                &inner[index],
+                &mut element.children[index],
+                child_time,
+                globals,
+            );
         }
     }
 }
@@ -317,7 +370,11 @@ fn draw(
     context.transform(canvas, &layer.matrix);
     context.opacity(canvas, layer.opacity);
     match &layer.content {
-        Content::Comp { comp, width, height } => {
+        Content::Comp {
+            comp,
+            width,
+            height,
+        } => {
             canvas.begin_path();
             canvas.move_to(0.0, 0.0);
             canvas.line_to(*width, 0.0);
@@ -327,7 +384,14 @@ fn draw(
             canvas.clip();
             let inner = &animation.comps[*comp].layers;
             for index in (0..inner.len()).rev() {
-                draw(animation, &inner[index], &mut element.children[index], canvas, context, globals);
+                draw(
+                    animation,
+                    &inner[index],
+                    &mut element.children[index],
+                    canvas,
+                    context,
+                    globals,
+                );
             }
         }
         Content::Shapes(styles) => draw_styles(styles, canvas, context),
@@ -341,10 +405,18 @@ fn draw(
 /// `setBlendMode`: the canvas gets the composite operation when the layer's `bm` differs from the
 /// one assigned last.
 fn set_blend_mode(layer: &Layer, canvas: &mut dyn Canvas2d, globals: &mut Globals) {
-    let wanted = if layer.has_blend_mode { BlendCache::Mode(0.0) } else { BlendCache::Unset };
+    let wanted = if layer.has_blend_mode {
+        BlendCache::Mode(0.0)
+    } else {
+        BlendCache::Unset
+    };
     if globals.blend != wanted {
         globals.blend = wanted;
-        canvas.set_composite_operation(if layer.has_blend_mode { "source-over" } else { "" });
+        canvas.set_composite_operation(if layer.has_blend_mode {
+            "source-over"
+        } else {
+            ""
+        });
     }
 }
 

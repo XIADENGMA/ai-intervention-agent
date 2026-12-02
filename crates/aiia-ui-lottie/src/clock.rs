@@ -146,7 +146,11 @@ impl Clock {
 
     /// `goToAndStop(value, isFrame)`: set the frame, draw it and pause.
     pub fn go_to_and_stop(&mut self, value: f64, is_frame: bool) -> Tick {
-        let raw = if is_frame { value } else { value * self.frame_modifier };
+        let raw = if is_frame {
+            value
+        } else {
+            value * self.frame_modifier
+        };
         let tick = self.set_current_raw_frame(raw);
         self.pause();
         tick
@@ -223,7 +227,9 @@ impl Clock {
         if !self.is_loaded {
             return Tick::default();
         }
-        Tick { render: Some(self.current_frame + self.first_frame) }
+        Tick {
+            render: Some(self.current_frame + self.first_frame),
+        }
     }
 }
 
@@ -307,7 +313,10 @@ mod tests {
         let frames = run(&mut clock, &[5000.0]);
         assert_eq!(frames, vec![Some(47.0)]);
         assert!(clock.is_paused());
-        assert!(!clock.wants_frame(), "the manager stops asking when nothing plays");
+        assert!(
+            !clock.wants_frame(),
+            "the manager stops asking when nothing plays"
+        );
     }
 
     #[test]
