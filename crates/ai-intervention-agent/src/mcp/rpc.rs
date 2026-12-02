@@ -21,10 +21,10 @@ use super::feedback::{CallContext, CallPeer, Cancel, CancelHandle, FeedbackServi
 use super::metrics::{self, Status};
 use super::protocol::{self, INFO_RESOURCE_URI};
 use super::pyerror::validation_error_text;
-use super::pyrepr::repr_str;
 use super::requests::{self, CallTool, Invalid, LogLevel};
 use super::server_info::{ErrorStats, InfoSource};
 use super::tool::{self, CALL_TITLE, TOOL_NAME};
+use crate::config::pyrepr::repr_text;
 
 /// Requests that pass per second, and the burst that a quiet client may send at once.
 const RATE_PER_SECOND: f64 = 10.0;
@@ -493,7 +493,7 @@ impl Server {
             Action::Read(uri) => Ok(Work::Read(uri)),
             Action::Prompt(name) => Err(RpcError::not_found(
                 false,
-                &format!("Unknown prompt: {}", repr_str(&name)),
+                &format!("Unknown prompt: {}", repr_text(&name)),
             )),
             Action::SetLevel(level) => {
                 self.level.store(level as u8, Ordering::Relaxed);
@@ -569,7 +569,7 @@ impl Server {
         if uri != INFO_RESOURCE_URI {
             return Reply::Error(RpcError::not_found(
                 true,
-                &format!("Unknown resource: {}", repr_str(uri)),
+                &format!("Unknown resource: {}", repr_text(uri)),
             ));
         }
         let text = self.info.read_text().await;
@@ -584,7 +584,7 @@ impl Server {
             metrics::record_call(&call.name, Status::Failure, started.elapsed());
             return Reply::Error(RpcError::not_found(
                 false,
-                &format!("Unknown tool: {}", repr_str(&call.name)),
+                &format!("Unknown tool: {}", repr_text(&call.name)),
             ));
         }
         if let Err(errors) = tool::check_arguments(&call.arguments) {

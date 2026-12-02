@@ -9,7 +9,7 @@ use std::borrow::Cow;
 
 use serde_json::Value;
 
-use super::pyrepr::{repr, type_name};
+use crate::config::pyrepr::{py_repr, py_type_name};
 
 /// The version of pydantic whose error pages the links point at.
 pub const PYDANTIC_DOCS_VERSION: &str = "2.14";
@@ -94,7 +94,7 @@ pub struct LineError {
 /// Past 50 bytes of UTF-8 the first 25 and the last 24 bytes remain, with `...` between them.
 /// A cut inside a character moves to the nearest boundary that drops the character.
 pub fn truncated_repr(value: &Value) -> String {
-    let full = repr(value);
+    let full = py_repr(value);
     if full.len() <= INPUT_REPR_MAX {
         return full;
     }
@@ -124,7 +124,7 @@ pub fn validation_error_text(title: &str, errors: &[LineError]) -> String {
             error.location.join("."),
             error.error.message(),
             truncated_repr(&error.input),
-            type_name(&error.input),
+            py_type_name(&error.input),
         ));
     }
     text

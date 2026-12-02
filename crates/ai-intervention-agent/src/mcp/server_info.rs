@@ -12,6 +12,7 @@ use serde_json::{Map, Value, json};
 
 use crate::config::ConfigHandle;
 use crate::config::pyjson;
+use crate::config::pyrepr::{py_repr, py_truthy};
 use crate::process_meta;
 
 use super::feedback::FeedbackService;
@@ -267,7 +268,7 @@ impl InfoSource {
             );
             return result;
         };
-        if body.get("success").is_some_and(truthy) {
+        if body.get("success").is_some_and(py_truthy) {
             for key in [
                 "emit_total",
                 "latest_event_id",
@@ -288,7 +289,7 @@ impl InfoSource {
                 "error".into(),
                 json!(format!(
                     "sse-stats response not success: {}",
-                    super::pyrepr::repr(&body)
+                    py_repr(&body)
                 )),
             );
         }
@@ -380,7 +381,7 @@ impl InfoSource {
             );
             return result;
         };
-        if body.get("success").is_some_and(truthy) {
+        if body.get("success").is_some_and(py_truthy) {
             let entries = match body.get("entries") {
                 Some(Value::Array(items)) => items.clone(),
                 _ => Vec::new(),
@@ -393,16 +394,12 @@ impl InfoSource {
                 "error".into(),
                 json!(format!(
                     "recent-logs response not success: {}",
-                    super::pyrepr::repr(&body)
+                    py_repr(&body)
                 )),
             );
         }
         result
     }
-}
-
-fn truthy(value: &Value) -> bool {
-    super::pyrepr::truthy(value)
 }
 
 /// The `ts_unix` of an entry, or 0 when it is missing or not a finite number.
