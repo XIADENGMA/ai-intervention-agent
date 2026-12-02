@@ -1,0 +1,28 @@
+{
+  "name": "pages_index_request_headers",
+  "about": "The main page ignores conditional headers, ranges, the query and the browser language. Only the settings pick the content.",
+  "normalize_text": [
+    {"pattern": "\\?v=\\d{8}\\b", "replace": "?v=00000000"},
+    {"pattern": "(\"(?:en|pseudo|zh-CN|zh-TW)\": \")\\d{8}(\")", "replace": "${1}00000000${2}"}
+  ],
+  "steps": [
+    {"op": "request", "id": "head-none-match", "method": "HEAD", "path": "/", "headers": {"If-None-Match": "\"x\""}},
+    {"op": "request", "id": "head-star", "method": "HEAD", "path": "/", "headers": {"If-None-Match": "*"}},
+    {"op": "request", "id": "head-modified", "method": "HEAD", "path": "/", "headers": {"If-Modified-Since": "Fri, 01 Jan 2100 00:00:00 GMT"}},
+    {"op": "request", "id": "head-match", "method": "HEAD", "path": "/", "headers": {"If-Match": "\"x\""}},
+    {"op": "request", "id": "head-range", "method": "HEAD", "path": "/", "headers": {"Range": "bytes=0-9"}},
+    {"op": "sleep", "ms": 1100},
+    {"op": "request", "id": "head-if-range", "method": "HEAD", "path": "/", "headers": {"Range": "bytes=0-9", "If-Range": "\"x\""}},
+    {"op": "request", "id": "head-query", "method": "HEAD", "path": "/?v=1"},
+    {"op": "request", "id": "head-lang-query", "method": "HEAD", "path": "/?lang=zh-CN"},
+    {"op": "request", "id": "head-language-query", "method": "HEAD", "path": "/?language=zh-CN&theme=dark"},
+    {"op": "request", "id": "head-accept-language", "method": "HEAD", "path": "/", "headers": {"Accept-Language": "zh-CN,zh;q=0.9"}},
+    {"op": "sleep", "ms": 1100},
+    {"op": "request", "id": "head-json", "method": "HEAD", "path": "/", "headers": {"Accept": "application/json"}},
+    {"op": "request", "id": "head-xhr", "method": "HEAD", "path": "/", "headers": {"X-Requested-With": "XMLHttpRequest"}},
+    {"op": "request", "id": "head-user-agent", "method": "HEAD", "path": "/", "headers": {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)"}},
+    {"op": "request", "id": "head-origin", "method": "HEAD", "path": "/", "headers": {"Origin": "http://127.0.0.1"}},
+    {"op": "request", "id": "get-query", "path": "/?lang=zh-CN&v=1", "headers": {"Accept-Language": "zh-CN"}, "decode": "auto"},
+    {"op": "sleep", "ms": 1100}
+  ]
+}

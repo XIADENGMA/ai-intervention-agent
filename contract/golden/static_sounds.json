@@ -1,0 +1,272 @@
+{
+  "scenario": "static_sounds",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "wav-none",
+      "request": {
+        "method": "GET",
+        "path": "/sounds/deng.wav"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=deng.wav",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: audio/x-wav",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "digest",
+          "len": 12392,
+          "sha256": "77a4eed4177cbea8342bb67ee841a55cdc00c167378172b269396ae24811c6e4"
+        }
+      }
+    },
+    {
+      "step": "wav-gzip-br",
+      "request": {
+        "method": "GET",
+        "path": "/sounds/deng.wav",
+        "headers": {
+          "Accept-Encoding": "gzip, br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=deng.wav",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: audio/x-wav",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "digest",
+          "len": 12392,
+          "sha256": "77a4eed4177cbea8342bb67ee841a55cdc00c167378172b269396ae24811c6e4"
+        }
+      }
+    },
+    {
+      "step": "wav-head",
+      "request": {
+        "method": "HEAD",
+        "path": "/sounds/deng.wav"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=deng.wav",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: audio/x-wav",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "mp3-none",
+      "request": {
+        "method": "GET",
+        "path": "/sounds/deng%5B%E5%99%94%5D.mp3"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=\"deng[].mp3\"; filename*=UTF-8''deng%5B%E5%99%94%5D.mp3",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: audio/mpeg",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "digest",
+          "len": 13842,
+          "sha256": "7073f9fcb77434548025079711a830080beb3b90ce47966c4de30efec000473e"
+        }
+      }
+    },
+    {
+      "step": "mp3-gzip-br",
+      "request": {
+        "method": "GET",
+        "path": "/sounds/deng%5B%E5%99%94%5D.mp3",
+        "headers": {
+          "Accept-Encoding": "gzip, br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=\"deng[].mp3\"; filename*=UTF-8''deng%5B%E5%99%94%5D.mp3",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: audio/mpeg",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "digest",
+          "len": 13842,
+          "sha256": "7073f9fcb77434548025079711a830080beb3b90ce47966c4de30efec000473e"
+        }
+      }
+    },
+    {
+      "step": "mp3-head",
+      "request": {
+        "method": "HEAD",
+        "path": "/sounds/deng%5B%E5%99%94%5D.mp3"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=\"deng[].mp3\"; filename*=UTF-8''deng%5B%E5%99%94%5D.mp3",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: audio/mpeg",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "mp3-range",
+      "request": {
+        "method": "GET",
+        "path": "/sounds/deng%5B%E5%99%94%5D.mp3",
+        "headers": {
+          "Range": "bytes=0-99"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=\"deng[].mp3\"; filename*=UTF-8''deng%5B%E5%99%94%5D.mp3",
+          "content-range: bytes 0-99/13842",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: audio/mpeg",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "digest",
+          "len": 100,
+          "sha256": "238b9c0b96cc755e4e1ec91a18486bd0e1bad4b1575946a4eea6403b83be5d0a"
+        }
+      }
+    },
+    {
+      "step": "wav-range-tail",
+      "request": {
+        "method": "GET",
+        "path": "/sounds/deng.wav",
+        "headers": {
+          "Range": "bytes=-50"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=deng.wav",
+          "content-range: bytes 12342-12391/12392",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: audio/x-wav",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "digest",
+          "len": 50,
+          "sha256": "4be810ff06056d06996a4fea2971af97d890fd62791e4020b236dd2a98eb7a71"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1374 @@
+{
+  "scenario": "static_query_versions",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "css-00",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css?v=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=31536000, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "css-01",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css?v="
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "css-02",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css?v=0"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=31536000, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "css-03",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css?x=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "css-04",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css?v=1&v=2"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=31536000, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "css-05",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css?V=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "css-06",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css?v=%20"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=31536000, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "css-07",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css?v"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "css-08",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css?&v=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=31536000, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "js-00",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/code-highlight.js?v=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=31536000, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "js-01",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/code-highlight.js?v="
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "js-02",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/code-highlight.js?v=0"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=31536000, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "js-03",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/code-highlight.js?x=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "js-04",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/code-highlight.js?v=1&v=2"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=31536000, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "js-05",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/code-highlight.js?V=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "js-06",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/code-highlight.js?v=%20"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=31536000, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "js-07",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/code-highlight.js?v"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "js-08",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/code-highlight.js?&v=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=31536000, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "locale-00",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/en.json?v=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=31536000, public",
+          "content-disposition: inline; filename=en.json",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "lottie-00",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/lottie/hourglass.json?v=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=2592000, public",
+          "content-disposition: inline; filename=hourglass.json",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "icon-00",
+      "request": {
+        "method": "HEAD",
+        "path": "/icons/icon.svg?v=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=icon.svg",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: image/svg+xml; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "sound-00",
+      "request": {
+        "method": "HEAD",
+        "path": "/sounds/deng.wav?v=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=deng.wav",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: audio/x-wav",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "nested-00",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/input/tex/extensions/action.js?v=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=31536000, public",
+          "content-disposition: inline; filename=action.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "favicon-00",
+      "request": {
+        "method": "HEAD",
+        "path": "/favicon.ico?v=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: must-revalidate, no-cache, no-store",
+          "content-disposition: inline; filename=icon.ico",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: image/x-icon",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "expires: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "pragma: no-cache",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "manifest-00",
+      "request": {
+        "method": "HEAD",
+        "path": "/manifest.webmanifest?v=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=3600, public",
+          "content-disposition: inline; filename=manifest.webmanifest",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/manifest+json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "worker-00",
+      "request": {
+        "method": "HEAD",
+        "path": "/notification-service-worker.js?v=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: must-revalidate, no-cache, no-store",
+          "content-disposition: inline; filename=notification-service-worker.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "service-worker-allowed: /",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "minified-00",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/prism.min.css?v=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=31536000, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "locale-01",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/en.json?v="
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=en.json",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "lottie-01",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/lottie/hourglass.json?v="
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=2592000, public",
+          "content-disposition: inline; filename=hourglass.json",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "icon-01",
+      "request": {
+        "method": "HEAD",
+        "path": "/icons/icon.svg?v="
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=icon.svg",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: image/svg+xml; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "sound-01",
+      "request": {
+        "method": "HEAD",
+        "path": "/sounds/deng.wav?v="
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=deng.wav",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: audio/x-wav",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "nested-01",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/input/tex/extensions/action.js?v="
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=action.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "favicon-01",
+      "request": {
+        "method": "HEAD",
+        "path": "/favicon.ico?v="
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: must-revalidate, no-cache, no-store",
+          "content-disposition: inline; filename=icon.ico",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: image/x-icon",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "expires: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "pragma: no-cache",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "manifest-01",
+      "request": {
+        "method": "HEAD",
+        "path": "/manifest.webmanifest?v="
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=3600, public",
+          "content-disposition: inline; filename=manifest.webmanifest",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/manifest+json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "worker-01",
+      "request": {
+        "method": "HEAD",
+        "path": "/notification-service-worker.js?v="
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: must-revalidate, no-cache, no-store",
+          "content-disposition: inline; filename=notification-service-worker.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "service-worker-allowed: /",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "minified-01",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/prism.min.css?v="
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "locale-02",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/en.json?x=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=en.json",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "lottie-02",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/lottie/hourglass.json?x=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=2592000, public",
+          "content-disposition: inline; filename=hourglass.json",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "icon-02",
+      "request": {
+        "method": "HEAD",
+        "path": "/icons/icon.svg?x=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=icon.svg",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: image/svg+xml; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "sound-02",
+      "request": {
+        "method": "HEAD",
+        "path": "/sounds/deng.wav?x=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=deng.wav",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: audio/x-wav",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "nested-02",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/input/tex/extensions/action.js?x=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=action.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "favicon-02",
+      "request": {
+        "method": "HEAD",
+        "path": "/favicon.ico?x=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: must-revalidate, no-cache, no-store",
+          "content-disposition: inline; filename=icon.ico",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: image/x-icon",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "expires: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "pragma: no-cache",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "manifest-02",
+      "request": {
+        "method": "HEAD",
+        "path": "/manifest.webmanifest?x=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=3600, public",
+          "content-disposition: inline; filename=manifest.webmanifest",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/manifest+json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "worker-02",
+      "request": {
+        "method": "HEAD",
+        "path": "/notification-service-worker.js?x=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: must-revalidate, no-cache, no-store",
+          "content-disposition: inline; filename=notification-service-worker.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "service-worker-allowed: /",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "minified-02",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/prism.min.css?x=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "static_untrusted_host",
+  "about": "A Host header outside the trusted list gets 400 on every route, the file routes included.",
+  "steps": [
+    {"op": "request", "id": "css", "path": "/static/css/prism.css", "headers": {"Host": "example.test:8080"}},
+    {"op": "request", "id": "css-bare", "path": "/static/css/prism.css", "headers": {"Host": "example.test"}},
+    {"op": "request", "id": "css-upper", "path": "/static/css/prism.css", "headers": {"Host": "EXAMPLE.test"}},
+    {"op": "request", "id": "css-wildcard", "path": "/static/css/prism.css", "headers": {"Host": "0.0.0.0:{{port}}"}},
+    {"op": "request", "id": "css-empty", "path": "/static/css/prism.css", "headers": {"Host": ""}},
+    {"op": "request", "id": "favicon", "path": "/favicon.ico", "headers": {"Host": "example.test"}},
+    {"op": "request", "id": "icon", "path": "/icons/icon.svg", "headers": {"Host": "example.test"}},
+    {"op": "request", "id": "sound", "path": "/sounds/deng.wav", "headers": {"Host": "example.test"}},
+    {"op": "request", "id": "nested", "path": "/static/js/input/tex/extensions/action.js", "headers": {"Host": "example.test"}},
+    {"op": "request", "id": "merged", "path": "/static//css/prism.css", "headers": {"Host": "example.test:8080"}},
+    {"op": "request", "id": "missing", "path": "/static/css/missing.css", "headers": {"Host": "example.test"}},
+    {"op": "request", "id": "offline", "path": "/offline.html", "headers": {"Host": "example.test"}},
+    {"op": "request", "id": "index", "path": "/", "headers": {"Host": "example.test"}},
+    {"op": "request", "id": "options", "method": "OPTIONS", "path": "/static/css/prism.css", "headers": {"Host": "example.test"}},
+    {"op": "request", "id": "head", "method": "HEAD", "path": "/static/css/prism.css", "headers": {"Host": "example.test"}}
+  ]
+}

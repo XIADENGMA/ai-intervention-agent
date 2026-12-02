@@ -1,0 +1,13 @@
+{
+  "name": "pages_index_language_zh_tw",
+  "about": "The main page for the settings {\"language\": \"zh-TW\"}.",
+  "config": {"web_ui": {"language": "zh-TW"}},
+  "normalize_text": [
+    {"pattern": "\\?v=\\d{8}\\b", "replace": "?v=00000000"},
+    {"pattern": "(\"(?:en|pseudo|zh-CN|zh-TW)\": \")\\d{8}(\")", "replace": "${1}00000000${2}"}
+  ],
+  "steps": [
+    {"op": "request", "id": "page", "path": "/", "decode": "auto"},
+    {"op": "request", "id": "head-gzip", "method": "HEAD", "path": "/", "headers": {"Accept-Encoding": "gzip"}}
+  ]
+}

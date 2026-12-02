@@ -301,12 +301,16 @@ async fn a_missing_file_is_a_bare_404() {
         "/sounds/nope.mp3",
         "/fonts/nope.woff2",
         "/fonts/anything",
+        "/fonts/",
+        "/icons/",
+        "/sounds/",
     ] {
         let reply = get(&app, url).await;
         assert_eq!(reply.status, StatusCode::NOT_FOUND, "{url}");
         assert!(reply.body.is_empty(), "{url} has a body");
     }
-    // An error is never cached, under a prefix that caches a file for a long time.
+    // An error is never cached, under a prefix that caches a file for a long time. That holds for a
+    // folder name with nothing after it, which no rule matches.
     for url in [
         "/static/js/nope.js",
         "/static/css/nope.css?v=1",
@@ -314,6 +318,9 @@ async fn a_missing_file_is_a_bare_404() {
         "/fonts/nope.woff2",
         "/sounds/nope.mp3",
         "/icons/nope.png",
+        "/fonts/",
+        "/icons/",
+        "/sounds/",
     ] {
         let reply = get(&app, url).await;
         assert_eq!(reply.header("cache-control"), Some("no-store"), "{url}");
