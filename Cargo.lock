@@ -102,8 +102,10 @@ dependencies = [
 name = "aiia-ui-lottie"
 version = "1.9.2"
 dependencies = [
- "serde",
+ "aiia-contract",
+ "anyhow",
  "serde_json",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
