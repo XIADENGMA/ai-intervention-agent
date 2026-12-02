@@ -166,6 +166,14 @@ pub fn build_info_at(source_dir: &Path) -> BuildInfo {
     }
 }
 
+/// The root of the checkout this program was built from, when there is one.
+///
+/// The Python code asks for the directory that holds the package. A binary that was installed
+/// has no such place, so the answer is `None` there.
+pub fn project_root() -> Option<PathBuf> {
+    checkout_root(Path::new(env!("CARGO_MANIFEST_DIR")))
+}
+
 /// The build info of the running checkout. It is found on the first call and fixed after that.
 pub fn resolve_build_info() -> BuildInfo {
     BUILD_INFO
