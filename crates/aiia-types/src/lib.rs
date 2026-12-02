@@ -4,5 +4,7 @@
 //! I/O and no platform code.
 
 pub mod feedback;
+pub mod prompt;
 
 pub use feedback::{FeedbackImage, FeedbackResult};
+pub use prompt::PromptImage;
