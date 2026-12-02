@@ -3,3 +3,7 @@
 //!
 //! This crate never names `web_sys`, `js_sys` or `wasm_bindgen`. Time comes in as an argument.
 //! Every module has tests whose expected values come from running the JavaScript it replaces.
+
+// The composer slice: drafts, byte counter, slash menu, shortcuts, translations and the rules of
+// the image and settings widgets. `jscompat` holds the JavaScript rules that they share.
+pub mod jscompat;
