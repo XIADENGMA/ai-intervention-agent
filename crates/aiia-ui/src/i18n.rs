@@ -39,7 +39,7 @@ use wasm_bindgen::JsValue;
 use web_sys::Element;
 
 use crate::app_ctx::AppCtx;
-use crate::seams::{Args, Translate};
+use crate::seams::{Args, LangHooks, SwitchHook, Translate};
 
 /// The `localStorage` key that `detectLang` reads. Nothing in the page writes it.
 pub const DETECT_KEY: &str = "aiia_i18n_lang";
@@ -600,6 +600,12 @@ impl I18n {
     /// the preference on the server: only the newest choice may become the preference.
     pub fn after_switch(&self, hook: impl Fn(&SwitchEvent) + 'static) {
         self.inner.hooks.borrow_mut().push(Rc::new(hook));
+    }
+}
+
+impl LangHooks for I18n {
+    fn after_switch(&self, hook: SwitchHook) {
+        I18n::after_switch(self, hook);
     }
 }
 

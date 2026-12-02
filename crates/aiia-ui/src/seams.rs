@@ -18,6 +18,7 @@ use aiia_ui_core::lang::Lang;
 use aiia_ui_core::status::StatusKind;
 use serde_json::{Map, Value};
 
+use crate::i18n::SwitchEvent;
 use crate::state::{ComposerSnapshot, ImageItem, Task, TaskId};
 
 /// A future that no thread needs to share, as the page runs on one thread.
@@ -25,6 +26,9 @@ pub type LocalFuture<T> = Pin<Box<dyn Future<Output = T>>>;
 
 /// Values for `{{name}}` and ICU arguments of a translation, by name.
 pub type Args = Map<String, Value>;
+
+/// What a slice hands to [`LangHooks::after_switch`].
+pub type SwitchHook = Box<dyn Fn(&SwitchEvent)>;
 
 /// Show a short message to the user. Owner: S1. JS: `showStatus` (`app.js:1188`).
 pub trait Status {
@@ -36,6 +40,17 @@ pub trait Translate {
     fn lang(&self) -> Lang;
     /// The text of `key` in the language on screen, or `key` itself when no table has it.
     fn t(&self, key: &str, args: Option<&Args>) -> String;
+}
+
+/// Run code after the user switched the language. Owner: S1. JS: the second half of
+/// `_handleLanguageSelectChange` (`settings-manager.js:2154-2191`), which S9 ports.
+///
+/// A hook runs once per switch, after the page shows the new language and after the DOM event
+/// `aiia:langchange` went out. A switch that a newer one overtook runs no hook, so only the newest
+/// choice becomes the preference. The hook is told the value that started the switch (`auto` or a
+/// language code) and the language that came out. The hooks go when the page is torn down.
+pub trait LangHooks {
+    fn after_switch(&self, hook: SwitchHook);
 }
 
 /// The tasks and the active one. Owner: S1 for the types, S2 fills it. JS: `window.currentTasks`
@@ -130,6 +145,7 @@ pub trait Shortcuts {
 pub struct Seams {
     pub status: Rc<dyn Status>,
     pub translate: Rc<dyn Translate>,
+    pub lang_hooks: Rc<dyn LangHooks>,
     pub composer: Rc<dyn ComposerPort>,
     pub render: Rc<dyn Render>,
     pub notifier: Rc<dyn Notifier>,
@@ -147,6 +163,7 @@ impl Seams {
         Self {
             status: Rc::new(doubles::RecordingStatus::default()),
             translate: Rc::new(doubles::EchoTranslate::default()),
+            lang_hooks: Rc::new(doubles::RecordingLangHooks::default()),
             composer: Rc::new(doubles::FakeComposer::default()),
             render: Rc::new(doubles::RecordingRender::default()),
             notifier: Rc::new(doubles::RecordingNotifier::default()),
@@ -229,6 +246,29 @@ pub mod doubles {
                 .get(key)
                 .cloned()
                 .unwrap_or_else(|| key.to_owned())
+        }
+    }
+
+    /// Keeps the hooks it is given and runs them when a test says a switch happened.
+    #[derive(Default)]
+    pub struct RecordingLangHooks {
+        hooks: RefCell<Vec<SwitchHook>>,
+    }
+
+    impl RecordingLangHooks {
+        /// Call every hook, in the order they came. Returns how many ran.
+        pub fn fire(&self, event: &SwitchEvent) -> usize {
+            let hooks = self.hooks.borrow();
+            for hook in hooks.iter() {
+                hook(event);
+            }
+            hooks.len()
+        }
+    }
+
+    impl LangHooks for RecordingLangHooks {
+        fn after_switch(&self, hook: SwitchHook) {
+            self.hooks.borrow_mut().push(hook);
         }
     }
 
@@ -456,6 +496,25 @@ mod tests {
         assert!(!seams.countdown.extend_blocked(&TaskId::from("x")));
         seams.tabs.render();
         seams.composer.focus();
+    }
+
+    #[test]
+    fn the_language_hook_double_runs_its_hooks_in_the_order_they_came() {
+        use std::rc::Rc;
+        let hooks = RecordingLangHooks::default();
+        let seen = Rc::new(RefCell::new(Vec::<String>::new()));
+        for name in ["first", "second"] {
+            let sink = Rc::clone(&seen);
+            hooks.after_switch(Box::new(move |event| {
+                sink.borrow_mut().push(format!("{name} {}", event.value));
+            }));
+        }
+        let event = SwitchEvent {
+            value: "auto".into(),
+            lang: Lang::ZhCn,
+        };
+        assert_eq!(hooks.fire(&event), 2);
+        assert_eq!(*seen.borrow(), ["first auto", "second auto"]);
     }
 
     #[test]

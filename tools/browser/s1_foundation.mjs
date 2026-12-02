@@ -125,7 +125,7 @@ function makeShell(html, csp, version) {
   let out = html.split(nonce).join(FIXED_NONCE);
   out = out.replace(/<script\b[^>]*\bsrc="[^"]*"[^>]*>\s*<\/script>/g, "");
   out = out.replace(/<link\b[^>]*\brel="preload"[^>]*\bas="script"[^>]*\/?>/g, "");
-  const loader = `<script type="module" nonce="${FIXED_NONCE}" src="/static/js/boot.js?v=${version}"></script>`;
+  const loader = `<script type="module" nonce="${FIXED_NONCE}" src="/static/js/wasm/boot.js?v=${version}"></script>`;
   out = out.replace("</body>", `${loader}\n  </body>`);
   const policy = csp
     .split(nonce)
@@ -145,9 +145,9 @@ function breakShell(html) {
 }
 
 const WASM_FILES = {
-  "/static/js/boot.js": "text/javascript; charset=utf-8",
-  "/static/js/app.js": "text/javascript; charset=utf-8",
-  "/static/js/app_bg.wasm": "application/wasm",
+  "/static/js/wasm/boot.js": "text/javascript; charset=utf-8",
+  "/static/js/wasm/app.js": "text/javascript; charset=utf-8",
+  "/static/js/wasm/app_bg.wasm": "application/wasm",
 };
 
 function startServer(oracle) {
@@ -203,7 +203,7 @@ function startServer(oracle) {
 // Runs before every script of the page. It counts the listeners and the timers that the glue of
 // the Rust page (`app.js`) adds, by the stack of the call, and gives the counts to the test.
 function installSpy() {
-  const fromGlue = () => String(new Error().stack || "").includes("/static/js/app.js");
+  const fromGlue = () => String(new Error().stack || "").includes("/static/js/wasm/app.js");
   const active = new Map();
   const ids = new WeakMap();
   let nextId = 1;
@@ -330,7 +330,7 @@ async function openPage(context, url, { waitStarted = true } = {}) {
   return { page, logs };
 }
 
-const appUrl = `/static/js/app.js?v=${VERSION}`;
+const appUrl = `/static/js/wasm/app.js?v=${VERSION}`;
 
 // Put the page in the state that the old script would have chosen.
 async function setPage(page, { display, settingsOpen = false, pasteOpen = false }) {
@@ -549,7 +549,7 @@ async function runEngine(engineName, oracle, site) {
 
       const requests = site.state.log.slice(mark);
       const versions = requests
-        .filter((request) => ["/static/js/boot.js", "/static/js/app.js", "/static/js/app_bg.wasm"].includes(request.path))
+        .filter((request) => ["/static/js/wasm/boot.js", "/static/js/wasm/app.js", "/static/js/wasm/app_bg.wasm"].includes(request.path))
         .map((request) => `${request.path}${request.search}`);
       const sameVersion = versions.length === 3 && versions.every((item) => item.endsWith(`?v=${VERSION}`));
       check(E, "S1-loader", "boot.js, app.js and app_bg.wasm come with the same ?v=", sameVersion, versions.join(" "));
