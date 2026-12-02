@@ -1,0 +1,68 @@
+{
+  "name": "webcore_wall_two_hops",
+  "about": "With two proxies the client is the second entry from the right.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-token-0123456789",
+      "trusted_proxy_hops": 2
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "outside_left",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3, 127.0.0.1"
+      }
+    },
+    {
+      "op": "request",
+      "id": "local_looking_left",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "127.0.0.1, 10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "single_entry",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "three_entries",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "127.0.0.1, 10.1.2.3, 127.0.0.1"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_with_token",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3, 127.0.0.1",
+        "X-API-Token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "hidden_proxy_header",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-Proto": "https"
+      }
+    }
+  ]
+}

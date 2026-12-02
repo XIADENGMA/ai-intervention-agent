@@ -1,0 +1,172 @@
+{
+  "name": "mcp_tool_bad_arguments",
+  "about": "tools/call interactive_feedback with arguments of the wrong type, an unknown argument and the removed predefined_options_defaults.",
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "send",
+      "id": "message_number",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": 5
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "message_list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "options_text",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "hi",
+            "predefined_options": "a,b"
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "options_dict",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "hi",
+            "predefined_options": {
+              "a": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "unknown_argument",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "hi",
+            "nope": 1
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "removed_defaults",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "hi",
+            "predefined_options": [
+              "a"
+            ],
+            "predefined_options_defaults": [
+              true
+            ]
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "summary_number",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "summary": 5
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "prompt_list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 17,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "prompt": []
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "options_alias_text",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 18,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "hi",
+            "options": "x"
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "two_unknown",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 19,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "nope": 1,
+            "nada": 2
+          }
+        }
+      }
+    }
+  ]
+}

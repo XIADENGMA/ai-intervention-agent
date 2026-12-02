@@ -64,19 +64,26 @@ impl Server {
         write_config(&config_file, config_template, &scenario.config)?;
 
         let port = free_port()?;
-        let mut args: Vec<String> = [
-            "--host",
-            "127.0.0.1",
-            "--port",
-            &port.to_string(),
-            "--prompt",
-            "",
-            "--predefined-options",
-            "",
-        ]
-        .iter()
-        .map(|s| (*s).to_owned())
-        .collect();
+        let host_is_set = scenario
+            .server_args
+            .iter()
+            .any(|arg| arg == "--host" || arg.starts_with("--host="));
+        let mut args: Vec<String> = Vec::new();
+        if !host_is_set {
+            args.extend(["--host".to_owned(), "127.0.0.1".to_owned()]);
+        }
+        args.extend(
+            [
+                "--port",
+                &port.to_string(),
+                "--prompt",
+                "",
+                "--predefined-options",
+                "",
+            ]
+            .iter()
+            .map(|s| (*s).to_owned()),
+        );
         args.extend(scenario.server_args.iter().cloned());
 
         let mut cmd = match target {
@@ -133,6 +140,16 @@ impl Server {
 
     pub fn state_dir(&self) -> &Path {
         &self.state_path
+    }
+
+    pub fn pid(&self) -> u32 {
+        self.child.id()
+    }
+
+    /// Stop the process at once, as a crash would.
+    pub fn kill(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
     }
 
     fn wait_ready(&mut self, target: &Target) -> Result<()> {

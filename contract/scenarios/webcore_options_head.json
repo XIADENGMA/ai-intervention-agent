@@ -1,0 +1,74 @@
+{
+  "name": "webcore_options_head",
+  "about": "HEAD and OPTIONS on known and unknown paths.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "options_health",
+      "path": "/api/health",
+      "method": "OPTIONS"
+    },
+    {
+      "op": "request",
+      "id": "options_session",
+      "path": "/api/session",
+      "method": "OPTIONS"
+    },
+    {
+      "op": "request",
+      "id": "options_missing",
+      "path": "/nope",
+      "method": "OPTIONS"
+    },
+    {
+      "op": "request",
+      "id": "options_missing_api",
+      "path": "/api/nope",
+      "method": "OPTIONS"
+    },
+    {
+      "op": "request",
+      "id": "options_html",
+      "path": "/api/health",
+      "method": "OPTIONS",
+      "headers": {
+        "Accept": "text/html"
+      }
+    },
+    {
+      "op": "request",
+      "id": "head_health",
+      "path": "/api/health",
+      "method": "HEAD"
+    },
+    {
+      "op": "request",
+      "id": "head_time",
+      "path": "/api/time",
+      "method": "HEAD"
+    },
+    {
+      "op": "request",
+      "id": "head_missing",
+      "path": "/nope",
+      "method": "HEAD"
+    },
+    {
+      "op": "request",
+      "id": "head_missing_api",
+      "path": "/api/nope",
+      "method": "HEAD"
+    },
+    {
+      "op": "request",
+      "id": "head_session",
+      "path": "/api/session",
+      "method": "HEAD"
+    },
+    {
+      "op": "raw",
+      "id": "options_star",
+      "text": "OPTIONS * HTTP/1.1\r\nHost: 127.0.0.1:{{port}}\r\nConnection: close\r\n\r\n"
+    }
+  ]
+}

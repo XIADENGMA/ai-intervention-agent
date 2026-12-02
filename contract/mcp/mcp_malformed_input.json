@@ -1,0 +1,100 @@
+{
+  "name": "mcp_malformed_input",
+  "about": "Lines that are not valid requests are dropped without an answer. The server keeps working.",
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "raw",
+      "id": "not_json",
+      "text": "this is not json",
+      "settle_ms": 300
+    },
+    {
+      "op": "raw",
+      "id": "empty_line",
+      "text": "",
+      "settle_ms": 200
+    },
+    {
+      "op": "raw",
+      "id": "array",
+      "text": "[1,2,3]",
+      "settle_ms": 200
+    },
+    {
+      "op": "raw",
+      "id": "wrong_version",
+      "text": "{\"jsonrpc\":\"1.0\",\"id\":1,\"method\":\"ping\"}",
+      "settle_ms": 300
+    },
+    {
+      "op": "raw",
+      "id": "no_version",
+      "text": "{\"id\":2,\"method\":\"ping\"}",
+      "settle_ms": 300
+    },
+    {
+      "op": "raw",
+      "id": "no_method",
+      "text": "{\"jsonrpc\":\"2.0\",\"id\":3}",
+      "settle_ms": 300
+    },
+    {
+      "op": "raw",
+      "id": "float_id",
+      "text": "{\"jsonrpc\":\"2.0\",\"id\":1.5,\"method\":\"ping\"}",
+      "settle_ms": 300
+    },
+    {
+      "op": "raw",
+      "id": "bool_id",
+      "text": "{\"jsonrpc\":\"2.0\",\"id\":true,\"method\":\"ping\"}",
+      "settle_ms": 300
+    },
+    {
+      "op": "raw",
+      "id": "null_id",
+      "text": "{\"jsonrpc\":\"2.0\",\"id\":null,\"method\":\"ping\"}",
+      "settle_ms": 300
+    },
+    {
+      "op": "raw",
+      "id": "list_params",
+      "text": "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"ping\",\"params\":[]}",
+      "settle_ms": 300
+    },
+    {
+      "op": "raw",
+      "id": "string_id",
+      "text": "{\"jsonrpc\":\"2.0\",\"id\":\"abc\",\"method\":\"ping\"}",
+      "settle_ms": 300
+    },
+    {
+      "op": "raw",
+      "id": "big_id",
+      "text": "{\"jsonrpc\":\"2.0\",\"id\":12345678901234567890,\"method\":\"ping\"}",
+      "settle_ms": 300
+    },
+    {
+      "op": "raw",
+      "id": "method_number",
+      "text": "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":7}",
+      "settle_ms": 300
+    },
+    {
+      "op": "raw",
+      "id": "result_message",
+      "text": "{\"jsonrpc\":\"2.0\",\"id\":6,\"result\":{}}",
+      "settle_ms": 300
+    },
+    {
+      "op": "send",
+      "id": "ping",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "ping"
+      }
+    }
+  ]
+}

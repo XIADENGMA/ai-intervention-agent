@@ -1,0 +1,58 @@
+{
+  "name": "mcp_resources_list",
+  "about": "resources/list, resources/templates/list and prompts/list: one resource, no templates, no prompts.",
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "send",
+      "id": "resources",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "resources/list"
+      }
+    },
+    {
+      "op": "send",
+      "id": "templates",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "resources/templates/list"
+      }
+    },
+    {
+      "op": "send",
+      "id": "prompts",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "prompts/list"
+      }
+    },
+    {
+      "op": "send",
+      "id": "resources_cursor",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "resources/list",
+        "params": {
+          "cursor": 5
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "prompts_cursor",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "prompts/list",
+        "params": {
+          "cursor": "x"
+        }
+      }
+    }
+  ]
+}

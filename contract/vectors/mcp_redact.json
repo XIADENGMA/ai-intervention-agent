@@ -1,0 +1,6532 @@
+{
+ "keys": [
+  {
+   "key": "device_key",
+   "out": true
+  },
+  {
+   "key": "device-key",
+   "out": true
+  },
+  {
+   "key": "api_key",
+   "out": true
+  },
+  {
+   "key": "api-key",
+   "out": true
+  },
+  {
+   "key": "apikey",
+   "out": true
+  },
+  {
+   "key": "auth_token",
+   "out": true
+  },
+  {
+   "key": "auth-token",
+   "out": true
+  },
+  {
+   "key": "token",
+   "out": true
+  },
+  {
+   "key": "password",
+   "out": true
+  },
+  {
+   "key": "passwd",
+   "out": true
+  },
+  {
+   "key": "secret",
+   "out": true
+  },
+  {
+   "key": "private_key",
+   "out": true
+  },
+  {
+   "key": "private-key",
+   "out": true
+  },
+  {
+   "key": "client_secret",
+   "out": true
+  },
+  {
+   "key": "client-secret",
+   "out": true
+  },
+  {
+   "key": "webhook_url",
+   "out": true
+  },
+  {
+   "key": "webhook-url",
+   "out": true
+  },
+  {
+   "key": "bot_token",
+   "out": true
+  },
+  {
+   "key": "bot-token",
+   "out": true
+  },
+  {
+   "key": "session_key",
+   "out": true
+  },
+  {
+   "key": "session-key",
+   "out": true
+  },
+  {
+   "key": "credential",
+   "out": true
+  },
+  {
+   "key": "host",
+   "out": false
+  },
+  {
+   "key": "port",
+   "out": false
+  },
+  {
+   "key": "web_ui",
+   "out": false
+  },
+  {
+   "key": "language",
+   "out": false
+  },
+  {
+   "key": "tok",
+   "out": false
+  },
+  {
+   "key": "to ken",
+   "out": false
+  },
+  {
+   "key": "to-ken",
+   "out": true
+  },
+  {
+   "key": "pass_-word",
+   "out": true
+  },
+  {
+   "key": "sec-ret",
+   "out": true
+  },
+  {
+   "key": "a-p-i-k-e-y",
+   "out": true
+  },
+  {
+   "key": "device--key",
+   "out": true
+  },
+  {
+   "key": "api key",
+   "out": false
+  },
+  {
+   "key": "pass",
+   "out": false
+  },
+  {
+   "key": "key",
+   "out": false
+  },
+  {
+   "key": "devicekey",
+   "out": true
+  },
+  {
+   "key": "bark_url",
+   "out": false
+  },
+  {
+   "key": "bark_device_key",
+   "out": true
+  },
+  {
+   "key": "api_token",
+   "out": true
+  },
+  {
+   "key": "api_token_rotated_at",
+   "out": true
+  },
+  {
+   "key": "tokens",
+   "out": true
+  },
+  {
+   "key": "secrets",
+   "out": true
+  },
+  {
+   "key": "Credentials",
+   "out": true
+  },
+  {
+   "key": "",
+   "out": false
+  },
+  {
+   "key": "_",
+   "out": false
+  },
+  {
+   "key": "-",
+   "out": false
+  },
+  {
+   "key": "__token__",
+   "out": true
+  },
+  {
+   "key": "a.token",
+   "out": true
+  },
+  {
+   "key": "ｔｏｋｅｎ",
+   "out": false
+  },
+  {
+   "key": "toKen",
+   "out": true
+  },
+  {
+   "key": "TOKEN",
+   "out": true
+  },
+  {
+   "key": "İtoken",
+   "out": true
+  },
+  {
+   "key": "TOKEN",
+   "out": true
+  },
+  {
+   "key": "PassWord",
+   "out": true
+  },
+  {
+   "key": "Api-Key",
+   "out": true
+  },
+  {
+   "key": "DEVICE_KEY",
+   "out": true
+  },
+  {
+   "key": "deviceKey",
+   "out": true
+  },
+  {
+   "key": "device‐key",
+   "out": false
+  },
+  {
+   "key": "pass word",
+   "out": false
+  },
+  {
+   "key": "pass​word",
+   "out": false
+  },
+  {
+   "key": "crédential",
+   "out": false
+  },
+  {
+   "key": "credentiaı",
+   "out": false
+  },
+  {
+   "key": "key",
+   "out": false
+  },
+  {
+   "key": "İtoken",
+   "out": true
+  },
+  {
+   "key": "",
+   "out": false
+  },
+  {
+   "key": "port",
+   "out": false
+  },
+  {
+   "key": "b \u001f\u001e􏿿",
+   "out": false
+  },
+  {
+   "key": "",
+   "out": false
+  },
+  {
+   "key": "Device-Key",
+   "out": true
+  },
+  {
+   "key": "AUTH-TOKEN",
+   "out": true
+  },
+  {
+   "key": "secrets",
+   "out": true
+  },
+  {
+   "key": "__token__",
+   "out": true
+  },
+  {
+   "key": "\"﻿Kİ",
+   "out": false
+  },
+  {
+   "key": "éapi-key2",
+   "out": true
+  },
+  {
+   "key": "bark_url",
+   "out": false
+  },
+  {
+   "key": "a-p-i-k-e-y",
+   "out": true
+  },
+  {
+   "key": "toKen",
+   "out": true
+  },
+  {
+   "key": "İtoken",
+   "out": true
+  },
+  {
+   "key": "APRIVATE_KEY",
+   "out": true
+  },
+  {
+   "key": "credential",
+   "out": true
+  },
+  {
+   "key": "👨‍👩‍👧K  􏿿",
+   "out": false
+  },
+  {
+   "key": "MY-DEVICE-KEY-ID",
+   "out": true
+  },
+  {
+   "key": "\f👨‍👩‍👧a",
+   "out": false
+  },
+  {
+   "key": "",
+   "out": false
+  },
+  {
+   "key": "pass",
+   "out": false
+  },
+  {
+   "key": "Api-Key",
+   "out": true
+  },
+  {
+   "key": "",
+   "out": false
+  },
+  {
+   "key": "Aauth-token_s",
+   "out": true
+  },
+  {
+   "key": "ｔｏｋｅｎ",
+   "out": false
+  },
+  {
+   "key": "PRIVATE-KEY_S",
+   "out": true
+  },
+  {
+   "key": "",
+   "out": false
+  },
+  {
+   "key": "‍1",
+   "out": false
+  },
+  {
+   "key": "﻿",
+   "out": false
+  },
+  {
+   "key": "crédential",
+   "out": false
+  },
+  {
+   "key": "ｔｏｋｅｎ",
+   "out": false
+  },
+  {
+   "key": "AAUTH-TOKEN_S",
+   "out": true
+  },
+  {
+   "key": "api_token",
+   "out": true
+  },
+  {
+   "key": "􏿿K😀１b",
+   "out": false
+  },
+  {
+   "key": "to-ken",
+   "out": true
+  },
+  {
+   "key": "Å\r‍\u001c",
+   "out": false
+  },
+  {
+   "key": "😀",
+   "out": false
+  },
+  {
+   "key": "-",
+   "out": false
+  },
+  {
+   "key": "pass",
+   "out": false
+  },
+  {
+   "key": "bark_device_key",
+   "out": true
+  },
+  {
+   "key": "İtoken",
+   "out": true
+  },
+  {
+   "key": "\u001e  <\n\t",
+   "out": false
+  },
+  {
+   "key": "Auth_Token2",
+   "out": true
+  },
+  {
+   "key": "Asession-key-id",
+   "out": true
+  },
+  {
+   "key": "port",
+   "out": false
+  },
+  {
+   "key": "ｔｏｋｅｎ",
+   "out": false
+  },
+  {
+   "key": "‍<\u001e",
+   "out": false
+  },
+  {
+   "key": "ÉCREDENTIAL-ID",
+   "out": true
+  },
+  {
+   "key": "_",
+   "out": false
+  },
+  {
+   "key": "my-password2",
+   "out": true
+  },
+  {
+   "key": "secrets",
+   "out": true
+  },
+  {
+   "key": "password-id",
+   "out": true
+  },
+  {
+   "key": "web_ui",
+   "out": false
+  },
+  {
+   "key": "\t=٠",
+   "out": false
+  },
+  {
+   "key": "web_ui",
+   "out": false
+  },
+  {
+   "key": "İtoken",
+   "out": true
+  },
+  {
+   "key": "sec-ret",
+   "out": true
+  },
+  {
+   "key": "to-ken",
+   "out": true
+  },
+  {
+   "key": "a.token",
+   "out": true
+  },
+  {
+   "key": "host",
+   "out": false
+  },
+  {
+   "key": "İ",
+   "out": false
+  },
+  {
+   "key": "a.token",
+   "out": true
+  },
+  {
+   "key": "Asession-key",
+   "out": true
+  },
+  {
+   "key": "auth-token2",
+   "out": true
+  },
+  {
+   "key": "webhook-url2",
+   "out": true
+  },
+  {
+   "key": "client-secret2",
+   "out": true
+  },
+  {
+   "key": "My-Auth-Token　",
+   "out": true
+  },
+  {
+   "key": "bark_url",
+   "out": false
+  },
+  {
+   "key": "ｔｏｋｅｎ",
+   "out": false
+  },
+  {
+   "key": "Atoken　",
+   "out": true
+  },
+  {
+   "key": "x-api-key2",
+   "out": true
+  },
+  {
+   "key": "Éauth_Token_S",
+   "out": true
+  },
+  {
+   "key": "Aauth_Token",
+   "out": true
+  },
+  {
+   "key": "__token__",
+   "out": true
+  },
+  {
+   "key": "éapi-key",
+   "out": true
+  },
+  {
+   "key": "_",
+   "out": false
+  },
+  {
+   "key": "X_CLIENT_SECRET-ID",
+   "out": true
+  },
+  {
+   "key": "pass_-word",
+   "out": true
+  },
+  {
+   "key": "My-Client-Secret2",
+   "out": true
+  },
+  {
+   "key": "x_session_key",
+   "out": true
+  },
+  {
+   "key": "👨‍👩‍👧",
+   "out": false
+  },
+  {
+   "key": "x_secret_s",
+   "out": true
+  },
+  {
+   "key": "X_PASSWORD2",
+   "out": true
+  },
+  {
+   "key": "toKen",
+   "out": true
+  },
+  {
+   "key": "\u001e",
+   "out": false
+  },
+  {
+   "key": "PassWord",
+   "out": true
+  },
+  {
+   "key": "toKen",
+   "out": true
+  },
+  {
+   "key": "pass_-word",
+   "out": true
+  },
+  {
+   "key": "Å\u001c c",
+   "out": false
+  },
+  {
+   "key": "session-key",
+   "out": true
+  },
+  {
+   "key": "secrets",
+   "out": true
+  },
+  {
+   "key": "\t",
+   "out": false
+  },
+  {
+   "key": "a-p-i-k-e-y",
+   "out": true
+  },
+  {
+   "key": "api key",
+   "out": false
+  },
+  {
+   "key": "__token__",
+   "out": true
+  },
+  {
+   "key": "My-Webhook_Url",
+   "out": true
+  },
+  {
+   "key": "auth-token",
+   "out": true
+  },
+  {
+   "key": "PRIVATE_KEY",
+   "out": true
+  },
+  {
+   "key": "ı",
+   "out": false
+  },
+  {
+   "key": "ésecret_s",
+   "out": true
+  },
+  {
+   "key": "Asecret",
+   "out": true
+  },
+  {
+   "key": "ſÅ\f:",
+   "out": false
+  },
+  {
+   "key": "crédential",
+   "out": false
+  },
+  {
+   "key": "\u001c<\u001c​\r",
+   "out": false
+  },
+  {
+   "key": "X_Auth_Token-Id",
+   "out": true
+  },
+  {
+   "key": "language",
+   "out": false
+  },
+  {
+   "key": "bark_device_key",
+   "out": true
+  },
+  {
+   "key": "b\" ",
+   "out": false
+  },
+  {
+   "key": "SECRET",
+   "out": true
+  },
+  {
+   "key": "cé​　9",
+   "out": false
+  },
+  {
+   "key": "Apasswd",
+   "out": true
+  },
+  {
+   "key": "a.token",
+   "out": true
+  },
+  {
+   "key": "language",
+   "out": false
+  },
+  {
+   "key": "api-key2",
+   "out": true
+  },
+  {
+   "key": "",
+   "out": false
+  },
+  {
+   "key": "DEVICE_KEY",
+   "out": true
+  },
+  {
+   "key": "b􏿿 􏿿Kc",
+   "out": false
+  },
+  {
+   "key": "My-Webhook-Url",
+   "out": true
+  },
+  {
+   "key": "sec-ret",
+   "out": true
+  },
+  {
+   "key": "DEVICE_KEY",
+   "out": true
+  },
+  {
+   "key": "\\",
+   "out": false
+  },
+  {
+   "key": "tokens",
+   "out": true
+  },
+  {
+   "key": "'>日本",
+   "out": false
+  },
+  {
+   "key": "x_client_secret-id",
+   "out": true
+  },
+  {
+   "key": "key",
+   "out": false
+  },
+  {
+   "key": "secrets",
+   "out": true
+  },
+  {
+   "key": "۱",
+   "out": false
+  },
+  {
+   "key": "MY-PRIVATE-KEY_S",
+   "out": true
+  },
+  {
+   "key": " İ  ",
+   "out": false
+  },
+  {
+   "key": "webhook_url-id",
+   "out": true
+  },
+  {
+   "key": "x-device-key　",
+   "out": true
+  },
+  {
+   "key": "pass​word",
+   "out": false
+  },
+  {
+   "key": "AUTH_TOKEN2",
+   "out": true
+  },
+  {
+   "key": "😀ı日本9ا😀",
+   "out": false
+  },
+  {
+   "key": "İtoken",
+   "out": true
+  },
+  {
+   "key": "a-p-i-k-e-y",
+   "out": true
+  },
+  {
+   "key": "\u001ćX",
+   "out": false
+  },
+  {
+   "key": "host",
+   "out": false
+  },
+  {
+   "key": "crédential",
+   "out": false
+  },
+  {
+   "key": "ASESSION-KEY",
+   "out": true
+  },
+  {
+   "key": "x_webhook-url",
+   "out": true
+  },
+  {
+   "key": "Bot-Token_S",
+   "out": true
+  },
+  {
+   "key": "auth-token-id",
+   "out": true
+  },
+  {
+   "key": "private-key　",
+   "out": true
+  },
+  {
+   "key": "__token__",
+   "out": true
+  },
+  {
+   "key": "X_Auth-Token　",
+   "out": true
+  },
+  {
+   "key": "crédential",
+   "out": false
+  },
+  {
+   "key": "-",
+   "out": false
+  },
+  {
+   "key": "my-api_key",
+   "out": true
+  },
+  {
+   "key": "webhook_url_s",
+   "out": true
+  },
+  {
+   "key": "한۱ ",
+   "out": false
+  },
+  {
+   "key": "Adevice-Key2",
+   "out": true
+  },
+  {
+   "key": "Éprivate_Key",
+   "out": true
+  },
+  {
+   "key": "\u001e\u001c",
+   "out": false
+  },
+  {
+   "key": "۱😀 ",
+   "out": false
+  },
+  {
+   "key": "__token__",
+   "out": true
+  },
+  {
+   "key": "my-auth-token　",
+   "out": true
+  },
+  {
+   "key": "pass word",
+   "out": false
+  },
+  {
+   "key": "Apasswd　",
+   "out": true
+  },
+  {
+   "key": "my-session_key-id",
+   "out": true
+  },
+  {
+   "key": "Bot-Token",
+   "out": true
+  },
+  {
+   "key": "Device_Key　",
+   "out": true
+  },
+  {
+   "key": "MY-AUTH-TOKEN",
+   "out": true
+  },
+  {
+   "key": "bark_url",
+   "out": false
+  },
+  {
+   "key": "api-key",
+   "out": true
+  },
+  {
+   "key": "MY-AUTH-TOKEN-ID",
+   "out": true
+  },
+  {
+   "key": "tok",
+   "out": false
+  },
+  {
+   "key": "WEBHOOK_URL　",
+   "out": true
+  },
+  {
+   "key": "\u001f&",
+   "out": false
+  },
+  {
+   "key": "pass_-word",
+   "out": true
+  },
+  {
+   "key": "client-secret2",
+   "out": true
+  },
+  {
+   "key": "\r",
+   "out": false
+  },
+  {
+   "key": "",
+   "out": false
+  },
+  {
+   "key": "\r>Z\u001e",
+   "out": false
+  },
+  {
+   "key": "bot_token2",
+   "out": true
+  },
+  {
+   "key": "deviceKey",
+   "out": true
+  },
+  {
+   "key": "",
+   "out": false
+  },
+  {
+   "key": "Abot_Token2",
+   "out": true
+  },
+  {
+   "key": "Apasswd",
+   "out": true
+  },
+  {
+   "key": " Z😀",
+   "out": false
+  },
+  {
+   "key": "Api-Key",
+   "out": true
+  },
+  {
+   "key": "tok",
+   "out": false
+  },
+  {
+   "key": "api key",
+   "out": false
+  },
+  {
+   "key": "ÉTOKEN",
+   "out": true
+  },
+  {
+   "key": "-",
+   "out": false
+  },
+  {
+   "key": "\u001eا",
+   "out": false
+  },
+  {
+   "key": "\r c",
+   "out": false
+  },
+  {
+   "key": "X_Session-Key_S",
+   "out": true
+  },
+  {
+   "key": "_",
+   "out": false
+  },
+  {
+   "key": "",
+   "out": false
+  },
+  {
+   "key": "édevice-key",
+   "out": true
+  },
+  {
+   "key": "auth-token",
+   "out": true
+  },
+  {
+   "key": "Å",
+   "out": false
+  },
+  {
+   "key": "\u001d=\f́",
+   "out": false
+  },
+  {
+   "key": "pass_-word",
+   "out": true
+  },
+  {
+   "key": "port",
+   "out": false
+  },
+  {
+   "key": " >",
+   "out": false
+  },
+  {
+   "key": "&.‍",
+   "out": false
+  },
+  {
+   "key": "X_PRIVATE_KEY",
+   "out": true
+  },
+  {
+   "key": "AUTH-TOKEN-ID",
+   "out": true
+  },
+  {
+   "key": "Awebhook-url_s",
+   "out": true
+  },
+  {
+   "key": "",
+   "out": false
+  },
+  {
+   "key": "AWEBHOOK-URL2",
+   "out": true
+  },
+  {
+   "key": "api_token",
+   "out": true
+  },
+  {
+   "key": "credentiaı",
+   "out": false
+  },
+  {
+   "key": " ",
+   "out": false
+  },
+  {
+   "key": "port",
+   "out": false
+  },
+  {
+   "key": "webhook-url　",
+   "out": true
+  },
+  {
+   "key": "ÉWEBHOOK_URL-ID",
+   "out": true
+  },
+  {
+   "key": "to ken",
+   "out": false
+  },
+  {
+   "key": "b-a",
+   "out": false
+  },
+  {
+   "key": "文",
+   "out": false
+  },
+  {
+   "key": "to ken",
+   "out": false
+  },
+  {
+   "key": "host",
+   "out": false
+  },
+  {
+   "key": "WEBHOOK-URL",
+   "out": true
+  },
+  {
+   "key": "__token__",
+   "out": true
+  },
+  {
+   "key": "apikey2",
+   "out": true
+  },
+  {
+   "key": "my-session_key",
+   "out": true
+  },
+  {
+   "key": "passwd　",
+   "out": true
+  },
+  {
+   "key": "sec-ret",
+   "out": true
+  },
+  {
+   "key": "​",
+   "out": false
+  },
+  {
+   "key": "K​\u000b",
+   "out": false
+  },
+  {
+   "key": "my-auth_token-id",
+   "out": true
+  },
+  {
+   "key": "bot-token-id",
+   "out": true
+  },
+  {
+   "key": "to-ken",
+   "out": true
+  },
+  {
+   "key": "́ß",
+   "out": false
+  },
+  {
+   "key": "PassWord",
+   "out": true
+  },
+  {
+   "key": "PassWord",
+   "out": true
+  },
+  {
+   "key": "\u001fΣ۱c\"",
+   "out": false
+  },
+  {
+   "key": "édevice-key",
+   "out": true
+  },
+  {
+   "key": "Private-Key2",
+   "out": true
+  },
+  {
+   "key": "文? 😀۱ ",
+   "out": false
+  },
+  {
+   "key": "my-apikey_s",
+   "out": true
+  },
+  {
+   "key": "ｔｏｋｅｎ",
+   "out": false
+  },
+  {
+   "key": "MY-TOKEN-ID",
+   "out": true
+  },
+  {
+   "key": "language",
+   "out": false
+  },
+  {
+   "key": "APASSWD　",
+   "out": true
+  },
+  {
+   "key": "PassWord",
+   "out": true
+  },
+  {
+   "key": "Api-Key",
+   "out": true
+  },
+  {
+   "key": "my-webhook-url",
+   "out": true
+  },
+  {
+   "key": ">\u000b ﻿",
+   "out": false
+  },
+  {
+   "key": "x-device-key",
+   "out": true
+  },
+  {
+   "key": "X_API-KEY　",
+   "out": true
+  },
+  {
+   "key": "toKen",
+   "out": true
+  },
+  {
+   "key": "İtoken",
+   "out": true
+  },
+  {
+   "key": "my-session_key",
+   "out": true
+  },
+  {
+   "key": "My-Device_Key",
+   "out": true
+  },
+  {
+   "key": "x-bot-token-s",
+   "out": true
+  },
+  {
+   "key": "?",
+   "out": false
+  },
+  {
+   "key": "bark_url",
+   "out": false
+  },
+  {
+   "key": "﻿c\u001c",
+   "out": false
+  },
+  {
+   "key": "",
+   "out": false
+  },
+  {
+   "key": "devicekey",
+   "out": true
+  },
+  {
+   "key": "pass​word",
+   "out": false
+  },
+  {
+   "key": "éauth_token-id",
+   "out": true
+  },
+  {
+   "key": "_",
+   "out": false
+  },
+  {
+   "key": "x-api-key",
+   "out": true
+  },
+  {
+   "key": "webhook-url",
+   "out": true
+  },
+  {
+   "key": "to-ken",
+   "out": true
+  },
+  {
+   "key": "credentiaı",
+   "out": false
+  },
+  {
+   "key": "to-ken",
+   "out": true
+  },
+  {
+   "key": "DEVICE_KEY",
+   "out": true
+  },
+  {
+   "key": "MY-WEBHOOK-URL2",
+   "out": true
+  },
+  {
+   "key": "x-auth-token　",
+   "out": true
+  },
+  {
+   "key": "pass_-word",
+   "out": true
+  },
+  {
+   "key": "secrets",
+   "out": true
+  },
+  {
+   "key": "auth_token2",
+   "out": true
+  },
+  {
+   "key": "PassWord",
+   "out": true
+  },
+  {
+   "key": "device-key",
+   "out": true
+  },
+  {
+   "key": "api_token_rotated_at",
+   "out": true
+  },
+  {
+   "key": "tokens",
+   "out": true
+  },
+  {
+   "key": "pass word",
+   "out": false
+  },
+  {
+   "key": "\u001e",
+   "out": false
+  },
+  {
+   "key": "X_Api_Key2",
+   "out": true
+  },
+  {
+   "key": "my-bot-token2",
+   "out": true
+  },
+  {
+   "key": "YbÅ",
+   "out": false
+  },
+  {
+   "key": "ÉAPI-KEY2",
+   "out": true
+  },
+  {
+   "key": "ß\"",
+   "out": false
+  },
+  {
+   "key": "DEVICE_KEY",
+   "out": true
+  },
+  {
+   "key": "TOKEN",
+   "out": true
+  },
+  {
+   "key": "x-secret　",
+   "out": true
+  },
+  {
+   "key": " ",
+   "out": false
+  },
+  {
+   "key": "pass_-word",
+   "out": true
+  },
+  {
+   "key": "apikey　",
+   "out": true
+  },
+  {
+   "key": "İtoken",
+   "out": true
+  },
+  {
+   "key": "ß١\u001c",
+   "out": false
+  },
+  {
+   "key": "pass_-word",
+   "out": true
+  },
+  {
+   "key": "",
+   "out": false
+  },
+  {
+   "key": "api_token_rotated_at",
+   "out": true
+  },
+  {
+   "key": "x-passwd",
+   "out": true
+  },
+  {
+   "key": "x-client-secret　",
+   "out": true
+  },
+  {
+   "key": "credentiaı",
+   "out": false
+  },
+  {
+   "key": "۱",
+   "out": false
+  },
+  {
+   "key": "my-session_key　",
+   "out": true
+  },
+  {
+   "key": "",
+   "out": false
+  },
+  {
+   "key": "to ken",
+   "out": false
+  },
+  {
+   "key": "ıéYé",
+   "out": false
+  },
+  {
+   "key": "device--key",
+   "out": true
+  },
+  {
+   "key": "한 é한",
+   "out": false
+  },
+  {
+   "key": "AUTH_TOKEN-ID",
+   "out": true
+  },
+  {
+   "key": "\té",
+   "out": false
+  },
+  {
+   "key": "pass word",
+   "out": false
+  },
+  {
+   "key": "ｔｏｋｅｎ",
+   "out": false
+  },
+  {
+   "key": "deviceKey",
+   "out": true
+  },
+  {
+   "key": "to ken",
+   "out": false
+  },
+  {
+   "key": "deviceKey",
+   "out": true
+  },
+  {
+   "key": "Abot_Token　",
+   "out": true
+  },
+  {
+   "key": "Aapi_Key",
+   "out": true
+  },
+  {
+   "key": "ß日本\u001c\f😀",
+   "out": false
+  },
+  {
+   "key": "MY-SESSION-KEY_S",
+   "out": true
+  },
+  {
+   "key": "\u001f >\u001f  ",
+   "out": false
+  },
+  {
+   "key": "X.",
+   "out": false
+  },
+  {
+   "key": "my-client_secret",
+   "out": true
+  },
+  {
+   "key": "Session_Key",
+   "out": true
+  },
+  {
+   "key": "_",
+   "out": false
+  },
+  {
+   "key": "device--key",
+   "out": true
+  },
+  {
+   "key": "devicekey",
+   "out": true
+  },
+  {
+   "key": "my-private-key-s",
+   "out": true
+  },
+  {
+   "key": "toKen",
+   "out": true
+  },
+  {
+   "key": "<\nſ ",
+   "out": false
+  },
+  {
+   "key": "# ",
+   "out": false
+  },
+  {
+   "key": "X\tb",
+   "out": false
+  },
+  {
+   "key": "to ken",
+   "out": false
+  },
+  {
+   "key": "",
+   "out": false
+  },
+  {
+   "key": "device--key",
+   "out": true
+  },
+  {
+   "key": "to-ken",
+   "out": true
+  },
+  {
+   "key": "credential-s",
+   "out": true
+  },
+  {
+   "key": "Asession_key2",
+   "out": true
+  },
+  {
+   "key": "Édevice_Key",
+   "out": true
+  },
+  {
+   "key": "my-private-key2",
+   "out": true
+  },
+  {
+   "key": "écredential-id",
+   "out": true
+  },
+  {
+   "key": "device‐key",
+   "out": false
+  },
+  {
+   "key": "language",
+   "out": false
+  },
+  {
+   "key": "DEVICE_KEY",
+   "out": true
+  },
+  {
+   "key": "pass word",
+   "out": false
+  },
+  {
+   "key": "secrets",
+   "out": true
+  },
+  {
+   "key": "language",
+   "out": false
+  },
+  {
+   "key": "port",
+   "out": false
+  },
+  {
+   "key": "to-ken",
+   "out": true
+  },
+  {
+   "key": "Aclient_Secret_S",
+   "out": true
+  },
+  {
+   "key": "Credentials",
+   "out": true
+  },
+  {
+   "key": "Session-Key　",
+   "out": true
+  },
+  {
+   "key": "my-token",
+   "out": true
+  },
+  {
+   "key": "bot_token-id",
+   "out": true
+  },
+  {
+   "key": "bark_url",
+   "out": false
+  },
+  {
+   "key": "İtoken",
+   "out": true
+  },
+  {
+   "key": "web_ui",
+   "out": false
+  },
+  {
+   "key": "TOKEN",
+   "out": true
+  },
+  {
+   "key": "secrets",
+   "out": true
+  },
+  {
+   "key": "Apassword-s",
+   "out": true
+  },
+  {
+   "key": "pass​word",
+   "out": false
+  },
+  {
+   "key": "Apassword",
+   "out": true
+  },
+  {
+   "key": "token-id",
+   "out": true
+  },
+  {
+   "key": "secret",
+   "out": true
+  },
+  {
+   "key": "device‐key",
+   "out": false
+  },
+  {
+   "key": ">\f",
+   "out": false
+  },
+  {
+   "key": "tokens",
+   "out": true
+  },
+  {
+   "key": "device--key",
+   "out": true
+  },
+  {
+   "key": "éprivate-key-s",
+   "out": true
+  },
+  {
+   "key": "pass_-word",
+   "out": true
+  },
+  {
+   "key": "credential",
+   "out": true
+  },
+  {
+   "key": "my-session-key-s",
+   "out": true
+  },
+  {
+   "key": "Auth-Token_S",
+   "out": true
+  },
+  {
+   "key": "web_ui",
+   "out": false
+  },
+  {
+   "key": "Apasswd",
+   "out": true
+  },
+  {
+   "key": "中‍٠א:",
+   "out": false
+  },
+  {
+   "key": "sec-ret",
+   "out": true
+  },
+  {
+   "key": "x-client-secret",
+   "out": true
+  },
+  {
+   "key": "-",
+   "out": false
+  },
+  {
+   "key": "Σ👨‍👩‍👧Σ",
+   "out": false
+  },
+  {
+   "key": "device‐key",
+   "out": false
+  },
+  {
+   "key": "to ken",
+   "out": false
+  },
+  {
+   "key": "device‐key",
+   "out": false
+  },
+  {
+   "key": "Aclient_secret_s",
+   "out": true
+  },
+  {
+   "key": "My-Api_Key-Id",
+   "out": true
+  },
+  {
+   "key": "c a١Σ",
+   "out": false
+  },
+  {
+   "key": "bark_device_key",
+   "out": true
+  },
+  {
+   "key": " Σé􏿿\u001d",
+   "out": false
+  },
+  {
+   "key": "a-p-i-k-e-y",
+   "out": true
+  },
+  {
+   "key": "crédential",
+   "out": false
+  },
+  {
+   "key": "",
+   "out": false
+  },
+  {
+   "key": "YYé",
+   "out": false
+  },
+  {
+   "key": "bot-token",
+   "out": true
+  },
+  {
+   "key": "\n\r​1_<",
+   "out": false
+  },
+  {
+   "key": "_",
+   "out": false
+  },
+  {
+   "key": "Aapi-key　",
+   "out": true
+  },
+  {
+   "key": "Asession-key_s",
+   "out": true
+  },
+  {
+   "key": "א👨‍👩‍👧",
+   "out": false
+  },
+  {
+   "key": "sec-ret",
+   "out": true
+  },
+  {
+   "key": "web_ui",
+   "out": false
+  },
+  {
+   "key": "",
+   "out": false
+  },
+  {
+   "key": "Åſ",
+   "out": false
+  },
+  {
+   "key": "device‐key",
+   "out": false
+  },
+  {
+   "key": "host",
+   "out": false
+  },
+  {
+   "key": "​?",
+   "out": false
+  },
+  {
+   "key": " \f.1",
+   "out": false
+  },
+  {
+   "key": "ا\u001dééé",
+   "out": false
+  },
+  {
+   "key": "édevice-key2",
+   "out": true
+  }
+ ],
+ "trees": [
+  {
+   "in": "中文",
+   "out": "中文"
+  },
+  {
+   "in": {
+    "credentiaı": [
+     {
+      "my-auth-token_s": false,
+      "ASESSION-KEY-ID": -7
+     },
+     "中文",
+     {},
+     "text"
+    ]
+   },
+   "out": {
+    "credentiaı": [
+     {
+      "my-auth-token_s": "***REDACTED***",
+      "ASESSION-KEY-ID": "***REDACTED***"
+     },
+     "中文",
+     {},
+     "text"
+    ]
+   }
+  },
+  {
+   "in": 1.5,
+   "out": 1.5
+  },
+  {
+   "in": [
+    "secret value",
+    [
+     [
+      "secret value",
+      1.5,
+      1.5
+     ],
+     1
+    ]
+   ],
+   "out": [
+    "secret value",
+    [
+     [
+      "secret value",
+      1.5,
+      1.5
+     ],
+     1
+    ]
+   ]
+  },
+  {
+   "in": [
+    {
+     "Credentials": [],
+     "Écredential_S": "secret value",
+     "&\r": {
+      "Apasswd": "secret value",
+      "Auth_Token　": ""
+     },
+     "\u001d日本中": 1.5
+    },
+    [
+     {},
+     {},
+     {}
+    ],
+    1,
+    false
+   ],
+   "out": [
+    {
+     "Credentials": "***REDACTED***",
+     "Écredential_S": "***REDACTED***",
+     "&\r": {
+      "Apasswd": "***REDACTED***",
+      "Auth_Token　": "***REDACTED***"
+     },
+     "\u001d日本中": 1.5
+    },
+    [
+     {},
+     {},
+     {}
+    ],
+    1,
+    false
+   ]
+  },
+  {
+   "in": {
+    "": [
+     {
+      "1 한１K": "",
+      "ß": true,
+      "a.token": false
+     },
+     1.5
+    ],
+    "X_TOKEN　": [
+     {}
+    ]
+   },
+   "out": {
+    "": [
+     {
+      "1 한１K": "",
+      "ß": true,
+      "a.token": "***REDACTED***"
+     },
+     1.5
+    ],
+    "X_TOKEN　": "***REDACTED***"
+   }
+  },
+  {
+   "in": [
+    "text",
+    1.5
+   ],
+   "out": [
+    "text",
+    1.5
+   ]
+  },
+  {
+   "in": -7,
+   "out": -7
+  },
+  {
+   "in": "中文",
+   "out": "中文"
+  },
+  {
+   "in": [
+    1.5,
+    {},
+    []
+   ],
+   "out": [
+    1.5,
+    {},
+    []
+   ]
+  },
+  {
+   "in": [],
+   "out": []
+  },
+  {
+   "in": {
+    "api_token": {
+     "My-Webhook-Url2": 1,
+     "pass word": {
+      "web_ui": "text"
+     }
+    },
+    "́K": false
+   },
+   "out": {
+    "api_token": "***REDACTED***",
+    "́K": false
+   }
+  },
+  {
+   "in": [
+    0,
+    "secret value",
+    {}
+   ],
+   "out": [
+    0,
+    "secret value",
+    {}
+   ]
+  },
+  {
+   "in": [
+    1.5,
+    [
+     [
+      false,
+      true
+     ],
+     0
+    ],
+    {
+     "auth-token2": [
+      -7,
+      null,
+      "",
+      0
+     ]
+    }
+   ],
+   "out": [
+    1.5,
+    [
+     [
+      false,
+      true
+     ],
+     0
+    ],
+    {
+     "auth-token2": "***REDACTED***"
+    }
+   ]
+  },
+  {
+   "in": "中文",
+   "out": "中文"
+  },
+  {
+   "in": {
+    "ｔｏｋｅｎ": {
+     "x-auth-token": {
+      "_": "secret value",
+      "MY-CREDENTIAL_S": -7
+     }
+    },
+    "port": {
+     "devicekey": [],
+     "éapi-key-id": {
+      "tokens": -7,
+      "my-private-key": ""
+     },
+     "한Σ": [
+      true
+     ]
+    }
+   },
+   "out": {
+    "ｔｏｋｅｎ": {
+     "x-auth-token": "***REDACTED***"
+    },
+    "port": {
+     "devicekey": "***REDACTED***",
+     "éapi-key-id": "***REDACTED***",
+     "한Σ": [
+      true
+     ]
+    }
+   }
+  },
+  {
+   "in": [
+    [
+     {
+      " ": false,
+      "\f\tا文": false
+     },
+     {
+      "apikey_s": null,
+      "BOT_TOKEN": "中文"
+     },
+     {}
+    ],
+    {
+     "key": [
+      -7
+     ],
+     "my-credential_s": {
+      "My-Credential": "secret value"
+     },
+     "bark_url": {},
+     "􏿿👨‍👩‍👧１": "text"
+    },
+    {
+     "web_ui": [
+      "text",
+      1.5,
+      "",
+      true
+     ],
+     "language": "中文",
+     "Éauth-Token　": [
+      true
+     ]
+    }
+   ],
+   "out": [
+    [
+     {
+      " ": false,
+      "\f\tا文": false
+     },
+     {
+      "apikey_s": "***REDACTED***",
+      "BOT_TOKEN": "***REDACTED***"
+     },
+     {}
+    ],
+    {
+     "key": [
+      -7
+     ],
+     "my-credential_s": "***REDACTED***",
+     "bark_url": {},
+     "􏿿👨‍👩‍👧１": "text"
+    },
+    {
+     "web_ui": [
+      "text",
+      1.5,
+      "",
+      true
+     ],
+     "language": "中文",
+     "Éauth-Token　": "***REDACTED***"
+    }
+   ]
+  },
+  {
+   "in": {
+    "secrets": {},
+    "": {
+     "my-webhook-url": 1,
+     "'\\<​": [
+      null,
+      "",
+      1.5
+     ],
+     "ÉAPIKEY": false,
+     "bark_device_key": {
+      "１ <한 ": "secret value",
+      "__token__": null,
+      "İtoken": -7
+     }
+    }
+   },
+   "out": {
+    "secrets": "***REDACTED***",
+    "": {
+     "my-webhook-url": "***REDACTED***",
+     "'\\<​": [
+      null,
+      "",
+      1.5
+     ],
+     "ÉAPIKEY": "***REDACTED***",
+     "bark_device_key": "***REDACTED***"
+    }
+   }
+  },
+  {
+   "in": [
+    {
+     "api_token": ""
+    },
+    {
+     "_": [
+      0,
+      null,
+      1,
+      false
+     ],
+     "👨‍👩‍👧>X \\": [
+      "text"
+     ],
+     "Ésession-Key2": [
+      "text",
+      1.5
+     ]
+    },
+    []
+   ],
+   "out": [
+    {
+     "api_token": "***REDACTED***"
+    },
+    {
+     "_": [
+      0,
+      null,
+      1,
+      false
+     ],
+     "👨‍👩‍👧>X \\": [
+      "text"
+     ],
+     "Ésession-Key2": "***REDACTED***"
+    },
+    []
+   ]
+  },
+  {
+   "in": "text",
+   "out": "text"
+  },
+  {
+   "in": -7,
+   "out": -7
+  },
+  {
+   "in": 1,
+   "out": 1
+  },
+  {
+   "in": true,
+   "out": true
+  },
+  {
+   "in": {
+    "client-secret": [
+     {
+      ".😀": 0,
+      "tokens": -7,
+      "toKen": false
+     },
+     {
+      ">日本İ１": "text",
+      "__token__": true
+     },
+     []
+    ],
+    "\u000b": {
+     "İtoken": [
+      0,
+      1
+     ],
+     "device--key": {}
+    },
+    "secrets": [
+     {
+      "pass​word": -7,
+      "bark_url": false,
+      "=": -7,
+      "TOKEN": true
+     },
+     [
+      "中文",
+      -7,
+      0,
+      0
+     ]
+    ],
+    "_": 0
+   },
+   "out": {
+    "client-secret": "***REDACTED***",
+    "\u000b": {
+     "İtoken": "***REDACTED***",
+     "device--key": "***REDACTED***"
+    },
+    "secrets": "***REDACTED***",
+    "_": 0
+   }
+  },
+  {
+   "in": -7,
+   "out": -7
+  },
+  {
+   "in": "",
+   "out": ""
+  },
+  {
+   "in": [
+    {
+     "pass​word": null,
+     "X_API_KEY_S": [
+      1,
+      "中文",
+      "text",
+      -7
+     ],
+     "api_token_rotated_at": {
+      "BOT-TOKEN-ID": "",
+      "language": "secret value"
+     }
+    },
+    [
+     "",
+     [
+      "中文",
+      "",
+      "",
+      "中文"
+     ],
+     {
+      "İtoken": "text",
+      "\t##ا": null,
+      "my-credential_s": "text"
+     }
+    ],
+    []
+   ],
+   "out": [
+    {
+     "pass​word": null,
+     "X_API_KEY_S": "***REDACTED***",
+     "api_token_rotated_at": "***REDACTED***"
+    },
+    [
+     "",
+     [
+      "中文",
+      "",
+      "",
+      "中文"
+     ],
+     {
+      "İtoken": "***REDACTED***",
+      "\t##ا": null,
+      "my-credential_s": "***REDACTED***"
+     }
+    ],
+    []
+   ]
+  },
+  {
+   "in": false,
+   "out": false
+  },
+  {
+   "in": 0,
+   "out": 0
+  },
+  {
+   "in": {
+    "a.token": {
+     "host": []
+    },
+    "_": true,
+    "# ": 0
+   },
+   "out": {
+    "a.token": "***REDACTED***",
+    "_": true,
+    "# ": 0
+   }
+  },
+  {
+   "in": {
+    "tok": "中文",
+    "Session-Key": {
+     "א": -7,
+     "Apasswd-Id": [
+      1,
+      1.5,
+      1,
+      "text"
+     ]
+    },
+    "éapi-key": 1.5
+   },
+   "out": {
+    "tok": "中文",
+    "Session-Key": "***REDACTED***",
+    "éapi-key": "***REDACTED***"
+   }
+  },
+  {
+   "in": {
+    "language": {
+     "crédential": true
+    },
+    "Adevice_Key": true,
+    "token2": {
+     "api key": 1.5,
+     "X_Private_Key-Id": 0
+    },
+    "Ésecret": false
+   },
+   "out": {
+    "language": {
+     "crédential": true
+    },
+    "Adevice_Key": "***REDACTED***",
+    "token2": "***REDACTED***",
+    "Ésecret": "***REDACTED***"
+   }
+  },
+  {
+   "in": -7,
+   "out": -7
+  },
+  {
+   "in": [
+    {
+     "bot-token": 0
+    },
+    [
+     {
+      "device--key": 1,
+      "épasswd2": -7,
+      "DEVICE_KEY": 1.5
+     },
+     "text"
+    ]
+   ],
+   "out": [
+    {
+     "bot-token": "***REDACTED***"
+    },
+    [
+     {
+      "device--key": "***REDACTED***",
+      "épasswd2": "***REDACTED***",
+      "DEVICE_KEY": "***REDACTED***"
+     },
+     "text"
+    ]
+   ]
+  },
+  {
+   "in": true,
+   "out": true
+  },
+  {
+   "in": {
+    "device‐key": [
+     true,
+     {
+      "": "text",
+      "a.token": 1.5,
+      "APASSWD_S": false,
+      "pass​word": "secret value"
+     }
+    ],
+    "Adevice-key": [],
+    "pass": {
+     "ATOKEN-ID": "",
+     "BOT-TOKEN": [
+      true
+     ]
+    }
+   },
+   "out": {
+    "device‐key": [
+     true,
+     {
+      "": "text",
+      "a.token": "***REDACTED***",
+      "APASSWD_S": "***REDACTED***",
+      "pass​word": "secret value"
+     }
+    ],
+    "Adevice-key": "***REDACTED***",
+    "pass": {
+     "ATOKEN-ID": "***REDACTED***",
+     "BOT-TOKEN": "***REDACTED***"
+    }
+   }
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": {},
+   "out": {}
+  },
+  {
+   "in": {
+    "Y_ #cé": null,
+    "Adevice-key": "中文"
+   },
+   "out": {
+    "Y_ #cé": null,
+    "Adevice-key": "***REDACTED***"
+   }
+  },
+  {
+   "in": -7,
+   "out": -7
+  },
+  {
+   "in": {
+    "-": [
+     true,
+     "",
+     [
+      "text",
+      true,
+      1,
+      ""
+     ]
+    ]
+   },
+   "out": {
+    "-": [
+     true,
+     "",
+     [
+      "text",
+      true,
+      1,
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "in": false,
+   "out": false
+  },
+  {
+   "in": {
+    "sec-ret": 1,
+    "tokens": {
+     "BOT_TOKEN-ID": {}
+    }
+   },
+   "out": {
+    "sec-ret": "***REDACTED***",
+    "tokens": "***REDACTED***"
+   }
+  },
+  {
+   "in": "中文",
+   "out": "中文"
+  },
+  {
+   "in": {
+    "secrets": [
+     "text",
+     [
+      -7
+     ]
+    ]
+   },
+   "out": {
+    "secrets": "***REDACTED***"
+   }
+  },
+  {
+   "in": [
+    {
+     "\t'> K ": {
+      "PassWord": 1,
+      "api_token_rotated_at": "secret value",
+      "ｔｏｋｅｎ": "",
+      "": true
+     },
+     "MY-PASSWORD　": {},
+     "credentiaı": {}
+    },
+    "中文",
+    {},
+    [
+     {
+      "TOKEN": -7,
+      "Client_Secret2": 1.5,
+      "private_key_s": "secret value"
+     }
+    ]
+   ],
+   "out": [
+    {
+     "\t'> K ": {
+      "PassWord": "***REDACTED***",
+      "api_token_rotated_at": "***REDACTED***",
+      "ｔｏｋｅｎ": "",
+      "": true
+     },
+     "MY-PASSWORD　": "***REDACTED***",
+     "credentiaı": {}
+    },
+    "中文",
+    {},
+    [
+     {
+      "TOKEN": "***REDACTED***",
+      "Client_Secret2": "***REDACTED***",
+      "private_key_s": "***REDACTED***"
+     }
+    ]
+   ]
+  },
+  {
+   "in": {
+    "中": -7,
+    "webhook-url-id": {}
+   },
+   "out": {
+    "中": -7,
+    "webhook-url-id": "***REDACTED***"
+   }
+  },
+  {
+   "in": [
+    {
+     "tok": "",
+     "中Zß": [
+      1.5,
+      "中文"
+     ]
+    },
+    [
+     [],
+     false,
+     {
+      "Abot-token": 0,
+      "Device_Key_S": false,
+      "crédential": null
+     },
+     [
+      "中文",
+      null
+     ]
+    ],
+    {
+     "MY-PRIVATE_KEY_S": null,
+     "secrets": [
+      1.5,
+      1,
+      "secret value"
+     ],
+     "x_webhook_url_s": {}
+    },
+    {
+     "ÉSESSION-KEY_S": "secret value",
+     "😀\\\u001d́İ": {
+      "۱": true,
+      "bark_url": 1,
+      "": -7,
+      "host": 1
+     }
+    }
+   ],
+   "out": [
+    {
+     "tok": "",
+     "中Zß": [
+      1.5,
+      "中文"
+     ]
+    },
+    [
+     [],
+     false,
+     {
+      "Abot-token": "***REDACTED***",
+      "Device_Key_S": "***REDACTED***",
+      "crédential": null
+     },
+     [
+      "中文",
+      null
+     ]
+    ],
+    {
+     "MY-PRIVATE_KEY_S": "***REDACTED***",
+     "secrets": "***REDACTED***",
+     "x_webhook_url_s": "***REDACTED***"
+    },
+    {
+     "ÉSESSION-KEY_S": "***REDACTED***",
+     "😀\\\u001d́İ": {
+      "۱": true,
+      "bark_url": 1,
+      "": -7,
+      "host": 1
+     }
+    }
+   ]
+  },
+  {
+   "in": {
+    "\\한": {
+     "host": [
+      "text"
+     ],
+     "\u001d=　": [
+      null,
+      "text"
+     ],
+     "TOKEN": 0
+    },
+    "DEVICE_KEY": 0,
+    "passwd　": {
+     "pass word": {},
+     "api key": [
+      "",
+      1
+     ]
+    }
+   },
+   "out": {
+    "\\한": {
+     "host": [
+      "text"
+     ],
+     "\u001d=　": [
+      null,
+      "text"
+     ],
+     "TOKEN": "***REDACTED***"
+    },
+    "DEVICE_KEY": "***REDACTED***",
+    "passwd　": "***REDACTED***"
+   }
+  },
+  {
+   "in": [],
+   "out": []
+  },
+  {
+   "in": "中文",
+   "out": "中文"
+  },
+  {
+   "in": {
+    "-\r9": {
+     "a-p-i-k-e-y": [
+      0,
+      ""
+     ],
+     "Épasswd2": {
+      "my-apikey": true,
+      "secrets": "",
+      "private-key": 0,
+      "Webhook_Url　": 1
+     },
+     "secret_s": [
+      0,
+      1.5,
+      true,
+      false
+     ],
+     "aß​_": {
+      "MY-DEVICE_KEY-ID": true
+     }
+    }
+   },
+   "out": {
+    "-\r9": {
+     "a-p-i-k-e-y": "***REDACTED***",
+     "Épasswd2": "***REDACTED***",
+     "secret_s": "***REDACTED***",
+     "aß​_": {
+      "MY-DEVICE_KEY-ID": "***REDACTED***"
+     }
+    }
+   }
+  },
+  {
+   "in": true,
+   "out": true
+  },
+  {
+   "in": "中文",
+   "out": "中文"
+  },
+  {
+   "in": {},
+   "out": {}
+  },
+  {
+   "in": {
+    "ÉPRIVATE-KEY_S": [
+     {
+      "İtoken": 1
+     },
+     {
+      "tok": "secret value",
+      "-": -7
+     },
+     {
+      "a.token": "中文"
+     },
+     {
+      "port": "secret value",
+      "Credentials": "text",
+      "__token__": 1
+     }
+    ],
+    "pass word": {},
+    "tokens": {
+     "Z \ré文": false,
+     "": [
+      true,
+      "secret value",
+      -7
+     ],
+     "-": [],
+     "bark_url": "中文"
+    },
+    "ｔｏｋｅｎ": [
+     [
+      "text",
+      false,
+      -7,
+      1
+     ]
+    ]
+   },
+   "out": {
+    "ÉPRIVATE-KEY_S": "***REDACTED***",
+    "pass word": {},
+    "tokens": "***REDACTED***",
+    "ｔｏｋｅｎ": [
+     [
+      "text",
+      false,
+      -7,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "in": [
+    [
+     {
+      "host": -7,
+      "devicekey": 0,
+      "\t#": "中文"
+     },
+     {
+      "to-ken": "secret value"
+     },
+     null,
+     {
+      "ÉBOT_TOKEN　": "secret value"
+     }
+    ]
+   ],
+   "out": [
+    [
+     {
+      "host": -7,
+      "devicekey": "***REDACTED***",
+      "\t#": "中文"
+     },
+     {
+      "to-ken": "***REDACTED***"
+     },
+     null,
+     {
+      "ÉBOT_TOKEN　": "***REDACTED***"
+     }
+    ]
+   ]
+  },
+  {
+   "in": {
+    "api_key　": {
+     "a.token": [
+      true
+     ],
+     "device‐key": "中文",
+     "-": 0
+    },
+    "MY-BOT-TOKEN": {
+     "": 1.5,
+     "api key": {},
+     "Credentials": 0,
+     "Asession-key2": "secret value"
+    },
+    "ADEVICE_KEY2": [
+     null,
+     {}
+    ],
+    " a日本Å \n": false
+   },
+   "out": {
+    "api_key　": "***REDACTED***",
+    "MY-BOT-TOKEN": "***REDACTED***",
+    "ADEVICE_KEY2": "***REDACTED***",
+    " a日本Å \n": false
+   }
+  },
+  {
+   "in": {},
+   "out": {}
+  },
+  {
+   "in": {
+    "_": 1,
+    "X_PRIVATE_KEY-ID": []
+   },
+   "out": {
+    "_": 1,
+    "X_PRIVATE_KEY-ID": "***REDACTED***"
+   }
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": [
+    [
+     -7
+    ],
+    {
+     "api_token": 1,
+     "-": [
+      0,
+      0
+     ],
+     "credential-s": {
+      "TOKEN": "",
+      "Asession-key": "中文",
+      "﻿١-": null
+     }
+    },
+    [
+     {
+      "TOKEN": 1.5,
+      "key": "text",
+      "web_ui": 1.5
+     },
+     "secret value",
+     {
+      "tokens": null,
+      "Aauth-token2": "text",
+      "sec-ret": 1
+     },
+     1
+    ],
+    {
+     "Éapi_Key_S": null,
+     "a.token": [
+      "secret value"
+     ],
+     "toKen": [
+      "secret value"
+     ],
+     "api_token": false
+    }
+   ],
+   "out": [
+    [
+     -7
+    ],
+    {
+     "api_token": "***REDACTED***",
+     "-": [
+      0,
+      0
+     ],
+     "credential-s": "***REDACTED***"
+    },
+    [
+     {
+      "TOKEN": "***REDACTED***",
+      "key": "text",
+      "web_ui": 1.5
+     },
+     "secret value",
+     {
+      "tokens": "***REDACTED***",
+      "Aauth-token2": "***REDACTED***",
+      "sec-ret": "***REDACTED***"
+     },
+     1
+    ],
+    {
+     "Éapi_Key_S": "***REDACTED***",
+     "a.token": "***REDACTED***",
+     "toKen": "***REDACTED***",
+     "api_token": "***REDACTED***"
+    }
+   ]
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": [
+    1.5
+   ],
+   "out": [
+    1.5
+   ]
+  },
+  {
+   "in": {
+    "session-key-id": {},
+    "": "text",
+    "PassWord": false
+   },
+   "out": {
+    "session-key-id": "***REDACTED***",
+    "": "text",
+    "PassWord": "***REDACTED***"
+   }
+  },
+  {
+   "in": [
+    {
+     "": {
+      "x_credential": "text",
+      "pass​word": null,
+      "api_token": null,
+      "toKen": 0
+     }
+    },
+    {
+     "TOKEN_S": null,
+     "api key": []
+    }
+   ],
+   "out": [
+    {
+     "": {
+      "x_credential": "***REDACTED***",
+      "pass​word": null,
+      "api_token": "***REDACTED***",
+      "toKen": "***REDACTED***"
+     }
+    },
+    {
+     "TOKEN_S": "***REDACTED***",
+     "api key": []
+    }
+   ]
+  },
+  {
+   "in": [
+    {
+     "Atoken": 1.5,
+     "CLIENT_SECRET": {
+      "api_token": 0,
+      "X_Api_Key　": 0,
+      "My-Webhook_Url": ""
+     },
+     "ébot-token": 1
+    },
+    1.5
+   ],
+   "out": [
+    {
+     "Atoken": "***REDACTED***",
+     "CLIENT_SECRET": "***REDACTED***",
+     "ébot-token": "***REDACTED***"
+    },
+    1.5
+   ]
+  },
+  {
+   "in": "secret value",
+   "out": "secret value"
+  },
+  {
+   "in": 1.5,
+   "out": 1.5
+  },
+  {
+   "in": true,
+   "out": true
+  },
+  {
+   "in": {
+    "CLIENT-SECRET_S": "text",
+    "\u001ca0\u001d👨‍👩‍👧": null,
+    "my-secret-id": {
+     "/\naא": [],
+     "\r文>　Σ": "text",
+     "Awebhook-url_s": [
+      "secret value"
+     ]
+    },
+    "X_Webhook-Url": false
+   },
+   "out": {
+    "CLIENT-SECRET_S": "***REDACTED***",
+    "\u001ca0\u001d👨‍👩‍👧": null,
+    "my-secret-id": "***REDACTED***",
+    "X_Webhook-Url": "***REDACTED***"
+   }
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": [
+    "中文"
+   ],
+   "out": [
+    "中文"
+   ]
+  },
+  {
+   "in": {
+    "x_session_key-id": [
+     "text"
+    ],
+    " ſ": [
+     {
+      "􏿿􏿿:": 1,
+      "secrets": 1.5,
+      "tok": "secret value"
+     },
+     {
+      "secrets": "",
+      "\n中": 0,
+      ">>>\u001d": ""
+     },
+     [
+      "",
+      "secret value"
+     ],
+     [
+      false,
+      "中文",
+      "text",
+      false
+     ]
+    ],
+    "Webhook-Url　": {
+     "é‍:": {
+      "device‐key": "中文",
+      "client-secret2": -7,
+      "key": false,
+      "api_token_rotated_at": 1.5
+     },
+     " &": {
+      "token　": "text"
+     }
+    },
+    "MY-SESSION_KEY": {}
+   },
+   "out": {
+    "x_session_key-id": "***REDACTED***",
+    " ſ": [
+     {
+      "􏿿􏿿:": 1,
+      "secrets": "***REDACTED***",
+      "tok": "secret value"
+     },
+     {
+      "secrets": "***REDACTED***",
+      "\n中": 0,
+      ">>>\u001d": ""
+     },
+     [
+      "",
+      "secret value"
+     ],
+     [
+      false,
+      "中文",
+      "text",
+      false
+     ]
+    ],
+    "Webhook-Url　": "***REDACTED***",
+    "MY-SESSION_KEY": "***REDACTED***"
+   }
+  },
+  {
+   "in": true,
+   "out": true
+  },
+  {
+   "in": {
+    "AUTH_TOKEN-ID": 1.5,
+    "?': 中": [
+     {},
+     0,
+     {
+      "": "中文"
+     },
+     "secret value"
+    ]
+   },
+   "out": {
+    "AUTH_TOKEN-ID": "***REDACTED***",
+    "?': 中": [
+     {},
+     0,
+     {
+      "": "中文"
+     },
+     "secret value"
+    ]
+   }
+  },
+  {
+   "in": {
+    "toKen": null,
+    "APIKEY": {
+     "bark_device_key": "text",
+     "password": {
+      "TOKEN": 0,
+      "a.token": false,
+      "APRIVATE_KEY　": true
+     },
+     "devicekey": {
+      "api key": "text",
+      "\t": true,
+      "__token__": 1.5
+     },
+     "اÅ?١ Y": [
+      1.5,
+      1.5,
+      true,
+      true
+     ]
+    },
+    "my-token2": ""
+   },
+   "out": {
+    "toKen": "***REDACTED***",
+    "APIKEY": "***REDACTED***",
+    "my-token2": "***REDACTED***"
+   }
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": [
+    null
+   ],
+   "out": [
+    null
+   ]
+  },
+  {
+   "in": {
+    "􏿿 _​": {
+     "api_token": {},
+     "pass​word": [],
+     "session_key2": [
+      1,
+      0
+     ]
+    }
+   },
+   "out": {
+    "􏿿 _​": {
+     "api_token": "***REDACTED***",
+     "pass​word": [],
+     "session_key2": "***REDACTED***"
+    }
+   }
+  },
+  {
+   "in": "secret value",
+   "out": "secret value"
+  },
+  {
+   "in": {
+    "ésecret": {
+     "KÅ한a ": {
+      "Aauth-token": "",
+      "Aapikey　": "secret value",
+      "api_token_rotated_at": null
+     },
+     "device--key": {},
+     "devicekey": [],
+     "api_token_rotated_at": null
+    },
+    "__token__": {
+     "\u001e 1日本": true,
+     "secrets": 0
+    },
+    "Adevice_Key　": [
+     [
+      "secret value",
+      -7,
+      "secret value",
+      1
+     ]
+    ]
+   },
+   "out": {
+    "ésecret": "***REDACTED***",
+    "__token__": "***REDACTED***",
+    "Adevice_Key　": "***REDACTED***"
+   }
+  },
+  {
+   "in": [],
+   "out": []
+  },
+  {
+   "in": 1,
+   "out": 1
+  },
+  {
+   "in": {
+    "crédential": [
+     "secret value"
+    ],
+    "key": [],
+    "écredential-id": {}
+   },
+   "out": {
+    "crédential": [
+     "secret value"
+    ],
+    "key": [],
+    "écredential-id": "***REDACTED***"
+   }
+  },
+  {
+   "in": -7,
+   "out": -7
+  },
+  {
+   "in": {
+    "pass": 0,
+    "x_session_key": {
+     "Acredential　": "text"
+    }
+   },
+   "out": {
+    "pass": 0,
+    "x_session_key": "***REDACTED***"
+   }
+  },
+  {
+   "in": 1,
+   "out": 1
+  },
+  {
+   "in": {
+    "Device_Key": [
+     true,
+     {
+      "a-p-i-k-e-y": 0,
+      "pass​word": true,
+      "host": 1.5,
+      "credentiaı": "中文"
+     }
+    ],
+    "ÉBOT-TOKEN": {
+     "ｔｏｋｅｎ": [
+      null,
+      "中文"
+     ]
+    }
+   },
+   "out": {
+    "Device_Key": "***REDACTED***",
+    "ÉBOT-TOKEN": "***REDACTED***"
+   }
+  },
+  {
+   "in": {},
+   "out": {}
+  },
+  {
+   "in": {
+    "language": {
+     "TOKEN": null,
+     "Api-Key": {
+      "apikey　": -7,
+      "Device_Key": 1,
+      "Aclient_secret2": null
+     },
+     "ÉAUTH-TOKEN": {
+      "PassWord": "中文",
+      "/١ \f\u001fÅ": 1,
+      "MY-SESSION-KEY": 1.5,
+      "Aapikey　": null
+     },
+     "to ken": [
+      false
+     ]
+    },
+    "toKen": 1
+   },
+   "out": {
+    "language": {
+     "TOKEN": "***REDACTED***",
+     "Api-Key": "***REDACTED***",
+     "ÉAUTH-TOKEN": "***REDACTED***",
+     "to ken": [
+      false
+     ]
+    },
+    "toKen": "***REDACTED***"
+   }
+  },
+  {
+   "in": [
+    [
+     {
+      "İtoken": false,
+      "Client-Secret": false,
+      "\u001e۱": -7,
+      "pass​word": -7
+     },
+     -7,
+     0
+    ],
+    1
+   ],
+   "out": [
+    [
+     {
+      "İtoken": "***REDACTED***",
+      "Client-Secret": "***REDACTED***",
+      "\u001e۱": -7,
+      "pass​word": -7
+     },
+     -7,
+     0
+    ],
+    1
+   ]
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": {
+    "Api-Key　": [
+     {
+      "webhook-url": -7
+     }
+    ],
+    "-": {}
+   },
+   "out": {
+    "Api-Key　": "***REDACTED***",
+    "-": {}
+   }
+  },
+  {
+   "in": {
+    "Aclient-secret　": 1,
+    "Asession-key": "text",
+    "device--key": {
+     "&&": {
+      "to ken": "secret value",
+      "": "中文",
+      "APASSWD2": true
+     }
+    }
+   },
+   "out": {
+    "Aclient-secret　": "***REDACTED***",
+    "Asession-key": "***REDACTED***",
+    "device--key": "***REDACTED***"
+   }
+  },
+  {
+   "in": {
+    "crédential": [
+     true,
+     {
+      "api key": false,
+      "Device-Key　": "",
+      "<\rZ>": 1
+     },
+     -7
+    ]
+   },
+   "out": {
+    "crédential": [
+     true,
+     {
+      "api key": false,
+      "Device-Key　": "***REDACTED***",
+      "<\rZ>": 1
+     },
+     -7
+    ]
+   }
+  },
+  {
+   "in": 1.5,
+   "out": 1.5
+  },
+  {
+   "in": [
+    {},
+    [],
+    [],
+    {}
+   ],
+   "out": [
+    {},
+    [],
+    [],
+    {}
+   ]
+  },
+  {
+   "in": [
+    [
+     [
+      true,
+      false
+     ],
+     "中文",
+     [
+      "secret value",
+      false,
+      1.5,
+      1.5
+     ]
+    ],
+    ""
+   ],
+   "out": [
+    [
+     [
+      true,
+      false
+     ],
+     "中文",
+     [
+      "secret value",
+      false,
+      1.5,
+      1.5
+     ]
+    ],
+    ""
+   ]
+  },
+  {
+   "in": [
+    [
+     "text"
+    ],
+    1.5,
+    [
+     1,
+     "secret value",
+     false
+    ],
+    [
+     {},
+     {
+      "": "text",
+      "TOKEN": 1.5,
+      "port": 1
+     },
+     []
+    ]
+   ],
+   "out": [
+    [
+     "text"
+    ],
+    1.5,
+    [
+     1,
+     "secret value",
+     false
+    ],
+    [
+     {},
+     {
+      "": "text",
+      "TOKEN": "***REDACTED***",
+      "port": 1
+     },
+     []
+    ]
+   ]
+  },
+  {
+   "in": -7,
+   "out": -7
+  },
+  {
+   "in": [],
+   "out": []
+  },
+  {
+   "in": [
+    {
+     "api_token_rotated_at": {
+      "TOKEN": -7
+     }
+    },
+    {
+     "٠": {
+      "X_Webhook-Url-Id": 0,
+      "host": "text",
+      "Adevice-Key2": 1.5,
+      "X_Session_Key-Id": "secret value"
+     },
+     "Σſ​a": {},
+     "device‐key": "secret value"
+    },
+    [
+     [
+      null,
+      -7,
+      -7
+     ],
+     {},
+     1,
+     [
+      1.5,
+      "secret value",
+      true,
+      true
+     ]
+    ]
+   ],
+   "out": [
+    {
+     "api_token_rotated_at": "***REDACTED***"
+    },
+    {
+     "٠": {
+      "X_Webhook-Url-Id": "***REDACTED***",
+      "host": "text",
+      "Adevice-Key2": "***REDACTED***",
+      "X_Session_Key-Id": "***REDACTED***"
+     },
+     "Σſ​a": {},
+     "device‐key": "secret value"
+    },
+    [
+     [
+      null,
+      -7,
+      -7
+     ],
+     {},
+     1,
+     [
+      1.5,
+      "secret value",
+      true,
+      true
+     ]
+    ]
+   ]
+  },
+  {
+   "in": {
+    "-": false
+   },
+   "out": {
+    "-": false
+   }
+  },
+  {
+   "in": {
+    "a-p-i-k-e-y": {
+     "Apikey-Id": {
+      "": true,
+      "ｔｏｋｅｎ": true,
+      "devicekey": 1.5
+     }
+    }
+   },
+   "out": {
+    "a-p-i-k-e-y": "***REDACTED***"
+   }
+  },
+  {
+   "in": 0,
+   "out": 0
+  },
+  {
+   "in": [
+    1,
+    [
+     [
+      "中文",
+      -7,
+      true
+     ],
+     []
+    ]
+   ],
+   "out": [
+    1,
+    [
+     [
+      "中文",
+      -7,
+      true
+     ],
+     []
+    ]
+   ]
+  },
+  {
+   "in": {
+    "my-bot-token": {
+     "AUTH_TOKEN_S": -7,
+     "key": {
+      "My-Apikey_S": -7
+     },
+     "DEVICE_KEY": "",
+     "-": null
+    },
+    "a-p-i-k-e-y": {
+     "MY-PRIVATE_KEY2": {
+      "my-api-key": "secret value",
+      "language": null,
+      "sec-ret": false,
+      "CLIENT_SECRET2": false
+     },
+     "pass_-word": 1,
+     "passwd-id": [
+      "中文"
+     ]
+    },
+    "my-auth-token": {
+     " 　": "secret value",
+     "my-client-secret2": {},
+     "webhook_url_s": "中文",
+     "TOKEN": {
+      "a 　􏿿": "secret value",
+      "éwebhook_url-id": 0
+     }
+    },
+    ". bc ": [
+     [
+      true,
+      "中文"
+     ],
+     {}
+    ]
+   },
+   "out": {
+    "my-bot-token": "***REDACTED***",
+    "a-p-i-k-e-y": "***REDACTED***",
+    "my-auth-token": "***REDACTED***",
+    ". bc ": [
+     [
+      true,
+      "中文"
+     ],
+     {}
+    ]
+   }
+  },
+  {
+   "in": [
+    [
+     [
+      true
+     ],
+     []
+    ],
+    {
+     "/": true,
+     "client-secret　": [],
+     "device‐key": {
+      "pass word": "中文",
+      "DEVICE_KEY": 0,
+      "1:K": null
+     }
+    },
+    {
+     "TOKEN": {},
+     "Apassword_S": {},
+     "api_token": []
+    },
+    0
+   ],
+   "out": [
+    [
+     [
+      true
+     ],
+     []
+    ],
+    {
+     "/": true,
+     "client-secret　": "***REDACTED***",
+     "device‐key": {
+      "pass word": "中文",
+      "DEVICE_KEY": "***REDACTED***",
+      "1:K": null
+     }
+    },
+    {
+     "TOKEN": "***REDACTED***",
+     "Apassword_S": "***REDACTED***",
+     "api_token": "***REDACTED***"
+    },
+    0
+   ]
+  },
+  {
+   "in": [
+    {
+     "toKen": [],
+     "device_key": [
+      1,
+      "text",
+      "text",
+      false
+     ],
+     "my-private-key-s": [
+      null,
+      null,
+      "secret value",
+      false
+     ],
+     "": {}
+    },
+    {
+     "host": {
+      "my-api-key": false,
+      "tok": true,
+      "ıé􏿿  K": 0
+     },
+     "Apikey": [
+      1,
+      1.5
+     ],
+     "bark_url": [],
+     "PASSWORD-ID": true
+    },
+    {
+     " \u001cé\u001f": 0,
+     "": [
+      "中文",
+      0,
+      "中文",
+      "text"
+     ]
+    },
+    ""
+   ],
+   "out": [
+    {
+     "toKen": "***REDACTED***",
+     "device_key": "***REDACTED***",
+     "my-private-key-s": "***REDACTED***",
+     "": {}
+    },
+    {
+     "host": {
+      "my-api-key": "***REDACTED***",
+      "tok": true,
+      "ıé􏿿  K": 0
+     },
+     "Apikey": "***REDACTED***",
+     "bark_url": [],
+     "PASSWORD-ID": "***REDACTED***"
+    },
+    {
+     " \u001cé\u001f": 0,
+     "": [
+      "中文",
+      0,
+      "中文",
+      "text"
+     ]
+    },
+    ""
+   ]
+  },
+  {
+   "in": {
+    "X_CREDENTIAL2": 1.5,
+    "bark_url": [
+     [],
+     "text"
+    ],
+    "pass​word": true
+   },
+   "out": {
+    "X_CREDENTIAL2": "***REDACTED***",
+    "bark_url": [
+     [],
+     "text"
+    ],
+    "pass​word": true
+   }
+  },
+  {
+   "in": "secret value",
+   "out": "secret value"
+  },
+  {
+   "in": "中文",
+   "out": "中文"
+  },
+  {
+   "in": [],
+   "out": []
+  },
+  {
+   "in": {},
+   "out": {}
+  },
+  {
+   "in": "中文",
+   "out": "中文"
+  },
+  {
+   "in": [
+    [
+     {
+      "MY-AUTH_TOKEN　": -7,
+      "sec-ret": "中文",
+      "　-:": "text",
+      "épassword2": "secret value"
+     }
+    ]
+   ],
+   "out": [
+    [
+     {
+      "MY-AUTH_TOKEN　": "***REDACTED***",
+      "sec-ret": "***REDACTED***",
+      "　-:": "text",
+      "épassword2": "***REDACTED***"
+     }
+    ]
+   ]
+  },
+  {
+   "in": {
+    "X_Token　": "text"
+   },
+   "out": {
+    "X_Token　": "***REDACTED***"
+   }
+  },
+  {
+   "in": "中文",
+   "out": "中文"
+  },
+  {
+   "in": {
+    "to ken": "中文"
+   },
+   "out": {
+    "to ken": "中文"
+   }
+  },
+  {
+   "in": 0,
+   "out": 0
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": -7,
+   "out": -7
+  },
+  {
+   "in": [
+    1
+   ],
+   "out": [
+    1
+   ]
+  },
+  {
+   "in": true,
+   "out": true
+  },
+  {
+   "in": [
+    {
+     "pass_-word": [
+      "secret value",
+      false,
+      false,
+      1
+     ],
+     "Acredential　": "中文",
+     " ٠ß\u001fÅ文": null,
+     "ATOKEN　": -7
+    },
+    "中文"
+   ],
+   "out": [
+    {
+     "pass_-word": "***REDACTED***",
+     "Acredential　": "***REDACTED***",
+     " ٠ß\u001fÅ文": null,
+     "ATOKEN　": "***REDACTED***"
+    },
+    "中文"
+   ]
+  },
+  {
+   "in": {},
+   "out": {}
+  },
+  {
+   "in": true,
+   "out": true
+  },
+  {
+   "in": 0,
+   "out": 0
+  },
+  {
+   "in": false,
+   "out": false
+  },
+  {
+   "in": {
+    " K\u001c": 1.5
+   },
+   "out": {
+    " K\u001c": 1.5
+   }
+  },
+  {
+   "in": {},
+   "out": {}
+  },
+  {
+   "in": {
+    "My-Client_Secret　": [
+     [
+      1,
+      ""
+     ]
+    ],
+    "a-p-i-k-e-y": [
+     -7
+    ],
+    "pass_-word": {
+     "X_Bot_Token": true,
+     "éclient_secret": ""
+    }
+   },
+   "out": {
+    "My-Client_Secret　": "***REDACTED***",
+    "a-p-i-k-e-y": "***REDACTED***",
+    "pass_-word": "***REDACTED***"
+   }
+  },
+  {
+   "in": [
+    [],
+    [
+     [
+      1.5,
+      "中文",
+      true,
+      1
+     ]
+    ]
+   ],
+   "out": [
+    [],
+    [
+     [
+      1.5,
+      "中文",
+      true,
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "in": [
+    {
+     "DEVICE_KEY-ID": {
+      "bark_device_key": null,
+      "": true,
+      "Acredential2": -7
+     }
+    }
+   ],
+   "out": [
+    {
+     "DEVICE_KEY-ID": "***REDACTED***"
+    }
+   ]
+  },
+  {
+   "in": {
+    "DEVICE_KEY": 0,
+    "api-key-id": {},
+    "bark_url": {},
+    "İtoken": {
+     "Bot_Token": {
+      "language": "secret value"
+     },
+     "my-bot_token2": [],
+     "": -7,
+     "api_key": [
+      "text",
+      null,
+      "中文",
+      0
+     ]
+    }
+   },
+   "out": {
+    "DEVICE_KEY": "***REDACTED***",
+    "api-key-id": "***REDACTED***",
+    "bark_url": {},
+    "İtoken": "***REDACTED***"
+   }
+  },
+  {
+   "in": "中文",
+   "out": "中文"
+  },
+  {
+   "in": [
+    1,
+    [
+     "secret value"
+    ]
+   ],
+   "out": [
+    1,
+    [
+     "secret value"
+    ]
+   ]
+  },
+  {
+   "in": [
+    [
+     [
+      true,
+      "中文",
+      false,
+      1
+     ],
+     {
+      "İtoken": false,
+      "-": true
+     },
+     1,
+     [
+      false
+     ]
+    ],
+    {
+     "device‐key": [],
+     "deviceKey": "secret value"
+    },
+    [
+     [],
+     -7,
+     {
+      "b#文 ß\u001f": "中文"
+     },
+     [
+      "text",
+      0,
+      "中文"
+     ]
+    ]
+   ],
+   "out": [
+    [
+     [
+      true,
+      "中文",
+      false,
+      1
+     ],
+     {
+      "İtoken": "***REDACTED***",
+      "-": true
+     },
+     1,
+     [
+      false
+     ]
+    ],
+    {
+     "device‐key": [],
+     "deviceKey": "***REDACTED***"
+    },
+    [
+     [],
+     -7,
+     {
+      "b#文 ß\u001f": "中文"
+     },
+     [
+      "text",
+      0,
+      "中文"
+     ]
+    ]
+   ]
+  },
+  {
+   "in": true,
+   "out": true
+  },
+  {
+   "in": [
+    "secret value",
+    {
+     "secrets": {},
+     "private_key2": {
+      "a.token": 1.5,
+      "Aapi-key": false,
+      "api key": "中文",
+      "device--key": "secret value"
+     },
+     "Credentials": true
+    },
+    [
+     1.5
+    ]
+   ],
+   "out": [
+    "secret value",
+    {
+     "secrets": "***REDACTED***",
+     "private_key2": "***REDACTED***",
+     "Credentials": "***REDACTED***"
+    },
+    [
+     1.5
+    ]
+   ]
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": [],
+   "out": []
+  },
+  {
+   "in": "中文",
+   "out": "中文"
+  },
+  {
+   "in": 1.5,
+   "out": 1.5
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": {
+    "X_Webhook_Url　": {},
+    "Private_Key-Id": []
+   },
+   "out": {
+    "X_Webhook_Url　": "***REDACTED***",
+    "Private_Key-Id": "***REDACTED***"
+   }
+  },
+  {
+   "in": 0,
+   "out": 0
+  },
+  {
+   "in": [],
+   "out": []
+  },
+  {
+   "in": "",
+   "out": ""
+  },
+  {
+   "in": {
+    "key": [
+     {
+      "Api_Key2": false,
+      "api_token_rotated_at": 1
+     },
+     [],
+     [
+      "中文",
+      false,
+      1.5,
+      true
+     ]
+    ],
+    "to-ken": [
+     1.5,
+     {
+      "Api-Key": 1.5,
+      "pass​word": false,
+      "bark_device_key": "secret value",
+      "webhook-url2": "text"
+     },
+     [
+      "中文",
+      true,
+      -7,
+      -7
+     ]
+    ],
+    "pass": 0
+   },
+   "out": {
+    "key": [
+     {
+      "Api_Key2": "***REDACTED***",
+      "api_token_rotated_at": "***REDACTED***"
+     },
+     [],
+     [
+      "中文",
+      false,
+      1.5,
+      true
+     ]
+    ],
+    "to-ken": "***REDACTED***",
+    "pass": 0
+   }
+  },
+  {
+   "in": 1.5,
+   "out": 1.5
+  },
+  {
+   "in": {
+    "x_auth_token_s": [
+     [
+      ""
+     ]
+    ],
+    "_": -7,
+    "api-key": [
+     {},
+     {
+      "device--key": false,
+      "crédential": "中文",
+      "SESSION_KEY": "secret value"
+     },
+     {
+      "PassWord": null,
+      "": "",
+      "Api-Key": -7,
+      " ": 1.5
+     }
+    ],
+    "éauth-token": [
+     [
+      1,
+      "secret value",
+      "text"
+     ],
+     [
+      true
+     ],
+     {
+      "TOKEN": true,
+      "key": true,
+      "sec-ret": true
+     }
+    ]
+   },
+   "out": {
+    "x_auth_token_s": "***REDACTED***",
+    "_": -7,
+    "api-key": "***REDACTED***",
+    "éauth-token": "***REDACTED***"
+   }
+  },
+  {
+   "in": {},
+   "out": {}
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": "secret value",
+   "out": "secret value"
+  },
+  {
+   "in": {},
+   "out": {}
+  },
+  {
+   "in": {
+    "__token__": -7
+   },
+   "out": {
+    "__token__": "***REDACTED***"
+   }
+  },
+  {
+   "in": "secret value",
+   "out": "secret value"
+  },
+  {
+   "in": -7,
+   "out": -7
+  },
+  {
+   "in": {
+    "pass_-word": {
+     "DEVICE_KEY": [
+      1.5,
+      null
+     ],
+     "😀": {
+      "ÉTOKEN": 1,
+      "": -7,
+      "auth-token": "中文",
+      "日本\u001d_Å": null
+     },
+     "my-webhook-url": [
+      true,
+      "中文",
+      false,
+      1.5
+     ]
+    },
+    "api key": [],
+    "language": {
+     "secrets": false,
+     "Credentials": [
+      "中文",
+      1
+     ],
+     "́ſ/>": {
+      "devicekey": false,
+      "my-token": 1,
+      "-": 0
+     },
+     "api_token_rotated_at": 1.5
+    },
+    "session-key-id": []
+   },
+   "out": {
+    "pass_-word": "***REDACTED***",
+    "api key": [],
+    "language": {
+     "secrets": "***REDACTED***",
+     "Credentials": "***REDACTED***",
+     "́ſ/>": {
+      "devicekey": "***REDACTED***",
+      "my-token": "***REDACTED***",
+      "-": 0
+     },
+     "api_token_rotated_at": "***REDACTED***"
+    },
+    "session-key-id": "***REDACTED***"
+   }
+  },
+  {
+   "in": [
+    [
+     "中文",
+     "中文",
+     [
+      "text"
+     ],
+     false
+    ]
+   ],
+   "out": [
+    [
+     "中文",
+     "中文",
+     [
+      "text"
+     ],
+     false
+    ]
+   ]
+  },
+  {
+   "in": [
+    -7,
+    {
+     "tokens": {
+      "password　": null,
+      "tokens": false,
+      "": true
+     }
+    },
+    {
+     "api_token": {
+      "sec-ret": "text"
+     },
+     "٠KZ<": 1,
+     "한 X": [
+      true,
+      "text"
+     ]
+    }
+   ],
+   "out": [
+    -7,
+    {
+     "tokens": "***REDACTED***"
+    },
+    {
+     "api_token": "***REDACTED***",
+     "٠KZ<": 1,
+     "한 X": [
+      true,
+      "text"
+     ]
+    }
+   ]
+  },
+  {
+   "in": false,
+   "out": false
+  },
+  {
+   "in": "secret value",
+   "out": "secret value"
+  },
+  {
+   "in": {
+    "\"​\nاİ\u001e": {
+     "a-p-i-k-e-y": "中文",
+     "secrets": {},
+     "my-client_secret": ""
+    },
+    "": null,
+    "private_key-id": []
+   },
+   "out": {
+    "\"​\nاİ\u001e": {
+     "a-p-i-k-e-y": "***REDACTED***",
+     "secrets": "***REDACTED***",
+     "my-client_secret": "***REDACTED***"
+    },
+    "": null,
+    "private_key-id": "***REDACTED***"
+   }
+  },
+  {
+   "in": "中文",
+   "out": "中文"
+  },
+  {
+   "in": [
+    [],
+    null
+   ],
+   "out": [
+    [],
+    null
+   ]
+  },
+  {
+   "in": [
+    true,
+    {
+     "éauth-token": {
+      "pass": "secret value",
+      "TOKEN": "中文",
+      "to ken": "text"
+     },
+     "api_token_rotated_at": [
+      false,
+      "secret value"
+     ]
+    },
+    1,
+    {
+     "bark_url": "",
+     "Device-Key": [
+      1,
+      1,
+      "secret value",
+      "secret value"
+     ]
+    }
+   ],
+   "out": [
+    true,
+    {
+     "éauth-token": "***REDACTED***",
+     "api_token_rotated_at": "***REDACTED***"
+    },
+    1,
+    {
+     "bark_url": "",
+     "Device-Key": "***REDACTED***"
+    }
+   ]
+  },
+  {
+   "in": {},
+   "out": {}
+  },
+  {
+   "in": [
+    ""
+   ],
+   "out": [
+    ""
+   ]
+  },
+  {
+   "in": false,
+   "out": false
+  },
+  {
+   "in": {
+    "​\\K": {
+     "ｔｏｋｅｎ": {
+      "language": false
+     },
+     "webhook-url2": 1.5,
+     "Adevice-key2": [
+      true
+     ],
+     "éauth-token-id": [
+      "text"
+     ]
+    },
+    "api-key　": false,
+    "bark_device_key": [
+     false,
+     "中文",
+     false,
+     {
+      "CLIENT-SECRET": "",
+      "key": true,
+      "X_Password": "secret value",
+      "crédential": false
+     }
+    ],
+    "web_ui": {}
+   },
+   "out": {
+    "​\\K": {
+     "ｔｏｋｅｎ": {
+      "language": false
+     },
+     "webhook-url2": "***REDACTED***",
+     "Adevice-key2": "***REDACTED***",
+     "éauth-token-id": "***REDACTED***"
+    },
+    "api-key　": "***REDACTED***",
+    "bark_device_key": "***REDACTED***",
+    "web_ui": {}
+   }
+  },
+  {
+   "in": "中文",
+   "out": "中文"
+  },
+  {
+   "in": [],
+   "out": []
+  },
+  {
+   "in": true,
+   "out": true
+  },
+  {
+   "in": "secret value",
+   "out": "secret value"
+  },
+  {
+   "in": [
+    -7,
+    {},
+    true,
+    "secret value"
+   ],
+   "out": [
+    -7,
+    {},
+    true,
+    "secret value"
+   ]
+  },
+  {
+   "in": [
+    [
+     {}
+    ],
+    [
+     "",
+     {
+      "-": null
+     },
+     true,
+     {}
+    ],
+    0
+   ],
+   "out": [
+    [
+     {}
+    ],
+    [
+     "",
+     {
+      "-": null
+     },
+     true,
+     {}
+    ],
+    0
+   ]
+  },
+  {
+   "in": [],
+   "out": []
+  },
+  {
+   "in": [
+    [
+     true,
+     -7,
+     [
+      true,
+      1.5,
+      "text",
+      "中文"
+     ],
+     {}
+    ],
+    0,
+    {},
+    0
+   ],
+   "out": [
+    [
+     true,
+     -7,
+     [
+      true,
+      1.5,
+      "text",
+      "中文"
+     ],
+     {}
+    ],
+    0,
+    {},
+    0
+   ]
+  },
+  {
+   "in": "text",
+   "out": "text"
+  },
+  {
+   "in": 1,
+   "out": 1
+  },
+  {
+   "in": "text",
+   "out": "text"
+  },
+  {
+   "in": 0,
+   "out": 0
+  },
+  {
+   "in": -7,
+   "out": -7
+  },
+  {
+   "in": {
+    ">􏿿.ſ": [],
+    "device--key": true
+   },
+   "out": {
+    ">􏿿.ſ": [],
+    "device--key": "***REDACTED***"
+   }
+  },
+  {
+   "in": [
+    "",
+    [
+     0
+    ],
+    false,
+    [
+     ""
+    ]
+   ],
+   "out": [
+    "",
+    [
+     0
+    ],
+    false,
+    [
+     ""
+    ]
+   ]
+  },
+  {
+   "in": {
+    "": 1.5,
+    "۱\\１é\\": null
+   },
+   "out": {
+    "": 1.5,
+    "۱\\１é\\": null
+   }
+  },
+  {
+   "in": {
+    "İtoken": [
+     [
+      -7,
+      -7,
+      true
+     ],
+     [
+      null,
+      1.5,
+      "secret value"
+     ],
+     {
+      "": false,
+      "ACLIENT-SECRET2": true,
+      "tokens": 1.5
+     }
+    ],
+    "pass word": {
+     "İtoken": [
+      -7
+     ],
+     "a.token": {
+      "key": "secret value",
+      "日本文c‍": "",
+      "pass_-word": 1.5
+     }
+    }
+   },
+   "out": {
+    "İtoken": "***REDACTED***",
+    "pass word": {
+     "İtoken": "***REDACTED***",
+     "a.token": "***REDACTED***"
+    }
+   }
+  },
+  {
+   "in": {
+    "éclient-secret2": {
+     "": [
+      null,
+      null
+     ],
+     "pass word": "",
+     "language": null,
+     "Apassword-s": -7
+    },
+    "sec-ret": "text",
+    "0\"Y": {}
+   },
+   "out": {
+    "éclient-secret2": "***REDACTED***",
+    "sec-ret": "***REDACTED***",
+    "0\"Y": {}
+   }
+  },
+  {
+   "in": -7,
+   "out": -7
+  },
+  {
+   "in": "",
+   "out": ""
+  },
+  {
+   "in": [
+    {
+     "my-auth-token　": 0,
+     "é<": "中文",
+     "&اc0\t ": [
+      1,
+      false
+     ]
+    }
+   ],
+   "out": [
+    {
+     "my-auth-token　": "***REDACTED***",
+     "é<": "中文",
+     "&اc0\t ": [
+      1,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "in": {
+    "toKen": {
+     "Aclient-secret": false,
+     "sec-ret": null
+    },
+    "bark_url": [
+     []
+    ],
+    "api-key-id": true,
+    "host": {}
+   },
+   "out": {
+    "toKen": "***REDACTED***",
+    "bark_url": [
+     []
+    ],
+    "api-key-id": "***REDACTED***",
+    "host": {}
+   }
+  },
+  {
+   "in": {
+    "web_ui": {
+     "ß ıZ": {
+      "Webhook-Url　": 1,
+      "crédential": 1.5,
+      "ſ": 0
+     },
+     "PassWord": [
+      0,
+      1,
+      null
+     ],
+     "# Y": 0,
+     "TOKEN": []
+    },
+    "TOKEN": [],
+    "éauth_token": [
+     false,
+     1.5
+    ],
+    "my-passwd2": true
+   },
+   "out": {
+    "web_ui": {
+     "ß ıZ": {
+      "Webhook-Url　": "***REDACTED***",
+      "crédential": 1.5,
+      "ſ": 0
+     },
+     "PassWord": "***REDACTED***",
+     "# Y": 0,
+     "TOKEN": "***REDACTED***"
+    },
+    "TOKEN": "***REDACTED***",
+    "éauth_token": "***REDACTED***",
+    "my-passwd2": "***REDACTED***"
+   }
+  },
+  {
+   "in": [
+    [
+     {
+      "pass": "text",
+      "language": false,
+      "api_token": false,
+      "api key": null
+     },
+     {
+      "pass word": true
+     }
+    ],
+    [
+     -7,
+     {
+      "a.token": -7,
+      "my-token": "text",
+      " ا ": 1.5,
+      "é>>": "text"
+     },
+     [
+      -7
+     ],
+     []
+    ],
+    [
+     [
+      null,
+      "",
+      "text"
+     ],
+     true,
+     [],
+     null
+    ],
+    {
+     "__token__": "中文",
+     "private-key-id": [
+      false
+     ]
+    }
+   ],
+   "out": [
+    [
+     {
+      "pass": "text",
+      "language": false,
+      "api_token": "***REDACTED***",
+      "api key": null
+     },
+     {
+      "pass word": true
+     }
+    ],
+    [
+     -7,
+     {
+      "a.token": "***REDACTED***",
+      "my-token": "***REDACTED***",
+      " ا ": 1.5,
+      "é>>": "text"
+     },
+     [
+      -7
+     ],
+     []
+    ],
+    [
+     [
+      null,
+      "",
+      "text"
+     ],
+     true,
+     [],
+     null
+    ],
+    {
+     "__token__": "***REDACTED***",
+     "private-key-id": "***REDACTED***"
+    }
+   ]
+  },
+  {
+   "in": "secret value",
+   "out": "secret value"
+  },
+  {
+   "in": [
+    {},
+    -7
+   ],
+   "out": [
+    {},
+    -7
+   ]
+  },
+  {
+   "in": {},
+   "out": {}
+  },
+  {
+   "in": [
+    1
+   ],
+   "out": [
+    1
+   ]
+  },
+  {
+   "in": "中文",
+   "out": "中文"
+  },
+  {
+   "in": "text",
+   "out": "text"
+  },
+  {
+   "in": "",
+   "out": ""
+  },
+  {
+   "in": {
+    "PASSWORD": [
+     0
+    ],
+    "ébot-token-id": {
+     "secrets": [
+      1,
+      -7
+     ],
+     "auth_token": -7
+    },
+    "to ken": {},
+    "DEVICE_KEY": {
+     "": [
+      false
+     ],
+     "épasswd-s": true
+    }
+   },
+   "out": {
+    "PASSWORD": "***REDACTED***",
+    "ébot-token-id": "***REDACTED***",
+    "to ken": {},
+    "DEVICE_KEY": "***REDACTED***"
+   }
+  },
+  {
+   "in": {
+    "İtoken": "",
+    "bark_device_key": [
+     [
+      1,
+      true,
+      "secret value",
+      ""
+     ],
+     {
+      "device--key": 0,
+      "PassWord": "中文",
+      "AAPI_KEY": true,
+      "language": "中文"
+     },
+     {
+      "webhook_url-id": 1.5,
+      "9\\": null
+     },
+     [
+      true,
+      0
+     ]
+    ],
+    "Credentials": [
+     [
+      0,
+      "中文"
+     ],
+     -7
+    ],
+    "My-Passwd": false
+   },
+   "out": {
+    "İtoken": "***REDACTED***",
+    "bark_device_key": "***REDACTED***",
+    "Credentials": "***REDACTED***",
+    "My-Passwd": "***REDACTED***"
+   }
+  },
+  {
+   "in": [
+    {
+     "Abot-token2": [],
+     "ésecret_s": null
+    },
+    ""
+   ],
+   "out": [
+    {
+     "Abot-token2": "***REDACTED***",
+     "ésecret_s": "***REDACTED***"
+    },
+    ""
+   ]
+  },
+  {
+   "in": [
+    [
+     {
+      "host": "中文",
+      "BOT-TOKEN": "secret value",
+      "__token__": true,
+      "中\u001c": true
+     },
+     1,
+     []
+    ],
+    0
+   ],
+   "out": [
+    [
+     {
+      "host": "中文",
+      "BOT-TOKEN": "***REDACTED***",
+      "__token__": "***REDACTED***",
+      "中\u001c": true
+     },
+     1,
+     []
+    ],
+    0
+   ]
+  },
+  {
+   "in": {
+    "deviceKey": {
+     "MY-SECRET2": [],
+     "sec-ret": {
+      "tokens": 0
+     },
+     "to-ken": [
+      "secret value",
+      -7,
+      0
+     ]
+    },
+    "PassWord": 0,
+    "session-key-id": [
+     [
+      1.5,
+      true,
+      "中文",
+      "中文"
+     ]
+    ]
+   },
+   "out": {
+    "deviceKey": "***REDACTED***",
+    "PassWord": "***REDACTED***",
+    "session-key-id": "***REDACTED***"
+   }
+  },
+  {
+   "in": 0,
+   "out": 0
+  },
+  {
+   "in": {
+    "PRIVATE-KEY": "secret value",
+    "a-p-i-k-e-y": [],
+    "é": {},
+    "CLIENT_SECRET": true
+   },
+   "out": {
+    "PRIVATE-KEY": "***REDACTED***",
+    "a-p-i-k-e-y": "***REDACTED***",
+    "é": {},
+    "CLIENT_SECRET": "***REDACTED***"
+   }
+  },
+  {
+   "in": {
+    "pass": {
+     "91👨‍👩‍👧文  ": [
+      "中文",
+      1.5,
+      "secret value"
+     ],
+     "device‐key": "中文",
+     "PassWord": null
+    },
+    "CREDENTIAL-ID": {},
+    "😀\f&\u001d\u001c􏿿": "text",
+    "my-api-key": {
+     "a.token": []
+    }
+   },
+   "out": {
+    "pass": {
+     "91👨‍👩‍👧文  ": [
+      "中文",
+      1.5,
+      "secret value"
+     ],
+     "device‐key": "中文",
+     "PassWord": "***REDACTED***"
+    },
+    "CREDENTIAL-ID": "***REDACTED***",
+    "😀\f&\u001d\u001c􏿿": "text",
+    "my-api-key": "***REDACTED***"
+   }
+  },
+  {
+   "in": "secret value",
+   "out": "secret value"
+  },
+  {
+   "in": {
+    "device_key2": "中文",
+    "&Å\f日本": [
+     1,
+     [
+      -7,
+      1.5
+     ],
+     true,
+     []
+    ]
+   },
+   "out": {
+    "device_key2": "***REDACTED***",
+    "&Å\f日本": [
+     1,
+     [
+      -7,
+      1.5
+     ],
+     true,
+     []
+    ]
+   }
+  },
+  {
+   "in": [
+    {},
+    [
+     "secret value",
+     0,
+     {
+      "private_key": null
+     }
+    ],
+    {},
+    [
+     {
+      "DEVICE_KEY": false,
+      "Aapi_Key_S": "text",
+      "\n\t": 0,
+      "api_token_rotated_at": 1
+     },
+     [
+      "secret value",
+      true,
+      "",
+      ""
+     ]
+    ]
+   ],
+   "out": [
+    {},
+    [
+     "secret value",
+     0,
+     {
+      "private_key": "***REDACTED***"
+     }
+    ],
+    {},
+    [
+     {
+      "DEVICE_KEY": "***REDACTED***",
+      "Aapi_Key_S": "***REDACTED***",
+      "\n\t": 0,
+      "api_token_rotated_at": "***REDACTED***"
+     },
+     [
+      "secret value",
+      true,
+      "",
+      ""
+     ]
+    ]
+   ]
+  },
+  {
+   "in": "text",
+   "out": "text"
+  },
+  {
+   "in": [
+    [
+     -7,
+     {
+      "MY-WEBHOOK-URL_S": "",
+      "pass_-word": -7,
+      "ÉCREDENTIAL_S": true
+     },
+     {
+      "TOKEN": "secret value"
+     },
+     1.5
+    ],
+    "",
+    [
+     [
+      1.5,
+      1.5,
+      false
+     ],
+     1.5
+    ],
+    {}
+   ],
+   "out": [
+    [
+     -7,
+     {
+      "MY-WEBHOOK-URL_S": "***REDACTED***",
+      "pass_-word": "***REDACTED***",
+      "ÉCREDENTIAL_S": "***REDACTED***"
+     },
+     {
+      "TOKEN": "***REDACTED***"
+     },
+     1.5
+    ],
+    "",
+    [
+     [
+      1.5,
+      1.5,
+      false
+     ],
+     1.5
+    ],
+    {}
+   ]
+  },
+  {
+   "in": -7,
+   "out": -7
+  },
+  {
+   "in": true,
+   "out": true
+  },
+  {
+   "in": [],
+   "out": []
+  },
+  {
+   "in": [
+    ""
+   ],
+   "out": [
+    ""
+   ]
+  },
+  {
+   "in": 1.5,
+   "out": 1.5
+  },
+  {
+   "in": [
+    "中文",
+    null,
+    {
+     "pass word": [
+      true,
+      false,
+      1,
+      null
+     ],
+     "bark_device_key": [
+      "secret value",
+      0
+     ]
+    },
+    1.5
+   ],
+   "out": [
+    "中文",
+    null,
+    {
+     "pass word": [
+      true,
+      false,
+      1,
+      null
+     ],
+     "bark_device_key": "***REDACTED***"
+    },
+    1.5
+   ]
+  },
+  {
+   "in": false,
+   "out": false
+  },
+  {
+   "in": [],
+   "out": []
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": -7,
+   "out": -7
+  },
+  {
+   "in": "text",
+   "out": "text"
+  },
+  {
+   "in": [
+    [
+     null,
+     1
+    ]
+   ],
+   "out": [
+    [
+     null,
+     1
+    ]
+   ]
+  },
+  {
+   "in": {
+    "　/ı‍\u000b1": false,
+    "session-key-s": [
+     "",
+     []
+    ],
+    "": 1.5,
+    "MY-AUTH_TOKEN-ID": [
+     {
+      "device‐key": 1.5,
+      "web_ui": "中文"
+     }
+    ]
+   },
+   "out": {
+    "　/ı‍\u000b1": false,
+    "session-key-s": "***REDACTED***",
+    "": 1.5,
+    "MY-AUTH_TOKEN-ID": "***REDACTED***"
+   }
+  },
+  {
+   "in": "",
+   "out": ""
+  },
+  {
+   "in": {},
+   "out": {}
+  },
+  {
+   "in": [
+    false,
+    [
+     {
+      "﻿\u000b": "text",
+      "K?": "secret value",
+      "__token__": 1.5
+     }
+    ],
+    {
+     "X_SECRET　": null,
+     "device-key": [
+      true,
+      "text",
+      null,
+      0
+     ],
+     "MY-APIKEY": {
+      " XÅ\f'􏿿": -7
+     }
+    },
+    null
+   ],
+   "out": [
+    false,
+    [
+     {
+      "﻿\u000b": "text",
+      "K?": "secret value",
+      "__token__": "***REDACTED***"
+     }
+    ],
+    {
+     "X_SECRET　": "***REDACTED***",
+     "device-key": "***REDACTED***",
+     "MY-APIKEY": "***REDACTED***"
+    },
+    null
+   ]
+  },
+  {
+   "in": "",
+   "out": ""
+  },
+  {
+   "in": 1.5,
+   "out": 1.5
+  },
+  {
+   "in": "中文",
+   "out": "中文"
+  },
+  {
+   "in": {
+    "to ken": true,
+    "tok": [
+     "secret value",
+     [
+      false,
+      "中文",
+      "中文",
+      1
+     ],
+     1.5
+    ]
+   },
+   "out": {
+    "to ken": true,
+    "tok": [
+     "secret value",
+     [
+      false,
+      "中文",
+      "中文",
+      1
+     ],
+     1.5
+    ]
+   }
+  },
+  {
+   "in": {
+    "web_ui": "text"
+   },
+   "out": {
+    "web_ui": "text"
+   }
+  },
+  {
+   "in": {},
+   "out": {}
+  },
+  {
+   "in": [],
+   "out": []
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": {
+    "PASSWD2": [
+     null,
+     -7,
+     "secret value"
+    ],
+    "devicekey": "",
+    "Aclient-secret2": 1,
+    "Asession-key": {}
+   },
+   "out": {
+    "PASSWD2": "***REDACTED***",
+    "devicekey": "***REDACTED***",
+    "Aclient-secret2": "***REDACTED***",
+    "Asession-key": "***REDACTED***"
+   }
+  },
+  {
+   "in": {
+    "pass": 1,
+    "web_ui": 1
+   },
+   "out": {
+    "pass": 1,
+    "web_ui": 1
+   }
+  },
+  {
+   "in": [
+    1
+   ],
+   "out": [
+    1
+   ]
+  },
+  {
+   "in": {
+    "My-Session-Key_S": {
+     "Client-Secret": null
+    },
+    "api_token": true
+   },
+   "out": {
+    "My-Session-Key_S": "***REDACTED***",
+    "api_token": "***REDACTED***"
+   }
+  },
+  {
+   "in": 1,
+   "out": 1
+  },
+  {
+   "in": [
+    {
+     "crédential": [
+      -7,
+      1,
+      true,
+      -7
+     ],
+     "ÉPRIVATE_KEY2": [],
+     "a-p-i-k-e-y": {
+      "key": false,
+      "devicekey": "text",
+      " ": "secret value"
+     },
+     "client-secret　": 1.5
+    },
+    {},
+    {
+     "PassWord": [
+      1.5,
+      "text",
+      "secret value",
+      "中文"
+     ],
+     "x_auth_token　": true,
+     "Aauth_token": {}
+    },
+    ""
+   ],
+   "out": [
+    {
+     "crédential": [
+      -7,
+      1,
+      true,
+      -7
+     ],
+     "ÉPRIVATE_KEY2": "***REDACTED***",
+     "a-p-i-k-e-y": "***REDACTED***",
+     "client-secret　": "***REDACTED***"
+    },
+    {},
+    {
+     "PassWord": "***REDACTED***",
+     "x_auth_token　": "***REDACTED***",
+     "Aauth_token": "***REDACTED***"
+    },
+    ""
+   ]
+  },
+  {
+   "in": {
+    " ı<": false
+   },
+   "out": {
+    " ı<": false
+   }
+  },
+  {
+   "in": 1.5,
+   "out": 1.5
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": {
+    "Aclient-secret　": "中文",
+    "é\nbé\u001f😀": "text",
+    "b": "中文"
+   },
+   "out": {
+    "Aclient-secret　": "***REDACTED***",
+    "é\nbé\u001f😀": "text",
+    "b": "中文"
+   }
+  },
+  {
+   "in": {},
+   "out": {}
+  },
+  {
+   "in": "",
+   "out": ""
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": [
+    "secret value",
+    1.5
+   ],
+   "out": [
+    "secret value",
+    1.5
+   ]
+  },
+  {
+   "in": -7,
+   "out": -7
+  },
+  {
+   "in": {
+    "host": [
+     {
+      "CLIENT_SECRET2": 0,
+      "DEVICE-KEY-ID": null,
+      "deviceKey": -7
+     },
+     -7
+    ],
+    "éapi-key-id": []
+   },
+   "out": {
+    "host": [
+     {
+      "CLIENT_SECRET2": "***REDACTED***",
+      "DEVICE-KEY-ID": "***REDACTED***",
+      "deviceKey": "***REDACTED***"
+     },
+     -7
+    ],
+    "éapi-key-id": "***REDACTED***"
+   }
+  },
+  {
+   "in": {
+    "ｔｏｋｅｎ": [
+     null,
+     {
+      "sec-ret": 1.5,
+      "Adevice-key_s": false
+     },
+     {
+      "ｔｏｋｅｎ": "text",
+      "key": "text"
+     },
+     ""
+    ],
+    "__token__": 1
+   },
+   "out": {
+    "ｔｏｋｅｎ": [
+     null,
+     {
+      "sec-ret": "***REDACTED***",
+      "Adevice-key_s": "***REDACTED***"
+     },
+     {
+      "ｔｏｋｅｎ": "text",
+      "key": "text"
+     },
+     ""
+    ],
+    "__token__": "***REDACTED***"
+   }
+  },
+  {
+   "in": true,
+   "out": true
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": [],
+   "out": []
+  },
+  {
+   "in": [
+    [],
+    {}
+   ],
+   "out": [
+    [],
+    {}
+   ]
+  },
+  {
+   "in": [
+    [],
+    [
+     [
+      "secret value",
+      1.5
+     ],
+     {
+      "-": "中文",
+      "X_TOKEN2": 1,
+      "\u001f=\\&?": "text"
+     },
+     {
+      "host": 0,
+      "Token": true,
+      "x-session-key-id": 0
+     },
+     {}
+    ],
+    {}
+   ],
+   "out": [
+    [],
+    [
+     [
+      "secret value",
+      1.5
+     ],
+     {
+      "-": "中文",
+      "X_TOKEN2": "***REDACTED***",
+      "\u001f=\\&?": "text"
+     },
+     {
+      "host": 0,
+      "Token": "***REDACTED***",
+      "x-session-key-id": "***REDACTED***"
+     },
+     {}
+    ],
+    {}
+   ]
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": {
+    "Api-Key": 0
+   },
+   "out": {
+    "Api-Key": "***REDACTED***"
+   }
+  },
+  {
+   "in": 1,
+   "out": 1
+  },
+  {
+   "in": [
+    {},
+    [
+     "中文",
+     1
+    ],
+    {
+     "Adevice-key": [
+      true,
+      1
+     ],
+     "DEVICE_KEY": [
+      "中文"
+     ],
+     "9日本文": "中文"
+    },
+    [
+     null,
+     {},
+     1,
+     1.5
+    ]
+   ],
+   "out": [
+    {},
+    [
+     "中文",
+     1
+    ],
+    {
+     "Adevice-key": "***REDACTED***",
+     "DEVICE_KEY": "***REDACTED***",
+     "9日本文": "中文"
+    },
+    [
+     null,
+     {},
+     1,
+     1.5
+    ]
+   ]
+  },
+  {
+   "in": {
+    "İtoken": [
+     {},
+     [
+      true,
+      -7
+     ],
+     [
+      1,
+      1
+     ],
+     []
+    ]
+   },
+   "out": {
+    "İtoken": "***REDACTED***"
+   }
+  },
+  {
+   "in": "secret value",
+   "out": "secret value"
+  },
+  {
+   "in": {
+    "port": {
+     "DEVICE_KEY": {
+      "": 1,
+      "language": "text",
+      "Aapikey　": ""
+     },
+     "My-Secret": "中文",
+     "_": {
+      "secrets": null,
+      "a-p-i-k-e-y": 0
+     }
+    },
+    "credentiaı": {
+     "api_token_rotated_at": [
+      "",
+      1
+     ]
+    },
+    "x-client-secret　": [
+     [],
+     {
+      "": true
+     },
+     1
+    ]
+   },
+   "out": {
+    "port": {
+     "DEVICE_KEY": "***REDACTED***",
+     "My-Secret": "***REDACTED***",
+     "_": {
+      "secrets": "***REDACTED***",
+      "a-p-i-k-e-y": "***REDACTED***"
+     }
+    },
+    "credentiaı": {
+     "api_token_rotated_at": "***REDACTED***"
+    },
+    "x-client-secret　": "***REDACTED***"
+   }
+  },
+  {
+   "in": {
+    "ÉSECRET-ID": {
+     "bark_url": {
+      "to ken": -7
+     }
+    },
+    "x_token": true,
+    "MY-CLIENT-SECRET": ""
+   },
+   "out": {
+    "ÉSECRET-ID": "***REDACTED***",
+    "x_token": "***REDACTED***",
+    "MY-CLIENT-SECRET": "***REDACTED***"
+   }
+  },
+  {
+   "in": [
+    "中文",
+    null
+   ],
+   "out": [
+    "中文",
+    null
+   ]
+  },
+  {
+   "in": [
+    [
+     {
+      "MY-CLIENT_SECRET　": false,
+      "X_TOKEN-ID": "中文"
+     },
+     [
+      "secret value",
+      1,
+      1,
+      ""
+     ],
+     true,
+     {
+      "Device-Key": -7,
+      "Api-Key": true,
+      "éwebhook-url": 1,
+      "tok": "text"
+     }
+    ],
+    [
+     [
+      "secret value",
+      0,
+      "secret value",
+      "中文"
+     ],
+     0,
+     {
+      "x-device-key": true,
+      "": true,
+      "a.token": "secret value"
+     },
+     {
+      " ": true,
+      "PassWord": -7
+     }
+    ]
+   ],
+   "out": [
+    [
+     {
+      "MY-CLIENT_SECRET　": "***REDACTED***",
+      "X_TOKEN-ID": "***REDACTED***"
+     },
+     [
+      "secret value",
+      1,
+      1,
+      ""
+     ],
+     true,
+     {
+      "Device-Key": "***REDACTED***",
+      "Api-Key": "***REDACTED***",
+      "éwebhook-url": "***REDACTED***",
+      "tok": "text"
+     }
+    ],
+    [
+     [
+      "secret value",
+      0,
+      "secret value",
+      "中文"
+     ],
+     0,
+     {
+      "x-device-key": "***REDACTED***",
+      "": true,
+      "a.token": "***REDACTED***"
+     },
+     {
+      " ": true,
+      "PassWord": "***REDACTED***"
+     }
+    ]
+   ]
+  },
+  {
+   "in": "secret value",
+   "out": "secret value"
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": false,
+   "out": false
+  },
+  {
+   "in": "中文",
+   "out": "中文"
+  },
+  {
+   "in": "text",
+   "out": "text"
+  },
+  {
+   "in": {
+    "client-secret_s": 1
+   },
+   "out": {
+    "client-secret_s": "***REDACTED***"
+   }
+  },
+  {
+   "in": "",
+   "out": ""
+  },
+  {
+   "in": [
+    -7,
+    null,
+    [
+     "",
+     {},
+     [
+      "中文"
+     ]
+    ],
+    "中文"
+   ],
+   "out": [
+    -7,
+    null,
+    [
+     "",
+     {},
+     [
+      "中文"
+     ]
+    ],
+    "中文"
+   ]
+  },
+  {
+   "in": -7,
+   "out": -7
+  },
+  {
+   "in": "中文",
+   "out": "中文"
+  },
+  {
+   "in": [],
+   "out": []
+  },
+  {
+   "in": [],
+   "out": []
+  },
+  {
+   "in": "secret value",
+   "out": "secret value"
+  },
+  {
+   "in": {},
+   "out": {}
+  },
+  {
+   "in": [
+    [
+     1.5,
+     []
+    ],
+    1.5,
+    [
+     [
+      null,
+      0,
+      -7
+     ],
+     true
+    ],
+    {}
+   ],
+   "out": [
+    [
+     1.5,
+     []
+    ],
+    1.5,
+    [
+     [
+      null,
+      0,
+      -7
+     ],
+     true
+    ],
+    {}
+   ]
+  },
+  {
+   "in": [],
+   "out": []
+  },
+  {
+   "in": {
+    "Z&éſÅ ": 0,
+    "client_secret　": {
+     "api key": "secret value",
+     "device‐key": {
+      "x_private_key": false
+     },
+     "1Z": {
+      "TOKEN": false
+     }
+    },
+    "Abot_token　": {
+     "devicekey": {
+      "my-session-key": "",
+      "PassWord": true,
+      "pass": 0
+     },
+     "ÉCLIENT-SECRET_S": [
+      "secret value",
+      null,
+      "secret value"
+     ],
+     "TOKEN": 1,
+     "?<  ١\u001d": {
+      "to-ken": 1.5,
+      "api-key": 1.5,
+      "devicekey": 1.5,
+      "key": ""
+     }
+    },
+    "language": null
+   },
+   "out": {
+    "Z&éſÅ ": 0,
+    "client_secret　": "***REDACTED***",
+    "Abot_token　": "***REDACTED***",
+    "language": null
+   }
+  },
+  {
+   "in": [
+    true,
+    [
+     {
+      "Asession-key2": "",
+      "X_Private-Key　": 1
+     }
+    ],
+    true,
+    1.5
+   ],
+   "out": [
+    true,
+    [
+     {
+      "Asession-key2": "***REDACTED***",
+      "X_Private-Key　": "***REDACTED***"
+     }
+    ],
+    true,
+    1.5
+   ]
+  },
+  {
+   "in": "text",
+   "out": "text"
+  },
+  {
+   "in": [
+    "",
+    {},
+    false
+   ],
+   "out": [
+    "",
+    {},
+    false
+   ]
+  },
+  {
+   "in": {
+    "éwebhook-url-id": [
+     [
+      "text",
+      -7,
+      null
+     ],
+     [
+      false,
+      1.5
+     ]
+    ],
+    "Apassword-id": 1.5,
+    "__token__": [
+     [
+      "中文",
+      true
+     ],
+     false,
+     {
+      "TOKEN": true,
+      "auth_token-id": "text",
+      ">9Y\u001e é": 0
+     },
+     [
+      0,
+      "secret value"
+     ]
+    ]
+   },
+   "out": {
+    "éwebhook-url-id": "***REDACTED***",
+    "Apassword-id": "***REDACTED***",
+    "__token__": "***REDACTED***"
+   }
+  },
+  {
+   "in": [
+    {},
+    [
+     1.5,
+     "secret value",
+     [
+      1,
+      1.5
+     ]
+    ],
+    [
+     "中文",
+     {
+      "Kı👨‍👩‍👧\u001c": "secret value",
+      "toKen": 1.5,
+      "device‐key": false,
+      "ACLIENT_SECRET": "secret value"
+     },
+     {
+      "ｔｏｋｅｎ": true,
+      "ß\n Z": true,
+      "Z": 1.5
+     }
+    ]
+   ],
+   "out": [
+    {},
+    [
+     1.5,
+     "secret value",
+     [
+      1,
+      1.5
+     ]
+    ],
+    [
+     "中文",
+     {
+      "Kı👨‍👩‍👧\u001c": "secret value",
+      "toKen": "***REDACTED***",
+      "device‐key": false,
+      "ACLIENT_SECRET": "***REDACTED***"
+     },
+     {
+      "ｔｏｋｅｎ": true,
+      "ß\n Z": true,
+      "Z": 1.5
+     }
+    ]
+   ]
+  },
+  {
+   "in": [
+    [
+     [
+      "text"
+     ],
+     -7,
+     1.5
+    ],
+    [
+     0,
+     [
+      null,
+      "中文",
+      1.5,
+      -7
+     ]
+    ]
+   ],
+   "out": [
+    [
+     [
+      "text"
+     ],
+     -7,
+     1.5
+    ],
+    [
+     0,
+     [
+      null,
+      "中文",
+      1.5,
+      -7
+     ]
+    ]
+   ]
+  },
+  {
+   "in": -7,
+   "out": -7
+  },
+  {
+   "in": 1,
+   "out": 1
+  },
+  {
+   "in": "text",
+   "out": "text"
+  }
+ ]
+}

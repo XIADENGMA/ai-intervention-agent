@@ -1,10 +1,9 @@
 //! The main page for each setting that changes it, replayed from the Python goldens.
 //!
-//! The `web` command does not read the config file yet, so the contract scenarios that put a page
-//! setting into the config file are listed in `contract/pending.txt`. These tests give the same
-//! setting to the page as a `Config` value and replay the same scenario steps in process. The
-//! answers must match the golden file that the Python oracle recorded. When the config loader
-//! lands, the scenarios leave the pending list and these tests keep the check fast.
+//! The contract suite runs the scenarios that put a page setting into the config file against the
+//! real server. These tests give the same setting to the page as a `Config` value and replay the
+//! same scenario steps in process, so a page that ignores a setting fails in a second and without
+//! a server. The answers must match the golden file that the Python oracle recorded.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;

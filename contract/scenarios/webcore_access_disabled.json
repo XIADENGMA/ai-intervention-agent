@@ -1,0 +1,39 @@
+{
+  "name": "webcore_access_disabled",
+  "about": "access_control_enabled = false lets everyone in, blocked or not.",
+  "config": {
+    "network_security": {
+      "access_control_enabled": false,
+      "allowed_networks": [
+        "10.0.0.0/8"
+      ],
+      "blocked_ips": [
+        "127.0.0.1",
+        "10.9.9.9"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "direct",
+      "path": "/api/health"
+    },
+    {
+      "op": "request",
+      "id": "via_blocked",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_outside",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "8.8.8.8"
+      }
+    }
+  ]
+}

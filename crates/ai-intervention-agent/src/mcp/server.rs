@@ -1,0 +1,169 @@
+//! The MCP server process: the parts wired together, and the loop on stdin and stdout.
+
+use std::sync::Arc;
+
+use tracing_subscriber::layer::SubscriberExt;
+use tracing_subscriber::util::SubscriberInitExt;
+use tracing_subscriber::{EnvFilter, Layer};
+
+use super::config_file::{ConfigFile, ConfigSource};
+use super::feedback::{FeedbackParts, FeedbackService, Timings};
+use super::local_images::{LocalImages, PassThrough};
+use super::logring::LogRing;
+use super::notifier::{NewTaskNotifier, NoNotifier};
+use super::protocol::{MIDDLEWARE, SERVER_NAME, SERVER_VERSION};
+use super::rpc::{Server, ServerParts};
+use super::server_info::{ErrorStats, InfoSource};
+use super::web_client::WebClient;
+use super::webui::{AttachOnly, EnvLookup, WebUiProvider, process_env};
+
+/// The logger name of the process-level messages.
+pub const LOGGER: &str = "ai_intervention_agent.server";
+
+/// Exit status of a process that a SIGTERM stopped, as a shell reports it.
+const EXIT_SIGTERM: i32 = 143;
+
+/// Everything the server needs from outside.
+pub struct Assembly {
+    pub config: Arc<dyn ConfigSource>,
+    pub env: EnvLookup,
+    pub http: WebClient,
+    pub provider: Arc<dyn WebUiProvider>,
+    pub notifier: Arc<dyn NewTaskNotifier>,
+    pub images: Arc<dyn LocalImages>,
+    pub ring: Arc<LogRing>,
+    pub timings: Timings,
+}
+
+/// Build the server from its parts.
+pub fn assemble(parts: Assembly) -> Arc<Server> {
+    let feedback = FeedbackService::new(FeedbackParts {
+        provider: parts.provider,
+        http: parts.http.clone(),
+        config: Arc::clone(&parts.config),
+        env: Arc::clone(&parts.env),
+        notifier: parts.notifier,
+        images: parts.images,
+        timings: parts.timings,
+    });
+    let errors = ErrorStats::new();
+    let info = InfoSource::new(
+        parts.config,
+        parts.env,
+        parts.http,
+        Arc::clone(&feedback),
+        parts.ring,
+        Arc::clone(&errors),
+    );
+    Server::new(ServerParts {
+        feedback,
+        info,
+        errors,
+    })
+}
+
+/// Log to stderr as `RUST_LOG` says, warnings and above by default, and keep the last warnings
+/// and errors in the ring for the info resource. stdout belongs to the protocol.
+pub fn init_tracing(ring: &Arc<LogRing>) {
+    let filter = EnvFilter::try_from_env("RUST_LOG").unwrap_or_else(|_| EnvFilter::new("warn"));
+    let stderr = tracing_subscriber::fmt::layer()
+        .with_writer(std::io::stderr)
+        .with_ansi(false)
+        .with_filter(filter);
+    // A second call in one process (a test, say) keeps the first subscriber.
+    let _ = tracing_subscriber::registry()
+        .with(ring.layer())
+        .with(stderr)
+        .try_init();
+}
+
+fn boot_line() -> String {
+    format!(
+        "event=server.boot version={SERVER_VERSION} transport=stdio mcp_name='{SERVER_NAME}' middleware={}",
+        MIDDLEWARE.join(",")
+    )
+}
+
+async fn stop_signal() -> i32 {
+    #[cfg(unix)]
+    {
+        use tokio::signal::unix::{SignalKind, signal};
+        let (Ok(mut terminate), Ok(mut interrupt)) = (
+            signal(SignalKind::terminate()),
+            signal(SignalKind::interrupt()),
+        ) else {
+            return std::future::pending().await;
+        };
+        tokio::select! {
+            _ = terminate.recv() => EXIT_SIGTERM,
+            _ = interrupt.recv() => 0,
+        }
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = tokio::signal::ctrl_c().await;
+        0
+    }
+}
+
+/// Run the MCP server on this process's stdin and stdout. The result is the exit status.
+pub async fn run_stdio() -> i32 {
+    let ring = LogRing::new();
+    init_tracing(&ring);
+
+    let config: Arc<dyn ConfigSource> = Arc::new(ConfigFile::locate());
+    let env = process_env();
+    let http = match WebClient::new() {
+        Ok(http) => http,
+        Err(err) => {
+            tracing::error!(target: LOGGER, "无法创建 HTTP 客户端: {err}");
+            return 1;
+        }
+    };
+    let provider = match AttachOnly::new(Arc::clone(&config), Arc::clone(&env), http.clone()) {
+        Ok(provider) => Arc::new(provider),
+        Err(err) => {
+            tracing::error!(target: LOGGER, "无法创建 Web UI 租约客户端: {err}");
+            return 1;
+        }
+    };
+    tracing::warn!(target: LOGGER, "{}", boot_line());
+
+    let server = assemble(Assembly {
+        config,
+        env,
+        http,
+        provider,
+        notifier: Arc::new(NoNotifier),
+        images: Arc::new(PassThrough),
+        ring,
+        timings: Timings::default(),
+    });
+    tokio::select! {
+        () = server.serve(tokio::io::stdin(), tokio::io::stdout()) => 0,
+        code = stop_signal() => {
+            tracing::info!(target: LOGGER, "收到停止信号，正在关闭服务器");
+            server.shutdown().await;
+            code
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_boot_line_names_the_version_and_the_middleware_in_order() {
+        assert_eq!(
+            boot_line(),
+            format!(
+                "event=server.boot version={SERVER_VERSION} transport=stdio \
+                 mcp_name='AI Intervention Agent MCP' \
+                 middleware=ErrorHandlingMiddleware,RateLimitingMiddleware,\
+                 ToolCallCounterMiddleware,DereferenceRefsMiddleware,TimingMiddleware,\
+                 LoggingMiddleware"
+            )
+        );
+    }
+}

@@ -1,0 +1,190 @@
+{
+  "name": "webcore_hosts_configured",
+  "about": "Hosts from trusted_hosts, external_base_url and the mDNS name.",
+  "server_args": [
+    "--mdns-hostname",
+    "myhost",
+    "--trusted-hosts",
+    "proxy.example, tunnel.example:8443,Mixed.Example,[2001:db8::1],*.wild.example,0.0.0.0,,",
+    "--external-base-url",
+    "https://public.example:9443/base"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "get_proxy",
+      "path": "/api/health",
+      "headers": {
+        "Host": "proxy.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_proxy_port",
+      "path": "/api/time",
+      "headers": {
+        "Host": "proxy.example:1234"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_proxy_upper",
+      "path": "/api/capabilities",
+      "headers": {
+        "Host": "PROXY.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_tunnel_exact",
+      "path": "/api/health",
+      "headers": {
+        "Host": "tunnel.example:8443"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_tunnel_bare",
+      "path": "/api/time",
+      "headers": {
+        "Host": "tunnel.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_tunnel_other_port",
+      "path": "/api/capabilities",
+      "headers": {
+        "Host": "tunnel.example:1"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_mixed_entry",
+      "path": "/api/health",
+      "headers": {
+        "Host": "Mixed.Example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_mixed_lower",
+      "path": "/api/time",
+      "headers": {
+        "Host": "mixed.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_ipv6_entry",
+      "path": "/api/capabilities",
+      "headers": {
+        "Host": "[2001:db8::1]:{{port}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_ipv6_entry_bare",
+      "path": "/api/health",
+      "headers": {
+        "Host": "[2001:db8::1]"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_external",
+      "path": "/api/time",
+      "headers": {
+        "Host": "public.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_external_port",
+      "path": "/api/capabilities",
+      "headers": {
+        "Host": "public.example:9443"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_external_upper",
+      "path": "/api/health",
+      "headers": {
+        "Host": "Public.Example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_external_base_path",
+      "path": "/api/time",
+      "headers": {
+        "Host": "base"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_mdns",
+      "path": "/api/capabilities",
+      "headers": {
+        "Host": "myhost.local"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_mdns_bare",
+      "path": "/api/health",
+      "headers": {
+        "Host": "myhost"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_mdns_upper",
+      "path": "/api/time",
+      "headers": {
+        "Host": "MYHOST.local"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_default_mdns",
+      "path": "/api/capabilities",
+      "headers": {
+        "Host": "ai.local"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_evil",
+      "path": "/api/health",
+      "headers": {
+        "Host": "evil.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_wildcard_entry",
+      "path": "/api/time",
+      "headers": {
+        "Host": "sub.proxy.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_loopback",
+      "path": "/api/capabilities",
+      "headers": {
+        "Host": "127.0.0.1:{{port}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_localhost",
+      "path": "/api/health",
+      "headers": {
+        "Host": "localhost"
+      }
+    }
+  ]
+}

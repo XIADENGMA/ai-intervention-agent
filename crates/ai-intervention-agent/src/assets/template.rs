@@ -21,12 +21,10 @@ use minijinja::{AutoEscape, Environment, Error, ErrorKind, escape_formatter};
 use super::embedded::Root;
 use super::routing::escape_html;
 use crate::pycompat;
+use crate::web::body::MAX_TEXT_FIELD_BYTES;
 
 /// `GITHUB_URL` of `web_ui.py`.
 pub const GITHUB_URL: &str = "https://github.com/XIADENGMA/ai-intervention-agent";
-
-/// `MAX_TEXT_FIELD_BYTES`: the limit of one text field. The page counts the answer against it.
-pub const MAX_TEXT_FIELD_BYTES: u64 = 500_000;
 
 /// `_RTL_LANG_PREFIXES`: the primary language subtags written right to left.
 const RTL_LANG_PREFIXES: [&str; 12] = [

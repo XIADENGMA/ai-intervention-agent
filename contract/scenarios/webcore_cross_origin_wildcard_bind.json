@@ -1,0 +1,61 @@
+{
+  "name": "webcore_cross_origin_wildcard_bind",
+  "about": "On a 0.0.0.0 Web UI the same-origin rule still follows the Host header.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-token-0123456789"
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "same",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://127.0.0.1:{{port}}"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "listen_address",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://0.0.0.0:{{port}}"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "evil",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "none",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    }
+  ]
+}

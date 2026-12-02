@@ -1,0 +1,136 @@
+{
+  "name": "mcp_initialize_invalid",
+  "about": "An initialize with bad params is answered with the validation text of the Python SDK.",
+  "web_ui": "absent",
+  "handshake": false,
+  "steps": [
+    {
+      "op": "send",
+      "id": "no_params",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize"
+      }
+    },
+    {
+      "op": "send",
+      "id": "empty_params",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "initialize",
+        "params": {}
+      }
+    },
+    {
+      "op": "send",
+      "id": "version_number",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": 5,
+          "capabilities": {},
+          "clientInfo": {
+            "name": "c",
+            "version": "1"
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "capabilities_text",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": "x",
+          "clientInfo": {
+            "name": "c",
+            "version": "1"
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "no_client_info",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {}
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "client_info_text",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {},
+          "clientInfo": "c"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "client_info_gaps",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {},
+          "clientInfo": {}
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "params_list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "method": "initialize",
+        "params": []
+      },
+      "wait": false,
+      "timeout_ms": 1000
+    },
+    {
+      "op": "settle",
+      "id": "params_list_quiet",
+      "ms": 400
+    },
+    {
+      "op": "send",
+      "id": "valid",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "contract",
+            "version": "1"
+          }
+        }
+      }
+    }
+  ]
+}

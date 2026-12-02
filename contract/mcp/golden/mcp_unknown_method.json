@@ -1,0 +1,261 @@
+{
+  "scenario": "mcp_unknown_method",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "unknown",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "nope/nope"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "error": {
+            "code": -32601,
+            "message": "Method not found",
+            "data": "nope/nope"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "unknown_with_params",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "nope/nope",
+        "params": {
+          "a": 1
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "error": {
+            "code": -32601,
+            "message": "Method not found",
+            "data": "nope/nope"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "unknown_notification",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "nope/notification",
+        "params": {
+          "a": 1
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "prompts_get",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "prompts/get",
+        "params": {
+          "name": "x"
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 12,
+          "error": {
+            "code": -32001,
+            "message": "Not found: Unknown prompt: 'x'"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "prompts_get_no_name",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "prompts/get",
+        "params": {}
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 13,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for GetPromptRequest\nparams.name\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "subscribe",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "resources/subscribe",
+        "params": {
+          "uri": "aiia://server/info"
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 14,
+          "error": {
+            "code": -32601,
+            "message": "Method not found",
+            "data": "resources/subscribe"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "unsubscribe",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "resources/unsubscribe",
+        "params": {
+          "uri": "aiia://server/info"
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 15,
+          "error": {
+            "code": -32601,
+            "message": "Method not found",
+            "data": "resources/unsubscribe"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "complete",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "completion/complete",
+        "params": {}
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 16,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 2 validation errors for CompleteRequest\nparams.argument\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nparams.ref\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "set_level_bad",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 17,
+        "method": "logging/setLevel",
+        "params": {
+          "level": "loud"
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 17,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for SetLevelRequest\nparams.level\n  Input should be 'alert', 'critical', 'debug', 'emergency', 'error', 'info', 'notice' or 'warning' [type=literal_error, input_value='loud', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "set_level_missing",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 18,
+        "method": "logging/setLevel",
+        "params": {}
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 18,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for SetLevelRequest\nparams.level\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "set_level",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 19,
+        "method": "logging/setLevel",
+        "params": {
+          "level": "info"
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 19,
+          "result": {}
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "roots_changed",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/roots/list_changed"
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "ping",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 20,
+        "method": "ping"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 20,
+          "result": {}
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

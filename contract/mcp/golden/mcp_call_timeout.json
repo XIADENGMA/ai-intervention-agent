@@ -1,0 +1,112 @@
+{
+  "scenario": "mcp_call_timeout",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "call",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Anybody there?"
+          }
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "waiting",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <var:task_id>",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "message_len": 14,
+                "options_count": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Waiting for human feedback on task <var:task_id>",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "web_ui_host": "127.0.0.1",
+                "web_ui_port": "<port>"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "recv",
+      "step": "result",
+      "replies": [],
+      "timed_out": true
+    },
+    {
+      "kind": "http",
+      "step": "task",
+      "method": "GET",
+      "path": "/api/tasks/<var:task_id>",
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "server_time": 0,
+          "success": true,
+          "task": {
+            "auto_resubmit_timeout": 240,
+            "created_at": "<timestamp>",
+            "deadline": 0,
+            "feedback_placeholder": null,
+            "header_label": null,
+            "iteration_label": null,
+            "loop_id": null,
+            "loop_objective": null,
+            "loop_phase": null,
+            "predefined_options": [],
+            "predefined_options_defaults": [],
+            "prompt": "Anybody there?",
+            "remaining_time": 0,
+            "result": null,
+            "status": "active",
+            "success_criteria": null,
+            "task_id": "<var:task_id>"
+          }
+        }
+      }
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "error": {
+            "code": -32000,
+            "message": "Connection closed"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -17,7 +17,6 @@
     {"op": "request", "id": "get-encoded", "path": "/static/css//prism%2Ecss"},
     {"op": "request", "id": "get-non-ascii", "path": "/sounds//deng%5B%E5%99%94%5D.mp3"},
     {"op": "request", "id": "head-css", "method": "HEAD", "path": "/static//css/prism.css"},
-    {"op": "request", "id": "options-css", "method": "OPTIONS", "path": "/static//css/prism.css"},
     {"op": "request", "id": "host-localhost", "path": "/static//css/prism.css", "headers": {"Host": "localhost:{{port}}"}},
     {"op": "request", "id": "host-localhost-bare", "path": "/static//css/prism.css", "headers": {"Host": "localhost"}},
     {"op": "request", "id": "host-loopback-bare", "path": "/static//css/prism.css", "headers": {"Host": "127.0.0.1"}},

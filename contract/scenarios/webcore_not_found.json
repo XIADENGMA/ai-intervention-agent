@@ -1,0 +1,262 @@
+{
+  "name": "webcore_not_found",
+  "about": "Unknown paths: HTML page or JSON, by path and Accept.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "page_html",
+      "path": "/nope",
+      "headers": {
+        "Accept": "text/html"
+      }
+    },
+    {
+      "op": "request",
+      "id": "page_default",
+      "path": "/nope",
+      "headers": {
+        "Accept": "*/*"
+      }
+    },
+    {
+      "op": "request",
+      "id": "page_json",
+      "path": "/nope",
+      "headers": {
+        "Accept": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "page_json_plus",
+      "path": "/nope",
+      "headers": {
+        "Accept": "application/vnd.api+json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "page_html_before_json",
+      "path": "/nope",
+      "headers": {
+        "Accept": "text/html, application/json;q=0.9"
+      }
+    },
+    {
+      "op": "request",
+      "id": "page_json_before_html",
+      "path": "/nope",
+      "headers": {
+        "Accept": "application/json, text/html;q=0.9"
+      }
+    },
+    {
+      "op": "request",
+      "id": "page_json_weighted_up",
+      "path": "/nope",
+      "headers": {
+        "Accept": "text/html;q=0.1, application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "page_wildcard_then_json",
+      "path": "/nope",
+      "headers": {
+        "Accept": "*/*;q=0.5, application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "page_text_star",
+      "path": "/nope",
+      "headers": {
+        "Accept": "text/*"
+      }
+    },
+    {
+      "op": "request",
+      "id": "page_application_star",
+      "path": "/nope",
+      "headers": {
+        "Accept": "application/*"
+      }
+    },
+    {
+      "op": "request",
+      "id": "page_json_zero",
+      "path": "/nope",
+      "headers": {
+        "Accept": "application/json;q=0, text/html"
+      }
+    },
+    {
+      "op": "request",
+      "id": "page_garbage",
+      "path": "/nope",
+      "headers": {
+        "Accept": "not a mime type"
+      }
+    },
+    {
+      "op": "request",
+      "id": "page_empty",
+      "path": "/nope",
+      "headers": {
+        "Accept": ""
+      }
+    },
+    {
+      "op": "request",
+      "id": "api_html",
+      "path": "/api/nope",
+      "headers": {
+        "Accept": "text/html"
+      }
+    },
+    {
+      "op": "request",
+      "id": "api_default",
+      "path": "/api/nope",
+      "headers": {
+        "Accept": "*/*"
+      }
+    },
+    {
+      "op": "request",
+      "id": "api_json",
+      "path": "/api/nope",
+      "headers": {
+        "Accept": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "api_json_plus",
+      "path": "/api/nope",
+      "headers": {
+        "Accept": "application/vnd.api+json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "metrics",
+      "path": "/metrics"
+    },
+    {
+      "op": "request",
+      "id": "metrics_sub",
+      "path": "/metrics/x"
+    },
+    {
+      "op": "request",
+      "id": "metrics_upper",
+      "path": "/METRICS"
+    },
+    {
+      "op": "request",
+      "id": "api_root",
+      "path": "/api/"
+    },
+    {
+      "op": "request",
+      "id": "api_bare",
+      "path": "/api"
+    },
+    {
+      "op": "request",
+      "id": "api_prefix_like",
+      "path": "/apix/nope"
+    },
+    {
+      "op": "request",
+      "id": "trailing_slash",
+      "path": "/api/health/"
+    },
+    {
+      "op": "request",
+      "id": "script_in_path",
+      "path": "/%3Cscript%3Ealert(1)%3C/script%3E"
+    },
+    {
+      "op": "request",
+      "id": "quotes_in_path",
+      "path": "/a'b\"c&d"
+    },
+    {
+      "op": "request",
+      "id": "space_in_path",
+      "path": "/a%20b"
+    },
+    {
+      "op": "request",
+      "id": "unicode_path",
+      "path": "/%E4%B8%AD%E6%96%87"
+    },
+    {
+      "op": "request",
+      "id": "invalid_utf8_path",
+      "path": "/%FF%FE"
+    },
+    {
+      "op": "request",
+      "id": "lone_continuation_path",
+      "path": "/a%80b"
+    },
+    {
+      "op": "request",
+      "id": "query_is_not_the_path",
+      "path": "/nope?x=1&y=%3Cb%3E"
+    },
+    {
+      "op": "request",
+      "id": "long_path",
+      "path": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "op": "request",
+      "id": "head_missing",
+      "path": "/nope",
+      "method": "HEAD"
+    },
+    {
+      "op": "request",
+      "id": "post_missing",
+      "path": "/nope",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_missing_api",
+      "path": "/api/nope",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "zh_page",
+      "path": "/nope",
+      "headers": {
+        "Accept": "text/html",
+        "Accept-Language": "zh-CN"
+      }
+    },
+    {
+      "op": "request",
+      "id": "missing_dotted",
+      "path": "/.env"
+    },
+    {
+      "op": "request",
+      "id": "missing_double_dot_encoded",
+      "path": "/%2e%2e/etc/passwd"
+    }
+  ]
+}

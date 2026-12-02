@@ -6,10 +6,10 @@
 
 use axum::Router;
 use axum::body::Bytes;
-use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
+use axum::http::StatusCode;
 
-use super::static_files::{bare, file_route};
-use crate::assets::serve::{Ask, Sent};
+use super::static_files::file_route;
+use crate::assets::serve::{Ask, SendError, Sent};
 use crate::assets::template::{self, Index};
 use crate::web::limiter::Policy;
 use crate::web::state::AppState;
@@ -21,7 +21,7 @@ pub fn routes() -> Router<AppState> {
 }
 
 /// `index()`: `web_ui.html` with the language and the banner state from the settings.
-pub(super) fn index(state: &AppState, nonce: &str, ask: &Ask) -> Sent {
+pub(super) fn index(state: &AppState, nonce: &str, ask: &Ask) -> Result<Sent, SendError> {
     let config = state.config.snapshot();
     page(
         template::render_index(&Index {
@@ -35,37 +35,22 @@ pub(super) fn index(state: &AppState, nonce: &str, ask: &Ask) -> Sent {
 
 /// `serve_offline_html()`: the page that the service worker shows when the server is away. It may
 /// be cached for ten minutes.
-pub(super) fn offline(nonce: &str, ask: &Ask) -> Sent {
-    let mut sent = page(template::render_offline(nonce), ask);
-    if sent.status == StatusCode::OK {
-        sent.set("cache-control", "public, max-age=600");
-    }
-    sent
+pub(super) fn offline(nonce: &str, ask: &Ask) -> Result<Sent, SendError> {
+    let mut sent = page(template::render_offline(nonce), ask)?;
+    sent.set("cache-control", "public, max-age=600");
+    Ok(sent)
 }
 
 /// A rendered page as an answer held in memory. A template that fails is a 500, which the web
 /// core dresses as its error page.
-fn page(rendered: Result<String, minijinja::Error>, ask: &Ask) -> Sent {
-    match rendered {
-        Ok(html) => {
-            let mut headers = HeaderMap::new();
-            headers.insert(
-                header::CONTENT_TYPE,
-                HeaderValue::from_static("text/html; charset=utf-8"),
-            );
-            headers.insert(header::CONTENT_LENGTH, HeaderValue::from(html.len()));
-            Sent {
-                status: StatusCode::OK,
-                headers,
-                body: Bytes::from(html),
-                head: ask.head,
-                streamed: false,
-                endpoint_static: false,
-            }
-        }
-        Err(error) => {
-            tracing::error!(%error, "a page template failed to render");
-            bare(StatusCode::INTERNAL_SERVER_ERROR, ask)
-        }
-    }
+fn page(rendered: Result<String, minijinja::Error>, ask: &Ask) -> Result<Sent, SendError> {
+    let html = rendered.map_err(|error| {
+        tracing::error!(%error, "a page template failed to render");
+        SendError::Render
+    })?;
+    let mut sent = Sent::new(StatusCode::OK, ask.head);
+    sent.set("content-type", "text/html; charset=utf-8");
+    sent.set("content-length", &html.len().to_string());
+    sent.body = Bytes::from(html);
+    Ok(sent)
 }

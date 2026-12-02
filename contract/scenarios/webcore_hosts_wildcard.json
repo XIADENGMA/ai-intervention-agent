@@ -1,0 +1,78 @@
+{
+  "name": "webcore_hosts_wildcard",
+  "about": "A Web UI that listens on 0.0.0.0: the loopback names, and no Host header at all.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-token-0123456789"
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "loopback",
+      "path": "/api/health",
+      "headers": {
+        "Host": "127.0.0.1:{{port}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "localhost",
+      "path": "/api/time",
+      "headers": {
+        "Host": "localhost:{{port}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "listen_address",
+      "path": "/api/capabilities",
+      "headers": {
+        "Host": "0.0.0.0:{{port}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "listen_address_bare",
+      "path": "/api/health",
+      "headers": {
+        "Host": "0.0.0.0"
+      }
+    },
+    {
+      "op": "request",
+      "id": "evil",
+      "path": "/api/time",
+      "headers": {
+        "Host": "evil.example"
+      }
+    },
+    {
+      "op": "raw",
+      "id": "no_host",
+      "text": "GET /api/health HTTP/1.1\r\nConnection: close\r\n\r\n"
+    },
+    {
+      "op": "raw",
+      "id": "no_host_http10",
+      "text": "GET /api/time HTTP/1.0\r\n\r\n"
+    },
+    {
+      "op": "raw",
+      "id": "no_host_missing_path",
+      "text": "GET /nope HTTP/1.1\r\nConnection: close\r\n\r\n"
+    },
+    {
+      "op": "raw",
+      "id": "no_host_write",
+      "text": "POST /api/session HTTP/1.1\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}"
+    }
+  ]
+}

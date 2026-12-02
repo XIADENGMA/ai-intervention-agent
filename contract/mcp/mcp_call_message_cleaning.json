@@ -1,0 +1,168 @@
+{
+  "name": "mcp_call_message_cleaning",
+  "about": "Messages with white space, line breaks and markdown reach the Web UI as the Python server cleans them.",
+  "steps": [
+    {
+      "op": "send",
+      "id": "padded",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "  \n  padded text \t\n"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "find_padded",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting_padded",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "http",
+      "id": "task_padded",
+      "path": "/api/tasks/{{task_id}}"
+    },
+    {
+      "op": "http",
+      "id": "answer_padded",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "a"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result_padded",
+      "response_to": 10,
+      "timeout_ms": 20000
+    },
+    {
+      "op": "send",
+      "id": "crlf",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "line one\r\nline two\rline three"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "find_crlf",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting_crlf",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "http",
+      "id": "task_crlf",
+      "path": "/api/tasks/{{task_id}}"
+    },
+    {
+      "op": "http",
+      "id": "answer_crlf",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "b"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result_crlf",
+      "response_to": 11,
+      "timeout_ms": 20000
+    },
+    {
+      "op": "send",
+      "id": "unicode",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "日本語 ́ emoji 🎉   sep  nel ﻿ bom"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "find_unicode",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting_unicode",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "http",
+      "id": "task_unicode",
+      "path": "/api/tasks/{{task_id}}"
+    },
+    {
+      "op": "http",
+      "id": "answer_unicode",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "c"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result_unicode",
+      "response_to": 12,
+      "timeout_ms": 20000
+    }
+  ]
+}

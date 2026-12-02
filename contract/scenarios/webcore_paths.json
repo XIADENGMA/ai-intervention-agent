@@ -1,0 +1,171 @@
+{
+  "name": "webcore_paths",
+  "about": "How the request path is read: slashes, escapes, case and the query.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "double_slash_start",
+      "path": "//api/health"
+    },
+    {
+      "op": "request",
+      "id": "triple_slash_start",
+      "path": "///api/time"
+    },
+    {
+      "op": "request",
+      "id": "double_slash_inside",
+      "path": "/api//health"
+    },
+    {
+      "op": "request",
+      "id": "double_slash_inside_query",
+      "path": "/api//capabilities?x=%3Cb%3E&y=1"
+    },
+    {
+      "op": "request",
+      "id": "many_slashes_inside",
+      "path": "/api////time"
+    },
+    {
+      "op": "request",
+      "id": "double_slash_inside_post",
+      "path": "/api//health",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "double_slash_inside_head",
+      "path": "/api//health",
+      "method": "HEAD"
+    },
+    {
+      "op": "request",
+      "id": "double_slash_inside_options",
+      "path": "/api//health",
+      "method": "OPTIONS"
+    },
+    {
+      "op": "request",
+      "id": "double_slash_unknown",
+      "path": "/api//nope"
+    },
+    {
+      "op": "request",
+      "id": "double_slash_page",
+      "path": "/a//b",
+      "headers": {
+        "Accept": "text/html"
+      }
+    },
+    {
+      "op": "request",
+      "id": "double_slash_escaped_inside",
+      "path": "/api//%68ealth"
+    },
+    {
+      "op": "request",
+      "id": "double_slash_unicode",
+      "path": "/api//%E4%B8%AD"
+    },
+    {
+      "op": "request",
+      "id": "double_slash_trailing",
+      "path": "/api/health//"
+    },
+    {
+      "op": "request",
+      "id": "escaped_letter",
+      "path": "/api/%68ealth"
+    },
+    {
+      "op": "request",
+      "id": "escaped_slash",
+      "path": "/api%2Ftime"
+    },
+    {
+      "op": "request",
+      "id": "escaped_slash_upper_hex",
+      "path": "/api%2fcapabilities"
+    },
+    {
+      "op": "request",
+      "id": "query",
+      "path": "/api/health?x=1&y=2"
+    },
+    {
+      "op": "request",
+      "id": "empty_query",
+      "path": "/api/time?"
+    },
+    {
+      "op": "request",
+      "id": "matrix",
+      "path": "/api/health;a=b"
+    },
+    {
+      "op": "request",
+      "id": "upper",
+      "path": "/API/health"
+    },
+    {
+      "op": "request",
+      "id": "mixed",
+      "path": "/api/Health"
+    },
+    {
+      "op": "request",
+      "id": "trailing",
+      "path": "/api/health/"
+    },
+    {
+      "op": "request",
+      "id": "percent_alone",
+      "path": "/api/health%"
+    },
+    {
+      "op": "request",
+      "id": "plus",
+      "path": "/api/he+alth"
+    },
+    {
+      "op": "request",
+      "id": "star_path",
+      "path": "/*"
+    },
+    {
+      "op": "raw",
+      "id": "absolute_form_trusted",
+      "text": "GET http://127.0.0.1:{{port}}/api/capabilities HTTP/1.1\r\nHost: 127.0.0.1:{{port}}\r\nConnection: close\r\n\r\n"
+    },
+    {
+      "op": "raw",
+      "id": "absolute_form_other_host",
+      "text": "GET http://evil.example/api/capabilities HTTP/1.1\r\nHost: 127.0.0.1:{{port}}\r\nConnection: close\r\n\r\n"
+    },
+    {
+      "op": "raw",
+      "id": "absolute_form_double_slash",
+      "text": "GET http://127.0.0.1:{{port}}//api/capabilities HTTP/1.1\r\nHost: 127.0.0.1:{{port}}\r\nConnection: close\r\n\r\n"
+    },
+    {
+      "op": "raw",
+      "id": "double_slash_raw",
+      "text": "GET //api/capabilities HTTP/1.1\r\nHost: 127.0.0.1:{{port}}\r\nConnection: close\r\n\r\n"
+    },
+    {
+      "op": "raw",
+      "id": "redirect_with_upper_host",
+      "text": "GET /api//time HTTP/1.1\r\nHost: LocalHost:{{port}}\r\nConnection: close\r\n\r\n"
+    },
+    {
+      "op": "raw",
+      "id": "redirect_with_port_80",
+      "text": "GET /api//time HTTP/1.1\r\nHost: localhost:80\r\nConnection: close\r\n\r\n"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "name": "webcore_wall_throttle",
+  "about": "Ten wrong tokens from one address in a minute: the next requests from it must wait.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-token-0123456789"
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "wrong_capabilities",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "X-API-Token": "wrong"
+      },
+      "repeat": 5
+    },
+    {
+      "op": "request",
+      "id": "wrong_time",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "X-API-Token": "wrong"
+      },
+      "repeat": 5
+    },
+    {
+      "op": "request",
+      "id": "eleventh_wrong",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "X-API-Token": "wrong"
+      }
+    },
+    {
+      "op": "request",
+      "id": "right_token_while_waiting",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "X-API-Token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "right_cookie_while_waiting",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Cookie": "aiia_session_{{port}}=682d9cda8aa48440135b4b03b07c51bd9125d6be682cfa3902f515832f8cc3ae"
+      }
+    },
+    {
+      "op": "request",
+      "id": "no_token_while_waiting",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "page_while_waiting",
+      "path": "/nope",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Accept": "text/html"
+      }
+    },
+    {
+      "op": "request",
+      "id": "page_zh_while_waiting",
+      "path": "/nope",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Accept": "text/html",
+        "Accept-Language": "zh-CN"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_while_waiting",
+      "path": "/api/nope",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.2.3"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "public_while_waiting",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "sign_in_while_waiting",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.2.3"
+      },
+      "json": {
+        "token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "other_visitor",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.4",
+        "X-API-Token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "other_visitor_wrong",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.4",
+        "X-API-Token": "wrong"
+      }
+    },
+    {
+      "op": "request",
+      "id": "local_visitor",
+      "path": "/api/capabilities"
+    },
+    {
+      "op": "request",
+      "id": "options_while_waiting",
+      "path": "/api/capabilities",
+      "method": "OPTIONS",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    }
+  ]
+}
