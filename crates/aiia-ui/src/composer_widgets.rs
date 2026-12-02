@@ -5,6 +5,8 @@
 //!
 //! * [`crate::options_view`]: the option boxes and the placeholder of the answer box.
 //! * [`crate::options_dock`]: the tray of the option boxes, its grip and its pin button.
+//! * [`crate::textarea_height`]: the height that the reader gave the answer box.
+//! * [`crate::char_counter`]: the byte counter under the answer box.
 //!
 //! The file also holds the two exports that the browser test of the slice uses to stand in for the
 //! slices that fill the task list and the saved ticks.
@@ -19,6 +21,8 @@ use crate::state::{Task, TaskId};
 pub fn init(ctx: &AppCtx) {
     crate::options_view::init(ctx);
     crate::options_dock::init(ctx);
+    crate::textarea_height::init(ctx);
+    crate::char_counter::init(ctx);
 }
 
 /// Put a task list and an active task into the state of the page. `tasks_json` is a JSON list of

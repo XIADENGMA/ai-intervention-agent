@@ -12,6 +12,7 @@ use wasm_bindgen::prelude::*;
 pub mod animations;
 pub mod app_ctx;
 pub mod boot;
+pub mod char_counter;
 pub mod composer_widgets;
 pub mod foundation;
 pub mod i18n;
@@ -23,6 +24,7 @@ pub mod seams;
 pub mod shortcut_help;
 pub mod state;
 pub mod status;
+pub mod textarea_height;
 pub mod theme;
 pub mod tri_state;
 

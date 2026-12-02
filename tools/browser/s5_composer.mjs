@@ -18,7 +18,7 @@
 //
 // Usage:
 //   node tools/browser/s5_composer.mjs [--engine chromium|webkit] [--only NAME] [--out FILE]
-// Sections: dock, options.
+// Sections: dock, options, height, counter.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -391,9 +391,246 @@ async function optionsSection(E, browser) {
   }
 }
 
+// ---- the height of the answer box ----------------------------------------------------------
+
+const BOX_KEY = "aiia.feedbackTextareaHeight.v1";
+
+const boxState = (page) =>
+  page.evaluate((key) => {
+    const box = document.getElementById("feedback-text");
+    return {
+      inline: box.style.height,
+      offset: box.offsetHeight,
+      stored: window.localStorage.getItem(key),
+    };
+  }, BOX_KEY);
+
+const normalized = (state) => ({ ...state, stored: state.stored === null ? null : state.stored.replace(/"saved_at":\d+/, '"saved_at":N') });
+
+// A drag of the grip in the corner of the box.
+async function dragBoxGrip(page, dy) {
+  const box = await page.locator("#feedback-text").boundingBox();
+  const x = box.x + box.width - 6;
+  const y = box.y + box.height - 6;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let step = 1; step <= 6; step += 1) await page.mouse.move(x, y + (dy * step) / 6);
+  await page.mouse.up();
+}
+
+const TEXT_TASK = { task_id: "s5-box", prompt: "# The answer box", predefined_options: ["One", "Two"] };
+
+async function heightSection(E, browser) {
+  await withSite(E, "height", async (running) => {
+    await createTask(running.oracle.base, TEXT_TASK);
+    const served = await servedTask(running.oracle.base, TEXT_TASK.task_id);
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+    try {
+      const old = await openOld(context, running.oracle.base, { options: 2 });
+      const fresh = await openNew(context, running.site.base, served);
+      const pages = { new: fresh.page, old: old.page };
+      const kinds = ["new", "old"];
+      const both = async (action) => {
+        const out = {};
+        for (const kind of kinds) {
+          await action(pages[kind], kind);
+          await settle(450);
+          out[kind] = await boxState(pages[kind]);
+        }
+        return out;
+      };
+
+      const start = { new: await boxState(pages.new), old: await boxState(pages.old) };
+      check(E, "D-07", "nothing is stored and the box has no inline height before a drag", start.new.stored === null && start.new.inline === "" && same(start, { new: start.old, old: start.old }), JSON.stringify(start));
+
+      // A drag of the grip stores the height that the box has.
+      const dragged = await both((page) => dragBoxGrip(page, 120));
+      const grew = dragged.new.offset > start.new.offset;
+      check(E, "D-07", "a drag of the grip makes the box taller in both pages", grew && dragged.old.offset > start.old.offset, JSON.stringify({ start: start.new.offset, new: dragged.new.offset, old: dragged.old.offset }));
+      check(E, "D-07", "both pages store the same height after the drag", same(normalized(dragged.new), normalized(dragged.old)), firstDiff(JSON.stringify(normalized(dragged.new)), JSON.stringify(normalized(dragged.old))));
+      const savedNew = JSON.parse(dragged.new.stored || "{}");
+      check(E, "D-07", "the stored height is the height of the box, between 100 and 800", savedNew.schema_version === 1 && savedNew.height_px === dragged.new.offset && savedNew.height_px >= 100 && savedNew.height_px <= 800, dragged.new.stored);
+
+      // A reload brings back the same height and does not write it again.
+      for (const kind of kinds) {
+        await pages[kind].close();
+        const opened = kind === "new" ? await openNew(context, running.site.base, served) : await openOld(context, running.oracle.base, { options: 2 });
+        pages[kind] = opened.page;
+        if (kind === "new") fresh.logs = opened.logs;
+      }
+      await settle(600);
+      const reloaded = { new: await boxState(pages.new), old: await boxState(pages.old) };
+      check(E, "D-07", "after a reload the box has the stored height in both pages", reloaded.new.offset === dragged.new.offset && reloaded.old.offset === dragged.old.offset && reloaded.new.inline === `${savedNew.height_px}px`, JSON.stringify({ stored: savedNew.height_px, new: reloaded.new, old: reloaded.old }));
+      check(E, "D-07", "the reload does not save the height again", reloaded.new.stored === dragged.new.stored && reloaded.old.stored === dragged.old.stored, JSON.stringify({ before: dragged.new.stored, after: reloaded.new.stored }));
+
+      // A layout change is not a choice of the reader.
+      await Promise.all(kinds.map((kind) => pages[kind].setViewportSize({ width: 700, height: 600 })));
+      await settle(600);
+      const narrow = { new: await boxState(pages.new), old: await boxState(pages.old) };
+      check(E, "D-07", "a narrow window saves nothing", narrow.new.stored === dragged.new.stored && narrow.old.stored === dragged.old.stored, JSON.stringify({ new: narrow.new.stored, old: narrow.old.stored }));
+      await Promise.all(kinds.map((kind) => pages[kind].setViewportSize({ width: 1280, height: 900 })));
+
+      // What is stored is clamped to 100 to 800 when it is read.
+      for (const [raw, wanted] of [
+        ['{"schema_version":1,"height_px":5000,"saved_at":1}', "800px"],
+        ['{"schema_version":1,"height_px":20,"saved_at":1}', "100px"],
+        ['{"schema_version":1,"height_px":312.5,"saved_at":1}', "312.5px"],
+        ['{"schema_version":2,"height_px":300,"saved_at":1}', ""],
+        ["not json", ""],
+        ['{"schema_version":1,"height_px":"300","saved_at":1}', ""],
+      ]) {
+        const seen = {};
+        for (const kind of kinds) {
+          await pages[kind].evaluate(({ key, raw }) => window.localStorage.setItem(key, raw), { key: BOX_KEY, raw });
+          await pages[kind].close();
+          const opened = kind === "new" ? await openNew(context, running.site.base, served) : await openOld(context, running.oracle.base, { options: 2 });
+          pages[kind] = opened.page;
+          seen[kind] = (await boxState(pages[kind])).inline;
+        }
+        check(E, "D-07", `a stored ${raw.slice(0, 48)} gives ${JSON.stringify(wanted)} in both pages`, seen.new === wanted && seen.old === wanted, JSON.stringify(seen));
+      }
+
+      // A height outside the limits is not saved.
+      for (const kind of kinds) {
+        await pages[kind].evaluate((key) => window.localStorage.removeItem(key), BOX_KEY);
+        await pages[kind].evaluate(() => {
+          document.getElementById("feedback-text").style.height = "1400px";
+        });
+      }
+      await settle(600);
+      const tall = { new: await boxState(pages.new), old: await boxState(pages.old) };
+      check(E, "D-07", "a height above 800 is not saved, in both pages", tall.new.stored === null && tall.old.stored === null && tall.new.offset === tall.old.offset, JSON.stringify({ new: tall.new, old: tall.old }));
+      await Promise.all(kinds.map((kind) => pages[kind].evaluate(() => { document.getElementById("feedback-text").style.height = "260px"; })));
+      await settle(600);
+      const mid = { new: await boxState(pages.new), old: await boxState(pages.old) };
+      check(E, "D-07", "a change of the inline height inside the limits is saved, in both pages", same(normalized(mid.new), normalized(mid.old)) && /"height_px":260\b/.test(mid.new.stored || ""), JSON.stringify({ new: mid.new, old: mid.old }));
+      const noisy = noise(fresh.logs);
+      check(E, "D-07", "the Rust page logs no error or warning", noisy.length === 0 && fresh.logs.errors.length === 0, JSON.stringify(noisy));
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+// ---- the byte counter ----------------------------------------------------------------------
+
+// The counter of a page. The translator of the Rust page does not fill in `{{size}}` yet (the
+// lookup of `aiia-ui-core::i18n` is not connected to it), so its label is `{{size}} bytes`. The
+// export `byte_counter_view` gives the label that the same rules make with the plain English
+// text, which is the English translation. `label` is the text that the two pages are compared on.
+async function counterState(kind, page) {
+  const shown = await page.evaluate(() => {
+    const counter = document.getElementById("feedback-char-counter");
+    return { hidden: counter.hidden, text: counter.textContent, className: counter.className };
+  });
+  if (kind === "old") return { ...shown, label: shown.text, stopgap: false };
+  const probe = JSON.parse(await call(page, "byte_counter_view"));
+  const stopgap = shown.text.includes("{{size}}");
+  const consistent = probe.hidden === shown.hidden && (probe.class === null || shown.className.split(/\s+/).includes(probe.class));
+  return { ...shown, label: stopgap ? probe.text : shown.text, stopgap, consistent };
+}
+const comparable = (state) => ({ hidden: state.hidden, label: state.label, className: state.className });
+
+const lonely = String.fromCharCode(0xd800);
+const COUNTER_CASES = [
+  { name: "an empty box", text: "", bytes: 0 },
+  { name: "only spaces and line breaks", text: "  \n \n  ", bytes: 0 },
+  { name: "plain text", text: "hello", bytes: 5 },
+  { name: "text trimmed on both sides", text: "  x  ", bytes: 1 },
+  { name: "a line break counts as two bytes", text: "a\nb", bytes: 4 },
+  { name: "three lines", text: "one\ntwo\nthree", bytes: 15 },
+  { name: "two and three byte letters", text: "é汉", bytes: 5 },
+  { name: "a letter outside the plane of the first 65536", text: "😀", bytes: 4 },
+  { name: "a lone surrogate counts as three bytes", text: `a${lonely}b`, bytes: 5 },
+  { name: "79 bytes against a limit of 100", text: "x".repeat(79), bytes: 79 },
+  { name: "80 bytes against a limit of 100", text: "x".repeat(80), bytes: 80 },
+  { name: "100 bytes against a limit of 100", text: "x".repeat(100), bytes: 100 },
+  { name: "101 bytes against a limit of 100", text: "x".repeat(101), bytes: 101 },
+];
+
+async function counterSection(E, browser) {
+  await withSite(E, "counter", async (running) => {
+    await createTask(running.oracle.base, TEXT_TASK);
+    const served = await servedTask(running.oracle.base, TEXT_TASK.task_id);
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+    try {
+      const old = await openOld(context, running.oracle.base, { options: 2 });
+      const fresh = await openNew(context, running.site.base, served);
+      const pages = { new: fresh.page, old: old.page };
+      const kinds = ["new", "old"];
+      const type = async (page, text) => {
+        await page.evaluate((value) => {
+          const box = document.getElementById("feedback-text");
+          box.value = value;
+          box.dispatchEvent(new Event("input", { bubbles: true }));
+        }, text);
+      };
+      const limits = {};
+      for (const kind of kinds) limits[kind] = await pages[kind].evaluate(() => document.getElementById("feedback-char-counter").getAttribute("data-max-bytes"));
+      check(E, "D-08", "both pages read the limit that the server wrote on the counter", limits.new === limits.old && /^[0-9]+$/.test(limits.new || ""), JSON.stringify(limits));
+      const first = { new: await counterState("new", pages.new), old: await counterState("old", pages.old) };
+      check(E, "D-08", "at the start the counter is hidden and empty in both pages", first.new.hidden && first.old.hidden && first.new.text === "" && same(comparable(first.new), comparable(first.old)), JSON.stringify(first));
+
+      for (const limit of ["100", "10000", null]) {
+        for (const kind of kinds) {
+          await pages[kind].evaluate((value) => {
+            const counter = document.getElementById("feedback-char-counter");
+            if (value === null) counter.removeAttribute("data-max-bytes");
+            else counter.setAttribute("data-max-bytes", value);
+          }, limit);
+        }
+        const cases = limit === "100" ? COUNTER_CASES : limit === "10000" ? [{ name: "8500 bytes", text: "y".repeat(8500), bytes: 8500 }, { name: "10001 bytes", text: "y".repeat(10001), bytes: 10001 }] : [{ name: "text with no limit written", text: "y".repeat(5000), bytes: 5000 }];
+        for (const item of cases) {
+          const seen = {};
+          for (const kind of kinds) {
+            await type(pages[kind], item.text);
+            seen[kind] = await counterState(kind, pages[kind]);
+          }
+          check(E, "D-08", `limit ${limit}: ${item.name}: both pages show the same counter`, same(comparable(seen.new), comparable(seen.old)) && seen.new.consistent !== false, JSON.stringify(seen));
+          const empty = item.bytes === 0;
+          check(E, "D-08", `limit ${limit}: ${item.name}: the counter says ${item.bytes} bytes`, empty ? seen.new.hidden && seen.new.label === "" : !seen.new.hidden && seen.new.label.replace(/,/g, "").includes(String(item.bytes)), JSON.stringify(seen.new));
+        }
+      }
+      // The classes follow the limit.
+      for (const kind of kinds) {
+        await pages[kind].evaluate(() => document.getElementById("feedback-char-counter").setAttribute("data-max-bytes", "100"));
+      }
+      const levels = {};
+      for (const bytes of [79, 80, 100, 101]) {
+        levels[bytes] = {};
+        for (const kind of kinds) {
+          await type(pages[kind], "x".repeat(bytes));
+          levels[bytes][kind] = (await counterState(kind, pages[kind])).className;
+        }
+      }
+      const wantedLevels = { 79: "", 80: "warn", 100: "warn", 101: "danger" };
+      for (const bytes of [79, 80, 100, 101]) {
+        const classes = (name) => name.split(/\s+/).filter((one) => one === "warn" || one === "danger").join(" ");
+        check(E, "D-08", `${bytes} of 100 bytes: the class is ${JSON.stringify(wantedLevels[bytes])} in both pages`, classes(levels[bytes].new) === wantedLevels[bytes] && classes(levels[bytes].old) === wantedLevels[bytes], JSON.stringify(levels[bytes]));
+      }
+      // A limit that is not a whole number above zero counts only.
+      for (const bad of ["0", "-5", "1.5", "abc", "", " 100 "]) {
+        const seen = {};
+        for (const kind of kinds) {
+          await pages[kind].evaluate((value) => document.getElementById("feedback-char-counter").setAttribute("data-max-bytes", value), bad);
+          await type(pages[kind], "z".repeat(90));
+          seen[kind] = await counterState(kind, pages[kind]);
+        }
+        check(E, "D-08", `a limit of ${JSON.stringify(bad)}: both pages show the same counter`, same(comparable(seen.new), comparable(seen.old)) && seen.new.consistent !== false, JSON.stringify(seen));
+      }
+      const noisy = noise(fresh.logs);
+      check(E, "D-08", "the Rust page logs no error or warning", noisy.length === 0 && fresh.logs.errors.length === 0, JSON.stringify(noisy));
+    } finally {
+      await context.close();
+    }
+  });
+}
+
 const SECTIONS = {
   dock: dockSection,
   options: optionsSection,
+  height: heightSection,
+  counter: counterSection,
 };
 
 async function main() {
