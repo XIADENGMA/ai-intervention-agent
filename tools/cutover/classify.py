@@ -250,7 +250,7 @@ def classify(feats: Features, repo: Repo) -> Verdict:
             "assets", ";".join(sorted(tokens & ASSET_TOKENS)), "reads asset files"
         )
 
-    if weight_web and not (refs and feats.uses_flask_client):
+    if weight_web and not (refs and (feats.uses_flask_client or not feats.reads_text)):
         return Verdict(
             "frontend-js-text",
             ";".join(_short(p) for p in web_subject),
