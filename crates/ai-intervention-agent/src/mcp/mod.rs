@@ -13,6 +13,7 @@ pub mod logring;
 pub mod metrics;
 pub mod notifier;
 pub mod options;
+pub mod print_config;
 pub mod prompts;
 pub mod protocol;
 pub mod pyerror;

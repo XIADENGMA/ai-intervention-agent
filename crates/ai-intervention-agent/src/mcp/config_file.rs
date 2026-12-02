@@ -81,8 +81,10 @@ fn value_to_json(value: &toml_edit::Value) -> Value {
     }
 }
 
-/// Read and type the file at `path`. `None` when it is missing or unusable.
-fn read_config(path: &Path) -> Option<Config> {
+/// The file at `path` as JSON, with the sections and the keys in the order of the file.
+/// `None` when it is missing or unusable. A byte order mark at the start is skipped, as Python's
+/// `utf-8-sig` does.
+pub fn read_raw(path: &Path) -> Option<Map<String, Value>> {
     let text = match std::fs::read_to_string(path) {
         Ok(text) => text,
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => return None,
@@ -91,14 +93,23 @@ fn read_config(path: &Path) -> Option<Config> {
             return None;
         }
     };
-    let document: toml_edit::DocumentMut = match text.parse() {
+    let document: toml_edit::DocumentMut = match text.trim_start_matches('\u{feff}').parse() {
         Ok(document) => document,
         Err(err) => {
             tracing::warn!("配置文件 {} 不是合法的 TOML: {err}", path.display());
             return None;
         }
     };
-    match serde_json::from_value::<Config>(table_to_json(document.as_table())) {
+    match table_to_json(document.as_table()) {
+        Value::Object(map) => Some(map),
+        _ => None,
+    }
+}
+
+/// Read and type the file at `path`. `None` when it is missing or unusable.
+fn read_config(path: &Path) -> Option<Config> {
+    let raw = read_raw(path)?;
+    match serde_json::from_value::<Config>(Value::Object(raw)) {
         Ok(config) => Some(config),
         Err(err) => {
             tracing::warn!(
