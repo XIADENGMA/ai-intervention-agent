@@ -321,6 +321,16 @@ pub fn initialize(message: &Map<String, Value>) -> Result<String, Invalid> {
     check.finish(protocol)
 }
 
+/// Whether an `initialize` request that passed its checks declared the `roots` capability. The
+/// SDK asks `capabilities.roots is not None`, so `{}` counts and `null` does not.
+pub fn declares_roots(message: &Map<String, Value>) -> bool {
+    message
+        .get("params")
+        .and_then(|params| params.get("capabilities"))
+        .and_then(|capabilities| capabilities.get("roots"))
+        .is_some_and(Value::is_object)
+}
+
 fn capabilities(check: &mut Check<'_>, params: &Map<String, Value>) {
     let name = "capabilities";
     let model = match params.get(name) {
