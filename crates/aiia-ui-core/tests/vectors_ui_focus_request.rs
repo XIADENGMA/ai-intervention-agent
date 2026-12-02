@@ -4,7 +4,7 @@
 
 use aiia_contract::vectors::{self, Replay};
 use aiia_ui_core::focus_request::{Field, Step, apply};
-use serde_json::{Value, json};
+use serde_json::json;
 
 const NOW: f64 = 1_700_000_000_000.0;
 
@@ -40,7 +40,7 @@ fn a_request_is_used_ended_or_kept_like_in_the_old_page() {
             "request",
             &json!({"ago": case["ago"], "hidden": case["hidden"], "field": case["field"]}),
             &got,
-            &Value::from(want),
+            &want,
         );
     }
     replay.finish("ui_composer focus");
