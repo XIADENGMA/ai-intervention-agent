@@ -2039,7 +2039,8 @@ fn a_reset_drops_the_save_that_is_waiting_and_waits_for_the_one_on_its_way() {
     rig.handles.http.release(FEEDBACK_SET);
     rig.handles.settle();
     assert_eq!(rig.posts(FEEDBACK_RESET).len(), 1);
-    // The debounced save never goes out, and the late answer does not write "old" back.
+    // The debounced save never goes out, and the late answer neither writes "old" back nor says
+    // "saved": the only line is the one of the reset.
     rig.handles.advance(FEEDBACK_DEBOUNCE_MS * 2);
     assert_eq!(
         rig.posts(FEEDBACK_SET),
@@ -2047,12 +2048,36 @@ fn a_reset_drops_the_save_that_is_waiting_and_waits_for_the_one_on_its_way() {
     );
     assert_eq!(rig.manager.feedback_config().resubmit_prompt, "");
     assert_eq!(
-        rig.last_status(),
-        Some((
+        rig.statuses(),
+        [(
             "settings.feedbackConfigReset".to_owned(),
             StatusKind::Success
-        ))
+        )]
     );
+    // The words that waited at the time of the reset are gone. The next edit sends its own key
+    // alone, without the stale "newer" next to it.
+    rig.page.type_into("feedback-prompt-suffix", "tail");
+    rig.handles.advance(FEEDBACK_DEBOUNCE_MS);
+    assert_eq!(
+        rig.posts(FEEDBACK_SET),
+        [
+            json!({ "resubmit_prompt": "old" }),
+            json!({ "prompt_suffix": "tail" })
+        ]
+    );
+}
+
+#[test]
+fn the_waits_are_those_of_the_old_script() {
+    assert_eq!(ECHO_WINDOW_MS, 5000);
+    assert_eq!(FEEDBACK_DEBOUNCE_MS, 800);
+    // The echo helper takes 5000 when it gets no number, and no caller of it passes one.
+    assert!(OLD_SCRIPT.contains("typeof ms === \"number\" ? ms : 5000"));
+    assert!(!OLD_SCRIPT.contains("_suppressConfigChangedEchoIfAvailable(5"));
+    assert!(OLD_SCRIPT.contains("}, 800);"));
+    // The focus delay and the label delay of the copy button, which the tests above spell out.
+    assert!(OLD_SCRIPT.contains("}, 50);"));
+    assert!(OLD_SCRIPT.contains("}, 1500);"));
 }
 
 // --- language
