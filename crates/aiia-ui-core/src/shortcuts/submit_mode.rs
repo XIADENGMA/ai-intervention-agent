@@ -81,12 +81,13 @@ pub fn read_mode(raw: Option<&str>) -> Mode {
         .unwrap_or(Mode::DEFAULT)
 }
 
-/// The text that `setMode` stores, as `JSON.stringify` writes it.
+/// The text that `setMode` stores, as `JSON.stringify` writes it. The time is written with the
+/// number rules of JavaScript, so `5e-7` stays `5e-7` and `1e21` becomes `1e+21`.
 pub fn mode_document(mode: Mode, now: f64) -> String {
     format!(
         "{{\"schema_version\":{SCHEMA_VERSION},\"mode\":\"{}\",\"saved_at\":{}}}",
         mode.as_str(),
-        format!("{now}"),
+        jscompat::json_number_text(now),
     )
 }
 
