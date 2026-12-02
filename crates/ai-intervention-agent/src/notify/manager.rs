@@ -790,6 +790,8 @@ impl Inner {
             pending.push(Box::pin(async move { (index, answer.await.ok()) }));
         }
 
+        // The validators already keep the timeout at 1 or more. Python has the same floor, and a
+        // test cannot tell it from the validators, so it stays only for parity.
         let bark_timeout = u64::try_from(self.settings.snapshot().bark_timeout.max(1)).unwrap_or(1);
         let deadline = Instant::now() + Duration::from_secs(bark_timeout) + ROUND_TIMEOUT_BUFFER;
         let total = jobs.len();

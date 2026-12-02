@@ -122,8 +122,8 @@ How to read the Rust side:
 | `retract_task(task_id, timeout)` | `NotificationManager::retract_task(&str, Option<Duration>).await` | |
 | `wait_for_retractions(timeout)` | `NotificationManager::wait_for_retractions(Duration).await` | |
 | `_handle_fallback` | `Inner::handle_fallback` | |
-| `shutdown(wait, grace_period)` | `NotificationManager::shutdown(wait, grace).await` | |
-| `restart` | `NotificationManager::restart` | Does not register the providers again. |
+| `shutdown(wait, grace_period)` | `NotificationManager::shutdown(wait, grace).await` | Cancels the timers, drops the sends that wait in line, closes and unregisters the providers. A round that has a dropped send waits for its deadline, as Python does. Safe to call twice. |
+| `restart` | `NotificationManager::restart` | Does nothing unless the manager was shut down. Does not register the providers again. |
 | `get_config` | `NotificationManager::config()` | Returns the settings now as an `Arc`. |
 | `refresh_config_from_file` | `NotificationManager::apply_config(NotificationConfig)` | The config layer decides when the file changed and calls this with the new section. The mtime and epoch bookkeeping is dropped. |
 | `update_config(**kwargs)` | `NotificationManager::update_config(edit)` | `edit` changes a copy. The caller saves the file. |
