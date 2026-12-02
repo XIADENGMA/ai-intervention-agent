@@ -33,7 +33,7 @@ use super::environ::{RequestFacts, RequestView};
 use super::errors;
 use super::guard;
 use super::headers::{
-    ClientIp, Nonce, add_cors_headers, add_rate_limit_headers, add_security_headers,
+    ClientIp, Nonce, add_cors_headers, add_rate_limit_headers, add_security_headers_for,
     add_vary_accept_encoding, new_nonce,
 };
 use super::hosts::{UntrustedHost, get_host};
@@ -157,7 +157,7 @@ impl Pipeline {
         if decision.is_none() {
             decision = response.extensions().get::<Decision>().copied();
         }
-        add_security_headers(&mut response, &nonce, &view);
+        add_security_headers_for(&mut response, &nonce, &view, state.settings.wasm_ui.is_on());
         add_rate_limit_headers(&mut response, decision);
         add_vary_accept_encoding(&mut response);
         let cors = self.state.cors.headers(&CorsRequest {

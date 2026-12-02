@@ -7,6 +7,7 @@ mod pages;
 mod sse_stats;
 mod static_files;
 mod tasks;
+mod wasm;
 
 use axum::Router;
 use axum::handler::Handler;
@@ -24,6 +25,7 @@ pub fn router() -> Router<AppState> {
         .merge(health::routes())
         .merge(pages::routes())
         .merge(sse_stats::routes())
+        .merge(wasm::routes())
         .merge(static_files::routes())
         .merge(tasks::router())
 }
