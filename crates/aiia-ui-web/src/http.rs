@@ -15,7 +15,9 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use wasm_bindgen::{JsCast, JsValue};
 use wasm_bindgen_futures::JsFuture;
-use web_sys::{AbortController, FormData, Headers, RequestCache, RequestInit, Response};
+use web_sys::{
+    AbortController, Blob, File, FormData, Headers, RequestCache, RequestInit, Response,
+};
 
 use crate::dom;
 use crate::timers::Timeout;
@@ -35,6 +37,57 @@ impl Method {
     }
 }
 
+/// A file that goes into a form. In the browser it is the `File` that the page holds. A test on
+/// the host names one, because no `File` can be made there.
+#[derive(Debug, Clone)]
+pub enum FilePart {
+    Browser(File),
+    Named(String),
+}
+
+impl FilePart {
+    /// The name that the part shows in the form: the file's own name.
+    pub fn name(&self) -> String {
+        match self {
+            Self::Browser(file) => file.name(),
+            Self::Named(name) => name.clone(),
+        }
+    }
+
+    fn append_to(&self, form: &FormData, field: &str) -> Result<(), JsValue> {
+        match self {
+            Self::Browser(file) => form.append_with_blob(field, file),
+            Self::Named(name) => {
+                let blob = Blob::new()?;
+                form.append_with_blob_and_filename(field, &blob, name)
+            }
+        }
+    }
+}
+
+/// One field of a multipart form.
+#[derive(Debug, Clone)]
+pub enum FormPart {
+    Text { name: String, value: String },
+    File { name: String, file: FilePart },
+}
+
+impl FormPart {
+    pub fn text(name: impl Into<String>, value: impl Into<String>) -> Self {
+        Self::Text {
+            name: name.into(),
+            value: value.into(),
+        }
+    }
+
+    pub fn file(name: impl Into<String>, file: FilePart) -> Self {
+        Self::File {
+            name: name.into(),
+            file,
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub enum Body {
     None,
@@ -42,6 +95,9 @@ pub enum Body {
     Json(String),
     /// Sent as the browser builds it: `multipart/form-data` with its own boundary.
     Form(FormData),
+    /// The same, from a list that a test can read. The browser's `FormData` is built when the
+    /// request is sent.
+    Multipart(Vec<FormPart>),
 }
 
 #[derive(Debug, Clone)]
@@ -275,6 +331,17 @@ async fn fetch(request: HttpRequest) -> Result<HttpResponse, HttpError> {
             init.set_body_opt_str(Some(text));
         }
         Body::Form(form) => init.set_body_opt_form_data(Some(form)),
+        Body::Multipart(parts) => {
+            let form = FormData::new().map_err(build_error)?;
+            for part in parts {
+                match part {
+                    FormPart::Text { name, value } => form.append_with_str(name, value),
+                    FormPart::File { name, file } => file.append_to(&form, name),
+                }
+                .map_err(build_error)?;
+            }
+            init.set_body_opt_form_data(Some(&form));
+        }
     }
     init.set_headers_headers(&headers);
     if request.keepalive {
