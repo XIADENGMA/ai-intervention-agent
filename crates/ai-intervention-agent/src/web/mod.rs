@@ -32,6 +32,7 @@ mod pipeline;
 pub mod routes;
 pub mod settings;
 pub mod state;
+pub mod task_view;
 pub mod tls;
 pub mod urlsplit;
 
