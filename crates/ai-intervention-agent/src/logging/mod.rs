@@ -1,10 +1,11 @@
 //! Log setup, the ring buffer behind recent-logs, and the runtime log level.
 //!
 //! One `tracing` layer takes every event of the process, from this crate and from libraries
-//! (also those that use the `log` crate), and writes it to stderr in Python's line format. On the
-//! way it redacts secrets, escapes line breaks so that a message cannot forge a second line, drops
-//! a line that repeats the one before it within five seconds, and keeps the last 200 lines of
-//! WARNING and above for the recent-logs route.
+//! (also those that use the `log` crate), and writes it to stderr in Python's line format. Every
+//! line has its secrets redacted and its line breaks escaped, so that a message cannot forge a
+//! second line. A line of this crate also goes through the phrase mapping, is dropped when its
+//! logger wrote the same text in the last five seconds, and is kept in a ring of the last 200
+//! lines of WARNING and above for the recent-logs route.
 
 mod dedup;
 mod engine;
