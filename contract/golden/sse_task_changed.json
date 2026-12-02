@@ -1,0 +1,229 @@
+{
+  "scenario": "sse_task_changed",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "open",
+      "request": {
+        "method": "GET",
+        "path": "/api/events"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-cache",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/event-stream; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-accel-buffering: no",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "create_first",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "task_id": "sse-t1",
+          "prompt": "first question"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": true,
+            "task_id": "sse-t1"
+          }
+        }
+      }
+    },
+    {
+      "step": "event_first",
+      "request": {
+        "method": "SSE",
+        "path": "open"
+      },
+      "response": {
+        "status": 200,
+        "headers": [],
+        "body": {
+          "kind": "sse",
+          "events": [
+            {
+              "event": "task_changed",
+              "id": "<id>",
+              "data": {
+                "task_id": "sse-t1",
+                "old_status": null,
+                "new_status": "active",
+                "stats": {
+                  "total": 1,
+                  "pending": 0,
+                  "active": 1,
+                  "completed": 0,
+                  "max": 10
+                }
+              }
+            }
+          ],
+          "timed_out": false
+        }
+      }
+    },
+    {
+      "step": "create_second",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "task_id": "sse-t2",
+          "prompt": "second question"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": true,
+            "task_id": "sse-t2"
+          }
+        }
+      }
+    },
+    {
+      "step": "event_second",
+      "request": {
+        "method": "SSE",
+        "path": "open"
+      },
+      "response": {
+        "status": 200,
+        "headers": [],
+        "body": {
+          "kind": "sse",
+          "events": [
+            {
+              "event": "task_changed",
+              "id": "<id>",
+              "data": {
+                "task_id": "sse-t2",
+                "old_status": null,
+                "new_status": "pending",
+                "stats": {
+                  "total": 2,
+                  "pending": 1,
+                  "active": 1,
+                  "completed": 0,
+                  "max": 10
+                }
+              }
+            }
+          ],
+          "timed_out": false
+        }
+      }
+    },
+    {
+      "step": "stats",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/sse-stats"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "backpressure_discards": 0,
+            "emit_by_type": {
+              "task_changed": 2
+            },
+            "emit_total": 2,
+            "gap_warnings_emitted": 0,
+            "heartbeat_total": 0,
+            "history_size": 2,
+            "latency_ms": {
+              "count": 2,
+              "p50_ms": 0,
+              "p95_ms": 0
+            },
+            "latest_event_id": 2,
+            "oversize_drops": 0,
+            "schema_validate_mode": "off",
+            "schema_violation_total": 0,
+            "subscriber_count": 1,
+            "success": true
+          }
+        }
+      }
+    }
+  ]
+}
