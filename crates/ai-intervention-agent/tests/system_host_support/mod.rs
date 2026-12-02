@@ -5,6 +5,8 @@
 //! the text of a scenario and in its answers.
 
 #![cfg(unix)]
+// Every test target includes this module and uses a part of it, so each target sees the rest as
+// unused. The items are all used by some target.
 #![allow(dead_code)]
 
 use std::fs;
