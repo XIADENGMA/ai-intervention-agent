@@ -151,7 +151,8 @@ const WASM_FILES = {
 };
 
 function startServer(oracle) {
-  const state = { shells: new Map(), variant: "auto", log: [] };
+  // `gates` holds answers back, `patches` rewrites the JSON of an answer.
+  const state = { shells: new Map(), variant: "auto", log: [], gates: new Map(), patches: new Map() };
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, "http://localhost");
     state.log.push({ method: req.method, path: url.pathname, search: url.search });
@@ -177,23 +178,57 @@ function startServer(oracle) {
       res.end(body);
       return;
     }
-    const proxied = http.request(
-      { host: "127.0.0.1", port: oracle.port, method: req.method, path: req.url, headers: { ...req.headers, host: `127.0.0.1:${oracle.port}` } },
-      (answer) => {
-        res.writeHead(answer.statusCode, answer.headers);
-        answer.pipe(res);
-      },
-    );
-    proxied.on("error", () => {
-      res.writeHead(502);
-      res.end();
-    });
-    req.pipe(proxied);
+    const forward = () => {
+      // A patched path is answered in plain text, so that the patch can read the JSON.
+      const patch = state.patches.get(url.pathname);
+      const headers = { ...req.headers, host: `127.0.0.1:${oracle.port}` };
+      if (patch) delete headers["accept-encoding"];
+      const proxied = http.request(
+        { host: "127.0.0.1", port: oracle.port, method: req.method, path: req.url, headers },
+        (answer) => {
+          if (!patch) {
+            res.writeHead(answer.statusCode, answer.headers);
+            answer.pipe(res);
+            return;
+          }
+          const chunks = [];
+          answer.on("data", (chunk) => chunks.push(chunk));
+          answer.on("end", () => {
+            const body = Buffer.from(JSON.stringify(patch(JSON.parse(Buffer.concat(chunks).toString("utf8")))));
+            res.writeHead(answer.statusCode, { ...answer.headers, "content-length": body.length });
+            res.end(body);
+          });
+        },
+      );
+      proxied.on("error", () => {
+        res.writeHead(502);
+        res.end();
+      });
+      req.pipe(proxied);
+    };
+    const gate = state.gates.get(url.pathname);
+    if (gate) gate.then(forward);
+    else forward();
   });
+  // Hold the answers for `pathname` until the returned function is called. The request reaches
+  // the server and waits, as a slow network would make it wait.
+  const hold = (pathname) => {
+    let release;
+    state.gates.set(
+      pathname,
+      new Promise((resolve) => {
+        release = resolve;
+      }),
+    );
+    return () => {
+      state.gates.delete(pathname);
+      release();
+    };
+  };
   return new Promise((resolve) => {
     server.listen(0, "127.0.0.1", () => {
       const { port } = server.address();
-      resolve({ state, port, base: `http://127.0.0.1:${port}`, close: () => server.close() });
+      resolve({ state, port, base: `http://127.0.0.1:${port}`, close: () => server.close(), hold });
     });
   });
 }
@@ -521,10 +556,27 @@ async function runEngine(engineName, oracle, site) {
   const E = engineName;
   const wants = (name) => !ONLY || ONLY.split(",").includes(name);
   const report = { engine: E, version: browser.version() };
+  // The locale files come with `?v=` and are cached for a year, so a gate or a patch on one of
+  // them only works in a context that has not fetched it yet.
+  const freshContext = async () => {
+    const fresh = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+    await fresh.addInitScript(installSpy);
+    return fresh;
+  };
+  // A section that throws is one failed check and not a crash that hides the other sections.
+  const section = async (name, work) => {
+    if (!wants(name)) return;
+    try {
+      await work();
+    } catch (error) {
+      const first = String((error && error.message) || error).split("\n")[0];
+      check(E, `S1-${name}`, `the section ${name} ran to its end`, false, first);
+    }
+  };
 
   try {
     // -- boot, console, ids, same version -----------------------------------------------------
-    if (wants("boot")) {
+    await section("boot", async () => {
       site.state.variant = "auto";
       const mark = site.state.log.length;
       const { page, logs } = await openPage(context, `${site.base}/`);
@@ -562,10 +614,19 @@ async function runEngine(engineName, oracle, site) {
       const lang = await page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, stored: localStorage.getItem("aiia-page-language") }));
       check(E, "S1-lang", "boot sets <html lang>, dir and the offline key", lang.lang === "en" && lang.dir === "ltr" && lang.stored === "en", JSON.stringify(lang));
       await page.close();
-    }
+
+      // The server writes lang and dir into <html> already. A shell without them shows that the
+      // page writes them itself.
+      site.state.variant = "bare";
+      const bare = await openPage(context, `${site.base}/`);
+      await sleep(500);
+      const written = await bare.page.evaluate(() => ({ lang: document.documentElement.getAttribute("lang"), dir: document.documentElement.getAttribute("dir") }));
+      check(E, "S1-lang", "boot writes <html lang> and dir into a shell that has none", written.lang === "en" && written.dir === "ltr", JSON.stringify(written));
+      await bare.page.close();
+    });
 
     // -- toast and inline statuses -----------------------------------------------------------
-    if (wants("status")) {
+    await section("status", async () => {
       site.state.variant = "auto";
       const { page, logs } = await openPage(context, `${site.base}/`);
       await page.bringToFront();
@@ -640,10 +701,10 @@ async function runEngine(engineName, oracle, site) {
       const after = logs.console.filter((entry) => ["error", "warning"].includes(entry.type));
       check(E, "A-04", "no console error or warning while the statuses ran", after.length === 0 && logs.errors.length === 0, JSON.stringify(after));
       await page.close();
-    }
+    });
 
     // -- language ----------------------------------------------------------------------------
-    if (wants("lang")) {
+    await section("lang", async () => {
       const rows = {};
       for (const [variant, query] of [["auto", ""], ["auto", "?lang=zh-CN"], ["zh-CN", ""], ["zh-TW", ""], ["en", ""]]) {
         site.state.variant = variant;
@@ -683,10 +744,40 @@ async function runEngine(engineName, oracle, site) {
       check(E, "S1-lang", "no console error during the switches", logs.console.every((entry) => !["error", "warning"].includes(entry.type)) && logs.errors.length === 0);
       report.translations = { switched: byLang, boot: rows };
       await page.close();
-    }
+
+      // `data-i18n-html` is the opt-in for markup. No shipped table has any, so the table of zh-TW
+      // gets one here, and the element must show it as markup and not as text.
+      site.state.patches.set("/static/locales/zh-TW.json", (table) => ({ ...table, harness: { markup: "<b>bold</b> &amp; plain" } }));
+      site.state.variant = "auto";
+      const fresh = await freshContext();
+      try {
+        const probe = await openPage(fresh, `${site.base}/`);
+        await sleep(400);
+        await probe.page.evaluate(() => {
+          const span = document.createElement("span");
+          span.id = "probe-html";
+          span.setAttribute("data-i18n-html", "harness.markup");
+          document.body.appendChild(span);
+        });
+        await selectLanguage(probe.page, "zh-TW");
+        try {
+          await probe.page.waitForFunction(() => document.documentElement.lang === "zh-TW", null, { timeout: 5000 });
+        } catch {
+          // the check below reports it
+        }
+        const probed = await probe.page.evaluate(() => {
+          const span = document.getElementById("probe-html");
+          return { lang: document.documentElement.lang, html: span.innerHTML, bold: span.querySelector("b") ? span.querySelector("b").textContent : null };
+        });
+        check(E, "S1-lang", "data-i18n-html writes markup and not text", probed.bold === "bold" && probed.html === "<b>bold</b> &amp; plain", JSON.stringify(probed));
+      } finally {
+        site.state.patches.delete("/static/locales/zh-TW.json");
+        await fresh.close();
+      }
+    });
 
     // -- teardown ----------------------------------------------------------------------------
-    if (wants("teardown")) {
+    await section("teardown", async () => {
       site.state.variant = "auto";
       const { page, logs } = await openPage(context, `${site.base}/`);
       await sleep(400);
@@ -711,12 +802,41 @@ async function runEngine(engineName, oracle, site) {
       check(E, "S1-teardown", "the teardown removes exactly the listeners that the glue added", outcome.after.listeners.total === outcome.before.listeners.total - outcome.before.listeners.glue, `${outcome.before.listeners.total} before, ${outcome.after.listeners.total} after, ${outcome.before.listeners.glue} from the glue`);
       check(E, "S1-teardown", "after the teardown a status is refused and a language change does nothing", outcome.accepted === true && outcome.refused === false && outcome.lang === "en", JSON.stringify({ accepted: outcome.accepted, refused: outcome.refused, lang: outcome.lang }));
       check(E, "S1-teardown", "no console error", logs.console.every((entry) => !["error", "warning"].includes(entry.type)) && logs.errors.length === 0, JSON.stringify(logs.console.filter((entry) => ["error", "warning"].includes(entry.type))));
+      const dropped = logs.console.map((entry) => /^\[aiia\] torn down: (\d+) guards dropped$/.exec(entry.text)).find(Boolean);
+      check(E, "S1-teardown", "the teardown says how many guards it dropped", Boolean(dropped) && Number(dropped[1]) >= 3, dropped ? dropped[0] : "no message");
       report.teardown = outcome;
       await page.close();
-    }
+
+      // A switch that waits for its file when the page is torn down must write nothing when the
+      // file comes.
+      site.state.variant = "auto";
+      const fresh = await freshContext();
+      const release = site.hold("/static/locales/zh-TW.json");
+      try {
+        const late = await openPage(fresh, `${site.base}/`);
+        await sleep(400);
+        const mark = site.state.log.length;
+        await late.page.evaluate(async ({ appUrl }) => {
+          const glue = await import(appUrl);
+          const select = document.getElementById("language-select");
+          select.value = "zh-TW";
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+          await new Promise((resolve) => setTimeout(resolve, 300));
+          glue.teardown();
+        }, { appUrl });
+        const waiting = site.state.log.slice(mark).filter((request) => request.path === "/static/locales/zh-TW.json").length;
+        release();
+        await sleep(800);
+        const afterLate = await late.page.evaluate(() => ({ lang: document.documentElement.lang, stored: localStorage.getItem("aiia-page-language") }));
+        check(E, "S1-teardown", "a switch that waits for its file when the page is torn down writes nothing", waiting === 1 && afterLate.lang === "en" && afterLate.stored === "en", JSON.stringify({ waiting, ...afterLate }));
+      } finally {
+        release();
+        await fresh.close();
+      }
+    });
 
     // -- the error screen --------------------------------------------------------------------
-    if (wants("broken")) {
+    await section("broken", async () => {
       site.state.variant = "broken";
       const { page, logs } = await openPage(context, `${site.base}/`, { waitStarted: false });
       let screen = null;
@@ -731,7 +851,7 @@ async function runEngine(engineName, oracle, site) {
         Boolean(screen) && screen.text.includes("submit-btn") && screen.text.includes("feedback-text") && screen.text.includes("close-btn") && screen.text.includes("HtmlButtonElement"), screen && screen.text);
       check(E, "S1-error", "the console has the same text and the page did not start", logs.console.some((entry) => entry.type === "error" && entry.text.includes("submit-btn")) && !logs.console.some((entry) => entry.text.startsWith("[aiia] started")));
       await page.close();
-    }
+    });
   } finally {
     await context.close();
     await browser.close();
@@ -814,6 +934,9 @@ async function main() {
       if (lang === "auto") {
         const shell = makeShell(html, csp, VERSION);
         site.state.shells.set("broken", { html: breakShell(shell.html), csp: shell.csp });
+        // The same page with a bare <html>, so that the page has to write lang and dir itself.
+        if (!shell.html.includes('<html lang="en" dir="ltr">')) throw new Error("the shell has no <html lang dir> to remove");
+        site.state.shells.set("bare", { html: shell.html.replace('<html lang="en" dir="ltr">', "<html>"), csp: shell.csp });
       }
     }
     console.log(`oracle on ${oracle.base}, static copy on ${site.base}, wasm version ${VERSION}`);
