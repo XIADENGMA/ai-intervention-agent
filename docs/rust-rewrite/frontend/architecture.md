@@ -293,7 +293,7 @@ Pipeline in `cargo xtask`.
 
 1. `cargo build -p aiia-ui --target wasm32-unknown-unknown --profile release-wasm`.
 2. `wasm-bindgen --target web --no-typescript --out-dir …`.
-3. `wasm-opt -Oz` with `--enable-bulk-memory --enable-sign-ext --enable-nontrapping-float-to-int --enable-reference-types --enable-multivalue --enable-mutable-globals`. The flags match what `rustc` 1.94 emits.
+3. `wasm-opt -Oz` with `--enable-bulk-memory --enable-sign-ext --enable-nontrapping-float-to-int --enable-reference-types --enable-multivalue --enable-mutable-globals`. With `wasm-opt` version 133 the same command without the flags gave identical bytes (E15). The flags stay as a guard for other `wasm-opt` versions. I tested no other version.
 4. Write `.br` (`brotli -q 11`) and `.gz` (`gzip -9`) next to each file.
 5. Hash the files, write the `?v=` value to a manifest, embed with `rust-embed`.
 
@@ -375,6 +375,8 @@ All throwaway. Paths are under `/private/tmp/aiia-frontend-research/wexp/` unles
 | E11 | `dep_serde_json`, `dep_regex`, `dep_fancy_regex` | 48,830, 565,277, 916,166 opt |
 | E12 | CSP test in Chromium and WebKit (`h/run_csp.js`) | see 11 |
 | E13 | Probe of the oracle page in Chromium 156 and WebKit 26.5 | wire sizes and DOM counts in section 2 |
+| E14 | `safari_state`: what `web-sys` returns for the Safari-only audio state `interrupted` (`h/run_safari.js`, Chromium with a patched getter) | `__Invalid`, equal to neither `Running` nor `Suspended` (`risks.md`, R-04) |
+| E15 | `wasm-opt` version 133 on `leptos_real` and `safari_state` with no feature flags | identical bytes (186,182 and 15,113) |
 
 Crate versions. `leptos` 0.8.23, `reactive_graph` 0.2.16, `tachys` 0.2.19, `comrak` 1.2.0, `pulldown-cmark` 0.13.6, `markdown` 1.0.0, `syntect` 5.3.0, `latex2mathml` 0.2.3, `pulldown-latex` 0.7.1, `velato` 0.12.0, `dotlottie-rs` 0.1.61, `icu_plurals` and `icu_decimal` 2.4.0, `serde_json` 1.0.154, `regex` 1.13.2, `fancy-regex` 0.14.0, `wasm-bindgen` 0.2.130, `web-sys` 0.3.107.
 
