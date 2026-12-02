@@ -10,12 +10,19 @@
 // `startOracle`, `makeShell` and `startProxy` do the three. `openPage` opens a page in a
 // Playwright context and waits for the line `[aiia] started` in the console.
 //
+// The Rust server can send the page itself (`AIIA_WASM_UI=1`). `startRust` starts it like
+// `startOracle` starts the oracle, and then no shell copy is needed: the server answers `/` with
+// the loader in it and serves the files. Pass `{ serveWasm: false }` to `startProxy` to put the
+// proxy in front of it.
+//
 // Prerequisites for any script that uses this file:
 //   - `cargo xtask build-ui` has written `crates/ai-intervention-agent/assets/wasm/`.
 //   - `npm i playwright@1.64.0` in `PLAYWRIGHT_DIR` (default `/private/tmp/aiia-pw`). The browsers
 //     come from `~/Library/Caches/ms-playwright`. Version 1.64.0 matches them.
 //   - `AIIA_ORACLE_PYTHON` names the Python that can import the baseline (the repository has one
 //     in `.venv`).
+//   - For `startRust`: `cargo build -p ai-intervention-agent` after `cargo xtask build-ui`, so
+//     that the binary holds the build. `AIIA_RUST_BINARY` or `CARGO_TARGET_DIR` says where it is.
 
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -118,6 +125,88 @@ export async function startOracle({ work, prompt = "# Hello", options = "A|||B",
     throw new Error(`the oracle did not render language ${lang}`);
   };
   return { port, base, state, configPath, render, setLanguage, stop: () => child.kill("SIGTERM") };
+}
+
+// ---- the Rust server -----------------------------------------------------------------------
+
+// The binary that `cargo build -p ai-intervention-agent` writes: `AIIA_RUST_BINARY`, else the
+// debug binary of `CARGO_TARGET_DIR` (default `target` in the repository).
+export function rustBinary() {
+  if (process.env.AIIA_RUST_BINARY) return process.env.AIIA_RUST_BINARY;
+  const target = process.env.CARGO_TARGET_DIR || path.join(REPO, "target");
+  return path.join(target, "debug", "ai-intervention-agent");
+}
+
+// Start the Rust Web UI on a free port with a fresh state directory under `work`, and with the
+// WebAssembly page on (`AIIA_WASM_UI=1`). The binary embeds the build of the page that was there
+// when it was built, so run `cargo xtask build-ui` and then `cargo build -p ai-intervention-agent`.
+//   binary: the executable. The default is `rustBinary()`.
+//   prompt, options: the first task that the server creates from its command line.
+//   language: `web_ui.language` of the config file, written before the start.
+//   env: more variables for the process. A value here wins over `AIIA_WASM_UI`.
+// The process gets a clean environment, an isolated `HOME` and a config file written from
+// `config.toml.default`, so it never reads your own. The server reads the file once, when it
+// starts, so a test that needs another language starts another server.
+// Returns { port, base, state, configPath, log(), stop() }: the shape of `startOracle`, without
+// `render` and `setLanguage`, because the oracle's config watcher has no counterpart here.
+export async function startRust({ work, binary = rustBinary(), prompt = "# Hello", options = "A|||B", language, env = {} } = {}) {
+  if (!work) throw new Error("startRust needs a work directory");
+  if (!fs.existsSync(binary)) throw new Error(`no binary at ${binary}: run \`cargo build -p ai-intervention-agent\``);
+  const port = await freePort();
+  const state = path.join(work, "rust-state");
+  const home = path.join(work, "rust-home");
+  fs.mkdirSync(path.join(state, "data"), { recursive: true });
+  fs.mkdirSync(home, { recursive: true });
+  const configPath = path.join(state, "config.toml");
+  fs.copyFileSync(path.join(REPO, "config.toml.default"), configPath);
+  const setLanguage = (lang) => {
+    const text = fs.readFileSync(configPath, "utf8");
+    if (!/^language = ".*"$/m.test(text)) throw new Error("no language key in the Rust config");
+    fs.writeFileSync(configPath, text.replace(/^language = ".*"$/m, `language = "${lang}"`));
+  };
+  if (language) setLanguage(language);
+  const logPath = path.join(state, "server.log");
+  const log = fs.openSync(logPath, "w");
+  const child = spawn(
+    binary,
+    ["web", "--host", "127.0.0.1", "--port", String(port), "--prompt", prompt, "--predefined-options", options],
+    {
+      cwd: REPO,
+      env: {
+        PATH: process.env.PATH,
+        HOME: home,
+        TMPDIR: home,
+        LANG: "en_US.UTF-8",
+        NO_COLOR: "1",
+        AI_INTERVENTION_AGENT_CONFIG_FILE: configPath,
+        AIIA_WASM_UI: "1",
+        ...env,
+      },
+      stdio: ["ignore", log, log],
+    },
+  );
+  fs.closeSync(log);
+  let exited = null;
+  child.on("exit", (code) => {
+    exited = code;
+  });
+  const readLog = () => fs.readFileSync(logPath, "utf8");
+  const base = `http://127.0.0.1:${port}`;
+  for (let attempt = 0; ; attempt += 1) {
+    if (exited !== null) throw new Error(`the Rust server stopped with ${exited}: ${readLog()}`);
+    try {
+      const health = await fetch(`${base}/api/health`);
+      if (health.status === 200) break;
+    } catch {
+      // not up yet
+    }
+    if (attempt > 100) {
+      child.kill("SIGTERM");
+      throw new Error(`the Rust server did not start: ${readLog()}`);
+    }
+    await sleep(200);
+  }
+  return { port, base, state, configPath, log: readLog, stop: () => child.kill("SIGTERM") };
 }
 
 // ---- the shell -----------------------------------------------------------------------------
