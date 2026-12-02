@@ -1,0 +1,159 @@
+{
+  "scenario": "webcore_cross_origin_wildcard_bind",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "same",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "http://127.0.0.1:<port>"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "invalid_token",
+            "message": "The API token is not right.",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "listen_address",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "http://0.0.0.0:<port>"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "invalid_token",
+            "message": "The API token is not right.",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "evil",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "http://evil.example"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "invalid_token",
+            "message": "The API token is not right.",
+            "success": false
+          }
+        }
+      }
+    }
+  ]
+}

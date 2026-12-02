@@ -1,0 +1,56 @@
+{
+  "name": "webcore_proxy_hops_true",
+  "about": "trusted_proxy_hops = true: which entry of X-Forwarded-For is the client.",
+  "config": {
+    "network_security": {
+      "trusted_proxy_hops": true
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "one_outside",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "8.8.8.8"
+      }
+    },
+    {
+      "op": "request",
+      "id": "two_last_outside",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3, 8.8.8.8"
+      }
+    },
+    {
+      "op": "request",
+      "id": "two_first_outside",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "8.8.8.8, 10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "three_entries",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "8.8.8.8, 10.1.2.3, 10.2.3.4"
+      }
+    },
+    {
+      "op": "request",
+      "id": "three_entries_outer",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3, 8.8.8.8, 10.2.3.4"
+      }
+    },
+    {
+      "op": "request",
+      "id": "no_header",
+      "path": "/api/capabilities"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "scenario": "webcore_sign_in_no_token",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "local",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "contract-token-0123456789"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_not_configured",
+            "message": "This Web UI listens on 127.0.0.1, but network_security.api_token is not set, so it refuses every client. That includes the MCP server on this computer, which connects to 127.0.0.1. Set api_token under [network_security] in config.toml to a text of at least 16 characters. The change applies within about 2 seconds.",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "local_empty",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": ""
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_not_configured",
+            "message": "This Web UI listens on 127.0.0.1, but network_security.api_token is not set, so it refuses every client. That includes the MCP server on this computer, which connects to 127.0.0.1. Set api_token under [network_security] in config.toml to a text of at least 16 characters. The change applies within about 2 seconds.",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "outside",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Forwarded-For": "10.1.3.1"
+        },
+        "body": {
+          "token": "contract-token-0123456789"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_not_configured",
+            "message": "This Web UI listens on 127.0.0.1, but network_security.api_token is not set, so it refuses every client. That includes the MCP server on this computer, which connects to 127.0.0.1. Set api_token under [network_security] in config.toml to a text of at least 16 characters. The change applies within about 2 seconds.",
+            "success": false
+          }
+        }
+      }
+    }
+  ]
+}

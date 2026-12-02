@@ -1,0 +1,239 @@
+{
+  "name": "webcore_cors",
+  "about": "flask-cors: allowed origins, preflight answers and the Vary header.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "origin_loopback",
+      "path": "/api/health",
+      "headers": {
+        "Origin": "http://127.0.0.1:{{port}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "origin_localhost",
+      "path": "/api/health",
+      "headers": {
+        "Origin": "http://localhost:{{port}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "origin_ipv6",
+      "path": "/api/health",
+      "headers": {
+        "Origin": "http://[::1]:{{port}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "origin_other",
+      "path": "/api/health",
+      "headers": {
+        "Origin": "http://evil.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "origin_null",
+      "path": "/api/health",
+      "headers": {
+        "Origin": "null"
+      }
+    },
+    {
+      "op": "request",
+      "id": "origin_wrong_port",
+      "path": "/api/health",
+      "headers": {
+        "Origin": "http://127.0.0.1:1"
+      }
+    },
+    {
+      "op": "request",
+      "id": "origin_https",
+      "path": "/api/health",
+      "headers": {
+        "Origin": "https://127.0.0.1:{{port}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "origin_vscode",
+      "path": "/api/health",
+      "headers": {
+        "Origin": "vscode-webview://abc123"
+      }
+    },
+    {
+      "op": "request",
+      "id": "origin_vscode_upper",
+      "path": "/api/health",
+      "headers": {
+        "Origin": "VSCODE-WEBVIEW://ABC123"
+      }
+    },
+    {
+      "op": "request",
+      "id": "origin_vscode_suffix",
+      "path": "/api/health",
+      "headers": {
+        "Origin": "vscode-webview://abc123/extra"
+      }
+    },
+    {
+      "op": "request",
+      "id": "origin_upper_scheme",
+      "path": "/api/health",
+      "headers": {
+        "Origin": "HTTP://127.0.0.1:{{port}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "origin_trailing_slash",
+      "path": "/api/health",
+      "headers": {
+        "Origin": "http://127.0.0.1:{{port}}/"
+      }
+    },
+    {
+      "op": "request",
+      "id": "preflight",
+      "path": "/api/health",
+      "method": "OPTIONS",
+      "headers": {
+        "Origin": "http://127.0.0.1:{{port}}",
+        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "content-type, X-API-Token, X-Custom"
+      }
+    },
+    {
+      "op": "request",
+      "id": "preflight_other_origin",
+      "path": "/api/health",
+      "method": "OPTIONS",
+      "headers": {
+        "Origin": "http://evil.example",
+        "Access-Control-Request-Method": "POST"
+      }
+    },
+    {
+      "op": "request",
+      "id": "preflight_without_method",
+      "path": "/api/health",
+      "method": "OPTIONS",
+      "headers": {
+        "Origin": "http://127.0.0.1:{{port}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "preflight_no_origin",
+      "path": "/api/health",
+      "method": "OPTIONS",
+      "headers": {
+        "Access-Control-Request-Method": "POST"
+      }
+    },
+    {
+      "op": "request",
+      "id": "preflight_unknown_path",
+      "path": "/nope",
+      "method": "OPTIONS",
+      "headers": {
+        "Origin": "http://127.0.0.1:{{port}}",
+        "Access-Control-Request-Method": "GET"
+      }
+    },
+    {
+      "op": "request",
+      "id": "preflight_post_route",
+      "path": "/api/session",
+      "method": "OPTIONS",
+      "headers": {
+        "Origin": "http://127.0.0.1:{{port}}",
+        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "content-type"
+      }
+    },
+    {
+      "op": "request",
+      "id": "preflight_private_network",
+      "path": "/api/health",
+      "method": "OPTIONS",
+      "headers": {
+        "Origin": "http://127.0.0.1:{{port}}",
+        "Access-Control-Request-Method": "GET",
+        "Access-Control-Request-Private-Network": "true"
+      }
+    },
+    {
+      "op": "request",
+      "id": "preflight_method_part",
+      "path": "/api/health",
+      "method": "OPTIONS",
+      "headers": {
+        "Origin": "http://127.0.0.1:{{port}}",
+        "Access-Control-Request-Method": "ET, HE"
+      }
+    },
+    {
+      "op": "request",
+      "id": "preflight_method_lower",
+      "path": "/api/health",
+      "method": "OPTIONS",
+      "headers": {
+        "Origin": "http://127.0.0.1:{{port}}",
+        "Access-Control-Request-Method": "put"
+      }
+    },
+    {
+      "op": "request",
+      "id": "preflight_method_unknown",
+      "path": "/api/health",
+      "method": "OPTIONS",
+      "headers": {
+        "Origin": "http://127.0.0.1:{{port}}",
+        "Access-Control-Request-Method": "FOO"
+      }
+    },
+    {
+      "op": "request",
+      "id": "preflight_headers_empty_names",
+      "path": "/api/health",
+      "method": "OPTIONS",
+      "headers": {
+        "Origin": "http://127.0.0.1:{{port}}",
+        "Access-Control-Request-Method": "GET",
+        "Access-Control-Request-Headers": "B, a,, C ,a"
+      }
+    },
+    {
+      "op": "request",
+      "id": "not_found_with_origin",
+      "path": "/api/nope",
+      "headers": {
+        "Origin": "http://127.0.0.1:{{port}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "page_not_found_with_origin",
+      "path": "/nope",
+      "headers": {
+        "Origin": "http://127.0.0.1:{{port}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "method_not_allowed_with_origin",
+      "path": "/api/health",
+      "method": "DELETE",
+      "headers": {
+        "Origin": "http://127.0.0.1:{{port}}"
+      }
+    }
+  ]
+}

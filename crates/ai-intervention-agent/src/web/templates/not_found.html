@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404: Page not found · AI Intervention Agent</title>
+    <style>
+      /* Inline styles only: 404 still renders if static assets are down. The button matches main UI primary-700 and primary-800, so white text stays readable. */
+      :root {
+        color-scheme: light dark;
+        --bg: #f9fafb;
+        --fg: #111827;
+        --muted: #6b7280;
+        --primary: #b35730;
+        --primary-hover: #9a4929;
+        --border: #e5e7eb;
+        --code-bg: #f3f4f6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #111827;
+          --fg: #f9fafb;
+          --muted: #9ca3af;
+          --primary: #b35730;
+          --primary-hover: #9a4929;
+          --border: #374151;
+          --code-bg: #1f2937;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+          Arial, sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        line-height: 1.6;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+      }
+      .card {
+        max-width: 520px;
+        width: 100%;
+        text-align: center;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 2.5rem 2rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      }
+      .icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        line-height: 1;
+      }
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+      .subtitle {
+        color: var(--muted);
+        margin: 0 0 1.5rem;
+        font-size: 0.95rem;
+      }
+      .path {
+        background: var(--code-bg);
+        border-radius: 6px;
+        padding: 0.75rem 1rem;
+        margin: 1rem 0;
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+          monospace;
+        font-size: 0.85rem;
+        word-break: break-all;
+        text-align: left;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin: 1.5rem 0;
+        text-align: left;
+      }
+      .hint ul {
+        padding-left: 1.25rem;
+        margin: 0.5rem 0;
+      }
+      .actions {
+        margin-top: 1.5rem;
+      }
+      .btn {
+        display: inline-block;
+        padding: 0.625rem 1.5rem;
+        background: var(--primary);
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: background-color 0.15s ease;
+      }
+      .btn:hover {
+        background: var(--primary-hover);
+      }
+      .btn:focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card" role="main" aria-labelledby="title">
+      <div class="icon" aria-hidden="true">🔍</div>
+      <h1 id="title">404: Page not found</h1>
+      <p class="subtitle" id="subtitle">
+        We couldn't find that page. Common reasons:
+      </p>
+      <div class="path" id="requested-path" role="region" aria-label="Requested path">
+        {{ request_path }}
+      </div>
+      <div class="hint">
+        <ul>
+          <li id="hint-1">The question may already be answered or removed.</li>
+          <li id="hint-2">The link may be old: the service has restarted since.</li>
+          <li id="hint-3">The address may have a typo.</li>
+        </ul>
+      </div>
+      <div class="actions">
+        <a class="btn" id="home-btn" href="/" aria-label="Return to home page">Return to home</a>
+      </div>
+    </main>
+    <script nonce="{{ csp_nonce }}">
+      (function () {
+        "use strict";
+
+        // The HTML above is English and stays the fallback (no script, no storage). The page
+        // speaks the language of the main page: the one it saved, or else the browser's.
+        // Same fold rules and storage key as offline.html and static/js/i18n.js.
+        var MESSAGES = {
+          en: {},
+          "zh-CN": {
+            docTitle: "404：找不到页面 · AI Intervention Agent",
+            title: "404：找不到页面",
+            subtitle: "没有找到这个页面。常见原因：",
+            pathLabel: "请求的路径",
+            hint1: "这条提问已经回复，或已被移除。",
+            hint2: "链接是旧的：服务重启后，旧链接会失效。",
+            hint3: "网址可能输错了。",
+            home: "返回首页"
+          },
+          "zh-TW": {
+            docTitle: "404：找不到頁面 · AI Intervention Agent",
+            title: "404：找不到頁面",
+            subtitle: "沒有找到這個頁面。常見原因：",
+            pathLabel: "請求的路徑",
+            hint1: "這則提問已經回覆，或已被移除。",
+            hint2: "連結是舊的：服務重啟後，舊連結會失效。",
+            hint3: "網址可能輸錯了。",
+            home: "返回首頁"
+          }
+        };
+
+        function normalizeLang(raw) {
+          var s = String(raw || "")
+            .trim()
+            .toLowerCase();
+          if (s.indexOf("zh") === 0) {
+            if (
+              s === "zh-tw" ||
+              s === "zh-hk" ||
+              s === "zh-mo" ||
+              s === "zh-hant" ||
+              s.indexOf("zh-hant-") === 0
+            ) {
+              return "zh-TW";
+            }
+            return "zh-CN";
+          }
+          return "en";
+        }
+
+        function detectLang() {
+          try {
+            var saved = window.localStorage.getItem("aiia-page-language");
+            if (saved && Object.prototype.hasOwnProperty.call(MESSAGES, saved)) {
+              return saved;
+            }
+          } catch (_e) {
+            /* storage not available: use the language of the browser */
+          }
+          try {
+            if (navigator.language) return normalizeLang(navigator.language);
+          } catch (_e) {
+            /* no navigator: English */
+          }
+          return "en";
+        }
+
+        function setText(id, text) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = text;
+        }
+
+        try {
+          var lang = detectLang();
+          var T = MESSAGES[lang];
+          if (lang !== "en" && T) {
+            document.documentElement.lang = lang;
+            document.title = T.docTitle;
+            setText("title", T.title);
+            setText("subtitle", T.subtitle);
+            setText("hint-1", T.hint1);
+            setText("hint-2", T.hint2);
+            setText("hint-3", T.hint3);
+            var path = document.getElementById("requested-path");
+            if (path) path.setAttribute("aria-label", T.pathLabel);
+            var home = document.getElementById("home-btn");
+            if (home) {
+              home.textContent = T.home;
+              home.setAttribute("aria-label", T.home);
+            }
+          }
+        } catch (_e) {
+          /* the English page stays */
+        }
+      })();
+    </script>
+  </body>
+</html>

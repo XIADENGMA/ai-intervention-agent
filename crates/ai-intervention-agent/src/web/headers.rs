@@ -1,18 +1,22 @@
-//! The outermost middleware: who is asking, the CSP nonce, and the headers on every reply.
+//! The headers that the request layer puts on every answer.
+//!
+//! Python registers them as `after_request` hooks. They run in reverse order of registration:
+//! the security headers and the cache policy first, then the rate-limit headers, then
+//! `Vary: Accept-Encoding` of Flask-Compress, and the CORS headers last. The pipeline calls the
+//! functions here in that order.
 
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::net::IpAddr;
 
-use axum::extract::{ConnectInfo, Request, State};
-use axum::http::header::{self, HeaderName, HeaderValue};
-use axum::middleware::Next;
+use axum::http::{HeaderName, HeaderValue, StatusCode, header};
 use axum::response::Response;
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 
+use super::environ::RequestView;
 use super::limiter::Decision;
-use super::state::AppState;
 
-/// The address the request counts under for the rate limiter and the access checks.
+/// The address the request counts under: the visitor behind a proxy on this computer, else the
+/// peer. Handlers that need the text as Python has it read `RequestFacts` instead.
 #[derive(Debug, Clone, Copy)]
 pub struct ClientIp(pub IpAddr);
 
@@ -23,143 +27,275 @@ pub struct Nonce(pub String);
 const PERMISSIONS_POLICY: &str =
     "geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=()";
 
-pub async fn apply(State(state): State<AppState>, mut req: Request, next: Next) -> Response {
-    let peer = req
-        .extensions()
-        .get::<ConnectInfo<SocketAddr>>()
-        .map_or(IpAddr::V4(Ipv4Addr::LOCALHOST), |c| c.0.ip());
-    let nonce = new_nonce();
-    let origin = req
-        .headers()
-        .get(header::ORIGIN)
-        .and_then(|v| v.to_str().ok())
-        .map(str::to_owned);
+const CSP_PREFIX: &str = "default-src 'self'; script-src 'self' 'nonce-";
+const CSP_SUFFIX: &str = "'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; \
+                          font-src 'self' data:; connect-src 'self'; worker-src 'self'; \
+                          frame-ancestors 'none'; base-uri 'self'; object-src 'none'";
 
-    req.extensions_mut().insert(state.clone());
-    req.extensions_mut().insert(ClientIp(peer));
-    req.extensions_mut().insert(Nonce(nonce.clone()));
+/// `_build_csp_header`. An empty nonce is what a refused request gets, because the nonce is made
+/// after the access check passed.
+pub fn csp(nonce: &str) -> String {
+    format!("{CSP_PREFIX}{nonce}{CSP_SUFFIX}")
+}
 
-    let mut response = next.run(req).await;
-    let decision = response.extensions().get::<Decision>().copied();
-    let headers = response.headers_mut();
+/// 16 random bytes in URL-safe base64 without padding: `secrets.token_urlsafe(16)`.
+pub fn new_nonce() -> String {
+    let mut bytes = [0u8; 16];
+    // A server that cannot read random bytes has no safe nonce to give. Stopping is better than
+    // a guessable value.
+    getrandom::fill(&mut bytes).expect("the operating system random source failed");
+    URL_SAFE_NO_PAD.encode(bytes)
+}
 
-    set(headers, header::CONTENT_SECURITY_POLICY, &csp(&nonce));
-    set(headers, header::X_FRAME_OPTIONS, "DENY");
-    set(headers, header::X_CONTENT_TYPE_OPTIONS, "nosniff");
-    set(headers, header::X_XSS_PROTECTION, "0");
+fn set(response: &mut Response, name: HeaderName, value: &str) {
+    if let Ok(value) = HeaderValue::from_str(value) {
+        response.headers_mut().insert(name, value);
+    }
+}
+
+/// `add_security_headers`: the fixed set, and the cache policy of the static paths.
+pub fn add_security_headers(response: &mut Response, nonce: &str, view: &RequestView) {
+    set(response, header::CONTENT_SECURITY_POLICY, &csp(nonce));
+    set(response, header::X_FRAME_OPTIONS, "DENY");
+    set(response, header::X_CONTENT_TYPE_OPTIONS, "nosniff");
+    set(response, header::X_XSS_PROTECTION, "0");
     set(
-        headers,
+        response,
         header::REFERRER_POLICY,
         "strict-origin-when-cross-origin",
     );
     set(
-        headers,
+        response,
         HeaderName::from_static("cross-origin-opener-policy"),
         "same-origin",
     );
     set(
-        headers,
+        response,
         HeaderName::from_static("permissions-policy"),
         PERMISSIONS_POLICY,
     );
-
-    if let Some(d) = decision {
-        set(
-            headers,
-            HeaderName::from_static("x-ratelimit-limit"),
-            &d.limit.to_string(),
-        );
-        set(
-            headers,
-            HeaderName::from_static("x-ratelimit-remaining"),
-            &d.remaining.to_string(),
-        );
-        set(
-            headers,
-            HeaderName::from_static("x-ratelimit-reset"),
-            &d.reset_at.to_string(),
-        );
-        if response_is_429(&response) && !response.headers().contains_key(header::RETRY_AFTER) {
-            set(
-                response.headers_mut(),
-                header::RETRY_AFTER,
-                &d.retry_after.to_string(),
-            );
-        }
-    }
-
-    let headers = response.headers_mut();
-    if let Some(allow) = cors_allow_origin(&state, origin.as_deref()) {
-        set(headers, header::ACCESS_CONTROL_ALLOW_ORIGIN, &allow);
-        append_vary(headers, "Origin");
-    }
-    append_vary(headers, "Accept-Encoding");
-    response
-}
-
-fn response_is_429(response: &Response) -> bool {
-    response.status() == axum::http::StatusCode::TOO_MANY_REQUESTS
-}
-
-fn csp(nonce: &str) -> String {
-    format!(
-        "default-src 'self'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; \
-         img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; \
-         frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
-    )
-}
-
-/// 16 random bytes in URL-safe base64, the shape of Python's `secrets.token_urlsafe(16)`.
-fn new_nonce() -> String {
-    let mut bytes = [0u8; 16];
-    // The operating system's random source does not fail in practice. If it does, a
-    // predictable nonce is worse than no page, so stop.
-    getrandom::fill(&mut bytes).expect("operating system random source");
-    URL_SAFE_NO_PAD.encode(bytes)
-}
-
-/// The origins a browser page may read replies from: the page itself and VS Code webviews.
-fn allowed_origins(state: &AppState) -> Vec<String> {
-    let mut origins = vec![
-        format!("http://localhost:{}", state.port),
-        format!("http://127.0.0.1:{}", state.port),
-    ];
-    if !matches!(state.host.as_str(), "127.0.0.1" | "localhost" | "::1") {
-        origins.push(format!("http://{}:{}", state.host, state.port));
-    }
-    origins
-}
-
-/// `Access-Control-Allow-Origin` for a request, or `None` for no CORS headers.
-///
-/// A request with an `Origin` gets it echoed when it is on the list, else nothing. A request
-/// without one gets the first plain origin in sorted order, as Flask-CORS answers.
-fn cors_allow_origin(state: &AppState, origin: Option<&str>) -> Option<String> {
-    let mut plain = allowed_origins(state);
-    match origin {
-        Some(origin) => (plain.iter().any(|o| o == origin)
-            || origin.starts_with("vscode-webview://"))
-        .then(|| origin.to_owned()),
-        None => {
-            plain.sort();
-            plain.into_iter().next()
-        }
+    if let Some(policy) = cache_policy(view) {
+        // The long lifetimes are for files that were served. A browser keeps an error with the
+        // same header for a day, or for a year with a `?v=` URL.
+        let value = if response.status().as_u16() < 400 {
+            policy
+        } else {
+            "no-store"
+        };
+        set(response, header::CACHE_CONTROL, value);
     }
 }
 
-fn set(headers: &mut axum::http::HeaderMap, name: HeaderName, value: &str) {
-    if let Ok(v) = HeaderValue::from_str(value) {
-        headers.insert(name, v);
-    }
-}
-
-fn append_vary(headers: &mut axum::http::HeaderMap, token: &'static str) {
-    let already = headers
-        .get_all(header::VARY)
+/// The `Cache-Control` of a static path, or `None` for any other path.
+fn cache_policy(view: &RequestView) -> Option<&'static str> {
+    let path = view.path.as_str();
+    if ["/static/js/", "/static/css/", "/static/locales/"]
         .iter()
-        .filter_map(|v| v.to_str().ok())
-        .any(|v| v.to_ascii_lowercase().contains(&token.to_ascii_lowercase()));
-    if !already {
-        headers.append(header::VARY, HeaderValue::from_static(token));
+        .any(|prefix| path.starts_with(prefix))
+    {
+        let versioned = view.query_first("v").is_some_and(|v| !v.is_empty());
+        return Some(if versioned {
+            "public, max-age=31536000, immutable"
+        } else {
+            "public, max-age=86400"
+        });
+    }
+    if path.starts_with("/static/lottie/") || path.starts_with("/fonts/") {
+        return Some("public, max-age=2592000, immutable");
+    }
+    if path.starts_with("/sounds/") || (path.starts_with("/icons/") && !path.ends_with(".ico")) {
+        return Some("public, max-age=604800");
+    }
+    None
+}
+
+/// `_aiia_add_rate_limit_headers`. A `Retry-After` that another layer set stays.
+pub fn add_rate_limit_headers(response: &mut Response, decision: Option<Decision>) {
+    let Some(decision) = decision else {
+        return;
+    };
+    set(
+        response,
+        HeaderName::from_static("x-ratelimit-limit"),
+        &decision.limit.to_string(),
+    );
+    set(
+        response,
+        HeaderName::from_static("x-ratelimit-remaining"),
+        &decision.remaining.to_string(),
+    );
+    set(
+        response,
+        HeaderName::from_static("x-ratelimit-reset"),
+        &decision.reset_at.to_string(),
+    );
+    if response.status() == StatusCode::TOO_MANY_REQUESTS
+        && !response.headers().contains_key(header::RETRY_AFTER)
+    {
+        set(
+            response,
+            header::RETRY_AFTER,
+            &decision.retry_after.to_string(),
+        );
+    }
+}
+
+/// The `Vary` part of Flask-Compress: `Accept-Encoding` joins the first `Vary` header, and that
+/// one header replaces all of them. Compressing the body is not done here.
+pub fn add_vary_accept_encoding(response: &mut Response) {
+    let current = response
+        .headers()
+        .get(header::VARY)
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("")
+        .to_owned();
+    if current.is_empty() {
+        set(response, header::VARY, "Accept-Encoding");
+    } else if !current.to_lowercase().contains("accept-encoding") {
+        set(
+            response,
+            header::VARY,
+            &format!("{current}, Accept-Encoding"),
+        );
+    }
+}
+
+/// Flask-CORS adds its headers as new lines. `Vary: Origin` is a line of its own.
+pub fn add_cors_headers(response: &mut Response, headers: Vec<(&'static str, String)>) {
+    for (name, value) in headers {
+        if let (Ok(name), Ok(value)) = (
+            HeaderName::from_bytes(name.as_bytes()),
+            HeaderValue::from_str(&value),
+        ) {
+            response.headers_mut().append(name, value);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use axum::http::{HeaderMap, Method, Uri};
+    use axum::response::IntoResponse;
+
+    use super::*;
+
+    fn view(target: &str) -> RequestView {
+        RequestView::new(
+            &Method::GET,
+            &target.parse::<Uri>().expect("uri"),
+            &HeaderMap::new(),
+            "127.0.0.1:1".parse().expect("peer"),
+        )
+        .expect("view")
+    }
+
+    fn response(status: StatusCode) -> Response {
+        status.into_response()
+    }
+
+    fn text<'a>(response: &'a Response, name: &str) -> Option<&'a str> {
+        response.headers().get(name).and_then(|v| v.to_str().ok())
+    }
+
+    #[test]
+    fn the_csp_names_the_nonce_and_an_empty_nonce_stays_a_valid_text() {
+        assert!(csp("abc").starts_with("default-src 'self'; script-src 'self' 'nonce-abc'; "));
+        assert!(csp("").contains("'nonce-'; style-src"));
+        assert!(csp("x").ends_with("base-uri 'self'; object-src 'none'"));
+    }
+
+    #[test]
+    fn a_nonce_is_22_url_safe_characters() {
+        let nonce = new_nonce();
+        assert_eq!(nonce.len(), 22);
+        assert!(
+            nonce
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+        );
+        assert_ne!(nonce, new_nonce());
+    }
+
+    #[test]
+    fn static_paths_get_a_cache_policy_and_an_error_gets_none() {
+        let mut ok = response(StatusCode::OK);
+        add_security_headers(&mut ok, "n", &view("/static/js/app.js?v=3"));
+        assert_eq!(
+            text(&ok, "cache-control"),
+            Some("public, max-age=31536000, immutable")
+        );
+        let mut plain = response(StatusCode::OK);
+        add_security_headers(&mut plain, "n", &view("/static/css/a.css?v="));
+        assert_eq!(text(&plain, "cache-control"), Some("public, max-age=86400"));
+        let mut missing = response(StatusCode::NOT_FOUND);
+        add_security_headers(&mut missing, "n", &view("/fonts/a.woff2"));
+        assert_eq!(text(&missing, "cache-control"), Some("no-store"));
+        let mut icon = response(StatusCode::OK);
+        add_security_headers(&mut icon, "n", &view("/icons/a.png"));
+        assert_eq!(text(&icon, "cache-control"), Some("public, max-age=604800"));
+        let mut favicon = response(StatusCode::OK);
+        add_security_headers(&mut favicon, "n", &view("/icons/a.ico"));
+        assert_eq!(text(&favicon, "cache-control"), None);
+        let mut api = response(StatusCode::OK);
+        add_security_headers(&mut api, "n", &view("/api/health"));
+        assert_eq!(text(&api, "cache-control"), None);
+        assert_eq!(text(&api, "x-frame-options"), Some("DENY"));
+    }
+
+    #[test]
+    fn a_refusal_keeps_its_retry_after() {
+        let decision = Decision {
+            allowed: false,
+            limit: 10,
+            remaining: 0,
+            reset_at: 100,
+            retry_after: 3,
+        };
+        let mut limited = response(StatusCode::TOO_MANY_REQUESTS);
+        add_rate_limit_headers(&mut limited, Some(decision));
+        assert_eq!(text(&limited, "retry-after"), Some("3"));
+        assert_eq!(text(&limited, "x-ratelimit-limit"), Some("10"));
+        let mut wall = response(StatusCode::TOO_MANY_REQUESTS);
+        wall.headers_mut()
+            .insert(header::RETRY_AFTER, HeaderValue::from_static("42"));
+        add_rate_limit_headers(&mut wall, Some(decision));
+        assert_eq!(text(&wall, "retry-after"), Some("42"));
+        let mut none = response(StatusCode::OK);
+        add_rate_limit_headers(&mut none, None);
+        assert_eq!(text(&none, "x-ratelimit-limit"), None);
+    }
+
+    #[test]
+    fn vary_joins_accept_encoding_once() {
+        let mut empty = response(StatusCode::OK);
+        add_vary_accept_encoding(&mut empty);
+        assert_eq!(text(&empty, "vary"), Some("Accept-Encoding"));
+        let mut cookie = response(StatusCode::OK);
+        cookie
+            .headers_mut()
+            .insert(header::VARY, HeaderValue::from_static("Cookie"));
+        add_vary_accept_encoding(&mut cookie);
+        assert_eq!(text(&cookie, "vary"), Some("Cookie, Accept-Encoding"));
+        add_vary_accept_encoding(&mut cookie);
+        assert_eq!(text(&cookie, "vary"), Some("Cookie, Accept-Encoding"));
+    }
+
+    #[test]
+    fn cors_headers_are_added_as_lines() {
+        let mut answer = response(StatusCode::OK);
+        add_vary_accept_encoding(&mut answer);
+        add_cors_headers(
+            &mut answer,
+            vec![
+                ("Access-Control-Allow-Origin", "http://a".to_owned()),
+                ("Vary", "Origin".to_owned()),
+            ],
+        );
+        let varies: Vec<_> = answer.headers().get_all("vary").iter().collect();
+        assert_eq!(varies.len(), 2);
+        assert_eq!(
+            text(&answer, "access-control-allow-origin"),
+            Some("http://a")
+        );
     }
 }
