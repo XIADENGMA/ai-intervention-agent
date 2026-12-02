@@ -11,6 +11,7 @@ pub mod js;
 pub mod lang;
 pub mod leader;
 pub mod live;
+pub mod shortcut_help;
 pub mod sse_events;
 pub mod state_machine;
 pub mod status;
