@@ -45,6 +45,10 @@ pub const NOT_BOUND: &[(&str, &str)] = &[
         "aiShape",
         "SVG path of the logo, drawn by the SVG itself; no script reads it",
     ),
+    (
+        "content-skeleton",
+        "loading skeleton inside `#description`; the first translation pass replaces it with the text of `page.loading`, in the old page too; no script reads it",
+    ),
 ];
 
 /// An id whose element is not the kind of element that the page expects.
@@ -173,7 +177,6 @@ els! {
     no_content_status_message: HtmlElement = "no-content-status-message",
     content_container: HtmlElement = "content-container",
     description: HtmlElement = "description",
-    content_skeleton: HtmlElement = "content-skeleton",
     options_dock: HtmlElement = "options-dock",
     options_container: HtmlElement = "options-container",
     options_resize_handle: HtmlElement = "options-resize-handle",
@@ -375,7 +378,7 @@ mod tests {
     }
 
     #[test]
-    fn an_id_without_a_handle_is_an_svg_element_of_the_logo() {
+    fn an_id_without_a_handle_is_in_the_shell_and_has_a_reason() {
         let vectors = load("ui_shell_ids").unwrap();
         let first = vectors["states"][0]["ids"].as_array().unwrap();
         for (id, reason) in NOT_BOUND {
@@ -384,11 +387,12 @@ mod tests {
                 .find(|row| row["id"] == *id)
                 .and_then(|row| row["tag"].as_str())
                 .unwrap();
+            // The parts of the logo, and the skeleton that the first translation replaces.
             assert!(
-                ["lineargradient", "radialgradient", "path"].contains(&tag),
+                ["lineargradient", "radialgradient", "path", "div"].contains(&tag),
                 "{id}: <{tag}>"
             );
-            assert!(!reason.is_empty());
+            assert!(reason.len() > 20, "{id}: say why");
         }
     }
 
