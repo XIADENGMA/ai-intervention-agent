@@ -8,11 +8,14 @@ Run from anywhere. The repository is found from the location of this file.
     python tools/cutover/run.py stale
     python tools/cutover/run.py seal
     python tools/cutover/run.py stats
+    python tools/cutover/run.py files-check
 
 `tests` writes `docs/rust-rewrite/cutover/tests.tsv`. It guesses the class, the subject and
 the coverage of every test file, then lays the judgments of `judgments.tsv` over the guesses.
 It never changes `judgments.tsv`. `stale` lists the judgments that new evidence or a new test
 count may have overtaken. `seal` records the evidence that exists now, after a review.
+`files-check` reads `files.tsv` and fails when a tracked file outside `tests/` has no row, or
+when a row matches no file.
 """
 
 from __future__ import annotations
@@ -26,6 +29,7 @@ from pathlib import Path
 import collect
 import evidence
 import features
+import files as files_module
 import gaps
 import judgments
 import repo as repo_index
@@ -148,6 +152,16 @@ def cmd_stats(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_files_check(args: argparse.Namespace) -> int:
+    out = ROOT / args.out
+    path = out / "files.tsv"
+    index = repo_index.load(ROOT)
+    rules = files_module.load(path)
+    report = files_module.check(rules, files_module.tracked(index.files))
+    print(files_module.render(report, rules if args.verbose else None))
+    return 0 if report.clean else 1
+
+
 def print_stats(table: list[rows_module.Row]) -> None:
     """Print the counts that the report of the inventory quotes."""
     by_class: Counter[str] = Counter()
@@ -189,8 +203,17 @@ def main(argv: list[str] | None = None) -> int:
         ("stale", cmd_stale),
         ("seal", cmd_seal),
         ("stats", cmd_stats),
+        ("files-check", cmd_files_check),
     ):
-        sub.add_parser(name).set_defaults(func=func)
+        command = sub.add_parser(name)
+        command.set_defaults(func=func)
+        if name == "files-check":
+            command.add_argument(
+                "-v",
+                "--verbose",
+                action="store_true",
+                help="list how many paths each row decides",
+            )
     args = parser.parse_args(argv)
     return int(args.func(args))
 
