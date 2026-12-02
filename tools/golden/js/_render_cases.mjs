@@ -57,6 +57,8 @@ const HTML_LINES = [
   ["html_raw_name_prefix_does_not_interrupt", "text\n<prefix>\n**x**\n<styled>\n**y**\n<textareas>\nmore"],
   ["html_new_item_after_tag_line_is_no_underline", "* <DIV>\n* ---\n\n<script>\n1. ---\n\n<BR/>\n+ ---"],
   ["html_fence_ends_with_its_item", "+ ```\n- > <br>\n\n- ```js\n- <br>\n\n* ```\n* <br>"],
+  ["html_fence_in_quote_ends_at_a_blank_line", "> ```\n\n> <script>\n> **bold**\n\n> ```js\n\n> <style>\n> **bold**"],
+  ["html_fence_in_quote_ends_at_a_line_with_four_blanks", "> ```\n    > x\n> <script>\n> **bold**\n\n> ```\n     > x\n> <style>\n> **bold**"],
   ["html_fence_ends_with_item_on_a_continuation_line", "2) <textarea>\n   ```js\n> - <br>"],
   ["html_fence_stays_open_over_blank_lines_in_an_item", "- a\n  ```\n\n  <br>\n  ```\nafter"],
   ["html_tab_continuation_in_item", "- i\n\t</DIV>\n\n1. text\n\t<custom-tag> text\n\n- a\n\t<![cdata[x]]>"],
