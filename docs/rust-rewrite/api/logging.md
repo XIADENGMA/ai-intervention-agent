@@ -32,8 +32,9 @@ logging::configure_logging_from_config(&config);  // once the config is loaded
 ```
 
 `init` is safe to call twice. It fails with `InitError::SubscriberAlreadySet` when other code
-installed a global subscriber first. It also routes the `log` crate to the same layer. The line
-goes to stderr, never to stdout.
+installed a global subscriber first. It also routes the `log` crate to the same layer, unless
+some other `log` logger is already set, which then keeps its records. The line goes to stderr,
+never to stdout.
 
 ## Map
 
