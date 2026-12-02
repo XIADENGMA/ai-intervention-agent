@@ -86,7 +86,7 @@ tests/test_check_tag_push_safety.py	-	-	-	keep	n/a	none	unpushed tag count check
 tests/test_check_tag_push_safety_cve_gate_r185.py	-	-	-	keep	n/a	none	advisory gate before a release tag; reads git and the advisory API only	34
 tests/test_chinese_texts_keep_the_names_of_the_english_text.py	assets	-	-	keep	n/a	none	text check of the locale files; the locales stay	17
 tests/test_ci_gate_brand_color_r103.py	-	-	-	rewrite	n/a	none	ci_gate runs the colour and locale shape checks; test.yml must run them	4
-tests/test_ci_gate_keeps_the_lock_r1112.py	-	-	-	drop-with-python	n/a	none	ci_gate and the lock hook keep uv.lock frozen; the lock goes	10
+tests/test_ci_gate_keeps_the_lock_r1112.py	-	-	-	rewrite	n/a	none	the uv.lock hook runs TestTheCommittedLockIsPublic and the lock stays; the ci_gate class goes	10
 tests/test_ci_gate_node_redteam.py	-	-	-	rewrite	n/a	none	ci_gate runs the i18n red team under Node; test.yml must run it or the stage ends; guess	5
 tests/test_ci_gate_static_asset_check_only_r456.py	-	-	-	rewrite	n/a	none	ci_gate runs the static asset check once; test.yml must keep that	2
 tests/test_ci_gate_version_check_dedup_r455.py	-	-	-	drop-with-python	n/a	none	ci_gate runs the version check once; the stage goes with ci_gate.py	2
@@ -373,7 +373,7 @@ tests/test_generate_docs_index_prefix_r178.py	-	-	-	drop-with-python	n/a	none	in
 tests/test_get_all_tasks_with_stats_one_pass_r521.py	-	-	-	drop-with-python	covered	vector:tasks_queue;vector:tasks_restore	stats, counts and first incomplete are recorded in every state; the scan form is Python only	3
 tests/test_get_all_tasks_with_stats_r23_4.py	-	-	-	drop-with-python	n/a	none	Python API shape and merged read lock	18
 tests/test_get_minified_file_freshness_r243.py	-	-	-	drop-with-python	n/a	none	Python template helper for .min files; the shell is replaced	7
-tests/test_github_actions_setup_uv_pinned.py	-	-	-	drop-with-python	n/a	none	setup-uv steps pin the uv version; no workflow needs uv	4
+tests/test_github_actions_setup_uv_pinned.py	-	-	-	rewrite	n/a	none	bump_version.yml and the Python tools job keep setup-uv; the list loses latest-deps.yml	4
 tests/test_grafana_dashboard_invariant_r220.py	-	-	-	rewrite	n/a	none	dashboard queries use metric names of the system route; read the Rust route	14
 tests/test_grafana_dashboard_notif_providers_invariant_r224.py	-	-	-	rewrite	n/a	none	dashboard queries use provider metric names; read the Rust route	14
 tests/test_head_of_event_stream_subscribes_to_nothing_r865.py	-	-	-	drop-with-python	covered	scenario:sse_head	-	8
