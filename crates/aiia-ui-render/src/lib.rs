@@ -14,6 +14,7 @@ pub mod links;
 mod markdown;
 pub mod math_slots;
 pub mod passes;
+mod prepass;
 pub mod strike;
 pub mod url_check;
 

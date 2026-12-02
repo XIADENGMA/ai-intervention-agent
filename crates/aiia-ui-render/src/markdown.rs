@@ -3,92 +3,21 @@
 //! The old page configured `marked` in `app.js` and `multi_task.js`: tables, strike, task
 //! lists, autolinks, a line break for every newline, CJK-friendly emphasis, and raw HTML shown
 //! as text. This module sets `comrak` up the same way. `comrak` has no switch for raw HTML as
-//! text, so two steps do it.
-//!
-//! The pre-pass keeps a line that starts with a tag out of the reach of the HTML blocks of
-//! CommonMark. `marked` had its block tokenizer for HTML turned off, so such a line was an
-//! ordinary paragraph line whose Markdown still worked, and only a few kinds of line ended the
-//! paragraph before it. The tree pass then turns every tag that `comrak` found into text, and
-//! `<br>` into a line break.
+//! text, so two steps do it. The pre-pass (see `prepass`) keeps a line that starts with a tag
+//! out of the HTML blocks of CommonMark. The tree pass here turns every tag that `comrak` found
+//! into text, and `<br>` into a line break.
 
 use std::cell::RefCell;
 
 use comrak::nodes::{Ast, AstNode, NodeValue};
 use comrak::{Arena, Options, format_html, parse_document};
 
-use crate::jstext;
-
-/// The block-level tag names of the HTML block rule of CommonMark, which `marked` shares.
-const BLOCK_TAGS: &[&str] = &[
-    "address",
-    "article",
-    "aside",
-    "base",
-    "basefont",
-    "blockquote",
-    "body",
-    "caption",
-    "center",
-    "col",
-    "colgroup",
-    "dd",
-    "details",
-    "dialog",
-    "dir",
-    "div",
-    "dl",
-    "dt",
-    "fieldset",
-    "figcaption",
-    "figure",
-    "footer",
-    "form",
-    "frame",
-    "frameset",
-    "h1",
-    "h2",
-    "h3",
-    "h4",
-    "h5",
-    "h6",
-    "head",
-    "header",
-    "hr",
-    "html",
-    "iframe",
-    "legend",
-    "li",
-    "link",
-    "main",
-    "menu",
-    "menuitem",
-    "meta",
-    "nav",
-    "noframes",
-    "ol",
-    "optgroup",
-    "option",
-    "p",
-    "param",
-    "search",
-    "section",
-    "summary",
-    "table",
-    "tbody",
-    "td",
-    "tfoot",
-    "th",
-    "thead",
-    "title",
-    "tr",
-    "track",
-    "ul",
-];
+use crate::{jstext, prepass};
 
 /// Parse `text` and write the markup of the page. Raw HTML in `text` comes out as text.
 pub(crate) fn to_html(text: &str) -> String {
-    let marker = unused_private_use(text);
-    let prepared = prepass(text, marker);
+    let marker = prepass::unused_private_use(text);
+    let prepared = prepass::run(text, marker);
     let options = options();
     let arena = Arena::new();
     let root = parse_document(&arena, &prepared, &options);
@@ -102,7 +31,9 @@ fn options() -> Options<'static> {
     let mut options = Options::default();
     options.extension.table = true;
     options.extension.strikethrough = true;
-    options.extension.tasklist = true;
+    // Task items follow the rule of `marked`, which the tree pass applies: `comrak` puts the
+    // checkbox before the paragraph of a loose item, and `marked` put it inside.
+    options.extension.tasklist = false;
     options.extension.autolink = true;
     options.extension.cjk_friendly_emphasis = true;
     options.render.hardbreaks = true;
@@ -110,160 +41,6 @@ fn options() -> Options<'static> {
     // off the formatter would blank the `data:` images that the old page showed.
     options.render.r#unsafe = true;
     options
-}
-
-/// A private use character that `text` does not hold, so that a marker is never mistaken for
-/// a character of the message. `None` when the text holds all 6,400 of them.
-fn unused_private_use(text: &str) -> Option<char> {
-    const FIRST: u32 = 0xE000;
-    const COUNT: usize = 0xF8FF - 0xE000 + 1;
-    let mut seen = vec![false; COUNT];
-    for ch in text.chars() {
-        let slot = (ch as u32)
-            .checked_sub(FIRST)
-            .and_then(|offset| seen.get_mut(offset as usize));
-        if let Some(slot) = slot {
-            *slot = true;
-        }
-    }
-    let free = seen.iter().position(|taken| !taken)?;
-    char::from_u32(FIRST + u32::try_from(free).ok()?)
-}
-
-/// Put `marker` in front of every line that starts a tag, and end the paragraph before a line
-/// that `marked` ended it for. Line ends become `\n` first, as `marked` did.
-fn prepass(text: &str, marker: Option<char>) -> String {
-    let text = if text.contains('\r') {
-        text.replace("\r\n", "\n").replace('\r', "\n")
-    } else {
-        text.to_owned()
-    };
-    let Some(marker) = marker else {
-        return text;
-    };
-    let mut out = String::with_capacity(text.len() + 16);
-    let mut fence: Option<(char, usize)> = None;
-    let mut previous_blank = true;
-    for line in text.split_inclusive('\n') {
-        let body = line.strip_suffix('\n').unwrap_or(line);
-        let trimmed = body.trim_start_matches(' ');
-        let indent = body.len() - trimmed.len();
-        if let Some((fence_char, length)) = fence {
-            let run = trimmed.chars().take_while(|ch| *ch == fence_char).count();
-            let rest = trimmed.get(run..).unwrap_or("");
-            if indent <= 3 && run >= length && rest.trim_matches([' ', '\t']).is_empty() {
-                fence = None;
-            }
-            out.push_str(line);
-            previous_blank = false;
-            continue;
-        }
-        if indent <= 3 {
-            if let Some(opened) = fence_start(trimmed) {
-                fence = Some(opened);
-                out.push_str(line);
-                previous_blank = false;
-                continue;
-            }
-            if starts_tag(trimmed) {
-                if !previous_blank && interrupts_paragraph(trimmed) {
-                    out.push('\n');
-                }
-                out.push_str(&body[..indent]);
-                out.push(marker);
-                out.push_str(trimmed);
-                if line.ends_with('\n') {
-                    out.push('\n');
-                }
-                previous_blank = false;
-                continue;
-            }
-        }
-        previous_blank = jstext::trim(body).is_empty();
-        out.push_str(line);
-    }
-    out
-}
-
-/// The character and the length of the code fence that a line opens. The info string of a
-/// backtick fence cannot hold a backtick.
-fn fence_start(trimmed: &str) -> Option<(char, usize)> {
-    let first = trimmed
-        .chars()
-        .next()
-        .filter(|ch| matches!(ch, '`' | '~'))?;
-    let run = trimmed.chars().take_while(|ch| *ch == first).count();
-    let info = trimmed.get(run..).unwrap_or("");
-    (run >= 3 && !(first == '`' && info.contains('`'))).then_some((first, run))
-}
-
-/// Whether the line starts a tag, a comment, a declaration, a processing instruction or a CDATA
-/// section, which is where CommonMark would start an HTML block.
-fn starts_tag(trimmed: &str) -> bool {
-    let lower = trimmed.to_ascii_lowercase();
-    if lower.starts_with("<!--") || lower.starts_with("<?") || lower.starts_with("<![cdata[") {
-        return true;
-    }
-    if let Some(rest) = lower.strip_prefix("<!") {
-        return rest
-            .bytes()
-            .next()
-            .is_some_and(|byte| byte.is_ascii_alphabetic());
-    }
-    let Some(rest) = lower.strip_prefix("</").or_else(|| lower.strip_prefix('<')) else {
-        return false;
-    };
-    let name_length = rest
-        .bytes()
-        .take_while(|byte| byte.is_ascii_alphanumeric() || *byte == b'-')
-        .count();
-    if !rest
-        .bytes()
-        .next()
-        .is_some_and(|byte| byte.is_ascii_alphabetic())
-    {
-        return false;
-    }
-    rest.get(name_length..)
-        .and_then(|after| after.chars().next())
-        .is_none_or(|next| next.is_whitespace() || next == '>' || next == '/')
-}
-
-/// The lines that `marked` does not continue a paragraph with: the start conditions of the
-/// first six kinds of HTML block.
-fn interrupts_paragraph(trimmed: &str) -> bool {
-    let lower = trimmed.to_ascii_lowercase();
-    if lower.starts_with("<!--") || lower.starts_with("<?") || lower.starts_with("<![cdata[") {
-        return true;
-    }
-    if let Some(rest) = lower.strip_prefix("<!")
-        && rest
-            .bytes()
-            .next()
-            .is_some_and(|byte| byte.is_ascii_alphabetic())
-    {
-        return true;
-    }
-    for raw in ["<script", "<pre", "<style", "<textarea"] {
-        if let Some(rest) = lower.strip_prefix(raw)
-            && rest
-                .chars()
-                .next()
-                .is_none_or(|next| next.is_whitespace() || next == '>')
-        {
-            return true;
-        }
-    }
-    let Some(rest) = lower.strip_prefix("</").or_else(|| lower.strip_prefix('<')) else {
-        return false;
-    };
-    let name_length = rest.bytes().take_while(u8::is_ascii_alphanumeric).count();
-    let name = rest.get(..name_length).unwrap_or("");
-    if !BLOCK_TAGS.contains(&name) {
-        return false;
-    }
-    let after = rest.get(name_length..).unwrap_or("");
-    after.is_empty() || after.starts_with([' ', '>']) || after.starts_with("/>")
 }
 
 /// What to do with a node of the tree.
@@ -276,6 +53,8 @@ enum Edit {
     Text(String),
     Code(String),
     CodeBlock(String),
+    /// A list item may start with a task box.
+    Item,
 }
 
 /// Turn the HTML that `comrak` found into text, and take the markers out.
@@ -289,9 +68,10 @@ fn tree_pass<'a>(arena: &'a Arena<'a>, root: &'a AstNode<'a>, marker: Option<cha
             NodeValue::Code(code) if holds(&code.literal, marker) => {
                 Edit::Code(without(&code.literal, marker))
             }
-            NodeValue::CodeBlock(block) if holds(&block.literal, marker) => {
-                Edit::CodeBlock(without(&block.literal, marker))
+            NodeValue::CodeBlock(block) => {
+                Edit::CodeBlock(code_text(&without(&block.literal, marker)))
             }
+            NodeValue::Item(_) => Edit::Item,
             _ => continue,
         };
         match edit {
@@ -328,8 +108,69 @@ fn tree_pass<'a>(arena: &'a Arena<'a>, root: &'a AstNode<'a>, marker: Option<cha
                     block.literal = literal;
                 }
             }
+            Edit::Item => start_task(arena, node),
         }
     }
+}
+
+/// The task box of a list item: `[ ] `, `[x] ` or `[X] ` at the start of its text, which
+/// `marked` turned into a checkbox followed by one space. The box goes inside the first
+/// paragraph, so a loose item keeps it on the line of its text.
+fn start_task<'a>(arena: &'a Arena<'a>, item: &'a AstNode<'a>) {
+    let Some(paragraph) = item.first_child() else {
+        return;
+    };
+    if !matches!(paragraph.data.borrow().value, NodeValue::Paragraph) {
+        return;
+    }
+    let Some(first) = paragraph.first_child() else {
+        return;
+    };
+    let (checked, rest) = {
+        let data = first.data.borrow();
+        let NodeValue::Text(literal) = &data.value else {
+            return;
+        };
+        let Some((checked, rest)) = task_box(literal) else {
+            return;
+        };
+        (checked, rest.to_owned())
+    };
+    first.data.borrow_mut().value = NodeValue::Text(rest.into());
+    paragraph.prepend(new_node(arena, NodeValue::Text(" ".into())));
+    let checkbox = if checked {
+        "<input type=\"checkbox\" checked=\"\" disabled=\"\" />"
+    } else {
+        "<input type=\"checkbox\" disabled=\"\" />"
+    };
+    paragraph.prepend(new_node(arena, NodeValue::HtmlInline(checkbox.to_owned())));
+}
+
+/// Whether the text starts with a task box, whether it is checked, and the text after the box
+/// and the spaces that follow it.
+fn task_box(text: &str) -> Option<(bool, &str)> {
+    let inner = text.strip_prefix('[')?;
+    let mark = inner.chars().next()?;
+    let checked = match mark {
+        ' ' => false,
+        'x' | 'X' => true,
+        _ => return None,
+    };
+    let rest = inner.get(1..)?.strip_prefix("] ")?;
+    Some((checked, rest.trim_start_matches(' ')))
+}
+
+/// The text of a code block as `marked` wrote it. An empty block has no text and no line end.
+/// Any other block ends with one line end, and a blank last line is dropped to make it so, where
+/// CommonMark keeps it. The copy button copies this text, so the end of the block must match.
+fn code_text(literal: &str) -> String {
+    let content = literal.strip_suffix('\n').unwrap_or(literal);
+    if content.is_empty() {
+        return String::new();
+    }
+    let mut text = content.strip_suffix('\n').unwrap_or(content).to_owned();
+    text.push('\n');
+    text
 }
 
 fn holds(text: &str, marker: Option<char>) -> bool {
