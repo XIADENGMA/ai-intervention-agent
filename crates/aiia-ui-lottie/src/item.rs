@@ -1,7 +1,7 @@
 //! One loaded animation on one canvas: `AnimationItem` of lottie-web without the events.
 
 use crate::canvas::Canvas2d;
-use crate::clock::{Clock, Tick};
+use crate::clock::{Clock, Manager, Tick};
 use crate::model::Animation;
 use crate::render::Renderer;
 
@@ -37,13 +37,15 @@ impl<C: Canvas2d> Item<C> {
     ///
     /// `size` is the size of the container in CSS pixels, `dpr` the device pixel ratio at this
     /// moment. The canvas is sized, the first frame is drawn, and the animation plays when
-    /// `autoplay` is set. When the clock needs a frame request, [`Item::wants_frame`] says so.
+    /// `autoplay` is set. When the manager needs a frame request, [`Manager::wants_frame`] says
+    /// so.
     pub fn load(
         animation: Animation,
         mut canvas: C,
         dpr: f64,
         size: (f64, f64),
         options: Options,
+        manager: &mut Manager,
     ) -> Self {
         let clock = Clock::new(
             animation.frame_rate(),
@@ -62,7 +64,7 @@ impl<C: Canvas2d> Item<C> {
         let tick = item.clock.loaded();
         item.draw(tick);
         if options.autoplay {
-            item.clock.play();
+            item.clock.play(manager);
         }
         item
     }
@@ -82,43 +84,31 @@ impl<C: Canvas2d> Item<C> {
     }
 
     /// `play()`.
-    pub fn play(&mut self) {
-        self.clock.play();
+    pub fn play(&mut self, manager: &mut Manager) {
+        self.clock.play(manager);
     }
 
     /// `pause()`.
-    pub fn pause(&mut self) {
-        self.clock.pause();
+    pub fn pause(&mut self, manager: &mut Manager) {
+        self.clock.pause(manager);
     }
 
     /// `goToAndStop(value, isFrame)`.
-    pub fn go_to_and_stop(&mut self, value: f64, is_frame: bool) {
-        let tick = self.clock.go_to_and_stop(value, is_frame);
+    pub fn go_to_and_stop(&mut self, manager: &mut Manager, value: f64, is_frame: bool) {
+        let tick = self.clock.go_to_and_stop(manager, value, is_frame);
         self.draw(tick);
     }
 
-    /// The callback of the frame request, with the time of the frame in milliseconds.
-    pub fn on_frame(&mut self, now: f64) {
-        let tick = self.clock.on_frame(now);
-        self.draw(tick);
-    }
-
-    /// `advanceTime(dt)` for tests that drive the clock by time steps.
-    pub fn advance_time(&mut self, delta: f64) {
-        let tick = self.clock.advance_time(delta);
+    /// `advanceTime(dt)`: the frame loop calls it with the time since the last frame.
+    pub fn advance_time(&mut self, manager: &mut Manager, delta: f64) {
+        let tick = self.clock.advance_time(manager, delta);
         self.draw(tick);
     }
 
     /// `destroy()`: the animation stops and draws no more.
-    pub fn destroy(&mut self) {
-        self.clock.destroy();
+    pub fn destroy(&mut self, manager: &mut Manager) {
+        self.clock.destroy(manager);
         self.destroyed = true;
-    }
-
-    /// Whether a frame request is outstanding, see [`Clock::wants_frame`].
-    #[must_use]
-    pub fn wants_frame(&self) -> bool {
-        self.clock.wants_frame()
     }
 
     /// `isPaused`.

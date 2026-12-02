@@ -10,7 +10,7 @@ use std::path::PathBuf;
 
 use aiia_contract::Layout;
 use aiia_contract::vectors::{self, Replay};
-use aiia_ui_lottie::{Animation, Item, Options, Palette, RecordingCanvas, parse_value};
+use aiia_ui_lottie::{Animation, Item, Manager, Options, Palette, RecordingCanvas, parse_value};
 use anyhow::{Context, Result, bail};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -65,6 +65,7 @@ fn run(
 ) -> Result<Vec<Vec<Value>>> {
     let mut animation = Some(animation);
     let mut item: Option<Item<RecordingCanvas>> = None;
+    let mut manager = Manager::new();
     let mut size = size;
     let mut out = Vec::new();
     for step in steps {
@@ -80,11 +81,14 @@ fn run(
                 dpr,
                 size,
                 options,
+                &mut manager,
             ));
         } else if let Some(frame) = step.get("goto") {
-            item.as_mut()
-                .context("goto before load")?
-                .go_to_and_stop(frame.as_f64().unwrap_or(f64::NAN), true);
+            item.as_mut().context("goto before load")?.go_to_and_stop(
+                &mut manager,
+                frame.as_f64().unwrap_or(f64::NAN),
+                true,
+            );
         } else if let Some(new_size) = step.get("resize") {
             size = pair(new_size);
             item.as_mut().context("resize before load")?.resize(size);
