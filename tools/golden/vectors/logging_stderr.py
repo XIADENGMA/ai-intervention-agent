@@ -6,7 +6,11 @@ a repeated line, a `warning_once` and an `event`. It keeps what the child wrote 
 the time at the start of each line replaced by `<time>`. The Rust test starts the real
 subscriber in a child process and compares the bytes.
 
-Run without arguments to record. The child mode is `--child ops.json`.
+A second family sets the level with `configure_logging_from_config` from every pairing of the
+environment variable and the `web_ui.log_level` of the config file that the list holds. Each
+child then logs one line per level.
+
+Run without arguments to record. The child modes are `--child ops.json` and `--configure`.
 """
 
 from __future__ import annotations
@@ -25,13 +29,16 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from _util import REPO, isolate_config, write_vectors
 
-isolate_config()
+# A child reads the config file that the recorder wrote for it.
+if not sys.argv[1:]:
+    isolate_config()
 
-from ai_intervention_agent import enhanced_logging as el  # noqa: E402
+from ai_intervention_agent import enhanced_logging as el
 
 SELF_NAME_PYTHON = "ai_intervention_agent.enhanced_logging"
 SELF_NAME_RUST = "ai_intervention_agent.logging"
 CHILD = "ai_intervention_agent.child"
+LOG_LEVEL_ENV = "AI_INTERVENTION_AGENT_LOG_LEVEL"
 
 
 def untag(tagged: dict[str, Any]) -> Any:
@@ -122,6 +129,29 @@ OPS: list[dict[str, Any]] = [
 ]
 
 
+# The value of the environment variable, and the `web_ui.log_level` of the config file. The
+# variable wins when it names a level. An empty or white-space variable counts as unset.
+CONFIGURE_CASES: list[tuple[str | None, str]] = [
+    (None, "debug"),
+    (None, "WARNING"),
+    (None, "bogus"),
+    ("error", "debug"),
+    ("  Info ", "error"),
+    ("bogus", "debug"),
+    ("bogus", "bogus"),
+    ("", "info"),
+    ("   ", "error"),
+    ("critical", "debug"),
+]
+
+CONFIGURE_LINES: list[tuple[int, str]] = [
+    (10, "debug line"),
+    (20, "info line"),
+    (30, "warning line"),
+    (40, "error line"),
+]
+
+
 def child(ops_path: str) -> None:
     """Make the log calls of the scenario in this process, with the real stderr sink."""
     loggers: dict[str, el.EnhancedLogger] = {}
@@ -150,34 +180,68 @@ def child(ops_path: str) -> None:
             logging.getLogger(op["logger"]).log(op["level"], op["message"])
 
 
-def record() -> None:
-    with tempfile.TemporaryDirectory(prefix="aiia-stderr-") as tmp:
-        ops_path = Path(tmp) / "ops.json"
-        ops_path.write_text(json.dumps(OPS, ensure_ascii=False), encoding="utf-8")
-        env = {
-            **os.environ,
-            "PYTHONPATH": str(REPO / "src"),
-            "PYTHONUTF8": "1",
-            "AI_INTERVENTION_AGENT_CONFIG_FILE": str(Path(tmp) / "config.toml"),
-            "TZ": "UTC",
-        }
-        env.pop("AI_INTERVENTION_AGENT_LOG_LEVEL", None)
-        result = subprocess.run(
-            [sys.executable, __file__, "--child", str(ops_path)],
-            env=env,
-            capture_output=True,
-            check=True,
-        )
+def configure_child() -> None:
+    """Set the level from the environment and the config file, then log one line per level."""
+    el.configure_logging_from_config()
+    logger = el.EnhancedLogger(CHILD)
+    for level, text in CONFIGURE_LINES:
+        logger.log(level, text)
+    # Reading the config starts the file watcher, whose exit hook logs a line at DEBUG. That line
+    # is not part of the logging module.
+    sys.stderr.flush()
+    os._exit(0)
+
+
+def spawn(tmp: Path, args: list[str], log_level_env: str | None = None) -> str:
+    """What a child that runs this file with `args` wrote to stderr, with the times masked."""
+    env = {
+        **os.environ,
+        "PYTHONPATH": str(REPO / "src"),
+        "PYTHONUTF8": "1",
+        "AI_INTERVENTION_AGENT_CONFIG_FILE": str(tmp / "config.toml"),
+        "TZ": "UTC",
+    }
+    env.pop(LOG_LEVEL_ENV, None)
+    if log_level_env is not None:
+        env[LOG_LEVEL_ENV] = log_level_env
+    result = subprocess.run(
+        [sys.executable, __file__, *args], env=env, capture_output=True, check=True
+    )
     assert not result.stdout, result.stdout
-    stderr = re.sub(
+    masked = re.sub(
         rb"(?m)^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,\d{3}", b"<time>", result.stderr
     ).decode("utf-8")
-    stderr = stderr.replace(f" - {SELF_NAME_PYTHON} - ", f" - {SELF_NAME_RUST} - ")
+    return masked.replace(f" - {SELF_NAME_PYTHON} - ", f" - {SELF_NAME_RUST} - ")
+
+
+def record() -> None:
+    with tempfile.TemporaryDirectory(prefix="aiia-stderr-") as tmp_name:
+        tmp = Path(tmp_name)
+        ops_path = tmp / "ops.json"
+        ops_path.write_text(json.dumps(OPS, ensure_ascii=False), encoding="utf-8")
+        stderr = spawn(tmp, ["--child", str(ops_path)])
+
+        configure = []
+        for env, config in CONFIGURE_CASES:
+            (tmp / "config.toml").write_text(
+                f'[web_ui]\nlog_level = "{config}"\n', encoding="utf-8"
+            )
+            configure.append(
+                {
+                    "env": env,
+                    "config": config,
+                    "stderr": spawn(tmp, ["--configure"], env),
+                }
+            )
     write_vectors(
         "logging_stderr",
         {
             "ops": OPS,
             "stderr": stderr,
+            "configure_lines": [
+                {"level": level, "message": text} for level, text in CONFIGURE_LINES
+            ],
+            "configure": configure,
             "self_logger": {"python": SELF_NAME_PYTHON, "rust": SELF_NAME_RUST},
         },
     )
@@ -185,5 +249,7 @@ def record() -> None:
 
 if len(sys.argv) == 3 and sys.argv[1] == "--child":
     child(sys.argv[2])
+elif sys.argv[1:] == ["--configure"]:
+    configure_child()
 else:
     record()

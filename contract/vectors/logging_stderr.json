@@ -175,6 +175,76 @@
   }
  ],
  "stderr": "<time> - ai_intervention_agent.logging - INFO - 运行时日志级别已切换: WARNING -> DEBUG（运行时覆盖）\n<time> - ai_intervention_agent.child - INFO - plain line\n<time> - ai_intervention_agent.child - WARNING - first\\n2026-12-02 10:00:00,000 - ai_intervention_agent.child - ERROR - forged\n<time> - ai_intervention_agent.child - WARNING - \\n***REDACTED***\n<time> - ai_intervention_agent.child - WARNING - ***REDACTED*** carriage\\rreturn nul\\x00end\n<time> - ai_intervention_agent.child - ERROR - token ***REDACTED*** and https://user:***REDACTED***@example.com/x\n<time> - ai_intervention_agent.child - DEBUG - 收到反馈请求\n<time> - ai_intervention_agent.child - ERROR - 服务启动失败\n<time> - ai_intervention_agent.child - WARNING - twice\n<time> - ai_intervention_agent.child.sub - WARNING - twice\n<time> - ai_intervention_agent.child - WARNING - disk is read only\n<time> - ai_intervention_agent.child - DEBUG - disk is still read only\n<time> - ai_intervention_agent.child - INFO - event=task.created task_id='t 1' count=3 ok=True ratio=0.5 nothing=None\n<time> - hyper.util - WARNING - library warning\\nwith newline and ***REDACTED***\n<time> - lib.client - DEBUG - library debug\n<time> - lib.client - INFO - unicode ü 中文 😀\n<time> - ai_intervention_agent.child - ERROR - shown error\n<time> - ai_intervention_agent.child - WARNING - shown warning\n",
+ "configure_lines": [
+  {
+   "level": 10,
+   "message": "debug line"
+  },
+  {
+   "level": 20,
+   "message": "info line"
+  },
+  {
+   "level": 30,
+   "message": "warning line"
+  },
+  {
+   "level": 40,
+   "message": "error line"
+  }
+ ],
+ "configure": [
+  {
+   "env": null,
+   "config": "debug",
+   "stderr": "<time> - ai_intervention_agent.logging - INFO - 日志级别已设置为: DEBUG\n<time> - ai_intervention_agent.child - DEBUG - debug line\n<time> - ai_intervention_agent.child - INFO - info line\n<time> - ai_intervention_agent.child - WARNING - warning line\n<time> - ai_intervention_agent.child - ERROR - error line\n"
+  },
+  {
+   "env": null,
+   "config": "WARNING",
+   "stderr": "<time> - ai_intervention_agent.child - WARNING - warning line\n<time> - ai_intervention_agent.child - ERROR - error line\n"
+  },
+  {
+   "env": null,
+   "config": "bogus",
+   "stderr": "<time> - ai_intervention_agent.logging - WARNING - 无效的日志级别 'bogus'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING\n<time> - ai_intervention_agent.child - WARNING - warning line\n<time> - ai_intervention_agent.child - ERROR - error line\n"
+  },
+  {
+   "env": "error",
+   "config": "debug",
+   "stderr": "<time> - ai_intervention_agent.child - ERROR - error line\n"
+  },
+  {
+   "env": "  Info ",
+   "config": "error",
+   "stderr": "<time> - ai_intervention_agent.logging - INFO - 日志级别已设置为: INFO\n<time> - ai_intervention_agent.child - INFO - info line\n<time> - ai_intervention_agent.child - WARNING - warning line\n<time> - ai_intervention_agent.child - ERROR - error line\n"
+  },
+  {
+   "env": "bogus",
+   "config": "debug",
+   "stderr": "<time> - ai_intervention_agent.logging - WARNING - 环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。\n<time> - ai_intervention_agent.logging - INFO - 日志级别已设置为: DEBUG\n<time> - ai_intervention_agent.child - DEBUG - debug line\n<time> - ai_intervention_agent.child - INFO - info line\n<time> - ai_intervention_agent.child - WARNING - warning line\n<time> - ai_intervention_agent.child - ERROR - error line\n"
+  },
+  {
+   "env": "bogus",
+   "config": "bogus",
+   "stderr": "<time> - ai_intervention_agent.logging - WARNING - 环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。\n<time> - ai_intervention_agent.logging - WARNING - 无效的日志级别 'bogus'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING\n<time> - ai_intervention_agent.child - WARNING - warning line\n<time> - ai_intervention_agent.child - ERROR - error line\n"
+  },
+  {
+   "env": "",
+   "config": "info",
+   "stderr": "<time> - ai_intervention_agent.logging - INFO - 日志级别已设置为: INFO\n<time> - ai_intervention_agent.child - INFO - info line\n<time> - ai_intervention_agent.child - WARNING - warning line\n<time> - ai_intervention_agent.child - ERROR - error line\n"
+  },
+  {
+   "env": "   ",
+   "config": "error",
+   "stderr": "<time> - ai_intervention_agent.child - ERROR - error line\n"
+  },
+  {
+   "env": "critical",
+   "config": "debug",
+   "stderr": ""
+  }
+ ],
  "self_logger": {
   "python": "ai_intervention_agent.enhanced_logging",
   "rust": "ai_intervention_agent.logging"

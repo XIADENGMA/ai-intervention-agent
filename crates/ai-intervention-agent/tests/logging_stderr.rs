@@ -6,11 +6,16 @@
 //! The parent compares what the child wrote to its stderr, byte for byte, once the time at the
 //! start of each line is masked. It runs the child in three time zones, because the time of a
 //! line is local time and must follow `TZ`.
+//!
+//! A second child sets the level with `configure_logging_from_config` from the environment
+//! variable and a config value that the parent hands it. That one needs a real process, because
+//! the test code cannot set an environment variable.
 
 use std::path::Path;
 use std::process::Command;
 
-use ai_intervention_agent::logging::{self, InitError, event, warning_once};
+use ai_intervention_agent::config::{Config, ConfigHandle};
+use ai_intervention_agent::logging::{self, InitError, LOG_LEVEL_ENV_VAR, event, warning_once};
 use aiia_contract::vectors;
 use chrono::NaiveDateTime;
 use serde_json::Value;
@@ -18,6 +23,8 @@ use tracing_log::log;
 
 const CHILD_ENV: &str = "AIIA_LOGGING_STDERR_CHILD";
 const CHILD_TEST: &str = "child_makes_the_calls";
+const CONFIG_LEVEL_ENV: &str = "AIIA_LOGGING_CONFIG_LEVEL";
+const CONFIGURE_TEST: &str = "child_configures_the_level";
 const TIME_LEN: usize = "2023-11-14 22:13:20,000".len();
 
 fn text<'a>(step: &'a Value, key: &str) -> &'a str {
@@ -111,14 +118,37 @@ fn child_makes_the_calls() {
     }
 }
 
-/// What the child wrote to stderr in time zone `zone`.
-fn run_child(zone: &str) -> String {
-    let output = Command::new(std::env::current_exe().expect("path of the test binary"))
-        .args(["--exact", CHILD_TEST, "--nocapture", "--test-threads", "1"])
-        .env(CHILD_ENV, "1")
-        .env("TZ", zone)
-        .output()
-        .expect("start the child");
+/// The child half of the level test. It does nothing unless the parent hands it a config value.
+#[test]
+fn child_configures_the_level() {
+    let Some(config_level) = std::env::var_os(CONFIG_LEVEL_ENV) else {
+        return;
+    };
+    logging::init().expect("install the subscriber");
+    let mut config = Config::default();
+    config.web_ui.log_level = config_level.to_string_lossy().into_owned();
+    logging::configure_logging_from_config(&ConfigHandle::new(config));
+    let data = vectors::load("logging_stderr").expect("load vectors");
+    for line in data["configure_lines"].as_array().expect("lines") {
+        let level = line["level"].as_i64().expect("a level");
+        app("ai_intervention_agent.child", level, text(line, "message"));
+    }
+}
+
+/// What the test `test` of this binary wrote to stderr in a child process, in time zone `zone`.
+/// An environment variable with `None` is removed from the child.
+fn run_child(test: &str, zone: &str, envs: &[(&str, Option<&str>)]) -> String {
+    let mut command = Command::new(std::env::current_exe().expect("path of the test binary"));
+    command
+        .args(["--exact", test, "--nocapture", "--test-threads", "1"])
+        .env("TZ", zone);
+    for (name, value) in envs {
+        match value {
+            Some(value) => command.env(name, value),
+            None => command.env_remove(name),
+        };
+    }
+    let output = command.output().expect("start the child");
     assert!(
         output.status.success(),
         "the child failed in {zone}: {}",
@@ -142,8 +172,9 @@ fn split_time(line: &str) -> (NaiveDateTime, &str) {
     (seconds, &line[TIME_LEN..])
 }
 
-/// The output with `<time>` for the time of every line, and the time of the first line.
-fn mask_times(stderr: &str) -> (String, NaiveDateTime) {
+/// The output with `<time>` for the time of every line, and the time of the first line if there
+/// is one.
+fn mask_times(stderr: &str) -> (String, Option<NaiveDateTime>) {
     let mut first = None;
     let masked = stderr
         .split_inclusive('\n')
@@ -153,7 +184,7 @@ fn mask_times(stderr: &str) -> (String, NaiveDateTime) {
             format!("<time>{rest}")
         })
         .collect();
-    (masked, first.expect("the child wrote no line"))
+    (masked, first)
 }
 
 /// The parent process never installs the logging itself, so it can stand for a program whose
@@ -174,7 +205,9 @@ fn init_reports_a_subscriber_that_is_already_installed() {
 fn stderr_matches_python_in_every_time_zone() {
     let data = vectors::load("logging_stderr").expect("load vectors");
     let want = text(&data, "stderr");
-    let (utc_output, utc_time) = mask_times(&run_child("UTC"));
+    let calls = |zone| run_child(CHILD_TEST, zone, &[(CHILD_ENV, Some("1"))]);
+    let (utc_output, utc_time) = mask_times(&calls("UTC"));
+    let utc_time = utc_time.expect("the child wrote lines");
     assert_eq!(utc_output, want, "stderr in UTC");
 
     for (zone, seconds_ahead) in [("Asia/Tokyo", 9 * 3600), ("Asia/Kolkata", 5 * 3600 + 1800)] {
@@ -182,13 +215,33 @@ fn stderr_matches_python_in_every_time_zone() {
             eprintln!("skipping {zone}: the system has no time zone data for it");
             continue;
         }
-        let (output, time) = mask_times(&run_child(zone));
+        let (output, time) = mask_times(&calls(zone));
         assert_eq!(output, want, "stderr in {zone}");
-        let ahead = (time - utc_time).num_seconds();
+        let ahead = (time.expect("the child wrote lines") - utc_time).num_seconds();
         // The runs start a little apart, so allow for that.
         assert!(
             (ahead - seconds_ahead).abs() < 300,
             "{zone} is {ahead} s ahead of UTC, want about {seconds_ahead}"
+        );
+    }
+}
+
+#[test]
+fn level_from_the_environment_and_the_config_matches_python() {
+    let data = vectors::load("logging_stderr").expect("load vectors");
+    let cases = data["configure"].as_array().expect("cases");
+    assert!(cases.len() >= 10, "only {} cases", cases.len());
+    for case in cases {
+        let (env, config) = (case["env"].as_str(), text(case, "config"));
+        let stderr = run_child(
+            CONFIGURE_TEST,
+            "UTC",
+            &[(CONFIG_LEVEL_ENV, Some(config)), (LOG_LEVEL_ENV_VAR, env)],
+        );
+        assert_eq!(
+            mask_times(&stderr).0,
+            text(case, "stderr"),
+            "variable {env:?}, config {config:?}"
         );
     }
 }
