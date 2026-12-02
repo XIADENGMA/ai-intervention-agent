@@ -86,7 +86,7 @@ tests/test_check_tag_push_safety.py	16	scripts	check_tag_push_safety.py	keep	non
 tests/test_check_tag_push_safety_cve_gate_r185.py	34	scripts	check_tag_push_safety.py	keep	none	n/a	advisory gate before a release tag; reads git and the advisory API only
 tests/test_chinese_texts_keep_the_names_of_the_english_text.py	17	assets	packages/vscode	keep	none	n/a	text check of the locale files; the locales stay
 tests/test_ci_gate_brand_color_r103.py	4	scripts	check_brand_color_consistency.py;check_i18n_locale_shape.py	rewrite	none	n/a	ci_gate runs the colour and locale shape checks; test.yml must run them
-tests/test_ci_gate_keeps_the_lock_r1112.py	10	scripts	ci_gate.py	drop-with-python	none	n/a	ci_gate and the lock hook keep uv.lock frozen; the lock goes
+tests/test_ci_gate_keeps_the_lock_r1112.py	10	scripts	ci_gate.py	rewrite	none	n/a	the uv.lock hook runs TestTheCommittedLockIsPublic and the lock stays; the ci_gate class goes
 tests/test_ci_gate_node_redteam.py	5	scripts	ci_gate.py	rewrite	none	n/a	ci_gate runs the i18n red team under Node; test.yml must run it or the stage ends; guess
 tests/test_ci_gate_static_asset_check_only_r456.py	2	scripts	ci_gate.py	rewrite	none	n/a	ci_gate runs the static asset check once; test.yml must keep that
 tests/test_ci_gate_version_check_dedup_r455.py	2	scripts	ci_gate.py	drop-with-python	none	n/a	ci_gate runs the version check once; the stage goes with ci_gate.py
@@ -373,7 +373,7 @@ tests/test_generate_docs_index_prefix_r178.py	8	scripts	generate_docs.py	drop-wi
 tests/test_get_all_tasks_with_stats_one_pass_r521.py	3	backend-logic	task_queue	drop-with-python	vector:tasks_queue;vector:tasks_restore	covered	stats, counts and first incomplete are recorded in every state; the scan form is Python only
 tests/test_get_all_tasks_with_stats_r23_4.py	18	backend-logic	task_queue	drop-with-python	none	n/a	Python API shape and merged read lock
 tests/test_get_minified_file_freshness_r243.py	7	backend-http	web_ui	drop-with-python	none	n/a	Python template helper for .min files; the shell is replaced
-tests/test_github_actions_setup_uv_pinned.py	4	packaging-ci-docs	.github;workflows	drop-with-python	none	n/a	setup-uv steps pin the uv version; no workflow needs uv
+tests/test_github_actions_setup_uv_pinned.py	4	packaging-ci-docs	.github;workflows	rewrite	none	n/a	bump_version.yml and the Python tools job keep setup-uv; the list loses latest-deps.yml
 tests/test_grafana_dashboard_invariant_r220.py	14	packaging-ci-docs	README.md;docs	rewrite	none	n/a	dashboard queries use metric names of the system route; read the Rust route
 tests/test_grafana_dashboard_notif_providers_invariant_r224.py	14	packaging-ci-docs	README.md;docs	rewrite	none	n/a	dashboard queries use provider metric names; read the Rust route
 tests/test_head_of_event_stream_subscribes_to_nothing_r865.py	8	backend-http	web_ui_routes.task;web_ui	drop-with-python	scenario:sse_head	covered	guess: shares units with vector:sse_bus
