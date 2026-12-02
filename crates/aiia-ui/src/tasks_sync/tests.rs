@@ -1766,6 +1766,26 @@ mod seam {
     }
 
     #[test]
+    fn the_export_for_the_browser_test_is_refused_while_no_page_runs() {
+        assert!(!crate::tasks_sync::suppress_config_echo(5000.0));
+    }
+
+    #[test]
+    fn the_export_for_the_browser_test_arms_the_window_of_the_running_page() {
+        in_page(|| {
+            let world = direct();
+            crate::tasks_sync::RUNNING
+                .with(|running| *running.borrow_mut() = Rc::downgrade(&world.driver));
+            world.browser.emit_last(SourceEvent::Open);
+            assert!(crate::tasks_sync::suppress_config_echo(5000.0));
+            world.browser.message_last("config_changed", "{}", "");
+            world.advance(10);
+            assert!(world.status.toasts.borrow().is_empty());
+            crate::tasks_sync::RUNNING.with(|running| *running.borrow_mut() = std::rc::Weak::new());
+        });
+    }
+
+    #[test]
     fn the_seam_knows_whether_the_stream_is_connected() {
         in_page(|| {
             let world = direct();
