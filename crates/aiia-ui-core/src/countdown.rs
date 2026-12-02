@@ -15,6 +15,7 @@
 use std::collections::BTreeMap;
 
 use aiia_types::{ExtendResult, Task};
+use serde_json::Value;
 
 use crate::board::{Effect, Timer};
 use crate::js::{self, KeyedMap};
@@ -560,11 +561,14 @@ pub fn prompt_answer(resubmit_prompt: Option<&str>) -> Option<Answer> {
         })
 }
 
-/// `collectTypedFeedbackForTask`. `on_screen` is the value of the answer box when the task is the
-/// one on screen and the box exists. Text with something other than white space in it wins. Else
-/// the text saved for the task is used, even when it is blank, and else there is none.
-pub fn typed_feedback(on_screen: Option<&str>, saved: Option<&str>) -> String {
-    if let Some(live) = on_screen
+/// `collectTypedFeedbackForTask`. `on_screen` says that the task is the one on screen. `live` is
+/// the value of the answer box, when the box exists and holds a string. `saved` is the text that the
+/// composer saved for the task, when that is a string. Text in the box with something other than
+/// white space in it wins, but only for the task on screen. Else the saved text is used, even when
+/// it is blank, and else there is none.
+pub fn typed_feedback(on_screen: bool, live: Option<&str>, saved: Option<&str>) -> String {
+    if on_screen
+        && let Some(live) = live
         && !js::trim(live).is_empty()
     {
         return live.to_owned();
@@ -581,9 +585,10 @@ pub struct OptionBox {
     pub recommended: bool,
 }
 
-/// `collectSelectedOptionsForTask`. A box that stands as the AI recommended it is the AI's own
-/// suggestion and not an answer. When every box does, nothing was chosen. When any box differs, the
-/// reviewer chose, and every checked box counts, recommended ones too.
+/// The rule of `collectSelectedOptionsForTask` once the boxes are known. A box that stands as the AI
+/// recommended it is the AI's own suggestion and not an answer. When every box does, nothing was
+/// chosen. When any box differs, the reviewer chose, and every checked box counts, recommended
+/// ones too.
 pub fn chosen_options(boxes: &[OptionBox]) -> Vec<String> {
     let changed = boxes
         .iter()
@@ -596,6 +601,86 @@ pub fn chosen_options(boxes: &[OptionBox]) -> Vec<String> {
         .filter(|option| option.checked)
         .map(|option| option.label.clone())
         .collect()
+}
+
+/// The check boxes on screen, with the task that they were drawn for
+/// (`container.dataset.renderedTaskId`). A page without an options container, or with one that
+/// cannot list its boxes, passes none.
+#[derive(Debug, Clone, Copy)]
+pub struct DrawnOptions<'a> {
+    pub rendered_for: Option<&'a str>,
+    pub boxes: &'a [OptionBox],
+}
+
+/// What is known of the options of a task that is not drawn: the labels and the pre-checked flags
+/// that its details gave (`rememberTaskOptionSet`), and the ticks that the composer saved
+/// (`taskOptionsStates`). The ticks are a list in the order of the boxes, or an object whose keys
+/// are the ids of the boxes (`option-0`) or the positions.
+#[derive(Debug, Clone, Copy)]
+pub struct SavedOptions<'a> {
+    pub options: &'a [String],
+    /// Whether the AI pre-checked each option. A flag that is missing counts as no.
+    pub defaults: &'a [bool],
+    pub ticks: Option<&'a Value>,
+}
+
+/// Whether the saved ticks hold a tick for the box at `index`: `states["option-" + index] ||
+/// states[index]`.
+fn saved_tick(ticks: &Value, index: usize) -> bool {
+    let by_id = match ticks {
+        Value::Object(map) => map.get(&format!("option-{index}")),
+        _ => None,
+    };
+    let by_position = match ticks {
+        Value::Array(items) => items.get(index),
+        Value::Object(map) => map.get(&index.to_string()),
+        _ => None,
+    };
+    by_id.is_some_and(js::truthy) || by_position.is_some_and(js::truthy)
+}
+
+/// The boxes of a task that is not drawn. Without saved ticks every box stands as the AI
+/// recommended it.
+pub fn saved_option_boxes(saved: &SavedOptions<'_>) -> Vec<OptionBox> {
+    let ticks = saved.ticks.filter(|value| js::truthy(value));
+    saved
+        .options
+        .iter()
+        .enumerate()
+        .map(|(index, label)| {
+            let recommended = saved.defaults.get(index).copied() == Some(true);
+            let checked = match ticks {
+                Some(ticks) => saved_tick(ticks, index),
+                None => recommended,
+            };
+            OptionBox {
+                label: label.clone(),
+                checked,
+                recommended,
+            }
+        })
+        .collect()
+}
+
+/// `collectSelectedOptionsForTask`. The boxes on screen count when the task is the one on screen
+/// and they were drawn for it and there is at least one. Else the task's remembered options are
+/// compared with its saved ticks, because the list of tasks carries no options.
+pub fn selected_options(
+    task_id: &str,
+    on_screen: bool,
+    drawn: Option<DrawnOptions<'_>>,
+    saved: Option<SavedOptions<'_>>,
+) -> Vec<String> {
+    if on_screen
+        && let Some(drawn) = drawn
+        && drawn.rendered_for == Some(task_id)
+        && !drawn.boxes.is_empty()
+    {
+        return chosen_options(drawn.boxes);
+    }
+    saved
+        .map(|saved| chosen_options(&saved_option_boxes(&saved)))
+        .unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -844,9 +929,95 @@ mod tests {
 
     #[test]
     fn typed_text_on_screen_wins_unless_it_is_blank() {
-        assert_eq!(typed_feedback(Some(" hi "), Some("old")), " hi ");
-        assert_eq!(typed_feedback(Some("  "), Some("old")), "old");
-        assert_eq!(typed_feedback(None, Some("old")), "old");
-        assert_eq!(typed_feedback(Some(""), None), "");
+        assert_eq!(typed_feedback(true, Some(" hi "), Some("old")), " hi ");
+        assert_eq!(typed_feedback(true, Some("  "), Some("old")), "old");
+        assert_eq!(typed_feedback(true, None, Some("old")), "old");
+        assert_eq!(typed_feedback(true, Some(""), None), "");
+        // The box belongs to the task on screen, not to this one.
+        assert_eq!(typed_feedback(false, Some("box"), Some("old")), "old");
+    }
+
+    #[test]
+    fn options_of_a_task_in_the_background_come_from_its_saved_ticks() {
+        fn saved<'a>(
+            options: &'a [String],
+            defaults: &'a [bool],
+            ticks: Option<&'a Value>,
+        ) -> SavedOptions<'a> {
+            SavedOptions {
+                options,
+                defaults,
+                ticks,
+            }
+        }
+        let options = ["A".to_owned(), "B".to_owned(), "C".to_owned()];
+        let defaults = [true, false];
+        // No ticks saved: every box stands as recommended.
+        assert!(
+            selected_options("t", false, None, Some(saved(&options, &defaults, None))).is_empty()
+        );
+        // A list of ticks that differs from the recommendation.
+        let list = serde_json::json!([true, true, false]);
+        assert_eq!(
+            selected_options(
+                "t",
+                false,
+                None,
+                Some(saved(&options, &defaults, Some(&list)))
+            ),
+            ["A", "B"]
+        );
+        // An object by the id of the box, and one by position.
+        let named = serde_json::json!({"option-0": true, "option-2": 1});
+        assert_eq!(
+            selected_options(
+                "t",
+                false,
+                None,
+                Some(saved(&options, &defaults, Some(&named)))
+            ),
+            ["A", "C"]
+        );
+        let numbered = serde_json::json!({"1": true});
+        assert_eq!(
+            selected_options(
+                "t",
+                false,
+                None,
+                Some(saved(&options, &defaults, Some(&numbered)))
+            ),
+            ["B"]
+        );
+        // A saved list that equals the recommendation is no choice.
+        let same = serde_json::json!([true, false, false]);
+        assert!(
+            selected_options(
+                "t",
+                false,
+                None,
+                Some(saved(&options, &defaults, Some(&same)))
+            )
+            .is_empty()
+        );
+    }
+
+    #[test]
+    fn boxes_on_screen_count_only_for_the_task_they_were_drawn_for() {
+        let boxes = [OptionBox {
+            label: "A".to_owned(),
+            checked: true,
+            recommended: false,
+        }];
+        let drawn = |rendered_for| DrawnOptions {
+            rendered_for,
+            boxes: &boxes,
+        };
+        assert_eq!(
+            selected_options("t", true, Some(drawn(Some("t"))), None),
+            ["A"]
+        );
+        assert!(selected_options("t", true, Some(drawn(Some("other"))), None).is_empty());
+        assert!(selected_options("t", true, Some(drawn(None)), None).is_empty());
+        assert!(selected_options("t", false, Some(drawn(Some("t"))), None).is_empty());
     }
 }
