@@ -1,0 +1,391 @@
+{
+ "list": {
+  "status": 200,
+  "body": {
+   "server_time": 1700000000.5,
+   "stats": {
+    "active": 1,
+    "completed": 1,
+    "max": 10,
+    "pending": 2,
+    "total": 4
+   },
+   "success": true,
+   "tasks": [
+    {
+     "auto_resubmit_timeout": 240,
+     "created_at": "2026-01-02T03:04:05.678901+00:00",
+     "deadline": 1700000240.5,
+     "extends_max": 3,
+     "extends_used": 0,
+     "feedback_placeholder": "Say why",
+     "header_label": "Review",
+     "iteration_label": "3/5",
+     "loop_id": "loop-1",
+     "loop_objective": "Ship it",
+     "loop_phase": "review",
+     "prompt": "Pick one, then say why.\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "remaining_time": 240,
+     "status": "active",
+     "success_criteria": "All tests pass",
+     "task_id": "wire-open"
+    },
+    {
+     "auto_resubmit_timeout": 60,
+     "created_at": "2026-01-02T03:04:05.678901+00:00",
+     "deadline": 1700000060.5,
+     "extends_max": 3,
+     "extends_used": 0,
+     "feedback_placeholder": null,
+     "header_label": null,
+     "iteration_label": null,
+     "loop_id": null,
+     "loop_objective": null,
+     "loop_phase": null,
+     "prompt": "Second question",
+     "remaining_time": 60,
+     "status": "pending",
+     "success_criteria": null,
+     "task_id": "wire-queued"
+    },
+    {
+     "auto_resubmit_timeout": 0,
+     "created_at": "2026-01-02T03:04:05.678901+00:00",
+     "deadline": 1700000000.5,
+     "extends_max": 3,
+     "extends_used": 0,
+     "feedback_placeholder": null,
+     "header_label": null,
+     "iteration_label": null,
+     "loop_id": null,
+     "loop_objective": null,
+     "loop_phase": null,
+     "prompt": "No countdown",
+     "remaining_time": 0,
+     "status": "pending",
+     "success_criteria": null,
+     "task_id": "wire-frozen"
+    },
+    {
+     "auto_resubmit_timeout": 120,
+     "created_at": "2026-01-02T03:04:05.678901+00:00",
+     "deadline": 1700000000.5,
+     "extends_max": 3,
+     "extends_used": 0,
+     "feedback_placeholder": null,
+     "header_label": null,
+     "iteration_label": null,
+     "loop_id": null,
+     "loop_objective": null,
+     "loop_phase": null,
+     "prompt": "Already answered",
+     "remaining_time": 0,
+     "status": "completed",
+     "success_criteria": null,
+     "task_id": "wire-done"
+    }
+   ]
+  }
+ },
+ "details": {
+  "wire-open": {
+   "status": 200,
+   "body": {
+    "server_time": 1700000000.5,
+    "success": true,
+    "task": {
+     "auto_resubmit_timeout": 240,
+     "created_at": "2026-01-02T03:04:05.678901+00:00",
+     "deadline": 1700000240.5,
+     "feedback_placeholder": "Say why",
+     "header_label": "Review",
+     "iteration_label": "3/5",
+     "loop_id": "loop-1",
+     "loop_objective": "Ship it",
+     "loop_phase": "review",
+     "predefined_options": [
+      "Keep",
+      "Change"
+     ],
+     "predefined_options_defaults": [
+      false,
+      true
+     ],
+     "prompt": "Pick one, then say why.\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "remaining_time": 240,
+     "result": null,
+     "status": "active",
+     "success_criteria": "All tests pass",
+     "task_id": "wire-open"
+    }
+   }
+  },
+  "wire-queued": {
+   "status": 200,
+   "body": {
+    "server_time": 1700000000.5,
+    "success": true,
+    "task": {
+     "auto_resubmit_timeout": 60,
+     "created_at": "2026-01-02T03:04:05.678901+00:00",
+     "deadline": 1700000060.5,
+     "feedback_placeholder": null,
+     "header_label": null,
+     "iteration_label": null,
+     "loop_id": null,
+     "loop_objective": null,
+     "loop_phase": null,
+     "predefined_options": null,
+     "predefined_options_defaults": null,
+     "prompt": "Second question",
+     "remaining_time": 60,
+     "result": null,
+     "status": "pending",
+     "success_criteria": null,
+     "task_id": "wire-queued"
+    }
+   }
+  },
+  "wire-frozen": {
+   "status": 200,
+   "body": {
+    "server_time": 1700000000.5,
+    "success": true,
+    "task": {
+     "auto_resubmit_timeout": 0,
+     "created_at": "2026-01-02T03:04:05.678901+00:00",
+     "deadline": 1700000000.5,
+     "feedback_placeholder": null,
+     "header_label": null,
+     "iteration_label": null,
+     "loop_id": null,
+     "loop_objective": null,
+     "loop_phase": null,
+     "predefined_options": null,
+     "predefined_options_defaults": null,
+     "prompt": "No countdown",
+     "remaining_time": 0,
+     "result": null,
+     "status": "pending",
+     "success_criteria": null,
+     "task_id": "wire-frozen"
+    }
+   }
+  },
+  "wire-done": {
+   "status": 200,
+   "body": {
+    "server_time": 1700000000.5,
+    "success": true,
+    "task": {
+     "auto_resubmit_timeout": 120,
+     "created_at": "2026-01-02T03:04:05.678901+00:00",
+     "deadline": 1700000000.5,
+     "feedback_placeholder": null,
+     "header_label": null,
+     "iteration_label": null,
+     "loop_id": null,
+     "loop_objective": null,
+     "loop_phase": null,
+     "predefined_options": null,
+     "predefined_options_defaults": null,
+     "prompt": "Already answered",
+     "remaining_time": 0,
+     "result": {
+      "images": [],
+      "selected_options": [
+       "Keep"
+      ],
+      "user_input": "ok"
+     },
+     "status": "completed",
+     "success_criteria": null,
+     "task_id": "wire-done"
+    }
+   }
+  }
+ },
+ "missing": {
+  "status": 404,
+  "body": {
+   "error": "任务不存在",
+   "success": false
+  }
+ },
+ "extends": [
+  {
+   "request": {
+    "seconds": 60,
+    "reason": "typing"
+   },
+   "status": 200,
+   "body": {
+    "extends_max": 3,
+    "extends_used": 0,
+    "new_auto_resubmit_timeout": 300,
+    "new_remaining_time": 300,
+    "success": true
+   }
+  },
+  {
+   "request": {
+    "seconds": 30
+   },
+   "status": 200,
+   "body": {
+    "extends_max": 3,
+    "extends_used": 1,
+    "new_auto_resubmit_timeout": 330,
+    "new_remaining_time": 330,
+    "success": true
+   }
+  },
+  {
+   "request": {
+    "seconds": 5,
+    "reason": "manual"
+   },
+   "status": 400,
+   "body": {
+    "code": "invalid_seconds",
+    "error": "invalid_seconds",
+    "extends_max": 3,
+    "extends_used": 1,
+    "success": false
+   }
+  },
+  {
+   "request": {
+    "seconds": "x",
+    "reason": "manual"
+   },
+   "status": 400,
+   "body": {
+    "code": "invalid_seconds",
+    "error": "seconds 必须是整数",
+    "success": false
+   }
+  },
+  {
+   "request": {
+    "seconds": 60,
+    "reason": "other"
+   },
+   "status": 400,
+   "body": {
+    "code": "invalid_reason",
+    "error": "reason 必须是 manual 或 typing",
+    "success": false
+   }
+  },
+  {
+   "request": {
+    "seconds": 60,
+    "reason": "manual"
+   },
+   "status": 404,
+   "body": {
+    "error": "任务不存在",
+    "success": false
+   }
+  },
+  {
+   "request": {
+    "seconds": 60,
+    "reason": "manual"
+   },
+   "status": 200,
+   "body": {
+    "extends_max": 3,
+    "extends_used": 2,
+    "new_auto_resubmit_timeout": 390,
+    "new_remaining_time": 390,
+    "success": true
+   }
+  },
+  {
+   "request": {
+    "seconds": 60,
+    "reason": "manual"
+   },
+   "status": 200,
+   "body": {
+    "extends_max": 3,
+    "extends_used": 3,
+    "new_auto_resubmit_timeout": 450,
+    "new_remaining_time": 450,
+    "success": true
+   }
+  },
+  {
+   "request": {
+    "seconds": 60,
+    "reason": "manual"
+   },
+   "status": 422,
+   "body": {
+    "code": "extends_limit_reached",
+    "error": "extends_limit_reached",
+    "extends_max": 3,
+    "extends_used": 3,
+    "success": false
+   }
+  },
+  {
+   "request": {
+    "seconds": 60,
+    "reason": "manual"
+   },
+   "status": 422,
+   "body": {
+    "code": "extends_limit_reached",
+    "error": "extends_limit_reached",
+    "extends_max": 3,
+    "extends_used": 3,
+    "success": false
+   }
+  }
+ ],
+ "sse": [
+  {
+   "event": "task_changed",
+   "data": "{\"task_id\": \"wire-open\", \"old_status\": \"active\", \"new_status\": \"active\", \"stats\": {\"total\": 4, \"pending\": 2, \"active\": 1, \"completed\": 1, \"max\": 10}}"
+  },
+  {
+   "event": "task_changed",
+   "data": "{\"task_id\": \"wire-open\", \"old_status\": \"active\", \"new_status\": \"active\", \"stats\": {\"total\": 4, \"pending\": 2, \"active\": 1, \"completed\": 1, \"max\": 10}}"
+  },
+  {
+   "event": "task_changed",
+   "data": "{\"task_id\": \"wire-open\", \"old_status\": \"active\", \"new_status\": \"active\", \"stats\": {\"total\": 4, \"pending\": 2, \"active\": 1, \"completed\": 1, \"max\": 10}}"
+  },
+  {
+   "event": "task_changed",
+   "data": "{\"task_id\": \"wire-open\", \"old_status\": \"active\", \"new_status\": \"active\", \"stats\": {\"total\": 4, \"pending\": 2, \"active\": 1, \"completed\": 1, \"max\": 10}}"
+  },
+  {
+   "event": "task_changed",
+   "data": "{\"task_id\": \"wire-late\", \"old_status\": null, \"new_status\": \"pending\", \"stats\": {\"total\": 5, \"pending\": 3, \"active\": 1, \"completed\": 1, \"max\": 10}}"
+  },
+  {
+   "event": "task_changed",
+   "data": "{\"task_id\": \"wire-late\", \"old_status\": \"pending\", \"new_status\": \"removed\", \"stats\": {\"total\": 4, \"pending\": 2, \"active\": 1, \"completed\": 1, \"max\": 10}}"
+  },
+  {
+   "event": "heartbeat",
+   "data": "{\"ts_unix\":1700000000}"
+  },
+  {
+   "event": "heartbeat",
+   "data": "{}"
+  },
+  {
+   "event": "gap_warning",
+   "data": "{\"reason\":\"history_evicted\",\"after_id\":41}"
+  },
+  {
+   "event": "config_changed",
+   "data": "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+  }
+ ]
+}
