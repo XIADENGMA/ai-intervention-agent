@@ -192,16 +192,20 @@ async function start(env) {
     // a third request for the prompts. Where it falls among the others depends on the speed of
     // the engine. So the order is compared without the prompts: the config first, then the first
     // list read. The prompts are counted apart: the Rust page asks twice, before the first list
-    // read, and the old page asks at least twice. The list reads in the first 1.5 s are the first
-    // list, the poll at once, and the read after the stream opened.
+    // read, and the old page asks at least twice. The list reads up to the first second after the
+    // stream was asked for are the first list, the poll at once, and the read after the stream
+    // opened. The window follows the stream and not the clock, because a busy machine can hold the
+    // answer of the config for more than a second, and the list waits for it.
     const mine = new Set(["/api/config", "/api/get-feedback-prompts", "/api/tasks", "/api/events"]);
     const firstApi = (site) => {
       const own = rec.requests.filter((item) => item.site === site && mine.has(item.path));
-      const from = own[0].t;
-      return own.filter((item) => item.t <= from + 1500).map((item) => item.path.replace("/api/", ""));
+      const stream = own.find((item) => item.path === "/api/events");
+      const until = stream ? stream.t + 1000 : own[0].t + 1500;
+      return own.filter((item) => item.t <= until).map((item) => ({ name: item.path.replace("/api/", ""), at: Math.round(item.t - own[0].t) }));
     };
-    const fresh = firstApi("fresh");
-    const old = firstApi("old");
+    const early = { fresh: firstApi("fresh"), old: firstApi("old") };
+    const fresh = early.fresh.map((entry) => entry.name);
+    const old = early.old.map((entry) => entry.name);
     const count = (list, name) => list.filter((entry) => entry === name).length;
     const spine = (list) => JSON.stringify(list.filter((name) => name !== "get-feedback-prompts").slice(0, 2));
     const same =
@@ -214,7 +218,12 @@ async function start(env) {
       count(fresh, "get-feedback-prompts") === 2 &&
       count(old, "get-feedback-prompts") >= 2 &&
       fresh.lastIndexOf("get-feedback-prompts") < fresh.indexOf("tasks");
-    check(engine, "S2-start", "the Rust page asks for the same API paths in the same order as the old page at the start", same, `rust ${JSON.stringify(fresh)} old ${JSON.stringify(old)}`);
+    const answered = (site) => {
+      const asked = rec.requests.find((item) => item.site === site && item.path === "/api/config");
+      const got = rec.responses.find((item) => item.site === site && item.path === "/api/config");
+      return asked && got ? got.t - asked.t : null;
+    };
+    check(engine, "S2-start", "the Rust page asks for the same API paths in the same order as the old page at the start", same, `rust ${JSON.stringify(fresh)} at ${JSON.stringify(early.fresh.map((entry) => entry.at))} ms, old ${JSON.stringify(old)} at ${JSON.stringify(early.old.map((entry) => entry.at))} ms, the config was answered after ${answered("fresh")} ms and ${answered("old")} ms`);
     check(engine, "H-08", "one stream request per page", rec.of("fresh", "/api/events").length === 1 && rec.of("old", "/api/events").length === 1, `rust ${rec.of("fresh", "/api/events").length} old ${rec.of("old", "/api/events").length}`);
 
     // The prompts answer names the config file. Both pages put the path into the field of the
