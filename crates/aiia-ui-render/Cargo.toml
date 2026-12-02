@@ -9,7 +9,12 @@ authors.workspace = true
 publish = false
 
 [dependencies]
-aiia-ui-core.workspace = true
+comrak.workspace = true
+
+[dev-dependencies]
+aiia-contract.workspace = true
+scraper.workspace = true
+serde_json.workspace = true
 
 [lints]
 workspace = true
