@@ -51,6 +51,7 @@ rmcp.workspace = true
 schemars.workspace = true
 chrono.workspace = true
 clap.workspace = true
+toml_edit.workspace = true
 if-addrs.workspace = true
 mdns-sd.workspace = true
 notify-rust.workspace = true
