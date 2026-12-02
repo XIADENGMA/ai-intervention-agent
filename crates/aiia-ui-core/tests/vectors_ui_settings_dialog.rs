@@ -116,10 +116,7 @@ fn the_keydown_handler_ignores_composition_and_sorts_the_rest() {
 
 #[test]
 fn the_tab_trap_wraps_where_the_old_one_does() {
-    assert_eq!(
-        str_of(&data()["trap_selector"]),
-        "button:not([disabled]),[href],input:not([disabled]):not([type=\"hidden\"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])",
-    );
+    assert_eq!(str_of(&data()["trap_selector"]), dialog::TAB_SELECTOR);
     let mut replay = Replay::new();
     for case in cases(data(), "trap") {
         let controls: Vec<Focusable> = case["controls"]

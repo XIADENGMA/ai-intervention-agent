@@ -12,6 +12,9 @@ pub fn is_composing_key(is_composing: bool, key_code: u32) -> bool {
     is_composing || key_code == 229
 }
 
+/// The controls of the panel that the trap looks at, as `trapTabFocus` selects them.
+pub const TAB_SELECTOR: &str = "button:not([disabled]),[href],input:not([disabled]):not([type=\"hidden\"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])";
+
 /// A control of the panel that Tab may stop on, as the trap sees it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Focusable {
