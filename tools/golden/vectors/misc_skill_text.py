@@ -584,6 +584,18 @@ def token_cases() -> list[list[str]]:
             trigger_description() if rng.random() < 0.6 else rng.choice(descriptions)
         )
         rows.append([name, description, fallback])
+    # The cut at 64 characters can end on a dash, and the token must not keep it. The random names
+    # above almost never put a separator or a dash at that place. The name and the fallback take
+    # the same path, so each text goes in both slots.
+    for tail in [" ", "/", "\\", "\t", "-", " - ", "--", " / ", "\u3000"]:
+        for text in [
+            "a" * 62 + tail + "b" * 9,
+            "a" * 63 + tail + "b" * 9,
+            "a" * 64 + tail + "b",
+            "-" + "a" * 63 + tail + "b",
+        ]:
+            rows.append([text, "", ""])
+            rows.append(["", "", text])
     out = []
     for name, description, fallback in rows:
         out.append(
