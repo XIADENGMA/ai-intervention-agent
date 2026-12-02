@@ -49,9 +49,18 @@ LINE_FORMAT = (
     "{time:YYYY-MM-DD HH:mm:ss,SSS} - {extra[logger_name]} - {level} - {message}"
 )
 
-APP_LOGGERS = ["app", "app.web", "app.web.routes", "svc"]
+NAMESPACE = "ai_intervention_agent"
+# The loggers of the application live under the namespace, as module loggers do, so that a level
+# set on the namespace reaches them. Scenarios write the short names.
+APP_NAMES = ["app", "app.web", "app.web.routes", "svc"]
+APP_LOGGERS = [f"{NAMESPACE}.{name}" for name in APP_NAMES]
 LIBRARY_LOGGERS = ["lib", "lib.client", "lib.client.pool", "hyper.util"]
-OTHER_LOGGERS = ["ai_intervention_agent", SELF_NAME_PYTHON]
+OTHER_LOGGERS = [NAMESPACE, SELF_NAME_PYTHON]
+
+
+def full(name: str) -> str:
+    return f"{NAMESPACE}.{name}" if name in APP_NAMES else name
+
 
 NO_VALUE = object()
 
@@ -182,11 +191,11 @@ def at(unix: float) -> dict[str, Any]:
 
 
 def app(logger: str, level: int, message: str) -> dict[str, Any]:
-    return {"op": "app", "logger": logger, "level": level, "message": message}
+    return {"op": "app", "logger": full(logger), "level": level, "message": message}
 
 
 def once(logger: str, cause: str, message: str) -> dict[str, Any]:
-    return {"op": "once", "logger": logger, "cause": cause, "message": message}
+    return {"op": "once", "logger": full(logger), "cause": cause, "message": message}
 
 
 def library(logger: str, level: int, message: str) -> dict[str, Any]:
@@ -202,7 +211,7 @@ def configure(env: str | None, config: str) -> dict[str, Any]:
 
 
 def logger_level(logger: str, level: int | None) -> dict[str, Any]:
-    return {"op": "logger_level", "logger": logger, "level": level}
+    return {"op": "logger_level", "logger": full(logger), "level": level}
 
 
 SNAPSHOT = {"op": "snapshot"}
@@ -228,25 +237,39 @@ def add(
     mono: float = 1000.0,
     offset: int = 0,
 ) -> None:
-    scenario = {"name": name, "unix": unix, "mono": mono, "offset": offset, "ops": ops}
+    scenario = {
+        "name": name,
+        "unix": unix,
+        "mono": mono,
+        "offset": offset,
+        "tracing": all(
+            op["level"] in TRACING_LEVELS
+            for op in ops
+            if op["op"] in ("app", "library")
+        ),
+        "ops": ops,
+    }
     scenarios.append({**scenario, "out": run(scenario)})
 
 
 LEVELS = [10, 20, 30, 40, 50, 25, 35]
+# The levels that a `tracing` event can have. The layer replays the scenarios that use only these.
+TRACING_LEVELS = (10, 20, 30, 40)
 PHRASES = [phrase for phrase, _ in el.EnhancedLogger("phrases").level_mapping.items()]
 
 # The line format, the names of levels, and the time zone of the line.
 for offset in (0, 28800, -18000, 19800, -12600, 3600, 86399, -86399):
-    add(
-        f"line format at {offset}",
-        [
-            set_level("debug"),
-            *[app("app", level, f"message at {level}") for level in LEVELS],
-            *[library("lib", level, f"library at {level}") for level in LEVELS],
-        ],
-        unix=1_700_000_000.123456 + offset,
-        offset=offset,
-    )
+    for family, levels in (("", LEVELS), (" with tracing levels", TRACING_LEVELS)):
+        add(
+            f"line format{family} at {offset}",
+            [
+                set_level("debug"),
+                *[app("app", level, f"message at {level}") for level in levels],
+                *[library("lib", level, f"library at {level}") for level in levels],
+            ],
+            unix=1_700_000_000.123456 + offset,
+            offset=offset,
+        )
 
 # A time that is a rounding case, and a time on either side of a day, a year and a leap day.
 for index, moment in enumerate(
@@ -300,15 +323,16 @@ add("times at the edge of a millisecond", edge_ops, offset=28800)
 
 # The root level against the level of a line, for lines of the application and of libraries.
 for root in ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"):
-    add(
-        f"root level {root}",
-        [
-            set_level(root),
-            *[app("app", level, f"app {level}") for level in LEVELS],
-            *[library("lib", level, f"lib {level}") for level in LEVELS],
-            ring(),
-        ],
-    )
+    for family, levels in (("", LEVELS), (" with tracing levels", TRACING_LEVELS)):
+        add(
+            f"root level {root}{family}",
+            [
+                set_level(root),
+                *[app("app", level, f"app {level}") for level in levels],
+                *[library("lib", level, f"lib {level}") for level in levels],
+                ring(),
+            ],
+        )
 
 # A library line has to pass the level of its logger and the level of the root handler. The
 # handler keeps NOTSET until a level has been applied for the first time.
@@ -645,52 +669,54 @@ pool = [
 ]
 causes = ["disk", "log dir", "", "path /a", "path /b"]
 steps = [0.0, 0.0, 0.1, 1, 4.9, 5, 5.1, 31, 300]
-for number in range(150):
-    ops: list[dict[str, Any]] = []
-    for _ in range(rng.randint(5, 45)):
-        pick = rng.random()
-        message = rng.choice(hot if rng.random() < 0.4 else pool)
-        if pick < 0.36:
-            ops.append(app(rng.choice(APP_LOGGERS), rng.choice(LEVELS), message))
-        elif pick < 0.54:
-            ops.append(
-                library(rng.choice(LIBRARY_LOGGERS), rng.choice(LEVELS), message)
-            )
-        elif pick < 0.62:
-            ops.append(once(rng.choice(APP_LOGGERS), rng.choice(causes), message))
-        elif pick < 0.80:
-            ops.append(advance(rng.choice(steps)))
-        elif pick < 0.85:
-            ops.append(
-                set_level(rng.choice(["debug", "info", "warning", "error", "x"]))
-            )
-        elif pick < 0.90:
-            ops.append(
-                logger_level(
-                    rng.choice(
-                        [*APP_LOGGERS, *LIBRARY_LOGGERS, "ai_intervention_agent"]
-                    ),
-                    rng.choice([None, 10, 20, 30, 40, 50]),
+for label, count, levels in (
+    ("random", 150, LEVELS),
+    ("random with tracing levels", 100, TRACING_LEVELS),
+):
+    for number in range(count):
+        ops: list[dict[str, Any]] = []
+        for _ in range(rng.randint(5, 45)):
+            pick = rng.random()
+            message = rng.choice(hot if rng.random() < 0.4 else pool)
+            if pick < 0.36:
+                ops.append(app(rng.choice(APP_LOGGERS), rng.choice(levels), message))
+            elif pick < 0.54:
+                ops.append(
+                    library(rng.choice(LIBRARY_LOGGERS), rng.choice(levels), message)
                 )
-            )
-        elif pick < 0.92:
-            ops.append(configure(rng.choice(ENVS), rng.choice(CONFIGS)))
-        elif pick < 0.95:
-            ops.append(SNAPSHOT)
-        elif pick < 0.98:
-            ops.append(ring(rng.choice([None, 1, 3, 20])))
-        elif pick < 0.99:
-            ops.append(stats(1_700_000_000.0 + rng.choice([0, 10, 100, 1000])))
-        else:
-            ops.append(CLEAR_RING)
-    ops.append(ring())
-    add(
-        f"random {number}",
-        ops,
-        unix=round(rng.uniform(1.5e9, 1.9e9), rng.choice([0, 3, 6])),
-        mono=rng.choice([0.0, 1.0, 5.0, 100.0, 12345.678]),
-        offset=rng.choice([0, 28800, -18000, 19800, 3600]),
-    )
+            elif pick < 0.62:
+                ops.append(once(rng.choice(APP_LOGGERS), rng.choice(causes), message))
+            elif pick < 0.80:
+                ops.append(advance(rng.choice(steps)))
+            elif pick < 0.85:
+                ops.append(
+                    set_level(rng.choice(["debug", "info", "warning", "error", "x"]))
+                )
+            elif pick < 0.90:
+                ops.append(
+                    logger_level(
+                        rng.choice([*APP_LOGGERS, *LIBRARY_LOGGERS, NAMESPACE]),
+                        rng.choice([None, 10, 20, 30, 40, 50]),
+                    )
+                )
+            elif pick < 0.92:
+                ops.append(configure(rng.choice(ENVS), rng.choice(CONFIGS)))
+            elif pick < 0.95:
+                ops.append(SNAPSHOT)
+            elif pick < 0.98:
+                ops.append(ring(rng.choice([None, 1, 3, 20])))
+            elif pick < 0.99:
+                ops.append(stats(1_700_000_000.0 + rng.choice([0, 10, 100, 1000])))
+            else:
+                ops.append(CLEAR_RING)
+        ops.append(ring())
+        add(
+            f"{label} {number}",
+            ops,
+            unix=round(rng.uniform(1.5e9, 1.9e9), rng.choice([0, 3, 6])),
+            mono=rng.choice([0.0, 1.0, 5.0, 100.0, 12345.678]),
+            offset=rng.choice([0, 28800, -18000, 19800, 3600]),
+        )
 
 write_vectors(
     "logging_pipeline",

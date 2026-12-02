@@ -151,11 +151,27 @@ integer_event_values!(
 
 /// Logs one line that is easy to grep, at INFO: `event=name key=value ...`.
 ///
-/// ```ignore
+/// The logger is the module of the call. A `target:` names another one, as in `tracing`.
+///
+/// ```
+/// use ai_intervention_agent::event;
+///
+/// let id = "t-1";
 /// event!("feedback_received", task_id = id, ok = true);
+/// event!(target: "ai_intervention_agent::web", "feedback_received");
 /// ```
 #[macro_export]
 macro_rules! event {
+    (target: $target:expr, $name:expr $(, $key:ident = $value:expr)* $(,)?) => {
+        ::tracing::info!(
+            target: $target,
+            "{}",
+            $crate::logging::format_event(
+                $name,
+                &[$((::core::stringify!($key), &$value as &dyn $crate::logging::EventValue)),*],
+            )
+        )
+    };
     ($name:expr $(, $key:ident = $value:expr)* $(,)?) => {
         ::tracing::info!(
             "{}",
