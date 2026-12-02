@@ -7,7 +7,10 @@ mod printable_table;
 
 pub mod casefold;
 pub mod config_file;
+pub mod feedback;
+pub mod local_images;
 pub mod metrics;
+pub mod notifier;
 pub mod options;
 pub mod prompts;
 pub mod pyerror;
