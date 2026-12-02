@@ -16,6 +16,7 @@ crate-type = ["cdylib", "rlib"]
 aiia-types.workspace = true
 aiia-ui-core.workspace = true
 aiia-ui-web.workspace = true
+futures-util.workspace = true
 leptos.workspace = true
 wasm-bindgen.workspace = true
 wasm-bindgen-futures.workspace = true

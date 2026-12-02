@@ -58,6 +58,20 @@ pub struct PageState {
     pub dialog_open: bool,
 }
 
+impl PageState {
+    /// Read the state from what the page shows. `no_content_display` is the inline `display` of
+    /// `#no-content-container`: the script compares it with `flex` and with nothing else, so a
+    /// container with `block`, `none` or no inline value is not the waiting page.
+    /// `panels_hidden` has one entry for each dialog panel (`#settings-panel` and
+    /// `#code-paste-panel`): whether the panel carries the class `hidden`.
+    pub fn read(no_content_display: &str, panels_hidden: &[bool]) -> Self {
+        Self {
+            no_content_page: no_content_display == "flex",
+            dialog_open: panels_hidden.iter().any(|hidden| !hidden),
+        }
+    }
+}
+
 /// The two inline message boxes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Slot {
@@ -213,6 +227,26 @@ mod tests {
             );
             assert_eq!(plan(StatusKind::Info, dialog), Plan::Nothing);
         }
+    }
+
+    #[test]
+    fn the_page_state_reads_flex_and_the_hidden_class_of_the_panels() {
+        for (display, expected) in [
+            ("flex", true),
+            ("block", false),
+            ("none", false),
+            ("", false),
+        ] {
+            assert_eq!(
+                PageState::read(display, &[true, true]).no_content_page,
+                expected
+            );
+        }
+        assert!(!PageState::read("", &[true, true]).dialog_open);
+        assert!(PageState::read("", &[false, true]).dialog_open);
+        assert!(PageState::read("", &[true, false]).dialog_open);
+        assert!(PageState::read("", &[false, false]).dialog_open);
+        assert!(!PageState::read("", &[]).dialog_open);
     }
 
     #[test]

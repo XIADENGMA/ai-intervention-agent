@@ -1,0 +1,44 @@
+//! The list of `init` functions that start the page, in the order that they run.
+//!
+//! Each slice adds one line of its own and changes nothing else in this file. Put the line where
+//! the comment of the slice stands, so that two slices never edit the same line. A slice that
+//! needs a seam of an earlier one asks the context for it when it runs a handler, not in `init`,
+//! so the order below matters only for start-up work that touches the page.
+//!
+//! ```text
+//! Init { name: "live", run: crate::tasks_sync::init },
+//! ```
+
+use crate::boot::Init;
+use crate::foundation;
+
+pub const INITS: &[Init] = &[
+    Init {
+        name: "foundation",
+        run: foundation::init,
+    },
+    // S2 live updates
+    // S3 tabs and composer parking
+    // S4 countdown, submit and shortcuts
+    // S5 composer widgets
+    // S6 images
+    // S7 rendering and task details
+    // S8 notifications and iOS hint
+    // S9 settings dialog
+    // S10 theme, Lottie, tri-state, help
+];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn foundation_runs_first_and_every_name_is_unique() {
+        assert_eq!(INITS[0].name, "foundation");
+        let mut names: Vec<&str> = INITS.iter().map(|init| init.name).collect();
+        let count = names.len();
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), count);
+    }
+}
