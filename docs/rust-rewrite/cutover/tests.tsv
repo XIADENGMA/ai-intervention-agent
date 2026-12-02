@@ -445,7 +445,7 @@ tests/test_image_upload_failure_cleanup_lazy_r554.py	3	frontend-js-logic	image-u
 tests/test_image_upload_file_selection_runtime_r452.py	2	frontend-js-logic	image-upload.js	drop-with-js	none	n/a	listener setup of a JS file
 tests/test_image_upload_filelist_batch_one_pass_r561.py	3	frontend-js-logic	image-upload.js	drop-with-js	none	n/a	one-pass form of a JS file
 tests/test_image_upload_init_idempotency_runtime_r452.py	5	frontend-js-logic	image-upload.js	drop-with-js	none	n/a	init idempotency of a JS file
-tests/test_image_upload_live_filelist_r736.py	5	frontend-js-logic	image-upload.js	drop-with-js	vector:ui_image_rules	covered	a batch from a live file list is recorded
+tests/test_image_upload_live_filelist_r736.py	5	frontend-js-logic	image-upload.js	port-to-rust	vector:ui_image_rules	partial	batch summary is recorded with a plain array; a live FileList that empties on input reset is not
 tests/test_image_upload_modal_lifecycle_r452.py	3	frontend-js-logic	image-upload.js	drop-with-js	none	n/a	modal ownership of a JS file
 tests/test_image_upload_object_url_cleanup_loop_r596.py	2	frontend-js-logic	image-upload.js	drop-with-js	none	n/a	loop form of a JS file
 tests/test_image_upload_object_url_lifecycle_r452.py	12	frontend-js-logic	image-upload.js	drop-with-js	vector:ui_image_rules	covered	the registry of object URLs and its interval are recorded

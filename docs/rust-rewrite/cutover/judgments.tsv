@@ -445,7 +445,7 @@ tests/test_image_upload_failure_cleanup_lazy_r554.py	-	-	-	drop-with-js	n/a	none
 tests/test_image_upload_file_selection_runtime_r452.py	-	-	-	drop-with-js	n/a	none	listener setup of a JS file	2
 tests/test_image_upload_filelist_batch_one_pass_r561.py	-	-	-	drop-with-js	n/a	none	one-pass form of a JS file	3
 tests/test_image_upload_init_idempotency_runtime_r452.py	-	-	-	drop-with-js	n/a	none	init idempotency of a JS file	5
-tests/test_image_upload_live_filelist_r736.py	-	-	-	drop-with-js	covered	vector:ui_image_rules	a batch from a live file list is recorded	5
+tests/test_image_upload_live_filelist_r736.py	-	-	-	port-to-rust	partial	vector:ui_image_rules	batch summary is recorded with a plain array; a live FileList that empties on input reset is not	5
 tests/test_image_upload_modal_lifecycle_r452.py	-	-	-	drop-with-js	n/a	none	modal ownership of a JS file	3
 tests/test_image_upload_object_url_cleanup_loop_r596.py	-	-	-	drop-with-js	n/a	none	loop form of a JS file	2
 tests/test_image_upload_object_url_lifecycle_r452.py	-	-	-	drop-with-js	covered	vector:ui_image_rules	the registry of object URLs and its interval are recorded	12
