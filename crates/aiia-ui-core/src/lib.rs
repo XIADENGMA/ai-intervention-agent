@@ -4,4 +4,8 @@
 //! This crate never names `web_sys`, `js_sys` or `wasm_bindgen`. Time comes in as an argument.
 //! Every module has tests whose expected values come from running the JavaScript it replaces.
 
+pub mod backoff;
 pub mod js;
+pub mod leader;
+pub mod live;
+pub mod sse_events;
