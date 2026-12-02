@@ -106,6 +106,39 @@ impl FrameShared {
     }
 }
 
+/// One animation frame. The task runs before the next paint, and dropping the guard before then
+/// cancels it.
+#[must_use = "a frame request is cancelled when its guard drops"]
+pub struct Frame {
+    window: Window,
+    handle: i32,
+    _closure: Closure<dyn FnMut(f64)>,
+}
+
+impl Frame {
+    pub fn next(task: impl FnOnce() + 'static) -> Result<Self, WebError> {
+        let window = dom::window()?;
+        let closure: Closure<dyn FnMut(f64)> = Closure::once(move |_time: f64| task());
+        let handle = window
+            .request_animation_frame(closure.as_ref().unchecked_ref())
+            .map_err(|error| WebError::from_js(&error))?;
+        Ok(Self {
+            window,
+            handle,
+            _closure: closure,
+        })
+    }
+}
+
+impl Drop for Frame {
+    fn drop(&mut self) {
+        // A frame that has already run is not an error for the browser.
+        if let Err(error) = self.window.cancel_animation_frame(self.handle) {
+            warn("cancelAnimationFrame", &error);
+        }
+    }
+}
+
 /// An animation frame loop. It calls the frame function with the time of each frame and goes on
 /// while the function returns `true`.
 #[must_use = "a frame loop stops when its guard drops"]
@@ -173,6 +206,8 @@ impl TimerToken {
 pub trait Scheduler {
     fn after(&self, ms: u32, task: Box<dyn FnOnce()>) -> TimerToken;
     fn every(&self, ms: u32, task: Box<dyn FnMut()>) -> TimerToken;
+    /// Run the task at the next animation frame.
+    fn next_frame(&self, task: Box<dyn FnOnce()>) -> TimerToken;
 }
 
 /// The scheduler of the page. A failed call logs and returns a token that does nothing.
@@ -199,7 +234,24 @@ impl Scheduler for WebScheduler {
             }
         }
     }
+
+    fn next_frame(&self, task: Box<dyn FnOnce()>) -> TimerToken {
+        match Frame::next(task) {
+            Ok(frame) => TimerToken::new(frame),
+            Err(error) => {
+                warn(
+                    "requestAnimationFrame",
+                    &JsValue::from_str(&error.to_string()),
+                );
+                TimerToken::new(())
+            }
+        }
+    }
 }
+
+/// How far a frame is from the call that asks for it, on [`ManualScheduler`]. The page script
+/// that this replaces falls back to a 16 ms timeout when a browser has no animation frames.
+pub const FRAME_MS: u32 = 16;
 
 enum Job {
     Once(Option<Box<dyn FnOnce()>>),
@@ -328,6 +380,10 @@ impl Scheduler for ManualScheduler {
             run: task,
         })
     }
+
+    fn next_frame(&self, task: Box<dyn FnOnce()>) -> TimerToken {
+        self.after(FRAME_MS, task)
+    }
 }
 
 #[cfg(test)]
@@ -420,6 +476,25 @@ mod tests {
         assert_eq!(*seen.borrow(), ["outer"]);
         scheduler.advance(1);
         assert_eq!(*seen.borrow(), ["outer", "inner"]);
+    }
+
+    #[test]
+    fn a_frame_comes_16_ms_after_the_call_and_can_be_cancelled() {
+        let scheduler = ManualScheduler::new();
+        let seen = log();
+        let sink = Rc::clone(&seen);
+        let _frame = scheduler.next_frame(Box::new(move || sink.borrow_mut().push("frame".into())));
+        scheduler.advance(15);
+        assert!(seen.borrow().is_empty());
+        scheduler.advance(1);
+        assert_eq!(*seen.borrow(), ["frame"]);
+
+        let sink = Rc::clone(&seen);
+        let cancelled =
+            scheduler.next_frame(Box::new(move || sink.borrow_mut().push("never".into())));
+        drop(cancelled);
+        scheduler.advance(100);
+        assert_eq!(*seen.borrow(), ["frame"]);
     }
 
     #[test]

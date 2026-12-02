@@ -4,7 +4,7 @@
 //! only through [`TrustedHtml`]. A helper that a browser refuses logs a warning and goes on, so a
 //! bad class name cannot take the page down.
 
-use wasm_bindgen::JsCast;
+use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{Document, Element, HtmlElement, Node, NodeList, Window};
 
 use crate::error::{WebError, warn};
@@ -98,6 +98,17 @@ pub fn toggle_class(element: &Element, class: &str, on: bool) {
 
 pub fn has_class(element: &Element, class: &str) -> bool {
     element.class_list().contains(class)
+}
+
+/// `element[name] = value`, a JavaScript property and not an attribute. The page's translation
+/// pass writes `title`, `placeholder`, `alt` and `value` this way, and the write must also work
+/// on an element that has no such property, where it sets a plain property and shows nothing.
+pub fn set_property(element: &Element, name: &str, value: &str) {
+    if let Err(error) =
+        js_sys::Reflect::set(element, &JsValue::from_str(name), &JsValue::from_str(value))
+    {
+        warn(name, &error);
+    }
 }
 
 pub fn set_attr(element: &Element, name: &str, value: &str) {

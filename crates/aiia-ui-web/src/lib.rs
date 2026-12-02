@@ -5,8 +5,8 @@
 //!
 //! Every listener, timer and stream is a guard that undoes itself on drop, so the page leaks no
 //! closure and a teardown is one drop. The browser is reached through traits where a test
-//! needs a stand-in: [`storage::Store`], [`clock::Clock`], [`timers::Scheduler`], [`http::Http`].
-//! Each trait has a double that runs on the host.
+//! needs a stand-in: [`storage::Store`], [`clock::Clock`], [`timers::Scheduler`], [`http::Http`],
+//! [`spawn::Spawner`]. Each trait has a double that runs on the host.
 //!
 //! A call into `web-sys` panics when the code runs on the host, because there is no browser
 //! behind it. Tests on the host therefore use the doubles and never the `Web*` types.
@@ -16,9 +16,11 @@ pub mod clipboard;
 pub mod clock;
 pub mod dom;
 pub mod els;
+pub mod env;
 mod error;
 pub mod events;
 pub mod http;
+pub mod spawn;
 pub mod sse;
 pub mod storage;
 pub mod timers;

@@ -1,0 +1,12956 @@
+{
+ "source": "static/js/i18n.js normalizeLang, detectLang, setLang",
+ "default_lang": "en",
+ "normalize": [
+  {
+   "raw": "",
+   "lang": "en"
+  },
+  {
+   "raw": " ",
+   "lang": "en"
+  },
+  {
+   "raw": "  ",
+   "lang": "en"
+  },
+  {
+   "raw": "\t",
+   "lang": "en"
+  },
+  {
+   "raw": "\t\t",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "",
+   "lang": "en"
+  },
+  {
+   "raw": "",
+   "lang": "en"
+  },
+  {
+   "raw": " ",
+   "lang": "en"
+  },
+  {
+   "raw": "  ",
+   "lang": "en"
+  },
+  {
+   "raw": " ",
+   "lang": "en"
+  },
+  {
+   "raw": "  ",
+   "lang": "en"
+  },
+  {
+   "raw": "en",
+   "lang": "en"
+  },
+  {
+   "raw": " en",
+   "lang": "en"
+  },
+  {
+   "raw": "en ",
+   "lang": "en"
+  },
+  {
+   "raw": " en ",
+   "lang": "en"
+  },
+  {
+   "raw": "\ten",
+   "lang": "en"
+  },
+  {
+   "raw": "en\t",
+   "lang": "en"
+  },
+  {
+   "raw": "\ten\t",
+   "lang": "en"
+  },
+  {
+   "raw": "\nen",
+   "lang": "en"
+  },
+  {
+   "raw": "en\n",
+   "lang": "en"
+  },
+  {
+   "raw": "\nen\n",
+   "lang": "en"
+  },
+  {
+   "raw": "\ren",
+   "lang": "en"
+  },
+  {
+   "raw": "en\r",
+   "lang": "en"
+  },
+  {
+   "raw": "\ren\r",
+   "lang": "en"
+  },
+  {
+   "raw": "\u000ben",
+   "lang": "en"
+  },
+  {
+   "raw": "en\u000b",
+   "lang": "en"
+  },
+  {
+   "raw": "\u000ben\u000b",
+   "lang": "en"
+  },
+  {
+   "raw": "\fen",
+   "lang": "en"
+  },
+  {
+   "raw": "en\f",
+   "lang": "en"
+  },
+  {
+   "raw": "\fen\f",
+   "lang": "en"
+  },
+  {
+   "raw": " en",
+   "lang": "en"
+  },
+  {
+   "raw": "en ",
+   "lang": "en"
+  },
+  {
+   "raw": " en ",
+   "lang": "en"
+  },
+  {
+   "raw": " en",
+   "lang": "en"
+  },
+  {
+   "raw": "en ",
+   "lang": "en"
+  },
+  {
+   "raw": " en ",
+   "lang": "en"
+  },
+  {
+   "raw": " en",
+   "lang": "en"
+  },
+  {
+   "raw": "en ",
+   "lang": "en"
+  },
+  {
+   "raw": " en ",
+   "lang": "en"
+  },
+  {
+   "raw": " en",
+   "lang": "en"
+  },
+  {
+   "raw": "en ",
+   "lang": "en"
+  },
+  {
+   "raw": " en ",
+   "lang": "en"
+  },
+  {
+   "raw": " en",
+   "lang": "en"
+  },
+  {
+   "raw": "en ",
+   "lang": "en"
+  },
+  {
+   "raw": " en ",
+   "lang": "en"
+  },
+  {
+   "raw": " en",
+   "lang": "en"
+  },
+  {
+   "raw": "en ",
+   "lang": "en"
+  },
+  {
+   "raw": " en ",
+   "lang": "en"
+  },
+  {
+   "raw": " en",
+   "lang": "en"
+  },
+  {
+   "raw": "en ",
+   "lang": "en"
+  },
+  {
+   "raw": " en ",
+   "lang": "en"
+  },
+  {
+   "raw": " en",
+   "lang": "en"
+  },
+  {
+   "raw": "en ",
+   "lang": "en"
+  },
+  {
+   "raw": " en ",
+   "lang": "en"
+  },
+  {
+   "raw": "　en",
+   "lang": "en"
+  },
+  {
+   "raw": "en　",
+   "lang": "en"
+  },
+  {
+   "raw": "　en　",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿en",
+   "lang": "en"
+  },
+  {
+   "raw": "en﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿en﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "en",
+   "lang": "en"
+  },
+  {
+   "raw": "en",
+   "lang": "en"
+  },
+  {
+   "raw": "en",
+   "lang": "en"
+  },
+  {
+   "raw": "​en",
+   "lang": "en"
+  },
+  {
+   "raw": "en​",
+   "lang": "en"
+  },
+  {
+   "raw": "​en​",
+   "lang": "en"
+  },
+  {
+   "raw": "᠎en",
+   "lang": "en"
+  },
+  {
+   "raw": "en᠎",
+   "lang": "en"
+  },
+  {
+   "raw": "᠎en᠎",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001cen",
+   "lang": "en"
+  },
+  {
+   "raw": "en\u001c",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001cen\u001c",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001fen",
+   "lang": "en"
+  },
+  {
+   "raw": "en\u001f",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001fen\u001f",
+   "lang": "en"
+  },
+  {
+   "raw": "EN",
+   "lang": "en"
+  },
+  {
+   "raw": " EN",
+   "lang": "en"
+  },
+  {
+   "raw": "EN ",
+   "lang": "en"
+  },
+  {
+   "raw": " EN ",
+   "lang": "en"
+  },
+  {
+   "raw": "\tEN",
+   "lang": "en"
+  },
+  {
+   "raw": "EN\t",
+   "lang": "en"
+  },
+  {
+   "raw": "\tEN\t",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿EN",
+   "lang": "en"
+  },
+  {
+   "raw": "EN﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿EN﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "EN",
+   "lang": "en"
+  },
+  {
+   "raw": "EN",
+   "lang": "en"
+  },
+  {
+   "raw": "EN",
+   "lang": "en"
+  },
+  {
+   "raw": " EN",
+   "lang": "en"
+  },
+  {
+   "raw": "EN ",
+   "lang": "en"
+  },
+  {
+   "raw": " EN ",
+   "lang": "en"
+  },
+  {
+   "raw": " EN",
+   "lang": "en"
+  },
+  {
+   "raw": "EN ",
+   "lang": "en"
+  },
+  {
+   "raw": " EN ",
+   "lang": "en"
+  },
+  {
+   "raw": "en-US",
+   "lang": "en"
+  },
+  {
+   "raw": " en-US",
+   "lang": "en"
+  },
+  {
+   "raw": "en-US ",
+   "lang": "en"
+  },
+  {
+   "raw": " en-US ",
+   "lang": "en"
+  },
+  {
+   "raw": "\ten-US",
+   "lang": "en"
+  },
+  {
+   "raw": "en-US\t",
+   "lang": "en"
+  },
+  {
+   "raw": "\ten-US\t",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿en-US",
+   "lang": "en"
+  },
+  {
+   "raw": "en-US﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿en-US﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "en-US",
+   "lang": "en"
+  },
+  {
+   "raw": "en-US",
+   "lang": "en"
+  },
+  {
+   "raw": "en-US",
+   "lang": "en"
+  },
+  {
+   "raw": " en-US",
+   "lang": "en"
+  },
+  {
+   "raw": "en-US ",
+   "lang": "en"
+  },
+  {
+   "raw": " en-US ",
+   "lang": "en"
+  },
+  {
+   "raw": " en-US",
+   "lang": "en"
+  },
+  {
+   "raw": "en-US ",
+   "lang": "en"
+  },
+  {
+   "raw": " en-US ",
+   "lang": "en"
+  },
+  {
+   "raw": "english",
+   "lang": "en"
+  },
+  {
+   "raw": " english",
+   "lang": "en"
+  },
+  {
+   "raw": "english ",
+   "lang": "en"
+  },
+  {
+   "raw": " english ",
+   "lang": "en"
+  },
+  {
+   "raw": "\tenglish",
+   "lang": "en"
+  },
+  {
+   "raw": "english\t",
+   "lang": "en"
+  },
+  {
+   "raw": "\tenglish\t",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿english",
+   "lang": "en"
+  },
+  {
+   "raw": "english﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿english﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "english",
+   "lang": "en"
+  },
+  {
+   "raw": "english",
+   "lang": "en"
+  },
+  {
+   "raw": "english",
+   "lang": "en"
+  },
+  {
+   "raw": " english",
+   "lang": "en"
+  },
+  {
+   "raw": "english ",
+   "lang": "en"
+  },
+  {
+   "raw": " english ",
+   "lang": "en"
+  },
+  {
+   "raw": " english",
+   "lang": "en"
+  },
+  {
+   "raw": "english ",
+   "lang": "en"
+  },
+  {
+   "raw": " english ",
+   "lang": "en"
+  },
+  {
+   "raw": "zh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzh\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\nzh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh\n",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\nzh\n",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\rzh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh\r",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\rzh\r",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\u000bzh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh\u000b",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\u000bzh\u000b",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\fzh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh\f",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\fzh\f",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "　zh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh　",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "　zh　",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zh﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh",
+   "lang": "en"
+  },
+  {
+   "raw": "zh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh",
+   "lang": "en"
+  },
+  {
+   "raw": "​zh",
+   "lang": "en"
+  },
+  {
+   "raw": "zh​",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "​zh​",
+   "lang": "en"
+  },
+  {
+   "raw": "᠎zh",
+   "lang": "en"
+  },
+  {
+   "raw": "zh᠎",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "᠎zh᠎",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001czh",
+   "lang": "en"
+  },
+  {
+   "raw": "zh\u001c",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\u001czh\u001c",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001fzh",
+   "lang": "en"
+  },
+  {
+   "raw": "zh\u001f",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\u001fzh\u001f",
+   "lang": "en"
+  },
+  {
+   "raw": "ZH",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " ZH",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "ZH ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " ZH ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tZH",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "ZH\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tZH\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿ZH",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "ZH﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿ZH﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "ZH",
+   "lang": "en"
+  },
+  {
+   "raw": "ZH",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "ZH",
+   "lang": "en"
+  },
+  {
+   "raw": " ZH",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "ZH ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " ZH ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " ZH",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "ZH ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " ZH ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-CN",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-CN",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-CN ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-CN ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzh-CN",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-CN\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzh-CN\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zh-CN",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-CN﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zh-CN﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-CN",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "raw": " zh-CN",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-CN ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-CN ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-CN",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-CN ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-CN ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-cn",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-cn",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-cn ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-cn ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzh-cn",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-cn\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzh-cn\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zh-cn",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-cn﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zh-cn﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-cn",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-cn",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-cn",
+   "lang": "en"
+  },
+  {
+   "raw": " zh-cn",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-cn ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-cn ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-cn",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-cn ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-cn ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-Hans",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-Hans",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-Hans ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-Hans ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzh-Hans",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-Hans\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzh-Hans\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zh-Hans",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-Hans﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zh-Hans﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-Hans",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-Hans",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-Hans",
+   "lang": "en"
+  },
+  {
+   "raw": " zh-Hans",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-Hans ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-Hans ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-Hans",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-Hans ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-Hans ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-SG",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-SG",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-SG ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-SG ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzh-SG",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-SG\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzh-SG\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zh-SG",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-SG﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zh-SG﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-SG",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-SG",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-SG",
+   "lang": "en"
+  },
+  {
+   "raw": " zh-SG",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-SG ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-SG ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-SG",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-SG ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-SG ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-TW\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-TW\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\nzh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-TW\n",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\nzh-TW\n",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\rzh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-TW\r",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\rzh-TW\r",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\u000bzh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-TW\u000b",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\u000bzh-TW\u000b",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\fzh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-TW\f",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\fzh-TW\f",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "　zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-TW　",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "　zh-TW　",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-TW﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-TW﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-TW",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "raw": "​zh-TW",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-TW​",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "​zh-TW​",
+   "lang": "en"
+  },
+  {
+   "raw": "᠎zh-TW",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-TW᠎",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "᠎zh-TW᠎",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001czh-TW",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-TW\u001c",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\u001czh-TW\u001c",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001fzh-TW",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-TW\u001f",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\u001fzh-TW\u001f",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-tw",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-tw",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-tw ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-tw ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-tw",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-tw\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-tw\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-tw",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-tw﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-tw﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-tw",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-tw",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-tw",
+   "lang": "en"
+  },
+  {
+   "raw": " zh-tw",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-tw ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-tw ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-tw",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-tw ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-tw ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-HK",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-HK",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-HK ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-HK ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-HK",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-HK\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-HK\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-HK",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-HK﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-HK﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-HK",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-HK",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-HK",
+   "lang": "en"
+  },
+  {
+   "raw": " zh-HK",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-HK ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-HK ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-HK",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-HK ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-HK ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hk",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hk",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hk ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hk ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-hk",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hk\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-hk\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-hk",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hk﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-hk﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hk",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-hk",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-hk",
+   "lang": "en"
+  },
+  {
+   "raw": " zh-hk",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hk ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hk ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hk",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hk ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hk ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-MO",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-MO",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-MO ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-MO ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-MO",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-MO\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-MO\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-MO",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-MO﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-MO﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-MO",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-MO",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-MO",
+   "lang": "en"
+  },
+  {
+   "raw": " zh-MO",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-MO ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-MO ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-MO",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-MO ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-MO ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-mo",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-mo",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-mo ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-mo ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-mo",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-mo\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-mo\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-mo",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-mo﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-mo﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-mo",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-mo",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-mo",
+   "lang": "en"
+  },
+  {
+   "raw": " zh-mo",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-mo ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-mo ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-mo",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-mo ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-mo ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-Hant",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-Hant",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-Hant ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-Hant ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-Hant",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-Hant\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-Hant\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-Hant",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-Hant﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-Hant﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-Hant",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-Hant",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-Hant",
+   "lang": "en"
+  },
+  {
+   "raw": " zh-Hant",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-Hant ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-Hant ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-Hant",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-Hant ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-Hant ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hant",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hant ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-hant",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-hant\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-hant",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-hant﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-hant",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-hant",
+   "lang": "en"
+  },
+  {
+   "raw": " zh-hant",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hant ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hant",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hant ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-Hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-Hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-Hant-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-Hant-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-Hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-Hant-TW\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-Hant-TW\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-Hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-Hant-TW﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-Hant-TW﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-Hant-TW",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-Hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-Hant-TW",
+   "lang": "en"
+  },
+  {
+   "raw": " zh-Hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-Hant-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-Hant-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-Hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-Hant-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-Hant-TW ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant-hk",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hant-hk",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant-hk ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hant-hk ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-hant-hk",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant-hk\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-hant-hk\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-hant-hk",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant-hk﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-hant-hk﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant-hk",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-hant-hk",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant-hk",
+   "lang": "en"
+  },
+  {
+   "raw": " zh-hant-hk",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant-hk ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hant-hk ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hant-hk",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant-hk ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hant-hk ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant-",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hant-",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant- ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hant- ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-hant-",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant-\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "\tzh-hant-\t",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-hant-",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant-﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "﻿zh-hant-﻿",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant-",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-hant-",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant-",
+   "lang": "en"
+  },
+  {
+   "raw": " zh-hant-",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant- ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hant- ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hant-",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hant- ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": " zh-hant- ",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "zh-hantx",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-hantx",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-hantx ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-hantx ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzh-hantx",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-hantx\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzh-hantx\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zh-hantx",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-hantx﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zh-hantx﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-hantx",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-hantx",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-hantx",
+   "lang": "en"
+  },
+  {
+   "raw": " zh-hantx",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-hantx ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-hantx ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-hantx",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-hantx ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-hantx ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-Hant_TW",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-Hant_TW",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-Hant_TW ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-Hant_TW ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzh-Hant_TW",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-Hant_TW\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzh-Hant_TW\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zh-Hant_TW",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-Hant_TW﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zh-Hant_TW﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-Hant_TW",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-Hant_TW",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-Hant_TW",
+   "lang": "en"
+  },
+  {
+   "raw": " zh-Hant_TW",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-Hant_TW ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-Hant_TW ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-Hant_TW",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh-Hant_TW ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh-Hant_TW ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh_TW",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh_TW",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh_TW ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh_TW ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzh_TW",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh_TW\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzh_TW\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zh_TW",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh_TW﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zh_TW﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh_TW",
+   "lang": "en"
+  },
+  {
+   "raw": "zh_TW",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh_TW",
+   "lang": "en"
+  },
+  {
+   "raw": " zh_TW",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh_TW ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh_TW ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh_TW",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zh_TW ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zh_TW ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zht",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zht",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zht ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zht ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzht",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zht\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzht\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zht",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zht﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zht﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zht",
+   "lang": "en"
+  },
+  {
+   "raw": "zht",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zht",
+   "lang": "en"
+  },
+  {
+   "raw": " zht",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zht ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zht ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zht",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zht ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zht ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zhx",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zhx",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zhx ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zhx ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzhx",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zhx\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\tzhx\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zhx",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zhx﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿zhx﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zhx",
+   "lang": "en"
+  },
+  {
+   "raw": "zhx",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zhx",
+   "lang": "en"
+  },
+  {
+   "raw": " zhx",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zhx ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zhx ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zhx",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zhx ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " zhx ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\tpseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "pseudo\t",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\tpseudo\t",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\npseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "pseudo\n",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\npseudo\n",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\rpseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "pseudo\r",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\rpseudo\r",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\u000bpseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "pseudo\u000b",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\u000bpseudo\u000b",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\fpseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "pseudo\f",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\fpseudo\f",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "　pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "pseudo　",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "　pseudo　",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "﻿pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "pseudo﻿",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "﻿pseudo﻿",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "pseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "​pseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo​",
+   "lang": "en"
+  },
+  {
+   "raw": "​pseudo​",
+   "lang": "en"
+  },
+  {
+   "raw": "᠎pseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo᠎",
+   "lang": "en"
+  },
+  {
+   "raw": "᠎pseudo᠎",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001cpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo\u001c",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001cpseudo\u001c",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001fpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo\u001f",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001fpseudo\u001f",
+   "lang": "en"
+  },
+  {
+   "raw": "PSEUDO",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " PSEUDO",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "PSEUDO ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " PSEUDO ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\tPSEUDO",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "PSEUDO\t",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\tPSEUDO\t",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "﻿PSEUDO",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "PSEUDO﻿",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "﻿PSEUDO﻿",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "PSEUDO",
+   "lang": "en"
+  },
+  {
+   "raw": "PSEUDO",
+   "lang": "en"
+  },
+  {
+   "raw": "PSEUDO",
+   "lang": "en"
+  },
+  {
+   "raw": " PSEUDO",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "PSEUDO ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " PSEUDO ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " PSEUDO",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "PSEUDO ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " PSEUDO ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "Pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " Pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "Pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " Pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\tPseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "Pseudo\t",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\tPseudo\t",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "﻿Pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "Pseudo﻿",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "﻿Pseudo﻿",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "Pseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "Pseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "Pseudo",
+   "lang": "en"
+  },
+  {
+   "raw": " Pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "Pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " Pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " Pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "Pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " Pseudo ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\txx",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx\t",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\txx\t",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\nxx",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx\n",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\nxx\n",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\rxx",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx\r",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\rxx\r",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\u000bxx",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx\u000b",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\u000bxx\u000b",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\fxx",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx\f",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\fxx\f",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "　xx",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx　",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "　xx　",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "﻿xx",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx﻿",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "﻿xx﻿",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx",
+   "lang": "en"
+  },
+  {
+   "raw": "xx",
+   "lang": "en"
+  },
+  {
+   "raw": "xx",
+   "lang": "en"
+  },
+  {
+   "raw": "​xx",
+   "lang": "en"
+  },
+  {
+   "raw": "xx​",
+   "lang": "en"
+  },
+  {
+   "raw": "​xx​",
+   "lang": "en"
+  },
+  {
+   "raw": "᠎xx",
+   "lang": "en"
+  },
+  {
+   "raw": "xx᠎",
+   "lang": "en"
+  },
+  {
+   "raw": "᠎xx᠎",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001cxx",
+   "lang": "en"
+  },
+  {
+   "raw": "xx\u001c",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001cxx\u001c",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001fxx",
+   "lang": "en"
+  },
+  {
+   "raw": "xx\u001f",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001fxx\u001f",
+   "lang": "en"
+  },
+  {
+   "raw": "XX",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " XX",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "XX ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " XX ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\tXX",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "XX\t",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\tXX\t",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "﻿XX",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "XX﻿",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "﻿XX﻿",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "XX",
+   "lang": "en"
+  },
+  {
+   "raw": "XX",
+   "lang": "en"
+  },
+  {
+   "raw": "XX",
+   "lang": "en"
+  },
+  {
+   "raw": " XX",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "XX ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " XX ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " XX",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "XX ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " XX ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx-ac",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx-ac",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx-ac ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx-ac ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\txx-ac",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx-ac\t",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\txx-ac\t",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "﻿xx-ac",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx-ac﻿",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "﻿xx-ac﻿",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx-ac",
+   "lang": "en"
+  },
+  {
+   "raw": "xx-ac",
+   "lang": "en"
+  },
+  {
+   "raw": "xx-ac",
+   "lang": "en"
+  },
+  {
+   "raw": " xx-ac",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx-ac ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx-ac ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx-ac",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx-ac ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " xx-ac ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "XX-AC",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " XX-AC",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "XX-AC ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " XX-AC ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\tXX-AC",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "XX-AC\t",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "\tXX-AC\t",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "﻿XX-AC",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "XX-AC﻿",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "﻿XX-AC﻿",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "XX-AC",
+   "lang": "en"
+  },
+  {
+   "raw": "XX-AC",
+   "lang": "en"
+  },
+  {
+   "raw": "XX-AC",
+   "lang": "en"
+  },
+  {
+   "raw": " XX-AC",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "XX-AC ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " XX-AC ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " XX-AC",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "XX-AC ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": " XX-AC ",
+   "lang": "pseudo"
+  },
+  {
+   "raw": "xx-bb",
+   "lang": "en"
+  },
+  {
+   "raw": " xx-bb",
+   "lang": "en"
+  },
+  {
+   "raw": "xx-bb ",
+   "lang": "en"
+  },
+  {
+   "raw": " xx-bb ",
+   "lang": "en"
+  },
+  {
+   "raw": "\txx-bb",
+   "lang": "en"
+  },
+  {
+   "raw": "xx-bb\t",
+   "lang": "en"
+  },
+  {
+   "raw": "\txx-bb\t",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿xx-bb",
+   "lang": "en"
+  },
+  {
+   "raw": "xx-bb﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿xx-bb﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "xx-bb",
+   "lang": "en"
+  },
+  {
+   "raw": "xx-bb",
+   "lang": "en"
+  },
+  {
+   "raw": "xx-bb",
+   "lang": "en"
+  },
+  {
+   "raw": " xx-bb",
+   "lang": "en"
+  },
+  {
+   "raw": "xx-bb ",
+   "lang": "en"
+  },
+  {
+   "raw": " xx-bb ",
+   "lang": "en"
+  },
+  {
+   "raw": " xx-bb",
+   "lang": "en"
+  },
+  {
+   "raw": "xx-bb ",
+   "lang": "en"
+  },
+  {
+   "raw": " xx-bb ",
+   "lang": "en"
+  },
+  {
+   "raw": "xx-",
+   "lang": "en"
+  },
+  {
+   "raw": " xx-",
+   "lang": "en"
+  },
+  {
+   "raw": "xx- ",
+   "lang": "en"
+  },
+  {
+   "raw": " xx- ",
+   "lang": "en"
+  },
+  {
+   "raw": "\txx-",
+   "lang": "en"
+  },
+  {
+   "raw": "xx-\t",
+   "lang": "en"
+  },
+  {
+   "raw": "\txx-\t",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿xx-",
+   "lang": "en"
+  },
+  {
+   "raw": "xx-﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿xx-﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "xx-",
+   "lang": "en"
+  },
+  {
+   "raw": "xx-",
+   "lang": "en"
+  },
+  {
+   "raw": "xx-",
+   "lang": "en"
+  },
+  {
+   "raw": " xx-",
+   "lang": "en"
+  },
+  {
+   "raw": "xx- ",
+   "lang": "en"
+  },
+  {
+   "raw": " xx- ",
+   "lang": "en"
+  },
+  {
+   "raw": " xx-",
+   "lang": "en"
+  },
+  {
+   "raw": "xx- ",
+   "lang": "en"
+  },
+  {
+   "raw": " xx- ",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo2",
+   "lang": "en"
+  },
+  {
+   "raw": " pseudo2",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo2 ",
+   "lang": "en"
+  },
+  {
+   "raw": " pseudo2 ",
+   "lang": "en"
+  },
+  {
+   "raw": "\tpseudo2",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo2\t",
+   "lang": "en"
+  },
+  {
+   "raw": "\tpseudo2\t",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿pseudo2",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo2﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿pseudo2﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo2",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo2",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo2",
+   "lang": "en"
+  },
+  {
+   "raw": " pseudo2",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo2 ",
+   "lang": "en"
+  },
+  {
+   "raw": " pseudo2 ",
+   "lang": "en"
+  },
+  {
+   "raw": " pseudo2",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo2 ",
+   "lang": "en"
+  },
+  {
+   "raw": " pseudo2 ",
+   "lang": "en"
+  },
+  {
+   "raw": "fr",
+   "lang": "en"
+  },
+  {
+   "raw": " fr",
+   "lang": "en"
+  },
+  {
+   "raw": "fr ",
+   "lang": "en"
+  },
+  {
+   "raw": " fr ",
+   "lang": "en"
+  },
+  {
+   "raw": "\tfr",
+   "lang": "en"
+  },
+  {
+   "raw": "fr\t",
+   "lang": "en"
+  },
+  {
+   "raw": "\tfr\t",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿fr",
+   "lang": "en"
+  },
+  {
+   "raw": "fr﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿fr﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "fr",
+   "lang": "en"
+  },
+  {
+   "raw": "fr",
+   "lang": "en"
+  },
+  {
+   "raw": "fr",
+   "lang": "en"
+  },
+  {
+   "raw": " fr",
+   "lang": "en"
+  },
+  {
+   "raw": "fr ",
+   "lang": "en"
+  },
+  {
+   "raw": " fr ",
+   "lang": "en"
+  },
+  {
+   "raw": " fr",
+   "lang": "en"
+  },
+  {
+   "raw": "fr ",
+   "lang": "en"
+  },
+  {
+   "raw": " fr ",
+   "lang": "en"
+  },
+  {
+   "raw": "de-AT",
+   "lang": "en"
+  },
+  {
+   "raw": " de-AT",
+   "lang": "en"
+  },
+  {
+   "raw": "de-AT ",
+   "lang": "en"
+  },
+  {
+   "raw": " de-AT ",
+   "lang": "en"
+  },
+  {
+   "raw": "\tde-AT",
+   "lang": "en"
+  },
+  {
+   "raw": "de-AT\t",
+   "lang": "en"
+  },
+  {
+   "raw": "\tde-AT\t",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿de-AT",
+   "lang": "en"
+  },
+  {
+   "raw": "de-AT﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿de-AT﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "de-AT",
+   "lang": "en"
+  },
+  {
+   "raw": "de-AT",
+   "lang": "en"
+  },
+  {
+   "raw": "de-AT",
+   "lang": "en"
+  },
+  {
+   "raw": " de-AT",
+   "lang": "en"
+  },
+  {
+   "raw": "de-AT ",
+   "lang": "en"
+  },
+  {
+   "raw": " de-AT ",
+   "lang": "en"
+  },
+  {
+   "raw": " de-AT",
+   "lang": "en"
+  },
+  {
+   "raw": "de-AT ",
+   "lang": "en"
+  },
+  {
+   "raw": " de-AT ",
+   "lang": "en"
+  },
+  {
+   "raw": "ja",
+   "lang": "en"
+  },
+  {
+   "raw": " ja",
+   "lang": "en"
+  },
+  {
+   "raw": "ja ",
+   "lang": "en"
+  },
+  {
+   "raw": " ja ",
+   "lang": "en"
+  },
+  {
+   "raw": "\tja",
+   "lang": "en"
+  },
+  {
+   "raw": "ja\t",
+   "lang": "en"
+  },
+  {
+   "raw": "\tja\t",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿ja",
+   "lang": "en"
+  },
+  {
+   "raw": "ja﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿ja﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "ja",
+   "lang": "en"
+  },
+  {
+   "raw": "ja",
+   "lang": "en"
+  },
+  {
+   "raw": "ja",
+   "lang": "en"
+  },
+  {
+   "raw": " ja",
+   "lang": "en"
+  },
+  {
+   "raw": "ja ",
+   "lang": "en"
+  },
+  {
+   "raw": " ja ",
+   "lang": "en"
+  },
+  {
+   "raw": " ja",
+   "lang": "en"
+  },
+  {
+   "raw": "ja ",
+   "lang": "en"
+  },
+  {
+   "raw": " ja ",
+   "lang": "en"
+  },
+  {
+   "raw": "ar",
+   "lang": "en"
+  },
+  {
+   "raw": " ar",
+   "lang": "en"
+  },
+  {
+   "raw": "ar ",
+   "lang": "en"
+  },
+  {
+   "raw": " ar ",
+   "lang": "en"
+  },
+  {
+   "raw": "\tar",
+   "lang": "en"
+  },
+  {
+   "raw": "ar\t",
+   "lang": "en"
+  },
+  {
+   "raw": "\tar\t",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿ar",
+   "lang": "en"
+  },
+  {
+   "raw": "ar﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿ar﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "ar",
+   "lang": "en"
+  },
+  {
+   "raw": "ar",
+   "lang": "en"
+  },
+  {
+   "raw": "ar",
+   "lang": "en"
+  },
+  {
+   "raw": " ar",
+   "lang": "en"
+  },
+  {
+   "raw": "ar ",
+   "lang": "en"
+  },
+  {
+   "raw": " ar ",
+   "lang": "en"
+  },
+  {
+   "raw": " ar",
+   "lang": "en"
+  },
+  {
+   "raw": "ar ",
+   "lang": "en"
+  },
+  {
+   "raw": " ar ",
+   "lang": "en"
+  },
+  {
+   "raw": "e",
+   "lang": "en"
+  },
+  {
+   "raw": " e",
+   "lang": "en"
+  },
+  {
+   "raw": "e ",
+   "lang": "en"
+  },
+  {
+   "raw": " e ",
+   "lang": "en"
+  },
+  {
+   "raw": "\te",
+   "lang": "en"
+  },
+  {
+   "raw": "e\t",
+   "lang": "en"
+  },
+  {
+   "raw": "\te\t",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿e",
+   "lang": "en"
+  },
+  {
+   "raw": "e﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿e﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "e",
+   "lang": "en"
+  },
+  {
+   "raw": "e",
+   "lang": "en"
+  },
+  {
+   "raw": "e",
+   "lang": "en"
+  },
+  {
+   "raw": " e",
+   "lang": "en"
+  },
+  {
+   "raw": "e ",
+   "lang": "en"
+  },
+  {
+   "raw": " e ",
+   "lang": "en"
+  },
+  {
+   "raw": " e",
+   "lang": "en"
+  },
+  {
+   "raw": "e ",
+   "lang": "en"
+  },
+  {
+   "raw": " e ",
+   "lang": "en"
+  },
+  {
+   "raw": "z",
+   "lang": "en"
+  },
+  {
+   "raw": " z",
+   "lang": "en"
+  },
+  {
+   "raw": "z ",
+   "lang": "en"
+  },
+  {
+   "raw": " z ",
+   "lang": "en"
+  },
+  {
+   "raw": "\tz",
+   "lang": "en"
+  },
+  {
+   "raw": "z\t",
+   "lang": "en"
+  },
+  {
+   "raw": "\tz\t",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿z",
+   "lang": "en"
+  },
+  {
+   "raw": "z﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿z﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "z",
+   "lang": "en"
+  },
+  {
+   "raw": "z",
+   "lang": "en"
+  },
+  {
+   "raw": "z",
+   "lang": "en"
+  },
+  {
+   "raw": " z",
+   "lang": "en"
+  },
+  {
+   "raw": "z ",
+   "lang": "en"
+  },
+  {
+   "raw": " z ",
+   "lang": "en"
+  },
+  {
+   "raw": " z",
+   "lang": "en"
+  },
+  {
+   "raw": "z ",
+   "lang": "en"
+  },
+  {
+   "raw": " z ",
+   "lang": "en"
+  },
+  {
+   "raw": " ésgtw",
+   "lang": "en"
+  },
+  {
+   "raw": "ésg_",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo1",
+   "lang": "en"
+  },
+  {
+   "raw": "zhhk",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "ZHtw",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "_hans",
+   "lang": "en"
+  },
+  {
+   "raw": "cnHant",
+   "lang": "en"
+  },
+  {
+   "raw": "_twhansen",
+   "lang": "en"
+  },
+  {
+   "raw": "moenZH ",
+   "lang": "en"
+  },
+  {
+   "raw": "1hant",
+   "lang": "en"
+  },
+  {
+   "raw": "-en",
+   "lang": "en"
+  },
+  {
+   "raw": "enhkEncn",
+   "lang": "en"
+  },
+  {
+   "raw": "Enhant",
+   "lang": "en"
+  },
+  {
+   "raw": "hkhantenhkhk",
+   "lang": "en"
+  },
+  {
+   "raw": "ZH1cnEn\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "EnhkZHpseudoen",
+   "lang": "en"
+  },
+  {
+   "raw": "xxpseudo-moen",
+   "lang": "en"
+  },
+  {
+   "raw": "TWsgcnmo",
+   "lang": "en"
+  },
+  {
+   "raw": "hanstw",
+   "lang": "en"
+  },
+  {
+   "raw": "Hant\ten﻿\tHant",
+   "lang": "en"
+  },
+  {
+   "raw": "hkxxzh",
+   "lang": "en"
+  },
+  {
+   "raw": "-cnEnhans",
+   "lang": "en"
+  },
+  {
+   "raw": "é hanséen",
+   "lang": "en"
+  },
+  {
+   "raw": "hktw﻿zh",
+   "lang": "en"
+  },
+  {
+   "raw": "mohant",
+   "lang": "en"
+  },
+  {
+   "raw": "sgEnsgpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": " mo﻿hant﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "é",
+   "lang": "en"
+  },
+  {
+   "raw": "_",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿TWéhans",
+   "lang": "en"
+  },
+  {
+   "raw": "sg",
+   "lang": "en"
+  },
+  {
+   "raw": " ﻿-ZHhantpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "hk﻿é",
+   "lang": "en"
+  },
+  {
+   "raw": "-Enhantcn1",
+   "lang": "en"
+  },
+  {
+   "raw": "Hantmo",
+   "lang": "en"
+  },
+  {
+   "raw": "moTWzh",
+   "lang": "en"
+  },
+  {
+   "raw": "sg_cn1Hant",
+   "lang": "en"
+  },
+  {
+   "raw": "sg -",
+   "lang": "en"
+  },
+  {
+   "raw": "cnhans",
+   "lang": "en"
+  },
+  {
+   "raw": "-",
+   "lang": "en"
+  },
+  {
+   "raw": "xxacmopseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "ZH ZH",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "mohkZH-cn",
+   "lang": "en"
+  },
+  {
+   "raw": "\txxTW",
+   "lang": "en"
+  },
+  {
+   "raw": "hans-é ac﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "cn",
+   "lang": "en"
+  },
+  {
+   "raw": "-\t",
+   "lang": "en"
+  },
+  {
+   "raw": "ézh_",
+   "lang": "en"
+  },
+  {
+   "raw": "EnzhhantZH",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHé",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "achans- Hant",
+   "lang": "en"
+  },
+  {
+   "raw": "ac1étw",
+   "lang": "en"
+  },
+  {
+   "raw": "_enTWmo ",
+   "lang": "en"
+  },
+  {
+   "raw": "--",
+   "lang": "en"
+  },
+  {
+   "raw": "-hanshansxxsg",
+   "lang": "en"
+  },
+  {
+   "raw": "\t\t-",
+   "lang": "en"
+  },
+  {
+   "raw": "En1Hant1ac ",
+   "lang": "en"
+  },
+  {
+   "raw": "TWzhé",
+   "lang": "en"
+  },
+  {
+   "raw": "EnzhsgpseudomoEn",
+   "lang": "en"
+  },
+  {
+   "raw": "motwaczh ",
+   "lang": "en"
+  },
+  {
+   "raw": "--sg",
+   "lang": "en"
+  },
+  {
+   "raw": "TWcn",
+   "lang": "en"
+  },
+  {
+   "raw": "twxxzh zh-",
+   "lang": "en"
+  },
+  {
+   "raw": "-ZH1",
+   "lang": "en"
+  },
+  {
+   "raw": "twmozhé",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo_",
+   "lang": "en"
+  },
+  {
+   "raw": "twEn1-En",
+   "lang": "en"
+  },
+  {
+   "raw": "TW﻿acéhken",
+   "lang": "en"
+  },
+  {
+   "raw": "-tw 1hk",
+   "lang": "en"
+  },
+  {
+   "raw": "acTWsgxx ",
+   "lang": "en"
+  },
+  {
+   "raw": "1En\tpseudo1",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHZH 1",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "Hanttw- ",
+   "lang": "en"
+  },
+  {
+   "raw": "mo  en1",
+   "lang": "en"
+  },
+  {
+   "raw": "acTW1﻿TWpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "TW",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo-",
+   "lang": "en"
+  },
+  {
+   "raw": "acmo hans",
+   "lang": "en"
+  },
+  {
+   "raw": "en\t éxx",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudocntw",
+   "lang": "en"
+  },
+  {
+   "raw": "En",
+   "lang": "en"
+  },
+  {
+   "raw": "cn_\t",
+   "lang": "en"
+  },
+  {
+   "raw": "sgZHhkZHpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "mo-Hant",
+   "lang": "en"
+  },
+  {
+   "raw": "Hant-hantHant",
+   "lang": "en"
+  },
+  {
+   "raw": " pseudo_",
+   "lang": "en"
+  },
+  {
+   "raw": "1",
+   "lang": "en"
+  },
+  {
+   "raw": "-1pseudosg hk",
+   "lang": "en"
+  },
+  {
+   "raw": "hkcnhanttwzh",
+   "lang": "en"
+  },
+  {
+   "raw": "-hanspseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "TWenHantTW",
+   "lang": "en"
+  },
+  {
+   "raw": "zhsgHant-tw",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHmo",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "éé",
+   "lang": "en"
+  },
+  {
+   "raw": "\thans-",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿_xx",
+   "lang": "en"
+  },
+  {
+   "raw": "hktw",
+   "lang": "en"
+  },
+  {
+   "raw": " éhantcn",
+   "lang": "en"
+  },
+  {
+   "raw": "é-",
+   "lang": "en"
+  },
+  {
+   "raw": "ac_-tw",
+   "lang": "en"
+  },
+  {
+   "raw": "_﻿hantHant",
+   "lang": "en"
+  },
+  {
+   "raw": " ",
+   "lang": "en"
+  },
+  {
+   "raw": "é-\tsg- ",
+   "lang": "en"
+  },
+  {
+   "raw": "Enzh",
+   "lang": "en"
+  },
+  {
+   "raw": "hantEn-Hant\tTW",
+   "lang": "en"
+  },
+  {
+   "raw": "1enZH hk",
+   "lang": "en"
+  },
+  {
+   "raw": "hantzhmo",
+   "lang": "en"
+  },
+  {
+   "raw": " ZHxx1_hant",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " TWTWen",
+   "lang": "en"
+  },
+  {
+   "raw": "TW",
+   "lang": "en"
+  },
+  {
+   "raw": "_-zh",
+   "lang": "en"
+  },
+  {
+   "raw": "TWéHant_acen",
+   "lang": "en"
+  },
+  {
+   "raw": "Hant",
+   "lang": "en"
+  },
+  {
+   "raw": "Enpseudo\t",
+   "lang": "en"
+  },
+  {
+   "raw": "- ZH ",
+   "lang": "en"
+  },
+  {
+   "raw": "hantZH﻿en",
+   "lang": "en"
+  },
+  {
+   "raw": "-- ",
+   "lang": "en"
+  },
+  {
+   "raw": "Hantcn-",
+   "lang": "en"
+  },
+  {
+   "raw": "\tEnhk-",
+   "lang": "en"
+  },
+  {
+   "raw": "-zh",
+   "lang": "en"
+  },
+  {
+   "raw": "xxacxx",
+   "lang": "en"
+  },
+  {
+   "raw": "ZH_",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "-xxéTW",
+   "lang": "en"
+  },
+  {
+   "raw": "hantZHhans",
+   "lang": "en"
+  },
+  {
+   "raw": "-mo-",
+   "lang": "en"
+  },
+  {
+   "raw": "1é",
+   "lang": "en"
+  },
+  {
+   "raw": "1ZHcnhkhkmo",
+   "lang": "en"
+  },
+  {
+   "raw": "-﻿ZH-",
+   "lang": "en"
+  },
+  {
+   "raw": "é",
+   "lang": "en"
+  },
+  {
+   "raw": "-twhk",
+   "lang": "en"
+  },
+  {
+   "raw": " hantZH",
+   "lang": "en"
+  },
+  {
+   "raw": "Hantcné",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿hant ",
+   "lang": "en"
+  },
+  {
+   "raw": "_HantcnEncn",
+   "lang": "en"
+  },
+  {
+   "raw": "enHant-1Hant",
+   "lang": "en"
+  },
+  {
+   "raw": "ézhacZHtwEn",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHpseudoEnachk",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "Hanthanshans1-",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo1en_hkpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "_ zh",
+   "lang": "en"
+  },
+  {
+   "raw": "en sgTWxx",
+   "lang": "en"
+  },
+  {
+   "raw": "enEn﻿ -",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHen",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " hans\tZHZHhant",
+   "lang": "en"
+  },
+  {
+   "raw": "xx hkhant",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHHanthant",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zhé1zh-",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "ZHsgenHantcnsg",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zhxxHant ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "hkHanthk",
+   "lang": "en"
+  },
+  {
+   "raw": "Hant﻿pseudoEn",
+   "lang": "en"
+  },
+  {
+   "raw": "hkEn-_",
+   "lang": "en"
+  },
+  {
+   "raw": "\t -EnEn",
+   "lang": "en"
+  },
+  {
+   "raw": "entw_hans",
+   "lang": "en"
+  },
+  {
+   "raw": "1zh",
+   "lang": "en"
+  },
+  {
+   "raw": "é\tTWtw-",
+   "lang": "en"
+  },
+  {
+   "raw": "1TWé",
+   "lang": "en"
+  },
+  {
+   "raw": "Hant -ZH-",
+   "lang": "en"
+  },
+  {
+   "raw": "-Hant tw mo",
+   "lang": "en"
+  },
+  {
+   "raw": "1En",
+   "lang": "en"
+  },
+  {
+   "raw": "moéHant",
+   "lang": "en"
+  },
+  {
+   "raw": "sgHantHantTW",
+   "lang": "en"
+  },
+  {
+   "raw": "cn--_ ",
+   "lang": "en"
+  },
+  {
+   "raw": "é_-moenhant",
+   "lang": "en"
+  },
+  {
+   "raw": "hantaccn",
+   "lang": "en"
+  },
+  {
+   "raw": "TW",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿ZHac\txx",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "EnsgEn",
+   "lang": "en"
+  },
+  {
+   "raw": " tw",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudotwhans",
+   "lang": "en"
+  },
+  {
+   "raw": " en1-hk",
+   "lang": "en"
+  },
+  {
+   "raw": "_Hant",
+   "lang": "en"
+  },
+  {
+   "raw": "xxhkaccn_1",
+   "lang": "en"
+  },
+  {
+   "raw": "-twhkmo\t_",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHsghant﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "-pseudoxxtw\t﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "En﻿hkZH",
+   "lang": "en"
+  },
+  {
+   "raw": "hanthanshanthant",
+   "lang": "en"
+  },
+  {
+   "raw": "En zh",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHenenEn",
+   "lang": "en"
+  },
+  {
+   "raw": "tw",
+   "lang": "en"
+  },
+  {
+   "raw": "sgZHpseudoHanttwhk",
+   "lang": "en"
+  },
+  {
+   "raw": "-hant",
+   "lang": "en"
+  },
+  {
+   "raw": "HantZHxx",
+   "lang": "en"
+  },
+  {
+   "raw": "ésgsgtwxxxx",
+   "lang": "en"
+  },
+  {
+   "raw": "sg-xx",
+   "lang": "en"
+  },
+  {
+   "raw": "cnTWmosgen",
+   "lang": "en"
+  },
+  {
+   "raw": "mopseudoxx",
+   "lang": "en"
+  },
+  {
+   "raw": "zhEn",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "hkxxcn",
+   "lang": "en"
+  },
+  {
+   "raw": "-mo mo",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿_",
+   "lang": "en"
+  },
+  {
+   "raw": "EnmoEn",
+   "lang": "en"
+  },
+  {
+   "raw": " Hantentw",
+   "lang": "en"
+  },
+  {
+   "raw": "Enhant",
+   "lang": "en"
+  },
+  {
+   "raw": "twépseudosgtw",
+   "lang": "en"
+  },
+  {
+   "raw": " -",
+   "lang": "en"
+  },
+  {
+   "raw": " ac\tEnac",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudopseudohant-enhant",
+   "lang": "en"
+  },
+  {
+   "raw": "Hantsg",
+   "lang": "en"
+  },
+  {
+   "raw": "Enhant1-",
+   "lang": "en"
+  },
+  {
+   "raw": "zhhk﻿hantzhhant",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "tw-Hant",
+   "lang": "en"
+  },
+  {
+   "raw": "en\t __",
+   "lang": "en"
+  },
+  {
+   "raw": "\t_En1-",
+   "lang": "en"
+  },
+  {
+   "raw": "twé",
+   "lang": "en"
+  },
+  {
+   "raw": "HantHanthans",
+   "lang": "en"
+  },
+  {
+   "raw": "acHantéachant-",
+   "lang": "en"
+  },
+  {
+   "raw": " sgac ",
+   "lang": "en"
+  },
+  {
+   "raw": "cnacHantenHantZH",
+   "lang": "en"
+  },
+  {
+   "raw": "zhtwzhenentw",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "- ﻿",
+   "lang": "en"
+  },
+  {
+   "raw": " Hant-tw",
+   "lang": "en"
+  },
+  {
+   "raw": "sghansxxzhcn",
+   "lang": "en"
+  },
+  {
+   "raw": "En ac",
+   "lang": "en"
+  },
+  {
+   "raw": "Hant_hantenen",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudotwZH  ",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudoac﻿ac",
+   "lang": "en"
+  },
+  {
+   "raw": "tw1",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHEn cn",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "hans",
+   "lang": "en"
+  },
+  {
+   "raw": "_﻿_TWenEn",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo-\t\t1",
+   "lang": "en"
+  },
+  {
+   "raw": "hkmohans",
+   "lang": "en"
+  },
+  {
+   "raw": " ZHHant",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "\thanssgéacmo",
+   "lang": "en"
+  },
+  {
+   "raw": "zhpseudoZH",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "1\tzhéen",
+   "lang": "en"
+  },
+  {
+   "raw": "momoen﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "sg--hkenhk",
+   "lang": "en"
+  },
+  {
+   "raw": "twaccn",
+   "lang": "en"
+  },
+  {
+   "raw": "Hanttw",
+   "lang": "en"
+  },
+  {
+   "raw": "xxxxEn_  ",
+   "lang": "en"
+  },
+  {
+   "raw": "Hant\t",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿ac1zhZHpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "cn-éac",
+   "lang": "en"
+  },
+  {
+   "raw": "motwZHéTWcn",
+   "lang": "en"
+  },
+  {
+   "raw": "ac\t",
+   "lang": "en"
+  },
+  {
+   "raw": "achans_Hant",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo_zh",
+   "lang": "en"
+  },
+  {
+   "raw": "_momo",
+   "lang": "en"
+  },
+  {
+   "raw": "-En_pseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "é_TW-ZH",
+   "lang": "en"
+  },
+  {
+   "raw": "xxen",
+   "lang": "en"
+  },
+  {
+   "raw": "TW1 ",
+   "lang": "en"
+  },
+  {
+   "raw": " mo-cn",
+   "lang": "en"
+  },
+  {
+   "raw": "-enHantpseudoTWxx",
+   "lang": "en"
+  },
+  {
+   "raw": "hanttw",
+   "lang": "en"
+  },
+  {
+   "raw": "-ZH",
+   "lang": "en"
+  },
+  {
+   "raw": "-",
+   "lang": "en"
+  },
+  {
+   "raw": " zhTW--",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "twxxzh\tTW",
+   "lang": "en"
+  },
+  {
+   "raw": "_ zhhkpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "sghanscnEn",
+   "lang": "en"
+  },
+  {
+   "raw": "tw1",
+   "lang": "en"
+  },
+  {
+   "raw": "é \t-xx",
+   "lang": "en"
+  },
+  {
+   "raw": "TW-TWen",
+   "lang": "en"
+  },
+  {
+   "raw": "hansEnhkZH ",
+   "lang": "en"
+  },
+  {
+   "raw": "actwxxpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "cnéhanspseudo ac",
+   "lang": "en"
+  },
+  {
+   "raw": "hk1",
+   "lang": "en"
+  },
+  {
+   "raw": "-pseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "cnpseudozh",
+   "lang": "en"
+  },
+  {
+   "raw": "zhpseudo-",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "sgTW_cnhans",
+   "lang": "en"
+  },
+  {
+   "raw": "sgxx--sgxx",
+   "lang": "en"
+  },
+  {
+   "raw": "cnxxhantac",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿aczhacé",
+   "lang": "en"
+  },
+  {
+   "raw": "hk-HantHanthk ",
+   "lang": "en"
+  },
+  {
+   "raw": "TWmo",
+   "lang": "en"
+  },
+  {
+   "raw": "cnTWsgZH",
+   "lang": "en"
+  },
+  {
+   "raw": "hantTW",
+   "lang": "en"
+  },
+  {
+   "raw": "éTW zhac_",
+   "lang": "en"
+  },
+  {
+   "raw": "sghanshantpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "_cn",
+   "lang": "en"
+  },
+  {
+   "raw": "_twZHEnpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHxxsg",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zhcn-zh ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "hans﻿-ac",
+   "lang": "en"
+  },
+  {
+   "raw": "_é",
+   "lang": "en"
+  },
+  {
+   "raw": "mo-",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo ensg",
+   "lang": "en"
+  },
+  {
+   "raw": "é1ZHtw",
+   "lang": "en"
+  },
+  {
+   "raw": " motw",
+   "lang": "en"
+  },
+  {
+   "raw": "TW-en",
+   "lang": "en"
+  },
+  {
+   "raw": "-",
+   "lang": "en"
+  },
+  {
+   "raw": "hansmoHant1 -",
+   "lang": "en"
+  },
+  {
+   "raw": "\tsgen",
+   "lang": "en"
+  },
+  {
+   "raw": "-acémo",
+   "lang": "en"
+  },
+  {
+   "raw": "éé\t",
+   "lang": "en"
+  },
+  {
+   "raw": "-hk",
+   "lang": "en"
+  },
+  {
+   "raw": "--zh",
+   "lang": "en"
+  },
+  {
+   "raw": "1é1ac1",
+   "lang": "en"
+  },
+  {
+   "raw": "twHantacTW",
+   "lang": "en"
+  },
+  {
+   "raw": "\t﻿-﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "zhhktwépseudo﻿",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "épseudozh",
+   "lang": "en"
+  },
+  {
+   "raw": "éHantHant1",
+   "lang": "en"
+  },
+  {
+   "raw": " ",
+   "lang": "en"
+  },
+  {
+   "raw": "1hk",
+   "lang": "en"
+  },
+  {
+   "raw": "xxhantzhmo",
+   "lang": "en"
+  },
+  {
+   "raw": "-ZHtw",
+   "lang": "en"
+  },
+  {
+   "raw": "zhhans",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "hant1cn",
+   "lang": "en"
+  },
+  {
+   "raw": "twenhkenac",
+   "lang": "en"
+  },
+  {
+   "raw": "hantéTWxx",
+   "lang": "en"
+  },
+  {
+   "raw": "1",
+   "lang": "en"
+  },
+  {
+   "raw": "acé",
+   "lang": "en"
+  },
+  {
+   "raw": " hant _xx",
+   "lang": "en"
+  },
+  {
+   "raw": "hansZH\tsgmo_",
+   "lang": "en"
+  },
+  {
+   "raw": "Hantpseudoen_",
+   "lang": "en"
+  },
+  {
+   "raw": "-\tpseudo_tw",
+   "lang": "en"
+  },
+  {
+   "raw": "hk",
+   "lang": "en"
+  },
+  {
+   "raw": "sg-",
+   "lang": "en"
+  },
+  {
+   "raw": "-xxé ",
+   "lang": "en"
+  },
+  {
+   "raw": "xxmoxxhant\t",
+   "lang": "en"
+  },
+  {
+   "raw": " en",
+   "lang": "en"
+  },
+  {
+   "raw": "ZH-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "raw": "En1--\t",
+   "lang": "en"
+  },
+  {
+   "raw": "acé-﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "zhhanttw",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "xxsghans",
+   "lang": "en"
+  },
+  {
+   "raw": "_sg",
+   "lang": "en"
+  },
+  {
+   "raw": "épseudozhhkcn",
+   "lang": "en"
+  },
+  {
+   "raw": "mohanscnxx﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "_HantTWHantcn ",
+   "lang": "en"
+  },
+  {
+   "raw": "entw",
+   "lang": "en"
+  },
+  {
+   "raw": "xxéenHant ",
+   "lang": "en"
+  },
+  {
+   "raw": "Hant zhcn ",
+   "lang": "en"
+  },
+  {
+   "raw": "hanthanthk",
+   "lang": "en"
+  },
+  {
+   "raw": "zhzh-pseudotwsg",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "pseudo\t",
+   "lang": "en"
+  },
+  {
+   "raw": "TW_",
+   "lang": "en"
+  },
+  {
+   "raw": "xxxx\tsg",
+   "lang": "en"
+  },
+  {
+   "raw": "tw ",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo\ten ",
+   "lang": "en"
+  },
+  {
+   "raw": "- hans",
+   "lang": "en"
+  },
+  {
+   "raw": "zhhk\t",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "1moéZHZHcn",
+   "lang": "en"
+  },
+  {
+   "raw": " twZH1-",
+   "lang": "en"
+  },
+  {
+   "raw": "Enzh﻿zh",
+   "lang": "en"
+  },
+  {
+   "raw": "Hanthant1",
+   "lang": "en"
+  },
+  {
+   "raw": "hanszhEntw_",
+   "lang": "en"
+  },
+  {
+   "raw": "hansacmo﻿ZH-",
+   "lang": "en"
+  },
+  {
+   "raw": "hkpseudopseudoEnzh",
+   "lang": "en"
+  },
+  {
+   "raw": "hkzh",
+   "lang": "en"
+  },
+  {
+   "raw": "enxx ",
+   "lang": "en"
+  },
+  {
+   "raw": "_hk-cn",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿--",
+   "lang": "en"
+  },
+  {
+   "raw": "hk-",
+   "lang": "en"
+  },
+  {
+   "raw": "acZHtw",
+   "lang": "en"
+  },
+  {
+   "raw": "TWEn1",
+   "lang": "en"
+  },
+  {
+   "raw": "_﻿1cnzh",
+   "lang": "en"
+  },
+  {
+   "raw": "_hantxxTWzh",
+   "lang": "en"
+  },
+  {
+   "raw": " hk_en",
+   "lang": "en"
+  },
+  {
+   "raw": "épseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "éaccnpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": " hansen",
+   "lang": "en"
+  },
+  {
+   "raw": "\t_1ZHen",
+   "lang": "en"
+  },
+  {
+   "raw": "TWcnhanstwen",
+   "lang": "en"
+  },
+  {
+   "raw": "é_-zh",
+   "lang": "en"
+  },
+  {
+   "raw": "enzhHantcn-",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudoacxx\tsg",
+   "lang": "en"
+  },
+  {
+   "raw": "xxhanstw_",
+   "lang": "en"
+  },
+  {
+   "raw": "acpseudoZH",
+   "lang": "en"
+  },
+  {
+   "raw": "hant-HantEn",
+   "lang": "en"
+  },
+  {
+   "raw": "1Enxx ",
+   "lang": "en"
+  },
+  {
+   "raw": "ZH_pseudo_hant",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zhpseudohansé",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "achantzh",
+   "lang": "en"
+  },
+  {
+   "raw": "TWEnhanthant-hant",
+   "lang": "en"
+  },
+  {
+   "raw": "hans﻿﻿ pseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "Enhans",
+   "lang": "en"
+  },
+  {
+   "raw": "\t _",
+   "lang": "en"
+  },
+  {
+   "raw": "tw1tw",
+   "lang": "en"
+  },
+  {
+   "raw": "hansxx_",
+   "lang": "en"
+  },
+  {
+   "raw": "hkmo",
+   "lang": "en"
+  },
+  {
+   "raw": "-zhTW",
+   "lang": "en"
+  },
+  {
+   "raw": "TW1zhacac",
+   "lang": "en"
+  },
+  {
+   "raw": "hanséxx1xxEn",
+   "lang": "en"
+  },
+  {
+   "raw": "enmoac",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudoZHé",
+   "lang": "en"
+  },
+  {
+   "raw": "sgHant-\thant",
+   "lang": "en"
+  },
+  {
+   "raw": "1 ﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "hkmo1hans",
+   "lang": "en"
+  },
+  {
+   "raw": "hkxxHanttw",
+   "lang": "en"
+  },
+  {
+   "raw": "tw ",
+   "lang": "en"
+  },
+  {
+   "raw": "hansZHTWhant",
+   "lang": "en"
+  },
+  {
+   "raw": "_hansmohk",
+   "lang": "en"
+  },
+  {
+   "raw": "hant\ttw",
+   "lang": "en"
+  },
+  {
+   "raw": "mozh﻿\té",
+   "lang": "en"
+  },
+  {
+   "raw": "xxHant",
+   "lang": "en"
+  },
+  {
+   "raw": "hksg\tEnhant",
+   "lang": "en"
+  },
+  {
+   "raw": "é﻿zh",
+   "lang": "en"
+  },
+  {
+   "raw": " En﻿TW",
+   "lang": "en"
+  },
+  {
+   "raw": "-zh",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHxxxx-twxx",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "zhTWEn1Hantmo",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "TWtw1",
+   "lang": "en"
+  },
+  {
+   "raw": "hk--sg",
+   "lang": "en"
+  },
+  {
+   "raw": "éhk",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHcn-En-zh",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "hansEnmotw-hk",
+   "lang": "en"
+  },
+  {
+   "raw": "éhans",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo﻿tw",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿hk-é-\t",
+   "lang": "en"
+  },
+  {
+   "raw": "hk",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudoxxtwmoen",
+   "lang": "en"
+  },
+  {
+   "raw": "-twmoZHcn",
+   "lang": "en"
+  },
+  {
+   "raw": "mo",
+   "lang": "en"
+  },
+  {
+   "raw": "hant",
+   "lang": "en"
+  },
+  {
+   "raw": "cnenhké -",
+   "lang": "en"
+  },
+  {
+   "raw": "achanthk1",
+   "lang": "en"
+  },
+  {
+   "raw": "hantpseudohantTWpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "acHantésg ",
+   "lang": "en"
+  },
+  {
+   "raw": "zh\t Hantxx",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "﻿TW",
+   "lang": "en"
+  },
+  {
+   "raw": "-ac\tzhsgEn",
+   "lang": "en"
+  },
+  {
+   "raw": "sgzh",
+   "lang": "en"
+  },
+  {
+   "raw": "-1sghk",
+   "lang": "en"
+  },
+  {
+   "raw": "HantxxEn",
+   "lang": "en"
+  },
+  {
+   "raw": "-hanshk",
+   "lang": "en"
+  },
+  {
+   "raw": "Hantxx",
+   "lang": "en"
+  },
+  {
+   "raw": " cnhantéxx-",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudohk ",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿zhcn",
+   "lang": "en"
+  },
+  {
+   "raw": "hanté",
+   "lang": "en"
+  },
+  {
+   "raw": "hant",
+   "lang": "en"
+  },
+  {
+   "raw": "acen",
+   "lang": "en"
+  },
+  {
+   "raw": "é_Hant_",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHcn--1",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "ZHHant\thkEntw",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "hansxx",
+   "lang": "en"
+  },
+  {
+   "raw": "Hant ",
+   "lang": "en"
+  },
+  {
+   "raw": "sgé-",
+   "lang": "en"
+  },
+  {
+   "raw": " -ac\t",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿1",
+   "lang": "en"
+  },
+  {
+   "raw": "zhac",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "xxTWen",
+   "lang": "en"
+  },
+  {
+   "raw": "enaccn",
+   "lang": "en"
+  },
+  {
+   "raw": "TWac",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudohantpseudomohk",
+   "lang": "en"
+  },
+  {
+   "raw": "é_enxx",
+   "lang": "en"
+  },
+  {
+   "raw": "mo﻿_",
+   "lang": "en"
+  },
+  {
+   "raw": "twhant-ac",
+   "lang": "en"
+  },
+  {
+   "raw": "tw1xx",
+   "lang": "en"
+  },
+  {
+   "raw": " acEn",
+   "lang": "en"
+  },
+  {
+   "raw": "sgZHenHant",
+   "lang": "en"
+  },
+  {
+   "raw": "Hantpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "-xxmoHantzh",
+   "lang": "en"
+  },
+  {
+   "raw": "hans- ZH",
+   "lang": "en"
+  },
+  {
+   "raw": "cn  hant",
+   "lang": "en"
+  },
+  {
+   "raw": "En",
+   "lang": "en"
+  },
+  {
+   "raw": "TWzhésgTW-",
+   "lang": "en"
+  },
+  {
+   "raw": "aczh",
+   "lang": "en"
+  },
+  {
+   "raw": "cnen",
+   "lang": "en"
+  },
+  {
+   "raw": "hanttwZHHantEn",
+   "lang": "en"
+  },
+  {
+   "raw": "éhans",
+   "lang": "en"
+  },
+  {
+   "raw": "twTWcn sgac",
+   "lang": "en"
+  },
+  {
+   "raw": "hanshant-xx",
+   "lang": "en"
+  },
+  {
+   "raw": "mozh",
+   "lang": "en"
+  },
+  {
+   "raw": "EnHant",
+   "lang": "en"
+  },
+  {
+   "raw": "En\t",
+   "lang": "en"
+  },
+  {
+   "raw": "Enmo\té",
+   "lang": "en"
+  },
+  {
+   "raw": "_xx",
+   "lang": "en"
+  },
+  {
+   "raw": "-é﻿hk",
+   "lang": "en"
+  },
+  {
+   "raw": "enac__",
+   "lang": "en"
+  },
+  {
+   "raw": "En\t\t",
+   "lang": "en"
+  },
+  {
+   "raw": "tw﻿twEn-hant",
+   "lang": "en"
+  },
+  {
+   "raw": "zh-enHantEnTW",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "xxpseudo\t_ 1",
+   "lang": "en"
+  },
+  {
+   "raw": "hk-hansEnhansé",
+   "lang": "en"
+  },
+  {
+   "raw": "enxx",
+   "lang": "en"
+  },
+  {
+   "raw": " Ensg﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "ac-TW",
+   "lang": "en"
+  },
+  {
+   "raw": "enen",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿-xx",
+   "lang": "en"
+  },
+  {
+   "raw": "EncnZHzhac",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿-ZH1",
+   "lang": "en"
+  },
+  {
+   "raw": "é",
+   "lang": "en"
+  },
+  {
+   "raw": "tw Hant\tzhEn",
+   "lang": "en"
+  },
+  {
+   "raw": "hans-pseudosg",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHmo mo",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "_TW-ézhen",
+   "lang": "en"
+  },
+  {
+   "raw": "accn-",
+   "lang": "en"
+  },
+  {
+   "raw": "zh En﻿en",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "TWpseudoéHant-",
+   "lang": "en"
+  },
+  {
+   "raw": "HantéétwZH",
+   "lang": "en"
+  },
+  {
+   "raw": "TWtw﻿-hk﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "--pseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "Hant\tTW",
+   "lang": "en"
+  },
+  {
+   "raw": "\tmosg\t1zh",
+   "lang": "en"
+  },
+  {
+   "raw": "moxxéétw",
+   "lang": "en"
+  },
+  {
+   "raw": "hkHant hantpseudo﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "xx\tHant ",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHé Hant",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "sgmoZHZHtw﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudohkhk en",
+   "lang": "en"
+  },
+  {
+   "raw": "1TWen",
+   "lang": "en"
+  },
+  {
+   "raw": "_é_hantenEn",
+   "lang": "en"
+  },
+  {
+   "raw": "-acpseudoEn",
+   "lang": "en"
+  },
+  {
+   "raw": "zh_En- -",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "enxx1xxhans ",
+   "lang": "en"
+  },
+  {
+   "raw": "hanthans\tHant sg",
+   "lang": "en"
+  },
+  {
+   "raw": "  ﻿1hk_",
+   "lang": "en"
+  },
+  {
+   "raw": "xxhk_",
+   "lang": "en"
+  },
+  {
+   "raw": "xxEn1ac",
+   "lang": "en"
+  },
+  {
+   "raw": "Hantxx﻿ en",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿tw﻿ac-ZH",
+   "lang": "en"
+  },
+  {
+   "raw": "Hantpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "hantzh\thantsgmo",
+   "lang": "en"
+  },
+  {
+   "raw": "cn-En ",
+   "lang": "en"
+  },
+  {
+   "raw": "1-",
+   "lang": "en"
+  },
+  {
+   "raw": "TWhken1 ",
+   "lang": "en"
+  },
+  {
+   "raw": " hantacpseudomo",
+   "lang": "en"
+  },
+  {
+   "raw": "\thk",
+   "lang": "en"
+  },
+  {
+   "raw": "en-sgcn-hant",
+   "lang": "en"
+  },
+  {
+   "raw": "1\tEn",
+   "lang": "en"
+  },
+  {
+   "raw": "cnhkhant",
+   "lang": "en"
+  },
+  {
+   "raw": "moxx-",
+   "lang": "en"
+  },
+  {
+   "raw": "sgmo1 éEn",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudoEn",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudoEncn",
+   "lang": "en"
+  },
+  {
+   "raw": "twhkmo﻿zh",
+   "lang": "en"
+  },
+  {
+   "raw": "-1",
+   "lang": "en"
+  },
+  {
+   "raw": "xxZH",
+   "lang": "en"
+  },
+  {
+   "raw": "zhtwEnhans ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "EnEnhksgEn",
+   "lang": "en"
+  },
+  {
+   "raw": "mocn",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHhans_twsgZH",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "hanszh1TWzh",
+   "lang": "en"
+  },
+  {
+   "raw": "enhantHant\tcn",
+   "lang": "en"
+  },
+  {
+   "raw": "cn",
+   "lang": "en"
+  },
+  {
+   "raw": "twtw",
+   "lang": "en"
+  },
+  {
+   "raw": "hansxxEnhantzh1",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿ZHhk en",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": " éenenzh",
+   "lang": "en"
+  },
+  {
+   "raw": "En﻿éac",
+   "lang": "en"
+  },
+  {
+   "raw": "1mo",
+   "lang": "en"
+  },
+  {
+   "raw": "Hanthant1hant1﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "achk",
+   "lang": "en"
+  },
+  {
+   "raw": "_hanstw\t",
+   "lang": "en"
+  },
+  {
+   "raw": "-TWzh ",
+   "lang": "en"
+  },
+  {
+   "raw": "1sgEn",
+   "lang": "en"
+  },
+  {
+   "raw": "moac",
+   "lang": "en"
+  },
+  {
+   "raw": "tw-mo",
+   "lang": "en"
+  },
+  {
+   "raw": "EnEnhansEnhant",
+   "lang": "en"
+  },
+  {
+   "raw": "mo\thanthansac",
+   "lang": "en"
+  },
+  {
+   "raw": "cnmo_pseudopseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "cnZH-hans_ ",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudoTW",
+   "lang": "en"
+  },
+  {
+   "raw": "Enpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "hanspseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "tw ZHmo_hant",
+   "lang": "en"
+  },
+  {
+   "raw": "sgsgpseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "cnTWpseudoEnHant",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHsg ",
+   "lang": "zh-CN"
+  },
+  {
+   "raw": "hanssg",
+   "lang": "en"
+  },
+  {
+   "raw": "hans ",
+   "lang": "en"
+  },
+  {
+   "raw": "-ZHé",
+   "lang": "en"
+  },
+  {
+   "raw": "mo﻿ ",
+   "lang": "en"
+  },
+  {
+   "raw": "sgsg ZHsg",
+   "lang": "en"
+  },
+  {
+   "raw": "sghantEnzh _",
+   "lang": "en"
+  },
+  {
+   "raw": "hantTW-",
+   "lang": "en"
+  },
+  {
+   "raw": "sgmo",
+   "lang": "en"
+  },
+  {
+   "raw": "hanshant",
+   "lang": "en"
+  },
+  {
+   "raw": "-Enpseudo  ",
+   "lang": "en"
+  },
+  {
+   "raw": "sgHanthk1xx",
+   "lang": "en"
+  },
+  {
+   "raw": "1actwhant",
+   "lang": "en"
+  },
+  {
+   "raw": "pseudo_Hanthans1mo",
+   "lang": "en"
+  },
+  {
+   "raw": "éenhant ",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿mohans",
+   "lang": "en"
+  },
+  {
+   "raw": "-éhkhant",
+   "lang": "en"
+  },
+  {
+   "raw": "twzh",
+   "lang": "en"
+  },
+  {
+   "raw": "acEnTW-",
+   "lang": "en"
+  },
+  {
+   "raw": "sgsg﻿sg",
+   "lang": "en"
+  },
+  {
+   "raw": "ac-hant",
+   "lang": "en"
+  },
+  {
+   "raw": "\thansen ",
+   "lang": "en"
+  },
+  {
+   "raw": "cnsg",
+   "lang": "en"
+  },
+  {
+   "raw": "Hantac-mopseudo",
+   "lang": "en"
+  },
+  {
+   "raw": "HantzhHantTWTW",
+   "lang": "en"
+  },
+  {
+   "raw": "hantsg﻿_",
+   "lang": "en"
+  },
+  {
+   "raw": "1﻿ZH-",
+   "lang": "en"
+  },
+  {
+   "raw": "Hant_",
+   "lang": "en"
+  },
+  {
+   "raw": "c　\u001c0Σ",
+   "lang": "en"
+  },
+  {
+   "raw": "éX_한 \u001c　\nX1Y",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001f👨‍👩‍👧X&/",
+   "lang": "en"
+  },
+  {
+   "raw": ".",
+   "lang": "en"
+  },
+  {
+   "raw": "aİ",
+   "lang": "en"
+  },
+  {
+   "raw": "\f =? #",
+   "lang": "en"
+  },
+  {
+   "raw": "\r  \\0= aא",
+   "lang": "en"
+  },
+  {
+   "raw": "한",
+   "lang": "en"
+  },
+  {
+   "raw": "İ<'# ß",
+   "lang": "en"
+  },
+  {
+   "raw": "\\ &́'",
+   "lang": "en"
+  },
+  {
+   "raw": ">\f İ",
+   "lang": "en"
+  },
+  {
+   "raw": "\"\f  ",
+   "lang": "en"
+  },
+  {
+   "raw": "\u000bY1c",
+   "lang": "en"
+  },
+  {
+   "raw": "=\r/= ",
+   "lang": "en"
+  },
+  {
+   "raw": "İ  <",
+   "lang": "en"
+  },
+  {
+   "raw": "􏿿&aé9c\taΣ",
+   "lang": "en"
+  },
+  {
+   "raw": "Z \"Z.Z",
+   "lang": "en"
+  },
+  {
+   "raw": "İİ ",
+   "lang": "en"
+  },
+  {
+   "raw": "😀\u001fΣ :",
+   "lang": "en"
+  },
+  {
+   "raw": "-\f‍",
+   "lang": "en"
+  },
+  {
+   "raw": "́Y-é>\fbא",
+   "lang": "en"
+  },
+  {
+   "raw": "'é",
+   "lang": "en"
+  },
+  {
+   "raw": "İ\\# ا‍a Y\\ا",
+   "lang": "en"
+  },
+  {
+   "raw": " '﻿\n👨‍👩‍👧􏿿",
+   "lang": "en"
+  },
+  {
+   "raw": " &\n\u001c 日本​  :　",
+   "lang": "en"
+  },
+  {
+   "raw": "‍&",
+   "lang": "en"
+  },
+  {
+   "raw": "İ\u001c\f\u001fİ\u000b\r ",
+   "lang": "en"
+  },
+  {
+   "raw": "😀=",
+   "lang": "en"
+  },
+  {
+   "raw": "-0.\f# &\rİ  .",
+   "lang": "en"
+  },
+  {
+   "raw": "א_Y.#　",
+   "lang": "en"
+  },
+  {
+   "raw": "X9ا =﻿👨‍👩‍👧<Σ\\﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "􏿿1_\fא   ",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿\u001fא​/-ZcZ ",
+   "lang": "en"
+  },
+  {
+   "raw": "‍ /﻿?日本\t́'",
+   "lang": "en"
+  },
+  {
+   "raw": "Y:\r\u001f ",
+   "lang": "en"
+  },
+  {
+   "raw": "  İéé ",
+   "lang": "en"
+  },
+  {
+   "raw": "' 😀👨‍👩‍👧א \r?\\:",
+   "lang": "en"
+  },
+  {
+   "raw": "_İ \fZ9ا한 \n",
+   "lang": "en"
+  },
+  {
+   "raw": "1 😀",
+   "lang": "en"
+  },
+  {
+   "raw": ">",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001f?",
+   "lang": "en"
+  },
+  {
+   "raw": "&'Σ ?.ا　_",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿cا😀",
+   "lang": "en"
+  },
+  {
+   "raw": "?é=",
+   "lang": "en"
+  },
+  {
+   "raw": "   ",
+   "lang": "en"
+  },
+  {
+   "raw": "́",
+   "lang": "en"
+  },
+  {
+   "raw": "​Σ　\t日本 اéß",
+   "lang": "en"
+  },
+  {
+   "raw": "ßé#9-􏿿﻿ ا \f",
+   "lang": "en"
+  },
+  {
+   "raw": "اé 􏿿.#\"􏿿 ",
+   "lang": "en"
+  },
+  {
+   "raw": "YX#　",
+   "lang": "en"
+  },
+  {
+   "raw": "1 ",
+   "lang": "en"
+  },
+  {
+   "raw": "Zß",
+   "lang": "en"
+  },
+  {
+   "raw": "\f﻿",
+   "lang": "en"
+  },
+  {
+   "raw": " 👨‍👩‍👧",
+   "lang": "en"
+  },
+  {
+   "raw": "\f 􏿿/ \t\u001f=́  ",
+   "lang": "en"
+  },
+  {
+   "raw": "\" 1<👨‍👩‍👧/",
+   "lang": "en"
+  },
+  {
+   "raw": "\u000b#ZX1' ​",
+   "lang": "en"
+  },
+  {
+   "raw": " ​  \n >é",
+   "lang": "en"
+  },
+  {
+   "raw": "👨‍👩‍👧　 中　한",
+   "lang": "en"
+  },
+  {
+   "raw": ":\\‍😀\tΣ#c :　",
+   "lang": "en"
+  },
+  {
+   "raw": "Ya YZ",
+   "lang": "en"
+  },
+  {
+   "raw": "&\\한a\" ",
+   "lang": "en"
+  },
+  {
+   "raw": "=א\r👨‍👩‍👧\t",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001c 􏿿\r \"\u000b&\u001c ",
+   "lang": "en"
+  },
+  {
+   "raw": " אéé中a\u001f&é\u000b\\日本",
+   "lang": "en"
+  },
+  {
+   "raw": "\u000b:文中‍",
+   "lang": "en"
+  },
+  {
+   "raw": " 中中​1",
+   "lang": "en"
+  },
+  {
+   "raw": "Y\"b\u001f👨‍👩‍👧é",
+   "lang": "en"
+  },
+  {
+   "raw": "א",
+   "lang": "en"
+  },
+  {
+   "raw": "#<X‍\f日本c/😀",
+   "lang": "en"
+  },
+  {
+   "raw": "a#\u001c <ab",
+   "lang": "en"
+  },
+  {
+   "raw": "\t-́1",
+   "lang": "en"
+  },
+  {
+   "raw": "\r\"ا\u001cX9",
+   "lang": "en"
+  },
+  {
+   "raw": " é-Xß\u000b",
+   "lang": "en"
+  },
+  {
+   "raw": "<\\👨‍👩‍👧",
+   "lang": "en"
+  },
+  {
+   "raw": "\r👨‍👩‍👧é'=\u001f􏿿Y\rÝ",
+   "lang": "en"
+  },
+  {
+   "raw": "中\u001c b\r1日本한􏿿日本\u001c",
+   "lang": "en"
+  },
+  {
+   "raw": "\" ́_ ß\rb",
+   "lang": "en"
+  },
+  {
+   "raw": "ßc0",
+   "lang": "en"
+  },
+  {
+   "raw": "<'&",
+   "lang": "en"
+  },
+  {
+   "raw": " 👨‍👩‍👧:Y1👨‍👩‍👧\u000b文\\ \r",
+   "lang": "en"
+  },
+  {
+   "raw": ".ا​\"<👨‍👩‍👧",
+   "lang": "en"
+  },
+  {
+   "raw": " '<　aé",
+   "lang": "en"
+  },
+  {
+   "raw": " Y 👨‍👩‍👧👨‍👩‍👧א9 İ\"",
+   "lang": "en"
+  },
+  {
+   "raw": "​İ9\r\"#",
+   "lang": "en"
+  },
+  {
+   "raw": "‍>\ré= /􏿿",
+   "lang": "en"
+  },
+  {
+   "raw": "&X=́\u001c<한",
+   "lang": "en"
+  },
+  {
+   "raw": "\n",
+   "lang": "en"
+  },
+  {
+   "raw": "Z  　",
+   "lang": "en"
+  },
+  {
+   "raw": "=<日本#?\n日本",
+   "lang": "en"
+  },
+  {
+   "raw": "?",
+   "lang": "en"
+  },
+  {
+   "raw": "👨‍👩‍👧 #\"b ßb\n-\t​",
+   "lang": "en"
+  },
+  {
+   "raw": "​​=　9<\\ א ",
+   "lang": "en"
+  },
+  {
+   "raw": "9=\u000b",
+   "lang": "en"
+  },
+  {
+   "raw": "#",
+   "lang": "en"
+  },
+  {
+   "raw": "\r日本",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001f0 \"",
+   "lang": "en"
+  },
+  {
+   "raw": " ?\\\na\r\\ '",
+   "lang": "en"
+  },
+  {
+   "raw": "中   ",
+   "lang": "en"
+  },
+  {
+   "raw": "‍",
+   "lang": "en"
+  },
+  {
+   "raw": "Σ:​한‍_1Y",
+   "lang": "en"
+  },
+  {
+   "raw": "اİ   . ",
+   "lang": "en"
+  },
+  {
+   "raw": "#😀\n#\nאab👨‍👩‍👧ßא ",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001f>\té　.　‍́日本=‍",
+   "lang": "en"
+  },
+  {
+   "raw": "中\"\n. \u001c ﻿éİ  ",
+   "lang": "en"
+  },
+  {
+   "raw": " 👨‍👩‍👧1👨‍👩‍👧Ya􏿿文é́<",
+   "lang": "en"
+  },
+  {
+   "raw": ".😀אΣY  &‍\"􏿿",
+   "lang": "en"
+  },
+  {
+   "raw": "é􏿿👨‍👩‍👧a👨‍👩‍👧\u001f<한",
+   "lang": "en"
+  },
+  {
+   "raw": "<bcİY",
+   "lang": "en"
+  },
+  {
+   "raw": "\\b >ا?<",
+   "lang": "en"
+  },
+  {
+   "raw": "한 文<>?\t\r​",
+   "lang": "en"
+  },
+  {
+   "raw": "#<́﻿Σ\t",
+   "lang": "en"
+  },
+  {
+   "raw": "😀c-a\r.　",
+   "lang": "en"
+  },
+  {
+   "raw": "Z ‍\u000b a\u001c0한 0",
+   "lang": "en"
+  },
+  {
+   "raw": "b\u000b\f&日本cא9a​",
+   "lang": "en"
+  },
+  {
+   "raw": " ./ ﻿.􏿿中中　-a",
+   "lang": "en"
+  },
+  {
+   "raw": "\u000b\f\f\u001c &",
+   "lang": "en"
+  },
+  {
+   "raw": " / :#é0中　",
+   "lang": "en"
+  },
+  {
+   "raw": "ß?b\f",
+   "lang": "en"
+  },
+  {
+   "raw": " 　\u000b é&&0　😀Σ",
+   "lang": "en"
+  },
+  {
+   "raw": "\f文éاΣ\n #é\\􏿿",
+   "lang": "en"
+  },
+  {
+   "raw": "􏿿 文 ",
+   "lang": "en"
+  },
+  {
+   "raw": "é􏿿 אX",
+   "lang": "en"
+  },
+  {
+   "raw": "<&\"?=",
+   "lang": "en"
+  },
+  {
+   "raw": " 日本\né9ß",
+   "lang": "en"
+  },
+  {
+   "raw": "文\ta　\tאΣ\u001f'\t한",
+   "lang": "en"
+  },
+  {
+   "raw": " Y",
+   "lang": "en"
+  },
+  {
+   "raw": "﻿Z 0文",
+   "lang": "en"
+  },
+  {
+   "raw": "한👨‍👩‍👧&",
+   "lang": "en"
+  },
+  {
+   "raw": "\t'#cß&<한",
+   "lang": "en"
+  },
+  {
+   "raw": "\".?\u001c9> \"\\",
+   "lang": "en"
+  },
+  {
+   "raw": ". 　\r中Y ‍b",
+   "lang": "en"
+  },
+  {
+   "raw": "　\r?  ​c X&-",
+   "lang": "en"
+  },
+  {
+   "raw": "　Y#‍﻿ \f",
+   "lang": "en"
+  },
+  {
+   "raw": " \u001f한 İ😀9c ",
+   "lang": "en"
+  },
+  {
+   "raw": "日本 é.",
+   "lang": "en"
+  },
+  {
+   "raw": "  ",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001c文文ć한>1😀=　",
+   "lang": "en"
+  },
+  {
+   "raw": "́#Z_😀😀\u001c日本9",
+   "lang": "en"
+  },
+  {
+   "raw": "=  \r ",
+   "lang": "en"
+  },
+  {
+   "raw": "İ́'א日本\n'\\é\u000b",
+   "lang": "en"
+  },
+  {
+   "raw": "c\r\\\r:\u000b\r 文",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001cİ\u001ć​日本",
+   "lang": "en"
+  },
+  {
+   "raw": "Z>  & _/א. a",
+   "lang": "en"
+  },
+  {
+   "raw": ":\" \u001c\f_ <a ",
+   "lang": "en"
+  },
+  {
+   "raw": "a ﻿'　_é",
+   "lang": "en"
+  },
+  {
+   "raw": "\"\fا/&􏿿9<\r😀",
+   "lang": "en"
+  },
+  {
+   "raw": "b\u001f́",
+   "lang": "en"
+  },
+  {
+   "raw": "ßאא﻿'‍😀'a =",
+   "lang": "en"
+  },
+  {
+   "raw": " \n",
+   "lang": "en"
+  },
+  {
+   "raw": "\f'é\r \u000b👨‍👩‍👧a 日本􏿿",
+   "lang": "en"
+  },
+  {
+   "raw": "\u000b\u000b\u001f　.",
+   "lang": "en"
+  },
+  {
+   "raw": " é b​é",
+   "lang": "en"
+  },
+  {
+   "raw": "Z😀",
+   "lang": "en"
+  },
+  {
+   "raw": ".👨‍👩‍👧文<́: ",
+   "lang": "en"
+  },
+  {
+   "raw": "\nا >",
+   "lang": "en"
+  },
+  {
+   "raw": "文 ",
+   "lang": "en"
+  },
+  {
+   "raw": "​\f\u000bא",
+   "lang": "en"
+  },
+  {
+   "raw": "\\﻿\f <",
+   "lang": "en"
+  },
+  {
+   "raw": " .\f",
+   "lang": "en"
+  },
+  {
+   "raw": "b 0日本",
+   "lang": "en"
+  },
+  {
+   "raw": "X ",
+   "lang": "en"
+  },
+  {
+   "raw": "中  &😀\u000bß/",
+   "lang": "en"
+  },
+  {
+   "raw": "􏿿a\u000b👨‍👩‍👧文 é\u000ba >ا",
+   "lang": "en"
+  },
+  {
+   "raw": "1 X",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001f1😀X\u001c.́X﻿",
+   "lang": "en"
+  },
+  {
+   "raw": " .==",
+   "lang": "en"
+  },
+  {
+   "raw": "\\א中",
+   "lang": "en"
+  },
+  {
+   "raw": "Σ'.écY",
+   "lang": "en"
+  },
+  {
+   "raw": " &\t\fY",
+   "lang": "en"
+  },
+  {
+   "raw": "<ا\u000bbZ/0文中 \n",
+   "lang": "en"
+  },
+  {
+   "raw": "\t-#Y😀'b﻿Σ",
+   "lang": "en"
+  },
+  {
+   "raw": "- ​​﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "b&/-\\中א한İ",
+   "lang": "en"
+  },
+  {
+   "raw": "/\nא-文日本0 \r>",
+   "lang": "en"
+  },
+  {
+   "raw": " \"​c",
+   "lang": "en"
+  },
+  {
+   "raw": "\u000b􏿿c􏿿ßé日本_ ا ",
+   "lang": "en"
+  },
+  {
+   "raw": "?é X​Y",
+   "lang": "en"
+  },
+  {
+   "raw": "0 한X文文 _>'",
+   "lang": "en"
+  },
+  {
+   "raw": "􏿿\u001f'",
+   "lang": "en"
+  },
+  {
+   "raw": "é=é =\f　'􏿿-",
+   "lang": "en"
+  },
+  {
+   "raw": "é﻿0?‍ 日本 b日本\f",
+   "lang": "en"
+  },
+  {
+   "raw": "한 b",
+   "lang": "en"
+  },
+  {
+   "raw": "0\u001c'9",
+   "lang": "en"
+  },
+  {
+   "raw": "<\u001c‍",
+   "lang": "en"
+  },
+  {
+   "raw": "\f0\u001c=􏿿>-1",
+   "lang": "en"
+  },
+  {
+   "raw": " >﻿é\"Z Y‍👨‍👩‍👧>é",
+   "lang": "en"
+  },
+  {
+   "raw": "́😀",
+   "lang": "en"
+  },
+  {
+   "raw": "#İX👨‍👩‍👧文Y  日本😀",
+   "lang": "en"
+  },
+  {
+   "raw": " \t\u001f X",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001c􏿿\\Y   <",
+   "lang": "en"
+  },
+  {
+   "raw": " b\t日本　\\_ \u001f\\",
+   "lang": "en"
+  },
+  {
+   "raw": "#Y日本中é\r​👨‍👩‍👧文",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001c",
+   "lang": "en"
+  },
+  {
+   "raw": "Σé?",
+   "lang": "en"
+  },
+  {
+   "raw": "= c日本한אΣ\tا 9.",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001f\r ß‍  ' \u000b",
+   "lang": "en"
+  },
+  {
+   "raw": "-./",
+   "lang": "en"
+  },
+  {
+   "raw": "<﻿한9_Σ",
+   "lang": "en"
+  },
+  {
+   "raw": "😀́b0&👨‍👩‍👧    ",
+   "lang": "en"
+  },
+  {
+   "raw": ">👨‍👩‍👧9﻿_\n\u001f\tΣ /",
+   "lang": "en"
+  },
+  {
+   "raw": "é\u001f\n\t한 X",
+   "lang": "en"
+  },
+  {
+   "raw": "Y Y99́0א",
+   "lang": "en"
+  },
+  {
+   "raw": " \\　ا  ",
+   "lang": "en"
+  },
+  {
+   "raw": "1ا\f日本&한‍Z1==",
+   "lang": "en"
+  },
+  {
+   "raw": "😀.<'ß  :👨‍👩‍👧= ",
+   "lang": "en"
+  },
+  {
+   "raw": "\\bΣا",
+   "lang": "en"
+  },
+  {
+   "raw": "X9\n中한\rY ",
+   "lang": "en"
+  },
+  {
+   "raw": " &b&/\raé",
+   "lang": "en"
+  },
+  {
+   "raw": "<\"Y﻿\nא_ &\f😀",
+   "lang": "en"
+  },
+  {
+   "raw": "9ا́0😀é\u000bΣ",
+   "lang": "en"
+  },
+  {
+   "raw": "'한?= א",
+   "lang": "en"
+  },
+  {
+   "raw": "ßا1 \fß .文",
+   "lang": "en"
+  },
+  {
+   "raw": "👨‍👩‍👧한􏿿\f",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001f\\ Y文􏿿",
+   "lang": "en"
+  },
+  {
+   "raw": "é\f​ß ?\\/",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001c​א 文́Y-",
+   "lang": "en"
+  },
+  {
+   "raw": ":b\"﻿\u001f?0&&?",
+   "lang": "en"
+  },
+  {
+   "raw": "b.b中1日本 _0",
+   "lang": "en"
+  },
+  {
+   "raw": " ‍́><Y\n  /\\",
+   "lang": "en"
+  },
+  {
+   "raw": "\"Y\u001c0\\",
+   "lang": "en"
+  },
+  {
+   "raw": "=\\中ß#-#",
+   "lang": "en"
+  },
+  {
+   "raw": "　 İ0􏿿X\u001f&😀́'ß",
+   "lang": "en"
+  },
+  {
+   "raw": " \\",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001f1.-Z# 　 中=",
+   "lang": "en"
+  },
+  {
+   "raw": "é\t​1中bb",
+   "lang": "en"
+  },
+  {
+   "raw": "́ X Σ",
+   "lang": "en"
+  },
+  {
+   "raw": "0",
+   "lang": "en"
+  },
+  {
+   "raw": "b日本c\u000b\u001c= \u000bXc😀c",
+   "lang": "en"
+  },
+  {
+   "raw": "\":İ-9Σ1​　<'\"",
+   "lang": "en"
+  },
+  {
+   "raw": " \r .:",
+   "lang": "en"
+  },
+  {
+   "raw": "\u000b\\ /ba",
+   "lang": "en"
+  },
+  {
+   "raw": " ا_é",
+   "lang": "en"
+  },
+  {
+   "raw": "한􏿿=Z \"\u000b́א 👨‍👩‍👧",
+   "lang": "en"
+  },
+  {
+   "raw": "\\İX\u001f Z0a　",
+   "lang": "en"
+  },
+  {
+   "raw": "😀/é",
+   "lang": "en"
+  },
+  {
+   "raw": " 👨‍👩‍👧",
+   "lang": "en"
+  },
+  {
+   "raw": "/\tא\u001f1 \t\u000b",
+   "lang": "en"
+  },
+  {
+   "raw": "9-",
+   "lang": "en"
+  },
+  {
+   "raw": "a\f",
+   "lang": "en"
+  },
+  {
+   "raw": "　",
+   "lang": "en"
+  },
+  {
+   "raw": "\r中?&&\" # >",
+   "lang": "en"
+  },
+  {
+   "raw": "\u000b  9Zcß ﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "a中-\"ا-한İ ' ",
+   "lang": "en"
+  },
+  {
+   "raw": "日本 　 .&. _א",
+   "lang": "en"
+  },
+  {
+   "raw": "\u000b >Σ9",
+   "lang": "en"
+  },
+  {
+   "raw": "\\Y",
+   "lang": "en"
+  },
+  {
+   "raw": "‍/ &　﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "😀ć  \r ا Y한﻿",
+   "lang": "en"
+  },
+  {
+   "raw": "\u000bb日本\"  ‍Z\\<.",
+   "lang": "en"
+  },
+  {
+   "raw": "é",
+   "lang": "en"
+  },
+  {
+   "raw": " \n. \u001f",
+   "lang": "en"
+  },
+  {
+   "raw": "#Σ😀\t é0",
+   "lang": "en"
+  },
+  {
+   "raw": "0&\n/ ?\f\"Z​\f-",
+   "lang": "en"
+  },
+  {
+   "raw": "\"_éé<",
+   "lang": "en"
+  },
+  {
+   "raw": ">‍b/",
+   "lang": "en"
+  },
+  {
+   "raw": "İ>-\u000b :﻿",
+   "lang": "en"
+  },
+  {
+   "raw": " <　 Z\\.﻿ا\f-X",
+   "lang": "en"
+  },
+  {
+   "raw": "\f😀",
+   "lang": "en"
+  },
+  {
+   "raw": "09\n한",
+   "lang": "en"
+  },
+  {
+   "raw": "\u001c?Σ\f",
+   "lang": "en"
+  },
+  {
+   "raw": "Σ&-􏿿　'日本中#",
+   "lang": "en"
+  },
+  {
+   "raw": "‍=:",
+   "lang": "en"
+  },
+  {
+   "raw": "Yاéa Z\r😀 .:\u000b",
+   "lang": "en"
+  },
+  {
+   "raw": " \\X&=\u000b>‍a",
+   "lang": "en"
+  },
+  {
+   "raw": ". Σ\fİ>  中א",
+   "lang": "en"
+  },
+  {
+   "raw": "#  İXİ👨‍👩‍👧?é􏿿  ",
+   "lang": "en"
+  },
+  {
+   "raw": "c_",
+   "lang": "en"
+  },
+  {
+   "raw": "中&.X́? <",
+   "lang": "en"
+  },
+  {
+   "raw": "K",
+   "lang": "en"
+  },
+  {
+   "raw": "İn",
+   "lang": "en"
+  },
+  {
+   "raw": "ſ",
+   "lang": "en"
+  },
+  {
+   "raw": "ẞ",
+   "lang": "en"
+  },
+  {
+   "raw": "Σ",
+   "lang": "en"
+  },
+  {
+   "raw": "Å",
+   "lang": "en"
+  },
+  {
+   "raw": "ZHİ",
+   "lang": "zh-CN"
+  }
+ ],
+ "detect": [
+  {
+   "query": null,
+   "stored": null,
+   "global": null,
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": null,
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": null,
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": null,
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": "",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": "",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": "",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": "",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": "zh-TW",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": "zh-TW",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": "zh-TW",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": "zh-TW",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": "fr",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": "fr",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": "fr",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": "fr",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "",
+   "global": null,
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "",
+   "global": null,
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "",
+   "global": null,
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "",
+   "global": null,
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "",
+   "global": "",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "",
+   "global": "",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "",
+   "global": "",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "",
+   "global": "",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "",
+   "global": "zh-TW",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "",
+   "global": "zh-TW",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "",
+   "global": "zh-TW",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "",
+   "global": "zh-TW",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "",
+   "global": "fr",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "",
+   "global": "fr",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "",
+   "global": "fr",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "",
+   "global": "fr",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "zh-TW",
+   "global": null,
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh-TW",
+   "global": null,
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh-TW",
+   "global": null,
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh-TW",
+   "global": null,
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh-TW",
+   "global": "",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh-TW",
+   "global": "",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh-TW",
+   "global": "",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh-TW",
+   "global": "",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh-TW",
+   "global": "zh-TW",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh-TW",
+   "global": "zh-TW",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh-TW",
+   "global": "zh-TW",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh-TW",
+   "global": "zh-TW",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh-TW",
+   "global": "fr",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh-TW",
+   "global": "fr",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh-TW",
+   "global": "fr",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh-TW",
+   "global": "fr",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": null,
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": null,
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": null,
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": null,
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": "",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": "",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": "",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": "",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": "zh-TW",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": "zh-TW",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": "zh-TW",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": "zh-TW",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": "fr",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": "fr",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": "fr",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": "fr",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": null,
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": null,
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": null,
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": null,
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": "",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": "",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": "",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": "",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": "zh-TW",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": "zh-TW",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": "zh-TW",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": "zh-TW",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": "fr",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": "fr",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": "fr",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": "fr",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": null,
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": null,
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": null,
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": null,
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": "",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": "",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": "",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": "",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": "zh-TW",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": "zh-TW",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": "zh-TW",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": "zh-TW",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": "fr",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": "fr",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": "fr",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": "fr",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "zh-TW",
+   "global": null,
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-TW",
+   "global": null,
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-TW",
+   "global": null,
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-TW",
+   "global": null,
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-TW",
+   "global": "",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-TW",
+   "global": "",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-TW",
+   "global": "",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-TW",
+   "global": "",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-TW",
+   "global": "zh-TW",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-TW",
+   "global": "zh-TW",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-TW",
+   "global": "zh-TW",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-TW",
+   "global": "zh-TW",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-TW",
+   "global": "fr",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-TW",
+   "global": "fr",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-TW",
+   "global": "fr",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-TW",
+   "global": "fr",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "fr",
+   "global": null,
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "fr",
+   "global": null,
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "fr",
+   "global": null,
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "fr",
+   "global": null,
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "fr",
+   "global": "",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "fr",
+   "global": "",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "fr",
+   "global": "",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "fr",
+   "global": "",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "fr",
+   "global": "zh-TW",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "fr",
+   "global": "zh-TW",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "fr",
+   "global": "zh-TW",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "fr",
+   "global": "zh-TW",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "fr",
+   "global": "fr",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "fr",
+   "global": "fr",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "fr",
+   "global": "fr",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "fr",
+   "global": "fr",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "zh-TW",
+   "stored": null,
+   "global": null,
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": null,
+   "global": null,
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": null,
+   "global": null,
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": null,
+   "global": null,
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": null,
+   "global": "",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": null,
+   "global": "",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": null,
+   "global": "",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": null,
+   "global": "",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": null,
+   "global": "zh-TW",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": null,
+   "global": "zh-TW",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": null,
+   "global": "zh-TW",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": null,
+   "global": "zh-TW",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": null,
+   "global": "fr",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": null,
+   "global": "fr",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": null,
+   "global": "fr",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": null,
+   "global": "fr",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "",
+   "global": null,
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "",
+   "global": null,
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "",
+   "global": null,
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "",
+   "global": null,
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "",
+   "global": "",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "",
+   "global": "",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "",
+   "global": "",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "",
+   "global": "",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "",
+   "global": "zh-TW",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "",
+   "global": "zh-TW",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "",
+   "global": "zh-TW",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "",
+   "global": "zh-TW",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "",
+   "global": "fr",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "",
+   "global": "fr",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "",
+   "global": "fr",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "",
+   "global": "fr",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "zh-TW",
+   "global": null,
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "zh-TW",
+   "global": null,
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "zh-TW",
+   "global": null,
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "zh-TW",
+   "global": null,
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "zh-TW",
+   "global": "",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "zh-TW",
+   "global": "",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "zh-TW",
+   "global": "",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "zh-TW",
+   "global": "",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "zh-TW",
+   "global": "zh-TW",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "zh-TW",
+   "global": "zh-TW",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "zh-TW",
+   "global": "zh-TW",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "zh-TW",
+   "global": "zh-TW",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "zh-TW",
+   "global": "fr",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "zh-TW",
+   "global": "fr",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "zh-TW",
+   "global": "fr",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "zh-TW",
+   "global": "fr",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "fr",
+   "global": null,
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "fr",
+   "global": null,
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "fr",
+   "global": null,
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "fr",
+   "global": null,
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "fr",
+   "global": "",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "fr",
+   "global": "",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "fr",
+   "global": "",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "fr",
+   "global": "",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "fr",
+   "global": "zh-TW",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "fr",
+   "global": "zh-TW",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "fr",
+   "global": "zh-TW",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "fr",
+   "global": "zh-TW",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "fr",
+   "global": "fr",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "fr",
+   "global": "fr",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "fr",
+   "global": "fr",
+   "navigator": "zh-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-TW",
+   "stored": "fr",
+   "global": "fr",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": null,
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": null,
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": null,
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": null,
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": "",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": "",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": "",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": "",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": "zh-TW",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": "zh-TW",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": "zh-TW",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": "zh-TW",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": "fr",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": "fr",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": "fr",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": "fr",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": null,
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": null,
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": null,
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": null,
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "zh-TW",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "zh-TW",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "zh-TW",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "zh-TW",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "fr",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "fr",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "fr",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "fr",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-TW",
+   "global": null,
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-TW",
+   "global": null,
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-TW",
+   "global": null,
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-TW",
+   "global": null,
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-TW",
+   "global": "",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-TW",
+   "global": "",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-TW",
+   "global": "",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-TW",
+   "global": "",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-TW",
+   "global": "zh-TW",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-TW",
+   "global": "zh-TW",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-TW",
+   "global": "zh-TW",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-TW",
+   "global": "zh-TW",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-TW",
+   "global": "fr",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-TW",
+   "global": "fr",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-TW",
+   "global": "fr",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-TW",
+   "global": "fr",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": null,
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": null,
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": null,
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": null,
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": "",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": "",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": "",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": "",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": "zh-TW",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": "zh-TW",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": "zh-TW",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": "zh-TW",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": "fr",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": "fr",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": "fr",
+   "navigator": "zh-TW",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": "fr",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-HK",
+   "global": "fr",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": "",
+   "global": "en",
+   "navigator": "ZH-hant-TW",
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": "zh",
+   "global": "xx",
+   "navigator": "xx",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": "ZH-hant-TW",
+   "global": "",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "pseudo",
+   "stored": "pseudo",
+   "global": "",
+   "navigator": "zh",
+   "lang": "pseudo"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "fr",
+   "global": " ",
+   "navigator": "xx",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh",
+   "stored": "en",
+   "global": "en",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": "﻿zh-tw",
+   "global": "",
+   "navigator": null,
+   "lang": "pseudo"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": "fr",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "xx",
+   "global": "",
+   "navigator": "en",
+   "lang": "pseudo"
+  },
+  {
+   "query": "xx",
+   "stored": "ZH-hant-TW",
+   "global": "zh-CN",
+   "navigator": "en",
+   "lang": "pseudo"
+  },
+  {
+   "query": "xx",
+   "stored": "zh-CN",
+   "global": " ",
+   "navigator": null,
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "xx",
+   "global": "en",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "fr",
+   "stored": " ",
+   "global": " ",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": "fr",
+   "navigator": "xx",
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": "pseudo",
+   "global": "pseudo",
+   "navigator": "",
+   "lang": "pseudo"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": "fr",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "ZH-hant-TW",
+   "global": "zh",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": "zh",
+   "global": "fr",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": "fr",
+   "navigator": "zh",
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": null,
+   "global": "",
+   "navigator": "pseudo",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "en",
+   "global": " ",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "pseudo",
+   "global": "",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": null,
+   "global": "﻿zh-tw",
+   "navigator": "zh",
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": "zh",
+   "global": "",
+   "navigator": "zh-CN",
+   "lang": "pseudo"
+  },
+  {
+   "query": null,
+   "stored": " ",
+   "global": " ",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "en",
+   "global": "zh-HK",
+   "navigator": " ",
+   "lang": "zh-CN"
+  },
+  {
+   "query": null,
+   "stored": "ZH-hant-TW",
+   "global": "ZH-hant-TW",
+   "navigator": "en",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "ZH-hant-TW",
+   "global": "",
+   "navigator": " ",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "en",
+   "stored": "xx",
+   "global": " ",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-CN",
+   "global": "zh-CN",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": "fr",
+   "global": "en",
+   "navigator": "xx",
+   "lang": "pseudo"
+  },
+  {
+   "query": null,
+   "stored": "zh-CN",
+   "global": "zh",
+   "navigator": "xx",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "pseudo",
+   "stored": "zh-CN",
+   "global": "pseudo",
+   "navigator": "zh-HK",
+   "lang": "pseudo"
+  },
+  {
+   "query": "en",
+   "stored": "zh",
+   "global": "xx",
+   "navigator": "zh-HK",
+   "lang": "en"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "pseudo",
+   "global": "pseudo",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "pseudo",
+   "stored": null,
+   "global": "zh-HK",
+   "navigator": "zh",
+   "lang": "pseudo"
+  },
+  {
+   "query": "xx",
+   "stored": "zh-HK",
+   "global": " ",
+   "navigator": "zh-HK",
+   "lang": "pseudo"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "zh",
+   "global": "ZH-hant-TW",
+   "navigator": "zh-HK",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "en",
+   "stored": "",
+   "global": "zh",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "zh-HK",
+   "global": "zh-HK",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "fr",
+   "global": "fr",
+   "navigator": "﻿zh-tw",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "pseudo",
+   "stored": "zh-CN",
+   "global": "﻿zh-tw",
+   "navigator": "en",
+   "lang": "pseudo"
+  },
+  {
+   "query": " ",
+   "stored": "fr",
+   "global": "fr",
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "zh-CN",
+   "global": "ZH-hant-TW",
+   "navigator": "pseudo",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "",
+   "stored": "﻿zh-tw",
+   "global": "zh-CN",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh",
+   "stored": "xx",
+   "global": "zh",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "pseudo",
+   "global": "en",
+   "navigator": "pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "query": "",
+   "stored": "zh-HK",
+   "global": "zh",
+   "navigator": "zh",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "xx",
+   "stored": "",
+   "global": "zh",
+   "navigator": "zh-HK",
+   "lang": "pseudo"
+  },
+  {
+   "query": "pseudo",
+   "stored": "xx",
+   "global": "﻿zh-tw",
+   "navigator": "",
+   "lang": "pseudo"
+  },
+  {
+   "query": "pseudo",
+   "stored": "",
+   "global": "xx",
+   "navigator": "zh-CN",
+   "lang": "pseudo"
+  },
+  {
+   "query": "",
+   "stored": "en",
+   "global": "",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "pseudo",
+   "stored": "en",
+   "global": "zh-CN",
+   "navigator": "xx",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh",
+   "stored": "fr",
+   "global": "zh-HK",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "pseudo",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": " ",
+   "global": " ",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "pseudo",
+   "global": "zh-HK",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": "pseudo",
+   "navigator": null,
+   "lang": "pseudo"
+  },
+  {
+   "query": " ",
+   "stored": "en",
+   "global": "xx",
+   "navigator": "xx",
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": "zh-HK",
+   "global": "﻿zh-tw",
+   "navigator": "",
+   "lang": "pseudo"
+  },
+  {
+   "query": " ",
+   "stored": "zh",
+   "global": "zh-HK",
+   "navigator": "xx",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "en",
+   "global": "zh",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "pseudo",
+   "stored": "fr",
+   "global": "pseudo",
+   "navigator": "zh-CN",
+   "lang": "pseudo"
+  },
+  {
+   "query": "pseudo",
+   "stored": "",
+   "global": "",
+   "navigator": "﻿zh-tw",
+   "lang": "pseudo"
+  },
+  {
+   "query": null,
+   "stored": "en",
+   "global": "",
+   "navigator": "ZH-hant-TW",
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": "ZH-hant-TW",
+   "global": "fr",
+   "navigator": "zh-HK",
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "fr",
+   "global": "zh",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "fr",
+   "stored": "﻿zh-tw",
+   "global": "",
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": "pseudo",
+   "stored": " ",
+   "global": "zh-HK",
+   "navigator": " ",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "en",
+   "global": "zh-CN",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "﻿zh-tw",
+   "global": "﻿zh-tw",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": "﻿zh-tw",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": null,
+   "global": "zh-CN",
+   "navigator": " ",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "pseudo",
+   "global": "﻿zh-tw",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "zh",
+   "global": "",
+   "navigator": "en",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "fr",
+   "stored": "﻿zh-tw",
+   "global": " ",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "zh",
+   "stored": "zh-HK",
+   "global": "ZH-hant-TW",
+   "navigator": "xx",
+   "lang": "en"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "fr",
+   "global": "pseudo",
+   "navigator": " ",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": null,
+   "global": " ",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "en",
+   "global": "﻿zh-tw",
+   "navigator": "pseudo",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-HK",
+   "stored": " ",
+   "global": "ZH-hant-TW",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "xx",
+   "stored": " ",
+   "global": "zh-CN",
+   "navigator": "pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "en",
+   "global": null,
+   "navigator": "zh",
+   "lang": "zh-CN"
+  },
+  {
+   "query": " ",
+   "stored": "",
+   "global": "fr",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "pseudo",
+   "stored": "fr",
+   "global": "xx",
+   "navigator": "",
+   "lang": "pseudo"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "﻿zh-tw",
+   "global": "xx",
+   "navigator": "xx",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "xx",
+   "global": "pseudo",
+   "navigator": "fr",
+   "lang": "pseudo"
+  },
+  {
+   "query": "en",
+   "stored": "fr",
+   "global": "zh-HK",
+   "navigator": "zh-HK",
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "en",
+   "global": null,
+   "navigator": " ",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "pseudo",
+   "stored": "﻿zh-tw",
+   "global": "zh",
+   "navigator": " ",
+   "lang": "pseudo"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "",
+   "global": "zh-HK",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": " ",
+   "global": "zh-HK",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": null,
+   "global": "﻿zh-tw",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": "zh-HK",
+   "global": "zh-HK",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "en",
+   "global": "fr",
+   "navigator": "﻿zh-tw",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "xx",
+   "stored": "xx",
+   "global": " ",
+   "navigator": "﻿zh-tw",
+   "lang": "pseudo"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "xx",
+   "global": "pseudo",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "﻿zh-tw",
+   "global": "﻿zh-tw",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "ZH-hant-TW",
+   "global": "fr",
+   "navigator": "zh-HK",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-HK",
+   "global": "fr",
+   "navigator": "zh-HK",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "",
+   "global": "zh-HK",
+   "navigator": "zh",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "fr",
+   "stored": "ZH-hant-TW",
+   "global": "xx",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "pseudo",
+   "global": "fr",
+   "navigator": "zh-CN",
+   "lang": "pseudo"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "﻿zh-tw",
+   "global": "",
+   "navigator": "zh-HK",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": " ",
+   "global": "zh",
+   "navigator": "en",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "pseudo",
+   "global": "pseudo",
+   "navigator": " ",
+   "lang": "pseudo"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": "zh",
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "en",
+   "global": "xx",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "xx",
+   "stored": "",
+   "global": "pseudo",
+   "navigator": "﻿zh-tw",
+   "lang": "pseudo"
+  },
+  {
+   "query": "fr",
+   "stored": "xx",
+   "global": null,
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": " ",
+   "global": "zh",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": "zh-HK",
+   "global": "﻿zh-tw",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": null,
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh",
+   "stored": "en",
+   "global": "pseudo",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": "pseudo",
+   "global": "zh",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": "pseudo",
+   "global": "zh",
+   "navigator": null,
+   "lang": "pseudo"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": "pseudo",
+   "navigator": "pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "zh-HK",
+   "global": " ",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "fr",
+   "stored": "zh-CN",
+   "global": "ZH-hant-TW",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "zh-HK",
+   "stored": " ",
+   "global": "ZH-hant-TW",
+   "navigator": " ",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "fr",
+   "stored": "xx",
+   "global": "﻿zh-tw",
+   "navigator": "zh",
+   "lang": "en"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "zh-CN",
+   "global": " ",
+   "navigator": "en",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "en",
+   "stored": "fr",
+   "global": "zh",
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "pseudo",
+   "global": "pseudo",
+   "navigator": "zh-HK",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "xx",
+   "stored": "ZH-hant-TW",
+   "global": "pseudo",
+   "navigator": "zh-CN",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "fr",
+   "global": null,
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "pseudo",
+   "stored": "zh-CN",
+   "global": "zh-CN",
+   "navigator": "",
+   "lang": "pseudo"
+  },
+  {
+   "query": "",
+   "stored": "zh-CN",
+   "global": "pseudo",
+   "navigator": " ",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "zh",
+   "global": null,
+   "navigator": "zh-HK",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-HK",
+   "global": "zh",
+   "navigator": "xx",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "xx",
+   "stored": " ",
+   "global": "en",
+   "navigator": "﻿zh-tw",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "en",
+   "global": "zh",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "ZH-hant-TW",
+   "global": " ",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "xx",
+   "stored": "ZH-hant-TW",
+   "global": "zh",
+   "navigator": "﻿zh-tw",
+   "lang": "pseudo"
+  },
+  {
+   "query": "fr",
+   "stored": "xx",
+   "global": "﻿zh-tw",
+   "navigator": "zh",
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": " ",
+   "global": "",
+   "navigator": "",
+   "lang": "pseudo"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "xx",
+   "global": "﻿zh-tw",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "xx",
+   "stored": "xx",
+   "global": " ",
+   "navigator": "xx",
+   "lang": "pseudo"
+  },
+  {
+   "query": "fr",
+   "stored": "ZH-hant-TW",
+   "global": "",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "",
+   "global": "ZH-hant-TW",
+   "navigator": "en",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "xx",
+   "stored": "xx",
+   "global": "ZH-hant-TW",
+   "navigator": null,
+   "lang": "pseudo"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "fr",
+   "global": "pseudo",
+   "navigator": "zh",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "ZH-hant-TW",
+   "global": "",
+   "navigator": "fr",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "zh-HK",
+   "stored": " ",
+   "global": "zh-HK",
+   "navigator": "﻿zh-tw",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "zh",
+   "global": "pseudo",
+   "navigator": " ",
+   "lang": "zh-TW"
+  },
+  {
+   "query": " ",
+   "stored": "﻿zh-tw",
+   "global": null,
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": " ",
+   "global": "fr",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh",
+   "stored": "",
+   "global": "en",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh",
+   "global": "zh",
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "zh-CN",
+   "global": "ZH-hant-TW",
+   "navigator": "zh",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "zh",
+   "stored": "zh",
+   "global": "zh",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": "﻿zh-tw",
+   "global": "zh",
+   "navigator": "xx",
+   "lang": "pseudo"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "xx",
+   "global": "xx",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": " ",
+   "global": "zh",
+   "navigator": " ",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "en",
+   "global": "﻿zh-tw",
+   "navigator": "zh-HK",
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": "fr",
+   "global": "pseudo",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "pseudo",
+   "stored": "fr",
+   "global": "zh-HK",
+   "navigator": "en",
+   "lang": "pseudo"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "ZH-hant-TW",
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": "pseudo",
+   "stored": "",
+   "global": "zh",
+   "navigator": "",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh-CN",
+   "stored": " ",
+   "global": null,
+   "navigator": " ",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "zh",
+   "stored": "",
+   "global": "xx",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": "",
+   "global": "pseudo",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": "xx",
+   "global": "en",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "zh",
+   "global": "xx",
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "xx",
+   "global": "pseudo",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "en",
+   "global": "zh",
+   "navigator": "zh-HK",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "zh",
+   "global": "pseudo",
+   "navigator": "en",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "ZH-hant-TW",
+   "global": "xx",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "ZH-hant-TW",
+   "global": "zh-CN",
+   "navigator": " ",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "pseudo",
+   "global": "zh-HK",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": " ",
+   "stored": "ZH-hant-TW",
+   "global": "fr",
+   "navigator": "zh",
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": "zh-HK",
+   "global": "zh-HK",
+   "navigator": "ZH-hant-TW",
+   "lang": "en"
+  },
+  {
+   "query": "zh",
+   "stored": "",
+   "global": "pseudo",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": " ",
+   "global": "zh-CN",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": " ",
+   "global": "fr",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": "zh-HK",
+   "global": "zh-CN",
+   "navigator": "fr",
+   "lang": "pseudo"
+  },
+  {
+   "query": "en",
+   "stored": "pseudo",
+   "global": "",
+   "navigator": "ZH-hant-TW",
+   "lang": "en"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": null,
+   "global": "zh",
+   "navigator": " ",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "zh-CN",
+   "global": " ",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": " ",
+   "stored": "zh-CN",
+   "global": "",
+   "navigator": "zh",
+   "lang": "en"
+  },
+  {
+   "query": "pseudo",
+   "stored": "xx",
+   "global": "zh",
+   "navigator": "﻿zh-tw",
+   "lang": "pseudo"
+  },
+  {
+   "query": "",
+   "stored": "pseudo",
+   "global": "",
+   "navigator": "pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "query": " ",
+   "stored": null,
+   "global": "pseudo",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "zh",
+   "stored": " ",
+   "global": "zh-CN",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "",
+   "global": null,
+   "navigator": " ",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "fr",
+   "stored": "en",
+   "global": "ZH-hant-TW",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "zh-HK",
+   "global": null,
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "pseudo",
+   "stored": "zh-CN",
+   "global": " ",
+   "navigator": " ",
+   "lang": "pseudo"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "en",
+   "global": "ZH-hant-TW",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": " ",
+   "stored": "zh",
+   "global": "xx",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "zh",
+   "global": " ",
+   "navigator": "zh",
+   "lang": "en"
+  },
+  {
+   "query": "zh",
+   "stored": " ",
+   "global": "xx",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "zh",
+   "stored": " ",
+   "global": "zh-CN",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": null,
+   "global": "en",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": "",
+   "global": "xx",
+   "navigator": " ",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh",
+   "stored": "fr",
+   "global": " ",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "zh-HK",
+   "stored": " ",
+   "global": "en",
+   "navigator": "zh",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "en",
+   "stored": "zh-HK",
+   "global": "zh-HK",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "xx",
+   "global": "zh",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "en",
+   "stored": "en",
+   "global": "﻿zh-tw",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": "zh-CN",
+   "global": "﻿zh-tw",
+   "navigator": "ZH-hant-TW",
+   "lang": "pseudo"
+  },
+  {
+   "query": null,
+   "stored": "en",
+   "global": " ",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "﻿zh-tw",
+   "global": "pseudo",
+   "navigator": "zh",
+   "lang": "en"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "",
+   "global": "zh",
+   "navigator": "pseudo",
+   "lang": "zh-CN"
+  },
+  {
+   "query": " ",
+   "stored": "",
+   "global": "en",
+   "navigator": "zh",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh",
+   "global": "xx",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "pseudo",
+   "global": "zh-CN",
+   "navigator": "ZH-hant-TW",
+   "lang": "pseudo"
+  },
+  {
+   "query": "fr",
+   "stored": "en",
+   "global": null,
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "﻿zh-tw",
+   "global": null,
+   "navigator": " ",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": " ",
+   "global": null,
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "zh-HK",
+   "global": " ",
+   "navigator": " ",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "en",
+   "stored": " ",
+   "global": "fr",
+   "navigator": "ZH-hant-TW",
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": " ",
+   "global": "fr",
+   "navigator": "pseudo",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "fr",
+   "stored": "﻿zh-tw",
+   "global": "zh-CN",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": null,
+   "global": "﻿zh-tw",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": "en",
+   "global": "",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "fr",
+   "global": "zh-CN",
+   "navigator": "pseudo",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh",
+   "stored": "fr",
+   "global": "pseudo",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "zh-CN",
+   "global": "en",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "pseudo",
+   "global": "zh-HK",
+   "navigator": "",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "fr",
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "zh-HK",
+   "global": "en",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "﻿zh-tw",
+   "global": "﻿zh-tw",
+   "navigator": "zh",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "pseudo",
+   "stored": null,
+   "global": "zh-CN",
+   "navigator": "zh-CN",
+   "lang": "pseudo"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "",
+   "global": "xx",
+   "navigator": "﻿zh-tw",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "en",
+   "stored": "zh-CN",
+   "global": "zh-CN",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": "zh",
+   "global": "",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "fr",
+   "global": "zh",
+   "navigator": "xx",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "xx",
+   "stored": null,
+   "global": " ",
+   "navigator": "fr",
+   "lang": "pseudo"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": "ZH-hant-TW",
+   "navigator": "ZH-hant-TW",
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": "zh-CN",
+   "global": "zh-CN",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": "zh",
+   "global": "fr",
+   "navigator": "zh-HK",
+   "lang": "en"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "zh",
+   "global": "en",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "xx",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "zh-HK",
+   "global": null,
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "",
+   "global": "xx",
+   "navigator": " ",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "﻿zh-tw",
+   "global": "﻿zh-tw",
+   "navigator": "xx",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "en",
+   "stored": "pseudo",
+   "global": " ",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "ZH-hant-TW",
+   "global": "zh-CN",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "fr",
+   "stored": "ZH-hant-TW",
+   "global": "ZH-hant-TW",
+   "navigator": "xx",
+   "lang": "en"
+  },
+  {
+   "query": "pseudo",
+   "stored": "zh-HK",
+   "global": "zh",
+   "navigator": null,
+   "lang": "pseudo"
+  },
+  {
+   "query": null,
+   "stored": "zh-HK",
+   "global": "xx",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "fr",
+   "stored": " ",
+   "global": "zh",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": "",
+   "global": "﻿zh-tw",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "﻿zh-tw",
+   "global": "pseudo",
+   "navigator": "pseudo",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh",
+   "stored": "zh",
+   "global": "pseudo",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": "en",
+   "global": "zh-CN",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "zh-HK",
+   "global": "zh-HK",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "en",
+   "global": "zh-HK",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "en",
+   "stored": "fr",
+   "global": "zh-CN",
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": null,
+   "global": "pseudo",
+   "navigator": "zh",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh",
+   "stored": "﻿zh-tw",
+   "global": "xx",
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "en",
+   "global": "pseudo",
+   "navigator": "en",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "pseudo",
+   "stored": "zh",
+   "global": "en",
+   "navigator": "en",
+   "lang": "pseudo"
+  },
+  {
+   "query": "pseudo",
+   "stored": "zh-HK",
+   "global": "zh",
+   "navigator": "pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "query": "",
+   "stored": "ZH-hant-TW",
+   "global": null,
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh",
+   "stored": null,
+   "global": null,
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "fr",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": "pseudo",
+   "navigator": " ",
+   "lang": "pseudo"
+  },
+  {
+   "query": "en",
+   "stored": "zh",
+   "global": "",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "ZH-hant-TW",
+   "global": "zh-HK",
+   "navigator": "fr",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "en",
+   "stored": "fr",
+   "global": " ",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "pseudo",
+   "global": "zh-HK",
+   "navigator": null,
+   "lang": "zh-CN"
+  },
+  {
+   "query": " ",
+   "stored": "zh-HK",
+   "global": "zh",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": "zh-HK",
+   "stored": " ",
+   "global": "fr",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "xx",
+   "stored": "fr",
+   "global": "pseudo",
+   "navigator": "ZH-hant-TW",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh",
+   "stored": null,
+   "global": "pseudo",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": null,
+   "global": "fr",
+   "navigator": "xx",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "zh",
+   "global": "fr",
+   "navigator": "zh",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "ZH-hant-TW",
+   "global": "pseudo",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "zh",
+   "global": "zh-CN",
+   "navigator": "xx",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "pseudo",
+   "stored": null,
+   "global": "﻿zh-tw",
+   "navigator": "ZH-hant-TW",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "pseudo",
+   "global": "pseudo",
+   "navigator": "zh-CN",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "﻿zh-tw",
+   "navigator": "zh",
+   "lang": "en"
+  },
+  {
+   "query": "pseudo",
+   "stored": "﻿zh-tw",
+   "global": "pseudo",
+   "navigator": null,
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "",
+   "global": "﻿zh-tw",
+   "navigator": "",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "xx",
+   "stored": "zh-CN",
+   "global": " ",
+   "navigator": "zh",
+   "lang": "pseudo"
+  },
+  {
+   "query": " ",
+   "stored": null,
+   "global": "fr",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "zh",
+   "global": "ZH-hant-TW",
+   "navigator": "pseudo",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh",
+   "stored": "en",
+   "global": "zh-CN",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "zh-HK",
+   "global": "fr",
+   "navigator": "xx",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh",
+   "stored": " ",
+   "global": "zh-HK",
+   "navigator": "xx",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": "zh",
+   "global": " ",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": "pseudo",
+   "stored": "zh-HK",
+   "global": "zh",
+   "navigator": "fr",
+   "lang": "pseudo"
+  },
+  {
+   "query": "en",
+   "stored": "xx",
+   "global": "en",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": null,
+   "global": " ",
+   "navigator": "en",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh",
+   "stored": "xx",
+   "global": "en",
+   "navigator": "ZH-hant-TW",
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": " ",
+   "global": "xx",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "zh-CN",
+   "global": "zh",
+   "navigator": "",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "zh-HK",
+   "stored": " ",
+   "global": "en",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "zh-CN",
+   "global": "xx",
+   "navigator": "zh-HK",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "zh-HK",
+   "global": "pseudo",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh",
+   "stored": null,
+   "global": null,
+   "navigator": "zh",
+   "lang": "en"
+  },
+  {
+   "query": "zh",
+   "stored": "fr",
+   "global": "ZH-hant-TW",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "pseudo",
+   "global": "",
+   "navigator": "",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh",
+   "stored": "",
+   "global": "﻿zh-tw",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "",
+   "global": "zh",
+   "navigator": "pseudo",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "xx",
+   "global": "fr",
+   "navigator": "en",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "zh-HK",
+   "global": "zh",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "pseudo",
+   "stored": "﻿zh-tw",
+   "global": "ZH-hant-TW",
+   "navigator": "zh-CN",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh",
+   "stored": "fr",
+   "global": "﻿zh-tw",
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "pseudo",
+   "global": "zh-HK",
+   "navigator": "zh",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh",
+   "stored": "",
+   "global": "﻿zh-tw",
+   "navigator": "zh",
+   "lang": "en"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "ZH-hant-TW",
+   "global": "ZH-hant-TW",
+   "navigator": null,
+   "lang": "zh-CN"
+  },
+  {
+   "query": "en",
+   "stored": " ",
+   "global": "pseudo",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh",
+   "global": "pseudo",
+   "navigator": "zh",
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "fr",
+   "global": "xx",
+   "navigator": "zh-HK",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "xx",
+   "stored": "zh",
+   "global": "xx",
+   "navigator": "pseudo",
+   "lang": "pseudo"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": null,
+   "global": "xx",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "pseudo",
+   "stored": "﻿zh-tw",
+   "global": "﻿zh-tw",
+   "navigator": "en",
+   "lang": "pseudo"
+  },
+  {
+   "query": "xx",
+   "stored": "",
+   "global": "pseudo",
+   "navigator": "en",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh",
+   "stored": " ",
+   "global": "﻿zh-tw",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "zh",
+   "stored": "ZH-hant-TW",
+   "global": "zh",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": "ZH-hant-TW",
+   "global": "pseudo",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": "zh",
+   "global": "zh-HK",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": null,
+   "global": "zh",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "ZH-hant-TW",
+   "global": "zh-HK",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": " ",
+   "stored": " ",
+   "global": "xx",
+   "navigator": "zh-HK",
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "zh-CN",
+   "global": "xx",
+   "navigator": "zh",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "xx",
+   "stored": " ",
+   "global": "fr",
+   "navigator": "ZH-hant-TW",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh-HK",
+   "stored": null,
+   "global": "zh-HK",
+   "navigator": " ",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "en",
+   "global": "",
+   "navigator": "pseudo",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "pseudo",
+   "stored": "",
+   "global": "﻿zh-tw",
+   "navigator": "ZH-hant-TW",
+   "lang": "pseudo"
+  },
+  {
+   "query": "fr",
+   "stored": "pseudo",
+   "global": "en",
+   "navigator": "zh-HK",
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": " ",
+   "global": "zh",
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": "zh",
+   "global": "zh-CN",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "en",
+   "global": " ",
+   "navigator": "zh",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh-HK",
+   "global": "﻿zh-tw",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "fr",
+   "stored": " ",
+   "global": "﻿zh-tw",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "zh-HK",
+   "stored": null,
+   "global": "pseudo",
+   "navigator": "pseudo",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh",
+   "global": "",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "zh",
+   "stored": "ZH-hant-TW",
+   "global": "zh-HK",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "ZH-hant-TW",
+   "global": "zh-HK",
+   "navigator": "en",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "fr",
+   "stored": "xx",
+   "global": "﻿zh-tw",
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "fr",
+   "global": "",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "",
+   "global": "﻿zh-tw",
+   "navigator": "en",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh",
+   "stored": "zh",
+   "global": "﻿zh-tw",
+   "navigator": "ZH-hant-TW",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "",
+   "global": "pseudo",
+   "navigator": "",
+   "lang": "pseudo"
+  },
+  {
+   "query": "fr",
+   "stored": "xx",
+   "global": "zh",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": null,
+   "global": "en",
+   "navigator": " ",
+   "lang": "pseudo"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "zh",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": "en",
+   "global": "zh-HK",
+   "navigator": "xx",
+   "lang": "pseudo"
+  },
+  {
+   "query": "xx",
+   "stored": "zh-HK",
+   "global": " ",
+   "navigator": "fr",
+   "lang": "pseudo"
+  },
+  {
+   "query": "xx",
+   "stored": "pseudo",
+   "global": " ",
+   "navigator": "en",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "fr",
+   "global": "﻿zh-tw",
+   "navigator": "fr",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": " ",
+   "global": " ",
+   "navigator": "﻿zh-tw",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": " ",
+   "global": null,
+   "navigator": "zh-HK",
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "en",
+   "global": "en",
+   "navigator": "pseudo",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh",
+   "stored": "pseudo",
+   "global": "fr",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": "xx",
+   "global": "ZH-hant-TW",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "pseudo",
+   "stored": "xx",
+   "global": "fr",
+   "navigator": "zh",
+   "lang": "pseudo"
+  },
+  {
+   "query": "",
+   "stored": "en",
+   "global": "zh-CN",
+   "navigator": "ZH-hant-TW",
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": "xx",
+   "global": "pseudo",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "pseudo",
+   "stored": "xx",
+   "global": "zh",
+   "navigator": "zh",
+   "lang": "pseudo"
+  },
+  {
+   "query": "pseudo",
+   "stored": "en",
+   "global": "ZH-hant-TW",
+   "navigator": "",
+   "lang": "pseudo"
+  },
+  {
+   "query": "fr",
+   "stored": "xx",
+   "global": "pseudo",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "fr",
+   "global": null,
+   "navigator": "en",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "xx",
+   "stored": "﻿zh-tw",
+   "global": "﻿zh-tw",
+   "navigator": "en",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "zh-HK",
+   "global": null,
+   "navigator": "en",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "",
+   "stored": "fr",
+   "global": "fr",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": "zh-HK",
+   "global": " ",
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "zh-HK",
+   "global": " ",
+   "navigator": "en",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "zh-HK",
+   "global": null,
+   "navigator": null,
+   "lang": "zh-CN"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "xx",
+   "global": "en",
+   "navigator": "en",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "pseudo",
+   "stored": "zh-HK",
+   "global": "zh-HK",
+   "navigator": "﻿zh-tw",
+   "lang": "pseudo"
+  },
+  {
+   "query": "xx",
+   "stored": "fr",
+   "global": "",
+   "navigator": "xx",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "en",
+   "global": "zh-CN",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "xx",
+   "global": "zh-HK",
+   "navigator": "xx",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "pseudo",
+   "stored": "fr",
+   "global": "﻿zh-tw",
+   "navigator": " ",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh",
+   "stored": "ZH-hant-TW",
+   "global": "zh",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": "﻿zh-tw",
+   "global": "zh-CN",
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": "pseudo",
+   "stored": "zh",
+   "global": "xx",
+   "navigator": " ",
+   "lang": "pseudo"
+  },
+  {
+   "query": " ",
+   "stored": "zh-CN",
+   "global": "pseudo",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": "",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": "﻿zh-tw",
+   "global": "fr",
+   "navigator": "ZH-hant-TW",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "xx",
+   "global": "en",
+   "navigator": "﻿zh-tw",
+   "lang": "pseudo"
+  },
+  {
+   "query": "en",
+   "stored": "",
+   "global": "zh-CN",
+   "navigator": "xx",
+   "lang": "en"
+  },
+  {
+   "query": "zh",
+   "stored": "",
+   "global": "pseudo",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "zh-CN",
+   "global": "zh-CN",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "﻿zh-tw",
+   "global": "﻿zh-tw",
+   "navigator": "pseudo",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "pseudo",
+   "global": "fr",
+   "navigator": "zh",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "zh-CN",
+   "global": "fr",
+   "navigator": "xx",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "pseudo",
+   "stored": "zh",
+   "global": "fr",
+   "navigator": "xx",
+   "lang": "pseudo"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": " ",
+   "global": "﻿zh-tw",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh",
+   "global": "ZH-hant-TW",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": "zh-CN",
+   "global": "en",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": "pseudo",
+   "global": "pseudo",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "zh-HK",
+   "global": "ZH-hant-TW",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-HK",
+   "stored": " ",
+   "global": "pseudo",
+   "navigator": " ",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "zh-CN",
+   "global": null,
+   "navigator": "zh",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "",
+   "global": "fr",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": null,
+   "global": null,
+   "navigator": "xx",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": null,
+   "global": "zh-HK",
+   "navigator": "﻿zh-tw",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "zh-CN",
+   "global": "",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "xx",
+   "stored": " ",
+   "global": "ZH-hant-TW",
+   "navigator": "zh-HK",
+   "lang": "pseudo"
+  },
+  {
+   "query": "pseudo",
+   "stored": "zh",
+   "global": "zh-HK",
+   "navigator": null,
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh-CN",
+   "stored": " ",
+   "global": "en",
+   "navigator": " ",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "fr",
+   "stored": "ZH-hant-TW",
+   "global": "fr",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "ZH-hant-TW",
+   "global": "zh-HK",
+   "navigator": "xx",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "﻿zh-tw",
+   "global": "zh",
+   "navigator": "zh-HK",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "xx",
+   "stored": "xx",
+   "global": "fr",
+   "navigator": " ",
+   "lang": "pseudo"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "zh",
+   "global": "pseudo",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "zh-HK",
+   "global": "pseudo",
+   "navigator": " ",
+   "lang": "zh-TW"
+  },
+  {
+   "query": " ",
+   "stored": "fr",
+   "global": "en",
+   "navigator": "zh-HK",
+   "lang": "en"
+  },
+  {
+   "query": "zh-CN",
+   "stored": null,
+   "global": " ",
+   "navigator": null,
+   "lang": "zh-CN"
+  },
+  {
+   "query": "zh-CN",
+   "stored": null,
+   "global": "zh-HK",
+   "navigator": null,
+   "lang": "zh-CN"
+  },
+  {
+   "query": "fr",
+   "stored": "﻿zh-tw",
+   "global": null,
+   "navigator": "zh-HK",
+   "lang": "en"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "zh-HK",
+   "global": "ZH-hant-TW",
+   "navigator": "fr",
+   "lang": "zh-CN"
+  },
+  {
+   "query": " ",
+   "stored": "xx",
+   "global": "zh",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": null,
+   "global": "﻿zh-tw",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh-HK",
+   "global": "fr",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "en",
+   "stored": "fr",
+   "global": "xx",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "zh-CN",
+   "global": " ",
+   "navigator": "",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "",
+   "stored": " ",
+   "global": "﻿zh-tw",
+   "navigator": "ZH-hant-TW",
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": "xx",
+   "global": "en",
+   "navigator": "zh",
+   "lang": "en"
+  },
+  {
+   "query": "pseudo",
+   "stored": "",
+   "global": "zh-HK",
+   "navigator": null,
+   "lang": "pseudo"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "zh-CN",
+   "global": "ZH-hant-TW",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "xx",
+   "stored": "zh-HK",
+   "global": "fr",
+   "navigator": "zh",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "ZH-hant-TW",
+   "global": "pseudo",
+   "navigator": "﻿zh-tw",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "fr",
+   "stored": "ZH-hant-TW",
+   "global": "pseudo",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": " ",
+   "global": "﻿zh-tw",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "pseudo",
+   "global": "zh-HK",
+   "navigator": "ZH-hant-TW",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh",
+   "global": "pseudo",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "zh",
+   "global": "fr",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": " ",
+   "stored": " ",
+   "global": "zh-CN",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "fr",
+   "global": "ZH-hant-TW",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "zh",
+   "stored": "ZH-hant-TW",
+   "global": "",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": "",
+   "global": "zh-HK",
+   "navigator": "xx",
+   "lang": "pseudo"
+  },
+  {
+   "query": null,
+   "stored": "zh-HK",
+   "global": "fr",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "pseudo",
+   "stored": "zh",
+   "global": "ZH-hant-TW",
+   "navigator": "zh",
+   "lang": "pseudo"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "zh-HK",
+   "global": "",
+   "navigator": "zh-HK",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "﻿zh-tw",
+   "global": "﻿zh-tw",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "en",
+   "global": "zh",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "xx",
+   "stored": "xx",
+   "global": " ",
+   "navigator": "xx",
+   "lang": "pseudo"
+  },
+  {
+   "query": null,
+   "stored": "",
+   "global": "en",
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": "pseudo",
+   "navigator": "﻿zh-tw",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": null,
+   "global": "",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": "zh-HK",
+   "global": "fr",
+   "navigator": " ",
+   "lang": "pseudo"
+  },
+  {
+   "query": "fr",
+   "stored": "ZH-hant-TW",
+   "global": null,
+   "navigator": "zh",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": null,
+   "global": "xx",
+   "navigator": "zh-HK",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh",
+   "stored": "zh-CN",
+   "global": " ",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "",
+   "global": "﻿zh-tw",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "pseudo",
+   "global": "fr",
+   "navigator": null,
+   "lang": "zh-CN"
+  },
+  {
+   "query": null,
+   "stored": "zh-HK",
+   "global": "en",
+   "navigator": "xx",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "pseudo",
+   "stored": "en",
+   "global": "﻿zh-tw",
+   "navigator": " ",
+   "lang": "pseudo"
+  },
+  {
+   "query": "fr",
+   "stored": "pseudo",
+   "global": "",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "pseudo",
+   "stored": "fr",
+   "global": "ZH-hant-TW",
+   "navigator": "zh-HK",
+   "lang": "pseudo"
+  },
+  {
+   "query": " ",
+   "stored": "pseudo",
+   "global": "xx",
+   "navigator": "zh",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": " ",
+   "global": "zh-CN",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "",
+   "global": "﻿zh-tw",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "zh-HK",
+   "global": "zh",
+   "navigator": "",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-CN",
+   "stored": " ",
+   "global": "ZH-hant-TW",
+   "navigator": null,
+   "lang": "zh-CN"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "﻿zh-tw",
+   "global": "fr",
+   "navigator": "en",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "en",
+   "stored": null,
+   "global": " ",
+   "navigator": "zh-HK",
+   "lang": "en"
+  },
+  {
+   "query": "zh-CN",
+   "stored": null,
+   "global": "ZH-hant-TW",
+   "navigator": " ",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "zh-CN",
+   "stored": " ",
+   "global": "ZH-hant-TW",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "en",
+   "stored": "en",
+   "global": "﻿zh-tw",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "",
+   "global": null,
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "",
+   "global": "en",
+   "navigator": "﻿zh-tw",
+   "lang": "zh-TW"
+  },
+  {
+   "query": " ",
+   "stored": null,
+   "global": "zh-CN",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": "ZH-hant-TW",
+   "global": "pseudo",
+   "navigator": "xx",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "ZH-hant-TW",
+   "global": " ",
+   "navigator": "xx",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "pseudo",
+   "global": "zh-CN",
+   "navigator": "en",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "xx",
+   "global": "﻿zh-tw",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": " ",
+   "global": "ZH-hant-TW",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "pseudo",
+   "stored": " ",
+   "global": "xx",
+   "navigator": "zh-CN",
+   "lang": "pseudo"
+  },
+  {
+   "query": "",
+   "stored": "﻿zh-tw",
+   "global": "en",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "zh",
+   "global": "zh",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "xx",
+   "global": "pseudo",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "en",
+   "global": "﻿zh-tw",
+   "navigator": "zh-HK",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "pseudo",
+   "stored": "xx",
+   "global": "",
+   "navigator": "fr",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "zh-HK",
+   "global": "pseudo",
+   "navigator": null,
+   "lang": "zh-CN"
+  },
+  {
+   "query": "fr",
+   "stored": null,
+   "global": "zh",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": " ",
+   "global": "zh-HK",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "zh-CN",
+   "global": "ZH-hant-TW",
+   "navigator": "pseudo",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "ZH-hant-TW",
+   "stored": "pseudo",
+   "global": "ZH-hant-TW",
+   "navigator": "xx",
+   "lang": "zh-TW"
+  },
+  {
+   "query": " ",
+   "stored": "en",
+   "global": "zh",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "zh",
+   "stored": "xx",
+   "global": "xx",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": null,
+   "stored": "zh",
+   "global": " ",
+   "navigator": "pseudo",
+   "lang": "en"
+  },
+  {
+   "query": "",
+   "stored": "ZH-hant-TW",
+   "global": "en",
+   "navigator": "fr",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "",
+   "stored": "pseudo",
+   "global": "zh-CN",
+   "navigator": "﻿zh-tw",
+   "lang": "pseudo"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "﻿zh-tw",
+   "global": " ",
+   "navigator": null,
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh",
+   "stored": "en",
+   "global": "en",
+   "navigator": "fr",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "xx",
+   "global": null,
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "zh",
+   "stored": null,
+   "global": "fr",
+   "navigator": "zh-CN",
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": " ",
+   "global": "en",
+   "navigator": null,
+   "lang": "pseudo"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "zh-CN",
+   "global": " ",
+   "navigator": " ",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "ZH-hant-TW",
+   "global": "pseudo",
+   "navigator": "zh",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": "zh-CN",
+   "global": "zh-CN",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": null,
+   "global": "fr",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  },
+  {
+   "query": null,
+   "stored": "zh-HK",
+   "global": "ZH-hant-TW",
+   "navigator": "en",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh-HK",
+   "stored": "",
+   "global": " ",
+   "navigator": "zh-CN",
+   "lang": "zh-TW"
+  },
+  {
+   "query": "zh",
+   "stored": "zh",
+   "global": "xx",
+   "navigator": null,
+   "lang": "en"
+  },
+  {
+   "query": "xx",
+   "stored": "zh",
+   "global": "",
+   "navigator": "xx",
+   "lang": "pseudo"
+  },
+  {
+   "query": " ",
+   "stored": "fr",
+   "global": "ZH-hant-TW",
+   "navigator": "",
+   "lang": "en"
+  },
+  {
+   "query": "en",
+   "stored": "zh-CN",
+   "global": "fr",
+   "navigator": "en",
+   "lang": "en"
+  },
+  {
+   "query": "fr",
+   "stored": "xx",
+   "global": "zh-HK",
+   "navigator": " ",
+   "lang": "en"
+  },
+  {
+   "query": "zh-CN",
+   "stored": "zh-CN",
+   "global": "﻿zh-tw",
+   "navigator": "zh-CN",
+   "lang": "zh-CN"
+  },
+  {
+   "query": "﻿zh-tw",
+   "stored": null,
+   "global": "﻿zh-tw",
+   "navigator": "ZH-hant-TW",
+   "lang": "zh-TW"
+  }
+ ],
+ "set_lang": [
+  {
+   "raw": "en",
+   "lang": "en",
+   "html_lang": "en",
+   "html_dir": "ltr",
+   "stored": "en"
+  },
+  {
+   "raw": "zh-CN",
+   "lang": "zh-CN",
+   "html_lang": "zh-CN",
+   "html_dir": "ltr",
+   "stored": "zh-CN"
+  },
+  {
+   "raw": "zh-TW",
+   "lang": "zh-TW",
+   "html_lang": "zh-TW",
+   "html_dir": "ltr",
+   "stored": "zh-TW"
+  },
+  {
+   "raw": "pseudo",
+   "lang": "pseudo",
+   "html_lang": "pseudo",
+   "html_dir": "ltr",
+   "stored": "pseudo"
+  },
+  {
+   "raw": "xx",
+   "lang": "pseudo",
+   "html_lang": "pseudo",
+   "html_dir": "ltr",
+   "stored": "pseudo"
+  },
+  {
+   "raw": "zh-hk",
+   "lang": "zh-TW",
+   "html_lang": "zh-TW",
+   "html_dir": "ltr",
+   "stored": "zh-TW"
+  },
+  {
+   "raw": "fr",
+   "lang": "en",
+   "html_lang": "en",
+   "html_dir": "ltr",
+   "stored": "en"
+  },
+  {
+   "raw": "",
+   "lang": "en",
+   "html_lang": "en",
+   "html_dir": "ltr",
+   "stored": "en"
+  },
+  {
+   "raw": " ZH ",
+   "lang": "zh-CN",
+   "html_lang": "zh-CN",
+   "html_dir": "ltr",
+   "stored": "zh-CN"
+  },
+  {
+   "raw": "﻿en",
+   "lang": "en",
+   "html_lang": "en",
+   "html_dir": "ltr",
+   "stored": "en"
+  }
+ ]
+}

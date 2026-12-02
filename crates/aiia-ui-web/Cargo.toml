@@ -58,6 +58,7 @@ features = [
   "Selection",
   "Storage",
   "Url",
+  "UrlSearchParams",
   "Window",
   "console",
 ]
