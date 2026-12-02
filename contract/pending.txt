@@ -1,21 +1,21 @@
 # Scenarios the Rust server may still fail. One per line. A scenario that passes must be removed.
 # Each entry has a one-line reason above it.
 
-# Needs the config loader. The web command reads no config file yet, so the page never sees the setting.
+# Needs the config loader. The web command reads no config file yet. tests/pages_config.rs replays this golden with the setting given as a Config.
 pages_index_ios_dismissed
-# Needs the config loader. The web command reads no config file yet, so the page never sees the setting.
+# Needs the config loader. The web command reads no config file yet. tests/pages_config.rs replays this golden with the setting given as a Config.
 pages_index_language_en
-# Needs the config loader. The web command reads no config file yet, so the page never sees the setting.
+# Needs the config loader. The web command reads no config file yet. tests/pages_config.rs replays this golden with the setting given as a Config.
 pages_index_language_unlisted
-# Needs the config loader. The web command reads no config file yet, so the page never sees the setting.
+# Needs the config loader. The web command reads no config file yet. tests/pages_config.rs replays this golden with the setting given as a Config.
 pages_index_language_zh_cn
-# Needs the config loader. The web command reads no config file yet, so the page never sees the setting.
+# Needs the config loader. The web command reads no config file yet. tests/pages_config.rs replays this golden with the setting given as a Config.
 pages_index_language_zh_tw
 # Needs the web core. Python sends an empty CSP nonce on a 429, because the limiter hook runs before the nonce hook.
 pages_index_rate_limit
 # Needs the web core. The 404 and 405 pages belong to it, and the file routes answer without a body.
 pages_index_wrong_method
-# Needs the config loader. The web command reads no config file yet, so the page never sees the setting.
+# Needs the config loader. The web command reads no config file yet. tests/pages_config.rs replays this golden with the setting given as a Config.
 pages_index_zh_cn_ios_dismissed
 # Needs the web core. The 404 and 405 pages, and the decoding of the request path before routing.
 pages_offline_errors
