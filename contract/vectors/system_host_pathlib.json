@@ -1,0 +1,10523 @@
+{
+ "tree": {
+  "dirs": [
+   "real/sub",
+   "home/.cfg",
+   "cwd/inner",
+   "gone",
+   "locked/inside",
+   "far/er/down"
+  ],
+  "files": {
+   "real/file": [
+    "",
+    "644"
+   ],
+   "real/sub/f.toml": [
+    "x",
+    "644"
+   ],
+   "home/config.toml": [
+    "",
+    "644"
+   ],
+   "locked/inside/x": [
+    "",
+    "644"
+   ],
+   "far/er/down/file": [
+    "",
+    "644"
+   ]
+  },
+  "links": {
+   "link": "<root>/real",
+   "toreal": "<root>/link",
+   "chain1": "<root>/chain2",
+   "chain2": "<root>/chain1",
+   "selfloop": "<root>/selfloop",
+   "dangling": "<root>/missing",
+   "tofile": "<root>/real/file",
+   "real/rel": "sub",
+   "real/up": "../home",
+   "real/back": "<root>/real/sub/..",
+   "real/sub/home": "<root>/home",
+   "far/er/shortcut": "down",
+   "far/er/out": "../../real",
+   "cwd/uplink": "../real",
+   "loopa/inner": "<root>/loopb",
+   "loopb": "<root>/loopa/inner"
+  },
+  "locked": [
+   "locked"
+  ]
+ },
+ "resolve": [
+  {
+   "in": {
+    "text": "<root>",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/./sub",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/../home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/sub/../..",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/sub/..",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link/sub",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link/sub/f.toml",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub/f.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link/../home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link/../link/sub",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link/./sub/../file",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/file"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/toreal/sub",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/toreal/..",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/file/..",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/file/x",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/file/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/file/../x",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/tofile",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/file"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/tofile/..",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/tofile/x",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/file/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/missing/a/b",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/a/b"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/missing/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/missing/./a/../b",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/b"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/dangling/x",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/dangling/..",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/chain1"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/chain1/x",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/chain1/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/chain1/..",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/selfloop",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/selfloop"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/selfloop/x",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/selfloop/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/loopa",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/loopa"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/loopa/inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/loopa/inner"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/loopa/inner/x",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/loopa/inner/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/rel",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/rel/f.toml",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub/f.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/up",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/up/config.toml",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/up/..",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/back",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/back/file",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/file"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/sub/home/config.toml",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/sub/home/..",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/far/er/shortcut/file",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/far/er/down/file"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/far/er/out/file",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/file"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/far/er/out/..",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/locked",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/locked"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/locked/inside/x",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/locked/inside/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/locked/nothing/x",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/locked/nothing/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>//real//sub",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>///real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/x",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/..",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "/..",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "/../..",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "///x",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "//x",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "/./",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "/nonexistent-aiia/x",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/nonexistent-aiia/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/\u0000",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/missing/\u0000/x",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/inner"
+   }
+  },
+  {
+   "in": {
+    "text": "./inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/inner"
+   }
+  },
+  {
+   "in": {
+    "text": "inner/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/inner"
+   }
+  },
+  {
+   "in": {
+    "text": "../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "../link/sub",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "../cwd/inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/inner"
+   }
+  },
+  {
+   "in": {
+    "text": "uplink",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "uplink/file",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/file"
+   }
+  },
+  {
+   "in": {
+    "text": "uplink/..",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "x",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/x"
+   }
+  },
+  {
+   "in": {
+    "text": "x/y/z",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/x/y/z"
+   }
+  },
+  {
+   "in": {
+    "text": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "..",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "inner/../..",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "./.",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a\u0000b",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "\u0000",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï/çødé",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï/çødé"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/./sub",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/../home",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/sub/../..",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/sub/..",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link/sub",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link/sub/f.toml",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real/sub/f.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link/../home",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link/../link/sub",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link/./sub/../file",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real/file"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/toreal/sub",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/toreal/..",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/file/..",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/file/x",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real/file/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/file/../x",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/tofile",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real/file"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/tofile/..",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/tofile/x",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real/file/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/missing",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/missing"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/missing/a/b",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/missing/a/b"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/missing/../real",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/missing/./a/../b",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/missing/b"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/dangling",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/missing"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/dangling/x",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/missing/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/dangling/..",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/chain1",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/chain1"
+   }
+  },
+  {
+   "in": {
+    "text": "file",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/far/er/down/file"
+   }
+  },
+  {
+   "in": {
+    "text": "../down",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/far/er/down"
+   }
+  },
+  {
+   "in": {
+    "text": "../../er",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/far/er"
+   }
+  },
+  {
+   "in": {
+    "text": "../../..",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "../../../real",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "../../../link/sub",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "../../../missing/..",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "../shortcut/file",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/far/er/down/file"
+   }
+  },
+  {
+   "in": {
+    "text": "../out/file",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/real/file"
+   }
+  },
+  {
+   "in": {
+    "text": "../out/..",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "../../out",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/far/out"
+   }
+  },
+  {
+   "in": {
+    "text": ".",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/far/er/down"
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/far/er/down"
+   }
+  },
+  {
+   "in": {
+    "text": "..",
+    "cwd": "far/er/down"
+   },
+   "out": {
+    "path": "<root>/far/er"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/./sub",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/../home",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/sub/../..",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/sub/..",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link/sub",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link/sub/f.toml",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real/sub/f.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link/../home",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link/../link/sub",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/link/./sub/../file",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real/file"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/toreal/sub",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/toreal/..",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/file/..",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/file/x",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real/file/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/file/../x",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/tofile",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real/file"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/tofile/..",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/tofile/x",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real/file/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/missing",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/missing"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/missing/a/b",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/missing/a/b"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/missing/../real",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/missing/./a/../b",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/missing/b"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/dangling",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/missing"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/dangling/x",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/missing/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/dangling/..",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/chain1",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/chain1"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/chain1/x",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/chain1/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/chain1/..",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/selfloop",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/selfloop"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/selfloop/x",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/selfloop/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/loopa",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/loopa"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/loopa/inner",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/loopa/inner"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/loopa/inner/x",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/loopa/inner/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/rel",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/rel/f.toml",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real/sub/f.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/up",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/up/config.toml",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/home/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/up/..",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/back",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/back/file",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real/file"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/sub/home/config.toml",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/home/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/sub/home/..",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/far/er/shortcut/file",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/far/er/down/file"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/far/er/out/file",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real/file"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/far/er/out/..",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/locked",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/locked"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/locked/inside/x",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/locked/inside/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/locked/nothing/x",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/locked/nothing/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>//real//sub",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>///real",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/x",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/..",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "/",
+    "cwd": null
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "/..",
+    "cwd": null
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "/../..",
+    "cwd": null
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "//",
+    "cwd": null
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "///x",
+    "cwd": null
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "//x",
+    "cwd": null
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "/./",
+    "cwd": null
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "/nonexistent-aiia/x",
+    "cwd": null
+   },
+   "out": {
+    "path": "/nonexistent-aiia/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/\u0000",
+    "cwd": null
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/missing/\u0000/x",
+    "cwd": null
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/real/ünï",
+    "cwd": null
+   },
+   "out": {
+    "path": "<root>/real/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "x",
+    "cwd": null
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./x",
+    "cwd": null
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "..",
+    "cwd": null
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "cwd": null
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "cwd": null
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "x/y",
+    "cwd": null
+   },
+   "out": {
+    "error": true
+   }
+  }
+ ],
+ "expand": [
+  {
+   "in": {
+    "text": "~",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/.cfg"
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/missing/a"
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/x"
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "<root>/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/.cfg"
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/missing/a"
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/x"
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "<root>/home/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/.cfg"
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/missing/a"
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/x"
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/home/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "<root>/home//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/.cfg"
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/missing/a"
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/x"
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "<root>/link",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing"
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing"
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing"
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/.cfg"
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/missing/a"
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing"
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/x"
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "<root>/dangling",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/chain1"
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/chain1"
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/chain1"
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/chain1/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/chain1/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/chain1/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/chain1/.cfg"
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/chain1/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/chain1/missing/a"
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/chain1"
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/chain1/x"
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/chain1"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/chain1/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "<root>/chain1",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing"
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing"
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing"
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/.cfg"
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/missing/a"
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing"
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/x"
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/missing/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "<root>/missing",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/.cfg"
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/missing/a"
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "/",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/.cfg"
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/missing/a"
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "//",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/.cfg"
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/missing/a"
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "///",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/.cfg"
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/missing/a"
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/rel/home"
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/rel/home"
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/rel/home"
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/rel/home/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/rel/home/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/rel/home/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/rel/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/rel/home/.cfg"
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/rel/home/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/rel/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/rel/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/rel/home/missing/a"
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/rel/home"
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/rel/home/x"
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/rel/home"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/rel/home/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "rel/home",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/inner"
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/inner"
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/inner"
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/inner/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/inner/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/inner/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/inner/.cfg"
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/inner/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/inner/missing/a"
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/inner"
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/inner/x"
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/inner"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/inner/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "inner",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/.cfg"
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/missing/a"
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/x"
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": ".",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "~",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "~weird",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/.cfg"
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/missing/a"
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/x"
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/real/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "<root>/home/../real",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/.cfg"
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/missing/a"
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/x"
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "/usr/../",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~//",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/x",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~//x",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/./x",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../x",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~/.cfg",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï/.cfg"
+   }
+  },
+  {
+   "in": {
+    "text": "~/config.toml",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï/config.toml"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/real"
+   }
+  },
+  {
+   "in": {
+    "text": "~/../real/sub",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/real/sub"
+   }
+  },
+  {
+   "in": {
+    "text": "~/missing/a",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï/missing/a"
+   }
+  },
+  {
+   "in": {
+    "text": "~x",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/x",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~nosuchuseraiia/",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "./~",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "./~/x",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï/x"
+   }
+  },
+  {
+   "in": {
+    "text": ".//~",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~"
+   }
+  },
+  {
+   "in": {
+    "text": "a/~/x",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/a/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~~",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~ ",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": " ~",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~"
+   }
+  },
+  {
+   "in": {
+    "text": " ~/x",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ ~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "~\t",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "/~",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "/~/x",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~/x"
+   }
+  },
+  {
+   "in": {
+    "text": "<root>/~",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/~"
+   }
+  },
+  {
+   "in": {
+    "text": "//~",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "/~"
+   }
+  },
+  {
+   "in": {
+    "text": "~\u0000x",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "~/\u0000",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "ünï",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~/ünï",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/ünï/ünï"
+   }
+  },
+  {
+   "in": {
+    "text": "~ünï",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "error": true
+   }
+  },
+  {
+   "in": {
+    "text": "",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd"
+   }
+  },
+  {
+   "in": {
+    "text": "plain",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain"
+   }
+  },
+  {
+   "in": {
+    "text": "plain/~",
+    "home": "ünï",
+    "cwd": "cwd"
+   },
+   "out": {
+    "path": "<root>/cwd/plain/~"
+   }
+  }
+ ],
+ "name": {
+  "posix": [
+   [
+    "",
+    ""
+   ],
+   [
+    ".",
+    ""
+   ],
+   [
+    "..",
+    ".."
+   ],
+   [
+    "...",
+    "..."
+   ],
+   [
+    "/",
+    ""
+   ],
+   [
+    "//",
+    ""
+   ],
+   [
+    "a",
+    "a"
+   ],
+   [
+    "a/",
+    "a"
+   ],
+   [
+    "a/.",
+    "a"
+   ],
+   [
+    "a/..",
+    ".."
+   ],
+   [
+    "a//b",
+    "b"
+   ],
+   [
+    "a/./b",
+    "b"
+   ],
+   [
+    "/a",
+    "a"
+   ],
+   [
+    "//a",
+    "a"
+   ],
+   [
+    "///a",
+    "a"
+   ],
+   [
+    "/a/b/",
+    "b"
+   ],
+   [
+    "/usr/bin/code",
+    "code"
+   ],
+   [
+    "/usr/bin/code.cmd",
+    "code.cmd"
+   ],
+   [
+    "./code",
+    "code"
+   ],
+   [
+    "~",
+    "~"
+   ],
+   [
+    "~/x",
+    "x"
+   ],
+   [
+    "a b/c d",
+    "c d"
+   ],
+   [
+    "ünï/çødé",
+    "çødé"
+   ],
+   [
+    "x.tar.gz",
+    "x.tar.gz"
+   ],
+   [
+    ".hidden",
+    ".hidden"
+   ],
+   [
+    "dir/.hidden/",
+    ".hidden"
+   ],
+   [
+    "C:",
+    "C:"
+   ],
+   [
+    "C:a",
+    "C:a"
+   ],
+   [
+    "C:/",
+    "C:"
+   ],
+   [
+    "C:/a",
+    "a"
+   ],
+   [
+    "C:\\",
+    "C:\\"
+   ],
+   [
+    "C:\\a",
+    "C:\\a"
+   ],
+   [
+    "C:\\a\\b.exe",
+    "C:\\a\\b.exe"
+   ],
+   [
+    "C:a\\b",
+    "C:a\\b"
+   ],
+   [
+    "a\\b",
+    "a\\b"
+   ],
+   [
+    "a\\\\b",
+    "a\\\\b"
+   ],
+   [
+    "a\\.\\b",
+    "a\\.\\b"
+   ],
+   [
+    "a\\..",
+    "a\\.."
+   ],
+   [
+    "\\a",
+    "\\a"
+   ],
+   [
+    "\\\\a",
+    "\\\\a"
+   ],
+   [
+    "\\\\server\\share",
+    "\\\\server\\share"
+   ],
+   [
+    "\\\\server\\share\\",
+    "\\\\server\\share\\"
+   ],
+   [
+    "\\\\server\\share\\a",
+    "\\\\server\\share\\a"
+   ],
+   [
+    "\\\\server\\share\\a\\b.exe",
+    "\\\\server\\share\\a\\b.exe"
+   ],
+   [
+    "//server/share/a",
+    "a"
+   ],
+   [
+    "\\\\?\\C:\\a",
+    "\\\\?\\C:\\a"
+   ],
+   [
+    "\\\\?\\UNC\\server\\share\\a",
+    "\\\\?\\UNC\\server\\share\\a"
+   ],
+   [
+    "\\\\.\\device\\a",
+    "\\\\.\\device\\a"
+   ],
+   [
+    "1:a",
+    "1:a"
+   ],
+   [
+    "é:a",
+    "é:a"
+   ],
+   [
+    "a:b",
+    "a:b"
+   ],
+   [
+    "x/y\\z",
+    "y\\z"
+   ],
+   [
+    "x\\y/z.exe",
+    "z.exe"
+   ],
+   [
+    "bſY",
+    "bſY"
+   ],
+   [
+    "\u001dc",
+    "\u001dc"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "=́\u001d/　😀‍ İ",
+    "　😀‍ İ"
+   ],
+   [
+    "\u001c\r‍ \f",
+    "\u001c\r‍ \f"
+   ],
+   [
+    "１中\u001cا",
+    "１中\u001cا"
+   ],
+   [
+    "٠_😀﻿한 ",
+    "٠_😀﻿한 "
+   ],
+   [
+    "אΣ9٠c\n&Å'c",
+    "אΣ9٠c\n&Å'c"
+   ],
+   [
+    "K١<.",
+    "K١<."
+   ],
+   [
+    "İ",
+    "İ"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "😀",
+    "😀"
+   ],
+   [
+    " Σ۱\u001c'ı۱‍",
+    " Σ۱\u001c'ı۱‍"
+   ],
+   [
+    "\u001d",
+    "\u001d"
+   ],
+   [
+    " \" é",
+    " \" é"
+   ],
+   [
+    "　한 👨‍👩‍👧=/",
+    "　한 👨‍👩‍👧="
+   ],
+   [
+    "١ééb- 9Zא",
+    "١ééb- 9Zא"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    ">١􏿿١",
+    ">١􏿿١"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "1👨‍👩‍👧_😀\u001cא\u001f_",
+    "1👨‍👩‍👧_😀\u001cא\u001f_"
+   ],
+   [
+    "b1 é日本​1 א",
+    "b1 é日本​1 א"
+   ],
+   [
+    "X日本éb",
+    "X日本éb"
+   ],
+   [
+    "​éſa=\u001f\u001e١１ ",
+    "​éſa=\u001f\u001e١１ "
+   ],
+   [
+    "\u001e ٠ a",
+    "\u001e ٠ a"
+   ],
+   [
+    "‍\f　1'۱:Σ ",
+    "‍\f　1'۱:Σ "
+   ],
+   [
+    " .",
+    " ."
+   ],
+   [
+    "　ا􏿿?İ",
+    "　ا􏿿?İ"
+   ],
+   [
+    "a.<😀>\nı ́",
+    "a.<😀>\nı ́"
+   ],
+   [
+    "\u001cſ/K😀>",
+    "K😀>"
+   ],
+   [
+    "　اßX　#‍\\",
+    "　اßX　#‍\\"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "\u000b.9\u001f\r 한",
+    "\u000b.9\u001f\r 한"
+   ],
+   [
+    ">\u001c >1́中\f",
+    ">\u001c >1́中\f"
+   ],
+   [
+    "\"́=۱'􏿿",
+    "\"́=۱'􏿿"
+   ],
+   [
+    "😀😀\"日本9文 ",
+    "😀😀\"日本9文 "
+   ],
+   [
+    "\u001eXא Σ\"Y",
+    "\u001eXא Σ\"Y"
+   ],
+   [
+    "aا한X　א😀éا",
+    "aا한X　א😀éا"
+   ],
+   [
+    "Σ۱?\" א􏿿",
+    "Σ۱?\" א􏿿"
+   ],
+   [
+    "😀ſ_\u000b\f",
+    "😀ſ_\u000b\f"
+   ],
+   [
+    "۱Σ",
+    "۱Σ"
+   ],
+   [
+    ":Σ  א\u001f'中?",
+    ":Σ  א\u001f'中?"
+   ],
+   [
+    "\f>",
+    "\f>"
+   ],
+   [
+    "<א１\u001d",
+    "<א１\u001d"
+   ],
+   [
+    "􏿿ſ",
+    "􏿿ſ"
+   ],
+   [
+    "\u001e",
+    "\u001e"
+   ],
+   [
+    "İ文\f",
+    "İ文\f"
+   ],
+   [
+    " ß👨‍👩‍👧Σ👨‍👩‍👧\f é‍",
+    " ß👨‍👩‍👧Σ👨‍👩‍👧\f é‍"
+   ],
+   [
+    "é  .#",
+    "é  .#"
+   ],
+   [
+    "\f\u001c 'K \u001f",
+    "\f\u001c 'K \u001f"
+   ],
+   [
+    "\u001d١\u001f",
+    "\u001d١\u001f"
+   ],
+   [
+    "\\\u001d٠́>ſ\u000b",
+    "\\\u001d٠́>ſ\u000b"
+   ],
+   [
+    "Å /Z1\fY",
+    "Z1\fY"
+   ],
+   [
+    "İ ſ  ",
+    "İ ſ  "
+   ],
+   [
+    "﻿中éb👨‍👩‍👧",
+    "﻿中éb👨‍👩‍👧"
+   ],
+   [
+    "\u001c中9\"日本&?1-",
+    "\u001c中9\"日本&?1-"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "éÅ日本‍<\nÅ​-&",
+    "éÅ日本‍<\nÅ​-&"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "ſſ１0",
+    "ſſ１0"
+   ],
+   [
+    "۱X=a한􏿿\f",
+    "۱X=a한􏿿\f"
+   ],
+   [
+    "\"۱",
+    "\"۱"
+   ],
+   [
+    "é\u001d\f文 ١0?ı",
+    "é\u001d\f文 ١0?ı"
+   ],
+   [
+    "İ ",
+    "İ "
+   ],
+   [
+    ":<ſb",
+    ":<ſb"
+   ],
+   [
+    "\u001f한=",
+    "\u001f한="
+   ],
+   [
+    "  Ké\f0",
+    "  Ké\f0"
+   ],
+   [
+    "​\"'\n/: ",
+    ": "
+   ],
+   [
+    "\\\u001d# 日本",
+    "\\\u001d# 日本"
+   ],
+   [
+    "􏿿\u001e",
+    "􏿿\u001e"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "ſY",
+    "ſY"
+   ],
+   [
+    "文_􏿿 \"",
+    "文_􏿿 \""
+   ],
+   [
+    "﻿1ا1٠ \"\u001dΣ﻿",
+    "﻿1ا1٠ \"\u001dΣ﻿"
+   ],
+   [
+    "İ﻿é9= \u001d",
+    "İ﻿é9= \u001d"
+   ],
+   [
+    "?.9\u000bΣ\r  日本",
+    "?.9\u000bΣ\r  日本"
+   ],
+   [
+    "\u000bZé\n文",
+    "\u000bZé\n文"
+   ],
+   [
+    "中cca=_.􏿿",
+    "中cca=_.􏿿"
+   ],
+   [
+    "\\ſß😀ı",
+    "\\ſß😀ı"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    ".",
+    ""
+   ],
+   [
+    "<c#١  ",
+    "<c#١  "
+   ],
+   [
+    "  ́ا۱\u001e9<",
+    "  ́ا۱\u001e9<"
+   ],
+   [
+    "é ı١",
+    "é ı١"
+   ],
+   [
+    "文K' 한 \fá",
+    "文K' 한 \fá"
+   ],
+   [
+    "\u001cΣ́\u001f b",
+    "\u001cΣ́\u001f b"
+   ],
+   [
+    "9﻿Y",
+    "9﻿Y"
+   ],
+   [
+    " １\u001c cb\\=&1",
+    " １\u001c cb\\=&1"
+   ],
+   [
+    " \n _<ſ0\u001cſ",
+    " \n _<ſ0\u001cſ"
+   ],
+   [
+    "c':\u001f\u000b\t文 #１",
+    "c':\u001f\u000b\t文 #１"
+   ],
+   [
+    "=a ",
+    "=a "
+   ],
+   [
+    "۱0#aÅ=- ",
+    "۱0#aÅ=- "
+   ],
+   [
+    "#Å\ŕ:é>9",
+    "#Å\ŕ:é>9"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "\"\u001d ſ'\t \"",
+    "\"\u001d ſ'\t \""
+   ],
+   [
+    "01中/'é١ ",
+    "'é١ "
+   ],
+   [
+    "ا\u001d👨‍👩‍👧 \u001c\u001cé& ",
+    "ا\u001d👨‍👩‍👧 \u001c\u001cé& "
+   ],
+   [
+    "?  Å",
+    "?  Å"
+   ],
+   [
+    "٠﻿١",
+    "٠﻿١"
+   ],
+   [
+    "文ı􏿿ا١",
+    "文ı􏿿ا١"
+   ],
+   [
+    "א\n\u000b۱ 한‍\u001f  ",
+    "א\n\u000b۱ 한‍\u001f  "
+   ],
+   [
+    "́",
+    "́"
+   ],
+   [
+    "ßا=😀ſ",
+    "ßا=😀ſ"
+   ],
+   [
+    "&",
+    "&"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "́Z한\f􏿿",
+    "́Z한\f􏿿"
+   ],
+   [
+    "文\tا \f\u001d_=\u000b ",
+    "文\tا \f\u001d_=\u000b "
+   ],
+   [
+    "　İZ'１􏿿:👨‍👩‍👧 ",
+    "　İZ'１􏿿:👨‍👩‍👧 "
+   ],
+   [
+    "'اXb\u001c#ß\u001d>",
+    "'اXb\u001c#ß\u001d>"
+   ],
+   [
+    "Å \\#中=:Xé",
+    "Å \\#中=:Xé"
+   ],
+   [
+    "\u001dcbا１",
+    "\u001dcbا１"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "۱ا#٠‍ ",
+    "۱ا#٠‍ "
+   ],
+   [
+    "１  ",
+    "１  "
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "_\u001d9Y",
+    "_\u001d9Y"
+   ],
+   [
+    "9a\u001f한",
+    "9a\u001f한"
+   ],
+   [
+    "\u001c􏿿",
+    "\u001c􏿿"
+   ],
+   [
+    "\"‍-é۱&\u001c\f'",
+    "\"‍-é۱&\u001c\f'"
+   ]
+  ],
+  "windows": [
+   [
+    "",
+    ""
+   ],
+   [
+    ".",
+    ""
+   ],
+   [
+    "..",
+    ".."
+   ],
+   [
+    "...",
+    "..."
+   ],
+   [
+    "/",
+    ""
+   ],
+   [
+    "//",
+    ""
+   ],
+   [
+    "a",
+    "a"
+   ],
+   [
+    "a/",
+    "a"
+   ],
+   [
+    "a/.",
+    "a"
+   ],
+   [
+    "a/..",
+    ".."
+   ],
+   [
+    "a//b",
+    "b"
+   ],
+   [
+    "a/./b",
+    "b"
+   ],
+   [
+    "/a",
+    "a"
+   ],
+   [
+    "//a",
+    ""
+   ],
+   [
+    "///a",
+    ""
+   ],
+   [
+    "/a/b/",
+    "b"
+   ],
+   [
+    "/usr/bin/code",
+    "code"
+   ],
+   [
+    "/usr/bin/code.cmd",
+    "code.cmd"
+   ],
+   [
+    "./code",
+    "code"
+   ],
+   [
+    "~",
+    "~"
+   ],
+   [
+    "~/x",
+    "x"
+   ],
+   [
+    "a b/c d",
+    "c d"
+   ],
+   [
+    "ünï/çødé",
+    "çødé"
+   ],
+   [
+    "x.tar.gz",
+    "x.tar.gz"
+   ],
+   [
+    ".hidden",
+    ".hidden"
+   ],
+   [
+    "dir/.hidden/",
+    ".hidden"
+   ],
+   [
+    "C:",
+    ""
+   ],
+   [
+    "C:a",
+    "a"
+   ],
+   [
+    "C:/",
+    ""
+   ],
+   [
+    "C:/a",
+    "a"
+   ],
+   [
+    "C:\\",
+    ""
+   ],
+   [
+    "C:\\a",
+    "a"
+   ],
+   [
+    "C:\\a\\b.exe",
+    "b.exe"
+   ],
+   [
+    "C:a\\b",
+    "b"
+   ],
+   [
+    "a\\b",
+    "b"
+   ],
+   [
+    "a\\\\b",
+    "b"
+   ],
+   [
+    "a\\.\\b",
+    "b"
+   ],
+   [
+    "a\\..",
+    ".."
+   ],
+   [
+    "\\a",
+    "a"
+   ],
+   [
+    "\\\\a",
+    ""
+   ],
+   [
+    "\\\\server\\share",
+    ""
+   ],
+   [
+    "\\\\server\\share\\",
+    ""
+   ],
+   [
+    "\\\\server\\share\\a",
+    "a"
+   ],
+   [
+    "\\\\server\\share\\a\\b.exe",
+    "b.exe"
+   ],
+   [
+    "//server/share/a",
+    "a"
+   ],
+   [
+    "\\\\?\\C:\\a",
+    "a"
+   ],
+   [
+    "\\\\?\\UNC\\server\\share\\a",
+    "a"
+   ],
+   [
+    "\\\\.\\device\\a",
+    "a"
+   ],
+   [
+    "1:a",
+    "a"
+   ],
+   [
+    "é:a",
+    "a"
+   ],
+   [
+    "a:b",
+    "b"
+   ],
+   [
+    "x/y\\z",
+    "z"
+   ],
+   [
+    "x\\y/z.exe",
+    "z.exe"
+   ],
+   [
+    "bſY",
+    "bſY"
+   ],
+   [
+    "\u001dc",
+    "\u001dc"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "=́\u001d/　😀‍ İ",
+    "　😀‍ İ"
+   ],
+   [
+    "\u001c\r‍ \f",
+    "\u001c\r‍ \f"
+   ],
+   [
+    "１中\u001cا",
+    "１中\u001cا"
+   ],
+   [
+    "٠_😀﻿한 ",
+    "٠_😀﻿한 "
+   ],
+   [
+    "אΣ9٠c\n&Å'c",
+    "אΣ9٠c\n&Å'c"
+   ],
+   [
+    "K١<.",
+    "K١<."
+   ],
+   [
+    "İ",
+    "İ"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "😀",
+    "😀"
+   ],
+   [
+    " Σ۱\u001c'ı۱‍",
+    " Σ۱\u001c'ı۱‍"
+   ],
+   [
+    "\u001d",
+    "\u001d"
+   ],
+   [
+    " \" é",
+    " \" é"
+   ],
+   [
+    "　한 👨‍👩‍👧=/",
+    "　한 👨‍👩‍👧="
+   ],
+   [
+    "١ééb- 9Zא",
+    "١ééb- 9Zא"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    ">١􏿿١",
+    ">١􏿿١"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "1👨‍👩‍👧_😀\u001cא\u001f_",
+    "1👨‍👩‍👧_😀\u001cא\u001f_"
+   ],
+   [
+    "b1 é日本​1 א",
+    "b1 é日本​1 א"
+   ],
+   [
+    "X日本éb",
+    "X日本éb"
+   ],
+   [
+    "​éſa=\u001f\u001e١１ ",
+    "​éſa=\u001f\u001e١１ "
+   ],
+   [
+    "\u001e ٠ a",
+    "\u001e ٠ a"
+   ],
+   [
+    "‍\f　1'۱:Σ ",
+    "‍\f　1'۱:Σ "
+   ],
+   [
+    " .",
+    " ."
+   ],
+   [
+    "　ا􏿿?İ",
+    "　ا􏿿?İ"
+   ],
+   [
+    "a.<😀>\nı ́",
+    "a.<😀>\nı ́"
+   ],
+   [
+    "\u001cſ/K😀>",
+    "K😀>"
+   ],
+   [
+    "　اßX　#‍\\",
+    "　اßX　#‍"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "\u000b.9\u001f\r 한",
+    "\u000b.9\u001f\r 한"
+   ],
+   [
+    ">\u001c >1́中\f",
+    ">\u001c >1́中\f"
+   ],
+   [
+    "\"́=۱'􏿿",
+    "\"́=۱'􏿿"
+   ],
+   [
+    "😀😀\"日本9文 ",
+    "😀😀\"日本9文 "
+   ],
+   [
+    "\u001eXא Σ\"Y",
+    "\u001eXא Σ\"Y"
+   ],
+   [
+    "aا한X　א😀éا",
+    "aا한X　א😀éا"
+   ],
+   [
+    "Σ۱?\" א􏿿",
+    "Σ۱?\" א􏿿"
+   ],
+   [
+    "😀ſ_\u000b\f",
+    "😀ſ_\u000b\f"
+   ],
+   [
+    "۱Σ",
+    "۱Σ"
+   ],
+   [
+    ":Σ  א\u001f'中?",
+    ":Σ  א\u001f'中?"
+   ],
+   [
+    "\f>",
+    "\f>"
+   ],
+   [
+    "<א１\u001d",
+    "<א１\u001d"
+   ],
+   [
+    "􏿿ſ",
+    "􏿿ſ"
+   ],
+   [
+    "\u001e",
+    "\u001e"
+   ],
+   [
+    "İ文\f",
+    "İ文\f"
+   ],
+   [
+    " ß👨‍👩‍👧Σ👨‍👩‍👧\f é‍",
+    " ß👨‍👩‍👧Σ👨‍👩‍👧\f é‍"
+   ],
+   [
+    "é  .#",
+    "é  .#"
+   ],
+   [
+    "\f\u001c 'K \u001f",
+    "\f\u001c 'K \u001f"
+   ],
+   [
+    "\u001d١\u001f",
+    "\u001d١\u001f"
+   ],
+   [
+    "\\\u001d٠́>ſ\u000b",
+    "\u001d٠́>ſ\u000b"
+   ],
+   [
+    "Å /Z1\fY",
+    "Z1\fY"
+   ],
+   [
+    "İ ſ  ",
+    "İ ſ  "
+   ],
+   [
+    "﻿中éb👨‍👩‍👧",
+    "﻿中éb👨‍👩‍👧"
+   ],
+   [
+    "\u001c中9\"日本&?1-",
+    "\u001c中9\"日本&?1-"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "éÅ日本‍<\nÅ​-&",
+    "éÅ日本‍<\nÅ​-&"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "ſſ１0",
+    "ſſ１0"
+   ],
+   [
+    "۱X=a한􏿿\f",
+    "۱X=a한􏿿\f"
+   ],
+   [
+    "\"۱",
+    "\"۱"
+   ],
+   [
+    "é\u001d\f文 ١0?ı",
+    "é\u001d\f文 ١0?ı"
+   ],
+   [
+    "İ ",
+    "İ "
+   ],
+   [
+    ":<ſb",
+    ":<ſb"
+   ],
+   [
+    "\u001f한=",
+    "\u001f한="
+   ],
+   [
+    "  Ké\f0",
+    "  Ké\f0"
+   ],
+   [
+    "​\"'\n/: ",
+    ": "
+   ],
+   [
+    "\\\u001d# 日本",
+    "\u001d# 日本"
+   ],
+   [
+    "􏿿\u001e",
+    "􏿿\u001e"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "ſY",
+    "ſY"
+   ],
+   [
+    "文_􏿿 \"",
+    "文_􏿿 \""
+   ],
+   [
+    "﻿1ا1٠ \"\u001dΣ﻿",
+    "﻿1ا1٠ \"\u001dΣ﻿"
+   ],
+   [
+    "İ﻿é9= \u001d",
+    "İ﻿é9= \u001d"
+   ],
+   [
+    "?.9\u000bΣ\r  日本",
+    "?.9\u000bΣ\r  日本"
+   ],
+   [
+    "\u000bZé\n文",
+    "\u000bZé\n文"
+   ],
+   [
+    "中cca=_.􏿿",
+    "中cca=_.􏿿"
+   ],
+   [
+    "\\ſß😀ı",
+    "ſß😀ı"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    ".",
+    ""
+   ],
+   [
+    "<c#١  ",
+    "<c#١  "
+   ],
+   [
+    "  ́ا۱\u001e9<",
+    "  ́ا۱\u001e9<"
+   ],
+   [
+    "é ı١",
+    "é ı١"
+   ],
+   [
+    "文K' 한 \fá",
+    "文K' 한 \fá"
+   ],
+   [
+    "\u001cΣ́\u001f b",
+    "\u001cΣ́\u001f b"
+   ],
+   [
+    "9﻿Y",
+    "9﻿Y"
+   ],
+   [
+    " １\u001c cb\\=&1",
+    "=&1"
+   ],
+   [
+    " \n _<ſ0\u001cſ",
+    " \n _<ſ0\u001cſ"
+   ],
+   [
+    "c':\u001f\u000b\t文 #１",
+    "c':\u001f\u000b\t文 #１"
+   ],
+   [
+    "=a ",
+    "=a "
+   ],
+   [
+    "۱0#aÅ=- ",
+    "۱0#aÅ=- "
+   ],
+   [
+    "#Å\ŕ:é>9",
+    "#Å\ŕ:é>9"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "\"\u001d ſ'\t \"",
+    "\"\u001d ſ'\t \""
+   ],
+   [
+    "01中/'é١ ",
+    "'é١ "
+   ],
+   [
+    "ا\u001d👨‍👩‍👧 \u001c\u001cé& ",
+    "ا\u001d👨‍👩‍👧 \u001c\u001cé& "
+   ],
+   [
+    "?  Å",
+    "?  Å"
+   ],
+   [
+    "٠﻿١",
+    "٠﻿١"
+   ],
+   [
+    "文ı􏿿ا١",
+    "文ı􏿿ا١"
+   ],
+   [
+    "א\n\u000b۱ 한‍\u001f  ",
+    "א\n\u000b۱ 한‍\u001f  "
+   ],
+   [
+    "́",
+    "́"
+   ],
+   [
+    "ßا=😀ſ",
+    "ßا=😀ſ"
+   ],
+   [
+    "&",
+    "&"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "́Z한\f􏿿",
+    "́Z한\f􏿿"
+   ],
+   [
+    "文\tا \f\u001d_=\u000b ",
+    "文\tا \f\u001d_=\u000b "
+   ],
+   [
+    "　İZ'１􏿿:👨‍👩‍👧 ",
+    "　İZ'１􏿿:👨‍👩‍👧 "
+   ],
+   [
+    "'اXb\u001c#ß\u001d>",
+    "'اXb\u001c#ß\u001d>"
+   ],
+   [
+    "Å \\#中=:Xé",
+    "#中=:Xé"
+   ],
+   [
+    "\u001dcbا１",
+    "\u001dcbا１"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "۱ا#٠‍ ",
+    "۱ا#٠‍ "
+   ],
+   [
+    "１  ",
+    "１  "
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "_\u001d9Y",
+    "_\u001d9Y"
+   ],
+   [
+    "9a\u001f한",
+    "9a\u001f한"
+   ],
+   [
+    "\u001c􏿿",
+    "\u001c􏿿"
+   ],
+   [
+    "\"‍-é۱&\u001c\f'",
+    "\"‍-é۱&\u001c\f'"
+   ]
+  ]
+ }
+}
