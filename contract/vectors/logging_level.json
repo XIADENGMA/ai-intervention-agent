@@ -1,0 +1,9921 @@
+{
+ "constants": {
+  "valid_log_levels": [
+   "DEBUG",
+   "INFO",
+   "WARNING",
+   "ERROR",
+   "CRITICAL"
+  ],
+  "log_level_map": {
+   "DEBUG": 10,
+   "INFO": 20,
+   "WARNING": 30,
+   "ERROR": 40,
+   "CRITICAL": 50
+  },
+  "env_var": "AI_INTERVENTION_AGENT_LOG_LEVEL"
+ },
+ "level_name": [
+  {
+   "in": -3,
+   "out": "Level -3"
+  },
+  {
+   "in": -2,
+   "out": "Level -2"
+  },
+  {
+   "in": -1,
+   "out": "Level -1"
+  },
+  {
+   "in": 0,
+   "out": "NOTSET"
+  },
+  {
+   "in": 1,
+   "out": "Level 1"
+  },
+  {
+   "in": 2,
+   "out": "Level 2"
+  },
+  {
+   "in": 3,
+   "out": "Level 3"
+  },
+  {
+   "in": 4,
+   "out": "Level 4"
+  },
+  {
+   "in": 5,
+   "out": "Level 5"
+  },
+  {
+   "in": 6,
+   "out": "Level 6"
+  },
+  {
+   "in": 7,
+   "out": "Level 7"
+  },
+  {
+   "in": 8,
+   "out": "Level 8"
+  },
+  {
+   "in": 9,
+   "out": "Level 9"
+  },
+  {
+   "in": 10,
+   "out": "DEBUG"
+  },
+  {
+   "in": 11,
+   "out": "Level 11"
+  },
+  {
+   "in": 12,
+   "out": "Level 12"
+  },
+  {
+   "in": 13,
+   "out": "Level 13"
+  },
+  {
+   "in": 14,
+   "out": "Level 14"
+  },
+  {
+   "in": 15,
+   "out": "Level 15"
+  },
+  {
+   "in": 16,
+   "out": "Level 16"
+  },
+  {
+   "in": 17,
+   "out": "Level 17"
+  },
+  {
+   "in": 18,
+   "out": "Level 18"
+  },
+  {
+   "in": 19,
+   "out": "Level 19"
+  },
+  {
+   "in": 20,
+   "out": "INFO"
+  },
+  {
+   "in": 21,
+   "out": "Level 21"
+  },
+  {
+   "in": 22,
+   "out": "Level 22"
+  },
+  {
+   "in": 23,
+   "out": "Level 23"
+  },
+  {
+   "in": 24,
+   "out": "Level 24"
+  },
+  {
+   "in": 25,
+   "out": "Level 25"
+  },
+  {
+   "in": 26,
+   "out": "Level 26"
+  },
+  {
+   "in": 27,
+   "out": "Level 27"
+  },
+  {
+   "in": 28,
+   "out": "Level 28"
+  },
+  {
+   "in": 29,
+   "out": "Level 29"
+  },
+  {
+   "in": 30,
+   "out": "WARNING"
+  },
+  {
+   "in": 31,
+   "out": "Level 31"
+  },
+  {
+   "in": 32,
+   "out": "Level 32"
+  },
+  {
+   "in": 33,
+   "out": "Level 33"
+  },
+  {
+   "in": 34,
+   "out": "Level 34"
+  },
+  {
+   "in": 35,
+   "out": "Level 35"
+  },
+  {
+   "in": 36,
+   "out": "Level 36"
+  },
+  {
+   "in": 37,
+   "out": "Level 37"
+  },
+  {
+   "in": 38,
+   "out": "Level 38"
+  },
+  {
+   "in": 39,
+   "out": "Level 39"
+  },
+  {
+   "in": 40,
+   "out": "ERROR"
+  },
+  {
+   "in": 41,
+   "out": "Level 41"
+  },
+  {
+   "in": 42,
+   "out": "Level 42"
+  },
+  {
+   "in": 43,
+   "out": "Level 43"
+  },
+  {
+   "in": 44,
+   "out": "Level 44"
+  },
+  {
+   "in": 45,
+   "out": "Level 45"
+  },
+  {
+   "in": 46,
+   "out": "Level 46"
+  },
+  {
+   "in": 47,
+   "out": "Level 47"
+  },
+  {
+   "in": 48,
+   "out": "Level 48"
+  },
+  {
+   "in": 49,
+   "out": "Level 49"
+  },
+  {
+   "in": 50,
+   "out": "CRITICAL"
+  },
+  {
+   "in": 51,
+   "out": "Level 51"
+  },
+  {
+   "in": 52,
+   "out": "Level 52"
+  },
+  {
+   "in": 53,
+   "out": "Level 53"
+  },
+  {
+   "in": 54,
+   "out": "Level 54"
+  },
+  {
+   "in": 55,
+   "out": "Level 55"
+  },
+  {
+   "in": 56,
+   "out": "Level 56"
+  },
+  {
+   "in": 57,
+   "out": "Level 57"
+  },
+  {
+   "in": 58,
+   "out": "Level 58"
+  },
+  {
+   "in": 59,
+   "out": "Level 59"
+  },
+  {
+   "in": 60,
+   "out": "Level 60"
+  },
+  {
+   "in": 61,
+   "out": "Level 61"
+  },
+  {
+   "in": 62,
+   "out": "Level 62"
+  },
+  {
+   "in": 63,
+   "out": "Level 63"
+  },
+  {
+   "in": 64,
+   "out": "Level 64"
+  },
+  {
+   "in": 65,
+   "out": "Level 65"
+  },
+  {
+   "in": 66,
+   "out": "Level 66"
+  },
+  {
+   "in": 67,
+   "out": "Level 67"
+  },
+  {
+   "in": 68,
+   "out": "Level 68"
+  },
+  {
+   "in": 69,
+   "out": "Level 69"
+  },
+  {
+   "in": 70,
+   "out": "Level 70"
+  },
+  {
+   "in": 71,
+   "out": "Level 71"
+  },
+  {
+   "in": 72,
+   "out": "Level 72"
+  },
+  {
+   "in": 73,
+   "out": "Level 73"
+  },
+  {
+   "in": 74,
+   "out": "Level 74"
+  },
+  {
+   "in": 75,
+   "out": "Level 75"
+  },
+  {
+   "in": 76,
+   "out": "Level 76"
+  },
+  {
+   "in": 77,
+   "out": "Level 77"
+  },
+  {
+   "in": 78,
+   "out": "Level 78"
+  },
+  {
+   "in": 79,
+   "out": "Level 79"
+  },
+  {
+   "in": 80,
+   "out": "Level 80"
+  },
+  {
+   "in": 81,
+   "out": "Level 81"
+  },
+  {
+   "in": 82,
+   "out": "Level 82"
+  },
+  {
+   "in": 83,
+   "out": "Level 83"
+  },
+  {
+   "in": 84,
+   "out": "Level 84"
+  },
+  {
+   "in": 85,
+   "out": "Level 85"
+  },
+  {
+   "in": 86,
+   "out": "Level 86"
+  },
+  {
+   "in": 87,
+   "out": "Level 87"
+  },
+  {
+   "in": 88,
+   "out": "Level 88"
+  },
+  {
+   "in": 89,
+   "out": "Level 89"
+  },
+  {
+   "in": 90,
+   "out": "Level 90"
+  },
+  {
+   "in": 91,
+   "out": "Level 91"
+  },
+  {
+   "in": 92,
+   "out": "Level 92"
+  },
+  {
+   "in": 93,
+   "out": "Level 93"
+  },
+  {
+   "in": 94,
+   "out": "Level 94"
+  },
+  {
+   "in": 95,
+   "out": "Level 95"
+  },
+  {
+   "in": 96,
+   "out": "Level 96"
+  },
+  {
+   "in": 97,
+   "out": "Level 97"
+  },
+  {
+   "in": 98,
+   "out": "Level 98"
+  },
+  {
+   "in": 99,
+   "out": "Level 99"
+  },
+  {
+   "in": 100,
+   "out": "Level 100"
+  },
+  {
+   "in": 101,
+   "out": "Level 101"
+  },
+  {
+   "in": 102,
+   "out": "Level 102"
+  },
+  {
+   "in": 103,
+   "out": "Level 103"
+  },
+  {
+   "in": 104,
+   "out": "Level 104"
+  },
+  {
+   "in": 105,
+   "out": "Level 105"
+  },
+  {
+   "in": 106,
+   "out": "Level 106"
+  },
+  {
+   "in": 107,
+   "out": "Level 107"
+  },
+  {
+   "in": 108,
+   "out": "Level 108"
+  },
+  {
+   "in": 109,
+   "out": "Level 109"
+  },
+  {
+   "in": 110,
+   "out": "Level 110"
+  },
+  {
+   "in": 111,
+   "out": "Level 111"
+  },
+  {
+   "in": 112,
+   "out": "Level 112"
+  },
+  {
+   "in": 113,
+   "out": "Level 113"
+  },
+  {
+   "in": 114,
+   "out": "Level 114"
+  },
+  {
+   "in": 115,
+   "out": "Level 115"
+  },
+  {
+   "in": 116,
+   "out": "Level 116"
+  },
+  {
+   "in": 117,
+   "out": "Level 117"
+  },
+  {
+   "in": 118,
+   "out": "Level 118"
+  },
+  {
+   "in": 119,
+   "out": "Level 119"
+  },
+  {
+   "in": 120,
+   "out": "Level 120"
+  },
+  {
+   "in": 121,
+   "out": "Level 121"
+  },
+  {
+   "in": 122,
+   "out": "Level 122"
+  },
+  {
+   "in": 123,
+   "out": "Level 123"
+  },
+  {
+   "in": 124,
+   "out": "Level 124"
+  },
+  {
+   "in": 125,
+   "out": "Level 125"
+  },
+  {
+   "in": 126,
+   "out": "Level 126"
+  },
+  {
+   "in": 127,
+   "out": "Level 127"
+  },
+  {
+   "in": 128,
+   "out": "Level 128"
+  },
+  {
+   "in": 129,
+   "out": "Level 129"
+  }
+ ],
+ "level_mapping": [
+  [
+   "收到反馈请求",
+   10
+  ],
+  [
+   "Web UI 配置加载成功",
+   10
+  ],
+  [
+   "启动反馈界面",
+   10
+  ],
+  [
+   "Web 服务已在运行",
+   10
+  ],
+  [
+   "内容已更新",
+   20
+  ],
+  [
+   "等待用户反馈",
+   20
+  ],
+  [
+   "收到用户反馈",
+   20
+  ],
+  [
+   "服务启动失败",
+   40
+  ],
+  [
+   "配置加载失败",
+   40
+  ]
+ ],
+ "effective_level": [
+  {
+   "message": "",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "nothing to see",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "nothing to see",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "nothing to see",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "nothing to see",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "nothing to see",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "nothing to see",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "收到反馈",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "收到反馈",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "收到反馈",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "收到反馈",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "收到反馈",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "收到反馈",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "反馈请求",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "反馈请求",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "反馈请求",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "反馈请求",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "反馈请求",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "反馈请求",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "Web UI",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web UI",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "Web UI",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "Web UI",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "Web UI",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "Web UI",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "服务启动",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "服务启动",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "服务启动",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "服务启动",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "服务启动",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "服务启动",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "收到反馈请求",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "内容已更新",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "内容已更新",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "内容已更新",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "内容已更新",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "内容已更新",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "内容已更新",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败",
+   "level": 10,
+   "out": 40
+  },
+  {
+   "message": "服务启动失败",
+   "level": 20,
+   "out": 40
+  },
+  {
+   "message": "服务启动失败",
+   "level": 30,
+   "out": 40
+  },
+  {
+   "message": "服务启动失败",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "服务启动失败",
+   "level": 50,
+   "out": 40
+  },
+  {
+   "message": "服务启动失败",
+   "level": 25,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败",
+   "level": 10,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败",
+   "level": 20,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败",
+   "level": 30,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败",
+   "level": 50,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败",
+   "level": 25,
+   "out": 40
+  },
+  {
+   "message": "prefix 收到反馈请求 suffix",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "prefix 收到反馈请求 suffix",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "prefix 收到反馈请求 suffix",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "prefix 收到反馈请求 suffix",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "prefix 收到反馈请求 suffix",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "prefix 收到反馈请求 suffix",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "prefix Web UI 配置加载成功 suffix",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "prefix Web UI 配置加载成功 suffix",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "prefix Web UI 配置加载成功 suffix",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "prefix Web UI 配置加载成功 suffix",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "prefix Web UI 配置加载成功 suffix",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "prefix Web UI 配置加载成功 suffix",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "prefix 启动反馈界面 suffix",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "prefix 启动反馈界面 suffix",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "prefix 启动反馈界面 suffix",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "prefix 启动反馈界面 suffix",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "prefix 启动反馈界面 suffix",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "prefix 启动反馈界面 suffix",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "prefix Web 服务已在运行 suffix",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "prefix Web 服务已在运行 suffix",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "prefix Web 服务已在运行 suffix",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "prefix Web 服务已在运行 suffix",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "prefix Web 服务已在运行 suffix",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "prefix Web 服务已在运行 suffix",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "prefix 内容已更新 suffix",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "prefix 内容已更新 suffix",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "prefix 内容已更新 suffix",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "prefix 内容已更新 suffix",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "prefix 内容已更新 suffix",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "prefix 内容已更新 suffix",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "prefix 等待用户反馈 suffix",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "prefix 等待用户反馈 suffix",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "prefix 等待用户反馈 suffix",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "prefix 等待用户反馈 suffix",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "prefix 等待用户反馈 suffix",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "prefix 等待用户反馈 suffix",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "prefix 收到用户反馈 suffix",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "prefix 收到用户反馈 suffix",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "prefix 收到用户反馈 suffix",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "prefix 收到用户反馈 suffix",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "prefix 收到用户反馈 suffix",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "prefix 收到用户反馈 suffix",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "prefix 服务启动失败 suffix",
+   "level": 10,
+   "out": 40
+  },
+  {
+   "message": "prefix 服务启动失败 suffix",
+   "level": 20,
+   "out": 40
+  },
+  {
+   "message": "prefix 服务启动失败 suffix",
+   "level": 30,
+   "out": 40
+  },
+  {
+   "message": "prefix 服务启动失败 suffix",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "prefix 服务启动失败 suffix",
+   "level": 50,
+   "out": 40
+  },
+  {
+   "message": "prefix 服务启动失败 suffix",
+   "level": 25,
+   "out": 40
+  },
+  {
+   "message": "prefix 配置加载失败 suffix",
+   "level": 10,
+   "out": 40
+  },
+  {
+   "message": "prefix 配置加载失败 suffix",
+   "level": 20,
+   "out": 40
+  },
+  {
+   "message": "prefix 配置加载失败 suffix",
+   "level": 30,
+   "out": 40
+  },
+  {
+   "message": "prefix 配置加载失败 suffix",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "prefix 配置加载失败 suffix",
+   "level": 50,
+   "out": 40
+  },
+  {
+   "message": "prefix 配置加载失败 suffix",
+   "level": 25,
+   "out": 40
+  },
+  {
+   "message": "收到反馈请求\n收到反馈请求",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求\n收到反馈请求",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求\n收到反馈请求",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求\n收到反馈请求",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求\n收到反馈请求",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求\n收到反馈请求",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功\nWeb UI 配置加载成功",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功\nWeb UI 配置加载成功",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功\nWeb UI 配置加载成功",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功\nWeb UI 配置加载成功",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功\nWeb UI 配置加载成功",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功\nWeb UI 配置加载成功",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面\n启动反馈界面",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面\n启动反馈界面",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面\n启动反馈界面",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面\n启动反馈界面",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面\n启动反馈界面",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面\n启动反馈界面",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行\nWeb 服务已在运行",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行\nWeb 服务已在运行",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行\nWeb 服务已在运行",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行\nWeb 服务已在运行",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行\nWeb 服务已在运行",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行\nWeb 服务已在运行",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "内容已更新\n内容已更新",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "内容已更新\n内容已更新",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "内容已更新\n内容已更新",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "内容已更新\n内容已更新",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "内容已更新\n内容已更新",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "内容已更新\n内容已更新",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈\n等待用户反馈",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈\n等待用户反馈",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈\n等待用户反馈",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈\n等待用户反馈",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈\n等待用户反馈",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈\n等待用户反馈",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈\n收到用户反馈",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈\n收到用户反馈",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈\n收到用户反馈",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈\n收到用户反馈",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈\n收到用户反馈",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈\n收到用户反馈",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败\n服务启动失败",
+   "level": 10,
+   "out": 40
+  },
+  {
+   "message": "服务启动失败\n服务启动失败",
+   "level": 20,
+   "out": 40
+  },
+  {
+   "message": "服务启动失败\n服务启动失败",
+   "level": 30,
+   "out": 40
+  },
+  {
+   "message": "服务启动失败\n服务启动失败",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "服务启动失败\n服务启动失败",
+   "level": 50,
+   "out": 40
+  },
+  {
+   "message": "服务启动失败\n服务启动失败",
+   "level": 25,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败\n配置加载失败",
+   "level": 10,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败\n配置加载失败",
+   "level": 20,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败\n配置加载失败",
+   "level": 30,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败\n配置加载失败",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败\n配置加载失败",
+   "level": 50,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败\n配置加载失败",
+   "level": 25,
+   "out": 40
+  },
+  {
+   "message": "收到反馈请求 then Web UI 配置加载成功",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then Web UI 配置加载成功",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then Web UI 配置加载成功",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then Web UI 配置加载成功",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then Web UI 配置加载成功",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then Web UI 配置加载成功",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 启动反馈界面",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 启动反馈界面",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 启动反馈界面",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 启动反馈界面",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 启动反馈界面",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 启动反馈界面",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then Web 服务已在运行",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then Web 服务已在运行",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then Web 服务已在运行",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then Web 服务已在运行",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then Web 服务已在运行",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then Web 服务已在运行",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 内容已更新",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 内容已更新",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 内容已更新",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 内容已更新",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 内容已更新",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 内容已更新",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 等待用户反馈",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 等待用户反馈",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 等待用户反馈",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 等待用户反馈",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 等待用户反馈",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 等待用户反馈",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 收到用户反馈",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 收到用户反馈",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 收到用户反馈",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 收到用户反馈",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 收到用户反馈",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 收到用户反馈",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 服务启动失败",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 服务启动失败",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 服务启动失败",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 服务启动失败",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 服务启动失败",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 服务启动失败",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 配置加载失败",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 配置加载失败",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 配置加载失败",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 配置加载失败",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 配置加载失败",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "收到反馈请求 then 配置加载失败",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 收到反馈请求",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 收到反馈请求",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 收到反馈请求",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 收到反馈请求",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 收到反馈请求",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 收到反馈请求",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 启动反馈界面",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 启动反馈界面",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 启动反馈界面",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 启动反馈界面",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 启动反馈界面",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 启动反馈界面",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then Web 服务已在运行",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then Web 服务已在运行",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then Web 服务已在运行",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then Web 服务已在运行",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then Web 服务已在运行",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then Web 服务已在运行",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 内容已更新",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 内容已更新",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 内容已更新",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 内容已更新",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 内容已更新",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 内容已更新",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 等待用户反馈",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 等待用户反馈",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 等待用户反馈",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 等待用户反馈",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 等待用户反馈",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 等待用户反馈",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 收到用户反馈",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 收到用户反馈",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 收到用户反馈",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 收到用户反馈",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 收到用户反馈",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 收到用户反馈",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 服务启动失败",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 服务启动失败",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 服务启动失败",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 服务启动失败",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 服务启动失败",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 服务启动失败",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 配置加载失败",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 配置加载失败",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 配置加载失败",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 配置加载失败",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 配置加载失败",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web UI 配置加载成功 then 配置加载失败",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 收到反馈请求",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 收到反馈请求",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 收到反馈请求",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 收到反馈请求",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 收到反馈请求",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 收到反馈请求",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then Web UI 配置加载成功",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then Web UI 配置加载成功",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then Web UI 配置加载成功",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then Web UI 配置加载成功",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then Web UI 配置加载成功",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then Web UI 配置加载成功",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then Web 服务已在运行",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then Web 服务已在运行",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then Web 服务已在运行",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then Web 服务已在运行",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then Web 服务已在运行",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then Web 服务已在运行",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 内容已更新",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 内容已更新",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 内容已更新",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 内容已更新",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 内容已更新",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 内容已更新",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 等待用户反馈",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 等待用户反馈",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 等待用户反馈",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 等待用户反馈",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 等待用户反馈",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 等待用户反馈",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 收到用户反馈",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 收到用户反馈",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 收到用户反馈",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 收到用户反馈",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 收到用户反馈",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 收到用户反馈",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 服务启动失败",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 服务启动失败",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 服务启动失败",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 服务启动失败",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 服务启动失败",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 服务启动失败",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 配置加载失败",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 配置加载失败",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 配置加载失败",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 配置加载失败",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 配置加载失败",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "启动反馈界面 then 配置加载失败",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 收到反馈请求",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 收到反馈请求",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 收到反馈请求",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 收到反馈请求",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 收到反馈请求",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 收到反馈请求",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then Web UI 配置加载成功",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then Web UI 配置加载成功",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then Web UI 配置加载成功",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then Web UI 配置加载成功",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then Web UI 配置加载成功",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then Web UI 配置加载成功",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 启动反馈界面",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 启动反馈界面",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 启动反馈界面",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 启动反馈界面",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 启动反馈界面",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 启动反馈界面",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 内容已更新",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 内容已更新",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 内容已更新",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 内容已更新",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 内容已更新",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 内容已更新",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 等待用户反馈",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 等待用户反馈",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 等待用户反馈",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 等待用户反馈",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 等待用户反馈",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 等待用户反馈",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 收到用户反馈",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 收到用户反馈",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 收到用户反馈",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 收到用户反馈",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 收到用户反馈",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 收到用户反馈",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 服务启动失败",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 服务启动失败",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 服务启动失败",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 服务启动失败",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 服务启动失败",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 服务启动失败",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 配置加载失败",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 配置加载失败",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 配置加载失败",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 配置加载失败",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 配置加载失败",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "Web 服务已在运行 then 配置加载失败",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then 收到反馈请求",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then 收到反馈请求",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then 收到反馈请求",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then 收到反馈请求",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then 收到反馈请求",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then 收到反馈请求",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then Web UI 配置加载成功",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then Web UI 配置加载成功",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then Web UI 配置加载成功",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then Web UI 配置加载成功",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then Web UI 配置加载成功",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then Web UI 配置加载成功",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then 启动反馈界面",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then 启动反馈界面",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then 启动反馈界面",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then 启动反馈界面",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then 启动反馈界面",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then 启动反馈界面",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then Web 服务已在运行",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then Web 服务已在运行",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then Web 服务已在运行",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then Web 服务已在运行",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then Web 服务已在运行",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then Web 服务已在运行",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "内容已更新 then 等待用户反馈",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 等待用户反馈",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 等待用户反馈",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 等待用户反馈",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 等待用户反馈",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 等待用户反馈",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 收到用户反馈",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 收到用户反馈",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 收到用户反馈",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 收到用户反馈",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 收到用户反馈",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 收到用户反馈",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 服务启动失败",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 服务启动失败",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 服务启动失败",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 服务启动失败",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 服务启动失败",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 服务启动失败",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 配置加载失败",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 配置加载失败",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 配置加载失败",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 配置加载失败",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 配置加载失败",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "内容已更新 then 配置加载失败",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 收到反馈请求",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then 收到反馈请求",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then 收到反馈请求",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then 收到反馈请求",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then 收到反馈请求",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then 收到反馈请求",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then Web UI 配置加载成功",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then Web UI 配置加载成功",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then Web UI 配置加载成功",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then Web UI 配置加载成功",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then Web UI 配置加载成功",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then Web UI 配置加载成功",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then 启动反馈界面",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then 启动反馈界面",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then 启动反馈界面",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then 启动反馈界面",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then 启动反馈界面",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then 启动反馈界面",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then Web 服务已在运行",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then Web 服务已在运行",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then Web 服务已在运行",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then Web 服务已在运行",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then Web 服务已在运行",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then Web 服务已在运行",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "等待用户反馈 then 内容已更新",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 内容已更新",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 内容已更新",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 内容已更新",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 内容已更新",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 内容已更新",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 收到用户反馈",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 收到用户反馈",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 收到用户反馈",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 收到用户反馈",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 收到用户反馈",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 收到用户反馈",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 服务启动失败",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 服务启动失败",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 服务启动失败",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 服务启动失败",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 服务启动失败",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 服务启动失败",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 配置加载失败",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 配置加载失败",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 配置加载失败",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 配置加载失败",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 配置加载失败",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "等待用户反馈 then 配置加载失败",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 收到反馈请求",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then 收到反馈请求",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then 收到反馈请求",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then 收到反馈请求",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then 收到反馈请求",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then 收到反馈请求",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then Web UI 配置加载成功",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then Web UI 配置加载成功",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then Web UI 配置加载成功",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then Web UI 配置加载成功",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then Web UI 配置加载成功",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then Web UI 配置加载成功",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then 启动反馈界面",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then 启动反馈界面",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then 启动反馈界面",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then 启动反馈界面",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then 启动反馈界面",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then 启动反馈界面",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then Web 服务已在运行",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then Web 服务已在运行",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then Web 服务已在运行",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then Web 服务已在运行",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then Web 服务已在运行",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then Web 服务已在运行",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "收到用户反馈 then 内容已更新",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 内容已更新",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 内容已更新",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 内容已更新",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 内容已更新",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 内容已更新",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 等待用户反馈",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 等待用户反馈",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 等待用户反馈",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 等待用户反馈",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 等待用户反馈",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 等待用户反馈",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 服务启动失败",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 服务启动失败",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 服务启动失败",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 服务启动失败",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 服务启动失败",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 服务启动失败",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 配置加载失败",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 配置加载失败",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 配置加载失败",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 配置加载失败",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 配置加载失败",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "收到用户反馈 then 配置加载失败",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 收到反馈请求",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then 收到反馈请求",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then 收到反馈请求",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then 收到反馈请求",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then 收到反馈请求",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then 收到反馈请求",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then Web UI 配置加载成功",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then Web UI 配置加载成功",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then Web UI 配置加载成功",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then Web UI 配置加载成功",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then Web UI 配置加载成功",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then Web UI 配置加载成功",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then 启动反馈界面",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then 启动反馈界面",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then 启动反馈界面",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then 启动反馈界面",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then 启动反馈界面",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then 启动反馈界面",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then Web 服务已在运行",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then Web 服务已在运行",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then Web 服务已在运行",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then Web 服务已在运行",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then Web 服务已在运行",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then Web 服务已在运行",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "服务启动失败 then 内容已更新",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 内容已更新",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 内容已更新",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 内容已更新",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 内容已更新",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 内容已更新",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 等待用户反馈",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 等待用户反馈",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 等待用户反馈",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 等待用户反馈",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 等待用户反馈",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 等待用户反馈",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 收到用户反馈",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 收到用户反馈",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 收到用户反馈",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 收到用户反馈",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 收到用户反馈",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 收到用户反馈",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "服务启动失败 then 配置加载失败",
+   "level": 10,
+   "out": 40
+  },
+  {
+   "message": "服务启动失败 then 配置加载失败",
+   "level": 20,
+   "out": 40
+  },
+  {
+   "message": "服务启动失败 then 配置加载失败",
+   "level": 30,
+   "out": 40
+  },
+  {
+   "message": "服务启动失败 then 配置加载失败",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "服务启动失败 then 配置加载失败",
+   "level": 50,
+   "out": 40
+  },
+  {
+   "message": "服务启动失败 then 配置加载失败",
+   "level": 25,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败 then 收到反馈请求",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then 收到反馈请求",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then 收到反馈请求",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then 收到反馈请求",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then 收到反馈请求",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then 收到反馈请求",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then Web UI 配置加载成功",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then Web UI 配置加载成功",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then Web UI 配置加载成功",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then Web UI 配置加载成功",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then Web UI 配置加载成功",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then Web UI 配置加载成功",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then 启动反馈界面",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then 启动反馈界面",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then 启动反馈界面",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then 启动反馈界面",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then 启动反馈界面",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then 启动反馈界面",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then Web 服务已在运行",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then Web 服务已在运行",
+   "level": 20,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then Web 服务已在运行",
+   "level": 30,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then Web 服务已在运行",
+   "level": 40,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then Web 服务已在运行",
+   "level": 50,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then Web 服务已在运行",
+   "level": 25,
+   "out": 10
+  },
+  {
+   "message": "配置加载失败 then 内容已更新",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 内容已更新",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 内容已更新",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 内容已更新",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 内容已更新",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 内容已更新",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 等待用户反馈",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 等待用户反馈",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 等待用户反馈",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 等待用户反馈",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 等待用户反馈",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 等待用户反馈",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 收到用户反馈",
+   "level": 10,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 收到用户反馈",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 收到用户反馈",
+   "level": 30,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 收到用户反馈",
+   "level": 40,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 收到用户反馈",
+   "level": 50,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 收到用户反馈",
+   "level": 25,
+   "out": 20
+  },
+  {
+   "message": "配置加载失败 then 服务启动失败",
+   "level": 10,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败 then 服务启动失败",
+   "level": 20,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败 then 服务启动失败",
+   "level": 30,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败 then 服务启动失败",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败 then 服务启动失败",
+   "level": 50,
+   "out": 40
+  },
+  {
+   "message": "配置加载失败 then 服务启动失败",
+   "level": 25,
+   "out": 40
+  },
+  {
+   "message": "_􏿿 ıc_\t﻿\r Zß",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "_􏿿 ıc_\t﻿\r Zß",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "_􏿿 ıc_\t﻿\r Zß",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "_􏿿 ıc_\t﻿\r Zß",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "_􏿿 ıc_\t﻿\r Zß",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "_􏿿 ıc_\t﻿\r Zß",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "\t日本\r​👨‍👩‍👧ſb\":\f<􏿿\t ",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "\t日本\r​👨‍👩‍👧ſb\":\f<􏿿\t ",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "\t日本\r​👨‍👩‍👧ſb\":\f<􏿿\t ",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "\t日本\r​👨‍👩‍👧ſb\":\f<􏿿\t ",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "\t日本\r​👨‍👩‍👧ſb\":\f<􏿿\t ",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "\t日本\r​👨‍👩‍👧ſb\":\f<􏿿\t ",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": ">>-\rcé‍\u001e　Z?\u001cı ",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": ">>-\rcé‍\u001e　Z?\u001cı ",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": ">>-\rcé‍\u001e　Z?\u001cı ",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": ">>-\rcé‍\u001e　Z?\u001cı ",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": ">>-\rcé‍\u001e　Z?\u001cı ",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": ">>-\rcé‍\u001e　Z?\u001cı ",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "#\\1﻿Σ=\u001d􏿿'_a",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "#\\1﻿Σ=\u001d􏿿'_a",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "#\\1﻿Σ=\u001d􏿿'_a",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "#\\1﻿Σ=\u001d􏿿'_a",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "#\\1﻿Σ=\u001d􏿿'_a",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "#\\1﻿Σ=\u001d􏿿'_a",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": " é= \\Σ 9",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": " é= \\Σ 9",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": " é= \\Σ 9",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": " é= \\Σ 9",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": " é= \\Σ 9",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": " é= \\Σ 9",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "\u000b'\n\n\u001eY１ ",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "\u000b'\n\n\u001eY１ ",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "\u000b'\n\n\u001eY１ ",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "\u000b'\n\n\u001eY１ ",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "\u000b'\n\n\u001eY１ ",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "\u000b'\n\n\u001eY１ ",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "文é 👨‍👩‍👧K-:-",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "文é 👨‍👩‍👧K-:-",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "文é 👨‍👩‍👧K-:-",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "文é 👨‍👩‍👧K-:-",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "文é 👨‍👩‍👧K-:-",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "文é 👨‍👩‍👧K-:-",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "\u000b한 ?\u001e:a1<ßK:Z Å‍",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "\u000b한 ?\u001e:a1<ßK:Z Å‍",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "\u000b한 ?\u001e:a1<ßK:Z Å‍",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "\u000b한 ?\u001e:a1<ßK:Z Å‍",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "\u000b한 ?\u001e:a1<ßK:Z Å‍",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "\u000b한 ?\u001e:a1<ßK:Z Å‍",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "ا& ?bY١ ı0X>\"한b ",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "ا& ?bY١ ı0X>\"한b ",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "ا& ?bY١ ı0X>\"한b ",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "ا& ?bY١ ı0X>\"한b ",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "ا& ?bY١ ı0X>\"한b ",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "ا& ?bY١ ı0X>\"한b ",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "👨‍👩‍👧:",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "👨‍👩‍👧:",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "👨‍👩‍👧:",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "👨‍👩‍👧:",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "👨‍👩‍👧:",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "👨‍👩‍👧:",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "Yé",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Yé",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "Yé",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "Yé",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "Yé",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "Yé",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "﻿​",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "﻿​",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "﻿​",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "﻿​",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "﻿​",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "﻿​",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "́ 􏿿ا<۱- Zb  \u001d",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "́ 􏿿ا<۱- Zb  \u001d",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "́ 􏿿ا<۱- Zb  \u001d",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "́ 􏿿ا<۱- Zb  \u001d",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "́ 􏿿ا<۱- Zb  \u001d",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "́ 􏿿ا<۱- Zb  \u001d",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "'\r.İ9 9&۱ ​́",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "'\r.İ9 9&۱ ​́",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "'\r.İ9 9&۱ ​́",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "'\r.İ9 9&۱ ​́",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "'\r.İ9 9&۱ ​́",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "'\r.İ9 9&۱ ​́",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "_  -",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "_  -",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "_  -",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "_  -",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "_  -",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "_  -",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": " \f.",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": " \f.",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": " \f.",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": " \f.",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": " \f.",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": " \f.",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "<X文\n_",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "<X文\n_",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "<X文\n_",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "<X文\n_",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "<X文\n_",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "<X文\n_",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "😀\u001c",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "😀\u001c",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "😀\u001c",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "😀\u001c",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "😀\u001c",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "😀\u001c",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "﻿",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "﻿",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "﻿",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "﻿",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "﻿",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "﻿",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "\u001e ٠.ß_b١9",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "\u001e ٠.ß_b١9",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "\u001e ٠.ß_b١9",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "\u001e ٠.ß_b١9",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "\u001e ٠.ß_b١9",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "\u001e ٠.ß_b١9",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "文.-c\f１ _👨‍👩‍👧１9",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "文.-c\f１ _👨‍👩‍👧１9",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "文.-c\f１ _👨‍👩‍👧１9",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "文.-c\f１ _👨‍👩‍👧１9",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "文.-c\f１ _👨‍👩‍👧１9",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "文.-c\f１ _👨‍👩‍👧１9",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "中\u001d한\"=a",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "中\u001d한\"=a",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "中\u001d한\"=a",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "中\u001d한\"=a",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "中\u001d한\"=a",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "中\u001d한\"=a",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "​:&﻿İ\u001e한́",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "​:&﻿İ\u001e한́",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "​:&﻿İ\u001e한́",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "​:&﻿İ\u001e한́",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "​:&﻿İ\u001e한́",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "​:&﻿İ\u001e한́",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "日本",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "日本",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "日本",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "日本",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "日本",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "日本",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "é",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "é",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "é",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "é",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "é",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "é",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "X é٠ ۱日本",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "X é٠ ۱日本",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "X é٠ ۱日本",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "X é٠ ۱日本",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "X é٠ ۱日本",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "X é٠ ۱日本",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "👨‍👩‍👧́b 1Σ?/",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "👨‍👩‍👧́b 1Σ?/",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "👨‍👩‍👧́b 1Σ?/",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "👨‍👩‍👧́b 1Σ?/",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "👨‍👩‍👧́b 1Σ?/",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "👨‍👩‍👧́b 1Σ?/",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "9 İ1􏿿\u001f K é-​",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "9 İ1􏿿\u001f K é-​",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "9 İ1􏿿\u001f K é-​",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "9 İ1􏿿\u001f K é-​",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "9 İ1􏿿\u001f K é-​",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "9 İ1􏿿\u001f K é-​",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "👨‍👩‍👧ا K'Åı:👨‍👩‍👧Åé\fX ?",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "👨‍👩‍👧ا K'Åı:👨‍👩‍👧Åé\fX ?",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "👨‍👩‍👧ا K'Åı:👨‍👩‍👧Åé\fX ?",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "👨‍👩‍👧ا K'Åı:👨‍👩‍👧Åé\fX ?",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "👨‍👩‍👧ا K'Åı:👨‍👩‍👧Åé\fX ?",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "👨‍👩‍👧ا K'Åı:👨‍👩‍👧Åé\fX ?",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "Z9",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "Z9",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "Z9",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "Z9",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "Z9",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "Z9",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "‍﻿K/",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "‍﻿K/",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "‍﻿K/",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "‍﻿K/",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "‍﻿K/",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "‍﻿K/",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "İ= 1'",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "İ= 1'",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "İ= 1'",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "İ= 1'",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "İ= 1'",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "İ= 1'",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "   אÅ",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "   אÅ",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "   אÅ",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "   אÅ",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "   אÅ",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "   אÅ",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "１<Y",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "１<Y",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "１<Y",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "１<Y",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "１<Y",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "１<Y",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "\u000bא.́﻿‍\u000b١&#ا",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "\u000bא.́﻿‍\u000b١&#ا",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "\u000bא.́﻿‍\u000b١&#ا",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "\u000bא.́﻿‍\u000b١&#ا",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "\u000bא.́﻿‍\u000b١&#ا",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "\u000bא.́﻿‍\u000b١&#ا",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "ſ 　aKı'􏿿﻿ı?۱א",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "ſ 　aKı'􏿿﻿ı?۱א",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "ſ 　aKı'􏿿﻿ı?۱א",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "ſ 　aKı'􏿿﻿ı?۱א",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "ſ 　aKı'􏿿﻿ı?۱א",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "ſ 　aKı'􏿿﻿ı?۱א",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": " b\rאſ<",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": " b\rאſ<",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": " b\rאſ<",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": " b\rאſ<",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": " b\rאſ<",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": " b\rאſ<",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": " ٠ß\"1אc﻿9",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": " ٠ß\"1אc﻿9",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": " ٠ß\"1אc﻿9",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": " ٠ß\"1אc﻿9",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": " ٠ß\"1אc﻿9",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": " ٠ß\"1אc﻿9",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "‍",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "‍",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "‍",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "‍",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "‍",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "‍",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "\u001d&",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "\u001d&",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "\u001d&",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "\u001d&",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "\u001d&",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "\u001d&",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "한 日本‍􏿿  ſé٠😀",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "한 日本‍􏿿  ſé٠😀",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "한 日本‍􏿿  ſé٠😀",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "한 日本‍􏿿  ſé٠😀",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "한 日本‍􏿿  ſé٠😀",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "한 日本‍􏿿  ſé٠😀",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "\\<​٠",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "\\<​٠",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "\\<​٠",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "\\<​٠",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "\\<​٠",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "\\<​٠",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "& \u001d文Xcا. #\u001e",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "& \u001d文Xcا. #\u001e",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "& \u001d文Xcا. #\u001e",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "& \u001d文Xcا. #\u001e",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "& \u001d文Xcا. #\u001e",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "& \u001d文Xcا. #\u001e",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": ".‍b́",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": ".‍b́",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": ".‍b́",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": ".‍b́",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": ".‍b́",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": ".‍b́",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "\nİ.Zé\\Σ😀ı",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "\nİ.Zé\\Σ😀ı",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "\nİ.Zé\\Σ😀ı",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "\nİ.Zé\\Σ😀ı",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "\nİ.Zé\\Σ😀ı",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "\nİ.Zé\\Σ😀ı",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": ">0>\t?Xא_１ ",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": ">0>\t?Xא_１ ",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": ">0>\t?Xא_１ ",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": ">0>\t?Xא_１ ",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": ">0>\t?Xא_１ ",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": ">0>\t?Xא_１ ",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "'<Y ​:bY􏿿 é\"\u000bß:K",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "'<Y ​:bY􏿿 é\"\u000bß:K",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "'<Y ​:bY􏿿 é\"\u000bß:K",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "'<Y ​:bY􏿿 é\"\u000bß:K",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "'<Y ​:bY􏿿 é\"\u000bß:K",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "'<Y ​:bY􏿿 é\"\u000bß:K",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "\r文",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "\r文",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "\r文",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "\r文",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "\r文",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "\r文",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "\u000b文\u000b. a#c　　\fא\"",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "\u000b文\u000b. a#c　　\fא\"",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "\u000b文\u000b. a#c　　\fא\"",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "\u000b文\u000b. a#c　　\fא\"",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "\u000b文\u000b. a#c　　\fא\"",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "\u000b文\u000b. a#c　　\fא\"",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": " <😀- X",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": " <😀- X",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": " <😀- X",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": " <😀- X",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": " <😀- X",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": " <😀- X",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": " ́",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": " ́",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": " ́",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": " ́",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": " ́",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": " ́",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "? -Σ&👨‍👩‍👧 <אb91",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "? -Σ&👨‍👩‍👧 <אb91",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "? -Σ&👨‍👩‍👧 <אb91",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "? -Σ&👨‍👩‍👧 <אb91",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "? -Σ&👨‍👩‍👧 <אb91",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "? -Σ&👨‍👩‍👧 <אb91",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "א\u001c ",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "א\u001c ",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "א\u001c ",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "א\u001c ",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "א\u001c ",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "א\u001c ",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": " ı日本",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": " ı日本",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": " ı日本",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": " ı日本",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": " ı日本",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": " ı日本",
+   "level": 25,
+   "out": 25
+  },
+  {
+   "message": "X\u001d: ıا c&中ß ٠",
+   "level": 10,
+   "out": 10
+  },
+  {
+   "message": "X\u001d: ıا c&中ß ٠",
+   "level": 20,
+   "out": 20
+  },
+  {
+   "message": "X\u001d: ıا c&中ß ٠",
+   "level": 30,
+   "out": 30
+  },
+  {
+   "message": "X\u001d: ıا c&中ß ٠",
+   "level": 40,
+   "out": 40
+  },
+  {
+   "message": "X\u001d: ıا c&中ß ٠",
+   "level": 50,
+   "out": 50
+  },
+  {
+   "message": "X\u001d: ıا c&中ß ٠",
+   "level": 25,
+   "out": 25
+  }
+ ],
+ "resolve": [
+  {
+   "env": null,
+   "config": "WARNING",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": null,
+   "config": "warning",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": null,
+   "config": "Info",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": null,
+   "config": "DEBUG",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": null,
+   "config": "ERROR",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": null,
+   "config": "critical",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": null,
+   "config": " info",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 ' info'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": null,
+   "config": "info ",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'info '，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": null,
+   "config": "ınfo",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": null,
+   "config": "ſerror",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'ſerror'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": null,
+   "config": "İnfo",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'İnfo'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": null,
+   "config": "bogus",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'bogus'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": null,
+   "config": "",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 ''，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": null,
+   "config": "10",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 '10'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": null,
+   "config": "warn",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'warn'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": null,
+   "config": "中文",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 '中文'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "",
+   "config": "WARNING",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": "",
+   "config": "warning",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": "",
+   "config": "Info",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "",
+   "config": "DEBUG",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "",
+   "config": "ERROR",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "",
+   "config": "critical",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": "",
+   "config": " info",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 ' info'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "",
+   "config": "info ",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'info '，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "",
+   "config": "ınfo",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "",
+   "config": "ſerror",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'ſerror'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "",
+   "config": "İnfo",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'İnfo'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "",
+   "config": "bogus",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'bogus'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "",
+   "config": "",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 ''，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "",
+   "config": "10",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 '10'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "",
+   "config": "warn",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'warn'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "",
+   "config": "中文",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 '中文'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": " ",
+   "config": "WARNING",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": " ",
+   "config": "warning",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": " ",
+   "config": "Info",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " ",
+   "config": "DEBUG",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": " ",
+   "config": "ERROR",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": " ",
+   "config": "critical",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": " ",
+   "config": " info",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 ' info'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": " ",
+   "config": "info ",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'info '，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": " ",
+   "config": "ınfo",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " ",
+   "config": "ſerror",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'ſerror'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": " ",
+   "config": "İnfo",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'İnfo'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": " ",
+   "config": "bogus",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'bogus'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": " ",
+   "config": "",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 ''，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": " ",
+   "config": "10",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 '10'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": " ",
+   "config": "warn",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'warn'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": " ",
+   "config": "中文",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 '中文'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "\t\n",
+   "config": "WARNING",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": "\t\n",
+   "config": "warning",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": "\t\n",
+   "config": "Info",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "\t\n",
+   "config": "DEBUG",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "\t\n",
+   "config": "ERROR",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "\t\n",
+   "config": "critical",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": "\t\n",
+   "config": " info",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 ' info'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "\t\n",
+   "config": "info ",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'info '，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "\t\n",
+   "config": "ınfo",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "\t\n",
+   "config": "ſerror",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'ſerror'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "\t\n",
+   "config": "İnfo",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'İnfo'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "\t\n",
+   "config": "bogus",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'bogus'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "\t\n",
+   "config": "",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 ''，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "\t\n",
+   "config": "10",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 '10'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "\t\n",
+   "config": "warn",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 'warn'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "\t\n",
+   "config": "中文",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "无效的日志级别 '中文'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "debug",
+   "config": "WARNING",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "debug",
+   "config": "warning",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "debug",
+   "config": "Info",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "debug",
+   "config": "DEBUG",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "debug",
+   "config": "ERROR",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "debug",
+   "config": "critical",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "debug",
+   "config": " info",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "debug",
+   "config": "info ",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "debug",
+   "config": "ınfo",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "debug",
+   "config": "ſerror",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "debug",
+   "config": "İnfo",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "debug",
+   "config": "bogus",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "debug",
+   "config": "",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "debug",
+   "config": "10",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "debug",
+   "config": "warn",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "debug",
+   "config": "中文",
+   "out": {
+    "level": "DEBUG",
+    "notices": []
+   }
+  },
+  {
+   "env": "INFO",
+   "config": "WARNING",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "INFO",
+   "config": "warning",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "INFO",
+   "config": "Info",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "INFO",
+   "config": "DEBUG",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "INFO",
+   "config": "ERROR",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "INFO",
+   "config": "critical",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "INFO",
+   "config": " info",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "INFO",
+   "config": "info ",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "INFO",
+   "config": "ınfo",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "INFO",
+   "config": "ſerror",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "INFO",
+   "config": "İnfo",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "INFO",
+   "config": "bogus",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "INFO",
+   "config": "",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "INFO",
+   "config": "10",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "INFO",
+   "config": "warn",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "INFO",
+   "config": "中文",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " warning ",
+   "config": "WARNING",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": " warning ",
+   "config": "warning",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": " warning ",
+   "config": "Info",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": " warning ",
+   "config": "DEBUG",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": " warning ",
+   "config": "ERROR",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": " warning ",
+   "config": "critical",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": " warning ",
+   "config": " info",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": " warning ",
+   "config": "info ",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": " warning ",
+   "config": "ınfo",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": " warning ",
+   "config": "ſerror",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": " warning ",
+   "config": "İnfo",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": " warning ",
+   "config": "bogus",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": " warning ",
+   "config": "",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": " warning ",
+   "config": "10",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": " warning ",
+   "config": "warn",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": " warning ",
+   "config": "中文",
+   "out": {
+    "level": "WARNING",
+    "notices": []
+   }
+  },
+  {
+   "env": "Error\n",
+   "config": "WARNING",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "Error\n",
+   "config": "warning",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "Error\n",
+   "config": "Info",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "Error\n",
+   "config": "DEBUG",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "Error\n",
+   "config": "ERROR",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "Error\n",
+   "config": "critical",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "Error\n",
+   "config": " info",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "Error\n",
+   "config": "info ",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "Error\n",
+   "config": "ınfo",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "Error\n",
+   "config": "ſerror",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "Error\n",
+   "config": "İnfo",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "Error\n",
+   "config": "bogus",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "Error\n",
+   "config": "",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "Error\n",
+   "config": "10",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "Error\n",
+   "config": "warn",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "Error\n",
+   "config": "中文",
+   "out": {
+    "level": "ERROR",
+    "notices": []
+   }
+  },
+  {
+   "env": "critical",
+   "config": "WARNING",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": "critical",
+   "config": "warning",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": "critical",
+   "config": "Info",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": "critical",
+   "config": "DEBUG",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": "critical",
+   "config": "ERROR",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": "critical",
+   "config": "critical",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": "critical",
+   "config": " info",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": "critical",
+   "config": "info ",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": "critical",
+   "config": "ınfo",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": "critical",
+   "config": "ſerror",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": "critical",
+   "config": "İnfo",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": "critical",
+   "config": "bogus",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": "critical",
+   "config": "",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": "critical",
+   "config": "10",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": "critical",
+   "config": "warn",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": "critical",
+   "config": "中文",
+   "out": {
+    "level": "CRITICAL",
+    "notices": []
+   }
+  },
+  {
+   "env": " info ",
+   "config": "WARNING",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info ",
+   "config": "warning",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info ",
+   "config": "Info",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info ",
+   "config": "DEBUG",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info ",
+   "config": "ERROR",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info ",
+   "config": "critical",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info ",
+   "config": " info",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info ",
+   "config": "info ",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info ",
+   "config": "ınfo",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info ",
+   "config": "ſerror",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info ",
+   "config": "İnfo",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info ",
+   "config": "bogus",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info ",
+   "config": "",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info ",
+   "config": "10",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info ",
+   "config": "warn",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info ",
+   "config": "中文",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info",
+   "config": "WARNING",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info",
+   "config": "warning",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info",
+   "config": "Info",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info",
+   "config": "DEBUG",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info",
+   "config": "ERROR",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info",
+   "config": "critical",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info",
+   "config": " info",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info",
+   "config": "info ",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info",
+   "config": "ınfo",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info",
+   "config": "ſerror",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info",
+   "config": "İnfo",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info",
+   "config": "bogus",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info",
+   "config": "",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info",
+   "config": "10",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info",
+   "config": "warn",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": " info",
+   "config": "中文",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "ınfo",
+   "config": "WARNING",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "ınfo",
+   "config": "warning",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "ınfo",
+   "config": "Info",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "ınfo",
+   "config": "DEBUG",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "ınfo",
+   "config": "ERROR",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "ınfo",
+   "config": "critical",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "ınfo",
+   "config": " info",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "ınfo",
+   "config": "info ",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "ınfo",
+   "config": "ınfo",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "ınfo",
+   "config": "ſerror",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "ınfo",
+   "config": "İnfo",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "ınfo",
+   "config": "bogus",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "ınfo",
+   "config": "",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "ınfo",
+   "config": "10",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "ınfo",
+   "config": "warn",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "ınfo",
+   "config": "中文",
+   "out": {
+    "level": "INFO",
+    "notices": []
+   }
+  },
+  {
+   "env": "ſerror",
+   "config": "WARNING",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='ſerror' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "ſerror",
+   "config": "warning",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='ſerror' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "ſerror",
+   "config": "Info",
+   "out": {
+    "level": "INFO",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='ſerror' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "ſerror",
+   "config": "DEBUG",
+   "out": {
+    "level": "DEBUG",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='ſerror' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "ſerror",
+   "config": "ERROR",
+   "out": {
+    "level": "ERROR",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='ſerror' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "ſerror",
+   "config": "critical",
+   "out": {
+    "level": "CRITICAL",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='ſerror' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "ſerror",
+   "config": " info",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='ſerror' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 ' info'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "ſerror",
+   "config": "info ",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='ſerror' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'info '，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "ſerror",
+   "config": "ınfo",
+   "out": {
+    "level": "INFO",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='ſerror' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "ſerror",
+   "config": "ſerror",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='ſerror' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'ſerror'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "ſerror",
+   "config": "İnfo",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='ſerror' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'İnfo'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "ſerror",
+   "config": "bogus",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='ſerror' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'bogus'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "ſerror",
+   "config": "",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='ſerror' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 ''，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "ſerror",
+   "config": "10",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='ſerror' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 '10'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "ſerror",
+   "config": "warn",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='ſerror' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'warn'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "ſerror",
+   "config": "中文",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='ſerror' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 '中文'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "İnfo",
+   "config": "WARNING",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='İnfo' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "İnfo",
+   "config": "warning",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='İnfo' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "İnfo",
+   "config": "Info",
+   "out": {
+    "level": "INFO",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='İnfo' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "İnfo",
+   "config": "DEBUG",
+   "out": {
+    "level": "DEBUG",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='İnfo' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "İnfo",
+   "config": "ERROR",
+   "out": {
+    "level": "ERROR",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='İnfo' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "İnfo",
+   "config": "critical",
+   "out": {
+    "level": "CRITICAL",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='İnfo' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "İnfo",
+   "config": " info",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='İnfo' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 ' info'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "İnfo",
+   "config": "info ",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='İnfo' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'info '，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "İnfo",
+   "config": "ınfo",
+   "out": {
+    "level": "INFO",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='İnfo' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "İnfo",
+   "config": "ſerror",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='İnfo' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'ſerror'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "İnfo",
+   "config": "İnfo",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='İnfo' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'İnfo'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "İnfo",
+   "config": "bogus",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='İnfo' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'bogus'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "İnfo",
+   "config": "",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='İnfo' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 ''，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "İnfo",
+   "config": "10",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='İnfo' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 '10'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "İnfo",
+   "config": "warn",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='İnfo' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'warn'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "İnfo",
+   "config": "中文",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='İnfo' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 '中文'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "bogus",
+   "config": "WARNING",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "bogus",
+   "config": "warning",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "bogus",
+   "config": "Info",
+   "out": {
+    "level": "INFO",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "bogus",
+   "config": "DEBUG",
+   "out": {
+    "level": "DEBUG",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "bogus",
+   "config": "ERROR",
+   "out": {
+    "level": "ERROR",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "bogus",
+   "config": "critical",
+   "out": {
+    "level": "CRITICAL",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "bogus",
+   "config": " info",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 ' info'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "bogus",
+   "config": "info ",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'info '，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "bogus",
+   "config": "ınfo",
+   "out": {
+    "level": "INFO",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "bogus",
+   "config": "ſerror",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'ſerror'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "bogus",
+   "config": "İnfo",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'İnfo'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "bogus",
+   "config": "bogus",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'bogus'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "bogus",
+   "config": "",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 ''，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "bogus",
+   "config": "10",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 '10'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "bogus",
+   "config": "warn",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'warn'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "bogus",
+   "config": "中文",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='bogus' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 '中文'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "warn",
+   "config": "WARNING",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='warn' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "warn",
+   "config": "warning",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='warn' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "warn",
+   "config": "Info",
+   "out": {
+    "level": "INFO",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='warn' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "warn",
+   "config": "DEBUG",
+   "out": {
+    "level": "DEBUG",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='warn' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "warn",
+   "config": "ERROR",
+   "out": {
+    "level": "ERROR",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='warn' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "warn",
+   "config": "critical",
+   "out": {
+    "level": "CRITICAL",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='warn' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "warn",
+   "config": " info",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='warn' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 ' info'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "warn",
+   "config": "info ",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='warn' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'info '，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "warn",
+   "config": "ınfo",
+   "out": {
+    "level": "INFO",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='warn' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "warn",
+   "config": "ſerror",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='warn' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'ſerror'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "warn",
+   "config": "İnfo",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='warn' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'İnfo'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "warn",
+   "config": "bogus",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='warn' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'bogus'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "warn",
+   "config": "",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='warn' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 ''，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "warn",
+   "config": "10",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='warn' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 '10'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "warn",
+   "config": "warn",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='warn' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'warn'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "warn",
+   "config": "中文",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='warn' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 '中文'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "10",
+   "config": "WARNING",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='10' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "10",
+   "config": "warning",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='10' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "10",
+   "config": "Info",
+   "out": {
+    "level": "INFO",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='10' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "10",
+   "config": "DEBUG",
+   "out": {
+    "level": "DEBUG",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='10' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "10",
+   "config": "ERROR",
+   "out": {
+    "level": "ERROR",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='10' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "10",
+   "config": "critical",
+   "out": {
+    "level": "CRITICAL",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='10' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "10",
+   "config": " info",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='10' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 ' info'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "10",
+   "config": "info ",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='10' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'info '，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "10",
+   "config": "ınfo",
+   "out": {
+    "level": "INFO",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='10' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "10",
+   "config": "ſerror",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='10' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'ſerror'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "10",
+   "config": "İnfo",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='10' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'İnfo'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "10",
+   "config": "bogus",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='10' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'bogus'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "10",
+   "config": "",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='10' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 ''，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "10",
+   "config": "10",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='10' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 '10'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "10",
+   "config": "warn",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='10' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'warn'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "10",
+   "config": "中文",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='10' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 '中文'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "info please",
+   "config": "WARNING",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='info please' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "info please",
+   "config": "warning",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='info please' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "info please",
+   "config": "Info",
+   "out": {
+    "level": "INFO",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='info please' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "info please",
+   "config": "DEBUG",
+   "out": {
+    "level": "DEBUG",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='info please' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "info please",
+   "config": "ERROR",
+   "out": {
+    "level": "ERROR",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='info please' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "info please",
+   "config": "critical",
+   "out": {
+    "level": "CRITICAL",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='info please' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "info please",
+   "config": " info",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='info please' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 ' info'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "info please",
+   "config": "info ",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='info please' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'info '，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "info please",
+   "config": "ınfo",
+   "out": {
+    "level": "INFO",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='info please' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "info please",
+   "config": "ſerror",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='info please' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'ſerror'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "info please",
+   "config": "İnfo",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='info please' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'İnfo'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "info please",
+   "config": "bogus",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='info please' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'bogus'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "info please",
+   "config": "",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='info please' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 ''，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "info please",
+   "config": "10",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='info please' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 '10'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "info please",
+   "config": "warn",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='info please' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'warn'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "info please",
+   "config": "中文",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='info please' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 '中文'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "DEBUG'",
+   "config": "WARNING",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='DEBUG'' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "DEBUG'",
+   "config": "warning",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='DEBUG'' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "DEBUG'",
+   "config": "Info",
+   "out": {
+    "level": "INFO",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='DEBUG'' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "DEBUG'",
+   "config": "DEBUG",
+   "out": {
+    "level": "DEBUG",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='DEBUG'' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "DEBUG'",
+   "config": "ERROR",
+   "out": {
+    "level": "ERROR",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='DEBUG'' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "DEBUG'",
+   "config": "critical",
+   "out": {
+    "level": "CRITICAL",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='DEBUG'' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "DEBUG'",
+   "config": " info",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='DEBUG'' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 ' info'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "DEBUG'",
+   "config": "info ",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='DEBUG'' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'info '，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "DEBUG'",
+   "config": "ınfo",
+   "out": {
+    "level": "INFO",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='DEBUG'' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "DEBUG'",
+   "config": "ſerror",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='DEBUG'' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'ſerror'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "DEBUG'",
+   "config": "İnfo",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='DEBUG'' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'İnfo'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "DEBUG'",
+   "config": "bogus",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='DEBUG'' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'bogus'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "DEBUG'",
+   "config": "",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='DEBUG'' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 ''，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "DEBUG'",
+   "config": "10",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='DEBUG'' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 '10'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "DEBUG'",
+   "config": "warn",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='DEBUG'' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'warn'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "DEBUG'",
+   "config": "中文",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='DEBUG'' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 '中文'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "中文",
+   "config": "WARNING",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='中文' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "中文",
+   "config": "warning",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='中文' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "中文",
+   "config": "Info",
+   "out": {
+    "level": "INFO",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='中文' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "中文",
+   "config": "DEBUG",
+   "out": {
+    "level": "DEBUG",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='中文' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "中文",
+   "config": "ERROR",
+   "out": {
+    "level": "ERROR",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='中文' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "中文",
+   "config": "critical",
+   "out": {
+    "level": "CRITICAL",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='中文' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "中文",
+   "config": " info",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='中文' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 ' info'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "中文",
+   "config": "info ",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='中文' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'info '，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "中文",
+   "config": "ınfo",
+   "out": {
+    "level": "INFO",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='中文' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "中文",
+   "config": "ſerror",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='中文' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'ſerror'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "中文",
+   "config": "İnfo",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='中文' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'İnfo'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "中文",
+   "config": "bogus",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='中文' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'bogus'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "中文",
+   "config": "",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='中文' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 ''，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "中文",
+   "config": "10",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='中文' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 '10'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "中文",
+   "config": "warn",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='中文' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 'warn'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  },
+  {
+   "env": "中文",
+   "config": "中文",
+   "out": {
+    "level": "WARNING",
+    "notices": [
+     [
+      "WARNING",
+      "环境变量 AI_INTERVENTION_AGENT_LOG_LEVEL='中文' 不是有效日志级别，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')；尝试退回 config / 默认值。"
+     ],
+     [
+      "WARNING",
+      "无效的日志级别 '中文'，有效值: ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')，使用默认值 WARNING"
+     ]
+    ]
+   }
+  }
+ ],
+ "runtime": [
+  {
+   "ops": [
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "debug"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "ok": {
+      "old_level": "WARNING",
+      "new_level": "DEBUG",
+      "logger": "root"
+     }
+    },
+    {
+     "root_level": "DEBUG",
+     "aiia_level": "DEBUG",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "INFO"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "ok": {
+      "old_level": "WARNING",
+      "new_level": "INFO",
+      "logger": "root"
+     }
+    },
+    {
+     "root_level": "INFO",
+     "aiia_level": "INFO",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": " warning "
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "ok": {
+      "old_level": "WARNING",
+      "new_level": "WARNING",
+      "logger": "root"
+     }
+    },
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "Error\n"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "ok": {
+      "old_level": "WARNING",
+      "new_level": "ERROR",
+      "logger": "root"
+     }
+    },
+    {
+     "root_level": "ERROR",
+     "aiia_level": "ERROR",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "critical"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "ok": {
+      "old_level": "WARNING",
+      "new_level": "CRITICAL",
+      "logger": "root"
+     }
+    },
+    {
+     "root_level": "CRITICAL",
+     "aiia_level": "CRITICAL",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": " error "
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "ok": {
+      "old_level": "WARNING",
+      "new_level": "ERROR",
+      "logger": "root"
+     }
+    },
+    {
+     "root_level": "ERROR",
+     "aiia_level": "ERROR",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "ınfo"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "ok": {
+      "old_level": "WARNING",
+      "new_level": "INFO",
+      "logger": "root"
+     }
+    },
+    {
+     "root_level": "INFO",
+     "aiia_level": "INFO",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "ſerror"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "error": "log level 'ſerror' is not valid; valid=('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')"
+    },
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "WARNING"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "ok": {
+      "old_level": "WARNING",
+      "new_level": "WARNING",
+      "logger": "root"
+     }
+    },
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "DEBUG"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "ok": {
+      "old_level": "WARNING",
+      "new_level": "DEBUG",
+      "logger": "root"
+     }
+    },
+    {
+     "root_level": "DEBUG",
+     "aiia_level": "DEBUG",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": ""
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "error": "log level '' is not valid; valid=('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')"
+    },
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": " "
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "error": "log level ' ' is not valid; valid=('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')"
+    },
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "verbose"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "error": "log level 'verbose' is not valid; valid=('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')"
+    },
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "WARN"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "error": "log level 'WARN' is not valid; valid=('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')"
+    },
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "10"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "error": "log level '10' is not valid; valid=('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')"
+    },
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "İNFO"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "error": "log level 'İNFO' is not valid; valid=('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')"
+    },
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "info please"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "error": "log level 'info please' is not valid; valid=('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')"
+    },
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "中文"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "error": "log level '中文' is not valid; valid=('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')"
+    },
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "\u0000"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "error": "log level '\u0000' is not valid; valid=('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')"
+    },
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "info"
+    },
+    {
+     "set": "debug"
+    },
+    {
+     "set": "error"
+    },
+    {
+     "get": true
+    },
+    {
+     "set": "warning"
+    }
+   ],
+   "out": [
+    {
+     "ok": {
+      "old_level": "WARNING",
+      "new_level": "INFO",
+      "logger": "root"
+     }
+    },
+    {
+     "ok": {
+      "old_level": "INFO",
+      "new_level": "DEBUG",
+      "logger": "root"
+     }
+    },
+    {
+     "ok": {
+      "old_level": "DEBUG",
+      "new_level": "ERROR",
+      "logger": "root"
+     }
+    },
+    {
+     "root_level": "ERROR",
+     "aiia_level": "ERROR",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    },
+    {
+     "ok": {
+      "old_level": "ERROR",
+      "new_level": "WARNING",
+      "logger": "root"
+     }
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "bogus"
+    },
+    {
+     "get": true
+    },
+    {
+     "set": "ERROR"
+    },
+    {
+     "set": "bogus"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "error": "log level 'bogus' is not valid; valid=('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')"
+    },
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    },
+    {
+     "ok": {
+      "old_level": "WARNING",
+      "new_level": "ERROR",
+      "logger": "root"
+     }
+    },
+    {
+     "error": "log level 'bogus' is not valid; valid=('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')"
+    },
+    {
+     "root_level": "ERROR",
+     "aiia_level": "ERROR",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "ops": [
+    {
+     "set": "CRITICAL"
+    },
+    {
+     "set": "critical"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "ok": {
+      "old_level": "WARNING",
+      "new_level": "CRITICAL",
+      "logger": "root"
+     }
+    },
+    {
+     "ok": {
+      "old_level": "CRITICAL",
+      "new_level": "CRITICAL",
+      "logger": "root"
+     }
+    },
+    {
+     "root_level": "CRITICAL",
+     "aiia_level": "CRITICAL",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  }
+ ]
+}
