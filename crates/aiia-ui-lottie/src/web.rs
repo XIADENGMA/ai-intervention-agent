@@ -280,6 +280,11 @@ impl WebHost {
             .get_element_by_id(CONTAINER_ID)
             .and_then(|element| element.dyn_into::<HtmlElement>().ok())
     }
+
+    /// Drop the guard of `timer`, which clears it if it has not fired.
+    fn forget_timer(&mut self, timer: Timer) {
+        self.timers.retain(|(started, _)| *started != timer);
+    }
 }
 
 impl Host for WebHost {
@@ -394,7 +399,13 @@ impl Host for WebHost {
     fn start_timer(&mut self, timer: Timer, delay_ms: u32) {
         let weak = self.weak.clone();
         let closure = Closure::<dyn FnMut()>::new(move || {
-            with_player(&weak, |player| player.on_timer(timer));
+            with_player(&weak, |player| {
+                // A timer that has fired is over. Its guard goes now, not when the player does,
+                // so a page that changes theme a thousand times keeps no thousand closures.
+                // wasm-bindgen lets a closure be dropped while it runs.
+                player.host_mut().forget_timer(timer);
+                player.on_timer(timer);
+            });
         });
         let id = self
             .window
@@ -403,7 +414,7 @@ impl Host for WebHost {
                 i32::try_from(delay_ms).unwrap_or(i32::MAX),
             );
         if let Ok(id) = id {
-            self.timers.retain(|(started, _)| *started != timer);
+            self.forget_timer(timer);
             self.timers.push((
                 timer,
                 TimerGuard {
@@ -416,7 +427,7 @@ impl Host for WebHost {
     }
 
     fn clear_timer(&mut self, timer: Timer) {
-        self.timers.retain(|(started, _)| *started != timer);
+        self.forget_timer(timer);
     }
 
     fn request_frame(&mut self) {
