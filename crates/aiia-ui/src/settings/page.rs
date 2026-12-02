@@ -493,7 +493,9 @@ pub trait SettingsPage {
     fn wire(&self, handler: Handler);
 
     /// Listen for keys on the document, or stop. While it listens, a key goes to the handler of
-    /// [`SettingsPage::wire`] as [`Event::Key`].
+    /// [`SettingsPage::wire`] as [`Event::Key`]. A browser page adds its listener once, on the
+    /// first call with `true`, and gates it with `on`. The old script adds and removes one with
+    /// each open and close, and the gate gives the same behavior.
     fn listen_keys(&self, on: bool);
 
     // --- the controls of the dialog, by id
