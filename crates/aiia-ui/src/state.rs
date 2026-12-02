@@ -75,24 +75,9 @@ impl ConnState {
     }
 }
 
-/// The three theme choices of `theme.js`. Owner: slice S10.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Theme {
-    #[default]
-    Auto,
-    Light,
-    Dark,
-}
-
-impl Theme {
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Auto => "auto",
-            Self::Light => "light",
-            Self::Dark => "dark",
-        }
-    }
-}
+/// The theme setting of `theme.js`. Owner: slice S10, which made it a type of `aiia-ui-core`
+/// that also holds a stored text that is none of the three words.
+pub use aiia_ui_core::theme::Theme;
 
 /// What `settings-manager.js` keeps. The page holds the server's answers and its own local
 /// values apart, as raw JSON, until slice S9 types them.
