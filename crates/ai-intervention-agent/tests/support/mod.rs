@@ -37,7 +37,7 @@ pub fn replay_scenarios(name: &str) {
         replay.check(
             &format!("{label} after open"),
             &json!({"files": input["files"]}),
-            &harness.state(),
+            &harness.opened(),
             &want["open"],
         );
         let steps = input["steps"].as_array().expect("steps");
@@ -58,6 +58,7 @@ struct Harness {
     dir: TempDir,
     clock: Arc<ManualClock>,
     max_tasks: usize,
+    persist: String,
     use_digest: bool,
     queue: TaskQueue,
     events: Receiver<TaskEvent>,
@@ -80,19 +81,36 @@ impl Harness {
                 fs::write(dir.path().join(name), bytes).expect("write file");
             }
         }
+        let persist = scenario["persist"].as_str().unwrap_or("file").to_owned();
+        if persist == "blocked" {
+            fs::write(dir.path().join("blocker"), "a file in the way").expect("write blocker");
+        }
         let clock = Arc::new(ManualClock::new(
             scenario["start"].as_f64().expect("start time"),
         ));
         let max_tasks = scenario["max_tasks"].as_u64().expect("max_tasks") as usize;
-        let (queue, events) = open(&dir, max_tasks, &clock);
+        let (queue, events) = open(&dir, max_tasks, &clock, &persist);
         Self {
             dir,
             clock,
             max_tasks,
+            persist,
             use_digest: scenario["digest"].as_bool().unwrap_or(false),
             queue,
             events,
         }
+    }
+
+    /// The state right after the queue opened, and whether the queue persists.
+    fn opened(&self) -> Value {
+        let mut state = self.state();
+        if let Value::Object(map) = &mut state {
+            map.insert(
+                "persisting".into(),
+                json!(self.queue.persist_path().is_some()),
+            );
+        }
+        state
     }
 
     fn step(&mut self, op: &Value, last: bool) -> Value {
@@ -177,7 +195,7 @@ impl Harness {
                 Value::Null
             }
             "restart" => {
-                let (queue, events) = open(&self.dir, self.max_tasks, &self.clock);
+                let (queue, events) = open(&self.dir, self.max_tasks, &self.clock, &self.persist);
                 self.queue = queue;
                 self.events = events;
                 Value::Null
@@ -252,16 +270,21 @@ impl Harness {
     }
 }
 
+/// Opens a queue where the scenario says it persists: `file`, `none`, `empty` or `blocked`.
 fn open(
     dir: &TempDir,
     max_tasks: usize,
     clock: &Arc<ManualClock>,
+    persist: &str,
 ) -> (TaskQueue, Receiver<TaskEvent>) {
-    let queue = TaskQueue::new(
-        max_tasks,
-        Some(dir.path().join("tasks.json")),
-        clock.clone(),
-    );
+    let path = match persist {
+        "file" => Some(dir.path().join("tasks.json")),
+        "none" => None,
+        "empty" => Some(PathBuf::new()),
+        "blocked" => Some(dir.path().join("blocker").join("tasks.json")),
+        other => panic!("unknown persist mode {other:?}"),
+    };
+    let queue = TaskQueue::new(max_tasks, path, clock.clone());
     let events = queue.subscribe();
     (queue, events)
 }

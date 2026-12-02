@@ -226,7 +226,7 @@ The behavior in this map is replayed against vectors that the Python code wrote.
 | Vector file | Recorder | Replay | What it holds |
 | --- | --- | --- | --- |
 | `tasks_datetime.json.gz` | `tasks_datetime.py` | `tests/vectors_tasks_datetime.rs` | `fromisoformat`, `fromtimestamp` and subtraction of `datetime` |
-| `tasks_queue.json.gz` | `tasks_queue.py` | `tests/vectors_tasks_queue.rs` | 559 scripted cases of every operation on a manual clock |
+| `tasks_queue.json.gz` | `tasks_queue.py` | `tests/vectors_tasks_queue.rs` | 616 scripted cases of every operation on a manual clock, also for a queue with no path, an empty path and a directory that cannot be made |
 | `tasks_random.json.gz` | `tasks_random.py` | `tests/vectors_tasks_random.rs` | 40 seeded random scripts, 8308 cases |
 | `tasks_restore.json.gz` | `tasks_restore.py` | `tests/vectors_tasks_restore.rs` | 107 snapshot files written by Python, forged or damaged |
 | `tasks_schemas.json` | `tasks_schemas.py` | `tests/vectors_tasks_schemas.rs` | the registry and the messages of `validate_payload` |
