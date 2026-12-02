@@ -1,6 +1,5 @@
 //! The MCP server on stdio and its client of the Web UI.
 
-mod casefold_table;
 mod charclass_table;
 mod nfkc_table;
 mod printable_table;
