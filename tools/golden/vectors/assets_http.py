@@ -884,7 +884,9 @@ def route(path_info: str, method: str, host: str, query: str):
 
 
 ROUTE_BASES = [
+    "",
     "/",
+    "//",
     "/favicon.ico",
     "/manifest.webmanifest",
     "/notification-service-worker.js",

@@ -1,0 +1,71 @@
+//! The main page at `/` and the offline page at `/offline.html`.
+//!
+//! Both are templates. `/` follows the default rate limit and `/offline.html` is exempt, as in
+//! the Python server. The routes share the dispatcher of the file routes, so a wrong method, an
+//! `OPTIONS` request and a `HEAD` request are answered the same way for every route.
+
+use axum::Router;
+use axum::body::Bytes;
+use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
+
+use super::static_files::{bare, file_route};
+use crate::assets::serve::{Ask, Sent};
+use crate::assets::template::{self, Index};
+use crate::web::limiter::Policy;
+use crate::web::state::AppState;
+
+pub fn routes() -> Router<AppState> {
+    Router::new()
+        .route("/", file_route(Policy::Default))
+        .route("/offline.html", file_route(Policy::Exempt))
+}
+
+/// `index()`: `web_ui.html` with the language and the banner state from the settings.
+pub(super) fn index(state: &AppState, nonce: &str, ask: &Ask) -> Sent {
+    let config = state.config.snapshot();
+    page(
+        template::render_index(&Index {
+            nonce,
+            language: &config.web_ui.language,
+            ios_a2hs_dismissed: config.web_ui.ios_a2hs_hint_dismissed,
+        }),
+        ask,
+    )
+}
+
+/// `serve_offline_html()`: the page that the service worker shows when the server is away. It may
+/// be cached for ten minutes.
+pub(super) fn offline(nonce: &str, ask: &Ask) -> Sent {
+    let mut sent = page(template::render_offline(nonce), ask);
+    if sent.status == StatusCode::OK {
+        sent.set("cache-control", "public, max-age=600");
+    }
+    sent
+}
+
+/// A rendered page as an answer held in memory. A template that fails is a 500, which the web
+/// core dresses as its error page.
+fn page(rendered: Result<String, minijinja::Error>, ask: &Ask) -> Sent {
+    match rendered {
+        Ok(html) => {
+            let mut headers = HeaderMap::new();
+            headers.insert(
+                header::CONTENT_TYPE,
+                HeaderValue::from_static("text/html; charset=utf-8"),
+            );
+            headers.insert(header::CONTENT_LENGTH, HeaderValue::from(html.len()));
+            Sent {
+                status: StatusCode::OK,
+                headers,
+                body: Bytes::from(html),
+                head: ask.head,
+                streamed: false,
+                endpoint_static: false,
+            }
+        }
+        Err(error) => {
+            tracing::error!(%error, "a page template failed to render");
+            bare(StatusCode::INTERNAL_SERVER_ERROR, ask)
+        }
+    }
+}
