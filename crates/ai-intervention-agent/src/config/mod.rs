@@ -11,13 +11,16 @@ pub mod dirs;
 pub mod env;
 pub mod error;
 pub mod ip;
+pub mod isofmt;
 pub mod model;
+pub mod netsec;
 pub mod network;
 pub mod paths;
 pub mod prompt_switching;
 pub mod pyint;
 pub mod pyrepr;
 pub mod redact;
+pub mod sections;
 pub mod timefmt;
 pub mod utils;
 
