@@ -4,7 +4,8 @@ The route turns the `path` of a request into `Path(raw).expanduser().resolve()`,
 into `Path(str(config_file)).resolve()`. The recorder runs them on a temp tree with links, loops,
 dangling links, files, missing parts and `..` after links. `HOME` varies for `~`. The editor name
 that the route reports is `Path(editor_path).name`, which a third set covers for the POSIX and
-Windows flavours of `PurePath`.
+Windows flavours of `PurePath`. A fourth set compares two resolved paths with `==`, which ignores
+case in the Windows flavour only. It is the check of the allow-list.
 
 `~user` is recorded for a user that does not exist only. A real user's home belongs to the host.
 """
@@ -303,6 +304,38 @@ NAME_TEXTS = [
 
 MANAGED = ["HOME"]
 
+# The allow-list check is `candidate in allowed_paths`, which compares two `Path` values that
+# `resolve()` made. The pool holds spellings that differ by case only, by one letter, by drive
+# and by share, and letters whose lower case has a rule of its own (final sigma, dotted capital I).
+SAME_TEXTS = [
+    "/a/b",
+    "/a/B",
+    "/A/b",
+    "/a/b/c",
+    "/ä/ö",
+    "/Ä/Ö",
+    "/ß",
+    "/SS",
+    "/ss",
+    "/İ",
+    "/ΑΣ",
+    "/ας",
+    "/ασ",
+    "C:\\a\\b",
+    "c:\\a\\b",
+    "C:\\A\\B",
+    "C:\\a\\b.exe",
+    "C:\\a\\B.EXE",
+    "D:\\a\\b",
+    "\\\\server\\share\\a",
+    "\\\\SERVER\\Share\\A",
+    "\\\\server\\share2\\a",
+    "C:\\Ä",
+    "C:\\ä",
+    "C:\\ΑΣ",
+    "C:\\ας",
+]
+
 
 def attempt(call: Callable[[str], Path], text: str, root: Path) -> dict[str, Any]:
     """The path that `call(text)` returns, or a mark that it raised."""
@@ -356,6 +389,15 @@ def name_cases() -> dict[str, list[list[str]]]:
     }
 
 
+def same_cases() -> dict[str, list[list[Any]]]:
+    """`Path(a) == Path(b)` for every pair of the pool, each side as `str(path)` gives it."""
+    out: dict[str, list[list[Any]]] = {}
+    for flavor, kind in (("posix", PurePosixPath), ("windows", PureWindowsPath)):
+        texts = sorted({str(kind(text)) for text in SAME_TEXTS})
+        out[flavor] = [[a, b, kind(a) == kind(b)] for a in texts for b in texts]
+    return out
+
+
 def main() -> None:
     with built_tree(TREE) as root:
         # Every part of a case has to be in the tree before the first one runs.
@@ -365,6 +407,7 @@ def main() -> None:
             "resolve": resolve_cases(root),
             "expand": expand_cases(root),
             "name": name_cases(),
+            "same": same_cases(),
         }
     write_vectors("system_host_pathlib", data)
 

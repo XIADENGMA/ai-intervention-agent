@@ -1,0 +1,17 @@
+{
+  "name": "system_host_network_status_lan",
+  "about": "A web UI on the loopback address suggests the LAN address of network_security.bind_interface. A concrete IPv4 there is used as it is, so the answer does not depend on the network cards of the machine. The recommendation is to set an external base URL.",
+  "config": {
+    "network_security": {
+      "bind_interface": "192.0.2.7"
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "status",
+      "method": "GET",
+      "path": "/api/system/network-base-url-status"
+    }
+  ]
+}
