@@ -293,13 +293,20 @@ async fn a_new_start_reads_what_changed_while_the_watcher_was_off() {
     quiet().await;
     assert_eq!(rig.calls(), 0);
 
-    let second = rig.start_gated().await;
+    let (pace, second) = self::gate();
+    rig.manager
+        .start_file_watcher_with(DEFAULT_INTERVAL, pace)
+        .expect("start again");
+    // The test has not awaited since the start, and the runtime runs one task at a time. So the
+    // task has not looked yet, and only the start itself can have read the file.
     assert_eq!(
         rig.calls(),
         1,
         "the start reads the file before the task runs"
     );
     assert_eq!(rig.port(), Some(json!(8081)));
+    wait_for("the first look", || second.waits() == 1).await;
+    assert_eq!(rig.calls(), 1, "the first look finds nothing new");
     second.tick();
     wait_for("the next look", || second.waits() == 2).await;
     assert_eq!(rig.calls(), 1);
