@@ -65,7 +65,7 @@ Line counts include blank lines and comments, as `wc -l` does.
 - Ranges. `multi_task.js:2861-2890`, `:3079-3220`. `feedback_options_dock.js`, `feedback_char_counter.js`, `feedback_textarea_height.js`, `slash-commands.js` (all). `app.js:1341-1716`, `:2314-2351`.
 - Features. F-015 options and dock, F-016 height, F-017 byte counter, F-024 slash commands, F-025 insert code.
 - Modules. `aiia-ui-core::{slash, bytes}`, `aiia-ui::{options_dock, textarea_height, char_counter, slash_menu, code_paste}`.
-- Exit. Parity section D items on options, height, counter, slash and code paste pass. IME composition does not trigger the slash menu or submit.
+- Exit. Parity section D items on options, height, counter, slash and code paste pass. IME composition does not submit, and Enter during composition inserts no slash item. The menu still filters while composing, as on the oracle (D-26).
 
 ### S6 Images
 
