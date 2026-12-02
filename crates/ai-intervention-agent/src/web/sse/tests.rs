@@ -12,6 +12,7 @@ use super::bus::{
     HISTORY_MAXLEN, OVERSIZE_LIMIT_BYTES, QUEUE_MAXSIZE,
 };
 use super::forward::Forwarder;
+use super::latency::SAMPLES_MAXLEN;
 use super::stream::{Frames, HEARTBEAT_AFTER, frames_checked};
 use super::{EventBus, Next, SchemaMode, Subscription};
 use crate::clock::ManualClock;
@@ -64,6 +65,20 @@ fn gap_after(subscription: &mut Subscription) -> Option<Value> {
 }
 
 // ---------------------------------------------------------------- ids and the ring
+
+/// The tests below read these limits from the constants, so one test holds them to the numbers
+/// that Python uses.
+#[test]
+fn the_limits_are_the_numbers_of_python() {
+    assert_eq!(QUEUE_MAXSIZE, 64);
+    assert_eq!(BACKPRESSURE_THRESHOLD, 48);
+    assert_eq!(HISTORY_MAXLEN, 128);
+    assert_eq!(OVERSIZE_LIMIT_BYTES, 262_144);
+    assert_eq!(EMIT_BY_TYPE_MAX_CARDINALITY, 100);
+    assert_eq!(EMIT_BY_TYPE_OVERFLOW_BUCKET, "__other__");
+    assert_eq!(SAMPLES_MAXLEN, 512);
+    assert_eq!(HEARTBEAT_AFTER, Duration::from_secs(25));
+}
 
 #[test]
 fn ids_start_at_one_and_count_up() {
@@ -497,11 +512,11 @@ async fn a_quiet_stream_sends_a_heartbeat_after_25_seconds() {
         text(&mut stream).await.as_deref(),
         Some("event: heartbeat\ndata: {\"ts_unix\":1700000025}\n\n")
     );
-    assert_eq!(started.elapsed(), HEARTBEAT_AFTER);
+    assert_eq!(started.elapsed(), Duration::from_secs(25));
     assert_eq!(bus.stats_snapshot().heartbeat_total, 1);
     // The next heartbeat waits another 25 seconds from the one before.
     assert!(text(&mut stream).await.is_some());
-    assert_eq!(started.elapsed(), HEARTBEAT_AFTER * 2);
+    assert_eq!(started.elapsed(), Duration::from_secs(50));
     assert_eq!(bus.stats_snapshot().heartbeat_total, 2);
 }
 
@@ -525,7 +540,7 @@ async fn an_event_resets_the_wait_for_the_heartbeat() {
             .expect("heartbeat")
             .starts_with("event: heartbeat")
     );
-    assert_eq!(started.elapsed(), HEARTBEAT_AFTER);
+    assert_eq!(started.elapsed(), Duration::from_secs(25));
 }
 
 #[tokio::test(start_paused = true)]

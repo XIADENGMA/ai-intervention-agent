@@ -250,6 +250,22 @@ async fn a_task_that_changes_reaches_the_open_stream_as_task_changed() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn the_stats_route_counts_a_change_that_the_queue_announced_just_before() {
+    let rig = Rig::local();
+    let _stream = rig.open("/api/events", &[]).await;
+    // Python emits inside the call that changes the task, so the next request finds the event on
+    // the bus. The route has to wait for the link to the queue to catch up.
+    rig.state
+        .tasks
+        .add_task(NewTask::new("t1", "a question"))
+        .expect("a task");
+    let stats = json_of(rig.get("/api/system/sse-stats").await).await;
+    assert_eq!(stats["emit_total"], 1);
+    assert_eq!(stats["latest_event_id"], 1);
+    assert_eq!(stats["emit_by_type"]["task_changed"], 1);
+}
+
+#[tokio::test(start_paused = true)]
 async fn the_query_and_the_header_ask_for_a_replay_and_the_query_wins() {
     let rig = Rig::local();
     emit_numbered(&rig, 5);
