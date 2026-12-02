@@ -90,10 +90,13 @@ pub const STREAM_EVENTS: &[&str] = &["task_changed", "config_changed", "gap_warn
 #[derive(Debug, Clone, Copy, Default)]
 pub struct WebBrowser;
 
+/// `typeof name !== "undefined"`. A global that exists with the value `undefined` counts as
+/// missing, which is how a page or a test takes a feature away.
 fn has_global(name: &str) -> bool {
     dom::window()
         .ok()
-        .is_some_and(|window| Reflect::has(&window, &JsValue::from_str(name)).unwrap_or(false))
+        .and_then(|window| Reflect::get(&window, &JsValue::from_str(name)).ok())
+        .is_some_and(|value| !value.is_undefined())
 }
 
 /// The data of a message as JSON, or `None` when it has none that JSON can hold.

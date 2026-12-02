@@ -16,7 +16,7 @@
 
 use std::any::Any;
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::rc::{Rc, Weak};
 
 use aiia_types::page::{ConfigResponse, FeedbackPromptsResponse};
@@ -154,6 +154,11 @@ pub struct Driver {
     arrived: RefCell<Option<(String, TaskDetail)>>,
     /// `config` of `app.js` is set once `/api/config` has answered with JSON.
     config_loaded: Cell<bool>,
+    /// How many feeds are running, one inside the other.
+    depth: Cell<u32>,
+    /// The reads that ended while a feed was running. See [`Driver::within`].
+    finished: RefCell<VecDeque<(live::ReadReason, bool)>>,
+    resuming: Cell<bool>,
 }
 
 impl Driver {
@@ -193,6 +198,9 @@ impl Driver {
             refreshing: RefCell::new(None),
             arrived: RefCell::new(None),
             config_loaded: Cell::new(false),
+            depth: Cell::new(0),
+            finished: RefCell::new(VecDeque::new()),
+            resuming: Cell::new(false),
         });
         let handle = Rc::new(LiveHandle(Rc::clone(&driver)));
         ctx.update_seams(|seams| seams.live = handle);
@@ -221,14 +229,47 @@ impl Driver {
 
     /// Give `LiveSync` an input and carry out what it says.
     pub fn feed_live(self: &Rc<Self>, input: live::Input) {
-        let effects = self.live.borrow_mut().handle(self.now_ms(), input);
-        self.run_live(effects);
+        self.within(|| {
+            let effects = self.live.borrow_mut().handle(self.now_ms(), input);
+            self.run_live(effects);
+        });
     }
 
     /// Give `Board` an input and carry out what it says.
     pub fn feed_board(self: &Rc<Self>, input: board::Input) {
-        let effects = self.board.borrow_mut().handle(self.now_ms(), input);
-        self.run_board(effects);
+        self.within(|| {
+            let effects = self.board.borrow_mut().handle(self.now_ms(), input);
+            self.run_board(effects);
+        });
+    }
+
+    /// Run `work` one level deeper than the caller. A read that ends inside it does not tell the
+    /// machine at once. It tells it when the outermost level ends, because the code that awaited
+    /// `fetchAndApplyTasks` resumed only after the stack above it had unwound. A poll that starts
+    /// again while a read is in flight finds its new timer set first, and the aborted read then
+    /// schedules the next poll over it, as in the old page.
+    fn within(self: &Rc<Self>, work: impl FnOnce()) {
+        self.depth.set(self.depth.get() + 1);
+        work();
+        self.depth.set(self.depth.get() - 1);
+        if self.depth.get() == 0 {
+            self.resume_readers();
+        }
+    }
+
+    fn resume_readers(self: &Rc<Self>) {
+        if self.resuming.replace(true) {
+            return;
+        }
+        loop {
+            let next = self.finished.borrow_mut().pop_front();
+            let Some((reason, ok)) = next else {
+                break;
+            };
+            let random = Some(self.browser.random());
+            self.feed_live(live::Input::ReadDone { reason, ok, random });
+        }
+        self.resuming.set(false);
     }
 
     fn run_live(self: &Rc<Self>, effects: Vec<live::Effect>) {
@@ -475,8 +516,7 @@ impl Driver {
             Effect::FetchTasks { ticket } => self.start_read(ticket),
             Effect::AbortRead { ticket } => self.abort_read(ticket),
             Effect::ReadFinished { reason, ok } => {
-                let random = Some(self.browser.random());
-                self.feed_live(live::Input::ReadDone { reason, ok, random });
+                self.finished.borrow_mut().push_back((reason, ok));
             }
             Effect::SnapshotLoaded => {
                 self.ctx.snapshot_loaded.set(true);
@@ -787,17 +827,17 @@ impl Driver {
         hooks.each(|hooks| hooks.page_switched());
     }
 
-    /// The two things that the old page does when the document is ready. `multi_task.js` asks for
-    /// the prompts, and `app.js`, which loads after it, asks for the config. The prompts task is
-    /// spawned first, so that its request goes out first, as the listeners of the old page ran in
-    /// the order of their scripts.
+    /// The two things that the old page does when the document is ready. Both scripts are
+    /// deferred, so `app.js` finds the document parsed and asks for the config at once, while
+    /// `multi_task.js` waits for `DOMContentLoaded` and asks for the prompts a turn later. The
+    /// config task is spawned first for the same order of requests.
     fn begin(self: &Rc<Self>) {
-        let prompts = self.fetch_prompts();
-        drop(prompts);
         let weak = self.weak();
         self.spawn(async move {
             Self::boot(weak).await;
         });
+        let prompts = self.fetch_prompts();
+        drop(prompts);
     }
 
     /// `initializeApp` (`app.js:2460-2486`) as far as it concerns the live updates: the config,

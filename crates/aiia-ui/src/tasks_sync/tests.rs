@@ -105,15 +105,14 @@ fn is_pending(future: &mut crate::seams::LocalFuture<()>) -> bool {
 
 mod boot {
     use super::*;
-
     #[test]
-    fn the_prompts_go_first_then_the_config_then_the_prompts_and_the_list_together() {
+    fn the_config_goes_first_then_the_prompts_then_the_prompts_and_the_list_together() {
         in_page(|| {
             let world = World::alone();
             world.settle();
             assert_eq!(
                 urls(&world),
-                [PROMPTS_URL, CONFIG_URL, PROMPTS_URL, TASKS_URL]
+                [CONFIG_URL, PROMPTS_URL, PROMPTS_URL, TASKS_URL]
             );
         });
     }
@@ -724,6 +723,27 @@ mod polling {
                 [3400, 5780, 9826, 16_704, 28_397, 30_000, 30_000],
                 "gaps: {gaps:?}"
             );
+        });
+    }
+
+    #[test]
+    fn a_poll_that_starts_again_over_a_read_in_flight_waits_as_after_a_failed_read() {
+        in_page(|| {
+            let world = polling_only();
+            world.http().hold(TASKS_URL);
+            world.advance(2000);
+            let started = world.http().count(TASKS_URL);
+            // `online` starts the poll again while that read is in flight. The old page sets the
+            // new timer, and then the aborted read ends with `false`, grows the delay and sets
+            // the timer again. So no read follows at once.
+            world.browser.fire(PageNotice::Online);
+            world.settle();
+            world.advance(1);
+            assert_eq!(world.http().count(TASKS_URL), started);
+            world.advance(3398);
+            assert_eq!(world.http().count(TASKS_URL), started);
+            world.advance(1);
+            assert_eq!(world.http().count(TASKS_URL), started + 1);
         });
     }
 
@@ -1945,5 +1965,52 @@ mod teardown {
             world.advance(1000);
             assert!(world.browser.opened().is_empty());
         });
+    }
+}
+
+mod prompts {
+    use aiia_contract::vectors::{Replay, load};
+    use aiia_types::page::FeedbackPrompts;
+    use leptos::prelude::Set;
+
+    use super::*;
+
+    #[test]
+    fn the_answers_of_the_server_replace_the_prompts_as_in_the_old_script() {
+        let vectors = load("ui_s2_live").unwrap();
+        let cases = vectors["prompts"].as_array().unwrap();
+        assert!(cases.len() >= 15, "the recording is not a stub");
+        let mut replay = Replay::new();
+        for case in cases {
+            in_page(|| {
+                let status = u16::try_from(case["http"]["status"].as_u64().unwrap()).unwrap();
+                let body = match &case["body"] {
+                    serde_json::Value::String(text) if text == "throw" => "{not json".to_owned(),
+                    other => other.to_string(),
+                };
+                let world = World::with(|setup| {
+                    setup.http.answer(PROMPTS_URL, status, &body);
+                });
+                let sentinel = FeedbackPrompts {
+                    frontend_countdown: 7,
+                    ..FeedbackPrompts::default()
+                };
+                world.ctx.prompts.set(sentinel.clone());
+                world.settle();
+                let got = json!({
+                    "accepted": world.ctx.prompts.get_untracked() != sentinel,
+                    "file": world.page.config_path(),
+                });
+                let want = json!({
+                    "accepted": case["accepted"],
+                    "file": case["file_key_removed"]
+                        .as_bool()
+                        .unwrap_or(false)
+                        .then(|| case["file_value"].clone()),
+                });
+                replay.check("prompts", case, &got, &want);
+            });
+        }
+        replay.finish("ui_s2_live prompts");
     }
 }
