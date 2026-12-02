@@ -5727,6 +5727,319 @@
      "fetches": 1
     }
    ]
+  },
+  {
+   "name": "an answer after pagehide is dropped and a restored page uses it",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "pagehide"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666
+     ]
+    },
+    {
+     "op": "pageshow",
+     "persisted": true
+    },
+    {
+     "op": "frames",
+     "times": [
+      1100,
+      1116.6666666666667,
+      1133.3333333333333
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.39999999999999913,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "an answer after retire is dropped and reactivate uses it",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "retire"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666
+     ]
+    },
+    {
+     "op": "reactivate"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1100,
+      1116.6666666666667,
+      1133.3333333333333
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.39999999999999913,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
   }
  ]
 }
