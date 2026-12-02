@@ -1,0 +1,20 @@
+{
+  "name": "system_obs_metrics_token_future",
+  "about": "A rotation time in the future gives no age, so the token gauge is missing from the metrics.",
+  "config": {
+    "network_security": {
+      "api_token": "system-obs-token-0123456789",
+      "api_token_rotated_at": "2999-01-01T00:00:00Z"
+    }
+  },
+  "env": { "GIT_DIR": "/nonexistent-git-dir" },
+  "normalize_text": [
+    {
+      "pattern": "(?m)^aiia_uptime_seconds .*$",
+      "replace": "aiia_uptime_seconds <number>"
+    }
+  ],
+  "steps": [
+    { "op": "request", "id": "metrics", "path": "/api/system/metrics" }
+  ]
+}

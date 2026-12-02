@@ -15,3 +15,6 @@ sse_replay
 
 # Needs tasks-write. The scenario creates tasks with POST /api/tasks before and after the first stream opens.
 sse_lazy_registration
+
+# Needs service-web. run_web in main.rs builds the config without opening the file, so the health route shows null where Python shows the path of config.toml. That is the only difference in the 6 steps.
+system_obs_health_host_facts
