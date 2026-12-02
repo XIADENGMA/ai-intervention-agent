@@ -134,7 +134,7 @@ The reset does not read the body. It puts the section over nine defaults and kee
 | `field_specs` and the Bark option specs | `SETTINGS`, 29 entries | Each has the section key, the manager name, a rule and a setter. |
 | `normalize_string`, `normalize_pasted_string` | the same names | |
 | `normalize_sound_volume`, `normalize_web_timeout` | the same names, `Option<i64>` | `None` is the `500` case. |
-| `_float_even_when_too_big` | `config::coerce::py_float` | A huge integer reads as the infinity it is. |
+| `_float_even_when_too_big` | `config::coerce::py_float` | Python reads an integer that is too large for a float as infinity. Rust never meets one, because the JSON reader refuses integers beyond 64 bits (D1). A text such as `"1e999"` is infinity in both. |
 | `int(value)` | `python_int(&Value) -> Option<i128>` | Floats are cut. A text of more than 4300 digits is `None`. |
 | the Pydantic bool of the manager | `pydantic_bool(&Value) -> Option<bool>` | The section model is looser (`SafeBool`) and is not used here. |
 | the body of `update_feedback_config` | `plan_feedback_update(&Map, &Map) -> FeedbackPlan` | |
