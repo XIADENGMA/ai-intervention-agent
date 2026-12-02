@@ -5,6 +5,7 @@
 //! reply. `limiter` is the fixed-window rate limiter that routes opt into through a
 //! [`limiter::Policy`]. `events` is the server-sent-event bus. `state` is what handlers share.
 
+pub mod accept;
 pub mod access;
 pub mod auth;
 pub mod cookie;
@@ -13,8 +14,10 @@ pub mod headers;
 pub mod hosts;
 pub mod json;
 pub mod limiter;
+pub mod messages;
 pub mod net;
 pub mod origin;
+pub mod pages;
 pub mod routes;
 pub mod state;
 pub mod urlsplit;
