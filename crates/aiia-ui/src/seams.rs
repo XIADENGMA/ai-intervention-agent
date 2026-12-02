@@ -151,6 +151,19 @@ pub trait ShortcutHelp {
     fn show(&self);
 }
 
+/// The sprout of the no-task page. Owner: S10. JS: `_syncHourglassPlayback`,
+/// `retireHourglassAnimation` and the restart in `leaveClosedTerminalState` (`app.js:401`, `:331`,
+/// `:2174`). The slices that show the no-task, content and closed states call it. The start at
+/// `initializeApp` is the `init` of S10 itself.
+pub trait Animations {
+    /// The page shows or hides the no-task state: play when it is shown and fits, pause when not.
+    fn sync_playback(&self);
+    /// The page shows the closed state: the sprout stops for good until [`Animations::reactivate`].
+    fn retire(&self);
+    /// The page leaves the closed state: empty the container and start the sprout again.
+    fn reactivate(&self);
+}
+
 /// The implementations that slices have registered. A slot that no slice has filled holds a
 /// double that records its calls, so a call into a slice that has not landed is visible in a test
 /// and does nothing in the page.
@@ -170,6 +183,7 @@ pub struct Seams {
     pub shortcuts: Rc<dyn Shortcuts>,
     pub theme: Rc<dyn ThemeControl>,
     pub help: Rc<dyn ShortcutHelp>,
+    pub animations: Rc<dyn Animations>,
 }
 
 impl Seams {
@@ -190,6 +204,7 @@ impl Seams {
             shortcuts: Rc::new(doubles::RecordingShortcuts::default()),
             theme: Rc::new(doubles::RecordingThemeControl::default()),
             help: Rc::new(doubles::RecordingShortcutHelp::default()),
+            animations: Rc::new(doubles::RecordingAnimations::default()),
         }
     }
 }
@@ -518,6 +533,26 @@ pub mod doubles {
             self.shown.set(self.shown.get() + 1);
         }
     }
+
+    /// Records `sync_playback`, `retire` and `reactivate`, in order.
+    #[derive(Debug, Default)]
+    pub struct RecordingAnimations {
+        pub calls: Calls,
+    }
+
+    impl Animations for RecordingAnimations {
+        fn sync_playback(&self) {
+            self.calls.push("sync_playback");
+        }
+
+        fn retire(&self) {
+            self.calls.push("retire");
+        }
+
+        fn reactivate(&self) {
+            self.calls.push("reactivate");
+        }
+    }
 }
 
 #[cfg(test)]
@@ -659,5 +694,19 @@ mod tests {
         help.show();
         help.show();
         assert_eq!(help.shown.get(), 2);
+    }
+
+    #[test]
+    fn the_animation_double_keeps_the_order_of_the_calls() {
+        let animations = RecordingAnimations::default();
+        animations.retire();
+        animations.reactivate();
+        animations.sync_playback();
+        assert_eq!(
+            animations.calls.all(),
+            ["retire", "reactivate", "sync_playback"]
+        );
+        let seams = Seams::doubles();
+        seams.animations.retire();
     }
 }
