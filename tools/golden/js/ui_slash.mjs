@@ -509,6 +509,14 @@ async function perform(env, op) {
       target.dispatchEvent(new FakeEvent(op.event, { bubbles: true }));
       return {};
     }
+    // The text or the selection changes and the page hears nothing, as when a script sets `value`.
+    case "silent": {
+      const target = field();
+      if (op.value !== undefined) target.value = op.value;
+      target.selectionStart = op.start;
+      target.selectionEnd = op.end ?? op.start;
+      return {};
+    }
     case "key": {
       const target = op.target === "other" ? env.other : field();
       const event = new FakeEvent("keydown", {
@@ -544,6 +552,7 @@ async function perform(env, op) {
       if (op.on === "field") target = field();
       else if (op.on === "body") target = env.document.body;
       else if (op.on === "other") target = env.other;
+      else if (op.on === "gap") target = isOpen ? popup : null;
       else target = rowNode();
       if (!target) return { skipped: true };
       target.dispatchEvent(new FakeEvent("pointerdown", { bubbles: true }));
@@ -564,6 +573,11 @@ async function perform(env, op) {
       target.dispatchEvent(new FakeEvent("click", { bubbles: true }));
       return {};
     }
+    // A click on the list between its rows.
+    case "click_gap":
+      if (!isOpen) return { skipped: true };
+      popup.dispatchEvent(new FakeEvent("click", { bubbles: true }));
+      return {};
     case "visibility":
       env.document.visibilityState = op.state;
       env.document.dispatchEvent(new FakeEvent("visibilitychange"));
@@ -671,8 +685,10 @@ function randomOp(rand, env, last) {
     const row = rand.int(0, rows - 1);
     const pick = rand.next();
     if (pick < 0.4) return { op: "hover", row, x: rand.int(0, 3), y: rand.int(0, 3), inner: rand.chance(0.3) };
-    if (pick < 0.6) return { op: "click_row", row, inner: rand.chance(0.3) };
-    if (pick < 0.8) return { op: "pointer_down", on: "row", row };
+    if (pick < 0.55) return { op: "click_row", row, inner: rand.chance(0.3) };
+    if (pick < 0.65) return { op: "click_gap" };
+    if (pick < 0.75) return { op: "pointer_down", on: "row", row };
+    if (pick < 0.8) return { op: "pointer_down", on: "gap" };
     return { op: "pointer_up", cancel: rand.chance(0.3) };
   }
   if (roll < 0.76) return { op: "pointer_down", on: rand.pick(["field", "body", "other"]), field };
@@ -682,7 +698,13 @@ function randomOp(rand, env, last) {
   if (roll < 0.95) return { op: rand.pick(["focus", "blur"]), field };
   if (roll < 0.965) return { op: "visibility", state: rand.pick(["hidden", "visible"]) };
   if (roll < 0.98) return { op: "open", field };
-  if (roll < 0.99) return { op: "reset" };
+  if (roll < 0.985) return { op: "reset" };
+  if (roll < 0.995) {
+    const value = rand.pick(VALUES);
+    const marks = caretMarks(value);
+    const start = rand.pick(marks);
+    return { op: "silent", field, value, start, end: rand.chance(0.3) ? rand.pick(marks.filter((mark) => mark >= start)) : start };
+  }
   return { op: "set_flags", field, disabled: rand.chance(0.4), read_only: rand.chance(0.4) };
 }
 
@@ -1089,6 +1111,9 @@ function word(rand, min, max, extra = []) {
     { op: "pointer_down", on: "other" }, T("/re"), { op: "pointer_down", on: "row", row: 0 }, { op: "pointer_up", cancel: true },
     { op: "pointer_down", on: "row", row: 0 }, { op: "click_row", row: 0 },
   ]]);
+  hand.push(["the first hover at the start position of the page does nothing", {}, [
+    T("/re"), { op: "hover", row: 1, x: -1, y: -1 }, { op: "hover", row: 1, x: 0, y: 0 }, { op: "hover", row: 2, x: 0, y: 0 },
+  ]]);
   hand.push(["hover moves the highlight, the same place does nothing", {}, [
     T("/re"), { op: "hover", row: 1, x: 5, y: 5 }, K("ArrowUp"), { op: "hover", row: 1, x: 5, y: 5 }, { op: "hover", row: 1, x: 6, y: 5 },
     { op: "hover", row: 0, x: 6, y: 5 }, { op: "hover", row: 0, x: 6, y: 6, inner: true }, { op: "hover", row: 7, x: 1, y: 1 },
@@ -1100,6 +1125,20 @@ function word(rand, min, max, extra = []) {
   ]]);
   hand.push(["a click after the text moved on closes without an edit", {}, [
     T("/re"), { op: "type", field: 0, value: "hello", start: 5, end: 5 }, { op: "click_row", row: 0 },
+  ]]);
+  hand.push(["a key or a click after the text changed without an event", {}, [
+    T("/re"), { op: "silent", field: 0, value: "hello", start: 5 }, K("Enter"), T("/re"), { op: "silent", field: 0, value: "hello", start: 5 },
+    { op: "click_row", row: 0 }, T("/re"), { op: "silent", field: 0, value: "/re", start: 0, end: 3 }, K("Tab"), T("/re"),
+    { op: "silent", field: 0, start: 1, end: 3 }, { op: "click_row", row: 1 }, T("/re"), { op: "silent", field: 0, value: "/rev", start: 4 },
+    K("Enter"), T("/re"), { op: "silent", field: 0, value: "x /re", start: 5 }, K("Enter"), T("/re"), { op: "silent", field: 0, value: "", start: 0 }, K("Escape"),
+  ]]);
+  hand.push(["a press or a click between the rows", {}, [
+    T("/re"), { op: "pointer_down", on: "gap" }, { op: "blur", field: 0 }, { op: "click_gap" }, { op: "focus", field: 0 }, T("/re"),
+    { op: "pointer_down", on: "gap" }, { op: "pointer_up" }, { op: "blur", field: 0 }, T("/re"), { op: "pointer_down", on: "gap" },
+    { op: "click_gap" }, { op: "blur", field: 0 },
+  ]]);
+  hand.push(["reset forgets a dismissal", {}, [
+    T("/re"), K("Escape"), { op: "reset" }, T("/re"), K("Escape"), T("/re"), { op: "time", ms: 100 }, { op: "reset" }, T("/re"),
   ]]);
   hand.push(["the page hides and shows", {}, [
     T("/re"), { op: "visibility", state: "visible" }, { op: "visibility", state: "hidden" }, T("/re"), { op: "visibility", state: "visible" },

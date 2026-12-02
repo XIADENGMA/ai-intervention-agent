@@ -503,6 +503,21 @@ mod tests {
     }
 
     #[test]
+    fn a_highlight_past_the_last_row_stays_on_the_last_row() {
+        let mut picker = loaded();
+        picker.update(&field("/re", 3), 2000.0);
+        picker.set_active(99);
+        assert_eq!(picker.active_index(), picker.rows().len() - 1);
+    }
+
+    #[test]
+    fn a_list_without_rows_keeps_the_highlight_at_the_top() {
+        let mut picker = loaded();
+        picker.set_active(3);
+        assert_eq!(picker.active_index(), 0);
+    }
+
+    #[test]
     fn the_first_update_asks_for_the_catalogue() {
         let mut picker = Picker::new();
         let outcome = picker.update(&field("/re", 3), 5.0);
