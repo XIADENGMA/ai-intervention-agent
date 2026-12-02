@@ -5,6 +5,8 @@
 //! a header with the number of errors, then for each error the location, the message, the
 //! type, the input (cut to a fixed width) and a link to the pydantic page of the type.
 
+use std::borrow::Cow;
+
 use serde_json::Value;
 
 use super::pyrepr::{repr, type_name};
@@ -27,6 +29,10 @@ pub enum ErrorType {
     IntParsingSize,
     UnexpectedKeywordArgument,
     Missing,
+    /// A model field that got something other than a dictionary. The name is the model.
+    ModelType(&'static str),
+    /// A log level that is none of the eight names.
+    LogLevel,
 }
 
 impl ErrorType {
@@ -41,11 +47,13 @@ impl ErrorType {
             Self::IntParsingSize => "int_parsing_size",
             Self::UnexpectedKeywordArgument => "unexpected_keyword_argument",
             Self::Missing => "missing",
+            Self::ModelType(_) => "model_type",
+            Self::LogLevel => "literal_error",
         }
     }
 
-    pub fn message(self) -> &'static str {
-        match self {
+    pub fn message(self) -> Cow<'static, str> {
+        Cow::Borrowed(match self {
             Self::StringType => "Input should be a valid string",
             Self::ListType => "Input should be a valid list",
             Self::DictType => "Input should be a valid dictionary",
@@ -61,7 +69,15 @@ impl ErrorType {
             }
             Self::UnexpectedKeywordArgument => "Unexpected keyword argument",
             Self::Missing => "Field required",
-        }
+            Self::ModelType(model) => {
+                return Cow::Owned(format!(
+                    "Input should be a valid dictionary or instance of {model}"
+                ));
+            }
+            Self::LogLevel => {
+                "Input should be 'alert', 'critical', 'debug', 'emergency', 'error', 'info', 'notice' or 'warning'"
+            }
+        })
     }
 }
 
