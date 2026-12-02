@@ -138,6 +138,19 @@ pub trait Shortcuts {
     fn register(&self, combo: &str, handler: Box<dyn Fn()>);
 }
 
+/// Flip the theme, as the `t` key does. Owner: S10. JS: `ThemeManager.toggle()`
+/// (`keyboard-shortcuts.js:236`). The slice that binds the key calls it.
+pub trait ThemeControl {
+    fn toggle(&self);
+}
+
+/// Open the cheat sheet of the keyboard shortcuts, as `Ctrl+/` does. Owner: S10. JS:
+/// `AIIA_KEYBOARD_SHORTCUT_HELP.showOverlay()` (`keyboard-shortcuts.js:260`). The slice that
+/// binds the key calls it. The `?` key is bound by the overlay itself.
+pub trait ShortcutHelp {
+    fn show(&self);
+}
+
 /// The implementations that slices have registered. A slot that no slice has filled holds a
 /// double that records its calls, so a call into a slice that has not landed is visible in a test
 /// and does nothing in the page.
@@ -155,6 +168,8 @@ pub struct Seams {
     pub images: Rc<dyn Images>,
     pub countdown: Rc<dyn Countdown>,
     pub shortcuts: Rc<dyn Shortcuts>,
+    pub theme: Rc<dyn ThemeControl>,
+    pub help: Rc<dyn ShortcutHelp>,
 }
 
 impl Seams {
@@ -173,6 +188,8 @@ impl Seams {
             images: Rc::new(doubles::FakeImages::default()),
             countdown: Rc::new(doubles::FakeCountdown::default()),
             shortcuts: Rc::new(doubles::RecordingShortcuts::default()),
+            theme: Rc::new(doubles::RecordingThemeControl::default()),
+            help: Rc::new(doubles::RecordingShortcutHelp::default()),
         }
     }
 }
@@ -477,6 +494,30 @@ pub mod doubles {
             self.handlers.borrow_mut().push(handler);
         }
     }
+
+    /// Counts the toggles that were asked for.
+    #[derive(Debug, Default)]
+    pub struct RecordingThemeControl {
+        pub toggles: Cell<u32>,
+    }
+
+    impl ThemeControl for RecordingThemeControl {
+        fn toggle(&self) {
+            self.toggles.set(self.toggles.get() + 1);
+        }
+    }
+
+    /// Counts the times that the cheat sheet was asked for.
+    #[derive(Debug, Default)]
+    pub struct RecordingShortcutHelp {
+        pub shown: Cell<u32>,
+    }
+
+    impl ShortcutHelp for RecordingShortcutHelp {
+        fn show(&self) {
+            self.shown.set(self.shown.get() + 1);
+        }
+    }
 }
 
 #[cfg(test)]
@@ -603,5 +644,20 @@ mod tests {
         assert_eq!(images.collect(&TaskId::from("t")).len(), 1);
         assert_eq!(images.collect(&TaskId::from("u")).len(), 0);
         assert_eq!(images.count(), 1);
+    }
+
+    #[test]
+    fn the_theme_and_help_doubles_count_the_calls_that_reach_them() {
+        let seams = Seams::doubles();
+        seams.theme.toggle();
+        seams.theme.toggle();
+        seams.help.show();
+        let theme = RecordingThemeControl::default();
+        theme.toggle();
+        assert_eq!(theme.toggles.get(), 1);
+        let help = RecordingShortcutHelp::default();
+        help.show();
+        help.show();
+        assert_eq!(help.shown.get(), 2);
     }
 }

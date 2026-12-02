@@ -26,6 +26,10 @@ pub const INITS: &[Init] = &[
     // S8 notifications and iOS hint
     // S9 settings dialog
     // S10 theme, Lottie, tri-state, help
+    Init {
+        name: "theme",
+        run: crate::theme::init,
+    },
 ];
 
 #[cfg(test)]
