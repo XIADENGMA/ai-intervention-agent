@@ -11,10 +11,11 @@ Port the routes that no other slice owns, and the skills catalog behind `/api/sk
 - From `web_ui.py` (`:649-1146`): `GET /api/config` (`:667-931`, the page's settings: read it line by line, it joins many parts), `POST /api/close` (`:931-953`), `GET /api/health` (`:953-979`), `GET /api/capabilities` (`:979-1015`), `GET /api/time` (`:1015-1037`), `POST /api/update-language` (`:1037-1146`). Webcore may have ported `health` already (`web/routes/health.rs`): check, and complete or reuse. `GET /` and the template context belong to the pages worker.
 - `web_ui_routes/skills.py` (114 lines) and `skill_catalog.py` (read all of it: the catalog of skill directories, `normalize_skill_dirs`, `DEFAULT_SKILL_DIRS` which the config worker ported in part, file reading rules, limits, front matter parsing, the JSON shape). Read `api/config.md`.
 - `prompt_switching.py` if `/api/config` uses it.
+- `web_ui.py:595-660`: `GET /apidocs` and `GET /apidocs/`. While Swagger is off, which is the default, both answer one fixed HTML page (`_SWAGGER_DISABLED_FALLBACK_HTML`). Port that page and the switch (`AI_AGENT_ENABLE_SWAGGER` and its truthy values). The webcore worker found that no brief owned these two routes. Do not build the live Swagger documentation: when the switch is on, answer like the fallback, say so in the API map and in `decisions/misc.tsv` under the label `swagger-live-open`. The lead asks the user about it later.
 
 ## Rust modules you own
 
-`crates/ai-intervention-agent/src/web/routes/{config_api,close,capabilities,time,language,skills}.rs` and `crates/ai-intervention-agent/src/skills/` (the catalog). Name your router function `misc_router`.
+`crates/ai-intervention-agent/src/web/routes/{config_api,close,capabilities,time,language,skills}.rs` and `crates/ai-intervention-agent/src/skills/` (the catalog). Add `apidocs.rs` for the two documentation routes. Name your router function `misc_router`.
 
 ## Details that need care
 
