@@ -1,0 +1,74 @@
+{
+  "name": "notify_send_new_tasks_failing_bark",
+  "about": "Bark answers 500 each time. The route still says success, and the manager tries again as often as the settings allow.",
+  "bark": [
+    {
+      "status": 500,
+      "content_type": "application/json",
+      "body": "{\"code\":500,\"message\":\"down\"}"
+    },
+    {
+      "status": 500,
+      "content_type": "application/json",
+      "body": "{\"code\":500,\"message\":\"down\"}"
+    },
+    {
+      "status": 500,
+      "content_type": "application/json",
+      "body": "{\"code\":500,\"message\":\"down\"}"
+    },
+    {
+      "status": 500,
+      "content_type": "application/json",
+      "body": "{\"code\":500,\"message\":\"down\"}"
+    }
+  ],
+  "config": {
+    "mdns": {
+      "enabled": false
+    },
+    "web_ui": {
+      "external_base_url": "http://ui.example.test:8080"
+    },
+    "notification": {
+      "enabled": true,
+      "bark_enabled": true,
+      "bark_url": "{{bark_url}}",
+      "bark_device_key": "key-new-tasks",
+      "retry_count": 2,
+      "retry_delay": 1
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "one_task",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "taskIds": [
+          "task-1"
+        ],
+        "count": 1
+      },
+      "capture": {
+        "event_failing": "$.event_id"
+      }
+    },
+    {
+      "op": "bark_log",
+      "id": "attempts",
+      "requests": 3,
+      "timeout_ms": 10000
+    },
+    {
+      "op": "sleep",
+      "ms": 2500
+    },
+    {
+      "op": "bark_log",
+      "id": "attempts_later",
+      "requests": 3
+    }
+  ]
+}
