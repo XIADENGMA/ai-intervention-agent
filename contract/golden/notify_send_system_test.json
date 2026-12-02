@@ -1,0 +1,290 @@
+{
+  "scenario": "notify_send_system_test",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "all_channels",
+      "request": {
+        "method": "POST",
+        "path": "/api/system/notifications/test",
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 6",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "event_id": "<var:event_all>",
+            "message": "已触发 self-test 到 3 个 provider；投递结果请查看 /api/system/health 的 checks.notification 字段",
+            "providers_dispatched": [
+              "bark",
+              "web",
+              "sound"
+            ],
+            "success": true
+          }
+        }
+      }
+    },
+    {
+      "step": "bark_only",
+      "request": {
+        "method": "POST",
+        "path": "/api/system/notifications/test",
+        "body": {
+          "provider": " BARK ",
+          "title": "  Custom title  ",
+          "message": "  custom text  "
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 6",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "event_id": "<var:event_bark>",
+            "message": "已触发 self-test 到 1 个 provider；投递结果请查看 /api/system/health 的 checks.notification 字段",
+            "providers_dispatched": [
+              "bark"
+            ],
+            "success": true
+          }
+        }
+      }
+    },
+    {
+      "step": "web_only",
+      "request": {
+        "method": "POST",
+        "path": "/api/system/notifications/test",
+        "body": {
+          "provider": "web",
+          "title": "T",
+          "message": "M"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 6",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "event_id": "<var:event_web>",
+            "message": "已触发 self-test 到 1 个 provider；投递结果请查看 /api/system/health 的 checks.notification 字段",
+            "providers_dispatched": [
+              "web"
+            ],
+            "success": true
+          }
+        }
+      }
+    },
+    {
+      "step": "sound_only",
+      "request": {
+        "method": "POST",
+        "path": "/api/system/notifications/test",
+        "body": {
+          "provider": "Sound",
+          "title": "T",
+          "message": "M"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 6",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "event_id": "<var:event_sound>",
+            "message": "已触发 self-test 到 1 个 provider；投递结果请查看 /api/system/health 的 checks.notification 字段",
+            "providers_dispatched": [
+              "sound"
+            ],
+            "success": true
+          }
+        }
+      }
+    },
+    {
+      "step": "system_is_off",
+      "request": {
+        "method": "POST",
+        "path": "/api/system/notifications/test",
+        "body": {
+          "provider": "system"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 6",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "event_id": "",
+            "message": "没有可触发的 provider；请检查 notification.{bark|web|sound|system}_enabled，声音通道还要看 notification.sound_mute",
+            "providers_dispatched": [],
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "provider_is_unknown",
+      "request": {
+        "method": "POST",
+        "path": "/api/system/notifications/test",
+        "body": {
+          "provider": "email"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 6",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "invalid_provider",
+            "message": "provider 必须是 ['all', 'bark', 'sound', 'system', 'web'] 之一，当前传入 'email'",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "pushes",
+      "request": {
+        "method": "BARK",
+        "path": ""
+      },
+      "response": {
+        "status": 200,
+        "headers": [],
+        "body": {
+          "kind": "json",
+          "value": {
+            "requests": [
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "166"
+                },
+                "body": {
+                  "title": "System self-test",
+                  "body": "System notification self-test triggered at <timestamp> via /api/system/notifications/test",
+                  "device_key": "key-system-test"
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "76"
+                },
+                "body": {
+                  "title": "Custom title",
+                  "body": "custom text",
+                  "device_key": "key-system-test"
+                }
+              }
+            ],
+            "timed_out": false
+          }
+        }
+      }
+    }
+  ]
+}
