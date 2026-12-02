@@ -24,6 +24,10 @@ pub const INITS: &[Init] = &[
     // S6 images
     // S7 rendering and task details
     // S8 notifications and iOS hint
+    Init {
+        name: "notifications",
+        run: crate::notifications::init,
+    },
     // S9 settings dialog
     // S10 theme, Lottie, tri-state, help
 ];

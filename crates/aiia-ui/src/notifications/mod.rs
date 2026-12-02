@@ -13,6 +13,7 @@
 //! of them starts its work when it is called ([`wait::start`]), so a handler may call it.
 
 mod deliver;
+pub mod hooks;
 pub mod notice;
 mod permission;
 mod sound;
@@ -424,6 +425,7 @@ pub struct Shutdown(Rc<Inner>);
 
 impl Drop for Shutdown {
     fn drop(&mut self) {
+        hooks::set_running(None);
         self.0.shut_down();
     }
 }
@@ -571,15 +573,19 @@ impl Notifier for Notifications {
     }
 }
 
-/// Start the notification manager of the page and hand it to the other slices through the
-/// [`Notifier`] seam. It does not run `init`: the settings dialog does that after it applies the
+/// The entry of the slice in [`crate::registry`]. It starts the notification manager and hands it
+/// to the other slices through the [`Notifier`] seam, and it starts the iOS hint.
+///
+/// It does not run the `init` of the manager: the settings dialog does that after it applies the
 /// stored settings, because `init` binds the listeners that ask for permission, and they must
 /// know whether the person turned that off.
 pub fn init(ctx: &AppCtx) {
     let manager = Notifications::new(*ctx, Hosts::web());
     ctx.keep(manager.shutdown_guard());
+    hooks::set_running(Some(manager.clone()));
     let seam = manager.clone();
     ctx.update_seams(|seams| seams.notifier = Rc::new(seam));
+    crate::ios_hint::init(ctx);
 }
 
 /// Doubles for the browser, and a manager that runs on them.
