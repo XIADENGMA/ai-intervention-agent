@@ -26,6 +26,7 @@ pub mod settings_rules;
 pub mod shortcut_help;
 pub mod shortcuts;
 pub mod slash;
+pub mod slash_geometry;
 pub mod sse_events;
 pub mod state_machine;
 pub mod status;
