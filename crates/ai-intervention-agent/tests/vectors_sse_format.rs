@@ -1,7 +1,7 @@
 //! Replays `contract/vectors/sse_format.json`, recorded from `web_ui_routes/task.py`: the payloads
 //! that the bus writes by hand, the serializer of event data, the byte limit and the schema mode.
 
-use ai_intervention_agent::mcp::pyrepr::truthy;
+use ai_intervention_agent::config::pyrepr::py_truthy;
 use ai_intervention_agent::web::sse::SchemaMode;
 use ai_intervention_agent::web::sse::format::{
     gap_warning_payload, heartbeat_payload, oversize_drop_payload, serialize_payload,
@@ -82,7 +82,7 @@ fn serialized_payloads_match_python() {
             &case["text"],
         );
         // A payload that Python calls false is the one that comes out as `{}`.
-        replay.check("falsy", input, &json!(!truthy(input)), &case["falsy"]);
+        replay.check("falsy", input, &json!(!py_truthy(input)), &case["falsy"]);
     }
     replay.finish("sse_format serialize");
 }
