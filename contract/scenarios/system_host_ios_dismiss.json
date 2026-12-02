@@ -1,0 +1,58 @@
+{
+  "name": "system_host_ios_dismiss",
+  "about": "POST /api/system/ios-a2hs-dismiss answers {success: true}. Any visitor may call it, a second call is the same, and other methods are refused.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "dismiss",
+      "method": "POST",
+      "path": "/api/system/ios-a2hs-dismiss"
+    },
+    {
+      "op": "request",
+      "id": "dismiss_again",
+      "method": "POST",
+      "path": "/api/system/ios-a2hs-dismiss"
+    },
+    {
+      "op": "request",
+      "id": "dismiss_remote",
+      "method": "POST",
+      "path": "/api/system/ios-a2hs-dismiss",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20"
+      }
+    },
+    {
+      "op": "request",
+      "id": "dismiss_with_body",
+      "method": "POST",
+      "path": "/api/system/ios-a2hs-dismiss",
+      "json": {
+        "anything": 1
+      }
+    },
+    {
+      "op": "request",
+      "id": "dismiss_with_broken_body",
+      "method": "POST",
+      "path": "/api/system/ios-a2hs-dismiss",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "text": "{"
+    },
+    {
+      "op": "request",
+      "id": "get",
+      "method": "GET",
+      "path": "/api/system/ios-a2hs-dismiss"
+    },
+    {
+      "op": "request",
+      "id": "options",
+      "method": "OPTIONS",
+      "path": "/api/system/ios-a2hs-dismiss"
+    }
+  ]
+}

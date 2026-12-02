@@ -30,3 +30,15 @@ tasks_read_list_methods
 
 # Needs service-web. run_web in main.rs builds the config without opening the file, so the health route shows null where Python shows the path of config.toml. That is the only difference in the 6 steps.
 system_obs_health_host_facts
+
+# Needs service-web. The stand-in binary has no config manager, so config.path() is None and the open route answers 400 "Server has no resolvable config file path." Checked with a binary that opens LiveConfig: all 19 steps pass.
+system_host_open_config
+
+# Needs service-web. Same cause as system_host_open_config: without a config manager the route stops at the missing config path. With LiveConfig all 5 steps pass.
+system_host_open_config_no_editor
+
+# Needs service-web. Same cause as system_host_open_config. With LiveConfig all 6 steps pass, and the token check runs before the config path is read.
+system_host_open_config_token
+
+# Needs service-web. Same cause as system_host_open_config. With LiveConfig all 5 steps pass, and the token wall answers before the route.
+system_host_open_config_token_wall

@@ -36,6 +36,7 @@ pub mod sse;
 pub mod state;
 pub mod system_common;
 pub mod system_health;
+pub mod system_host;
 pub mod task_view;
 pub mod tls;
 pub mod uploads;
