@@ -9,8 +9,8 @@
 use serde_json::{Map, Value, json};
 use thiserror::Error;
 
-use super::prompts::{SuffixPreset, pick_prompt_suffix};
 use super::pyrepr::{to_str, truthy, type_name};
+use crate::config::prompt_switching::pick_prompt_suffix;
 use crate::pycompat::{float_repr, strip};
 
 /// A Python exception whose text reaches the client.
@@ -282,7 +282,7 @@ pub fn options_one_per_line(options: &[String]) -> String {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SuffixSettings {
     pub default: String,
-    pub presets: Vec<SuffixPreset>,
+    pub presets: Vec<Map<String, Value>>,
 }
 
 /// Add the suffix that fits the task to `text`, unless the text already ends with it.

@@ -6,8 +6,8 @@
 use serde_json::{Map, Value};
 use thiserror::Error;
 
-use super::prompts::truncate_chars;
 use super::pyrepr::{repr, type_name};
+use crate::config::prompt_switching::head;
 use crate::pycompat::strip;
 
 /// Most characters of a message. A longer one is cut here and gets [`OPTION_TRUNCATION_MARK`].
@@ -109,7 +109,7 @@ pub fn clean_predefined_options(options: &[Value]) -> (Vec<String>, Vec<bool>) {
             );
             format!(
                 "{}{OPTION_TRUNCATION_MARK}",
-                truncate_chars(cleaned, MAX_OPTION_LENGTH)
+                head(cleaned, MAX_OPTION_LENGTH)
             )
         } else {
             cleaned.to_string()
@@ -141,7 +141,7 @@ pub fn validate_input_with_defaults(
         );
         format!(
             "{}{OPTION_TRUNCATION_MARK}",
-            truncate_chars(stripped, MAX_MESSAGE_LENGTH)
+            head(stripped, MAX_MESSAGE_LENGTH)
         )
     } else {
         stripped.to_string()
