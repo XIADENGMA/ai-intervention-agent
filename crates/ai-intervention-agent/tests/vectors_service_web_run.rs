@@ -2,7 +2,7 @@
 //!
 //! The recorder ran Python over the same inputs: the SSH and WSL probe, the `__main__` block of
 //! `web_ui.py`, the default countdown that a config file gives, and the text of a port that is in
-//! use.
+//! use, on a real run and on the platforms and ports that a stand-in refused.
 
 use std::fs;
 use std::path::Path;
@@ -309,4 +309,31 @@ async fn a_port_that_is_in_use_is_reported_as_werkzeug_reports_it() {
         );
     }
     replay.finish("service_web_run binds");
+}
+
+#[tokio::test]
+async fn the_hint_about_airplay_comes_for_port_5000_on_macos_only() {
+    let data = load();
+    // The recorder refused the bind with a stand-in. Here a real refusal gives the error, and the
+    // port in the text is the one that the case names.
+    let holder = std::net::TcpListener::bind(("127.0.0.1", 0)).expect("hold a port");
+    let held = holder.local_addr().expect("its address").port();
+    let error = listen("127.0.0.1", held)
+        .await
+        .expect_err("the port is held");
+
+    let mut replay = Replay::new();
+    for case in list(&data, "refused") {
+        let port = u16::try_from(case["input"]["port"].as_u64().expect("a port")).expect("a port");
+        let on_macos = case["input"]["platform"] == "darwin";
+        let stderr = print_text(&bind_failure_lines(port, &error, on_macos))
+            .replace(&port.to_string(), "{PORT}");
+        replay.check(
+            "Flask.run on a refused bind",
+            &case["input"],
+            &json!({ "stderr": stderr }),
+            &json!({ "stderr": case["output"]["stderr"] }),
+        );
+    }
+    replay.finish("service_web_run refused");
 }

@@ -1,10 +1,11 @@
-//! Where the Web UI binds. The rule is the one of `select_address_family` in Werkzeug: a host with
-//! a colon is an IPv6 address, and any other host is IPv4.
+//! Where the Web UI binds, and what it says when it cannot. The rule for the address is the one
+//! of `select_address_family` in Werkzeug: a host with a colon is an IPv6 address, and any other
+//! host is IPv4.
 
-use std::io::ErrorKind;
+use std::io::{self, ErrorKind};
 use std::net::SocketAddr;
 
-use ai_intervention_agent::web::run::{listen, resolve};
+use ai_intervention_agent::web::run::{bind_failure_lines, listen, resolve};
 use tokio::net::TcpStream;
 
 #[tokio::test]
@@ -57,4 +58,16 @@ async fn a_port_can_be_taken_again_while_its_old_connections_wait_to_close() {
     listen("127.0.0.1", addr.port())
         .await
         .expect("the port is free again at once");
+}
+
+#[test]
+fn a_name_that_does_not_resolve_is_reported_with_the_text_of_the_resolver_alone() {
+    // Python prints `e.strerror` of the `gaierror`. Rust puts words before that text.
+    let error = io::Error::other(
+        "failed to lookup address information: nodename nor servname provided, or not known",
+    );
+    assert_eq!(
+        bind_failure_lines(8080, &error, false),
+        ["nodename nor servname provided, or not known"]
+    );
 }
