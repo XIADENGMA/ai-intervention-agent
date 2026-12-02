@@ -135,4 +135,8 @@ The file is one function that runs at load. `aiia_ui::ios_hint::init` starts the
 
 ## Hooks for the browser test
 
-`aiia_ui::notifications::hooks` exports `s8_init`, `s8_dispatch_new_tasks`, `s8_send`, `s8_play_sound`, `s8_status`, `s8_update_config`, `s8_save_sound`, `s8_clear_sound`, `s8_sound_meta` and `s8_run_test`. They give a test page the calls that S3, S4 and S9 will make. Remove the file when those slices call the manager from their own code.
+`aiia_ui::notifications::hooks` exports `s8_init`, `s8_dispatch_new_tasks`, `s8_send`, `s8_play_sound`, `s8_status`, `s8_update_config`, `s8_save_sound`, `s8_clear_sound`, `s8_sound_meta` and `s8_run_test`. They give a test page the calls that S3, S4 and S9 will make. Remove the file when those slices call the manager from their own code. Then change the function `call` of `tools/browser/s8_notify.mjs` to the new entry points.
+
+`node tools/browser/s8_notify.mjs` drives both pages through these calls and through real input, in Chromium and WebKit. The old page is the oracle. The evidence is in `docs/rust-rewrite/frontend/evidence/ui-s8-notify.md`.
+
+The test replaces the browser's audio lock with a stub, because headless Chromium and WebKit never lock audio and report every page as used. The stub keeps a context `suspended` (or `interrupted`) until a trusted `click`, `keydown` (not Escape) or `touchend` handler calls `resume()`. A test of the unlock rules in S9 or S3 must do the same, or run in a headed browser.
