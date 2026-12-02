@@ -7,6 +7,7 @@
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, anyhow};
@@ -40,7 +41,8 @@ impl Target {
 }
 
 pub struct Server {
-    child: Child,
+    /// Behind a lock because a scenario that waits for the process to exit only holds `&Server`.
+    child: Mutex<Child>,
     pub base_url: String,
     pub port: u16,
     state: Option<TempDir>,
@@ -157,7 +159,7 @@ impl Server {
             .spawn()
             .with_context(|| format!("start {} server: {cmd:?}", target.label()))?;
         Ok(Server {
-            child,
+            child: Mutex::new(child),
             base_url: format!("http://127.0.0.1:{port}"),
             port,
             state: Some(state),
@@ -170,13 +172,32 @@ impl Server {
     }
 
     pub fn pid(&self) -> u32 {
-        self.child.id()
+        self.child().id()
+    }
+
+    fn child(&self) -> MutexGuard<'_, Child> {
+        self.child.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Stop the process at once, as a crash would.
     pub fn kill(&mut self) {
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        let _ = self.child().kill();
+        let _ = self.child().wait();
+    }
+
+    /// Wait until the process has ended, for at most `timeout`. The exit code is `None` for a
+    /// process that a signal ended. The outer `None` means that it was still running.
+    pub fn wait_for_exit(&self, timeout: Duration) -> Option<Option<i32>> {
+        let deadline = Instant::now() + timeout;
+        loop {
+            if let Ok(Some(status)) = self.child().try_wait() {
+                return Some(status.code());
+            }
+            if Instant::now() >= deadline {
+                return None;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
     }
 
     fn wait_ready(&mut self, target: &Target) -> std::result::Result<(), StartFailure> {
@@ -188,11 +209,11 @@ impl Server {
             .map_err(|err| StartFailure::Other(err.into()))?;
         let url = format!("{}/api/health", self.base_url);
         loop {
-            if let Some(status) = self
-                .child
+            let exited = self
+                .child()
                 .try_wait()
-                .map_err(|err| StartFailure::Other(err.into()))?
-            {
+                .map_err(|err| StartFailure::Other(err.into()))?;
+            if let Some(status) = exited {
                 let log = self.log_tail();
                 let err = anyhow!(
                     "{} server exited early ({status}). Log:\n{log}",
@@ -228,8 +249,8 @@ impl Server {
 
 impl Drop for Server {
     fn drop(&mut self) {
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        let _ = self.child().kill();
+        let _ = self.child().wait();
         if let Some(state) = self.state.take()
             && std::env::var_os("AIIA_CONTRACT_KEEP").is_some()
         {

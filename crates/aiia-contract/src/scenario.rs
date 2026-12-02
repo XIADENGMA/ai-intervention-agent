@@ -89,6 +89,9 @@ pub enum Step {
     /// Write bytes to a new connection and record what comes back. For what an HTTP client would
     /// refuse to send or would correct: no `Host`, a `Content-Length` that lies, a TLS hello.
     Raw(RawStep),
+    /// Wait for the server process to end by itself, and record that it did and with which exit
+    /// code. For a Web UI that stops on its own, such as one started with `--exit-when-unused`.
+    ExpectExit(ExpectExit),
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -115,6 +118,11 @@ pub struct RequestStep {
     /// Send the same request this many times, one after the other. Recorded as `id#0`, `id#1`, ...
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub repeat: Option<u32>,
+    /// With `repeat`: write down only the last this many rounds. The earlier ones are sent and
+    /// not stored. A step that counts requests, such as one that runs into a rate limit, keeps
+    /// its golden file small this way. The rounds at the end still pin where the count turns.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub keep_last: Option<u32>,
     /// `name -> "$.json.path"` or `"header:Name"`. Read from the last response of the step.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub capture: BTreeMap<String, String>,
@@ -139,6 +147,15 @@ pub struct RawStep {
     /// Stop waiting for the server after this long. A complete answer or a closed connection ends
     /// the wait sooner.
     #[serde(default = "default_raw_timeout")]
+    pub timeout_ms: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExpectExit {
+    pub id: String,
+    /// Stop waiting after this long. A process that still runs by then fails the scenario.
+    #[serde(default = "default_exit_timeout")]
     pub timeout_ms: u64,
 }
 
@@ -204,6 +221,10 @@ fn default_align_period() -> u64 {
     1_000
 }
 
+fn default_exit_timeout() -> u64 {
+    10_000
+}
+
 impl Scenario {
     pub fn load(path: &Path) -> Result<Self> {
         let text = std::fs::read_to_string(path)
@@ -263,6 +284,12 @@ impl Scenario {
                     if r.repeat == Some(0) {
                         bail!("step {:?} repeats 0 times", r.id);
                     }
+                    if r.keep_last.is_some() && (r.repeat.is_none() || r.keep_last == Some(0)) {
+                        bail!(
+                            "step {:?} needs a repeat and a keep_last of at least 1",
+                            r.id
+                        );
+                    }
                     Some(r.id.as_str())
                 }
                 Step::SseOpen(o) => {
@@ -285,6 +312,7 @@ impl Scenario {
                     }
                     Some(r.id.as_str())
                 }
+                Step::ExpectExit(e) => Some(e.id.as_str()),
                 Step::Sleep { .. } => None,
                 Step::Align { period_ms } => {
                     if *period_ms == 0 {
@@ -312,4 +340,68 @@ pub fn load_all(dir: &Path) -> Result<Vec<Scenario>> {
         .collect();
     paths.sort();
     paths.iter().map(|p| Scenario::load(p)).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A scenario with these steps, loaded from a file as the harness loads one.
+    fn load(steps: &str) -> Result<Scenario> {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("sample.json");
+        std::fs::write(&path, format!(r#"{{"name": "sample", "steps": {steps}}}"#))
+            .expect("write the scenario");
+        Scenario::load(&path)
+    }
+
+    #[test]
+    fn keep_last_goes_with_a_repeat() {
+        let cases = [
+            (
+                r#"[{"op": "request", "id": "a", "path": "/x", "repeat": 5, "keep_last": 2}]"#,
+                true,
+            ),
+            (
+                r#"[{"op": "request", "id": "a", "path": "/x", "keep_last": 2}]"#,
+                false,
+            ),
+            (
+                r#"[{"op": "request", "id": "a", "path": "/x", "repeat": 5, "keep_last": 0}]"#,
+                false,
+            ),
+        ];
+        for (steps, loads) in cases {
+            assert_eq!(load(steps).is_ok(), loads, "{steps}");
+        }
+    }
+
+    #[test]
+    fn an_expect_exit_step_waits_ten_seconds_unless_told_otherwise() {
+        let scenario = load(
+            r#"[{"op": "expect_exit", "id": "a"}, {"op": "expect_exit", "id": "b", "timeout_ms": 50}]"#,
+        )
+        .expect("loads");
+        let waits: Vec<u64> = scenario
+            .steps
+            .iter()
+            .map(|step| match step {
+                Step::ExpectExit(exit) => exit.timeout_ms,
+                other => panic!("not an expect_exit step: {other:?}"),
+            })
+            .collect();
+        assert_eq!(waits, [10_000, 50]);
+    }
+
+    #[test]
+    fn an_expect_exit_step_shares_the_id_space_of_the_other_steps() {
+        let steps =
+            r#"[{"op": "request", "id": "a", "path": "/x"}, {"op": "expect_exit", "id": "a"}]"#;
+        assert!(load(steps).is_err());
+    }
+
+    #[test]
+    fn an_expect_exit_step_refuses_a_key_it_does_not_know() {
+        assert!(load(r#"[{"op": "expect_exit", "id": "a", "code": 0}]"#).is_err());
+    }
 }
