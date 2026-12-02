@@ -13,6 +13,7 @@ pub mod animations;
 pub mod app_ctx;
 pub mod boot;
 pub mod char_counter;
+pub mod code_paste;
 pub mod composer_widgets;
 pub mod foundation;
 pub mod i18n;

@@ -626,11 +626,500 @@ async function counterSection(E, browser) {
   });
 }
 
+// ---- the insert-code dialog ----------------------------------------------------------------
+
+const KINDS = ["old", "new"];
+
+// What both pages need before a scenario: a log of the `input` events, and a clipboard that the
+// test controls. The page reads `navigator.clipboard` and `window.isSecureContext` when it
+// needs them, so a stand-in set on the page reaches both the old code and the Rust code.
+const installPasteProbes = (page) =>
+  page.evaluate(() => {
+    window.__inputs = [];
+    document.addEventListener(
+      "input",
+      (event) => window.__inputs.push({ target: event.target.id, bubbles: event.bubbles, type: event.constructor.name }),
+      true,
+    );
+    const state = { mode: "text", text: "", name: "NotAllowedError", message: "denied", calls: 0, pending: [] };
+    window.__clip = state;
+    window.__clipMock = {
+      readText() {
+        state.calls += 1;
+        if (state.mode === "throw") throw new DOMException("threw", "SecurityError");
+        if (state.mode === "reject") return Promise.reject(Object.assign(new Error(state.message), { name: state.name }));
+        if (state.mode === "never") return new Promise((resolve, reject) => state.pending.push({ resolve, reject }));
+        return Promise.resolve(state.text);
+      },
+    };
+    Object.defineProperty(navigator, "clipboard", { value: window.__clipMock, configurable: true });
+  });
+
+// `shape` is "mock" (the stand-in), "none" (no `navigator.clipboard`), "bare" (no `readText`) or
+// "real" (the browser's own). `secure` sets `window.isSecureContext`.
+const setClip = (page, patch) =>
+  page.evaluate((patch) => {
+    const { shape, secure, ...state } = patch;
+    if (shape === "real") delete navigator.clipboard;
+    else if (shape) {
+      const value = shape === "mock" ? window.__clipMock : shape === "none" ? undefined : {};
+      Object.defineProperty(navigator, "clipboard", { value, configurable: true });
+    }
+    if (secure !== undefined) Object.defineProperty(window, "isSecureContext", { get: () => secure, configurable: true });
+    Object.assign(window.__clip, state);
+  }, patch);
+
+const settleRead = (page, index, how, value) =>
+  page.evaluate(({ index, how, value }) => {
+    const waiting = window.__clip.pending[index];
+    if (how === "resolve") waiting.resolve(value);
+    else waiting.reject(Object.assign(new Error("late"), { name: "NotAllowedError" }));
+  }, { index, how, value });
+
+// What a person could see of the dialog and the answer box. The text of the hint is a boolean:
+// the translator of the Rust page does not carry the English text yet (the key is compared).
+const codeSnapshot = (page) =>
+  page.evaluate(() => {
+    const label = (el) => {
+      if (!el) return null;
+      if (el.id) return `#${el.id}`;
+      const cls = typeof el.className === "string" ? el.className.trim().replace(/\s+/g, ".") : "";
+      return `${el.tagName.toLowerCase()}${cls ? `.${cls}` : ""}`;
+    };
+    const panel = document.getElementById("code-paste-panel");
+    const hint = document.getElementById("code-paste-hint");
+    const answer = document.getElementById("feedback-text");
+    const active = document.activeElement;
+    return {
+      show: panel.classList.contains("show"),
+      hidden: panel.classList.contains("hidden"),
+      hintKey: hint.getAttribute("data-i18n"),
+      hintText: hint.textContent.length > 0,
+      dialogText: document.getElementById("code-paste-textarea").value,
+      inert: [...document.querySelectorAll("[inert]")].map(label),
+      active: label(active),
+      inside: panel.contains(active),
+      answer: answer.value,
+      caret: [answer.selectionStart, answer.selectionEnd],
+      inputs: window.__inputs.map((entry) => `${entry.target}:${entry.bubbles}:${entry.type}`),
+      counterHidden: document.getElementById("feedback-char-counter").hidden,
+    };
+  });
+
+// The code points of the answer box, for the one case where a transport that repairs text would
+// hide the difference.
+const answerCodes = (page) =>
+  page.evaluate(() => {
+    const value = document.getElementById("feedback-text").value;
+    return Array.from({ length: value.length }, (_, at) => value.charCodeAt(at));
+  });
+
+// What the old code makes of a clipboard text, written again here from the rules of the brief and
+// not copied from either page.
+function expectedInsert(box, caret, clip) {
+  const text = clip.replace(/\r\n?/g, "\n");
+  if (!text.trim()) return null;
+  const runs = text.match(/`+/g) || [];
+  const longest = runs.reduce((most, run) => Math.max(most, run.length), 0);
+  const fence = "`".repeat(Math.max(3, longest + 1));
+  const body = text.endsWith("\n") ? text : `${text}\n`;
+  const block = `${fence}\n${body}${fence}\n`;
+  const before = box.slice(0, caret);
+  const after = box.slice(caret);
+  const lead = caret > 0 && !before.endsWith("\n") ? "\n" : "";
+  const trail = after.length > 0 && !after.startsWith("\n") ? "\n" : "";
+  const piece = `${lead}${block}${trail}`;
+  return { value: before + piece + after, caret: before.length + piece.length };
+}
+
+async function codeSection(E, browser) {
+  await withSite(E, "code", async (running) => {
+    await createTask(running.oracle.base, TEXT_TASK);
+    const served = await servedTask(running.oracle.base, TEXT_TASK.task_id);
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+    try {
+      const old = await openOld(context, running.oracle.base, { options: 2 });
+      const fresh = await openNew(context, running.site.base, served);
+      const pages = { old: old.page, new: fresh.page };
+      for (const kind of KINDS) await installPasteProbes(pages[kind]);
+
+      // Alt+C is bound by S4 on the Rust page, and S4 has not landed. The old page gets the key.
+      const press = async (kind) => {
+        if (kind === "old") {
+          await pages.old.keyboard.press("Alt+c");
+        } else {
+          await call(pages.new, "insert_code_from_clipboard");
+        }
+      };
+      const both = async (work) => {
+        const seen = {};
+        for (const kind of KINDS) seen[kind] = await work(kind, pages[kind]);
+        return seen;
+      };
+      const snapshots = async (wait = 150) => {
+        await settle(wait);
+        return both((kind, page) => codeSnapshot(page));
+      };
+      const compare = (row, name, seen, extra = true, note = "") => {
+        const equal = same(seen.old, seen.new);
+        check(E, row, name, equal && extra, equal ? note || JSON.stringify(seen.new) : firstDiff(JSON.stringify(seen.old), JSON.stringify(seen.new)));
+      };
+      const mod = await pages.new.evaluate(() => (/mac/i.test(navigator.platform) ? "Meta" : "Control"));
+      const reset = async () => {
+        // Close the dialog, if one is open, and give the answer box a known state.
+        await both(async (kind, page) => {
+          await page.evaluate(() => {
+            const panel = document.getElementById("code-paste-panel");
+            if (panel.classList.contains("show")) document.getElementById("code-paste-cancel-btn").click();
+            const box = document.getElementById("feedback-text");
+            box.value = "";
+            box.blur();
+            window.__inputs.length = 0;
+          });
+          await setClip(page, { shape: "mock", secure: true, mode: "text", text: "", pending: [] });
+        });
+        await settle(60);
+      };
+      const arrange = (value, start, end = start) =>
+        both((kind, page) =>
+          page.evaluate(({ value, start, end }) => {
+            const box = document.getElementById("feedback-text");
+            box.value = value;
+            box.focus();
+            box.setSelectionRange(start, end);
+            window.__inputs.length = 0;
+          }, { value, start, end }),
+        );
+
+      // ---- D-29: the text goes into the box as a fenced block ----
+      const lone = String.fromCharCode(0xd800);
+      const insertions = [
+        { name: "an empty box and one line", box: "", caret: 0, clip: "print(1)" },
+        { name: "text before the caret gets a line break first", box: "abc", caret: 3, clip: "x" },
+        { name: "no line break first when the text before ends with one", box: "abc\n", caret: 4, clip: "x" },
+        { name: "a caret inside a line gets a break on both sides", box: "abcdef", caret: 3, clip: "x" },
+        { name: "no break after when the text after begins with one", box: "abc\ndef", caret: 3, clip: "x" },
+        { name: "a caret after an emoji counts in UTF-16 units", box: "ab\u{1F600}cd", caret: 4, clip: "x" },
+        { name: "a run of three backticks makes a fence of four", box: "", caret: 0, clip: "a ``` b" },
+        { name: "runs of five and one make a fence of six", box: "", caret: 0, clip: "`````x`" },
+        { name: "two runs of two keep the fence at three", box: "", caret: 0, clip: "``a``" },
+        { name: "CRLF and a lone CR become line feeds", box: "", caret: 0, clip: "a\r\nb\rc\r\n" },
+        { name: "a text that ends with a line feed gets none added", box: "", caret: 0, clip: "a\nb\n" },
+        { name: "indentation and trailing spaces stay", box: "", caret: 0, clip: "  indented  \n" },
+        { name: "a selection is not replaced: the block goes in at its start", box: "abcdef", caret: 1, end: 3, clip: "x" },
+        { name: "a lone surrogate that is already in the box stays", box: `a${lone}b`, caret: 3, clip: "x" },
+      ];
+      for (const item of insertions) {
+        await reset();
+        await arrange(item.box, item.caret, item.end ?? item.caret);
+        await both((kind, page) => setClip(page, { mode: "text", text: item.clip }));
+        await both((kind) => press(kind));
+        const seen = await snapshots();
+        const wanted = expectedInsert(item.box, item.caret, item.clip);
+        const good = wanted !== null && seen.new.answer === wanted.value && same(seen.new.caret, [wanted.caret, wanted.caret]) && seen.new.active === "#feedback-text" && !seen.new.show;
+        compare("D-29", `Alt+C: ${item.name}`, seen, good);
+        const bubbled = seen.new.inputs.length === 1 && seen.new.inputs[0] === "feedback-text:true:Event";
+        check(E, "D-29", `Alt+C: ${item.name}: one bubbling input event`, bubbled, JSON.stringify(seen.new.inputs));
+        if (item.box.includes(lone)) {
+          const codes = await both((kind, page) => answerCodes(page));
+          check(E, "D-29", "the lone surrogate is the same code unit after the insert", same(codes.old, codes.new) && codes.new[1] === 0xd800, JSON.stringify([codes.old.slice(0, 4), codes.new.slice(0, 4)]));
+        }
+      }
+      // The counter follows the insert, through the input event.
+      await reset();
+      await both((kind, page) => setClip(page, { mode: "text", text: "counted" }));
+      await both((kind) => press(kind));
+      const counted = await snapshots();
+      compare("D-29", "the byte counter shows after an insert", counted, counted.new.counterHidden === false && counted.new.answer === expectedInsert("", 0, "counted").value);
+
+      // A clipboard with no text opens the dialog with the hint for an empty clipboard.
+      for (const blank of ["", "  \n\t ", "\n\n"]) {
+        await reset();
+        await both((kind, page) => setClip(page, { mode: "text", text: blank }));
+        await both((kind) => press(kind));
+        const seen = await snapshots();
+        compare("D-30", `a clipboard of ${JSON.stringify(blank)} opens the dialog`, seen, seen.new.show && seen.new.hintKey === "status.clipboardNoText" && seen.new.answer === "");
+      }
+
+      // ---- D-30: the dialog opens when the clipboard cannot be read ----
+      const failures = [
+        { name: "the browser denies the read", patch: { mode: "reject", name: "NotAllowedError" }, key: "status.clipboardDenied" },
+        { name: "the clipboard has nothing of the kind", patch: { mode: "reject", name: "NotFoundError" }, key: "status.clipboardEmpty" },
+        { name: "an error that has the name Error and the message ClipboardEmpty", patch: { mode: "reject", name: "Error", message: "ClipboardEmpty" }, key: "status.clipboardNoText" },
+        { name: "an error that has the name Error and the message ClipboardReadTimeout", patch: { mode: "reject", name: "Error", message: "ClipboardReadTimeout" }, key: "status.clipboardTimeout" },
+        { name: "another error", patch: { mode: "reject", name: "DataError" }, key: "status.clipboardDefault" },
+        { name: "the call throws", patch: { mode: "throw" }, key: "status.clipboardDefault" },
+        { name: "the page is not a secure context", patch: { mode: "reject", name: "NotAllowedError", secure: false }, key: "status.clipboardHttp" },
+        { name: "there is no navigator.clipboard", patch: { shape: "none" }, key: "status.clipboardDefault" },
+        { name: "navigator.clipboard has no readText", patch: { shape: "bare" }, key: "status.clipboardDefault" },
+        { name: "there is no navigator.clipboard and the page is not secure", patch: { shape: "none", secure: false }, key: "status.clipboardHttp" },
+      ];
+      for (const item of failures) {
+        await reset();
+        await both((kind, page) => setClip(page, item.patch));
+        await arrange("draft", 5);
+        await both((kind) => press(kind));
+        const seen = await snapshots(200);
+        const good = seen.new.show && !seen.new.hidden && seen.new.hintKey === item.key && seen.new.hintText && seen.new.dialogText === "" && seen.new.answer === "draft";
+        compare("D-30", `${item.name}: the dialog opens with ${item.key}`, seen, good);
+        const dialogFocus = seen.new.active === "#code-paste-textarea" && seen.new.inside;
+        check(E, "D-30", `${item.name}: the focus is in the text area of the dialog`, dialogFocus, seen.new.active);
+        check(E, "D-30", `${item.name}: the rest of the page is inert`, seen.new.inert.length > 0, JSON.stringify(seen.new.inert));
+      }
+
+      // ---- D-30: keys, focus and the controls of the dialog ----
+      await reset();
+      await both((kind, page) => setClip(page, { mode: "reject", name: "NotAllowedError" }));
+      await arrange("draft", 5);
+      await both((kind) => press(kind));
+      let seen = await snapshots(200);
+      compare("D-30", "open from the answer box: the dialog is open and the focus is in it", seen, seen.new.show && seen.new.active === "#code-paste-textarea");
+      const tabbed = { old: [], new: [] };
+      for (let step = 0; step < 6; step += 1) {
+        for (const kind of KINDS) {
+          await pages[kind].keyboard.press("Tab");
+          tabbed[kind].push((await codeSnapshot(pages[kind])).active);
+        }
+      }
+      check(E, "D-30", "Tab goes round inside the dialog, as it does in the old page", same(tabbed.old, tabbed.new), JSON.stringify(tabbed));
+      const insideTab = await both((kind, page) => page.evaluate(() => document.getElementById("code-paste-panel").contains(document.activeElement)));
+      check(E, "D-30", "after six Tab presses the focus is still inside the dialog", insideTab.old && insideTab.new, JSON.stringify(insideTab));
+      const shifted = { old: [], new: [] };
+      for (let step = 0; step < 6; step += 1) {
+        for (const kind of KINDS) {
+          await pages[kind].keyboard.press("Shift+Tab");
+          shifted[kind].push((await codeSnapshot(pages[kind])).active);
+        }
+      }
+      check(E, "D-30", "Shift+Tab goes round inside the dialog, as it does in the old page", same(shifted.old, shifted.new), JSON.stringify(shifted));
+      const insideShift = await both((kind, page) => page.evaluate(() => document.getElementById("code-paste-panel").contains(document.activeElement)));
+      check(E, "D-30", "after six Shift+Tab presses the focus is still inside the dialog", insideShift.old && insideShift.new, JSON.stringify(insideShift));
+      // Tab on the last control goes to the first, and Shift+Tab on the first to the last.
+      await both((kind, page) => page.evaluate(() => document.getElementById("code-paste-insert-btn").focus()));
+      await both((kind, page) => page.keyboard.press("Tab"));
+      seen = await snapshots(60);
+      compare("D-30", "Tab on the last control moves to the first", seen, seen.new.active === "#code-paste-close-btn");
+      await both((kind, page) => page.keyboard.press("Shift+Tab"));
+      seen = await snapshots(60);
+      compare("D-30", "Shift+Tab on the first control moves to the last", seen, seen.new.active === "#code-paste-insert-btn");
+
+      // An input method that has a key does not close the dialog.
+      await both((kind, page) => page.evaluate(() => document.getElementById("code-paste-textarea").focus()));
+      for (const [name, init] of [["a composing Escape", { key: "Escape", isComposing: true }], ["an Escape with the key code 229", { key: "Escape", keyCode: 229 }]]) {
+        await both((kind, page) =>
+          page.evaluate((init) => {
+            const event = new KeyboardEvent("keydown", { ...init, bubbles: true, cancelable: true });
+            document.getElementById("code-paste-textarea").dispatchEvent(event);
+          }, init),
+        );
+        seen = await snapshots(60);
+        compare("D-30", `${name} leaves the dialog open`, seen, seen.new.show);
+      }
+      // Typing goes into the dialog and not into the answer box.
+      await both((kind, page) => page.keyboard.type("a = 1"));
+      seen = await snapshots(60);
+      compare("D-30", "typing fills the text area of the dialog", seen, seen.new.dialogText === "a = 1" && seen.new.answer === "draft");
+
+      // Escape closes it, clears it, and gives the focus back.
+      await both((kind, page) => page.keyboard.press("Escape"));
+      seen = await snapshots(120);
+      compare("D-30", "Escape closes the dialog, clears its text and returns the focus to the answer box", seen, !seen.new.show && seen.new.hidden && seen.new.dialogText === "" && seen.new.active === "#feedback-text" && seen.new.inert.length === 0);
+      await both((kind, page) => page.keyboard.press("Escape"));
+      seen = await snapshots(60);
+      compare("D-30", "Escape with the dialog closed does nothing", seen, !seen.new.show);
+
+      // The control that had the focus gets it back.
+      await reset();
+      await both((kind, page) => setClip(page, { mode: "reject", name: "NotAllowedError" }));
+      await both((kind, page) => page.evaluate(() => document.getElementById("upload-image-btn")?.focus()));
+      const before = await snapshots(30);
+      await both((kind) => press(kind));
+      await settle(200);
+      await both((kind, page) => page.keyboard.press("Escape"));
+      seen = await snapshots(120);
+      compare("D-30", "the control that had the focus before the dialog has it again after Escape", seen, seen.new.active === before.new.active, `before ${before.new.active}`);
+
+      // Open twice: the element to return to stays the first one.
+      await reset();
+      await both((kind, page) => setClip(page, { mode: "reject", name: "NotAllowedError" }));
+      await arrange("draft", 5);
+      await both((kind) => press(kind));
+      await settle(200);
+      await both((kind, page) => page.evaluate(() => document.getElementById("code-paste-textarea").focus()));
+      await both((kind, page) => page.evaluate(() => window.__clip.mode = "reject"));
+      await both(async (kind, page) => {
+        // Alt+C is stopped by the old page while a dialog is open, so the second open comes from the
+        // button of the answer box. The button is inert, so it is clicked by script.
+        await page.evaluate(() => document.getElementById("insert-code-btn").click());
+      });
+      await settle(200);
+      await both((kind, page) => page.keyboard.press("Escape"));
+      seen = await snapshots(120);
+      compare("D-30", "a second open keeps the first place to return to", seen, seen.new.active === "#feedback-text" && !seen.new.show);
+
+      // The four controls.
+      const controls = [
+        ["the close button", async (page) => page.click("#code-paste-close-btn")],
+        ["the cancel button", async (page) => page.click("#code-paste-cancel-btn")],
+        ["a click on the backdrop", async (page) => page.evaluate(() => document.getElementById("code-paste-panel").click())],
+      ];
+      for (const [name, act] of controls) {
+        await reset();
+        await both((kind, page) => setClip(page, { mode: "reject", name: "NotAllowedError" }));
+        await arrange("draft", 5);
+        await both((kind) => press(kind));
+        await settle(200);
+        await both((kind, page) => page.keyboard.type("keep"));
+        await both((kind, page) => act(page));
+        seen = await snapshots(120);
+        compare("D-30", `${name} closes the dialog`, seen, !seen.new.show && seen.new.dialogText === "" && seen.new.active === "#feedback-text" && seen.new.answer === "draft");
+      }
+      // A click inside the dialog does not close it.
+      await reset();
+      await both((kind, page) => setClip(page, { mode: "reject", name: "NotAllowedError" }));
+      await both((kind) => press(kind));
+      await settle(200);
+      await both((kind, page) => page.click("#code-paste-textarea"));
+      seen = await snapshots(60);
+      compare("D-30", "a click inside the dialog keeps it open", seen, seen.new.show);
+
+      // The Insert button: nothing to insert, then something.
+      await reset();
+      await both((kind, page) => setClip(page, { mode: "reject", name: "NotAllowedError" }));
+      await arrange("pre", 3);
+      await both((kind) => press(kind));
+      await settle(200);
+      await both((kind, page) => page.click("#code-paste-insert-btn"));
+      seen = await snapshots(80);
+      compare("D-30", "Insert with an empty text area keeps the dialog open and the box as it was", seen, seen.new.show && seen.new.answer === "pre");
+      await both((kind, page) => page.fill("#code-paste-textarea", "  \n "));
+      await both((kind, page) => page.click("#code-paste-insert-btn"));
+      seen = await snapshots(80);
+      compare("D-30", "Insert with only spaces keeps the dialog open", seen, seen.new.show && seen.new.answer === "pre" && seen.new.dialogText === "  \n ");
+      await both((kind, page) => page.fill("#code-paste-textarea", "  \n x = `y`"));
+      await both((kind, page) => page.click("#code-paste-insert-btn"));
+      seen = await snapshots(120);
+      const wanted = expectedInsert("pre", 3, "  \n x = `y`");
+      compare("D-30", "Insert with text puts the block in the answer box and closes the dialog", seen, !seen.new.show && seen.new.answer === wanted.value && seen.new.active === "#feedback-text" && seen.new.inert.length === 0, JSON.stringify(seen.new.answer));
+
+      // The platform key and Enter says "done" in the dialog, once for a held key.
+      await reset();
+      await both((kind, page) => setClip(page, { mode: "reject", name: "NotAllowedError" }));
+      await arrange("", 0);
+      await both((kind) => press(kind));
+      await settle(200);
+      await both((kind, page) => page.keyboard.type("held"));
+      await both(async (kind, page) => {
+        await page.keyboard.down(mod);
+        await page.keyboard.down("Enter");
+        await page.keyboard.down("Enter");
+        await page.keyboard.up("Enter");
+        await page.keyboard.up(mod);
+      });
+      seen = await snapshots(150);
+      compare("D-30", `${mod}+Enter inserts once, even for a key that repeats`, seen, !seen.new.show && seen.new.answer === expectedInsert("", 0, "held").value, JSON.stringify(seen.new.answer));
+      // The same key while the dialog is closed does not insert.
+      await both((kind, page) => page.evaluate(() => { window.__clip.calls = 0; }));
+
+      // The key that a held Enter would send to the dialog is not in the way of the answer box:
+      // plain Enter in the dialog gives a new line.
+      await reset();
+      await both((kind, page) => setClip(page, { mode: "reject", name: "NotAllowedError" }));
+      await both((kind) => press(kind));
+      await settle(200);
+      await both((kind, page) => page.keyboard.type("a"));
+      await both((kind, page) => page.keyboard.press("Enter"));
+      await both((kind, page) => page.keyboard.type("b"));
+      seen = await snapshots(60);
+      compare("D-30", "Enter without the platform key makes a new line in the dialog", seen, seen.new.show && seen.new.dialogText === "a\nb");
+
+      // ---- D-30: a read that takes long ----
+      await reset();
+      await both((kind, page) => setClip(page, { mode: "never" }));
+      await arrange("draft", 5);
+      await both((kind) => press(kind));
+      seen = await snapshots(900);
+      compare("D-30", "after 0.9 s of waiting the dialog is not open yet", seen, !seen.new.show);
+      await settle(900);
+      seen = await snapshots(60);
+      compare("D-30", "after 1.8 s of waiting the dialog is open with the hint for a timeout", seen, seen.new.show && seen.new.hintKey === "status.clipboardTimeout");
+      await both((kind, page) => settleRead(page, 0, "resolve", "late text"));
+      seen = await snapshots(80);
+      compare("D-30", "what the read gives after the dialog opened goes into the dialog", seen, seen.new.dialogText === "late text" && seen.new.answer === "draft");
+      await both((kind, page) => page.keyboard.press("Escape"));
+      await settle(100);
+
+      // A late text does not replace what the reviewer wrote, and a late text with a closed dialog
+      // is dropped.
+      await reset();
+      await both((kind, page) => setClip(page, { mode: "never", pending: [] }));
+      await both(async (kind, page) => {
+        await page.evaluate(() => document.getElementById("insert-code-btn").click());
+        await page.evaluate(() => document.getElementById("insert-code-btn").click());
+      });
+      await settle(1900);
+      await both((kind, page) => page.keyboard.type("mine"));
+      await both((kind, page) => settleRead(page, 0, "resolve", "first late"));
+      await both((kind, page) => settleRead(page, 1, "resolve", "second late"));
+      seen = await snapshots(80);
+      compare("D-30", "two reads that ran out: the dialog is open once and the typed text stays", seen, seen.new.show && seen.new.dialogText === "mine" && seen.new.hintKey === "status.clipboardTimeout");
+      await both((kind, page) => page.keyboard.press("Escape"));
+      await both((kind, page) => page.evaluate(() => { window.__clip.mode = "never"; }));
+      await both((kind) => press(kind));
+      await settle(1900);
+      await both((kind, page) => page.keyboard.press("Escape"));
+      await settle(100);
+      await both((kind, page) => settleRead(page, 2, "resolve", "after the close"));
+      seen = await snapshots(80);
+      compare("D-30", "a text that arrives after the dialog closed is dropped", seen, !seen.new.show && seen.new.dialogText === "" && seen.new.answer === "");
+      await both((kind) => press(kind));
+      await settle(1900);
+      await both((kind, page) => page.keyboard.press("Escape"));
+      await settle(100);
+      await both((kind, page) => settleRead(page, 3, "reject"));
+      seen = await snapshots(80);
+      compare("D-30", "a failure that arrives after the dialog closed does not open it", seen, !seen.new.show);
+
+      // A read that gives text before the timer runs out puts no dialog on screen later.
+      await reset();
+      await both((kind, page) => setClip(page, { mode: "text", text: "early" }));
+      await both((kind) => press(kind));
+      await settle(1900);
+      seen = await snapshots(60);
+      compare("D-30", "a read that ends in time leaves no dialog 1.9 s later", seen, !seen.new.show && seen.new.answer === expectedInsert("", 0, "early").value);
+
+      // ---- D-30: the button of the answer box, with the browser's own clipboard ----
+      await reset();
+      await both((kind, page) => setClip(page, { shape: "real" }));
+      await both((kind, page) => page.click("#insert-code-btn"));
+      seen = await snapshots(1900);
+      compare("D-30", "a click on the insert button with the browser's own clipboard (no permission): the same dialog", seen, seen.new.show && seen.new.hintKey !== null, seen.new.hintKey);
+      await both((kind, page) => page.keyboard.press("Escape"));
+      if (E === "chromium") {
+        await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: running.oracle.base });
+        await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: running.site.base });
+        await reset();
+        await both((kind, page) => setClip(page, { shape: "real" }));
+        await both((kind, page) => page.evaluate(() => navigator.clipboard.writeText("from the real clipboard")));
+        await arrange("", 0);
+        await both((kind) => press(kind));
+        seen = await snapshots(300);
+        compare("D-29", "Alt+C with permission reads the real clipboard", seen, seen.new.answer === expectedInsert("", 0, "from the real clipboard").value, JSON.stringify(seen.new.answer));
+      }
+      const noisy = noise(fresh.logs).filter((entry) => !/Clipboard read failed|Failed to load resource/.test(entry.text));
+      check(E, "D-30", "the Rust page logs no error or warning beyond the failed reads", noisy.length === 0 && fresh.logs.errors.length === 0, JSON.stringify([noisy, fresh.logs.errors]));
+    } finally {
+      await context.close();
+    }
+  });
+}
+
 const SECTIONS = {
   dock: dockSection,
   options: optionsSection,
   height: heightSection,
   counter: counterSection,
+  code: codeSection,
 };
 
 async function main() {
