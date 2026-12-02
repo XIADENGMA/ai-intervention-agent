@@ -41,13 +41,19 @@ struct Capture {
     loggers: &'static [&'static str],
 }
 
+/// The text of an event, and the cause of a `warning_once!` when it has one.
 #[derive(Default)]
-struct Message(String);
+struct Message {
+    text: String,
+    once_cause: Option<String>,
+}
 
 impl Visit for Message {
     fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
-        if field.name() == "message" {
-            self.0 = format!("{value:?}");
+        match field.name() {
+            "message" => self.text = format!("{value:?}"),
+            "once_cause" => self.once_cause = Some(format!("{value:?}")),
+            _ => {}
         }
     }
 }
@@ -66,7 +72,11 @@ impl<S: Subscriber> Layer<S> for Capture {
         };
         let mut message = Message::default();
         event.record(&mut message);
-        locked(&self.lines).push(json!([level, message.0]));
+        let line = match message.once_cause {
+            Some(cause) => json!([level, message.text, cause]),
+            None => json!([level, message.text]),
+        };
+        locked(&self.lines).push(line);
     }
 }
 

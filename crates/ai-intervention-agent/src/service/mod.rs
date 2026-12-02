@@ -7,6 +7,7 @@ pub mod client;
 pub mod error;
 pub mod keeper;
 pub mod mdns;
+pub mod spawn;
 pub mod version;
 
 /// The logger of `service_manager.py`, written as a `tracing` target. The logging layer turns
