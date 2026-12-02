@@ -1,7 +1,7 @@
 //! Replays `contract/vectors/mcp_redact.json`: which keys of the configuration hold secrets
-//! and what `--print-config` shows in their place.
+//! and what `--print-config` shows in their place. `config::redact` is the one copy of the rule.
 
-use ai_intervention_agent::mcp::redact::{is_sensitive_key, redact_sensitive};
+use ai_intervention_agent::config::redact::{is_sensitive_key, redact_sensitive};
 use aiia_contract::vectors::{self, Replay};
 use serde_json::json;
 
