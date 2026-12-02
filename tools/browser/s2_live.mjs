@@ -811,32 +811,67 @@ async function signIn(env) {
   const context = await newContext(env);
   await context.route("**/api/tasks", (route) => (route.request().method() === "GET" ? route.fulfill({ status: 401, contentType: "application/json", body: '{"error":"sign in"}' }) : route.continue()));
   const outcome = {};
+  const rec = record(context, pair);
+  const origin = Date.now();
   try {
+    // The notice goes away by itself after 10 s, and a page reloads again 30 s after its first
+    // reload. A busy engine can open the second page late, so each page is watched for its own
+    // notice from the end of its own first load, and not from the moment that both are open. A
+    // notice counts only in the document that the reload made, which the navigation entry tells,
+    // because the old page can show a notice for a moment before its reload ends.
+    const shown = { fresh: null, old: null };
+    const observe = async (site) => {
+      const until = Date.now() + 40000;
+      while (!shown[site] && Date.now() < until) {
+        const seen = await outcome[site].page
+          .evaluate(() => {
+            const entry = performance.getEntriesByType("navigation")[0];
+            return {
+              reloaded: entry ? entry.type === "reload" : performance.navigation.type === 1,
+              at: sessionStorage.getItem("aiia.signInReloadAt"),
+              notice: document.body.innerText.includes("Your sign-in has ended"),
+            };
+          })
+          .catch(() => null);
+        if (seen && seen.reloaded && seen.notice) shown[site] = { at: seen.at, loads: outcome[site].counter.loads, when: Date.now() };
+        else await sleep(200);
+      }
+    };
+    const watching = [];
     for (const site of ["fresh", "old"]) {
       const page = await context.newPage();
       const counter = { loads: 0 };
       page.on("load", () => {
         counter.loads += 1;
       });
-      await page.goto(`${pair[site].base}/`, { waitUntil: "load" });
       outcome[site] = { page, counter };
+      await page.goto(`${pair[site].base}/`, { waitUntil: "load" });
+      watching.push(observe(site));
     }
-    // The notice goes away by itself after some seconds, and a slow engine opens the second page
-    // late. So the check waits until both pages have reloaded and both notices are on screen, and
-    // not for a fixed time. The old page can show a notice for a moment before its reload ends,
-    // and that moment must not count.
-    const noticeOf = (page) => page.evaluate(() => document.body.innerText.includes("Your sign-in has ended"));
-    const settled = async () => outcome.fresh.counter.loads >= 2 && outcome.old.counter.loads >= 2 && (await noticeOf(outcome.fresh.page)) && (await noticeOf(outcome.old.page));
-    await waitFor(settled, { timeoutMs: 20000, stepMs: 250 });
+    await Promise.all(watching);
+    // A page that never showed the notice is described, so that a fail says what the page did.
+    const state = { fresh: null, old: null };
     for (const site of ["fresh", "old"]) {
-      const { page, counter } = outcome[site];
-      const early = await page.evaluate(() => ({ at: sessionStorage.getItem("aiia.signInReloadAt"), notice: document.body.innerText.includes("Your sign-in has ended") }));
-      const reloadedAt = Number(early.at);
-      Object.assign(outcome[site], { loads: counter.loads, mark: Number.isFinite(reloadedAt) && reloadedAt > 0 && Date.now() - reloadedAt < 30000, notice: early.notice });
+      const seen = shown[site];
+      const reloadedAt = seen ? Number(seen.at) : Number.NaN;
+      Object.assign(outcome[site], { loads: seen ? seen.loads : outcome[site].counter.loads, mark: Boolean(seen) && Number.isFinite(reloadedAt) && reloadedAt > 0 && seen.when - reloadedAt < 30000, notice: Boolean(seen) });
+      if (!seen) {
+        state[site] = await outcome[site].page.evaluate(() => ({
+          nav: (performance.getEntriesByType("navigation")[0] || {}).type,
+          hidden: document.hidden,
+          mark: sessionStorage.getItem("aiia.signInReloadAt"),
+          text: document.body.innerText.slice(0, 160),
+          boxes: ["status-message", "no-content-status-message"].map((id) => {
+            const el = document.getElementById(id);
+            return el ? { id, display: getComputedStyle(el).display, text: el.textContent.slice(0, 40) } : null;
+          }),
+        }));
+      }
     }
     const fresh = outcome.fresh;
     const old = outcome.old;
-    check(engine, "H-11", "a 401 reloads once, keeps the time in sessionStorage and then shows the notice", fresh.loads === 2 && old.loads === 2 && fresh.mark && old.mark && fresh.notice && old.notice, JSON.stringify({ fresh: [fresh.loads, fresh.mark, fresh.notice], old: [old.loads, old.mark, old.notice] }));
+    const shownAt = { fresh: shown.fresh ? shown.fresh.when - origin : null, old: shown.old ? shown.old.when - origin : null };
+    check(engine, "H-11", "a 401 reloads once, keeps the time in sessionStorage and then shows the notice", fresh.loads === 2 && old.loads === 2 && fresh.mark && old.mark && fresh.notice && old.notice, JSON.stringify({ fresh: [fresh.loads, fresh.mark, fresh.notice], old: [old.loads, old.mark, old.notice], shownAt, reads: { fresh: rec.of("fresh", "/api/tasks").map((item) => item.t - origin), old: rec.of("old", "/api/tasks").map((item) => item.t - origin) }, state }));
 
     // The next 401 after the 30 s gap reloads again. The first poll after a reload comes at about
     // 3 s and is inside the gap. The next one comes 30 s later, plus a jitter of up to 10 percent,
