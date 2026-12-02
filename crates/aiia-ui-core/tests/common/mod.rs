@@ -126,3 +126,22 @@ pub fn canon(value: &Value) -> Value {
 pub fn canon_f64(x: f64) -> Value {
     canon_number(x)
 }
+
+/// A recorded structure with every `$utf16` string turned into the text that the browser
+/// boundary gives. Other tagged values stay as they are.
+pub fn decode_strings(value: &Value) -> Value {
+    match value {
+        Value::Object(map) if map.len() == 1 && map.contains_key("$utf16") => {
+            Value::String(text(value))
+        }
+        Value::Array(items) => Value::Array(items.iter().map(decode_strings).collect()),
+        Value::Object(map) => {
+            let mut out = Map::new();
+            for (key, item) in map {
+                out.insert(key.clone(), decode_strings(item));
+            }
+            Value::Object(out)
+        }
+        other => other.clone(),
+    }
+}
