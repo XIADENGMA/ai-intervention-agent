@@ -46,13 +46,22 @@ function timerNameFromStack(stack) {
   throw new Error(`a timer was created outside multi_task.js:\n${stack}`);
 }
 
-class Clock {
-  constructor() {
+// How a clock names a timer: from the stack of the call that created it. A namer returns the
+// name and whether the timer is an effect of the machine (`record`). The live recorders name every
+// timer by the function that created it and record all of them. The board recorder has timers that
+// belong to the page and not to the machine, and says so with `record: false`.
+const liveNamer = (stack) => ({ name: timerNameFromStack(stack), record: true });
+
+export class Clock {
+  constructor(namer = liveNamer) {
     this.mono = 0;
     this.skew = 0;
     this.seq = 0;
     this.timers = [];
     this.names = new Map();
+    this.namer = namer;
+    // Longest wait that a repeating timer of this name may have, for a page in the background.
+    this.throttle = {};
   }
 
   wall() {
@@ -61,19 +70,19 @@ class Clock {
 
   schedule(tab, fn, delay, repeat) {
     const wait = Math.max(0, Number(delay) || 0);
-    const name = timerNameFromStack(new Error().stack);
+    const { name, record } = this.namer(new Error().stack, wait);
     this.seq += 1;
-    const timer = { id: this.seq, tab, fn, due: this.mono + wait, wait, repeat, name, live: true };
+    const timer = { id: this.seq, tab, fn, due: this.mono + wait, wait, repeat, name, record, live: true };
     this.timers.push(timer);
-    this.names.set(timer.id, name);
-    tab.fx.push({ op: "set_timer", timer: name, delay_ms: delay, repeat });
+    this.names.set(timer.id, { name, record });
+    if (record) tab.fx.push({ op: "set_timer", timer: name, delay_ms: delay, repeat });
     return timer.id;
   }
 
   clear(tab, id) {
-    const name = this.names.get(id);
-    if (name === undefined) return;
-    tab.fx.push({ op: "clear_timer", timer: name });
+    const known = this.names.get(id);
+    if (known === undefined) return;
+    if (known.record) tab.fx.push({ op: "clear_timer", timer: known.name });
     const found = this.timers.find((timer) => timer.id === id);
     if (found) found.live = false;
     this.timers = this.timers.filter((timer) => timer.live);
@@ -90,7 +99,7 @@ class Clock {
   // Take the timer out of the queue (or set its next due time, for an interval) and return it.
   take(timer) {
     if (timer.repeat) {
-      timer.due += Math.max(1, timer.wait);
+      timer.due += Math.max(1, timer.wait, this.throttle[timer.name] ?? 0);
     } else {
       timer.live = false;
       this.timers = this.timers.filter((other) => other.live);
@@ -98,7 +107,7 @@ class Clock {
   }
 }
 
-function makeFakeDate(clock) {
+export function makeFakeDate(clock) {
   const RealDate = Date;
   function FakeDate(...args) {
     return args.length ? new RealDate(...args) : new RealDate(clock.wall());
@@ -112,7 +121,7 @@ function makeFakeDate(clock) {
 
 // The page state as a flat object with dotted keys, and the keys that changed between two of them.
 // A trace holds the first state and then only the changes, which keeps the vector files small.
-function flatten(value, prefix = "", out = {}) {
+export function flatten(value, prefix = "", out = {}) {
   for (const [key, inner] of Object.entries(value)) {
     if (inner !== null && typeof inner === "object") flatten(inner, `${prefix}${key}.`, out);
     else out[`${prefix}${key}`] = inner;
@@ -120,7 +129,7 @@ function flatten(value, prefix = "", out = {}) {
   return out;
 }
 
-function changes(before, after) {
+export function changes(before, after) {
   const delta = {};
   for (const key of Object.keys(after)) if (before[key] !== after[key]) delta[key] = after[key];
   return delta;
