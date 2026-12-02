@@ -65,8 +65,6 @@ const LIMIT_PERCENT = 0.1;
 const OWNER_FILES = ["checkmark", "confetti", "fireworks", "shapes", "windows"];
 const DEFAULT_SIZES = ["300x300", "280x200", "200x400", "96x64", "600x600"];
 
-// ---- options ----
-
 function parseArgs(argv) {
   const options = {
     browsers: ["chromium", "webkit"],
@@ -111,8 +109,6 @@ function parseArgs(argv) {
   return options;
 }
 
-// ---- helpers ----
-
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { cwd: REPO, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], ...options });
   if (result.error) throw new Error(`${command}: ${result.error.message}`);
@@ -150,8 +146,6 @@ function paletteScript() {
   return ["_invertLottieRgb", "_invertLottieColors", "_hourglassAnimationData"].map(cut).join("\n");
 }
 
-// ---- the animations ----
-
 function animationFiles(requested) {
   const found = new Map();
   const add = (name, file) => {
@@ -171,8 +165,6 @@ function animationFiles(requested) {
   if (files.size === 0) throw new Error("there is no animation to compare");
   return files;
 }
-
-// ---- the build ----
 
 // The build keeps the `target_features` section (`strip = "none"`), so that wasm-bindgen and
 // wasm-opt know which WebAssembly features the code uses. `wasm-opt -Oz` then drops the names.
@@ -201,8 +193,6 @@ function build() {
 function readSizes() {
   return JSON.parse(fs.readFileSync(path.join(WORK, "sizes.json"), "utf8"));
 }
-
-// ---- Playwright ----
 
 function loadPlaywright() {
   if (!fs.existsSync(path.join(PW_DIR, "node_modules", "playwright-core"))) {
@@ -274,8 +264,6 @@ function findExecutable(kind, installBrowsers) {
   return found;
 }
 
-// ---- the server ----
-
 function serve(files) {
   const page = fs.readFileSync(path.join(HERE, "page.html"));
   const lottie = fs.readFileSync(path.join(STATIC, "js", "lottie.min.js"));
@@ -309,8 +297,6 @@ function serve(files) {
     server.listen(0, "127.0.0.1", () => resolve({ server, port: server.address().port }));
   });
 }
-
-// ---- the comparison ----
 
 function percent(part, whole) {
   return whole === 0 ? 0 : (part / whole) * 100;
@@ -390,8 +376,6 @@ async function compareBrowser(playwright, kind, executable, options, files, repo
   return problems;
 }
 
-// ---- the report ----
-
 function pad(value, width, right = false) {
   const text = String(value);
   return right ? text.padStart(width) : text.padEnd(width);
@@ -458,8 +442,6 @@ function printSizes(sizes) {
   console.log(`  brotli -q 11                         ${kb(sizes.brotli)}`);
   console.log(`  glue script, raw and brotli          ${sizes.glue} and ${sizes.glueBrotli} bytes`);
 }
-
-// ---- main ----
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
