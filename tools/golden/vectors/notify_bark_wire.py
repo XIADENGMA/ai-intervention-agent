@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import copy
 import http.server
+import itertools
 import logging
 import random
 import socket
@@ -576,6 +577,48 @@ for index in range(900):
     )
     event["metadata"] = random_metadata()
     payload_cases.append(single(f"payload-{index}", section, event))
+
+# The link of a tap. Each of the four keys is absent or holds a good link, a blank, a text that is
+# no link or a link to this machine. The keys go in the reverse of the order of priority, so that
+# the order of the metadata is not taken for it. A template stands behind them.
+LINK_KEYS = ["url", "web_ui_url", "action_url", "link"]
+LINK_VALUES = {
+    "valid": "https://phone.example/{key}",
+    "blank": "   ",
+    "invalid": "not a url",
+    "loopback": "http://127.0.0.1:9/{key}",
+}
+for states in itertools.product(["absent", *LINK_VALUES], repeat=len(LINK_KEYS)):
+    links = {
+        key: LINK_VALUES[state].format(key=key)
+        for key, state in reversed(list(zip(LINK_KEYS, states, strict=True)))
+        if state != "absent"
+    }
+    payload_cases.append(
+        single(
+            f"link-{len(payload_cases)}",
+            cfg(bark_action="url", bark_url_template="https://tpl.example/t/{task_id}"),
+            ev(task_id="t 1", **links),
+        )
+    )
+
+# The template: a base address and a task id of every kind, in three templates.
+for base, task, template in itertools.product(
+    BASES,
+    TASKS,
+    [
+        "{base_url}/?task_id={task_id}",
+        "{base_url}/t/{task_id}/{event_id}",
+        "https://app.example/x?id={task_id}",
+    ],
+):
+    payload_cases.append(
+        single(
+            f"template-{len(payload_cases)}",
+            cfg(bark_action="url", bark_url_template=template),
+            ev(base_url=base, task_id=task),
+        )
+    )
 cases["payload"] = payload_cases
 
 # --- answers: statuses and bodies, with and without the detail on the event ------------------
@@ -672,6 +715,24 @@ for index, body in enumerate(ANSWER_BODIES):
     answer_cases.append(
         single(
             f"answer-body-{index}",
+            cfg(debug=True),
+            ev(),
+            replies=[{"status": 500, **body}],
+        )
+    )
+# Texts that read differently under another charset.
+for index, body in enumerate(
+    [
+        {"content_type": "text/plain; charset=ascii", "body_hex": "c3a941"},
+        {"content_type": "text/plain; charset=US-ASCII", "body_hex": "c3a9"},
+        {"content_type": "text/plain; charset=utf-8", "body_hex": "e9"},
+        {"content_type": "text/plain; charset=utf-8", "body_hex": "c3a9"},
+        {"content_type": "text/plain; charset=latin-1", "body_hex": "c3a9"},
+    ]
+):
+    answer_cases.append(
+        single(
+            f"answer-charset-{index}",
             cfg(debug=True),
             ev(),
             replies=[{"status": 500, **body}],
@@ -1025,7 +1086,7 @@ flow(
         {"op": "send", "event": T1},
         {"op": "retract_background", "task": "t1"},
         {"op": "wait_for_retractions", "timeout": 0.3},
-        {"op": "wait_for_retractions", "timeout": 5},
+        {"op": "wait_for_retractions", "timeout": 0.1},
         {"op": "await_requests", "count": 2},
     ],
     replies=[{"status": 200}, {"delay": 1.0}],
