@@ -1,0 +1,21 @@
+{
+  "name": "mcp_cli_print_config_config_file_dir",
+  "about": "A directory in AI_INTERVENTION_AGENT_CONFIG_FILE means config.toml inside it.",
+  "args": [
+    "--print-config"
+  ],
+  "web_ui": "absent",
+  "handshake": false,
+  "env": {
+    "AI_INTERVENTION_AGENT_CONFIG_FILE": "{{state_dir}}/cfgdir"
+  },
+  "files": {
+    "cfgdir/config.toml": "[web_ui]\nlanguage = \"zh-TW\"\nport = 8765\n"
+  },
+  "steps": [
+    {
+      "op": "wait_exit",
+      "id": "exit"
+    }
+  ]
+}

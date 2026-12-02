@@ -1,0 +1,28 @@
+{
+  "name": "mcp_cli_print_config_config_file_dir_empty",
+  "about": "An existing directory without a config.toml gets the default file inside it.",
+  "args": [
+    "--print-config"
+  ],
+  "web_ui": "absent",
+  "handshake": false,
+  "env": {
+    "AI_INTERVENTION_AGENT_CONFIG_FILE": "{{state_dir}}/cfgdir"
+  },
+  "files": {
+    "cfgdir/.keep": ""
+  },
+  "steps": [
+    {
+      "op": "wait_exit",
+      "id": "exit"
+    },
+    {
+      "op": "inspect",
+      "id": "created",
+      "paths": [
+        "cfgdir/config.toml"
+      ]
+    }
+  ]
+}

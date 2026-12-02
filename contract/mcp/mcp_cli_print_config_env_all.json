@@ -1,0 +1,20 @@
+{
+  "name": "mcp_cli_print_config_env_all",
+  "about": "All three overrides at once, with blanks around the values. The blanks are cut off in env_overrides.",
+  "args": [
+    "--print-config"
+  ],
+  "web_ui": "absent",
+  "handshake": false,
+  "env": {
+    "AI_INTERVENTION_AGENT_WEB_UI_HOST": "  192.168.7.7  ",
+    "AI_INTERVENTION_AGENT_WEB_UI_PORT": " 9191 ",
+    "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "\tzh-CN\n"
+  },
+  "steps": [
+    {
+      "op": "wait_exit",
+      "id": "exit"
+    }
+  ]
+}
