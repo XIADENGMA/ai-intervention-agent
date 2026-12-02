@@ -9,6 +9,7 @@
 pub mod bytes;
 pub mod drafts;
 pub mod i18n;
+pub mod image_rules;
 pub mod intl;
 pub mod jscompat;
 pub mod shortcuts;
