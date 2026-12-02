@@ -9,6 +9,7 @@
 pub mod backoff;
 pub mod board;
 pub mod bytes;
+pub mod code_paste;
 pub mod countdown;
 pub mod drafts;
 pub mod i18n;
