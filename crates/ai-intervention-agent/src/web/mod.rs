@@ -7,7 +7,7 @@
 //! `guard` decide who may pass, `auth` and `cookie` are the token wall, `headers`, `cors`,
 //! `errors` and `pages` write the answers, `body` and `json` read request bodies, `limiter` is the
 //! fixed-window rate limiter that routes opt into through a [`limiter::Policy`], `tls` closes a
-//! TLS handshake on the HTTP port, and `events` is the server-sent-event bus. `state` is what
+//! TLS handshake on the HTTP port, and `sse` is the server-sent-event bus. `state` is what
 //! handlers share.
 
 pub mod accept;
@@ -18,7 +18,6 @@ pub mod cookie;
 pub mod cors;
 pub mod environ;
 pub mod errors;
-pub mod events;
 pub mod guard;
 pub mod headers;
 pub mod hosts;
@@ -31,6 +30,7 @@ pub mod pages;
 mod pipeline;
 pub mod routes;
 pub mod settings;
+pub mod sse;
 pub mod state;
 pub mod tls;
 pub mod urlsplit;
