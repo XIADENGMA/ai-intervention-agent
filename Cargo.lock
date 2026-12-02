@@ -118,8 +118,13 @@ dependencies = [
 name = "aiia-ui-web"
 version = "1.9.2"
 dependencies = [
+ "aiia-contract",
  "js-sys",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
  "wasm-bindgen",
+ "wasm-bindgen-futures",
  "web-sys",
 ]
 

@@ -1,0 +1,1434 @@
+{
+ "states": [
+  {
+   "state": "task",
+   "ids": [
+    {
+     "id": "masterBg",
+     "tag": "lineargradient",
+     "type": ""
+    },
+    {
+     "id": "aiFluidCore",
+     "tag": "radialgradient",
+     "type": ""
+    },
+    {
+     "id": "interventionControl",
+     "tag": "lineargradient",
+     "type": ""
+    },
+    {
+     "id": "aiShape",
+     "tag": "path",
+     "type": ""
+    },
+    {
+     "id": "sse-status-indicator",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "theme-toggle-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "settings-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "task-tabs-container",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "task-tabs",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "aiia-tri-state-panel",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "no-content-container",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "hourglass-lottie",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "no-content-buttons",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "close-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "no-content-status-message",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "content-container",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "description",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "content-skeleton",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "options-dock",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "options-container",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "options-resize-handle",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "options-pin-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "separator",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "image-preview-container",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "image-count",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "clear-all-images-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "image-previews",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "drag-overlay",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "image-modal",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "modal-image",
+     "tag": "img",
+     "type": ""
+    },
+    {
+     "id": "modal-info",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "code-paste-panel",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "code-paste-title",
+     "tag": "h2",
+     "type": ""
+    },
+    {
+     "id": "code-paste-close-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "code-paste-hint",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "code-paste-textarea",
+     "tag": "textarea",
+     "type": ""
+    },
+    {
+     "id": "code-paste-cancel-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "code-paste-insert-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "file-upload-input",
+     "tag": "input",
+     "type": "file"
+    },
+    {
+     "id": "unsent-text-bar",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "unsent-text-preview",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "unsent-text-restore-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "unsent-text-dismiss-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "feedback-text",
+     "tag": "textarea",
+     "type": ""
+    },
+    {
+     "id": "feedback-char-counter",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "insert-code-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "upload-image-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "submit-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "status-message",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "settings-panel",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "settings-title",
+     "tag": "h2",
+     "type": ""
+    },
+    {
+     "id": "settings-close-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "notification-enabled",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "web-notification-enabled",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "auto-request-permission",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "test-notification-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "sound-notification-enabled",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "sound-mute",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "sound-volume",
+     "tag": "input",
+     "type": "range"
+    },
+    {
+     "id": "custom-sound-status",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "custom-sound-input",
+     "tag": "input",
+     "type": "file"
+    },
+    {
+     "id": "custom-sound-test",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "custom-sound-clear",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "mobile-vibrate",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "bark-notification-enabled",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "bark-settings-fields",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "bark-device-key-label",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "bark-device-key",
+     "tag": "input",
+     "type": "password"
+    },
+    {
+     "id": "bark-device-key-toggle",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "bark-device-key-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-options",
+     "tag": "details",
+     "type": ""
+    },
+    {
+     "id": "bark-url",
+     "tag": "input",
+     "type": "url"
+    },
+    {
+     "id": "bark-icon",
+     "tag": "input",
+     "type": "url"
+    },
+    {
+     "id": "bark-action",
+     "tag": "select",
+     "type": ""
+    },
+    {
+     "id": "bark-link-fields",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "bark-url-template",
+     "tag": "input",
+     "type": "text"
+    },
+    {
+     "id": "bark-base-url-status-item",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "bark-base-url-status-message",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-base-url-status-suggestion",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-base-url-copy-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "bark-base-url-recheck-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "bark-level",
+     "tag": "select",
+     "type": ""
+    },
+    {
+     "id": "bark-level-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-volume-item",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "bark-volume",
+     "tag": "input",
+     "type": "number"
+    },
+    {
+     "id": "bark-volume-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-sound",
+     "tag": "input",
+     "type": "text"
+    },
+    {
+     "id": "bark-sound-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-call",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "bark-call-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-subtitle",
+     "tag": "input",
+     "type": "text"
+    },
+    {
+     "id": "bark-subtitle-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-group",
+     "tag": "input",
+     "type": "text"
+    },
+    {
+     "id": "bark-group-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-image",
+     "tag": "input",
+     "type": "url"
+    },
+    {
+     "id": "bark-image-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-markdown",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "bark-markdown-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-is-archive",
+     "tag": "select",
+     "type": ""
+    },
+    {
+     "id": "bark-is-archive-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-ttl",
+     "tag": "input",
+     "type": "number"
+    },
+    {
+     "id": "bark-ttl-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-retract",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "bark-retract-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "test-bark-notification-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "notify-check-fold",
+     "tag": "details",
+     "type": ""
+    },
+    {
+     "id": "browser-support-status",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "notification-secure-context-status",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "notification-permission-status",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "audio-status",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "reset-settings-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "feedback-submit-mode-select",
+     "tag": "select",
+     "type": ""
+    },
+    {
+     "id": "feedback-countdown",
+     "tag": "input",
+     "type": "number"
+    },
+    {
+     "id": "feedback-resubmit-prompt",
+     "tag": "textarea",
+     "type": ""
+    },
+    {
+     "id": "resubmit-followups-fold",
+     "tag": "details",
+     "type": ""
+    },
+    {
+     "id": "resubmit-followups-badge",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "resubmit-followups-intro",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "feedback-resubmit-mode",
+     "tag": "select",
+     "type": ""
+    },
+    {
+     "id": "feedback-resubmit-mode-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "resubmit-followups-list",
+     "tag": "ol",
+     "type": ""
+    },
+    {
+     "id": "resubmit-followups-empty",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "resubmit-followups-add",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "resubmit-followups-count",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "feedback-prompt-suffix",
+     "tag": "textarea",
+     "type": ""
+    },
+    {
+     "id": "suffix-presets-fold",
+     "tag": "details",
+     "type": ""
+    },
+    {
+     "id": "suffix-presets-badge",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "suffix-presets-intro",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "suffix-presets-list",
+     "tag": "ol",
+     "type": ""
+    },
+    {
+     "id": "suffix-presets-empty",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "suffix-presets-add",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "suffix-presets-count",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "reset-feedback-config-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "language-select",
+     "tag": "select",
+     "type": ""
+    },
+    {
+     "id": "config-file-path",
+     "tag": "input",
+     "type": "text"
+    },
+    {
+     "id": "open-config-file-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "open-config-file-status",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "shortcuts-fold",
+     "tag": "details",
+     "type": ""
+    },
+    {
+     "id": "shortcut-submit",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "shortcut-code",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "shortcut-paste",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "shortcut-upload",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "shortcut-delete",
+     "tag": "span",
+     "type": ""
+    }
+   ]
+  },
+  {
+   "state": "no task",
+   "ids": [
+    {
+     "id": "masterBg",
+     "tag": "lineargradient",
+     "type": ""
+    },
+    {
+     "id": "aiFluidCore",
+     "tag": "radialgradient",
+     "type": ""
+    },
+    {
+     "id": "interventionControl",
+     "tag": "lineargradient",
+     "type": ""
+    },
+    {
+     "id": "aiShape",
+     "tag": "path",
+     "type": ""
+    },
+    {
+     "id": "sse-status-indicator",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "theme-toggle-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "settings-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "task-tabs-container",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "task-tabs",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "aiia-tri-state-panel",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "no-content-container",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "hourglass-lottie",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "no-content-buttons",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "close-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "no-content-status-message",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "content-container",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "description",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "content-skeleton",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "options-dock",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "options-container",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "options-resize-handle",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "options-pin-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "separator",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "image-preview-container",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "image-count",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "clear-all-images-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "image-previews",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "drag-overlay",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "image-modal",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "modal-image",
+     "tag": "img",
+     "type": ""
+    },
+    {
+     "id": "modal-info",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "code-paste-panel",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "code-paste-title",
+     "tag": "h2",
+     "type": ""
+    },
+    {
+     "id": "code-paste-close-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "code-paste-hint",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "code-paste-textarea",
+     "tag": "textarea",
+     "type": ""
+    },
+    {
+     "id": "code-paste-cancel-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "code-paste-insert-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "file-upload-input",
+     "tag": "input",
+     "type": "file"
+    },
+    {
+     "id": "unsent-text-bar",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "unsent-text-preview",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "unsent-text-restore-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "unsent-text-dismiss-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "feedback-text",
+     "tag": "textarea",
+     "type": ""
+    },
+    {
+     "id": "feedback-char-counter",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "insert-code-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "upload-image-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "submit-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "status-message",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "settings-panel",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "settings-title",
+     "tag": "h2",
+     "type": ""
+    },
+    {
+     "id": "settings-close-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "notification-enabled",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "web-notification-enabled",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "auto-request-permission",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "test-notification-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "sound-notification-enabled",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "sound-mute",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "sound-volume",
+     "tag": "input",
+     "type": "range"
+    },
+    {
+     "id": "custom-sound-status",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "custom-sound-input",
+     "tag": "input",
+     "type": "file"
+    },
+    {
+     "id": "custom-sound-test",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "custom-sound-clear",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "mobile-vibrate",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "bark-notification-enabled",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "bark-settings-fields",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "bark-device-key-label",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "bark-device-key",
+     "tag": "input",
+     "type": "password"
+    },
+    {
+     "id": "bark-device-key-toggle",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "bark-device-key-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-options",
+     "tag": "details",
+     "type": ""
+    },
+    {
+     "id": "bark-url",
+     "tag": "input",
+     "type": "url"
+    },
+    {
+     "id": "bark-icon",
+     "tag": "input",
+     "type": "url"
+    },
+    {
+     "id": "bark-action",
+     "tag": "select",
+     "type": ""
+    },
+    {
+     "id": "bark-link-fields",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "bark-url-template",
+     "tag": "input",
+     "type": "text"
+    },
+    {
+     "id": "bark-base-url-status-item",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "bark-base-url-status-message",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-base-url-status-suggestion",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-base-url-copy-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "bark-base-url-recheck-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "bark-level",
+     "tag": "select",
+     "type": ""
+    },
+    {
+     "id": "bark-level-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-volume-item",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "bark-volume",
+     "tag": "input",
+     "type": "number"
+    },
+    {
+     "id": "bark-volume-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-sound",
+     "tag": "input",
+     "type": "text"
+    },
+    {
+     "id": "bark-sound-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-call",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "bark-call-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-subtitle",
+     "tag": "input",
+     "type": "text"
+    },
+    {
+     "id": "bark-subtitle-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-group",
+     "tag": "input",
+     "type": "text"
+    },
+    {
+     "id": "bark-group-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-image",
+     "tag": "input",
+     "type": "url"
+    },
+    {
+     "id": "bark-image-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-markdown",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "bark-markdown-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-is-archive",
+     "tag": "select",
+     "type": ""
+    },
+    {
+     "id": "bark-is-archive-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-ttl",
+     "tag": "input",
+     "type": "number"
+    },
+    {
+     "id": "bark-ttl-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "bark-retract",
+     "tag": "input",
+     "type": "checkbox"
+    },
+    {
+     "id": "bark-retract-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "test-bark-notification-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "notify-check-fold",
+     "tag": "details",
+     "type": ""
+    },
+    {
+     "id": "browser-support-status",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "notification-secure-context-status",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "notification-permission-status",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "audio-status",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "reset-settings-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "feedback-submit-mode-select",
+     "tag": "select",
+     "type": ""
+    },
+    {
+     "id": "feedback-countdown",
+     "tag": "input",
+     "type": "number"
+    },
+    {
+     "id": "feedback-resubmit-prompt",
+     "tag": "textarea",
+     "type": ""
+    },
+    {
+     "id": "resubmit-followups-fold",
+     "tag": "details",
+     "type": ""
+    },
+    {
+     "id": "resubmit-followups-badge",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "resubmit-followups-intro",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "feedback-resubmit-mode",
+     "tag": "select",
+     "type": ""
+    },
+    {
+     "id": "feedback-resubmit-mode-hint",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "resubmit-followups-list",
+     "tag": "ol",
+     "type": ""
+    },
+    {
+     "id": "resubmit-followups-empty",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "resubmit-followups-add",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "resubmit-followups-count",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "feedback-prompt-suffix",
+     "tag": "textarea",
+     "type": ""
+    },
+    {
+     "id": "suffix-presets-fold",
+     "tag": "details",
+     "type": ""
+    },
+    {
+     "id": "suffix-presets-badge",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "suffix-presets-intro",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "suffix-presets-list",
+     "tag": "ol",
+     "type": ""
+    },
+    {
+     "id": "suffix-presets-empty",
+     "tag": "p",
+     "type": ""
+    },
+    {
+     "id": "suffix-presets-add",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "suffix-presets-count",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "reset-feedback-config-btn",
+     "tag": "button",
+     "type": ""
+    },
+    {
+     "id": "language-select",
+     "tag": "select",
+     "type": ""
+    },
+    {
+     "id": "config-file-path",
+     "tag": "input",
+     "type": "text"
+    },
+    {
+     "id": "open-config-file-btn",
+     "tag": "button",
+     "type": "button"
+    },
+    {
+     "id": "open-config-file-status",
+     "tag": "div",
+     "type": ""
+    },
+    {
+     "id": "shortcuts-fold",
+     "tag": "details",
+     "type": ""
+    },
+    {
+     "id": "shortcut-submit",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "shortcut-code",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "shortcut-paste",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "shortcut-upload",
+     "tag": "span",
+     "type": ""
+    },
+    {
+     "id": "shortcut-delete",
+     "tag": "span",
+     "type": ""
+    }
+   ]
+  }
+ ]
+}
