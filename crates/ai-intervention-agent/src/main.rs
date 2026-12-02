@@ -8,7 +8,9 @@ use std::time::Duration;
 use ai_intervention_agent::cli::{Cli, Command, WebArgs};
 use ai_intervention_agent::clock::{Clock, SystemClock};
 use ai_intervention_agent::config::ConfigHandle;
-use ai_intervention_agent::mcp::config_file::{ConfigFile, ConfigSource, locate};
+use ai_intervention_agent::config::paths::{self, PathContext};
+use ai_intervention_agent::mcp::live_config::{CONFIG_FILE_NAME, LiveConfig};
+use ai_intervention_agent::mcp::logring::LogRing;
 use ai_intervention_agent::mcp::webui::process_env;
 use ai_intervention_agent::mcp::{print_config, server};
 use ai_intervention_agent::notify::manager::NotificationManager;
@@ -52,8 +54,13 @@ fn split_trusted_hosts(text: &str) -> Vec<String> {
 /// the notifier. Python keeps them next to its code. A binary has no such directory, so they sit
 /// beside the configuration file, until the lead picks a data directory.
 fn data_dir() -> PathBuf {
-    locate()
-        .and_then(|file| file.parent().map(Path::to_path_buf))
+    let file = paths::find_config_file(
+        &PathContext::process(),
+        CONFIG_FILE_NAME,
+        SystemClock::new().unix_seconds(),
+    );
+    file.parent()
+        .map(Path::to_path_buf)
         .filter(|dir| !dir.as_os_str().is_empty())
         .unwrap_or_else(|| PathBuf::from("."))
 }
@@ -62,13 +69,16 @@ fn exit_code(status: i32) -> ExitCode {
     u8::try_from(status).map_or(ExitCode::FAILURE, ExitCode::from)
 }
 
+/// Python logs to stderr here too, so a file that cannot be read says why before the defaults
+/// show. The manager opens the file as the server does, without the watcher.
 fn run_print_config() -> i32 {
-    let file = ConfigFile::locate();
+    server::init_tracing(&LogRing::new());
+    let config = LiveConfig::open();
     let env = process_env();
     let project_root = process_meta::project_root();
     print_config::run(
-        &file as &dyn ConfigSource,
-        file.path(),
+        config.manager(),
+        &config.handle().snapshot(),
         project_root.as_deref(),
         env.as_ref(),
         &mut std::io::stdout().lock(),
