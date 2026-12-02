@@ -56,6 +56,8 @@ const HTML_LINES = [
   ["html_upper_tag_indented_in_item", "- item\n  <DIV>\n  more"],
   ["html_raw_name_prefix_does_not_interrupt", "text\n<prefix>\n**x**\n<styled>\n**y**\n<textareas>\nmore"],
   ["html_new_item_after_tag_line_is_no_underline", "* <DIV>\n* ---\n\n<script>\n1. ---\n\n<BR/>\n+ ---"],
+  ["html_numbered_line_in_paragraph_is_text", "a\n2. b\n<DIV>\n\nc\n3) d\n<Pre>\n\n|---|\n2) ===\n<DIV>\n\ne\n2. - f\n<DIV>"],
+  ["html_one_in_paragraph_starts_a_list", "a\n1. b\n<DIV>\n\nc\n1) d\n<Pre>"],
   ["html_fence_ends_with_its_item", "+ ```\n- > <br>\n\n- ```js\n- <br>\n\n* ```\n* <br>"],
   ["html_fence_in_quote_ends_at_a_blank_line", "> ```\n\n> <script>\n> **bold**\n\n> ```js\n\n> <style>\n> **bold**"],
   ["html_fence_in_quote_ends_at_a_line_with_four_blanks", "> ```\n    > x\n> <script>\n> **bold**\n\n> ```\n     > x\n> <style>\n> **bold**"],
