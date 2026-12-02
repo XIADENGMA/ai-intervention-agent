@@ -7,12 +7,8 @@
 //! that has no route, or for a method that the route does not take, goes through the same hooks
 //! and ends in an error answer at the place where Flask raises the routing error.
 //!
-//! axum cannot list its routes, and the order above needs to know the route before any hook runs:
-//! the default rate limit counts a request that the access list then refuses, and it needs the
-//! rate-limit policy of the route. So the pipeline asks the router first. It sends a probe, an
-//! `OPTIONS` request with a [`Probe`] marker. A route made with [`limited`](super::limiter::limited)
-//! answers the probe with its policy and the list of its methods, and runs no handler. A path
-//! that no route has gets the answer of the fallback, which says so with a marker.
+//! The order above needs to know the route before any hook runs, and axum cannot list its routes.
+//! So the pipeline asks the router first, with a probe (see [`probe`](super::probe)).
 
 use std::net::{IpAddr, SocketAddr};
 use std::panic::AssertUnwindSafe;
@@ -23,11 +19,12 @@ use axum::Router;
 use axum::body::Body;
 use axum::extract::{ConnectInfo, Request};
 use axum::http::{HeaderValue, Method, StatusCode, Uri, header};
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use futures_util::FutureExt;
-use percent_encoding::{AsciiSet, CONTROLS, NON_ALPHANUMERIC, utf8_percent_encode};
+use percent_encoding::{AsciiSet, CONTROLS, utf8_percent_encode};
 use tower::ServiceExt;
 
+use crate::assets::routing::{merge_slashes, redirect_location};
 use crate::pycompat;
 
 use super::access::{carries_forwarding_headers, proxy_hides_the_visitor, request_client_ip};
@@ -40,23 +37,14 @@ use super::headers::{
     add_vary_accept_encoding, new_nonce,
 };
 use super::hosts::{UntrustedHost, get_host};
-use super::limiter::{Decision, Matched, Policy, Probe};
+use super::limiter::{Decision, Policy};
 use super::pages::ErrorPage;
+use super::probe::{self, Matched, NotMatched, Probe};
 use super::routes;
 use super::state::AppState;
 
 /// Python's `warning_once("proxy-hides-the-visitor", ...)`: one line per process.
 static HIDDEN_VISITOR_LOGGED: AtomicBool = AtomicBool::new(false);
-
-/// Set on the answer of the fallback of the router, to tell it from a 404 of a handler.
-#[derive(Debug, Clone, Copy)]
-struct NotMatched;
-
-async fn not_matched() -> Response {
-    let mut response = StatusCode::NOT_FOUND.into_response();
-    response.extensions_mut().insert(NotMatched);
-    response
-}
 
 /// The bytes of a path that cannot stand in a URI as they are. The path of a request is decoded
 /// before routing, and the decoded text goes back to the router as a URI.
@@ -85,7 +73,9 @@ pub fn app(state: AppState) -> Router {
 /// The pipeline around any set of routes. The tests use it for routes that the Web UI does not
 /// have yet.
 fn around(state: AppState, routes: Router<AppState>) -> Router {
-    let inner = routes.fallback(not_matched).with_state(state.clone());
+    let inner = routes
+        .fallback(|| async { probe::not_matched() })
+        .with_state(state.clone());
     Router::new().fallback(move |req: Request| {
         let pipeline = Pipeline {
             state: state.clone(),
@@ -106,8 +96,11 @@ enum Routing {
     Untrusted(UntrustedHost),
     NotFound,
     /// The path has slashes in a row and no route, but its merged form has one. Werkzeug answers
-    /// with a redirect to this URL.
-    Merged(String),
+    /// with a redirect. The page names `url` and the `Location` header carries `location`.
+    Merged {
+        url: String,
+        location: String,
+    },
     Found(Route),
 }
 
@@ -190,7 +183,8 @@ impl Pipeline {
         match self.probe(&merged, &view.query).await {
             None => Routing::NotFound,
             Some(route) if route.takes(&view.method) => {
-                Routing::Merged(merged_location(host, &merged, &view.query))
+                let (url, location) = redirect_location(Some(host), "", &merged, &view.query);
+                Routing::Merged { url, location }
             }
             // The merged path has a route that does not take the method: a 405.
             Some(route) => Routing::Found(route),
@@ -208,7 +202,9 @@ impl Pipeline {
         let mut probe = Request::new(Body::empty());
         *probe.method_mut() = Method::OPTIONS;
         *probe.uri_mut() = uri;
-        probe.extensions_mut().insert(Probe);
+        probe.extensions_mut().insert(Probe {
+            path: path.to_owned(),
+        });
         let Ok(answer) = self.inner.clone().oneshot(probe).await;
         if answer.extensions().get::<NotMatched>().is_some() {
             return None;
@@ -341,7 +337,9 @@ impl Pipeline {
                 return errors::error_page(ErrorPage::BadRequest, Some(&untrusted.description()));
             }
             Routing::NotFound => return errors::not_found(&view.path, accept, nonce),
-            Routing::Merged(location) => return errors::permanent_redirect(&location),
+            Routing::Merged { url, location } => {
+                return errors::permanent_redirect(&url, &location);
+            }
             Routing::Found(route) => route,
         };
         if !route.takes(&view.method) {
@@ -388,53 +386,6 @@ impl Pipeline {
     }
 }
 
-/// `re.sub("/{2,}", "/", path)`.
-fn merge_slashes(path: &str) -> String {
-    let mut merged = String::with_capacity(path.len());
-    let mut previous_was_slash = false;
-    for c in path.chars() {
-        if c == '/' && previous_was_slash {
-            continue;
-        }
-        previous_was_slash = c == '/';
-        merged.push(c);
-    }
-    merged
-}
-
-/// What `urllib.parse.quote(path, safe="!$&'()*+,/:;=@")` leaves as it is.
-const QUOTED: &AsciiSet = &NON_ALPHANUMERIC
-    .remove(b'_')
-    .remove(b'.')
-    .remove(b'-')
-    .remove(b'~')
-    .remove(b'!')
-    .remove(b'$')
-    .remove(b'&')
-    .remove(b'\'')
-    .remove(b'(')
-    .remove(b')')
-    .remove(b'*')
-    .remove(b'+')
-    .remove(b',')
-    .remove(b'/')
-    .remove(b':')
-    .remove(b';')
-    .remove(b'=')
-    .remove(b'@');
-
-/// The URL of `MapAdapter.make_redirect_url`: always `http`, the host in lower case, the merged
-/// path quoted, and the query as the client wrote it.
-fn merged_location(host: &str, merged: &str, query: &str) -> String {
-    let path = utf8_percent_encode(merged, QUOTED);
-    let host = host.to_lowercase();
-    if query.is_empty() {
-        format!("http://{host}{path}")
-    } else {
-        format!("http://{host}{path}?{query}")
-    }
-}
-
 /// `request.remote_addr or "unknown"`: the name of a client that the visitor check gave nothing for.
 fn limiter_fallback_key(view: &RequestView) -> String {
     if view.remote_addr.is_empty() {
@@ -470,7 +421,7 @@ mod tests {
     use tokio_stream::wrappers::ReceiverStream;
 
     use super::*;
-    use crate::web::limiter::limited;
+    use crate::web::limiter::{limited, limited_if};
 
     type Chunk = Result<Bytes, std::io::Error>;
 
@@ -509,6 +460,64 @@ mod tests {
             .expect("a chunk arrived in time")
             .expect("the stream is open")
             .expect("the chunk is not an error")
+    }
+
+    fn numbered_routes() -> Router<AppState> {
+        Router::new().route(
+            "/api/item/{id}",
+            limited_if(get(|| async { "ok" }), Policy::Default, |candidate| {
+                candidate
+                    .param("id")
+                    .is_some_and(|id| !id.is_empty() && id.bytes().all(|b| b.is_ascii_digit()))
+            }),
+        )
+    }
+
+    #[tokio::test]
+    async fn a_capture_that_flask_would_not_take_is_a_404_that_nothing_counts() {
+        let app = around(AppState::for_tests(), numbered_routes());
+
+        let taken = app
+            .clone()
+            .oneshot(
+                Request::get("/api/item/12")
+                    .body(Body::empty())
+                    .expect("request"),
+            )
+            .await
+            .expect("served");
+        assert_eq!(taken.status(), StatusCode::OK);
+        assert_eq!(taken.headers()["x-ratelimit-limit"], "10");
+
+        let refused = app
+            .oneshot(
+                Request::get("/api/item/twelve")
+                    .body(Body::empty())
+                    .expect("request"),
+            )
+            .await
+            .expect("served");
+        assert_eq!(refused.status(), StatusCode::NOT_FOUND);
+        assert!(!refused.headers().contains_key("x-ratelimit-limit"));
+    }
+
+    #[tokio::test]
+    async fn a_doubled_slash_before_a_taken_capture_is_the_308_of_werkzeug() {
+        let app = around(AppState::for_tests(), numbered_routes());
+        let response = app
+            .oneshot(
+                Request::get("/api//item/12?v=1")
+                    .header(header::HOST, "localhost:8081")
+                    .body(Body::empty())
+                    .expect("request"),
+            )
+            .await
+            .expect("served");
+        assert_eq!(response.status(), StatusCode::PERMANENT_REDIRECT);
+        assert_eq!(
+            response.headers()[header::LOCATION],
+            "http://localhost:8081/api/item/12?v=1"
+        );
     }
 
     #[tokio::test]
@@ -567,29 +576,5 @@ mod tests {
         assert_eq!(next_chunk(&mut body).await, "data: two\n\n");
         drop(sender);
         assert!(body.next().await.is_none());
-    }
-
-    #[test]
-    fn runs_of_slashes_become_one() {
-        assert_eq!(merge_slashes("/api//health"), "/api/health");
-        assert_eq!(merge_slashes("/a///b////c/"), "/a/b/c/");
-        assert_eq!(merge_slashes("/plain"), "/plain");
-        assert_eq!(merge_slashes("//"), "/");
-    }
-
-    #[test]
-    fn the_redirect_location_is_quoted_like_python() {
-        assert_eq!(
-            merged_location("LocalHost:80", "/api/h llo/é~", "a=1&b=%3Cx%3E"),
-            "http://localhost:80/api/h%20llo/%C3%A9~?a=1&b=%3Cx%3E"
-        );
-        assert_eq!(
-            merged_location("h", "/a#b?c%d[e]", ""),
-            "http://h/a%23b%3Fc%25d%5Be%5D"
-        );
-        assert_eq!(
-            merged_location("h", "/!$&'()*+,/:;=@", ""),
-            "http://h/!$&'()*+,/:;=@"
-        );
     }
 }

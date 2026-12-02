@@ -4,9 +4,6 @@
 # Needs GET /api/feedback of the feedback routes. Checked with a stand-in route that answers like Python: all 10 steps pass, so the pipeline is right and only the route is missing.
 webcore_cross_origin_feedback
 
-# Needs a web core change. The pipeline answers OPTIONS from its probe, and the probe finds a route for every path that axum's catch-all takes, where Flask redirects or answers 404.
-static_options_catch_all
-
 # Needs tasks-write. POST /api/tasks makes the task_changed events that this scenario reads from an open stream.
 sse_task_changed
 
@@ -30,6 +27,3 @@ tasks_read_ids
 
 # Needs tasks-write: the Allow header of /api/tasks names POST only once the create route exists.
 tasks_read_list_methods
-
-# Needs a web core change. A bad <int:index> or an empty task id is a matched route with a named limit in the router, so the 404 carries X-RateLimit headers and counts. Flask has no route for the path. A route cannot refuse the probe of the pipeline, because NotMatched is private to pipeline.rs.
-tasks_read_image_bad_index
