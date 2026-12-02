@@ -42,8 +42,6 @@ const WEB_UI_REVIVE_MAX: u32 = 3;
 /// How often the wait looks whether the user stretched the countdown.
 const DEADLINE_EXTENSION_PROBE_MAX: i32 = 50;
 
-const CLIENT_ROOTS_TIMEOUT: Duration = Duration::from_secs(3);
-const LOCAL_IMAGES_TIMEOUT: Duration = Duration::from_secs(20);
 const POST_TIMEOUT: Duration = Duration::from_secs(5);
 const POST_TIMEOUT_WITH_IMAGES: Duration = Duration::from_secs(15);
 const SHUTDOWN_CLOSE_REQUEST_TIMEOUT: Duration = Duration::from_secs(1);
@@ -67,6 +65,10 @@ pub struct Timings {
     pub backend_buffer: i64,
     /// All the time the exit path has to close the tasks that wait.
     pub shutdown_close_budget: Duration,
+    /// How long the call waits for the answer of the client to `roots/list`.
+    pub client_roots: Duration,
+    /// How long the call waits for the local images of a prompt to be read.
+    pub local_images: Duration,
 }
 
 impl Default for Timings {
@@ -79,6 +81,8 @@ impl Default for Timings {
             backend_min: BACKEND_MIN,
             backend_buffer: BACKEND_BUFFER,
             shutdown_close_budget: Duration::from_millis(1500),
+            client_roots: Duration::from_secs(3),
+            local_images: Duration::from_secs(20),
         }
     }
 }
@@ -867,7 +871,7 @@ impl FeedbackService {
         if !self.images.has_directories(&setting) {
             return unchanged;
         }
-        let roots = tokio::time::timeout(CLIENT_ROOTS_TIMEOUT, ctx.peer.client_roots())
+        let roots = tokio::time::timeout(self.timings.client_roots, ctx.peer.client_roots())
             .await
             .unwrap_or_default();
         let images = Arc::clone(&self.images);
@@ -876,7 +880,7 @@ impl FeedbackService {
         let work = tokio::task::spawn_blocking(move || {
             images.prepare(&setting, &roots, &message_owned, &task_owned)
         });
-        match tokio::time::timeout(LOCAL_IMAGES_TIMEOUT, work).await {
+        match tokio::time::timeout(self.timings.local_images, work).await {
             Ok(Ok(Ok(prepared))) => {
                 if !prepared.images.is_empty() || !prepared.skipped.is_empty() {
                     tracing::info!(
