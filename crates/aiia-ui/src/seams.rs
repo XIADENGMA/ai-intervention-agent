@@ -14,7 +14,7 @@ use std::future::Future;
 use std::pin::Pin;
 use std::rc::Rc;
 
-use aiia_ui_core::board::Input;
+use aiia_ui_core::board::{Effect, Input};
 use aiia_ui_core::lang::Lang;
 use aiia_ui_core::status::StatusKind;
 use aiia_ui_web::http::FilePart;
@@ -141,6 +141,10 @@ pub trait Images {
 pub trait Countdown {
     fn stop(&self, id: &TaskId);
     fn extend_blocked(&self, id: &TaskId) -> bool;
+    /// Carry out one effect of the board that S4 owns: `Draw`, `Extend`, `AutoSubmit` and
+    /// `ServiceAnswered`. Gives `false` for any other effect, which the driver of the board runs
+    /// itself. Added by S4, whose effects these are.
+    fn carry_out(&self, effect: &Effect) -> bool;
 }
 
 /// Global keys. Owner: S4. JS: `KeyboardShortcuts.register` (`keyboard-shortcuts.js`).
@@ -175,17 +179,17 @@ pub trait Animations {
 }
 
 /// The files of an answer, once none is being compressed. Owner: S6. JS: `waitForImageProcessing`
-/// over `selectedImages` (`app.js:1859`) and over `collectImagesForTask` (`multi_task.js:3575`).
-/// Added by S4.
-///
-/// The list keeps the place of every image. An image without a file, and one that the wait
-/// dropped, is `None`. The form names each file by its place, `image_<index>`.
+/// (`app.js:1859`, `multi_task.js:3536`) over `selectedImages` and over `collectImagesForTask`
+/// (`multi_task.js:3575`). Added by S4.
 pub trait AnswerImages {
-    /// The images of the composer.
+    /// The images of the composer, as the Submit button sends them. The list keeps the place of
+    /// every image: one that has no file, or that the wait dropped, is `None`, and the form names
+    /// each file by its place, `image_<index>`.
     fn composer_files(&self) -> LocalFuture<Vec<Option<FilePart>>>;
-    /// The images of a task: the composer's for the task on screen, the ones saved for it for a
-    /// task in the background.
-    fn task_files(&self, id: &TaskId) -> LocalFuture<Vec<Option<FilePart>>>;
+    /// The images of a task whose countdown ended: the composer's for the task on screen, the
+    /// ones saved for it for a task in the background. Only the images that have a file, in
+    /// order, so the places are dense.
+    fn task_files(&self, id: &TaskId) -> LocalFuture<Vec<FilePart>>;
 }
 
 /// The counter under the answer box. Owner: S5. JS: `refreshFeedbackCharCounter`
@@ -244,7 +248,7 @@ pub trait ImageModal {
 }
 
 /// Insert the clipboard into the answer as a code block. Owner: S5. JS: `insertCodeFromClipboard`.
-/// Added by S4, which binds the keys and the button.
+/// Added by S4, which binds the `Alt+C` key. The click of `#insert-code-btn` is S5's.
 pub trait CodeInsert {
     fn insert_from_clipboard(&self);
 }
@@ -581,6 +585,8 @@ pub mod doubles {
     pub struct FakeCountdown {
         pub calls: Calls,
         pub blocked: RefCell<HashSet<TaskId>>,
+        /// The effects of S4 that were carried out, in order.
+        pub effects: RefCell<Vec<Effect>>,
     }
 
     impl Countdown for FakeCountdown {
@@ -590,6 +596,20 @@ pub mod doubles {
 
         fn extend_blocked(&self, id: &TaskId) -> bool {
             self.blocked.borrow().contains(id)
+        }
+
+        fn carry_out(&self, effect: &Effect) -> bool {
+            let mine = matches!(
+                effect,
+                Effect::Draw { .. }
+                    | Effect::Extend { .. }
+                    | Effect::AutoSubmit { .. }
+                    | Effect::ServiceAnswered
+            );
+            if mine {
+                self.effects.borrow_mut().push(effect.clone());
+            }
+            mine
         }
     }
 
@@ -670,7 +690,7 @@ pub mod doubles {
     #[derive(Debug, Default)]
     pub struct FakeAnswerImages {
         pub composer: RefCell<Vec<Option<FilePart>>>,
-        pub by_task: RefCell<HashMap<TaskId, Vec<Option<FilePart>>>>,
+        pub by_task: RefCell<HashMap<TaskId, Vec<FilePart>>>,
         pub calls: Calls,
     }
 
@@ -680,7 +700,7 @@ pub mod doubles {
             Box::pin(std::future::ready(self.composer.borrow().clone()))
         }
 
-        fn task_files(&self, id: &TaskId) -> LocalFuture<Vec<Option<FilePart>>> {
+        fn task_files(&self, id: &TaskId) -> LocalFuture<Vec<FilePart>> {
             self.calls.push(format!("task_files {id}"));
             let files = self.by_task.borrow().get(id).cloned().unwrap_or_default();
             Box::pin(std::future::ready(files))
@@ -979,10 +999,10 @@ mod tests {
             .composer
             .borrow_mut()
             .extend([Some(FilePart::Named("a.png".into())), None]);
-        images.by_task.borrow_mut().insert(
-            TaskId::from("t"),
-            vec![Some(FilePart::Named("b.png".into()))],
-        );
+        images
+            .by_task
+            .borrow_mut()
+            .insert(TaskId::from("t"), vec![FilePart::Named("b.png".into())]);
         let composer = images.composer_files().now_or_never().expect("it is ready");
         assert_eq!(composer.len(), 2);
         assert!(composer[1].is_none());
@@ -990,7 +1010,7 @@ mod tests {
             .task_files(&TaskId::from("t"))
             .now_or_never()
             .expect("it is ready");
-        assert_eq!(task[0].as_ref().map(FilePart::name), Some("b.png".into()));
+        assert_eq!(task[0].name(), "b.png");
         assert!(
             images
                 .task_files(&TaskId::from("u"))
