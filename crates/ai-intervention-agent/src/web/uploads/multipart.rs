@@ -374,6 +374,10 @@ fn strip_blank(mut data: &[u8]) -> &[u8] {
 
 /// `_parse_headers`: a line that starts with a blank continues the one before it. Each other
 /// line is `name: value`, and a line without a colon is a name with no value.
+///
+/// Werkzeug strips the line and then strips the name and the value again. The first strip decides
+/// only whether a line of blanks adds an empty header, which no reader of a form can see. It is
+/// kept so that the two parsers stay line by line the same.
 fn parse_headers(data: &[u8]) -> Result<Headers, DecodeError> {
     let joined = HEADER_CONTINUATION.replace_all(data, NoExpand(b" "));
     let mut headers = Vec::new();
