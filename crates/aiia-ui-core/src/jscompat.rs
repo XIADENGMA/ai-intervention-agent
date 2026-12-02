@@ -60,6 +60,12 @@ pub fn to_lower_case(text: &str) -> String {
     text.to_lowercase()
 }
 
+/// `text.toUpperCase()`. Rust's `str::to_uppercase` follows the same Unicode rules. The vectors
+/// check it over every code point, which matters for `ı` and `ſ`, whose capitals are ASCII.
+pub fn to_upper_case(text: &str) -> String {
+    text.to_uppercase()
+}
+
 /// `String(number)`: the ECMAScript `Number::toString` with radix 10.
 ///
 /// Rust prints `1e21` where JavaScript prints `1e+21`, and `100.0` where JavaScript prints `100`.

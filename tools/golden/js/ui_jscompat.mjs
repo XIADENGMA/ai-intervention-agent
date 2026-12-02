@@ -1,5 +1,5 @@
 // Records the JavaScript rules that `aiia-ui-core::jscompat` copies: white space, `toLowerCase`,
-// `String(number)`, `toFixed`, `Math.round`, `Number(string)`, the coercions of other values,
+// `toUpperCase`, `String(number)`, `toFixed`, `Math.round`, `Number(string)`, the coercions of other values,
 // the order of object keys and `JSON.parse`.
 //
 //     LC_ALL=en_US.UTF-8 node tools/golden/js/ui_jscompat.mjs
@@ -50,6 +50,24 @@ const data = { recorded_by: "tools/golden/js/ui_jscompat.mjs", node: process.ver
     ...trickyStrings(11, 120, 12),
   ];
   data.lower_strings = samples.map((s) => ({ s: enc(s), lower: enc(s.toLowerCase()) }));
+}
+
+// 2b. toUpperCase, the same way. The page uses it on tag names and on a language code.
+{
+  const pairs = [];
+  for (let cp = 0; cp < 0x110000; cp += 1) {
+    if (cp >= 0xd800 && cp <= 0xdfff) continue;
+    const ch = String.fromCodePoint(cp);
+    const upper = ch.toUpperCase();
+    if (upper !== ch) pairs.push([cp, upper]);
+  }
+  data.upper_pairs = pairs;
+  const samples = [
+    "", "abc", "input", "textarea", "select", "ınput", "ſelect", "straße", "ŉ", "ǰ", "ΐ", "ﬃ", "ǆ", "ǅ", "ß", "ÿ",
+    "zh-cn", "en", "pseudo", "i̇", "ΑΣ", "σ", "ς", "\u0345", "\u1f80", "\u1fb3", "xx-ac", "Ǳ",
+    ...trickyStrings(12, 120, 12),
+  ];
+  data.upper_strings = samples.map((s) => ({ s: enc(s), upper: enc(s.toUpperCase()) }));
 }
 
 // 3. String(number).
