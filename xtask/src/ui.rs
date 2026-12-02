@@ -335,16 +335,24 @@ pub fn artifact_path(json_lines: &str, krate: &str) -> Option<PathBuf> {
 }
 
 pub fn gzip(raw: &[u8]) -> Result<Vec<u8>> {
+    gzip_at(GZIP_LEVEL, raw)
+}
+
+fn gzip_at(level: u32, raw: &[u8]) -> Result<Vec<u8>> {
     let mut encoder = flate2::GzBuilder::new()
         .mtime(0)
-        .write(Vec::new(), flate2::Compression::new(GZIP_LEVEL));
+        .write(Vec::new(), flate2::Compression::new(level));
     encoder.write_all(raw)?;
     Ok(encoder.finish()?)
 }
 
 pub fn brotli(raw: &[u8]) -> Result<Vec<u8>> {
+    brotli_at(BROTLI_QUALITY, raw)
+}
+
+fn brotli_at(quality: i32, raw: &[u8]) -> Result<Vec<u8>> {
     let params = brotli::enc::BrotliEncoderParams {
-        quality: BROTLI_QUALITY,
+        quality,
         lgwin: BROTLI_WINDOW,
         ..Default::default()
     };
@@ -373,13 +381,16 @@ pub fn precompress(raw: &[u8]) -> Result<Variants> {
 }
 
 /// One hash over the names and bytes of all the files, so any change moves `?v=`.
+///
+/// Each field goes in with its length in front, so two different sets of files never feed the
+/// same bytes to the hash.
 pub fn content_version(files: &[(&str, Vec<u8>)]) -> String {
     let mut sorted: Vec<&(&str, Vec<u8>)> = files.iter().collect();
     sorted.sort_by_key(|(name, _)| *name);
     let mut hasher = Sha256::new();
     for (name, bytes) in sorted {
+        hasher.update((name.len() as u64).to_le_bytes());
         hasher.update(name.as_bytes());
-        hasher.update([0]);
         hasher.update((bytes.len() as u64).to_le_bytes());
         hasher.update(bytes);
     }
@@ -624,10 +635,18 @@ version = "0.2.99"
         assert_eq!(artifact_path(&lines, "other"), None);
     }
 
+    // The limit is the 500 bytes of `scripts/precompress_static.py`. The tests spell it out, so a
+    // change of the constant fails them.
     #[test]
-    fn a_small_file_gets_no_copies() {
-        let variants = precompress(&text(MIN_COMPRESS_BYTES - 1)).unwrap();
+    fn a_file_of_499_bytes_gets_no_copies() {
+        let variants = precompress(&text(499)).unwrap();
         assert!(variants.gzip.is_none() && variants.brotli.is_none());
+    }
+
+    #[test]
+    fn a_file_of_exactly_500_bytes_gets_both_copies() {
+        let variants = precompress(&text(500)).unwrap();
+        assert!(variants.gzip.is_some() && variants.brotli.is_some());
     }
 
     #[test]
@@ -653,6 +672,43 @@ version = "0.2.99"
         assert_eq!(decoded, raw);
     }
 
+    /// Words from a small vocabulary in random order. The best settings beat the fast ones on it
+    /// by a wide margin, as they do on source code.
+    fn words(len: usize) -> Vec<u8> {
+        let vocabulary: Vec<String> = noise(96)
+            .chunks(3)
+            .map(|chunk| chunk.iter().map(|b| char::from(b'a' + b % 26)).collect())
+            .collect();
+        let picks = noise(len);
+        let mut out = Vec::new();
+        for pick in picks {
+            out.extend_from_slice(vocabulary[usize::from(pick) % vocabulary.len()].as_bytes());
+            out.push(b' ');
+            if out.len() >= len {
+                break;
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn the_copies_use_the_best_settings_of_the_python_script() {
+        let sample = words(60_000);
+        let gz = gzip(&sample).unwrap();
+        let br = brotli(&sample).unwrap();
+        assert!(
+            gz.len() < gzip_at(1, &sample).unwrap().len(),
+            "gzip is not at the best level"
+        );
+        assert!(
+            br.len() < brotli_at(5, &sample).unwrap().len(),
+            "brotli is not at the best quality"
+        );
+        assert_eq!(GZIP_LEVEL, 9);
+        assert_eq!(BROTLI_QUALITY, 11);
+        assert_eq!(BROTLI_WINDOW, 22);
+    }
+
     #[test]
     fn the_gzip_header_has_no_time_stamp() {
         let gz = gzip(&text(2000)).unwrap();
@@ -668,12 +724,15 @@ version = "0.2.99"
     fn the_version_hash_moves_with_every_file_and_with_the_names() {
         let base = vec![("a.js", b"one".to_vec()), ("b.wasm", b"two".to_vec())];
         let v = content_version(&base);
-        assert_eq!(v.len(), VERSION_DIGITS);
+        assert_eq!(v.len(), 12);
+        assert!(v.chars().all(|c| c.is_ascii_hexdigit()));
         assert_eq!(v, content_version(&base));
 
         let changed_a = vec![("a.js", b"ONE".to_vec()), ("b.wasm", b"two".to_vec())];
         let changed_b = vec![("a.js", b"one".to_vec()), ("b.wasm", b"TWO".to_vec())];
-        let renamed = vec![("c.js", b"one".to_vec()), ("b.wasm", b"two".to_vec())];
+        // The new name has the same length and sorts where the old one did, so only the
+        // letters of the name differ.
+        let renamed = vec![("b.js", b"one".to_vec()), ("b.wasm", b"two".to_vec())];
         for other in [changed_a, changed_b, renamed] {
             assert_ne!(content_version(&other), v);
         }
@@ -690,6 +749,28 @@ version = "0.2.99"
     fn the_hash_cannot_be_forged_by_moving_a_byte_between_name_and_content() {
         let one = vec![("ab", b"c".to_vec())];
         let two = vec![("a", b"bc".to_vec())];
+        assert_ne!(content_version(&one), content_version(&two));
+    }
+
+    /// Without the length of the content, one file `a` whose bytes are `b`, the length field of
+    /// the name `c`, `c` and `d` would feed the hash what the files `a` = `b` and `c` = `d` do.
+    #[test]
+    fn the_hash_frames_the_content_by_its_length() {
+        let glued: Vec<u8> = [&b"b"[..], &1u64.to_le_bytes(), b"c", b"d"].concat();
+        let one = vec![("a", glued)];
+        let two = vec![("a", b"b".to_vec()), ("c", b"d".to_vec())];
+        assert_ne!(content_version(&one), content_version(&two));
+    }
+
+    /// Without the length of the name, the name `a` + the length field of a 9 byte content can
+    /// stand for the name `a` and that content. This builds such a pair.
+    #[test]
+    fn the_hash_frames_the_name_by_its_length() {
+        let inner: Vec<u8> = [&1u64.to_le_bytes()[..], b"z"].concat();
+        assert_eq!(inner.len(), 9);
+        let long_name = format!("a{}", std::str::from_utf8(&9u64.to_le_bytes()).unwrap());
+        let one = vec![("a", inner)];
+        let two = vec![(long_name.as_str(), b"z".to_vec())];
         assert_ne!(content_version(&one), content_version(&two));
     }
 
