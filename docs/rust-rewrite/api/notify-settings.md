@@ -23,7 +23,7 @@ pub fn settings_router() -> Router<AppState> {
 
 A write route builds its method router with `limited(post(handler), policy)`. A read route uses `routes::get(handler, policy)`. A handler takes `State<AppState>` and `Extension<RequestFacts>`. The two updates also take `RequiredJsonObject` from `web::body`.
 
-`state.config` is the `ConfigHandle` and `state.notifier` is the `NotificationManager`. Work that reads or changes them runs in `tokio::task::spawn_blocking`, because the config manager takes a lock and a change schedules the save. A panic on that thread is the uncaught exception of Python: the route answers `500` with its failure text. `reply.rs` holds the three helpers that every route here uses: the language of the answer, the `500` answer and the join of the blocking task.
+`state.config` is the `ConfigHandle` and `state.notifier` is the `NotificationManager`. Work that reads or changes them runs in `tokio::task::spawn_blocking`, because the config manager takes a lock and a change schedules the save. A panic on that thread is the uncaught exception of Python. The route answers `500` with its failure text. `reply.rs` holds the three helpers that every route here uses: the language of the answer, the `500` answer and the join of the blocking task.
 
 ## What changes for a caller
 
@@ -44,7 +44,7 @@ A write route builds its method router with `limited(post(handler), policy)`. A 
 
 The default limit is 60 per minute and 10 per second. A named limit counts inside the route, so a request that fails there still counts, for example a body that is not JSON. The reset route reads no body, and it counts all the same. Each route has its own count.
 
-A successful write adds `"persisted": false` when `on_disk_config_invalid()` is true: the file cannot be parsed, so the change holds in memory only. The key is absent otherwise.
+A successful write adds `"persisted": false` when `on_disk_config_invalid()` is true. The file cannot be parsed then, so the change holds in memory only. The key is absent otherwise.
 
 ### Errors
 
@@ -77,13 +77,13 @@ All JSON answers go through `errors::json`: sorted keys, compact, ASCII escapes 
 ## Order of the update of the notifications
 
 1. The body must be a JSON object. The web core answers the two `400` forms before the route runs.
-2. The route reads the `notification` section: the manager's `get_section`, validated, with every key it has.
+2. The route reads the `notification` section with the `get_section` of the config manager. The result is validated and has every key of the section.
 3. A text or pasted setting that holds a list or an object, and a Bark option that `bark_options::unusable_option_fields` refuses, make a `400`. Nothing is changed.
 4. A body with no known key is a `200` that says so. Nothing is changed.
 5. The numbers are read in the order of the table below. A number that cannot be read keeps the stored one. When the stored one cannot be read either, the route answers `500`.
 6. The flags go to the manager, one by one. The first that Pydantic refuses stops the update and is the only name in `fields`. A `500` of step 5 wins over this `400`.
-7. The manager takes the settings at once: `update_config_without_save`. It validates the result and makes or removes the Bark channel when `bark_enabled` changed. It does not retract pending pushes, does not touch the stats and does not read the file again.
-8. The section takes the change: `update_section("notification", whole section, save)`. The whole validated section with its defaults goes into memory. A call that changes no value saves nothing and runs no callback. Otherwise the callbacks run, and the file is written about three seconds later.
+7. The notification manager takes the settings at once, through `update_config_without_save`. It validates the result and makes or removes the Bark channel when `bark_enabled` changed. It does not retract pending pushes, does not touch the stats and does not read the file again.
+8. The section takes the change through `update_section("notification", whole section, save)`. The whole validated section with its defaults goes into memory. A call that changes no value saves nothing and runs no callback. Otherwise the callbacks run, and the file is written about three seconds later.
 9. `persistence_note` adds `persisted: false` when the file is unusable.
 
 The manager is changed before the section. When step 8 fails the manager keeps its new settings, as in Python.
