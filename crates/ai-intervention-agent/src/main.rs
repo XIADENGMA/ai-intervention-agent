@@ -18,6 +18,7 @@ use ai_intervention_agent::notify::settings::SettingsHandle;
 use ai_intervention_agent::process_meta;
 use ai_intervention_agent::tasks::{CLEANUP_PERIOD, DEFAULT_MAX_TASKS, TaskQueue};
 use ai_intervention_agent::web::hosts::SystemCards;
+use ai_intervention_agent::web::routes::lease::LeaseMonitor;
 use ai_intervention_agent::web::state::WebSettings;
 use ai_intervention_agent::web::{self, AppState, settings};
 use clap::Parser;
@@ -113,6 +114,7 @@ async fn run_web(args: &WebArgs) -> anyhow::Result<()> {
         mdns_hostname: args.mdns_hostname.clone(),
         trusted_hosts: split_trusted_hosts(&args.trusted_hosts),
         wasm_ui: ai_intervention_agent::web::wasm_ui::WasmUi::from_process_env()?,
+        exit_when_unused: args.exit_when_unused,
     };
     // The queue, the notifier and the state read one clock, so that the monotonic seconds that a
     // route passes to a task are the ones the queue counts in.
@@ -141,7 +143,11 @@ async fn run_web(args: &WebArgs) -> anyhow::Result<()> {
         notifier,
     );
     println!("Web UI listening on http://{addr}");
+    let monitor = LeaseMonitor::start(&state);
     let served = web::serve(state, listener).await;
+    if let Some(monitor) = monitor {
+        monitor.stop().await;
+    }
     cleanup.stop().await;
     served
 }

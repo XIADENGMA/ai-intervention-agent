@@ -1,0 +1,325 @@
+{
+  "name": "service_web_lease_invalid_holder",
+  "about": "A holder that is not 8 to 64 letters, digits, dashes or underscores is refused by both routes, and a refused renewal makes no lease.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "renew_missing",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "renew_null",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": null
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_integer",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": 12345678
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_float",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": 1.5
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_true",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": true
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_empty",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": ""
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_five_characters",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "short"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_seven_characters",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "1234567"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_sixty_five_characters",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_space_inside",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "has space 123"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_trailing_newline",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "abcdefgh\n"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_leading_space",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": " abcdefgh"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_dots",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "dots.in.name1"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_accents",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "ünïcödé-holder"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_fullwidth_digits",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "１２３４５６７８"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_list",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": [
+          "abcdefgh"
+        ]
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_object",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": {
+          "a": 1
+        }
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_missing",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "release_null",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": null
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_integer",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": 12345678
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_float",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": 1.5
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_true",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": true
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_empty",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": ""
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_five_characters",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "short"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_seven_characters",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "1234567"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_sixty_five_characters",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_space_inside",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "has space 123"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_trailing_newline",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "abcdefgh\n"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_leading_space",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": " abcdefgh"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_dots",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "dots.in.name1"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_accents",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "ünïcödé-holder"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_fullwidth_digits",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "１２３４５６７８"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_list",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": [
+          "abcdefgh"
+        ]
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_object",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": {
+          "a": 1
+        }
+      }
+    },
+    {
+      "op": "request",
+      "id": "one_valid_renew_after_them",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "mcp-process-0001"
+      }
+    }
+  ]
+}

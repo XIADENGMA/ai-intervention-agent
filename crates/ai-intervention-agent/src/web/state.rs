@@ -18,6 +18,7 @@ use super::access::{AccessPolicy, DEFAULT_TRUSTED_PROXY_HOPS};
 use super::auth::SignInFailures;
 use super::cors::Cors;
 use super::hosts::{FixedCards, NetworkCards, SystemCards, TrustedHosts, build_trusted_hosts};
+use super::lease::LeaseBook;
 use super::limiter::Limiter;
 use super::sse::EventBus;
 
@@ -40,6 +41,9 @@ pub struct WebSettings {
     pub trusted_hosts: Vec<String>,
     /// Whether the server serves the WebAssembly page, and the build it serves.
     pub wasm_ui: super::wasm_ui::WasmUi,
+    /// `--exit-when-unused`: the server stops itself when no MCP process holds a lease. An MCP
+    /// process that starts a Web UI sets it. A Web UI that a person started keeps running.
+    pub exit_when_unused: bool,
 }
 
 impl Default for WebSettings {
@@ -49,6 +53,7 @@ impl Default for WebSettings {
             mdns_hostname: super::hosts::MDNS_DEFAULT_HOSTNAME.to_owned(),
             trusted_hosts: Vec::new(),
             wasm_ui: super::wasm_ui::WasmUi::off(),
+            exit_when_unused: false,
         }
     }
 }
@@ -87,6 +92,8 @@ pub struct Shared {
     pub sign_in_failures: SignInFailures,
     /// The bus of server-sent events (`_sse_bus` in Python).
     pub events: EventBus,
+    /// The MCP processes that still use this Web UI (`_lease_book`).
+    pub leases: LeaseBook,
     pub started_at: Instant,
     access: Mutex<Option<AccessLoad>>,
     shutdown: Notify,
@@ -150,6 +157,7 @@ impl AppState {
             trusted_hosts,
             cards,
             sign_in_failures: SignInFailures::new(Arc::clone(&clock)),
+            leases: LeaseBook::new(Arc::clone(&clock)),
             clock,
             tasks,
             notifier,
