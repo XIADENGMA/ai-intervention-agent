@@ -62,8 +62,6 @@ pub struct WebTabs {
     copy_ports: CopyPorts,
     /// `barkTestOpenedPending`.
     bark_pending: Cell<bool>,
-    /// The toast waits for the language table.
-    bark_waiting: Cell<bool>,
 }
 
 impl WebTabs {
@@ -83,7 +81,6 @@ impl WebTabs {
             shots: OneShots::new(ctx),
             copy_ports,
             bark_pending: Cell::new(false),
-            bark_waiting: Cell::new(false),
         })
     }
 
@@ -135,14 +132,12 @@ impl WebTabs {
     /// did when it found no entry.
     fn announce_bark_test(self: &Rc<Self>, waited: u32) {
         if !self.bark_pending.get() {
-            self.bark_waiting.set(false);
             return;
         }
         let seams = self.ctx.seams();
         let text = seams.translate.t(BARK_TEST_KEY, None);
         let known = !text.is_empty() && text != BARK_TEST_KEY;
         if !known && waited < BARK_WAIT_STEPS {
-            self.bark_waiting.set(true);
             let me = Weak::clone(&self.me);
             self.shots.after(BARK_WAIT_STEP_MS, move || {
                 if let Some(tabs) = me.upgrade() {
@@ -153,7 +148,6 @@ impl WebTabs {
         }
         // The flag goes before the toast is handed over, so a toast that fails does not come twice.
         self.bark_pending.set(false);
-        self.bark_waiting.set(false);
         let message = if known {
             text
         } else {
@@ -230,9 +224,6 @@ impl Tabs for WebTabs {
     }
 
     fn apply_deep_link(&self) {
-        if self.bark_waiting.get() {
-            return;
-        }
         if let Some(tabs) = self.me.upgrade() {
             tabs.announce_bark_test(0);
         }
@@ -686,6 +677,19 @@ mod tests {
             assert_eq!(
                 rig.status.messages.borrow().last(),
                 Some(&("status.copyFailed".to_owned(), StatusKind::Error))
+            );
+        });
+    }
+
+    #[test]
+    fn an_empty_id_is_never_written_and_counts_as_a_failed_copy() {
+        with_rig(|rig| {
+            rig.tabs.copy_id("");
+            rig.handles.settle();
+            assert!(rig.written.borrow().is_empty());
+            assert_eq!(
+                *rig.status.messages.borrow(),
+                [("status.copyFailed".to_owned(), StatusKind::Error)]
             );
         });
     }
