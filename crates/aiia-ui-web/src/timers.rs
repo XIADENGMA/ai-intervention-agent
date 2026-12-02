@@ -81,10 +81,14 @@ impl Drop for Interval {
     }
 }
 
+/// The JS callback of one frame loop. It is filled after the loop exists, because it needs a weak
+/// pointer to the loop.
+type FrameClosure = RefCell<Option<Closure<dyn FnMut(f64)>>>;
+
 struct FrameShared {
     window: Window,
     handle: Cell<Option<i32>>,
-    closure: RefCell<Option<Closure<dyn FnMut(f64)>>>,
+    closure: FrameClosure,
 }
 
 impl FrameShared {

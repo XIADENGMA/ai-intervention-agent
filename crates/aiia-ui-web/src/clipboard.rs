@@ -4,7 +4,7 @@
 //! [`begin_write`] therefore does its first step at once, and the waiting goes to
 //! [`PendingCopy::finish`]:
 //!
-//! ```ignore
+//! ```text
 //! let pending = clipboard::begin_write(&text);   // in the handler, before any await
 //! spawn_local(async move { let copied = pending.finish().await; /* show the result */ });
 //! ```
