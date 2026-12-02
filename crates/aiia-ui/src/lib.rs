@@ -15,6 +15,7 @@ pub mod foundation;
 pub mod i18n;
 pub mod registry;
 pub mod seams;
+pub mod shortcut_help;
 pub mod state;
 pub mod status;
 pub mod theme;

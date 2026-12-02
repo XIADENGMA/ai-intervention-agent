@@ -34,6 +34,10 @@ pub const INITS: &[Init] = &[
         name: "tri-state",
         run: crate::tri_state::init,
     },
+    Init {
+        name: "shortcut-help",
+        run: crate::shortcut_help::init,
+    },
 ];
 
 #[cfg(test)]
