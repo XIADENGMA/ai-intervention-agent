@@ -36,3 +36,9 @@ misc_config_tasks
 
 # Needs tasks-write: POST /api/tasks makes the two tasks whose countdown fields this scenario reads from GET /api/config.
 misc_config_task_countdown
+
+# Needs tasks-write and notify-settings: POST /api/tasks makes the tasks, and POST /api/update-feedback-config changes the default countdown that the watch of GET /api/config then applies to them.
+misc_config_hot_reload
+
+# Needs tasks-write and notify-settings: the same two routes, with the change made before the first GET /api/config.
+misc_config_hot_reload_late
