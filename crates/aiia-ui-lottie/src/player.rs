@@ -102,7 +102,8 @@ pub trait Host {
     fn device_pixel_ratio(&self) -> f64;
 
     /// Empty the container and put a new canvas in it. The canvas fills the container's box.
-    fn new_canvas(&mut self) -> Self::Canvas;
+    /// `None` when the browser cannot make one: the player then shows the fallback.
+    fn new_canvas(&mut self) -> Option<Self::Canvas>;
 
     /// `container.textContent = ""`. Destroying an animation empties its container too.
     fn clear_container(&mut self);
@@ -473,7 +474,10 @@ impl<H: Host> Player<H> {
             }
         };
         self.destroy_item();
-        let canvas = self.host.new_canvas();
+        let Some(canvas) = self.host.new_canvas() else {
+            self.host.show_fallback(FALLBACK_SVG);
+            return false;
+        };
         let size = self.host.container().unwrap_or((0.0, 0.0));
         let dpr = self.host.device_pixel_ratio();
         self.item = Some(Item::load(

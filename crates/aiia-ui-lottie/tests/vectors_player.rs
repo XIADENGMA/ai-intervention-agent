@@ -115,11 +115,11 @@ impl Host for FakeHost {
         self.dpr
     }
 
-    fn new_canvas(&mut self) -> RecordingCanvas {
+    fn new_canvas(&mut self) -> Option<RecordingCanvas> {
         self.canvases_made += 1;
         self.has_canvas = true;
         self.fallback = false;
-        RecordingCanvas::new()
+        Some(RecordingCanvas::new())
     }
 
     fn clear_container(&mut self) {
