@@ -35,6 +35,7 @@ pub mod sse;
 pub mod state;
 pub mod task_view;
 pub mod tls;
+pub mod uploads;
 pub mod urlsplit;
 pub mod wasm_ui;
 
