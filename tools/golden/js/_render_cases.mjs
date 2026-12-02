@@ -71,6 +71,12 @@ const HTML_LINES = [
   ["html_br_variants", "a<br>b<br/>c<br />d<BR>e<br  />f<br\n/>g"],
   ["html_br_after_text_line", "line one<br>\nline two"],
   ["html_br_alone_line", "<br>\ntext\n\n<br/>"],
+  ["html_tag_line_after_cr", "a\r<div>**b**\rc"],
+  ["html_tag_line_after_crlf", "a\r\n<div>**b**\r\nc"],
+  ["html_tag_line_after_blank_crlf", "a\r\n\r\n<div>**b**</div>\r\n- c\r\n"],
+  ["html_in_quote_crlf", "> a\r\n> <div>**b**</div>\r\n"],
+  ["html_comment_crlf", "text\r\n<!-- c -->\r\nmore **d**"],
+  ["html_setext_after_tag_crlf", "<br>\r\n---\r\ntext\r<br>\r===\rmore"],
   ["html_br_in_emphasis", "**a<br>b** and *c<br>d*"],
   ["html_br_in_code_span", "`a<br>b`"],
   ["html_nested_angle", "<<b>>x</b>"],
@@ -525,6 +531,25 @@ const SHAPES = [
   ["shape_gt_run", ">".repeat(2000)],
 ];
 
+// A formula that is one character too long stays text. The limit counts from the opener to the
+// closer, so each form has its own lengths. These are the two sides of every edge.
+function mathLimits() {
+  const cases = [];
+  for (const length of [1998, 1999, 2000, 2001]) {
+    cases.push([`math_limit_inline_${length}`, `x $${"a".repeat(length)}$ y`]);
+  }
+  for (const length of [29997, 29998, 29999, 30000]) {
+    const body = "a".repeat(length);
+    cases.push([`math_limit_dollars_${length}`, `x $$${body}$$ y`]);
+    cases.push([`math_limit_paren_${length}`, `x \\(${body}\\) y`]);
+    cases.push([`math_limit_bracket_${length}`, `x \\[${body}\\] y`]);
+  }
+  for (const length of [29983, 29984, 29985, 29986]) {
+    cases.push([`math_limit_environment_${length}`, `x \\begin{equation}${"a".repeat(length)}\\end{equation} y`]);
+  }
+  return cases;
+}
+
 export const HAND_CASES = [
   ...HTML_LINES,
   ...IMAGE_AND_LINK_FORMS,
@@ -534,6 +559,7 @@ export const HAND_CASES = [
   ...INLINE_FORMS,
   ...HOSTILE_FORMS,
   ...SHAPES,
+  ...mathLimits(),
 ].map(([name, text]) => ({ name: `hand:${name}`, text }));
 
 // Pieces for the random generator: every kind of construct the page can show, and the ones that

@@ -406,9 +406,9 @@ fn an_unsafe_link_keeps_its_words_and_loses_its_address() {
         "/relative",
     ] {
         let out = render(&format!("[words here]({href})"));
-        assert!(out.html.contains("words here"), "{href}: {}", out.html);
-        assert!(!out.html.contains("<a "), "{href}: {}", out.html);
-        assert!(!out.html.contains("href"), "{href}: {}", out.html);
+        // The end tag goes with the start tag. A stray one would be harmless to a browser, which
+        // ignores it, but the markup should not carry it.
+        assert_eq!(out.html, "<p>words here</p>\n", "{href}");
     }
 }
 
@@ -421,8 +421,7 @@ fn an_unsafe_image_keeps_its_alt_text_and_loses_its_source() {
         "file:///x",
     ] {
         let out = render(&format!("![the alt]({src})"));
-        assert!(out.html.contains("the alt"), "{src}: {}", out.html);
-        assert!(!out.html.contains("<img"), "{src}: {}", out.html);
+        assert_eq!(out.html, "<p>the alt</p>\n", "{src}");
         assert!(out.images.is_empty());
     }
 }
@@ -555,6 +554,25 @@ fn the_passes_drop_what_the_formatter_never_writes() {
             "markup: {markup:?}\nfound:  {found:?}\noutput: {}",
             out.html
         );
+    }
+}
+
+#[test]
+fn only_the_span_of_a_formula_stays() {
+    let formula = "<span class=\"tex2jax_process\">$x$</span>";
+    let cases = [
+        ("<span>t</span>", "t"),
+        ("<span class=\"other\">t</span>", "t"),
+        ("<span class=\"tex2jax_process other\">t</span>", "t"),
+        (
+            "<span class=\"tex2jax_process\" onclick=\"x\">t</span>",
+            "<span class=\"tex2jax_process\">t</span>",
+        ),
+        (formula, formula),
+    ];
+    for (markup, expected) in cases {
+        let done = passes::apply(markup, &HostUrlCheck);
+        assert_eq!(done.html, expected, "markup: {markup:?}");
     }
 }
 
