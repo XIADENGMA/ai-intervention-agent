@@ -11,10 +11,13 @@ use base64::engine::general_purpose::STANDARD as B64;
 use regex::Regex;
 use reqwest::blocking::{Client, multipart};
 use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
-use serde_json::Value;
+use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
-use crate::scenario::{Decode, Part, RawStep, RequestStep, Scenario, SseCollect, SseOpen, Step};
+use crate::fake_bark::{Rig, Seen};
+use crate::scenario::{
+    BarkLog, Decode, Part, RawStep, RequestStep, Scenario, SseCollect, SseOpen, Step,
+};
 use crate::server::Server;
 use crate::transcript::{Body, Context, Exchange, Response, SentRequest, SseEvent, Transcript};
 
@@ -36,12 +39,51 @@ fn until_next_multiple(now_ms: u64, period_ms: u64) -> u64 {
     period_ms - now_ms % period_ms + ALIGN_MARGIN_MS
 }
 
+/// The record of a look into the log of the fake Bark server. It is an exchange with the method
+/// `BARK`, so a transcript shows pushes next to the requests that caused them.
+fn bark_exchange(step: &BarkLog, seen: &[Seen]) -> Exchange {
+    let requests: Vec<Value> = seen.iter().map(logged_push).collect();
+    Exchange {
+        step: step.id.clone(),
+        request: SentRequest {
+            method: "BARK".to_owned(),
+            path: String::new(),
+            headers: BTreeMap::new(),
+            body: None,
+        },
+        response: Response {
+            status: 200,
+            headers: Vec::new(),
+            body: Body::Json {
+                value: json!({
+                    "requests": requests,
+                    "timed_out": seen.len() < step.requests,
+                }),
+            },
+        },
+    }
+}
+
+/// One push as a golden file shows it. A body that is JSON is shown as JSON, which a person can
+/// read. White space and the order of keys are lost that way, but the logged `content-length`
+/// still says how long the text was.
+fn logged_push(push: &Seen) -> Value {
+    let mut entry = push.to_value();
+    if let Ok(parsed) = serde_json::from_str::<Value>(&push.body) {
+        entry["body"] = parsed;
+    }
+    entry
+}
+
+/// Run the steps of `scenario` against `server`. `bark` is the fake Bark server of the scenario,
+/// when it has one.
 pub fn run_scenario(
     server: &Server,
     scenario: &Scenario,
     recorded_with: &str,
+    bark: Option<&Rig>,
 ) -> Result<Transcript> {
-    let mut runner = Runner::new(server)?;
+    let mut runner = Runner::new(server, bark)?;
     let mut aborted = None;
     for step in &scenario.steps {
         if let Err(err) = runner.step(step) {
@@ -65,6 +107,7 @@ pub fn run_scenario(
 
 struct Runner<'a> {
     server: &'a Server,
+    bark: Option<&'a Rig>,
     http: Client,
     vars: BTreeMap<String, String>,
     streams: HashMap<String, Stream>,
@@ -84,7 +127,7 @@ struct Reply {
 }
 
 impl<'a> Runner<'a> {
-    fn new(server: &'a Server) -> Result<Self> {
+    fn new(server: &'a Server, bark: Option<&'a Rig>) -> Result<Self> {
         let http = Client::builder()
             .no_proxy()
             .redirect(reqwest::redirect::Policy::none())
@@ -93,8 +136,9 @@ impl<'a> Runner<'a> {
             .build()?;
         Ok(Self {
             server,
+            bark,
             http,
-            vars: BTreeMap::new(),
+            vars: bark.map(|rig| rig.vars().clone()).unwrap_or_default(),
             streams: HashMap::new(),
             exchanges: Vec::new(),
             placeholder: Regex::new(r"\{\{\s*([A-Za-z0-9_]+)\s*\}\}")?,
@@ -118,7 +162,19 @@ impl<'a> Runner<'a> {
                 Ok(())
             }
             Step::Raw(r) => self.raw(r),
+            Step::BarkLog(log) => self.bark_log(log),
         }
+    }
+
+    fn bark_log(&mut self, step: &BarkLog) -> Result<()> {
+        let rig = self.bark.with_context(|| {
+            format!("step {}: the scenario starts no fake Bark server", step.id)
+        })?;
+        let seen = rig
+            .server()
+            .wait_for(step.requests, Duration::from_millis(step.timeout_ms));
+        self.exchanges.push(bark_exchange(step, &seen));
+        Ok(())
     }
 
     fn raw(&mut self, step: &RawStep) -> Result<()> {
@@ -816,5 +872,57 @@ mod tests {
         assert_eq!(until_next_multiple(10_250, 1_000), 750 + ALIGN_MARGIN_MS);
         assert_eq!(until_next_multiple(10_000, 1_000), 1_000 + ALIGN_MARGIN_MS);
         assert_eq!(until_next_multiple(59_999, 60_000), 1 + ALIGN_MARGIN_MS);
+    }
+
+    fn push(body: &str) -> Seen {
+        Seen {
+            method: "POST".to_owned(),
+            path: "/push".to_owned(),
+            headers: vec![("host".to_owned(), "127.0.0.1:1".to_owned())],
+            body: body.to_owned(),
+        }
+    }
+
+    fn log(requests: usize) -> BarkLog {
+        BarkLog {
+            id: "pushes".to_owned(),
+            requests,
+            timeout_ms: 100,
+        }
+    }
+
+    #[test]
+    fn a_look_into_the_bark_log_is_an_exchange_with_the_method_bark() {
+        let exchange = bark_exchange(
+            &log(2),
+            &[push("{\"title\":\"a\",\"n\":1}"), push("not json")],
+        );
+        assert_eq!(exchange.step, "pushes");
+        assert_eq!(exchange.request.method, "BARK");
+        assert_eq!(exchange.response.status, 200);
+        let Body::Json { value } = exchange.response.body else {
+            panic!("not a JSON body");
+        };
+        assert_eq!(value["timed_out"], false);
+        assert_eq!(value["requests"][0]["body"], json!({"title": "a", "n": 1}));
+        assert_eq!(
+            value["requests"][0]["headers"],
+            json!({"host": "127.0.0.1:1"})
+        );
+        assert_eq!(value["requests"][1]["body"], "not json");
+    }
+
+    #[test]
+    fn fewer_pushes_than_awaited_is_a_timeout_and_more_is_not() {
+        let timed_out = |exchange: Exchange| match exchange.response.body {
+            Body::Json { value } => value["timed_out"].as_bool(),
+            other => panic!("not a JSON body: {other:?}"),
+        };
+        assert_eq!(timed_out(bark_exchange(&log(1), &[])), Some(true));
+        assert_eq!(timed_out(bark_exchange(&log(0), &[])), Some(false));
+        assert_eq!(
+            timed_out(bark_exchange(&log(1), &[push("1"), push("2")])),
+            Some(false)
+        );
     }
 }
