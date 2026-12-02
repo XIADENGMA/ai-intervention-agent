@@ -4,8 +4,7 @@
 //!
 //! The Python server has no such route, so these expectations come from the rules of
 //! `frontend/s1-integration.md` (sections 1.4 to 1.6) and from the answers of the static route
-//! that the oracle recorded. `vectors_s1b_wasm_route.rs` replays the Python functions on the same
-//! files.
+//! that the oracle recorded. `vectors_s1b_template.rs` replays the page against Jinja2.
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
