@@ -1,0 +1,3380 @@
+{
+ "normalize": [
+  {
+   "raw": "",
+   "out": "en"
+  },
+  {
+   "raw": " ",
+   "out": "en"
+  },
+  {
+   "raw": "en",
+   "out": "en"
+  },
+  {
+   "raw": "EN",
+   "out": "en"
+  },
+  {
+   "raw": "en-US",
+   "out": "en"
+  },
+  {
+   "raw": "en_GB.UTF-8",
+   "out": "en"
+  },
+  {
+   "raw": "zh",
+   "out": "zh-CN"
+  },
+  {
+   "raw": "ZH",
+   "out": "zh-CN"
+  },
+  {
+   "raw": "zh-CN",
+   "out": "zh-CN"
+  },
+  {
+   "raw": "zh_CN.UTF-8",
+   "out": "zh-CN"
+  },
+  {
+   "raw": "zh-TW",
+   "out": "zh-TW"
+  },
+  {
+   "raw": "zh-tw",
+   "out": "zh-TW"
+  },
+  {
+   "raw": "zh-HK",
+   "out": "zh-TW"
+  },
+  {
+   "raw": "zh-mo",
+   "out": "zh-TW"
+  },
+  {
+   "raw": "zh-Hant",
+   "out": "zh-TW"
+  },
+  {
+   "raw": "zh-hant-TW",
+   "out": "zh-TW"
+  },
+  {
+   "raw": "zh-Hans",
+   "out": "zh-CN"
+  },
+  {
+   "raw": "zh-Hans-CN",
+   "out": "zh-CN"
+  },
+  {
+   "raw": "zhx",
+   "out": "zh-CN"
+  },
+  {
+   "raw": "fr",
+   "out": "en"
+  },
+  {
+   "raw": "fr-CA",
+   "out": "en"
+  },
+  {
+   "raw": "de",
+   "out": "en"
+  },
+  {
+   "raw": "ja",
+   "out": "en"
+  },
+  {
+   "raw": "C",
+   "out": "en"
+  },
+  {
+   "raw": "POSIX",
+   "out": "en"
+  },
+  {
+   "raw": "C.UTF-8",
+   "out": "en"
+  },
+  {
+   "raw": "*",
+   "out": "en"
+  },
+  {
+   "raw": "en@euro",
+   "out": "en"
+  },
+  {
+   "raw": "zh_TW@x",
+   "out": "zh-CN"
+  },
+  {
+   "raw": "中文",
+   "out": "en"
+  },
+  {
+   "raw": "ens",
+   "out": "en"
+  },
+  {
+   "raw": "e",
+   "out": "en"
+  },
+  {
+   "raw": "z",
+   "out": "en"
+  },
+  {
+   "raw": "'",
+   "out": "en"
+  },
+  {
+   "raw": "Σا",
+   "out": "en"
+  },
+  {
+   "raw": "😀ا\u001f\u001e\t́٠",
+   "out": "en"
+  },
+  {
+   "raw": "\u000bé-",
+   "out": "en"
+  },
+  {
+   "raw": "א",
+   "out": "en"
+  },
+  {
+   "raw": " é​é日本'　'",
+   "out": "en"
+  },
+  {
+   "raw": "́\u000bZſ1",
+   "out": "en"
+  },
+  {
+   "raw": "文\\Å\n9ı",
+   "out": "en"
+  },
+  {
+   "raw": "中 K‍<한",
+   "out": "en"
+  },
+  {
+   "raw": "א\n​한‍",
+   "out": "en"
+  },
+  {
+   "raw": "",
+   "out": "en"
+  },
+  {
+   "raw": "'１ \u000bſ=",
+   "out": "en"
+  },
+  {
+   "raw": "ß",
+   "out": "en"
+  },
+  {
+   "raw": "",
+   "out": "en"
+  },
+  {
+   "raw": "",
+   "out": "en"
+  },
+  {
+   "raw": "ı>c中b",
+   "out": "en"
+  },
+  {
+   "raw": " \ŕ́:ß\u001c\u001e",
+   "out": "en"
+  },
+  {
+   "raw": "文\rİ K '",
+   "out": "en"
+  },
+  {
+   "raw": "",
+   "out": "en"
+  },
+  {
+   "raw": "?ß",
+   "out": "en"
+  },
+  {
+   "raw": ".ا",
+   "out": "en"
+  },
+  {
+   "raw": " 😀 􏿿K文",
+   "out": "en"
+  },
+  {
+   "raw": "\u001c\\",
+   "out": "en"
+  },
+  {
+   "raw": "",
+   "out": "en"
+  },
+  {
+   "raw": " >\nſ中​",
+   "out": "en"
+  },
+  {
+   "raw": "👨‍👩‍👧?  ",
+   "out": "en"
+  },
+  {
+   "raw": "\f",
+   "out": "en"
+  },
+  {
+   "raw": ":",
+   "out": "en"
+  },
+  {
+   "raw": "한\u000b< b<۱:",
+   "out": "en"
+  },
+  {
+   "raw": "　۱ /۱   ",
+   "out": "en"
+  },
+  {
+   "raw": "_‍Y =\t",
+   "out": "en"
+  },
+  {
+   "raw": "",
+   "out": "en"
+  },
+  {
+   "raw": "\n.\n>\\文/X",
+   "out": "en"
+  },
+  {
+   "raw": "\u000b́_Åא ",
+   "out": "en"
+  },
+  {
+   "raw": "１ 文.ſ",
+   "out": "en"
+  },
+  {
+   "raw": " <",
+   "out": "en"
+  },
+  {
+   "raw": "\u000bK",
+   "out": "en"
+  },
+  {
+   "raw": "\" =اא ٠c",
+   "out": "en"
+  },
+  {
+   "raw": "",
+   "out": "en"
+  },
+  {
+   "raw": "\u000b _=\u000b",
+   "out": "en"
+  }
+ ],
+ "preferred": [
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "en",
+   "out": "en"
+  },
+  {
+   "accept": "zh-CN",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "zh-CN,zh;q=0.9,en;q=0.8",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "en-US,en;q=0.9",
+   "out": "en"
+  },
+  {
+   "accept": "fr-FR,fr;q=0.9,en;q=0.8",
+   "out": "en"
+  },
+  {
+   "accept": "fr",
+   "out": null
+  },
+  {
+   "accept": "de, ja",
+   "out": null
+  },
+  {
+   "accept": "zh-TW;q=0.5, en;q=0.5",
+   "out": "zh-TW"
+  },
+  {
+   "accept": "en;q=0.5, zh-TW;q=0.5",
+   "out": "en"
+  },
+  {
+   "accept": "en;q=0, zh-CN;q=0",
+   "out": null
+  },
+  {
+   "accept": "en;q=abc, zh-CN;q=0.1",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "en;q=, zh-CN",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "en; q=0.2, zh-CN; q = 0.9",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "en;Q=0.2, zh-CN;Q=0.9",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "en;q=1.5, zh-CN",
+   "out": "en"
+  },
+  {
+   "accept": "en;q=-1, zh-CN",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "en;q=nan, zh-CN;q=0.1",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "en;q=inf, zh-CN",
+   "out": "en"
+  },
+  {
+   "accept": "en;x=1;q=0.9, zh-CN;q=0.1",
+   "out": "en"
+  },
+  {
+   "accept": "en;level=1, zh-CN",
+   "out": "en"
+  },
+  {
+   "accept": "zh-TW",
+   "out": "zh-TW"
+  },
+  {
+   "accept": "zh_TW.UTF-8",
+   "out": "zh-TW"
+  },
+  {
+   "accept": "zh_TW@euro",
+   "out": "zh-TW"
+  },
+  {
+   "accept": "zh_HK",
+   "out": "zh-TW"
+  },
+  {
+   "accept": "zh_Hant_TW",
+   "out": "zh-TW"
+  },
+  {
+   "accept": "zh-Hant.UTF-8, en",
+   "out": "zh-TW"
+  },
+  {
+   "accept": "en_US.UTF-8, zh_TW",
+   "out": "en"
+  },
+  {
+   "accept": ",,,",
+   "out": null
+  },
+  {
+   "accept": " , zh-TW",
+   "out": "zh-TW"
+  },
+  {
+   "accept": "*",
+   "out": null
+  },
+  {
+   "accept": "*, zh-CN",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "zh_CN, en",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "en;q=1_0, zh-CN",
+   "out": "en"
+  },
+  {
+   "accept": "en;q=١, zh-CN",
+   "out": "en"
+  },
+  {
+   "accept": "en;q= 0.9 , zh-CN;q=0.5",
+   "out": "en"
+  },
+  {
+   "accept": "ſ.ſ👨‍👩‍👧>",
+   "out": null
+  },
+  {
+   "accept": "　",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "\">>ß􏿿\"?<😀9",
+   "out": null
+  },
+  {
+   "accept": "﻿ßY\"'",
+   "out": null
+  },
+  {
+   "accept": "'\u001c=",
+   "out": null
+  },
+  {
+   "accept": "aé   .K",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "é&   ",
+   "out": null
+  },
+  {
+   "accept": "١",
+   "out": null
+  },
+  {
+   "accept": "<  &﻿\f٠",
+   "out": null
+  },
+  {
+   "accept": "\\ b",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "&",
+   "out": null
+  },
+  {
+   "accept": "‍٠.-\\۱ ı:X",
+   "out": null
+  },
+  {
+   "accept": "K:ßΣ\t\f﻿😀中 \"",
+   "out": null
+  },
+  {
+   "accept": "\rßİı'א9ı　\\ ",
+   "out": null
+  },
+  {
+   "accept": "\tſΣY- Σa\t",
+   "out": null
+  },
+  {
+   "accept": "\t# 😀9\r日本　>éİ",
+   "out": null
+  },
+  {
+   "accept": "/Y１‍",
+   "out": null
+  },
+  {
+   "accept": "文１b﻿",
+   "out": null
+  },
+  {
+   "accept": "\u001d   \t a",
+   "out": null
+  },
+  {
+   "accept": "&\r文 日本",
+   "out": null
+  },
+  {
+   "accept": "😀\u000b한ا\u001f.X",
+   "out": null
+  },
+  {
+   "accept": "_/\u001d👨‍👩‍👧 😀\u001f\u000b٠",
+   "out": null
+  },
+  {
+   "accept": "1文: _",
+   "out": null
+  },
+  {
+   "accept": "\u001fY1文Yc\u001c\f1٠-\"",
+   "out": null
+  },
+  {
+   "accept": "‍\n\nاX",
+   "out": null
+  },
+  {
+   "accept": " ,, ;frzh-TW",
+   "out": null
+  },
+  {
+   "accept": ",=;zh-TWzh-CN,;q=0.5zh-TW",
+   "out": null
+  },
+  {
+   "accept": " ",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ",=;=zh-TW;",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "zh-CNenenfrfr;en,",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ",;fr fr",
+   "out": null
+  },
+  {
+   "accept": ",en=zh-CN",
+   "out": "en"
+  },
+  {
+   "accept": "=;q=0.5;q=1 zh-CN;q=0.5;q=0",
+   "out": null
+  },
+  {
+   "accept": " ;q=0.5en",
+   "out": null
+  },
+  {
+   "accept": ";",
+   "out": null
+  },
+  {
+   "accept": ";q=1",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5",
+   "out": null
+  },
+  {
+   "accept": "zh-CNen=enfrfr",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";q=1;q=1;q=1zh-CN;=fr",
+   "out": null
+  },
+  {
+   "accept": ";q=0zh-CN;q=0.5;q=0",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "zh-CNzh-TWfrzh-CNenen",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ",zh-TW= fr, ",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "zh-TW;q=1=",
+   "out": null
+  },
+  {
+   "accept": "zh-CN;q=1;q=1fren;q=0.5",
+   "out": null
+  },
+  {
+   "accept": "enfrzh-TW;q=1",
+   "out": "en"
+  },
+  {
+   "accept": "en",
+   "out": "en"
+  },
+  {
+   "accept": "fr,",
+   "out": null
+  },
+  {
+   "accept": "en;;q=0;q=0.5",
+   "out": "en"
+  },
+  {
+   "accept": "zh-CNzh-CNzh-CNfr;=",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "en;;q=0",
+   "out": "en"
+  },
+  {
+   "accept": ";,zh-TW;,",
+   "out": "zh-TW"
+  },
+  {
+   "accept": ";q=1zh-TW",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5fr",
+   "out": null
+  },
+  {
+   "accept": "frzh-TW=",
+   "out": null
+  },
+  {
+   "accept": "fr=;q=1,;zh-CN;q=1en",
+   "out": null
+  },
+  {
+   "accept": "zh-CN",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5fr;q=1;q=0.5;q=1;,;q=0.5",
+   "out": null
+  },
+  {
+   "accept": "zh-TWzh-CNzh-TWfr, =;",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";q=0.5",
+   "out": null
+  },
+  {
+   "accept": "frenzh-CN",
+   "out": null
+  },
+  {
+   "accept": ";q=1,fren",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5;q=0",
+   "out": null
+  },
+  {
+   "accept": ";zh-TWzh-CN;q=0zh-TW,;q=0=",
+   "out": null
+  },
+  {
+   "accept": ";zh-TW;enen,;q=0;q=0.5",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ",",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5",
+   "out": null
+  },
+  {
+   "accept": "zh-TWzh-CNzh-CN, ",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "enzh-TW;q=0;q=0zh-CN",
+   "out": null
+  },
+  {
+   "accept": "zh-CN;q=1en,;en;",
+   "out": null
+  },
+  {
+   "accept": ";q=1;en;zh-CNzh-CN",
+   "out": null
+  },
+  {
+   "accept": "=",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5",
+   "out": null
+  },
+  {
+   "accept": ";q=0;q=1;,,,",
+   "out": null
+  },
+  {
+   "accept": "zh-CN  en;q=0.5;zh-CN,",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "zh-CN,;",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";q=0.5en;q=0;q=0.5zh-TW=;",
+   "out": null
+  },
+  {
+   "accept": " zh-TW;q=0",
+   "out": null
+  },
+  {
+   "accept": ",fr;q=0;q=1=;q=0.5fr",
+   "out": null
+  },
+  {
+   "accept": "frfr;q=1fr;;q=0",
+   "out": null
+  },
+  {
+   "accept": "zh-TWzh-TW,",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "enzh-CN;q=0.5zh-TWzh-CN",
+   "out": null
+  },
+  {
+   "accept": ",;q=0.5fr;q=1;q=1= ",
+   "out": null
+  },
+  {
+   "accept": "=;q=0;,;q=0zh-CNen",
+   "out": null
+  },
+  {
+   "accept": ";en=;q=0.5",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5=;en=",
+   "out": null
+  },
+  {
+   "accept": ";q=1,",
+   "out": null
+  },
+  {
+   "accept": "en;q=0.5fr",
+   "out": null
+  },
+  {
+   "accept": "en=",
+   "out": "en"
+  },
+  {
+   "accept": ",",
+   "out": null
+  },
+  {
+   "accept": "=",
+   "out": null
+  },
+  {
+   "accept": "==;q=0zh-CN=frfr,",
+   "out": null
+  },
+  {
+   "accept": "zh-TWen, ",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "fr;q=0.5",
+   "out": null
+  },
+  {
+   "accept": "   ;zh-TW",
+   "out": null
+  },
+  {
+   "accept": "frzh-CN;q=1;q=1zh-TW,",
+   "out": null
+  },
+  {
+   "accept": "fr=en;q=1 ;=",
+   "out": null
+  },
+  {
+   "accept": ";q=0,;q=0=frzh-CN=zh-CN",
+   "out": null
+  },
+  {
+   "accept": "fr;q=1zh-CN",
+   "out": null
+  },
+  {
+   "accept": " ;q=0;q=0.5en",
+   "out": null
+  },
+  {
+   "accept": " zh-CNen,;q=0",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";q=1;q=0.5,enfrzh-CN;q=1en",
+   "out": null
+  },
+  {
+   "accept": " ;q=0",
+   "out": null
+  },
+  {
+   "accept": ",zh-TW",
+   "out": "zh-TW"
+  },
+  {
+   "accept": " =,,;zh-CNfr,",
+   "out": null
+  },
+  {
+   "accept": " ;q=0.5 =zh-TW   ",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5=;q=1;",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5zh-TW ",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5;,fr;q=1 zh-CN ",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "en en ;q=1 ",
+   "out": "en"
+  },
+  {
+   "accept": ",",
+   "out": null
+  },
+  {
+   "accept": "zh-TW",
+   "out": "zh-TW"
+  },
+  {
+   "accept": " ",
+   "out": null
+  },
+  {
+   "accept": ";q=1;q=1;q=0.5fr,,zh-TW",
+   "out": "zh-TW"
+  },
+  {
+   "accept": ";q=1, ;q=0zh-CN",
+   "out": null
+  },
+  {
+   "accept": ";q=1;en",
+   "out": null
+  },
+  {
+   "accept": "zh-TWenenfr",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "fren",
+   "out": null
+  },
+  {
+   "accept": ";q=0;q=0fr;",
+   "out": null
+  },
+  {
+   "accept": "zh-CN,;zh-CN ;;q=0.5",
+   "out": "zh-CN"
+  },
+  {
+   "accept": " ;q=1en",
+   "out": null
+  },
+  {
+   "accept": "=;q=1 ;zh-TW ",
+   "out": null
+  },
+  {
+   "accept": "= =",
+   "out": null
+  },
+  {
+   "accept": " fr ",
+   "out": null
+  },
+  {
+   "accept": "fr=",
+   "out": null
+  },
+  {
+   "accept": "zh-TW;q=0;;q=0fr",
+   "out": null
+  },
+  {
+   "accept": "frzh-CNzh-TW",
+   "out": null
+  },
+  {
+   "accept": "zh-TWzh-CN;q=0.5",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "zh-CN;q=1;q=1 zh-TWfr",
+   "out": null
+  },
+  {
+   "accept": "==enzh-CNfr;",
+   "out": null
+  },
+  {
+   "accept": ";q=0zh-CN =;q=0",
+   "out": null
+  },
+  {
+   "accept": "=frzh-CN,zh-CNenen ",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";,zh-TWfrzh-TWzh-CNfrzh-TW",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";q=0.5=",
+   "out": null
+  },
+  {
+   "accept": ";",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "=,",
+   "out": null
+  },
+  {
+   "accept": "zh-CN",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";q=1,;q=1 ;q=0",
+   "out": null
+  },
+  {
+   "accept": "fr;;q=0en=en",
+   "out": null
+  },
+  {
+   "accept": "zh-TW;q=1,",
+   "out": "zh-TW"
+  },
+  {
+   "accept": ";q=0;q=1fr;zh-TW",
+   "out": null
+  },
+  {
+   "accept": " ",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "zh-CN=;q=1;;",
+   "out": null
+  },
+  {
+   "accept": " ;;q=0",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5zh-CNzh-TW;q=1",
+   "out": null
+  },
+  {
+   "accept": ";q=0 ",
+   "out": null
+  },
+  {
+   "accept": ";q=1zh-TW;q=1frzh-TW",
+   "out": null
+  },
+  {
+   "accept": ";q=0",
+   "out": null
+  },
+  {
+   "accept": ",zh-CNen;q=0",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5=;q=0.5",
+   "out": null
+  },
+  {
+   "accept": "fr=;q=1;zh-TW",
+   "out": null
+  },
+  {
+   "accept": "zh-CN;q=1 ,=frzh-CN;q=1",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";",
+   "out": null
+  },
+  {
+   "accept": "fr",
+   "out": null
+  },
+  {
+   "accept": ",;q=1 en",
+   "out": null
+  },
+  {
+   "accept": "=;q=1en",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5;q=0  ",
+   "out": null
+  },
+  {
+   "accept": ";q=1 ;zh-CN=,=zh-CN",
+   "out": null
+  },
+  {
+   "accept": ";=en;q=1zh-TW;q=1,zh-TW",
+   "out": "zh-TW"
+  },
+  {
+   "accept": " ;;en;q=1,;q=1",
+   "out": null
+  },
+  {
+   "accept": " ;q=1;;q=0.5",
+   "out": null
+  },
+  {
+   "accept": " ;q=0.5,=;q=0.5",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5=;q=0.5enenfr;en",
+   "out": null
+  },
+  {
+   "accept": ";q=1=",
+   "out": null
+  },
+  {
+   "accept": "en;q=0;q=1en;;q=0",
+   "out": null
+  },
+  {
+   "accept": "fr",
+   "out": null
+  },
+  {
+   "accept": ",;q=0.5fren zh-CN",
+   "out": null
+  },
+  {
+   "accept": "zh-TWfr;zh-CNen;;q=1",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "zh-CNfren;q=0 zh-TWzh-CN",
+   "out": null
+  },
+  {
+   "accept": ",zh-TW=;q=1,",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "=;=;q=1",
+   "out": null
+  },
+  {
+   "accept": " zh-TW;q=0.5zh-TWfr",
+   "out": null
+  },
+  {
+   "accept": "zh-CN ;q=0.5 ;;q=0;q=0.5",
+   "out": null
+  },
+  {
+   "accept": ";=;;",
+   "out": null
+  },
+  {
+   "accept": "=;q=0.5fr",
+   "out": null
+  },
+  {
+   "accept": "fr =",
+   "out": null
+  },
+  {
+   "accept": "=en=",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5;q=1en;",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "fr",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5zh-CNzh-CN=zh-TW fr=",
+   "out": null
+  },
+  {
+   "accept": ",,;q=0fr;q=0",
+   "out": null
+  },
+  {
+   "accept": ",zh-TWzh-CNzh-CN,",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ",;q=1;q=0.5",
+   "out": null
+  },
+  {
+   "accept": "zh-TW;q=0zh-TW=;;q=0",
+   "out": null
+  },
+  {
+   "accept": " zh-TW;q=1=",
+   "out": null
+  },
+  {
+   "accept": ";zh-CN,;q=0zh-CN",
+   "out": null
+  },
+  {
+   "accept": "zh-CN;q=1;;,=,;q=0.5",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5",
+   "out": null
+  },
+  {
+   "accept": "=;zh-CN",
+   "out": null
+  },
+  {
+   "accept": ",;q=0;q=0.5zh-TW",
+   "out": null
+  },
+  {
+   "accept": ";q=0=;q=0",
+   "out": null
+  },
+  {
+   "accept": "zh-CN;q=0,;;",
+   "out": null
+  },
+  {
+   "accept": ", ;q=0.5,",
+   "out": null
+  },
+  {
+   "accept": "fr;q=1 frzh-CN",
+   "out": null
+  },
+  {
+   "accept": ";q=0en;q=0=;q=1",
+   "out": null
+  },
+  {
+   "accept": "fr;;q=0;q=1 zh-TW",
+   "out": null
+  },
+  {
+   "accept": "zh-TWzh-CN",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";q=0.5enfr en zh-TW",
+   "out": null
+  },
+  {
+   "accept": "en=;q=1zh-CN",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5 zh-CN;q=0zh-CN;q=0.5zh-CN;q=0",
+   "out": null
+  },
+  {
+   "accept": "en",
+   "out": "en"
+  },
+  {
+   "accept": "zh-CN=",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "frfr, ;q=0,",
+   "out": null
+  },
+  {
+   "accept": ";q=0;q=0;q=0=zh-TW,",
+   "out": null
+  },
+  {
+   "accept": " zh-CN;en;q=1=;q=0",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "zh-CN, =en ",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "enzh-CN;q=1;q=1zh-TW",
+   "out": null
+  },
+  {
+   "accept": "zh-TW=;q=1",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";q=0fr",
+   "out": null
+  },
+  {
+   "accept": ";q=1 ;q=0.5;q=0.5en,",
+   "out": null
+  },
+  {
+   "accept": "zh-CN;q=0.5=zh-TW",
+   "out": null
+  },
+  {
+   "accept": "en,",
+   "out": "en"
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "en;q=0zh-CNfrzh-TW;q=0fr",
+   "out": null
+  },
+  {
+   "accept": ";,;",
+   "out": null
+  },
+  {
+   "accept": "fr,zh-TW;q=0.5;q=1zh-TW;q=0.5=",
+   "out": null
+  },
+  {
+   "accept": " ,;q=0.5,;q=1;q=0= ",
+   "out": null
+  },
+  {
+   "accept": ",",
+   "out": null
+  },
+  {
+   "accept": ";q=1enfr",
+   "out": null
+  },
+  {
+   "accept": ";q=1 ",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5en=fren,;q=0,",
+   "out": null
+  },
+  {
+   "accept": ";q=1;zh-TW",
+   "out": null
+  },
+  {
+   "accept": "zh-TW;q=0zh-TW;q=0.5 zh-TW",
+   "out": null
+  },
+  {
+   "accept": "  enzh-TW",
+   "out": "en"
+  },
+  {
+   "accept": "enfr",
+   "out": "en"
+  },
+  {
+   "accept": "zh-TWzh-CN",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";q=0.5; zh-CN,",
+   "out": null
+  },
+  {
+   "accept": "zh-CN;  ;q=0.5enfr",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "fr=zh-CN,fren",
+   "out": null
+  },
+  {
+   "accept": ";q=1 ,zh-TW;q=0.5;q=0;q=0.5;q=1",
+   "out": null
+  },
+  {
+   "accept": " ",
+   "out": null
+  },
+  {
+   "accept": ",=zh-CN;q=0",
+   "out": null
+  },
+  {
+   "accept": "=",
+   "out": null
+  },
+  {
+   "accept": "zh-CN=",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "=,zh-CN=,en",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ",fr;q=0.5;zh-CN,",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";zh-TW;q=0.5",
+   "out": null
+  },
+  {
+   "accept": " ;q=0.5;q=0;q=1 =",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5",
+   "out": null
+  },
+  {
+   "accept": "fr;q=1zh-CN",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5;q=0.5;,=",
+   "out": null
+  },
+  {
+   "accept": ",;q=1zh-CNzh-CNzh-TW",
+   "out": null
+  },
+  {
+   "accept": "zh-TW",
+   "out": "zh-TW"
+  },
+  {
+   "accept": "zh-TWfr",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "en,;zh-CNzh-CNfr",
+   "out": "en"
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "zh-CN;q=1",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "zh-CN;q=0;q=1 zh-TW=",
+   "out": null
+  },
+  {
+   "accept": "zh-TW;q=1,",
+   "out": "zh-TW"
+  },
+  {
+   "accept": ";q=1;en;q=1;",
+   "out": null
+  },
+  {
+   "accept": "fr=; en",
+   "out": null
+  },
+  {
+   "accept": ";q=0fr;q=0;q=0.5",
+   "out": null
+  },
+  {
+   "accept": "zh-CN ;q=1fr ;q=0;q=0.5",
+   "out": null
+  },
+  {
+   "accept": ";",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5 ",
+   "out": null
+  },
+  {
+   "accept": " fr;q=0;",
+   "out": null
+  },
+  {
+   "accept": " zh-TW;fr fr;en",
+   "out": "zh-TW"
+  },
+  {
+   "accept": "zh-CNzh-TWfr",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";;q=1;q=0;q=0zh-CN;q=0;q=0.5",
+   "out": null
+  },
+  {
+   "accept": "zh-CN,zh-TWfr;  ",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "zh-CN ;q=0.5zh-TW;q=0;zh-TWzh-CN",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "=;q=0fr;",
+   "out": null
+  },
+  {
+   "accept": "zh-TWzh-TW; zh-CN",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "en;q=1zh-TW=zh-TW;q=0.5=",
+   "out": null
+  },
+  {
+   "accept": ";;=enzh-TWfr",
+   "out": null
+  },
+  {
+   "accept": ",enzh-TW ;q=1zh-CN",
+   "out": null
+  },
+  {
+   "accept": "zh-TW;q=0 zh-TW;q=0.5fr",
+   "out": null
+  },
+  {
+   "accept": "en=en=zh-TW",
+   "out": "en"
+  },
+  {
+   "accept": ",;zh-CN,;q=0;q=1",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5,,;q=1;q=1zh-CN",
+   "out": null
+  },
+  {
+   "accept": " ",
+   "out": null
+  },
+  {
+   "accept": "  ;q=1;q=1en",
+   "out": null
+  },
+  {
+   "accept": "en;q=0.5;;q=1;q=1",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5;zh-CNfrzh-CN",
+   "out": null
+  },
+  {
+   "accept": "fr ;q=1en,zh-CN ",
+   "out": "zh-CN"
+  },
+  {
+   "accept": " ;q=0.5=",
+   "out": null
+  },
+  {
+   "accept": "frzh-CN=;q=0 ;q=1",
+   "out": null
+  },
+  {
+   "accept": "fr=",
+   "out": null
+  },
+  {
+   "accept": ";zh-CNzh-CNzh-CN zh-TW",
+   "out": null
+  },
+  {
+   "accept": " ",
+   "out": null
+  },
+  {
+   "accept": "en;q=0.5fr;q=0.5en;q=0zh-TW",
+   "out": null
+  },
+  {
+   "accept": ",",
+   "out": null
+  },
+  {
+   "accept": " ;q=1zh-TW;q=0;fren",
+   "out": null
+  },
+  {
+   "accept": "en,;q=0;q=0.5",
+   "out": "en"
+  },
+  {
+   "accept": ",zh-TW,frfr",
+   "out": "zh-TW"
+  },
+  {
+   "accept": "enfr;q=0;q=0",
+   "out": null
+  },
+  {
+   "accept": "enzh-TW= fr =",
+   "out": "en"
+  },
+  {
+   "accept": "fren=",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5;q=1zh-TW;q=0,",
+   "out": null
+  },
+  {
+   "accept": "zh-CNzh-TWfr;q=0.5zh-CNfr",
+   "out": null
+  },
+  {
+   "accept": "zh-TWfr =",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";q=0.5;q=0= ",
+   "out": null
+  },
+  {
+   "accept": ";",
+   "out": null
+  },
+  {
+   "accept": "fr;q=0.5zh-TW=fr;q=0.5zh-TW=",
+   "out": null
+  },
+  {
+   "accept": ",",
+   "out": null
+  },
+  {
+   "accept": ",",
+   "out": null
+  },
+  {
+   "accept": "zh-CN enen;;;q=0.5 ",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";q=1;zh-CNzh-TW",
+   "out": null
+  },
+  {
+   "accept": "frfrzh-TW;q=0.5",
+   "out": null
+  },
+  {
+   "accept": "enzh-TWzh-TWen;,;;q=1",
+   "out": "en"
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "enzh-TWzh-CN =;q=0;q=0",
+   "out": null
+  },
+  {
+   "accept": "en ;q=0.5 == ",
+   "out": null
+  },
+  {
+   "accept": "zh-TW;zh-TWzh-CN;;q=1fr=",
+   "out": "zh-TW"
+  },
+  {
+   "accept": " ;q=0.5fr;q=0.5, fr",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5enfr;en;,",
+   "out": null
+  },
+  {
+   "accept": ";q=0zh-TW",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";q=1 ,;q=0.5enzh-CNzh-CN",
+   "out": null
+  },
+  {
+   "accept": ";=",
+   "out": null
+  },
+  {
+   "accept": ";fr;zh-TWen;q=0.5;q=1en",
+   "out": null
+  },
+  {
+   "accept": "; ;q=0.5;,",
+   "out": null
+  },
+  {
+   "accept": "=",
+   "out": null
+  },
+  {
+   "accept": "zh-TW;q=1;q=0.5frzh-TW,=;",
+   "out": null
+  },
+  {
+   "accept": "en;q=0;q=1,;q=0fren",
+   "out": null
+  },
+  {
+   "accept": ",;",
+   "out": null
+  },
+  {
+   "accept": "zh-TW,",
+   "out": "zh-TW"
+  },
+  {
+   "accept": "enenfr;q=1 zh-TWzh-CN;q=1",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5,;q=1zh-CNen=;fr",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5zh-CN fr",
+   "out": null
+  },
+  {
+   "accept": ",zh-CNfr;q=0;q=0.5;q=0",
+   "out": null
+  },
+  {
+   "accept": "enzh-TW;q=1",
+   "out": "en"
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";;zh-TW,;q=1",
+   "out": null
+  },
+  {
+   "accept": ";q=1;q=1en",
+   "out": null
+  },
+  {
+   "accept": ";q=1;q=0fr",
+   "out": null
+  },
+  {
+   "accept": " zh-TW",
+   "out": "zh-TW"
+  },
+  {
+   "accept": "fr;q=1fr;,;q=0.5,",
+   "out": null
+  },
+  {
+   "accept": ",==zh-TW,fr ",
+   "out": null
+  },
+  {
+   "accept": ";q=1zh-CNen;q=0.5;q=0;q=0.5",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "zh-TW;q=0.5 ;q=1;=fr;q=0.5",
+   "out": null
+  },
+  {
+   "accept": ";q=0",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";q=0zh-TW",
+   "out": null
+  },
+  {
+   "accept": "zh-CNen;q=0",
+   "out": null
+  },
+  {
+   "accept": ",zh-CN;q=1;q=0;q=0.5 ",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";q=1;fr,",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "zh-TW ;",
+   "out": "zh-TW"
+  },
+  {
+   "accept": "enfr",
+   "out": "en"
+  },
+  {
+   "accept": ";q=1;q=1, ",
+   "out": null
+  },
+  {
+   "accept": "  ",
+   "out": null
+  },
+  {
+   "accept": ";q=0,=;q=1",
+   "out": null
+  },
+  {
+   "accept": "fr;q=0.5",
+   "out": null
+  },
+  {
+   "accept": ",;q=1zh-TW;q=1 ;q=0frzh-CN",
+   "out": null
+  },
+  {
+   "accept": ";q=0;q=0;fr",
+   "out": null
+  },
+  {
+   "accept": "enen",
+   "out": "en"
+  },
+  {
+   "accept": ";en;q=0.5==zh-CNfr",
+   "out": null
+  },
+  {
+   "accept": ";q=0=zh-CN;q=0fr=;q=0.5zh-CN",
+   "out": null
+  },
+  {
+   "accept": "zh-CN;q=1,en,;q=1",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";q=0.5,;q=0.5frzh-TW",
+   "out": null
+  },
+  {
+   "accept": "fr,zh-TW;q=0=fr",
+   "out": null
+  },
+  {
+   "accept": "zh-CN;q=0;q=1zh-TW,;;q=0.5 ",
+   "out": null
+  },
+  {
+   "accept": "en;q=1zh-CN;q=0",
+   "out": null
+  },
+  {
+   "accept": ";q=1",
+   "out": null
+  },
+  {
+   "accept": "en;q=1,;",
+   "out": "en"
+  },
+  {
+   "accept": ",;q=0;q=0.5zh-CN",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";q=0;q=0;;q=0.5;q=0.5",
+   "out": null
+  },
+  {
+   "accept": "=,",
+   "out": null
+  },
+  {
+   "accept": ";;q=0;q=0en;fr",
+   "out": null
+  },
+  {
+   "accept": "=",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";q=1;;q=1zh-CN;q=0.5zh-CN,,",
+   "out": null
+  },
+  {
+   "accept": ";q=1enzh-TW= ;q=0.5",
+   "out": null
+  },
+  {
+   "accept": ",;q=0,en",
+   "out": "en"
+  },
+  {
+   "accept": ";fr",
+   "out": null
+  },
+  {
+   "accept": "fr;q=0.5=fr",
+   "out": null
+  },
+  {
+   "accept": " en ",
+   "out": "en"
+  },
+  {
+   "accept": "enfr ,= ",
+   "out": "en"
+  },
+  {
+   "accept": ";",
+   "out": null
+  },
+  {
+   "accept": ";q=0;q=0.5;q=0zh-CNen;q=0fr;q=1",
+   "out": null
+  },
+  {
+   "accept": "frzh-TW",
+   "out": null
+  },
+  {
+   "accept": ";q=0;",
+   "out": null
+  },
+  {
+   "accept": ";;q=0.5;q=0;q=1;q=0.5;q=0=",
+   "out": null
+  },
+  {
+   "accept": ",fr=fr;q=0;q=0zh-TW ",
+   "out": null
+  },
+  {
+   "accept": "zh-CNzh-CN",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";q=0.5",
+   "out": null
+  },
+  {
+   "accept": ",",
+   "out": null
+  },
+  {
+   "accept": "=,enzh-TW;;q=1,en",
+   "out": "en"
+  },
+  {
+   "accept": ";q=0.5;q=1 ;q=1;q=0.5",
+   "out": null
+  },
+  {
+   "accept": ";q=0=;q=0zh-TW",
+   "out": null
+  },
+  {
+   "accept": "fr;zh-TW;;q=1",
+   "out": null
+  },
+  {
+   "accept": ";;q=0.5",
+   "out": null
+  },
+  {
+   "accept": "zh-TWfr",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";=;q=0.5fr=zh-TW",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";zh-TW;q=0.5;q=0.5;q=1;q=0.5=",
+   "out": null
+  },
+  {
+   "accept": ";q=1=zh-TWenzh-TWzh-CN",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5;q=0 ",
+   "out": null
+  },
+  {
+   "accept": ";q=1",
+   "out": null
+  },
+  {
+   "accept": "en ,zh-TW;q=0",
+   "out": "en"
+  },
+  {
+   "accept": ";q=0.5",
+   "out": null
+  },
+  {
+   "accept": "=;q=0.5fr;q=1;;q=1zh-TW",
+   "out": null
+  },
+  {
+   "accept": "=fr ;q=0.5zh-TW,",
+   "out": null
+  },
+  {
+   "accept": "zh-CN ",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ",;q=1zh-CNzh-TW",
+   "out": null
+  },
+  {
+   "accept": "en;q=0.5;;zh-TW",
+   "out": null
+  },
+  {
+   "accept": "=;q=1;q=0.5;q=0",
+   "out": null
+  },
+  {
+   "accept": "zh-CN,fr",
+   "out": "zh-CN"
+  },
+  {
+   "accept": " ;q=0.5 enzh-TW",
+   "out": null
+  },
+  {
+   "accept": "en",
+   "out": "en"
+  },
+  {
+   "accept": "=zh-CNenzh-TW",
+   "out": null
+  },
+  {
+   "accept": ",zh-TWfr;q=1,",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";q=0 ;q=1 enfr",
+   "out": null
+  },
+  {
+   "accept": ";=;;q=0.5;q=0.5fr;q=0.5fr",
+   "out": null
+  },
+  {
+   "accept": ";enzh-TWenzh-TW zh-CN",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5",
+   "out": null
+  },
+  {
+   "accept": "en ;q=0.5zh-CN ",
+   "out": null
+  },
+  {
+   "accept": "enfrzh-CN;q=0en ;q=0.5",
+   "out": null
+  },
+  {
+   "accept": ",;q=1;q=0.5",
+   "out": null
+  },
+  {
+   "accept": "=zh-CN,;q=1;q=1;q=0.5;en",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "fr;q=0",
+   "out": null
+  },
+  {
+   "accept": ";q=0 =;q=0.5;q=0=",
+   "out": null
+  },
+  {
+   "accept": ";q=0;q=0.5;q=0.5zh-CN=;q=0;",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5",
+   "out": null
+  },
+  {
+   "accept": "frzh-TWfrenzh-TW",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5=frzh-TW;q=0zh-CNzh-TWzh-TW",
+   "out": null
+  },
+  {
+   "accept": ";q=0zh-TW;q=1enen",
+   "out": null
+  },
+  {
+   "accept": " en;q=1zh-CN;q=0 ",
+   "out": null
+  },
+  {
+   "accept": "enzh-TW;q=0",
+   "out": null
+  },
+  {
+   "accept": ";",
+   "out": null
+  },
+  {
+   "accept": ";",
+   "out": null
+  },
+  {
+   "accept": ";q=1,fr,;q=1",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5zh-CN",
+   "out": null
+  },
+  {
+   "accept": ";q=0zh-TW;q=0 enzh-TW",
+   "out": null
+  },
+  {
+   "accept": "=enfr;;;q=0",
+   "out": null
+  },
+  {
+   "accept": "=;q=1 ;zh-CNzh-CN,",
+   "out": null
+  },
+  {
+   "accept": "=,;q=1;q=1 fr",
+   "out": null
+  },
+  {
+   "accept": "; ;en en",
+   "out": null
+  },
+  {
+   "accept": "=,,;q=0.5;en;en",
+   "out": null
+  },
+  {
+   "accept": "zh-TW ,;q=0;q=0.5",
+   "out": "zh-TW"
+  },
+  {
+   "accept": "fr, ;q=1en",
+   "out": null
+  },
+  {
+   "accept": ",zh-CN",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "zh-TW=zh-TW",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "zh-CN",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";q=0.5;q=0.5zh-CNzh-TWen;q=0;q=0.5 ",
+   "out": null
+  },
+  {
+   "accept": ",fr en;q=1",
+   "out": null
+  },
+  {
+   "accept": ",;q=0.5=",
+   "out": null
+  },
+  {
+   "accept": "zh-CNzh-CN ",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ",frzh-CN,en zh-CN",
+   "out": "en"
+  },
+  {
+   "accept": ";q=0zh-TW",
+   "out": null
+  },
+  {
+   "accept": ";q=0",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "fr;q=0.5zh-CN;q=1zh-TW",
+   "out": null
+  },
+  {
+   "accept": "en=;,,zh-CN",
+   "out": "en"
+  },
+  {
+   "accept": "=",
+   "out": null
+  },
+  {
+   "accept": " =;q=0",
+   "out": null
+  },
+  {
+   "accept": " =;q=1",
+   "out": null
+  },
+  {
+   "accept": "en;q=0;q=0=;q=0.5=",
+   "out": null
+  },
+  {
+   "accept": "frzh-TWzh-TW",
+   "out": null
+  },
+  {
+   "accept": ";,",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5zh-CN",
+   "out": null
+  },
+  {
+   "accept": ";q=0;;;q=0",
+   "out": null
+  },
+  {
+   "accept": "frenzh-CNfr",
+   "out": null
+  },
+  {
+   "accept": ";q=0.5;q=1frzh-TWzh-CN",
+   "out": null
+  },
+  {
+   "accept": ";q=1;q=0;;q=1",
+   "out": null
+  },
+  {
+   "accept": ",zh-TW zh-CN",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";q=0",
+   "out": null
+  },
+  {
+   "accept": ";q=1fr,;zh-CN;q=0.5zh-CN;q=0.5",
+   "out": null
+  },
+  {
+   "accept": "=",
+   "out": null
+  },
+  {
+   "accept": "fr,;q=1fr;q=1;fr",
+   "out": null
+  },
+  {
+   "accept": "=zh-CN;q=0;q=1;q=0;q=0.5;",
+   "out": null
+  },
+  {
+   "accept": "=;q=0.5;q=0.5=en=;",
+   "out": null
+  },
+  {
+   "accept": "en;q=1;q=0",
+   "out": null
+  },
+  {
+   "accept": ";;q=0.5",
+   "out": null
+  },
+  {
+   "accept": ";q=1;q=0.5;q=0zh-CN;zh-CN",
+   "out": null
+  },
+  {
+   "accept": "=zh-CN,frzh-CN;q=0en;q=0",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "en==zh-TW,",
+   "out": "en"
+  },
+  {
+   "accept": ";q=0",
+   "out": null
+  },
+  {
+   "accept": ", ",
+   "out": null
+  },
+  {
+   "accept": ",==;en",
+   "out": null
+  },
+  {
+   "accept": "en;q=1;q=1",
+   "out": null
+  },
+  {
+   "accept": "= zh-CN",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": ",",
+   "out": null
+  },
+  {
+   "accept": "=fr ;fr,",
+   "out": null
+  },
+  {
+   "accept": "zh-TW ;q=1zh-CNzh-CN",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "=;",
+   "out": null
+  },
+  {
+   "accept": "=,zh-CN;q=1",
+   "out": "zh-CN"
+  },
+  {
+   "accept": "zh-TWen;q=0;q=0enzh-CN;q=0",
+   "out": null
+  },
+  {
+   "accept": "   zh-CNzh-CN;q=0.5",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";zh-CNzh-CN;frzh-TW=zh-CN",
+   "out": null
+  },
+  {
+   "accept": " ;q=0.5;q=0.5;q=0frfr;;q=1",
+   "out": null
+  },
+  {
+   "accept": "enfr;,zh-TW zh-CN",
+   "out": "en"
+  },
+  {
+   "accept": "zh-TWzh-CN zh-TWzh-TW; ",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";q=1;",
+   "out": null
+  },
+  {
+   "accept": ";q=1",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "zh-TWzh-CN;q=1",
+   "out": "zh-CN"
+  },
+  {
+   "accept": ";q=0.5 ",
+   "out": null
+  },
+  {
+   "accept": "",
+   "out": null
+  },
+  {
+   "accept": "zh-CN,;q=0.5 =en",
+   "out": "zh-CN"
+  }
+ ],
+ "messages": [
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "en",
+   "args": {},
+   "out": "Request body must be valid JSON, sent with Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "en",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "Request body must be valid JSON, sent with Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "en",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "Request body must be valid JSON, sent with Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "en",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "Request body must be valid JSON, sent with Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "zh-CN",
+   "args": {},
+   "out": "请求体必须是合法的 JSON，并带上 Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "zh-CN",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "请求体必须是合法的 JSON，并带上 Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "zh-CN",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "请求体必须是合法的 JSON，并带上 Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "zh-CN",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "请求体必须是合法的 JSON，并带上 Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "zh-TW",
+   "args": {},
+   "out": "請求主體必須是有效的 JSON，並帶上 Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "zh-TW",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "請求主體必須是有效的 JSON，並帶上 Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "zh-TW",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "請求主體必須是有效的 JSON，並帶上 Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "zh-TW",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "請求主體必須是有效的 JSON，並帶上 Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "fr",
+   "args": {},
+   "out": "Request body must be valid JSON, sent with Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "fr",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "Request body must be valid JSON, sent with Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "fr",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "Request body must be valid JSON, sent with Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "fr",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "Request body must be valid JSON, sent with Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "",
+   "args": {},
+   "out": "Request body must be valid JSON, sent with Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "Request body must be valid JSON, sent with Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "Request body must be valid JSON, sent with Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "Request body must be valid JSON, sent with Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "ZH-CN",
+   "args": {},
+   "out": "Request body must be valid JSON, sent with Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "ZH-CN",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "Request body must be valid JSON, sent with Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "ZH-CN",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "Request body must be valid JSON, sent with Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeJson",
+   "lang": "ZH-CN",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "Request body must be valid JSON, sent with Content-Type: application/json"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "en",
+   "args": {},
+   "out": "Request body must be a JSON object, not an array or a single value"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "en",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "Request body must be a JSON object, not an array or a single value"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "en",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "Request body must be a JSON object, not an array or a single value"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "en",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "Request body must be a JSON object, not an array or a single value"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "zh-CN",
+   "args": {},
+   "out": "请求体必须是 JSON 对象，不能是数组或单个值"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "zh-CN",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "请求体必须是 JSON 对象，不能是数组或单个值"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "zh-CN",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "请求体必须是 JSON 对象，不能是数组或单个值"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "zh-CN",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "请求体必须是 JSON 对象，不能是数组或单个值"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "zh-TW",
+   "args": {},
+   "out": "請求主體必須是 JSON 物件，不能是陣列或單一值"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "zh-TW",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "請求主體必須是 JSON 物件，不能是陣列或單一值"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "zh-TW",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "請求主體必須是 JSON 物件，不能是陣列或單一值"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "zh-TW",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "請求主體必須是 JSON 物件，不能是陣列或單一值"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "fr",
+   "args": {},
+   "out": "Request body must be a JSON object, not an array or a single value"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "fr",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "Request body must be a JSON object, not an array or a single value"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "fr",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "Request body must be a JSON object, not an array or a single value"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "fr",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "Request body must be a JSON object, not an array or a single value"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "",
+   "args": {},
+   "out": "Request body must be a JSON object, not an array or a single value"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "Request body must be a JSON object, not an array or a single value"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "Request body must be a JSON object, not an array or a single value"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "Request body must be a JSON object, not an array or a single value"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "ZH-CN",
+   "args": {},
+   "out": "Request body must be a JSON object, not an array or a single value"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "ZH-CN",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "Request body must be a JSON object, not an array or a single value"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "ZH-CN",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "Request body must be a JSON object, not an array or a single value"
+  },
+  {
+   "key": "feedback.bodyMustBeObject",
+   "lang": "ZH-CN",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "Request body must be a JSON object, not an array or a single value"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "en",
+   "args": {},
+   "out": "Request is larger than the server accepts (limit: {limit})"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "en",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "Request is larger than the server accepts (limit: 101 MB)"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "en",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "Request is larger than the server accepts (limit: 101 MB)"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "en",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "Request is larger than the server accepts (limit: ∞)"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "zh-CN",
+   "args": {},
+   "out": "请求体超过服务器允许的上限（{limit}）"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "zh-CN",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "请求体超过服务器允许的上限（101 MB）"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "zh-CN",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "请求体超过服务器允许的上限（101 MB）"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "zh-CN",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "请求体超过服务器允许的上限（∞）"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "zh-TW",
+   "args": {},
+   "out": "請求主體超過伺服器允許的上限（{limit}）"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "zh-TW",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "請求主體超過伺服器允許的上限（101 MB）"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "zh-TW",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "請求主體超過伺服器允許的上限（101 MB）"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "zh-TW",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "請求主體超過伺服器允許的上限（∞）"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "fr",
+   "args": {},
+   "out": "Request is larger than the server accepts (limit: {limit})"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "fr",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "Request is larger than the server accepts (limit: 101 MB)"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "fr",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "Request is larger than the server accepts (limit: 101 MB)"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "fr",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "Request is larger than the server accepts (limit: ∞)"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "",
+   "args": {},
+   "out": "Request is larger than the server accepts (limit: {limit})"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "Request is larger than the server accepts (limit: 101 MB)"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "Request is larger than the server accepts (limit: 101 MB)"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "Request is larger than the server accepts (limit: ∞)"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "ZH-CN",
+   "args": {},
+   "out": "Request is larger than the server accepts (limit: {limit})"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "ZH-CN",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "Request is larger than the server accepts (limit: 101 MB)"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "ZH-CN",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "Request is larger than the server accepts (limit: 101 MB)"
+  },
+  {
+   "key": "feedback.payloadTooLarge",
+   "lang": "ZH-CN",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "Request is larger than the server accepts (limit: ∞)"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "en",
+   "args": {},
+   "out": "Request exceeds a server limit (total {limit}, {field_limit} per text field, {parts} form parts)"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "en",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "Request exceeds a server limit (total {limit}, {field_limit} per text field, {parts} form parts)"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "en",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "Request exceeds a server limit (total 101 MB, 488.3 KB per text field, 1000 form parts)"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "en",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "Request exceeds a server limit (total ∞, ∞ per text field, ∞ form parts)"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "zh-CN",
+   "args": {},
+   "out": "请求超出服务器限制（总计 {limit}，每个文本字段 {field_limit}，最多 {parts} 个表单字段）"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "zh-CN",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "请求超出服务器限制（总计 {limit}，每个文本字段 {field_limit}，最多 {parts} 个表单字段）"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "zh-CN",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "请求超出服务器限制（总计 101 MB，每个文本字段 488.3 KB，最多 1000 个表单字段）"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "zh-CN",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "请求超出服务器限制（总计 ∞，每个文本字段 ∞，最多 ∞ 个表单字段）"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "zh-TW",
+   "args": {},
+   "out": "請求超出伺服器限制（總計 {limit}，每個文字欄位 {field_limit}，最多 {parts} 個表單欄位）"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "zh-TW",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "請求超出伺服器限制（總計 {limit}，每個文字欄位 {field_limit}，最多 {parts} 個表單欄位）"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "zh-TW",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "請求超出伺服器限制（總計 101 MB，每個文字欄位 488.3 KB，最多 1000 個表單欄位）"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "zh-TW",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "請求超出伺服器限制（總計 ∞，每個文字欄位 ∞，最多 ∞ 個表單欄位）"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "fr",
+   "args": {},
+   "out": "Request exceeds a server limit (total {limit}, {field_limit} per text field, {parts} form parts)"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "fr",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "Request exceeds a server limit (total {limit}, {field_limit} per text field, {parts} form parts)"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "fr",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "Request exceeds a server limit (total 101 MB, 488.3 KB per text field, 1000 form parts)"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "fr",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "Request exceeds a server limit (total ∞, ∞ per text field, ∞ form parts)"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "",
+   "args": {},
+   "out": "Request exceeds a server limit (total {limit}, {field_limit} per text field, {parts} form parts)"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "Request exceeds a server limit (total {limit}, {field_limit} per text field, {parts} form parts)"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "Request exceeds a server limit (total 101 MB, 488.3 KB per text field, 1000 form parts)"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "Request exceeds a server limit (total ∞, ∞ per text field, ∞ form parts)"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "ZH-CN",
+   "args": {},
+   "out": "Request exceeds a server limit (total {limit}, {field_limit} per text field, {parts} form parts)"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "ZH-CN",
+   "args": {
+    "limit": "101 MB"
+   },
+   "out": "Request exceeds a server limit (total {limit}, {field_limit} per text field, {parts} form parts)"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "ZH-CN",
+   "args": {
+    "limit": "101 MB",
+    "field_limit": "488.3 KB",
+    "parts": "1000"
+   },
+   "out": "Request exceeds a server limit (total 101 MB, 488.3 KB per text field, 1000 form parts)"
+  },
+  {
+   "key": "feedback.requestLimitsExceeded",
+   "lang": "ZH-CN",
+   "args": {
+    "limit": "∞",
+    "field_limit": "∞",
+    "parts": "∞"
+   },
+   "out": "Request exceeds a server limit (total ∞, ∞ per text field, ∞ form parts)"
+  }
+ ]
+}
