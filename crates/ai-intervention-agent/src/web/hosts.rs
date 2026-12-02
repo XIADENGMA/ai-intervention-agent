@@ -507,9 +507,68 @@ pub fn host_is_trusted(hostname: &str, trusted: &TrustedHosts) -> bool {
 }
 
 /// Werkzeug's `SecurityError`: the `Host` is not one the Web UI answers to. The request fails with
-/// 400.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct UntrustedHost;
+/// 400. The text is the host as Werkzeug names it in the message, without a trailing `:80`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UntrustedHost(pub String);
+
+impl UntrustedHost {
+    /// The message of the error: `Host {host!r} is not trusted.`
+    pub fn description(&self) -> String {
+        format!("Host {} is not trusted.", python_repr(&self.0))
+    }
+}
+
+/// `repr(text)` of a Python `str`. The quote is `'` unless the text has a `'` and no `"`. A
+/// character that Python does not call printable is written as an escape.
+fn python_repr(text: &str) -> String {
+    use unicode_general_category::{GeneralCategory as Category, get_general_category};
+
+    let quote = if text.contains('\'') && !text.contains('"') {
+        '"'
+    } else {
+        '\''
+    };
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push(quote);
+    for c in text.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c == quote => {
+                out.push('\\');
+                out.push(c);
+            }
+            ' ' => out.push(' '),
+            c => {
+                let printable = !matches!(
+                    get_general_category(c),
+                    Category::Control
+                        | Category::Format
+                        | Category::Surrogate
+                        | Category::PrivateUse
+                        | Category::Unassigned
+                        | Category::LineSeparator
+                        | Category::ParagraphSeparator
+                        | Category::SpaceSeparator
+                );
+                let code = u32::from(c);
+                if printable {
+                    out.push(c);
+                } else if code <= 0xff {
+                    out.push_str(&format!("\\x{code:02x}"));
+                } else if code <= 0xffff {
+                    out.push_str(&format!("\\u{code:04x}"));
+                } else {
+                    out.push_str(&format!("\\U{code:08x}"));
+                }
+            }
+        }
+    }
+    out.push(quote);
+    out
+}
 
 /// `get_host("http", host_header, server, trusted_hosts)`: the `host:port` of the request, without
 /// `:80`. The `Host` header wins. Without one the server's own address is used.
@@ -535,7 +594,7 @@ pub fn get_host(
     if host_is_trusted(&host, trusted) {
         Ok(host)
     } else {
-        Err(UntrustedHost)
+        Err(UntrustedHost(host))
     }
 }
 
@@ -660,10 +719,13 @@ mod tests {
         );
         assert_eq!(host(None, ("::1", 8081)).as_deref(), Ok("[::1]:8081"));
         assert_eq!(
-            host(Some("evil.example"), ("127.0.0.1", 8081)),
-            Err(UntrustedHost)
+            host(Some("evil.example:80"), ("127.0.0.1", 8081)),
+            Err(UntrustedHost("evil.example".to_owned()))
         );
-        assert_eq!(host(Some(""), ("127.0.0.1", 8081)), Err(UntrustedHost));
+        assert_eq!(
+            host(Some(""), ("127.0.0.1", 8081)),
+            Err(UntrustedHost(String::new()))
+        );
     }
 
     #[test]

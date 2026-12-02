@@ -1,7 +1,8 @@
-//! The part of Python's `urllib.parse.urlsplit` that the Host and Origin checks use.
+//! The part of Python's `urllib.parse.urlsplit` that the request layer uses.
 //!
-//! The checks read the scheme, the host name and the port of a URL that an operator or a browser
-//! wrote. Python 3.13 refuses some of them with `ValueError`: a bracket that does not close, an
+//! The Host and Origin checks read the scheme, the host name and the port of a URL that an
+//! operator or a browser wrote. The request target of the server (`environ`) reads the path and
+//! the query as well. Python 3.13 refuses some of them with `ValueError`: a bracket that does not close, an
 //! address in brackets that is no IPv6 address, a character that turns into `/` or `@` under
 //! NFKC. The port to the same rules gives the same refusals.
 
@@ -13,11 +14,13 @@ use super::net::PyIp;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ValueError;
 
-/// The scheme and the network location of a URL.
+/// The scheme, the network location, the path and the query of a URL. The fragment is cut off.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SplitResult {
     pub scheme: String,
     pub netloc: String,
+    pub path: String,
+    pub query: String,
 }
 
 impl SplitResult {
@@ -63,7 +66,7 @@ impl SplitResult {
     }
 }
 
-/// `urlsplit(url)` without the path, the query and the fragment.
+/// `urlsplit(url)`.
 pub fn urlsplit(url: &str) -> Result<SplitResult, ValueError> {
     // Leading control characters and spaces go, and so do tabs and line breaks anywhere.
     let cleaned: String = url
@@ -85,9 +88,11 @@ pub fn urlsplit(url: &str) -> Result<SplitResult, ValueError> {
         }
     }
     let mut netloc = "";
+    let mut tail = rest;
     if let Some(after) = rest.strip_prefix("//") {
         let delimiter = after.find(['/', '?', '#']).unwrap_or(after.len());
         netloc = &after[..delimiter];
+        tail = &after[delimiter..];
         let opens = netloc.contains('[');
         let closes = netloc.contains(']');
         if opens != closes {
@@ -98,9 +103,15 @@ pub fn urlsplit(url: &str) -> Result<SplitResult, ValueError> {
         }
     }
     check_netloc(netloc)?;
+    let without_fragment = tail.split_once('#').map_or(tail, |(before, _)| before);
+    let (path, query) = without_fragment
+        .split_once('?')
+        .unwrap_or((without_fragment, ""));
     Ok(SplitResult {
         scheme,
         netloc: netloc.to_owned(),
+        path: path.to_owned(),
+        query: query.to_owned(),
     })
 }
 
@@ -179,6 +190,18 @@ mod tests {
         assert_eq!(host("example.com:80"), None);
         assert_eq!(host("//example.com"), Some("example.com".into()));
         assert_eq!(host("  \thttp://a.b"), Some("a.b".into()));
+    }
+
+    #[test]
+    fn path_and_query_are_cut_before_the_fragment() {
+        let split = urlsplit("http://h/a/b?x=1?y#frag?z").expect("valid");
+        assert_eq!(split.path, "/a/b");
+        assert_eq!(split.query, "x=1?y");
+        let split = urlsplit("//host/x").expect("valid");
+        assert_eq!((split.netloc.as_str(), split.path.as_str()), ("host", "/x"));
+        let split = urlsplit("/api/x?q").expect("valid");
+        assert_eq!((split.netloc.as_str(), split.path.as_str()), ("", "/api/x"));
+        assert_eq!(split.query, "q");
     }
 
     #[test]

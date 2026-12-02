@@ -3,7 +3,8 @@
 Sets:
 
 - `isdigit`: the ranges of `str.isdigit()`, to compare for every code point.
-- `urlsplit`: scheme, netloc, hostname and port of `urlsplit(text)`, or the `ValueError`.
+- `urlsplit`: scheme, netloc, hostname, port, path and query of `urlsplit(text)`, or the
+  `ValueError`.
 - `candidates`: `_normalize_trusted_host_candidate`.
 - `mdns`: `normalize_mdns_hostname`.
 - `build`: the names and the card switch of `build_trusted_hosts`.
@@ -313,7 +314,22 @@ URL_PORTS = [
     ":-1",
     ":1_0",
 ]
-URL_TAILS = ["", "/", "/x", "?q", "#f", "/x?q#f", "\\x"]
+URL_TAILS = [
+    "",
+    "/",
+    "/x",
+    "?q",
+    "#f",
+    "/x?q#f",
+    "\\x",
+    "/a%20b?x=1&y=2#z",
+    "//x",
+    "?",
+    "#",
+    "/?#",
+    "/a?b?c#d#e",
+    "/\u00e9?\u4e2d",
+]
 
 
 def describe_urlsplit(text: str) -> dict[str, Any]:
@@ -330,6 +346,8 @@ def describe_urlsplit(text: str) -> dict[str, Any]:
         "netloc": parts.netloc,
         "hostname": parts.hostname,
         "port": port,
+        "path": parts.path,
+        "query": parts.query,
     }
 
 
