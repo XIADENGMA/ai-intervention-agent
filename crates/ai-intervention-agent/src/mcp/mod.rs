@@ -8,4 +8,5 @@ pub mod options;
 pub mod prompts;
 pub mod pyerror;
 pub mod pyrepr;
+pub mod response;
 pub mod tool;
