@@ -7,8 +7,8 @@ every file in the data directory. The Rust replay runs the same script against i
 compares the same record.
 
 The record of a scenario is `{"open": state, "steps": [{ret, events, state}]}`. With
-`"digest": true` a step keeps the SHA-256 of its state instead of the state, and only the last
-step keeps the state itself. Random scripts use that to stay small.
+`"digest": true` a step keeps a short SHA-256 digest of its state instead of the state, and
+only the last step keeps the state itself. Random scripts use that to stay small.
 
 The clock is `FakeClock`. The queue reads wall time through `datetime.now` and monotonic time
 through `time.monotonic`, and `Task` takes its default creation times from them when the
@@ -178,8 +178,9 @@ def render_files(directory: Path) -> dict[str, Any]:
 
 
 def digest(state: dict[str, Any]) -> str:
+    """The first 16 hex digits of the SHA-256 of the state. A vector can hold thousands."""
     text = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
 class Run:

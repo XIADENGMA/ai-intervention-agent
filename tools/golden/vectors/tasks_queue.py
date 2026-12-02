@@ -15,55 +15,8 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).parent))
 
 from _tasks_harness import record
+from _tasks_script import add, advance, complete, extend, scenario, step
 from _util import write_vectors
-
-START = 1767225600.25
-LIMITS = {"max_extends": 3, "min_seconds": 10, "max_seconds": 300}
-
-
-def add(
-    task_id: str, prompt: str | dict[str, Any] = "prompt", **fields: Any
-) -> dict[str, Any]:
-    return {"op": "add", "task_id": task_id, "prompt": prompt, **fields}
-
-
-def step(op: str, **fields: Any) -> dict[str, Any]:
-    return {"op": op, **fields}
-
-
-def advance(seconds: float) -> dict[str, Any]:
-    return step("advance", seconds=seconds)
-
-
-def complete(task_id: str, result: dict[str, Any] | None = None) -> dict[str, Any]:
-    default = {"user_input": "answer", "selected_options": [], "images": []}
-    return step(
-        "complete", task_id=task_id, result=default if result is None else result
-    )
-
-
-def extend(
-    task_id: str, seconds: int, typing: int | None = None, **limits: int
-) -> dict[str, Any]:
-    return step(
-        "extend",
-        task_id=task_id,
-        seconds=seconds,
-        typing_max_extends=typing,
-        **{**LIMITS, **limits},
-    )
-
-
-def scenario(
-    name: str, steps: list[dict[str, Any]], max_tasks: int = 10, **extra: Any
-) -> dict[str, Any]:
-    return {
-        "name": name,
-        "max_tasks": max_tasks,
-        "start": START,
-        "steps": steps,
-        **extra,
-    }
 
 
 def basics() -> dict[str, Any]:
