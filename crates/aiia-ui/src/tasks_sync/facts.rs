@@ -14,6 +14,9 @@ pub const DEEP_LINK_MAX_UNITS: usize = 200;
 /// The box on screen counts when it holds more than white space, and so do the pictures on screen.
 /// What is parked for the other tasks counts too: their text and their pictures. What is parked
 /// for the task on screen does not, because the box was read already and the parked copy is older.
+///
+/// The old script compares with `String(activeTaskId)`, which is `"null"` before a task is on
+/// screen. A task whose id is `null` is skipped then, and so it is here.
 pub fn has_typed_input(
     box_text: &str,
     shown_images: usize,
@@ -23,8 +26,9 @@ pub fn has_typed_input(
     if !js::trim(box_text).is_empty() || shown_images > 0 {
         return true;
     }
+    let active = active.map_or("null", TaskId::as_str);
     per_task.iter().any(|(id, local)| {
-        if Some(id) == active {
+        if id.as_str() == active {
             return false;
         }
         local
@@ -130,6 +134,15 @@ mod tests {
         );
         // With no active task every record is another task's.
         let per_task = parked(&[("a", "x", 0)]);
+        assert!(has_typed_input("", 0, &per_task, None));
+    }
+
+    #[test]
+    fn before_a_task_is_on_screen_a_task_named_null_is_skipped_as_in_the_old_script() {
+        let per_task = parked(&[("null", "kept", 0)]);
+        assert!(!has_typed_input("", 0, &per_task, None));
+        assert!(has_typed_input("", 0, &per_task, Some(&TaskId::from("x"))));
+        let per_task = parked(&[("undefined", "kept", 0)]);
         assert!(has_typed_input("", 0, &per_task, None));
     }
 
