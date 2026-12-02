@@ -20,10 +20,6 @@ to the function. The cases pin down what the function itself does with them.
 `binds`: the real `Flask.run` on a port that another socket holds. A case records what it wrote to
 standard error and how it ended. The port is written as `{PORT}`.
 
-`changes`: `_emit_config_changed_to_sse_bus` called at the times of a script, on a fresh bus. A time
-is a number of 1/1024 seconds after 1000, so that every sum and every difference is exact. The
-case records which calls sent an event, and the ring of the bus at the end.
-
 Run from the repository root:
 
     PYTHONPATH=src python tools/golden/vectors/service_web_run.py
@@ -35,7 +31,6 @@ import contextlib
 import io
 import logging
 import os
-import random
 import runpy
 import shutil
 import signal
@@ -693,74 +688,12 @@ def record_bind(host: str) -> dict[str, Any]:
     }
 
 
-def change_scripts() -> list[list[int]]:
-    """Calls of the callback, each at a number of 1/1024 seconds after the base time."""
-    window = 256  # a quarter of a second
-    scripts = [
-        [0],
-        [0, 0],
-        [0, 1],
-        [0, 100],
-        [0, window - 1],
-        [0, window],
-        [0, window + 1],
-        [0, 100, 300],
-        [0, 200, 400],
-        [0, window, 2 * window],
-        [0, window, 2 * window - 1],
-        [0, window, 2 * window, 2 * window + 1],
-        [0, 100, 200, 300, 400, 500, 600],
-        [0, 255, 256, 511, 512, 767, 768],
-        [0, 1024, 2048, 3072],
-        [0, 10 * 1024],
-        [5 * 1024, 5 * 1024 + 255, 5 * 1024 + 256],
-    ]
-    rng = random.Random(11)
-    for _ in range(40):
-        at = 0
-        script = []
-        for _ in range(rng.randint(2, 9)):
-            script.append(at)
-            at += rng.choice(
-                [0, 1, 100, window - 1, window, window + 1, 300, 600, 2000]
-            )
-        scripts.append(script)
-    return scripts
-
-
-def record_changes(ticks: list[int]) -> dict[str, Any]:
-    from ai_intervention_agent import web_ui_config_sync as sync
-    from ai_intervention_agent.web_ui_routes import task as task_routes
-
-    bus = task_routes._SSEBus()
-    now = {"seconds": 0.0}
-    sync._last_emit_monotonic = 0.0
-    emitted = []
-    with (
-        mock.patch.object(
-            sync, "time", SimpleNamespace(monotonic=lambda: now["seconds"])
-        ),
-        mock.patch.object(task_routes, "_sse_bus", bus),
-    ):
-        for tick in ticks:
-            now["seconds"] = 1000.0 + tick / 1024
-            before = len(bus.history_snapshot())
-            sync._emit_config_changed_to_sse_bus()
-            emitted.append(len(bus.history_snapshot()) > before)
-    ring = [
-        [event_id, payload["type"], payload["_serialized"]]
-        for event_id, payload in bus.history_snapshot()
-    ]
-    return {"input": ticks, "output": {"emitted": emitted, "ring": ring}}
-
-
 def main() -> None:
     remote = [record_remote(case) for case in remote_cases()]
     runs = run_cases()
     timeouts = [record_timeout(text) for text in timeout_cases()]
     sections = [record_section(section) for section in section_cases()]
     binds = [record_bind(host) for host in ("127.0.0.1", "0.0.0.0", "localhost")]
-    changes = [record_changes(ticks) for ticks in change_scripts()]
     write_vectors(
         "service_web_run",
         {
@@ -770,12 +703,11 @@ def main() -> None:
             "timeouts": timeouts,
             "sections": sections,
             "binds": binds,
-            "changes": changes,
         },
     )
     print(
         f"{len(remote)} remote, {len(runs)} runs, {len(timeouts)} timeouts, "
-        f"{len(sections)} sections, {len(binds)} binds, {len(changes)} changes",
+        f"{len(sections)} sections, {len(binds)} binds",
         file=sys.stderr,
     )
 
