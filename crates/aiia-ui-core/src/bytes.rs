@@ -85,7 +85,7 @@ pub fn read_limit(raw: Option<&str>) -> Option<u64> {
     }
     let limit = jscompat::string_to_number(trimmed);
     // `Number.isSafeInteger(limit) && limit > 0`. Digits only, so the value is whole already.
-    (limit.is_finite() && limit > 0.0 && limit <= MAX_SAFE_INTEGER).then(|| limit as u64)
+    (limit.is_finite() && limit > 0.0 && limit <= MAX_SAFE_INTEGER).then_some(limit as u64)
 }
 
 /// Is `bytes` at or above 80 percent of the limit? The old code multiplies doubles, and above
