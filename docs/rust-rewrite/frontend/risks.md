@@ -206,7 +206,7 @@ WebKit 26.5 was run only for page load, the DOM counts and the CSP test (`archit
 
 ### R-16 Browser coverage is thin
 
-- Measured. Chromium 156 and WebKit 26.5 for load, DOM counts, CSP and size. Chromium for the Lottie pixel test and the timing bench.
+- Measured. Chromium 156 and WebKit 26.5 for load, DOM counts, CSP and size. Chromium for the Lottie pixel test and the timing bench. Chromium also ran 47 parity rows against the oracle, with a macOS user agent (`parity-checklist.md`, Evidence).
 - Not tested. Firefox, a pixel ratio of 2, any real phone, the installed PWA, notifications on any platform.
 - Answer. Run A to I in WebKit (K-04). Run a smoke pass in Firefox (K-06). List the rest as manual rows that the lead signs off.
 
