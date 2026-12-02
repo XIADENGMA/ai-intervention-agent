@@ -109,8 +109,8 @@ pub enum ChannelSupport {
 /// What the machine needs to know about the page when it starts.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct LiveConfig {
-    /// The id of this tab on the channel: `"tab-"`, the time in base 36, `"-"`, and 8 random
-    /// characters. The lower id leads.
+    /// The id of this tab on the channel, from [`make_client_id`](crate::leader::make_client_id).
+    /// The lower id leads.
     pub client_id: String,
     /// Whether the page is in the background now.
     pub hidden: bool,
