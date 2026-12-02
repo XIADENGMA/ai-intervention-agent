@@ -16,3 +16,4 @@ pub mod state_machine;
 pub mod status;
 pub mod task_diff;
 pub mod theme;
+pub mod tri_state;
