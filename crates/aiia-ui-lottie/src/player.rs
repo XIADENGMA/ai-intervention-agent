@@ -14,7 +14,8 @@
 //!   click, a key press or a restore from the back and forward cache puts it in front again.
 //! - The colors are baked into the parsed animation. A theme change rebuilds the animation 50 ms
 //!   later, keeps the frame, and does nothing when the palette is the same.
-//! - A lifecycle token drops the answer of every request that a later call replaced.
+//! - The player waits for one answer at a time. An answer that comes after the animation was
+//!   disposed is dropped, and a later start takes over the wait.
 //! - When the data does not load or does not parse, an inline SVG takes the place of the canvas.
 
 use serde::de::IgnoredAny;
@@ -119,7 +120,8 @@ pub trait Host {
     fn request_data(&mut self);
 
     /// Watch the container's size, and call [`Player::on_container_resized`] when it changes.
-    /// Returns false when the browser cannot. An earlier watch ends.
+    /// Returns false when the browser cannot. The player ends an earlier watch with
+    /// [`Host::unobserve_container`] first, so a host never has two.
     fn observe_container(&mut self) -> bool;
 
     /// End the watch of the container.
@@ -144,8 +146,6 @@ pub struct Player<H: Host> {
     host: H,
     manager: Manager,
     item: Option<Item<H::Canvas>>,
-    /// The lifecycle token that the live animation was made under.
-    item_token: u64,
     /// Counts the animations made, to tell their `Loaded` timers apart.
     generation: u64,
     loaded_timer: Option<u64>,
@@ -155,10 +155,8 @@ pub struct Player<H: Host> {
     data: Option<String>,
     /// `_hourglassDataPromise !== null`.
     data_requested: bool,
-    /// The token of the `init` that waits for the data.
-    waiting: Option<u64>,
-    /// `_hourglassLifecycleToken`.
-    token: u64,
+    /// An `init` waits for the data. The page keeps one promise for it, so a flag is enough.
+    waiting: bool,
     /// `_hourglassLifecycleDisposed`.
     disposed: bool,
     /// `_hourglassLifecycleRetired`.
@@ -183,14 +181,12 @@ impl<H: Host> Player<H> {
             host,
             manager: Manager::new(),
             item: None,
-            item_token: 0,
             generation: 0,
             loaded_timer: None,
             palette: None,
             data: None,
             data_requested: false,
-            waiting: None,
-            token: 0,
+            waiting: false,
             disposed: false,
             retired: false,
             focused: true,
@@ -264,13 +260,11 @@ impl<H: Host> Player<H> {
         }
         self.disconnect_observer();
         self.clear_theme_timer();
-        self.token += 1;
-        let token = self.token;
         if let Some(text) = self.data.clone() {
-            self.waiting = None;
-            self.create(token, &text);
+            self.waiting = false;
+            self.create(&text);
         } else {
-            self.waiting = Some(token);
+            self.waiting = true;
             if !self.data_requested {
                 self.data_requested = true;
                 self.host.request_data();
@@ -287,12 +281,10 @@ impl<H: Host> Player<H> {
         if let Some(text) = text {
             self.data = Some(text.to_owned());
         }
-        if let Some(token) = self.waiting.take()
-            && self.is_active(token)
-        {
+        if std::mem::take(&mut self.waiting) && self.is_active() {
             match text {
                 Some(text) => {
-                    self.create(token, text);
+                    self.create(text);
                 }
                 None => self.host.show_fallback(FALLBACK_SVG),
             }
@@ -318,7 +310,7 @@ impl<H: Host> Player<H> {
             Timer::Loaded(generation) => {
                 if self.loaded_timer == Some(generation) {
                     self.loaded_timer = None;
-                    if self.item.is_some() && self.is_active(self.item_token) {
+                    if self.item.is_some() && self.is_active() {
                         self.sync_playback_inner();
                     }
                 }
@@ -434,11 +426,8 @@ impl<H: Host> Player<H> {
     }
 
     /// `_isHourglassLifecycleActive`.
-    fn is_active(&self, token: u64) -> bool {
-        !self.disposed
-            && token == self.token
-            && !self.host.page_hidden()
-            && self.host.container().is_some()
+    fn is_active(&self) -> bool {
+        !self.disposed && !self.host.page_hidden() && self.host.container().is_some()
     }
 
     fn sync_playback_inner(&mut self) {
@@ -460,8 +449,8 @@ impl<H: Host> Player<H> {
     }
 
     /// `_createLottieAnimation`. Returns whether an animation was made.
-    fn create(&mut self, token: u64, text: &str) -> bool {
-        if !self.is_active(token) {
+    fn create(&mut self, text: &str) -> bool {
+        if !self.is_active() {
             return false;
         }
         let palette = self.host.palette();
@@ -489,7 +478,6 @@ impl<H: Host> Player<H> {
             &mut self.manager,
         ));
         self.palette = Some(palette);
-        self.item_token = token;
         self.generation += 1;
         self.loaded_timer = Some(self.generation);
         self.host.start_timer(Timer::Loaded(self.generation), 0);
@@ -511,7 +499,7 @@ impl<H: Host> Player<H> {
             return;
         }
         let frame = item.current_frame();
-        if !self.create(self.token, &text) {
+        if !self.create(&text) {
             return;
         }
         if let Some(item) = self.item.as_mut() {
@@ -557,7 +545,6 @@ impl<H: Host> Player<H> {
     /// `disposeHourglassAnimationLifecycle`.
     fn dispose(&mut self) {
         self.disposed = true;
-        self.token += 1;
         self.disconnect_observer();
         self.clear_theme_timer();
         self.destroy_item();
