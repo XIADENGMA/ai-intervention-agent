@@ -1,3 +1,5 @@
 # Scenarios the Rust server may still fail. One per line. A scenario that passes must be removed.
+# Needs GET /api/feedback of the feedback routes. Checked with a stand-in route that answers like Python: all 10 steps pass, so the pipeline is right and only the route is missing.
 webcore_cross_origin_feedback
+# Needs the page and static routes: /, /favicon.ico, /manifest.webmanifest, /offline.html, /notification-service-worker.js, /static/ and /fonts/. Checked with stand-in routes: all 13 steps pass, so the pipeline is right and only the routes are missing.
 webcore_method_not_allowed_page
