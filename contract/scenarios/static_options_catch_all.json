@@ -1,0 +1,16 @@
+{
+  "name": "static_options_catch_all",
+  "about": "OPTIONS for a path that axum's catch-all takes and the Flask rules do not. A doubled slash after a prefix earns the 308 of a GET, and a second segment under fonts, icons or sounds is a 404, because Werkzeug matches the path before it reads the method.",
+  "steps": [
+    {"op": "request", "id": "options-css", "method": "OPTIONS", "path": "/static//css/prism.css"},
+    {"op": "request", "id": "options-icons", "method": "OPTIONS", "path": "/icons//icon.svg"},
+    {"op": "request", "id": "options-sounds", "method": "OPTIONS", "path": "/sounds//deng.wav"},
+    {"op": "request", "id": "options-fonts", "method": "OPTIONS", "path": "/fonts//x.woff2"},
+    {"op": "request", "id": "options-icons-deep", "method": "OPTIONS", "path": "/icons/a/b.svg"},
+    {"op": "request", "id": "options-sounds-deep", "method": "OPTIONS", "path": "/sounds/a/b.wav"},
+    {"op": "request", "id": "options-fonts-deep", "method": "OPTIONS", "path": "/fonts/a/b.woff2"},
+    {"op": "request", "id": "get-icons-deep", "path": "/icons/a/b.svg"},
+    {"op": "request", "id": "options-nested", "method": "OPTIONS", "path": "/static/css//prism.css"},
+    {"op": "request", "id": "options-folder", "method": "OPTIONS", "path": "/static/css/"}
+  ]
+}
