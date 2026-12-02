@@ -106,9 +106,41 @@ None fails a row. These are in the decision log (`decisions/ui-s8-notify.tsv`) a
 - S1 replaces `FlatCatalog`. After that the `S8-i18n` lines must show no template text.
 - When S3, S4 and S9 call the manager, delete `notifications::hooks` and change `call` in the
   test.
-- The unfinished work of the owner changes the manager (permission bar, stamped tags, no
-  `getNotifications` check, text without Markdown). The report lists what the Rust page must do
-  then.
+- The unfinished work of the owner changes the manager. The next section lists what the Rust page
+  must do when it lands.
+
+## Unfinished work of the owner (not ported)
+
+The patch in the WIP pack changes `notification-manager.js`, `settings-manager.js`, `web_ui.html`,
+`main.css` and the locale files. The old scripts are the oracle, and they do not have it. The
+brief says to list it. The Rust page must also do this when the work lands on `main`:
+
+1. `syncPermissionState()` announces a change of the permission with the window event
+   `notification-permission-changed` (`detail.permission`), unless a request is open. The
+   settings dialog (S9) calls it before it reads the permission row.
+2. `watchPermission()` reads the permission again on window focus, when the page becomes visible
+   and on the `change` event of `navigator.permissions.query({ name: "notifications" })`. Each
+   read arms the listeners of the automatic request again. `init` calls it after it binds them.
+3. The permission bar `#notif-permission-bar` (hidden at first, `role="status"`) in `web_ui.html`,
+   with its text, an allow button and a dismiss button. `permissionHintKind` picks `enable`,
+   `blocked` or `none`. The bar is drawn at the end of `init`, on a config update and on the
+   permission event. A dismissal lasts until the page loads again. It needs the CSS of `main.css`
+   and the keys `notify.permissionBar.enable`, `enableButton`, `blocked` and `dismiss` in the
+   locale files.
+4. Every notification goes out under a new tag, `group#time-count` (`stampNotificationTag`), so
+   that the system shows a banner for each one. A page notification closes the one of its group
+   that is still open (`replacePageNotification`). The default group is `ai-intervention-agent`.
+5. The worker path no longer asks `registration.getNotifications`. It returns `{ close() {} }`
+   after `showNotification`, and the fallback to a page notification for a dropped worker
+   notification is gone. A worker that throws still falls back.
+6. `summarizeNewTask` takes the Markdown out first (`stripMarkdown`: fenced and inline code and
+   escapes are held aside, then line markers, links, HTML and emphasis go in a fixed order). The
+   ellipsis for a prompt that the task list cut is judged on the prompt as it came.
+
+The cases are in `test_notification_electron_webview_fallback_r714.py`,
+`test_notification_permission_bar_r1126.py`, `test_notification_permission_change_seen_r1126.py`
+and `test_notification_text_has_no_markdown_r1127.py` of the pack. Replay them as vectors then.
+The no-task animations of R1124 and R1125 belong to other slices.
 
 ## Size
 
