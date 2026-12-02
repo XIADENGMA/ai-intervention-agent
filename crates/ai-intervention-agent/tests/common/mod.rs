@@ -3,6 +3,9 @@
 //! It keeps the tasks that were posted, answers the routes the tool calls and sends events on the
 //! stream. A test decides when a task is done and what the Web UI answers.
 
+// Every test crate compiles this file on its own and uses a part of it.
+#![allow(dead_code)]
+
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -29,6 +32,8 @@ pub struct Shared {
     pub post_delay: Mutex<std::time::Duration>,
     pub subscribers: Mutex<Vec<mpsc::UnboundedSender<String>>>,
     pub get_hits: Mutex<usize>,
+    pub logs: Mutex<Vec<Value>>,
+    pub system_status: Mutex<Option<u16>>,
 }
 
 pub struct MockWebUi {
@@ -49,7 +54,9 @@ impl MockWebUi {
                 "/api/health",
                 get(|| async { Json(json!({"status": "ok", "version": "1.9.2"})) }),
             )
-            .route("/api/tasks", post(create_task))
+            .route("/api/tasks", post(create_task).get(list_tasks))
+            .route("/api/system/sse-stats", get(sse_stats))
+            .route("/api/system/recent-logs", get(recent_logs))
             .route("/api/tasks/{id}", get(get_task))
             .route("/api/tasks/{id}/close", post(close_task))
             .route("/api/events", get(events))
@@ -136,6 +143,15 @@ impl MockWebUi {
     pub fn answer_events_with(&self, status: u16) {
         *lock(&self.shared.events_status) = Some(status);
     }
+
+    /// The status of `GET /api/tasks`, the statistics and the recent logs, instead of 200.
+    pub fn answer_system_routes_with(&self, status: u16) {
+        *lock(&self.shared.system_status) = Some(status);
+    }
+
+    pub fn set_logs(&self, logs: Vec<Value>) {
+        *lock(&self.shared.logs) = logs;
+    }
 }
 
 async fn create_task(
@@ -204,4 +220,66 @@ async fn events(State(shared): State<Arc<Shared>>) -> axum::response::Response {
         Body::from_stream(stream),
     )
         .into_response()
+}
+
+async fn list_tasks(State(shared): State<Arc<Shared>>) -> impl IntoResponse {
+    if let Some(status) = *lock(&shared.system_status) {
+        return (
+            StatusCode::from_u16(status).expect("status"),
+            Json(json!({"success": false})),
+        );
+    }
+    let tasks = lock(&shared.tasks);
+    let active = tasks
+        .values()
+        .filter(|task| task["status"] == "active")
+        .count();
+    (
+        StatusCode::OK,
+        Json(json!({
+            "success": true,
+            "tasks": tasks.values().collect::<Vec<_>>(),
+            "stats": {"total": tasks.len(), "pending": 0, "active": active, "completed": 0},
+        })),
+    )
+}
+
+async fn sse_stats(State(shared): State<Arc<Shared>>) -> impl IntoResponse {
+    if let Some(status) = *lock(&shared.system_status) {
+        return (
+            StatusCode::from_u16(status).expect("status"),
+            Json(json!({"success": false})),
+        );
+    }
+    let subscribers = lock(&shared.subscribers).len();
+    (
+        StatusCode::OK,
+        Json(json!({
+            "success": true,
+            "emit_total": 3,
+            "latest_event_id": 7,
+            "gap_warnings_emitted": 0,
+            "backpressure_discards": 0,
+            "subscriber_count": subscribers,
+            "history_size": 2,
+            "heartbeat_total": 1,
+            "oversize_drops": 0,
+            "emit_by_type": {"task_changed": 3},
+            "ignored_extra": true,
+        })),
+    )
+}
+
+async fn recent_logs(State(shared): State<Arc<Shared>>) -> impl IntoResponse {
+    if let Some(status) = *lock(&shared.system_status) {
+        return (
+            StatusCode::from_u16(status).expect("status"),
+            Json(json!({"success": false})),
+        );
+    }
+    let entries = lock(&shared.logs).clone();
+    (
+        StatusCode::OK,
+        Json(json!({"success": true, "entries": entries})),
+    )
 }

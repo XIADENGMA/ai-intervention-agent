@@ -1,14 +1,18 @@
 use std::net::SocketAddr;
 use std::process::ExitCode;
+use std::time::Duration;
 
 use ai_intervention_agent::cli::{Cli, Command, WebArgs};
 use ai_intervention_agent::config::ConfigHandle;
 use ai_intervention_agent::mcp::config_file::{ConfigFile, ConfigSource};
-use ai_intervention_agent::mcp::print_config;
 use ai_intervention_agent::mcp::webui::process_env;
+use ai_intervention_agent::mcp::{print_config, server};
 use ai_intervention_agent::process_meta;
 use ai_intervention_agent::web::{self, AppState};
 use clap::Parser;
+
+/// How long the runtime may take to stop. A blocked read of stdin never ends by itself.
+const RUNTIME_STOP_BUDGET: Duration = Duration::from_millis(200);
 
 fn main() -> ExitCode {
     process_meta::mark_process_start();
@@ -22,10 +26,7 @@ fn main() -> ExitCode {
             }
         },
         None if cli.print_config => exit_code(run_print_config()),
-        None => {
-            eprintln!("the MCP server is not ported yet");
-            ExitCode::FAILURE
-        }
+        None => exit_code(run_mcp()),
     }
 }
 
@@ -44,6 +45,19 @@ fn run_print_config() -> i32 {
         env.as_ref(),
         &mut std::io::stdout().lock(),
     )
+}
+
+fn run_mcp() -> i32 {
+    let runtime = match tokio::runtime::Runtime::new() {
+        Ok(runtime) => runtime,
+        Err(err) => {
+            eprintln!("cannot start the async runtime: {err}");
+            return 1;
+        }
+    };
+    let status = runtime.block_on(server::run_stdio());
+    runtime.shutdown_timeout(RUNTIME_STOP_BUDGET);
+    status
 }
 
 #[tokio::main]

@@ -52,8 +52,12 @@ pub struct CallTool {
     pub progress_token: Option<Value>,
 }
 
-/// The integer that pydantic reads from a JSON number that passed the lax integer check.
+/// The integer that pydantic reads from a value that passed the lax integer check. A bool counts
+/// as 0 or 1, and a float with no fraction as the integer.
 fn integral(token: &Value) -> Option<Value> {
+    if let Value::Bool(flag) = token {
+        return Some(Value::from(i64::from(*flag)));
+    }
     let number = token.as_number()?;
     if number.is_f64() {
         // Exact: the check accepted only whole numbers inside the range of a 64-bit integer.
@@ -427,6 +431,58 @@ mod tests {
                 .text
                 .starts_with("3 validation errors for InitializeRequest")
         );
+    }
+
+    #[test]
+    fn the_errors_of_a_tool_call_name_the_arguments_before_the_name() {
+        let invalid = call_tool(&message(
+            json!({"params": {"name": 5, "arguments": [], "_meta": {"progressToken": 1.5}}}),
+        ))
+        .expect_err("invalid");
+        let locations: Vec<&str> = invalid
+            .text
+            .lines()
+            .filter(|line| line.starts_with("params"))
+            .collect();
+        assert_eq!(
+            locations,
+            [
+                "params._meta.progressToken.str",
+                "params._meta.progressToken.int",
+                "params.arguments",
+                "params.name"
+            ]
+        );
+        assert!(
+            invalid
+                .text
+                .contains("Input should be a valid integer, got a number with a fractional part")
+        );
+    }
+
+    #[test]
+    fn a_progress_token_may_be_a_string_or_an_integer() {
+        for (token, expected) in [
+            (json!("t"), Some(json!("t"))),
+            (json!(7), Some(json!(7))),
+            (json!(2.0), Some(json!(2))),
+            (json!(true), Some(json!(1))),
+            (json!(null), None),
+        ] {
+            let call = call_tool(&message(
+                json!({"params": {"name": "x", "_meta": {"progressToken": token}}}),
+            ))
+            .expect("valid");
+            assert_eq!(call.progress_token, expected);
+        }
+        for token in [json!([]), json!({}), json!(1.5)] {
+            assert!(
+                call_tool(&message(
+                    json!({"params": {"name": "x", "_meta": {"progressToken": token}}}),
+                ))
+                .is_err()
+            );
+        }
     }
 
     #[test]
