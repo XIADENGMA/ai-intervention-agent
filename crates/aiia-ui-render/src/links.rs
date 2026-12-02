@@ -1,8 +1,8 @@
 //! What a link or an image of a prompt may show.
 //!
 //! A link in an agent's message must never take the approval page away, and an image must
-//! not load a scheme the page has no use for. These are `classifyPromptLink`,
-//! `classifyPromptImage` and `cleanUrl` of the old page.
+//! not load a scheme the page has no use for. These are `classifyPromptLink` and
+//! `classifyPromptImage` of the old page, and the language of a code block.
 
 use crate::jstext;
 use crate::url_check::{ImageUrlCheck, names_no_other_scheme};
@@ -107,28 +107,6 @@ fn has_data_image_prefix(target: &str) -> bool {
         .get(..PREFIX.len())
         .is_some_and(|head| head.eq_ignore_ascii_case(PREFIX))
 }
-
-/// The destination of a link as the old renderer wrote it: `encodeURI` without the change of
-/// a `%` that is already there. Letters, digits and `;/?:@&=+$,#-_.!~*'()%` stay, every other
-/// character becomes the percent-encoded bytes of its UTF-8.
-pub fn clean_url(href: &str) -> String {
-    let mut out = String::with_capacity(href.len());
-    let mut utf8 = [0u8; 4];
-    for ch in href.chars() {
-        if ch.is_ascii_alphanumeric() || ";/?:@&=+$,#-_.!~*'()%".contains(ch) {
-            out.push(ch);
-            continue;
-        }
-        for byte in ch.encode_utf8(&mut utf8).bytes() {
-            out.push('%');
-            out.push(char::from(HEX[usize::from(byte >> 4)]));
-            out.push(char::from(HEX[usize::from(byte & 15)]));
-        }
-    }
-    out
-}
-
-const HEX: &[u8; 16] = b"0123456789ABCDEF";
 
 /// The language of a code block as the page reads it: the first `language-` of the class
 /// followed by at least one word character. A block without one is `text`.

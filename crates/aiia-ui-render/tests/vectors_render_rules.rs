@@ -15,7 +15,7 @@ use std::collections::HashMap;
 use aiia_contract::vectors::{self, Replay};
 use aiia_ui_render::limits::{MARKDOWN_MAX_CHARS, exceeds_markdown_limit, plain_text_block};
 use aiia_ui_render::links::{
-    ImageKind, LinkKind, classify_prompt_image, classify_prompt_link, clean_url, code_language,
+    ImageKind, LinkKind, classify_prompt_image, classify_prompt_link, code_language,
 };
 use aiia_ui_render::math_slots;
 use aiia_ui_render::passes;
@@ -73,26 +73,66 @@ fn images_are_classified_as_the_old_page_does() {
     assert!(idna > 0, "the allowance is still needed");
 }
 
-#[test]
-fn destinations_are_cleaned_as_marked_does() {
-    let data = rules();
-    let mut replay = Replay::new();
-    for case in list(&data, "clean_urls") {
-        let href = case["href"].as_str().expect("href");
-        replay.check(
-            "clean_url",
-            &json!(href),
-            &json!(clean_url(href)),
-            &case["cleaned"],
-        );
-    }
-    replay.finish("clean_url");
-}
-
 fn escape_text(text: &str) -> String {
     text.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
+}
+
+/// `text` with every `%` that does not start an escape written as `%25`.
+fn with_lone_percents_escaped(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for (at, ch) in text.char_indices() {
+        let starts_escape = text
+            .as_bytes()
+            .get(at + 1..at + 3)
+            .is_some_and(|hex| hex.iter().all(u8::is_ascii_hexdigit));
+        if ch == '%' && !starts_escape {
+            out.push_str("%25");
+        } else {
+            out.push(ch);
+        }
+    }
+    out
+}
+
+/// The address of a web link is what `cleanUrl` of `marked` wrote, except that a `%` which does
+/// not start an escape is written as `%25` (the accepted class `lone-percent`). The base keeps
+/// every string a web link, so that the passes leave the address in place.
+#[test]
+fn destinations_are_written_as_marked_wrote_them() {
+    const BASE: &str = "http://x.test/";
+    let data = rules();
+    let mut replay = Replay::new();
+    let mut lone = 0;
+    for case in list(&data, "clean_urls") {
+        let href = case["href"].as_str().expect("href");
+        // A destination between angle brackets holds no line end, no bracket and no backslash.
+        if href.contains(['\n', '\r', '<', '>', '\\']) {
+            continue;
+        }
+        // Two other accepted classes: `comrak` trims blanks at the end of a destination, and it
+        // reads a NUL as U+FFFD.
+        if href.contains('\0') || href.ends_with([' ', '\t']) {
+            continue;
+        }
+        let cleaned = case["cleaned"].as_str().expect("cleaned");
+        let address = with_lone_percents_escaped(&format!("{BASE}{cleaned}"));
+        lone += usize::from(address != format!("{BASE}{cleaned}"));
+        let want = format!(
+            "<p><a href=\"{}\" target=\"_blank\" rel=\"noopener noreferrer\">a</a></p>\n",
+            escape_text(&address).replace('"', "&quot;")
+        );
+        let shown = render(&format!("[a](<{BASE}{href}>)"));
+        replay.check(
+            "destination",
+            &json!(href),
+            &json!(tokens(&shown.html, Mode::Strict, Page::Keep)),
+            &json!(tokens(&want, Mode::Strict, Page::Keep)),
+        );
+    }
+    replay.finish("destination");
+    assert!(lone > 0, "the lone percent is still a difference");
 }
 
 #[test]
