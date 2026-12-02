@@ -31,4 +31,8 @@ pub enum ConfigError {
     /// The text is no valid config: bad syntax, a duplicate key, or a wrong structure.
     #[error("{0}")]
     Content(String),
+    /// A failure that has no kind of its own, such as a key path that runs through a value
+    /// that is not a table (Python raises `TypeError` there).
+    #[error("{0}")]
+    Other(String),
 }

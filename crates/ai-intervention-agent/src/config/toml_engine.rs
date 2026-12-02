@@ -918,6 +918,11 @@ struct Edit {
     /// Tables that lost a key. tomlkit leaves an empty slot where it was, so their body is never
     /// empty again.
     cleared: Vec<Path>,
+    /// A new key goes where plain `table[key] = value` of tomlkit puts it in every table, which
+    /// is below the comments that follow the last key. The save of the config puts it above
+    /// them, so that they stay with the next header. Only the migration of an old file
+    /// assigns plainly.
+    plain_assignment: bool,
 }
 
 impl Edit {
@@ -927,6 +932,7 @@ impl Edit {
             unfinished: !original.ends_with('\n'),
             at_end: false,
             cleared: Vec::new(),
+            plain_assignment: false,
         }
     }
 
@@ -1015,7 +1021,12 @@ impl Edit {
             header_spaces(table)
         };
         let child = self.first_header_below(path);
-        let head = if replaces || path.is_empty() || !spaces.is_empty() || child.is_some() {
+        let head = if self.plain_assignment
+            || replaces
+            || path.is_empty()
+            || !spaces.is_empty()
+            || child.is_some()
+        {
             let before_table = !first_table
                 && child
                     .as_ref()
@@ -1285,4 +1296,31 @@ pub fn save_network_security_toml(
     )]);
     edit.update_table(&mut Vec::new(), &updates)?;
     toml_as_intended(&edit.text(), original, &updates)
+}
+
+/// Lay the data of an old JSON config over the template, the way `_migrate_jsonc_to_toml` does:
+/// a section the template has gets each of its keys set one by one, a key or section that the
+/// template lacks is added, and a value for a name that the template has as something else is
+/// left out. Plain tomlkit assignments, so a new key goes below the comments at the end of its
+/// table. A `null` anywhere is an error, as it is in tomlkit.
+pub fn overlay_on_template(
+    template: &str,
+    data: &Map<String, Value>,
+) -> Result<String, ConfigError> {
+    let mut edit = Edit::new(parse_document(template)?, template);
+    edit.plain_assignment = true;
+    for (name, value) in data {
+        let present = edit.doc.as_table().get(name).map(Item::is_table);
+        match (present, value) {
+            (Some(true), Value::Object(values)) => {
+                let path = vec![Step::Key(name.clone())];
+                for (key, inner) in values {
+                    edit.replace_key(&path, key, inner)?;
+                }
+            }
+            (Some(_), _) => {}
+            (None, _) => edit.add(&[], name, value, &Origin::New)?,
+        }
+    }
+    Ok(edit.text())
 }

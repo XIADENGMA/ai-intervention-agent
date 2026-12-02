@@ -608,6 +608,24 @@ fn migrate_legacy_config_to_standard(
     }
 }
 
+fn requested_path(config_filename: &str, ctx: &PathContext<'_>) -> PathBuf {
+    expand_home(config_filename, ctx).unwrap_or_else(|| PathBuf::from(config_filename))
+}
+
+/// An absolute path, or one with a directory part. It names the file, no search is made.
+fn is_explicit(requested: &Path) -> bool {
+    let has_dir_part = requested
+        .parent()
+        .is_some_and(|parent| !parent.as_os_str().is_empty() && parent != Path::new("."));
+    requested.is_absolute() || has_dir_part
+}
+
+/// Whether `config_filename` names the file itself, so that `find_config_file` returns it as
+/// it is. The manager does not migrate an old format file that the caller named.
+pub fn is_explicit_config_path(config_filename: &str, ctx: &PathContext<'_>) -> bool {
+    is_explicit(&requested_path(config_filename, ctx))
+}
+
 /// `find_config_file`: the path of the config file.
 ///
 /// 1. A name with a directory part or an absolute name is used as it is.
@@ -623,12 +641,8 @@ pub fn find_config_file(
     config_filename: &str,
     unix_seconds: f64,
 ) -> PathBuf {
-    let requested =
-        expand_home(config_filename, ctx).unwrap_or_else(|| PathBuf::from(config_filename));
-    let has_dir_part = requested
-        .parent()
-        .is_some_and(|parent| !parent.as_os_str().is_empty() && parent != Path::new("."));
-    if requested.is_absolute() || has_dir_part {
+    let requested = requested_path(config_filename, ctx);
+    if is_explicit(&requested) {
         tracing::info!("config path given by the caller: {}", requested.display());
         return requested;
     }
