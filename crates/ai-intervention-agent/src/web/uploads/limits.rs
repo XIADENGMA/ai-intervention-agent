@@ -23,3 +23,24 @@ pub const MAX_FILE_SIZE_BYTES: u64 = 10 * 1024 * 1024;
 pub fn is_image_field(name: &str) -> bool {
     name.starts_with(IMAGE_FIELD_PREFIX)
 }
+
+/// The three limits that the image reader applies. Python reads them from module constants. A
+/// value lets a test use small limits, so that a case does not need megabytes of data.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct UploadCaps {
+    /// The most images taken from one request.
+    pub max_images: usize,
+    /// The most bytes of all the images taken from one request.
+    pub max_total_bytes: u64,
+    /// The most bytes of one image.
+    pub max_file_bytes: u64,
+}
+
+impl UploadCaps {
+    /// The limits of the Web UI.
+    pub const WEB_UI: Self = Self {
+        max_images: MAX_IMAGES_PER_REQUEST,
+        max_total_bytes: MAX_TOTAL_UPLOAD_BYTES,
+        max_file_bytes: MAX_FILE_SIZE_BYTES,
+    };
+}
