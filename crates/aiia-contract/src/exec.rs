@@ -16,7 +16,8 @@ use sha2::{Digest, Sha256};
 
 use crate::fake_bark::{Rig, Seen};
 use crate::scenario::{
-    BarkLog, Decode, Part, RawStep, RequestStep, Scenario, SseCollect, SseOpen, Step,
+    BarkLog, ConfigFileStep, Decode, Part, RawStep, RequestStep, Scenario, SseCollect, SseOpen,
+    Step,
 };
 use crate::server::Server;
 use crate::transcript::{Body, Context, Exchange, Response, SentRequest, SseEvent, Transcript};
@@ -163,6 +164,7 @@ impl<'a> Runner<'a> {
             }
             Step::Raw(r) => self.raw(r),
             Step::BarkLog(log) => self.bark_log(log),
+            Step::ConfigFile(c) => self.config_file(c),
         }
     }
 
@@ -498,6 +500,66 @@ impl<'a> Runner<'a> {
         });
         Ok(())
     }
+
+    /// Read `config.toml` from the state directory. A file that is gone is a 404. One that is
+    /// not UTF-8 is stored as a digest.
+    fn config_file(&mut self, step: &ConfigFileStep) -> Result<()> {
+        let path = self.server.state_dir().join("config.toml");
+        let (status, body) = match std::fs::read(&path) {
+            Ok(bytes) => match String::from_utf8(bytes) {
+                Ok(text) => match &step.section {
+                    None => (200, Body::Text { text }),
+                    Some(name) => match table_text(&text, name) {
+                        Some(text) => (200, Body::Text { text }),
+                        None => (404, Body::Empty),
+                    },
+                },
+                Err(not_text) => {
+                    let bytes = not_text.into_bytes();
+                    let sha256 = hex(&Sha256::digest(&bytes));
+                    (
+                        200,
+                        Body::Digest {
+                            len: bytes.len(),
+                            sha256,
+                        },
+                    )
+                }
+            },
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => (404, Body::Empty),
+            Err(err) => return Err(err).with_context(|| format!("read {}", path.display())),
+        };
+        self.exchanges.push(Exchange {
+            step: step.id.clone(),
+            request: SentRequest {
+                method: "FILE".to_owned(),
+                path: "config.toml".to_owned(),
+                headers: BTreeMap::new(),
+                body: None,
+            },
+            response: Response {
+                status,
+                headers: Vec::new(),
+                body,
+            },
+        });
+        Ok(())
+    }
+}
+
+/// The lines of the table `[name]`: its header and what follows up to the next table line. The
+/// comment lines before the next table belong to it, since they are in the same run of lines.
+fn table_text(text: &str, name: &str) -> Option<String> {
+    let header = format!("[{name}]");
+    let mut lines = text.split_inclusive('\n');
+    let mut table = String::from(lines.by_ref().find(|line| line.trim_end() == header)?);
+    for line in lines {
+        if line.starts_with('[') {
+            break;
+        }
+        table.push_str(line);
+    }
+    Some(table)
 }
 
 fn send(req: reqwest::blocking::RequestBuilder) -> Result<Reply> {
@@ -865,6 +927,28 @@ mod tests {
         .into_response(Some(Decode::Auto))
         .expect("response");
         assert_eq!(response.body, Body::Empty);
+    }
+
+    const CONFIG: &str = "# top\n[a]\nx = 1\n# about b\n[b]\ny = 2\n\n[[c]]\nz = 3\n";
+
+    #[test]
+    fn a_table_runs_to_the_next_table_line() {
+        assert_eq!(
+            table_text(CONFIG, "a").as_deref(),
+            Some("[a]\nx = 1\n# about b\n")
+        );
+        assert_eq!(table_text(CONFIG, "b").as_deref(), Some("[b]\ny = 2\n\n"));
+    }
+
+    #[test]
+    fn a_table_that_is_not_there_is_none() {
+        assert_eq!(table_text(CONFIG, "missing"), None);
+        assert_eq!(table_text(CONFIG, "c"), None, "[[c]] is another thing");
+    }
+
+    #[test]
+    fn the_last_table_runs_to_the_end_of_the_text() {
+        assert_eq!(table_text("[a]\nx = 1", "a").as_deref(), Some("[a]\nx = 1"));
     }
 
     #[test]
