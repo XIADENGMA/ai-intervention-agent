@@ -8,6 +8,7 @@ pub mod backoff;
 pub mod board;
 pub mod countdown;
 pub mod fallback_log;
+pub mod ios_hint;
 pub mod js;
 pub mod lang;
 pub mod leader;
