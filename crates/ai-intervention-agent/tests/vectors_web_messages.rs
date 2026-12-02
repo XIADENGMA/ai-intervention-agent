@@ -33,7 +33,7 @@ fn the_best_accepted_language_is_chosen_by_quality() {
 }
 
 #[test]
-fn the_four_messages_are_filled_in_each_language() {
+fn the_messages_are_filled_in_each_language() {
     let data = vectors::load("web_messages").expect("load vectors");
     let mut replay = Replay::new();
     for case in cases(&data, "messages") {
