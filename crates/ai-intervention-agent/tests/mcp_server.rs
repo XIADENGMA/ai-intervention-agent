@@ -238,21 +238,101 @@ async fn before_initialize_only_ping_is_answered() {
 }
 
 #[tokio::test]
-async fn a_request_waits_for_the_initialized_notification() {
+async fn before_initialize_the_sdk_checks_the_parameters_and_the_method_first() {
+    let mut rig = rig().await;
+    let unknown = rig.client.request(json!(1), "nope/nope", None).await;
+    assert_eq!(
+        unknown["error"],
+        json!({"code": -32601, "message": "Method not found", "data": "nope/nope"})
+    );
+    let unhandled = rig
+        .client
+        .request(
+            json!(2),
+            "resources/subscribe",
+            Some(json!({"uri": "aiia://server/info"})),
+        )
+        .await;
+    assert_eq!(unhandled["error"]["code"], -32601);
+    let invalid = rig.client.request(json!(3), "resources/read", None).await;
+    assert!(invalid["error"]["message"].as_str().is_some_and(|text| {
+        text.starts_with("Invalid params: 1 validation error for ReadResourceRequest\nparams\n")
+    }));
+    let gated = rig
+        .client
+        .request(json!(4), "prompts/get", Some(json!({"name": "x"})))
+        .await;
+    assert_eq!(gated["error"]["message"], "Invalid request parameters");
+
+    rig.client.handshake().await;
+    let info = read_info(&mut rig.client, 5).await;
+    assert_eq!(
+        info["error_stats"],
+        json!({
+            "MCPError:nope/nope": 1,
+            "MCPError:resources/subscribe": 1,
+            "ValidationError:resources/read": 1,
+            "MCPError:prompts/get": 1,
+        })
+    );
+}
+
+#[tokio::test]
+async fn a_request_after_initialize_does_not_wait_for_the_initialized_notification() {
     let mut rig = rig().await;
     rig.client.initialize("2025-06-18").await;
-    rig.client
-        .send(json!({"jsonrpc": "2.0", "id": 5, "method": "tools/list"}))
+    let answer = rig.client.request(json!(5), "tools/list", None).await;
+    assert_eq!(answer["id"], 5);
+    assert_eq!(answer["result"]["tools"][0]["name"], "interactive_feedback");
+}
+
+#[tokio::test]
+async fn a_failed_initialize_leaves_the_gate_closed_and_a_bare_initialized_opens_it() {
+    let mut rig = rig().await;
+    let failed = rig
+        .client
+        .request(json!(1), "initialize", Some(json!({})))
         .await;
-    assert!(rig.client.read_within(ms(200)).await.is_none());
-    let ping = rig.client.request(json!(6), "ping", None).await;
-    assert_eq!(ping["id"], 6);
+    assert_eq!(failed["error"]["code"], -32602);
+    let gated = rig.client.request(json!(2), "tools/list", None).await;
+    assert_eq!(gated["error"]["message"], "Invalid request parameters");
+
+    rig.client
+        .send(json!({
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized",
+            "params": {"_meta": 5},
+        }))
+        .await;
+    let still_gated = rig.client.request(json!(3), "tools/list", None).await;
+    assert_eq!(
+        still_gated["error"]["message"],
+        "Invalid request parameters"
+    );
+
     rig.client
         .send(json!({"jsonrpc": "2.0", "method": "notifications/initialized"}))
         .await;
-    let answer = rig.client.read().await;
-    assert_eq!(answer["id"], 5);
-    assert_eq!(answer["result"]["tools"][0]["name"], "interactive_feedback");
+    let open = rig.client.request(json!(4), "tools/list", None).await;
+    assert_eq!(open["result"]["tools"][0]["name"], "interactive_feedback");
+}
+
+#[tokio::test]
+async fn a_ping_checks_its_meta_like_any_other_request() {
+    let mut rig = rig().await;
+    rig.client.handshake().await;
+    let bad = rig
+        .client
+        .request(json!(1), "ping", Some(json!({"_meta": 5})))
+        .await;
+    assert!(bad["error"]["message"].as_str().is_some_and(|text| {
+        text.starts_with("Invalid params: 1 validation error for PingRequest\n")
+    }));
+    let fine = rig
+        .client
+        .request(json!(2), "ping", Some(json!({"x": 1})))
+        .await;
+    assert_eq!(fine["result"], json!({}));
 }
 
 #[tokio::test]

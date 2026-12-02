@@ -181,6 +181,26 @@ impl<'a> Check<'a> {
     }
 }
 
+/// `ping`: the parameters hold nothing but `_meta`.
+pub fn ping(message: &Map<String, Value>) -> Result<(), Invalid> {
+    let mut check = Check::new("PingRequest", message);
+    if let Some(params) = check.params(false) {
+        check.meta(params);
+    }
+    check.finish(())
+}
+
+/// `notifications/initialized`: a notification whose parameters do not fit the model is dropped.
+/// Its `_meta` is a free dictionary, so only a value that is no object fails.
+pub fn initialized_is_valid(params: Option<&Map<String, Value>>) -> bool {
+    params.is_none_or(|params| {
+        matches!(
+            params.get("_meta"),
+            None | Some(Value::Null | Value::Object(_))
+        )
+    })
+}
+
 /// `tools/list`, `resources/list`, `resources/templates/list` and `prompts/list`: an optional
 /// cursor.
 pub fn list(title: &'static str, message: &Map<String, Value>) -> Result<(), Invalid> {
@@ -546,5 +566,39 @@ mod tests {
                 .text
                 .starts_with("1 validation error for ListToolsRequest\nparams.cursor")
         );
+    }
+
+    #[test]
+    fn a_ping_checks_its_meta_and_nothing_else() {
+        assert!(ping(&message(json!({}))).is_ok());
+        assert!(ping(&message(json!({"params": {"x": 1}}))).is_ok());
+        assert!(ping(&message(json!({"params": {"_meta": {"progressToken": 4}}}))).is_ok());
+        let invalid = ping(&message(json!({"params": {"_meta": 5}}))).expect_err("invalid");
+        assert!(invalid.text.starts_with(
+            "1 validation error for PingRequest\nparams._meta\n  Input should be a valid dictionary or instance of Meta"
+        ));
+        let invalid = ping(&message(
+            json!({"params": {"_meta": {"progressToken": [1]}}}),
+        ))
+        .expect_err("invalid");
+        assert!(
+            invalid
+                .text
+                .starts_with("2 validation errors for PingRequest\nparams._meta.progressToken.str")
+        );
+    }
+
+    #[test]
+    fn an_initialized_notification_with_a_meta_that_is_no_object_is_dropped() {
+        assert!(initialized_is_valid(None));
+        for params in [
+            json!({}),
+            json!({"x": 1}),
+            json!({"_meta": null}),
+            json!({"_meta": {"progressToken": [1]}}),
+        ] {
+            assert!(initialized_is_valid(Some(&message(params))));
+        }
+        assert!(!initialized_is_valid(Some(&message(json!({"_meta": 5})))));
     }
 }
