@@ -140,6 +140,8 @@ Keep the triggers, the concurrency group, the `paths-ignore` rule and the permis
    - `uv run pytest -q -o log_cli=false -n 4 --dist=loadfile`
 7. `vscode` stays in `vscode.yml` unchanged.
 
+The `tools` job cannot pass while two kept doc-guard tests read `docs/rust-rewrite/`. See Weak points in `README.md` of this folder.
+
 The release workflow stays as it is and is deferred.
 
 Not proposed, because nothing in the repository sets them up: `cargo audit`, `cargo deny`, a Rust coverage report and a Rust benchmark gate. They replace `dependency_audit.py`, `--with-coverage` and `perf_gate.py`.
