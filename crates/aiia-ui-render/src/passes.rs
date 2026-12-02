@@ -11,7 +11,11 @@
 //! for the page's Markdown can pass. Anything else is dropped, so a change of the formatter
 //! cannot let a script or an event handler through.
 
-use crate::escape::{escape_attribute_into, escape_text_into};
+use std::borrow::Cow;
+
+use crate::escape::{
+    escape_attribute_into, escape_text_into, escape_text_keeping_references_into, unescape,
+};
 use crate::html::{self, Attr, StartTag, Token};
 use crate::links::{
     ImageKind, LinkKind, classify_prompt_image, classify_prompt_link, code_language,
@@ -114,21 +118,23 @@ struct Walk<'a> {
 }
 
 impl Walk<'_> {
+    /// A run of text, as the markup has it. The rule for `~~` reads the references as they are
+    /// written, which is the same as reading what they stand for: no reference holds a `~` or a
+    /// line feed in the output of the formatter, and a reference is never cut in the middle.
     fn text(&mut self, raw: &str) {
-        let text = crate::escape::unescape(raw);
         if let Some(pre) = self.pre.as_mut() {
-            pre.text.push_str(&text);
+            pre.text.push_str(&unescape(&parser_newlines(raw)));
         }
         if self.skip_depth > 0 {
-            escape_text_into(&mut self.out, &text);
+            escape_text_keeping_references_into(&mut self.out, raw);
             return;
         }
-        for piece in strike::split(&text) {
+        for piece in strike::split(raw) {
             match piece {
-                Piece::Text(plain) => escape_text_into(&mut self.out, plain),
+                Piece::Text(plain) => escape_text_keeping_references_into(&mut self.out, plain),
                 Piece::Deleted(word) => {
                     self.out.push_str("<del>");
-                    escape_text_into(&mut self.out, word);
+                    escape_text_keeping_references_into(&mut self.out, word);
                     self.out.push_str("</del>");
                 }
             }
@@ -264,6 +270,16 @@ impl Walk<'_> {
                 });
             }
         }
+    }
+}
+
+/// The text as the HTML parser reads it: a carriage return, alone or before a line feed, is one
+/// line feed. A reference to U+000D is read after that, so it keeps its carriage return.
+fn parser_newlines(raw: &str) -> Cow<'_, str> {
+    if raw.contains('\r') {
+        Cow::Owned(raw.replace("\r\n", "\n").replace('\r', "\n"))
+    } else {
+        Cow::Borrowed(raw)
     }
 }
 

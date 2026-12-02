@@ -78,6 +78,11 @@ impl Piece {
     }
 }
 
+/// The text of `markup` as a browser holds it, with the tags taken out.
+pub fn text_content(markup: &str) -> String {
+    Html::parse_fragment(markup).root_element().text().collect()
+}
+
 /// The tokens of `markup`, as strings that print well in a failure message.
 pub fn tokens(markup: &str, mode: Mode, page: Page) -> Vec<String> {
     let pieces = flatten(markup, page, mode == Mode::LooseWithoutAutolinks);
