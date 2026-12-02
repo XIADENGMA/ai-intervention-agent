@@ -28,13 +28,15 @@ repository = "https://github.com/xiadengma/ai-intervention-agent"
 aiia-types = { path = "crates/aiia-types" }
 aiia-contract = { path = "crates/aiia-contract" }
 serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 thiserror = "2"
 anyhow = "1"
 base64 = "0.23"
 getrandom = "0.4"
 regex = "1"
 sha2 = "0.11"
+flate2 = "1"
+unicode-general-category = "1"
 
 # Native: runtime, web, MCP
 tokio = { version = "1", features = ["full"] }

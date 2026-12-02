@@ -41,6 +41,7 @@ dependencies = [
  "tower-http 0.7.1",
  "tracing",
  "tracing-subscriber",
+ "unicode-general-category",
 ]
 
 [[package]]
@@ -49,6 +50,7 @@ version = "1.9.2"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
+ "flate2",
  "regex",
  "reqwest",
  "serde",

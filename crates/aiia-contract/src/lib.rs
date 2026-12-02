@@ -11,6 +11,7 @@
 //! contract/golden/<name>.json      what the oracle answered
 //! contract/routes.json             every route of the oracle, for the coverage report
 //! contract/pending.txt             scenarios the Rust server may still fail
+//! contract/vectors/<name>.json[.gz]  inputs and outputs of pure Python functions
 //! ```
 
 pub mod compare;
@@ -20,6 +21,7 @@ pub mod scenario;
 pub mod server;
 pub mod suite;
 pub mod transcript;
+pub mod vectors;
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
