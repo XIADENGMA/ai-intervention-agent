@@ -157,7 +157,7 @@ Vector sets, each replayed by a test in `crates/ai-intervention-agent/tests/`:
 
 | Set | Recorder | What it holds |
 | --- | --- | --- |
-| `misc_skill_text` | `tools/golden/vectors/misc_skill_text.py` | Front matter (3026 texts), entries (1826), tokens (3000), clips (600), head decoding (2300), and the character classes (5 classes over every code point, 11 letters). |
+| `misc_skill_text` | `tools/golden/vectors/misc_skill_text.py` | Front matter (3026 texts), entries (1826), tokens (3072), clips (600), head decoding (2300), and the character classes (5 classes over every code point, 11 letters). |
 | `misc_skill_scan` | `tools/golden/vectors/misc_skill_scan.py` | Catalogs of 10 generated trees: odd names, links, depth, limits, the clock. |
 | `misc_routes` | `tools/golden/vectors/misc_routes.py` | The shapes of `/api/config` through the real function with a fake queue and a frozen clock (541 states), the capabilities (38), the clock truncation (609), the docs switch (604 values) and the text of the docs page (1227 characters). |
 
@@ -185,3 +185,27 @@ Five scenarios are in `contract/pending.txt`. They are recorded and wait for oth
 | `misc_config_hot_reload`, `misc_config_hot_reload_late` | tasks-write and notify-settings: `POST /api/update-feedback-config`. |
 
 The skills scenarios read the trees under `contract/fixtures/misc_skills/`. The harness runs each server in the root of the repository, so the setting names the trees with relative paths. The default setting `auto` is not recorded. It reads `.cursor/skills` and its siblings under the root, which a developer machine may have. The vectors cover `auto` on generated trees.
+
+The harness did not always set that directory. It used the directory of its caller. That was the root under `cargo xtask` and the crate directory under `cargo test`, and the catalog scenarios found no skills in the second case. `crates/aiia-contract/src/server.rs` now sets the directory (commit `e256ac06`). It is the one edit outside the slice.
+
+### In-process tests
+
+`crates/ai-intervention-agent/tests/misc_routes.rs` holds 32 tests. They drive the router with a real `AppState`, a fake clock and a temporary config file. They reach what a scenario cannot:
+
+- the half second between the answer of `/api/close` and the stop, on a paused clock;
+- the limit of 10 requests a second on the six routes that have no limit of their own;
+- the countdown callback: one registration, a baseline at the first page request, and no change for another setting;
+- the write of a saved language into a file that has comments;
+- the `persisted: false` answer on a file that does not parse.
+
+### Mutation check
+
+A script outside the repository broke 110 rules of the slice, one change at a time, and ran the tests of the group after each change. It put every line back. 107 changes made a test fail. The groups are front matter (12 changes), entries and tokens (18), roots (8), scan (17), cache (5), config route (13), single task and hot reload (7), language (6) and the small routes (24).
+
+The first run showed holes in the vectors and in the route tests. They are closed in commits `d305d809` and `bef21002`. Three changes still pass every test:
+
+- `S12`: the front matter parser does not skip a comment line. `match_key` refuses such a line anyway.
+- `Q02`: the word `auto` expands again at its second place. The identity check drops the same roots.
+- `C14`: the scan keeps the entries that it read before a failing listing. A real disk does not fail in the middle of a listing, so no recorded test can show it.
+
+One rule has a unit test and a pending scenario, and no recorded vector: a countdown that a caller named survives a change of the setting (`T05`).
