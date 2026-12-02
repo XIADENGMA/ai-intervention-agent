@@ -7,11 +7,14 @@
 
 pub mod casefold;
 pub mod coerce;
+pub mod dirs;
 pub mod env;
 pub mod error;
 pub mod ip;
 pub mod model;
 pub mod network;
+pub mod paths;
+pub mod prompt_switching;
 pub mod pyint;
 pub mod pyrepr;
 pub mod redact;
