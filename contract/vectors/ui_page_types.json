@@ -1,0 +1,697 @@
+{
+ "about": "Answers of the Web UI endpoints and the bodies that the page sends, for aiia-types page.rs.",
+ "responses": [
+  {
+   "type": "ConfigResponse",
+   "label": "single task mode",
+   "method": "GET",
+   "path": "/api/config",
+   "status": 200,
+   "body": {
+    "auto_resubmit_timeout": 240,
+    "has_content": true,
+    "initial_empty": false,
+    "language": "auto",
+    "persistent": true,
+    "predefined_options": [
+     "Option A",
+     "Option B"
+    ],
+    "predefined_options_defaults": [],
+    "prompt": "# Hello",
+    "prompt_html": "",
+    "remaining_time": 240,
+    "task_id": "single-1"
+   }
+  },
+  {
+   "type": "SubmitResult",
+   "label": "legacy route answered",
+   "method": "POST",
+   "path": "/api/submit",
+   "status": 200,
+   "body": {
+    "clear_content": true,
+    "message": "Reply sent",
+    "persistent": true,
+    "status": "success"
+   }
+  },
+  {
+   "type": "ConfigResponse",
+   "label": "nothing to show",
+   "method": "GET",
+   "path": "/api/config",
+   "status": 200,
+   "body": {
+    "auto_resubmit_timeout": 240,
+    "has_content": false,
+    "initial_empty": true,
+    "language": "auto",
+    "persistent": true,
+    "predefined_options": [],
+    "predefined_options_defaults": [],
+    "prompt": "",
+    "prompt_html": "",
+    "remaining_time": 240,
+    "task_id": "single-1"
+   }
+  },
+  {
+   "type": "NotificationConfigResponse",
+   "label": "defaults",
+   "method": "GET",
+   "path": "/api/get-notification-config",
+   "status": 200,
+   "body": {
+    "config": {
+     "auto_request_permission": true,
+     "bark_action": "none",
+     "bark_call": false,
+     "bark_device_key": "",
+     "bark_enabled": false,
+     "bark_group": "",
+     "bark_icon": "",
+     "bark_image": "",
+     "bark_is_archive": "default",
+     "bark_level": "default",
+     "bark_markdown": false,
+     "bark_retract": false,
+     "bark_sound": "",
+     "bark_subtitle": "",
+     "bark_timeout": 10,
+     "bark_ttl": 0,
+     "bark_url": "",
+     "bark_url_template": "{base_url}/?task_id={task_id}",
+     "bark_volume": 5,
+     "debug": false,
+     "enabled": true,
+     "macos_native_enabled": true,
+     "mobile_optimized": true,
+     "mobile_vibrate": true,
+     "retry_count": 3,
+     "retry_delay": 2,
+     "sound_enabled": true,
+     "sound_file": "default",
+     "sound_mute": false,
+     "sound_volume": 80,
+     "system_enabled": false,
+     "web_enabled": true,
+     "web_icon": "default",
+     "web_timeout": 5000
+    },
+    "status": "success"
+   }
+  },
+  {
+   "type": "NotificationConfigResponse",
+   "label": "after a page save",
+   "method": "GET",
+   "path": "/api/get-notification-config",
+   "status": 200,
+   "body": {
+    "config": {
+     "auto_request_permission": false,
+     "bark_action": "url",
+     "bark_call": true,
+     "bark_device_key": "device-key",
+     "bark_enabled": true,
+     "bark_group": "agents",
+     "bark_icon": "https://example.test/icon.png",
+     "bark_image": "https://example.test/image.png",
+     "bark_is_archive": "always",
+     "bark_level": "timeSensitive",
+     "bark_markdown": true,
+     "bark_retract": true,
+     "bark_sound": "alarm",
+     "bark_subtitle": "sub",
+     "bark_timeout": 10,
+     "bark_ttl": 3600,
+     "bark_url": "https://bark.example.test/push",
+     "bark_url_template": "{base_url}/?task_id={task_id}",
+     "bark_volume": 7,
+     "debug": false,
+     "enabled": true,
+     "macos_native_enabled": true,
+     "mobile_optimized": true,
+     "mobile_vibrate": false,
+     "retry_count": 3,
+     "retry_delay": 2,
+     "sound_enabled": true,
+     "sound_file": "deng",
+     "sound_mute": false,
+     "sound_volume": 55,
+     "system_enabled": false,
+     "web_enabled": true,
+     "web_icon": "default",
+     "web_timeout": 7000
+    },
+    "status": "success"
+   }
+  },
+  {
+   "type": "WriteReply",
+   "label": "notification config saved",
+   "method": "POST",
+   "path": "/api/update-notification-config",
+   "status": 200,
+   "body": {
+    "message": "Notification config updated",
+    "status": "success"
+   }
+  },
+  {
+   "type": "WriteReply",
+   "label": "notification config refused",
+   "method": "POST",
+   "path": "/api/update-notification-config",
+   "status": 400,
+   "body": {
+    "error": "invalid_value",
+    "fields": [
+     "bark_level"
+    ],
+    "message": "Invalid value for: bark_level",
+    "status": "error"
+   }
+  },
+  {
+   "type": "FeedbackPromptsResponse",
+   "label": "defaults",
+   "method": "GET",
+   "path": "/api/get-feedback-prompts",
+   "status": 200,
+   "body": {
+    "config": {
+     "frontend_countdown": 240,
+     "prompt_suffix": "\n请积极调用 interactive_feedback 工具",
+     "prompt_suffix_presets": [],
+     "resubmit_followups": [],
+     "resubmit_mode": "escalate",
+     "resubmit_prompt": "请立即调用 interactive_feedback 工具"
+    },
+    "meta": {
+     "config_file": "<state>/config.toml",
+     "override_env": "AI_INTERVENTION_AGENT_CONFIG_FILE"
+    },
+    "status": "success"
+   }
+  },
+  {
+   "type": "FeedbackPromptsResponse",
+   "label": "after a save",
+   "method": "GET",
+   "path": "/api/get-feedback-prompts",
+   "status": 200,
+   "body": {
+    "config": {
+     "frontend_countdown": 123,
+     "prompt_suffix": "\nsuffix",
+     "prompt_suffix_presets": [
+      {
+       "label": "Plan",
+       "phase": "plan",
+       "suffix": "Plan first"
+      },
+      {
+       "label": "Fix",
+       "phase": "",
+       "suffix": ""
+      }
+     ],
+     "resubmit_followups": [
+      "one",
+      "two"
+     ],
+     "resubmit_mode": "rotate",
+     "resubmit_prompt": "again"
+    },
+    "meta": {
+     "config_file": "<state>/config.toml",
+     "override_env": "AI_INTERVENTION_AGENT_CONFIG_FILE"
+    },
+    "status": "success"
+   }
+  },
+  {
+   "type": "WriteReply",
+   "label": "feedback config refused",
+   "method": "POST",
+   "path": "/api/update-feedback-config",
+   "status": 400,
+   "body": {
+    "error": "invalid_value",
+    "fields": [
+     "frontend_countdown"
+    ],
+    "message": "Invalid value for: frontend_countdown",
+    "status": "error"
+   }
+  },
+  {
+   "type": "WriteReply",
+   "label": "feedback config saved",
+   "method": "POST",
+   "path": "/api/update-feedback-config",
+   "status": 200,
+   "body": {
+    "message": "反馈配置已更新",
+    "status": "success"
+   }
+  },
+  {
+   "type": "WriteReply",
+   "label": "feedback config reset",
+   "method": "POST",
+   "path": "/api/reset-feedback-config",
+   "status": 200,
+   "body": {
+    "defaults": {
+     "backend_max_wait": 600,
+     "frontend_countdown": 240,
+     "local_image_dirs": [
+      "auto"
+     ],
+     "prompt_suffix": "\n请积极调用 interactive_feedback 工具",
+     "prompt_suffix_presets": [],
+     "resubmit_followups": [],
+     "resubmit_mode": "escalate",
+     "resubmit_prompt": "请立即调用 interactive_feedback 工具",
+     "skill_dirs": [
+      "auto"
+     ]
+    },
+    "message": "反馈配置已重置为默认值",
+    "status": "success"
+   }
+  },
+  {
+   "type": "WriteReply",
+   "label": "language saved",
+   "method": "POST",
+   "path": "/api/update-language",
+   "status": 200,
+   "body": {
+    "language": "en",
+    "status": "success"
+   }
+  },
+  {
+   "type": "WriteReply",
+   "label": "language refused",
+   "method": "POST",
+   "path": "/api/update-language",
+   "status": 400,
+   "body": {
+    "message": "不支持的语言: fr",
+    "status": "error"
+   }
+  },
+  {
+   "type": "WriteReply",
+   "label": "bark test refused",
+   "method": "POST",
+   "path": "/api/test-bark",
+   "status": 400,
+   "body": {
+    "message": "Device Key cannot be empty",
+    "status": "error"
+   }
+  },
+  {
+   "type": "WriteReply",
+   "label": "close",
+   "method": "POST",
+   "path": "/api/close",
+   "status": 200,
+   "body": {
+    "message": "Server is shutting down",
+    "status": "success"
+   }
+  },
+  {
+   "type": "OpenConfigFileInfo",
+   "label": "info",
+   "method": "GET",
+   "path": "/api/system/open-config-file/info",
+   "status": 200,
+   "body": {
+    "allowed_paths": [
+     "<state>/config.toml",
+     "<repo>/config.toml.default"
+    ],
+    "editor": "cursor",
+    "editor_available": true,
+    "primary_path": "<state>/config.toml",
+    "success": true,
+    "system_fallback_available": true
+   }
+  },
+  {
+   "type": "OpenConfigFileResult",
+   "label": "opened",
+   "method": "POST",
+   "path": "/api/system/open-config-file",
+   "status": 200,
+   "body": {
+    "editor": "cursor",
+    "path": "<state>/config.toml",
+    "success": true
+   }
+  },
+  {
+   "type": "NetworkBaseUrlStatus",
+   "label": "loopback",
+   "method": "GET",
+   "path": "/api/system/network-base-url-status",
+   "status": 200,
+   "body": {
+    "effective_base_url": "http://127.0.0.1:19377",
+    "external_safe_base_url": "",
+    "is_loopback": true,
+    "port": 19377,
+    "recommendation": "configure_external_base_url",
+    "success": true,
+    "suggested_lan_base_url": "http://192.0.2.7:19377"
+   }
+  },
+  {
+   "type": "SuccessReply",
+   "label": "ios banner dismissed",
+   "method": "POST",
+   "path": "/api/system/ios-a2hs-dismiss",
+   "status": 200,
+   "body": {
+    "success": true
+   }
+  },
+  {
+   "type": "SkillsResponse",
+   "label": "demo skills",
+   "method": "GET",
+   "path": "/api/skills",
+   "status": 200,
+   "body": {
+    "skills": [
+     {
+      "description": "A skill for the vectors",
+      "insert": "demo-skill",
+      "kind": "skill",
+      "name": "demo-skill",
+      "source": "~/.cursor/skills"
+     },
+     {
+      "description": "Say hello to the user.",
+      "insert": "hello",
+      "kind": "command",
+      "name": "hello",
+      "source": "~/.cursor/commands"
+     }
+    ],
+    "status": "success",
+    "truncated": false
+   }
+  },
+  {
+   "type": "ConfigResponse",
+   "label": "active task",
+   "method": "GET",
+   "path": "/api/config",
+   "status": 200,
+   "body": {
+    "auto_resubmit_timeout": 120,
+    "deadline": 1796199358.5,
+    "feedback_placeholder": null,
+    "has_content": true,
+    "header_label": "t1",
+    "initial_empty": false,
+    "iteration_label": "Round 1",
+    "language": "en",
+    "loop_id": "loop-1",
+    "loop_objective": null,
+    "loop_phase": null,
+    "persistent": true,
+    "predefined_options": [
+     "A",
+     "B"
+    ],
+    "predefined_options_defaults": [
+     true,
+     false
+    ],
+    "prompt": "# t1",
+    "prompt_html": "",
+    "remaining_time": 120,
+    "server_time": 1796199238.5,
+    "success_criteria": null,
+    "task_id": "t1"
+   }
+  },
+  {
+   "type": "ActivateResult",
+   "label": "activated",
+   "method": "POST",
+   "path": "/api/tasks/t2/activate",
+   "status": 200,
+   "body": {
+    "active_task_id": "t2",
+    "success": true
+   }
+  },
+  {
+   "type": "ActivateResult",
+   "label": "activate refused",
+   "method": "POST",
+   "path": "/api/tasks/nope/activate",
+   "status": 400,
+   "body": {
+    "error": "切换任务失败",
+    "success": false
+   }
+  },
+  {
+   "type": "SubmitResult",
+   "label": "task answered",
+   "method": "POST",
+   "path": "/api/tasks/t1/submit",
+   "status": 200,
+   "body": {
+    "message": "Reply sent",
+    "success": true
+   }
+  },
+  {
+   "type": "SubmitResult",
+   "label": "task answered twice",
+   "method": "POST",
+   "path": "/api/tasks/t1/submit",
+   "status": 409,
+   "body": {
+    "error": "task_already_answered",
+    "message": "This question was already answered. Your reply was not sent.",
+    "status": "error",
+    "success": false
+   }
+  },
+  {
+   "type": "SubmitResult",
+   "label": "task unknown",
+   "method": "POST",
+   "path": "/api/tasks/nope/submit",
+   "status": 404,
+   "body": {
+    "error": "任务不存在",
+    "success": false
+   }
+  },
+  {
+   "type": "ConfigResponse",
+   "label": "second task active",
+   "method": "GET",
+   "path": "/api/config",
+   "status": 200,
+   "body": {
+    "auto_resubmit_timeout": 120,
+    "deadline": 1796199358.5,
+    "feedback_placeholder": null,
+    "has_content": true,
+    "header_label": "t2",
+    "initial_empty": false,
+    "iteration_label": null,
+    "language": "en",
+    "loop_id": null,
+    "loop_objective": null,
+    "loop_phase": null,
+    "persistent": true,
+    "predefined_options": [
+     "A",
+     "B"
+    ],
+    "predefined_options_defaults": [
+     true,
+     false
+    ],
+    "prompt": "# t2",
+    "prompt_html": "",
+    "remaining_time": 120,
+    "server_time": 1796199238.5,
+    "success_criteria": null,
+    "task_id": "t2"
+   }
+  },
+  {
+   "type": "SubmitResult",
+   "label": "legacy route refused",
+   "method": "POST",
+   "path": "/api/submit",
+   "status": 400,
+   "body": {
+    "error": "invalid_json",
+    "message": "Request body must be valid JSON, sent with Content-Type: application/json",
+    "status": "error"
+   }
+  },
+  {
+   "type": "ConfigResponse",
+   "label": "all tasks done",
+   "method": "GET",
+   "path": "/api/config",
+   "status": 200,
+   "body": {
+    "auto_resubmit_timeout": 0,
+    "has_content": false,
+    "initial_empty": false,
+    "language": "en",
+    "persistent": true,
+    "predefined_options": [],
+    "predefined_options_defaults": [],
+    "prompt": "",
+    "prompt_html": "",
+    "task_id": null
+   }
+  }
+ ],
+ "requests": [
+  {
+   "type": "NotificationConfigUpdate",
+   "label": "page save, all keys",
+   "method": "POST",
+   "path": "/api/update-notification-config",
+   "status": 200,
+   "body": {
+    "enabled": true,
+    "webEnabled": true,
+    "webIcon": "default",
+    "webTimeout": 7000,
+    "autoRequestPermission": false,
+    "soundEnabled": true,
+    "soundFile": "deng",
+    "soundMute": false,
+    "soundVolume": 55,
+    "mobileOptimized": true,
+    "mobileVibrate": false,
+    "macosNativeEnabled": true,
+    "barkEnabled": true,
+    "barkUrl": "https://bark.example.test/push",
+    "barkDeviceKey": "device-key",
+    "barkIcon": "https://example.test/icon.png",
+    "barkAction": "url",
+    "barkUrlTemplate": "{base_url}/?task_id={task_id}",
+    "barkLevel": "timeSensitive",
+    "barkVolume": 7,
+    "barkSound": "alarm",
+    "barkCall": true,
+    "barkGroup": "agents",
+    "barkIsArchive": "always",
+    "barkTtl": 3600,
+    "barkSubtitle": "sub",
+    "barkImage": "https://example.test/image.png",
+    "barkMarkdown": true,
+    "barkRetract": true
+   }
+  },
+  {
+   "type": "NotificationConfigUpdate",
+   "label": "one key",
+   "method": "POST",
+   "path": "/api/update-notification-config",
+   "status": 200,
+   "body": {
+    "soundVolume": 20
+   }
+  },
+  {
+   "type": "FeedbackConfigUpdate",
+   "label": "all keys",
+   "method": "POST",
+   "path": "/api/update-feedback-config",
+   "status": 200,
+   "body": {
+    "frontend_countdown": 123,
+    "resubmit_prompt": "again",
+    "prompt_suffix": "\nsuffix",
+    "resubmit_followups": [
+     "one",
+     "two"
+    ],
+    "resubmit_mode": "rotate",
+    "prompt_suffix_presets": [
+     {
+      "phase": "plan",
+      "label": "Plan",
+      "suffix": "Plan first"
+     },
+     {
+      "phase": "",
+      "label": "Fix",
+      "suffix": ""
+     }
+    ]
+   }
+  },
+  {
+   "type": "FeedbackConfigUpdate",
+   "label": "one key",
+   "method": "POST",
+   "path": "/api/update-feedback-config",
+   "status": 200,
+   "body": {
+    "frontend_countdown": 30
+   }
+  },
+  {
+   "type": "LanguageUpdate",
+   "label": "language",
+   "method": "POST",
+   "path": "/api/update-language",
+   "status": 200,
+   "body": {
+    "language": "zh-TW"
+   }
+  },
+  {
+   "type": "BarkTestRequest",
+   "label": "empty key",
+   "method": "POST",
+   "path": "/api/test-bark",
+   "status": 400,
+   "body": {
+    "bark_url": "https://api.day.app/push",
+    "bark_device_key": "",
+    "bark_icon": "",
+    "bark_action": "none",
+    "bark_url_template": "{base_url}/?task_id={task_id}",
+    "bark_level": "default",
+    "bark_volume": 5,
+    "bark_sound": "",
+    "bark_call": false,
+    "bark_group": "",
+    "bark_is_archive": "default",
+    "bark_ttl": 0,
+    "bark_subtitle": "",
+    "bark_image": "",
+    "bark_markdown": false
+   }
+  }
+ ]
+}

@@ -5,6 +5,8 @@ use aiia_contract::{Layout, coverage, mcp, suite};
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 
+mod ui;
+
 /// Build and verification tasks.
 #[derive(Debug, Parser)]
 #[command(name = "xtask")]
@@ -20,6 +22,21 @@ enum Task {
     /// The golden contract between the Python oracle and the Rust server.
     #[command(subcommand)]
     Contract(Contract),
+    /// Build the WebAssembly page: cargo, wasm-bindgen, wasm-opt, the loader, `.br` and `.gz`.
+    BuildUi {
+        /// Write the files here instead of `crates/ai-intervention-agent/assets/wasm`.
+        #[arg(long)]
+        out_dir: Option<PathBuf>,
+    },
+    /// Print the brotli size of the built page files and fail above the budget.
+    SizeGate {
+        /// Read the files from here instead of `crates/ai-intervention-agent/assets/wasm`.
+        #[arg(long)]
+        dir: Option<PathBuf>,
+        /// The budget for all the files together, in kilobytes of 1000 bytes.
+        #[arg(long, default_value_t = ui::BUDGET_KB)]
+        budget_kb: u64,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -86,6 +103,10 @@ fn main() -> Result<()> {
         }) => mcp_verify(&filter, verbose, slow, binary)?,
         Task::Contract(Contract::Coverage) => show_coverage()?,
         Task::Contract(Contract::Routes) => dump_routes()?,
+        Task::BuildUi { out_dir } => ui::build_ui(&Layout::discover()?.root, out_dir)?,
+        Task::SizeGate { dir, budget_kb } => {
+            ui::size_gate(&Layout::discover()?.root, dir, budget_kb)?;
+        }
     }
     Ok(())
 }

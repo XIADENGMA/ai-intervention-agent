@@ -87,6 +87,7 @@ dependencies = [
 name = "aiia-types"
 version = "1.9.2"
 dependencies = [
+ "aiia-contract",
  "serde",
  "serde_json",
 ]
@@ -95,10 +96,17 @@ dependencies = [
 name = "aiia-ui"
 version = "1.9.2"
 dependencies = [
+ "aiia-contract",
  "aiia-types",
+ "aiia-ui-core",
+ "aiia-ui-web",
+ "futures-util",
  "js-sys",
  "leptos",
+ "serde",
+ "serde_json",
  "wasm-bindgen",
+ "wasm-bindgen-futures",
  "web-sys",
 ]
 
@@ -106,6 +114,7 @@ dependencies = [
 name = "aiia-ui-core"
 version = "1.9.2"
 dependencies = [
+ "aiia-contract",
  "aiia-types",
  "serde",
  "serde_json",
@@ -130,8 +139,13 @@ dependencies = [
 name = "aiia-ui-web"
 version = "1.9.2"
 dependencies = [
+ "aiia-contract",
  "js-sys",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
  "wasm-bindgen",
+ "wasm-bindgen-futures",
  "web-sys",
 ]
 
@@ -4194,9 +4208,13 @@ version = "1.9.2"
 dependencies = [
  "aiia-contract",
  "anyhow",
+ "brotli",
  "clap",
+ "flate2",
  "serde",
  "serde_json",
+ "sha2 0.11.3",
+ "tempfile",
 ]
 
 [[package]]
