@@ -294,12 +294,12 @@ fn complain(line: &str) {
     let _ = writeln!(io::stderr().lock(), "{line}");
 }
 
-/// `signal.signal(SIGTERM, ...)` of Python, and its SIGINT, which already raised
-/// `KeyboardInterrupt`: the first one asks the server to stop, and the rest of the process
-/// follows its normal way out. They are set up before the ready line, so a process that is
-/// asked to stop at the very start still stops by the same way.
+/// Make SIGINT and SIGTERM ask the server to stop. Python does the same: its SIGTERM handler
+/// raises `KeyboardInterrupt`, which SIGINT raises anyway, and `run` then leaves through its
+/// normal way out. The handlers are set before the ready line. A stop that comes while the
+/// server is still starting is kept, and the server stops as soon as it runs.
 #[cfg(unix)]
-fn forward_stop_signals(state: &AppState) {
+pub fn forward_stop_signals(state: &AppState) {
     use tokio::signal::unix::{SignalKind, signal};
 
     let (mut interrupt, mut terminate) = match (
@@ -322,8 +322,9 @@ fn forward_stop_signals(state: &AppState) {
     });
 }
 
+/// Ctrl-C is the only stop signal that other systems send to a console program.
 #[cfg(not(unix))]
-fn forward_stop_signals(state: &AppState) {
+pub fn forward_stop_signals(state: &AppState) {
     let state = state.clone();
     tokio::spawn(async move {
         let _ = tokio::signal::ctrl_c().await;
