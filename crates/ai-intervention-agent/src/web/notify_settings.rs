@@ -22,7 +22,7 @@ use crate::config::prompt_switching::{
     normalize_resubmit_mode, normalize_suffix_presets,
 };
 use crate::config::pyint::parse_int;
-use crate::config::pyrepr::py_str;
+use crate::config::pyrepr::{py_str, py_truthy};
 use crate::config::utils::{clamp_value, truncate_string};
 use crate::constants::{
     AUTO_RESUBMIT_TIMEOUT_DEFAULT, AUTO_RESUBMIT_TIMEOUT_MAX, AUTO_RESUBMIT_TIMEOUT_MIN,
@@ -604,11 +604,32 @@ pub fn plan_feedback_update(
     }
 }
 
+/// The prompt `key` of the section, cut to the limit. Blank and missing mean `default`, and so
+/// does any falsy value, because Python tests `not value` before it calls `strip`. `None` is the
+/// exception that Python raises for a truthy value that is no text.
+fn stored_prompt(section: &Map<String, Value>, key: &str, default: &str) -> Option<String> {
+    let raw = match section.get(key) {
+        None => None,
+        Some(Value::String(text)) => Some(text.as_str()),
+        Some(other) if !py_truthy(other) => None,
+        Some(_) => return None,
+    };
+    Some(truncate_string(
+        raw,
+        PROMPT_TEXT_MAX_LENGTH,
+        &format!("feedback.{key}"),
+        Some(default),
+        true,
+    ))
+}
+
 /// The `config` of `GET /api/get-feedback-prompts`, from the feedback section.
 ///
 /// The prompts are read like the MCP process reads them, so the settings page shows what the
 /// loop uses: a blank prompt is the default one, and the lists and the mode are normalized.
-pub fn feedback_prompts(section: &Map<String, Value>) -> Value {
+/// `None` when a prompt of the section is no text, which Python cannot cut to length: the route
+/// answers `500`. The config never holds such a value, because it reads the section as text.
+pub fn feedback_prompts(section: &Map<String, Value>) -> Option<Value> {
     let raw_countdown = section
         .get("frontend_countdown")
         .or_else(|| section.get("auto_resubmit_timeout"));
@@ -617,25 +638,16 @@ pub fn feedback_prompts(section: &Map<String, Value>) -> Value {
         .and_then(|seconds| i64::try_from(seconds).ok())
         .unwrap_or(AUTO_RESUBMIT_TIMEOUT_DEFAULT);
     let defaults = FeedbackConfig::default();
-    let text = |key: &str, default: &str| {
-        truncate_string(
-            section.get(key).and_then(Value::as_str),
-            PROMPT_TEXT_MAX_LENGTH,
-            &format!("feedback.{key}"),
-            Some(default),
-            true,
-        )
-    };
     let null = Value::Null;
     let get = |key: &str| section.get(key).unwrap_or(&null);
-    json!({
+    Some(json!({
         "frontend_countdown": countdown,
-        "resubmit_prompt": text("resubmit_prompt", &defaults.resubmit_prompt),
-        "prompt_suffix": text("prompt_suffix", &defaults.prompt_suffix),
+        "resubmit_prompt": stored_prompt(section, "resubmit_prompt", &defaults.resubmit_prompt)?,
+        "prompt_suffix": stored_prompt(section, "prompt_suffix", &defaults.prompt_suffix)?,
         "resubmit_followups": normalize_resubmit_followups(get("resubmit_followups")),
         "resubmit_mode": normalize_resubmit_mode(get("resubmit_mode")),
         "prompt_suffix_presets": normalize_suffix_presets(get("prompt_suffix_presets")),
-    })
+    }))
 }
 
 /// The `defaults` of `POST /api/reset-feedback-config`: the nine settings that the reset puts
