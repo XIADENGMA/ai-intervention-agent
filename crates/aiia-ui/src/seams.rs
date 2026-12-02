@@ -14,8 +14,10 @@ use std::future::Future;
 use std::pin::Pin;
 use std::rc::Rc;
 
+use aiia_ui_core::board::Input;
 use aiia_ui_core::lang::Lang;
 use aiia_ui_core::status::StatusKind;
+use aiia_ui_web::http::FilePart;
 use serde_json::{Map, Value};
 
 use crate::i18n::SwitchEvent;
@@ -33,6 +35,11 @@ pub type SwitchHook = Box<dyn Fn(&SwitchEvent)>;
 /// Show a short message to the user. Owner: S1. JS: `showStatus` (`app.js:1188`).
 pub trait Status {
     fn status(&self, message: &str, kind: StatusKind);
+
+    /// Hide the message of the task page and leave the one of the waiting page. JS:
+    /// `hideInlineStatus` (`app.js:1244`). Added by S4, which calls it when an answer starts. The
+    /// default does nothing, so a service that has no such box needs no change.
+    fn hide_inline(&self) {}
 }
 
 /// Look up a translation. Owner: S1. JS: `window.AIIA_I18N.t`.
@@ -126,9 +133,12 @@ pub trait Images {
     fn count(&self) -> usize;
 }
 
-/// The countdown of a task. Owner: S4. JS: `startTaskCountdown` (`multi_task.js:3488`).
+/// The countdown of a task. Owner: S4. JS: `_clearTaskCountdown` (`multi_task.js:3323`) and the
+/// read of `__aiiaTypingAutoExtendBlocked`.
+///
+/// S4 dropped `start` (`startTaskCountdown`, `multi_task.js:3488`). The board starts a countdown
+/// when it applies a list, and no page code starts one by hand.
 pub trait Countdown {
-    fn start(&self, id: &TaskId, remaining_s: f64, total_s: Option<f64>);
     fn stop(&self, id: &TaskId);
     fn extend_blocked(&self, id: &TaskId) -> bool;
 }
@@ -164,6 +174,87 @@ pub trait Animations {
     fn reactivate(&self);
 }
 
+/// The files of an answer, once none is being compressed. Owner: S6. JS: `waitForImageProcessing`
+/// over `selectedImages` (`app.js:1859`) and over `collectImagesForTask` (`multi_task.js:3575`).
+/// Added by S4.
+///
+/// The list keeps the place of every image. An image without a file, and one that the wait
+/// dropped, is `None`. The form names each file by its place, `image_<index>`.
+pub trait AnswerImages {
+    /// The images of the composer.
+    fn composer_files(&self) -> LocalFuture<Vec<Option<FilePart>>>;
+    /// The images of a task: the composer's for the task on screen, the ones saved for it for a
+    /// task in the background.
+    fn task_files(&self, id: &TaskId) -> LocalFuture<Vec<Option<FilePart>>>;
+}
+
+/// The counter under the answer box. Owner: S5. JS: `refreshFeedbackCharCounter`
+/// (`multi_task.js:421`). Added by S4, which calls it after the box was emptied.
+pub trait CharCounter {
+    fn refresh(&self);
+}
+
+/// Read the task list now. Owner: S2. JS: `refreshTasksList` (`multi_task.js:3989`). Added by S4,
+/// which reads the list after an answer.
+pub trait TaskList {
+    fn refresh(&self) -> LocalFuture<()>;
+}
+
+/// Show a task, and ask for the focus of the answer box. Owner: S3. JS: `switchTask`
+/// (`multi_task.js:2723`) and `requestFeedbackInputFocus` (`:4009`). Added by S4, which moves on
+/// to the next task after an answer.
+pub trait TaskSwitcher {
+    fn switch_to(&self, id: &TaskId);
+    fn request_input_focus(&self);
+}
+
+/// The two pages of the shell. Owner: S1, for the part of `app.js` that no slice took. JS:
+/// `showContentPage` and `showNoContentPage` (`app.js:1116-1146`). Added by S4, whose closed card
+/// is shown on the waiting page.
+pub trait Pages {
+    fn show_content(&self);
+    fn show_no_content(&self);
+}
+
+/// The task board, as the slice that drives it offers it. Owner: S2. Added by S4, which feeds it
+/// the answers of the requests that its effects started.
+pub trait BoardPort {
+    /// Give the board one input and carry out the effects that come back, in order.
+    fn send(&self, input: Input);
+    /// The server refused more typing extensions for the task. JS:
+    /// `__aiiaTypingAutoExtendBlocked[id]`.
+    fn extend_blocked(&self, id: &TaskId) -> bool;
+}
+
+/// The "service stopped" card. Owner: S4. JS: `leaveClosedTerminalState` and the `_closedCard`
+/// test of `showNoContentPage` (`app.js:1128`, `:2162`). The pages call it: `show_content` leaves
+/// the card first, and `show_no_content` keeps the buttons hidden while the card is up.
+pub trait ClosedCardControl {
+    /// The card is up.
+    fn is_up(&self) -> bool;
+    /// Put back what the card replaced. Gives `false` when no card was up.
+    fn leave(&self) -> bool;
+}
+
+/// The large picture. Owner: S6. JS: the `Escape` shortcut of `keyboard-shortcuts.js:199`, which
+/// reads the class `show` of `#image-modal` and calls `closeImageModal`. Added by S4.
+pub trait ImageModal {
+    fn is_open(&self) -> bool;
+    fn close(&self);
+}
+
+/// Insert the clipboard into the answer as a code block. Owner: S5. JS: `insertCodeFromClipboard`.
+/// Added by S4, which binds the keys and the button.
+pub trait CodeInsert {
+    fn insert_from_clipboard(&self);
+}
+
+/// Send a test notification. Owner: S8. JS: `testNotification` (`app.js:2350`). Added by S4, which
+/// binds the key.
+pub trait TestNotify {
+    fn send(&self);
+}
+
 /// The implementations that slices have registered. A slot that no slice has filled holds a
 /// double that records its calls, so a call into a slice that has not landed is visible in a test
 /// and does nothing in the page.
@@ -184,6 +275,16 @@ pub struct Seams {
     pub theme: Rc<dyn ThemeControl>,
     pub help: Rc<dyn ShortcutHelp>,
     pub animations: Rc<dyn Animations>,
+    pub answer_images: Rc<dyn AnswerImages>,
+    pub char_counter: Rc<dyn CharCounter>,
+    pub task_list: Rc<dyn TaskList>,
+    pub task_switcher: Rc<dyn TaskSwitcher>,
+    pub pages: Rc<dyn Pages>,
+    pub board: Rc<dyn BoardPort>,
+    pub closed_card: Rc<dyn ClosedCardControl>,
+    pub image_modal: Rc<dyn ImageModal>,
+    pub code_insert: Rc<dyn CodeInsert>,
+    pub test_notify: Rc<dyn TestNotify>,
 }
 
 impl Seams {
@@ -205,6 +306,16 @@ impl Seams {
             theme: Rc::new(doubles::RecordingThemeControl::default()),
             help: Rc::new(doubles::RecordingShortcutHelp::default()),
             animations: Rc::new(doubles::RecordingAnimations::default()),
+            answer_images: Rc::new(doubles::FakeAnswerImages::default()),
+            char_counter: Rc::new(doubles::RecordingCharCounter::default()),
+            task_list: Rc::new(doubles::RecordingTaskList::default()),
+            task_switcher: Rc::new(doubles::RecordingTaskSwitcher::default()),
+            pages: Rc::new(doubles::RecordingPages::default()),
+            board: Rc::new(doubles::RecordingBoard::default()),
+            closed_card: Rc::new(doubles::FakeClosedCard::default()),
+            image_modal: Rc::new(doubles::FakeImageModal::default()),
+            code_insert: Rc::new(doubles::RecordingCodeInsert::default()),
+            test_notify: Rc::new(doubles::RecordingTestNotify::default()),
         }
     }
 }
@@ -243,11 +354,17 @@ pub mod doubles {
     #[derive(Debug, Default)]
     pub struct RecordingStatus {
         pub messages: RefCell<Vec<(String, StatusKind)>>,
+        /// How often the task page's message was asked to hide.
+        pub hides: Cell<u32>,
     }
 
     impl Status for RecordingStatus {
         fn status(&self, message: &str, kind: StatusKind) {
             self.messages.borrow_mut().push((message.to_owned(), kind));
+        }
+
+        fn hide_inline(&self) {
+            self.hides.set(self.hides.get() + 1);
         }
     }
 
@@ -467,11 +584,6 @@ pub mod doubles {
     }
 
     impl Countdown for FakeCountdown {
-        fn start(&self, id: &TaskId, remaining_s: f64, total_s: Option<f64>) {
-            self.calls
-                .push(format!("start {id} {remaining_s} {total_s:?}"));
-        }
-
         fn stop(&self, id: &TaskId) {
             self.calls.push(format!("stop {id}"));
         }
@@ -551,6 +663,155 @@ pub mod doubles {
 
         fn reactivate(&self) {
             self.calls.push("reactivate");
+        }
+    }
+
+    /// The files of the composer and of each task, as a test set them.
+    #[derive(Debug, Default)]
+    pub struct FakeAnswerImages {
+        pub composer: RefCell<Vec<Option<FilePart>>>,
+        pub by_task: RefCell<HashMap<TaskId, Vec<Option<FilePart>>>>,
+        pub calls: Calls,
+    }
+
+    impl AnswerImages for FakeAnswerImages {
+        fn composer_files(&self) -> LocalFuture<Vec<Option<FilePart>>> {
+            self.calls.push("composer_files");
+            Box::pin(std::future::ready(self.composer.borrow().clone()))
+        }
+
+        fn task_files(&self, id: &TaskId) -> LocalFuture<Vec<Option<FilePart>>> {
+            self.calls.push(format!("task_files {id}"));
+            let files = self.by_task.borrow().get(id).cloned().unwrap_or_default();
+            Box::pin(std::future::ready(files))
+        }
+    }
+
+    #[derive(Debug, Default)]
+    pub struct RecordingCharCounter {
+        pub calls: Calls,
+    }
+
+    impl CharCounter for RecordingCharCounter {
+        fn refresh(&self) {
+            self.calls.push("refresh");
+        }
+    }
+
+    #[derive(Debug, Default)]
+    pub struct RecordingTaskList {
+        pub calls: Calls,
+    }
+
+    impl TaskList for RecordingTaskList {
+        fn refresh(&self) -> LocalFuture<()> {
+            self.calls.push("refresh");
+            Box::pin(std::future::ready(()))
+        }
+    }
+
+    #[derive(Debug, Default)]
+    pub struct RecordingTaskSwitcher {
+        pub calls: Calls,
+    }
+
+    impl TaskSwitcher for RecordingTaskSwitcher {
+        fn switch_to(&self, id: &TaskId) {
+            self.calls.push(format!("switch_to {id}"));
+        }
+
+        fn request_input_focus(&self) {
+            self.calls.push("request_input_focus");
+        }
+    }
+
+    #[derive(Debug, Default)]
+    pub struct RecordingPages {
+        pub calls: Calls,
+    }
+
+    impl Pages for RecordingPages {
+        fn show_content(&self) {
+            self.calls.push("show_content");
+        }
+
+        fn show_no_content(&self) {
+            self.calls.push("show_no_content");
+        }
+    }
+
+    /// Keeps every input that it was given, and answers `extend_blocked` from a set.
+    #[derive(Debug, Default)]
+    pub struct RecordingBoard {
+        pub inputs: RefCell<Vec<Input>>,
+        pub blocked: RefCell<HashSet<TaskId>>,
+    }
+
+    impl BoardPort for RecordingBoard {
+        fn send(&self, input: Input) {
+            self.inputs.borrow_mut().push(input);
+        }
+
+        fn extend_blocked(&self, id: &TaskId) -> bool {
+            self.blocked.borrow().contains(id)
+        }
+    }
+
+    /// A card that is up or not, as a test set it, and the calls of `leave`.
+    #[derive(Debug, Default)]
+    pub struct FakeClosedCard {
+        pub up: Cell<bool>,
+        pub left: Cell<u32>,
+    }
+
+    impl ClosedCardControl for FakeClosedCard {
+        fn is_up(&self) -> bool {
+            self.up.get()
+        }
+
+        fn leave(&self) -> bool {
+            self.left.set(self.left.get() + 1);
+            self.up.replace(false)
+        }
+    }
+
+    /// A large picture that is open or not, as a test set it.
+    #[derive(Debug, Default)]
+    pub struct FakeImageModal {
+        pub open: Cell<bool>,
+        pub closed: Cell<u32>,
+    }
+
+    impl ImageModal for FakeImageModal {
+        fn is_open(&self) -> bool {
+            self.open.get()
+        }
+
+        fn close(&self) {
+            self.closed.set(self.closed.get() + 1);
+            self.open.set(false);
+        }
+    }
+
+    #[derive(Debug, Default)]
+    pub struct RecordingCodeInsert {
+        pub calls: Calls,
+    }
+
+    impl CodeInsert for RecordingCodeInsert {
+        fn insert_from_clipboard(&self) {
+            self.calls.push("insert_from_clipboard");
+        }
+    }
+
+    #[derive(Debug, Default)]
+    pub struct RecordingTestNotify {
+        pub calls: Calls,
+    }
+
+    impl TestNotify for RecordingTestNotify {
+        fn send(&self) {
+            self.calls.push("send");
         }
     }
 }
@@ -665,8 +926,8 @@ mod tests {
         countdown.blocked.borrow_mut().insert(TaskId::from("t"));
         assert!(countdown.extend_blocked(&TaskId::from("t")));
         assert!(!countdown.extend_blocked(&TaskId::from("u")));
-        countdown.start(&TaskId::from("t"), 12.5, None);
-        assert_eq!(countdown.calls.all(), ["start t 12.5 None"]);
+        countdown.stop(&TaskId::from("t"));
+        assert_eq!(countdown.calls.all(), ["stop t"]);
 
         let images = FakeImages::default();
         images.by_task.borrow_mut().insert(
@@ -708,5 +969,85 @@ mod tests {
         );
         let seams = Seams::doubles();
         seams.animations.retire();
+    }
+
+    #[test]
+    fn the_answer_doubles_hand_back_what_a_test_set() {
+        use futures_util::FutureExt;
+        let images = FakeAnswerImages::default();
+        images
+            .composer
+            .borrow_mut()
+            .extend([Some(FilePart::Named("a.png".into())), None]);
+        images.by_task.borrow_mut().insert(
+            TaskId::from("t"),
+            vec![Some(FilePart::Named("b.png".into()))],
+        );
+        let composer = images.composer_files().now_or_never().expect("it is ready");
+        assert_eq!(composer.len(), 2);
+        assert!(composer[1].is_none());
+        let task = images
+            .task_files(&TaskId::from("t"))
+            .now_or_never()
+            .expect("it is ready");
+        assert_eq!(task[0].as_ref().map(FilePart::name), Some("b.png".into()));
+        assert!(
+            images
+                .task_files(&TaskId::from("u"))
+                .now_or_never()
+                .expect("it is ready")
+                .is_empty()
+        );
+        assert_eq!(
+            images.calls.all(),
+            ["composer_files", "task_files t", "task_files u"]
+        );
+    }
+
+    #[test]
+    fn the_page_doubles_keep_the_order_of_their_calls() {
+        use futures_util::FutureExt;
+        let switcher = RecordingTaskSwitcher::default();
+        switcher.switch_to(&TaskId::from("b"));
+        switcher.request_input_focus();
+        assert_eq!(switcher.calls.all(), ["switch_to b", "request_input_focus"]);
+
+        let list = RecordingTaskList::default();
+        list.refresh().now_or_never().expect("it is ready");
+        assert_eq!(list.calls.all(), ["refresh"]);
+
+        let pages = RecordingPages::default();
+        pages.show_no_content();
+        pages.show_content();
+        assert_eq!(pages.calls.all(), ["show_no_content", "show_content"]);
+
+        let card = FakeClosedCard::default();
+        assert!(!card.leave(), "no card was up");
+        card.up.set(true);
+        assert!(card.is_up());
+        assert!(card.leave());
+        assert!(!card.is_up());
+        assert_eq!(card.left.get(), 2);
+
+        let modal = FakeImageModal::default();
+        modal.open.set(true);
+        modal.close();
+        assert!(!modal.is_open());
+        assert_eq!(modal.closed.get(), 1);
+    }
+
+    #[test]
+    fn the_board_double_keeps_every_input_and_answers_the_blocked_set() {
+        let board = RecordingBoard::default();
+        board.send(Input::ClearCountdown {
+            task_id: "t".into(),
+        });
+        board.blocked.borrow_mut().insert(TaskId::from("t"));
+        assert!(board.extend_blocked(&TaskId::from("t")));
+        assert!(!board.extend_blocked(&TaskId::from("u")));
+        assert_eq!(board.inputs.borrow().len(), 1);
+        let status = RecordingStatus::default();
+        status.hide_inline();
+        assert_eq!(status.hides.get(), 1);
     }
 }

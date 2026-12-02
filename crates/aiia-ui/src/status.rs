@@ -180,6 +180,10 @@ impl Status for StatusLine {
     fn status(&self, message: &str, kind: StatusKind) {
         self.show(message, kind);
     }
+
+    fn hide_inline(&self) {
+        StatusLine::hide_inline(self);
+    }
 }
 
 /// The status line in the page: the two inline boxes and the pill.

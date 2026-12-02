@@ -84,6 +84,21 @@ impl Drop for Listener {
     }
 }
 
+/// The `keyCode` that a browser reports for a key that an input method took. Safari still reports
+/// it for the key that ends a composition, after `isComposing` has turned false.
+pub const IME_KEY_CODE: u32 = 229;
+
+/// A key that belongs to an input method. Every key handler of the page returns on it first, so an
+/// Enter that confirms a candidate never submits, sends or picks.
+pub fn is_ime_key(event: &web_sys::KeyboardEvent) -> bool {
+    is_ime(event.is_composing(), event.key_code())
+}
+
+/// The rule of [`is_ime_key`] over the two values that it reads.
+pub fn is_ime(is_composing: bool, key_code: u32) -> bool {
+    is_composing || key_code == IME_KEY_CODE
+}
+
 /// Fire `new CustomEvent(name, { detail })` at `target`, as the page does for `aiia:langchange`.
 /// The result is `false` when a listener called `preventDefault`.
 pub fn dispatch_custom(
@@ -98,4 +113,17 @@ pub fn dispatch_custom(
     target
         .dispatch_event(&event)
         .map_err(|error| WebError::from_js(&error))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_composing_key_and_the_code_229_belong_to_the_input_method() {
+        assert!(is_ime(true, 13));
+        assert!(is_ime(false, IME_KEY_CODE));
+        assert!(is_ime(true, IME_KEY_CODE));
+        assert!(!is_ime(false, 13));
+    }
 }

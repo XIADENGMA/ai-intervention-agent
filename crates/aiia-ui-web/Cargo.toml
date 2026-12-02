@@ -23,6 +23,7 @@ workspace = true
 features = [
   "AbortController",
   "AbortSignal",
+  "Blob",
   "BroadcastChannel",
   "CssStyleDeclaration",
   "CustomEvent",
@@ -34,6 +35,7 @@ features = [
   "EventSource",
   "EventSourceInit",
   "EventTarget",
+  "File",
   "FocusOptions",
   "FormData",
   "Headers",

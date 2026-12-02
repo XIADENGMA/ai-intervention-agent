@@ -9,11 +9,10 @@
 //! A text that the old page writes with `t(key)` is a [`Said::Key`], so the caller translates it.
 //! A text that came from the server is a [`Said::Text`] and is shown as it is.
 
-use aiia_types::{ExtendReason, ExtendRequest, Task};
+use aiia_types::{ExtendReason, ExtendRequest};
 use serde_json::{Map, Value};
 
 use crate::countdown::TYPING_EXTEND_SECONDS;
-use crate::task_diff::is_open;
 use crate::{js, jscompat};
 
 /// The wait for the answer to a submit (`fetchWithTimeout(..., 30000)`).
@@ -153,14 +152,21 @@ pub fn typing_extend_request() -> ExtendRequest {
     }
 }
 
-/// `findFirstOpenTask(tasks, answered)`: the first task that is not completed and is not the one
-/// that was just answered. The answered task stays in the list until the next read, so it must
-/// be skipped.
-pub fn next_open_task<'a>(tasks: &'a [Task], answered: &str) -> Option<&'a Task> {
+/// `findFirstOpenTask(tasks, answered)`: the id of the first task that is not completed and is not
+/// the one that was just answered. The answered task stays in the list until the next read, so it
+/// must be skipped. `tasks` are the `(id, status)` pairs of the page's list, in order.
+pub fn next_open_task_id<'a>(
+    tasks: impl IntoIterator<Item = (&'a str, &'a str)>,
+    answered: &str,
+) -> Option<&'a str> {
     tasks
-        .iter()
-        .find(|task| is_open(task) && task.task_id != answered)
+        .into_iter()
+        .find(|(id, status)| *status != COMPLETED && *id != answered)
+        .map(|(id, _)| id)
 }
+
+/// The status that ends a task.
+const COMPLETED: &str = "completed";
 
 /// `isSubmitTargetStillCurrent`: an answer that was sent for `target` may clean up the form only
 /// while the same task is on screen. No target means that no task was on screen.

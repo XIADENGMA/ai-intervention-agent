@@ -6,12 +6,11 @@
 //! functions of `aiia_ui_core::submit`, as the page of the Rust build does.
 
 use aiia_contract::vectors::{self, Replay};
-use aiia_types::Task;
 use aiia_ui_core::js;
 use aiia_ui_core::submit::{
     ButtonOutcome, FetchFailure, Field, FieldValue, Reply, SUBMIT_TIMEOUT_MS, Said, TaskOutcome,
     answer_fields, answered_on_screen, button_outcome, classify_fetch_error, classify_http_status,
-    extend_url, failure_said, is_empty_answer, next_open_task, restored_card_text, submit_url,
+    extend_url, failure_said, is_empty_answer, next_open_task_id, restored_card_text, submit_url,
     target_still_current, task_failure_said, task_outcome, task_submit_url, typing_extend_request,
 };
 use serde_json::{Value, json};
@@ -318,19 +317,13 @@ fn the_button_decides_by_the_answer() {
     replay.finish("ui_submit button reply");
 }
 
-fn open_tasks() -> Vec<Task> {
-    [
-        ("t1", "active"),
-        ("done", "completed"),
-        ("b", "pending"),
-        ("c", "pending"),
-    ]
-    .iter()
-    .map(|(id, status)| {
-        serde_json::from_value(json!({ "task_id": id, "status": status })).expect("a task")
-    })
-    .collect()
-}
+/// The list that the recorder gave the page: the answered task, a finished one, two waiting.
+const TASKS: [(&str, &str); 4] = [
+    ("t1", "active"),
+    ("done", "completed"),
+    ("b", "pending"),
+    ("c", "pending"),
+];
 
 /// What the page of a countdown does with an answer, as far as the rules decide it.
 fn task_observed(mark: &str, case: &Value) -> Value {
@@ -356,10 +349,8 @@ fn task_observed(mark: &str, case: &Value) -> Value {
             if !stream {
                 seen["timers"] = json!([200]);
                 if on_screen {
-                    let tasks = open_tasks();
                     seen["switched"] = json!(
-                        next_open_task(&tasks, "t1")
-                            .map(|task| task.task_id.as_str())
+                        next_open_task_id(TASKS, "t1")
                             .into_iter()
                             .collect::<Vec<_>>()
                     );
