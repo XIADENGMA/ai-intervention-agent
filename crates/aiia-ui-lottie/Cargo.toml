@@ -11,6 +11,34 @@ publish = false
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
+thiserror.workspace = true
+
+# The browser side. `aiia-ui-web` will own the guards for listeners, timers and observers; until
+# it has them this crate keeps its own, and this list is the one place for its web-sys features.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen.workspace = true
+js-sys.workspace = true
+web-sys = { workspace = true, features = [
+  "AddEventListenerOptions",
+  "CanvasRenderingContext2d",
+  "CanvasWindingRule",
+  "CssStyleDeclaration",
+  "Document",
+  "DomTokenList",
+  "Element",
+  "Event",
+  "EventTarget",
+  "HtmlCanvasElement",
+  "HtmlElement",
+  "Node",
+  "ResizeObserver",
+  "Window",
+] }
+
+[dev-dependencies]
+aiia-contract.workspace = true
+anyhow.workspace = true
+sha2.workspace = true
 
 [lints]
 workspace = true
