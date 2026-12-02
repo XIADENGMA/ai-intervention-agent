@@ -5,6 +5,8 @@
 //! Every module has tests whose expected values come from running the JavaScript it replaces.
 
 pub mod backoff;
+pub mod board;
+pub mod countdown;
 pub mod js;
 pub mod leader;
 pub mod live;
