@@ -1,0 +1,102 @@
+{
+  "name": "webcore_method_not_allowed_page",
+  "about": "A wrong method on a page route is the Werkzeug page. Below /api/ it is JSON.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "post_root",
+      "path": "/",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "delete_root_html",
+      "path": "/",
+      "method": "DELETE",
+      "headers": {
+        "Accept": "text/html"
+      }
+    },
+    {
+      "op": "request",
+      "id": "put_root_json",
+      "path": "/",
+      "method": "PUT",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_root_zh",
+      "path": "/",
+      "method": "POST",
+      "headers": {
+        "Accept-Language": "zh-CN"
+      }
+    },
+    {
+      "op": "request",
+      "id": "head_root_is_get",
+      "path": "/",
+      "method": "HEAD"
+    },
+    {
+      "op": "request",
+      "id": "post_favicon",
+      "path": "/favicon.ico",
+      "method": "POST"
+    },
+    {
+      "op": "request",
+      "id": "post_manifest",
+      "path": "/manifest.webmanifest",
+      "method": "POST"
+    },
+    {
+      "op": "request",
+      "id": "post_offline",
+      "path": "/offline.html",
+      "method": "POST"
+    },
+    {
+      "op": "request",
+      "id": "post_service_worker",
+      "path": "/notification-service-worker.js",
+      "method": "POST"
+    },
+    {
+      "op": "request",
+      "id": "post_static",
+      "path": "/static/css/nope.css",
+      "method": "POST"
+    },
+    {
+      "op": "request",
+      "id": "delete_font",
+      "path": "/fonts/nope.woff2",
+      "method": "DELETE"
+    },
+    {
+      "op": "request",
+      "id": "options_root",
+      "path": "/",
+      "method": "OPTIONS"
+    },
+    {
+      "op": "request",
+      "id": "options_root_preflight",
+      "path": "/",
+      "method": "OPTIONS",
+      "headers": {
+        "Origin": "http://127.0.0.1:{{port}}",
+        "Access-Control-Request-Method": "POST"
+      }
+    }
+  ]
+}

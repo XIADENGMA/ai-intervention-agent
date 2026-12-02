@@ -1,0 +1,53 @@
+{
+  "name": "webcore_wall_access_disabled",
+  "about": "With access control off the wall still asks for the token.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-token-0123456789",
+      "access_control_enabled": false
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "outside_any_address",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "8.8.8.8"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_with_token",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "8.8.8.8",
+        "X-API-Token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_garbage_address",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "not-an-address",
+        "X-API-Token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_garbage_no_token",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "not-an-address"
+      }
+    }
+  ]
+}

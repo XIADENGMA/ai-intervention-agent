@@ -381,6 +381,38 @@ async fn a_right_token_on_the_sign_in_route_gives_a_cookie_that_passes_the_wall(
 }
 
 #[tokio::test]
+async fn the_session_cookie_is_secure_when_the_proxy_speaks_https() {
+    let rig = Rig::new("0.0.0.0", wide);
+    let body = format!("{{\"token\": \"{TOKEN}\"}}");
+    let sign_in = |proto: &'static str| {
+        let rig = &rig;
+        let body = body.clone();
+        async move {
+            rig.send(
+                "POST",
+                "/api/session",
+                "127.0.0.1",
+                &[
+                    ("content-type", "application/json"),
+                    ("x-forwarded-for", "10.0.0.9"),
+                    ("x-forwarded-proto", proto),
+                ],
+                &body,
+            )
+            .await
+        }
+    };
+    let behind_https = sign_in("https").await;
+    let cookie = behind_https.header("set-cookie");
+    assert!(cookie.contains("; Secure"), "{cookie}");
+    assert!(cookie.contains("Max-Age=2592000"), "{cookie}");
+    assert!(cookie.contains("Path=/"), "{cookie}");
+    assert_eq!(behind_https.header("cache-control"), "no-store");
+    let behind_http = sign_in("http").await;
+    assert!(!behind_http.header("set-cookie").contains("Secure"));
+}
+
+#[tokio::test]
 async fn a_wrong_token_on_the_sign_in_route_is_counted_and_a_flood_must_wait() {
     let rig = Rig::new("0.0.0.0", wide);
     let json = [("content-type", "application/json")];
@@ -519,4 +551,41 @@ async fn a_proxy_header_sets_the_client_when_the_proxy_is_on_this_computer() {
         spoof.status, 403,
         "a client that is not a local proxy cannot name the visitor"
     );
+}
+
+/// Decision D1. Python accepts `NaN`, `Infinity` and integers of any size in a JSON body.
+/// `serde_json` cannot hold them, so the Rust server answers `invalid_json`. No scenario can
+/// show this, because a golden file records what Python did.
+#[tokio::test]
+async fn json_that_serde_cannot_hold_is_invalid_json() {
+    let rig = Rig::new("127.0.0.1", wide);
+    for body in [
+        r#"{"a": NaN}"#,
+        r#"{"a": Infinity}"#,
+        r#"{"a": -Infinity}"#,
+        r#"{"a": 1e999}"#,
+        r#"{"a": 123456789012345678901234567890}"#,
+    ] {
+        let reply = rig
+            .send(
+                "POST",
+                "/api/session",
+                "127.0.0.1",
+                &[("content-type", "application/json")],
+                body,
+            )
+            .await;
+        assert_eq!(reply.status, 400, "{body}");
+        assert_eq!(reply.json()["error"], "invalid_json", "{body}");
+    }
+    let reply = rig
+        .send(
+            "POST",
+            "/api/session",
+            "127.0.0.1",
+            &[("content-type", "application/json")],
+            r#"{"a": 18446744073709551615, "token": "x"}"#,
+        )
+        .await;
+    assert_eq!(reply.status, 401, "an integer of 64 bits is still fine");
 }

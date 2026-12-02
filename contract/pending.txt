@@ -1,2 +1,3 @@
 # Scenarios the Rust server may still fail. One per line. A scenario that passes must be removed.
 webcore_cross_origin_feedback
+webcore_method_not_allowed_page

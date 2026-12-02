@@ -1,0 +1,110 @@
+{
+  "name": "webcore_rate_limit",
+  "about": "The default limit of ten requests a second per route and client, and what counts.",
+  "steps": [
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "burst",
+      "path": "/api/capabilities",
+      "repeat": 12
+    },
+    {
+      "op": "request",
+      "id": "other_route_is_free",
+      "path": "/api/time"
+    },
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "head_counts",
+      "path": "/api/time",
+      "method": "HEAD",
+      "repeat": 3
+    },
+    {
+      "op": "request",
+      "id": "options_counts",
+      "path": "/api/time",
+      "method": "OPTIONS",
+      "repeat": 3
+    },
+    {
+      "op": "request",
+      "id": "get_shares_the_count",
+      "path": "/api/time",
+      "repeat": 6
+    },
+    {
+      "op": "request",
+      "id": "not_found_is_free",
+      "path": "/nope",
+      "repeat": 14
+    },
+    {
+      "op": "request",
+      "id": "not_found_api_is_free",
+      "path": "/api/nope",
+      "repeat": 14
+    },
+    {
+      "op": "request",
+      "id": "wrong_method_is_free",
+      "path": "/api/health",
+      "method": "DELETE",
+      "repeat": 14
+    },
+    {
+      "op": "request",
+      "id": "explicit_limit_route_is_not_default",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {},
+      "repeat": 14
+    },
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "other_client_is_free",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "same_other_client_burst",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      },
+      "repeat": 11
+    },
+    {
+      "op": "sleep",
+      "ms": 1200
+    },
+    {
+      "op": "request",
+      "id": "window_has_passed",
+      "path": "/api/capabilities"
+    },
+    {
+      "op": "request",
+      "id": "window_has_passed_other_client",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "webcore_tls_hint",
+  "about": "TLS bytes on the plain port: the server closes without an answer and keeps serving.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "before",
+      "path": "/api/health"
+    },
+    {
+      "op": "raw",
+      "id": "client_hello",
+      "base64": "FgMBAAUBAAABAAA="
+    },
+    {
+      "op": "request",
+      "id": "after_first_hello",
+      "path": "/api/time"
+    },
+    {
+      "op": "raw",
+      "id": "client_hello_again",
+      "base64": "FgMBAAUBAAABAAA="
+    },
+    {
+      "op": "raw",
+      "id": "record_header_only",
+      "base64": "FgMD"
+    },
+    {
+      "op": "raw",
+      "id": "single_byte",
+      "base64": "Fg=="
+    },
+    {
+      "op": "request",
+      "id": "after_second_hello",
+      "path": "/api/capabilities"
+    }
+  ]
+}

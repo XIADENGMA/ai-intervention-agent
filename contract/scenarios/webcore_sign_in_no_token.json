@@ -1,0 +1,43 @@
+{
+  "name": "webcore_sign_in_no_token",
+  "about": "Without a configured token the sign-in route refuses everyone.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "local",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {
+        "token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "local_empty",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {
+        "token": ""
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.3.1"
+      },
+      "json": {
+        "token": "contract-token-0123456789"
+      }
+    }
+  ]
+}

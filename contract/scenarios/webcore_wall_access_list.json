@@ -1,0 +1,89 @@
+{
+  "name": "webcore_wall_access_list",
+  "about": "The access list answers before the wall does.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-token-0123456789",
+      "allowed_networks": [
+        "127.0.0.0/8",
+        "10.0.0.0/8"
+      ],
+      "blocked_ips": [
+        "10.9.9.9"
+      ]
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "refused_before_wall",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "8.8.8.8"
+      }
+    },
+    {
+      "op": "request",
+      "id": "refused_with_token",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "8.8.8.8",
+        "X-API-Token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "blocked_with_token",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "X-API-Token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "allowed_no_token",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "allowed_with_token",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "X-API-Token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "public_refused",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "8.8.8.8"
+      }
+    },
+    {
+      "op": "request",
+      "id": "sign_in_refused",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "8.8.8.8"
+      },
+      "json": {
+        "token": "contract-token-0123456789"
+      }
+    }
+  ]
+}

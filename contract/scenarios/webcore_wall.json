@@ -1,0 +1,676 @@
+{
+  "name": "webcore_wall",
+  "about": "The token wall of a Web UI on 0.0.0.0: who is outside, what a token may look like, what passes.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-token-0123456789"
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "local_capabilities",
+      "path": "/api/capabilities"
+    },
+    {
+      "op": "request",
+      "id": "local_proxy_proto_only",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-Proto": "https"
+      }
+    },
+    {
+      "op": "request",
+      "id": "local_forwarded_header",
+      "path": "/api/capabilities",
+      "headers": {
+        "Forwarded": "for=1.2.3.4"
+      }
+    },
+    {
+      "op": "request",
+      "id": "local_real_ip_header",
+      "path": "/api/time",
+      "headers": {
+        "X-Real-IP": "1.2.3.4"
+      }
+    },
+    {
+      "op": "request",
+      "id": "local_xff_garbage",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "garbage"
+      }
+    },
+    {
+      "op": "request",
+      "id": "local_xff_loopback",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "127.0.0.1"
+      }
+    },
+    {
+      "op": "request",
+      "id": "local_xff_loopback_with_proto",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "127.0.0.1",
+        "X-Forwarded-Proto": "https"
+      }
+    },
+    {
+      "op": "request",
+      "id": "local_evil_host",
+      "path": "/api/capabilities",
+      "headers": {
+        "Host": "evil.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_no_token",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_no_token_time",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Accept": "text/html"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_page",
+      "path": "/nope",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Accept": "text/html"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_page_zh",
+      "path": "/nope",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Accept": "text/html",
+        "Accept-Language": "zh-CN"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_page_en_us",
+      "path": "/nope",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Accept": "text/html",
+        "Accept-Language": "en-US,en;q=0.9"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_page_other_language",
+      "path": "/nope",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Accept": "text/html",
+        "Accept-Language": "fr"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_page_head",
+      "path": "/nope",
+      "method": "HEAD",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Accept": "text/html"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_page_json_accept",
+      "path": "/nope",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Accept": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_api_missing",
+      "path": "/api/nope",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_post",
+      "path": "/nope",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.2.3"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "outside_put_api",
+      "path": "/api/capabilities",
+      "method": "PUT",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.2.3"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "outside_delete_page",
+      "path": "/nope",
+      "method": "DELETE",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Accept": "text/html"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_options",
+      "path": "/api/capabilities",
+      "method": "OPTIONS",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_options_unknown",
+      "path": "/nope",
+      "method": "OPTIONS",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_public_health",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_public_session_get",
+      "path": "/api/session",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_public_session_head",
+      "path": "/api/session",
+      "method": "HEAD",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_evil_host",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Host": "evil.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_evil_host_write",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.2.3",
+        "Host": "evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "outside_cross_origin_write",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.2.3",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "outside_cross_origin_write_no_token",
+      "path": "/nope",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.2.3",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "outside_with_origin",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Origin": "http://127.0.0.1:{{port}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_token_in_query",
+      "path": "/api/capabilities?token=contract-token-0123456789",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_double_slash",
+      "path": "/api//capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_not_allowed_network",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "8.8.8.8"
+      }
+    },
+    {
+      "op": "request",
+      "id": "x_token_ok",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.1",
+        "X-API-Token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "x_token_wrong",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.2",
+        "X-API-Token": "wrong"
+      }
+    },
+    {
+      "op": "request",
+      "id": "x_token_padded",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.3",
+        "X-API-Token": "  contract-token-0123456789  "
+      }
+    },
+    {
+      "op": "request",
+      "id": "x_token_empty",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.4",
+        "X-API-Token": ""
+      }
+    },
+    {
+      "op": "request",
+      "id": "x_token_prefix",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.5",
+        "X-API-Token": "contract-token-012345678"
+      }
+    },
+    {
+      "op": "request",
+      "id": "x_token_longer",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.6",
+        "X-API-Token": "contract-token-0123456789x"
+      }
+    },
+    {
+      "op": "request",
+      "id": "x_token_upper",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.7",
+        "X-API-Token": "CONTRACT-TOKEN-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "bearer_ok",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.8",
+        "Authorization": "Bearer contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "bearer_lower_scheme",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.9",
+        "Authorization": "bearer contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "bearer_upper_scheme",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.10",
+        "Authorization": "BEARER contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "bearer_wrong",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.11",
+        "Authorization": "Bearer wrong"
+      }
+    },
+    {
+      "op": "request",
+      "id": "bearer_empty",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.12",
+        "Authorization": "Bearer "
+      }
+    },
+    {
+      "op": "request",
+      "id": "bearer_bare",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.13",
+        "Authorization": "Bearer"
+      }
+    },
+    {
+      "op": "request",
+      "id": "bearer_two_spaces",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.14",
+        "Authorization": "Bearer  contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "bearer_tab",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.15",
+        "Authorization": "Bearer\tcontract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "bearer_trailing_space",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.16",
+        "Authorization": "Bearer contract-token-0123456789 "
+      }
+    },
+    {
+      "op": "request",
+      "id": "basic",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.17",
+        "Authorization": "Basic dXNlcjpwYXNz"
+      }
+    },
+    {
+      "op": "request",
+      "id": "bare_token",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.18",
+        "Authorization": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "token_scheme",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.19",
+        "Authorization": "Token contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "both_x_ok_bearer_wrong",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.20",
+        "X-API-Token": "contract-token-0123456789",
+        "Authorization": "Bearer wrong"
+      }
+    },
+    {
+      "op": "request",
+      "id": "both_x_wrong_bearer_ok",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.21",
+        "X-API-Token": "wrong",
+        "Authorization": "Bearer contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cookie_ok",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.22",
+        "Cookie": "aiia_session_{{port}}=682d9cda8aa48440135b4b03b07c51bd9125d6be682cfa3902f515832f8cc3ae"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cookie_wrong_value",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.23",
+        "Cookie": "aiia_session_{{port}}=0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cookie_other_token",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.24",
+        "Cookie": "aiia_session_{{port}}=78c40cdfbabe80443799e1eaa06becf2a78909c45cc18273db8d3f027444a77a"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cookie_other_port",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.25",
+        "Cookie": "aiia_session_1=682d9cda8aa48440135b4b03b07c51bd9125d6be682cfa3902f515832f8cc3ae"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cookie_no_port",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.26",
+        "Cookie": "aiia_session=682d9cda8aa48440135b4b03b07c51bd9125d6be682cfa3902f515832f8cc3ae"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cookie_quoted",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.27",
+        "Cookie": "aiia_session_{{port}}=\"682d9cda8aa48440135b4b03b07c51bd9125d6be682cfa3902f515832f8cc3ae\""
+      }
+    },
+    {
+      "op": "request",
+      "id": "cookie_among_others",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.28",
+        "Cookie": "a=b; aiia_session_{{port}}=682d9cda8aa48440135b4b03b07c51bd9125d6be682cfa3902f515832f8cc3ae; c=d"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cookie_twice_wrong_first",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.29",
+        "Cookie": "aiia_session_{{port}}=bad; aiia_session_{{port}}=682d9cda8aa48440135b4b03b07c51bd9125d6be682cfa3902f515832f8cc3ae"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cookie_twice_right_first",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.30",
+        "Cookie": "aiia_session_{{port}}=682d9cda8aa48440135b4b03b07c51bd9125d6be682cfa3902f515832f8cc3ae; aiia_session_{{port}}=bad"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cookie_upper_value",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.31",
+        "Cookie": "aiia_session_{{port}}=682D9CDA8AA48440135B4B03B07C51BD9125D6BE682CFA3902F515832F8CC3AE"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cookie_upper_name",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.32",
+        "Cookie": "AIIA_SESSION_{{port}}=682d9cda8aa48440135b4b03b07c51bd9125d6be682cfa3902f515832f8cc3ae"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cookie_and_wrong_header",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.33",
+        "Cookie": "aiia_session_{{port}}=682d9cda8aa48440135b4b03b07c51bd9125d6be682cfa3902f515832f8cc3ae",
+        "X-API-Token": "wrong"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cookie_wrong_and_right_header",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.34",
+        "Cookie": "aiia_session_{{port}}=bad",
+        "X-API-Token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cookie_prefix_name",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.35",
+        "Cookie": "xaiia_session_{{port}}=682d9cda8aa48440135b4b03b07c51bd9125d6be682cfa3902f515832f8cc3ae"
+      }
+    },
+    {
+      "op": "request",
+      "id": "page_with_token",
+      "path": "/nope",
+      "headers": {
+        "X-Forwarded-For": "10.1.5.1",
+        "X-API-Token": "contract-token-0123456789",
+        "Accept": "text/html"
+      }
+    },
+    {
+      "op": "request",
+      "id": "api_post_with_token",
+      "path": "/api/nope",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.5.2",
+        "X-API-Token": "contract-token-0123456789"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "missing_api_with_cookie",
+      "path": "/api/nope",
+      "headers": {
+        "X-Forwarded-For": "10.1.5.3",
+        "Cookie": "aiia_session_{{port}}=682d9cda8aa48440135b4b03b07c51bd9125d6be682cfa3902f515832f8cc3ae"
+      }
+    },
+    {
+      "op": "request",
+      "id": "missing_page_with_cookie",
+      "path": "/nope",
+      "headers": {
+        "X-Forwarded-For": "10.1.5.4",
+        "Cookie": "aiia_session_{{port}}=682d9cda8aa48440135b4b03b07c51bd9125d6be682cfa3902f515832f8cc3ae",
+        "Accept": "text/html"
+      }
+    }
+  ]
+}
