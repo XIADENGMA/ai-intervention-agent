@@ -38,6 +38,7 @@ reqwest.workspace = true
 rmcp.workspace = true
 schemars.workspace = true
 clap.workspace = true
+notify-rust.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 
