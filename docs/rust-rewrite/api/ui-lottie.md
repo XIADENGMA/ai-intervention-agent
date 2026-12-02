@@ -187,8 +187,9 @@ is the one of `parity-checklist.md` section 1: at most 0.1 percent of the pixels
 by more than 48 in any channel.
 
 The tool also mounts a `WebPlayer` on a test page and sends it the events of the page (blur,
-interaction, theme change, drop). It checks the canvas, the ambient class, the rebuild and that
-nothing is left after the drop.
+interaction, theme change, a failed fetch, retire, reactivate, drop). It checks the canvas, the
+ambient class, the rebuild, that a paused animation keeps its frame across a theme change, the
+fallback SVG and that nothing is left after the drop. That is 23 steps in each browser.
 
 ## Size
 
@@ -200,7 +201,7 @@ nothing is left after the drop.
 | `cargo build --profile release-wasm` | 1,115,717 |
 | after `wasm-bindgen` | 141,676 |
 | after `wasm-opt -Oz` | 130,403 |
-| brotli | 52,718 |
+| brotli | 52,630 |
 | glue script, raw and brotli | 27,638 and 5,256 |
 
 About 32 KB of the 85 KB of code is this crate. `serde_json` is 14 KB, `compiler_builtins` 9 KB and

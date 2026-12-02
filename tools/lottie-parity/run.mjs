@@ -8,8 +8,8 @@
 // section 1, "Shot").
 //
 // It also mounts the player that the page ships (`WebPlayer`) and plays the events of the page at
-// it: blur, interaction, a theme change and the drop. That covers the browser glue that the build
-// machine cannot run.
+// it: blur, interaction, a theme change, a failed fetch, the closed state and the drop. That covers
+// the browser glue that the build machine cannot run.
 //
 // Run it from the repository root:
 //
