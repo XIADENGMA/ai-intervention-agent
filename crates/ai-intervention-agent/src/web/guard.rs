@@ -126,7 +126,7 @@ pub fn refuse(
 }
 
 /// Logs a line once per process. Python's `warning_once` keeps one line per key.
-fn first_time(flag: &AtomicBool) -> bool {
+pub(super) fn first_time(flag: &AtomicBool) -> bool {
     !flag.swap(true, Ordering::Relaxed)
 }
 
@@ -191,6 +191,72 @@ const CROSS_ORIGIN_REFUSAL: &str = "{\"success\": false, \"error\": \"cross_orig
 /// `_remote_clients_need_token`: does this Web UI listen beyond this computer?
 pub fn remote_clients_need_token(state: &AppState) -> bool {
     !bind_host_is_loopback(&state.host)
+}
+
+/// How serious a line of the start-up notice is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NoticeLevel {
+    Info,
+    Warning,
+}
+
+/// `_check_token_wall_at_startup`, without the logging: what to tell the operator, once, about
+/// the token wall. `None` when the Web UI listens on this computer only. The texts are English,
+/// where Python writes Chinese log lines; no client reads them.
+pub fn token_wall_notice(
+    host: &str,
+    port: u16,
+    token_is_set: bool,
+) -> Option<(NoticeLevel, String)> {
+    if bind_host_is_loopback(host) {
+        return None;
+    }
+    let on_every_address = bind_host_is_wildcard(host);
+    if token_is_set {
+        let also = if on_every_address {
+            " (opening it as ai.local or by an address of a network card of this computer \
+             counts as local)"
+        } else {
+            ""
+        };
+        return Some((
+            NoticeLevel::Info,
+            format!(
+                "the Web UI listens on {host}, so a visitor from beyond this computer must show \
+                 network_security.api_token first{also}"
+            ),
+        ));
+    }
+    let fix = if on_every_address {
+        format!(
+            "To let other devices in, run on this computer: \
+             curl -X POST http://127.0.0.1:{port}/api/system/rotate-api-token"
+        )
+    } else {
+        format!(
+            "The MCP server on this computer connects to {host}, so it is refused too. Set \
+             api_token under [network_security] in config.toml to a text of at least 16 \
+             characters. The change applies within about 2 seconds."
+        )
+    };
+    Some((
+        NoticeLevel::Warning,
+        format!(
+            "the Web UI listens on {host}, which is more than this computer, but \
+             network_security.api_token is not set. Every device except this computer gets a \
+             401. {fix}"
+        ),
+    ))
+}
+
+/// Write the notice of [`token_wall_notice`] to the log, as Python does when the Web UI is built.
+pub fn announce_token_wall(state: &AppState) {
+    let token_is_set = !configured_api_token(state).is_empty();
+    match token_wall_notice(&state.host, state.port, token_is_set) {
+        Some((NoticeLevel::Info, text)) => tracing::info!("{text}"),
+        Some((NoticeLevel::Warning, text)) => tracing::warn!("{text}"),
+        None => {}
+    }
 }
 
 /// `_client_is_on_this_computer`: is the client of this request a person or a program on this
@@ -335,31 +401,33 @@ mod tests {
 
     use crate::clock::ManualClock;
     use crate::config::{Config, ConfigHandle};
-    use crate::web::hosts::NetworkCards;
+    use crate::notify::manager::NotificationManager;
+    use crate::notify::settings::SettingsHandle;
+    use crate::tasks::{DEFAULT_MAX_TASKS, TaskQueue};
+    use crate::web::hosts::FixedCards;
     use crate::web::state::WebSettings;
 
     use super::*;
 
     const TOKEN: &str = "0123456789abcdef-token";
 
-    struct Cards(Vec<String>);
-
-    impl NetworkCards for Cards {
-        fn addresses(&self) -> Vec<String> {
-            self.0.clone()
-        }
-    }
-
     fn state(host: &str, token: &str, cards: &[&str]) -> AppState {
         let mut config = Config::default();
         config.network_security.api_token = token.to_owned();
+        let clock = Arc::new(ManualClock::new(1_000.0));
         AppState::with_parts(
             host.to_owned(),
             8081,
             Arc::new(ConfigHandle::new(config)),
             WebSettings::default(),
-            Arc::new(ManualClock::new(1_000.0)),
-            Arc::new(Cards(cards.iter().map(|c| (*c).to_owned()).collect())),
+            clock.clone(),
+            Arc::new(FixedCards(cards.iter().map(|c| (*c).to_owned()).collect())),
+            Arc::new(TaskQueue::new(DEFAULT_MAX_TASKS, None, clock.clone())),
+            Arc::new(NotificationManager::new(
+                SettingsHandle::default(),
+                clock,
+                None,
+            )),
         )
     }
 
@@ -402,6 +470,40 @@ mod tests {
     ) -> Option<u16> {
         let (view, facts) = request(method, target, headers, "10.0.0.9");
         token_wall(state, &view, &facts).map(|response| response.status().as_u16())
+    }
+
+    #[test]
+    fn the_start_up_notice_depends_on_the_bind_address_and_the_token() {
+        let notice = |host, token_is_set| token_wall_notice(host, 8081, token_is_set);
+        assert_eq!(notice("127.0.0.1", true), None);
+        assert_eq!(notice("localhost", false), None);
+        assert_eq!(notice("::1", false), None);
+
+        let (level, text) = notice("0.0.0.0", true).expect("a notice");
+        assert_eq!(level, NoticeLevel::Info);
+        assert!(
+            text.contains("0.0.0.0") && text.contains("ai.local"),
+            "{text}"
+        );
+
+        let (level, text) = notice("192.168.1.5", true).expect("a notice");
+        assert_eq!(level, NoticeLevel::Info);
+        assert!(!text.contains("ai.local"), "{text}");
+
+        let (level, text) = notice("0.0.0.0", false).expect("a notice");
+        assert_eq!(level, NoticeLevel::Warning);
+        assert!(
+            text.contains("curl -X POST http://127.0.0.1:8081/api/system/rotate-api-token"),
+            "{text}"
+        );
+
+        let (level, text) = notice("192.168.1.5", false).expect("a notice");
+        assert_eq!(level, NoticeLevel::Warning);
+        assert!(
+            text.contains("config.toml") && text.contains("192.168.1.5"),
+            "{text}"
+        );
+        assert!(!text.contains("curl"), "{text}");
     }
 
     #[test]

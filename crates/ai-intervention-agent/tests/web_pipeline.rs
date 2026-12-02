@@ -7,7 +7,10 @@ use std::sync::Arc;
 
 use ai_intervention_agent::clock::ManualClock;
 use ai_intervention_agent::config::{Config, ConfigHandle};
-use ai_intervention_agent::web::hosts::NetworkCards;
+use ai_intervention_agent::notify::manager::NotificationManager;
+use ai_intervention_agent::notify::settings::SettingsHandle;
+use ai_intervention_agent::tasks::{DEFAULT_MAX_TASKS, TaskQueue};
+use ai_intervention_agent::web::hosts::FixedCards;
 use ai_intervention_agent::web::state::WebSettings;
 use ai_intervention_agent::web::{self, AppState};
 use axum::Router;
@@ -20,16 +23,9 @@ use tower::ServiceExt;
 const TOKEN: &str = "0123456789abcdef-token";
 const PORT: u16 = 8081;
 
-struct NoCards;
-
-impl NetworkCards for NoCards {
-    fn addresses(&self) -> Vec<String> {
-        Vec::new()
-    }
-}
-
 struct Rig {
     app: Router,
+    config: Arc<ConfigHandle>,
 }
 
 struct Reply {
@@ -55,17 +51,33 @@ impl Rig {
     fn new(host: &str, tweak: impl FnOnce(&mut Config)) -> Self {
         let mut config = Config::default();
         tweak(&mut config);
+        let config = Arc::new(ConfigHandle::new(config));
+        let clock = Arc::new(ManualClock::new(1_700_000_000.5));
         let state = AppState::with_parts(
             host.to_owned(),
             PORT,
-            Arc::new(ConfigHandle::new(config)),
+            Arc::clone(&config),
             WebSettings::default(),
-            Arc::new(ManualClock::new(1_700_000_000.5)),
-            Arc::new(NoCards),
+            clock.clone(),
+            Arc::new(FixedCards::default()),
+            Arc::new(TaskQueue::new(DEFAULT_MAX_TASKS, None, clock.clone())),
+            Arc::new(NotificationManager::new(
+                SettingsHandle::default(),
+                clock,
+                None,
+            )),
         );
         Self {
             app: web::app(state),
+            config,
         }
+    }
+
+    /// Publish a changed configuration, as the config layer does when the file changes.
+    fn change_config(&self, tweak: impl FnOnce(&mut Config)) {
+        let mut config = Config::clone(&self.config.snapshot());
+        tweak(&mut config);
+        self.config.replace(config);
     }
 
     async fn send(
@@ -129,6 +141,38 @@ async fn a_plain_get_gets_every_header_of_the_hooks() {
         .filter_map(|v| v.to_str().ok())
         .collect();
     assert_eq!(varies, ["Accept-Encoding", "Origin"]);
+}
+
+#[tokio::test]
+async fn a_change_of_the_configuration_reaches_the_next_request() {
+    let rig = Rig::new("0.0.0.0", wide);
+    let from = |headers: Vec<(&'static str, &'static str)>| {
+        let rig = &rig;
+        async move {
+            rig.send("GET", "/api/capabilities", "192.168.1.20", &headers, "")
+                .await
+        }
+    };
+    let host = ("host", "127.0.0.1:8081");
+    assert_eq!(from(vec![host, ("x-api-token", TOKEN)]).await.status, 200);
+
+    // The token is read for each request, so the old one stops at once.
+    rig.change_config(|config| {
+        config.network_security.api_token = "another-token-0123456789".to_owned();
+    });
+    let refused = from(vec![host, ("x-api-token", TOKEN)]).await;
+    assert_eq!(refused.status, 401);
+    assert_eq!(refused.json()["error"], "invalid_token");
+
+    // The access list is read again after a change, as the config callback of Python does.
+    rig.change_config(|config| {
+        config.network_security.api_token = TOKEN.to_owned();
+        config.network_security.blocked_ips = vec!["192.168.1.20".to_owned()];
+    });
+    let blocked = from(vec![host, ("x-api-token", TOKEN)]).await;
+    assert_eq!(blocked.status, 403);
+    rig.change_config(|config| config.network_security.blocked_ips.clear());
+    assert_eq!(from(vec![host, ("x-api-token", TOKEN)]).await.status, 200);
 }
 
 #[tokio::test]

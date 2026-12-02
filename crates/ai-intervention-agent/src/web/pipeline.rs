@@ -17,6 +17,7 @@
 use std::net::{IpAddr, SocketAddr};
 use std::panic::AssertUnwindSafe;
 use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
 
 use axum::Router;
 use axum::body::Body;
@@ -43,6 +44,9 @@ use super::limiter::{Decision, Matched, Policy, Probe};
 use super::pages::ErrorPage;
 use super::routes;
 use super::state::AppState;
+
+/// Python's `warning_once("proxy-hides-the-visitor", ...)`: one line per process.
+static HIDDEN_VISITOR_LOGGED: AtomicBool = AtomicBool::new(false);
 
 /// Set on the answer of the fallback of the router, to tell it from a 404 of a handler.
 #[derive(Debug, Clone, Copy)]
@@ -75,9 +79,13 @@ const PATH_ESCAPES: &AsciiSet = &CONTROLS
 
 /// The router with the pipeline around it.
 pub fn app(state: AppState) -> Router {
-    let inner = routes::router()
-        .fallback(not_matched)
-        .with_state(state.clone());
+    around(state, routes::router())
+}
+
+/// The pipeline around any set of routes. The tests use it for routes that the Web UI does not
+/// have yet.
+fn around(state: AppState, routes: Router<AppState>) -> Router {
+    let inner = routes.fallback(not_matched).with_state(state.clone());
     Router::new().fallback(move |req: Request| {
         let pipeline = Pipeline {
             state: state.clone(),
@@ -286,6 +294,14 @@ impl Pipeline {
             carries_forwarding_headers(view.header_names()),
             forwarded_for,
         );
+        if hidden && guard::first_time(&HIDDEN_VISITOR_LOGGED) {
+            tracing::warn!(
+                "a request from this computer carries proxy headers (X-Forwarded-Proto, Forwarded \
+                 or X-Real-IP) but no usable X-Forwarded-For, so the visitor is unknown: the token \
+                 wall and the settings routes do not treat it as this computer. Make the proxy add \
+                 X-Forwarded-For (see the deployment guide)"
+            );
+        }
         let limiter_key = if client_ip.is_empty() {
             limiter_fallback_key(view)
         } else {
@@ -444,7 +460,114 @@ fn inner_uri(view: &RequestView, original: &Uri) -> Uri {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Mutex;
+    use std::time::Duration;
+
+    use axum::body::Bytes;
+    use axum::routing::get;
+    use futures_util::StreamExt;
+    use tokio::sync::mpsc;
+    use tokio_stream::wrappers::ReceiverStream;
+
     use super::*;
+    use crate::web::limiter::limited;
+
+    type Chunk = Result<Bytes, std::io::Error>;
+
+    /// A route that streams what the test sends on the channel, like an event stream.
+    fn streaming_routes(receiver: ReceiverStream<Chunk>) -> Router<AppState> {
+        let slot = Arc::new(Mutex::new(Some(receiver)));
+        Router::new().route(
+            "/api/stream",
+            limited(
+                get(move || {
+                    let slot = Arc::clone(&slot);
+                    async move {
+                        let stream = slot
+                            .lock()
+                            .expect("the slot is not poisoned")
+                            .take()
+                            .expect("the route is called once");
+                        let mut response = Response::new(Body::from_stream(stream));
+                        response.headers_mut().insert(
+                            header::CONTENT_TYPE,
+                            HeaderValue::from_static("text/event-stream"),
+                        );
+                        response
+                    }
+                }),
+                Policy::Default,
+            ),
+        )
+    }
+
+    async fn next_chunk(
+        body: &mut (impl futures_util::Stream<Item = Result<Bytes, axum::Error>> + Unpin),
+    ) -> Bytes {
+        tokio::time::timeout(Duration::from_secs(5), body.next())
+            .await
+            .expect("a chunk arrived in time")
+            .expect("the stream is open")
+            .expect("the chunk is not an error")
+    }
+
+    #[tokio::test]
+    async fn a_streamed_answer_gets_the_headers_and_leaves_before_its_body_ends() {
+        let (sender, receiver) = mpsc::channel::<Chunk>(4);
+        let app = around(
+            AppState::for_tests(),
+            streaming_routes(ReceiverStream::new(receiver)),
+        );
+        let request = Request::builder()
+            .uri("/api/stream")
+            .header(header::ORIGIN, "http://127.0.0.1:8081")
+            .body(Body::empty())
+            .expect("request");
+
+        // Nothing was sent yet. A pipeline that waited for the body would never answer.
+        let response = tokio::time::timeout(Duration::from_secs(5), app.oneshot(request))
+            .await
+            .expect("the pipeline answered before the body ended")
+            .expect("served");
+
+        assert_eq!(response.status(), StatusCode::OK);
+        let headers = response.headers();
+        assert_eq!(headers[header::CONTENT_TYPE], "text/event-stream");
+        assert!(
+            headers[header::CONTENT_SECURITY_POLICY]
+                .to_str()
+                .is_ok_and(|csp| {
+                    csp.starts_with("default-src 'self'; script-src 'self' 'nonce-")
+                })
+        );
+        assert_eq!(headers[header::X_CONTENT_TYPE_OPTIONS], "nosniff");
+        assert_eq!(headers["x-ratelimit-limit"], "10");
+        assert_eq!(
+            headers[header::ACCESS_CONTROL_ALLOW_ORIGIN],
+            "http://127.0.0.1:8081"
+        );
+        let vary: Vec<&str> = headers
+            .get_all(header::VARY)
+            .iter()
+            .filter_map(|value| value.to_str().ok())
+            .collect();
+        assert_eq!(vary, ["Accept-Encoding", "Origin"]);
+        assert!(!headers.contains_key(header::CACHE_CONTROL));
+
+        let mut body = response.into_body().into_data_stream();
+        sender
+            .send(Ok(Bytes::from("data: one\n\n")))
+            .await
+            .expect("open");
+        assert_eq!(next_chunk(&mut body).await, "data: one\n\n");
+        sender
+            .send(Ok(Bytes::from("data: two\n\n")))
+            .await
+            .expect("open");
+        assert_eq!(next_chunk(&mut body).await, "data: two\n\n");
+        drop(sender);
+        assert!(body.next().await.is_none());
+    }
 
     #[test]
     fn runs_of_slashes_become_one() {

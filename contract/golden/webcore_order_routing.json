@@ -1,0 +1,1803 @@
+{
+  "scenario": "webcore_order_routing",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "blocked_page",
+      "request": {
+        "method": "POST",
+        "path": "/nope",
+        "headers": {
+          "Accept": "text/html",
+          "Content-Type": "application/json",
+          "X-Forwarded-For": "10.9.9.9"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "blocked_api",
+      "request": {
+        "method": "POST",
+        "path": "/api/nope",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Forwarded-For": "10.9.9.9"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "blocked_method",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/health",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Forwarded-For": "10.9.9.9"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "blocked_method_put_session",
+      "request": {
+        "method": "PUT",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Forwarded-For": "10.9.9.9"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "blocked_doubled_slash",
+      "request": {
+        "method": "POST",
+        "path": "/api//time",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Forwarded-For": "10.9.9.9"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "blocked_doubled_slash_get",
+      "request": {
+        "method": "GET",
+        "path": "/api//time",
+        "headers": {
+          "X-Forwarded-For": "10.9.9.9"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "blocked_head",
+      "request": {
+        "method": "HEAD",
+        "path": "/api/time",
+        "headers": {
+          "X-Forwarded-For": "10.9.9.9"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "blocked_preflight",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/api/time",
+        "headers": {
+          "Access-Control-Request-Method": "GET",
+          "X-Forwarded-For": "10.9.9.9"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "access-control-allow-methods: delete, get, head, options, patch, post, put",
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "blocked_preflight_session",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/api/session",
+        "headers": {
+          "Access-Control-Request-Method": "POST",
+          "X-Forwarded-For": "10.9.9.9"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "access-control-allow-methods: delete, get, head, options, patch, post, put",
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "no_token_page",
+      "request": {
+        "method": "POST",
+        "path": "/nope",
+        "headers": {
+          "Accept": "text/html",
+          "Content-Type": "application/json",
+          "X-Forwarded-For": "10.1.4.1"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_required",
+            "message": "This Web UI listens beyond this computer, so it needs the API token. Send it in the header 'Authorization: Bearer <token>' or 'X-API-Token: <token>', or sign in on the page.",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "no_token_api",
+      "request": {
+        "method": "POST",
+        "path": "/api/nope",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Forwarded-For": "10.1.4.1"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_required",
+            "message": "This Web UI listens beyond this computer, so it needs the API token. Send it in the header 'Authorization: Bearer <token>' or 'X-API-Token: <token>', or sign in on the page.",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "no_token_method",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/health",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Forwarded-For": "10.1.4.1"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 405,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "allow: get, head, options",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "method_not_allowed",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "no_token_method_put_session",
+      "request": {
+        "method": "PUT",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Forwarded-For": "10.1.4.1"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 405,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "allow: options, post",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "method_not_allowed",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "no_token_doubled_slash",
+      "request": {
+        "method": "POST",
+        "path": "/api//time",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Forwarded-For": "10.1.4.1"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_required",
+            "message": "This Web UI listens beyond this computer, so it needs the API token. Send it in the header 'Authorization: Bearer <token>' or 'X-API-Token: <token>', or sign in on the page.",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "no_token_doubled_slash_get",
+      "request": {
+        "method": "GET",
+        "path": "/api//time",
+        "headers": {
+          "X-Forwarded-For": "10.1.4.1"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_required",
+            "message": "This Web UI listens beyond this computer, so it needs the API token. Send it in the header 'Authorization: Bearer <token>' or 'X-API-Token: <token>', or sign in on the page.",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "no_token_head",
+      "request": {
+        "method": "HEAD",
+        "path": "/api/time",
+        "headers": {
+          "X-Forwarded-For": "10.1.4.1"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "no_token_preflight",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/api/time",
+        "headers": {
+          "Access-Control-Request-Method": "GET",
+          "X-Forwarded-For": "10.1.4.1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-methods: delete, get, head, options, patch, post, put",
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "allow: get, head, options",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "no_token_preflight_session",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/api/session",
+        "headers": {
+          "Access-Control-Request-Method": "POST",
+          "X-Forwarded-For": "10.1.4.1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-methods: delete, get, head, options, patch, post, put",
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "allow: options, post",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "cross_origin_page",
+      "request": {
+        "method": "POST",
+        "path": "/nope",
+        "headers": {
+          "Accept": "text/html",
+          "Content-Type": "application/json",
+          "Origin": "http://evil.example",
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.2"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "cross_origin_api",
+      "request": {
+        "method": "POST",
+        "path": "/api/nope",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "http://evil.example",
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.2"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "cross_origin_method",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/health",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "http://evil.example",
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.2"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "cross_origin_method_put_session",
+      "request": {
+        "method": "PUT",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "http://evil.example",
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.2"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "cross_origin_doubled_slash",
+      "request": {
+        "method": "POST",
+        "path": "/api//time",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "http://evil.example",
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.2"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "cross_origin_doubled_slash_get",
+      "request": {
+        "method": "GET",
+        "path": "/api//time",
+        "headers": {
+          "Origin": "http://evil.example",
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.2"
+        }
+      },
+      "response": {
+        "status": 308,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "location: http://127.0.0.1:<port>/api/time",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"http://127.0.0.1:<port>/api/time\">http://127.0.0.1:<port>/api/time</a>. If not, click the link.\n"
+        }
+      }
+    },
+    {
+      "step": "cross_origin_head",
+      "request": {
+        "method": "HEAD",
+        "path": "/api/time",
+        "headers": {
+          "Origin": "http://evil.example",
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.2"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "cross_origin_preflight",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/api/time",
+        "headers": {
+          "Access-Control-Request-Method": "GET",
+          "Origin": "http://evil.example",
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.2"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "allow: get, head, options",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "cross_origin_preflight_session",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/api/session",
+        "headers": {
+          "Access-Control-Request-Method": "POST",
+          "Origin": "http://evil.example",
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.2"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "allow: options, post",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "cross_origin_no_token_page",
+      "request": {
+        "method": "POST",
+        "path": "/nope",
+        "headers": {
+          "Accept": "text/html",
+          "Content-Type": "application/json",
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.1.4.3"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "cross_origin_no_token_api",
+      "request": {
+        "method": "POST",
+        "path": "/api/nope",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.1.4.3"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "cross_origin_no_token_method",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/health",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.1.4.3"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "cross_origin_no_token_method_put_session",
+      "request": {
+        "method": "PUT",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.1.4.3"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "cross_origin_no_token_doubled_slash",
+      "request": {
+        "method": "POST",
+        "path": "/api//time",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.1.4.3"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "cross_origin_no_token_doubled_slash_get",
+      "request": {
+        "method": "GET",
+        "path": "/api//time",
+        "headers": {
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.1.4.3"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_required",
+            "message": "This Web UI listens beyond this computer, so it needs the API token. Send it in the header 'Authorization: Bearer <token>' or 'X-API-Token: <token>', or sign in on the page.",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "cross_origin_no_token_head",
+      "request": {
+        "method": "HEAD",
+        "path": "/api/time",
+        "headers": {
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.1.4.3"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "cross_origin_no_token_preflight",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/api/time",
+        "headers": {
+          "Access-Control-Request-Method": "GET",
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.1.4.3"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "allow: get, head, options",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "cross_origin_no_token_preflight_session",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/api/session",
+        "headers": {
+          "Access-Control-Request-Method": "POST",
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.1.4.3"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "allow: options, post",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "blocked_cross_origin_page",
+      "request": {
+        "method": "POST",
+        "path": "/nope",
+        "headers": {
+          "Accept": "text/html",
+          "Content-Type": "application/json",
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.9.9.9"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "blocked_cross_origin_api",
+      "request": {
+        "method": "POST",
+        "path": "/api/nope",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.9.9.9"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "blocked_cross_origin_method",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/health",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.9.9.9"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "blocked_cross_origin_method_put_session",
+      "request": {
+        "method": "PUT",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.9.9.9"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "blocked_cross_origin_doubled_slash",
+      "request": {
+        "method": "POST",
+        "path": "/api//time",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.9.9.9"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "blocked_cross_origin_doubled_slash_get",
+      "request": {
+        "method": "GET",
+        "path": "/api//time",
+        "headers": {
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.9.9.9"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "blocked_cross_origin_head",
+      "request": {
+        "method": "HEAD",
+        "path": "/api/time",
+        "headers": {
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.9.9.9"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "blocked_cross_origin_preflight",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/api/time",
+        "headers": {
+          "Access-Control-Request-Method": "GET",
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.9.9.9"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "blocked_cross_origin_preflight_session",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/api/session",
+        "headers": {
+          "Access-Control-Request-Method": "POST",
+          "Origin": "http://evil.example",
+          "X-Forwarded-For": "10.9.9.9"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "allowed_page",
+      "request": {
+        "method": "POST",
+        "path": "/nope",
+        "headers": {
+          "Accept": "text/html",
+          "Content-Type": "application/json",
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.4"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>404: Page not found · AI Intervention Agent</title>\n    <style>\n      /* Inline styles only: 404 still renders if static assets are down. The button matches main UI primary-700 and primary-800, so white text stays readable. */\n      :root {\n        color-scheme: light dark;\n        --bg: #f9fafb;\n        --fg: #111827;\n        --muted: #6b7280;\n        --primary: #b35730;\n        --primary-hover: #9a4929;\n        --border: #e5e7eb;\n        --code-bg: #f3f4f6;\n      }\n      @media (prefers-color-scheme: dark) {\n        :root {\n          --bg: #111827;\n          --fg: #f9fafb;\n          --muted: #9ca3af;\n          --primary: #b35730;\n          --primary-hover: #9a4929;\n          --border: #374151;\n          --code-bg: #1f2937;\n        }\n      }\n      * {\n        box-sizing: border-box;\n      }\n      body {\n        margin: 0;\n        font-family:\n          -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\",\n          Arial, sans-serif;\n        background: var(--bg);\n        color: var(--fg);\n        line-height: 1.6;\n        min-height: 100vh;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 2rem 1rem;\n      }\n      .card {\n        max-width: 520px;\n        width: 100%;\n        text-align: center;\n        background: var(--bg);\n        border: 1px solid var(--border);\n        border-radius: 12px;\n        padding: 2.5rem 2rem;\n        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);\n      }\n      .icon {\n        font-size: 3rem;\n        margin-bottom: 1rem;\n        line-height: 1;\n      }\n      h1 {\n        margin: 0 0 0.5rem;\n        font-size: 1.5rem;\n        font-weight: 700;\n      }\n      .subtitle {\n        color: var(--muted);\n        margin: 0 0 1.5rem;\n        font-size: 0.95rem;\n      }\n      .path {\n        background: var(--code-bg);\n        border-radius: 6px;\n        padding: 0.75rem 1rem;\n        margin: 1rem 0;\n        font-family: ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas,\n          monospace;\n        font-size: 0.85rem;\n        word-break: break-all;\n        text-align: left;\n      }\n      .hint {\n        color: var(--muted);\n        font-size: 0.85rem;\n        margin: 1.5rem 0;\n        text-align: left;\n      }\n      .hint ul {\n        padding-left: 1.25rem;\n        margin: 0.5rem 0;\n      }\n      .actions {\n        margin-top: 1.5rem;\n      }\n      .btn {\n        display: inline-block;\n        padding: 0.625rem 1.5rem;\n        background: var(--primary);\n        color: white;\n        text-decoration: none;\n        border-radius: 8px;\n        font-weight: 600;\n        transition: background-color 0.15s ease;\n      }\n      .btn:hover {\n        background: var(--primary-hover);\n      }\n      .btn:focus-visible {\n        outline: 3px solid currentColor;\n        outline-offset: 2px;\n      }\n    </style>\n  </head>\n  <body>\n    <main class=\"card\" role=\"main\" aria-labelledby=\"title\">\n      <div class=\"icon\" aria-hidden=\"true\">🔍</div>\n      <h1 id=\"title\">404: Page not found</h1>\n      <p class=\"subtitle\" id=\"subtitle\">\n        We couldn't find that page. Common reasons:\n      </p>\n      <div class=\"path\" id=\"requested-path\" role=\"region\" aria-label=\"Requested path\">\n        /nope\n      </div>\n      <div class=\"hint\">\n        <ul>\n          <li id=\"hint-1\">The question may already be answered or removed.</li>\n          <li id=\"hint-2\">The link may be old: the service has restarted since.</li>\n          <li id=\"hint-3\">The address may have a typo.</li>\n        </ul>\n      </div>\n      <div class=\"actions\">\n        <a class=\"btn\" id=\"home-btn\" href=\"/\" aria-label=\"Return to home page\">Return to home</a>\n      </div>\n    </main>\n    <script nonce=\"<nonce>\">\n      (function () {\n        \"use strict\";\n\n        // The HTML above is English and stays the fallback (no script, no storage). The page\n        // speaks the language of the main page: the one it saved, or else the browser's.\n        // Same fold rules and storage key as offline.html and static/js/i18n.js.\n        var MESSAGES = {\n          en: {},\n          \"zh-CN\": {\n            docTitle: \"404：找不到页面 · AI Intervention Agent\",\n            title: \"404：找不到页面\",\n            subtitle: \"没有找到这个页面。常见原因：\",\n            pathLabel: \"请求的路径\",\n            hint1: \"这条提问已经回复，或已被移除。\",\n            hint2: \"链接是旧的：服务重启后，旧链接会失效。\",\n            hint3: \"网址可能输错了。\",\n            home: \"返回首页\"\n          },\n          \"zh-TW\": {\n            docTitle: \"404：找不到頁面 · AI Intervention Agent\",\n            title: \"404：找不到頁面\",\n            subtitle: \"沒有找到這個頁面。常見原因：\",\n            pathLabel: \"請求的路徑\",\n            hint1: \"這則提問已經回覆，或已被移除。\",\n            hint2: \"連結是舊的：服務重啟後，舊連結會失效。\",\n            hint3: \"網址可能輸錯了。\",\n            home: \"返回首頁\"\n          }\n        };\n\n        function normalizeLang(raw) {\n          var s = String(raw || \"\")\n            .trim()\n            .toLowerCase();\n          if (s.indexOf(\"zh\") === 0) {\n            if (\n              s === \"zh-tw\" ||\n              s === \"zh-hk\" ||\n              s === \"zh-mo\" ||\n              s === \"zh-hant\" ||\n              s.indexOf(\"zh-hant-\") === 0\n            ) {\n              return \"zh-TW\";\n            }\n            return \"zh-CN\";\n          }\n          return \"en\";\n        }\n\n        function detectLang() {\n          try {\n            var saved = window.localStorage.getItem(\"aiia-page-language\");\n            if (saved && Object.prototype.hasOwnProperty.call(MESSAGES, saved)) {\n              return saved;\n            }\n          } catch (_e) {\n            /* storage not available: use the language of the browser */\n          }\n          try {\n            if (navigator.language) return normalizeLang(navigator.language);\n          } catch (_e) {\n            /* no navigator: English */\n          }\n          return \"en\";\n        }\n\n        function setText(id, text) {\n          var el = document.getElementById(id);\n          if (el) el.textContent = text;\n        }\n\n        try {\n          var lang = detectLang();\n          var T = MESSAGES[lang];\n          if (lang !== \"en\" && T) {\n            document.documentElement.lang = lang;\n            document.title = T.docTitle;\n            setText(\"title\", T.title);\n            setText(\"subtitle\", T.subtitle);\n            setText(\"hint-1\", T.hint1);\n            setText(\"hint-2\", T.hint2);\n            setText(\"hint-3\", T.hint3);\n            var path = document.getElementById(\"requested-path\");\n            if (path) path.setAttribute(\"aria-label\", T.pathLabel);\n            var home = document.getElementById(\"home-btn\");\n            if (home) {\n              home.textContent = T.home;\n              home.setAttribute(\"aria-label\", T.home);\n            }\n          }\n        } catch (_e) {\n          /* the English page stays */\n        }\n      })();\n    </script>\n  </body>\n</html>"
+        }
+      }
+    },
+    {
+      "step": "allowed_api",
+      "request": {
+        "method": "POST",
+        "path": "/api/nope",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.4"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "not_found",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "allowed_method",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/health",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.4"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 405,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "allow: get, head, options",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "method_not_allowed",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "allowed_method_put_session",
+      "request": {
+        "method": "PUT",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.4"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 405,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "allow: options, post",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "method_not_allowed",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "allowed_doubled_slash",
+      "request": {
+        "method": "POST",
+        "path": "/api//time",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.4"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 405,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "allow: get, head, options",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "method_not_allowed",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "allowed_doubled_slash_get",
+      "request": {
+        "method": "GET",
+        "path": "/api//time",
+        "headers": {
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.4"
+        }
+      },
+      "response": {
+        "status": 308,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "location: http://127.0.0.1:<port>/api/time",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"http://127.0.0.1:<port>/api/time\">http://127.0.0.1:<port>/api/time</a>. If not, click the link.\n"
+        }
+      }
+    },
+    {
+      "step": "allowed_head",
+      "request": {
+        "method": "HEAD",
+        "path": "/api/time",
+        "headers": {
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.4"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "allowed_preflight",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/api/time",
+        "headers": {
+          "Access-Control-Request-Method": "GET",
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.4"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-methods: delete, get, head, options, patch, post, put",
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "allow: get, head, options",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "allowed_preflight_session",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/api/session",
+        "headers": {
+          "Access-Control-Request-Method": "POST",
+          "X-API-Token": "contract-token-0123456789",
+          "X-Forwarded-For": "10.1.4.4"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-methods: delete, get, head, options, patch, post, put",
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "allow: options, post",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    }
+  ]
+}

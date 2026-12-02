@@ -1,0 +1,648 @@
+{
+  "name": "webcore_order_routing",
+  "about": "The hooks run before the router and before the preflight answer. A visitor that the access list, the cross-origin check or the token wall refuses gets that refusal, not a 404, a 405, the redirect of a doubled slash or the answer to an OPTIONS request.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-token-0123456789",
+      "blocked_ips": [
+        "10.9.9.9"
+      ]
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "steps": [
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "blocked_page",
+      "path": "/nope",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Content-Type": "application/json",
+        "Accept": "text/html"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "blocked_api",
+      "path": "/api/nope",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "blocked_method",
+      "path": "/api/health",
+      "method": "DELETE",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "blocked_method_put_session",
+      "path": "/api/session",
+      "method": "PUT",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "blocked_doubled_slash",
+      "path": "/api//time",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "blocked_doubled_slash_get",
+      "path": "/api//time",
+      "method": "GET",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9"
+      }
+    },
+    {
+      "op": "request",
+      "id": "blocked_head",
+      "path": "/api/time",
+      "method": "HEAD",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9"
+      }
+    },
+    {
+      "op": "request",
+      "id": "blocked_preflight",
+      "path": "/api/time",
+      "method": "OPTIONS",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Access-Control-Request-Method": "GET"
+      }
+    },
+    {
+      "op": "request",
+      "id": "blocked_preflight_session",
+      "path": "/api/session",
+      "method": "OPTIONS",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Access-Control-Request-Method": "POST"
+      }
+    },
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "no_token_page",
+      "path": "/nope",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.1",
+        "Content-Type": "application/json",
+        "Accept": "text/html"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "no_token_api",
+      "path": "/api/nope",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.1",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "no_token_method",
+      "path": "/api/health",
+      "method": "DELETE",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.1",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "no_token_method_put_session",
+      "path": "/api/session",
+      "method": "PUT",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.1",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "no_token_doubled_slash",
+      "path": "/api//time",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.1",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "no_token_doubled_slash_get",
+      "path": "/api//time",
+      "method": "GET",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.1"
+      }
+    },
+    {
+      "op": "request",
+      "id": "no_token_head",
+      "path": "/api/time",
+      "method": "HEAD",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.1"
+      }
+    },
+    {
+      "op": "request",
+      "id": "no_token_preflight",
+      "path": "/api/time",
+      "method": "OPTIONS",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.1",
+        "Access-Control-Request-Method": "GET"
+      }
+    },
+    {
+      "op": "request",
+      "id": "no_token_preflight_session",
+      "path": "/api/session",
+      "method": "OPTIONS",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.1",
+        "Access-Control-Request-Method": "POST"
+      }
+    },
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_page",
+      "path": "/nope",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.2",
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example",
+        "X-API-Token": "contract-token-0123456789",
+        "Accept": "text/html"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_api",
+      "path": "/api/nope",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.2",
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example",
+        "X-API-Token": "contract-token-0123456789"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_method",
+      "path": "/api/health",
+      "method": "DELETE",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.2",
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example",
+        "X-API-Token": "contract-token-0123456789"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_method_put_session",
+      "path": "/api/session",
+      "method": "PUT",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.2",
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example",
+        "X-API-Token": "contract-token-0123456789"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_doubled_slash",
+      "path": "/api//time",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.2",
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example",
+        "X-API-Token": "contract-token-0123456789"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_doubled_slash_get",
+      "path": "/api//time",
+      "method": "GET",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.2",
+        "Origin": "http://evil.example",
+        "X-API-Token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_head",
+      "path": "/api/time",
+      "method": "HEAD",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.2",
+        "Origin": "http://evil.example",
+        "X-API-Token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_preflight",
+      "path": "/api/time",
+      "method": "OPTIONS",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.2",
+        "Origin": "http://evil.example",
+        "X-API-Token": "contract-token-0123456789",
+        "Access-Control-Request-Method": "GET"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_preflight_session",
+      "path": "/api/session",
+      "method": "OPTIONS",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.2",
+        "Origin": "http://evil.example",
+        "X-API-Token": "contract-token-0123456789",
+        "Access-Control-Request-Method": "POST"
+      }
+    },
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_no_token_page",
+      "path": "/nope",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.3",
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example",
+        "Accept": "text/html"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_no_token_api",
+      "path": "/api/nope",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.3",
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_no_token_method",
+      "path": "/api/health",
+      "method": "DELETE",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.3",
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_no_token_method_put_session",
+      "path": "/api/session",
+      "method": "PUT",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.3",
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_no_token_doubled_slash",
+      "path": "/api//time",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.3",
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_no_token_doubled_slash_get",
+      "path": "/api//time",
+      "method": "GET",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.3",
+        "Origin": "http://evil.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_no_token_head",
+      "path": "/api/time",
+      "method": "HEAD",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.3",
+        "Origin": "http://evil.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_no_token_preflight",
+      "path": "/api/time",
+      "method": "OPTIONS",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.3",
+        "Origin": "http://evil.example",
+        "Access-Control-Request-Method": "GET"
+      }
+    },
+    {
+      "op": "request",
+      "id": "cross_origin_no_token_preflight_session",
+      "path": "/api/session",
+      "method": "OPTIONS",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.3",
+        "Origin": "http://evil.example",
+        "Access-Control-Request-Method": "POST"
+      }
+    },
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "blocked_cross_origin_page",
+      "path": "/nope",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example",
+        "Accept": "text/html"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "blocked_cross_origin_api",
+      "path": "/api/nope",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "blocked_cross_origin_method",
+      "path": "/api/health",
+      "method": "DELETE",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "blocked_cross_origin_method_put_session",
+      "path": "/api/session",
+      "method": "PUT",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "blocked_cross_origin_doubled_slash",
+      "path": "/api//time",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "blocked_cross_origin_doubled_slash_get",
+      "path": "/api//time",
+      "method": "GET",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Origin": "http://evil.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "blocked_cross_origin_head",
+      "path": "/api/time",
+      "method": "HEAD",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Origin": "http://evil.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "blocked_cross_origin_preflight",
+      "path": "/api/time",
+      "method": "OPTIONS",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Origin": "http://evil.example",
+        "Access-Control-Request-Method": "GET"
+      }
+    },
+    {
+      "op": "request",
+      "id": "blocked_cross_origin_preflight_session",
+      "path": "/api/session",
+      "method": "OPTIONS",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Origin": "http://evil.example",
+        "Access-Control-Request-Method": "POST"
+      }
+    },
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "allowed_page",
+      "path": "/nope",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.4",
+        "Content-Type": "application/json",
+        "X-API-Token": "contract-token-0123456789",
+        "Accept": "text/html"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "allowed_api",
+      "path": "/api/nope",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.4",
+        "Content-Type": "application/json",
+        "X-API-Token": "contract-token-0123456789"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "allowed_method",
+      "path": "/api/health",
+      "method": "DELETE",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.4",
+        "Content-Type": "application/json",
+        "X-API-Token": "contract-token-0123456789"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "allowed_method_put_session",
+      "path": "/api/session",
+      "method": "PUT",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.4",
+        "Content-Type": "application/json",
+        "X-API-Token": "contract-token-0123456789"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "allowed_doubled_slash",
+      "path": "/api//time",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.4",
+        "Content-Type": "application/json",
+        "X-API-Token": "contract-token-0123456789"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "allowed_doubled_slash_get",
+      "path": "/api//time",
+      "method": "GET",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.4",
+        "X-API-Token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "allowed_head",
+      "path": "/api/time",
+      "method": "HEAD",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.4",
+        "X-API-Token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "allowed_preflight",
+      "path": "/api/time",
+      "method": "OPTIONS",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.4",
+        "X-API-Token": "contract-token-0123456789",
+        "Access-Control-Request-Method": "GET"
+      }
+    },
+    {
+      "op": "request",
+      "id": "allowed_preflight_session",
+      "path": "/api/session",
+      "method": "OPTIONS",
+      "headers": {
+        "X-Forwarded-For": "10.1.4.4",
+        "X-API-Token": "contract-token-0123456789",
+        "Access-Control-Request-Method": "POST"
+      }
+    }
+  ]
+}
