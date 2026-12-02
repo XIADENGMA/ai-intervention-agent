@@ -123,6 +123,8 @@ impl HttpError {
 pub struct Reply {
     pub status: u16,
     pub body: Vec<u8>,
+    /// The `Retry-After` header, when the answer has one. A rate limit names it.
+    pub retry_after: Option<String>,
 }
 
 impl Reply {
@@ -172,8 +174,12 @@ impl WebClient {
 
     /// A client that gives up connecting after `connect_timeout`.
     pub fn with_connect_timeout(connect_timeout: Duration) -> Result<Self, reqwest::Error> {
+        // httpx does not follow a redirect unless it is told to, and the checks of the service
+        // manager read the status of the first answer, so a program that redirects is not the
+        // Web UI.
         let http = reqwest::Client::builder()
             .no_proxy()
+            .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(connect_timeout)
             .user_agent(concat!(
                 "ai-intervention-agent-mcp/",
@@ -235,6 +241,10 @@ impl WebClient {
 
     async fn read(&self, response: reqwest::Response) -> Result<Reply, HttpError> {
         let status = response.status().as_u16();
+        let retry_after = response
+            .headers()
+            .get(reqwest::header::RETRY_AFTER)
+            .map(|value| String::from_utf8_lossy(value.as_bytes()).into_owned());
         let body = response
             .bytes()
             .await
@@ -242,6 +252,7 @@ impl WebClient {
         Ok(Reply {
             status,
             body: body.to_vec(),
+            retry_after,
         })
     }
 
@@ -581,6 +592,23 @@ mod tests {
             WebClient::describe(&refused),
             "ConnectError: [Errno 61] Connection refused"
         );
+    }
+
+    #[tokio::test]
+    async fn a_redirect_is_the_answer_and_is_not_followed() {
+        let router = Router::new()
+            .route(
+                "/api/health",
+                get(|| async { (StatusCode::FOUND, [("location", "/elsewhere")], "") }),
+            )
+            .route("/elsewhere", get(|| async { "found" }));
+        let address = serve(router).await;
+        let reply = WebClient::new()
+            .expect("client")
+            .health(&target(address, None))
+            .await
+            .expect("reply");
+        assert_eq!(reply.status, 302);
     }
 
     #[test]
