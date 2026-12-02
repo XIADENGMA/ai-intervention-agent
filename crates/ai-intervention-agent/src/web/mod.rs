@@ -33,6 +33,7 @@ pub mod routes;
 pub mod settings;
 pub mod state;
 pub mod tls;
+pub mod uploads;
 pub mod urlsplit;
 
 use std::net::SocketAddr;
