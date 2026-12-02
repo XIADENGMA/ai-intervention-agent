@@ -11,6 +11,7 @@ pub mod pydatetime;
 mod pyvalue;
 mod queue;
 mod restore;
+pub mod schemas;
 mod state;
 mod status;
 mod task;
