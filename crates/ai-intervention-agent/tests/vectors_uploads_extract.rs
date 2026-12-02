@@ -9,6 +9,7 @@
 mod uploads_forms;
 mod uploads_support;
 
+use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
 
 use ai_intervention_agent::tasks::answer::{self, IMAGE_FIELD_PREFIX};
@@ -16,9 +17,9 @@ use ai_intervention_agent::web::body::{
     MAX_CONTENT_LENGTH, MAX_FORM_MEMORY_SIZE, MAX_FORM_PARTS, MAX_TOTAL_UPLOAD_BYTES,
 };
 use ai_intervention_agent::web::uploads::extract::{
-    UploadedImage, extract_uploaded_images_with, posix_file_name,
+    UploadedImage, extract_uploaded_images, extract_uploaded_images_with, posix_file_name,
 };
-use ai_intervention_agent::web::uploads::form::{FormConfig, ParsedForm, Retention};
+use ai_intervention_agent::web::uploads::form::{FormConfig, NamelessField, ParsedForm, Retention};
 use ai_intervention_agent::web::uploads::limits::{
     self, MAX_FILE_SIZE_BYTES, MAX_IMAGES_PER_REQUEST, UploadCaps, is_image_field,
 };
@@ -124,16 +125,23 @@ fn exception() -> Value {
     json!({"exception": "AttributeError"})
 }
 
-fn read(case: &Value, logs: &Logs) -> Value {
+/// The form of a case, or the JSON of the HTTP error that reading it raised.
+fn parsed(case: &Value) -> Result<ParsedForm, Value> {
     let body = bytes_of(&case["body"]);
-    let parsed: ParsedForm = match parse_form(
+    parse_form(
         case["content_type"].as_str(),
         case["content_length"].as_u64(),
         &body,
         &FormConfig::WEB_UI,
-    ) {
-        Ok(parsed) => parsed.unwrap_or_default(),
-        Err(error) => return error_json(error),
+    )
+    .map(Option::unwrap_or_default)
+    .map_err(error_json)
+}
+
+fn read(case: &Value, logs: &Logs) -> Value {
+    let parsed = match parsed(case) {
+        Ok(parsed) => parsed,
+        Err(error) => return error,
     };
     let form: Vec<Value> = parsed
         .form
@@ -166,17 +174,49 @@ fn read(case: &Value, logs: &Logs) -> Value {
             &mut new_id,
         )
     };
-    let images = images.map_or_else(
-        |_| exception(),
-        |list| json!(list.iter().map(image_json).collect::<Vec<_>>()),
-    );
     json!({
         "form": form,
         "files": files,
         "answer": answer,
-        "images": images,
+        "images": images_json(images),
         "logs": logs.take(),
     })
+}
+
+fn images_json(taken: Result<Vec<UploadedImage>, NamelessField>) -> Value {
+    taken.map_or_else(
+        |_| exception(),
+        |list| json!(list.iter().map(image_json).collect::<Vec<_>>()),
+    )
+}
+
+/// Cuts the identifier of 32 characters off each `safe_filename` and returns the identifiers.
+fn take_the_identifiers(images: &mut Value) -> Vec<String> {
+    let mut identifiers = Vec::new();
+    let Some(list) = images.as_array_mut() else {
+        return identifiers;
+    };
+    for image in list {
+        let Some(name) = image["safe_filename"].as_str().map(str::to_owned) else {
+            continue;
+        };
+        let (Some(id), Some(extension)) = (name.get(..32), name.get(32..)) else {
+            panic!("a safe filename has an identifier of 32 digits and an extension: {name}");
+        };
+        identifiers.push(id.to_owned());
+        image["safe_filename"] = json!(extension);
+    }
+    identifiers
+}
+
+/// What `uuid.uuid4().hex` gives: 32 lower-case hex digits, the version 4 in the thirteenth and
+/// a variant of 8, 9, a or b in the seventeenth.
+fn is_uuid4_hex(id: &str) -> bool {
+    let bytes = id.as_bytes();
+    bytes.len() == 32
+        && bytes.iter().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+        && bytes[12] == b'4'
+        && matches!(bytes[16], b'8' | b'9' | b'a' | b'b')
 }
 
 #[test]
@@ -193,6 +233,50 @@ fn what_a_submit_route_takes_from_a_request_is_what_python_takes() {
         );
     }
     replay.finish("uploads_extract requests");
+}
+
+#[test]
+fn the_function_the_routes_call_takes_what_python_takes_under_the_real_limits() {
+    let data = vectors::load("uploads_extract").expect("load vectors");
+    let logs = Logs::default();
+    let mut replay = Replay::new();
+    let mut with_identifiers = 0;
+    for case in cases(&data, "requests") {
+        if caps_of(case) != UploadCaps::WEB_UI {
+            continue;
+        }
+        let Ok(parsed) = parsed(case) else {
+            continue;
+        };
+        let metadata = case["metadata"].as_bool().expect("metadata");
+        let taken = {
+            let _capture = logs.capture();
+            extract_uploaded_images(&parsed.files, metadata)
+        };
+        let mut got = json!({"images": images_json(taken), "logs": logs.take()});
+        let mut want = json!({"images": case["out"]["images"], "logs": case["out"]["logs"]});
+
+        // The recorder numbers the identifiers. The function draws them at random.
+        let drawn = take_the_identifiers(&mut got["images"]);
+        let numbered = take_the_identifiers(&mut want["images"]);
+        assert_eq!(drawn.len(), numbered.len(), "{}", case["note"]);
+        let distinct: HashSet<&String> = drawn.iter().collect();
+        assert_eq!(distinct.len(), drawn.len(), "{}", case["note"]);
+        assert!(drawn.iter().all(|id| is_uuid4_hex(id)), "{}", case["note"]);
+        with_identifiers += usize::from(!drawn.is_empty());
+
+        replay.check(
+            &case["note"].to_string(),
+            &case["content_type"],
+            &got,
+            &want,
+        );
+    }
+    assert!(
+        with_identifiers > 20,
+        "{with_identifiers} requests with identifiers"
+    );
+    replay.finish("uploads_extract public function");
 }
 
 #[test]
