@@ -39,7 +39,7 @@ export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-
 PYTHONPATH=src "$AIIA_ORACLE_PYTHON" tools/golden/vectors/<name>.py
 ```
 
-Crates come from a mirror. Network access works for `cargo`. Dependency versions live in the root `Cargo.toml` under `[workspace.dependencies]`. Add a new one there, then reference it with `.workspace = true`.
+Crates come from a mirror. Network access works for `cargo`. Dependency versions live in the root `Cargo.toml` under `[workspace.dependencies]`. Add a new one there, then reference it with `.workspace = true`. Look up the newest version on the mirror first: `curl -fsS https://mirrors.ustc.edu.cn/crates.io-index/<first two letters>/<next two letters>/<crate> | jq -r 'select(.yanked==false) | .vers' | tail -3`. The lead merges your `Cargo.toml` and `Cargo.lock` edits with the other branches, so keep them small and put each new line in alphabetical order.
 
 ## Repository map
 
@@ -122,7 +122,7 @@ Anything that depends on the clock takes a clock as an argument or through a tra
 
 1. Code on your branch, committed in small units, each verified.
 2. An API map at `docs/rust-rewrite/api/<slice>.md`: a table with every public function, class and constant of your Python files and its Rust counterpart, or "dropped" with the reason. Other workers port the callers of your code from this table.
-3. Append rows to `docs/rust-rewrite/decisions.tsv` with `tools/decide.sh PHASE DECISION WHY EVIDENCE RESULT` for each non-obvious choice you made.
+3. Log each non-obvious choice with `AIIA_SLICE=<your-slice> tools/decide.sh PHASE DECISION WHY EVIDENCE RESULT`. The row goes to `docs/rust-rewrite/decisions/<your-slice>.tsv`, so that parallel branches do not edit the same lines. Do not edit `decisions.tsv`.
 4. A final message, at most 60 lines, with these headings: Goal, What changed, Verification (the commands you ran and their results), Quirks (Python behavior you copied that looks wrong), Open questions, Branch and last commit.
 
 Do not stop at a partial port. If you find that your slice is bigger than the brief says, finish the core first and list the rest under Open questions.

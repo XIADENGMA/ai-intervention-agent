@@ -2,3 +2,7 @@
 //!
 //! This crate compiles for native targets and for `wasm32-unknown-unknown`, so it holds no
 //! I/O and no platform code.
+
+pub mod feedback;
+
+pub use feedback::{FeedbackImage, FeedbackResult};
