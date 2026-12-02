@@ -4,6 +4,8 @@
 // Every test crate compiles this file on its own and uses a part of it.
 #![allow(dead_code)]
 
+pub mod world;
+
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
