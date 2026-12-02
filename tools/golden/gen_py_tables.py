@@ -1,7 +1,7 @@
 """Write the Unicode tables that the MCP code needs to behave like Python's `str`.
 
 Rust has no case folding in its standard library, and its idea of a printable character
-follows a different Unicode version. Two tables come from the oracle Python, so they match its
+follows a different Unicode version. These tables come from the oracle Python, so they match its
 Unicode version:
 
 - `mcp/casefold_table.rs`: the characters that `str.casefold()` changes, for the matching of
@@ -10,19 +10,22 @@ Unicode version:
   error texts.
 - `mcp/nfkc_table.rs`: the characters whose NFKC form holds a URL delimiter, for the check
   that `urlsplit` makes on the host part of a URL.
+- `mcp/charclass_table.rs`: the ranges of `str.isalnum()` and of the combining marks, for the
+  readable prefix of a task id.
 
 `str.to_lowercase()` in Rust differs from `str.casefold()` for the sharp s, the final sigma,
 the dotted capital I and about a hundred other characters.
 
 Run from the repository root:
 
-    "$AIIA_ORACLE_PYTHON" tools/golden/gen_py_tables.py
+    "$AIIA_ORACLE_PYTHON" tools/golden/gen_py_tables.py && cargo fmt --all
 """
 
 from __future__ import annotations
 
 import sys
 import unicodedata
+from collections.abc import Callable
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -106,8 +109,41 @@ def nfkc_table() -> tuple[str, int]:
     return "nfkc_table.rs", len(codes)
 
 
+def _ranges(predicate: Callable[[str], bool]) -> list[list[int]]:
+    ranges: list[list[int]] = []
+    for code in range(0x110000):
+        if 0xD800 <= code <= 0xDFFF or not predicate(chr(code)):
+            continue
+        if ranges and ranges[-1][1] == code - 1:
+            ranges[-1][1] = code
+        else:
+            ranges.append([code, code])
+    return ranges
+
+
+def charclass_table() -> tuple[str, int]:
+    alnum = _ranges(str.isalnum)
+    marks = _ranges(lambda char: unicodedata.category(char).startswith("M"))
+    lines = _header(
+        "The ranges of code points for which `str.isalnum()` holds, and the ranges of the "
+        "combining marks (general category M), surrogates left out."
+    )
+    for name, ranges in (("ALNUM", alnum), ("MARKS", marks)):
+        lines.append(f"pub(super) static {name}: &[(u32, u32)] = &[")
+        for first, last in ranges:
+            lines.append(f"    (0x{first:x}, 0x{last:x}),")
+        lines.append("];")
+        lines.append("")
+    lines.pop()
+    (TARGET_DIR / "charclass_table.rs").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8"
+    )
+    return "charclass_table.rs", len(alnum) + len(marks)
+
+
 def main() -> int:
-    for name, count in (casefold_table(), printable_table(), nfkc_table()):
+    tables = (casefold_table(), printable_table(), nfkc_table(), charclass_table())
+    for name, count in tables:
         print(f"wrote {count} rows to mcp/{name}")
     return 0
 
