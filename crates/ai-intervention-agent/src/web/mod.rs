@@ -6,6 +6,8 @@
 //! [`limiter::Policy`]. `events` is the server-sent-event bus. `state` is what handlers share.
 
 pub mod access;
+pub mod auth;
+pub mod cookie;
 pub mod events;
 pub mod headers;
 pub mod hosts;
