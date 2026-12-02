@@ -22,7 +22,7 @@ use aiia_ui_core::i18n::{
     self, Answer, DOM_BINDINGS, EnsureDefault, I18nError, InitOptions, InitPlan, Kind, LangApplied,
     LangSources, Load, Options, Params, Target, Translator,
 };
-use aiia_ui_core::intl::{NumberFormat, PluralCategory, PluralRules};
+use aiia_ui_core::intl::{NoIntl, NumberFormat, PluralCategory, PluralRules};
 use aiia_ui_core::jscompat::{self, JsValue};
 use common::{canon, canon_f64, cases, js_value, num, text};
 use serde_json::{Map, Value, json};
@@ -432,6 +432,43 @@ fn blocks_are_rendered_with_the_arguments() {
 }
 
 #[test]
+fn a_page_without_intl_uses_its_own_rules() {
+    let mut replay = Replay::new();
+    for case in cases(data(), "nointl_select") {
+        let options = i18n::parse_options(&text(&case["src"]));
+        let got = i18n::select_plural_option(
+            &options,
+            num(&case["count"]),
+            str_of(&case["lang"]),
+            case["ordinal"].as_bool().expect("flag"),
+            &NoIntl,
+        );
+        replay.check(
+            "select option without Intl",
+            case,
+            &canon(&string_json(got)),
+            &canon(&case["out"]),
+        );
+    }
+    for case in cases(data(), "nointl_render") {
+        let params = params_of(&case["params"]);
+        let got = i18n::render_blocks(
+            &text(&case["template"]),
+            params.as_ref(),
+            str_of(&case["lang"]),
+            &NoIntl,
+        );
+        replay.check(
+            "render_blocks without Intl",
+            case,
+            &canon(&string_json(&got)),
+            &canon(&case["out"]),
+        );
+    }
+    replay.finish("ui_i18n without Intl");
+}
+
+#[test]
 fn a_message_goes_through_t() {
     let mut replay = Replay::new();
     for case in cases(data(), "messages") {
@@ -656,6 +693,31 @@ fn a_distance_in_time_becomes_a_number_and_a_unit() {
 }
 
 #[test]
+fn the_number_handed_to_the_browser_keeps_the_sign_of_zero() {
+    let mut replay = Replay::new();
+    for case in cases(data(), "relative_rtf") {
+        let (value, unit) = i18n::relative_from_now(num(&case["diff"]));
+        let n = i18n::relative_time_number(value);
+        replay.check(
+            "relative_from_now",
+            case,
+            &json!([[canon_f64(n), unit]]),
+            &canon(&case["calls"]),
+        );
+    }
+    for case in cases(data(), "relative_time_rtf") {
+        let n = i18n::relative_time_number(js_value(&case["value"]).to_number());
+        replay.check(
+            "relative_time_number",
+            case,
+            &json!([[canon_f64(n), str_of(&case["unit"])]]),
+            &canon(&case["calls"]),
+        );
+    }
+    replay.finish("ui_i18n relative values");
+}
+
+#[test]
 fn a_list_is_joined_by_language() {
     let mut replay = Replay::new();
     for case in cases(data(), "list") {
@@ -741,16 +803,17 @@ fn query_lang(search: &str) -> Option<String> {
         })
 }
 
-/// `window.AIIA_LOCALE_VERSIONS`: a falsy version counts as none, and the others are text.
+/// `window.AIIA_LOCALE_VERSIONS`: a version of any falsy kind but the empty text (zero, null,
+/// false) is none, and the others are text. The empty text goes through, because the translator
+/// reads it as none itself.
 fn versions_of(value: &Value) -> BTreeMap<String, String> {
     match value {
         Value::Object(map) if !is_tag(map) => map
             .iter()
             .filter_map(|(lang, item)| {
                 let version = js_value(item);
-                version
-                    .is_truthy()
-                    .then(|| (lang.clone(), version.to_js_string()))
+                let empty_text = matches!(&version, JsValue::String(text) if text.is_empty());
+                (version.is_truthy() || empty_text).then(|| (lang.clone(), version.to_js_string()))
             })
             .collect(),
         _ => BTreeMap::new(),
@@ -892,6 +955,15 @@ impl World {
             .into_iter()
             .partition(|waiter| waiter.lang == lang);
         self.waiters = others;
+        // The step that translates the page runs once: when the answer is a locale and the step
+        // was waiting for it. A translator that reports it twice makes a page that translates
+        // twice, and no waiter would show that, so the report itself is checked.
+        let step_waits = mine.iter().any(|waiter| matches!(waiter.kind, Wait::Hook));
+        assert_eq!(
+            done.translate_dom,
+            step_waits && done.ok,
+            "translate_dom after the answer for {lang}"
+        );
         for waiter in mine {
             match waiter.kind {
                 Wait::Load(id) | Wait::Ensure(id) => self.settled.push((id, json!(done.ok))),

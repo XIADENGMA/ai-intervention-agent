@@ -82,7 +82,7 @@ const NUMBER_SET = new Set(NUMBERS.map(numKey));
 const guard = (n) => {
   if (!NUMBER_SET.has(numKey(n))) throw new Error(`the table has no number ${numKey(n)}`);
 };
-function makeIntl() {
+function makeIntl(rtfCalls) {
   class PluralRules {
     constructor(lang, options) {
       this.real = new Intl.PluralRules(lang, options);
@@ -101,7 +101,18 @@ function makeIntl() {
       return this.real.format(n);
     }
   }
-  return { PluralRules, NumberFormat };
+  const classes = { PluralRules, NumberFormat };
+  // The page hands a number and a unit to `Intl.RelativeTimeFormat`, and that is all the recorder needs
+  // from it: the sign of a zero is part of what the page hands over, and the text hides it.
+  if (rtfCalls) {
+    classes.RelativeTimeFormat = class RelativeTimeFormat {
+      format(n, unit) {
+        rtfCalls.push([n, unit]);
+        return `${numKey(n)}|${unit}`;
+      }
+    };
+  }
+  return classes;
 }
 
 data.intl = { numbers: NUMBERS.map(enc), plural: {}, number: {} };
@@ -169,7 +180,7 @@ function makeWorld(config = {}) {
       log() {},
       error() {},
     },
-    Intl: makeIntl(),
+    Intl: config.no_intl ? undefined : makeIntl(config.rtf_calls),
     URLSearchParams,
     Date: FakeDate,
     document,
@@ -348,12 +359,14 @@ const cut = (text, count) => points(text).slice(0, count).join("");
 const LITERALS = [
   "", "a", "Hello ", " ", "x y", "é", "😀", "中文", ".", ":", "'", "''", "'{'", "'}'", "'#'", "'|'", "don't", "it''s",
   "{{name}}", "{{count}}", "{{ name }}", "{{x}", "{{", "}}", "{", "}", "#", "# ", "|", ",", "=", "\uE001", "\uE003",
-  "\uE005", "{{__proto__}}", "{{constructor}}", "{{missing}}", "{{a.b}}", "{{é}}", "{{_1}}", "{{n}}", "{{x}}",
+  "\uE005", "{{__proto__}}", "{{constructor}}", "{{prototype}}", "{{missing}}", "{{a.b}}", "{{é}}", "{{_1}}", "{{n}}", "{{x}}",
+  "{{1}}", "{{a1}}", "{{}}", "{{ }}", "{{_}}",
 ];
-const ARGS = ["count", "count", "n", "name", "type", "x", "constructor", "toString", "__proto__", "missing", "", " count ", "a.b", "é"];
+const ARGS = ["count", "count", "n", "name", "type", "x", "constructor", "toString", "__proto__", "prototype", "missing", "", " count ", "a.b", "é"];
 const KINDS = ["plural", "plural", "plural", "selectordinal", "select", "select", "Plural", "pluralx", " plural", "select ordinal", "selectordinal", ""];
 const OPTION_NAMES = [
   "zero", "one", "two", "few", "many", "other", "other", "other", "=0", "=1", "=2", "=1.5", "=-1", "=NaN", "=5",
+  "=-0", "=1e+21", "=1e-7", "=Infinity", "=-Infinity", "=0.1",
   "foo", "bar", "true", "false", "undefined", "null", "1", "2", "__proto__", "constructor", "toString", "ONE", "One",
 ];
 const SPACES = ["", "", "", " ", "  ", "\n", "\t", "\u00a0", "\u3000"];
@@ -417,6 +430,11 @@ const HAND_TEMPLATES = [
   "{__proto__, select, other {O}}",
   "{constructor, plural, one {one} other {#}}",
   "{toString, select, other {ts}}",
+  "{toString, select, undefined {U} other {O}}",
+  "{constructor, select, undefined {U} other {O}}",
+  "{prototype, select, undefined {U} other {O}}",
+  "{hasOwnProperty, plural, one {a} other {#}}",
+  "{{prototype}} and {{constructor}} and {{__proto__}}",
   "{count, plural, __proto__ {bad} other {ok}}",
   "{count, plural, one {a} one {b} other {c}}",
   "{count, plural, =1.5 {half} other {#}}",
@@ -425,9 +443,9 @@ const HAND_TEMPLATES = [
   "'{' \uE001 '}'",
 ];
 
-const NAMES = ["count", "n", "name", "type", "x", "constructor", "toString", "missing", "a", "é"];
+const NAMES = ["count", "n", "name", "type", "x", "constructor", "prototype", "toString", "missing", "a", "é", "_1", "a1", "1", "_"];
 const VALUES = [
-  0, 1, 2, 3, 5, 11, 21, 22, 101, 1.5, -1, -0, "2", "1", "abc", "", " 7 ", "0x10", "1e3", "-0", "1.5", null, undefined,
+  0, 1, 2, 3, 5, 11, 21, 22, 101, 1.5, -1, -0, 1e21, 1e-7, 123.456, -123.456, 0.1, 1000, 1000000, "2", "1", "abc", "", " 7 ", "0x10", "1e3", "-0", "1.5", null, undefined,
   NaN, Infinity, -Infinity, true, false, [], [5], [1, 2], [null], {}, "one", "other", "a", "b", "undefined", "null",
   "true", "[object Object]", "z\u00e9", "😀",
 ];
@@ -442,6 +460,33 @@ function genParams(rand) {
 }
 
 const isObjectParams = (value) => value !== null && typeof value === "object";
+
+// Parameters that own the names an object inherits (`JSON.parse` makes `__proto__` an own name), an
+// empty name, and names with a digit or an underscore.
+const OWN_SPECIAL = JSON.parse(
+  '{"__proto__":"P","constructor":"C","prototype":"R","name":"N","count":2,"n":3,"x":"X","type":"a","":"E","_1":"U","a1":"A","1":"ONE","_":"US"}',
+);
+const EXTRA_TEMPLATES = [
+  "{{__proto__}}|{{constructor}}|{{prototype}}|{{name}}|{{}}|{{_1}}|{{a1}}|{{1}}|{{_}}",
+  "{__proto__, select, P {matched} other {O}}",
+  "{constructor, select, C {c} other {O}}",
+  "{type, select, a {A} other {O}} {count, plural, =2 {two} other {#}}",
+];
+// Every kind of value in every place that a value can go. The fillers inside the options are there
+// to tell a block that fills them from one that does not.
+const GRID_TEMPLATES = [
+  "{{name}}|{{count}}|{{x}}|{{n}}",
+  "{count, plural, =0 {none} one {# one} other {# many}}",
+  "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+  "{type, select, a {A} b {B} undefined {U} null {N} true {T} other {O}}",
+  "{count, plural, one {{{name}} one} other {{{name}} #}}",
+];
+const GRID_PARAMS = VALUES.map((value) => ({ name: value, count: value, x: value, n: value, type: value }));
+// Exact options that name a number the way `String(number)` does. Rust prints a number its own way.
+const EXACT_SOURCE =
+  "=0 {z} =-0 {negz} =1 {o} =1.5 {h} =-1 {m} =1e+21 {big} =1e-7 {tiny} =0.1 {tenth} =123.456 {x} =-123.456 {nx} =1000 {k} =Infinity {inf} =-Infinity {ninf} =NaN {nan} other {#}";
+const EXACT_TEMPLATE = `{count, plural, ${EXACT_SOURCE}}`;
+const EXACT_COUNTS = [0, -0, 1, 1.5, -1, 1e21, 1e-7, 0.1, 123.456, -123.456, 1000, NaN, Infinity, -Infinity];
 
 // --- language names
 
@@ -579,6 +624,12 @@ const OPTION_SOURCES = unique([
     const params = genParams(r);
     cases.push({ template, params: enc(params), out: base.helpers.interpolate(template, params) });
   }
+  for (const template of unique([...HAND_TEMPLATES, ...EXTRA_TEMPLATES])) {
+    cases.push({ template, params: enc(OWN_SPECIAL), out: base.helpers.interpolate(template, OWN_SPECIAL) });
+  }
+  for (const params of GRID_PARAMS) {
+    cases.push({ template: GRID_TEMPLATES[0], params: enc(params), out: base.helpers.interpolate(GRID_TEMPLATES[0], params) });
+  }
   data.mustache = cases;
 }
 
@@ -598,6 +649,14 @@ const OPTION_SOURCES = unique([
       out.push({ kind: "select", src, value: enc(value), out: base.helpers.selectSelect(options, value) });
     }
   }
+  const exact = base.helpers.parseOptions(EXACT_SOURCE);
+  for (const lang of ["en", "zh-CN"]) {
+    for (const ordinal of [false, true]) {
+      for (const count of EXACT_COUNTS) {
+        out.push({ kind: "plural", src: EXACT_SOURCE, lang, ordinal, count: enc(count), out: base.helpers.selectPlural(exact, count, lang, ordinal) });
+      }
+    }
+  }
   data.select = out;
 }
 
@@ -610,7 +669,56 @@ const OPTION_SOURCES = unique([
     if (got.threw) throw new Error(`renderIcu threw for ${JSON.stringify(template)}: ${got.threw}`);
     cases.push({ template, params: enc(params), lang, out: got.ok });
   }
+  const render = (template, params, lang) => {
+    const got = attempt(() => base.helpers.renderIcu(template, params, lang));
+    if (got.threw) throw new Error(`renderIcu threw for ${JSON.stringify(template)}: ${got.threw}`);
+    return { template, params: enc(params), lang, out: got.ok };
+  };
+  for (const template of unique([...HAND_TEMPLATES, ...EXTRA_TEMPLATES])) {
+    for (const lang of ["en", "zh-CN"]) cases.push(render(template, OWN_SPECIAL, lang));
+  }
+  for (const template of GRID_TEMPLATES) {
+    for (const [index, params] of GRID_PARAMS.entries()) cases.push(render(template, params, LANGS[index % LANGS.length]));
+  }
+  for (const count of EXACT_COUNTS) cases.push(render(EXACT_TEMPLATE, { count }, "en"));
   data.render_blocks = cases;
+}
+
+// A page without `Intl` falls back to its own rules: `one` for 1, `other` for the rest, and the number as text.
+{
+  const offline = makeWorld({ no_intl: true });
+  const counts = [...NUMBERS, NaN, Infinity, -Infinity];
+  const selects = [];
+  for (const src of OPTION_SOURCES.slice(0, 140)) {
+    const options = offline.helpers.parseOptions(src);
+    for (let i = 0; i < 3; i += 1) {
+      const lang = r.pick(LANGS);
+      const ordinal = r.chance(0.4);
+      const count = r.pick(counts);
+      selects.push({ src, lang, ordinal, count: enc(count), out: offline.helpers.selectPlural(options, count, lang, ordinal) });
+    }
+  }
+  const exact = offline.helpers.parseOptions(EXACT_SOURCE);
+  for (const count of EXACT_COUNTS) {
+    selects.push({ src: EXACT_SOURCE, lang: "en", ordinal: false, count: enc(count), out: offline.helpers.selectPlural(exact, count, "en", false) });
+  }
+  data.nointl_select = selects;
+  const renders = [];
+  for (const template of unique([...HAND_TEMPLATES, ...TEMPLATES.slice(0, 140)])) {
+    const params = genParams(r);
+    const lang = r.pick(LANGS);
+    renders.push({ template, params: enc(params), lang, out: offline.helpers.renderIcu(template, params, lang) });
+  }
+  for (const template of GRID_TEMPLATES) {
+    for (const [index, params] of GRID_PARAMS.entries()) {
+      const lang = LANGS[index % LANGS.length];
+      renders.push({ template, params: enc(params), lang, out: offline.helpers.renderIcu(template, params, lang) });
+    }
+  }
+  for (const count of EXACT_COUNTS) {
+    renders.push({ template: EXACT_TEMPLATE, params: enc({ count }), lang: "en", out: offline.helpers.renderIcu(EXACT_TEMPLATE, { count }, "en") });
+  }
+  data.nointl_render = renders;
 }
 
 // --- t(key, params) with a template as the locale text
@@ -631,6 +739,18 @@ const OPTION_SOURCES = unique([
       cases.push({ template, params: enc(params), lang, out: got.ok });
     }
   }
+  const message = (template, params, lang) => {
+    base.api.registerLocale(lang, { m: template });
+    base.api.setLang(lang);
+    const got = attempt(() => base.api.t("m", params));
+    if (got.threw) throw new Error(`t threw for ${JSON.stringify(template)}: ${got.threw}`);
+    return { template, params: enc(params), lang, out: got.ok };
+  };
+  for (const template of EXTRA_TEMPLATES) cases.push(message(template, OWN_SPECIAL, "en"));
+  for (const template of GRID_TEMPLATES) {
+    for (const [index, params] of GRID_PARAMS.entries()) cases.push(message(template, params, LANGS[index % LANGS.length]));
+  }
+  for (const count of EXACT_COUNTS) cases.push(message(EXACT_TEMPLATE, { count }, "en"));
   data.messages = cases;
 }
 
@@ -743,9 +863,29 @@ function lookup(node, key) {
   for (const bad of ["garbage", undefined, null, NaN, {}]) {
     relative.push({ diff: enc(NaN), input: enc(bad === undefined ? "undefined" : String(bad)), out: world.api.formatRelativeFromNow(bad) });
   }
+  for (const bad of [Infinity, -Infinity]) {
+    relative.push({ diff: enc(bad), input: enc(bad), out: world.api.formatRelativeFromNow(bad) });
+  }
   data.relative = relative;
   const units = ["second", "minute", "hour", "day", "week", "month", "year", "", "x", "days"];
   const values = [0, 1, -1, 2, -2, 0.5, 1.5, -0, 1e21, NaN, Infinity, -Infinity, "5", "1", " 1 ", "abc", null, undefined, true, [], [1], {}, "0x10"];
+  {
+    const calls = [];
+    const rtf = makeWorld({ rtf_calls: calls });
+    const handed = (run) => {
+      calls.length = 0;
+      const out = run();
+      return { calls: calls.map(([n, unit]) => [enc(n), unit]), out };
+    };
+    data.relative_rtf = diffs.map((diff) => ({ diff, ...handed(() => rtf.api.formatRelativeFromNow(NOW + diff)) }));
+    for (const bad of ["garbage", undefined, null, NaN, {}, Infinity, -Infinity]) {
+      data.relative_rtf.push({ diff: enc(NaN), input: enc(bad === undefined ? "undefined" : bad), ...handed(() => rtf.api.formatRelativeFromNow(bad)) });
+    }
+    data.relative_time_rtf = [];
+    for (const unit of units) {
+      for (const value of values) data.relative_time_rtf.push({ value: enc(value), unit, ...handed(() => rtf.api.formatRelativeTime(value, unit)) });
+    }
+  }
   data.relative_time = [];
   for (const unit of units) for (const value of values) data.relative_time.push({ value: enc(value), unit, out: world.api.formatRelativeTime(value, unit) });
   const items = ["a", "b", "c", "d", "", "é", 5, null, undefined, true, 1.5, "x y"];
@@ -787,6 +927,10 @@ function lookup(node, key) {
   hand.push(["a path through nested text", {}, [
     { op: "register", lang: "en", data: D1 }, T("a.b"), T("a.c"), T("a.c", {}), T("a.c", { x: 3 }), T("a"), T("a.nope"), T("a.b.c"), T(""), T("a..b"), T("list.0"), T("list.1"), T("list.2"), T("list.length"), T("list.length.x"), T("list.01"), T("list"), T("n.x"),
     T("__proto__"), T("a.__proto__"), T("constructor"), T("a.constructor"), T("a.prototype"), T("toString"), T("hasOwnProperty"),
+  ]]);
+  const D4 = JSON.parse('{"constructor":"own-c","prototype":"own-p","__proto__":"own-proto","a":{"constructor":"nested","prototype":{"x":"y"},"b":"B"},"x":"X","list":["l0"]}');
+  hand.push(["names that could reach a prototype", {}, [
+    { op: "register", lang: "en", data: D4 }, T("constructor"), T("prototype"), T("__proto__"), T("a.constructor"), T("a.prototype"), T("a.prototype.x"), T("a.b"), T("x"), T("list.constructor"), T("list.__proto__"), T("a.__proto__"),
   ]]);
   hand.push(["the fallback from a language to English", {}, [
     { op: "register", lang: "en", data: D1 }, { op: "register", lang: "zh-CN", data: D2 }, { op: "set_lang", lang: "zh-CN" },
@@ -891,6 +1035,24 @@ function lookup(node, key) {
   ]]);
   hand.push(["init with a language that is loaded already, and translateDOM", { dom: { "[data-i18n]": [{ "data-i18n": "a.b" }, { "data-i18n": "zz" }], "[data-i18n-aria-label]": [{ "data-i18n-aria-label": "a.c" }] } }, [
     { op: "register", lang: "en", data: D1 }, { op: "init", opts: { lang: "en" } }, T("zz"), { op: "init", opts: { lang: "en", translateDOM: true } },
+  ]]);
+
+  hand.push(["a non-string hit counts for each language and key", {}, [
+    { op: "register", lang: "en", data: D3 }, { op: "register", lang: "zh-TW", data: { c: { x: "X" }, a: { b: "B" } } },
+    { op: "strict", on: true }, { op: "set_lang", lang: "zh-TW" }, T("c"), T("c"), { op: "set_lang", lang: "en" }, T("c"), T("c"), { op: "set_lang", lang: "zh-TW" }, T("a"), T("a"),
+  ]]);
+  hand.push(["an empty address is no address", {}, [
+    { op: "load", lang: "en", url: "" }, { op: "load", lang: "zh-CN", url: "" }, { op: "load", lang: "zh-CN", url: "/u.json" }, { op: "settle", result: { kind: "ok", payload: { a: "A" } } },
+  ]]);
+  hand.push(["an empty address with a base address is the address of the file", {}, [
+    { op: "init", opts: { lang: "en", localeBaseUrl: BASE } }, { op: "settle", result: { kind: "ok", payload: D1 } }, { op: "load", lang: "zh-CN", url: "" },
+  ]]);
+  hand.push(["init with an empty language takes the detected one", { search: "?lang=zh-TW", stored: {}, navigator: "en-US" }, [
+    { op: "init", opts: { locales: [["en", D1], ["zh-TW", { a: { b: "TW" } }]], lang: "" } }, T("a.b"),
+  ]]);
+  hand.push(["a second load of English does not translate the page again", { dom: { "[data-i18n]": [{ "data-i18n": "nope" }, { "data-i18n": "a.b" }] } }, [
+    { op: "register", lang: "zh-CN", data: { x: "X" } }, { op: "init", opts: { lang: "zh-CN", localeBaseUrl: BASE } }, T("a.b"),
+    { op: "settle", result: { kind: "ok", payload: D1 } }, { op: "load", lang: "en" }, { op: "settle", result: { kind: "ok", payload: D1 } },
   ]]);
 
   data.scripts = [];
