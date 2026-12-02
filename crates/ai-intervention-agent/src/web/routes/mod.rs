@@ -21,6 +21,7 @@ pub fn router() -> Router<AppState> {
         .merge(auth::routes())
         .merge(events::routes())
         .merge(health::routes())
+        .merge(notify::sending_router())
         .merge(pages::routes())
         .merge(sse_stats::routes())
         .merge(static_files::routes())
