@@ -4075,6 +4075,7 @@ name = "xtask"
 version = "1.9.2"
 dependencies = [
  "aiia-contract",
+ "aiia-ui-lottie",
  "anyhow",
  "clap",
  "serde",

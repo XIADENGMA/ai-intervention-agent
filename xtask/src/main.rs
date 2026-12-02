@@ -1,3 +1,5 @@
+mod lottie_scan;
+
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -20,6 +22,11 @@ enum Task {
     /// The golden contract between the Python oracle and the Rust server.
     #[command(subcommand)]
     Contract(Contract),
+    /// Read the Lottie files and fail on anything the page's player does not draw.
+    LottieScan {
+        /// Files to scan. Without any, every `static/lottie/*.json`.
+        files: Vec<PathBuf>,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -57,6 +64,7 @@ fn main() -> Result<()> {
         }) => verify(&filter, verbose, binary)?,
         Task::Contract(Contract::Coverage) => show_coverage()?,
         Task::Contract(Contract::Routes) => dump_routes()?,
+        Task::LottieScan { files } => lottie_scan::run(&Layout::discover()?, &files)?,
     }
     Ok(())
 }
