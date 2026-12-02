@@ -25,6 +25,8 @@
 //     --sample N          draw N evenly spread frames instead of every frame
 //     --no-build          reuse the build of the last run
 //     --no-smoke          skip the mounted player
+//     --exact             fail when any pixel differs at all. The player makes the calls that lottie-web
+//                         makes, so a full run is exact, and this catches a drift the pass mark lets by
 //     --install-browsers  download the browsers into the work folder when none is found
 //     --out FILE          the JSON report (default <work folder>/report.json)
 //
@@ -75,6 +77,7 @@ function parseArgs(argv) {
     sample: 0,
     build: true,
     smoke: true,
+    exact: false,
     installBrowsers: false,
     out: path.join(WORK, "report.json"),
   };
@@ -95,6 +98,7 @@ function parseArgs(argv) {
     else if (flag === "--out") options.out = value();
     else if (flag === "--no-build") options.build = false;
     else if (flag === "--no-smoke") options.smoke = false;
+    else if (flag === "--exact") options.exact = true;
     else if (flag === "--install-browsers") options.installBrowsers = true;
     else throw new Error(`unknown option ${flag}`);
   }
@@ -496,14 +500,19 @@ async function main() {
   for (const r of over) {
     console.log(`over the limit: ${r.browser} ${r.file} ${r.palette} ${r.size} dpr ${r.dpr}: frame ${r.worstFrame} has ${r.worstPercent.toFixed(4)} percent`);
   }
+  const differing = options.exact ? report.rows.filter((r) => r.max > 0) : [];
+  for (const r of differing) {
+    console.log(`not exact: ${r.browser} ${r.file} ${r.palette} ${r.size} dpr ${r.dpr}: ${r.differing} pixels differ, by up to ${r.max}`);
+  }
   const total = report.rows.reduce((sum, r) => sum + r.frames, 0);
-  const verdict = over.length === 0 && !failed && problems.length === 0 ? "pass" : "fail";
-  console.log(`\n${total} frames compared in ${report.rows.length} configurations: ${verdict} (limit ${LIMIT_PERCENT} percent of the pixels of a frame)`);
+  const verdict = over.length === 0 && differing.length === 0 && !failed && problems.length === 0 ? "pass" : "fail";
+  const rule = options.exact ? "exact: no pixel may differ" : `limit ${LIMIT_PERCENT} percent of the pixels of a frame`;
+  console.log(`\n${total} frames compared in ${report.rows.length} configurations: ${verdict} (${rule})`);
 
   const { port: _port, ...saved } = report;
   fs.writeFileSync(options.out, `${JSON.stringify({ ...saved, verdict }, null, 1)}\n`);
   console.error(`report: ${options.out}`);
-  process.exitCode = problems.length > 0 ? 2 : over.length > 0 || failed ? 1 : 0;
+  process.exitCode = problems.length > 0 ? 2 : over.length > 0 || differing.length > 0 || failed ? 1 : 0;
 }
 
 main().catch((error) => {
