@@ -148,7 +148,8 @@ impl Manager {
         self.drive(|core| core.storage_changed(key, new_value));
     }
 
-    fn on_language(&self) {
+    /// `aiia:langchange`, and the label pass that follows the first translation of the page.
+    pub fn on_language(&self) {
         self.drive(|core| core.language_changed());
     }
 
@@ -174,13 +175,24 @@ impl ThemeControl for Manager {
     }
 }
 
-/// The `init` of slice S10 for the theme. The old script ran at `DOMContentLoaded`, the page
-/// runs it at boot, before the translation pass writes its own sentence over the button label.
+/// The `init` of slice S10 for the theme. The old script ran at `DOMContentLoaded`.
+///
+/// The old page translated first, in the inline script, so the label of the toggle button that
+/// `theme.js` wrote afterwards was the one that stayed. Here the first translation is a task that
+/// starts after the `init` functions return, and it would overwrite the label. A task queued
+/// behind it writes the labels once more. When the table has to be fetched, the translation ends
+/// later still, and the order is the one of the old page again.
 pub fn init(ctx: &AppCtx) {
     let dom: Rc<dyn ThemeDom> = Rc::new(WebThemeDom::new(*ctx));
     let manager = Manager::new(dom, ctx.theme);
     manager.init(&Theme::Auto);
     ctx.update_seams(|seams| seams.theme = manager.clone());
+    let weak = Rc::downgrade(&manager);
+    ctx.spawner().spawn(Box::pin(async move {
+        if let Some(manager) = weak.upgrade() {
+            manager.on_language();
+        }
+    }));
     ctx.keep(manager);
 }
 
