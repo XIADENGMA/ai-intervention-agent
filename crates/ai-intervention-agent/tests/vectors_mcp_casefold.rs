@@ -1,6 +1,6 @@
 //! Replays `contract/vectors/mcp_casefold.json`: `str.casefold()` for every code point.
 
-use ai_intervention_agent::mcp::casefold::casefold;
+use ai_intervention_agent::config::casefold::casefold;
 use aiia_contract::vectors::{self, Replay};
 use serde_json::json;
 
