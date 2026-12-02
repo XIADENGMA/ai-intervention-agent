@@ -15,10 +15,16 @@ use std::pin::Pin;
 use std::rc::Rc;
 
 use aiia_ui_core::lang::Lang;
+use aiia_ui_core::notify::ChannelResult;
 use aiia_ui_core::status::StatusKind;
+use aiia_ui_web::audio::SoundFile;
+use aiia_ui_web::notify::Permission;
 use serde_json::{Map, Value};
 
 use crate::i18n::SwitchEvent;
+use crate::notifications::{
+    ConfigUpdate, NoticeOptions, NotifyStatus, SavedSound, SoundError, SoundMeta,
+};
 use crate::state::{ComposerSnapshot, ImageItem, Task, TaskId};
 
 /// A future that no thread needs to share, as the page runs on one thread.
@@ -92,9 +98,47 @@ pub enum NotifyEvent {
     },
 }
 
-/// Tell the user by notification. Owner: S8.
+/// Tell the user by notification, and keep the sound that goes with it. Owner: S8. JS:
+/// `notificationManager` (`notification-manager.js`) and `testNotification` (`app.js:2352`).
+///
+/// Which slice calls what: S3 sends the new tasks through [`Notifier::dispatch`]. S4 sends the
+/// help hint and runs the test on `Ctrl+Shift+N`. S9 applies the settings, reads the permission
+/// and the audio state for its status rows, and keeps the custom sound.
 pub trait Notifier {
+    /// `notificationManager.init()`: bind the permission listeners, register the service worker,
+    /// load the sounds. S9 calls it once the stored settings are applied, because the listeners
+    /// need to know whether the person turned the automatic request off. Every call after the
+    /// first gives the same answer.
+    fn init(&self) -> LocalFuture<()>;
+    /// `dispatchEvent`: fire and forget.
     fn dispatch(&self, event: &NotifyEvent);
+    /// `sendNotification`: the channels that were tried, web first.
+    fn send(
+        &self,
+        title: &str,
+        message: &str,
+        options: &NoticeOptions,
+    ) -> LocalFuture<Vec<ChannelResult>>;
+    /// `testNotification`: send the test notification and tell the user how it went.
+    fn run_test(&self);
+    /// `updateConfig`.
+    fn update_config(&self, update: &ConfigUpdate);
+    /// `getStatus`.
+    fn status(&self) -> NotifyStatus;
+    /// `requestPermission()` with its default, which needs a gesture: call it from a click
+    /// handler.
+    fn request_permission(&self) -> LocalFuture<bool>;
+    /// `playSound(name)`. `None` plays the custom sound when there is one.
+    fn play_sound(&self, name: Option<&str>) -> LocalFuture<bool>;
+    /// `getCustomSoundMeta`.
+    fn custom_sound_meta(&self) -> Option<SoundMeta>;
+    /// `saveCustomSoundFromFile`.
+    fn save_custom_sound(
+        &self,
+        file: Rc<dyn SoundFile>,
+    ) -> LocalFuture<Result<SavedSound, SoundError>>;
+    /// `clearCustomSound`.
+    fn clear_custom_sound(&self);
 }
 
 /// The tab bar. Owner: S3. JS: `renderTaskTabs`, `updateCountdownRingColors`,
@@ -108,9 +152,14 @@ pub trait Tabs {
 }
 
 /// The hint that new tasks arrived. Owner: S3. JS: `showNewTaskNotification`
-/// (`multi_task.js:3930`).
+/// (`multi_task.js:3930`) and `showNewTaskVisualHint`.
 pub trait NewTaskHint {
     fn show(&self, count: usize, ids: &[TaskId], summary: &str);
+    /// `window.showNewTaskVisualHint(count)`: only the in-page hint, with no notification and no
+    /// sound. The notification manager calls it when the tab is in view. [`NewTaskHint::show`]
+    /// cannot serve, because it sends the tasks to the notification manager. `false` when the page
+    /// has no such hint, and the manager then shows its own card.
+    fn visual(&self, count: usize) -> bool;
 }
 
 /// Load the details of a task into the page. Owner: S7. JS: `loadTaskDetails`
@@ -336,14 +385,83 @@ pub mod doubles {
         }
     }
 
-    #[derive(Debug, Default)]
+    /// Records what it is told. Its answers are fixed: nothing is shown, no sound plays, the
+    /// permission is `default`, and a chosen sound is refused unless a test sets one to keep.
+    #[derive(Default)]
     pub struct RecordingNotifier {
         pub events: RefCell<Vec<NotifyEvent>>,
+        pub sent: RefCell<Vec<(String, String, NoticeOptions)>>,
+        pub updates: RefCell<Vec<ConfigUpdate>>,
+        pub calls: Calls,
+        pub custom_sound: RefCell<Option<SoundMeta>>,
     }
 
     impl Notifier for RecordingNotifier {
+        fn init(&self) -> LocalFuture<()> {
+            self.calls.push("init");
+            Box::pin(std::future::ready(()))
+        }
+
         fn dispatch(&self, event: &NotifyEvent) {
             self.events.borrow_mut().push(event.clone());
+        }
+
+        fn send(
+            &self,
+            title: &str,
+            message: &str,
+            options: &NoticeOptions,
+        ) -> LocalFuture<Vec<ChannelResult>> {
+            self.sent
+                .borrow_mut()
+                .push((title.to_owned(), message.to_owned(), options.clone()));
+            Box::pin(std::future::ready(Vec::new()))
+        }
+
+        fn run_test(&self) {
+            self.calls.push("run_test");
+        }
+
+        fn update_config(&self, update: &ConfigUpdate) {
+            self.updates.borrow_mut().push(update.clone());
+        }
+
+        fn status(&self) -> NotifyStatus {
+            NotifyStatus {
+                supported: true,
+                permission: Permission::Default,
+                service_worker_registered: false,
+                audio_state: None,
+            }
+        }
+
+        fn request_permission(&self) -> LocalFuture<bool> {
+            self.calls.push("request_permission");
+            Box::pin(std::future::ready(false))
+        }
+
+        fn play_sound(&self, name: Option<&str>) -> LocalFuture<bool> {
+            self.calls
+                .push(format!("play_sound {}", name.unwrap_or("-")));
+            Box::pin(std::future::ready(false))
+        }
+
+        fn custom_sound_meta(&self) -> Option<SoundMeta> {
+            self.custom_sound.borrow().clone()
+        }
+
+        fn save_custom_sound(
+            &self,
+            file: Rc<dyn SoundFile>,
+        ) -> LocalFuture<Result<SavedSound, SoundError>> {
+            self.calls
+                .push(format!("save_custom_sound {}", file.name()));
+            Box::pin(std::future::ready(Err(SoundError::ReadFailed)))
+        }
+
+        fn clear_custom_sound(&self) {
+            self.calls.push("clear_custom_sound");
+            *self.custom_sound.borrow_mut() = None;
         }
     }
 
@@ -382,9 +500,13 @@ pub mod doubles {
         }
     }
 
+    /// Records the hints. It has an in-page hint, as the page does once S3 has landed, until a
+    /// test sets `without_visual`.
     #[derive(Debug, Default)]
     pub struct RecordingNewTaskHint {
         pub shown: RefCell<Vec<(usize, Vec<TaskId>, String)>>,
+        pub visual_counts: RefCell<Vec<usize>>,
+        pub without_visual: Cell<bool>,
     }
 
     impl NewTaskHint for RecordingNewTaskHint {
@@ -392,6 +514,14 @@ pub mod doubles {
             self.shown
                 .borrow_mut()
                 .push((count, ids.to_vec(), summary.to_owned()));
+        }
+
+        fn visual(&self, count: usize) -> bool {
+            if self.without_visual.get() {
+                return false;
+            }
+            self.visual_counts.borrow_mut().push(count);
+            true
         }
     }
 
