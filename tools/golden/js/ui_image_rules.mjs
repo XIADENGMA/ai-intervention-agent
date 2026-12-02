@@ -106,6 +106,13 @@ function makeWorld(config = {}) {
   const context = vm.createContext(sandbox);
   vm.runInContext(validationSource, context, { filename: VALIDATION });
   vm.runInContext(uploadSource, context, { filename: UPLOAD });
+  // The set of URLs in use costs the page a walk over its pictures, so the registry asks for it only
+  // when a URL is old enough. The log shows when it asks.
+  const inUse = sandbox._previewUrlsInUse;
+  sandbox._previewUrlsInUse = () => {
+    log.push(["urlsInUse"]);
+    return inUse();
+  };
   return { sandbox, context, log, statuses, intervals, control, exports: sandbox.module.exports };
 }
 
@@ -124,7 +131,7 @@ const NAMES = [
   "RUN.EXE", "x.bat", "x.cmd", "x.scr", "x.com", "x.pif", "x.vbs", "x.js", "x.jar", "x.msi", "x.dll", "x.ps1", "x.Js",
   "x.exe.png", "photo.png.exe", "a.b.exe", "a.exe.b.jpg", "a.png.js", ".exe", "exe", "a.exe ", " x.exe", "x.exe\u00a0",
   "\u0130.exe", "x.\uff25\uff38\uff25", "x.js.", "archive.tar.gz", "a.EXE.PNG", "a.b.Ps1", "😀.png", "é.png", "中文.jpg",
-  "a\u2028b.png", "\u00a0lead.png", "trail\u00a0.png", "a  b   c.png", " ", "  ", "\t", "a\u000bb\u000cc.png", "a\u0085b.png",
+  ".\u0085", "\ufeff..", "\u00a0...\u3000", "a\u2028b.png", "\u00a0lead.png", "trail\u00a0.png", "a  b   c.png", " ", "  ", "\t", "a\u000bb\u000cc.png", "a\u0085b.png",
   "a\ufeffb.png", "a\u3000b.png", "a\u1680b.png", "\u0000", "\u001f.png", "x\u007f.png", "a.", "a..", "..a", "a.png.", "..png",
   `${"x".repeat(251)}.png`, `${"x".repeat(252)}.png`, `${"x".repeat(250)}.png`, "x".repeat(300), `${"😀".repeat(126)}abc`,
   `${"😀".repeat(127)}ab`, `${"😀".repeat(127)}a`, `${"y".repeat(99)}.png`, `${"y".repeat(100)}.png`, `${"y".repeat(101)}.png`,

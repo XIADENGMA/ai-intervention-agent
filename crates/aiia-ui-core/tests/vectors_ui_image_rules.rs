@@ -303,6 +303,7 @@ impl UrlHost for Page {
         self.log.push(json!(["clearInterval", id]));
     }
     fn urls_in_use(&mut self) -> BTreeSet<String> {
+        self.log.push(json!(["urlsInUse"]));
         self.in_use.clone()
     }
 }
