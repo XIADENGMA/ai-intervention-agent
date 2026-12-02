@@ -28,10 +28,13 @@ pub mod net;
 pub mod origin;
 pub mod pages;
 mod pipeline;
+pub mod prometheus;
 pub mod routes;
 pub mod settings;
 pub mod sse;
 pub mod state;
+pub mod system_common;
+pub mod system_health;
 pub mod tls;
 pub mod urlsplit;
 
