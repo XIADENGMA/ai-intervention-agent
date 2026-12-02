@@ -5,9 +5,9 @@ use std::path::Path;
 
 use serde_json::{Map, Value, json};
 
-use super::pyjson;
 use super::redact::redact_sensitive;
 use super::settings::{ENV_WEB_UI_HOST, ENV_WEB_UI_LANGUAGE, ENV_WEB_UI_PORT, WebUiSettings};
+use crate::config::pyjson::dumps_indent2;
 use crate::config::{Config, ConfigManager};
 use crate::pycompat::strip;
 
@@ -100,7 +100,7 @@ pub fn run(
     env: &(dyn Fn(&str) -> Option<String> + Send + Sync),
     out: &mut dyn Write,
 ) -> i32 {
-    let text = pyjson::dumps_indented(&payload(manager, config, project_root, env), false, 2);
+    let text = dumps_indent2(&payload(manager, config, project_root, env));
     match writeln!(out, "{text}").and_then(|()| out.flush()) {
         Ok(()) => 0,
         Err(_) => 1,
