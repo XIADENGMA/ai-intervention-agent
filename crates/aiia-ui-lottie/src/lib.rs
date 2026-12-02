@@ -22,6 +22,6 @@ pub use canvas::{Call, Canvas2d, FillRule, RecordingCanvas};
 pub use clock::{Clock, Tick};
 pub use item::{Item, Options};
 pub use model::Animation;
-pub use parse::{ParseError, Palette, analyze, analyze_text, parse, parse_value};
+pub use parse::{Palette, ParseError, analyze, analyze_text, parse, parse_value};
 pub use render::Renderer;
 pub use report::{Finding, Report};

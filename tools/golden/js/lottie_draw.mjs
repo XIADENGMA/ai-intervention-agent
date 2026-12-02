@@ -90,12 +90,26 @@ function run(animationText, palette, size, dpr, steps) {
   return out;
 }
 
-/** One line per call, numbers the way JavaScript prints them. The Rust test builds the same text. */
+/**
+ * A SHA-256 over the calls. A number goes in as the 8 bytes of its double, so that no rule for
+ * printing numbers is involved, and a minus zero counts as zero because JSON has no minus zero.
+ * A string goes in as its JSON text. The Rust test builds the same bytes.
+ */
 function digest(calls) {
   const hash = crypto.createHash("sha256");
+  const bits = Buffer.alloc(8);
   for (const entry of calls) {
-    const line = entry.map((v) => (typeof v === "number" ? String(v) : JSON.stringify(v))).join(",");
-    hash.update(`${line}\n`);
+    for (const part of entry) {
+      if (typeof part === "number" && Number.isFinite(part)) {
+        bits.writeDoubleBE(part === 0 ? 0 : part);
+        hash.update("n");
+        hash.update(bits);
+      } else {
+        hash.update("s");
+        hash.update(`${JSON.stringify(typeof part === "number" ? null : part)}\n`);
+      }
+    }
+    hash.update(";");
   }
   return hash.digest("hex");
 }

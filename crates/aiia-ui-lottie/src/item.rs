@@ -16,7 +16,10 @@ pub struct Options {
 
 impl Default for Options {
     fn default() -> Self {
-        Self { looping: true, autoplay: true }
+        Self {
+            looping: true,
+            autoplay: true,
+        }
     }
 }
 
@@ -35,7 +38,13 @@ impl<C: Canvas2d> Item<C> {
     /// `size` is the size of the container in CSS pixels, `dpr` the device pixel ratio at this
     /// moment. The canvas is sized, the first frame is drawn, and the animation plays when
     /// `autoplay` is set. When the clock needs a frame request, [`Item::wants_frame`] says so.
-    pub fn load(animation: Animation, mut canvas: C, dpr: f64, size: (f64, f64), options: Options) -> Self {
+    pub fn load(
+        animation: Animation,
+        mut canvas: C,
+        dpr: f64,
+        size: (f64, f64),
+        options: Options,
+    ) -> Self {
         let clock = Clock::new(
             animation.frame_rate(),
             animation.in_point,
@@ -44,7 +53,12 @@ impl<C: Canvas2d> Item<C> {
         );
         let mut renderer = Renderer::new(animation, dpr);
         renderer.update_container_size(&mut canvas, size.0, size.1);
-        let mut item = Self { renderer, canvas, clock, destroyed: false };
+        let mut item = Self {
+            renderer,
+            canvas,
+            clock,
+            destroyed: false,
+        };
         let tick = item.clock.loaded();
         item.draw(tick);
         if options.autoplay {
@@ -62,7 +76,8 @@ impl<C: Canvas2d> Item<C> {
     /// `resize()`: size the bitmap from the container again and redraw.
     pub fn resize(&mut self, size: (f64, f64)) {
         if !self.destroyed {
-            self.renderer.update_container_size(&mut self.canvas, size.0, size.1);
+            self.renderer
+                .update_container_size(&mut self.canvas, size.0, size.1);
         }
     }
 

@@ -183,19 +183,33 @@ mod tests {
     use super::*;
 
     fn vertex(x: f32, y: f32) -> Vertex {
-        Vertex { vertex: [x, y], out_tangent: [x, y], in_tangent: [x, y] }
+        Vertex {
+            vertex: [x, y],
+            out_tangent: [x, y],
+            in_tangent: [x, y],
+        }
     }
 
     fn square() -> PathData {
         PathData {
             hidden: false,
             closed: true,
-            vertices: vec![vertex(0.0, 0.0), vertex(10.0, 0.0), vertex(10.0, 10.0), vertex(0.0, 10.0)],
+            vertices: vec![
+                vertex(0.0, 0.0),
+                vertex(10.0, 0.0),
+                vertex(10.0, 10.0),
+                vertex(0.0, 10.0),
+            ],
         }
     }
 
     fn fill(opacity: f64) -> FillData {
-        FillData { hidden: false, css: "rgb(1,2,3)".to_owned(), opacity, rule: FillRule::NonZero }
+        FillData {
+            hidden: false,
+            css: "rgb(1,2,3)".to_owned(),
+            opacity,
+            rule: FillRule::NonZero,
+        }
     }
 
     fn translate(x: f64, y: f64) -> Matrix {
@@ -209,7 +223,10 @@ mod tests {
         let items = vec![Item::Group(vec![
             Item::Path(square()),
             Item::Fill(fill(1.0)),
-            Item::Transform(GroupTransform { matrix: Matrix::IDENTITY, opacity: 1.0 }),
+            Item::Transform(GroupTransform {
+                matrix: Matrix::IDENTITY,
+                opacity: 1.0,
+            }),
         ])];
         let styles = build_styles(&items);
         assert_eq!(styles.len(), 1);
@@ -224,10 +241,16 @@ mod tests {
         let items = vec![Item::Group(vec![
             Item::Path(square()),
             Item::Fill(fill(1.0)),
-            Item::Transform(GroupTransform { matrix: translate(5.0, 7.0), opacity: 1.0 }),
+            Item::Transform(GroupTransform {
+                matrix: translate(5.0, 7.0),
+                opacity: 1.0,
+            }),
         ])];
         let styles = build_styles(&items);
-        assert_eq!(styles[0].pre_transform.components(), [1.0, 0.0, 0.0, 1.0, 5.0, 7.0]);
+        assert_eq!(
+            styles[0].pre_transform.components(),
+            [1.0, 0.0, 0.0, 1.0, 5.0, 7.0]
+        );
         assert_eq!(styles[0].nodes[0], Node::Move(0.0, 0.0));
     }
 
@@ -235,12 +258,18 @@ mod tests {
     fn a_nested_group_transform_moves_the_points_of_its_paths() {
         let inner = Item::Group(vec![
             Item::Path(square()),
-            Item::Transform(GroupTransform { matrix: translate(3.0, 4.0), opacity: 1.0 }),
+            Item::Transform(GroupTransform {
+                matrix: translate(3.0, 4.0),
+                opacity: 1.0,
+            }),
         ]);
         let items = vec![Item::Group(vec![
             inner,
             Item::Fill(fill(1.0)),
-            Item::Transform(GroupTransform { matrix: translate(100.0, 100.0), opacity: 1.0 }),
+            Item::Transform(GroupTransform {
+                matrix: translate(100.0, 100.0),
+                opacity: 1.0,
+            }),
         ])];
         let styles = build_styles(&items);
         assert_eq!(styles[0].pre_transform.components()[4], 100.0);
@@ -252,14 +281,20 @@ mod tests {
         let first = Item::Group(vec![
             Item::Path(square()),
             Item::Fill(fill(1.0)),
-            Item::Transform(GroupTransform { matrix: Matrix::IDENTITY, opacity: 1.0 }),
+            Item::Transform(GroupTransform {
+                matrix: Matrix::IDENTITY,
+                opacity: 1.0,
+            }),
         ]);
         let mut second_fill = fill(0.5);
         second_fill.css = "rgb(9,9,9)".to_owned();
         let second = Item::Group(vec![
             Item::Path(square()),
             Item::Fill(second_fill),
-            Item::Transform(GroupTransform { matrix: Matrix::IDENTITY, opacity: 1.0 }),
+            Item::Transform(GroupTransform {
+                matrix: Matrix::IDENTITY,
+                opacity: 1.0,
+            }),
         ]);
         let styles = build_styles(&[first, second]);
         assert_eq!(styles.len(), 2);
@@ -275,11 +310,17 @@ mod tests {
         let inner = Item::Group(vec![
             Item::Path(square()),
             Item::Fill(fill(0.5)),
-            Item::Transform(GroupTransform { matrix: Matrix::IDENTITY, opacity: 0.5 }),
+            Item::Transform(GroupTransform {
+                matrix: Matrix::IDENTITY,
+                opacity: 0.5,
+            }),
         ]);
         let items = vec![Item::Group(vec![
             inner,
-            Item::Transform(GroupTransform { matrix: Matrix::IDENTITY, opacity: 0.5 }),
+            Item::Transform(GroupTransform {
+                matrix: Matrix::IDENTITY,
+                opacity: 0.5,
+            }),
         ])];
         let styles = build_styles(&items);
         assert_eq!(styles[0].opacity, 0.5 * (0.5 * 0.5));
@@ -295,12 +336,18 @@ mod tests {
             Item::Group(vec![
                 Item::Path(hidden_path),
                 Item::Fill(fill(1.0)),
-                Item::Transform(GroupTransform { matrix: Matrix::IDENTITY, opacity: 1.0 }),
+                Item::Transform(GroupTransform {
+                    matrix: Matrix::IDENTITY,
+                    opacity: 1.0,
+                }),
             ]),
             Item::Group(vec![
                 Item::Path(square()),
                 Item::Fill(hidden_fill),
-                Item::Transform(GroupTransform { matrix: Matrix::IDENTITY, opacity: 1.0 }),
+                Item::Transform(GroupTransform {
+                    matrix: Matrix::IDENTITY,
+                    opacity: 1.0,
+                }),
             ]),
         ];
         let styles = build_styles(&items);
@@ -311,7 +358,11 @@ mod tests {
 
     #[test]
     fn a_single_vertex_makes_a_move_and_a_closing_curve() {
-        let path = PathData { hidden: false, closed: true, vertices: vec![vertex(2.0, 3.0)] };
+        let path = PathData {
+            hidden: false,
+            closed: true,
+            vertices: vec![vertex(2.0, 3.0)],
+        };
         let mut nodes = Vec::new();
         append_nodes(&mut nodes, &path, &Matrix::IDENTITY);
         assert_eq!(nodes.len(), 3);

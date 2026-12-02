@@ -37,7 +37,6 @@ pub trait Canvas2d {
     fn close_path(&mut self);
     fn move_to(&mut self, x: f64, y: f64);
     fn line_to(&mut self, x: f64, y: f64);
-    #[allow(clippy::many_single_char_names, clippy::too_many_arguments)]
     fn bezier_curve_to(&mut self, c1x: f64, c1y: f64, c2x: f64, c2y: f64, x: f64, y: f64);
     fn rect(&mut self, x: f64, y: f64, width: f64, height: f64);
     fn clip(&mut self);
@@ -95,7 +94,9 @@ impl Call {
             entry.extend(values.iter().copied().map(json_number));
             Value::Array(entry)
         };
-        let set = |name: &str, value: Value| Value::Array(vec![Value::from("set"), Value::from(name), value]);
+        let set = |name: &str, value: Value| {
+            Value::Array(vec![Value::from("set"), Value::from(name), value])
+        };
         match self {
             Self::SetWidth(w) => set("canvas.width", json_number(*w)),
             Self::SetHeight(h) => set("canvas.height", json_number(*h)),
@@ -113,7 +114,9 @@ impl Call {
             Self::ClearRect(r) => numbers("clearRect", r),
             Self::SetFillStyle(css) => set("fillStyle", Value::from(css.as_str())),
             Self::SetGlobalAlpha(alpha) => set("globalAlpha", json_number(*alpha)),
-            Self::SetCompositeOperation(op) => set("globalCompositeOperation", Value::from(op.as_str())),
+            Self::SetCompositeOperation(op) => {
+                set("globalCompositeOperation", Value::from(op.as_str()))
+            }
         }
     }
 }
@@ -177,7 +180,8 @@ impl Canvas2d for RecordingCanvas {
     }
 
     fn bezier_curve_to(&mut self, c1x: f64, c1y: f64, c2x: f64, c2y: f64, x: f64, y: f64) {
-        self.calls.push(Call::BezierCurveTo([c1x, c1y, c2x, c2y, x, y]));
+        self.calls
+            .push(Call::BezierCurveTo([c1x, c1y, c2x, c2y, x, y]));
     }
 
     fn rect(&mut self, x: f64, y: f64, width: f64, height: f64) {
@@ -205,7 +209,8 @@ impl Canvas2d for RecordingCanvas {
     }
 
     fn set_composite_operation(&mut self, operation: &str) {
-        self.calls.push(Call::SetCompositeOperation(operation.to_owned()));
+        self.calls
+            .push(Call::SetCompositeOperation(operation.to_owned()));
     }
 }
 

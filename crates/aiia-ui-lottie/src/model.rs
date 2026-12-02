@@ -77,7 +77,11 @@ pub(crate) struct Layer {
 #[derive(Clone, Debug)]
 pub(crate) enum Content {
     /// A precomposition layer: the composition and the size of its clip.
-    Comp { comp: usize, width: f64, height: f64 },
+    Comp {
+        comp: usize,
+        width: f64,
+        height: f64,
+    },
     /// A shape layer, as the styles that lottie-web draws one after the other.
     Shapes(Vec<Style>),
 }
