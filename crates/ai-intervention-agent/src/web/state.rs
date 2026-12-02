@@ -2,7 +2,7 @@
 
 use std::num::NonZeroU16;
 use std::ops::Deref;
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
 use tempfile::TempDir;
@@ -50,6 +50,12 @@ impl Default for WebSettings {
     }
 }
 
+/// The access list as it was built, with the configuration it was built from.
+struct AccessLoad {
+    config: Arc<Config>,
+    policy: Arc<AccessPolicy>,
+}
+
 /// Cheap to clone: it is one `Arc`.
 #[derive(Clone)]
 pub struct AppState(Arc<Shared>);
@@ -78,7 +84,7 @@ pub struct Shared {
     pub sign_in_failures: SignInFailures,
     pub events: EventBus,
     pub started_at: Instant,
-    access: OnceLock<AccessPolicy>,
+    access: Mutex<Option<AccessLoad>>,
     shutdown: Notify,
     /// The data directory of a state made by `for_tests`. It goes away with the state.
     _temp_dir: OnceLock<TempDir>,
@@ -145,7 +151,7 @@ impl AppState {
             limiter: Limiter::new(),
             events: EventBus::new(),
             started_at: Instant::now(),
-            access: OnceLock::new(),
+            access: Mutex::new(None),
             shutdown: Notify::new(),
             _temp_dir: OnceLock::new(),
         }))
@@ -193,19 +199,40 @@ impl AppState {
 }
 
 impl Shared {
-    /// `_ensure_network_security_config_loaded`: the access list is read once, when the first
-    /// request is about to be checked. A later change of the file does not change it.
-    pub fn access_policy(&self) -> &AccessPolicy {
-        self.access
-            .get_or_init(|| AccessPolicy::from_config(&self.config.snapshot().network_security))
+    /// The access list. `_ensure_network_security_config_loaded` reads it when the first request
+    /// is about to be checked, and `_sync_network_security_from_config` reads it again after each
+    /// change of the configuration. Here the list is built when it is first asked for and again
+    /// when the configuration that it came from is not the current one.
+    pub fn access_policy(&self) -> Arc<AccessPolicy> {
+        let mut slot = self.access.lock().unwrap_or_else(|e| e.into_inner());
+        self.policy_for_current_config(&mut slot)
     }
 
     /// `trusted_proxy_hops` as the code that runs before the first check sees it: the default
-    /// until the access list was loaded. The rate limiter names its clients with it.
+    /// until the access list was loaded. The rate limiter names its clients with it. After the
+    /// first load it follows the configuration, as the callback of Python does.
     pub fn trusted_proxy_hops_so_far(&self) -> u8 {
-        self.access
-            .get()
-            .map_or(DEFAULT_TRUSTED_PROXY_HOPS, AccessPolicy::trusted_proxy_hops)
+        let mut slot = self.access.lock().unwrap_or_else(|e| e.into_inner());
+        if slot.is_none() {
+            return DEFAULT_TRUSTED_PROXY_HOPS;
+        }
+        self.policy_for_current_config(&mut slot)
+            .trusted_proxy_hops()
+    }
+
+    fn policy_for_current_config(&self, slot: &mut Option<AccessLoad>) -> Arc<AccessPolicy> {
+        let config = self.config.snapshot();
+        if let Some(loaded) = slot.as_ref()
+            && Arc::ptr_eq(&loaded.config, &config)
+        {
+            return Arc::clone(&loaded.policy);
+        }
+        let policy = Arc::new(AccessPolicy::from_config(&config.network_security));
+        *slot = Some(AccessLoad {
+            config,
+            policy: Arc::clone(&policy),
+        });
+        policy
     }
 
     /// `shutdown_server`: ask the server to stop. Python sends itself SIGINT, or SIGTERM when
@@ -274,6 +301,58 @@ mod tests {
             .add_task(NewTask::new("t1", "a question"))
             .expect("the first task fits");
         assert!(second.tasks.get_all_tasks().is_empty());
+    }
+
+    fn config_with(edit: impl FnOnce(&mut Config)) -> Config {
+        let mut config = Config::default();
+        edit(&mut config);
+        config
+    }
+
+    #[test]
+    fn the_access_list_follows_the_configuration_after_it_was_loaded() {
+        let state = AppState::for_tests();
+        assert!(state.access_policy().is_ip_allowed("127.0.0.1"));
+        assert!(state.access_policy().is_ip_allowed("192.168.1.9"));
+
+        state.config.replace(config_with(|config| {
+            config.network_security.blocked_ips = vec!["192.168.1.9".to_owned()];
+        }));
+        assert!(!state.access_policy().is_ip_allowed("192.168.1.9"));
+        assert!(state.access_policy().is_ip_allowed("127.0.0.1"));
+
+        state.config.replace(config_with(|config| {
+            config.network_security.access_control_enabled = false;
+            config.network_security.blocked_ips = vec!["192.168.1.9".to_owned()];
+        }));
+        assert!(state.access_policy().is_ip_allowed("192.168.1.9"));
+    }
+
+    #[test]
+    fn the_hops_stay_at_the_default_until_the_access_list_was_loaded() {
+        let state = AppState::for_tests();
+        state.config.replace(config_with(|config| {
+            config.network_security.trusted_proxy_hops = 3;
+        }));
+        assert_eq!(
+            state.trusted_proxy_hops_so_far(),
+            DEFAULT_TRUSTED_PROXY_HOPS
+        );
+        assert_eq!(state.access_policy().trusted_proxy_hops(), 3);
+        assert_eq!(state.trusted_proxy_hops_so_far(), 3);
+
+        state.config.replace(config_with(|config| {
+            config.network_security.trusted_proxy_hops = 2;
+        }));
+        assert_eq!(state.trusted_proxy_hops_so_far(), 2);
+    }
+
+    #[test]
+    fn a_configuration_that_did_not_change_keeps_the_access_list_that_was_built() {
+        let state = AppState::for_tests();
+        let first = state.access_policy();
+        let second = state.access_policy();
+        assert!(Arc::ptr_eq(&first, &second));
     }
 
     #[test]
