@@ -26,6 +26,7 @@ pub mod json;
 pub mod limiter;
 pub mod messages;
 pub mod net;
+pub mod notify_settings;
 pub mod origin;
 pub mod pages;
 mod pipeline;
