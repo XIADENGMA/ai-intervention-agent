@@ -87,6 +87,7 @@ dependencies = [
  "aiia-types",
  "aiia-ui-core",
  "aiia-ui-web",
+ "futures-util",
  "js-sys",
  "leptos",
  "serde",
