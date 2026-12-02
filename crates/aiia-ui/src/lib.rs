@@ -15,6 +15,8 @@ pub mod boot;
 pub mod composer_widgets;
 pub mod foundation;
 pub mod i18n;
+pub mod listen;
+pub mod options_dock;
 pub mod options_view;
 pub mod registry;
 pub mod seams;

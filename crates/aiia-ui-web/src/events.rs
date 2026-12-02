@@ -7,7 +7,7 @@ use std::any::Any;
 
 use wasm_bindgen::convert::FromWasmAbi;
 use wasm_bindgen::prelude::*;
-use web_sys::{CustomEvent, CustomEventInit, EventTarget};
+use web_sys::{CustomEvent, CustomEventInit, EventTarget, MouseEvent};
 
 use crate::error::{WebError, warn};
 
@@ -82,6 +82,22 @@ impl Drop for Listener {
             warn("removeEventListener", &error);
         }
     }
+}
+
+/// `event.clientX` and `event.clientY` as doubles. `web-sys` gives them as `i32`, which cuts off the
+/// fraction that a pointer event has on a zoomed page or a screen with a scale. The old code reads
+/// them as doubles, and the rules that were replayed against it expect the fraction.
+pub fn client_point(event: &MouseEvent) -> (f64, f64) {
+    let read = |name: &str, fallback: i32| {
+        js_sys::Reflect::get(event, &JsValue::from_str(name))
+            .ok()
+            .and_then(|value| value.as_f64())
+            .unwrap_or_else(|| f64::from(fallback))
+    };
+    (
+        read("clientX", event.client_x()),
+        read("clientY", event.client_y()),
+    )
 }
 
 /// Fire `new CustomEvent(name, { detail })` at `target`, as the page does for `aiia:langchange`.
