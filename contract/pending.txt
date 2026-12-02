@@ -27,3 +27,12 @@ tasks_read_ids
 
 # Needs tasks-write: the Allow header of /api/tasks names POST only once the create route exists.
 tasks_read_list_methods
+
+# Needs service-web: the server must read --prompt, --predefined-options, --task-id and --auto-resubmit-timeout after the harness defaults (the last flag wins, as in Python) and fill state.single_task from them. The route already reads that state.
+misc_config_single_question
+
+# Needs tasks-write: POST /api/tasks and POST /api/tasks/<id>/submit make the active task, the next task and the all-answered page that this scenario reads from GET /api/config.
+misc_config_tasks
+
+# Needs tasks-write: POST /api/tasks makes the two tasks whose countdown fields this scenario reads from GET /api/config.
+misc_config_task_countdown

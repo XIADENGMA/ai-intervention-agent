@@ -1,0 +1,9 @@
+{
+  "name": "misc_config_single_question",
+  "about": "A server that starts with a prompt shows it as the first question: the prompt, the options, the id and the flags. The countdown follows the setting, not the flag.",
+  "server_args": ["--prompt", "Pick **one** ✅", "--predefined-options", "red|||green||||||blue", "--task-id", "debug-1", "--auto-resubmit-timeout", "77"],
+  "steps": [
+    {"op": "request", "id": "get", "path": "/api/config"},
+    {"op": "request", "id": "head", "method": "HEAD", "path": "/api/config"}
+  ]
+}
