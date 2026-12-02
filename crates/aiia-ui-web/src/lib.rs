@@ -11,6 +11,7 @@
 //! A call into `web-sys` panics when the code runs on the host, because there is no browser
 //! behind it. Tests on the host therefore use the doubles and never the `Web*` types.
 
+pub mod audio;
 pub mod channel;
 pub mod clipboard;
 pub mod clock;
