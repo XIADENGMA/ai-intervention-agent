@@ -12,6 +12,7 @@ use crate::clock::{Clock, ManualClock};
 use crate::config::{Config, ConfigHandle};
 use crate::notify::manager::NotificationManager;
 use crate::notify::settings::SettingsHandle;
+use crate::skills::SkillCache;
 use crate::tasks::{DEFAULT_MAX_TASKS, TaskQueue};
 
 use super::access::{AccessPolicy, DEFAULT_TRUSTED_PROXY_HOPS};
@@ -19,6 +20,7 @@ use super::auth::SignInFailures;
 use super::cors::Cors;
 use super::hosts::{FixedCards, NetworkCards, SystemCards, TrustedHosts, build_trusted_hosts};
 use super::limiter::Limiter;
+use super::single_task::SingleTask;
 use super::sse::EventBus;
 
 /// The wall time that a state for tests starts at: 2023-11-14 22:13:20 UTC.
@@ -87,6 +89,11 @@ pub struct Shared {
     pub sign_in_failures: SignInFailures,
     /// The bus of server-sent events (`_sse_bus` in Python).
     pub events: EventBus,
+    /// The question that the process was started for (`current_prompt` and its neighbours in
+    /// `WebFeedbackUI`), and the callback of the countdown setting.
+    pub single_task: Arc<SingleTask>,
+    /// The catalog of `/api/skills`, which stays for thirty seconds.
+    pub skills: SkillCache,
     pub started_at: Instant,
     access: Mutex<Option<AccessLoad>>,
     shutdown: Notify,
@@ -155,6 +162,8 @@ impl AppState {
             notifier,
             limiter: Limiter::new(),
             events,
+            single_task: Arc::new(SingleTask::default()),
+            skills: SkillCache::new(),
             started_at: Instant::now(),
             access: Mutex::new(None),
             shutdown: Notify::new(),

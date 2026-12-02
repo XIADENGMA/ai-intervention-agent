@@ -1,12 +1,20 @@
 //! One module per route group. Every route names its rate-limit policy.
 
+pub mod apidocs;
 mod auth;
+pub mod capabilities;
+mod close;
+pub mod config_api;
 mod events;
 mod health;
+pub mod language;
+mod misc;
 mod pages;
+mod skills;
 mod sse_stats;
 mod static_files;
 mod tasks;
+pub mod time;
 mod wasm;
 
 use axum::Router;
@@ -23,6 +31,7 @@ pub fn router() -> Router<AppState> {
         .merge(auth::routes())
         .merge(events::routes())
         .merge(health::routes())
+        .merge(misc::misc_router())
         .merge(pages::routes())
         .merge(sse_stats::routes())
         .merge(wasm::routes())
