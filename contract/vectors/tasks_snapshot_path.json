@@ -1,0 +1,148 @@
+{
+ "python": "3.13.15",
+ "bind": [
+  {
+   "port": 1,
+   "bound": true,
+   "name": "tasks-1.json"
+  },
+  {
+   "port": 80,
+   "bound": true,
+   "name": "tasks-80.json"
+  },
+  {
+   "port": 443,
+   "bound": true,
+   "name": "tasks-443.json"
+  },
+  {
+   "port": 5173,
+   "bound": true,
+   "name": "tasks-5173.json"
+  },
+  {
+   "port": 8080,
+   "bound": true,
+   "name": "tasks-8080.json"
+  },
+  {
+   "port": 8081,
+   "bound": true,
+   "name": "tasks-8081.json"
+  },
+  {
+   "port": 32767,
+   "bound": true,
+   "name": "tasks-32767.json"
+  },
+  {
+   "port": 32768,
+   "bound": true,
+   "name": "tasks-32768.json"
+  },
+  {
+   "port": 65534,
+   "bound": true,
+   "name": "tasks-65534.json"
+  },
+  {
+   "port": 65535,
+   "bound": true,
+   "name": "tasks-65535.json"
+  },
+  {
+   "port": 0,
+   "bound": false,
+   "name": "tasks.json"
+  },
+  {
+   "port": 65536,
+   "bound": false,
+   "name": "tasks.json"
+  },
+  {
+   "port": 65537,
+   "bound": false,
+   "name": "tasks.json"
+  },
+  {
+   "port": -1,
+   "bound": false,
+   "name": "tasks.json"
+  },
+  {
+   "port": -65535,
+   "bound": false,
+   "name": "tasks.json"
+  },
+  {
+   "port": 100000,
+   "bound": false,
+   "name": "tasks.json"
+  },
+  {
+   "port": 2147483648,
+   "bound": false,
+   "name": "tasks.json"
+  },
+  {
+   "port": 1099511627776,
+   "bound": false,
+   "name": "tasks.json"
+  },
+  {
+   "port": true,
+   "bound": false,
+   "name": "tasks.json"
+  },
+  {
+   "port": false,
+   "bound": false,
+   "name": "tasks.json"
+  },
+  {
+   "port": "80",
+   "bound": false,
+   "name": "tasks.json"
+  },
+  {
+   "port": "",
+   "bound": false,
+   "name": "tasks.json"
+  },
+  {
+   "port": 80.0,
+   "bound": false,
+   "name": "tasks.json"
+  },
+  {
+   "port": 80.5,
+   "bound": false,
+   "name": "tasks.json"
+  },
+  {
+   "port": null,
+   "bound": false,
+   "name": "tasks.json"
+  },
+  {
+   "port": [
+    80
+   ],
+   "bound": false,
+   "name": "tasks.json"
+  },
+  {
+   "port": {
+    "port": 80
+   },
+   "bound": false,
+   "name": "tasks.json"
+  }
+ ],
+ "queue": {
+  "max_tasks": 10,
+  "name": "tasks.json"
+ }
+}
