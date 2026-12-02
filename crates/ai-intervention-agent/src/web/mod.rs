@@ -14,6 +14,7 @@ pub mod accept;
 pub mod access;
 pub mod auth;
 pub mod body;
+pub mod config_persistence;
 pub mod cookie;
 pub mod cors;
 pub mod environ;
