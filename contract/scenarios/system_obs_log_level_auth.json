@@ -21,7 +21,7 @@
     },
     {
       "op": "request",
-      "id": "stranger_broken_body_is_refused_first",
+      "id": "stranger_broken_body",
       "method": "POST",
       "path": "/api/system/log-level",
       "headers": {
@@ -29,6 +29,16 @@
         "Content-Type": "application/json"
       },
       "text": "{\"level\": "
+    },
+    {
+      "op": "raw",
+      "id": "stranger_oversize_is_refused_first",
+      "text": "POST /api/system/log-level HTTP/1.1\r\nHost: 127.0.0.1:{{port}}\r\nConnection: close\r\nContent-Type: application/json\r\nX-Forwarded-For: 192.168.1.20\r\nContent-Length: 200000000\r\n\r\n"
+    },
+    {
+      "op": "raw",
+      "id": "local_oversize_is_too_large",
+      "text": "POST /api/system/log-level HTTP/1.1\r\nHost: 127.0.0.1:{{port}}\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: 200000000\r\n\r\n"
     },
     {
       "op": "request",
