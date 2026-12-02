@@ -11,12 +11,15 @@ use wasm_bindgen::prelude::*;
 
 pub mod app_ctx;
 pub mod boot;
+pub mod composer_port;
 pub mod foundation;
+pub mod host;
 pub mod i18n;
 pub mod registry;
 pub mod seams;
 pub mod state;
 pub mod status;
+pub mod unsent_bar;
 
 pub use app_ctx::{AppCtx, Env, Handles};
 
