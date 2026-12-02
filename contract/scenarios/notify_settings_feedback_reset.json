@@ -1,0 +1,17 @@
+{
+  "name": "notify_settings_feedback_reset",
+  "about": "The reset puts nine settings back to their defaults. The body is not read. The answer holds the defaults, and the text of the answer does not follow the language.",
+  "steps": [
+    {"op": "request", "id": "prompts_start", "path": "/api/get-feedback-prompts"},
+    {"op": "request", "id": "update_custom", "method": "POST", "path": "/api/update-feedback-config", "json": {"frontend_countdown": 77, "resubmit_prompt": "mine", "prompt_suffix": "mine too", "resubmit_followups": ["one", "two"], "resubmit_mode": "rotate", "prompt_suffix_presets": [{"phase": "p", "label": "l", "suffix": "s"}]}},
+    {"op": "request", "id": "prompts_custom", "path": "/api/get-feedback-prompts"},
+    {"op": "request", "id": "reset", "method": "POST", "path": "/api/reset-feedback-config", "json": {}},
+    {"op": "request", "id": "prompts_reset", "path": "/api/get-feedback-prompts"},
+    {"op": "request", "id": "reset_again", "method": "POST", "path": "/api/reset-feedback-config", "json": {}},
+    {"op": "request", "id": "reset_with_body", "method": "POST", "path": "/api/reset-feedback-config", "json": {"frontend_countdown": 5, "unknown": 1}},
+    {"op": "request", "id": "reset_zh_cn", "method": "POST", "path": "/api/reset-feedback-config", "headers": {"Accept-Language": "zh-CN"}, "json": {}},
+    {"op": "request", "id": "reset_en", "method": "POST", "path": "/api/reset-feedback-config", "headers": {"Accept-Language": "en"}, "json": {}},
+    {"op": "request", "id": "reset_bare", "method": "POST", "path": "/api/reset-feedback-config"},
+    {"op": "request", "id": "prompts_end", "path": "/api/get-feedback-prompts"}
+  ]
+}
