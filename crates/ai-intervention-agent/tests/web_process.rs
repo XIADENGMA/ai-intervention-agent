@@ -7,8 +7,7 @@
 //!
 //! `POST /api/tasks` belongs to the tasks-write slice and is not in this tree. A task therefore
 //! comes from a snapshot file that is written before the start, in the form the queue of Python
-//! writes. The scenario `service_web_restart_task` makes the task through HTTP instead. It is in
-//! `contract/pending.txt` until that route exists.
+//! writes. The same flow through HTTP has to wait for that route.
 
 #![cfg(unix)]
 
@@ -39,13 +38,26 @@ struct Home {
 
 impl Home {
     fn new() -> Self {
-        Self {
+        let home = Self {
             dir: tempfile::tempdir().expect("a home"),
-        }
+        };
+        fs::create_dir(home.work_dir()).expect("a working directory");
+        home
     }
 
     fn path(&self) -> &Path {
         self.dir.path()
+    }
+
+    /// The working directory of the process. It is not the folder of the config file, so a file
+    /// that lands in the wrong one is not found where the tests look.
+    fn work_dir(&self) -> PathBuf {
+        self.path().join("work")
+    }
+
+    /// A config file that makes the process say what it does, at the level of INFO.
+    fn talk(&self) {
+        fs::write(self.config_file(), "[web_ui]\nlog_level = \"INFO\"\n").expect("a config");
     }
 
     fn config_file(&self) -> PathBuf {
@@ -192,7 +204,7 @@ fn start(home: &Home, port: u16, label: &str, extra: &[&str]) -> Running {
         .env("LANG", "en_US.UTF-8")
         .env("NO_COLOR", "1")
         .env("AI_INTERVENTION_AGENT_CONFIG_FILE", home.config_file())
-        .current_dir(home.path())
+        .current_dir(home.work_dir())
         .stdin(Stdio::null())
         .stdout(Stdio::from(File::create(&out).expect("a log")))
         .stderr(Stdio::from(File::create(&err).expect("a log")))
@@ -337,8 +349,53 @@ async fn the_answer_goes_to_the_output_file_when_one_is_asked_for() {
 }
 
 #[tokio::test]
+async fn an_output_file_that_cannot_be_written_ends_the_run_with_status_one() {
+    let home = Home::new();
+    let port = free_port();
+    // A file stands where the folder of the answer should be. Python stops with a traceback and
+    // the status 1 here. This run says one line.
+    fs::write(home.path().join("in-the-way"), "x").expect("a file");
+    let path = home.path().join("in-the-way/answer.json");
+    let mut run = start(
+        &home,
+        port,
+        "run",
+        &["--output-file", &path.to_string_lossy()],
+    );
+    run.wait_serving().await;
+    run.send("TERM");
+
+    assert_eq!(run.exit_code().await, 1, "{}", run.stderr());
+    assert!(run.stderr().contains("cannot write"), "{}", run.stderr());
+    assert!(!run.stdout().contains("收到反馈"), "{}", run.stdout());
+}
+
+#[tokio::test]
+async fn the_config_stops_before_the_queue_cleanup() {
+    // Python ends the notifier, the config and the queue cleanup in that order, from `atexit`.
+    // The notifier says nothing. The other two say it at INFO, and that shows the order.
+    let home = Home::new();
+    home.talk();
+    let port = free_port();
+    let mut run = start(&home, port, "run", &[]);
+    run.wait_serving().await;
+    run.send("TERM");
+    assert_eq!(run.exit_code().await, 0, "{}", run.stderr());
+
+    let said = run.stderr();
+    let config = said
+        .find("config file watcher stopped")
+        .unwrap_or_else(|| panic!("the config did not say that it stopped: {said}"));
+    let cleanup = said
+        .find("task cleanup stopped")
+        .unwrap_or_else(|| panic!("the cleanup did not say that it stopped: {said}"));
+    assert!(config < cleanup, "{said}");
+}
+
+#[tokio::test]
 async fn a_task_that_waits_is_still_there_after_a_stop_and_a_start() {
     let home = Home::new();
+    home.talk();
     let port = free_port();
     fs::write(
         home.snapshot(port),
@@ -363,6 +420,13 @@ async fn a_task_that_waits_is_still_there_after_a_stop_and_a_start() {
 
     let mut second = start(&home, port, "second", &[]);
     second.wait_serving().await;
+    assert!(
+        second
+            .stderr()
+            .contains("restored 1 unfinished tasks from the snapshot file"),
+        "a restore is logged at INFO: {}",
+        second.stderr()
+    );
     let listed = list_tasks(port).await;
     assert_eq!(listed["stats"]["total"], 1);
     assert_eq!(listed["tasks"][0]["task_id"], "kept-1");
@@ -397,6 +461,7 @@ async fn a_process_on_another_port_does_not_take_the_tasks_of_this_one() {
 #[tokio::test]
 async fn a_port_in_use_stops_the_start_with_status_one_and_the_words_of_werkzeug() {
     let home = Home::new();
+    home.talk();
     let holder = TcpListener::bind("127.0.0.1:0").expect("a port to hold");
     let port = holder.local_addr().expect("an address").port();
     fs::write(
@@ -411,15 +476,19 @@ async fn a_port_in_use_stops_the_start_with_status_one_and_the_words_of_werkzeug
     let lines: Vec<&str> = said.lines().collect();
 
     assert_eq!(code, 1, "{said}");
-    let last_two = &lines[lines.len().saturating_sub(2)..];
+    // The log may add lines before and after. The two lines of Werkzeug stay together.
+    let at = lines
+        .iter()
+        .position(|line| *line == "Address already in use")
+        .unwrap_or_else(|| panic!("no line for the port in use: {said}"));
     assert_eq!(
-        last_two,
-        [
-            "Address already in use".to_owned(),
+        lines.get(at + 1).copied(),
+        Some(
             format!(
                 "Port {port} is in use by another program. Either identify and stop that program, or start the server with a different port."
-            ),
-        ],
+            )
+            .as_str()
+        ),
         "{said}"
     );
     assert_eq!(

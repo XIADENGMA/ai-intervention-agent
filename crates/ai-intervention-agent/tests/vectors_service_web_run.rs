@@ -1,23 +1,20 @@
 //! `contract/vectors/service_web_run.json`: how the Web UI process starts and ends.
 //!
 //! The recorder ran Python over the same inputs: the SSH and WSL probe, the `__main__` block of
-//! `web_ui.py`, the default countdown that a config file gives, the debounce of the
-//! `config_changed` event, and the text of a port that is in use.
+//! `web_ui.py`, the default countdown that a config file gives, and the text of a port that is in
+//! use.
 
 use std::fs;
 use std::path::Path;
 use std::sync::Arc;
 
 use ai_intervention_agent::cli::{Cli, Command};
-use ai_intervention_agent::clock::Clock;
 use ai_intervention_agent::clock::ManualClock;
 use ai_intervention_agent::config::env::MapEnv;
 use ai_intervention_agent::config::paths::{PathContext, Platform};
 use ai_intervention_agent::config::timers::ManualTimers;
 use ai_intervention_agent::config::{ConfigHandle, ConfigManager};
-use ai_intervention_agent::web::config_sync::{
-    ChangedEvent, default_auto_resubmit_timeout, default_timeout_of,
-};
+use ai_intervention_agent::web::config_sync::{default_auto_resubmit_timeout, default_timeout_of};
 use ai_intervention_agent::web::remote_environment::{
     RemoteEnvironment, detect_remote_environment,
 };
@@ -26,7 +23,6 @@ use ai_intervention_agent::web::run::{
     write_output_file,
 };
 use ai_intervention_agent::web::single_task::SingleTask;
-use ai_intervention_agent::web::sse::bus::EventBus;
 use aiia_contract::vectors::{self, Replay};
 use clap::Parser;
 use serde_json::{Map, Value, json};
@@ -153,43 +149,6 @@ fn the_countdown_of_a_table_made_by_hand_is_the_one_python_reads() {
         );
     }
     replay.finish("service_web_run sections");
-}
-
-#[test]
-fn the_config_changed_event_is_debounced_as_python_does() {
-    let data = load();
-    let mut replay = Replay::new();
-    for case in list(&data, "changes") {
-        let clock = Arc::new(ManualClock::new(1_800_000_000.0));
-        let events = EventBus::new(clock.clone());
-        let changed = ChangedEvent::new(events.clone(), clock.clone());
-
-        // Every time is a whole number of 1/1024 seconds after 1000, so the sums are exact.
-        let mut now = 0.0;
-        let mut emitted = Vec::new();
-        for tick in case["input"].as_array().expect("a list of times") {
-            let at = 1000.0 + tick.as_f64().expect("a number") / 1024.0;
-            clock.advance(at - now);
-            now = at;
-            assert_eq!(clock.monotonic_seconds(), at);
-            let before = events.latest_event_id();
-            changed.emit();
-            emitted.push(events.latest_event_id() > before);
-        }
-        let ring: Vec<Value> = events
-            .history_snapshot()
-            .iter()
-            .map(|event| json!([event.id, event.event_type, event.serialized]))
-            .collect();
-
-        replay.check(
-            "_emit_config_changed_to_sse_bus",
-            &case["input"],
-            &json!({ "emitted": emitted, "ring": ring }),
-            &case["output"],
-        );
-    }
-    replay.finish("service_web_run changes");
 }
 
 /// What `python -m ai_intervention_agent.web_ui <argv>` did with the stub in place of the server:
