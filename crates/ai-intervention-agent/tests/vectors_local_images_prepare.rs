@@ -13,30 +13,16 @@ mod local_images_support;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use ai_intervention_agent::mcp::local_images::Reason;
 use ai_intervention_agent::mcp::local_images::encode::encode_prompt_images;
 use ai_intervention_agent::mcp::local_images::prepare::{Prepared, prepare_prompt_images};
 use ai_intervention_agent::mcp::local_images::read::RealDisk;
 use aiia_contract::vectors::{self, Replay};
 use aiia_types::PromptImage;
-use local_images_support::{blur, build_tree, bytes_of, fill, fresh_root, set, text};
+use local_images_support::{
+    blur, build_tree, bytes_of, fill, fresh_root, hex, reason_name, set, text,
+};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-
-fn reason_name(reason: Reason) -> &'static str {
-    match reason {
-        Reason::Outside => "OUTSIDE",
-        Reason::NotFound => "NOT_FOUND",
-        Reason::NotImage => "NOT_IMAGE",
-        Reason::TooLarge => "TOO_LARGE",
-        Reason::TooMany => "TOO_MANY",
-        Reason::Unreadable => "UNREADABLE",
-    }
-}
-
-fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
-}
 
 fn result_of(prepared: &Prepared, root: &Path) -> Value {
     json!({

@@ -5,6 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
+use ai_intervention_agent::mcp::local_images::Reason;
 use ai_intervention_agent::mcp::local_images::scan::Ref;
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
@@ -30,6 +31,23 @@ pub fn text<'a>(case: &'a Value, key: &str) -> &'a str {
 /// The code points of a text. Python counts these, and so do the positions of the vectors.
 pub fn chars(text: &str) -> Vec<char> {
     text.chars().collect()
+}
+
+/// The name that the recorders give to why an image was skipped: the member of `Reason` in Python.
+pub fn reason_name(reason: Reason) -> &'static str {
+    match reason {
+        Reason::Outside => "OUTSIDE",
+        Reason::NotFound => "NOT_FOUND",
+        Reason::NotImage => "NOT_IMAGE",
+        Reason::TooLarge => "TOO_LARGE",
+        Reason::TooMany => "TOO_MANY",
+        Reason::Unreadable => "UNREADABLE",
+    }
+}
+
+/// Lower-case hexadecimal, as `hexdigest()` writes it.
+pub fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 /// A reference as the recorders write it:
