@@ -120,8 +120,12 @@ impl SingleTask {
         page.has_content = false;
     }
 
-    /// `GET /api/feedback`: the answer, once. A second call gets none.
+    /// `GET /api/feedback`: the answer, once. A second call gets none. Python tests the answer
+    /// for truth, so an empty one counts as none, and it is cleared all the same.
     pub fn take_feedback(&self) -> Option<FeedbackResult> {
-        self.lock().feedback_result.take()
+        self.lock()
+            .feedback_result
+            .take()
+            .filter(|answer| !answer.is_empty())
     }
 }
