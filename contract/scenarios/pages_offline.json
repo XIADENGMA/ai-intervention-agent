@@ -6,6 +6,7 @@
     {"pattern": "(\"(?:en|pseudo|zh-CN|zh-TW)\": \")\\d{8}(\")", "replace": "${1}00000000${2}"}
   ],
   "steps": [
+    {"op": "align", "period_ms": 1000},
     {"op": "request", "id": "offline-none", "path": "/offline.html", "decode": "auto"},
     {"op": "request", "id": "offline-gzip", "path": "/offline.html", "headers": {"Accept-Encoding": "gzip"}, "decode": "auto"},
     {"op": "request", "id": "offline-br", "path": "/offline.html", "headers": {"Accept-Encoding": "br"}, "decode": "auto"},

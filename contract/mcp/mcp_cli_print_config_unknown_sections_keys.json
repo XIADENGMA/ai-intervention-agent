@@ -1,0 +1,33 @@
+{
+  "name": "mcp_cli_print_config_unknown_sections_keys",
+  "about": "Sections and keys that the program does not know are kept and printed after the known ones.",
+  "args": [
+    "--print-config"
+  ],
+  "web_ui": "absent",
+  "handshake": false,
+  "config": {
+    "web_ui": {
+      "x_unknown_key": 1
+    },
+    "notification": {
+      "x_mystery": [
+        1,
+        "two",
+        {
+          "three": 3
+        }
+      ]
+    },
+    "x_unknown_section": {
+      "enabled": true,
+      "name": "kept"
+    }
+  },
+  "steps": [
+    {
+      "op": "wait_exit",
+      "id": "exit"
+    }
+  ]
+}

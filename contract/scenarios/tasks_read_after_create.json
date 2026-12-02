@@ -1,0 +1,64 @@
+{
+  "name": "tasks_read_after_create",
+  "about": "Tasks made with POST /api/tasks, read back through the list, the detail, the loop ledger, both exports and the images. Deadlines and the countdown of the one timed task move with the clock, so only their presence counts.",
+  "fuzzy": {
+    "header:content-disposition": "any",
+    "$.tasks[0].deadline": "any",
+    "$.tasks[1].deadline": "any",
+    "$.tasks[2].deadline": "any",
+    "$.tasks[3].deadline": "any",
+    "$.tasks[4].deadline": "any",
+    "$.tasks[3].remaining_time": "any",
+    "$.task.deadline": "any",
+    "$.task.remaining_time": "any"
+  },
+  "normalize_text": [
+    {"pattern": "Server time: `[0-9.]+`", "replace": "Server time: `<time>`"},
+    {"pattern": "Remaining: `[0-9]+`s / Deadline epoch `[0-9.]+`", "replace": "Remaining: `<n>`s / Deadline epoch `<epoch>`"}
+  ],
+  "steps": [
+    {
+      "op": "request", "id": "create_alpha", "method": "POST", "path": "/api/tasks",
+      "json": {"task_id": "alpha", "prompt": "First question", "predefined_options": ["yes", "no"], "predefined_options_defaults": [true, false], "auto_resubmit_timeout": 0}
+    },
+    {
+      "op": "request", "id": "create_beta", "method": "POST", "path": "/api/tasks",
+      "json": {"task_id": "beta", "prompt": "Second question with `code`\n```\na fence\n```", "feedback_placeholder": "say more", "header_label": "Beta", "loop_id": "L1", "loop_objective": "Ship it", "loop_phase": "implement", "success_criteria": "tests pass", "iteration_label": "iter-1", "auto_resubmit_timeout": 0}
+    },
+    {
+      "op": "request", "id": "create_pictures", "method": "POST", "path": "/api/tasks",
+      "json": {
+        "task_id": "pictures",
+        "prompt": "see ![a](/api/tasks/pictures/images/0)",
+        "prompt_images": [
+          {"data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg=="},
+          {"data": "bm90IGFuIGltYWdl"}
+        ],
+        "auto_resubmit_timeout": 0
+      }
+    },
+    {
+      "op": "request", "id": "create_timer", "method": "POST", "path": "/api/tasks",
+      "json": {"task_id": "timer", "prompt": "A prompt that is longer than one hundred characters, so that the list cuts it and the detail and the export do not.", "auto_resubmit_timeout": 3600}
+    },
+    {
+      "op": "request", "id": "create_unicode", "method": "POST", "path": "/api/tasks",
+      "json": {"task_id": "q 任务", "prompt": "an id with a space and two Chinese characters", "auto_resubmit_timeout": 0}
+    },
+    {"op": "request", "id": "list", "path": "/api/tasks"},
+    {"op": "request", "id": "loops", "path": "/api/loops"},
+    {"op": "request", "id": "detail_alpha", "path": "/api/tasks/alpha"},
+    {"op": "request", "id": "detail_beta", "path": "/api/tasks/beta"},
+    {"op": "request", "id": "detail_pictures", "path": "/api/tasks/pictures"},
+    {"op": "request", "id": "detail_timer", "path": "/api/tasks/timer"},
+    {"op": "request", "id": "detail_unicode", "path": "/api/tasks/q%20%E4%BB%BB%E5%8A%A1"},
+    {"op": "request", "id": "export_json", "path": "/api/tasks/export"},
+    {"op": "request", "id": "export_markdown", "path": "/api/tasks/export?format=markdown"},
+    {"op": "request", "id": "export_without_images", "path": "/api/tasks/export?include_images=false"},
+    {"op": "request", "id": "image_first", "path": "/api/tasks/pictures/images/0"},
+    {"op": "request", "id": "image_first_head", "method": "HEAD", "path": "/api/tasks/pictures/images/0"},
+    {"op": "request", "id": "image_that_is_not_an_image", "path": "/api/tasks/pictures/images/1"},
+    {"op": "request", "id": "image_past_the_end", "path": "/api/tasks/pictures/images/2"},
+    {"op": "request", "id": "image_of_a_task_without_images", "path": "/api/tasks/alpha/images/0"}
+  ]
+}

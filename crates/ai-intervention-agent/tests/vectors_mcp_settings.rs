@@ -10,15 +10,7 @@ use aiia_contract::vectors::{self, Replay};
 use serde_json::{Value, json};
 
 fn presets_json(settings: &FeedbackSettings) -> Value {
-    Value::Array(
-        settings
-            .prompt_suffix_presets
-            .iter()
-            .map(|preset| {
-                json!({"phase": preset.phase, "label": preset.label, "suffix": preset.suffix})
-            })
-            .collect(),
-    )
+    json!(settings.prompt_suffix_presets)
 }
 
 #[test]
@@ -76,7 +68,8 @@ fn long_texts_are_cut_like_python() {
             _ => settings
                 .prompt_suffix_presets
                 .first()
-                .map(|preset| preset.suffix.clone()),
+                .and_then(|preset| preset["suffix"].as_str())
+                .map(str::to_owned),
         };
         let got = match kept {
             Some(text) => {

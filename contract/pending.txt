@@ -4,5 +4,26 @@
 # Needs GET /api/feedback of the feedback routes. Checked with a stand-in route that answers like Python: all 10 steps pass, so the pipeline is right and only the route is missing.
 webcore_cross_origin_feedback
 
-# Needs a web core change. The pipeline answers OPTIONS from its probe, and the probe finds a route for every path that axum's catch-all takes, where Flask redirects or answers 404.
-static_options_catch_all
+# Needs tasks-write. POST /api/tasks makes the task_changed events that this scenario reads from an open stream.
+sse_task_changed
+
+# Needs tasks-write. Three POST /api/tasks calls make the events that the later streams replay.
+sse_replay
+
+# Needs tasks-write. The scenario creates tasks with POST /api/tasks before and after the first stream opens.
+sse_lazy_registration
+
+# Needs tasks-write: POST /api/tasks creates the tasks that this scenario reads back through the list, the detail, the exports and the images.
+tasks_read_after_create
+
+# Needs tasks-write: POST /api/tasks and POST /api/tasks/<id>/submit make the answered task that this scenario reads.
+tasks_read_after_answer
+
+# Needs tasks-write: POST /api/tasks creates the tasks with loop fields and submit answers one, before the ledger is read.
+tasks_read_loops
+
+# Needs tasks-write: POST /api/tasks creates the tasks with odd ids that this scenario reads back.
+tasks_read_ids
+
+# Needs tasks-write: the Allow header of /api/tasks names POST only once the create route exists.
+tasks_read_list_methods

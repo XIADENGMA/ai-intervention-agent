@@ -1,0 +1,25 @@
+{
+  "name": "mcp_cli_print_config_missing_file",
+  "about": "--print-config on a missing config file creates the default file, owner-only, and prints the defaults.",
+  "args": [
+    "--print-config"
+  ],
+  "web_ui": "absent",
+  "handshake": false,
+  "files": {
+    "config.toml": null
+  },
+  "steps": [
+    {
+      "op": "wait_exit",
+      "id": "exit"
+    },
+    {
+      "op": "inspect",
+      "id": "created",
+      "paths": [
+        "config.toml"
+      ]
+    }
+  ]
+}

@@ -92,6 +92,11 @@ pub enum McpExchange {
         sent: u32,
         answers: BTreeMap<String, Value>,
     },
+    /// What some files of the state directory were when the step ran.
+    Files {
+        step: String,
+        files: BTreeMap<String, FileState>,
+    },
     /// How the MCP server process ended.
     Exit {
         step: String,
@@ -108,6 +113,22 @@ pub enum McpExchange {
     },
 }
 
+/// A file of the state directory as an inspection saw it.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct FileState {
+    pub exists: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub directory: bool,
+    /// The permission bits as four octal digits, for something that exists.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mode: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bytes: Option<u64>,
+    /// The text of a file, with bytes that are not UTF-8 replaced.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+}
+
 impl McpExchange {
     pub fn step(&self) -> &str {
         match self {
@@ -116,6 +137,7 @@ impl McpExchange {
             | McpExchange::Raw { step, .. }
             | McpExchange::Http { step, .. }
             | McpExchange::Burst { step, .. }
+            | McpExchange::Files { step, .. }
             | McpExchange::Exit { step, .. } => step,
         }
     }

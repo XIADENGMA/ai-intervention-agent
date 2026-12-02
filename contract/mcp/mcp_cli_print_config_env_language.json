@@ -1,0 +1,18 @@
+{
+  "name": "mcp_cli_print_config_env_language",
+  "about": "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE replaces the language in the web_ui block and shows in env_overrides.",
+  "args": [
+    "--print-config"
+  ],
+  "web_ui": "absent",
+  "handshake": false,
+  "env": {
+    "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "zh-TW"
+  },
+  "steps": [
+    {
+      "op": "wait_exit",
+      "id": "exit"
+    }
+  ]
+}

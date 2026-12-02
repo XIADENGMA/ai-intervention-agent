@@ -27,15 +27,26 @@ fn run_mcp() -> i32 {
     runtime.shutdown_timeout(RUNTIME_STOP_BUDGET);      // 200 ms: a read of stdin never ends by itself
     status
 }
+
+fn run_print_config() -> i32 {
+    server::init_tracing(&LogRing::new());              // Python logs to stderr here too
+    let config = LiveConfig::open();                    // creates the file or migrates a legacy one, no watcher
+    print_config::run(config.manager(), &config.handle().snapshot(), project_root, env, &mut stdout)
+}                                                       // `config` drops: the manager shuts down
 ```
 
-`run_stdio` joins the parts in `Assembly` and then waits for the end of stdin or a signal.
+`run_stdio` opens the configuration and starts the watcher, as Python does when it imports `config_manager` and calls `get_config()`. `serve_stdio` joins the parts in `Assembly` and then waits for the end of the input or a signal.
 
 ```rust
-let config: Arc<dyn ConfigSource> = Arc::new(ConfigFile::locate()); // stand-in
-let provider = Arc::new(AttachOnly::new(config.clone(), env.clone(), http.clone())?);
+let config = LiveConfig::open();      // `live_config.rs`: ConfigManager::open("config.toml") and its handle
+config.watch();                       // the file watcher, 2 s between two looks
+serve_stdio(config, process_env(), ring, stdin, stdout, stop_signal()).await
+
+// inside serve_stdio
+let provider = Arc::new(AttachOnly::new(config.handle().clone(), env.clone(), http.clone())?);
 let server = assemble(Assembly {
-    config, env, http,
+    config: config.handle().clone(),  // Arc<ConfigHandle>
+    env, http,
     provider,                         // dyn WebUiProvider
     notifier: Arc::new(NoNotifier),   // dyn NewTaskNotifier
     images: Arc::new(PassThrough),    // dyn LocalImages
@@ -43,19 +54,21 @@ let server = assemble(Assembly {
     timings: Timings::default(),
 });
 tokio::select! {
-    () = server.serve(stdin, stdout) => 0,   // stdin ended, the service was shut down
-    code = stop_signal() => { server.shutdown().await; code }   // 143 for SIGTERM, 0 for SIGINT
+    () = server.serve(input, output) => 0,   // the input ended, the service was shut down
+    code = stop => { server.shutdown().await; code }   // 143 for SIGTERM, 0 for SIGINT
 }
+// `config` drops on every way out and calls ConfigManager::shutdown
 ```
 
-Four seams are stand-ins. A later worker replaces each one in `run_stdio` and changes nothing else in `mcp/`.
+The configuration is not a seam any more. `LiveConfig` owns the manager and the `Arc<ConfigHandle>` that the server reads, and its `Drop` calls `ConfigManager::shutdown`. The end of the input, a signal and an early return all write a change that still waits for its delay and stop the watcher. A test that needs its own file, clock or pace builds a `ConfigManager` with `open_in`, wraps it with `LiveConfig::with_manager`, starts the watcher with `watch_with` and calls `serve_stdio`.
+
+Three seams are stand-ins. A later worker replaces each one in `serve_stdio` and changes nothing else in `mcp/`.
 
 | Seam | Now | Replace with | Python it comes from |
 | --- | --- | --- | --- |
 | `WebUiProvider` in `webui.rs` | `AttachOnly`: uses a Web UI that already runs, keeps the lease, never starts one | the service client that starts or replaces the Web UI process and keeps its lease | `service_manager.py`: `start_web_service`, `health_check_service`, `keep_web_ui_lease`, `ServiceManager.cleanup_all` |
 | `NewTaskNotifier` in `notifier.rs` | `NoNotifier` | the notify manager: system, sound and Bark, with the link from `resolve_external_base_url` | `_dispatch_new_task_notification`, `_retract_bark_push`, `_wait_for_bark_retractions`, `_new_request_title` |
 | `LocalImages` in `local_images.rs` | `PassThrough`: the prompt goes out as written | the rest of `local_images.py`, and a real `RpcPeer::client_roots` (see below) | `_prepare_local_images`, `_read_local_images`, `_client_roots` |
-| `ConfigSource` in `config_file.rs` | `ConfigFile`: reads `config.toml` itself | the loader of the config slice. `ConfigHandle` already implements the trait. | `config_manager.get_config` |
 
 What a replacement must keep, because tests pin it:
 
@@ -70,11 +83,26 @@ What a replacement must keep, because tests pin it:
 
 1. There is no FastMCP. `rpc.rs` reads one JSON-RPC message per line from stdin and writes one per line to stdout. The server code does not use `rmcp`. The client tests do.
 2. Module globals became objects. The counters, the streaks and the list of open tasks live in `FeedbackService`. The tool call metrics stay a process global, as in Python.
-3. Python installed `atexit` and SIGTERM hooks from inside the tool. Rust has one owner: `run_stdio` calls `FeedbackService::shutdown` at the end of stdin and on a signal.
+3. Python installed `atexit` and SIGTERM hooks from inside the tool. Rust has one owner: `serve_stdio` calls `FeedbackService::shutdown` at the end of the input and on a signal, and `LiveConfig` shuts the config manager down when it drops.
 4. Failures are typed. `ToolFailure::Invalid` becomes the JSON-RPC error of a `ToolError`. `ToolFailure::Cancelled` sends nothing. `Failure` stands for a Python exception inside the tool. `Failure::describe` gives the text that `_describe_failure` gives, and that text goes to the agent as a normal result.
 5. Time is an argument. `Timings` holds every pause and budget. The defaults are the Python values. Tests shorten them.
 6. The server does not start a Web UI in this slice. `AttachOnly` answers a missing Web UI with a text that names the command to start one.
 7. Texts that a client or the agent can read are Python's, byte for byte, including the Chinese texts. Log lines on stderr are not compared.
+
+## One copy with the config slice
+
+The two slices wrote the same Python helpers twice. Each pair was compared on both recordings. One copy is left in `config/`, and the MCP code calls it. A change in the single copy fails the vectors of both slices.
+
+| Python | One copy | What differed |
+| --- | --- | --- |
+| `prompt_switching.py` | `config/prompt_switching.rs` | Nothing in the answers. The MCP copy typed a suffix preset as a struct, which drops extra keys. Python keeps them, so a preset is an ordered map now. |
+| `str.casefold` | `config/casefold.rs`. `mcp::casefold` re-exports it, because `web/cors.rs` imports that path. | Nothing. Both tables held 1530 entries. |
+| `json.dumps` | `config/pyjson.rs`: `dumps`, `dumps_indented`, `dumps_indent2` | The config copy only wrote `indent=2`. It takes `ensure_ascii` and `indent` now. |
+| the Web UI overrides | `config/env.rs`, `config/pyint.rs` | The warning text. The MCP copy had the text of `_coerce_env_int`. The config copy had English text, so it takes the Python text. A closure is an `Env`, so the lookup of the MCP process stays a closure. |
+| `repr`, `str`, `bool`, `isprintable` | `config/pyrepr.rs`, `config/printable_table.rs` | `isprintable`. The config copy used a crate with Unicode 16, and Python 3.13 has 15.1. The two disagreed on 5185 code points. The table of the oracle won. |
+| the redaction rule | `config/redact.rs` | Nothing. |
+
+`mcp/charclass_table.rs` and `mcp/nfkc_table.rs` have no twin. Only `taskid.rs` and `urls.rs` read them. `tools/golden/gen_py_tables.py` writes all three tables from the oracle. The decisions are in `docs/rust-rewrite/decisions/mcp-wire.tsv`.
 
 ## `server.py`
 
@@ -97,11 +125,11 @@ What a replacement must keep, because tests pin it:
 | `_web_ui_up`, `_task_counts`, `_web_ui_task_counts`, `server_info_resource` | `InfoSource::read`, `InfoSource::read_text` | The resource `aiia://server/info`. |
 | `cleanup_services` | `FeedbackService::shutdown` | Python also stops child processes and the notification manager. Attach-only starts none. The notifier worker adds its own stop here. |
 | `_build_arg_parser` | `cli::Cli` (clap) | `--print-config`, `--version`, `-V`. The `--help` text differs. See Open points. |
-| `_SENSITIVE_KEY_SUBSTRINGS`, `_REDACTED_VALUE`, `_is_sensitive_key`, `_redact_sensitive` | `redact::{is_sensitive_key, redact_sensitive, REDACTED_VALUE}` | |
+| `_SENSITIVE_KEY_SUBSTRINGS`, `_REDACTED_VALUE`, `_is_sensitive_key`, `_redact_sensitive` | `config::redact::{is_sensitive_key, redact_sensitive, REDACTED_VALUE}` | The one copy, shared with the config slice. |
 | `_is_using_default_config` | `print_config::is_using_default_config` | Both the file and the project root are resolved, as `Path.resolve()` does. |
-| `_json_for_stdout` | `print_config::run`, with `pyjson::dumps_indented(value, false, 2)` | The ASCII fallback is not ported. See Quirks. |
-| `_print_effective_config` | `print_config::{payload, run}` | |
-| `main` | `main::run_mcp`, `server::run_stdio`, `server::boot_line` | The retry loop is not ported. See Quirks. |
+| `_json_for_stdout` | `print_config::run`, with `config::pyjson::dumps_indent2` | The ASCII fallback is not ported. See Quirks. |
+| `_print_effective_config` | `print_config::{payload, run}` | The sections are `ConfigManager::get_all()` and the path is `ConfigManager::config_file()`, as in Python. The `env_overrides` come from `config::env::active_web_ui_overrides`. |
+| `main` | `main::run_mcp`, `server::run_stdio`, `server::serve_stdio`, `server::boot_line` | The retry loop is not ported. See Quirks. |
 | `_cli_main` | `main::main` | |
 
 ## `server_feedback.py`
@@ -146,15 +174,15 @@ What a replacement must keep, because tests pin it:
 | --- | --- | --- |
 | `_mcp_types_module`, `_lazy_mcp_types` | dropped | Lazy import of the Python SDK. |
 | `logger` | `tracing` macros | |
-| `PROMPT_MAX_LENGTH` | `prompts::PROMPT_TEXT_MAX_LENGTH` | 100000. |
+| `PROMPT_MAX_LENGTH` | `config::prompt_switching::PROMPT_TEXT_MAX_LENGTH` | 100000. |
 | `RESUBMIT_PROMPT_DEFAULT` | `settings::RESUBMIT_PROMPT_DEFAULT` | |
 | `PROMPT_SUFFIX_DEFAULT` | the default of `prompt_suffix` in `config/model.rs` | |
 | `MAX_MESSAGE_LENGTH`, `MAX_OPTION_LENGTH`, `OPTION_TRUNCATION_MARK`, `MAX_STORED_OPTION_LENGTH` | the same names in `options.rs` | |
-| `WebUIConfig` and its validators | `settings::WebUiSettings::from_config`, `SettingsError` | Takes the config and an environment lookup. A port outside 1 to 65535 gives the pydantic text. The service client worker reuses this type. |
-| `FeedbackConfig` and its readers | `settings::FeedbackSettings::from_config`, `prompts::{normalize_resubmit_mode, normalize_resubmit_followups, normalize_suffix_presets}` | |
-| `get_feedback_config` | `FeedbackSettings::from_config` on a `ConfigSource` snapshot | |
+| `WebUIConfig` and its validators | `settings::WebUiSettings::from_config`, `SettingsError` | Takes the config and an environment lookup. The three variables are read by `config::env::{coerce_env_str, coerce_env_int}`. A port outside 1 to 65535 gives the pydantic text. The service client worker reuses this type. |
+| `FeedbackConfig` and its readers | `settings::FeedbackSettings::from_config`, `config::prompt_switching::{normalize_resubmit_mode, normalize_resubmit_followups, normalize_suffix_presets}` | A suffix preset is an ordered JSON map, as in Python, so a key beyond `phase`, `label` and `suffix` survives. |
+| `get_feedback_config` | `FeedbackSettings::from_config` on `ConfigHandle::snapshot().feedback` | |
 | `calculate_backend_timeout` | `settings::calculate_backend_timeout` | |
-| `get_feedback_prompts`, `pick_resubmit_text` | `FeedbackSettings::suffix_settings`, `FeedbackSettings::pick_resubmit_text`, `prompts::{pick_resubmit_prompt, pick_prompt_suffix}` | |
+| `get_feedback_prompts`, `pick_resubmit_text` | `FeedbackSettings::suffix_settings`, `FeedbackSettings::pick_resubmit_text`, `config::prompt_switching::{pick_resubmit_prompt, pick_prompt_suffix}` | |
 | `_append_prompt_suffix` | `response::append_prompt_suffix` | |
 | `_make_resubmit_response` (three overloads) | `FeedbackService::resubmit_object` (private) and `response::ContentBlock` | |
 | `_normalize_option_default`, `clean_predefined_options`, `validate_input_with_defaults` | `options::{normalize_option_default, clean_predefined_options, validate_input_with_defaults}` | |
@@ -223,6 +251,7 @@ These are Python behaviors that the port keeps. The scenarios and vectors record
 - After three failed calls in a row the failure text changes to the giving-up text. A typed answer clears the unanswered rounds.
 - A `tools/call` with arguments that do not fit fails with the pydantic text and creates no task.
 - The gate of the SDK opens on a good `initialize` or on `notifications/initialized`, and never waits for the notification.
+- Opening the configuration has side effects, for the server and for `--print-config` alike. A missing file is created from the defaults. A `config.jsonc` or `config.json` next to a missing TOML file is migrated, and the old file stays as `<old>.bak`. When `AI_INTERVENTION_AGENT_CONFIG_FILE` names a file, only that path is used. The scenarios `mcp_cli_print_config_missing_file` and `mcp_cli_print_config_legacy_jsonc` record both, and read the files back.
 
 ## Quirks
 
@@ -245,6 +274,8 @@ Not copied, on purpose:
 - SIGINT. The Python server waits for its stdin thread, up to 300 s, when the input is still open. Rust runs the exit path and ends with status 0 at once.
 - The retry loop of `main`. Python restarts `mcp.run` up to three times with a back-off after an exception. The Rust loop does not raise.
 - The ASCII fallback of `_json_for_stdout`. Rust always writes UTF-8.
+- The moment of the watcher. Python starts it at the first `get_config()`. Rust starts it when the server boots, so an edit is seen before the first tool call.
+- The default file for `--version` and `--help`. Python creates it when it imports `config_manager`, before it reads the arguments. clap answers those two flags first, so Rust creates nothing.
 - The `python=` part of the boot line, and the log lines of the timing and logging middleware.
 - The 2026-07-28 protocol era. Python answers `server/discover` and requests that carry the version in `_meta`. Rust speaks the handshake era. A client in auto mode falls back to `initialize`. A client that insists on discovery fails. The scenario `mcp_modern_discover` pins the difference and sits in the pending list.
 
@@ -254,25 +285,31 @@ Re-record a vector with `PYTHONPATH=src "$AIIA_ORACLE_PYTHON" tools/golden/vecto
 
 | What | Where | What it holds |
 | --- | --- | --- |
-| Scenarios | `contract/mcp/*.json`, goldens in `contract/mcp/golden/` | 46 scripts that the Python server ran. `tests/mcp_contract.rs` and `mcp-verify` replay them against the binary. |
+| Scenarios | `contract/mcp/*.json`, goldens in `contract/mcp/golden/` | 64 scripts that the Python server ran, 20 of them `mcp_cli_print_config*`. `tests/mcp_contract.rs` and `mcp-verify` replay them against the binary. |
 | Pending list | `contract/mcp/pending.txt` | Scenarios that Rust fails for a stated reason. A scenario that passes while listed fails the run. |
 | Metrics vector | `mcp_metrics.json.gz`, `tests/vectors_mcp_metrics.rs` | 1162 steps of calls, failures, bucket edges and resets |
-| Other vectors | `mcp_casefold`, `mcp_options`, `mcp_prompts`, `mcp_pyerror`, `mcp_pyrepr`, `mcp_redact`, `mcp_response`, `mcp_settings`, `mcp_urls`, `process_meta` | one `tests/vectors_*.rs` replay for each |
+| Other vectors | `mcp_casefold`, `mcp_env_logs`, `mcp_options`, `mcp_prompts`, `mcp_pyerror`, `mcp_pyjson`, `mcp_pyrepr`, `mcp_redact`, `mcp_response`, `mcp_settings`, `mcp_urls`, `process_meta` | one `tests/vectors_*.rs` replay for each. `mcp_pyjson` holds `json.dumps` for every mix of `ensure_ascii` and `indent`. `mcp_env_logs` holds the log lines that the Web UI overrides write. `mcp_pyrepr` also holds the ranges that `isprintable` rejects. |
 | Feedback flow | `tests/mcp_feedback_flow.rs` | the wait with a fake Web UI: events, polling, revive, cancel, refusals, keepalive |
 | Exit path | `tests/mcp_exit_path.rs` | order of closes, retractions and lease; budgets; refused and missing tasks; slow retraction |
 | Exit signals | `tests/mcp_exit_signals.rs` | SIGINT with the input open |
 | Real clients | `tests/mcp_real_client.rs`, `tools/golden/mcp_client_check.py` | the `rmcp` client in all three lifecycle modes against the Rust binary, and the official Python client in legacy and auto mode against both servers |
-| Server | `tests/mcp_server.rs` | the stdio server over in-memory pipes, against a scripted Web UI |
+| Server | `tests/mcp_server.rs` | the stdio server over in-memory pipes, against a scripted Web UI. `serve_stdio` stops the watcher and writes a change that waits for its delay, at the end of the input and on the stop signal |
+| Loader | `tests/mcp_live_config.rs` | `LiveConfig` on a temp file with a manual timer and a gated pace: an edit shows at the next look, a drop writes the pending change and cancels the timer, and a missing runtime only warns |
 | Checkout | `tests/process_meta_checkout.rs` | `build_info_at` reports a checkout only for the source tree of this project, in temporary trees with real `git` |
 
 The real client tests need the oracle Python with the `mcp` package. The Python part skips with a note when the import fails.
 
 The scenario runner can read a value from the message it waits for. `await_message` takes `capture` with the same form as `http`. Scenarios that call the tool more than once use it, because the task list keeps answered tasks.
 
+A scenario may also place files in the state directory with `files`: a text is written with mode 0644 and `null` removes the file. `{{state_dir}}` and `{{port}}` fill in the texts, and `{{state_dir}}` fills in the values of `env`. An `inspect` step reads files back after the process ended. The golden holds whether each exists, whether it is a directory, its mode and its text.
+
 Open points that no test covers yet:
 
 - `resolve_external_base_url` and `suggest_lan_base_url` have no Rust code.
 - The `--help` text. clap writes `Usage:`, argparse writes `usage:`, so the two cannot match byte for byte and no scenario records it.
-- `ConfigFile::locate` finds the file from `HOME` or `XDG_CONFIG_HOME` when no variable names it. The harness always sets the variable, and a test cannot change the environment without `unsafe`.
+- The search for the config file from `HOME` or `XDG_CONFIG_HOME`, when no variable names it, runs in `config::paths::find_config_file`. The harness always sets the variable, so no scenario reaches the search. `vectors_config_paths` covers it.
+- `main::data_dir` calls the same search, so it can migrate a legacy macOS folder. `run_web` still uses it for the task snapshot. The service-web worker picks the real data folder.
+- The MCP process has its own `init_tracing` and `LogRing`. The logging slice has the ring and the layer that the Web UI uses. The two are not joined.
+- Other slices keep their own `repr`, `isprintable` or `isalnum` rules on the `unicode-general-category` crate: `tasks/pyvalue.rs`, `logging/event.rs`, `logging/sanitize.rs`, `service/mdns/pyrepr.rs`, `notify/pyrepr.rs`, `notify/providers/bark.rs`, `web/hosts.rs` (`python_repr`) and `pycompat::decimal_digit`. The crate follows Unicode 16 where Python 3.13 follows 15.1, so they differ from Python on the characters that Unicode 16 added. Each owner decides whether to call `config::pyrepr::is_printable` instead.
 - `roots/list` and everything behind `LocalImages`.
 - Windows. `file_uri_to_path` and the drive-letter rules only act on Windows, and the machine that records the vectors is a Mac.

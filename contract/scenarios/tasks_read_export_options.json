@@ -1,0 +1,38 @@
+{
+  "name": "tasks_read_export_options",
+  "about": "The query of the export that it accepts: format in any case and padding, the include_images words, and since in the forms that fromisoformat reads.",
+  "fuzzy": {"header:content-disposition": "any"},
+  "normalize_text": [
+    {"pattern": "Server time: `[0-9.]+`", "replace": "Server time: `<time>`"}
+  ],
+  "steps": [
+    {"op": "request", "id": "format_upper", "path": "/api/tasks/export?format=JSON"},
+    {"op": "request", "id": "format_mixed", "path": "/api/tasks/export?format=Markdown"},
+    {"op": "request", "id": "format_padded", "path": "/api/tasks/export?format=%20markdown%20"},
+    {"op": "request", "id": "format_tab_newline", "path": "/api/tasks/export?format=%09markdown%0A"},
+    {"op": "request", "id": "format_ideographic_space", "path": "/api/tasks/export?format=%E3%80%80markdown"},
+    {"op": "request", "id": "format_kelvin_sign", "path": "/api/tasks/export?format=MAR%E2%84%AADOWN"},
+    {"op": "request", "id": "format_empty", "path": "/api/tasks/export?format="},
+    {"op": "request", "id": "format_without_value", "path": "/api/tasks/export?format"},
+    {"op": "request", "id": "format_twice_first_wins", "path": "/api/tasks/export?format=markdown&format=json"},
+    {"op": "request", "id": "format_key_is_case_sensitive", "path": "/api/tasks/export?Format=markdown"},
+    {"op": "request", "id": "flag_false", "path": "/api/tasks/export?include_images=false"},
+    {"op": "request", "id": "flag_zero", "path": "/api/tasks/export?include_images=0"},
+    {"op": "request", "id": "flag_off_upper", "path": "/api/tasks/export?include_images=OFF"},
+    {"op": "request", "id": "flag_padded_no", "path": "/api/tasks/export?include_images=%20no%20"},
+    {"op": "request", "id": "flag_unknown_word_is_true", "path": "/api/tasks/export?include_images=maybe"},
+    {"op": "request", "id": "flag_empty_is_true", "path": "/api/tasks/export?include_images="},
+    {"op": "request", "id": "flag_twice_first_wins", "path": "/api/tasks/export?include_images=0&include_images=1"},
+    {"op": "request", "id": "since_utc", "path": "/api/tasks/export?since=2024-01-15T00:00:00Z"},
+    {"op": "request", "id": "since_microseconds", "path": "/api/tasks/export?since=2024-01-15T00:00:00.123456Z"},
+    {"op": "request", "id": "since_offset", "path": "/api/tasks/export?since=2024-01-15T08:00:00%2B08:00"},
+    {"op": "request", "id": "since_naive_counts_as_utc", "path": "/api/tasks/export?since=2024-01-15T00:00:00"},
+    {"op": "request", "id": "since_date_only", "path": "/api/tasks/export?since=2024-01-15"},
+    {"op": "request", "id": "since_date_then_z", "path": "/api/tasks/export?since=2024-01-15Z"},
+    {"op": "request", "id": "since_week_date_then_z", "path": "/api/tasks/export?since=2024-W03-1Z"},
+    {"op": "request", "id": "since_blank_is_ignored", "path": "/api/tasks/export?since=%20"},
+    {"op": "request", "id": "since_padded", "path": "/api/tasks/export?since=%20%202024-01-15T00:00:00Z%20"},
+    {"op": "request", "id": "since_markdown", "path": "/api/tasks/export?format=markdown&since=2024-01-15T00:00:00Z"},
+    {"op": "request", "id": "every_option", "path": "/api/tasks/export?format=markdown&include_images=false&since=2024-01-15"}
+  ]
+}

@@ -1,11 +1,15 @@
 //! Replays `contract/vectors/mcp_prompts.json`, recorded from `prompt_switching.py`.
+//!
+//! The rules are those of `config::prompt_switching`, the one copy that the MCP process and the
+//! settings validators share. `vectors_config_prompts` replays its own recording of the same
+//! module.
 
-use ai_intervention_agent::mcp::prompts::{
-    SuffixPreset, normalize_resubmit_followups, normalize_resubmit_mode, normalize_suffix_presets,
+use ai_intervention_agent::config::prompt_switching::{
+    normalize_resubmit_followups, normalize_resubmit_mode, normalize_suffix_presets,
     pick_prompt_suffix, pick_resubmit_prompt,
 };
 use aiia_contract::vectors::{self, Replay};
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 fn cases<'a>(data: &'a Value, name: &str) -> &'a [Value] {
     data[name]
@@ -13,20 +17,12 @@ fn cases<'a>(data: &'a Value, name: &str) -> &'a [Value] {
         .unwrap_or_else(|| panic!("vector set {name} is missing"))
 }
 
-fn preset_json(preset: &SuffixPreset) -> Value {
-    json!({"phase": preset.phase, "label": preset.label, "suffix": preset.suffix})
-}
-
-fn presets_from_json(value: &Value) -> Vec<SuffixPreset> {
+fn presets_from_json(value: &Value) -> Vec<Map<String, Value>> {
     value
         .as_array()
         .expect("presets")
         .iter()
-        .map(|item| SuffixPreset {
-            phase: item["phase"].as_str().expect("phase").to_owned(),
-            label: item["label"].as_str().expect("label").to_owned(),
-            suffix: item["suffix"].as_str().expect("suffix").to_owned(),
-        })
+        .map(|item| item.as_object().expect("a preset").clone())
         .collect()
 }
 
@@ -44,11 +40,8 @@ fn prompt_switching_matches_python() {
         replay.check("resubmit_followups", &case["in"], &got, &case["out"]);
     }
     for case in cases(&data, "suffix_presets") {
-        let got: Vec<Value> = normalize_suffix_presets(&case["in"])
-            .iter()
-            .map(preset_json)
-            .collect();
-        replay.check("suffix_presets", &case["in"], &json!(got), &case["out"]);
+        let got = json!(normalize_suffix_presets(&case["in"]));
+        replay.check("suffix_presets", &case["in"], &got, &case["out"]);
     }
     for case in cases(&data, "resubmit_prompt") {
         let followups: Vec<String> = case["followups"]
