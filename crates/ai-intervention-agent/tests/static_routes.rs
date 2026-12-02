@@ -5,7 +5,7 @@
 //! (`contract/vectors/assets_files.json.gz`). The other compares the bytes with the files on disk.
 //! The rest check one rule each: errors, methods, redirects, conditional requests and ranges.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -17,7 +17,7 @@ use ai_intervention_agent::web::{self, AppState};
 use aiia_contract::vectors;
 use axum::Router;
 use axum::body::{Body, to_bytes};
-use axum::http::{HeaderMap, Request, StatusCode};
+use axum::http::{HeaderMap, HeaderValue, Request, StatusCode};
 use serde_json::Value;
 use tower::ServiceExt;
 
@@ -680,4 +680,254 @@ async fn pages_are_compressed_like_flask_compress_does() {
     )
     .await;
     assert_eq!(reply.header("content-encoding"), None);
+}
+
+/// A generator with a fixed seed, so that a failing request can be replayed.
+struct Rng(u64);
+
+impl Rng {
+    fn next(&mut self) -> u64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    }
+
+    fn below(&mut self, limit: usize) -> usize {
+        let limit = u64::try_from(limit).expect("a length fits in 64 bits");
+        usize::try_from(self.next() % limit).expect("the remainder is below a length")
+    }
+
+    fn pick<T: Copy>(&mut self, items: &[T]) -> T {
+        items[self.below(items.len())]
+    }
+}
+
+/// The value of a header: usually one of the odd values the route has to read, now and then
+/// random bytes of the kind a client may send (visible ASCII and the bytes above it).
+fn header_value(rng: &mut Rng, odd: &[&'static str]) -> HeaderValue {
+    if rng.below(8) == 0 {
+        let bytes: Vec<u8> = (0..=rng.below(40))
+            .map(|_| {
+                loop {
+                    let byte = u8::try_from(rng.below(256)).expect("a remainder below 256");
+                    if byte >= 0x20 && byte != 0x7F {
+                        break byte;
+                    }
+                }
+            })
+            .collect();
+        HeaderValue::from_bytes(&bytes).expect("bytes of this kind are a valid header value")
+    } else {
+        HeaderValue::from_static(rng.pick(odd))
+    }
+}
+
+#[tokio::test]
+async fn hostile_requests_never_panic_or_fail_with_a_5xx() {
+    const PREFIXES: [&str; 14] = [
+        "/",
+        "",
+        "/static/",
+        "/static/css/",
+        "/static/js/",
+        "/static/locales/",
+        "/static/lottie/",
+        "/icons/",
+        "/sounds/",
+        "/fonts/",
+        "/favicon.ico",
+        "/manifest.webmanifest",
+        "/offline.html",
+        "/notification-service-worker.js",
+    ];
+    const PIECES: [&str; 28] = [
+        "main.css",
+        "main.min.css",
+        "app.js",
+        "en.json",
+        "icon.svg",
+        "..",
+        "../",
+        "%2e%2e",
+        "%2e%2e%2f",
+        "%2F",
+        "%5C",
+        "%00",
+        "%",
+        "%4",
+        "%zz",
+        "%C3%28",
+        "%E5%99%94",
+        "%20",
+        "%0A",
+        "//",
+        "/",
+        ";",
+        ":",
+        "*",
+        "?v=1",
+        "?v=",
+        "?v&v=2",
+        "#top",
+    ];
+    const SUFFIXES: [&str; 4] = [".br", ".gz", ".min", "~"];
+    const METHODS: [&str; 10] = [
+        "GET", "GET", "GET", "HEAD", "OPTIONS", "POST", "PUT", "DELETE", "PATCH", "PROPFIND",
+    ];
+    const RANGES: [&str; 15] = [
+        "bytes=0-0",
+        "bytes=99999-",
+        "bytes=99999-100000",
+        "bytes=1-2",
+        "bytes=-1",
+        "bytes=0-",
+        "bytes=5-1",
+        "bytes=0-0,5-9",
+        "items=0-1",
+        "bytes=",
+        "bytes=-",
+        "bytes=99999999999999999999-",
+        "bytes=0-0, 0-0",
+        "bytes=1-2-3",
+        "garbage",
+    ];
+    const DATES: [&str; 8] = [
+        "Wed, 21 Oct 2015 07:28:00 GMT",
+        "Wed, 21 Oct 15 07:28:00 GMT",
+        "Sun Nov  6 08:49:37 1994",
+        "0",
+        "",
+        "Wed, 99 Oct 2015 99:99:99 GMT",
+        "Thu, 01 Jan 1970 00:00:00 +9999",
+        "99999999999999999999",
+    ];
+    const TAGS: [&str; 9] = [
+        "*",
+        "\"x\"",
+        "W/\"x\"",
+        "\"a\", \"b\"",
+        "W/",
+        "\"",
+        "\"\"",
+        ",",
+        "garbage",
+    ];
+    const CODINGS: [&str; 12] = [
+        "gzip",
+        "br",
+        "zstd",
+        "deflate",
+        "*",
+        "identity",
+        "br;q=0",
+        "gzip;q=nan",
+        ";;;",
+        "br;q=1e400",
+        "gzip;q=abc, br",
+        "",
+    ];
+    const HOSTS: [&str; 6] = [
+        "127.0.0.1:18765",
+        "localhost",
+        "LOCALHOST:80",
+        "example.com:80",
+        "[::1]:18765",
+        "a:b:c",
+    ];
+
+    // Real files, so that the generated requests also reach the code that reads a file. The big
+    // ones stay out, because compressing them in a debug build takes seconds.
+    let mut real = Vec::new();
+    for root in [Root::Static, Root::Icons, Root::Sounds] {
+        for path in root.paths() {
+            if root.get(&path).is_some_and(|file| file.len() <= 20_000) {
+                real.push(format!("{}{path}", prefix(root)));
+            }
+        }
+    }
+    assert!(real.len() > 50, "the shipped files are found");
+
+    let app = app();
+    let mut rng = Rng(0x00C0_FFEE);
+    let mut sent = 0;
+    // How often each status came back. The loop must reach every kind of answer to mean anything.
+    let mut seen = BTreeMap::new();
+    for _ in 0..3000 {
+        let mut target = if rng.below(3) == 0 {
+            real[rng.below(real.len())].clone()
+        } else {
+            let mut target = rng.pick(&PREFIXES).to_owned();
+            for _ in 0..=rng.below(3) {
+                target.push_str(rng.pick(&PIECES));
+            }
+            target
+        };
+        if rng.below(4) == 0 {
+            target.push_str(rng.pick(&SUFFIXES));
+        }
+        if rng.below(100) == 0 {
+            target.push_str(&"a".repeat(5000));
+        }
+        let method = rng.pick(&METHODS);
+        let mut request = Request::builder().method(method).uri(&target);
+        request = request.header("host", HeaderValue::from_static(rng.pick(&HOSTS)));
+        if rng.below(2) == 0 {
+            request = request.header("range", header_value(&mut rng, &RANGES));
+        }
+        if rng.below(3) == 0 {
+            request = request.header("if-range", header_value(&mut rng, &DATES));
+        }
+        if rng.below(3) == 0 {
+            request = request.header("if-modified-since", header_value(&mut rng, &DATES));
+        }
+        if rng.below(3) == 0 {
+            request = request.header("if-none-match", header_value(&mut rng, &TAGS));
+        }
+        if rng.below(3) == 0 {
+            request = request.header("if-match", header_value(&mut rng, &TAGS));
+        }
+        if rng.below(2) == 0 {
+            request = request.header("accept-encoding", header_value(&mut rng, &CODINGS));
+        }
+        // A target that is not a valid URI never reaches the server, so it is not a case.
+        let Ok(request) = request.body(Body::empty()) else {
+            continue;
+        };
+        let headers = request.headers().clone();
+        let response = app.clone().oneshot(request).await.expect("response");
+        let (parts, body) = response.into_parts();
+        let body = to_bytes(body, usize::MAX).await.expect("body");
+        let case = format!("{method} {target} {headers:?}");
+        sent += 1;
+        *seen.entry(parts.status.as_u16()).or_insert(0usize) += 1;
+
+        assert!(parts.status.as_u16() < 500, "{case} gave {}", parts.status);
+        if method == "HEAD" || parts.status == StatusCode::NOT_MODIFIED {
+            assert!(body.is_empty(), "{case} gave a body");
+        }
+        match parts.status {
+            StatusCode::PARTIAL_CONTENT => {
+                assert!(parts.headers.contains_key("content-range"), "{case}");
+            }
+            StatusCode::PERMANENT_REDIRECT => {
+                assert!(parts.headers.contains_key("location"), "{case}");
+            }
+            StatusCode::METHOD_NOT_ALLOWED => {
+                assert!(parts.headers.contains_key("allow"), "{case}");
+            }
+            _ => {}
+        }
+    }
+    assert!(
+        sent > 2000,
+        "only {sent} of the generated requests were valid"
+    );
+    for status in [200, 206, 304, 308, 404, 405, 412, 416] {
+        assert!(
+            seen.contains_key(&status),
+            "no generated request got a {status}: {seen:?}"
+        );
+    }
 }
