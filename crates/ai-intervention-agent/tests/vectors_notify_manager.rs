@@ -21,7 +21,9 @@ use ai_intervention_agent::notify::models::{
 };
 use ai_intervention_agent::notify::providers::{Delivery, NotificationProvider, ProviderError};
 use ai_intervention_agent::notify::settings::SettingsHandle;
-use ai_intervention_agent::notify::stats::{ProviderStats, Stats};
+use ai_intervention_agent::notify::stats::{
+    LatencyHistogram, LatencySnapshot, ProviderStats, Stats,
+};
 use aiia_contract::vectors::{self, Replay};
 use futures_util::future::BoxFuture;
 use serde_json::{Map, Value, json};
@@ -83,6 +85,7 @@ struct Outcome {
     duration: f64,
     metadata: Vec<(String, Value)>,
     raise: Option<String>,
+    shutdown: bool,
 }
 
 impl Outcome {
@@ -95,9 +98,14 @@ impl Outcome {
                 .map(|map| map.iter().map(|(k, v)| (k.clone(), v.clone())).collect())
                 .unwrap_or_default(),
             raise: value["raise"].as_str().map(str::to_owned),
+            shutdown: value["shutdown"].as_bool().unwrap_or(false),
         }
     }
 }
+
+/// The manager that a channel may shut down when its answer is due. The scenario sets it once
+/// the manager exists.
+type Home = Arc<Mutex<Option<NotificationManager>>>;
 
 /// A channel that answers as its script says and logs what the manager asks of it.
 struct Fake {
@@ -110,10 +118,17 @@ struct Fake {
     calls: AtomicUsize,
     log: Log,
     clock: Arc<PausedClock>,
+    home: Home,
 }
 
 impl Fake {
-    fn new(kind: NotificationType, script: &Value, log: &Log, clock: &Arc<PausedClock>) -> Self {
+    fn new(
+        kind: NotificationType,
+        script: &Value,
+        log: &Log,
+        clock: &Arc<PausedClock>,
+        home: &Home,
+    ) -> Self {
         Self {
             kind,
             outcomes: script["outcomes"]
@@ -126,6 +141,7 @@ impl Fake {
                     duration: 0.0,
                     metadata: Vec::new(),
                     raise: None,
+                    shutdown: false,
                 },
                 Outcome::from_json,
             ),
@@ -135,6 +151,7 @@ impl Fake {
             calls: AtomicUsize::new(0),
             log: Arc::clone(log),
             clock: Arc::clone(clock),
+            home: Arc::clone(home),
         }
     }
 
@@ -172,6 +189,12 @@ impl NotificationProvider for Fake {
             self.record(json!({"k": "send", "event": event.id, "retry": event.retry_count()}));
             if outcome.duration > 0.0 {
                 tokio::time::sleep(Duration::from_secs_f64(outcome.duration)).await;
+            }
+            if outcome.shutdown {
+                let manager = lock(&self.home)
+                    .clone()
+                    .expect("the scenario sets the manager before a channel shuts it down");
+                manager.shutdown(false, Duration::ZERO).await;
             }
             if let Some(raise) = &outcome.raise {
                 return Err(error_of(raise));
@@ -253,29 +276,32 @@ fn callback_for(
     })
 }
 
+/// A latency snapshot with the bounds as numbers and the last one as text, as the recorder
+/// writes it.
+fn snapshot_json(snapshot: &LatencySnapshot) -> Value {
+    let buckets: Vec<Value> = snapshot
+        .buckets
+        .iter()
+        .map(|(bound, count)| {
+            let bound = if bound.is_infinite() {
+                json!("+Inf")
+            } else {
+                json!(bound)
+            };
+            json!([bound, count])
+        })
+        .collect();
+    json!({
+        "count": snapshot.count,
+        "sum_seconds": snapshot.sum_seconds,
+        "buckets": buckets,
+    })
+}
+
 fn histograms_of(manager: &NotificationManager) -> Value {
     let mut out = Map::new();
     for (name, snapshot) in manager.get_provider_latency_histograms_snapshot() {
-        let buckets: Vec<Value> = snapshot
-            .buckets
-            .iter()
-            .map(|(bound, count)| {
-                let bound = if bound.is_infinite() {
-                    json!("+Inf")
-                } else {
-                    json!(bound)
-                };
-                json!([bound, count])
-            })
-            .collect();
-        out.insert(
-            name,
-            json!({
-                "count": snapshot.count,
-                "sum_seconds": snapshot.sum_seconds,
-                "buckets": buckets,
-            }),
-        );
+        out.insert(name, snapshot_json(&snapshot));
     }
     Value::Object(out)
 }
@@ -355,10 +381,11 @@ async fn run_steps(spec: &Value) -> Vec<Value> {
     );
 
     let log: Log = Arc::new(Mutex::new(Vec::new()));
+    let home: Home = Arc::new(Mutex::new(Some(manager.clone())));
     let mut registered: HashMap<NotificationType, Arc<Fake>> = HashMap::new();
     for (name, script) in spec["providers"].as_object().expect("providers") {
         let kind = kind_of(name);
-        let provider = Arc::new(Fake::new(kind, script, &log, &clock));
+        let provider = Arc::new(Fake::new(kind, script, &log, &clock, &home));
         registered.insert(kind, Arc::clone(&provider));
         manager.register_provider(kind, provider);
     }
@@ -414,7 +441,7 @@ async fn run_steps(spec: &Value) -> Vec<Value> {
             "register" => {
                 let kind = kind_of(step["type"].as_str().expect("channel"));
                 if !step["again"].as_bool().unwrap_or(false) {
-                    let provider = Arc::new(Fake::new(kind, &step["script"], &log, &clock));
+                    let provider = Arc::new(Fake::new(kind, &step["script"], &log, &clock, &home));
                     registered.insert(kind, provider);
                 }
                 let provider = registered.get(&kind).expect("a channel to register again");
@@ -474,6 +501,8 @@ async fn run_steps(spec: &Value) -> Vec<Value> {
             "directory": names,
         }));
     }
+    // The manager holds its channels and a channel holds the manager: cut the loop.
+    *lock(&home) = None;
     out
 }
 
@@ -583,6 +612,28 @@ fn time_stamps_are_written_as_python_writes_them() {
         replay.check("times", &case["timestamp"], &got, &case["iso"]);
     }
     replay.finish("notify_manager times");
+}
+
+#[test]
+fn latency_buckets_count_as_python_counts() {
+    let data = vectors::load("notify_manager").expect("load vectors");
+    let mut replay = Replay::new();
+    for case in cases(&data, "latencies") {
+        let mut histogram = LatencyHistogram::default();
+        for seconds in case["durations"].as_array().expect("durations") {
+            histogram.record(seconds.as_f64().expect("seconds"));
+        }
+        let snapshot = histogram.snapshot();
+        // A channel that has not sent is not in the snapshot of Python, and a duration that
+        // is dropped is not a send.
+        let got = if snapshot.count == 0 {
+            json!({})
+        } else {
+            json!({"web": snapshot_json(&snapshot)})
+        };
+        replay.check("latencies", &case["durations"], &got, &case["out"]);
+    }
+    replay.finish("notify_manager latencies");
 }
 
 #[test]
