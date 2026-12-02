@@ -7,10 +7,13 @@
 pub mod backoff;
 pub mod board;
 pub mod countdown;
+pub mod fallback_log;
 pub mod js;
 pub mod lang;
 pub mod leader;
 pub mod live;
+pub mod notify;
+pub mod sound;
 pub mod sse_events;
 pub mod status;
 pub mod task_diff;
