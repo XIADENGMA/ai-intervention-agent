@@ -9,6 +9,7 @@ use std::time::Duration;
 use serde_json::Value;
 
 use super::urls::is_loopback_address_text;
+use crate::web::json::{decode_json_bytes, scrub_lone_surrogates_in_json_text};
 
 /// The header that carries the API token to a Web UI that is not on this computer.
 pub const TOKEN_HEADER: &str = "X-API-Token";
@@ -128,9 +129,14 @@ pub struct Reply {
 }
 
 impl Reply {
-    /// The body as JSON, when it is JSON.
+    /// The body as JSON, when it is JSON, read as `json.loads` reads bytes: the first bytes tell
+    /// the encoding (a UTF-8 byte order mark, UTF-16 and UTF-32 included), a lone surrogate
+    /// becomes U+FFFD and the integer `-0` is zero. `NaN`, `Infinity` and an integer that does not
+    /// fit 64 bits are not JSON here (decision D1).
     pub fn json(&self) -> Option<Value> {
-        serde_json::from_slice(&self.body).ok()
+        let text = decode_json_bytes(&self.body).ok()?;
+        let text = scrub_lone_surrogates_in_json_text(&text).ok()?;
+        serde_json::from_str(&text).ok()
     }
 
     /// The body as text, with bytes that are not UTF-8 replaced.

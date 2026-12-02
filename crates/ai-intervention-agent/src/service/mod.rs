@@ -3,6 +3,8 @@
 //! The MCP process side of it lives here too: the manager that finds, starts and replaces the Web
 //! UI, and the keeper that renews the lease of this process on it.
 
+pub mod client;
+pub mod error;
 pub mod keeper;
 pub mod mdns;
 pub mod version;
