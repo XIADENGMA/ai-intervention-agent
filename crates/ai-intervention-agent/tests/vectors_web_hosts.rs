@@ -100,6 +100,8 @@ fn urlsplit_cuts_and_refuses_like_python() {
                     "netloc": split.netloc,
                     "hostname": split.hostname(),
                     "port": port,
+                    "path": split.path,
+                    "query": split.query,
                 })
             }
         };
@@ -170,7 +172,7 @@ fn the_request_host_comes_from_the_header_or_the_server_like_get_host() {
         let server_port = case["server"][1].as_u64().expect("port") as u16;
         let got = match get_host(header, (&server_name, server_port), &hosts) {
             Ok(host) => json!(host),
-            Err(UntrustedHost) => json!({ "err": "untrusted" }),
+            Err(UntrustedHost(_)) => json!({ "err": "untrusted" }),
         };
         replay.check("get_host", case, &got, &case["out"]);
     }
