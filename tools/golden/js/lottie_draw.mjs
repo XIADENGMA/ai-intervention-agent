@@ -27,7 +27,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { PAGE_JS, REPO, VECTOR_DIR, writeVectors } from "./_util.mjs";
-import { LOTTIE_DIR, loadLottie, mount } from "./_lottie_env.mjs";
+import { LOTTIE_DIR, digest, loadLottie, mount } from "./_lottie_env.mjs";
 import { cases } from "./_lottie_cases.mjs";
 
 const NAME = "ui_lottie_draw";
@@ -88,30 +88,6 @@ function run(animationText, palette, size, dpr, steps) {
     }
   }
   return out;
-}
-
-/**
- * A SHA-256 over the calls. A number goes in as the 8 bytes of its double, so that no rule for
- * printing numbers is involved, and a minus zero counts as zero because JSON has no minus zero.
- * A string goes in as its JSON text. The Rust test builds the same bytes.
- */
-function digest(calls) {
-  const hash = crypto.createHash("sha256");
-  const bits = Buffer.alloc(8);
-  for (const entry of calls) {
-    for (const part of entry) {
-      if (typeof part === "number" && Number.isFinite(part)) {
-        bits.writeDoubleBE(part === 0 ? 0 : part);
-        hash.update("n");
-        hash.update(bits);
-      } else {
-        hash.update("s");
-        hash.update(`${JSON.stringify(typeof part === "number" ? null : part)}\n`);
-      }
-    }
-    hash.update(";");
-  }
-  return hash.digest("hex");
 }
 
 const sha256 = (buffer) => crypto.createHash("sha256").update(buffer).digest("hex");

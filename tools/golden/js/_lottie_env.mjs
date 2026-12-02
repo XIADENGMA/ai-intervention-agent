@@ -9,6 +9,7 @@
 // Log entries are arrays. A method call is `["moveTo", 1, 2]`. A property assignment is
 // `["set", "fillStyle", "rgb(1,2,3)"]`. A size change of the canvas is `["set", "canvas.width", 400]`.
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
@@ -88,7 +89,7 @@ MockContext.prototype.getTransform = function () {
   throw new Error("getTransform: the mock canvas does not track a transform");
 };
 
-class MockElement {
+export class MockElement {
   constructor(tag, env) {
     this.tagName = String(tag).toUpperCase();
     this.env = env;
@@ -172,6 +173,30 @@ class MockElement {
     if (!this._context) this._context = new MockContext(this, this.log);
     return this._context;
   }
+}
+
+/**
+ * A SHA-256 over a list of log entries. A number goes in as the 8 bytes of its double, so that no
+ * rule for printing numbers is involved, and a minus zero counts as zero because JSON has no
+ * minus zero. A string goes in as its JSON text. The Rust tests build the same bytes.
+ */
+export function digest(calls) {
+  const hash = crypto.createHash("sha256");
+  const bits = Buffer.alloc(8);
+  for (const entry of calls) {
+    for (const part of entry) {
+      if (typeof part === "number" && Number.isFinite(part)) {
+        bits.writeDoubleBE(part === 0 ? 0 : part);
+        hash.update("n");
+        hash.update(bits);
+      } else {
+        hash.update("s");
+        hash.update(`${JSON.stringify(typeof part === "number" ? null : part)}\n`);
+      }
+    }
+    hash.update(";");
+  }
+  return hash.digest("hex");
 }
 
 /**
