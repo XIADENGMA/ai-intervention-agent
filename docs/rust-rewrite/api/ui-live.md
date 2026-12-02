@@ -145,7 +145,7 @@ fn on_board(input: board::Input) {
 
 `_writeToClipboard`, `buildTaskDeepLink`, `copyTaskIdToClipboard`, `_flashCopyOnSourceElement`, `copyTaskLinkToClipboard` belong to S3 (F-006). They are DOM and clipboard code. The page keeps the link rule: `getDeepLinkedTaskIdFromUrl` hands the id to `BoardConfig.deep_link`.
 
-`configureMarkedSecurityOnce` (`:264`) belongs to S7.
+`configureMarkedSecurityOnce` (`:264`) and its flag `window.__aiiaMarkedSecurityConfigured` (`:260`) belong to S7. They set up the Markdown renderer and have no part in the live rules.
 
 ### Page state (`:316-335`, and the `window.` defaults at `:1-142`)
 
@@ -169,7 +169,9 @@ fn on_board(input: board::Input) {
 | `window.serverTimeOffset` | `Countdowns::offset_s()` | |
 | `window.taskDeadlines` | `Countdowns::set_deadline`, `forget_deadline` | |
 | `window.lastFeedbackTypingAtMs`, `lastFeedbackTypingTaskId` | `Countdowns::typed(now_ms, active)` | |
-| `window.__aiiaTypingAutoExtendInFlight`, `NextAtMs`, `Blocked` | `CountdownState` (`extend_in_flight`, `extend_next_at_ms`, `extend_blocked`) | |
+| `window.__aiiaTypingAutoExtendInFlight` | `CountdownState.extend_in_flight` | |
+| `window.__aiiaTypingAutoExtendNextAtMs` | `CountdownState.extend_next_at_ms` | Set to now plus 6 s when a request starts. No request starts before then. |
+| `window.__aiiaTypingAutoExtendBlocked` | `CountdownState.extend_blocked` | Set for a task when the server answers `extends_limit_reached`. The task is not extended again, and a countdown at zero stops waiting for the typing to end. |
 | `window.__aiiaFocusInputRequestAtMs` | S3 | |
 | `window.suppressLocalConfigChangedEcho(ms)` | `live::Input::SuppressConfigEcho { ms }` | `sse_events::extend_echo_window`, `echo_window_is_open`. |
 | `window.__aiiaResetConfigChangedSuppression` | dropped | A hook for tests. A new `LiveSync` starts with the window closed. |
@@ -317,7 +319,7 @@ fn on_board(input: board::Input) {
 | --- | --- | --- |
 | `_getOrCacheCountdownDom` | dropped | A cache of DOM nodes. The page may keep its own. |
 | `forceUpdateAllTaskCountdowns` | `Countdowns::redraw_all`, `countdown::redraw_numbers` | Not in a hidden page. |
-| `installCountdownVisibilitySyncHandlerOnce` | `board::Input::Visibility { hidden }` | A page that is shown again redraws and catches up. |
+| `installCountdownVisibilitySyncHandlerOnce`, `window.tasksCountdownVisibilityHandlerInstalled` | `board::Input::Visibility { hidden }` | A page that is shown again redraws and catches up. The flag only kept the page from adding the listener twice. The wrapper adds one listener, so the flag is dropped. |
 | `TASK_COUNTDOWN_SHARED_TIMER_SENTINEL` | dropped | A marker for a running entry. The entry keeps a flag. |
 | `calculateTaskCountdownRemaining` | `countdown::remaining_at` | |
 | `hasRunningTaskCountdowns`, `stopSharedTaskCountdownTickerIfIdle`, `ensureSharedTaskCountdownTicker` | private `Countdowns` methods, `Timer::Ticker` | |
