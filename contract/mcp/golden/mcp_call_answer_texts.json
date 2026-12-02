@@ -130,9 +130,9 @@
           "params": {
             "level": "info",
             "data": {
-              "msg": "Created interactive feedback task <var:task_id>",
+              "msg": "Created interactive feedback task <task_id>",
               "extra": {
-                "task_id": "<var:task_id>",
+                "task_id": "<task_id>",
                 "message_len": 2,
                 "options_count": 0
               }
@@ -145,9 +145,9 @@
           "params": {
             "level": "info",
             "data": {
-              "msg": "Waiting for human feedback on task <var:task_id>",
+              "msg": "Waiting for human feedback on task <task_id>",
               "extra": {
-                "task_id": "<var:task_id>",
+                "task_id": "<task_id>",
                 "web_ui_host": "127.0.0.1",
                 "web_ui_port": "<port>"
               }
@@ -164,22 +164,47 @@
       "body": {
         "feedback_text": "日本語 🎉   x"
       },
-      "status": 409,
+      "status": 200,
       "response": {
         "kind": "json",
         "value": {
-          "error": "task_already_answered",
-          "message": "This question was already answered. Your reply was not sent.",
-          "status": "error",
-          "success": false
+          "message": "Reply sent",
+          "success": true
         }
       }
     },
     {
       "kind": "recv",
       "step": "r2",
-      "replies": [],
-      "timed_out": true
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Received human feedback for task <task_id> (took <n> ms)",
+              "extra": {
+                "task_id": "<task_id>",
+                "duration_ms": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "result": {
+            "content": [
+              {
+                "text": "用户输入: 日本語 🎉   x\n请积极调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ]
     },
     {
       "kind": "rpc",
@@ -207,9 +232,9 @@
           "params": {
             "level": "info",
             "data": {
-              "msg": "Created interactive feedback task <task_id>",
+              "msg": "Created interactive feedback task <var:task_id>",
               "extra": {
-                "task_id": "<task_id>",
+                "task_id": "<var:task_id>",
                 "message_len": 2,
                 "options_count": 0
               }
@@ -222,9 +247,9 @@
           "params": {
             "level": "info",
             "data": {
-              "msg": "Waiting for human feedback on task <task_id>",
+              "msg": "Waiting for human feedback on task <var:task_id>",
               "extra": {
-                "task_id": "<task_id>",
+                "task_id": "<var:task_id>",
                 "web_ui_host": "127.0.0.1",
                 "web_ui_port": "<port>"
               }
@@ -270,7 +295,7 @@
         },
         {
           "jsonrpc": "2.0",
-          "id": 11,
+          "id": 12,
           "result": {
             "content": [
               {
@@ -281,23 +306,13 @@
             "isError": false
           }
         }
-      ],
-      "timed_out": true
+      ]
     },
     {
       "kind": "exit",
       "step": "end",
       "code": 0,
-      "replies": [
-        {
-          "jsonrpc": "2.0",
-          "id": 12,
-          "error": {
-            "code": -32000,
-            "message": "Connection closed"
-          }
-        }
-      ]
+      "replies": []
     }
   ]
 }

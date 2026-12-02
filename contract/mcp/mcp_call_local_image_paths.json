@@ -1,0 +1,94 @@
+{
+  "name": "mcp_call_local_image_paths",
+  "about": "A prompt that links images by Windows path, drive letter with slashes, file URI and img tag reaches the Web UI as the Python server rewrites it. A prompt with Windows paths and no image syntax stays as written.",
+  "steps": [
+    {
+      "op": "send",
+      "id": "images",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Windows links: ![chart](C:\\Users\\me\\chart.png) ![slash](C:/Users/me/slash.png) <img src=\"D:\\shots\\tag.png\"> ![uri](file:///C:/Users/me/uri.png)"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting_images",
+      "contains": "Waiting for human feedback",
+      "capture": {
+        "task_id": "$.params.data.extra.task_id"
+      }
+    },
+    {
+      "op": "http",
+      "id": "task_images",
+      "path": "/api/tasks/{{task_id}}"
+    },
+    {
+      "op": "http",
+      "id": "answer_images",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "a"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result_images",
+      "response_to": 10,
+      "timeout_ms": 20000
+    },
+    {
+      "op": "send",
+      "id": "plain_paths",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Open C:\\Users\\me\\notes.txt and D:/work/readme.md. No image here."
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting_plain_paths",
+      "contains": "Waiting for human feedback",
+      "capture": {
+        "task_id": "$.params.data.extra.task_id"
+      }
+    },
+    {
+      "op": "http",
+      "id": "task_plain_paths",
+      "path": "/api/tasks/{{task_id}}"
+    },
+    {
+      "op": "http",
+      "id": "answer_plain_paths",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "b"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result_plain_paths",
+      "response_to": 11,
+      "timeout_ms": 20000
+    }
+  ]
+}
