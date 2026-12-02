@@ -90,6 +90,39 @@ dependencies = [
 ]
 
 [[package]]
+name = "aiia-ui-core"
+version = "1.9.2"
+dependencies = [
+ "aiia-types",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "aiia-ui-lottie"
+version = "1.9.2"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "aiia-ui-render"
+version = "1.9.2"
+dependencies = [
+ "aiia-ui-core",
+]
+
+[[package]]
+name = "aiia-ui-web"
+version = "1.9.2"
+dependencies = [
+ "js-sys",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
 name = "alloc-no-stdlib"
 version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

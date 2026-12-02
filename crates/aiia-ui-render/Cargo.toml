@@ -1,0 +1,15 @@
+[package]
+name = "aiia-ui-render"
+description = "The Markdown pipeline of the page: size cap, math slots, Markdown to HTML, link and image rules."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+aiia-ui-core.workspace = true
+
+[lints]
+workspace = true
