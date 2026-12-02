@@ -1,0 +1,31 @@
+{
+  "name": "tasks_read_empty_queue",
+  "about": "The read routes on a queue with no task: the list, the loop ledger, both exports, and a task and an image that do not exist.",
+  "fuzzy": {"header:content-disposition": "any"},
+  "normalize_text": [
+    {"pattern": "Server time: `[0-9.]+`", "replace": "Server time: `<time>`"}
+  ],
+  "steps": [
+    {"op": "request", "id": "list", "path": "/api/tasks"},
+    {"op": "request", "id": "list_ignores_query", "path": "/api/tasks?status=active&limit=1"},
+    {"op": "request", "id": "loops", "path": "/api/loops"},
+    {"op": "request", "id": "export_json", "path": "/api/tasks/export"},
+    {"op": "request", "id": "export_markdown", "path": "/api/tasks/export?format=markdown"},
+    {"op": "request", "id": "export_without_images", "path": "/api/tasks/export?include_images=false"},
+    {"op": "request", "id": "detail_missing", "path": "/api/tasks/nope"},
+    {"op": "request", "id": "detail_missing_unicode", "path": "/api/tasks/%E4%BB%BB%E5%8A%A1"},
+    {"op": "request", "id": "detail_missing_space", "path": "/api/tasks/a%20b"},
+    {"op": "request", "id": "detail_missing_dots", "path": "/api/tasks/.."},
+    {"op": "request", "id": "image_missing_task", "path": "/api/tasks/nope/images/0"},
+    {"op": "request", "id": "image_missing_leading_zeros", "path": "/api/tasks/nope/images/007"},
+    {"op": "request", "id": "image_missing_arabic_digit", "path": "/api/tasks/nope/images/%D9%A0"},
+    {"op": "request", "id": "image_of_a_task_named_export", "path": "/api/tasks/export/images/0"},
+    {"op": "request", "id": "head_list", "method": "HEAD", "path": "/api/tasks"},
+    {"op": "request", "id": "head_loops", "method": "HEAD", "path": "/api/loops"},
+    {"op": "request", "id": "head_export_json", "method": "HEAD", "path": "/api/tasks/export"},
+    {"op": "request", "id": "head_export_markdown", "method": "HEAD", "path": "/api/tasks/export?format=markdown"},
+    {"op": "request", "id": "head_detail", "method": "HEAD", "path": "/api/tasks/nope"},
+    {"op": "request", "id": "head_image", "method": "HEAD", "path": "/api/tasks/nope/images/0"},
+    {"op": "request", "id": "accept_html_detail", "path": "/api/tasks/nope", "headers": {"Accept": "text/html"}}
+  ]
+}
