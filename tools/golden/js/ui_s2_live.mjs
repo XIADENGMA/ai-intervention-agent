@@ -81,8 +81,8 @@ function loadPage(extra = {}) {
 
 const call = (context, source) => vm.runInContext(source, context);
 
-// ---- typed_input ---------------------------------------------------------------------------
-
+// Inputs that reach each branch of the rule: the box, the pictures on screen, and the text and
+// pictures parked for other tasks, with ids that read like the words null and undefined.
 function recordTypedInput() {
   const { context, elements } = loadPage();
   const box = element("feedback-text");
@@ -144,8 +144,8 @@ function recordTypedInput() {
   return cases;
 }
 
-// ---- deep_link -----------------------------------------------------------------------------
-
+// Addresses that name a task in each of the three parameters, the words of the test request,
+// white space, bad escapes and the limit of 200 UTF-16 units.
 function recordDeepLink() {
   const { context } = loadPage();
   const location = {};
@@ -224,8 +224,8 @@ function recordDeepLink() {
   return cases;
 }
 
-// ---- pill ----------------------------------------------------------------------------------
-
+// Every state of the pill with no translation, with all of them, with empty ones, with the key as
+// the text and with one key only.
 const PILL_KEYS = [
   "page.sseStatus.label",
   "page.sseStatus.connected",
@@ -280,8 +280,7 @@ function recordPill() {
   return cases;
 }
 
-// ---- prompts -------------------------------------------------------------------------------
-
+// Answers of the server that replace the prompts, and answers that leave them alone.
 async function recordPrompts() {
   const cases = [];
   const full = { frontend_countdown: 90, resubmit_prompt: "again", prompt_suffix: "!", resubmit_followups: ["a"], resubmit_mode: "fixed", prompt_suffix_presets: [] };
