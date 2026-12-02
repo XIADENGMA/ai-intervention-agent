@@ -193,6 +193,63 @@ pub fn math_round(x: f64) -> f64 {
     if x - floor >= 0.5 { floor + 1.0 } else { floor }
 }
 
+/// `parseInt(text)` with no radix: leading white space, an optional sign, a `0x` prefix for hex,
+/// then the digits that follow. Text without a digit is NaN. A digit run is rounded as
+/// `Number(digits)` rounds it, and `-0` stays negative zero.
+pub fn parse_int(text: &str) -> f64 {
+    let rest = trim_start(text);
+    let (negative, rest) = match rest.strip_prefix('-') {
+        Some(tail) => (true, tail),
+        None => (false, rest.strip_prefix('+').unwrap_or(rest)),
+    };
+    let (radix, digits) = match rest.strip_prefix("0x").or_else(|| rest.strip_prefix("0X")) {
+        Some(tail) => (16, tail),
+        None => (10, rest),
+    };
+    let end = digits
+        .find(|c: char| !c.is_digit(radix))
+        .unwrap_or(digits.len());
+    let digits = &digits[..end];
+    if digits.is_empty() {
+        return f64::NAN;
+    }
+    let value = if radix == 10 {
+        string_to_number(digits)
+    } else {
+        hex_digits_to_f64(digits)
+    };
+    if negative { -value } else { value }
+}
+
+/// The value of a run of hex digits, rounded to the nearest double with ties to even. The
+/// specification asks for exactness here, so the digits are not summed as doubles.
+fn hex_digits_to_f64(digits: &str) -> f64 {
+    let bits: Vec<bool> = digits
+        .chars()
+        .flat_map(|c| {
+            let digit = c.to_digit(16).unwrap_or(0);
+            (0..4).rev().map(move |shift| (digit >> shift) & 1 == 1)
+        })
+        .collect();
+    let Some(first) = bits.iter().position(|bit| *bit) else {
+        return 0.0;
+    };
+    let significant = &bits[first..];
+    let (head, rest) = significant.split_at(significant.len().min(53));
+    let mut mantissa = head
+        .iter()
+        .fold(0u64, |sum, bit| (sum << 1) | u64::from(*bit));
+    if let Some((&round, tail)) = rest.split_first() {
+        // Round half to even: up when past half, or exactly half with an odd last bit.
+        if round && (tail.iter().any(|bit| *bit) || mantissa & 1 == 1) {
+            mantissa += 1;
+        }
+    }
+    let shift = i32::try_from(rest.len()).unwrap_or(i32::MAX);
+    // A mantissa of 2^53 is still exact, and a shift beyond 1023 gives infinity as it should.
+    (mantissa as f64) * 2f64.powi(shift)
+}
+
 /// `Number(text)` for a string: the StringNumericLiteral rules.
 ///
 /// The text is trimmed with the JavaScript white space set. Empty text is 0. Hex, octal and

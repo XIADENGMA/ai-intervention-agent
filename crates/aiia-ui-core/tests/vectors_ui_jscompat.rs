@@ -148,6 +148,10 @@ fn numbers_print_round_and_parse_as_javascript_does() {
         let got = canon_f64(jscompat::string_to_number(&text(&case["s"])));
         replay.check("string_to_number", &case["s"], &got, &canon(&case["n"]));
     }
+    for case in cases(&data, "parse_int") {
+        let got = canon_f64(jscompat::parse_int(&text(&case["s"])));
+        replay.check("parse_int", &case["s"], &got, &canon(&case["n"]));
+    }
     replay.finish("ui_jscompat numbers");
 }
 
