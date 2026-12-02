@@ -1,0 +1,8 @@
+{
+  "name": "sse_stats_schema_strict",
+  "about": "AIIA_SSE_SCHEMA_VALIDATE=strict: the stats route reports the mode and a violation count of zero.",
+  "env": { "AIIA_SSE_SCHEMA_VALIDATE": "strict" },
+  "steps": [
+    { "op": "request", "id": "stats", "path": "/api/system/sse-stats" }
+  ]
+}
