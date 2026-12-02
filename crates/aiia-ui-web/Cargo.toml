@@ -1,0 +1,17 @@
+[package]
+name = "aiia-ui-web"
+description = "Thin typed wrappers over the browser APIs that the page uses. Every listener, timer and observer is a guard that undoes itself on drop."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+wasm-bindgen.workspace = true
+web-sys.workspace = true
+js-sys.workspace = true
+
+[lints]
+workspace = true

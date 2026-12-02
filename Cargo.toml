@@ -5,13 +5,20 @@ members = [
   "crates/aiia-contract",
   "crates/ai-intervention-agent",
   "crates/aiia-ui",
+  "crates/aiia-ui-core",
+  "crates/aiia-ui-web",
+  "crates/aiia-ui-render",
+  "crates/aiia-ui-lottie",
   "xtask",
 ]
-# aiia-ui builds for wasm32 only (through trunk), so a plain `cargo build` skips it.
+# aiia-ui and aiia-ui-web build for wasm32 only, so a plain `cargo build` skips them.
 default-members = [
   "crates/aiia-types",
   "crates/aiia-contract",
   "crates/ai-intervention-agent",
+  "crates/aiia-ui-core",
+  "crates/aiia-ui-render",
+  "crates/aiia-ui-lottie",
   "xtask",
 ]
 
@@ -27,6 +34,10 @@ repository = "https://github.com/xiadengma/ai-intervention-agent"
 # Shared
 aiia-types = { path = "crates/aiia-types" }
 aiia-contract = { path = "crates/aiia-contract" }
+aiia-ui-core = { path = "crates/aiia-ui-core" }
+aiia-ui-web = { path = "crates/aiia-ui-web" }
+aiia-ui-render = { path = "crates/aiia-ui-render" }
+aiia-ui-lottie = { path = "crates/aiia-ui-lottie" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 thiserror = "2"
