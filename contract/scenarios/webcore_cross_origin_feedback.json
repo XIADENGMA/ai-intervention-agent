@@ -1,0 +1,84 @@
+{
+  "name": "webcore_cross_origin_feedback",
+  "about": "The one read that counts as a state change, GET /api/feedback. Needs the feedback route.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "get_evil",
+      "path": "/api/feedback",
+      "headers": {
+        "Origin": "http://evil.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_cross_site",
+      "path": "/api/feedback",
+      "headers": {
+        "Sec-Fetch-Site": "cross-site"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_evil_referer",
+      "path": "/api/feedback",
+      "headers": {
+        "Referer": "http://evil.example/x"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_same_origin",
+      "path": "/api/feedback",
+      "headers": {
+        "Origin": "http://127.0.0.1:{{port}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_no_origin",
+      "path": "/api/feedback"
+    },
+    {
+      "op": "request",
+      "id": "head_evil",
+      "path": "/api/feedback",
+      "method": "HEAD",
+      "headers": {
+        "Origin": "http://evil.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_other_path",
+      "path": "/api/feedback/x",
+      "headers": {
+        "Origin": "http://evil.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_query",
+      "path": "/api/feedback?x=1",
+      "headers": {
+        "Origin": "http://evil.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_double_slash",
+      "path": "/api//feedback",
+      "headers": {
+        "Origin": "http://evil.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_upper",
+      "path": "/API/feedback",
+      "headers": {
+        "Origin": "http://evil.example"
+      }
+    }
+  ]
+}

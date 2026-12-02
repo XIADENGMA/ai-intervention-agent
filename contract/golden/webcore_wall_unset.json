@@ -1,0 +1,306 @@
+{
+  "scenario": "webcore_wall_unset",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "local",
+      "request": {
+        "method": "GET",
+        "path": "/api/capabilities"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "build_id": "",
+            "features": {
+              "capabilities_endpoint": true,
+              "clock": true,
+              "multi_task": true,
+              "polling": true,
+              "sse": true
+            },
+            "protocol_version": "1.0.0",
+            "server_version": "1.9.2"
+          }
+        }
+      }
+    },
+    {
+      "step": "outside_json",
+      "request": {
+        "method": "GET",
+        "path": "/api/capabilities",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.3"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_not_configured",
+            "message": "This Web UI listens beyond this computer, but network_security.api_token is not set, so it refuses every client except this computer. On this computer, run: curl -X POST http://127.0.0.1:<port>/api/system/rotate-api-token",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "outside_with_header",
+      "request": {
+        "method": "GET",
+        "path": "/api/capabilities",
+        "headers": {
+          "X-API-Token": "anything-at-all-123",
+          "X-Forwarded-For": "10.1.2.3"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_not_configured",
+            "message": "This Web UI listens beyond this computer, but network_security.api_token is not set, so it refuses every client except this computer. On this computer, run: curl -X POST http://127.0.0.1:<port>/api/system/rotate-api-token",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "outside_page",
+      "request": {
+        "method": "GET",
+        "path": "/nope",
+        "headers": {
+          "Accept": "text/html",
+          "X-Forwarded-For": "10.1.2.3"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=\"en\" dir=\"ltr\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <meta name=\"theme-color\" content=\"#D97757\" />\n    <meta name=\"referrer\" content=\"no-referrer\" />\n    <title>Sign in · AI Intervention Agent</title>\n\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/icons/icon.svg\" />\n    <style>\n      /* 主题 token 与 static/css/main.css 同名同值。默认暗色；亮色为米色家族。 */\n      :root {\n        color-scheme: dark;\n        --bg-primary: #1f1e1d;\n        --bg-secondary: #262624;\n        --bg-input: #1f1e1d;\n        --text-primary: #faf9f5;\n        --text-secondary: #b8b4ab;\n        --border-secondary: rgba(255, 255, 255, 0.08);\n        --card-hairline: rgba(255, 255, 255, 0.1);\n        --primary-500: #d97757;\n        --primary-700: #b35730;\n        --primary-800: #9a4929;\n        --focus-ring-color: #d97757;\n        --danger-500: #f87171;\n        --success-500: #22c55e;\n        --shadow-card: 0 6px 12px rgba(0, 0, 0, 0.3);\n        --font-sans:\n          system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto,\n          \"Helvetica Neue\", Arial, \"Apple Color Emoji\", \"Segoe UI Emoji\",\n          \"Segoe UI Symbol\", \"Noto Color Emoji\", sans-serif;\n        --font-mono:\n          ui-monospace, SFMono-Regular, Menlo, Consolas, \"Liberation Mono\",\n          monospace;\n      }\n      [data-theme=\"light\"] {\n        color-scheme: light;\n        --bg-primary: #e8e6dc;\n        --bg-secondary: #faf9f5;\n        --bg-input: #ffffff;\n        --text-primary: #141413;\n        --text-secondary: #5a5955;\n        --border-secondary: rgba(176, 174, 165, 0.2);\n        --card-hairline: rgba(176, 174, 165, 0.35);\n        --focus-ring-color: #b35a3c;\n        --danger-500: #b3261e;\n        --success-500: #506840;\n        --shadow-card:\n          0 4px 8px rgba(20, 20, 19, 0.08), 0 8px 16px rgba(20, 20, 19, 0.12);\n      }\n      @media (prefers-color-scheme: light) {\n        :root:not([data-theme]) {\n          color-scheme: light;\n          --bg-primary: #e8e6dc;\n          --bg-secondary: #faf9f5;\n          --bg-input: #ffffff;\n          --text-primary: #141413;\n          --text-secondary: #5a5955;\n          --border-secondary: rgba(176, 174, 165, 0.2);\n          --card-hairline: rgba(176, 174, 165, 0.35);\n          --focus-ring-color: #b35a3c;\n          --danger-500: #b3261e;\n          --success-500: #506840;\n          --shadow-card:\n            0 4px 8px rgba(20, 20, 19, 0.08),\n            0 8px 16px rgba(20, 20, 19, 0.12);\n        }\n      }\n      * {\n        box-sizing: border-box;\n      }\n      html,\n      body {\n        margin: 0;\n        padding: 0;\n      }\n      body {\n        background: var(--bg-primary);\n        color: var(--text-primary);\n        font-family: var(--font-sans);\n        line-height: 1.5;\n        min-height: 100vh;\n        min-height: 100dvh;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 1.5rem;\n      }\n      .card {\n        position: relative;\n        max-width: 460px;\n        width: 100%;\n        background: var(--bg-secondary);\n        border: 1px solid var(--border-secondary);\n        border-radius: 24px;\n        padding: 2.5rem 2rem;\n        text-align: center;\n        box-shadow: var(--shadow-card);\n        overflow: hidden;\n      }\n      .card::before {\n        content: \"\";\n        position: absolute;\n        top: 0;\n        left: 0;\n        right: 0;\n        height: 1px;\n        background: linear-gradient(\n          90deg,\n          transparent,\n          var(--card-hairline),\n          transparent\n        );\n      }\n      .icon-badge {\n        display: grid;\n        place-items: center;\n        width: 96px;\n        height: 96px;\n        margin: 0 auto 1.25rem;\n        border-radius: 50%;\n        background: rgba(217, 119, 87, 0.15);\n        color: var(--primary-500);\n      }\n      .icon {\n        width: 46px;\n        height: 46px;\n      }\n      h1 {\n        font-size: 1.35rem;\n        margin: 0 0 0.75rem;\n        font-weight: 600;\n        text-wrap: balance;\n      }\n      .hint {\n        margin: 0 0 1.5rem;\n        font-size: 0.92rem;\n        color: var(--text-secondary);\n        text-wrap: pretty;\n      }\n      form {\n        display: flex;\n        flex-direction: column;\n        gap: 0.75rem;\n      }\n      input {\n        width: 100%;\n        min-height: 44px;\n        padding: 0.65rem 0.9rem;\n        background: var(--bg-input);\n        color: var(--text-primary);\n        border: 1px solid var(--border-secondary);\n        border-radius: 10px;\n        font-family: var(--font-mono);\n        font-size: 1rem;\n      }\n      input:focus-visible {\n        outline: 2px solid var(--focus-ring-color);\n        outline-offset: 1px;\n      }\n      button {\n        background: var(--primary-700);\n        border: 1px solid rgba(217, 119, 87, 0.3);\n        border-radius: 10px;\n        color: #ffffff;\n        padding: 0.75rem 1.5rem;\n        min-height: 44px;\n        font-family: inherit;\n        font-size: 0.95rem;\n        font-weight: 600;\n        cursor: pointer;\n      }\n      button:hover:not(:disabled) {\n        background: var(--primary-800);\n      }\n      button:disabled {\n        opacity: 0.6;\n        cursor: progress;\n      }\n      button:focus-visible {\n        outline: 2px solid var(--focus-ring-color);\n        outline-offset: 2px;\n      }\n      .status {\n        font-size: 0.85rem;\n        color: var(--text-secondary);\n        margin: 1rem 0 0;\n        min-height: 1.3em;\n      }\n      .status.is-error {\n        color: var(--danger-500);\n      }\n      .status.is-ok {\n        color: var(--success-500);\n      }\n      .steps {\n        margin: 0 0 1rem;\n        padding: 0;\n        list-style: none;\n        font-size: 0.9rem;\n        color: var(--text-secondary);\n        text-align: left;\n      }\n      .steps li {\n        margin: 0 0 0.6rem;\n      }\n      code {\n        display: block;\n        margin-top: 0.35rem;\n        padding: 0.55rem 0.7rem;\n        background: var(--bg-input);\n        border: 1px solid var(--border-secondary);\n        border-radius: 8px;\n        color: var(--text-primary);\n        font-family: var(--font-mono);\n        font-size: 0.8rem;\n        overflow-wrap: anywhere;\n        user-select: all;\n      }\n      .brand {\n        margin: 1.25rem 0 0;\n        font-size: 0.75rem;\n        letter-spacing: 0.04em;\n        color: var(--text-secondary);\n      }\n      [hidden] {\n        display: none !important;\n      }\n    </style>\n  </head>\n  <body>\n    <main\n      class=\"card\"\n      role=\"main\"\n      data-token-configured=\"no\"\n      data-can-make-token-here=\"yes\"\n      data-wait-seconds=\"0\"\n    >\n      <div class=\"icon-badge\" aria-hidden=\"true\">\n        <svg\n          class=\"icon\"\n          xmlns=\"http://www.w3.org/2000/svg\"\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          stroke-width=\"1.6\"\n          stroke-linecap=\"round\"\n          stroke-linejoin=\"round\"\n        >\n          <rect x=\"4\" y=\"10.5\" width=\"16\" height=\"10\" rx=\"2.5\" />\n          <path d=\"M8 10.5V7.5a4 4 0 0 1 8 0v3\" />\n          <circle cx=\"12\" cy=\"15.5\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\" />\n        </svg>\n      </div>\n\n      \n      <h1 id=\"title\">This Web UI has no access token yet</h1>\n      <p class=\"hint\" id=\"hint\">\n        This Web UI is open to other devices, but its owner has not set an access\n        token yet. It refuses you until then.\n      </p>\n      <ol class=\"steps\">\n        \n        <li id=\"step-create\">\n          On the computer that runs this Web UI, create a token:\n          <code>curl -X POST http://127.0.0.1:<port>/api/system/rotate-api-token</code>\n        </li>\n        <li id=\"step-open\">\n          Open this page again and type the token that the command prints\n          (the value of \"api_token\").\n        </li>\n        \n      </ol>\n      \n      <p class=\"status\" id=\"status\" role=\"status\" aria-live=\"polite\"></p>\n      <p class=\"brand\">AI Intervention Agent</p>\n    </main>\n\n    <script nonce=\"<nonce>\">\n      (function () {\n        \"use strict\";\n\n        /* 页面无法 fetch /static/locales/*.json（它本身就是被拦下的那一页），\n           所以三份文案内联。语言取主界面最后显示的语言，没有时按浏览器语言。 */\n        var MESSAGES = {\n          en: {\n            docTitle: \"Sign in · AI Intervention Agent\",\n            title: \"Sign in to use this Web UI\",\n            hint: \"This Web UI is open to other devices, so it asks for the access token. The owner finds it in the setting network_security.api_token.\",\n            submit: \"Sign in\",\n            working: \"Checking…\",\n            ok: \"Signed in. Loading…\",\n            wrong: \"That token is not right.\",\n            tooMany: \"Too many tries. Wait {n} seconds, then try again.\",\n            network: \"The Web UI did not answer. Try again.\",\n            noTokenTitle: \"This Web UI has no access token yet\",\n            noTokenHint:\n              \"This Web UI is open to other devices, but its owner has not set an access token yet. It refuses you until then.\",\n            stepCreate:\n              \"On the computer that runs this Web UI, create a token:\",\n            stepOpen:\n              'Open this page again and type the token that the command prints (the value of \"api_token\").',\n            stepEdit:\n              \"On the computer that runs this Web UI, open config.toml. Under [network_security], set api_token to a text of at least 16 characters. The change applies within about 2 seconds.\",\n            stepOpenText: \"Open this page again and type that text.\"\n          },\n          \"zh-CN\": {\n            docTitle: \"登录 · AI Intervention Agent\",\n            title: \"登录后使用这个 Web UI\",\n            hint: \"这个 Web UI 对其他设备开放，所以要先输入访问令牌。令牌在配置项 network_security.api_token 里，向管理员要。\",\n            submit: \"登录\",\n            working: \"正在检查…\",\n            ok: \"已登录，正在加载…\",\n            wrong: \"令牌不对。\",\n            tooMany: \"试得太频繁了。请等 {n} 秒再试。\",\n            network: \"Web UI 没有响应。请再试一次。\",\n            noTokenTitle: \"这个 Web UI 还没有访问令牌\",\n            noTokenHint:\n              \"这个 Web UI 对其他设备开放，但管理员还没设置访问令牌。在那之前，它会拒绝你的访问。\",\n            stepCreate: \"在运行这个 Web UI 的电脑上，生成一个令牌：\",\n            stepOpen:\n              \"然后重新打开这个页面，输入命令打印出来的令牌（“api_token”的值）。\",\n            stepEdit:\n              \"在运行这个 Web UI 的电脑上，打开 config.toml，在 [network_security] 下把 api_token 设成至少 16 个字符的文本。约 2 秒内生效。\",\n            stepOpenText: \"然后重新打开这个页面，输入这段文本。\"\n          },\n          \"zh-TW\": {\n            docTitle: \"登入 · AI Intervention Agent\",\n            title: \"登入後使用這個 Web UI\",\n            hint: \"這個 Web UI 對其他裝置開放，所以要先輸入存取權杖。權杖在設定項 network_security.api_token 裡，請向管理員索取。\",\n            submit: \"登入\",\n            working: \"正在檢查…\",\n            ok: \"已登入，正在載入…\",\n            wrong: \"權杖不對。\",\n            tooMany: \"試得太頻繁了。請等 {n} 秒再試。\",\n            network: \"Web UI 沒有回應。請再試一次。\",\n            noTokenTitle: \"這個 Web UI 還沒有存取權杖\",\n            noTokenHint:\n              \"這個 Web UI 對其他裝置開放，但管理員還沒設定存取權杖。在那之前，它會拒絕你的存取。\",\n            stepCreate: \"在執行這個 Web UI 的電腦上，產生一個權杖：\",\n            stepOpen:\n              \"然後重新開啟這個頁面，輸入指令印出來的權杖（「api_token」的值）。\",\n            stepEdit:\n              \"在執行這個 Web UI 的電腦上，開啟 config.toml，在 [network_security] 下把 api_token 設成至少 16 個字元的文字。約 2 秒內生效。\",\n            stepOpenText: \"然後重新開啟這個頁面，輸入這段文字。\"\n          }\n        };\n\n        // 与 static/js/i18n.js normalizeLang 同源的折叠规则。\n        function normalizeLang(raw) {\n          var s = String(raw || \"\")\n            .trim()\n            .toLowerCase();\n          if (s.indexOf(\"zh\") === 0) {\n            if (\n              s === \"zh-tw\" ||\n              s === \"zh-hk\" ||\n              s === \"zh-mo\" ||\n              s === \"zh-hant\" ||\n              s.indexOf(\"zh-hant-\") === 0\n            ) {\n              return \"zh-TW\";\n            }\n            return \"zh-CN\";\n          }\n          return \"en\";\n        }\n\n        function detectLang() {\n          try {\n            var shown =\n              typeof localStorage !== \"undefined\" && localStorage\n                ? localStorage.getItem(\"aiia-page-language\")\n                : null;\n            if (shown && Object.prototype.hasOwnProperty.call(MESSAGES, shown)) {\n              return shown;\n            }\n          } catch (_e) {\n            /* 存储不可用：按浏览器语言 */\n          }\n          try {\n            if (typeof navigator !== \"undefined\" && navigator.language) {\n              return normalizeLang(navigator.language);\n            }\n          } catch (_e) {\n            /* noop */\n          }\n          return \"en\";\n        }\n\n        var LANG = detectLang();\n        var T = MESSAGES[LANG] || MESSAGES.en;\n\n        // 主题：跟随主界面 localStorage['theme-preference']；没有时由 CSS 的\n        // prefers-color-scheme 兜底。\n        try {\n          var storedTheme =\n            typeof localStorage !== \"undefined\"\n              ? localStorage.getItem(\"theme-preference\")\n              : null;\n          if (storedTheme === \"dark\" || storedTheme === \"light\") {\n            document.documentElement.setAttribute(\"data-theme\", storedTheme);\n          }\n        } catch (_e) {\n          /* noop */\n        }\n\n        var main = document.querySelector(\"main\");\n        var configured = main.getAttribute(\"data-token-configured\") === \"yes\";\n        var canMakeTokenHere =\n          main.getAttribute(\"data-can-make-token-here\") === \"yes\";\n        var waitSeconds = parseInt(main.getAttribute(\"data-wait-seconds\"), 10);\n        var statusEl = document.getElementById(\"status\");\n\n        function setText(id, text) {\n          var el = document.getElementById(id);\n          if (el) el.textContent = text;\n        }\n\n        function setStatus(text, kind) {\n          statusEl.textContent = text;\n          statusEl.className = \"status\" + (kind ? \" is-\" + kind : \"\");\n        }\n\n        function tooManyText(seconds) {\n          return T.tooMany.replace(\"{n}\", String(Math.max(seconds, 1)));\n        }\n\n        if (LANG !== \"en\") {\n          document.documentElement.lang = LANG;\n          document.title = T.docTitle;\n          if (configured) {\n            setText(\"title\", T.title);\n            setText(\"hint\", T.hint);\n            setText(\"submit\", T.submit);\n          } else {\n            setText(\"title\", T.noTokenTitle);\n            setText(\"hint\", T.noTokenHint);\n            if (canMakeTokenHere) {\n              // 步骤文字后面跟着 <code>，只换第一个文本节点。\n              var create = document.getElementById(\"step-create\");\n              if (create && create.firstChild) {\n                create.firstChild.nodeValue = T.stepCreate + \" \";\n              }\n              setText(\"step-open\", T.stepOpen);\n            } else {\n              setText(\"step-create\", T.stepEdit);\n              setText(\"step-open\", T.stepOpenText);\n            }\n          }\n        }\n\n        if (!configured) return;\n\n        var form = document.getElementById(\"sign-in-form\");\n        var input = document.getElementById(\"token\");\n        var button = document.getElementById(\"submit\");\n        var busy = false;\n\n        if (waitSeconds > 0) setStatus(tooManyText(waitSeconds), \"error\");\n\n        function setBusy(on) {\n          busy = on;\n          button.disabled = on;\n          input.readOnly = on;\n        }\n\n        async function signIn(token) {\n          if (busy) return;\n          setBusy(true);\n          setStatus(T.working);\n          try {\n            var res = await fetch(\"/api/session\", {\n              method: \"POST\",\n              headers: { \"Content-Type\": \"application/json\" },\n              body: JSON.stringify({ token: token }),\n              credentials: \"same-origin\",\n              cache: \"no-store\"\n            });\n            if (res.ok) {\n              setStatus(T.ok, \"ok\");\n              window.location.reload();\n              return;\n            }\n            if (res.status === 429) {\n              var seconds = parseInt(res.headers.get(\"Retry-After\"), 10);\n              setStatus(tooManyText(seconds || 60), \"error\");\n            } else {\n              setStatus(T.wrong, \"error\");\n              input.select();\n            }\n          } catch (_e) {\n            setStatus(T.network, \"error\");\n          }\n          setBusy(false);\n        }\n\n        form.addEventListener(\"submit\", function (event) {\n          event.preventDefault();\n          var value = input.value.trim();\n          if (value) signIn(value);\n        });\n\n        // 链接 http://主机:端口/#token=… 里 # 之后的内容不会发给服务器，\n        // 所以令牌不进访问日志；读到后立刻从地址栏抹掉。\n        function signInFromLink() {\n          var fromLink = \"\";\n          try {\n            fromLink = new URLSearchParams(\n              (window.location.hash || \"\").replace(/^#/, \"\")\n            ).get(\"token\");\n          } catch (_e) {\n            fromLink = \"\";\n          }\n          if (!fromLink) return;\n          try {\n            window.history.replaceState(\n              null,\n              \"\",\n              window.location.pathname + window.location.search\n            );\n          } catch (_e) {\n            /* noop：抹不掉也不影响登录 */\n          }\n          input.value = fromLink;\n          signIn(fromLink.trim());\n        }\n\n        signInFromLink();\n        // 在已经打开的登录页上，把带 #token=… 的链接贴进地址栏：浏览器只换 # 之后的\n        // 内容，不重新载入页面，所以要在这里再读一次。\n        window.addEventListener(\"hashchange\", signInFromLink);\n      })();\n    </script>\n  </body>\n</html>"
+        }
+      }
+    },
+    {
+      "step": "outside_page_zh",
+      "request": {
+        "method": "GET",
+        "path": "/nope",
+        "headers": {
+          "Accept": "text/html",
+          "Accept-Language": "zh-CN",
+          "X-Forwarded-For": "10.1.2.3"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=\"en\" dir=\"ltr\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <meta name=\"theme-color\" content=\"#D97757\" />\n    <meta name=\"referrer\" content=\"no-referrer\" />\n    <title>Sign in · AI Intervention Agent</title>\n\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/icons/icon.svg\" />\n    <style>\n      /* 主题 token 与 static/css/main.css 同名同值。默认暗色；亮色为米色家族。 */\n      :root {\n        color-scheme: dark;\n        --bg-primary: #1f1e1d;\n        --bg-secondary: #262624;\n        --bg-input: #1f1e1d;\n        --text-primary: #faf9f5;\n        --text-secondary: #b8b4ab;\n        --border-secondary: rgba(255, 255, 255, 0.08);\n        --card-hairline: rgba(255, 255, 255, 0.1);\n        --primary-500: #d97757;\n        --primary-700: #b35730;\n        --primary-800: #9a4929;\n        --focus-ring-color: #d97757;\n        --danger-500: #f87171;\n        --success-500: #22c55e;\n        --shadow-card: 0 6px 12px rgba(0, 0, 0, 0.3);\n        --font-sans:\n          system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto,\n          \"Helvetica Neue\", Arial, \"Apple Color Emoji\", \"Segoe UI Emoji\",\n          \"Segoe UI Symbol\", \"Noto Color Emoji\", sans-serif;\n        --font-mono:\n          ui-monospace, SFMono-Regular, Menlo, Consolas, \"Liberation Mono\",\n          monospace;\n      }\n      [data-theme=\"light\"] {\n        color-scheme: light;\n        --bg-primary: #e8e6dc;\n        --bg-secondary: #faf9f5;\n        --bg-input: #ffffff;\n        --text-primary: #141413;\n        --text-secondary: #5a5955;\n        --border-secondary: rgba(176, 174, 165, 0.2);\n        --card-hairline: rgba(176, 174, 165, 0.35);\n        --focus-ring-color: #b35a3c;\n        --danger-500: #b3261e;\n        --success-500: #506840;\n        --shadow-card:\n          0 4px 8px rgba(20, 20, 19, 0.08), 0 8px 16px rgba(20, 20, 19, 0.12);\n      }\n      @media (prefers-color-scheme: light) {\n        :root:not([data-theme]) {\n          color-scheme: light;\n          --bg-primary: #e8e6dc;\n          --bg-secondary: #faf9f5;\n          --bg-input: #ffffff;\n          --text-primary: #141413;\n          --text-secondary: #5a5955;\n          --border-secondary: rgba(176, 174, 165, 0.2);\n          --card-hairline: rgba(176, 174, 165, 0.35);\n          --focus-ring-color: #b35a3c;\n          --danger-500: #b3261e;\n          --success-500: #506840;\n          --shadow-card:\n            0 4px 8px rgba(20, 20, 19, 0.08),\n            0 8px 16px rgba(20, 20, 19, 0.12);\n        }\n      }\n      * {\n        box-sizing: border-box;\n      }\n      html,\n      body {\n        margin: 0;\n        padding: 0;\n      }\n      body {\n        background: var(--bg-primary);\n        color: var(--text-primary);\n        font-family: var(--font-sans);\n        line-height: 1.5;\n        min-height: 100vh;\n        min-height: 100dvh;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 1.5rem;\n      }\n      .card {\n        position: relative;\n        max-width: 460px;\n        width: 100%;\n        background: var(--bg-secondary);\n        border: 1px solid var(--border-secondary);\n        border-radius: 24px;\n        padding: 2.5rem 2rem;\n        text-align: center;\n        box-shadow: var(--shadow-card);\n        overflow: hidden;\n      }\n      .card::before {\n        content: \"\";\n        position: absolute;\n        top: 0;\n        left: 0;\n        right: 0;\n        height: 1px;\n        background: linear-gradient(\n          90deg,\n          transparent,\n          var(--card-hairline),\n          transparent\n        );\n      }\n      .icon-badge {\n        display: grid;\n        place-items: center;\n        width: 96px;\n        height: 96px;\n        margin: 0 auto 1.25rem;\n        border-radius: 50%;\n        background: rgba(217, 119, 87, 0.15);\n        color: var(--primary-500);\n      }\n      .icon {\n        width: 46px;\n        height: 46px;\n      }\n      h1 {\n        font-size: 1.35rem;\n        margin: 0 0 0.75rem;\n        font-weight: 600;\n        text-wrap: balance;\n      }\n      .hint {\n        margin: 0 0 1.5rem;\n        font-size: 0.92rem;\n        color: var(--text-secondary);\n        text-wrap: pretty;\n      }\n      form {\n        display: flex;\n        flex-direction: column;\n        gap: 0.75rem;\n      }\n      input {\n        width: 100%;\n        min-height: 44px;\n        padding: 0.65rem 0.9rem;\n        background: var(--bg-input);\n        color: var(--text-primary);\n        border: 1px solid var(--border-secondary);\n        border-radius: 10px;\n        font-family: var(--font-mono);\n        font-size: 1rem;\n      }\n      input:focus-visible {\n        outline: 2px solid var(--focus-ring-color);\n        outline-offset: 1px;\n      }\n      button {\n        background: var(--primary-700);\n        border: 1px solid rgba(217, 119, 87, 0.3);\n        border-radius: 10px;\n        color: #ffffff;\n        padding: 0.75rem 1.5rem;\n        min-height: 44px;\n        font-family: inherit;\n        font-size: 0.95rem;\n        font-weight: 600;\n        cursor: pointer;\n      }\n      button:hover:not(:disabled) {\n        background: var(--primary-800);\n      }\n      button:disabled {\n        opacity: 0.6;\n        cursor: progress;\n      }\n      button:focus-visible {\n        outline: 2px solid var(--focus-ring-color);\n        outline-offset: 2px;\n      }\n      .status {\n        font-size: 0.85rem;\n        color: var(--text-secondary);\n        margin: 1rem 0 0;\n        min-height: 1.3em;\n      }\n      .status.is-error {\n        color: var(--danger-500);\n      }\n      .status.is-ok {\n        color: var(--success-500);\n      }\n      .steps {\n        margin: 0 0 1rem;\n        padding: 0;\n        list-style: none;\n        font-size: 0.9rem;\n        color: var(--text-secondary);\n        text-align: left;\n      }\n      .steps li {\n        margin: 0 0 0.6rem;\n      }\n      code {\n        display: block;\n        margin-top: 0.35rem;\n        padding: 0.55rem 0.7rem;\n        background: var(--bg-input);\n        border: 1px solid var(--border-secondary);\n        border-radius: 8px;\n        color: var(--text-primary);\n        font-family: var(--font-mono);\n        font-size: 0.8rem;\n        overflow-wrap: anywhere;\n        user-select: all;\n      }\n      .brand {\n        margin: 1.25rem 0 0;\n        font-size: 0.75rem;\n        letter-spacing: 0.04em;\n        color: var(--text-secondary);\n      }\n      [hidden] {\n        display: none !important;\n      }\n    </style>\n  </head>\n  <body>\n    <main\n      class=\"card\"\n      role=\"main\"\n      data-token-configured=\"no\"\n      data-can-make-token-here=\"yes\"\n      data-wait-seconds=\"0\"\n    >\n      <div class=\"icon-badge\" aria-hidden=\"true\">\n        <svg\n          class=\"icon\"\n          xmlns=\"http://www.w3.org/2000/svg\"\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          stroke-width=\"1.6\"\n          stroke-linecap=\"round\"\n          stroke-linejoin=\"round\"\n        >\n          <rect x=\"4\" y=\"10.5\" width=\"16\" height=\"10\" rx=\"2.5\" />\n          <path d=\"M8 10.5V7.5a4 4 0 0 1 8 0v3\" />\n          <circle cx=\"12\" cy=\"15.5\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\" />\n        </svg>\n      </div>\n\n      \n      <h1 id=\"title\">This Web UI has no access token yet</h1>\n      <p class=\"hint\" id=\"hint\">\n        This Web UI is open to other devices, but its owner has not set an access\n        token yet. It refuses you until then.\n      </p>\n      <ol class=\"steps\">\n        \n        <li id=\"step-create\">\n          On the computer that runs this Web UI, create a token:\n          <code>curl -X POST http://127.0.0.1:<port>/api/system/rotate-api-token</code>\n        </li>\n        <li id=\"step-open\">\n          Open this page again and type the token that the command prints\n          (the value of \"api_token\").\n        </li>\n        \n      </ol>\n      \n      <p class=\"status\" id=\"status\" role=\"status\" aria-live=\"polite\"></p>\n      <p class=\"brand\">AI Intervention Agent</p>\n    </main>\n\n    <script nonce=\"<nonce>\">\n      (function () {\n        \"use strict\";\n\n        /* 页面无法 fetch /static/locales/*.json（它本身就是被拦下的那一页），\n           所以三份文案内联。语言取主界面最后显示的语言，没有时按浏览器语言。 */\n        var MESSAGES = {\n          en: {\n            docTitle: \"Sign in · AI Intervention Agent\",\n            title: \"Sign in to use this Web UI\",\n            hint: \"This Web UI is open to other devices, so it asks for the access token. The owner finds it in the setting network_security.api_token.\",\n            submit: \"Sign in\",\n            working: \"Checking…\",\n            ok: \"Signed in. Loading…\",\n            wrong: \"That token is not right.\",\n            tooMany: \"Too many tries. Wait {n} seconds, then try again.\",\n            network: \"The Web UI did not answer. Try again.\",\n            noTokenTitle: \"This Web UI has no access token yet\",\n            noTokenHint:\n              \"This Web UI is open to other devices, but its owner has not set an access token yet. It refuses you until then.\",\n            stepCreate:\n              \"On the computer that runs this Web UI, create a token:\",\n            stepOpen:\n              'Open this page again and type the token that the command prints (the value of \"api_token\").',\n            stepEdit:\n              \"On the computer that runs this Web UI, open config.toml. Under [network_security], set api_token to a text of at least 16 characters. The change applies within about 2 seconds.\",\n            stepOpenText: \"Open this page again and type that text.\"\n          },\n          \"zh-CN\": {\n            docTitle: \"登录 · AI Intervention Agent\",\n            title: \"登录后使用这个 Web UI\",\n            hint: \"这个 Web UI 对其他设备开放，所以要先输入访问令牌。令牌在配置项 network_security.api_token 里，向管理员要。\",\n            submit: \"登录\",\n            working: \"正在检查…\",\n            ok: \"已登录，正在加载…\",\n            wrong: \"令牌不对。\",\n            tooMany: \"试得太频繁了。请等 {n} 秒再试。\",\n            network: \"Web UI 没有响应。请再试一次。\",\n            noTokenTitle: \"这个 Web UI 还没有访问令牌\",\n            noTokenHint:\n              \"这个 Web UI 对其他设备开放，但管理员还没设置访问令牌。在那之前，它会拒绝你的访问。\",\n            stepCreate: \"在运行这个 Web UI 的电脑上，生成一个令牌：\",\n            stepOpen:\n              \"然后重新打开这个页面，输入命令打印出来的令牌（“api_token”的值）。\",\n            stepEdit:\n              \"在运行这个 Web UI 的电脑上，打开 config.toml，在 [network_security] 下把 api_token 设成至少 16 个字符的文本。约 2 秒内生效。\",\n            stepOpenText: \"然后重新打开这个页面，输入这段文本。\"\n          },\n          \"zh-TW\": {\n            docTitle: \"登入 · AI Intervention Agent\",\n            title: \"登入後使用這個 Web UI\",\n            hint: \"這個 Web UI 對其他裝置開放，所以要先輸入存取權杖。權杖在設定項 network_security.api_token 裡，請向管理員索取。\",\n            submit: \"登入\",\n            working: \"正在檢查…\",\n            ok: \"已登入，正在載入…\",\n            wrong: \"權杖不對。\",\n            tooMany: \"試得太頻繁了。請等 {n} 秒再試。\",\n            network: \"Web UI 沒有回應。請再試一次。\",\n            noTokenTitle: \"這個 Web UI 還沒有存取權杖\",\n            noTokenHint:\n              \"這個 Web UI 對其他裝置開放，但管理員還沒設定存取權杖。在那之前，它會拒絕你的存取。\",\n            stepCreate: \"在執行這個 Web UI 的電腦上，產生一個權杖：\",\n            stepOpen:\n              \"然後重新開啟這個頁面，輸入指令印出來的權杖（「api_token」的值）。\",\n            stepEdit:\n              \"在執行這個 Web UI 的電腦上，開啟 config.toml，在 [network_security] 下把 api_token 設成至少 16 個字元的文字。約 2 秒內生效。\",\n            stepOpenText: \"然後重新開啟這個頁面，輸入這段文字。\"\n          }\n        };\n\n        // 与 static/js/i18n.js normalizeLang 同源的折叠规则。\n        function normalizeLang(raw) {\n          var s = String(raw || \"\")\n            .trim()\n            .toLowerCase();\n          if (s.indexOf(\"zh\") === 0) {\n            if (\n              s === \"zh-tw\" ||\n              s === \"zh-hk\" ||\n              s === \"zh-mo\" ||\n              s === \"zh-hant\" ||\n              s.indexOf(\"zh-hant-\") === 0\n            ) {\n              return \"zh-TW\";\n            }\n            return \"zh-CN\";\n          }\n          return \"en\";\n        }\n\n        function detectLang() {\n          try {\n            var shown =\n              typeof localStorage !== \"undefined\" && localStorage\n                ? localStorage.getItem(\"aiia-page-language\")\n                : null;\n            if (shown && Object.prototype.hasOwnProperty.call(MESSAGES, shown)) {\n              return shown;\n            }\n          } catch (_e) {\n            /* 存储不可用：按浏览器语言 */\n          }\n          try {\n            if (typeof navigator !== \"undefined\" && navigator.language) {\n              return normalizeLang(navigator.language);\n            }\n          } catch (_e) {\n            /* noop */\n          }\n          return \"en\";\n        }\n\n        var LANG = detectLang();\n        var T = MESSAGES[LANG] || MESSAGES.en;\n\n        // 主题：跟随主界面 localStorage['theme-preference']；没有时由 CSS 的\n        // prefers-color-scheme 兜底。\n        try {\n          var storedTheme =\n            typeof localStorage !== \"undefined\"\n              ? localStorage.getItem(\"theme-preference\")\n              : null;\n          if (storedTheme === \"dark\" || storedTheme === \"light\") {\n            document.documentElement.setAttribute(\"data-theme\", storedTheme);\n          }\n        } catch (_e) {\n          /* noop */\n        }\n\n        var main = document.querySelector(\"main\");\n        var configured = main.getAttribute(\"data-token-configured\") === \"yes\";\n        var canMakeTokenHere =\n          main.getAttribute(\"data-can-make-token-here\") === \"yes\";\n        var waitSeconds = parseInt(main.getAttribute(\"data-wait-seconds\"), 10);\n        var statusEl = document.getElementById(\"status\");\n\n        function setText(id, text) {\n          var el = document.getElementById(id);\n          if (el) el.textContent = text;\n        }\n\n        function setStatus(text, kind) {\n          statusEl.textContent = text;\n          statusEl.className = \"status\" + (kind ? \" is-\" + kind : \"\");\n        }\n\n        function tooManyText(seconds) {\n          return T.tooMany.replace(\"{n}\", String(Math.max(seconds, 1)));\n        }\n\n        if (LANG !== \"en\") {\n          document.documentElement.lang = LANG;\n          document.title = T.docTitle;\n          if (configured) {\n            setText(\"title\", T.title);\n            setText(\"hint\", T.hint);\n            setText(\"submit\", T.submit);\n          } else {\n            setText(\"title\", T.noTokenTitle);\n            setText(\"hint\", T.noTokenHint);\n            if (canMakeTokenHere) {\n              // 步骤文字后面跟着 <code>，只换第一个文本节点。\n              var create = document.getElementById(\"step-create\");\n              if (create && create.firstChild) {\n                create.firstChild.nodeValue = T.stepCreate + \" \";\n              }\n              setText(\"step-open\", T.stepOpen);\n            } else {\n              setText(\"step-create\", T.stepEdit);\n              setText(\"step-open\", T.stepOpenText);\n            }\n          }\n        }\n\n        if (!configured) return;\n\n        var form = document.getElementById(\"sign-in-form\");\n        var input = document.getElementById(\"token\");\n        var button = document.getElementById(\"submit\");\n        var busy = false;\n\n        if (waitSeconds > 0) setStatus(tooManyText(waitSeconds), \"error\");\n\n        function setBusy(on) {\n          busy = on;\n          button.disabled = on;\n          input.readOnly = on;\n        }\n\n        async function signIn(token) {\n          if (busy) return;\n          setBusy(true);\n          setStatus(T.working);\n          try {\n            var res = await fetch(\"/api/session\", {\n              method: \"POST\",\n              headers: { \"Content-Type\": \"application/json\" },\n              body: JSON.stringify({ token: token }),\n              credentials: \"same-origin\",\n              cache: \"no-store\"\n            });\n            if (res.ok) {\n              setStatus(T.ok, \"ok\");\n              window.location.reload();\n              return;\n            }\n            if (res.status === 429) {\n              var seconds = parseInt(res.headers.get(\"Retry-After\"), 10);\n              setStatus(tooManyText(seconds || 60), \"error\");\n            } else {\n              setStatus(T.wrong, \"error\");\n              input.select();\n            }\n          } catch (_e) {\n            setStatus(T.network, \"error\");\n          }\n          setBusy(false);\n        }\n\n        form.addEventListener(\"submit\", function (event) {\n          event.preventDefault();\n          var value = input.value.trim();\n          if (value) signIn(value);\n        });\n\n        // 链接 http://主机:端口/#token=… 里 # 之后的内容不会发给服务器，\n        // 所以令牌不进访问日志；读到后立刻从地址栏抹掉。\n        function signInFromLink() {\n          var fromLink = \"\";\n          try {\n            fromLink = new URLSearchParams(\n              (window.location.hash || \"\").replace(/^#/, \"\")\n            ).get(\"token\");\n          } catch (_e) {\n            fromLink = \"\";\n          }\n          if (!fromLink) return;\n          try {\n            window.history.replaceState(\n              null,\n              \"\",\n              window.location.pathname + window.location.search\n            );\n          } catch (_e) {\n            /* noop：抹不掉也不影响登录 */\n          }\n          input.value = fromLink;\n          signIn(fromLink.trim());\n        }\n\n        signInFromLink();\n        // 在已经打开的登录页上，把带 #token=… 的链接贴进地址栏：浏览器只换 # 之后的\n        // 内容，不重新载入页面，所以要在这里再读一次。\n        window.addEventListener(\"hashchange\", signInFromLink);\n      })();\n    </script>\n  </body>\n</html>"
+        }
+      }
+    },
+    {
+      "step": "outside_public",
+      "request": {
+        "method": "GET",
+        "path": "/api/health",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.3"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "status": "ok",
+            "version": "1.9.2"
+          }
+        }
+      }
+    },
+    {
+      "step": "outside_sign_in",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Forwarded-For": "10.1.2.3"
+        },
+        "body": {
+          "token": "anything-at-all-123"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_not_configured",
+            "message": "This Web UI listens beyond this computer, but network_security.api_token is not set, so it refuses every client except this computer. On this computer, run: curl -X POST http://127.0.0.1:<port>/api/system/rotate-api-token",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "local_sign_in",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "anything-at-all-123"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_not_configured",
+            "message": "This Web UI listens beyond this computer, but network_security.api_token is not set, so it refuses every client except this computer. On this computer, run: curl -X POST http://127.0.0.1:<port>/api/system/rotate-api-token",
+            "success": false
+          }
+        }
+      }
+    }
+  ]
+}

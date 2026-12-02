@@ -1,0 +1,109 @@
+{
+  "name": "webcore_access_loopback_refused",
+  "about": "allowed_networks without loopback: this computer is refused too, a proxy header names an allowed visitor.",
+  "config": {
+    "network_security": {
+      "allowed_networks": [
+        "10.0.0.0/8",
+        "bad entry",
+        ""
+      ]
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "direct_health",
+      "path": "/api/health"
+    },
+    {
+      "op": "request",
+      "id": "direct_missing",
+      "path": "/nope",
+      "headers": {
+        "Accept": "text/html"
+      }
+    },
+    {
+      "op": "request",
+      "id": "direct_missing_api",
+      "path": "/api/nope"
+    },
+    {
+      "op": "request",
+      "id": "direct_head",
+      "path": "/api/health",
+      "method": "HEAD"
+    },
+    {
+      "op": "request",
+      "id": "direct_options",
+      "path": "/api/health",
+      "method": "OPTIONS"
+    },
+    {
+      "op": "request",
+      "id": "direct_write",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "direct_wrong_method",
+      "path": "/api/health",
+      "method": "DELETE"
+    },
+    {
+      "op": "request",
+      "id": "direct_zh",
+      "path": "/nope",
+      "headers": {
+        "Accept": "text/html",
+        "Accept-Language": "zh-CN"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_allowed",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_other",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "11.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_loopback_name",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "127.0.0.1"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_allowed_with_proto",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "X-Forwarded-Proto": "https"
+      }
+    },
+    {
+      "op": "request",
+      "id": "direct_flood",
+      "path": "/api/time",
+      "repeat": 12
+    }
+  ]
+}

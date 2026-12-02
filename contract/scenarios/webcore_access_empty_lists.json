@@ -1,0 +1,25 @@
+{
+  "name": "webcore_access_empty_lists",
+  "about": "An empty allowed_networks list.",
+  "config": {
+    "network_security": {
+      "allowed_networks": [],
+      "blocked_ips": []
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "direct",
+      "path": "/api/health"
+    },
+    {
+      "op": "request",
+      "id": "via_private",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    }
+  ]
+}

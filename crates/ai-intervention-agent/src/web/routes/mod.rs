@@ -1,5 +1,6 @@
 //! One module per route group. Every route names its rate-limit policy.
 
+mod auth;
 mod health;
 
 use axum::Router;
@@ -11,7 +12,7 @@ use super::state::AppState;
 
 /// All routes of the Web UI server.
 pub fn router() -> Router<AppState> {
-    Router::new().merge(health::routes())
+    Router::new().merge(auth::routes()).merge(health::routes())
 }
 
 /// A GET route with its rate-limit policy.

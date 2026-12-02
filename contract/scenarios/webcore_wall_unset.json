@@ -1,0 +1,89 @@
+{
+  "name": "webcore_wall_unset",
+  "about": "A Web UI on 0.0.0.0 without a token refuses every visitor from outside.",
+  "config": {
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "local",
+      "path": "/api/capabilities"
+    },
+    {
+      "op": "request",
+      "id": "outside_json",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_with_header",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "X-API-Token": "anything-at-all-123"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_page",
+      "path": "/nope",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Accept": "text/html"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_page_zh",
+      "path": "/nope",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Accept": "text/html",
+        "Accept-Language": "zh-CN"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_public",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_sign_in",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.2.3"
+      },
+      "json": {
+        "token": "anything-at-all-123"
+      }
+    },
+    {
+      "op": "request",
+      "id": "local_sign_in",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {
+        "token": "anything-at-all-123"
+      }
+    }
+  ]
+}

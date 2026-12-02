@@ -1,0 +1,49 @@
+{
+  "name": "webcore_wall_short_token",
+  "about": "A token of fewer than 16 characters counts as not set.",
+  "config": {
+    "network_security": {
+      "api_token": "short-token"
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "local",
+      "path": "/api/capabilities"
+    },
+    {
+      "op": "request",
+      "id": "outside_json",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_with_header",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "X-API-Token": "anything-at-all-123"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_page",
+      "path": "/nope",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Accept": "text/html"
+      }
+    }
+  ]
+}
