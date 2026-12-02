@@ -1,0 +1,124 @@
+{
+  "scenario": "mcp_resources_list",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "resources",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "resources/list"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "result": {
+            "resources": [
+              {
+                "_meta": {
+                  "fastmcp": {
+                    "tags": [
+                      "diagnostics",
+                      "self-info"
+                    ]
+                  }
+                },
+                "description": "Diagnostic information about the ai-intervention-agent MCP server, as JSON. The top-level keys are: name, version, transport, error_stats, build (the git commit of a source checkout), runtime, process, fastmcp, middleware, web_ui (host, port, and running: true when the port accepts a TCP connection), task_queue (the process that holds the queue, and the task counts), interactive_feedback (tool-call counters), sse_bus (event bus counters of the Web UI), and recent_logs (the latest WARNING and ERROR lines of both processes).",
+                "mimeType": "application/json",
+                "name": "Server Info",
+                "uri": "aiia://server/info"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "templates",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "resources/templates/list"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "result": {
+            "resourceTemplates": []
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "prompts",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "prompts/list"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 12,
+          "result": {
+            "prompts": []
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "resources_cursor",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "resources/list",
+        "params": {
+          "cursor": 5
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 13,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for ListResourcesRequest\nparams.cursor\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "prompts_cursor",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "prompts/list",
+        "params": {
+          "cursor": "x"
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 14,
+          "result": {
+            "prompts": []
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

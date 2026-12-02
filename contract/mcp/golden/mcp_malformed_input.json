@@ -1,0 +1,124 @@
+{
+  "scenario": "mcp_malformed_input",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "raw",
+      "step": "not_json",
+      "sent": "this is not json",
+      "replies": []
+    },
+    {
+      "kind": "raw",
+      "step": "empty_line",
+      "sent": "",
+      "replies": []
+    },
+    {
+      "kind": "raw",
+      "step": "array",
+      "sent": "[1,2,3]",
+      "replies": []
+    },
+    {
+      "kind": "raw",
+      "step": "wrong_version",
+      "sent": "{\"jsonrpc\":\"1.0\",\"id\":1,\"method\":\"ping\"}",
+      "replies": []
+    },
+    {
+      "kind": "raw",
+      "step": "no_version",
+      "sent": "{\"id\":2,\"method\":\"ping\"}",
+      "replies": []
+    },
+    {
+      "kind": "raw",
+      "step": "no_method",
+      "sent": "{\"jsonrpc\":\"2.0\",\"id\":3}",
+      "replies": []
+    },
+    {
+      "kind": "raw",
+      "step": "float_id",
+      "sent": "{\"jsonrpc\":\"2.0\",\"id\":1.5,\"method\":\"ping\"}",
+      "replies": []
+    },
+    {
+      "kind": "raw",
+      "step": "bool_id",
+      "sent": "{\"jsonrpc\":\"2.0\",\"id\":true,\"method\":\"ping\"}",
+      "replies": []
+    },
+    {
+      "kind": "raw",
+      "step": "null_id",
+      "sent": "{\"jsonrpc\":\"2.0\",\"id\":null,\"method\":\"ping\"}",
+      "replies": []
+    },
+    {
+      "kind": "raw",
+      "step": "list_params",
+      "sent": "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"ping\",\"params\":[]}",
+      "replies": []
+    },
+    {
+      "kind": "raw",
+      "step": "string_id",
+      "sent": "{\"jsonrpc\":\"2.0\",\"id\":\"abc\",\"method\":\"ping\"}",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": "abc",
+          "result": {}
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "step": "big_id",
+      "sent": "{\"jsonrpc\":\"2.0\",\"id\":12345678901234567890,\"method\":\"ping\"}",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 12345678901234567890,
+          "result": {}
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "step": "method_number",
+      "sent": "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":7}",
+      "replies": []
+    },
+    {
+      "kind": "raw",
+      "step": "result_message",
+      "sent": "{\"jsonrpc\":\"2.0\",\"id\":6,\"result\":{}}",
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "ping",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "ping"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {}
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

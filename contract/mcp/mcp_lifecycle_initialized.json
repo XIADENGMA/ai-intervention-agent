@@ -1,0 +1,98 @@
+{
+  "name": "mcp_lifecycle_initialized",
+  "about": "A failed initialize leaves the gate closed. A notifications/initialized whose _meta is no object is dropped, and a plain one opens the gate without an initialize.",
+  "web_ui": "absent",
+  "handshake": false,
+  "steps": [
+    {
+      "op": "send",
+      "id": "initialize_invalid",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {}
+      }
+    },
+    {
+      "op": "send",
+      "id": "tools_list_closed",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/list"
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialized_bad_meta",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized",
+        "params": {
+          "_meta": 5
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "tools_list_still_closed",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "tools/list"
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialized_free_meta",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized",
+        "params": {
+          "_meta": {
+            "progressToken": [
+              1
+            ]
+          },
+          "extra": 1
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "tools_list_open",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/list"
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialize_again",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2024-11-05",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "contract",
+            "version": "1"
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "ping",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "ping"
+      }
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "name": "mcp_call_blank_message",
+  "about": "A blank message, or none at all, is refused. No task is made.",
+  "steps": [
+    {
+      "op": "send",
+      "id": "blank",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "   "
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "empty",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": ""
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "none",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {}
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "null",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": null,
+            "summary": null,
+            "prompt": null
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "fallback_blank",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": " ",
+            "summary": "\n",
+            "prompt": "\t"
+          }
+        }
+      }
+    },
+    {
+      "op": "http",
+      "id": "tasks",
+      "path": "/api/tasks"
+    }
+  ]
+}

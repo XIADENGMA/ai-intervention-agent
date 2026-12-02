@@ -1,0 +1,495 @@
+{
+  "scenario": "mcp_initialize_negotiation",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "v_2024_11_05",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2024-11-05",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "contract",
+            "version": "1"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "protocolVersion": "2024-11-05",
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "subscribe": false,
+                "listChanged": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "serverInfo": {
+              "name": "AI Intervention Agent MCP",
+              "version": "1.9.2",
+              "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+              "icons": [
+                {
+                  "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "32x32"
+                  ]
+                },
+                {
+                  "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "192x192"
+                  ]
+                },
+                {
+                  "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "512x512"
+                  ]
+                },
+                {
+                  "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                  "mimeType": "image/svg+xml",
+                  "sizes": [
+                    "any"
+                  ]
+                }
+              ]
+            },
+            "instructions": "本 MCP 服务只提供一个工具 `interactive_feedback`。它通过 Web UI 向人类用户请求澄清、决策或签收。\n\n**适合调用的场景**：\n1. 需求不明确，需要在继续前向用户确认。\n2. 存在多种方案，需要用户挑选。\n3. 方案 / 策略发生变更，需要用户显式批准。\n4. 即将宣布任务完成，需要最终确认。\n\n**不适合调用的场景**：\n- 你能基于现有上下文自行回答的问题。\n- 不需要人类决策的常规进度更新。\n\n**行为约定**：\n- 开放世界工具（与真人交互，可能推送通知）。\n- 非破坏性（不会修改源代码 / git / 数据库）。\n- 非幂等（每次调用都会创建一个新的反馈任务）。\n- 阻塞直到用户提交、自动回复倒计时结束或后端超时。\n\n用户可以附上文字、选项和图片。返回值是 MCP 内容块（text 和 image）的列表。"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "v_2025_03_26",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-03-26",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "contract",
+            "version": "1"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 2,
+          "result": {
+            "protocolVersion": "2025-03-26",
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "subscribe": false,
+                "listChanged": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "serverInfo": {
+              "name": "AI Intervention Agent MCP",
+              "version": "1.9.2",
+              "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+              "icons": [
+                {
+                  "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "32x32"
+                  ]
+                },
+                {
+                  "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "192x192"
+                  ]
+                },
+                {
+                  "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "512x512"
+                  ]
+                },
+                {
+                  "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                  "mimeType": "image/svg+xml",
+                  "sizes": [
+                    "any"
+                  ]
+                }
+              ]
+            },
+            "instructions": "本 MCP 服务只提供一个工具 `interactive_feedback`。它通过 Web UI 向人类用户请求澄清、决策或签收。\n\n**适合调用的场景**：\n1. 需求不明确，需要在继续前向用户确认。\n2. 存在多种方案，需要用户挑选。\n3. 方案 / 策略发生变更，需要用户显式批准。\n4. 即将宣布任务完成，需要最终确认。\n\n**不适合调用的场景**：\n- 你能基于现有上下文自行回答的问题。\n- 不需要人类决策的常规进度更新。\n\n**行为约定**：\n- 开放世界工具（与真人交互，可能推送通知）。\n- 非破坏性（不会修改源代码 / git / 数据库）。\n- 非幂等（每次调用都会创建一个新的反馈任务）。\n- 阻塞直到用户提交、自动回复倒计时结束或后端超时。\n\n用户可以附上文字、选项和图片。返回值是 MCP 内容块（text 和 image）的列表。"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "v_unknown",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "1999-01-01",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "contract",
+            "version": "1"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 3,
+          "result": {
+            "protocolVersion": "2025-11-25",
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "subscribe": false,
+                "listChanged": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "serverInfo": {
+              "name": "AI Intervention Agent MCP",
+              "version": "1.9.2",
+              "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+              "icons": [
+                {
+                  "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "32x32"
+                  ]
+                },
+                {
+                  "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "192x192"
+                  ]
+                },
+                {
+                  "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "512x512"
+                  ]
+                },
+                {
+                  "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                  "mimeType": "image/svg+xml",
+                  "sizes": [
+                    "any"
+                  ]
+                }
+              ]
+            },
+            "instructions": "本 MCP 服务只提供一个工具 `interactive_feedback`。它通过 Web UI 向人类用户请求澄清、决策或签收。\n\n**适合调用的场景**：\n1. 需求不明确，需要在继续前向用户确认。\n2. 存在多种方案，需要用户挑选。\n3. 方案 / 策略发生变更，需要用户显式批准。\n4. 即将宣布任务完成，需要最终确认。\n\n**不适合调用的场景**：\n- 你能基于现有上下文自行回答的问题。\n- 不需要人类决策的常规进度更新。\n\n**行为约定**：\n- 开放世界工具（与真人交互，可能推送通知）。\n- 非破坏性（不会修改源代码 / git / 数据库）。\n- 非幂等（每次调用都会创建一个新的反馈任务）。\n- 阻塞直到用户提交、自动回复倒计时结束或后端超时。\n\n用户可以附上文字、选项和图片。返回值是 MCP 内容块（text 和 image）的列表。"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "v_future",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2999-12-31",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "contract",
+            "version": "1"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 4,
+          "result": {
+            "protocolVersion": "2025-11-25",
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "subscribe": false,
+                "listChanged": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "serverInfo": {
+              "name": "AI Intervention Agent MCP",
+              "version": "1.9.2",
+              "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+              "icons": [
+                {
+                  "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "32x32"
+                  ]
+                },
+                {
+                  "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "192x192"
+                  ]
+                },
+                {
+                  "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "512x512"
+                  ]
+                },
+                {
+                  "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                  "mimeType": "image/svg+xml",
+                  "sizes": [
+                    "any"
+                  ]
+                }
+              ]
+            },
+            "instructions": "本 MCP 服务只提供一个工具 `interactive_feedback`。它通过 Web UI 向人类用户请求澄清、决策或签收。\n\n**适合调用的场景**：\n1. 需求不明确，需要在继续前向用户确认。\n2. 存在多种方案，需要用户挑选。\n3. 方案 / 策略发生变更，需要用户显式批准。\n4. 即将宣布任务完成，需要最终确认。\n\n**不适合调用的场景**：\n- 你能基于现有上下文自行回答的问题。\n- 不需要人类决策的常规进度更新。\n\n**行为约定**：\n- 开放世界工具（与真人交互，可能推送通知）。\n- 非破坏性（不会修改源代码 / git / 数据库）。\n- 非幂等（每次调用都会创建一个新的反馈任务）。\n- 阻塞直到用户提交、自动回复倒计时结束或后端超时。\n\n用户可以附上文字、选项和图片。返回值是 MCP 内容块（text 和 image）的列表。"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "v_2025_11_25",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "contract",
+            "version": "1"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 5,
+          "result": {
+            "protocolVersion": "2025-11-25",
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "subscribe": false,
+                "listChanged": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "serverInfo": {
+              "name": "AI Intervention Agent MCP",
+              "version": "1.9.2",
+              "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+              "icons": [
+                {
+                  "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "32x32"
+                  ]
+                },
+                {
+                  "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "192x192"
+                  ]
+                },
+                {
+                  "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "512x512"
+                  ]
+                },
+                {
+                  "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                  "mimeType": "image/svg+xml",
+                  "sizes": [
+                    "any"
+                  ]
+                }
+              ]
+            },
+            "instructions": "本 MCP 服务只提供一个工具 `interactive_feedback`。它通过 Web UI 向人类用户请求澄清、决策或签收。\n\n**适合调用的场景**：\n1. 需求不明确，需要在继续前向用户确认。\n2. 存在多种方案，需要用户挑选。\n3. 方案 / 策略发生变更，需要用户显式批准。\n4. 即将宣布任务完成，需要最终确认。\n\n**不适合调用的场景**：\n- 你能基于现有上下文自行回答的问题。\n- 不需要人类决策的常规进度更新。\n\n**行为约定**：\n- 开放世界工具（与真人交互，可能推送通知）。\n- 非破坏性（不会修改源代码 / git / 数据库）。\n- 非幂等（每次调用都会创建一个新的反馈任务）。\n- 阻塞直到用户提交、自动回复倒计时结束或后端超时。\n\n用户可以附上文字、选项和图片。返回值是 MCP 内容块（text 和 image）的列表。"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "capabilities",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {
+            "roots": {
+              "listChanged": true
+            },
+            "sampling": {},
+            "elicitation": {}
+          },
+          "clientInfo": {
+            "name": "contract",
+            "version": "1",
+            "title": "Contract",
+            "websiteUrl": "https://example.com"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 6,
+          "result": {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "subscribe": false,
+                "listChanged": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "serverInfo": {
+              "name": "AI Intervention Agent MCP",
+              "version": "1.9.2",
+              "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+              "icons": [
+                {
+                  "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "32x32"
+                  ]
+                },
+                {
+                  "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "192x192"
+                  ]
+                },
+                {
+                  "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "512x512"
+                  ]
+                },
+                {
+                  "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                  "mimeType": "image/svg+xml",
+                  "sizes": [
+                    "any"
+                  ]
+                }
+              ]
+            },
+            "instructions": "本 MCP 服务只提供一个工具 `interactive_feedback`。它通过 Web UI 向人类用户请求澄清、决策或签收。\n\n**适合调用的场景**：\n1. 需求不明确，需要在继续前向用户确认。\n2. 存在多种方案，需要用户挑选。\n3. 方案 / 策略发生变更，需要用户显式批准。\n4. 即将宣布任务完成，需要最终确认。\n\n**不适合调用的场景**：\n- 你能基于现有上下文自行回答的问题。\n- 不需要人类决策的常规进度更新。\n\n**行为约定**：\n- 开放世界工具（与真人交互，可能推送通知）。\n- 非破坏性（不会修改源代码 / git / 数据库）。\n- 非幂等（每次调用都会创建一个新的反馈任务）。\n- 阻塞直到用户提交、自动回复倒计时结束或后端超时。\n\n用户可以附上文字、选项和图片。返回值是 MCP 内容块（text 和 image）的列表。"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "initialized",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "ping",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "ping"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {}
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

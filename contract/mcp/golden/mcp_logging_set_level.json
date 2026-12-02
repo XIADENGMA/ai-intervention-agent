@@ -1,0 +1,170 @@
+{
+  "scenario": "mcp_logging_set_level",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "call_default",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "level check"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "message_len": 11,
+                "options_count": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "result": {
+            "content": [
+              {
+                "text": "请立即调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "set_warning",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "logging/setLevel",
+        "params": {
+          "level": "warning"
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "result": {}
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "call_warning",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "level check"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 12,
+          "result": {
+            "content": [
+              {
+                "text": "请立即调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "set_debug",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "logging/setLevel",
+        "params": {
+          "level": "debug"
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 13,
+          "result": {}
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "call_debug",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "level check"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "message_len": 11,
+                "options_count": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 14,
+          "result": {
+            "content": [
+              {
+                "text": "【interactive_feedback 暂时不可用】已连续 3 次调用失败，再立刻重试不会有结果。\n原因：端口 127.0.0.1:<port> 已被占用（health-check 未识别为本服务）。常见解决方案：(1) 临时换端口：export AI_INTERVENTION_AGENT_WEB_UI_PORT=<新端口>；(2) 永久换端口：编辑 config.toml [web_ui] port=<新端口>；(3) 查看占用进程：lsof -nP -iTCP:<port> -sTCP:LISTEN；详见 docs/troubleshooting.md（Web UI does not start 一节）。\n请先不要再调用 interactive_feedback：把上面的原因告诉用户，等用户处理好之后再继续。\n(interactive_feedback is unavailable: 3 consecutive attempts failed. Do not call it again right away; tell the user the reason above and wait until it is fixed.)",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

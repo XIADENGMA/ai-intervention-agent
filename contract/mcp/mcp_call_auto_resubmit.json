@@ -1,0 +1,157 @@
+{
+  "name": "mcp_call_auto_resubmit",
+  "about": "A countdown answer marked auto_resubmit counts as no answer. The server hands the AI the resubmit prompt.",
+  "steps": [
+    {
+      "op": "send",
+      "id": "c1",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Will it time out?"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "f1",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "w1",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "http",
+      "id": "a1",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "请立即调用 interactive_feedback 工具",
+        "auto_resubmit": "1"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "r1",
+      "response_to": 10,
+      "timeout_ms": 20000
+    },
+    {
+      "op": "send",
+      "id": "c2",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Again?"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "f2",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "w2",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "http",
+      "id": "a2",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "请立即调用 interactive_feedback 工具",
+        "auto_resubmit": "true"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "r2",
+      "response_to": 11,
+      "timeout_ms": 20000
+    },
+    {
+      "op": "send",
+      "id": "c3",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "And once more?"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "f3",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "w3",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "http",
+      "id": "a3",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "typed",
+        "auto_resubmit": "1",
+        "selected_options": "[\"x\"]"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "r3",
+      "response_to": 12,
+      "timeout_ms": 20000
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "name": "mcp_call_progress",
+  "about": "A call with a progress token reports progress while it waits.",
+  "slow": true,
+  "fuzzy": {
+    "$.params.progress": "any"
+  },
+  "steps": [
+    {
+      "op": "send",
+      "id": "call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Slow reply"
+          },
+          "_meta": {
+            "progressToken": "p1"
+          }
+        }
+      },
+      "wait": false,
+      "timeout_ms": 60000
+    },
+    {
+      "op": "http",
+      "id": "find_task",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "sleep",
+      "ms": 22000
+    },
+    {
+      "op": "http",
+      "id": "answer",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "late"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result",
+      "response_to": 10,
+      "timeout_ms": 30000
+    }
+  ]
+}

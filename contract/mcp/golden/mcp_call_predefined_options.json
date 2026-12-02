@@ -1,0 +1,1072 @@
+{
+  "scenario": "mcp_call_predefined_options",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "call_labels",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Shape labels",
+            "predefined_options": [
+              "Alpha",
+              "Beta"
+            ]
+          }
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "waiting_labels",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "message_len": 12,
+                "options_count": 2
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Waiting for human feedback on task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "web_ui_host": "127.0.0.1",
+                "web_ui_port": "<port>"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "task_labels",
+      "method": "GET",
+      "path": "/api/tasks/<task_id>",
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "server_time": 0,
+          "success": true,
+          "task": {
+            "auto_resubmit_timeout": 240,
+            "created_at": "<timestamp>",
+            "deadline": 0,
+            "feedback_placeholder": null,
+            "header_label": null,
+            "iteration_label": null,
+            "loop_id": null,
+            "loop_objective": null,
+            "loop_phase": null,
+            "predefined_options": [
+              "Alpha",
+              "Beta"
+            ],
+            "predefined_options_defaults": [
+              false,
+              false
+            ],
+            "prompt": "Shape labels",
+            "remaining_time": 0,
+            "result": null,
+            "status": "active",
+            "success_criteria": null,
+            "task_id": "<task_id>"
+          }
+        }
+      }
+    },
+    {
+      "kind": "http",
+      "step": "answer_labels",
+      "method": "POST",
+      "path": "/api/tasks/<task_id>/submit",
+      "body": {
+        "feedback_text": "ok"
+      },
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "message": "Reply sent",
+          "success": true
+        }
+      }
+    },
+    {
+      "kind": "recv",
+      "step": "result_labels",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Received human feedback for task <task_id> (took <n> ms)",
+              "extra": {
+                "task_id": "<task_id>",
+                "duration_ms": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "result": {
+            "content": [
+              {
+                "text": "用户输入: ok\n请积极调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "call_dicts",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Shape dicts",
+            "predefined_options": [
+              {
+                "label": "Alpha",
+                "default": true
+              },
+              {
+                "label": "Beta",
+                "default": false
+              }
+            ]
+          }
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "waiting_dicts",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "message_len": 11,
+                "options_count": 2
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Waiting for human feedback on task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "web_ui_host": "127.0.0.1",
+                "web_ui_port": "<port>"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "task_dicts",
+      "method": "GET",
+      "path": "/api/tasks/<task_id>",
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "server_time": 0,
+          "success": true,
+          "task": {
+            "auto_resubmit_timeout": 240,
+            "created_at": "<timestamp>",
+            "deadline": 0,
+            "feedback_placeholder": null,
+            "header_label": null,
+            "iteration_label": null,
+            "loop_id": null,
+            "loop_objective": null,
+            "loop_phase": null,
+            "predefined_options": [
+              "Alpha",
+              "Beta"
+            ],
+            "predefined_options_defaults": [
+              false,
+              false
+            ],
+            "prompt": "Shape labels",
+            "remaining_time": 0,
+            "result": {
+              "selected_options": [],
+              "user_input": "ok"
+            },
+            "status": "completed",
+            "success_criteria": null,
+            "task_id": "<task_id>"
+          }
+        }
+      }
+    },
+    {
+      "kind": "http",
+      "step": "answer_dicts",
+      "method": "POST",
+      "path": "/api/tasks/<task_id>/submit",
+      "body": {
+        "feedback_text": "ok"
+      },
+      "status": 409,
+      "response": {
+        "kind": "json",
+        "value": {
+          "error": "task_already_answered",
+          "message": "This question was already answered. Your reply was not sent.",
+          "status": "error",
+          "success": false
+        }
+      }
+    },
+    {
+      "kind": "recv",
+      "step": "result_dicts",
+      "replies": [],
+      "timed_out": true
+    },
+    {
+      "kind": "rpc",
+      "step": "call_alt_keys",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Shape alt_keys",
+            "predefined_options": [
+              {
+                "text": "Alpha",
+                "selected": true
+              },
+              {
+                "value": "Beta",
+                "checked": "yes"
+              }
+            ]
+          }
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "waiting_alt_keys",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "message_len": 14,
+                "options_count": 2
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Waiting for human feedback on task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "web_ui_host": "127.0.0.1",
+                "web_ui_port": "<port>"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "task_alt_keys",
+      "method": "GET",
+      "path": "/api/tasks/<task_id>",
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "server_time": 0,
+          "success": true,
+          "task": {
+            "auto_resubmit_timeout": 240,
+            "created_at": "<timestamp>",
+            "deadline": 0,
+            "feedback_placeholder": null,
+            "header_label": null,
+            "iteration_label": null,
+            "loop_id": null,
+            "loop_objective": null,
+            "loop_phase": null,
+            "predefined_options": [
+              "Alpha",
+              "Beta"
+            ],
+            "predefined_options_defaults": [
+              true,
+              false
+            ],
+            "prompt": "Shape dicts",
+            "remaining_time": 0,
+            "result": null,
+            "status": "active",
+            "success_criteria": null,
+            "task_id": "<task_id>"
+          }
+        }
+      }
+    },
+    {
+      "kind": "http",
+      "step": "answer_alt_keys",
+      "method": "POST",
+      "path": "/api/tasks/<task_id>/submit",
+      "body": {
+        "feedback_text": "ok"
+      },
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "message": "Reply sent",
+          "success": true
+        }
+      }
+    },
+    {
+      "kind": "recv",
+      "step": "result_alt_keys",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Received human feedback for task <task_id> (took <n> ms)",
+              "extra": {
+                "task_id": "<task_id>",
+                "duration_ms": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "result": {
+            "content": [
+              {
+                "text": "用户输入: ok\n请积极调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ],
+      "timed_out": true
+    },
+    {
+      "kind": "rpc",
+      "step": "call_pairs",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Shape pairs",
+            "predefined_options": [
+              [
+                "Alpha",
+                true
+              ],
+              [
+                "Beta",
+                false
+              ]
+            ]
+          }
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "waiting_pairs",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "message_len": 11,
+                "options_count": 2
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Waiting for human feedback on task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "web_ui_host": "127.0.0.1",
+                "web_ui_port": "<port>"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "task_pairs",
+      "method": "GET",
+      "path": "/api/tasks/<task_id>",
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "server_time": 0,
+          "success": true,
+          "task": {
+            "auto_resubmit_timeout": 240,
+            "created_at": "<timestamp>",
+            "deadline": 0,
+            "feedback_placeholder": null,
+            "header_label": null,
+            "iteration_label": null,
+            "loop_id": null,
+            "loop_objective": null,
+            "loop_phase": null,
+            "predefined_options": [
+              "Alpha",
+              "Beta"
+            ],
+            "predefined_options_defaults": [
+              true,
+              true
+            ],
+            "prompt": "Shape alt_keys",
+            "remaining_time": 0,
+            "result": null,
+            "status": "active",
+            "success_criteria": null,
+            "task_id": "<task_id>"
+          }
+        }
+      }
+    },
+    {
+      "kind": "http",
+      "step": "answer_pairs",
+      "method": "POST",
+      "path": "/api/tasks/<task_id>/submit",
+      "body": {
+        "feedback_text": "ok"
+      },
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "message": "Reply sent",
+          "success": true
+        }
+      }
+    },
+    {
+      "kind": "recv",
+      "step": "result_pairs",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Received human feedback for task <task_id> (took <n> ms)",
+              "extra": {
+                "task_id": "<task_id>",
+                "duration_ms": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 12,
+          "result": {
+            "content": [
+              {
+                "text": "用户输入: ok\n请积极调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ],
+      "timed_out": true
+    },
+    {
+      "kind": "rpc",
+      "step": "call_mixed",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Shape mixed",
+            "predefined_options": [
+              "Alpha",
+              {
+                "label": "Beta",
+                "default": 1
+              },
+              [
+                "Gamma",
+                0
+              ],
+              5,
+              null,
+              {
+                "label": ""
+              },
+              ""
+            ]
+          }
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "waiting_mixed",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "message_len": 11,
+                "options_count": 3
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Waiting for human feedback on task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "web_ui_host": "127.0.0.1",
+                "web_ui_port": "<port>"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "task_mixed",
+      "method": "GET",
+      "path": "/api/tasks/<task_id>",
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "server_time": 0,
+          "success": true,
+          "task": {
+            "auto_resubmit_timeout": 240,
+            "created_at": "<timestamp>",
+            "deadline": 0,
+            "feedback_placeholder": null,
+            "header_label": null,
+            "iteration_label": null,
+            "loop_id": null,
+            "loop_objective": null,
+            "loop_phase": null,
+            "predefined_options": [
+              "Alpha",
+              "Beta"
+            ],
+            "predefined_options_defaults": [
+              true,
+              false
+            ],
+            "prompt": "Shape pairs",
+            "remaining_time": 0,
+            "result": null,
+            "status": "active",
+            "success_criteria": null,
+            "task_id": "<task_id>"
+          }
+        }
+      }
+    },
+    {
+      "kind": "http",
+      "step": "answer_mixed",
+      "method": "POST",
+      "path": "/api/tasks/<task_id>/submit",
+      "body": {
+        "feedback_text": "ok"
+      },
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "message": "Reply sent",
+          "success": true
+        }
+      }
+    },
+    {
+      "kind": "recv",
+      "step": "result_mixed",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Received human feedback for task <task_id> (took <n> ms)",
+              "extra": {
+                "task_id": "<task_id>",
+                "duration_ms": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 13,
+          "result": {
+            "content": [
+              {
+                "text": "用户输入: ok\n请积极调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ],
+      "timed_out": true
+    },
+    {
+      "kind": "rpc",
+      "step": "call_default_words",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Shape default_words",
+            "predefined_options": [
+              {
+                "label": "A",
+                "default": "true"
+              },
+              {
+                "label": "B",
+                "default": "no"
+              },
+              {
+                "label": "C",
+                "default": "1"
+              },
+              {
+                "label": "D",
+                "default": 0.0
+              }
+            ]
+          }
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "waiting_default_words",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <var:task_id>",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "message_len": 19,
+                "options_count": 4
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Waiting for human feedback on task <var:task_id>",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "web_ui_host": "127.0.0.1",
+                "web_ui_port": "<port>"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "task_default_words",
+      "method": "GET",
+      "path": "/api/tasks/<task_id>",
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "server_time": 0,
+          "success": true,
+          "task": {
+            "auto_resubmit_timeout": 240,
+            "created_at": "<timestamp>",
+            "deadline": 0,
+            "feedback_placeholder": null,
+            "header_label": null,
+            "iteration_label": null,
+            "loop_id": null,
+            "loop_objective": null,
+            "loop_phase": null,
+            "predefined_options": [
+              "Alpha",
+              "Beta",
+              "Gamma"
+            ],
+            "predefined_options_defaults": [
+              false,
+              true,
+              false
+            ],
+            "prompt": "Shape mixed",
+            "remaining_time": 0,
+            "result": null,
+            "status": "active",
+            "success_criteria": null,
+            "task_id": "<task_id>"
+          }
+        }
+      }
+    },
+    {
+      "kind": "http",
+      "step": "answer_default_words",
+      "method": "POST",
+      "path": "/api/tasks/<task_id>/submit",
+      "body": {
+        "feedback_text": "ok"
+      },
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "message": "Reply sent",
+          "success": true
+        }
+      }
+    },
+    {
+      "kind": "recv",
+      "step": "result_default_words",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Received human feedback for task <task_id> (took <n> ms)",
+              "extra": {
+                "task_id": "<task_id>",
+                "duration_ms": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 14,
+          "result": {
+            "content": [
+              {
+                "text": "用户输入: ok\n请积极调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ],
+      "timed_out": true
+    },
+    {
+      "kind": "rpc",
+      "step": "call_blank_and_long",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Shape blank_and_long",
+            "predefined_options": [
+              "  padded  ",
+              "",
+              "   ",
+              "<string of 10050 characters, sha256 3ed40e0736ea662c22799f0d570c382194ef47d81b50b2c61698d36d16dcfa5e>"
+            ]
+          }
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "waiting_blank_and_long",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "message_len": 20,
+                "options_count": 2
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Waiting for human feedback on task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "web_ui_host": "127.0.0.1",
+                "web_ui_port": "<port>"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "task_blank_and_long",
+      "method": "GET",
+      "path": "/api/tasks/<var:task_id>",
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "server_time": 0,
+          "success": true,
+          "task": {
+            "auto_resubmit_timeout": 240,
+            "created_at": "<timestamp>",
+            "deadline": 0,
+            "feedback_placeholder": null,
+            "header_label": null,
+            "iteration_label": null,
+            "loop_id": null,
+            "loop_objective": null,
+            "loop_phase": null,
+            "predefined_options": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "predefined_options_defaults": [
+              true,
+              false,
+              true,
+              false
+            ],
+            "prompt": "Shape default_words",
+            "remaining_time": 0,
+            "result": null,
+            "status": "active",
+            "success_criteria": null,
+            "task_id": "<var:task_id>"
+          }
+        }
+      }
+    },
+    {
+      "kind": "http",
+      "step": "answer_blank_and_long",
+      "method": "POST",
+      "path": "/api/tasks/<var:task_id>/submit",
+      "body": {
+        "feedback_text": "ok"
+      },
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "message": "Reply sent",
+          "success": true
+        }
+      }
+    },
+    {
+      "kind": "recv",
+      "step": "result_blank_and_long",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Received human feedback for task <var:task_id> (took <n> ms)",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "duration_ms": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 15,
+          "result": {
+            "content": [
+              {
+                "text": "用户输入: ok\n请积极调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ],
+      "timed_out": true
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 16,
+          "error": {
+            "code": -32000,
+            "message": "Connection closed"
+          }
+        }
+      ]
+    }
+  ]
+}

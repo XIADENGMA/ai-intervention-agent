@@ -1,0 +1,25 @@
+{
+  "name": "mcp_rate_limit",
+  "about": "More than twenty requests at once exceed the burst. The extra ones get the rate-limit error. After a pause the server answers again.",
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "burst",
+      "id": "burst",
+      "count": 60
+    },
+    {
+      "op": "sleep",
+      "ms": 2500
+    },
+    {
+      "op": "send",
+      "id": "ping_after_pause",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 5000,
+        "method": "ping"
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "name": "mcp_logging_set_level",
+  "about": "A log notification is sent while a call runs. logging/setLevel above info stops it, and a lower level brings it back.",
+  "web_ui": "foreign",
+  "steps": [
+    {
+      "op": "send",
+      "id": "call_default",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "level check"
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "set_warning",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "logging/setLevel",
+        "params": {
+          "level": "warning"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "call_warning",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "level check"
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "set_debug",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "logging/setLevel",
+        "params": {
+          "level": "debug"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "call_debug",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "level check"
+          }
+        }
+      }
+    }
+  ]
+}
