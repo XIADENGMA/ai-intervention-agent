@@ -163,7 +163,7 @@ tests/test_docs_match_tool_surface_r804.py	-	-	-	rewrite	n/a	none	docs match the
 tests/test_docs_module_classification_parity.py	-	-	-	drop-with-python	n/a	none	module list of the generated API pages; the generator reads Python modules	5
 tests/test_docs_name_what_the_repo_has_r1076.py	packaging-ci-docs	-	-	rewrite	n/a	none	Markdown must name real Makefile targets, Node versions, locales and support lines; the targets change	28
 tests/test_docs_say_what_the_code_does.py	-	-	-	rewrite	n/a	none	docs against code facts of Makefile, Python and page JS; the biggest docs check	223
-tests/test_documented_commands_and_endpoints_exist_r872.py	-	-	-	rewrite	n/a	none	documented commands and endpoints exist; the command list changes	41
+tests/test_documented_commands_and_endpoints_exist_r872.py	-	-	-	rewrite	n/a	none	documented commands and endpoints exist; the command list changes; docs/rust-rewrite already fails its scan (7 endpoint mentions, 19 switch names)	41
 tests/test_dropping_more_pictures_than_fit_adds_what_fits_r1064.py	-	-	-	drop-with-js	covered	vector:ui_image_rules	admit and batch limits are recorded	26
 tests/test_duplicate_toml_key_not_overwritten_r916.py	-	-	-	drop-with-python	covered	vector:config_toml;vector:config_manager	-	46
 tests/test_effective_colours_reach_aa_r992.py	assets	-	-	keep	n/a	none	contrast of computed colors in main.css; the CSS stays	7
@@ -529,7 +529,7 @@ tests/test_manual_test_does_not_pass_a_crashed_test.py	-	-	-	drop-with-python	n/
 tests/test_manual_test_exits_on_interrupt.py	-	-	-	drop-with-python	n/a	none	manual test script of the Python server; the script goes	1
 tests/test_manual_test_options_reach_the_app_r1086.py	-	-	-	drop-with-python	n/a	none	options of the manual test script reach the Python loader; the script goes	40
 tests/test_markdown_anchor_links_resolve_r910.py	-	-	-	keep	n/a	none	anchor links resolve; reads Markdown only	62
-tests/test_markdown_pages_keep_a_clean_heading_outline.py	-	-	-	keep	n/a	none	heading outline of every page; reads Markdown only	121
+tests/test_markdown_pages_keep_a_clean_heading_outline.py	-	-	-	keep	n/a	none	heading outline of every page; reads Markdown only	125
 tests/test_markdown_renders_as_written_r908.py	-	-	-	keep	n/a	none	Markdown renders as written; reads Markdown only	75
 tests/test_math_spans_protect_tex_r769.py	-	-	-	drop-with-js	covered	vector:ui_render_math;vector:ui_render_rules;vector:ui_render_corpus	the math guard and its restore are recorded; MathJax stays JavaScript	83
 tests/test_mathjax_no_page_control_r802.py	-	-	-	keep	n/a	none	MathJax loader configuration stays JavaScript	7
@@ -774,7 +774,7 @@ tests/test_recent_logs_endpoint_r52b.py	-	-	-	port-to-rust	gap	none	GET /api/sys
 tests/test_recent_logs_islice_tail_r664.py	-	-	-	drop-with-python	n/a	none	islice form in Python	3
 tests/test_recent_logs_tag_copy_r672.py	-	-	-	drop-with-python	n/a	none	dict copy form in Python	3
 tests/test_recovered_page_skips_tasks_it_showed_r933.py	-	-	-	rewrite	covered	vector:ui_task_diff	ids remembered by a recovered page are recorded	10
-tests/test_references_into_the_code_resolve_r1088.py	packaging-ci-docs	-	-	rewrite	n/a	none	living comments must point at real symbols and paths; the idea stays for Rust sources; guess	101
+tests/test_references_into_the_code_resolve_r1088.py	packaging-ci-docs	-	-	rewrite	n/a	none	living comments must point at real symbols and paths; the idea stays for Rust sources (guess); docs/rust-rewrite already fails its scan (433 line citations, 20 paths)	101
 tests/test_release_commands_keep_the_lock_r1121.py	-	-	-	rewrite	n/a	none	release commands keep uv frozen; uv.lock stays for the tools; guess	27
 tests/test_release_notes_come_from_the_changelog.py	-	-	-	keep	n/a	none	release notes cut from the changelog; the script reads only the changelog	52
 tests/test_release_recovery_pre_tag_checklist_r206.py	-	-	-	keep	n/a	none	release recovery checklist in both languages; reads docs only	4

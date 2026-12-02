@@ -50,15 +50,16 @@ Kept pytest tests still need Python and pytest. `pyproject.toml` and `uv.lock` s
 ## Rerun
 
 ```
-export AIIA_ORACLE_PYTHON=<python 3.13 with the dev dependencies>
-$AIIA_ORACLE_PYTHON tools/cutover/run.py tests
-$AIIA_ORACLE_PYTHON tools/cutover/run.py gaps
-$AIIA_ORACLE_PYTHON tools/cutover/run.py stale
-$AIIA_ORACLE_PYTHON tools/cutover/run.py seal
-$AIIA_ORACLE_PYTHON tools/cutover/run.py stats
-$AIIA_ORACLE_PYTHON tools/cutover/run.py files-check
-$AIIA_ORACLE_PYTHON tools/cutover/run.py docs
+python tools/cutover/run.py tests
+python tools/cutover/run.py gaps
+python tools/cutover/run.py stale
+python tools/cutover/run.py seal
+python tools/cutover/run.py stats
+python tools/cutover/run.py files-check
+python tools/cutover/run.py docs
 ```
+
+`python` is Python 3.13. `tests` also needs the dev dependencies, because pytest imports the test files.
 
 `tests` collects with pytest and writes `tests.tsv`. `gaps` writes `gaps.md`. `stale` lists the judgments that new evidence or a new case count may have overtaken. Run it after each merge of a slice. `seal` records the evidence that exists now, after a review. `stats` counts by class, status and fate. `files-check` fails when a tracked file has no row in `files.tsv` or a row matches no file. `docs` writes `docs.md`.
 
@@ -74,3 +75,4 @@ Two samples of 30 rows were read against the test source. Each held 8 `covered`,
 - Backend `gap` rows name slices that the lead has not merged. After each merge, run `stale` and re-judge the rows it lists.
 - The case totals of `partial` rows overstate the uncovered cases.
 - The rows with `guess` in the note need a read of the vector cases before anyone relies on them.
+- Two kept doc-guard tests read `docs/**/*.md`, so they read `docs/rust-rewrite/**`: `test_documented_commands_and_endpoints_exist_r872.py` and `test_references_into_the_code_resolve_r1088.py`. Calling their scanners, not pytest, finds 7 endpoint mentions, 19 switch names, 433 line citations and 20 unresolved paths in the other port documents. The documents of this folder add 2 switch names and 5 unresolved paths. `ci.md` names a variable of `xtask`. `docs.md` quotes other pages verbatim, with their relative paths. Exclude `docs/rust-rewrite/` in both tests, or move the folder out of `docs/`, before the cutover.
