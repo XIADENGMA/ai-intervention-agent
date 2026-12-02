@@ -54,3 +54,26 @@ fn page(rendered: Result<String, minijinja::Error>, ask: &Ask) -> Result<Sent, S
     sent.body = Bytes::from(html);
     Ok(sent)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_template_that_fails_is_a_render_error() {
+        let broken = minijinja::Error::new(minijinja::ErrorKind::InvalidOperation, "broken");
+        assert!(matches!(
+            page(Err(broken), &Ask::default()),
+            Err(SendError::Render)
+        ));
+    }
+
+    #[test]
+    fn the_offline_page_may_be_cached_for_ten_minutes() {
+        let sent = offline("N", &Ask::default()).expect("the offline page");
+        assert_eq!(sent.status, StatusCode::OK);
+        assert_eq!(sent.headers["cache-control"], "public, max-age=600");
+        assert_eq!(sent.headers["content-type"], "text/html; charset=utf-8");
+        assert_eq!(sent.headers["content-length"], sent.body.len().to_string());
+    }
+}

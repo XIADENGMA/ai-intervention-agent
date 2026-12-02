@@ -75,29 +75,38 @@ fn respond(state: &AppState, facts: &RequestFacts, parts: &Parts) -> Response {
     let view = &facts.view;
     let ask = Ask::from_request(&parts.method, &parts.headers);
     let method_ok = matches!(parts.method, Method::GET | Method::HEAD | Method::OPTIONS);
-    let accept = view.header("accept");
 
     let sent = match routing::route(&view.path, method_ok) {
         Routed::Found { endpoint, filename } => {
             match endpoint_answer(state, facts, endpoint, &filename, &ask) {
                 Ok(sent) => sent,
-                Err(SendError::NotFound) => {
-                    return errors::not_found(&view.path, accept, &facts.csp_nonce);
-                }
-                Err(SendError::RangeNotSatisfiable { length }) => {
-                    serve::range_not_satisfiable(length, ask.head)
-                }
-                Err(SendError::Render) => return errors::internal_server_error(),
+                Err(error) => return failure(error, facts, &ask),
             }
         }
         Routed::Redirect { path } => redirect(state, parts, &ask, &path, &view.query),
-        Routed::NotFound => return errors::not_found(&view.path, accept, &facts.csp_nonce),
+        Routed::NotFound => return failure(SendError::NotFound, facts, &ask),
         Routed::MethodNotAllowed => {
             let allowed = ALLOW.map(str::to_owned);
-            return errors::method_not_allowed(&view.path, accept, &allowed);
+            return errors::method_not_allowed(&view.path, view.header("accept"), &allowed);
         }
     };
     compress::after_request(sent, &ask).into_response()
+}
+
+/// The answer to a file that could not be sent. The error pages belong to the web core. A 416
+/// is the page of Werkzeug and passes the compression hook like any other answer of a route.
+fn failure(error: SendError, facts: &RequestFacts, ask: &Ask) -> Response {
+    let view = &facts.view;
+    match error {
+        SendError::NotFound => {
+            errors::not_found(&view.path, view.header("accept"), &facts.csp_nonce)
+        }
+        SendError::RangeNotSatisfiable { length } => {
+            let page = serve::range_not_satisfiable(length, ask.head);
+            compress::after_request(page, ask).into_response()
+        }
+        SendError::Render => errors::internal_server_error(),
+    }
 }
 
 /// Werkzeug's 308 to the path with its doubled slashes merged.
@@ -267,4 +276,118 @@ fn builtin_static(filename: &str, ask: &Ask) -> Result<Sent, SendError> {
     let mut sent = serve::send_file(&file, None, ask)?;
     sent.endpoint_static = true;
     Ok(sent)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::net::SocketAddr;
+    use std::sync::Arc;
+
+    use super::*;
+    use crate::config::ConfigHandle;
+    use crate::web::environ::RequestView;
+
+    fn state() -> AppState {
+        AppState::new(
+            "127.0.0.1".to_owned(),
+            18765,
+            Arc::new(ConfigHandle::default()),
+        )
+    }
+
+    /// What the pipeline hands to a route for `method` and `target`.
+    fn request(method: &str, target: &str, accept: Option<&str>) -> (RequestFacts, Parts) {
+        let mut builder = Request::builder()
+            .method(Method::from_bytes(method.as_bytes()).expect("method"))
+            .uri(target);
+        if let Some(accept) = accept {
+            builder = builder.header(header::ACCEPT, accept);
+        }
+        let (parts, ()) = builder.body(()).expect("request").into_parts();
+        let view = RequestView::new(
+            &parts.method,
+            &parts.uri,
+            &parts.headers,
+            SocketAddr::from(([127, 0, 0, 1], 5000)),
+        )
+        .expect("a request target");
+        let facts = RequestFacts {
+            view: Arc::new(view),
+            client_ip: "127.0.0.1".to_owned(),
+            connection_ip: "127.0.0.1".to_owned(),
+            visitor_is_hidden: false,
+            csp_nonce: "N".to_owned(),
+            limiter_key: "127.0.0.1".to_owned(),
+        };
+        (facts, parts)
+    }
+
+    fn content_type(response: &Response) -> &str {
+        response
+            .headers()
+            .get(header::CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok())
+            .unwrap_or("")
+    }
+
+    #[test]
+    fn a_missing_file_gets_the_not_found_page_of_the_web_core() {
+        let (facts, _) = request("GET", "/static/nope.css", None);
+        let response = failure(SendError::NotFound, &facts, &Ask::default());
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+        assert!(content_type(&response).starts_with("text/html"));
+    }
+
+    #[test]
+    fn a_client_that_asks_for_json_gets_the_json_error() {
+        let (facts, _) = request("GET", "/static/nope.css", Some("application/json"));
+        let response = failure(SendError::NotFound, &facts, &Ask::default());
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+        assert!(content_type(&response).starts_with("application/json"));
+    }
+
+    #[test]
+    fn a_range_beyond_the_file_is_the_416_page_with_the_length() {
+        let (facts, _) = request("GET", "/static/css/main.css", None);
+        let response = failure(
+            SendError::RangeNotSatisfiable { length: 10 },
+            &facts,
+            &Ask::default(),
+        );
+        assert_eq!(response.status(), StatusCode::RANGE_NOT_SATISFIABLE);
+        assert_eq!(response.headers()[header::CONTENT_RANGE], "bytes */10");
+    }
+
+    #[test]
+    fn a_template_that_failed_is_the_500_page() {
+        let (facts, _) = request("GET", "/", None);
+        let response = failure(SendError::Render, &facts, &Ask::default());
+        assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    }
+
+    #[test]
+    fn a_method_without_a_rule_is_a_405_that_lists_the_three_methods() {
+        let (facts, parts) = request("POST", "/static/css/main.css", None);
+        let response = respond(&state(), &facts, &parts);
+        assert_eq!(response.status(), StatusCode::METHOD_NOT_ALLOWED);
+        assert_eq!(response.headers()[header::ALLOW], "GET, HEAD, OPTIONS");
+    }
+
+    #[test]
+    fn a_path_that_no_rule_takes_is_a_404() {
+        let (facts, parts) = request("GET", "/static/", None);
+        let response = respond(&state(), &facts, &parts);
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    }
+
+    #[test]
+    fn a_doubled_slash_after_a_prefix_is_a_308_to_the_merged_path() {
+        let (facts, parts) = request("GET", "/static//css/main.css?v=1", None);
+        let response = respond(&state(), &facts, &parts);
+        assert_eq!(response.status(), StatusCode::PERMANENT_REDIRECT);
+        assert_eq!(
+            response.headers()[header::LOCATION],
+            "http://127.0.0.1:18765/static/css/main.css?v=1"
+        );
+    }
 }
