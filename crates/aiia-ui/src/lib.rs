@@ -18,6 +18,7 @@ pub mod seams;
 pub mod state;
 pub mod status;
 pub mod theme;
+pub mod tri_state;
 
 pub use app_ctx::{AppCtx, Env, Handles};
 
