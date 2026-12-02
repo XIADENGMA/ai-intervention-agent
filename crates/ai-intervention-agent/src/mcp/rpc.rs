@@ -2,19 +2,19 @@
 //!
 //! A line of input is one message and a request gets one line back. The layer follows the Python
 //! SDK and the FastMCP middleware stack that sit in front of the tool: what a message must look
-//! like to count, when a request has to wait for the handshake, how many requests per second pass,
+//! like to count, which requests the handshake lets through, how many requests per second pass,
 //! and which error each kind of failure becomes. A client that sees these answers cannot tell
 //! this server from the Python one.
 
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use futures_util::future::BoxFuture;
 use serde_json::{Map, Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader};
-use tokio::sync::{mpsc, watch};
+use tokio::sync::mpsc;
 use tokio::task::JoinSet;
 
 use super::feedback::{CallContext, CallPeer, Cancel, CancelHandle, FeedbackService, ToolFailure};
@@ -22,7 +22,7 @@ use super::metrics::{self, Status};
 use super::protocol::{self, INFO_RESOURCE_URI};
 use super::pyerror::validation_error_text;
 use super::pyrepr::repr_str;
-use super::requests::{self, Invalid, LogLevel};
+use super::requests::{self, CallTool, Invalid, LogLevel};
 use super::server_info::{ErrorStats, InfoSource};
 use super::tool::{self, CALL_TITLE, TOOL_NAME};
 
@@ -203,7 +203,8 @@ impl RpcError {
         }
     }
 
-    /// The SDK refuses a request that arrives before `initialize`. The statistics do not count it.
+    /// The SDK refuses a request that arrives before `initialize`. The statistics count it like
+    /// any other failure.
     fn uninitialized() -> Self {
         Self {
             kind: "MCPError",
@@ -245,19 +246,66 @@ enum Reply {
     Silent,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Phase {
-    /// No `initialize` yet.
-    Fresh,
-    /// `initialize` is answered and the client has not said `notifications/initialized`.
-    Initializing,
-    Ready,
+/// A request whose parameters passed the check of their model.
+#[derive(Debug, PartialEq)]
+enum Action {
+    Ping,
+    ListTools,
+    ListResources,
+    ListTemplates,
+    ListPrompts,
+    Call(CallTool),
+    Read(String),
+    Prompt(String),
+    SetLevel(LogLevel),
+    /// A method that the protocol defines or that nobody defines, and that this server does not
+    /// serve.
+    Unserved,
 }
 
-enum Gate {
-    Go,
-    Wait,
-    Reject,
+impl Action {
+    /// The SDK checks the parameters of a method that the protocol defines before it looks for a
+    /// handler, so a bad request gets the error of its model whether or not it has a handler.
+    fn parse(method: &str, message: &Map<String, Value>) -> Result<Self, Invalid> {
+        Ok(match method {
+            "ping" => {
+                requests::ping(message)?;
+                Self::Ping
+            }
+            "tools/list" => {
+                requests::list("ListToolsRequest", message)?;
+                Self::ListTools
+            }
+            "resources/list" => {
+                requests::list("ListResourcesRequest", message)?;
+                Self::ListResources
+            }
+            "resources/templates/list" => {
+                requests::list("ListResourceTemplatesRequest", message)?;
+                Self::ListTemplates
+            }
+            "prompts/list" => {
+                requests::list("ListPromptsRequest", message)?;
+                Self::ListPrompts
+            }
+            "tools/call" => Self::Call(requests::call_tool(message)?),
+            "resources/read" => Self::Read(requests::read_resource(message)?),
+            "prompts/get" => Self::Prompt(requests::get_prompt(message)?),
+            "logging/setLevel" => Self::SetLevel(requests::set_level(message)?),
+            "resources/subscribe" | "resources/unsubscribe" | "completion/complete" => {
+                requests::unhandled(method, message)?;
+                Self::Unserved
+            }
+            _ => Self::Unserved,
+        })
+    }
+}
+
+/// What is left to do for a request that passed every check.
+enum Work {
+    Reply(Reply),
+    Call(CallTool),
+    Read(String),
 }
 
 type Outbox = mpsc::UnboundedSender<Value>;
@@ -318,7 +366,9 @@ pub struct Server {
     info: InfoSource,
     errors: Arc<ErrorStats>,
     limiter: Mutex<RateLimiter>,
-    phase: watch::Sender<Phase>,
+    /// The gate of the SDK: it opens when an `initialize` succeeds or when the client sends
+    /// `notifications/initialized`, and it never waits for the notification.
+    accepted: AtomicBool,
     level: Arc<AtomicU8>,
     inflight: Mutex<Vec<(Value, CancelHandle)>>,
 }
@@ -334,7 +384,7 @@ impl Server {
                 RATE_PER_SECOND,
                 Instant::now(),
             )),
-            phase: watch::channel(Phase::Fresh).0,
+            accepted: AtomicBool::new(false),
             level: Arc::new(AtomicU8::new(LogLevel::Debug as u8)),
             inflight: Mutex::new(Vec::new()),
         })
@@ -385,43 +435,80 @@ impl Server {
         match parse_line(line) {
             Incoming::Ignored => {}
             Incoming::Notification(notification) => self.notification(&notification),
-            Incoming::Request(request) => {
-                let gate = self.gate(&request.method);
-                if matches!(gate, Gate::Reject) {
-                    let _ = out.send(error_response(&request.id, &RpcError::uninitialized()));
-                } else if request.method == "initialize" {
-                    // Inline: the next line must see the state that this one leaves.
-                    self.initialize(&request, out);
-                } else {
-                    let server = Arc::clone(self);
-                    let out = out.clone();
-                    tasks.spawn(async move {
-                        if matches!(gate, Gate::Wait) {
-                            let mut phase = server.phase.subscribe();
-                            let _ = phase.wait_for(|phase| *phase == Phase::Ready).await;
-                        }
-                        server.handle(&request, &out).await;
-                    });
-                }
-            }
+            Incoming::Request(request) => self.request(request, out, tasks),
         }
     }
 
-    fn gate(&self, method: &str) -> Gate {
-        if method == "ping" || method == "initialize" {
-            return Gate::Go;
+    /// Everything that can fail before the handler runs happens here, in the order of arrival, so
+    /// that a request sees the gate and the rate limit as the lines before it left them. Only the
+    /// handlers that wait on something else run as tasks.
+    fn request(self: &Arc<Self>, request: Request, out: &Outbox, tasks: &mut JoinSet<()>) {
+        if !self.admit() {
+            self.fail(&request, &RpcError::rate_limited(), out);
+            return;
         }
-        match *self.phase.borrow() {
-            Phase::Ready => Gate::Go,
-            Phase::Initializing => Gate::Wait,
-            Phase::Fresh => Gate::Reject,
+        if request.method == "initialize" {
+            self.initialize(&request, out);
+            return;
+        }
+        match self.plan(&request) {
+            Ok(Work::Reply(reply)) => self.finish(&request, reply, out),
+            Ok(Work::Call(call)) => {
+                let server = Arc::clone(self);
+                let out = out.clone();
+                tasks.spawn(async move {
+                    let reply = server.call_tool(&request, call, &out).await;
+                    server.finish(&request, reply, &out);
+                });
+            }
+            Ok(Work::Read(uri)) => {
+                let server = Arc::clone(self);
+                let out = out.clone();
+                tasks.spawn(async move {
+                    let reply = server.read_resource(&uri).await;
+                    server.finish(&request, reply, &out);
+                });
+            }
+            Err(error) => self.fail(&request, &error, out),
+        }
+    }
+
+    /// The order of the SDK: the check of the parameters, then the lookup of a handler, then the
+    /// gate of the handshake. A method without a handler is "not found" even before `initialize`.
+    fn plan(&self, request: &Request) -> Result<Work, RpcError> {
+        let action = Action::parse(&request.method, &request.message())
+            .map_err(|invalid| RpcError::from_invalid(&invalid))?;
+        let served = !matches!(action, Action::Unserved);
+        if served && !matches!(action, Action::Ping) && !self.accepted.load(Ordering::Acquire) {
+            return Err(RpcError::uninitialized());
+        }
+        let reply = |result: Value| Ok(Work::Reply(Reply::Result(result)));
+        match action {
+            Action::Ping => reply(json!({})),
+            Action::ListTools => reply(json!({"tools": [protocol::tool_entry()]})),
+            Action::ListResources => reply(json!({"resources": [protocol::resource_entry()]})),
+            Action::ListTemplates => reply(json!({"resourceTemplates": []})),
+            Action::ListPrompts => reply(json!({"prompts": []})),
+            Action::Call(call) => Ok(Work::Call(call)),
+            Action::Read(uri) => Ok(Work::Read(uri)),
+            Action::Prompt(name) => Err(RpcError::not_found(
+                false,
+                &format!("Unknown prompt: {}", repr_str(&name)),
+            )),
+            Action::SetLevel(level) => {
+                self.level.store(level as u8, Ordering::Relaxed);
+                reply(json!({}))
+            }
+            Action::Unserved => Err(RpcError::method_not_found(&request.method)),
         }
     }
 
     fn notification(&self, notification: &Notification) {
         match notification.method.as_str() {
             "notifications/initialized" => {
-                self.phase.send_replace(Phase::Ready);
+                if requests::initialized_is_valid(notification.params.as_ref()) {
+                    self.accepted.store(true, Ordering::Release);
+                }
             }
             "notifications/cancelled" => {
                 let id = notification
@@ -458,86 +545,23 @@ impl Server {
     }
 
     fn initialize(&self, request: &Request, out: &Outbox) {
-        if !self.admit() {
-            self.fail(request, &RpcError::rate_limited(), out);
-            return;
-        }
         match requests::initialize(&request.message()) {
             Ok(requested) => {
                 let version = protocol::negotiate(&requested);
-                self.phase.send_replace(Phase::Initializing);
+                self.accepted.store(true, Ordering::Release);
                 let _ = out.send(response(&request.id, protocol::initialize_result(version)));
             }
             Err(invalid) => self.fail(request, &RpcError::from_invalid(&invalid), out),
         }
     }
 
-    async fn handle(self: &Arc<Self>, request: &Request, out: &Outbox) {
-        let reply = if self.admit() {
-            self.dispatch(request, out).await
-        } else {
-            Reply::Error(RpcError::rate_limited())
-        };
+    fn finish(&self, request: &Request, reply: Reply, out: &Outbox) {
         match reply {
             Reply::Result(result) => {
                 let _ = out.send(response(&request.id, result));
             }
             Reply::Error(error) => self.fail(request, &error, out),
             Reply::Silent => {}
-        }
-    }
-
-    async fn dispatch(self: &Arc<Self>, request: &Request, out: &Outbox) -> Reply {
-        let message = request.message();
-        let method = request.method.as_str();
-        let answer = |checked: Result<(), Invalid>, result: Value| match checked {
-            Ok(()) => Reply::Result(result),
-            Err(invalid) => Reply::Error(RpcError::from_invalid(&invalid)),
-        };
-        match method {
-            "ping" => Reply::Result(json!({})),
-            "tools/list" => answer(
-                requests::list("ListToolsRequest", &message),
-                json!({"tools": [protocol::tool_entry()]}),
-            ),
-            "resources/list" => answer(
-                requests::list("ListResourcesRequest", &message),
-                json!({"resources": [protocol::resource_entry()]}),
-            ),
-            "resources/templates/list" => answer(
-                requests::list("ListResourceTemplatesRequest", &message),
-                json!({"resourceTemplates": []}),
-            ),
-            "prompts/list" => answer(
-                requests::list("ListPromptsRequest", &message),
-                json!({"prompts": []}),
-            ),
-            "tools/call" => self.call_tool(request, &message, out).await,
-            "resources/read" => match requests::read_resource(&message) {
-                Ok(uri) => self.read_resource(&uri).await,
-                Err(invalid) => Reply::Error(RpcError::from_invalid(&invalid)),
-            },
-            "prompts/get" => match requests::get_prompt(&message) {
-                Ok(name) => Reply::Error(RpcError::not_found(
-                    false,
-                    &format!("Unknown prompt: {}", repr_str(&name)),
-                )),
-                Err(invalid) => Reply::Error(RpcError::from_invalid(&invalid)),
-            },
-            "logging/setLevel" => match requests::set_level(&message) {
-                Ok(level) => {
-                    self.level.store(level as u8, Ordering::Relaxed);
-                    Reply::Result(json!({}))
-                }
-                Err(invalid) => Reply::Error(RpcError::from_invalid(&invalid)),
-            },
-            "resources/subscribe" | "resources/unsubscribe" | "completion/complete" => {
-                match requests::unhandled(method, &message) {
-                    Ok(()) => Reply::Error(RpcError::method_not_found(method)),
-                    Err(invalid) => Reply::Error(RpcError::from_invalid(&invalid)),
-                }
-            }
-            _ => Reply::Error(RpcError::method_not_found(method)),
         }
     }
 
@@ -554,16 +578,7 @@ impl Server {
         }))
     }
 
-    async fn call_tool(
-        self: &Arc<Self>,
-        request: &Request,
-        message: &Map<String, Value>,
-        out: &Outbox,
-    ) -> Reply {
-        let call = match requests::call_tool(message) {
-            Ok(call) => call,
-            Err(invalid) => return Reply::Error(RpcError::from_invalid(&invalid)),
-        };
+    async fn call_tool(self: &Arc<Self>, request: &Request, call: CallTool, out: &Outbox) -> Reply {
         let started = Instant::now();
         if call.name != TOOL_NAME {
             metrics::record_call(&call.name, Status::Failure, started.elapsed());
