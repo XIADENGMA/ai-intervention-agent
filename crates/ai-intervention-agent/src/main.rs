@@ -115,6 +115,7 @@ async fn run_web(args: &WebArgs) -> anyhow::Result<()> {
         trusted_hosts: split_trusted_hosts(&args.trusted_hosts),
         wasm_ui: ai_intervention_agent::web::wasm_ui::WasmUi::from_process_env()?,
         exit_when_unused: args.exit_when_unused,
+        ..WebSettings::default()
     };
     // The queue, the notifier and the state read one clock, so that the monotonic seconds that a
     // route passes to a task are the ones the queue counts in.

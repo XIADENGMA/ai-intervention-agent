@@ -20,6 +20,7 @@ use super::cors::Cors;
 use super::hosts::{FixedCards, NetworkCards, SystemCards, TrustedHosts, build_trusted_hosts};
 use super::lease::LeaseBook;
 use super::limiter::Limiter;
+use super::single_task::{Seed, SingleTask};
 use super::sse::EventBus;
 
 /// The wall time that a state for tests starts at: 2023-11-14 22:13:20 UTC.
@@ -44,6 +45,8 @@ pub struct WebSettings {
     /// `--exit-when-unused`: the server stops itself when no MCP process holds a lease. An MCP
     /// process that starts a Web UI sets it. A Web UI that a person started keeps running.
     pub exit_when_unused: bool,
+    /// What `--prompt` and its companions start the single task with.
+    pub seed: Seed,
 }
 
 impl Default for WebSettings {
@@ -54,6 +57,7 @@ impl Default for WebSettings {
             trusted_hosts: Vec::new(),
             wasm_ui: super::wasm_ui::WasmUi::off(),
             exit_when_unused: false,
+            seed: Seed::default(),
         }
     }
 }
@@ -94,6 +98,9 @@ pub struct Shared {
     pub events: EventBus,
     /// The MCP processes that still use this Web UI (`_lease_book`).
     pub leases: LeaseBook,
+    /// The one prompt of a Web UI that was started by hand, and its answer (the `current_*`
+    /// fields of `WebFeedbackUI`).
+    pub single: SingleTask,
     pub started_at: Instant,
     access: Mutex<Option<AccessLoad>>,
     shutdown: Notify,
@@ -148,6 +155,7 @@ impl AppState {
             Arc::clone(&cards),
         );
         let events = EventBus::new(Arc::clone(&clock));
+        let single = SingleTask::new(&settings.seed);
         Self(Arc::new(Shared {
             cors: Cors::new(&host, port),
             host,
@@ -158,6 +166,7 @@ impl AppState {
             cards,
             sign_in_failures: SignInFailures::new(Arc::clone(&clock)),
             leases: LeaseBook::new(Arc::clone(&clock)),
+            single,
             clock,
             tasks,
             notifier,
