@@ -111,6 +111,7 @@ pub(crate) fn run(text: &str, marker: Option<char>) -> String {
         fence: None,
         previous_blank: true,
         paragraph: false,
+        plain_paragraph: false,
         definitions_only: false,
         html_only: false,
         item_width: None,
@@ -155,6 +156,8 @@ struct State {
     /// Whether the last line was a line of a paragraph, which a line with less indentation
     /// continues. A blank line, a rule, a heading and a fence are not.
     paragraph: bool,
+    /// Whether that paragraph has no container around it: no quote, no list item.
+    plain_paragraph: bool,
     /// Whether the lines of the paragraph in progress are all link definitions.
     definitions_only: bool,
     /// Whether the paragraph in progress holds a line that is only a tag.
@@ -167,7 +170,11 @@ struct State {
 impl State {
     fn line(&mut self, line: &str, next: Option<&str>, marker: char, out: &mut String) {
         let body = line.strip_suffix('\n').unwrap_or(line);
-        let prefix = container_prefix(body);
+        let mut prefix = container_prefix(body);
+        if self.paragraph && self.plain_paragraph && is_barred_marker(&prefix, body) {
+            // In the middle of a paragraph this line is text, as it is for `marked`.
+            prefix = Prefix::none();
+        }
         let rest = body.get(prefix.end..).unwrap_or("");
         let content = rest.trim_start_matches([' ', '\t']);
         let blanks = rest.len() - content.len();
@@ -225,6 +232,8 @@ impl State {
             is_definition(content) && (!self.paragraph || self.definitions_only);
         self.paragraph =
             !content.is_empty() && !is_thematic_break(content) && !is_atx_heading(content);
+        self.plain_paragraph =
+            self.paragraph && prefix.containers.is_empty() && self.item_width.is_none();
         if let Some(mut opened) = fence_start(content) {
             opened.containers.clone_from(&prefix.containers);
             if let Some(width) = self.item_width
@@ -370,6 +379,29 @@ struct Prefix {
     /// The column of the text after the last list marker.
     list_content: Option<usize>,
     containers: Vec<Container>,
+}
+
+impl Prefix {
+    /// A line that starts with no container marker.
+    fn none() -> Self {
+        Self {
+            end: 0,
+            quotes: 0,
+            list_content: None,
+            containers: Vec::new(),
+        }
+    }
+}
+
+/// Whether the line starts with a number that cannot start a list in the middle of a paragraph.
+/// `marked` lets only `1.` and `1)` do that. What follows the number is text then.
+fn is_barred_marker(prefix: &Prefix, body: &str) -> bool {
+    if !matches!(prefix.containers.first(), Some(Container::Item(_))) {
+        return false;
+    }
+    let text = body.trim_start_matches(' ');
+    let digits = text.bytes().take_while(u8::is_ascii_digit).count();
+    digits > 0 && text.get(..digits) != Some("1")
 }
 
 fn container_prefix(body: &str) -> Prefix {

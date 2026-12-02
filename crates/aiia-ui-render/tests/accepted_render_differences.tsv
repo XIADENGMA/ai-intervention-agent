@@ -67,7 +67,6 @@ fuzz:20261202:629	words	block-structure
 fuzz:20261202:638	words	block-structure
 fuzz:20261202:675	words	block-structure
 fuzz:20261202:721	words	block-structure
-fuzz:20261202:723	words	block-structure
 fuzz:20261202:740	words	block-structure
 fuzz:20261202:823	words	block-structure
 fuzz:20261202:852	words	block-structure
@@ -155,10 +154,6 @@ fuzz:20261202:414	rule	emphasis-beside-symbol
 fuzz:20261202:970	rule	emphasis-beside-symbol
 edge:html_entities	rule	legacy-entity
 hand:entity_no_semicolon	rule	legacy-entity
-lines:20261203:1047	words	list-marker-in-paragraph
-lines:20261203:1215	words	list-marker-in-paragraph
-lines:20261203:3799	words	list-marker-in-paragraph
-lines:20261203:4659	rule	list-marker-in-paragraph
 hand:image_src_percent	rule	lone-percent
 hand:link_percent	rule	lone-percent
 hand:table_nbsp_cell	rule	nbsp-table-cell
