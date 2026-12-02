@@ -835,6 +835,150 @@ data["copy_is_stale"] = [
 ]
 data["COPY_MTIME_SLACK_SECONDS"] = static.COPY_MTIME_SLACK_SECONDS
 
+# ---------------------------------------------------------------- the URL map
+
+from flask import Flask, Request  # noqa: E402
+from werkzeug.exceptions import MethodNotAllowed, NotFound  # noqa: E402
+from werkzeug.routing import RequestRedirect  # noqa: E402
+
+# The rules of the file routes and the index, with Flask's own `static` rule. Flask makes the
+# URL map the same way for the real app, and no other rule has a converter at the root.
+ROUTE_APP = Flask("recorded", static_folder=str(PACKAGE / "static"))
+for rule_text, endpoint_name in [
+    ("/", "index"),
+    ("/favicon.ico", "favicon"),
+    ("/manifest.webmanifest", "serve_webmanifest"),
+    ("/notification-service-worker.js", "serve_notification_service_worker"),
+    ("/offline.html", "serve_offline_html"),
+    ("/fonts/<filename>", "serve_fonts"),
+    ("/icons/<filename>", "serve_icons"),
+    ("/sounds/<filename>", "serve_sounds"),
+    ("/static/css/<filename>", "serve_css"),
+    ("/static/js/<filename>", "serve_js"),
+    ("/static/locales/<filename>", "serve_locales"),
+    ("/static/lottie/<filename>", "serve_lottie"),
+]:
+    ROUTE_APP.add_url_rule(rule_text, endpoint_name, view_func=lambda **_: "")
+
+
+def route(path_info: str, method: str, host: str, query: str):
+    environ = EnvironBuilder(
+        path="/", method=method, headers=[("Host", host)]
+    ).get_environ()
+    # The development server hands WSGI text with one character per byte.
+    environ["PATH_INFO"] = path_info.encode().decode("latin1")
+    environ["QUERY_STRING"] = query.encode().decode("latin1")
+    adapter = ROUTE_APP.create_url_adapter(Request(environ))
+    assert adapter is not None
+    try:
+        rule, values = adapter.match(return_rule=True)
+    except RequestRedirect as redirect:
+        response = redirect.get_response(environ)
+        location = response.get_wsgi_headers(environ)["Location"]
+        return ["redirect", redirect.new_url, location, response.get_data(as_text=True)]
+    except MethodNotAllowed as error:
+        return ["notallowed", sorted(error.valid_methods or [])]
+    except NotFound:
+        return ["notfound"]
+    return ["found", rule.endpoint, values.get("filename", "")]
+
+
+ROUTE_BASES = [
+    "/",
+    "/favicon.ico",
+    "/manifest.webmanifest",
+    "/notification-service-worker.js",
+    "/offline.html",
+    "/fonts/a.woff2",
+    "/fonts/",
+    "/fonts",
+    "/icons/icon.svg",
+    "/icons/a/b.svg",
+    "/sounds/deng.wav",
+    "/sounds/deng[噔].mp3",
+    "/static/css/main.css",
+    "/static/css/",
+    "/static/css",
+    "/static/js/app.js",
+    "/static/js/input/tex/extensions/ams.js",
+    "/static/locales/en.json",
+    "/static/locales/_pseudo/pseudo.json",
+    "/static/lottie/x.json",
+    "/static/other.txt",
+    "/static/",
+    "/static",
+    "/static/a\nb",
+    "/static/\n",
+    "/static/ ",
+    "/static/噔.css",
+    "/offline.html/",
+    "/favicon.ico/",
+    "/static/css/main.css/",
+    "/nowhere",
+    "/a/b/c",
+]
+ROUTE_HOSTS = [
+    "127.0.0.1:18765",
+    "127.0.0.1:18765",
+    "Example.COM:80",
+    "example.com",
+    "localhost:8080",
+    "HOST:8080",
+]
+ROUTE_QUERIES = [
+    "",
+    "",
+    "",
+    "",
+    "v=1",
+    "a=b&c=d",
+    'x="1"&y=<z>',
+    "q=%E5%99%94",
+    "a b",
+    "p=%",
+    "\xe9=1",
+]
+ROUTE_METHODS = ["GET", "GET", "GET", "HEAD", "OPTIONS", "POST", "DELETE"]
+
+
+def make_route_path(rng: random.Random) -> str:
+    text = rng.choice(ROUTE_BASES)
+    for _ in range(rng.choice([0, 1, 1, 2, 2, 3])):
+        op = rng.choice(
+            ["double", "double", "double", "triple", "lead", "tail", "insert"]
+        )
+        slashes = [i for i, c in enumerate(text) if c == "/"]
+        if op in ("double", "triple") and slashes:
+            at = rng.choice(slashes)
+            text = text[:at] + "/" * (1 if op == "double" else 2) + text[at:]
+        elif op == "lead":
+            text = "/" * rng.choice([1, 2, 3]) + text
+        elif op == "tail":
+            text += rng.choice(["/", "//", "/x", "x", "\n"])
+        else:
+            pos = rng.randint(0, len(text))
+            text = (
+                text[:pos] + rng.choice(["\n", " ", "%", "\x00", "a", "."]) + text[pos:]
+            )
+    return text
+
+
+route_cases = []
+for base in ROUTE_BASES:
+    for method in ["GET", "POST"]:
+        route_cases.append(
+            [base, method, ROUTE_HOSTS[0], "", route(base, method, ROUTE_HOSTS[0], "")]
+        )
+while len(route_cases) < 2500:
+    path_info = make_route_path(rng)
+    method = rng.choice(ROUTE_METHODS)
+    host = rng.choice(ROUTE_HOSTS)
+    query = rng.choice(ROUTE_QUERIES)
+    route_cases.append(
+        [path_info, method, host, query, route(path_info, method, host, query)]
+    )
+data["route"] = route_cases
+
 write_vectors("assets_http", data)
 print(
     "date parse errors:",

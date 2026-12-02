@@ -1,6 +1,7 @@
 //! Replays `contract/vectors/assets_http.json.gz`, recorded from Werkzeug, Flask and CPython.
 
 use ai_intervention_agent::assets::http::{self, Conditions};
+use ai_intervention_agent::assets::routing::{self, Routed};
 use ai_intervention_agent::assets::{compress, mime, negotiate, serve};
 use aiia_contract::vectors::{self, Replay};
 use serde_json::{Value, json};
@@ -185,6 +186,30 @@ fn the_compression_choice_matches_flask_compress() {
         );
     }
     replay.finish("compression choice");
+}
+
+#[test]
+fn routing_matches_the_flask_url_map() {
+    let data = vectors::load("assets_http").expect("load vectors");
+    let mut replay = Replay::new();
+    for case in cases(&data, "route") {
+        let path = text(&case[0]).expect("path");
+        let method = text(&case[1]).expect("method");
+        let host = text(&case[2]).expect("host");
+        let query = text(&case[3]).expect("query");
+        let method_ok = matches!(method, "GET" | "HEAD" | "OPTIONS");
+        let got = match routing::route(path, method_ok) {
+            Routed::Found { endpoint, filename } => json!(["found", endpoint.name(), filename]),
+            Routed::Redirect { path } => {
+                let (url, header) = routing::redirect_location(Some(host), "unused", &path, query);
+                json!(["redirect", url, header, routing::redirect_page(&url)])
+            }
+            Routed::NotFound => json!(["notfound"]),
+            Routed::MethodNotAllowed => json!(["notallowed", ["GET", "HEAD", "OPTIONS"]]),
+        };
+        replay.check("route", &json!([path, method, host, query]), &got, &case[4]);
+    }
+    replay.finish("routing");
 }
 
 #[test]

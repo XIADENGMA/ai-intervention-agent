@@ -12,4 +12,5 @@ pub mod embedded;
 pub mod http;
 pub mod mime;
 pub mod negotiate;
+pub mod routing;
 pub mod serve;
