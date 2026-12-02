@@ -3,3 +3,6 @@
 //!
 //! This crate never names `web_sys`, `js_sys` or `wasm_bindgen`. Time comes in as an argument.
 //! Every module has tests whose expected values come from running the JavaScript it replaces.
+
+pub mod lang;
+pub mod status;

@@ -4,10 +4,11 @@
 //! that answers from a script and records what it was asked.
 
 use std::cell::{Cell, RefCell};
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::future::{Future, ready};
 use std::pin::Pin;
 use std::rc::Rc;
+use std::task::{Context, Poll};
 
 use js_sys::Reflect;
 use serde::Serialize;
@@ -418,6 +419,110 @@ impl Http for ScriptedHttp {
     }
 }
 
+/// A stand-in that answers by URL, in any order, as often as asked, and that can hold an answer
+/// back until a test releases it. [`ScriptedHttp`] fits a fixed sequence. This one fits a page
+/// whose requests overlap, such as two language switches in a row.
+#[derive(Default)]
+pub struct RoutedHttp {
+    routes: RefCell<HashMap<String, Result<HttpResponse, HttpError>>>,
+    held: RefCell<HashMap<String, Rc<Cell<bool>>>>,
+    seen: RefCell<Vec<HttpRequest>>,
+}
+
+impl RoutedHttp {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Every request to `url` gets this status and body, whatever its method.
+    pub fn answer(&self, url: &str, status: u16, body: &str) -> &Self {
+        self.routes
+            .borrow_mut()
+            .insert(url.to_owned(), Ok(HttpResponse::new(status, body)));
+        self
+    }
+
+    /// Every request to `url` fails with this error.
+    pub fn fail(&self, url: &str, error: HttpError) -> &Self {
+        self.routes.borrow_mut().insert(url.to_owned(), Err(error));
+        self
+    }
+
+    /// Requests to `url` stay pending until [`RoutedHttp::release`].
+    pub fn hold(&self, url: &str) -> &Self {
+        self.held
+            .borrow_mut()
+            .insert(url.to_owned(), Rc::new(Cell::new(true)));
+        self
+    }
+
+    /// Let the held requests to `url` finish, and the ones that come later too.
+    pub fn release(&self, url: &str) -> &Self {
+        if let Some(gate) = self.held.borrow().get(url) {
+            gate.set(false);
+        }
+        self
+    }
+
+    /// Every request that arrived, in order.
+    pub fn requests(&self) -> Vec<HttpRequest> {
+        self.seen.borrow().clone()
+    }
+
+    /// How many requests went to `url`.
+    pub fn count(&self, url: &str) -> usize {
+        self.seen
+            .borrow()
+            .iter()
+            .filter(|request| request.url == url)
+            .count()
+    }
+}
+
+/// Pending while its flag is set, then ready with the answer.
+struct Held {
+    gate: Option<Rc<Cell<bool>>>,
+    answer: Option<Result<HttpResponse, HttpError>>,
+}
+
+impl Future for Held {
+    type Output = Result<HttpResponse, HttpError>;
+
+    fn poll(mut self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<Self::Output> {
+        if self.gate.as_ref().is_some_and(|gate| gate.get()) {
+            return Poll::Pending;
+        }
+        Poll::Ready(self.answer.take().unwrap_or_else(|| {
+            Err(HttpError::Network {
+                url: String::new(),
+                reason: "the answer was already taken".to_owned(),
+            })
+        }))
+    }
+}
+
+impl Http for RoutedHttp {
+    fn send(&self, request: HttpRequest) -> HttpFuture<'_> {
+        let answer = self
+            .routes
+            .borrow()
+            .get(&request.url)
+            .cloned()
+            .unwrap_or_else(|| {
+                Err(HttpError::Network {
+                    url: request.url.clone(),
+                    reason: format!("no route for {} {}", request.method.as_str(), request.url),
+                })
+            });
+        let gate = self.held.borrow().get(&request.url).cloned();
+        self.seen.borrow_mut().push(request);
+        Box::pin(Held {
+            gate,
+            answer: Some(answer),
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::task::{Context, Poll, Waker};
@@ -431,6 +536,50 @@ mod tests {
             Poll::Ready(value) => value,
             Poll::Pending => panic!("a scripted answer is ready at once"),
         }
+    }
+
+    fn poll_once<T>(future: &mut Pin<Box<dyn Future<Output = T> + '_>>) -> Option<T> {
+        let mut context = Context::from_waker(Waker::noop());
+        match future.as_mut().poll(&mut context) {
+            Poll::Ready(value) => Some(value),
+            Poll::Pending => None,
+        }
+    }
+
+    #[test]
+    fn a_routed_answer_repeats_and_an_unknown_url_is_a_network_error() {
+        let http = RoutedHttp::new();
+        http.answer("/a.json", 200, "{}")
+            .answer("/b.json", 404, "no");
+        for _ in 0..2 {
+            let reply = block_on(http.send(HttpRequest::get("/a.json"))).unwrap();
+            assert_eq!(reply.status, 200);
+        }
+        assert_eq!(
+            block_on(http.send(HttpRequest::get("/b.json")))
+                .unwrap()
+                .status,
+            404
+        );
+        let error = block_on(http.send(HttpRequest::get("/c.json"))).unwrap_err();
+        assert!(matches!(error, HttpError::Network { .. }), "{error:?}");
+        assert_eq!(http.count("/a.json"), 2);
+        assert_eq!(http.count("/c.json"), 1);
+        assert_eq!(http.requests().len(), 4);
+    }
+
+    #[test]
+    fn a_held_answer_waits_until_it_is_released() {
+        let http = RoutedHttp::new();
+        http.answer("/slow", 200, "late").hold("/slow");
+        http.answer("/fast", 200, "now");
+        let mut slow = http.send(HttpRequest::get("/slow"));
+        let mut fast = http.send(HttpRequest::get("/fast"));
+        assert!(poll_once(&mut slow).is_none(), "held");
+        assert_eq!(poll_once(&mut fast).unwrap().unwrap().body, "now");
+        assert!(poll_once(&mut slow).is_none(), "still held");
+        http.release("/slow");
+        assert_eq!(poll_once(&mut slow).unwrap().unwrap().body, "late");
     }
 
     #[test]
