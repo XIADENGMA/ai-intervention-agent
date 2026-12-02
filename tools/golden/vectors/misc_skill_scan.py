@@ -319,7 +319,8 @@ def walk_scenarios() -> list[dict[str, Any]]:
 
 def head_scenarios() -> list[dict[str, Any]]:
     # The head that is read is 16384 bytes. A `name:` line ends exactly at the limit, one byte
-    # short of it, or one byte past it.
+    # short of it, or one byte past it. In the last file the final letter of the name is the
+    # first byte that the read leaves out.
     prefix = "---\ndescription: "
     line = "\nname: late\n"
     exact = 16384 - len(prefix.encode()) - len(line.encode())
@@ -337,6 +338,11 @@ def head_scenarios() -> list[dict[str, Any]]:
                     "file",
                     "skills/over/SKILL.md",
                     [prefix, "x", exact + 1, line + "---\n"],
+                ],
+                [
+                    "file",
+                    "skills/straddle/SKILL.md",
+                    [prefix, "x", exact + 2, line + "---\n"],
                 ],
                 [
                     "file",
@@ -536,6 +542,9 @@ def resolve_scenarios() -> list[dict[str, Any]]:
         ["~/work/docs/Commands", "~/work/docs/PROMPTS", "~/work/plain", "~/work"],
         ["auto", "rel/skills", "{tree}/elsewhere/skills"],
         ["rel/skills", "auto"],
+        # The word is read in any case, at any place of the list.
+        ["AUTO", "rel/skills"],
+        ["rel/skills", "Auto"],
         [],
         None,
         "auto",

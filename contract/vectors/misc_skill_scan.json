@@ -834,6 +834,16 @@
     ],
     [
      "file",
+     "skills/straddle/SKILL.md",
+     [
+      "---\ndescription: ",
+      "x",
+      16357,
+      "\nname: late\n---\n"
+     ]
+    ],
+    [
+     "file",
      "skills/multibyte/SKILL.md",
      [
       "---\ndescription: ",
@@ -872,6 +882,13 @@
      "out": {
       "skills": [
        {
+        "name": "lat",
+        "insert": "lat",
+        "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+        "kind": "skill",
+        "source": "head"
+       },
+       {
         "name": "late",
         "insert": "late",
         "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
@@ -894,7 +911,7 @@
        }
       ],
       "truncated": false,
-      "reads": 8
+      "reads": 9
      }
     }
    ]
@@ -4384,6 +4401,118 @@
      "configured": [
       "rel/skills",
       "auto"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/work/rel/skills",
+       "skill",
+       "./rel/skills"
+      ],
+      [
+       "{tree}/work/.cursor/skills",
+       "skill",
+       "./.cursor/skills"
+      ],
+      [
+       "{tree}/work/.codex/skills",
+       "skill",
+       "./.codex/skills"
+      ],
+      [
+       "{tree}/work/.cursor/commands",
+       "command",
+       "./.cursor/commands"
+      ],
+      [
+       "{tree}/home/.cursor/skills",
+       "skill",
+       "~/.cursor/skills"
+      ],
+      [
+       "{tree}/home/.cursor/skills-cursor",
+       "skill",
+       "~/.cursor/skills-cursor"
+      ],
+      [
+       "{tree}/home/.agents/skills",
+       "skill",
+       "~/.agents/skills"
+      ],
+      [
+       "{tree}/home/.claude/commands",
+       "command",
+       "~/.claude/commands"
+      ],
+      [
+       "{tree}/home/.codex/prompts",
+       "command",
+       "~/.codex/prompts"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      "AUTO",
+      "rel/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/work/.cursor/skills",
+       "skill",
+       "./.cursor/skills"
+      ],
+      [
+       "{tree}/work/.codex/skills",
+       "skill",
+       "./.codex/skills"
+      ],
+      [
+       "{tree}/work/.cursor/commands",
+       "command",
+       "./.cursor/commands"
+      ],
+      [
+       "{tree}/home/.cursor/skills",
+       "skill",
+       "~/.cursor/skills"
+      ],
+      [
+       "{tree}/home/.cursor/skills-cursor",
+       "skill",
+       "~/.cursor/skills-cursor"
+      ],
+      [
+       "{tree}/home/.agents/skills",
+       "skill",
+       "~/.agents/skills"
+      ],
+      [
+       "{tree}/home/.claude/commands",
+       "command",
+       "~/.claude/commands"
+      ],
+      [
+       "{tree}/home/.codex/prompts",
+       "command",
+       "~/.codex/prompts"
+      ],
+      [
+       "{tree}/work/rel/skills",
+       "skill",
+       "./rel/skills"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      "rel/skills",
+      "Auto"
      ],
      "home": "{tree}/home",
      "cwd": "{tree}/work",
