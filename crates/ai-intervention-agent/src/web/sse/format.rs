@@ -8,8 +8,8 @@
 
 use serde_json::Value;
 
-use crate::mcp::pyjson;
-use crate::mcp::pyrepr::truthy;
+use crate::config::pyjson;
+use crate::config::pyrepr::py_truthy;
 
 /// The first thing on every stream, a comment that clients ignore. A WSGI server sends the head
 /// with the first chunk, so without it a client on a quiet bus heard nothing for 25 seconds.
@@ -60,7 +60,7 @@ pub fn oversize_drop_payload(
 /// Every falsy payload is an empty object, as `data or {}` has it: `None`, `False`, zero, an
 /// empty string, list or object. The branch where the encoder raises has no counterpart.
 pub fn serialize_payload(data: &Value) -> String {
-    if truthy(data) {
+    if py_truthy(data) {
         pyjson::dumps(data, false)
     } else {
         EMPTY_JSON.to_owned()
