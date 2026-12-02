@@ -14,7 +14,7 @@ use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-use crate::scenario::{Part, RequestStep, Scenario, SseCollect, SseOpen, Step};
+use crate::scenario::{Part, RawStep, RequestStep, Scenario, SseCollect, SseOpen, Step};
 use crate::server::Server;
 use crate::transcript::{Body, Context, Exchange, Response, SentRequest, SseEvent, Transcript};
 
@@ -95,7 +95,40 @@ impl<'a> Runner<'a> {
                 std::thread::sleep(Duration::from_millis(*ms));
                 Ok(())
             }
+            Step::Raw(r) => self.raw(r),
         }
+    }
+
+    fn raw(&mut self, step: &RawStep) -> Result<()> {
+        let (bytes, shown) = match (&step.text, &step.base64) {
+            (Some(text), None) => {
+                let text = self.subst(text)?;
+                (text.clone().into_bytes(), Value::String(text))
+            }
+            (None, Some(b64)) => {
+                let bytes = B64.decode(b64).context("decode base64 raw bytes")?;
+                let shown = Value::String(format!("<{} bytes>", bytes.len()));
+                (bytes, shown)
+            }
+            _ => bail!("step {:?} needs exactly one of text and base64", step.id),
+        };
+        let response = crate::raw::talk(
+            self.server.port,
+            &bytes,
+            Duration::from_millis(step.timeout_ms),
+        )
+        .with_context(|| format!("step {}: raw bytes", step.id))?;
+        self.exchanges.push(Exchange {
+            step: step.id.clone(),
+            request: SentRequest {
+                method: "RAW".to_owned(),
+                path: String::new(),
+                headers: BTreeMap::new(),
+                body: Some(shown),
+            },
+            response,
+        });
+        Ok(())
     }
 
     fn subst(&self, text: &str) -> Result<String> {
@@ -459,7 +492,7 @@ pub fn classify(headers: &[(String, String)], bytes: &[u8]) -> Body {
     }
 }
 
-fn hex(bytes: &[u8]) -> String {
+pub(crate) fn hex(bytes: &[u8]) -> String {
     use std::fmt::Write as _;
     bytes.iter().fold(String::new(), |mut out, b| {
         let _ = write!(out, "{b:02x}");
