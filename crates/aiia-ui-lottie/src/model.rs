@@ -8,7 +8,7 @@ use crate::canvas::FillRule;
 use crate::matrix::Matrix;
 use crate::num::js_round;
 
-/// A parsed animation. Build it with [`crate::parse`].
+/// A parsed animation. Build it with [`parse()`](crate::parse::parse).
 #[derive(Clone, Debug)]
 pub struct Animation {
     pub(crate) frame_rate: f64,

@@ -1,7 +1,7 @@
 //! A canvas player for the static Lottie subset that the page uses.
 //!
 //! It replaces `lottie.min.js` for animations without animated properties. It reads the file
-//! ([`parse`]), makes the same canvas calls as lottie-web 5.12 ([`Renderer`]) and keeps the frame
+//! ([`parse()`]), makes the same canvas calls as lottie-web 5.12 ([`Renderer`]) and keeps the frame
 //! clock ([`Manager`], [`Clock`], [`Item`]). The canvas is a trait ([`Canvas2d`]), so the host
 //! tests record the calls.
 //!

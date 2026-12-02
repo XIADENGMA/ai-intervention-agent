@@ -2,7 +2,7 @@
 //!
 //! [`WebCanvas`] draws on a `CanvasRenderingContext2D`. [`WebPlayer`] mounts the sprout of the
 //! no-task page. It finds `#hourglass-lottie`, listens to the events that `app.js` listens to,
-//! and gives them to the [`Player`](crate::Player), whose rules are tested on the build machine.
+//! and gives them to the [`Player`], whose rules are tested on the build machine.
 //!
 //! Every listener, timer, observer and frame request is a guard that undoes itself on drop, so
 //! dropping a [`WebPlayer`] leaves nothing behind. No closure is leaked.
