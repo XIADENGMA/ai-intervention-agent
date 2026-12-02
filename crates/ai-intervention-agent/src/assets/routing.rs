@@ -252,6 +252,17 @@ pub fn route(path_info: &str, method_ok: bool) -> Routed {
         method_ok,
         mismatch: false,
     };
+    // An empty path matches nothing. Werkzeug redirects it to the root when the method fits the
+    // root rule, and answers 404 when it does not.
+    if path_info.is_empty() {
+        return if method_ok {
+            Routed::Redirect {
+                path: "/".to_owned(),
+            }
+        } else {
+            Routed::NotFound
+        };
+    }
     // Any number of leading slashes count as one.
     let path = format!("/{}", path_info.trim_start_matches('/'));
     if let Some((endpoint, filename)) = attempt(&path, &mut context) {
@@ -272,6 +283,27 @@ pub fn route(path_info: &str, method_ok: bool) -> Routed {
 /// with U+FFFD for what is not.
 pub fn unquote(raw: &str) -> String {
     String::from_utf8_lossy(&percent_decode(raw.as_bytes())).into_owned()
+}
+
+/// `PATH_INFO` as the Werkzeug development server builds it from the path of a request target.
+///
+/// `urlsplit` reads `//name/rest` as a host `name` and a path `/rest`. The server puts the host
+/// back in front of the path, so a leading `//` shrinks to one slash. A target with three or
+/// more leading slashes loses its first two. The result is unquoted.
+pub fn path_info(raw_path: &str) -> String {
+    let path = match raw_path.strip_prefix("//") {
+        Some(rest) => {
+            let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+            let (netloc, path) = rest.split_at(end);
+            if netloc.is_empty() {
+                path.to_owned()
+            } else {
+                format!("/{netloc}{path}")
+            }
+        }
+        None => raw_path.to_owned(),
+    };
+    unquote(&path)
 }
 
 /// `urllib.parse.quote(text, safe=safe)`: the UTF-8 bytes of every character outside the letters,
@@ -516,6 +548,19 @@ mod tests {
         assert_eq!(unquote("/%E5%99%94"), "/噔");
         assert_eq!(unquote("/%FF"), "/\u{fffd}");
         assert_eq!(unquote("/%zz"), "/%zz");
+    }
+
+    #[test]
+    fn the_development_server_puts_a_leading_host_back() {
+        assert_eq!(path_info("/static/css/main.css"), "/static/css/main.css");
+        assert_eq!(path_info("//static/css/main.css"), "/static/css/main.css");
+        assert_eq!(path_info("//static"), "/static");
+        assert_eq!(path_info("///static/x"), "/static/x");
+        assert_eq!(path_info("////static/x"), "//static/x");
+        assert_eq!(path_info("//"), "");
+        assert_eq!(path_info("/"), "/");
+        assert_eq!(path_info("/%73tatic/x"), "/static/x");
+        assert_eq!(path_info("//%73tatic/x"), "/static/x");
     }
 
     #[test]
