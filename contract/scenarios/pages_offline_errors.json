@@ -1,0 +1,17 @@
+{
+  "name": "pages_offline_errors",
+  "about": "Other names for the offline page and other methods get 404 and 405. A raw path is decoded before the rule is picked.",
+  "normalize_text": [
+    {"pattern": "\\?v=\\d{8}\\b", "replace": "?v=00000000"},
+    {"pattern": "(\"(?:en|pseudo|zh-CN|zh-TW)\": \")\\d{8}(\")", "replace": "${1}00000000${2}"}
+  ],
+  "steps": [
+    {"op": "request", "id": "post", "method": "POST", "path": "/offline.html"},
+    {"op": "request", "id": "put", "method": "PUT", "path": "/offline.html"},
+    {"op": "request", "id": "trailing", "path": "/offline.html/"},
+    {"op": "request", "id": "upper", "path": "/OFFLINE.HTML"},
+    {"op": "request", "id": "merged", "path": "/offline.html//"},
+    {"op": "request", "id": "double", "path": "//offline.html"},
+    {"op": "request", "id": "encoded", "path": "/offline%2Ehtml"}
+  ]
+}

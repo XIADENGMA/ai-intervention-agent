@@ -1,0 +1,18 @@
+{
+  "name": "static_raw_paths",
+  "about": "Flask decodes the path before it picks a rule. A percent-encoded prefix and a leading double slash still reach the file routes.",
+  "steps": [
+    {"op": "request", "id": "leading-double", "path": "//static/css/prism.css"},
+    {"op": "request", "id": "leading-triple", "path": "///static/css/prism.css"},
+    {"op": "request", "id": "leading-double-icon", "path": "//icons/icon.svg"},
+    {"op": "request", "id": "encoded-letter", "path": "/%73tatic/css/prism.css"},
+    {"op": "request", "id": "encoded-icons", "path": "/%69cons/icon.svg"},
+    {"op": "request", "id": "encoded-favicon", "path": "/favicon%2Eico"},
+    {"op": "request", "id": "encoded-manifest", "path": "/manifest%2Ewebmanifest"},
+    {"op": "request", "id": "encoded-worker", "path": "/notification-service-worker%2Ejs"},
+    {"op": "request", "id": "encoded-offline", "path": "/offline%2Ehtml"},
+    {"op": "request", "id": "encoded-slash-root", "path": "/static%2Fcss/prism.css"},
+    {"op": "request", "id": "encoded-slash-icons", "path": "/icons%2Ficon.svg"},
+    {"op": "request", "id": "encoded-slash-static", "path": "/static%2Fjs%2Fcode-highlight.js"}
+  ]
+}

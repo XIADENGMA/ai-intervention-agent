@@ -1,0 +1,996 @@
+{
+  "scenario": "static_css_encodings",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "prism-none",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-identity",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css",
+        "headers": {
+          "Accept-Encoding": "identity"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-gzip",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css",
+        "headers": {
+          "Accept-Encoding": "gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css.gz",
+          "content-encoding: gzip",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-br",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-br-gzip",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css",
+        "headers": {
+          "Accept-Encoding": "br, gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-gzip-br",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css",
+        "headers": {
+          "Accept-Encoding": "gzip, br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-br-q-0-gzip",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css",
+        "headers": {
+          "Accept-Encoding": "br;q=0, gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css.gz",
+          "content-encoding: gzip",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-gzip-q-0-br-q-0",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css",
+        "headers": {
+          "Accept-Encoding": "gzip;q=0, br;q=0"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-star",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css",
+        "headers": {
+          "Accept-Encoding": "*"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-deflate",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css",
+        "headers": {
+          "Accept-Encoding": "deflate"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-encoding: deflate",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-zstd",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css",
+        "headers": {
+          "Accept-Encoding": "zstd"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-encoding: zstd",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-GZIP",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css",
+        "headers": {
+          "Accept-Encoding": "GZIP"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css.gz",
+          "content-encoding: gzip",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-br-q-0-4-gzip-q-0-9",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css",
+        "headers": {
+          "Accept-Encoding": "br;q=0.4, gzip;q=0.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-compress-gzip",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css",
+        "headers": {
+          "Accept-Encoding": "compress, gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css.gz",
+          "content-encoding: gzip",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-gzip-deflate-br-zstd",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css",
+        "headers": {
+          "Accept-Encoding": "gzip, deflate, br, zstd"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-gzip-q-0-5-br-q-0-5",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css",
+        "headers": {
+          "Accept-Encoding": "gzip;q=0.5, br;q=0.5"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-x-gzip",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css",
+        "headers": {
+          "Accept-Encoding": "x-gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-empty",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.css",
+        "headers": {
+          "Accept-Encoding": ""
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-min-none",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.min.css"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-min-gzip",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.min.css",
+        "headers": {
+          "Accept-Encoding": "gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css.gz",
+          "content-encoding: gzip",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "prism-min-br",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/prism.min.css",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "tri-none",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/tri-state-panel.css"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=tri-state-panel.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "@layer components{.aiia-tri-state-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:var(--aiia-state-max-width);margin-inline:auto;padding-block:var(--aiia-state-padding-y);padding-inline:var(--aiia-state-padding-x);border-radius:var(--aiia-state-radius);transition:var(--aiia-state-transition);color:inherit;text-align:center}.aiia-tri-state-panel[data-state=\"ready\"]{display:none}.aiia-tsp-branch{display:none;flex-direction:column;align-items:center;gap:var(--aiia-state-gap);width:100%}.aiia-tri-state-panel[data-state=\"skeleton\"] [data-tsp-branch=\"skeleton\"]{display:flex}.aiia-tri-state-panel[data-state=\"loading\"] [data-tsp-branch=\"loading\"]{display:flex}.aiia-tri-state-panel[data-state=\"empty\"] [data-tsp-branch=\"empty\"]{display:flex}.aiia-tri-state-panel[data-state=\"error\"] [data-tsp-branch=\"error\"]{display:flex}.aiia-tsp-icon{width:var(--aiia-state-icon-size);height:var(--aiia-state-icon-size);flex:0 0 auto;opacity:0.85}.aiia-tsp-title{margin:0;font-size:var(--aiia-state-title-size);font-weight:600;line-height:1.3}.aiia-tsp-message{margin:0;font-size:var(--aiia-state-message-size);line-height:1.5;opacity:0.82}.aiia-tsp-empty-detail{display:none;margin:0;font-size:var(--aiia-state-message-size);line-height:1.5;opacity:0.82}.aiia-tri-state-panel[data-empty-mode=\"default\"] [data-tsp-empty-detail=\"default\"],.aiia-tri-state-panel[data-empty-mode=\"filtered\"] [data-tsp-empty-detail=\"filtered\"]{display:block}.aiia-tsp-error-detail{display:none;margin:0;font-size:var(--aiia-state-message-size);line-height:1.5;opacity:0.9}.aiia-tri-state-panel[data-error-mode=\"network\"] [data-tsp-error-detail=\"network\"],.aiia-tri-state-panel[data-error-mode=\"server_500\"] [data-tsp-error-detail=\"server_500\"],.aiia-tri-state-panel[data-error-mode=\"timeout\"] [data-tsp-error-detail=\"timeout\"],.aiia-tri-state-panel[data-error-mode=\"unknown\"] [data-tsp-error-detail=\"unknown\"]{display:block}.aiia-tsp-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px}.aiia-tsp-action{padding:6px 14px;font-size:var(--aiia-state-message-size);line-height:1.4;border-radius:var(--aiia-state-radius);border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;transition:var(--aiia-state-transition)}.aiia-tsp-action:hover,.aiia-tsp-action:focus-visible{opacity:0.9;background:color-mix(in srgb,currentColor 8%,transparent)}.aiia-tsp-skeleton-placeholder{width:100%;height:1em;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,currentColor 10%,transparent) 0%,color-mix(in srgb,currentColor 18%,transparent) 50%,color-mix(in srgb,currentColor 10%,transparent) 100%);background-size:200% 100%;animation:aiia-tsp-shimmer 1.6s ease-in-out infinite}@keyframes aiia-tsp-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}}"
+        }
+      }
+    },
+    {
+      "step": "tri-br",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/tri-state-panel.css",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=tri-state-panel.min.css.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "@layer components{.aiia-tri-state-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:var(--aiia-state-max-width);margin-inline:auto;padding-block:var(--aiia-state-padding-y);padding-inline:var(--aiia-state-padding-x);border-radius:var(--aiia-state-radius);transition:var(--aiia-state-transition);color:inherit;text-align:center}.aiia-tri-state-panel[data-state=\"ready\"]{display:none}.aiia-tsp-branch{display:none;flex-direction:column;align-items:center;gap:var(--aiia-state-gap);width:100%}.aiia-tri-state-panel[data-state=\"skeleton\"] [data-tsp-branch=\"skeleton\"]{display:flex}.aiia-tri-state-panel[data-state=\"loading\"] [data-tsp-branch=\"loading\"]{display:flex}.aiia-tri-state-panel[data-state=\"empty\"] [data-tsp-branch=\"empty\"]{display:flex}.aiia-tri-state-panel[data-state=\"error\"] [data-tsp-branch=\"error\"]{display:flex}.aiia-tsp-icon{width:var(--aiia-state-icon-size);height:var(--aiia-state-icon-size);flex:0 0 auto;opacity:0.85}.aiia-tsp-title{margin:0;font-size:var(--aiia-state-title-size);font-weight:600;line-height:1.3}.aiia-tsp-message{margin:0;font-size:var(--aiia-state-message-size);line-height:1.5;opacity:0.82}.aiia-tsp-empty-detail{display:none;margin:0;font-size:var(--aiia-state-message-size);line-height:1.5;opacity:0.82}.aiia-tri-state-panel[data-empty-mode=\"default\"] [data-tsp-empty-detail=\"default\"],.aiia-tri-state-panel[data-empty-mode=\"filtered\"] [data-tsp-empty-detail=\"filtered\"]{display:block}.aiia-tsp-error-detail{display:none;margin:0;font-size:var(--aiia-state-message-size);line-height:1.5;opacity:0.9}.aiia-tri-state-panel[data-error-mode=\"network\"] [data-tsp-error-detail=\"network\"],.aiia-tri-state-panel[data-error-mode=\"server_500\"] [data-tsp-error-detail=\"server_500\"],.aiia-tri-state-panel[data-error-mode=\"timeout\"] [data-tsp-error-detail=\"timeout\"],.aiia-tri-state-panel[data-error-mode=\"unknown\"] [data-tsp-error-detail=\"unknown\"]{display:block}.aiia-tsp-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px}.aiia-tsp-action{padding:6px 14px;font-size:var(--aiia-state-message-size);line-height:1.4;border-radius:var(--aiia-state-radius);border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;transition:var(--aiia-state-transition)}.aiia-tsp-action:hover,.aiia-tsp-action:focus-visible{opacity:0.9;background:color-mix(in srgb,currentColor 8%,transparent)}.aiia-tsp-skeleton-placeholder{width:100%;height:1em;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,currentColor 10%,transparent) 0%,color-mix(in srgb,currentColor 18%,transparent) 50%,color-mix(in srgb,currentColor 10%,transparent) 100%);background-size:200% 100%;animation:aiia-tsp-shimmer 1.6s ease-in-out infinite}@keyframes aiia-tsp-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}}"
+        }
+      }
+    },
+    {
+      "step": "main-head-none",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/main.css"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=main.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "main-head-gzip",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/main.css",
+        "headers": {
+          "Accept-Encoding": "gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=main.min.css.gz",
+          "content-encoding: gzip",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "main-head-br",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/main.css",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=main.min.css.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "main-head-br-gzip",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/main.css",
+        "headers": {
+          "Accept-Encoding": "br, gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=main.min.css.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "main-min-head-gzip",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/main.min.css",
+        "headers": {
+          "Accept-Encoding": "gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=main.min.css.gz",
+          "content-encoding: gzip",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "main-min-head-br",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/main.min.css",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=main.min.css.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    }
+  ]
+}

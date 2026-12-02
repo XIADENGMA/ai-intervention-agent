@@ -1,0 +1,30 @@
+{
+  "name": "pages_offline",
+  "about": "The offline page is a template without sign-in. It is cached for ten minutes and is not limited.",
+  "normalize_text": [
+    {"pattern": "\\?v=\\d{8}\\b", "replace": "?v=00000000"},
+    {"pattern": "(\"(?:en|pseudo|zh-CN|zh-TW)\": \")\\d{8}(\")", "replace": "${1}00000000${2}"}
+  ],
+  "steps": [
+    {"op": "request", "id": "offline-none", "path": "/offline.html", "decode": "auto"},
+    {"op": "request", "id": "offline-gzip", "path": "/offline.html", "headers": {"Accept-Encoding": "gzip"}, "decode": "auto"},
+    {"op": "request", "id": "offline-br", "path": "/offline.html", "headers": {"Accept-Encoding": "br"}, "decode": "auto"},
+    {"op": "request", "id": "offline-zstd", "path": "/offline.html", "headers": {"Accept-Encoding": "zstd"}, "decode": "auto"},
+    {"op": "request", "id": "offline-deflate", "path": "/offline.html", "headers": {"Accept-Encoding": "deflate"}, "decode": "auto"},
+    {"op": "request", "id": "offline-br-gzip", "path": "/offline.html", "headers": {"Accept-Encoding": "br, gzip"}, "decode": "auto"},
+    {"op": "request", "id": "offline-head-identity", "method": "HEAD", "path": "/offline.html", "headers": {"Accept-Encoding": "identity"}, "decode": "auto"},
+    {"op": "request", "id": "offline-head-star", "method": "HEAD", "path": "/offline.html", "headers": {"Accept-Encoding": "*"}, "decode": "auto"},
+    {"op": "request", "id": "offline-head-gzip-q-0", "method": "HEAD", "path": "/offline.html", "headers": {"Accept-Encoding": "gzip;q=0"}, "decode": "auto"},
+    {"op": "request", "id": "offline-head-br-q-0-gzip", "method": "HEAD", "path": "/offline.html", "headers": {"Accept-Encoding": "br;q=0, gzip"}, "decode": "auto"},
+    {"op": "request", "id": "offline-head-gzip-deflate-br-zstd", "method": "HEAD", "path": "/offline.html", "headers": {"Accept-Encoding": "gzip, deflate, br, zstd"}, "decode": "auto"},
+    {"op": "request", "id": "offline-head-compress", "method": "HEAD", "path": "/offline.html", "headers": {"Accept-Encoding": "compress"}, "decode": "auto"},
+    {"op": "request", "id": "offline-head-GZIP", "method": "HEAD", "path": "/offline.html", "headers": {"Accept-Encoding": "GZIP"}, "decode": "auto"},
+    {"op": "request", "id": "offline-head-br-q-0-4-gzip-q-0-9", "method": "HEAD", "path": "/offline.html", "headers": {"Accept-Encoding": "br;q=0.4, gzip;q=0.9"}, "decode": "auto"},
+    {"op": "request", "id": "options", "method": "OPTIONS", "path": "/offline.html"},
+    {"op": "request", "id": "query", "method": "HEAD", "path": "/offline.html?v=1"},
+    {"op": "request", "id": "none-match", "method": "HEAD", "path": "/offline.html", "headers": {"If-None-Match": "\"x\""}},
+    {"op": "request", "id": "modified", "method": "HEAD", "path": "/offline.html", "headers": {"If-Modified-Since": "Fri, 01 Jan 2100 00:00:00 GMT"}},
+    {"op": "request", "id": "range", "method": "HEAD", "path": "/offline.html", "headers": {"Range": "bytes=0-9"}},
+    {"op": "request", "id": "many", "method": "HEAD", "path": "/offline.html", "repeat": 15}
+  ]
+}

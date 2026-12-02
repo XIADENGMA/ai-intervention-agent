@@ -1,0 +1,1709 @@
+{
+  "scenario": "static_range",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "first",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "range-00",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=0-9"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 0-9/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function"
+        }
+      }
+    },
+    {
+      "step": "range-01",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=10-"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 10-2638/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "range-02",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=-10"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 2629-2638/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "range-03",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=0-0"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 0-0/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";"
+        }
+      }
+    },
+    {
+      "step": "range-04",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=-1"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 2638-2638/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ")"
+        }
+      }
+    },
+    {
+      "step": "range-05",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=2630-5000"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 2630-2638/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "HARS}})()"
+        }
+      }
+    },
+    {
+      "step": "range-06",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=2638-2638"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 2638-2638/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ")"
+        }
+      }
+    },
+    {
+      "step": "range-07",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=2639-"
+        }
+      },
+      "response": {
+        "status": 416,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-range: bytes */2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>416 Requested Range Not Satisfiable</title>\n<h1>Requested Range Not Satisfiable</h1>\n<p>The server cannot provide the requested range.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "range-08",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=5000-"
+        }
+      },
+      "response": {
+        "status": 416,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-range: bytes */2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>416 Requested Range Not Satisfiable</title>\n<h1>Requested Range Not Satisfiable</h1>\n<p>The server cannot provide the requested range.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "range-09",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=-0"
+        }
+      },
+      "response": {
+        "status": 416,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-range: bytes */2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>416 Requested Range Not Satisfiable</title>\n<h1>Requested Range Not Satisfiable</h1>\n<p>The server cannot provide the requested range.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "range-10",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=-5000"
+        }
+      },
+      "response": {
+        "status": 416,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-range: bytes */2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>416 Requested Range Not Satisfiable</title>\n<h1>Requested Range Not Satisfiable</h1>\n<p>The server cannot provide the requested range.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "range-11",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=abc"
+        }
+      },
+      "response": {
+        "status": 416,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-range: bytes */2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>416 Requested Range Not Satisfiable</title>\n<h1>Requested Range Not Satisfiable</h1>\n<p>The server cannot provide the requested range.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "range-12",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=0-9,20-29"
+        }
+      },
+      "response": {
+        "status": 416,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-range: bytes */2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>416 Requested Range Not Satisfiable</title>\n<h1>Requested Range Not Satisfiable</h1>\n<p>The server cannot provide the requested range.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "range-13",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=0-9, 20-29, 40-"
+        }
+      },
+      "response": {
+        "status": 416,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-range: bytes */2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>416 Requested Range Not Satisfiable</title>\n<h1>Requested Range Not Satisfiable</h1>\n<p>The server cannot provide the requested range.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "range-14",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "items=0-5"
+        }
+      },
+      "response": {
+        "status": 416,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-range: bytes */2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>416 Requested Range Not Satisfiable</title>\n<h1>Requested Range Not Satisfiable</h1>\n<p>The server cannot provide the requested range.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "range-15",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=9-0"
+        }
+      },
+      "response": {
+        "status": 416,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-range: bytes */2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>416 Requested Range Not Satisfiable</title>\n<h1>Requested Range Not Satisfiable</h1>\n<p>The server cannot provide the requested range.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "range-16",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes="
+        }
+      },
+      "response": {
+        "status": 416,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-range: bytes */2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>416 Requested Range Not Satisfiable</title>\n<h1>Requested Range Not Satisfiable</h1>\n<p>The server cannot provide the requested range.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "range-17",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes = 0-9"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 0-9/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function"
+        }
+      }
+    },
+    {
+      "step": "range-18",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "BYTES=0-9"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 0-9/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function"
+        }
+      }
+    },
+    {
+      "step": "range-19",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=0-9 "
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 0-9/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function"
+        }
+      }
+    },
+    {
+      "step": "range-20",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=+0-9"
+        }
+      },
+      "response": {
+        "status": 416,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-range: bytes */2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>416 Requested Range Not Satisfiable</title>\n<h1>Requested Range Not Satisfiable</h1>\n<p>The server cannot provide the requested range.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "range-21",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=00-09"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 0-9/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function"
+        }
+      }
+    },
+    {
+      "step": "range-22",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=0-"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 0-2638/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "range-23",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=1-1"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 1-1/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "("
+        }
+      }
+    },
+    {
+      "step": "range-24",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=0--1"
+        }
+      },
+      "response": {
+        "status": 416,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-range: bytes */2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>416 Requested Range Not Satisfiable</title>\n<h1>Requested Range Not Satisfiable</h1>\n<p>The server cannot provide the requested range.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "if-range-etag",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "If-Range": "<var:etag>",
+          "Range": "bytes=0-9"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 0-9/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function"
+        }
+      }
+    },
+    {
+      "step": "if-range-weak-etag",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "If-Range": "W/<var:etag>",
+          "Range": "bytes=0-9"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 0-9/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function"
+        }
+      }
+    },
+    {
+      "step": "if-range-other",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "If-Range": "\"other\"",
+          "Range": "bytes=0-9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "if-range-date",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "If-Range": "<var:modified>",
+          "Range": "bytes=0-9"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 0-9/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function"
+        }
+      }
+    },
+    {
+      "step": "if-range-old-date",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "If-Range": "Thu, 01 Jan 1970 00:00:00 GMT",
+          "Range": "bytes=0-9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "if-range-future-date",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "If-Range": "Fri, 01 Jan 2100 00:00:00 GMT",
+          "Range": "bytes=0-9"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 0-9/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function"
+        }
+      }
+    },
+    {
+      "step": "if-range-garbage",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "If-Range": "garbage",
+          "Range": "bytes=0-9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "if-range-alone",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "If-Range": "<var:etag>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "range-and-none-match",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "If-None-Match": "<var:etag>",
+          "Range": "bytes=0-9"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 0-9/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function"
+        }
+      }
+    },
+    {
+      "step": "range-and-match",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "If-Match": "\"other\"",
+          "Range": "bytes=0-9"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 0-9/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function"
+        }
+      }
+    },
+    {
+      "step": "range-head",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=0-9"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 0-9/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "range-head-bad",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Range": "bytes=9999-"
+        }
+      },
+      "response": {
+        "status": 416,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-range: bytes */2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "range-br",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Accept-Encoding": "br",
+          "Range": "bytes=0-9"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js.br",
+          "content-encoding: br",
+          "content-range: bytes 0-9/994",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "digest",
+          "len": 10,
+          "sha256": "2257fb8a6510a58b248bdafce5db922eb19a42fbc55fdb9c3419eb92337a7884"
+        }
+      }
+    },
+    {
+      "step": "range-gzip",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Accept-Encoding": "gzip",
+          "Range": "bytes=0-9"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js.gz",
+          "content-encoding: gzip",
+          "content-range: bytes 0-9/1149",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "digest",
+          "len": 10,
+          "sha256": "3000661e414d6330cca6116d0f092b65be0fb85dc5a2eb2bc0e2d8e70e264508"
+        }
+      }
+    },
+    {
+      "step": "range-zstd",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Accept-Encoding": "zstd",
+          "Range": "bytes=0-9"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-range: bytes 0-9/2639",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function"
+        }
+      }
+    },
+    {
+      "step": "range-bad-br",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Accept-Encoding": "br",
+          "Range": "bytes=99999-"
+        }
+      },
+      "response": {
+        "status": 416,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-range: bytes */994",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>416 Requested Range Not Satisfiable</title>\n<h1>Requested Range Not Satisfiable</h1>\n<p>The server cannot provide the requested range.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "range-svg",
+      "request": {
+        "method": "GET",
+        "path": "/icons/icon.svg",
+        "headers": {
+          "Range": "bytes=0-99"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=icon.svg",
+          "content-range: bytes 0-99/5300",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: image/svg+xml; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<svg width=\"200\" height=\"200\" viewBox=\"0 0 120 120\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n   "
+        }
+      }
+    },
+    {
+      "step": "range-svg-zstd",
+      "request": {
+        "method": "GET",
+        "path": "/icons/icon.svg",
+        "headers": {
+          "Accept-Encoding": "zstd",
+          "Range": "bytes=0-99"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=icon.svg",
+          "content-range: bytes 0-99/5300",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: image/svg+xml; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<svg width=\"200\" height=\"200\" viewBox=\"0 0 120 120\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n   "
+        }
+      }
+    },
+    {
+      "step": "range-wav",
+      "request": {
+        "method": "GET",
+        "path": "/sounds/deng.wav",
+        "headers": {
+          "Range": "bytes=0-43"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=deng.wav",
+          "content-range: bytes 0-43/12392",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: audio/x-wav",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "digest",
+          "len": 44,
+          "sha256": "495b04206e0f99a785dfaa65906ddd5f69947ed1ae9de750b881e39e54304fda"
+        }
+      }
+    },
+    {
+      "step": "range-wav-bad",
+      "request": {
+        "method": "GET",
+        "path": "/sounds/deng.wav",
+        "headers": {
+          "Range": "bytes=999999-"
+        }
+      },
+      "response": {
+        "status": 416,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-range: bytes */12392",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>416 Requested Range Not Satisfiable</title>\n<h1>Requested Range Not Satisfiable</h1>\n<p>The server cannot provide the requested range.</p>\n"
+        }
+      }
+    },
+    {
+      "step": "range-favicon",
+      "request": {
+        "method": "GET",
+        "path": "/favicon.ico",
+        "headers": {
+          "Range": "bytes=0-5"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: must-revalidate, no-cache, no-store",
+          "content-disposition: inline; filename=icon.ico",
+          "content-range: bytes 0-5/38375",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: image/x-icon",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "expires: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "pragma: no-cache",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "digest",
+          "len": 6,
+          "sha256": "b1a5d0929a1f0b27b4c9e0df77efaf9997f4dd4ae5b1f13defb9f89397c0c2cf"
+        }
+      }
+    },
+    {
+      "step": "range-nested",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/input/tex/extensions/action.js",
+        "headers": {
+          "Range": "bytes=0-9"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=action.js",
+          "content-range: bytes 0-9/2612",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "!function("
+        }
+      }
+    },
+    {
+      "step": "range-nested-br",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/input/tex/extensions/action.js",
+        "headers": {
+          "Accept-Encoding": "br",
+          "Range": "bytes=0-9"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=action.js",
+          "content-range: bytes 0-9/2612",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "!function("
+        }
+      }
+    },
+    {
+      "step": "range-locale",
+      "request": {
+        "method": "GET",
+        "path": "/static/locales/en.json",
+        "headers": {
+          "Range": "bytes=0-19"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=en.json",
+          "content-range: bytes 0-19/23478",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "{\n  \"page\": {\n    \"n"
+        }
+      }
+    }
+  ]
+}
