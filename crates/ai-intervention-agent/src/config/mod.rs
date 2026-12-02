@@ -22,6 +22,7 @@ pub mod pyrepr;
 pub mod redact;
 pub mod sections;
 pub mod timefmt;
+pub mod toml_engine;
 pub mod utils;
 
 use std::sync::{Arc, RwLock};
