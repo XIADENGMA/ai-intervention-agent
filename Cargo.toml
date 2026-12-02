@@ -50,6 +50,7 @@ rmcp = { version = "3", features = ["server", "macros", "transport-io", "schemar
 schemars = "1"
 clap = { version = "4", features = ["derive", "env"] }
 if-addrs = "0.15"
+mdns-sd = { version = "0.22", default-features = false, features = ["logging"] }
 similar = "3"
 tempfile = "3"
 toml_edit = "0.25"
