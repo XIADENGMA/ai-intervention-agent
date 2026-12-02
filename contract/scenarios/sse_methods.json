@@ -1,0 +1,33 @@
+{
+  "name": "sse_methods",
+  "about": "The events route and the stats route take GET and HEAD. Other methods get 405 with the Allow list, and a path below them gets 404, both as JSON under /api/.",
+  "steps": [
+    { "op": "align" },
+    { "op": "request", "id": "post_events", "method": "POST", "path": "/api/events" },
+    { "op": "request", "id": "put_events", "method": "PUT", "path": "/api/events" },
+    { "op": "request", "id": "delete_events", "method": "DELETE", "path": "/api/events" },
+    { "op": "request", "id": "patch_events", "method": "PATCH", "path": "/api/events" },
+    { "op": "request", "id": "post_stats", "method": "POST", "path": "/api/system/sse-stats" },
+    { "op": "request", "id": "put_stats", "method": "PUT", "path": "/api/system/sse-stats" },
+    { "op": "request", "id": "options_events", "method": "OPTIONS", "path": "/api/events" },
+    { "op": "request", "id": "options_stats", "method": "OPTIONS", "path": "/api/system/sse-stats" },
+    { "op": "align" },
+    { "op": "request", "id": "events_slash", "path": "/api/events/" },
+    { "op": "request", "id": "events_child", "path": "/api/events/1" },
+    { "op": "request", "id": "stats_slash", "path": "/api/system/sse-stats/" },
+    { "op": "request", "id": "stats_child", "path": "/api/system/sse-stats/x" },
+    {
+      "op": "request",
+      "id": "post_events_html",
+      "method": "POST",
+      "path": "/api/events",
+      "headers": { "Accept": "text/html" }
+    },
+    {
+      "op": "request",
+      "id": "events_slash_html",
+      "path": "/api/events/",
+      "headers": { "Accept": "text/html" }
+    }
+  ]
+}

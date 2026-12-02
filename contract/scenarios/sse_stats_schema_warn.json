@@ -1,0 +1,8 @@
+{
+  "name": "sse_stats_schema_warn",
+  "about": "The mode is read with white space and case removed: ' WaRn ' is warn.",
+  "env": { "AIIA_SSE_SCHEMA_VALIDATE": " WaRn " },
+  "steps": [
+    { "op": "request", "id": "stats", "path": "/api/system/sse-stats" }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "sse_stats_idle",
+  "about": "GET /api/system/sse-stats on a fresh server: every counter is zero and the latency has no quantiles. The body is JSON for any Accept, and the query is ignored.",
+  "steps": [
+    { "op": "request", "id": "stats", "path": "/api/system/sse-stats" },
+    {
+      "op": "request",
+      "id": "stats_html",
+      "path": "/api/system/sse-stats",
+      "headers": { "Accept": "text/html" }
+    },
+    { "op": "request", "id": "stats_query", "path": "/api/system/sse-stats?reset=1&x=%00" }
+  ]
+}

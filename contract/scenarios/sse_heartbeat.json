@@ -1,0 +1,12 @@
+{
+  "name": "sse_heartbeat",
+  "about": "A stream that stays quiet for 25 seconds gets a heartbeat event with the time of the server. The stats route counts it.",
+  "fuzzy": {
+    "$.ts_unix": "any"
+  },
+  "steps": [
+    { "op": "sse_open", "id": "open", "path": "/api/events" },
+    { "op": "sse_collect", "id": "beat", "stream": "open", "events": 1, "timeout_ms": 40000 },
+    { "op": "request", "id": "stats", "path": "/api/system/sse-stats" }
+  ]
+}
