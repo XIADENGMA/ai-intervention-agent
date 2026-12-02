@@ -38,6 +38,8 @@ pub struct WebSettings {
     pub mdns_hostname: String,
     /// More `Host` values to answer to.
     pub trusted_hosts: Vec<String>,
+    /// Whether the server serves the WebAssembly page, and the build it serves.
+    pub wasm_ui: super::wasm_ui::WasmUi,
 }
 
 impl Default for WebSettings {
@@ -46,6 +48,7 @@ impl Default for WebSettings {
             external_base_url: String::new(),
             mdns_hostname: super::hosts::MDNS_DEFAULT_HOSTNAME.to_owned(),
             trusted_hosts: Vec::new(),
+            wasm_ui: super::wasm_ui::WasmUi::off(),
         }
     }
 }

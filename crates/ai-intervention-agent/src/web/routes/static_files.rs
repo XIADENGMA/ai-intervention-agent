@@ -76,7 +76,7 @@ async fn dispatch(
 
 /// The answer to one request. The pipeline sends only the paths that Flask routes to a file
 /// endpoint (see [`has_rule`]), so any other path is a 404 here as a guard.
-fn respond(state: &AppState, facts: &RequestFacts, parts: &Parts) -> Response {
+pub(super) fn respond(state: &AppState, facts: &RequestFacts, parts: &Parts) -> Response {
     let view = &facts.view;
     let ask = Ask::from_request(&parts.method, &parts.headers);
     let Routed::Found { endpoint, filename } = routing::route(&view.path, true) else {
@@ -90,7 +90,7 @@ fn respond(state: &AppState, facts: &RequestFacts, parts: &Parts) -> Response {
 
 /// The answer to a file that could not be sent. The error pages belong to the web core. A 416
 /// is the page of Werkzeug and passes the compression hook like any other answer of a route.
-fn failure(error: SendError, facts: &RequestFacts, ask: &Ask) -> Response {
+pub(super) fn failure(error: SendError, facts: &RequestFacts, ask: &Ask) -> Response {
     let view = &facts.view;
     match error {
         SendError::NotFound => {
