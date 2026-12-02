@@ -24,6 +24,9 @@ thiserror.workspace = true
 anyhow.workspace = true
 base64.workspace = true
 getrandom.workspace = true
+indexmap.workspace = true
+tempfile.workspace = true
+sha2.workspace = true
 unicode-general-category.workspace = true
 unicode-normalization.workspace = true
 flate2.workspace = true
@@ -40,13 +43,18 @@ tower-http.workspace = true
 reqwest.workspace = true
 rmcp.workspace = true
 schemars.workspace = true
+chrono.workspace = true
 clap.workspace = true
+if-addrs.workspace = true
+mdns-sd.workspace = true
+notify-rust.workspace = true
 tracing.workspace = true
+tracing-log.workspace = true
 tracing-subscriber.workspace = true
 
 [dev-dependencies]
 aiia-contract.workspace = true
-tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
 
 [lints]
 workspace = true
