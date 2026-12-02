@@ -123,8 +123,8 @@ Rust only: `EventBus::{now_ns, unix_seconds, settle}`, `Subscription::{next, try
 | `task.py:842`, `_on_task_status_change` | `task_changed` | `task_id`, `old_status`, `new_status`, `stats` | The forwarder in `web/sse/forward.rs`, fed by `TaskQueue::subscribe()`. Done. |
 | `web_ui_config_sync.py:182`, `_emit_config_changed_to_sse_bus` | `config_changed` | `reason` (`"config_file_modified"`), `hint` (`"The config file changed. Refresh the page to see the latest content."`) | Not ported here. The `service` slice calls `state.events.emit`. It owns the leading-edge debounce of 0.25 s, and can read `ConfigHandle::subscribe()`. |
 | `system.py:2630`, `POST /api/system/log-level` | `log_level_changed` | `old_level`, `new_level`, `logger`, `changed_by` | Not ported here. The slice that ports the route calls `state.events.emit` after the level changed. |
-| `task.py:570`, inside `emit` | `oversize_drop` | `original_event_type`, `size_bytes`, `limit_bytes` | `EventBus::emit`. It takes an id and counts in `emit_total`, `emit_by_type` and `oversize_drops`. |
-| `task.py:514`, inside `subscribe` | `gap_warning`, id -1, no `id:` line | `reason` (`"history_evicted"`), `after_id` | `EventBus::subscribe`. |
+| `task.py:570-581`, inside `emit` | `oversize_drop` | `original_event_type`, `size_bytes`, `limit_bytes` | `EventBus::emit`. It takes an id and counts in `emit_total`, `emit_by_type` and `oversize_drops`. |
+| `task.py:512-523`, inside `subscribe` | `gap_warning`, id -1, no `id:` line | `reason` (`"history_evicted"`), `after_id` | `EventBus::subscribe`. |
 | `task.py:975`, inside `generate()` | `heartbeat`, no id | `ts_unix` | `stream::frames`. It is not on the bus, so it does not count in `emit_total`. |
 
 The frames of a stream start with the comment `: connected`. A client that reads lines sees `: connected`, an empty line, then the frames. `WebClient::events` of the mcp slice reads them without change.
