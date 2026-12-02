@@ -13,11 +13,11 @@ use std::num::NonZeroU16;
 use std::sync::Arc;
 
 use ai_intervention_agent::clock::{Clock, SystemClock};
-use ai_intervention_agent::tasks::{CLEANUP_PERIOD, DEFAULT_MAX_TASKS, TaskQueue, snapshot_path};
+use ai_intervention_agent::tasks::{CLEANUP_PERIOD, DEFAULT_MAX_TASKS, TaskQueue};
 
 let clock: Arc<dyn Clock> = Arc::new(SystemClock::new());
-let path = snapshot_path(&data_dir, NonZeroU16::new(port));
-let queue = Arc::new(TaskQueue::new(DEFAULT_MAX_TASKS, Some(path), clock.clone()));
+let port = NonZeroU16::new(port);                  // None before the port is known
+let queue = Arc::new(TaskQueue::in_data_dir(DEFAULT_MAX_TASKS, &data_dir, port, clock.clone()));
 let cleanup = queue.start_cleanup(CLEANUP_PERIOD); // inside the tokio runtime
 let mut events = queue.subscribe();                // one receiver per consumer
 // ...
@@ -95,6 +95,7 @@ Fields keep their Python names. `Task` is a plain struct with public fields. Onl
 | Python | Rust | Notes |
 | --- | --- | --- |
 | `TaskQueue(max_tasks=10, persist_path=None)` | `TaskQueue::new(max_tasks: usize, persist_path: Option<PathBuf>, clock: Arc<dyn Clock>)` | Restores from the file when its directory is usable. Starts no thread. `DEFAULT_MAX_TASKS` is the default 10 of Python. |
+| the file name that `task_queue_singleton.py` gives `persist_path` | `TaskQueue::in_data_dir(max_tasks: usize, data_dir: &Path, port: Option<NonZeroU16>, clock: Arc<dyn Clock>)` | `new` with the file that `snapshot_path` names. The lead picks `data_dir`. |
 | `max_tasks` attribute | `max_tasks()` | |
 | `_persist_path` attribute | `persist_path() -> Option<&Path>` | `None` when persistence is off, also after a directory failure. |
 | `clear_all_tasks() -> int` | `clear_all_tasks() -> usize` | Also empties the loop ledger. No events. |
