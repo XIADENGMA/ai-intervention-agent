@@ -36,7 +36,10 @@ getrandom = "0.4"
 regex = "1"
 sha2 = "0.11"
 flate2 = "1"
+brotli = "9"
+ruzstd = "0.9"
 unicode-general-category = "1"
+unicode-normalization = "0.1"
 
 # Native: runtime, web, MCP
 tokio = { version = "1", features = ["full"] }
@@ -54,6 +57,8 @@ tempfile = "3"
 toml_edit = "0.25"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+rust-embed = { version = "8", features = ["debug-embed"] }
+minijinja = { version = "3", default-features = false }
 
 # Frontend (wasm32)
 leptos = { version = "0.8", features = ["csr"] }

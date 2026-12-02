@@ -1,7 +1,7 @@
 //! Run a scenario against a live server and write down what happened.
 
 use std::collections::{BTreeMap, HashMap};
-use std::io::{BufRead, BufReader};
+use std::io::{BufRead, BufReader, Read as _};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -14,7 +14,7 @@ use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-use crate::scenario::{Part, RequestStep, Scenario, SseCollect, SseOpen, Step};
+use crate::scenario::{Decode, Part, RequestStep, Scenario, SseCollect, SseOpen, Step};
 use crate::server::Server;
 use crate::transcript::{Body, Context, Exchange, Response, SentRequest, SseEvent, Transcript};
 
@@ -215,7 +215,9 @@ impl<'a> Runner<'a> {
                     headers: shown_headers,
                     body: shown_body,
                 },
-                response: reply.into_response(),
+                response: reply
+                    .into_response(step.decode)
+                    .with_context(|| format!("step {label}: decode the response"))?,
             };
             let last = n + 1 == times;
             let captures = if last { Some(&step.capture) } else { None };
@@ -400,14 +402,70 @@ fn send(req: reqwest::blocking::RequestBuilder) -> Result<Reply> {
 }
 
 impl Reply {
-    fn into_response(self) -> Response {
-        let body = classify(&self.headers, &self.bytes);
-        Response {
+    fn into_response(self, decode: Option<Decode>) -> Result<Response> {
+        let (bytes, decoded) = match decode {
+            Some(wanted) => decode_body(wanted, &self.headers, self.bytes)?,
+            None => (self.bytes, false),
+        };
+        let body = classify_body(&self.headers, &bytes, decoded);
+        Ok(Response {
             status: self.status,
             headers: self.headers,
             body,
-        }
+        })
     }
+}
+
+/// Undo the response's content encoding when the step asks for it.
+///
+/// Returns the bytes and whether they were decoded. A body without an encoding, or with an
+/// encoding the step did not ask for, comes back untouched. A body that claims an encoding it
+/// does not hold is an error: the server sent corrupt data.
+pub fn decode_body(
+    wanted: Decode,
+    headers: &[(String, String)],
+    bytes: Vec<u8>,
+) -> Result<(Vec<u8>, bool)> {
+    let encoding = headers
+        .iter()
+        .find(|(k, _)| k.eq_ignore_ascii_case("content-encoding"))
+        .map(|(_, v)| v.trim().to_ascii_lowercase());
+    if bytes.is_empty() {
+        return Ok((bytes, false));
+    }
+    let codec = match (wanted, encoding.as_deref()) {
+        (Decode::Auto | Decode::Gzip, Some("gzip" | "x-gzip")) => Decode::Gzip,
+        (Decode::Auto | Decode::Deflate, Some("deflate")) => Decode::Deflate,
+        (Decode::Auto | Decode::Br, Some("br")) => Decode::Br,
+        (Decode::Auto | Decode::Zstd, Some("zstd")) => Decode::Zstd,
+        _ => return Ok((bytes, false)),
+    };
+    let mut out = Vec::new();
+    let result = match codec {
+        Decode::Gzip => flate2::read::MultiGzDecoder::new(bytes.as_slice()).read_to_end(&mut out),
+        Decode::Deflate => {
+            // HTTP `deflate` is the zlib format. Some servers send the raw stream instead.
+            flate2::read::ZlibDecoder::new(bytes.as_slice())
+                .read_to_end(&mut out)
+                .or_else(|_| {
+                    out.clear();
+                    flate2::read::DeflateDecoder::new(bytes.as_slice()).read_to_end(&mut out)
+                })
+        }
+        Decode::Br => brotli::Decompressor::new(bytes.as_slice(), 4096).read_to_end(&mut out),
+        Decode::Zstd => match ruzstd::decoding::StreamingDecoder::new(bytes.as_slice()) {
+            Ok(mut decoder) => decoder.read_to_end(&mut out),
+            Err(err) => Err(std::io::Error::other(err.to_string())),
+        },
+        Decode::Auto => unreachable!("auto resolves to a codec above"),
+    };
+    result.with_context(|| {
+        format!(
+            "the body claims `Content-Encoding: {}` but does not decode",
+            encoding.unwrap_or_default()
+        )
+    })?;
+    Ok((out, true))
 }
 
 fn header_pairs(map: &HeaderMap) -> Vec<(String, String)> {
@@ -423,6 +481,12 @@ fn header_pairs(map: &HeaderMap) -> Vec<(String, String)> {
 
 /// Turn raw bytes into the stored body form.
 pub fn classify(headers: &[(String, String)], bytes: &[u8]) -> Body {
+    classify_body(headers, bytes, false)
+}
+
+/// Like [`classify`]. `decoded` says that `bytes` came out of the content encoding the headers
+/// name, so they count as plain.
+fn classify_body(headers: &[(String, String)], bytes: &[u8], decoded: bool) -> Body {
     if bytes.is_empty() {
         return Body::Empty;
     }
@@ -436,9 +500,10 @@ pub fn classify(headers: &[(String, String)], bytes: &[u8]) -> Body {
         || content_type.contains("javascript")
         || content_type.contains("xml")
         || content_type.starts_with("application/x-www-form-urlencoded");
-    let encoded = headers.iter().any(|(k, v)| {
-        k.eq_ignore_ascii_case("content-encoding") && !v.eq_ignore_ascii_case("identity")
-    });
+    let encoded = !decoded
+        && headers.iter().any(|(k, v)| {
+            k.eq_ignore_ascii_case("content-encoding") && !v.eq_ignore_ascii_case("identity")
+        });
     if is_text
         && !encoded
         && bytes.len() <= TEXT_LIMIT
@@ -542,4 +607,152 @@ pub fn json_path<'v>(value: &'v Value, path: &str) -> Option<&'v Value> {
         }
     }
     Some(current)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::Write as _;
+
+    use super::*;
+
+    const TEXT: &str = "The quick brown fox jumps over the lazy dog. The quick brown fox again.";
+
+    fn headers(encoding: Option<&str>) -> Vec<(String, String)> {
+        let mut list = vec![(
+            "content-type".to_owned(),
+            "text/plain; charset=utf-8".to_owned(),
+        )];
+        if let Some(encoding) = encoding {
+            list.push(("content-encoding".to_owned(), encoding.to_owned()));
+        }
+        list
+    }
+
+    fn gzip(data: &[u8]) -> Vec<u8> {
+        let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+        encoder.write_all(data).expect("gzip write");
+        encoder.finish().expect("gzip finish")
+    }
+
+    fn zlib(data: &[u8]) -> Vec<u8> {
+        let mut encoder =
+            flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
+        encoder.write_all(data).expect("zlib write");
+        encoder.finish().expect("zlib finish")
+    }
+
+    fn raw_deflate(data: &[u8]) -> Vec<u8> {
+        let mut encoder =
+            flate2::write::DeflateEncoder::new(Vec::new(), flate2::Compression::default());
+        encoder.write_all(data).expect("deflate write");
+        encoder.finish().expect("deflate finish")
+    }
+
+    fn brotli(data: &[u8]) -> Vec<u8> {
+        let mut out = Vec::new();
+        {
+            let mut writer = brotli::CompressorWriter::new(&mut out, 4096, 5, 22);
+            writer.write_all(data).expect("brotli write");
+        }
+        out
+    }
+
+    fn zstd(data: &[u8]) -> Vec<u8> {
+        ruzstd::encoding::compress_to_vec(data, ruzstd::encoding::CompressionLevel::Fastest)
+    }
+
+    #[test]
+    fn auto_decodes_every_codec() {
+        let cases: [(&str, Vec<u8>); 5] = [
+            ("gzip", gzip(TEXT.as_bytes())),
+            ("deflate", zlib(TEXT.as_bytes())),
+            ("br", brotli(TEXT.as_bytes())),
+            ("zstd", zstd(TEXT.as_bytes())),
+            ("x-gzip", gzip(TEXT.as_bytes())),
+        ];
+        for (name, encoded) in cases {
+            let (bytes, decoded) =
+                decode_body(Decode::Auto, &headers(Some(name)), encoded).expect(name);
+            assert!(decoded, "{name} is decoded");
+            assert_eq!(bytes, TEXT.as_bytes(), "{name} round trip");
+        }
+    }
+
+    #[test]
+    fn deflate_accepts_a_raw_stream() {
+        let (bytes, decoded) = decode_body(
+            Decode::Deflate,
+            &headers(Some("deflate")),
+            raw_deflate(TEXT.as_bytes()),
+        )
+        .expect("raw deflate");
+        assert!(decoded);
+        assert_eq!(bytes, TEXT.as_bytes());
+    }
+
+    #[test]
+    fn a_named_codec_decodes_only_its_own_encoding() {
+        let encoded = brotli(TEXT.as_bytes());
+        let (bytes, decoded) =
+            decode_body(Decode::Gzip, &headers(Some("br")), encoded.clone()).expect("gzip asked");
+        assert!(!decoded, "a gzip step leaves a br body alone");
+        assert_eq!(bytes, encoded);
+        let (_, decoded) = decode_body(Decode::Br, &headers(Some("br")), encoded).expect("br");
+        assert!(decoded);
+    }
+
+    #[test]
+    fn a_body_without_an_encoding_is_not_touched() {
+        for list in [headers(None), headers(Some("identity"))] {
+            let (bytes, decoded) =
+                decode_body(Decode::Auto, &list, TEXT.as_bytes().to_vec()).expect("plain");
+            assert!(!decoded);
+            assert_eq!(bytes, TEXT.as_bytes());
+        }
+    }
+
+    #[test]
+    fn a_body_that_does_not_hold_its_encoding_is_an_error() {
+        for name in ["gzip", "deflate", "br", "zstd"] {
+            let err = decode_body(Decode::Auto, &headers(Some(name)), b"plain text".to_vec())
+                .expect_err(name);
+            assert!(
+                format!("{err:#}").contains(name),
+                "{name} error names the encoding: {err:#}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_decoded_body_is_stored_as_plain_text() {
+        let reply = |decode| {
+            Reply {
+                status: 200,
+                headers: headers(Some("gzip")),
+                bytes: gzip(TEXT.as_bytes()),
+            }
+            .into_response(decode)
+            .expect("response")
+            .body
+        };
+        assert_eq!(
+            reply(Some(Decode::Auto)),
+            Body::Text {
+                text: TEXT.to_owned()
+            }
+        );
+        assert!(matches!(reply(None), Body::Digest { .. }));
+    }
+
+    #[test]
+    fn an_empty_body_stays_empty() {
+        let response = Reply {
+            status: 304,
+            headers: headers(Some("gzip")),
+            bytes: Vec::new(),
+        }
+        .into_response(Some(Decode::Auto))
+        .expect("response");
+        assert_eq!(response.body, Body::Empty);
+    }
 }
