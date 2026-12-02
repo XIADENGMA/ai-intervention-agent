@@ -1,0 +1,30 @@
+{
+  "name": "sse_task_changed",
+  "about": "A new task becomes a task_changed event on an open stream. The first task is active and the second waits. The stats route counts both events and the latency of their delivery.",
+  "fuzzy": {
+    "$.latency_ms.p50_ms": "any",
+    "$.latency_ms.p95_ms": "any"
+  },
+  "steps": [
+    { "op": "sse_open", "id": "open", "path": "/api/events" },
+    {
+      "op": "request",
+      "id": "create_first",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": { "Content-Type": "application/json" },
+      "json": { "task_id": "sse-t1", "prompt": "first question" }
+    },
+    { "op": "sse_collect", "id": "event_first", "stream": "open", "events": 1 },
+    {
+      "op": "request",
+      "id": "create_second",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": { "Content-Type": "application/json" },
+      "json": { "task_id": "sse-t2", "prompt": "second question" }
+    },
+    { "op": "sse_collect", "id": "event_second", "stream": "open", "events": 1 },
+    { "op": "request", "id": "stats", "path": "/api/system/sse-stats" }
+  ]
+}
