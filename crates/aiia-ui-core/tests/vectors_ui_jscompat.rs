@@ -88,6 +88,46 @@ fn to_lower_case_matches_javascript() {
 }
 
 #[test]
+fn to_upper_case_matches_javascript() {
+    let data = load();
+    let mut want = std::collections::BTreeMap::new();
+    for pair in cases(&data, "upper_pairs") {
+        want.insert(
+            pair[0].as_u64().expect("cp") as u32,
+            pair[1].as_str().expect("text").to_owned(),
+        );
+    }
+    let mut bad = Vec::new();
+    for code in 0..=0x10_ffff_u32 {
+        let Some(c) = char::from_u32(code) else {
+            continue;
+        };
+        let given = c.to_string();
+        let expected = want.get(&code).cloned().unwrap_or_else(|| given.clone());
+        if jscompat::to_upper_case(&given) != expected {
+            bad.push(format!("U+{code:04X}"));
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "{} differ, first: {:?}",
+        bad.len(),
+        &bad[..bad.len().min(10)]
+    );
+    let mut replay = Replay::new();
+    for case in cases(&data, "upper_strings") {
+        let got = json!(jscompat::to_upper_case(&text(&case["s"])));
+        replay.check(
+            "to_upper_case",
+            &case["s"],
+            &got,
+            &json!(text(&case["upper"])),
+        );
+    }
+    replay.finish("ui_jscompat upper");
+}
+
+#[test]
 fn numbers_print_round_and_parse_as_javascript_does() {
     let data = load();
     let mut replay = Replay::new();
