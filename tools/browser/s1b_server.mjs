@@ -79,15 +79,11 @@ const REMOVED = [
   "/static/js/tri-state-panel-bootstrap.js",
 ];
 
-// ---- the report ----------------------------------------------------------------------------
-
 const results = [];
 function check(engine, row, name, pass, detail = "") {
   results.push({ engine, row, name, pass: Boolean(pass), detail });
   console.log(`[${engine}] ${row} ${pass ? "pass" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`);
 }
-
-// ---- plain HTTP ----------------------------------------------------------------------------
 
 // A GET or HEAD that keeps the body as the server sent it. `fetch` would decode it.
 function raw(base, target, { method = "GET", headers = {} } = {}) {
@@ -160,8 +156,6 @@ async function checkFiles(engine, base, manifest) {
   const oldCopy = await raw(base, "/static/js/wasm/boot.js.br");
   check(engine, "S1b-files", "a copy cannot be asked for by its own name", oldCopy.status === 404, `status ${oldCopy.status}`);
 }
-
-// ---- the pages -----------------------------------------------------------------------------
 
 const normal = (text) => text.replace(/\s+/g, " ").trim();
 
@@ -307,8 +301,6 @@ async function checkWorker(engine, playwright, rust, manifest) {
     await browser.close();
   }
 }
-
-// ---- main ----------------------------------------------------------------------------------
 
 async function main() {
   fs.mkdirSync(WORK, { recursive: true });

@@ -127,8 +127,6 @@ export async function startOracle({ work, prompt = "# Hello", options = "A|||B",
   return { port, base, state, configPath, render, setLanguage, stop: () => child.kill("SIGTERM") };
 }
 
-// ---- the Rust server -----------------------------------------------------------------------
-
 // The binary that `cargo build -p ai-intervention-agent` writes: `AIIA_RUST_BINARY`, else the
 // debug binary of `CARGO_TARGET_DIR` (default `target` in the repository).
 export function rustBinary() {
