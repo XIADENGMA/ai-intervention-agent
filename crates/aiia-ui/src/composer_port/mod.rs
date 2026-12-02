@@ -11,6 +11,7 @@
 //! that keep the text and the ticked options in the record of the task as the user works, and the
 //! request for the focus that a submit leaves for the next task.
 
+mod bind;
 pub mod drafts;
 mod view;
 
@@ -27,6 +28,7 @@ use crate::seams::ComposerPort;
 use crate::state::{ComposerSnapshot, ImageItem, TaskId};
 use crate::unsent_bar::UnsentBar;
 
+pub use bind::init;
 pub use view::{ComposerView, OPTIONS_OWNER_ATTR, WebComposerView, doubles};
 
 /// `setActiveTaskId`: make `next` the active task. Gives the id that became active.
