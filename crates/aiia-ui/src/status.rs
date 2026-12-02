@@ -146,7 +146,8 @@ impl StatusLine {
         }
     }
 
-    fn toast(&self, message: &str, duration_ms: u32) {
+    /// `_showToast(message, durationMs)`: the pill, for `duration_ms`, whatever page is on screen.
+    pub fn toast(&self, message: &str, duration_ms: u32) {
         let inner = &self.inner;
         inner.view.toast_text(message);
 
@@ -179,6 +180,10 @@ impl StatusLine {
 impl Status for StatusLine {
     fn status(&self, message: &str, kind: StatusKind) {
         self.show(message, kind);
+    }
+
+    fn toast(&self, message: &str, duration_ms: u32) {
+        StatusLine::toast(self, message, duration_ms);
     }
 }
 
