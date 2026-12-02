@@ -17,6 +17,7 @@
 use serde_json::{Map, Value, json};
 
 use crate::jscompat;
+use crate::storage::{self, Storage};
 
 pub const STORAGE_KEY: &str = "aiia.feedbackDrafts.v1";
 pub const SCHEMA_VERSION: u32 = 1;
@@ -35,18 +36,6 @@ const PROTO_KEY: &str = "__proto__";
 /// What `window.taskTextareaContents` holds: the text of each task's answer box, by task id. A
 /// value that is not text is skipped, as in the old code.
 pub type Memory = Map<String, Value>;
-
-/// A storage call failed: no storage, a full quota, or a privacy setting.
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
-#[error("storage call failed: {0}")]
-pub struct StorageError(pub String);
-
-/// The three `localStorage` calls that the store makes.
-pub trait DraftStorage {
-    fn get_item(&self, key: &str) -> Result<Option<String>, StorageError>;
-    fn set_item(&mut self, key: &str, value: &str) -> Result<(), StorageError>;
-    fn remove_item(&mut self, key: &str) -> Result<(), StorageError>;
-}
 
 /// One stored draft.
 #[derive(Debug, Clone, PartialEq)]
@@ -232,7 +221,7 @@ pub struct DraftStore<S> {
     storage: S,
 }
 
-impl<S: DraftStorage> DraftStore<S> {
+impl<S: Storage> DraftStore<S> {
     pub fn new(storage: S) -> Self {
         Self { storage }
     }
@@ -251,7 +240,7 @@ impl<S: DraftStorage> DraftStore<S> {
 
     /// `_isStorageAvailable`: write a probe key and remove it.
     pub fn is_storage_available(&mut self) -> bool {
-        self.storage.set_item(PROBE_KEY, "1").is_ok() && self.storage.remove_item(PROBE_KEY).is_ok()
+        storage::is_available(&mut self.storage, PROBE_KEY)
     }
 
     fn read_envelope(&self) -> Option<Map<String, Value>> {
@@ -441,7 +430,7 @@ pub struct DraftSession<S> {
     sync: PeriodicSync,
 }
 
-impl<S: DraftStorage> DraftSession<S> {
+impl<S: Storage> DraftSession<S> {
     pub fn new(storage: S) -> Self {
         Self {
             store: DraftStore::new(storage),

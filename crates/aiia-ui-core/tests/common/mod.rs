@@ -3,7 +3,10 @@
 
 #![allow(dead_code)]
 
+use std::collections::BTreeMap;
+
 use aiia_ui_core::jscompat::{self, JsValue};
+use aiia_ui_core::storage::{Storage, StorageError};
 use serde_json::{Map, Value, json};
 
 /// The elements of a recorded array, or a panic that names the set.
@@ -143,5 +146,41 @@ pub fn decode_strings(value: &Value) -> Value {
             Value::Object(out)
         }
         other => other.clone(),
+    }
+}
+
+/// The fake storage of the recorders: a map of strings that can fail on demand.
+#[derive(Default)]
+pub struct FakeStorage {
+    pub items: BTreeMap<String, String>,
+    pub fail_set: bool,
+    pub fail_get: bool,
+    pub fail_remove: bool,
+    /// A write of this key fails while a write of any other key works.
+    pub fail_set_of: Option<String>,
+}
+
+impl Storage for FakeStorage {
+    fn get_item(&self, key: &str) -> Result<Option<String>, StorageError> {
+        if self.fail_get {
+            return Err(StorageError("get".into()));
+        }
+        Ok(self.items.get(key).cloned())
+    }
+
+    fn set_item(&mut self, key: &str, value: &str) -> Result<(), StorageError> {
+        if self.fail_set || self.fail_set_of.as_deref() == Some(key) {
+            return Err(StorageError("quota".into()));
+        }
+        self.items.insert(key.to_owned(), value.to_owned());
+        Ok(())
+    }
+
+    fn remove_item(&mut self, key: &str) -> Result<(), StorageError> {
+        if self.fail_remove {
+            return Err(StorageError("remove".into()));
+        }
+        self.items.remove(key);
+        Ok(())
     }
 }
