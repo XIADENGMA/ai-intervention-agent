@@ -628,3 +628,199 @@ pub fn placeholder(reference: &Ref, reason: Reason) -> String {
         ))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use super::*;
+
+    /// The reference scan of `test_local_image_code_spans_stay_linear_r1122.py`: for every opener,
+    /// look at every later run until one has the same length. It is slow and plainly right.
+    fn simple_scan(paragraph: &[char], offset: usize) -> Vec<(usize, usize)> {
+        let length = paragraph.len();
+        let next_tick = |from: usize| {
+            paragraph[from..]
+                .iter()
+                .position(|&c| c == '`')
+                .map(|at| from + at)
+        };
+        let run_end = |from: usize| {
+            let mut end = from;
+            while end < length && paragraph[end] == '`' {
+                end += 1;
+            }
+            end
+        };
+        let mut spans = Vec::new();
+        let mut index = 0;
+        while let Some(opener) = next_tick(index) {
+            let opened_to = run_end(opener);
+            let run = opened_to - opener;
+            let mut scan = opened_to;
+            let mut close = None;
+            while let Some(candidate) = next_tick(scan) {
+                let candidate_end = run_end(candidate);
+                if candidate_end - candidate == run {
+                    close = Some(candidate_end);
+                    break;
+                }
+                scan = candidate_end;
+            }
+            match close {
+                None => index = opened_to,
+                Some(close) => {
+                    spans.push((offset + opener, offset + close));
+                    index = close;
+                }
+            }
+        }
+        spans
+    }
+
+    fn spans_of(text: &str, offset: usize) -> Vec<(usize, usize)> {
+        inline_code_spans(&text.chars().collect::<Vec<_>>(), offset)
+    }
+
+    /// Runs of 1, 2, 3 ... backticks, each followed by a space. No run has a partner.
+    fn growing_runs(size: usize) -> String {
+        let mut text = String::new();
+        let mut length = 1;
+        while text.len() < size {
+            text.push_str(&"`".repeat(length));
+            text.push(' ');
+            length += 1;
+        }
+        text
+    }
+
+    /// Runs `work` on another thread and fails the test when it takes longer than `limit`.
+    ///
+    /// The texts of the cost tests are so long that a scan which reads the rest of the paragraph
+    /// for every run without a partner would need minutes. An absolute limit with that much room
+    /// does not depend on the machine, and a failing scan does not hold the test run for minutes.
+    fn within<T: Send + 'static>(limit: Duration, work: impl FnOnce() -> T + Send + 'static) -> T {
+        let (sender, receiver) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = sender.send(work());
+        });
+        receiver
+            .recv_timeout(limit)
+            .unwrap_or_else(|_| panic!("the scan took longer than {limit:?}"))
+    }
+
+    const LIMIT: Duration = Duration::from_secs(5);
+
+    #[test]
+    fn known_texts_have_the_spans_that_python_found() {
+        let table: &[(&str, &[(usize, usize)])] = &[
+            ("", &[]),
+            ("no code at all", &[]),
+            ("`", &[]),
+            ("``", &[]),
+            ("`a`", &[(0, 3)]),
+            ("``a`` and `b`", &[(0, 5), (10, 13)]),
+            ("`a``", &[]),
+            ("``a`", &[]),
+            ("`a``b`", &[(0, 6)]),
+            ("``a`b`", &[(3, 6)]),
+            ("`a` `b` `c`", &[(0, 3), (4, 7), (8, 11)]),
+            ("` `` ` ``", &[(0, 6)]),
+            ("```a``` `b`", &[(0, 7), (8, 11)]),
+            ("`a` b `c`", &[(0, 3), (6, 9)]),
+            ("`a`b`c`", &[(0, 3), (4, 7)]),
+        ];
+        for (text, spans) in table {
+            assert_eq!(spans_of(text, 0), *spans, "{text:?}");
+        }
+    }
+
+    #[test]
+    fn the_spans_move_by_the_offset() {
+        for offset in [0, 7, 1_000_000] {
+            assert_eq!(
+                spans_of("a `b` c ``d`` e", offset),
+                [(offset + 2, offset + 5), (offset + 8, offset + 13)]
+            );
+        }
+    }
+
+    #[test]
+    fn every_text_of_up_to_fourteen_characters_has_the_spans_of_the_simple_scan() {
+        // A backtick or not is all that counts, so two letters cover every shape of runs.
+        for size in 0..=14usize {
+            for mask in 0..(1u32 << size) {
+                let text: Vec<char> = (0..size)
+                    .map(|bit| if mask >> bit & 1 == 1 { '`' } else { 'x' })
+                    .collect();
+                assert_eq!(
+                    inline_code_spans(&text, 0),
+                    simple_scan(&text, 0),
+                    "{}",
+                    text.iter().collect::<String>()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn random_texts_with_runs_of_several_lengths_have_the_spans_of_the_simple_scan() {
+        // xorshift: the texts are the same on every machine.
+        let mut state = 0x1122_u64;
+        let mut next = move |bound: u64| {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state % bound
+        };
+        for _ in 0..3000 {
+            let pieces = next(61);
+            let mut text: Vec<char> = Vec::new();
+            for _ in 0..pieces {
+                if next(100) < 55 {
+                    let run = 1 + next(6);
+                    text.extend((0..run).map(|_| '`'));
+                } else {
+                    text.push(['x', ' ', 'a', 'b', '\n'][next(5) as usize]);
+                }
+            }
+            for offset in [0, 13] {
+                assert_eq!(
+                    inline_code_spans(&text, offset),
+                    simple_scan(&text, offset),
+                    "{}",
+                    text.iter().collect::<String>()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn runs_of_every_length_do_not_make_the_scan_quadratic() {
+        let text: Vec<char> = growing_runs(8_000_000).chars().collect();
+        let spans = within(LIMIT, move || inline_code_spans(&text, 0));
+        assert!(spans.is_empty());
+    }
+
+    #[test]
+    fn the_same_holds_when_the_partner_comes_late() {
+        // Runs of 1 to N twice: the first run pairs with the first run of the second half.
+        let half = growing_runs(4_000_000);
+        let text: Vec<char> = format!("{half}{half}").chars().collect();
+        let spans = within(LIMIT, move || inline_code_spans(&text, 0));
+        assert_eq!(spans, [(0, half.chars().count() + 1)]);
+    }
+
+    #[test]
+    fn unmatched_openers_in_front_of_a_long_tail_do_not_read_the_tail_again() {
+        // Runs of 2, 3 ... 2000 backticks have no partner, and a million single runs follow.
+        let head: String = (2..2001)
+            .map(|length| format!("{} ", "`".repeat(length)))
+            .collect();
+        let text: Vec<char> = format!("{head}{}", "` ".repeat(1_000_000))
+            .chars()
+            .collect();
+        let spans = within(LIMIT, move || inline_code_spans(&text, 0));
+        assert_eq!(spans.len(), 500_000);
+    }
+}
