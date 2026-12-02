@@ -1,0 +1,30 @@
+{
+  "name": "static_js_encodings",
+  "about": "A script is served as its minified copy or a precompressed copy. A file with no minified copy is served as it is.",
+  "steps": [
+    {"op": "request", "id": "highlight-none", "path": "/static/js/code-highlight.js", "decode": "auto"},
+    {"op": "request", "id": "highlight-identity", "path": "/static/js/code-highlight.js", "headers": {"Accept-Encoding": "identity"}, "decode": "auto"},
+    {"op": "request", "id": "highlight-gzip", "path": "/static/js/code-highlight.js", "headers": {"Accept-Encoding": "gzip"}, "decode": "auto"},
+    {"op": "request", "id": "highlight-br", "path": "/static/js/code-highlight.js", "headers": {"Accept-Encoding": "br"}, "decode": "auto"},
+    {"op": "request", "id": "highlight-br-gzip", "path": "/static/js/code-highlight.js", "headers": {"Accept-Encoding": "br, gzip"}, "decode": "auto"},
+    {"op": "request", "id": "highlight-zstd", "path": "/static/js/code-highlight.js", "headers": {"Accept-Encoding": "zstd"}, "decode": "auto"},
+    {"op": "request", "id": "highlight-deflate", "path": "/static/js/code-highlight.js", "headers": {"Accept-Encoding": "deflate"}, "decode": "auto"},
+    {"op": "request", "id": "highlight-star", "path": "/static/js/code-highlight.js", "headers": {"Accept-Encoding": "*"}, "decode": "auto"},
+    {"op": "request", "id": "highlight-br-q-0", "path": "/static/js/code-highlight.js", "headers": {"Accept-Encoding": "br;q=0"}, "decode": "auto"},
+    {"op": "request", "id": "highlight-min-none", "path": "/static/js/code-highlight.min.js", "decode": "auto"},
+    {"op": "request", "id": "highlight-min-br", "path": "/static/js/code-highlight.min.js", "headers": {"Accept-Encoding": "br"}, "decode": "auto"},
+    {"op": "request", "id": "lottie-head-none", "method": "HEAD", "path": "/static/js/lottie.min.js", "decode": "auto"},
+    {"op": "request", "id": "lottie-head-gzip", "method": "HEAD", "path": "/static/js/lottie.min.js", "headers": {"Accept-Encoding": "gzip"}, "decode": "auto"},
+    {"op": "request", "id": "lottie-head-br", "method": "HEAD", "path": "/static/js/lottie.min.js", "headers": {"Accept-Encoding": "br"}, "decode": "auto"},
+    {"op": "request", "id": "marked-head-none", "method": "HEAD", "path": "/static/js/marked.js", "decode": "auto"},
+    {"op": "request", "id": "marked-head-gzip", "method": "HEAD", "path": "/static/js/marked.js", "headers": {"Accept-Encoding": "gzip"}, "decode": "auto"},
+    {"op": "request", "id": "marked-head-br", "method": "HEAD", "path": "/static/js/marked.js", "headers": {"Accept-Encoding": "br"}, "decode": "auto"},
+    {"op": "request", "id": "tex-head-none", "method": "HEAD", "path": "/static/js/tex-mml-chtml.js", "decode": "auto"},
+    {"op": "request", "id": "tex-head-gzip", "method": "HEAD", "path": "/static/js/tex-mml-chtml.js", "headers": {"Accept-Encoding": "gzip"}, "decode": "auto"},
+    {"op": "request", "id": "tex-head-br", "method": "HEAD", "path": "/static/js/tex-mml-chtml.js", "headers": {"Accept-Encoding": "br"}, "decode": "auto"},
+    {"op": "request", "id": "app-head-none", "method": "HEAD", "path": "/static/js/app.js", "decode": "auto"},
+    {"op": "request", "id": "app-head-gzip", "method": "HEAD", "path": "/static/js/app.js", "headers": {"Accept-Encoding": "gzip"}, "decode": "auto"},
+    {"op": "request", "id": "app-head-br", "method": "HEAD", "path": "/static/js/app.js", "headers": {"Accept-Encoding": "br"}, "decode": "auto"},
+    {"op": "request", "id": "theme-br", "path": "/static/js/theme.js", "headers": {"Accept-Encoding": "br"}, "decode": "auto"}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "pages_index_rate_limit",
+  "about": "The main page allows 10 requests per second per client. The 11th gets 429.",
+  "steps": [
+    {"op": "request", "id": "limit", "method": "HEAD", "path": "/", "repeat": 12}
+  ]
+}

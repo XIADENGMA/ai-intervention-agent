@@ -1,0 +1,28 @@
+{
+  "name": "static_locales_lottie",
+  "about": "Locale catalogs and Lottie animations are JSON files that can come from a precompressed copy.",
+  "steps": [
+    {"op": "request", "id": "en-none", "path": "/static/locales/en.json", "decode": "auto"},
+    {"op": "request", "id": "en-br", "path": "/static/locales/en.json", "headers": {"Accept-Encoding": "br"}, "decode": "auto"},
+    {"op": "request", "id": "en-head-gzip", "method": "HEAD", "path": "/static/locales/en.json", "headers": {"Accept-Encoding": "gzip"}, "decode": "auto"},
+    {"op": "request", "id": "en-head-zstd", "method": "HEAD", "path": "/static/locales/en.json", "headers": {"Accept-Encoding": "zstd"}, "decode": "auto"},
+    {"op": "request", "id": "en-head-deflate", "method": "HEAD", "path": "/static/locales/en.json", "headers": {"Accept-Encoding": "deflate"}, "decode": "auto"},
+    {"op": "request", "id": "zh-cn-head-none", "method": "HEAD", "path": "/static/locales/zh-CN.json", "decode": "auto"},
+    {"op": "request", "id": "zh-cn-head-gzip", "method": "HEAD", "path": "/static/locales/zh-CN.json", "headers": {"Accept-Encoding": "gzip"}, "decode": "auto"},
+    {"op": "request", "id": "zh-cn-head-br", "method": "HEAD", "path": "/static/locales/zh-CN.json", "headers": {"Accept-Encoding": "br"}, "decode": "auto"},
+    {"op": "request", "id": "zh-tw-head-br", "method": "HEAD", "path": "/static/locales/zh-TW.json", "headers": {"Accept-Encoding": "br"}, "decode": "auto"},
+    {"op": "request", "id": "pseudo-head-none", "method": "HEAD", "path": "/static/locales/_pseudo/pseudo.json", "decode": "auto"},
+    {"op": "request", "id": "pseudo-head-gzip", "method": "HEAD", "path": "/static/locales/_pseudo/pseudo.json", "headers": {"Accept-Encoding": "gzip"}, "decode": "auto"},
+    {"op": "request", "id": "pseudo-head-br", "method": "HEAD", "path": "/static/locales/_pseudo/pseudo.json", "headers": {"Accept-Encoding": "br"}, "decode": "auto"},
+    {"op": "request", "id": "hourglass-head-none", "method": "HEAD", "path": "/static/lottie/hourglass.json", "decode": "auto"},
+    {"op": "request", "id": "hourglass-head-gzip", "method": "HEAD", "path": "/static/lottie/hourglass.json", "headers": {"Accept-Encoding": "gzip"}, "decode": "auto"},
+    {"op": "request", "id": "hourglass-head-br", "method": "HEAD", "path": "/static/lottie/hourglass.json", "headers": {"Accept-Encoding": "br"}, "decode": "auto"},
+    {"op": "request", "id": "hourglass-head-zstd", "method": "HEAD", "path": "/static/lottie/hourglass.json", "headers": {"Accept-Encoding": "zstd"}, "decode": "auto"},
+    {"op": "request", "id": "hourglass-range-none", "path": "/static/lottie/hourglass.json", "headers": {"Range": "bytes=0-199"}},
+    {"op": "request", "id": "hourglass-range-gzip", "path": "/static/lottie/hourglass.json", "headers": {"Range": "bytes=0-199", "Accept-Encoding": "gzip"}},
+    {"op": "request", "id": "hourglass-range-br", "path": "/static/lottie/hourglass.json", "headers": {"Range": "bytes=0-199", "Accept-Encoding": "br"}},
+    {"op": "request", "id": "sprout-head-none", "method": "HEAD", "path": "/static/lottie/sprout.json", "decode": "auto"},
+    {"op": "request", "id": "sprout-head-gzip", "method": "HEAD", "path": "/static/lottie/sprout.json", "headers": {"Accept-Encoding": "gzip"}, "decode": "auto"},
+    {"op": "request", "id": "sprout-head-br", "method": "HEAD", "path": "/static/lottie/sprout.json", "headers": {"Accept-Encoding": "br"}, "decode": "auto"}
+  ]
+}

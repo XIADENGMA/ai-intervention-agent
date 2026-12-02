@@ -1,0 +1,28 @@
+{
+  "name": "pages_index_default",
+  "about": "The main page with the default settings: the language follows the browser and the iOS banner is not dismissed.",
+  "normalize_text": [
+    {"pattern": "\\?v=\\d{8}\\b", "replace": "?v=00000000"},
+    {"pattern": "(\"(?:en|pseudo|zh-CN|zh-TW)\": \")\\d{8}(\")", "replace": "${1}00000000${2}"},
+    {"pattern": "(&amp;r=)\\d{8}\\b", "replace": "${1}00000000"},
+    {"pattern": "(data-version=\")\\d{8}(\")", "replace": "${1}00000000${2}"}
+  ],
+  "steps": [
+    {"op": "request", "id": "page", "path": "/", "decode": "auto"},
+    {"op": "request", "id": "head-none", "method": "HEAD", "path": "/", "decode": "auto"},
+    {"op": "request", "id": "head-identity", "method": "HEAD", "path": "/", "headers": {"Accept-Encoding": "identity"}, "decode": "auto"},
+    {"op": "request", "id": "head-gzip", "method": "HEAD", "path": "/", "headers": {"Accept-Encoding": "gzip"}, "decode": "auto"},
+    {"op": "request", "id": "head-br", "method": "HEAD", "path": "/", "headers": {"Accept-Encoding": "br"}, "decode": "auto"},
+    {"op": "sleep", "ms": 1100},
+    {"op": "request", "id": "head-zstd", "method": "HEAD", "path": "/", "headers": {"Accept-Encoding": "zstd"}, "decode": "auto"},
+    {"op": "request", "id": "head-deflate", "method": "HEAD", "path": "/", "headers": {"Accept-Encoding": "deflate"}, "decode": "auto"},
+    {"op": "request", "id": "head-star", "method": "HEAD", "path": "/", "headers": {"Accept-Encoding": "*"}, "decode": "auto"},
+    {"op": "request", "id": "head-br-gzip", "method": "HEAD", "path": "/", "headers": {"Accept-Encoding": "br, gzip"}, "decode": "auto"},
+    {"op": "request", "id": "head-gzip-q-0", "method": "HEAD", "path": "/", "headers": {"Accept-Encoding": "gzip;q=0"}, "decode": "auto"},
+    {"op": "sleep", "ms": 1100},
+    {"op": "request", "id": "head-br-q-0-gzip", "method": "HEAD", "path": "/", "headers": {"Accept-Encoding": "br;q=0, gzip"}, "decode": "auto"},
+    {"op": "request", "id": "head-gzip-deflate-br-zstd", "method": "HEAD", "path": "/", "headers": {"Accept-Encoding": "gzip, deflate, br, zstd"}, "decode": "auto"},
+    {"op": "request", "id": "head-compress", "method": "HEAD", "path": "/", "headers": {"Accept-Encoding": "compress"}, "decode": "auto"},
+    {"op": "request", "id": "gzip", "path": "/", "headers": {"Accept-Encoding": "gzip"}, "decode": "auto"}
+  ]
+}

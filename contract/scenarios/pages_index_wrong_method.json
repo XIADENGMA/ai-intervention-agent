@@ -1,0 +1,20 @@
+{
+  "name": "pages_index_wrong_method",
+  "about": "A method that the main page does not take gets 405. Other names for the page get 404.",
+  "normalize_text": [
+    {"pattern": "\\?v=\\d{8}\\b", "replace": "?v=00000000"},
+    {"pattern": "(\"(?:en|pseudo|zh-CN|zh-TW)\": \")\\d{8}(\")", "replace": "${1}00000000${2}"},
+    {"pattern": "(&amp;r=)\\d{8}\\b", "replace": "${1}00000000"},
+    {"pattern": "(data-version=\")\\d{8}(\")", "replace": "${1}00000000${2}"}
+  ],
+  "steps": [
+    {"op": "request", "id": "post", "method": "POST", "path": "/"},
+    {"op": "request", "id": "put", "method": "PUT", "path": "/"},
+    {"op": "request", "id": "delete", "method": "DELETE", "path": "/"},
+    {"op": "request", "id": "patch", "method": "PATCH", "path": "/"},
+    {"op": "request", "id": "post-json", "method": "POST", "path": "/", "headers": {"Accept": "application/json"}},
+    {"op": "sleep", "ms": 1100},
+    {"op": "request", "id": "index-html", "path": "/index.html"},
+    {"op": "request", "id": "empty-query", "method": "HEAD", "path": "/?"}
+  ]
+}

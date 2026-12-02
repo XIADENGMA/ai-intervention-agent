@@ -1,0 +1,14 @@
+{
+  "name": "static_sounds",
+  "about": "Sound files are served with a download name that holds non-ASCII text, and they accept ranges.",
+  "steps": [
+    {"op": "request", "id": "wav-none", "path": "/sounds/deng.wav", "decode": "auto"},
+    {"op": "request", "id": "wav-gzip-br", "path": "/sounds/deng.wav", "headers": {"Accept-Encoding": "gzip, br"}, "decode": "auto"},
+    {"op": "request", "id": "wav-head", "method": "HEAD", "path": "/sounds/deng.wav"},
+    {"op": "request", "id": "mp3-none", "path": "/sounds/deng%5B%E5%99%94%5D.mp3", "decode": "auto"},
+    {"op": "request", "id": "mp3-gzip-br", "path": "/sounds/deng%5B%E5%99%94%5D.mp3", "headers": {"Accept-Encoding": "gzip, br"}, "decode": "auto"},
+    {"op": "request", "id": "mp3-head", "method": "HEAD", "path": "/sounds/deng%5B%E5%99%94%5D.mp3"},
+    {"op": "request", "id": "mp3-range", "path": "/sounds/deng%5B%E5%99%94%5D.mp3", "headers": {"Range": "bytes=0-99"}},
+    {"op": "request", "id": "wav-range-tail", "path": "/sounds/deng.wav", "headers": {"Range": "bytes=-50"}}
+  ]
+}

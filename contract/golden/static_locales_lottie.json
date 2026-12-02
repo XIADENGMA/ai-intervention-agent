@@ -1,0 +1,1554 @@
+{
+  "scenario": "static_locales_lottie",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "en-none",
+      "request": {
+        "method": "GET",
+        "path": "/static/locales/en.json"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=en.json",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "page": {
+              "noContent": {
+                "title": "Waiting for your AI",
+                "description": "A new question shows up here as soon as it arrives.",
+                "newTasks": "Received {count, plural, one {# new question} other {# new questions}}"
+              },
+              "countdown": "{seconds, plural, one {#s until auto-reply} other {#s until auto-reply}}",
+              "loading": "Loading…",
+              "dragDrop": "Drop images here",
+              "dragFormat": "Supports JPG, PNG, GIF, WEBP, BMP",
+              "cancel": "Cancel",
+              "insert": "Insert",
+              "codePastePlaceholder": "Paste code here…",
+              "codePasteHint": "The browser blocks automatic clipboard access. Paste your code below (on iOS, long-press and choose Paste), then tap Insert.",
+              "feedbackPlaceholder": "Type your reply…",
+              "unsentText": {
+                "message": "This question has ended. Your text was not sent:",
+                "restore": "Restore",
+                "dismiss": "Discard"
+              },
+              "feedbackTextareaAriaLabel": "Your reply",
+              "codePasteTextareaAriaLabel": "Paste code to insert",
+              "themeToggle": "Toggle theme",
+              "settingsBtn": "Settings",
+              "settingsBtnAriaLabel": "Open settings",
+              "taskList": "Question list",
+              "taskTabCopyHint": "Double-click to copy ID · Shift+double-click to copy link",
+              "closeWebUI": "Stop service",
+              "clearAllImages": "Clear all images",
+              "clearAllShort": "Clear all",
+              "closeCodePaste": "Close",
+              "imagePreview": "Image preview",
+              "imageEnlarge": "View larger image",
+              "imageEnlargeNamed": "View larger image: {{name}}",
+              "optionsPin": "Pin options",
+              "optionsPinHint": "Keep the options in view at the bottom of the window. Turn off to place them at the end of the message.",
+              "optionsResize": "Resize options panel",
+              "optionsResizeHint": "Drag to resize, or press ↑ ↓. Double-click to reset.",
+              "closeSettings": "Close settings",
+              "versionLinkTitle": "Open AI Intervention Agent on GitHub",
+              "sseStatus": {
+                "label": "Live",
+                "labelDisconnected": "Offline",
+                "connected": "Connected. Live updates are on.",
+                "reconnecting": "Reconnecting…",
+                "disconnected": "Disconnected. Retrying automatically."
+              },
+              "iosA2hs": {
+                "title": "Add to your Home Screen",
+                "desc": "Tap Share, then Add to Home Screen",
+                "dismissTitle": "Dismiss",
+                "dismissAriaLabel": "Dismiss this hint"
+              },
+              "imageCountPrefix": "Selected",
+              "imageCountSuffix": "images",
+              "insertCodeTitle": "Insert code",
+              "insertCodeBtn": "Insert code",
+              "uploadImageBtn": "Upload image",
+              "submitFeedbackBtn": "Send reply",
+              "closeNotification": "Close notification",
+              "removeImage": "Remove image",
+              "copyCode": "Copy code",
+              "copied": "Copied",
+              "copyFailed": "Copy failed",
+              "skipToContent": "Skip to content"
+            },
+            "feedback": {
+              "byteCounter": "{{size}} bytes"
+            },
+            "settings": {
+              "main": "Settings",
+              "notifications": "Notifications",
+              "desktopSection": "Desktop notifications",
+              "soundSection": "Sound and vibration",
+              "barkSection": "Bark push (iPhone)",
+              "statusSection": "Notification check",
+              "testDesktopBtn": "Test notification",
+              "testBarkBtn": "Test push",
+              "resetBtn": "Reset notification settings",
+              "resetConfirm": "Reset the notification settings to their defaults? Bark is switched off, but its Device Key and server address are kept. Reply settings stay as they are. This browser's custom sound is removed. The settings live on the server, so other browsers and the VS Code panel get the change too.",
+              "resetCancelled": "Notification reset cancelled",
+              "resetFeedbackConfirm": "Reset the reply settings to their defaults? This covers the auto-reply countdown and text, the wording from the 2nd auto-reply and what happens after the last sentence, the text added to every reply, and the different text for some questions. It also resets three settings that this page does not show: the maximum wait, the skill folders and the local image folders. Every open page and VS Code panel gets the change.",
+              "resetFeedbackCancelled": "Reply reset cancelled",
+              "configSection": "General",
+              "shortcutsSection": "Keyboard shortcuts",
+              "enableNotify": "Get notifications",
+              "desktopNotify": "Show desktop notifications",
+              "autoPermission": "Ask for browser permission automatically",
+              "soundNotify": "Play a sound",
+              "muteMode": "Mute",
+              "volumeControl": "Volume",
+              "customSound": {
+                "label": "Custom sound",
+                "upload": "Upload audio",
+                "uploadTitle": "Up to 700 KB and 30 seconds. mp3, wav, ogg, m4a or flac.",
+                "test": "Test",
+                "clear": "Remove",
+                "uploaded": "Using your custom sound",
+                "notUploaded": "Using the default sound",
+                "errors": {
+                  "generic": "Audio upload failed. Try another file.",
+                  "invalidMime": "Unsupported audio format. Use mp3, wav, ogg, m4a, or flac.",
+                  "tooLarge": "Audio file too large (max 700 KB).",
+                  "readFailed": "Could not read the audio file. Try again.",
+                  "storageFailed": "Browser storage is full or turned off. The audio cannot be saved.",
+                  "decodeFailed": "This audio file cannot be played. Try another.",
+                  "durationTooLong": "Audio is too long (max 30 seconds)."
+                }
+              },
+              "vibration": "Vibrate on phones",
+              "enableBark": "Send Bark pushes",
+              "barkUrl": "Server address",
+              "barkDeviceKey": "Device Key",
+              "barkIconUrl": "Icon address (optional)",
+              "barkAction": "When you tap the push",
+              "barkActionNone": "Do nothing",
+              "barkActionUrl": "Open a link",
+              "barkActionCopy": "Copy the text",
+              "barkDeviceKeyPlaceholder": "Paste your Device Key",
+              "barkDeviceKeyHint": "In the Bark app on your iPhone, look at the sample address on the home screen. The part after the domain is your Device Key (https://api.day.app/YOUR_KEY/…).",
+              "barkDeviceKeyShow": "Show Device Key",
+              "barkDeviceKeyHide": "Hide Device Key",
+              "barkUrlTemplate": "Link to open",
+              "barkUrlTemplatePlaceholder": "http://ai.local:8080/?task_id={task_id}",
+              "barkUrlTemplateHint": "Used when you tap the push and the action is Open a link. You can write {task_id}, {event_id} and {base_url}. A placeholder that does not exist is left as written.",
+              "barkOptionsSummary": "More options",
+              "barkSectionConnection": "Server and tap",
+              "barkSectionAlert": "Alert",
+              "barkSectionContent": "Content",
+              "barkSectionHistory": "History and lifetime",
+              "barkLevel": "Alert level",
+              "barkLevelDefault": "Default (Active)",
+              "barkLevelActive": "Active",
+              "barkLevelTimeSensitive": "Time-sensitive",
+              "barkLevelPassive": "Passive",
+              "barkLevelCritical": "Critical",
+              "barkLevelHint": "Active (default) lights the screen and plays a sound. Time-sensitive can break through Focus. Passive joins the list with no light and no sound. Critical rings even in silent mode, and needs Critical Alerts allowed for Bark in iOS.",
+              "barkVolume": "Critical alert volume",
+              "barkVolumeHint": "0 to 10. Used only at the Critical level.",
+              "barkSound": "Sound",
+              "barkSoundPlaceholder": "minuet",
+              "barkSoundHint": "A sound name from the Bark app (letters, digits, dots, hyphens and underscores; 64 characters at most). Leave it empty to use the sound chosen in the app.",
+              "barkCall": "Ring for 30 seconds",
+              "barkCallHint": "The sound repeats for about 30 seconds instead of once.",
+              "barkSubtitle": "Subtitle",
+              "barkSubtitleHint": "Shown under the title. 100 characters at most.",
+              "barkGroup": "Group",
+              "barkGroupHint": "Pushes with the same group stack together in the list. 100 characters at most.",
+              "barkImage": "Image URL",
+              "barkImagePlaceholder": "https://example.com/picture.png",
+              "barkImageHint": "A picture shown in the push. Use an http or https address. Bark waits 10 seconds to download it.",
+              "barkMarkdown": "Show the whole question",
+              "barkMarkdownHint": "Shows the full question, formatted, instead of a 100-character summary. It is cut to about 3 KB so the push fits Apple's 4096-byte limit.",
+              "barkIsArchive": "Save to the Bark history",
+              "barkIsArchiveDefault": "Default",
+              "barkIsArchiveAlways": "Always",
+              "barkIsArchiveNever": "Never",
+              "barkIsArchiveHint": "Default follows the setting in the Bark app.",
+              "barkTtl": "Keep in the history for (seconds)",
+              "barkTtlHint": "Up to 31,536,000 seconds (one year). 0 lets the Bark app decide.",
+              "barkRetract": "Remove the push when the question ends",
+              "barkRetractHint": "When the question is answered, times out or is cancelled, a silent push removes the notification and its Bark history entry. It needs Bark 1.5.2 or later, bark-server 2.2.5 or later and Background App Refresh for Bark. An older server leaves an empty message. iOS can delay or drop a silent push, so this can fail. The test push is never removed.",
+              "baseUrlStatusTitle": "Can your phone open this page?",
+              "baseUrlStatusOk": "Your phone can open this page from the push ({url}).",
+              "baseUrlStatusLoopback": "The link in the push points to this computer ({url}). A phone would open itself, so the link fails.",
+              "baseUrlStatusUnreachable": "No address that your phone can reach was found. The push will have no link.",
+              "baseUrlSuggestLan": "Put the address below in web_ui.external_base_url, or set network_security.bind_interface to 0.0.0.0 or this computer's LAN IP.",
+              "baseUrlSuggestNoLan": "No usable LAN address was found. You may be offline, or a VPN blocks the network. Set web_ui.external_base_url to an address your phone can reach, for example https://ai.example.com.",
+              "baseUrlCopyLan": "Copy LAN address",
+              "baseUrlCopied": "Copied",
+              "baseUrlRecheck": "Re-check",
+              "browserSupport": "Browser supports desktop notifications:",
+              "secureContext": "Secure connection (HTTPS or localhost):",
+              "notifyPermission": "Notification permission:",
+              "audioStatus": "Sound:",
+              "detecting": "Detecting…",
+              "language": "Interface language",
+              "langAuto": "Auto-detect",
+              "langZhCN": "简体中文",
+              "langZhTW": "繁體中文",
+              "configPath": "Config file",
+              "openConfigInIde": "Open the config file in an editor",
+              "openConfigInIdeReady": "Open with {editor}",
+              "openConfigInIdeRequesting": "Opening…",
+              "openConfigInIdeOpened": "Opened with {editor}.",
+              "openConfigInIdeFailed": "Could not open the config file.",
+              "openConfigInIdeUnavailable": "No editor is available.",
+              "openConfigInIdeNoEditor": "No supported editor found (Cursor, VS Code, Sublime and others). Install one and add its command line tool to PATH.",
+              "openConfigInIdeRemoteBlocked": "For safety, you can open the file in an editor only on the computer that runs the service.",
+              "shortcutSubmit": "Send reply:",
+              "shortcutInsertCode": "Insert code:",
+              "shortcutPasteImage": "Paste image:",
+              "shortcutUploadImage": "Upload image:",
+              "shortcutClearImage": "Clear images:",
+              "shortcutsFullHelpHint": "Press Ctrl+/ (Cmd+/ on macOS), or ? outside a text box, to see more shortcuts.",
+              "feedbackTitle": "Replies",
+              "autoResubmitTimeout": "Auto-reply countdown (seconds)",
+              "autoResubmitTimeoutHint": "If you do not reply, a reply is sent when the countdown ends, so the AI request does not time out. 10 to 3600 seconds. 0 turns it off.",
+              "resubmitPrompt": "Auto-reply text",
+              "resubmitPromptHint": "Sent to the AI when the countdown ends.",
+              "submitMode": "Send shortcut",
+              "submitModeCtrlEnter": "Ctrl/Cmd+Enter to send",
+              "submitModeEnter": "Enter to send",
+              "submitModeHint": "With Enter to send, Shift+Enter adds a new line. Saved in this browser only.",
+              "promptSuffix": "Text added to every reply",
+              "promptSuffixHint": "Text added to the end of each reply you send.",
+              "followupsSummary": "Wording from the 2nd auto-reply",
+              "followupsIntro": "If you keep not replying, the 1st auto-reply uses the text above. The 2nd, 3rd and later ones use these sentences in order. With no sentences here, every auto-reply uses the text above. When you reply, the count starts again.",
+              "resubmitMode": "After the last sentence",
+              "resubmitModeEscalate": "Repeat the last one",
+              "resubmitModeRotate": "Start over",
+              "resubmitModeHint": "What later auto-replies say once the list is used up. Keeping the last sentence suits a request that gets firmer. Starting again goes through the whole list once more.",
+              "followupRound": "Auto-reply {{number}}",
+              "followupPlaceholder": "What the AI reads this time",
+              "followupMoveUp": "Move auto-reply {{number}} up",
+              "followupMoveDown": "Move auto-reply {{number}} down",
+              "followupRemove": "Remove auto-reply {{number}}",
+              "followupAdd": "Add a sentence",
+              "followupEmpty": "No extra sentences. Every auto-reply uses the text above.",
+              "presetsSummary": "Different text for some questions",
+              "presetsIntro": "The first rule that matches a question sets the text added to your reply. A rule matches when its task phase and tab name equal those of the question. Leave one empty to match any. If no rule matches, the text above is used. Capital letters and spaces at the ends do not matter.",
+              "presetLine": "Rule {{number}}",
+              "presetPhase": "Task phase",
+              "presetPhasePlaceholder": "Any phase",
+              "presetLabel": "Tab name",
+              "presetLabelPlaceholder": "Any tab name",
+              "presetSuffix": "Added text",
+              "presetSuffixPlaceholder": "Nothing added",
+              "presetMoveUp": "Move rule {{number}} up",
+              "presetMoveDown": "Move rule {{number}} down",
+              "presetRemove": "Remove rule {{number}}",
+              "presetAdd": "Add a rule",
+              "presetEmpty": "No rules. Every reply gets the text above.",
+              "promptListCount": "{{count}} of {{max}}",
+              "resetFeedbackConfig": "Reset reply settings",
+              "feedbackConfigSaved": "Reply settings saved",
+              "feedbackConfigReset": "Reply settings reset",
+              "feedbackConfigSaveFailed": "Could not save the reply settings",
+              "feedbackConfigResetFailed": "Could not reset the reply settings",
+              "notificationConfigSaveFailed": "Could not save the notification settings. Try again.",
+              "configNotPersisted": "Applied, but not written to the config file: it cannot be parsed. Fix the file, then save again."
+            },
+            "status": {
+              "loadFailed": "Could not load the question. Refresh the page.",
+              "codeInserted": "Code inserted",
+              "clipboardFailed": "Cannot read the clipboard. Paste your code below.",
+              "clipboardHttp": "This page does not use HTTPS, so the browser may block the clipboard. Paste your code below.",
+              "clipboardDenied": "The browser blocked clipboard access. Paste your code below.",
+              "clipboardEmpty": "The clipboard is empty. Paste your code below.",
+              "clipboardTimeout": "The clipboard did not respond in time. Paste your code below.",
+              "clipboardNoText": "The clipboard has no text to insert. Paste your code below.",
+              "clipboardDefault": "The browser blocks automatic clipboard access. Paste your code below.",
+              "submitEmpty": "Type a reply, pick an option, or add an image",
+              "submitting": "Sending…",
+              "submitFailed": "Could not send. Try again.",
+              "switchFailed": "Could not switch. Try again.",
+              "networkError": "Network error. Retry.",
+              "requestTimeout": "Request timed out. Retry.",
+              "networkOffline": "No connection. Check your network.",
+              "serverResponseInvalid": "The server sent something unreadable. Try again.",
+              "uiRenderingError": "The page failed to display. Refresh it.",
+              "unauthorized": "The server refused this visit (401 or 403). What you typed is still here: copy it first. Then check the network access settings in the config file (network_security) and refresh the page.",
+              "signInEnded": "Your sign-in has ended. What you typed is still here: copy it, then refresh the page to sign in again.",
+              "serviceUnavailable": "The service is not available right now. Try again shortly.",
+              "badGateway": "Cannot reach the backend service. Try again shortly.",
+              "serviceOverloaded": "The service is busy or under maintenance. Try again shortly.",
+              "gatewayTimeout": "The backend service took too long to answer. Try again shortly.",
+              "closingWebUI": "Stopping service…",
+              "closedTitle": "Service stopped",
+              "closedHint": "The service has stopped. You can close this tab.",
+              "closeFailed": "Could not stop the service. Refreshing the page…",
+              "closeUIFailed": "The stop request failed. Refreshing the page…",
+              "enableBarkFirst": "Turn on Bark push first",
+              "configureBark": "Enter the Device Key first",
+              "sendingBark": "Sending a test push…",
+              "barkFailed": "Could not send the Bark push",
+              "barkTestFailed": "Test push failed: {{reason}}",
+              "barkSoundInvalid": "The sound name must start with a letter or a digit, and may then have letters, digits, dots, hyphens and underscores (64 characters at most). The old value is kept.",
+              "barkImageInvalid": "The image address must start with http:// or https://, have no spaces and be 2048 characters or shorter. The old value is kept.",
+              "maxImages": "You can add up to {count, plural, one {# image} other {# images}}",
+              "imageDuplicate": "This image is already added",
+              "imageError": "Image processing failed: {{reason}}",
+              "imageUndecodable": "This image cannot be read. The file may be damaged.",
+              "sizeLabelKB": "{{name}} ({{size}} KB)",
+              "imageDimensionsLabel": "{{name}} ({{width}} × {{height}} px)",
+              "processing": "Processing…",
+              "processingBatch": "Processing {count, plural, one {# file} other {# files}}…",
+              "processProgress": "Progress: {{done}}/{{total}}",
+              "clipboardAdded": "Added {count, plural, one {# image} other {# images}} from clipboard",
+              "noFileAPI": "This browser cannot read files, so some features will not work. Use a newer browser.",
+              "noCanvas": "This browser cannot compress images, so compression is turned off.",
+              "imageInitFailed": "Image features did not start. Refresh the page.",
+              "enterCode": "Type some code first",
+              "testNotifySent": "Test notification sent",
+              "testNotifyFailed": "Test notification failed",
+              "testNotifyNotShown": "No desktop notification appeared. In Settings, turn on “Get notifications” and “Show desktop notifications”, and make sure your browser allows notifications for this site.",
+              "testNotifyTitle": "Notification test",
+              "testNotifyBody": "Test notification. If you see it, notifications work.",
+              "waiting": "Waiting",
+              "copied": "Copied",
+              "copyFailed": "Copy failed",
+              "batchComplete": "Processed {{total}} files, {{successful}} succeeded",
+              "batchFailed": "None of the {{total}} files could be added: {{reasons}}",
+              "fileProcessSuccess": "Processed {{filename}}",
+              "fileProcessFailed": "Failed to process {{filename}}: {{reason}}",
+              "notifFallbackPermDenied": "Your browser blocked notifications for this site, so they show only in the page. To get desktop notifications, allow them in the browser's site settings.",
+              "notifFallbackPermDefault": "Desktop notifications are not allowed yet, so they show only in the page. Click anywhere and your browser will ask.",
+              "notifFallbackPermDisabled": "Your browser has not allowed notifications for this site, and “Ask for browser permission automatically” is off in Settings, so they show only in the page. Turn that setting on, or allow them in the browser's site settings.",
+              "notifFallbackUnsupported": "This browser cannot show desktop notifications, so they appear only in the page.",
+              "notifFallbackInsecure": "Your browser allows desktop notifications only on https:// or localhost pages. This page is neither, so notifications show only in the page.",
+              "configChangedReload": "The config file changed. Refresh the page to see the latest content.",
+              "barkTestOpened": "You opened the Bark test push, and the page loaded fine."
+            },
+            "validation": {
+              "invalidFile": "This file cannot be recognized",
+              "unsupportedFormat": "Unsupported file format: {{type}}",
+              "fileTooSmall": "The file is too small ({{size}} bytes). It may be empty or damaged.",
+              "fileSizeExceeded": "The file is too large: {{actual}} MB. The limit is {{limit}} MB",
+              "fileNameTooLong": "File name too long",
+              "filenameEmpty": "File name is empty",
+              "filenameIllegalChars": "File name contains illegal characters",
+              "filenamePathTraversal": "The file name contains path characters that are not allowed",
+              "suspiciousExt": "This type of file is not allowed: {{ext}}",
+              "maskedExecutable": "This file looks like an executable that was renamed. It was refused"
+            },
+            "env": {
+              "supported": "Supported",
+              "supportedLimited": "Partly (connection not secure)",
+              "notSupported": "Not supported",
+              "secure": "Yes",
+              "secureOrigin": "Yes ({{origin}})",
+              "insecure": "No. The browser will not show notifications",
+              "insecureOrigin": "No ({{origin}}). The browser will not show notifications",
+              "unknown": "Unknown",
+              "permLimited": "Cannot ask (connection not secure)",
+              "permGranted": "Allowed",
+              "permDenied": "Blocked. Allow this site in the browser settings",
+              "permNotRequested": "Not asked yet",
+              "audioRunning": "Ready",
+              "audioPaused": "Waiting (click the page once)",
+              "audioClosed": "Closed",
+              "audioUnavailable": "Unavailable"
+            },
+            "notify": {
+              "testTitle": "Test notification",
+              "testBody": "Test notification. If you see it, your settings work.",
+              "titleFlash": "[Notification] {{message}}",
+              "newTask": "New question: {id}"
+            },
+            "theme": {
+              "auto": "Theme: Auto (follow system)",
+              "light": "Theme: Light",
+              "dark": "Theme: Dark"
+            },
+            "shortcuts": {
+              "helpTitle": "Keyboard shortcuts",
+              "helpSubtitle": "Press Ctrl+/ (Cmd+/ on macOS), or ? outside a text box, to open this panel",
+              "helpEscHint": "Press Esc or click outside to close",
+              "submitFeedback": "Send reply",
+              "openSettings": "Open settings",
+              "showHelp": "Show this help",
+              "toggleTheme": "Toggle theme",
+              "nextTask": "Next question",
+              "prevTask": "Previous question",
+              "closeModal": "Close a dialog or panel",
+              "submitCtrlEnter": "Send reply (default)",
+              "submitEnter": "Send reply (when Enter sends)",
+              "newline": "New line (when Enter sends)",
+              "notifyTitle": "Keyboard shortcuts",
+              "notifyBody": "{{mod}}+Enter send · {{mod}}+, settings · {{mod}}+/ help · T theme · [ / ] switch question · Esc close (full list in the browser console)"
+            },
+            "aiia": {
+              "state": {
+                "loading": {
+                  "title": "Loading…",
+                  "message": "Fetching latest content…"
+                },
+                "empty": {
+                  "title": "No content yet",
+                  "message": {
+                    "default": "Waiting for the next question from your AI.",
+                    "filtered": "No results match current filters."
+                  }
+                },
+                "error": {
+                  "title": "Something went wrong",
+                  "message": {
+                    "network": "Network unavailable. Check your connection.",
+                    "server_500": "The server returned an error. Try again later.",
+                    "timeout": "Request timed out. The server may be busy.",
+                    "unknown": "An unexpected error occurred."
+                  },
+                  "action": {
+                    "retry": "Retry",
+                    "open_log": "Open log",
+                    "copy_diagnostics": "Copy diagnostics"
+                  }
+                }
+              },
+              "slash": {
+                "listLabel": "Skills and commands",
+                "kindCommand": "command"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "en-br",
+      "request": {
+        "method": "GET",
+        "path": "/static/locales/en.json",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=en.json.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "page": {
+              "noContent": {
+                "title": "Waiting for your AI",
+                "description": "A new question shows up here as soon as it arrives.",
+                "newTasks": "Received {count, plural, one {# new question} other {# new questions}}"
+              },
+              "countdown": "{seconds, plural, one {#s until auto-reply} other {#s until auto-reply}}",
+              "loading": "Loading…",
+              "dragDrop": "Drop images here",
+              "dragFormat": "Supports JPG, PNG, GIF, WEBP, BMP",
+              "cancel": "Cancel",
+              "insert": "Insert",
+              "codePastePlaceholder": "Paste code here…",
+              "codePasteHint": "The browser blocks automatic clipboard access. Paste your code below (on iOS, long-press and choose Paste), then tap Insert.",
+              "feedbackPlaceholder": "Type your reply…",
+              "unsentText": {
+                "message": "This question has ended. Your text was not sent:",
+                "restore": "Restore",
+                "dismiss": "Discard"
+              },
+              "feedbackTextareaAriaLabel": "Your reply",
+              "codePasteTextareaAriaLabel": "Paste code to insert",
+              "themeToggle": "Toggle theme",
+              "settingsBtn": "Settings",
+              "settingsBtnAriaLabel": "Open settings",
+              "taskList": "Question list",
+              "taskTabCopyHint": "Double-click to copy ID · Shift+double-click to copy link",
+              "closeWebUI": "Stop service",
+              "clearAllImages": "Clear all images",
+              "clearAllShort": "Clear all",
+              "closeCodePaste": "Close",
+              "imagePreview": "Image preview",
+              "imageEnlarge": "View larger image",
+              "imageEnlargeNamed": "View larger image: {{name}}",
+              "optionsPin": "Pin options",
+              "optionsPinHint": "Keep the options in view at the bottom of the window. Turn off to place them at the end of the message.",
+              "optionsResize": "Resize options panel",
+              "optionsResizeHint": "Drag to resize, or press ↑ ↓. Double-click to reset.",
+              "closeSettings": "Close settings",
+              "versionLinkTitle": "Open AI Intervention Agent on GitHub",
+              "sseStatus": {
+                "label": "Live",
+                "labelDisconnected": "Offline",
+                "connected": "Connected. Live updates are on.",
+                "reconnecting": "Reconnecting…",
+                "disconnected": "Disconnected. Retrying automatically."
+              },
+              "iosA2hs": {
+                "title": "Add to your Home Screen",
+                "desc": "Tap Share, then Add to Home Screen",
+                "dismissTitle": "Dismiss",
+                "dismissAriaLabel": "Dismiss this hint"
+              },
+              "imageCountPrefix": "Selected",
+              "imageCountSuffix": "images",
+              "insertCodeTitle": "Insert code",
+              "insertCodeBtn": "Insert code",
+              "uploadImageBtn": "Upload image",
+              "submitFeedbackBtn": "Send reply",
+              "closeNotification": "Close notification",
+              "removeImage": "Remove image",
+              "copyCode": "Copy code",
+              "copied": "Copied",
+              "copyFailed": "Copy failed",
+              "skipToContent": "Skip to content"
+            },
+            "feedback": {
+              "byteCounter": "{{size}} bytes"
+            },
+            "settings": {
+              "main": "Settings",
+              "notifications": "Notifications",
+              "desktopSection": "Desktop notifications",
+              "soundSection": "Sound and vibration",
+              "barkSection": "Bark push (iPhone)",
+              "statusSection": "Notification check",
+              "testDesktopBtn": "Test notification",
+              "testBarkBtn": "Test push",
+              "resetBtn": "Reset notification settings",
+              "resetConfirm": "Reset the notification settings to their defaults? Bark is switched off, but its Device Key and server address are kept. Reply settings stay as they are. This browser's custom sound is removed. The settings live on the server, so other browsers and the VS Code panel get the change too.",
+              "resetCancelled": "Notification reset cancelled",
+              "resetFeedbackConfirm": "Reset the reply settings to their defaults? This covers the auto-reply countdown and text, the wording from the 2nd auto-reply and what happens after the last sentence, the text added to every reply, and the different text for some questions. It also resets three settings that this page does not show: the maximum wait, the skill folders and the local image folders. Every open page and VS Code panel gets the change.",
+              "resetFeedbackCancelled": "Reply reset cancelled",
+              "configSection": "General",
+              "shortcutsSection": "Keyboard shortcuts",
+              "enableNotify": "Get notifications",
+              "desktopNotify": "Show desktop notifications",
+              "autoPermission": "Ask for browser permission automatically",
+              "soundNotify": "Play a sound",
+              "muteMode": "Mute",
+              "volumeControl": "Volume",
+              "customSound": {
+                "label": "Custom sound",
+                "upload": "Upload audio",
+                "uploadTitle": "Up to 700 KB and 30 seconds. mp3, wav, ogg, m4a or flac.",
+                "test": "Test",
+                "clear": "Remove",
+                "uploaded": "Using your custom sound",
+                "notUploaded": "Using the default sound",
+                "errors": {
+                  "generic": "Audio upload failed. Try another file.",
+                  "invalidMime": "Unsupported audio format. Use mp3, wav, ogg, m4a, or flac.",
+                  "tooLarge": "Audio file too large (max 700 KB).",
+                  "readFailed": "Could not read the audio file. Try again.",
+                  "storageFailed": "Browser storage is full or turned off. The audio cannot be saved.",
+                  "decodeFailed": "This audio file cannot be played. Try another.",
+                  "durationTooLong": "Audio is too long (max 30 seconds)."
+                }
+              },
+              "vibration": "Vibrate on phones",
+              "enableBark": "Send Bark pushes",
+              "barkUrl": "Server address",
+              "barkDeviceKey": "Device Key",
+              "barkIconUrl": "Icon address (optional)",
+              "barkAction": "When you tap the push",
+              "barkActionNone": "Do nothing",
+              "barkActionUrl": "Open a link",
+              "barkActionCopy": "Copy the text",
+              "barkDeviceKeyPlaceholder": "Paste your Device Key",
+              "barkDeviceKeyHint": "In the Bark app on your iPhone, look at the sample address on the home screen. The part after the domain is your Device Key (https://api.day.app/YOUR_KEY/…).",
+              "barkDeviceKeyShow": "Show Device Key",
+              "barkDeviceKeyHide": "Hide Device Key",
+              "barkUrlTemplate": "Link to open",
+              "barkUrlTemplatePlaceholder": "http://ai.local:8080/?task_id={task_id}",
+              "barkUrlTemplateHint": "Used when you tap the push and the action is Open a link. You can write {task_id}, {event_id} and {base_url}. A placeholder that does not exist is left as written.",
+              "barkOptionsSummary": "More options",
+              "barkSectionConnection": "Server and tap",
+              "barkSectionAlert": "Alert",
+              "barkSectionContent": "Content",
+              "barkSectionHistory": "History and lifetime",
+              "barkLevel": "Alert level",
+              "barkLevelDefault": "Default (Active)",
+              "barkLevelActive": "Active",
+              "barkLevelTimeSensitive": "Time-sensitive",
+              "barkLevelPassive": "Passive",
+              "barkLevelCritical": "Critical",
+              "barkLevelHint": "Active (default) lights the screen and plays a sound. Time-sensitive can break through Focus. Passive joins the list with no light and no sound. Critical rings even in silent mode, and needs Critical Alerts allowed for Bark in iOS.",
+              "barkVolume": "Critical alert volume",
+              "barkVolumeHint": "0 to 10. Used only at the Critical level.",
+              "barkSound": "Sound",
+              "barkSoundPlaceholder": "minuet",
+              "barkSoundHint": "A sound name from the Bark app (letters, digits, dots, hyphens and underscores; 64 characters at most). Leave it empty to use the sound chosen in the app.",
+              "barkCall": "Ring for 30 seconds",
+              "barkCallHint": "The sound repeats for about 30 seconds instead of once.",
+              "barkSubtitle": "Subtitle",
+              "barkSubtitleHint": "Shown under the title. 100 characters at most.",
+              "barkGroup": "Group",
+              "barkGroupHint": "Pushes with the same group stack together in the list. 100 characters at most.",
+              "barkImage": "Image URL",
+              "barkImagePlaceholder": "https://example.com/picture.png",
+              "barkImageHint": "A picture shown in the push. Use an http or https address. Bark waits 10 seconds to download it.",
+              "barkMarkdown": "Show the whole question",
+              "barkMarkdownHint": "Shows the full question, formatted, instead of a 100-character summary. It is cut to about 3 KB so the push fits Apple's 4096-byte limit.",
+              "barkIsArchive": "Save to the Bark history",
+              "barkIsArchiveDefault": "Default",
+              "barkIsArchiveAlways": "Always",
+              "barkIsArchiveNever": "Never",
+              "barkIsArchiveHint": "Default follows the setting in the Bark app.",
+              "barkTtl": "Keep in the history for (seconds)",
+              "barkTtlHint": "Up to 31,536,000 seconds (one year). 0 lets the Bark app decide.",
+              "barkRetract": "Remove the push when the question ends",
+              "barkRetractHint": "When the question is answered, times out or is cancelled, a silent push removes the notification and its Bark history entry. It needs Bark 1.5.2 or later, bark-server 2.2.5 or later and Background App Refresh for Bark. An older server leaves an empty message. iOS can delay or drop a silent push, so this can fail. The test push is never removed.",
+              "baseUrlStatusTitle": "Can your phone open this page?",
+              "baseUrlStatusOk": "Your phone can open this page from the push ({url}).",
+              "baseUrlStatusLoopback": "The link in the push points to this computer ({url}). A phone would open itself, so the link fails.",
+              "baseUrlStatusUnreachable": "No address that your phone can reach was found. The push will have no link.",
+              "baseUrlSuggestLan": "Put the address below in web_ui.external_base_url, or set network_security.bind_interface to 0.0.0.0 or this computer's LAN IP.",
+              "baseUrlSuggestNoLan": "No usable LAN address was found. You may be offline, or a VPN blocks the network. Set web_ui.external_base_url to an address your phone can reach, for example https://ai.example.com.",
+              "baseUrlCopyLan": "Copy LAN address",
+              "baseUrlCopied": "Copied",
+              "baseUrlRecheck": "Re-check",
+              "browserSupport": "Browser supports desktop notifications:",
+              "secureContext": "Secure connection (HTTPS or localhost):",
+              "notifyPermission": "Notification permission:",
+              "audioStatus": "Sound:",
+              "detecting": "Detecting…",
+              "language": "Interface language",
+              "langAuto": "Auto-detect",
+              "langZhCN": "简体中文",
+              "langZhTW": "繁體中文",
+              "configPath": "Config file",
+              "openConfigInIde": "Open the config file in an editor",
+              "openConfigInIdeReady": "Open with {editor}",
+              "openConfigInIdeRequesting": "Opening…",
+              "openConfigInIdeOpened": "Opened with {editor}.",
+              "openConfigInIdeFailed": "Could not open the config file.",
+              "openConfigInIdeUnavailable": "No editor is available.",
+              "openConfigInIdeNoEditor": "No supported editor found (Cursor, VS Code, Sublime and others). Install one and add its command line tool to PATH.",
+              "openConfigInIdeRemoteBlocked": "For safety, you can open the file in an editor only on the computer that runs the service.",
+              "shortcutSubmit": "Send reply:",
+              "shortcutInsertCode": "Insert code:",
+              "shortcutPasteImage": "Paste image:",
+              "shortcutUploadImage": "Upload image:",
+              "shortcutClearImage": "Clear images:",
+              "shortcutsFullHelpHint": "Press Ctrl+/ (Cmd+/ on macOS), or ? outside a text box, to see more shortcuts.",
+              "feedbackTitle": "Replies",
+              "autoResubmitTimeout": "Auto-reply countdown (seconds)",
+              "autoResubmitTimeoutHint": "If you do not reply, a reply is sent when the countdown ends, so the AI request does not time out. 10 to 3600 seconds. 0 turns it off.",
+              "resubmitPrompt": "Auto-reply text",
+              "resubmitPromptHint": "Sent to the AI when the countdown ends.",
+              "submitMode": "Send shortcut",
+              "submitModeCtrlEnter": "Ctrl/Cmd+Enter to send",
+              "submitModeEnter": "Enter to send",
+              "submitModeHint": "With Enter to send, Shift+Enter adds a new line. Saved in this browser only.",
+              "promptSuffix": "Text added to every reply",
+              "promptSuffixHint": "Text added to the end of each reply you send.",
+              "followupsSummary": "Wording from the 2nd auto-reply",
+              "followupsIntro": "If you keep not replying, the 1st auto-reply uses the text above. The 2nd, 3rd and later ones use these sentences in order. With no sentences here, every auto-reply uses the text above. When you reply, the count starts again.",
+              "resubmitMode": "After the last sentence",
+              "resubmitModeEscalate": "Repeat the last one",
+              "resubmitModeRotate": "Start over",
+              "resubmitModeHint": "What later auto-replies say once the list is used up. Keeping the last sentence suits a request that gets firmer. Starting again goes through the whole list once more.",
+              "followupRound": "Auto-reply {{number}}",
+              "followupPlaceholder": "What the AI reads this time",
+              "followupMoveUp": "Move auto-reply {{number}} up",
+              "followupMoveDown": "Move auto-reply {{number}} down",
+              "followupRemove": "Remove auto-reply {{number}}",
+              "followupAdd": "Add a sentence",
+              "followupEmpty": "No extra sentences. Every auto-reply uses the text above.",
+              "presetsSummary": "Different text for some questions",
+              "presetsIntro": "The first rule that matches a question sets the text added to your reply. A rule matches when its task phase and tab name equal those of the question. Leave one empty to match any. If no rule matches, the text above is used. Capital letters and spaces at the ends do not matter.",
+              "presetLine": "Rule {{number}}",
+              "presetPhase": "Task phase",
+              "presetPhasePlaceholder": "Any phase",
+              "presetLabel": "Tab name",
+              "presetLabelPlaceholder": "Any tab name",
+              "presetSuffix": "Added text",
+              "presetSuffixPlaceholder": "Nothing added",
+              "presetMoveUp": "Move rule {{number}} up",
+              "presetMoveDown": "Move rule {{number}} down",
+              "presetRemove": "Remove rule {{number}}",
+              "presetAdd": "Add a rule",
+              "presetEmpty": "No rules. Every reply gets the text above.",
+              "promptListCount": "{{count}} of {{max}}",
+              "resetFeedbackConfig": "Reset reply settings",
+              "feedbackConfigSaved": "Reply settings saved",
+              "feedbackConfigReset": "Reply settings reset",
+              "feedbackConfigSaveFailed": "Could not save the reply settings",
+              "feedbackConfigResetFailed": "Could not reset the reply settings",
+              "notificationConfigSaveFailed": "Could not save the notification settings. Try again.",
+              "configNotPersisted": "Applied, but not written to the config file: it cannot be parsed. Fix the file, then save again."
+            },
+            "status": {
+              "loadFailed": "Could not load the question. Refresh the page.",
+              "codeInserted": "Code inserted",
+              "clipboardFailed": "Cannot read the clipboard. Paste your code below.",
+              "clipboardHttp": "This page does not use HTTPS, so the browser may block the clipboard. Paste your code below.",
+              "clipboardDenied": "The browser blocked clipboard access. Paste your code below.",
+              "clipboardEmpty": "The clipboard is empty. Paste your code below.",
+              "clipboardTimeout": "The clipboard did not respond in time. Paste your code below.",
+              "clipboardNoText": "The clipboard has no text to insert. Paste your code below.",
+              "clipboardDefault": "The browser blocks automatic clipboard access. Paste your code below.",
+              "submitEmpty": "Type a reply, pick an option, or add an image",
+              "submitting": "Sending…",
+              "submitFailed": "Could not send. Try again.",
+              "switchFailed": "Could not switch. Try again.",
+              "networkError": "Network error. Retry.",
+              "requestTimeout": "Request timed out. Retry.",
+              "networkOffline": "No connection. Check your network.",
+              "serverResponseInvalid": "The server sent something unreadable. Try again.",
+              "uiRenderingError": "The page failed to display. Refresh it.",
+              "unauthorized": "The server refused this visit (401 or 403). What you typed is still here: copy it first. Then check the network access settings in the config file (network_security) and refresh the page.",
+              "signInEnded": "Your sign-in has ended. What you typed is still here: copy it, then refresh the page to sign in again.",
+              "serviceUnavailable": "The service is not available right now. Try again shortly.",
+              "badGateway": "Cannot reach the backend service. Try again shortly.",
+              "serviceOverloaded": "The service is busy or under maintenance. Try again shortly.",
+              "gatewayTimeout": "The backend service took too long to answer. Try again shortly.",
+              "closingWebUI": "Stopping service…",
+              "closedTitle": "Service stopped",
+              "closedHint": "The service has stopped. You can close this tab.",
+              "closeFailed": "Could not stop the service. Refreshing the page…",
+              "closeUIFailed": "The stop request failed. Refreshing the page…",
+              "enableBarkFirst": "Turn on Bark push first",
+              "configureBark": "Enter the Device Key first",
+              "sendingBark": "Sending a test push…",
+              "barkFailed": "Could not send the Bark push",
+              "barkTestFailed": "Test push failed: {{reason}}",
+              "barkSoundInvalid": "The sound name must start with a letter or a digit, and may then have letters, digits, dots, hyphens and underscores (64 characters at most). The old value is kept.",
+              "barkImageInvalid": "The image address must start with http:// or https://, have no spaces and be 2048 characters or shorter. The old value is kept.",
+              "maxImages": "You can add up to {count, plural, one {# image} other {# images}}",
+              "imageDuplicate": "This image is already added",
+              "imageError": "Image processing failed: {{reason}}",
+              "imageUndecodable": "This image cannot be read. The file may be damaged.",
+              "sizeLabelKB": "{{name}} ({{size}} KB)",
+              "imageDimensionsLabel": "{{name}} ({{width}} × {{height}} px)",
+              "processing": "Processing…",
+              "processingBatch": "Processing {count, plural, one {# file} other {# files}}…",
+              "processProgress": "Progress: {{done}}/{{total}}",
+              "clipboardAdded": "Added {count, plural, one {# image} other {# images}} from clipboard",
+              "noFileAPI": "This browser cannot read files, so some features will not work. Use a newer browser.",
+              "noCanvas": "This browser cannot compress images, so compression is turned off.",
+              "imageInitFailed": "Image features did not start. Refresh the page.",
+              "enterCode": "Type some code first",
+              "testNotifySent": "Test notification sent",
+              "testNotifyFailed": "Test notification failed",
+              "testNotifyNotShown": "No desktop notification appeared. In Settings, turn on “Get notifications” and “Show desktop notifications”, and make sure your browser allows notifications for this site.",
+              "testNotifyTitle": "Notification test",
+              "testNotifyBody": "Test notification. If you see it, notifications work.",
+              "waiting": "Waiting",
+              "copied": "Copied",
+              "copyFailed": "Copy failed",
+              "batchComplete": "Processed {{total}} files, {{successful}} succeeded",
+              "batchFailed": "None of the {{total}} files could be added: {{reasons}}",
+              "fileProcessSuccess": "Processed {{filename}}",
+              "fileProcessFailed": "Failed to process {{filename}}: {{reason}}",
+              "notifFallbackPermDenied": "Your browser blocked notifications for this site, so they show only in the page. To get desktop notifications, allow them in the browser's site settings.",
+              "notifFallbackPermDefault": "Desktop notifications are not allowed yet, so they show only in the page. Click anywhere and your browser will ask.",
+              "notifFallbackPermDisabled": "Your browser has not allowed notifications for this site, and “Ask for browser permission automatically” is off in Settings, so they show only in the page. Turn that setting on, or allow them in the browser's site settings.",
+              "notifFallbackUnsupported": "This browser cannot show desktop notifications, so they appear only in the page.",
+              "notifFallbackInsecure": "Your browser allows desktop notifications only on https:// or localhost pages. This page is neither, so notifications show only in the page.",
+              "configChangedReload": "The config file changed. Refresh the page to see the latest content.",
+              "barkTestOpened": "You opened the Bark test push, and the page loaded fine."
+            },
+            "validation": {
+              "invalidFile": "This file cannot be recognized",
+              "unsupportedFormat": "Unsupported file format: {{type}}",
+              "fileTooSmall": "The file is too small ({{size}} bytes). It may be empty or damaged.",
+              "fileSizeExceeded": "The file is too large: {{actual}} MB. The limit is {{limit}} MB",
+              "fileNameTooLong": "File name too long",
+              "filenameEmpty": "File name is empty",
+              "filenameIllegalChars": "File name contains illegal characters",
+              "filenamePathTraversal": "The file name contains path characters that are not allowed",
+              "suspiciousExt": "This type of file is not allowed: {{ext}}",
+              "maskedExecutable": "This file looks like an executable that was renamed. It was refused"
+            },
+            "env": {
+              "supported": "Supported",
+              "supportedLimited": "Partly (connection not secure)",
+              "notSupported": "Not supported",
+              "secure": "Yes",
+              "secureOrigin": "Yes ({{origin}})",
+              "insecure": "No. The browser will not show notifications",
+              "insecureOrigin": "No ({{origin}}). The browser will not show notifications",
+              "unknown": "Unknown",
+              "permLimited": "Cannot ask (connection not secure)",
+              "permGranted": "Allowed",
+              "permDenied": "Blocked. Allow this site in the browser settings",
+              "permNotRequested": "Not asked yet",
+              "audioRunning": "Ready",
+              "audioPaused": "Waiting (click the page once)",
+              "audioClosed": "Closed",
+              "audioUnavailable": "Unavailable"
+            },
+            "notify": {
+              "testTitle": "Test notification",
+              "testBody": "Test notification. If you see it, your settings work.",
+              "titleFlash": "[Notification] {{message}}",
+              "newTask": "New question: {id}"
+            },
+            "theme": {
+              "auto": "Theme: Auto (follow system)",
+              "light": "Theme: Light",
+              "dark": "Theme: Dark"
+            },
+            "shortcuts": {
+              "helpTitle": "Keyboard shortcuts",
+              "helpSubtitle": "Press Ctrl+/ (Cmd+/ on macOS), or ? outside a text box, to open this panel",
+              "helpEscHint": "Press Esc or click outside to close",
+              "submitFeedback": "Send reply",
+              "openSettings": "Open settings",
+              "showHelp": "Show this help",
+              "toggleTheme": "Toggle theme",
+              "nextTask": "Next question",
+              "prevTask": "Previous question",
+              "closeModal": "Close a dialog or panel",
+              "submitCtrlEnter": "Send reply (default)",
+              "submitEnter": "Send reply (when Enter sends)",
+              "newline": "New line (when Enter sends)",
+              "notifyTitle": "Keyboard shortcuts",
+              "notifyBody": "{{mod}}+Enter send · {{mod}}+, settings · {{mod}}+/ help · T theme · [ / ] switch question · Esc close (full list in the browser console)"
+            },
+            "aiia": {
+              "state": {
+                "loading": {
+                  "title": "Loading…",
+                  "message": "Fetching latest content…"
+                },
+                "empty": {
+                  "title": "No content yet",
+                  "message": {
+                    "default": "Waiting for the next question from your AI.",
+                    "filtered": "No results match current filters."
+                  }
+                },
+                "error": {
+                  "title": "Something went wrong",
+                  "message": {
+                    "network": "Network unavailable. Check your connection.",
+                    "server_500": "The server returned an error. Try again later.",
+                    "timeout": "Request timed out. The server may be busy.",
+                    "unknown": "An unexpected error occurred."
+                  },
+                  "action": {
+                    "retry": "Retry",
+                    "open_log": "Open log",
+                    "copy_diagnostics": "Copy diagnostics"
+                  }
+                }
+              },
+              "slash": {
+                "listLabel": "Skills and commands",
+                "kindCommand": "command"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "en-head-gzip",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/en.json",
+        "headers": {
+          "Accept-Encoding": "gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=en.json.gz",
+          "content-encoding: gzip",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "en-head-zstd",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/en.json",
+        "headers": {
+          "Accept-Encoding": "zstd"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=en.json",
+          "content-encoding: zstd",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "en-head-deflate",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/en.json",
+        "headers": {
+          "Accept-Encoding": "deflate"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=en.json",
+          "content-encoding: deflate",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "zh-cn-head-none",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/zh-CN.json"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=zh-CN.json",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "zh-cn-head-gzip",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/zh-CN.json",
+        "headers": {
+          "Accept-Encoding": "gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=zh-CN.json.gz",
+          "content-encoding: gzip",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "zh-cn-head-br",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/zh-CN.json",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=zh-CN.json.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "zh-tw-head-br",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/zh-TW.json",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=zh-TW.json.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "pseudo-head-none",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/_pseudo/pseudo.json"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=pseudo.json",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "pseudo-head-gzip",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/_pseudo/pseudo.json",
+        "headers": {
+          "Accept-Encoding": "gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=pseudo.json",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "pseudo-head-br",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/_pseudo/pseudo.json",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=pseudo.json",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "hourglass-head-none",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/lottie/hourglass.json"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=2592000, public",
+          "content-disposition: inline; filename=hourglass.json",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "hourglass-head-gzip",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/lottie/hourglass.json",
+        "headers": {
+          "Accept-Encoding": "gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=2592000, public",
+          "content-disposition: inline; filename=hourglass.json.gz",
+          "content-encoding: gzip",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "hourglass-head-br",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/lottie/hourglass.json",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=2592000, public",
+          "content-disposition: inline; filename=hourglass.json.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "hourglass-head-zstd",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/lottie/hourglass.json",
+        "headers": {
+          "Accept-Encoding": "zstd"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=2592000, public",
+          "content-disposition: inline; filename=hourglass.json",
+          "content-encoding: zstd",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "hourglass-range-none",
+      "request": {
+        "method": "GET",
+        "path": "/static/lottie/hourglass.json",
+        "headers": {
+          "Range": "bytes=0-199"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=2592000, public",
+          "content-disposition: inline; filename=hourglass.json",
+          "content-range: bytes 0-199/26518",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "{\n  \"v\": \"5.9.6\",\n  \"fr\": 60,\n  \"ip\": 0,\n  \"op\": 300,\n  \"w\": 200,\n  \"h\": 200,\n  \"nm\": \"Classic Hourglass\",\n  \"ddd\": 0,\n  \"assets\": [],\n  \"layers\": [\n    {\n      \"ddd\": 0,\n      \"ind\": 1,\n      \"ty\": 4"
+        }
+      }
+    },
+    {
+      "step": "hourglass-range-gzip",
+      "request": {
+        "method": "GET",
+        "path": "/static/lottie/hourglass.json",
+        "headers": {
+          "Accept-Encoding": "gzip",
+          "Range": "bytes=0-199"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=2592000, public",
+          "content-disposition: inline; filename=hourglass.json.gz",
+          "content-encoding: gzip",
+          "content-range: bytes 0-199/1807",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "digest",
+          "len": 200,
+          "sha256": "b274ceba34302bd72c5341071651adcc47010bc6fd9c48ef6e6425b9e8964bde"
+        }
+      }
+    },
+    {
+      "step": "hourglass-range-br",
+      "request": {
+        "method": "GET",
+        "path": "/static/lottie/hourglass.json",
+        "headers": {
+          "Accept-Encoding": "br",
+          "Range": "bytes=0-199"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=2592000, public",
+          "content-disposition: inline; filename=hourglass.json.br",
+          "content-encoding: br",
+          "content-range: bytes 0-199/1479",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "digest",
+          "len": 200,
+          "sha256": "b604f04c2367164b6930bdd859943b4233b414542220ebe81328e118d9c55f7b"
+        }
+      }
+    },
+    {
+      "step": "sprout-head-none",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/lottie/sprout.json"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=2592000, public",
+          "content-disposition: inline; filename=sprout.json",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "sprout-head-gzip",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/lottie/sprout.json",
+        "headers": {
+          "Accept-Encoding": "gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=2592000, public",
+          "content-disposition: inline; filename=sprout.json.gz",
+          "content-encoding: gzip",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "sprout-head-br",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/lottie/sprout.json",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: immutable, max-age=2592000, public",
+          "content-disposition: inline; filename=sprout.json.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    }
+  ]
+}

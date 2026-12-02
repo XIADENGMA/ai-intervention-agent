@@ -1,0 +1,2260 @@
+{
+  "scenario": "static_missing",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "missing-00",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/missing.css"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-01",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/main"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=main.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-02",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/.css"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-03",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/prism.css.map"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-04",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/missing.js"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-05",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/code-highlight.js.map"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-06",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/prism-components/missing.js"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-07",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/prism-components/"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-08",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/missing.json"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-09",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/en.txt"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-10",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/en.json.gz"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-11",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/en"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-12",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/lottie/missing.json"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-13",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/lottie/hourglass.txt"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-14",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/lottie/hourglass.json.br"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-15",
+      "request": {
+        "method": "HEAD",
+        "path": "/icons/missing.png"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-16",
+      "request": {
+        "method": "HEAD",
+        "path": "/icons/icon.txt"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-17",
+      "request": {
+        "method": "HEAD",
+        "path": "/icons/icon"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-18",
+      "request": {
+        "method": "HEAD",
+        "path": "/icons/"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-19",
+      "request": {
+        "method": "HEAD",
+        "path": "/icons/.png"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-20",
+      "request": {
+        "method": "HEAD",
+        "path": "/sounds/missing.mp3"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-21",
+      "request": {
+        "method": "HEAD",
+        "path": "/sounds/deng.txt"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-22",
+      "request": {
+        "method": "HEAD",
+        "path": "/sounds/deng"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-23",
+      "request": {
+        "method": "HEAD",
+        "path": "/sounds/"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-24",
+      "request": {
+        "method": "HEAD",
+        "path": "/fonts/missing.woff2"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-25",
+      "request": {
+        "method": "HEAD",
+        "path": "/fonts/x.txt"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-26",
+      "request": {
+        "method": "HEAD",
+        "path": "/fonts/"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-27",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/missing.txt"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-28",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-29",
+      "request": {
+        "method": "HEAD",
+        "path": "/static"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-30",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-31",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-32",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/input"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-33",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/input/"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-34",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/input/tex/extensions"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-35",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/_pseudo"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-36",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/_pseudo/"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-37",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/locales/_pseudo/missing.json"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-38",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/prism.css/"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-39",
+      "request": {
+        "method": "HEAD",
+        "path": "/favicon.ico/"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-40",
+      "request": {
+        "method": "HEAD",
+        "path": "/manifest.webmanifest/"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-41",
+      "request": {
+        "method": "HEAD",
+        "path": "/notification-service-worker.js/"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-42",
+      "request": {
+        "method": "HEAD",
+        "path": "/offline.html/"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-43",
+      "request": {
+        "method": "HEAD",
+        "path": "/offline.htm"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-44",
+      "request": {
+        "method": "HEAD",
+        "path": "/favicon.png"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-45",
+      "request": {
+        "method": "HEAD",
+        "path": "/robots.txt"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-46",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/%2e%2e%2f%2e%2e%2fweb_ui.py"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-47",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/%2e%2e%2fweb_ui.py"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-48",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/..%2fweb_ui.py"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-49",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/..%2f..%2fweb_ui.py"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-50",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/..%5c..%5cweb_ui.py"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-51",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/%2e%2e%5cweb_ui.py"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-52",
+      "request": {
+        "method": "HEAD",
+        "path": "/icons/..%2fweb_ui.py"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-53",
+      "request": {
+        "method": "HEAD",
+        "path": "/icons/%2e%2e%2fweb_ui.py"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-54",
+      "request": {
+        "method": "HEAD",
+        "path": "/sounds/..%2fweb_ui.py"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-55",
+      "request": {
+        "method": "HEAD",
+        "path": "/sounds/%2e%2e%2f"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-56",
+      "request": {
+        "method": "HEAD",
+        "path": "/fonts/..%2fweb_ui.py"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-57",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/%2fetc%2fpasswd"
+      },
+      "response": {
+        "status": 308,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "location: http://127.0.0.1:<port>/static/etc/passwd",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-58",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/%2fetc%2fpasswd"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-59",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/%00"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-60",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/%00.css"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-61",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/prism.css%00"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-62",
+      "request": {
+        "method": "HEAD",
+        "path": "/icons/icon.svg%00.png"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-63",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/%ff"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-64",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/%ff.css"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-65",
+      "request": {
+        "method": "HEAD",
+        "path": "/icons/%ff.png"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-66",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/%20"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-67",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/css/%20.css"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-68",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/."
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "missing-69",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/./css/prism.css"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "page-00",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/missing.css"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>404: Page not found · AI Intervention Agent</title>\n    <style>\n      /* Inline styles only: 404 still renders if static assets are down. The button matches main UI primary-700 and primary-800, so white text stays readable. */\n      :root {\n        color-scheme: light dark;\n        --bg: #f9fafb;\n        --fg: #111827;\n        --muted: #6b7280;\n        --primary: #b35730;\n        --primary-hover: #9a4929;\n        --border: #e5e7eb;\n        --code-bg: #f3f4f6;\n      }\n      @media (prefers-color-scheme: dark) {\n        :root {\n          --bg: #111827;\n          --fg: #f9fafb;\n          --muted: #9ca3af;\n          --primary: #b35730;\n          --primary-hover: #9a4929;\n          --border: #374151;\n          --code-bg: #1f2937;\n        }\n      }\n      * {\n        box-sizing: border-box;\n      }\n      body {\n        margin: 0;\n        font-family:\n          -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\",\n          Arial, sans-serif;\n        background: var(--bg);\n        color: var(--fg);\n        line-height: 1.6;\n        min-height: 100vh;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 2rem 1rem;\n      }\n      .card {\n        max-width: 520px;\n        width: 100%;\n        text-align: center;\n        background: var(--bg);\n        border: 1px solid var(--border);\n        border-radius: 12px;\n        padding: 2.5rem 2rem;\n        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);\n      }\n      .icon {\n        font-size: 3rem;\n        margin-bottom: 1rem;\n        line-height: 1;\n      }\n      h1 {\n        margin: 0 0 0.5rem;\n        font-size: 1.5rem;\n        font-weight: 700;\n      }\n      .subtitle {\n        color: var(--muted);\n        margin: 0 0 1.5rem;\n        font-size: 0.95rem;\n      }\n      .path {\n        background: var(--code-bg);\n        border-radius: 6px;\n        padding: 0.75rem 1rem;\n        margin: 1rem 0;\n        font-family: ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas,\n          monospace;\n        font-size: 0.85rem;\n        word-break: break-all;\n        text-align: left;\n      }\n      .hint {\n        color: var(--muted);\n        font-size: 0.85rem;\n        margin: 1.5rem 0;\n        text-align: left;\n      }\n      .hint ul {\n        padding-left: 1.25rem;\n        margin: 0.5rem 0;\n      }\n      .actions {\n        margin-top: 1.5rem;\n      }\n      .btn {\n        display: inline-block;\n        padding: 0.625rem 1.5rem;\n        background: var(--primary);\n        color: white;\n        text-decoration: none;\n        border-radius: 8px;\n        font-weight: 600;\n        transition: background-color 0.15s ease;\n      }\n      .btn:hover {\n        background: var(--primary-hover);\n      }\n      .btn:focus-visible {\n        outline: 3px solid currentColor;\n        outline-offset: 2px;\n      }\n    </style>\n  </head>\n  <body>\n    <main class=\"card\" role=\"main\" aria-labelledby=\"title\">\n      <div class=\"icon\" aria-hidden=\"true\">🔍</div>\n      <h1 id=\"title\">404: Page not found</h1>\n      <p class=\"subtitle\" id=\"subtitle\">\n        We couldn't find that page. Common reasons:\n      </p>\n      <div class=\"path\" id=\"requested-path\" role=\"region\" aria-label=\"Requested path\">\n        /static/css/missing.css\n      </div>\n      <div class=\"hint\">\n        <ul>\n          <li id=\"hint-1\">The question may already be answered or removed.</li>\n          <li id=\"hint-2\">The link may be old: the service has restarted since.</li>\n          <li id=\"hint-3\">The address may have a typo.</li>\n        </ul>\n      </div>\n      <div class=\"actions\">\n        <a class=\"btn\" id=\"home-btn\" href=\"/\" aria-label=\"Return to home page\">Return to home</a>\n      </div>\n    </main>\n    <script nonce=\"<nonce>\">\n      (function () {\n        \"use strict\";\n\n        // The HTML above is English and stays the fallback (no script, no storage). The page\n        // speaks the language of the main page: the one it saved, or else the browser's.\n        // Same fold rules and storage key as offline.html and static/js/i18n.js.\n        var MESSAGES = {\n          en: {},\n          \"zh-CN\": {\n            docTitle: \"404：找不到页面 · AI Intervention Agent\",\n            title: \"404：找不到页面\",\n            subtitle: \"没有找到这个页面。常见原因：\",\n            pathLabel: \"请求的路径\",\n            hint1: \"这条提问已经回复，或已被移除。\",\n            hint2: \"链接是旧的：服务重启后，旧链接会失效。\",\n            hint3: \"网址可能输错了。\",\n            home: \"返回首页\"\n          },\n          \"zh-TW\": {\n            docTitle: \"404：找不到頁面 · AI Intervention Agent\",\n            title: \"404：找不到頁面\",\n            subtitle: \"沒有找到這個頁面。常見原因：\",\n            pathLabel: \"請求的路徑\",\n            hint1: \"這則提問已經回覆，或已被移除。\",\n            hint2: \"連結是舊的：服務重啟後，舊連結會失效。\",\n            hint3: \"網址可能輸錯了。\",\n            home: \"返回首頁\"\n          }\n        };\n\n        function normalizeLang(raw) {\n          var s = String(raw || \"\")\n            .trim()\n            .toLowerCase();\n          if (s.indexOf(\"zh\") === 0) {\n            if (\n              s === \"zh-tw\" ||\n              s === \"zh-hk\" ||\n              s === \"zh-mo\" ||\n              s === \"zh-hant\" ||\n              s.indexOf(\"zh-hant-\") === 0\n            ) {\n              return \"zh-TW\";\n            }\n            return \"zh-CN\";\n          }\n          return \"en\";\n        }\n\n        function detectLang() {\n          try {\n            var saved = window.localStorage.getItem(\"aiia-page-language\");\n            if (saved && Object.prototype.hasOwnProperty.call(MESSAGES, saved)) {\n              return saved;\n            }\n          } catch (_e) {\n            /* storage not available: use the language of the browser */\n          }\n          try {\n            if (navigator.language) return normalizeLang(navigator.language);\n          } catch (_e) {\n            /* no navigator: English */\n          }\n          return \"en\";\n        }\n\n        function setText(id, text) {\n          var el = document.getElementById(id);\n          if (el) el.textContent = text;\n        }\n\n        try {\n          var lang = detectLang();\n          var T = MESSAGES[lang];\n          if (lang !== \"en\" && T) {\n            document.documentElement.lang = lang;\n            document.title = T.docTitle;\n            setText(\"title\", T.title);\n            setText(\"subtitle\", T.subtitle);\n            setText(\"hint-1\", T.hint1);\n            setText(\"hint-2\", T.hint2);\n            setText(\"hint-3\", T.hint3);\n            var path = document.getElementById(\"requested-path\");\n            if (path) path.setAttribute(\"aria-label\", T.pathLabel);\n            var home = document.getElementById(\"home-btn\");\n            if (home) {\n              home.textContent = T.home;\n              home.setAttribute(\"aria-label\", T.home);\n            }\n          }\n        } catch (_e) {\n          /* the English page stays */\n        }\n      })();\n    </script>\n  </body>\n</html>"
+        }
+      }
+    },
+    {
+      "step": "page-01",
+      "request": {
+        "method": "GET",
+        "path": "/static/locales/missing.json"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>404: Page not found · AI Intervention Agent</title>\n    <style>\n      /* Inline styles only: 404 still renders if static assets are down. The button matches main UI primary-700 and primary-800, so white text stays readable. */\n      :root {\n        color-scheme: light dark;\n        --bg: #f9fafb;\n        --fg: #111827;\n        --muted: #6b7280;\n        --primary: #b35730;\n        --primary-hover: #9a4929;\n        --border: #e5e7eb;\n        --code-bg: #f3f4f6;\n      }\n      @media (prefers-color-scheme: dark) {\n        :root {\n          --bg: #111827;\n          --fg: #f9fafb;\n          --muted: #9ca3af;\n          --primary: #b35730;\n          --primary-hover: #9a4929;\n          --border: #374151;\n          --code-bg: #1f2937;\n        }\n      }\n      * {\n        box-sizing: border-box;\n      }\n      body {\n        margin: 0;\n        font-family:\n          -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\",\n          Arial, sans-serif;\n        background: var(--bg);\n        color: var(--fg);\n        line-height: 1.6;\n        min-height: 100vh;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 2rem 1rem;\n      }\n      .card {\n        max-width: 520px;\n        width: 100%;\n        text-align: center;\n        background: var(--bg);\n        border: 1px solid var(--border);\n        border-radius: 12px;\n        padding: 2.5rem 2rem;\n        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);\n      }\n      .icon {\n        font-size: 3rem;\n        margin-bottom: 1rem;\n        line-height: 1;\n      }\n      h1 {\n        margin: 0 0 0.5rem;\n        font-size: 1.5rem;\n        font-weight: 700;\n      }\n      .subtitle {\n        color: var(--muted);\n        margin: 0 0 1.5rem;\n        font-size: 0.95rem;\n      }\n      .path {\n        background: var(--code-bg);\n        border-radius: 6px;\n        padding: 0.75rem 1rem;\n        margin: 1rem 0;\n        font-family: ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas,\n          monospace;\n        font-size: 0.85rem;\n        word-break: break-all;\n        text-align: left;\n      }\n      .hint {\n        color: var(--muted);\n        font-size: 0.85rem;\n        margin: 1.5rem 0;\n        text-align: left;\n      }\n      .hint ul {\n        padding-left: 1.25rem;\n        margin: 0.5rem 0;\n      }\n      .actions {\n        margin-top: 1.5rem;\n      }\n      .btn {\n        display: inline-block;\n        padding: 0.625rem 1.5rem;\n        background: var(--primary);\n        color: white;\n        text-decoration: none;\n        border-radius: 8px;\n        font-weight: 600;\n        transition: background-color 0.15s ease;\n      }\n      .btn:hover {\n        background: var(--primary-hover);\n      }\n      .btn:focus-visible {\n        outline: 3px solid currentColor;\n        outline-offset: 2px;\n      }\n    </style>\n  </head>\n  <body>\n    <main class=\"card\" role=\"main\" aria-labelledby=\"title\">\n      <div class=\"icon\" aria-hidden=\"true\">🔍</div>\n      <h1 id=\"title\">404: Page not found</h1>\n      <p class=\"subtitle\" id=\"subtitle\">\n        We couldn't find that page. Common reasons:\n      </p>\n      <div class=\"path\" id=\"requested-path\" role=\"region\" aria-label=\"Requested path\">\n        /static/locales/missing.json\n      </div>\n      <div class=\"hint\">\n        <ul>\n          <li id=\"hint-1\">The question may already be answered or removed.</li>\n          <li id=\"hint-2\">The link may be old: the service has restarted since.</li>\n          <li id=\"hint-3\">The address may have a typo.</li>\n        </ul>\n      </div>\n      <div class=\"actions\">\n        <a class=\"btn\" id=\"home-btn\" href=\"/\" aria-label=\"Return to home page\">Return to home</a>\n      </div>\n    </main>\n    <script nonce=\"<nonce>\">\n      (function () {\n        \"use strict\";\n\n        // The HTML above is English and stays the fallback (no script, no storage). The page\n        // speaks the language of the main page: the one it saved, or else the browser's.\n        // Same fold rules and storage key as offline.html and static/js/i18n.js.\n        var MESSAGES = {\n          en: {},\n          \"zh-CN\": {\n            docTitle: \"404：找不到页面 · AI Intervention Agent\",\n            title: \"404：找不到页面\",\n            subtitle: \"没有找到这个页面。常见原因：\",\n            pathLabel: \"请求的路径\",\n            hint1: \"这条提问已经回复，或已被移除。\",\n            hint2: \"链接是旧的：服务重启后，旧链接会失效。\",\n            hint3: \"网址可能输错了。\",\n            home: \"返回首页\"\n          },\n          \"zh-TW\": {\n            docTitle: \"404：找不到頁面 · AI Intervention Agent\",\n            title: \"404：找不到頁面\",\n            subtitle: \"沒有找到這個頁面。常見原因：\",\n            pathLabel: \"請求的路徑\",\n            hint1: \"這則提問已經回覆，或已被移除。\",\n            hint2: \"連結是舊的：服務重啟後，舊連結會失效。\",\n            hint3: \"網址可能輸錯了。\",\n            home: \"返回首頁\"\n          }\n        };\n\n        function normalizeLang(raw) {\n          var s = String(raw || \"\")\n            .trim()\n            .toLowerCase();\n          if (s.indexOf(\"zh\") === 0) {\n            if (\n              s === \"zh-tw\" ||\n              s === \"zh-hk\" ||\n              s === \"zh-mo\" ||\n              s === \"zh-hant\" ||\n              s.indexOf(\"zh-hant-\") === 0\n            ) {\n              return \"zh-TW\";\n            }\n            return \"zh-CN\";\n          }\n          return \"en\";\n        }\n\n        function detectLang() {\n          try {\n            var saved = window.localStorage.getItem(\"aiia-page-language\");\n            if (saved && Object.prototype.hasOwnProperty.call(MESSAGES, saved)) {\n              return saved;\n            }\n          } catch (_e) {\n            /* storage not available: use the language of the browser */\n          }\n          try {\n            if (navigator.language) return normalizeLang(navigator.language);\n          } catch (_e) {\n            /* no navigator: English */\n          }\n          return \"en\";\n        }\n\n        function setText(id, text) {\n          var el = document.getElementById(id);\n          if (el) el.textContent = text;\n        }\n\n        try {\n          var lang = detectLang();\n          var T = MESSAGES[lang];\n          if (lang !== \"en\" && T) {\n            document.documentElement.lang = lang;\n            document.title = T.docTitle;\n            setText(\"title\", T.title);\n            setText(\"subtitle\", T.subtitle);\n            setText(\"hint-1\", T.hint1);\n            setText(\"hint-2\", T.hint2);\n            setText(\"hint-3\", T.hint3);\n            var path = document.getElementById(\"requested-path\");\n            if (path) path.setAttribute(\"aria-label\", T.pathLabel);\n            var home = document.getElementById(\"home-btn\");\n            if (home) {\n              home.textContent = T.home;\n              home.setAttribute(\"aria-label\", T.home);\n            }\n          }\n        } catch (_e) {\n          /* the English page stays */\n        }\n      })();\n    </script>\n  </body>\n</html>"
+        }
+      }
+    },
+    {
+      "step": "page-02",
+      "request": {
+        "method": "GET",
+        "path": "/icons/missing.png"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>404: Page not found · AI Intervention Agent</title>\n    <style>\n      /* Inline styles only: 404 still renders if static assets are down. The button matches main UI primary-700 and primary-800, so white text stays readable. */\n      :root {\n        color-scheme: light dark;\n        --bg: #f9fafb;\n        --fg: #111827;\n        --muted: #6b7280;\n        --primary: #b35730;\n        --primary-hover: #9a4929;\n        --border: #e5e7eb;\n        --code-bg: #f3f4f6;\n      }\n      @media (prefers-color-scheme: dark) {\n        :root {\n          --bg: #111827;\n          --fg: #f9fafb;\n          --muted: #9ca3af;\n          --primary: #b35730;\n          --primary-hover: #9a4929;\n          --border: #374151;\n          --code-bg: #1f2937;\n        }\n      }\n      * {\n        box-sizing: border-box;\n      }\n      body {\n        margin: 0;\n        font-family:\n          -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\",\n          Arial, sans-serif;\n        background: var(--bg);\n        color: var(--fg);\n        line-height: 1.6;\n        min-height: 100vh;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 2rem 1rem;\n      }\n      .card {\n        max-width: 520px;\n        width: 100%;\n        text-align: center;\n        background: var(--bg);\n        border: 1px solid var(--border);\n        border-radius: 12px;\n        padding: 2.5rem 2rem;\n        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);\n      }\n      .icon {\n        font-size: 3rem;\n        margin-bottom: 1rem;\n        line-height: 1;\n      }\n      h1 {\n        margin: 0 0 0.5rem;\n        font-size: 1.5rem;\n        font-weight: 700;\n      }\n      .subtitle {\n        color: var(--muted);\n        margin: 0 0 1.5rem;\n        font-size: 0.95rem;\n      }\n      .path {\n        background: var(--code-bg);\n        border-radius: 6px;\n        padding: 0.75rem 1rem;\n        margin: 1rem 0;\n        font-family: ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas,\n          monospace;\n        font-size: 0.85rem;\n        word-break: break-all;\n        text-align: left;\n      }\n      .hint {\n        color: var(--muted);\n        font-size: 0.85rem;\n        margin: 1.5rem 0;\n        text-align: left;\n      }\n      .hint ul {\n        padding-left: 1.25rem;\n        margin: 0.5rem 0;\n      }\n      .actions {\n        margin-top: 1.5rem;\n      }\n      .btn {\n        display: inline-block;\n        padding: 0.625rem 1.5rem;\n        background: var(--primary);\n        color: white;\n        text-decoration: none;\n        border-radius: 8px;\n        font-weight: 600;\n        transition: background-color 0.15s ease;\n      }\n      .btn:hover {\n        background: var(--primary-hover);\n      }\n      .btn:focus-visible {\n        outline: 3px solid currentColor;\n        outline-offset: 2px;\n      }\n    </style>\n  </head>\n  <body>\n    <main class=\"card\" role=\"main\" aria-labelledby=\"title\">\n      <div class=\"icon\" aria-hidden=\"true\">🔍</div>\n      <h1 id=\"title\">404: Page not found</h1>\n      <p class=\"subtitle\" id=\"subtitle\">\n        We couldn't find that page. Common reasons:\n      </p>\n      <div class=\"path\" id=\"requested-path\" role=\"region\" aria-label=\"Requested path\">\n        /icons/missing.png\n      </div>\n      <div class=\"hint\">\n        <ul>\n          <li id=\"hint-1\">The question may already be answered or removed.</li>\n          <li id=\"hint-2\">The link may be old: the service has restarted since.</li>\n          <li id=\"hint-3\">The address may have a typo.</li>\n        </ul>\n      </div>\n      <div class=\"actions\">\n        <a class=\"btn\" id=\"home-btn\" href=\"/\" aria-label=\"Return to home page\">Return to home</a>\n      </div>\n    </main>\n    <script nonce=\"<nonce>\">\n      (function () {\n        \"use strict\";\n\n        // The HTML above is English and stays the fallback (no script, no storage). The page\n        // speaks the language of the main page: the one it saved, or else the browser's.\n        // Same fold rules and storage key as offline.html and static/js/i18n.js.\n        var MESSAGES = {\n          en: {},\n          \"zh-CN\": {\n            docTitle: \"404：找不到页面 · AI Intervention Agent\",\n            title: \"404：找不到页面\",\n            subtitle: \"没有找到这个页面。常见原因：\",\n            pathLabel: \"请求的路径\",\n            hint1: \"这条提问已经回复，或已被移除。\",\n            hint2: \"链接是旧的：服务重启后，旧链接会失效。\",\n            hint3: \"网址可能输错了。\",\n            home: \"返回首页\"\n          },\n          \"zh-TW\": {\n            docTitle: \"404：找不到頁面 · AI Intervention Agent\",\n            title: \"404：找不到頁面\",\n            subtitle: \"沒有找到這個頁面。常見原因：\",\n            pathLabel: \"請求的路徑\",\n            hint1: \"這則提問已經回覆，或已被移除。\",\n            hint2: \"連結是舊的：服務重啟後，舊連結會失效。\",\n            hint3: \"網址可能輸錯了。\",\n            home: \"返回首頁\"\n          }\n        };\n\n        function normalizeLang(raw) {\n          var s = String(raw || \"\")\n            .trim()\n            .toLowerCase();\n          if (s.indexOf(\"zh\") === 0) {\n            if (\n              s === \"zh-tw\" ||\n              s === \"zh-hk\" ||\n              s === \"zh-mo\" ||\n              s === \"zh-hant\" ||\n              s.indexOf(\"zh-hant-\") === 0\n            ) {\n              return \"zh-TW\";\n            }\n            return \"zh-CN\";\n          }\n          return \"en\";\n        }\n\n        function detectLang() {\n          try {\n            var saved = window.localStorage.getItem(\"aiia-page-language\");\n            if (saved && Object.prototype.hasOwnProperty.call(MESSAGES, saved)) {\n              return saved;\n            }\n          } catch (_e) {\n            /* storage not available: use the language of the browser */\n          }\n          try {\n            if (navigator.language) return normalizeLang(navigator.language);\n          } catch (_e) {\n            /* no navigator: English */\n          }\n          return \"en\";\n        }\n\n        function setText(id, text) {\n          var el = document.getElementById(id);\n          if (el) el.textContent = text;\n        }\n\n        try {\n          var lang = detectLang();\n          var T = MESSAGES[lang];\n          if (lang !== \"en\" && T) {\n            document.documentElement.lang = lang;\n            document.title = T.docTitle;\n            setText(\"title\", T.title);\n            setText(\"subtitle\", T.subtitle);\n            setText(\"hint-1\", T.hint1);\n            setText(\"hint-2\", T.hint2);\n            setText(\"hint-3\", T.hint3);\n            var path = document.getElementById(\"requested-path\");\n            if (path) path.setAttribute(\"aria-label\", T.pathLabel);\n            var home = document.getElementById(\"home-btn\");\n            if (home) {\n              home.textContent = T.home;\n              home.setAttribute(\"aria-label\", T.home);\n            }\n          }\n        } catch (_e) {\n          /* the English page stays */\n        }\n      })();\n    </script>\n  </body>\n</html>"
+        }
+      }
+    },
+    {
+      "step": "page-03",
+      "request": {
+        "method": "GET",
+        "path": "/sounds/missing.mp3"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>404: Page not found · AI Intervention Agent</title>\n    <style>\n      /* Inline styles only: 404 still renders if static assets are down. The button matches main UI primary-700 and primary-800, so white text stays readable. */\n      :root {\n        color-scheme: light dark;\n        --bg: #f9fafb;\n        --fg: #111827;\n        --muted: #6b7280;\n        --primary: #b35730;\n        --primary-hover: #9a4929;\n        --border: #e5e7eb;\n        --code-bg: #f3f4f6;\n      }\n      @media (prefers-color-scheme: dark) {\n        :root {\n          --bg: #111827;\n          --fg: #f9fafb;\n          --muted: #9ca3af;\n          --primary: #b35730;\n          --primary-hover: #9a4929;\n          --border: #374151;\n          --code-bg: #1f2937;\n        }\n      }\n      * {\n        box-sizing: border-box;\n      }\n      body {\n        margin: 0;\n        font-family:\n          -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\",\n          Arial, sans-serif;\n        background: var(--bg);\n        color: var(--fg);\n        line-height: 1.6;\n        min-height: 100vh;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 2rem 1rem;\n      }\n      .card {\n        max-width: 520px;\n        width: 100%;\n        text-align: center;\n        background: var(--bg);\n        border: 1px solid var(--border);\n        border-radius: 12px;\n        padding: 2.5rem 2rem;\n        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);\n      }\n      .icon {\n        font-size: 3rem;\n        margin-bottom: 1rem;\n        line-height: 1;\n      }\n      h1 {\n        margin: 0 0 0.5rem;\n        font-size: 1.5rem;\n        font-weight: 700;\n      }\n      .subtitle {\n        color: var(--muted);\n        margin: 0 0 1.5rem;\n        font-size: 0.95rem;\n      }\n      .path {\n        background: var(--code-bg);\n        border-radius: 6px;\n        padding: 0.75rem 1rem;\n        margin: 1rem 0;\n        font-family: ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas,\n          monospace;\n        font-size: 0.85rem;\n        word-break: break-all;\n        text-align: left;\n      }\n      .hint {\n        color: var(--muted);\n        font-size: 0.85rem;\n        margin: 1.5rem 0;\n        text-align: left;\n      }\n      .hint ul {\n        padding-left: 1.25rem;\n        margin: 0.5rem 0;\n      }\n      .actions {\n        margin-top: 1.5rem;\n      }\n      .btn {\n        display: inline-block;\n        padding: 0.625rem 1.5rem;\n        background: var(--primary);\n        color: white;\n        text-decoration: none;\n        border-radius: 8px;\n        font-weight: 600;\n        transition: background-color 0.15s ease;\n      }\n      .btn:hover {\n        background: var(--primary-hover);\n      }\n      .btn:focus-visible {\n        outline: 3px solid currentColor;\n        outline-offset: 2px;\n      }\n    </style>\n  </head>\n  <body>\n    <main class=\"card\" role=\"main\" aria-labelledby=\"title\">\n      <div class=\"icon\" aria-hidden=\"true\">🔍</div>\n      <h1 id=\"title\">404: Page not found</h1>\n      <p class=\"subtitle\" id=\"subtitle\">\n        We couldn't find that page. Common reasons:\n      </p>\n      <div class=\"path\" id=\"requested-path\" role=\"region\" aria-label=\"Requested path\">\n        /sounds/missing.mp3\n      </div>\n      <div class=\"hint\">\n        <ul>\n          <li id=\"hint-1\">The question may already be answered or removed.</li>\n          <li id=\"hint-2\">The link may be old: the service has restarted since.</li>\n          <li id=\"hint-3\">The address may have a typo.</li>\n        </ul>\n      </div>\n      <div class=\"actions\">\n        <a class=\"btn\" id=\"home-btn\" href=\"/\" aria-label=\"Return to home page\">Return to home</a>\n      </div>\n    </main>\n    <script nonce=\"<nonce>\">\n      (function () {\n        \"use strict\";\n\n        // The HTML above is English and stays the fallback (no script, no storage). The page\n        // speaks the language of the main page: the one it saved, or else the browser's.\n        // Same fold rules and storage key as offline.html and static/js/i18n.js.\n        var MESSAGES = {\n          en: {},\n          \"zh-CN\": {\n            docTitle: \"404：找不到页面 · AI Intervention Agent\",\n            title: \"404：找不到页面\",\n            subtitle: \"没有找到这个页面。常见原因：\",\n            pathLabel: \"请求的路径\",\n            hint1: \"这条提问已经回复，或已被移除。\",\n            hint2: \"链接是旧的：服务重启后，旧链接会失效。\",\n            hint3: \"网址可能输错了。\",\n            home: \"返回首页\"\n          },\n          \"zh-TW\": {\n            docTitle: \"404：找不到頁面 · AI Intervention Agent\",\n            title: \"404：找不到頁面\",\n            subtitle: \"沒有找到這個頁面。常見原因：\",\n            pathLabel: \"請求的路徑\",\n            hint1: \"這則提問已經回覆，或已被移除。\",\n            hint2: \"連結是舊的：服務重啟後，舊連結會失效。\",\n            hint3: \"網址可能輸錯了。\",\n            home: \"返回首頁\"\n          }\n        };\n\n        function normalizeLang(raw) {\n          var s = String(raw || \"\")\n            .trim()\n            .toLowerCase();\n          if (s.indexOf(\"zh\") === 0) {\n            if (\n              s === \"zh-tw\" ||\n              s === \"zh-hk\" ||\n              s === \"zh-mo\" ||\n              s === \"zh-hant\" ||\n              s.indexOf(\"zh-hant-\") === 0\n            ) {\n              return \"zh-TW\";\n            }\n            return \"zh-CN\";\n          }\n          return \"en\";\n        }\n\n        function detectLang() {\n          try {\n            var saved = window.localStorage.getItem(\"aiia-page-language\");\n            if (saved && Object.prototype.hasOwnProperty.call(MESSAGES, saved)) {\n              return saved;\n            }\n          } catch (_e) {\n            /* storage not available: use the language of the browser */\n          }\n          try {\n            if (navigator.language) return normalizeLang(navigator.language);\n          } catch (_e) {\n            /* no navigator: English */\n          }\n          return \"en\";\n        }\n\n        function setText(id, text) {\n          var el = document.getElementById(id);\n          if (el) el.textContent = text;\n        }\n\n        try {\n          var lang = detectLang();\n          var T = MESSAGES[lang];\n          if (lang !== \"en\" && T) {\n            document.documentElement.lang = lang;\n            document.title = T.docTitle;\n            setText(\"title\", T.title);\n            setText(\"subtitle\", T.subtitle);\n            setText(\"hint-1\", T.hint1);\n            setText(\"hint-2\", T.hint2);\n            setText(\"hint-3\", T.hint3);\n            var path = document.getElementById(\"requested-path\");\n            if (path) path.setAttribute(\"aria-label\", T.pathLabel);\n            var home = document.getElementById(\"home-btn\");\n            if (home) {\n              home.textContent = T.home;\n              home.setAttribute(\"aria-label\", T.home);\n            }\n          }\n        } catch (_e) {\n          /* the English page stays */\n        }\n      })();\n    </script>\n  </body>\n</html>"
+        }
+      }
+    },
+    {
+      "step": "page-04",
+      "request": {
+        "method": "GET",
+        "path": "/fonts/missing.woff2"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>404: Page not found · AI Intervention Agent</title>\n    <style>\n      /* Inline styles only: 404 still renders if static assets are down. The button matches main UI primary-700 and primary-800, so white text stays readable. */\n      :root {\n        color-scheme: light dark;\n        --bg: #f9fafb;\n        --fg: #111827;\n        --muted: #6b7280;\n        --primary: #b35730;\n        --primary-hover: #9a4929;\n        --border: #e5e7eb;\n        --code-bg: #f3f4f6;\n      }\n      @media (prefers-color-scheme: dark) {\n        :root {\n          --bg: #111827;\n          --fg: #f9fafb;\n          --muted: #9ca3af;\n          --primary: #b35730;\n          --primary-hover: #9a4929;\n          --border: #374151;\n          --code-bg: #1f2937;\n        }\n      }\n      * {\n        box-sizing: border-box;\n      }\n      body {\n        margin: 0;\n        font-family:\n          -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\",\n          Arial, sans-serif;\n        background: var(--bg);\n        color: var(--fg);\n        line-height: 1.6;\n        min-height: 100vh;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 2rem 1rem;\n      }\n      .card {\n        max-width: 520px;\n        width: 100%;\n        text-align: center;\n        background: var(--bg);\n        border: 1px solid var(--border);\n        border-radius: 12px;\n        padding: 2.5rem 2rem;\n        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);\n      }\n      .icon {\n        font-size: 3rem;\n        margin-bottom: 1rem;\n        line-height: 1;\n      }\n      h1 {\n        margin: 0 0 0.5rem;\n        font-size: 1.5rem;\n        font-weight: 700;\n      }\n      .subtitle {\n        color: var(--muted);\n        margin: 0 0 1.5rem;\n        font-size: 0.95rem;\n      }\n      .path {\n        background: var(--code-bg);\n        border-radius: 6px;\n        padding: 0.75rem 1rem;\n        margin: 1rem 0;\n        font-family: ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas,\n          monospace;\n        font-size: 0.85rem;\n        word-break: break-all;\n        text-align: left;\n      }\n      .hint {\n        color: var(--muted);\n        font-size: 0.85rem;\n        margin: 1.5rem 0;\n        text-align: left;\n      }\n      .hint ul {\n        padding-left: 1.25rem;\n        margin: 0.5rem 0;\n      }\n      .actions {\n        margin-top: 1.5rem;\n      }\n      .btn {\n        display: inline-block;\n        padding: 0.625rem 1.5rem;\n        background: var(--primary);\n        color: white;\n        text-decoration: none;\n        border-radius: 8px;\n        font-weight: 600;\n        transition: background-color 0.15s ease;\n      }\n      .btn:hover {\n        background: var(--primary-hover);\n      }\n      .btn:focus-visible {\n        outline: 3px solid currentColor;\n        outline-offset: 2px;\n      }\n    </style>\n  </head>\n  <body>\n    <main class=\"card\" role=\"main\" aria-labelledby=\"title\">\n      <div class=\"icon\" aria-hidden=\"true\">🔍</div>\n      <h1 id=\"title\">404: Page not found</h1>\n      <p class=\"subtitle\" id=\"subtitle\">\n        We couldn't find that page. Common reasons:\n      </p>\n      <div class=\"path\" id=\"requested-path\" role=\"region\" aria-label=\"Requested path\">\n        /fonts/missing.woff2\n      </div>\n      <div class=\"hint\">\n        <ul>\n          <li id=\"hint-1\">The question may already be answered or removed.</li>\n          <li id=\"hint-2\">The link may be old: the service has restarted since.</li>\n          <li id=\"hint-3\">The address may have a typo.</li>\n        </ul>\n      </div>\n      <div class=\"actions\">\n        <a class=\"btn\" id=\"home-btn\" href=\"/\" aria-label=\"Return to home page\">Return to home</a>\n      </div>\n    </main>\n    <script nonce=\"<nonce>\">\n      (function () {\n        \"use strict\";\n\n        // The HTML above is English and stays the fallback (no script, no storage). The page\n        // speaks the language of the main page: the one it saved, or else the browser's.\n        // Same fold rules and storage key as offline.html and static/js/i18n.js.\n        var MESSAGES = {\n          en: {},\n          \"zh-CN\": {\n            docTitle: \"404：找不到页面 · AI Intervention Agent\",\n            title: \"404：找不到页面\",\n            subtitle: \"没有找到这个页面。常见原因：\",\n            pathLabel: \"请求的路径\",\n            hint1: \"这条提问已经回复，或已被移除。\",\n            hint2: \"链接是旧的：服务重启后，旧链接会失效。\",\n            hint3: \"网址可能输错了。\",\n            home: \"返回首页\"\n          },\n          \"zh-TW\": {\n            docTitle: \"404：找不到頁面 · AI Intervention Agent\",\n            title: \"404：找不到頁面\",\n            subtitle: \"沒有找到這個頁面。常見原因：\",\n            pathLabel: \"請求的路徑\",\n            hint1: \"這則提問已經回覆，或已被移除。\",\n            hint2: \"連結是舊的：服務重啟後，舊連結會失效。\",\n            hint3: \"網址可能輸錯了。\",\n            home: \"返回首頁\"\n          }\n        };\n\n        function normalizeLang(raw) {\n          var s = String(raw || \"\")\n            .trim()\n            .toLowerCase();\n          if (s.indexOf(\"zh\") === 0) {\n            if (\n              s === \"zh-tw\" ||\n              s === \"zh-hk\" ||\n              s === \"zh-mo\" ||\n              s === \"zh-hant\" ||\n              s.indexOf(\"zh-hant-\") === 0\n            ) {\n              return \"zh-TW\";\n            }\n            return \"zh-CN\";\n          }\n          return \"en\";\n        }\n\n        function detectLang() {\n          try {\n            var saved = window.localStorage.getItem(\"aiia-page-language\");\n            if (saved && Object.prototype.hasOwnProperty.call(MESSAGES, saved)) {\n              return saved;\n            }\n          } catch (_e) {\n            /* storage not available: use the language of the browser */\n          }\n          try {\n            if (navigator.language) return normalizeLang(navigator.language);\n          } catch (_e) {\n            /* no navigator: English */\n          }\n          return \"en\";\n        }\n\n        function setText(id, text) {\n          var el = document.getElementById(id);\n          if (el) el.textContent = text;\n        }\n\n        try {\n          var lang = detectLang();\n          var T = MESSAGES[lang];\n          if (lang !== \"en\" && T) {\n            document.documentElement.lang = lang;\n            document.title = T.docTitle;\n            setText(\"title\", T.title);\n            setText(\"subtitle\", T.subtitle);\n            setText(\"hint-1\", T.hint1);\n            setText(\"hint-2\", T.hint2);\n            setText(\"hint-3\", T.hint3);\n            var path = document.getElementById(\"requested-path\");\n            if (path) path.setAttribute(\"aria-label\", T.pathLabel);\n            var home = document.getElementById(\"home-btn\");\n            if (home) {\n              home.textContent = T.home;\n              home.setAttribute(\"aria-label\", T.home);\n            }\n          }\n        } catch (_e) {\n          /* the English page stays */\n        }\n      })();\n    </script>\n  </body>\n</html>"
+        }
+      }
+    },
+    {
+      "step": "page-05",
+      "request": {
+        "method": "GET",
+        "path": "/static/missing.txt"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>404: Page not found · AI Intervention Agent</title>\n    <style>\n      /* Inline styles only: 404 still renders if static assets are down. The button matches main UI primary-700 and primary-800, so white text stays readable. */\n      :root {\n        color-scheme: light dark;\n        --bg: #f9fafb;\n        --fg: #111827;\n        --muted: #6b7280;\n        --primary: #b35730;\n        --primary-hover: #9a4929;\n        --border: #e5e7eb;\n        --code-bg: #f3f4f6;\n      }\n      @media (prefers-color-scheme: dark) {\n        :root {\n          --bg: #111827;\n          --fg: #f9fafb;\n          --muted: #9ca3af;\n          --primary: #b35730;\n          --primary-hover: #9a4929;\n          --border: #374151;\n          --code-bg: #1f2937;\n        }\n      }\n      * {\n        box-sizing: border-box;\n      }\n      body {\n        margin: 0;\n        font-family:\n          -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\",\n          Arial, sans-serif;\n        background: var(--bg);\n        color: var(--fg);\n        line-height: 1.6;\n        min-height: 100vh;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 2rem 1rem;\n      }\n      .card {\n        max-width: 520px;\n        width: 100%;\n        text-align: center;\n        background: var(--bg);\n        border: 1px solid var(--border);\n        border-radius: 12px;\n        padding: 2.5rem 2rem;\n        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);\n      }\n      .icon {\n        font-size: 3rem;\n        margin-bottom: 1rem;\n        line-height: 1;\n      }\n      h1 {\n        margin: 0 0 0.5rem;\n        font-size: 1.5rem;\n        font-weight: 700;\n      }\n      .subtitle {\n        color: var(--muted);\n        margin: 0 0 1.5rem;\n        font-size: 0.95rem;\n      }\n      .path {\n        background: var(--code-bg);\n        border-radius: 6px;\n        padding: 0.75rem 1rem;\n        margin: 1rem 0;\n        font-family: ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas,\n          monospace;\n        font-size: 0.85rem;\n        word-break: break-all;\n        text-align: left;\n      }\n      .hint {\n        color: var(--muted);\n        font-size: 0.85rem;\n        margin: 1.5rem 0;\n        text-align: left;\n      }\n      .hint ul {\n        padding-left: 1.25rem;\n        margin: 0.5rem 0;\n      }\n      .actions {\n        margin-top: 1.5rem;\n      }\n      .btn {\n        display: inline-block;\n        padding: 0.625rem 1.5rem;\n        background: var(--primary);\n        color: white;\n        text-decoration: none;\n        border-radius: 8px;\n        font-weight: 600;\n        transition: background-color 0.15s ease;\n      }\n      .btn:hover {\n        background: var(--primary-hover);\n      }\n      .btn:focus-visible {\n        outline: 3px solid currentColor;\n        outline-offset: 2px;\n      }\n    </style>\n  </head>\n  <body>\n    <main class=\"card\" role=\"main\" aria-labelledby=\"title\">\n      <div class=\"icon\" aria-hidden=\"true\">🔍</div>\n      <h1 id=\"title\">404: Page not found</h1>\n      <p class=\"subtitle\" id=\"subtitle\">\n        We couldn't find that page. Common reasons:\n      </p>\n      <div class=\"path\" id=\"requested-path\" role=\"region\" aria-label=\"Requested path\">\n        /static/missing.txt\n      </div>\n      <div class=\"hint\">\n        <ul>\n          <li id=\"hint-1\">The question may already be answered or removed.</li>\n          <li id=\"hint-2\">The link may be old: the service has restarted since.</li>\n          <li id=\"hint-3\">The address may have a typo.</li>\n        </ul>\n      </div>\n      <div class=\"actions\">\n        <a class=\"btn\" id=\"home-btn\" href=\"/\" aria-label=\"Return to home page\">Return to home</a>\n      </div>\n    </main>\n    <script nonce=\"<nonce>\">\n      (function () {\n        \"use strict\";\n\n        // The HTML above is English and stays the fallback (no script, no storage). The page\n        // speaks the language of the main page: the one it saved, or else the browser's.\n        // Same fold rules and storage key as offline.html and static/js/i18n.js.\n        var MESSAGES = {\n          en: {},\n          \"zh-CN\": {\n            docTitle: \"404：找不到页面 · AI Intervention Agent\",\n            title: \"404：找不到页面\",\n            subtitle: \"没有找到这个页面。常见原因：\",\n            pathLabel: \"请求的路径\",\n            hint1: \"这条提问已经回复，或已被移除。\",\n            hint2: \"链接是旧的：服务重启后，旧链接会失效。\",\n            hint3: \"网址可能输错了。\",\n            home: \"返回首页\"\n          },\n          \"zh-TW\": {\n            docTitle: \"404：找不到頁面 · AI Intervention Agent\",\n            title: \"404：找不到頁面\",\n            subtitle: \"沒有找到這個頁面。常見原因：\",\n            pathLabel: \"請求的路徑\",\n            hint1: \"這則提問已經回覆，或已被移除。\",\n            hint2: \"連結是舊的：服務重啟後，舊連結會失效。\",\n            hint3: \"網址可能輸錯了。\",\n            home: \"返回首頁\"\n          }\n        };\n\n        function normalizeLang(raw) {\n          var s = String(raw || \"\")\n            .trim()\n            .toLowerCase();\n          if (s.indexOf(\"zh\") === 0) {\n            if (\n              s === \"zh-tw\" ||\n              s === \"zh-hk\" ||\n              s === \"zh-mo\" ||\n              s === \"zh-hant\" ||\n              s.indexOf(\"zh-hant-\") === 0\n            ) {\n              return \"zh-TW\";\n            }\n            return \"zh-CN\";\n          }\n          return \"en\";\n        }\n\n        function detectLang() {\n          try {\n            var saved = window.localStorage.getItem(\"aiia-page-language\");\n            if (saved && Object.prototype.hasOwnProperty.call(MESSAGES, saved)) {\n              return saved;\n            }\n          } catch (_e) {\n            /* storage not available: use the language of the browser */\n          }\n          try {\n            if (navigator.language) return normalizeLang(navigator.language);\n          } catch (_e) {\n            /* no navigator: English */\n          }\n          return \"en\";\n        }\n\n        function setText(id, text) {\n          var el = document.getElementById(id);\n          if (el) el.textContent = text;\n        }\n\n        try {\n          var lang = detectLang();\n          var T = MESSAGES[lang];\n          if (lang !== \"en\" && T) {\n            document.documentElement.lang = lang;\n            document.title = T.docTitle;\n            setText(\"title\", T.title);\n            setText(\"subtitle\", T.subtitle);\n            setText(\"hint-1\", T.hint1);\n            setText(\"hint-2\", T.hint2);\n            setText(\"hint-3\", T.hint3);\n            var path = document.getElementById(\"requested-path\");\n            if (path) path.setAttribute(\"aria-label\", T.pathLabel);\n            var home = document.getElementById(\"home-btn\");\n            if (home) {\n              home.textContent = T.home;\n              home.setAttribute(\"aria-label\", T.home);\n            }\n          }\n        } catch (_e) {\n          /* the English page stays */\n        }\n      })();\n    </script>\n  </body>\n</html>"
+        }
+      }
+    },
+    {
+      "step": "page-06",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>404: Page not found · AI Intervention Agent</title>\n    <style>\n      /* Inline styles only: 404 still renders if static assets are down. The button matches main UI primary-700 and primary-800, so white text stays readable. */\n      :root {\n        color-scheme: light dark;\n        --bg: #f9fafb;\n        --fg: #111827;\n        --muted: #6b7280;\n        --primary: #b35730;\n        --primary-hover: #9a4929;\n        --border: #e5e7eb;\n        --code-bg: #f3f4f6;\n      }\n      @media (prefers-color-scheme: dark) {\n        :root {\n          --bg: #111827;\n          --fg: #f9fafb;\n          --muted: #9ca3af;\n          --primary: #b35730;\n          --primary-hover: #9a4929;\n          --border: #374151;\n          --code-bg: #1f2937;\n        }\n      }\n      * {\n        box-sizing: border-box;\n      }\n      body {\n        margin: 0;\n        font-family:\n          -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\",\n          Arial, sans-serif;\n        background: var(--bg);\n        color: var(--fg);\n        line-height: 1.6;\n        min-height: 100vh;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 2rem 1rem;\n      }\n      .card {\n        max-width: 520px;\n        width: 100%;\n        text-align: center;\n        background: var(--bg);\n        border: 1px solid var(--border);\n        border-radius: 12px;\n        padding: 2.5rem 2rem;\n        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);\n      }\n      .icon {\n        font-size: 3rem;\n        margin-bottom: 1rem;\n        line-height: 1;\n      }\n      h1 {\n        margin: 0 0 0.5rem;\n        font-size: 1.5rem;\n        font-weight: 700;\n      }\n      .subtitle {\n        color: var(--muted);\n        margin: 0 0 1.5rem;\n        font-size: 0.95rem;\n      }\n      .path {\n        background: var(--code-bg);\n        border-radius: 6px;\n        padding: 0.75rem 1rem;\n        margin: 1rem 0;\n        font-family: ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas,\n          monospace;\n        font-size: 0.85rem;\n        word-break: break-all;\n        text-align: left;\n      }\n      .hint {\n        color: var(--muted);\n        font-size: 0.85rem;\n        margin: 1.5rem 0;\n        text-align: left;\n      }\n      .hint ul {\n        padding-left: 1.25rem;\n        margin: 0.5rem 0;\n      }\n      .actions {\n        margin-top: 1.5rem;\n      }\n      .btn {\n        display: inline-block;\n        padding: 0.625rem 1.5rem;\n        background: var(--primary);\n        color: white;\n        text-decoration: none;\n        border-radius: 8px;\n        font-weight: 600;\n        transition: background-color 0.15s ease;\n      }\n      .btn:hover {\n        background: var(--primary-hover);\n      }\n      .btn:focus-visible {\n        outline: 3px solid currentColor;\n        outline-offset: 2px;\n      }\n    </style>\n  </head>\n  <body>\n    <main class=\"card\" role=\"main\" aria-labelledby=\"title\">\n      <div class=\"icon\" aria-hidden=\"true\">🔍</div>\n      <h1 id=\"title\">404: Page not found</h1>\n      <p class=\"subtitle\" id=\"subtitle\">\n        We couldn't find that page. Common reasons:\n      </p>\n      <div class=\"path\" id=\"requested-path\" role=\"region\" aria-label=\"Requested path\">\n        /static/css/\n      </div>\n      <div class=\"hint\">\n        <ul>\n          <li id=\"hint-1\">The question may already be answered or removed.</li>\n          <li id=\"hint-2\">The link may be old: the service has restarted since.</li>\n          <li id=\"hint-3\">The address may have a typo.</li>\n        </ul>\n      </div>\n      <div class=\"actions\">\n        <a class=\"btn\" id=\"home-btn\" href=\"/\" aria-label=\"Return to home page\">Return to home</a>\n      </div>\n    </main>\n    <script nonce=\"<nonce>\">\n      (function () {\n        \"use strict\";\n\n        // The HTML above is English and stays the fallback (no script, no storage). The page\n        // speaks the language of the main page: the one it saved, or else the browser's.\n        // Same fold rules and storage key as offline.html and static/js/i18n.js.\n        var MESSAGES = {\n          en: {},\n          \"zh-CN\": {\n            docTitle: \"404：找不到页面 · AI Intervention Agent\",\n            title: \"404：找不到页面\",\n            subtitle: \"没有找到这个页面。常见原因：\",\n            pathLabel: \"请求的路径\",\n            hint1: \"这条提问已经回复，或已被移除。\",\n            hint2: \"链接是旧的：服务重启后，旧链接会失效。\",\n            hint3: \"网址可能输错了。\",\n            home: \"返回首页\"\n          },\n          \"zh-TW\": {\n            docTitle: \"404：找不到頁面 · AI Intervention Agent\",\n            title: \"404：找不到頁面\",\n            subtitle: \"沒有找到這個頁面。常見原因：\",\n            pathLabel: \"請求的路徑\",\n            hint1: \"這則提問已經回覆，或已被移除。\",\n            hint2: \"連結是舊的：服務重啟後，舊連結會失效。\",\n            hint3: \"網址可能輸錯了。\",\n            home: \"返回首頁\"\n          }\n        };\n\n        function normalizeLang(raw) {\n          var s = String(raw || \"\")\n            .trim()\n            .toLowerCase();\n          if (s.indexOf(\"zh\") === 0) {\n            if (\n              s === \"zh-tw\" ||\n              s === \"zh-hk\" ||\n              s === \"zh-mo\" ||\n              s === \"zh-hant\" ||\n              s.indexOf(\"zh-hant-\") === 0\n            ) {\n              return \"zh-TW\";\n            }\n            return \"zh-CN\";\n          }\n          return \"en\";\n        }\n\n        function detectLang() {\n          try {\n            var saved = window.localStorage.getItem(\"aiia-page-language\");\n            if (saved && Object.prototype.hasOwnProperty.call(MESSAGES, saved)) {\n              return saved;\n            }\n          } catch (_e) {\n            /* storage not available: use the language of the browser */\n          }\n          try {\n            if (navigator.language) return normalizeLang(navigator.language);\n          } catch (_e) {\n            /* no navigator: English */\n          }\n          return \"en\";\n        }\n\n        function setText(id, text) {\n          var el = document.getElementById(id);\n          if (el) el.textContent = text;\n        }\n\n        try {\n          var lang = detectLang();\n          var T = MESSAGES[lang];\n          if (lang !== \"en\" && T) {\n            document.documentElement.lang = lang;\n            document.title = T.docTitle;\n            setText(\"title\", T.title);\n            setText(\"subtitle\", T.subtitle);\n            setText(\"hint-1\", T.hint1);\n            setText(\"hint-2\", T.hint2);\n            setText(\"hint-3\", T.hint3);\n            var path = document.getElementById(\"requested-path\");\n            if (path) path.setAttribute(\"aria-label\", T.pathLabel);\n            var home = document.getElementById(\"home-btn\");\n            if (home) {\n              home.textContent = T.home;\n              home.setAttribute(\"aria-label\", T.home);\n            }\n          }\n        } catch (_e) {\n          /* the English page stays */\n        }\n      })();\n    </script>\n  </body>\n</html>"
+        }
+      }
+    },
+    {
+      "step": "page-07",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/%2e%2e%2f%2e%2e%2fweb_ui.py"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>404: Page not found · AI Intervention Agent</title>\n    <style>\n      /* Inline styles only: 404 still renders if static assets are down. The button matches main UI primary-700 and primary-800, so white text stays readable. */\n      :root {\n        color-scheme: light dark;\n        --bg: #f9fafb;\n        --fg: #111827;\n        --muted: #6b7280;\n        --primary: #b35730;\n        --primary-hover: #9a4929;\n        --border: #e5e7eb;\n        --code-bg: #f3f4f6;\n      }\n      @media (prefers-color-scheme: dark) {\n        :root {\n          --bg: #111827;\n          --fg: #f9fafb;\n          --muted: #9ca3af;\n          --primary: #b35730;\n          --primary-hover: #9a4929;\n          --border: #374151;\n          --code-bg: #1f2937;\n        }\n      }\n      * {\n        box-sizing: border-box;\n      }\n      body {\n        margin: 0;\n        font-family:\n          -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\",\n          Arial, sans-serif;\n        background: var(--bg);\n        color: var(--fg);\n        line-height: 1.6;\n        min-height: 100vh;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 2rem 1rem;\n      }\n      .card {\n        max-width: 520px;\n        width: 100%;\n        text-align: center;\n        background: var(--bg);\n        border: 1px solid var(--border);\n        border-radius: 12px;\n        padding: 2.5rem 2rem;\n        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);\n      }\n      .icon {\n        font-size: 3rem;\n        margin-bottom: 1rem;\n        line-height: 1;\n      }\n      h1 {\n        margin: 0 0 0.5rem;\n        font-size: 1.5rem;\n        font-weight: 700;\n      }\n      .subtitle {\n        color: var(--muted);\n        margin: 0 0 1.5rem;\n        font-size: 0.95rem;\n      }\n      .path {\n        background: var(--code-bg);\n        border-radius: 6px;\n        padding: 0.75rem 1rem;\n        margin: 1rem 0;\n        font-family: ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas,\n          monospace;\n        font-size: 0.85rem;\n        word-break: break-all;\n        text-align: left;\n      }\n      .hint {\n        color: var(--muted);\n        font-size: 0.85rem;\n        margin: 1.5rem 0;\n        text-align: left;\n      }\n      .hint ul {\n        padding-left: 1.25rem;\n        margin: 0.5rem 0;\n      }\n      .actions {\n        margin-top: 1.5rem;\n      }\n      .btn {\n        display: inline-block;\n        padding: 0.625rem 1.5rem;\n        background: var(--primary);\n        color: white;\n        text-decoration: none;\n        border-radius: 8px;\n        font-weight: 600;\n        transition: background-color 0.15s ease;\n      }\n      .btn:hover {\n        background: var(--primary-hover);\n      }\n      .btn:focus-visible {\n        outline: 3px solid currentColor;\n        outline-offset: 2px;\n      }\n    </style>\n  </head>\n  <body>\n    <main class=\"card\" role=\"main\" aria-labelledby=\"title\">\n      <div class=\"icon\" aria-hidden=\"true\">🔍</div>\n      <h1 id=\"title\">404: Page not found</h1>\n      <p class=\"subtitle\" id=\"subtitle\">\n        We couldn't find that page. Common reasons:\n      </p>\n      <div class=\"path\" id=\"requested-path\" role=\"region\" aria-label=\"Requested path\">\n        /static/css/../../web_ui.py\n      </div>\n      <div class=\"hint\">\n        <ul>\n          <li id=\"hint-1\">The question may already be answered or removed.</li>\n          <li id=\"hint-2\">The link may be old: the service has restarted since.</li>\n          <li id=\"hint-3\">The address may have a typo.</li>\n        </ul>\n      </div>\n      <div class=\"actions\">\n        <a class=\"btn\" id=\"home-btn\" href=\"/\" aria-label=\"Return to home page\">Return to home</a>\n      </div>\n    </main>\n    <script nonce=\"<nonce>\">\n      (function () {\n        \"use strict\";\n\n        // The HTML above is English and stays the fallback (no script, no storage). The page\n        // speaks the language of the main page: the one it saved, or else the browser's.\n        // Same fold rules and storage key as offline.html and static/js/i18n.js.\n        var MESSAGES = {\n          en: {},\n          \"zh-CN\": {\n            docTitle: \"404：找不到页面 · AI Intervention Agent\",\n            title: \"404：找不到页面\",\n            subtitle: \"没有找到这个页面。常见原因：\",\n            pathLabel: \"请求的路径\",\n            hint1: \"这条提问已经回复，或已被移除。\",\n            hint2: \"链接是旧的：服务重启后，旧链接会失效。\",\n            hint3: \"网址可能输错了。\",\n            home: \"返回首页\"\n          },\n          \"zh-TW\": {\n            docTitle: \"404：找不到頁面 · AI Intervention Agent\",\n            title: \"404：找不到頁面\",\n            subtitle: \"沒有找到這個頁面。常見原因：\",\n            pathLabel: \"請求的路徑\",\n            hint1: \"這則提問已經回覆，或已被移除。\",\n            hint2: \"連結是舊的：服務重啟後，舊連結會失效。\",\n            hint3: \"網址可能輸錯了。\",\n            home: \"返回首頁\"\n          }\n        };\n\n        function normalizeLang(raw) {\n          var s = String(raw || \"\")\n            .trim()\n            .toLowerCase();\n          if (s.indexOf(\"zh\") === 0) {\n            if (\n              s === \"zh-tw\" ||\n              s === \"zh-hk\" ||\n              s === \"zh-mo\" ||\n              s === \"zh-hant\" ||\n              s.indexOf(\"zh-hant-\") === 0\n            ) {\n              return \"zh-TW\";\n            }\n            return \"zh-CN\";\n          }\n          return \"en\";\n        }\n\n        function detectLang() {\n          try {\n            var saved = window.localStorage.getItem(\"aiia-page-language\");\n            if (saved && Object.prototype.hasOwnProperty.call(MESSAGES, saved)) {\n              return saved;\n            }\n          } catch (_e) {\n            /* storage not available: use the language of the browser */\n          }\n          try {\n            if (navigator.language) return normalizeLang(navigator.language);\n          } catch (_e) {\n            /* no navigator: English */\n          }\n          return \"en\";\n        }\n\n        function setText(id, text) {\n          var el = document.getElementById(id);\n          if (el) el.textContent = text;\n        }\n\n        try {\n          var lang = detectLang();\n          var T = MESSAGES[lang];\n          if (lang !== \"en\" && T) {\n            document.documentElement.lang = lang;\n            document.title = T.docTitle;\n            setText(\"title\", T.title);\n            setText(\"subtitle\", T.subtitle);\n            setText(\"hint-1\", T.hint1);\n            setText(\"hint-2\", T.hint2);\n            setText(\"hint-3\", T.hint3);\n            var path = document.getElementById(\"requested-path\");\n            if (path) path.setAttribute(\"aria-label\", T.pathLabel);\n            var home = document.getElementById(\"home-btn\");\n            if (home) {\n              home.textContent = T.home;\n              home.setAttribute(\"aria-label\", T.home);\n            }\n          }\n        } catch (_e) {\n          /* the English page stays */\n        }\n      })();\n    </script>\n  </body>\n</html>"
+        }
+      }
+    },
+    {
+      "step": "page-08",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/input"
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>404: Page not found · AI Intervention Agent</title>\n    <style>\n      /* Inline styles only: 404 still renders if static assets are down. The button matches main UI primary-700 and primary-800, so white text stays readable. */\n      :root {\n        color-scheme: light dark;\n        --bg: #f9fafb;\n        --fg: #111827;\n        --muted: #6b7280;\n        --primary: #b35730;\n        --primary-hover: #9a4929;\n        --border: #e5e7eb;\n        --code-bg: #f3f4f6;\n      }\n      @media (prefers-color-scheme: dark) {\n        :root {\n          --bg: #111827;\n          --fg: #f9fafb;\n          --muted: #9ca3af;\n          --primary: #b35730;\n          --primary-hover: #9a4929;\n          --border: #374151;\n          --code-bg: #1f2937;\n        }\n      }\n      * {\n        box-sizing: border-box;\n      }\n      body {\n        margin: 0;\n        font-family:\n          -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\",\n          Arial, sans-serif;\n        background: var(--bg);\n        color: var(--fg);\n        line-height: 1.6;\n        min-height: 100vh;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 2rem 1rem;\n      }\n      .card {\n        max-width: 520px;\n        width: 100%;\n        text-align: center;\n        background: var(--bg);\n        border: 1px solid var(--border);\n        border-radius: 12px;\n        padding: 2.5rem 2rem;\n        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);\n      }\n      .icon {\n        font-size: 3rem;\n        margin-bottom: 1rem;\n        line-height: 1;\n      }\n      h1 {\n        margin: 0 0 0.5rem;\n        font-size: 1.5rem;\n        font-weight: 700;\n      }\n      .subtitle {\n        color: var(--muted);\n        margin: 0 0 1.5rem;\n        font-size: 0.95rem;\n      }\n      .path {\n        background: var(--code-bg);\n        border-radius: 6px;\n        padding: 0.75rem 1rem;\n        margin: 1rem 0;\n        font-family: ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas,\n          monospace;\n        font-size: 0.85rem;\n        word-break: break-all;\n        text-align: left;\n      }\n      .hint {\n        color: var(--muted);\n        font-size: 0.85rem;\n        margin: 1.5rem 0;\n        text-align: left;\n      }\n      .hint ul {\n        padding-left: 1.25rem;\n        margin: 0.5rem 0;\n      }\n      .actions {\n        margin-top: 1.5rem;\n      }\n      .btn {\n        display: inline-block;\n        padding: 0.625rem 1.5rem;\n        background: var(--primary);\n        color: white;\n        text-decoration: none;\n        border-radius: 8px;\n        font-weight: 600;\n        transition: background-color 0.15s ease;\n      }\n      .btn:hover {\n        background: var(--primary-hover);\n      }\n      .btn:focus-visible {\n        outline: 3px solid currentColor;\n        outline-offset: 2px;\n      }\n    </style>\n  </head>\n  <body>\n    <main class=\"card\" role=\"main\" aria-labelledby=\"title\">\n      <div class=\"icon\" aria-hidden=\"true\">🔍</div>\n      <h1 id=\"title\">404: Page not found</h1>\n      <p class=\"subtitle\" id=\"subtitle\">\n        We couldn't find that page. Common reasons:\n      </p>\n      <div class=\"path\" id=\"requested-path\" role=\"region\" aria-label=\"Requested path\">\n        /static/js/input\n      </div>\n      <div class=\"hint\">\n        <ul>\n          <li id=\"hint-1\">The question may already be answered or removed.</li>\n          <li id=\"hint-2\">The link may be old: the service has restarted since.</li>\n          <li id=\"hint-3\">The address may have a typo.</li>\n        </ul>\n      </div>\n      <div class=\"actions\">\n        <a class=\"btn\" id=\"home-btn\" href=\"/\" aria-label=\"Return to home page\">Return to home</a>\n      </div>\n    </main>\n    <script nonce=\"<nonce>\">\n      (function () {\n        \"use strict\";\n\n        // The HTML above is English and stays the fallback (no script, no storage). The page\n        // speaks the language of the main page: the one it saved, or else the browser's.\n        // Same fold rules and storage key as offline.html and static/js/i18n.js.\n        var MESSAGES = {\n          en: {},\n          \"zh-CN\": {\n            docTitle: \"404：找不到页面 · AI Intervention Agent\",\n            title: \"404：找不到页面\",\n            subtitle: \"没有找到这个页面。常见原因：\",\n            pathLabel: \"请求的路径\",\n            hint1: \"这条提问已经回复，或已被移除。\",\n            hint2: \"链接是旧的：服务重启后，旧链接会失效。\",\n            hint3: \"网址可能输错了。\",\n            home: \"返回首页\"\n          },\n          \"zh-TW\": {\n            docTitle: \"404：找不到頁面 · AI Intervention Agent\",\n            title: \"404：找不到頁面\",\n            subtitle: \"沒有找到這個頁面。常見原因：\",\n            pathLabel: \"請求的路徑\",\n            hint1: \"這則提問已經回覆，或已被移除。\",\n            hint2: \"連結是舊的：服務重啟後，舊連結會失效。\",\n            hint3: \"網址可能輸錯了。\",\n            home: \"返回首頁\"\n          }\n        };\n\n        function normalizeLang(raw) {\n          var s = String(raw || \"\")\n            .trim()\n            .toLowerCase();\n          if (s.indexOf(\"zh\") === 0) {\n            if (\n              s === \"zh-tw\" ||\n              s === \"zh-hk\" ||\n              s === \"zh-mo\" ||\n              s === \"zh-hant\" ||\n              s.indexOf(\"zh-hant-\") === 0\n            ) {\n              return \"zh-TW\";\n            }\n            return \"zh-CN\";\n          }\n          return \"en\";\n        }\n\n        function detectLang() {\n          try {\n            var saved = window.localStorage.getItem(\"aiia-page-language\");\n            if (saved && Object.prototype.hasOwnProperty.call(MESSAGES, saved)) {\n              return saved;\n            }\n          } catch (_e) {\n            /* storage not available: use the language of the browser */\n          }\n          try {\n            if (navigator.language) return normalizeLang(navigator.language);\n          } catch (_e) {\n            /* no navigator: English */\n          }\n          return \"en\";\n        }\n\n        function setText(id, text) {\n          var el = document.getElementById(id);\n          if (el) el.textContent = text;\n        }\n\n        try {\n          var lang = detectLang();\n          var T = MESSAGES[lang];\n          if (lang !== \"en\" && T) {\n            document.documentElement.lang = lang;\n            document.title = T.docTitle;\n            setText(\"title\", T.title);\n            setText(\"subtitle\", T.subtitle);\n            setText(\"hint-1\", T.hint1);\n            setText(\"hint-2\", T.hint2);\n            setText(\"hint-3\", T.hint3);\n            var path = document.getElementById(\"requested-path\");\n            if (path) path.setAttribute(\"aria-label\", T.pathLabel);\n            var home = document.getElementById(\"home-btn\");\n            if (home) {\n              home.textContent = T.home;\n              home.setAttribute(\"aria-label\", T.home);\n            }\n          }\n        } catch (_e) {\n          /* the English page stays */\n        }\n      })();\n    </script>\n  </body>\n</html>"
+        }
+      }
+    },
+    {
+      "step": "json-00",
+      "request": {
+        "method": "GET",
+        "path": "/static/css/missing.css",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "not_found",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "json-01",
+      "request": {
+        "method": "GET",
+        "path": "/static/locales/missing.json",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "not_found",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "json-02",
+      "request": {
+        "method": "GET",
+        "path": "/icons/missing.png",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "not_found",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "json-03",
+      "request": {
+        "method": "GET",
+        "path": "/sounds/missing.mp3",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "not_found",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "json-04",
+      "request": {
+        "method": "GET",
+        "path": "/fonts/missing.woff2",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "not_found",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "json-05",
+      "request": {
+        "method": "GET",
+        "path": "/static/missing.txt",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "not_found",
+            "success": false
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,3 +1,8 @@
 # Scenarios the Rust server may still fail. One per line. A scenario that passes must be removed.
+# Each entry has a one-line reason above it.
+
+# Needs the feedback route. The scenario sends GET /api/feedback, which is not a route of the web core.
 webcore_cross_origin_feedback
-webcore_method_not_allowed_page
+
+# Needs a web core change. The pipeline answers OPTIONS from its probe, and the probe finds a route for every path that axum's catch-all takes, where Flask redirects or answers 404.
+static_options_catch_all

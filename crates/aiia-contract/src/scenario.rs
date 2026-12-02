@@ -33,7 +33,36 @@ pub struct Scenario {
     /// meaningful there, and only its presence is compared.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub fuzzy: BTreeMap<String, Fuzzy>,
+    /// Rewrites of every text body, applied to both runs before they are compared. They hide
+    /// values that follow the machine, such as the modification time in a `?v=` query.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub normalize_text: Vec<TextRewrite>,
     pub steps: Vec<Step>,
+}
+
+/// One rewrite of a text body.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TextRewrite {
+    /// A regular expression in the syntax of the `regex` crate.
+    pub pattern: String,
+    /// The replacement. `$1` and `${name}` insert a group. Write `$$` for a dollar sign.
+    pub replace: String,
+}
+
+/// How a step decodes the body of a compressed response before the body is stored.
+///
+/// The stored headers keep `Content-Encoding`, so a wrong encoding still shows as a header
+/// difference. A named codec decodes only a body that carries that encoding. `Auto` follows the
+/// header. A body without a known encoding is stored as it came.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Decode {
+    Auto,
+    Gzip,
+    Deflate,
+    Br,
+    Zstd,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -89,6 +118,9 @@ pub struct RequestStep {
     /// `name -> "$.json.path"` or `"header:Name"`. Read from the last response of the step.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub capture: BTreeMap<String, String>,
+    /// Decompress the response body before it is stored, so a golden file holds readable text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decode: Option<Decode>,
 }
 
 /// Bytes for one new connection. Set `Connection: close` in a request, or the server may keep the
@@ -194,7 +226,25 @@ impl Scenario {
         Ok(scenario)
     }
 
+    /// The text rewrites, compiled. Loading a scenario has proved that every pattern compiles.
+    ///
+    /// # Panics
+    /// When a scenario built in code, never loaded, holds a pattern that does not compile.
+    pub fn text_rewrites(&self) -> Vec<(regex::Regex, &str)> {
+        self.normalize_text
+            .iter()
+            .map(|r| {
+                let re = regex::Regex::new(&r.pattern).expect("normalize_text pattern compiles");
+                (re, r.replace.as_str())
+            })
+            .collect()
+    }
+
     fn validate(&self) -> Result<()> {
+        for rewrite in &self.normalize_text {
+            regex::Regex::new(&rewrite.pattern)
+                .with_context(|| format!("normalize_text pattern {:?}", rewrite.pattern))?;
+        }
         let mut ids = std::collections::BTreeSet::new();
         let mut open_streams = std::collections::BTreeSet::new();
         for step in &self.steps {
