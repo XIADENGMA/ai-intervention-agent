@@ -144,15 +144,6 @@ lines:20261203:937	words	block-structure
 lines:20261203:973	words	block-structure
 hand:paragraph_bom	rule	byte-order-mark
 fuzz:20261202:1114	rule	code-span-across-lines
-fuzz:20261202:1150	rule	definition-angle-space
-fuzz:20261202:315	rule	definition-angle-space
-fuzz:20261202:418	rule	definition-angle-space
-fuzz:20261202:438	rule	definition-angle-space
-fuzz:20261202:734	rule	definition-angle-space
-fuzz:20261202:749	rule	definition-angle-space
-fuzz:20261202:809	rule	definition-angle-space
-fuzz:20261202:830	rule	definition-angle-space
-fuzz:20261202:876	rule	definition-angle-space
 fuzz:20261202:54	rule	definition-before-table
 fuzz:20261202:785	rule	definition-before-table
 lines:20261203:1191	rule	definition-before-table
@@ -168,7 +159,6 @@ lines:20261203:1047	words	list-marker-in-paragraph
 lines:20261203:1215	words	list-marker-in-paragraph
 lines:20261203:3799	words	list-marker-in-paragraph
 lines:20261203:4659	rule	list-marker-in-paragraph
-fuzz:20261202:938	rule	list-structure
 hand:image_src_percent	rule	lone-percent
 hand:link_percent	rule	lone-percent
 hand:table_nbsp_cell	rule	nbsp-table-cell

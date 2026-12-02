@@ -17,7 +17,13 @@ use crate::{jstext, prepass};
 /// Parse `text` and write the markup of the page. Raw HTML in `text` comes out as text.
 pub(crate) fn to_html(text: &str) -> String {
     let marker = prepass::unused_private_use(text);
-    let prepared = prepass::run(text, marker);
+    let mut prepared = prepass::run(text, marker);
+    // The parser misses a block that ends the text without a line end: `[a]: <x y>` is no
+    // definition and `- 1.` is no nested list. The text with a final line end gives the tree
+    // that `marked` gives for both.
+    if !prepared.ends_with('\n') {
+        prepared.push('\n');
+    }
     let options = options();
     let arena = Arena::new();
     let root = parse_document(&arena, &prepared, &options);
