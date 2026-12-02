@@ -53,7 +53,8 @@ Status. Research for brief W7. No production code was written. Each risk has evi
 - Read. `web-sys` 0.3.107 binds `KeyboardEvent::is_composing`, `key_code`, `CompositionEvent`, `HtmlDocument::exec_command_with_show_ui_and_value` and `HtmlTextAreaElement::set_range_text_with_start_and_end_and_mode`. None carries a `deprecated` attribute, so `-D warnings` needs no `allow`.
 - Harm. A controlled input (Rust writes `value` on every `input` event) breaks composition. Text doubles or disappears. A key handler that skips the guard sends the prompt when the user confirms a candidate with Enter.
 - Answer. Keep the textarea uncontrolled. Write `value` only for draft restore, task switch and slash insertion. Put the four guards in one `is_ime_key` function in `aiia-ui-web`. Call it from every key handler. Try `execCommand` first, as today.
-- Not tested. Any real input method. Chromium can script composition with the DevTools command `Input.imeSetComposition`. I did not try it.
+- Run. I scripted a composition in Chromium 156 against the oracle in `enter` mode with `Input.imeSetComposition` (a throwaway script, not committed). While `ni` was open, an Enter keydown arrived with `isComposing` true and key code 13. The oracle sent no request and the box kept `ni`. After `Input.insertText` with `你好` and a plain Enter, the oracle sent one submit with that text and cleared the box.
+- Not tested. A real input method. Key code 229, because the script reports 13 (`feedback_submit_mode.js:65` was not reached). Safari's order of `compositionend` and `keydown`. The slash menu during composition (D-26).
 - Compromise. If Leptos fights the element, use plain `web-sys` for it. The plan already does (`architecture.md` section 5).
 - Check. D-18, D-19, D-26.
 
