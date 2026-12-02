@@ -252,7 +252,7 @@ mod tests {
     use super::*;
     use crate::app_ctx::Handles;
     use crate::host::doubles::RecordingHost;
-    use crate::seams::doubles::RecordingStatus;
+    use crate::seams::doubles::{RecordingDetails, RecordingStatus};
     use crate::state::Task;
 
     struct Rig {
@@ -261,6 +261,7 @@ mod tests {
         host: Rc<RecordingHost>,
         page: Rc<RecordingPage>,
         status: Rc<RecordingStatus>,
+        details: Rc<RecordingDetails>,
         switcher: Switcher,
     }
 
@@ -271,7 +272,11 @@ mod tests {
             let host = Rc::new(RecordingHost::activating(&ctx));
             let page = Rc::new(RecordingPage::default());
             let status = Rc::new(RecordingStatus::default());
-            ctx.update_seams(|seams| seams.status = status.clone());
+            let details = Rc::new(RecordingDetails::default());
+            ctx.update_seams(|seams| {
+                seams.status = status.clone();
+                seams.details = details.clone();
+            });
             let switcher = Switcher::new(&ctx, host.clone(), page.clone());
             ctx.tasks
                 .set(vec![task("a", ""), task("b", "the prompt of b")]);
@@ -281,6 +286,7 @@ mod tests {
                 host,
                 page,
                 status,
+                details,
                 switcher,
             });
         });
@@ -457,6 +463,65 @@ mod tests {
             });
             assert_eq!(seen, Some(Some(TaskId::from("b"))));
             assert_eq!(rig.ctx.active.get_untracked(), Some(TaskId::from("a")));
+        });
+    }
+
+    #[test]
+    fn a_switch_sends_one_activation_and_asks_for_the_details_once() {
+        with_rig(|rig| {
+            rig.handles
+                .http
+                .answer("/api/tasks/b/activate", 200, r#"{"success":true}"#);
+            click(&rig, "b");
+            rig.handles.settle();
+            assert_eq!(rig.handles.http.count("/api/tasks/b/activate"), 1);
+            assert_eq!(*rig.details.loaded.borrow(), [TaskId::from("b")]);
+        });
+    }
+
+    #[test]
+    fn the_answer_counts_by_the_success_field_of_the_body_and_not_by_the_status() {
+        let cases = [
+            (200, r#"{"success":true}"#, true),
+            (500, r#"{"success":true}"#, true),
+            (200, r#"{"success":1}"#, true),
+            (200, r#"{"success":"yes"}"#, true),
+            (200, r#"{"success":false,"error":"no"}"#, false),
+            (200, r#"{"success":0}"#, false),
+            (200, r#"{"success":""}"#, false),
+            (200, r#"{"success":null}"#, false),
+            (200, "{}", false),
+            (200, "[]", false),
+            (200, "null", false),
+            (502, "<html>bad gateway</html>", false),
+        ];
+        for (status, body, accepted) in cases {
+            with_rig(|rig| {
+                rig.handles
+                    .http
+                    .answer("/api/tasks/b/activate", status, body);
+                click(&rig, "b");
+                rig.handles.settle();
+                let refused = !rig.status.messages.borrow().is_empty();
+                assert_eq!(!refused, accepted, "{status} {body}");
+            });
+        }
+    }
+
+    #[test]
+    fn a_network_failure_counts_as_a_refusal() {
+        with_rig(|rig| {
+            rig.handles.http.fail(
+                "/api/tasks/b/activate",
+                aiia_ui_web::http::HttpError::Network {
+                    url: "/api/tasks/b/activate".to_owned(),
+                    reason: "offline".to_owned(),
+                },
+            );
+            click(&rig, "b");
+            rig.handles.settle();
+            assert_eq!(rig.status.messages.borrow().len(), 1);
+            assert_eq!(rig.page.errors.all().len(), 1);
         });
     }
 
