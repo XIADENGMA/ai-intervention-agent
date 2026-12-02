@@ -47,3 +47,40 @@ fn base_urls_match_python() {
     }
     replay.finish("mcp_urls base");
 }
+
+#[test]
+fn token_wall_hosts_match_python() {
+    use ai_intervention_agent::mcp::urls::{is_loopback_address_text, is_wildcard_host};
+    use ai_intervention_agent::mcp::web_client::token_for_host;
+
+    let data = vectors::load("mcp_urls").expect("load vectors");
+    let mut replay = Replay::new();
+    for case in data["auth"].as_array().expect("auth") {
+        let host = case["host"].as_str().expect("host");
+        replay.check(
+            "loopback",
+            &case["host"],
+            &json!(is_loopback_address_text(host)),
+            &case["loopback"],
+        );
+        replay.check(
+            "wildcard",
+            &case["host"],
+            &json!(is_wildcard_host(host)),
+            &case["wildcard"],
+        );
+        for (name, token) in [
+            ("token_0", ""),
+            ("token_5", "short"),
+            ("token_20", "tttttttttttttttttttt"),
+        ] {
+            replay.check(
+                name,
+                &case["host"],
+                &json!(token_for_host(host, token)),
+                &case[name],
+            );
+        }
+    }
+    replay.finish("mcp_urls auth");
+}

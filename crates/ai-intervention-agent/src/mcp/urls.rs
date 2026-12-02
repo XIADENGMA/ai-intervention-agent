@@ -156,20 +156,53 @@ fn parse_ip(text: &str) -> Option<Address> {
 }
 
 impl Address {
-    fn is_loopback_or_unspecified(&self) -> bool {
+    /// The IPv4 address inside an IPv4-mapped IPv6 address.
+    fn mapped(&self) -> Option<u32> {
         match self {
-            Self::V4(value) => value >> 24 == 127 || *value == 0,
-            Self::V6(value) => {
-                let mapped = (value >> 32) == 0xffff;
-                if mapped {
-                    let v4 = (value & 0xffff_ffff) as u32;
-                    v4 >> 24 == 127 || v4 == 0
-                } else {
-                    *value == 1 || *value == 0
-                }
-            }
+            Self::V6(value) if (value >> 32) == 0xffff => Some((value & 0xffff_ffff) as u32),
+            _ => None,
         }
     }
+
+    /// The IPv4 address that decides: the mapped one of an IPv6 address, or the address itself.
+    fn v4(&self) -> Option<u32> {
+        match self {
+            Self::V4(value) => Some(*value),
+            Self::V6(_) => self.mapped(),
+        }
+    }
+
+    fn is_loopback(&self) -> bool {
+        match (self.v4(), self) {
+            (Some(v4), _) => v4 >> 24 == 127,
+            (None, Self::V6(value)) => *value == 1,
+            (None, Self::V4(_)) => false,
+        }
+    }
+
+    fn is_unspecified(&self) -> bool {
+        match (self.v4(), self) {
+            (Some(v4), _) => v4 == 0,
+            (None, Self::V6(value)) => *value == 0,
+            (None, Self::V4(_)) => false,
+        }
+    }
+
+    fn is_loopback_or_unspecified(&self) -> bool {
+        self.is_loopback() || self.is_unspecified()
+    }
+}
+
+/// `is_loopback_address` of the token wall: is the text `localhost` or a loopback address?
+pub fn is_loopback_address_text(value: &str) -> bool {
+    let text = strip(value).to_lowercase();
+    text == "localhost" || parse_ip(&text).is_some_and(|address| address.is_loopback())
+}
+
+/// `bind_host_is_wildcard`: does a Web UI on this host listen on every address?
+pub fn is_wildcard_host(host: &str) -> bool {
+    let text = strip(host).trim_matches(['[', ']']);
+    text.is_empty() || parse_ip(text).is_some_and(|address| address.is_unspecified())
 }
 
 /// `urlsplit`'s check that a bracketed host is an IPv6 address or an IPvFuture literal.

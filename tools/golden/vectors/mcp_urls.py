@@ -16,6 +16,7 @@ from _util import isolate_config, tricky_strings, write_vectors
 isolate_config()
 
 from ai_intervention_agent import server_config as sc  # noqa: E402
+from ai_intervention_agent import web_ui_auth  # noqa: E402
 
 HOSTS = [
     "localhost",
@@ -184,6 +185,55 @@ def run(function: Any, *args: Any) -> Any:
         return {"error": str(error), "type": type(error).__name__}
 
 
+class _Config:
+    def __init__(self, token: str) -> None:
+        self.token = token
+
+    def get_network_security_config(self) -> dict[str, str]:
+        return {"api_token": self.token}
+
+
+TOKENS = ["", "short", "t" * 20]
+
+
+def auth_cases() -> list[dict[str, Any]]:
+    """The token wall rules for a client: which hosts count as this computer."""
+    hosts = [
+        *HOSTS,
+        *(host.strip("[]") for host in HOSTS),
+        "::",
+        "[::]",
+        " localhost ",
+        " [::1] ",
+        "::ffff:0.0.0.0",
+        "::ffff:127.0.0.1",
+        "::ffff:10.0.0.1",
+        "192.168.1.5",
+        "10.0.0.1",
+        "ai.local",
+        "\x1clocalhost\x1c",
+        "\u212aocalhost",
+        "[[::1]]",
+        "[::1",
+        "::1]",
+        "",
+        " ",
+        "[]",
+    ]
+    cases = []
+    for host in hosts:
+        entry: dict[str, Any] = {
+            "host": host,
+            "loopback": web_ui_auth.is_loopback_address(host),
+            "wildcard": web_ui_auth.bind_host_is_wildcard(host),
+        }
+        for token in TOKENS:
+            header = web_ui_auth.token_header_for(host, lambda t=token: _Config(t))
+            entry[f"token_{len(token)}"] = header.get(web_ui_auth.TOKEN_HEADER)
+        cases.append(entry)
+    return cases
+
+
 def main() -> None:
     rng = random.Random(41)
     urls: list[Any] = []
@@ -251,7 +301,9 @@ def main() -> None:
                 "base": sc.get_target_base_url("127.0.0.1", port),
             }
         )
-    write_vectors("mcp_urls", {"loopback": loopback, "base": base})
+    write_vectors(
+        "mcp_urls", {"loopback": loopback, "base": base, "auth": auth_cases()}
+    )
 
 
 if __name__ == "__main__":
