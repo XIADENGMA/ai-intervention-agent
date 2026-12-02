@@ -3,6 +3,7 @@
 mod auth;
 mod events;
 mod health;
+mod notify;
 mod pages;
 mod sse_stats;
 mod static_files;
@@ -23,6 +24,7 @@ pub fn router() -> Router<AppState> {
         .merge(auth::routes())
         .merge(events::routes())
         .merge(health::routes())
+        .merge(notify::settings_router())
         .merge(pages::routes())
         .merge(sse_stats::routes())
         .merge(wasm::routes())
