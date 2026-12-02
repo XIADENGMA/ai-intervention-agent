@@ -17,11 +17,13 @@ use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader
 use tokio::sync::mpsc;
 use tokio::task::JoinSet;
 
+use super::backchannel::{Answer, BackChannel};
 use super::feedback::{CallContext, CallPeer, Cancel, CancelHandle, FeedbackService, ToolFailure};
 use super::metrics::{self, Status};
 use super::protocol::{self, INFO_RESOURCE_URI};
 use super::pyerror::validation_error_text;
 use super::requests::{self, CallTool, Invalid, LogLevel};
+use super::roots;
 use super::server_info::{ErrorStats, InfoSource};
 use super::tool::{self, CALL_TITLE, TOOL_NAME};
 use crate::config::pyrepr::repr_text;
@@ -100,13 +102,63 @@ pub struct Notification {
     pub params: Option<Map<String, Value>>,
 }
 
+/// The answer of the client to a request of the server.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Response {
+    pub id: Value,
+    /// The `result` of a success response, or `None` for an error response.
+    pub result: Option<Value>,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Incoming {
     Request(Request),
     Notification(Notification),
-    /// Not JSON, not an object, not version 2.0, no method, or parameters that are no object. The
-    /// SDK drops such a line without a word.
+    /// An answer to a request that the server sent. The request may be gone by now.
+    Response(Response),
+    /// Not JSON, not an object, not version 2.0, neither a method nor an answer, or parameters
+    /// that are no object. The SDK drops such a line without a word.
     Ignored,
+}
+
+/// An identifier is a string or an integer. Pydantic reads `RequestId` as a strict integer or a
+/// string, so `1.0` and `true` are none.
+fn identifier(map: &Map<String, Value>) -> Option<Value> {
+    match map.get("id") {
+        Some(id @ Value::String(_)) => Some(id.clone()),
+        Some(id @ Value::Number(number)) if !number.is_f64() => Some(id.clone()),
+        _ => None,
+    }
+}
+
+/// Whether `error` fits `ErrorData`: a code that is an integer and a message that is a string.
+/// Pydantic would also take `"5"` or `5.0` as a code. This port does not.
+fn is_error_data(error: &Value) -> bool {
+    error.as_object().is_some_and(|error| {
+        error
+            .get("code")
+            .is_some_and(|code| code.as_i64().is_some())
+            && error.get("message").is_some_and(Value::is_string)
+    })
+}
+
+/// A line without a method is an answer if it has an identifier and either a `result` that is
+/// an object or an `error` that is valid. A `result` wins over an `error`, as the union of
+/// models in the SDK lists it first.
+fn response_from(map: &Map<String, Value>) -> Incoming {
+    let Some(id) = identifier(map) else {
+        return Incoming::Ignored;
+    };
+    if let Some(result @ Value::Object(_)) = map.get("result") {
+        return Incoming::Response(Response {
+            id,
+            result: Some(result.clone()),
+        });
+    }
+    if map.get("error").is_some_and(is_error_data) {
+        return Incoming::Response(Response { id, result: None });
+    }
+    Incoming::Ignored
 }
 
 /// Read one line of input.
@@ -121,19 +173,14 @@ pub fn parse_line(line: &str) -> Incoming {
         return Incoming::Ignored;
     }
     let Some(method) = map.get("method").and_then(Value::as_str) else {
-        return Incoming::Ignored;
+        return response_from(&map);
     };
     let params = match map.get("params") {
         None | Some(Value::Null) => None,
         Some(Value::Object(params)) => Some(params.clone()),
         Some(_) => return Incoming::Ignored,
     };
-    let id = match map.get("id") {
-        Some(id @ Value::String(_)) => Some(id.clone()),
-        Some(id @ Value::Number(number)) if !number.is_f64() => Some(id.clone()),
-        _ => None,
-    };
-    match id {
+    match identifier(&map) {
         Some(id) => Incoming::Request(Request {
             id,
             method: method.to_owned(),
@@ -323,6 +370,7 @@ struct RpcPeer {
     out: Outbox,
     token: Option<Value>,
     level: Arc<AtomicU8>,
+    back: Arc<BackChannel>,
 }
 
 impl CallPeer for RpcPeer {
@@ -349,7 +397,7 @@ impl CallPeer for RpcPeer {
     }
 
     fn client_roots(&self) -> BoxFuture<'_, Vec<PathBuf>> {
-        Box::pin(async { Vec::new() })
+        Box::pin(roots::list(&self.back, &self.out))
     }
 }
 
@@ -371,6 +419,8 @@ pub struct Server {
     accepted: AtomicBool,
     level: Arc<AtomicU8>,
     inflight: Mutex<Vec<(Value, CancelHandle)>>,
+    /// The requests that the server sent to the client, and whether the client has roots.
+    back: Arc<BackChannel>,
 }
 
 impl Server {
@@ -387,6 +437,7 @@ impl Server {
             accepted: AtomicBool::new(false),
             level: Arc::new(AtomicU8::new(LogLevel::Debug as u8)),
             inflight: Mutex::new(Vec::new()),
+            back: Arc::new(BackChannel::default()),
         })
     }
 
@@ -436,6 +487,10 @@ impl Server {
             Incoming::Ignored => {}
             Incoming::Notification(notification) => self.notification(&notification),
             Incoming::Request(request) => self.request(request, out, tasks),
+            Incoming::Response(response) => {
+                let answer = response.result.map_or(Answer::Error, Answer::Result);
+                self.back.resolve(&response.id, answer);
+            }
         }
     }
 
@@ -549,6 +604,8 @@ impl Server {
             Ok(requested) => {
                 let version = protocol::negotiate(&requested);
                 self.accepted.store(true, Ordering::Release);
+                self.back
+                    .declare_roots(requests::declares_roots(&request.message()));
                 let _ = out.send(response(&request.id, protocol::initialize_result(version)));
             }
             Err(invalid) => self.fail(request, &RpcError::from_invalid(&invalid), out),
@@ -604,6 +661,7 @@ impl Server {
             out: out.clone(),
             token: call.progress_token,
             level: Arc::clone(&self.level),
+            back: Arc::clone(&self.back),
         });
         let outcome = self
             .feedback
@@ -633,6 +691,8 @@ impl Server {
     /// The input ended. Each call still running gets the error that the SDK sends, the calls are
     /// cancelled so that their tasks close, and the feedback service shuts down.
     async fn close(self: &Arc<Self>, out: &Outbox, mut tasks: JoinSet<()>) {
+        // A call that waits for the roots of the client stops waiting at once.
+        self.back.close();
         let pending: Vec<(Value, CancelHandle)> =
             std::mem::take(&mut *self.inflight.lock().unwrap_or_else(PoisonError::into_inner));
         for (id, handle) in &pending {
@@ -715,10 +775,42 @@ mod tests {
             r#"{"id":1,"method":"ping"}"#,
             r#"{"jsonrpc":"2.0","id":1,"method":5}"#,
             r#"{"jsonrpc":"2.0","id":1,"method":"ping","params":[]}"#,
-            r#"{"jsonrpc":"2.0","id":1,"result":{}}"#,
+            r#"{"jsonrpc":"2.0","result":{}}"#,
+            r#"{"jsonrpc":"2.0","id":1.5,"result":{}}"#,
+            r#"{"jsonrpc":"2.0","id":true,"result":{}}"#,
+            r#"{"jsonrpc":"2.0","id":null,"result":{}}"#,
+            r#"{"jsonrpc":"2.0","id":1,"result":[]}"#,
+            r#"{"jsonrpc":"2.0","id":1}"#,
+            r#"{"jsonrpc":"2.0","id":1,"error":"x"}"#,
+            r#"{"jsonrpc":"2.0","id":1,"error":{"code":"x","message":"m"}}"#,
+            r#"{"jsonrpc":"2.0","id":1,"error":{"code":1}}"#,
         ] {
             assert_eq!(parse_line(ignored), Incoming::Ignored, "line {ignored:?}");
         }
+    }
+
+    #[test]
+    fn a_line_with_a_result_or_an_error_and_an_identifier_is_an_answer() {
+        let success = r#"{"jsonrpc":"2.0","id":1,"result":{"roots":[]}}"#;
+        assert_eq!(
+            parse_line(success),
+            Incoming::Response(Response {
+                id: json!(1),
+                result: Some(json!({"roots": []}))
+            })
+        );
+        let text_id = r#"{"jsonrpc":"2.0","id":"7","result":{}}"#;
+        assert!(matches!(parse_line(text_id), Incoming::Response(r) if r.id == json!("7")));
+        let failure = r#"{"jsonrpc":"2.0","id":2,"error":{"code":-32601,"message":"no"}}"#;
+        assert_eq!(
+            parse_line(failure),
+            Incoming::Response(Response {
+                id: json!(2),
+                result: None
+            })
+        );
+        let both = r#"{"jsonrpc":"2.0","id":3,"result":{},"error":{"code":1,"message":"m"}}"#;
+        assert!(matches!(parse_line(both), Incoming::Response(r) if r.result.is_some()));
     }
 
     #[test]
