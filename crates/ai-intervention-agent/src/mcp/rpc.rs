@@ -21,7 +21,7 @@ use super::backchannel::{Answer, BackChannel};
 use super::feedback::{CallContext, CallPeer, Cancel, CancelHandle, FeedbackService, ToolFailure};
 use super::metrics::{self, Status};
 use super::protocol::{self, INFO_RESOURCE_URI};
-use super::pyerror::validation_error_text;
+use super::pyerror::{check_lax_int, validation_error_text};
 use super::requests::{self, CallTool, Invalid, LogLevel};
 use super::roots;
 use super::server_info::{ErrorStats, InfoSource};
@@ -131,40 +131,27 @@ fn identifier(map: &Map<String, Value>) -> Option<Value> {
     }
 }
 
-/// Whether `error` fits `ErrorData`: a code that is an integer and a message that is a string.
-/// Pydantic would also take `"5"` or `5.0` as a code. This port does not.
-fn is_error_data(error: &Value) -> bool {
-    error.as_object().is_some_and(|error| {
-        error
-            .get("code")
-            .is_some_and(|code| code.as_i64().is_some())
-            && error.get("message").is_some_and(Value::is_string)
-    })
-}
-
-/// A line without a method is an answer if it has an identifier and either a `result` that is
-/// an object or an `error` that is valid. A `result` wins over an `error`, as the union of
-/// models in the SDK lists it first.
-fn response_from(map: &Map<String, Value>) -> Incoming {
-    let Some(id) = identifier(map) else {
-        return Incoming::Ignored;
-    };
-    if let Some(result @ Value::Object(_)) = map.get("result") {
-        return Incoming::Response(Response {
-            id,
-            result: Some(result.clone()),
-        });
-    }
-    if map.get("error").is_some_and(is_error_data) {
-        return Incoming::Response(Response { id, result: None });
-    }
-    Incoming::Ignored
+/// The number of fields that `ErrorData` reads from `error`, or `None` when it does not fit: the
+/// code must pass the lax integer check of pydantic and the message must be a string. `data` may
+/// be anything and counts when it is there.
+fn error_fields(error: &Value) -> Option<u8> {
+    let error = error.as_object()?;
+    check_lax_int(error.get("code")?).ok()?;
+    error.get("message")?.as_str()?;
+    Some(2 + u8::from(error.contains_key("data")))
 }
 
 /// Read one line of input.
 ///
+/// The SDK validates the line against four models in this order: request, notification,
+/// response, error. Pydantic keeps the model that sets the most fields, and the first of them if
+/// there is a tie. A model that holds another model counts the fields of that one too, so an
+/// error response with a valid `error` beats a request that has a stray `error` next to its
+/// `method`. A line that fits none is dropped.
+///
 /// A message with a method but no usable identifier is a notification. Only a string or an
-/// integer is an identifier.
+/// integer is an identifier. An error response with `"id": null` fits its model and does
+/// nothing, so it is dropped as well, after it beat the models that it was measured against.
 pub fn parse_line(line: &str) -> Incoming {
     let Ok(Value::Object(map)) = serde_json::from_str::<Value>(line) else {
         return Incoming::Ignored;
@@ -172,25 +159,64 @@ pub fn parse_line(line: &str) -> Incoming {
     if map.get("jsonrpc").and_then(Value::as_str) != Some("2.0") {
         return Incoming::Ignored;
     }
-    let Some(method) = map.get("method").and_then(Value::as_str) else {
-        return response_from(&map);
-    };
+    let id = identifier(&map);
+    let method = map.get("method").and_then(Value::as_str);
     let params = match map.get("params") {
-        None | Some(Value::Null) => None,
-        Some(Value::Object(params)) => Some(params.clone()),
-        Some(_) => return Incoming::Ignored,
+        None | Some(Value::Null) => Some(None),
+        Some(Value::Object(params)) => Some(Some(params.clone())),
+        Some(_) => None,
     };
-    match identifier(&map) {
-        Some(id) => Incoming::Request(Request {
-            id,
-            method: method.to_owned(),
-            params,
-        }),
-        None => Incoming::Notification(Notification {
-            method: method.to_owned(),
-            params,
-        }),
+    let params_field = u8::from(map.contains_key("params"));
+
+    let mut best: Option<(u8, Incoming)> = None;
+    let mut offer = |fields: u8, incoming: Incoming| {
+        if best.as_ref().is_none_or(|(most, _)| fields > *most) {
+            best = Some((fields, incoming));
+        }
+    };
+    if let (Some(method), Some(params)) = (method, params) {
+        if let Some(id) = id.clone() {
+            offer(
+                3 + params_field,
+                Incoming::Request(Request {
+                    id,
+                    method: method.to_owned(),
+                    params: params.clone(),
+                }),
+            );
+        }
+        offer(
+            2 + params_field,
+            Incoming::Notification(Notification {
+                method: method.to_owned(),
+                params,
+            }),
+        );
     }
+    if let (Some(id), Some(result @ Value::Object(_))) = (id.clone(), map.get("result")) {
+        offer(
+            3,
+            Incoming::Response(Response {
+                id,
+                result: Some(result.clone()),
+            }),
+        );
+    }
+    // The identifier of an error response is required, and it may be null.
+    let error_id = match map.get("id") {
+        Some(Value::Null) => Some(None),
+        _ => id.map(Some),
+    };
+    if let (Some(id), Some(fields)) = (error_id, map.get("error").and_then(error_fields)) {
+        offer(
+            3 + fields,
+            match id {
+                Some(id) => Incoming::Response(Response { id, result: None }),
+                None => Incoming::Ignored,
+            },
+        );
+    }
+    best.map_or(Incoming::Ignored, |(_, incoming)| incoming)
 }
 
 /// A failure of one request, with the name that the statistics count it under.
@@ -809,8 +835,52 @@ mod tests {
                 result: None
             })
         );
+    }
+
+    #[test]
+    fn the_model_with_the_most_fields_wins_and_the_first_wins_a_tie() {
+        let answer = |result| {
+            Incoming::Response(Response {
+                id: json!(3),
+                result,
+            })
+        };
+        // An error that fits beats a result, because the model of the error holds a model.
         let both = r#"{"jsonrpc":"2.0","id":3,"result":{},"error":{"code":1,"message":"m"}}"#;
-        assert!(matches!(parse_line(both), Incoming::Response(r) if r.result.is_some()));
+        assert_eq!(parse_line(both), answer(None));
+        let stray_error =
+            r#"{"jsonrpc":"2.0","id":3,"method":"x","error":{"code":1,"message":"m"}}"#;
+        assert_eq!(parse_line(stray_error), answer(None));
+        // An error that does not fit loses.
+        let bad_error =
+            r#"{"jsonrpc":"2.0","id":3,"result":{},"error":{"code":"x","message":"m"}}"#;
+        assert_eq!(parse_line(bad_error), answer(Some(json!({}))));
+        // A tie goes to the request, which comes first, and `params` makes it the larger.
+        let tie = r#"{"jsonrpc":"2.0","id":3,"method":"x","result":{}}"#;
+        assert!(matches!(parse_line(tie), Incoming::Request(_)));
+        let params = r#"{"jsonrpc":"2.0","id":3,"method":"x","params":null,"result":{}}"#;
+        assert!(matches!(parse_line(params), Incoming::Request(_)));
+        // A request whose `params` are no object does not fit, and the answer behind it does.
+        let flawed = r#"{"jsonrpc":"2.0","id":3,"method":"x","params":[],"result":{}}"#;
+        assert_eq!(parse_line(flawed), answer(Some(json!({}))));
+        // The error that has a null identifier beats the notification and then does nothing.
+        let null_id =
+            r#"{"jsonrpc":"2.0","id":null,"method":"x","error":{"code":1,"message":"m"}}"#;
+        assert_eq!(parse_line(null_id), Incoming::Ignored);
+    }
+
+    #[test]
+    fn a_code_that_pydantic_reads_as_an_integer_is_a_code() {
+        for code in ["5", "5.0", "true", r#"" 5 ""#, r#""5_0""#, r#""+5""#, "1e2"] {
+            let line =
+                format!(r#"{{"jsonrpc":"2.0","id":3,"error":{{"code":{code},"message":"m"}}}}"#);
+            assert!(matches!(parse_line(&line), Incoming::Response(_)), "{code}");
+        }
+        for code in ["5.5", r#""x""#, r#""1e2""#, "null", "[]"] {
+            let line =
+                format!(r#"{{"jsonrpc":"2.0","id":3,"error":{{"code":{code},"message":"m"}}}}"#);
+            assert_eq!(parse_line(&line), Incoming::Ignored, "{code}");
+        }
     }
 
     #[test]
