@@ -8,6 +8,7 @@
 // the image and settings widgets. `jscompat` holds the JavaScript rules that they share.
 pub mod bytes;
 pub mod drafts;
+pub mod i18n;
 pub mod intl;
 pub mod jscompat;
 pub mod shortcuts;

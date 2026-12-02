@@ -447,9 +447,29 @@ pub fn json_number_text(x: f64) -> String {
     }
 }
 
+/// `encodeURIComponent(text)`: every byte of the UTF-8 text becomes `%XX` except the letters, the
+/// digits and `- _ . ! ~ * ' ( )`. A Rust string holds no lone surrogate, so the call never
+/// fails, where the JavaScript call throws for one.
+pub fn encode_uri_component(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for &byte in text.as_bytes() {
+        if byte.is_ascii_alphanumeric()
+            || matches!(
+                byte,
+                b'-' | b'_' | b'.' | b'!' | b'~' | b'*' | b'\'' | b'(' | b')'
+            )
+        {
+            out.push(char::from(byte));
+        } else {
+            out.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    out
+}
+
 /// Is `key` an array index in the ECMAScript sense: a canonical decimal integer below 2^32 - 1?
 /// An object lists such keys first, in ascending order.
-fn array_index(key: &str) -> Option<u32> {
+pub fn array_index(key: &str) -> Option<u32> {
     let bytes = key.as_bytes();
     if bytes.is_empty() || bytes.len() > 10 {
         return None;
