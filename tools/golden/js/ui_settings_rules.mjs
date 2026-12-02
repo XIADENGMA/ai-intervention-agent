@@ -56,10 +56,22 @@ class Element {
     this.listeners = new Map();
     this.className = "";
     this.textContent = "";
-    this.value = "";
+    this.stored = "";
+    this.writes = 0;
     this.hidden = false;
     this.disabled = false;
     this.checked = false;
+  }
+
+  // A write is counted. The page rewrites a box only when its text differs, so that a caret
+  // does not jump, and the count is how a recording shows that.
+  get value() {
+    return this.stored;
+  }
+
+  set value(next) {
+    this.stored = next;
+    this.writes += 1;
   }
 
   get firstChild() {
@@ -268,12 +280,14 @@ const hand = [
   `https://${"x".repeat(2040)}`, `https://${"x".repeat(2041)}`, `https://${"😀".repeat(2040)}`, `https://${"😀".repeat(2041)}`, " https://a.b ", "\u00a0https://a.b\u00a0", "https://a.b/\u0000", "https://a.b?q=1#f", "http://[::1]:8080/x", "https:///x", "https://a.b/ü", "ＨＴＴＰ://x", "https://\u0085x",
   "a  b", "a\tb\nc", "a\u0085b", "a\u2028b", "\u0001a\u007fb", "a\u0000b", "a\u0080b\u009fc", "a".repeat(99), "a".repeat(100), "a".repeat(101), `${"a".repeat(99)} b`, `${"a".repeat(98)}  b`, `${"a".repeat(99)}\u3000b`, `${"a".repeat(100)}  `,
   "😀".repeat(100), "😀".repeat(101), `${"a".repeat(99)}😀`, `${"a".repeat(100)}😀`, `${"a".repeat(98)} 😀😀`, "e\u0301".repeat(60), "中文 测试  文本", "x\u00ady", "x\u200by",
+  // A control character before the cut does not count towards the 100.
+  `${"a".repeat(99)}\u0007bcd`, `${"a".repeat(98)}\u0007\u0007bcd`, `${"a".repeat(95)}\u0001\u0002\u0003\u0004\u0005 xyz`, `${"a".repeat(100)}\u0007b`, `\u0007${"a".repeat(100)}b`,
 ];
 const wrapped = [];
 for (const core of ["critical", "always", "5", "alarm.caf", "https://a.b/c", "a b", "x", "7"]) {
   for (const c of AROUND) wrapped.push(`${c}${core}`, `${core}${c}`, `${c}${core}${c}`);
 }
-for (const c of AROUND) wrapped.push(`a${c}b`, `a${c}${c}b`, `a${c} b`, c, `${c}${c}`);
+for (const c of AROUND) wrapped.push(`a${c}b`, `a${c}${c}b`, `a${c} b`, c, `${c}${c}`, `https://a${c}b`);
 const randomText = (rand, max) => {
   const length = rand.int(0, max);
   let out = "";
@@ -479,6 +493,30 @@ for (const entry of SETTINGS_CASES) {
   await m._postNotificationConfigToBackend({ ...m.settings });
   data.body.push({ stored: enc(entry.stored), body: world.fetches[0].body === null ? null : enc(JSON.parse(world.fetches[0].body)), text: world.fetches[0].body });
 }
+// A box that was cleared or padded leaves its raw text in the settings. The save and the test push
+// put the default back for a blank URL, so the text of the settings alone is not the whole rule.
+const RAW_EDITS = [
+  { barkUrl: "" }, { barkUrl: "   " }, { barkUrl: " https://own/push " }, { barkUrl: "\ufeff" }, { barkUrl: "\u00a0x" }, { barkUrl: "\u001c" },
+  { barkUrlTemplate: "" }, { barkUrlTemplate: " \t " }, { barkUrlTemplate: " {base_url}/q " }, { barkUrlTemplate: "\u001f" },
+  { barkUrl: "", barkUrlTemplate: "" },
+  { barkDeviceKey: " key ", barkIcon: " i ", barkAction: "url" },
+];
+const RAW_STORED = [
+  JSON.stringify({ barkEnabled: true, barkDeviceKey: "k" }),
+  JSON.stringify({ barkEnabled: true, barkDeviceKey: "k", barkLevel: "critical", barkVolume: 9, barkRetract: true, barkSound: "s.caf", barkCall: true }),
+];
+data.body_raw = [];
+for (const edit of RAW_EDITS) {
+  for (const stored of RAW_STORED) {
+    reset();
+    world.storage.set(KEY, stored);
+    const m = manager();
+    m.settings = { ...(await m.loadSettings()), ...edit };
+    world.fetches.length = 0;
+    await m._postNotificationConfigToBackend({ ...m.settings });
+    data.body_raw.push({ stored: enc(stored), edit: enc(edit), body: enc(JSON.parse(world.fetches[0].body)), text: world.fetches[0].body });
+  }
+}
 for (const plan of POST_PLANS) {
   reset();
   const m = manager();
@@ -567,6 +605,26 @@ for (const entry of SETTINGS_CASES) {
   }
 }
 
+data.test_bark_raw = [];
+for (const edit of RAW_EDITS) {
+  for (const stored of RAW_STORED) {
+    reset();
+    world.storage.set(KEY, stored);
+    const m = manager();
+    m.settings = { ...(await m.loadSettings()), ...edit };
+    world.fetches.length = 0;
+    world.statuses.length = 0;
+    world.plan.push(TEST_PLANS[0]);
+    await m.testBarkNotification();
+    data.test_bark_raw.push({
+      stored: enc(stored),
+      edit: enc(edit),
+      statuses: enc(world.statuses),
+      posted: world.fetches.map((f) => (f.body === null ? null : enc(JSON.parse(f.body)))),
+    });
+  }
+}
+
 // --- the change handler
 
 const CHECK_IDS = ["notification-enabled", "web-notification-enabled", "auto-request-permission", "sound-notification-enabled", "sound-mute", "mobile-vibrate", "bark-notification-enabled"];
@@ -581,6 +639,18 @@ data.events = [];
   m.initEventListeners();
   const handlers = world.documentHandlers.get("change") ?? [];
   if (handlers.length !== 1) throw new Error(`expected one change handler, found ${handlers.length}`);
+  // A box of the page: the page reads its value and writes it only when the text differs.
+  const box = (id, checked, value) => {
+    const target = { id, checked, stored: value, writes: 0 };
+    Object.defineProperty(target, "value", {
+      get: () => target.stored,
+      set: (next) => {
+        target.stored = next;
+        target.writes += 1;
+      },
+    });
+    return target;
+  };
   const dispatch = async (target, settings) => {
     world.statuses.length = 0;
     world.updates.length = 0;
@@ -588,18 +658,18 @@ data.events = [];
     const before = JSON.parse(JSON.stringify(m.settings));
     handlers[0]({ target });
     await flush();
-    return { before: enc(before), after: enc(m.settings), target_value: typeof target.value === "string" ? target.value : null, statuses: enc(world.statuses), updates: world.updates.length };
+    return { before: enc(before), after: enc(m.settings), target_value: typeof target.value === "string" ? target.value : null, writes: target.writes, statuses: enc(world.statuses), updates: world.updates.length };
   };
   const bases = [{ ...m.defaultSettings }, { ...m.defaultSettings, barkLevel: "critical", barkVolume: 8, barkSound: "s.caf", barkGroup: "g", barkCall: true, barkImage: "https://i/x", barkRetract: true, barkEnabled: true }];
   for (const base of bases) {
-    for (const id of CHECK_IDS) for (const checked of [true, false]) data.events.push({ id, checked, value: "", ...(await dispatch({ id, checked, value: "" }, { ...base })) });
-    for (const value of VOLUME_TEXTS) data.events.push({ id: "sound-volume", checked: false, value, ...(await dispatch({ id: "sound-volume", checked: false, value }, { ...base })) });
-    for (const id of TEXT_IDS) for (const value of ["", "  ", "x", " https://own/push ", "url", "{base_url}/q", "\u00a0"]) data.events.push({ id, checked: false, value, ...(await dispatch({ id, checked: false, value }, { ...base })) });
+    for (const id of CHECK_IDS) for (const checked of [true, false]) data.events.push({ id, checked, value: "", ...(await dispatch(box(id, checked, ""), { ...base })) });
+    for (const value of VOLUME_TEXTS) data.events.push({ id: "sound-volume", checked: false, value, ...(await dispatch(box("sound-volume", false, value), { ...base })) });
+    for (const id of TEXT_IDS) for (const value of ["", "  ", "x", " https://own/push ", "url", "{base_url}/q", "\u00a0"]) data.events.push({ id, checked: false, value, ...(await dispatch(box(id, false, value), { ...base })) });
     for (const option of page.BARK_OPTIONS) {
-      if (option.flag) for (const checked of [true, false]) data.events.push({ id: option.id, checked, value: "", ...(await dispatch({ id: option.id, checked, value: "" }, { ...base })) });
-      else for (const value of BOX_TEXTS) data.events.push({ id: option.id, checked: false, value, ...(await dispatch({ id: option.id, checked: false, value }, { ...base })) });
+      if (option.flag) for (const checked of [true, false]) data.events.push({ id: option.id, checked, value: "", ...(await dispatch(box(option.id, checked, ""), { ...base })) });
+      else for (const value of BOX_TEXTS) data.events.push({ id: option.id, checked: false, value, ...(await dispatch(box(option.id, false, value), { ...base })) });
     }
-    for (const id of ["settings-panel", "unknown-box", "", "Notification-Enabled"]) data.events.push({ id, checked: true, value: "x", ...(await dispatch({ id, checked: true, value: "x" }, { ...base })) });
+    for (const id of ["settings-panel", "unknown-box", "", "Notification-Enabled"]) data.events.push({ id, checked: true, value: "x", ...(await dispatch(box(id, true, "x"), { ...base })) });
   }
 }
 
@@ -685,22 +755,25 @@ data.mode_box = [];
     for (const text of COUNTDOWN_BOX_TEXTS) {
       m.feedbackConfig = config === undefined ? undefined : JSON.parse(JSON.stringify(config));
       countdown.value = text;
+      countdown.writes = 0;
       queued.length = 0;
       countdown.fire("change");
-      data.countdown_box.push({ config: enc(config), text, value: countdown.value, queued: [...queued] });
+      data.countdown_box.push({ config: enc(config), text, value: countdown.value, writes: countdown.writes, queued: [...queued] });
     }
   }
   for (const text of ["", "escalate", "rotate", "Rotate", " ROTATE ", "ESCALATE", "other", "\u00a0rotate", "rotate\n", "\ufeffrotate", "rotate\u0085", "escalate rotate", "weird"]) {
     mode.value = text;
+    mode.writes = 0;
     queued.length = 0;
     mode.fire("change");
-    data.mode_box.push({ text, value: mode.value, queued: [...queued] });
+    data.mode_box.push({ text, value: mode.value, writes: mode.writes, queued: [...queued] });
   }
 }
 
 // --- the reply settings against the server
 
 const FEEDBACK_PLANS = [
+  { kind: "not_ok", body: { status: "success", config: { frontend_countdown: 7, resubmit_prompt: "ignored" } } },
   { kind: "not_ok" }, { kind: "throws" }, { kind: "bad_json" }, { kind: "ok", body: { status: "error" } }, { kind: "ok", body: { status: "success" } }, { kind: "ok", body: { status: "success", config: null } },
   { kind: "ok", body: { status: "success", config: {} } }, { kind: "ok", body: null }, { kind: "ok", body: { status: "success", config: 5 } },
   { kind: "ok", body: { status: "success", config: { frontend_countdown: 0, resubmit_prompt: "", prompt_suffix: "" } } },
@@ -735,6 +808,7 @@ const SAVE_UPDATES = [
 const SAVE_PLANS = [
   { kind: "ok", body: { status: "success" } }, { kind: "ok", body: { status: "success", persisted: false } }, { kind: "ok", body: { status: "success", persisted: true } },
   { kind: "ok", body: { status: "error", message: "refused" } }, { kind: "ok", body: { status: "error" } }, { kind: "ok", body: { status: "error", message: "" } }, { kind: "not_ok", body: { message: "boom" } }, { kind: "not_ok", body: {} },
+  { kind: "not_ok", body: { status: "success" } }, { kind: "not_ok", body: { status: "success", persisted: true } },
   { kind: "throws" }, { kind: "bad_json" }, { kind: "ok", body: null },
 ];
 data.feedback_save = [];
@@ -759,8 +833,9 @@ const RESET_PLANS = [
   { kind: "ok", body: { status: "success" } },
   { kind: "ok", body: { status: "success", defaults: "x" } },
   { kind: "ok", body: { status: "success", defaults: [] } },
-  { kind: "ok", body: { status: "error", message: "denied" } }, { kind: "ok", body: { status: "error" } },
+  { kind: "ok", body: { status: "error", message: "denied" } }, { kind: "ok", body: { status: "error" } }, { kind: "ok", body: { status: "error", message: "" } },
   { kind: "not_ok", body: { message: "boom" } }, { kind: "not_ok", body: {} }, { kind: "throws" }, { kind: "bad_json" },
+  { kind: "not_ok", body: { status: "success", defaults: { frontend_countdown: 9 } } }, { kind: "not_ok", body: { status: "success", defaults: null } },
 ];
 data.feedback_reset = [];
 for (const plan of RESET_PLANS) {
@@ -845,6 +920,7 @@ function runList(kind, ops) {
     world.focused.length = 0;
     saved.length = 0;
     let skipped = false;
+    let rewrote = null;
     if (op.op === "fill") m._fillPromptList(kind, spec.read(op.values));
     else if (op.op === "add") add.fire("click");
     else if (op.row >= list.children.length) skipped = true;
@@ -855,11 +931,14 @@ function runList(kind, ops) {
     } else if (op.op === "leave") {
       const box = boxOf(list.children[op.row], op.field);
       box.value = op.text;
+      box.writes = 0;
       box.fire("change");
+      rewrote = box.writes > 0;
     } else if (op.op === "act") buttonOf(list.children[op.row], op.action).fire("click");
     if (skipped) continue;
     steps.push({
       op: enc(op),
+      rewrote,
       values: enc(m._promptRowValues(kind)),
       saved: [...saved],
       focus: world.focused.map((element) => describeFocus(list, add, element)),
@@ -905,6 +984,14 @@ for (const kind of ["followups", "presets"]) {
     for (const ops of scripts) data.lists.push({ kind, steps: runList(kind, ops) });
   }
   for (let i = 0; i < 40; i += 1) data.lists.push({ kind, steps: runList(kind, randomOps(r, kind, r.int(3, 16))) });
+  // A phase box or a tab box that is left: the text that the server keeps, and a rewrite only when it differs.
+  if (kind === "presets") {
+    const LEAVES = [{ op: "fill", values: PRESET_FILLS[2] }];
+    for (const [field, texts] of [["phase", ["x", " x ", "y".repeat(32), "y".repeat(33), "\u00a0", "  ", "", "a b", "\ufeffz", "\u001cz\u001c", "😀".repeat(32), "😀".repeat(33)]], ["label", ["x", " x ", "y".repeat(16), "y".repeat(17), "\u00a0", "", "😀".repeat(16), "😀".repeat(17)]]]) {
+      for (const text of texts) LEAVES.push({ op: "leave", row: 0, field, text });
+    }
+    data.lists.push({ kind, steps: runList(kind, LEAVES) });
+  }
   // A list at its limit: the add button does nothing.
   data.lists.push({ kind, steps: runList(kind, [{ op: "fill", values: (kind === "followups" ? FOLLOWUP_FILLS[4] : PRESET_FILLS[4]) }, { op: "add" }, { op: "act", row: 19, action: "down" }, { op: "act", row: 0, action: "up" }, { op: "act", row: 19, action: "remove" }, { op: "add" }]) });
 }
