@@ -557,9 +557,12 @@ fn the_passes_drop_what_the_formatter_never_writes() {
     }
 }
 
+/// A span or an input is markup of the formatter only in one shape: the span of a formula and
+/// the box of a task item. Any other one is dropped, and its text stays.
 #[test]
-fn only_the_span_of_a_formula_stays() {
+fn only_the_span_of_a_formula_and_the_box_of_a_task_stay() {
     let formula = "<span class=\"tex2jax_process\">$x$</span>";
+    let task = "<input type=\"checkbox\" disabled=\"\" checked=\"\">";
     let cases = [
         ("<span>t</span>", "t"),
         ("<span class=\"other\">t</span>", "t"),
@@ -569,6 +572,13 @@ fn only_the_span_of_a_formula_stays() {
             "<span class=\"tex2jax_process\">t</span>",
         ),
         (formula, formula),
+        ("<input>t", "t"),
+        ("<input type=\"text\" value=\"x\">t", "t"),
+        (
+            "<input type=\"checkbox\" onclick=\"x\">t",
+            "<input type=\"checkbox\">t",
+        ),
+        (task, task),
     ];
     for (markup, expected) in cases {
         let done = passes::apply(markup, &HostUrlCheck);
