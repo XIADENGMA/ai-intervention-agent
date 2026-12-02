@@ -21,20 +21,21 @@
 // Usage:
 //   node tools/browser/s1_foundation.mjs [--engine chromium|webkit] [--out FILE] [--only NAME]
 
-import { spawn } from "node:child_process";
 import fs from "node:fs";
-import http from "node:http";
-import net from "node:net";
 import path from "node:path";
-import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
 
-const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const PW_DIR = process.env.PLAYWRIGHT_DIR || "/private/tmp/aiia-pw";
-const PYTHON = process.env.AIIA_ORACLE_PYTHON;
-const WASM_DIR = path.join(REPO, "crates/ai-intervention-agent/assets/wasm");
+import {
+  REPO,
+  loadPlaywright,
+  makeShell,
+  openPage,
+  sleep,
+  startOracle as startOracleIn,
+  startProxy,
+  wasmManifest,
+} from "../ui-dev/lib.mjs";
+
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-foundation-browser";
-const FIXED_NONCE = "aiiaS1BrowserTestNonce";
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
@@ -45,94 +46,10 @@ const ENGINES = option("engine", "chromium,webkit").split(",");
 const OUT = option("out", path.join(WORK, "report.json"));
 const ONLY = option("only", "");
 
-const playwright = createRequire(path.join(PW_DIR, "package.json"))("playwright");
+const playwright = loadPlaywright();
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// ---- the oracle ----------------------------------------------------------------------------
-
-function freePort() {
-  return new Promise((resolve, reject) => {
-    const server = net.createServer();
-    server.listen(0, "127.0.0.1", () => {
-      const { port } = server.address();
-      server.close(() => resolve(port));
-    });
-    server.on("error", reject);
-  });
-}
-
-async function fetchText(url, headers = {}) {
-  const response = await fetch(url, { headers });
-  return { status: response.status, headers: response.headers, text: await response.text() };
-}
-
-async function startOracle() {
-  if (!PYTHON) throw new Error("AIIA_ORACLE_PYTHON is not set");
-  const port = await freePort();
-  const state = path.join(WORK, "oracle-state");
-  const home = path.join(WORK, "oracle-home");
-  fs.mkdirSync(home, { recursive: true });
-  fs.mkdirSync(state, { recursive: true });
-  const child = spawn(
-    PYTHON,
-    ["tools/golden/serve.py", state, "--prompt", "# Hello", "--predefined-options", "A|||B", "--port", String(port)],
-    { cwd: REPO, env: { ...process.env, HOME: home, PYTHONPATH: "src" }, stdio: "ignore" },
-  );
-  const base = `http://127.0.0.1:${port}`;
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      const health = await fetch(`${base}/api/health`);
-      if (health.status === 200) break;
-    } catch {
-      // not up yet
-    }
-    if (attempt > 100) throw new Error("the oracle did not start");
-    await sleep(200);
-  }
-  const configPath = path.join(state, "config.toml");
-  const setLanguage = (lang) => {
-    const text = fs.readFileSync(configPath, "utf8");
-    if (!/^language = ".*"$/m.test(text)) throw new Error("no language key in the oracle config");
-    fs.writeFileSync(configPath, text.replace(/^language = ".*"$/m, `language = "${lang}"`));
-  };
-  const render = async (lang) => {
-    setLanguage(lang);
-    for (let attempt = 0; attempt < 12; attempt += 1) {
-      await sleep(attempt === 0 ? 1500 : 1000);
-      const { status, headers, text } = await fetchText(`${base}/`);
-      if (status === 200 && text.includes(`window.AIIA_CONFIG_LANG = "${lang}";`)) {
-        const csp = headers.get("content-security-policy");
-        return { html: text, csp };
-      }
-      if (status === 429) await sleep(5000);
-    }
-    throw new Error(`the oracle did not render language ${lang}`);
-  };
-  return {
-    port,
-    base,
-    render,
-    setLanguage,
-    stop: () => child.kill("SIGTERM"),
-  };
-}
-
-// ---- the static copy -----------------------------------------------------------------------
-
-function makeShell(html, csp, version) {
-  const nonce = /nonce-([A-Za-z0-9_-]+)/.exec(csp)[1];
-  let out = html.split(nonce).join(FIXED_NONCE);
-  out = out.replace(/<script\b[^>]*\bsrc="[^"]*"[^>]*>\s*<\/script>/g, "");
-  out = out.replace(/<link\b[^>]*\brel="preload"[^>]*\bas="script"[^>]*\/?>/g, "");
-  const loader = `<script type="module" nonce="${FIXED_NONCE}" src="/static/js/wasm/boot.js?v=${version}"></script>`;
-  out = out.replace("</body>", `${loader}\n  </body>`);
-  const policy = csp
-    .split(nonce)
-    .join(FIXED_NONCE)
-    .replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'");
-  return { html: out, csp: policy };
-}
+const startOracle = () => startOracleIn({ work: WORK });
+const startServer = (oracle) => startProxy(oracle);
 
 // A shell that the Rust page cannot bind: one id is missing, one id names the wrong element.
 function breakShell(html) {
@@ -142,95 +59,6 @@ function breakShell(html) {
   if (!button.test(out)) throw new Error("no #close-btn button to change");
   out = out.replace(button, '<div $1 id="close-btn" $2>$3</div>');
   return out;
-}
-
-const WASM_FILES = {
-  "/static/js/wasm/boot.js": "text/javascript; charset=utf-8",
-  "/static/js/wasm/app.js": "text/javascript; charset=utf-8",
-  "/static/js/wasm/app_bg.wasm": "application/wasm",
-};
-
-function startServer(oracle) {
-  // `gates` holds answers back, `patches` rewrites the JSON of an answer.
-  const state = { shells: new Map(), variant: "auto", log: [], gates: new Map(), patches: new Map() };
-  const server = http.createServer((req, res) => {
-    const url = new URL(req.url, "http://localhost");
-    state.log.push({ method: req.method, path: url.pathname, search: url.search });
-    if (url.pathname === "/") {
-      const shell = state.shells.get(state.variant);
-      res.writeHead(200, {
-        "content-type": "text/html; charset=utf-8",
-        "content-security-policy": shell.csp,
-        "cache-control": "no-store",
-      });
-      res.end(shell.html);
-      return;
-    }
-    if (WASM_FILES[url.pathname]) {
-      const file = path.join(WASM_DIR, path.basename(url.pathname));
-      const body = fs.readFileSync(file);
-      res.writeHead(200, {
-        "content-type": WASM_FILES[url.pathname],
-        "content-length": body.length,
-        "cache-control": "no-store",
-        "x-content-type-options": "nosniff",
-      });
-      res.end(body);
-      return;
-    }
-    const forward = () => {
-      // A patched path is answered in plain text, so that the patch can read the JSON.
-      const patch = state.patches.get(url.pathname);
-      const headers = { ...req.headers, host: `127.0.0.1:${oracle.port}` };
-      if (patch) delete headers["accept-encoding"];
-      const proxied = http.request(
-        { host: "127.0.0.1", port: oracle.port, method: req.method, path: req.url, headers },
-        (answer) => {
-          if (!patch) {
-            res.writeHead(answer.statusCode, answer.headers);
-            answer.pipe(res);
-            return;
-          }
-          const chunks = [];
-          answer.on("data", (chunk) => chunks.push(chunk));
-          answer.on("end", () => {
-            const body = Buffer.from(JSON.stringify(patch(JSON.parse(Buffer.concat(chunks).toString("utf8")))));
-            res.writeHead(answer.statusCode, { ...answer.headers, "content-length": body.length });
-            res.end(body);
-          });
-        },
-      );
-      proxied.on("error", () => {
-        res.writeHead(502);
-        res.end();
-      });
-      req.pipe(proxied);
-    };
-    const gate = state.gates.get(url.pathname);
-    if (gate) gate.then(forward);
-    else forward();
-  });
-  // Hold the answers for `pathname` until the returned function is called. The request reaches
-  // the server and waits, as a slow network would make it wait.
-  const hold = (pathname) => {
-    let release;
-    state.gates.set(
-      pathname,
-      new Promise((resolve) => {
-        release = resolve;
-      }),
-    );
-    return () => {
-      state.gates.delete(pathname);
-      release();
-    };
-  };
-  return new Promise((resolve) => {
-    server.listen(0, "127.0.0.1", () => {
-      const { port } = server.address();
-      resolve({ state, port, base: `http://127.0.0.1:${port}`, close: () => server.close(), hold });
-    });
-  });
 }
 
 // ---- the page spy --------------------------------------------------------------------------
@@ -338,32 +166,8 @@ function check(engine, row, name, pass, detail = "") {
 
 // ---- helpers for pages ---------------------------------------------------------------------
 
-const manifest = JSON.parse(fs.readFileSync(path.join(WASM_DIR, "manifest.json"), "utf8"));
+const manifest = wasmManifest();
 const VERSION = manifest.version;
-
-async function openPage(context, url, { waitStarted = true } = {}) {
-  const page = await context.newPage();
-  const logs = { console: [], errors: [], failed: [] };
-  let markStarted;
-  const started = new Promise((resolve) => {
-    markStarted = resolve;
-  });
-  page.on("console", (message) => {
-    const entry = { type: message.type(), text: message.text() };
-    logs.console.push(entry);
-    if (entry.text.startsWith("[aiia] started")) markStarted(entry.text);
-  });
-  page.on("pageerror", (error) => logs.errors.push(String(error)));
-  page.on("requestfailed", (request) =>
-    logs.failed.push({ url: request.url(), error: request.failure() && request.failure().errorText }),
-  );
-  await page.goto(url, { waitUntil: "load" });
-  if (waitStarted) {
-    const winner = await Promise.race([started, sleep(20000).then(() => null)]);
-    if (!winner) throw new Error(`the page did not start: ${JSON.stringify(logs)}`);
-  }
-  return { page, logs };
-}
 
 const appUrl = `/static/js/wasm/app.js?v=${VERSION}`;
 
