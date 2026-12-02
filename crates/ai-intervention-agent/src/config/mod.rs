@@ -5,7 +5,16 @@
 //! a cheap snapshot of the current [`Config`]. Whoever loads or reloads the file publishes the
 //! new value with [`ConfigHandle::replace`].
 
+pub mod casefold;
+pub mod coerce;
+pub mod env;
+pub mod error;
 pub mod model;
+pub mod pyint;
+pub mod pyrepr;
+pub mod redact;
+pub mod timefmt;
+pub mod utils;
 
 use std::sync::{Arc, RwLock};
 
