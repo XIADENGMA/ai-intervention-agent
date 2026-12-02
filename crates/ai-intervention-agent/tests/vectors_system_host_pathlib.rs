@@ -1,6 +1,6 @@
 //! Replays `contract/vectors/system_host_pathlib.json`: `Path(...).resolve()`,
-//! `Path(...).expanduser().resolve()` and `PurePath(...).name` of CPython 3.13, on a tree with
-//! links, loops, dangling links and missing parts.
+//! `Path(...).expanduser().resolve()`, `PurePath(...).name` and `PurePath(a) == PurePath(b)` of
+//! CPython 3.13, on a tree with links, loops, dangling links and missing parts.
 
 #![cfg(unix)]
 
@@ -11,7 +11,7 @@ use std::path::PathBuf;
 use ai_intervention_agent::config::env::MapEnv;
 use ai_intervention_agent::config::paths::Platform;
 use ai_intervention_agent::web::system_host::pathlib::{
-    PathError, expand_and_resolve, name, resolve,
+    PathError, expand_and_resolve, name, resolve, same_path,
 };
 use aiia_contract::vectors::{self, Replay};
 use serde_json::{Value, json};
@@ -81,4 +81,24 @@ fn names_match_python() {
         }
     }
     replay.finish("system_host_pathlib name");
+}
+
+#[test]
+fn two_resolved_paths_compare_as_python_compares_them() {
+    let data = vectors::load("system_host_pathlib").expect("load vectors");
+    let mut replay = Replay::new();
+    for (flavor, platform) in [("posix", Platform::Linux), ("windows", Platform::Windows)] {
+        for triple in list(&data["same"][flavor], flavor) {
+            let left = text(&triple[0], "left");
+            let right = text(&triple[1], "right");
+            let got = same_path(left, right, platform);
+            replay.check(
+                &format!("same ({flavor})"),
+                &json!([left, right]),
+                &json!(got),
+                &triple[2],
+            );
+        }
+    }
+    replay.finish("system_host_pathlib same");
 }
