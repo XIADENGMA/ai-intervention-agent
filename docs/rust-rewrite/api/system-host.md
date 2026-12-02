@@ -10,6 +10,7 @@ This page maps the host routes of `/api/system/*` in the Python server to their 
 
 ```rust
 use std::sync::Arc;
+use ai_intervention_agent::config::paths::Platform;
 use ai_intervention_agent::web::system_host::{HostServices, RecordingLauncher};
 
 // The real server needs nothing. A route that finds no `HostServices` in the request uses
@@ -133,13 +134,13 @@ let app = web::app(state).layer(axum::Extension(services));
 4. A body that is broken, not an object or not sent as JSON is `{}`, never a 400.
 5. The visitor check comes first, so a refused visitor gets 403 even when the body declares more than the limit. An allowed visitor gets 413.
 6. `Path.expanduser()` raises for a `~user` that has no home. The answer is 400 `Cannot resolve the provided path.`, not 403.
-7. `Path.exists()` raises for a permission error since Python 3.12. The answer is Flask's generic 500 page, as in a locked directory.
+7. `Path.exists()` raises for a permission error on Python 3.13, the version of the oracle. Only a missing file, a part that is no directory, a bad descriptor and a link loop give no. The answer is Flask's generic 500 page, as in a locked directory.
 8. A symlink loop does not raise in `resolve()`. The path is then not in the allow-list, so the answer is 403.
 9. The age of a token is `int(total_seconds())`: 90.7 seconds is 90. A time less than a second ahead is age 0, and one second ahead or more is `null`.
 10. The config layer clears a stamp that is not UTC or not valid ISO, and a stamp with no token. The info route then shows `""`.
 11. A token counts from 16 characters. Below that `has_token` is false and `token_length` is `null`.
 12. The stamp has a fraction only when it is not zero: `2023-11-14T22:13:20.500000Z`, but `2023-11-14T22:13:20Z`.
-13. The status route uses the real port, not `web_ui.port`. `0.0.0.0` gives `http://localhost:<port>`.
+13. The status route uses the real port, not `web_ui.port`. With mDNS off, the listen address `0.0.0.0` gives `http://localhost:<port>`. With mDNS on for that address the answer is `http://<mDNS name>:<port>`.
 14. The dismiss route writes the whole `web_ui` section back, so a key that the typed config does not know stays. It writes nothing when the flag is already true.
 15. The editor is named by `Path(editor_path).name`. The system opener reports `system`.
 16. `system_fallback_available` asks for the opener with the first allowed path, or with `.` when there is none.
