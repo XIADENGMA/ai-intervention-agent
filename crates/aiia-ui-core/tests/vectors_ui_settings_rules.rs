@@ -131,7 +131,7 @@ fn known_only(settings: &Value) -> Value {
 /// The settings that the page held after `loadSettings` found only this text in the browser. The
 /// server answered, but with no `config`.
 fn settings_from_stored(stored: &str) -> Settings {
-    Settings::load(Some(&json!({"status": "success"})), Some(stored)).0
+    Settings::load(Some(&json!({"status": "success"})), Some(stored))
 }
 
 /// What a fake `fetch` of the recorder gave.
@@ -331,7 +331,7 @@ fn the_settings_come_from_the_server_then_the_saved_copy_then_the_defaults() {
             Value::String(text) if case["get_throws"] != json!(true) => Some(text.as_str()),
             _ => None,
         };
-        let (settings, _) = Settings::load(server.as_ref(), stored);
+        let settings = Settings::load(server.as_ref(), stored);
         replay.check(
             "load settings",
             &json!({"server": plan, "stored": case["stored"]}),
@@ -358,16 +358,42 @@ fn the_notification_manager_gets_the_settings_with_the_volume_as_a_fraction() {
     replay.finish("ui_settings_rules apply");
 }
 
+/// A box that was cleared or padded leaves its raw text in the settings.
+fn with_raw_edit(settings: &mut Settings, edit: &Value) {
+    let Value::Object(map) = edit else {
+        return;
+    };
+    for (key, value) in map {
+        let text = str_of(value).to_owned();
+        settings.apply_edit(&match key.as_str() {
+            "barkUrl" => rules::Edit::BarkUrl(text),
+            "barkUrlTemplate" => rules::Edit::BarkUrlTemplate(text),
+            "barkDeviceKey" => rules::Edit::BarkDeviceKey(text),
+            "barkIcon" => rules::Edit::BarkIcon(text),
+            "barkAction" => rules::Edit::BarkAction(text),
+            other => panic!("unknown edit {other}"),
+        });
+    }
+}
+
 #[test]
 fn the_body_of_a_save_has_the_blank_urls_and_the_options_read_again() {
     let mut replay = Replay::new();
     let known = known_keys();
-    for case in cases(data(), "body") {
-        let settings = settings_from_stored(str_of(&case["stored"]));
+    let loaded = cases(data(), "body")
+        .iter()
+        .map(|case| (case, &Value::Null));
+    let edited = cases(data(), "body_raw")
+        .iter()
+        .map(|case| (case, &case["edit"]));
+    for (case, edit) in loaded.chain(edited) {
+        let mut settings = settings_from_stored(str_of(&case["stored"]));
+        with_raw_edit(&mut settings, edit);
         let got = Value::Object(settings.backend_body());
+        let input = json!({"stored": case["stored"], "edit": edit});
         replay.check(
             "backend body",
-            &case["stored"],
+            &input,
             &canon(&got),
             &canon(&known_only(&case["body"])),
         );
@@ -381,7 +407,7 @@ fn the_body_of_a_save_has_the_blank_urls_and_the_options_read_again() {
         if keys == known {
             replay.check(
                 "backend text",
-                &case["stored"],
+                &input,
                 &Value::String(settings.backend_text()),
                 &case["text"],
             );
@@ -454,26 +480,32 @@ fn a_reset_keeps_the_push_url_and_the_device_key() {
     replay.finish("ui_settings_rules reset");
 }
 
+/// What a test push shows and sends, from the settings and the plan of the answer.
+fn test_push(settings: &Settings, plan: &Value) -> (Vec<Notice>, Vec<Value>) {
+    let mut statuses = Vec::new();
+    let mut posted = Vec::new();
+    match settings.bark_test() {
+        Err(notice) => statuses.push(notice),
+        Ok(test) => {
+            statuses.push(test.sending);
+            posted.push(Value::Object(test.body));
+            let answer = answer(plan);
+            statuses.push(match (&answer.error, &answer.body) {
+                (Some(reason), _) => rules::bark_test_failed(reason),
+                (None, Some(body)) => rules::bark_test_outcome(answer.response_ok, body),
+                (None, None) => panic!("an answer with no body"),
+            });
+        }
+    }
+    (statuses, posted)
+}
+
 #[test]
 fn a_test_push_checks_the_settings_sends_the_options_and_says_how_it_went() {
     let mut replay = Replay::new();
     for case in cases(data(), "test_bark") {
         let settings = settings_from_stored(str_of(&case["stored"]));
-        let mut statuses = Vec::new();
-        let mut posted = Vec::new();
-        match settings.bark_test() {
-            Err(notice) => statuses.push(notice),
-            Ok(test) => {
-                statuses.push(test.sending);
-                posted.push(Value::Object(test.body));
-                let answer = answer(&case["plan"]);
-                statuses.push(match (&answer.error, &answer.body) {
-                    (Some(reason), _) => rules::bark_test_failed(reason),
-                    (None, Some(body)) => rules::bark_test_outcome(answer.response_ok, body),
-                    (None, None) => panic!("an answer with no body"),
-                });
-            }
-        }
+        let (statuses, posted) = test_push(&settings, &case["plan"]);
         let got = json!({
             "statuses": pairs(&statuses),
             "posted": posted,
@@ -495,6 +527,29 @@ fn a_test_push_checks_the_settings_sends_the_options_and_says_how_it_went() {
 }
 
 #[test]
+fn a_test_push_puts_the_default_url_in_place_of_a_blank_one() {
+    let mut replay = Replay::new();
+    let plan = json!({"kind": "ok", "body": {"status": "success", "message": "Bark sent"}});
+    for case in cases(data(), "test_bark_raw") {
+        let mut settings = settings_from_stored(str_of(&case["stored"]));
+        with_raw_edit(&mut settings, &case["edit"]);
+        let (statuses, posted) = test_push(&settings, &plan);
+        let got = json!({"statuses": pairs(&statuses), "posted": posted});
+        let want = json!({
+            "statuses": recorded_statuses(&case["statuses"]),
+            "posted": case["posted"],
+        });
+        replay.check(
+            "test bark, raw edit",
+            &json!({"stored": case["stored"], "edit": case["edit"]}),
+            &canon(&got),
+            &canon(&want),
+        );
+    }
+    replay.finish("ui_settings_rules test_bark_raw");
+}
+
+#[test]
 fn a_box_stores_what_the_server_would_keep() {
     let mut replay = Replay::new();
     for case in cases(data(), "events") {
@@ -507,6 +562,7 @@ fn a_box_stores_what_the_server_would_keep() {
         let mut statuses = Vec::new();
         let mut shown_value = value.to_owned();
         let mut updates = 0;
+        let mut writes = 0;
         match rules::change_for_input(id, checked, value) {
             rules::Change::Ignored => {}
             rules::Change::Refused { warning } => statuses.extend(warning),
@@ -515,6 +571,7 @@ fn a_box_stores_what_the_server_would_keep() {
                 updates = 1;
                 if let Some(text) = rewrite {
                     shown_value = text;
+                    writes = 1;
                 }
             }
         }
@@ -522,6 +579,7 @@ fn a_box_stores_what_the_server_would_keep() {
             "before": settings_enc(&before),
             "after": settings_enc(&after),
             "target_value": shown_value,
+            "writes": writes,
             "statuses": pairs(&statuses),
             "updates": updates,
         });
@@ -529,6 +587,7 @@ fn a_box_stores_what_the_server_would_keep() {
             "before": case["before"],
             "after": case["after"],
             "target_value": case["target_value"],
+            "writes": case["writes"],
             "statuses": recorded_statuses(&case["statuses"]),
             "updates": case["updates"],
         });
@@ -676,15 +735,17 @@ fn the_countdown_box_shows_what_the_server_keeps() {
             _ => None,
         };
         let text = str_of(&case["text"]);
-        let (value, queued) = match rules::countdown_box(text, kept) {
-            rules::CountdownBox::Restore { shown } => (shown, json!([])),
+        let (value, writes, queued) = match rules::countdown_box(text, kept) {
+            rules::CountdownBox::Restore { shown } => (shown, 1, json!([])),
             rules::CountdownBox::Save { value, rewrite } => (
-                rewrite.unwrap_or_else(|| text.to_owned()),
+                rewrite.clone().unwrap_or_else(|| text.to_owned()),
+                u32::from(rewrite.is_some()),
                 json!([{"frontend_countdown": value}]),
             ),
         };
-        let got = json!({"value": value, "queued": queued});
-        let want = json!({"value": case["value"], "queued": case["queued"]});
+        let got = json!({"value": value, "writes": writes, "queued": queued});
+        let want =
+            json!({"value": case["value"], "writes": case["writes"], "queued": case["queued"]});
         replay.check(
             "countdown box",
             &json!({"config": case["config"], "text": text}),
@@ -703,9 +764,11 @@ fn the_mode_box_shows_the_mode_the_server_keeps() {
         let boxed = rules::mode_box(text);
         let got = json!({
             "value": if boxed.rewrite { boxed.value } else { text },
+            "writes": u32::from(boxed.rewrite),
             "queued": [{"resubmit_mode": boxed.value}],
         });
-        let want = json!({"value": case["value"], "queued": case["queued"]});
+        let want =
+            json!({"value": case["value"], "writes": case["writes"], "queued": case["queued"]});
         replay.check("mode box", &case["text"], &canon(&got), &canon(&want));
     }
     replay.finish("ui_settings_rules mode_box");
@@ -716,11 +779,7 @@ fn the_reply_settings_are_loaded_from_the_answer_of_the_server() {
     let mut replay = Replay::new();
     for case in cases(data(), "feedback_load") {
         let answer = answer(&case["plan"]);
-        let config = if answer.response_ok {
-            rules::load_feedback(true, answer.body.as_ref())
-        } else {
-            rules::FeedbackConfig::default()
-        };
+        let config = rules::load_feedback(answer.response_ok, answer.body.as_ref());
         replay.check(
             "feedback load",
             &case["plan"],
@@ -1028,6 +1087,7 @@ fn the_two_lists_add_move_and_remove_rows_as_the_page_does() {
             let op = &step["op"];
             let mut saved = Vec::new();
             let mut focus = Vec::new();
+            let mut rewrote = None;
             match str_of(&op["op"]) {
                 "fill" => model.fill(&op["values"]),
                 "add" => {
@@ -1050,8 +1110,9 @@ fn the_two_lists_add_move_and_remove_rows_as_the_page_does() {
                         rules::PRESET_LABEL_MAX
                     };
                     let typed = str_of(&op["text"]);
-                    model.rows[row][field] =
-                        rules::leave_condition_box(typed, max).unwrap_or_else(|| typed.to_owned());
+                    let kept = rules::leave_condition_box(typed, max);
+                    rewrote = Some(kept.is_some());
+                    model.rows[row][field] = kept.unwrap_or_else(|| typed.to_owned());
                     saved.push(model.update());
                 }
                 "act" => {
@@ -1075,12 +1136,14 @@ fn the_two_lists_add_move_and_remove_rows_as_the_page_does() {
                 other => panic!("unknown op {other}"),
             }
             let got = json!({
+                "rewrote": rewrote,
                 "values": model.values(),
                 "saved": saved,
                 "focus": focus,
                 "view": model.view(),
             });
             let want = json!({
+                "rewrote": step["rewrote"],
                 "values": step["values"],
                 "saved": step["saved"],
                 "focus": step["focus"],

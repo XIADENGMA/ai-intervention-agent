@@ -41,8 +41,8 @@ pub use prompts::{
 };
 pub use settings::{
     BarkTest, Change, DEFAULT_BARK_URL, DEFAULT_BARK_URL_TEMPLATE, DEFAULT_SOUND_VOLUME, Edit,
-    FlagKey, LoadSource, NULL_ANSWER_REASON, NotificationConfig, STORAGE_KEY, Settings,
-    SyncOutcome, bark_test_failed, bark_test_outcome, change_for_input, sync_notice, sync_outcome,
+    FlagKey, NULL_ANSWER_REASON, NotificationConfig, STORAGE_KEY, Settings, SyncOutcome,
+    bark_test_failed, bark_test_outcome, change_for_input, sync_notice, sync_outcome,
     url_or_default, url_template_or_default,
 };
 

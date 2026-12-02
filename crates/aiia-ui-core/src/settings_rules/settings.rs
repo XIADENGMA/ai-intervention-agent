@@ -92,14 +92,6 @@ const SERVER: Names = Names {
     bark_url_template: "bark_url_template",
 };
 
-/// Where [`Settings::load`] found the settings.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LoadSource {
-    Server,
-    Storage,
-    Defaults,
-}
-
 /// The notification settings, as the page holds them.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Settings {
@@ -210,21 +202,21 @@ impl Settings {
     /// `None` when the call failed, was not ok or had no JSON. `stored` is what `localStorage`
     /// gave, or `None` for no entry and for a read that failed. The server comes first, then the
     /// saved copy, then the defaults.
-    pub fn load(server: Option<&Value>, stored: Option<&str>) -> (Settings, LoadSource) {
+    pub fn load(server: Option<&Value>, stored: Option<&str>) -> Settings {
         if let Some(Value::Object(answer)) = server
             && answer.get("status") == Some(&Value::String("success".to_owned()))
             && let Some(config) = answer.get("config")
             && let Some(settings) = Settings::from_server(config)
         {
-            return (settings, LoadSource::Server);
+            return settings;
         }
         if let Some(text) = stored
             && !text.is_empty()
             && let Some(settings) = Settings::from_storage(text)
         {
-            return (settings, LoadSource::Storage);
+            return settings;
         }
-        (Settings::default(), LoadSource::Defaults)
+        Settings::default()
     }
 
     /// The settings as the page writes them, under the names of the page.
