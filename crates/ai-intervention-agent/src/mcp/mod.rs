@@ -14,7 +14,6 @@ pub mod options;
 pub mod print_config;
 pub mod protocol;
 pub mod pyerror;
-pub mod redact;
 pub mod requests;
 pub mod response;
 pub mod rpc;

@@ -5,10 +5,10 @@ use std::path::Path;
 
 use serde_json::{Map, Value, json};
 
-use super::redact::redact_sensitive;
 use super::settings::WebUiSettings;
 use crate::config::env::active_web_ui_overrides;
 use crate::config::pyjson::dumps_indent2;
+use crate::config::redact::redact_sensitive;
 use crate::config::{Config, ConfigManager};
 
 /// Whether the file is the one that ships with the project: no path at all, or a path inside
