@@ -2,7 +2,6 @@
 
 mod charclass_table;
 mod nfkc_table;
-mod printable_table;
 
 pub mod casefold;
 pub mod feedback;
@@ -15,7 +14,6 @@ pub mod options;
 pub mod print_config;
 pub mod protocol;
 pub mod pyerror;
-pub mod pyrepr;
 pub mod redact;
 pub mod requests;
 pub mod response;

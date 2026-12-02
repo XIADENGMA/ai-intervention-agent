@@ -4,8 +4,8 @@ Rust's idea of a printable character, of a letter or digit and of a combining ma
 different Unicode version, and its standard library has no NFKC form. These tables come from the
 oracle Python, so they match its Unicode version:
 
-- `mcp/printable_table.rs`: the ranges that `str.isprintable()` rejects, for `repr()` in
-  error texts.
+- `config/printable_table.rs`: the ranges that `str.isprintable()` rejects, for `repr()` in
+  error texts. The MCP code and the config code share it.
 - `mcp/nfkc_table.rs`: the characters whose NFKC form holds a URL delimiter, for the check
   that `urlsplit` makes on the host part of a URL.
 - `mcp/charclass_table.rs`: the ranges of `str.isalnum()` and of the combining marks, for the
@@ -27,7 +27,9 @@ from collections.abc import Callable
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-TARGET_DIR = REPO / "crates" / "ai-intervention-agent" / "src" / "mcp"
+SOURCE_DIR = REPO / "crates" / "ai-intervention-agent" / "src"
+TARGET_DIR = SOURCE_DIR / "mcp"
+CONFIG_DIR = SOURCE_DIR / "config"
 
 
 def _header(what: str) -> list[str]:
@@ -58,10 +60,10 @@ def printable_table() -> tuple[str, int]:
     for first, last in ranges:
         lines.append(f"    (0x{first:x}, 0x{last:x}),")
     lines.append("];")
-    (TARGET_DIR / "printable_table.rs").write_text(
+    (CONFIG_DIR / "printable_table.rs").write_text(
         "\n".join(lines) + "\n", encoding="utf-8"
     )
-    return "printable_table.rs", len(ranges)
+    return "config/printable_table.rs", len(ranges)
 
 
 def nfkc_table() -> tuple[str, int]:
@@ -81,7 +83,7 @@ def nfkc_table() -> tuple[str, int]:
         lines.append(f"    0x{code:x},")
     lines.append("];")
     (TARGET_DIR / "nfkc_table.rs").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return "nfkc_table.rs", len(codes)
+    return "mcp/nfkc_table.rs", len(codes)
 
 
 def _ranges(predicate: Callable[[str], bool]) -> list[list[int]]:
@@ -113,13 +115,13 @@ def charclass_table() -> tuple[str, int]:
     (TARGET_DIR / "charclass_table.rs").write_text(
         "\n".join(lines) + "\n", encoding="utf-8"
     )
-    return "charclass_table.rs", len(alnum) + len(marks)
+    return "mcp/charclass_table.rs", len(alnum) + len(marks)
 
 
 def main() -> int:
     tables = (printable_table(), nfkc_table(), charclass_table())
     for name, count in tables:
-        print(f"wrote {count} rows to mcp/{name}")
+        print(f"wrote {count} rows to {name}")
     return 0
 
 

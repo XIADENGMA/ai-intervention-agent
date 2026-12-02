@@ -15,6 +15,7 @@ use crate::config::prompt_switching::{
     PROMPT_TEXT_MAX_LENGTH, head, normalize_resubmit_followups, normalize_resubmit_mode,
     normalize_suffix_presets, pick_resubmit_prompt,
 };
+use crate::config::pyrepr::repr_text;
 use crate::constants::{
     AUTO_RESUBMIT_TIMEOUT_MAX, AUTO_RESUBMIT_TIMEOUT_MIN, BACKEND_BUFFER, BACKEND_MIN,
     FEEDBACK_TIMEOUT_MAX, FEEDBACK_TIMEOUT_MIN,
@@ -225,8 +226,8 @@ impl WebUiSettings {
         if let Some(env_host) = coerce_env_str(env, ENV_WEB_UI_HOST) {
             tracing::info!(
                 "环境变量 {ENV_WEB_UI_HOST} 覆盖监听地址: {} -> {}",
-                super::pyrepr::repr_str(&host),
-                super::pyrepr::repr_str(&env_host)
+                repr_text(&host),
+                repr_text(&env_host)
             );
             host = env_host;
         }
@@ -237,8 +238,8 @@ impl WebUiSettings {
         if let Some(env_language) = coerce_env_str(env, ENV_WEB_UI_LANGUAGE) {
             tracing::info!(
                 "环境变量 {ENV_WEB_UI_LANGUAGE} 覆盖 web_ui.language: {} -> {}",
-                super::pyrepr::repr_str(&language),
-                super::pyrepr::repr_str(&env_language)
+                repr_text(&language),
+                repr_text(&env_language)
             );
             language = env_language;
         }

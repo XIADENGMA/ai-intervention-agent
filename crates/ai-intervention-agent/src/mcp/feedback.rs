@@ -16,13 +16,13 @@ use tokio::sync::watch;
 use tokio::task::JoinHandle;
 
 use crate::config::ConfigHandle;
+use crate::config::pyrepr;
 use crate::constants::{BACKEND_BUFFER, BACKEND_MIN};
 use crate::pycompat::{split_whitespace, strip};
 
 use super::local_images::{LocalImages, PreparedPrompt};
 use super::notifier::{NewTask, NewTaskNotifier};
 use super::options::{CleanedInput, validate_input_with_defaults};
-use super::pyrepr;
 use super::response::{ContentBlock, PyException, parse_structured_response};
 use super::settings::{FeedbackSettings, WebUiSettings, calculate_backend_timeout};
 use super::taskid;
@@ -776,8 +776,8 @@ impl FeedbackService {
             if let Value::Object(map) = &mut result {
                 let typed = map
                     .get("user_input")
-                    .filter(|value| pyrepr::truthy(value))
-                    .map(pyrepr::to_str)
+                    .filter(|value| pyrepr::py_truthy(value))
+                    .map(pyrepr::py_str)
                     .unwrap_or_default();
                 let text = feedback.pick_resubmit_text(&typed, self.unanswered_streak.hit());
                 map.insert("user_input".to_owned(), Value::String(text));
@@ -821,7 +821,7 @@ impl FeedbackService {
                 }
                 let fallback = match map.get("text") {
                     Some(Value::String(text)) => text.clone(),
-                    _ => pyrepr::to_str(&result),
+                    _ => pyrepr::py_str(&result),
                 };
                 Ok(vec![ContentBlock::Text(
                     super::response::append_prompt_suffix(
@@ -834,7 +834,7 @@ impl FeedbackService {
             }
             other => Ok(vec![ContentBlock::Text(
                 super::response::append_prompt_suffix(
-                    pyrepr::to_str(other),
+                    pyrepr::py_str(other),
                     &suffix,
                     loop_phase,
                     header_label,
@@ -991,13 +991,13 @@ impl FeedbackService {
         match reply.json() {
             Some(Value::Object(map)) => {
                 if let Some(value) = map.get("error") {
-                    error_detail = pyrepr::to_str(value);
+                    error_detail = pyrepr::py_str(value);
                     if let Value::String(text) = value {
                         web_ui_error = text.clone();
                     }
                 }
             }
-            Some(other) => error_detail = pyrepr::to_str(&other),
+            Some(other) => error_detail = pyrepr::py_str(&other),
             None => {
                 tracing::warn!(
                     target: LOGGER,
@@ -1326,12 +1326,13 @@ impl WaitRun {
                 if reply.status == 200 {
                     let data = reply.json()?;
                     let data = data.as_object()?;
-                    if data.get("success").is_some_and(pyrepr::truthy)
-                        && let Some(task) = data.get("task").filter(|task| pyrepr::truthy(task))
+                    if data.get("success").is_some_and(pyrepr::py_truthy)
+                        && let Some(task) = data.get("task").filter(|task| pyrepr::py_truthy(task))
                         && let Some(task) = task.as_object()
                         && task.get("status").and_then(Value::as_str) == Some("completed")
-                        && let Some(result) =
-                            task.get("result").filter(|result| pyrepr::truthy(result))
+                        && let Some(result) = task
+                            .get("result")
+                            .filter(|result| pyrepr::py_truthy(result))
                     {
                         return Some(result.clone());
                     }
@@ -1468,7 +1469,7 @@ impl WaitRun {
         }
         let data = reply.json()?;
         let data = data.as_object()?;
-        let task = if data.get("success").is_some_and(pyrepr::truthy) {
+        let task = if data.get("success").is_some_and(pyrepr::py_truthy) {
             data.get("task")
         } else {
             None
@@ -1641,7 +1642,7 @@ fn result_has_error(result: &Value) -> Result<bool, Failure> {
             "TypeError",
             format!(
                 "argument of type '{}' is not iterable",
-                pyrepr::type_name(other)
+                pyrepr::py_type_name(other)
             ),
         )),
     }
@@ -1650,7 +1651,7 @@ fn result_has_error(result: &Value) -> Result<bool, Failure> {
 /// `str(result["error"])`.
 fn result_error_text(result: &Value) -> Result<String, Failure> {
     match result {
-        Value::Object(map) => Ok(map.get("error").map(pyrepr::to_str).unwrap_or_default()),
+        Value::Object(map) => Ok(map.get("error").map(pyrepr::py_str).unwrap_or_default()),
         Value::String(_) => Err(Failure::plain(
             "TypeError",
             "string indices must be integers, not 'str'",
