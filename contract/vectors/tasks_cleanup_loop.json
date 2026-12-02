@@ -1,0 +1,22 @@
+{
+ "python": "3.13.15",
+ "loop": {
+  "wait_timeouts": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "ages": [
+   10,
+   10,
+   10
+  ]
+ },
+ "defaults": {
+  "max_tasks": 10,
+  "cleanup_age_seconds": 10,
+  "throttled_age_seconds": 10,
+  "throttle_seconds": 30.0
+ }
+}

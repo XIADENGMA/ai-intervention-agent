@@ -1,0 +1,6071 @@
+{
+ "python": "3.13.15",
+ "registry": [
+  {
+   "name": "task_changed",
+   "required": [
+    "new_status",
+    "old_status",
+    "task_id"
+   ],
+   "optional": [
+    "stats"
+   ],
+   "description": "A feedback task was created (``old_status`` is null) or moved between states (pending → active → completed, or removed at any point), or, with ``old_status == new_status``, its countdown changed (extend / freeze, or a new default countdown in the config). The last case only asks subscribers to re-read the task list. The page and the VS Code panel do exactly that, using nothing else of the payload (their debug logs print it); the VS Code extension host shows ``stats`` in its status bar at once, then polls. ``stats`` field (optional) carries the current per-status task counts so subscribers can refresh totals without an extra API call.",
+   "emitted_by": [
+    "src/ai_intervention_agent/web_ui_routes/task.py"
+   ]
+  },
+  {
+   "name": "config_changed",
+   "required": [
+    "hint",
+    "reason"
+   ],
+   "optional": [],
+   "description": "The configuration changed, by either of two routes: the file watcher saw ``config.toml`` change on disk (a hand edit, another process), or this process changed a setting (the settings page, the network-security save, an import or a restore), which is sent at once, before the debounced save writes the file. At most one event per 250 ms. ``reason`` is ``config_file_modified`` for both, so a subscriber cannot tell them apart: the page shows the hint except for 5 s after its own save, the VS Code panel syncs its language, and the extension host syncs its language and shows the hint in the status bar for 6 s.",
+   "emitted_by": [
+    "src/ai_intervention_agent/web_ui_config_sync.py"
+   ]
+  },
+  {
+   "name": "log_level_changed",
+   "required": [
+    "changed_by",
+    "logger",
+    "new_level",
+    "old_level"
+   ],
+   "optional": [],
+   "description": "An admin successfully invoked ``POST /api/system/log-level``. Server-only: no page, panel or extension of this project handles it. It is there for outside subscribers of ``GET /api/events``, such as a monitoring dashboard that shows operators the runtime log-level dial moved. ``changed_by`` is the client IP (or ``unknown`` if not determinable).",
+   "emitted_by": [
+    "src/ai_intervention_agent/web_ui_routes/system.py"
+   ]
+  },
+  {
+   "name": "oversize_drop",
+   "required": [
+    "limit_bytes",
+    "original_event_type",
+    "size_bytes"
+   ],
+   "optional": [],
+   "description": "The SSE bus itself replaced a fan-out attempt when the serialized payload exceeded ``_OVERSIZE_LIMIT_BYTES``. Server-only, like ``log_level_changed``: no client of this project handles it; an outside subscriber can warn on it or count it in observability metrics. Not emitted by feature code directly: it is the bus's self-protective replacement path.",
+   "emitted_by": [
+    "src/ai_intervention_agent/web_ui_routes/task.py"
+   ]
+  }
+ ],
+ "known": [
+  "config_changed",
+  "log_level_changed",
+  "oversize_drop",
+  "task_changed"
+ ],
+ "lookups": [
+  {
+   "name": "task_changed",
+   "found": true
+  },
+  {
+   "name": "config_changed",
+   "found": true
+  },
+  {
+   "name": "log_level_changed",
+   "found": true
+  },
+  {
+   "name": "oversize_drop",
+   "found": true
+  },
+  {
+   "name": "",
+   "found": false
+  },
+  {
+   "name": "Task_Changed",
+   "found": false
+  },
+  {
+   "name": "unknown",
+   "found": false
+  },
+  {
+   "name": " task_changed",
+   "found": false
+  },
+  {
+   "name": "task_changed ",
+   "found": false
+  }
+ ],
+ "validate": [
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": 1,
+    "task_id": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {},
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'",
+    "event_type 'task_changed': missing required field 'old_status'",
+    "event_type 'task_changed': missing required field 'task_id'"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": 1,
+    "task_id": 1,
+    "stats": {}
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": 1,
+    "task_id": 1
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "task_id": 1
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'old_status'"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": 1
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'task_id'"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": 1,
+    "task_id": 1,
+    "extra": 1
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "zz": 1,
+    "new_status": 1,
+    "old_status": 1,
+    "task_id": 1,
+    "aa": 2
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'zz' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'aa' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": 1,
+    "task_id": 1,
+    "extra": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": 1,
+    "task_id": 1,
+    "it's": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field \"it's\" (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": 1,
+    "task_id": 1,
+    "say \"hi\"": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'say \"hi\"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": 1,
+    "task_id": 1,
+    "both ' and \"": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'both \\' and \"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": 1,
+    "task_id": 1,
+    "é": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": 1,
+    "task_id": 1,
+    "line\nbreak": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'line\\nbreak' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": 1,
+    "task_id": 1,
+    "": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": 1,
+    "task_id": 1,
+    " ": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field ' ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": 1,
+    "task_id": 1,
+    "多": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": 1,
+    "task_id": 1,
+    "nul\u0000": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": 1,
+    "task_id": 1,
+    "Task_ID": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'Task_ID' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": 1,
+    "task_id": 1,
+    "stats ": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'stats ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": 1,
+    "task_id": 1,
+    "back\\slash": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'back\\\\slash' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {},
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'",
+    "event_type 'config_changed': missing required field 'reason'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": 1
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'reason'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": 1,
+    "extra": 1
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "zz": 1,
+    "hint": 1,
+    "reason": 1,
+    "aa": 2
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'zz' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'aa' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": 1,
+    "extra": null
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": 1,
+    "it's": null
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field \"it's\" (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": 1,
+    "say \"hi\"": null
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'say \"hi\"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": 1,
+    "both ' and \"": null
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'both \\' and \"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": 1,
+    "é": null
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": 1,
+    "line\nbreak": null
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'line\\nbreak' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": 1,
+    "": null
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": 1,
+    " ": null
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field ' ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": 1,
+    "多": null
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": 1,
+    "nul\u0000": null
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": 1,
+    "Task_ID": null
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'Task_ID' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": 1,
+    "stats ": null
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'stats ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": 1,
+    "back\\slash": null
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'back\\\\slash' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {},
+   "out": [
+    "event_type 'log_level_changed': missing required field 'changed_by'",
+    "event_type 'log_level_changed': missing required field 'logger'",
+    "event_type 'log_level_changed': missing required field 'new_level'",
+    "event_type 'log_level_changed': missing required field 'old_level'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'changed_by'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "new_level": 1,
+    "old_level": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'logger'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "old_level": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'new_level'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'old_level'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1,
+    "extra": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "zz": 1,
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1,
+    "aa": 2
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'zz' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'aa' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1,
+    "extra": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1,
+    "it's": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field \"it's\" (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1,
+    "say \"hi\"": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'say \"hi\"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1,
+    "both ' and \"": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'both \\' and \"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1,
+    "é": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1,
+    "line\nbreak": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'line\\nbreak' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1,
+    "": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1,
+    " ": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field ' ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1,
+    "多": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1,
+    "nul\u0000": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1,
+    "Task_ID": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'Task_ID' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1,
+    "stats ": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'stats ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "new_level": 1,
+    "old_level": 1,
+    "back\\slash": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'back\\\\slash' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {},
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': missing required field 'original_event_type'",
+    "event_type 'oversize_drop': missing required field 'size_bytes'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": 1,
+    "size_bytes": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "size_bytes": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'original_event_type'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'size_bytes'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": 1,
+    "extra": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "zz": 1,
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": 1,
+    "aa": 2
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'zz' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'aa' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": 1,
+    "extra": null
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": 1,
+    "it's": null
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field \"it's\" (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": 1,
+    "say \"hi\"": null
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'say \"hi\"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": 1,
+    "both ' and \"": null
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'both \\' and \"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": 1,
+    "é": null
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": 1,
+    "line\nbreak": null
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'line\\nbreak' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": 1,
+    "": null
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": 1,
+    " ": null
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field ' ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": 1,
+    "多": null
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": 1,
+    "nul\u0000": null
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": 1,
+    "Task_ID": null
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'Task_ID' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": 1,
+    "stats ": null
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'stats ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": 1,
+    "back\\slash": null
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'back\\\\slash' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {},
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'",
+    "event_type 'config_changed': missing required field 'reason'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'",
+    "event_type 'config_changed': missing required field 'reason'",
+    "event_type 'config_changed': unexpected field 'task_id' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {},
+   "out": [
+    "event_type 'log_level_changed': missing required field 'changed_by'",
+    "event_type 'log_level_changed': missing required field 'logger'",
+    "event_type 'log_level_changed': missing required field 'new_level'",
+    "event_type 'log_level_changed': missing required field 'old_level'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'changed_by'",
+    "event_type 'log_level_changed': missing required field 'logger'",
+    "event_type 'log_level_changed': missing required field 'new_level'",
+    "event_type 'log_level_changed': missing required field 'old_level'",
+    "event_type 'log_level_changed': unexpected field 'task_id' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {},
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': missing required field 'original_event_type'",
+    "event_type 'oversize_drop': missing required field 'size_bytes'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': missing required field 'original_event_type'",
+    "event_type 'oversize_drop': missing required field 'size_bytes'",
+    "event_type 'oversize_drop': unexpected field 'task_id' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {},
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'",
+    "event_type 'task_changed': missing required field 'old_status'",
+    "event_type 'task_changed': missing required field 'task_id'"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'",
+    "event_type 'task_changed': missing required field 'old_status'"
+   ]
+  },
+  {
+   "event_type": "unknown",
+   "payload": {},
+   "out": [
+    "unknown event_type: 'unknown'"
+   ]
+  },
+  {
+   "event_type": "unknown",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: 'unknown'"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": {},
+   "out": [
+    "unknown event_type: ''"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: ''"
+   ]
+  },
+  {
+   "event_type": "TASK_CHANGED",
+   "payload": {},
+   "out": [
+    "unknown event_type: 'TASK_CHANGED'"
+   ]
+  },
+  {
+   "event_type": "TASK_CHANGED",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: 'TASK_CHANGED'"
+   ]
+  },
+  {
+   "event_type": "it's",
+   "payload": {},
+   "out": [
+    "unknown event_type: \"it's\""
+   ]
+  },
+  {
+   "event_type": "it's",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: \"it's\""
+   ]
+  },
+  {
+   "event_type": "say \"hi\"",
+   "payload": {},
+   "out": [
+    "unknown event_type: 'say \"hi\"'"
+   ]
+  },
+  {
+   "event_type": "say \"hi\"",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: 'say \"hi\"'"
+   ]
+  },
+  {
+   "event_type": "both ' and \"",
+   "payload": {},
+   "out": [
+    "unknown event_type: 'both \\' and \"'"
+   ]
+  },
+  {
+   "event_type": "both ' and \"",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: 'both \\' and \"'"
+   ]
+  },
+  {
+   "event_type": "é",
+   "payload": {},
+   "out": [
+    "unknown event_type: 'é'"
+   ]
+  },
+  {
+   "event_type": "é",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: 'é'"
+   ]
+  },
+  {
+   "event_type": "line\nbreak",
+   "payload": {},
+   "out": [
+    "unknown event_type: 'line\\nbreak'"
+   ]
+  },
+  {
+   "event_type": "line\nbreak",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: 'line\\nbreak'"
+   ]
+  },
+  {
+   "event_type": "tab\t",
+   "payload": {},
+   "out": [
+    "unknown event_type: 'tab\\t'"
+   ]
+  },
+  {
+   "event_type": "tab\t",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: 'tab\\t'"
+   ]
+  },
+  {
+   "event_type": "nul\u0000",
+   "payload": {},
+   "out": [
+    "unknown event_type: 'nul\\x00'"
+   ]
+  },
+  {
+   "event_type": "nul\u0000",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: 'nul\\x00'"
+   ]
+  },
+  {
+   "event_type": "back\\slash",
+   "payload": {},
+   "out": [
+    "unknown event_type: 'back\\\\slash'"
+   ]
+  },
+  {
+   "event_type": "back\\slash",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: 'back\\\\slash'"
+   ]
+  },
+  {
+   "event_type": "emoji 😀",
+   "payload": {},
+   "out": [
+    "unknown event_type: 'emoji 😀'"
+   ]
+  },
+  {
+   "event_type": "emoji 😀",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: 'emoji 😀'"
+   ]
+  },
+  {
+   "event_type": " ",
+   "payload": {},
+   "out": [
+    "unknown event_type: '\\u2028'"
+   ]
+  },
+  {
+   "event_type": " ",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: '\\u2028'"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": {},
+   "out": [
+    "unknown event_type: '\\x7f'"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: '\\x7f'"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": {},
+   "out": [
+    "unknown event_type: '\\x80'"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: '\\x80'"
+   ]
+  },
+  {
+   "event_type": " ",
+   "payload": {},
+   "out": [
+    "unknown event_type: '\\xa0'"
+   ]
+  },
+  {
+   "event_type": " ",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: '\\xa0'"
+   ]
+  },
+  {
+   "event_type": "​",
+   "payload": {},
+   "out": [
+    "unknown event_type: '\\u200b'"
+   ]
+  },
+  {
+   "event_type": "​",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: '\\u200b'"
+   ]
+  },
+  {
+   "event_type": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "payload": {},
+   "out": [
+    "unknown event_type: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"
+   ]
+  },
+  {
+   "event_type": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": null,
+   "out": [
+    "event_type 'task_changed' requires payload dict, got None"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": [],
+   "out": [
+    "event_type 'task_changed' requires payload dict, got list"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": [
+    1
+   ],
+   "out": [
+    "event_type 'task_changed' requires payload dict, got list"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": "text",
+   "out": [
+    "event_type 'task_changed' requires payload dict, got str"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": "",
+   "out": [
+    "event_type 'task_changed' requires payload dict, got str"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": 0,
+   "out": [
+    "event_type 'task_changed' requires payload dict, got int"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": 5,
+   "out": [
+    "event_type 'task_changed' requires payload dict, got int"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": -1.5,
+   "out": [
+    "event_type 'task_changed' requires payload dict, got float"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": 2.0,
+   "out": [
+    "event_type 'task_changed' requires payload dict, got float"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": true,
+   "out": [
+    "event_type 'task_changed' requires payload dict, got bool"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": false,
+   "out": [
+    "event_type 'task_changed' requires payload dict, got bool"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": null,
+   "out": [
+    "event_type 'config_changed' requires payload dict, got None"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": [],
+   "out": [
+    "event_type 'config_changed' requires payload dict, got list"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": [
+    1
+   ],
+   "out": [
+    "event_type 'config_changed' requires payload dict, got list"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": "text",
+   "out": [
+    "event_type 'config_changed' requires payload dict, got str"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": "",
+   "out": [
+    "event_type 'config_changed' requires payload dict, got str"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": 0,
+   "out": [
+    "event_type 'config_changed' requires payload dict, got int"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": 5,
+   "out": [
+    "event_type 'config_changed' requires payload dict, got int"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": -1.5,
+   "out": [
+    "event_type 'config_changed' requires payload dict, got float"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": 2.0,
+   "out": [
+    "event_type 'config_changed' requires payload dict, got float"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": true,
+   "out": [
+    "event_type 'config_changed' requires payload dict, got bool"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": false,
+   "out": [
+    "event_type 'config_changed' requires payload dict, got bool"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": null,
+   "out": [
+    "event_type 'log_level_changed' requires payload dict, got None"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": [],
+   "out": [
+    "event_type 'log_level_changed' requires payload dict, got list"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": [
+    1
+   ],
+   "out": [
+    "event_type 'log_level_changed' requires payload dict, got list"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": "text",
+   "out": [
+    "event_type 'log_level_changed' requires payload dict, got str"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": "",
+   "out": [
+    "event_type 'log_level_changed' requires payload dict, got str"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": 0,
+   "out": [
+    "event_type 'log_level_changed' requires payload dict, got int"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": 5,
+   "out": [
+    "event_type 'log_level_changed' requires payload dict, got int"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": -1.5,
+   "out": [
+    "event_type 'log_level_changed' requires payload dict, got float"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": 2.0,
+   "out": [
+    "event_type 'log_level_changed' requires payload dict, got float"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": true,
+   "out": [
+    "event_type 'log_level_changed' requires payload dict, got bool"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": false,
+   "out": [
+    "event_type 'log_level_changed' requires payload dict, got bool"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": null,
+   "out": [
+    "event_type 'oversize_drop' requires payload dict, got None"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": [],
+   "out": [
+    "event_type 'oversize_drop' requires payload dict, got list"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": [
+    1
+   ],
+   "out": [
+    "event_type 'oversize_drop' requires payload dict, got list"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": "text",
+   "out": [
+    "event_type 'oversize_drop' requires payload dict, got str"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": "",
+   "out": [
+    "event_type 'oversize_drop' requires payload dict, got str"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": 0,
+   "out": [
+    "event_type 'oversize_drop' requires payload dict, got int"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": 5,
+   "out": [
+    "event_type 'oversize_drop' requires payload dict, got int"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": -1.5,
+   "out": [
+    "event_type 'oversize_drop' requires payload dict, got float"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": 2.0,
+   "out": [
+    "event_type 'oversize_drop' requires payload dict, got float"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": true,
+   "out": [
+    "event_type 'oversize_drop' requires payload dict, got bool"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": false,
+   "out": [
+    "event_type 'oversize_drop' requires payload dict, got bool"
+   ]
+  },
+  {
+   "event_type": "😀א１\t\\１👨‍👩‍👧",
+   "payload": {
+    "多": null,
+    "extra": "x",
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: '😀א１\\t\\\\１👨\\u200d👩\\u200d👧'"
+   ]
+  },
+  {
+   "event_type": "😀א１\t\\１👨‍👩‍👧",
+   "payload": null,
+   "out": [
+    "unknown event_type: '😀א１\\t\\\\１👨\\u200d👩\\u200d👧'"
+   ]
+  },
+  {
+   "event_type": ".א",
+   "payload": {
+    "task_id": {}
+   },
+   "out": [
+    "unknown event_type: '.א'"
+   ]
+  },
+  {
+   "event_type": ".א",
+   "payload": null,
+   "out": [
+    "unknown event_type: '.א'"
+   ]
+  },
+  {
+   "event_type": "=-ÅZ",
+   "payload": {
+    "多": null,
+    "task_id": [],
+    "both ' and \"": null
+   },
+   "out": [
+    "unknown event_type: '=-ÅZ'"
+   ]
+  },
+  {
+   "event_type": "=-ÅZ",
+   "payload": null,
+   "out": [
+    "unknown event_type: '=-ÅZ'"
+   ]
+  },
+  {
+   "event_type": "א>bK91",
+   "payload": {},
+   "out": [
+    "unknown event_type: 'א>bK91'"
+   ]
+  },
+  {
+   "event_type": "א>bK91",
+   "payload": null,
+   "out": [
+    "unknown event_type: 'א>bK91'"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": {
+    "": "x",
+    "both ' and \"": null,
+    "nul\u0000": null
+   },
+   "out": [
+    "unknown event_type: ''"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": null,
+   "out": [
+    "unknown event_type: ''"
+   ]
+  },
+  {
+   "event_type": "\u001dX😀",
+   "payload": {
+    "nul\u0000": null,
+    "say \"hi\"": "x",
+    "多": 1,
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: '\\x1dX😀'"
+   ]
+  },
+  {
+   "event_type": "\u001dX😀",
+   "payload": null,
+   "out": [
+    "unknown event_type: '\\x1dX😀'"
+   ]
+  },
+  {
+   "event_type": "한\nſ\u001c ",
+   "payload": {
+    "task_id": {}
+   },
+   "out": [
+    "unknown event_type: '한\\nſ\\x1c\\u2000'"
+   ]
+  },
+  {
+   "event_type": "한\nſ\u001c ",
+   "payload": null,
+   "out": [
+    "unknown event_type: '한\\nſ\\x1c\\u2000'"
+   ]
+  },
+  {
+   "event_type": "a_ا ß_\u001f",
+   "payload": {
+    "task_id": {}
+   },
+   "out": [
+    "unknown event_type: 'a_ا\\xa0ß_\\x1f'"
+   ]
+  },
+  {
+   "event_type": "a_ا ß_\u001f",
+   "payload": null,
+   "out": [
+    "unknown event_type: 'a_ا\\xa0ß_\\x1f'"
+   ]
+  },
+  {
+   "event_type": "\u001c１ X9",
+   "payload": {
+    "task_id": {},
+    " ": "x"
+   },
+   "out": [
+    "unknown event_type: '\\x1c１\\u1680X9'"
+   ]
+  },
+  {
+   "event_type": "\u001c１ X9",
+   "payload": null,
+   "out": [
+    "unknown event_type: '\\x1c１\\u1680X9'"
+   ]
+  },
+  {
+   "event_type": "Σ",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: 'Σ'"
+   ]
+  },
+  {
+   "event_type": "Σ",
+   "payload": null,
+   "out": [
+    "unknown event_type: 'Σ'"
+   ]
+  },
+  {
+   "event_type": " ",
+   "payload": {
+    " ": "x",
+    "line\nbreak": 1,
+    "nul\u0000": 1,
+    "task_id": "x"
+   },
+   "out": [
+    "unknown event_type: '\\u2000'"
+   ]
+  },
+  {
+   "event_type": " ",
+   "payload": null,
+   "out": [
+    "unknown event_type: '\\u2000'"
+   ]
+  },
+  {
+   "event_type": "9ca\u000b\r0",
+   "payload": {
+    "task_id": "x"
+   },
+   "out": [
+    "unknown event_type: '9ca\\x0b\\r0'"
+   ]
+  },
+  {
+   "event_type": "9ca\u000b\r0",
+   "payload": null,
+   "out": [
+    "unknown event_type: '9ca\\x0b\\r0'"
+   ]
+  },
+  {
+   "event_type": "éİ中 \n　",
+   "payload": {
+    "Task_ID": null,
+    "back\\slash": null
+   },
+   "out": [
+    "unknown event_type: 'éİ中 \\n\\x85\\u3000'"
+   ]
+  },
+  {
+   "event_type": "éİ中 \n　",
+   "payload": null,
+   "out": [
+    "unknown event_type: 'éİ中 \\n\\x85\\u3000'"
+   ]
+  },
+  {
+   "event_type": " ",
+   "payload": {
+    "nul\u0000": 1,
+    "task_id": "x",
+    "it's": 1,
+    "é": null
+   },
+   "out": [
+    "unknown event_type: '\\u2028'"
+   ]
+  },
+  {
+   "event_type": " ",
+   "payload": null,
+   "out": [
+    "unknown event_type: '\\u2028'"
+   ]
+  },
+  {
+   "event_type": "bß?&\u001e",
+   "payload": {
+    "Task_ID": 1,
+    " ": "x",
+    "task_id": "x",
+    "stats ": 1
+   },
+   "out": [
+    "unknown event_type: 'bß?&\\x1e'"
+   ]
+  },
+  {
+   "event_type": "bß?&\u001e",
+   "payload": null,
+   "out": [
+    "unknown event_type: 'bß?&\\x1e'"
+   ]
+  },
+  {
+   "event_type": "b",
+   "payload": {
+    "task_id": {}
+   },
+   "out": [
+    "unknown event_type: 'b'"
+   ]
+  },
+  {
+   "event_type": "b",
+   "payload": null,
+   "out": [
+    "unknown event_type: 'b'"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": {
+    "stats ": null,
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: ''"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": null,
+   "out": [
+    "unknown event_type: ''"
+   ]
+  },
+  {
+   "event_type": "٠'\tא１\t#",
+   "payload": {
+    "task_id": []
+   },
+   "out": [
+    "unknown event_type: \"٠'\\tא１\\t#\""
+   ]
+  },
+  {
+   "event_type": "٠'\tא１\t#",
+   "payload": null,
+   "out": [
+    "unknown event_type: \"٠'\\tא１\\t#\""
+   ]
+  },
+  {
+   "event_type": "é/İ中\u000ba",
+   "payload": {
+    "task_id": [],
+    "多": 1,
+    "say \"hi\"": 1,
+    "stats ": 1
+   },
+   "out": [
+    "unknown event_type: 'é/İ中\\x0ba'"
+   ]
+  },
+  {
+   "event_type": "é/İ中\u000ba",
+   "payload": null,
+   "out": [
+    "unknown event_type: 'é/İ中\\x0ba'"
+   ]
+  },
+  {
+   "event_type": " c\r\\",
+   "payload": {},
+   "out": [
+    "unknown event_type: '\\u200ac\\r\\\\'"
+   ]
+  },
+  {
+   "event_type": " c\r\\",
+   "payload": null,
+   "out": [
+    "unknown event_type: '\\u200ac\\r\\\\'"
+   ]
+  },
+  {
+   "event_type": ".Z=\u000b한",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: '.Z=\\x0b한\\x7f'"
+   ]
+  },
+  {
+   "event_type": ".Z=\u000b한",
+   "payload": null,
+   "out": [
+    "unknown event_type: '.Z=\\x0b한\\x7f'"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": {
+    "say \"hi\"": "x",
+    "é": 1,
+    "task_id": null
+   },
+   "out": [
+    "unknown event_type: ''"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": null,
+   "out": [
+    "unknown event_type: ''"
+   ]
+  },
+  {
+   "event_type": " é  -",
+   "payload": {
+    "nul\u0000": "x",
+    "stats ": null,
+    "line\nbreak": "x",
+    "task_id": "x"
+   },
+   "out": [
+    "unknown event_type: '\\u2000é  -'"
+   ]
+  },
+  {
+   "event_type": " é  -",
+   "payload": null,
+   "out": [
+    "unknown event_type: '\\u2000é  -'"
+   ]
+  },
+  {
+   "event_type": "\u001eb́",
+   "payload": {
+    "task_id": []
+   },
+   "out": [
+    "unknown event_type: '\\x1eb́'"
+   ]
+  },
+  {
+   "event_type": "\u001eb́",
+   "payload": null,
+   "out": [
+    "unknown event_type: '\\x1eb́'"
+   ]
+  },
+  {
+   "event_type": "ا#􏿿&é",
+   "payload": {
+    "task_id": []
+   },
+   "out": [
+    "unknown event_type: 'ا#\\U0010ffff&é'"
+   ]
+  },
+  {
+   "event_type": "ا#􏿿&é",
+   "payload": null,
+   "out": [
+    "unknown event_type: 'ا#\\U0010ffff&é'"
+   ]
+  },
+  {
+   "event_type": "< ",
+   "payload": {
+    "it's": null,
+    "nul\u0000": 1,
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: '<\\u2028'"
+   ]
+  },
+  {
+   "event_type": "< ",
+   "payload": null,
+   "out": [
+    "unknown event_type: '<\\u2028'"
+   ]
+  },
+  {
+   "event_type": "\u001e\t>",
+   "payload": {
+    "extra": "x",
+    "line\nbreak": null,
+    "task_id": 1,
+    "both ' and \"": null
+   },
+   "out": [
+    "unknown event_type: '\\x1e\\t>'"
+   ]
+  },
+  {
+   "event_type": "\u001e\t>",
+   "payload": null,
+   "out": [
+    "unknown event_type: '\\x1e\\t>'"
+   ]
+  },
+  {
+   "event_type": "\né􏿿_中0::",
+   "payload": {
+    " ": 1,
+    "it's": null
+   },
+   "out": [
+    "unknown event_type: '\\né\\U0010ffff_中0::'"
+   ]
+  },
+  {
+   "event_type": "\né􏿿_中0::",
+   "payload": null,
+   "out": [
+    "unknown event_type: '\\né\\U0010ffff_中0::'"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": {
+    "task_id": null
+   },
+   "out": [
+    "unknown event_type: ''"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": null,
+   "out": [
+    "unknown event_type: ''"
+   ]
+  },
+  {
+   "event_type": "\u001f\u001dİ\u001f中٠ ſ",
+   "payload": {
+    "stats ": 1,
+    "task_id": "x"
+   },
+   "out": [
+    "unknown event_type: '\\x1f\\x1dİ\\x1f中٠\\u2000ſ'"
+   ]
+  },
+  {
+   "event_type": "\u001f\u001dİ\u001f中٠ ſ",
+   "payload": null,
+   "out": [
+    "unknown event_type: '\\x1f\\x1dİ\\x1f中٠\\u2000ſ'"
+   ]
+  },
+  {
+   "event_type": "9#",
+   "payload": {
+    "say \"hi\"": 1,
+    "task_id": 1,
+    "back\\slash": null,
+    "多": "x"
+   },
+   "out": [
+    "unknown event_type: '9#'"
+   ]
+  },
+  {
+   "event_type": "9#",
+   "payload": null,
+   "out": [
+    "unknown event_type: '9#'"
+   ]
+  },
+  {
+   "event_type": "􏿿  ",
+   "payload": {
+    "say \"hi\"": 1,
+    "task_id": "x",
+    "多": null,
+    "back\\slash": 1
+   },
+   "out": [
+    "unknown event_type: '\\U0010ffff \\xa0'"
+   ]
+  },
+  {
+   "event_type": "􏿿  ",
+   "payload": null,
+   "out": [
+    "unknown event_type: '\\U0010ffff \\xa0'"
+   ]
+  },
+  {
+   "event_type": "\rc9",
+   "payload": {
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: '\\rc9'"
+   ]
+  },
+  {
+   "event_type": "\rc9",
+   "payload": null,
+   "out": [
+    "unknown event_type: '\\rc9'"
+   ]
+  },
+  {
+   "event_type": "ßא\u001e1",
+   "payload": {},
+   "out": [
+    "unknown event_type: 'ßא\\x1e1'"
+   ]
+  },
+  {
+   "event_type": "ßא\u001e1",
+   "payload": null,
+   "out": [
+    "unknown event_type: 'ßא\\x1e1'"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": {
+    "extra": "x",
+    "task_id": []
+   },
+   "out": [
+    "unknown event_type: ''"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": null,
+   "out": [
+    "unknown event_type: ''"
+   ]
+  },
+  {
+   "event_type": " ́",
+   "payload": {
+    "task_id": [],
+    "stats ": null
+   },
+   "out": [
+    "unknown event_type: '\\u1680́'"
+   ]
+  },
+  {
+   "event_type": " ́",
+   "payload": null,
+   "out": [
+    "unknown event_type: '\\u1680́'"
+   ]
+  },
+  {
+   "event_type": "#-﻿&א ſ&",
+   "payload": {
+    "both ' and \"": null,
+    "task_id": "x"
+   },
+   "out": [
+    "unknown event_type: '#-\\ufeff&א\\u205fſ&'"
+   ]
+  },
+  {
+   "event_type": "#-﻿&א ſ&",
+   "payload": null,
+   "out": [
+    "unknown event_type: '#-\\ufeff&א\\u205fſ&'"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": {
+    " ": null,
+    "task_id": 1
+   },
+   "out": [
+    "unknown event_type: ''"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": null,
+   "out": [
+    "unknown event_type: ''"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": {
+    "task_id": "x"
+   },
+   "out": [
+    "unknown event_type: ''"
+   ]
+  },
+  {
+   "event_type": "",
+   "payload": null,
+   "out": [
+    "unknown event_type: ''"
+   ]
+  },
+  {
+   "event_type": "‍ Yc 􏿿9",
+   "payload": {},
+   "out": [
+    "unknown event_type: '\\u200d\\u2028Yc \\U0010ffff9'"
+   ]
+  },
+  {
+   "event_type": "‍ Yc 􏿿9",
+   "payload": null,
+   "out": [
+    "unknown event_type: '\\u200d\\u2028Yc \\U0010ffff9'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "original_event_type": 1,
+    "size_bytes": "x"
+   },
+   "out": []
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": 1,
+    "limit_bytes": null
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'size_bytes'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "多": null,
+    "original_event_type": {}
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': missing required field 'size_bytes'",
+    "event_type 'oversize_drop': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": 1,
+    "old_status": 1,
+    "new_status": null
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": "x",
+    "": "x",
+    "hint": 1
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "old_level": 1,
+    "extra": "x",
+    "nul\u0000": null,
+    "back\\slash": 1,
+    "new_level": {},
+    "logger": {}
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'changed_by'",
+    "event_type 'log_level_changed': unexpected field 'extra' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'nul\\x00' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'back\\\\slash' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": {},
+    "task_id": null,
+    "new_status": "x"
+   },
+   "out": []
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": null,
+    "stats ": null,
+    "new_level": null,
+    "logger": {},
+    "old_level": {},
+    " ": 1,
+    "多": "x"
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'stats ' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field ' ' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "Task_ID": null,
+    "line\nbreak": 1,
+    "reason": null
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'",
+    "event_type 'config_changed': unexpected field 'Task_ID' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'line\\nbreak' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "é": null,
+    "old_status": 1,
+    "new_status": "x"
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'task_id'",
+    "event_type 'task_changed': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": [],
+    "hint": null
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": {},
+    "reason": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "logger": {},
+    "old_level": {},
+    "it's": null,
+    "多": 1,
+    "new_level": null,
+    "changed_by": "x"
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field \"it's\" (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "old_level": {},
+    "line\nbreak": "x",
+    "é": null,
+    " ": "x",
+    "new_level": "x",
+    "changed_by": []
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'logger'",
+    "event_type 'log_level_changed': unexpected field 'line\\nbreak' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'é' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field ' ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "stats": {
+     "total": 1
+    },
+    "": "x",
+    "new_status": "x",
+    "old_status": 1,
+    "task_id": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "多": 1,
+    "task_id": "x",
+    "old_status": 1,
+    "say \"hi\"": "x",
+    "é": null
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'",
+    "event_type 'task_changed': unexpected field '多' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'say \"hi\"' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": {},
+    "old_status": 1,
+    "task_id": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": [],
+    "size_bytes": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'original_event_type'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "extra": null,
+    "reason": 1
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'",
+    "event_type 'config_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "extra": 1,
+    "say \"hi\"": 1,
+    "changed_by": null,
+    "stats ": null,
+    "old_level": "x",
+    "logger": []
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'new_level'",
+    "event_type 'log_level_changed': unexpected field 'extra' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'say \"hi\"' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'stats ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "new_level": 1,
+    "old_level": "x"
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'changed_by'",
+    "event_type 'log_level_changed': missing required field 'logger'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "it's": null,
+    "reason": "x",
+    "多": null,
+    "hint": [],
+    "both ' and \"": "x"
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field \"it's\" (not in required or optional)",
+    "event_type 'config_changed': unexpected field '多' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'both \\' and \"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": "x",
+    "old_status": 1,
+    "task_id": {}
+   },
+   "out": []
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "logger": {},
+    "": "x",
+    "new_level": null,
+    "changed_by": [],
+    "say \"hi\"": "x",
+    "stats ": "x"
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'old_level'",
+    "event_type 'log_level_changed': unexpected field '' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'say \"hi\"' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'stats ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": null,
+    "new_status": 1,
+    "task_id": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": {},
+    "limit_bytes": []
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'size_bytes'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": null,
+    "size_bytes": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'original_event_type'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "size_bytes": {},
+    "original_event_type": "x"
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": "x",
+    "reason": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "back\\slash": 1,
+    "stats": {
+     "total": 1
+    },
+    "多": null,
+    "new_status": null,
+    "task_id": {},
+    "old_status": []
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'back\\\\slash' (not in required or optional)",
+    "event_type 'task_changed': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "new_level": "x",
+    "changed_by": {},
+    "old_level": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'logger'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": "x"
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'reason'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "logger": 1,
+    "old_level": 1,
+    "new_level": []
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'changed_by'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "size_bytes": "x",
+    "original_event_type": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "line\nbreak": null,
+    "original_event_type": "x",
+    "limit_bytes": 1,
+    "size_bytes": null,
+    "nul\u0000": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'line\\nbreak' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "back\\slash": null,
+    "old_status": 1,
+    "new_status": "x",
+    "stats": {
+     "total": 1
+    },
+    "task_id": "x"
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'back\\\\slash' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": null,
+    "Task_ID": null,
+    "nul\u0000": 1
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'reason'",
+    "event_type 'config_changed': unexpected field 'Task_ID' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "stats ": "x",
+    "old_status": 1,
+    "task_id": "x",
+    "stats": {
+     "total": 1
+    }
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'",
+    "event_type 'task_changed': unexpected field 'stats ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "logger": 1,
+    "new_level": {},
+    "changed_by": [],
+    "line\nbreak": 1,
+    "both ' and \"": "x"
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'old_level'",
+    "event_type 'log_level_changed': unexpected field 'line\\nbreak' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'both \\' and \"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": "x",
+    "reason": "x"
+   },
+   "out": []
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "logger": null,
+    "old_level": {},
+    "new_level": []
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'changed_by'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "old_level": 1,
+    "logger": "x",
+    "changed_by": [],
+    "new_level": {}
+   },
+   "out": []
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": []
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'original_event_type'",
+    "event_type 'oversize_drop': missing required field 'size_bytes'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": [],
+    "多": 1,
+    "it's": null
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'reason'",
+    "event_type 'config_changed': unexpected field '多' (not in required or optional)",
+    "event_type 'config_changed': unexpected field \"it's\" (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": {}
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": null,
+    "old_status": 1,
+    "Task_ID": null,
+    "task_id": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'Task_ID' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "extra": null,
+    "new_status": "x",
+    "é": 1,
+    "stats": {
+     "total": 1
+    },
+    "old_status": {},
+    "task_id": "x"
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'extra' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": "x",
+    "hint": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": [],
+    "reason": 1,
+    "extra": 1,
+    "both ' and \"": 1
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'extra' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'both \\' and \"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "logger": "x",
+    "old_level": [],
+    "changed_by": 1,
+    "new_level": {}
+   },
+   "out": []
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": "x",
+    "size_bytes": 1,
+    "original_event_type": {}
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": [],
+    "task_id": null
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": null,
+    "old_status": "x",
+    "new_status": 1,
+    "say \"hi\"": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'say \"hi\"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "size_bytes": null
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': missing required field 'original_event_type'"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": 1,
+    "old_status": null,
+    "it's": 1,
+    "stats": {
+     "total": 1
+    },
+    "new_status": "x"
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field \"it's\" (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": "x",
+    "original_event_type": [],
+    "size_bytes": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": null,
+    "new_status": [],
+    "é": 1,
+    "task_id": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "new_level": {},
+    "changed_by": "x"
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'logger'",
+    "event_type 'log_level_changed': missing required field 'old_level'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "say \"hi\"": 1,
+    "hint": [],
+    "": 1
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'reason'",
+    "event_type 'config_changed': unexpected field 'say \"hi\"' (not in required or optional)",
+    "event_type 'config_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "back\\slash": 1,
+    "old_status": 1,
+    "it's": "x",
+    "task_id": "x"
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'",
+    "event_type 'task_changed': unexpected field 'back\\\\slash' (not in required or optional)",
+    "event_type 'task_changed': unexpected field \"it's\" (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": {},
+    "": null,
+    "hint": null
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "logger": [],
+    "changed_by": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'new_level'",
+    "event_type 'log_level_changed': missing required field 'old_level'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": {}
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'reason'"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": "x",
+    "new_status": "x",
+    "old_status": {}
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": {}
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": 1,
+    "task_id": null,
+    "new_status": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": []
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': missing required field 'size_bytes'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "logger": {},
+    "old_level": 1,
+    "extra": "x",
+    "new_level": null,
+    "é": "x",
+    "changed_by": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'extra' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "Task_ID": 1,
+    "logger": "x",
+    "changed_by": null,
+    "new_level": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'old_level'",
+    "event_type 'log_level_changed': unexpected field 'Task_ID' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": null,
+    "new_status": [],
+    "task_id": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": "x",
+    "extra": 1,
+    "reason": "x"
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "size_bytes": 1,
+    "limit_bytes": "x",
+    "original_event_type": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": "x",
+    "size_bytes": 1,
+    "limit_bytes": null
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": {},
+    "多": "x",
+    "hint": []
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "extra": null,
+    "logger": null,
+    "changed_by": {},
+    "new_level": [],
+    "old_level": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": 1,
+    " ": null,
+    "extra": null,
+    "task_id": 1,
+    "nul\u0000": null
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'",
+    "event_type 'task_changed': unexpected field ' ' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'extra' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": {},
+    "": null
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'task_id'",
+    "event_type 'task_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "new_level": "x",
+    "logger": [],
+    "old_level": [],
+    "changed_by": "x"
+   },
+   "out": []
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": {},
+    "say \"hi\"": null,
+    "original_event_type": [],
+    "it's": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'size_bytes'",
+    "event_type 'oversize_drop': unexpected field 'say \"hi\"' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field \"it's\" (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "stats": {
+     "total": 1
+    },
+    "task_id": 1,
+    "多": "x",
+    "old_status": null
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'",
+    "event_type 'task_changed': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": null
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'reason'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": 1,
+    "hint": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": "x",
+    "new_level": [],
+    "old_level": {},
+    "logger": {},
+    "nul\u0000": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "stats": {
+     "total": 1
+    },
+    "old_status": "x",
+    "task_id": [],
+    "new_status": [],
+    "back\\slash": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'back\\\\slash' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": null,
+    "limit_bytes": {},
+    "é": 1,
+    "size_bytes": {},
+    "back\\slash": "x"
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'é' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'back\\\\slash' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "logger": 1,
+    "changed_by": null,
+    "old_level": {},
+    "new_level": null,
+    "Task_ID": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'Task_ID' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": "x",
+    "new_status": "x",
+    "old_status": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": null,
+    "say \"hi\"": "x",
+    "é": "x",
+    "task_id": "x",
+    "old_status": "x"
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'say \"hi\"' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": [],
+    "hint": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": [],
+    "extra": null
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'",
+    "event_type 'config_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": 1,
+    "size_bytes": null,
+    "limit_bytes": {}
+   },
+   "out": []
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "size_bytes": {},
+    "original_event_type": null,
+    "limit_bytes": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": [],
+    "Task_ID": 1,
+    "多": null,
+    "it's": 1,
+    "hint": {}
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'Task_ID' (not in required or optional)",
+    "event_type 'config_changed': unexpected field '多' (not in required or optional)",
+    "event_type 'config_changed': unexpected field \"it's\" (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "size_bytes": [],
+    "original_event_type": []
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "back\\slash": "x",
+    "é": "x",
+    "new_status": null,
+    "old_status": "x",
+    "task_id": "x"
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'back\\\\slash' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'reason'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": "x",
+    "both ' and \"": "x",
+    "reason": []
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'both \\' and \"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "": null,
+    "back\\slash": 1,
+    "nul\u0000": "x",
+    "size_bytes": 1,
+    "original_event_type": null
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': unexpected field '' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'back\\\\slash' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": 1,
+    "new_status": {}
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'old_status'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": null,
+    "reason": null
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {},
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'",
+    "event_type 'config_changed': missing required field 'reason'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "it's": 1,
+    "size_bytes": null,
+    "limit_bytes": 1,
+    "original_event_type": null
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field \"it's\" (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "logger": "x",
+    "changed_by": [],
+    "多": "x",
+    "new_level": "x",
+    "old_level": "x"
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "é": "x",
+    "it's": "x",
+    "size_bytes": null,
+    "limit_bytes": {},
+    "both ' and \"": "x",
+    "original_event_type": "x"
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'é' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field \"it's\" (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'both \\' and \"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "nul\u0000": 1,
+    "new_level": 1,
+    "changed_by": null,
+    "多": 1,
+    "é": null,
+    "logger": []
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'old_level'",
+    "event_type 'log_level_changed': unexpected field 'nul\\x00' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field '多' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": [],
+    "new_status": {},
+    "old_status": "x"
+   },
+   "out": []
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "new_level": [],
+    "changed_by": "x",
+    "logger": {}
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'old_level'"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "stats": {
+     "total": 1
+    },
+    "new_status": "x",
+    "back\\slash": "x",
+    "task_id": "x",
+    "nul\u0000": 1,
+    "old_status": []
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'back\\\\slash' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": {},
+    "reason": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "old_level": null,
+    "changed_by": "x",
+    "new_level": null
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'logger'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": 1,
+    "hint": "x"
+   },
+   "out": []
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": [],
+    "extra": 1,
+    "old_level": {},
+    "new_level": [],
+    "logger": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    " ": null,
+    "new_status": [],
+    "old_status": {},
+    "task_id": [],
+    "Task_ID": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field ' ' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'Task_ID' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": [],
+    "extra": 1,
+    "size_bytes": [],
+    "original_event_type": 1,
+    "": "x"
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'extra' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": "x",
+    "new_status": []
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'old_status'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    " ": "x",
+    "Task_ID": null,
+    "new_level": {},
+    "changed_by": {},
+    "": 1,
+    "old_level": "x",
+    "logger": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field ' ' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'Task_ID' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": [],
+    "old_status": null,
+    "é": "x",
+    "new_status": []
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "both ' and \"": 1,
+    "say \"hi\"": null,
+    "original_event_type": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': missing required field 'size_bytes'",
+    "event_type 'oversize_drop': unexpected field 'both \\' and \"' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'say \"hi\"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": 1,
+    "back\\slash": 1,
+    "Task_ID": "x",
+    "size_bytes": []
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'original_event_type'",
+    "event_type 'oversize_drop': unexpected field 'back\\\\slash' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'Task_ID' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": [],
+    "reason": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": "x",
+    "it's": "x",
+    "nul\u0000": 1,
+    "task_id": "x",
+    "stats": {
+     "total": 1
+    }
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'",
+    "event_type 'task_changed': unexpected field \"it's\" (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": 1,
+    "nul\u0000": "x",
+    "new_status": {}
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'old_status'",
+    "event_type 'task_changed': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "both ' and \"": null,
+    "reason": "x",
+    "nul\u0000": null,
+    "back\\slash": null
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'",
+    "event_type 'config_changed': unexpected field 'both \\' and \"' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'nul\\x00' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'back\\\\slash' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "back\\slash": "x",
+    "nul\u0000": "x",
+    "reason": 1,
+    "Task_ID": null
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'",
+    "event_type 'config_changed': unexpected field 'back\\\\slash' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'nul\\x00' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'Task_ID' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    " ": null,
+    "é": null,
+    "reason": null,
+    "hint": [],
+    "both ' and \"": 1
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field ' ' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'é' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'both \\' and \"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1,
+    "reason": {},
+    "extra": "x",
+    "line\nbreak": null,
+    "stats ": 1
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'extra' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'line\\nbreak' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'stats ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "size_bytes": 1,
+    "Task_ID": "x",
+    "limit_bytes": []
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'original_event_type'",
+    "event_type 'oversize_drop': unexpected field 'Task_ID' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": [],
+    "stats": {
+     "total": 1
+    },
+    "new_status": "x"
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'old_status'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "é": 1,
+    "size_bytes": {},
+    "original_event_type": "x",
+    "limit_bytes": "x",
+    "line\nbreak": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'é' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'line\\nbreak' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "logger": {},
+    "Task_ID": null
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'changed_by'",
+    "event_type 'log_level_changed': missing required field 'new_level'",
+    "event_type 'log_level_changed': missing required field 'old_level'",
+    "event_type 'log_level_changed': unexpected field 'Task_ID' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": "x",
+    "task_id": null,
+    "old_status": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": null,
+    "old_status": 1,
+    "stats": {
+     "total": 1
+    }
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'task_id'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": {}
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'reason'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": 1,
+    "hint": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": null,
+    "task_id": "x"
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'old_status'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "old_level": {},
+    "logger": null,
+    "new_level": []
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'changed_by'"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": [],
+    "task_id": null,
+    " ": null,
+    "Task_ID": "x",
+    "多": 1,
+    "new_status": []
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field ' ' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'Task_ID' (not in required or optional)",
+    "event_type 'task_changed': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": null,
+    "new_status": null
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'task_id'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": 1,
+    "hint": "x",
+    "extra": null,
+    "stats ": "x"
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'extra' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'stats ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": [],
+    "new_status": {},
+    "task_id": "x"
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": "x",
+    "new_status": {},
+    "task_id": {},
+    "line\nbreak": 1,
+    "stats": {
+     "total": 1
+    },
+    "extra": "x"
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'line\\nbreak' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": 1,
+    "": 1,
+    "é": 1
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'",
+    "event_type 'config_changed': unexpected field '' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "old_level": {},
+    "new_level": {},
+    "changed_by": {}
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'logger'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": [],
+    "size_bytes": {}
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "new_level": null,
+    "Task_ID": "x",
+    "logger": [],
+    "old_level": 1,
+    "line\nbreak": 1,
+    "changed_by": "x",
+    "é": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'Task_ID' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'line\\nbreak' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": null,
+    "reason": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": [],
+    "old_status": {}
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'task_id'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "old_level": 1,
+    "new_level": 1,
+    "logger": []
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'changed_by'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "logger": {},
+    "old_level": [],
+    "changed_by": "x",
+    "line\nbreak": null
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'new_level'",
+    "event_type 'log_level_changed': unexpected field 'line\\nbreak' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "é": null,
+    "nul\u0000": "x",
+    "logger": {},
+    "changed_by": "x",
+    "old_level": {},
+    "new_level": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'é' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "old_level": {},
+    "new_level": null,
+    "logger": 1,
+    " ": "x"
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'changed_by'",
+    "event_type 'log_level_changed': unexpected field ' ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": null,
+    "say \"hi\"": 1,
+    "new_status": null,
+    "both ' and \"": 1,
+    "old_status": {}
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'say \"hi\"' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'both \\' and \"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "it's": null,
+    "old_level": {},
+    "line\nbreak": null,
+    "changed_by": {}
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'logger'",
+    "event_type 'log_level_changed': missing required field 'new_level'",
+    "event_type 'log_level_changed': unexpected field \"it's\" (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'line\\nbreak' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "size_bytes": null,
+    "limit_bytes": null,
+    "": 1,
+    "original_event_type": "x"
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "say \"hi\"": null,
+    "both ' and \"": "x"
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'",
+    "event_type 'config_changed': missing required field 'reason'",
+    "event_type 'config_changed': unexpected field 'say \"hi\"' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'both \\' and \"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "Task_ID": null,
+    "": null,
+    "stats": {
+     "total": 1
+    }
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'",
+    "event_type 'task_changed': missing required field 'old_status'",
+    "event_type 'task_changed': missing required field 'task_id'",
+    "event_type 'task_changed': unexpected field 'Task_ID' (not in required or optional)",
+    "event_type 'task_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "say \"hi\"": 1,
+    "changed_by": 1,
+    "logger": "x",
+    "old_level": 1,
+    "new_level": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'say \"hi\"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": {},
+    "é": null
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'reason'",
+    "event_type 'config_changed': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": [],
+    "task_id": 1,
+    "é": null,
+    "old_status": {}
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "new_level": "x",
+    "old_level": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'changed_by'",
+    "event_type 'log_level_changed': missing required field 'logger'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": {},
+    "say \"hi\"": "x"
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'",
+    "event_type 'config_changed': unexpected field 'say \"hi\"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": [],
+    "多": null,
+    "stats": {
+     "total": 1
+    },
+    "new_status": {},
+    "say \"hi\"": null,
+    "stats ": null,
+    "old_status": "x"
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field '多' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'say \"hi\"' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'stats ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "logger": 1,
+    "old_level": {},
+    "extra": "x",
+    "back\\slash": "x",
+    "new_level": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'extra' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'back\\\\slash' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": "x",
+    "new_status": [],
+    "say \"hi\"": null,
+    "task_id": {}
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'say \"hi\"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "old_level": "x",
+    "é": null,
+    "new_level": "x",
+    "back\\slash": "x",
+    "changed_by": []
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'logger'",
+    "event_type 'log_level_changed': unexpected field 'é' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'back\\\\slash' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": 1,
+    "hint": null
+   },
+   "out": []
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "new_level": {},
+    "old_level": [],
+    "stats ": null,
+    "changed_by": null,
+    "logger": 1,
+    "it's": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'stats ' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field \"it's\" (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": null,
+    "limit_bytes": {},
+    "size_bytes": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": [],
+    "hint": {}
+   },
+   "out": []
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": {},
+    "size_bytes": []
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'original_event_type'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": "x",
+    "多": 1,
+    "extra": "x",
+    "logger": {}
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'new_level'",
+    "event_type 'log_level_changed': missing required field 'old_level'",
+    "event_type 'log_level_changed': unexpected field '多' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "多": null,
+    "reason": null
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'",
+    "event_type 'config_changed': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": 1,
+    "old_status": null,
+    "extra": null,
+    "task_id": []
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": null,
+    "Task_ID": 1,
+    "stats": {
+     "total": 1
+    },
+    "new_status": "x",
+    "old_status": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'Task_ID' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "nul\u0000": 1,
+    "new_status": {},
+    "task_id": {},
+    "stats": {
+     "total": 1
+    }
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'old_status'",
+    "event_type 'task_changed': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": "x",
+    "task_id": {},
+    "line\nbreak": "x",
+    "stats": {
+     "total": 1
+    },
+    "多": null
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'old_status'",
+    "event_type 'task_changed': unexpected field 'line\\nbreak' (not in required or optional)",
+    "event_type 'task_changed': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": "x",
+    "say \"hi\"": 1,
+    "extra": 1,
+    "nul\u0000": 1,
+    "size_bytes": {}
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': unexpected field 'say \"hi\"' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'extra' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": null,
+    "": "x",
+    "extra": "x",
+    "limit_bytes": 1,
+    "size_bytes": null,
+    " ": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field '' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'extra' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field ' ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": 1,
+    "hint": "x",
+    "stats ": "x",
+    "é": "x",
+    "it's": "x"
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'stats ' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'é' (not in required or optional)",
+    "event_type 'config_changed': unexpected field \"it's\" (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "size_bytes": [],
+    "original_event_type": {},
+    "back\\slash": 1,
+    "say \"hi\"": "x"
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': unexpected field 'back\\\\slash' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'say \"hi\"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": "x",
+    "size_bytes": "x",
+    "多": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "": "x",
+    "both ' and \"": "x",
+    "logger": "x",
+    "new_level": "x",
+    "changed_by": []
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'old_level'",
+    "event_type 'log_level_changed': unexpected field '' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'both \\' and \"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": [],
+    "old_level": "x",
+    "é": 1,
+    "back\\slash": "x",
+    "多": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'logger'",
+    "event_type 'log_level_changed': missing required field 'new_level'",
+    "event_type 'log_level_changed': unexpected field 'é' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'back\\\\slash' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": "x",
+    "limit_bytes": null,
+    "size_bytes": null
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": {},
+    "stats": {
+     "total": 1
+    },
+    "old_status": {}
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'task_id'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "size_bytes": {},
+    "limit_bytes": {}
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'original_event_type'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": null,
+    "": "x",
+    "old_level": "x",
+    "new_level": null
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'logger'",
+    "event_type 'log_level_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": null,
+    "it's": "x",
+    "Task_ID": "x",
+    "nul\u0000": 1,
+    "hint": 1
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field \"it's\" (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'Task_ID' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": {},
+    "new_level": null,
+    "old_level": null,
+    "logger": "x"
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": 1,
+    "hint": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": [],
+    "new_status": 1
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'old_status'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "new_level": null,
+    " ": null,
+    "line\nbreak": null,
+    "logger": 1,
+    "": "x",
+    "changed_by": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'old_level'",
+    "event_type 'log_level_changed': unexpected field ' ' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'line\\nbreak' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "size_bytes": {},
+    "limit_bytes": 1,
+    "original_event_type": null
+   },
+   "out": []
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": [],
+    "limit_bytes": {}
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'size_bytes'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": "x",
+    "size_bytes": [],
+    "limit_bytes": {}
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": [],
+    "reason": "x",
+    "line\nbreak": null
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'line\\nbreak' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": null,
+    "old_level": [],
+    "new_level": "x"
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'logger'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "new_level": 1,
+    "changed_by": null,
+    "old_level": 1,
+    "logger": null
+   },
+   "out": []
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "size_bytes": [],
+    "é": null,
+    "limit_bytes": 1,
+    "original_event_type": "x",
+    "nul\u0000": "x"
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'é' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "多": 1,
+    "nul\u0000": 1,
+    "": null
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'",
+    "event_type 'config_changed': missing required field 'reason'",
+    "event_type 'config_changed': unexpected field '多' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'nul\\x00' (not in required or optional)",
+    "event_type 'config_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": {}
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "new_level": null,
+    "changed_by": [],
+    "old_level": null,
+    "logger": {}
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "both ' and \"": null,
+    "task_id": 1,
+    "new_status": "x",
+    "stats": {
+     "total": 1
+    }
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'old_status'",
+    "event_type 'task_changed': unexpected field 'both \\' and \"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "old_level": "x",
+    "logger": 1,
+    "changed_by": [],
+    "extra": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'new_level'",
+    "event_type 'log_level_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "nul\u0000": null,
+    "": null,
+    "logger": "x",
+    "old_level": null,
+    "new_level": {}
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'changed_by'",
+    "event_type 'log_level_changed': unexpected field 'nul\\x00' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": 1,
+    "stats": {
+     "total": 1
+    },
+    "Task_ID": "x",
+    "task_id": {},
+    "line\nbreak": "x",
+    "new_status": 1
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'Task_ID' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'line\\nbreak' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": null,
+    "it's": "x",
+    "reason": 1
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field \"it's\" (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": null,
+    "reason": [],
+    "stats ": "x"
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'stats ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": {},
+    "back\\slash": "x",
+    "new_status": 1,
+    "extra": null
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'task_id'",
+    "event_type 'task_changed': unexpected field 'back\\\\slash' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": 1
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'reason'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "old_level": 1,
+    "logger": "x",
+    "new_level": [],
+    "changed_by": null
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": "x"
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "back\\slash": 1,
+    "hint": 1,
+    "reason": null,
+    "Task_ID": null,
+    "say \"hi\"": "x"
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'back\\\\slash' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'Task_ID' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'say \"hi\"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "stats": {
+     "total": 1
+    },
+    "new_status": null,
+    "old_status": 1,
+    "task_id": "x"
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": "x",
+    "hint": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": [],
+    "old_status": "x"
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'task_id'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": {},
+    "original_event_type": "x",
+    "nul\u0000": "x"
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'size_bytes'",
+    "event_type 'oversize_drop': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": null,
+    "reason": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "Task_ID": null,
+    "line\nbreak": 1,
+    "changed_by": {},
+    "": 1,
+    "old_level": "x"
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'logger'",
+    "event_type 'log_level_changed': missing required field 'new_level'",
+    "event_type 'log_level_changed': unexpected field 'Task_ID' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'line\\nbreak' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "logger": [],
+    "changed_by": null,
+    "say \"hi\"": "x",
+    " ": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'new_level'",
+    "event_type 'log_level_changed': missing required field 'old_level'",
+    "event_type 'log_level_changed': unexpected field 'say \"hi\"' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field ' ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": [],
+    "hint": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "extra": "x",
+    "original_event_type": null,
+    "limit_bytes": 1,
+    "size_bytes": {},
+    "say \"hi\"": 1,
+    "it's": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'extra' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'say \"hi\"' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field \"it's\" (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "it's": 1,
+    "new_status": 1,
+    "task_id": "x",
+    "line\nbreak": "x",
+    "stats": {
+     "total": 1
+    },
+    "both ' and \"": "x"
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'old_status'",
+    "event_type 'task_changed': unexpected field \"it's\" (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'line\\nbreak' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'both \\' and \"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": null,
+    "é": "x",
+    "line\nbreak": 1,
+    "size_bytes": "x",
+    "nul\u0000": "x"
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': unexpected field 'é' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'line\\nbreak' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": [],
+    "nul\u0000": "x",
+    "task_id": 1
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'",
+    "event_type 'task_changed': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": 1,
+    "hint": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": "x",
+    "old_status": 1,
+    "task_id": "x"
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": {},
+    "it's": "x",
+    "": null,
+    "hint": null,
+    "say \"hi\"": 1
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field \"it's\" (not in required or optional)",
+    "event_type 'config_changed': unexpected field '' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'say \"hi\"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': missing required field 'size_bytes'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "size_bytes": 1,
+    "limit_bytes": 1,
+    "original_event_type": {}
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": null,
+    "new_status": 1,
+    "task_id": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": "x"
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'",
+    "event_type 'task_changed': missing required field 'old_status'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "logger": {},
+    "it's": 1,
+    "old_level": null,
+    "back\\slash": 1,
+    "changed_by": "x",
+    "多": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'new_level'",
+    "event_type 'log_level_changed': unexpected field \"it's\" (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'back\\\\slash' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": [],
+    "logger": {},
+    "old_level": null,
+    "new_level": null,
+    "say \"hi\"": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'say \"hi\"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": "x",
+    "reason": "x",
+    "extra": null,
+    "say \"hi\"": 1
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'extra' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'say \"hi\"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "stats ": null,
+    "stats": {
+     "total": 1
+    },
+    "": 1,
+    "old_status": 1,
+    "task_id": {}
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'",
+    "event_type 'task_changed': unexpected field 'stats ' (not in required or optional)",
+    "event_type 'task_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": null,
+    "hint": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "line\nbreak": 1,
+    " ": null,
+    "old_level": "x",
+    "logger": [],
+    "changed_by": "x",
+    "extra": null
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'new_level'",
+    "event_type 'log_level_changed': unexpected field 'line\\nbreak' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field ' ' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "new_level": {},
+    "logger": "x",
+    "old_level": 1,
+    "changed_by": null
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": "x",
+    "old_status": 1
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'task_id'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": {},
+    "new_level": {},
+    "old_level": "x"
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'logger'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "new_level": 1,
+    "say \"hi\"": null,
+    "logger": {}
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'changed_by'",
+    "event_type 'log_level_changed': missing required field 'old_level'",
+    "event_type 'log_level_changed': unexpected field 'say \"hi\"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": "x",
+    "stats ": 1,
+    "limit_bytes": [],
+    "say \"hi\"": null,
+    "é": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'size_bytes'",
+    "event_type 'oversize_drop': unexpected field 'stats ' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'say \"hi\"' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'é' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": "x",
+    "task_id": [],
+    "old_status": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": 1,
+    "stats ": null,
+    "hint": "x"
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'stats ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": {},
+    "new_status": 1
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'old_status'"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": {},
+    "stats": {
+     "total": 1
+    },
+    "old_status": null
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": null,
+    "logger": null,
+    "new_level": "x"
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'old_level'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "é": 1,
+    "size_bytes": null,
+    "original_event_type": [],
+    "nul\u0000": 1,
+    "limit_bytes": "x",
+    "back\\slash": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'é' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'nul\\x00' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'back\\\\slash' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": "x",
+    "task_id": 1,
+    "old_status": null
+   },
+   "out": []
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "stats ": 1,
+    "size_bytes": {},
+    "both ' and \"": 1,
+    "limit_bytes": {},
+    "nul\u0000": "x"
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'original_event_type'",
+    "event_type 'oversize_drop': unexpected field 'stats ' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'both \\' and \"' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "back\\slash": "x",
+    "size_bytes": null,
+    "limit_bytes": "x",
+    "it's": 1,
+    "original_event_type": "x",
+    "say \"hi\"": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field 'back\\\\slash' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field \"it's\" (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'say \"hi\"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": {},
+    "reason": {}
+   },
+   "out": []
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "old_level": {}
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'logger'",
+    "event_type 'log_level_changed': missing required field 'new_level'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": "x",
+    "both ' and \"": 1,
+    "back\\slash": 1,
+    "hint": []
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'both \\' and \"' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'back\\\\slash' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "Task_ID": 1,
+    "stats": {
+     "total": 1
+    },
+    "both ' and \"": "x",
+    "": 1,
+    "task_id": "x"
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'",
+    "event_type 'task_changed': missing required field 'old_status'",
+    "event_type 'task_changed': unexpected field 'Task_ID' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'both \\' and \"' (not in required or optional)",
+    "event_type 'task_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "limit_bytes": "x",
+    " ": null,
+    "nul\u0000": null,
+    "original_event_type": [],
+    "size_bytes": "x"
+   },
+   "out": [
+    "event_type 'oversize_drop': unexpected field ' ' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "stats ": null,
+    "extra": "x",
+    "task_id": "x",
+    "new_status": [],
+    "both ' and \"": 1
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'old_status'",
+    "event_type 'task_changed': unexpected field 'stats ' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'extra' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'both \\' and \"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "size_bytes": null
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': missing required field 'original_event_type'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": "x"
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "old_level": [],
+    "changed_by": 1,
+    "new_level": "x",
+    "nul\u0000": null,
+    "logger": []
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": null,
+    "old_status": [],
+    "it's": null,
+    "stats": {
+     "total": 1
+    },
+    "new_status": {}
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field \"it's\" (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": {},
+    "both ' and \"": null,
+    "line\nbreak": null,
+    "task_id": null,
+    "new_status": {}
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'both \\' and \"' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'line\\nbreak' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": null,
+    "task_id": null,
+    "line\nbreak": null,
+    "stats": {
+     "total": 1
+    },
+    "é": 1,
+    "extra": "x"
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'old_status'",
+    "event_type 'task_changed': unexpected field 'line\\nbreak' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'é' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "": 1,
+    "多": 1,
+    "size_bytes": []
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': missing required field 'original_event_type'",
+    "event_type 'oversize_drop': unexpected field '' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {},
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': missing required field 'original_event_type'",
+    "event_type 'oversize_drop': missing required field 'size_bytes'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": [],
+    "hint": "x"
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    " ": 1,
+    "old_status": null,
+    "task_id": {},
+    "stats": {
+     "total": 1
+    },
+    "new_status": {},
+    "Task_ID": "x"
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field ' ' (not in required or optional)",
+    "event_type 'task_changed': unexpected field 'Task_ID' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "logger": [],
+    "old_level": {},
+    "Task_ID": "x",
+    "changed_by": [],
+    "new_level": null
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'Task_ID' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "old_level": 1,
+    "new_level": {},
+    "changed_by": []
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'logger'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": "x",
+    "reason": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "stats ": null,
+    "hint": null,
+    "reason": "x",
+    "": null
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'stats ' (not in required or optional)",
+    "event_type 'config_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": {},
+    "logger": [],
+    "new_level": "x",
+    "old_level": []
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": 1,
+    "hint": 1,
+    "多": 1
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field '多' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": [],
+    "logger": {},
+    "old_level": {},
+    "new_level": {}
+   },
+   "out": []
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "new_level": [],
+    "changed_by": "x"
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'logger'",
+    "event_type 'log_level_changed': missing required field 'old_level'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": "x",
+    "stats ": null,
+    "line\nbreak": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': missing required field 'size_bytes'",
+    "event_type 'oversize_drop': unexpected field 'stats ' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'line\\nbreak' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": [],
+    "limit_bytes": "x"
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'size_bytes'"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": 1,
+    "new_level": [],
+    "logger": null,
+    "old_level": {},
+    "it's": null,
+    "Task_ID": 1
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field \"it's\" (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'Task_ID' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "size_bytes": [],
+    "original_event_type": null
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": "x",
+    "back\\slash": 1,
+    "it's": 1,
+    "hint": []
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'back\\\\slash' (not in required or optional)",
+    "event_type 'config_changed': unexpected field \"it's\" (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "new_status": null,
+    "task_id": [],
+    "stats": {
+     "total": 1
+    }
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'old_status'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": []
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': missing required field 'size_bytes'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "size_bytes": "x"
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': missing required field 'original_event_type'"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": "x",
+    "new_status": {},
+    "task_id": [],
+    "stats": {
+     "total": 1
+    },
+    "": "x"
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field '' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "old_level": 1,
+    "changed_by": []
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'logger'",
+    "event_type 'log_level_changed': missing required field 'new_level'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "line\nbreak": null,
+    "hint": "x",
+    "nul\u0000": "x"
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'reason'",
+    "event_type 'config_changed': unexpected field 'line\\nbreak' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'nul\\x00' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "": null,
+    "original_event_type": null,
+    "é": null,
+    "line\nbreak": "x",
+    "size_bytes": null
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': unexpected field '' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'é' (not in required or optional)",
+    "event_type 'oversize_drop': unexpected field 'line\\nbreak' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    " ": "x",
+    "both ' and \"": null,
+    "reason": []
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'",
+    "event_type 'config_changed': unexpected field ' ' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'both \\' and \"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": 1
+   },
+   "out": [
+    "event_type 'oversize_drop': missing required field 'limit_bytes'",
+    "event_type 'oversize_drop': missing required field 'size_bytes'"
+   ]
+  },
+  {
+   "event_type": "oversize_drop",
+   "payload": {
+    "original_event_type": 1,
+    "limit_bytes": {},
+    "size_bytes": "x"
+   },
+   "out": []
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": [],
+    "hint": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "task_id": [],
+    "old_status": "x"
+   },
+   "out": [
+    "event_type 'task_changed': missing required field 'new_status'"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "é": null,
+    "hint": [],
+    "reason": 1,
+    "stats ": "x"
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'é' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'stats ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "reason": 1,
+    "line\nbreak": null,
+    "say \"hi\"": 1
+   },
+   "out": [
+    "event_type 'config_changed': missing required field 'hint'",
+    "event_type 'config_changed': unexpected field 'line\\nbreak' (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'say \"hi\"' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "hint": null,
+    "reason": 1
+   },
+   "out": []
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    " ": 1,
+    "new_level": 1,
+    "extra": 1,
+    "logger": "x",
+    "changed_by": null,
+    "it's": "x"
+   },
+   "out": [
+    "event_type 'log_level_changed': missing required field 'old_level'",
+    "event_type 'log_level_changed': unexpected field ' ' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'extra' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field \"it's\" (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "log_level_changed",
+   "payload": {
+    "changed_by": {},
+    "old_level": 1,
+    "nul\u0000": "x",
+    "extra": null,
+    "logger": 1,
+    "new_level": "x"
+   },
+   "out": [
+    "event_type 'log_level_changed': unexpected field 'nul\\x00' (not in required or optional)",
+    "event_type 'log_level_changed': unexpected field 'extra' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "task_changed",
+   "payload": {
+    "old_status": 1,
+    "task_id": "x",
+    "new_status": "x",
+    "stats": {
+     "total": 1
+    },
+    "stats ": null
+   },
+   "out": [
+    "event_type 'task_changed': unexpected field 'stats ' (not in required or optional)"
+   ]
+  },
+  {
+   "event_type": "config_changed",
+   "payload": {
+    "say \"hi\"": "x",
+    "reason": null,
+    "hint": [],
+    "it's": "x",
+    "Task_ID": 1
+   },
+   "out": [
+    "event_type 'config_changed': unexpected field 'say \"hi\"' (not in required or optional)",
+    "event_type 'config_changed': unexpected field \"it's\" (not in required or optional)",
+    "event_type 'config_changed': unexpected field 'Task_ID' (not in required or optional)"
+   ]
+  }
+ ]
+}
