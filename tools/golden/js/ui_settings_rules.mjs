@@ -307,6 +307,56 @@ data.readers = VALUES.map((value) => {
   return { input: enc(value), outs };
 });
 
+// --- every code point, through every kind of reader
+//
+// The white space and the control set of the readers are not those of JavaScript, and a list of
+// odd characters shows only the ones that someone thought of. So every code point of the basic
+// plane, and every 61st one above it, goes into a short text at a chosen place of each kind of
+// reader. A probe is a reader, the text before the character and the text after it. The answers
+// of all the probes for one code point are a class, with the character written as `{c}` in the
+// answers. The code points are kept as runs of one class, in the order of the sample.
+const PROBES = [
+  // The line reader: white space folds, a control character goes.
+  ["barkGroup", "a", "b"], ["barkGroup", "", "a"], ["barkGroup", "a", ""], ["barkGroup", "a ", "b"], ["barkGroup", "a", " b"], ["barkGroup", "a ", " b"],
+  // The choice, the archive word and the flag strip the edges and fold the case.
+  ["barkLevel", "", "critical"], ["barkLevel", "critical", ""], ["barkLevel", " ", "critical"], ["barkLevel", "critical", " "], ["barkLevel", "cr", "tical"],
+  ["barkIsArchive", "", "always"], ["barkIsArchive", "always", ""], ["barkIsArchive", "alw", "ys"], ["barkIsArchive", "", "yes"],
+  ["barkCall", "", "yes"], ["barkCall", "yes", ""], ["barkCall", "tru", ""], ["barkCall", "", "1"],
+  // The numbers: the edges, and one place inside.
+  ["barkVolume", "", "7"], ["barkVolume", "7", ""], ["barkVolume", "7", "7"], ["barkVolume", "", "e1"],
+  ["barkTtl", "", "60"], ["barkTtl", "60", ""], ["barkTtl", "6", "0"],
+  // The sound: the edges, the first place and the inside.
+  ["barkSound", "", "a"], ["barkSound", "a", ""], ["barkSound", "a", "b"],
+  // The address: the edges, the inside, the end, and each place of the scheme.
+  ["barkImage", "", "https://a.b"], ["barkImage", "https://a.b", ""], ["barkImage", "https://a", "b"], ["barkImage", "https://a.b/", ""],
+  ["barkImage", "", "ttps://a.b"], ["barkImage", "h", "tps://a.b"], ["barkImage", "ht", "ps://a.b"], ["barkImage", "htt", "s://a.b"], ["barkImage", "http", "://a.b"], ["barkImage", "https", "://a.b"],
+];
+const CODE_POINT_STEP = 61;
+{
+  const options = new Map(page.BARK_OPTIONS.map((option) => [option.key, option]));
+  const classes = [];
+  const known = new Map();
+  const runs = [];
+  for (let code = 0; code <= 0x10ffff; code += code < 0x10000 ? 1 : CODE_POINT_STEP) {
+    if (code >= 0xd800 && code <= 0xdfff) continue;
+    const c = String.fromCodePoint(code);
+    const answers = PROBES.map(([key, before, after]) => {
+      const out = options.get(key).read(`${before}${c}${after}`);
+      return enc(typeof out === "string" ? out.split(c).join("{c}") : out);
+    });
+    const signature = JSON.stringify(answers);
+    if (!known.has(signature)) {
+      known.set(signature, classes.length);
+      classes.push(answers);
+    }
+    const index = known.get(signature);
+    const last = runs[runs.length - 1];
+    if (last !== undefined && last[2] === index) last[1] = code;
+    else runs.push([code, code, index]);
+  }
+  data.code_points = { step: CODE_POINT_STEP, probes: PROBES, classes, runs };
+}
+
 // --- the Push URL and the link template
 
 const URL_VALUES = unique(
@@ -631,6 +681,12 @@ const CHECK_IDS = ["notification-enabled", "web-notification-enabled", "auto-req
 const TEXT_IDS = ["bark-url", "bark-device-key", "bark-icon", "bark-action", "bark-url-template"];
 const VOLUME_TEXTS = ["0", "50", "80", "100", "7.5", "abc", "", " 12", "12px", "0x1F", "-5", "1e2", "٣", "99999999999999999999999", "+7", "007", "1_000", "NaN", "\t9", "0.9", "-0", "1e21", "123456789012345678901"];
 const BOX_TEXTS = ["", "  ", "x", "Critical", "critical ", "9", "11", "-1", "abc", "alarm.caf", "bad sound", "https://i/x.png", "ftp://i", " a  b ", "Always", "maybe", "on", "9.9", "1e3", "a\u0000b", "😀".repeat(101)];
+const NEAR_IDS = [
+  "settings-panel", "unknown-box", "", "Notification-Enabled", "NOTIFICATION-ENABLED", "notification-enabled ", "Sound-Volume", "sound-volume ", "bark", "bark-",
+  "bark-lev", "bark-vol", "bark-s", "bark-c", "bark-g", "bark-t", "bark-i", "bark-m", "bark-r", "BARK-LEVEL", "bark-level ", "bark-levels", "bark_level", "barkLevel",
+  "bark-ttl2", "Bark-Url", "bark-url ", "BARK-CALL", "bark-call ", "BARK-VOLUME", "bark-volume ", "Bark-Image", "bark-image ", "BARK-SOUND",
+];
+const NEAR_VALUES = ["x", "critical", "7", "alarm.caf", "https://a.b/c", "60", "always", "t"];
 data.events = [];
 {
   reset();
@@ -669,7 +725,10 @@ data.events = [];
       if (option.flag) for (const checked of [true, false]) data.events.push({ id: option.id, checked, value: "", ...(await dispatch(box(option.id, checked, ""), { ...base })) });
       else for (const value of BOX_TEXTS) data.events.push({ id: option.id, checked: false, value, ...(await dispatch(box(option.id, false, value), { ...base })) });
     }
-    for (const id of ["settings-panel", "unknown-box", "", "Notification-Enabled", "NOTIFICATION-ENABLED", "notification-enabled ", "Sound-Volume", "sound-volume ", "bark", "bark-", "BARK-LEVEL", "bark-level ", "bark-levels", "bark_level", "barkLevel", "bark-ttl2", "Bark-Url", "bark-url "]) data.events.push({ id, checked: true, value: "x", ...(await dispatch(box(id, true, "x"), { ...base })) });
+    // A box that is not one of the page changes nothing, even when its id is a prefix, a longer id,
+    // or the same id in another case. Each text is one that a real neighbour would take, so a
+    // lookup that is too loose shows as a change.
+    for (const id of NEAR_IDS) for (const value of NEAR_VALUES) data.events.push({ id, checked: true, value, ...(await dispatch(box(id, true, value), { ...base })) });
   }
 }
 
@@ -686,6 +745,9 @@ const PROMPT_VALUES = unique(
     [{ phase: "a" }, null, "x", 5, [], { label: "b" }, {}, { suffix: "c" }], Array.from({ length: 25 }, (_, i) => ({ phase: `p${i}`, label: `l${i}`, suffix: `s${i}` })), Array.from({ length: 21 }, (_, i) => ({ suffix: `q${i}` })),
     Array.from({ length: 30 }, (_, i) => (i % 3 ? { phase: "", label: "", suffix: "" } : { suffix: `r${i}` })), [{ phase: "\u00a0p\u00a0", label: "\ufeffl", suffix: "\u00a0" }],
     [{ phase: "\u0085", label: "\u2028", suffix: "" }], [{ phase: "\u001c\u001dp", label: "q\u001f", suffix: "" }],
+    // The white space goes before the text is cut, and what the cut leaves is not trimmed again.
+    { phase: `  ${"x".repeat(40)}`, label: `  ${"y".repeat(20)}` }, { phase: `${"x".repeat(31)}  y`, label: `${"z".repeat(15)} w` }, { phase: `\u00a0${"q".repeat(40)}`, label: `\u3000${"r".repeat(17)}` },
+    { phase: `${" ".repeat(40)}x`, label: `${" ".repeat(20)}y` }, { phase: `${"x".repeat(32)}  `, label: `${"y".repeat(16)}  ` }, { phase: `${"😀".repeat(31)} 😀`, label: `${"😀".repeat(15)} 😀` },
   ],
   (v) => JSON.stringify(v) ?? "undefined",
 );
@@ -750,7 +812,7 @@ data.mode_box = [];
   const COUNTDOWN_BOX_TEXTS = [
     "", " ", "0", "-1", "5", "9", "9.5", "10", "10.4", "10.5", "60", " 60 ", "60s", "abc", "1e3", "1e5", "3599.5", "3600", "3601", "99999", "0x20", "-0", "+30", ".5", "٣", "\u00a090\u00a0", "Infinity", "NaN", "00240", "240", "240.0",
   ];
-  const CONFIGS = [undefined, {}, { frontend_countdown: 0 }, { frontend_countdown: 30 }, { frontend_countdown: 240 }, { frontend_countdown: 3600 }, { frontend_countdown: 0.5 }, { frontend_countdown: null }];
+  const CONFIGS = [undefined, {}, { frontend_countdown: 0 }, { frontend_countdown: 30 }, { frontend_countdown: 240 }, { frontend_countdown: 3600 }, { frontend_countdown: 0.5 }, { frontend_countdown: null }, { frontend_countdown: 1e21 }, { frontend_countdown: 1e-7 }, { frontend_countdown: 123456.789 }, { frontend_countdown: -5 }];
   for (const config of CONFIGS) {
     for (const text of COUNTDOWN_BOX_TEXTS) {
       m.feedbackConfig = config === undefined ? undefined : JSON.parse(JSON.stringify(config));
@@ -804,6 +866,9 @@ const SAVE_UPDATES = [
   { frontend_countdown: 60 }, { frontend_countdown: 0 }, { resubmit_prompt: "again" }, { prompt_suffix: "" }, { resubmit_mode: "rotate" },
   { resubmit_followups: ["a", "b"] }, { resubmit_followups: [] }, { prompt_suffix_presets: [{ phase: "p", label: "l", suffix: "s" }] }, { prompt_suffix_presets: [] },
   { frontend_countdown: 30, resubmit_prompt: "x", prompt_suffix: "y", resubmit_followups: ["z"], resubmit_mode: "escalate", prompt_suffix_presets: [] }, {}, undefined,
+  // A name that the page does not know is kept by the old object and sent as it is. It must not
+  // change any of the six that the typed object holds.
+  { unknown_key: "x" }, { resubmit_prompt: "p", other: 1 }, { frontend_countdown: 45, extra: ["a"] },
 ];
 const SAVE_PLANS = [
   { kind: "ok", body: { status: "success" } }, { kind: "ok", body: { status: "success", persisted: false } }, { kind: "ok", body: { status: "success", persisted: true } },
