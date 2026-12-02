@@ -24,8 +24,14 @@ register, the callbacks to record, an optional file that a last run left behind,
 `wait_retractions`. Each step records its result, the virtual time at its end, the log of calls
 since the last step, and the text of the in-flight file.
 
+A fake channel answers from a script. An answer can also shut the manager down when it is due,
+which is how a scenario reaches a shutdown in the middle of a round. The pool then cancels the
+sends that wait in line, and `as_completed` is never told about them, as in CPython: the round
+waits for its deadline.
+
 Other groups call one function of the baseline on a list of inputs: the rounding of the
-rates in `get_status`, the time stamp of the in-flight file, and the reading of that file.
+rates in `get_status`, the time stamp of the in-flight file, the reading of that file, and the
+latency histogram.
 """
 
 from __future__ import annotations
@@ -35,6 +41,7 @@ import heapq
 import itertools
 import json
 import logging
+import math
 import random
 import stat
 import tempfile
@@ -134,6 +141,7 @@ class Sim:
 
 
 SIM = Sim(T0)
+MANAGER: NotificationManager | None = None
 
 
 WORKER_OF: dict[int, Worker] = {}
@@ -295,8 +303,10 @@ def fake_as_completed(
     deadline = None if timeout is None else SIM.clock() + timeout
     yielded: set[FakeFuture] = set()
     while len(yielded) < len(futures):
+        # `as_completed` knows a future only when it ends. One that `shutdown` cancelled is
+        # never told to it, so the round keeps waiting for it until its deadline.
         ready = sorted(
-            (f for f in futures if f.done() and f not in yielded),
+            (f for f in futures if f.state == FINISHED and f not in yielded),
             key=lambda f: (f.finished_at, f.order),
         )
         if ready:
@@ -304,14 +314,13 @@ def fake_as_completed(
             yield ready[0]
             continue
         top = SIM.peek()
+        if deadline is not None and (top is None or top[0] > deadline):
+            SIM.now = max(SIM.now, deadline)
+            raise TimeoutError(f"{len(futures) - len(yielded)} futures unfinished")
         if top is None:
             raise ScenarioError("nothing is left that could finish a send")
-        if deadline is not None:
-            if top[0] == deadline:
-                raise ScenarioError("an event lands on the deadline of a round")
-            if top[0] > deadline:
-                SIM.now = max(SIM.now, deadline)
-                raise TimeoutError(f"{len(futures) - len(yielded)} futures unfinished")
+        if top[0] == deadline:
+            raise ScenarioError("an event lands on the deadline of a round")
         if top[2] == "timer":
             raise ScenarioError("a timer fires inside a round")
         SIM.run_next()
@@ -391,6 +400,10 @@ class FakeProvider:
             worker.sleep_until(SIM.now + outcome["duration"])
         for key, value in outcome.get("metadata", {}).items():
             event.metadata[key] = copy.deepcopy(value)
+        if outcome.get("shutdown"):
+            if MANAGER is None:
+                raise ScenarioError("a channel shuts down a manager that is not there")
+            MANAGER.shutdown(wait=False, grace_period=0.0)
         if "raise" in outcome:
             name, _, message = outcome["raise"].partition(": ")
             raise type(name, (Exception,), {})(message)
@@ -464,7 +477,7 @@ def python_updates(values: dict[str, Any]) -> dict[str, Any]:
 
 
 def run_scenario(spec: dict[str, Any]) -> dict[str, Any]:
-    global SIM
+    global SIM, MANAGER
     SIM = Sim(spec.get("start", T0))
     directory = Path(tempfile.mkdtemp(prefix="aiia-manager-"))
     inflight = directory / INFLIGHT_FILE
@@ -506,6 +519,7 @@ def run_scenario(spec: dict[str, Any]) -> dict[str, Any]:
         )
 
         manager = NotificationManager._create_test_instance()
+        MANAGER = manager
         config = python_config(spec["config"])
         options = spec.get("options", {})
         config.trigger_delay = options.get("trigger_delay", 30)
@@ -667,7 +681,7 @@ def scenario(
         "name": name,
         "config": config or {},
         "start": T0,
-        "uuids": [f"{base + i:08x}" for i in range(260)],
+        "uuids": rest.pop("uuids", None) or [f"{base + i:08x}" for i in range(260)],
         "units": rest.pop("units", [0.5, 0.25, 0.75, 0.0, 0.125] * 4),
         "providers": rest.pop("providers", {}),
         "callbacks": rest.pop("callbacks", ALL_CALLBACKS),
@@ -1192,6 +1206,182 @@ def scenarios() -> list[dict[str, Any]]:
         )
     )
 
+    out.append(
+        scenario(
+            "the-retry-delay-changes-between-rounds",
+            {"retry_count": 3, "retry_delay": 0},
+            providers={"bark": script(default=fail(0.25))},
+            steps=[
+                send("instant retries", types=["bark"]),
+                advance(10.0),
+                {"op": "config", "set": {"retry_delay": 2}},
+                send("retries with jitter", types=["bark"]),
+                advance(60.0),
+                STATUS,
+            ],
+        )
+    )
+
+    out.append(
+        scenario(
+            "a-timer-does-not-survive-a-restart",
+            {"retry_count": 0},
+            options={"trigger_delay": 30},
+            providers={"web": script(ok(0.25))},
+            steps=[
+                send("later", trigger="delayed", types=["web"]),
+                {"op": "shutdown"},
+                {"op": "restart"},
+                {"op": "register", "type": "web", "script": script(ok(0.25))},
+                advance(60.0),
+                STATUS,
+            ],
+        )
+    )
+
+    out.append(
+        scenario(
+            "restart-while-the-sends-still-run",
+            {"bark_timeout": 1, "retry_count": 0},
+            providers={
+                "bark": script(fail(9.0), fail(9.0), fail(9.0), fail(9.0)),
+                "web": script(default=ok(0.25)),
+            },
+            steps=[
+                send("stuck", types=["bark", "bark", "bark", "bark"]),
+                {"op": "restart"},
+                send("waits for a place", types=["web"]),
+                advance(30.0),
+                STATUS,
+            ],
+        )
+    )
+
+    out.append(
+        scenario(
+            "shutdown-in-the-middle-of-a-round",
+            {"bark_timeout": 1, "retry_count": 1, "retry_delay": 2},
+            units=[0.5],
+            providers={
+                "bark": script(
+                    {**ok(1.0), "shutdown": True}, ok(2.0), ok(2.0), ok(2.0)
+                ),
+                "system": script(default=ok(0.25)),
+            },
+            steps=[
+                send("exit", types=["bark", "bark", "bark", "bark", "system"]),
+                advance(30.0),
+                STATUS,
+            ],
+        )
+    )
+
+    out.append(
+        scenario(
+            "channels-without-a-provider",
+            {"retry_count": 1, "retry_delay": 1},
+            units=[0.0, 0.0],
+            providers={"web": script(ok(0.25))},
+            steps=[
+                send("counted", types=["web", "sound"]),
+                advance(20.0),
+                send("skipped", types=["web", "sound"], skip_unavailable=True),
+                send("nothing left", types=["sound", "bark"], skip_unavailable=True),
+                send("by the settings", skip_unavailable=True),
+                advance(40.0),
+                STATUS,
+            ],
+        )
+    )
+
+    bark_errors: list[Any] = [
+        "x" * 799,
+        "x" * 800,
+        "x" * 801,
+        "x" * 2000,
+        "é" * 801,
+        "😀" * 800,
+        "😀" * 801,
+        "e\u0301" * 401,
+        "",
+        0,
+        False,
+        [],
+        12345,
+        1.5,
+        1e22,
+        True,
+        [1, "a", None],
+        {"a": None, "b": [1.0, 2.5]},
+        list(range(400)),
+        {"text": "y" * 900},
+    ]
+    raised: list[str] = [
+        "a" * 785,
+        "a" * 786,
+        "a" * 787,
+        "a" * 3000,
+        "é" * 790,
+        "😀" * 790,
+        "line one\nline two",
+        "",
+    ]
+    cut_steps: list[dict[str, Any]] = []
+    for index in range(len(bark_errors)):
+        cut_steps += [send(f"bark error {index}", types=["bark"]), STATUS]
+    for index in range(len(raised)):
+        cut_steps += [send(f"raised {index}", types=["web"]), STATUS]
+    cut_steps += [send("both", types=["bark", "system"]), STATUS]
+    out.append(
+        scenario(
+            "error-texts-are-cut-at-800-characters",
+            {"retry_count": 0},
+            callbacks=[],
+            providers={
+                "bark": script(
+                    *[fail(0.25, bark_error=value) for value in bark_errors],
+                    fail(0.25, bark_error="bark says no"),
+                ),
+                "web": script(*[boom(text) for text in raised]),
+                "system": script(default=fail(0.5)),
+            },
+            steps=cut_steps,
+        )
+    )
+
+    out.append(
+        scenario(
+            "an-answer-that-takes-no-time",
+            {"retry_count": 0},
+            providers={
+                "web": script(default=ok(0.0)),
+                "system": script(default=fail(0.0)),
+            },
+            steps=[send("at once", types=["web", "system"]), STATUS],
+        )
+    )
+
+    for others in (499, 500):
+        out.append(
+            scenario(
+                f"an-id-comes-again-after-{others}-other-events",
+                {"retry_count": 0},
+                callbacks=[],
+                uuids=["aaaaaaaa", *[f"{i:08x}" for i in range(others)], "aaaaaaaa"],
+                providers={"web": script(default=ok(0.0))},
+                steps=[
+                    {
+                        "op": "send",
+                        "title": "same time",
+                        "message": "same id",
+                        "types": ["web"],
+                        "repeat": others + 2,
+                    },
+                    STATUS,
+                ],
+            )
+        )
+
     return out
 
 
@@ -1306,9 +1496,20 @@ def time_cases() -> list[dict[str, Any]]:
 
 
 def file_cases() -> list[dict[str, Any]]:
-    """What `_load_persisted_inflight_events` keeps of a file that a last run left."""
-    now = T0
+    """What `_load_persisted_inflight_events` keeps of a file that a last run left.
 
+    Near the epoch a missing time stamp (which counts as 0) and a boolean one are not yet old,
+    so the clock is also set there: that is where those two rules can be seen.
+    """
+    out: list[dict[str, Any]] = []
+    for now in (T0, 120.0, 300.0, 300.5):
+        suffix = "" if now == T0 else f" (clock at {now} s)"
+        for case in file_cases_at(now):
+            out.append({**case, "name": case["name"] + suffix})
+    return out
+
+
+def file_cases_at(now: float) -> list[dict[str, Any]]:
     def entry(**fields: Any) -> dict[str, Any]:
         return {"id": "e", "title": "t", **fields}
 
@@ -1385,12 +1586,47 @@ def file_cases() -> list[dict[str, Any]]:
     return out
 
 
+def latency_cases() -> list[dict[str, Any]]:
+    """`_record_provider_latency_bucket` for lists of durations, as the snapshot shows them.
+
+    The manager never passes a negative duration, so a list with one can only be tried here.
+    """
+    bounds = [0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0]
+    rng = random.Random(23)
+    lists: list[list[float]] = [
+        [],
+        [-0.001],
+        [-5.0, -1e-9],
+        [0.0],
+        [-0.0, 0.0],
+        [-1.0, 0.0, 0.5, -0.5],
+        [1e-9, 5e-324, 1e300, 1e6],
+        [10.0000001, 11.0],
+    ]
+    for bound in bounds:
+        lists.append([math.nextafter(bound, 0.0)])
+        lists.append([bound])
+        lists.append([math.nextafter(bound, math.inf)])
+        lists.append([bound, bound, bound])
+    lists.append([i / 1000 for i in range(0, 12001, 7)])
+    lists.append([round(rng.uniform(-1, 12), 3) for _ in range(300)])
+    lists.append([round(rng.expovariate(2.0), 4) for _ in range(300)])
+    out: list[dict[str, Any]] = []
+    for durations in lists:
+        manager = NotificationManager._create_test_instance()
+        for seconds in durations:
+            manager._record_provider_latency_bucket("web", seconds)
+        out.append({"durations": durations, "out": histogram_json(manager)})
+    return out
+
+
 def main() -> None:
     data: dict[str, Any] = {
         "scenarios": [run_scenario(spec) for spec in scenarios()],
         "rates": rate_cases(),
         "times": time_cases(),
         "files": file_cases(),
+        "latencies": latency_cases(),
     }
     names = [case["name"] for case in data["scenarios"]]
     if len(names) != len(set(names)):

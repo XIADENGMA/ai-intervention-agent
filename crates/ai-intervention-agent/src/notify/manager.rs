@@ -918,7 +918,8 @@ impl Inner {
     }
 
     /// Start one send. It waits for a free place, and does not start if it is cancelled while it
-    /// waits. The receiver gets the answer, or an error when the send never ran.
+    /// waits. The receiver gets the answer. A send that `shutdown` drops while it waits gives no
+    /// answer at all, and the receiver is only closed when the round is over.
     fn submit(
         self: &Arc<Self>,
         pool: &Arc<Pool>,
@@ -926,17 +927,21 @@ impl Inner {
         event: &SharedEvent,
     ) -> (Arc<AtomicU8>, oneshot::Receiver<bool>) {
         let state = Arc::new(AtomicU8::new(QUEUED));
-        let (sender, receiver) = oneshot::channel();
+        let (mut sender, receiver) = oneshot::channel();
         let guard = pool.begin();
         let inner = Arc::clone(self);
         let pool = Arc::clone(pool);
         let event = Arc::clone(event);
         let task_state = Arc::clone(&state);
         tokio::spawn(async move {
-            let _guard = guard;
             let Ok(permit) = pool.slots.acquire().await else {
+                // Python cancels the future of the pool and `as_completed` is never told, so the
+                // round waits for the deadline. The place in the pool is free at once.
+                drop(guard);
+                sender.closed().await;
                 return;
             };
+            let _guard = guard;
             if task_state
                 .compare_exchange(QUEUED, RUNNING, Ordering::SeqCst, Ordering::SeqCst)
                 .is_err()
