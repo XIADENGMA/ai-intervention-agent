@@ -101,6 +101,12 @@ impl Drop for Abandon<'_> {
             return;
         }
         self.back.forget(self.id);
+        // The input ends first, and the calls are cancelled after it. The SDK fails the request
+        // with a closed connection then, and it sends no cancel. Whether the call sees the closed
+        // connection or the cancel first is a race that must not show on the wire.
+        if self.back.is_closed() {
+            return;
+        }
         let _ = self.out.send(json!({
             "jsonrpc": "2.0",
             "method": "notifications/cancelled",
@@ -250,6 +256,29 @@ mod tests {
             }))
         );
         back.resolve(&json!(1), Answer::Error);
+    }
+
+    #[tokio::test]
+    async fn a_call_dropped_after_the_input_ended_sends_no_cancel() {
+        let back = BackChannel::default();
+        back.declare_roots(true);
+        let (out, mut sent) = mpsc::unbounded_channel();
+        {
+            let mut ask = std::pin::pin!(list(&back, &out));
+            // One poll lets the request leave, and the future waits for the answer.
+            tokio::select! {
+                biased;
+                _ = &mut ask => panic!("nobody answered"),
+                () = tokio::task::yield_now() => {}
+            }
+            // The input ends, and the call is dropped before it reads the closed answer.
+            back.close();
+        }
+        assert_eq!(
+            sent.try_recv().ok(),
+            Some(json!({"jsonrpc": "2.0", "id": 1, "method": "roots/list"}))
+        );
+        assert!(sent.try_recv().is_err());
     }
 
     #[tokio::test]

@@ -8,6 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use anyhow::{Context, Result, bail};
+use base64::Engine as _;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
@@ -40,6 +41,14 @@ pub struct McpScenario {
     /// without the config file that the harness wrote.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub files: BTreeMap<String, Option<String>>,
+    /// Files with bytes that are not text, such as images. A key is a path below the state
+    /// directory, like in `files`. A value is the content in base64. They are written after the
+    /// `files`, and no placeholder is filled in.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub blobs: BTreeMap<String, String>,
+    /// What the client declares in `initialize`, and how it answers the requests of the server.
+    #[serde(default, skip_serializing_if = "ScriptedClient::is_default")]
+    pub client: ScriptedClient,
     /// Takes more than a few seconds. Skipped unless slow scenarios are asked for.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub slow: bool,
@@ -51,6 +60,46 @@ pub struct McpScenario {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub fuzzy: BTreeMap<String, Fuzzy>,
     pub steps: Vec<Step>,
+}
+
+/// The client of a scenario, as far as the server can tell.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScriptedClient {
+    /// Declare the `roots` capability in `initialize`. A server that sends `roots/list` to a
+    /// client without it breaks the protocol, and the transcript then shows the request.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub roots: bool,
+    /// What the client does when the server sends `roots/list`. The answer goes out on the spot,
+    /// whatever step the script is at, because the call that asked waits for it.
+    #[serde(default, skip_serializing_if = "RootsAnswer::is_silent")]
+    pub roots_answer: RootsAnswer,
+}
+
+impl ScriptedClient {
+    pub fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+}
+
+/// How the client answers `roots/list`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "how", rename_all = "snake_case", deny_unknown_fields)]
+pub enum RootsAnswer {
+    /// No answer, ever.
+    #[default]
+    Silent,
+    /// A result that lists these roots. `{{state_dir}}` and `{{port}}` inside a string are filled
+    /// in.
+    List { roots: Vec<Value> },
+    /// An error answer.
+    Error { code: i64, message: String },
+}
+
+impl RootsAnswer {
+    pub fn is_silent(&self) -> bool {
+        matches!(self, Self::Silent)
+    }
 }
 
 /// What stands on the Web UI port when the MCP server starts.
@@ -354,6 +403,18 @@ impl McpScenario {
         for path in self.files.keys() {
             check_state_path(path).with_context(|| format!("files entry {path:?}"))?;
         }
+        for (path, content) in &self.blobs {
+            check_state_path(path).with_context(|| format!("blobs entry {path:?}"))?;
+            if self.files.contains_key(path) {
+                bail!("blobs entry {path:?} is also a files entry");
+            }
+            base64::engine::general_purpose::STANDARD
+                .decode(content)
+                .with_context(|| format!("blobs entry {path:?} is not base64"))?;
+        }
+        if !self.client.roots && !self.client.roots_answer.is_silent() {
+            bail!("client.roots_answer needs client.roots: a client answers only what it declared");
+        }
         let mut ids = BTreeSet::new();
         for step in &self.steps {
             if let Some(id) = step.id()
@@ -482,6 +543,66 @@ mod tests {
         assert_eq!(loaded.files["config.toml"], None);
         assert_eq!(loaded.files["dir/config.jsonc"].as_deref(), Some("{}\n"));
         assert_eq!(loaded.steps[0].id(), Some("look"));
+    }
+
+    #[test]
+    fn a_client_reads_back_with_the_answer_it_gives_to_roots_list() {
+        let silent = scenario(json!({"client": {"roots": true}})).expect("a valid scenario");
+        assert!(silent.client.roots);
+        assert_eq!(silent.client.roots_answer, RootsAnswer::Silent);
+
+        let listed = scenario(json!({"client": {
+            "roots": true,
+            "roots_answer": {"how": "list", "roots": [{"uri": "file://{{state_dir}}/work"}]},
+        }}))
+        .expect("a valid scenario");
+        assert_eq!(
+            listed.client.roots_answer,
+            RootsAnswer::List {
+                roots: vec![json!({"uri": "file://{{state_dir}}/work"})]
+            }
+        );
+
+        let failing = scenario(json!({"client": {
+            "roots": true,
+            "roots_answer": {"how": "error", "code": -32601, "message": "no"},
+        }}))
+        .expect("a valid scenario");
+        assert_eq!(
+            failing.client.roots_answer,
+            RootsAnswer::Error {
+                code: -32601,
+                message: "no".to_owned()
+            }
+        );
+
+        let plain = scenario(json!({})).expect("a valid scenario");
+        assert!(plain.client.is_default());
+    }
+
+    #[test]
+    fn a_client_without_roots_has_nothing_to_answer() {
+        let refused = scenario(json!({"client": {
+            "roots_answer": {"how": "error", "code": 1, "message": "x"},
+        }}));
+        assert!(refused.is_err());
+        assert!(scenario(json!({"client": {"roots": true, "colour": "red"}})).is_err());
+    }
+
+    #[test]
+    fn blobs_are_base64_below_the_state_directory_and_not_files_too() {
+        let loaded =
+            scenario(json!({"blobs": {"tmp/a.png": "iVBORw0KGgo="}})).expect("a valid scenario");
+        assert_eq!(loaded.blobs["tmp/a.png"], "iVBORw0KGgo=");
+        assert!(scenario(json!({"blobs": {"tmp/a.png": "not base64!"}})).is_err());
+        assert!(scenario(json!({"blobs": {"../a.png": "iVBORw0KGgo="}})).is_err());
+        assert!(
+            scenario(json!({
+                "files": {"tmp/a.png": "text"},
+                "blobs": {"tmp/a.png": "iVBORw0KGgo="},
+            }))
+            .is_err()
+        );
     }
 
     #[test]

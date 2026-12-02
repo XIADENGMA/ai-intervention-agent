@@ -96,6 +96,11 @@ impl BackChannel {
         self.state().waiting.remove(&id);
     }
 
+    /// Whether the input ended. Nothing can be told to a client that closed its side.
+    pub fn is_closed(&self) -> bool {
+        self.state().closed
+    }
+
     /// The input ended: every call that waits gets [`Answer::Closed`], and so does every later one.
     pub fn close(&self) {
         let mut state = self.state();
@@ -151,7 +156,9 @@ mod tests {
     fn closing_wakes_the_waiting_calls_and_the_later_ones() {
         let channel = BackChannel::default();
         let (_, mut waiting) = channel.register();
+        assert!(!channel.is_closed());
         channel.close();
+        assert!(channel.is_closed());
         assert_eq!(waiting.try_recv().ok(), Some(Answer::Closed));
         let (_, mut later) = channel.register();
         assert_eq!(later.try_recv().ok(), Some(Answer::Closed));
