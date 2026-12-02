@@ -10,6 +10,7 @@ This file lists what a person can see or do on the Web UI. Each feature has a st
 - Each feature has four parts. Behavior, files, edge cases, and how to observe it.
 - "Observe" assumes the Python baseline serves the page and one task is waiting. Open the page in a browser and use the developer tools where it says so.
 - Where the code does not say what happens, I say so. I did not guess.
+- Platform key. Shortcuts that name "Ctrl or Cmd" below use one key, not either. It is Cmd on macOS and Ctrl elsewhere. The registry decides with `navigator.platform.includes('Mac')` (`keyboard-shortcuts.js:212`, `:225`, `:230`). The global handler decides with `detectPlatform()` (`app.js:2231-2240`, `:2387-2388`). Pressing Ctrl on a Mac does nothing. I ran Ctrl plus Enter and Ctrl plus comma on a Mac user agent in Chromium and neither reacted.
 
 ## Where the brief and the code differ
 
@@ -37,7 +38,7 @@ This file lists what a person can see or do on the Web UI. Each feature has a st
 
 ### F-003 Status line and toast
 
-- Behavior. Short messages show in `#status-message` or as a pill at the top of the page. Success hides after 3 s, warning after 5 s, error after 10 s.
+- Behavior. Short messages show in `#status-message` or as a pill at the top of the page. Inline messages hide after 3 s (success), 5 s (warning) and 10 s (error) (`app.js:1220-1227`). A toast hides after 1.8 s, or after 6 s for an error shown while a dialog is open (`app.js:1169`, `:1199`, `:1337`). Measured in Chromium. 3.02 s, 5.05 s and 10.03 s inline. 1.81 s and 6.05 s as a toast.
 - Files. `app.js:1188-1243` (`showStatus`), `:1274-1340` (`_showToast`). `templates/web_ui.html:903`.
 - Edge cases. On the task page, success and warning show as a toast, an error shows inline, and an info message shows nowhere (`app.js:1194-1202`). While a dialog is open, success, warning and error all show as a toast (`:1192-1200`). On the waiting page every type shows inline in `#no-content-status-message` (`:1204-1206`). A newer message cancels the older hide timer (`:1212-1214`). The toast has `role="status"` and `aria-live="polite"` (`:1279-1280`).
 - Observe. Copy a task id (F-006). A "copied" pill shows at the top for about two seconds.
@@ -171,19 +172,19 @@ This file lists what a person can see or do on the Web UI. Each feature has a st
 
 - Behavior. The submit button sends text, ticked options and images. A mode setting decides if plain Enter also sends.
 - Files. `app.js:1787-1996` (`submitFeedback`), `:2386-2450` (`handleGlobalKeydown`). `feedback_submit_mode.js:4-9`, `:57-107`. `keyboard-shortcuts.js:196-258`.
-- Edge cases. Modes are `ctrl_enter` (default) and `enter`, stored in `aiia.submitMode.v1` (`feedback_submit_mode.js:4-7`). In `enter` mode, Shift, Alt, Ctrl, Meta, IME composition and keyCode 229 do not send (`:57-66`). Held keys do not repeat (`:83`, `keyboard-shortcuts.js:215`, `app.js:2395`). Ctrl or Cmd plus Enter is bound twice, in `keyboard-shortcuts.js:212-222` and `app.js:2391-2399`. The second call stops at the disabled-button check (`app.js:1790-1791`). I did not time the order in a browser. An empty answer shows `status.submitEmpty` (`app.js:1829-1836`). With a modal dialog open the shortcut does nothing (`keyboard-shortcuts.js:217`, `app.js:2398`). Mac uses Cmd, other systems Ctrl (`keyboard-shortcuts.js:212`).
-- Observe. Type text, press Ctrl or Cmd plus Enter. Switch the mode in the settings and press Enter.
+- Edge cases. Modes are `ctrl_enter` (default) and `enter`, stored in `aiia.submitMode.v1` (`feedback_submit_mode.js:4-7`). In `enter` mode, Shift, Alt, Ctrl, Meta, IME composition and keyCode 229 do not send (`:57-66`). Held keys do not repeat (`:83`, `keyboard-shortcuts.js:215`, `app.js:2395`). The platform key plus Enter is bound twice, in `keyboard-shortcuts.js:212-222` and `app.js:2391-2399`. The second call stops at the disabled-button check (`app.js:1790-1791`). I did not time the order in a browser. An empty answer shows `status.submitEmpty` (`app.js:1829-1836`). With a modal dialog open the shortcut does nothing (`keyboard-shortcuts.js:217`, `app.js:2398`). Mac uses Cmd, other systems Ctrl (`keyboard-shortcuts.js:212`).
+- Observe. Type text, press the platform key plus Enter. Switch the mode in the settings and press Enter.
 
 ### F-022 Global shortcuts
 
-- Behavior. `[` and `]` switch tasks, `T` toggles the theme, Ctrl or Cmd plus `,` opens settings, Ctrl or Cmd plus `/` opens help, Esc closes the large image view.
+- Behavior. `[` and `]` switch tasks, `T` toggles the theme, the platform key plus `,` opens settings, the platform key plus `/` opens help, Esc closes the large image view.
 - Files. `keyboard-shortcuts.js:1-327`. `app.js:2386-2450`.
-- Edge cases. A shortcut is ignored while focus is in `INPUT`, `TEXTAREA`, `SELECT` or an editable element, unless it sets `allowInInputs`. Only Submit and Help set it (`:35`, `:106-122`, `:222`, `:228`). Bracket keys also register with Alt and Ctrl plus Alt for layouts that need them (`:254-257`). Tab switching wraps (`:244-252`). Each switch calls activation, which the server limits to 60 per minute (`:253`). Other keys in `app.js`. Alt plus C inserts code from the clipboard (F-024), Ctrl or Cmd plus Shift plus N tests notifications (`:2441-2448`).
+- Edge cases. A shortcut is ignored while focus is in `INPUT`, `TEXTAREA`, `SELECT` or an editable element, unless it sets `allowInInputs`. Only Submit and Help set it (`:35`, `:106-122`, `:222`, `:228`). Bracket keys also register with Alt and Ctrl plus Alt for layouts that need them (`:254-257`). Tab switching wraps (`:244-252`). Each switch calls activation, which the server limits to 60 per minute (`:253`). Other keys in `app.js`. Alt plus C inserts code from the clipboard (F-024), the platform key plus Shift plus N tests notifications (`:2441-2448`).
 - Observe. Click outside the box and press `T`. The theme flips.
 
 ### F-023 Shortcut help
 
-- Behavior. `?` outside a text box, or Ctrl or Cmd plus `/`, opens a card that lists the shortcuts.
+- Behavior. `?` outside a text box, or the platform key plus `/`, opens a card that lists the shortcuts.
 - Files. `keyboard_shortcut_help.js:4-62` (list), `:157-206` (markup), `:247-362` (show, hide, keys). `keyboard-shortcuts.js:225-228`.
 - Edge cases. The card is `role="dialog"` and `aria-modal="true"` (`:157-158`). It makes the page content inert and returns focus on close (`:208-228`, `:280-308`). Tab keeps focus on the card (`:230-245`). On macOS "Ctrl" shows as "Cmd" (`:111-119`). Rows have i18n keys with English fallbacks (`:10-62`).
 - Observe. Press `?` with no field focused.
@@ -192,7 +193,7 @@ This file lists what a person can see or do on the Web UI. Each feature has a st
 
 - Behavior. Typing `/` at the start of a word in the composer opens a list of skills and commands. Enter or Tab inserts one.
 - Files. `slash-commands.js:40-53` (`findTrigger`), `:94-120` (ranking), `:363-463` (popup), `:476-508` (keys). `templates/web_ui.html:819`.
-- Edge cases. The query is at most 64 characters, the list at most 300 rows, the source at most 2,000 items (`:10-12`). A second `/` in the same word cancels the trigger (`:49`). The list is fetched when first needed, kept fresh 60 s, and a failure waits 15 s (`:7-8`, `:188-195`). Esc dismisses until the query changes (`:500-506`). Ctrl or Cmd plus Enter closes the popup and submits (`:494`). Insertion uses `execCommand('insertText')` then `setRangeText` (`:434-447`). Composition and keyCode 229 are ignored (`:478`). The popup follows `visualViewport` (`:283-329`). The `#aiia-config` element is absent from the page, so the base URL is empty (`:148-149`).
+- Edge cases. The query is at most 64 characters, the list at most 300 rows, the source at most 2,000 items (`:10-12`). A second `/` in the same word cancels the trigger (`:49`). The list is fetched when first needed, kept fresh 60 s, and a failure waits 15 s (`:7-8`, `:188-195`). Esc dismisses until the query changes (`:500-506`). Ctrl or Cmd plus Enter closes the popup (`:494`, either key). The platform key then submits through the global handler. Insertion uses `execCommand('insertText')` then `setRangeText` (`:434-447`). Composition and keyCode 229 are ignored (`:478`). The popup follows `visualViewport` (`:283-329`). The `#aiia-config` element is absent from the page, so the base URL is empty (`:148-149`).
 - Observe. Type `/` in the box. A list shows when `/api/skills` returns items.
 
 ### F-025 Insert code from the clipboard
@@ -269,7 +270,7 @@ This file lists what a person can see or do on the Web UI. Each feature has a st
 - Behavior. A modal with notification, reply and configuration sections. Changes apply as you edit.
 - Files. `settings-manager.js:1451-1663` (`showSettings`, `hideSettings`). `templates/web_ui.html` from `:912`. `dom-security.js` (`trapTabFocus`).
 - Edge cases. Opening makes the other page parts inert (`:1515-1547`). Esc closes. Tab is trapped. IME composition keys are ignored (`:1549-1563`). A backdrop click closes (`:928-930`). The dialog refreshes reply values from the server on open (`:1501`). Notification settings save to the server and to `localStorage["ai-intervention-agent-settings"]` (`:568-676`).
-- Observe. Press Ctrl or Cmd plus `,`. Press Tab many times. Focus stays inside.
+- Observe. Press the platform key plus `,`. Press Tab many times. Focus stays inside.
 
 ### F-035 Reply settings
 

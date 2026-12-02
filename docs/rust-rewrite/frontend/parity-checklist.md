@@ -53,6 +53,8 @@ Compare methods.
 
 Column `How`. `A` can be scripted. `M` needs a person or a device.
 
+Platform key. Cmd on macOS and Ctrl elsewhere (`features.md`, "How to read"). Drive it with `Meta` on a Mac user agent and `Control` elsewhere. Playwright on macOS reports `MacIntel`, so `Meta+Enter` submits and `Control+Enter` does nothing.
+
 ## A. Page shell (S1, S4, S7)
 
 | ID | Do | Both pages must show | Method | How |
@@ -66,8 +68,8 @@ Column `How`. `A` can be scripted. `M` needs a person or a device.
 | A-07 | Create a task by API | Waiting card replaced within 2 s, no reload. Prompt, options, composer show (F-002) | Shot, DOM | A |
 | A-08 | Answer the only task, reload | Waiting card again | DOM | A |
 | A-09 | Copy a task id | Pill "copied" at the top for about 2 s with `role="status"` (F-003) | DOM | A |
-| A-10 | Trigger success, warning, error | Hide after 3 s, 5 s, 10 s. Inline versus toast placement as in F-003 | DOM | A |
-| A-11 | Open the settings dialog, trigger a status | Shows as a toast while the dialog is open (F-003) | DOM | A |
+| A-10 | Trigger success, warning, error, once on the waiting page and once on the task page | Inline messages hide after 3 s, 5 s, 10 s. On the task page success and warning are toasts that hide after 1.8 s, and info shows nowhere (F-003) | DOM | A |
+| A-11 | Open the settings dialog, trigger a status | Shows as a toast while the dialog is open. Success hides after 1.8 s and error after 6 s (F-003) | DOM | A |
 | A-12 | Click `#close-btn` | One `POST /api/close`. Check mark and "service stopped" card (F-004) | Net, Shot | A |
 | A-13 | After A-12 create a task | Card goes away after 5 s (F-004) | DOM | A |
 | A-14 | Block `/api/close` with a 500, click close | Error status, reload after 2 s (F-004) | Net | A |
@@ -76,14 +78,14 @@ Column `How`. `A` can be scripted. `M` needs a person or a device.
 
 | ID | Do | Both pages must show | Method | How |
 |---|---|---|---|---|
-| B-01 | Create three tasks with `header_label` of different lengths | Three tabs. Label cut at 16 code points. Without label, the id rule of F-005 | DOM | A |
+| B-01 | Create three tasks with `header_label` of different lengths | Three tabs. Label cut at 16 code points after the server strips it, so a cut after a space leaves 15 characters (oracle: `A label that is`). Without label, the id rule of F-005 (oracle: `pb-three-lo... abcdef`, `pc 30`) | DOM | A |
 | B-02 | Task with an `iteration_label` | Badge on the tab (F-005) | DOM | A |
 | B-03 | Answer one task | Its tab fades out, others stay, active tab moves (F-005) | DOM | A |
 | B-04 | Change one task, then three at once | Up to two changes animate in place. More rebuild the bar (F-005) | DOM | A |
 | B-05 | Eight tabs in a narrow window | Overflow hint shows (F-005) | Shot | A |
-| B-06 | Read tab roles and `aria-selected` | Equal attributes and focus order | DOM | A |
+| B-06 | Read tab roles and `aria-selected` | `role=tab`, `aria-selected` true or false, `tabindex` 0 on the active tab and -1 on the others. Equal focus order | DOM | A |
 | B-07 | Double-click a tab, then Shift plus double-click | Clipboard holds the id, then a link with `?task_id=` (F-006) | none | A |
-| B-08 | Open the link, then `taskId` and `tid` forms, then an id over 200 characters | Task opens. Long id is ignored (F-006) | Net | A |
+| B-08 | Open the link, then `taskId` and `tid` forms, then an id over 200 characters | Task opens. Long id is ignored (F-006). Activate another task first. Opening a link activates the task on the server, so an ignored link then shows the task opened last | Net | A |
 | B-09 | Open `/?aiia_test=1` | Bark test toast (F-006) | DOM | A |
 | B-10 | Deny clipboard permission, copy an id | Copy still works through the fallback (F-006) | none | A |
 | B-11 | Click between two tabs fast | One `activate` and one details request per switch. Cached prompt shows first (F-007) | Net | A |
@@ -132,17 +134,17 @@ Column `How`. `A` can be scripted. `M` needs a person or a device.
 | D-14 | Click a thumbnail, press Tab, press Esc | Modal opens, Tab stays inside, Esc closes and focus returns (F-020) | DOM | A |
 | D-15 | Remove one image, press Delete with no field focused | One removed, then all cleared (F-020, F-022) | DOM | A |
 | D-16 | Submit with text only, options only, images only, nothing | Same enabled state and messages (F-021) | Net, DOM | A |
-| D-17 | Press Ctrl or Cmd plus Enter | One submit. Bound once. No double send (F-021) | Net | A |
+| D-17 | Press the platform key plus Enter, then the other key | One request for the platform key and none for the other key. The oracle binds the shortcut twice and the second call stops at the disabled button, so the port can bind it once (F-021) | Net | A |
 | D-18 | Set mode `enter`, press Enter, Shift plus Enter | Enter submits, Shift plus Enter adds a line (F-021) | Net | A |
 | D-19 | Compose with an IME (keyCode 229) in `enter` mode | No submit during composition (F-021) | Net | M |
 | D-20 | Read the submit request | Multipart fields `feedback_text`, `selected_options`, images. `Accept-Language` set (F-021) | Net | A |
 | D-21 | Fail submit with network error, 404, 409, 500 | Same messages per class (F-021) | DOM | A |
-| D-22 | Press `T`, `Ctrl+,`, `Ctrl+/`, `?`, `[`, `]` outside fields, and inside the box | Same effects. Inside the box only submit and help work (F-022) | DOM | A |
-| D-23 | Press Ctrl or Cmd plus U | File picker opens (F-022) | none | A |
+| D-22 | Press `T`, the platform key plus `,`, the platform key plus `/`, `?`, `[`, `]` outside fields, and inside the box | Same effects. Inside the box only submit and help work (F-022) | DOM | A |
+| D-23 | Press the platform key plus U | File picker opens (F-022) | none | A |
 | D-24 | Open help with `?` | `role="dialog"`, siblings inert, Tab trapped, Esc closes (F-023) | DOM | A |
 | D-25 | Type `/` | Skill list from `/api/skills`. Filter, arrows, Enter or Tab insert, Esc closes (F-024) | DOM | A |
 | D-26 | Type `/` during IME composition | No menu (F-024) | DOM | M |
-| D-27 | Press Ctrl or Cmd plus Enter with the menu open | Menu closes and the answer submits (F-024) | Net | A |
+| D-27 | Press the platform key plus Enter with the menu open | Menu closes and the answer submits. Either Ctrl or Cmd closes the menu, but only the platform key submits (F-024) | Net | A |
 | D-28 | Mobile emulation, open the menu with the keyboard up | Menu follows the visual viewport (F-024) | Shot | A |
 | D-29 | Copy code, press Alt plus C | A fenced block is inserted. A fence of backticks grows for code with backticks (F-025) | DOM | A |
 | D-30 | Deny clipboard, press Alt plus C | Code-paste dialog. Esc closes, focus returns, Tab trapped (F-025) | DOM | A |
@@ -185,7 +187,7 @@ Column `How`. `A` can be scripted. `M` needs a person or a device.
 
 | ID | Do | Both pages must show | Method | How |
 |---|---|---|---|---|
-| G-01 | Open the dialog by button and by `Ctrl+,` | `role="dialog"`, siblings inert, Tab trapped, Esc closes, focus returns (F-034) | DOM | A |
+| G-01 | Open the dialog by button and by the platform key plus `,` | `role="dialog"` with `aria-modal`, five page blocks inert, Tab and Shift plus Tab trapped, Esc closes, focus moves to the close button and returns to the opener (F-034) | DOM | A |
 | G-02 | Change each notification setting | `update-notification-config` body has the same keys. `ai-intervention-agent-settings` equal after reload (F-034) | Net, Store | A |
 | G-03 | Press reset | Defaults return, same requests (F-034) | Net | A |
 | G-04 | Change countdown, resubmit mode, prompt lists, suffix presets | One `update-feedback-config` after 800 ms. Bounds 0 to 3600 (F-035) | Net | A |
@@ -204,7 +206,7 @@ Column `How`. `A` can be scripted. `M` needs a person or a device.
 | ID | Do | Both pages must show | Method | How |
 |---|---|---|---|---|
 | H-01 | Fetch `/manifest.webmanifest` and the icons | Same JSON and headers | Net | A |
-| H-02 | Read the service worker state | Scope `/`, header `Service-Worker-Allowed: /`, same cache names (F-038) | Store | A |
+| H-02 | Read the service worker state, and fetch `/notification-service-worker.js` | Scope `/`, header `Service-Worker-Allowed: /` on `/notification-service-worker.js`, cache names `aiia-static-v2` and `aiia-offline-v7` (F-038) | Store | A |
 | H-03 | Reload offline | Offline page, probes every 5 s. Static assets still load from cache, others return the empty 503 with `X-AIIA-SW-Offline: 1` (F-038) | Net | A |
 | H-04 | Stop the server, reload, start it | Page returns (F-038) | DOM | A |
 | H-05 | Spoof an iPhone Safari user agent | Hint after 1.5 s. Dismiss stores `aiia.iosA2hsDismissed.v1` and posts `ios-a2hs-dismiss` (F-039) | Store, Net | A |
@@ -255,4 +257,8 @@ Column `How`. `A` can be scripted. `M` needs a person or a device.
 | 145 ids, request set, wire bytes, 217 ms DOMContentLoaded | Run. Probe of the oracle in Chromium 156 (`architecture.md` section 2) |
 | Markdown corpus rows (E-01) | Run for the engines in `architecture.md` section 7.1 |
 | Sprout rows (I-03, I-04) | Run for the PoC in `architecture.md` section 8 at 5 canvas setups |
+| A-04, A-06 to A-08, A-10, A-11, B-01, B-03, B-06, B-08, B-14, C-01, C-02, D-01, D-02, D-06, D-17, D-18, D-20, D-24, E-02 to E-04, E-07, E-08, E-12, G-01, G-09, H-01, H-02, I-01, I-03, I-06, J-01, J-03 | Run against the oracle in Chromium 156 with a macOS user agent. The expected result in each row is what the oracle did. G-09 covered the three fixed languages and not `auto`. H-02 covered the registration and the cache names. J-01 and J-03 covered status and title |
+| G-08 | Run only for the `T` toggle. Meta `theme-color` went from `#f8fafc` to `#1a1a1f` and the stored preference became `dark`. The `auto` mode and `prefers-color-scheme` were not run |
 | All other rows | Not run. They are the plan for the port |
+
+The run found four rows that needed a correction. A-10 (toast times differ from inline times), B-01 (label cut then strip), B-08 (an ignored link shows the task opened last) and D-17 (platform key). It also showed that `features.md` was loose about the shortcut keys. That file now has a platform key note. The scripts are throwaway files under `/private/tmp/aiia-frontend-research/wexp/h/` (`run_parity_sample.js` to `run_parity_sample4.js`). They are not committed.
