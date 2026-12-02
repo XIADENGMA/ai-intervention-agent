@@ -41,10 +41,7 @@ pub struct Restored {
 
 /// Whether the text can hold a formula: it has `$`, `\(`, `\[` or `\begin{`.
 pub fn has_math_content(text: &str) -> bool {
-    text.contains('$')
-        || text.contains("\\(")
-        || text.contains("\\[")
-        || text.contains("\\begin{")
+    text.contains('$') || text.contains("\\(") || text.contains("\\[") || text.contains("\\begin{")
 }
 
 /// Replace every formula in `text` with a token.
@@ -83,7 +80,11 @@ pub fn expand_plain<'a>(text: &'a str, segments: &[String]) -> Cow<'a, str> {
         out.push_str(&text[at..start]);
         match slot_at(text, start) {
             Some((index, end)) => {
-                out.push_str(segments.get(index).map_or(&text[start..end], String::as_str));
+                out.push_str(
+                    segments
+                        .get(index)
+                        .map_or(&text[start..end], String::as_str),
+                );
                 at = end;
             }
             None => {
@@ -172,15 +173,10 @@ fn slot_at(text: &str, at: usize) -> Option<(usize, usize)> {
     if digits == 0 || !rest[digits..].starts_with(SLOT_SUFFIX) {
         return None;
     }
-    let index = rest[..digits]
-        .bytes()
-        .fold(0usize, |acc, d| {
-            acc.saturating_mul(10).saturating_add(usize::from(d - b'0'))
-        });
-    Some((
-        index,
-        at + SLOT_PREFIX.len() + digits + SLOT_SUFFIX.len(),
-    ))
+    let index = rest[..digits].bytes().fold(0usize, |acc, d| {
+        acc.saturating_mul(10).saturating_add(usize::from(d - b'0'))
+    });
+    Some((index, at + SLOT_PREFIX.len() + digits + SLOT_SUFFIX.len()))
 }
 
 /// `Some(true)` for `</pre` or `</code`, `Some(false)` for the opening tag, `None` for any
@@ -314,7 +310,9 @@ fn index_of(text: &[u16], needle: &[u16], from: usize) -> Option<usize> {
     let tail = text.get(from..)?;
     let found = match needle {
         [one] => tail.iter().position(|unit| unit == one),
-        _ => tail.windows(needle.len()).position(|window| window == needle),
+        _ => tail
+            .windows(needle.len())
+            .position(|window| window == needle),
     };
     found.map(|at| at + from)
 }
@@ -563,7 +561,11 @@ impl<'a> Scan<'a> {
                 e += 1;
             }
             if e - k == run {
-                return if self.crosses_blank_line(start, k) { q } else { e };
+                return if self.crosses_blank_line(start, k) {
+                    q
+                } else {
+                    e
+                };
             }
             p = e;
         }
@@ -759,8 +761,8 @@ impl<'a> Scan<'a> {
                             self.i += 2;
                         }
                     } else {
-                        let handled = next.is_some_and(|unit| !is_space(unit))
-                            && self.try_inline_dollar(i);
+                        let handled =
+                            next.is_some_and(|unit| !is_space(unit)) && self.try_inline_dollar(i);
                         if !handled {
                             self.i += 1;
                         }
