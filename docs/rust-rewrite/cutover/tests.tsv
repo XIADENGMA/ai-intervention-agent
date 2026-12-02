@@ -57,7 +57,7 @@ tests/test_bark_test_page_says_it_opened_r1030.py	17	frontend-js-logic	multi_tas
 tests/test_bark_url_template_never_drops_a_push_r906.py	113	backend-http	/api/test-bark	drop-with-python	vector:notify_template;vector:notify_manager;vector:notify_providers	covered	guess: shares units with vector:notify_manager
 tests/test_bark_url_whitespace_r823.py	73	backend-http	/api/test-bark;/api/update-notification-config	port-to-rust	vector:notify_bark_pure;vector:notify_urls;vector:notify_bark_wire	partial	Test route and update route cases are not recorded; needs notify-send
 tests/test_bind_interface_defaults_to_loopback_r918.py	71	backend-logic	manual_test.py	port-to-rust	vector:config_sections;vector:config_network;vector:mcp_urls;vector:notify_urls	partial	default value and resolver order are recorded; the real process listen address and the docs half are not
-tests/test_blank_bark_url_means_the_default_on_both_pages_r1093.py	31	frontend-js-logic	webview-settings-ui.js;webview-notify-core.js	rewrite	vector:ui_settings_rules;vector:notify_urls;vector:bark_options	covered	blank means the default on both pages; the panel half stays
+tests/test_blank_bark_url_means_the_default_on_both_pages_r1093.py	31	frontend-js-logic	webview-settings-ui.js;webview-notify-core.js	port-to-rust	vector:ui_settings_rules;vector:notify_urls;vector:bark_options	partial	page and panel rules are recorded; the get, update and test-bark routes need notify-settings and notify-send
 tests/test_blank_message_is_a_parameter_error_r1044.py	9	backend-mcp	server_feedback;server	drop-with-python	mcp:mcp_call_blank_message;vector:mcp_pyerror	covered	guess: shares units with vector:mcp_settings
 tests/test_block_code_has_no_inline_code_chrome_r807.py	7	packaging-ci-docs	docs	keep	none	n/a	code blocks in docs carry no inline code style; reads docs and CSS
 tests/test_brand_color_consistency_r66.py	44	scripts	check_brand_color_consistency.py	keep	none	n/a	colour rules of the CSS files; the script reads only CSS
@@ -94,8 +94,8 @@ tests/test_citation_release_date_follows_changelog_r874.py	105	scripts	bump_vers
 tests/test_cjk_emphasis_is_recognised_r1057.py	71	frontend-js-logic	dom-security.js;app.js	rewrite	vector:ui_render_corpus;vector:ui_render_fuzz;vector:ui_render_rules;rust:crates/aiia-ui-render/tests/vectors_render_corpus.rs	covered	accepted differences are listed in accepted_render_differences.tsv
 tests/test_close_terminal_state_r713.py	10	frontend-js-text	app.js	port-to-rust	none	gap	the terminal card after Close is not recorded
 tests/test_closed_card_goes_away_when_the_service_is_back.py	20	frontend-js-logic	app.js;multi_task.js	port-to-rust	vector:ui_answer;vector:ui_board;vector:ui_live	partial	a live list ends the card; the stop and ask again flows are not named in the vectors; guess
-tests/test_code_highlight_languages.py	85	frontend-js-logic	prism-python.min.js;code-highlight.js	keep	none	n/a	code-highlight.js and the vendored Prism components stay JavaScript
-tests/test_code_highlight_limits.py	9	frontend-js-logic	code-highlight.js;prism.min.js	keep	none	n/a	code-highlight.js stays JavaScript
+tests/test_code_highlight_languages.py	85	frontend-js-logic	prism-python.min.js;code-highlight.js	rewrite	none	n/a	code-highlight.js and Prism stay; the test reads the page from the Flask app today
+tests/test_code_highlight_limits.py	9	frontend-js-logic	code-highlight.js;prism.min.js	rewrite	none	n/a	code-highlight.js stays; the test reads the page from the Flask app today
 tests/test_compute_age_seconds_from_iso_r208.py	17	backend-logic	web_ui_routes.system	port-to-rust	none	gap	age helper of the token and health fields; needs system-host
 tests/test_config_changed_sse_r48.py	13	frontend-js-text	multi_task.js	port-to-rust	vector:sse_bus;vector:ui_wire	partial	the event shape is recorded; emit on a file change needs service-web; the panel half stays; guess
 tests/test_config_defaults_consistency.py	1	backend-logic	config_manager	drop-with-python	vector:config_manager	covered	template and defaults agree; guess
@@ -308,7 +308,7 @@ tests/test_feat_routes_mixin_registration_matrix_r406.py	9	other	-	drop-with-pyt
 tests/test_feat_security_headers_strict_mode_r376.py	4	backend-http	/api/tasks	drop-with-python	vector:web_headers;scenario:webcore_headers	covered	source scan of the header function; headers are recorded
 tests/test_feat_service_manager_lazy_load_mock_safety_r325.py	10	backend-logic	service_manager	drop-with-python	none	n/a	lazy load form of Python modules
 tests/test_feat_service_manager_lock_order_r329.py	6	other	docs	drop-with-python	none	n/a	lock order of the Python service manager
-tests/test_feat_service_worker_cache_consistency_r312.py	16	frontend-js-text	/notification-service-worker.js;/offline.html	keep	none	n/a	service worker constants against its route; both stay
+tests/test_feat_service_worker_cache_consistency_r312.py	16	frontend-js-text	/notification-service-worker.js;/offline.html	rewrite	rust:crates/ai-intervention-agent/tests/static_routes.rs	covered	route headers are covered; the worker constants stay; the test drives the Flask client today
 tests/test_feat_settings_backdrop_close_r277.py	7	frontend-js-text	app.js;image-upload.js	port-to-rust	none	gap	backdrop click closes the settings panel; no vector holds a modal dialog state
 tests/test_feat_sse_bus_perf_baseline_r304.py	11	frontend-js-text	multi_task.js	drop-with-js	none	n/a	constants repeated in Python and JS; Rust has one definition; guess
 tests/test_feat_sse_cross_language_schema_r297.py	14	frontend-js-text	multi_task.js	drop-with-js	vector:ui_wire;vector:sse_format;vector:sse_bus	covered	event names and payload fields are recorded; guess
@@ -354,7 +354,7 @@ tests/test_field_icon_button_layout_r853.py	90	assets	main.css;main.min.css	keep
 tests/test_file_validator.py	40	backend-logic	file_validator	port-to-rust	none	gap	magic numbers, malicious content scan, file names and MIME rules of the upload validator; needs uploads
 tests/test_file_watcher.py	17	backend-logic	config_manager	port-to-rust	vector:config_manager;rust:crates/ai-intervention-agent/tests/config_watcher.rs	partial	start, stop and double start of the watcher thread are not recorded; guess
 tests/test_file_watcher_keeps_one_thread_r1120.py	6	backend-logic	config_manager	port-to-rust	rust:crates/ai-intervention-agent/tests/config_watcher.rs	partial	restart from inside a change callback is not recorded; guess
-tests/test_filename_with_dots_is_not_a_path_r880.py	177	frontend-js-logic	validation-utils.js;validation-utils.min.js	rewrite	vector:ui_image_rules	covered	filename and security checks are recorded
+tests/test_filename_with_dots_is_not_a_path_r880.py	177	frontend-js-logic	validation-utils.js;validation-utils.min.js	port-to-rust	vector:ui_image_rules	partial	page validator is recorded; the Python upload validator and the submit route are not (needs uploads and tasks-write)
 tests/test_files_need_an_image_field_to_count_r1071.py	187	backend-http	/api/tasks/<id>/submit;/api/submit	port-to-rust	vector:tasks_answer	partial	route answers of the two submit routes are not recorded; needs the tasks-write routes
 tests/test_files_with_secrets_are_owner_only_r827.py	33	backend-logic	config_utils;notification_manager	port-to-rust	vector:config_manager;vector:config_paths	partial	mode of the notification files and the JSON fallback file is not recorded; guess
 tests/test_first_answer_wins_r851.py	29	backend-http	/api/submit;/api/tasks/<id>/submit	port-to-rust	none	gap	409 on a second answer and no event for it; needs the tasks-write routes
@@ -475,7 +475,7 @@ tests/test_keyboard_shortcuts_parse_one_pass_r548.py	2	frontend-js-logic	keyboar
 tests/test_keyboard_shortcuts_runtime_r452.py	3	frontend-js-logic	keyboard-shortcuts.js	drop-with-js	vector:ui_shortcuts	covered	registry operations are recorded in scripts
 tests/test_keyboard_shortcuts_tab_native_r733.py	7	frontend-js-logic	keyboard-shortcuts.js;web_ui.html	drop-with-js	vector:ui_shortcuts	covered	Tab is left to the browser and brackets switch tasks; recorded
 tests/test_keyboard_shortcuts_task_tab_index_r555.py	2	frontend-js-logic	keyboard-shortcuts.js	drop-with-js	vector:ui_shortcuts	covered	task tab index keys are recorded in tab_index
-tests/test_language_route_says_when_the_file_cannot_take_the_change_r1069.py	82	frontend-js-logic	settings-manager.js;settings-manager.min.js	drop-with-js	vector:ui_i18n_runtime;vector:ui_settings_rules	covered	the page half of the language save is recorded; the route answer is in the misc slice
+tests/test_language_route_says_when_the_file_cannot_take_the_change_r1069.py	82	frontend-js-logic	settings-manager.js;settings-manager.min.js	port-to-rust	vector:ui_i18n_runtime;vector:ui_settings_rules	partial	page half of the language save is recorded; persisted false from POST /api/update-language is in the misc slice
 tests/test_language_select_shows_the_saved_preference_r1018.py	16	frontend-js-logic	settings-manager.js	port-to-rust	vector:ui_i18n_runtime;vector:ui_settings_rules	partial	load and apply are recorded; the dropdown value is DOM; guess
 tests/test_language_switch_refreshes_script_built_texts_r885.py	17	frontend-js-logic	settings-manager.js;i18n.js	port-to-rust	vector:ui_i18n_runtime;vector:ui_settings_rules	partial	translateDOM after a switch is recorded; texts built by scripts are not; guess
 tests/test_last_error_classifier_compiled_regex_r652.py	2	backend-logic	web_ui_routes.system	drop-with-python	none	n/a	compiled regex reuse in Python
@@ -534,7 +534,7 @@ tests/test_markdown_renders_as_written_r908.py	75	packaging-ci-docs	README.md;do
 tests/test_math_spans_protect_tex_r769.py	83	frontend-js-logic	app.js;marked.js	drop-with-js	vector:ui_render_math;vector:ui_render_rules;vector:ui_render_corpus	covered	the math guard and its restore are recorded; MathJax stays JavaScript
 tests/test_mathjax_no_page_control_r802.py	7	frontend-js-logic	mathjax-loader.js;mathjax-loader.min.js	keep	none	n/a	MathJax loader configuration stays JavaScript
 tests/test_mathjax_pending_elements_loop_r594.py	2	frontend-js-logic	mathjax-loader.js	keep	none	n/a	MathJax loader stays JavaScript
-tests/test_mathjax_runtime_assets_r771.py	11	frontend-js-logic	mathjax-loader.js;tex-mml-chtml.js	keep	none	n/a	MathJax loader and its assets stay unchanged
+tests/test_mathjax_runtime_assets_r771.py	11	frontend-js-logic	mathjax-loader.js;tex-mml-chtml.js	rewrite	none	n/a	the MathJax loader and its assets stay; the test fetches them from the Flask app today
 tests/test_maybe_bug6_plugin_prompt_maxlength_parity.py	6	frontend-js-text	web_ui.html	rewrite	vector:config_prompts;vector:pages_templates	covered	prompt limits in the template and the server are recorded; the panel stays
 tests/test_mcp_dynamic_tools_spike_r457.py	5	backend-mcp	server	drop-with-python	none	n/a	FastMCP API spike
 tests/test_mcp_latency_inf_bucket_constant_r650.py	3	backend-logic	mcp_tool_call_metrics	drop-with-python	none	n/a	constant reuse form in Python
@@ -602,7 +602,7 @@ tests/test_network_validation_single_home_r843.py	24	backend-logic	web_ui_valida
 tests/test_new_config_keys_land_in_their_section_r1113.py	28	backend-logic	config_manager;config_modules.toml_engine	drop-with-python	vector:config_toml	covered	guess: shares units with vector:config_toml
 tests/test_new_task_notification_language_r822.py	26	frontend-js-logic	multi_task.js;notification-manager.js	port-to-rust	vector:ui_task_diff;vector:ui_i18n_runtime	partial	summary text is recorded; the language of the desktop body is not; guess
 tests/test_new_task_notification_summary_r831.py	82	frontend-js-logic	multi_task.js;notification-manager.js	port-to-rust	vector:ui_task_diff	partial	summary and hint text are recorded; the desktop notification call is not
-tests/test_new_task_summary_matches_task_list_r1013.py	10	frontend-js-logic	webview-notify-core.js;webview.ts	rewrite	vector:ui_task_diff	covered	the summary cut with an ellipsis is recorded; the host and panel halves stay
+tests/test_new_task_summary_matches_task_list_r1013.py	10	frontend-js-logic	webview-notify-core.js;webview.ts	rewrite	vector:ui_task_diff;vector:tasks_read_helpers	covered	the summary cut and the list cut are recorded; the host and panel halves stay
 tests/test_no_authentication_surface_r724.py	14	frontend-js-text	sign_in.html;web_ui.html	drop-with-js	none	n/a	absence of other sign-in flows in page files; guess
 tests/test_no_direct_shared_path_import.py	1	frontend-js-text	tri-state-panel.js;tri-state-panel-bootstrap.js	keep	none	n/a	tri-state panel files stay JavaScript
 tests/test_no_entry_is_written_twice_r970.py	4	packaging-ci-docs	CHANGELOG.md;docs	keep	none	n/a	no repeated entry in the changelog and guides; reads docs only
@@ -746,7 +746,7 @@ tests/test_prompt_switching_r1099.py	226	frontend-js-logic	multi_task.js;app.js	
 tests/test_protocol.py	12	backend-logic	protocol	drop-with-python	scenario:health	covered	version, capabilities and clock fields; guess
 tests/test_published_pages_use_absolute_links.py	56	packaging-ci-docs	CHANGELOG.md;README.md	keep	none	n/a	published pages use absolute links; reads Markdown only
 tests/test_push_title_language_r830.py	126	backend-mcp	service_manager;server	port-to-rust	vector:i18n;vector:notify_manager	partial	titles are built by the new-task route; needs notify-send; guess
-tests/test_pwa_apple_touch_icon_r723.py	28	assets	/	keep	none	n/a	pixel checks of an icon file that stays
+tests/test_pwa_apple_touch_icon_r723.py	28	assets	/	rewrite	none	n/a	pixel checks of the icon stay; the link check reads the page from the Flask app today
 tests/test_pwa_icon_assets.py	18	assets	package.json	keep	none	n/a	icon files and manifest entries; the assets stay
 tests/test_pyproject_classifiers_name_the_shipped_languages_r1079.py	7	packaging-ci-docs	pyproject.toml	rewrite	none	n/a	package metadata names the shipped languages; read Cargo metadata
 tests/test_pyproject_dependency_groups_consistency.py	1	packaging-ci-docs	pyproject.toml	drop-with-python	none	n/a	dependency groups of pyproject.toml agree
@@ -819,7 +819,7 @@ tests/test_server_info_runtime_block_r62.py	14	backend-mcp	server;process_meta	d
 tests/test_server_info_says_who_holds_the_queue_r989.py	5	backend-logic	server;service_manager	drop-with-python	mcp:mcp_resources_read_info	covered	guess: shares units with none
 tests/test_server_info_sorts_logs_with_a_bad_time.py	2	backend-logic	server;enhanced_logging	port-to-rust	mcp:mcp_resources_read_info	partial	a log line with a bad time is not in a scenario; guess
 tests/test_server_info_sse_r50.py	15	backend-http	server;web_ui_config_sync	port-to-rust	mcp:mcp_resources_read_info	partial	debounce of the config-changed event is in web_ui_config_sync; needs service-web
-tests/test_server_main_retry_backoff.py	6	backend-logic	server	drop-with-python	none	n/a	source scan of the Python main retry loop; guess
+tests/test_server_main_retry_backoff.py	6	backend-logic	server	drop-with-python	none	n/a	the retry loop of main is not ported (api/mcp.md, quirks); the delay checks go with it
 tests/test_server_print_config.py	26	backend-logic	server;service_manager	drop-with-python	mcp:mcp_cli_print_config;mcp:mcp_cli_print_config_secrets;vector:mcp_redact;vector:mcp_settings	covered	guess: shares units with vector:config_misc
 tests/test_server_print_config_web_ui_copy_r681.py	2	backend-logic	server;config_manager	drop-with-python	none	n/a	dict copy form in Python
 tests/test_server_sends_markdown_text_not_html.py	17	backend-http	/api/update;/api/config	port-to-rust	scenario:tasks_read_after_create	partial	the prompt text inside GET /api/config; needs the misc routes
@@ -843,7 +843,7 @@ tests/test_settings_you_did_not_change_stay_as_written.py	22	backend-logic	confi
 tests/test_shared_types_validators_r38.py	58	backend-logic	shared_types	drop-with-python	vector:config_sections	covered	guess: shares units with vector:config_sections
 tests/test_shortcuts_notification_body_completeness_invariant_r228.py	11	frontend-js-text	keyboard-shortcuts.js	port-to-rust	vector:ui_shortcuts;vector:ui_i18n	partial	the registry is recorded; the completeness of notifyBody is not; guess
 tests/test_shutdown_closes_waiting_tasks_r905.py	52	backend-http	server_feedback;service_manager	drop-with-python	mcp:mcp_signal_term_open_task;mcp:mcp_call_input_closed;rust:crates/ai-intervention-agent/tests/mcp_exit_path.rs;rust:crates/ai-intervention-agent/tests/mcp_exit_signals.rs	covered	guess: shares units with vector:mcp_pyerror
-tests/test_sign_in_page_script.py	15	frontend-js-logic	sign_in.html	keep	none	n/a	sign_in.html and its inline script stay unchanged
+tests/test_sign_in_page_script.py	15	frontend-js-logic	sign_in.html	rewrite	none	n/a	sign_in.html and its inline script stay; the test renders them through the Flask app today
 tests/test_silent_failure_audit_r119.py	9	backend-logic	config_manager.py;i18n.py	drop-with-python	none	n/a	DEBUG logs on four failure paths of Python modules; source and changelog audit
 tests/test_silent_failure_debug_logging_r117.py	11	backend-http	notification_manager;notification_models	drop-with-python	none	n/a	style rule of Python except-pass handlers
 tests/test_silent_failure_regression_guard_r120.py	6	other	test_silent_failure_regression_guard_r120	drop-with-python	none	n/a	baseline of except-pass sites in Python
@@ -867,7 +867,7 @@ tests/test_sse_event_schemas_r198.py	18	backend-logic	sse_event_schemas	drop-wit
 tests/test_sse_event_types_cached_tuple_r629.py	2	backend-logic	sse_event_schemas	drop-with-python	none	n/a	cached tuple form of the event type list
 tests/test_sse_gap_replay_budget_r639.py	2	backend-logic	web_ui_routes.task	drop-with-python	none	n/a	replay copy form; the replay is in sse_replay
 tests/test_sse_gap_warning_fastpath_r515.py	4	backend-logic	web_ui_routes.task	drop-with-python	vector:sse_format;vector:sse_bus	covered	payload text and size decisions are recorded; the helper form is Python only
-tests/test_sse_last_event_id_r41.py	17	frontend-js-logic	extension.ts;sse-parser.ts	rewrite	vector:sse_bus;vector:ui_live	covered	history replay by Last-Event-ID is recorded; the host and panel halves stay
+tests/test_sse_last_event_id_r41.py	17	frontend-js-logic	extension.ts;sse-parser.ts	rewrite	vector:sse_bus;vector:ui_live;scenario:sse_last_event_id_forms;scenario:sse_replay	covered	history replay by Last-Event-ID is recorded; the host and panel halves stay
 tests/test_sse_latency_empty_snapshot_fastpath_r630.py	3	backend-logic	web_ui_routes.task	drop-with-python	vector:sse_bus	covered	snapshot and counter values are recorded; the list and lock forms are Python only
 tests/test_sse_latency_local_samples_r635.py	3	backend-logic	web_ui_routes.task	drop-with-python	vector:sse_bus	covered	snapshot and counter values are recorded; the list and lock forms are Python only
 tests/test_sse_latency_pair_snapshot_fastpath_r632.py	4	backend-logic	web_ui_routes.task	drop-with-python	vector:sse_bus	covered	snapshot and counter values are recorded; the list and lock forms are Python only
@@ -875,7 +875,7 @@ tests/test_sse_latency_quad_snapshot_fastpath_r634.py	8	backend-logic	web_ui_rou
 tests/test_sse_latency_singleton_snapshot_fastpath_r631.py	3	backend-logic	web_ui_routes.task	drop-with-python	vector:sse_bus	covered	snapshot and counter values are recorded; the list and lock forms are Python only
 tests/test_sse_latency_triple_snapshot_fastpath_r633.py	7	backend-logic	web_ui_routes.task	drop-with-python	vector:sse_bus	covered	snapshot and counter values are recorded; the list and lock forms are Python only
 tests/test_sse_listener_pooled_client_r23_1.py	11	backend-logic	service_manager;server_feedback	drop-with-python	none	n/a	httpx client reuse in Python
-tests/test_sse_named_heartbeat_r51b.py	13	frontend-js-text	multi_task.js	rewrite	vector:sse_format;vector:sse_bus	covered	heartbeat event and counter are recorded; the extension half stays
+tests/test_sse_named_heartbeat_r51b.py	13	frontend-js-text	multi_task.js	rewrite	vector:sse_format;vector:sse_bus;scenario:sse_heartbeat	covered	heartbeat event and counter are recorded; the extension half stays
 tests/test_sse_open_resyncs_tasks_r837.py	16	frontend-js-logic	multi_task.js	rewrite	vector:ui_live	covered	a stream open triggers a read; the panel half stays
 tests/test_sse_oversize_ascii_fastpath_r502.py	5	backend-logic	web_ui_routes.task	drop-with-python	vector:sse_format;vector:sse_bus	covered	payload text and size decisions are recorded; the helper form is Python only
 tests/test_sse_oversize_drop_fastpath_r523.py	4	backend-logic	web_ui_routes.task	drop-with-python	vector:sse_format;vector:sse_bus	covered	payload text and size decisions are recorded; the helper form is Python only
@@ -970,9 +970,9 @@ tests/test_test_workflow_coverage_once_r457.py	2	packaging-ci-docs	.github;workf
 tests/test_text_files_utf8_r785.py	4	other	test_text_files_utf8_r785	drop-with-python	none	n/a	scan of Python text I/O calls
 tests/test_textarea_height_is_saved_only_after_a_drag_r1036.py	14	frontend-js-logic	feedback_textarea_height.js	port-to-rust	none	gap	textarea height save after a grip drag is not recorded
 tests/test_texts_in_the_code_say_what_the_code_does.py	42	other	/api/update;/api/skills	drop-with-python	none	n/a	docstrings and Swagger texts of Python code
-tests/test_the_404_page_follows_the_page_language.py	30	frontend-js-logic	not_found.html	keep	vector:web_pages;scenario:webcore_not_found	covered	markup is recorded; the inline script of the page stays
+tests/test_the_404_page_follows_the_page_language.py	30	frontend-js-logic	not_found.html	rewrite	vector:web_pages;scenario:webcore_not_found	covered	markup is recorded; the inline script of the page stays; the test drives the Flask client today
 tests/test_the_404_pages_name_their_language.py	3	backend-http	web_ui	drop-with-python	vector:web_pages;scenario:webcore_not_found	covered	guess: shares units with vector:assets_files
-tests/test_the_answer_counter_counts_bytes_against_the_servers_limit_r1037.py	31	frontend-js-logic	feedback_char_counter.js	drop-with-js	vector:ui_bytes	covered	byte count against the field limit is recorded
+tests/test_the_answer_counter_counts_bytes_against_the_servers_limit_r1037.py	31	frontend-js-logic	feedback_char_counter.js	port-to-rust	vector:ui_bytes	partial	counter is recorded; the submit route refusing one byte over the limit and the limit written into the page are not
 tests/test_the_open_health_route_keeps_this_computers_details_back.py	17	backend-http	web_ui_auth;web_ui_validators	port-to-rust	none	gap	health body hides this computer from strangers; needs system-obs
 tests/test_the_route_texts_name_what_they_answer.py	9	other	/api/config;/api/tasks	drop-with-python	none	n/a	docstring texts of Python routes
 tests/test_the_screens_use_one_vocabulary.py	5	packaging-ci-docs	docs	keep	none	n/a	words on screen come from the locale files and the product page; reads locales and docs only
@@ -1001,7 +1001,7 @@ tests/test_troubleshooting_startup_sections_match_r970.py	5	packaging-ci-docs	do
 tests/test_two_mcp_processes_start_the_web_ui_one_by_one.py	22	backend-logic	service_manager;server_config	port-to-rust	none	gap	start lock file beside the config file; needs service-client
 tests/test_ty_precommit_hook_invariant_r236.py	5	scripts	ci_gate.py	drop-with-python	none	n/a	ty hook and its ci_gate stage; ty checks Python only
 tests/test_typing_belongs_to_a_task_r1105.py	16	frontend-js-logic	webview-ui.js	rewrite	vector:ui_board;vector:ui_answer	covered	the typing marker belongs to its task; guess
-tests/test_typing_extension_keeps_the_task_alive_r883.py	50	frontend-js-logic	multi_task.js	rewrite	vector:ui_board;vector:ui_live;vector:ui_answer	covered	typing extension and its refusal are recorded; guess
+tests/test_typing_extension_keeps_the_task_alive_r883.py	50	frontend-js-logic	multi_task.js	port-to-rust	vector:tasks_queue;vector:ui_board;vector:ui_live;vector:ui_answer	partial	queue quotas and page side are recorded; POST extend with reason typing is not (needs tasks-write)
 tests/test_typing_hold_and_autosubmit_content_r689.py	10	frontend-js-logic	multi_task.js	rewrite	vector:ui_answer;vector:ui_board	covered	typed content wins at expiry and typing extends; recorded
 tests/test_typing_hold_said_as_it_works_r997.py	5	packaging-ci-docs	README.md;docs	rewrite	none	n/a	docs describe the typing hold as the page works; reads page JS
 tests/test_typography_rows_press_r1104.py	41	assets	main.css;i18n.js	keep	none	n/a	cascade of typography rules in the stylesheets; the CSS stays
@@ -1145,7 +1145,7 @@ tests/test_web_ui_update_language.py	8	backend-http	/api/update-language	port-to
 tests/test_web_ui_wsgi_profile_r452.py	5	other	docs	drop-with-python	none	n/a	the WSGI profile of the Python server; dropped by decision
 tests/test_webui_tasks_poll_timeout.py	5	frontend-js-text	multi_task.js	rewrite	vector:ui_live	covered	the poll timeout is recorded; the panel half stays
 tests/test_webview_submit_keeps_other_task_composer_r809.py	8	vscode	webview-ui.js	keep	none	n/a	extension code stays and the test stays unchanged; guess
-tests/test_webview_task_fields_parity_r691.py	4	frontend-js-logic	webview-ui.js;webview.css	rewrite	vector:ui_page_types;vector:ui_wire	covered	task-level fields of /api/config are recorded; the panel half stays
+tests/test_webview_task_fields_parity_r691.py	4	frontend-js-logic	webview-ui.js;webview.css	port-to-rust	vector:ui_page_types;vector:ui_wire	partial	task fields of GET /api/config need the misc routes; the panel half stays
 tests/test_werkzeug_ipv6_trusted_hosts_r729.py	47	backend-http	/	drop-with-python	vector:web_hosts;scenario:webcore_hosts	covered	Werkzeug 3.1.9 test doubles are Python only
 tests/test_white_on_orange_contrast_r979.py	5	assets	main.css	keep	none	n/a	white on orange contrast; the CSS stays
 tests/test_white_text_contrast_everywhere_r983.py	2	assets	main.css	keep	none	n/a	white text contrast; the CSS stays
