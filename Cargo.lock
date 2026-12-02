@@ -74,6 +74,7 @@ dependencies = [
 name = "aiia-types"
 version = "1.9.2"
 dependencies = [
+ "aiia-contract",
  "serde",
  "serde_json",
 ]
