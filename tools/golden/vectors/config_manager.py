@@ -51,6 +51,7 @@ from loguru import logger as _loguru  # noqa: E402
 
 _loguru.remove()
 
+import tomlkit  # noqa: E402
 from tomlkit.exceptions import TOMLKitError  # noqa: E402
 
 from ai_intervention_agent import shared_types as st  # noqa: E402
@@ -169,6 +170,22 @@ def dumps(value: Any) -> str:
     return json.dumps(value, indent=2, ensure_ascii=False)
 
 
+def meaning(path: Path) -> str | None:
+    """What a config file says, with the keys sorted, or None when it does not parse.
+
+    The Rust replay compares this when a TOML file is laid out otherwise than tomlkit lays it
+    out, so that only the layout may differ.
+    """
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+        parsed = (
+            tomlkit.parse(text).unwrap() if path.suffix == ".toml" else json.loads(text)
+        )
+        return json.dumps(plain(parsed), indent=2, ensure_ascii=False, sort_keys=True)
+    except (OSError, ValueError, TypeError, SystemExit, TOMLKitError):
+        return None
+
+
 def plain(value: Any) -> Any:
     """A result as JSON can hold it. Non-finite floats become their Python text."""
     if isinstance(value, bool) or value is None:
@@ -283,12 +300,15 @@ class Driver:
     def record(self, wrote: bool, ret: Any) -> dict[str, Any]:
         mgr = self.manager()
         config_file = mgr.config_file
-        file_hash = mode = None
+        file_hash = mode = data_hash = None
         try:
             file_hash = digest(config_file.read_bytes())
             mode = format(stat.S_IMODE(config_file.stat().st_mode), "o")
         except OSError:
             pass
+        said = meaning(config_file)
+        if said is not None:
+            data_hash = digest(said.encode("utf-8"))
         listing = sorted(
             path.relative_to(self.root).as_posix() + ("/" if path.is_dir() else "")
             for path in self.root.rglob("*")
@@ -297,9 +317,15 @@ class Driver:
             "ret": plain(ret),
             "cfg": self.relative(config_file),
             "file": file_hash,
+            "data": data_hash,
             "mode": mode,
             "wrote": wrote,
             "all": digest(dumps(mgr.get_all()).encode("utf-8")),
+            "all_sorted": digest(
+                json.dumps(
+                    mgr.get_all(), indent=2, ensure_ascii=False, sort_keys=True
+                ).encode("utf-8")
+            ),
             "invalid": mgr.on_disk_config_invalid,
             "epoch": mgr.cache_epoch,
             "timers": sum(1 for timer in FakeTimer.created if timer.live()),
