@@ -2,7 +2,7 @@
 
 This page maps the switch that lets the Rust server serve the WebAssembly page. Page slices and the lead read it. Python has no such switch, so most rows have no Python name.
 
-- Python: nothing is ported. The slice keeps the output of `templates/web_ui.html`, of the static routes in `web_ui_routes/static.py` and of the CSP hook in `web_ui.py` byte for byte when the switch is off. The template changes only through `tools/golden/ui_template_switch.py`.
+- Python: nothing is ported. The slice keeps the output of `templates/web_ui.html`, of the static routes in `web_ui_routes/static.py` and of the CSP hook in `web_ui_security.py` byte for byte when the switch is off. The template changes only through `tools/golden/ui_template_switch.py`.
 - Rust: `web/wasm_ui.rs`, `assets/wasm.rs` and `web/routes/wasm.rs` are new. Small edits went into `web/headers.rs`, `web/pipeline.rs`, `web/state.rs`, `assets/template.rs`, `web/routes/pages.rs`, `web/routes/static_files.rs`, `build.rs` and one line of `main.rs`. All paths are below `crates/ai-intervention-agent/`.
 - Out of scope: the page itself (`crates/aiia-ui*`), the build of the page (`cargo xtask build-ui`) and the service worker, which does not change.
 
@@ -43,11 +43,36 @@ A test builds a server with the page on from files that it writes itself, so it 
 use ai_intervention_agent::assets::wasm::{Blob, Build};
 use ai_intervention_agent::web::{state::WebSettings, wasm_ui::WasmUi};
 
-let build = Build::load(&|name| Some(Blob { data: bytes_of(name).into(), modified: 1_700_000_000 }))?;
+// files: manifest.json, boot.js, boot.js.br, ... as the test wrote them
+let build = Build::load(&|name| {
+    let data = files.get(name)?.clone();
+    Some(Blob { data: data.into(), modified: 1_700_000_000 })
+})?;
 let settings = WebSettings { wasm_ui: WasmUi::with_build(build), ..WebSettings::default() };
 ```
 
 `Build::load` takes any lookup from a file name (`manifest.json`, `boot.js`, `boot.js.br`) to bytes. `Build::embedded` uses the folder that the binary holds.
+
+## Public items
+
+None of these has a Python name. Paths are below `ai_intervention_agent::`.
+
+| Item | What it is |
+| --- | --- |
+| `web::wasm_ui::ENV_WASM_UI` | The name of the variable, `AIIA_WASM_UI`. |
+| `web::wasm_ui::flag_is_on(&dyn Env)` | The word rule. `1`, `true`, `yes` or `on`, with blanks cut off and case ignored. |
+| `web::wasm_ui::WasmUi` | The switch and the build. `off()`, `with_build(Build)`, `from_process_env()`, `from_env(&dyn Env)`, `from_env_with(&dyn Env, load)`, `is_on()`, `build()`, `version()`. The `from_` forms return `StartError` when the flag is on and the build is bad. |
+| `web::wasm_ui::StartError` | The error that stops the start. Its text is the line printed above. |
+| `web::state::WebSettings::wasm_ui` | The field that holds a `WasmUi`. |
+| `assets::wasm::SERVED` | The three names with their types. The route serves exactly these. |
+| `assets::wasm::Build` | One build checked against its manifest. `embedded()`, `load(&dyn Fn(&str) -> Option<Blob>)`, `version()`, `send(name, &Ask)`. `send` gives `None` for a name that is not served. |
+| `assets::wasm::Blob`, `assets::wasm::BuildError` | The bytes of one file with its time, and the reasons a folder is refused: no manifest, a bad manifest, a file that does not fit it. |
+| `web::headers::csp_for(nonce, wasm_ui)` | The header for both settings. `csp(nonce)` is the same with the switch off. |
+| `web::headers::add_security_headers_for(response, nonce, view, wasm_ui)` | The hook that the pipeline calls. `add_security_headers` is the same with the switch off. |
+| `assets::template::Index::wasm_version` | `Some(version)` renders the page with the loader. `None` renders the old page. |
+| `GET /static/js/wasm/{*name}` | The route, in the private module `web::routes::wasm`. |
+| `wasm_ui`, `wasm_version` | The two variables of `web_ui.html`. `wasm_version` is an empty string when the switch is off. |
+| `startRust`, `rustBinary` | The helpers of `tools/ui-dev/lib.mjs` that start the binary for a browser test. |
 
 ## What the switch changes
 
@@ -103,7 +128,8 @@ Every answer follows the static scripts:
 4. `template::Index` has a new field, `wasm_version: Option<&str>`. `None` renders the old page. A caller that builds an `Index` writes `wasm_version: None`. The template variable `wasm_ui` is true exactly when the version is set.
 5. The version in `?v=` is the `version` of the manifest, 12 hex digits, not the modification time of a file.
 6. The binary does not reload the folder. A new build of the page needs `cargo build` again.
-7. Nothing logs which page the server serves. `tools/ui-dev/lib.mjs` `startRust` starts the binary for a browser test, and `tools/ui-dev/README.md` says how to use it.
+7. The server prints no line about which page it serves.
+8. A browser test starts the binary with `startRust` of `tools/ui-dev/lib.mjs`. `tools/ui-dev/README.md` says how.
 
 ## Tests and vectors
 
@@ -125,4 +151,4 @@ The switch on has no golden file, because Python has no such route.
 
 - A new file in the page (a second module, say) needs a line in `assets::wasm::SERVED` with its type, and a name in the manifest that `cargo xtask build-ui` writes. The route serves what `SERVED` lists.
 - A new variable for the loader goes into `template::index_context` and, when it depends on the build, into `WasmUi`.
-- When the old scripts go, remove the `{% if wasm_ui %}` spans from the template, `WasmUi::off`, the `CSP_PREFIX` branch of `web/headers.rs`, the flag words and the folder check in `main.rs`, in that order. Keep `Build::load`: the manifest check is still what stops a mixed build.
+- When the old scripts go, the switch goes with them. Take the `{% if wasm_ui %}` spans out of the template, the `CSP_PREFIX` branch out of `web/headers.rs`, and `flag_is_on` and the line in `main.rs` out of the start, so that the page is always the Rust page. Keep `Build::load`, because the manifest check still stops a mixed build.
