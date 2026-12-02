@@ -382,6 +382,28 @@ fn an_answer_with_no_json_warns_with_the_message_of_the_browser() {
 }
 
 #[test]
+fn a_saved_copy_that_is_no_json_warns_when_the_server_gave_nothing() {
+    let rig = Rig::new();
+    rig.handles.http.answer(NOTIFY_GET, 500, "{}");
+    rig.handles.local.set(STORAGE_KEY, "{broken");
+    rig.manager.boot();
+    rig.handles.settle();
+    assert_eq!(rig.settings(), Settings::default());
+    let warnings = rig.page.warnings();
+    assert_eq!(warnings.len(), 1);
+    assert!(warnings[0].starts_with("Load settings failed; using defaults: "));
+}
+
+#[test]
+fn a_saved_copy_is_not_read_and_so_not_judged_when_the_server_gave_settings() {
+    let rig = Rig::new();
+    rig.handles.local.set(STORAGE_KEY, "{broken");
+    rig.manager.boot();
+    rig.handles.settle();
+    assert!(rig.page.warnings().is_empty());
+}
+
+#[test]
 fn init_runs_once_and_callers_that_come_while_it_runs_wait_for_it() {
     let rig = Rig::new();
     rig.handles.http.hold(NOTIFY_GET);
@@ -518,6 +540,47 @@ fn a_refused_save_is_said_once_for_the_last_answer_of_a_run() {
             StatusKind::Error
         )]
     );
+    // The answer has no message, which the console prints as `undefined`. It is a warning, not
+    // an error, because the call itself worked.
+    assert_eq!(
+        rig.page.warnings(),
+        ["Sync notification config to server failed: undefined"]
+    );
+    assert!(rig.page.errors().is_empty());
+}
+
+#[test]
+fn the_message_of_a_refused_save_goes_to_the_console() {
+    let rig = Rig::booted();
+    rig.handles.http.answer(
+        NOTIFY_SET,
+        400,
+        r#"{"status":"error","message":"read only"}"#,
+    );
+    rig.page.toggle("sound-mute", true);
+    rig.handles.settle();
+    assert_eq!(
+        rig.page.warnings(),
+        ["Sync notification config to server failed: read only"]
+    );
+}
+
+#[test]
+fn a_null_answer_to_a_save_is_an_error_that_names_the_property() {
+    let rig = Rig::booted();
+    rig.handles.http.answer(NOTIFY_SET, 200, "null");
+    rig.page.toggle("sound-mute", true);
+    rig.handles.settle();
+    rig.handles.http.answer(NOTIFY_SET, 500, "null");
+    rig.page.toggle("sound-mute", false);
+    rig.handles.settle();
+    assert_eq!(
+        rig.page.errors(),
+        [
+            "Sync notification config to server failed: Cannot read properties of null (reading 'status')",
+            "Sync notification config to server failed: Cannot read properties of null (reading 'message')"
+        ]
+    );
 }
 
 #[test]
@@ -535,7 +598,7 @@ fn a_save_that_the_server_could_not_write_says_so() {
 }
 
 #[test]
-fn a_save_that_does_not_reach_the_server_warns_and_says_so() {
+fn a_save_that_does_not_reach_the_server_logs_an_error_and_says_so() {
     let rig = Rig::booted();
     rig.handles
         .http
@@ -543,9 +606,10 @@ fn a_save_that_does_not_reach_the_server_warns_and_says_so() {
     rig.page.toggle("sound-mute", true);
     rig.handles.settle();
     assert_eq!(
-        rig.page.warnings(),
+        rig.page.errors(),
         ["Sync notification config to server failed: Failed to fetch"]
     );
+    assert!(rig.page.warnings().is_empty());
     assert_eq!(
         rig.last_status().map(|status| status.0),
         Some("settings.notificationConfigSaveFailed".to_owned())
@@ -987,6 +1051,10 @@ fn the_test_notification_reports_an_error_that_was_thrown() {
             StatusKind::Error
         ))
     );
+    assert_eq!(
+        rig.page.errors(),
+        ["Test notification failed: no permission"]
+    );
 }
 
 #[test]
@@ -1064,6 +1132,13 @@ fn the_bark_test_shows_a_refusal_and_a_failure_to_reach_the_server() {
         rig.last_status(),
         Some(("status.barkTestFailed".to_owned(), StatusKind::Error))
     );
+    // Each refusal prints the answer, and a call that threw prints its error, as `console.error`.
+    let errors = rig.page.errors();
+    assert_eq!(errors.len(), 3);
+    assert!(errors[0].starts_with("Bark notification send failed: {"));
+    assert!(errors[0].contains("bad key"));
+    assert_eq!(errors[1], "Bark notification send failed: {}");
+    assert_eq!(errors[2], "Bark test notification failed: Failed to fetch");
 }
 
 #[test]
@@ -1450,13 +1525,13 @@ fn a_refused_open_shows_the_error_of_the_server_or_the_fallback_text() {
 }
 
 #[test]
-fn an_open_request_that_fails_shows_the_fallback_text_and_warns() {
+fn an_open_request_that_fails_shows_the_fallback_text_and_logs_an_error() {
     let rig = Rig::booted();
     rig.handles.http.fail(OPEN, network(OPEN, "offline"));
     rig.page.click("open-config-file-btn");
     rig.handles.settle();
     assert_eq!(rig.page.text_of("open-config-file-status"), OPEN_FAILED);
-    assert_eq!(rig.page.warnings(), ["Open config file failed: offline"]);
+    assert_eq!(rig.page.errors(), ["Open config file failed: offline"]);
     assert!(!rig.page.disabled_of("open-config-file-btn"));
 }
 
@@ -1732,17 +1807,14 @@ fn a_reply_save_that_could_not_be_written_says_so() {
 }
 
 #[test]
-fn a_reply_save_that_does_not_reach_the_server_warns_and_says_so() {
+fn a_reply_save_that_does_not_reach_the_server_logs_an_error_and_says_so() {
     let rig = Rig::booted();
     rig.handles
         .http
         .fail(FEEDBACK_SET, network(FEEDBACK_SET, "offline"));
     type_prompt(&rig, "x");
     rig.handles.advance(FEEDBACK_DEBOUNCE_MS);
-    assert_eq!(
-        rig.page.warnings(),
-        ["Save feedback config failed: offline"]
-    );
+    assert_eq!(rig.page.errors(), ["Save feedback config failed: offline"]);
     assert_eq!(
         rig.last_status(),
         Some((

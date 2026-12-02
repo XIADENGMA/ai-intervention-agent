@@ -144,6 +144,7 @@ struct State {
     copy_ok: bool,
     log: Vec<String>,
     warnings: Vec<String>,
+    errors: Vec<String>,
     confirms: Vec<String>,
     copied: Vec<String>,
 }
@@ -179,6 +180,7 @@ impl FakePage {
                 copy_ok: true,
                 log: Vec::new(),
                 warnings: Vec::new(),
+                errors: Vec::new(),
                 confirms: Vec::new(),
                 copied: Vec::new(),
             }),
@@ -302,6 +304,11 @@ impl FakePage {
 
     pub fn warnings(&self) -> Vec<String> {
         self.state.borrow().warnings.clone()
+    }
+
+    /// The lines that went to `console.error`.
+    pub fn errors(&self) -> Vec<String> {
+        self.state.borrow().errors.clone()
     }
 
     pub fn confirms(&self) -> Vec<String> {
@@ -871,6 +878,10 @@ impl SettingsPage for FakePage {
 
     fn warn(&self, message: &str) {
         self.state.borrow_mut().warnings.push(message.to_owned());
+    }
+
+    fn error(&self, message: &str) {
+        self.state.borrow_mut().errors.push(message.to_owned());
     }
 
     fn row_count(&self, kind: PromptKind) -> Option<usize> {
