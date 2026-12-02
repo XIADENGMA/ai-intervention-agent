@@ -1,6 +1,6 @@
 {
   "name": "notify_settings_texts",
-  "about": "The seven text settings with padded, empty, non-ASCII and non-text values. Four are stripped. Three are cleaned as pasted text.",
+  "about": "The seven text settings with padded, empty, non-ASCII and non-text values. Four keep their white space and take a number or a bool as its text. Three are cleaned as pasted text, so the white space at both ends goes. A list or an object is refused.",
   "steps": [
     {"op": "request", "id": "web_icon_0", "method": "POST", "path": "/api/update-notification-config", "json": {"webIcon": "  padded  "}},
     {"op": "request", "id": "read_web_icon_0", "path": "/api/get-notification-config"},
