@@ -3,7 +3,9 @@
   "about": "OPTIONS on the main page gets Flask's automatic answer. HEAD gets the headers of GET.",
   "normalize_text": [
     {"pattern": "\\?v=\\d{8}\\b", "replace": "?v=00000000"},
-    {"pattern": "(\"(?:en|pseudo|zh-CN|zh-TW)\": \")\\d{8}(\")", "replace": "${1}00000000${2}"}
+    {"pattern": "(\"(?:en|pseudo|zh-CN|zh-TW)\": \")\\d{8}(\")", "replace": "${1}00000000${2}"},
+    {"pattern": "(&amp;r=)\\d{8}\\b", "replace": "${1}00000000"},
+    {"pattern": "(data-version=\")\\d{8}(\")", "replace": "${1}00000000${2}"}
   ],
   "steps": [
     {"op": "request", "id": "options", "method": "OPTIONS", "path": "/"},
