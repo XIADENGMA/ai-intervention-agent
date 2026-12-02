@@ -3,6 +3,7 @@
 mod auth;
 mod events;
 mod health;
+pub mod notify;
 mod pages;
 mod sse_stats;
 mod static_files;
