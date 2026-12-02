@@ -424,20 +424,12 @@ fn percent_encode(out: &mut String, c: char) {
 }
 
 /// `quote(text, safe)` of `httpx`: every character outside the safe set becomes `%XX` of its
-/// UTF-8 bytes, and an existing `%XX` sequence stays as it is.
+/// UTF-8 bytes. `httpx` also leaves an existing `%XX` sequence alone. That needs no code here,
+/// because `%` is in every safe set, so the sequence passes as it is.
 fn quote(text: &str, is_safe: fn(char) -> bool) -> String {
-    let bytes = text.as_bytes();
     let mut out = String::with_capacity(text.len());
-    let mut chars = text.char_indices();
-    while let Some((index, c)) = chars.next() {
-        if c == '%'
-            && bytes.get(index + 1).is_some_and(u8::is_ascii_hexdigit)
-            && bytes.get(index + 2).is_some_and(u8::is_ascii_hexdigit)
-        {
-            out.push_str(&text[index..index + 3]);
-            chars.next();
-            chars.next();
-        } else if is_safe(c) {
+    for c in text.chars() {
+        if is_safe(c) {
             out.push(c);
         } else {
             percent_encode(&mut out, c);

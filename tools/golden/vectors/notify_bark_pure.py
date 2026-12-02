@@ -156,6 +156,16 @@ FIXED_URLS = [
     "http://h/\xa0x",
     "http://h/" + "a" * 70000,
     "http://" + "h" * 300 + "/x",
+    # The limit counts characters, not bytes.
+    "http://h/" + "a" * (65535 - len("http://h/")),
+    "http://h/" + "a" * (65536 - len("http://h/")),
+    "http://h/" + "a" * (65537 - len("http://h/")),
+    "http://h/" + "\u4e2d" * (65536 - len("http://h/")),
+    "http://h/" + "\u4e2d" * (65537 - len("http://h/")),
+    "http://h/~a/b~c?q=~&r=a~b#f~g",
+    "http://a~b/push",
+    'http://h/push?a=<b>&c=>d&e="f"&g=`h`&i={j}',
+    'http://h/push#<b>"`{}',
 ]
 
 SCHEMES = ["http", "https", "HTTP", "Https", "ftp", "ws", "", "x-y.z"]
@@ -245,6 +255,20 @@ for _ in range(1500):
         text += userinfo + "@"
     text += rng.choice(HOSTS) + rng.choice(PORTS) + rng.choice(PATHS)
     urls.append(text)
+
+# Every printable ASCII character in each place of an address. A character that is not safe
+# there is written as `%XX`. One that ends the place (`@`, `/`, `?`, `#`) changes the split.
+for code in range(0x20, 0x7F):
+    char = chr(code)
+    urls.extend(
+        [
+            f"http://h/a{char}b",
+            f"http://h/p?a{char}b",
+            f"http://h/p#a{char}b",
+            f"http://u{char}v:p{char}w@h/p",
+            f"http://a{char}b/p",
+        ]
+    )
 
 data["httpx_url"] = [{"in": url, "out": request_view(url)} for url in urls]
 
