@@ -12,6 +12,7 @@
 
 use regex::{Regex, RegexBuilder};
 
+use crate::mcp::casefold::casefold;
 use crate::pycompat;
 
 /// The characters that make Flask-CORS read a string as a pattern.
@@ -149,27 +150,6 @@ fn matches(entry: &Entry, origin: &str) -> bool {
         Entry::Pattern(pattern) => pattern.is_match(origin),
         Entry::Never => false,
     }
-}
-
-/// `str.casefold` for the characters that fold to ASCII letters. Python also folds the rest of
-/// Unicode, which no origin of this server needs.
-fn casefold(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    for c in text.chars() {
-        match c {
-            '\u{17f}' => out.push('s'),
-            '\u{212a}' => out.push('k'),
-            '\u{df}' | '\u{1e9e}' => out.push_str("ss"),
-            '\u{fb00}' => out.push_str("ff"),
-            '\u{fb01}' => out.push_str("fi"),
-            '\u{fb02}' => out.push_str("fl"),
-            '\u{fb03}' => out.push_str("ffi"),
-            '\u{fb04}' => out.push_str("ffl"),
-            '\u{fb05}' | '\u{fb06}' => out.push_str("st"),
-            c => out.extend(c.to_lowercase()),
-        }
-    }
-    out
 }
 
 #[cfg(test)]

@@ -125,7 +125,7 @@ pub struct Decision {
 
 impl Decision {
     /// `_is_more_limiting`: true when `self` is the one to report instead of `other`.
-    fn more_limiting_than(&self, other: &Decision) -> bool {
+    pub fn more_limiting_than(&self, other: &Decision) -> bool {
         if self.allowed != other.allowed {
             return !self.allowed;
         }
