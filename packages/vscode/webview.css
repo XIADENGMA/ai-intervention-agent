@@ -464,7 +464,8 @@ body {
 .token.property,
 .token.tag,
 .token.constant,
-.token.symbol {
+.token.symbol,
+.token.deleted {
   color: #ff6188;
 }
 
@@ -485,6 +486,7 @@ body.vscode-high-contrast-light .token.selector {
 }
 
 body.vscode-light .token.class-name,
+body.vscode-light .token.builtin,
 body.vscode-light .token.number,
 body.vscode-light .token.boolean,
 body.vscode-light .token.operator,
@@ -493,6 +495,7 @@ body.vscode-light .token.constant,
 body.vscode-light .token.symbol,
 body.vscode-light .token.important,
 body.vscode-high-contrast-light .token.class-name,
+body.vscode-high-contrast-light .token.builtin,
 body.vscode-high-contrast-light .token.number,
 body.vscode-high-contrast-light .token.boolean,
 body.vscode-high-contrast-light .token.operator,
@@ -515,14 +518,21 @@ body.vscode-high-contrast-light .token.atrule {
 }
 
 body.vscode-light .token.string,
+body.vscode-light .token.char,
 body.vscode-light .token.template-string,
 body.vscode-light .token.attr-value,
 body.vscode-light .token.inserted,
 body.vscode-high-contrast-light .token.string,
+body.vscode-high-contrast-light .token.char,
 body.vscode-high-contrast-light .token.template-string,
 body.vscode-high-contrast-light .token.attr-value,
 body.vscode-high-contrast-light .token.inserted {
   color: #2e7d32;
+}
+
+body.vscode-light .token.deleted,
+body.vscode-high-contrast-light .token.deleted {
+  color: #b03d38;
 }
 
 body.vscode-light .token.comment,
@@ -538,10 +548,12 @@ body.vscode-high-contrast-light .token.cdata {
 
 body.vscode-light .token.punctuation,
 body.vscode-light .token.parameter,
+body.vscode-light .token.variable,
 body.vscode-light .token.entity,
 body.vscode-light .token.url,
 body.vscode-high-contrast-light .token.punctuation,
 body.vscode-high-contrast-light .token.parameter,
+body.vscode-high-contrast-light .token.variable,
 body.vscode-high-contrast-light .token.entity,
 body.vscode-high-contrast-light .token.url {
   color: #141413;

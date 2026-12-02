@@ -11,7 +11,6 @@ import re
 import unittest
 from pathlib import Path
 
-from tests.test_css_orphan_selectors_r743 import is_produced, vscode_haystack
 from tests.test_effective_colours_reach_aa_r992 import (
     AA,
     El,
@@ -54,8 +53,9 @@ def _tokens() -> set[str]:
         if "color" in decls:
             for selector in selectors:
                 names.update(re.findall(r"\.token\.([\w-]+)$", selector))
-    # Panel Prism grammars only emit these token classes.
-    return {name for name in names if is_produced(name, vscode_haystack())}
+    # The panel loads the grammars of about thirty languages when a block asks for one, so
+    # no script in the panel lists the token classes that can appear. Every colored class counts.
+    return names
 
 
 def _chain(first: str, body: str) -> list[El]:
@@ -84,7 +84,18 @@ class TestTheTokensReachAA(unittest.TestCase):
     def test_the_token_list_is_the_okaidia_set(self) -> None:
         self.assertGreaterEqual(
             _tokens(),
-            {"keyword", "function", "string", "punctuation", "comment", "property"},
+            {
+                "keyword",
+                "function",
+                "string",
+                "punctuation",
+                "comment",
+                "property",
+                "builtin",
+                "char",
+                "deleted",
+                "variable",
+            },
         )
 
     def test_every_token_in_the_light_themes(self) -> None:

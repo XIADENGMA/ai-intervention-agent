@@ -4,9 +4,9 @@ Dead selectors pile up when markup drops a button, hint, or tab but CSS rules
 stay behind.
 
 The check is textual. A class counts when its name appears as a whole token in a
-template, script, Python module, or locale file, or when a string ends in the
-name up to its last hyphen and is followed by a quote, backtick, or ``$``. It
-is a floor, not a proof.
+template, script, Python module, locale file, or the Prism theme of the panel, or
+when a string ends in the name up to its last hyphen and is followed by a quote,
+backtick, or ``$``. It is a floor, not a proof.
 """
 
 from __future__ import annotations
@@ -72,6 +72,10 @@ def vscode_haystack() -> str:
             *sorted(p for p in VSCODE.glob("*.ts") if not p.name.endswith(".d.ts")),
             *sorted(VSCODE.glob("*.js")),
             *sorted((VSCODE / "locales").glob("*.json")),
+            # The stock Prism theme names every token class that a grammar can emit. Prism
+            # loads its language grammars at run time, and some of them build a class name
+            # from parts, so no script of the panel spells out all the names.
+            VSCODE / "prism.min.css",
         ]
     )
 
@@ -102,6 +106,7 @@ class TestStylesheetsHaveNoOrphanClassSelectors(unittest.TestCase):
         self.assertIn("class WebFeedbackUI", web_haystack())
         self.assertIn("submit-btn-embedded", vscode_haystack())
         self.assertIn("aiia-slash-popup", vscode_haystack())
+        self.assertIn(".token.deleted", vscode_haystack())
 
 
 class TestOrphanScan(unittest.TestCase):

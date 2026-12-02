@@ -23,6 +23,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   holds `config.toml` for a moment. The save waits up to 0.4 seconds and tries again.
 - The `aiia://server/info` resource still lists the recent log lines when one line from the Web UI
   has no usable time. Before, that one line dropped the whole list and showed a `TypeError`.
+- In a light theme, the VS Code panel shows variables, built-in names, character literals and removed
+  diff lines in readable colors. Before, `$f` in a Bash block was almost white on white.
 
 ### Security
 
