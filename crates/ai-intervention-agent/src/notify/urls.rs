@@ -224,7 +224,8 @@ fn ip_address(text: &str) -> Option<IpAddress> {
     ipv6_from_str(text).map(IpAddress::V6)
 }
 
-fn ipv4_from_str(text: &str) -> Option<u32> {
+/// `ipaddress.IPv4Address(text)`: four decimal octets, no leading zeros, no `/`.
+pub(super) fn ipv4_from_str(text: &str) -> Option<u32> {
     if text.contains('/') || text.is_empty() {
         return None;
     }
@@ -250,7 +251,8 @@ fn ipv4_octet(text: &str) -> Option<u32> {
     text.parse::<u32>().ok().filter(|octet| *octet <= 255)
 }
 
-fn ipv6_from_str(text: &str) -> Option<u128> {
+/// `ipaddress.IPv6Address(text)`: with the scope id rules of Python 3.13.
+pub(super) fn ipv6_from_str(text: &str) -> Option<u128> {
     if text.contains('/') {
         return None;
     }
