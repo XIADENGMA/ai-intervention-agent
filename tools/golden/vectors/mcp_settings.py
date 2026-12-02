@@ -300,8 +300,8 @@ def web_ui_case(sections: dict[str, dict[str, Any]], env: dict[str, str]) -> Any
         with mock.patch.object(sm, "get_config", return_value=StubConfig(sections)):
             try:
                 config, auto = sm.get_web_ui_config()
-            except ValueError:
-                return {"error": True}
+            except ValueError as err:
+                return {"error": str(err)}
     return {
         "ok": {
             "host": config.host,
