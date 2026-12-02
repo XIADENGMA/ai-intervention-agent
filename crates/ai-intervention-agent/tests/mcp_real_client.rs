@@ -9,159 +9,20 @@
 //! The Python client needs the `mcp` package in the oracle environment. Without it that test
 //! prints a note and passes.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Command as StdCommand, Stdio};
-use std::time::{Duration, Instant};
 
-use aiia_contract::server::write_config;
-use aiia_contract::{Layout, Scenario, Server, Target};
 use rmcp::model::{CallToolRequestParams, ProtocolVersion, ReadResourceRequestParams};
 use rmcp::transport::TokioChildProcess;
 use rmcp::{ClientLifecycleMode, ClientServiceExt, ServiceExt};
-use serde_json::{Map, Value, json};
-use tempfile::TempDir;
+use serde_json::{Value, json};
 use tokio::process::Command;
 
-/// What the user types into the Web UI, and what the tool must hand back with its suffix.
-const ANSWER_FORM: &str = "feedback_text=Yes%2C+go.";
-const TOOL_TEXT: &str = "用户输入: Yes, go.\n请积极调用 interactive_feedback 工具";
+mod oracle_peer;
+
+use oracle_peer::{Fixture, TOOL_TEXT, answer_task, http_client, runtime};
+
 const HANDSHAKE_VERSION: &str = "2025-11-25";
-
-struct Fixture {
-    layout: Layout,
-    oracle: Target,
-    /// Kept alive for the whole test. Dropping it stops the Web UI.
-    web: Server,
-    /// Home directory, temp directory and configuration of the MCP server under test.
-    state: TempDir,
-    config: PathBuf,
-}
-
-impl Fixture {
-    /// Start the Web UI before any async runtime exists. The starter uses blocking HTTP.
-    fn start() -> Self {
-        let layout = Layout::discover().expect("workspace layout");
-        let oracle = layout.oracle().expect("the Python oracle");
-        let scenario: Scenario = serde_json::from_value(json!({
-            "name": "mcp_real_client",
-            "steps": [],
-        }))
-        .expect("scenario");
-        let web = Server::start(&oracle, &scenario, &layout.config_template())
-            .expect("start the Web UI of the oracle");
-
-        let state = tempfile::Builder::new()
-            .prefix("aiia-real-client-")
-            .tempdir()
-            .expect("state dir");
-        for sub in ["home", "tmp"] {
-            std::fs::create_dir_all(state.path().join(sub)).expect("create state subdirectory");
-        }
-        let config = state.path().join("config.toml");
-        let mut overlay = Map::new();
-        overlay.insert(
-            "web_ui".to_owned(),
-            json!({"host": "127.0.0.1", "port": web.port}),
-        );
-        write_config(&config, &layout.config_template(), &overlay).expect("write config");
-        Self {
-            layout,
-            oracle,
-            web,
-            state,
-            config,
-        }
-    }
-
-    fn binary() -> PathBuf {
-        PathBuf::from(env!("CARGO_BIN_EXE_ai-intervention-agent"))
-    }
-
-    /// The environment of a server process: clean, as the contract harness starts it.
-    fn env(&self) -> Vec<(&'static str, String)> {
-        let path = |sub: &str| self.state.path().join(sub).display().to_string();
-        vec![
-            (
-                "PATH",
-                std::env::var("PATH").unwrap_or_else(|_| "/usr/bin:/bin".to_owned()),
-            ),
-            ("HOME", path("home")),
-            ("TMPDIR", path("tmp")),
-            ("LANG", "en_US.UTF-8".to_owned()),
-            ("NO_COLOR", "1".to_owned()),
-            (
-                "AI_INTERVENTION_AGENT_CONFIG_FILE",
-                self.config.display().to_string(),
-            ),
-        ]
-    }
-
-    fn server_log(&self) -> PathBuf {
-        self.state.path().join("server.log")
-    }
-
-    fn log_tail(&self) -> String {
-        let text = std::fs::read_to_string(self.server_log()).unwrap_or_default();
-        let lines: Vec<&str> = text.lines().collect();
-        lines[lines.len().saturating_sub(30)..].join("\n")
-    }
-
-    fn python(&self) -> &Path {
-        match &self.oracle {
-            Target::Oracle { python, .. } => python,
-            Target::Candidate { .. } => unreachable!("the layout builds an oracle target"),
-        }
-    }
-
-    fn oracle_src(&self) -> &Path {
-        match &self.oracle {
-            Target::Oracle { src, .. } => src,
-            Target::Candidate { .. } => unreachable!("the layout builds an oracle target"),
-        }
-    }
-}
-
-fn runtime() -> tokio::runtime::Runtime {
-    tokio::runtime::Builder::new_multi_thread()
-        .enable_all()
-        .build()
-        .expect("tokio runtime")
-}
-
-/// Wait until the task with this prompt exists, answer it as the user would, and return its id.
-async fn answer_task(http: &reqwest::Client, base: &str, prompt: &str) -> String {
-    let deadline = Instant::now() + Duration::from_secs(30);
-    loop {
-        let body: Value = http
-            .get(format!("{base}/api/tasks"))
-            .send()
-            .await
-            .expect("list tasks")
-            .json()
-            .await
-            .expect("task list is JSON");
-        let found = body["tasks"]
-            .as_array()
-            .and_then(|tasks| tasks.iter().find(|task| task["prompt"] == prompt));
-        if let Some(task) = found {
-            let id = task["task_id"].as_str().expect("task id").to_owned();
-            let reply = http
-                .post(format!("{base}/api/tasks/{id}/submit"))
-                .header("Content-Type", "application/x-www-form-urlencoded")
-                .body(ANSWER_FORM)
-                .send()
-                .await
-                .expect("submit the answer");
-            assert!(reply.status().is_success(), "submit answered {reply:?}");
-            return id;
-        }
-        assert!(
-            Instant::now() < deadline,
-            "no task with the prompt {prompt:?} appeared on {base}"
-        );
-        tokio::time::sleep(Duration::from_millis(100)).await;
-    }
-}
 
 /// One full session of the `rmcp` client. Returns what the client saw, as JSON.
 async fn rmcp_session(fixture: &Fixture, lifecycle: Option<ClientLifecycleMode>) -> Value {
@@ -169,7 +30,7 @@ async fn rmcp_session(fixture: &Fixture, lifecycle: Option<ClientLifecycleMode>)
     command
         .env_clear()
         .envs(fixture.env())
-        .current_dir(fixture.state.path());
+        .current_dir(fixture.state());
     let log = std::fs::File::create(fixture.server_log()).expect("server log");
     let (transport, _) = TokioChildProcess::builder(command)
         .stderr(Stdio::from(log))
@@ -197,10 +58,7 @@ async fn rmcp_session(fixture: &Fixture, lifecycle: Option<ClientLifecycleMode>)
         .as_object()
         .cloned()
         .expect("object");
-    let http = reqwest::Client::builder()
-        .no_proxy()
-        .build()
-        .expect("http client");
+    let http = http_client();
     let base = fixture.web.base_url.clone();
     let (call, task_id) = tokio::join!(
         client.call_tool(
@@ -306,7 +164,7 @@ fn rmcp_client_that_insists_on_discovery_is_refused() {
     command
         .env_clear()
         .envs(fixture.env())
-        .current_dir(fixture.state.path());
+        .current_dir(fixture.state());
     let log = std::fs::File::create(fixture.server_log()).expect("server log");
     let outcome = runtime().block_on(async {
         let (transport, _) = TokioChildProcess::builder(command)
@@ -345,7 +203,7 @@ fn run_python_client(fixture: &Fixture, server: &[String]) -> Value {
     let output = StdCommand::new(fixture.python())
         .arg(&script)
         .arg(&fixture.web.base_url)
-        .arg(fixture.state.path())
+        .arg(fixture.state())
         .arg(&fixture.config)
         .args(server)
         .env_clear()
