@@ -1,0 +1,424 @@
+{
+  "routes": [
+    {
+      "path": "/",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "index"
+    },
+    {
+      "path": "/api/capabilities",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "capabilities"
+    },
+    {
+      "path": "/api/close",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "close_interface"
+    },
+    {
+      "path": "/api/config",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "get_api_config"
+    },
+    {
+      "path": "/api/events",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "sse_events"
+    },
+    {
+      "path": "/api/feedback",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "get_feedback"
+    },
+    {
+      "path": "/api/get-feedback-prompts",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "get_feedback_prompts_api"
+    },
+    {
+      "path": "/api/get-notification-config",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "get_notification_config"
+    },
+    {
+      "path": "/api/health",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "health_check"
+    },
+    {
+      "path": "/api/lease",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "renew_lease"
+    },
+    {
+      "path": "/api/lease/release",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "release_lease"
+    },
+    {
+      "path": "/api/loops",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "get_loops"
+    },
+    {
+      "path": "/api/notify-new-tasks",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "notify_new_tasks"
+    },
+    {
+      "path": "/api/reset-feedback-config",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "reset_feedback_config"
+    },
+    {
+      "path": "/api/session",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "sign_in"
+    },
+    {
+      "path": "/api/skills",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "get_skills"
+    },
+    {
+      "path": "/api/submit",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "submit_feedback"
+    },
+    {
+      "path": "/api/system/api-token-info",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "api_token_info"
+    },
+    {
+      "path": "/api/system/health",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "system_health"
+    },
+    {
+      "path": "/api/system/ios-a2hs-dismiss",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "ios_a2hs_dismiss"
+    },
+    {
+      "path": "/api/system/log-level",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "system_log_level_get"
+    },
+    {
+      "path": "/api/system/log-level",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "system_log_level_post"
+    },
+    {
+      "path": "/api/system/metrics",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "system_metrics"
+    },
+    {
+      "path": "/api/system/network-base-url-status",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "network_base_url_status"
+    },
+    {
+      "path": "/api/system/notifications/test",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "system_notifications_test"
+    },
+    {
+      "path": "/api/system/open-config-file",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "open_config_file"
+    },
+    {
+      "path": "/api/system/open-config-file/info",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "open_config_file_info"
+    },
+    {
+      "path": "/api/system/recent-logs",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "recent_logs"
+    },
+    {
+      "path": "/api/system/rotate-api-token",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "rotate_api_token"
+    },
+    {
+      "path": "/api/system/sse-stats",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "sse_stats"
+    },
+    {
+      "path": "/api/tasks",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "get_tasks"
+    },
+    {
+      "path": "/api/tasks",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "create_task"
+    },
+    {
+      "path": "/api/tasks/<task_id>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "get_task"
+    },
+    {
+      "path": "/api/tasks/<task_id>/activate",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "activate_task"
+    },
+    {
+      "path": "/api/tasks/<task_id>/close",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "close_task"
+    },
+    {
+      "path": "/api/tasks/<task_id>/extend",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "extend_task_deadline"
+    },
+    {
+      "path": "/api/tasks/<task_id>/freeze",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "freeze_task_deadline"
+    },
+    {
+      "path": "/api/tasks/<task_id>/images/<int:index>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "get_task_image"
+    },
+    {
+      "path": "/api/tasks/<task_id>/submit",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "submit_task_feedback"
+    },
+    {
+      "path": "/api/tasks/export",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "export_tasks"
+    },
+    {
+      "path": "/api/test-bark",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "test_bark_notification"
+    },
+    {
+      "path": "/api/time",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "server_time"
+    },
+    {
+      "path": "/api/update",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "update_content"
+    },
+    {
+      "path": "/api/update-feedback-config",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "update_feedback_config"
+    },
+    {
+      "path": "/api/update-language",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "update_language"
+    },
+    {
+      "path": "/api/update-notification-config",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "update_notification_config"
+    },
+    {
+      "path": "/apidocs",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "swagger_disabled_apidocs_no_slash"
+    },
+    {
+      "path": "/apidocs/",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "swagger_disabled_apidocs"
+    },
+    {
+      "path": "/favicon.ico",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "favicon"
+    },
+    {
+      "path": "/fonts/<filename>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "serve_fonts"
+    },
+    {
+      "path": "/icons/<filename>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "serve_icons"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "serve_webmanifest"
+    },
+    {
+      "path": "/notification-service-worker.js",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "serve_notification_service_worker"
+    },
+    {
+      "path": "/offline.html",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "serve_offline_html"
+    },
+    {
+      "path": "/sounds/<filename>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "serve_sounds"
+    },
+    {
+      "path": "/static/<path:filename>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "static"
+    },
+    {
+      "path": "/static/css/<filename>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "serve_css"
+    },
+    {
+      "path": "/static/js/<filename>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "serve_js"
+    },
+    {
+      "path": "/static/locales/<filename>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "serve_locales"
+    },
+    {
+      "path": "/static/lottie/<filename>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "serve_lottie"
+    }
+  ]
+}
