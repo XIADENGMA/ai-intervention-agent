@@ -6,4 +6,6 @@
 
 // The composer slice: drafts, byte counter, slash menu, shortcuts, translations and the rules of
 // the image and settings widgets. `jscompat` holds the JavaScript rules that they share.
+pub mod bytes;
+pub mod intl;
 pub mod jscompat;
