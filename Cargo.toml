@@ -37,6 +37,7 @@ regex = "1"
 sha2 = "0.11"
 flate2 = "1"
 unicode-general-category = "1"
+unicode-normalization = "0.1"
 
 # Native: runtime, web, MCP
 tokio = { version = "1", features = ["full"] }
@@ -46,6 +47,7 @@ axum = { version = "0.8", features = ["macros", "multipart"] }
 tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.7", features = ["cors", "compression-full", "trace", "set-header"] }
 hmac = "0.13"
+idna = "1"
 if-addrs = "0.15"
 minijinja = { version = "3", default-features = false, features = ["std_collections"] }
 percent-encoding = "2"
