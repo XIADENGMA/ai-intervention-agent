@@ -7,6 +7,8 @@
 //! front of the tag, so the line is not an HTML block, and it ends the paragraph where `marked`
 //! did. The marker is taken out of the tree again in `markdown::tree_pass`.
 
+use crate::jstext;
+
 /// The block-level tag names of the HTML block rule of CommonMark, which `marked` shares.
 const BLOCK_TAGS: &[&str] = &[
     "address",
@@ -224,7 +226,8 @@ impl State {
 
     /// Whether `marked` ended the paragraph, the quote or the list item before this line. A line
     /// that is indented as far as the text of a list item belongs to the item, which reads it as
-    /// text. A line with less indentation ends the item when it starts HTML.
+    /// text. A line with less indentation ends the item when it starts HTML, in any case. The
+    /// test for a paragraph or a quote reads the names of tags in lower case only.
     fn interrupts(&self, prefix: &Prefix, content: &str, line_indent: usize) -> bool {
         if prefix.list_content.is_some() {
             return false;
@@ -232,9 +235,9 @@ impl State {
         if prefix.quotes == 0
             && let Some(width) = self.item_width
         {
-            return line_indent < width && interrupts_paragraph(content);
+            return line_indent < width && interrupts_paragraph(content, true);
         }
-        interrupts_paragraph(content)
+        interrupts_paragraph(content, false)
     }
 }
 
@@ -403,13 +406,25 @@ fn starts_tag(content: &str) -> bool {
 }
 
 /// The lines that `marked` does not continue a paragraph with: the start conditions of the
-/// first six kinds of HTML block.
-fn interrupts_paragraph(content: &str) -> bool {
-    let lower = content.to_ascii_lowercase();
-    if lower.starts_with("<!--") || lower.starts_with("<?") || lower.starts_with("<![cdata[") {
+/// first six kinds of HTML block. `ignore_case` is the test that ends a list item. The test of
+/// a paragraph has no such flag in `marked`, so `<DIV>` and `<![cdata[` do not end one there.
+fn interrupts_paragraph(content: &str, ignore_case: bool) -> bool {
+    let folded;
+    let line = if ignore_case {
+        folded = content.to_ascii_lowercase();
+        folded.as_str()
+    } else {
+        content
+    };
+    let cdata = if ignore_case {
+        "<![cdata["
+    } else {
+        "<![CDATA["
+    };
+    if line.starts_with("<!--") || line.starts_with("<?") || line.starts_with(cdata) {
         return true;
     }
-    if let Some(rest) = lower.strip_prefix("<!")
+    if let Some(rest) = line.strip_prefix("<!")
         && rest
             .bytes()
             .next()
@@ -418,16 +433,16 @@ fn interrupts_paragraph(content: &str) -> bool {
         return true;
     }
     for raw in ["<script", "<pre", "<style", "<textarea"] {
-        if let Some(rest) = lower.strip_prefix(raw)
+        if let Some(rest) = line.strip_prefix(raw)
             && rest
                 .chars()
                 .next()
-                .is_none_or(|next| next.is_whitespace() || next == '>')
+                .is_none_or(|next| jstext::is_space(next) || next == '>')
         {
             return true;
         }
     }
-    let Some(rest) = lower.strip_prefix("</").or_else(|| lower.strip_prefix('<')) else {
+    let Some(rest) = line.strip_prefix("</").or_else(|| line.strip_prefix('<')) else {
         return false;
     };
     let name_length = rest.bytes().take_while(u8::is_ascii_alphanumeric).count();
