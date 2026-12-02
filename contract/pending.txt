@@ -1,1 +1,31 @@
 # Scenarios the Rust server may still fail. One per line. A scenario that passes must be removed.
+# Each entry has a one-line reason above it.
+
+# Needs the config loader. The web command reads no config file yet, so the page never sees the setting.
+pages_index_ios_dismissed
+# Needs the config loader. The web command reads no config file yet, so the page never sees the setting.
+pages_index_language_en
+# Needs the config loader. The web command reads no config file yet, so the page never sees the setting.
+pages_index_language_unlisted
+# Needs the config loader. The web command reads no config file yet, so the page never sees the setting.
+pages_index_language_zh_cn
+# Needs the config loader. The web command reads no config file yet, so the page never sees the setting.
+pages_index_language_zh_tw
+# Needs the web core. Python sends an empty CSP nonce on a 429, because the limiter hook runs before the nonce hook.
+pages_index_rate_limit
+# Needs the web core. The 404 and 405 pages belong to it, and the file routes answer without a body.
+pages_index_wrong_method
+# Needs the config loader. The web command reads no config file yet, so the page never sees the setting.
+pages_index_zh_cn_ios_dismissed
+# Needs the web core. The 404 and 405 pages, and the decoding of the request path before routing.
+pages_offline_errors
+# Needs the web core. The 404 page for a missing file.
+static_missing
+# Needs the web core. The decoding of the request path before routing, and the 404 page.
+static_raw_paths
+# Needs the web core. The trusted host check runs before the redirect for a doubled slash.
+static_redirects
+# Needs the web core. The trusted host check refuses the request before any file is read.
+static_untrusted_host
+# Needs the web core. The 405 page.
+static_wrong_method

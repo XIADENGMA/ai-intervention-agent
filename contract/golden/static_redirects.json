@@ -458,178 +458,12 @@
       }
     },
     {
-      "step": "post-css",
-      "request": {
-        "method": "POST",
-        "path": "/static//css/prism.css"
-      },
-      "response": {
-        "status": 405,
-        "headers": [
-          "access-control-allow-origin: http://127.0.0.1:<port>",
-          "allow: get, head, options",
-          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
-          "content-type: text/html; charset=utf-8",
-          "cross-origin-opener-policy: same-origin",
-          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
-          "referrer-policy: strict-origin-when-cross-origin",
-          "vary: accept-encoding, origin",
-          "x-content-type-options: nosniff",
-          "x-frame-options: DENY",
-          "x-xss-protection: 0"
-        ],
-        "body": {
-          "kind": "text",
-          "text": "<!doctype html>\n<html lang=en>\n<title>405 Method Not Allowed</title>\n<h1>Method Not Allowed</h1>\n<p>The method is not allowed for the requested URL.</p>\n"
-        }
-      }
-    },
-    {
-      "step": "put-css",
-      "request": {
-        "method": "PUT",
-        "path": "/static//css/prism.css"
-      },
-      "response": {
-        "status": 405,
-        "headers": [
-          "access-control-allow-origin: http://127.0.0.1:<port>",
-          "allow: get, head, options",
-          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
-          "content-type: text/html; charset=utf-8",
-          "cross-origin-opener-policy: same-origin",
-          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
-          "referrer-policy: strict-origin-when-cross-origin",
-          "vary: accept-encoding, origin",
-          "x-content-type-options: nosniff",
-          "x-frame-options: DENY",
-          "x-xss-protection: 0"
-        ],
-        "body": {
-          "kind": "text",
-          "text": "<!doctype html>\n<html lang=en>\n<title>405 Method Not Allowed</title>\n<h1>Method Not Allowed</h1>\n<p>The method is not allowed for the requested URL.</p>\n"
-        }
-      }
-    },
-    {
-      "step": "delete-css",
-      "request": {
-        "method": "DELETE",
-        "path": "/static//css/prism.css"
-      },
-      "response": {
-        "status": 405,
-        "headers": [
-          "access-control-allow-origin: http://127.0.0.1:<port>",
-          "allow: get, head, options",
-          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
-          "content-type: text/html; charset=utf-8",
-          "cross-origin-opener-policy: same-origin",
-          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
-          "referrer-policy: strict-origin-when-cross-origin",
-          "vary: accept-encoding, origin",
-          "x-content-type-options: nosniff",
-          "x-frame-options: DENY",
-          "x-xss-protection: 0"
-        ],
-        "body": {
-          "kind": "text",
-          "text": "<!doctype html>\n<html lang=en>\n<title>405 Method Not Allowed</title>\n<h1>Method Not Allowed</h1>\n<p>The method is not allowed for the requested URL.</p>\n"
-        }
-      }
-    },
-    {
-      "step": "patch-css",
-      "request": {
-        "method": "PATCH",
-        "path": "/static//css/prism.css"
-      },
-      "response": {
-        "status": 405,
-        "headers": [
-          "access-control-allow-origin: http://127.0.0.1:<port>",
-          "allow: get, head, options",
-          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
-          "content-type: text/html; charset=utf-8",
-          "cross-origin-opener-policy: same-origin",
-          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
-          "referrer-policy: strict-origin-when-cross-origin",
-          "vary: accept-encoding, origin",
-          "x-content-type-options: nosniff",
-          "x-frame-options: DENY",
-          "x-xss-protection: 0"
-        ],
-        "body": {
-          "kind": "text",
-          "text": "<!doctype html>\n<html lang=en>\n<title>405 Method Not Allowed</title>\n<h1>Method Not Allowed</h1>\n<p>The method is not allowed for the requested URL.</p>\n"
-        }
-      }
-    },
-    {
-      "step": "host",
+      "step": "host-localhost",
       "request": {
         "method": "GET",
         "path": "/static//css/prism.css",
         "headers": {
-          "Host": "example.test:8080"
-        }
-      },
-      "response": {
-        "status": 400,
-        "headers": [
-          "access-control-allow-origin: http://127.0.0.1:<port>",
-          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
-          "content-type: text/html; charset=utf-8",
-          "cross-origin-opener-policy: same-origin",
-          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
-          "referrer-policy: strict-origin-when-cross-origin",
-          "vary: accept-encoding, origin",
-          "x-content-type-options: nosniff",
-          "x-frame-options: DENY",
-          "x-xss-protection: 0"
-        ],
-        "body": {
-          "kind": "text",
-          "text": "<!doctype html>\n<html lang=en>\n<title>400 Bad Request</title>\n<h1>Bad Request</h1>\n<p>Host &#39;example.test:8080&#39; is not trusted.</p>\n"
-        }
-      }
-    },
-    {
-      "step": "host-no-port",
-      "request": {
-        "method": "GET",
-        "path": "/static//css/prism.css",
-        "headers": {
-          "Host": "example.test"
-        }
-      },
-      "response": {
-        "status": 400,
-        "headers": [
-          "access-control-allow-origin: http://127.0.0.1:<port>",
-          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
-          "content-type: text/html; charset=utf-8",
-          "cross-origin-opener-policy: same-origin",
-          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
-          "referrer-policy: strict-origin-when-cross-origin",
-          "vary: accept-encoding, origin",
-          "x-content-type-options: nosniff",
-          "x-frame-options: DENY",
-          "x-xss-protection: 0"
-        ],
-        "body": {
-          "kind": "text",
-          "text": "<!doctype html>\n<html lang=en>\n<title>400 Bad Request</title>\n<h1>Bad Request</h1>\n<p>Host &#39;example.test&#39; is not trusted.</p>\n"
-        }
-      }
-    },
-    {
-      "step": "host-ipv6",
-      "request": {
-        "method": "GET",
-        "path": "/static//css/prism.css",
-        "headers": {
-          "Host": "[::1]:8080"
+          "Host": "localhost:<port>"
         }
       },
       "response": {
@@ -639,7 +473,7 @@
           "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
           "content-type: text/html; charset=utf-8",
           "cross-origin-opener-policy: same-origin",
-          "location: http://[::1]:8080/static/css/prism.css",
+          "location: http://localhost:<port>/static/css/prism.css",
           "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
           "referrer-policy: strict-origin-when-cross-origin",
           "vary: accept-encoding, origin",
@@ -649,7 +483,97 @@
         ],
         "body": {
           "kind": "text",
-          "text": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"http://[::1]:8080/static/css/prism.css\">http://[::1]:8080/static/css/prism.css</a>. If not, click the link.\n"
+          "text": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"http://localhost:<port>/static/css/prism.css\">http://localhost:<port>/static/css/prism.css</a>. If not, click the link.\n"
+        }
+      }
+    },
+    {
+      "step": "host-localhost-bare",
+      "request": {
+        "method": "GET",
+        "path": "/static//css/prism.css",
+        "headers": {
+          "Host": "localhost"
+        }
+      },
+      "response": {
+        "status": 308,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "location: http://localhost/static/css/prism.css",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"http://localhost/static/css/prism.css\">http://localhost/static/css/prism.css</a>. If not, click the link.\n"
+        }
+      }
+    },
+    {
+      "step": "host-loopback-bare",
+      "request": {
+        "method": "GET",
+        "path": "/static//css/prism.css",
+        "headers": {
+          "Host": "127.0.0.1"
+        }
+      },
+      "response": {
+        "status": 308,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "location: http://127.0.0.1/static/css/prism.css",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"http://127.0.0.1/static/css/prism.css\">http://127.0.0.1/static/css/prism.css</a>. If not, click the link.\n"
+        }
+      }
+    },
+    {
+      "step": "host-ipv6",
+      "request": {
+        "method": "GET",
+        "path": "/static//css/prism.css",
+        "headers": {
+          "Host": "[::1]:<port>"
+        }
+      },
+      "response": {
+        "status": 308,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "location: http://[::1]:<port>/static/css/prism.css",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"http://[::1]:<port>/static/css/prism.css\">http://[::1]:<port>/static/css/prism.css</a>. If not, click the link.\n"
         }
       }
     },
@@ -659,7 +583,7 @@
         "method": "GET",
         "path": "/static//css/prism.css",
         "headers": {
-          "Host": "EXAMPLE.test"
+          "Host": "LOCALHOST:<port>"
         }
       },
       "response": {
@@ -678,36 +602,7 @@
         ],
         "body": {
           "kind": "text",
-          "text": "<!doctype html>\n<html lang=en>\n<title>400 Bad Request</title>\n<h1>Bad Request</h1>\n<p>Host &#39;EXAMPLE.test&#39; is not trusted.</p>\n"
-        }
-      }
-    },
-    {
-      "step": "host-empty",
-      "request": {
-        "method": "GET",
-        "path": "/static//css/prism.css",
-        "headers": {
-          "Host": ""
-        }
-      },
-      "response": {
-        "status": 400,
-        "headers": [
-          "access-control-allow-origin: http://127.0.0.1:<port>",
-          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
-          "content-type: text/html; charset=utf-8",
-          "cross-origin-opener-policy: same-origin",
-          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
-          "referrer-policy: strict-origin-when-cross-origin",
-          "vary: accept-encoding, origin",
-          "x-content-type-options: nosniff",
-          "x-frame-options: DENY",
-          "x-xss-protection: 0"
-        ],
-        "body": {
-          "kind": "text",
-          "text": "<!doctype html>\n<html lang=en>\n<title>400 Bad Request</title>\n<h1>Bad Request</h1>\n<p>Host &#39;&#39; is not trusted.</p>\n"
+          "text": "<!doctype html>\n<html lang=en>\n<title>400 Bad Request</title>\n<h1>Bad Request</h1>\n<p>Host &#39;LOCALHOST:<port>&#39; is not trusted.</p>\n"
         }
       }
     },
@@ -739,6 +634,37 @@
         "body": {
           "kind": "text",
           "text": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"http://127.0.0.1:<port>/static/css/prism.css\">http://127.0.0.1:<port>/static/css/prism.css</a>. If not, click the link.\n"
+        }
+      }
+    },
+    {
+      "step": "query-host",
+      "request": {
+        "method": "GET",
+        "path": "/icons//icon.svg?v=1",
+        "headers": {
+          "Host": "localhost:<port>"
+        }
+      },
+      "response": {
+        "status": 308,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "location: http://localhost:<port>/icons/icon.svg?v=1",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"http://localhost:<port>/icons/icon.svg?v=1\">http://localhost:<port>/icons/icon.svg?v=1</a>. If not, click the link.\n"
         }
       }
     }
