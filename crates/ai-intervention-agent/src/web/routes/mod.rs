@@ -12,7 +12,8 @@ use axum::Router;
 use axum::handler::Handler;
 use axum::routing::{MethodRouter, get as axum_get};
 
-use super::limiter::{Policy, limited};
+use super::limiter::{Policy, limited, limited_if};
+use super::probe::Accepts;
 use super::state::AppState;
 
 /// All routes of the Web UI server.
@@ -34,4 +35,14 @@ where
     T: 'static,
 {
     limited(axum_get(handler), policy)
+}
+
+/// A GET route for a pattern that takes paths which Flask's rules do not. `accepts` says which
+/// ones Flask would route.
+pub(crate) fn get_if<H, T>(handler: H, policy: Policy, accepts: Accepts) -> MethodRouter<AppState>
+where
+    H: Handler<T, AppState>,
+    T: 'static,
+{
+    limited_if(axum_get(handler), policy, accepts)
 }

@@ -13,7 +13,8 @@ use crate::pycompat::decimal_digit;
 use crate::web::environ::RequestFacts;
 use crate::web::errors;
 use crate::web::limiter::Policy;
-use crate::web::routes::get;
+use crate::web::probe::Candidate;
+use crate::web::routes::get_if;
 use crate::web::state::AppState;
 
 pub(super) const PATH: &str = "/api/tasks/{task_id}/images/{index}";
@@ -22,7 +23,17 @@ pub(super) const PATH: &str = "/api/tasks/{task_id}/images/{index}";
 const MAX_INDEX_DIGITS: usize = 4300;
 
 pub(super) fn route() -> MethodRouter<AppState> {
-    get(get_task_image, Policy::Per("300 per minute"))
+    get_if(get_task_image, Policy::Per("300 per minute"), has_rule)
+}
+
+/// Whether Flask has a rule for the path: `<task_id>` takes one character or more, and
+/// `<int:index>` takes digits. Without a rule the answer is the 404 of a path that does not
+/// exist, with no rate-limit headers.
+fn has_rule(candidate: &Candidate<'_>) -> bool {
+    match (candidate.param("task_id"), candidate.param("index")) {
+        (Some(task_id), Some(index)) => image_index(task_id, index).is_some(),
+        _ => false,
+    }
 }
 
 /// The image that the two path segments name, when Flask has a route for the path. A path that

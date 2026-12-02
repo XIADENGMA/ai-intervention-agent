@@ -1,6 +1,6 @@
 //! The Web UI server.
 //!
-//! `pipeline` is the outermost layer. It does what Flask does around a view: the hooks before it
+//! `pipeline` is the outermost layer, and `probe` is how it asks a route what Flask would do. It does what Flask does around a view: the hooks before it
 //! (rate limit, access list, cross-origin check, token wall), the routing errors, and the hooks
 //! after it (security headers, rate-limit headers, `Vary`, CORS). `routes` holds one module per
 //! route group. The rest is what the pipeline is made of: `access`, `hosts`, `origin` and
@@ -28,6 +28,7 @@ pub mod net;
 pub mod origin;
 pub mod pages;
 mod pipeline;
+pub mod probe;
 pub mod routes;
 pub mod settings;
 pub mod sse;

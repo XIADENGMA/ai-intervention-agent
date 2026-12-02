@@ -2,22 +2,21 @@
 //!
 //! Flask finds the endpoint of a request on the decoded path, so a `%2F` is a slash and a doubled
 //! slash earns a redirect. Axum matches the raw path, and its catch-all also takes a rest that
-//! starts with a slash. Each pattern below only says which requests reach this module.
-//! [`dispatch`] then asks [`routing::route`], which is the Flask URL map written out, what the
-//! request means. The answer is a [`Sent`], and the compression hook of the Python server runs on
-//! it before it becomes a response.
+//! starts with a slash. Each pattern below only says which requests reach this module, and
+//! [`has_rule`] asks [`routing::route`], which is the Flask URL map written out, whether Flask
+//! would route the path as it is. [`dispatch`] then reads the endpoint from the same map. The
+//! answer is a [`Sent`], and the compression hook of the Python server runs on it before it
+//! becomes a response.
 //!
 //! The request pipeline of the web core stands in front of these routes. It answers `OPTIONS`, a
-//! wrong method, a path that no pattern takes, an untrusted host and every error page, and it sets
-//! the cache lifetime of the static prefixes, as the `after_request` hook of Python does. A route
-//! here serves `GET` and `HEAD`. The Python routes are exempt from the rate limit, and so are
-//! these.
+//! wrong method, a path that no rule takes, the 308 of a path with doubled slashes, an untrusted
+//! host and every error page, and it sets the cache lifetime of the static prefixes, as the
+//! `after_request` hook of Python does. A route here serves `GET` and `HEAD`. The Python routes
+//! are exempt from the rate limit, and so are these.
 
 use axum::Router;
-use axum::body::Bytes;
 use axum::extract::{Extension, Request, State};
 use axum::http::request::Parts;
-use axum::http::{Method, StatusCode, header};
 use axum::response::Response;
 use axum::routing::{MethodRouter, get as axum_get};
 
@@ -28,7 +27,8 @@ use crate::assets::serve::{self, Ask, SendError, Sent};
 use crate::assets::{compress, negotiate};
 use crate::web::environ::RequestFacts;
 use crate::web::errors;
-use crate::web::limiter::{Policy, limited};
+use crate::web::limiter::{Policy, limited_if};
+use crate::web::probe::Candidate;
 use crate::web::state::AppState;
 
 /// What the patterns below send here. `{*rest}` takes one or more characters, the way Flask's
@@ -45,9 +45,6 @@ const PATTERNS: [&str; 7] = [
     "/static/{*rest}",
 ];
 
-/// The methods that Flask lists for every rule: `GET`, plus the two it adds.
-const ALLOW: [&str; 3] = ["GET", "HEAD", "OPTIONS"];
-
 pub fn routes() -> Router<AppState> {
     PATTERNS.iter().fold(Router::new(), |router, pattern| {
         router.route(pattern, file_route(Policy::Exempt))
@@ -58,7 +55,14 @@ pub fn routes() -> Router<AppState> {
 /// The pipeline learns the methods of a route from the router, and a handler for `OPTIONS` would
 /// hide `GET` from it.
 pub(super) fn file_route(policy: Policy) -> MethodRouter<AppState> {
-    limited(axum_get(dispatch), policy)
+    limited_if(axum_get(dispatch), policy, has_rule)
+}
+
+/// Whether Flask's URL map routes the path to a file endpoint as it is. A path that only routes
+/// after its slashes are merged is for the pipeline to redirect, and a path that no rule takes is
+/// its 404. The patterns of axum take both.
+fn has_rule(candidate: &Candidate<'_>) -> bool {
+    matches!(routing::route(candidate.path, true), Routed::Found { .. })
 }
 
 async fn dispatch(
@@ -70,27 +74,18 @@ async fn dispatch(
     respond(&state, &facts, &parts)
 }
 
-/// The answer to one request.
+/// The answer to one request. The pipeline sends only the paths that Flask routes to a file
+/// endpoint (see [`has_rule`]), so any other path is a 404 here as a guard.
 fn respond(state: &AppState, facts: &RequestFacts, parts: &Parts) -> Response {
     let view = &facts.view;
     let ask = Ask::from_request(&parts.method, &parts.headers);
-    let method_ok = matches!(parts.method, Method::GET | Method::HEAD | Method::OPTIONS);
-
-    let sent = match routing::route(&view.path, method_ok) {
-        Routed::Found { endpoint, filename } => {
-            match endpoint_answer(state, facts, endpoint, &filename, &ask) {
-                Ok(sent) => sent,
-                Err(error) => return failure(error, facts, &ask),
-            }
-        }
-        Routed::Redirect { path } => redirect(state, parts, &ask, &path, &view.query),
-        Routed::NotFound => return failure(SendError::NotFound, facts, &ask),
-        Routed::MethodNotAllowed => {
-            let allowed = ALLOW.map(str::to_owned);
-            return errors::method_not_allowed(&view.path, view.header("accept"), &allowed);
-        }
+    let Routed::Found { endpoint, filename } = routing::route(&view.path, true) else {
+        return failure(SendError::NotFound, facts, &ask);
     };
-    compress::after_request(sent, &ask).into_response()
+    match endpoint_answer(state, facts, endpoint, &filename, &ask) {
+        Ok(sent) => compress::after_request(sent, &ask).into_response(),
+        Err(error) => failure(error, facts, &ask),
+    }
 }
 
 /// The answer to a file that could not be sent. The error pages belong to the web core. A 416
@@ -107,20 +102,6 @@ fn failure(error: SendError, facts: &RequestFacts, ask: &Ask) -> Response {
         }
         SendError::Render => errors::internal_server_error(),
     }
-}
-
-/// Werkzeug's 308 to the path with its doubled slashes merged.
-fn redirect(state: &AppState, parts: &Parts, ask: &Ask, target: &str, query: &str) -> Sent {
-    let host = serve::header_text(&parts.headers, &header::HOST);
-    let fallback = format!("{}:{}", state.host, state.port);
-    let (url, location) = routing::redirect_location(host.as_deref(), &fallback, target, query);
-    let page = routing::redirect_page(&url);
-    let mut sent = Sent::new(StatusCode::PERMANENT_REDIRECT, ask.head);
-    sent.set("content-type", "text/html; charset=utf-8");
-    sent.set("location", &location);
-    sent.set("content-length", &page.len().to_string());
-    sent.body = Bytes::from(page);
-    sent
 }
 
 fn endpoint_answer(
@@ -284,6 +265,7 @@ mod tests {
     use std::sync::Arc;
 
     use axum::body::to_bytes;
+    use axum::http::{Method, StatusCode, header};
 
     use super::*;
     use crate::config::Config;
@@ -364,14 +346,6 @@ mod tests {
     }
 
     #[test]
-    fn a_method_without_a_rule_is_a_405_that_lists_the_three_methods() {
-        let (facts, parts) = request("POST", "/static/css/main.css", None);
-        let response = respond(&state(), &facts, &parts);
-        assert_eq!(response.status(), StatusCode::METHOD_NOT_ALLOWED);
-        assert_eq!(response.headers()[header::ALLOW], "GET, HEAD, OPTIONS");
-    }
-
-    #[test]
     fn a_path_that_no_rule_takes_is_a_404() {
         let (facts, parts) = request("GET", "/static/", None);
         let response = respond(&state(), &facts, &parts);
@@ -380,7 +354,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_head_request_keeps_the_length_of_the_page_and_loses_the_body() {
-        let target = "/static//css/main.css";
+        let target = "/static/css/main.css";
         let (facts, parts) = request("GET", target, None);
         let get = respond(&state(), &facts, &parts);
         let length = get.headers()[header::CONTENT_LENGTH].clone();
@@ -392,16 +366,5 @@ mod tests {
         assert_eq!(head.headers()[header::CONTENT_LENGTH], length);
         let body = to_bytes(head.into_body(), usize::MAX).await.expect("body");
         assert!(body.is_empty());
-    }
-
-    #[test]
-    fn a_doubled_slash_after_a_prefix_is_a_308_to_the_merged_path() {
-        let (facts, parts) = request("GET", "/static//css/main.css?v=1", None);
-        let response = respond(&state(), &facts, &parts);
-        assert_eq!(response.status(), StatusCode::PERMANENT_REDIRECT);
-        assert_eq!(
-            response.headers()[header::LOCATION],
-            "http://127.0.0.1:18765/static/css/main.css?v=1"
-        );
     }
 }
