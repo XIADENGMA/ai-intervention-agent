@@ -169,12 +169,27 @@ impl AppState {
 
     /// [`for_tests`](Self::for_tests) on a clock that the test keeps, to move time.
     pub fn for_tests_with_clock(clock: Arc<ManualClock>) -> Self {
+        Self::build_for_tests(TEST_HOST, TEST_PORT, Config::default(), clock)
+    }
+
+    /// [`for_tests`](Self::for_tests) on the address and with the settings that a recorded
+    /// scenario names.
+    pub fn for_tests_on(host: &str, port: u16, config: Config) -> Self {
+        Self::build_for_tests(
+            host,
+            port,
+            config,
+            Arc::new(ManualClock::new(TEST_START_UNIX_SECONDS)),
+        )
+    }
+
+    fn build_for_tests(host: &str, port: u16, config: Config, clock: Arc<ManualClock>) -> Self {
         let dir = tempfile::tempdir().expect("the operating system gives a temporary directory");
         let clock: Arc<dyn Clock> = clock;
         let tasks = Arc::new(TaskQueue::in_data_dir(
             DEFAULT_MAX_TASKS,
             dir.path(),
-            NonZeroU16::new(TEST_PORT),
+            NonZeroU16::new(port),
             Arc::clone(&clock),
         ));
         let notifier = Arc::new(NotificationManager::new(
@@ -183,9 +198,9 @@ impl AppState {
             Some(dir.path()),
         ));
         let state = Self::with_parts(
-            TEST_HOST.to_owned(),
-            TEST_PORT,
-            Arc::new(ConfigHandle::new(Config::default())),
+            host.to_owned(),
+            port,
+            Arc::new(ConfigHandle::new(config)),
             WebSettings::default(),
             clock,
             Arc::new(FixedCards::default()),

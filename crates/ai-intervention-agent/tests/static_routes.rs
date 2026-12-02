@@ -8,11 +8,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read;
 use std::path::PathBuf;
-use std::sync::Arc;
 
 use ai_intervention_agent::assets::embedded::Root;
 use ai_intervention_agent::assets::routing;
-use ai_intervention_agent::config::ConfigHandle;
+use ai_intervention_agent::config::Config;
 use ai_intervention_agent::web::{self, AppState};
 use aiia_contract::vectors;
 use axum::Router;
@@ -81,11 +80,7 @@ impl Reply {
 }
 
 fn app() -> Router {
-    let state = AppState::new(
-        "127.0.0.1".to_owned(),
-        18765,
-        Arc::new(ConfigHandle::default()),
-    );
+    let state = AppState::for_tests_on("127.0.0.1", 18765, Config::default());
     web::app(state)
 }
 
