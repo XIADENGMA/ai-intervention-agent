@@ -6,10 +6,12 @@
 use std::path::{Path, PathBuf};
 
 use ai_intervention_agent::mcp::local_images::Reason;
+use ai_intervention_agent::mcp::local_images::prepare::Prepared;
 use ai_intervention_agent::mcp::local_images::scan::Ref;
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 
 /// What stands for the folder of a tree in a recorded case and in a recorded result.
 pub const ROOT: &str = "<root>";
@@ -48,6 +50,21 @@ pub fn reason_name(reason: Reason) -> &'static str {
 /// Lower-case hexadecimal, as `hexdigest()` writes it.
 pub fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+/// What the recorders write about the result of `prepare_prompt_images`: the prompt, the images
+/// as `[mime_type, size, sha256]`, and the references that were skipped with the name of the
+/// reason. The folder of the tree is `<root>` in the prompt and in a reference.
+pub fn result_of(prepared: &Prepared, root: &Path) -> Value {
+    json!({
+        "prompt": blur(&prepared.prompt, root),
+        "images": prepared.images.iter().map(|image| {
+            json!([image.mime_type, image.data.len(), hex(&Sha256::digest(&image.data))])
+        }).collect::<Vec<_>>(),
+        "skipped": prepared.skipped.iter().map(|skipped| {
+            json!([blur(&skipped.reference, root), reason_name(skipped.reason)])
+        }).collect::<Vec<_>>(),
+    })
 }
 
 /// A reference as the recorders write it:

@@ -11,30 +11,15 @@
 mod local_images_support;
 
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use ai_intervention_agent::mcp::local_images::encode::encode_prompt_images;
-use ai_intervention_agent::mcp::local_images::prepare::{Prepared, prepare_prompt_images};
+use ai_intervention_agent::mcp::local_images::prepare::prepare_prompt_images;
 use ai_intervention_agent::mcp::local_images::read::RealDisk;
 use aiia_contract::vectors::{self, Replay};
 use aiia_types::PromptImage;
-use local_images_support::{
-    blur, build_tree, bytes_of, fill, fresh_root, hex, reason_name, set, text,
-};
+use local_images_support::{build_tree, bytes_of, fill, fresh_root, result_of, set, text};
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
-
-fn result_of(prepared: &Prepared, root: &Path) -> Value {
-    json!({
-        "prompt": blur(&prepared.prompt, root),
-        "images": prepared.images.iter().map(|image| {
-            json!([image.mime_type, image.data.len(), hex(&Sha256::digest(&image.data))])
-        }).collect::<Vec<_>>(),
-        "skipped": prepared.skipped.iter().map(|skipped| {
-            json!([blur(&skipped.reference, root), reason_name(skipped.reason)])
-        }).collect::<Vec<_>>(),
-    })
-}
 
 /// Run the cases of one tree. A case that reads the file that nobody may open is left out when
 /// this process may open it, which is the case for the superuser.
