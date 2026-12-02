@@ -31,16 +31,12 @@ from ai_intervention_agent import config_manager, i18n  # noqa: E402
 
 data: dict = {}
 
-# ---------------------------------------------------------------- constants and catalogs
-
 data["constants"] = {
     "SUPPORTED_LANGS": list(i18n.SUPPORTED_LANGS),
     "DEFAULT_LANG": i18n.DEFAULT_LANG,
     "POSIX_LANG_VARS": list(i18n._POSIX_LANG_VARS),
 }
 data["catalog"] = {lang: list(table.items()) for lang, table in i18n._MESSAGES.items()}
-
-# ---------------------------------------------------------------- language tags
 
 TAGS = [
     "",
@@ -145,8 +141,6 @@ data["normalize_lang"] = [{"in": s, "out": i18n.normalize_lang(s)} for s in lang
 data["supported_lang"] = [
     {"in": s, "out": i18n._supported_lang(s)} for s in lang_inputs
 ]
-
-# ---------------------------------------------------------------- Accept-Language
 
 ACCEPT_TAGS = [
     "en",
@@ -279,8 +273,6 @@ data["preferred_request_lang"] = [
     {"in": a, "out": i18n._preferred_request_lang(a)} for a in accepts
 ]
 
-# ---------------------------------------------------------------- detect_request_lang
-
 
 class _FakeConfig:
     def __init__(self, language):
@@ -322,8 +314,6 @@ for accept, configured in itertools.product(detect_accepts, CONFIGS):
     detect.append({"accept": accept, "configured": configured, "out": out})
 data["detect_request_lang"] = detect
 
-# ---------------------------------------------------------------- Windows LANGID
-
 langids = [
     *list(range(0, 65536, 1)),
     -1,
@@ -337,8 +327,6 @@ langids = [
 data["lang_from_windows_langid"] = [
     {"in": n, "out": i18n._lang_from_windows_langid(n)} for n in langids
 ]
-
-# ---------------------------------------------------------------- macOS property lists
 
 
 def b64(raw: bytes) -> str:
@@ -811,8 +799,6 @@ data["macos_languages"] = [
     for kind, raw in plist_cases
 ]
 
-# ---------------------------------------------------------------- detect_system_lang
-
 ENV_VALUES = [
     None,
     "",
@@ -894,8 +880,6 @@ for platform in ("darwin", "linux", "win32", "freebsd13"):
             )
 data["detect_system_lang"] = system
 
-# ---------------------------------------------------------------- resolve_lang
-
 resolve = []
 for configured in (
     None,
@@ -922,8 +906,6 @@ for configured in (
             out = i18n.resolve_lang(configured)
         resolve.append({"configured": configured, "system": system_lang, "out": out})
 data["resolve_lang"] = resolve
-
-# ---------------------------------------------------------------- get_locale_message
 
 keys = list(i18n._MESSAGES["en"].keys())
 unknown_keys = [
