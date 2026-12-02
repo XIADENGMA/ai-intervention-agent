@@ -515,10 +515,10 @@ def run_scenario(spec: dict[str, Any]) -> dict[str, Any]:
         if config.bark_enabled:
             manager._update_bark_provider()
         manager._inflight_seen_at_startup = manager._load_persisted_inflight_events()
+        registered: dict[str, FakeProvider] = {}
         for name, script in spec.get("providers", {}).items():
-            manager.register_provider(
-                NotificationType(name), FakeProvider(name, script, logged=True)
-            )
+            registered[name] = FakeProvider(name, script, logged=True)
+            manager.register_provider(NotificationType(name), registered[name])
         for name in spec.get("callbacks", []):
             if name.startswith("raising:"):
                 manager.add_callback(name.removeprefix("raising:"), raising_callback)
@@ -561,9 +561,12 @@ def run_scenario(spec: dict[str, Any]) -> dict[str, Any]:
                 manager.update_config_without_save(**python_updates(step["set"]))
                 return {"config": section_of(manager.config)}
             if op == "register":
+                if not step.get("again"):
+                    registered[step["type"]] = FakeProvider(
+                        step["type"], step.get("script"), logged=True
+                    )
                 manager.register_provider(
-                    NotificationType(step["type"]),
-                    FakeProvider(step["type"], step.get("script"), logged=True),
+                    NotificationType(step["type"]), registered[step["type"]]
                 )
                 return None
             if op == "shutdown":
@@ -592,6 +595,7 @@ def run_scenario(spec: dict[str, Any]) -> dict[str, Any]:
                 "log": SIM.drain(),
                 "file": None,
                 "file_mode": None,
+                "directory": sorted(path.name for path in directory.iterdir()),
             }
             if inflight.exists():
                 entry["file"] = inflight.read_text(encoding="utf-8")
@@ -872,6 +876,40 @@ def scenarios() -> list[dict[str, Any]]:
                 send("bogus", priority="bogus", types=["web"]),
                 send("meta", types=["web"], metadata={"a": [1, 2], "b": {"c": None}}),
                 advance(50.0),
+                STATUS,
+            ],
+        )
+    )
+
+    out.append(
+        scenario(
+            "bark-is-registered-before-the-settings-turn-it-on",
+            {"retry_count": 0},
+            steps=[
+                {"op": "register", "type": "bark", "script": script(ok(0.5))},
+                {"op": "config", "set": {"bark_enabled": True}},
+                STATUS,
+                send("through the scripted channel", types=["bark"]),
+                {"op": "config", "set": {"bark_enabled": False}},
+                STATUS,
+                {"op": "config", "set": {"bark_enabled": True}},
+                STATUS,
+                advance(10.0),
+            ],
+        )
+    )
+
+    out.append(
+        scenario(
+            "a-channel-registered-again",
+            {"retry_count": 0},
+            providers={"web": script(ok(0.25)), "sound": script(ok(0.25))},
+            steps=[
+                {"op": "register", "type": "web", "again": True},
+                send("same object", types=["web"]),
+                {"op": "register", "type": "web", "script": script(ok(0.5))},
+                send("new object", types=["web", "sound"]),
+                advance(5.0),
                 STATUS,
             ],
         )

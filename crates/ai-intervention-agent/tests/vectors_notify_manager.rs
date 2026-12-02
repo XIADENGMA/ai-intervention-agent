@@ -3,7 +3,7 @@
 //! take time to answer and a clock that reads that same time, so the stamps in the stats and in
 //! the in-flight file come out equal.
 
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::fs;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -355,9 +355,12 @@ async fn run_steps(spec: &Value) -> Vec<Value> {
     );
 
     let log: Log = Arc::new(Mutex::new(Vec::new()));
+    let mut registered: HashMap<NotificationType, Arc<Fake>> = HashMap::new();
     for (name, script) in spec["providers"].as_object().expect("providers") {
         let kind = kind_of(name);
-        manager.register_provider(kind, Arc::new(Fake::new(kind, script, &log, &clock)));
+        let provider = Arc::new(Fake::new(kind, script, &log, &clock));
+        registered.insert(kind, Arc::clone(&provider));
+        manager.register_provider(kind, provider);
     }
     for name in spec["callbacks"].as_array().expect("callbacks") {
         let name = name.as_str().expect("callback name");
@@ -410,10 +413,13 @@ async fn run_steps(spec: &Value) -> Vec<Value> {
             }
             "register" => {
                 let kind = kind_of(step["type"].as_str().expect("channel"));
-                manager.register_provider(
-                    kind,
-                    Arc::new(Fake::new(kind, &step["script"], &log, &clock)),
-                );
+                if !step["again"].as_bool().unwrap_or(false) {
+                    let provider = Arc::new(Fake::new(kind, &step["script"], &log, &clock));
+                    registered.insert(kind, provider);
+                }
+                let provider = registered.get(&kind).expect("a channel to register again");
+                manager
+                    .register_provider(kind, Arc::clone(provider) as Arc<dyn NotificationProvider>);
                 Value::Null
             }
             "shutdown" => {
@@ -448,12 +454,24 @@ async fn run_steps(spec: &Value) -> Vec<Value> {
             Err(_) => (Value::Null, Value::Null),
         };
         let drained: Vec<Value> = std::mem::take(&mut *lock(&log));
+        let mut names: Vec<String> = fs::read_dir(directory.path())
+            .expect("read the directory")
+            .map(|entry| {
+                entry
+                    .expect("entry")
+                    .file_name()
+                    .to_string_lossy()
+                    .into_owned()
+            })
+            .collect();
+        names.sort();
         out.push(json!({
             "result": result,
             "now": clock.unix_seconds(),
             "log": drained,
             "file": text,
             "file_mode": mode,
+            "directory": names,
         }));
     }
     out
