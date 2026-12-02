@@ -25,7 +25,31 @@ use super::local_images::paths::file_uri_to_path;
 /// character outside ASCII is escaped.
 pub fn normalize_file_url(uri: &str) -> Option<String> {
     let url = url::Url::parse(uri).ok()?;
-    (url.scheme() == "file").then(|| String::from(url))
+    (url.scheme() == "file").then(|| without_host_before_drive(&url))
+}
+
+/// pydantic-core 2.50 embeds `url` 2.5.8. That version removes the host of a file URL whose path
+/// starts with a Windows drive letter, so `file://host/C:/x` is `file:///C:/x`. Version 2.5.9
+/// keeps the host. This port uses 2.5.9 and removes the host itself, to spell the address as the
+/// SDK does. The parser has rewritten `C|` to `C:` by now, so one form is enough.
+fn without_host_before_drive(url: &url::Url) -> String {
+    let text = url.as_str().to_owned();
+    let first_is_drive = url
+        .path_segments()
+        .and_then(|mut segments| segments.next())
+        .is_some_and(|segment| {
+            let bytes = segment.as_bytes();
+            bytes.len() == 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':'
+        });
+    let host = url.host_str().unwrap_or_default();
+    if !first_is_drive || host.is_empty() {
+        return text;
+    }
+    // A file URL has no user name and no port, so the host follows `file://` at once.
+    match text.get("file://".len() + host.len()..) {
+        Some(rest) => format!("file://{rest}"),
+        None => text,
+    }
 }
 
 fn is_null_or_object(value: Option<&Value>) -> bool {
@@ -131,6 +155,18 @@ mod tests {
         assert_eq!(
             normalize_file_url("file:///a b"),
             Some("file:///a%20b".to_owned())
+        );
+        assert_eq!(
+            normalize_file_url("file://host/C:/a"),
+            Some("file:///C:/a".to_owned())
+        );
+        assert_eq!(
+            normalize_file_url("file://host/c|/a"),
+            Some("file:///c:/a".to_owned())
+        );
+        assert_eq!(
+            normalize_file_url("file://host/%43:/a"),
+            Some("file://host/%43:/a".to_owned())
         );
         assert_eq!(normalize_file_url("http://x/a"), None);
         assert_eq!(normalize_file_url("/a/b"), None);
