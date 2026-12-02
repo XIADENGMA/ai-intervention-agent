@@ -119,7 +119,10 @@ export function memoryStorage(initial = {}) {
 //
 // Top-level `const`, `let` and `class` declarations are not properties of the context object, so
 // a recorder reads them with `vm.runInContext("name", context)`.
-export function loadPageScripts(files, globals = {}) {
+//
+// `accessors` are property descriptors that are defined on the global object before the first
+// script runs. A recorder uses one to see every write to a page variable.
+export function loadPageScripts(files, globals = {}, accessors = {}) {
   const sandbox = {
     console,
     setTimeout,
@@ -132,6 +135,7 @@ export function loadPageScripts(files, globals = {}) {
   };
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
+  Object.defineProperties(sandbox, accessors);
   const context = vm.createContext(sandbox);
   for (const file of files) {
     const full = path.isAbsolute(file) ? file : path.join(PAGE_JS, file);
