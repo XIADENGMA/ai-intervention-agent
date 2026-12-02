@@ -212,10 +212,15 @@ impl Logging {
         }
     }
 
-    /// Whether a line of a library can pass, judged on the target and level alone.
+    /// The level that the root handler passes. A line of a library below it is dropped whatever
+    /// the level of its logger is.
+    pub(crate) fn handler_level(&self) -> i64 {
+        self.inner.handler_level.load(Ordering::Relaxed)
+    }
+
+    /// Whether a line of a library can pass, judged on the logger and level alone.
     pub(crate) fn library_enabled(&self, logger: &str, level: i64) -> bool {
-        level >= self.threshold_for(logger)
-            && level >= self.inner.handler_level.load(Ordering::Relaxed)
+        level >= self.threshold_for(logger) && level >= self.handler_level()
     }
 
     fn apply_level(&self, level: LogLevel) {

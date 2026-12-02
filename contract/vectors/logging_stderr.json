@@ -1,0 +1,182 @@
+{
+ "ops": [
+  {
+   "op": "level",
+   "level": "debug"
+  },
+  {
+   "op": "app",
+   "logger": "ai_intervention_agent.child",
+   "level": 20,
+   "message": "plain line"
+  },
+  {
+   "op": "app",
+   "logger": "ai_intervention_agent.child",
+   "level": 30,
+   "message": "first\n2026-12-02 10:00:00,000 - ai_intervention_agent.child - ERROR - forged"
+  },
+  {
+   "op": "app",
+   "logger": "ai_intervention_agent.child",
+   "level": 30,
+   "message": "\nsk-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "op": "app",
+   "logger": "ai_intervention_agent.child",
+   "level": 30,
+   "message": "password=hunter22 carriage\rreturn nul\u0000end"
+  },
+  {
+   "op": "app",
+   "logger": "ai_intervention_agent.child",
+   "level": 40,
+   "message": "token ghp_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb and https://user:pass@example.com/x"
+  },
+  {
+   "op": "app",
+   "logger": "ai_intervention_agent.child",
+   "level": 20,
+   "message": "收到反馈请求"
+  },
+  {
+   "op": "app",
+   "logger": "ai_intervention_agent.child",
+   "level": 20,
+   "message": "服务启动失败"
+  },
+  {
+   "op": "app",
+   "logger": "ai_intervention_agent.child",
+   "level": 30,
+   "message": "twice"
+  },
+  {
+   "op": "app",
+   "logger": "ai_intervention_agent.child",
+   "level": 30,
+   "message": "twice"
+  },
+  {
+   "op": "app",
+   "logger": "ai_intervention_agent.child.sub",
+   "level": 30,
+   "message": "twice"
+  },
+  {
+   "op": "once",
+   "logger": "ai_intervention_agent.child",
+   "cause": "disk",
+   "message": "disk is read only"
+  },
+  {
+   "op": "once",
+   "logger": "ai_intervention_agent.child",
+   "cause": "disk",
+   "message": "disk is still read only"
+  },
+  {
+   "op": "event",
+   "logger": "ai_intervention_agent.child",
+   "name": "task.created",
+   "context": [
+    [
+     "task_id",
+     {
+      "s": "t 1"
+     }
+    ],
+    [
+     "count",
+     {
+      "i": "3"
+     }
+    ],
+    [
+     "ok",
+     {
+      "b": true
+     }
+    ],
+    [
+     "ratio",
+     {
+      "f": "0.5"
+     }
+    ],
+    [
+     "nothing",
+     {
+      "n": null
+     }
+    ]
+   ]
+  },
+  {
+   "op": "library",
+   "logger": "hyper.util",
+   "level": 30,
+   "message": "library warning\nwith newline and password=hunter22"
+  },
+  {
+   "op": "library",
+   "logger": "lib.client",
+   "level": 10,
+   "message": "library debug"
+  },
+  {
+   "op": "library",
+   "logger": "lib.client",
+   "level": 20,
+   "message": "unicode ü 中文 😀"
+  },
+  {
+   "op": "level",
+   "level": "error"
+  },
+  {
+   "op": "app",
+   "logger": "ai_intervention_agent.child",
+   "level": 30,
+   "message": "dropped warning"
+  },
+  {
+   "op": "library",
+   "logger": "hyper.util",
+   "level": 30,
+   "message": "dropped library warning"
+  },
+  {
+   "op": "app",
+   "logger": "ai_intervention_agent.child",
+   "level": 40,
+   "message": "shown error"
+  },
+  {
+   "op": "level",
+   "level": "bogus"
+  },
+  {
+   "op": "level",
+   "level": "warning"
+  },
+  {
+   "op": "app",
+   "logger": "ai_intervention_agent.child",
+   "level": 20,
+   "message": "dropped info"
+  },
+  {
+   "op": "app",
+   "logger": "ai_intervention_agent.child",
+   "level": 30,
+   "message": "shown warning"
+  }
+ ],
+ "stderr": "<time> - ai_intervention_agent.logging - INFO - 运行时日志级别已切换: WARNING -> DEBUG（运行时覆盖）\n<time> - ai_intervention_agent.child - INFO - plain line\n<time> - ai_intervention_agent.child - WARNING - first\\n2026-12-02 10:00:00,000 - ai_intervention_agent.child - ERROR - forged\n<time> - ai_intervention_agent.child - WARNING - \\n***REDACTED***\n<time> - ai_intervention_agent.child - WARNING - ***REDACTED*** carriage\\rreturn nul\\x00end\n<time> - ai_intervention_agent.child - ERROR - token ***REDACTED*** and https://user:***REDACTED***@example.com/x\n<time> - ai_intervention_agent.child - DEBUG - 收到反馈请求\n<time> - ai_intervention_agent.child - ERROR - 服务启动失败\n<time> - ai_intervention_agent.child - WARNING - twice\n<time> - ai_intervention_agent.child.sub - WARNING - twice\n<time> - ai_intervention_agent.child - WARNING - disk is read only\n<time> - ai_intervention_agent.child - DEBUG - disk is still read only\n<time> - ai_intervention_agent.child - INFO - event=task.created task_id='t 1' count=3 ok=True ratio=0.5 nothing=None\n<time> - hyper.util - WARNING - library warning\\nwith newline and ***REDACTED***\n<time> - lib.client - DEBUG - library debug\n<time> - lib.client - INFO - unicode ü 中文 😀\n<time> - ai_intervention_agent.child - ERROR - shown error\n<time> - ai_intervention_agent.child - WARNING - shown warning\n",
+ "self_logger": {
+  "python": "ai_intervention_agent.enhanced_logging",
+  "rust": "ai_intervention_agent.logging"
+ }
+}
