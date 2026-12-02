@@ -9,11 +9,9 @@ Rust: `aiia-ui-core::{theme, state_machine, tri_state, shortcut_help}`,
 `state.js`, `tri-state-panel*.js` and `code-highlight.js` are shared with the VS Code extension. The
 JavaScript files stay in the tree. Only the page's own use is ported.
 
-The Notes column says what each row is:
-
-- **ported**: the behavior is copied and checked against the old script.
-- **dropped**: no Rust twin, with the reason.
-- **seam**: other slices reach it through `AppCtx::seams()`.
+Every row is ported and checked against the old script, unless the Rust column says `dropped` or `none`. The Notes column
+gives the reason for a drop and the quirks of a port. Other slices reach a piece through `AppCtx::seams()` where the
+Rust column names a seam.
 
 ## What S10 gives the page
 
@@ -186,11 +184,10 @@ For the shell that replaces `templates/web_ui.html`:
 
 | Slice | Call |
 | --- | --- |
-| S4 (shortcuts) | Bind `t` to `ctx.seams().theme.toggle()`. Bind `Ctrl+/` and `Cmd+/` to `ctx.seams().help.show()`. `?` is bound by the overlay itself. |
+| S4 (shortcuts) | Bind `t` to `ctx.seams().theme.toggle()`. Bind `meta+/` on macOS and `ctrl+/` elsewhere, with `allowInInputs`, to `ctx.seams().help.show()`. `?` is bound by the overlay itself. |
 | The slice that shows the no-task and content states | Call `ctx.seams().animations.sync_playback()` after `showNoContentPage` and `showContentPage` change what is visible. |
 | The slice that shows the closed state | Call `retire()` in `renderClosedTerminalState` and `reactivate()` in `leaveClosedTerminalState`. |
 | Any slice that reads the theme | Use `AppCtx::theme` (a signal) or listen to `theme-changed` on `window`. |
-| Any slice that adds a toggle button | Give it the class `theme-toggle-btn` before `theme::init` runs, or call `Manager::init` again. The step binds the buttons that exist. |
 
 The unfinished work of the owner adds five animations (`checkmark`, `confetti`, `fireworks`, `shapes`, `windows`) and a
 random pick. `aiia-ui-lottie` already draws them (`ui-lottie.md`). Wiring them in `animations.rs` needs:
