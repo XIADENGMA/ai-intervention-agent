@@ -53,7 +53,7 @@ fn text(value: &str) -> Value {
 }
 
 /// What a form holds, in the shape of the recorder. A file has its hash when the reader kept all
-/// of it.
+/// of it. When the reader keeps only some files, each file says whether it kept its bytes.
 fn dump(parsed: &ParsedForm, keeps_everything: bool) -> Value {
     let form: Vec<Value> = parsed
         .form
@@ -77,6 +77,8 @@ fn dump(parsed: &ParsedForm, keeps_everything: bool) -> Value {
                 if keeps_everything {
                     let data = part.read(usize::MAX).expect("every file is kept");
                     entry["sha256"] = json!(sha256_hex(data));
+                } else {
+                    entry["kept"] = json!(part.read(usize::MAX).is_some());
                 }
                 entry
             })
@@ -101,7 +103,7 @@ fn outcome(result: Result<Option<ParsedForm>, FormError>, keeps_everything: bool
     }
 }
 
-/// What the Web UI reader has to give for a recorded outcome: the hash of a file only for the
+/// What the Web UI reader has to give for a recorded outcome: the bytes of a file only for the
 /// first file of an `image_` field, and not for the others. The rest is the same.
 fn as_the_web_ui_keeps_it(want: &Value) -> Value {
     if want.get("error").is_some() {
@@ -112,15 +114,20 @@ fn as_the_web_ui_keeps_it(want: &Value) -> Value {
         .expect("files")
         .iter()
         .map(|entry| {
+            let is_image = entry[0]
+                .as_str()
+                .is_some_and(|name| name.starts_with("image_"));
             let items: Vec<Value> = entry[1]
                 .as_array()
                 .expect("file entries")
                 .iter()
-                .map(|file| {
+                .enumerate()
+                .map(|(index, file)| {
                     json!({
                         "filename": file["filename"],
                         "content_type": file["content_type"],
                         "size": file["size"],
+                        "kept": is_image && index == 0,
                     })
                 })
                 .collect();

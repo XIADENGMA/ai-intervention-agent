@@ -784,6 +784,61 @@ def record_limits() -> list[dict[str, Any]]:
             )
         )
 
+    # A limit under one read fails on the first read. A limit over it does not.
+    for limit in (
+        CHUNK - 1,
+        CHUNK - 2,
+        CHUNK - 64,
+        CHUNK - 1000,
+        CHUNK // 2 + 1,
+        10_000,
+    ):
+        cases.append(
+            case(
+                f"held data limit {limit}",
+                ct,
+                big,
+                limits={"max_form_memory_size": limit},
+            )
+        )
+
+    # A preamble or a header that ends inside a read, with more body after it. The reads of 64 KiB
+    # hold 458752 bytes after seven of them, so the eighth is refused whatever it holds.
+    for size in (
+        440_000,
+        458_000,
+        458_751,
+        458_752,
+        470_000,
+        491_000,
+        491_520,
+        495_000,
+    ):
+        after = [part("f", [(fill, 100_000)], filename="x")]
+        cases.append(
+            case(
+                f"preamble of {size} and a file",
+                ct,
+                assemble(after, preamble=[(ord("p"), size)]),
+            )
+        )
+        cases.append(
+            case(
+                f"header of {size} and a file",
+                ct,
+                assemble(
+                    [
+                        part(
+                            "f",
+                            [(fill, 100_000)],
+                            filename="x",
+                            extra=[b"X-Long: ", (ord("h"), size), CRLF],
+                        )
+                    ]
+                ),
+            )
+        )
+
     # `MAX_CONTENT_LENGTH` against `Content-Length`, and against a body without a length.
     simple = assemble([part("a", b"1"), part("f", b"data", filename="x")])
     size = body_length(simple)
