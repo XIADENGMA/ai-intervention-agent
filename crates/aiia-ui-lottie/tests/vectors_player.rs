@@ -30,7 +30,7 @@ fn lottie_dir() -> Result<std::path::PathBuf> {
 #[derive(Clone, Debug)]
 struct Left {
     frame_request: bool,
-    timers: Vec<Timer>,
+    timers: Vec<(Timer, u32)>,
     observers: Vec<bool>,
     has_canvas: bool,
 }
@@ -50,7 +50,7 @@ struct FakeHost {
     ambient: bool,
     fetches: usize,
     observers: Vec<bool>,
-    timers: Vec<Timer>,
+    timers: Vec<(Timer, u32)>,
     frame_request: bool,
 }
 
@@ -145,7 +145,7 @@ impl Host for FakeHost {
         if !self.observer_available {
             return false;
         }
-        self.observers.iter_mut().for_each(|gone| *gone = true);
+        // A new observer does not end the old ones. The player has to do that.
         self.observers.push(false);
         true
     }
@@ -154,12 +154,12 @@ impl Host for FakeHost {
         self.observers.iter_mut().for_each(|gone| *gone = true);
     }
 
-    fn start_timer(&mut self, timer: Timer, _delay_ms: u32) {
-        self.timers.push(timer);
+    fn start_timer(&mut self, timer: Timer, delay_ms: u32) {
+        self.timers.push((timer, delay_ms));
     }
 
     fn clear_timer(&mut self, timer: Timer) {
-        self.timers.retain(|pending| *pending != timer);
+        self.timers.retain(|(pending, _)| *pending != timer);
     }
 
     fn request_frame(&mut self) {
@@ -187,15 +187,20 @@ fn serve_frames(page: &mut Page, times: &[Value]) {
 
 /// Timers of zero delay run before the next event, as in a browser.
 fn settle(page: &mut Page) {
-    while let Some(index) = page
-        .host()
-        .timers
-        .iter()
-        .position(|timer| matches!(timer, Timer::Loaded(_)))
-    {
-        let timer = page.host_mut().timers.remove(index);
+    while let Some(index) = page.host().timers.iter().position(|(_, delay)| *delay == 0) {
+        let (timer, _) = page.host_mut().timers.remove(index);
         page.on_timer(timer);
     }
+}
+
+/// The wait that the page has for a theme change, in milliseconds. The recorder looks for a
+/// timer of exactly this delay.
+const THEME_WAIT_MS: u32 = 50;
+
+fn theme_timer_pending(page: &Page) -> bool {
+    page.host()
+        .timers
+        .contains(&(Timer::ThemeRebuild, THEME_WAIT_MS))
 }
 
 fn perform(page: &mut Page, step: &Value, text: &str) -> Result<()> {
@@ -226,11 +231,12 @@ fn perform(page: &mut Page, step: &Value, text: &str) -> Result<()> {
             page.on_theme_changed();
         }
         "theme_timer" => {
-            let pending = page.host().timers.contains(&Timer::ThemeRebuild);
-            if !pending {
+            if !theme_timer_pending(page) {
                 bail!("no theme timer is waiting");
             }
-            page.host_mut().timers.retain(|t| *t != Timer::ThemeRebuild);
+            page.host_mut()
+                .timers
+                .retain(|(timer, _)| *timer != Timer::ThemeRebuild);
             page.on_timer(Timer::ThemeRebuild);
         }
         "size" => {
@@ -285,7 +291,7 @@ fn observe(page: &mut Page) -> Value {
         "html": if host.fallback { "svg" } else { "" },
         "ambient": host.ambient,
         "observers": [host.observers.len(), host.observers.iter().filter(|gone| !**gone).count()],
-        "theme_timer": host.timers.contains(&Timer::ThemeRebuild),
+        "theme_timer": theme_timer_pending(page),
         "frame_request": host.frame_request,
         "fetches": host.fetches,
     })
@@ -335,7 +341,7 @@ fn dropping_the_player_cancels_its_frame_request_and_timers() -> Result<()> {
     page.data_loaded(Some(&text));
     page.on_theme_changed();
     assert!(page.host().frame_request, "the animation plays");
-    assert!(page.host().timers.contains(&Timer::ThemeRebuild));
+    assert!(theme_timer_pending(&page));
     assert!(page.host().observers.iter().any(|gone| !gone));
     drop(page);
     let end = left.borrow().clone().context("the host was dropped")?;
