@@ -1,0 +1,22 @@
+{
+  "name": "tasks_read_methods",
+  "about": "The read routes take GET and HEAD. Any other method gets 405 with an Allow header, and OPTIONS lists the methods.",
+  "steps": [
+    {"op": "request", "id": "loops_post", "method": "POST", "path": "/api/loops"},
+    {"op": "request", "id": "loops_put", "method": "PUT", "path": "/api/loops"},
+    {"op": "request", "id": "loops_delete", "method": "DELETE", "path": "/api/loops"},
+    {"op": "request", "id": "loops_options", "method": "OPTIONS", "path": "/api/loops"},
+    {"op": "request", "id": "export_post", "method": "POST", "path": "/api/tasks/export"},
+    {"op": "request", "id": "export_put", "method": "PUT", "path": "/api/tasks/export"},
+    {"op": "request", "id": "export_delete", "method": "DELETE", "path": "/api/tasks/export"},
+    {"op": "request", "id": "export_patch", "method": "PATCH", "path": "/api/tasks/export"},
+    {"op": "request", "id": "export_options", "method": "OPTIONS", "path": "/api/tasks/export"},
+    {"op": "request", "id": "detail_post", "method": "POST", "path": "/api/tasks/nope"},
+    {"op": "request", "id": "detail_put", "method": "PUT", "path": "/api/tasks/nope"},
+    {"op": "request", "id": "detail_delete", "method": "DELETE", "path": "/api/tasks/nope"},
+    {"op": "request", "id": "detail_options", "method": "OPTIONS", "path": "/api/tasks/nope"},
+    {"op": "request", "id": "image_post", "method": "POST", "path": "/api/tasks/nope/images/0"},
+    {"op": "request", "id": "image_delete", "method": "DELETE", "path": "/api/tasks/nope/images/0"},
+    {"op": "request", "id": "image_options", "method": "OPTIONS", "path": "/api/tasks/nope/images/0"}
+  ]
+}
