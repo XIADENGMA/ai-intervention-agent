@@ -19,7 +19,7 @@ pub mod report;
 mod styles;
 
 pub use canvas::{Call, Canvas2d, FillRule, RecordingCanvas};
-pub use clock::{Clock, Tick};
+pub use clock::{Clock, Manager, Tick};
 pub use item::{Item, Options};
 pub use model::Animation;
 pub use parse::{Palette, ParseError, analyze, analyze_text, parse, parse_value};

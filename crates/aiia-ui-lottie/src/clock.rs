@@ -4,17 +4,83 @@
 //! the clock says which frame to draw and whether a frame request is outstanding. That keeps the
 //! rules testable with a fake clock.
 //!
-//! lottie-web shares one manager between all animations of a page. This clock has the manager of
-//! one animation. A page that shows one animation at a time cannot tell the difference, except
-//! that a new animation does not inherit a frame request that the previous one left pending.
+//! lottie-web shares one manager between all animations of a page: it counts the animations that
+//! play, owns the single frame request and remembers the time of the last frame. [`Manager`] is
+//! that part. A [`Clock`] is the timing of one animation and borrows the manager for every call
+//! that plays, pauses or advances it. A page that rebuilds its animation keeps the manager, so
+//! the new animation takes over a frame request that the old one left pending, as in lottie-web.
 
 /// What a request for a frame will do when it fires.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Phase {
-    /// The first frame after `play()` only records the time. Nothing advances.
+    /// The first frame after the manager went idle only records the time. Nothing advances.
     Origin,
-    /// Later frames advance the animation by the time since the last one.
+    /// Later frames advance the animations by the time since the last one.
     Tick,
+}
+
+/// `animationManager`: the frame loop that all animations of a page share.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Manager {
+    init_time: f64,
+    active: i64,
+    pending: Option<Phase>,
+}
+
+impl Manager {
+    /// A manager with no animation and no request.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Whether a frame request is outstanding. The host keeps one request for as long as this is
+    /// true and calls [`Manager::on_frame`] when it fires.
+    #[must_use]
+    pub fn wants_frame(&self) -> bool {
+        self.pending.is_some()
+    }
+
+    /// The number of animations that play.
+    #[must_use]
+    pub fn playing(&self) -> i64 {
+        self.active
+    }
+
+    /// `addPlayingCount`: an animation starts to play. A request starts when there is none.
+    fn add_playing(&mut self) {
+        self.active += 1;
+        if self.active > 0 && self.pending.is_none() {
+            self.pending = Some(Phase::Origin);
+        }
+    }
+
+    /// `subtractPlayingCount`. A request that is already out stays until it fires.
+    fn subtract_playing(&mut self) {
+        self.active -= 1;
+    }
+
+    /// The callback of a frame request, with the time of the frame in milliseconds.
+    ///
+    /// `advance` is called with the time since the last frame when the frame advances the
+    /// animations. It may pause an animation, which is why the manager decides about the next
+    /// request only after it.
+    pub fn on_frame(&mut self, now: f64, advance: impl FnOnce(&mut Manager, f64)) {
+        match self.pending.take() {
+            None => {}
+            Some(Phase::Origin) => {
+                self.init_time = now;
+                self.pending = Some(Phase::Tick);
+            }
+            Some(Phase::Tick) => {
+                advance(self, now - self.init_time);
+                self.init_time = now;
+                if self.active > 0 {
+                    self.pending = Some(Phase::Tick);
+                }
+            }
+        }
+    }
 }
 
 /// The result of one call: the frame to draw, if any.
@@ -37,10 +103,6 @@ pub struct Clock {
     is_loaded: bool,
     current_raw_frame: f64,
     current_frame: f64,
-    // The manager.
-    init_time: f64,
-    active: i64,
-    pending: Option<Phase>,
 }
 
 impl Clock {
@@ -62,9 +124,6 @@ impl Clock {
             is_loaded: false,
             current_raw_frame: 0.0,
             current_frame: 0.0,
-            init_time: 0.0,
-            active: 0,
-            pending: None,
         }
     }
 
@@ -104,80 +163,50 @@ impl Clock {
         self.first_frame
     }
 
-    /// Whether a frame request is outstanding. The host keeps one request for as long as this is
-    /// true and calls [`Clock::on_frame`] when it fires.
-    #[must_use]
-    pub fn wants_frame(&self) -> bool {
-        self.pending.is_some()
-    }
-
     /// `checkLoaded`: the animation is ready. It draws the first frame, as `gotoFrame()` does.
     pub fn loaded(&mut self) -> Tick {
         self.is_loaded = true;
         self.goto_frame()
     }
 
-    /// `play()`. A request for a frame starts when the manager had none.
-    pub fn play(&mut self) {
+    /// `play()`.
+    pub fn play(&mut self, manager: &mut Manager) {
         if self.is_paused {
             self.is_paused = false;
-            self.active += 1;
-            if self.active > 0 && self.pending.is_none() {
-                self.pending = Some(Phase::Origin);
-            }
+            manager.add_playing();
         }
     }
 
-    /// `pause()`. A request that is already out stays until it fires.
-    pub fn pause(&mut self) {
+    /// `pause()`.
+    pub fn pause(&mut self, manager: &mut Manager) {
         if !self.is_paused {
             self.is_paused = true;
-            self.active -= 1;
+            manager.subtract_playing();
         }
     }
 
     /// `destroy()`: the animation leaves the manager. A request that is already out stays.
-    pub fn destroy(&mut self) {
+    pub fn destroy(&mut self, manager: &mut Manager) {
         if !self.is_paused {
-            self.active -= 1;
+            manager.subtract_playing();
         }
         self.is_paused = true;
     }
 
     /// `goToAndStop(value, isFrame)`: set the frame, draw it and pause.
-    pub fn go_to_and_stop(&mut self, value: f64, is_frame: bool) -> Tick {
+    pub fn go_to_and_stop(&mut self, manager: &mut Manager, value: f64, is_frame: bool) -> Tick {
         let raw = if is_frame {
             value
         } else {
             value * self.frame_modifier
         };
         let tick = self.set_current_raw_frame(raw);
-        self.pause();
+        self.pause(manager);
         tick
     }
 
-    /// The callback of a frame request, with the time of the frame in milliseconds.
-    pub fn on_frame(&mut self, now: f64) -> Tick {
-        match self.pending.take() {
-            None => Tick::default(),
-            Some(Phase::Origin) => {
-                self.init_time = now;
-                self.pending = Some(Phase::Tick);
-                Tick::default()
-            }
-            Some(Phase::Tick) => {
-                let tick = self.advance_time(now - self.init_time);
-                self.init_time = now;
-                if self.active > 0 {
-                    self.pending = Some(Phase::Tick);
-                }
-                tick
-            }
-        }
-    }
-
     /// `advanceTime(dt)` with `dt` in milliseconds.
-    pub fn advance_time(&mut self, delta: f64) -> Tick {
+    pub fn advance_time(&mut self, manager: &mut Manager, delta: f64) -> Tick {
         if self.is_paused || !self.is_loaded {
             return Tick::default();
         }
@@ -210,7 +239,7 @@ impl Clock {
         }
         if complete {
             tick = self.set_current_raw_frame(next);
-            self.pause();
+            self.pause(manager);
         }
         tick
     }
@@ -237,12 +266,51 @@ impl Clock {
 mod tests {
     use super::*;
 
-    /// A 24 fps animation of 48 frames, as a loaded and playing clock.
-    fn playing() -> Clock {
-        let mut clock = Clock::new(24.0, 0.0, 48.0, true);
-        let _ = clock.loaded();
-        clock.play();
-        clock
+    /// A manager and the clock of one animation, to drive them as a page would.
+    struct Rig {
+        manager: Manager,
+        clock: Clock,
+    }
+
+    impl Rig {
+        /// A 24 fps animation of 48 frames, loaded and not playing.
+        fn new(looping: bool) -> Self {
+            let mut clock = Clock::new(24.0, 0.0, 48.0, looping);
+            let _ = clock.loaded();
+            Self {
+                manager: Manager::new(),
+                clock,
+            }
+        }
+
+        fn playing() -> Self {
+            let mut rig = Self::new(true);
+            rig.clock.play(&mut rig.manager);
+            rig
+        }
+
+        /// One frame request fires at `time`. The result is the frame that was drawn, if any.
+        fn frame(&mut self, time: f64) -> Option<f64> {
+            assert!(self.manager.wants_frame(), "no frame requested at {time}");
+            let mut drawn = None;
+            let clock = &mut self.clock;
+            self.manager.on_frame(time, |manager, delta| {
+                drawn = clock.advance_time(manager, delta).render;
+            });
+            drawn
+        }
+
+        fn run(&mut self, times: &[f64]) -> Vec<Option<f64>> {
+            times.iter().map(|&time| self.frame(time)).collect()
+        }
+
+        fn pause(&mut self) {
+            self.clock.pause(&mut self.manager);
+        }
+
+        fn play(&mut self) {
+            self.clock.play(&mut self.manager);
+        }
     }
 
     /// Whether a drawn frame is the expected one, up to rounding of the product `ms * 0.024`.
@@ -250,161 +318,175 @@ mod tests {
         drawn.is_some_and(|frame| (frame - expected).abs() < 1e-9)
     }
 
-    /// Run the requests of the clock at the given times, as the browser would.
-    fn run(clock: &mut Clock, times: &[f64]) -> Vec<Option<f64>> {
-        times
-            .iter()
-            .map(|&time| {
-                assert!(clock.wants_frame(), "no frame requested at {time}");
-                clock.on_frame(time).render
-            })
-            .collect()
-    }
-
     #[test]
     fn load_draws_the_first_frame() {
         let mut clock = Clock::new(24.0, 3.0, 51.0, true);
         assert_eq!(clock.loaded().render, Some(3.0));
         assert!(clock.is_paused());
-        assert!(!clock.wants_frame());
+        assert!(!Manager::new().wants_frame());
     }
 
     #[test]
     fn the_first_frame_after_play_only_sets_the_origin() {
-        let mut clock = playing();
-        assert!(clock.wants_frame());
-        let frames = run(&mut clock, &[1000.0, 1000.0 + 1000.0 / 24.0]);
+        let mut rig = Rig::playing();
+        assert!(rig.manager.wants_frame());
+        let frames = rig.run(&[1000.0, 1000.0 + 1000.0 / 24.0]);
         assert_eq!(frames[0], None);
         assert!(is_frame(frames[1], 1.0));
     }
 
     #[test]
     fn time_maps_to_frames_at_the_frame_rate() {
-        let mut clock = playing();
-        let _ = run(&mut clock, &[0.0]);
-        let frames = run(&mut clock, &[500.0]);
+        let mut rig = Rig::playing();
+        let _ = rig.run(&[0.0]);
+        let frames = rig.run(&[500.0]);
         assert!(is_frame(frames[0], 12.0));
     }
 
     #[test]
     fn a_loop_wraps_with_the_remainder() {
-        let mut clock = playing();
-        let _ = run(&mut clock, &[0.0]);
+        let mut rig = Rig::playing();
+        let _ = rig.run(&[0.0]);
         // 2.5 s is 60 frames: one loop of 48 and 12 more.
-        let frames = run(&mut clock, &[2500.0]);
+        let frames = rig.run(&[2500.0]);
         assert!(is_frame(frames[0], 12.0));
     }
 
     #[test]
     fn a_frame_just_below_the_end_stays_in_the_loop() {
-        let mut clock = playing();
-        let _ = run(&mut clock, &[0.0]);
-        let frames = run(&mut clock, &[1999.0]);
+        let mut rig = Rig::playing();
+        let _ = rig.run(&[0.0]);
+        let frames = rig.run(&[1999.0]);
         let frame = frames[0].unwrap_or(f64::NAN);
         assert!(frame > 47.9 && frame < 48.0, "{frame}");
     }
 
     #[test]
     fn without_a_loop_the_animation_stops_on_the_last_frame() {
-        let mut clock = Clock::new(24.0, 0.0, 48.0, false);
-        let _ = clock.loaded();
-        clock.play();
-        let _ = run(&mut clock, &[0.0]);
-        let frames = run(&mut clock, &[5000.0]);
+        let mut rig = Rig::new(false);
+        rig.play();
+        let _ = rig.run(&[0.0]);
+        let frames = rig.run(&[5000.0]);
         assert_eq!(frames, vec![Some(47.0)]);
-        assert!(clock.is_paused());
+        assert!(rig.clock.is_paused());
         assert!(
-            !clock.wants_frame(),
+            !rig.manager.wants_frame(),
             "the manager stops asking when nothing plays"
         );
     }
 
     #[test]
     fn pause_stops_the_requests_at_the_next_frame() {
-        let mut clock = playing();
-        let _ = run(&mut clock, &[0.0, 100.0]);
-        clock.pause();
-        assert!(clock.wants_frame());
-        assert_eq!(clock.on_frame(116.0), Tick::default());
-        assert!(!clock.wants_frame());
-        assert!((clock.current_raw_frame() - 2.4).abs() < 1e-9);
+        let mut rig = Rig::playing();
+        let _ = rig.run(&[0.0, 100.0]);
+        rig.pause();
+        assert!(rig.manager.wants_frame());
+        assert_eq!(rig.frame(116.0), None);
+        assert!(!rig.manager.wants_frame());
+        assert!((rig.clock.current_raw_frame() - 2.4).abs() < 1e-9);
     }
 
     #[test]
     fn play_after_a_stop_starts_again_from_a_new_origin() {
-        let mut clock = playing();
-        let _ = run(&mut clock, &[0.0, 100.0]);
-        clock.pause();
-        let _ = clock.on_frame(116.0);
+        let mut rig = Rig::playing();
+        let _ = rig.run(&[0.0, 100.0]);
+        rig.pause();
+        let _ = rig.frame(116.0);
         // A long pause. The first frame after play() must not count it.
-        clock.play();
-        assert!(clock.wants_frame());
-        let frames = run(&mut clock, &[60_000.0, 60_100.0]);
+        rig.play();
+        assert!(rig.manager.wants_frame());
+        let frames = rig.run(&[60_000.0, 60_100.0]);
         assert_eq!(frames[0], None);
         assert!(is_frame(frames[1], 4.8), "{:?}", frames[1]);
     }
 
     #[test]
     fn play_before_the_pending_frame_keeps_the_old_origin() {
-        let mut clock = playing();
-        let _ = run(&mut clock, &[0.0, 100.0]);
-        clock.pause();
-        clock.play();
+        let mut rig = Rig::playing();
+        let _ = rig.run(&[0.0, 100.0]);
+        rig.pause();
+        rig.play();
         // The request that was out serves the new play. It counts the time since its last frame.
-        let frames = run(&mut clock, &[200.0]);
+        let frames = rig.run(&[200.0]);
         assert_eq!(frames.len(), 1);
         assert!(is_frame(frames[0], 4.8), "{:?}", frames[0]);
     }
 
     #[test]
     fn go_to_and_stop_draws_and_pauses() {
-        let mut clock = playing();
-        let tick = clock.go_to_and_stop(7.25, true);
+        let mut rig = Rig::playing();
+        let tick = rig.clock.go_to_and_stop(&mut rig.manager, 7.25, true);
         assert_eq!(tick.render, Some(7.25));
-        assert!(clock.is_paused());
-        assert_eq!(clock.current_frame(), 7.25);
+        assert!(rig.clock.is_paused());
+        assert_eq!(rig.clock.current_frame(), 7.25);
     }
 
     #[test]
     fn go_to_and_stop_in_time_scales_by_the_frame_modifier() {
-        let mut clock = playing();
-        let tick = clock.go_to_and_stop(500.0, false);
+        let mut rig = Rig::playing();
+        let tick = rig.clock.go_to_and_stop(&mut rig.manager, 500.0, false);
         assert!(is_frame(tick.render, 12.0));
     }
 
     #[test]
     fn a_paused_clock_does_not_advance() {
-        let mut clock = Clock::new(24.0, 0.0, 48.0, true);
-        let _ = clock.loaded();
-        assert_eq!(clock.advance_time(1000.0), Tick::default());
-        assert_eq!(clock.current_raw_frame(), 0.0);
+        let mut rig = Rig::new(true);
+        let tick = rig.clock.advance_time(&mut rig.manager, 1000.0);
+        assert_eq!(tick, Tick::default());
+        assert_eq!(rig.clock.current_raw_frame(), 0.0);
     }
 
     #[test]
     fn an_unloaded_clock_does_not_advance_or_draw() {
+        let mut manager = Manager::new();
         let mut clock = Clock::new(24.0, 0.0, 48.0, true);
-        clock.play();
-        assert_eq!(clock.advance_time(1000.0), Tick::default());
-        assert_eq!(clock.go_to_and_stop(5.0, true), Tick::default());
+        clock.play(&mut manager);
+        assert_eq!(clock.advance_time(&mut manager, 1000.0), Tick::default());
+        assert_eq!(
+            clock.go_to_and_stop(&mut manager, 5.0, true),
+            Tick::default()
+        );
     }
 
     #[test]
     fn destroy_leaves_the_manager_and_keeps_the_pending_request() {
-        let mut clock = playing();
-        clock.destroy();
-        assert!(clock.is_paused());
-        assert!(clock.wants_frame());
-        let _ = clock.on_frame(0.0);
-        assert_eq!(clock.on_frame(16.0), Tick::default());
-        assert!(!clock.wants_frame());
+        let mut rig = Rig::playing();
+        rig.clock.destroy(&mut rig.manager);
+        assert!(rig.clock.is_paused());
+        assert_eq!(rig.manager.playing(), 0);
+        assert!(rig.manager.wants_frame());
+        let _ = rig.frame(0.0);
+        assert_eq!(rig.frame(16.0), None);
+        assert!(!rig.manager.wants_frame());
+    }
+
+    #[test]
+    fn a_new_animation_takes_over_the_request_of_a_destroyed_one() {
+        let mut rig = Rig::playing();
+        let _ = rig.run(&[0.0, 100.0]);
+        rig.clock.destroy(&mut rig.manager);
+        let mut next = Clock::new(24.0, 0.0, 48.0, true);
+        let _ = next.loaded();
+        next.play(&mut rig.manager);
+        assert!(rig.manager.wants_frame());
+        let mut drawn = None;
+        rig.manager.on_frame(200.0, |manager, delta| {
+            drawn = next.advance_time(manager, delta).render;
+        });
+        assert!(is_frame(drawn, 2.4), "{drawn:?}");
     }
 
     #[test]
     fn the_first_frame_number_adds_to_the_drawn_frame() {
         let mut clock = Clock::new(24.0, 10.0, 58.0, true);
         let _ = clock.loaded();
-        clock.play();
-        let _ = run(&mut clock, &[0.0]);
-        assert!(is_frame(run(&mut clock, &[500.0])[0], 22.0));
+        let mut manager = Manager::new();
+        clock.play(&mut manager);
+        let mut drawn = None;
+        manager.on_frame(0.0, |_, _| {});
+        manager.on_frame(500.0, |manager, delta| {
+            drawn = clock.advance_time(manager, delta).render;
+        });
+        assert!(is_frame(drawn, 22.0), "{drawn:?}");
     }
 }
