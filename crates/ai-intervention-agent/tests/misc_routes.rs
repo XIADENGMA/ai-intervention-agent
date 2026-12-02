@@ -32,6 +32,8 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 const GOOD_FILE: &str = "[feedback]\nfrontend_countdown = 240\n";
 // A table header that never closes: the file has content and no parser reads it.
 const BROKEN_FILE: &str = "[web_ui\nlanguage = \"en\"\n";
+const COMMENTED_FILE: &str =
+    "# The page settings\n[web_ui]\n# The language of the page\nlanguage = \"auto\"\n";
 
 struct Rig {
     app: Router,
@@ -279,6 +281,20 @@ async fn close_answers_in_the_language_of_the_request_and_stops_the_server_later
     }
 }
 
+#[tokio::test(start_paused = true)]
+async fn the_server_stops_half_a_second_after_the_close_answer() {
+    let rig = Rig::new();
+    let reply = rig.send("POST", "/api/close", &[], "").await;
+    assert_eq!(reply.status, 200);
+
+    // The clock of the runtime is paused, so each wait ends at the moment that it names.
+    let early =
+        tokio::time::timeout(Duration::from_millis(499), rig.state.shutdown_requested()).await;
+    assert!(early.is_err(), "the server stopped before half a second");
+    let late = tokio::time::timeout(Duration::from_millis(2), rig.state.shutdown_requested()).await;
+    assert!(late.is_ok(), "the server did not stop at half a second");
+}
+
 #[tokio::test]
 async fn close_uses_the_setting_when_the_request_names_no_language() {
     let rig = Rig::new();
@@ -378,6 +394,29 @@ async fn the_language_route_allows_thirty_requests_a_minute() {
         rig.post_json("/api/update-language", "{}").await.status,
         200
     );
+}
+
+#[tokio::test]
+async fn the_routes_without_a_limit_of_their_own_allow_ten_requests_a_second() {
+    let routes = [
+        ("GET", "/api/health"),
+        ("GET", "/api/capabilities"),
+        ("GET", "/api/time"),
+        ("GET", "/apidocs"),
+        ("GET", "/apidocs/"),
+        ("POST", "/api/close"),
+    ];
+    for (method, path) in routes {
+        // Each route has its own count, so each gets a fresh server.
+        let rig = Rig::new();
+        for count in 1..=10 {
+            let reply = rig.send(method, path, &[], "").await;
+            assert_eq!(reply.status, 200, "{method} {path} request {count}");
+            assert_eq!(reply.header("x-ratelimit-limit"), "10", "{method} {path}");
+        }
+        let refused = rig.send(method, path, &[], "").await;
+        assert_eq!(refused.status, 429, "{method} {path}");
+    }
 }
 
 #[tokio::test]
@@ -761,6 +800,41 @@ async fn a_change_before_the_first_page_request_is_not_applied_to_the_tasks() {
 }
 
 #[tokio::test]
+async fn a_change_of_another_setting_leaves_the_countdowns_alone() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let (rig, handle) = Rig::on_a_file(dir.path(), GOOD_FILE);
+    let mut task = NewTask::new("t1", "Question");
+    task.auto_resubmit_timeout = 99;
+    rig.state.tasks.add_task(task).expect("fits");
+    // The first request notes the countdown of the setting, which is 240.
+    rig.get("/api/config").await;
+
+    let mut change = Map::new();
+    change.insert("language".to_owned(), json!("zh-TW"));
+    handle.update("web_ui", &change).expect("updated");
+
+    // The callback ran, found the same countdown as before and moved nothing.
+    let timeout = rig
+        .state
+        .tasks
+        .get_task("t1")
+        .map(|task| task.auto_resubmit_timeout);
+    assert_eq!(timeout, Some(99));
+}
+
+#[tokio::test]
+async fn the_countdown_callback_is_registered_once_however_many_pages_ask() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let (rig, _handle) = Rig::on_a_file(dir.path(), GOOD_FILE);
+    let before = Arc::strong_count(&rig.state.tasks);
+    for _ in 0..3 {
+        rig.get("/api/config").await;
+    }
+    // The one callback holds one handle on the queue.
+    assert_eq!(Arc::strong_count(&rig.state.tasks), before + 1);
+}
+
+#[tokio::test]
 async fn a_config_manager_runs_the_callback_inside_the_change() {
     let dir = tempfile::tempdir().expect("temp dir");
     let (rig, handle) = Rig::on_a_file(dir.path(), GOOD_FILE);
@@ -801,6 +875,31 @@ async fn a_language_saved_on_a_good_file_has_no_persisted_key() {
         json!({"status": "success", "language": "zh-TW"})
     );
     assert_eq!(handle.snapshot().web_ui.language, "zh-TW");
+}
+
+#[tokio::test]
+async fn a_saved_language_is_written_in_place_and_the_comments_of_the_file_stay() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let (rig, handle) = Rig::on_a_file(dir.path(), COMMENTED_FILE);
+    let reply = rig
+        .post_json("/api/update-language", r#"{"language":"zh-CN"}"#)
+        .await;
+    assert_eq!(reply.status, 200);
+
+    // The manager writes after a pause of three seconds. The test asks for the write now.
+    handle
+        .manager()
+        .expect("a manager")
+        .force_save()
+        .expect("saved");
+    let text = fs::read_to_string(dir.path().join("config.toml")).expect("the file");
+    // Python writes the same first four lines, and then the keys that the file did not have.
+    assert!(
+        text.starts_with(
+            "# The page settings\n[web_ui]\n# The language of the page\nlanguage = \"zh-CN\"\n"
+        ),
+        "{text}"
+    );
 }
 
 #[tokio::test]
