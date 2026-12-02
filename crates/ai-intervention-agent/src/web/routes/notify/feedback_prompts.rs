@@ -27,9 +27,18 @@ pub(super) fn route() -> MethodRouter<AppState> {
 }
 
 /// `str(config_file.absolute())`: the path made absolute with the working directory, without
-/// resolving links or `..`. A handle that has no file gives the empty text.
+/// resolving links or `..`.
+///
+/// The path is the one of the manager. A handle without a manager has no file of its own, but the
+/// process may have loaded its settings from the file that `CONFIG_FILE_ENV` names, and that is
+/// the file to report. With neither the text is empty.
 fn config_file_text(config: &ConfigHandle) -> String {
-    let Some(path) = config.path() else {
+    let named_by_env = || {
+        std::env::var_os(CONFIG_FILE_ENV)
+            .filter(|value| !value.is_empty())
+            .map(PathBuf::from)
+    };
+    let Some(path) = config.path().or_else(named_by_env) else {
         return String::new();
     };
     let absolute: PathBuf = std::path::absolute(&path).unwrap_or(path);
