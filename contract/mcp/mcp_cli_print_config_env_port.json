@@ -1,0 +1,18 @@
+{
+  "name": "mcp_cli_print_config_env_port",
+  "about": "AI_INTERVENTION_AGENT_WEB_UI_PORT replaces the port in the web_ui block and shows in env_overrides.",
+  "args": [
+    "--print-config"
+  ],
+  "web_ui": "absent",
+  "handshake": false,
+  "env": {
+    "AI_INTERVENTION_AGENT_WEB_UI_PORT": "9191"
+  },
+  "steps": [
+    {
+      "op": "wait_exit",
+      "id": "exit"
+    }
+  ]
+}

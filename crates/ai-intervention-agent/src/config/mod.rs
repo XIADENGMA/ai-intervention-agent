@@ -23,6 +23,7 @@ pub mod model;
 pub mod netsec;
 pub mod network;
 pub mod paths;
+mod printable_table;
 pub mod prompt_switching;
 pub mod pyint;
 pub mod pyjson;

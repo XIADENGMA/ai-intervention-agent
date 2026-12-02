@@ -35,7 +35,7 @@ pub const PROMPT_TEXT_MAX_LENGTH: usize = 100_000;
 pub const SUFFIX_PRESET_KEYS: [&str; 3] = ["phase", "label", "suffix"];
 
 /// The first `limit` characters of `text`, as `text[:limit]` counts them.
-fn head(text: &str, limit: usize) -> &str {
+pub fn head(text: &str, limit: usize) -> &str {
     match text.char_indices().nth(limit) {
         Some((end, _)) => &text[..end],
         None => text,

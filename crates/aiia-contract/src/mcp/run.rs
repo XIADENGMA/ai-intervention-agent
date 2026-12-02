@@ -9,6 +9,7 @@
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
+use std::os::unix::fs::PermissionsExt;
 use std::os::unix::process::ExitStatusExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
@@ -28,10 +29,10 @@ use serde_json::{Map, Value, json};
 use tempfile::TempDir;
 
 use super::scenario::{
-    AwaitStep, BurstStep, ExitStep, HttpStep, McpScenario, RawStep, RecvStep, SendStep, SettleStep,
-    SignalStep, Step, WebUi,
+    AwaitStep, BurstStep, ExitStep, HttpStep, InspectStep, McpScenario, RawStep, RecvStep,
+    SendStep, SettleStep, SignalStep, Step, WebUi,
 };
-use super::transcript::{McpContext, McpExchange, McpTranscript};
+use super::transcript::{FileState, McpContext, McpExchange, McpTranscript};
 use crate::exec::{classify, json_path};
 use crate::scenario::{Part, Scenario};
 use crate::server::{Server, Target, write_config};
@@ -129,6 +130,7 @@ impl Run {
             &template,
             &with_web_port(&scenario.config, port),
         )?;
+        place_files(&scenario.files, &state_path, port)?;
 
         let session = Session::spawn(layout, target, scenario, &state_path, &config_file)?;
         let http = Client::builder()
@@ -268,6 +270,7 @@ impl Run {
             Step::CloseStdin(s) => self.close_stdin(s),
             Step::WaitExit(s) => self.wait_exit(s),
             Step::Signal(s) => self.signal(s),
+            Step::Inspect(s) => self.inspect(s),
             Step::Sleep { ms } => {
                 std::thread::sleep(Duration::from_millis(*ms));
                 Ok(())
@@ -520,6 +523,20 @@ impl Run {
         })
     }
 
+    fn inspect(&mut self, step: &InspectStep) -> Result<()> {
+        let mut files = BTreeMap::new();
+        for relative in &step.paths {
+            let state = file_state(&self.state_path.join(relative))
+                .with_context(|| format!("inspect {relative}"))?;
+            files.insert(relative.clone(), state);
+        }
+        self.exchanges.push(McpExchange::Files {
+            step: step.id.clone(),
+            files,
+        });
+        Ok(())
+    }
+
     fn http_step(&mut self, step: &HttpStep) -> Result<()> {
         let deadline = step
             .until
@@ -707,6 +724,68 @@ fn bucket(count: u64) -> &'static str {
     }
 }
 
+/// `{{state_dir}}` and `{{port}}` in a text that is needed before the run exists.
+fn fill_state(text: &str, state: &Path, port: u16) -> String {
+    text.replace("{{state_dir}}", &state.display().to_string())
+        .replace("{{port}}", &port.to_string())
+}
+
+/// Put the files of a scenario into the state directory. A path was checked to lie below it.
+fn place_files(files: &BTreeMap<String, Option<String>>, state: &Path, port: u16) -> Result<()> {
+    for (relative, content) in files {
+        let path = state.join(relative);
+        match content {
+            None => match std::fs::remove_file(&path) {
+                Ok(()) => {}
+                Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+                Err(err) => return Err(err).with_context(|| format!("remove {relative}")),
+            },
+            Some(text) => {
+                if let Some(parent) = path.parent() {
+                    std::fs::create_dir_all(parent)
+                        .with_context(|| format!("create the directory of {relative}"))?;
+                }
+                std::fs::write(&path, fill_state(text, state, port))
+                    .with_context(|| format!("write {relative}"))?;
+                // The umask of the person who runs the harness must not show in a golden file.
+                std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644))
+                    .with_context(|| format!("set the mode of {relative}"))?;
+            }
+        }
+    }
+    Ok(())
+}
+
+/// What a path of the state directory is now.
+fn file_state(path: &Path) -> Result<FileState> {
+    let meta = match std::fs::metadata(path) {
+        Ok(meta) => meta,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+            return Ok(FileState {
+                exists: false,
+                directory: false,
+                mode: None,
+                bytes: None,
+                text: None,
+            });
+        }
+        Err(err) => return Err(err).context("read the metadata"),
+    };
+    let text = if meta.is_file() {
+        let bytes = std::fs::read(path).context("read the file")?;
+        Some(String::from_utf8_lossy(&bytes).into_owned())
+    } else {
+        None
+    };
+    Ok(FileState {
+        exists: true,
+        directory: meta.is_dir(),
+        mode: Some(format!("{:04o}", meta.permissions().mode() & 0o7777)),
+        bytes: meta.is_file().then_some(meta.len()),
+        text,
+    })
+}
+
 /// The scenario of the Web UI that runs next to the MCP server.
 fn web_scenario(scenario: &McpScenario) -> Result<Scenario> {
     serde_json::from_value(json!({
@@ -810,7 +889,7 @@ impl Session {
                 .env("PYTHONDONTWRITEBYTECODE", "1");
         }
         for (k, v) in &scenario.env {
-            cmd.env(k, v);
+            cmd.env(k, v.replace("{{state_dir}}", &state.display().to_string()));
         }
         let log = std::fs::File::create(state.join("mcp.log"))?;
         let mut child = cmd
@@ -989,5 +1068,62 @@ impl Drop for Foreign {
         if let Some(thread) = self.thread.take() {
             let _ = thread.join();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn files_are_placed_filled_in_and_removed() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        std::fs::write(dir.path().join("config.toml"), "old").expect("write");
+        let files: BTreeMap<String, Option<String>> = [
+            ("config.toml".to_owned(), None),
+            ("gone.toml".to_owned(), None),
+            (
+                "nested/dir/legacy.jsonc".to_owned(),
+                Some("{\"port\": {{port}}, \"at\": \"{{state_dir}}\"}".to_owned()),
+            ),
+        ]
+        .into();
+        place_files(&files, dir.path(), 4242).expect("place the files");
+
+        assert!(!dir.path().join("config.toml").exists());
+        let legacy = dir.path().join("nested/dir/legacy.jsonc");
+        let mode = std::fs::metadata(&legacy)
+            .expect("metadata")
+            .permissions()
+            .mode();
+        assert_eq!(mode & 0o777, 0o644);
+        let written = std::fs::read_to_string(&legacy).expect("read the file");
+        assert_eq!(
+            written,
+            format!("{{\"port\": 4242, \"at\": \"{}\"}}", dir.path().display())
+        );
+    }
+
+    #[test]
+    fn a_file_is_described_by_its_kind_mode_size_and_text() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let file = dir.path().join("config.toml");
+        std::fs::write(&file, "a = 1\n").expect("write");
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o600))
+            .expect("set the mode");
+
+        let state = file_state(&file).expect("a file");
+        assert!(state.exists && !state.directory);
+        assert_eq!(state.mode.as_deref(), Some("0600"));
+        assert_eq!(state.bytes, Some(6));
+        assert_eq!(state.text.as_deref(), Some("a = 1\n"));
+
+        let folder = file_state(dir.path()).expect("a directory");
+        assert!(folder.exists && folder.directory);
+        assert_eq!((folder.bytes, folder.text), (None, None));
+
+        let missing = file_state(&dir.path().join("missing")).expect("a missing path");
+        assert!(!missing.exists);
+        assert_eq!(missing.mode, None);
     }
 }

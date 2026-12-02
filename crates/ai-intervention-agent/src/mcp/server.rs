@@ -1,13 +1,17 @@
 //! The MCP server process: the parts wired together, and the loop on stdin and stdout.
 
+use std::future::Future;
 use std::sync::Arc;
 
+use tokio::io::{AsyncRead, AsyncWrite};
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::util::SubscriberInitExt;
 use tracing_subscriber::{EnvFilter, Layer};
 
-use super::config_file::{ConfigFile, ConfigSource};
+use crate::config::ConfigHandle;
+
 use super::feedback::{FeedbackParts, FeedbackService, Timings};
+use super::live_config::LiveConfig;
 use super::local_images::{LocalImages, PassThrough};
 use super::logring::LogRing;
 use super::notifier::{NewTaskNotifier, NoNotifier};
@@ -25,7 +29,7 @@ const EXIT_SIGTERM: i32 = 143;
 
 /// Everything the server needs from outside.
 pub struct Assembly {
-    pub config: Arc<dyn ConfigSource>,
+    pub config: Arc<ConfigHandle>,
     pub env: EnvLookup,
     pub http: WebClient,
     pub provider: Arc<dyn WebUiProvider>,
@@ -107,12 +111,44 @@ async fn stop_signal() -> i32 {
 }
 
 /// Run the MCP server on this process's stdin and stdout. The result is the exit status.
+///
+/// The configuration is opened first, as Python does when it imports `config_manager`, and the
+/// watcher starts before the first request.
 pub async fn run_stdio() -> i32 {
     let ring = LogRing::new();
     init_tracing(&ring);
 
-    let config: Arc<dyn ConfigSource> = Arc::new(ConfigFile::locate());
-    let env = process_env();
+    let config = LiveConfig::open();
+    config.watch();
+    serve_stdio(
+        config,
+        process_env(),
+        ring,
+        tokio::io::stdin(),
+        tokio::io::stdout(),
+        stop_signal(),
+    )
+    .await
+}
+
+/// Serve one connection until its input ends or `stop` finishes, and give the exit status.
+///
+/// `config` is shut down on every way out: when the input ends, when `stop` finishes and when
+/// the server cannot start. A change that waits for its delay is written then, and the watcher
+/// stops.
+pub async fn serve_stdio<R, W, S>(
+    config: LiveConfig,
+    env: EnvLookup,
+    ring: Arc<LogRing>,
+    input: R,
+    output: W,
+    stop: S,
+) -> i32
+where
+    R: AsyncRead + Unpin,
+    W: AsyncWrite + Unpin + Send + 'static,
+    S: Future<Output = i32>,
+{
     let http = match WebClient::new() {
         Ok(http) => http,
         Err(err) => {
@@ -120,17 +156,18 @@ pub async fn run_stdio() -> i32 {
             return 1;
         }
     };
-    let provider = match AttachOnly::new(Arc::clone(&config), Arc::clone(&env), http.clone()) {
-        Ok(provider) => Arc::new(provider),
-        Err(err) => {
-            tracing::error!(target: LOGGER, "无法创建 Web UI 租约客户端: {err}");
-            return 1;
-        }
-    };
+    let provider =
+        match AttachOnly::new(Arc::clone(config.handle()), Arc::clone(&env), http.clone()) {
+            Ok(provider) => Arc::new(provider),
+            Err(err) => {
+                tracing::error!(target: LOGGER, "无法创建 Web UI 租约客户端: {err}");
+                return 1;
+            }
+        };
     tracing::warn!(target: LOGGER, "{}", boot_line());
 
     let server = assemble(Assembly {
-        config,
+        config: Arc::clone(config.handle()),
         env,
         http,
         provider,
@@ -140,8 +177,8 @@ pub async fn run_stdio() -> i32 {
         timings: Timings::default(),
     });
     tokio::select! {
-        () = server.serve(tokio::io::stdin(), tokio::io::stdout()) => 0,
-        code = stop_signal() => {
+        () = server.serve(input, output) => 0,
+        code = stop => {
             tracing::info!(target: LOGGER, "收到停止信号，正在关闭服务器");
             server.shutdown().await;
             code

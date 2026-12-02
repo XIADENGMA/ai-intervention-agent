@@ -1,0 +1,5434 @@
+{
+ "cases": [
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "10.0.0.1"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> '10.0.0.1'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "10.0.0.1"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> '10.0.0.1'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "10.0.0.1"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: \"it's\" -> '10.0.0.1'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " 10.0.0.2 "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> '10.0.0.2'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " 10.0.0.2 "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> '10.0.0.2'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " 10.0.0.2 "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: \"it's\" -> '10.0.0.2'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "   "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "   "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "   "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": ""
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": ""
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": ""
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "[::1]"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> '[::1]'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "[::1]"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> '[::1]'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "[::1]"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: \"it's\" -> '[::1]'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "　host　"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'host'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "　host　"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> 'host'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "　host　"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: \"it's\" -> 'host'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "\u001c\u001f"
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "\u001c\u001f"
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "\u001c\u001f"
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "\u001chost\u001d"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'host'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "\u001chost\u001d"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> 'host'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "\u001chost\u001d"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: \"it's\" -> 'host'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "it's"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> \"it's\""
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "it's"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> \"it's\""
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "it's"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: \"it's\" -> \"it's\""
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "say \"hi\""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'say \"hi\"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "say \"hi\""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> 'say \"hi\"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "say \"hi\""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: \"it's\" -> 'say \"hi\"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "both ' and \""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'both \\' and \"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "both ' and \""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> 'both \\' and \"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "both ' and \""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: \"it's\" -> 'both \\' and \"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "tab\there"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'tab\\there'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "tab\there"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> 'tab\\there'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "tab\there"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: \"it's\" -> 'tab\\there'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "new\nline"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'new\\nline'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "new\nline"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> 'new\\nline'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "new\nline"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: \"it's\" -> 'new\\nline'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "back\\slash"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'back\\\\slash'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "back\\slash"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> 'back\\\\slash'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "back\\slash"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: \"it's\" -> 'back\\\\slash'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "é"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'é'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "é"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> 'é'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "é"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: \"it's\" -> 'é'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "中"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> '中'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "中"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> '中'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "中"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: \"it's\" -> '中'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "😀"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> '😀'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "😀"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> '😀'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "😀"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: \"it's\" -> '😀'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> '\\x7f'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> '\\x7f'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: \"it's\" -> '\\x7f'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "​"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> '\\u200b'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "​"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> '\\u200b'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "​"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: \"it's\" -> '\\u200b'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> '\\ue000'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> '\\ue000'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "it's",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: \"it's\" -> '\\ue000'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8181"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 8080 -> 8181"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8181"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 80 -> 8181"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": " 9000 "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 8080 -> 9000"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": " 9000 "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 80 -> 9000"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "abc"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='abc' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "abc"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='abc' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=0 超出合法范围 [1, 65535]，已忽略"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=0 超出合法范围 [1, 65535]，已忽略"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 8080 -> 1"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 80 -> 1"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "65535"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 8080 -> 65535"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "65535"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 80 -> 65535"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "65536"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=65536 超出合法范围 [1, 65535]，已忽略"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "65536"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=65536 超出合法范围 [1, 65535]，已忽略"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "-1"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=-1 超出合法范围 [1, 65535]，已忽略"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "-1"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=-1 超出合法范围 [1, 65535]，已忽略"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": ""
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": ""
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "  "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "  "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1e3"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='1e3' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1e3"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='1e3' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0x10"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='0x10' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0x10"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='0x10' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1_000"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 8080 -> 1000"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1_000"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 80 -> 1000"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1__0"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='1__0' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1__0"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='1__0' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "_1"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='_1' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "_1"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='_1' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "+80"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 8080 -> 80"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "+80"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 80 -> 80"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "８０８１"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 8080 -> 8081"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "８０８１"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 80 -> 8081"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "٣٠٠٠"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 8080 -> 3000"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "٣٠٠٠"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 80 -> 3000"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0080"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 8080 -> 80"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0080"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 80 -> 80"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "99999999999999999999999"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=99999999999999999999999 超出合法范围 [1, 65535]，已忽略"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "99999999999999999999999"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=99999999999999999999999 超出合法范围 [1, 65535]，已忽略"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8080.0"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='8080.0' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8080.0"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='8080.0' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "\u001c8081\u001f"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 8080 -> 8081"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "\u001c8081\u001f"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 80 -> 8081"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": " 9001 "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 8080 -> 9001"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": " 9001 "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 80 -> 9001"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "en"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> 'en'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "en"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> 'en'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "en"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'xx' -> 'en'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "  zh-TW "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> 'zh-TW'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "  zh-TW "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> 'zh-TW'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "  zh-TW "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'xx' -> 'zh-TW'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "xx"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> 'xx'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "xx"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> 'xx'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "xx"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'xx' -> 'xx'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "   "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "   "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "   "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "auto"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> 'auto'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "auto"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> 'auto'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "auto"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'xx' -> 'auto'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "it's"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> \"it's\""
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "it's"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> \"it's\""
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "it's"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'xx' -> \"it's\""
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "say \"hi\""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> 'say \"hi\"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "say \"hi\""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> 'say \"hi\"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "say \"hi\""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'xx' -> 'say \"hi\"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "both ' and \""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> 'both \\' and \"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "both ' and \""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> 'both \\' and \"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "both ' and \""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'xx' -> 'both \\' and \"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "tab\there"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> 'tab\\there'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "tab\there"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> 'tab\\there'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "tab\there"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'xx' -> 'tab\\there'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "new\nline"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> 'new\\nline'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "new\nline"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> 'new\\nline'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "new\nline"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'xx' -> 'new\\nline'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "back\\slash"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> 'back\\\\slash'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "back\\slash"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> 'back\\\\slash'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "back\\slash"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'xx' -> 'back\\\\slash'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "é"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> 'é'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "é"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> 'é'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "é"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'xx' -> 'é'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "中"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> '中'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "中"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> '中'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "中"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'xx' -> '中'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "😀"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> '😀'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "😀"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> '😀'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "😀"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'xx' -> '😀'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> '\\x7f'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> '\\x7f'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'xx' -> '\\x7f'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "​"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> '\\u200b'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "​"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> '\\u200b'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "​"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'xx' -> '\\u200b'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> '\\ue000'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> '\\ue000'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "xx",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'xx' -> '\\ue000'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": -1,
+    "language": "",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "é",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "tab\there"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'é'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: '' -> 'tab\\there'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 65536,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "both ' and \"",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1__0",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "   "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'both \\' and \"'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='1__0' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": 0,
+    "language": "fr",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": 70000,
+    "language": "fr",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "  "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 65536,
+    "language": "EN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "new\nline",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "​"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'new\\nline'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=0 超出合法范围 [1, 65535]，已忽略"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'EN' -> '\\u200b'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 65535,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "é"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'en' -> 'é'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 1024,
+    "language": "EN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "tab\there",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0080",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "tab\there"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'ai.local' -> 'tab\\there'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 1024 -> 80"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'EN' -> 'tab\\there'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": -1,
+    "language": "EN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "tab\there",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": " 9000 "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'localhost' -> 'tab\\there'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: -1 -> 9000"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": 65536,
+    "language": "zh-cn",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 0,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "back\\slash",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "   "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'back\\\\slash'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 1023,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " ",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "٣٠٠٠",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "tab\there"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 1023 -> 3000"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> 'tab\\there'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 70000,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "   ",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1__0",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='1__0' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "",
+    "port": 1023,
+    "language": "EN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "  zh-TW "
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=0 超出合法范围 [1, 65535]，已忽略"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'EN' -> 'zh-TW'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 80,
+    "language": " en ",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8080.0"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='8080.0' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " ",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "_1"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='_1' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 1024,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "​"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> '\\u200b'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 80,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "99999999999999999999999"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=99999999999999999999999 超出合法范围 [1, 65535]，已忽略"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": -1,
+    "language": "fr",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 1024,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "back\\slash",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8080.0"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'ai.local' -> 'back\\\\slash'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='8080.0' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": -1,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "　host　",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "\u001c8081\u001f"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> 'host'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: -1 -> 8081"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 65536,
+    "language": "fr",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "+80",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "  zh-TW "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 65536 -> 80"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'fr' -> 'zh-TW'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 1023,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 1023 -> 1"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 1024,
+    "language": "",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: '' -> '\\x7f'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "٣٠٠٠",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "auto"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 8080 -> 3000"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> 'auto'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 1023,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "say \"hi\"",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: ' 192.168.1.5 ' -> 'say \"hi\"'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=0 超出合法范围 [1, 65535]，已忽略"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 80,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "_1",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "  zh-TW "
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='_1' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-TW' -> 'zh-TW'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 1,
+    "language": "",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "auto"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: '' -> 'auto'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 1,
+    "language": " en ",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": 80,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 70000,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "中",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'localhost' -> '中'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": 70000,
+    "language": " en ",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": 65535,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " ",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "abc",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "it's"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='abc' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> \"it's\""
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 65536,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": " 9001 "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 65536 -> 9001"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": 1023,
+    "language": "fr",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "é"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '::1' -> '\\ue000'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'fr' -> 'é'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": 1024,
+    "language": "",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "   ",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "abc",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='abc' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: '' -> '\\ue000'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 70000,
+    "language": "",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "tab\there"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: '' -> 'tab\\there'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 1,
+    "language": " en ",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": 1023,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "it's",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1e3",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "both ' and \""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '::1' -> \"it's\""
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='1e3' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'en' -> 'both \\' and \"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 0,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1__0"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='1__0' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 65535,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "10.0.0.1",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "tab\there"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> '10.0.0.1'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-cn' -> 'tab\\there'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": 1023,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0080"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 1023 -> 80"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "",
+    "port": 70000,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "中"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 70000 -> 1"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-cn' -> '中'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 80,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "\u001c\u001f"
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 0,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0x10",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "​"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='0x10' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> '\\u200b'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": 70000,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "中",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "abc",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "en"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '::1' -> '中'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='abc' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> 'en'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": 0,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "new\nline",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "both ' and \""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '::1' -> 'new\\nline'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-TW' -> 'both \\' and \"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 1023,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "new\nline",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "both ' and \""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'new\\nline'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-cn' -> 'both \\' and \"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 70000,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "\u001chost\u001d",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "\u001c8081\u001f",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "é"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: ' 192.168.1.5 ' -> 'host'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 70000 -> 8081"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-TW' -> 'é'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 0,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "   ",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0080"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 0 -> 80"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 65535,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "99999999999999999999999"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=99999999999999999999999 超出合法范围 [1, 65535]，已忽略"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 65535,
+    "language": "EN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " ",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8181",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "back\\slash"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 65535 -> 8181"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'EN' -> 'back\\\\slash'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": 1023,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "new\nline"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '::1' -> 'new\\nline'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 80,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "65536",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "tab\there"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=65536 超出合法范围 [1, 65535]，已忽略"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-cn' -> 'tab\\there'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": 65536,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0x10"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='0x10' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 1023,
+    "language": "fr",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "\u001chost\u001d",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0x10",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'host'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='0x10' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 65535,
+    "language": "fr",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "tab\there",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8080.0",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "auto"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> 'tab\\there'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='8080.0' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'fr' -> 'auto'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": 70000,
+    "language": " en ",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "​",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "  "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '::' -> '\\u200b'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 80,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "é",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "_1"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'localhost' -> 'é'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='_1' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 0,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "it's",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0x10"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'localhost' -> \"it's\""
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='0x10' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 65535,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "-1"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=-1 超出合法范围 [1, 65535]，已忽略"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": -1,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "\u001c8081\u001f"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: -1 -> 8081"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 1,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "both ' and \""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'both \\' and \"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 1023,
+    "language": "EN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "\u001c\u001f",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "auto"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'EN' -> 'auto'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": -1,
+    "language": "",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "auto"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: '' -> 'auto'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "",
+    "port": 8080,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "😀"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-TW' -> '😀'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 1,
+    "language": " en ",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "both ' and \"",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "+80",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "xx"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'localhost' -> 'both \\' and \"'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 1 -> 80"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: ' en ' -> 'xx'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "",
+    "port": 1,
+    "language": "EN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "\u001c\u001f",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 1 -> 1"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 80,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "　host　"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> 'host'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": 80,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "10.0.0.1",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "  ",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "tab\there"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '::' -> '10.0.0.1'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-TW' -> 'tab\\there'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 65535,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "65536"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=65536 超出合法范围 [1, 65535]，已忽略"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 0,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "   ",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "both ' and \""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-cn' -> 'both \\' and \"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 1024,
+    "language": "",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "٣٠٠٠"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 1024 -> 3000"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "😀",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "99999999999999999999999",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "both ' and \""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: ' 192.168.1.5 ' -> '😀'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=99999999999999999999999 超出合法范围 [1, 65535]，已忽略"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> 'both \\' and \"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 1,
+    "language": "fr",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "\u001c\u001f"
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": 0,
+    "language": "EN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "😀"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '::1' -> '😀'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 65535,
+    "language": "en",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 65536,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0080",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "both ' and \""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 65536 -> 80"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-cn' -> 'both \\' and \"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 70000,
+    "language": "zh-TW",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 65536,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "tab\there",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'tab\\there'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 65536 -> 1"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 0,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8181",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 0 -> 8181"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": -1,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "​",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1__0",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: ' 192.168.1.5 ' -> '\\u200b'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='1__0' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 1,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "\u001chost\u001d",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "auto"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> 'host'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-cn' -> 'auto'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "",
+    "port": 80,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 1,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "_1",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "xx"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='_1' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> 'xx'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 65536,
+    "language": "EN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "\u001chost\u001d",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "+80"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'ai.local' -> 'host'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 65536 -> 80"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "",
+    "port": -1,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "tab\there",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1__0",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '' -> 'tab\\there'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='1__0' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'en' -> '\\ue000'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": 65536,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "_1"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='_1' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 1023,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "it's",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "65535",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "xx"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> \"it's\""
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 1023 -> 65535"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'en' -> 'xx'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 1023,
+    "language": "",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "back\\slash"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: '' -> 'back\\\\slash'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 80,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": " 9000 ",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "say \"hi\""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: ' 192.168.1.5 ' -> '\\ue000'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 80 -> 9000"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-TW' -> 'say \"hi\"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 1,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "-1",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=-1 超出合法范围 [1, 65535]，已忽略"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 65535,
+    "language": "EN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "tab\there",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "both ' and \""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'ai.local' -> 'tab\\there'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=0 超出合法范围 [1, 65535]，已忽略"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'EN' -> 'both \\' and \"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": -1,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "٣٠٠٠"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: -1 -> 3000"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 1023,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "auto"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-cn' -> 'auto'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 80,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "   "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "",
+    "port": 1024,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "abc",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "😀"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='abc' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-TW' -> '😀'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 65536,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": 80,
+    "language": " en ",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": -1,
+    "language": "fr",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "　host　",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "😀"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: ' 192.168.1.5 ' -> 'host'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'fr' -> '😀'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 0,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "é",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "-1",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "中"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'é'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=-1 超出合法范围 [1, 65535]，已忽略"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-cn' -> '中'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "",
+    "port": 65535,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "tab\there",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": " 9001 "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '' -> 'tab\\there'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 65535 -> 9001"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 80,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "both ' and \"",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "65536",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "back\\slash"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: ' 192.168.1.5 ' -> 'both \\' and \"'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=65536 超出合法范围 [1, 65535]，已忽略"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'en' -> 'back\\\\slash'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": 65536,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " ",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "８０８１",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "😀"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 65536 -> 8081"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> '😀'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 80,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "​"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-cn' -> '\\u200b'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": 1024,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "８０８１"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 1024 -> 8081"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": 70000,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "   "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 70000,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "８０８１",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "en"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 70000 -> 8081"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> 'en'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 65535,
+    "language": "fr",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "new\nline"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'fr' -> 'new\\nline'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "​",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> '\\u200b'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 0,
+    "language": "",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "new\nline",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "auto"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'localhost' -> 'new\\nline'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=0 超出合法范围 [1, 65535]，已忽略"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: '' -> 'auto'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": 1023,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " "
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": 65536,
+    "language": " en ",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "en"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: ' en ' -> 'en'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 65535,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "\u001c\u001f"
+    }
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 70000,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": " 9001 ",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 70000 -> 9001"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 80,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "both ' and \""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-TW' -> 'both \\' and \"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": 70000,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "   ",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "back\\slash"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> 'back\\\\slash'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": 65536,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "tab\there",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '::1' -> 'tab\\there'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 1023,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "中",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "٣٠٠٠",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> '中'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 1023 -> 3000"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-TW' -> '\\ue000'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "say \"hi\""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'localhost' -> '\\x7f'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> 'say \"hi\"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 70000,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "-1"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=-1 超出合法范围 [1, 65535]，已忽略"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 1024,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "say \"hi\"",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1__0"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: ' 192.168.1.5 ' -> 'say \"hi\"'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='1__0' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 8080,
+    "language": " en ",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " ",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "\u001c8081\u001f",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "it's"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 8080 -> 8081"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: ' en ' -> \"it's\""
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 65536,
+    "language": "EN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1__0",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "é"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='1__0' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'EN' -> 'é'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 1024,
+    "language": "EN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "new\nline"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'EN' -> 'new\\nline'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 1023,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "tab\there",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "99999999999999999999999",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "  zh-TW "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'ai.local' -> 'tab\\there'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=99999999999999999999999 超出合法范围 [1, 65535]，已忽略"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> 'zh-TW'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "",
+    "port": 8080,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "tab\there",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '' -> 'tab\\there'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 8080 -> 1"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 1024,
+    "language": "fr",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "_1",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "auto"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'localhost' -> '\\x7f'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='_1' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'fr' -> 'auto'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 1024,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "​",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "abc"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'localhost' -> '\\u200b'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='abc' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": 1023,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "  zh-TW "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-TW' -> 'zh-TW'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 1024,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " 10.0.0.2 ",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "abc"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: ' 192.168.1.5 ' -> '10.0.0.2'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='abc' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "0.0.0.0",
+    "port": 70000,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "tab\there"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '0.0.0.0' -> 'tab\\there'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": 80,
+    "language": "EN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "　host　",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "\u001c8081\u001f",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " "
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '::' -> 'host'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 80 -> 8081"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "localhost",
+    "port": 70000,
+    "language": "auto",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "\u001chost\u001d",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "abc",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'localhost' -> 'host'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT='abc' 不是合法整数，已忽略（改用 config.toml 的值）"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'auto' -> '\\ue000'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 1024,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'en' -> '\\x7f'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": -1,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "é",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "1_000"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: '127.0.0.1' -> 'é'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: -1 -> 1000"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 1023,
+    "language": "en",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "65536",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=65536 超出合法范围 [1, 65535]，已忽略"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'en' -> '\\x7f'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": 8080,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "say \"hi\""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-TW' -> 'say \"hi\"'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "",
+    "port": 65535,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "65535",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "back\\slash"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 65535 -> 65535"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> 'back\\\\slash'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 1024,
+    "language": "EN",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "",
+    "port": 65535,
+    "language": "EN",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": -1,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " ",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "99999999999999999999999",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=99999999999999999999999 超出合法范围 [1, 65535]，已忽略"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-TW' -> '\\ue000'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 0,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "65535",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "é"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'ai.local' -> '\\x7f'"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT 覆盖 web_ui.port: 0 -> 65535"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-cn' -> 'é'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": -1,
+    "language": "fr",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "65536",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "new\nline"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=65536 超出合法范围 [1, 65535]，已忽略"
+    ],
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'fr' -> 'new\\nline'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 1024,
+    "language": "",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "0"
+    }
+   },
+   "lines": [
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=0 超出合法范围 [1, 65535]，已忽略"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "127.0.0.1",
+    "port": 8080,
+    "language": "zh-cn",
+    "env": {}
+   },
+   "lines": []
+  },
+  {
+   "in": {
+    "bind": " 192.168.1.5 ",
+    "port": 0,
+    "language": "EN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "[::1]"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: ' 192.168.1.5 ' -> '[::1]'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 65535,
+    "language": "fr",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "é",
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "-1"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'ai.local' -> 'é'"
+    ],
+    [
+     "warning",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_PORT=-1 超出合法范围 [1, 65535]，已忽略"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "ai.local",
+    "port": 8080,
+    "language": "zh-TW",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": "😀"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_HOST 覆盖监听地址: 'ai.local' -> '😀'"
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::",
+    "port": 8080,
+    "language": "zh-CN",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "it's"
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-CN' -> \"it's\""
+    ]
+   ]
+  },
+  {
+   "in": {
+    "bind": "::1",
+    "port": 1,
+    "language": "zh-cn",
+    "env": {
+     "AI_INTERVENTION_AGENT_WEB_UI_HOST": " ",
+     "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": ""
+    }
+   },
+   "lines": [
+    [
+     "info",
+     "环境变量 AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE 覆盖 web_ui.language: 'zh-cn' -> '\\x7f'"
+    ]
+   ]
+  }
+ ]
+}
