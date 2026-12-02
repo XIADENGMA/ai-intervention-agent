@@ -1,0 +1,81 @@
+{
+  "name": "webcore_order_limit_unmatched",
+  "about": "The default limit only counts requests that match a route. A 404, a 405, the redirect of a doubled slash and a Host that is not trusted do not use it up.",
+  "steps": [
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "not_found",
+      "path": "/nope",
+      "headers": {
+        "Accept": "text/html"
+      },
+      "repeat": 15
+    },
+    {
+      "op": "request",
+      "id": "not_found_api",
+      "path": "/api/nope",
+      "repeat": 15
+    },
+    {
+      "op": "request",
+      "id": "wrong_method",
+      "path": "/api/health",
+      "method": "DELETE",
+      "repeat": 15
+    },
+    {
+      "op": "request",
+      "id": "doubled_slash",
+      "path": "/api//time",
+      "repeat": 15
+    },
+    {
+      "op": "request",
+      "id": "untrusted_host",
+      "path": "/api/time",
+      "headers": {
+        "Host": "evil.example"
+      },
+      "repeat": 15
+    },
+    {
+      "op": "request",
+      "id": "untrusted_host_with_port",
+      "path": "/api/time",
+      "headers": {
+        "Host": "evil.example:{{port}}"
+      },
+      "repeat": 15
+    },
+    {
+      "op": "request",
+      "id": "matched",
+      "path": "/api/time",
+      "repeat": 12
+    },
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "matched_head",
+      "path": "/api/time",
+      "method": "HEAD",
+      "repeat": 12
+    },
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "matched_options",
+      "path": "/api/time",
+      "method": "OPTIONS",
+      "repeat": 12
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "name": "webcore_order_limit_first",
+  "about": "The default limit is counted before the access list and the token wall. A visitor that those refuse still gets 429 from the eleventh request in a second.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-token-0123456789",
+      "blocked_ips": [
+        "10.9.9.9"
+      ]
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "steps": [
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "blocked",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9"
+      },
+      "repeat": 12
+    },
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "no_token",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.1.1"
+      },
+      "repeat": 12
+    },
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "wrong_token",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.1.2",
+        "X-API-Token": "wrong"
+      },
+      "repeat": 12
+    },
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "right_token",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.1.1.3",
+        "X-API-Token": "contract-token-0123456789"
+      },
+      "repeat": 12
+    },
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "blocked_next_second",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9"
+      }
+    },
+    {
+      "op": "request",
+      "id": "no_token_next_second",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.1.1.1"
+      }
+    }
+  ]
+}
