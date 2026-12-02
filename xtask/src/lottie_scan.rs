@@ -210,7 +210,7 @@ fn render(
         }
     );
     if !report.features.is_empty() {
-        let _ = writeln!(out, "  {:<34}{:>8}", "used (drawn)", "count");
+        let _ = writeln!(out, "  {:<34}{:>8}", "used (supported)", "count");
         for (feature, count) in &report.features {
             let _ = writeln!(out, "    {feature:<32}{count:>8}");
         }

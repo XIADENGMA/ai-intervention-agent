@@ -486,7 +486,8 @@ impl Parser {
             "tr" => self.group_transform(object),
             "mm" => {
                 self.unknown_keys(object, MERGE_KEYS, "merge paths");
-                self.report.count("merge paths");
+                // Read and counted, but the canvas renderer does not apply it, so the scan says so.
+                self.report.count("merge paths (no effect)");
                 Some(Item::MergePaths)
             }
             other => {
