@@ -6,9 +6,10 @@
 // module) and `_setSseStatus` (it only writes the DOM) with spies, so that every call that the page
 // makes to the outside shows up as one effect of the step that caused it.
 //
-// A trace is a list of steps. A step has the time (`Date.now()`) at which the page was called, the
-// input that called it, the effects that came out and a snapshot of the page state afterwards. The
-// Rust replay feeds the inputs of one tab into `LiveSync` and compares effects and state.
+// A trace has the first state of the page and a list of steps. A step has the time (`Date.now()`)
+// at which the page was called, the input that called it, the effects that came out and the keys of
+// the page state that changed (flat, with dotted keys). The Rust replay feeds the inputs of one tab
+// into `LiveSync` and compares effects and state.
 //
 // Time has two parts. The monotonic part drives the timers. The wall part is what `Date.now()`
 // returns, and a recorder can make it jump (`skew`) without moving the timers, as a changed system
@@ -109,6 +110,22 @@ function makeFakeDate(clock) {
   return FakeDate;
 }
 
+// The page state as a flat object with dotted keys, and the keys that changed between two of them.
+// A trace holds the first state and then only the changes, which keeps the vector files small.
+function flatten(value, prefix = "", out = {}) {
+  for (const [key, inner] of Object.entries(value)) {
+    if (inner !== null && typeof inner === "object") flatten(inner, `${prefix}${key}.`, out);
+    else out[`${prefix}${key}`] = inner;
+  }
+  return out;
+}
+
+function changes(before, after) {
+  const delta = {};
+  for (const key of Object.keys(after)) if (before[key] !== after[key]) delta[key] = after[key];
+  return delta;
+}
+
 // Everything a trace needs to know about one tab.
 class Tab {
   constructor(world, name, config) {
@@ -135,6 +152,8 @@ class Tab {
     this.autoReads = config.autoReads !== false;
     this.readCount = 0;
     this.ctx = this.load(config);
+    this.initial = flatten(this.snapshot());
+    this.previous = this.initial;
   }
 
   load(config) {
@@ -377,7 +396,14 @@ class Tab {
     for (let i = 0; i < 12; i += 1) await Promise.resolve();
     if (this.randomUsed > 1) throw new Error("Math.random was used more than once in one step");
     if (this.randomUsed === 0 && "random" in recorded) delete recorded.random;
-    this.steps.push({ at, input: recorded, effects: this.fx.map((effect) => ({ ...effect })), state: this.snapshot() });
+    this.steps.push({ at, input: recorded, effects: this.fx.map((effect) => ({ ...effect })), state: this.stateChanges() });
+  }
+
+  stateChanges() {
+    const now = flatten(this.snapshot());
+    const delta = changes(this.previous, now);
+    this.previous = now;
+    return delta;
   }
 
   // The page-visible side of a timer that the world fires.
@@ -393,12 +419,12 @@ class Tab {
       at,
       input: { kind: "timer", timer: timer.name },
       effects: this.fx.map((effect) => ({ ...effect })),
-      state: this.snapshot(),
+      state: this.stateChanges(),
     });
   }
 
   trace() {
-    return { config: this.config, steps: this.steps };
+    return { config: this.config, initial: this.initial, steps: this.steps };
   }
 }
 
@@ -410,7 +436,8 @@ class Tab {
 //   { at, tab, sse: "event", name, data, id }
 //                                       the latest stream of the tab delivers an event
 //                                       (`source: n` picks the stream n instead, for a late event
-//                                       of a stream that was closed)
+//                                       of a stream that was closed; `optional: true` skips the
+//                                       step when the tab has no stream)
 //   { at, skew }                        the wall clock jumps by `skew` ms (timers are not moved)
 //   { at, foreign: message, to }        a message from a tab that is not in the world
 //   { at, until }                       only run due timers and deliveries
@@ -499,7 +526,10 @@ export class World {
         await tab.apply(step.input);
       } else if (step.sse) {
         const source = step.source !== undefined ? tab.sourceById(step.source) : tab.latestSource();
-        if (!source) throw new Error(`tab ${step.tab} has no stream`);
+        if (!source) {
+          if (step.optional) continue;
+          throw new Error(`tab ${step.tab} has no stream`);
+        }
         if (step.sse === "open") await tab.apply({ kind: "sse_open", source: source.__id });
         else if (step.sse === "error") await tab.apply({ kind: "sse_error", source: source.__id });
         else if (step.sse === "event") {
