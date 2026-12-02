@@ -269,6 +269,29 @@ async fn a_host_that_is_not_trusted_is_a_400() {
 }
 
 #[tokio::test]
+async fn slashes_in_a_row_are_merged_with_a_redirect_when_the_merged_path_has_a_route() {
+    let rig = Rig::new("127.0.0.1", |_| {});
+    let redirected = rig.get("/api//health?x=1").await;
+    assert_eq!(redirected.status, 308);
+    assert_eq!(
+        redirected.header("location"),
+        "http://127.0.0.1:8081/api/health?x=1"
+    );
+    assert!(redirected.body.contains("<title>Redirecting...</title>"));
+    assert_eq!(
+        redirected.header("x-ratelimit-limit"),
+        "",
+        "a redirect has no endpoint, so the default limit does not count it"
+    );
+    let wrong_method = rig
+        .send("POST", "/api//health", "127.0.0.1", &[], "{}")
+        .await;
+    assert_eq!(wrong_method.status, 405);
+    assert_eq!(wrong_method.header("allow"), "GET, HEAD, OPTIONS");
+    assert_eq!(rig.get("/api//nope").await.status, 404);
+}
+
+#[tokio::test]
 async fn the_eleventh_request_in_a_second_is_a_429() {
     let rig = Rig::new("127.0.0.1", |_| {});
     for _ in 0..10 {

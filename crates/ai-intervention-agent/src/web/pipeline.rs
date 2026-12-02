@@ -24,7 +24,7 @@ use axum::extract::{ConnectInfo, Request};
 use axum::http::{HeaderValue, Method, StatusCode, Uri, header};
 use axum::response::{IntoResponse, Response};
 use futures_util::FutureExt;
-use percent_encoding::{AsciiSet, CONTROLS, utf8_percent_encode};
+use percent_encoding::{AsciiSet, CONTROLS, NON_ALPHANUMERIC, utf8_percent_encode};
 use tower::ServiceExt;
 
 use crate::pycompat;
@@ -97,6 +97,9 @@ enum Routing {
     /// The `Host` is not trusted. Flask stores the error and raises it where it dispatches.
     Untrusted(UntrustedHost),
     NotFound,
+    /// The path has slashes in a row and no route, but its merged form has one. Werkzeug answers
+    /// with a redirect to this URL.
+    Merged(String),
     Found(Route),
 }
 
@@ -131,7 +134,7 @@ impl Pipeline {
             &state.trusted_hosts,
         );
         let routing = match &host {
-            Ok(_) => self.discover(&view).await,
+            Ok(host) => self.discover(&view, host).await,
             Err(untrusted) => Routing::Untrusted(untrusted.clone()),
         };
 
@@ -167,27 +170,40 @@ impl Pipeline {
         response
     }
 
-    /// Sends the probe and reads the answer.
-    async fn discover(&self, view: &RequestView) -> Routing {
-        let target = if view.query.is_empty() {
-            utf8_percent_encode(&view.path, PATH_ESCAPES).to_string()
-        } else {
-            format!(
-                "{}?{}",
-                utf8_percent_encode(&view.path, PATH_ESCAPES),
-                view.query
-            )
-        };
-        let Ok(uri) = target.parse::<Uri>() else {
+    /// The route of the request, with the retry that `merge_slashes` of the Werkzeug map makes.
+    async fn discover(&self, view: &RequestView, host: &str) -> Routing {
+        if let Some(route) = self.probe(&view.path, &view.query).await {
+            return Routing::Found(route);
+        }
+        if !view.path.contains("//") {
             return Routing::NotFound;
+        }
+        let merged = merge_slashes(&view.path);
+        match self.probe(&merged, &view.query).await {
+            None => Routing::NotFound,
+            Some(route) if route.takes(&view.method) => {
+                Routing::Merged(merged_location(host, &merged, &view.query))
+            }
+            // The merged path has a route that does not take the method: a 405.
+            Some(route) => Routing::Found(route),
+        }
+    }
+
+    /// Sends the probe for `path` and reads the answer.
+    async fn probe(&self, path: &str, query: &str) -> Option<Route> {
+        let target = if query.is_empty() {
+            utf8_percent_encode(path, PATH_ESCAPES).to_string()
+        } else {
+            format!("{}?{query}", utf8_percent_encode(path, PATH_ESCAPES))
         };
+        let uri = target.parse::<Uri>().ok()?;
         let mut probe = Request::new(Body::empty());
         *probe.method_mut() = Method::OPTIONS;
         *probe.uri_mut() = uri;
         probe.extensions_mut().insert(Probe);
         let Ok(answer) = self.inner.clone().oneshot(probe).await;
         if answer.extensions().get::<NotMatched>().is_some() {
-            return Routing::NotFound;
+            return None;
         }
         let (policy, scope) = answer
             .extensions()
@@ -208,7 +224,7 @@ impl Pipeline {
         }
         methods.sort_unstable();
         methods.dedup();
-        Routing::Found(Route {
+        Some(Route {
             policy,
             scope,
             methods,
@@ -309,6 +325,7 @@ impl Pipeline {
                 return errors::error_page(ErrorPage::BadRequest, Some(&untrusted.description()));
             }
             Routing::NotFound => return errors::not_found(&view.path, accept, nonce),
+            Routing::Merged(location) => return errors::permanent_redirect(&location),
             Routing::Found(route) => route,
         };
         if !route.takes(&view.method) {
@@ -355,6 +372,53 @@ impl Pipeline {
     }
 }
 
+/// `re.sub("/{2,}", "/", path)`.
+fn merge_slashes(path: &str) -> String {
+    let mut merged = String::with_capacity(path.len());
+    let mut previous_was_slash = false;
+    for c in path.chars() {
+        if c == '/' && previous_was_slash {
+            continue;
+        }
+        previous_was_slash = c == '/';
+        merged.push(c);
+    }
+    merged
+}
+
+/// What `urllib.parse.quote(path, safe="!$&'()*+,/:;=@")` leaves as it is.
+const QUOTED: &AsciiSet = &NON_ALPHANUMERIC
+    .remove(b'_')
+    .remove(b'.')
+    .remove(b'-')
+    .remove(b'~')
+    .remove(b'!')
+    .remove(b'$')
+    .remove(b'&')
+    .remove(b'\'')
+    .remove(b'(')
+    .remove(b')')
+    .remove(b'*')
+    .remove(b'+')
+    .remove(b',')
+    .remove(b'/')
+    .remove(b':')
+    .remove(b';')
+    .remove(b'=')
+    .remove(b'@');
+
+/// The URL of `MapAdapter.make_redirect_url`: always `http`, the host in lower case, the merged
+/// path quoted, and the query as the client wrote it.
+fn merged_location(host: &str, merged: &str, query: &str) -> String {
+    let path = utf8_percent_encode(merged, QUOTED);
+    let host = host.to_lowercase();
+    if query.is_empty() {
+        format!("http://{host}{path}")
+    } else {
+        format!("http://{host}{path}?{query}")
+    }
+}
+
 /// `request.remote_addr or "unknown"`: the name of a client that the visitor check gave nothing for.
 fn limiter_fallback_key(view: &RequestView) -> String {
     if view.remote_addr.is_empty() {
@@ -376,4 +440,33 @@ fn inner_uri(view: &RequestView, original: &Uri) -> Uri {
         )
     };
     target.parse().unwrap_or_else(|_| original.clone())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn runs_of_slashes_become_one() {
+        assert_eq!(merge_slashes("/api//health"), "/api/health");
+        assert_eq!(merge_slashes("/a///b////c/"), "/a/b/c/");
+        assert_eq!(merge_slashes("/plain"), "/plain");
+        assert_eq!(merge_slashes("//"), "/");
+    }
+
+    #[test]
+    fn the_redirect_location_is_quoted_like_python() {
+        assert_eq!(
+            merged_location("LocalHost:80", "/api/h llo/é~", "a=1&b=%3Cx%3E"),
+            "http://localhost:80/api/h%20llo/%C3%A9~?a=1&b=%3Cx%3E"
+        );
+        assert_eq!(
+            merged_location("h", "/a#b?c%d[e]", ""),
+            "http://h/a%23b%3Fc%25d%5Be%5D"
+        );
+        assert_eq!(
+            merged_location("h", "/!$&'()*+,/:;=@", ""),
+            "http://h/!$&'()*+,/:;=@"
+        );
+    }
 }

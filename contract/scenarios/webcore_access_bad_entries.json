@@ -1,0 +1,51 @@
+{
+  "name": "webcore_access_bad_entries",
+  "about": "Entries that are not addresses or networks are skipped.",
+  "config": {
+    "network_security": {
+      "allowed_networks": [
+        "not-a-network",
+        "10.0.0.0/8",
+        "127.0.0.1",
+        "10.0.0.0/33",
+        "1.2.3.4/255.0.0.0"
+      ],
+      "blocked_ips": [
+        "bad",
+        "10.9.9.9",
+        "300.1.1.1"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "direct",
+      "path": "/api/health"
+    },
+    {
+      "op": "request",
+      "id": "via_listed",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_blocked_by_valid",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_other",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "8.8.8.8"
+      }
+    }
+  ]
+}

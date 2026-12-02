@@ -1,0 +1,101 @@
+{
+  "name": "webcore_method_not_allowed",
+  "about": "A known path with the wrong method: 405, always JSON under /api/, and the Allow list.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "post_health",
+      "path": "/api/health",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "put_health",
+      "path": "/api/health",
+      "method": "PUT",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "delete_health",
+      "path": "/api/health",
+      "method": "DELETE"
+    },
+    {
+      "op": "request",
+      "id": "patch_health",
+      "path": "/api/health",
+      "method": "PATCH",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "trace_health",
+      "path": "/api/health",
+      "method": "TRACE"
+    },
+    {
+      "op": "request",
+      "id": "custom_method",
+      "path": "/api/health",
+      "method": "PURGE"
+    },
+    {
+      "op": "request",
+      "id": "post_health_html",
+      "path": "/api/health",
+      "method": "POST",
+      "headers": {
+        "Accept": "text/html"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "get_session",
+      "path": "/api/session"
+    },
+    {
+      "op": "request",
+      "id": "head_session",
+      "path": "/api/session",
+      "method": "HEAD"
+    },
+    {
+      "op": "request",
+      "id": "put_session",
+      "path": "/api/session",
+      "method": "PUT",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_time",
+      "path": "/api/time",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "delete_missing",
+      "path": "/nope",
+      "method": "DELETE"
+    }
+  ]
+}

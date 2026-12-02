@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 
 use super::accept::best_mimetype;
 use super::json::flask_json;
-use super::pages::{ErrorPage, render_not_found};
+use super::pages::{ErrorPage, html_escape, render_not_found};
 
 /// An HTML answer. Flask gives a string body `text/html; charset=utf-8`.
 pub fn html(status: StatusCode, body: String) -> Response {
@@ -40,6 +40,23 @@ pub fn error_page(page: ErrorPage, description: Option<&str>) -> Response {
         StatusCode::from_u16(page.status()).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR),
         page.body(description),
     )
+}
+
+/// Werkzeug's `redirect(location, 308)`: the page names the target and `Location` carries it.
+pub fn permanent_redirect(location: &str) -> Response {
+    let escaped = html_escape(location);
+    let mut response = html(
+        StatusCode::PERMANENT_REDIRECT,
+        format!(
+            "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n\
+             <p>You should be redirected automatically to the target URL: \
+             <a href=\"{escaped}\">{escaped}</a>. If not, click the link.\n"
+        ),
+    );
+    if let Ok(value) = HeaderValue::from_bytes(location.as_bytes()) {
+        response.headers_mut().insert(header::LOCATION, value);
+    }
+    response
 }
 
 /// `InternalServerError`: what Flask answers when a view fails.

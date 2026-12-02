@@ -1,0 +1,499 @@
+{
+  "name": "webcore_cross_origin",
+  "about": "Writes from another origin are refused before any route runs.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "post_none",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_same",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://127.0.0.1:{{port}}"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_localhost",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://localhost:{{port}}"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_ipv6",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://[::1]:{{port}}"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_evil",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_evil_port",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example:{{port}}"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_null",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "null"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_https",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "https://127.0.0.1:{{port}}"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_wrong_port",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://127.0.0.1:1"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_no_port",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://127.0.0.1"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_upper_scheme",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "HTTP://127.0.0.1:{{port}}"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_upper_host",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://LOCALHOST:{{port}}"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_with_path",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://127.0.0.1:{{port}}/x"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_empty",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": ""
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_garbage",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "://"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_opaque",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "file://"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_extension",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "chrome-extension://abcdef"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_vscode",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "vscode-webview://abc"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_ai_local",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://ai.local:{{port}}"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_cross_site",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Sec-Fetch-Site": "cross-site"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_same_site",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Sec-Fetch-Site": "same-site"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_same_origin",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Sec-Fetch-Site": "same-origin"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_fetch_none",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Sec-Fetch-Site": "none"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_fetch_upper",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Sec-Fetch-Site": "CROSS-SITE"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_fetch_garbage",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Sec-Fetch-Site": "weird"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_fetch_cross_with_same_origin",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Sec-Fetch-Site": "cross-site",
+        "Origin": "http://127.0.0.1:{{port}}"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_fetch_same_with_evil_origin",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Sec-Fetch-Site": "same-origin",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_fetch_none_with_evil_origin",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Sec-Fetch-Site": "none",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_referer_evil",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Referer": "http://evil.example/page"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_referer_same",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Referer": "http://127.0.0.1:{{port}}/page"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_referer_with_evil_origin",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Referer": "http://127.0.0.1:{{port}}/page",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_evil_origin_good_host",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example",
+        "Host": "localhost:{{port}}"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_localhost_origin_localhost_host",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://localhost:{{port}}",
+        "Host": "localhost:{{port}}"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_loopback_origin_localhost_host",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://127.0.0.1:{{port}}",
+        "Host": "localhost:{{port}}"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_host_without_port",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://localhost",
+        "Host": "localhost"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "put_missing_evil",
+      "path": "/nope",
+      "method": "PUT",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "put_missing_same",
+      "path": "/nope",
+      "method": "PUT",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://127.0.0.1:{{port}}"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "post_missing_api_evil",
+      "path": "/api/nope",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "delete_health_evil",
+      "path": "/api/health",
+      "method": "DELETE",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "patch_health_none",
+      "path": "/api/health",
+      "method": "PATCH",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "get_health_evil",
+      "path": "/api/health",
+      "headers": {
+        "Origin": "http://evil.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_health_cross_site",
+      "path": "/api/health",
+      "headers": {
+        "Sec-Fetch-Site": "cross-site"
+      }
+    },
+    {
+      "op": "request",
+      "id": "head_health_evil",
+      "path": "/api/health",
+      "method": "HEAD",
+      "headers": {
+        "Origin": "http://evil.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "options_session_evil",
+      "path": "/api/session",
+      "method": "OPTIONS",
+      "headers": {
+        "Origin": "http://evil.example",
+        "Access-Control-Request-Method": "POST"
+      }
+    },
+    {
+      "op": "request",
+      "id": "zh_message",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example",
+        "Accept-Language": "zh-CN"
+      },
+      "json": {}
+    }
+  ]
+}
