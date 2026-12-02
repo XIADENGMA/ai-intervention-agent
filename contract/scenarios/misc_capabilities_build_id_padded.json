@@ -1,0 +1,8 @@
+{
+  "name": "misc_capabilities_build_id_padded",
+  "about": "The build id keeps the white space around the value of AIIA_BUILD_ID.",
+  "env": {"AIIA_BUILD_ID": "  42\t"},
+  "steps": [
+    {"op": "request", "id": "get", "path": "/api/capabilities"}
+  ]
+}

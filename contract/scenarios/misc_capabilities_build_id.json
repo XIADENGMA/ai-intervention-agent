@@ -1,0 +1,8 @@
+{
+  "name": "misc_capabilities_build_id",
+  "about": "The build id is the value of AIIA_BUILD_ID. A non-ASCII value shows as JSON escapes.",
+  "env": {"AIIA_BUILD_ID": "2026.12-π beta"},
+  "steps": [
+    {"op": "request", "id": "get", "path": "/api/capabilities"}
+  ]
+}
