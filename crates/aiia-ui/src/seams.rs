@@ -164,6 +164,42 @@ pub trait Animations {
     fn reactivate(&self);
 }
 
+/// The option boxes above the answer box and the placeholder of the answer box. Owner: S5. JS:
+/// `updateOptionsDisplay`, `rememberTaskOptionSet`, `showRememberedOptionsOfActiveTask` and
+/// `updateFeedbackPlaceholder` (`multi_task.js:3107`, `:2861`, `:2872`, `:3079`).
+///
+/// The implementation reads the active task, the task list and the saved ticks of the task from
+/// [`crate::AppCtx`] when it runs, and keeps no copy of them.
+pub trait OptionsView {
+    /// Draw the boxes of the active task. The boxes that are on screen for the same options stay,
+    /// with the ticks that the reader made. `defaults` marks the options that the AI recommends.
+    fn show(&self, options: &[String], defaults: &[bool]);
+    /// Keep the options of a task, so that a switch to that task can show its boxes before its
+    /// details arrive. A task that is not in the list, or is completed, is not remembered.
+    fn remember(&self, id: &TaskId, options: &[String], defaults: &[bool]);
+    /// Right after the active task changed: show the options that were remembered for it, or no
+    /// boxes until its details come.
+    fn show_remembered(&self);
+    /// Put the placeholder of the task in the answer box. `None` or a blank text gives the
+    /// translated default, which a change of language translates again.
+    fn placeholder(&self, custom: Option<&str>);
+}
+
+/// The byte counter under the answer box. Owner: S5. JS: `AIIA_FEEDBACK_CHAR_COUNTER.refresh()`
+/// (`multi_task.js:422`).
+pub trait CounterControl {
+    /// Count the answer again. The counter follows the `input` events of the answer box by itself.
+    /// A caller that sets the text without such an event asks for this.
+    fn refresh(&self);
+}
+
+/// "Insert code": read the clipboard and put the text into the answer box as a fenced code block.
+/// Owner: S5. JS: `insertCodeFromClipboard` (`app.js:1341`). The button of the answer box starts it
+/// by itself. The key Alt+C is bound by S4, which starts it through this seam.
+pub trait CodeInsert {
+    fn insert_from_clipboard(&self);
+}
+
 /// The implementations that slices have registered. A slot that no slice has filled holds a
 /// double that records its calls, so a call into a slice that has not landed is visible in a test
 /// and does nothing in the page.
@@ -184,6 +220,9 @@ pub struct Seams {
     pub theme: Rc<dyn ThemeControl>,
     pub help: Rc<dyn ShortcutHelp>,
     pub animations: Rc<dyn Animations>,
+    pub options: Rc<dyn OptionsView>,
+    pub counter: Rc<dyn CounterControl>,
+    pub code_insert: Rc<dyn CodeInsert>,
 }
 
 impl Seams {
@@ -205,6 +244,9 @@ impl Seams {
             theme: Rc::new(doubles::RecordingThemeControl::default()),
             help: Rc::new(doubles::RecordingShortcutHelp::default()),
             animations: Rc::new(doubles::RecordingAnimations::default()),
+            options: Rc::new(doubles::RecordingOptions::default()),
+            counter: Rc::new(doubles::RecordingCounter::default()),
+            code_insert: Rc::new(doubles::RecordingCodeInsert::default()),
         }
     }
 }
@@ -553,6 +595,55 @@ pub mod doubles {
             self.calls.push("reactivate");
         }
     }
+
+    /// Records the calls of the option boxes, in order, with their data.
+    #[derive(Debug, Default)]
+    pub struct RecordingOptions {
+        pub calls: Calls,
+    }
+
+    impl OptionsView for RecordingOptions {
+        fn show(&self, options: &[String], defaults: &[bool]) {
+            self.calls.push(format!("show {options:?} {defaults:?}"));
+        }
+
+        fn remember(&self, id: &TaskId, options: &[String], defaults: &[bool]) {
+            self.calls
+                .push(format!("remember {id} {options:?} {defaults:?}"));
+        }
+
+        fn show_remembered(&self) {
+            self.calls.push("show_remembered");
+        }
+
+        fn placeholder(&self, custom: Option<&str>) {
+            self.calls.push(format!("placeholder {custom:?}"));
+        }
+    }
+
+    /// Counts the refreshes of the byte counter.
+    #[derive(Debug, Default)]
+    pub struct RecordingCounter {
+        pub refreshed: Cell<u32>,
+    }
+
+    impl CounterControl for RecordingCounter {
+        fn refresh(&self) {
+            self.refreshed.set(self.refreshed.get() + 1);
+        }
+    }
+
+    /// Counts the requests to insert code from the clipboard.
+    #[derive(Debug, Default)]
+    pub struct RecordingCodeInsert {
+        pub asked: Cell<u32>,
+    }
+
+    impl CodeInsert for RecordingCodeInsert {
+        fn insert_from_clipboard(&self) {
+            self.asked.set(self.asked.get() + 1);
+        }
+    }
 }
 
 #[cfg(test)]
@@ -708,5 +799,37 @@ mod tests {
         );
         let seams = Seams::doubles();
         seams.animations.retire();
+    }
+
+    #[test]
+    fn the_composer_doubles_keep_their_calls_in_order() {
+        let options = RecordingOptions::default();
+        options.show(&["a".to_owned(), "b".to_owned()], &[true]);
+        options.remember(&TaskId::from("t1"), &["a".to_owned()], &[]);
+        options.show_remembered();
+        options.placeholder(Some("Say it"));
+        options.placeholder(None);
+        assert_eq!(
+            options.calls.all(),
+            [
+                "show [\"a\", \"b\"] [true]",
+                "remember t1 [\"a\"] []",
+                "show_remembered",
+                "placeholder Some(\"Say it\")",
+                "placeholder None",
+            ]
+        );
+
+        let seams = Seams::doubles();
+        seams.counter.refresh();
+        seams.code_insert.insert_from_clipboard();
+        seams.code_insert.insert_from_clipboard();
+        let counter = RecordingCounter::default();
+        counter.refresh();
+        counter.refresh();
+        assert_eq!(counter.refreshed.get(), 2);
+        let insert = RecordingCodeInsert::default();
+        insert.insert_from_clipboard();
+        assert_eq!(insert.asked.get(), 1);
     }
 }
