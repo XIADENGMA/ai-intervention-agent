@@ -1,0 +1,20 @@
+{
+  "name": "tasks_write_rate_limits_default",
+  "about": "/api/update and /api/feedback have no limit of their own, so the default of ten a second and sixty a minute applies to each, counted per route. HEAD counts like GET.",
+  "fuzzy": {"header:retry-after": "any"},
+  "steps": [
+    {"op": "align"},
+    {"op": "request", "id": "feedback_burst", "method": "GET", "path": "/api/feedback", "repeat": 12},
+    {"op": "request", "id": "update_is_counted_apart", "method": "POST", "path": "/api/update", "json": {"prompt": "p"}},
+    {"op": "align"},
+    {"op": "request", "id": "update_burst", "method": "POST", "path": "/api/update", "repeat": 12, "json": {"prompt": "p"}},
+    {"op": "request", "id": "feedback_is_counted_apart", "method": "GET", "path": "/api/feedback"},
+    {"op": "request", "id": "submit_has_its_own_limit", "method": "POST", "path": "/api/submit", "json": {"feedback_text": "x"}},
+    {"op": "align"},
+    {"op": "request", "id": "head_counts", "method": "HEAD", "path": "/api/feedback", "repeat": 4},
+    {"op": "request", "id": "get_shares_the_count", "method": "GET", "path": "/api/feedback", "repeat": 8},
+    {"op": "request", "id": "options_counts_too", "method": "OPTIONS", "path": "/api/feedback"},
+    {"op": "align"},
+    {"op": "request", "id": "a_wrong_method_is_free", "method": "POST", "path": "/api/feedback", "repeat": 14}
+  ]
+}
