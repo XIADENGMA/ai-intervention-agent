@@ -187,7 +187,7 @@ For the shell that replaces `templates/web_ui.html`:
 | S4 (shortcuts) | Bind `t` to `ctx.seams().theme.toggle()`. Bind `meta+/` on macOS and `ctrl+/` elsewhere, with `allowInInputs`, to `ctx.seams().help.show()`. `?` is bound by the overlay itself. |
 | The slice that shows the no-task and content states | Call `ctx.seams().animations.sync_playback()` after `showNoContentPage` and `showContentPage` change what is visible. |
 | The slice that shows the closed state | Call `retire()` in `renderClosedTerminalState` and `reactivate()` in `leaveClosedTerminalState`. |
-| Any slice that reads the theme | Use `AppCtx::theme` (a signal) or listen to `theme-changed` on `window`. |
+| Any slice that reads the theme | Use `AppCtx::theme` (a signal) or listen to `theme-changed` on `window`. `aiia_ui::state::Theme` is now the type `aiia_ui_core::theme::Theme`. It is `Clone` and no longer `Copy`, because `Other(String)` keeps a stored text that is none of the three words. |
 
 The unfinished work of the owner adds five animations (`checkmark`, `confetti`, `fireworks`, `shapes`, `windows`) and a
 random pick. `aiia-ui-lottie` already draws them (`ui-lottie.md`). Wiring them in `animations.rs` needs:
