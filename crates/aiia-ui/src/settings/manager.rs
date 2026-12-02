@@ -220,6 +220,23 @@ fn prop<'a>(value: &'a Value, name: &str) -> Option<&'a Value> {
     value.as_object().and_then(|map| map.get(name))
 }
 
+/// What `console` prints for a value that the script passes as an argument, as far as a line of
+/// text can say it: nothing there is `undefined`, a text is itself, and anything else is its JSON.
+fn console_text(value: Option<&Value>) -> String {
+    match value {
+        None => "undefined".to_owned(),
+        Some(Value::String(text)) => text.clone(),
+        Some(other) => other.to_string(),
+    }
+}
+
+/// The message of the `TypeError` that Chrome throws when the old script reads a property of a
+/// `null` answer: `result.status` when the answer was ok, and `result.message` when it was not.
+fn null_read(response_ok: bool) -> String {
+    let name = if response_ok { "status" } else { "message" };
+    format!("Cannot read properties of null (reading '{name}')")
+}
+
 /// `Boolean(value.name)`.
 fn truthy(value: &Value, name: &str) -> bool {
     prop(value, name).is_some_and(|found| JsValue::from(found).is_truthy())
@@ -434,6 +451,16 @@ impl Manager {
             )),
         }
         let stored = self.ctx.local().get(STORAGE_KEY);
+        // The old script reads the saved copy only when the server gave no settings, and a copy
+        // that is no JSON is a warning there.
+        let from_server = server.as_ref().and_then(Settings::from_server).is_some();
+        if !from_server
+            && let Some(text) = stored.as_deref().filter(|text| !text.is_empty())
+            && let Err(message) = self.parse(text)
+        {
+            self.page
+                .warn(&format!("Load settings failed; using defaults: {message}"));
+        }
         Settings::load(server.as_ref(), stored.as_deref())
     }
 
@@ -441,7 +468,7 @@ impl Manager {
     fn save_settings(&self) {
         let text = self.state.borrow().settings.storage_text();
         if !self.ctx.local().set(STORAGE_KEY, &text) {
-            self.page.warn("Save settings failed");
+            self.page.error("Save settings failed");
         }
     }
 
@@ -505,15 +532,30 @@ impl Manager {
         let request = self.json_post("/api/update-notification-config", snapshot.backend_text());
         match self.send(request).await {
             Err(message) => {
-                self.page.warn(&format!(
+                self.page.error(&format!(
                     "Sync notification config to server failed: {message}"
                 ));
                 SyncOutcome::FAILED
             }
             Ok(response) => match self.parse(&response.body) {
-                Ok(value) => sync_outcome(response.ok(), Some(&value)),
+                Ok(value) => {
+                    let outcome = sync_outcome(response.ok(), Some(&value));
+                    if value.is_null() {
+                        // `result.status` of null throws, and the catch logs it.
+                        self.page.error(&format!(
+                            "Sync notification config to server failed: {}",
+                            null_read(response.ok())
+                        ));
+                    } else if !outcome.ok {
+                        self.page.warn(&format!(
+                            "Sync notification config to server failed: {}",
+                            console_text(prop(&value, "message"))
+                        ));
+                    }
+                    outcome
+                }
                 Err(message) => {
-                    self.page.warn(&format!(
+                    self.page.error(&format!(
                         "Sync notification config to server failed: {message}"
                     ));
                     SyncOutcome::FAILED
@@ -859,6 +901,8 @@ impl Manager {
                 self.show_status(&text, StatusKind::Error);
             }
             Err(message) => {
+                self.page
+                    .error(&format!("Test notification failed: {message}"));
                 let text = format!("{}: {message}", self.say("status.testNotifyFailed"));
                 self.show_status(&text, StatusKind::Error);
             }
@@ -877,10 +921,32 @@ impl Manager {
         self.notice(&test.sending);
         let request = self.json_post("/api/test-bark", Value::Object(test.body).to_string());
         let outcome = match self.send(request).await {
-            Err(reason) => bark_test_failed(&reason),
+            Err(reason) => {
+                self.page
+                    .error(&format!("Bark test notification failed: {reason}"));
+                bark_test_failed(&reason)
+            }
             Ok(response) => match self.parse(&response.body) {
-                Err(reason) => bark_test_failed(&reason),
-                Ok(body) => bark_test_outcome(response.ok(), &body),
+                Err(reason) => {
+                    self.page
+                        .error(&format!("Bark test notification failed: {reason}"));
+                    bark_test_failed(&reason)
+                }
+                Ok(body) => {
+                    if body.is_null() {
+                        // `result.status` of null throws, and the catch logs it.
+                        self.page.error(&format!(
+                            "Bark test notification failed: {}",
+                            null_read(response.ok())
+                        ));
+                    } else if !(response.ok()
+                        && prop(&body, "status") == Some(&Value::String("success".to_owned())))
+                    {
+                        self.page
+                            .error(&format!("Bark notification send failed: {body}"));
+                    }
+                    bark_test_outcome(response.ok(), &body)
+                }
             },
         };
         self.notice(&outcome);
@@ -1094,7 +1160,7 @@ impl Manager {
         };
         match self.send(request).await {
             Err(message) => {
-                page.warn(&format!("Open config file failed: {message}"));
+                page.error(&format!("Open config file failed: {message}"));
                 show_error(&failed_text);
             }
             Ok(response) => {
@@ -1104,6 +1170,9 @@ impl Manager {
                     show_error(&text_or(&data, "error", &failed_text));
                 } else if data.is_null() {
                     // `data.success` of null throws, and the catch says that it failed.
+                    page.error(
+                        "Open config file failed: Cannot read properties of null (reading 'success')",
+                    );
                     show_error(&failed_text);
                 } else if prop(&data, "success") == Some(&Value::Bool(false)) {
                     show_error(&text_or(&data, "error", &failed_text));
@@ -1773,11 +1842,18 @@ impl Manager {
         match self.send(request).await {
             Err(message) => {
                 self.page
-                    .warn(&format!("Save feedback config failed: {message}"));
+                    .error(&format!("Save feedback config failed: {message}"));
                 feedback_save_outcome(false, Some(&Value::Null))
             }
             Ok(response) => {
                 let body = self.parse(&response.body).ok();
+                if body.as_ref().is_some_and(Value::is_null) {
+                    // `data.status` of null throws, and the catch logs it.
+                    self.page.error(&format!(
+                        "Save feedback config failed: {}",
+                        null_read(response.ok())
+                    ));
+                }
                 feedback_save_outcome(response.ok(), body.as_ref())
             }
         }
@@ -1813,7 +1889,7 @@ impl Manager {
             Ok(response) => response,
             Err(message) => {
                 self.page
-                    .warn(&format!("Reset feedback config failed: {message}"));
+                    .error(&format!("Reset feedback config failed: {message}"));
                 self.show_status(
                     &self.say("settings.feedbackConfigResetFailed"),
                     StatusKind::Error,

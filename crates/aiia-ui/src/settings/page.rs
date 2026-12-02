@@ -565,6 +565,8 @@ pub trait SettingsPage {
     fn json_error(&self, text: &str) -> Option<String>;
     /// `console.warn`.
     fn warn(&self, message: &str);
+    /// `console.error`.
+    fn error(&self, message: &str);
 
     // --- the two lists of rows
 

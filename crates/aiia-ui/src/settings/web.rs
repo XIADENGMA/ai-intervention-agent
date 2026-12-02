@@ -783,6 +783,10 @@ impl SettingsPage for WebPage {
         warn(message);
     }
 
+    fn error(&self, message: &str) {
+        console::error_1(&JsValue::from_str(message));
+    }
+
     fn row_count(&self, kind: PromptKind) -> Option<usize> {
         list_of(kind).map(|list| children_of(&list).len())
     }
