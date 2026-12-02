@@ -8,6 +8,8 @@ Unicode version:
   suffix presets.
 - `mcp/printable_table.rs`: the ranges that `str.isprintable()` rejects, for `repr()` in
   error texts.
+- `mcp/nfkc_table.rs`: the characters whose NFKC form holds a URL delimiter, for the check
+  that `urlsplit` makes on the host part of a URL.
 
 `str.to_lowercase()` in Rust differs from `str.casefold()` for the sharp s, the final sigma,
 the dotted capital I and about a hundred other characters.
@@ -84,8 +86,28 @@ def printable_table() -> tuple[str, int]:
     return "printable_table.rs", len(ranges)
 
 
+def nfkc_table() -> tuple[str, int]:
+    delimiters = "/?#@:"
+    codes: list[int] = []
+    for code in range(0x110000):
+        if 0xD800 <= code <= 0xDFFF:
+            continue
+        folded = unicodedata.normalize("NFKC", chr(code))
+        if any(d in folded for d in delimiters):
+            codes.append(code)
+    lines = _header(
+        "The code points whose NFKC form holds one of `/ ? # @ :`, surrogates left out."
+    )
+    lines.append("pub(super) static NFKC_URL_DELIMITERS: &[u32] = &[")
+    for code in codes:
+        lines.append(f"    0x{code:x},")
+    lines.append("];")
+    (TARGET_DIR / "nfkc_table.rs").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return "nfkc_table.rs", len(codes)
+
+
 def main() -> int:
-    for name, count in (casefold_table(), printable_table()):
+    for name, count in (casefold_table(), printable_table(), nfkc_table()):
         print(f"wrote {count} rows to mcp/{name}")
     return 0
 
