@@ -59,7 +59,7 @@ Other callers use the pure functions with `&SystemNetwork` as the probe:
 | `mdns_auto_refresh(value)` | `utils::mdns_auto_refresh(&Value) -> bool` | |
 | `NetworkSnapshot` | `utils::NetworkSnapshot { publish_ip: Option<String>, addresses: Vec<String> }` | Equality means "the network did not change". `NetworkSnapshot::take(bind, probe)` builds one. |
 | `network_addresses()` | `utils::network_addresses(&dyn NetworkProbe) -> Vec<String>` | Sorted as text. |
-| `_Backoff` | `watch::Backoff` | Same fields, public: `retry_at`, `delay`, `failures`, `failed_on`. Methods `new`, `reset`, `failed`, `waiting`. |
+| `_Backoff` | `watch::Backoff` | Same fields, public: `retry_at`, `delay`, `failures`, `failed_on`. Methods `new` (the `__init__`), `reset`, `failed`, `waiting`. |
 | `watch_network(snapshot, phase, refresh, stop, *, interval, clock, wall_clock)` | `async watch::watch_network(&L: Look, &mut S: Stop, &dyn Clock, interval: f64)` | The three callables become the `Look` trait. `stop` becomes the `Stop` trait. The two clocks become one `Clock` with `monotonic_seconds` and `unix_seconds`. |
 
 ## `web_ui_mdns.py`
