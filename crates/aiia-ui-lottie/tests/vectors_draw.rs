@@ -4,7 +4,6 @@
 //! Every step of a case is a call on the player. The calls that reach the canvas must be the ones
 //! lottie-web made, in the same order and with the same numbers.
 
-use std::fmt::Write as _;
 use std::fs;
 use std::path::PathBuf;
 
@@ -14,6 +13,10 @@ use aiia_ui_lottie::{Animation, Item, Manager, Options, Palette, RecordingCanvas
 use anyhow::{Context, Result, bail};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
+
+mod common;
+
+use common::{digest, hex};
 
 const LOTTIE_SUBDIR: &str = "src/ai_intervention_agent/static/lottie";
 
@@ -168,35 +171,6 @@ fn canvas_calls_match_lottie_web() -> Result<()> {
     }
     replay.finish("ui_lottie_draw");
     Ok(())
-}
-
-fn hex(bytes: &[u8]) -> String {
-    bytes.iter().fold(String::new(), |mut out, byte| {
-        let _ = write!(out, "{byte:02x}");
-        out
-    })
-}
-
-/// The bytes that the recorder hashes. A number is the 8 bytes of its double, a string is its JSON
-/// text with a line feed, and every call ends with a semicolon.
-fn digest(calls: &[Value]) -> String {
-    let mut hash = Sha256::new();
-    for call in calls {
-        for part in call.as_array().into_iter().flatten() {
-            match part.as_f64() {
-                Some(number) if part.is_number() => {
-                    hash.update(b"n");
-                    hash.update(number.to_be_bytes());
-                }
-                _ => {
-                    hash.update(b"s");
-                    hash.update(format!("{part}\n").as_bytes());
-                }
-            }
-        }
-        hash.update(b";");
-    }
-    hex(&hash.finalize())
 }
 
 /// The five files that the page adds are not in this repository. The test runs on the ones it

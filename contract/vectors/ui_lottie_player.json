@@ -1,0 +1,5732 @@
+{
+ "note": "State of the page's sprout after each event, from app.js and lottie-web 5.12. `cases[].out[i]` is the state after `steps[i]`. `calls` is [count, sha256] of the canvas calls since the last step.",
+ "fallback_svg": "\n      <svg\n        width=\"48\"\n        height=\"48\"\n        viewBox=\"0 0 48 48\"\n        fill=\"none\"\n        xmlns=\"http://www.w3.org/2000/svg\"\n        aria-hidden=\"true\"\n        style=\"display:block; width:48px; height:48px;\"\n      >\n        <style>\n          @keyframes sproutGrow {\n            0%   { transform: translateY(6px) scale(0.86); opacity: 0.65; }\n            50%  { transform: translateY(0px) scale(1);    opacity: 1; }\n            100% { transform: translateY(6px) scale(0.86); opacity: 0.65; }\n          }\n          @keyframes leafWiggle {\n            0%,100% { transform: rotate(-6deg); }\n            50%     { transform: rotate(6deg); }\n          }\n          .sprout-root { transform-origin: 24px 42px; animation: sproutGrow 1.6s ease-in-out infinite; }\n          .leaf-left  { transform-origin: 18px 18px; animation: leafWiggle 1.6s ease-in-out infinite; }\n          .leaf-right { transform-origin: 30px 18px; animation: leafWiggle 1.6s ease-in-out infinite reverse; }\n        </style>\n        <g class=\"sprout-root\">\n          <path d=\"M24 42V20\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n          <path class=\"leaf-left\" d=\"M24 22C19 22 15 19 14 15C18 15 22 17 24 20\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n          <path class=\"leaf-right\" d=\"M24 22C29 22 33 19 34 15C30 15 26 17 24 20\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n          <path d=\"M18 44C20 40 28 40 30 44\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n        </g>\n      </svg>\n    ",
+ "cases": [
+  {
+   "name": "light theme builds the animation and plays",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333,
+      1050,
+      1066.6666666666667,
+      1083.3333333333333,
+      1100,
+      1116.6666666666667
+     ]
+    },
+    {
+     "op": "frames",
+     "times": [
+      1200,
+      1300,
+      1800
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 1.4000000000000008,
+     "calls": [
+      65,
+      "bf3150f0ea39bd1def40f209f78a3d6cddbdd49c046fc10d54e7f6f272222616"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 9.6,
+     "calls": [
+      216,
+      "c9a4461023afce8272968ea568ff596379138a0e755d2f186d3af427eb8b2c05"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "dark theme inverts the colors",
+   "file": "sprout.json",
+   "theme": "dark",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333,
+      1050
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "bb35a0b978886275abb17b66f93f82229a44ebb1b081c02169b531a4a0169c86"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.6,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "a page without a theme attribute is dark",
+   "file": "sprout.json",
+   "theme": null,
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333,
+      1050
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "bb35a0b978886275abb17b66f93f82229a44ebb1b081c02169b531a4a0169c86"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.6,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "dpr 2 and a wide container",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    64,
+    64
+   ],
+   "dpr": 2,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      500,
+      516.6666666666666,
+      533.3333333333334,
+      550,
+      566.6666666666666,
+      583.3333333333334
+     ]
+    },
+    {
+     "op": "size",
+     "w": 200,
+     "h": 80
+    },
+    {
+     "op": "observe"
+    },
+    {
+     "op": "frames",
+     "times": [
+      700,
+      716.6666666666666,
+      733.3333333333334,
+      750
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "90bd05281792bf6f0cff34679dd88882a9fbe653e1e3c8c57153a12029994481"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 1.0000000000000004,
+     "calls": [
+      65,
+      "87e521c611c7c50fb86f4bfae82b1d04d361013dce436c46583a56f3027ac426"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 1.0000000000000004,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 1.0000000000000004,
+     "calls": [
+      72,
+      "00531d344d7b512ef8abec1ff8a9589d42478d2e34391edfcfaea6a4fef17dc5"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 3.0000000000000004,
+     "calls": [
+      133,
+      "f3496c8448ac67198144c2b6e6fd7d7e610a114299af93760c12d2b1810ac062"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "the loop wraps",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016,
+      3000,
+      6990,
+      7000,
+      7020,
+      13000,
+      20000,
+      20016
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 12.192,
+     "calls": [
+      380,
+      "8d185f3d43e4260f9f082e111531b2c0033bec1f8c9d000b2588a372a662ebbc"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "hide pauses and show resumes the same animation",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333,
+      1050,
+      1066.6666666666667
+     ]
+    },
+    {
+     "op": "hidden",
+     "value": true
+    },
+    {
+     "op": "frames",
+     "times": [
+      1100,
+      1116.6666666666667,
+      1133.3333333333333
+     ]
+    },
+    {
+     "op": "hidden",
+     "value": false
+    },
+    {
+     "op": "frames",
+     "times": [
+      60000,
+      60016.666666666664,
+      60033.333333333336,
+      60050,
+      60066.666666666664,
+      60083.333333333336
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.8000000000000009,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.8000000000000009,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.8000000000000009,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.8000000000000009,
+     "calls": [
+      68,
+      "dabd54ef7ab5aafcb3c5b0e57df6b62fcb2aff6cffa3e1895a4fb53361e4d0c3"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 61.00000000000004,
+     "calls": [
+      251,
+      "381cf0c273f07c17507467a0b1c5d8ef6c7ba632d90f68199609698bca70830c"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "a long hide does not make the loop jump twice",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333,
+      1050,
+      1066.6666666666667
+     ]
+    },
+    {
+     "op": "hidden",
+     "value": true
+    },
+    {
+     "op": "hidden",
+     "value": false
+    },
+    {
+     "op": "frames",
+     "times": [
+      1200,
+      1216,
+      1233
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.8000000000000009,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.8000000000000009,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.8000000000000009,
+     "calls": [
+      68,
+      "dabd54ef7ab5aafcb3c5b0e57df6b62fcb2aff6cffa3e1895a4fb53361e4d0c3"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 2.7960000000000007,
+     "calls": [
+      66,
+      "db65185cf093050158ddb37cffa8236653549294d7bbebb2bdf323b5a833c41c"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "many rapid hide and show cycles never rebuild or refetch",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "hidden",
+     "value": true
+    },
+    {
+     "op": "hidden",
+     "value": false
+    },
+    {
+     "op": "hidden",
+     "value": true
+    },
+    {
+     "op": "hidden",
+     "value": false
+    },
+    {
+     "op": "hidden",
+     "value": true
+    },
+    {
+     "op": "hidden",
+     "value": false
+    },
+    {
+     "op": "hidden",
+     "value": true
+    },
+    {
+     "op": "hidden",
+     "value": false
+    },
+    {
+     "op": "hidden",
+     "value": true
+    },
+    {
+     "op": "hidden",
+     "value": false
+    },
+    {
+     "op": "hidden",
+     "value": true
+    },
+    {
+     "op": "hidden",
+     "value": false
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333,
+      1050
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      68,
+      "dabd54ef7ab5aafcb3c5b0e57df6b62fcb2aff6cffa3e1895a4fb53361e4d0c3"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      68,
+      "dabd54ef7ab5aafcb3c5b0e57df6b62fcb2aff6cffa3e1895a4fb53361e4d0c3"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      68,
+      "dabd54ef7ab5aafcb3c5b0e57df6b62fcb2aff6cffa3e1895a4fb53361e4d0c3"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      68,
+      "dabd54ef7ab5aafcb3c5b0e57df6b62fcb2aff6cffa3e1895a4fb53361e4d0c3"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      68,
+      "dabd54ef7ab5aafcb3c5b0e57df6b62fcb2aff6cffa3e1895a4fb53361e4d0c3"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      68,
+      "dabd54ef7ab5aafcb3c5b0e57df6b62fcb2aff6cffa3e1895a4fb53361e4d0c3"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.6,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "a creation in flight is dropped when the page hides",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "set_hidden",
+     "value": true
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "hidden",
+     "value": false
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "overlapping inits make one animation and one fetch",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "init"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      68,
+      "dabd54ef7ab5aafcb3c5b0e57df6b62fcb2aff6cffa3e1895a4fb53361e4d0c3"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "a page that starts hidden makes nothing until it is shown",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "set_hidden",
+     "value": true
+    },
+    {
+     "op": "init"
+    },
+    {
+     "op": "hidden",
+     "value": true
+    },
+    {
+     "op": "hidden",
+     "value": false
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 0
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 0
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 0
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "an animation made in a box of no size waits for one",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    0,
+    0
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333
+     ]
+    },
+    {
+     "op": "size",
+     "w": 120,
+     "h": 120
+    },
+    {
+     "op": "sync"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1100,
+      1116.6666666666667,
+      1133.3333333333333
+     ]
+    },
+    {
+     "op": "size",
+     "w": 0,
+     "h": 0
+    },
+    {
+     "op": "sync"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1200,
+      1216.6666666666667,
+      1233.3333333333333
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0,
+     "calls": [
+      68,
+      "b6290428c776050a6e375e67bf70a8339fc8f43668ac124bdc77470ae9c81234"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      68,
+      "dabd54ef7ab5aafcb3c5b0e57df6b62fcb2aff6cffa3e1895a4fb53361e4d0c3"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.39999999999999913,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.39999999999999913,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.39999999999999913,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.39999999999999913,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "a box with only one side gets no resize",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    0
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "sync"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0,
+     "calls": [
+      68,
+      "af126dbeda40a5eaf169c9385698c7630d13711c06dff998332696df335f6d5a"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "the resize observer drives resize, play and pause",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "size",
+     "w": 90,
+     "h": 90
+    },
+    {
+     "op": "observe"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333,
+      1050
+     ]
+    },
+    {
+     "op": "size",
+     "w": 0,
+     "h": 0
+    },
+    {
+     "op": "observe"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1100,
+      1116.6666666666667,
+      1133.3333333333333
+     ]
+    },
+    {
+     "op": "size",
+     "w": 150,
+     "h": 60
+    },
+    {
+     "op": "observe"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1200,
+      1216.6666666666667,
+      1233.3333333333333,
+      1250
+     ]
+    },
+    {
+     "op": "pagehide"
+    },
+    {
+     "op": "observe"
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      68,
+      "11b8a96ec2e39636159cabf32f81b49d37abf1eaa182ec315b509ad812b086f0"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.6,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.6,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.6,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.6,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.6,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.6,
+     "calls": [
+      68,
+      "91abcaad58ca045e8ba7efc0c766dd8c4553453cf128c5ffd5e69077afd15a2d"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 1.2,
+     "calls": [
+      65,
+      "448585925d34a54939d1ed3d1b48dce1dd74b4dc026b1c0c2a6514566b7e8026"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "a rebuild replaces the observer",
+   "file": "sprout.json",
+   "theme": "dark",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "theme",
+     "value": "light"
+    },
+    {
+     "op": "theme_timer"
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "bb35a0b978886275abb17b66f93f82229a44ebb1b081c02169b531a4a0169c86"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": true,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 2,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      272,
+      "8eef82dfa37887c3bf1d35876171e65de5442d54397081f7fb6ce4f50afcf304"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      2,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "a browser without a resize observer still works",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": false,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "size",
+     "w": 80,
+     "h": 80
+    },
+    {
+     "op": "observe"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "a theme switch rebuilds once, keeps the frame and plays on",
+   "file": "sprout.json",
+   "theme": "dark",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333,
+      1050,
+      1066.6666666666667,
+      1083.3333333333333,
+      1100,
+      1116.6666666666667,
+      1133.3333333333333,
+      1150,
+      1166.6666666666667,
+      1183.3333333333333,
+      1200,
+      1216.6666666666667,
+      1233.3333333333333,
+      1250,
+      1266.6666666666667,
+      1283.3333333333335,
+      1300,
+      1316.6666666666667,
+      1333.3333333333335,
+      1350,
+      1366.6666666666667,
+      1383.3333333333335,
+      1400,
+      1416.6666666666667,
+      1433.3333333333335,
+      1450,
+      1466.6666666666667,
+      1483.3333333333335
+     ]
+    },
+    {
+     "op": "theme",
+     "value": "light"
+    },
+    {
+     "op": "theme",
+     "value": "light"
+    },
+    {
+     "op": "theme_timer"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1600,
+      1616.6666666666667,
+      1633.3333333333333,
+      1650,
+      1666.6666666666667,
+      1683.3333333333333
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "bb35a0b978886275abb17b66f93f82229a44ebb1b081c02169b531a4a0169c86"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 5.800000000000005,
+     "calls": [
+      331,
+      "504486d0dd1d6705d7a58dd9cebfdf7c169cf4107d2b1da3e342610f74710d17"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 5.800000000000005,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": true,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 5.800000000000005,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": true,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 2,
+     "paused": false,
+     "frame": 5.800000000000005,
+     "calls": [
+      354,
+      "454ef41aa9d4390189ceef129d7f447f3965079b6ebf44923a46c886858cd09e"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      2,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 2,
+     "paused": false,
+     "frame": 8.200000000000001,
+     "calls": [
+      161,
+      "17461e9588aeff6a89e957cad774b4504eb03aff9a90f13ee0c7d19dd4ca4c1e"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      2,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "a theme event for the same palette does nothing",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333
+     ]
+    },
+    {
+     "op": "theme",
+     "value": "light"
+    },
+    {
+     "op": "theme_timer"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1100,
+      1116.6666666666667,
+      1133.3333333333333
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": true,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 1.599999999999999,
+     "calls": [
+      65,
+      "bf3150f0ea39bd1def40f209f78a3d6cddbdd49c046fc10d54e7f6f272222616"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "a theme switch while hidden is applied when the page returns",
+   "file": "sprout.json",
+   "theme": "dark",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333,
+      1050,
+      1066.6666666666667,
+      1083.3333333333333,
+      1100,
+      1116.6666666666667,
+      1133.3333333333333,
+      1150
+     ]
+    },
+    {
+     "op": "hidden",
+     "value": true
+    },
+    {
+     "op": "theme",
+     "value": "light"
+    },
+    {
+     "op": "theme_timer"
+    },
+    {
+     "op": "hidden",
+     "value": false
+    },
+    {
+     "op": "frames",
+     "times": [
+      2000,
+      2016.6666666666667,
+      2033.3333333333333,
+      2050,
+      2066.6666666666665
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "bb35a0b978886275abb17b66f93f82229a44ebb1b081c02169b531a4a0169c86"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 1.7999999999999998,
+     "calls": [
+      65,
+      "e7f1356a6524c70c41fb527bfcc80799b3000d0b664b69c3a1e0f3e91b147e60"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 1.7999999999999998,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 1.7999999999999998,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": true,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 1.7999999999999998,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 2,
+     "paused": false,
+     "frame": 1.7999999999999998,
+     "calls": [
+      417,
+      "3e8f49e76558bdd2d54c90e4ff9a4f9dc309d604f5afa420074384df0df5d392"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      2,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 2,
+     "paused": false,
+     "frame": 12.799999999999997,
+     "calls": [
+      110,
+      "79a7dc10faa1513281650f6214cfcd64a04e6785f3d48ed270e24ef5ab98fd53"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      2,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "a switch before the first creation uses the final theme",
+   "file": "sprout.json",
+   "theme": "dark",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "theme",
+     "value": "light"
+    },
+    {
+     "op": "theme_timer"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": true,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "a theme switch while paused keeps the paused frame",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333,
+      1050,
+      1066.6666666666667,
+      1083.3333333333333,
+      1100,
+      1116.6666666666667,
+      1133.3333333333333,
+      1150,
+      1166.6666666666667,
+      1183.3333333333333,
+      1200,
+      1216.6666666666667,
+      1233.3333333333333,
+      1250,
+      1266.6666666666667,
+      1283.3333333333335,
+      1300,
+      1316.6666666666667
+     ]
+    },
+    {
+     "op": "blur"
+    },
+    {
+     "op": "theme",
+     "value": "dark"
+    },
+    {
+     "op": "theme_timer"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1400,
+      1416.6666666666667,
+      1433.3333333333333
+     ]
+    },
+    {
+     "op": "focus"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1500,
+      1516.6666666666667,
+      1533.3333333333333,
+      1550,
+      1566.6666666666667
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 3.8000000000000025,
+     "calls": [
+      198,
+      "69552d79c1c43b444ad3582cfd0d4c8731ea80082cfaa9003b1e698429f552a8"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 3.8000000000000025,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 3.8000000000000025,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": true,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 2,
+     "paused": true,
+     "frame": 3.8000000000000025,
+     "calls": [
+      135,
+      "2ffb958a2979a1b5b41d404538a483b89abefdda7e7a7cce5d4044af352cfee6"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      2,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 2,
+     "paused": true,
+     "frame": 3.8000000000000025,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      2,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 2,
+     "paused": false,
+     "frame": 3.8000000000000025,
+     "calls": [
+      74,
+      "4b6f454ca5d5ac22a85000f327b148bbab2da72330f4d80e65767ede7dac06db"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      2,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 2,
+     "paused": false,
+     "frame": 4.600000000000004,
+     "calls": [
+      65,
+      "96c06d9a5fc0e7fa49ff7741663f71682c0d1e06757f730563083387332da3c4"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      2,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "blur pauses and a click, a key, a focus or a show resumes",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333,
+      1050,
+      1066.6666666666667
+     ]
+    },
+    {
+     "op": "blur"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1100,
+      1116.6666666666667,
+      1133.3333333333333
+     ]
+    },
+    {
+     "op": "pointerdown"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1200,
+      1216.6666666666667,
+      1233.3333333333333,
+      1250
+     ]
+    },
+    {
+     "op": "blur"
+    },
+    {
+     "op": "keydown"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1300,
+      1316.6666666666667,
+      1333.3333333333333,
+      1350
+     ]
+    },
+    {
+     "op": "blur"
+    },
+    {
+     "op": "focus"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1400,
+      1416.6666666666667,
+      1433.3333333333333,
+      1450
+     ]
+    },
+    {
+     "op": "blur"
+    },
+    {
+     "op": "hidden",
+     "value": true
+    },
+    {
+     "op": "hidden",
+     "value": false
+    },
+    {
+     "op": "frames",
+     "times": [
+      1500,
+      1516.6666666666667,
+      1533.3333333333333,
+      1550
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.8000000000000009,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.8000000000000009,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.8000000000000009,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.8000000000000009,
+     "calls": [
+      68,
+      "dabd54ef7ab5aafcb3c5b0e57df6b62fcb2aff6cffa3e1895a4fb53361e4d0c3"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 1.4000000000000008,
+     "calls": [
+      65,
+      "bf3150f0ea39bd1def40f209f78a3d6cddbdd49c046fc10d54e7f6f272222616"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 1.4000000000000008,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 1.4000000000000008,
+     "calls": [
+      72,
+      "8ba5800a04d0a49aaacebcb0127a69cd2f1e38ef17b8370b0f7340d121d39fba"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 2.6000000000000014,
+     "calls": [
+      66,
+      "db65185cf093050158ddb37cffa8236653549294d7bbebb2bdf323b5a833c41c"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 2.6000000000000014,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 2.6000000000000014,
+     "calls": [
+      73,
+      "6f3dc3922ef4afe7ce5c0de6c3e097964bd195ec13e98b5b34085445866cdf11"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 3.8000000000000016,
+     "calls": [
+      67,
+      "240477db87af1642adf4090750970ad1155df3b9489a1ac493b02a902188f07f"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 3.8000000000000016,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 3.8000000000000016,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 3.8000000000000016,
+     "calls": [
+      74,
+      "979dc939755ddf66b3ad295cf753491228a1d8110c0d5595a1fcdc5f2ea2ebdc"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 5.000000000000002,
+     "calls": [
+      133,
+      "358b54ebfc92b4c3a0214435d315233aca0e602570bcb8c21d0b3250a45b09db"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "a hidden page stays paused when the window gets focus",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333
+     ]
+    },
+    {
+     "op": "set_hidden",
+     "value": true
+    },
+    {
+     "op": "focus"
+    },
+    {
+     "op": "blur"
+    },
+    {
+     "op": "focus"
+    },
+    {
+     "op": "pointerdown"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1100,
+      1116.6666666666667,
+      1133.3333333333333
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "pagehide disposes and a restored page starts again",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333,
+      1050
+     ]
+    },
+    {
+     "op": "pagehide"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1100,
+      1116.6666666666667,
+      1133.3333333333333
+     ]
+    },
+    {
+     "op": "pageshow",
+     "persisted": false
+    },
+    {
+     "op": "pageshow",
+     "persisted": true
+    },
+    {
+     "op": "frames",
+     "times": [
+      1200,
+      1216.6666666666667,
+      1233.3333333333333,
+      1250
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.6,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 2,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      2,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 2,
+     "paused": false,
+     "frame": 0.6000000000000001,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      2,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "a restored page that is hidden does nothing",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "pagehide"
+    },
+    {
+     "op": "set_hidden",
+     "value": true
+    },
+    {
+     "op": "pageshow",
+     "persisted": true
+    },
+    {
+     "op": "set_hidden",
+     "value": false
+    },
+    {
+     "op": "pageshow",
+     "persisted": true
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 2,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      2,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 2,
+     "paused": false,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      2,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "a fetch that fails shows the fallback and the next init asks again",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data",
+     "fail": "reject"
+    },
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "svg",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "svg",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 2
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 2
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 2
+    }
+   ]
+  },
+  {
+   "name": "a bad status shows the fallback",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data",
+     "fail": "http500"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "svg",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "svg",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "text that is not JSON shows the fallback and is not kept",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data",
+     "fail": "badjson"
+    },
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "svg",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "svg",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 2
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 2
+    }
+   ]
+  },
+  {
+   "name": "a fallback is dropped when the page hid before the answer",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "set_hidden",
+     "value": true
+    },
+    {
+     "op": "data",
+     "fail": "reject"
+    },
+    {
+     "op": "set_hidden",
+     "value": false
+    },
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 2
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 2
+    }
+   ]
+  },
+  {
+   "name": "retire stops for good and reactivate starts again",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333,
+      1050
+     ]
+    },
+    {
+     "op": "retire"
+    },
+    {
+     "op": "init"
+    },
+    {
+     "op": "hidden",
+     "value": true
+    },
+    {
+     "op": "hidden",
+     "value": false
+    },
+    {
+     "op": "frames",
+     "times": [
+      1100,
+      1116.6666666666667,
+      1133.3333333333333
+     ]
+    },
+    {
+     "op": "reactivate"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1200,
+      1216.6666666666667,
+      1233.3333333333333,
+      1250
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.6,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 2,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      2,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 2,
+     "paused": false,
+     "frame": 0.6000000000000001,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      2,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "a container that leaves the page ends the creation",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "remove_container"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "add_container"
+    },
+    {
+     "op": "init"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  },
+  {
+   "name": "an animation whose container leaves the page is not touched until it returns",
+   "file": "sprout.json",
+   "theme": "light",
+   "size": [
+    120,
+    120
+   ],
+   "dpr": 1,
+   "observer": true,
+   "steps": [
+    {
+     "op": "init"
+    },
+    {
+     "op": "data"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1000,
+      1016.6666666666666,
+      1033.3333333333333
+     ]
+    },
+    {
+     "op": "remove_container"
+    },
+    {
+     "op": "sync"
+    },
+    {
+     "op": "hidden",
+     "value": true
+    },
+    {
+     "op": "hidden",
+     "value": false
+    },
+    {
+     "op": "add_container"
+    },
+    {
+     "op": "init"
+    },
+    {
+     "op": "frames",
+     "times": [
+      1100,
+      1116.6666666666667,
+      1133.3333333333333
+     ]
+    }
+   ],
+   "out": [
+    {
+     "made": 0,
+     "paused": null,
+     "frame": null,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 0,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      0,
+      0
+     ],
+     "theme_timer": false,
+     "frame_request": false,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0,
+     "calls": [
+      204,
+      "ad6dae5540e9ef221322f0d338428b4833e9bf900f7ea86a463b44e0d67462f7"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": true,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": true,
+     "frame": 0.3999999999999991,
+     "calls": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 0.3999999999999991,
+     "calls": [
+      68,
+      "dabd54ef7ab5aafcb3c5b0e57df6b62fcb2aff6cffa3e1895a4fb53361e4d0c3"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    },
+    {
+     "made": 1,
+     "paused": false,
+     "frame": 1.599999999999999,
+     "calls": [
+      65,
+      "bf3150f0ea39bd1def40f209f78a3d6cddbdd49c046fc10d54e7f6f272222616"
+     ],
+     "canvases": 1,
+     "html": "",
+     "ambient": false,
+     "observers": [
+      1,
+      1
+     ],
+     "theme_timer": false,
+     "frame_request": true,
+     "fetches": 1
+    }
+   ]
+  }
+ ]
+}
