@@ -256,7 +256,9 @@ def render(found: list[Finding], index: Repo) -> str:
         "(the contributor files of `.github/`, `scripts/README.md` and `tools/ui-dev/README.md`).",
         "",
         "`CHANGELOG.md` is left out on purpose. Its old entries name Python files and stay as "
-        "they are.",
+        "they are. The scan also skips `docs/api/` and `docs/api.zh-CN/`, which `files.tsv` "
+        "removes with the Python docstrings they come from, and `docs/rust-rewrite/`, which "
+        "holds the documents of the port.",
         "",
         "These documents of the brief have no false statement: "
         + ", ".join(f"`{name}`" for name in clean)

@@ -1,8 +1,8 @@
 # User-facing statements that the cutover makes false
 
-348 statements in 29 documents of the brief. 105 more in 12 documents outside it (the contributor files of `.github/`, `scripts/README.md` and `tools/ui-dev/README.md`).
+346 statements in 29 documents of the brief. 105 more in 12 documents outside it (the contributor files of `.github/`, `scripts/README.md` and `tools/ui-dev/README.md`).
 
-`CHANGELOG.md` is left out on purpose. Its old entries name Python files and stay as they are.
+`CHANGELOG.md` is left out on purpose. Its old entries name Python files and stay as they are. The scan also skips `docs/api/` and `docs/api.zh-CN/`, which `files.tsv` removes with the Python docstrings they come from, and `docs/rust-rewrite/`, which holds the documents of the port.
 
 These documents of the brief have no false statement: `docs/product.md`, `docs/product.zh-CN.md`, `packages/vscode/README.md`, `packages/vscode/README.zh-CN.md`.
 
@@ -20,8 +20,8 @@ A statement is one line. A line is listed when it names a file that `files.tsv` 
 | `docs/architecture.zh-CN.md` | 5 |
 | `docs/configuration.md` | 14 |
 | `docs/configuration.zh-CN.md` | 15 |
-| `docs/contributor-guide-invariant-tests.md` | 24 |
-| `docs/contributor-guide-invariant-tests.zh-CN.md` | 23 |
+| `docs/contributor-guide-invariant-tests.md` | 23 |
+| `docs/contributor-guide-invariant-tests.zh-CN.md` | 22 |
 | `docs/deployment.md` | 18 |
 | `docs/deployment.zh-CN.md` | 18 |
 | `docs/i18n.md` | 17 |
@@ -183,7 +183,7 @@ A statement is one line. A line is listed when it names a file that `files.tsv` 
 
 ### `docs/contributor-guide-invariant-tests.md`
 
-24 statements.
+23 statements.
 
 | Line | Text | Write instead |
 | ---: | --- | --- |
@@ -207,14 +207,13 @@ A statement is one line. A line is listed when it names a file that `files.tsv` 
 | 283 | ``\| `tests/test_outward_text_uses_american_spelling.py` \| Docs, templates, scripts, and Python sources use one (American) spelling. \|`` | Replace the Python mention with the Rust equivalent, or drop it. |
 | 298 | ``\| `tests/test_tool_definition_is_for_the_model_r873.py` \| MCP tool description text is written for the model, not operators only. \|`` | `tests/test_tool_definition_is_for_the_model_r873.py` goes. Name `contract/mcp/mcp_tools_list.json` instead. |
 | 299 | ``\| `tests/test_log_lines_carry_lengths_not_text_r832.py` \| Log lines record payload lengths, not raw user text. \|`` | `tests/test_log_lines_carry_lengths_not_text_r832.py` goes. No Rust test or scenario locks it yet. Drop the mention. |
-| 305 | ``\| `tests/test_decorative_svgs_aria_hidden_invariant_r230.py` \| Decorative SVGs in `web_ui.html` carry `aria-hidden="true"` and `focusable="false"`. \|`` | `tests/test_decorative_svgs_aria_hidden_invariant_r230.py` goes. Name `contract/vectors/pages_templates.json` instead. |
 | 312 | ``\| `tests/test_stale_precompressed_fallback_r710.py` \| Stale `.br` or `.gz` siblings are not served when the source is newer. \|`` | `tests/test_stale_precompressed_fallback_r710.py` goes. Name `contract/vectors/assets_http.json` instead. |
 | 314 | ``\| `tests/test_i18n_dynamic_content_guard_r709.py` \| `translateDOM` does not overwrite text that JS wrote (task prompt, placeholders, status lines). \|`` | `tests/test_i18n_dynamic_content_guard_r709.py` goes. Name `contract/vectors/ui_i18n.json` instead. |
 | 326 | ``- [`docs/workflow.md`](workflow.md): local dev, pytest layout, and review habits.`` | Say `cargo test --workspace` for behavior that moved to Rust. Name `pytest` only for the files that `tests.tsv` keeps. |
 
 ### `docs/contributor-guide-invariant-tests.zh-CN.md`
 
-23 statements.
+22 statements.
 
 | Line | Text | Write instead |
 | ---: | --- | --- |
@@ -237,7 +236,6 @@ A statement is one line. A line is listed when it names a file that `files.tsv` 
 | 264 | ``\| `tests/test_outward_text_uses_american_spelling.py` \| 文档、模板、脚本与 Python 源码统一使用美式拼写。 \|`` | Replace the Python mention with the Rust equivalent, or drop it. |
 | 279 | ``\| `tests/test_tool_definition_is_for_the_model_r873.py` \| MCP 工具描述面向模型可读，而非仅面向运维。 \|`` | `tests/test_tool_definition_is_for_the_model_r873.py` goes. Name `contract/mcp/mcp_tools_list.json` instead. |
 | 280 | ``\| `tests/test_log_lines_carry_lengths_not_text_r832.py` \| 日志记录载荷长度而非原始用户文本。 \|`` | `tests/test_log_lines_carry_lengths_not_text_r832.py` goes. No Rust test or scenario locks it yet. Drop the mention. |
-| 286 | ``\| `tests/test_decorative_svgs_aria_hidden_invariant_r230.py` \| `web_ui.html` 中装饰性 SVG 同时带 `aria-hidden="true"` 和 `focusable="false"`。 \|`` | `tests/test_decorative_svgs_aria_hidden_invariant_r230.py` goes. Name `contract/vectors/pages_templates.json` instead. |
 | 293 | ``\| `tests/test_stale_precompressed_fallback_r710.py` \| 源文件较新时不提供陈旧的 `.br` 或 `.gz` 副本。 \|`` | `tests/test_stale_precompressed_fallback_r710.py` goes. Name `contract/vectors/assets_http.json` instead. |
 | 295 | ``\| `tests/test_i18n_dynamic_content_guard_r709.py` \| `translateDOM` 不会覆盖 JS 写入的文字（任务提示、占位符、状态行）。 \|`` | `tests/test_i18n_dynamic_content_guard_r709.py` goes. Name `contract/vectors/ui_i18n.json` instead. |
 | 307 | ``- [`docs/workflow.md`](workflow.md)：本地开发、pytest 布局与评审习惯。`` | Say `cargo test --workspace` for behavior that moved to Rust. Name `pytest` only for the files that `tests.tsv` keeps. |
