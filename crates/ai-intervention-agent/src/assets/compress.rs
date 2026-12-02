@@ -1,9 +1,11 @@
 //! `flask-compress`, as the Web UI configures it.
 //!
-//! The Python server registers the extension last, so it runs after every other `after_request`
-//! hook and sees the finished answer. [`after_request`] is that hook. It adds `Accept-Encoding`
-//! to `Vary`, picks an algorithm from the request, and compresses the body when the answer
-//! qualifies. The rules are the extension's own, including the ones that look like mistakes:
+//! The Python server registers the extension after CORS and before the rate limiter and the
+//! security hooks. Flask runs `after_request` hooks in reverse order, so the extension sees the
+//! headers of the later hooks and only CORS runs after it. [`after_request`] is that hook. It adds
+//! `Accept-Encoding` to `Vary`, picks an algorithm from the request, and compresses the body when
+//! the answer qualifies. The rules are the extension's own, including the ones that look like
+//! mistakes:
 //!
 //! * `gzip;q=0` still counts as a candidate, because only the key `0.0` is looked up.
 //! * An answer is streamed when it carries a file. Streamed answers get `zstd`, `br` or
