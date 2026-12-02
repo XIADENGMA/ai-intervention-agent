@@ -648,7 +648,7 @@ async function evicted(env) {
 // H-10 as the row words it: the network refuses the stream. The page still opens a stream, which
 // fails at once, so it polls the list while it tries again. Each failed attempt starts the poll
 // over at once, so the reads do not come at an even pace. The two pages are compared on the
-// attempts, on the number of reads and on the badge.
+// attempts, on the reads and on the badge.
 async function blocked(env) {
   const { pair, engine } = env;
   const context = await newContext(env);
@@ -663,14 +663,19 @@ async function blocked(env) {
       const attempts = rec.requests.filter((item) => item.site === site && item.path === "/api/events" && item.t >= mark).map((item) => item.t);
       // The pages start at different times, so the reads are counted from the first attempt.
       const reads = rec.of(site, "/api/tasks", { from: attempts[0] - 50, method: "GET" }).filter((item) => item.t <= attempts[0] + 14000);
-      views[site] = { gaps: gaps(attempts), reads: reads.length, states: sequence((await watched(page)).pills) };
+      views[site] = { gaps: gaps(attempts), reads: reads.length, at: reads.map((item) => Math.round(item.t - attempts[0])), tries: attempts.map((time) => Math.round(time - attempts[0])), states: sequence((await watched(page)).pills) };
     }
     const { fresh, old } = views;
     const nominal = [1000, 2000, 4000];
     const early = (list) => list.length >= nominal.length && nominal.every((value, at) => near(list[at], value, TOLERANCE_MS + 250));
     const capped = (list) => list.slice(nominal.length).every((value) => near(value, 5000, TOLERANCE_MS + 250));
     check(engine, "H-10", "with the stream refused the attempts come after 1 s, 2 s, 4 s and then every 5 s", early(fresh.gaps) && early(old.gaps) && capped(fresh.gaps) && capped(old.gaps), JSON.stringify({ fresh: fresh.gaps.map(Math.round), old: old.gaps.map(Math.round) }));
-    check(engine, "H-10", "with the stream refused the list is read as often as the old page reads it", fresh.reads >= 5 && Math.abs(fresh.reads - old.reads) <= 1, JSON.stringify({ rust: fresh.reads, old: old.reads }));
+    // The poll that is due 2 s after a read and the retry that is due 2 s after the error fall in
+    // the same few milliseconds. Which of them comes first depends on the load. When the poll
+    // comes first, the page makes two reads within a few milliseconds, and either page may do so.
+    // Reads that are less than 100 ms apart count once.
+    const bursts = (times) => times.filter((time, at) => at === 0 || time - times[at - 1] > 100).length;
+    check(engine, "H-10", "with the stream refused the list is read at the same pace as the old page", bursts(fresh.at) >= 5 && Math.abs(bursts(fresh.at) - bursts(old.at)) <= 1, JSON.stringify({ rust: bursts(fresh.at), old: bursts(old.at), rustAt: fresh.at, rustTries: fresh.tries, oldAt: old.at, oldTries: old.tries }));
     check(engine, "H-10", "with the stream refused the badge goes to reconnecting and then to disconnected", JSON.stringify(fresh.states) === JSON.stringify(old.states) && fresh.states.includes("reconnecting") && fresh.states.at(-1) === "disconnected", JSON.stringify({ rust: fresh.states, old: old.states }));
   } finally {
     await context.close();
