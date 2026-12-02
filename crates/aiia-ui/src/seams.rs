@@ -33,6 +33,16 @@ pub type SwitchHook = Box<dyn Fn(&SwitchEvent)>;
 /// Show a short message to the user. Owner: S1. JS: `showStatus` (`app.js:1188`).
 pub trait Status {
     fn status(&self, message: &str, kind: StatusKind);
+
+    /// `_showToast(message, durationMs)` (`app.js:1274`): the pill at the top, whatever page is on
+    /// screen, for `duration_ms`. `showStatus` picks the pill by its own rule, and a caller
+    /// that wants the pill whatever the rule says asks for it here: the notice of a changed
+    /// config file, the Bark test. S2 added the method. An implementation that predates it falls
+    /// back to a success status, which is a pill of 1.8 s on the task page.
+    fn toast(&self, message: &str, duration_ms: u32) {
+        let _ = duration_ms;
+        self.status(message, StatusKind::Success);
+    }
 }
 
 /// Look up a translation. Owner: S1. JS: `window.AIIA_I18N.t`.
@@ -64,12 +74,37 @@ pub trait TaskStore {
 
 /// The composer, the one text box and its options that serve every task. Owner: S3. JS:
 /// `saveComposerState`, `restoreComposerInputs`, `clearComposerInputs`
-/// (`multi_task.js:428-516`).
+/// (`multi_task.js:428-516`), `requestFeedbackInputFocus` and `maybeApplyPendingInputFocus`
+/// (`multi_task.js:4005-4033`).
+///
+/// S3 changed the first reading of S1: a snapshot is read for a task, because the option boxes
+/// belong to the task they were drawn for, and `restore` takes the parked parts, because a task
+/// without a parked text leaves the box as it is.
 pub trait ComposerPort {
-    fn snapshot(&self) -> ComposerSnapshot;
-    fn restore(&self, snapshot: &ComposerSnapshot);
+    /// What `saveComposerState(task)` keeps: the text of the box, the ticked option boxes when
+    /// the boxes on screen were drawn for `task` (else `options` is `None`), and the pictures.
+    fn snapshot(&self, task: &TaskId) -> ComposerSnapshot;
+    /// `restoreComposerInputs`: write the parked text when there is one, and show the parked
+    /// pictures when there are any. Option boxes are drawn by the details of the task.
+    fn restore(&self, text: Option<&str>, images: &[ImageItem]);
+    /// `clearComposerInputs`: empty box, no pictures. The object URLs of the pictures stay valid,
+    /// because a parked copy of the list shares them.
     fn clear(&self);
+    /// Put the caret in the box.
     fn focus(&self);
+    /// `requestFeedbackInputFocus`: the box takes the focus when a task shows next, if that
+    /// happens within 8 s.
+    fn request_focus(&self);
+    /// `maybeApplyPendingInputFocus`.
+    fn apply_pending_focus(&self);
+    /// Ask to be called each time a switch of task has loaded the composer. The byte counter of
+    /// the box redraws then (`refreshFeedbackCharCounter`).
+    fn on_loaded(&self, handler: Box<dyn Fn()>);
+    /// Call the handlers of [`ComposerPort::on_loaded`].
+    fn loaded(&self);
+    /// `rememberUnsentText`: tasks closed. Offer back the text that somebody typed for one of
+    /// them, above the box, until it is restored or dismissed.
+    fn remember_unsent(&self, removed: &[TaskId], completed: &[TaskId]);
 }
 
 /// Turn Markdown into the page. Owner: S7. JS: `renderMarkdownContent` (`app.js:604`).
@@ -98,19 +133,34 @@ pub trait Notifier {
 }
 
 /// The tab bar. Owner: S3. JS: `renderTaskTabs`, `updateCountdownRingColors`,
-/// `clearTaskLocalState`, `setActiveTaskId` (`multi_task.js:2403`, `:2835`, `:615`, `:388`).
+/// `clearTaskLocalState`, `setActiveTaskId`, `switchTask` (`multi_task.js:2403`, `:2835`, `:615`,
+/// `:388`, `:2724`).
 pub trait Tabs {
+    /// `renderTaskTabs`: make the bar show the open tasks of the list.
     fn render(&self);
     fn ring_colors(&self, old_active: Option<&TaskId>, new_active: Option<&TaskId>);
+    /// What the page keeps for a task that left the list, except the countdown of S4.
     fn clear_local(&self, id: &TaskId);
+    /// `setActiveTaskId`: park the composer of the task on screen, make `next` the active one and
+    /// load its composer.
     fn set_active(&self, next: Option<TaskId>);
+    /// `announceBarkTestOpened`: the toast of a page that a Bark test push opened. It comes once.
+    /// The address is read when the page starts, and the id of a deep link goes to the board.
     fn apply_deep_link(&self);
+    /// `switchTask(id)`: what a click on a tab does, and what a deep link does when its task has
+    /// come in the list. S3 added the method, so that the board can ask for a switch.
+    fn switch(&self, id: &TaskId);
 }
 
 /// The hint that new tasks arrived. Owner: S3. JS: `showNewTaskNotification`
-/// (`multi_task.js:3930`).
+/// (`multi_task.js:3930`) and `showNewTaskVisualHint` (`multi_task.js:3843`).
 pub trait NewTaskHint {
+    /// `showNewTaskNotification`: tell the notifier. The in-page hint is the fallback of the old
+    /// code when no notification manager exists, and the notifier of S8 asks for it by
+    /// [`NewTaskHint::show_visual`] when the page is in front.
     fn show(&self, count: usize, ids: &[TaskId], summary: &str);
+    /// `showNewTaskVisualHint(count)`: the card at the top right, for 3 s.
+    fn show_visual(&self, count: f64);
 }
 
 /// Load the details of a task into the page. Owner: S7. JS: `loadTaskDetails`
@@ -124,6 +174,14 @@ pub trait Images {
     fn collect(&self, id: &TaskId) -> Vec<ImageItem>;
     fn clear(&self);
     fn count(&self) -> usize;
+    /// `selectedImages` as it is now, every item, also one that is still loading. S3 added the
+    /// method for the park of a composer (`saveComposerState`).
+    fn current(&self) -> Vec<ImageItem>;
+    /// Make `images` the list of the composer and draw its previews, the counter and the
+    /// visibility of the preview area, as `restoreComposerInputs` and `clearComposerInputs` do. An
+    /// empty list empties the area. Unlike `clear`, it revokes no object URL, because a parked
+    /// copy of the list shares them. S3 added the method for the park of a composer.
+    fn replace(&self, images: &[ImageItem]);
 }
 
 /// The countdown of a task. Owner: S4. JS: `startTaskCountdown` (`multi_task.js:3488`).
@@ -211,11 +269,19 @@ pub mod doubles {
     #[derive(Debug, Default)]
     pub struct RecordingStatus {
         pub messages: RefCell<Vec<(String, StatusKind)>>,
+        /// The pills that were asked for directly, with their time in milliseconds.
+        pub toasts: RefCell<Vec<(String, u32)>>,
     }
 
     impl Status for RecordingStatus {
         fn status(&self, message: &str, kind: StatusKind) {
             self.messages.borrow_mut().push((message.to_owned(), kind));
+        }
+
+        fn toast(&self, message: &str, duration_ms: u32) {
+            self.toasts
+                .borrow_mut()
+                .push((message.to_owned(), duration_ms));
         }
     }
 
@@ -297,31 +363,84 @@ pub mod doubles {
         }
     }
 
-    /// A composer that keeps one snapshot and counts the calls.
-    #[derive(Debug, Default)]
+    /// A composer made of plain data: the box, the option boxes with the task they were drawn
+    /// for, and the pictures. It counts the calls.
+    #[derive(Default)]
     pub struct FakeComposer {
-        pub current: RefCell<ComposerSnapshot>,
+        pub text: RefCell<String>,
+        /// The task that the option boxes on screen were drawn for, and which of them are ticked.
+        pub options: RefCell<Option<(TaskId, Vec<bool>)>>,
+        pub images: RefCell<Vec<ImageItem>>,
         pub calls: Calls,
+        loaded: RefCell<Vec<Box<dyn Fn()>>>,
     }
 
     impl ComposerPort for FakeComposer {
-        fn snapshot(&self) -> ComposerSnapshot {
-            self.calls.push("snapshot");
-            self.current.borrow().clone()
+        fn snapshot(&self, task: &TaskId) -> ComposerSnapshot {
+            self.calls.push(format!("snapshot {task}"));
+            ComposerSnapshot {
+                text: Some(self.text.borrow().clone()),
+                options: self
+                    .options
+                    .borrow()
+                    .as_ref()
+                    .filter(|(owner, _)| owner == task)
+                    .map(|(_, states)| states.clone()),
+                images: self.images.borrow().clone(),
+            }
         }
 
-        fn restore(&self, snapshot: &ComposerSnapshot) {
+        fn restore(&self, text: Option<&str>, images: &[ImageItem]) {
             self.calls.push("restore");
-            *self.current.borrow_mut() = snapshot.clone();
+            if let Some(text) = text {
+                *self.text.borrow_mut() = text.to_owned();
+            }
+            if !images.is_empty() {
+                *self.images.borrow_mut() = images.to_vec();
+            }
         }
 
         fn clear(&self) {
             self.calls.push("clear");
-            *self.current.borrow_mut() = ComposerSnapshot::default();
+            self.text.borrow_mut().clear();
+            self.images.borrow_mut().clear();
         }
 
         fn focus(&self) {
             self.calls.push("focus");
+        }
+
+        fn request_focus(&self) {
+            self.calls.push("request_focus");
+        }
+
+        fn apply_pending_focus(&self) {
+            self.calls.push("apply_pending_focus");
+        }
+
+        fn on_loaded(&self, handler: Box<dyn Fn()>) {
+            self.loaded.borrow_mut().push(handler);
+        }
+
+        fn loaded(&self) {
+            self.calls.push("loaded");
+            for handler in self.loaded.borrow().iter() {
+                handler();
+            }
+        }
+
+        fn remember_unsent(&self, removed: &[TaskId], completed: &[TaskId]) {
+            let join = |ids: &[TaskId]| {
+                ids.iter()
+                    .map(ToString::to_string)
+                    .collect::<Vec<_>>()
+                    .join(",")
+            };
+            self.calls.push(format!(
+                "remember_unsent [{}] [{}]",
+                join(removed),
+                join(completed)
+            ));
         }
     }
 
@@ -380,11 +499,17 @@ pub mod doubles {
         fn apply_deep_link(&self) {
             self.calls.push("apply_deep_link");
         }
+
+        fn switch(&self, id: &TaskId) {
+            self.calls.push(format!("switch {id}"));
+        }
     }
 
     #[derive(Debug, Default)]
     pub struct RecordingNewTaskHint {
         pub shown: RefCell<Vec<(usize, Vec<TaskId>, String)>>,
+        /// The counts that the in-page card was asked for.
+        pub visual: RefCell<Vec<f64>>,
     }
 
     impl NewTaskHint for RecordingNewTaskHint {
@@ -392,6 +517,10 @@ pub mod doubles {
             self.shown
                 .borrow_mut()
                 .push((count, ids.to_vec(), summary.to_owned()));
+        }
+
+        fn show_visual(&self, count: f64) {
+            self.visual.borrow_mut().push(count);
         }
     }
 
@@ -412,6 +541,8 @@ pub mod doubles {
     pub struct FakeImages {
         pub by_task: RefCell<HashMap<TaskId, Vec<ImageItem>>>,
         pub cleared: Cell<u32>,
+        /// The list of the composer, which `current` gives and `replace` writes.
+        pub shown: RefCell<Vec<ImageItem>>,
     }
 
     impl Images for FakeImages {
@@ -425,6 +556,14 @@ pub mod doubles {
 
         fn count(&self) -> usize {
             self.by_task.borrow().values().map(Vec::len).sum()
+        }
+
+        fn current(&self) -> Vec<ImageItem> {
+            self.shown.borrow().clone()
+        }
+
+        fn replace(&self, images: &[ImageItem]) {
+            *self.shown.borrow_mut() = images.to_vec();
         }
     }
 
@@ -520,19 +659,43 @@ mod tests {
     #[test]
     fn the_composer_double_keeps_what_it_is_given_and_clears_it() {
         let composer = FakeComposer::default();
-        let snapshot = ComposerSnapshot {
-            text: "draft".into(),
-            options: vec![true, false],
-            images: Vec::new(),
+        let image = ImageItem {
+            id: "i1".into(),
+            ..ImageItem::default()
         };
-        composer.restore(&snapshot);
-        assert_eq!(composer.snapshot(), snapshot);
-        composer.clear();
-        assert_eq!(composer.snapshot(), ComposerSnapshot::default());
+        composer.restore(Some("draft"), std::slice::from_ref(&image));
+        *composer.options.borrow_mut() = Some((TaskId::from("a"), vec![true, false]));
+        let snapshot = composer.snapshot(&TaskId::from("a"));
+        assert_eq!(snapshot.text.as_deref(), Some("draft"));
+        assert_eq!(snapshot.options, Some(vec![true, false]));
+        assert_eq!(snapshot.images, [image]);
         assert_eq!(
-            composer.calls.all(),
-            ["restore", "snapshot", "clear", "snapshot"]
+            composer.snapshot(&TaskId::from("b")).options,
+            None,
+            "the boxes were drawn for another task"
         );
+        composer.restore(None, &[]);
+        assert_eq!(
+            composer.text.borrow().as_str(),
+            "draft",
+            "nothing parked leaves the box alone"
+        );
+        composer.clear();
+        let cleared = composer.snapshot(&TaskId::from("a"));
+        assert_eq!(cleared.text.as_deref(), Some(""));
+        assert!(cleared.images.is_empty());
+    }
+
+    #[test]
+    fn the_composer_double_runs_the_handlers_of_a_load() {
+        use std::rc::Rc;
+        let composer = FakeComposer::default();
+        let hits = Rc::new(std::cell::Cell::new(0));
+        let counter = Rc::clone(&hits);
+        composer.on_loaded(Box::new(move || counter.set(counter.get() + 1)));
+        composer.loaded();
+        composer.loaded();
+        assert_eq!(hits.get(), 2);
     }
 
     #[test]
@@ -557,6 +720,7 @@ mod tests {
         tabs.ring_colors(None, None);
         tabs.clear_local(&TaskId::from("a"));
         tabs.set_active(None);
+        tabs.switch(&TaskId::from("c"));
         assert_eq!(
             tabs.calls.all(),
             [
@@ -564,9 +728,17 @@ mod tests {
                 "ring_colors a b",
                 "ring_colors - -",
                 "clear_local a",
-                "set_active -"
+                "set_active -",
+                "switch c"
             ]
         );
+    }
+
+    #[test]
+    fn the_composer_double_names_the_closed_tasks_it_is_told_of() {
+        let composer = FakeComposer::default();
+        composer.remember_unsent(&[TaskId::from("a"), TaskId::from("b")], &[]);
+        assert_eq!(composer.calls.all(), ["remember_unsent [a,b] []"]);
     }
 
     #[test]
@@ -603,5 +775,11 @@ mod tests {
         assert_eq!(images.collect(&TaskId::from("t")).len(), 1);
         assert_eq!(images.collect(&TaskId::from("u")).len(), 0);
         assert_eq!(images.count(), 1);
+
+        assert!(images.current().is_empty());
+        images.replace(&[ImageItem::default(), ImageItem::default()]);
+        assert_eq!(images.current().len(), 2);
+        images.replace(&[]);
+        assert!(images.current().is_empty());
     }
 }
