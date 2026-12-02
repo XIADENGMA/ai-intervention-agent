@@ -246,13 +246,18 @@ pub async fn listen(host: &str, port: u16) -> io::Result<TcpListener> {
     TcpListener::bind(resolve(host, port).await?).await
 }
 
+/// What Rust puts before the text of the resolver when a name does not resolve. Python prints
+/// the text of the resolver alone, as `e.strerror` of the `gaierror`.
+const LOOKUP_FAILED: &str = "failed to lookup address information: ";
+
 /// What Werkzeug writes to stderr when it cannot bind, before it exits with 1: the message of the
 /// operating system, and for a port in use the way out. `on_macos` is `sys.platform == "darwin"`.
 pub fn bind_failure_lines(port: u16, error: &io::Error, on_macos: bool) -> Vec<String> {
     let text = error.to_string();
+    let text = text.strip_prefix(LOOKUP_FAILED).unwrap_or(&text);
     let message = text
         .rsplit_once(" (os error ")
-        .map_or(text.as_str(), |(head, _)| head);
+        .map_or(text, |(head, _)| head);
     let mut lines = vec![message.to_owned()];
     if error.kind() == io::ErrorKind::AddrInUse {
         lines.push(format!(

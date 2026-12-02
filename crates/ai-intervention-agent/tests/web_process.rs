@@ -191,10 +191,22 @@ fn free_port() -> u16 {
 
 /// The binary as `web` on `port`, with the home as its whole world. `label` names its logs.
 fn start(home: &Home, port: u16, label: &str, extra: &[&str]) -> Running {
+    launch(home, port, label, "127.0.0.1", extra, &[])
+}
+
+/// `start` for another host, and with more variables in the environment of the process.
+fn launch(
+    home: &Home,
+    port: u16,
+    label: &str,
+    host: &str,
+    extra: &[&str],
+    env: &[(&str, &str)],
+) -> Running {
     let out = home.path().join(format!("{label}.out"));
     let err = home.path().join(format!("{label}.err"));
     let child = Command::new(env!("CARGO_BIN_EXE_ai-intervention-agent"))
-        .args(["web", "--host", "127.0.0.1", "--port", &port.to_string()])
+        .args(["web", "--host", host, "--port", &port.to_string()])
         .args(["--prompt", "", "--predefined-options", ""])
         .args(extra)
         .env_clear()
@@ -204,6 +216,7 @@ fn start(home: &Home, port: u16, label: &str, extra: &[&str]) -> Running {
         .env("LANG", "en_US.UTF-8")
         .env("NO_COLOR", "1")
         .env("AI_INTERVENTION_AGENT_CONFIG_FILE", home.config_file())
+        .envs(env.iter().copied())
         .current_dir(home.work_dir())
         .stdin(Stdio::null())
         .stdout(Stdio::from(File::create(&out).expect("a log")))
@@ -313,6 +326,41 @@ async fn a_stop_signal_ends_the_run_with_status_zero_and_the_summary() {
         // A machine on WSL adds a line between these two. No other machine does.
         let tail = format!("{READY}\n\n\n收到反馈:\n");
         assert!(out.ends_with(&tail), "{label}: {out:?}");
+    }
+}
+
+#[tokio::test]
+async fn a_session_over_ssh_or_in_wsl_gets_the_hint_for_a_loopback_host() {
+    // The process asks its own environment, and only when the host is a loopback name. The
+    // other hosts cannot be tried here: a host that is open to the network starts mDNS.
+    let cases = [
+        (
+            "127.0.0.1",
+            "SSH_CONNECTION",
+            "⚠ 检测到 SSH 会话（source=SSH_CONNECTION）",
+        ),
+        (
+            "localhost",
+            "SSH_CLIENT",
+            "⚠ 检测到 SSH 会话（source=SSH_CLIENT）",
+        ),
+        (
+            "localhost",
+            "WSL_DISTRO_NAME",
+            "ℹ 检测到 WSL 环境（source=WSL_DISTRO_NAME）",
+        ),
+    ];
+    for (host, variable, line) in cases {
+        let label = format!("{host} with {variable}");
+        let home = Home::new();
+        let port = free_port();
+        let mut run = launch(&home, port, "run", host, &[], &[(variable, "x y z")]);
+        run.wait_for_ready_line().await;
+        let out = run.stdout();
+        run.send("TERM");
+
+        assert_eq!(run.exit_code().await, 0, "{label}: {}", run.stderr());
+        assert!(out.contains(line), "{label}: {out:?}");
     }
 }
 

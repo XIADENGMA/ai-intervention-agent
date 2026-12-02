@@ -20,6 +20,10 @@ to the function. The cases pin down what the function itself does with them.
 `binds`: the real `Flask.run` on a port that another socket holds. A case records what it wrote to
 standard error and how it ended. The port is written as `{PORT}`.
 
+`refused`: the same text for a bind that a stand-in refuses with "Address already in use", on a
+platform and a port that the case names. Werkzeug adds a line about AirPlay on macOS for port 5000,
+and no real run can show that on every machine.
+
 Run from the repository root:
 
     PYTHONPATH=src python tools/golden/vectors/service_web_run.py
@@ -28,6 +32,7 @@ Run from the repository root:
 from __future__ import annotations
 
 import contextlib
+import errno
 import io
 import logging
 import os
@@ -35,6 +40,7 @@ import runpy
 import shutil
 import signal
 import socket
+import socketserver
 import sys
 import tempfile
 from pathlib import Path
@@ -54,6 +60,7 @@ from loguru import logger as _loguru  # noqa: E402
 _loguru.remove()
 
 from flask import Flask  # noqa: E402
+from werkzeug.serving import BaseWSGIServer  # noqa: E402
 
 import ai_intervention_agent.web_ui as web_ui  # noqa: E402
 from ai_intervention_agent import remote_environment, task_queue_singleton  # noqa: E402
@@ -688,12 +695,56 @@ def record_bind(host: str) -> dict[str, Any]:
     }
 
 
+def record_refused_bind(platform: str, port: int) -> dict[str, Any]:
+    """The refusal sits in `TCPServer.server_bind`, which both the `server_bind` of Werkzeug and
+    the one that the Web UI swaps in call. A server that was not refused would run for ever, so
+    `serve_forever` fails the recording instead."""
+
+    def refuse(_server: object) -> None:
+        raise OSError(errno.EADDRINUSE, "Address already in use")
+
+    def never(_server: object, *_args: object, **_kwargs: object) -> None:
+        raise AssertionError("the bind was not refused")
+
+    stderr = io.StringIO()
+    code: Any = None
+    try:
+        with (
+            mock.patch.object(sys, "platform", platform),
+            mock.patch.object(socketserver.TCPServer, "server_bind", refuse),
+            mock.patch.object(BaseWSGIServer, "serve_forever", never),
+            contextlib.redirect_stderr(stderr),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            Flask("refused-case").run(
+                host="127.0.0.1",
+                port=port,
+                debug=False,
+                use_reloader=False,
+                load_dotenv=False,
+            )
+    except SystemExit as exit_:
+        code = exit_.code
+    return {
+        "input": {"platform": platform, "port": port},
+        "output": {
+            "stderr": stderr.getvalue().replace(str(port), "{PORT}"),
+            "code": code,
+        },
+    }
+
+
 def main() -> None:
     remote = [record_remote(case) for case in remote_cases()]
     runs = run_cases()
     timeouts = [record_timeout(text) for text in timeout_cases()]
     sections = [record_section(section) for section in section_cases()]
     binds = [record_bind(host) for host in ("127.0.0.1", "0.0.0.0", "localhost")]
+    refused = [
+        record_refused_bind(platform, port)
+        for platform in ("darwin", "linux")
+        for port in (5000, 5001, 80)
+    ]
     write_vectors(
         "service_web_run",
         {
@@ -703,11 +754,12 @@ def main() -> None:
             "timeouts": timeouts,
             "sections": sections,
             "binds": binds,
+            "refused": refused,
         },
     )
     print(
         f"{len(remote)} remote, {len(runs)} runs, {len(timeouts)} timeouts, "
-        f"{len(sections)} sections, {len(binds)} binds",
+        f"{len(sections)} sections, {len(binds)} binds, {len(refused)} refused",
         file=sys.stderr,
     )
 
