@@ -6,9 +6,14 @@ returned, the events it sent, the tasks as the API shows them, the counts, the l
 every file in the data directory. The Rust replay runs the same script against its queue and
 compares the same record.
 
-The record of a scenario is `{"open": state, "steps": [{ret, events, state}]}`. With
-`"digest": true` a step keeps a short SHA-256 digest of its state instead of the state, and
-only the last step keeps the state itself. Random scripts use that to stay small.
+A scenario says where the queue persists with `persist`: `file` (the default, `tasks.json` in
+the temp directory), `none` (no path), `empty` (an empty path) or `blocked` (a path below a
+regular file, so the directory cannot be made). The last three leave a queue in memory only.
+
+The record of a scenario is `{"open": state, "steps": [{ret, events, state}]}`, and `open` also
+says whether the queue persists. With `"digest": true` a step keeps a short SHA-256 digest of
+its state instead of the state, and only the last step keeps the state itself. Random scripts
+use that to stay small.
 
 The clock is `FakeClock`. The queue reads wall time through `datetime.now` and monotonic time
 through `time.monotonic`, and `Task` takes its default creation times from them when the
@@ -191,20 +196,34 @@ class Run:
         CLOCK.reset(scenario["start"])
         self.max_tasks = scenario["max_tasks"]
         self.use_digest = scenario.get("digest", False)
+        self.persist = scenario.get("persist", "file")
         self.directory = Path(tempfile.mkdtemp(prefix="aiia-tasks-"))
         for name, text in scenario.get("files", {}).items():
             (self.directory / name).write_text(text, encoding="utf-8")
         for name, b64 in scenario.get("files_b64", {}).items():
             (self.directory / name).write_bytes(base64.b64decode(b64))
+        if self.persist == "blocked":
+            (self.directory / "blocker").write_text(
+                "a file in the way", encoding="utf-8"
+            )
         self.events: list[dict[str, Any]] = []
         self.queue = self._open()
 
     def close(self) -> None:
         shutil.rmtree(self.directory, ignore_errors=True)
 
+    def _persist_path(self) -> str | None:
+        paths = {
+            "file": str(self.directory / "tasks.json"),
+            "none": None,
+            "empty": "",
+            "blocked": str(self.directory / "blocker" / "tasks.json"),
+        }
+        return paths[self.persist]
+
     def _open(self) -> Any:
         queue = tq.TaskQueue(
-            max_tasks=self.max_tasks, persist_path=str(self.directory / "tasks.json")
+            max_tasks=self.max_tasks, persist_path=self._persist_path()
         )
 
         def on_change(task_id: str, old: Any, new: Any) -> None:
@@ -338,7 +357,7 @@ def run_scenario(scenario: dict[str, Any]) -> dict[str, Any]:
     try:
         steps = scenario["steps"]
         return {
-            "open": run.state(),
+            "open": {**run.state(), "persisting": run.queue._persist_path is not None},
             "steps": [
                 run.step(op, last=index == len(steps) - 1)
                 for index, op in enumerate(steps)

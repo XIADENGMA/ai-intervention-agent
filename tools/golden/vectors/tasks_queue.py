@@ -374,6 +374,35 @@ def persistence_loops() -> dict[str, Any]:
     )
 
 
+def without_persistence() -> list[dict[str, Any]]:
+    """A queue with nowhere to write goes on in memory: no path, an empty path, or a directory
+    that cannot be made. A restart brings back nothing, and no file appears."""
+    steps = [
+        step("observe"),
+        add("a", "first", options=["x"], timeout=120),
+        add("b", "second"),
+        advance(10),
+        step("restart"),
+        add("c", "third"),
+        add("d", "fourth", explicit=True, timeout=30),
+        step("activate", task_id="d"),
+        complete("c"),
+        extend("d", 60),
+        step("freeze", task_id="d"),
+        step("update_timeout_all", seconds=50),
+        complete("d"),
+        advance(11),
+        step("cleanup", age=10),
+        step("remove", task_id="b"),
+        step("clear_all"),
+        step("observe"),
+    ]
+    return [
+        scenario(f"without_persistence_{mode}", steps, persist=mode)
+        for mode in ("none", "empty", "blocked")
+    ]
+
+
 def loops_carry() -> dict[str, Any]:
     return scenario(
         "loops_carry",
@@ -514,6 +543,7 @@ def scenarios() -> list[dict[str, Any]]:
         empty_ids(),
         persistence(),
         persistence_loops(),
+        *without_persistence(),
         loops_carry(),
         odd_results(),
         loops_rounds_cap(),
