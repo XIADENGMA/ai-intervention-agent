@@ -5,6 +5,7 @@ pub mod bark_test;
 pub mod base_url;
 pub mod helpers;
 pub mod new_tasks;
+pub mod system_test;
 
 use axum::Router;
 use axum::routing::post;
@@ -12,7 +13,7 @@ use axum::routing::post;
 use crate::web::limiter::{Policy, limited};
 use crate::web::state::AppState;
 
-/// `POST /api/test-bark` and `POST /api/notify-new-tasks`.
+/// `POST /api/test-bark`, `POST /api/notify-new-tasks` and `POST /api/system/notifications/test`.
 pub fn sending_router() -> Router<AppState> {
     Router::new()
         .route(
@@ -22,5 +23,12 @@ pub fn sending_router() -> Router<AppState> {
         .route(
             "/api/notify-new-tasks",
             limited(post(new_tasks::notify_new_tasks), Policy::Default),
+        )
+        .route(
+            "/api/system/notifications/test",
+            limited(
+                post(system_test::system_notifications_test),
+                Policy::Per("6 per minute"),
+            ),
         )
 }
