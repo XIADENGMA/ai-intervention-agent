@@ -1,0 +1,49 @@
+{
+  "name": "mcp_call_input_closed",
+  "about": "The client closes stdin while a call waits. The call is answered with a closed-connection error and the task is closed.",
+  "steps": [
+    {
+      "op": "send",
+      "id": "call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Hang up"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "find_task",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "close_stdin",
+      "id": "close"
+    },
+    {
+      "op": "http",
+      "id": "task_after",
+      "path": "/api/tasks/{{task_id}}"
+    }
+  ]
+}

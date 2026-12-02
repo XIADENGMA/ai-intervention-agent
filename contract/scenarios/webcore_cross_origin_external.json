@@ -1,0 +1,158 @@
+{
+  "name": "webcore_cross_origin_external",
+  "about": "external_base_url and trusted_hosts add origins that may write.",
+  "server_args": [
+    "--trusted-hosts",
+    "proxy.example",
+    "--external-base-url",
+    "https://public.example:9443/base"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "external_same",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "https://public.example:9443"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "external_scheme",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://public.example:9443"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "external_port",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "https://public.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "external_upper",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "https://PUBLIC.example:9443"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "external_path",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "https://public.example:9443/base"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "trusted_host_origin",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://proxy.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "trusted_host_origin_port",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://proxy.example:1234"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "trusted_host_origin_https",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "https://proxy.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "trusted_host_header_origin",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://proxy.example:1234",
+        "Host": "proxy.example:1234"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "trusted_host_header_other_origin",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example",
+        "Host": "proxy.example:1234"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "external_host_header",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "https://public.example:9443",
+        "Host": "public.example:9443"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "evil",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "same",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://127.0.0.1:{{port}}"
+      },
+      "json": {}
+    }
+  ]
+}

@@ -1,15 +1,14 @@
 //! The Flask URL map of the file routes.
 //!
 //! Flask finds the endpoint of a request on the decoded path. A `%2F` is a slash by then, and a
-//! `%0A` is a newline. Axum matches the raw path instead, so the file routes cannot lean on it.
-//! Each route hands its request to [`route`], which walks the same state machine Werkzeug builds
-//! for these 13 rules: static parts first, then the converters, with a second try on the path
-//! with merged slashes that ends in a 308 redirect.
+//! `%0A` is a newline. Axum matches the raw path instead, and its catch-all also takes a rest that
+//! starts with a slash, so the file routes cannot lean on it. Each route hands the decoded path of
+//! the request pipeline to [`route`], which walks the same state machine Werkzeug builds for these
+//! 13 rules: static parts first, then the converters, with a second try on the path with merged
+//! slashes that ends in a 308 redirect.
 //!
 //! Only the rules of this slice are in the machine. No other rule of the Web UI has a converter
 //! at the root, so the answer for these paths does not depend on the others.
-
-use super::cache::percent_decode;
 
 /// The view functions of `static.py`, the index view and Flask's builtin `static` endpoint.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -279,33 +278,6 @@ pub fn route(path_info: &str, method_ok: bool) -> Routed {
     }
 }
 
-/// `urllib.parse.unquote(path)`: percent escapes become bytes and the bytes are read as UTF-8,
-/// with U+FFFD for what is not.
-pub fn unquote(raw: &str) -> String {
-    String::from_utf8_lossy(&percent_decode(raw.as_bytes())).into_owned()
-}
-
-/// `PATH_INFO` as the Werkzeug development server builds it from the path of a request target.
-///
-/// `urlsplit` reads `//name/rest` as a host `name` and a path `/rest`. The server puts the host
-/// back in front of the path, so a leading `//` shrinks to one slash. A target with three or
-/// more leading slashes loses its first two. The result is unquoted.
-pub fn path_info(raw_path: &str) -> String {
-    let path = match raw_path.strip_prefix("//") {
-        Some(rest) => {
-            let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
-            let (netloc, path) = rest.split_at(end);
-            if netloc.is_empty() {
-                path.to_owned()
-            } else {
-                format!("/{netloc}{path}")
-            }
-        }
-        None => raw_path.to_owned(),
-    };
-    unquote(&path)
-}
-
 /// `urllib.parse.quote(text, safe=safe)`: the UTF-8 bytes of every character outside the letters,
 /// digits, `_.-~` and `safe`, as `%XX`.
 pub fn quote(text: &str, safe: &str) -> String {
@@ -540,27 +512,6 @@ mod tests {
         assert_eq!(quote("a_b.c-d~e", ""), "a_b.c-d~e");
         assert_eq!(quote("a'b", "'"), "a'b");
         assert_eq!(quote("a'b", ""), "a%27b");
-    }
-
-    #[test]
-    fn unquoting_decodes_utf8_with_replacement() {
-        assert_eq!(unquote("/a%2Fb"), "/a/b");
-        assert_eq!(unquote("/%E5%99%94"), "/噔");
-        assert_eq!(unquote("/%FF"), "/\u{fffd}");
-        assert_eq!(unquote("/%zz"), "/%zz");
-    }
-
-    #[test]
-    fn the_development_server_puts_a_leading_host_back() {
-        assert_eq!(path_info("/static/css/main.css"), "/static/css/main.css");
-        assert_eq!(path_info("//static/css/main.css"), "/static/css/main.css");
-        assert_eq!(path_info("//static"), "/static");
-        assert_eq!(path_info("///static/x"), "/static/x");
-        assert_eq!(path_info("////static/x"), "//static/x");
-        assert_eq!(path_info("//"), "");
-        assert_eq!(path_info("/"), "/");
-        assert_eq!(path_info("/%73tatic/x"), "/static/x");
-        assert_eq!(path_info("//%73tatic/x"), "/static/x");
     }
 
     #[test]

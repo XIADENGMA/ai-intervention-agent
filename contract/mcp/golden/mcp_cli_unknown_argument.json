@@ -1,0 +1,12 @@
+{
+  "scenario": "mcp_cli_unknown_argument",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "exit",
+      "step": "exit",
+      "code": 2,
+      "replies": []
+    }
+  ]
+}

@@ -111,7 +111,7 @@ fn normalize_response(
 ) -> Response {
     Response {
         status: resp.status,
-        headers: normalize_headers(&resp.headers, norm),
+        headers: normalize_headers(&resp.headers, norm, fuzzies),
         body: match &resp.body {
             Body::Json { value } => Body::Json {
                 value: norm.json_fuzzy("$", value, fuzzies),
@@ -142,7 +142,11 @@ fn rewrite_text(text: String, rewrites: &[(Regex, &str)]) -> String {
     })
 }
 
-fn normalize_headers(headers: &[(String, String)], norm: &Normalizer) -> Vec<(String, String)> {
+fn normalize_headers(
+    headers: &[(String, String)],
+    norm: &Normalizer,
+    fuzzies: &Fuzzies,
+) -> Vec<(String, String)> {
     let mut grouped: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for (k, v) in headers {
         grouped
@@ -155,7 +159,9 @@ fn normalize_headers(headers: &[(String, String)], norm: &Normalizer) -> Vec<(St
         if IGNORED.contains(&name.as_str()) {
             continue;
         }
-        if PRESENCE_ONLY.contains(&name.as_str()) {
+        if PRESENCE_ONLY.contains(&name.as_str())
+            || matches!(fuzzies.lookup(&format!("header:{name}")), Some(Fuzzy::Any))
+        {
             out.push((name, String::new()));
         } else if SET_HEADERS.contains(&name.as_str()) {
             let mut items: Vec<String> = values
@@ -650,9 +656,9 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::transcript::SentRequest;
+    use crate::transcript::{Body, Response, SentRequest};
 
-    fn scenario(rewrites: Value) -> Scenario {
+    fn rewriting(rewrites: Value) -> Scenario {
         serde_json::from_value(json!({
             "name": "t",
             "normalize_text": rewrites,
@@ -688,6 +694,29 @@ mod tests {
         }
     }
 
+    fn limited(retry_after: &str) -> Transcript {
+        Transcript {
+            scenario: "t".to_owned(),
+            recorded_with: String::new(),
+            context: Context::default(),
+            exchanges: vec![Exchange {
+                step: "limited".to_owned(),
+                request: SentRequest {
+                    method: "GET".to_owned(),
+                    path: "/".to_owned(),
+                    headers: BTreeMap::new(),
+                    body: None,
+                },
+                response: Response {
+                    status: 429,
+                    headers: vec![("Retry-After".to_owned(), retry_after.to_owned())],
+                    body: Body::Empty,
+                },
+            }],
+            aborted: None,
+        }
+    }
+
     fn text(value: &str) -> Body {
         Body::Text {
             text: value.to_owned(),
@@ -696,7 +725,7 @@ mod tests {
 
     #[test]
     fn rewrites_hide_values_that_follow_the_machine() {
-        let scenario = scenario(json!([{ "pattern": r"\?v=\d{8}\b", "replace": "?v=<mtime>" }]));
+        let scenario = rewriting(json!([{ "pattern": r"\?v=\d{8}\b", "replace": "?v=<mtime>" }]));
         let golden = normalize(
             &transcript(&[text(
                 "<a href=\"/x.js?v=12345678\"> <b href=\"/y.js?v=1.9.2\">",
@@ -718,7 +747,7 @@ mod tests {
 
     #[test]
     fn a_difference_outside_the_pattern_still_fails() {
-        let scenario = scenario(json!([{ "pattern": r"\?v=\d{8}\b", "replace": "?v=<mtime>" }]));
+        let scenario = rewriting(json!([{ "pattern": r"\?v=\d{8}\b", "replace": "?v=<mtime>" }]));
         let golden = normalize(&transcript(&[text("a ?v=12345678 b")]), &scenario);
         let run = transcript(&[text("a ?v=87654321 c")]);
         assert_eq!(compare(&golden, &run, &scenario).len(), 1);
@@ -726,7 +755,7 @@ mod tests {
 
     #[test]
     fn without_rewrites_the_numbers_are_compared() {
-        let scenario = scenario(json!([]));
+        let scenario = rewriting(json!([]));
         let golden = normalize(&transcript(&[text("a ?v=12345678")]), &scenario);
         let run = transcript(&[text("a ?v=87654321")]);
         assert_eq!(compare(&golden, &run, &scenario).len(), 1);
@@ -734,7 +763,7 @@ mod tests {
 
     #[test]
     fn rewrites_run_in_order_and_use_groups() {
-        let scenario = scenario(json!([
+        let scenario = rewriting(json!([
             { "pattern": r"(\w+)@(\w+)", "replace": "$2:$1" },
             { "pattern": "host", "replace": "H" },
         ]));
@@ -748,7 +777,7 @@ mod tests {
             len: 3,
             sha256: "ab".into(),
         };
-        let scenario = scenario(json!([{ "pattern": "ab", "replace": "cd" }]));
+        let scenario = rewriting(json!([{ "pattern": "ab", "replace": "cd" }]));
         let out = normalize(&transcript(std::slice::from_ref(&digest)), &scenario);
         assert_eq!(out.exchanges[0].response.body, digest);
     }
@@ -764,5 +793,33 @@ mod tests {
         .expect("write");
         let err = Scenario::load(&path).expect_err("pattern does not compile");
         assert!(format!("{err:#}").contains("normalize_text"), "{err:#}");
+    }
+
+    fn scenario(fuzzy: &str) -> Scenario {
+        serde_json::from_str(&format!(
+            r#"{{"name": "t", "fuzzy": {fuzzy}, "steps": []}}"#
+        ))
+        .expect("a scenario with no steps")
+    }
+
+    #[test]
+    fn a_header_value_must_match_unless_the_scenario_calls_it_fuzzy() {
+        let exact = scenario("{}");
+        let golden = normalize(&limited("10"), &exact);
+        assert!(compare(&golden, &limited("10"), &exact).is_empty());
+        assert_eq!(compare(&golden, &limited("11"), &exact).len(), 1);
+
+        let fuzzy = scenario(r#"{"header:retry-after": "any"}"#);
+        let golden = normalize(&limited("10"), &fuzzy);
+        assert!(compare(&golden, &limited("11"), &fuzzy).is_empty());
+    }
+
+    #[test]
+    fn a_fuzzy_header_must_still_be_there() {
+        let fuzzy = scenario(r#"{"header:retry-after": "any"}"#);
+        let golden = normalize(&limited("10"), &fuzzy);
+        let mut without = limited("10");
+        without.exchanges[0].response.headers.clear();
+        assert_eq!(compare(&golden, &without, &fuzzy).len(), 1);
     }
 }

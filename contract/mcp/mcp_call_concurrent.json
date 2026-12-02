@@ -1,0 +1,102 @@
+{
+  "name": "mcp_call_concurrent",
+  "about": "Two calls wait at the same time. They get their own answers, in the order the user gives them.",
+  "steps": [
+    {
+      "op": "send",
+      "id": "first",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "First"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "find_first",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id"
+      },
+      "capture": {
+        "first_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting_first",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "send",
+      "id": "second",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Second"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "find_second",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[1].task_id"
+      },
+      "capture": {
+        "second_id": "$.tasks[1].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting_second",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "http",
+      "id": "answer_second",
+      "path": "/api/tasks/{{second_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "to second"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result_second",
+      "response_to": 11,
+      "timeout_ms": 20000
+    },
+    {
+      "op": "http",
+      "id": "answer_first",
+      "path": "/api/tasks/{{first_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "to first"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result_first",
+      "response_to": 10,
+      "timeout_ms": 20000
+    }
+  ]
+}

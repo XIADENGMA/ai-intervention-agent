@@ -1,0 +1,64 @@
+{
+  "name": "webcore_sign_in_rate_limit",
+  "about": "The sign-in route has its own limit of 30 a minute and not the default one. Retry-After depends on the minute, so only its presence counts.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-token-0123456789"
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "fuzzy": {
+    "header:retry-after": "any"
+  },
+  "steps": [
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "right",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.3.1"
+      },
+      "json": {
+        "token": "contract-token-0123456789"
+      },
+      "repeat": 32
+    },
+    {
+      "op": "request",
+      "id": "right_other_visitor",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.3.2"
+      },
+      "json": {
+        "token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "wrong_while_limited",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.3.1"
+      },
+      "json": {
+        "token": "nope"
+      }
+    }
+  ]
+}

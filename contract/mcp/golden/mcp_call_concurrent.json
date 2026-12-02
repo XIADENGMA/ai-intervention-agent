@@ -1,0 +1,216 @@
+{
+  "scenario": "mcp_call_concurrent",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "first",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "First"
+          }
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "waiting_first",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <var:first_id>",
+              "extra": {
+                "task_id": "<var:first_id>",
+                "message_len": 5,
+                "options_count": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Waiting for human feedback on task <var:first_id>",
+              "extra": {
+                "task_id": "<var:first_id>",
+                "web_ui_host": "127.0.0.1",
+                "web_ui_port": "<port>"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "second",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Second"
+          }
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "waiting_second",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <var:second_id>",
+              "extra": {
+                "task_id": "<var:second_id>",
+                "message_len": 6,
+                "options_count": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Waiting for human feedback on task <var:second_id>",
+              "extra": {
+                "task_id": "<var:second_id>",
+                "web_ui_host": "127.0.0.1",
+                "web_ui_port": "<port>"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "answer_second",
+      "method": "POST",
+      "path": "/api/tasks/<var:second_id>/submit",
+      "body": {
+        "feedback_text": "to second"
+      },
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "message": "Reply sent",
+          "success": true
+        }
+      }
+    },
+    {
+      "kind": "recv",
+      "step": "result_second",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Received human feedback for task <var:second_id> (took <n> ms)",
+              "extra": {
+                "task_id": "<var:second_id>",
+                "duration_ms": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "result": {
+            "content": [
+              {
+                "text": "用户输入: to second\n请积极调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "answer_first",
+      "method": "POST",
+      "path": "/api/tasks/<var:first_id>/submit",
+      "body": {
+        "feedback_text": "to first"
+      },
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "message": "Reply sent",
+          "success": true
+        }
+      }
+    },
+    {
+      "kind": "recv",
+      "step": "result_first",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Received human feedback for task <var:first_id> (took <n> ms)",
+              "extra": {
+                "task_id": "<var:first_id>",
+                "duration_ms": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "result": {
+            "content": [
+              {
+                "text": "用户输入: to first\n请积极调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

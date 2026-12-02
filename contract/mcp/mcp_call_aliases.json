@@ -1,0 +1,180 @@
+{
+  "name": "mcp_call_aliases",
+  "about": "summary and prompt stand in for message, and options stands in for predefined_options. message and predefined_options win when both are given.",
+  "steps": [
+    {
+      "op": "send",
+      "id": "summary",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "summary": "From summary"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "find_summary",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting_summary",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "http",
+      "id": "task_summary",
+      "path": "/api/tasks/{{task_id}}"
+    },
+    {
+      "op": "http",
+      "id": "answer_summary",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "one"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result_summary",
+      "response_to": 10,
+      "timeout_ms": 20000
+    },
+    {
+      "op": "send",
+      "id": "prompt",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "prompt": "From prompt",
+            "options": [
+              "Opt A",
+              "Opt B"
+            ]
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "find_prompt",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting_prompt",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "http",
+      "id": "task_prompt",
+      "path": "/api/tasks/{{task_id}}"
+    },
+    {
+      "op": "http",
+      "id": "answer_prompt",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "two"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result_prompt",
+      "response_to": 11,
+      "timeout_ms": 20000
+    },
+    {
+      "op": "send",
+      "id": "message_wins",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "From message",
+            "summary": "From summary",
+            "prompt": "From prompt",
+            "predefined_options": [
+              "Real"
+            ],
+            "options": [
+              "Alias"
+            ]
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "find_wins",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting_wins",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "http",
+      "id": "task_wins",
+      "path": "/api/tasks/{{task_id}}"
+    },
+    {
+      "op": "http",
+      "id": "answer_wins",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "three"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result_wins",
+      "response_to": 12,
+      "timeout_ms": 20000
+    }
+  ]
+}

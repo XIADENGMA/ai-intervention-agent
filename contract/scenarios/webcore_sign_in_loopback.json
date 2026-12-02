@@ -1,0 +1,62 @@
+{
+  "name": "webcore_sign_in_loopback",
+  "about": "On 127.0.0.1 there is no wall, but the sign-in route still checks the token.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-token-0123456789"
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "right",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {
+        "token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "wrong",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": {
+        "token": "nope"
+      }
+    },
+    {
+      "op": "request",
+      "id": "right_through_proxy",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.2.3",
+        "X-Forwarded-Proto": "https"
+      },
+      "json": {
+        "token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "empty_body",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "json": null
+    }
+  ]
+}

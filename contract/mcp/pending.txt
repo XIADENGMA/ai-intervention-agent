@@ -1,0 +1,5 @@
+# Scenarios that the Rust server fails until the lead adds a process manager that starts the
+# Web UI. The server attaches to a Web UI that already runs and never starts one, so it answers
+# with an error where the Python server starts its own Web UI and carries on.
+mcp_call_web_ui_absent
+mcp_call_web_ui_dies

@@ -1,0 +1,751 @@
+//! The JSON-RPC layer of the stdio server.
+//!
+//! A line of input is one message and a request gets one line back. The layer follows the Python
+//! SDK and the FastMCP middleware stack that sit in front of the tool: what a message must look
+//! like to count, which requests the handshake lets through, how many requests per second pass,
+//! and which error each kind of failure becomes. A client that sees these answers cannot tell
+//! this server from the Python one.
+
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, Instant};
+
+use futures_util::future::BoxFuture;
+use serde_json::{Map, Value, json};
+use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader};
+use tokio::sync::mpsc;
+use tokio::task::JoinSet;
+
+use super::feedback::{CallContext, CallPeer, Cancel, CancelHandle, FeedbackService, ToolFailure};
+use super::metrics::{self, Status};
+use super::protocol::{self, INFO_RESOURCE_URI};
+use super::pyerror::validation_error_text;
+use super::pyrepr::repr_str;
+use super::requests::{self, CallTool, Invalid, LogLevel};
+use super::server_info::{ErrorStats, InfoSource};
+use super::tool::{self, CALL_TITLE, TOOL_NAME};
+
+/// Requests that pass per second, and the burst that a quiet client may send at once.
+const RATE_PER_SECOND: f64 = 10.0;
+const RATE_BURST: f64 = 20.0;
+/// How long the close of the connection waits for the calls that it cancelled.
+const CLOSE_GRACE: Duration = Duration::from_secs(2);
+
+const CODE_RATE_LIMIT: i64 = -32000;
+const CODE_METHOD_NOT_FOUND: i64 = -32601;
+const CODE_INVALID_PARAMS: i64 = -32602;
+const CODE_NOT_FOUND: i64 = -32001;
+const CODE_RESOURCE_NOT_FOUND: i64 = -32002;
+
+/// A token bucket: `RATE_BURST` tokens, refilled at `RATE_PER_SECOND`, one per request.
+#[derive(Debug)]
+pub struct RateLimiter {
+    capacity: f64,
+    per_second: f64,
+    tokens: f64,
+    last: Instant,
+}
+
+impl RateLimiter {
+    pub fn new(capacity: f64, per_second: f64, now: Instant) -> Self {
+        Self {
+            capacity,
+            per_second,
+            tokens: capacity,
+            last: now,
+        }
+    }
+
+    /// Take one token. `false` when the bucket is empty.
+    pub fn consume(&mut self, now: Instant) -> bool {
+        let elapsed = now.saturating_duration_since(self.last).as_secs_f64();
+        self.tokens = (self.tokens + elapsed * self.per_second).min(self.capacity);
+        self.last = now;
+        if self.tokens >= 1.0 {
+            self.tokens -= 1.0;
+            true
+        } else {
+            false
+        }
+    }
+}
+
+/// A request that counts: it has a method and an identifier.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Request {
+    pub id: Value,
+    pub method: String,
+    pub params: Option<Map<String, Value>>,
+}
+
+impl Request {
+    /// The request as pydantic shows it in an error text: the fields in their order, without
+    /// the keys that the client sent in addition and without null parameters.
+    pub fn message(&self) -> Map<String, Value> {
+        let mut message = Map::new();
+        message.insert("jsonrpc".to_owned(), json!("2.0"));
+        message.insert("id".to_owned(), self.id.clone());
+        message.insert("method".to_owned(), json!(self.method));
+        if let Some(params) = &self.params {
+            message.insert("params".to_owned(), Value::Object(params.clone()));
+        }
+        message
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Notification {
+    pub method: String,
+    pub params: Option<Map<String, Value>>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Incoming {
+    Request(Request),
+    Notification(Notification),
+    /// Not JSON, not an object, not version 2.0, no method, or parameters that are no object. The
+    /// SDK drops such a line without a word.
+    Ignored,
+}
+
+/// Read one line of input.
+///
+/// A message with a method but no usable identifier is a notification. Only a string or an
+/// integer is an identifier.
+pub fn parse_line(line: &str) -> Incoming {
+    let Ok(Value::Object(map)) = serde_json::from_str::<Value>(line) else {
+        return Incoming::Ignored;
+    };
+    if map.get("jsonrpc").and_then(Value::as_str) != Some("2.0") {
+        return Incoming::Ignored;
+    }
+    let Some(method) = map.get("method").and_then(Value::as_str) else {
+        return Incoming::Ignored;
+    };
+    let params = match map.get("params") {
+        None | Some(Value::Null) => None,
+        Some(Value::Object(params)) => Some(params.clone()),
+        Some(_) => return Incoming::Ignored,
+    };
+    let id = match map.get("id") {
+        Some(id @ Value::String(_)) => Some(id.clone()),
+        Some(id @ Value::Number(number)) if !number.is_f64() => Some(id.clone()),
+        _ => None,
+    };
+    match id {
+        Some(id) => Incoming::Request(Request {
+            id,
+            method: method.to_owned(),
+            params,
+        }),
+        None => Incoming::Notification(Notification {
+            method: method.to_owned(),
+            params,
+        }),
+    }
+}
+
+/// A failure of one request, with the name that the statistics count it under.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RpcError {
+    /// The Python class name: `ValidationError`, `ToolError`, `NotFoundError`, `MCPError` or
+    /// `RateLimitError`.
+    pub kind: &'static str,
+    pub code: i64,
+    pub message: String,
+    pub data: Option<Value>,
+}
+
+impl RpcError {
+    fn invalid_params(kind: &'static str, text: &str) -> Self {
+        Self {
+            kind,
+            code: CODE_INVALID_PARAMS,
+            message: format!("Invalid params: {text}"),
+            data: None,
+        }
+    }
+
+    fn not_found(resource: bool, text: &str) -> Self {
+        if resource {
+            Self {
+                kind: "NotFoundError",
+                code: CODE_RESOURCE_NOT_FOUND,
+                message: format!("Resource not found: {text}"),
+                data: None,
+            }
+        } else {
+            Self {
+                kind: "NotFoundError",
+                code: CODE_NOT_FOUND,
+                message: format!("Not found: {text}"),
+                data: None,
+            }
+        }
+    }
+
+    fn method_not_found(method: &str) -> Self {
+        Self {
+            kind: "MCPError",
+            code: CODE_METHOD_NOT_FOUND,
+            message: "Method not found".to_owned(),
+            data: Some(json!(method)),
+        }
+    }
+
+    fn rate_limited() -> Self {
+        Self {
+            kind: "RateLimitError",
+            code: CODE_RATE_LIMIT,
+            message: "Rate limit exceeded for client: global".to_owned(),
+            data: None,
+        }
+    }
+
+    /// The SDK refuses a request that arrives before `initialize`. The statistics count it like
+    /// any other failure.
+    fn uninitialized() -> Self {
+        Self {
+            kind: "MCPError",
+            code: CODE_INVALID_PARAMS,
+            message: "Invalid request parameters".to_owned(),
+            data: Some(json!("")),
+        }
+    }
+
+    /// The input ended while the call was still running.
+    fn connection_closed() -> Self {
+        Self {
+            kind: "MCPError",
+            code: CODE_RATE_LIMIT,
+            message: "Connection closed".to_owned(),
+            data: None,
+        }
+    }
+
+    fn from_invalid(invalid: &Invalid) -> Self {
+        Self::invalid_params("ValidationError", &invalid.text)
+    }
+
+    pub fn to_value(&self) -> Value {
+        let mut error = Map::new();
+        error.insert("code".to_owned(), json!(self.code));
+        error.insert("message".to_owned(), json!(self.message));
+        if let Some(data) = &self.data {
+            error.insert("data".to_owned(), data.clone());
+        }
+        Value::Object(error)
+    }
+}
+
+enum Reply {
+    Result(Value),
+    Error(RpcError),
+    /// The client cancelled the request, and a cancelled request gets no answer.
+    Silent,
+}
+
+/// A request whose parameters passed the check of their model.
+#[derive(Debug, PartialEq)]
+enum Action {
+    Ping,
+    ListTools,
+    ListResources,
+    ListTemplates,
+    ListPrompts,
+    Call(CallTool),
+    Read(String),
+    Prompt(String),
+    SetLevel(LogLevel),
+    /// A method that the protocol defines or that nobody defines, and that this server does not
+    /// serve.
+    Unserved,
+}
+
+impl Action {
+    /// The SDK checks the parameters of a method that the protocol defines before it looks for a
+    /// handler, so a bad request gets the error of its model whether or not it has a handler.
+    fn parse(method: &str, message: &Map<String, Value>) -> Result<Self, Invalid> {
+        Ok(match method {
+            "ping" => {
+                requests::ping(message)?;
+                Self::Ping
+            }
+            "tools/list" => {
+                requests::list("ListToolsRequest", message)?;
+                Self::ListTools
+            }
+            "resources/list" => {
+                requests::list("ListResourcesRequest", message)?;
+                Self::ListResources
+            }
+            "resources/templates/list" => {
+                requests::list("ListResourceTemplatesRequest", message)?;
+                Self::ListTemplates
+            }
+            "prompts/list" => {
+                requests::list("ListPromptsRequest", message)?;
+                Self::ListPrompts
+            }
+            "tools/call" => Self::Call(requests::call_tool(message)?),
+            "resources/read" => Self::Read(requests::read_resource(message)?),
+            "prompts/get" => Self::Prompt(requests::get_prompt(message)?),
+            "logging/setLevel" => Self::SetLevel(requests::set_level(message)?),
+            "resources/subscribe" | "resources/unsubscribe" | "completion/complete" => {
+                requests::unhandled(method, message)?;
+                Self::Unserved
+            }
+            _ => Self::Unserved,
+        })
+    }
+}
+
+/// What is left to do for a request that passed every check.
+enum Work {
+    Reply(Reply),
+    Call(CallTool),
+    Read(String),
+}
+
+type Outbox = mpsc::UnboundedSender<Value>;
+
+fn response(id: &Value, reply: Value) -> Value {
+    json!({"jsonrpc": "2.0", "id": id, "result": reply})
+}
+
+fn error_response(id: &Value, error: &RpcError) -> Value {
+    json!({"jsonrpc": "2.0", "id": id, "error": error.to_value()})
+}
+
+/// What a tool call can say to the client while it runs.
+struct RpcPeer {
+    out: Outbox,
+    token: Option<Value>,
+    level: Arc<AtomicU8>,
+}
+
+impl CallPeer for RpcPeer {
+    fn log_info(&self, message: &str, extra: Map<String, Value>) {
+        if self.level.load(Ordering::Relaxed) > LogLevel::Info as u8 {
+            return;
+        }
+        let _ = self.out.send(json!({
+            "jsonrpc": "2.0",
+            "method": "notifications/message",
+            "params": {"level": "info", "data": {"msg": message, "extra": extra}},
+        }));
+    }
+
+    fn progress(&self, progress: f64, message: &str) {
+        let Some(token) = &self.token else {
+            return;
+        };
+        let _ = self.out.send(json!({
+            "jsonrpc": "2.0",
+            "method": "notifications/progress",
+            "params": {"progressToken": token, "progress": progress, "message": message},
+        }));
+    }
+
+    fn client_roots(&self) -> BoxFuture<'_, Vec<PathBuf>> {
+        Box::pin(async { Vec::new() })
+    }
+}
+
+/// What the server is made of.
+pub struct ServerParts {
+    pub feedback: Arc<FeedbackService>,
+    pub info: InfoSource,
+    pub errors: Arc<ErrorStats>,
+}
+
+/// The state of one stdio connection.
+pub struct Server {
+    feedback: Arc<FeedbackService>,
+    info: InfoSource,
+    errors: Arc<ErrorStats>,
+    limiter: Mutex<RateLimiter>,
+    /// The gate of the SDK: it opens when an `initialize` succeeds or when the client sends
+    /// `notifications/initialized`, and it never waits for the notification.
+    accepted: AtomicBool,
+    level: Arc<AtomicU8>,
+    inflight: Mutex<Vec<(Value, CancelHandle)>>,
+}
+
+impl Server {
+    pub fn new(parts: ServerParts) -> Arc<Self> {
+        Arc::new(Self {
+            feedback: parts.feedback,
+            info: parts.info,
+            errors: parts.errors,
+            limiter: Mutex::new(RateLimiter::new(
+                RATE_BURST,
+                RATE_PER_SECOND,
+                Instant::now(),
+            )),
+            accepted: AtomicBool::new(false),
+            level: Arc::new(AtomicU8::new(LogLevel::Debug as u8)),
+            inflight: Mutex::new(Vec::new()),
+        })
+    }
+
+    /// Close what the process still holds: the tasks that wait and the lease on the Web UI.
+    pub async fn shutdown(&self) {
+        self.feedback.shutdown().await;
+    }
+
+    /// Serve one connection until the input ends, then shut the feedback service down.
+    pub async fn serve<R, W>(self: &Arc<Self>, input: R, output: W)
+    where
+        R: AsyncRead + Unpin,
+        W: AsyncWrite + Unpin + Send + 'static,
+    {
+        let (out, mut queue) = mpsc::unbounded_channel::<Value>();
+        let writer = tokio::spawn(async move {
+            let mut output = output;
+            while let Some(message) = queue.recv().await {
+                let mut line = serde_json::to_vec(&message).unwrap_or_default();
+                line.push(b'\n');
+                if output.write_all(&line).await.is_err() || output.flush().await.is_err() {
+                    break;
+                }
+            }
+        });
+
+        let mut input = BufReader::new(input);
+        let mut tasks: JoinSet<()> = JoinSet::new();
+        let mut buffer = Vec::new();
+        loop {
+            buffer.clear();
+            match input.read_until(b'\n', &mut buffer).await {
+                Ok(0) | Err(_) => break,
+                Ok(_) => {}
+            }
+            self.accept(&String::from_utf8_lossy(&buffer), &out, &mut tasks);
+            while tasks.try_join_next().is_some() {}
+        }
+
+        self.close(&out, tasks).await;
+        drop(out);
+        let _ = writer.await;
+    }
+
+    fn accept(self: &Arc<Self>, line: &str, out: &Outbox, tasks: &mut JoinSet<()>) {
+        match parse_line(line) {
+            Incoming::Ignored => {}
+            Incoming::Notification(notification) => self.notification(&notification),
+            Incoming::Request(request) => self.request(request, out, tasks),
+        }
+    }
+
+    /// Everything that can fail before the handler runs happens here, in the order of arrival, so
+    /// that a request sees the gate and the rate limit as the lines before it left them. Only the
+    /// handlers that wait on something else run as tasks.
+    fn request(self: &Arc<Self>, request: Request, out: &Outbox, tasks: &mut JoinSet<()>) {
+        if !self.admit() {
+            self.fail(&request, &RpcError::rate_limited(), out);
+            return;
+        }
+        if request.method == "initialize" {
+            self.initialize(&request, out);
+            return;
+        }
+        match self.plan(&request) {
+            Ok(Work::Reply(reply)) => self.finish(&request, reply, out),
+            Ok(Work::Call(call)) => {
+                let server = Arc::clone(self);
+                let out = out.clone();
+                tasks.spawn(async move {
+                    let reply = server.call_tool(&request, call, &out).await;
+                    server.finish(&request, reply, &out);
+                });
+            }
+            Ok(Work::Read(uri)) => {
+                let server = Arc::clone(self);
+                let out = out.clone();
+                tasks.spawn(async move {
+                    let reply = server.read_resource(&uri).await;
+                    server.finish(&request, reply, &out);
+                });
+            }
+            Err(error) => self.fail(&request, &error, out),
+        }
+    }
+
+    /// The order of the SDK: the check of the parameters, then the lookup of a handler, then the
+    /// gate of the handshake. A method without a handler is "not found" even before `initialize`.
+    fn plan(&self, request: &Request) -> Result<Work, RpcError> {
+        let action = Action::parse(&request.method, &request.message())
+            .map_err(|invalid| RpcError::from_invalid(&invalid))?;
+        let served = !matches!(action, Action::Unserved);
+        if served && !matches!(action, Action::Ping) && !self.accepted.load(Ordering::Acquire) {
+            return Err(RpcError::uninitialized());
+        }
+        let reply = |result: Value| Ok(Work::Reply(Reply::Result(result)));
+        match action {
+            Action::Ping => reply(json!({})),
+            Action::ListTools => reply(json!({"tools": [protocol::tool_entry()]})),
+            Action::ListResources => reply(json!({"resources": [protocol::resource_entry()]})),
+            Action::ListTemplates => reply(json!({"resourceTemplates": []})),
+            Action::ListPrompts => reply(json!({"prompts": []})),
+            Action::Call(call) => Ok(Work::Call(call)),
+            Action::Read(uri) => Ok(Work::Read(uri)),
+            Action::Prompt(name) => Err(RpcError::not_found(
+                false,
+                &format!("Unknown prompt: {}", repr_str(&name)),
+            )),
+            Action::SetLevel(level) => {
+                self.level.store(level as u8, Ordering::Relaxed);
+                reply(json!({}))
+            }
+            Action::Unserved => Err(RpcError::method_not_found(&request.method)),
+        }
+    }
+
+    fn notification(&self, notification: &Notification) {
+        match notification.method.as_str() {
+            "notifications/initialized" => {
+                if requests::initialized_is_valid(notification.params.as_ref()) {
+                    self.accepted.store(true, Ordering::Release);
+                }
+            }
+            "notifications/cancelled" => {
+                let id = notification
+                    .params
+                    .as_ref()
+                    .and_then(|params| params.get("requestId"));
+                if let Some(id) = id {
+                    self.cancel(id);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn cancel(&self, id: &Value) {
+        let inflight = self.inflight.lock().unwrap_or_else(PoisonError::into_inner);
+        for (call_id, handle) in inflight.iter() {
+            if call_id == id {
+                handle.cancel();
+            }
+        }
+    }
+
+    fn admit(&self) -> bool {
+        self.limiter
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .consume(Instant::now())
+    }
+
+    fn fail(&self, request: &Request, error: &RpcError, out: &Outbox) {
+        self.errors.record(error.kind, &request.method);
+        let _ = out.send(error_response(&request.id, error));
+    }
+
+    fn initialize(&self, request: &Request, out: &Outbox) {
+        match requests::initialize(&request.message()) {
+            Ok(requested) => {
+                let version = protocol::negotiate(&requested);
+                self.accepted.store(true, Ordering::Release);
+                let _ = out.send(response(&request.id, protocol::initialize_result(version)));
+            }
+            Err(invalid) => self.fail(request, &RpcError::from_invalid(&invalid), out),
+        }
+    }
+
+    fn finish(&self, request: &Request, reply: Reply, out: &Outbox) {
+        match reply {
+            Reply::Result(result) => {
+                let _ = out.send(response(&request.id, result));
+            }
+            Reply::Error(error) => self.fail(request, &error, out),
+            Reply::Silent => {}
+        }
+    }
+
+    async fn read_resource(&self, uri: &str) -> Reply {
+        if uri != INFO_RESOURCE_URI {
+            return Reply::Error(RpcError::not_found(
+                true,
+                &format!("Unknown resource: {}", repr_str(uri)),
+            ));
+        }
+        let text = self.info.read_text().await;
+        Reply::Result(json!({
+            "contents": [{"mimeType": "application/json", "text": text, "uri": INFO_RESOURCE_URI}],
+        }))
+    }
+
+    async fn call_tool(self: &Arc<Self>, request: &Request, call: CallTool, out: &Outbox) -> Reply {
+        let started = Instant::now();
+        if call.name != TOOL_NAME {
+            metrics::record_call(&call.name, Status::Failure, started.elapsed());
+            return Reply::Error(RpcError::not_found(
+                false,
+                &format!("Unknown tool: {}", repr_str(&call.name)),
+            ));
+        }
+        if let Err(errors) = tool::check_arguments(&call.arguments) {
+            metrics::record_call(TOOL_NAME, Status::Failure, started.elapsed());
+            return Reply::Error(RpcError::invalid_params(
+                "ValidationError",
+                &validation_error_text(CALL_TITLE, &errors),
+            ));
+        }
+
+        let (handle, cancel) = Cancel::new();
+        self.inflight
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push((request.id.clone(), handle));
+        let peer = Arc::new(RpcPeer {
+            out: out.clone(),
+            token: call.progress_token,
+            level: Arc::clone(&self.level),
+        });
+        let outcome = self
+            .feedback
+            .interactive_feedback(&call.arguments, &CallContext { peer, cancel })
+            .await;
+        self.inflight
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .retain(|(id, _)| *id != request.id);
+
+        match outcome {
+            Ok(blocks) => {
+                metrics::record_call(TOOL_NAME, Status::Success, started.elapsed());
+                Reply::Result(json!({
+                    "content": blocks.iter().map(super::response::ContentBlock::to_wire_value).collect::<Vec<_>>(),
+                    "isError": false,
+                }))
+            }
+            Err(ToolFailure::Invalid(text)) => {
+                metrics::record_call(TOOL_NAME, Status::Failure, started.elapsed());
+                Reply::Error(RpcError::invalid_params("ToolError", &text))
+            }
+            Err(ToolFailure::Cancelled) => Reply::Silent,
+        }
+    }
+
+    /// The input ended. Each call still running gets the error that the SDK sends, the calls are
+    /// cancelled so that their tasks close, and the feedback service shuts down.
+    async fn close(self: &Arc<Self>, out: &Outbox, mut tasks: JoinSet<()>) {
+        let pending: Vec<(Value, CancelHandle)> =
+            std::mem::take(&mut *self.inflight.lock().unwrap_or_else(PoisonError::into_inner));
+        for (id, handle) in &pending {
+            let _ = out.send(error_response(id, &RpcError::connection_closed()));
+            handle.cancel();
+        }
+        let joined = tokio::time::timeout(CLOSE_GRACE, async {
+            while tasks.join_next().await.is_some() {}
+        })
+        .await;
+        if joined.is_err() {
+            tasks.abort_all();
+        }
+        self.feedback.shutdown().await;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn at(start: Instant, millis: u64) -> Instant {
+        start + Duration::from_millis(millis)
+    }
+
+    #[test]
+    fn the_bucket_lets_twenty_requests_pass_at_once_and_refills_ten_per_second() {
+        let start = Instant::now();
+        let mut bucket = RateLimiter::new(RATE_BURST, RATE_PER_SECOND, start);
+        for _ in 0..20 {
+            assert!(bucket.consume(start));
+        }
+        assert!(!bucket.consume(start));
+        assert!(!bucket.consume(at(start, 50)));
+        assert!(bucket.consume(at(start, 200)));
+        assert!(bucket.consume(at(start, 300)));
+        assert!(bucket.consume(at(start, 310)));
+        assert!(!bucket.consume(at(start, 320)));
+    }
+
+    #[test]
+    fn a_long_pause_refills_only_up_to_the_burst() {
+        let start = Instant::now();
+        let mut bucket = RateLimiter::new(RATE_BURST, RATE_PER_SECOND, start);
+        for _ in 0..20 {
+            assert!(bucket.consume(start));
+        }
+        let later = start + Duration::from_secs(600);
+        for _ in 0..20 {
+            assert!(bucket.consume(later));
+        }
+        assert!(!bucket.consume(later));
+    }
+
+    #[test]
+    fn a_line_is_a_request_a_notification_or_nothing() {
+        let request = r#"{"jsonrpc":"2.0","id":7,"method":"ping"}"#;
+        assert_eq!(
+            parse_line(request),
+            Incoming::Request(Request {
+                id: json!(7),
+                method: "ping".to_owned(),
+                params: None
+            })
+        );
+        let string_id = r#"{"jsonrpc":"2.0","id":"a","method":"ping","params":null}"#;
+        assert!(matches!(parse_line(string_id), Incoming::Request(r) if r.id == json!("a")));
+        for odd_id in ["1.5", "1.0", "true", "null", "[]", "{}"] {
+            let line = format!(r#"{{"jsonrpc":"2.0","id":{odd_id},"method":"ping"}}"#);
+            assert!(
+                matches!(parse_line(&line), Incoming::Notification(_)),
+                "id {odd_id}"
+            );
+        }
+        for ignored in [
+            "",
+            "not json",
+            "[]",
+            r#"{"jsonrpc":"1.0","id":1,"method":"ping"}"#,
+            r#"{"id":1,"method":"ping"}"#,
+            r#"{"jsonrpc":"2.0","id":1,"method":5}"#,
+            r#"{"jsonrpc":"2.0","id":1,"method":"ping","params":[]}"#,
+            r#"{"jsonrpc":"2.0","id":1,"result":{}}"#,
+        ] {
+            assert_eq!(parse_line(ignored), Incoming::Ignored, "line {ignored:?}");
+        }
+    }
+
+    #[test]
+    fn the_message_of_a_request_has_its_fields_in_order_and_no_null_params() {
+        let line = r#"{"extra":1,"params":{"a":1},"method":"x","id":"s","jsonrpc":"2.0"}"#;
+        let Incoming::Request(request) = parse_line(line) else {
+            panic!("a request");
+        };
+        let text = serde_json::to_string(&Value::Object(request.message())).expect("json");
+        assert_eq!(
+            text,
+            r#"{"jsonrpc":"2.0","id":"s","method":"x","params":{"a":1}}"#
+        );
+    }
+
+    #[test]
+    fn errors_print_code_message_and_data_in_that_order() {
+        let text =
+            serde_json::to_string(&RpcError::method_not_found("x/y").to_value()).expect("json");
+        assert_eq!(
+            text,
+            r#"{"code":-32601,"message":"Method not found","data":"x/y"}"#
+        );
+        let text = serde_json::to_string(&RpcError::rate_limited().to_value()).expect("json");
+        assert_eq!(
+            text,
+            r#"{"code":-32000,"message":"Rate limit exceeded for client: global"}"#
+        );
+    }
+}

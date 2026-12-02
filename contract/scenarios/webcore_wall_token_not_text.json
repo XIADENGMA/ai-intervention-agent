@@ -1,0 +1,32 @@
+{
+  "name": "webcore_wall_token_not_text",
+  "about": "A token that is no string counts as not set.",
+  "config": {
+    "network_security": {
+      "api_token": 12345678901234567890
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "outside",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "X-API-Token": "12345678901234567890"
+      }
+    },
+    {
+      "op": "request",
+      "id": "local",
+      "path": "/api/capabilities"
+    }
+  ]
+}

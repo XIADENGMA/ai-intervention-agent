@@ -1,0 +1,59 @@
+{
+  "name": "webcore_sign_in_two_hops",
+  "about": "The sign-in route counts failures per client address, with the hops of the proxy chain.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-token-0123456789",
+      "trusted_proxy_hops": 2
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "wrong",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.3.1, 127.0.0.1"
+      },
+      "json": {
+        "token": "nope"
+      },
+      "repeat": 10
+    },
+    {
+      "op": "request",
+      "id": "same_client",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.3.1, 127.0.0.1"
+      },
+      "json": {
+        "token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "other_client",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.3.2, 127.0.0.1"
+      },
+      "json": {
+        "token": "contract-token-0123456789"
+      }
+    }
+  ]
+}

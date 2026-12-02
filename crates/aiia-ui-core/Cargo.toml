@@ -1,0 +1,17 @@
+[package]
+name = "aiia-ui-core"
+description = "Pure logic of the AI Intervention Agent page. It names no browser API, so plain cargo test runs it."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+aiia-types.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

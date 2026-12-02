@@ -1,0 +1,159 @@
+{
+  "scenario": "mcp_ping_params",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "meta_number",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "ping",
+        "params": {
+          "_meta": 5
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for PingRequest\nparams._meta\n  Input should be a valid dictionary or instance of Meta [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "meta_token_list",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "ping",
+        "params": {
+          "_meta": {
+            "progressToken": [
+              1
+            ]
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 2 validation errors for PingRequest\nparams._meta.progressToken.str\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nparams._meta.progressToken.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "meta_token_dict",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "ping",
+        "params": {
+          "_meta": {
+            "progressToken": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 12,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 2 validation errors for PingRequest\nparams._meta.progressToken.str\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nparams._meta.progressToken.int\n  Input should be a valid integer [type=int_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "meta_token_ok",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "ping",
+        "params": {
+          "_meta": {
+            "progressToken": "t"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 13,
+          "result": {}
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "meta_null",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "ping",
+        "params": {
+          "_meta": null
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 14,
+          "result": {}
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "extra_field",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "ping",
+        "params": {
+          "x": 1
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 15,
+          "result": {}
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "ping",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "ping"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 16,
+          "result": {}
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

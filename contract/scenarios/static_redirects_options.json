@@ -1,0 +1,10 @@
+{
+  "name": "static_redirects_options",
+  "about": "An OPTIONS request for a file path with a doubled slash gets the same 308 as a GET. Werkzeug matches the merged path before it reads the method.",
+  "steps": [
+    {"op": "request", "id": "options-css", "method": "OPTIONS", "path": "/static//css/prism.css"},
+    {"op": "request", "id": "options-icons", "method": "OPTIONS", "path": "/icons//icon.svg"},
+    {"op": "request", "id": "options-sounds", "method": "OPTIONS", "path": "/sounds//deng.wav"},
+    {"op": "request", "id": "options-fonts", "method": "OPTIONS", "path": "/fonts//x.woff2"}
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "scenario": "mcp_rate_limit",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "burst",
+      "step": "burst",
+      "sent": 60,
+      "answers": {
+        "error -32000: Rate limit exceeded for client: global": "some",
+        "result": "some",
+        "unanswered": "none"
+      }
+    },
+    {
+      "kind": "rpc",
+      "step": "ping_after_pause",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 5000,
+        "method": "ping"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 5000,
+          "result": {}
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

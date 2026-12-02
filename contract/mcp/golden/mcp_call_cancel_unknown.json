@@ -1,0 +1,55 @@
+{
+  "scenario": "mcp_call_cancel_unknown",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "cancel_unknown",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/cancelled",
+        "params": {
+          "requestId": 999
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "cancel_bad",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/cancelled",
+        "params": {}
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "quiet",
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "ping",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "ping"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "result": {}
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

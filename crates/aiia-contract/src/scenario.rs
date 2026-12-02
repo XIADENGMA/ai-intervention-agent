@@ -21,13 +21,16 @@ pub struct Scenario {
     /// Tables and keys written over `config.toml.default` before the server starts.
     #[serde(default, skip_serializing_if = "Map::is_empty")]
     pub config: Map<String, Value>,
-    /// Extra arguments after `--host 127.0.0.1 --port N --prompt ""`.
+    /// Extra arguments after `--host 127.0.0.1 --port N --prompt ""`. A `--host` here replaces the
+    /// default one. The harness still connects to `127.0.0.1`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub server_args: Vec<String>,
     /// Extra environment variables for the server process.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub env: BTreeMap<String, String>,
-    /// Numbers that may differ between runs, by JSON path. Merged with the built-in list.
+    /// Numbers that may differ between runs, by JSON path. Merged with the built-in list. The key
+    /// `header:NAME` (lower case) marks a response header whose value may differ: only `any` is
+    /// meaningful there, and only its presence is compared.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub fuzzy: BTreeMap<String, Fuzzy>,
     /// Rewrites of every text body, applied to both runs before they are compared. They hide
@@ -76,6 +79,16 @@ pub enum Step {
     Sleep {
         ms: u64,
     },
+    /// Wait until the clock has just passed a multiple of `period_ms`. A fixed-window rate limiter
+    /// starts a new window on such a multiple, so the steps that follow share one window when they
+    /// finish before the next multiple.
+    Align {
+        #[serde(default = "default_align_period")]
+        period_ms: u64,
+    },
+    /// Write bytes to a new connection and record what comes back. For what an HTTP client would
+    /// refuse to send or would correct: no `Host`, a `Content-Length` that lies, a TLS hello.
+    Raw(RawStep),
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -108,6 +121,25 @@ pub struct RequestStep {
     /// Decompress the response body before it is stored, so a golden file holds readable text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub decode: Option<Decode>,
+}
+
+/// Bytes for one new connection. Set `Connection: close` in a request, or the server may keep the
+/// connection open until `timeout_ms` has passed.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RawStep {
+    pub id: String,
+    /// The bytes as text. `{{name}}` inserts a captured value or a built-in. Write line ends as
+    /// `\r\n`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    /// The bytes, when they are not text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base64: Option<String>,
+    /// Stop waiting for the server after this long. A complete answer or a closed connection ends
+    /// the wait sooner.
+    #[serde(default = "default_raw_timeout")]
+    pub timeout_ms: u64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -162,6 +194,14 @@ fn default_method() -> String {
 
 fn default_collect_timeout() -> u64 {
     5_000
+}
+
+fn default_raw_timeout() -> u64 {
+    2_000
+}
+
+fn default_align_period() -> u64 {
+    1_000
 }
 
 impl Scenario {
@@ -239,7 +279,19 @@ impl Scenario {
                     }
                     Some(c.id.as_str())
                 }
+                Step::Raw(r) => {
+                    if r.text.is_some() == r.base64.is_some() {
+                        bail!("step {:?} needs exactly one of text and base64", r.id);
+                    }
+                    Some(r.id.as_str())
+                }
                 Step::Sleep { .. } => None,
+                Step::Align { period_ms } => {
+                    if *period_ms == 0 {
+                        bail!("an align step needs a period of at least 1 ms");
+                    }
+                    None
+                }
             };
             if let Some(id) = id
                 && !ids.insert(id)

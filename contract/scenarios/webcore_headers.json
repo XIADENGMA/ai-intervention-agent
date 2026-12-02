@@ -1,0 +1,77 @@
+{
+  "name": "webcore_headers",
+  "about": "Security headers, cache policy, Vary and rate-limit headers on answers of every kind.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "health",
+      "path": "/api/health"
+    },
+    {
+      "op": "request",
+      "id": "health_head",
+      "path": "/api/health",
+      "method": "HEAD"
+    },
+    {
+      "op": "request",
+      "id": "time",
+      "path": "/api/time"
+    },
+    {
+      "op": "request",
+      "id": "capabilities",
+      "path": "/api/capabilities",
+      "headers": {
+        "Accept": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "missing_page",
+      "path": "/nope",
+      "headers": {
+        "Accept": "text/html"
+      }
+    },
+    {
+      "op": "request",
+      "id": "missing_api",
+      "path": "/api/nope"
+    },
+    {
+      "op": "request",
+      "id": "behind_https_proxy",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "X-Forwarded-Proto": "https"
+      }
+    },
+    {
+      "op": "request",
+      "id": "behind_http_proxy",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "X-Forwarded-Proto": "http"
+      }
+    },
+    {
+      "op": "request",
+      "id": "gzip_asked",
+      "path": "/api/health",
+      "headers": {
+        "Accept-Encoding": "gzip, br"
+      }
+    },
+    {
+      "op": "request",
+      "id": "identity_asked",
+      "path": "/api/health",
+      "headers": {
+        "Accept-Encoding": "identity"
+      }
+    }
+  ]
+}

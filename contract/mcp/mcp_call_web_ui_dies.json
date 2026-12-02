@@ -1,0 +1,52 @@
+{
+  "name": "mcp_call_web_ui_dies",
+  "about": "The Web UI is killed while the call waits. The Python server restarts it. The Rust server only attaches, so this scenario is pending until the lead adds a process manager that starts it.",
+  "slow": true,
+  "steps": [
+    {
+      "op": "send",
+      "id": "call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Dying soon"
+          }
+        }
+      },
+      "wait": false,
+      "timeout_ms": 60000
+    },
+    {
+      "op": "http",
+      "id": "find_task",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "kill_web",
+      "id": "kill"
+    },
+    {
+      "op": "recv",
+      "id": "result",
+      "response_to": 10,
+      "timeout_ms": 60000
+    }
+  ]
+}

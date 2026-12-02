@@ -1,0 +1,156 @@
+{
+  "name": "mcp_lifecycle_gate_order",
+  "about": "Before initialize the SDK checks the parameters and looks for a handler before it asks for the handshake. The failures show in error_stats.",
+  "handshake": false,
+  "steps": [
+    {
+      "op": "send",
+      "id": "unknown_method",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "nope/nope"
+      }
+    },
+    {
+      "op": "send",
+      "id": "unserved_method",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "resources/subscribe",
+        "params": {
+          "uri": "aiia://server/info"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "bad_params",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "resources/read"
+      }
+    },
+    {
+      "op": "send",
+      "id": "bad_cursor",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/list",
+        "params": {
+          "cursor": 5
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "bad_level",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "logging/setLevel",
+        "params": {
+          "level": "loud"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "gated_prompt",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "prompts/get",
+        "params": {
+          "name": "x"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "gated_read",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "resources/read",
+        "params": {
+          "uri": "aiia://server/info"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "gated_call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "arguments": {}
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "ping_bad_meta",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "ping",
+        "params": {
+          "_meta": 5
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "ping",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "ping"
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialize",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "contract",
+            "version": "1"
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialized",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "op": "send",
+      "id": "info",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "resources/read",
+        "params": {
+          "uri": "aiia://server/info"
+        }
+      }
+    }
+  ]
+}

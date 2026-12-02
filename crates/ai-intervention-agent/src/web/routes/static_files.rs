@@ -1,19 +1,23 @@
 //! The file routes: favicon, manifest, service worker, fonts, icons, sounds and the static tree.
 //!
 //! Flask finds the endpoint of a request on the decoded path, so a `%2F` is a slash and a doubled
-//! slash earns a redirect. Axum matches the raw path. Each pattern below only says which requests
-//! reach this module. [`dispatch`] then decodes the path and asks [`routing::route`], which is the
-//! Flask URL map written out, what the request means. The answer is a [`Sent`]. The cache hook and
-//! the compression hook of the Python server run on it before it becomes a response.
+//! slash earns a redirect. Axum matches the raw path, and its catch-all also takes a rest that
+//! starts with a slash. Each pattern below only says which requests reach this module.
+//! [`dispatch`] then asks [`routing::route`], which is the Flask URL map written out, what the
+//! request means. The answer is a [`Sent`], and the compression hook of the Python server runs on
+//! it before it becomes a response.
 //!
-//! A miss gives a bare 404 and a wrong method a bare 405 with an `Allow` header. The error pages
-//! belong to the web core. The Python routes are exempt from the rate limit, and so are these.
+//! The request pipeline of the web core stands in front of these routes. It answers `OPTIONS`, a
+//! wrong method, a path that no pattern takes, an untrusted host and every error page, and it sets
+//! the cache lifetime of the static prefixes, as the `after_request` hook of Python does. A route
+//! here serves `GET` and `HEAD`. The Python routes are exempt from the rate limit, and so are
+//! these.
 
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::{Request, State};
+use axum::extract::{Extension, Request, State};
 use axum::http::request::Parts;
-use axum::http::{HeaderMap, Method, StatusCode, header};
+use axum::http::{Method, StatusCode, header};
 use axum::response::Response;
 use axum::routing::{MethodRouter, get as axum_get};
 
@@ -21,19 +25,17 @@ use super::pages;
 use crate::assets::embedded::Root;
 use crate::assets::routing::{self, Endpoint, Routed};
 use crate::assets::serve::{self, Ask, SendError, Sent};
-use crate::assets::{cache, compress, negotiate};
-use crate::web::headers::Nonce;
+use crate::assets::{compress, negotiate};
+use crate::web::environ::RequestFacts;
+use crate::web::errors;
 use crate::web::limiter::{Policy, limited};
 use crate::web::state::AppState;
 
 /// What the patterns below send here. `{*rest}` takes one or more characters, the way Flask's
-/// path converter does.
-///
-/// The last three are a folder name with nothing after it. No rule matches them and the answer is
-/// a 404, but the cache hook of the Python server still covers their prefix and keeps that 404 out
-/// of the browser cache. The `/static/` folder has no such hook, so its bare form is left to the
-/// web core.
-const PATTERNS: [&str; 10] = [
+/// path converter does, and also a rest that starts with a slash. [`routing::route`] sorts those
+/// out. A folder name with nothing after it, such as `/fonts/`, has no pattern. The pipeline
+/// answers it as a path without a route, which is what Flask does.
+const PATTERNS: [&str; 7] = [
     "/favicon.ico",
     "/manifest.webmanifest",
     "/notification-service-worker.js",
@@ -41,13 +43,10 @@ const PATTERNS: [&str; 10] = [
     "/icons/{*rest}",
     "/sounds/{*rest}",
     "/static/{*rest}",
-    "/fonts/",
-    "/icons/",
-    "/sounds/",
 ];
 
 /// The methods that Flask lists for every rule: `GET`, plus the two it adds.
-const ALLOW: &str = "GET, HEAD, OPTIONS";
+const ALLOW: [&str; 3] = ["GET", "HEAD", "OPTIONS"];
 
 pub fn routes() -> Router<AppState> {
     PATTERNS.iter().fold(Router::new(), |router, pattern| {
@@ -55,71 +54,50 @@ pub fn routes() -> Router<AppState> {
     })
 }
 
-/// A route that sends every method to [`dispatch`]. `GET` and `HEAD` are served, `OPTIONS` gets the
-/// automatic answer and the rest get 405. The limit applies to the three methods that a rule has.
+/// A route that serves `GET` and `HEAD` through [`dispatch`]. It must not take another method.
+/// The pipeline learns the methods of a route from the router, and a handler for `OPTIONS` would
+/// hide `GET` from it.
 pub(super) fn file_route(policy: Policy) -> MethodRouter<AppState> {
-    limited(axum_get(dispatch).options(dispatch), policy).fallback(dispatch)
+    limited(axum_get(dispatch), policy)
 }
 
-async fn dispatch(State(state): State<AppState>, request: Request) -> Response {
+async fn dispatch(
+    State(state): State<AppState>,
+    Extension(facts): Extension<RequestFacts>,
+    request: Request,
+) -> Response {
     let (parts, _body) = request.into_parts();
-    respond(&state, &parts)
+    respond(&state, &facts, &parts)
 }
 
 /// The answer to one request.
-fn respond(state: &AppState, parts: &Parts) -> Response {
+fn respond(state: &AppState, facts: &RequestFacts, parts: &Parts) -> Response {
+    let view = &facts.view;
     let ask = Ask::from_request(&parts.method, &parts.headers);
-    let path_info = routing::path_info(parts.uri.path());
-    let query = parts.uri.query().unwrap_or("");
     let method_ok = matches!(parts.method, Method::GET | Method::HEAD | Method::OPTIONS);
-    // `request.path`: the decoded path with one leading slash. The cache hook reads it.
-    let path = format!("/{}", path_info.trim_start_matches('/'));
+    let accept = view.header("accept");
 
-    let sent = match routing::route(&path_info, method_ok) {
+    let sent = match routing::route(&view.path, method_ok) {
         Routed::Found { endpoint, filename } => {
-            if parts.method == Method::OPTIONS {
-                options(&ask)
-            } else {
-                endpoint_answer(state, parts, endpoint, &filename, &ask, query)
+            match endpoint_answer(state, facts, endpoint, &filename, &ask) {
+                Ok(sent) => sent,
+                Err(SendError::NotFound) => {
+                    return errors::not_found(&view.path, accept, &facts.csp_nonce);
+                }
+                Err(SendError::RangeNotSatisfiable { length }) => {
+                    serve::range_not_satisfiable(length, ask.head)
+                }
+                Err(SendError::Render) => return errors::internal_server_error(),
             }
         }
-        Routed::Redirect { path: target } => redirect(state, parts, &ask, &target, query),
-        Routed::NotFound => bare(StatusCode::NOT_FOUND, &ask),
+        Routed::Redirect { path } => redirect(state, parts, &ask, &path, &view.query),
+        Routed::NotFound => return errors::not_found(&view.path, accept, &facts.csp_nonce),
         Routed::MethodNotAllowed => {
-            let mut sent = bare(StatusCode::METHOD_NOT_ALLOWED, &ask);
-            sent.set("allow", ALLOW);
-            sent
+            let allowed = ALLOW.map(str::to_owned);
+            return errors::method_not_allowed(&view.path, accept, &allowed);
         }
     };
-    finish(sent, &ask, &path, cache::query_has_version(query))
-}
-
-/// The hooks that run after a view: the cache lifetime, then compression.
-fn finish(mut sent: Sent, ask: &Ask, path: &str, versioned: bool) -> Response {
-    cache::apply(&mut sent.headers, sent.status, path, versioned);
-    compress::after_request(sent, ask).into_response()
-}
-
-/// An answer with no body and no headers. The web core turns a 404 or a 405 like this into its
-/// error page.
-pub(super) fn bare(status: StatusCode, ask: &Ask) -> Sent {
-    Sent {
-        status,
-        headers: HeaderMap::new(),
-        body: Bytes::new(),
-        head: ask.head,
-        streamed: false,
-        endpoint_static: false,
-    }
-}
-
-/// Flask's automatic answer to `OPTIONS`: 200, an `Allow` header and an empty page.
-fn options(ask: &Ask) -> Sent {
-    let mut sent = bare(StatusCode::OK, ask);
-    sent.set("allow", ALLOW);
-    sent.set("content-type", "text/html; charset=utf-8");
-    sent.set("content-length", "0");
-    sent
+    compress::after_request(sent, &ask).into_response()
 }
 
 /// Werkzeug's 308 to the path with its doubled slashes merged.
@@ -128,7 +106,7 @@ fn redirect(state: &AppState, parts: &Parts, ask: &Ask, target: &str, query: &st
     let fallback = format!("{}:{}", state.host, state.port);
     let (url, location) = routing::redirect_location(host.as_deref(), &fallback, target, query);
     let page = routing::redirect_page(&url);
-    let mut sent = bare(StatusCode::PERMANENT_REDIRECT, ask);
+    let mut sent = Sent::new(StatusCode::PERMANENT_REDIRECT, ask.head);
     sent.set("content-type", "text/html; charset=utf-8");
     sent.set("location", &location);
     sent.set("content-length", &page.len().to_string());
@@ -138,38 +116,26 @@ fn redirect(state: &AppState, parts: &Parts, ask: &Ask, target: &str, query: &st
 
 fn endpoint_answer(
     state: &AppState,
-    parts: &Parts,
+    facts: &RequestFacts,
     endpoint: Endpoint,
     filename: &str,
     ask: &Ask,
-    query: &str,
-) -> Sent {
-    let versioned = cache::query_has_version(query);
-    let nonce = parts
-        .extensions
-        .get::<Nonce>()
-        .map_or("", |nonce| nonce.0.as_str());
-    let sent = match endpoint {
-        Endpoint::Index => return pages::index(state, nonce, ask),
-        Endpoint::Offline => return pages::offline(nonce, ask),
+) -> Result<Sent, SendError> {
+    let nonce = facts.csp_nonce.as_str();
+    match endpoint {
+        Endpoint::Index => pages::index(state, nonce, ask),
+        Endpoint::Offline => pages::offline(nonce, ask),
         Endpoint::Favicon => favicon(ask),
         Endpoint::Manifest => manifest(ask),
         Endpoint::ServiceWorker => service_worker(ask),
         Endpoint::Fonts => fonts(),
         Endpoint::Icons => icons(filename, ask),
         Endpoint::Sounds => sounds(filename, ask),
-        Endpoint::Css => css(filename, ask, versioned),
-        Endpoint::Js => js(filename, ask, versioned),
-        Endpoint::Locales => locales(filename, ask, versioned),
+        Endpoint::Css => css(filename, ask),
+        Endpoint::Js => js(filename, ask),
+        Endpoint::Locales => locales(filename, ask),
         Endpoint::Lottie => lottie(filename, ask),
         Endpoint::Static => builtin_static(filename, ask),
-    };
-    match sent {
-        Ok(sent) => sent,
-        Err(SendError::NotFound) => bare(StatusCode::NOT_FOUND, ask),
-        Err(SendError::RangeNotSatisfiable { length }) => {
-            serve::range_not_satisfiable(length, ask.head)
-        }
     }
 }
 
@@ -177,15 +143,6 @@ fn endpoint_answer(
 fn has_extension(filename: &str, extensions: &[&str]) -> bool {
     let lowered = filename.to_lowercase();
     !filename.is_empty() && extensions.iter().any(|ext| lowered.ends_with(ext))
-}
-
-/// The lifetime that a route sets itself: a year for a versioned URL, a day for the rest.
-fn lifetime(versioned: bool) -> &'static str {
-    if versioned {
-        "public, max-age=31536000, immutable"
-    } else {
-        "public, max-age=86400"
-    }
 }
 
 /// `/favicon.ico`: never cached, so that a new icon shows at once.
@@ -256,46 +213,41 @@ fn sounds(filename: &str, ask: &Ask) -> Result<Sent, SendError> {
     negotiate::send_named(Root::Sounds, "", filename, None, ask)
 }
 
-/// `/static/css/<filename>`: the `.min` file when there is one, or a precompressed copy.
-fn css(filename: &str, ask: &Ask, versioned: bool) -> Result<Sent, SendError> {
+/// `/static/css/<filename>`: the `.min` file when there is one, or a precompressed copy. The
+/// route sets a lifetime of a year for a `?v=` URL and a day for the rest, and the cache hook
+/// of the pipeline sets the same value over it.
+fn css(filename: &str, ask: &Ask) -> Result<Sent, SendError> {
     let actual = negotiate::get_minified_file(Root::Static, "css", filename, ".css");
-    let mut sent =
-        negotiate::send_with_optional_gzip(Root::Static, "css", &actual, Some("text/css"), ask)?;
-    sent.set("cache-control", lifetime(versioned));
-    Ok(sent)
+    negotiate::send_with_optional_gzip(Root::Static, "css", &actual, Some("text/css"), ask)
 }
 
 /// `/static/js/<filename>`
-fn js(filename: &str, ask: &Ask, versioned: bool) -> Result<Sent, SendError> {
+fn js(filename: &str, ask: &Ask) -> Result<Sent, SendError> {
     let actual = negotiate::get_minified_file(Root::Static, "js", filename, ".js");
-    let mut sent = negotiate::send_with_optional_gzip(
+    negotiate::send_with_optional_gzip(
         Root::Static,
         "js",
         &actual,
         Some("application/javascript"),
         ask,
-    )?;
-    sent.set("cache-control", lifetime(versioned));
-    Ok(sent)
+    )
 }
 
 /// `/static/locales/<filename>`
-fn locales(filename: &str, ask: &Ask, versioned: bool) -> Result<Sent, SendError> {
+fn locales(filename: &str, ask: &Ask) -> Result<Sent, SendError> {
     if !has_extension(filename, &[".json"]) {
         return Err(SendError::NotFound);
     }
-    let mut sent = negotiate::send_with_optional_gzip(
+    negotiate::send_with_optional_gzip(
         Root::Static,
         "locales",
         filename,
         Some("application/json"),
         ask,
-    )?;
-    sent.set("cache-control", lifetime(versioned));
-    Ok(sent)
+    )
 }
 
-/// `/static/lottie/<filename>`: the cache hook sets the lifetime.
+/// `/static/lottie/<filename>`
 fn lottie(filename: &str, ask: &Ask) -> Result<Sent, SendError> {
     if !has_extension(filename, &[".json"]) {
         return Err(SendError::NotFound);

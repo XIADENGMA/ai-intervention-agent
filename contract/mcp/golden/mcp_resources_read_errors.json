@@ -1,0 +1,141 @@
+{
+  "scenario": "mcp_resources_read_errors",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "unknown",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "resources/read",
+        "params": {
+          "uri": "aiia://nothing"
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "error": {
+            "code": -32002,
+            "message": "Resource not found: Unknown resource: 'aiia://nothing'"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "empty",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "resources/read",
+        "params": {
+          "uri": ""
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "error": {
+            "code": -32002,
+            "message": "Resource not found: Unknown resource: ''"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "number",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "resources/read",
+        "params": {
+          "uri": 5
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 12,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for ReadResourceRequest\nparams.uri\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "no_params",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "resources/read"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 13,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for ReadResourceRequest\nparams\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': ...thod': 'resources/read'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "extra_path",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "resources/read",
+        "params": {
+          "uri": "aiia://server/info/extra"
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 14,
+          "error": {
+            "code": -32002,
+            "message": "Resource not found: Unknown resource: 'aiia://server/info/extra'"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "other_scheme",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "resources/read",
+        "params": {
+          "uri": "file:///etc/hosts"
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 15,
+          "error": {
+            "code": -32002,
+            "message": "Resource not found: Unknown resource: 'file:///etc/hosts'"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

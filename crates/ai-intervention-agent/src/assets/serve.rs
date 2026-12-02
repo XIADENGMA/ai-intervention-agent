@@ -72,6 +72,8 @@ pub enum SendError {
     NotFound,
     /// The `Range` header is malformed or names bytes beyond the end. Flask answers 416.
     RangeNotSatisfiable { length: u64 },
+    /// A page template failed to render. Flask answers 500.
+    Render,
 }
 
 /// An answer before the last steps of the WSGI layer.
@@ -111,6 +113,18 @@ const ENTITY_HEADERS: [&str; 10] = [
 ];
 
 impl Sent {
+    /// An answer held in memory, with no headers and no body yet.
+    pub fn new(status: StatusCode, head: bool) -> Self {
+        Self {
+            status,
+            headers: HeaderMap::new(),
+            body: Bytes::new(),
+            head,
+            streamed: false,
+            endpoint_static: false,
+        }
+    }
+
     /// Replace a header. The name must be a valid header name.
     pub fn set(&mut self, name: &str, value: &str) {
         if let (Ok(name), Ok(value)) = (
@@ -325,26 +339,21 @@ pub fn send_file(file: &File, mimetype: Option<&str>, ask: &Ask) -> Result<Sent,
 
 /// The page Werkzeug sends for `RequestedRangeNotSatisfiable`.
 pub fn range_not_satisfiable(length: u64, head: bool) -> Sent {
-    let mut headers = HeaderMap::new();
-    headers.insert(
+    let page = "<!doctype html>\n<html lang=en>\n<title>416 Requested Range Not Satisfiable</title>\n\
+<h1>Requested Range Not Satisfiable</h1>\n<p>The server cannot provide the requested range.</p>\n";
+    let mut sent = Sent::new(StatusCode::RANGE_NOT_SATISFIABLE, head);
+    sent.headers.insert(
         header::CONTENT_TYPE,
         HeaderValue::from_static("text/html; charset=utf-8"),
     );
-    headers.insert(
+    sent.headers.insert(
         header::CONTENT_RANGE,
         header_value(&format!("bytes */{length}")),
     );
-    let page = "<!doctype html>\n<html lang=en>\n<title>416 Requested Range Not Satisfiable</title>\n\
-<h1>Requested Range Not Satisfiable</h1>\n<p>The server cannot provide the requested range.</p>\n";
-    headers.insert(header::CONTENT_LENGTH, HeaderValue::from(page.len()));
-    Sent {
-        status: StatusCode::RANGE_NOT_SATISFIABLE,
-        headers,
-        body: Bytes::from_static(page.as_bytes()),
-        head,
-        streamed: false,
-        endpoint_static: false,
-    }
+    sent.headers
+        .insert(header::CONTENT_LENGTH, HeaderValue::from(page.len()));
+    sent.body = Bytes::from_static(page.as_bytes());
+    sent
 }
 
 #[cfg(test)]

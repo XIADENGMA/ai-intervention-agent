@@ -1,0 +1,21 @@
+{
+  "name": "mcp_signal_term",
+  "about": "SIGTERM ends the server. A shell reports the end as exit code 143, whether the process died by the signal or exited with that code.",
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "send",
+      "id": "ping",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "ping"
+      }
+    },
+    {
+      "op": "signal",
+      "id": "term",
+      "signal": "TERM"
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "scenario": "mcp_call_blank_message",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "blank",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "   "
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: Invalid argument: message is empty (a blank message counts as empty). Please ensure 'message' (or alias 'summary'/'prompt') is a non-empty string and 'predefined_options' (or alias 'options'), if provided, is a list of strings or {label, default} objects, then retry."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "empty",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": ""
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: Invalid argument: message is empty (a blank message counts as empty). Please ensure 'message' (or alias 'summary'/'prompt') is a non-empty string and 'predefined_options' (or alias 'options'), if provided, is a list of strings or {label, default} objects, then retry."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "none",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {}
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 12,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: Invalid argument: message is required. Please ensure 'message' (or alias 'summary'/'prompt') is a non-empty string and 'predefined_options' (or alias 'options'), if provided, is a list of strings or {label, default} objects, then retry."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "null",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": null,
+            "summary": null,
+            "prompt": null
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 13,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: Invalid argument: message is required. Please ensure 'message' (or alias 'summary'/'prompt') is a non-empty string and 'predefined_options' (or alias 'options'), if provided, is a list of strings or {label, default} objects, then retry."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "fallback_blank",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": " ",
+            "summary": "\n",
+            "prompt": "\t"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 14,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: Invalid argument: message is empty (a blank message counts as empty). Please ensure 'message' (or alias 'summary'/'prompt') is a non-empty string and 'predefined_options' (or alias 'options'), if provided, is a list of strings or {label, default} objects, then retry."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "tasks",
+      "method": "GET",
+      "path": "/api/tasks",
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "server_time": 0,
+          "stats": {
+            "active": 0,
+            "completed": 0,
+            "max": 10,
+            "pending": 0,
+            "total": 0
+          },
+          "success": true,
+          "tasks": []
+        }
+      }
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}
