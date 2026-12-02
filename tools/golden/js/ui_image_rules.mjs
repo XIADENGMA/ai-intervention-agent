@@ -309,6 +309,14 @@ async function runCompress(scenario) {
   for (const type of MAIN_TYPES) for (const size of [MAX_RETURN + 1, 3_000_000, 5 * MiB + 1, 12 * MiB]) for (const dims of DIMS.slice(0, 23)) add(type, size, dims, r.pick(COMPRESS_NAMES), true);
   for (let i = 0; i < 240; i += 1) add(r.pick(COMPRESS_TYPES), r.pick(COMPRESS_SIZES), r.pick(DIMS), r.pick(COMPRESS_NAMES), r.chance(0.3));
   for (const type of ["image/png", "image/jpeg"]) add(type, 5000, [800, 600], "broken.png", false, "fail");
+  // 41 * 97561 is 4,000,001 pixels, one more than the area that makes a shrink harder. These two
+  // cases take no random numbers, so that the cases after them stay as they were.
+  for (const type of MAIN_TYPES) {
+    for (const [width, height] of [[41, 97561], [97561, 41]]) {
+      stamp += 1;
+      scenarios.push({ name: "narrow.png", type, size: 5000, width, height, decode: "bitmap", answers: [{ size: 1000, type: undefined }], last_modified: 1_700_000_000_000 + stamp });
+    }
+  }
   data.compress = [];
   for (const scenario of scenarios) data.compress.push(await runCompress(scenario));
 }
@@ -552,6 +560,9 @@ async function runBatch(spec) {
   specs.push({ files: Array.from({ length: 5 }, (_, i) => ({ name: `d${i}.png`, ok: false, report: { message: "m", reason: `r${i}` } })) });
   specs.push({ files: Array.from({ length: 4 }, (_, i) => ({ name: `d${i}.png`, ok: false, report: { message: "m", reason: `r${i}` } })) });
   specs.push({ files: Array.from({ length: 3 }, (_, i) => ({ name: `d${i}.png`, ok: false, report: { message: "m", reason: `r${i}` } })) });
+  // A file that failed with neither a reason nor a message keeps the empty text, which is no reason.
+  specs.push({ files: [{ name: "e.png", ok: false, report: { message: "", reason: undefined } }] });
+  specs.push({ files: [{ name: "e.png", ok: false, report: { message: "", reason: "" } }] });
   data.batch = [];
   for (const spec of specs) data.batch.push({ none: spec.none === true, ...(await runBatch(spec)) });
 }
