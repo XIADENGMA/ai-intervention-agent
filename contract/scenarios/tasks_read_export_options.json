@@ -28,6 +28,8 @@
     {"op": "request", "id": "since_offset", "path": "/api/tasks/export?since=2024-01-15T08:00:00%2B08:00"},
     {"op": "request", "id": "since_naive_counts_as_utc", "path": "/api/tasks/export?since=2024-01-15T00:00:00"},
     {"op": "request", "id": "since_date_only", "path": "/api/tasks/export?since=2024-01-15"},
+    {"op": "request", "id": "since_date_then_z", "path": "/api/tasks/export?since=2024-01-15Z"},
+    {"op": "request", "id": "since_week_date_then_z", "path": "/api/tasks/export?since=2024-W03-1Z"},
     {"op": "request", "id": "since_blank_is_ignored", "path": "/api/tasks/export?since=%20"},
     {"op": "request", "id": "since_padded", "path": "/api/tasks/export?since=%20%202024-01-15T00:00:00Z%20"},
     {"op": "request", "id": "since_markdown", "path": "/api/tasks/export?format=markdown&since=2024-01-15T00:00:00Z"},

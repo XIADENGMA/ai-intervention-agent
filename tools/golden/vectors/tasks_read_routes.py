@@ -294,6 +294,9 @@ def since() -> dict[str, Any]:
         "2023-11-14 22:13:40.25",
         "2023-11-14",
         "2023-11-15",
+        "2023-11-14Z",
+        "20231114Z",
+        "2023-W46-2Z",
         "20231114T221340Z",
         "20231114",
         "2023-W46-2",
@@ -439,6 +442,13 @@ def format_and_flags() -> dict[str, Any]:
         get("format key case", "/api/tasks/export?Format=markdown"),
         get("format plus", "/api/tasks/export?format=mark+down"),
         get("format percent plus", "/api/tasks/export?format=markdown%2B"),
+        get("format before since", "/api/tasks/export?format=xml&since=nonsense"),
+        get("since before format", "/api/tasks/export?since=nonsense&format=xml"),
+        get("format before flag", "/api/tasks/export?format=xml&include_images=maybe"),
+        get(
+            "since with bad flag",
+            "/api/tasks/export?since=nonsense&include_images=maybe",
+        ),
     ]
     flags = [
         "",
