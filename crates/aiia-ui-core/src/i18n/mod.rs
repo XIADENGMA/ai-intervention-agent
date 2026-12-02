@@ -573,11 +573,6 @@ where
         Ok((text != key).then_some(text))
     }
 
-    /// Where the locale files are. An empty address means none.
-    pub fn set_locale_base_url(&mut self, url: Option<&str>) {
-        self.base_url = url.filter(|u| !u.is_empty()).map(str::to_owned);
-    }
-
     /// `window.AIIA_LOCALE_VERSIONS`: the version of the file of each language. The version is
     /// added to the address as `v=...`. An empty version is none.
     pub fn set_locale_versions(&mut self, versions: BTreeMap<String, String>) {
