@@ -149,12 +149,14 @@ let app = web::app(state).layer(axum::Extension(services));
 | Part | Evidence |
 | --- | --- |
 | `which`, `split` | Vector `system_host_which`: 1440 POSIX cases, 2420 Windows cases and 382 `split` cases. The Windows rules run on a POSIX host with `shutil` told that the platform is `win32`. |
-| `pathlib` calls | Vector `system_host_pathlib`: 206 `resolve`, 722 `expanduser` plus `resolve`, and 346 `name` cases. |
+| `pathlib` calls | Vector `system_host_pathlib`: 206 `resolve`, 722 `expanduser` plus `resolve`, 346 `name` and 1352 `==` cases (the last under both flavours, so the case rule of Windows is pinned). |
 | editor search, system opener | Vector `system_host_editor`: 589 editor cases and 2325 opener cases. |
 | token helpers | Vector `system_host_token`: 22 generated tokens, 13 stamps, 345 ages and 20 section ages. |
 | base URL | Vector `system_host_base_url`: 2200 `resolve_external_base_url` and 600 `suggest_lan_base_url` cases. |
 | open and info routes, from request to command | Vector `system_host_open`: 1114 cases on the Flask test client, with a fake `Popen`. |
-| status, dismiss, rotation, token info, the refusals and every limit through HTTP | 22 scenarios named `system_host_*`. Four of them need `service-web` and are in `pending.txt`. |
+| status, dismiss, rotation, token info, the refusals and every limit through HTTP | 23 scenarios named `system_host_*`. Four of them need `service-web` and are in `pending.txt`. |
+| the LAN suggestion of the status route | Scenario `system_host_network_status_lan`. A concrete IPv4 in `network_security.bind_interface` is used as it is, so the answer does not depend on the network cards. |
+| the answer `bind_lan_interface` | No oracle check. It appears only when the machine has no usable address, so a recording would hold for one machine. `system_host_base_url` pins `suggest_lan_base_url` for the same cards, and `system_host_routes` checks the answer in-process with scripted cards. |
 | 500 for a failed write of the token, in-process only | `system_host_routes`, `a_failed_write_keeps_the_old_token`. The scenarios cannot make a write fail. |
 | 500 of the dismiss route | No test. The config manager defers the write, in Python too, so a full disk does not reach the route. The branch is for an `update` that fails. |
 | Not verified against Python | The `ntpath` rules of `Path.resolve()`, `expanduser()` and `exists()` on a real Windows disk, the `~user` of a real account (the vectors use a user that does not exist), and `setsid` against `process_group(0)`. No Windows Python was at hand, and the other two belong to the host. |
