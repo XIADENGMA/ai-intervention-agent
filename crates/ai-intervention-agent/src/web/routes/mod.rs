@@ -4,6 +4,7 @@ mod auth;
 mod health;
 mod pages;
 mod static_files;
+mod tasks;
 
 use axum::Router;
 use axum::handler::Handler;
@@ -19,6 +20,7 @@ pub fn router() -> Router<AppState> {
         .merge(health::routes())
         .merge(pages::routes())
         .merge(static_files::routes())
+        .merge(tasks::router())
 }
 
 /// A GET route with its rate-limit policy.
