@@ -64,7 +64,7 @@ tests/test_brand_color_consistency_r66.py	44	scripts	check_brand_color_consisten
 tests/test_brotli_precompress_r21_4.py	48	backend-http	/css/test.css;/js/x.js	drop-with-python	vector:assets_http;scenario:static_css_encodings;scenario:static_js_encodings	covered	guess
 tests/test_browser_perf_r20_12.py	28	frontend-js-text	/	drop-with-js	none	n/a	template and page script text; the WASM page replaces them
 tests/test_bug1_local_save_echo_suppression.py	10	frontend-js-text	multi_task.js;settings-manager.js	port-to-rust	vector:ui_live	partial	the suppression window and the toast check are recorded; that each save path opens the window first is not
-tests/test_bug2_config_changed_toast_i18n.py	8	frontend-js-text	multi_task.js	drop-with-js	vector:ui_live;vector:ui_i18n;rust:crates/aiia-ui-core/src/sse_events.rs	covered	the toast text is the page key, then the server hint, then English; recorded
+tests/test_bug2_config_changed_toast_i18n.py	8	frontend-js-text	multi_task.js	drop-with-js	vector:ui_live;vector:ui_i18n	covered	the toast text is the page key, then the server hint, then English; recorded and unit tested in sse_events.rs
 tests/test_bug3_project_version_resolution.py	7	backend-logic	pyproject.toml	drop-with-python	vector:process_meta;rust:crates/ai-intervention-agent/tests/process_meta_checkout.rs	covered	version of the project is read from this checkout
 tests/test_bug4_icon_cache_and_badge.py	15	frontend-js-text	minify_assets.py	keep	none	n/a	service worker offline reply, icon links and badge rules; the worker and CSS stay
 tests/test_bug5_init_resilience_and_online_recovery.py	9	frontend-js-text	multi_task.js	port-to-rust	vector:ui_live	partial	poll and health recovery are recorded; init after failed fetches is not; guess

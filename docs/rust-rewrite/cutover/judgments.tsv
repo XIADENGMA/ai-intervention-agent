@@ -64,7 +64,7 @@ tests/test_brand_color_consistency_r66.py	-	-	-	keep	n/a	none	colour rules of th
 tests/test_brotli_precompress_r21_4.py	-	-	-	drop-with-python	covered	vector:assets_http;scenario:static_css_encodings;scenario:static_js_encodings	guess	48
 tests/test_browser_perf_r20_12.py	frontend-js-text	-	-	drop-with-js	n/a	none	template and page script text; the WASM page replaces them	28
 tests/test_bug1_local_save_echo_suppression.py	-	-	-	port-to-rust	partial	vector:ui_live	the suppression window and the toast check are recorded; that each save path opens the window first is not	10
-tests/test_bug2_config_changed_toast_i18n.py	-	-	-	drop-with-js	covered	vector:ui_live;vector:ui_i18n;rust:crates/aiia-ui-core/src/sse_events.rs	the toast text is the page key, then the server hint, then English; recorded	8
+tests/test_bug2_config_changed_toast_i18n.py	-	-	-	drop-with-js	covered	vector:ui_live;vector:ui_i18n	the toast text is the page key, then the server hint, then English; recorded and unit tested in sse_events.rs	8
 tests/test_bug3_project_version_resolution.py	backend-logic	-	service	drop-with-python	covered	vector:process_meta;rust:crates/ai-intervention-agent/tests/process_meta_checkout.rs	version of the project is read from this checkout	7
 tests/test_bug4_icon_cache_and_badge.py	frontend-js-text	-	ui	keep	n/a	none	service worker offline reply, icon links and badge rules; the worker and CSS stay	15
 tests/test_bug5_init_resilience_and_online_recovery.py	-	-	-	port-to-rust	partial	vector:ui_live	poll and health recovery are recorded; init after failed fetches is not; guess	9
