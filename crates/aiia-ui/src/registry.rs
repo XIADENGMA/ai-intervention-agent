@@ -20,6 +20,10 @@ pub const INITS: &[Init] = &[
     // S2 live updates
     // S3 tabs and composer parking
     // S4 countdown, submit and shortcuts
+    Init {
+        name: "submit",
+        run: crate::submit::init,
+    },
     // S5 composer widgets
     // S6 images
     // S7 rendering and task details

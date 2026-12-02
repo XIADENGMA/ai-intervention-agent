@@ -12,13 +12,17 @@ use wasm_bindgen::prelude::*;
 pub mod animations;
 pub mod app_ctx;
 pub mod boot;
+pub mod closed_card;
+pub mod countdown_ui;
 pub mod foundation;
 pub mod i18n;
 pub mod registry;
 pub mod seams;
 pub mod shortcut_help;
+pub mod shortcuts_ui;
 pub mod state;
 pub mod status;
+pub mod submit;
 pub mod theme;
 pub mod tri_state;
 
