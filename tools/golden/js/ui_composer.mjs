@@ -212,6 +212,15 @@ const named = [
     { op: "tasks", list: [["a", "active"]] }, { op: "activate", id: "a" }, { op: "type", text: "x" },
     { op: "activate", id: null }, { op: "activate", id: "a" },
   ]],
+  ["an empty id is no task", [
+    { op: "tasks", list: [["a", "active"]] }, { op: "activate", id: "a" }, { op: "type", text: "x" },
+    { op: "activate", id: "" }, { op: "activate", id: "a" },
+  ]],
+  ["pictures that were removed before leaving do not come back", [
+    { op: "tasks", list: [["a", "active"], ["b", "pending"]] }, { op: "activate", id: "a" },
+    { op: "images", ids: ["i1", "i2"] }, { op: "activate", id: "b" }, { op: "activate", id: "a" },
+    { op: "images", ids: [] }, { op: "activate", id: "b" }, { op: "activate", id: "a" },
+  ]],
 ];
 
 const scenarios = [];
