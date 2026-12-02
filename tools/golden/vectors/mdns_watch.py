@@ -342,6 +342,18 @@ def scenarios() -> list[dict[str, Any]]:
             at=[move(5, OFFLINE), move(50, HOME)],
         ),
         world("two changes close together", HOME, at=[move(5, OFFICE), move(8, HOME)]),
+        # The refresh of tick 6 ends. Ticks 7, 8 and 9 are then 3, 6 and 9 seconds after its end.
+        # A skew of one second makes tick 9 exactly one spacing, which the rule lets through.
+        world(
+            "a refresh exactly one spacing after the last",
+            HOME,
+            at=[move(5, OFFICE), move(7, HOME), sleep(9, 1.0, mono=True)],
+        ),
+        world(
+            "a refresh just short of one spacing after the last",
+            HOME,
+            at=[move(5, OFFICE), move(7, HOME), sleep(9, 0.5, mono=True)],
+        ),
         world("a flapping network is spaced", HOME, ticks=600, at=spaced),
         world("a nap on a clock that stops in sleep", HOME, at=[sleep(5, 3600.0)]),
         world("a nap that both clocks see", HOME, at=[sleep(5, 3600.0, mono=True)]),
@@ -445,6 +457,19 @@ def scenarios() -> list[dict[str, Any]]:
             outcomes=["retry", "retry", "published"],
             then="retry",
             at=[move(600, OFFICE)],
+        ),
+        # The service is published again at tick 15 or so. At tick 40 the phase falls back to
+        # failed, which no real refresh does, so that the next failures show whether the success
+        # wiped the count and the delay.
+        world(
+            "a success wipes the failures before the next ones",
+            HOME,
+            kind="failed",
+            basis=HOME,
+            outcomes=["retry", "retry", "published", "retry"],
+            then="retry",
+            ticks=400,
+            at=[[40, {"phase": ["failed", HOME]}]],
         ),
         world(
             "a refresh that raises, every time",
