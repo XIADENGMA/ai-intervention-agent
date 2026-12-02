@@ -3,6 +3,7 @@
 //! `TaskQueue` holds the questions that the AI agent asks. The Web UI routes and the MCP side
 //! call it, and a subscriber to its event channel turns state changes into SSE messages.
 
+pub mod answer;
 mod cleanup;
 mod events;
 mod loops;

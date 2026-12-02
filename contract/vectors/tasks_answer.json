@@ -1,0 +1,1076 @@
+{
+ "python": "3.13.15",
+ "refused": [
+  {
+   "task_id": "present",
+   "out": [
+    409,
+    {
+     "error": "task_already_answered",
+     "message": "<feedback.alreadyAnswered>",
+     "status": "error",
+     "success": false
+    }
+   ]
+  },
+  {
+   "task_id": "gone",
+   "out": [
+    404,
+    {
+     "error": "任务不存在",
+     "success": false
+    }
+   ]
+  },
+  {
+   "task_id": "",
+   "out": [
+    404,
+    {
+     "error": "任务不存在",
+     "success": false
+    }
+   ]
+  },
+  {
+   "task_id": "多",
+   "out": [
+    404,
+    {
+     "error": "任务不存在",
+     "success": false
+    }
+   ]
+  },
+  {
+   "task_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "out": [
+    404,
+    {
+     "error": "任务不存在",
+     "success": false
+    }
+   ]
+  }
+ ],
+ "holds_answer": [
+  {
+   "files": [],
+   "form": [],
+   "out": false
+  },
+  {
+   "files": [],
+   "form": [
+    "feedback_text"
+   ],
+   "out": true
+  },
+  {
+   "files": [],
+   "form": [
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [],
+   "form": [
+    "feedback_text",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [],
+   "form": [
+    "Feedback_Text"
+   ],
+   "out": false
+  },
+  {
+   "files": [],
+   "form": [
+    "feedback"
+   ],
+   "out": false
+  },
+  {
+   "files": [],
+   "form": [
+    "feedback_text "
+   ],
+   "out": false
+  },
+  {
+   "files": [],
+   "form": [
+    "other"
+   ],
+   "out": false
+  },
+  {
+   "files": [],
+   "form": [
+    "other",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0"
+   ],
+   "form": [],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0"
+   ],
+   "form": [
+    "feedback_text"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0"
+   ],
+   "form": [
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0"
+   ],
+   "form": [
+    "feedback_text",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0"
+   ],
+   "form": [
+    "Feedback_Text"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0"
+   ],
+   "form": [
+    "feedback"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0"
+   ],
+   "form": [
+    "feedback_text "
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0"
+   ],
+   "form": [
+    "other"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0"
+   ],
+   "form": [
+    "other",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_"
+   ],
+   "form": [],
+   "out": true
+  },
+  {
+   "files": [
+    "image_"
+   ],
+   "form": [
+    "feedback_text"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_"
+   ],
+   "form": [
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_"
+   ],
+   "form": [
+    "feedback_text",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_"
+   ],
+   "form": [
+    "Feedback_Text"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_"
+   ],
+   "form": [
+    "feedback"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_"
+   ],
+   "form": [
+    "feedback_text "
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_"
+   ],
+   "form": [
+    "other"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_"
+   ],
+   "form": [
+    "other",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0",
+    "other"
+   ],
+   "form": [],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0",
+    "other"
+   ],
+   "form": [
+    "feedback_text"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0",
+    "other"
+   ],
+   "form": [
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0",
+    "other"
+   ],
+   "form": [
+    "feedback_text",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0",
+    "other"
+   ],
+   "form": [
+    "Feedback_Text"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0",
+    "other"
+   ],
+   "form": [
+    "feedback"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0",
+    "other"
+   ],
+   "form": [
+    "feedback_text "
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0",
+    "other"
+   ],
+   "form": [
+    "other"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image_0",
+    "other"
+   ],
+   "form": [
+    "other",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "other",
+    "image_1"
+   ],
+   "form": [],
+   "out": true
+  },
+  {
+   "files": [
+    "other",
+    "image_1"
+   ],
+   "form": [
+    "feedback_text"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "other",
+    "image_1"
+   ],
+   "form": [
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "other",
+    "image_1"
+   ],
+   "form": [
+    "feedback_text",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "other",
+    "image_1"
+   ],
+   "form": [
+    "Feedback_Text"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "other",
+    "image_1"
+   ],
+   "form": [
+    "feedback"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "other",
+    "image_1"
+   ],
+   "form": [
+    "feedback_text "
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "other",
+    "image_1"
+   ],
+   "form": [
+    "other"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "other",
+    "image_1"
+   ],
+   "form": [
+    "other",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "images"
+   ],
+   "form": [],
+   "out": false
+  },
+  {
+   "files": [
+    "images"
+   ],
+   "form": [
+    "feedback_text"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "images"
+   ],
+   "form": [
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "images"
+   ],
+   "form": [
+    "feedback_text",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "images"
+   ],
+   "form": [
+    "Feedback_Text"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "images"
+   ],
+   "form": [
+    "feedback"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "images"
+   ],
+   "form": [
+    "feedback_text "
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "images"
+   ],
+   "form": [
+    "other"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "images"
+   ],
+   "form": [
+    "other",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "Image_1"
+   ],
+   "form": [],
+   "out": false
+  },
+  {
+   "files": [
+    "Image_1"
+   ],
+   "form": [
+    "feedback_text"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "Image_1"
+   ],
+   "form": [
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "Image_1"
+   ],
+   "form": [
+    "feedback_text",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "Image_1"
+   ],
+   "form": [
+    "Feedback_Text"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "Image_1"
+   ],
+   "form": [
+    "feedback"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "Image_1"
+   ],
+   "form": [
+    "feedback_text "
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "Image_1"
+   ],
+   "form": [
+    "other"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "Image_1"
+   ],
+   "form": [
+    "other",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image"
+   ],
+   "form": [],
+   "out": false
+  },
+  {
+   "files": [
+    "image"
+   ],
+   "form": [
+    "feedback_text"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image"
+   ],
+   "form": [
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image"
+   ],
+   "form": [
+    "feedback_text",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "image"
+   ],
+   "form": [
+    "Feedback_Text"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "image"
+   ],
+   "form": [
+    "feedback"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "image"
+   ],
+   "form": [
+    "feedback_text "
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "image"
+   ],
+   "form": [
+    "other"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "image"
+   ],
+   "form": [
+    "other",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "_image_"
+   ],
+   "form": [],
+   "out": false
+  },
+  {
+   "files": [
+    "_image_"
+   ],
+   "form": [
+    "feedback_text"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "_image_"
+   ],
+   "form": [
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "_image_"
+   ],
+   "form": [
+    "feedback_text",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "_image_"
+   ],
+   "form": [
+    "Feedback_Text"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "_image_"
+   ],
+   "form": [
+    "feedback"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "_image_"
+   ],
+   "form": [
+    "feedback_text "
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "_image_"
+   ],
+   "form": [
+    "other"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "_image_"
+   ],
+   "form": [
+    "other",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "file"
+   ],
+   "form": [],
+   "out": false
+  },
+  {
+   "files": [
+    "file"
+   ],
+   "form": [
+    "feedback_text"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "file"
+   ],
+   "form": [
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "file"
+   ],
+   "form": [
+    "feedback_text",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "file"
+   ],
+   "form": [
+    "Feedback_Text"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "file"
+   ],
+   "form": [
+    "feedback"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "file"
+   ],
+   "form": [
+    "feedback_text "
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "file"
+   ],
+   "form": [
+    "other"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "file"
+   ],
+   "form": [
+    "other",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "多"
+   ],
+   "form": [],
+   "out": false
+  },
+  {
+   "files": [
+    "多"
+   ],
+   "form": [
+    "feedback_text"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "多"
+   ],
+   "form": [
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "多"
+   ],
+   "form": [
+    "feedback_text",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    "多"
+   ],
+   "form": [
+    "Feedback_Text"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "多"
+   ],
+   "form": [
+    "feedback"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "多"
+   ],
+   "form": [
+    "feedback_text "
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "多"
+   ],
+   "form": [
+    "other"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    "多"
+   ],
+   "form": [
+    "other",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    " image_0"
+   ],
+   "form": [],
+   "out": false
+  },
+  {
+   "files": [
+    " image_0"
+   ],
+   "form": [
+    "feedback_text"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    " image_0"
+   ],
+   "form": [
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    " image_0"
+   ],
+   "form": [
+    "feedback_text",
+    "selected_options"
+   ],
+   "out": true
+  },
+  {
+   "files": [
+    " image_0"
+   ],
+   "form": [
+    "Feedback_Text"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    " image_0"
+   ],
+   "form": [
+    "feedback"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    " image_0"
+   ],
+   "form": [
+    "feedback_text "
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    " image_0"
+   ],
+   "form": [
+    "other"
+   ],
+   "out": false
+  },
+  {
+   "files": [
+    " image_0"
+   ],
+   "form": [
+    "other",
+    "selected_options"
+   ],
+   "out": true
+  }
+ ],
+ "no_answer": [
+  {
+   "task_id": null,
+   "out": [
+    400,
+    {
+     "error": "invalid_body",
+     "message": "<feedback.bodyMustBeForm>",
+     "status": "error",
+     "success": false
+    }
+   ]
+  },
+  {
+   "task_id": "present",
+   "out": [
+    400,
+    {
+     "error": "invalid_body",
+     "message": "<feedback.bodyMustBeForm>",
+     "status": "error",
+     "success": false
+    }
+   ]
+  },
+  {
+   "task_id": "",
+   "out": [
+    400,
+    {
+     "error": "invalid_body",
+     "message": "<feedback.bodyMustBeForm>",
+     "status": "error",
+     "success": false
+    }
+   ]
+  }
+ ],
+ "constants": {
+  "answer_fields": [
+   "feedback_text",
+   "selected_options"
+  ],
+  "image_prefix": "image_"
+ }
+}
