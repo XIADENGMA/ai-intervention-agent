@@ -14,6 +14,7 @@ pub mod i18n;
 pub mod logging;
 pub mod mcp;
 pub mod notify;
+pub mod process_meta;
 pub mod pycompat;
 pub mod service;
 pub mod skills;
