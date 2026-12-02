@@ -22,6 +22,8 @@ The brief for F5 limits S1 to the frame, the status line, the toast and the lang
 
 ## i18n.js
 
+The runtime half is replayed against the old script: `registerLocale`, `t`, `loadLocale`, `ensureDefaultLocale`, `init`, `translateDOM` and the language half of `_handleLanguageSelectChange`. The recorder `tools/golden/js/ui_i18n_runtime.mjs` loads the real `i18n.js` and `settings-manager.js` in a vm with a `fetch` that can hold an answer. It records 260 table cases and 270 load, init and switch flows, with a snapshot of everything the page shows after each step (`contract/vectors/ui_i18n_runtime.json.gz`). `crates/aiia-ui/tests/vectors_ui_i18n_runtime.rs` makes the same steps against `I18n` with the fake page and the routed `Http` double.
+
 | JS | Rust | Notes |
 | --- | --- | --- |
 | `DEFAULT_LANG` | `aiia_ui_core::lang::Lang::DEFAULT` | ported |
