@@ -105,7 +105,7 @@ pub fn normalize(raw: &Transcript, scenario: &Scenario) -> Transcript {
 fn normalize_response(resp: &Response, norm: &Normalizer, fuzzies: &Fuzzies) -> Response {
     Response {
         status: resp.status,
-        headers: normalize_headers(&resp.headers, norm),
+        headers: normalize_headers(&resp.headers, norm, fuzzies),
         body: match &resp.body {
             Body::Json { value } => Body::Json {
                 value: norm.json_fuzzy("$", value, fuzzies),
@@ -129,7 +129,11 @@ fn normalize_response(resp: &Response, norm: &Normalizer, fuzzies: &Fuzzies) -> 
     }
 }
 
-fn normalize_headers(headers: &[(String, String)], norm: &Normalizer) -> Vec<(String, String)> {
+fn normalize_headers(
+    headers: &[(String, String)],
+    norm: &Normalizer,
+    fuzzies: &Fuzzies,
+) -> Vec<(String, String)> {
     let mut grouped: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for (k, v) in headers {
         grouped
@@ -142,7 +146,9 @@ fn normalize_headers(headers: &[(String, String)], norm: &Normalizer) -> Vec<(St
         if IGNORED.contains(&name.as_str()) {
             continue;
         }
-        if PRESENCE_ONLY.contains(&name.as_str()) {
+        if PRESENCE_ONLY.contains(&name.as_str())
+            || matches!(fuzzies.lookup(&format!("header:{name}")), Some(Fuzzy::Any))
+        {
             out.push((name, String::new()));
         } else if SET_HEADERS.contains(&name.as_str()) {
             let mut items: Vec<String> = values
@@ -629,5 +635,62 @@ fn short(value: &Value) -> String {
         format!("{head}...")
     } else {
         text
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::transcript::{Body, Response, SentRequest};
+
+    fn limited(retry_after: &str) -> Transcript {
+        Transcript {
+            scenario: "t".to_owned(),
+            recorded_with: String::new(),
+            context: Context::default(),
+            exchanges: vec![Exchange {
+                step: "limited".to_owned(),
+                request: SentRequest {
+                    method: "GET".to_owned(),
+                    path: "/".to_owned(),
+                    headers: BTreeMap::new(),
+                    body: None,
+                },
+                response: Response {
+                    status: 429,
+                    headers: vec![("Retry-After".to_owned(), retry_after.to_owned())],
+                    body: Body::Empty,
+                },
+            }],
+            aborted: None,
+        }
+    }
+
+    fn scenario(fuzzy: &str) -> Scenario {
+        serde_json::from_str(&format!(
+            r#"{{"name": "t", "fuzzy": {fuzzy}, "steps": []}}"#
+        ))
+        .expect("a scenario with no steps")
+    }
+
+    #[test]
+    fn a_header_value_must_match_unless_the_scenario_calls_it_fuzzy() {
+        let exact = scenario("{}");
+        let golden = normalize(&limited("10"), &exact);
+        assert!(compare(&golden, &limited("10"), &exact).is_empty());
+        assert_eq!(compare(&golden, &limited("11"), &exact).len(), 1);
+
+        let fuzzy = scenario(r#"{"header:retry-after": "any"}"#);
+        let golden = normalize(&limited("10"), &fuzzy);
+        assert!(compare(&golden, &limited("11"), &fuzzy).is_empty());
+    }
+
+    #[test]
+    fn a_fuzzy_header_must_still_be_there() {
+        let fuzzy = scenario(r#"{"header:retry-after": "any"}"#);
+        let golden = normalize(&limited("10"), &fuzzy);
+        let mut without = limited("10");
+        without.exchanges[0].response.headers.clear();
+        assert_eq!(compare(&golden, &without, &fuzzy).len(), 1);
     }
 }

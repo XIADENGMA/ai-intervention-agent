@@ -21,6 +21,21 @@ use crate::transcript::{Body, Context, Exchange, Response, SentRequest, SseEvent
 /// Bodies larger than this, and all non-text bodies, are stored as a digest.
 const TEXT_LIMIT: usize = 256 * 1024;
 
+/// How far past a multiple the `align` step stops, so that the clock of the server has crossed
+/// the multiple as well.
+const ALIGN_MARGIN_MS: u64 = 30;
+
+fn clock_millis() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| u64::try_from(since.as_millis()).unwrap_or(0))
+}
+
+/// The wait that brings `now_ms` just past the next multiple of `period_ms`.
+fn until_next_multiple(now_ms: u64, period_ms: u64) -> u64 {
+    period_ms - now_ms % period_ms + ALIGN_MARGIN_MS
+}
+
 pub fn run_scenario(
     server: &Server,
     scenario: &Scenario,
@@ -93,6 +108,13 @@ impl<'a> Runner<'a> {
             Step::SseCollect(c) => self.sse_collect(c),
             Step::Sleep { ms } => {
                 std::thread::sleep(Duration::from_millis(*ms));
+                Ok(())
+            }
+            Step::Align { period_ms } => {
+                std::thread::sleep(Duration::from_millis(until_next_multiple(
+                    clock_millis(),
+                    *period_ms,
+                )));
                 Ok(())
             }
             Step::Raw(r) => self.raw(r),
@@ -575,4 +597,16 @@ pub fn json_path<'v>(value: &'v Value, path: &str) -> Option<&'v Value> {
         }
     }
     Some(current)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn align_stops_just_past_the_next_multiple() {
+        assert_eq!(until_next_multiple(10_250, 1_000), 750 + ALIGN_MARGIN_MS);
+        assert_eq!(until_next_multiple(10_000, 1_000), 1_000 + ALIGN_MARGIN_MS);
+        assert_eq!(until_next_multiple(59_999, 60_000), 1 + ALIGN_MARGIN_MS);
+    }
 }

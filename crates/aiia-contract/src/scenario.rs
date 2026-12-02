@@ -28,7 +28,9 @@ pub struct Scenario {
     /// Extra environment variables for the server process.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub env: BTreeMap<String, String>,
-    /// Numbers that may differ between runs, by JSON path. Merged with the built-in list.
+    /// Numbers that may differ between runs, by JSON path. Merged with the built-in list. The key
+    /// `header:NAME` (lower case) marks a response header whose value may differ: only `any` is
+    /// meaningful there, and only its presence is compared.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub fuzzy: BTreeMap<String, Fuzzy>,
     pub steps: Vec<Step>,
@@ -47,6 +49,13 @@ pub enum Step {
     /// Pause, for example to cross a rate-limit window.
     Sleep {
         ms: u64,
+    },
+    /// Wait until the clock has just passed a multiple of `period_ms`. A fixed-window rate limiter
+    /// starts a new window on such a multiple, so the steps that follow share one window when they
+    /// finish before the next multiple.
+    Align {
+        #[serde(default = "default_align_period")]
+        period_ms: u64,
     },
     /// Write bytes to a new connection and record what comes back. For what an HTTP client would
     /// refuse to send or would correct: no `Host`, a `Content-Length` that lies, a TLS hello.
@@ -159,6 +168,10 @@ fn default_raw_timeout() -> u64 {
     2_000
 }
 
+fn default_align_period() -> u64 {
+    1_000
+}
+
 impl Scenario {
     pub fn load(path: &Path) -> Result<Self> {
         let text = std::fs::read_to_string(path)
@@ -223,6 +236,12 @@ impl Scenario {
                     Some(r.id.as_str())
                 }
                 Step::Sleep { .. } => None,
+                Step::Align { period_ms } => {
+                    if *period_ms == 0 {
+                        bail!("an align step needs a period of at least 1 ms");
+                    }
+                    None
+                }
             };
             if let Some(id) = id
                 && !ids.insert(id)
