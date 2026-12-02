@@ -2,8 +2,8 @@
 // Browser checks of slice S2 (live updates). It puts the Rust page and the old page in front of
 // one Python oracle, runs the same steps on both and compares what the rows of
 // `docs/rust-rewrite/frontend/parity-checklist.md` name: B-14, B-16, G-06, H-04 and H-06 to H-12.
-// The rows of F-040 that no table row names (the heartbeat and the replay behind the last event
-// id) have the id F-040.
+// The checks that no table row names have the id of their feature: F-040 for the heartbeat and the
+// replay behind the last event id, and F-042 for the poll that stays while a stream is open.
 //
 // Both pages reach the oracle through a proxy, and both proxies read the port of the oracle from
 // one object. A restart of the oracle changes that port, so the pages do not notice a new address.
@@ -395,8 +395,9 @@ async function tabs(env) {
 }
 
 // F-040: the server sends a heartbeat after 25 s without an event. The leader hands it to the
-// other tabs over the channel, and neither tab reads the list because of it. Each page gets its
-// own context and the two run together, so the wait is paid once.
+// other tabs over the channel, and neither tab reads the list because of it. F-042: the list is
+// still read once more 30 s after the last read. Each page gets its own context and the two run
+// together, so the wait is paid once.
 async function heartbeat(env) {
   const { pair, engine } = env;
   const watch = async (site) => {
@@ -418,6 +419,11 @@ async function heartbeat(env) {
       const beat = await waitFor(async () => (await observer.evaluate(() => window.__messages)).find(isBeat) ?? null, { timeoutMs: 40000, stepMs: 500 });
       await sleep(1700);
       if (!beat) return { found: false };
+      // A page with a stream still reads the list as a safety net, 30 s after a good read. Each
+      // tab has its own poll, and the second tab started a little later than the first.
+      const opened = rec.responses.find((item) => item.site === site && item.path === "/api/events" && item.status === 200);
+      if (opened) await sleep(Math.max(0, opened.t + 40000 - Date.now()));
+      const safety = opened ? rec.of(site, "/api/tasks", { from: opened.t + 6000, method: "GET" }).filter((item) => item.t <= opened.t + 40000).map((item) => Math.round(item.t - opened.t)) : [];
       let keys = null;
       try {
         keys = Object.keys(JSON.parse(beat.data.data)).sort();
@@ -426,7 +432,7 @@ async function heartbeat(env) {
       }
       const reads = rec.of(site, "/api/tasks", { from: beat.t - 100, method: "GET" }).filter((item) => item.t <= beat.t + 1500).length;
       const streams = rec.of(site, "/api/events").length;
-      return { found: true, keys, reads, streams };
+      return { found: true, keys, reads, streams, safety };
     } finally {
       await context.close();
     }
@@ -435,6 +441,8 @@ async function heartbeat(env) {
   const same = fresh.found && old.found && JSON.stringify(fresh.keys) === JSON.stringify(old.keys) && fresh.keys !== null && fresh.keys.length > 0;
   check(engine, "F-040", "the leader hands the heartbeat to the other tab with the same data fields", same, JSON.stringify({ fresh, old }));
   check(engine, "F-040", "no list read follows the heartbeat and one stream stays open", fresh.found && old.found && fresh.reads === 0 && old.reads === 0 && fresh.streams === 1 && old.streams === 1, JSON.stringify({ fresh, old }));
+  const late = (list) => list.length >= 1 && list.every((value) => value > 27000);
+  check(engine, "F-042", "with a stream the list is read once more about 30 s after the last read, as in the old page", fresh.found && old.found && late(fresh.safety) && late(old.safety) && fresh.safety.length === old.safety.length, JSON.stringify({ fresh: fresh.safety, old: old.safety }));
 }
 
 // A proxy between the page proxies and the oracle that ends the event streams without stopping
