@@ -2,7 +2,8 @@
 //!
 //! The vectors and the scenarios compare these routes with Python. These tests say which rule of
 //! the routes broke: the head of the answer, the replay, the token wall, the limits and the link
-//! to the task queue. The last test reads a stream over a real socket.
+//! to the task queue. The last two tests read a stream over a real socket, the second one with
+//! the client of the mcp slice.
 
 use std::net::SocketAddr;
 use std::pin::Pin;
@@ -11,6 +12,7 @@ use std::time::Duration;
 
 use ai_intervention_agent::clock::ManualClock;
 use ai_intervention_agent::config::{Config, ConfigHandle};
+use ai_intervention_agent::mcp::web_client::{Target, WebClient};
 use ai_intervention_agent::notify::manager::NotificationManager;
 use ai_intervention_agent::notify::settings::SettingsHandle;
 use ai_intervention_agent::tasks::{DEFAULT_MAX_TASKS, NewTask, TaskQueue};
@@ -513,6 +515,58 @@ async fn a_client_on_a_socket_gets_the_comment_at_once_and_each_event_as_it_is_e
     }
     state.shutdown_server();
     tokio::time::timeout(wait, server)
+        .await
+        .expect("the server stopped")
+        .expect("the server task")
+        .expect("a clean stop");
+}
+
+/// The line that the client of the mcp slice reads next, within 10 seconds.
+async fn next_line(stream: &mut ai_intervention_agent::mcp::web_client::EventStream) -> String {
+    tokio::time::timeout(Duration::from_secs(10), stream.next_line())
+        .await
+        .expect("a line came in time")
+        .expect("a readable stream")
+        .expect("the stream is still open")
+}
+
+#[tokio::test]
+async fn the_client_of_the_mcp_slice_reads_the_lines_of_a_stream() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let address = listener.local_addr().expect("address");
+    let state = AppState::for_tests_on("127.0.0.1", address.port(), Config::default());
+    let server = tokio::spawn(web::serve(state.clone(), listener));
+
+    let target = Target {
+        host: "127.0.0.1".to_owned(),
+        target_host: "127.0.0.1".to_owned(),
+        port: i64::from(address.port()),
+        base_url: format!("http://{address}"),
+        token: None,
+        timeout: Duration::from_secs(5),
+        max_retries: 0,
+    };
+    let client = WebClient::new().expect("a client");
+    let mut stream = client.events(&target).await.expect("an open stream");
+
+    assert_eq!(next_line(&mut stream).await, ": connected");
+    assert_eq!(next_line(&mut stream).await, "");
+
+    state.events.emit(
+        "config_changed",
+        &json!({ "reason": "config_file_modified", "hint": "Refresh the page." }),
+    );
+    assert_eq!(next_line(&mut stream).await, "id: 1");
+    assert_eq!(next_line(&mut stream).await, "event: config_changed");
+    assert_eq!(
+        next_line(&mut stream).await,
+        "data: {\"reason\": \"config_file_modified\", \"hint\": \"Refresh the page.\"}"
+    );
+    assert_eq!(next_line(&mut stream).await, "");
+
+    drop(stream);
+    state.shutdown_server();
+    tokio::time::timeout(Duration::from_secs(10), server)
         .await
         .expect("the server stopped")
         .expect("the server task")
