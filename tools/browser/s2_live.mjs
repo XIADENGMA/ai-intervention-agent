@@ -2,6 +2,8 @@
 // Browser checks of slice S2 (live updates). It puts the Rust page and the old page in front of
 // one Python oracle, runs the same steps on both and compares what the rows of
 // `docs/rust-rewrite/frontend/parity-checklist.md` name: B-14, B-16, G-06, H-04 and H-06 to H-12.
+// The rows of F-040 that no table row names (the heartbeat and the replay behind the last event
+// id) have the id F-040.
 //
 // Both pages reach the oracle through a proxy, and both proxies read the port of the oracle from
 // one object. A restart of the oracle changes that port, so the pages do not notice a new address.
@@ -9,10 +11,11 @@
 // Usage:
 //   node tools/browser/s2_live.mjs [--engine chromium|webkit|chromium,webkit] [--only a,b]
 //
-// The sections are start, events, gap, tabs, seen, polling, sign-in, restart and offline.
-// Prerequisites are in `tools/ui-dev/README.md`.
+// The sections are start, events, gap, tabs, heartbeat, replay, evicted, blocked, seen, polling,
+// sign-in, restart and offline. Prerequisites are in `tools/ui-dev/README.md`.
 
 import { execFile } from "node:child_process";
+import http from "node:http";
 import path from "node:path";
 import { promisify } from "node:util";
 
@@ -137,7 +140,16 @@ function record(context, pair) {
   const site = (url) => (url.startsWith(pair.fresh.base) ? "fresh" : url.startsWith(pair.old.base) ? "old" : "other");
   context.on("request", (request) => {
     const url = new URL(request.url());
-    rec.requests.push({ t: Date.now(), site: site(request.url()), method: request.method(), path: url.pathname, search: url.search });
+    const entry = { t: Date.now(), site: site(request.url()), method: request.method(), path: url.pathname, search: url.search, headers: request.headers() };
+    rec.requests.push(entry);
+    // The headers that the network layer adds (the cache mode becomes `cache-control`) come only
+    // with `allHeaders`, and a little later.
+    request.allHeaders().then(
+      (all) => {
+        entry.headers = all;
+      },
+      () => {},
+    );
   });
   context.on("response", (response) => {
     const url = new URL(response.url());
@@ -204,6 +216,29 @@ async function start(env) {
       fresh.lastIndexOf("get-feedback-prompts") < fresh.indexOf("tasks");
     check(engine, "S2-start", "the Rust page asks for the same API paths in the same order as the old page at the start", same, `rust ${JSON.stringify(fresh)} old ${JSON.stringify(old)}`);
     check(engine, "H-08", "one stream request per page", rec.of("fresh", "/api/events").length === 1 && rec.of("old", "/api/events").length === 1, `rust ${rec.of("fresh", "/api/events").length} old ${rec.of("old", "/api/events").length}`);
+
+    // The prompts answer names the config file. Both pages put the path into the field of the
+    // settings dialog and drop the key that would translate it. The oracle says what the path is.
+    const prompts = await pair.api("GET", "/api/get-feedback-prompts");
+    const expected = prompts.json && prompts.json.meta ? prompts.json.meta.config_file : null;
+    const field = (page) =>
+      page.evaluate(() => {
+        const el = document.getElementById("config-file-path");
+        return el ? { value: el.value, key: el.getAttribute("data-i18n-value") } : null;
+      });
+    const fields = { fresh: await field(both.fresh.page), old: await field(both.old.page) };
+    const filled = (view) => Boolean(view) && view.value === expected && view.key === null;
+    check(engine, "S2-start", "the prompts answer fills the config path field and drops its translation key", Boolean(expected) && filled(fields.fresh) && filled(fields.old), JSON.stringify({ expected, fresh: fields.fresh, old: fields.old }));
+
+    // The requests of this slice leave with the same headers as the ones of the old page.
+    const seen = ["accept", "accept-language", "cache-control", "pragma"];
+    const headersOf = (site, route) => {
+      const first = rec.requests.find((item) => item.site === site && item.path === route && item.method === "GET");
+      return first ? Object.fromEntries(seen.map((name) => [name, first.headers[name] ?? null])) : null;
+    };
+    const routes = ["/api/config", "/api/get-feedback-prompts", "/api/tasks"];
+    const headers = routes.map((route) => ({ route, fresh: headersOf("fresh", route), old: headersOf("old", route) }));
+    check(engine, "A-03", "the config, prompts and list requests carry the same headers as the old page", headers.every((entry) => entry.fresh && entry.old && JSON.stringify(entry.fresh) === JSON.stringify(entry.old)), JSON.stringify(headers));
   } finally {
     await context.close();
   }
@@ -305,7 +340,8 @@ async function gap(env) {
   }
 }
 
-// H-08 and H-09: two tabs, one stream, the messages between them, and the handover.
+// H-08 and H-09: two tabs, one stream, the messages between them, the handover when the leader
+// closes with a word, and the takeover when it goes without one.
 async function tabs(env) {
   const { pair, engine } = env;
   const outcome = {};
@@ -333,7 +369,17 @@ async function tabs(env) {
       const handoverMs = rec.of(site, "/api/events", { from: mark })[0]?.t - mark;
       const messages = await observer.evaluate(() => window.__messages);
       const kinds = [...new Set(messages.map((message) => message.data && message.data.kind))].sort();
-      outcome[site] = { streams, connected, handed: Boolean(handed), handoverMs, kinds, count: messages.length };
+
+      // A leader that goes without a word, as a crashed tab does, is noticed by the watchdog of
+      // the others: 5 s without a beat makes it stale, the watchdog looks every 2.5 s, and the
+      // election takes 160 ms. The tab that took over is the leader now, and a third tab joins it.
+      const third = await openPage(context, `${base}/`, { waitStarted: site === "fresh" });
+      await sleep(2500);
+      const vanished = Date.now();
+      await second.page.close();
+      const taken = await waitFor(async () => rec.of(site, "/api/events", { from: vanished }).length >= 1 && (await pillOf(third.page)) === "connected", { timeoutMs: 15000 });
+      const takeoverMs = rec.of(site, "/api/events", { from: vanished })[0]?.t - vanished;
+      outcome[site] = { streams, connected, handed: Boolean(handed), handoverMs, kinds, count: messages.length, taken: Boolean(taken), takeoverMs };
     } finally {
       await context.close();
     }
@@ -341,7 +387,294 @@ async function tabs(env) {
   const { fresh, old } = outcome;
   check(engine, "H-08", "two tabs make one stream request, and both show connected", fresh.streams === 1 && old.streams === 1 && fresh.connected.every((state) => state === "connected"), JSON.stringify({ fresh: fresh.streams, old: old.streams, pills: fresh.connected }));
   check(engine, "H-08", "closing the leader hands the stream to the other tab", fresh.handed && old.handed, `rust ${fresh.handoverMs} ms, old ${old.handoverMs} ms`);
+  // The last beat came up to 2 s before the tab went, so the silence is 3 to 5 s old when the
+  // leader turns stale, and the watchdog needs up to 2.5 s more to see it.
+  const silent = (view) => view.taken && view.takeoverMs >= 2800 && view.takeoverMs <= 10500;
+  check(engine, "H-08", "a leader that vanishes without a word is replaced after the 5 s of silence", silent(fresh) && silent(old), `rust ${fresh.takeoverMs} ms, old ${old.takeoverMs} ms`);
   check(engine, "H-09", "the channel carries the same message kinds", JSON.stringify(fresh.kinds) === JSON.stringify(old.kinds) && fresh.kinds.length > 0, `rust ${JSON.stringify(fresh.kinds)} (${fresh.count}), old ${JSON.stringify(old.kinds)} (${old.count})`);
+}
+
+// F-040: the server sends a heartbeat after 25 s without an event. The leader hands it to the
+// other tabs over the channel, and neither tab reads the list because of it. Each page gets its
+// own context and the two run together, so the wait is paid once.
+async function heartbeat(env) {
+  const { pair, engine } = env;
+  const watch = async (site) => {
+    const context = await newContext(env);
+    const rec = record(context, pair);
+    try {
+      const base = pair[site].base;
+      const observer = await context.newPage();
+      await observer.goto(`${base}/api/health`);
+      await observer.evaluate(() => {
+        window.__messages = [];
+        window.__channel = new BroadcastChannel("aiia:sse:v1");
+        window.__channel.onmessage = (event) => window.__messages.push({ t: Date.now(), data: event.data });
+      });
+      await openPage(context, `${base}/`, { waitStarted: site === "fresh" });
+      await sleep(1500);
+      await openPage(context, `${base}/`, { waitStarted: site === "fresh" });
+      const isBeat = (message) => message.data && message.data.kind === "event" && message.data.eventType === "heartbeat";
+      const beat = await waitFor(async () => (await observer.evaluate(() => window.__messages)).find(isBeat) ?? null, { timeoutMs: 40000, stepMs: 500 });
+      await sleep(1700);
+      if (!beat) return { found: false };
+      let keys = null;
+      try {
+        keys = Object.keys(JSON.parse(beat.data.data)).sort();
+      } catch {
+        keys = null;
+      }
+      const reads = rec.of(site, "/api/tasks", { from: beat.t - 100, method: "GET" }).filter((item) => item.t <= beat.t + 1500).length;
+      const streams = rec.of(site, "/api/events").length;
+      return { found: true, keys, reads, streams };
+    } finally {
+      await context.close();
+    }
+  };
+  const [fresh, old] = await Promise.all([watch("fresh"), watch("old")]);
+  const same = fresh.found && old.found && JSON.stringify(fresh.keys) === JSON.stringify(old.keys) && fresh.keys !== null && fresh.keys.length > 0;
+  check(engine, "F-040", "the leader hands the heartbeat to the other tab with the same data fields", same, JSON.stringify({ fresh, old }));
+  check(engine, "F-040", "no list read follows the heartbeat and one stream stays open", fresh.found && old.found && fresh.reads === 0 && old.reads === 0 && fresh.streams === 1 && old.streams === 1, JSON.stringify({ fresh, old }));
+}
+
+// A proxy between the page proxies and the oracle that ends the event streams without stopping
+// the oracle, and can refuse new ones. A restart ends the streams too, but then the oracle forgets
+// its event history and the numbers start again, so it cannot show a replay.
+function startCutter(target) {
+  const control = { refuse: false, open: new Set(), port: 0 };
+  const server = http.createServer((req, res) => {
+    const stream = new URL(req.url, "http://localhost").pathname === "/api/events";
+    if (stream && control.refuse) {
+      res.writeHead(503, { "content-type": "text/plain" });
+      res.end("refused");
+      return;
+    }
+    const proxied = http.request(
+      { host: "127.0.0.1", port: target.port, method: req.method, path: req.url, headers: { ...req.headers, host: `127.0.0.1:${target.port}` } },
+      (answer) => {
+        res.writeHead(answer.statusCode, answer.headers);
+        answer.pipe(res);
+        if (stream) {
+          const entry = { res, answer };
+          control.open.add(entry);
+          res.on("close", () => control.open.delete(entry));
+        }
+        answer.on("close", () => {
+          if (!answer.complete) res.destroy();
+        });
+      },
+    );
+    proxied.on("error", () => {
+      if (res.headersSent) {
+        res.destroy();
+        return;
+      }
+      res.writeHead(502);
+      res.end();
+    });
+    req.pipe(proxied);
+  });
+  control.cut = () => {
+    for (const entry of control.open) {
+      entry.res.destroy();
+      entry.answer.destroy();
+    }
+  };
+  return new Promise((resolve) => {
+    server.listen(0, "127.0.0.1", () => {
+      control.port = server.address().port;
+      control.close = () => {
+        control.cut();
+        server.close();
+      };
+      resolve(control);
+    });
+  });
+}
+
+// The id that a stream request asks after, read from its query.
+const idOf = (search) => {
+  const match = /^\?last_event_id=(\d+)$/.exec(search || "");
+  return match ? Number(match[1]) : null;
+};
+
+// F-040: the page keeps the id of the last task event, and the next stream asks for what came
+// after it (`last_event_id` in the address). The oracle stays up, so it keeps its history and
+// replays the task that came while the stream was down. The proof that the page took the replayed
+// event is the id in the address of the stream after the next cut: it is the newer one.
+async function replay(env) {
+  const { pair, engine } = env;
+  const cutter = await startCutter(pair.backend);
+  const view = { fresh: await startProxy(cutter), old: await startProxy(cutter) };
+  view.fresh.state.shells.set("auto", makeShell(pair.rendered.html, pair.rendered.csp, pair.version));
+  const context = await newContext(env);
+  const rec = record(context, view);
+  const askedAfter = (site, from) => rec.of(site, "/api/events", { from }).map((item) => item.search);
+  try {
+    const both = await openBoth(context, view);
+    await waitFor(bothConnected(both.fresh, both.old), { timeoutMs: 8000 });
+    await sleep(1000);
+    const stamp = Date.now();
+    await pair.createTask(`rp-${stamp}-a`);
+    await sleep(1500);
+
+    // The stream breaks and the next ones are refused. A task comes in while the pages are away.
+    const cutAt = Date.now();
+    cutter.refuse = true;
+    cutter.cut();
+    await sleep(600);
+    await pair.createTask(`rp-${stamp}-b`);
+    await sleep(2200);
+    cutter.refuse = false;
+    const back = await waitFor(bothConnected(both.fresh, both.old), { timeoutMs: 20000 });
+    await sleep(1500);
+    const first = { fresh: askedAfter("fresh", cutAt), old: askedAfter("old", cutAt) };
+    const idA = { fresh: idOf(first.fresh[0]), old: idOf(first.old[0]) };
+    const idLast = { fresh: idOf(first.fresh.at(-1)), old: idOf(first.old.at(-1)) };
+    check(engine, "F-040", "after the cut both pages are connected again", back);
+    check(engine, "F-040", "every stream request after the cut names the id of the last task event", idA.fresh !== null && idA.fresh === idA.old && idLast.fresh === idA.fresh && idLast.old === idA.old, JSON.stringify({ fresh: first.fresh, old: first.old }));
+
+    // The next cut shows which id each page holds after the replay.
+    const secondCut = Date.now();
+    cutter.cut();
+    const asked = await waitFor(() => askedAfter("fresh", secondCut).length >= 1 && askedAfter("old", secondCut).length >= 1, { timeoutMs: 15000 });
+    const next = { fresh: askedAfter("fresh", secondCut), old: askedAfter("old", secondCut) };
+    const idB = { fresh: idOf(next.fresh[0]), old: idOf(next.old[0]) };
+    const newer = Boolean(asked) && idB.fresh !== null && idB.fresh === idB.old && idA.fresh !== null && idB.fresh > idA.fresh;
+    check(engine, "F-040", "the page takes the id of the replayed event, as the old page does", newer, JSON.stringify({ before: idA, after: idB }));
+  } finally {
+    await context.close();
+    cutter.close();
+    view.fresh.close();
+    view.old.close();
+  }
+}
+
+// H-07 and F-040 against the real oracle. It keeps the last 128 events. A page that asks after an
+// id older than the oldest event it has kept gets `gap_warning` first and then the oldest 63 events
+// it has kept (the queue of a stream holds 64). The pages stay away while more events than that
+// pass. A switch between two tasks makes two events, and a new task with its answer makes about
+// two more. A route allows 60 calls a minute, so the events come from three routes.
+async function evicted(env) {
+  const { pair, engine } = env;
+  const cutter = await startCutter(pair.backend);
+  const view = { fresh: await startProxy(cutter), old: await startProxy(cutter) };
+  view.fresh.state.shells.set("auto", makeShell(pair.rendered.html, pair.rendered.csp, pair.version));
+  const context = await newContext(env);
+  const rec = record(context, view);
+  const askedAfter = (site, from) => rec.of(site, "/api/events", { from }).map((item) => item.search);
+  const stats = async () => (await pair.api("GET", "/api/system/sse-stats")).json ?? {};
+  // A call that the oracle answers with 429 waits for the next window and tries again.
+  const retried = async (call) => {
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      const status = await call();
+      if (status !== 429) return status;
+      await sleep(1000);
+    }
+    return 429;
+  };
+  const post = (route, body) => retried(async () => (await fetch(`http://127.0.0.1:${pair.backend.port}${route}`, { method: "POST", body })).status);
+  const create = (id) => retried(async () => (await pair.createTask(id)).status);
+  const answer = (id) => {
+    const form = new FormData();
+    form.set("feedback_text", "done");
+    form.set("selected_options", "[]");
+    return post(`/api/tasks/${id}/submit`, form);
+  };
+  try {
+    const both = await openBoth(context, view);
+    await waitFor(bothConnected(both.fresh, both.old), { timeoutMs: 8000 });
+    await sleep(1000);
+    const stamp = Date.now();
+    const [one, two] = [`ev-${stamp}-a`, `ev-${stamp}-b`];
+    await create(one);
+    await create(two);
+    await sleep(1500);
+    const before = await stats();
+    const cutAt = Date.now();
+    cutter.refuse = true;
+    cutter.cut();
+    await sleep(600);
+
+    let rounds = 0;
+    let latest = before.latest_event_id;
+    while (latest - before.latest_event_id < 140 && rounds < 70) {
+      await post(`/api/tasks/${rounds % 2 ? one : two}/activate`);
+      if (rounds % 2 === 0) {
+        const id = `ev-${stamp}-c${rounds}`;
+        await create(id);
+        await answer(id);
+      }
+      rounds += 1;
+      if (rounds % 8 === 0) latest = (await stats()).latest_event_id;
+      await sleep(100);
+    }
+    const sent = await stats();
+    cutter.refuse = false;
+    const back = await waitFor(bothConnected(both.fresh, both.old), { timeoutMs: 25000 });
+    await sleep(2500);
+    const reached = await stats();
+    const asks = { fresh: askedAfter("fresh", cutAt), old: askedAfter("old", cutAt) };
+
+    const events = sent.latest_event_id - before.latest_event_id;
+    const warnings = reached.gap_warnings_emitted - before.gap_warnings_emitted;
+    const lastIds = [asks.fresh.at(-1), asks.old.at(-1)].map(idOf);
+    check(engine, "H-07", "a stream that asks after an evicted id gets the gap warning from the oracle", back && events > 128 && warnings === 2 && lastIds.every((id) => id === before.latest_event_id), JSON.stringify({ events, rounds, warnings, history: reached.history_size, asked: lastIds, before: before.latest_event_id }));
+
+    const readsOf = (site) => {
+      const open = rec.responses.find((item) => item.site === site && item.path === "/api/events" && item.status === 200 && item.t >= cutAt);
+      return open ? rec.of(site, "/api/tasks", { from: open.t - 20, method: "GET" }).filter((item) => item.t <= open.t + 2000).length : null;
+    };
+    const reads = { fresh: readsOf("fresh"), old: readsOf("old") };
+    const few = (count) => count !== null && count >= 1 && count <= 4;
+    check(engine, "H-07", "after the warning and the replay each page reads the list a few times, as the old page does", few(reads.fresh) && few(reads.old) && Math.abs(reads.fresh - reads.old) <= 1, JSON.stringify(reads));
+
+    // The next cut shows the id that each page holds. It is the id of the last replayed event,
+    // not the newest one, because the oracle replays from the oldest event that it kept.
+    const secondCut = Date.now();
+    cutter.cut();
+    const asked = await waitFor(() => askedAfter("fresh", secondCut).length >= 1 && askedAfter("old", secondCut).length >= 1, { timeoutMs: 15000 });
+    const held = { fresh: idOf(askedAfter("fresh", secondCut)[0]), old: idOf(askedAfter("old", secondCut)[0]) };
+    const expected = reached.latest_event_id - reached.history_size + 1 + 62;
+    check(engine, "F-040", "after a gap each page holds the id of the last event that the oracle replayed", Boolean(asked) && held.fresh === expected && held.old === expected, JSON.stringify({ held, expected }));
+  } finally {
+    await context.close();
+    cutter.close();
+    view.fresh.close();
+    view.old.close();
+  }
+}
+
+// H-10 as the row words it: the network refuses the stream. The page still opens a stream, which
+// fails at once, so it polls the list while it tries again. Each failed attempt starts the poll
+// over at once, so the reads do not come at an even pace. The two pages are compared on the
+// attempts, on the number of reads and on the badge.
+async function blocked(env) {
+  const { pair, engine } = env;
+  const context = await newContext(env);
+  await context.route("**/api/events*", (route) => route.abort());
+  const rec = record(context, pair);
+  try {
+    const mark = Date.now();
+    const both = await openBoth(context, pair);
+    await sleep(Math.max(0, 19000 - (Date.now() - mark)));
+    const views = {};
+    for (const [site, page] of [["fresh", both.fresh.page], ["old", both.old.page]]) {
+      const attempts = rec.requests.filter((item) => item.site === site && item.path === "/api/events" && item.t >= mark).map((item) => item.t);
+      // The pages start at different times, so the reads are counted from the first attempt.
+      const reads = rec.of(site, "/api/tasks", { from: attempts[0] - 50, method: "GET" }).filter((item) => item.t <= attempts[0] + 14000);
+      views[site] = { gaps: gaps(attempts), reads: reads.length, states: sequence((await watched(page)).pills) };
+    }
+    const { fresh, old } = views;
+    const nominal = [1000, 2000, 4000];
+    const early = (list) => list.length >= nominal.length && nominal.every((value, at) => near(list[at], value, TOLERANCE_MS + 250));
+    const capped = (list) => list.slice(nominal.length).every((value) => near(value, 5000, TOLERANCE_MS + 250));
+    check(engine, "H-10", "with the stream refused the attempts come after 1 s, 2 s, 4 s and then every 5 s", early(fresh.gaps) && early(old.gaps) && capped(fresh.gaps) && capped(old.gaps), JSON.stringify({ fresh: fresh.gaps.map(Math.round), old: old.gaps.map(Math.round) }));
+    check(engine, "H-10", "with the stream refused the list is read as often as the old page reads it", fresh.reads >= 5 && Math.abs(fresh.reads - old.reads) <= 1, JSON.stringify({ rust: fresh.reads, old: old.reads }));
+    check(engine, "H-10", "with the stream refused the badge goes to reconnecting and then to disconnected", JSON.stringify(fresh.states) === JSON.stringify(old.states) && fresh.states.includes("reconnecting") && fresh.states.at(-1) === "disconnected", JSON.stringify({ rust: fresh.states, old: old.states }));
+  } finally {
+    await context.close();
+  }
 }
 
 // B-14 and B-16: what the page keeps about the tasks it has shown.
@@ -600,7 +933,7 @@ async function offline(env) {
   }
 }
 
-const SECTIONS = { start, events, gap, tabs, seen, polling, "sign-in": signIn, restart, offline };
+const SECTIONS = { start, events, gap, tabs, heartbeat, replay, evicted, blocked, seen, polling, "sign-in": signIn, restart, offline };
 
 async function main() {
   const playwright = loadPlaywright();
