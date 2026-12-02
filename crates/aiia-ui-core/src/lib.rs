@@ -11,4 +11,5 @@ pub mod drafts;
 pub mod intl;
 pub mod jscompat;
 pub mod shortcuts;
+pub mod slash;
 pub mod storage;
