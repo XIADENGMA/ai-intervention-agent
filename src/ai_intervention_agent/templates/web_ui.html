@@ -86,7 +86,7 @@
       href="/static/css/prism.css?v={{ prism_css_version }}"
       as="style"
     />
-    <link
+{% if not wasm_ui %}    <link
       rel="preload"
       href="/static/js/app.js?v={{ app_version }}"
       as="script"
@@ -106,7 +106,7 @@
       href="/static/js/state.js?v={{ state_js_version }}"
       as="script"
     />
-    <link
+{% endif %}    <link
       rel="preload"
       href="/static/js/marked.js?v={{ marked_js_version }}"
       as="script"
@@ -2351,7 +2351,7 @@
       </div>
     </div>
 
-    <script
+{% if not wasm_ui %}    <script
       defer
       src="/static/js/validation-utils.js?v={{ validation_utils_version }}"
       nonce="{{ csp_nonce }}"
@@ -2399,7 +2399,7 @@
       src="/static/js/i18n.js?v={{ i18n_js_version }}"
       nonce="{{ csp_nonce }}"
     ></script>
-    {% if inline_locale_json %}
+{% endif %}    {% if inline_locale_json %}
     <script defer nonce="{{ csp_nonce }}">
       window._AIIA_INLINE_LOCALE_LANG = {{ html_lang|tojson }};
       window._AIIA_INLINE_LOCALE = {{ inline_locale_json.replace('<', '\\u003c')|safe }};
@@ -2431,7 +2431,8 @@
       });
     </script>
 
-    <script
+{% if wasm_ui %}    <script type="module" src="/static/js/wasm/boot.js?v={{ wasm_version }}" nonce="{{ csp_nonce }}"></script>
+{% else %}    <script
       defer
       src="/static/js/notification-manager.js?v={{ notification_manager_version }}"
       nonce="{{ csp_nonce }}"
@@ -2524,5 +2525,5 @@
       src="/static/js/tri-state-panel-bootstrap.js?v={{ tri_state_panel_bootstrap_version }}"
       nonce="{{ csp_nonce }}"
     ></script>
-  </body>
+{% endif %}  </body>
 </html>
