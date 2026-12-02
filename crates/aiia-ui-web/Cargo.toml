@@ -57,6 +57,7 @@ features = [
   "Request",
   "RequestCache",
   "RequestInit",
+  "ResizeObserver",
   "Response",
   "Selection",
   "Storage",
