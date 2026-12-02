@@ -17,6 +17,7 @@ pub mod registry;
 pub mod seams;
 pub mod state;
 pub mod status;
+pub mod theme;
 
 pub use app_ctx::{AppCtx, Env, Handles};
 
