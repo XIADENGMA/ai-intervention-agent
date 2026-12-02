@@ -50,6 +50,8 @@ comrak = { version = "1.2", default-features = false }
 getrandom = "0.4"
 indexmap = "2"
 regex = "1"
+# `access(2)` for the executable check of `shutil.which`, without `unsafe`.
+rustix = { version = "1", default-features = false, features = ["fs", "std"] }
 scraper = "0.29"
 sha2 = "0.11"
 flate2 = "1"

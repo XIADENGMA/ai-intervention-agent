@@ -32,6 +32,7 @@ pub mod routes;
 pub mod settings;
 pub mod sse;
 pub mod state;
+pub mod system_host;
 pub mod tls;
 pub mod urlsplit;
 
