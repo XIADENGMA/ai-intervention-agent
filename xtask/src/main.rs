@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-use aiia_contract::{Layout, coverage, suite};
+use aiia_contract::{Layout, coverage, mcp, suite};
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 
@@ -40,6 +40,28 @@ enum Contract {
         #[arg(long, env = "AIIA_CANDIDATE_BIN")]
         binary: Option<PathBuf>,
     },
+    /// Run the MCP scenarios against the Python server and write the golden files.
+    McpRecord {
+        /// Only scenarios whose name contains one of these words.
+        filter: Vec<String>,
+        /// Include the scenarios that take many seconds.
+        #[arg(long)]
+        slow: bool,
+    },
+    /// Run the MCP scenarios against the Rust binary and compare with the golden files.
+    McpVerify {
+        /// Only scenarios whose name contains one of these words.
+        filter: Vec<String>,
+        /// Show the differences of pending scenarios too.
+        #[arg(long, short)]
+        verbose: bool,
+        /// Include the scenarios that take many seconds.
+        #[arg(long)]
+        slow: bool,
+        /// Use this binary instead of building `ai-intervention-agent`.
+        #[arg(long, env = "AIIA_CANDIDATE_BIN")]
+        binary: Option<PathBuf>,
+    },
     /// Show which routes of the oracle the golden files exercise.
     Coverage,
     /// Dump the oracle's route table to contract/routes.json.
@@ -55,6 +77,13 @@ fn main() -> Result<()> {
             verbose,
             binary,
         }) => verify(&filter, verbose, binary)?,
+        Task::Contract(Contract::McpRecord { filter, slow }) => mcp_record(&filter, slow)?,
+        Task::Contract(Contract::McpVerify {
+            filter,
+            verbose,
+            slow,
+            binary,
+        }) => mcp_verify(&filter, verbose, slow, binary)?,
         Task::Contract(Contract::Coverage) => show_coverage()?,
         Task::Contract(Contract::Routes) => dump_routes()?,
     }
@@ -101,6 +130,50 @@ fn verify(filter: &[String], verbose: bool, binary: Option<PathBuf>) -> Result<(
     print!("{}", report.render(verbose));
     if !report.ok() {
         bail!("contract verification failed");
+    }
+    Ok(())
+}
+
+fn mcp_record(filter: &[String], slow: bool) -> Result<()> {
+    let layout = Layout::discover()?;
+    let scenarios = layout.load_mcp_scenarios(filter, slow)?;
+    let results = mcp::suite::record_all(&layout, &scenarios, suite::default_jobs());
+    let mut failed = 0;
+    for (name, result) in results {
+        match result {
+            Ok(()) => println!("recorded {name}"),
+            Err(err) => {
+                failed += 1;
+                println!(
+                    "FAILED   {name}\n    {}",
+                    format!("{err:#}").replace('\n', "\n    ")
+                );
+            }
+        }
+    }
+    if failed > 0 {
+        bail!("{failed} MCP scenarios did not record");
+    }
+    Ok(())
+}
+
+fn mcp_verify(filter: &[String], verbose: bool, slow: bool, binary: Option<PathBuf>) -> Result<()> {
+    let layout = Layout::discover()?;
+    let binary = match binary {
+        Some(b) => b,
+        None => build_binary(&layout)?,
+    };
+    let scenarios = layout.load_mcp_scenarios(filter, slow)?;
+    let report = mcp::suite::verify_all(
+        &layout,
+        &binary,
+        &scenarios,
+        suite::default_jobs(),
+        filter.is_empty() && slow,
+    )?;
+    print!("{}", report.render(verbose));
+    if !report.ok() {
+        bail!("MCP contract verification failed");
     }
     Ok(())
 }

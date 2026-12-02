@@ -1,0 +1,41 @@
+{
+  "name": "mcp_call_cancel_unknown",
+  "about": "Cancelling a request that does not exist changes nothing.",
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "send",
+      "id": "cancel_unknown",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/cancelled",
+        "params": {
+          "requestId": 999
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "cancel_bad",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/cancelled",
+        "params": {}
+      }
+    },
+    {
+      "op": "settle",
+      "id": "quiet",
+      "ms": 400
+    },
+    {
+      "op": "send",
+      "id": "ping",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "ping"
+      }
+    }
+  ]
+}

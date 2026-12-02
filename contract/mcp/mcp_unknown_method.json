@@ -1,0 +1,146 @@
+{
+  "name": "mcp_unknown_method",
+  "about": "Unknown methods, known methods the server does not offer, and notifications it ignores.",
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "send",
+      "id": "unknown",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "nope/nope"
+      }
+    },
+    {
+      "op": "send",
+      "id": "unknown_with_params",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "nope/nope",
+        "params": {
+          "a": 1
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "unknown_notification",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "nope/notification",
+        "params": {
+          "a": 1
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "prompts_get",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "prompts/get",
+        "params": {
+          "name": "x"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "prompts_get_no_name",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "prompts/get",
+        "params": {}
+      }
+    },
+    {
+      "op": "send",
+      "id": "subscribe",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "resources/subscribe",
+        "params": {
+          "uri": "aiia://server/info"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "unsubscribe",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "resources/unsubscribe",
+        "params": {
+          "uri": "aiia://server/info"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "complete",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "completion/complete",
+        "params": {}
+      }
+    },
+    {
+      "op": "send",
+      "id": "set_level_bad",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 17,
+        "method": "logging/setLevel",
+        "params": {
+          "level": "loud"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "set_level_missing",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 18,
+        "method": "logging/setLevel",
+        "params": {}
+      }
+    },
+    {
+      "op": "send",
+      "id": "set_level",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 19,
+        "method": "logging/setLevel",
+        "params": {
+          "level": "info"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "roots_changed",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/roots/list_changed"
+      }
+    },
+    {
+      "op": "send",
+      "id": "ping",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 20,
+        "method": "ping"
+      }
+    }
+  ]
+}

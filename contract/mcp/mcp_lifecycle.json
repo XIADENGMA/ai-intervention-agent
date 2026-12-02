@@ -1,0 +1,78 @@
+{
+  "name": "mcp_lifecycle",
+  "about": "Before initialize only ping is answered. After initialize, requests are answered at once, without waiting for notifications/initialized.",
+  "web_ui": "absent",
+  "handshake": false,
+  "steps": [
+    {
+      "op": "send",
+      "id": "tools_list_early",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/list"
+      }
+    },
+    {
+      "op": "send",
+      "id": "ping_early",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "ping"
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialize",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "contract",
+            "version": "1"
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "tools_list_before_initialized",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/list"
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialized",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "op": "send",
+      "id": "tools_list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "tools/list"
+      }
+    },
+    {
+      "op": "send",
+      "id": "ping",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "ping"
+      }
+    }
+  ]
+}

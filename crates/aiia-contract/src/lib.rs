@@ -17,6 +17,7 @@
 pub mod compare;
 pub mod coverage;
 pub mod exec;
+pub mod mcp;
 pub mod scenario;
 pub mod server;
 pub mod suite;
@@ -174,7 +175,7 @@ pub fn run_once(layout: &Layout, target: &Target, scenario: &Scenario) -> Result
 
 /// The last commit that touched the oracle's source, for the golden file's label.
 /// It stays the same while the source stays the same, so re-recording changes no label.
-fn source_revision(src: &Path) -> String {
+pub(crate) fn source_revision(src: &Path) -> String {
     std::process::Command::new("git")
         .arg("-C")
         .arg(src)

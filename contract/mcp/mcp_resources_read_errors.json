@@ -1,0 +1,76 @@
+{
+  "name": "mcp_resources_read_errors",
+  "about": "resources/read with an unknown or malformed uri.",
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "send",
+      "id": "unknown",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "resources/read",
+        "params": {
+          "uri": "aiia://nothing"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "empty",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "resources/read",
+        "params": {
+          "uri": ""
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "number",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "resources/read",
+        "params": {
+          "uri": 5
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "no_params",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "resources/read"
+      }
+    },
+    {
+      "op": "send",
+      "id": "extra_path",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "resources/read",
+        "params": {
+          "uri": "aiia://server/info/extra"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "other_scheme",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "resources/read",
+        "params": {
+          "uri": "file:///etc/hosts"
+        }
+      }
+    }
+  ]
+}

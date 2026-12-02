@@ -1,0 +1,95 @@
+{
+  "name": "mcp_tool_unknown",
+  "about": "tools/call with a tool that does not exist, and with params that are wrong.",
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "send",
+      "id": "unknown",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "arguments": {}
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "no_params",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call"
+      }
+    },
+    {
+      "op": "send",
+      "id": "no_name",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/call",
+        "params": {
+          "arguments": {}
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "name_number",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "tools/call",
+        "params": {
+          "name": 5,
+          "arguments": {}
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "arguments_list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": []
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "arguments_text",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "arguments": "x"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "meta_token_bad",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "_meta": {
+            "progressToken": 1.5
+          }
+        }
+      }
+    }
+  ]
+}

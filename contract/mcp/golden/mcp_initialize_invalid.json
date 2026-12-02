@@ -1,0 +1,267 @@
+{
+  "scenario": "mcp_initialize_invalid",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "no_params",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for InitializeRequest\nparams\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': ... 'method': 'initialize'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "empty_params",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "initialize",
+        "params": {}
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 2,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 3 validation errors for InitializeRequest\nparams.capabilities\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nparams.clientInfo\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nparams.protocolVersion\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "version_number",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": 5,
+          "capabilities": {},
+          "clientInfo": {
+            "name": "c",
+            "version": "1"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 3,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for InitializeRequest\nparams.protocolVersion\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "capabilities_text",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": "x",
+          "clientInfo": {
+            "name": "c",
+            "version": "1"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 4,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for InitializeRequest\nparams.capabilities\n  Input should be a valid dictionary or instance of ClientCapabilities [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "no_client_info",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {}
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 5,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for InitializeRequest\nparams.clientInfo\n  Field required [type=missing, input_value={'protocolVersion': '2025...18', 'capabilities': {}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "client_info_text",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {},
+          "clientInfo": "c"
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 6,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for InitializeRequest\nparams.clientInfo\n  Input should be a valid dictionary or instance of Implementation [type=model_type, input_value='c', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "client_info_gaps",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {},
+          "clientInfo": {}
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 2 validation errors for InitializeRequest\nparams.clientInfo.name\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nparams.clientInfo.version\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "params_list",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "method": "initialize",
+        "params": []
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "params_list_quiet",
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "valid",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "contract",
+            "version": "1"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 9,
+          "result": {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "subscribe": false,
+                "listChanged": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "serverInfo": {
+              "name": "AI Intervention Agent MCP",
+              "version": "1.9.2",
+              "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+              "icons": [
+                {
+                  "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "32x32"
+                  ]
+                },
+                {
+                  "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "192x192"
+                  ]
+                },
+                {
+                  "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "512x512"
+                  ]
+                },
+                {
+                  "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                  "mimeType": "image/svg+xml",
+                  "sizes": [
+                    "any"
+                  ]
+                }
+              ]
+            },
+            "instructions": "本 MCP 服务只提供一个工具 `interactive_feedback`。它通过 Web UI 向人类用户请求澄清、决策或签收。\n\n**适合调用的场景**：\n1. 需求不明确，需要在继续前向用户确认。\n2. 存在多种方案，需要用户挑选。\n3. 方案 / 策略发生变更，需要用户显式批准。\n4. 即将宣布任务完成，需要最终确认。\n\n**不适合调用的场景**：\n- 你能基于现有上下文自行回答的问题。\n- 不需要人类决策的常规进度更新。\n\n**行为约定**：\n- 开放世界工具（与真人交互，可能推送通知）。\n- 非破坏性（不会修改源代码 / git / 数据库）。\n- 非幂等（每次调用都会创建一个新的反馈任务）。\n- 阻塞直到用户提交、自动回复倒计时结束或后端超时。\n\n用户可以附上文字、选项和图片。返回值是 MCP 内容块（text 和 image）的列表。"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

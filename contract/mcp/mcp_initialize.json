@@ -1,0 +1,42 @@
+{
+  "name": "mcp_initialize",
+  "about": "The initialize answer holds the protocol version, the capabilities, the server info and the instructions. A ping works afterwards.",
+  "web_ui": "absent",
+  "handshake": false,
+  "steps": [
+    {
+      "op": "send",
+      "id": "initialize",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "contract",
+            "version": "1"
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialized",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "op": "send",
+      "id": "ping",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "ping"
+      }
+    }
+  ]
+}
