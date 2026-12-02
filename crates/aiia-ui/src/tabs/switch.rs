@@ -23,6 +23,16 @@ use crate::host::Host;
 use crate::one_shots::{OneShots, Shot};
 use crate::state::TaskId;
 
+/// How `console.error` prints what the server gave as the reason: a string as it is, nothing as
+/// `undefined`.
+fn console_text(reason: Option<&Value>) -> String {
+    match reason {
+        None => "undefined".to_owned(),
+        Some(Value::String(text)) => text.clone(),
+        Some(other) => other.to_string(),
+    }
+}
+
 /// What a switch does to the page outside the tab bar.
 pub trait SwitchPage {
     /// `window.dispatchEvent(new CustomEvent(name, { detail: { taskId } }))`. The events go to
@@ -179,10 +189,9 @@ impl Inner {
                     Ok(data) => {
                         let accepted = data.get("success").is_some_and(truthy);
                         if !accepted {
-                            let reason = data.get("error").map(ToString::to_string);
                             inner.page.log_error(&format!(
                                 "Activate task failed: {}",
-                                reason.unwrap_or_default()
+                                console_text(data.get("error"))
                             ));
                         }
                         accepted
@@ -394,8 +403,30 @@ mod tests {
                 .filter(|call| *call == "read_after_failed_switch")
                 .count();
             assert_eq!(reads, 1);
-            assert_eq!(rig.page.errors.all().len(), 1);
+            assert_eq!(rig.page.errors.all(), ["Activate task failed: no"]);
         });
+    }
+
+    #[test]
+    fn the_console_says_what_the_server_gave_as_the_reason_as_the_old_page_prints_it() {
+        let cases = [
+            (r#"{"success":false,"error":"no"}"#, "no"),
+            (r#"{"success":false}"#, "undefined"),
+            (r#"{"success":false,"error":null}"#, "null"),
+            (r#"{"success":false,"error":7}"#, "7"),
+        ];
+        for (body, printed) in cases {
+            with_rig(|rig| {
+                rig.handles.http.answer("/api/tasks/b/activate", 400, body);
+                click(&rig, "b");
+                rig.handles.settle();
+                assert_eq!(
+                    rig.page.errors.all(),
+                    [format!("Activate task failed: {printed}")],
+                    "{body}"
+                );
+            });
+        }
     }
 
     #[test]
