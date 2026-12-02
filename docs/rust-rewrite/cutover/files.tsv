@@ -97,7 +97,7 @@ src/ai_intervention_agent/sounds/*	page-sound	keep	notification sounds; rust-emb
 src/ai_intervention_agent/templates/web_ui.html	page-template	rewrite	script tags of the old page change to the WASM loader (`wasm_ui` switch); ids and classes stay. The `pages_index_*` goldens change with it	src/ai_intervention_agent/templates/web_ui.html (switch from tools/golden/ui_template_switch.py)
 src/ai_intervention_agent/templates/*.html	page-template	keep	standalone page rendered by the Rust engine; rust-embed reads `templates/` by path; `sign_in` and `not_found` also have identical copies under `web/templates/`	none
 scripts/README.md	docs	rewrite	index of scripts; it lists scripts that go and names Python tools	none
-scripts/ci_gate.py	script	remove	runs uv sync, ruff, ty, i18n checks, docs check, version check, minify, pytest and the VS Code check in one go; reads the Python package	`.github/workflows/test.yml` jobs; see ci.md
+scripts/ci_gate.py	script	remove	runs uv sync, ruff, ty, i18n checks, docs check, version check, minify, pytest and the VS Code check in one go; reads the Python package	the jobs of `.github/workflows/test.yml` (see `ci.md`)
 scripts/run_coverage.sh	script	remove	pytest coverage report for the Python package	none
 scripts/generate_docs.py	script	remove	builds `docs/api*` from Python docstrings; imports nothing but reads `src/ai_intervention_agent`	none; `cargo doc` if wanted
 scripts/silent_failure_audit.py	script	remove	counts `except Exception: pass` in `src/ai_intervention_agent` against `tests/data/silent_failure_baseline_r120.json`	cargo clippy

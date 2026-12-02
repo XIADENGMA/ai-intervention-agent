@@ -9,13 +9,15 @@ Run from anywhere. The repository is found from the location of this file.
     python tools/cutover/run.py seal
     python tools/cutover/run.py stats
     python tools/cutover/run.py files-check
+    python tools/cutover/run.py docs
 
 `tests` writes `docs/rust-rewrite/cutover/tests.tsv`. It guesses the class, the subject and
 the coverage of every test file, then lays the judgments of `judgments.tsv` over the guesses.
 It never changes `judgments.tsv`. `stale` lists the judgments that new evidence or a new test
 count may have overtaken. `seal` records the evidence that exists now, after a review.
 `files-check` reads `files.tsv` and fails when a tracked file outside `tests/` has no row, or
-when a row matches no file.
+when a row matches no file. `docs` reads `files.tsv`, `tests.tsv`, `docs-rules.tsv` and
+`docs-skip.tsv`, scans the user-facing documents and writes `docs.md`.
 """
 
 from __future__ import annotations
@@ -27,6 +29,7 @@ from collections import Counter
 from pathlib import Path
 
 import collect
+import docs_scan
 import evidence
 import features
 import files as files_module
@@ -162,6 +165,27 @@ def cmd_files_check(args: argparse.Namespace) -> int:
     return 0 if report.clean else 1
 
 
+def cmd_docs(args: argparse.Namespace) -> int:
+    out = ROOT / args.out
+    index = repo_index.load(ROOT)
+    rules = files_module.load(out / "files.tsv")
+    resolver = docs_scan.Resolver(index, rules, read_table(out / "tests.tsv"))
+    found = docs_scan.scan(
+        ROOT,
+        index,
+        resolver,
+        docs_scan.load_rules(out / "docs-rules.tsv"),
+        docs_scan.load_skips(out / "docs-skip.tsv"),
+    )
+    path = out / "docs.md"
+    path.write_text(docs_scan.render(found, index), encoding="utf-8")
+    files = {item.file for item in found}
+    print(
+        f"wrote {path.relative_to(ROOT)}: {len(found)} statements in {len(files)} files"
+    )
+    return 0
+
+
 def print_stats(table: list[rows_module.Row]) -> None:
     """Print the counts that the report of the inventory quotes."""
     by_class: Counter[str] = Counter()
@@ -204,6 +228,7 @@ def main(argv: list[str] | None = None) -> int:
         ("seal", cmd_seal),
         ("stats", cmd_stats),
         ("files-check", cmd_files_check),
+        ("docs", cmd_docs),
     ):
         command = sub.add_parser(name)
         command.set_defaults(func=func)
