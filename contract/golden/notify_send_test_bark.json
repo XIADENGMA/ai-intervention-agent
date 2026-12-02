@@ -1,0 +1,924 @@
+{
+  "scenario": "notify_send_test_bark",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "reply_400",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "body": {
+          "bark_url": "<var:bark_url>",
+          "bark_device_key": "key-400"
+        }
+      },
+      "response": {
+        "status": 500,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "Could not send the Bark push: (HTTP 400) {'code': 400, 'message': 'device key not found'}",
+            "status": "error"
+          }
+        }
+      }
+    },
+    {
+      "step": "reply_500_in_chinese",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "headers": {
+          "Accept-Language": "zh-CN,zh;q=0.9"
+        },
+        "body": {
+          "bark_url": "<var:bark_url>",
+          "bark_device_key": "key-500"
+        }
+      },
+      "response": {
+        "status": 500,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "Bark 推送发送失败：(HTTP 500) upstream is down",
+            "status": "error"
+          }
+        }
+      }
+    },
+    {
+      "step": "reply_is_not_json",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "body": {
+          "bark_url": "<var:bark_url>",
+          "bark_device_key": "key-text"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "Test push sent. Look at your iPhone.",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "reply_is_empty",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "body": {
+          "bark_url": "<var:bark_url>",
+          "bark_device_key": "key-empty"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "Test push sent. Look at your iPhone.",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "reply_code_is_not_200",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "body": {
+          "bark_url": "<var:bark_url>",
+          "bark_device_key": "key-code"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "Test push sent. Look at your iPhone.",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "connection_closed",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "body": {
+          "bark_url": "<var:bark_url>",
+          "bark_device_key": "key-closed"
+        }
+      },
+      "response": {
+        "status": 500,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "Could not send the Bark push. Check your Bark settings.",
+            "status": "error"
+          }
+        }
+      }
+    },
+    {
+      "step": "connection_refused",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "body": {
+          "bark_url": "<var:bark_dead_url>",
+          "bark_device_key": "key-refused"
+        }
+      },
+      "response": {
+        "status": 500,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "Could not send the Bark push. Check your Bark settings.",
+            "status": "error"
+          }
+        }
+      }
+    },
+    {
+      "step": "ok_minimal",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "body": {
+          "bark_url": "<var:bark_url>",
+          "bark_device_key": "key-minimal"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "Test push sent. Look at your iPhone.",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "ok_url_action",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "body": {
+          "bark_url": "<var:bark_url>",
+          "bark_device_key": "key-url",
+          "bark_action": "url",
+          "bark_icon": "https://example.test/icon.png"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "Test push sent. Look at your iPhone.",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "ok_all_options",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "body": {
+          "bark_url": "<var:bark_url>",
+          "bark_device_key": "key-options",
+          "bark_action": "url",
+          "bark_url_template": "{base_url}/open?id={task_id}",
+          "bark_level": "critical",
+          "bark_volume": 7,
+          "bark_sound": "minuet",
+          "bark_call": true,
+          "bark_group": "contract",
+          "bark_is_archive": "always",
+          "bark_ttl": 3600,
+          "bark_subtitle": "self-test",
+          "bark_image": "https://example.test/pic.png",
+          "bark_markdown": true,
+          "bark_retract": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "Test push sent. Look at your iPhone.",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "ok_in_chinese",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "headers": {
+          "Accept-Language": "zh-CN,zh;q=0.9"
+        },
+        "body": {
+          "bark_url": "<var:bark_url>",
+          "bark_device_key": "key-chinese"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "测试推送已发送，请在 iPhone 上查看",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "ok_padded_key",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "body": {
+          "bark_url": "<var:bark_url>",
+          "bark_device_key": "  key-padded  "
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "Test push sent. Look at your iPhone.",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "key_empty",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "body": {
+          "bark_url": "<var:bark_url>",
+          "bark_device_key": ""
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "Device Key cannot be empty",
+            "status": "error"
+          }
+        }
+      }
+    },
+    {
+      "step": "key_blank",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "body": {
+          "bark_url": "<var:bark_url>",
+          "bark_device_key": "   "
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "Device Key cannot be empty",
+            "status": "error"
+          }
+        }
+      }
+    },
+    {
+      "step": "url_is_not_text",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "body": {
+          "bark_url": 5,
+          "bark_device_key": "key-number"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "invalid_value",
+            "fields": [
+              "bark_url"
+            ],
+            "message": "Invalid value for: bark_url",
+            "status": "error"
+          }
+        }
+      }
+    },
+    {
+      "step": "option_cannot_be_read",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "body": {
+          "bark_url": "<var:bark_url>",
+          "bark_device_key": "key-option",
+          "bark_volume": "loud",
+          "bark_ttl": [
+            1
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "invalid_value",
+            "fields": [
+              "bark_ttl",
+              "bark_volume"
+            ],
+            "message": "Invalid value for: bark_ttl, bark_volume",
+            "status": "error"
+          }
+        }
+      }
+    },
+    {
+      "step": "body_is_not_json",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{not json"
+      },
+      "response": {
+        "status": 400,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "invalid_json",
+            "message": "Request body must be valid JSON, sent with Content-Type: application/json",
+            "status": "error"
+          }
+        }
+      }
+    },
+    {
+      "step": "body_is_not_an_object",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "body": [
+          1,
+          2
+        ]
+      },
+      "response": {
+        "status": 400,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "invalid_body",
+            "message": "Request body must be a JSON object, not an array or a single value",
+            "status": "error"
+          }
+        }
+      }
+    },
+    {
+      "step": "body_has_no_json_type",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "headers": {
+          "Content-Type": "text/plain"
+        },
+        "body": "{\"bark_device_key\": \"key-plain\"}"
+      },
+      "response": {
+        "status": 400,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "invalid_json",
+            "message": "Request body must be valid JSON, sent with Content-Type: application/json",
+            "status": "error"
+          }
+        }
+      }
+    },
+    {
+      "step": "pushes",
+      "request": {
+        "method": "BARK",
+        "path": ""
+      },
+      "response": {
+        "status": 200,
+        "headers": [],
+        "body": {
+          "kind": "json",
+          "value": {
+            "requests": [
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "123"
+                },
+                "body": {
+                  "title": "AI Intervention Agent test",
+                  "body": "This is a test push. If you can read it, Bark works.",
+                  "device_key": "key-400"
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "145"
+                },
+                "body": {
+                  "title": "AI Intervention Agent 测试",
+                  "body": "这是一条测试推送。能看到这条消息，说明 Bark 正常。",
+                  "device_key": "key-500"
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "124"
+                },
+                "body": {
+                  "title": "AI Intervention Agent test",
+                  "body": "This is a test push. If you can read it, Bark works.",
+                  "device_key": "key-text"
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "125"
+                },
+                "body": {
+                  "title": "AI Intervention Agent test",
+                  "body": "This is a test push. If you can read it, Bark works.",
+                  "device_key": "key-empty"
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "124"
+                },
+                "body": {
+                  "title": "AI Intervention Agent test",
+                  "body": "This is a test push. If you can read it, Bark works.",
+                  "device_key": "key-code"
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "126"
+                },
+                "body": {
+                  "title": "AI Intervention Agent test",
+                  "body": "This is a test push. If you can read it, Bark works.",
+                  "device_key": "key-closed"
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "127"
+                },
+                "body": {
+                  "title": "AI Intervention Agent test",
+                  "body": "This is a test push. If you can read it, Bark works.",
+                  "device_key": "key-minimal"
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "232"
+                },
+                "body": {
+                  "title": "AI Intervention Agent test",
+                  "body": "This is a test push. If you can read it, Bark works.",
+                  "device_key": "key-url",
+                  "icon": "https://example.test/icon.png",
+                  "url": "http://ui.example.test:8080/?task_id=test-task-id&aiia_test=1"
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "430"
+                },
+                "body": {
+                  "title": "AI Intervention Agent test",
+                  "body": "This is a test push. If you can read it, Bark works.",
+                  "device_key": "key-options",
+                  "url": "http://ui.example.test:8080/open?id=test-task-id&aiia_test=1",
+                  "level": "critical",
+                  "sound": "minuet",
+                  "call": "1",
+                  "group": "contract",
+                  "isArchive": "1",
+                  "ttl": 3600,
+                  "subtitle": "self-test",
+                  "image": "https://example.test/pic.png",
+                  "volume": "7",
+                  "markdown": "This is a test push. If you can read it, Bark works."
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "149"
+                },
+                "body": {
+                  "title": "AI Intervention Agent 测试",
+                  "body": "这是一条测试推送。能看到这条消息，说明 Bark 正常。",
+                  "device_key": "key-chinese"
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "126"
+                },
+                "body": {
+                  "title": "AI Intervention Agent test",
+                  "body": "This is a test push. If you can read it, Bark works.",
+                  "device_key": "key-padded"
+                }
+              }
+            ],
+            "timed_out": false
+          }
+        }
+      }
+    }
+  ]
+}

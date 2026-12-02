@@ -1,0 +1,614 @@
+{
+  "scenario": "notify_send_new_tasks",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "one_task",
+      "request": {
+        "method": "POST",
+        "path": "/api/notify-new-tasks",
+        "body": {
+          "taskIds": [
+            "task-1"
+          ],
+          "count": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "event_id": "<var:event_one>",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "three_tasks",
+      "request": {
+        "method": "POST",
+        "path": "/api/notify-new-tasks",
+        "body": {
+          "taskIds": [
+            "a",
+            "b",
+            "c"
+          ],
+          "count": 3
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "event_id": "<var:event_three>",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "legacy_key",
+      "request": {
+        "method": "POST",
+        "path": "/api/notify-new-tasks",
+        "body": {
+          "task_ids": [
+            "x",
+            "y"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "event_id": "<var:event_legacy>",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "count_is_a_float",
+      "request": {
+        "method": "POST",
+        "path": "/api/notify-new-tasks",
+        "body": {
+          "count": 2.9,
+          "taskIds": [
+            "f"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "event_id": "<var:event_float>",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "count_is_true",
+      "request": {
+        "method": "POST",
+        "path": "/api/notify-new-tasks",
+        "body": {
+          "count": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "event_id": "<var:event_true>",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "count_is_large",
+      "request": {
+        "method": "POST",
+        "path": "/api/notify-new-tasks",
+        "body": {
+          "count": 1e+19
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "event_id": "<var:event_large>",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "id_is_cut",
+      "request": {
+        "method": "POST",
+        "path": "/api/notify-new-tasks",
+        "body": {
+          "taskIds": [
+            "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+          ],
+          "count": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "event_id": "<var:event_cut>",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "ids_are_odd",
+      "request": {
+        "method": "POST",
+        "path": "/api/notify-new-tasks",
+        "body": {
+          "taskIds": [
+            null,
+            "",
+            5,
+            true
+          ],
+          "count": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "event_id": "<var:event_odd>",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "count_is_zero",
+      "request": {
+        "method": "POST",
+        "path": "/api/notify-new-tasks",
+        "body": {
+          "count": 0
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "count=0, ignored",
+            "status": "skipped"
+          }
+        }
+      }
+    },
+    {
+      "step": "object_is_empty",
+      "request": {
+        "method": "POST",
+        "path": "/api/notify-new-tasks",
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "count=0, ignored",
+            "status": "skipped"
+          }
+        }
+      }
+    },
+    {
+      "step": "body_is_not_json",
+      "request": {
+        "method": "POST",
+        "path": "/api/notify-new-tasks",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{not json"
+      },
+      "response": {
+        "status": 400,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "invalid_json",
+            "message": "Request body must be valid JSON, sent with Content-Type: application/json",
+            "status": "error"
+          }
+        }
+      }
+    },
+    {
+      "step": "body_is_not_an_object",
+      "request": {
+        "method": "POST",
+        "path": "/api/notify-new-tasks",
+        "body": [
+          1,
+          2
+        ]
+      },
+      "response": {
+        "status": 400,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "invalid_body",
+            "message": "Request body must be a JSON object, not an array or a single value",
+            "status": "error"
+          }
+        }
+      }
+    },
+    {
+      "step": "pushes",
+      "request": {
+        "method": "BARK",
+        "path": ""
+      },
+      "response": {
+        "status": 200,
+        "headers": [],
+        "body": {
+          "kind": "json",
+          "value": {
+            "requests": [
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "141"
+                },
+                "body": {
+                  "title": "AI Intervention Agent",
+                  "body": "有新提问：task-1",
+                  "device_key": "key-new-tasks",
+                  "source": "web_ui",
+                  "event": "new_tasks",
+                  "count": 1
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "141"
+                },
+                "body": {
+                  "title": "AI Intervention Agent",
+                  "body": "收到 3 条新提问",
+                  "device_key": "key-new-tasks",
+                  "source": "web_ui",
+                  "event": "new_tasks",
+                  "count": 3
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "141"
+                },
+                "body": {
+                  "title": "AI Intervention Agent",
+                  "body": "收到 2 条新提问",
+                  "device_key": "key-new-tasks",
+                  "source": "web_ui",
+                  "event": "new_tasks",
+                  "count": 2
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "141"
+                },
+                "body": {
+                  "title": "AI Intervention Agent",
+                  "body": "收到 2 条新提问",
+                  "device_key": "key-new-tasks",
+                  "source": "web_ui",
+                  "event": "new_tasks",
+                  "count": 2
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "141"
+                },
+                "body": {
+                  "title": "AI Intervention Agent",
+                  "body": "收到 1 条新提问",
+                  "device_key": "key-new-tasks",
+                  "source": "web_ui",
+                  "event": "new_tasks",
+                  "count": 1
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "179"
+                },
+                "body": {
+                  "title": "AI Intervention Agent",
+                  "body": "收到 10000000000000000000 条新提问",
+                  "device_key": "key-new-tasks",
+                  "source": "web_ui",
+                  "event": "new_tasks",
+                  "count": 10000000000000000000
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "335"
+                },
+                "body": {
+                  "title": "AI Intervention Agent",
+                  "body": "有新提问：zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+                  "device_key": "key-new-tasks",
+                  "source": "web_ui",
+                  "event": "new_tasks",
+                  "count": 1
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "136"
+                },
+                "body": {
+                  "title": "AI Intervention Agent",
+                  "body": "有新提问：5",
+                  "device_key": "key-new-tasks",
+                  "source": "web_ui",
+                  "event": "new_tasks",
+                  "count": 1
+                }
+              }
+            ],
+            "timed_out": false
+          }
+        }
+      }
+    }
+  ]
+}
