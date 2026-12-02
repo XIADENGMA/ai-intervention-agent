@@ -19,22 +19,12 @@
       "wait": false
     },
     {
-      "op": "http",
-      "id": "find_summary",
-      "path": "/api/tasks",
-      "until": {
-        "path": "$.tasks[0].task_id",
-        "timeout_ms": 15000
-      },
-      "capture": {
-        "task_id": "$.tasks[0].task_id"
-      },
-      "record": false
-    },
-    {
       "op": "await_message",
       "id": "waiting_summary",
-      "contains": "Waiting for human feedback"
+      "contains": "Waiting for human feedback",
+      "capture": {
+        "task_id": "$.params.data.extra.task_id"
+      }
     },
     {
       "op": "http",
@@ -77,22 +67,12 @@
       "wait": false
     },
     {
-      "op": "http",
-      "id": "find_prompt",
-      "path": "/api/tasks",
-      "until": {
-        "path": "$.tasks[0].task_id",
-        "timeout_ms": 15000
-      },
-      "capture": {
-        "task_id": "$.tasks[0].task_id"
-      },
-      "record": false
-    },
-    {
       "op": "await_message",
       "id": "waiting_prompt",
-      "contains": "Waiting for human feedback"
+      "contains": "Waiting for human feedback",
+      "capture": {
+        "task_id": "$.params.data.extra.task_id"
+      }
     },
     {
       "op": "http",
@@ -139,22 +119,12 @@
       "wait": false
     },
     {
-      "op": "http",
-      "id": "find_wins",
-      "path": "/api/tasks",
-      "until": {
-        "path": "$.tasks[0].task_id",
-        "timeout_ms": 15000
-      },
-      "capture": {
-        "task_id": "$.tasks[0].task_id"
-      },
-      "record": false
-    },
-    {
       "op": "await_message",
       "id": "waiting_wins",
-      "contains": "Waiting for human feedback"
+      "contains": "Waiting for human feedback",
+      "capture": {
+        "task_id": "$.params.data.extra.task_id"
+      }
     },
     {
       "op": "http",

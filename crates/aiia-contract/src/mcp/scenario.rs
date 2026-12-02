@@ -136,6 +136,11 @@ pub struct AwaitStep {
     pub id: String,
     /// Text that the awaited message holds, as the message is written on the wire.
     pub contains: String,
+    /// `name -> "$.json.path"`. Read from the awaited message. The server names the task it made
+    /// in such a message, which is the only reliable way to tell the task of this call from the
+    /// answered ones of the calls before it.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub capture: BTreeMap<String, String>,
     #[serde(default = "default_timeout")]
     pub timeout_ms: u64,
 }

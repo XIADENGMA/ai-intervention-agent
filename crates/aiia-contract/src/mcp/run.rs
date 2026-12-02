@@ -396,6 +396,20 @@ impl Run {
         if !found {
             bail!("no message with {:?} came; got {replies:?}", step.contains);
         }
+        if let Some(awaited) = replies.last() {
+            for (name, source) in &step.capture {
+                let value = json_path(awaited, source).map(|v| match v {
+                    Value::String(s) => s.clone(),
+                    other => other.to_string(),
+                });
+                match value {
+                    Some(value) => {
+                        self.vars.insert(name.clone(), value);
+                    }
+                    None => bail!("capture {name:?} ({source}) found nothing in {awaited}"),
+                }
+            }
+        }
         self.exchanges.push(McpExchange::Recv {
             step: step.id.clone(),
             replies,

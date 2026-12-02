@@ -30,6 +30,8 @@ pub struct Shared {
     pub get_status: Mutex<Option<u16>>,
     pub events_status: Mutex<Option<u16>>,
     pub post_delay: Mutex<std::time::Duration>,
+    pub close_status: Mutex<Option<u16>>,
+    pub close_delay: Mutex<std::time::Duration>,
     pub subscribers: Mutex<Vec<mpsc::UnboundedSender<String>>>,
     pub get_hits: Mutex<usize>,
     pub logs: Mutex<Vec<Value>>,
@@ -140,6 +142,16 @@ impl MockWebUi {
         *lock(&self.shared.post_delay) = delay;
     }
 
+    /// The status of `POST /api/tasks/{id}/close`, instead of 200. A refused close keeps the task.
+    pub fn answer_close_with(&self, status: u16) {
+        *lock(&self.shared.close_status) = Some(status);
+    }
+
+    /// How long the Web UI takes to answer a close. The close is counted when it arrives.
+    pub fn delay_close_reply(&self, delay: std::time::Duration) {
+        *lock(&self.shared.close_delay) = delay;
+    }
+
     pub fn answer_events_with(&self, status: u16) {
         *lock(&self.shared.events_status) = Some(status);
     }
@@ -199,8 +211,18 @@ async fn close_task(
     Path(id): Path<String>,
 ) -> impl IntoResponse {
     lock(&shared.closed).push(id.clone());
+    let delay = *lock(&shared.close_delay);
+    if !delay.is_zero() {
+        tokio::time::sleep(delay).await;
+    }
+    if let Some(status) = *lock(&shared.close_status) {
+        return (
+            StatusCode::from_u16(status).expect("status"),
+            Json(json!({"success": false})),
+        );
+    }
     lock(&shared.tasks).remove(&id);
-    Json(json!({"success": true}))
+    (StatusCode::OK, Json(json!({"success": true})))
 }
 
 async fn events(State(shared): State<Arc<Shared>>) -> axum::response::Response {
