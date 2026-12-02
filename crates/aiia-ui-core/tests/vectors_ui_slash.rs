@@ -544,6 +544,16 @@ impl World {
                     self.update(index);
                 }
             }
+            // A change that the page hears nothing of, as when a script sets the text.
+            "silent" => {
+                let start = whole(&op["start"]);
+                let field = &mut self.fields[index];
+                if let Some(value) = op["value"].as_str() {
+                    field.value = value.to_owned();
+                }
+                field.start = start;
+                field.end = op["end"].as_u64().map_or(start, |n| whole(&json!(n)));
+            }
             "key" => {
                 let key = Key {
                     key: op["key"].as_str().expect("key"),
@@ -581,7 +591,11 @@ impl World {
                     .picker
                     .document_pointer_down(PointerTarget::Field(Self::id(index))),
                 "body" | "other" => self.picker.document_pointer_down(PointerTarget::Other),
-                _ if self.row_missing(op) => {
+                // The list itself, between its rows, or a row.
+                "gap" if !self.picker.is_open() => {
+                    result.insert("skipped".into(), json!(true));
+                }
+                "row" if self.row_missing(op) => {
                     result.insert("skipped".into(), json!(true));
                 }
                 _ => {
@@ -611,6 +625,18 @@ impl World {
                     if let Some(edit) = self.picker.popup_click(Some(whole(&op["row"])), &view) {
                         self.insert(attached, &edit);
                     }
+                }
+            }
+            "click_gap" => {
+                if self.picker.is_open() {
+                    let attached =
+                        usize::try_from(self.picker.attached().expect("an open list is attached"))
+                            .expect("small id");
+                    let view = self.fields[attached].view(attached);
+                    // No row was hit, so there is nothing to accept.
+                    assert_eq!(self.picker.popup_click(None, &view), None);
+                } else {
+                    result.insert("skipped".into(), json!(true));
                 }
             }
             "visibility" => {
