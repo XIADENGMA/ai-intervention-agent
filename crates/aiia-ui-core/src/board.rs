@@ -40,6 +40,16 @@ pub const SIGN_IN_RELOAD_GAP_MS: f64 = 30_000.0;
 pub const SIGN_IN_NOTICE_GAP_MS: f64 = 60_000.0;
 /// The session storage key that keeps the time of the last reload over the reload itself.
 pub const SIGN_IN_RELOAD_MARK_KEY: &str = "aiia.signInReloadAt";
+/// A task list from a live service ends the "service stopped" card only after this many
+/// milliseconds. The instance that was just told to stop may still answer for a moment.
+pub const CLOSED_CARD_GRACE_MS: i64 = 5000;
+
+/// `noteServiceAnswered` of `app.js`: whether a list that came at `now_ms` may end the card that was
+/// shown at `closed_at_ms`. A clock that went backwards must not hold the card up for good, so a
+/// time before the card lets it go too.
+pub fn closed_card_may_leave(closed_at_ms: i64, now_ms: i64) -> bool {
+    !(0..CLOSED_CARD_GRACE_MS).contains(&(now_ms - closed_at_ms))
+}
 
 /// The timers of the board. Each name has at most one live handle, except `ReadAgain` and
 /// `DeepLink`, which are one-shot timers that queue up in the order they were set.
@@ -171,7 +181,8 @@ pub enum Effect {
     },
     /// The first list has been applied. Give `SnapshotLoaded` to `LiveSync`.
     SnapshotLoaded,
-    /// A live service has answered (`noteServiceAnswered`).
+    /// A live service has answered (`noteServiceAnswered`). If the page shows the "service stopped"
+    /// card, [`closed_card_may_leave`] says whether this answer ends it.
     ServiceAnswered,
     /// Write the remaining seconds into the ring and the number of a task, and the dash offset of
     /// its circle. A task without a ring on screen is left alone.
