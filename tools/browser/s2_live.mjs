@@ -174,11 +174,14 @@ async function start(env) {
     const up = await waitFor(bothConnected(both.fresh, both.old), { timeoutMs: 8000 });
     check(engine, "S2-start", "both pages show connected", up);
     const noise = both.fresh.logs.console.filter((entry) => ["error", "warning"].includes(entry.type));
-    check(engine, "S2-start", "the Rust page starts without console noise", noise.length === 0 && both.fresh.logs.errors.length === 0, JSON.stringify(noise));
-    // The old page also asks for the settings of slices that have not landed, and one of them
-    // is a fifth request for the prompts. The check takes the first four requests of this slice
-    // and the number of list reads in the first 1.5 s: the first list, the poll at once, and the
-    // read after the stream opened.
+    const refused = rec.responses.filter((item) => item.site === "fresh" && item.status >= 400);
+    check(engine, "S2-start", "the Rust page starts without console noise", noise.length === 0 && both.fresh.logs.errors.length === 0, JSON.stringify({ noise, failed: both.fresh.logs.failed, refused }));
+    // The old page also asks for the settings of slices that have not landed, and one of them is
+    // a third request for the prompts. Where it falls among the others depends on the speed of
+    // the engine. So the order is compared without the prompts: the config first, then the first
+    // list read. The prompts are counted apart: the Rust page asks twice, before the first list
+    // read, and the old page asks at least twice. The list reads in the first 1.5 s are the first
+    // list, the poll at once, and the read after the stream opened.
     const mine = new Set(["/api/config", "/api/get-feedback-prompts", "/api/tasks", "/api/events"]);
     const firstApi = (site) => {
       const own = rec.requests.filter((item) => item.site === site && mine.has(item.path));
@@ -187,8 +190,19 @@ async function start(env) {
     };
     const fresh = firstApi("fresh");
     const old = firstApi("old");
-    const reads = (list) => list.filter((name) => name === "tasks").length;
-    check(engine, "S2-start", "the Rust page asks for the same API paths in the same order as the old page at the start", JSON.stringify(fresh.slice(0, 4)) === JSON.stringify(old.slice(0, 4)) && reads(fresh) === reads(old) && reads(fresh) === 3 && fresh.includes("events") && old.includes("events"), `rust ${JSON.stringify(fresh)} old ${JSON.stringify(old)}`);
+    const count = (list, name) => list.filter((entry) => entry === name).length;
+    const spine = (list) => JSON.stringify(list.filter((name) => name !== "get-feedback-prompts").slice(0, 2));
+    const same =
+      spine(fresh) === '["config","tasks"]' &&
+      spine(old) === '["config","tasks"]' &&
+      count(fresh, "tasks") === 3 &&
+      count(old, "tasks") === 3 &&
+      count(fresh, "events") === 1 &&
+      count(old, "events") === 1 &&
+      count(fresh, "get-feedback-prompts") === 2 &&
+      count(old, "get-feedback-prompts") >= 2 &&
+      fresh.lastIndexOf("get-feedback-prompts") < fresh.indexOf("tasks");
+    check(engine, "S2-start", "the Rust page asks for the same API paths in the same order as the old page at the start", same, `rust ${JSON.stringify(fresh)} old ${JSON.stringify(old)}`);
     check(engine, "H-08", "one stream request per page", rec.of("fresh", "/api/events").length === 1 && rec.of("old", "/api/events").length === 1, `rust ${rec.of("fresh", "/api/events").length} old ${rec.of("old", "/api/events").length}`);
   } finally {
     await context.close();
@@ -453,9 +467,12 @@ async function signIn(env) {
       outcome[site] = { page, counter };
     }
     // The notice goes away by itself after some seconds, and a slow engine opens the second page
-    // late. So the check waits until both notices are on screen, and not for a fixed time.
+    // late. So the check waits until both pages have reloaded and both notices are on screen, and
+    // not for a fixed time. The old page can show a notice for a moment before its reload ends,
+    // and that moment must not count.
     const noticeOf = (page) => page.evaluate(() => document.body.innerText.includes("Your sign-in has ended"));
-    await waitFor(async () => (await noticeOf(outcome.fresh.page)) && (await noticeOf(outcome.old.page)), { timeoutMs: 15000, stepMs: 250 });
+    const settled = async () => outcome.fresh.counter.loads >= 2 && outcome.old.counter.loads >= 2 && (await noticeOf(outcome.fresh.page)) && (await noticeOf(outcome.old.page));
+    await waitFor(settled, { timeoutMs: 20000, stepMs: 250 });
     for (const site of ["fresh", "old"]) {
       const { page, counter } = outcome[site];
       const early = await page.evaluate(() => ({ at: sessionStorage.getItem("aiia.signInReloadAt"), notice: document.body.innerText.includes("Your sign-in has ended") }));
@@ -466,9 +483,10 @@ async function signIn(env) {
     const old = outcome.old;
     check(engine, "H-11", "a 401 reloads once, keeps the time in sessionStorage and then shows the notice", fresh.loads === 2 && old.loads === 2 && fresh.mark && old.mark && fresh.notice && old.notice, JSON.stringify({ fresh: [fresh.loads, fresh.mark, fresh.notice], old: [old.loads, old.mark, old.notice] }));
 
-    // The next 401 after the 30 s gap reloads again. The poll that finds it comes every 30 s
-    // while the stream is up, so the wait is long.
-    const again = await waitFor(() => outcome.fresh.counter.loads >= 3 && outcome.old.counter.loads >= 3, { timeoutMs: 40000, stepMs: 250 });
+    // The next 401 after the 30 s gap reloads again. The first poll after a reload comes at about
+    // 3 s and is inside the gap. The next one comes 30 s later, plus a jitter of up to 10 percent,
+    // so the wait is long.
+    const again = await waitFor(() => outcome.fresh.counter.loads >= 3 && outcome.old.counter.loads >= 3, { timeoutMs: 70000, stepMs: 250 });
     check(engine, "H-11", "after the 30 s gap the next 401 reloads the page again", again, JSON.stringify({ rust: outcome.fresh.counter.loads, old: outcome.old.counter.loads }));
   } finally {
     await context.close();
