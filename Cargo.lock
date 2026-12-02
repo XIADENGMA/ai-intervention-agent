@@ -44,6 +44,7 @@ dependencies = [
  "reqwest",
  "rmcp",
  "rust-embed",
+ "rustix",
  "ruzstd",
  "schemars",
  "serde",

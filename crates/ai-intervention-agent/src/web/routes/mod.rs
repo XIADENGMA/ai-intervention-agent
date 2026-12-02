@@ -30,6 +30,7 @@ pub fn router() -> Router<AppState> {
         .merge(static_files::routes())
         .merge(tasks::router())
         .merge(system::observability_router())
+        .merge(system::host_router())
 }
 
 /// A GET route with its rate-limit policy.

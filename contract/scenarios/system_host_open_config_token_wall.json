@@ -1,0 +1,72 @@
+{
+  "name": "system_host_open_config_token_wall",
+  "about": "On a Web UI that listens on every address the wall asks for the token first. With the token the route opens the config file.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-old-token-0123456789"
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "env": {
+    "PATH": "/nonexistent",
+    "AI_INTERVENTION_AGENT_OPEN_WITH": "/usr/bin/true"
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "remote_bearer",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.1",
+        "Authorization": "Bearer contract-old-token-0123456789"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "remote_x_api_token",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.2",
+        "X-API-Token": "contract-old-token-0123456789"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "remote_wrong",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Authorization": "Bearer wrong-token-0123456789"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "remote_none",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.4"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "local",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {}
+    }
+  ]
+}
