@@ -34,6 +34,7 @@ pub mod settings;
 pub mod state;
 pub mod tls;
 pub mod urlsplit;
+pub mod wasm_ui;
 
 use std::net::SocketAddr;
 use std::time::Duration;

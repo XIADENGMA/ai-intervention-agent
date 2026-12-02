@@ -71,7 +71,7 @@ async fn dispatch(
 }
 
 /// The answer to one request.
-fn respond(state: &AppState, facts: &RequestFacts, parts: &Parts) -> Response {
+pub(super) fn respond(state: &AppState, facts: &RequestFacts, parts: &Parts) -> Response {
     let view = &facts.view;
     let ask = Ask::from_request(&parts.method, &parts.headers);
     let method_ok = matches!(parts.method, Method::GET | Method::HEAD | Method::OPTIONS);
@@ -95,7 +95,7 @@ fn respond(state: &AppState, facts: &RequestFacts, parts: &Parts) -> Response {
 
 /// The answer to a file that could not be sent. The error pages belong to the web core. A 416
 /// is the page of Werkzeug and passes the compression hook like any other answer of a route.
-fn failure(error: SendError, facts: &RequestFacts, ask: &Ask) -> Response {
+pub(super) fn failure(error: SendError, facts: &RequestFacts, ask: &Ask) -> Response {
     let view = &facts.view;
     match error {
         SendError::NotFound => {
