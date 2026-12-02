@@ -1,0 +1,25 @@
+{
+  "name": "mcp_cli_print_config_config_file_dir_new",
+  "about": "A path that ends in a slash is a directory that does not exist yet. It is made, with the default file in it.",
+  "args": [
+    "--print-config"
+  ],
+  "web_ui": "absent",
+  "handshake": false,
+  "env": {
+    "AI_INTERVENTION_AGENT_CONFIG_FILE": "{{state_dir}}/newdir/"
+  },
+  "steps": [
+    {
+      "op": "wait_exit",
+      "id": "exit"
+    },
+    {
+      "op": "inspect",
+      "id": "created",
+      "paths": [
+        "newdir/config.toml"
+      ]
+    }
+  ]
+}

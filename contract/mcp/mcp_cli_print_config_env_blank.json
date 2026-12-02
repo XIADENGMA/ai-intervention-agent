@@ -1,0 +1,20 @@
+{
+  "name": "mcp_cli_print_config_env_blank",
+  "about": "An override that holds only blanks does not count: it is not listed and changes nothing.",
+  "args": [
+    "--print-config"
+  ],
+  "web_ui": "absent",
+  "handshake": false,
+  "env": {
+    "AI_INTERVENTION_AGENT_WEB_UI_HOST": "   ",
+    "AI_INTERVENTION_AGENT_WEB_UI_PORT": "\t",
+    "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": " \n "
+  },
+  "steps": [
+    {
+      "op": "wait_exit",
+      "id": "exit"
+    }
+  ]
+}

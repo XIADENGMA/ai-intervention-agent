@@ -5,8 +5,8 @@
 //! `['a', 'b']`. The port keeps that text because it ends up in the file.
 
 use serde_json::{Number, Value};
-use unicode_general_category::{GeneralCategory, get_general_category};
 
+use super::printable_table::NOT_PRINTABLE;
 use crate::pycompat::float_repr;
 
 /// `str(value)`. `null` is `None`.
@@ -103,20 +103,26 @@ pub fn repr_text(text: &str) -> String {
     out
 }
 
-/// `str.isprintable()` for a character above U+007E or below U+0020: everything but the
-/// categories Other and Separator.
-fn is_printable(c: char) -> bool {
-    !matches!(
-        get_general_category(c),
-        GeneralCategory::Control
-            | GeneralCategory::Format
-            | GeneralCategory::Surrogate
-            | GeneralCategory::PrivateUse
-            | GeneralCategory::Unassigned
-            | GeneralCategory::LineSeparator
-            | GeneralCategory::ParagraphSeparator
-            | GeneralCategory::SpaceSeparator
-    )
+/// `str.isprintable()` for one character. The table comes from the oracle (Python 3.13.15,
+/// Unicode 15.1.0). The standard library and the `unicode-general-category` crate carry a newer
+/// Unicode, and a character that only the newer one assigns is still unassigned for Python, so
+/// `repr` escapes it.
+pub fn is_printable(c: char) -> bool {
+    if c == ' ' {
+        return true;
+    }
+    let code = u32::from(c);
+    NOT_PRINTABLE
+        .binary_search_by(|&(first, last)| {
+            if code < first {
+                std::cmp::Ordering::Greater
+            } else if code > last {
+                std::cmp::Ordering::Less
+            } else {
+                std::cmp::Ordering::Equal
+            }
+        })
+        .is_err()
 }
 
 fn push_escape(out: &mut String, c: char) {

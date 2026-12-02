@@ -1,7 +1,7 @@
 """Record `str.casefold()` for every code point and for strings that mix them.
 
-The Rust side keeps a generated table (`mcp/casefold_table.rs`). This file records the
-answers of the oracle on its own, so the replay test can check the table against it.
+The Rust side keeps a generated table (`config/casefold.rs`) that the MCP code shares. This file
+records the answers of the oracle on its own, so the replay test can check the table against it.
 """
 
 from __future__ import annotations

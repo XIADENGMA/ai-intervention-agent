@@ -1,0 +1,31 @@
+{
+  "name": "mcp_cli_print_config_legacy_jsonc",
+  "about": "A legacy config.jsonc without a config.toml next to it is migrated, kept as a .bak file, and printed.",
+  "args": [
+    "--print-config"
+  ],
+  "web_ui": "absent",
+  "handshake": false,
+  "env": {
+    "AI_INTERVENTION_AGENT_CONFIG_FILE": "{{state_dir}}/config.jsonc"
+  },
+  "files": {
+    "config.toml": null,
+    "config.jsonc": "{\n  // Legacy configuration, written before the TOML file existed.\n  \"web_ui\": {\n    \"port\": 9191, /* the port of an old setup */\n    \"language\": \"zh-CN\",\n    \"external_base_url\": \"https://example.test/a//b\",\n    \"legacy_only\": true,\n  },\n  \"feedback\": {\n    \"backend_max_wait\": 321,\n  },\n  \"unknown_section\": {\"kept\": [1, 2, 3]},\n}\n"
+  },
+  "steps": [
+    {
+      "op": "wait_exit",
+      "id": "exit"
+    },
+    {
+      "op": "inspect",
+      "id": "after",
+      "paths": [
+        "config.toml",
+        "config.jsonc",
+        "config.jsonc.bak"
+      ]
+    }
+  ]
+}

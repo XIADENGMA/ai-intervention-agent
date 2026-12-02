@@ -12,7 +12,7 @@ use sha2::{Digest, Sha256};
 use similar::{ChangeTag, TextDiff};
 
 use super::scenario::McpScenario;
-use super::transcript::{McpContext, McpExchange, McpTranscript};
+use super::transcript::{FileState, McpContext, McpExchange, McpTranscript};
 use crate::compare::Mismatch;
 use crate::scenario::Fuzzy;
 use crate::transcript::Body;
@@ -237,6 +237,19 @@ impl Normalizer {
                 step: step.clone(),
                 sent: *sent,
                 answers: answers.clone(),
+            },
+            McpExchange::Files { step, files } => McpExchange::Files {
+                step: step.clone(),
+                files: files
+                    .iter()
+                    .map(|(path, state)| {
+                        let state = FileState {
+                            text: state.text.as_deref().map(|text| self.string(text)),
+                            ..state.clone()
+                        };
+                        (path.clone(), state)
+                    })
+                    .collect(),
             },
             McpExchange::Exit {
                 step,

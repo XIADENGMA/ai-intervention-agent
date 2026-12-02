@@ -1,7 +1,9 @@
 """Record Python's `repr()`, `str()`, `bool()` and type names for JSON values.
 
 The MCP server prints client-sent values into error texts and into the text it hands back to
-the agent. The Rust port prints them the same way, and these vectors prove it.
+the agent. The Rust port prints them the same way, and these vectors prove it. The ranges of
+code points that `str.isprintable()` rejects are recorded too. `repr` writes an escape for
+each of them, and the Rust table has to agree with the oracle on every code point.
 """
 
 from __future__ import annotations
@@ -9,7 +11,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-from _util import tricky_strings, write_vectors
+from _util import ranges, tricky_strings, write_vectors
 
 FLOATS = [
     0.0,
@@ -109,7 +111,14 @@ def main() -> None:
                 "type": type(item).__name__,
             }
         )
-    write_vectors("mcp_pyrepr", {"values": cases})
+    not_printable = ranges(
+        [
+            code
+            for code in range(0x110000)
+            if not 0xD800 <= code <= 0xDFFF and not chr(code).isprintable()
+        ]
+    )
+    write_vectors("mcp_pyrepr", {"values": cases, "not_printable": not_printable})
 
 
 if __name__ == "__main__":

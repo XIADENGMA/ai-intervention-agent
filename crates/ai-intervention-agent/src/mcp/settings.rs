@@ -5,27 +5,27 @@
 //! truncation and the fallbacks that the models applied, and read the three environment
 //! overrides of the Web UI address.
 
-use serde_json::Value;
+use serde_json::{Map, Value};
 
+use crate::config::env::{
+    ENV_WEB_UI_HOST, ENV_WEB_UI_LANGUAGE, ENV_WEB_UI_PORT, Env, coerce_env_int, coerce_env_str,
+};
 use crate::config::model::{Config, FeedbackConfig};
+use crate::config::prompt_switching::{
+    PROMPT_TEXT_MAX_LENGTH, head, normalize_resubmit_followups, normalize_resubmit_mode,
+    normalize_suffix_presets, pick_resubmit_prompt,
+};
+use crate::config::pyrepr::repr_text;
 use crate::constants::{
     AUTO_RESUBMIT_TIMEOUT_MAX, AUTO_RESUBMIT_TIMEOUT_MIN, BACKEND_BUFFER, BACKEND_MIN,
     FEEDBACK_TIMEOUT_MAX, FEEDBACK_TIMEOUT_MIN,
 };
-use crate::pycompat::{decimal_digit, strip};
+use crate::pycompat::strip;
 
-use super::prompts::{
-    PROMPT_TEXT_MAX_LENGTH, SuffixPreset, normalize_resubmit_followups, normalize_resubmit_mode,
-    normalize_suffix_presets, pick_resubmit_prompt, truncate_chars,
-};
 use super::response::SuffixSettings;
 
 /// The sentence the AI reads when nobody answered, unless the configuration sets another.
 pub const RESUBMIT_PROMPT_DEFAULT: &str = "请立即调用 interactive_feedback 工具";
-
-pub const ENV_WEB_UI_HOST: &str = "AI_INTERVENTION_AGENT_WEB_UI_HOST";
-pub const ENV_WEB_UI_PORT: &str = "AI_INTERVENTION_AGENT_WEB_UI_PORT";
-pub const ENV_WEB_UI_LANGUAGE: &str = "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE";
 
 const SUPPORTED_LANGUAGES: [&str; 4] = ["auto", "en", "zh-CN", "zh-TW"];
 
@@ -68,7 +68,7 @@ pub fn truncate_string(value: &str, max: usize, field: &str, default: Option<&st
     let length = value.chars().count();
     if length > max {
         tracing::warn!("{field} 过长 ({length}>{max})，已截断");
-        return truncate_chars(value, max).to_owned();
+        return head(value, max).to_owned();
     }
     value.to_owned()
 }
@@ -84,7 +84,7 @@ pub struct FeedbackSettings {
     pub prompt_suffix: String,
     pub resubmit_followups: Vec<String>,
     pub resubmit_mode: String,
-    pub prompt_suffix_presets: Vec<SuffixPreset>,
+    pub prompt_suffix_presets: Vec<Map<String, Value>>,
 }
 
 impl FeedbackSettings {
@@ -210,58 +210,6 @@ pub enum SettingsError {
     PortOutOfRange(i64),
 }
 
-/// `int(text)` for a string, as far as the environment overrides need it: white space around
-/// the number, a sign, digits of any script with single underscores between them.
-fn python_int(text: &str) -> Option<i128> {
-    let text = strip(text);
-    let (negative, digits) = match text.strip_prefix('-') {
-        Some(rest) => (true, rest),
-        None => (false, text.strip_prefix('+').unwrap_or(text)),
-    };
-    let mut value: i128 = 0;
-    let mut previous_digit = false;
-    let mut any = false;
-    for c in digits.chars() {
-        if c == '_' {
-            if !previous_digit {
-                return None;
-            }
-            previous_digit = false;
-            continue;
-        }
-        let digit = decimal_digit(c)?;
-        value = value.saturating_mul(10).saturating_add(i128::from(digit));
-        previous_digit = true;
-        any = true;
-    }
-    if !any || !previous_digit {
-        return None;
-    }
-    Some(if negative { -value } else { value })
-}
-
-fn env_text(env: &dyn Fn(&str) -> Option<String>, name: &str) -> Option<String> {
-    let raw = env(name)?;
-    let stripped = strip(&raw);
-    (!stripped.is_empty()).then(|| stripped.to_owned())
-}
-
-fn env_int(env: &dyn Fn(&str) -> Option<String>, name: &str, lo: i64, hi: i64) -> Option<i64> {
-    let raw = env_text(env, name)?;
-    let Some(value) = python_int(&raw) else {
-        tracing::warn!(
-            "环境变量 {name}={} 不是合法整数，已忽略（改用 config.toml 的值）",
-            super::pyrepr::repr_str(&raw)
-        );
-        return None;
-    };
-    if value < i128::from(lo) || value > i128::from(hi) {
-        tracing::warn!("环境变量 {name}={value} 超出合法范围 [{lo}, {hi}]，已忽略");
-        return None;
-    }
-    i64::try_from(value).ok()
-}
-
 impl WebUiSettings {
     /// The Web UI settings and the countdown of the auto-resubmit, from `config` and the
     /// environment variables read through `env`.
@@ -269,28 +217,29 @@ impl WebUiSettings {
         config: &Config,
         env: &dyn Fn(&str) -> Option<String>,
     ) -> Result<(Self, i64), SettingsError> {
+        let env: &dyn Env = &env;
         let web_ui = &config.web_ui;
         let mut host = config.network_security.bind_interface.clone();
         let mut port = web_ui.port;
         let mut language = web_ui.language.clone();
 
-        if let Some(env_host) = env_text(env, ENV_WEB_UI_HOST) {
+        if let Some(env_host) = coerce_env_str(env, ENV_WEB_UI_HOST) {
             tracing::info!(
                 "环境变量 {ENV_WEB_UI_HOST} 覆盖监听地址: {} -> {}",
-                super::pyrepr::repr_str(&host),
-                super::pyrepr::repr_str(&env_host)
+                repr_text(&host),
+                repr_text(&env_host)
             );
             host = env_host;
         }
-        if let Some(env_port) = env_int(env, ENV_WEB_UI_PORT, 1, 65535) {
+        if let Some(env_port) = coerce_env_int(env, ENV_WEB_UI_PORT, 1, 65535) {
             tracing::info!("环境变量 {ENV_WEB_UI_PORT} 覆盖 web_ui.port: {port} -> {env_port}");
             port = env_port;
         }
-        if let Some(env_language) = env_text(env, ENV_WEB_UI_LANGUAGE) {
+        if let Some(env_language) = coerce_env_str(env, ENV_WEB_UI_LANGUAGE) {
             tracing::info!(
                 "环境变量 {ENV_WEB_UI_LANGUAGE} 覆盖 web_ui.language: {} -> {}",
-                super::pyrepr::repr_str(&language),
-                super::pyrepr::repr_str(&env_language)
+                repr_text(&language),
+                repr_text(&env_language)
             );
             language = env_language;
         }
@@ -343,23 +292,5 @@ impl WebUiSettings {
             replace_older_web_ui: web_ui.replace_older_web_ui,
         };
         Ok((settings, config.feedback.frontend_countdown))
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn python_int_follows_the_language() {
-        assert_eq!(python_int(" 8080 "), Some(8080));
-        assert_eq!(python_int("+1_0"), Some(10));
-        assert_eq!(python_int("１２"), Some(12));
-        assert_eq!(python_int("1__0"), None);
-        assert_eq!(python_int("_1"), None);
-        assert_eq!(python_int("1_"), None);
-        assert_eq!(python_int(""), None);
-        assert_eq!(python_int("-"), None);
-        assert_eq!(python_int("0x10"), None);
     }
 }

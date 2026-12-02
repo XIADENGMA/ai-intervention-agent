@@ -1,0 +1,25 @@
+{
+  "name": "mcp_cli_print_config_invalid_toml",
+  "about": "A config file that is not valid TOML is left as it is, and the defaults are printed.",
+  "args": [
+    "--print-config"
+  ],
+  "web_ui": "absent",
+  "handshake": false,
+  "files": {
+    "config.toml": "[web_ui\nport = \n"
+  },
+  "steps": [
+    {
+      "op": "wait_exit",
+      "id": "exit"
+    },
+    {
+      "op": "inspect",
+      "id": "after",
+      "paths": [
+        "config.toml"
+      ]
+    }
+  ]
+}
