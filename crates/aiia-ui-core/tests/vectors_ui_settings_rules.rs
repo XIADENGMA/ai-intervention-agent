@@ -1159,3 +1159,14 @@ fn the_two_lists_add_move_and_remove_rows_as_the_page_does() {
     }
     replay.finish("ui_settings_rules lists");
 }
+
+/// Not from the recording. The page never presses a button of a row that is not in the list, so
+/// the recording has no such case. The rule of this port is that the call then does nothing.
+#[test]
+fn a_row_that_is_not_in_the_list_does_nothing() {
+    for action in rules::RowAction::ALL {
+        assert_eq!(rules::act(0, 0, action), None);
+        assert_eq!(rules::act(3, 3, action), None);
+        assert_eq!(rules::act(3, 100, action), None);
+    }
+}

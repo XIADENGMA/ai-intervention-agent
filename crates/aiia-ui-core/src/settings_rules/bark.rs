@@ -65,14 +65,6 @@ impl BarkValue {
         }
     }
 
-    fn to_js(&self) -> JsValue {
-        match self {
-            BarkValue::Text(text) => JsValue::String(text.clone()),
-            BarkValue::Number(number) => JsValue::Number(*number as f64),
-            BarkValue::Flag(flag) => JsValue::Bool(*flag),
-        }
-    }
-
     /// The value as JSON: a text, a whole number or a flag.
     pub fn to_json(&self) -> Value {
         match self {
@@ -471,7 +463,10 @@ pub enum Spelling {
     Server,
 }
 
-/// The options as the page holds them. Every value has been through its reader.
+/// The options as the page holds them. Every value has been through its reader. The old page read
+/// them once more whenever it sent them. That changes nothing for a value that came from a reader,
+/// so this port does not. A caller that sets a field by hand must give a value that the reader of
+/// the field would keep.
 #[derive(Debug, Clone, PartialEq)]
 pub struct BarkOptions {
     pub level: String,
@@ -570,17 +565,6 @@ impl BarkOptions {
         }
     }
 
-    /// The options read again by their readers. A value that came from a reader does not change.
-    pub fn normalized(&self) -> BarkOptions {
-        let mut options = BarkOptions::default();
-        for option in &BARK_OPTIONS {
-            if let Some(value) = option.read(&self.get(option.field).to_js()) {
-                options.set(option.field, value);
-            }
-        }
-        options
-    }
-
     /// The options under the names of the page, in the order of the table.
     pub fn write_json(&self, map: &mut Map<String, Value>) {
         for option in &BARK_OPTIONS {
@@ -591,11 +575,10 @@ impl BarkOptions {
     /// `_barkOptionsForTest`: the options that a test push carries, under the names of
     /// `/api/test-bark`.
     pub fn for_test_json(&self) -> Map<String, Value> {
-        let kept = self.normalized();
         let mut map = Map::new();
         for option in &BARK_OPTIONS {
             if option.send_on_test {
-                map.insert(option.server.to_owned(), kept.get(option.field).to_json());
+                map.insert(option.server.to_owned(), self.get(option.field).to_json());
             }
         }
         map
