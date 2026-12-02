@@ -226,6 +226,40 @@ await record(
 );
 
 await record(
+  "a request that takes longer than the gap blocks the next one",
+  { extends: ["ok", "ok", "ok"], extendMs: 9000 },
+  [
+    { at: 0, server: add({ id: "a", timeout: 20 }), read: "poll" },
+    ...Array.from({ length: 30 }, (_, index) => ({ at: 1000 + index * 2000, typed: true })),
+    { at: 90_000, until: true },
+  ],
+);
+
+await record(
+  "a task whose list gives no length is never extended",
+  { extends: ["ok", "ok"] },
+  [
+    {
+      at: 0,
+      server: (server) => {
+        server.add({ id: "a", timeout: 20 });
+        server.override = (list) => {
+          for (const task of list.tasks) {
+            delete task.auto_resubmit_timeout;
+            task.remaining_time = 12;
+            delete task.deadline;
+          }
+          return list;
+        };
+      },
+      read: "poll",
+    },
+    ...Array.from({ length: 30 }, (_, index) => ({ at: 1000 + index * 1000, typed: true })),
+    { at: 70_000, until: true },
+  ],
+);
+
+await record(
   "a keystroke belongs to the task it was made in",
   { extends: ["ok", "ok"] },
   [
@@ -413,6 +447,8 @@ await record(
     { at: 3050, server: add({ id: "e", timeout: 60, prompt: "   " }), read: "poll" },
     { at: 3100, server: add({ id: "f", timeout: 60, prompt: "Sixth" }), read: "poll" },
     { at: 4000, server: add({ id: "g", timeout: 60, prompt: "Seventh", status: "completed" }), read: "poll" },
+    { at: 4500, server: add({ id: "h", timeout: 60, prompt: "Eighth" }), read: "poll" },
+    { at: 4560, server: add({ id: "i", timeout: 60, prompt: "Ninth" }), read: "poll" },
     { at: 6000, until: true },
   ],
 );
@@ -493,6 +529,18 @@ await record(
     { at: 8000, switch: "c" },
     { at: 9000, read: "poll" },
     { at: 12_000, until: true },
+  ],
+);
+
+await record(
+  "a task with an empty id is no task on screen",
+  {},
+  [
+    { at: 0, server: add({ id: "", timeout: 30 }, { id: "a", timeout: 30 }), read: "poll" },
+    { at: 2000, switch: "" },
+    { at: 2100, read: "poll" },
+    { at: 3000, server: (server) => { server.remove(""); }, read: "poll" },
+    { at: 5000, until: true },
   ],
 );
 
@@ -627,6 +675,35 @@ await record(
     { at: 70_000, read: "poll" },
     { at: 125_000, read: "poll" },
     { at: 200_000, until: true },
+  ],
+);
+
+await record(
+  "a 401 reloads after exactly 30 seconds and not before",
+  { reads: ["signed_out"] },
+  [
+    // A read is answered 20 ms after it is made, and the gap runs from the answer.
+    { at: 0, read: "poll" },
+    { at: 29_950, read: "poll" },
+    { at: 30_000, read: "poll" },
+    { at: 59_950, read: "poll" },
+    { at: 60_000, read: "poll" },
+    { at: 89_950, read: "poll" },
+    { at: 120_000, until: true },
+  ],
+);
+
+await record(
+  "a 401 with text typed tells the reader after exactly 60 seconds and not before",
+  { reads: ["signed_out"] },
+  [
+    { at: 0, composer: { text: "unsaved" }, read: "poll" },
+    { at: 30_000, read: "poll" },
+    { at: 59_950, read: "poll" },
+    { at: 60_000, read: "poll" },
+    { at: 119_950, read: "poll" },
+    { at: 120_000, read: "poll" },
+    { at: 150_000, until: true },
   ],
 );
 
