@@ -67,6 +67,8 @@ const HTML_LINES = [
   ["html_cut_before_line_above_dashes", "a\n<SPAN>\n---\n\n<b>\ntext\n---\n\n<!DOCTYPE x>\n<SPAN>\n---\n\n<b>\n<i>\ntext\n---\nafter"],
   ["html_cut_before_line_above_dashes_in_quote", "> a\n> <SPAN>\n> ---\n\n> <b>\n> text\n> ---"],
   ["html_cut_not_in_item", "- a\n  <b>\n  ---"],
+  ["tilde_fence_keeps_the_indent_of_its_lines", "  ~~~\n  <br>\n    x\n\n x\n  ~~~\n\ntext\n\n   ~~~js\n   a\n  b\n   ~~~"],
+  ["backtick_fence_takes_the_indent_off_its_lines", "  ```\n  <br>\n    x\n\n x\n  ```\n\ntext"],
   ["html_definition_then_dashes", "[r]: http://x.test/\n---\n\n[a]: http://x.test/a\n[b]: http://x.test/b\n---\n\n- [r]: http://x.test/\n  ---"],
   ["html_lone_dash_after_tag_line", "<div>\n- \n\n<span>\n-\n\ntext\n- "],
   ["html_lone_dash_after_tag_line_in_list_is_item", "- <i>\n- \n- <b>"],
