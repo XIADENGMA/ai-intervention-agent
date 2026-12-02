@@ -1,5 +1,5 @@
-//! Replays `contract/vectors/ui_render_corpus.json.gz` and `ui_render_fuzz.json.gz`, recorded
-//! from the old page.
+//! Replays `contract/vectors/ui_render_corpus.json.gz`, `ui_render_fuzz.json.gz` and
+//! `ui_render_lines.json.gz`, recorded from the old page.
 //!
 //! Each case is a message and the markup that the old pipeline left in `#description`. The
 //! pipeline of this crate must give the same tokens, the same copy texts, the same zoomable
@@ -173,13 +173,10 @@ fn check_set(file: &str, set: &str) {
                 unexpected.push(format!("{name} (check: {})\n  {detail}", suggestion(case)));
             }
             (Some(_), Some((check, _))) => {
-                let holds = check
-                    .mode()
-                    .is_none_or(|mode| difference(case, mode).is_none());
-                if holds {
-                    differing += 1;
-                } else {
-                    unexplained.push(name.to_owned());
+                let broken = check.mode().and_then(|mode| difference(case, mode));
+                match broken {
+                    None => differing += 1,
+                    Some(detail) => unexplained.push(format!("{name}\n  {detail}")),
                 }
             }
             (None, Some(_)) => fixed.push(name.to_owned()),
@@ -198,7 +195,8 @@ fn check_set(file: &str, set: &str) {
     );
     assert!(
         unexplained.is_empty(),
-        "{file}/{set}: the check of these accepted cases no longer holds: {unexplained:?}"
+        "{file}/{set}: the check of these accepted cases no longer holds:\n{}",
+        unexplained.join("\n")
     );
     assert!(
         unexpected.is_empty(),
@@ -221,4 +219,9 @@ fn hand_written_cases_match_the_old_page() {
 #[test]
 fn fuzz_cases_match_the_old_page() {
     check_set("ui_render_fuzz", "fuzz");
+}
+
+#[test]
+fn line_mixtures_match_the_old_page() {
+    check_set("ui_render_lines", "lines");
 }

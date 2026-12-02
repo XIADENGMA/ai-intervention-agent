@@ -444,6 +444,7 @@ fn texts_of_the_vectors() -> Vec<String> {
         ("ui_render_corpus", "corpus"),
         ("ui_render_corpus", "extra"),
         ("ui_render_fuzz", "fuzz"),
+        ("ui_render_lines", "lines"),
     ] {
         let data = vectors::load(file).expect("load vectors");
         for case in data[set].as_array().expect("cases") {
@@ -456,7 +457,7 @@ fn texts_of_the_vectors() -> Vec<String> {
 #[test]
 fn every_recorded_text_renders_safe() {
     let texts = texts_of_the_vectors();
-    assert!(texts.len() > 2000, "the vectors hold the texts");
+    assert!(texts.len() > 7000, "the vectors hold the texts");
     for text in &texts {
         assert_safe("recorded text", text);
     }
