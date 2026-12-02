@@ -1,0 +1,397 @@
+{
+  "name": "webcore_access_blocked_ips",
+  "about": "The access list with blocked_ips, and what the visitor address does to it.",
+  "config": {
+    "network_security": {
+      "blocked_ips": [
+        "10.9.9.9",
+        "192.168.0.0/16",
+        "2001:db8::/32"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "via_private",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_blocked_exact",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_blocked_network",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "192.168.4.5"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_not_allowed",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "8.8.8.8"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_v6_loopback",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "::1"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_v6_blocked",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "2001:db8::5"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_v6_not_allowed",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "2001:4860::1"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_mapped_allowed",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "::ffff:10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_mapped_blocked",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "::ffff:10.9.9.9"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_v6_zone",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "fe80::1%eth0"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_v6_brackets",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "[::1]"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_last_is_blocked",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3, 10.9.9.9"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_last_is_allowed",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9, 10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_spaces",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "  10.1.2.3  "
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_with_port",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3:4567"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_garbage",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "not-an-ip"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_empty",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": ""
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_commas",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": ","
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_leading_zero",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "010.001.002.003"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_short",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.1.2"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_unknown",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "unknown"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_dash",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "-"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_trailing_comma",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3,"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_leading_comma",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": ",10.1.2.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_loopback_visitor",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "127.0.0.1"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_loopback_range",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "127.5.5.5"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_upper_hex_v6",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "2001:DB8::5"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_v6_expanded",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "2001:0db8:0000:0000:0000:0000:0000:0005"
+      }
+    },
+    {
+      "op": "request",
+      "id": "via_v4_in_v6_blocked_net",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "::ffff:192.168.4.5"
+      }
+    },
+    {
+      "op": "request",
+      "id": "direct",
+      "path": "/api/health"
+    },
+    {
+      "op": "request",
+      "id": "forwarded_header_only",
+      "path": "/api/time",
+      "headers": {
+        "Forwarded": "for=8.8.8.8"
+      }
+    },
+    {
+      "op": "request",
+      "id": "real_ip_only",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Real-IP": "8.8.8.8"
+      }
+    },
+    {
+      "op": "request",
+      "id": "underscore_header",
+      "path": "/api/health",
+      "headers": {
+        "x_forwarded_for": "8.8.8.8"
+      }
+    },
+    {
+      "op": "request",
+      "id": "blocked_with_origin",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Origin": "http://127.0.0.1:{{port}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "blocked_preflight",
+      "path": "/api/time",
+      "method": "OPTIONS",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Origin": "http://127.0.0.1:{{port}}",
+        "Access-Control-Request-Method": "GET"
+      }
+    },
+    {
+      "op": "request",
+      "id": "blocked_write",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.9.9.9"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "blocked_unknown_path",
+      "path": "/nope",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Accept": "text/html"
+      }
+    },
+    {
+      "op": "request",
+      "id": "blocked_unknown_api",
+      "path": "/api/nope",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9"
+      }
+    },
+    {
+      "op": "request",
+      "id": "blocked_wrong_method",
+      "path": "/api/health",
+      "method": "DELETE",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9"
+      }
+    },
+    {
+      "op": "request",
+      "id": "blocked_head",
+      "path": "/api/health",
+      "method": "HEAD",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9"
+      }
+    },
+    {
+      "op": "request",
+      "id": "blocked_untrusted_host",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Host": "evil.example"
+      }
+    },
+    {
+      "op": "request",
+      "id": "blocked_untrusted_host_write",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.9.9.9",
+        "Host": "evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "blocked_cross_origin_write",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.9.9.9",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "allowed_cross_origin_write",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.1.2.3",
+        "Origin": "http://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "raw",
+      "id": "two_forwarded_headers",
+      "text": "GET /api/health HTTP/1.1\r\nHost: 127.0.0.1:{{port}}\r\nX-Forwarded-For: 10.1.2.3\r\nX-Forwarded-For: 10.9.9.9\r\nConnection: close\r\n\r\n"
+    },
+    {
+      "op": "raw",
+      "id": "two_forwarded_headers_allowed_last",
+      "text": "GET /api/time HTTP/1.1\r\nHost: 127.0.0.1:{{port}}\r\nX-Forwarded-For: 10.9.9.9\r\nX-Forwarded-For: 10.1.2.3\r\nConnection: close\r\n\r\n"
+    }
+  ]
+}
