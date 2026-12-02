@@ -138,9 +138,17 @@ Python and Rust serve the same bytes, because the folders stay where they are. A
 | 28 HTTP scenarios (`pages_*`, `static_*`) | `contract/scenarios/`, `contract/golden/`, `cargo xtask contract verify pages_ static_` | the Python server |
 | Pending ratchet | `contract/pending.txt` | A listed scenario that passes fails the suite. |
 
+## Adding to the slice
+
+- A new file under `static/`, `icons/` or `sounds/` needs no code. The folder is embedded as it is. A file in `static/js/` that sits in a subfolder is served by the builtin `static` endpoint, because the `js` route takes one segment. That endpoint does no `.min` or `.br` negotiation.
+- A new file type needs a line in `mime::type_of`, with the type that `mimetypes.guess_type` gives. `.wasm` is `application/wasm`. `COMPRESS_MIMETYPES` does not list it, so the compress hook leaves it alone, as in Python.
+- A new variable of `web_ui.html` goes into `template::index_context`. Add a field to `Index` when it depends on the request or on a setting. Re-record `contract/vectors/pages_templates.json.gz` with `tools/golden/vectors/pages_templates.py`, because the recorder renders the real template with Jinja2.
+- A new `?v=` file goes into `FILE_VERSIONS` as a template variable and a path.
+- A new URL prefix needs a pattern in `static_files::PATTERNS`, a variant of `routing::Endpoint`, a rule in the URL map of `routing.rs` and an arm in `endpoint_answer`. The cache lifetime of a prefix is a line in `cache::policy`. The CSP is not in this slice.
+
 ## Wiring after the web core merge
 
-The web core (`rust-rewrite-webcore`) puts `web/pipeline.rs` in front of every route. It decodes the path, checks the host, merges slashes, builds the 404 and 405 pages, answers `OPTIONS` and adds the security headers. A trial merge in a scratch clone needed the changes below. Afterwards 27 of the 28 scenarios passed, which unlists 13 of the 14 pending ones.
+The web core (`rust-rewrite-webcore`) puts `web/pipeline.rs` in front of every route. It decodes the path, checks the host, merges slashes, builds the 404 and 405 pages, answers `OPTIONS` and adds the security headers. A trial merge in a scratch clone needed the changes below. It merged commit `181802a7`. The later commit `6fc853f1` adds scenarios and one test file and no server code. Afterwards 27 of the 28 scenarios passed, which unlists 13 of the 14 pending ones.
 
 1. `file_route` becomes `limited(axum_get(dispatch), policy)`. The pipeline probes a route with `OPTIONS` and reads the allowed methods from the `MethodRouter`. A route that also takes `OPTIONS` hides `GET`, and every page then answers 405.
 2. `PATTERNS` loses the three empty-name patterns (`/fonts/`, `/icons/`, `/sounds/`). The pipeline answers a miss.
@@ -153,7 +161,7 @@ The web core (`rust-rewrite-webcore`) puts `web/pipeline.rs` in front of every r
 
 Open points for the lead:
 
-- Nobody applies the global flask-compress hook to API JSON and the error pages yet. Only the file and page routes call `compress::after_request`. The web core only adds `Vary: Accept-Encoding`.
+- Nobody applies the global flask-compress hook to API JSON and the error pages yet. Only the file and page routes call `compress::after_request`. The web core only adds `Vary: Accept-Encoding`. A global hook must see the whole body of a HEAD answer before axum drops it. Flask compresses the body first and drops it later, so the `Content-Length` of a HEAD answer is the compressed length.
 - Two copies of the cache lifetime table exist after the merge: `assets::cache::policy` and `cache_policy` in `web/headers.rs`. They agree. Keep one.
 - `static_redirects`, step `options-css`: `OPTIONS` on a doubled-slash path under a catch-all rule. Python answers 308 and the pipeline answers 200. The scenario stays pending unless the pipeline changes.
 - The harness conflicts with the web core branch in `crates/aiia-contract/src/compare.rs` and `exec.rs`. This slice added `normalize_text` and `decode` to the scenarios. The web core added raw steps and fuzzy headers. Both sets must stay.
