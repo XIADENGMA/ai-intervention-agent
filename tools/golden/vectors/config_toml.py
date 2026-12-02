@@ -231,6 +231,19 @@ HAND_WRITTEN = {
     "invalid_value": "[a]\nx = \n",
     "invalid_string": '[a]\nx = "abc\n',
     "invalid_escape": '[a]\nx = "\\q"\n',
+    "aot_then_table": '[a]\nx = 1\n\n[[tools]]\nname = "x"\n\n[feedback]\nk = 1\n',
+    "aot_pair_then_banner": (
+        '[[tools]]\nname = "x"\n\n[[tools]]\nname = "y" # n\n\n# banner\n[feedback]\nk = 1\n'
+    ),
+    "aot_comment_after": (
+        '[a]\nx = 1\n\n# the tools\n[[tools]]\nname = "x"\n# after\n\n[feedback]\nk = 1\n'
+    ),
+    "aot_at_end": '[feedback]\nk = 1\n\n[[tools]]\nname = "x"\n\n# end\n',
+    "aot_with_sub": (
+        '[[tools]]\nname = "x"\n[tools.sub]\na = 1\n\n[feedback]\nk = 1\n'
+    ),
+    "aot_in_table": '[a]\nx = 1\n\n[[a.tools]]\nname = "x"\n\n[b]\nk = 1\n',
+    "aot_next_indented": '[[tools]]\nname = "x"\n\n  [feedback]\n  k = 1\n',
 }
 
 

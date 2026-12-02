@@ -625,8 +625,9 @@ fn keep_literal_quotes(old: &Item, value: &Value) -> Result<Option<toml_edit::Va
     }
 }
 
-/// The comment lines and empty lines in front of an item, which a replacement of another kind
-/// keeps. The indent of the item's own line goes with the item.
+/// The comment lines and empty lines in front of a table or an array of tables, which a
+/// replacement of another kind takes along. The indent of the item's own line goes with the
+/// item.
 fn leading_text(table: &Table, key: &str) -> String {
     let raw = match table.get_key_value(key) {
         Some((_, Item::Table(inner))) => inner.decor().prefix(),
@@ -634,10 +635,20 @@ fn leading_text(table: &Table, key: &str) -> String {
             .iter()
             .next()
             .and_then(|first| first.decor().prefix()),
-        Some((key, _)) => key.leaf_decor().prefix(),
-        None => None,
+        Some(_) | None => None,
     };
     let text = raw.and_then(|text| text.as_str()).unwrap_or("");
+    split_header_line(text).0.to_owned()
+}
+
+/// The comment lines and empty lines in front of a plain key. tomlkit keeps them as items of
+/// their own, so they stay where they are when the key goes.
+fn lines_before_key(table: &Table, key: &str) -> String {
+    let text = table
+        .get_key_value(key)
+        .and_then(|(key, _)| key.leaf_decor().prefix())
+        .and_then(|text| text.as_str())
+        .unwrap_or("");
     split_header_line(text).0.to_owned()
 }
 
@@ -1161,9 +1172,21 @@ impl Edit {
                     .and_then(|below| below.get(path.len()))
                     .is_some_and(|step| step.key() == key);
             let leading = leading_text(table, key);
+            let stays = if is_section_item(old) {
+                String::new()
+            } else {
+                lines_before_key(table, key)
+            };
+            let next_key = table
+                .iter()
+                .skip_while(|(name, _)| *name != key)
+                .skip(1)
+                .find(|(_, item)| item.is_value())
+                .map(|(name, _)| name.to_owned());
             let table = table_at_mut(self.doc.as_table_mut(), path).ok_or_else(vanished)?;
             table.remove(key);
             self.cleared.push(path.to_vec());
+            self.leave_lines(path, next_key.as_deref(), &stays);
             return self.add(
                 path,
                 key,
@@ -1177,12 +1200,77 @@ impl Edit {
         if let Some(literal) = keep_literal_quotes(old, value)? {
             new = Item::Value(literal);
         }
+        let after_array = match (old, &new) {
+            (Item::ArrayOfTables(tables), Item::ArrayOfTables(_)) if !tables.is_empty() => {
+                let mut last = path.to_vec();
+                last.push(Step::Element(key.to_owned(), tables.len() - 1));
+                Some(self.header_after(&last))
+            }
+            _ => None,
+        };
         copy_decor(old, &mut new);
         let table = table_at_mut(self.doc.as_table_mut(), path).ok_or_else(vanished)?;
         if let Some(slot) = table.get_mut(key) {
             *slot = new;
         }
+        if let Some(next) = after_array {
+            self.drop_gap_after(next);
+        }
         Ok(())
+    }
+
+    /// Comment lines of a key that went stay where they were. They end up in front of the next
+    /// plain key of the table, or with no such key in front of the next header, or at the end
+    /// of the file.
+    fn leave_lines(&mut self, path: &[Step], next_key: Option<&str>, lines: &str) {
+        if lines.is_empty() {
+            return;
+        }
+        if let Some(name) = next_key
+            && let Some(table) = table_at_mut(self.doc.as_table_mut(), path)
+            && let Some(mut key) = table.key_mut(name)
+        {
+            let old = key
+                .leaf_decor()
+                .prefix()
+                .and_then(|text| text.as_str())
+                .unwrap_or("")
+                .to_owned();
+            key.leaf_decor_mut().set_prefix(format!("{lines}{old}"));
+            return;
+        }
+        let anchor = self
+            .first_header_below(path)
+            .or_else(|| self.header_after(path));
+        if let Some(anchor) = anchor
+            && let Some(table) = table_at_mut(self.doc.as_table_mut(), &anchor)
+        {
+            let old = prefix_of(table);
+            table.decor_mut().set_prefix(format!("{lines}{old}"));
+            return;
+        }
+        let trailing = self.trailing();
+        self.doc.set_trailing(format!("{lines}{trailing}"));
+    }
+
+    /// tomlkit builds the replacement of an array of tables anew. The empty lines and comments
+    /// that stood between the old last table and the next header were part of that table, so
+    /// they go with it. Only the indent of the header stays. With no header after it the
+    /// comments at the end of the file go, and the file ends with a line break.
+    fn drop_gap_after(&mut self, next: Option<Path>) {
+        match next {
+            Some(path) => {
+                if let Some(table) = table_at_mut(self.doc.as_table_mut(), &path) {
+                    let old = prefix_of(table);
+                    let (_, indent) = split_header_line(&old);
+                    table.decor_mut().set_prefix(indent.to_owned());
+                }
+            }
+            None => {
+                self.doc.set_trailing("");
+                self.at_end = true;
+            }
+        }
     }
 
     /// `_update_toml_table`: change what changed and add what is new. The top of the file has
