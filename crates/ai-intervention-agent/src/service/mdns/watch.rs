@@ -317,17 +317,24 @@ mod tests {
         assert!(!StopSignal::new().wait_timeout(0.01).await);
     }
 
+    /// A wait that does not end must fail the test, not hang the run.
+    async fn promptly<T>(wait: impl Future<Output = T>) -> T {
+        tokio::time::timeout(Duration::from_secs(5), wait)
+            .await
+            .expect("the wait ended in time")
+    }
+
     #[tokio::test]
     async fn a_wait_on_a_set_flag_returns_at_once() {
         let signal = StopSignal::new();
         signal.set();
-        assert!(signal.wait_timeout(3600.0).await);
+        assert!(promptly(signal.wait_timeout(3600.0)).await);
     }
 
     #[tokio::test]
     async fn a_negative_wait_does_not_wait() {
-        assert!(!StopSignal::new().wait_timeout(-5.0).await);
-        assert!(!StopSignal::new().wait_timeout(f64::NAN).await);
+        assert!(!promptly(StopSignal::new().wait_timeout(-5.0)).await);
+        assert!(!promptly(StopSignal::new().wait_timeout(f64::NAN)).await);
     }
 
     #[tokio::test]
@@ -339,7 +346,7 @@ mod tests {
         });
         tokio::task::yield_now().await;
         signal.set();
-        assert!(waiter.await.expect("the waiting task ends"));
+        assert!(promptly(waiter).await.expect("the waiting task ends"));
     }
 
     #[tokio::test]
