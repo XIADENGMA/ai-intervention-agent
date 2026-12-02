@@ -135,6 +135,9 @@ struct Fence {
     containers: Vec<Container>,
     /// Whether one of them is a quote, which a blank line ends.
     has_quote: bool,
+    /// The blanks that `marked` keeps before the lines of an indented tilde fence and that the
+    /// parser takes off. They are added to each line so that the parser takes off those.
+    pad: usize,
 }
 
 /// What a line has to continue to stay inside a container.
@@ -173,6 +176,8 @@ impl State {
             if continues(open, body) {
                 if closes(open, rest.trim_start_matches(' ')) {
                     self.fence = None;
+                } else {
+                    out.extend(std::iter::repeat_n(' ', open.pad));
                 }
                 out.push_str(line);
                 self.previous_blank = false;
@@ -233,6 +238,9 @@ impl State {
                 .containers
                 .iter()
                 .any(|container| matches!(container, Container::Quote));
+            if opened.ch == '~' && opened.containers.is_empty() {
+                opened.pad = line_indent;
+            }
             self.paragraph = false;
             self.fence = Some(opened);
             self.html_only = false;
@@ -605,6 +613,7 @@ fn fence_start(content: &str) -> Option<Fence> {
         length,
         containers: Vec::new(),
         has_quote: false,
+        pad: 0,
     })
 }
 
