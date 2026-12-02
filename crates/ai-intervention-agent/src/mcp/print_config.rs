@@ -21,8 +21,11 @@ pub fn is_using_default_config(config_file: Option<&Path>, project_root: Option<
     let Some(root) = project_root else {
         return false;
     };
+    // Python resolves both sides. The build directory is stored as cargo saw it, which may be a
+    // link, so it needs the same treatment as the file.
     let resolved = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
-    resolved.starts_with(root) && resolved != root
+    let root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+    resolved.starts_with(&root) && resolved != root
 }
 
 /// The three overrides that are set to something other than blanks, with the blanks cut off.
@@ -234,6 +237,27 @@ mod tests {
         assert!(!is_using_default_config(
             Some(Path::new("/x/config.toml")),
             None
+        ));
+    }
+
+    /// Python resolves the package root and the file the same way, so a checkout that is reached
+    /// through a link still contains its own file. The temp directory of macOS is such a link.
+    #[cfg(unix)]
+    #[test]
+    fn a_checkout_reached_through_a_symlink_still_counts() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let real = dir.path().join("real");
+        std::fs::create_dir(&real).expect("create the checkout");
+        std::fs::write(real.join("config.toml"), "").expect("write the file");
+        let link = dir.path().join("link");
+        std::os::unix::fs::symlink(&real, &link).expect("link the checkout");
+        assert!(is_using_default_config(
+            Some(&real.join("config.toml")),
+            Some(&link)
+        ));
+        assert!(is_using_default_config(
+            Some(&link.join("config.toml")),
+            Some(&real)
         ));
     }
 
